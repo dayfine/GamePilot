@@ -420,10 +420,40 @@ let test_watch_counters_and_attempt_logging () =
      attempt=2/3 phase=summary -> attempt=2/3 phase=shiny"
     formatted
 
+let test_park_shiny () =
+  let finds = ref 0 and misses = ref 0 in
+  let pc : Wild_rng.policy_catch_steps =
+    {
+      find_encounter =
+        (fun () ->
+          incr finds;
+          true);
+      detect_shiny =
+        Some (fun () -> reading_of (if !finds = 1 then Unknown else Shiny));
+      on_miss = (fun ~party:_ -> incr misses);
+      catch_battle = (fun () -> failwith "parking used a battle input");
+      finish_catch = (fun _ -> failwith "parking finished a catch");
+    }
+  in
+  let steps : Wild_rng.game_steps =
+    {
+      catch = (fun _ ~party:_ -> failwith "parking started a catch");
+      policy_catch = Some pc;
+      shiny_at = (fun _ -> failwith "parking opened the summary");
+      log = ignore;
+      show_counters = ignore;
+    }
+  in
+  let result = Static_rng.park_shiny steps ~attempts:3 ~party:5 in
+  check_eq ~show:string_of_bool "park on shiny" true (Result.is_ok result);
+  check_eq ~show:string_of_int "one retry before parking" 2 !finds;
+  check_eq ~show:string_of_int "unknown intro does not calibrate" 0 !misses
+
 let () =
   test_decode ();
   test_target_and_presses ();
   test_visual_shiny_and_reset_loop ();
+  test_park_shiny ();
   test_legacy_retry_loop ();
   test_cal_ball_row_and_exclude_targets ();
   test_method1_rolling_miss_calibration ();

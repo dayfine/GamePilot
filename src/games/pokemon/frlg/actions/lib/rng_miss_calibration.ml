@@ -136,8 +136,8 @@ let accept_rolling ~log ~label ~persist ~used_boot_offset_ms ~used_ingame_offset
   let ingame_delta = est.ingame_offset - used_ingame_offset in
   log
     (Printf.sprintf
-       "%s calibration (history=%d): boot_offset_ms=%d (%+d ms), \
-        ingame_offset=%d (%+d adv)."
+       "%s calibration (history=%d): boot_offset_ms=%d (changed by %+d ms), \
+        ingame_offset=%d (changed by %+d adv)."
        label est.sample_count est.boot_offset_ms boot_delta_ms est.ingame_offset
        ingame_delta);
   if persist && (boot_delta_ms <> 0 || ingame_delta <> 0) then

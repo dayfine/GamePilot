@@ -50,6 +50,8 @@ type plan = {
       (** 0-based row in the Poké Balls pocket thrown during fast non-shiny
           calibration catches on Switch (default [0], overridable via
           [--options cal_ball_row=N]). *)
+  park_on_shiny : bool;
+      (** Leave the battle at turn 1 when the intro confirms a shiny. *)
 }
 (** Decoded arguments for one ["static_rng"] action. *)
 
@@ -71,8 +73,8 @@ val decode :
     (defaults to [default_frame_model], itself ["mgba"]), ["advances"],
     ["boot_offset_ms"], ["seed_shift"], ["ingame_offset"], ["attempts"],
     ["ball"], ["balls"], ["catch_mode"] (["throw_only"] | ["phase1"] |
-    ["phase2"] | ["spore_ball"]), ["visual_shiny_check"], and ["cal_ball_row"].
-*)
+    ["phase2"] | ["spore_ball"]), ["visual_shiny_check"], ["cal_ball_row"], and
+    ["park_on_shiny"]. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 (** Applies a persisted per-console Switch calibration entry to [plan]. *)
@@ -132,6 +134,11 @@ val run :
 (** Runs up to [attempts] timed static encounter attempts from the overworld
     with [party] members via {!Wild_rng.run}, resetting on visual misses or
     non-shiny catches until a shiny is confirmed on Summary. *)
+
+val park_shiny :
+  Wild_rng.game_steps -> attempts:int -> party:int -> (string, string) result
+(** Calibrate visual misses and stop at turn 1 on a confirmed shiny encounter.
+*)
 
 val failure_code : Wild_rng.end_ -> string option
 (** [None] for {!Wild_rng.Shiny}; a short machine code for every failure end. *)
