@@ -660,11 +660,19 @@ let policy_decisions =
           }
         in
         match
-          Rng_miss_calibration.report_and_calibrate_wild ~log:ignore
-            ~label:"Wild RNG" ~species:enc.species ~slots ~super_rod:false
-            ~seeds:plan.seeds ~seed_shift:plan.seed_shift ~target_seed:tgt.seed
-            ~target_delay_ms:tgt.table_delay_ms ~target_advance:tgt.advance
-            ~persist:false obs
+          Rng_miss_calibration.report_and_calibrate ~log:ignore
+            ~label:"Wild RNG" ~species:enc.species
+            ~encounter:(Wild { slots; super_rod = false })
+            ~target:
+              {
+                seeds = plan.seeds;
+                seed_shift = plan.seed_shift;
+                seed = tgt.seed;
+                delay_ms = tgt.table_delay_ms;
+                advance = tgt.advance;
+              }
+            (Damped { previous_seed_delta = None })
+            obs
         with
         | None -> "none"
         | Some d ->
@@ -721,13 +729,25 @@ let policy_decisions =
         in
         let logs = ref [] in
         match
-          Rng_miss_calibration.report_and_calibrate_wild_rolling
+          Rng_miss_calibration.report_and_calibrate
             ~log:(fun s -> logs := s :: !logs)
-            ~label:"Wild RNG" ~species:enc.species ~slots ~super_rod:false
-            ~seeds:plan.seeds ~seed_shift:plan.seed_shift ~target_seed:tgt.seed
-            ~target_delay_ms:tgt.table_delay_ms ~target_advance:tgt.advance
-            ~persist:false ~calibrator:Frlg_rng.Rolling_calibrator.empty
-            ~used_boot_offset_ms:0 ~used_ingame_offset:0 obs
+            ~label:"Wild RNG" ~species:enc.species
+            ~encounter:(Wild { slots; super_rod = false })
+            ~target:
+              {
+                seeds = plan.seeds;
+                seed_shift = plan.seed_shift;
+                seed = tgt.seed;
+                delay_ms = tgt.table_delay_ms;
+                advance = tgt.advance;
+              }
+            (Rolling
+               {
+                 calibrator = Frlg_rng.Rolling_calibrator.empty;
+                 used_boot_offset_ms = 0;
+                 used_ingame_offset = 0;
+               })
+            obs
         with
         | None -> "none"
         | Some (_cal, est) ->
