@@ -97,3 +97,34 @@ let bag_open (m : Effects.measurements) =
       && mean.g -. mean.r >= bag_header.min_green_lead_r
       && mean.g -. mean.b >= bag_header.min_green_lead_b
       && SC.sum s.stddev <= bag_header.max_stddev_sum
+
+let medicine_target_white = "bdsp_medicine_target_white"
+let medicine_target_border = "bdsp_medicine_target_border"
+let medicine_white_min_blue = 245.
+let medicine_border_min_contrast = 60.
+
+(* The recipient prompt covers the item description below the medicine list.
+   Sample the blank right side and the bottom edge across languages. *)
+let medicine_target_boxes : (string * Wire.box) list =
+  [
+    (medicine_target_white, { x = 0.70; y = 0.84; w = 0.19; h = 0.06 });
+    (medicine_target_border, { x = 0.45; y = 0.92; w = 0.46; h = 0.006 });
+  ]
+
+let medicine_target_probes ~picture =
+  List.filter_map
+    (fun (id, box) ->
+      Option.map
+        (fun box -> Wire.color_stats_probe ~id ~box ~delivery:Every)
+        (PB.clipped ~picture box))
+    medicine_target_boxes
+
+let medicine_target_shown m =
+  match
+    (SC.stats m medicine_target_white, SC.stats m medicine_target_border)
+  with
+  | Some white, Some border ->
+      SC.is_white white
+      && white.mean.b >= medicine_white_min_blue
+      && SC.sum border.stddev >= medicine_border_min_contrast
+  | _ -> false

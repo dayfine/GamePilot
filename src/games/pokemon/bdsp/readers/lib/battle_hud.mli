@@ -29,6 +29,9 @@ val all_battle_probes : picture:Wire.box -> Wire.probe_spec list
     {!Dialog_detector.probes}, and {!Switch.Black_screen.probes} for
     {!classify_screen}. *)
 
+val action_menu_row : Effects.measurements -> int option
+(** The uniquely highlighted Fight/Pokémon/Bag/Run row, zero-based. *)
+
 val foe_hp_ratio : Effects.measurements -> float option
 (** Estimated wild foe HP ratio in [0.0 .. 1.0] from the 10-segment foe HP bar,
     or [None] when the HP bar probes are absent from the frame. *)

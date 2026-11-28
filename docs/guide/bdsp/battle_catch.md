@@ -88,6 +88,10 @@ cd src && opam exec -- dune exec -- gamepilot run bdsp.battle_catch \
    foe HP is in red (≤ 15%).
 4. **Ball loop:** Switches to `wall_slot` (when configured) and throws `ball` until caught,
    re-applying Sleep if the foe wakes up and re-chipping if it heals (e.g. Rest / Aqua Ring).
+   When using medicine, the catcher waits for the recipient prompt before confirming.
+
+The catcher reads the highlighted battle command before opening Fight, Pokémon, or Bag.
+If it cannot verify the intended row, it pauses without confirming a command.
 
 ## When it stops
 
