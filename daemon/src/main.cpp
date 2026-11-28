@@ -51,8 +51,8 @@
 //
 // serves the hub (watch_hub.h), the list of live runs and each run's page
 // under /runs/NAME/ (recent finished ones from DIR/../RESULTS.tsv), in its own
-// session so the terminal that started it can close; exits 0 at once when its port is
-// taken (a hub already runs).
+// session so the terminal that started it can close; exits 0 at once when its
+// port is taken (a hub already runs).
 //
 // The switch backend's inputs go to the controller board on --serial (its
 // session started as the C++ app starts it, board_session.h, as a Pro
@@ -69,8 +69,8 @@
 #include <csignal>
 #include <cstdio>
 #include <cstdlib>
-#include <limits>
 #include <exception>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <stdexcept>
@@ -184,14 +184,14 @@ struct Flags {
 
 // Recording and keep-awake are on by default on the Switch only: mGBA's runs
 // are short and its frames come back from save states.
-constexpr double kSwitchKeepAwakeS = 180;
 constexpr long kMaxKeepAwakeS = 24 * 3600;
 
 void backend_defaults(Flags& flags) {
   const bool console = flags.backend == "switch";
   flags.server.record = flags.record.value_or(console);
   flags.server.keepawake.idle_ms =
-      flags.keepawake_s.value_or(console ? kSwitchKeepAwakeS : 0) * 1000;
+      flags.keepawake_s ? *flags.keepawake_s * 1000
+                        : (console ? gamepilot::kSwitchKeepAwakeMs : 0);
 }
 
 gamepilot::WatchOptions& watch_options(Flags& flags) {
@@ -246,6 +246,14 @@ bool parse_flags(int argc, char** argv, Flags& flags) {
       }
     } else if (arg == "--log" && has_value) {
       flags.server.log_path = argv[++i];
+    } else if (arg == "--shutdown-file" && has_value) {
+      flags.server.shutdown_file = argv[++i];
+    } else if (arg == "--run-stop-file" && has_value) {
+      flags.server.run_stop_file = argv[++i];
+    } else if (arg == "--run-keepawake-file" && has_value) {
+      flags.server.run_keepawake_file = argv[++i];
+    } else if (arg == "--watch-session") {
+      flags.server.watch_session = true;
     } else if (arg == "--watch-port" && has_value) {
       if (!parse_port(argv[++i], watch_options(flags).port)) {
         return false;
@@ -572,7 +580,7 @@ int main(int argc, char** argv) {
     return 0;
   }
 
-  std::signal(SIGINT, on_signal);
+  std::signal(SIGINT, flags.server.shutdown_file.empty() ? on_signal : SIG_IGN);
   std::signal(SIGTERM, on_signal);
 #ifdef SIGPIPE
   std::signal(SIGPIPE, SIG_IGN);

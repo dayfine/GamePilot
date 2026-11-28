@@ -23,33 +23,36 @@ let run_help =
   \  gamepilot programs\n\
   \  gamepilot guide PROGRAM\n\
   \  gamepilot switch-devices\n\
-  \  gamepilot run PROGRAM --console ID --watch\n\
+  \  gamepilot run PROGRAM --console ID\n\
   \  gamepilot run PROGRAM --backend switch --serial PORT --capture DEVICE \\\n\
-  \      --from ID --to ID --mode testing --watch\n\
-  \  Open the watch URL printed at startup and click Stop to end the program.\n\
+  \      --from ID --to ID --mode testing\n\
+  \  Live Switch runs serve a watch page by default. Use --no-watch to disable \
+   it.\n\
+  \  Stop with Ctrl-C, the watch page, or gamepilot stop RUN_ID.\n\
+  \  Add --detach to launch in the background. Use gamepilot runs to find it.\n\
   \  Add --keepawake 0 to launch with idle controller nudges disabled.\n\
-  \  Changing keep-awake on a running daemon requires restarting it.\n"
+  \  Use gamepilot console keepawake off --watch-port N on a running watched \
+   daemon.\n"
 
 let console_help =
   Console_park_command.usage
-  ^ "  Press Ctrl-C to stop a foreground console watch.\n\
-    \  gamepilot ctl --port N status    Check whether a daemon has an input \
-     lease.\n\
-    \  To stop a standalone daemon and its idle nudges, press Ctrl-C in its\n\
-    \  terminal or send it SIGTERM with kill -TERM PID. To keep the daemon\n\
-    \  available with nudges disabled, restart it with --keepawake 0.\n\
+  ^ "  Use Keep Awake on the watch page or gamepilot console keepawake off to \
+     disable idle nudges.\n\
+    \  Stop Run releases the controls and ends the active program.\n\
+    \  Stop Console Session or Ctrl-C ends a standalone console watch.\n\
+    \  For a raw gamepilot_daemon, use Ctrl-C or kill -TERM PID.\n\
     \  Add --watch-port N when launching gamepilot_daemon to serve a watch page.\n\
-    \  The watch page's Stop button ends the active program. An idle daemon\n\
-    \  continues running.\n"
+    \  gamepilot ctl --port N status    Check whether a daemon has an input \
+     lease.\n"
 
 let usage =
   "usage:\n" ^ Checkpoint_families.run_usage ^ Checkpoint_families.usage
   ^ "  (gamepilot checkpoints and gamepilot checkpoint: old forms of gamepilot \
      run)\n" ^ Programs_command.usage ^ Guide_command.usage
   ^ Status_command.usage ^ Ctl_command.usage ^ Runs_command.usage
-  ^ Switch_devices.usage ^ Bring_up_command.usage ^ Console_park_command.usage
-  ^ Setup_command.usage ^ Ui_command.usage ^ "  gamepilot --version\n" ^ "\n"
-  ^ run_help
+  ^ Run_launch.usage ^ Switch_devices.usage ^ Bring_up_command.usage
+  ^ Console_park_command.usage ^ Setup_command.usage ^ Ui_command.usage
+  ^ "  gamepilot --version\n" ^ "\n" ^ run_help
   ^ "  See gamepilot console --help for console controls and stopping a \
      standalone keep-awake daemon.\n"
 
@@ -70,13 +73,13 @@ let run_registered id flags =
   Result.bind (Programs_command.plan_dir id) (fun dir ->
       Checkpoint_families.main dir flags)
 
-(* gamepilot run: what [args] name, expanding [--console ID] if given. *)
-let run (args : Run_args.t) =
-  Result.bind (Console_config.expand_console_flag args.flags) (fun flags ->
-      match args.target with
-      | Program id -> run_registered id flags
-      | Plan_folder dir -> Checkpoint_families.main dir flags
-      | Plan plan -> Checkpoint_families.checkpoint plan flags)
+let run_target target flags =
+  match target with
+  | Run_args.Program id -> run_registered id flags
+  | Plan_folder dir -> Checkpoint_families.main dir flags
+  | Plan plan -> Checkpoint_families.checkpoint plan flags
+
+let run args = Run_launch.run run_target args
 
 (* gamepilot checkpoints and gamepilot checkpoint: their gamepilot run form on
    stderr, then that run. *)
@@ -103,6 +106,10 @@ let () =
        ^ Checkpoint_families.usage);
       exit 0
   | "run" :: args -> exit_with (Result.bind (Run_args.parse args) run)
+  | "run-detached" :: id :: args ->
+      exit_with
+        (Result.bind (Run_args.parse args) (Run_launch.detached run_target ~id))
+  | "stop" :: args -> exit_with (Run_launch.stop args)
   | (("checkpoints" | "checkpoint") as command) :: args -> (
       match Run_args.of_old_command command args with
       | Run parsed -> old_command command (Ok parsed)

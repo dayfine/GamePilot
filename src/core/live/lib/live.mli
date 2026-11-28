@@ -25,3 +25,8 @@ val run_with_backend :
   'a
 (** {!run}, the program given the daemon's [hello] [backend]
     ({!Session.run_with_backend}). *)
+
+val with_run_stop :
+  requested:(unit -> bool) -> request:(unit -> unit) -> (unit -> 'a) -> 'a
+(** Honors a runner's stop request at a live RPC wait and records stop
+    notifications received from its watch page. *)

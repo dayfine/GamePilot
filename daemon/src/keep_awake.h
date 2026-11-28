@@ -43,6 +43,7 @@ bool keep_awake_key(const std::string& key);
 constexpr std::string_view kKeepAwakeBatch = "daemon.keepawake";
 
 // How long the key is held, then released before anything else runs.
+constexpr double kSwitchKeepAwakeMs = 180000;
 constexpr double kKeepAwakeHoldMs = 80;
 constexpr double kKeepAwakeCooldownMs = 200;
 
@@ -53,6 +54,8 @@ class KeepAwake {
   KeepAwake(KeepAwakeOptions options, double now_ms);
 
   bool on() const { return options_.idle_ms > 0; }
+  double interval_ms() const { return options_.idle_ms; }
+  void set_enabled(bool enabled, double now_ms);
   const std::string& key() const { return options_.key; }
   double idle_ms(double now_ms) const { return now_ms - last_input_ms_; }
 
@@ -71,6 +74,7 @@ class KeepAwake {
 
  private:
   KeepAwakeOptions options_;
+  double enabled_interval_ms_;
   double last_input_ms_ = 0;
 };
 

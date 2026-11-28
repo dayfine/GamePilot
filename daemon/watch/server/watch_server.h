@@ -71,6 +71,9 @@ struct WatchFrame {
 struct WatchHooks {
   std::function<WatchFrame()> frame;  // the current frame, encoded
   std::function<bool()> stop;         // stops the program; false when none runs
+  std::function<bool()> keepawake = {};
+  std::function<void(bool)> set_keepawake = {};
+  std::function<void()> stop_session = {};
 };
 
 // Log lines a new viewer gets.
@@ -127,6 +130,8 @@ class WatchServer {
   void start_stream(Connection& connection);
   void start_frame_stream(Connection& connection, const HttpRequest& request);
   void stop(Connection& connection, const HttpRequest& request);
+  void controls(Connection& connection, const HttpRequest& request);
+  std::string control_state() const;
   void send(Connection& connection, const std::string& data);
 
   Socket listener_;

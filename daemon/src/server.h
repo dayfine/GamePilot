@@ -37,8 +37,8 @@
 #include "frame_stream.h"
 #include "input_lease.h"
 #include "keep_awake.h"
-#include "log_tail.h"
 #include "live_schedule.h"
+#include "log_tail.h"
 #include "net.h"
 #include "probe_evaluation.h"
 #include "rpc.h"
@@ -60,6 +60,10 @@ struct ServerOptions {
   double speed = 1;
   std::string log_path;               // wire log; empty = none
   std::optional<WatchOptions> watch;  // the watch page; none = off
+  std::string shutdown_file;          // the owner creates this to stop us
+  std::string run_stop_file;          // requests the runner stop from watch
+  std::string run_keepawake_file;     // the current run’s keep-awake choice
+  bool watch_session = false;         // exposes standalone session shutdown
   StreamOptions stream;               // its live frame
   // With a watch page: the registry folder its entry goes to (empty = none),
   // and what the entry says about the run.
@@ -130,6 +134,8 @@ class Server {
   void run_lockstep(const std::atomic<bool>& stop);
   double game_ms() const;
   void keep_awake();
+  void set_watch_keepawake(bool enabled);
+  bool stopping(const std::atomic<bool>& stop);
   bool batch_pending() const;
   void send_batch_done(const std::string& batch_id, std::int64_t seq,
                        double t_ms);
@@ -231,6 +237,8 @@ class Server {
   PlanStep step_;  // the plan's current event, for recorded frames
   double failure_marked_ms_ = -1e9;
   KeepAwake keep_awake_;
+  bool session_stopped_ = false;
+  double shutdown_check_ms_ = 0;
 };
 
 }  // namespace gamepilot

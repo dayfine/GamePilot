@@ -1,12 +1,13 @@
 (** The daemon for one checkpoint run: started with its wire log in the run's
-    folder, stopped (SIGTERM, which it handles by closing cleanly) after the
-    run. One daemon per run gives each run its own wire log, which
-    [gamepilot replay checkpoint] replays as it is. Port 0 lets the daemon pick
-    a free one; [t] has the ports it bound, read from its output. *)
+    folder, stopped cooperatively after the run. One daemon per run gives each
+    run its own wire log, which [gamepilot replay checkpoint] replays as it is.
+    Port 0 lets the daemon pick a free one; [t] has the ports it bound, read
+    from its output. *)
 
 type t = {
   pid : int;
   out_file : string;
+  shutdown_path : string;
   port : int;  (** the program's, as bound *)
   watch_port : int option;  (** the watch page's, as bound *)
 }
@@ -56,7 +57,7 @@ val start :
     --no-record and --keepawake, as given. *)
 
 val stop : t -> unit
-(** SIGTERM, then wait for it to exit. *)
+(** Requests graceful shutdown and waits for the owned child to exit. *)
 
 val wait : t -> unit
 (** Waits until the daemon exits, stopping it cleanly on SIGINT or SIGTERM. *)

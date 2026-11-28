@@ -38,6 +38,5 @@ val spawn : t -> Ui_api.launch_request -> (Yojson.Safe.t, int * string) result
     conflict or bad input. *)
 
 val stop : t -> string -> (Yojson.Safe.t, int * string) result
-(** Sends [SIGTERM] to a hub-launched run and any child [gamepilot_daemon]
-    holding its console's serial/mGBA port so the console is freed immediately.
-*)
+(** Requests cooperative cancellation. The UI reports the run as stopping until
+    the child exits. A CLI run can be stopped through its registration. *)

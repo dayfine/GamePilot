@@ -97,7 +97,7 @@ function showSourceState(d) {
 $("stop").hidden = !TOKEN;
 $("readonly").hidden = !!TOKEN;
 $("stop").addEventListener("click", async () => {
-  if (!confirm("Stop the program? All buttons are released and the run ends as failed (stopped by user).")) return;
+  if (!confirm("Stop the program? All buttons are released and the run will stop.")) return;
   const button = $("stop");
   button.disabled = true;
   try {
@@ -111,3 +111,44 @@ $("stop").addEventListener("click", async () => {
     setTimeout(() => { button.disabled = false; }, 2000);
   }
 });
+
+const controlsToken = "token=" + encodeURIComponent(TOKEN);
+let keepAwake = null;
+function showControls(state) {
+  keepAwake = state.keepawake;
+  $("keepawake").hidden = keepAwake == null;
+  $("keepawake").setAttribute("aria-pressed", keepAwake === true);
+  $("keepawake").textContent = keepAwake ? "Keep Awake On" : "Keep Awake Off";
+  $("stop-session").hidden = !state.standalone;
+}
+
+async function changeControl(path) {
+  const response = await fetch(path, {method: "POST"});
+  const state = await response.json();
+  if (!response.ok) throw new Error(state.error);
+  return state;
+}
+
+if (TOKEN) {
+  const refreshControls = () => fetch("controls")
+    .then(response => response.ok ? response.json() : {})
+    .then(showControls).catch(() => showControls({}));
+  refreshControls();
+  window.setInterval(refreshControls, 5000);
+  $("keepawake").addEventListener("click", async () => {
+    try {
+      showControls(await changeControl("keepawake?" + controlsToken + "&enabled=" + (keepAwake ? 0 : 1)));
+    } catch (e) {
+      addLog("[Watch] Keep Awake: " + e.message);
+    }
+  });
+  $("stop-session").addEventListener("click", async () => {
+    if (!confirm("Stop the console session and close the live view?")) return;
+    try {
+      await changeControl("stop-session?" + controlsToken);
+      addLog("[Watch] Console session stopping");
+    } catch (e) {
+      addLog("[Watch] Stop Console Session: " + e.message);
+    }
+  });
+}

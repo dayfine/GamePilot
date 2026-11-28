@@ -7,6 +7,7 @@
 type t = {
   pid : int;
   out_file : string;
+  shutdown_path : string;
   port : int;  (** the program's, as bound *)
   watch_port : int option;  (** the watch page's, as bound *)
 }
@@ -101,57 +102,110 @@ let exited pid =
   | 0, _ -> false
   | _ -> true
   | exception Unix.Unix_error (Unix.ECHILD, _, _) -> true
-
-(* Waits for the daemon's "listening" line in its output file. *)
-let rec wait_ready t deadline =
-  let out = file_text t.out_file in
-  if Strings.Contains.substring out ready_line then
-    match port_after out ready_line with
-    | Some port -> Ok { t with port; watch_port = port_after out watch_line }
-    | None -> Error ("the daemon gave no port: " ^ String.trim out)
-  else if exited t.pid then Error ("the daemon exited: " ^ String.trim out)
-  else if Unix.gettimeofday () > deadline then (
-    Unix.kill t.pid Sys.sigterm;
-    Error "the daemon did not start listening in 15 s")
-  else (
-    Unix.sleepf poll_interval_s;
-    wait_ready t deadline)
-
-(* The run folder always: the daemon keeps the run's notes there and, when
-   recording, its frames (Watch-Page.md, Past runs). [flags] are the user's
-   --record, --no-record and --keepawake, as given. *)
-let start ?watch ?(flags = []) ~daemon ~backend ~port ~wire_log ~out_file
-    ~checkpoint () =
-  let args =
-    Array.of_list
-      ((daemon :: backend_args backend)
-      @ [ "--port"; string_of_int port; "--log"; wire_log ]
-      @ [ "--run-folder"; Filename.dirname out_file ]
-      @ watch_args ~checkpoint watch
-      @ flags)
-  in
-  let out =
-    Unix.openfile out_file
-      [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC ]
-      out_perm
-  in
-  match Unix.create_process daemon args Unix.stdin out out with
-  | pid ->
-      Unix.close out;
-      wait_ready
-        { pid; out_file; port; watch_port = None }
-        (Unix.gettimeofday () +. ready_timeout_s)
-  | exception Unix.Unix_error (e, _, _) ->
-      Unix.close out;
-      Error (daemon ^ ": " ^ Unix.error_message e)
-
-let stop t =
-  (try Unix.kill t.pid Sys.sigterm with Unix.Unix_error _ -> ());
-  try ignore (Unix.waitpid [] t.pid : int * Unix.process_status)
-  with Unix.Unix_error _ -> ()
+  | exception Unix.Unix_error (Unix.EINTR, _, _) -> false
 
 let sleep_quietly s =
   try Unix.sleepf s with Unix.Unix_error (Unix.EINTR, _, _) -> ()
+
+let shutdown_timeout_s = 5.
+
+let rec wait_for_exit pid deadline =
+  if exited pid then true
+  else if Unix.gettimeofday () >= deadline then false
+  else (
+    sleep_quietly poll_interval_s;
+    wait_for_exit pid deadline)
+
+let kill_and_reap pid =
+  let signal = if Sys.win32 then Sys.sigkill else Sys.sigterm in
+  (try Unix.kill pid signal with Unix.Unix_error _ -> ());
+  if not (wait_for_exit pid (Unix.gettimeofday () +. shutdown_timeout_s)) then (
+    (try Unix.kill pid Sys.sigkill with Unix.Unix_error _ -> ());
+    try ignore (Unix.waitpid [] pid : int * Unix.process_status)
+    with Unix.Unix_error _ -> ())
+
+let io = Repo_io.File_io.result
+
+let stop t =
+  let path = t.shutdown_path in
+  (if not (exited t.pid) then
+     let signalled = io (fun () -> Out_channel.with_open_bin path ignore) in
+     let deadline = Unix.gettimeofday () +. shutdown_timeout_s in
+     if Result.is_error signalled || not (wait_for_exit t.pid deadline) then
+       kill_and_reap t.pid);
+  if Sys.file_exists path then
+    ignore (io (fun () -> Sys.remove path) : (unit, string) result);
+  Run_control.clear_daemon ~pid:t.pid
+
+let ready t =
+  let out = file_text t.out_file in
+  match port_after out ready_line with
+  | Some port -> Some { t with port; watch_port = port_after out watch_line }
+  | None -> None
+
+let rec wait_ready t deadline =
+  match ready t with
+  | Some daemon -> Ok daemon
+  | None when exited t.pid ->
+      Error ("the daemon exited: " ^ String.trim (file_text t.out_file))
+  | None when Run_control.requested () -> Error "stopped by user"
+  | None when Unix.gettimeofday () >= deadline ->
+      Error "the daemon did not start listening in 15 s"
+  | None ->
+      sleep_quietly poll_interval_s;
+      wait_ready t deadline
+
+let publish t =
+  let watch_url = Option.map (Watch_urls.url Watch_urls.local) t.watch_port in
+  Run_control.publish_daemon ~pid:t.pid ~watch_url
+    ~log_dir:(Filename.dirname t.out_file);
+  t
+
+let start_process ~out_file ~shutdown_path daemon args =
+  let ( let* ) = Result.bind in
+  let* out =
+    io (fun () ->
+        Unix.openfile out_file
+          [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC; Unix.O_CLOEXEC ]
+          out_perm)
+  in
+  Fun.protect
+    ~finally:(fun () -> Unix.close out)
+    (fun () ->
+      let argv =
+        Array.of_list ((daemon :: args) @ [ "--shutdown-file"; shutdown_path ])
+      in
+      io (fun () -> Unix.create_process daemon argv Unix.stdin out out))
+
+let run_control_args () =
+  let path_arg flag = Option.fold ~none:[] ~some:(fun path -> [ flag; path ]) in
+  path_arg "--run-stop-file" (Run_control.stop_path ())
+  @ path_arg "--run-keepawake-file" (Run_control.keepawake_path ())
+
+let start ?watch ?(flags = []) ~daemon ~backend ~port ~wire_log ~out_file
+    ~checkpoint () =
+  let ( let* ) = Result.bind in
+  if Run_control.requested () then Error "stopped by user"
+  else
+    let args =
+      backend_args backend
+      @ [ "--port"; string_of_int port; "--log"; wire_log ]
+      @ [ "--run-folder"; Filename.dirname out_file ]
+      @ watch_args ~checkpoint watch
+      @ flags
+    in
+    let shutdown_path =
+      out_file ^ "." ^ Watch_urls.new_token () ^ ".shutdown"
+    in
+    let* pid =
+      start_process ~out_file ~shutdown_path daemon (args @ run_control_args ())
+    in
+    let t = { pid; out_file; shutdown_path; port; watch_port = None } in
+    match wait_ready t (Unix.gettimeofday () +. ready_timeout_s) with
+    | Ok daemon -> Ok (publish daemon)
+    | Error _ as err ->
+        stop t;
+        err
 
 let wait t =
   let running = ref true in

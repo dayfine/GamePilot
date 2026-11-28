@@ -150,9 +150,9 @@ void WatchServer::respond(Connection& connection, const HttpRequest& request) {
   // The page's scripts and styles, beside it (watch_assets.h).
   const auto asset = watch_asset(std::string_view(request.path).substr(1));
   if (get && request.path == "/") {
-    const bool local = connection.local &&
-                       header_value(request.headers, kViewerHeader) !=
-                           kRemoteViewer;
+    const bool local =
+        connection.local &&
+        header_value(request.headers, kViewerHeader) != kRemoteViewer;
     send(connection, http_response(200, "text/html; charset=utf-8",
                                    page_with_token(local ? token_ : "")));
   } else if (get && asset) {
@@ -168,12 +168,15 @@ void WatchServer::respond(Connection& connection, const HttpRequest& request) {
         (source_.empty() ? std::string() : ",\"source\":" + source_) + "}";
     send(connection, http_response(200, "application/json", body,
                                    "Access-Control-Allow-Origin: *\r\n"));
+  } else if (request.path == "/controls" || request.path == "/keepawake" ||
+             request.path == "/stop-session") {
+    controls(connection, request);
   } else if (request.method == "POST" && request.path == "/stop") {
     stop(connection, request);
   } else if (request.path == "/stop" || request.path == "/" ||
              request.path == "/frame" || request.path == "/events" ||
-             request.path == "/stream" ||
-             request.path == "/summary.json" || asset) {
+             request.path == "/stream" || request.path == "/summary.json" ||
+             asset) {
     send(connection, http_response(405, "text/plain", "method not allowed\n"));
   } else {
     send(connection, http_response(404, "text/plain", "not found\n"));
@@ -192,6 +195,39 @@ void WatchServer::stop(Connection& connection, const HttpRequest& request) {
   send(connection,
        http_response(200, "application/json",
                      stopped ? "{\"stopped\":true}" : "{\"stopped\":false}"));
+}
+
+std::string WatchServer::control_state() const {
+  const std::string awake =
+      hooks_.keepawake ? (hooks_.keepawake() ? "true" : "false") : "null";
+  return "{\"keepawake\":" + awake +
+         ",\"standalone\":" + (hooks_.stop_session ? "true" : "false") + "}";
+}
+
+void WatchServer::controls(Connection& connection, const HttpRequest& request) {
+  const auto reply = [&](int status, std::string_view body) {
+    send(connection, http_response(status, "application/json", body));
+  };
+  if (request.path == "/controls" && request.method == "GET") {
+    reply(200, control_state());
+  } else if (request.method != "POST" || request.path == "/controls") {
+    reply(405, R"({"error":"method not allowed"})");
+  } else if (query_value(request.query, "token") != token_) {
+    reply(403, R"({"error":"token"})");
+  } else if (request.path == "/stop-session" && hooks_.stop_session) {
+    hooks_.stop_session();
+    reply(200, R"({"stopping":true})");
+  } else if (request.path == "/keepawake" && hooks_.set_keepawake) {
+    const std::string enabled = query_value(request.query, "enabled");
+    if (enabled != "0" && enabled != "1") {
+      reply(400, R"({"error":"enabled must be 0 or 1"})");
+      return;
+    }
+    hooks_.set_keepawake(enabled == "1");
+    reply(200, control_state());
+  } else {
+    reply(409, R"({"error":"control unavailable for this session"})");
+  }
 }
 
 void WatchServer::start_stream(Connection& connection) {

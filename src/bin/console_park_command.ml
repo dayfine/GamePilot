@@ -18,6 +18,7 @@ let usage =
   "  gamepilot console watch [--console ID] [--port N] [--watch-port N] \
    [--listen ADDR] [--runs-dir DIR] [--daemon PATH] [--log-dir DIR] [--config \
    FILE]\n\
+  \  gamepilot console keepawake on|off [--console ID | --watch-port N]\n\
   \  gamepilot console park|resume [--console ID] [--daemon PATH] [--serial \
    PORT] (--capture DEVICE | --replay VIDEO) [--runs-dir DIR] [--watch-port N] \
    [--listen ADDR] [--log-dir DIR] [--config FILE]\n"
@@ -164,22 +165,44 @@ let rec parse f = function
           parse { f with session = { f.session with watch_port = Some p } } rest)
   | a :: _ -> Error ("unknown argument " ^ a)
 
+let with_explicit_console f frames which =
+  let run () =
+    Ok
+      (with_daemon ~daemon:f.session.daemon ~serial:f.serial ~frames
+         ~log_dir:f.session.log_dir which)
+  in
+  Run_control.with_serial f.serial run
+
 let run_park_or_resume which f =
   match (f.console, f.frames) with
   | Some id, None ->
       Console_session.with_console f.session ~console_id:(Some id)
         ~checkpoint:(name which) (fun d ->
           on_port ~port:d.port ~owner:(owner which) which)
-  | _, Some frames ->
-      Ok
-        (with_daemon ~daemon:f.session.daemon ~serial:f.serial ~frames
-           ~log_dir:f.session.log_dir which)
+  | _, Some frames -> with_explicit_console f frames which
   | None, None ->
       Error "--console ID, --capture DEVICE, or --replay VIDEO is required"
+
+let keepawake_port f =
+  match f.session.watch_port with
+  | Some port when port > 0 -> Ok port
+  | Some _ -> Error "--watch-port must be positive"
+  | None ->
+      let ( let* ) = Result.bind in
+      let* console = Console_config.resolve ?path:f.session.config f.console in
+      Option.to_result
+        ~none:"this console has no fixed watch port; use --watch-port N"
+        console.watch_port
+
+let keepawake enabled f =
+  Result.bind (keepawake_port f) (fun port ->
+      Watch_request.keepawake ~port ~enabled)
 
 let main args =
   let which, default_port, flags =
     match args with
+    | "keepawake" :: (("on" | "off") as value) :: flags ->
+        (Some (`Keepawake (value = "on")), 0, flags)
     | "watch" :: flags -> (Some `Watch, Live.default_port, flags)
     | "park" :: flags -> (Some `Park, 0, flags)
     | "resume" :: flags -> (Some `Resume, 0, flags)
@@ -194,8 +217,9 @@ let main args =
     }
   in
   match (which, parse defaults flags) with
-  | None, _ -> Error ("console: watch, park or resume\n" ^ usage)
+  | None, _ -> Error ("console: watch, keepawake, park or resume\n" ^ usage)
   | _, Error e -> Error e
+  | Some (`Keepawake enabled), Ok f -> keepawake enabled f
   | Some `Watch, Ok f ->
       Console_session.watch_console f.session ~console_id:f.console
   | Some ((`Park | `Resume) as w), Ok f -> run_park_or_resume w f

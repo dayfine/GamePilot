@@ -8,6 +8,7 @@
 #include <opencv2/imgproc.hpp>
 #include <vector>
 
+#include "Common/Cpp/Filesystem/FileIO.h"
 #include "server.h"
 
 namespace gamepilot {
@@ -64,11 +65,17 @@ std::string Server::watch_token() const {
 
 // The page, and its entry in the registry so the hub lists it.
 void Server::start_watch() {
-  watch_ = std::make_unique<WatchServer>(
-      *options_.watch,
-      WatchHooks{[this] { return watch_frame(); },
-                 [this] { return stop_program(); }},
-      options_.stream);
+  WatchHooks hooks{[this] { return watch_frame(); },
+                   [this] { return stop_program(); }};
+  if (backend_.info().takes_input && backend_.info().kind == "switch") {
+    hooks.keepawake = [this] { return keep_awake_.on(); };
+    hooks.set_keepawake = [this](bool enabled) { set_watch_keepawake(enabled); };
+  }
+  if (options_.watch_session) {
+    hooks.stop_session = [this] { session_stopped_ = true; };
+  }
+  watch_ = std::make_unique<WatchServer>(*options_.watch, std::move(hooks),
+                                         options_.stream);
   watch_->set_info(to_line(pa::JsonValue(hello_result(backend_.info()))));
   info_shown_ = {backend_.info().width, backend_.info().height};
   if (!options_.registry.empty()) {
@@ -166,10 +173,15 @@ void Server::mark_failure() {
 // ends at its next wait. False when no program is connected.
 bool Server::stop_program() {
   clear_input();
+  bool requested = false;
+  if (!options_.run_stop_file.empty()) {
+    pa::FileIO marker;
+    requested = marker.open(options_.run_stop_file, pa::FileMode::WRITE);
+  }
   const bool connected = !clients_.empty();
   std::fprintf(stderr, "daemon: stop pressed on the watch page%s\n",
                connected ? "" : " (no program connected)");
-  if (!connected) {
+  if (!connected && !requested) {
     return false;
   }
   for (auto& client : clients_) {
@@ -287,9 +299,9 @@ void Server::tail_log() {
   }
 }
 
-// Each loop pass: the stream's frame, the health once a second (and at once for a new viewer),
-// and an empty probe list once the
-// probes are gone (no frame shows them any more).
+// Each loop pass: the stream's frame, the health once a second (and at once for
+// a new viewer), and an empty probe list once the probes are gone (no frame
+// shows them any more).
 void Server::watch_tick() {
   offer_stream_frame();
   show_source();

@@ -140,7 +140,7 @@ async function loadConsoles() {
           <span class="pill ${esc(c.status)}">${esc(c.status)}</span>
         </div>
         <div class="muted">${esc(c.backend.toUpperCase())} &mdash; ${esc(c.detail)}</div>
-        ${c.active_run ? `<div class="muted" style="margin-top:6px">Running: <strong>${esc(c.active_run.program)}</strong>${c.active_run.external ? ` (external, pid ${esc(c.active_run.pid)})` : ''}${c.active_run.watch_url ? ` &middot; <a href="${esc(watchHref(c.active_run.watch_url))}" target="_blank" onclick="event.stopPropagation()">Open Watch Page</a>` : ''}</div>` : ''}
+        ${c.active_run ? `<div class="muted" style="margin-top:6px">Running: <strong>${esc(c.active_run.program)}</strong>${c.active_run.pid ? ` (${c.active_run.external ? 'external' : 'runner'} PID ${esc(c.active_run.pid)})` : ''}${c.active_run.watch_url ? ` &middot; <a href="${esc(watchHref(c.active_run.watch_url))}" target="_blank" onclick="event.stopPropagation()">Open Watch Page</a>` : ''}</div>` : ''}
       </div>`)
       .join('');
   }
@@ -232,7 +232,8 @@ async function launch(preflight) {
 }
 
 async function stopRun(id) {
-  await fetch('/api/runs/' + encodeURIComponent(id) + '/stop', { method: 'POST' });
+  const response = await fetch('/api/runs/' + encodeURIComponent(id) + '/stop', { method: 'POST' });
+  document.getElementById('launchErr').textContent = response.ok ? '' : (await response.json()).error;
   await refreshAll();
 }
 
@@ -376,7 +377,7 @@ function createRunCard(run) {
 
   const stopBtn = document.createElement('button');
   stopBtn.className = 'danger';
-  stopBtn.textContent = 'Stop';
+  stopBtn.textContent = 'Stop Run';
   stopBtn.onclick = () => stopRun(run.id);
 
   actions.appendChild(watchLink);
@@ -424,7 +425,12 @@ function updateRunCard(entry, run) {
   const showStop = run.status === 'running' && !run.external;
   entry.stopBtn.classList.toggle('hidden', !showStop);
 
-  const cmdText = '$ ' + (run.command || '');
+  const details = [run.id];
+  if (run.pid) details.push((run.external ? 'PID ' : 'runner PID ') + run.pid);
+  if (run.daemon_pid) details.push('daemon PID ' + run.daemon_pid);
+  if (run.run_folder) details.push(run.run_folder);
+  if (run.command) details.push('$ ' + run.command);
+  const cmdText = details.join(' · ');
   if (entry.cmdEl.textContent !== cmdText) entry.cmdEl.textContent = cmdText;
 
   syncRunLogs(entry, run.logs);

@@ -41,39 +41,10 @@ let live_entries dir =
       |> List.filter (fun (e : R.entry) -> alive e.pid)
       |> List.sort (fun (a : R.entry) b -> compare a.pid b.pid)
 
-let timeout_s = 1.
-
-let read_all fd =
-  let buffer = Buffer.create 4096 and chunk = Bytes.create 4096 in
-  let rec go () =
-    match Unix.read fd chunk 0 (Bytes.length chunk) with
-    | 0 -> Buffer.contents buffer
-    | n ->
-        Buffer.add_subbytes buffer chunk 0 n;
-        go ()
-  in
-  go ()
-
-(* The body of GET [path] on 127.0.0.1:[port]. *)
-let http_get port path =
-  let fd = Unix.socket Unix.PF_INET Unix.SOCK_STREAM 0 in
-  Fun.protect
-    ~finally:(fun () -> Unix.close fd)
-    (fun () ->
-      Unix.setsockopt_float fd Unix.SO_RCVTIMEO timeout_s;
-      Unix.connect fd (Unix.ADDR_INET (Unix.inet_addr_loopback, port));
-      let request = Printf.sprintf "GET %s HTTP/1.1\r\n\r\n" path in
-      ignore (Unix.write_substring fd request 0 (String.length request) : int);
-      let reply = read_all fd in
-      match Strings.Find.substring reply "\r\n\r\n" with
-      | Some i -> Some (String.sub reply (i + 4) (String.length reply - i - 4))
-      | None -> None)
-
 let summary port =
-  match http_get port "/summary.json" with
-  | Some body -> Some (R.summary_of_json (Yojson.Safe.from_string body))
-  | None -> None
-  | exception Unix.Unix_error _ -> None
+  match Watch_request.get port "/summary.json" with
+  | Ok body -> Some (R.summary_of_json (Yojson.Safe.from_string body))
+  | Error _ -> None
   | exception Yojson.Json_error _ -> None
   | exception Wire.Decode_error _ -> None
 
@@ -127,10 +98,30 @@ let header =
   Printf.sprintf "%-10s %-12s %-6s %-8s %-40s %s" "CHECKPOINT" "MODE" "TRIAL"
     "ELAPSED" "STATE" "PAGE"
 
+let print_managed entries ~now_ms (r : Run_control.entry) =
+  Printf.printf "%s %s %s runner PID %d%s%s\n" r.id r.program r.status
+    r.runner_pid
+    (Option.fold ~none:"" ~some:(Printf.sprintf " daemon PID %d") r.daemon_pid)
+    (Option.fold ~none:"" ~some:(fun s -> " logs " ^ s) r.log_dir);
+  match
+    List.find_opt (fun (e : R.entry) -> Some e.pid = r.daemon_pid) entries
+  with
+  | Some e -> Printf.printf "  %s\n" (row ~now_ms e (summary e.port))
+  | None -> Option.iter (Printf.printf "  %s\n") r.watch_url
+
 let show runs_dir =
   let entries = live_entries (Filename.concat runs_dir ".watch") in
   let now_ms = Run_record.now_ms () in
-  if entries = [] then print_endline "no live runs"
+  let managed = Run_control.list ~runs_dir in
+  List.iter (print_managed entries ~now_ms) managed;
+  let owns_daemon (e : R.entry) =
+    List.exists
+      (fun (r : Run_control.entry) -> r.daemon_pid = Some e.pid)
+      managed
+  in
+  let entries = List.filter (fun e -> not (owns_daemon e)) entries in
+  if entries = [] && managed = [] then print_endline "no live runs"
+  else if entries = [] then ()
   else (
     print_endline header;
     List.iter

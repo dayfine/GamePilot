@@ -1,16 +1,9 @@
 let read path =
-  let name = Filename.basename path in
-  match Yojson.Safe.from_file path with
-  | json -> Ok json
-  | exception Yojson.Json_error message -> Error (name ^ ": " ^ message)
-  | exception Sys_error message -> Error message
+  let json_error e = Filename.basename path ^ ": " ^ e in
+  File_io.result ~json_error (fun () -> Yojson.Safe.from_file path)
 
 let of_string text =
-  match Yojson.Safe.from_string text with
-  | json -> Ok json
-  | exception Yojson.Json_error message -> Error ("invalid JSON: " ^ message)
+  File_io.result ~json_error:(( ^ ) "invalid JSON: ") (fun () ->
+      Yojson.Safe.from_string text)
 
-let write path json =
-  match Yojson.Safe.to_file path json with
-  | () -> Ok ()
-  | exception Sys_error message -> Error message
+let write path json = File_io.result (fun () -> Yojson.Safe.to_file path json)

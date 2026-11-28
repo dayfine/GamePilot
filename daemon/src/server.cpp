@@ -1,12 +1,14 @@
 #include "server.h"
 
-#include "switch_geometry.h"
-
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <opencv2/imgcodecs.hpp>
 #include <vector>
+
+#include "Common/Cpp/Filesystem/FileIO.h"
+#include "Common/Cpp/Filesystem/Filesystem.h"
+#include "switch_geometry.h"
 
 namespace gamepilot {
 
@@ -49,6 +51,12 @@ Server::Server(Backend& backend, ServerOptions options, const Clock& clock)
     throw std::runtime_error("speed must be above 0");
   }
   game_zero_ms_ = clock_.now_ms();
+  std::string awake;
+  if (!options_.run_keepawake_file.empty() &&
+      pa::file_to_string(options_.run_keepawake_file, awake) &&
+      (awake == "0" || awake == "1")) {
+    keep_awake_.set_enabled(awake == "1", game_zero_ms_);
+  }
   if (keep_awake_.on() && !keep_awake_key(keep_awake_.key())) {
     throw std::runtime_error("bad keep-awake key " + keep_awake_.key());
   }
@@ -65,7 +73,7 @@ Server::Server(Backend& backend, ServerOptions options, const Clock& clock)
   if (!options_.run_folder.empty()) {
     journal_.emplace(options_.run_folder,
                      DaemonRecord{backend_.info().kind, clock_zero_unix_ms,
-                                  record, options_.keepawake.idle_ms / 1000},
+                                  record, keep_awake_.interval_ms() / 1000},
                      options_.checkpoint);
   }
   if (options_.watch) {
@@ -84,7 +92,7 @@ Server::Server(Backend& backend, ServerOptions options, const Clock& clock)
     std::fprintf(stderr,
                  "daemon: keep-awake: %s after %.0f s with no input, never "
                  "during a client's batch\n",
-                 keep_awake_.key().c_str(), options_.keepawake.idle_ms / 1000);
+                 keep_awake_.key().c_str(), keep_awake_.interval_ms() / 1000);
   }
 }
 
@@ -99,6 +107,18 @@ bool Server::batch_pending() const {
   return backend_.info().timing == Timing::kLive
              ? live_schedule_.next_event_ms().has_value()
              : !schedule_.empty();
+}
+
+void Server::set_watch_keepawake(bool enabled) {
+  keep_awake_.set_enabled(enabled, clock_.now_ms());
+  if (!options_.run_keepawake_file.empty()) {
+    pa::FileIO state;
+    if (!state.open(options_.run_keepawake_file,
+                    pa::FileMode::WRITE | pa::FileMode::BINARY) ||
+        state.write(enabled ? "1" : "0") != 1) {
+      std::fprintf(stderr, "daemon: could not save run keep-awake choice\n");
+    }
+  }
 }
 
 // After a long idle, the keep-awake press as a batch of the daemon's own; a
@@ -155,17 +175,33 @@ void Server::rebase_pacing() {
   pace_base_seq_ = backend_.seq();
 }
 
+bool Server::stopping(const std::atomic<bool>& stop) {
+  if (stop.load() || session_stopped_) {
+    return true;
+  }
+  if (!options_.shutdown_file.empty() &&
+      clock_.now_ms() >= shutdown_check_ms_) {
+    shutdown_check_ms_ = clock_.now_ms() + kMaxPollMs;
+    session_stopped_ = pa::Filesystem::exists(options_.shutdown_file);
+  }
+  return session_stopped_;
+}
+
 void Server::run(const std::atomic<bool>& stop) {
   if (backend_.info().timing == Timing::kLive) {
     run_live(stop);
   } else {
     run_lockstep(stop);
   }
+  clear_input();
 }
 
 void Server::run_live(const std::atomic<bool>& stop) {
-  while (!stop.load()) {
+  while (!stopping(stop)) {
     serve_network(0);
+    if (session_stopped_) {
+      break;
+    }
     double now = clock_.now_ms();
     for (const KeySegment& segment : live_schedule_.take_due(now)) {
       backend_.queue_keys(segment.keys, segment.sticks, segment.ms);
@@ -200,7 +236,7 @@ void Server::run_lockstep(const std::atomic<bool>& stop) {
       1000.0 / (backend_.info().frame_rate * options_.speed);
   double report_ms = clock_.now_ms();
   std::int64_t report_frames = 0;
-  while (!stop.load()) {
+  while (!stopping(stop)) {
     if (!options_.fast) {
       const double due =
           pace_base_ms_ +
@@ -219,6 +255,9 @@ void Server::run_lockstep(const std::atomic<bool>& stop) {
       }
     }
     serve_network(0);
+    if (session_stopped_) {
+      break;
+    }
     keep_awake();
     if (held_for_input_) {
       serve_network(static_cast<int>(kMaxPollMs));

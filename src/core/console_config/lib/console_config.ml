@@ -187,12 +187,17 @@ let unknown_console consoles id =
       Printf.sprintf "unknown console %S (configured: %s)" id names
 
 let rec flag_value key = function
-  | [] | [ _ ] -> None
-  | a :: (b :: _ as tail) -> if a = key then Some b else flag_value key tail
+  | a :: b :: _ when a = key -> Some b
+  | _ :: rest -> flag_value key rest
+  | [] -> None
 
 let has_flag key args = List.exists (fun a -> a = key) args
-let watch_active args = has_flag "--watch" args || has_flag "--listen" args
-let has_watch_port args = has_flag "--watch-port" args
+
+let watch_active args =
+  let excluded = [ "--no-watch"; "--preflight"; "--replay" ] in
+  let switch = flag_value "--backend" args = Some "switch" in
+  has_flag "--watch" args || has_flag "--listen" args
+  || (switch && not (List.exists (Fun.flip has_flag args) excluded))
 
 let matches_switch ~serial ~capture c =
   match c.backend with
@@ -228,13 +233,12 @@ let env_console_id_value = function
       | _ -> None)
 
 let effective_watch_port ~explicit c =
-  match explicit with
-  | Some p -> p
-  | None -> Option.value c.watch_port ~default:0
+  Option.value explicit ~default:(Option.value c.watch_port ~default:0)
 
-let with_watch_port c rest =
+let with_watch_port ?(backend = []) c rest =
   match c.watch_port with
-  | Some p when watch_active rest && not (has_watch_port rest) ->
+  | Some p
+    when watch_active (rest @ backend) && not (has_flag "--watch-port" rest) ->
       [ "--watch-port"; string_of_int p ] @ rest
   | _ -> rest
 
@@ -246,11 +250,9 @@ let resolve ?path ?env_console_id explicit =
   in
   match chosen with
   | None -> Error ("specify --console ID or set " ^ console_id_env)
-  | Some id -> (
+  | Some id ->
       let* consoles = load ?path () in
-      match find consoles id with
-      | Some c -> Ok c
-      | None -> Error (unknown_console consoles id))
+      Option.to_result ~none:(unknown_console consoles id) (find consoles id)
 
 let resolve_implicit consoles ~env_id rest =
   match match_by_switch_flags consoles rest with
@@ -261,7 +263,7 @@ let resolve_implicit consoles ~env_id rest =
       | None -> match_by_mgba_flags consoles rest)
 
 let expand_implicit ?path ?env_console_id rest =
-  if (not (watch_active rest)) || has_watch_port rest then Ok rest
+  if (not (watch_active rest)) || has_flag "--watch-port" rest then Ok rest
   else
     match load ?path () with
     | Error _ -> Ok rest
@@ -274,15 +276,10 @@ let expand_console_flag ?path ?env_console_id args =
   let* chosen, rest = extract_console_flag args in
   match chosen with
   | None -> expand_implicit ?path ?env_console_id rest
-  | Some id -> (
-      let* consoles = load ?path () in
-      match find consoles id with
-      | Some c -> Ok (to_run_args c @ with_watch_port c rest)
-      | None -> Error (unknown_console consoles id))
-
-let watch_port_suffix = function
-  | Some p -> Printf.sprintf ", watch_port=%d" p
-  | None -> ""
+  | Some _ ->
+      let* c = resolve ?path chosen in
+      let backend = to_run_args c in
+      Ok (backend @ with_watch_port ~backend c rest)
 
 let describe c =
   let base =
@@ -295,6 +292,7 @@ let describe c =
           capture
     | Mgba { port } -> Printf.sprintf "%s (%s): mgba, port=%d" c.id c.name port
   in
-  base ^ watch_port_suffix c.watch_port
+  base
+  ^ Option.fold ~none:"" ~some:(Printf.sprintf ", watch_port=%d") c.watch_port
 
 module Device_discovery = Device_discovery

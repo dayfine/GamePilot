@@ -15,12 +15,16 @@ std::string_view reason_phrase(int status) {
       return "OK";
     case 302:
       return "Found";
+    case 400:
+      return "Bad Request";
     case 403:
       return "Forbidden";
     case 404:
       return "Not Found";
     case 405:
       return "Method Not Allowed";
+    case 409:
+      return "Conflict";
     case 503:
       return "Service Unavailable";
     default:

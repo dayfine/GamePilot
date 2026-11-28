@@ -45,6 +45,23 @@ Each page ends with "How it works", for developers: the ported files, the mechan
 The Mail Glitch has a second page for its last checkpoint:
 [item duplication](frlg/mail_glitch.item_duplication.md).
 
+## Starting and stopping a console run
+
+Use the hub's **Run** button or `gamepilot run PROGRAM --console ID`. A live
+Switch run serves a watch page by default. Open it from the run card or from
+the URL printed by the CLI. Use `--no-watch` to run without a page.
+
+The CLI streams logs in the terminal unless you add `--detach`. The detached
+launch prints the run ID, runner PID, and runner log path. Use `gamepilot runs`
+to find the active run and its watch URL. Stop with **Stop Run** in the hub or
+watch page, Ctrl-C in the foreground terminal, or `gamepilot stop RUN_ID`.
+
+A standalone `gamepilot console watch --console ID` keeps its own live view.
+Use **Keep Awake** or `gamepilot console keepawake off --watch-port N` to stop
+idle controller nudges while keeping the page. A run keeps this setting
+across its checkpoints. Use **Stop Console Session**
+or Ctrl-C to end the standalone session.
+
 ## For contributors
 
 Guides are organized by game under `<game>/`, with an index at `<game>/README.md`. Each registered

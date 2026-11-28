@@ -429,7 +429,9 @@ void WatchHub::respond_series(Connection& connection,
       response = http_response(200, asset->type, asset->bytes, kNoCache);
     } else if (live != nullptr &&
                (sub == "/" || sub == "/summary.json" || sub == "/events" ||
-                sub == "/stream" || sub == "/frame" || sub == "/stop")) {
+                sub == "/stream" || sub == "/frame" || sub == "/stop" ||
+                sub == "/controls" || sub == "/keepawake" ||
+                sub == "/stop-session")) {
       if (!respond_run(connection, request, record->run, sub, live)) {
         pass_through(connection, *live, request, sub);
       }

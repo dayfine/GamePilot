@@ -187,6 +187,36 @@ void check_stop_token() {
   CHECK(peer_is_loopback(client));
 }
 
+void check_session_controls() {
+  bool awake = true;
+  bool session_stopping = false;
+  WatchHooks hooks{[] { return WatchFrame{}; }, [] { return false; }};
+  hooks.keepawake = [&] { return awake; };
+  hooks.set_keepawake = [&](bool enabled) { awake = enabled; };
+  hooks.stop_session = [&] { session_stopping = true; };
+  WatchServer server(WatchOptions{"127.0.0.1", 0, "session-token"},
+                     std::move(hooks));
+  CHECK(request(server, "GET /controls HTTP/1.1\r\n\r\n", "}")
+            .ends_with(R"({"keepawake":true,"standalone":true})"));
+  CHECK(request(server, "POST /keepawake?enabled=0 HTTP/1.1\r\n\r\n", "}")
+            .starts_with("HTTP/1.1 403 Forbidden"));
+  CHECK(awake);
+  CHECK(
+      request(server,
+              "POST /keepawake?enabled=0&token=session-token HTTP/1.1\r\n\r\n",
+              "}")
+          .ends_with(R"({"keepawake":false,"standalone":true})"));
+  CHECK(!awake);
+  CHECK(!session_stopping);
+  CHECK(request(server, "POST /stop-session?token=other HTTP/1.1\r\n\r\n", "}")
+            .starts_with("HTTP/1.1 403 Forbidden"));
+  CHECK(!session_stopping);
+  CHECK(request(server,
+                "POST /stop-session?token=session-token HTTP/1.1\r\n\r\n", "}")
+            .ends_with(R"({"stopping":true})"));
+  CHECK(session_stopping);
+}
+
 void check_summary() {
   WatchServer server(WatchOptions{"127.0.0.1", 0, ""},
                      WatchHooks{[] { return WatchFrame{"image/png", "P"}; },
@@ -348,6 +378,7 @@ int main() {
   check_stream_encoding();
   check_tokens();
   check_stop_token();
+  check_session_controls();
   check_summary();
   check_server();
   check_frame_stream();
