@@ -18,13 +18,36 @@
    old gamepilot checkpoints and gamepilot checkpoint still work: each prints
    its gamepilot run form on stderr, then runs it (Run_args). *)
 
+let run_help =
+  "Start and stop a Switch run\n\
+  \  gamepilot programs\n\
+  \  gamepilot guide PROGRAM\n\
+  \  gamepilot switch-devices\n\
+  \  gamepilot run PROGRAM --console ID --watch\n\
+  \  gamepilot run PROGRAM --backend switch --serial PORT --capture DEVICE \\\n\
+  \      --from ID --to ID --mode testing --watch\n\
+  \  Open the watch URL printed at startup and click Stop to end the run.\n\
+  \  Add --keepawake 0 at launch to disable idle controller nudges.\n\
+  \  This flag applies when starting a new daemon.\n"
+
+let console_help =
+  Console_park_command.usage
+  ^ "  Press Ctrl-C to stop a foreground console watch.\n\
+    \  gamepilot ctl --port N status    Check whether a daemon has an input \
+     lease.\n\
+    \  To stop a standalone keep-awake daemon, press Ctrl-C in its terminal\n\
+    \  or send it SIGTERM with kill -TERM PID.\n"
+
 let usage =
   "usage:\n" ^ Checkpoint_families.run_usage ^ Checkpoint_families.usage
   ^ "  (gamepilot checkpoints and gamepilot checkpoint: old forms of gamepilot \
      run)\n" ^ Programs_command.usage ^ Guide_command.usage
   ^ Status_command.usage ^ Ctl_command.usage ^ Runs_command.usage
   ^ Switch_devices.usage ^ Bring_up_command.usage ^ Console_park_command.usage
-  ^ Setup_command.usage ^ Ui_command.usage ^ "  gamepilot --version\n"
+  ^ Setup_command.usage ^ Ui_command.usage ^ "  gamepilot --version\n" ^ "\n"
+  ^ run_help
+  ^ "  See gamepilot console --help for console controls and stopping a \
+     standalone keep-awake daemon.\n"
 
 let version_string () =
   let ver = if Version.version = "" then "dev" else Version.version in
@@ -64,8 +87,16 @@ let () =
   | [ "--version" ] ->
       print_endline (version_string ());
       exit 0
-  | "run" :: args when List.mem "--help" args ->
+  | [ ("--help" | "-h") ] ->
       print_string usage;
+      exit 0
+  | [ "console"; ("--help" | "-h") ] ->
+      print_string console_help;
+      exit 0
+  | "run" :: args when List.mem "--help" args || args = [ "-h" ] ->
+      print_string
+        (run_help ^ "\n" ^ Checkpoint_families.run_usage
+       ^ Checkpoint_families.usage);
       exit 0
   | "run" :: args -> exit_with (Result.bind (Run_args.parse args) run)
   | (("checkpoints" | "checkpoint") as command) :: args -> (
