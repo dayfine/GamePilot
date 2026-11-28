@@ -281,8 +281,8 @@ let run_gift_rng t (plan : Gift_rng.plan) () =
     | Error e -> Menu_input.fail "gift_rng_no_target" e
   in
   let steps =
-    Gift_rng.live_calibrated_game_steps ~log ~reset_mode:t.config.rng_reset_mode
-      plan target
+    Gift_rng.live_game_steps ~log ~reset_mode:t.config.rng_reset_mode plan
+      target
   in
   let r =
     Gift_rng.run steps ~attempts:plan.attempts

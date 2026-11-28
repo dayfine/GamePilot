@@ -45,19 +45,40 @@ let apply_rolling_update ~log st (p : P.t) tgt (next_cal, est) =
     skip_parity_locked ~log st tgt next_cal
   else st.calibrator := next_cal
 
+let report_miss ~log st (p : P.t) (tgt : WT.t) ~species ~slots observation =
+  let target : Rng_miss_calibration.target =
+    {
+      seeds = p.seeds;
+      seed_shift = p.seed_shift;
+      seed = tgt.seed;
+      delay_ms = tgt.table_delay_ms;
+      advance = tgt.advance;
+    }
+  in
+  let persistence =
+    if st.is_switch then Some Rng_miss_calibration.{ path = None } else None
+  in
+  let encounter : Rng_miss_calibration.encounter =
+    Wild { slots; super_rod = p.encounter_method = P.Super_rod }
+  in
+  let correction : _ Rng_miss_calibration.correction =
+    Rolling
+      {
+        calibrator = !(st.calibrator);
+        used_boot_offset_ms = p.boot_offset_ms;
+        used_ingame_offset = p.ingame_offset;
+      }
+  in
+  Rng_miss_calibration.report_and_calibrate ~log ~label:(st.label ()) ~species
+    ~encounter ~target ?persistence correction observation
+
 let calibrate_miss ~log st (miss : Rng_miss_calibration.summary_miss) =
-  let p = !(st.plan) and tgt = !(st.target) and label = st.label () in
+  let p = !(st.plan) and tgt = !(st.target) in
   let species = Option.value ~default:p.species miss.species in
   match P.slots p with
-  | Error e -> log (label ^ " miss search skipped: " ^ e)
+  | Error e -> log (st.label () ^ " miss search skipped: " ^ e)
   | Ok slots ->
-      let super_rod = p.encounter_method = P.Super_rod in
-      Rng_miss_calibration.report_and_calibrate_wild_rolling ~log ~label
-        ~species ~slots ~super_rod ~seeds:p.seeds ~seed_shift:p.seed_shift
-        ~target_seed:tgt.seed ~target_delay_ms:tgt.table_delay_ms
-        ~target_advance:tgt.advance ~persist:st.is_switch
-        ~calibrator:!(st.calibrator) ~used_boot_offset_ms:p.boot_offset_ms
-        ~used_ingame_offset:p.ingame_offset miss.observation
+      report_miss ~log st p tgt ~species ~slots miss.observation
       |> Option.iter (apply_rolling_update ~log st p tgt)
 
 let calibrated_policy_catch ~log ~reset_mode ~find_encounter ~policy_catch_steps

@@ -348,13 +348,22 @@ let test_miss_calibration () =
   let cal_path = Filename.temp_file "gp_cal_" ".json" in
   Sys.remove cal_path;
   let logs = ref [] in
+  let goal : Rng_miss_calibration.target =
+    {
+      seeds = plan.seeds;
+      seed_shift = plan.seed_shift;
+      seed = target.seed;
+      delay_ms = target.table_delay_ms;
+      advance = target.advance;
+    }
+  in
   let delta =
     Rng_miss_calibration.report_and_calibrate
       ~log:(fun s -> logs := s :: !logs)
-      ~label:"Gift RNG" ~species:plan.species ~seeds:plan.seeds
-      ~seed_shift:plan.seed_shift ~target_seed:target.seed
-      ~target_delay_ms:target.table_delay_ms ~target_advance:target.advance
-      ~persist:true ~calibration_path:cal_path obs
+      ~label:"Gift RNG" ~species:plan.species ~encounter:Method1 ~target:goal
+      ~persistence:{ path = Some cal_path }
+      (Damped { previous_seed_delta = None })
+      obs
   in
   let expected_delay_delta = delays.(miss_idx) - target.table_delay_ms in
   check_eq
@@ -373,9 +382,9 @@ let test_miss_calibration () =
   (* Oscillating -1 -> +1 miss halves boot_delta_ms when prev_seed_delta = -1. *)
   let damped_delta =
     Rng_miss_calibration.report_and_calibrate ~log:ignore ~label:"Gift RNG"
-      ~species:plan.species ~seeds:plan.seeds ~seed_shift:plan.seed_shift
-      ~target_seed:target.seed ~target_delay_ms:target.table_delay_ms
-      ~target_advance:target.advance ~persist:false ~prev_seed_delta:(-1) obs
+      ~species:plan.species ~encounter:Method1 ~target:goal
+      (Damped { previous_seed_delta = Some (-1) })
+      obs
   in
   check_eq
     ~show:
@@ -421,9 +430,7 @@ let test_attempt_logging () =
   let tgt = Result.get_ok (Gift_rng.target plan) in
   let logs = ref [] in
   let steps =
-    Gift_rng.live_calibrated_game_steps
-      ~log:(fun s -> logs := s :: !logs)
-      plan tgt
+    Gift_rng.live_game_steps ~log:(fun s -> logs := s :: !logs) plan tgt
   in
   let exception Stop_at_reset in
   let run_until_reset () =
