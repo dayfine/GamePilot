@@ -26,17 +26,21 @@ let run_help =
   \  gamepilot run PROGRAM --console ID --watch\n\
   \  gamepilot run PROGRAM --backend switch --serial PORT --capture DEVICE \\\n\
   \      --from ID --to ID --mode testing --watch\n\
-  \  Open the watch URL printed at startup and click Stop to end the run.\n\
-  \  Add --keepawake 0 at launch to disable idle controller nudges.\n\
-  \  This flag applies when starting a new daemon.\n"
+  \  Open the watch URL printed at startup and click Stop to end the program.\n\
+  \  Add --keepawake 0 to launch with idle controller nudges disabled.\n\
+  \  Changing keep-awake on a running daemon requires restarting it.\n"
 
 let console_help =
   Console_park_command.usage
   ^ "  Press Ctrl-C to stop a foreground console watch.\n\
     \  gamepilot ctl --port N status    Check whether a daemon has an input \
      lease.\n\
-    \  To stop a standalone keep-awake daemon, press Ctrl-C in its terminal\n\
-    \  or send it SIGTERM with kill -TERM PID.\n"
+    \  To stop a standalone daemon and its idle nudges, press Ctrl-C in its\n\
+    \  terminal or send it SIGTERM with kill -TERM PID. To keep the daemon\n\
+    \  available with nudges disabled, restart it with --keepawake 0.\n\
+    \  Add --watch-port N when launching gamepilot_daemon to serve a watch page.\n\
+    \  The watch page's Stop button ends the active program. An idle daemon\n\
+    \  continues running.\n"
 
 let usage =
   "usage:\n" ^ Checkpoint_families.run_usage ^ Checkpoint_families.usage
