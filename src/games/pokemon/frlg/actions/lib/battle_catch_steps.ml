@@ -103,6 +103,9 @@ let state_of_frame tr m : CS.t =
     foe_status = Option.map map_foe_status (Option.bind m Hud.foe_status);
     balls_thrown = tr.balls_thrown;
     fainted = [];
+    setup_uses_done = 0;
+    wall_move_heals_done = 0;
+    status_uses_done = 0;
   }
 
 let rec next_live_event ~log (battle : B.game_steps) cfg tr =
@@ -148,26 +151,22 @@ let execute_move ~log (battle : B.game_steps) tr move_slot =
   | B.Other_move name -> Error ("unexpected move in slot: " ^ name)
   | B.Not_done reason -> Error reason
 
-let finish_switch ~inc_turn tr slot idx =
-  swap_into_lead tr idx;
-  tr.active_slot <- slot;
-  if inc_turn then tr.turns <- tr.turns + 1;
-  Ok ()
-
-let switch_slot ~log ~action ~err_verb ~inc_turn ~do_switch tr slot =
+let switch_party ~log ~label ~count_turn act tr slot =
   match find_battle_index tr slot with
   | None -> Error (Printf.sprintf "unknown party slot %d" slot)
   | Some idx ->
       log
-        (Printf.sprintf "FRLG catch: %s -> slot %d (pos %d)" action slot
-           (idx + 1));
+        (Printf.sprintf "FRLG catch: %s -> slot %d (pos %d)" label slot (idx + 1));
       tr.last_action_was_throw <- false;
-      if do_switch ~slot:idx then finish_switch ~inc_turn tr slot idx
-      else Error (Printf.sprintf "could not %s party slot %d" err_verb slot)
+      if act ~slot:idx then (
+        swap_into_lead tr idx;
+        tr.active_slot <- slot;
+        if count_turn then tr.turns <- tr.turns + 1;
+        Ok ())
+      else Error (Printf.sprintf "could not %s party slot %d" label slot)
 
 let execute_switch ~log (battle : B.game_steps) tr slot =
-  switch_slot ~log ~action:"Pokémon" ~err_verb:"switch to" ~inc_turn:true
-    ~do_switch:battle.switch_to tr slot
+  switch_party ~log ~label:"Pokémon" ~count_turn:true battle.switch_to tr slot
 
 let execute_throw ~log (battle : B.game_steps) cfg tr name =
   log ("FRLG catch: Bag -> throw " ^ name);
@@ -203,8 +202,8 @@ let execute_command ~log battle cfg tr = function
   | CS.Pause_for_user _ -> Ok ()
 
 let send_in ~log (battle : B.game_steps) tr slot =
-  switch_slot ~log ~action:"forced switch" ~err_verb:"send in" ~inc_turn:false
-    ~do_switch:battle.send_in tr slot
+  switch_party ~log ~label:"forced switch" ~count_turn:false battle.send_in tr
+    slot
 
 let make ?battle ?(log = ignore) cfg : CR.game_steps =
   let battle = Option.value ~default:(BS.make ~log ()) battle in
@@ -234,6 +233,8 @@ let build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot ~spore_move
   {
     status_setter =
       Some { slot = sleeper_slot; move_slot = spore_move; hp_floor };
+    setup = None;
+    heavy_chipper = None;
     false_swiper =
       Some
         {
@@ -244,6 +245,7 @@ let build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot ~spore_move
         };
     wall;
     ball_name;
+    fallback_ball = None;
     max_balls;
     foe_hp_target = default_foe_hp_target;
     foe_hp_rechip = default_foe_hp_rechip;
@@ -271,11 +273,11 @@ let phase1_policy ?(ball_name = default_ball_name)
 
 let phase2_policy ?(ball_name = default_ball_name)
     ?(max_balls = default_max_balls) ?(max_turns = default_max_turns)
-    (s : phase2_slots) : CS.policy =
-  build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot:s.catcher_slot
-    ~spore_move:s.spore_move ~swiper_slot:s.catcher_slot
-    ~false_swipe_move:s.false_swipe_move ~wall:None
-    ~send_in_order:s.send_in_order
+    (slots : phase2_slots) : CS.policy =
+  build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot:slots.catcher_slot
+    ~spore_move:slots.spore_move ~swiper_slot:slots.catcher_slot
+    ~false_swipe_move:slots.false_swipe_move ~wall:None
+    ~send_in_order:slots.send_in_order
 
 let spore_ball_policy ?(ball_name = default_ball_name)
     ?(max_balls = default_max_balls) ?(max_turns = default_max_turns) () :
@@ -283,9 +285,12 @@ let spore_ball_policy ?(ball_name = default_ball_name)
   {
     status_setter =
       Some { slot = 1; move_slot = 1; hp_floor = default_hp_floor };
+    setup = None;
+    heavy_chipper = None;
     false_swiper = None;
     wall = None;
     ball_name;
+    fallback_ball = None;
     max_balls;
     foe_hp_target = 1.0;
     foe_hp_rechip = 1.0;

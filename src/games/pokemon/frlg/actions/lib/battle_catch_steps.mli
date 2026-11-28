@@ -62,7 +62,7 @@ val default_event_timeout_ms : int
 (** Default timeout in ms when waiting for the next battle event (30000 ms). *)
 
 val default_config : config
-(** Default {!config}: active slot 1, bag rows 0, 30 s timeout. *)
+(** Default party slot, bag rows, and battle event timeout. *)
 
 val default_phase1_slots : phase1_slots
 (** Default Phase 1 layout: Slot 1 Spore (move 1) Parasect, Slot 2 False Swipe
@@ -105,6 +105,4 @@ val spore_ball_policy :
   ?max_turns:int ->
   unit ->
   Pokemon_catch.Catch_state.policy
-(** Spore-then-throw catch policy: slot 1 uses move 1 (Spore) on Turn 1 and
-    re-applies it on wake, then throws [ball_name] directly without switching or
-    False Swiping. *)
+(** Use Spore and throw balls with no damage phase or wall switch. *)

@@ -27,7 +27,7 @@ type t = {
   cal_ball_row : int;
 }
 
-type trainer_ids = { tid : int option; sid : int option }
+type trainer_ids = Trainer_ids.t = { tid : int option; sid : int option }
 
 let max_id = 0xffff
 let seed_mask = max_id
@@ -38,14 +38,12 @@ let max_attempts = 99
 let max_ingame_offset = max_attempts
 let max_cal_ball_row = 20
 let throw_only_max_turns = 80
-let no_trainer_ids = { tid = None; sid = None }
+let no_trainer_ids = Trainer_ids.none
 let assets = "src/games/pokemon/frlg/assets/"
 let encounter_slots = assets ^ "encounter_slots_firered.json"
 let default_seeds = "rng_seeds_mgba_sevii_save.json"
 let default_frame_model = "mgba"
 let column = "Mono / Help / A"
-let config_env = "GAMEPILOT_FRLG_CONFIG"
-let config_file = "trainer_ids.json"
 let ( let* ) = Result.bind
 
 let default_seeds_for_model m =
@@ -73,49 +71,8 @@ let throw_only_policy (c : Capture_plan.t) : CS.policy =
   in
   { base with status_setter = None; reapply_status = false }
 
-let env_var name = "GAMEPILOT_FRLG_" ^ String.uppercase_ascii name
-
-let check_id ~label n =
-  if n >= 0 && n <= max_id then Ok (Some n)
-  else Error (Printf.sprintf "%s is %d, not 0..%d" label n max_id)
-
-let env_id name =
-  let var = env_var name in
-  match Sys.getenv_opt var with
-  | None | Some "" -> Ok None
-  | Some raw ->
-      Option.fold
-        (int_of_string_opt (String.trim raw))
-        ~none:(Error (Printf.sprintf "%s is %S, not 0..%d" var raw max_id))
-        ~some:(check_id ~label:var)
-
-let json_id ~path name fields =
-  match List.assoc_opt name fields with
-  | None | Some `Null -> Ok None
-  | Some (`Int n) -> check_id ~label:(path ^ ": " ^ name) n
-  | Some _ -> Error (Printf.sprintf "%s: %s is not an integer" path name)
-
 let pick a b = if Option.is_some a then a else b
-
-let load_trainer_ids () =
-  let* tid = env_id "tid" in
-  let* sid = env_id "sid" in
-  let path =
-    Filename.concat (Repo_io.Repo_files.data_dir config_env "frlg") config_file
-  in
-  let* f =
-    if (Option.is_some tid && Option.is_some sid) || not (Sys.file_exists path)
-    then Ok no_trainer_ids
-    else
-      let* json = Repo_io.Json_file.read path in
-      match json with
-      | `Assoc fields ->
-          let* tid = json_id ~path "tid" fields in
-          let* sid = json_id ~path "sid" fields in
-          Ok { tid; sid }
-      | _ -> Error (path ^ ": expected a JSON object")
-  in
-  Ok { tid = pick tid f.tid; sid = pick sid f.sid }
+let load_trainer_ids = Trainer_ids.load
 
 let find_frame_model = function
   | "mgba" -> Some R.Rng_timings.mgba
@@ -194,7 +151,7 @@ let resolved_id ~where ~options ~fallback name args =
   | None, None, Some n -> n
   | None, None, None ->
       J.fail "%smissing %s (pass --options %s=N, set %s, or set it in %s)" where
-        name name (env_var name) config_file
+        name name (Trainer_ids.env_var name) Trainer_ids.config_file
 
 let read ~options ~fallback ~default_frame_model ~where args =
   let min_advance, max_advance = advances ~where args in
@@ -255,9 +212,12 @@ let json path =
 let seed_column_of ~seeds ~seed_shift =
   let* j = json (assets ^ seeds) in
   let* db = R.Seeds_database.of_json j in
-  let has (c : R.Seeds_database.column) = c.name = column in
   let shift s = (s + seed_shift) land seed_mask in
-  match List.find_opt has db.columns with
+  match
+    List.find_opt
+      (fun (c : R.Seeds_database.column) -> c.name = column)
+      db.columns
+  with
   | Some c -> Ok (db.delays, Array.map shift c.seeds)
   | None -> Error (seeds ^ " has no column " ^ column)
 
@@ -270,12 +230,25 @@ let slots t =
 
 let calibrated_model ~boot_offset_ms ~ingame_offset
     (m : R.Rng_timings.frame_model) =
-  let csf_offset =
+  let csf =
     if m.ingame_advances_per_frame > 1.0 then ingame_offset land 1 else 0
   in
-  let ingame_offset = ingame_offset - csf_offset in
   ( { m with fixed_seed_offset_ms = m.fixed_seed_offset_ms + boot_offset_ms },
-    { R.Rng_timings.no_calibrations with csf_offset; ingame_offset } )
+    {
+      R.Rng_timings.no_calibrations with
+      csf_offset = csf;
+      ingame_offset = ingame_offset - csf;
+    } )
+
+let calibrations_of_offsets ~boot_offset_ms ~ingame_offset
+    (m : R.Rng_timings.frame_model) =
+  let seed_offset =
+    if boot_offset_ms = 0 then 0
+    else
+      int_of_float
+        (Float.round (float_of_int boot_offset_ms /. m.frame_duration_ms))
+  in
+  { R.Rng_timings.no_calibrations with seed_offset; ingame_offset }
 
 let target ?(exclude_targets = []) t =
   let* delays, seeds = seed_column_of ~seeds:t.seeds ~seed_shift:t.seed_shift in
