@@ -7,8 +7,10 @@ type t = {
   target : T.t;
   shiny : shiny_filter;
   delay_ms : int;
+  advance_offset : int;
   max_attempts : int;
   seed_timeout_s : int;
+  reload_save : bool;
 }
 
 type defaults = {
@@ -86,6 +88,7 @@ let option_bounds =
     timeout_max_s = 3600;
   }
 
+let advance_offset_limit = 20
 let ( let* ) = Result.bind
 
 let of_run_options opts =
@@ -98,6 +101,10 @@ let of_run_options opts =
     int_opt ~key:"delay_ms" ~default:default_values.delay_ms
       ~min:option_bounds.delay_min_ms ~max:option_bounds.delay_max_ms opts
   in
+  let* advance_offset =
+    int_opt ~key:"advance_offset" ~default:0 ~min:(-advance_offset_limit)
+      ~max:advance_offset_limit opts
+  in
   let* max_attempts =
     int_opt ~key:"max_attempts" ~default:default_values.max_attempts ~min:1
       ~max:option_bounds.max_attempts_limit opts
@@ -106,11 +113,22 @@ let of_run_options opts =
     int_opt ~key:"seed_timeout_s" ~default:default_values.seed_timeout_s
       ~min:option_bounds.timeout_min_s ~max:option_bounds.timeout_max_s opts
   in
-  Ok { target; shiny; delay_ms; max_attempts; seed_timeout_s }
+  let reload_save = Run_options.find opts "start" = Some "reload_save" in
+  Ok
+    {
+      target;
+      shiny;
+      delay_ms;
+      advance_offset;
+      max_attempts;
+      seed_timeout_s;
+      reload_save;
+    }
 
 let format_summary cfg =
   Printf.sprintf
-    "target=%s shiny=%s delay_ms=%d max_attempts=%d seed_timeout_s=%d"
+    "target=%s shiny=%s delay_ms=%d advance_offset=%+d max_attempts=%d \
+     seed_timeout_s=%d"
     cfg.target.id
     (shiny_filter_to_string cfg.shiny)
-    cfg.delay_ms cfg.max_attempts cfg.seed_timeout_s
+    cfg.delay_ms cfg.advance_offset cfg.max_attempts cfg.seed_timeout_s

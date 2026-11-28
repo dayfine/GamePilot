@@ -168,7 +168,11 @@ void Server::run_live(const std::atomic<bool>& stop) {
     serve_network(0);
     double now = clock_.now_ms();
     for (const KeySegment& segment : live_schedule_.take_due(now)) {
+      const double dispatch_ms = clock_.now_ms();
       backend_.queue_keys(segment.keys, segment.sticks, segment.ms);
+      if (segment.batch_start && wire_log_.is_open()) {
+        log_batch_dispatch(segment, dispatch_ms);
+      }
     }
     const double next =
         live_schedule_.next_event_ms().value_or(now + kMaxPollMs);
@@ -184,6 +188,17 @@ void Server::run_live(const std::atomic<bool>& stop) {
     }
     keep_awake();
   }
+}
+
+// Host-to-controller handoff on the daemon clock. The controller call's
+// return time does not report when the game consumed the input.
+void Server::log_batch_dispatch(const KeySegment& segment, double dispatch_ms) {
+  const double queued_ms = clock_.now_ms();
+  std::fprintf(stderr,
+               "daemon: batch dispatch %s scheduled=%.3fms dispatch=%.3fms "
+               "queue_return=%.3fms\n",
+               segment.batch_start->c_str(), segment.start_ms, dispatch_ms,
+               queued_ms);
 }
 
 // Game time on a lockstep backend: the daemon clock when the server started

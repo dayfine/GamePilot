@@ -1,6 +1,7 @@
 #include "live_schedule.h"
 
 #include <algorithm>
+#include <utility>
 
 namespace gamepilot {
 
@@ -13,8 +14,10 @@ double LiveSchedule::submit(std::string batch_id,
     start = std::max(start, *start_at_t_ms);
   }
   double t = start;
+  std::optional<std::string> batch_start = batch_id;
   const auto add = [&](KeyMask keys, const Sticks& sticks, double ms) {
-    segments_.push_back(KeySegment{t, ms, keys, sticks});
+    segments_.push_back(
+        KeySegment{t, ms, keys, sticks, std::exchange(batch_start, std::nullopt)});
     t += ms;
   };
   for (const InputCommand& command : commands) {

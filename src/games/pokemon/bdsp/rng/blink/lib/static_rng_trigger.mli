@@ -84,8 +84,14 @@ val plan : config -> In_chamber_reidentifier.anchor -> (plan, string) result
 (** Purely searches forward from [anchor] and computes the earliest reachable
     {!plan} without performing effects. *)
 
-val run : config -> In_chamber_reidentifier.anchor -> (outcome, string) result
-(** Computes {!plan}, waits until [open_t_ms] while renewing the lease every
-    [lease_renew_seconds], opens the cry dialog (for [Timeline_single_confirm]),
-    and submits the final encounter confirm press at [confirm_t_ms] via
-    {!Effects.submit_at}. *)
+val run :
+  ?log:(string -> unit) ->
+  config ->
+  In_chamber_reidentifier.anchor ->
+  (outcome, string) result
+(** Computes {!plan}, waits until shortly before [open_t_ms] while renewing the
+    lease every [lease_renew_seconds], schedules the cry-dialog press at
+    [open_t_ms] (for [Timeline_single_confirm]), and submits the final encounter
+    confirm press at [confirm_t_ms] via {!Effects.submit_at}. When [log] is
+    provided, reports the opening frame and both input batch timings after the
+    confirm batch completes. *)

@@ -18,7 +18,7 @@ let fail msg =
 let check_eq label ~expected ~actual = if expected <> actual then fail label
 
 let dummy_state : X.state =
-  { s0 = 0x12345678; s1 = 0x9abcdef0; s2 = 0x13579bdf; s3 = 0x2468ace0 }
+  { s0 = 0xe542bd86; s1 = 0x6ba2844b; s2 = 0x71f1cfa2; s3 = 0x9185f7bb }
 
 let dummy_seed : Pedestal_seed_finder.outcome =
   {
@@ -133,7 +133,7 @@ let make_fake_steps ~readings ~resets ~captured_delay_ms () : WF.game_steps =
 
 let default_opts () =
   match Opts.of_run_options Run_options.none with
-  | Ok opts -> { opts with shiny = Opts.Include_non_shiny }
+  | Ok opts -> opts
   | Error e -> fail ("default options failed: " ^ e)
 
 let test_precheck_skips_chamber_when_no_early_shiny () =
@@ -198,8 +198,8 @@ let test_shiny_hit_attempt_one () =
     ~actual:(string_contains ~sub:"pk_phase=[0.00..0.42]s" all_logs);
   check_eq "logs margin on trigger" ~expected:true
     ~actual:(string_contains ~sub:"margin=0.50s" all_logs);
-  check_eq "logs jitter on trigger" ~expected:true
-    ~actual:(string_contains ~sub:"jitter=+50ms" all_logs)
+  check_eq "logs confirm batch elapsed on trigger" ~expected:true
+    ~actual:(string_contains ~sub:"confirm_batch_elapsed=50ms" all_logs)
 
 let test_standing_at_encounter_skips_chamber () =
   let resets = ref 0 in
@@ -251,6 +251,24 @@ let test_retry_then_shiny_attempt_two () =
   in
   check_eq "shiny found on attempt 2" ~expected ~actual:outcome;
   check_eq "exactly one soft reset before attempt 2" ~expected:1 ~actual:!resets
+
+let test_non_shiny_parks_for_calibration () =
+  let resets = ref 0 and logs = ref [] in
+  let base =
+    make_fake_steps ~readings:[ non_shiny_reading ] ~resets
+      ~captured_delay_ms:(ref None) ()
+  in
+  let steps = { base with log = (fun line -> logs := line :: !logs) } in
+  let opts = { (default_opts ()) with shiny = Opts.Include_non_shiny } in
+  let outcome = WF.run ~steps opts in
+  let advance = (dummy_hit ~shiny:E.Star).advances in
+  let expected =
+    WF.Calibration_battle { attempt = 1; advance; reading = non_shiny_reading }
+  in
+  check_eq "park non-shiny battle for calibration" ~expected ~actual:outcome;
+  check_eq "preserve calibration battle" ~expected:0 ~actual:!resets;
+  check_eq "logs the aimed advance as a calibration candidate" ~expected:true
+    ~actual:(List.exists (string_contains ~sub:"(+0)") !logs)
 
 let test_exhausted_max_attempts () =
   let resets = ref 0 in
@@ -314,6 +332,7 @@ let () =
   test_shiny_hit_attempt_one ();
   test_standing_at_encounter_skips_chamber ();
   test_retry_then_shiny_attempt_two ();
+  test_non_shiny_parks_for_calibration ();
   test_exhausted_max_attempts ();
   test_precheck_skips_chamber_when_no_early_shiny ();
   test_invalid_options_rejected ();

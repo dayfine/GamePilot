@@ -133,7 +133,7 @@ let run_final ~log ~prepare_for_trigger tcfg anchor
   wait_loop ~log ~target_adv:p.hit.advances ~stop_ms ~open_t_ms:p.open_t_ms
     ~last_lease:now ~last_ka:now ~last_log:now;
   prepare_for_trigger ();
-  Bdsp_blink_rng.Static_rng_trigger.run tcfg anchor
+  Bdsp_blink_rng.Static_rng_trigger.run ~log tcfg anchor
 
 let run ~picture ~log ~prepare_for_trigger ~reidentify_with_bounds tcfg anchor =
   let ( let* ) = Result.bind in
