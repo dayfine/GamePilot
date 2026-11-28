@@ -185,7 +185,16 @@ val calibrated_model :
   Frlg_rng.Rng_timings.frame_model * Frlg_rng.Rng_timings.calibrations
 (** Applies [boot_offset_ms] directly to [model.fixed_seed_offset_ms] for
     millisecond-accurate seed stepping and builds
-    {!Frlg_rng.Rng_timings.calibrations} with [ingame_offset]. *)
+    {!Frlg_rng.Rng_timings.calibrations} with [ingame_offset] (splitting odd
+    Switch parity into [csf_offset]). *)
+
+val calibrations_of_offsets :
+  boot_offset_ms:int ->
+  ingame_offset:int ->
+  Frlg_rng.Rng_timings.frame_model ->
+  Frlg_rng.Rng_timings.calibrations
+(** Builds {!Frlg_rng.Rng_timings.calibrations} from boot and in-game offsets.
+*)
 
 val default_catch_config : Battle_catch_steps.config
 (** Default {!Battle_catch_steps.config} (active slot 1, bag rows 0, 30 s

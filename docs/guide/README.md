@@ -18,6 +18,7 @@ Each page ends with "How it works", for developers: the ported files, the mechan
 | [Catcher Prep](frlg/catcher_prep.md) | `frlg.catcher_prep` | mGBA, the Switch | Catches Paras and levels it into a Spore Parasect for wild hunts. |
 | [Dex Collection](frlg/dex_collection.md) | `frlg.dex_collection` | mGBA | Catches Pokemon the Pokedex lacks, toward the National Pokedex. |
 | [Wild RNG](frlg/wild_rng.md) | `frlg.wild_rng` | mGBA | Catches a chosen shiny wild Pokemon by timing the game's random numbers. |
+| [Static RNG](frlg/static_rng.md) | `frlg.static_rng` | mGBA, the Switch | Catches a shiny static overworld Pokemon by timing the game's random numbers. |
 
 ### [Pokémon Legends: Z-A](plza/README.md)
 
@@ -38,6 +39,7 @@ Each page ends with "How it works", for developers: the ported files, the mechan
 |---|---|---|---|
 | [Grand Underground](bdsp/underground.md) | `bdsp.underground` | the Switch | Farms Mysterious Shards and treasures in the Grand Underground. |
 | [Static Legendary RNG](bdsp/static_rng.md) | `bdsp.static_rng` | the Switch | Hunts shiny static legendaries using 0PK pedestal player-blink seed recovery, in-chamber 1PK re-identification, and timed encounter triggers. |
+| [Battle Catch](bdsp/battle_catch.md) | `bdsp.battle_catch` | the Switch | Catches an active BDSP wild encounter using Sleep, optional tank heavy-chipping to 20–30%, False Swipe to 1 HP, and Poké Balls. |
 <!-- /generated -->
 
 The Mail Glitch has a second page for its last checkpoint:
