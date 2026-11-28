@@ -203,27 +203,17 @@ let battle_catch =
     options = battle_catch_options;
   }
 
-type static_rng_bounds = {
-  delay_min_ms : int;
-  delay_max_ms : int;
-  max_attempts : int;
-  timeout_min_s : int;
-  timeout_max_s : int;
-}
-
-let static_bounds =
-  {
-    delay_min_ms = -5000;
-    delay_max_ms = 5000;
-    max_attempts = 999;
-    timeout_min_s = 60;
-    timeout_max_s = 3600;
-  }
+let static_delay_limit_ms = 5000
+let static_max_attempts = 999
+let static_min_timeout_s = 60
+let static_max_timeout_s = 3600
 
 let static_target_values =
   List.map
     (fun (t : Bdsp_rng.Static_targets.t) -> t.id)
     Bdsp_rng.Static_targets.all
+
+let static_advance_offset_limit = 20
 
 let static_rng_options : Run_options.declared list =
   [
@@ -245,26 +235,41 @@ let static_rng_options : Run_options.declared list =
     {
       key = "delay_ms";
       value =
-        Run_options.Int_range
-          (static_bounds.delay_min_ms, static_bounds.delay_max_ms);
+        Run_options.Int_range (-static_delay_limit_ms, static_delay_limit_ms);
       presence = Run_options.Default "200";
       doc =
         "Calibration offset in ms added to the timed encounter confirm press.";
     };
     {
+      key = "advance_offset";
+      value =
+        Run_options.Int_range
+          (-static_advance_offset_limit, static_advance_offset_limit);
+      presence = Run_options.Default "0";
+      doc =
+        "Signed adjustment to the modeled advances after confirm, from a \
+         calibration catch.";
+    };
+    {
       key = "max_attempts";
-      value = Run_options.Int_range (1, static_bounds.max_attempts);
+      value = Run_options.Int_range (1, static_max_attempts);
       presence = Run_options.Default "20";
       doc = "Maximum soft-reset attempts before stopping.";
     };
     {
       key = "seed_timeout_s";
-      value =
-        Run_options.Int_range
-          (static_bounds.timeout_min_s, static_bounds.timeout_max_s);
+      value = Run_options.Int_range (static_min_timeout_s, static_max_timeout_s);
       presence = Run_options.Default "600";
       doc =
         "Maximum seconds to wait for 0PK pedestal seed recovery per attempt.";
+    };
+    {
+      key = "start";
+      value = Run_options.One_of [ "current"; "reload_save" ];
+      presence = Run_options.Default "current";
+      doc =
+        "Reload the last in-game save before attempt 1, or use the current \
+         view.";
     };
   ]
 

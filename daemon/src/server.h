@@ -134,6 +134,7 @@ class Server {
   void send_batch_done(const std::string& batch_id, std::int64_t seq,
                        double t_ms);
   void run_live(const std::atomic<bool>& stop);
+  void log_batch_dispatch(const KeySegment& segment, double dispatch_ms);
   void serve_network(int timeout_ms);
   void accept_pending();
   void read_client(ClientConnection& client);

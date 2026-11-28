@@ -12,6 +12,16 @@ type templates = {
 let default_player_eye_box : Wire.box =
   { x = 0.493; y = 0.672; w = 0.030; h = 0.044 }
 
+(* The chamber camera places the player's eye lower after the slate warp.
+   This normalized shift is about 25 pixels at 1080p. *)
+let chamber_eye_y_offset = 0.023
+
+let chamber_eye_box (box : Wire.box) (cfg : Opts.t) =
+  match cfg.target.entry_mode with
+  | Bdsp_rng.Static_targets.Ramanas_slate_chamber ->
+      { box with y = box.y +. chamber_eye_y_offset }
+  | Bdsp_rng.Static_targets.Standing_at_encounter -> box
+
 type chamber_timings = {
   press_ms : int;
   dialog_cooldown_ms : int;
@@ -211,7 +221,7 @@ let run_checked ~picture ~templates cfg =
   let chamber_eye_target : EBR.target =
     {
       id = "bdsp_eye_chamber";
-      box = templates.player_eye_box;
+      box = chamber_eye_box templates.player_eye_box cfg;
       template = chamber_template;
     }
   in
