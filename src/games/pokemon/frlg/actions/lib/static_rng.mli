@@ -125,9 +125,8 @@ val live_calibrated_game_steps :
     static Method 1 encounters: recomputes {!target} on subsequent attempts and,
     on Switch ([plan.frame_model = "switch"]), runs fast throw-only catch with
     [cal_ball_row] on visual misses, reads Summary Page 1 & Page 2, calibrates
-    via {!Rng_miss_calibration.report_and_calibrate_method1_rolling}, persists
-    deltas to {!Frlg_rng.Switch_rng_calibration}, and skips parity-locked
-    targets. *)
+    via {!Rng_miss_calibration.report_and_calibrate}, persists deltas to
+    {!Frlg_rng.Switch_rng_calibration}, and skips parity-locked targets. *)
 
 val run :
   Wild_rng.game_steps -> attempts:int -> Capture_plan.t -> party:int -> outcome

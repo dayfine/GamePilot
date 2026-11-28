@@ -179,11 +179,22 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : plan)
   let calibrate_miss ~label ~(target : Rng_calibrated_steps.rng_target)
       ~calibrator ~used_boot_offset_ms ~used_ingame_offset
       (miss : Rng_miss_calibration.summary_miss) =
-    Rng_miss_calibration.report_and_calibrate_method1_rolling ~log ~label
-      ~species:plan.species ~seeds:plan.seeds ~seed_shift:plan.seed_shift
-      ~target_seed:target.seed ~target_delay_ms:target.table_delay_ms
-      ~target_advance:target.advance ~persist:is_switch ~calibrator
-      ~used_boot_offset_ms ~used_ingame_offset miss.observation
+    let timing : Rng_miss_calibration.target =
+      {
+        seeds = plan.seeds;
+        seed_shift = plan.seed_shift;
+        seed = target.seed;
+        delay_ms = target.table_delay_ms;
+        advance = target.advance;
+      }
+    in
+    let persistence =
+      if is_switch then Some Rng_miss_calibration.{ path = None } else None
+    in
+    Rng_miss_calibration.report_and_calibrate ~log ~label ~species:plan.species
+      ~encounter:Method1 ~target:timing ?persistence
+      (Rolling { calibrator; used_boot_offset_ms; used_ingame_offset })
+      miss.observation
   in
   Rng_calibrated_steps.make ~log
     {

@@ -598,3 +598,12 @@ reads each hit.
 - **A6 The FireRed ROM, its path and its hash never enter this repo**: `git grep -niE '\.gba\b|sha1.*[0-9a-f]{40}' -- . ':!third_party'`.
 - **A7 Swappable parts sit behind one boundary each**: judgment; read new I/O backends, probes,
   handlers and RNG users for a second way in.
+
+### Share an entry point across algorithm variants
+
+- Review: “again, unify between the variatnt, don't define multiple functions
+  (like overloads)” [FRLG calibration review](https://github.com/dayfine/GamePilot/pull/355#discussion_r4728855311).
+- Find: look for public functions that repeat the same operation and vary only
+  in a search or correction strategy. Keep a shared entry point and pass the
+  strategy explicitly. Group related inputs into records when the argument
+  list obscures which values describe the same thing.

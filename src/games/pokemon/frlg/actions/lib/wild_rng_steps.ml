@@ -116,6 +116,23 @@ let rng_target_of_wild (tgt : WT.t) : Cal.rng_target =
     description = WT.describe tgt;
   }
 
+let report_wild_miss ~log ~label (plan : P.t) ~target ~is_switch ~encounter
+    ~species correction observation =
+  let timing : Rng_miss_calibration.target =
+    {
+      seeds = plan.seeds;
+      seed_shift = plan.seed_shift;
+      seed = target.Cal.seed;
+      delay_ms = target.table_delay_ms;
+      advance = target.advance;
+    }
+  in
+  let persistence =
+    if is_switch then Some Rng_miss_calibration.{ path = None } else None
+  in
+  Rng_miss_calibration.report_and_calibrate ~log ~label ~species ~encounter
+    ~target:timing ?persistence correction observation
+
 let calibrate_wild_miss ~log (plan : P.t) ~is_switch ~label
     ~(target : Cal.rng_target) ~calibrator ~used_boot_offset_ms
     ~used_ingame_offset (miss : Rng_miss_calibration.summary_miss) =
@@ -125,12 +142,14 @@ let calibrate_wild_miss ~log (plan : P.t) ~is_switch ~label
       log (label ^ " miss search skipped: " ^ e);
       None
   | Ok slots ->
-      let super_rod = plan.encounter_method = P.Super_rod in
-      Rng_miss_calibration.report_and_calibrate_wild_rolling ~log ~label
-        ~species ~slots ~super_rod ~seeds:plan.seeds ~seed_shift:plan.seed_shift
-        ~target_seed:target.seed ~target_delay_ms:target.table_delay_ms
-        ~target_advance:target.advance ~persist:is_switch ~calibrator
-        ~used_boot_offset_ms ~used_ingame_offset miss.observation
+      let encounter : Rng_miss_calibration.encounter =
+        Wild { slots; super_rod = plan.encounter_method = P.Super_rod }
+      in
+      let correction : _ Rng_miss_calibration.correction =
+        Rolling { calibrator; used_boot_offset_ms; used_ingame_offset }
+      in
+      report_wild_miss ~log ~label plan ~target ~is_switch ~encounter ~species
+        correction miss.observation
 
 let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.t)
     (tgt : WT.t) : Wild_rng.game_steps =

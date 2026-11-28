@@ -348,13 +348,24 @@ let test_method1_rolling_miss_calibration () =
   Sys.remove cal_path;
   let logs = ref [] in
   let res =
-    Rng_miss_calibration.report_and_calibrate_method1_rolling
+    Rng_miss_calibration.report_and_calibrate
       ~log:(fun s -> logs := s :: !logs)
-      ~label:"Static RNG (attempt 1/5)" ~species:plan.species ~seeds:plan.seeds
-      ~seed_shift:plan.seed_shift ~target_seed:tgt.seed
-      ~target_delay_ms:tgt.table_delay_ms ~target_advance:tgt.advance
-      ~persist:true ~calibrator:Frlg_rng.Rolling_calibrator.empty
-      ~used_boot_offset_ms:0 ~used_ingame_offset:0 ~calibration_path:cal_path
+      ~label:"Static RNG (attempt 1/5)" ~species:plan.species ~encounter:Method1
+      ~target:
+        {
+          seeds = plan.seeds;
+          seed_shift = plan.seed_shift;
+          seed = tgt.seed;
+          delay_ms = tgt.table_delay_ms;
+          advance = tgt.advance;
+        }
+      ~persistence:{ path = Some cal_path }
+      (Rolling
+         {
+           calibrator = Frlg_rng.Rolling_calibrator.empty;
+           used_boot_offset_ms = 0;
+           used_ingame_offset = 0;
+         })
       obs
   in
   let _cal, est = Option.get res in

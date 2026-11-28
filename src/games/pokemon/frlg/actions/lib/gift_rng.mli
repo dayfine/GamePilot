@@ -83,16 +83,6 @@ val blind_presses : prize_row:int -> Frlg_rng.Rng_timings.t -> Wire.command list
 val live_game_steps :
   log:(string -> unit) ->
   ?reset_mode:Rng_reset.mode ->
-  prize_row:int ->
-  Frlg_rng.Rng_timings.t ->
-  game_steps
-(** Live {!game_steps} that reset via {!Rng_reset.reset_and_submit} (default
-    {!Rng_reset.Mgba}), submit {!blind_presses}, decline any nickname prompt,
-    settle back to the overworld, and check {!Wild_rng_steps.shiny_at}. *)
-
-val live_calibrated_game_steps :
-  log:(string -> unit) ->
-  ?reset_mode:Rng_reset.mode ->
   plan ->
   Frlg_rng.Gift_target.t ->
   game_steps

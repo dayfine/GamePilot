@@ -159,14 +159,6 @@ let execute_claim ~log ~reset_mode ~prize_row timings =
   M.settle_back ~label:"gift rng prize" ~log;
   true
 
-let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ~prize_row timings =
-  {
-    claim_prize = (fun () -> execute_claim ~log ~reset_mode ~prize_row timings);
-    shiny_at = (fun slot -> Wild_rng_steps.shiny_at ~log ~slot);
-    log;
-    show_counters = Watch_report.counters;
-  }
-
 let attempt_label ~attempt ~total =
   Printf.sprintf "Gift RNG (attempt %d/%d)" !attempt total
 
@@ -177,11 +169,23 @@ let next_gift_target ~attempt ~current_plan ~current_target =
 let calibrate_miss ~log ~label ~is_switch ~current_plan ~prev_seed_delta
     ~(tgt : R.Gift_target.t) obs =
   let p = !current_plan in
+  let target : Rng_miss_calibration.target =
+    {
+      seeds = p.seeds;
+      seed_shift = p.seed_shift;
+      seed = tgt.seed;
+      delay_ms = tgt.table_delay_ms;
+      advance = tgt.advance;
+    }
+  in
+  let persistence =
+    if is_switch then Some Rng_miss_calibration.{ path = None } else None
+  in
   match
     Rng_miss_calibration.report_and_calibrate ~log ~label ~species:p.species
-      ~seeds:p.seeds ~seed_shift:p.seed_shift ~target_seed:tgt.seed
-      ~target_delay_ms:tgt.table_delay_ms ~target_advance:tgt.advance
-      ~persist:is_switch ?prev_seed_delta:!prev_seed_delta obs
+      ~encounter:Method1 ~target ?persistence
+      (Damped { previous_seed_delta = !prev_seed_delta })
+      obs
   with
   | None -> ()
   | Some d ->
@@ -190,8 +194,8 @@ let calibrate_miss ~log ~label ~is_switch ~current_plan ~prev_seed_delta
         apply_timing_delta ~boot_delta_ms:d.boot_delta_ms
           ~ingame_delta:d.ingame_delta p
 
-let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba)
-    (initial_plan : plan) initial_target =
+let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (initial_plan : plan)
+    initial_target =
   let current_plan = ref initial_plan in
   let current_target = ref initial_target in
   let prev_seed_delta = ref None in

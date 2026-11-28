@@ -36,24 +36,19 @@ let read_summary_miss () =
       { species; observation = { MS.nature; gender; level; stats } })
     level
 
-let ( let* ) = Result.bind
+type target = {
+  seeds : string;
+  seed_shift : int;
+  seed : int;
+  delay_ms : int;
+  advance : int;
+}
 
-let load_search_inputs ~species ~seeds ~seed_shift ~target_seed ~target_delay_ms
-    =
-  let* db = R.Base_stats.load () in
-  let* base_stats =
-    Option.to_result
-      ~none:("base stats not found for species " ^ species)
-      (R.Base_stats.find db species)
-  in
-  let* delays, seed_col = Wild_rng_plan.seed_column_of ~seeds ~seed_shift in
-  let* target_seed_index =
-    Option.to_result
-      ~none:(Printf.sprintf "target seed %04X not in %s" target_seed seeds)
-      (MS.find_seed_index ~delays ~seeds:seed_col ~seed:target_seed
-         ~table_delay_ms:target_delay_ms)
-  in
-  Ok (base_stats, delays, seed_col, target_seed_index)
+type encounter =
+  | Method1
+  | Wild of { slots : R.Wild_encounter.slot array; super_rod : bool }
+
+type persistence = { path : string option }
 
 type delta = {
   boot_delta_ms : int;
@@ -61,77 +56,61 @@ type delta = {
   seed_delta_frames : int;
 }
 
-let persist_delta ~log ~label ?calibration_path ~boot_delta_ms ~ingame_delta ()
-    =
-  match
-    R.Switch_rng_calibration.record_timing_miss ?path:calibration_path
-      ~boot_delta_ms ~ingame_delta ()
-  with
-  | Ok _ -> ()
-  | Error e -> log (Printf.sprintf "%s calibration warning: %s" label e)
+type _ correction =
+  | Damped : { previous_seed_delta : int option } -> delta correction
+  | Rolling : {
+      calibrator : R.Rolling_calibrator.t;
+      used_boot_offset_ms : int;
+      used_ingame_offset : int;
+    }
+      -> (R.Rolling_calibrator.t * R.Rolling_calibrator.estimate) correction
 
-let apply_hit ~log ~label ~persist ~prev_seed_delta ?calibration_path
-    (h : MS.hit) =
+let ( let* ) = Result.bind
+
+let load_search_inputs ~species target =
+  let* db = R.Base_stats.load () in
+  let* base_stats =
+    Option.to_result
+      ~none:("base stats not found for species " ^ species)
+      (R.Base_stats.find db species)
+  in
+  let* delays, seed_col =
+    Wild_rng_plan.seed_column_of ~seeds:target.seeds
+      ~seed_shift:target.seed_shift
+  in
+  let* target_seed_index =
+    Option.to_result
+      ~none:
+        (Printf.sprintf "target seed %04X not in %s" target.seed target.seeds)
+      (MS.find_seed_index ~delays ~seeds:seed_col ~seed:target.seed
+         ~table_delay_ms:target.delay_ms)
+  in
+  Ok (base_stats, delays, seed_col, target_seed_index)
+
+let persist_delta ~log ~label persistence ~boot_delta_ms ~ingame_delta =
+  Option.iter
+    (fun { path } ->
+      match
+        R.Switch_rng_calibration.record_timing_miss ?path ~boot_delta_ms
+          ~ingame_delta ()
+      with
+      | Ok _ -> ()
+      | Error e -> log (Printf.sprintf "%s calibration warning: %s" label e))
+    persistence
+
+let apply_hit ~log ~label ~persistence ~previous_seed_delta (h : MS.hit) =
   let boot_delta_ms, ingame_delta =
-    MS.damped_calibration_delta ~prev_seed_delta h
+    MS.damped_calibration_delta ~prev_seed_delta:previous_seed_delta h
   in
-  let msg =
-    Printf.sprintf
-      "%s calibration: boot_offset_ms += %+d ms, ingame_offset += %+d adv."
-      label boot_delta_ms ingame_delta
-  in
-  log msg;
-  if persist then
-    persist_delta ~log ~label ?calibration_path ~boot_delta_ms ~ingame_delta ();
+  log
+    (Printf.sprintf
+       "%s calibration: boot_offset_ms += %+d ms, ingame_offset += %+d adv."
+       label boot_delta_ms ingame_delta);
+  persist_delta ~log ~label persistence ~boot_delta_ms ~ingame_delta;
   { boot_delta_ms; ingame_delta; seed_delta_frames = h.seed_delta_frames }
 
-let apply_hits ~log ~label ~persist ~prev_seed_delta ?calibration_path =
-  function
-  | [] -> None
-  | h :: _ ->
-      Some (apply_hit ~log ~label ~persist ~prev_seed_delta ?calibration_path h)
-
-let finish_search ~log ~label ~target_seed ~target_delay_ms ~target_advance
-    ~persist ~prev_seed_delta ?calibration_path hits =
-  log (MS.format_miss_report ~target_seed ~target_delay_ms ~target_advance hits);
-  apply_hits ~log ~label ~persist ~prev_seed_delta ?calibration_path hits
-
-let report_and_calibrate ~log ~label ~species ~seeds ~seed_shift ~target_seed
-    ~target_delay_ms ~target_advance ~persist ?prev_seed_delta ?calibration_path
-    obs =
-  log (Printf.sprintf "%s: observed %s." label (MS.format_observation obs));
-  match
-    load_search_inputs ~species ~seeds ~seed_shift ~target_seed ~target_delay_ms
-  with
-  | Error e ->
-      log (Printf.sprintf "%s miss search skipped: %s" label e);
-      None
-  | Ok (base_stats, delays, seed_col, target_seed_index) ->
-      MS.search_method1 ~base_stats ~delays ~seeds:seed_col ~target_seed_index
-        ~target_advance obs
-      |> finish_search ~log ~label ~target_seed ~target_delay_ms ~target_advance
-           ~persist ~prev_seed_delta ?calibration_path
-
-let report_and_calibrate_wild ~log ~label ~species ~slots ~super_rod ~seeds
-    ~seed_shift ~target_seed ~target_delay_ms ~target_advance ~persist
-    ?prev_seed_delta ?calibration_path obs =
-  log
-    (Printf.sprintf "%s: observed %s (%s)." label species
-       (MS.format_observation obs));
-  match
-    load_search_inputs ~species ~seeds ~seed_shift ~target_seed ~target_delay_ms
-  with
-  | Error e ->
-      log (Printf.sprintf "%s miss search skipped: %s" label e);
-      None
-  | Ok (base_stats, delays, seed_col, target_seed_index) ->
-      MS.search_wild ~slots ~super_rod ~species ~base_stats ~delays
-        ~seeds:seed_col ~target_seed_index ~target_advance obs
-      |> finish_search ~log ~label ~target_seed ~target_delay_ms ~target_advance
-           ~persist ~prev_seed_delta ?calibration_path
-
-let accept_rolling ~log ~label ~persist ~used_boot_offset_ms ~used_ingame_offset
-    ?calibration_path state (est : R.Rolling_calibrator.estimate) =
+let accept_rolling ~log ~label ~persistence ~used_boot_offset_ms
+    ~used_ingame_offset state (est : R.Rolling_calibrator.estimate) =
   let boot_delta_ms = est.boot_offset_ms - used_boot_offset_ms in
   let ingame_delta = est.ingame_offset - used_ingame_offset in
   log
@@ -140,8 +119,8 @@ let accept_rolling ~log ~label ~persist ~used_boot_offset_ms ~used_ingame_offset
         ingame_offset=%d (changed by %+d adv)."
        label est.sample_count est.boot_offset_ms boot_delta_ms est.ingame_offset
        ingame_delta);
-  if persist && (boot_delta_ms <> 0 || ingame_delta <> 0) then
-    persist_delta ~log ~label ?calibration_path ~boot_delta_ms ~ingame_delta ();
+  if boot_delta_ms <> 0 || ingame_delta <> 0 then
+    persist_delta ~log ~label persistence ~boot_delta_ms ~ingame_delta;
   Some (state, est)
 
 let reject_rolling ~log ~label ~calibrator ~seed_delta_frames ~advance_delta =
@@ -152,8 +131,8 @@ let reject_rolling ~log ~label ~calibrator ~seed_delta_frames ~advance_delta =
        label seed_delta_frames advance_delta n);
   None
 
-let apply_rolling_hit ~log ~label ~persist ~calibrator ~used_boot_offset_ms
-    ~used_ingame_offset ?calibration_path (h : MS.hit) =
+let apply_rolling_hit ~log ~label ~persistence ~calibrator ~used_boot_offset_ms
+    ~used_ingame_offset (h : MS.hit) =
   match
     R.Rolling_calibrator.record calibrator ~used_boot_offset_ms
       ~used_ingame_offset ~seed_delta_frames:h.seed_delta_frames
@@ -162,53 +141,54 @@ let apply_rolling_hit ~log ~label ~persist ~calibrator ~used_boot_offset_ms
   | Rejected_outlier { seed_delta_frames; advance_delta } ->
       reject_rolling ~log ~label ~calibrator ~seed_delta_frames ~advance_delta
   | Accepted { state; estimate } ->
-      accept_rolling ~log ~label ~persist ~used_boot_offset_ms
-        ~used_ingame_offset ?calibration_path state estimate
+      accept_rolling ~log ~label ~persistence ~used_boot_offset_ms
+        ~used_ingame_offset state estimate
 
-let finish_rolling_search ~log ~label ~target_seed ~target_delay_ms
-    ~target_advance ~persist ~calibrator ~used_boot_offset_ms
-    ~used_ingame_offset ?calibration_path hits =
-  log (MS.format_miss_report ~target_seed ~target_delay_ms ~target_advance hits);
-  match hits with
-  | [] -> None
-  | h :: _ ->
-      apply_rolling_hit ~log ~label ~persist ~calibrator ~used_boot_offset_ms
-        ~used_ingame_offset ?calibration_path h
+let search encounter ~species ~target
+    (base_stats, delays, seeds, target_seed_index) obs =
+  match encounter with
+  | Method1 ->
+      MS.search_method1 ~base_stats ~delays ~seeds ~target_seed_index
+        ~target_advance:target.advance obs
+  | Wild { slots; super_rod } ->
+      MS.search_wild ~slots ~super_rod ~species ~base_stats ~delays ~seeds
+        ~target_seed_index ~target_advance:target.advance obs
 
-let report_and_calibrate_method1_rolling ~log ~label ~species ~seeds ~seed_shift
-    ~target_seed ~target_delay_ms ~target_advance ~persist ~calibrator
-    ~used_boot_offset_ms ~used_ingame_offset ?calibration_path obs =
-  log
-    (Printf.sprintf "%s: observed %s (%s)." label species
-       (MS.format_observation obs));
-  match
-    load_search_inputs ~species ~seeds ~seed_shift ~target_seed ~target_delay_ms
-  with
+let correct : type a.
+    log:(string -> unit) ->
+    label:string ->
+    persistence:persistence option ->
+    a correction ->
+    MS.hit ->
+    a option =
+ fun ~log ~label ~persistence correction hit ->
+  match correction with
+  | Damped { previous_seed_delta } ->
+      Some (apply_hit ~log ~label ~persistence ~previous_seed_delta hit)
+  | Rolling { calibrator; used_boot_offset_ms; used_ingame_offset } ->
+      apply_rolling_hit ~log ~label ~persistence ~calibrator
+        ~used_boot_offset_ms ~used_ingame_offset hit
+
+let log_observation ~log ~label ~species encounter obs =
+  let description = MS.format_observation obs in
+  let observed =
+    match encounter with
+    | Method1 -> description
+    | Wild _ -> species ^ " (" ^ description ^ ")"
+  in
+  log (Printf.sprintf "%s: observed %s." label observed)
+
+let report_and_calibrate ~log ~label ~species ~encounter ~target ?persistence
+    correction obs =
+  log_observation ~log ~label ~species encounter obs;
+  match load_search_inputs ~species target with
   | Error e ->
       log (Printf.sprintf "%s miss search skipped: %s" label e);
       None
-  | Ok (base_stats, delays, seed_col, target_seed_index) ->
-      MS.search_method1 ~base_stats ~delays ~seeds:seed_col ~target_seed_index
-        ~target_advance obs
-      |> finish_rolling_search ~log ~label ~target_seed ~target_delay_ms
-           ~target_advance ~persist ~calibrator ~used_boot_offset_ms
-           ~used_ingame_offset ?calibration_path
-
-let report_and_calibrate_wild_rolling ~log ~label ~species ~slots ~super_rod
-    ~seeds ~seed_shift ~target_seed ~target_delay_ms ~target_advance ~persist
-    ~calibrator ~used_boot_offset_ms ~used_ingame_offset ?calibration_path obs =
-  log
-    (Printf.sprintf "%s: observed %s (%s)." label species
-       (MS.format_observation obs));
-  match
-    load_search_inputs ~species ~seeds ~seed_shift ~target_seed ~target_delay_ms
-  with
-  | Error e ->
-      log (Printf.sprintf "%s miss search skipped: %s" label e);
-      None
-  | Ok (base_stats, delays, seed_col, target_seed_index) ->
-      MS.search_wild ~slots ~super_rod ~species ~base_stats ~delays
-        ~seeds:seed_col ~target_seed_index ~target_advance obs
-      |> finish_rolling_search ~log ~label ~target_seed ~target_delay_ms
-           ~target_advance ~persist ~calibrator ~used_boot_offset_ms
-           ~used_ingame_offset ?calibration_path
+  | Ok inputs ->
+      let hits = search encounter ~species ~target inputs obs in
+      log
+        (MS.format_miss_report ~target_seed:target.seed
+           ~target_delay_ms:target.delay_ms ~target_advance:target.advance hits);
+      let closest = List.nth_opt hits 0 in
+      Option.bind closest (correct ~log ~label ~persistence correction)
