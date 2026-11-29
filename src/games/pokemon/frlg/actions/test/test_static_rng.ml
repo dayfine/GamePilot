@@ -279,9 +279,195 @@ let test_legacy_retry_loop () =
     (Static_rng.failure_code r.end_);
   check_eq ~show:string_of_int "legacy attempts" 2 r.attempts
 
+let test_cal_ball_row_and_exclude_targets () =
+  let p =
+    Result.get_ok
+      (Static_rng.decode ~fallback
+         (obj
+            {|{"species": "zapdos", "frame_model": "switch",
+               "catch_mode": "spore_ball", "cal_ball_row": 1}|}))
+  in
+  check_eq ~show:string_of_int "cal_ball_row" 1 p.cal_ball_row;
+  check_eq ~show:string_of_bool "switch policy defaults visual_shiny_check" true
+    p.visual_shiny_check;
+  check_eq ~show:Fun.id "switch default seeds" "rng_seeds_switch_fr_eng.json"
+    p.seeds;
+  let first = Result.get_ok (Static_rng.target p) in
+  let next =
+    Result.get_ok
+      (Static_rng.target ~exclude_targets:[ (first.seed, first.advance) ] p)
+  in
+  check_eq ~show:string_of_bool "exclude_targets skips first static target" true
+    (next.seed <> first.seed || next.advance <> first.advance);
+  let shiny =
+    Frlg_rng.Pokemon_generation.shiny_type_of_pid next.pokemon.pid
+      ~tid_xor_sid:(p.tid lxor p.sid)
+  in
+  check_eq ~show:string_of_bool "fallback static target is shiny" true
+    (shiny <> Normal)
+
+let test_method1_rolling_miss_calibration () =
+  let plan =
+    Result.get_ok
+      (Static_rng.decode ~fallback
+         (obj {|{"species": "zapdos", "frame_model": "switch"}|}))
+  in
+  let tgt = Result.get_ok (Static_rng.target plan) in
+  let delays, seeds =
+    Result.get_ok
+      (Wild_rng_plan.seed_column_of ~seeds:plan.seeds
+         ~seed_shift:plan.seed_shift)
+  in
+  let idx =
+    Option.get
+      (Frlg_rng.Rng_miss_search.find_seed_index ~delays ~seeds ~seed:tgt.seed
+         ~table_delay_ms:tgt.table_delay_ms)
+  in
+  let miss_idx = idx + 1 in
+  let miss_adv = tgt.advance + 15 in
+  let gen =
+    Frlg_rng.Pokemon_generation.pokemon_of_state
+      (Frlg_rng.Rng_state.of_seed ~seed:seeds.(miss_idx) ~advance:miss_adv
+         Method1)
+  in
+  let db = Result.get_ok (Frlg_rng.Base_stats.load ()) in
+  let zapdos = Option.get (Frlg_rng.Base_stats.find db "zapdos") in
+  let stats =
+    Frlg_rng.Base_stats.compute_stats ~base:zapdos.base ~nature:gen.nature
+      ~ivs:gen.ivs ~level:50
+  in
+  let obs : Frlg_rng.Rng_miss_search.observation =
+    {
+      nature = Some gen.nature;
+      gender = Genderless;
+      level = 50;
+      stats = Some stats;
+    }
+  in
+  let cal_path = Filename.temp_file "gp_static_cal_" ".json" in
+  Sys.remove cal_path;
+  let logs = ref [] in
+  let res =
+    Rng_miss_calibration.report_and_calibrate
+      ~log:(fun s -> logs := s :: !logs)
+      ~label:"Static RNG (attempt 1/5)" ~species:plan.species ~encounter:Method1
+      ~target:
+        {
+          seeds = plan.seeds;
+          seed_shift = plan.seed_shift;
+          seed = tgt.seed;
+          delay_ms = tgt.table_delay_ms;
+          advance = tgt.advance;
+        }
+      ~persistence:{ path = Some cal_path }
+      (Rolling
+         {
+           calibrator = Frlg_rng.Rolling_calibrator.empty;
+           used_boot_offset_ms = 0;
+           used_ingame_offset = 0;
+         })
+      obs
+  in
+  let _cal, est = Option.get res in
+  let expected_boot = -(delays.(miss_idx) - tgt.table_delay_ms) in
+  check_eq ~show:string_of_int "rolling sample_count" 1 est.sample_count;
+  check_eq ~show:string_of_int "rolling boot_offset_ms" expected_boot
+    est.boot_offset_ms;
+  check_eq ~show:string_of_int "rolling ingame_offset" (-15) est.ingame_offset;
+  let persisted =
+    Option.get
+      (Result.get_ok
+         (Frlg_rng.Switch_rng_calibration.load_console ~path:cal_path ()))
+  in
+  check_eq ~show:string_of_int "persisted boot_offset_ms" expected_boot
+    persisted.boot_offset_ms;
+  check_eq ~show:string_of_int "persisted ingame_offset" (-15)
+    persisted.ingame_offset;
+  if Sys.file_exists cal_path then Sys.remove cal_path
+
+let test_watch_counters_and_attempt_logging () =
+  let emitted = ref [] in
+  let find_n = ref 0 in
+  let pc : Wild_rng.policy_catch_steps =
+    {
+      find_encounter =
+        (fun () ->
+          incr find_n;
+          true);
+      detect_shiny =
+        Some
+          (fun () ->
+            if !find_n = 1 then reading_of Not_shiny else reading_of Shiny);
+      on_miss = (fun ~party:_ -> ());
+      catch_battle = (fun () -> Caught caught_summary);
+      finish_catch = (fun _ -> true);
+    }
+  in
+  let steps : Wild_rng.game_steps =
+    {
+      catch = (fun _ ~party:_ -> failwith "unused");
+      policy_catch = Some pc;
+      shiny_at = (fun _ -> true);
+      log = ignore;
+      show_counters = (fun items -> emitted := items :: !emitted);
+    }
+  in
+  let r = Static_rng.run steps ~attempts:3 zapdos_capture ~party:5 in
+  check_eq
+    ~show:(Option.value ~default:"ok")
+    "counter test shiny" None
+    (Static_rng.failure_code r.end_);
+  let formatted =
+    !emitted |> List.rev
+    |> List.map (fun items ->
+           items
+           |> List.map (fun (c : Wire.Watch.counter) ->
+                  Printf.sprintf "%s=%s" c.label c.value)
+           |> String.concat " ")
+    |> String.concat " -> "
+  in
+  check_eq ~show:Fun.id "static_rng watch counters"
+    "attempt=1/3 phase=reset -> attempt=1/3 phase=encounter -> attempt=2/3 \
+     phase=reset -> attempt=2/3 phase=encounter -> attempt=2/3 phase=catch -> \
+     attempt=2/3 phase=summary -> attempt=2/3 phase=shiny"
+    formatted
+
+let test_park_shiny () =
+  let finds = ref 0 and misses = ref 0 in
+  let pc : Wild_rng.policy_catch_steps =
+    {
+      find_encounter =
+        (fun () ->
+          incr finds;
+          true);
+      detect_shiny =
+        Some (fun () -> reading_of (if !finds = 1 then Unknown else Shiny));
+      on_miss = (fun ~party:_ -> incr misses);
+      catch_battle = (fun () -> failwith "parking used a battle input");
+      finish_catch = (fun _ -> failwith "parking finished a catch");
+    }
+  in
+  let steps : Wild_rng.game_steps =
+    {
+      catch = (fun _ ~party:_ -> failwith "parking started a catch");
+      policy_catch = Some pc;
+      shiny_at = (fun _ -> failwith "parking opened the summary");
+      log = ignore;
+      show_counters = ignore;
+    }
+  in
+  let result = Static_rng.park_shiny steps ~attempts:3 ~party:5 in
+  check_eq ~show:string_of_bool "park on shiny" true (Result.is_ok result);
+  check_eq ~show:string_of_int "one retry before parking" 2 !finds;
+  check_eq ~show:string_of_int "unknown intro does not calibrate" 0 !misses
+
 let () =
   test_decode ();
   test_target_and_presses ();
   test_visual_shiny_and_reset_loop ();
+  test_park_shiny ();
   test_legacy_retry_loop ();
+  test_cal_ball_row_and_exclude_targets ();
+  test_method1_rolling_miss_calibration ();
+  test_watch_counters_and_attempt_logging ();
   print_endline "static_rng: all passed"

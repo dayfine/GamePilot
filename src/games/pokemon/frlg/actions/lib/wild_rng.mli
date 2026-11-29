@@ -74,9 +74,18 @@ val watch_counters :
 (** Builds the standard [attempt] ([current/total]) and [phase] counter items
     for [watch.counters]. Shared with {!Wild_rng_steps} and {!Gift_rng}. *)
 
-val run : ?label:string -> game_steps -> Capture_plan.t -> party:int -> result
+val run :
+  ?label:string ->
+  ?attempt:int ->
+  ?total:int ->
+  game_steps ->
+  Capture_plan.t ->
+  party:int ->
+  result
 (** From the overworld with [party] members. [label] prefixes the visual shiny
-    detector's log line (defaults to ["Wild RNG"]). *)
+    detector's log line (defaults to ["Wild RNG"]). [attempt] and [total]
+    override the starting attempt number and total shown in [watch.counters]
+    (defaulting to [1] and [max 1 plan.max_encounters]). *)
 
 val failure_code : end_ -> string option
 (** [None] for [Shiny]; else ["wild_rng_not_shiny"],

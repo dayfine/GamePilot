@@ -104,8 +104,8 @@ let run_legacy game_steps (plan : Capture_plan.t) ~attempt ~total ~party =
   let r = game_steps.catch plan ~party in
   match r.end_ with
   | All_caught ->
-      confirm_summary game_steps ~attempt:(max attempt r.encounters) ~total
-        ~party r
+      let shown = max attempt r.encounters in
+      confirm_summary game_steps ~attempt:shown ~total ~party r
   | e -> { end_ = Capture_ended e; capture = Some r }
 
 let run_attempt ~label game_steps (plan : Capture_plan.t) ~attempt ~total ~party
@@ -121,13 +121,20 @@ let is_miss = function
   | Capture_ended (Failed "foe ended battle") -> true
   | _ -> false
 
-let run ?(label = "Wild RNG") game_steps (plan : Capture_plan.t) ~party =
+let run ?(label = "Wild RNG") ?attempt ?total game_steps (plan : Capture_plan.t)
+    ~party =
   if party >= Capture.party_size then { end_ = Party_full; capture = None }
   else
-    let total = max 1 plan.max_encounters in
+    let max_attempts = max 1 plan.max_encounters in
+    let base = Option.value ~default:1 attempt in
+    let shown_total = Option.value ~default:max_attempts total in
     let rec loop n =
-      let r = run_attempt ~label game_steps plan ~attempt:n ~total ~party in
-      if is_miss r.end_ && n < total then loop (n + 1) else r
+      let shown = base + n - 1 in
+      let r =
+        run_attempt ~label game_steps plan ~attempt:shown ~total:shown_total
+          ~party
+      in
+      if is_miss r.end_ && n < max_attempts then loop (n + 1) else r
     in
     loop 1
 

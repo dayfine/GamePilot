@@ -61,6 +61,9 @@ type phase2_slots = {
 val default_event_timeout_ms : int
 (** Default timeout in ms when waiting for the next battle event (30000 ms). *)
 
+val default_config : config
+(** Default party slot, bag rows, and battle event timeout. *)
+
 val default_phase1_slots : phase1_slots
 (** Default Phase 1 layout: Slot 1 Spore (move 1) Parasect, Slot 2 False Swipe
     (move 1) Farfetch'd/Scyther, sleeper used as wall, send-in order
@@ -95,3 +98,11 @@ val phase2_policy :
   Pokemon_catch.Catch_state.policy
 (** Catch policy for the Phase 2 single-slot Lv 100 Parasect (Spore and False
     Swipe on the same slot with zero voluntary switches). *)
+
+val spore_ball_policy :
+  ?ball_name:string ->
+  ?max_balls:int ->
+  ?max_turns:int ->
+  unit ->
+  Pokemon_catch.Catch_state.policy
+(** Use Spore and throw balls with no damage phase or wall switch. *)

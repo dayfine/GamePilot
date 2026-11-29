@@ -14,7 +14,7 @@ val title_presses : Frlg_rng.Rng_timings.t -> Wire.command list
 (** From the reset: the title screen's wait, A held 3 s (the seed), the continue
     screen's rest, A (continue, cooled down for [t.recap_delay_ms], where the
     1-advance/frame [csf_offset] parity shift applies) and B (the recap). Shared
-    with {!Gift_rng}. *)
+    with {!Gift_rng} and {!Static_rng}. *)
 
 val blind_presses : Frlg_rng.Rng_timings.t -> Wire.command list
 (** From the reset: {!title_presses}, then Start, the party, the last member's
@@ -48,8 +48,8 @@ val battle_timeout_ms : int
 
 val game_steps :
   log:(string -> unit) ->
-  ?reset_mode:Rng_reset.mode ->
   ?show_counters:(Wire.Watch.counter list -> unit) ->
+  ?reset_mode:Rng_reset.mode ->
   ?encounter_method:Wild_rng_plan.encounter_method ->
   Frlg_rng.Rng_timings.t ->
   Capture_plan.t ->
@@ -71,7 +71,7 @@ val legacy_catch :
 val policy_catch_for :
   log:(string -> unit) ->
   find_encounter:(unit -> bool) ->
-  ?on_miss:(unit -> unit) ->
+  ?on_miss:(party:int -> unit) ->
   catch_mode:Wild_rng_plan.catch_mode ->
   visual_shiny_check:bool ->
   Capture_plan.t ->
@@ -116,11 +116,5 @@ val live_calibrated_game_steps :
   Wild_rng_plan.t ->
   Frlg_rng.Wild_target.t ->
   Wild_rng.game_steps
-(** Live {!Wild_rng.game_steps} that recompute {!Wild_rng_plan.target} before
-    each subsequent attempt and, on Switch ([plan.frame_model = "switch"]), read
-    Summary Page 1 & Page 2 on misses, report the miss distance via
-    {!Rng_miss_calibration}, update the in-memory plan offsets for the next
-    attempt (with a 10-attempt rolling average via
-    {!Frlg_rng.Rolling_calibrator}), persist the timing delta, and skip any
-    parity-locked [(seed, advance)] target while resetting the rolling advance
-    history. *)
+(** Live {!Wild_rng.game_steps} built via {!Rng_calibrated_steps.make} for wild
+    encounters. *)

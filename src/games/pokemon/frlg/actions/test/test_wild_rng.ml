@@ -999,7 +999,7 @@ let watch_counters_cases =
       "attempt=1/25 phase=reset -> attempt=1/25 phase=encounter -> \
        attempt=1/25 phase=catch -> attempt=1/25 phase=summary -> attempt=1/25 \
        phase=shiny";
-    case "policy visual non-shiny miss retries across attempts"
+    case "policy visual non-shiny miss retries with incremented attempt counter"
       (wild_counters_policy ~intro_verdict:Not_shiny
          ~catch_outcome:(Caught caught_summary) ~shiny:true ~attempts:2 ~party:5)
       "attempt=1/2 phase=reset -> attempt=1/2 phase=encounter -> attempt=2/2 \

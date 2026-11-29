@@ -29,16 +29,15 @@ type t = {
 
 type trainer_ids = Trainer_ids.t = { tid : int option; sid : int option }
 
-let max_id = Trainer_ids.max_id
-let seed_mask = 0xffff
+let max_id = 0xffff
+let seed_mask = max_id
 let default_min_advance = 900
 let default_max_advance = 4000
 let default_attempts = 1
 let max_attempts = 99
-let max_ingame_offset = 99
+let max_ingame_offset = max_attempts
 let max_cal_ball_row = 20
 let throw_only_max_turns = 80
-let spore_hp_floor = 0.35
 let no_trainer_ids = Trainer_ids.none
 let assets = "src/games/pokemon/frlg/assets/"
 let encounter_slots = assets ^ "encounter_slots_firered.json"
@@ -63,36 +62,14 @@ let encounter_table_kind = function
   | Surf -> "surfing"
   | Super_rod -> "superrod"
 
-let default_catch_config : Battle_catch_steps.config =
-  {
-    initial_active_slot = 1;
-    bag = { ball_row = 0; heal_row = 0 };
-    event_timeout_ms = Battle_catch_steps.default_event_timeout_ms;
-  }
+let default_catch_config = Battle_catch_steps.default_config
 
 let throw_only_policy (c : Capture_plan.t) : CS.policy =
-  {
-    status_setter = None;
-    setup = None;
-    heavy_chipper = None;
-    false_swiper = None;
-    wall = None;
-    ball_name = c.ball;
-    fallback_ball = None;
-    max_balls = c.max_balls;
-    foe_hp_target = 1.0;
-    foe_hp_rechip = 1.0;
-    reapply_status = false;
-    max_turns = throw_only_max_turns;
-    send_in_order = Battle_catch_steps.default_phase1_slots.send_in_order;
-  }
-
-let spore_ball_policy (c : Capture_plan.t) : CS.policy =
-  {
-    (throw_only_policy c) with
-    status_setter = Some { slot = 1; move_slot = 1; hp_floor = spore_hp_floor };
-    reapply_status = true;
-  }
+  let base =
+    Battle_catch_steps.spore_ball_policy ~ball_name:c.ball
+      ~max_balls:c.max_balls ~max_turns:throw_only_max_turns ()
+  in
+  { base with status_setter = None; reapply_status = false }
 
 let pick a b = if Option.is_some a then a else b
 let load_trainer_ids = Trainer_ids.load
@@ -110,8 +87,7 @@ let opt_int ~where ~default ~low ~high name args =
       if n >= low && n <= high then n
       else J.fail "%s%s is %d, not %d..%d" where name n low high
 
-let visual_shiny_check ~where ?(frame_model = default_frame_model)
-    ?(catch_mode = Throw_only) args =
+let visual_shiny_check ~where ~frame_model ~catch_mode args =
   match J.find "visual_shiny_check" args with
   | None -> frame_model = "switch" && catch_mode <> Throw_only
   | Some (`Bool b) -> b
@@ -136,7 +112,7 @@ let encounter_method ~where args =
   | Some other ->
       J.fail "%smethod is %s, not grass, surf, or super_rod" where other
 
-let catch_mode ~where ?(options = Run_options.none) (c : Capture_plan.t) args =
+let catch_mode ~where ~options (c : Capture_plan.t) args =
   let module B = Battle_catch_steps in
   let wrap p = Catch_policy { policy = p; config = default_catch_config } in
   let ball_name = c.ball and max_balls = c.max_balls in
@@ -150,7 +126,7 @@ let catch_mode ~where ?(options = Run_options.none) (c : Capture_plan.t) args =
       wrap (B.phase1_policy ~ball_name ~max_balls B.default_phase1_slots)
   | Some "phase2" ->
       wrap (B.phase2_policy ~ball_name ~max_balls B.default_phase2_slots)
-  | Some "spore_ball" -> wrap (spore_ball_policy c)
+  | Some "spore_ball" -> wrap (B.spore_ball_policy ~ball_name ~max_balls ())
   | Some other ->
       J.fail "%scatch_mode is %s, not throw_only, phase1, phase2, or spore_ball"
         where other
@@ -164,6 +140,10 @@ let resolved_attempts ~where ~options =
   resolved_opt_int ~where ~options ~default:default_attempts ~low:1
     ~high:max_attempts "attempts"
 
+let resolved_cal_ball_row ~where ~options =
+  resolved_opt_int ~where ~options ~default:0 ~low:0 ~high:max_cal_ball_row
+    "cal_ball_row"
+
 let resolved_id ~where ~options ~fallback name args =
   match (Run_options.int options name, J.find name args, fallback) with
   | Some n, _, _ -> n
@@ -175,15 +155,16 @@ let resolved_id ~where ~options ~fallback name args =
 
 let read ~options ~fallback ~default_frame_model ~where args =
   let min_advance, max_advance = advances ~where args in
-  let tid = resolved_id ~where ~options ~fallback:fallback.tid "tid" args in
-  let sid = resolved_id ~where ~options ~fallback:fallback.sid "sid" args in
-  let cap =
-    let max_encounters = resolved_attempts ~where ~options args in
+  let id_of = resolved_id ~where ~options in
+  let tid = id_of ~fallback:fallback.tid "tid" args in
+  let sid = id_of ~fallback:fallback.sid "sid" args in
+  let max_encounters = resolved_attempts ~where ~options args in
+  let capture =
     Capture_plan.apply_options options
       { (Capture_plan.read ~where args) with max_encounters; catches = 1 }
   in
   let frame_model = frame_model ~default:default_frame_model ~where args in
-  let catch_mode = catch_mode ~where ~options cap args in
+  let catch_mode = catch_mode ~where ~options capture args in
   let opt = opt_int ~where ~default:0 in
   {
     encounter_method = encounter_method ~where args;
@@ -202,25 +183,21 @@ let read ~options ~fallback ~default_frame_model ~where args =
     frame_model;
     min_advance;
     max_advance;
-    capture = cap;
+    capture;
     catch_mode;
     visual_shiny_check = visual_shiny_check ~where ~frame_model ~catch_mode args;
-    cal_ball_row =
-      resolved_opt_int ~where ~options ~default:0 ~low:0 ~high:max_cal_ball_row
-        "cal_ball_row" args;
+    cal_ball_row = resolved_cal_ball_row ~where ~options args;
   }
 
 let apply_timing_delta ~boot_delta_ms ~ingame_delta t =
-  {
-    t with
-    boot_offset_ms = t.boot_offset_ms + boot_delta_ms;
-    ingame_offset = t.ingame_offset + ingame_delta;
-  }
+  let boot_offset_ms = t.boot_offset_ms + boot_delta_ms
+  and ingame_offset = t.ingame_offset + ingame_delta in
+  { t with boot_offset_ms; ingame_offset }
 
 let apply_calibration (e : R.Switch_rng_calibration.entry) t =
-  let seed_shift = (t.seed_shift + e.seed_shift) land seed_mask in
   apply_timing_delta ~boot_delta_ms:e.boot_offset_ms
-    ~ingame_delta:e.ingame_offset { t with seed_shift }
+    ~ingame_delta:e.ingame_offset
+    { t with seed_shift = (t.seed_shift + e.seed_shift) land seed_mask }
 
 let decode ?(options = Run_options.none) ?(fallback = no_trainer_ids)
     ?(default_frame_model = default_frame_model) =
@@ -280,7 +257,7 @@ let target ?(exclude_targets = []) t =
     find_frame_model t.frame_model
     |> Option.to_result ~none:("unknown frame_model " ^ t.frame_model)
   in
-  let model, calibrations =
+  let m, calibrations =
     calibrated_model ~boot_offset_ms:t.boot_offset_ms
       ~ingame_offset:t.ingame_offset raw
   in
@@ -290,7 +267,6 @@ let target ?(exclude_targets = []) t =
   in
   R.Wild_target.find ~calibrations ~exclude_targets
     ~super_rod:(t.encounter_method = Super_rod)
-    model ~delays ~seeds slots ~species:t.species
-    ~tid_xor_sid:(t.tid lxor t.sid) ~min_advance:t.min_advance
-    ~max_advance:t.max_advance
+    m ~delays ~seeds slots ~species:t.species ~tid_xor_sid:(t.tid lxor t.sid)
+    ~min_advance:t.min_advance ~max_advance:t.max_advance
   |> Option.to_result ~none

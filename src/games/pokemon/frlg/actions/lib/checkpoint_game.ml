@@ -314,17 +314,27 @@ let run_static_rng t (plan : Static_rng.plan) () =
     | Ok target -> target
     | Error e -> Menu_input.fail "static_rng_no_target" e
   in
-  log ("Static RNG: " ^ Frlg_rng.Gift_target.describe target ^ ".");
-  let steps = Static_rng.live_game_steps ~log ~timings:target.timings plan in
-  let r =
-    Static_rng.run steps ~attempts:plan.attempts plan.capture
-      ~party:(Party_roster.size !(t.party))
+  let steps =
+    Static_rng.live_calibrated_game_steps ~log
+      ~reset_mode:t.config.rng_reset_mode plan target
   in
-  Option.iter (fun c -> t.party := Capture.party_after !(t.party) c) r.capture;
-  log (Static_rng.message r);
-  Option.iter
-    (fun code -> Menu_input.fail code (Static_rng.message r))
-    (Static_rng.failure_code r.end_)
+  if plan.park_on_shiny then
+    match
+      Static_rng.park_shiny steps ~attempts:plan.attempts
+        ~party:(Party_roster.size !(t.party))
+    with
+    | Ok line -> log line
+    | Error reason -> Menu_input.fail "static_rng_park_failed" reason
+  else
+    let r =
+      Static_rng.run steps ~attempts:plan.attempts plan.capture
+        ~party:(Party_roster.size !(t.party))
+    in
+    Option.iter (fun c -> t.party := Capture.party_after !(t.party) c) r.capture;
+    log (Static_rng.message r);
+    Option.iter
+      (fun code -> Menu_input.fail code (Static_rng.message r))
+      (Static_rng.failure_code r.end_)
 
 let static_rng t (_ : Pokemon_engine.Plan.event) args =
   let ( let* ) = Result.bind in

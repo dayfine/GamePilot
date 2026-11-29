@@ -56,6 +56,18 @@ sh run/run_checkpoints_on_switch.sh frlg.static_rng --from 01-static-rng --to 01
 ```
 <!-- /generated -->
 
+## Manual capture
+
+The default plan uses automated battle catch. For a rare encounter you want
+to handle yourself, copy the checkpoint to a separate plan folder and set
+`"park_on_shiny": true` in the `static_rng` action. Keep
+`"visual_shiny_check": true` and remove the later `save_catch` action.
+
+Run the custom folder with `gamepilot run --plan-dir DIR --console ID --mode
+testing --no-save-after-pass`. When the intro confirms a shiny, the action
+leaves you at turn 1. You can then catch it, check the Summary star, and save
+manually.
+
 ## What happens
 
 <!-- generated:checkpoints -->

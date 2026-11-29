@@ -1,6 +1,8 @@
 module M = Menu_input
 module T = Frlg_rng.Rng_timings
 module P = Wild_rng_plan
+module WT = Frlg_rng.Wild_target
+module Cal = Rng_calibrated_steps
 
 (* The fork's press lengths (ms). *)
 let seed_hold_ms = 3000
@@ -13,7 +15,6 @@ let sweet_scent_release_ms = 800
 let super_rod_fixed_duration_ms = 500
 let bite_timeout_ms = 12000
 let battle_timeout_ms = 20000
-let star_timeout_ms = 1000
 let hold = M.hold
 
 (* set_seed_after_delay and load_game_after_delay. *)
@@ -88,126 +89,89 @@ let find_encounter ~log ?(reset_mode = Rng_reset.Mgba)
   | Holds _ -> true
   | Timeout -> false
 
-let capture_steps ~log ?(show_counters = ignore) ~find_encounter
-    (plan : Capture_plan.t) =
-  let spot = ref (Pacing.on_patch None) in
-  let base = Capture_steps.make ~log ~spot plan in
-  let total = plan.max_encounters in
-  let attempt = ref 0 in
-  let report phase =
-    show_counters
-      (Wild_rng.watch_counters ~attempt:(max 1 !attempt) ~total ~phase)
-  in
-  {
-    base with
-    find_encounter =
-      (fun () ->
-        incr attempt;
-        report "reset";
-        find_encounter ());
-    read_encounter =
-      (fun () ->
-        report "encounter";
-        base.read_encounter ());
-    throw_ball =
-      (fun () ->
-        report "catch";
-        base.throw_ball ());
-    flee = (fun () -> true);
-  }
-
-let game_steps ~log ?reset_mode ?show_counters ?encounter_method t plan =
-  capture_steps ~log ?show_counters
+let game_steps ~log ?show_counters ?reset_mode ?encounter_method t plan =
+  Cal.capture_steps ~log ?show_counters
     ~find_encounter:(find_encounter ~log ?reset_mode ?encounter_method t)
     plan
 
-let legacy_catch ~log ?show_counters ~find_encounter capture ~party =
-  Effects.with_probes Frlg_battle.Battle_look.probes (fun () ->
-      Capture.run
-        (capture_steps ~log ?show_counters ~find_encounter capture)
-        capture ~party)
-
-let make_policy_catch ~log ~find_encounter ~visual_shiny_check ~on_miss ~config
-    ~policy : Wild_rng.policy_catch_steps =
-  let detect_shiny =
-    if visual_shiny_check then
-      Some (fun () -> Frlg_readers.Shiny_encounter_detector.detect ())
-    else None
-  in
-  {
-    find_encounter;
-    detect_shiny;
-    on_miss;
-    catch_battle =
-      (fun () ->
-        Pokemon_catch.Catch_runner.run ~log
-          (Battle_catch_steps.make ~log config)
-          policy);
-    finish_catch = Capture_steps.finish_catch ~log;
-  }
-
-let policy_catch_for ~log ~find_encounter ?(on_miss = ignore) ~catch_mode
-    ~visual_shiny_check capture =
-  let mk =
-    make_policy_catch ~log ~find_encounter ~on_miss:(fun ~party:_ -> on_miss ())
-  in
-  match (catch_mode, visual_shiny_check) with
-  | Wild_rng_plan.Throw_only, false -> None
-  | Wild_rng_plan.Throw_only, true ->
-      Some
-        (mk ~visual_shiny_check:true ~config:Wild_rng_plan.default_catch_config
-           ~policy:(Wild_rng_plan.throw_only_policy capture))
-  | Wild_rng_plan.Catch_policy { policy; config }, visual_shiny_check ->
-      Some (mk ~visual_shiny_check ~config ~policy)
+let legacy_catch = Cal.legacy_catch
+let policy_catch_for = Cal.policy_catch_for
 
 let policy_catch_steps ~log ?reset_mode ?encounter_method ~timings
     ?(visual_shiny_check = false) ?(on_miss = fun ~party:_ -> ()) ~config
     ~policy () =
-  make_policy_catch ~log
+  Cal.make_policy_catch ~log
     ~find_encounter:(find_encounter ~log ?reset_mode ?encounter_method timings)
     ~visual_shiny_check ~on_miss ~config ~policy
 
-let check_open_summary ~log ~slot ~read_miss () =
-  Summary_moves.open_summary slot;
-  let shiny =
-    match
-      Effects.await ~timeout_ms:star_timeout_ms Frlg_readers.Shiny_star.shiny
-    with
-    | Holds _ -> true
-    | Timeout -> false
-  in
-  log
-    (Printf.sprintf "Wild RNG: slot %d's summary %s the shiny star." slot
-       (if shiny then "shows" else "does not show"));
-  let result =
-    if shiny then `Shiny
-    else if read_miss then
-      `Not_shiny (Rng_miss_calibration.read_summary_miss ())
-    else `Not_shiny None
-  in
-  M.close_to_overworld ~label:"summary" ~log;
-  result
-
-let check_summary ~log ~slot ~read_miss =
-  Effects.with_probes
-    (Frlg_readers.Summary_screen.probes @ Frlg_readers.Shiny_star.probes)
-    (check_open_summary ~log ~slot ~read_miss)
-
+let check_summary = Cal.check_summary
 let shiny_at ~log ~slot = check_summary ~log ~slot ~read_miss:false = `Shiny
 
-let calibrated_find ~log ~reset_mode ~encounter_method =
-  find_encounter ~log ~reset_mode ~encounter_method
+let rng_target_of_wild (tgt : WT.t) : Cal.rng_target =
+  {
+    seed = tgt.seed;
+    table_delay_ms = tgt.table_delay_ms;
+    advance = tgt.advance;
+    timings = tgt.timings;
+    description = WT.describe tgt;
+  }
 
-let calibrated_game_steps ~log ~reset_mode ~encounter_method t plan =
-  game_steps ~log ~reset_mode ~show_counters:Watch_report.counters
-    ~encounter_method t plan
+let report_wild_miss ~log ~label (plan : P.t) ~target ~is_switch ~encounter
+    ~species correction observation =
+  let timing : Rng_miss_calibration.target =
+    {
+      seeds = plan.seeds;
+      seed_shift = plan.seed_shift;
+      seed = target.Cal.seed;
+      delay_ms = target.table_delay_ms;
+      advance = target.advance;
+    }
+  in
+  let persistence =
+    if is_switch then Some Rng_miss_calibration.{ path = None } else None
+  in
+  Rng_miss_calibration.report_and_calibrate ~log ~label ~species ~encounter
+    ~target:timing ?persistence correction observation
 
-let calibrated_policy ~log ~reset_mode ~encounter_method ~timings
-    ~visual_shiny_check ~on_miss ~config ~policy =
-  policy_catch_steps ~log ~reset_mode ~encounter_method ~timings
-    ~visual_shiny_check ~on_miss ~config ~policy
+let calibrate_wild_miss ~log (plan : P.t) ~is_switch ~label
+    ~(target : Cal.rng_target) ~calibrator ~used_boot_offset_ms
+    ~used_ingame_offset (miss : Rng_miss_calibration.summary_miss) =
+  let species = Option.value ~default:plan.species miss.species in
+  match P.slots plan with
+  | Error e ->
+      log (label ^ " miss search skipped: " ^ e);
+      None
+  | Ok slots ->
+      let encounter : Rng_miss_calibration.encounter =
+        Wild { slots; super_rod = plan.encounter_method = P.Super_rod }
+      in
+      let correction : _ Rng_miss_calibration.correction =
+        Rolling { calibrator; used_boot_offset_ms; used_ingame_offset }
+      in
+      report_wild_miss ~log ~label plan ~target ~is_switch ~encounter ~species
+        correction miss.observation
 
-let live_calibrated_game_steps ~log ?reset_mode plan tgt =
-  Wild_rng_calibrated_steps.make ~log ?reset_mode
-    ~find_encounter:calibrated_find ~game_steps:calibrated_game_steps
-    ~policy_catch_steps:calibrated_policy ~check_summary plan tgt
+let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.t)
+    (tgt : WT.t) : Wild_rng.game_steps =
+  let is_switch = plan.frame_model = "switch" in
+  let find_target ~boot_offset_ms ~ingame_offset ~exclude_targets =
+    let p = { plan with boot_offset_ms; ingame_offset } in
+    Result.map rng_target_of_wild (P.target ~exclude_targets p)
+  in
+  Cal.make ~log
+    {
+      prefix = "Wild RNG";
+      is_switch;
+      total_attempts = plan.capture.max_encounters;
+      cal_ball_row = plan.cal_ball_row;
+      capture = plan.capture;
+      catch_mode = plan.catch_mode;
+      visual_shiny_check = plan.visual_shiny_check;
+      initial_boot_offset_ms = plan.boot_offset_ms;
+      initial_ingame_offset = plan.ingame_offset;
+      initial_target = rng_target_of_wild tgt;
+      find_target;
+      find_encounter =
+        find_encounter ~log ~reset_mode ~encounter_method:plan.encounter_method;
+      calibrate_miss = calibrate_wild_miss ~log plan ~is_switch;
+    }
