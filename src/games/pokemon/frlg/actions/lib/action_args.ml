@@ -1,37 +1,44 @@
 module J = Json_field
 
+let ( let* ) = J.( let* )
+let ( let+ ) = J.( let+ )
+
 type member = Species of string | Slot of int
 
 let decode ~action read args =
-  match read ~where:(action ^ ": ") args with
-  | value -> Ok value
-  | exception J.Invalid e ->
-      Error (Pokemon_engine.Failure.cause ~repeats:true "bad_args" e)
+  Result.map_error
+    (Pokemon_engine.Failure.cause ~repeats:true "bad_args")
+    (read ~where:(action ^ ": ") args)
 
 let party_slots = 6
 
 let slot ~where key args =
-  let n = J.int ~where key args in
+  let* n = J.int ~where key args in
   if n < 1 || n > party_slots then
-    J.fail "%s%s is %d, not a party slot (1-%d)." where key n party_slots
-  else n
+    J.error "%s%s is %d, not a party slot (1-%d)." where key n party_slots
+  else Ok n
 
 let role_species ~options ~where args role =
-  match (Run_options.find options role, J.string_opt ~where "species" args) with
-  | Some s, _ | None, Some s -> Some s
+  let* species = J.string_opt ~where "species" args in
+  match (Run_options.find options role, species) with
+  | Some s, _ | None, Some s -> Ok (Some s)
   | None, None ->
-      J.fail "%srole %s needs --options %s=SPECIES or species." where role role
+      J.error "%srole %s needs --options %s=SPECIES or species." where role role
 
 let species_opt ?(options = Run_options.none) ~where args =
-  match J.string_opt ~where "role" args with
+  let* role = J.string_opt ~where "role" args in
+  match role with
   | Some role -> role_species ~options ~where args role
   | None -> J.string_opt ~where "species" args
 
 let member ?(options = Run_options.none) ~where args =
-  match species_opt ~options ~where args with
-  | Some species -> Species species
-  | None when J.has "target_slot" args -> Slot (slot ~where "target_slot" args)
-  | None -> J.fail "%sneeds species or target_slot." where
+  let* species = species_opt ~options ~where args in
+  match species with
+  | Some species -> Ok (Species species)
+  | None when J.has "target_slot" args ->
+      let+ n = slot ~where "target_slot" args in
+      Slot n
+  | None -> J.error "%sneeds species or target_slot." where
 
 let member_to_string = function
   | Species s -> s
@@ -41,7 +48,10 @@ let member_keys =
   [ "species"; "sweeper"; "knock_off_species"; "recycle_species" ]
 
 let named_species ~where args =
-  List.filter_map (fun key -> J.string_opt ~where key args) member_keys
+  let+ named =
+    J.map_list (fun key -> J.string_opt ~where key args) member_keys
+  in
+  List.filter_map Fun.id named
 
 let field_move_users = [ ("cut_tree", "cut"); ("fly", "fly"); ("surf", "surf") ]
 
@@ -72,6 +82,6 @@ let picks_member ~action args =
         || List.exists (fun key -> J.has key args) member_keys)
 
 let deposited_species ~where args =
-  Option.fold ~none:[]
+  Option.fold ~none:(Ok [])
     ~some:(J.strings (where ^ "species"))
     (J.find "species" args)

@@ -71,10 +71,11 @@ val run_series :
   options:Run_options.t ->
   viewport:(string option, string) result ->
   string ->
-  string list ->
+  unit Run_flags.flags ->
   (int, string) result
-(** [run_series program ~program_fields ~options ~viewport plan_dir args] parses
-    [args], validates and loads the selected plans, runs them through
+(** [run_series program ~program_fields ~options ~viewport plan_dir flags] takes
+    the parsed [flags] (gamepilot run's, parsed once by the caller), validates
+    and loads the selected plans, runs them through
     {!Engine_series.Series_runner} and {!Live_run.Series_daemons} on the Switch,
     and returns [Ok 0] when every checkpoint passed or [Ok 1] when one failed.
 *)

@@ -22,88 +22,104 @@ type t =
 
 let default_spin_batches = 25
 let holding_no_mail = "holding_no_mail"
+let ( let* ) = J.( let* )
+let ( let+ ) = J.( let+ )
+
+(* Fields are read in the order the decoder that raised read them (a record's
+   or a tuple's last first), so args with two bad fields report the same
+   one. *)
 
 let pc_deposit ~where args =
-  match J.string_opt ~where "member" args with
+  let* member = J.string_opt ~where "member" args in
+  match member with
   | Some _ when J.has "species" args ->
-      J.fail "%sspecies and member: name the members or their role, not both."
+      J.error "%sspecies and member: name the members or their role, not both."
         where
-  | Some m when m = holding_no_mail -> Pc_deposit Holding_no_mail
-  | Some m -> J.fail "%smember is %s, not %s." where m holding_no_mail
+  | Some m when m = holding_no_mail -> Ok (Pc_deposit Holding_no_mail)
+  | Some m -> J.error "%smember is %s, not %s." where m holding_no_mail
   | None ->
-      Pc_deposit
-        (Members (J.strings (where ^ "species") (J.field ~where "species" args)))
+      let* species = J.field ~where "species" args in
+      let+ species = J.strings (where ^ "species") species in
+      Pc_deposit (Members species)
 
 let use_item ~options ~where args =
-  let on =
+  let* on =
     if J.has "species" args || J.has "role" args || J.has "target_slot" args
-    then Some (Action_args.member ~options ~where args)
-    else None
+    then Result.map Option.some (Action_args.member ~options ~where args)
+    else Ok None
   in
-  Use_item { item = J.string ~where "item" args; on }
+  let+ item = J.string ~where "item" args in
+  Use_item { item; on }
 
 let give_bag_item ~options ~where args =
-  Give_bag_item
-    {
-      item = J.string ~where "item" args;
-      to_ = Action_args.member ~options ~where args;
-    }
+  let* to_ = Action_args.member ~options ~where args in
+  let+ item = J.string ~where "item" args in
+  Give_bag_item { item; to_ }
 
 let party_swap ~options ~where args =
   let slot key = Action_args.slot ~where key args in
-  match Action_args.species_opt ~options ~where args with
-  | Some species -> Party_swap (By_species (species, slot "target_slot"))
-  | None -> Party_swap (Slots (slot "slot_a", slot "slot_b"))
+  let* species = Action_args.species_opt ~options ~where args in
+  match species with
+  | Some species ->
+      let+ target = slot "target_slot" in
+      Party_swap (By_species (species, target))
+  | None ->
+      let* b = slot "slot_b" in
+      let+ a = slot "slot_a" in
+      Party_swap (Slots (a, b))
 
 let ingame_trade ~where args =
-  Ingame_trade
-    {
-      offer = J.string ~where "species" args;
-      receive = J.string_opt ~where "receive" args;
-    }
+  let* receive = J.string_opt ~where "receive" args in
+  let+ offer = J.string ~where "species" args in
+  Ingame_trade { offer; receive }
 
 let spin ~where args =
   match J.find "max_batches" args with
-  | None -> Spin_for_encounter { max_batches = default_spin_batches }
+  | None -> Ok (Spin_for_encounter { max_batches = default_spin_batches })
   | Some _ ->
-      Spin_for_encounter { max_batches = J.int ~where "max_batches" args }
+      let+ max_batches = J.int ~where "max_batches" args in
+      Spin_for_encounter { max_batches }
 
 (* At most the National Pokedex's 386. *)
 let max_caught = 386
 
 let read_caught ~where args =
-  let at_least =
-    if J.has "at_least" args then (
-      let n = J.int ~where "at_least" args in
+  let+ at_least =
+    if J.has "at_least" args then
+      let* n = J.int ~where "at_least" args in
       if n < 0 || n > max_caught then
-        J.fail "%sat_least is %d, not 0..%d" where n max_caught;
-      Some n)
-    else None
+        J.error "%sat_least is %d, not 0..%d" where n max_caught
+      else Ok (Some n)
+    else Ok None
   in
   Read_caught { at_least }
 
+let into make read ~where args = Result.map make (read ~where args)
+let no_args request ~where:_ _ = Ok request
+
 let readers ~options stocks =
   [
-    ("mart", fun ~where args -> Mart (Mart_plan.of_args stocks ~where args));
+    ("mart", into (fun p -> Mart p) (Mart_plan.of_args stocks));
     ("use_item", use_item ~options);
     ("give_bag_item", give_bag_item ~options);
     ("party_swap", party_swap ~options);
-    ("buy_coins", fun ~where a -> Buy_coins (Game_corner.coins_of_args ~where a));
+    ("buy_coins", into (fun n -> Buy_coins n) Game_corner.coins_of_args);
     ( "redeem_prize_mon",
-      fun ~where a -> Redeem_prize_mon (Game_corner.prize_slot_of_args ~where a)
-    );
+      into (fun n -> Redeem_prize_mon n) Game_corner.prize_slot_of_args );
     ("ingame_trade", ingame_trade);
     ("spin_for_encounter", spin);
     ( "cut_tree",
-      fun ~where a ->
-        Cut_tree (Grid_maps.Grid_field.direction ~where "direction" a) );
-    ("surf", fun ~where:_ _ -> Surf);
+      into
+        (fun d -> Cut_tree d)
+        (fun ~where a -> Grid_maps.Grid_field.direction ~where "direction" a) );
+    ("surf", no_args Surf);
     ( "verify_mail_glitch",
-      fun ~where a -> Verify_mail_glitch (Action_args.member ~options ~where a)
-    );
+      into (fun m -> Verify_mail_glitch m) (Action_args.member ~options) );
     ("pc_deposit", pc_deposit);
-    ("pc_withdraw", fun ~where:_ _ -> Pc_withdraw);
-    ("pick_up_item", fun ~where a -> Pick_up_item (J.string ~where "item" a));
+    ("pc_withdraw", no_args Pc_withdraw);
+    ( "pick_up_item",
+      into (fun i -> Pick_up_item i) (fun ~where a -> J.string ~where "item" a)
+    );
     ("read_caught", read_caught);
   ]
 

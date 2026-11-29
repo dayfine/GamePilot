@@ -6,17 +6,25 @@ type stocks = (string * stock_item list) list
 let empty = []
 let asset = "src/games/pokemon/frlg/assets/kanto_mart_stocks.json"
 let source = "kanto_mart_stocks.json: "
+let ( let* ) = J.( let* )
+let ( let+ ) = J.( let+ )
 
+(* Fields are read in the order the decoder that raised read them (a record's
+   or a tuple's last first), so a file with two bad fields reports the same
+   one. *)
 let stock_item ~where obj =
-  { item = J.string ~where "item" obj; price = J.int ~where "price" obj }
+  let* price = J.int ~where "price" obj in
+  let+ item = J.string ~where "item" obj in
+  { item; price }
 
 let mart ~where obj =
-  (J.string ~where "map" obj, J.records ~where "stock" obj stock_item)
+  let* stock = J.records ~where "stock" obj stock_item in
+  let+ map = J.string ~where "map" obj in
+  (map, stock)
 
 let parse json =
-  match J.records ~where:source "marts" (J.as_object source json) mart with
-  | stocks -> Ok stocks
-  | exception J.Invalid e -> Error e
+  let* obj = J.as_object source json in
+  J.records ~where:source "marts" obj mart
 
 let read () = Result.bind (Repo_io.Repo_files.read_json asset) parse
 let loaded = lazy (read ())
@@ -53,30 +61,32 @@ let apply_options options plan =
   { plan with lines = List.rev rev_lines }
 
 let line stock ~where obj =
-  let line_item = J.string ~where "item" obj in
-  let quantity = J.int ~where "quantity" obj in
+  let* line_item = J.string ~where "item" obj in
+  let* quantity = J.int ~where "quantity" obj in
   if not (List.exists (fun s -> s.item = line_item) stock) then
-    J.fail "%sitem %s is not sold here." where line_item;
-  if quantity < 1 || quantity > max_quantity then
-    J.fail "%squantity is %d, not 1-%d." where quantity max_quantity;
-  { line_item; quantity }
+    J.error "%sitem %s is not sold here." where line_item
+  else if quantity < 1 || quantity > max_quantity then
+    J.error "%squantity is %d, not 1-%d." where quantity max_quantity
+  else Ok { line_item; quantity }
+
+let budget ~where args =
+  match J.find "budget" args with
+  | Some (`Int b) -> Ok (Some b)
+  | None -> Ok None
+  | Some _ -> J.error "%sbudget is not an int." where
 
 let of_args stocks ~where args =
-  let map = J.string ~where "map" args in
-  let stock =
+  let* map = J.string ~where "map" args in
+  let* stock =
     match stock stocks map with
-    | Some s -> s
-    | None -> J.fail "%smap %s is no Mart we know the stock of." where map
+    | Some s -> Ok s
+    | None -> J.error "%smap %s is no Mart we know the stock of." where map
   in
-  let lines = J.records ~where "items" args (line stock) in
-  if lines = [] then J.fail "%sitems is empty." where;
-  let budget =
-    match J.find "budget" args with
-    | Some (`Int b) -> Some b
-    | None -> None
-    | Some _ -> J.fail "%sbudget is not an int." where
-  in
-  { map; lines; budget }
+  let* lines = J.records ~where "items" args (line stock) in
+  if lines = [] then J.error "%sitems is empty." where
+  else
+    let+ budget = budget ~where args in
+    { map; lines; budget }
 
 type buy = { row : int; buy_item : string; buy_quantity : int; cost : int }
 

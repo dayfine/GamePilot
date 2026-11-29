@@ -6,7 +6,9 @@
 open Frlg_actions
 
 let case name input expectation = { Table_test.name; input; expectation }
-let obj json = Json_field.as_object "" (Yojson.Safe.from_string json)
+
+let obj json =
+  Result.get_ok (Json_field.as_object "" (Yojson.Safe.from_string json))
 
 let decode json () =
   match Capture_plan.decode (obj json) with

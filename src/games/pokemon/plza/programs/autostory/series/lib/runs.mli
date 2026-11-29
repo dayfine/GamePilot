@@ -21,9 +21,9 @@ val run_series :
   options:Run_options.t ->
   viewport:(string option, string) result ->
   string ->
-  string list ->
+  unit Run_flags.flags ->
   (int, string) result
-(** [run_series ~program ~options ~viewport plan_dir args]:
+(** [run_series ~program ~options ~viewport plan_dir flags]:
     {!Plza_checkpoint_series.Checkpoint_series.run_series} with the story's
     attempts; [program] is run.json's program fields, [options] the program's
     options, checked (Program_registry.check_options), for run.json and

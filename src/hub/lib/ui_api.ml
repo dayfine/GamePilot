@@ -18,7 +18,7 @@ let checkpoint_id_of_file name =
   else None
 
 let checkpoints_of (p : Program_registry.t) =
-  match Option.bind p.checkpoints Program_registry.locate with
+  match Option.bind p.checkpoints Repo_io.Repo_files.locate with
   | None -> []
   | Some dir when not (Sys.file_exists dir && Sys.is_directory dir) -> []
   | Some dir ->

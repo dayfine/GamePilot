@@ -11,7 +11,7 @@ let stocks = Result.get_ok (Mart_plan.load ())
 let decode ?(options = Run_options.none) name json () =
   match
     Action_requests.decode ~options stocks name
-      (Json_field.as_object "" (Yojson.Safe.from_string json))
+      (Result.get_ok (Json_field.as_object "" (Yojson.Safe.from_string json)))
   with
   | Ok r -> Action_requests.to_string r
   | Error c -> Pokemon_engine.Failure.cause_to_string c

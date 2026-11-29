@@ -74,11 +74,9 @@ let of_plan_dir dir =
       | None -> false)
     all
 
-let locate = Repo_io.Repo_files.locate
-
 let of_checkpoint id =
   let has_plan p =
-    match Option.bind p.checkpoints locate with
+    match Option.bind p.checkpoints Repo_io.Repo_files.locate with
     | Some dir -> Sys.file_exists (Filename.concat dir (id ^ ".plan.json"))
     | None -> false
   in

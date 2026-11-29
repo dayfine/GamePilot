@@ -1,6 +1,8 @@
 open Engine_plan_format
 module F = Json_field
 
+let ( let* ) = F.( let* )
+let ( let+ ) = F.( let+ )
 let known ~where allowed obj = Plan_fields.known_fields_only ~where allowed obj
 
 module Walk_decode = struct
@@ -9,12 +11,10 @@ module Walk_decode = struct
   let names = [ "walk" ]
 
   let walk ~where args =
-    F.catch (fun () ->
-        known ~where [ "toward"; "until" ] args;
-        {
-          Toy_rules.Toy_walk.toward = F.string ~where "toward" args;
-          until = F.string ~where "until" args;
-        })
+    let* () = known ~where [ "toward"; "until" ] args in
+    let* until = F.string ~where "until" args in
+    let+ toward = F.string ~where "toward" args in
+    { Toy_rules.Toy_walk.toward; until }
 
   let of_plan = function "walk" -> Some walk | _ -> None
 end
@@ -25,14 +25,13 @@ module Inn_decode = struct
   let names = [ "rest"; "buy" ]
 
   let rest ~where args =
-    F.catch (fun () ->
-        known ~where [] args;
-        Toy_rules.Toy_inn.Rest)
+    let+ () = known ~where [] args in
+    Toy_rules.Toy_inn.Rest
 
   let buy ~where args =
-    F.catch (fun () ->
-        known ~where [ "item" ] args;
-        Toy_rules.Toy_inn.Buy (F.string ~where "item" args))
+    let* () = known ~where [ "item" ] args in
+    let+ item = F.string ~where "item" args in
+    Toy_rules.Toy_inn.Buy item
 
   let of_plan = function "rest" -> Some rest | "buy" -> Some buy | _ -> None
 end
@@ -44,20 +43,20 @@ module Promises_decode = struct
 
   let gold ~where obj =
     match F.find "gold" obj with
-    | None -> None
+    | None -> Ok None
     | Some _ ->
-        Some (Engine_postcondition.Count.Gained (F.int ~where "gold" obj))
+        let+ gold = F.int ~where "gold" obj in
+        Some (Engine_postcondition.Count.Gained gold)
 
   let promises_of_plan ~where obj =
-    F.catch (fun () ->
-        {
-          Toy_rules.Toy_promises.gold = gold ~where obj;
-          flags =
-            Option.fold ~none:[]
-              ~some:(F.strings (where ^ "flags"))
-              (F.find "flags" obj);
-          sign = F.string_opt ~where "sign" obj;
-        })
+    let* sign = F.string_opt ~where "sign" obj in
+    let* flags =
+      Option.fold ~none:(Ok [])
+        ~some:(F.strings (where ^ "flags"))
+        (F.find "flags" obj)
+    in
+    let+ gold = gold ~where obj in
+    { Toy_rules.Toy_promises.gold; flags; sign }
 end
 
 module T = Toy_rules

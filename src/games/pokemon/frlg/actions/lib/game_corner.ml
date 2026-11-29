@@ -10,20 +10,22 @@ let rec coin_batches total =
   else if total >= small then small :: coin_batches (total - small)
   else []
 
+let ( let* ) = J.( let* )
+
 let coins_of_args ~where args =
-  let coins = J.int ~where "coins" args in
+  let* coins = J.int ~where "coins" args in
   if coins <= 0 || coins mod small <> 0 then
-    J.fail "%scoins is %d, not a positive multiple of %d." where coins small;
-  coins
+    J.error "%scoins is %d, not a positive multiple of %d." where coins small
+  else Ok coins
 
 let fire_red_prizes = [ "abra"; "clefairy"; "dratini"; "scyther"; "porygon" ]
 let prize_slots = List.length fire_red_prizes
 
 let prize_slot_of_args ~where args =
-  let slot = J.int ~where "slot" args in
+  let* slot = J.int ~where "slot" args in
   if slot < 0 || slot >= prize_slots then
-    J.fail "%sslot is %d, not a prize row (0-%d)." where slot (prize_slots - 1);
-  slot
+    J.error "%sslot is %d, not a prize row (0-%d)." where slot (prize_slots - 1)
+  else Ok slot
 
 let choice_wait_ms = 1800
 

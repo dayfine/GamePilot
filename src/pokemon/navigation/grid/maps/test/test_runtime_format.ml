@@ -192,11 +192,14 @@ let source_name = "Maps/contract.json"
 
 let same_as_v1 input v1_fields =
   let where = source_name ^ ": " in
-  match Runtime_format.to_v1 ~where input with
-  | exception Json_field.Invalid message -> Error message
-  | v1 when not (same v1 (Runtime_format.to_v1 ~where (document v1_fields))) ->
+  match
+    ( Runtime_format.to_v1 ~where input,
+      Runtime_format.to_v1 ~where (document v1_fields) )
+  with
+  | Error message, _ | _, Error message -> Error message
+  | Ok v1, Ok expected when not (same v1 expected) ->
       Error ("v1 form differs: " ^ Yojson.Safe.to_string v1)
-  | _ -> Result.map (fun _ -> ()) (Map_file.parse ~source_name input)
+  | Ok _, Ok _ -> Result.map (fun _ -> ()) (Map_file.parse ~source_name input)
 
 let run_case { name; input; expectation } =
   let input = document input in

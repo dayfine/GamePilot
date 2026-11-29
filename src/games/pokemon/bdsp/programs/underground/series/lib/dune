@@ -2,6 +2,7 @@
  (name bdsp_underground_series)
  (public_name gamepilot.bdsp_underground_series)
  (libraries
+  gamepilot.run_flags
   gamepilot.engine_run
   gamepilot.run_options
   gamepilot.bdsp_rules

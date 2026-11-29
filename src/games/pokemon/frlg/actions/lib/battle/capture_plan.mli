@@ -36,9 +36,9 @@ val balls : string list
 (** The supported Poké Balls: ["poke-ball"], ["great-ball"], ["ultra-ball"],
     ["luxury-ball"]. *)
 
-val read : where:string -> Json_field.obj -> t
+val read : where:string -> Json_field.obj -> (t, string) result
 (** {!decode}'s reader, for an action whose args hold a capture's
-    (["wild_rng"]). It fails with [Json_field.Invalid]. *)
+    (["wild_rng"]); its error names the field. *)
 
 val decode : Json_field.obj -> (t, Pokemon_engine.Failure.cause) result
 (** ["species"] or ["uncaught"] (a list of slugs, maybe empty), not both;

@@ -6,7 +6,8 @@
 
 open Pokemon_rules
 
-val party : where:string -> Json_field.obj -> Postconditions.party option
-(** [None] when none of the three is given. Raises {!Json_field.Invalid} for
-    [party] with [party_includes] or with [party_slots], a slot outside 1-6, or
-    an unknown field in a slot. *)
+val party :
+  where:string -> Json_field.obj -> (Postconditions.party option, string) result
+(** [None] when none of the three is given. An error for [party] with
+    [party_includes] or with [party_slots], a slot outside 1-6, or an unknown
+    field in a slot. *)
