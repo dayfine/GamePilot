@@ -557,4 +557,14 @@ let () =
          Direct_io.in_scope "src/games/pokemon/frlg/series/lib/a.ml";
        ])
 
+let () =
+  let classify path =
+    if Source_tree.in_library_dir Config.default path then [ "library" ] else []
+  in
+  case "library checks reach files in nested source directories"
+    ~expect:[ "library" ]
+    (classify "src/games/pokemon/frlg/actions/lib/rng/static_rng.ml");
+  case "library checks do not reach a sibling test directory" ~expect:[]
+    (classify "src/games/pokemon/frlg/actions/test/rng/test_static_rng.ml")
+
 let () = if !failures > 0 then exit 1
