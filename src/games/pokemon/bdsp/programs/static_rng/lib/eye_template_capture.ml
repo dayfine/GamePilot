@@ -233,7 +233,10 @@ let search_given ~id ~box template =
 
 let track_found ~id ~place ~template ~tw ~th (l : located) =
   match l.size with
-  | None -> Error (outside place)
+  | None ->
+      Error
+        (Printf.sprintf "bdsp.static_rng: no frame of the %s eye box came"
+           (place_name place))
   | Some _ when l.score < settings.min_given_score ->
       Error (given_refusal place l.score)
   | Some size -> Ok (track_given ~id ~place ~template ~tw ~th l size)
