@@ -28,7 +28,9 @@ val live :
   string list ->
   (int, string) result
 (** The plan on the daemon at --port, in a run folder of its own; the exit code.
-    [program_fields]: run.json's program fields for a plan folder. *)
+    [program_fields]: run.json's program fields for a plan folder. On the
+    Switch, a plan with an RNG action needs [--console ID] (its calibration's
+    console) and fails as [no_console] before any button without it. *)
 
 val replay : string -> string -> string list -> (int, string) result
 (** [replay wirelog plan flags]: the plan replayed from the wire log; the exit

@@ -58,6 +58,7 @@ let replayed_walk () =
       program_options = Run_options.none;
       default_frame_model = Frlg_actions.Wild_rng_plan.default_frame_model;
       rng_reset_mode = Frlg_actions.Rng_reset.Mgba;
+      console_id = None;
       log = (fun line -> lines := line :: !lines);
     }
   in

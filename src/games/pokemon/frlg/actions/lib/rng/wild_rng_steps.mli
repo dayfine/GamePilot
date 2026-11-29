@@ -113,8 +113,10 @@ val shiny_at : log:(string -> unit) -> slot:int -> bool
 val live_calibrated_game_steps :
   log:(string -> unit) ->
   ?reset_mode:Rng_reset.mode ->
+  ?persistence:Rng_miss_calibration.persistence ->
   Wild_rng_plan.t ->
   Frlg_rng.Wild_target.t ->
   Wild_rng.game_steps
 (** Live {!Wild_rng.game_steps} built via {!Rng_calibrated_steps.make} for wild
-    encounters. *)
+    encounters. On Switch a miss's correction is persisted to [persistence] (the
+    run's console's entry; none: not persisted). *)

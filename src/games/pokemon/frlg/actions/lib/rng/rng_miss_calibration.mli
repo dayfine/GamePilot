@@ -49,8 +49,14 @@ type encounter =
   | Wild of { slots : Frlg_rng.Wild_encounter.slot array; super_rod : bool }
       (** An encounter from the active slot table. *)
 
-type persistence = { path : string option }
-(** Persist corrections to [path], or use the default calibration file. *)
+type persistence = {
+  path : string option;
+      (** The calibration file; [None]: the default one
+          ({!Frlg_rng.Switch_rng_calibration.default_path}). *)
+  console_id : string;
+      (** The console the run drives, whose entry the corrections update. *)
+}
+(** Where a Switch run saves its corrections. *)
 
 (** How a miss changes the existing offsets. *)
 type _ correction =

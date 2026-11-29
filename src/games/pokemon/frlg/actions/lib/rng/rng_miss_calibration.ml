@@ -48,7 +48,7 @@ type encounter =
   | Method1
   | Wild of { slots : R.Wild_encounter.slot array; super_rod : bool }
 
-type persistence = { path : string option }
+type persistence = { path : string option; console_id : string }
 
 type delta = {
   boot_delta_ms : int;
@@ -89,10 +89,10 @@ let load_search_inputs ~species target =
 
 let persist_delta ~log ~label persistence ~boot_delta_ms ~ingame_delta =
   Option.iter
-    (fun { path } ->
+    (fun { path; console_id } ->
       match
-        R.Switch_rng_calibration.record_timing_miss ?path ~boot_delta_ms
-          ~ingame_delta ()
+        R.Switch_rng_calibration.record_timing_miss ?path ~console_id
+          ~boot_delta_ms ~ingame_delta ()
       with
       | Ok _ -> ()
       | Error e -> log (Printf.sprintf "%s calibration warning: %s" label e))

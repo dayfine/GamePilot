@@ -127,6 +127,10 @@ Switch, `Frlg_rng.Rng_timings.switch` (two advances a frame, as the C++ counts) 
 `rng_seeds_switch_fr_eng.json`, plus the console's offsets from `switch_rng_calibration.json` in
 the local FRLG config directory.
 
+The console is the one the run drives (`--console ID`, or the
+console in `consoles.json` whose controller board `--serial` is); a Switch run on an unconfigured
+board is refused before any button.
+
 With `visual_shiny_check` (on by default on the Switch with a
 catch policy) a miss is caught with the `cal_ball_row` ball, its Summary stats give the seed and
 advance it really hit, and the console's offsets are refined before the next reset

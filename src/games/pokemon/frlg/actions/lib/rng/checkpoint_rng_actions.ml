@@ -4,7 +4,7 @@ module Failure = Pokemon_engine.Failure
 (* The wild RNG catch ({!Wild_rng}): the target searched for, then either the
    legacy throw-only capture or optional visual shiny detection + policy catch
    ({!Battle_catch_steps}), and finally the summary's star. *)
-let run_wild_rng t (plan : Wild_rng_plan.t) () =
+let run_wild_rng t ?persistence (plan : Wild_rng_plan.t) () =
   let log = t.config.log in
   let target =
     match Wild_rng_plan.target plan with
@@ -13,7 +13,7 @@ let run_wild_rng t (plan : Wild_rng_plan.t) () =
   in
   let game_steps =
     Wild_rng_steps.live_calibrated_game_steps ~log
-      ~reset_mode:t.config.rng_reset_mode plan target
+      ~reset_mode:t.config.rng_reset_mode ?persistence plan target
   in
   let r =
     Wild_rng.run game_steps plan.capture ~party:(Party_roster.size !(t.party))
@@ -24,12 +24,39 @@ let run_wild_rng t (plan : Wild_rng_plan.t) () =
     (fun code -> Menu_input.fail code (Wild_rng.message r))
     (Wild_rng.failure_code r.end_)
 
-let apply_switch_calibration ~frame_model ~apply plan =
-  if frame_model <> "switch" then Ok plan
-  else
-    Frlg_rng.Switch_rng_calibration.load_console ()
-    |> Result.map_error (Failure.cause ~repeats:true "bad_args")
-    |> Result.map (function Some entry -> apply entry plan | None -> plan)
+let actions = [ "wild_rng"; "gift_rng"; "static_rng" ]
+
+let runs_rng (plan : Pokemon_engine.Plan.t) =
+  List.exists
+    (fun (e : Pokemon_engine.Plan.event) ->
+      match (e.kind, e.way) with
+      | Named_action _, Some action -> List.mem action actions
+      | _ -> false)
+    plan.checkpoint.events
+
+let no_console =
+  "Switch RNG calibration is kept per console and this run's console is not \
+   known: pass --console ID (a console of consoles.json: gamepilot setup)"
+
+(* The plan with the console's calibration applied, and where a miss's
+   correction is saved. *)
+let console_calibration ~apply plan console_id =
+  let calibrated entry =
+    ( Option.fold ~none:plan ~some:(fun e -> apply e plan) entry,
+      Some { Rng_miss_calibration.path = None; console_id } )
+  in
+  Frlg_rng.Switch_rng_calibration.load_console ~console_id ()
+  |> Result.map_error (Failure.cause ~repeats:true "bad_args")
+  |> Result.map calibrated
+
+(* On the "switch" frame model, the run's console's calibration; the run must
+   know its console. *)
+let apply_switch_calibration t ~frame_model ~apply plan =
+  match (frame_model, t.config.console_id) with
+  | "switch", None ->
+      Error (Failure.cause ~repeats:true "no_console" no_console)
+  | "switch", Some console_id -> console_calibration ~apply plan console_id
+  | _ -> Ok (plan, None)
 
 let load_wild_rng_fallback options =
   match (Run_options.int options "tid", Run_options.int options "sid") with
@@ -46,13 +73,13 @@ let wild_rng t (_ : Pokemon_engine.Plan.event) args =
   let* plan =
     Wild_rng_plan.decode ~options ~fallback ~default_frame_model args
   in
-  let* plan =
-    apply_switch_calibration ~frame_model:plan.frame_model
+  let* plan, persistence =
+    apply_switch_calibration t ~frame_model:plan.frame_model
       ~apply:Wild_rng_plan.apply_calibration plan
   in
-  Menu_input.run (run_wild_rng t plan)
+  Menu_input.run (run_wild_rng t ?persistence plan)
 
-let run_gift_rng t (plan : Gift_rng.plan) () =
+let run_gift_rng t ?persistence (plan : Gift_rng.plan) () =
   let log = t.config.log in
   let target =
     match Gift_rng.target plan with
@@ -60,8 +87,8 @@ let run_gift_rng t (plan : Gift_rng.plan) () =
     | Error e -> Menu_input.fail "gift_rng_no_target" e
   in
   let steps =
-    Gift_rng.live_game_steps ~log ~reset_mode:t.config.rng_reset_mode plan
-      target
+    Gift_rng.live_game_steps ~log ~reset_mode:t.config.rng_reset_mode
+      ?persistence plan target
   in
   let r =
     Gift_rng.run steps ~attempts:plan.attempts
@@ -80,13 +107,13 @@ let gift_rng t (_ : Pokemon_engine.Plan.event) args =
   let default_frame_model = t.config.default_frame_model in
   let* fallback = load_wild_rng_fallback options in
   let* plan = Gift_rng.decode ~options ~fallback ~default_frame_model args in
-  let* plan =
-    apply_switch_calibration ~frame_model:plan.frame_model
+  let* plan, persistence =
+    apply_switch_calibration t ~frame_model:plan.frame_model
       ~apply:Gift_rng.apply_calibration plan
   in
-  Menu_input.run (run_gift_rng t plan)
+  Menu_input.run (run_gift_rng t ?persistence plan)
 
-let run_static_rng t (plan : Static_rng.plan) () =
+let run_static_rng t ?persistence (plan : Static_rng.plan) () =
   let log = t.config.log in
   let target =
     match Static_rng.target plan with
@@ -95,7 +122,7 @@ let run_static_rng t (plan : Static_rng.plan) () =
   in
   let steps =
     Static_rng.live_calibrated_game_steps ~log
-      ~reset_mode:t.config.rng_reset_mode plan target
+      ~reset_mode:t.config.rng_reset_mode ?persistence plan target
   in
   if plan.park_on_shiny then
     match
@@ -121,8 +148,8 @@ let static_rng t (_ : Pokemon_engine.Plan.event) args =
   let default_frame_model = t.config.default_frame_model in
   let* fallback = load_wild_rng_fallback options in
   let* plan = Static_rng.decode ~options ~fallback ~default_frame_model args in
-  let* plan =
-    apply_switch_calibration ~frame_model:plan.frame_model
+  let* plan, persistence =
+    apply_switch_calibration t ~frame_model:plan.frame_model
       ~apply:Static_rng.apply_calibration plan
   in
-  Menu_input.run (run_static_rng t plan)
+  Menu_input.run (run_static_rng t ?persistence plan)

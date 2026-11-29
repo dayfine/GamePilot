@@ -16,8 +16,6 @@ type miss_observation = {
 
 let ( let* ) = Result.bind
 let format_version = 1
-let default_console_id = "default"
-let console_id_env = "GAMEPILOT_CONSOLE_ID"
 let config_env = "GAMEPILOT_FRLG_CONFIG"
 let calibration_file = "switch_rng_calibration.json"
 let seed_mask = 0xffff
@@ -26,14 +24,7 @@ let dir_perm = 0o755
 let empty_entry =
   { boot_offset_ms = 0; seed_shift = 0; ingame_offset = 0; updated_at = "" }
 
-let normalize_id id =
-  let trimmed = String.trim id in
-  if trimmed = "" then default_console_id else trimmed
-
-let current_console_id () =
-  match Sys.getenv_opt console_id_env with
-  | None -> default_console_id
-  | Some raw -> normalize_id raw
+let normalize_id = String.trim
 
 let default_path () =
   Filename.concat
@@ -169,30 +160,23 @@ let save ?path store =
   ensure_dir (Filename.dirname path);
   Repo_io.Json_file.write path (to_json store)
 
-let load_console ?path ?console_id () =
-  let id = Option.value console_id ~default:(current_console_id ()) in
+let load_console ?path ~console_id () =
   let* store = load ?path () in
-  Ok (find store ~console_id:id)
+  Ok (find store ~console_id)
 
-let record_miss ?path ?console_id ?updated_at obs =
-  let id = Option.value console_id ~default:(current_console_id ()) in
+let record_miss ?path ~console_id ?updated_at obs =
   let* store = load ?path () in
-  let existing =
-    Option.value (find store ~console_id:id) ~default:empty_entry
-  in
+  let existing = Option.value (find store ~console_id) ~default:empty_entry in
   let updated = refine_offset ?updated_at existing obs in
-  let* () = save ?path (upsert store ~console_id:id updated) in
+  let* () = save ?path (upsert store ~console_id updated) in
   Ok updated
 
-let record_timing_miss ?path ?console_id ?updated_at ~boot_delta_ms
+let record_timing_miss ?path ~console_id ?updated_at ~boot_delta_ms
     ~ingame_delta () =
-  let id = Option.value console_id ~default:(current_console_id ()) in
   let* store = load ?path () in
-  let existing =
-    Option.value (find store ~console_id:id) ~default:empty_entry
-  in
+  let existing = Option.value (find store ~console_id) ~default:empty_entry in
   let updated =
     refine_timing ?updated_at existing ~boot_delta_ms ~ingame_delta
   in
-  let* () = save ?path (upsert store ~console_id:id updated) in
+  let* () = save ?path (upsert store ~console_id updated) in
   Ok updated
