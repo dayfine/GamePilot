@@ -124,6 +124,44 @@ let paralysis_options =
     ("wall_slot", "1");
   ]
 
+(* Console A's party (2026-11-29): Electrode (1) leads with Discharge,
+   Thunder Wave, Gyro Ball, Mirror Coat; Venusaur (2) holds False Swipe as
+   move 2, the setup move as move 4 and its heal as move 1. Electrode
+   paralyses (the first Thunder Wave misses), Venusaur comes in to set up,
+   heals once, False Swipes and throws. When the PAR pill goes (the foe's
+   Shed Skin, say), Electrode comes back to paralyse again and throws from
+   there. Discharge (Electrode's move 1) is never in the script, so the fake
+   fails the test if the catcher ever picks it. *)
+let electrode_lead_turns =
+  [
+    (Move (1, 2), []);
+    (Move (1, 2), [ Paralyze ]);
+    (Change 2, []);
+    (Move (2, 4), []);
+    (Move (2, 4), [ Player_hp 5 ]);
+    (Move (2, 1), [ Player_hp 10 ]);
+    (Move (2, 2), [ Foe_hp 1 ]);
+    (luxury, []);
+    (luxury, [ Cure ]);
+    (Change 1, []);
+    (Move (1, 2), [ Paralyze ]);
+    (luxury, []);
+    (luxury, [ Caught ]);
+  ]
+
+let electrode_lead_options =
+  [
+    ("lead_slot", "1");
+    ("status_slot", "1");
+    ("status_move", "2");
+    ("false_swipe_slot", "2");
+    ("false_swipe_move", "2");
+    ("setup_slot", "2");
+    ("setup_move", "4");
+    ("wall_slot", "2");
+    ("wall_heal_move", "1");
+  ]
+
 let options ~target pairs =
   let declare (key, _) : Run_options.declared =
     let value =
@@ -191,6 +229,10 @@ let () =
     ~expected:
       "bdsp.battle_catch: CAUGHT groudon (turns=7 balls=3 switches=0 heals=0)"
     paralysis_options;
+  check_catch ~target:"latios" ~row:0 ~turns:electrode_lead_turns
+    ~expected:
+      "bdsp.battle_catch: CAUGHT latios (turns=13 balls=4 switches=2 heals=1)"
+    electrode_lead_options;
   let state = open_battle ~row:(-1) [] in
   let caught, result = run state (options ~target:"groudon" []) in
   if

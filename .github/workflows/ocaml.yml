@@ -27,10 +27,16 @@ jobs:
         # all three) once its base merges and it is based on main.
         os: ${{ fromJSON((github.event_name != 'pull_request' || github.base_ref == 'main') && '["ubuntu-latest", "macos-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
-    # setup-ocaml saves and restores dune's cache folder, but dune 3.25 wrote
-    # nothing to it without this.
+    # A hung test (as test_console_stop once was on Windows) ends the job
+    # instead of holding a runner for hours; a warm job takes under 6 min.
+    timeout-minutes: 30
+    # dune 3.25 writes nothing to its cache folder without DUNE_CACHE. The
+    # folder sits in the runner's temp folder, on the checkout's drive: dune
+    # stores by hard link, and on Windows setup-ocaml's C:\dune is on another
+    # drive than D:\a, so every link failed and the cache stayed empty.
     env:
       DUNE_CACHE: enabled
+      CACHE_KEY_PREFIX: ${{ matrix.os }}-ocaml5.2
     steps:
       - uses: actions/checkout@v4
       - name: Fetch the PokemonSimulation submodule (maps read by tests)
@@ -48,16 +54,64 @@ jobs:
       - name: Check golden JSON formatting
         if: runner.os == 'Linux'
         run: python3 dev/lint/fmt_json.py --check protocol/v1/*.json protocol/run_folders/*.json protocol/run_folders/*/*.json
+      # We keep the opam root and switch ourselves, after the dependencies are
+      # installed: setup-ocaml's cache holds the compiler only, so every run
+      # rebuilt dune and the dependencies (3.5 minutes on Windows). The key
+      # changes with the opam file or the ocamlformat version; the prefix
+      # restores the last switch, and opam installs only what changed. Both
+      # caches are saved before the tests, so a failed test keeps them.
+      - name: Restore the opam root and switch
+        id: opam-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            ${{ runner.os == 'Windows' && 'C:\.opam' || '~/.opam' }}
+            _opam
+          key: opam-${{ env.CACHE_KEY_PREFIX }}-${{ hashFiles('src/gamepilot.opam', 'src/.ocamlformat') }}
+          restore-keys: opam-${{ env.CACHE_KEY_PREFIX }}-
+      - name: Put dune's cache on the checkout's drive
+        shell: bash
+        run: echo "DUNE_CACHE_ROOT=${{ runner.temp }}/dune-cache" >> "$GITHUB_ENV"
+      - name: Restore dune's build cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/dune-cache
+          key: dune-${{ env.CACHE_KEY_PREFIX }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: dune-${{ env.CACHE_KEY_PREFIX }}-
       - uses: ocaml/setup-ocaml@v3
         with:
           ocaml-compiler: "5.2"
-          # opam root/switch cache (on by default in v3) and dune's build cache.
-          cache: true
-          dune-cache: true
+          # Off: the two caches above replace setup-ocaml's (this also turns
+          # off its dune cache, so it no longer installs dune before our deps).
+          cache: false
       - working-directory: src
         run: opam install . --deps-only --with-test --yes
+      - name: Install ocamlformat (version from src/.ocamlformat)
+        if: runner.os == 'Linux'
+        working-directory: src
+        run: opam install --yes "ocamlformat=$(sed -n 's/^version *= *//p' .ocamlformat)"
+      - name: Save the opam root and switch
+        if: steps.opam-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ runner.os == 'Windows' && 'C:\.opam' || '~/.opam' }}
+            _opam
+          key: ${{ steps.opam-cache.outputs.cache-primary-key }}
       - working-directory: src
         run: opam exec -- dune build
+      # Trimmed to about one build's worth (setup-ocaml trimmed to 5000 MB
+      # split across the jobs).
+      - name: Trim dune's build cache
+        working-directory: src
+        run: |
+          opam exec -- dune cache size
+          opam exec -- dune cache trim --size=1500MB
+      - name: Save dune's build cache
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/dune-cache
+          key: dune-${{ env.CACHE_KEY_PREFIX }}-${{ github.run_id }}-${{ github.run_attempt }}
       - working-directory: src
         shell: bash
         run: |
@@ -91,6 +145,5 @@ jobs:
         if: runner.os == 'Linux'
         working-directory: src
         run: |
-          opam install --yes "ocamlformat=$(sed -n 's/^version *= *//p' .ocamlformat)"
           opam exec -- dune build @fmt
           cd ../dev/lint && opam exec -- dune build @fmt
