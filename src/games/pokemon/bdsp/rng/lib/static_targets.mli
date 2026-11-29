@@ -40,7 +40,18 @@ type t = {
           triggered directly from the saved standing position. *)
   default_trigger : trigger_kind;  (** Default trigger archetype. *)
   advances_after_accept : int;
-      (** Starting blind delay after the final confirm input. *)
+      (** Starting blind delay after the final confirm input, counted from the
+          advance at the confirm on a timeline restarted at the cry-dialog open
+          (the [reset] trigger model). *)
+  advances_after_chamber_confirm : int;
+      (** Advances from the confirm press to the encounter's generation, counted
+          from the advance at the confirm on the chamber timeline that keeps
+          running from the [1PK] anchor through the cry dialog (the [continuous]
+          trigger model). 85 by default, from eight Latios/Latias console
+          attempts (2026-11-29); 87 for Groudon, the one value that fits both of
+          its two attempts logged with a Pokemon blink phase (2026-11-27). Both
+          are fitted with [advance_offset] 0. Other targets keep the default
+          until a console run measures them. *)
 }
 (** One verified static encounter target. *)
 

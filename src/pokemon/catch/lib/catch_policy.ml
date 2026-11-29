@@ -134,9 +134,20 @@ let heavy_chip_command policy state =
   | Some ratio, Some hc -> heavy_chip_for policy state ratio hc
   | _ -> None
 
-let chip_for_swiper policy state (fs : false_swipe_config) =
+(* The foe's HP bar turns red at a fifth of its HP. *)
+let foe_red_zone = 0.20
+
+let foe_statused state =
+  match state.foe_status with
+  | Some status -> is_statused status
+  | None -> false
+
+(* With the False Swiper gone, a statused foe in the red is worth balls: a
+   paralysed or sleeping foe there catches nearly as well as at 1 HP. *)
+let chip_for_swiper policy state ratio (fs : false_swipe_config) =
   if is_fainted state fs.slot then
-    Some (Pause_for_user "foe above HP target and false swiper fainted")
+    if foe_statused state && ratio <= foe_red_zone then None
+    else Some (Pause_for_user "foe above HP target and false swiper fainted")
   else if fs.require_status && needs_status state then
     status_or_pause policy state
   else
@@ -153,7 +164,7 @@ let chip_command policy state =
         else policy.foe_hp_target
       in
       if ratio <= threshold then None
-      else Option.bind policy.false_swiper (chip_for_swiper policy state)
+      else Option.bind policy.false_swiper (chip_for_swiper policy state ratio)
 
 let status_command policy state =
   if policy.reapply_status && needs_status state then

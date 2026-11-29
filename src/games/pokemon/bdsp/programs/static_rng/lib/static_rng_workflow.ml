@@ -81,12 +81,18 @@ let trigger_config_of_options (opts : Opts.t) =
       opts.target with
       advances_after_accept =
         opts.target.advances_after_accept + opts.advance_offset;
+      advances_after_chamber_confirm =
+        opts.target.advances_after_chamber_confirm + opts.advance_offset;
     }
   in
   let base =
     Trigger.default_config ~target ~accept:(Opts.accept_pokemon opts.shiny)
   in
-  { base with aim_offset_ms = float_of_int opts.delay_ms }
+  {
+    base with
+    aim_offset_ms = float_of_int opts.delay_ms;
+    trigger_model = opts.trigger_model;
+  }
 
 let log_phase ~steps ~attempt ~(opts : Opts.t) ?target ?countdown phase msg =
   steps.show_counters
@@ -182,23 +188,15 @@ let classify_battle ~log ~(opts : Opts.t) ~base_state hit (reading : R.reading)
       Retry ("battle detector: " ^ R.format_reading reading)
 
 let log_triggered ~steps ~attempt ~opts (trig : Trigger.outcome) =
-  let confirm_batch_elapsed_ms =
-    trig.batch_done.t_ms -. trig.plan.confirm_t_ms
-  in
   log_phase ~steps ~attempt ~opts
     ~target:(format_target trig.plan.hit)
     "Triggering"
-    (Printf.sprintf
-       "Triggered adv=%d (start=%d confirm=%.3fs margin=%.2fs \
-        confirm_batch_elapsed=%.0fms span=%d ev=%d, %s, %s, IVs %s). Watching \
-        battle intro..."
-       trig.plan.hit.advances trig.plan.timeline_start_advance
-       trig.plan.schedule.confirm_seconds trig.plan.schedule.gap_margin_seconds
-       confirm_batch_elapsed_ms trig.plan.schedule.span
-       trig.plan.schedule.events_before_confirm
-       (E.shiny_name trig.plan.hit.pokemon.shiny)
-       (E.nature_name trig.plan.hit.pokemon.nature)
-       (E.ivs_to_string trig.plan.hit.pokemon.ivs))
+    (Trigger_report.triggered trig);
+  Option.iter
+    (fun line ->
+      steps.log
+        (Printf.sprintf "[attempt %d/%d] %s" attempt opts.Opts.max_attempts line))
+    (Trigger_report.confirm_models opts trig.plan)
 
 let run_attempt ~steps ~attempt ~(opts : Opts.t) =
   log_phase ~steps ~attempt ~opts "0PK seed"

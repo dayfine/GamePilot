@@ -1,6 +1,7 @@
 (* Prints the [subscribe] params for the daemon's offline [probe_images] tool
    (regen_fixture.sh): the battle HUD's probes, the action menu cursor among
-   them, and the Bag's medicine recipient prompt, on the whole frame. *)
+   them, the Bag's medicine recipient prompt and the post-battle EXP panel, on
+   the whole frame. *)
 
 open Bdsp_readers
 
