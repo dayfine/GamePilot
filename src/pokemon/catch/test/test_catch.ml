@@ -4,14 +4,20 @@
    send-in slot, verifying whole-value outcomes and command traces without
    driving a console. *)
 
+open OUnit2
+open Matchers
 open Pokemon_catch
 
-let fail msg =
-  prerr_endline ("FAIL: " ^ msg);
-  exit 1
-
-let assert_eq label actual expected =
-  if actual <> expected then fail (label ^ ": mismatch")
+(* Re-declared so [ppx_test_matcher] derives [match_summary]: a field added to
+   [Catch_runner.summary] stops this file compiling until each use says what it
+   expects of it. *)
+type summary = Catch_runner.summary = {
+  turns : int;
+  balls_thrown : int;
+  switches : int;
+  heals : int;
+}
+[@@deriving test_matcher]
 
 type recorded_action = Cmd of Catch_state.command | Send_in of int
 
@@ -109,7 +115,7 @@ let full_menu ~active_slot ~active_hp ~foe_hp ~foe_status =
   menu ~active_slot ~active_hp:(Some active_hp) ~foe_hp:(Some foe_hp)
     ~foe_status:(Some foe_status) ()
 
-let test_kyogre_full_flow () =
+let test_kyogre_full_flow _ =
   let events =
     [
       full_menu ~active_slot:1 ~active_hp:1.0 ~foe_hp:1.0 ~foe_status:Healthy;
@@ -132,27 +138,28 @@ let test_kyogre_full_flow () =
   let expected_summary : Catch_runner.summary =
     { turns = 13; balls_thrown = 2; switches = 6; heals = 1 }
   in
-  assert_eq "kyogre outcome"
+  assert_that
     (Catch_runner.run steps kyogre_policy)
-    (Catch_runner.Caught expected_summary);
-  assert_eq "kyogre actions" (recorded ())
-    [
-      Cmd (Switch_to 2);
-      Cmd (Use_move 1);
-      Cmd (Switch_to 5);
-      Cmd (Use_move 2);
-      Cmd (Switch_to 3);
-      Cmd (Throw_ball "Luxury Ball");
-      Cmd (Switch_to 2);
-      Cmd (Use_move 1);
-      Cmd (Switch_to 5);
-      Cmd (Use_move 2);
-      Cmd (Switch_to 3);
-      Cmd (Use_move 4);
-      Cmd (Throw_ball "Luxury Ball");
-    ]
+    (equal_to ~msg:"kyogre outcome" (Catch_runner.Caught expected_summary));
+  assert_that (recorded ())
+    (equal_to ~msg:"kyogre actions"
+       [
+         Cmd (Switch_to 2);
+         Cmd (Use_move 1);
+         Cmd (Switch_to 5);
+         Cmd (Use_move 2);
+         Cmd (Switch_to 3);
+         Cmd (Throw_ball "Luxury Ball");
+         Cmd (Switch_to 2);
+         Cmd (Use_move 1);
+         Cmd (Switch_to 5);
+         Cmd (Use_move 2);
+         Cmd (Switch_to 3);
+         Cmd (Use_move 4);
+         Cmd (Throw_ball "Luxury Ball");
+       ])
 
-let test_groudon_rest_and_forced_switch () =
+let test_groudon_rest_and_forced_switch _ =
   let events =
     [
       Catch_runner.Forced_switch { fainted_slot = 2 };
@@ -169,38 +176,41 @@ let test_groudon_rest_and_forced_switch () =
   let expected_summary : Catch_runner.summary =
     { turns = 6; balls_thrown = 2; switches = 3; heals = 1 }
   in
-  assert_eq "groudon outcome"
+  assert_that
     (Catch_runner.run steps groudon_policy)
-    (Catch_runner.Caught expected_summary);
-  assert_eq "groudon actions" (recorded ())
-    [
-      Send_in 6;
-      Cmd (Throw_ball "Luxury Ball");
-      Cmd (Switch_to 5);
-      Cmd (Use_move 2);
-      Cmd (Switch_to 6);
-      Cmd Heal_active;
-      Cmd (Throw_ball "Luxury Ball");
-    ]
+    (equal_to ~msg:"groudon outcome" (Catch_runner.Caught expected_summary));
+  assert_that (recorded ())
+    (equal_to ~msg:"groudon actions"
+       [
+         Send_in 6;
+         Cmd (Throw_ball "Luxury Ball");
+         Cmd (Switch_to 5);
+         Cmd (Use_move 2);
+         Cmd (Switch_to 6);
+         Cmd Heal_active;
+         Cmd (Throw_ball "Luxury Ball");
+       ])
 
-let test_dex_throw_only () =
+let test_dex_throw_only _ =
   let blind_menu =
     menu ~active_slot:1 ~active_hp:None ~foe_hp:None ~foe_status:None ()
   in
   let events = [ blind_menu; blind_menu; blind_menu; Catch_runner.Caught ] in
   let steps, recorded = fake_game_steps events in
-  assert_eq "dex outcome"
+  assert_that
     (Catch_runner.run steps dex_policy)
-    (Catch_runner.Caught
-       { turns = 3; balls_thrown = 3; switches = 0; heals = 0 });
-  assert_eq "dex actions" (recorded ())
-    [
-      Cmd (Throw_ball "Ultra Ball");
-      Cmd (Throw_ball "Ultra Ball");
-      Cmd (Throw_ball "Ultra Ball");
-    ]
+    (equal_to ~msg:"dex outcome"
+       (Catch_runner.Caught
+          { turns = 3; balls_thrown = 3; switches = 0; heals = 0 }));
+  assert_that (recorded ())
+    (equal_to ~msg:"dex actions"
+       [
+         Cmd (Throw_ball "Ultra Ball");
+         Cmd (Throw_ball "Ultra Ball");
+         Cmd (Throw_ball "Ultra Ball");
+       ])
 
-let test_mid_battle_fainted_roles () =
+let test_mid_battle_fainted_roles _ =
   (* Sleeper (2) faints; foe wakes up already chipped -> throws, never switches to 2. *)
   let s1, r1 =
     fake_game_steps
@@ -210,12 +220,14 @@ let test_mid_battle_fainted_roles () =
         Catch_runner.Caught;
       ]
   in
-  assert_eq "fainted sleeper chipped"
+  assert_that
     (Catch_runner.run s1 kyogre_policy)
-    (Catch_runner.Caught
-       { turns = 1; balls_thrown = 1; switches = 1; heals = 0 });
-  assert_eq "fainted sleeper chipped actions" (r1 ())
-    [ Send_in 3; Cmd (Throw_ball "Luxury Ball") ];
+    (equal_to ~msg:"fainted sleeper chipped"
+       (Catch_runner.Caught
+          { turns = 1; balls_thrown = 1; switches = 1; heals = 0 }));
+  assert_that (r1 ())
+    (equal_to ~msg:"fainted sleeper chipped actions"
+       [ Send_in 3; Cmd (Throw_ball "Luxury Ball") ]);
   (* Sleeper (2) faints; foe awake & unchipped with require_status -> pauses cleanly. *)
   let s2, r2 =
     fake_game_steps
@@ -224,14 +236,16 @@ let test_mid_battle_fainted_roles () =
         full_menu ~active_slot:3 ~active_hp:0.9 ~foe_hp:1.0 ~foe_status:Healthy;
       ]
   in
-  assert_eq "fainted sleeper unchipped"
+  assert_that
     (Catch_runner.run s2 kyogre_policy)
-    (Catch_runner.Paused
-       {
-         reason = "need status before false swipe";
-         summary = { turns = 0; balls_thrown = 0; switches = 1; heals = 0 };
-       });
-  assert_eq "fainted sleeper unchipped actions" (r2 ()) [ Send_in 3 ];
+    (equal_to ~msg:"fainted sleeper unchipped"
+       (Catch_runner.Paused
+          {
+            reason = "need status before false swipe";
+            summary = { turns = 0; balls_thrown = 0; switches = 1; heals = 0 };
+          }));
+  assert_that (r2 ())
+    (equal_to ~msg:"fainted sleeper unchipped actions" [ Send_in 3 ]);
   (* False Swiper (5) faints; foe unchipped & paralyzed -> skips chip, throws ball. *)
   let s3, r3 =
     fake_game_steps
@@ -242,14 +256,15 @@ let test_mid_battle_fainted_roles () =
         Catch_runner.Caught;
       ]
   in
-  assert_eq "fainted swiper at full HP pauses"
+  assert_that
     (Catch_runner.run s3 kyogre_policy)
-    (Catch_runner.Paused
-       {
-         reason = "foe above HP target and false swiper fainted";
-         summary = { turns = 0; balls_thrown = 0; switches = 1; heals = 0 };
-       });
-  assert_eq "fainted swiper actions" (r3 ()) [ Send_in 3 ];
+    (equal_to ~msg:"fainted swiper at full HP pauses"
+       (Catch_runner.Paused
+          {
+            reason = "foe above HP target and false swiper fainted";
+            summary = { turns = 0; balls_thrown = 0; switches = 1; heals = 0 };
+          }));
+  assert_that (r3 ()) (equal_to ~msg:"fainted swiper actions" [ Send_in 3 ]);
   (* Wall (3) faints; active False Swiper (5) low HP -> heals in place, then stays & throws. *)
   let s4, r4 =
     fake_game_steps
@@ -260,65 +275,72 @@ let test_mid_battle_fainted_roles () =
         Catch_runner.Caught;
       ]
   in
-  assert_eq "fainted wall"
+  assert_that
     (Catch_runner.run s4 kyogre_policy)
-    (Catch_runner.Caught
-       { turns = 2; balls_thrown = 1; switches = 1; heals = 1 });
-  assert_eq "fainted wall actions" (r4 ())
-    [ Send_in 2; Cmd Heal_active; Cmd (Throw_ball "Luxury Ball") ]
+    (equal_to ~msg:"fainted wall"
+       (Catch_runner.Caught
+          { turns = 2; balls_thrown = 1; switches = 1; heals = 1 }));
+  assert_that (r4 ())
+    (equal_to ~msg:"fainted wall actions"
+       [ Send_in 2; Cmd Heal_active; Cmd (Throw_ball "Luxury Ball") ])
 
-let test_terminal_no_balls_and_foe_ended () =
+let test_terminal_no_balls_and_foe_ended _ =
   let blind =
     menu ~active_slot:1 ~active_hp:None ~foe_hp:None ~foe_status:None ()
   in
   let s1, _ = fake_game_steps [ blind; Catch_runner.No_balls ] in
-  assert_eq "no balls outcome"
+  assert_that
     (Catch_runner.run s1 dex_policy)
-    (Catch_runner.No_balls
-       { turns = 1; balls_thrown = 1; switches = 0; heals = 0 });
+    (equal_to ~msg:"no balls outcome"
+       (Catch_runner.No_balls
+          { turns = 1; balls_thrown = 1; switches = 0; heals = 0 }));
   let s2, _ = fake_game_steps [ blind; blind; Catch_runner.Foe_ended ] in
-  assert_eq "foe ended outcome"
+  assert_that
     (Catch_runner.run s2 dex_policy)
-    (Catch_runner.Foe_ended
-       { turns = 2; balls_thrown = 2; switches = 0; heals = 0 })
+    (equal_to ~msg:"foe ended outcome"
+       (Catch_runner.Foe_ended
+          { turns = 2; balls_thrown = 2; switches = 0; heals = 0 }))
 
-let test_limits_and_unexpected () =
+let test_limits_and_unexpected _ =
   let m =
     full_menu ~active_slot:6 ~active_hp:1.0 ~foe_hp:0.05 ~foe_status:Asleep
   in
   let ball_steps, ball_rec = fake_game_steps [ m; m; m; m ] in
-  assert_eq "max_balls pause"
+  assert_that
     (Catch_runner.run ball_steps groudon_policy)
-    (Catch_runner.Paused
-       {
-         reason = "ball limit reached (3)";
-         summary = { turns = 3; balls_thrown = 3; switches = 0; heals = 0 };
-       });
-  assert_eq "max_balls no extra action" (List.length (ball_rec ())) 3;
+    (equal_to ~msg:"max_balls pause"
+       (Catch_runner.Paused
+          {
+            reason = "ball limit reached (3)";
+            summary = { turns = 3; balls_thrown = 3; switches = 0; heals = 0 };
+          }));
+  assert_that (ball_rec ()) (size_is 3);
   let turn_policy = { dex_policy with max_turns = 2; max_balls = 10 } in
   let blind =
     menu ~active_slot:1 ~active_hp:None ~foe_hp:None ~foe_status:None ()
   in
   let turn_steps, turn_rec = fake_game_steps [ blind; blind; blind ] in
-  assert_eq "max_turns pause"
+  assert_that
     (Catch_runner.run turn_steps turn_policy)
-    (Catch_runner.Paused
-       {
-         reason = "turn limit reached (2)";
-         summary = { turns = 2; balls_thrown = 2; switches = 0; heals = 0 };
-       });
-  assert_eq "max_turns no extra action" (List.length (turn_rec ())) 2;
+    (equal_to ~msg:"max_turns pause"
+       (Catch_runner.Paused
+          {
+            reason = "turn limit reached (2)";
+            summary = { turns = 2; balls_thrown = 2; switches = 0; heals = 0 };
+          }));
+  assert_that (turn_rec ()) (size_is 2);
   let unexp_steps, unexp_rec =
     fake_game_steps [ Catch_runner.Unexpected "unknown dialog prompt" ]
   in
-  assert_eq "unexpected pause"
+  assert_that
     (Catch_runner.run unexp_steps groudon_policy)
-    (Catch_runner.Paused
-       {
-         reason = "unknown dialog prompt";
-         summary = Catch_runner.empty_summary;
-       });
-  assert_eq "unexpected no commands" (unexp_rec ()) [];
+    (equal_to ~msg:"unexpected pause"
+       (Catch_runner.Paused
+          {
+            reason = "unknown dialog prompt";
+            summary = Catch_runner.empty_summary;
+          }));
+  assert_that (unexp_rec ()) (equal_to ~msg:"unexpected no commands" []);
   let faint_steps, _ =
     fake_game_steps
       [
@@ -327,15 +349,16 @@ let test_limits_and_unexpected () =
         Catch_runner.Forced_switch { fainted_slot = 5 };
       ]
   in
-  assert_eq "no send-in pause"
+  assert_that
     (Catch_runner.run faint_steps groudon_policy)
-    (Catch_runner.Paused
-       {
-         reason = "no healthy send-in left";
-         summary = { turns = 0; balls_thrown = 0; switches = 2; heals = 0 };
-       })
+    (equal_to ~msg:"no send-in pause"
+       (Catch_runner.Paused
+          {
+            reason = "no healthy send-in left";
+            summary = { turns = 0; balls_thrown = 0; switches = 2; heals = 0 };
+          }))
 
-let test_lead_tank_chip_then_false_swipe_and_balls () =
+let test_lead_tank_chip_then_false_swipe_and_balls _ =
   let policy : Catch_state.policy =
     {
       status_setter = Some { slot = 1; move_slot = 3; hp_floor = 0.35 };
@@ -385,22 +408,24 @@ let test_lead_tank_chip_then_false_swipe_and_balls () =
   in
   let steps, record = fake_game_steps events in
   let outcome = Catch_runner.run steps policy in
-  assert_eq "lead + tank + false_swipe caught" outcome
-    (Catch_runner.Caught
-       { turns = 8; balls_thrown = 1; switches = 3; heals = 0 });
-  assert_eq "lead + tank + false_swipe trace" (record ())
-    [
-      Cmd (Catch_state.Use_move 3);
-      Cmd (Catch_state.Switch_to 5);
-      Cmd (Catch_state.Use_move 1);
-      Cmd (Catch_state.Use_move 1);
-      Cmd (Catch_state.Switch_to 1);
-      Cmd (Catch_state.Use_move 2);
-      Cmd (Catch_state.Switch_to 6);
-      Cmd (Catch_state.Throw_ball "Luxury Ball");
-    ]
+  assert_that outcome
+    (equal_to ~msg:"lead + tank + false_swipe caught"
+       (Catch_runner.Caught
+          { turns = 8; balls_thrown = 1; switches = 3; heals = 0 }));
+  assert_that (record ())
+    (equal_to ~msg:"lead + tank + false_swipe trace"
+       [
+         Cmd (Catch_state.Use_move 3);
+         Cmd (Catch_state.Switch_to 5);
+         Cmd (Catch_state.Use_move 1);
+         Cmd (Catch_state.Use_move 1);
+         Cmd (Catch_state.Switch_to 1);
+         Cmd (Catch_state.Use_move 2);
+         Cmd (Catch_state.Switch_to 6);
+         Cmd (Catch_state.Throw_ball "Luxury Ball");
+       ])
 
-let test_regression_fainted_swiper_and_status_pp () =
+let test_regression_fainted_swiper_and_status_pp _ =
   (* Regression from Console A battle-catch-testing-3 (T54-T56):
      1. When solo Venusaur (status + false swiper + wall) faints and Groudon
         uses Rest back to 100% HP, the policy must pause instead of throwing
@@ -434,11 +459,16 @@ let test_regression_fainted_swiper_and_status_pp () =
   in
   let steps1, record1 = fake_game_steps events_rest_after_faint in
   let out1 = Catch_runner.run steps1 venusaur_policy in
-  (match out1 with
-  | Catch_runner.Paused { summary; _ } ->
-      assert_eq "no balls thrown at full HP" summary.balls_thrown 0
-  | _ -> fail "expected Paused when false swiper fainted and foe at 100% HP");
-  assert_eq "forced switch to slot 2 then paused" (record1 ()) [ Send_in 2 ];
+  assert_that out1
+    (matching
+       ~msg:"expected Paused when false swiper fainted and foe at 100% HP"
+       (function
+         | Catch_runner.Paused { summary; _ } -> Some summary | _ -> None)
+       (match_summary ~turns:__
+          ~balls_thrown:(equal_to ~msg:"no balls thrown at full HP" 0)
+          ~switches:__ ~heals:__));
+  assert_that (record1 ())
+    (equal_to ~msg:"forced switch to slot 2 then paused" [ Send_in 2 ]);
   let pp_exhausted_state : Catch_state.t =
     {
       turn = 20;
@@ -453,30 +483,40 @@ let test_regression_fainted_swiper_and_status_pp () =
       status_uses_done = 15;
     }
   in
-  assert_eq "status 0 PP throws ball at 10% HP"
+  assert_that
     (Catch_policy.decide venusaur_policy pp_exhausted_state)
-    (Catch_state.Throw_ball "Luxury Ball");
+    (equal_to ~msg:"status 0 PP throws ball at 10% HP"
+       (Catch_state.Throw_ball "Luxury Ball"));
   let low_hp_after_5_heals =
     { pp_exhausted_state with active_hp_ratio = Some 0.40 }
   in
-  assert_eq "wall heal 0 PP falls back to Heal_active"
+  assert_that
     (Catch_policy.decide venusaur_policy low_hp_after_5_heals)
-    Catch_state.Heal_active;
+    (equal_to ~msg:"wall heal 0 PP falls back to Heal_active"
+       Catch_state.Heal_active);
   let fallback_policy =
     { venusaur_policy with fallback_ball = Some (25, "Dusk Ball") }
   in
   let late_turn_state = { pp_exhausted_state with turn = 25 } in
-  assert_eq "turn >= 25 switches to fallback Dusk Ball"
+  assert_that
     (Catch_policy.decide fallback_policy late_turn_state)
-    (Catch_state.Throw_ball "Dusk Ball")
+    (equal_to ~msg:"turn >= 25 switches to fallback Dusk Ball"
+       (Catch_state.Throw_ball "Dusk Ball"))
 
 let () =
-  test_kyogre_full_flow ();
-  test_groudon_rest_and_forced_switch ();
-  test_dex_throw_only ();
-  test_mid_battle_fainted_roles ();
-  test_terminal_no_balls_and_foe_ended ();
-  test_limits_and_unexpected ();
-  test_lead_tank_chip_then_false_swipe_and_balls ();
-  test_regression_fainted_swiper_and_status_pp ();
-  print_endline "OK"
+  run_test_tt_main
+    ("catch"
+    >::: [
+           "kyogre_full_flow" >:: test_kyogre_full_flow;
+           "groudon_rest_and_forced_switch"
+           >:: test_groudon_rest_and_forced_switch;
+           "dex_throw_only" >:: test_dex_throw_only;
+           "mid_battle_fainted_roles" >:: test_mid_battle_fainted_roles;
+           "terminal_no_balls_and_foe_ended"
+           >:: test_terminal_no_balls_and_foe_ended;
+           "limits_and_unexpected" >:: test_limits_and_unexpected;
+           "lead_tank_chip_then_false_swipe_and_balls"
+           >:: test_lead_tank_chip_then_false_swipe_and_balls;
+           "regression_fainted_swiper_and_status_pp"
+           >:: test_regression_fainted_swiper_and_status_pp;
+         ])

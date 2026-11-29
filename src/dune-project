@@ -8,4 +8,7 @@
   (ocaml (>= 5.2))
   dune
   (yojson (>= 2.0))
-  (ppx_deriving_yojson (>= 3.9))))
+  (ppx_deriving_yojson (>= 3.9))
+  (ounit2 :with-test)
+  (matchers :with-test)
+  (ppx_test_matcher :with-test)))

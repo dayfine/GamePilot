@@ -585,6 +585,27 @@ job is testing formatting/golden text fixtures).
   parsers and dedicated formatting tests):
   `grep -rnE --include='test_*.ml' '\|> [a-z_]*(to_string|text|format)|Printf\.sprintf.*= "' src`.
 
+## From issue #339 (test matchers, 2026-11-27)
+
+### R29 Unit tests assert with `matchers`, records through `[@@deriving test_matcher]`
+
+A new or reworked unit test is an OUnit2 suite asserting with `Matchers` (`assert_that`,
+`equal_to`, `float_equal`, `is_some_and`, `elements_are`, `matching`, ...) instead of hand-rolled
+`fail` / `assert_true` / `assert_float_near` helpers. A record checked field by field gets a
+matcher from `ppx_test_matcher`: the test re-declares the type
+(`type box = Wire.box = { ... } [@@deriving test_matcher]`) and calls `match_box`, passing `__`
+for a field it ignores on purpose, so a field added to the record breaks the test until it says
+what it expects. The packages are test-only (`lint_dune.sh` refuses them in a `lib/dune`).
+
+- Why: the user filed the adoption as https://github.com/dayfine/GamePilot/issues/339: hand-rolled
+  helpers encourage field-by-field assertions and give minimal failure diagnostics. Complements R28.
+- Bad: `assert_true "spec" ({ got with box = want.box } = want && box_near ~eps got.box want.box)`.
+- Good: `assert_that specs (elements_are [ match_probe_spec ~id:(equal_to id) ~box:(match_box
+  ~x:(near 0.38) ...) ~ink:is_none ... ])`
+  (`src/games/pokemon/bdsp/readers/test/test_eye_blink_reader.ml`).
+- Find: tests that still roll their own: `grep -rlnE --include='test_*.ml' '^let (fail|assert_[a-z_]+) ' src`.
+  Older tests migrate in their own PRs, not as a side effect of an unrelated change.
+
 ## AGENTS.md hard rules no lint checks yet
 
 Each is stated in `AGENTS.md` (the name below is its bold lead); the auditor runs the recipe and

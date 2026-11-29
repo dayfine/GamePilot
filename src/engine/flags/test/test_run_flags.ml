@@ -63,6 +63,23 @@ let () =
          Error
            (Printf.sprintf "expected %s, got %s" (show expected) (show actual)))
   in
+  let has_watch args =
+    Result.value
+      (Result.map
+         (fun (f : unit Run_flags.flags) -> Option.is_some f.watch)
+         (parse args))
+      ~default:false
+  in
+  let switch = [ "--backend"; "switch" ] in
+  check_bool "live switch defaults to watch" ~expected:true (has_watch switch);
+  check_bool "headless live switch disables watch" ~expected:false
+    (has_watch (switch @ [ "--no-watch" ]));
+  check_bool "replay defaults to watchless" ~expected:false
+    (has_watch (switch @ [ "--replay"; "run.mp4" ]));
+  check_bool "preflight defaults to watchless" ~expected:false
+    (has_watch (switch @ [ "--preflight" ]));
+  check_bool "explicit watch enables the replay page" ~expected:true
+    (has_watch (switch @ [ "--replay"; "run.mp4"; "--watch" ]));
   check_bool "close-game default is false" ~expected:false
     (match parse [] with Ok f -> f.close_game | Error _ -> true);
   check_bool "close-game flag sets true" ~expected:true

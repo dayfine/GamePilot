@@ -55,7 +55,7 @@ jobs:
           cache: true
           dune-cache: true
       - working-directory: src
-        run: opam install . --deps-only --yes
+        run: opam install . --deps-only --with-test --yes
       - working-directory: src
         run: opam exec -- dune build
       - working-directory: src
