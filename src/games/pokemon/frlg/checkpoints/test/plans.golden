@@ -210,6 +210,21 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/10-shiny-paras.plan.json
+frlg 10-shiny-paras from anywhere outdoors: 5 game_action, 3 route, 1 heal
+fly_route4: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south
+to_spot: [run] route to MtMoon_B1F (42, 22) east
+save_before: [save_game] game_action {}
+catch: [wild_rng] game_action {"method":"grass","species":"paras","location":"mt_moon_b1f","ball":"luxury-ball","balls":30,"catch_mode":"throw_only","visual_shiny_check":true,"cal_ball_row":1,"attempts":25,"min_seed_ms":31000}
+save_catch: [save_game] game_action {}
+repel_out: [use_item] game_action {"item":"super-repel"}
+heal_route4.walk: [run] route to Route4_PokemonCenter_1F (7, 4) north
+heal_route4: heal
+outside: [run] route to Route4 (12, 6) south
+retries 0
+postconditions:
+party includes paras
+no repeat
 == mail_glitch/plans/01-celadon-setup.plan.json
 frlg 01-celadon-setup from anywhere outdoors: 6 game_action, 7 route, 1 talk, 1 scene
 fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south

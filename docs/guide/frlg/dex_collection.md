@@ -27,6 +27,9 @@ Runs on: mGBA, the Switch (in its GBA app).
   as the sixth member, is checked for the shiny star and goes to the PC.
 - `08-shiny-shellder` requires the Super Rod registered on Select, and `09-shiny-scyther` requires
   5,500 Game Corner coins.
+- `10-shiny-paras` keeps its catch in the party (it becomes the Spore catcher of
+  [Catcher Prep](catcher_prep.md)'s `02-train-catchers`), so it needs a free party slot; it
+  ends outside Route 4's Center, where that checkpoint starts. It is timed for the Switch only.
 
 <!-- generated:needs -->
 - a member holds no Mail (pc_deposit)
@@ -36,6 +39,8 @@ Runs on: mGBA, the Switch (in its GBA app).
 - the soul badge (surf)
 - money at least ¥24000 (all the purchases)
 - poke-ball at least x63 (wild_rng)
+- luxury-ball at least x30 (wild_rng)
+- super-repel at least x1 (use_item)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -60,11 +65,11 @@ Give each as `--options KEY=VALUE`:
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 09-shiny-scyther --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 10-shiny-paras --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 09-shiny-scyther --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 09-shiny-scyther
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 10-shiny-paras --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 10-shiny-paras
 ```
 <!-- /generated -->
 
@@ -82,8 +87,9 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 07-shiny-psyduck | From anywhere outdoors: shiny Psyduck surfing in Viridian City pond, deposited and healed |
 | 08-shiny-shellder | From anywhere outdoors: shiny Shellder with Super Rod on Vermilion City shore, deposited and healed |
 | 09-shiny-scyther | From anywhere outdoors: shiny Scyther prize at Celadon Game Corner, deposited |
+| 10-shiny-paras | From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center |
 
-<!-- plans: 190929395a45 -->
+<!-- plans: 163fc9ff405b -->
 <!-- /generated -->
 
 
@@ -101,6 +107,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 07-shiny-psyduck | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 08-shiny-shellder | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 09-shiny-scyther | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 10-shiny-paras | a member knows fly (fly); the thunder badge (fly); luxury-ball at least x30 (wild_rng); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## Known limits
