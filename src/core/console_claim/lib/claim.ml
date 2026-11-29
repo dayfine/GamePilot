@@ -191,8 +191,13 @@ let ask_stop (h : held) ~owner =
     ignore (write_stop h.dir owner);
     ignore (append_history h.dir (R.Stop_asked { id = h.holder.id; owner })))
 
+let record ~root key event =
+  let d = dir ~root key in
+  let* () = make_dirs d in
+  append_history d event
+
 let record_forced ~root key ~id ~owner =
-  append_history (dir ~root key) (R.Forced { id; owner })
+  record ~root key (R.Forced { id; owner })
 
 let history ~root key =
   let path = history_file (dir ~root key) in

@@ -42,21 +42,39 @@ let state_text = function
   | Claim.Held v -> holder_text v
   | Claim.Held_unread e -> "held (claim unreadable: " ^ e ^ ")"
 
-let event_text (l : R.line) =
-  clock l.t_ms ^ " "
-  ^
-  match l.event with
-  | R.Taken h ->
-      Printf.sprintf "taken by %s %s (%s)" (R.kind_name h.kind) h.id h.owner
-  | R.Released h -> Printf.sprintf "released by %s %s" (R.kind_name h.kind) h.id
-  | R.Stop_asked { id; owner } ->
-      Printf.sprintf "stop of %s asked by %s" id owner
-  | R.Forced { id; owner } -> Printf.sprintf "%s forced by %s's stop" id owner
-
+let event_text (l : R.line) = clock l.t_ms ^ " " ^ R.describe l.event
 let last n l = List.filteri (fun i _ -> i >= List.length l - n) l
+
+module Access = Console_claim.Console_access
+
+let tm_year_base = 1900
+
+let date_time ms =
+  let t = Unix.localtime (float_of_int ms /. 1000.) in
+  Printf.sprintf "%04d-%02d-%02d %02d:%02d" (t.tm_year + tm_year_base)
+    (t.tm_mon + 1) t.tm_mday t.tm_hour t.tm_min
+
+let off_line (o : Access.off) =
+  Printf.sprintf "off since %s (by %s): %s" (date_time o.at_ms) o.by o.note
+
+let reserved_line (r : Access.reservation) =
+  Printf.sprintf "reserved for %s since %s (by %s): %s" r.for_owner
+    (date_time r.at_ms) r.by r.note
+
+(* A line when set, one saying so when its file cannot be read. *)
+let line_of name text = function
+  | Ok (Some v) -> [ text v ]
+  | Ok None -> []
+  | Error e -> [ name ^ " unreadable: " ^ e ]
+
+(* Off and the reservation, a line each when set. *)
+let access_lines ~root key =
+  line_of "off.json" off_line (Access.off ~root key)
+  @ line_of "reserve.json" reserved_line (Access.reservation ~root key)
 
 let print_console ~root ~history key =
   Printf.printf "%s: %s\n" key (state_text (Claim.read ~root key));
+  List.iter (fun l -> print_endline ("  " ^ l)) (access_lines ~root key);
   if history > 0 then
     match Claim.history ~root key with
     | Ok lines ->

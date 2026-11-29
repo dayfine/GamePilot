@@ -60,6 +60,7 @@ let event_name (l : Console_claim.Claim_record.line) =
   | Released h -> "released by " ^ h.id
   | Stop_asked { id; owner } -> Printf.sprintf "stop of %s by %s" id owner
   | Forced { id; owner } -> Printf.sprintf "%s forced by %s" id owner
+  | other -> Console_claim.Claim_record.describe other
 
 let test_forced_recorded _ =
   with_holder "wedged" (fun root ->

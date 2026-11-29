@@ -78,9 +78,15 @@ let announce k kind id =
     (Console_claim.Claim_record.kind_name kind)
     id id
 
+(* Off and a reservation for someone else refuse the console as a holder
+   does: [busy], with who and why. *)
 let on_console ~root k backend ~kind ~id ~busy body =
   let owner = Console_claim.Owner.current () in
-  match Claim.take ~root k ~kind ~id ~owner with
+  let override = Console_claim.Console_access.override_requested () in
+  match
+    Result.bind (Console_claim.Console_access.admit ~root k ~owner ~override)
+      (fun () -> Claim.take ~root k ~kind ~id ~owner)
+  with
   | Ok held ->
       announce k kind id;
       held_body held ~owner backend body

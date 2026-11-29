@@ -35,6 +35,14 @@ type event =
       (** [owner] asked holder [id] to stop *)
   | Forced of { id : string; owner : string }
       (** holder [id] did not stop and [owner]'s stop killed it *)
+  | Turned_off of { owner : string; note : string }
+      (** [owner] turned the console off, saying why *)
+  | Turned_on of { owner : string }  (** [owner] turned it back on *)
+  | Reserved of { for_owner : string; owner : string; note : string }
+      (** [owner] lent the console to [for_owner] alone *)
+  | Reservation_ended of { owner : string }  (** [owner] ended the loan *)
+  | Overridden of { owner : string; for_owner : string }
+      (** [owner] used a console reserved for [for_owner] anyway *)
 
 type line = { t_ms : int; event : event }
 (** One line of [history.jsonl]. *)
@@ -53,3 +61,6 @@ val line_json : line -> Yojson.Safe.t
 
 val line_of_json : Yojson.Safe.t -> (line, string) result
 (** {!line_json} read back. *)
+
+val describe : event -> string
+(** The event in a line of text, as [gamepilot console status] shows it. *)
