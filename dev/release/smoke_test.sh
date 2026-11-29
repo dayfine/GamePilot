@@ -36,7 +36,8 @@ trap 'rm -rf "$TMPDIR_TEST"' EXIT
   }
 
   echo "[smoke] gamepilot --version"
-  GP_VER=$("$GP" --version)
+  # Strip the CR a Windows build prints before its newline.
+  GP_VER=$("$GP" --version | tr -d '\r')
   case "$GP_VER" in
     "gamepilot "*) ;;
     *)
