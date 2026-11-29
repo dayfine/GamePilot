@@ -37,6 +37,7 @@ type settings = {
   candidates_per_size : int;
   min_spacing : int;  (** pixels between two candidates of one size *)
   reach : int;  (** pixels searched around a candidate *)
+  align_reach : int;  (** pixels a frame is lined up with the source over *)
   open_percentile : float;
 }
 
@@ -48,6 +49,7 @@ let settings =
     candidates_per_size = 3;
     min_spacing = 4;
     reach = 6;
+    align_reach = 8;
     open_percentile = 0.1;
   }
 
@@ -75,21 +77,42 @@ let spread n indices =
 let quiet_frames capture found =
   List.init (ECM.length capture) Fun.id |> List.filter (is_quiet capture found)
 
-let mean_change capture indices =
-  let maps = List.filter_map (ECM.change_map capture) indices in
-  match maps with
-  | [] -> None
-  | first :: _ ->
-      let total = Array.make (Array.length first) 0. in
-      List.iter (Array.iteri (fun p v -> total.(p) <- total.(p) +. v)) maps;
-      let n = float_of_int (List.length maps) in
-      Some (Array.map (fun v -> v /. n) total)
+(* Adds [map] to [total], each pixel moved by [(dx, dy)]. *)
+let add_shifted (source : Gray_image.t) total map (dx, dy) =
+  let w = source.width and h = source.height in
+  Array.iteri
+    (fun p v ->
+      let x = (p mod w) + dx and y = (p / w) + dy in
+      if x >= 0 && x < w && y >= 0 && y < h then
+        total.((y * w) + x) <- total.((y * w) + x) +. v)
+    map
+
+(* Adds a frame's change map to [total], moved onto the source frame's
+   picture: the player stood elsewhere at each blink. *)
+let add_aligned capture ~(source : Gray_image.t) total i =
+  match ECM.change_map capture i with
+  | None -> false
+  | Some map ->
+      ECM.alignment ~reach:settings.align_reach (ECM.frame capture i).image
+        ~reference:source
+      |> add_shifted source total map;
+      true
+
+(* The mean change of the frames, on the source frame's picture. *)
+let mean_change capture ~source indices =
+  let source = (ECM.frame capture source).image in
+  let total = Array.make (String.length source.pixels) 0. in
+  let added =
+    List.length (List.filter (add_aligned capture ~source total) indices)
+  in
+  if added = 0 then None
+  else Some (Array.map (fun v -> v /. float_of_int added) total)
 
 (* Mean blink change less mean open change, per pixel. *)
-let contrast frames found =
-  let heat = mean_change frames (blink_frames found) in
+let contrast frames found ~source =
+  let heat = mean_change frames ~source (blink_frames found) in
   let quiet = spread settings.max_noise_frames (quiet_frames frames found) in
-  match (heat, mean_change frames quiet) with
+  match (heat, mean_change frames ~source quiet) with
   | Some h, Some n -> Some (Array.mapi (fun p v -> v -. n.(p)) h)
   | Some h, None -> Some h
   | None, _ -> None
@@ -106,20 +129,49 @@ let keep_apart kept (_, x, y) =
   then (x, y) :: kept
   else kept
 
+(* [n] positions from [settings.reach] in, so that a window keeps the whole of
+   its search inside the frames: one at the capture's edge (the player's other
+   eye, cut off) can't be scored fairly as he sways. *)
+let inner n =
+  List.init (max 0 (n - (2 * settings.reach))) (( + ) settings.reach)
+
+(* The window's weighted centre of the (positive) contrast it holds. *)
+let centroid ~width contrast (x, y, w, h) =
+  let total = ref 0. and sx = ref 0. and sy = ref 0. in
+  for j = y to y + h - 1 do
+    for i = x to x + w - 1 do
+      let v = Float.max 0. contrast.((j * width) + i) in
+      total := !total +. v;
+      sx := !sx +. (v *. float_of_int i);
+      sy := !sy +. (v *. float_of_int j)
+    done
+  done;
+  if !total <= 0. then None else Some (!sx /. !total, !sy /. !total)
+
+(* The window of size [n] centred on [c], kept [settings.reach] in from the
+   edges of [size]. *)
+let around c n size =
+  let start = int_of_float (Float.round (c -. (float_of_int (n - 1) /. 2.))) in
+  max settings.reach (min (size - n - settings.reach) start)
+
+(* A blink is narrower than the windows that hold it, and they hold the same
+   change: the one centred on it. *)
+let centred ~width ~height contrast (x, y, w, h) =
+  match centroid ~width contrast (x, y, w, h) with
+  | None -> (x, y)
+  | Some (cx, cy) -> (around cx w width, around cy h height)
+
 let windows ~width ~height contrast (w, h) =
   let sums = Box_sums.make ~width ~height contrast in
-  let row y =
-    List.init
-      (max 0 (width - w + 1))
-      (fun x -> (Box_sums.sum sums ~x ~y ~w ~h, x, y))
-  in
+  let row y = List.map (fun x -> (Box_sums.sum sums ~x ~y ~w ~h, x, y)) in
   let mean (x, y) = Box_sums.sum sums ~x ~y ~w ~h /. float_of_int (w * h) in
-  List.concat (List.init (max 0 (height - h + 1)) row)
+  let xs = inner (width - w + 1) in
+  List.concat_map (fun y -> row y xs) (inner (height - h + 1))
   |> List.sort (fun (a, _, _) (b, _, _) -> Float.compare b a)
   |> List.fold_left keep_apart []
-  |> List.rev_map (fun xy ->
-         let x, y = xy in
-         (mean xy, (x, y, w, h)))
+  |> List.rev_map (fun (x, y) ->
+         let x, y = centred ~width ~height contrast (x, y, w, h) in
+         (mean (x, y), (x, y, w, h)))
 
 (* The open frame the template is cut from: the last quiet one before the first
    blink, else the first quiet one. *)
@@ -199,9 +251,9 @@ let pick scored =
   | Some s -> Ok s.cut
   | None -> Error (refusal scored)
 
-let candidates frames found =
+let candidates frames found ~source =
   let image = (ECM.frame frames 0).image in
-  match contrast frames found with
+  match contrast frames found ~source with
   | None -> []
   | Some c ->
       List.concat_map
@@ -216,7 +268,7 @@ let cut_checked frames found =
   | None -> Error "no open frame before the first blink"
   | Some source ->
       let opens = spread settings.max_open_frames quiet in
-      candidates frames found
+      candidates frames found ~source
       |> List.filter_map (score frames found ~source ~opens)
       |> pick
 

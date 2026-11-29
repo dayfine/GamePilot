@@ -173,6 +173,92 @@ let test_double_blink _ =
   assert_that (List.length found.rolls) (equal_to 2);
   assert_that (EBF.check_rolls found) is_ok
 
+(* Console A's pedestal capture of 2026-11-29 (run static-rng-testing-8), whose
+   blinks the cut first missed: the frames the daemon sent from 55.0 to 56.2 s
+   and 66.3 to 68.0 s of its clock, cropped to 72x60 at (0, 24) of the 89x87
+   capture (eye_frames/pedestal_capture.pgm, stacked, and .times; made by
+   dev/reader_fixtures/eye_capture_clip.py). The player sways about 5 pixels
+   in a 2.8 s circle; the capture holds both his eyes, the left one cut off at
+   its edge. The hand-cut crop (player_eye_soul_room.png) matches the first
+   frame best at (33, 20), its pupil at (43..46, 30..35); it dips below 0.6 on
+   the blinks from 55.51, 55.88 (a double blink: one roll), 66.65 and 67.66 s,
+   the lid already half shut a frame before each. *)
+let console_frame_h = 60
+let console_hand = (33, 20, 18, 20)
+let console_pupil = (43, 30, 46, 35)
+let console_rolls = [ 55.48; 66.62; 67.63 ]
+
+let console_frames () =
+  let stack = read_pgm "pedestal_capture" in
+  let times =
+    In_channel.with_open_text
+      (Filename.concat "eye_frames" "pedestal_capture.times")
+      In_channel.input_lines
+    |> List.map float_of_string
+  in
+  let size = stack.width * console_frame_h in
+  List.mapi
+    (fun k t_ms ->
+      {
+        ECM.t_ms;
+        image =
+          {
+            Gray_image.width = stack.width;
+            height = console_frame_h;
+            pixels = String.sub stack.pixels (k * size) size;
+          };
+      })
+    times
+  |> Array.of_list
+
+let roll_tolerance_s = 0.05
+
+let test_console_blinks _ =
+  let found = EBF.find (ECM.of_frames (console_frames ())) in
+  assert_that found.rolls
+    (elements_are
+       (List.map (float_equal ~epsilon:roll_tolerance_s) console_rolls));
+  assert_that (EBF.check_rolls found) is_ok
+
+let overlap (ax, ay, aw, ah) (bx, by, bw, bh) =
+  let span a0 al b0 bl = max 0 (min (a0 + al) (b0 + bl) - max a0 b0) in
+  span ax aw bx bw * span ay ah by bh
+
+let test_console_cut _ =
+  let frames = console_frames () in
+  match Cut.cut (ECM.of_frames frames) with
+  | Error e -> assert_failure ("cut refused: " ^ e)
+  | Ok c ->
+      let w = c.template.width and h = c.template.height in
+      let p =
+        Option.get
+          (Gray_image.best_ncc frames.(0).image ~template:c.template ~x:0 ~y:0
+             ~reach:100)
+      in
+      let px0, py0, px1, py1 = console_pupil in
+      assert_that
+        (p.x <= px0 && p.y <= py0 && p.x + w > px1 && p.y + h > py1)
+        (equal_to ~msg:"the cut covers the pupil" true);
+      let _, _, hw, hh = console_hand in
+      assert_that
+        (2 * overlap (p.x, p.y, w, h) console_hand)
+        (ge (module Int_ord) (hw * hh));
+      assert_that c.open_score (ge (module Float_ord) Cut.min_open_score);
+      assert_that c.closed_score (lt (module Float_ord) 0.5)
+
+(* The second clip half a tick later: the same blinks, off the tick. *)
+let test_console_off_tick _ =
+  let late = 66_000. and shift_ms = 500. in
+  let frames =
+    Array.map
+      (fun (f : ECM.frame) ->
+        if f.t_ms > late then { f with t_ms = f.t_ms +. shift_ms } else f)
+      (console_frames ())
+  in
+  assert_that
+    (Result.map ignore (Cut.cut (ECM.of_frames frames)))
+    (is_error_and_holds (contains_substring "not whole"))
+
 let () =
   run_test_tt_main
     ("eye_template_cut"
@@ -182,4 +268,7 @@ let () =
            "no blink" >:: test_no_blink;
            "blinks off the tick" >:: test_off_tick;
            "double blink" >:: test_double_blink;
+           "console capture: blinks" >:: test_console_blinks;
+           "console capture: cut" >:: test_console_cut;
+           "console capture: off the tick" >:: test_console_off_tick;
          ])

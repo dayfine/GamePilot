@@ -6,10 +6,13 @@
     The window is where the blinks change the pixels most for how much they
     change between blinks: for each template size, the few windows with the
     largest mean change over the closed frames less the mean change over open
-    frames. Each is cut from an open frame shortly before the first blink and
-    scored as the daemon's [core.template_ncc@1] would on the frames it was cut
-    from, the template searched within a few pixels of its window: it must score
-    well on the open frames and dip on every blink. The best such window wins.
+    frames, each frame's change lined up on the frame the template is cut from
+    (the player sways), each window centred on the change it holds and kept
+    clear of the capture's edges (where his other eye may sit, cut off). Each is
+    cut from an open frame shortly before the first blink and scored as the
+    daemon's [core.template_ncc@1] would on the frames it was cut from, the
+    template searched within a few pixels of its window: it must score well on
+    the open frames and dip on every blink. The best such window wins.
 
     Not a port: the fork cuts its player-eye templates by hand
     ([PokemonBDSP_StaticRng] resources); issue #423. *)
