@@ -33,6 +33,7 @@ type use_read = {
   member_read : Action_args.member;
   rules : rule_read list;
   evolve : Yojson.Safe.t option;
+  keep_read : string list;
 }
 
 type goal_read = {
@@ -51,15 +52,17 @@ let read_rule ~where args =
   let+ learn = J.string ~where "move" args in
   { rule_where = where; learn; replacing }
 
-let read_use ~where args =
-  let* rules = J.records ~where "learn" args read_rule in
-  let+ member_read = Action_args.member ~where args in
-  { use_where = where; member_read; rules; evolve = J.find "evolve" args }
-
 let strings_or_none ~where name args =
   match J.find name args with
   | None -> Ok []
   | Some v -> J.strings (where ^ name) v
+
+let read_use ~where args =
+  let* keep_read = strings_or_none ~where "keep_moves" args in
+  let* rules = J.records ~where "learn" args read_rule in
+  let+ member_read = Action_args.member ~where args in
+  let evolve = J.find "evolve" args in
+  { use_where = where; member_read; rules; evolve; keep_read }
 
 let max_candies ~where args =
   if J.has "max_candies" args then
@@ -74,9 +77,11 @@ let read_goal ~where args =
   let+ use_read = read_use ~where args in
   { use_read; target_read; species_read; moves_read; max_candies_read }
 
-let check_rule (r : rule_read) =
+let check_rule ~keep (r : rule_read) =
   if r.learn = r.replacing then
     bad_args "%sreplacing is the move itself, %s" r.rule_where r.learn
+  else if List.mem r.replacing keep then
+    bad_args "%sreplacing is %s, a kept move" r.rule_where r.replacing
   else
     Ok
       {
@@ -84,11 +89,11 @@ let check_rule (r : rule_read) =
         replacing = Level_up_policy.Named r.replacing;
       }
 
-let check_rules rules =
+let check_rules ~keep rules =
   List.fold_left
     (fun checked r ->
       let* checked = checked in
-      let* rule = check_rule r in
+      let* rule = check_rule ~keep r in
       Ok (checked @ [ rule ]))
     (Ok []) rules
 
@@ -98,9 +103,10 @@ let check_evolve ~where = function
   | None -> bad_args "%sevolve is missing" where
 
 let check_use (u : use_read) =
-  let* rules = check_rules u.rules in
+  let keep = u.keep_read in
+  let* rules = check_rules ~keep u.rules in
   let* evolve = check_evolve ~where:u.use_where u.evolve in
-  Ok { member = u.member_read; policy = { rules; evolve } }
+  Ok { member = u.member_read; policy = { rules; evolve; keep } }
 
 let in_range ~where name ~low ~high n =
   if n < low || n > high then
@@ -142,6 +148,10 @@ let describe_use u =
     | [] -> "nothing offered"
     | rules -> String.concat ", " (List.map Level_up_policy.describe_rule rules))
     (if u.policy.evolve then "evolve" else "no evolution")
+  ^
+  match u.policy.keep with
+  | [] -> ""
+  | keep -> ", keeping " ^ String.concat ", " keep
 
 let describe_goal g =
   Printf.sprintf "%s to Lv %d (at most %d candies)%s%s" (describe_use g.use)

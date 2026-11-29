@@ -33,7 +33,10 @@ val default_max_candies : int
 val decode_use : Json_field.obj -> (use, Pokemon_engine.Failure.cause) result
 (** ["use_rare_candy"]'s args: ["species"] or ["target_slot"], ["evolve"] (true
     or false, required: an evolution is not undone), and an optional ["learn"],
-    a list of [{"move": ..., "replacing": ...}]. [bad_args] naming the field. *)
+    a list of [{"move": ..., "replacing": ...}], and an optional ["keep_moves"],
+    moves never forgotten (a rule replacing one is [bad_args]; at the list to
+    forget from, {!Frlg_battle.Level_up} declines a rule whose row holds one).
+    [bad_args] naming the field. *)
 
 val decode_goal : Json_field.obj -> (goal, Pokemon_engine.Failure.cause) result
 (** ["candy_level"]'s args: {!decode_use}'s, ["target_level"] (2-100), and the

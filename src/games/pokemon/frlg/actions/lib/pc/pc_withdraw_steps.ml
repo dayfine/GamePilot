@@ -18,7 +18,7 @@ type phase =
   | Withdrawing of string  (** A on WITHDRAW. *)
   | Leaving of { species : string; overworld_seen : bool }
 
-type t = { phase : phase; others : int }
+type t = { phase : phase; others : int; wanted : string option }
 
 let withdraw_row = "WITHDRAW POKéMON"
 let mon_withdraw_row = "WITHDRAW"
@@ -34,11 +34,17 @@ let blank_reads = 2
    frame of the menu did not on mGBA (2026-11-25). *)
 let menu_reads = 3
 
-let start =
+let start_for wanted =
   {
     phase = Opening { booted = false; boot_looks = 0; message_seen = false };
     others = 0;
+    wanted;
   }
+
+let start = start_for None
+
+let start_for_species species =
+  start_for (Some (String.lowercase_ascii species))
 
 let withdrawn t =
   match t.phase with Leaving { species; _ } -> Some species | _ -> None
@@ -91,20 +97,29 @@ let move_from k : D.press =
   else if k / columns mod 2 = 0 then Right
   else Left
 
+(* Any species, or the one asked for. *)
+let wanted t species =
+  match t.wanted with None -> true | Some w -> w = species
+
 (* A box screen with a Pokémon's data can read as the overworld (Pc_box). *)
 let on_box_screen (l : look) =
   match l.view.screen with Box_grid | Overworld -> true | _ -> false
 
+let none_found t =
+  match t.wanted with
+  | None -> "no Pokemon holding nothing in the box the PC opened on"
+  | Some s -> "no " ^ s ^ " holding nothing in the box the PC opened on"
+
 let next_slot t slot =
-  if slot + 1 >= box_slots then
-    (t, D.Fail "no Pokemon holding nothing in the box the PC opened on")
+  if slot + 1 >= box_slots then (t, D.Fail (none_found t))
   else go t (Browsing { slot = slot + 1; blank_looks = 0 }) (move_from slot)
 
 let browsing t ~slot ~blank_looks (l : look) : t * D.press =
   match (l.species, l.holds_item) with
   | _ when not (on_box_screen l) -> (t, Wait)
-  | Some species, Some false -> go t (Choosing { species; menu_looks = 0 }) A
-  | Some _, Some true -> next_slot t slot
+  | Some species, Some false when wanted t species ->
+      go t (Choosing { species; menu_looks = 0 }) A
+  | Some _, Some _ -> next_slot t slot
   | _ when l.panel_empty <> Some true && blank_looks + 1 < blank_reads ->
       go t (Browsing { slot; blank_looks = blank_looks + 1 }) Wait
   | _ -> next_slot t slot

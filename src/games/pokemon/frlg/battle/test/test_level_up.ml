@@ -98,6 +98,25 @@ let level_ups =
          [ stats; Move_prompt; Back ]
          (policy ~rules:[ slot_rule "recycle" 2 ] ()))
       "1 level; learned recycle; declined none; evolution none [yes, forget 2]";
+    case "a slot rule onto a kept move: the list left"
+      (settle
+         ~lists:[ offer "recycle" ]
+         [ stats; Move_prompt; Back ]
+         (policy ~rules:[ slot_rule "recycle" 1 ] ~keep:[ "hypnosis" ] ()))
+      "1 level; learned none; declined recycle; evolution none [yes, leave]";
+    case "a kept move beside the rule's: learned"
+      (settle
+         ~lists:[ offer "mean-look" ]
+         [ stats; Move_prompt; Back ]
+         (policy ~rules:mean_look ~keep:[ "hypnosis"; "spite" ] ()))
+      "1 level; learned mean-look; declined none; evolution none [yes, forget \
+       0]";
+    case "a slot rule onto an unread move while moves are kept: the list left"
+      (settle
+         ~lists:[ { offered = Some "recycle"; known = [ None; Some "spite" ] } ]
+         [ stats; Move_prompt; Back ]
+         (policy ~rules:[ slot_rule "recycle" 0 ] ~keep:[ "spore" ] ()))
+      "1 level; learned none; declined recycle; evolution none [yes, leave]";
     case "nothing shows"
       (settle [ stats ] (policy ()))
       "failed: nothing to answer showed []";
