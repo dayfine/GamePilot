@@ -126,7 +126,10 @@ let other_process () =
   Unix.close child_in;
   Unix.close child_out;
   let ic = Unix.in_channel_of_descr from_child in
-  let started = input_line ic in
+  let started =
+    String.trim (input_line ic)
+    (* "\r\n" on Windows *)
+  in
   let seen = shown (Claim.read ~root "A") in
   let refused = Result.is_error (take root ()) in
   Unix.close to_child;
