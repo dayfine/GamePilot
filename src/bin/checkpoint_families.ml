@@ -133,7 +133,7 @@ let bdsp_load_title = Bdsp_checkpoint_series.Checkpoint_series.load_title
 
 let plza =
   switch_only_family ~game:"PLZA" ~load_title:plza_load_title
-    ~run_series:Plza_series.Runs.run_series ()
+    ~run_series:Plza_autostory_series.Runs.run_series ()
 
 let plza_home =
   switch_only_family ~game:"PLZA" ~checkpoint_label:"pokemon_home.bank-plza"

@@ -72,11 +72,7 @@ let parse json =
       let items = J.as_object source (J.field ~where:source "items" obj) in
       { items = List.map (item codes) items })
 
-let read () =
-  match Repo_io.Repo_files.locate asset with
-  | None -> Error (asset ^ " not found from the working directory")
-  | Some path -> Result.bind (Repo_io.Json_file.read path) parse
-
+let read () = Result.bind (Repo_io.Repo_files.read_json asset) parse
 let table = lazy (read ())
 let load () = Lazy.force table
 let slugs t = List.map (fun i -> i.slug) t.items

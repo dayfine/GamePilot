@@ -17,7 +17,7 @@ type viewport =
 type rules =
   | Pokemon_grid
       (** The Pokémon grid rules (Pokemon_engine, the FRLG runner). *)
-  | Plza_story  (** PLZA's story rules (Plza_engine, Plza_series). *)
+  | Plza_story  (** PLZA's story rules (Plza_engine, Plza_autostory_series). *)
   | Pokemon_home
       (** Pokémon HOME plans run from the Switch's HOME menu (Plza_engine,
           Plza_bank_home_series). *)

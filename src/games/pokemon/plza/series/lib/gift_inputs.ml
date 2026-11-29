@@ -1,11 +1,7 @@
 module C = Plza_gift_catalog.Gift_catalog
 module D = Plza_gift_catalog.Gift_catalog_decode
 
-let catalog () =
-  match Repo_io.Repo_files.locate D.path with
-  | None -> Error (D.path ^ " not found from here: run in the repo")
-  | Some file -> Result.bind (Repo_io.Json_file.read file) D.of_json
-
+let catalog () = Result.bind (Repo_io.Repo_files.read_json D.path) D.of_json
 let unix_tm_year_epoch = 1900
 
 let today () =

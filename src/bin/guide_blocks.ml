@@ -44,12 +44,10 @@ type plans = { dir : string; ids : string list }
 let plans_of (p : R.t) =
   match p.checkpoints with
   | None -> Error (p.id ^ " has no checkpoints")
-  | Some path -> (
-      match R.locate path with
-      | None -> Error (path ^ " not found from here: run in the repo")
-      | Some dir ->
-          let* ids = Engine_series.Plan_folder.checkpoint_ids dir in
-          Ok { dir; ids })
+  | Some path ->
+      let* dir = Repo_io.Repo_files.require path in
+      let* ids = Engine_series.Plan_folder.checkpoint_ids dir in
+      Ok { dir; ids }
 
 (* FROM..TO's two ids; one id is both. *)
 let bounds a =

@@ -106,10 +106,7 @@ let load ?path () =
   let* resolved =
     match path with
     | Some p -> Ok p
-    | None ->
-        Option.to_result
-          ~none:(default_path ^ " not found from the working directory")
-          (Repo_io.Repo_files.locate default_path)
+    | None -> Repo_io.Repo_files.require default_path
   in
   let* json = Repo_io.Json_file.read resolved in
   of_json json |> Result.map_error (fun e -> resolved ^ ": " ^ e)

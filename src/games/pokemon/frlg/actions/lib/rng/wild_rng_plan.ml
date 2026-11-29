@@ -204,13 +204,8 @@ let decode ?(options = Run_options.none) ?(fallback = no_trainer_ids)
   Action_args.decode ~action:"wild_rng"
     (read ~options ~fallback ~default_frame_model)
 
-let json path =
-  match Repo_io.Repo_files.locate path with
-  | Some p -> Repo_io.Json_file.read p
-  | None -> Error (path ^ " not found from the working directory")
-
 let seed_column_of ~seeds ~seed_shift =
-  let* j = json (assets ^ seeds) in
+  let* j = Repo_io.Repo_files.read_json (assets ^ seeds) in
   let* db = R.Seeds_database.of_json j in
   let shift s = (s + seed_shift) land seed_mask in
   match
@@ -223,7 +218,7 @@ let seed_column_of ~seeds ~seed_shift =
 
 let slots t =
   let kind = encounter_table_kind t.encounter_method in
-  let* j = json encounter_slots in
+  let* j = Repo_io.Repo_files.read_json encounter_slots in
   let* db = R.Encounters_database.of_json j in
   R.Encounters_database.slots db ~kind ~location:t.location
   |> Option.to_result ~none:("no " ^ kind ^ " slots for " ^ t.location)
