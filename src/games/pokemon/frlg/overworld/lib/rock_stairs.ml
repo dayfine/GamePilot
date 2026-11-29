@@ -39,9 +39,10 @@ let parse text =
     (String.split_on_char '\n' text)
 
 let load path =
-  match In_channel.with_open_bin path In_channel.input_all with
-  | text -> parse text
-  | exception Sys_error e -> Error e
+  Result.bind
+    (Repo_io.File_io.result (fun () ->
+         In_channel.with_open_bin path In_channel.input_all))
+    parse
 
 let on stairs ~map tile =
   match Maps.find_opt map stairs with

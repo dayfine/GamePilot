@@ -26,16 +26,22 @@ type probe_spec = Wire.probe_spec = {
 let box_epsilon = 1e-6
 let near want = float_equal ~epsilon:box_epsilon want
 let full_pic : Wire.box = { x = 0.0; y = 0.0; w = 1.0; h = 1.0 }
+let eye_probe_id = "bdsp_eye_player"
 
-let test_munchlax_probe_spec _ =
+let test_eye_probe_spec _ =
   let hash = "abc123deadbeef" in
-  let target = EBR.munchlax_target ~template:hash in
+  let target : EBR.target =
+    {
+      id = eye_probe_id;
+      box = { x = 0.3828; y = 0.6306; w = 0.0208; h = 0.0481 };
+      template = hash;
+    }
+  in
   assert_that
     (EBR.probes ~picture:full_pic [ target ])
     (elements_are
        [
-         match_probe_spec
-           ~id:(equal_to EBR.munchlax_probe_id)
+         match_probe_spec ~id:(equal_to eye_probe_id)
            ~kind:(equal_to "core.template_ncc@1")
            ~box:
              (match_box ~x:(near 0.3828) ~y:(near 0.6306) ~w:(near 0.0208)
@@ -51,8 +57,7 @@ let frame : Wire.frame =
     t_ms = 333.3;
     probes =
       [
-        ( EBR.munchlax_probe_id,
-          Wire.Template_ncc { score = 0.87; x = 0.39; y = 0.64 } );
+        (eye_probe_id, Wire.Template_ncc { score = 0.87; x = 0.39; y = 0.64 });
         ( "other_probe",
           Wire.Color_stats
             {
@@ -63,9 +68,7 @@ let frame : Wire.frame =
   }
 
 let test_score_reads_template_ncc _ =
-  assert_that
-    (EBR.score frame EBR.munchlax_probe_id)
-    (is_some_and (float_equal 0.87))
+  assert_that (EBR.score frame eye_probe_id) (is_some_and (float_equal 0.87))
 
 let test_score_ignores_other_kinds _ =
   assert_that (EBR.score frame "other_probe") is_none
@@ -107,7 +110,7 @@ let () =
   run_test_tt_main
     ("eye_blink_reader"
     >::: [
-           "munchlax probe spec" >:: test_munchlax_probe_spec;
+           "eye probe spec" >:: test_eye_probe_spec;
            "score reads template_ncc" >:: test_score_reads_template_ncc;
            "score ignores other kinds" >:: test_score_ignores_other_kinds;
            "score of a missing probe" >:: test_score_missing_probe;

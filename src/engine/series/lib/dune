@@ -1,4 +1,4 @@
 (library
  (name engine_series)
  (public_name gamepilot.engine_series)
- (libraries gamepilot.wire gamepilot.engine_run))
+ (libraries gamepilot.wire gamepilot.repo_io gamepilot.engine_run))
