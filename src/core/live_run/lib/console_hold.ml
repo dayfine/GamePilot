@@ -44,7 +44,11 @@ let held_body held backend body =
     ~finally:(fun () -> Claim.release held)
     (fun () -> body (Daemon_process.claimed held backend))
 
-let with_target ?root ?consoles backend ~kind ~id body =
+let busy_exit e =
+  print_endline ("[Console] " ^ e);
+  1
+
+let with_target ?root ?consoles backend ~kind ~id ~busy body =
   let root = Option.value root ~default:(Claim.default_root ()) in
   let* consoles =
     Option.fold ~none:(Console_config.load ()) ~some:Result.ok consoles
@@ -53,5 +57,7 @@ let with_target ?root ?consoles backend ~kind ~id body =
   | Dry_run frames -> Ok (body (Daemon_process.dry_run frames))
   | Console k ->
       let owner = Console_claim.Owner.current () in
-      let* held = Claim.take ~root k ~kind ~id ~owner in
-      Ok (held_body held backend body)
+      Ok
+        (match Claim.take ~root k ~kind ~id ~owner with
+        | Ok held -> held_body held backend body
+        | Error e -> busy e)

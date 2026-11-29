@@ -179,14 +179,14 @@ let on_board (which : [ `Park | `Resume ]) f frames =
     (Daemon_process.Switch { serial = f.serial; frames })
     ~kind:Console_claim.Claim_record.Run
     ~id:(Console_hold.run_id (name which))
-    step
+    ~busy:Console_hold.busy_exit step
 
 let run_park_or_resume (which : [ `Park | `Resume ]) f =
   match (f.console, f.frames) with
   | Some id, None ->
       Console_session.with_console f.session ~console_id:(Some id)
         ~checkpoint:(name which) (fun d ->
-          on_port ~port:d.port ~owner:(owner which) which)
+          Ok (on_port ~port:d.port ~owner:(owner which) which))
   | _, Some frames -> on_board which f frames
   | None, None ->
       Error "--console ID, --capture DEVICE, or --replay VIDEO is required"

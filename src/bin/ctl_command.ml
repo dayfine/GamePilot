@@ -196,11 +196,8 @@ let dispatch f = function
 let run_with_console f id cmd =
   let port = if f.explicit_port then f.port else 0 in
   let session = { f.session with port } in
-  Result.bind
-    (Console_session.with_console session ~console_id:(Some id)
-       ~checkpoint:("ctl-" ^ id) (fun d ->
-         dispatch { f with port = d.port } cmd))
-    Fun.id
+  Console_session.with_console session ~console_id:(Some id)
+    ~checkpoint:("ctl-" ^ id) (fun d -> dispatch { f with port = d.port } cmd)
 
 let main args =
   let defaults =

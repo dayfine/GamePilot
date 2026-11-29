@@ -164,5 +164,6 @@ let main args =
            (Daemon_process.Switch { serial = f.serial; frames })
            ~kind:Console_claim.Claim_record.Run
            ~id:(Console_hold.run_id "bring-up")
+           ~busy:(fun e -> Ok (Console_hold.busy_exit e))
            (run f frames ~viewport))
   | None -> Error "--capture DEVICE or --replay VIDEO is required"

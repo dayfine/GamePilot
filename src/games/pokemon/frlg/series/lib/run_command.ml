@@ -174,7 +174,9 @@ let on_console program plan_dir backend body =
   in
   Result.join
     (Console_hold.with_target backend ~kind:Console_claim.Claim_record.Run
-       ~id:(Console_hold.run_id label) body)
+       ~id:(Console_hold.run_id label)
+       ~busy:(fun e -> Ok (Console_hold.busy_exit e))
+       body)
 
 let series_on program plan_dir (f : Pokemon_flags.flags) ~mode ~from_id ~to_id
     ~viewport backend target =

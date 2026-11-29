@@ -71,7 +71,7 @@ let run_series ~daemon ~runs_dir ~backend ~viewport ?program_flags ~daemon_flags
   let id = Console_hold.run_id (Console_hold.series_label info) in
   match
     Console_hold.with_target backend ~kind:Console_claim.Claim_record.Run ~id
-      on_console
+      ~busy:Console_hold.busy_exit on_console
   with
   | Ok code -> code
   | Error e ->

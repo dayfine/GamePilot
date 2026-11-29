@@ -64,19 +64,20 @@ let start_for_console (o : options) ~checkpoint (c : Console_config.console)
   Ok d
 
 (* The body on the configured console, its claim held meanwhile: the key is
-   the console's ID (Console_hold). *)
+   the console's ID (Console_hold); exit code 1 when it is busy. *)
 let on_console (o : options) ~console_id ~kind ~id body =
   let* c = Console_config.resolve ?path:o.config console_id in
   Result.join
     (Console_hold.with_target ~consoles:[ c ] (backend_of_console c) ~kind
-       ~id:(Console_hold.run_id id) (body c))
+       ~id:(Console_hold.run_id id)
+       ~busy:(fun e -> Ok (Console_hold.busy_exit e))
+       (body c))
 
 let with_console (o : options) ~console_id ~checkpoint body =
   on_console o ~console_id ~kind:Console_claim.Claim_record.Run ~id:checkpoint
     (fun c target ->
       let* d = start_for_console o ~checkpoint c target in
-      Ok
-        (Fun.protect ~finally:(fun () -> Daemon_process.stop d) (fun () -> body d)))
+      Fun.protect ~finally:(fun () -> Daemon_process.stop d) (fun () -> body d))
 
 let watch_console (o : options) ~console_id =
   on_console o ~console_id ~kind:Console_claim.Claim_record.Session

@@ -53,7 +53,9 @@ let test_dry_run_key _ =
   assert_that (Console_hold.key consoles (switch None)) is_none
 
 let hold root backend body =
-  Console_hold.with_target ~root ~consoles backend ~kind:R.Run ~id:"run-1" body
+  Console_hold.with_target ~root ~consoles backend ~kind:R.Run ~id:"run-1"
+    ~busy:(fun e -> failwith ("busy: " ^ e))
+    body
 
 let state root = Claim.read ~root "console-a"
 let held : Claim.state matcher =
@@ -78,13 +80,19 @@ let test_target_backend _ =
     (hold root backend Daemon_process.target_backend)
     (is_ok_and_holds (equal_to backend))
 
-let test_refused_while_held _ =
+let test_busy_while_held _ =
   let root = temp_root () in
   let backend = switch (Some "/dev/cu.board-a") in
-  assert_that
-    (hold root backend (fun _ -> hold root backend ignore))
+  let second _ =
+    Console_hold.with_target ~root ~consoles backend ~kind:R.Run ~id:"run-2"
+      ~busy:(fun e -> Error e)
+      (fun _ -> Ok ())
+  in
+  (* Ok (the outer body's) of Ok (the inner hold's) of its busy's Error. *)
+  assert_that (hold root backend second)
     (is_ok_and_holds
-       (is_error_and_holds (contains_substring "console console-a")))
+       (is_ok_and_holds
+          (is_error_and_holds (contains_substring "console console-a"))))
 
 let test_dry_run_takes_none _ =
   let root = temp_root () in
@@ -110,8 +118,8 @@ let () =
            "the claim is held during the body" >:: test_held_during_body;
            "the claim is released after" >:: test_released_after;
            "the target drives the backend given" >:: test_target_backend;
-           "a second hold is refused while the first runs"
-           >:: test_refused_while_held;
+           "a second hold is busy while the first runs"
+           >:: test_busy_while_held;
            "a dry run takes no claim" >:: test_dry_run_takes_none;
            "a run ID is the label and the time" >:: test_run_id;
          ])
