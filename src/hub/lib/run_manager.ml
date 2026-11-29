@@ -36,9 +36,13 @@ let runs_dir st = st.runs_dir
 
 module Claim = Console_claim.Claim
 
-(* The claims beside the hub's runs, where its runs and gamepilot stop look
-   ($GAMEPILOT_RUNS/.consoles for the runs dir the hub passes on). *)
+(* The claims beside the hub's runs: every process the hub starts (a run,
+   gamepilot stop) gets GAMEPILOT_RUNS set to the hub's runs dir, so it takes
+   and reads its claims where the hub looks. *)
 let claims_root st = Filename.concat st.runs_dir ".consoles"
+
+let child_env st =
+  Array.append [| "GAMEPILOT_RUNS=" ^ st.runs_dir |] (Unix.environment ())
 
 let claim st (c : Console_config.console) =
   match Claim.key_of_console c.id with
@@ -155,7 +159,10 @@ let launch_process st (req : Ui_api.launch_request) gp argv =
   let r_fd, w_fd = Unix.pipe () in
   Unix.set_close_on_exec r_fd;
   let devnull = Unix.openfile "/dev/null" [ Unix.O_RDONLY ] 0 in
-  let pid = Unix.create_process gp (Array.of_list argv) devnull w_fd w_fd in
+  let pid =
+    Unix.create_process_env gp (Array.of_list argv) (child_env st) devnull w_fd
+      w_fd
+  in
   Unix.close devnull;
   Unix.close w_fd;
   st.next_id <- st.next_id + 1;
@@ -266,13 +273,10 @@ let stop_console st console_id ~force =
         [ gp; "stop"; "--console"; console_id ]
         @ if force then [ "--force" ] else []
       in
-      let env =
-        Array.append [| "GAMEPILOT_RUNS=" ^ st.runs_dir |] (Unix.environment ())
-      in
       let devnull = Unix.openfile "/dev/null" [ Unix.O_RDWR ] 0 in
       let pid =
-        Unix.create_process_env gp (Array.of_list argv) env devnull devnull
-          devnull
+        Unix.create_process_env gp (Array.of_list argv) (child_env st) devnull
+          devnull devnull
       in
       Unix.close devnull;
       st.stoppers <- pid :: st.stoppers;
