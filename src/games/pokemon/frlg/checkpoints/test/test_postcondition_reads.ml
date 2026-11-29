@@ -4,6 +4,7 @@
 
 module S = Frlg_overworld_fixtures.Scripted_screen
 module Party = Frlg_overworld_fixtures.Scripted_party
+open Matchers
 
 let names = [ "BLASTOISE"; "RATTATA"; "ODDISH"; "PIDGEY"; "ABRA"; "PIDGEY" ]
 let levels = [ 52; 20; 18; 21; 33; 12 ]
@@ -145,25 +146,57 @@ let parasect_party () =
       Party.member ~moves:[ "SPORE"; "LEECH LIFE" ] "PARASECT" 27;
     ]
 
-let read_second_parasect () =
+let knows_spore : Pokemon_engine.Postconditions.knows =
+  { species = "parasect"; moves = [ "spore" ] }
+
+let level_27 : Pokemon_engine.Postconditions.level =
+  { species = "parasect"; min = 27 }
+
+(* The Parasect party read for [knows] and [levels]: the results checked and
+   the screen the menus end on. *)
+let read_parasects ~knows ~levels =
   let screen = S.create ~react:(parasect_party ()) () in
-  let promised =
-    {
-      party_promised with
-      party = None;
-      knows = [ { species = "parasect"; moves = [ "spore" ] } ];
-      levels = [ { species = "parasect"; min = 27 } ];
-    }
-  in
+  let promised = { party_promised with party = None; knows; levels } in
   let observed =
     S.run screen (fun () ->
         Frlg_checkpoints.Postcondition_reads.observe ~log:ignore promised)
   in
-  Printf.sprintf "%s; ends on %s"
-    (String.concat "; "
-       (List.map Pokemon_engine.Postcondition_check.result_to_string
-          (Pokemon_engine.Postcondition_check.check promised observed)))
-    (S.screen_name (S.screen_at screen screen.S.clock_ms))
+  ( Pokemon_engine.Postcondition_check.check promised observed,
+    S.screen_at screen screen.S.clock_ms )
+
+(* Re-declared so [ppx_deriving] derives their printers and matcher. *)
+type verdict = Pokemon_engine.Postcondition_check.verdict =
+  | Passed
+  | Failed
+  | Not_checked
+[@@deriving show]
+
+type result = Pokemon_engine.Postcondition_check.result = {
+  what : string;
+  verdict : verdict;
+  detail : string;
+}
+[@@deriving test_matcher, show]
+
+let passed what detail =
+  match_result
+    ~what:(equal_to ~printer:Fun.id what)
+    ~verdict:(equal_to ~printer:show_verdict Passed)
+    ~detail:(equal_to ~printer:Fun.id detail)
+
+let test_moves_promise_passes _ =
+  let results, _ = read_parasects ~knows:[ knows_spore ] ~levels:[] in
+  assert_that results
+    (elements_are
+       [ passed "knows parasect" "slash, growth / spore, leech-life" ])
+
+let test_level_promise_passes _ =
+  let results, _ = read_parasects ~knows:[] ~levels:[ level_27 ] in
+  assert_that results (elements_are [ passed "level parasect" "Lv 95 / Lv 27" ])
+
+let test_ends_on_overworld _ =
+  let _, ends_on = read_parasects ~knows:[ knows_spore ] ~levels:[ level_27 ] in
+  assert_that ends_on (equal_to ~printer:S.screen_name S.Overworld)
 
 let cases : Table_test.case list =
   [
@@ -207,17 +240,21 @@ let cases : Table_test.case list =
          overworld";
     };
     {
-      name = "two of a species: each member's moves read, the second keeps it";
-      input = read_second_parasect;
-      expectation =
-        "knows parasect: passed: slash, growth / spore, leech-life; level \
-         parasect: passed: Lv 95 / Lv 27; ends on overworld";
-    };
-    {
       name = "nothing promised, nothing read";
       input = nothing_promised;
       expectation = "party not read; 0 presses";
     };
   ]
 
-let () = Table_test.run "postcondition_reads" cases
+let () =
+  Table_test.run "postcondition_reads" cases;
+  OUnit2.run_test_tt_main
+    OUnit2.(
+      "postcondition_reads: two of a species, the second keeps the promise"
+      >::: [
+             "the moves promise passes on either member's moves"
+             >:: test_moves_promise_passes;
+             "the level promise passes on either member's level"
+             >:: test_level_promise_passes;
+             "the menus end on the overworld" >:: test_ends_on_overworld;
+           ])

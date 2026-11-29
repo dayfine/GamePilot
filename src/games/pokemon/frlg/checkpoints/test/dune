@@ -120,11 +120,15 @@
   switch.probes.jsonl
   menus.switch.probes.jsonl)
  (libraries
+  ounit2
+  matchers
   gamepilot.wire
   gamepilot.table_test
   gamepilot.pokemon_engine
   gamepilot.frlg_checkpoints
-  frlg_overworld_fixtures))
+  frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
 
 (test
  (name test_console_start)
