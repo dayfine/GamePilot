@@ -1,0 +1,79 @@
+(* Ctl_readers: the table gamepilot ctl read NAME looks a reader up in, and one
+   reader run as ctl runs it, on real Switch captures (the readers' own
+   fixtures, games/pokemon/frlg/readers/test/fixtures/switch.probes.jsonl).
+   The fake handler stands in for the daemon: every subscription is granted
+   and each read returns the one frame under test. *)
+
+open OUnit2
+open Matchers
+module C = Frlg_ctl_readers.Ctl_readers
+
+let fixtures = "../../readers/test/fixtures/switch.probes.jsonl"
+let frames = lazy (Wire.read_image_probes fixtures)
+
+(* The probes of the fixture image with this name. *)
+let frame image =
+  match List.assoc_opt image (Lazy.force frames) with
+  | Some probes -> probes
+  | None -> failwith ("no fixture " ^ image)
+
+(* [f], its reads answered by [probes] and its subscriptions granted. *)
+let on probes f =
+  let m : Effects.measurements = { seq = 1; t_ms = 0.; probes } in
+  Effect.Deep.match_with f ()
+    {
+      retc = Fun.id;
+      exnc = raise;
+      effc =
+        (fun (type a) (eff : a Effect.t) ->
+          match eff with
+          | Effects.Read ->
+              Some
+                (fun (k : (a, _) Effect.Deep.continuation) ->
+                  Effect.Deep.continue k (Some m))
+          | Effects.Subscribe ps ->
+              Some
+                (fun (k : (a, _) Effect.Deep.continuation) ->
+                  Effect.Deep.continue k
+                    (List.map (fun (p : Wire.probe_spec) -> p.id) ps))
+          | Effects.Unsubscribe ids ->
+              Some
+                (fun (k : (a, _) Effect.Deep.continuation) ->
+                  Effect.Deep.continue k ids)
+          | _ -> None);
+    }
+
+let reader name =
+  match List.find_opt (fun (r : C.reader) -> r.name = name) C.all with
+  | Some r -> r
+  | None -> failwith ("no reader " ^ name)
+
+(* Reader [name]'s fields on fixture [image]. *)
+let fields name image = on (frame image) (reader name).read
+let names = List.map (fun (r : C.reader) -> r.name) C.all
+let text = equal_to ~printer:Fun.id
+let arrow = "AdvanceWhiteDialogDetector/English-Bulba_True__dialog-arrow.png"
+let corridor = "WhiteDialogDetector/SSAnne1F_Corridor_False__none.png"
+
+(* Reader [name] on fixture [image] prints [key: value]. *)
+let reads name image key value =
+  name ^ " " ^ key ^ " on " ^ image >:: fun _ ->
+  assert_that
+    (List.assoc_opt key (fields name image))
+    (is_some_and (text value))
+
+let () =
+  run_test_tt_main
+    ("ctl_readers"
+    >::: [
+           ( "no two readers share a name" >:: fun _ ->
+             assert_that
+               (List.length (List.sort_uniq compare names))
+               (equal_to ~printer:string_of_int (List.length names)) );
+           ( "every reader says what it prints" >:: fun _ ->
+             assert_that C.all
+               (each (field (fun (r : C.reader) -> r.doc) (not_ (text "")))) );
+           reads "dialog" arrow "text_box" "yes";
+           reads "dialog" arrow "advance_arrow" "yes";
+           reads "dialog" corridor "text_box" "no";
+         ])
