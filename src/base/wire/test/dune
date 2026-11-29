@@ -11,4 +11,6 @@
   yojson
   gamepilot.wire
   gamepilot.table_test
-  gamepilot.strings))
+  gamepilot.strings)
+ (preprocess
+  (pps ppx_deriving.show)))

@@ -1,0 +1,74 @@
+(* The FRLG series modules that read a program's plan folder (Plan_dir,
+   Run_line, Guide_tables, Chain_needs), on the repo's own FRLG program plans
+   (found with Repo_io.Repo_files.require, as gamepilot run finds them). No
+   fakes: nothing here touches a daemon. *)
+
+open OUnit2
+open Matchers
+open Frlg_series
+
+let programs = "src/games/pokemon/frlg/programs"
+let text = equal_to ~printer:Fun.id
+
+let plan_dir program =
+  Result.get_ok
+    (Repo_io.Repo_files.require (Filename.concat programs (program ^ "/plans")))
+
+let mail_glitch = lazy (plan_dir "mail_glitch")
+let grind = "05-grind-mr-mime"
+
+let capped grind_cap =
+  Result.map
+    (Run_line.capped_note ~grind_cap)
+    (Plan_dir.load_plan ~plan_dir:(Lazy.force mail_glitch) grind)
+
+let promised id = Plan_dir.promised_before ~plan_dir:(Lazy.force mail_glitch) id
+
+(* Every FRLG program's plan folder, by program. *)
+let plan_folders () =
+  Sys.readdir (Result.get_ok (Repo_io.Repo_files.require programs))
+  |> Array.to_list |> List.sort compare
+  |> List.filter_map (fun program ->
+         Option.map
+           (fun dir -> (program, dir))
+           (Repo_io.Repo_files.locate
+              (Filename.concat programs (program ^ "/plans"))))
+
+let goal name met note =
+  name >:: fun _ -> assert_that (Run_line.goal_note met) (text note)
+
+let () =
+  run_test_tt_main
+    ("series_plans"
+    >::: [
+           goal "goal_note: met" (Some true) " (goal met)";
+           goal "goal_note: not met yet" (Some false) " (goal not met yet)";
+           goal "goal_note: no goal" None "";
+           ( "capped_note: no cap, no note" >:: fun _ ->
+             assert_that (capped None) (is_ok_and_holds (text "")) );
+           ( "capped_note: a cap with no knows or levels to skip" >:: fun _ ->
+             assert_that (capped (Some 8))
+               (is_ok_and_holds (text " (grind capped at 8)")) );
+           ( "promised_before: the first checkpoint has none before it"
+           >:: fun _ ->
+             assert_that (promised "01-celadon-setup") (is_ok_and_holds is_none)
+           );
+           ( "promised_before: a later one reads the one before" >:: fun _ ->
+             assert_that (promised grind) (is_ok_and_holds (is_some_and __)) );
+           ( "Guide_tables.rows: one row per checkpoint" >:: fun _ ->
+             let dir = Lazy.force mail_glitch in
+             let ids = Result.get_ok (Plan_dir.checkpoint_ids dir) in
+             assert_that
+               (Guide_tables.rows ~plan_dir:dir ids)
+               (is_ok_and_holds (size_is (List.length ids))) );
+           ( "Chain_needs.needs: every FRLG program's chain reads" >:: fun _ ->
+             let unreadable (program, dir) =
+               Result.fold
+                 ~ok:(fun _ -> None)
+                 ~error:(fun e -> Some (program ^ ": " ^ e))
+                 (Chain_needs.needs dir)
+             in
+             assert_that
+               (List.filter_map unreadable (plan_folders ()))
+               (equal_to ~printer:(String.concat "; ") []) );
+         ])

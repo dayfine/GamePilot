@@ -1,0 +1,12 @@
+(executable
+ (name hold_claim)
+ (modules hold_claim)
+ (libraries gamepilot.console_claim))
+
+(test
+ (name test_console_claim)
+ (modules test_console_claim)
+ (libraries unix ounit2 matchers gamepilot.console_claim)
+ (preprocess
+  (pps ppx_test_matcher))
+ (deps hold_claim.exe))

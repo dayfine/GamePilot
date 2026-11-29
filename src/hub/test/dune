@@ -2,4 +2,4 @@
  (names test_ui_api)
  (libraries ounit2 matchers gamepilot.ui_hub gamepilot.console_config yojson)
  (preprocess
-  (pps ppx_test_matcher)))
+  (pps ppx_test_matcher ppx_deriving.show)))

@@ -1,3 +1,9 @@
 (test
  (name test_dex_targets)
+ (modules test_dex_targets)
  (libraries gamepilot.frlg_series gamepilot.run_options gamepilot.table_test))
+
+(test
+ (name test_series_plans)
+ (modules test_series_plans)
+ (libraries ounit2 matchers gamepilot.frlg_series gamepilot.repo_io))

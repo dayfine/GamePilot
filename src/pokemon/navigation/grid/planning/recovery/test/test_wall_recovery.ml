@@ -107,8 +107,9 @@ type ('position, 'context) case = {
 }
 
 (* The anchors found: none when the case expects no first anchor, else a first
-   one at [first_anchor] reached by [holds]. *)
-let first_anchor_is (case : _ case) =
+   one at [first_anchor] reached by [holds]. [position_text] prints a position
+   on a mismatch. *)
+let first_anchor_is ~position_text (case : _ case) =
   match case.first_anchor with
   | None -> is_empty
   | Some at ->
@@ -116,14 +117,21 @@ let first_anchor_is (case : _ case) =
         (function first :: _ -> Some first | [] -> None)
         (all_of
            [
-             field (fun (a : _ Wall_recovery.anchor) -> a.at) (equal_to at);
+             field
+               (fun (a : _ Wall_recovery.anchor) -> a.at)
+               (equal_to ~printer:position_text ~msg:"the first anchor" at);
              field
                (fun (a : _ Wall_recovery.anchor) -> a.holds)
                (elements_are
                   (List.map
                      (fun h ->
-                       match_hold ~direction:(equal_to h.direction)
-                         ~tiles:(equal_to h.tiles))
+                       match_hold
+                         ~direction:
+                           (equal_to ~printer:Direction.name
+                              ~msg:"a hold's direction" h.direction)
+                         ~tiles:
+                           (equal_to ~printer:string_of_int
+                              ~msg:"a hold's tiles" h.tiles))
                      case.holds));
            ])
 
@@ -180,14 +188,14 @@ let corridor_test case =
   assert_that
     (Corridor_anchors.find_anchors ~max_holds:case.max_holds case.context
        case.positions)
-    (first_anchor_is case)
+    (first_anchor_is ~position_text:string_of_int case)
 
 let corner_test case =
   case.name >:: fun _ ->
   assert_that
     (Corner_anchors.find_anchors ~max_holds:case.max_holds case.context
        case.positions)
-    (first_anchor_is case)
+    (first_anchor_is ~position_text:Tile_pos.to_string case)
 
 let () =
   run_test_tt_main

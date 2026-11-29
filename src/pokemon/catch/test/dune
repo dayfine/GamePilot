@@ -2,4 +2,4 @@
  (names test_catch)
  (libraries ounit2 matchers gamepilot.pokemon_catch)
  (preprocess
-  (pps ppx_test_matcher)))
+  (pps ppx_test_matcher ppx_deriving.show)))
