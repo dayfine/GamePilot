@@ -94,6 +94,8 @@ let console_flag args =
   let rec go kept = function
     | [] -> Ok (None, List.rev kept)
     | [ "--console" ] -> Error "--console needs a console id"
+    | "--console" :: _ :: rest when List.mem "--console" rest ->
+        Error "--console given twice"
     | "--console" :: id :: rest ->
         let* c = Console_config.resolve (Some id) in
         Ok (Some c.id, List.rev_append kept rest)

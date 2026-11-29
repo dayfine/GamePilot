@@ -236,9 +236,8 @@ Calibrate **once per console** and persist the offsets in the local GamePilot FR
 }
 ```
 
-- `console_id` is the console the run drives: the `consoles.json` console `--console ID` names
-  (or whose controller board `--serial` is). There is no default and no environment fallback: a
-  Switch RNG run whose console is not configured is refused before any button.
+- `console_id` is taken from the daemon / CLI console identifier (e.g. `--console` or
+  `GAMEPILOT_CONSOLE_ID`, defaulting to `"default"` on single-console setups).
 - `Wild_rng_plan.decode` loads the console's calibration file automatically when `frame_model =
   "switch"`, applying `seed_offset`, `csf_offset`, and `ingame_offset` to
   `Frlg_rng.Rng_timings.sweet_scent`. Explicit plan-level overrides remain supported for mGBA
