@@ -25,12 +25,12 @@ Runs on: mGBA, the Switch (in its GBA app).
   `trainer_ids.json` in your local FRLG config directory.
 - 02 starts with a full party and stores one member to make room; from then on each catch joins
   as the sixth member, is checked for the shiny star and goes to the PC.
-- `07b-super-rod` gets the Super Rod from the Fishing Guru's brother in Route 12's Fishing House:
+- `08-super-rod` gets the Super Rod from the Fishing Guru's brother in Route 12's Fishing House:
   it flies to Lavender and walks south, so Route 12's Snorlax must be woken and its trainers
   beaten.
-- `08-shiny-shellder` requires the Super Rod registered on Select, and `09-shiny-scyther` requires
+- `09-shiny-shellder` requires the Super Rod registered on Select, and `10-shiny-scyther` requires
   5,500 Game Corner coins.
-- `10-shiny-paras` keeps its catch in the party (it becomes the Spore catcher of
+- `11-shiny-paras` keeps its catch in the party (it becomes the Spore catcher of
   [Catcher Prep](catcher_prep.md)'s `02-train-catchers`), so it needs a free party slot; it
   ends outside Route 4's Center, where that checkpoint starts. It is timed for the Switch only.
 
@@ -68,11 +68,11 @@ Give each as `--options KEY=VALUE`:
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 10-shiny-paras --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 11-shiny-paras --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 10-shiny-paras --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 10-shiny-paras
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 11-shiny-paras --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 11-shiny-paras
 ```
 <!-- /generated -->
 
@@ -88,12 +88,12 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 05-shiny-growlithe | From anywhere outdoors: shiny Growlithe in Route 7 grass, deposited and healed |
 | 06-shiny-oddish | From anywhere outdoors: shiny Oddish in Route 7 grass, deposited and healed |
 | 07-shiny-psyduck | From anywhere outdoors: shiny Psyduck surfing in Viridian City pond, deposited and healed |
-| 07b-super-rod | From anywhere outdoors: the Super Rod from the Fishing Guru's brother in Route 12's Fishing House, outside it |
-| 08-shiny-shellder | From anywhere outdoors: shiny Shellder with Super Rod on Vermilion City shore, deposited and healed |
-| 09-shiny-scyther | From anywhere outdoors: shiny Scyther prize at Celadon Game Corner, deposited |
-| 10-shiny-paras | From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center |
+| 08-super-rod | From anywhere outdoors: the Super Rod from the Fishing Guru's brother in Route 12's Fishing House, outside it |
+| 09-shiny-shellder | From anywhere outdoors: shiny Shellder with Super Rod on Vermilion City shore, deposited and healed |
+| 10-shiny-scyther | From anywhere outdoors: shiny Scyther prize at Celadon Game Corner, deposited |
+| 11-shiny-paras | From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center |
 
-<!-- plans: e47eea30161f -->
+<!-- plans: 25aa16380f20 -->
 <!-- /generated -->
 
 
@@ -109,10 +109,10 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 05-shiny-growlithe | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 06-shiny-oddish | a member knows fly (fly); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 07-shiny-psyduck | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 07b-super-rod | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 08-shiny-shellder | a member knows fly (fly); the thunder badge (fly); super-rod at least x1 (promised before); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 09-shiny-scyther | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 10-shiny-paras | a member knows fly (fly); the thunder badge (fly); luxury-ball at least x30 (wild_rng); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 08-super-rod | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 09-shiny-shellder | a member knows fly (fly); the thunder badge (fly); super-rod at least x1 (promised before); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 10-shiny-scyther | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 11-shiny-paras | a member knows fly (fly); the thunder badge (fly); luxury-ball at least x30 (wild_rng); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## Known limits

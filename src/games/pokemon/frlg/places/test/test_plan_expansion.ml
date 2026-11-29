@@ -350,10 +350,10 @@ let () =
     ~expected_id:"07-shiny-psyduck" ~expected_events:11
     ~expected_town:"ViridianCity" ~catch_index:4 ~expected_species:"psyduck";
   check_dex_plan
-    "src/games/pokemon/frlg/programs/dex_collection/plans/08-shiny-shellder.plan.json"
-    ~expected_id:"08-shiny-shellder" ~expected_events:10
+    "src/games/pokemon/frlg/programs/dex_collection/plans/09-shiny-shellder.plan.json"
+    ~expected_id:"09-shiny-shellder" ~expected_events:10
     ~expected_town:"VermilionCity" ~catch_index:3 ~expected_species:"shellder";
   check_dex_plan
-    "src/games/pokemon/frlg/programs/dex_collection/plans/09-shiny-scyther.plan.json"
-    ~expected_id:"09-shiny-scyther" ~expected_events:8
+    "src/games/pokemon/frlg/programs/dex_collection/plans/10-shiny-scyther.plan.json"
+    ~expected_id:"10-shiny-scyther" ~expected_events:8
     ~expected_town:"CeladonCity" ~catch_index:3 ~expected_species:"scyther"

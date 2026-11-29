@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "10-shiny-paras",
+    "id": "11-shiny-paras",
     "title": "From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center",
     "start": {"anywhere": "outdoors"},
     "events": [
@@ -44,7 +44,7 @@
           "attempts": 25,
           "min_seed_ms": 31000
         },
-        "why": "Timed Sweet Scent on B1F's cave floor for a shiny Paras. Throw-only: a Lv 5 to 10 Paras (catch rate 190) needs no weakening, and the lead's moves stay unused. The intro check skips non-shiny encounters, which are caught with the cal_ball_row ball (row 1, Master Ball) to calibrate and never saved. min_seed_ms 31000: the press for the Switch table's first row (1E1B at 30537 ms, this save's soonest target) came before the title took input on console B (2026-11-29-10-shiny-paras-testing-1)."
+        "why": "Timed Sweet Scent on B1F's cave floor for a shiny Paras. Throw-only: a Lv 5 to 10 Paras (catch rate 190) needs no weakening, and the lead's moves stay unused. The intro check skips non-shiny encounters, which are caught with the cal_ball_row ball (row 1, Master Ball) to calibrate and never saved. min_seed_ms 31000: the press for the Switch table's first row (1E1B at 30537 ms, this save's soonest target) came before the title took input on console B (2026-11-29-11-shiny-paras-testing-1)."
       },
       {
         "id": "save_catch",
