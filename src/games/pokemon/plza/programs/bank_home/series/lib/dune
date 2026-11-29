@@ -2,6 +2,7 @@
  (name plza_bank_home_series)
  (public_name gamepilot.plza_bank_home_series)
  (libraries
+  gamepilot.run_flags
   gamepilot.effects
   gamepilot.switch
   gamepilot.watch_report

@@ -112,7 +112,7 @@ let run_switch_series run plan_dir args =
   let* f = Run_flags.parse_no_game_flags args in
   let* options = program_options plan_dir f in
   run ~program:(program_fields plan_dir) ~options
-    ~viewport:(viewport plan_dir f) plan_dir args
+    ~viewport:(viewport plan_dir f) plan_dir f
 
 let switch_only_family ~game ?checkpoint_label ~load_title ?(guide_blocks = [])
     ~run_series () =

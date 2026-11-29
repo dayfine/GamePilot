@@ -156,8 +156,8 @@ let run_plans (program : program) flags ~options ~policy plans daemons =
     ~entry_id:(fun (p : B.Plan.t) -> p.checkpoint.checkpoint_id)
     ~run_trial:(run_trial setup) ~trial_of plans
 
-let run_series program ~program_fields ~options ~viewport plan_dir args =
-  let* f = Run_flags.parse_no_game_flags args in
+let run_series program ~program_fields ~options ~viewport plan_dir
+    (f : unit Run_flags.flags) =
   let* () = Run_flags.require_testing_only ~game:"BDSP" f in
   let* range = select_range ~plan_dir f in
   let* backend = Run_flags.daemon_backend f Testing in

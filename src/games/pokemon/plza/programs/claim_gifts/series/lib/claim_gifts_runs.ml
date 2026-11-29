@@ -51,7 +51,7 @@ let attempt inputs ~log ~picture ~reload:_ report plan : Attempts.outcome =
       | Ok () -> Passed
       | Error f -> Attempts.of_failure f)
 
-let run_series ~program ~options ~viewport plan_dir args =
+let run_series ~program ~options ~viewport plan_dir flags =
   let* inputs = load_inputs options in
   Series.run_series
     {
@@ -61,4 +61,4 @@ let run_series ~program ~options ~viewport plan_dir args =
       initial_screen = (fun _ -> In_game_read_only);
       attempt = attempt inputs;
     }
-    ~program_fields:program ~options ~viewport plan_dir args
+    ~program_fields:program ~options ~viewport plan_dir flags
