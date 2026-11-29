@@ -146,6 +146,34 @@ void check_server_refuses_input() {
   serving.join();
 }
 
+// shutdown (v1.22) is answered and ends the server loop with no signal: its
+// holder's way to end the daemon on Windows, where a signal is a hard kill.
+void check_shutdown_ends_server() {
+  const Clock clock;
+  ViewBackend backend(
+      std::make_unique<StillSource>(cv::Mat(36, 64, CV_8UC3, cv::Scalar(9)),
+                                    30),
+      clock, ViewOptions{});
+  ServerOptions options;
+  options.port = 0;
+  Server server(backend, options, clock);
+  const std::atomic<bool> stop{false};
+  std::atomic<bool> ended{false};
+  std::thread serving([&] {
+    server.run(stop);
+    ended.store(true);
+  });
+  Socket socket = connect_local(server.port());
+  LineBuffer lines;
+  const std::string shutdown =
+      R"({"jsonrpc":"2.0","id":1,"method":"shutdown","params":{}})";
+  const pa::JsonValue reply = parse_message(call(socket, lines, shutdown));
+  CHECK(reply.to_object()->get_object_throw("result").get_boolean_default(
+      "shutting_down"));
+  serving.join();
+  CHECK(ended.load() && !stop.load());
+}
+
 // --- The stale detector -------------------------------------------------------
 
 struct StaleCase {
@@ -384,6 +412,7 @@ void check_log_tail() {
 int main() {
   init_sockets();
   check_server_refuses_input();
+  check_shutdown_ends_server();
   check_stale_detector();
   check_backend_goes_stale();
   check_crop();

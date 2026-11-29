@@ -1,6 +1,6 @@
 (** The daemon for one checkpoint run: started with its wire log in the run's
-    folder, stopped (SIGTERM, which it handles by closing cleanly) after the
-    run. One daemon per run gives each run its own wire log, which
+    folder, stopped (the shutdown method, else SIGTERM) after the run. One
+    daemon per run gives each run its own wire log, which
     [gamepilot replay checkpoint] replays as it is. Port 0 lets the daemon pick
     a free one; [t] has the ports it bound, read from its output. *)
 
@@ -81,7 +81,9 @@ val start :
     (Claim.set_daemon) once it is ready. *)
 
 val stop : t -> unit
-(** SIGTERM, then wait for it to exit; the claim no longer names it. *)
+(** Asks the daemon to shut down (the [shutdown] method: every button released),
+    waits up to 5 s for it to exit, else SIGTERM and wait; the claim no longer
+    names it. *)
 
 val wait : t -> unit
 (** Waits until the daemon exits, stopping it cleanly on SIGINT or SIGTERM. *)

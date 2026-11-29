@@ -21,6 +21,7 @@ type call =
   | Status
   | Lease_acquire of { owner : string; ttl_ms : int option }
   | Lease_release
+  | Shutdown
 
 let method_name = function
   | Hello _ -> "hello"
@@ -36,6 +37,7 @@ let method_name = function
   | Status -> "status"
   | Lease_acquire _ -> "lease.acquire"
   | Lease_release -> "lease.release"
+  | Shutdown -> "shutdown"
 
 let hello_of_params what params =
   let* client = string_field what "client" params in
@@ -96,6 +98,7 @@ let call_of_params what params =
   | "status" -> Ok Status
   | "lease.acquire" -> lease_acquire_of_params what params
   | "lease.release" -> Ok Lease_release
+  | "shutdown" -> Ok Shutdown
   | m -> error "unknown method %S" m
 
 let call_of_json name params = call_of_params (name ^ ".params") params name
@@ -128,4 +131,4 @@ let params_of_call = function
         (("owner", `String owner)
         :: Option.fold ~none:[] ~some:(fun ms -> [ ("ttl_ms", `Int ms) ]) ttl_ms
         )
-  | Reset | Cancel | Status | Lease_release -> `Assoc []
+  | Reset | Cancel | Status | Lease_release | Shutdown -> `Assoc []

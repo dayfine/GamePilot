@@ -184,10 +184,37 @@ let start ?watch ?(flags = []) ~daemon ~target ~port ~wire_log ~out_file
       Unix.close out;
       Error (daemon ^ ": " ^ Unix.error_message e)
 
+let shutdown_wait_s = 5.
+
+(* The shutdown method (v1.22) on a connection of its own: the daemon
+   releases every button and ends, on Windows too, where SIGTERM is a hard
+   kill. Its reply is not waited for: the exit is. *)
+let ask_shutdown (t : t) =
+  let line =
+    Wire.string_of_message (Request { id = 1; call = Shutdown }) ^ "\n"
+  in
+  match Unix.socket Unix.PF_INET Unix.SOCK_STREAM 0 with
+  | exception Unix.Unix_error _ -> ()
+  | fd ->
+      (try
+         Unix.connect fd (Unix.ADDR_INET (Unix.inet_addr_loopback, t.port));
+         ignore (Unix.write_substring fd line 0 (String.length line))
+       with Unix.Unix_error _ -> ());
+      Unix.close fd
+
+let rec exits_by (t : t) deadline =
+  if exited t.pid then true
+  else if Unix.gettimeofday () > deadline then false
+  else (
+    Unix.sleepf poll_interval_s;
+    exits_by t deadline)
+
 let stop t =
-  (try Unix.kill t.pid Sys.sigterm with Unix.Unix_error _ -> ());
-  (try ignore (Unix.waitpid [] t.pid : int * Unix.process_status)
-   with Unix.Unix_error _ -> ());
+  ask_shutdown t;
+  if not (exits_by t (Unix.gettimeofday () +. shutdown_wait_s)) then (
+    (try Unix.kill t.pid Sys.sigterm with Unix.Unix_error _ -> ());
+    try ignore (Unix.waitpid [] t.pid : int * Unix.process_status)
+    with Unix.Unix_error _ -> ());
   Option.iter
     (fun held -> ignore (Console_claim.Claim.set_daemon held None))
     t.claim

@@ -82,6 +82,8 @@ let result_round_trips =
       fun j ->
         Wire.Lease.(json_of_release_result (decoded (release_result_of_json j)))
     );
+    ( "shutdown",
+      fun j -> Wire.Shutdown.(json_of_result (decoded (result_of_json j))) );
   ]
 
 let read_golden dir file =
