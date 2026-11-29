@@ -30,7 +30,12 @@ endif()
 
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
-find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs videoio)
+# OpenCV 4.10 is the oldest Arduino-Source builds against (its Linux CI, Ubuntu
+# 26.04's libopencv-dev); its Windows and macOS builds use 4.12.0 and Homebrew's
+# opencv@4. Keep this floor and the versions in .github/workflows/daemon.yml and
+# release.yml in line with the Arduino-Source we pin: check it again whenever
+# either side bumps (docs/getting-started.md, "OpenCV version").
+find_package(OpenCV 4.10 REQUIRED COMPONENTS core imgproc imgcodecs videoio)
 
 # CoreLib, through Arduino-Source's own cmake files. SourceFiles.cmake globs paths
 # relative to SerialPrograms/, so the folder is added as a subdirectory with
