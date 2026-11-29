@@ -77,17 +77,17 @@ Keep-awake belongs to the console, not to one daemon (a run starts a daemon per 
 - **Per launch**: `--keepawake SECONDS` on `run` or `console start`, and the same field in the hub's
   launch form, override the default for that holder.
 - **Now**: the claim's `keepawake` file holds the setting in force. The hub, the CLI and the watch
-  page all change it by writing the file (through the library, or the daemon for the page). Each
-  daemon is started with the file's path and reads it at start and then about once a second, as 389's
-  daemon reads its shutdown file. So it works with no watch page (`--no-watch`), across checkpoint
-  daemons, and from any entry point; the watch page's toggle shows the file's state.
+  page (through the hub) all change it by writing the file through the library. The holder pushes
+  it to its daemon over RPC when it starts the daemon and whenever the file changes (below, "What
+  the daemon serves"). So it works with no watch page (`--no-watch`), across checkpoint daemons, and
+  from any entry point; the watch page's toggle shows the claim's state.
 - When a run ends and a session takes the console back, the session's setting applies again.
 
 ## Stopping
 
 - **Stop** is cooperative, as in 389: the stop request is the claim's `stop` file (or Ctrl-C in the
-  holder's terminal, which writes it); the holder releases every button, stops its daemon through
-  the daemon's shutdown file, and exits. A run's result is "stopped", exit code 130.
+  holder's terminal, which writes it); the holder releases every button, shuts its daemon down
+  (the RPC method below), and exits. A run's result is "stopped", exit code 130.
 - **Force** follows if the holder has not exited 10 s after the request, or at once on a second
   Stop, a second Ctrl-C or `--force`: SIGTERM to the holder, then SIGKILL 5 s later, then the same to
   its daemon. The claim's lock frees itself when the holder dies. This is what 389 lacks: today a
@@ -122,22 +122,73 @@ today. Stopping a yielded session ends it after the run hands back (or at once i
 ## The watch page
 
 A live Switch run serves its watch page by default, as in 389 (and `--no-watch` stays, since no
-control needs the page any more). The page reads the claim through its daemon: holder, keep-awake,
-and the buttons that apply (**Stop Run** for a run, **Stop Console Session** for a session). Its
-controls need the page's token, as Stop does now: localhost only unless `--listen`.
+control needs the page any more). The page shows the claim from the hub: holder, keep-awake, and the
+buttons that apply (**Stop Run** for a run, **Stop Console Session** for a session). Its controls
+need the page's token, as Stop does now: localhost only unless `--listen`.
+
+## What the daemon serves, and what OCaml does
+
+The daemon is glue (`Layered-Automation-Stack.md`): I/O and probes, no state machines. The watch
+page today puts more than that in it: besides the live page, the daemon runs a hub of its own
+(`watch_hub.cpp`, `watch_registry.cpp`, `watch_series.cpp`: the list of runs, history, series and
+past-run pages, read from files), next to the OCaml hub (`gamepilot ui`), which has its own run
+history (`src/hub/lib/run_history*.ml`). 389 adds lifecycle to it as well (`--run-stop-file`,
+`--run-keepawake-file`, `--watch-session`).
+
+The line: **the daemon serves what only it has at frame rate, and the one action that must work when
+OCaml is stuck; OCaml owns everything that is a file, a run, a console or a decision.**
+
+| Stays in the daemon | Moves to OCaml |
+|---|---|
+| The live frame (`/frame`, `/stream`): it owns the capture device, which cannot be opened twice, and decodes every frame | The hub: consoles, runs, history, series, past-run pages (files on disk) |
+| Probe boxes and results per frame, source health | Who holds a console (the claim), stop run, stop session, force |
+| Release all buttons (`/stop`'s safety half): works with the program or runner wedged | The keep-awake setting and where it comes from |
+| The input lease, keep-awake presses (input timing) | The page's lifecycle controls (Stop Run, Keep Awake, Stop Session), which call the hub |
+
+So the daemon never reads the claim. Its holder (the run or session runner, in OCaml) tells it over
+RPC, two small methods added to `protocol/`: set keep-awake (on or off, seconds, key) and shut down.
+Replay skips both, as it skips keep-awake presses. The daemon knows the setting in force, never why;
+389's three flags go, the polled keep-awake file becomes a push, and the shutdown file stays only as
+the way to stop a daemon no client is connected to.
+
+The live view stays on the daemon's own port, with the page served from there: an OCaml proxy in the
+middle of a 5 frames/s JPEG stream adds a hop for nothing. The page's static files may move to the
+OCaml side later; nothing depends on it.
+
+## The hub
+
+The hub (`gamepilot ui`) is the entry point a person uses: it should always be running, and the
+CLI's help and the guide send people there first. It is never in the path, though:
+
+- **The claim is the truth, not the hub.** The CLI reads and writes the claim directly, so
+  `gamepilot run`, `stop`, `console ...` and `ctl` work with no hub (over SSH, from a script, from
+  an agent, while the hub restarts).
+- **Runs and sessions are not the hub's children.** The hub starts them detached (`run --detach`,
+  `console start`), so restarting or upgrading the hub leaves them running; on start it rebuilds
+  what it shows from the claims and the run folders.
+- **Always running**: `gamepilot run` and `console start` start the hub when none answers on its
+  port (start-once, as the C++ hub does now), and `gamepilot setup` can install it as a login item
+  (launchd on macOS, a Startup shortcut on Windows, a systemd user unit on Linux).
+- **One hub**: the C++ hub's job (listing runs, history, series, past-run pages) moves into the
+  OCaml hub, and the two run histories become one. The run list links to each daemon's live page.
+- The watch page's lifecycle controls call the hub; with no hub answering, the page still has the
+  daemon's Stop (release all buttons and tell the program), and the CLI does the rest.
 
 ## Order of PRs
 
 1. 389, trimmed to runs: run IDs, `gamepilot stop`, `--detach`, watch on by default, the cooperative
-   stop through the daemon's shutdown file, and force after the timeout. Its `File_io` refactor in
-   `src/base/repo_io` goes first, alone.
+   stop, and force after the timeout; without its daemon flags for the run's stop and keep-awake
+   files and the session (step 4 replaces them). Its `File_io` refactor in `src/base/repo_io` goes
+   first, alone.
 2. The console claim: the library, `gamepilot console status`, and runs taking the claim (replacing
    389's registry and serial lock); the hub reads it.
 3. Sessions: `console start` / `stop`, the hub's **Start Session** / **Stop Session**.
-4. Keep-awake: the `consoles.json` default, the claim's file, the daemon reading it, and the toggles
-   and `console keepawake --console ID`.
+4. The daemon's two RPC methods (set keep-awake, shut down); keep-awake's `consoles.json` default and
+   the claim's setting, pushed by the holder; the toggles and `console keepawake --console ID`.
 5. `ctl --console ID`, then a run borrowing a session's console.
-6. The browser test (389's Playwright harness) checks the contract table row by row.
+6. One hub: the C++ hub's listing, history, series and past-run pages move to the OCaml hub; `run`
+   and `console start` start it if needed; `gamepilot setup` installs it as a login item.
+7. The browser test (389's Playwright harness) checks the contract table row by row.
 
 Each PR updates the contract table in the guide for the rows it completes.
 
@@ -149,5 +200,6 @@ Each PR updates the contract table in the guide for the rows it completes.
 2. **Timeouts**: 10 s from Stop to force, 5 s from SIGTERM to SIGKILL.
 3. **The browser test in CI**: it needs Node, Playwright's Chromium and FFmpeg. In CI on one
    platform, or a manual check before a release?
-4. **Windows**: the claim's lock (`lockf`) and the signals behave differently there; force on
+4. **The hub as a login item**: installed by `gamepilot setup` by default, or only when asked?
+5. **Windows**: the claim's lock (`lockf`) and the signals behave differently there; force on
    Windows is TerminateProcess only. Checked by the Windows CI build and one manual pass.
