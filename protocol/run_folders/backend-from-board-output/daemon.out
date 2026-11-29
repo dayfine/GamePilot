@@ -1,0 +1,2 @@
+board: DTR = 1
+daemon: listening on 127.0.0.1:47811

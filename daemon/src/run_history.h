@@ -19,7 +19,8 @@
 // else the folder's mtime; its end the last wire.jsonl line; its result
 // "unknown". So every row has a start and sorts by it. Game and program are
 // then unknown: the daemon has no game names (`gamepilot runs --backfill`
-// writes run.json for such folders).
+// writes run.json for such folders, reading them as here: its Folder_facts
+// and this file are both tested on protocol/run_folders).
 
 #pragma once
 

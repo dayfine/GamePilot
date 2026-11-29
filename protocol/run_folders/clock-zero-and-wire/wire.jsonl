@@ -1,0 +1,3 @@
+{"conn":1,"dir":"in","msg":{"id":1,"jsonrpc":"2.0","method":"hello","params":{"client":"gamepilot-programs/0.1","protocol":1}},"t_ms":6156.5}
+{"conn":1,"dir":"out","msg":{"id":1,"jsonrpc":"2.0","result":{"seq":168}},"t_ms":6199.2}
+{"conn":1,"dir":"out","msg":{"jsonrpc":"2.0","method":"frame","params":{"probes":{},"seq":4000,"t_ms":65000.4}},"t_ms":65000.9}
