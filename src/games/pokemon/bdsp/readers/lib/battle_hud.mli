@@ -30,7 +30,8 @@ val all_battle_probes : picture:Wire.box -> Wire.probe_spec list
     {!classify_screen}. *)
 
 val action_menu_row : Effects.measurements -> int option
-(** The uniquely highlighted Fight/Pokémon/Bag/Run row, zero-based. *)
+(** The uniquely highlighted Fight/Pokémon/Bag/Run row, zero-based: the one row
+    whose cursor bracket corners are orange on both sides. *)
 
 val foe_hp_ratio : Effects.measurements -> float option
 (** Estimated wild foe HP ratio in [0.0 .. 1.0] from the 10-segment foe HP bar,

@@ -1,6 +1,6 @@
 #!/bin/sh
 # Remakes fixtures/battle.probes.jsonl from images/battle/: console A's battle
-# captures (2026-11-27 Kyogre runs), redacted by
+# captures (2026-11-27 Kyogre runs, 2026-11-29 Latios run), redacted by
 # dev/reader_fixtures/redact_frame.py to the action menu, its cursor and the
 # medicine prompt's boxes, probed by the daemon's probe_images on the whole
 # frame. Also fixtures/battle.shifted.probes.jsonl: every capture again with
