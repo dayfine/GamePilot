@@ -59,7 +59,8 @@ let result_of = function
   | Failed { at; reason; _ } -> Error (at, reason)
 
 (* A console idle before the attempt dims its screen, and a dimmed frame reads
-   as nothing: every attempt wakes it first, after the initial-screen check. *)
+   as nothing: a program's attempt wakes it first ([wake_screen]), after the
+   initial-screen check. *)
 let woken (attempt : attempt) : attempt =
  fun ~log ~picture ~reload report plan ->
   Switch.Stick_wake.run ();

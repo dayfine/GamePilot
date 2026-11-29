@@ -43,9 +43,9 @@ type program = {
           checkpoint without a reload). *)
   wake_screen : bool;
       (** Whether each attempt wakes the screen first ({!woken}). Every PLZA
-          game program does; pokemon_home.bank-plza does not: it starts on the
-          Switch's HOME menu as often as in the game, where the right stick
-          moves HOME's cursor, and its daemons' keep-awake is the B button. *)
+          game program does; pokemon_home.bank-plza does not: it may start on
+          the Switch's HOME menu, where no stick wake has been tried on the
+          console, and its daemons' keep-awake is the B button. *)
   attempt : attempt;
 }
 (** What a program's runs do. *)
