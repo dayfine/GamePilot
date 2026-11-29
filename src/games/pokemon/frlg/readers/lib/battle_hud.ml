@@ -18,12 +18,12 @@ type hp_thresholds = {
 type status_thresholds = {
   healthy_min_sum : float;
   healthy_max_chroma : float;
+  healthy_max_b_share : float;
   sleep_min_sum : float;
   sleep_max_sum : float;
   sleep_max_chroma : float;
   par_min_chroma : float;
-  par_min_r_share : float;
-  par_min_g_share : float;
+  par_max_rg_gap : float;
   par_max_b_share : float;
 }
 
@@ -62,18 +62,31 @@ let hp_thresh : hp_thresholds =
 (* On Switch 1080p, the 20x8 status probe (x 16..36, y 31..39) includes the
    grey SLP badge with white letters plus cream border (caught sum ~603.6,
    ch ~36.2; uncaught sum ~628.5, ch ~29.1), while Healthy reads sum ~650.5
-   for caught species and ~746.5 for uncaught species. *)
+   for caught species and ~746.5 for uncaught species. The cream is
+   yellowish (blue share 0.30 on mGBA, 0.317 on Switch's uncaught box), the
+   FRZ badge's mix bluish (0.349 on mGBA, sum 647 and chroma 24 like the cream
+   otherwise), so Healthy caps blue at their midpoint.
+
+   The yellow PAR badge fills the probe's right 16 columns (x 20..44 in
+   pokefirered), the box's cream its left 4: on mGBA it reads (224.7, 224.5,
+   132.1), red and green shares 0.387 each, blue 0.227, chroma 92.5
+   (fixtures/status.mgba.probes.jsonl, the badge drawn by
+   dev/reader_fixtures/frlg_status_badge.py). Yellow is red and green alike
+   with little blue: no other badge has both (PSN and BRN differ in red and
+   green by 0.07 and more, FRZ and SLP and the cream are 0.30 blue and more).
+   Shifted frames read chroma 80.6, blue 0.243 and red-green gap 0.021 at
+   worst (test_status_readers.ml). *)
 let status_thresh : status_thresholds =
   {
     healthy_min_sum = 640.;
     healthy_max_chroma = 65.;
+    healthy_max_b_share = 0.333;
     sleep_min_sum = 260.;
     sleep_max_sum = 638.;
     sleep_max_chroma = 42.;
-    par_min_chroma = 40.;
-    par_min_r_share = 0.38;
-    par_min_g_share = 0.34;
-    par_max_b_share = 0.25;
+    par_min_chroma = 60.;
+    par_max_rg_gap = 0.04;
+    par_max_b_share = 0.27;
   }
 
 let seg_id bar idx = Printf.sprintf "%s%d" bar.prefix idx
@@ -125,8 +138,7 @@ let player_hp_ratio m =
 let is_paralyzed (mean : Wire.rgb) ~avg_sum ~chroma =
   avg_sum > 0.
   && chroma >= status_thresh.par_min_chroma
-  && mean.r /. avg_sum >= status_thresh.par_min_r_share
-  && mean.g /. avg_sum >= status_thresh.par_min_g_share
+  && Float.abs (mean.r -. mean.g) /. avg_sum <= status_thresh.par_max_rg_gap
   && mean.b /. avg_sum <= status_thresh.par_max_b_share
 
 let classify_status_stats (s : Solid_color.stats) =
@@ -135,6 +147,7 @@ let classify_status_stats (s : Solid_color.stats) =
   if
     avg_sum >= status_thresh.healthy_min_sum
     && chroma <= status_thresh.healthy_max_chroma
+    && s.mean.b /. avg_sum <= status_thresh.healthy_max_b_share
   then Healthy
   else if
     avg_sum >= status_thresh.sleep_min_sum
