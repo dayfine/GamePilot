@@ -3,7 +3,7 @@ type kind = Run | Session
 type daemon = {
   pid : int;
   port : int;
-  watch_url : string option;
+  watch_port : int option;
   watch_token : string option;
   log_dir : string;
 }
@@ -40,7 +40,7 @@ let daemon_json (d : daemon) =
     [
       ("pid", `Int d.pid);
       ("port", `Int d.port);
-      ("watch_url", opt str d.watch_url);
+      ("watch_port", opt (fun p -> `Int p) d.watch_port);
       ("watch_token", opt str d.watch_token);
       ("log_dir", `String d.log_dir);
     ]
@@ -83,9 +83,13 @@ let daemon_of_json json =
   let* pid = int_field f "pid" in
   let* port = int_field f "port" in
   let* log_dir = string_field f "log_dir" in
-  let watch_url = optional_string f "watch_url" in
+  let watch_port =
+    match List.assoc_opt "watch_port" f with
+    | Some (`Int p) -> Some p
+    | _ -> None
+  in
   let watch_token = optional_string f "watch_token" in
-  Ok { pid; port; watch_url; watch_token; log_dir }
+  Ok { pid; port; watch_port; watch_token; log_dir }
 
 let holder_of_json json =
   let* f = assoc "claim" json in

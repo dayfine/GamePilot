@@ -11,7 +11,7 @@ type kind =
 type daemon = {
   pid : int;
   port : int;  (** the daemon's RPC port *)
-  watch_url : string option;
+  watch_port : int option;  (** its watch page's, on this machine *)
   watch_token : string option;  (** Stop's token, so any Stop can release *)
   log_dir : string;  (** the folder with the daemon's output and wire log *)
 }

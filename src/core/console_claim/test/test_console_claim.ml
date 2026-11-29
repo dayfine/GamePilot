@@ -13,7 +13,7 @@ module R = Claim_record
 type daemon = R.daemon = {
   pid : int;
   port : int;
-  watch_url : string option;
+  watch_port : int option;
   watch_token : string option;
   log_dir : string;
 }
@@ -115,7 +115,7 @@ let daemon : R.daemon =
   {
     pid = 42;
     port = 9000;
-    watch_url = Some "http://127.0.0.1:8080/";
+    watch_port = Some 8080;
     watch_token = Some "t";
     log_dir = "/runs/run-1";
   }
