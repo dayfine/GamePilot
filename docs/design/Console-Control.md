@@ -36,6 +36,24 @@ Settled with the user on 2026-11-28, in the order they depend on each other:
 10. **The browser test runs in CI**, on Ubuntu, for PRs that touch the control code.
 11. **Windows gets the core from the claim's first PR**; the login item and browser test come later.
 
+Settled on 2026-11-29:
+
+12. **Sessions record the wire log only** (no frames), in a session folder rotated daily; recording
+    can be turned on for a session by hand. Runs record as now.
+13. **Only Switch consoles idle in a session.** An mGBA console uses the claim the same way but sits
+    Free between runs.
+14. **A console can be reserved for an owner** (a person or an agent session): only that owner's runs
+    and `ctl` go through; anyone else is refused with the note.
+15. **A reservation can be overridden explicitly** (the hub asks to confirm; the CLI takes
+    `--override`), and the override is logged; the reservation stays.
+16. **The owner is `--owner`, else `GAMEPILOT_OWNER`, else the OS user**; the hub acts as the OS user.
+    Every run, stop, Off, reservation and override records it.
+17. **A game that declares no keep-awake gets the right-stick nudge** (up, then down), PLZA's key
+    today; FireRed declares B.
+18. **No daemon opens a console's hardware without its claim**, enforced by the type of
+    `Daemon_process.start`; every tool borrows the console as a run does.
+19. **Always-on sessions start on console A**, and reach B after about 3 days without surprises.
+
 ## The contract
 
 Every row is one action. A cell is how that entry point does it; "–" means it does not apply. The
@@ -50,6 +68,10 @@ contract.
 | Force a stuck run to end | **Stop Run** again | Ctrl-C again, `gamepilot stop RUN_ID --force` | **Stop Run** again |
 | Take a console out (Off, with a note) | **Turn Off** | `gamepilot console off --console ID [--note TEXT]` | **Turn Off** |
 | Put it back (a session starts) | **Turn On** | `gamepilot console on --console ID` | – |
+| Lend it to one owner | **Reserve** | `gamepilot console reserve --console ID --for OWNER [--note TEXT]` | – |
+| End the loan | **Release** | `gamepilot console release --console ID` | – |
+| Use a reserved console anyway | **Use anyway** (after a confirm) | `--override` on `run` / `ctl` | – |
+| Record a session's frames | toggle | `gamepilot console record on\|off --console ID` | toggle |
 | Keep-awake on or off, now | toggle | `gamepilot console keepawake on\|off --console ID` | toggle |
 | Keep-awake defaults | shown on the console card | the game's default, `keepawake` in `consoles.json`, `--keepawake SECONDS` per launch | – |
 | Drive by hand | the pad (`Control-UI.md` step 3, later) | `gamepilot ctl --console ID ...` | the pad (later) |
@@ -71,11 +93,19 @@ Who holds a console is its claim: a folder `$GAMEPILOT_RUNS/.consoles/<console i
 - `claim.lock`: locked by the holder process for as long as it holds the console, so a holder that
   died leaves a claim nobody holds (the lock frees itself), and `claim.json` is ignored;
 - `off.json`, when the console is Off: who turned it off, when, and the note;
+- `reserve.json`, when the console is reserved: for which owner, by whom, when, and the note;
+- `history.jsonl`: each change of holder, Off, reservation, override and stop, with the owner who
+  asked (below, "Owners");
 - `console.json`: what outlives holders: the game last run on it, and the keep-awake setting in
   force (below);
 - `stop`, `yield`: requests to the holder (below).
 
-A run or session takes the console's claim, and nothing else opens its serial port. A run given
+A run or session takes the console's claim, and nothing else opens its hardware: `Daemon_process.start`
+takes a held claim, a value only the claim library's take returns, so a new command cannot forget.
+Every command that opens a console's hardware borrows it as a run does (the session steps aside and
+comes back): runs, park and resume, FRLG's preflight and make-room, and bring-up, which moves onto
+`Daemon_process`. A daemon on a replay or a video needs no claim. Starting `gamepilot_daemon` by
+hand on a configured console is unsupported. A run given
 only `--serial` and `--capture` is matched to its console in `consoles.json`
 (`Console_config.match_by_switch_flags`); hardware that is not configured is claimed under a key
 made from its serial port.
@@ -83,7 +113,23 @@ made from its serial port.
 A run's ID stays its handle (`gamepilot stop RUN_ID`): `gamepilot` finds the console whose claim
 names it. Finished runs leave nothing in `.consoles/`: their record is the run folder, as today.
 
-Each change of state below is a line in the hub's history and in `gamepilot console status`.
+Each change of state below is a line in the claim's `history.jsonl`, shown by the hub and by
+`gamepilot console status`.
+
+### Owners
+
+Every action is done by an owner: `--owner NAME` on `run`, `stop`, `ctl` and `console ...`, else
+`GAMEPILOT_OWNER` (each agent session sets its own, such as `plza` or `bdsp`), else the OS user name.
+The hub acts as the OS user. The owner is recorded in the claim and its history, and in the run
+folder.
+
+### Reservations
+
+`console reserve --for OWNER` lends a console to one owner until `console release`. The session
+keeps the console awake as before; runs and `ctl` by that owner go through, anyone else's are refused
+with the reservation's note. `--override` on the CLI, or **Use anyway** on the hub after a confirm,
+goes through regardless; the override is a line in the history, and the reservation stays. Off and a
+reservation are separate: an Off console runs nothing, a reserved one runs its owner's work.
 
 ## Console states
 
@@ -181,10 +227,14 @@ reads asleep or HOME, it wakes the console and resumes the program's game (the p
 
 Keep-awake belongs to the console, not to one daemon (a run starts a daemon per checkpoint).
 
+Keep-awake exists because an idle Switch dims its screen, and a dimmed screen reads as nothing
+(`daemon/src/keep_awake.h`; console B, 2026-11-25).
+
 - **The game's default**: each game in the program registry declares a safe keep-awake (seconds and
-  key, or off). FireRed keeps B every 180 s; PLZA declares off or a key that changes nothing on its
-  screens (B backs out of its new-game menus). A session uses the default of the game last run on
-  the console (`console.json`); with no game yet, the Switch default (B, 180 s).
+  key, or off). FireRed declares B every 180 s; PLZA declares the right-stick nudge up then down
+  (`RStick`), moving its `--keepawake-key RStick` out of `plza/series/lib/checkpoint_series.ml`
+  (B backs out of its new-game menus, A answers). A game that declares nothing, and a console with
+  no game yet, get the right-stick nudge every 180 s.
 - **The console's override**: `keepawake` in `consoles.json` (seconds, 0 = off, and the key)
   replaces the game's default for that console.
 - **Per launch**: `--keepawake SECONDS` on `run`, and the same field in the hub's launch form,
@@ -210,10 +260,15 @@ Keep-awake belongs to the console, not to one daemon (a run starts a daemon per 
 
 ## Sessions and manual work
 
-- **Sessions start themselves.** The hub checks every few seconds and starts a detached session
-  (`gamepilot console watch` in the background) on any configured console that is Free; a run that
+- **Sessions start themselves** on Switch consoles (an mGBA console sits Free between runs). The
+  hub checks every few seconds and starts a detached session (`gamepilot console watch` in the
+  background) on any configured Switch console that is Free and not Off; a run that
   ends with no yielded session starts one before it exits. `console on` and **Turn On** start one
   at once (and clear Off).
+- **A session records its wire log only** (keep-awake presses, `ctl`, lease changes), in
+  `$GAMEPILOT_RUNS/sessions/<console>/<date>/`, a folder a day, pruned as run folders are. Frames
+  would cost about 150 MB an hour, all day. `console record on` (or the toggle) records frames until
+  turned off or the session ends.
 - **Off** (`console off`, **Turn Off** on the hub and the watch page) stops the session and writes
   `off.json` with who, when and the note. The hub and runs start nothing on an Off console, and a run
   there is refused: "console B is off (by …, at …): <note>". It survives reboots.
@@ -235,7 +290,10 @@ If the session process died while yielded, the run starts a new session as it en
 ## The watch page
 
 A live Switch run serves its watch page by default (`--no-watch` stays, since no control needs the
-page any more); so does a session. The page shows the claim from the hub: holder, keep-awake, and the
+page any more); so does a session. Both use the console's `watch_port` from `consoles.json` (as
+`run --console` does now, `Console_config.with_watch_port`), and the session and a run borrowing
+from it take turns on it, so a console's watch URL never changes; the page reconnects at each
+handover. The page shows the claim from the hub: holder, keep-awake, and the
 buttons that apply (**Stop Run** for a run, **Turn Off** for a session). Its controls need the page's
 token, as Stop does now: localhost only unless `--listen`.
 
@@ -290,13 +348,19 @@ the guide send people there first. It is never in the path, though:
 
 1. `File_io` (`src/base/repo_io`): library exceptions to `Result` in one place (from #389).
 2. Watch on by default for live Switch runs, `--no-watch` (from #389, with its tests).
-3. The claim, for runs: the library with Windows tests (lock, a dead holder), run IDs,
-   `gamepilot stop` with force, `--detach`, `console status`, the daemon's shutdown RPC, every Stop
-   releasing the buttons; the hub reads claims. (#389's `Watch_request`, `Daemon_process` stop and
+3. The claim, for runs: the library with Windows tests (lock, a dead holder), owners and the
+   claim's history, run IDs, `gamepilot stop` with force, `--detach`, `console status`, the
+   daemon's shutdown RPC, every Stop releasing the buttons; `Daemon_process.start` takes the claim,
+   and every command that starts a daemon on hardware borrows it (bring-up moves onto
+   `Daemon_process`); the hub reads claims. (#389's `Watch_request`, `Daemon_process` stop and
    `Live.with_run_stop` come along.)
-4. Sessions: `console on` / `off` with Off's note, the hub's restorer and Unavailable backoff,
-   borrowing, a run leaving a session behind.
-5. Keep-awake: the registry's game defaults, the `consoles.json` override, the setting in
+4. Sessions: `console on` / `off` with Off's note, `reserve` / `release` and `--override`, the
+   hub's restorer (console A only at first, through a temporary setting) and Unavailable backoff,
+   borrowing, a run leaving a session behind, sessions recording the wire log only. The agents'
+   rules (`.agents/`) move from notes and `--keepawake 0` to reserve and release in the same PR.
+   About 3 days later, a small PR turns the restorer on for console B and removes the setting.
+5. Keep-awake: the registry's game defaults (FireRed B, PLZA's `RStick` moved out of its series,
+   the right-stick nudge for the rest), the `consoles.json` override, the setting in
    `console.json`, the set-keep-awake RPC, the toggles and `console keepawake --console ID`.
 6. `ctl --console ID`, and the shared wake step.
 7. One hub: the C++ hub's listing, history, series and past-run pages move to the OCaml hub; the
@@ -307,7 +371,5 @@ Each PR updates the contract table in the guide for the rows it completes.
 
 ## Open questions
 
-1. **Each game's safe keep-awake**: which key (or off) for PLZA, BDSP and Sword/Shield, checked on
-   the console before step 5 declares them.
-2. **Stopping another holder's run**: anyone on the machine can stop any run today (localhost, the
-   page's token). Enough while one person drives, or should a stop name who asked, as Off does?
+1. **Each game's keep-awake**: BDSP, Sword/Shield and Octopath 0 get the right-stick nudge until
+   checked on the console; each declares its own once a run shows the nudge is harmless or not.
