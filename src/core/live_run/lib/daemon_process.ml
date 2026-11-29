@@ -30,6 +30,9 @@ let claimed held backend = { backend; held = Some held }
 let dry_run frames = { backend = Switch { serial = None; frames }; held = None }
 let target_backend t = t.backend
 
+let stop_asked t =
+  Option.fold ~none:false ~some:Console_claim.Claim.stop_requested t.held
+
 (* rw-r--r--: the daemon's output file. *)
 let out_perm = 0o644
 
