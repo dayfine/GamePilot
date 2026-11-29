@@ -17,16 +17,19 @@ let holding species =
 
 (* Feeds the looks in order; the presses, one per look, and the species
    withdrawn. *)
-let presses looks () =
+let presses_from start looks () =
   let t, out =
     List.fold_left
       (fun (t, out) l ->
         let t, p = P.next t l in
         (t, Pc_deposit_steps.press_to_string p :: out))
-      (P.start, []) looks
+      (start, []) looks
   in
   String.concat " " (List.rev out)
   ^ Option.fold ~none:"" ~some:(fun s -> " | " ^ s) (P.withdrawn t)
+
+let presses looks = presses_from P.start looks
+let presses_for species looks = presses_from (P.start_for_species species) looks
 
 let to_box =
   [
@@ -140,6 +143,22 @@ let cases =
          @ take "pidgey" @ out))
       "A wait A wait A wait wait wait RIGHT A A wait wait B B wait B B wait \
        done | pidgey";
+    case "a species asked for: others passed, the first of it taken"
+      (presses_for "Ekans"
+         (to_box @ [ occupied "eevee"; occupied "psyduck" ] @ take "ekans" @ out))
+      "A wait A wait A wait wait RIGHT RIGHT A A wait wait B B wait B B wait \
+       done | ekans";
+    case "a species asked for and not in the box: fail at the last slot"
+      (fun () ->
+        let r =
+          presses_for "ekans"
+            (to_box @ List.init P.box_slots (fun _ -> occupied "eevee"))
+            ()
+        in
+        String.sub r
+          (String.rindex r ':' + 2)
+          (String.length r - String.rindex r ':' - 2))
+      "no ekans holding nothing in the box the PC opened on";
     case "a message while opening: wait at the first look, B at the second"
       (presses [ look Overworld; look Text; look Text; look Text ])
       "A wait B wait";

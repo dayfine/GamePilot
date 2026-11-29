@@ -61,10 +61,13 @@ let rec run ~log steps left =
         Pc_deposit.press p;
         run ~log steps (left - 1)
 
-let withdraw ~log =
+let withdraw ~log ?species () =
+  let start =
+    Option.fold ~none:Steps.start ~some:Steps.start_for_species species
+  in
   let species =
     Effects.with_probes (Pc_screen.probes @ Pc_box_screen.probes) (fun () ->
-        run ~log Steps.start Steps.max_looks)
+        run ~log start Steps.max_looks)
   in
   log ("PC: withdrew " ^ species ^ ".");
   species

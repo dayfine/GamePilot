@@ -115,6 +115,12 @@ let decoding =
     case "pc_deposit: species"
       (decode "pc_deposit" {|{"species": ["eevee", "magikarp"]}|})
       "deposit eevee, magikarp at the PC";
+    case "pc_withdraw: no args"
+      (decode "pc_withdraw" {|{}|})
+      "withdraw the first Pokemon in the box at the PC";
+    case "pc_withdraw: a species"
+      (decode "pc_withdraw" {|{"species": "ekans"}|})
+      "withdraw the first ekans in the box at the PC";
     case "pc_deposit: the member holding no Mail"
       (decode "pc_deposit" {|{"member": "holding_no_mail"}|})
       "deposit the member holding no Mail at the PC";
