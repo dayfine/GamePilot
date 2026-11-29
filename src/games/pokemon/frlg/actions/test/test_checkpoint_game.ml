@@ -48,7 +48,7 @@ let react screen (p : S.press) =
     S.show screen ~at_ms:(p.at_ms + 200) S.Dialog;
     S.show screen ~at_ms:(p.at_ms + 1200) S.Overworld)
 
-let config ~world ~party : Checkpoint_game.config =
+let config ?console_id ~world ~party () : Checkpoint_game.config =
   {
     world;
     gait = Walking;
@@ -61,13 +61,14 @@ let config ~world ~party : Checkpoint_game.config =
     program_options = Run_options.none;
     default_frame_model = Wild_rng_plan.default_frame_model;
     rng_reset_mode = Rng_reset.Mgba;
+    console_id;
     log = ignore;
   }
 
 let run ?(world = Frlg_world.pallet) ?(react = react) ?(checkpoint = checkpoint)
-    ?(party = []) start () =
+    ?(party = []) ?console_id start () =
   let screen = S.create ~react () in
-  let t = Checkpoint_game.create (config ~world ~party) ~start in
+  let t = Checkpoint_game.create (config ?console_id ~world ~party ()) ~start in
   let result =
     S.run screen (fun () ->
         Pokemon_engine.Runner.run (Checkpoint_game.game t) checkpoint)
@@ -96,6 +97,24 @@ let swap_event species : Pokemon_engine.Plan.event =
        (Named_action [ ("species", `String species); ("target_slot", `Int 1) ]))
     with
     way = Some "party_swap";
+  }
+
+(* A static RNG on the Switch's frame model: its calibration is the run's
+   console's. *)
+let switch_static_rng : Pokemon_engine.Plan.event =
+  {
+    (event "rng"
+       (Named_action
+          [
+            ("species", `String "zapdos");
+            ("seeds", `String "rng_seeds_mgba_sevii_save.json");
+            ("advances", `List [ `Int 900; `Int 4000 ]);
+            ("tid", `Int 1);
+            ("sid", `Int 2);
+            ("frame_model", `String "switch");
+          ]))
+    with
+    way = Some "static_rng";
   }
 
 let swap_checkpoint species =
@@ -188,7 +207,7 @@ let step_checkpoint direction =
 let cut_with args =
   let t =
     Checkpoint_state.create
-      (config ~world:Frlg_world.pallet ~party:[])
+      (config ~world:Frlg_world.pallet ~party:[] ())
       ~start:(Some below_tree)
   in
   let _, cut = Checkpoint_trees.cutting t ("cut_tree", fun _ _ -> Ok ()) in
@@ -244,6 +263,12 @@ let () =
       case "no position to walk from" (run None)
         "test event 1 (out): position_unknown: no position to walk from; at \
          unknown; ";
+      case "a Switch RNG action with no console fails, nothing pressed"
+        (run
+           ~checkpoint:{ checkpoint with events = [ switch_static_rng ] }
+           (Some house))
+        ("test event 1 (rng): no_console: " ^ Checkpoint_rng_actions.no_console
+       ^ "; at PalletTown_PlayersHouse_1F (4, 6); ");
       case "a party swap of a species the party lacks presses nothing"
         (run ~checkpoint:(swap_checkpoint "mr-mime") (Some house))
         "test event 1 (swap): not_in_party: mr-mime is not in the party (); at \

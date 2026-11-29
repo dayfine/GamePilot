@@ -15,6 +15,7 @@ type config = {
   program_options : Run_options.t;
   default_frame_model : string;
   rng_reset_mode : Rng_reset.mode;
+  console_id : string option;
   log : string -> unit;
 }
 (** {!Checkpoint_game.config}, whose fields are documented there. *)

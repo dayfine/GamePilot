@@ -22,6 +22,11 @@ let place consoles (backend : Daemon_process.backend) =
   | None, Mgba { port } -> Console ("mgba-" ^ string_of_int port)
   | None, Switch { serial = None; frames } -> Dry_run frames
 
+let console_id consoles backend =
+  Option.map
+    (fun (c : Console_config.console) -> c.id)
+    (configured consoles backend)
+
 let key consoles backend =
   match place consoles backend with Console k -> Some k | Dry_run _ -> None
 

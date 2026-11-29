@@ -5,4 +5,5 @@
   gamepilot.wire
   gamepilot.effects
   gamepilot.strings
+  gamepilot.png_encoding
   gamepilot.frlg_readers))

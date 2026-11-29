@@ -111,6 +111,7 @@ let make_fake_steps ~readings ~resets ~captured_delay_ms () : WF.game_steps =
     log = (fun _ -> ());
     show_counters = (fun _ -> ());
     freeze_player = (fun () -> ());
+    ready_eye = (fun _ -> Ok ());
     recover_pedestal_seed = (fun ~timeout_s:_ -> Ok dummy_seed);
     enter_chamber = (fun () -> Ok ());
     reidentify_in_chamber = (fun ~base_state:_ -> Ok dummy_anchor);
@@ -415,7 +416,44 @@ let test_chamber_eye_boxes () =
   check_eq "standing encounters use the default search box" ~expected:pedestal
     ~actual:(chamber "dialga")
 
+(* No eye template, at the pedestal or in the chamber: the hunt stops at once,
+   with no soft reset and no seed search or trigger after it. *)
+let test_eye_cut_failure_stops place =
+  let resets = ref 0 and searched = ref 0 and triggered = ref 0 in
+  let delay = ref None in
+  let opts = { (default_opts ()) with max_attempts = 5 } in
+  let base =
+    make_fake_steps ~readings:[ shiny_reading ] ~resets ~captured_delay_ms:delay
+      ()
+  in
+  let steps =
+    {
+      base with
+      ready_eye =
+        (fun p -> if p = place then Error "saw 0 blink(s), need 2" else Ok ());
+      reidentify_in_chamber =
+        (fun ~base_state:_ ->
+          incr searched;
+          Ok dummy_anchor);
+      trigger_encounter =
+        (fun ~on_phase:_ _ _ ->
+          incr triggered;
+          Ok (dummy_trigger_outcome ~shiny:E.Star));
+    }
+  in
+  (match WF.run ~steps opts with
+  | WF.Exhausted { attempts = 1; last_reason } ->
+      check_eq "stop names the cut" ~expected:true
+        ~actual:(string_contains ~sub:"saw 0 blink" last_reason)
+  | _ -> fail "expected a failed eye cut to stop on attempt 1");
+  check_eq "no soft reset after a failed cut" ~expected:0 ~actual:!resets;
+  check_eq "no re-identification after a failed cut" ~expected:0
+    ~actual:!searched;
+  check_eq "no trigger after a failed cut" ~expected:0 ~actual:!triggered
+
 let () =
+  test_eye_cut_failure_stops WF.Pedestal;
+  test_eye_cut_failure_stops WF.Chamber;
   test_chamber_eye_boxes ();
   test_shiny_hit_attempt_one ();
   test_standing_at_encounter_skips_chamber ();

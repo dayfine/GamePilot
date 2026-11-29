@@ -24,6 +24,6 @@ let score m id =
   | Some (Wire.Template_match { score; x; _ }) -> Some (score, x *. frame_width)
   | Some
       ( Wire.Color_stats _ | Wire.Template_ncc _ | Wire.Color_count _
-      | Wire.Line_shares _ | Wire.Find _ | Wire.Other _ )
+      | Wire.Line_shares _ | Wire.Find _ | Wire.Gray_pixels _ | Wire.Other _ )
   | None ->
       None

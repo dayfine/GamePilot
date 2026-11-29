@@ -1,0 +1,3 @@
+(library
+ (name png_encoding)
+ (public_name gamepilot.png_encoding))

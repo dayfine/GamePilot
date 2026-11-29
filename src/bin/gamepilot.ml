@@ -45,13 +45,17 @@ let run_registered id flags =
   Result.bind (Programs_command.plan_dir id) (fun dir ->
       Checkpoint_families.main dir flags)
 
-(* gamepilot run: what [args] name, expanding [--console ID] if given. *)
+(* gamepilot run: what [args] name, expanding [--console ID] if given into the
+   console's backend flags. One plan (--plan) attaches to a running daemon, so
+   its --console only names the console (its Switch RNG calibration's key). *)
 let run (args : Run_args.t) =
-  Result.bind (Console_config.expand_console_flag args.flags) (fun flags ->
-      match args.target with
-      | Program id -> run_registered id flags
-      | Plan_folder dir -> Checkpoint_families.main dir flags
-      | Plan plan -> Checkpoint_families.checkpoint plan flags)
+  let expanded f =
+    Result.bind (Console_config.expand_console_flag args.flags) f
+  in
+  match args.target with
+  | Program id -> expanded (run_registered id)
+  | Plan_folder dir -> expanded (Checkpoint_families.main dir)
+  | Plan plan -> Checkpoint_families.checkpoint plan args.flags
 
 (* gamepilot checkpoints and gamepilot checkpoint: their gamepilot run form on
    stderr, then that run. *)

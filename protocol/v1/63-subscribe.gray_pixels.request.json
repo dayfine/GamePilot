@@ -1,0 +1,20 @@
+{
+  "jsonrpc": "2.0",
+  "id": 61,
+  "method": "subscribe",
+  "params": {
+    "probes": [
+      {
+        "id": "eye.capture",
+        "kind": "core.gray_pixels@1",
+        "box": {
+          "x": 0.48,
+          "y": 0.66,
+          "w": 0.05,
+          "h": 0.08
+        },
+        "delivery": "every"
+      }
+    ]
+  }
+}

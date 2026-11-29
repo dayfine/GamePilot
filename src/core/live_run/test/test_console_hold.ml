@@ -57,6 +57,19 @@ let test_unconfigured_mgba _ =
 let test_dry_run_key _ =
   assert_that (Console_hold.key consoles (switch None)) is_none
 
+let test_console_id_configured _ =
+  assert_that
+    (Console_hold.console_id consoles (switch (Some "/dev/cu.board-a")))
+    (is_some_and (equal_to "console-a"))
+
+let test_console_id_unconfigured _ =
+  assert_that
+    (Console_hold.console_id consoles (switch (Some "/dev/cu.board-b")))
+    is_none
+
+let test_console_id_dry_run _ =
+  assert_that (Console_hold.console_id consoles (switch None)) is_none
+
 let hold root backend body =
   Console_hold.with_target ~root ~consoles backend ~kind:R.Run ~id:"run-1"
     ~busy:(fun e -> failwith ("busy: " ^ e))
@@ -137,6 +150,10 @@ let () =
            "a configured mGBA is its console's ID" >:: test_configured_mgba;
            "an unconfigured mGBA is mgba-<port>" >:: test_unconfigured_mgba;
            "a dry run has no key" >:: test_dry_run_key;
+           "a configured board is its console" >:: test_console_id_configured;
+           "an unconfigured board is no console"
+           >:: test_console_id_unconfigured;
+           "a dry run drives no console" >:: test_console_id_dry_run;
            "the claim is held during the body" >:: test_held_during_body;
            "the claim is released after" >:: test_released_after;
            "the target drives the backend given" >:: test_target_backend;

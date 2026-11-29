@@ -105,8 +105,10 @@ manually.
 
 - Detection during battle is visual-only (intro timing without audio), so a false positive is
   caught by the Summary shiny-star check before saving.
-- On Switch, console boot and in-game timing offsets depend on your console's calibration entry;
-  run calibration if attempts consistently miss the target seed or advance.
+- On Switch, console boot and in-game timing offsets depend on your console's calibration entry,
+  the one of the console the run drives (`--console ID`); a run whose console is not configured
+  is refused before any button. Run calibration if attempts consistently miss the target seed or
+  advance.
 - Plan-level parameters (`species`, `attempts`, `catch_mode`, `boot_offset_ms`, `ingame_offset`,
   `visual_shiny_check`) are configured in `01-static-rng.plan.json`; `--options` currently
   overrides `ball`, `balls`, `tid`, and `sid`.

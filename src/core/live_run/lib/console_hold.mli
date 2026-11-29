@@ -9,6 +9,12 @@ val key : Console_config.t -> Daemon_process.backend -> string option
     unconfigured board, ["mgba-<port>"] for an unconfigured mGBA; [None] for a
     dry run. *)
 
+val console_id : Console_config.t -> Daemon_process.backend -> string option
+(** The ID of the configured console the backend drives, the one whose claim
+    {!key} names: the console with the same controller serial port (or mGBA
+    port). [None] for an unconfigured board or a dry run: no
+    [GAMEPILOT_CONSOLE_ID] fallback. *)
+
 val run_id : string -> string
 (** A run's ID: [$GAMEPILOT_RUN_ID] when set (a detached run, its ID chosen by
     the command that started it), else the label and the local time,

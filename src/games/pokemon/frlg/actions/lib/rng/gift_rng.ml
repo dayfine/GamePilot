@@ -178,8 +178,8 @@ let next_gift_target ~attempt ~current_plan ~current_target =
   incr attempt;
   if !attempt = 1 then Ok !current_target else target !current_plan
 
-let calibrate_miss ~log ~label ~is_switch ~current_plan ~prev_seed_delta
-    ~(tgt : R.Gift_target.t) obs =
+let calibrate_miss ~log ~label ~is_switch ?persistence ~current_plan
+    ~prev_seed_delta ~(tgt : R.Gift_target.t) obs =
   let p = !current_plan in
   let target : Rng_miss_calibration.target =
     {
@@ -190,9 +190,7 @@ let calibrate_miss ~log ~label ~is_switch ~current_plan ~prev_seed_delta
       advance = tgt.advance;
     }
   in
-  let persistence =
-    if is_switch then Some Rng_miss_calibration.{ path = None } else None
-  in
+  let persistence = if is_switch then persistence else None in
   match
     Rng_miss_calibration.report_and_calibrate ~log ~label ~species:p.species
       ~encounter:Method1 ~target ?persistence
@@ -206,8 +204,8 @@ let calibrate_miss ~log ~label ~is_switch ~current_plan ~prev_seed_delta
         apply_timing_delta ~boot_delta_ms:d.boot_delta_ms
           ~ingame_delta:d.ingame_delta p
 
-let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (initial_plan : plan)
-    initial_target =
+let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
+    (initial_plan : plan) initial_target =
   let current_plan = ref initial_plan in
   let current_target = ref initial_target in
   let prev_seed_delta = ref None in
@@ -230,8 +228,8 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (initial_plan : plan)
     | `Shiny -> true
     | `Not_shiny None -> false
     | `Not_shiny (Some miss) ->
-        calibrate_miss ~log ~label:(label ()) ~is_switch ~current_plan
-          ~prev_seed_delta ~tgt:!current_target miss.observation;
+        calibrate_miss ~log ~label:(label ()) ~is_switch ?persistence
+          ~current_plan ~prev_seed_delta ~tgt:!current_target miss.observation;
         false
   in
   { claim_prize; shiny_at; log; show_counters = Watch_report.counters }

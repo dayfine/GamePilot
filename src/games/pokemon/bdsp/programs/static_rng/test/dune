@@ -1,7 +1,11 @@
 (tests
- (names test_static_rng)
+ (names test_static_rng test_eye_template_capture)
  (libraries
+  ounit2
+  matchers
   gamepilot.wire
+  gamepilot.effects
+  gamepilot.switch
   gamepilot.run_options
   gamepilot.bdsp_rng
   gamepilot.bdsp_blink_rng

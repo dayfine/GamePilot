@@ -360,7 +360,7 @@ let test_method1_rolling_miss_calibration () =
           delay_ms = tgt.table_delay_ms;
           advance = tgt.advance;
         }
-      ~persistence:{ path = Some cal_path }
+      ~persistence:{ path = Some cal_path; console_id = "console-b" }
       (Rolling
          {
            calibrator = Frlg_rng.Rolling_calibrator.empty;
@@ -378,8 +378,15 @@ let test_method1_rolling_miss_calibration () =
   let persisted =
     Option.get
       (Result.get_ok
-         (Frlg_rng.Switch_rng_calibration.load_console ~path:cal_path ()))
+         (Frlg_rng.Switch_rng_calibration.load_console ~path:cal_path
+            ~console_id:"console-b" ()))
   in
+  check_eq
+    ~show:(fun o -> if o = None then "None" else "Some _")
+    "another console's entry untouched" None
+    (Result.get_ok
+       (Frlg_rng.Switch_rng_calibration.load_console ~path:cal_path
+          ~console_id:"console-a" ()));
   check_eq ~show:string_of_int "persisted boot_offset_ms" expected_boot
     persisted.boot_offset_ms;
   check_eq ~show:string_of_int "persisted ingame_offset" (-15)
