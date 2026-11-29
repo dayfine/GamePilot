@@ -14,6 +14,7 @@ type turn_effect =
   | Aqua_ring
   | Sleep
   | Wake
+  | Paralyze
   | Player_hp of int
   | Faint
   | Caught
@@ -41,6 +42,7 @@ type t = {
   moves : int array;
   mutable foe_hp : int;
   mutable sleeping : bool;
+  mutable paralyzed : bool;
   mutable aqua_ring : bool;
   mutable ball : int;
   mutable fade_started : float;
@@ -66,6 +68,7 @@ let open_battle ?(lead = 1) ~row turns =
     moves = Array.make 6 1;
     foe_hp = max_foe_hp;
     sleeping = false;
+    paralyzed = false;
     aqua_ring = false;
     ball = 0;
     fade_started = 0.;
@@ -84,10 +87,12 @@ let apply state = function
   | Foe_hp hp -> state.foe_hp <- hp
   | Rest ->
       state.foe_hp <- max_foe_hp;
-      state.sleeping <- true
+      state.sleeping <- true;
+      state.paralyzed <- false
   | Aqua_ring -> state.aqua_ring <- true
   | Sleep -> state.sleeping <- true
   | Wake -> state.sleeping <- false
+  | Paralyze -> state.paralyzed <- true
   | Player_hp hp -> state.hp.(active state - 1) <- hp
   | Faint ->
       state.hp.(active state - 1) <- 0;
@@ -190,14 +195,19 @@ let action_menu state row =
           [ "l"; "r" ])
       [ 0; 1; 2; 3 ]
   in
-  let sleep =
+  (* Both pill probes read the one box: the Sleep pill's blue, the drawn
+     Paralysis pill's yellow (readers/test/images/status/) or the plate's
+     white. *)
+  let pill =
     if state.sleeping then color (121., 174., 225.) (12., 12., 12.)
+    else if state.paralyzed then color (213., 187., 28.) (60., 50., 20.)
     else color (245., 245., 245.) (3., 3., 3.)
   in
   [
     ("bdsp_battle_menu_fight", color (217., 92., 91.) (20., 20., 20.));
     ("bdsp_battle_menu_run", color (76., 144., 180.) (20., 20., 20.));
-    ("bdsp_foe_slp", sleep);
+    ("bdsp_foe_slp", pill);
+    ("bdsp_foe_par", pill);
   ]
   @ hp "bdsp_foe_hp_"
       (((state.foe_hp * hp_samples) + max_foe_hp - 1) / max_foe_hp)

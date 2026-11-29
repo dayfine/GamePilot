@@ -64,6 +64,37 @@ let sleep_badge : color_target =
     max_rgb_sum = 620.;
   }
 
+(* The Paralysis pill sits where the Sleep pill does, in place of the foe's
+   level (BDSP cross-fades the level and the pill). No console capture of it
+   exists yet. Its colour comes from the badge art (Bulbapedia's
+   ParalysisIC_BDSP.png: a yellow pill, (255, 207, 0) to (255, 187, 0), with
+   a dark bolt and text) taken through console A's capture card as the Sleep
+   pill is: ASLEEP's art fill (134, 196, 255) reads (146, 209, 255) in the
+   2026-11-29 Latios capture, red and green about 8% up, blue clipped.
+   dev/reader_fixtures/bdsp_status_badge.py recolours that real Sleep pill
+   with the Paralysis fill so taken, (255, 221, 0)
+   (test/images/status/foe-par-latios.png); the box reads (213, 187, 28), the
+   shares below.
+
+   Headroom, as share distance (test_status_captures, through the daemon's
+   probe_images, every shift of shift_frame.py): the drawn pill 0.031 or
+   less, the real Sleep pill 0.433 or more, the healthy plate's white 0.316 or
+   more. The art's own deeper yellow, unscaled, would read about 0.09 off.
+   0.15 holds both and stays under half the nearest other.
+   TODO(test): a console capture of a paralysed foe, since the pill here is
+   drawn. *)
+let paralysis_badge : color_target =
+  {
+    id = "bdsp_foe_par";
+    box = sleep_badge.box;
+    r_share = 0.498;
+    g_share = 0.436;
+    b_share = 0.066;
+    max_dist = 0.15;
+    min_rgb_sum = 300.;
+    max_rgb_sum = 620.;
+  }
+
 let fswitch_top_id = "bdsp_fswitch_top"
 let fswitch_bot_id = "bdsp_fswitch_bot"
 let fswitch_left_id = "bdsp_fswitch_l"
@@ -110,12 +141,14 @@ let probes ~picture =
       (fun (id, box) -> color_probe ~picture ~id box)
       fswitch_boxes
   in
-  let sleep =
-    Option.to_list (color_probe ~picture ~id:sleep_badge.id sleep_badge.box)
+  let badges =
+    List.filter_map
+      (fun (t : color_target) -> color_probe ~picture ~id:t.id t.box)
+      [ sleep_badge; paralysis_badge ]
   in
   bar_probes ~picture foe_bar
   @ bar_probes ~picture player_bar
-  @ sleep @ fswitch_probes
+  @ badges @ fswitch_probes
 
 let action_rows = [ 0; 1; 2; 3 ]
 let cursor_top = 0.575
@@ -244,6 +277,7 @@ let matches_target_opt m (t : color_target) =
         Some (sqrt ((dr *. dr) +. (dg *. dg) +. (db *. db)) <= t.max_dist)
 
 let foe_asleep m = matches_target_opt m sleep_badge
+let foe_paralyzed m = matches_target_opt m paralysis_badge
 
 let is_white m id =
   match SC.stats m id with Some s -> SC.is_white s | None -> false

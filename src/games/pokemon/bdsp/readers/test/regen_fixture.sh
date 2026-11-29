@@ -7,6 +7,11 @@
 # its colors shifted as another capture card might show them, by
 # dev/reader_fixtures/shift_frame.py (brightness times 0.9 and 1.1, one channel
 # plus or minus 12, 10% toward mid-grey), named <shift>/<image>.
+# Likewise fixtures/status.probes.jsonl and status.shifted.probes.jsonl from
+# images/status/: the foe's status pill box only, redacted the same way (a
+# 2026-11-29 Latios capture asleep, a 2026-11-27 Groudon capture healthy, and
+# the Latios capture's pill recoloured as Paralysis by
+# dev/reader_fixtures/bdsp_status_badge.py).
 # shift_frame.py needs Pillow ($SHIFT_PYTHON, default python3; e.g.
 # "uv run --with pillow python3").
 #
@@ -29,3 +34,8 @@ spec=$work/spec.json
 (cd "$HERE/images/battle" && $SHIFT_PYTHON "$SHIFT_FRAME" "$work/shifted" ./*.png)
 (cd "$work/shifted" && "$PROBE_IMAGES" --spec "$spec" --viewport native ./*/*.png) \
     >"$HERE/fixtures/battle.shifted.probes.jsonl"
+(cd "$HERE/images/status" && "$PROBE_IMAGES" --spec "$spec" --viewport native ./*.png) \
+    >"$HERE/fixtures/status.probes.jsonl"
+(cd "$HERE/images/status" && $SHIFT_PYTHON "$SHIFT_FRAME" "$work/status-shifted" ./*.png)
+(cd "$work/status-shifted" && "$PROBE_IMAGES" --spec "$spec" --viewport native ./*/*.png) \
+    >"$HERE/fixtures/status.shifted.probes.jsonl"
