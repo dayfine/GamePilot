@@ -24,22 +24,27 @@ let states =
 
 let state_of_string what s =
   match List.assoc_opt s states with
-  | Some state -> state
-  | None -> fail "%s.state: unknown state %S" what s
+  | Some state -> Ok state
+  | None -> error "%s.state: unknown state %S" what s
 
 let string_of_state state = fst (List.find (fun (_, st) -> st = state) states)
 let what = "watch.plan.params"
-let int_opt what name j = Option.map (to_int what) (field_opt what name j)
 
+let int_opt what name j =
+  let* v = field_opt what name j in
+  map_option (to_int what) v
+
+(* Each decoder reads the last field first, as the record expression it
+   replaces did, so the first error is the same. *)
 let event_of_json j =
   let what = what ^ ".events" in
-  {
-    id = string_field what "id" j;
-    state = state_of_string what (string_field what "state" j);
-    detail = string_field what "detail" j;
-    started_ms = int_opt what "started_ms" j;
-    ended_ms = int_opt what "ended_ms" j;
-  }
+  let* ended_ms = int_opt what "ended_ms" j in
+  let* started_ms = int_opt what "started_ms" j in
+  let* detail = string_field what "detail" j in
+  let* state = string_field what "state" j in
+  let* state = state_of_string what state in
+  let+ id = string_field what "id" j in
+  { id; state; detail; started_ms; ended_ms }
 
 (* The times only once they are known. *)
 let json_of_event { id; state; detail; started_ms; ended_ms } =
@@ -54,10 +59,10 @@ let json_of_event { id; state; detail; started_ms; ended_ms } =
         [ time "started_ms" started_ms; time "ended_ms" ended_ms ])
 
 let plan_of_json j =
-  {
-    checkpoint = string_field what "checkpoint" j;
-    events = List.map event_of_json (list_field what "events" j);
-  }
+  let* events = list_field what "events" j in
+  let* events = map_list event_of_json events in
+  let+ checkpoint = string_field what "checkpoint" j in
+  { checkpoint; events }
 
 let json_of_plan { checkpoint; events } =
   `Assoc
@@ -105,11 +110,10 @@ let counter ?until_ms label value = { label; value; until_ms }
 
 let counter_of_json j =
   let what = "watch.counters.params.items" in
-  {
-    label = string_field what "label" j;
-    value = string_field what "value" j;
-    until_ms = int_opt what "until_ms" j;
-  }
+  let* until_ms = int_opt what "until_ms" j in
+  let* value = string_field what "value" j in
+  let+ label = string_field what "label" j in
+  { label; value; until_ms }
 
 let json_of_counter { label; value; until_ms } =
   let fields = [ ("label", `String label); ("value", `String value) ] in
@@ -119,7 +123,8 @@ let json_of_counter { label; value; until_ms } =
   `Assoc (fields @ extra)
 
 let counters_of_json j =
-  List.map counter_of_json (list_field "watch.counters.params" "items" j)
+  let* items = list_field "watch.counters.params" "items" j in
+  map_list counter_of_json items
 
 let json_of_counters items =
   `Assoc [ ("items", `List (List.map json_of_counter items)) ]

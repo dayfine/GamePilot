@@ -13,7 +13,7 @@ type t = {
   series : series;
   watched : Series_watch.t; (* The series on the watch page as one run. *)
   daemon : string;
-  backend : Daemon_process.backend;
+  target : Daemon_process.target;
   flags : string list;
   port : int;
   watch : Daemon_process.watch option;
@@ -21,19 +21,20 @@ type t = {
       (* The ports the last daemon bound (program, page). *)
 }
 
-let create ~daemon ~backend ~flags ~port ~watch series =
+let create ~daemon ~target ~flags ~port ~watch series =
   let watched =
     Series_watch.start watch series.info ~mode:series.mode series.checkpoints
   in
-  { series; watched; daemon; backend; flags; port; watch; bound = ref None }
+  { series; watched; daemon; target; flags; port; watch; bound = ref None }
 
-let create_for_runs ~daemon ~runs_dir ~backend ~viewport ?(program_flags = [])
+let create_for_runs ~daemon ~runs_dir ~target ~viewport ?(program_flags = [])
     ~daemon_flags ~port ~watch series =
   let flags =
-    Daemon_process.viewport_args backend viewport @ program_flags @ daemon_flags
+    Daemon_process.viewport_args (Daemon_process.target_backend target) viewport
+    @ program_flags @ daemon_flags
   in
   let watch = Watch_hub.for_runs_dir ~daemon ~runs_dir watch in
-  create ~daemon ~backend ~flags ~port ~watch series
+  create ~daemon ~target ~flags ~port ~watch series
 
 let run_name ?(unit_name = "run") ?attempts ~id ~n ~attempt () =
   let base = Printf.sprintf "%s %s %d" id unit_name n in
@@ -55,7 +56,7 @@ let format_ending ~name ?(suffix = "") = function
 let series t = t.series
 
 let start t record ~checkpoint (port, watch) =
-  Daemon_process.start ?watch ~flags:t.flags ~daemon:t.daemon ~backend:t.backend
+  Daemon_process.start ?watch ~flags:t.flags ~daemon:t.daemon ~target:t.target
     ~port
     ~wire_log:(Run_record.path record "wire.jsonl")
     ~out_file:(Run_record.path record "daemon.out")
@@ -88,12 +89,19 @@ let announce t (daemon : Daemon_process.t) =
   | _ -> ());
   t.bound := bound
 
+(* A stop asked while no daemon ran (between checkpoints, or with no watch
+   page to tell the program): no next daemon, and the series ends. *)
+let stopped : Daemon_run.failed =
+  { at = "stop"; reason = "stopped (gamepilot stop)"; repeats = true }
+
 let with_daemon t ~failed (run : Run_record.run) ~n body =
   Series_watch.run_started t.watched run ~n;
-  Daemon_run.with_daemon ~failed
-    (start_sticky t run.record ~checkpoint:run.checkpoint) (fun daemon ->
-      announce t daemon;
-      body daemon)
+  if Daemon_process.stop_asked t.target then failed stopped
+  else
+    Daemon_run.with_daemon ~failed
+      (start_sticky t run.record ~checkpoint:run.checkpoint) (fun daemon ->
+        announce t daemon;
+        body daemon)
 
 let finish t ~runs_dir run ~summary ending =
   Daemon_run.finish ~runs_dir run ~summary ending;
@@ -145,7 +153,7 @@ let run_ephemeral_session t ~checkpoint body =
   let started =
     Daemon_process.start
       ~flags:(t.flags @ [ "--no-record" ])
-      ~daemon:t.daemon ~backend:t.backend ~port:0 ~wire_log:(file ".wire.jsonl")
+      ~daemon:t.daemon ~target:t.target ~port:0 ~wire_log:(file ".wire.jsonl")
       ~out_file:(file ".daemon.out") ~checkpoint ()
   in
   Daemon_run.with_daemon ~failed started (fun daemon ->
@@ -166,7 +174,8 @@ let close_game_now t ?tile () =
       false
 
 let close_game_after_pass t ~close_game ?tile ~passed () =
-  match close_game_action ~close_game ~backend:t.backend ~passed with
+  let backend = Daemon_process.target_backend t.target in
+  match close_game_action ~close_game ~backend ~passed with
   | Close_game -> close_game_now t ?tile ()
   | Skip_failed_run ->
       print_endline

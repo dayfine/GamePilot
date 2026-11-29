@@ -3,6 +3,10 @@
 let expect name ok =
   if ok then Printf.printf "ok %s\n" name else failwith ("FAILED " ^ name)
 
+(* The log of these lines; a bad line fails the test. *)
+let log_of_lines lines =
+  match Replay.log_of_lines lines with Ok log -> log | Error e -> failwith e
+
 let hello =
   [
     {|{"dir":"in","t_ms":0,"msg":{"jsonrpc":"2.0","id":1,"method":"hello","params":{"protocol":1,"client":"gamepilot-programs/0.1"}}}|};
@@ -20,8 +24,7 @@ let frame ~seq ~load =
    state; await must skip it. *)
 let () =
   let log =
-    Replay.log_of_lines
-      (hello @ [ frame ~seq:9000 ~load:1; frame ~seq:501 ~load:2 ])
+    log_of_lines (hello @ [ frame ~seq:9000 ~load:1; frame ~seq:501 ~load:2 ])
   in
   let first_frame () =
     ignore (Effects.load_state "state.ss" : int);
@@ -36,7 +39,7 @@ let () =
    names the first request it did not send. *)
 let () =
   let log =
-    Replay.log_of_lines
+    log_of_lines
       (hello
       @ [
           {|{"dir":"in","t_ms":2,"msg":{"jsonrpc":"2.0","id":3,"method":"submit","params":{"batch_id":"b1","commands":[{"press":["A"],"hold_ms":100,"cooldown_ms":100}]}}}|};
@@ -55,7 +58,7 @@ let () =
    not a divergence, even though it never sends the recorded press. *)
 let () =
   let log =
-    Replay.log_of_lines
+    log_of_lines
       (hello
       @ [
           frame ~seq:501 ~load:2;
@@ -110,7 +113,7 @@ let raced_text = function
    cancelled. *)
 let () =
   let log =
-    Replay.log_of_lines
+    log_of_lines
       (hello @ submit_b1
       @ [
           frame ~seq:501 ~load:2;
@@ -126,7 +129,7 @@ let () =
    after the stop are not the program's business. *)
 let () =
   let log =
-    Replay.log_of_lines
+    log_of_lines
       (hello @ submit_b1
       @ [
           frame ~seq:501 ~load:2;
@@ -145,7 +148,7 @@ let () =
    batch then runs to its own batch_done, not the stale one. *)
 let () =
   let log =
-    Replay.log_of_lines
+    log_of_lines
       (hello @ submit_b1
       @ [
           frame ~seq:502 ~load:2;
@@ -174,7 +177,7 @@ let () =
    while the recorded client cancelled, which is a divergence, not a pass. *)
 let () =
   let log =
-    Replay.log_of_lines
+    log_of_lines
       (hello @ submit_b1
       @ [
           frame ~seq:502 ~load:2;
@@ -210,14 +213,14 @@ let upload_twice second () =
 (* The second upload of the same bytes sends nothing (the log has one
    request) and returns the first hash. *)
 let () =
-  let log = Replay.log_of_lines (hello @ upload_png_a) in
+  let log = log_of_lines (hello @ upload_png_a) in
   let first, second = Replay.run log (upload_twice "png-A") in
   expect "same template twice -> one upload, same hash"
     (first = hash_a && second = hash_a)
 
 (* A program that uploads other bytes than the live run did diverges. *)
 let () =
-  let log = Replay.log_of_lines (hello @ upload_png_a) in
+  let log = log_of_lines (hello @ upload_png_a) in
   match
     Replay.run log (fun () ->
         ignore (Effects.load_state "state.ss" : int);
@@ -256,7 +259,7 @@ let read_p_once ~unsubscribe_ids () =
   (awaited, Effects.read ())
 
 let () =
-  let log = Replay.log_of_lines (hello @ subscribe_p_then_unsubscribe) in
+  let log = log_of_lines (hello @ subscribe_p_then_unsubscribe) in
   let read_with_probes () =
     ignore (Effects.load_state "state.ss" : int);
     let awaited =
@@ -271,7 +274,7 @@ let () =
     | _ -> false)
 
 let () =
-  let log = Replay.log_of_lines (hello @ subscribe_p_then_unsubscribe) in
+  let log = log_of_lines (hello @ subscribe_p_then_unsubscribe) in
   match Replay.run log (read_p_once ~unsubscribe_ids:[ "q" ]) with
   | _ -> failwith "FAILED replay accepted an unsubscribe of other ids"
   | exception Replay.Divergence e ->
@@ -292,7 +295,7 @@ let () =
       seq seq seq probes
   in
   let log =
-    Replay.log_of_lines
+    log_of_lines
       (hello
       @ [
           frame_with ~seq:501
@@ -323,7 +326,7 @@ let () =
    the wire log, are not expected there. *)
 let () =
   let log =
-    Replay.log_of_lines
+    log_of_lines
       (hello
       @ [
           frame ~seq:501 ~load:2;
@@ -353,7 +356,7 @@ let () =
     {|{"dir":"in","t_ms":1,"msg":{"jsonrpc":"2.0","id":1,"method":"status","params":{}}}|}
   in
   let log =
-    Replay.log_of_lines
+    log_of_lines
       (List.map (on 1) hello
       @ [
           on 2 ctl_status;
@@ -372,7 +375,7 @@ let () =
 
 (* v1.12: a press with sticks shows them when it diverges from the log. *)
 let () =
-  let log = Replay.log_of_lines (hello @ submit_b1) in
+  let log = log_of_lines (hello @ submit_b1) in
   let up = Result.get_ok (Wire.stick 0. 1.) in
   let run () =
     ignore (Effects.load_state "state.ss" : int);
@@ -390,7 +393,7 @@ let () =
    game picture sat in the frame. *)
 let () =
   let log =
-    Replay.log_of_lines
+    log_of_lines
       (hello
       @ [
           {|{"dir":"out","t_ms":2,"msg":{"jsonrpc":"2.0","method":"frame","params":{"seq":501,"load":2,"t_ms":2,"probes":{}}}}|};
@@ -421,7 +424,7 @@ let () =
     ]
   in
   let log =
-    Replay.log_of_lines
+    log_of_lines
       (hello
       @ submit ~id:3 ~batch:"b1" ~ms:1000
       @ [ frame ~seq:560 ~load:2 ]
@@ -450,7 +453,7 @@ let () =
    lease.acquire, and submit_at checks start_at_t_ms. *)
 let () =
   let log =
-    Replay.log_of_lines
+    log_of_lines
       (hello
       @ [
           frame ~seq:501 ~load:2;

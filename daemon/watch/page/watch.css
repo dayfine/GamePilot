@@ -125,7 +125,8 @@
                 font-variant-numeric: tabular-nums; }
   .counter dd.countdown-soon { color: var(--shiny); }
   #plan-panel { grid-area: plan; }
-  #log-panel { grid-area: log; display: flex; flex-direction: column; min-height: 360px; }
+  #log-panel { grid-area: log; display: flex; flex-direction: column; min-height: 360px;
+               max-height: none; resize: vertical; overflow: hidden; }
   #health-panel { grid-area: health; }
   #frame-body { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
   #stage-wrap { flex: 1 1 320px; min-width: 0; }

@@ -2,8 +2,10 @@
 
 GamePilot will build shiny static legendary RNG as the rest of slice S2, tracked in
 [issue #18](https://github.com/dayfine/GamePilot/issues/18). The
-[fork design](../design/BDSP-Static-Legendary-RNG.md) is the reference for encounter mechanics and
-save setup. GamePilot goes first, following the closure of
+[static legendary design](../design/BDSP-Static-Legendary-RNG.md) is the reference for the method
+and the per-target facts (save spots, timeline settings, delays), and
+[issue #406](https://github.com/dayfine/GamePilot/issues/406) tracks making the code match it.
+GamePilot goes first, following the closure of
 [dayfine/Arduino-Source#782](https://github.com/dayfine/Arduino-Source/pull/782).
 
 ## Current foundation
@@ -28,8 +30,8 @@ W3 still needs the cropped ring and BDSP timestamp and latency measurements. W4 
 `status`. Per-gap notifications and fidelity-based thread priority are W5 work. Absolute-time
 `submit` with `start_at_t_ms` is W6 work. W7–W8 supply the shared recovery flow and readers.
 
-Use W10's gap-aware solve for both workflows. Give `State_solver.blink_sample` an explicit third
-per-tick observation state (blinked with optional type, did not blink, or unknown span) so
+Use W10's gap-aware solve for both the seed solve and re-identification. Give
+`State_solver.blink_sample` an explicit third per-tick observation state (blinked with optional type, did not blink, or unknown span) so
 `verify_samples` skips missing or mistimed ticks rather than rejecting them. Keep reliable blink
 timing with an unknown type if only the second dip may be missing. A gap long enough to hide the
 shortest blink leaves that span unknown. Omit equations that rely on missing or mistimed
@@ -37,7 +39,7 @@ observations, including inferred non-blinks. Replay stalls that hide the first d
 and an entire blink. Use capture timestamps and frame sequence gaps so the tests cover a dropped
 frame at 30 fps and longer stalls.
 
-Keep the input lease active throughout read-only waits, including the Munchlax intro. Add an
+Keep the input lease active throughout read-only waits, including blink watching. Add an
 `Effects` lease-renewal op wired through `Session` so the live runner can renew the lease during
 those waits. Verify this with a run that exceeds both the default 60-second lease and the Switch
 daemon's 180-second keep-awake interval. Check the wire log that the daemon's default `B` press
@@ -55,19 +57,18 @@ filter tables). Use the engine's
 [`Roll` and `Console_start` contracts](../design/Engine-Boundary.md#3-new-engine-concepts)
 for observed misses and retries from a verified in-game save. Wiring those planned contracts or
 equivalent shared runner support is part of the integration work. Unreadable screens, failed
-recovery, and input faults follow the runner's fault path. Share Munchlax recovery as a boot step
-in the encounter attempt. Any post-v1 standalone seed finder would run as a single-checkpoint
+recovery, and input faults follow the runner's fault path. Any post-v1 standalone seed finder would run as a single-checkpoint
 program under `engine/run` or as a `gamepilot ctl` command (one-shot runners were retired).
 
-## Encounter workflows
+## Encounter method
 
-- **Quiet room (A).** Recover the state from player blinks before entering the chamber, then track
-  the legendary model's aperiodic blinks on the room-entry timeline. This is the first approach for
-  Dialga or Palkia and also applies to Uxie, Azelf, and Giratina. Rotom can use a direct trigger.
-- **In-chamber save (B).** Recover the boot state from the Munchlax intro, load the save, and
-  reidentify the advance with one player and one Pokémon model (`1PK`). This lets Ramanas Park
-  start after the slate fixes the encounter species. Heatran, Regigigas, Darkrai, and Arceus can
-  follow once their scenes and trigger timings are measured.
+Decided 2026-11-29 ([design, section 3](../design/BDSP-Static-Legendary-RNG.md#3-method)): recover
+the state from player blinks (`0PK`) at a quiet spot before each encounter, then run the Project_Xs
+timeline into the room, where the legendary's first blink interval is drawn from the RNG rather than
+observed. For Ramanas Park the quiet spot is the slate room before the slate is inserted. `1PK`
+re-identification in front of the legendary is a short-range fallback (Heatran, Regigigas, Darkrai).
+Rotom uses a direct trigger. Today's code still seeds in front of the legendary for the non-Ramanas
+targets ([design, section 7](../design/BDSP-Static-Legendary-RNG.md#7-how-the-code-differs-today)).
 
 V1 covers static battles. Shaymin's Flower Paradise particle effects consume about 279 advances per
 second, and Mesprit and Cresselia need a separate release flow. V1 excludes those three encounters.
@@ -77,13 +78,15 @@ Coverage expands by verified encounter and game version.
 
 1. Add verified encounter data for the first targets. Check levels, ability roll counts,
    guaranteed IVs, and Synchronize against PokeFinder and the existing C++ vectors where they
-   overlap. Treat blind delays in the fork design as starting values for console calibration.
-2. Build the Munchlax boot step using the existing Pokémon blink solver. Replay recorded intro
-   blinks and test lease renewal before running it live.
-3. Add mixed-model timeline simulation and `1PK` reidentification to the RNG library. From a `1PK`
-   anchor, simulate player ticks and Pokémon blinks through target selection, waiting, and
-   re-anchoring. The periodic `Advance_clock` remains useful in scenes with human blinks alone.
-   Fit or bound the player tick period and keep both event orders when a player tick and Pokémon
+   overlap. Treat the delays in the design's per-target table as starting values for console
+   calibration.
+2. (Dropped 2026-11-29: a Munchlax intro boot step. Player blinks at each target's quiet spot give
+   the state.)
+3. Add the timeline from a `0PK` seed (countdown, `white_delay`, `advance_delay`, then a first
+   model interval drawn from the RNG) and, as the fallback, `1PK` reidentification to the RNG
+   library. From a `1PK` anchor, simulate player ticks and Pokémon blinks through target selection,
+   waiting, and re-anchoring. The periodic `Advance_clock` remains useful in scenes with human
+   blinks alone. Fit or bound the player tick period and keep both event orders when a player tick and Pokémon
    blink may swap. Prune inconsistent candidates as observations arrive and measure search time
    on recorded sessions. Test unique, ambiguous, and missing matches, including tick-period drift
    and arbitrary initial Pokémon blink phases. Measure timer and advance offsets for loading a
@@ -97,14 +100,13 @@ Coverage expands by verified encounter and game version.
    catch handling and post-catch Summary readers for both a free party slot and a full party that
    sends the catch to the Box. Verify Summary reads at each calibrated encounter's level and pass
    Synchronize through search and hit identification.
-5. Validate one post-slate Ramanas Park encounter on the Switch, then one post-E4 (or
-   post-Commanders) Dialga or Palkia encounter for workflow A. Measure the hit offset, check
-   whether each blink timer runs during the cry dialog (including whether pre-slate Ramanas spawns
-   the 3D model before the cry box), and verify `+1` alignment on `DirectNoPokemonModel` / Rotom.
-   Replay each workflow end to end before expanding coverage. For later encounters, verify the
-   key item is registered and its prompt preserves readable blinks. Check the effects of Lake
-   Acuity's snow, Turnback Cave's layout and fog, and Stark Mountain's particles. Measure Arceus's
-   timed Up input on the Hall of Origin stairs as its own trigger.
+5. Validate one Ramanas Park encounter (seeded before the slate) on the Switch, then one post-E4
+   Dialga or Palkia encounter. Measure the hit offset, check whether each blink timer runs during
+   the cry dialog, and verify `+1` alignment on `DirectNoPokemonModel` / Rotom. Replay each end to
+   end before expanding coverage. For later encounters, verify the key item is registered and its
+   prompt preserves readable blinks. Check the effects of Lake Acuity's snow, Turnback Cave's
+   layout and fog, and Stark Mountain's particles. Measure Arceus's trigger (the Azure Flute
+   prompt, then the stairs cutscene) as its own case.
 
 ## Catch calibration and settlement
 
@@ -122,5 +124,5 @@ test. [Underground mining](bdsp-underground-mining.md) can supply slates for lat
 
 ## Open question
 
-Which Ramanas Park encounter and game version should provide the first post-slate test save?
-The fork design suggests Regirock or Mewtwo.
+Which Ramanas Park encounter and game version should provide the first test save (made in the
+slate room before inserting the slate)? The fork's design suggested Regirock or Mewtwo.

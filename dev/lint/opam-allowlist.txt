@@ -3,3 +3,7 @@ dune
 odoc
 yojson
 ppx_deriving_yojson
+ounit2
+matchers
+ppx_test_matcher
+ppx_deriving

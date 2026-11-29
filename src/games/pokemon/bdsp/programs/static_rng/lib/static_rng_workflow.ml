@@ -5,6 +5,7 @@ module E = Bdsp_rng.Static_encounter
 
 type outcome =
   | Shiny_found of { attempt : int; hit : E.hit; reading : R.reading }
+  | Calibration_battle of { attempt : int; advance : int; reading : R.reading }
   | Exhausted of { attempts : int; last_reason : string }
 
 type countdown = { remaining_ms : int; until_ms : int }
@@ -59,12 +60,21 @@ type game_steps = {
   soft_reset_to_pedestal : unit -> (unit, string) result;
 }
 
-type attempt_result = Hit of E.hit * R.reading | Retry of string
+type attempt_result =
+  | Hit of E.hit * R.reading
+  | Calibrate of int * R.reading
+  | Retry of string
 
 let trigger_config_of_options (opts : Opts.t) =
+  let target =
+    {
+      opts.target with
+      advances_after_accept =
+        opts.target.advances_after_accept + opts.advance_offset;
+    }
+  in
   let base =
-    Trigger.default_config ~target:opts.target
-      ~accept:(Opts.accept_pokemon opts.shiny)
+    Trigger.default_config ~target ~accept:(Opts.accept_pokemon opts.shiny)
   in
   { base with aim_offset_ms = float_of_int opts.delay_ms }
 
@@ -147,6 +157,40 @@ let acquire_anchor ~steps ~attempt ~(opts : Opts.t) =
   | Bdsp_rng.Static_targets.Standing_at_encounter ->
       lock_in_place ~steps ~attempt ~opts ~seed_hex seed preview
 
+let calibration_radius = 10
+
+let log_candidate ~log ~(opts : Opts.t) ~intended (hit : E.hit) =
+  let stats =
+    Bdsp_rng.Rng_calibration.expected_stats hit.pokemon
+      ~base_stats:opts.target.base_stats ~level:opts.target.template.level
+  in
+  log
+    (Printf.sprintf "Calibration adv=%d (%+d) %s stats=%d/%d/%d/%d/%d/%d"
+       hit.advances (hit.advances - intended)
+       (E.nature_name hit.pokemon.nature)
+       stats.hp stats.attack stats.defense stats.spatk stats.spdef stats.speed)
+
+let log_calibration ~log ~opts ~base_state (hit : E.hit) =
+  let intended = hit.advances in
+  log "Calibration summary order: HP/Atk/Def/SpA/SpD/Spe (no EVs).";
+  E.searcher base_state opts.Opts.target.template ~tsv:0
+    ~synchronize_nature:None
+  |> E.scan
+       ~min_advances:(max 0 (intended - calibration_radius))
+       ~max_advances:(intended + calibration_radius)
+       ~accept:(fun _ -> true)
+  |> List.iter (log_candidate ~log ~opts ~intended)
+
+let classify_battle ~log ~(opts : Opts.t) ~base_state hit (reading : R.reading)
+    =
+  match reading.verdict with
+  | R.Shiny -> Hit (hit, reading)
+  | R.Not_shiny when opts.shiny = Opts.Include_non_shiny ->
+      log_calibration ~log ~opts ~base_state hit;
+      Calibrate (hit.advances, reading)
+  | R.Not_shiny | R.Unknown ->
+      Retry ("battle detector: " ^ R.format_reading reading)
+
 let run_attempt ~steps ~attempt ~(opts : Opts.t) =
   log_phase ~steps ~attempt ~opts "0PK seed"
     "Freezing player and recovering 128-bit seed from player eye blinks...";
@@ -167,29 +211,29 @@ let run_attempt ~steps ~attempt ~(opts : Opts.t) =
     let* trig =
       steps.trigger_encounter ~on_phase (trigger_config_of_options opts) anchor
     in
-    let jitter_ms = trig.batch_done.t_ms -. trig.plan.confirm_t_ms in
+    let confirm_batch_elapsed_ms =
+      trig.batch_done.t_ms -. trig.plan.confirm_t_ms
+    in
     log_phase ~steps ~attempt ~opts
       ~target:(format_target trig.plan.hit)
       "Triggering"
       (Printf.sprintf
-         "Triggered adv=%d (start=%d confirm=%.3fs margin=%.2fs jitter=%+.0fms \
-          span=%d ev=%d, %s, %s, IVs %s). Watching battle intro..."
+         "Triggered adv=%d (start=%d confirm=%.3fs margin=%.2fs \
+          confirm_batch_elapsed=%.0fms span=%d ev=%d, %s, %s, IVs %s). \
+          Watching battle intro..."
          trig.plan.hit.advances trig.plan.timeline_start_advance
          trig.plan.schedule.confirm_seconds
-         trig.plan.schedule.gap_margin_seconds jitter_ms trig.plan.schedule.span
-         trig.plan.schedule.events_before_confirm
+         trig.plan.schedule.gap_margin_seconds confirm_batch_elapsed_ms
+         trig.plan.schedule.span trig.plan.schedule.events_before_confirm
          (E.shiny_name trig.plan.hit.pokemon.shiny)
          (E.nature_name trig.plan.hit.pokemon.nature)
          (E.ivs_to_string trig.plan.hit.pokemon.ivs));
-    Ok (trig.plan.hit, steps.detect_shiny ())
+    Ok (anchor.base_state, trig.plan.hit, steps.detect_shiny ())
   in
   match res with
   | Error e -> Retry e
-  | Ok (hit, reading) -> (
-      match reading.verdict with
-      | R.Shiny -> Hit (hit, reading)
-      | R.Not_shiny | R.Unknown ->
-          Retry ("battle detector: " ^ R.format_reading reading))
+  | Ok (base_state, hit, reading) ->
+      classify_battle ~log:steps.log ~opts ~base_state hit reading
 
 let retry_after_miss ~steps ~attempt ~(opts : Opts.t) ~reason next =
   steps.log
@@ -215,9 +259,18 @@ let run ~steps (opts : Opts.t) =
           ("SHINY CONFIRMED! " ^ R.format_reading reading
          ^ " — parked on battle screen ready for capture.");
         Shiny_found { attempt; hit; reading }
+    | Calibrate (advance, reading) ->
+        log_phase ~steps ~attempt ~opts "calibration"
+          "Parked on the battle screen for a calibration catch.";
+        Calibration_battle { attempt; advance; reading }
     | Retry reason -> retry_after_miss ~steps ~attempt ~opts ~reason loop
   in
-  loop 1
+  if not opts.reload_save then loop 1
+  else (
+    steps.log "Reloading the last save before the first attempt.";
+    match steps.soft_reset_to_pedestal () with
+    | Ok () -> loop 1
+    | Error reason -> Exhausted { attempts = 0; last_reason = reason })
 
 let format_found (opts : Opts.t) attempt (hit : E.hit) reading =
   Printf.sprintf "bdsp.static_rng: SHINY %s on attempt %d/%d (adv=%d, %s, %s)"
@@ -229,8 +282,15 @@ let format_exhausted (opts : Opts.t) attempts last_reason =
   Printf.sprintf "bdsp.static_rng: no shiny %s after %d attempt(s) (%s)"
     opts.target.template.species attempts last_reason
 
+let format_calibration (opts : Opts.t) attempt advance reading =
+  Printf.sprintf
+    "bdsp.static_rng: %s calibration battle on attempt %d (aimed at adv=%d, %s)"
+    opts.target.template.species attempt advance (R.format_reading reading)
+
 let outcome_to_result (opts : Opts.t) = function
   | Shiny_found { attempt; hit; reading } ->
       (true, format_found opts attempt hit reading)
+  | Calibration_battle { attempt; advance; reading } ->
+      (true, format_calibration opts attempt advance reading)
   | Exhausted { attempts; last_reason } ->
       (false, format_exhausted opts attempts last_reason)

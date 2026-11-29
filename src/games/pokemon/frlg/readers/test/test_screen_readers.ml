@@ -172,7 +172,8 @@ let () =
     List.map
       (fun backend ->
         ( backend,
-          Wire.read_image_probes ("fixtures/" ^ backend ^ ".probes.jsonl") ))
+          Image_probe_fixtures.read_image_probes
+            ("fixtures/" ^ backend ^ ".probes.jsonl") ))
       [ "switch"; "mgba" ]
   in
   List.iter (fun (backend, images) -> print_tally backend images) backends;

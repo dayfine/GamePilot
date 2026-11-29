@@ -1,9 +1,10 @@
 (** Mixed [1PK] (1 player + 1 3D Pokemon model) state re-identification.
 
-    Given a known {!Xorshift128.state} (for instance from the Munchlax intro
-    seed finder) and a short sequence of observed player blinks inside a chamber
-    with one spawned 3D Pokemon model, finds the exact advance of the first and
-    last observed player blinks and bounds the Pokemon model's next blink time.
+    Given a known {!Xorshift128.state} (for instance one recovered from player
+    blinks at a Ramanas Park pedestal) and a short sequence of observed player
+    blinks inside a chamber with one spawned 3D Pokemon model, finds the exact
+    advance of the first and last observed player blinks and bounds the Pokemon
+    model's next blink time.
 
     Implements the [1PK] re-identification design in
     [docs/design/BDSP-Static-Legendary-RNG.md] (§1.3, carried over from

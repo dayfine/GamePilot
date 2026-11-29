@@ -10,9 +10,10 @@
     ["dialog"], ["prompt"], ["talk"], ["talk_after_legs"] or ["scene"]),
     [earliest_end_ms] (only with an [end]) and [to_starter] (01.04's walk to the
     starter: its legs are Chikorita's, the fork's default; not empty). PLZA's
-    own JSON shape. Raises [Json_field.Invalid] as its readers do; the codec
-    catches it. *)
+    own JSON shape. A malformed or unknown field is an [Error], as
+    {!Json_field}'s readers return. *)
 
-val walk : where:string -> Json_field.obj -> Plza_rules.Walk_args.t
+val walk :
+  where:string -> Json_field.obj -> (Plza_rules.Walk_args.t, string) result
 (** [where] is the prefix of the args' fields
     (["f: checkpoint.events[2].args."]). *)

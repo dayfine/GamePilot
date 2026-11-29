@@ -35,7 +35,7 @@ Runs on: mGBA.
 - the thunder badge (fly)
 - the soul badge (surf)
 - money at least ¥24000 (all the purchases)
-- poke-ball at least x20 (wild_rng)
+- poke-ball at least x63 (wild_rng)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -48,6 +48,9 @@ Give each as `--options KEY=VALUE`:
 |---|---|---|---|
 | `ball` | poke-ball \| great-ball \| ultra-ball \| luxury-ball | optional | the ball to throw (overrides each catch plan's default) |
 | `balls` | 1 to 999 | optional | max balls to throw per catch attempt (overrides plan default) |
+| `catch_mode` | throw_only \| phase1 \| phase2 \| spore_ball | optional | wild catch strategy (overrides each plan's catch_mode) |
+| `cal_ball_row` | 0 to 20 | optional | 0-based Poké Balls pocket row for non-shiny calibration catches (default 0; e.g. 1 for Master Ball) |
+| `attempts` | 1 to 99 | optional | max RNG reset attempts per checkpoint (overrides plan default) |
 | `target` | everything \| missing-on-dex \| version-exclusive \| version-exclusive-uncaught \| specific-list | default `everything` | which species to catch (everything and missing-on-dex skip species recorded in local dex_progress.json) |
 | `species` | text | optional | comma-separated species slugs for target=specific-list (e.g. ekans,voltorb) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
@@ -89,10 +92,10 @@ sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to
 | 02-shiny-voltorb | a member holds no Mail (pc_deposit); a member knows fly (fly); the thunder badge (fly); ultra-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 03-shiny-drowzee | a member knows fly (fly); the thunder badge (fly); ultra-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 04-shiny-ekans | a member knows fly (fly); the thunder badge (fly); ultra-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 05-shiny-growlithe | a member knows fly (fly); the thunder badge (fly); poke-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 06-shiny-oddish | a member knows fly (fly); the thunder badge (fly); poke-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 07-shiny-psyduck | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 08-shiny-shellder | a member knows fly (fly); the thunder badge (fly); poke-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 05-shiny-growlithe | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 06-shiny-oddish | a member knows fly (fly); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 07-shiny-psyduck | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 08-shiny-shellder | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 09-shiny-scyther | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
@@ -115,7 +118,8 @@ sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to
   progress.
 - Ball choice (`--options ball=...` and `--options balls=...`) overrides the ball thrown during
   catches; `01-ultra-balls` still buys Ultra Balls at Indigo Plateau (start from `02-shiny-voltorb`
-  if you bring your own Poké Balls or Great Balls).
+  if you bring your own Poké Balls or Great Balls). When a plan omits `balls`, pre-flight computes
+  the required ball count from Gen 3 catch-rate math (see [Capture Ball Budget](../../frlg/ball-count.md)).
 - It never weakens a Pokemon before throwing: Ultra Balls catch these three often enough at full HP.
 
 ## How it works

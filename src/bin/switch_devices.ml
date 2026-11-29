@@ -19,17 +19,19 @@ let utf8_bom = "\xef\xbb\xbf"
 
 let read_settings dir =
   let path = List.fold_left Filename.concat dir settings_file in
-  match In_channel.with_open_bin path In_channel.input_all with
-  | text -> (
+  let read () = In_channel.with_open_bin path In_channel.input_all in
+  match Repo_io.File_io.result read with
+  | Ok text ->
       let n = String.length utf8_bom in
       let text =
         if String.starts_with ~prefix:utf8_bom text then
           String.sub text n (String.length text - n)
         else text
       in
-      try Ok (Yojson.Safe.from_string text)
-      with Yojson.Json_error e -> Error (path ^ ": " ^ e))
-  | exception Sys_error e -> Error e
+      Repo_io.File_io.result
+        ~json_error:(fun e -> path ^ ": " ^ e)
+        (fun () -> Yojson.Safe.from_string text)
+  | Error e -> Error e
 
 let rec member_path json = function
   | [] -> Some json

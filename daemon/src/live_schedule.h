@@ -21,6 +21,7 @@ struct KeySegment {
   double ms = 0;        // how long `keys` and `sticks` are held
   KeyMask keys = 0;
   Sticks sticks;
+  std::optional<std::string> batch_start;  // set on the first segment only
 };
 
 struct EndedBatch {

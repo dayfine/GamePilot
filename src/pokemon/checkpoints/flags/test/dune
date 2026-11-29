@@ -1,0 +1,5 @@
+(test
+ (name test_pokemon_flags)
+ (libraries ounit2 matchers gamepilot.pokemon_flags)
+ (preprocess
+  (pps ppx_test_matcher)))

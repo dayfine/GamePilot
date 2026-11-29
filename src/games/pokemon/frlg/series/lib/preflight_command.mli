@@ -8,7 +8,8 @@ type setup = {
   states : string;
   runs_dir : string;
   daemon : string;
-  backend : Daemon_process.backend;
+  target : Daemon_process.target;
+      (** The console, its claim held by the command (Console_hold). *)
   viewport : string option;
       (** The Switch daemon's --viewport: the program's
           (Program_registry.check_viewport). *)

@@ -23,11 +23,12 @@ exception Divergence of string
 
 type log
 
-val log_of_lines : string list -> log
-(** One JSON object per line; blank lines are skipped. Raises
-    [Wire.Decode_error] with the line number on a bad line. *)
+val log_of_lines : string list -> (log, string) result
+(** One JSON object per line; blank lines are skipped. The first bad line is an
+    [Error] naming its line number. *)
 
-val log_of_file : string -> log
+val log_of_file : string -> (log, string) result
+(** {!log_of_lines} of the file's lines. *)
 
 val run : log -> (unit -> 'a) -> 'a
 (** Runs the program against the log. Raises {!Divergence} (also when the

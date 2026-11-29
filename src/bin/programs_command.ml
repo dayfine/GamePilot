@@ -28,7 +28,11 @@ let plan_lines ~needs path dir =
   ]
 
 let checkpoint_lines (p : R.t) =
-  match Option.map (fun path -> (path, R.locate path)) p.checkpoints with
+  match
+    Option.map
+      (fun path -> (path, Repo_io.Repo_files.locate path))
+      p.checkpoints
+  with
   | None -> [ "checkpoints: none" ]
   | Some (path, None) -> [ "checkpoints: " ^ path ^ " (not found from here)" ]
   | Some (path, Some dir) ->
@@ -70,7 +74,4 @@ let plan_dir id =
   | None -> unknown id
   | Some ({ checkpoints = None; _ } as p) ->
       Error (p.id ^ " has no checkpoint plans")
-  | Some { checkpoints = Some path; _ } -> (
-      match R.locate path with
-      | Some dir -> Ok dir
-      | None -> Error (path ^ " not found from here: run in the repo"))
+  | Some { checkpoints = Some path; _ } -> Repo_io.Repo_files.require path

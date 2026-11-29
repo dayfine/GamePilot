@@ -7,7 +7,7 @@
 open Frlg_text
 
 let words =
-  match Data_files.locate Data_files.easy_chat_words_eng with
+  match Repo_io.Repo_files.locate Data_files.easy_chat_words_eng with
   | None -> failwith "easy_chat_words_eng.txt not found"
   | Some path -> (
       match Easy_chat_words.load path with

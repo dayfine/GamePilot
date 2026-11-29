@@ -114,6 +114,7 @@ let () =
     (List.concat_map
        (fun backend ->
          cases backend
-           (Wire.read_image_probes ("fixtures/pc." ^ backend ^ ".probes.jsonl")))
+           (Image_probe_fixtures.read_image_probes
+              ("fixtures/pc." ^ backend ^ ".probes.jsonl")))
        [ "switch"; "mgba" ]
     @ extra_cases)

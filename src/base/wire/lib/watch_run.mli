@@ -41,9 +41,9 @@ val string_of_state : state -> string
 (** The state's name on the wire: ["pending"], ["current"], ["passed"],
     ["failed"] or ["skipped"]. *)
 
-val of_json : json -> t
+val of_json : json -> (t, string) result
 (** A [watch.run] notification's params; a missing field or an unknown state is
-    a [Decode_error]. *)
+    an [Error]. *)
 
 val to_json : t -> json
 (** A [watch.run] notification's params, as {!of_json} reads them. *)

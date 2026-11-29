@@ -50,14 +50,14 @@ val plan_ms : now_ms:int option -> plan -> int option
 (** The checkpoint's time: from its first start to its last end, or to [now_ms]
     while an event runs. The watch page's [planMs]. *)
 
-val plan_of_json : json -> plan
+val plan_of_json : json -> (plan, string) result
 (** A [watch.plan] notification's params; a missing field or an unknown state is
-    a [Decode_error]. *)
+    an [Error]. *)
 
 val json_of_plan : plan -> json
 (** A [watch.plan] notification's params, as {!plan_of_json} reads them. *)
 
-val line_of_json : json -> string
+val line_of_json : json -> (string, string) result
 (** A [watch.log] notification's line. *)
 
 val json_of_line : string -> json
@@ -77,13 +77,13 @@ val counter : ?until_ms:int -> string -> string -> counter
 (** [counter ?until_ms label value] builds a {!counter} row, defaulting
     [until_ms] to [None]. *)
 
-val counters_of_json : json -> counter list
+val counters_of_json : json -> (counter list, string) result
 (** A [watch.counters] notification's items. *)
 
 val json_of_counters : counter list -> json
 (** A [watch.counters] notification's params for these items. *)
 
-val reason_of_json : json -> string
+val reason_of_json : json -> (string, string) result
 (** A [stop] notification's reason. *)
 
 val json_of_reason : string -> json

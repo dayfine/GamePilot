@@ -91,30 +91,42 @@ let move_to_top ~log item =
   M.close_through_fades "the bag" Bag_screen.bag_open;
   M.settle_back ~label:"move item" ~log
 
+let ( let* ) = J.( let* )
+let ( let+ ) = J.( let+ )
+
 let marks ~where args =
   let mark name =
     match mark_of_name name with
-    | Some mark -> mark
-    | None -> J.fail "%smarks: %s is no mark." where name
+    | Some mark -> Ok mark
+    | None -> J.error "%smarks: %s is no mark." where name
   in
-  List.map mark (J.strings (where ^ "marks") (J.field ~where "marks" args))
+  let* marks = J.field ~where "marks" args in
+  let* names = J.strings (where ^ "marks") marks in
+  J.map_list mark names
 
-let duplication_plan ~options ~where args : Item_duplication.plan =
-  let item = J.string ~where "item" args in
-  let plan_rounds = J.int ~where "count" args in
+let duplication_plan ~options ~where args :
+    (Item_duplication.plan, string) result =
+  let* item = J.string ~where "item" args in
+  let* plan_rounds = J.int ~where "count" args in
   let rounds =
     if item = "rare-candy" then
       Option.value (Run_options.int options "candies") ~default:plan_rounds
     else plan_rounds
   in
-  { item; rounds; word = J.string ~where "word" args }
+  let+ word = J.string ~where "word" args in
+  { Item_duplication.item; rounds; word }
 
 let run_with ~action read perform args =
   Result.bind (Action_args.decode ~action read args) (fun v ->
       M.run (fun () -> perform v))
 
 let on_slot party ~action read perform =
-  let decode ~where args = (Action_args.member ~where args, read ~where args) in
+  (* The args are read before the member, as the pair that raised read them. *)
+  let decode ~where args =
+    let* v = read ~where args in
+    let+ member = Action_args.member ~where args in
+    (member, v)
+  in
   fun (_ : Pokemon_engine.Plan.event) args ->
     run_with ~action decode
       (fun (member, v) ->

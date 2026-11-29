@@ -36,4 +36,5 @@
   gamepilot.wire
   gamepilot.effects
   gamepilot.table_test
-  gamepilot.frlg_battle))
+  gamepilot.frlg_battle
+  image_probe_fixtures))

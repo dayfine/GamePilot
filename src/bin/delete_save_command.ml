@@ -27,10 +27,9 @@ let usage_line =
 let read_icon key =
   match List.assoc_opt key icons with
   | None -> Error (Printf.sprintf "delete-save: no icon for %s (%s)" key keys)
-  | Some path -> (
-      match Repo_io.Repo_files.locate path with
-      | None -> Error ("delete-save: " ^ path ^ " not found above here")
-      | Some file -> Ok (In_channel.with_open_bin file In_channel.input_all))
+  | Some path ->
+      Result.map_error (( ^ ) "delete-save: ")
+        (Repo_io.Repo_files.read_bytes path)
 
 let to_caution ~port ~owner key =
   Result.map

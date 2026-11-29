@@ -97,10 +97,14 @@ let attempt ~options ~starter ~log ~picture ~reload report plan :
       | Ok () -> Passed
       | Error f -> f)
 
+(* A checkpoint past the new game starts in the game: from HOME it stops and
+   asks for the game opened, as Claim Gifts does (#391). PLZA's tile colour is
+   a guess that reads Pokémon HOME's tile as the game's (console B,
+   2026-11-29), so a resume from HOME would open Pokémon HOME. *)
 let initial_screen (plan : P.Plan.t) : Switch.Initial_screen.expectation =
   match plan.checkpoint.start with
   | None -> In_game_or_home
-  | Some _ -> In_game_or_resume (Some Plza_readers.Switch_home_tile.tile_color)
+  | Some _ -> In_game_read_only
 
 (* The story's runs, playing [new_game]'s choices at 00.00-new-game and
    walking to [starter] in 01.04 (Chikorita when not given). *)
@@ -115,8 +119,8 @@ let story new_game starter : Series.program =
         ~starter:(Option.value starter ~default:Plza_story.Starter.default);
   }
 
-let run_series ~program ~options ~viewport plan_dir args =
+let run_series ~program ~options ~viewport plan_dir flags =
   let* new_game = Story.New_game_options.of_run_options options in
   let* starter = Story.Starter_option.of_run_options options in
   Series.run_series (story new_game starter) ~program_fields:program ~options
-    ~viewport plan_dir args
+    ~viewport plan_dir flags

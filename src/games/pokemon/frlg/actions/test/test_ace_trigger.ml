@@ -188,7 +188,8 @@ let cases =
        Select Up; shifts 2, box3 0x0351 magikarp, quick false";
   ]
 
-let obj json = Json_field.as_object "" (Yojson.Safe.from_string json)
+let obj json =
+  Result.get_ok (Json_field.as_object "" (Yojson.Safe.from_string json))
 
 let event : Pokemon_engine.Plan.event =
   {

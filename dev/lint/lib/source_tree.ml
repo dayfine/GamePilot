@@ -23,7 +23,11 @@ let in_test_dir (c : Config.t) path =
   String.split_on_char '/' path |> List.exists (fun s -> List.mem s c.test_dirs)
 
 let in_library_dir (c : Config.t) path =
-  Filename.basename (Filename.dirname path) = c.library_dir
+  let rec contains dir =
+    let parent = Filename.dirname dir in
+    Filename.basename dir = c.library_dir || (parent <> dir && contains parent)
+  in
+  contains (Filename.dirname path)
 
 let under_any roots path =
   List.exists (fun dir -> String.starts_with ~prefix:(dir ^ "/") path) roots

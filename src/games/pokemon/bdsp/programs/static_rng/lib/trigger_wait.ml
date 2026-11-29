@@ -162,7 +162,7 @@ let run_final ~log ~wall_now_ms ~(on_phase : phase_cb) ~prepare_for_trigger tcfg
     ~target:(Static_rng_workflow.format_target p.hit)
     ();
   prepare_for_trigger ();
-  Bdsp_blink_rng.Static_rng_trigger.run tcfg anchor
+  Bdsp_blink_rng.Static_rng_trigger.run ~log tcfg anchor
 
 let run ~picture ~log ~wall_now_ms ~on_phase ~prepare_for_trigger
     ~reidentify_with_bounds tcfg anchor =

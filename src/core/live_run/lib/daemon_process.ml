@@ -9,6 +9,7 @@ type t = {
   out_file : string;
   port : int;  (** the program's, as bound *)
   watch_port : int option;  (** the watch page's, as bound *)
+  claim : Console_claim.Claim.held option;
 }
 
 (** Where the Switch's frames come from: the capture card, or a recorded video
@@ -22,6 +23,15 @@ type frames = Capture of string | Replay of string
 type backend =
   | Mgba of { port : int }
   | Switch of { serial : string option; frames : frames }
+
+type target = { backend : backend; held : Console_claim.Claim.held option }
+
+let claimed held backend = { backend; held = Some held }
+let dry_run frames = { backend = Switch { serial = None; frames }; held = None }
+let target_backend t = t.backend
+
+let stop_asked t =
+  Option.fold ~none:false ~some:Console_claim.Claim.stop_requested t.held
 
 (* rw-r--r--: the daemon's output file. *)
 let out_perm = 0o644
@@ -110,21 +120,47 @@ let rec wait_ready t deadline =
     | Some port -> Ok { t with port; watch_port = port_after out watch_line }
     | None -> Error ("the daemon gave no port: " ^ String.trim out)
   else if exited t.pid then Error ("the daemon exited: " ^ String.trim out)
-  else if Unix.gettimeofday () > deadline then (
-    Unix.kill t.pid Sys.sigterm;
-    Error "the daemon did not start listening in 15 s")
+  else if Unix.gettimeofday () > deadline then
+    Error "the daemon did not start listening in 15 s"
   else (
     Unix.sleepf poll_interval_s;
     wait_ready t deadline)
 
+(* The claim says which daemon the holder runs now, so a Stop from anywhere
+   can reach it. *)
+let record_daemon ?watch t =
+  let daemon : Console_claim.Claim_record.daemon =
+    {
+      pid = t.pid;
+      port = t.port;
+      watch_port = t.watch_port;
+      watch_token = Option.map (fun w -> w.token) watch;
+      log_dir = Filename.dirname t.out_file;
+    }
+  in
+  match t.claim with
+  | None -> Ok t
+  | Some held ->
+      Result.map
+        (fun () -> t)
+        (Console_claim.Claim.set_daemon held (Some daemon))
+
+(* A daemon that started but is not usable (no port, or not recorded in the
+   claim) is ended, so it never drives the board with no holder knowing. *)
+let end_unusable pid e =
+  (try Unix.kill pid Sys.sigterm with Unix.Unix_error _ -> ());
+  (try ignore (Unix.waitpid [] pid : int * Unix.process_status)
+   with Unix.Unix_error _ -> ());
+  Error e
+
 (* The run folder always: the daemon keeps the run's notes there and, when
    recording, its frames (Watch-Page.md, Past runs). [flags] are the user's
    --record, --no-record and --keepawake, as given. *)
-let start ?watch ?(flags = []) ~daemon ~backend ~port ~wire_log ~out_file
+let start ?watch ?(flags = []) ~daemon ~target ~port ~wire_log ~out_file
     ~checkpoint () =
   let args =
     Array.of_list
-      ((daemon :: backend_args backend)
+      ((daemon :: backend_args target.backend)
       @ [ "--port"; string_of_int port; "--log"; wire_log ]
       @ [ "--run-folder"; Filename.dirname out_file ]
       @ watch_args ~checkpoint watch
@@ -138,14 +174,41 @@ let start ?watch ?(flags = []) ~daemon ~backend ~port ~wire_log ~out_file
   match Unix.create_process daemon args Unix.stdin out out with
   | pid ->
       Unix.close out;
-      wait_ready
-        { pid; out_file; port; watch_port = None }
-        (Unix.gettimeofday () +. ready_timeout_s)
+      Result.bind
+        (wait_ready
+           { pid; out_file; port; watch_port = None; claim = target.held }
+           (Unix.gettimeofday () +. ready_timeout_s))
+        (record_daemon ?watch)
+      |> Result.fold ~ok:Result.ok ~error:(end_unusable pid)
   | exception Unix.Unix_error (e, _, _) ->
       Unix.close out;
       Error (daemon ^ ": " ^ Unix.error_message e)
 
 let stop t =
   (try Unix.kill t.pid Sys.sigterm with Unix.Unix_error _ -> ());
-  try ignore (Unix.waitpid [] t.pid : int * Unix.process_status)
-  with Unix.Unix_error _ -> ()
+  (try ignore (Unix.waitpid [] t.pid : int * Unix.process_status)
+   with Unix.Unix_error _ -> ());
+  Option.iter
+    (fun held -> ignore (Console_claim.Claim.set_daemon held None))
+    t.claim
+
+let sleep_quietly s =
+  try Unix.sleepf s with Unix.Unix_error (Unix.EINTR, _, _) -> ()
+
+let wait t =
+  let running = ref true in
+  let on_sig _ = running := false in
+  let prev_int = Sys.signal Sys.sigint (Sys.Signal_handle on_sig) in
+  let prev_term =
+    if Sys.win32 then Sys.Signal_default
+    else Sys.signal Sys.sigterm (Sys.Signal_handle on_sig)
+  in
+  let restore () =
+    Sys.set_signal Sys.sigint prev_int;
+    if not Sys.win32 then Sys.set_signal Sys.sigterm prev_term
+  in
+  Fun.protect ~finally:restore (fun () ->
+      while !running && not (exited t.pid) do
+        sleep_quietly poll_interval_s
+      done;
+      if not (exited t.pid) then stop t)

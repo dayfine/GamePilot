@@ -26,6 +26,11 @@ type outcome =
     }
       (** Confirmed a shiny encounter on [attempt]; the game is left parked on
           the battle screen ready for capture. *)
+  | Calibration_battle of {
+      attempt : int;
+      advance : int;
+      reading : Bdsp_readers.Shiny_encounter_reader.reading;
+    }  (** A known non-shiny battle parked for a calibration catch. *)
   | Exhausted of { attempts : int; last_reason : string }
       (** Stopped without confirming a shiny encounter after [attempts] tries,
           carrying the last failure or miss reason. *)

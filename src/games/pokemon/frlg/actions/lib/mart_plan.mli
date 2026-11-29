@@ -44,8 +44,8 @@ val apply_options : Run_options.t -> t -> t
     in [options], splitting totals above {!max_quantity} via {!split_quantity}
     and dropping items set to [0]. *)
 
-val of_args : stocks -> where:string -> Json_field.obj -> t
-(** Raises {!Json_field.Invalid} naming the field. *)
+val of_args : stocks -> where:string -> Json_field.obj -> (t, string) result
+(** An error names the field. *)
 
 type buy = { row : int; buy_item : string; buy_quantity : int; cost : int }
 (** [row]: the item's row on the BUY list, from 0. *)

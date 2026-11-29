@@ -112,7 +112,7 @@ let run_switch_series run plan_dir args =
   let* f = Run_flags.parse_no_game_flags args in
   let* options = program_options plan_dir f in
   run ~program:(program_fields plan_dir) ~options
-    ~viewport:(viewport plan_dir f) plan_dir args
+    ~viewport:(viewport plan_dir f) plan_dir f
 
 let switch_only_family ~game ?checkpoint_label ~load_title ?(guide_blocks = [])
     ~run_series () =
@@ -133,7 +133,7 @@ let bdsp_load_title = Bdsp_checkpoint_series.Checkpoint_series.load_title
 
 let plza =
   switch_only_family ~game:"PLZA" ~load_title:plza_load_title
-    ~run_series:Plza_series.Runs.run_series ()
+    ~run_series:Plza_autostory_series.Runs.run_series ()
 
 let plza_home =
   switch_only_family ~game:"PLZA" ~checkpoint_label:"pokemon_home.bank-plza"
@@ -154,8 +154,20 @@ let bdsp_static_rng =
   switch_only_family ~game:"BDSP" ~load_title:bdsp_load_title
     ~run_series:Bdsp_static_rng_series.Static_rng_runs.run_series ()
 
+let bdsp_battle_catch =
+  switch_only_family ~game:"BDSP" ~load_title:bdsp_load_title
+    ~run_series:Bdsp_battle_catch_series.Battle_catch_runs.run_series ()
+
 let all =
-  [ grid; plza; plza_home; plza_gifts; bdsp_underground; bdsp_static_rng ]
+  [
+    grid;
+    plza;
+    plza_home;
+    plza_gifts;
+    bdsp_underground;
+    bdsp_static_rng;
+    bdsp_battle_catch;
+  ]
 
 let of_rules = function
   | R.Pokemon_grid -> grid
@@ -164,6 +176,7 @@ let of_rules = function
   | R.Plza_gifts -> plza_gifts
   | R.Bdsp_underground -> bdsp_underground
   | R.Bdsp_static_rng -> bdsp_static_rng
+  | R.Bdsp_battle_catch -> bdsp_battle_catch
 
 let of_program (p : R.t option) =
   of_rules (match p with Some p -> p.rules | None -> R.Pokemon_grid)

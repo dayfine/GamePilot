@@ -80,7 +80,7 @@ let shifted_cases backend images shifted =
 
 let backend_cases backend =
   let fixture kind =
-    Wire.read_image_probes
+    Image_probe_fixtures.read_image_probes
       (Printf.sprintf "fixtures/card.%s%s.probes.jsonl" backend kind)
   in
   let images = fixture "" in

@@ -6,6 +6,7 @@
   gamepilot.run_options
   gamepilot.effects
   gamepilot.watch_report
+  gamepilot.run_record
   gamepilot.engine_run
   gamepilot.switch
   gamepilot.bdsp_checkpoint_series

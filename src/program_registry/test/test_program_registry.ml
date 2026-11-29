@@ -20,7 +20,8 @@ let missing field () =
   List.filter_map
     (fun (p : R.t) ->
       match field p with
-      | Some path when R.locate path = None -> Some (p.id ^ ": " ^ path)
+      | Some path when Repo_io.Repo_files.locate path = None ->
+          Some (p.id ^ ": " ^ path)
       | _ -> None)
     R.all
   |> String.concat ", "
@@ -54,13 +55,14 @@ let bdsp_plan_error file =
 let bad_plans () =
   List.concat_map
     (fun (p : R.t) ->
-      match Option.bind p.checkpoints R.locate with
+      match Option.bind p.checkpoints Repo_io.Repo_files.locate with
       | None -> []
       | Some dir ->
           let plan_error =
             match p.rules with
             | Plza_story | Pokemon_home | Plza_gifts -> plza_plan_error
-            | Bdsp_underground | Bdsp_static_rng -> bdsp_plan_error
+            | Bdsp_underground | Bdsp_static_rng | Bdsp_battle_catch ->
+                bdsp_plan_error
             | Pokemon_grid -> frlg_plan_error
           in
           List.filter_map plan_error (plans_in dir))
@@ -68,7 +70,10 @@ let bad_plans () =
   |> String.concat "\n"
 
 let plan_count () =
-  match R.locate "src/games/pokemon/frlg/programs/mail_glitch/plans" with
+  match
+    Repo_io.Repo_files.locate
+      "src/games/pokemon/frlg/programs/mail_glitch/plans"
+  with
   | Some dir -> string_of_bool (plans_in dir <> [])
   | None -> "no folder"
 
@@ -83,7 +88,8 @@ let viewport_for program flag =
 let missing_icons () =
   List.concat_map (fun (g : R.game) -> g.delete_save_icons) R.games
   |> List.filter_map (fun (key, path) ->
-         if R.locate path = None then Some (key ^ ": " ^ path) else None)
+         if Repo_io.Repo_files.locate path = None then Some (key ^ ": " ^ path)
+         else None)
   |> String.concat ", "
 
 (* The lab game an id (or none) picks, or its error. *)
@@ -249,6 +255,24 @@ let () =
       case "options: frlg.dex_collection refuses master-ball"
         (fun () ->
           options_for (Some "frlg.dex_collection") [ ("ball", "master-ball") ])
+        "error: --options ball=master-ball: ball is poke-ball | great-ball | \
+         ultra-ball | luxury-ball";
+      case "options: frlg.static_rng defaults to luxury-ball and 99 balls"
+        (fun () -> options_for (Some "frlg.static_rng") [])
+        "ok ball=luxury-ball balls=99";
+      case "options: frlg.static_rng overrides ball, balls, tid, sid"
+        (fun () ->
+          options_for (Some "frlg.static_rng")
+            [
+              ("ball", "ultra-ball");
+              ("balls", "50");
+              ("tid", "12345");
+              ("sid", "54321");
+            ])
+        "ok ball=ultra-ball balls=50 tid=12345 sid=54321";
+      case "options: frlg.static_rng refuses unknown option"
+        (fun () ->
+          options_for (Some "frlg.static_rng") [ ("ball", "master-ball") ])
         "error: --options ball=master-ball: ball is poke-ball | great-ball | \
          ultra-ball | luxury-ball";
       case "options: plza.autostory, none given: the plan's"

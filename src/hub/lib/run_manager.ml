@@ -24,10 +24,10 @@ type t = {
   mutable runs : run_entry list;
 }
 
-let default_runs_dir () = Repo_io.Repo_files.data_dir "GAMEPILOT_RUNS" "runs"
-
 let create ~config_path ?runs_dir ?listen () =
-  let runs_dir = Option.value runs_dir ~default:(default_runs_dir ()) in
+  let runs_dir =
+    Option.value runs_dir ~default:(Run_record.default_runs_dir ())
+  in
   { config_path; runs_dir; listen; next_id = 0; runs = [] }
 
 let config_path st = st.config_path
@@ -188,7 +188,8 @@ let spawn st (req : Ui_api.launch_request) =
   let gp = Sys.executable_name in
   let* argv =
     map_err http_bad_request
-      (Ui_api.build_run_argv ~gamepilot:gp ?listen:st.listen ~console req)
+      (Ui_api.build_run_argv ~gamepilot:gp ?listen:st.listen
+         ~runs_dir:st.runs_dir ~console req)
   in
   launch_process st req gp argv
 

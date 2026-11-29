@@ -1,15 +1,6 @@
 module PB = Switch.Picture_box
 
-let munchlax_template_asset =
-  "third_party/Packages/Resources/PokemonBDSP/Rng/Munchlax.png"
-
-let munchlax_probe_id = "bdsp_eye_munchlax"
-let munchlax_box : Wire.box = { x = 0.3828; y = 0.6306; w = 0.0208; h = 0.0481 }
-
 type target = { id : string; box : Wire.box; template : Effects.template_hash }
-
-let munchlax_target ~template =
-  { id = munchlax_probe_id; box = munchlax_box; template }
 
 let probe_of_target ~picture t =
   Option.map

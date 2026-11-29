@@ -13,52 +13,97 @@ let with_patches tiles patches =
       Grid.set tiles patch.patch_pos patch.tile)
     tiles patches
 
-let read ~where root : Map_data.t =
-  let tiles = Grid_decode.tiles ~where root in
-  let patches = Feature_decode.patches ~where root in
-  let width = Grid.width tiles and height = Grid.height tiles in
+(* The fields are read in the order the decoder that raised read them (the
+   record's last field first), so a map with two bad fields reports the same
+   one. *)
+let gate_tables ~where root =
+  let* switches = Gate_decode.switches ~where root in
+  let+ gates = Gate_decode.gates ~where root in
+  ( keyed (fun (gate : Map_gates.gate) -> gate.gate_id) gates,
+    keyed (fun (switch : Map_gates.switch) -> switch.switch_name) switches )
+
+let flag_set_map sets =
+  string_map
+    (List.map
+       (fun (name, flags) -> (name, Map_data.String_set.of_list flags))
+       sets)
+
+(* The map's tables and lists, read before its head fields. *)
+type features = {
+  points : Tile_pos.t Map_data.String_map.t;
+  regions : Tile_pos.t list Map_data.String_map.t;
+  warps : Map_features.warp list;
+  objects : Map_features.map_object list;
+  hidden_items : Map_features.hidden_item list;
+  triggers : Map_features.trigger list;
+  flag_sets : Map_data.String_set.t Map_data.String_map.t;
+  connections : Map_features.connection list;
+  gates : Map_gates.gate Map_data.String_map.t;
+  switches : Map_gates.switch Map_data.String_map.t;
+}
+
+let read_features ~where root =
+  let* gates, switches = gate_tables ~where root in
+  let* connections = Feature_decode.connections ~where root in
+  let* flag_sets = Feature_decode.flag_sets ~where root in
+  let* triggers = Feature_decode.triggers ~where root in
+  let* hidden_items = Feature_decode.hidden_items ~where root in
+  let* objects = Feature_decode.objects ~where root in
+  let* warps = Feature_decode.warps ~where root in
+  let* regions = Feature_decode.regions ~where root in
+  let+ points = Feature_decode.points ~where root in
   {
-    name = string ~where "name" root;
-    source = Feature_decode.source ~where root;
-    world = Feature_decode.world ~where root;
-    allow_running = bool_or ~where ~default:true "allow_running" root;
+    points = string_map points;
+    regions = string_map regions;
+    warps;
+    objects;
+    hidden_items;
+    triggers;
+    flag_sets = flag_set_map flag_sets;
+    connections;
+    gates;
+    switches;
+  }
+
+let read ~where root : (Map_data.t, string) result =
+  let* tiles = Grid_decode.tiles ~where root in
+  let* patches = Feature_decode.patches ~where root in
+  let width = Grid.width tiles and height = Grid.height tiles in
+  let* f = read_features ~where root in
+  let* elevation = Grid_decode.elevation ~where ~width ~height root in
+  let* allow_running = bool_or ~where ~default:true "allow_running" root in
+  let* world = Feature_decode.world ~where root in
+  let* source = Feature_decode.source ~where root in
+  let+ name = string ~where "name" root in
+  {
+    Map_data.name;
+    source;
+    world;
+    allow_running;
     tiles;
-    elevation = Grid_decode.elevation ~where ~width ~height root;
-    points = string_map (Feature_decode.points ~where root);
-    regions = string_map (Feature_decode.regions ~where root);
-    warps = Feature_decode.warps ~where root;
-    objects = Feature_decode.objects ~where root;
-    hidden_items = Feature_decode.hidden_items ~where root;
-    triggers = Feature_decode.triggers ~where root;
-    flag_sets =
-      string_map
-        (List.map
-           (fun (name, flags) -> (name, Map_data.String_set.of_list flags))
-           (Feature_decode.flag_sets ~where root));
-    connections = Feature_decode.connections ~where root;
+    elevation;
+    points = f.points;
+    regions = f.regions;
+    warps = f.warps;
+    objects = f.objects;
+    hidden_items = f.hidden_items;
+    triggers = f.triggers;
+    flag_sets = f.flag_sets;
+    connections = f.connections;
     patches;
-    gates =
-      keyed
-        (fun (gate : Map_gates.gate) -> gate.gate_id)
-        (Gate_decode.gates ~where root);
-    switches =
-      keyed
-        (fun (switch : Map_gates.switch) -> switch.switch_name)
-        (Gate_decode.switches ~where root);
+    gates = f.gates;
+    switches = f.switches;
   }
 
 let parse ~source_name json =
   let where = source_name ^ ": " in
-  match
-    let root = as_object source_name (Runtime_format.to_v1 ~where json) in
-    let map = read ~where root in
-    Map_checks.places_inside ~where map;
-    let map = { map with tiles = with_patches map.tiles map.patches } in
-    Map_checks.gates_fit ~where map;
-    map
-  with
-  | map -> Ok map
-  | exception Invalid message -> Error message
+  let* v1 = Runtime_format.to_v1 ~where json in
+  let* root = as_object source_name v1 in
+  let* map = read ~where root in
+  let* () = Map_checks.places_inside ~where map in
+  let map = { map with tiles = with_patches map.tiles map.patches } in
+  let+ () = Map_checks.gates_fit ~where map in
+  map
 
 let of_string ~source_name text =
   match Yojson.Safe.from_string text with

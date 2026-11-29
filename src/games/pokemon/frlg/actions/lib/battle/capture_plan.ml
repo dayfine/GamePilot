@@ -1,0 +1,104 @@
+module J = Json_field
+
+type target = Species of string | Uncaught of string list
+
+type t = {
+  target : target;
+  catches : int;
+  max_encounters : int;
+  max_balls : int;
+  ball : string;
+  pace : Grid_geometry.Direction.t;
+}
+
+let balls = [ "poke-ball"; "great-ball"; "ultra-ball"; "luxury-ball" ]
+let default_ball = "poke-ball"
+let default_catches = 1
+let default_encounters = 20
+let default_balls = 5
+let max_catches = 999
+let max_encounter_bound = 9999
+let max_ball_bound = 999
+let ( let* ) = J.( let* )
+let ( let+ ) = J.( let+ )
+
+let bounded ~where name ~default ~max args =
+  match J.find name args with
+  | None -> Ok default
+  | Some _ ->
+      let* n = J.int ~where name args in
+      if n < 1 || n > max then J.error "%s%s is %d, not 1..%d" where name n max
+      else Ok n
+
+let not_ported ~where args =
+  J.iter_list
+    (fun name ->
+      if J.has name args then
+        J.error "%s%s: the weakening move is not ported" where name
+      else Ok ())
+    [ "move"; "turns" ]
+
+let species ~where args =
+  let* species = J.string ~where "species" args in
+  if species = "" then J.error "%sspecies is empty" where
+  else Ok (Species species)
+
+let target ~where args =
+  match (J.has "species" args, J.has "uncaught" args) with
+  | true, true -> J.error "%sspecies and uncaught: name one" where
+  | false, true ->
+      let* uncaught = J.field ~where "uncaught" args in
+      let+ names = J.strings (where ^ "uncaught") uncaught in
+      Uncaught names
+  | _ -> species ~where args
+
+let ball ~where args =
+  let* ball = J.string_opt ~where "ball" args in
+  match ball with
+  | None -> Ok default_ball
+  | Some b when List.mem b balls -> Ok b
+  | Some b -> J.error "%sball is %s, not %s" where b (String.concat ", " balls)
+
+let pace ~where args =
+  if J.has "pace" args then Grid_maps.Grid_field.direction ~where "pace" args
+  else Ok Grid_geometry.Direction.East
+
+(* The fields are read last first, the order in which the decoder that raised
+   read them, so args with two bad fields report the same one. *)
+let read ~where args =
+  let* () = not_ported ~where args in
+  let* pace = pace ~where args in
+  let* ball = ball ~where args in
+  let* max_balls =
+    bounded ~where "balls" ~default:default_balls ~max:max_ball_bound args
+  in
+  let* max_encounters =
+    bounded ~where "encounters" ~default:default_encounters
+      ~max:max_encounter_bound args
+  in
+  let* catches =
+    bounded ~where "catches" ~default:default_catches ~max:max_catches args
+  in
+  let+ target = target ~where args in
+  { target; catches; max_encounters; max_balls; ball; pace }
+
+let decode args = Action_args.decode ~action:"capture" read args
+
+let apply_options options t =
+  let ball =
+    match Run_options.find options "ball" with
+    | Some b when List.mem b balls -> b
+    | _ -> t.ball
+  in
+  let max_balls =
+    match Run_options.int options "balls" with
+    | Some n when n >= 1 && n <= max_ball_bound -> n
+    | _ -> t.max_balls
+  in
+  { t with ball; max_balls }
+
+let target_name = function Species s -> s | Uncaught _ -> "uncaught species"
+
+let describe t =
+  Printf.sprintf "%d %s, %d encounters, %d %s" t.catches (target_name t.target)
+    t.max_encounters t.max_balls t.ball

@@ -2,6 +2,7 @@
  (name plza_claim_gifts_series)
  (public_name gamepilot.plza_claim_gifts_series)
  (libraries
+  gamepilot.run_flags
   gamepilot.effects
   gamepilot.switch
   gamepilot.watch_report

@@ -93,37 +93,46 @@ let press ?left_stick ?right_stick ~hold_ms ~cooldown_ms buttons =
   Press { buttons; left_stick; right_stick; hold_ms; cooldown_ms }
 
 let pressed_button v =
-  let s = to_string "command.press" v in
+  let* s = to_string "command.press" v in
   match button_of_string s with
-  | Some b -> b
-  | None -> fail "command.press: unknown button %S" s
+  | Some b -> Ok b
+  | None -> error "command.press: unknown button %S" s
+
+(* [y] before [x], as the call this replaces read its arguments. *)
+let stick_of_xy what x y =
+  let* y = to_float what y in
+  let* x = to_float what x in
+  match stick x y with Ok s -> Ok s | Error e -> error "%s: %s" what e
 
 let stick_of_json name v =
   let what = "command." ^ name in
-  match to_list what v with
-  | [ x; y ] -> (
-      match stick (to_float what x) (to_float what y) with
-      | Ok s -> s
-      | Error e -> fail "%s: %s" what e)
-  | _ -> fail "%s: expected [x, y]" what
+  let* l = to_list what v in
+  match l with
+  | [ x; y ] -> stick_of_xy what x y
+  | _ -> error "%s: expected [x, y]" what
 
 let stick_field name j =
-  Option.map (stick_of_json name) (field_opt "command" name j)
+  let* v = field_opt "command" name j in
+  map_option (stick_of_json name) v
 
+(* Last field first, as the record expression this replaces read them, so the
+   first error is the same. *)
 let press_of_json press j =
-  Press
-    {
-      buttons = List.map pressed_button (to_list "command.press" press);
-      left_stick = stick_field "left_stick" j;
-      right_stick = stick_field "right_stick" j;
-      hold_ms = int_field "command" "hold_ms" j;
-      cooldown_ms = int_field "command" "cooldown_ms" j;
-    }
+  let* cooldown_ms = int_field "command" "cooldown_ms" j in
+  let* hold_ms = int_field "command" "hold_ms" j in
+  let* right_stick = stick_field "right_stick" j in
+  let* left_stick = stick_field "left_stick" j in
+  let* buttons = to_list "command.press" press in
+  let+ buttons = map_list pressed_button buttons in
+  Press { buttons; left_stick; right_stick; hold_ms; cooldown_ms }
 
 let command_of_json j =
-  match field_opt "command" "press" j with
+  let* press = field_opt "command" "press" j in
+  match press with
   | Some press -> press_of_json press j
-  | None -> Wait { wait_ms = int_field "command" "wait_ms" j }
+  | None ->
+      let+ wait_ms = int_field "command" "wait_ms" j in
+      Wait { wait_ms }
 
 let json_of_buttons buttons =
   json_of_strings (List.map string_of_button buttons)
@@ -150,13 +159,12 @@ let json_of_command = function
 
 type batch_done = { batch_id : string; seq : int; t_ms : float }
 
-let batch_done_of_json j : batch_done =
+let batch_done_of_json j =
   let what = "batch_done" in
-  {
-    batch_id = string_field what "batch_id" j;
-    seq = int_field what "seq" j;
-    t_ms = float_field what "t_ms" j;
-  }
+  let* t_ms = float_field what "t_ms" j in
+  let* seq = int_field what "seq" j in
+  let+ batch_id = string_field what "batch_id" j in
+  ({ batch_id; seq; t_ms } : batch_done)
 
 let json_of_batch_done ({ batch_id; seq; t_ms } : batch_done) =
   `Assoc
@@ -166,10 +174,9 @@ type submit_result = { batch_id : string; start_seq : int }
 
 let submit_result_of_json j =
   let what = "submit.result" in
-  {
-    batch_id = string_field what "batch_id" j;
-    start_seq = int_field what "start_seq" j;
-  }
+  let* start_seq = int_field what "start_seq" j in
+  let+ batch_id = string_field what "batch_id" j in
+  { batch_id; start_seq }
 
 let json_of_submit_result ({ batch_id; start_seq } : submit_result) =
   `Assoc [ ("batch_id", `String batch_id); ("start_seq", `Int start_seq) ]

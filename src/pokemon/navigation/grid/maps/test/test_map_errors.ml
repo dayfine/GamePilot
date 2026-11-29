@@ -14,6 +14,15 @@ type case = {
 let row name (base, find, replacement) expectation =
   { name; input = Check.edited base find replacement; expectation }
 
+(* Two broken things: the error names the one read first, as the decoder that
+   raised named it (a record's last field first). *)
+let row2 name (base, (find, replacement), (find2, replacement2)) expectation =
+  {
+    name;
+    input = Check.edited (Check.edited base find replacement) find2 replacement2;
+    expectation;
+  }
+
 let v = valid_map
 and b = bdsp_map
 and f = frlg_map
@@ -83,6 +92,33 @@ let valid_map_rows =
     row "patch outside"
       (v, {|{"x": 2, "y": 1, "glyph"|}, {|{"x": 2, "y": 9, "glyph"|})
       [ "patches[0]"; "(2, 9)"; "outside" ];
+  ]
+
+let two_error_rows =
+  [
+    row2 "bad name and source: source first"
+      ( v,
+        ({|"name": "TestTown"|}, {|"name": 7|}),
+        ({|"revision": "abc123"|}, {|"rev": "abc123"|}) )
+      [ "source.revision is missing" ];
+    row2 "bad tiles and name: tiles first"
+      (v, ({|"name": "TestTown"|}, {|"name": 7|}), ({|"#..~"|}, {|"#.?~"|}))
+      [ "tiles[1]"; "unknown glyph '?'" ];
+    row2 "bad warp entry and destination: destination first"
+      ( v,
+        ({|"to_map": "TestHouse"|}, {|"enter": "jump", "to_map": "TestHouse"|}),
+        ({|"to_point": "exit"|}, {|"to": "exit"|}) )
+      [ "warps[0].to_point is missing" ];
+    row2 "bad object kind and facing: facing first"
+      ( v,
+        ({|"kind": "npc"|}, {|"kind": "boss"|}),
+        ({|"facing": "south"|}, {|"facing": "down"|}) )
+      [ "objects[0].facing"; "down" ];
+    row2 "bad connection side and offset: offset first"
+      ( v,
+        ({|"side": "east"|}, {|"side": "up"|}),
+        ({|"offset": 0|}, {|"offset": "0"|}) )
+      [ "connections[0].offset is not an integer" ];
   ]
 
 let game_field_rows =
@@ -202,5 +238,6 @@ let run_case { name; input; expectation } =
     | Error message -> Check.mentions message expectation)
 
 let () =
-  List.iter run_case (valid_map_rows @ game_field_rows @ gate_rows);
+  List.iter run_case
+    (valid_map_rows @ two_error_rows @ game_field_rows @ gate_rows);
   Table_test.finish ()

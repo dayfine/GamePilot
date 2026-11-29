@@ -12,6 +12,11 @@
 # code_keyboard.shifted.probes.jsonl from images/keyboard/ and the HOME captures
 # in images/ (no keyboard there) with the native viewport, the keyboards alone
 # shifted.
+# Likewise fixtures/no_signal.probes.jsonl with the native viewport from
+# images/no-signal-bars.png (console A's card with no HDMI signal, 2026-11-29)
+# and every full-screen frame kept here and in the PLZA and BDSP reader tests
+# (named by their path from src/), and no_signal.shifted.probes.jsonl from the
+# bars alone, shifted.
 # shift_frame.py needs Pillow ($SHIFT_PYTHON, default python3; e.g.
 # "uv run --with pillow python3").
 #
@@ -53,3 +58,16 @@ cp "$HERE"/images/keyboard/*.png "$HERE"/images/home-cursor-on-last-played.png "
 (cd "$work/kb" && $SHIFT_PYTHON "$SHIFT_FRAME" "$work/shifted_kb" ./*-cursor-on-1.png)
 (cd "$work/shifted_kb" && "$PROBE_IMAGES" --spec "$kb_spec" --viewport native ./*/*.png) \
     >"$HERE/fixtures/code_keyboard.shifted.probes.jsonl"
+ns_spec=$work/no_signal.json
+mkdir "$work/shifted_ns"
+(cd "$SRC" && dune exec core/switch/test/write_probe_spec.exe no-signal) >"$ns_spec"
+(cd "$SRC" && "$PROBE_IMAGES" --spec "$ns_spec" --viewport native \
+    ./core/switch/test/images/*.png ./core/switch/test/images/*/*.png \
+    ./games/pokemon/plza/readers/test/images/new-game/*.png \
+    ./games/pokemon/plza/readers/test/images/mystery-gift/*.png \
+    ./games/pokemon/plza/readers/test/images/switch/box-cells/*.png \
+    ./games/pokemon/bdsp/readers/test/images/battle/*.png) \
+    >"$HERE/fixtures/no_signal.probes.jsonl"
+(cd "$HERE/images" && $SHIFT_PYTHON "$SHIFT_FRAME" "$work/shifted_ns" ./no-signal-bars.png)
+(cd "$work/shifted_ns" && "$PROBE_IMAGES" --spec "$ns_spec" --viewport native ./*/*.png) \
+    >"$HERE/fixtures/no_signal.shifted.probes.jsonl"

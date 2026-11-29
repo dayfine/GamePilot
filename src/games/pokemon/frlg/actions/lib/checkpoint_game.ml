@@ -12,6 +12,7 @@ type config = {
   reload : unit -> (unit, Failure.cause) result;
   program_options : Run_options.t;
   default_frame_model : string;
+  rng_reset_mode : Rng_reset.mode;
   log : string -> unit;
 }
 
@@ -224,30 +225,6 @@ let capture t (_ : Pokemon_engine.Plan.event) args =
 (* The wild RNG catch ({!Wild_rng}): the target searched for, then either the
    legacy throw-only capture or optional visual shiny detection + policy catch
    ({!Battle_catch_steps}), and finally the summary's star. *)
-let wild_rng_policy_catch ~log ~timings (plan : Wild_rng_plan.t) =
-  let encounter_method = plan.encounter_method in
-  let make ~visual_shiny_check ~config ~policy =
-    Some
-      (Wild_rng_steps.policy_catch_steps ~log ~encounter_method ~timings
-         ~visual_shiny_check ~config ~policy ())
-  in
-  match (plan.catch_mode, plan.visual_shiny_check) with
-  | Wild_rng_plan.Throw_only, false -> None
-  | Wild_rng_plan.Throw_only, true ->
-      make ~visual_shiny_check:true ~config:Wild_rng_plan.default_catch_config
-        ~policy:(Wild_rng_plan.throw_only_policy plan.capture)
-  | Wild_rng_plan.Catch_policy { policy; config }, visual_shiny_check ->
-      make ~visual_shiny_check ~config ~policy
-
-let wild_rng_catch ~log ~show_counters ~encounter_method timings capture ~party
-    =
-  let steps =
-    Wild_rng_steps.game_steps ~log ~show_counters ~encounter_method timings
-      capture
-  in
-  Effects.with_probes Frlg_battle.Battle_look.probes (fun () ->
-      Capture.run steps capture ~party)
-
 let run_wild_rng t (plan : Wild_rng_plan.t) () =
   let log = t.config.log in
   let target =
@@ -255,21 +232,9 @@ let run_wild_rng t (plan : Wild_rng_plan.t) () =
     | Ok target -> target
     | Error e -> Menu_input.fail "wild_rng_no_target" e
   in
-  log ("Wild RNG: " ^ Frlg_rng.Wild_target.describe target ^ ".");
-  let show_counters = Watch_report.counters in
-  let catch =
-    wild_rng_catch ~log ~show_counters ~encounter_method:plan.encounter_method
-      target.timings
-  in
-  let policy_catch = wild_rng_policy_catch ~log ~timings:target.timings plan in
-  let game_steps : Wild_rng.game_steps =
-    {
-      catch;
-      policy_catch;
-      shiny_at = (fun slot -> Wild_rng_steps.shiny_at ~log ~slot);
-      log;
-      show_counters;
-    }
+  let game_steps =
+    Wild_rng_steps.live_calibrated_game_steps ~log
+      ~reset_mode:t.config.rng_reset_mode plan target
   in
   let r =
     Wild_rng.run game_steps plan.capture ~party:(Party_roster.size !(t.party))
@@ -280,14 +245,12 @@ let run_wild_rng t (plan : Wild_rng_plan.t) () =
     (fun code -> Menu_input.fail code (Wild_rng.message r))
     (Wild_rng.failure_code r.end_)
 
-let apply_switch_calibration (plan : Wild_rng_plan.t) =
-  if plan.frame_model <> "switch" then Ok plan
+let apply_switch_calibration ~frame_model ~apply plan =
+  if frame_model <> "switch" then Ok plan
   else
     Frlg_rng.Switch_rng_calibration.load_console ()
     |> Result.map_error (Failure.cause ~repeats:true "bad_args")
-    |> Result.map (function
-         | Some entry -> Wild_rng_plan.apply_calibration entry plan
-         | None -> plan)
+    |> Result.map (function Some entry -> apply entry plan | None -> plan)
 
 let load_wild_rng_fallback options =
   match (Run_options.int options "tid", Run_options.int options "sid") with
@@ -304,17 +267,11 @@ let wild_rng t (_ : Pokemon_engine.Plan.event) args =
   let* plan =
     Wild_rng_plan.decode ~options ~fallback ~default_frame_model args
   in
-  let* plan = apply_switch_calibration plan in
+  let* plan =
+    apply_switch_calibration ~frame_model:plan.frame_model
+      ~apply:Wild_rng_plan.apply_calibration plan
+  in
   Menu_input.run (run_wild_rng t plan)
-
-let apply_gift_switch_calibration (plan : Gift_rng.plan) =
-  if plan.frame_model <> "switch" then Ok plan
-  else
-    Frlg_rng.Switch_rng_calibration.load_console ()
-    |> Result.map_error (Failure.cause ~repeats:true "bad_args")
-    |> Result.map (function
-         | Some entry -> Gift_rng.apply_calibration entry plan
-         | None -> plan)
 
 let run_gift_rng t (plan : Gift_rng.plan) () =
   let log = t.config.log in
@@ -323,9 +280,9 @@ let run_gift_rng t (plan : Gift_rng.plan) () =
     | Ok target -> target
     | Error e -> Menu_input.fail "gift_rng_no_target" e
   in
-  log ("Gift RNG: " ^ Frlg_rng.Gift_target.describe target ^ ".");
   let steps =
-    Gift_rng.live_game_steps ~log ~prize_row:plan.prize_row target.timings
+    Gift_rng.live_game_steps ~log ~reset_mode:t.config.rng_reset_mode plan
+      target
   in
   let r =
     Gift_rng.run steps ~attempts:plan.attempts
@@ -344,8 +301,52 @@ let gift_rng t (_ : Pokemon_engine.Plan.event) args =
   let default_frame_model = t.config.default_frame_model in
   let* fallback = load_wild_rng_fallback options in
   let* plan = Gift_rng.decode ~options ~fallback ~default_frame_model args in
-  let* plan = apply_gift_switch_calibration plan in
+  let* plan =
+    apply_switch_calibration ~frame_model:plan.frame_model
+      ~apply:Gift_rng.apply_calibration plan
+  in
   Menu_input.run (run_gift_rng t plan)
+
+let run_static_rng t (plan : Static_rng.plan) () =
+  let log = t.config.log in
+  let target =
+    match Static_rng.target plan with
+    | Ok target -> target
+    | Error e -> Menu_input.fail "static_rng_no_target" e
+  in
+  let steps =
+    Static_rng.live_calibrated_game_steps ~log
+      ~reset_mode:t.config.rng_reset_mode plan target
+  in
+  if plan.park_on_shiny then
+    match
+      Static_rng.park_shiny steps ~attempts:plan.attempts
+        ~party:(Party_roster.size !(t.party))
+    with
+    | Ok line -> log line
+    | Error reason -> Menu_input.fail "static_rng_park_failed" reason
+  else
+    let r =
+      Static_rng.run steps ~attempts:plan.attempts plan.capture
+        ~party:(Party_roster.size !(t.party))
+    in
+    Option.iter (fun c -> t.party := Capture.party_after !(t.party) c) r.capture;
+    log (Static_rng.message r);
+    Option.iter
+      (fun code -> Menu_input.fail code (Static_rng.message r))
+      (Static_rng.failure_code r.end_)
+
+let static_rng t (_ : Pokemon_engine.Plan.event) args =
+  let ( let* ) = Result.bind in
+  let options = t.config.program_options in
+  let default_frame_model = t.config.default_frame_model in
+  let* fallback = load_wild_rng_fallback options in
+  let* plan = Static_rng.decode ~options ~fallback ~default_frame_model args in
+  let* plan =
+    apply_switch_calibration ~frame_model:plan.frame_model
+      ~apply:Static_rng.apply_calibration plan
+  in
+  Menu_input.run (run_static_rng t plan)
 
 (* The game saved from the Start menu, as between loop rounds: what a hard
    reset ({!Effects.reset}) boots from. *)
@@ -410,14 +411,15 @@ let adopting t (name, (handler : Pokemon_engine.Game.game_action)) =
   in
   (name, adopted)
 
-(* The fork's tree_cut, after its cut_tree event passed. *)
+(* The fork's tree_cut, after its cut_tree event passed (so its direction,
+   which the event's decoder read, is there). *)
 let tree_cut t at args =
-  let world, on_tree =
-    Tree_cut.cut t.world at
-      (Grid_maps.Grid_field.direction ~where:"cut_tree: " "direction" args)
-  in
-  t.world <- world;
-  t.at <- Some on_tree
+  match Grid_maps.Grid_field.direction ~where:"cut_tree: " "direction" args with
+  | Ok direction ->
+      let world, on_tree = Tree_cut.cut t.world at direction in
+      t.world <- world;
+      t.at <- Some on_tree
+  | Error _ -> ()
 
 let cutting t (name, (handler : Pokemon_engine.Game.game_action)) =
   let cut event args =
@@ -480,6 +482,7 @@ let game t : Pokemon_engine.Game.t =
         :: ("capture", capture t)
         :: ("wild_rng", wild_rng t)
         :: ("gift_rng", gift_rng t)
+        :: ("static_rng", static_rng t)
         :: ("save_game", save_game t)
         :: ("lift_floor", lift t)
         :: ("prepare_berry_pp", prepare_berry_pp t)

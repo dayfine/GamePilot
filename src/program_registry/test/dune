@@ -7,4 +7,5 @@
   gamepilot.plza_engine
   gamepilot.bdsp_engine
   gamepilot.run_options
-  gamepilot.program_registry))
+  gamepilot.program_registry
+  gamepilot.repo_io))

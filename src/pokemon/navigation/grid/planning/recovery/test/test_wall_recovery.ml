@@ -2,19 +2,12 @@
    Pokemon_WallRecovery_Tests.cpp; game adapters keep the real forest and mine
    cases. *)
 
+open OUnit2
+open Matchers
 open Grid_geometry
 open Grid_recovery
 
-type hold = { direction : Direction.t; tiles : int }
-
-let describe_holds = function
-  | [] -> "none"
-  | holds ->
-      String.concat "; "
-        (List.map
-           (fun h ->
-             Printf.sprintf "%s %d tiles" (Direction.name h.direction) h.tiles)
-           holds)
+type hold = { direction : Direction.t; tiles : int } [@@deriving test_matcher]
 
 (* A corridor between walls, walkable from x = 0 to [far_end]:
        wall | . . A B . . . . . . . | wall
@@ -113,24 +106,34 @@ type ('position, 'context) case = {
   holds : hold list;
 }
 
-let check_first ~show (case : _ case) found =
-  let actual =
-    match found with [] -> None | first :: _ -> Some first.Wall_recovery.at
-  in
-  let show_opt = Option.fold ~none:"none" ~some:show in
-  if actual <> case.first_anchor then
-    Error
-      (Printf.sprintf "expected first anchor %s, got %s (%d anchors)"
-         (show_opt case.first_anchor)
-         (show_opt actual) (List.length found))
-  else
-    match found with
-    | first :: _ when first.holds <> case.holds ->
-        Error
-          (Printf.sprintf "expected holds %s, got %s"
-             (describe_holds case.holds)
-             (describe_holds first.holds))
-    | _ -> Ok ()
+(* The anchors found: none when the case expects no first anchor, else a first
+   one at [first_anchor] reached by [holds]. [position_text] prints a position
+   on a mismatch. *)
+let first_anchor_is ~position_text (case : _ case) =
+  match case.first_anchor with
+  | None -> is_empty
+  | Some at ->
+      matching ~msg:"expected a first anchor"
+        (function first :: _ -> Some first | [] -> None)
+        (all_of
+           [
+             field
+               (fun (a : _ Wall_recovery.anchor) -> a.at)
+               (equal_to ~printer:position_text ~msg:"the first anchor" at);
+             field
+               (fun (a : _ Wall_recovery.anchor) -> a.holds)
+               (elements_are
+                  (List.map
+                     (fun h ->
+                       match_hold
+                         ~direction:
+                           (equal_to ~printer:Direction.name
+                              ~msg:"a hold's direction" h.direction)
+                         ~tiles:
+                           (equal_to ~printer:string_of_int
+                              ~msg:"a hold's tiles" h.tiles))
+                     case.holds));
+           ])
 
 let corridor ~name ~positions ?person ~max_holds ?first_anchor holds =
   { name; positions; context = person; max_holds; first_anchor; holds }
@@ -180,19 +183,24 @@ let corner_cases =
     };
   ]
 
+let corridor_test case =
+  case.name >:: fun _ ->
+  assert_that
+    (Corridor_anchors.find_anchors ~max_holds:case.max_holds case.context
+       case.positions)
+    (first_anchor_is ~position_text:string_of_int case)
+
+let corner_test case =
+  case.name >:: fun _ ->
+  assert_that
+    (Corner_anchors.find_anchors ~max_holds:case.max_holds case.context
+       case.positions)
+    (first_anchor_is ~position_text:Tile_pos.to_string case)
+
 let () =
-  List.iter
-    (fun case ->
-      Table_test.report case.name
-        (check_first ~show:string_of_int case
-           (Corridor_anchors.find_anchors ~max_holds:case.max_holds case.context
-              case.positions)))
-    corridor_cases;
-  List.iter
-    (fun case ->
-      Table_test.report case.name
-        (check_first ~show:Tile_pos.to_string case
-           (Corner_anchors.find_anchors ~max_holds:case.max_holds case.context
-              case.positions)))
-    corner_cases;
-  Table_test.finish ()
+  run_test_tt_main
+    ("wall_recovery"
+    >::: [
+           "corridor" >::: List.map corridor_test corridor_cases;
+           "corner" >::: List.map corner_test corner_cases;
+         ])

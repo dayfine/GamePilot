@@ -4,5 +4,6 @@
  (libraries
   gamepilot.wire
   gamepilot.effects
+  gamepilot.switch
   gamepilot.frlg_readers
   gamepilot.frlg_menu_cursor))

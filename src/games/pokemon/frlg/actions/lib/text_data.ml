@@ -1,7 +1,7 @@
 module Text = Frlg_text
 
 let load_data path load =
-  match Text.Data_files.locate path with
+  match Repo_io.Repo_files.locate path with
   | Some file -> load file
   | None -> Menu_input.fail ~repeats:true "no_text_data" (path ^ " not found")
 

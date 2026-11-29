@@ -258,15 +258,18 @@ let screen_game_steps ~log =
     close = close ~log;
   }
 
+let ( let* ) = Json_field.( let* )
+
 let in_range ~where ~most name n =
   if n < 1 || n > most then
-    Json_field.fail "%s%s is %d, not 1-%d" where name n most;
-  n
+    Json_field.error "%s%s is %d, not 1-%d" where name n most
+  else Ok n
 
 let int_opt ~where ~most name args =
   if Json_field.has name args then
-    Some (in_range ~where ~most name (Json_field.int ~where name args))
-  else None
+    let* n = Json_field.int ~where name args in
+    Result.map Option.some (in_range ~where ~most name n)
+  else Ok None
 
 (* Box 3's name: the arg if given, else the run's item's ({!Ace_presets}). *)
 let box3_title ~where ~options args =
@@ -274,21 +277,19 @@ let box3_title ~where ~options args =
     Json_field.string ~where "box3_title" args
   else
     match Ace_presets.run_item options with
-    | Ok (_, item) -> Ace_presets.box_name item ace_box
-    | Error e -> Json_field.fail "%sno box3_title, and %s" where e
+    | Ok (_, item) -> Ok (Ace_presets.box_name item ace_box)
+    | Error e -> Json_field.error "%sno box3_title, and %s" where e
 
+(* The fields are read last first, the order in which the decoder that raised
+   read them, so args with two bad fields report the same one. *)
 let decode ~options ~where args =
-  let t =
-    {
-      box3_title = box3_title ~where ~options args;
-      partner_box =
-        Option.value ~default:1 (int_opt ~where ~most:boxes "partner_box" args);
-      partner_slot = int_opt ~where ~most:slots "partner_slot" args;
-    }
-  in
-  if t.partner_box = ace_box && t.partner_slot = Some 1 then
-    Json_field.fail "%sBox 3 slot 1 is 0x0351, not a partner" where;
-  t
+  let* partner_slot = int_opt ~where ~most:slots "partner_slot" args in
+  let* partner_box = int_opt ~where ~most:boxes "partner_box" args in
+  let partner_box = Option.value ~default:1 partner_box in
+  let* box3_title = box3_title ~where ~options args in
+  if partner_box = ace_box && partner_slot = Some 1 then
+    Json_field.error "%sBox 3 slot 1 is 0x0351, not a partner" where
+  else Ok { box3_title; partner_box; partner_slot }
 
 let ace_trigger ~log ~options (_ : Pokemon_engine.Plan.event) args =
   Result.bind

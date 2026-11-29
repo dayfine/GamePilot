@@ -15,11 +15,11 @@ let max_level = 100
 let min_target = 2
 let default_max_candies = max_level - 1
 let ( let* ) = Result.bind
+let ( let+ ) = J.( let+ )
 
-(* Decoding is in two steps. Main's Json_field reads raise on a field missing
-   or of the wrong type, and Action_args.decode turns that into [bad_args]
-   (main's contract, to be converted to Result in its own PR); what they
-   cannot check is checked after, here, as a Result. *)
+(* Decoding is in two steps. The Json_field reads fail on a field missing or
+   of the wrong type, and Action_args.decode turns that into [bad_args]; what
+   they cannot check is checked after, here. *)
 let bad_args fmt =
   Printf.ksprintf
     (fun e -> Error (Pokemon_engine.Failure.cause ~repeats:true "bad_args" e))
@@ -43,37 +43,36 @@ type goal_read = {
   max_candies_read : int option;
 }
 
+(* Each record's fields are read last field first, the order in which the
+   decoder that raised read them, so args with two bad fields report the same
+   one. *)
 let read_rule ~where args =
-  {
-    rule_where = where;
-    learn = J.string ~where "move" args;
-    replacing = J.string ~where "replacing" args;
-  }
+  let* replacing = J.string ~where "replacing" args in
+  let+ learn = J.string ~where "move" args in
+  { rule_where = where; learn; replacing }
 
 let read_use ~where args =
-  let rules = J.records ~where "learn" args read_rule in
-  {
-    use_where = where;
-    member_read = Action_args.member ~where args;
-    rules;
-    evolve = J.find "evolve" args;
-  }
+  let* rules = J.records ~where "learn" args read_rule in
+  let+ member_read = Action_args.member ~where args in
+  { use_where = where; member_read; rules; evolve = J.find "evolve" args }
 
 let strings_or_none ~where name args =
   match J.find name args with
-  | None -> []
+  | None -> Ok []
   | Some v -> J.strings (where ^ name) v
 
+let max_candies ~where args =
+  if J.has "max_candies" args then
+    Result.map Option.some (J.int ~where "max_candies" args)
+  else Ok None
+
 let read_goal ~where args =
-  {
-    use_read = read_use ~where args;
-    target_read = J.int ~where "target_level" args;
-    species_read = J.string_opt ~where "expect_species" args;
-    moves_read = strings_or_none ~where "expect_moves" args;
-    max_candies_read =
-      (if J.has "max_candies" args then Some (J.int ~where "max_candies" args)
-       else None);
-  }
+  let* max_candies_read = max_candies ~where args in
+  let* moves_read = strings_or_none ~where "expect_moves" args in
+  let* species_read = J.string_opt ~where "expect_species" args in
+  let* target_read = J.int ~where "target_level" args in
+  let+ use_read = read_use ~where args in
+  { use_read; target_read; species_read; moves_read; max_candies_read }
 
 let check_rule (r : rule_read) =
   if r.learn = r.replacing then

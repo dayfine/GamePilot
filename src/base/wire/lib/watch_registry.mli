@@ -19,14 +19,13 @@ type entry = {
 (** One daemon serving a watch page: who it is, where its page and its clients
     connect, what it drives and which run it belongs to. *)
 
-val of_json : json -> entry
-(** One registry file's entry; a missing or mistyped field is a [Decode_error].
-*)
+val of_json : json -> (entry, string) result
+(** One registry file's entry; a missing or mistyped field is an [Error]. *)
 
 type summary = { run : Watch_run.t option; plan : Watch.plan option }
 (** What a run's page has (its [/summary.json]): the latest [watch.run] and
     [watch.plan], each none until the program sent one. *)
 
-val summary_of_json : json -> summary
+val summary_of_json : json -> (summary, string) result
 (** A page's [/summary.json]; [run] and [plan] are each absent or [null] until
     the program sends one. *)

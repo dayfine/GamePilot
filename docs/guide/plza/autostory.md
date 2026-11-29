@@ -18,6 +18,9 @@ Or start a new game by hand up to its Confirm Choices screen (language, look and
 01.01-to-the-platform (`--from 01.01`); or put the console on the station platform with free
 control, the controls hint showing, to run 01.02-platform-to-plaza alone (`--from 01.02`).
 
+Any later checkpoint starts in the game: open Legends: Z-A and load your save first. If the console
+is on Switch HOME, the run stops and asks you to open the game.
+
 The Switch's capture must be the whole 1920x1080 picture (the daemon's `--viewport native`).
 
 ### The new game's choices
@@ -206,7 +209,7 @@ Failures:
 ## How it works
 
 `Plza_checkpoint_series.Checkpoint_series` runs each checkpoint in its own daemon and run folder,
-with the watch page, and `Plza_series.Runs` gives it the story's attempt.
+with the watch page, and `Plza_autostory_series.Runs` gives it the story's attempt.
 `Plza_checkpoint_series.Run_attempts` decides when to reload (`Plza_autostory.Game_reload`) and
 try again, and `Plza_autostory.Start_signature` checks the start and end (story flags through
 `Plza_autostory.Story_flag_read`).

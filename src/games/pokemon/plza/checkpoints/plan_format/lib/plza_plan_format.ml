@@ -4,9 +4,11 @@ module F = Json_field
 
 let pose_of_plan = Engine_plan_format.Zone_pose_decode.pose_of_plan
 let start_of_plan = pose_of_plan
+let ( let* ) = F.( let* )
+let ( let+ ) = F.( let+ )
 
 let walk ~where args =
-  F.catch (fun () -> T.Action.Walk (Walk_decode.walk ~where args))
+  Result.map (fun walk -> T.Action.Walk walk) (Walk_decode.walk ~where args)
 
 let action_of_plan = function "walk" -> Some walk | _ -> None
 
@@ -38,27 +40,27 @@ let signature_of_plan = function
   | _ -> Error "is not an object"
 
 let place ~where = function
-  | None -> None
+  | None -> Ok None
   | Some value -> (
       match signature_of_plan value with
-      | Ok s -> Some s
-      | Error detail -> F.fail "%splace %s." where detail)
+      | Ok s -> Ok (Some s)
+      | Error detail -> F.error "%splace %s." where detail)
 
 (* A story flag PLZA reads at a checkpoint's end. *)
 let readable ~where flag =
-  if List.mem_assoc flag T.readable_flags then flag
+  if List.mem_assoc flag T.readable_flags then Ok flag
   else
-    F.fail "%sflags has \"%s\": PLZA reads only %s." where flag
+    F.error "%sflags has \"%s\": PLZA reads only %s." where flag
       (String.concat ", " (List.map fst T.readable_flags))
 
 let flags ~where = function
-  | None -> []
-  | Some value -> List.map (readable ~where) (F.strings (where ^ "flags") value)
+  | None -> Ok []
+  | Some value ->
+      let* flags = F.strings (where ^ "flags") value in
+      F.map_list (readable ~where) flags
 
 let postconditions_of_plan ~where obj =
-  F.catch (fun () ->
-      known_fields_only ~where [ "place"; "flags" ] obj;
-      {
-        T.Postconditions.place = place ~where (F.find "place" obj);
-        flags = flags ~where (F.find "flags" obj);
-      })
+  let* () = known_fields_only ~where [ "place"; "flags" ] obj in
+  let* flags = flags ~where (F.find "flags" obj) in
+  let+ place = place ~where (F.find "place" obj) in
+  { T.Postconditions.place; flags }

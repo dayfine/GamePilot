@@ -56,6 +56,8 @@ let cases label images =
 
 let () =
   Table_test.run "dex readers"
-    (cases "mgba" (Wire.read_image_probes "fixtures/dex.mgba.probes.jsonl")
+    (cases "mgba"
+       (Image_probe_fixtures.read_image_probes "fixtures/dex.mgba.probes.jsonl")
     @ cases "mgba shifted"
-        (Wire.read_image_probes "fixtures/dex.mgba.shifted.probes.jsonl"))
+        (Image_probe_fixtures.read_image_probes
+           "fixtures/dex.mgba.shifted.probes.jsonl"))

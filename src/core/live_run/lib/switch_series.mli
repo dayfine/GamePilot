@@ -59,7 +59,8 @@ val run_series :
   checkpoints:string list ->
   (Series_daemons.t -> bool) ->
   int
-(** Creates testing-mode {!Series_daemons.t} via
-    {!Series_daemons.create_for_runs}, runs [body daemons] to get whether the
-    series passed, and finishes via {!Series_daemons.finish_series}, returning
-    the process exit code. *)
+(** Takes the console's claim for the series ({!Console_hold.with_target}; exit
+    code 1, saying who holds it, when another holder has it), creates
+    testing-mode {!Series_daemons.t} via {!Series_daemons.create_for_runs}, runs
+    [body daemons] to get whether the series passed, and finishes via
+    {!Series_daemons.finish_series}, returning the process exit code. *)

@@ -15,6 +15,7 @@
   (:standard -open Live_run))
  (libraries
   gamepilot.live_run
+  gamepilot.console_claim
   gamepilot.console_config
   gamepilot.ui_hub
   gamepilot.run_options
@@ -24,6 +25,7 @@
   gamepilot.bdsp_checkpoint_series
   gamepilot.bdsp_underground_series
   gamepilot.bdsp_static_rng_series
+  gamepilot.bdsp_battle_catch_series
   gamepilot.program_registry
   gamepilot.guide_page
   gamepilot.run_record
@@ -34,7 +36,7 @@
   gamepilot.pokemon_home
   gamepilot.repo_io
   gamepilot.frlg_series
-  gamepilot.plza_series
+  gamepilot.plza_autostory_series
   gamepilot.plza_checkpoint_series
   gamepilot.plza_claim_gifts_series
   gamepilot.plza_bank_home_series

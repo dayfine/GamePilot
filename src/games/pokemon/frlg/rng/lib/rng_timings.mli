@@ -1,6 +1,7 @@
-(** The four waits of an RNG attempt, from the target's advances and the
+(** The waits of an RNG attempt, from the target's advances and the
     calibrations: the title screen's (which picks the seed), the continue
-    screen's, Teachy TV's and the in-game one (which reaches the advance).
+    screen's, the Continue-to-Recap screen's (1 advance/frame parity window),
+    Teachy TV's and the in-game one (which reaches the advance).
 
     Port of the timing preparation in
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp], its
@@ -10,13 +11,22 @@
     (https://github.com/PokemonAutomation/Arduino-Source). The C++ logs and
     throws; this returns the timings or the C++'s message.
 
-    Where it differs: the C++ has one frame model, the Switch's (59.999977
-    frames a second, two advances per in-game frame, a seed 845 ms after the
-    table's delay). {!frame_model} makes it a value, with {!switch} the C++'s
-    and {!mgba} measured on mGBA FireRed 1.1 after [backend.reset]: one advance
-    per frame, the seed set by the press on the delay's own frame (the mGBA seed
-    table holds press times), Sweet Scent's encounter 183 advances before the
-    C++'s formula lands without the offset. *)
+    Where it differs:
+    - The C++ has one frame model, the Switch's (59.999977 frames a second, two
+      advances per in-game frame, a seed 845 ms after the table's delay).
+      {!frame_model} makes it a value, with {!switch} the C++'s and {!mgba}
+      measured on mGBA FireRed 1.1 after [backend.reset]: one advance per frame,
+      the seed set by the press on the delay's own frame (the mGBA seed table
+      holds press times), Sweet Scent's encounter 183 advances before the C++'s
+      formula lands without the offset.
+    - The C++ applies [csf_offset] to [csf_delay_ms], which sits on the Title /
+      Continue screen before pressing [A] on Continue. On Switch hardware,
+      shifting [csf_delay_ms] by +1 frame added 0 RNG advances, so it cannot
+      flip odd/even advance parity when the overworld advances at 2
+      advances/frame. Instead, [csf_offset] shifts [recap_delay_ms] (baseline
+      {!recap_base_delay_ms} = 1450 ms, the Continue [A] -> Recap-skip [B]
+      window during "Previously on your quest..."), which is a true
+      1-advance/frame window in FRLG. *)
 
 type frame_model = {
   frame_duration_ms : float;
@@ -30,6 +40,12 @@ type frame_model = {
   sweet_scent_advances_offset : int;
       (** Advances Sweet Scent's encounter lands before the target's formula
           says (-352 on the Switch). *)
+  gift_advances_offset : int;
+      (** Advances a Method 1 gift lands relative to the target's formula
+          ([DEFAULT_ADVANCES_OFFSET = 160] on the Switch, 0 on mGBA). *)
+  static_advances_offset : int;
+      (** Advances a static overworld encounter lands relative to the target's
+          formula (160 on the Switch, 0 on mGBA). *)
 }
 (** How a machine runs the game: how long a frame lasts and how the RNG advances
     with it. *)
@@ -39,24 +55,34 @@ val switch : frame_model
 
 val mgba : frame_model
 (** mGBA: 59.7275 frames a second, one advance per frame, no seed offset, Sweet
-    Scent's offset -183. *)
+    Scent's offset -183, static encounter offset 0. *)
 
 val continue_screen_frames : int
 (** 200: the advances the continue screen is held for. *)
+
+val recap_base_delay_ms : int
+(** 1450: the baseline cooldown in ms between pressing [A] on Continue and
+    pressing [B] to skip the "Previously on your quest..." Recap screen (from
+    [PokemonFRLG_BlindNavigation.cpp]). *)
 
 val sweet_scent_fixed_duration_ms : int
 (** 7400: the Sweet Scent presses' own share of the in-game wait, in ms. *)
 
 val gift_fixed_duration_ms : int
-(** 5000: the Game Corner prize-claim presses' own share of the in-game wait, in
-    ms. *)
+(** 8200: the Game Corner prize-claim presses' own share of the in-game wait, in
+    ms ([GAMECORNER_FIXED_DURATION] in [PokemonFRLG_BlindNavigation.cpp]). *)
+
+val static_fixed_duration_ms : int
+(** 5000: the static encounter's own share of the in-game wait, in ms (4000 ms
+    save load + recap and 1000 ms opening and closing the Start menu). *)
 
 type calibrations = {
   seed_offset : int;
       (** Frames added to the title screen's wait, to hit the target seed. *)
   csf_offset : int;
-      (** Frames added to the continue screen's wait (csf: continue screen
-          frames). *)
+      (** Frames added to {!recap_delay_ms} (the 1-advance/frame Continue ->
+          Recap window between Continue [A] and Recap-skip [B]). Used to flip
+          odd/even advance parity on 2-advance/frame consoles such as Switch. *)
   ingame_offset : int;
       (** Advances added to the in-game wait, to hit the target advance. *)
 }
@@ -71,14 +97,26 @@ type t = {
       (** How long the title screen is held before the press that sets the seed.
       *)
   csf_delay_ms : int;
-      (** How long the continue screen is held before loading the save. *)
+      (** How long the continue screen is held before pressing [A] to load the
+          save (fixed at {!continue_screen_frames} frames; does not include
+          [csf_offset]). *)
+  recap_delay_ms : int;
+      (** How long to wait between pressing [A] on Continue and pressing [B] to
+          skip the Recap screen ({!recap_base_delay_ms} shifted by [csf_offset]
+          frames, rounded to the nearest millisecond). *)
   teachy_delay_ms : int;
       (** How long Teachy TV plays, advancing the RNG fast; 0 without it. *)
   ingame_delay_ms : int;
       (** How long to wait in the overworld before Sweet Scent, so its encounter
           lands on the target advance. *)
 }
-(** The four waits of one attempt, in ms. *)
+(** The waits of one attempt, in ms. *)
+
+val total_delay_ms : t -> int
+(** Total attempt delay in ms:
+    [seed_delay_ms + csf_delay_ms + (recap_delay_ms - recap_base_delay_ms) +
+     teachy_delay_ms + ingame_delay_ms]. The baseline {!recap_base_delay_ms} is
+    already accounted for inside [ingame_delay_ms]'s fixed duration. *)
 
 val sweet_scent :
   frame_model ->
@@ -102,3 +140,16 @@ val gift :
 (** The waits for a Method 1 gift target (such as a Celadon Game Corner prize):
     same title-screen and continue-screen timing as {!sweet_scent}, without the
     Sweet Scent advance offset and checked against {!gift_fixed_duration_ms}. *)
+
+val static :
+  frame_model ->
+  seed_delay_ms:int ->
+  advances:int ->
+  use_teachy_tv:bool ->
+  calibrations ->
+  (t, string) result
+(** The waits for a Method 1 static overworld encounter (such as Zapdos,
+    Articuno, Moltres, or Electrode): same title-screen and continue-screen
+    timing as {!sweet_scent}, using [static_advances_offset] and checked against
+    {!static_fixed_duration_ms} with zero extra minimum wait, matching
+    [PokemonFRLG_BlindNavigation.cpp]. *)

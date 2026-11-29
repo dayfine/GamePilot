@@ -16,6 +16,14 @@
  (copy fixtures/delete_save.probes.jsonl delete_save.probes.jsonl))
 
 (rule
+ (copy fixtures/no_signal.probes.jsonl no_signal.probes.jsonl))
+
+(rule
+ (copy
+  fixtures/no_signal.shifted.probes.jsonl
+  no_signal.shifted.probes.jsonl))
+
+(rule
  (copy fixtures/code_keyboard.probes.jsonl code_keyboard.probes.jsonl))
 
 (rule
@@ -63,7 +71,27 @@
   code_keyboard.probes.jsonl
   code_keyboard.shifted.probes.jsonl)
  (libraries
+  ounit2
+  matchers
   gamepilot.wire
   gamepilot.effects
   gamepilot.table_test
-  gamepilot.switch))
+  gamepilot.switch
+  image_probe_fixtures))
+
+(test
+ (name test_no_signal)
+ (modules test_no_signal)
+ (deps
+  switch.probes.jsonl
+  switch.shifted.probes.jsonl
+  no_signal.probes.jsonl
+  no_signal.shifted.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.switch
+  image_probe_fixtures)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))

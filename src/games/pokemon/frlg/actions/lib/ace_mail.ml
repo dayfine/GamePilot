@@ -174,27 +174,34 @@ let check_box_slot ~log c =
   M.settle_back ~label:"pc box" ~log;
   report ~log c v
 
+let ( let* ) = J.( let* )
+let ( let+ ) = J.( let+ )
+
+(* Each record's fields (and the pair in [on_member]) are read last first, the
+   order in which the decoder that raised read them, so args with two bad
+   fields report the same one. *)
 let words ~where args =
   J.records ~where "words" args (fun ~where w ->
-      {
-        Easy_chat_entry.group = J.string ~where "group" w;
-        word = J.string ~where "word" w;
-      })
+      let* word = J.string ~where "word" w in
+      let+ group = J.string ~where "group" w in
+      { Easy_chat_entry.group; word })
 
 let int_opt ~where key args =
-  if J.has key args then Some (J.int ~where key args) else None
+  if J.has key args then Result.map Option.some (J.int ~where key args)
+  else Ok None
+
+let male ~where args =
+  if J.has "male" args then
+    Result.map Option.some (J.bool_or ~where ~default:false "male" args)
+  else Ok None
 
 let slot_check ~where args =
-  {
-    box = J.int ~where "box" args;
-    slot = J.int ~where "slot" args;
-    occupied = J.bool_or ~where ~default:false "occupied" args;
-    level = int_opt ~where "level" args;
-    male =
-      (if J.has "male" args then
-         Some (J.bool_or ~where ~default:false "male" args)
-       else None);
-  }
+  let* male = male ~where args in
+  let* level = int_opt ~where "level" args in
+  let* occupied = J.bool_or ~where ~default:false "occupied" args in
+  let* slot = J.int ~where "slot" args in
+  let+ box = J.int ~where "box" args in
+  { box; slot; occupied; level; male }
 
 let run_with ~action read perform args =
   Result.bind (Action_args.decode ~action read args) (fun v ->
@@ -202,7 +209,10 @@ let run_with ~action read perform args =
 
 let on_member party ~action read perform (_ : Pokemon_engine.Plan.event) args =
   run_with ~action
-    (fun ~where args -> (Action_args.member ~where args, read ~where args))
+    (fun ~where args ->
+      let* v = read ~where args in
+      let+ member = Action_args.member ~where args in
+      (member, v))
     (fun (member, v) ->
       match Party_roster.resolve !party member with
       | Ok slot -> perform slot v

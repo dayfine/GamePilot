@@ -97,13 +97,19 @@ jobs:
 
       - name: Install OpenCV (macOS)
         if: runner.os == 'macOS'
-        run: brew install opencv ninja
+        # opencv@4 as Arduino-Source's macOS CI; keg-only, so point CMake at it.
+        run: |
+          brew install opencv@4 ninja
+          echo "CMAKE_PREFIX_PATH=$(brew --prefix opencv@4)" >> "$GITHUB_ENV"
 
       - name: Install OpenCV (Windows)
         if: runner.os == 'Windows'
         shell: bash
         run: |
-          choco install opencv --no-progress -y
+          # 4.12.0, the OpenCV Arduino-Source ships for Windows (docs/getting-started.md).
+          # Its OpenCVConfig.cmake predates the runner's MSVC (VS 18) and picks no
+          # runtime, so Configure names the pack's vc16 build (OpenCV_RUNTIME).
+          choco install opencv --version 4.12.0 --no-progress -y
           echo "OpenCV_DIR=C:/tools/opencv/build" >> "$GITHUB_ENV"
           echo "C:\\tools\\opencv\\build\\x64\\vc16\\bin" >> "$GITHUB_PATH"
 
@@ -116,7 +122,8 @@ jobs:
           if [ "$RUNNER_OS" = "Windows" ]; then
             cmake -S daemon -B daemon/build -G Ninja -DCMAKE_BUILD_TYPE=Release \
               -DGAMEPILOT_VERSION="${GAMEPILOT_VERSION}" \
-              -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl
+              -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl \
+              -DOpenCV_ARCH=x64 -DOpenCV_RUNTIME=vc16
           else
             cmake -S daemon -B daemon/build -G Ninja -DCMAKE_BUILD_TYPE=Release \
               -DGAMEPILOT_VERSION="${GAMEPILOT_VERSION}"

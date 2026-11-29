@@ -57,14 +57,16 @@ let replayed_walk () =
       end_check_only = false;
       program_options = Run_options.none;
       default_frame_model = Frlg_actions.Wild_rng_plan.default_frame_model;
+      rng_reset_mode = Frlg_actions.Rng_reset.Mgba;
       log = (fun line -> lines := line :: !lines);
     }
   in
   let world = Result.get_ok (Checkpoint_run.load_world ()) in
   let outcome =
     match
-      Replay.run (Replay.log_of_file wire_log) (fun () ->
-          Checkpoint_run.run options world (walk_plan ()))
+      Replay.run
+        (Result.get_ok (Replay.log_of_file wire_log))
+        (fun () -> Checkpoint_run.run options world (walk_plan ()))
     with
     | Ok () -> "PASSED"
     | Error failure -> "FAILED " ^ Pokemon_engine.Failure.to_string failure

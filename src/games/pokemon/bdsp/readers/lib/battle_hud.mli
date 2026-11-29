@@ -13,7 +13,9 @@
 (** High-level battle screen classification from the subscribed HUD probes. *)
 type screen =
   | Action_menu  (** Main wild-battle Fight/Pokémon/Bag/Run menu is visible. *)
-  | Forced_switch  (** Party switch-in screen is open after a faint. *)
+  | Forced_switch
+      (** Wild-battle post-faint Yes/No prompt ("Use next Pokémon" / "Run") is
+          visible. *)
   | Dialog  (** Short white battle dialog box is showing. *)
   | Black  (** Solid black transition screen. *)
   | Other  (** Animation, transition, or unrecognized screen. *)
@@ -26,6 +28,10 @@ val all_battle_probes : picture:Wire.box -> Wire.probe_spec list
 (** {!probes} combined with {!Battle_detector.probes},
     {!Dialog_detector.probes}, and {!Switch.Black_screen.probes} for
     {!classify_screen}. *)
+
+val action_menu_row : Effects.measurements -> int option
+(** The uniquely highlighted Fight/Pokémon/Bag/Run row, zero-based: the one row
+    whose cursor bracket corners are orange on both sides. *)
 
 val foe_hp_ratio : Effects.measurements -> float option
 (** Estimated wild foe HP ratio in [0.0 .. 1.0] from the 10-segment foe HP bar,
@@ -41,8 +47,8 @@ val foe_asleep : Effects.measurements -> bool option
     [None] when the probe is absent from the frame. *)
 
 val forced_switch_shown : Effects.measurements -> bool
-(** [true] when the forced-switch party screen's cyan-teal header bar is
-    visible. *)
+(** [true] when the wild-battle post-faint Yes/No prompt box ("Use next Pokémon"
+    / "Run") is visible. *)
 
 val classify_screen : Effects.measurements -> screen
 (** Classify the current frame into a {!screen} using {!Battle_detector},

@@ -5,22 +5,7 @@
 
     Port of
     [SerialPrograms/Source/PokemonBDSP/Inference/Rng/PokemonBDSP_EyeBlinkDetector.{h,cpp}]
-    and the Munchlax ROI from
-    [SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.cpp]
     (https://github.com/PokemonAutomation/Arduino-Source). *)
-
-val munchlax_template_asset : string
-(** Repo-relative path to the upstream Munchlax open-eye PNG template
-    (["third_party/Packages/Resources/PokemonBDSP/Rng/Munchlax.png"]). *)
-
-val munchlax_probe_id : string
-(** Default probe identifier for the Munchlax eye watcher
-    (["bdsp_eye_munchlax"]). *)
-
-val munchlax_box : Wire.box
-(** Normalized ROI around Munchlax's eye on the BDSP intro cutscene
-    ([0.3828, 0.6306, 0.0208, 0.0481], matching [PokemonBDSP_IntroSeedFinder]).
-*)
 
 type target = {
   id : string;  (** Unique probe identifier on the wire. *)
@@ -30,10 +15,6 @@ type target = {
       (** Uploaded open-eye template hash from {!Effects.upload_template}. *)
 }
 (** One configured eye-blink watcher target. *)
-
-val munchlax_target : template:Effects.template_hash -> target
-(** Builds the preset Munchlax watcher target using {!munchlax_probe_id} and
-    {!munchlax_box}. *)
 
 val probes : picture:Wire.box -> target list -> Wire.probe_spec list
 (** Builds one [core.template_ncc@1] probe with [delivery = Every] per target,

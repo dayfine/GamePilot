@@ -5,9 +5,7 @@ let of_names steps =
     let names = steps
 
     let read name ~where args =
-      Json_field.catch (fun () ->
-          Plan_fields.known_fields_only ~where [] args;
-          name)
+      Result.map (fun () -> name) (Plan_fields.known_fields_only ~where [] args)
 
     let of_plan name = if List.mem name steps then Some (read name) else None
   end : Action_parts.ACTION_DECODE

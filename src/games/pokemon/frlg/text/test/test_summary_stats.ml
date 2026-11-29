@@ -11,14 +11,15 @@ let check_eq ~show name expected actual =
     exit 1)
 
 let glyphs =
-  match Data_files.locate Data_files.glyph_table with
+  match Repo_io.Repo_files.locate Data_files.glyph_table with
   | Some path -> Glyph_table.load path
   | None -> failwith "glyph table not found"
 
 let load_probes files =
   List.concat_map
     (fun file ->
-      Wire.read_image_probes ("fixtures/" ^ file) |> List.concat_map snd)
+      Image_probe_fixtures.read_image_probes ("fixtures/" ^ file)
+      |> List.concat_map snd)
     files
 
 (* Runs an Effects computation against one static probe frame, matching every

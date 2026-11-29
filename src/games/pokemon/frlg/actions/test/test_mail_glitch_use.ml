@@ -7,7 +7,10 @@ module P = Frlg_readers.Party_menu
 module L = Frlg_text.Line_reading
 
 let case name input expectation = { Table_test.name; input; expectation }
-let obj json = Json_field.as_object "" (Yojson.Safe.from_string json)
+
+let obj json =
+  Result.get_ok (Json_field.as_object "" (Yojson.Safe.from_string json))
+
 let read text : L.reading = Read { text; score = 0.1 }
 
 let verdict r () =
@@ -45,7 +48,10 @@ let candies_options pairs =
   Result.get_ok (Run_options.check decl pairs)
 
 let dup_rounds ?(options = Run_options.none) json () =
-  let p = Mail_glitch_use.duplication_plan ~options ~where:"" (obj json) in
+  let p =
+    Result.get_ok
+      (Mail_glitch_use.duplication_plan ~options ~where:"" (obj json))
+  in
   Printf.sprintf "%s x%d (%s)" p.item p.rounds p.word
 
 let event : Pokemon_engine.Plan.event =

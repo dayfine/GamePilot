@@ -1,3 +1,17 @@
+(executable
+ (name write_probe_spec)
+ (modules write_probe_spec)
+ (libraries yojson gamepilot.wire gamepilot.bdsp_readers))
+
+(rule
+ (copy fixtures/battle.probes.jsonl battle.probes.jsonl))
+
+(rule
+ (copy fixtures/battle.shifted.probes.jsonl battle.shifted.probes.jsonl))
+
+(rule
+ (copy fixtures/latios_cloud_sky.wire.jsonl latios_cloud_sky.wire.jsonl))
+
 (tests
  (names
   test_mining_grid
@@ -7,10 +21,24 @@
   test_eye_blink_reader
   test_shiny_encounter_reader
   test_shiny_encounter_detector
-  test_bag_pocket_reader)
+  test_bag_pocket_reader
+  test_battle_captures
+  test_battle_cursor_wire_log)
+ (modules :standard \ write_probe_spec)
+ (deps
+  battle.probes.jsonl
+  battle.shifted.probes.jsonl
+  latios_cloud_sky.wire.jsonl)
  (libraries
+  ounit2
+  matchers
+  yojson
   gamepilot.wire
   gamepilot.effects
   gamepilot.switch
   gamepilot.bdsp_underground
-  gamepilot.bdsp_readers))
+  gamepilot.table_test
+  gamepilot.bdsp_readers
+  image_probe_fixtures)
+ (preprocess
+  (pps ppx_test_matcher)))

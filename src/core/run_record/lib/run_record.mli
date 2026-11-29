@@ -69,6 +69,10 @@ type ending = { result : string; at : string; reason : string }
 val now_ms : unit -> int
 (** Unix ms. *)
 
+val default_runs_dir : unit -> string
+(** Where run folders go when no --runs-dir is given: $GAMEPILOT_RUNS, else
+    [<home>/.local/share/gamepilot/runs] ({!Repo_io.Repo_files.data_dir}). *)
+
 type run = {
   record : t;
   info : info;

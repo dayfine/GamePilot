@@ -14,6 +14,7 @@ type options = {
   end_check_only : bool;
   program_options : Run_options.t;
   default_frame_model : string;
+  rng_reset_mode : A.Rng_reset.mode;
   log : string -> unit;
 }
 
@@ -21,9 +22,7 @@ let maps_dir = "third_party/PokemonSimulation/data/games/frlg/maps"
 
 let load_rock_stairs () =
   let asset = Frlg_overworld.Rock_stairs.asset in
-  match Repo_io.Repo_files.locate asset with
-  | Some file -> Frlg_overworld.Rock_stairs.load file
-  | None -> Error (asset ^ " not found from the working directory")
+  Result.bind (Repo_io.Repo_files.require asset) Frlg_overworld.Rock_stairs.load
 
 let load_all dir =
   let load name = Grid_maps.Map_file.load_runtime ~maps_dir:dir name in
@@ -48,10 +47,7 @@ let load_all dir =
   Result.bind (load_rock_stairs ()) (fun rock_stairs ->
       Result.map (world rock_stairs) (all [] names))
 
-let load_world () =
-  match Repo_io.Repo_files.locate maps_dir with
-  | None -> Error (maps_dir ^ " not found from the working directory")
-  | Some dir -> load_all dir
+let load_world () = Result.bind (Repo_io.Repo_files.require maps_dir) load_all
 
 let map_in (w : Frlg_overworld.Frlg_steps.world) name =
   match Grid_maps.Connected_maps.find w.maps name with
@@ -74,10 +70,7 @@ let check_start (checkpoint : PE.Plan.checkpoint) =
   | _ -> Ok ()
 
 let check_menu (plan : PE.Plan.t) =
-  let menu =
-    Json_field.catch (fun () ->
-        Json_field.string_opt ~where:"execution." "menu" plan.execution)
-  in
+  let menu = Json_field.string_opt ~where:"execution." "menu" plan.execution in
   if plan.game <> "frlg" then
     Error ("the plan is for " ^ plan.game ^ ", not frlg")
   else
@@ -89,10 +82,8 @@ let check_menu (plan : PE.Plan.t) =
 (* English species names are loaded only when a condition reads the Pokédex or
    party. *)
 let read_species () =
-  let file = Frlg_text.Data_files.species_names_eng in
-  match Frlg_text.Data_files.locate file with
-  | Some path -> Ok (Frlg_text.Species_names.load path)
-  | None -> Error (file ^ " not found")
+  Result.map Frlg_text.Species_names.load
+    (Repo_io.Repo_files.require Frlg_text.Data_files.species_names_eng)
 
 let check_each f =
   List.fold_left (fun ok c -> Result.bind ok (fun () -> f c)) (Ok ())
@@ -164,6 +155,7 @@ let config options ~center world : A.Checkpoint_game.config =
     reload = reload options.state;
     program_options = options.program_options;
     default_frame_model = options.default_frame_model;
+    rng_reset_mode = options.rng_reset_mode;
     log = options.log;
   }
 

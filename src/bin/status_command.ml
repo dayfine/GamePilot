@@ -45,11 +45,13 @@ let report (s : Wire.Daemon_status.t) =
 
 let status_of_reply line =
   match Wire.message_of_string line with
-  | Wire.Response { outcome = Ok result; _ } ->
-      Ok (Wire.Daemon_status.of_json result)
-  | Wire.Response { outcome = Error e; _ } -> Error ("daemon: " ^ e.message)
-  | _ -> Error "daemon: unexpected reply"
-  | exception Wire.Decode_error e -> Error ("daemon: " ^ e)
+  | Ok (Wire.Response { outcome = Ok result; _ }) ->
+      Result.map_error
+        (fun e -> "daemon: " ^ e)
+        (Wire.Daemon_status.of_json result)
+  | Ok (Wire.Response { outcome = Error e; _ }) -> Error ("daemon: " ^ e.message)
+  | Ok _ -> Error "daemon: unexpected reply"
+  | Error e -> Error ("daemon: " ^ e)
 
 (* Prints the daemon's status; 0 when nothing is stuck, 1 when something is. *)
 let show port =

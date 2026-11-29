@@ -19,68 +19,82 @@ let fields =
     "source";
   ]
 
+let ( let+ ) = F.( let+ )
+
+(* Each record's fields are read last field first, the order in which the
+   decoder that raised read them, so a gift with two bad fields reports the
+   same one. *)
+
 let known_fields ~where obj =
-  List.iter
+  F.iter_list
     (fun (k, _) ->
-      if not (List.mem k fields) then F.fail "%s%s is not a field" where k)
+      if not (List.mem k fields) then F.error "%s%s is not a field" where k
+      else Ok ())
     obj
 
 let how ~where = function
-  | "code" -> C.Code
-  | "internet" -> C.Internet
-  | "home" -> C.Home
-  | s -> F.fail "%show is %S, not code, internet or home" where s
+  | "code" -> Ok C.Code
+  | "internet" -> Ok C.Internet
+  | "home" -> Ok C.Home
+  | s -> F.error "%show is %S, not code, internet or home" where s
 
 let date ~where obj =
-  match C.date_of_string (F.string ~where "expires" obj) with
-  | Ok d -> d
-  | Error e -> F.fail "%sexpires: %s" where e
+  let* expires = F.string ~where "expires" obj in
+  match C.date_of_string expires with
+  | Ok d -> Ok d
+  | Error e -> F.error "%sexpires: %s" where e
 
-let box_slot ~where obj : C.box_slot =
+let box_slot ~where obj : (C.box_slot, string) result =
   let where = where ^ "box_slot." in
-  { box = F.int ~where "box" obj; slot = F.int ~where "slot" obj }
+  let* slot = F.int ~where "slot" obj in
+  let+ box = F.int ~where "box" obj in
+  { C.box; slot }
 
 let home_order ~where = function
-  | "left_to_right" -> Pokemon_home.Box_view.Left_to_right
-  | "right_to_left" -> Pokemon_home.Box_view.Right_to_left
-  | s -> F.fail "%shome_order is %S, not left_to_right or right_to_left" where s
+  | "left_to_right" -> Ok Pokemon_home.Box_view.Left_to_right
+  | "right_to_left" -> Ok Pokemon_home.Box_view.Right_to_left
+  | s ->
+      F.error "%shome_order is %S, not left_to_right or right_to_left" where s
 
 let home_boxes ~where obj =
-  List.map
+  let* boxes = F.list_opt ~where "home_boxes" obj in
+  F.map_list
     (function
-      | `Int b -> b | _ -> F.fail "%shome_boxes holds box numbers" where)
-    (Option.value ~default:[] (F.list_opt ~where "home_boxes" obj))
+      | `Int b -> Ok b | _ -> F.error "%shome_boxes holds box numbers" where)
+    (Option.value ~default:[] boxes)
+
+let pokemon_of ~where ~slot obj =
+  let* order = F.string ~where "home_order" obj in
+  let* home_order = home_order ~where order in
+  let* home_boxes = home_boxes ~where obj in
+  let+ box_slot = box_slot ~where slot in
+  Some { C.box_slot; home_boxes; home_order }
 
 let pokemon ~where obj =
-  match (F.object_opt ~where "box_slot" obj, F.find "home_boxes" obj) with
-  | None, None when not (F.has "home_order" obj) -> None
-  | Some slot, Some _ ->
-      Some
-        {
-          C.box_slot = box_slot ~where slot;
-          home_boxes = home_boxes ~where obj;
-          home_order = home_order ~where (F.string ~where "home_order" obj);
-        }
-  | _ -> F.fail "%sbox_slot, home_boxes and home_order go together" where
+  let home_boxes = F.find "home_boxes" obj in
+  let* slot = F.object_opt ~where "box_slot" obj in
+  match (slot, home_boxes) with
+  | None, None when not (F.has "home_order" obj) -> Ok None
+  | Some slot, Some _ -> pokemon_of ~where ~slot obj
+  | _ -> F.error "%sbox_slot, home_boxes and home_order go together" where
 
-let gift ~where obj : C.gift =
-  known_fields ~where obj;
-  {
-    id = F.string ~where "id" obj;
-    name = F.string ~where "name" obj;
-    how = how ~where (F.string ~where "how" obj);
-    code = F.string_opt ~where "code" obj;
-    expires = date ~where obj;
-    pokemon = pokemon ~where obj;
-    source = F.string ~where "source" obj;
-  }
+let gift ~where obj : (C.gift, string) result =
+  let* () = known_fields ~where obj in
+  let* source = F.string ~where "source" obj in
+  let* pokemon = pokemon ~where obj in
+  let* expires = date ~where obj in
+  let* code = F.string_opt ~where "code" obj in
+  let* how_name = F.string ~where "how" obj in
+  let* how = how ~where how_name in
+  let* name = F.string ~where "name" obj in
+  let+ id = F.string ~where "id" obj in
+  { C.id; name; how; code; expires; pokemon; source }
 
 let decode json =
-  F.catch (fun () ->
-      let top = F.as_object where json in
-      let given = F.string ~where "format" top in
-      if given <> format then F.fail "%sformat is %S, not %S" where given format;
-      F.records ~where "gifts" top gift)
+  let* top = F.as_object where json in
+  let* given = F.string ~where "format" top in
+  if given <> format then F.error "%sformat is %S, not %S" where given format
+  else F.records ~where "gifts" top gift
 
 (* The checks no one field shows. *)
 let max_slot = 30

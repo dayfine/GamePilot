@@ -97,3 +97,50 @@ let bag_open (m : Effects.measurements) =
       && mean.g -. mean.r >= bag_header.min_green_lead_r
       && mean.g -. mean.b >= bag_header.min_green_lead_b
       && SC.sum s.stddev <= bag_header.max_stddev_sum
+
+let medicine_target_white = "bdsp_medicine_target_white"
+let medicine_target_border = "bdsp_medicine_target_border"
+
+(* How far blue may fall below red and green in the prompt's white. The prompt
+   is neutral white (253, 253, 253 on console A); the item description it
+   covers is cream (255, 255, 234), blue 21 below. A neutral test rather than
+   a floor on blue keeps the prompt through a dimmer capture card (x0.9, blue
+   228) and a blue channel 12 lower (gap 12, 2 left). *)
+let medicine_white_max_cream = 14.
+
+(* NOTE: the gap is 21 and the shifts allow 12 either way, so a capture card
+   adding 12 to blue alone would read the cream description as the prompt
+   (the confirming A would then come one screen early).
+   TODO(test): capture the item list and the item's Use submenu on the
+   console (the frames just before the prompt) as negative fixtures; the 21
+   comes from the synthetic frame in test_battle_catch_steps. Also a
+   full-size capture of the prompt: images/battle/medicine-target-prompt.png
+   is an 860x483 screenshot. *)
+let medicine_border_min_contrast = 60.
+
+(* The recipient prompt covers the item description below the medicine list.
+   Sample the blank right side and the bottom edge across languages. *)
+let medicine_target_boxes : (string * Wire.box) list =
+  [
+    (medicine_target_white, { x = 0.70; y = 0.84; w = 0.19; h = 0.06 });
+    (medicine_target_border, { x = 0.45; y = 0.92; w = 0.46; h = 0.006 });
+  ]
+
+let medicine_target_probes ~picture =
+  List.filter_map
+    (fun (id, box) ->
+      Option.map
+        (fun box -> Wire.color_stats_probe ~id ~box ~delivery:Every)
+        (PB.clipped ~picture box))
+    medicine_target_boxes
+
+let medicine_target_shown m =
+  match
+    (SC.stats m medicine_target_white, SC.stats m medicine_target_border)
+  with
+  | Some white, Some border ->
+      SC.is_white white
+      && white.mean.b
+         >= Float.max white.mean.r white.mean.g -. medicine_white_max_cream
+      && SC.sum border.stddev >= medicine_border_min_contrast
+  | _ -> false

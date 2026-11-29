@@ -1,0 +1,10 @@
+(test
+ (name test_ctl_readers)
+ (deps ../../readers/test/fixtures/switch.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.frlg_ctl_readers
+  image_probe_fixtures))

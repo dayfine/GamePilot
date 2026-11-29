@@ -1,14 +1,13 @@
 let plan_suffix = ".plan.json"
 
 let checkpoint_ids dir =
-  match Sys.readdir dir with
-  | names ->
-      Ok
-        (Array.to_list names
-        |> List.filter (fun n -> Filename.check_suffix n plan_suffix)
-        |> List.map (fun n -> Filename.chop_suffix n plan_suffix)
-        |> List.sort Checkpoint_order.compare)
-  | exception Sys_error e -> Error e
+  Result.map
+    (fun names ->
+      Array.to_list names
+      |> List.filter (fun n -> Filename.check_suffix n plan_suffix)
+      |> List.map (fun n -> Filename.chop_suffix n plan_suffix)
+      |> List.sort Checkpoint_order.compare)
+    (Repo_io.File_io.result (fun () -> Sys.readdir dir))
 
 let rec drop_until id = function
   | [] -> []

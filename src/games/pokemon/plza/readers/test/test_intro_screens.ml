@@ -18,8 +18,12 @@
 open Plza_readers
 module T = Switch.Keyboard_typing
 
-let frames = Wire.read_image_probes "fixtures/intro/intro.probes.jsonl"
-let shifted = Wire.read_image_probes "fixtures/intro/intro.shifted.probes.jsonl"
+let frames =
+  Image_probe_fixtures.read_image_probes "fixtures/intro/intro.probes.jsonl"
+
+let shifted =
+  Image_probe_fixtures.read_image_probes
+    "fixtures/intro/intro.shifted.probes.jsonl"
 
 (* A typed "1" adds about 110 white pixels; an empty field has none. *)
 let has_text = 20

@@ -6,7 +6,9 @@
 open Frlg_actions
 
 let case name input expectation = { Table_test.name; input; expectation }
-let obj json = Json_field.as_object "" (Yojson.Safe.from_string json)
+
+let obj json =
+  Result.get_ok (Json_field.as_object "" (Yojson.Safe.from_string json))
 
 let decode json () =
   match Capture_plan.decode (obj json) with
@@ -247,7 +249,7 @@ let reading =
 let looks =
   List.map
     (fun (image, probes) -> (image, { Wire.seq = 0; t_ms = 0.; probes }))
-    (Wire.read_image_probes "fixtures/capture_throw.looks.jsonl")
+    (Image_probe_fixtures.read_image_probes "fixtures/capture_throw.looks.jsonl")
 
 let player_down () =
   String.concat "; "

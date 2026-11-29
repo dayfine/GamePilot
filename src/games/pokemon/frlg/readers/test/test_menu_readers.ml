@@ -389,13 +389,14 @@ let () =
     List.map
       (fun backend ->
         ( backend,
-          Wire.read_image_probes ("fixtures/menus." ^ backend ^ ".probes.jsonl")
-        ))
+          Image_probe_fixtures.read_image_probes
+            ("fixtures/menus." ^ backend ^ ".probes.jsonl") ))
       [ "switch"; "mgba" ]
   in
   List.iter (fun (backend, images) -> print_tally backend images) backends;
   let shifted_frames =
-    Wire.read_image_probes "fixtures/menus.mgba.shifted.probes.jsonl"
+    Image_probe_fixtures.read_image_probes
+      "fixtures/menus.mgba.shifted.probes.jsonl"
   in
   Table_test.run "menu readers"
     (floors

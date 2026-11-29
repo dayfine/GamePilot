@@ -1,15 +1,16 @@
-(** Probe specs, probe results, the [frame] that carries them, and the
-    [probe.upload_template], [subscribe] and [unsubscribe] results. *)
+(** Probe specs, the probes a client subscribes, and the
+    [probe.upload_template], [subscribe] and [unsubscribe] results. What the
+    probes measure is {!Probe_result}. *)
 
 type json = Yojson.Safe.t
-(** A decoded JSON value: a probe spec, a [frame]'s params or a result. *)
+(** A decoded JSON value: a probe spec or a call's result. *)
 
 type box = { x : float; y : float; w : float; h : float }
 (** Where a probe looks: left, top, width and height, normalized 0..1 to the
     game picture (the [hello] backend's [viewport]), not to the frame. *)
 
-val box_of_json : json -> box
-(** A box object [{x, y, w, h}]; a missing field is a [Decode_error]. *)
+val box_of_json : json -> (box, string) result
+(** A box object [{x, y, w, h}]; a missing field is an [Error]. *)
 
 val json_of_box : box -> json
 (** A box object, as {!box_of_json} reads it. *)
@@ -49,6 +50,24 @@ type probe_spec = {
 (** One probe a client subscribes: its [id] (which names its results), its
     [kind], its [box] and [delivery], and the settings of its kind; the other
     kinds' settings are [None] (or [[]]). *)
+
+val color_stats_kind : string
+(** ["core.color_stats@1"], the kind {!color_stats_probe} subscribes. *)
+
+val template_match_kind : string
+(** ["core.template_match@1"], the kind {!template_match_probe} subscribes. *)
+
+val template_ncc_kind : string
+(** ["core.template_ncc@1"], the kind {!template_ncc_probe} subscribes. *)
+
+val color_count_kind : string
+(** ["core.color_count@1"], the kind {!color_count_probe} subscribes. *)
+
+val line_shares_kind : string
+(** ["core.line_shares@1"], the kind {!line_shares_probe} subscribes. *)
+
+val find_kind : string
+(** ["core.find@1"], the kind {!find_probe} subscribes. *)
 
 val color_stats_probe : id:string -> box:box -> delivery:delivery -> probe_spec
 (** A [core.color_stats@1] probe: the mean and standard deviation of [box]'s
@@ -103,57 +122,15 @@ val find_probe :
 (** [core.find@1] over [box] with these params; [template] asks for each blob's
     [score]. *)
 
-val probe_spec_of_json : json -> probe_spec
+val probe_spec_of_json : json -> (probe_spec, string) result
 (** One probe of a [subscribe] request; a missing field, an unknown delivery or
-    a kind's bad settings is a [Decode_error]. *)
+    a kind's bad settings is an [Error]. *)
 
 val json_of_probe_spec : probe_spec -> json
 (** One probe of a [subscribe] request, as {!probe_spec_of_json} reads it;
     settings that are [None] (or [[]]) are left out. *)
 
-type rgb = { r : float; g : float; b : float }
-(** A colour measured over many pixels, each channel on 0..255 (fractional, as a
-    mean or a deviation is). *)
-
-(** What one probe measured on one frame, by its kind. *)
-type probe_result =
-  | Color_stats of { mean : rgb; stddev : rgb }
-      (** [core.color_stats@1]: the box's mean colour and its standard deviation
-          per channel *)
-  | Template_match of { score : float; x : float; y : float }
-      (** [core.template_match@1]: the best placement's difference from the
-          template (0 = identical, lower is better) and its top-left corner,
-          normalized to the game picture *)
-  | Template_ncc of { score : float; x : float; y : float }
-      (** [core.template_ncc@1]: the best placement's grayscale normalized
-          cross-correlation ([-1..1], higher is better) and its top-left corner,
-          normalized to the game picture *)
-  | Color_count of { fraction : float; mean : rgb option }
-      (** [core.color_count@1]: the box's pixels in range over all its pixels,
-          and the mean of those in range ([None] when there are none) *)
-  | Line_shares of Line_shares.t  (** [core.line_shares@1] *)
-  | Find of { blobs : Blob_find.blob list }  (** [core.find@1] *)
-  | Other of json  (** a kind this side does not know, kept verbatim *)
-
-val probes_of_json : string -> json -> (string * probe_result) list
-(** A [probes] object [{id: result}], in its order; [what] names it in errors.
-*)
-
-val json_of_probes : (string * probe_result) list -> json
-(** A [probes] object, as {!probes_of_json} reads it. *)
-
-type frame = { seq : int; t_ms : float; probes : (string * probe_result) list }
-(** One captured frame's measurements: its number [seq] (1, 2, ... in capture
-    order), when it was taken on the daemon clock, and its probe results by
-    probe id. *)
-
-val frame_of_json : json -> frame
-(** A [frame] notification's params; its [load] is not part of the frame. *)
-
-val json_of_frame : load:int -> frame -> json
-(** A [frame] notification's params, with the daemon's [load] count. *)
-
-val upload_template_result_of_json : json -> string
+val upload_template_result_of_json : json -> (string, string) result
 (** The [probe.upload_template] result: the template's hash, which template
     probes name. *)
 
@@ -161,13 +138,13 @@ val json_of_upload_template_result : string -> json
 (** The [probe.upload_template] result, as {!upload_template_result_of_json}
     reads it. *)
 
-val subscribe_result_of_json : json -> string list
+val subscribe_result_of_json : json -> (string list, string) result
 (** The [subscribe] result: the ids of the probes now subscribed. *)
 
 val json_of_subscribe_result : string list -> json
 (** The [subscribe] result, [{"subscribed": [ids]}]. *)
 
-val unsubscribe_result_of_json : json -> string list
+val unsubscribe_result_of_json : json -> (string list, string) result
 (** The [unsubscribe] result: the ids that were subscribed and are now removed.
 *)
 

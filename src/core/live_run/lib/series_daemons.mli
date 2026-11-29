@@ -24,22 +24,23 @@ type t
 
 val create :
   daemon:string ->
-  backend:Daemon_process.backend ->
+  target:Daemon_process.target ->
   flags:string list ->
   port:int ->
   watch:Daemon_process.watch option ->
   series ->
   t
 (** The daemons of that series, all its checkpoints to come. [daemon] is the
-    daemon's path, [flags] its recording and keep-awake flags as the user gave
-    them, [port] the program's port asked for (0: any) and [watch] the watch
-    page, if any. No daemon has run yet; the series' record is written
-    ({!Series_watch.start}). *)
+    daemon's path, [target] the console they drive (its claim held for the
+    series by the caller, {!Console_hold}), [flags] its recording and keep-awake
+    flags as the user gave them, [port] the program's port asked for (0: any)
+    and [watch] the watch page, if any. No daemon has run yet; the series'
+    record is written ({!Series_watch.start}). *)
 
 val create_for_runs :
   daemon:string ->
   runs_dir:string ->
-  backend:Daemon_process.backend ->
+  target:Daemon_process.target ->
   viewport:string option ->
   ?program_flags:string list ->
   daemon_flags:string list ->
@@ -106,8 +107,10 @@ val with_daemon :
     whatever happens (Daemon_run.with_daemon). It asks for the ports the last
     daemon bound, else the asked ones, and for the asked ones again when those
     are taken. The page's URLs are printed at the first run and whenever the
-    ports change. The series' record has the run going
-    ({!Series_watch.run_started}) before the daemon starts. *)
+    ports change. When a stop was asked ({!Daemon_process.stop_asked}), no
+    daemon starts: the run fails at ["stop"], repeating, so the series ends. The
+    series' record has the run going ({!Series_watch.run_started}) before the
+    daemon starts. *)
 
 val run_in :
   t ->

@@ -1,3 +1,5 @@
+(include_subdirs unqualified)
+
 (library
  (name frlg_actions)
  (public_name gamepilot.frlg_actions)
@@ -5,6 +7,7 @@
   yojson
   gamepilot.wire
   gamepilot.effects
+  gamepilot.switch
   gamepilot.watch_report
   gamepilot.screen_state
   gamepilot.grid_geometry

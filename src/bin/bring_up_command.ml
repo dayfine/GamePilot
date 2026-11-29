@@ -62,25 +62,20 @@ let check ~daemon ~out args =
 
 (* The console parked on HOME (Console_park_command) is back in the game
    before the capture check, which needs the game picture. A daemon of its
-   own, its output in the run folder. *)
-let resume f frames ~dir =
+   own, its output in the run folder. It fails on the capture card's
+   no-signal colour bars (Switch.No_signal), which the capture check's
+   brightness test alone would pass. *)
+let resume f target ~dir =
   print_endline "[Bring-up] resume the game if HOME is on screen";
-  Console_park_command.with_daemon ~daemon:f.daemon ~serial:f.serial ~frames
-    ~log_dir:dir `Resume
-  = 0
+  Console_park_command.with_daemon ~daemon:f.daemon ~target ~log_dir:dir `Resume
 
 let ending ~board ~resumed ~capture : Run_record.ending =
   match (board, resumed, capture) with
-  | true, true, true -> { result = "pass"; at = ""; reason = "" }
+  | true, Ok (), true -> { result = "pass"; at = ""; reason = "" }
   | false, _, _ ->
       { result = "fail"; at = "board"; reason = "the board check failed" }
-  | true, false, _ ->
-      {
-        result = "fail";
-        at = "resume";
-        reason = "the game did not come back from HOME";
-      }
-  | true, true, false ->
+  | true, Error e, _ -> { result = "fail"; at = "resume"; reason = e }
+  | true, Ok (), false ->
       { result = "fail"; at = "capture"; reason = "the capture check failed" }
 
 let summary (e : Run_record.ending) =
@@ -105,16 +100,19 @@ let viewport f =
   | None -> Ok f.viewport
 
 (* The board, the resume and the capture, in the run's folder. *)
-let checks f frames ~viewport (run : Run_record.run) =
+let checks f frames target ~viewport (run : Run_record.run) =
   let out = Run_record.path run.record "daemon.out" in
   print_endline ("[Bring-up] " ^ run.record.dir);
   let serial =
     Option.fold ~none:[] ~some:(fun s -> [ "--serial"; s ]) f.serial
   in
   let board = check ~daemon:f.daemon ~out (serial @ [ "--board-check" ]) in
-  let resumed = board && resume f frames ~dir:run.record.dir in
+  let resumed =
+    if board then resume f target ~dir:run.record.dir
+    else Error "not tried (the board check failed)"
+  in
   let capture =
-    resumed
+    Result.is_ok resumed
     && check ~daemon:f.daemon ~out
          (Daemon_process.frames_args frames
          @ Option.fold ~none:[] ~some:(fun v -> [ "--viewport"; v ]) viewport
@@ -126,7 +124,7 @@ let checks f frames ~viewport (run : Run_record.run) =
   Run_record.finish ~runs_dir:f.runs_dir run ~summary:(summary e) e;
   if e.result = "pass" then 0 else 1
 
-let run f frames ~viewport =
+let run f frames ~viewport target =
   let info : Run_record.info =
     {
       kind = Bring_up;
@@ -138,7 +136,7 @@ let run f frames ~viewport =
     }
   in
   Result.map
-    (checks f frames ~viewport)
+    (checks f frames target ~viewport)
     (Run_record.start ~runs_dir:f.runs_dir info ~checkpoint:"switch"
        ~mode:"bring-up")
 
@@ -150,12 +148,21 @@ let main args =
       frames = None;
       program = None;
       viewport = None;
-      runs_dir = Attached_run.default_runs_dir ();
+      runs_dir = Run_record.default_runs_dir ();
     }
   in
   let ( let* ) = Result.bind in
   let* f = parse defaults args in
   let* viewport = viewport f in
   match f.frames with
-  | Some frames -> run f frames ~viewport
+  | Some frames ->
+      (* The claim for all three checks: the board, the resume and the
+         capture each start a daemon of their own on the console. *)
+      Result.join
+        (Console_hold.with_target
+           (Daemon_process.Switch { serial = f.serial; frames })
+           ~kind:Console_claim.Claim_record.Run
+           ~id:(Console_hold.run_id "bring-up")
+           ~busy:(fun e -> Ok (Console_hold.busy_exit e))
+           (run f frames ~viewport))
   | None -> Error "--capture DEVICE or --replay VIDEO is required"

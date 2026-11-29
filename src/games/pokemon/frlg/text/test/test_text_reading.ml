@@ -34,7 +34,7 @@ let screens =
   ]
 
 let glyphs =
-  match Data_files.locate Data_files.glyph_table with
+  match Repo_io.Repo_files.locate Data_files.glyph_table with
   | Some path -> Glyph_table.load path
   | None -> failwith "glyph table not found"
 
@@ -105,7 +105,8 @@ let expectations =
 let frames =
   List.concat_map
     (fun screen ->
-      Wire.read_image_probes ("fixtures/" ^ screen ^ ".probes.jsonl"))
+      Image_probe_fixtures.read_image_probes
+        ("fixtures/" ^ screen ^ ".probes.jsonl"))
     screens
 
 (* The candidates are the line's probes in the frame: the spec drew them. An

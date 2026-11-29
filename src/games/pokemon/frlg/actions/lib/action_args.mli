@@ -9,25 +9,33 @@ type member =
 
 val decode :
   action:string ->
-  (where:string -> Json_field.obj -> 'a) ->
+  (where:string -> Json_field.obj -> ('a, string) result) ->
   Json_field.obj ->
   ('a, Pokemon_engine.Failure.cause) result
-(** Runs the reader on the args with ["<action>: "] as [where]. *)
+(** Runs the reader on the args with ["<action>: "] as [where]; its error is the
+    [bad_args] cause. *)
 
 val party_slots : int
 (** 6. *)
 
-val slot : where:string -> string -> Json_field.obj -> int
+val slot : where:string -> string -> Json_field.obj -> (int, string) result
 (** The int field, which must be a party slot (1 to {!party_slots}). *)
 
 val species_opt :
-  ?options:Run_options.t -> where:string -> Json_field.obj -> string option
+  ?options:Run_options.t ->
+  where:string ->
+  Json_field.obj ->
+  (string option, string) result
 (** The species slug named by ["species"], overridden by the matching run option
     when ["role"] is given (e.g. ["role": "sweeper"] reads [--options sweeper]).
     Fails when ["role"] is set with neither an option nor a default ["species"].
 *)
 
-val member : ?options:Run_options.t -> where:string -> Json_field.obj -> member
+val member :
+  ?options:Run_options.t ->
+  where:string ->
+  Json_field.obj ->
+  (member, string) result
 (** {!species_opt} if given, else ["target_slot"]; one of them is required. *)
 
 val member_to_string : member -> string
@@ -37,7 +45,8 @@ val member_keys : string list
 (** The args that name a party member an action uses or brings: ["species"],
     ["sweeper"], ["knock_off_species"], ["recycle_species"]. *)
 
-val named_species : where:string -> Json_field.obj -> string list
+val named_species :
+  where:string -> Json_field.obj -> (string list, string) result
 (** The species slugs named by {!member_keys} in the args, in key order. *)
 
 val field_move_users : (string * string) list
@@ -53,7 +62,8 @@ val badge_needed : string -> string option
 (** The badge the game checks before this action's field move
     ({!field_move_users}); [None] for an action with no field move. *)
 
-val deposited_species : where:string -> Json_field.obj -> string list
+val deposited_species :
+  where:string -> Json_field.obj -> (string list, string) result
 (** [pc_deposit]'s ["species"]: a list, every member it stores, in order; [[]]
     when the args leave it out. *)
 

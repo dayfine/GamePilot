@@ -19,9 +19,9 @@ val run_series :
   options:Run_options.t ->
   viewport:(string option, string) result ->
   string ->
-  string list ->
+  unit Run_flags.flags ->
   (int, string) result
-(** [run_series ~program ~options ~viewport plan_dir args]: loads the gift
+(** [run_series ~program ~options ~viewport plan_dir flags]: loads the gift
     catalog, today's UTC date, and Internet gift name templates for [options]'s
     language ({!Plza_checkpoint_series.Gift_inputs}), then runs
     {!Plza_checkpoint_series.Checkpoint_series.run_series} with claim-gifts'

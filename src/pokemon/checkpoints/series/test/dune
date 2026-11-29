@@ -2,10 +2,14 @@
  (names test_console_runs test_checkpoint_order_plans)
  (modules test_console_runs test_checkpoint_order_plans)
  (libraries
+  ounit2
+  matchers
   gamepilot.table_test
   gamepilot.wire
   gamepilot.engine_postcondition
   gamepilot.engine_series
   gamepilot.pokemon_engine
   gamepilot.checkpoints_series
-  plan_files))
+  plan_files)
+ (preprocess
+  (pps ppx_deriving.show)))

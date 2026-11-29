@@ -13,7 +13,9 @@ Runs on: the Switch.
 
 - A save past AutoStory's last checkpoint (`03.15-mable-reward`, Mable's reward), where Mystery Gift
   opens.
-- The console on the overworld or the main menu, online for Internet gifts.
+- Open Legends: Z-A and load your save. Start in the overworld or on the in-game X menu.
+  If the console is on Switch HOME, Claim Gifts stops and asks you to open the game first.
+  Go online for Internet gifts.
 - Five Pokémon of your own in the party, all at full HP. Party slot 6 is empty, or holds a gift an
   earlier run left there: a sixth Pokémon is taken for a gift and moved to Box 1.
 - Box 1 empty in the gifts' slots (the table below), or holding those gifts already.

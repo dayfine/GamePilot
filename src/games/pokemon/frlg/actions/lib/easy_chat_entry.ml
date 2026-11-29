@@ -27,7 +27,7 @@ let moves_to_next_field i =
 let press ms b = ignore (Effects.submit [ M.hold ~hold_ms ~cooldown_ms:ms b ])
 
 let words () =
-  match Text.Data_files.locate Text.Data_files.easy_chat_words_eng with
+  match Repo_io.Repo_files.locate Text.Data_files.easy_chat_words_eng with
   | None -> M.fail ~repeats:true "no_text_data" "the Easy Chat words not found"
   | Some file -> (
       match Words.load file with

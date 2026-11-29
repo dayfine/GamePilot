@@ -108,10 +108,7 @@ let parse ~source json =
   Ok { places; towns }
 
 let read () =
-  match Repo_io.Repo_files.locate asset with
-  | None -> Error (asset ^ " not found from the working directory")
-  | Some path ->
-      Result.bind (Repo_io.Json_file.read path) (parse ~source:"places.json")
+  Result.bind (Repo_io.Repo_files.read_json asset) (parse ~source:"places.json")
 
 let loaded = lazy (read ())
 let load () = Lazy.force loaded

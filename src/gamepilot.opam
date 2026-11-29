@@ -6,6 +6,10 @@ depends: [
   "dune" {>= "3.16"}
   "yojson" {>= "2.0"}
   "ppx_deriving_yojson" {>= "3.9"}
+  "ounit2" {with-test}
+  "matchers" {with-test}
+  "ppx_test_matcher" {with-test}
+  "ppx_deriving" {with-test}
   "odoc" {with-doc}
 ]
 build: [
@@ -20,5 +24,16 @@ build: [
     "@install"
     "@runtest" {with-test}
     "@doc" {with-doc}
+  ]
+]
+# dayfine/matchers v0.2.1, pinned by its commit.
+pin-depends: [
+  [
+    "matchers.0.2.1"
+    "git+https://github.com/dayfine/matchers.git#6a73d381f4fb0c9e272502966f1a1721c7818aa5"
+  ]
+  [
+    "ppx_test_matcher.0.2.1"
+    "git+https://github.com/dayfine/matchers.git#6a73d381f4fb0c9e272502966f1a1721c7818aa5"
   ]
 ]

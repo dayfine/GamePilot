@@ -12,25 +12,28 @@ type log_line = {
 }
 
 let direction_of_string = function
-  | "in" -> In
-  | "out" -> Out
-  | "daemon" -> Daemon
-  | s -> fail "wire log line: dir %S is not in, out or daemon" s
+  | "in" -> Ok In
+  | "out" -> Ok Out
+  | "daemon" -> Ok Daemon
+  | s -> error "wire log line: dir %S is not in, out or daemon" s
 
 let string_of_direction = function
   | In -> "in"
   | Out -> "out"
   | Daemon -> "daemon"
 
+(* Last field first, as the record expression this replaces read them, so the
+   first error is the same. *)
 let log_line_of_json j =
   let what = "wire log line" in
-  {
-    dir = direction_of_string (string_field what "dir" j);
-    t_ms = float_field what "t_ms" j;
-    conn = Option.map (to_int (what ^ ".conn")) (field_opt what "conn" j);
-    owner = Option.map (to_string (what ^ ".owner")) (field_opt what "owner" j);
-    msg = Jsonrpc.message_of_json (field what "msg" j);
-  }
+  let* msg = field what "msg" j in
+  let* msg = Jsonrpc.message_of_json msg in
+  let* owner = optional_field to_string what "owner" j in
+  let* conn = optional_field to_int what "conn" j in
+  let* t_ms = float_field what "t_ms" j in
+  let* dir = string_field what "dir" j in
+  let+ dir = direction_of_string dir in
+  { dir; t_ms; conn; owner; msg }
 
 let optional name f = Option.fold ~none:[] ~some:(fun v -> [ (name, f v) ])
 

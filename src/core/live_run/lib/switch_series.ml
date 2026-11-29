@@ -59,10 +59,21 @@ let run_attempt ~daemons ~runs_dir ~checkpoint_id ~n ~attempt
 
 let run_series ~daemon ~runs_dir ~backend ~viewport ?program_flags ~daemon_flags
     ~port ~watch ~close_game ~info ~checkpoints body =
-  let daemons =
-    Series_daemons.create_for_runs ~daemon ~runs_dir ~backend ~viewport
-      ?program_flags ~daemon_flags ~port ~watch
-      { info; mode = "testing"; checkpoints }
+  let on_console target =
+    let daemons =
+      Series_daemons.create_for_runs ~daemon ~runs_dir ~target ~viewport
+        ?program_flags ~daemon_flags ~port ~watch
+        { info; mode = "testing"; checkpoints }
+    in
+    let passed = body daemons in
+    Series_daemons.finish_series daemons ~close_game ~passed ()
   in
-  let passed = body daemons in
-  Series_daemons.finish_series daemons ~close_game ~passed ()
+  let id = Console_hold.run_id (Console_hold.series_label info) in
+  match
+    Console_hold.with_target backend ~kind:Console_claim.Claim_record.Run ~id
+      ~busy:Console_hold.busy_exit on_console
+  with
+  | Ok code -> code
+  | Error e ->
+      print_endline ("[Console] " ^ e);
+      1

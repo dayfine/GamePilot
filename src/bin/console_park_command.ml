@@ -15,26 +15,31 @@ module P = Switch.Console_park
 let client = "gamepilot-console/0.1"
 
 let usage =
-  "  gamepilot console park|resume --daemon PATH [--serial PORT] (--capture \
-   DEVICE | --replay VIDEO) [--log-dir DIR]\n"
+  "  gamepilot console watch [--console ID] [--port N] [--watch-port N] \
+   [--listen ADDR] [--runs-dir DIR] [--daemon PATH] [--log-dir DIR] [--config \
+   FILE]\n\
+  \  gamepilot console park|resume [--console ID] [--daemon PATH] [--serial \
+   PORT] (--capture DEVICE | --replay VIDEO) [--runs-dir DIR] [--watch-port N] \
+   [--listen ADDR] [--log-dir DIR] [--config FILE]\n"
 
 let log line = print_endline line
 
+(* Each step logs how it ended and returns its error. *)
 let park ~tile ~picture =
   match P.park ~log ~picture tile with
-  | Ok () -> true
+  | Ok () -> Ok ()
   | Error e ->
       log ("[Park] failed: " ^ e);
-      false
+      Error e
 
 let resume ~tile ~picture =
   match P.resume ~log ~picture tile with
   | Ok r ->
       log ("[Resume] " ^ P.resumed_to_string r);
-      true
+      Ok ()
   | Error e ->
       log ("[Resume] failed: " ^ e);
-      false
+      Error e
 
 (* Switch.Game_entry's steps, the game's tile colour for the HOME
    reader. *)
@@ -42,10 +47,10 @@ let entry_step name result =
   match result with
   | Ok () ->
       log ("[" ^ name ^ "] done");
-      true
+      Ok ()
   | Error e ->
       log ("[" ^ name ^ "] failed: " ^ e);
-      false
+      Error e
 
 let close_game ~tile ~picture =
   entry_step "Close game" (Switch.Game_entry.close_game ~log ~picture tile)
@@ -64,7 +69,8 @@ let delete_save_confirm ~picture =
   entry_step "Delete save, confirm" (Switch.Delete_save.confirm ~log ~picture)
 
 (* Park, resume, close, start or delete a save in the effect context, over the
-   game picture the daemon's hello reports; whether it ended where asked. *)
+   game picture the daemon's hello reports; its error when it did not end where
+   asked. *)
 let act ~tile which (backend : Wire.backend) =
   let picture = backend.viewport in
   match which with
@@ -84,86 +90,129 @@ let name = function
   | `Delete_save_confirm -> "delete-save-confirm"
 
 let owner which = "console:" ^ name which
+let exit_code = function Ok () -> 0 | Error _ -> 1
 
 (* The step on the daemon at [port] for the game's tile. *)
 let on_tile ~port ~owner:o which tile =
   match
     Live.run_with_backend ~port ~client ~lease:(o, None) (act ~tile which)
   with
-  | true -> 0
-  | false -> 1
+  | result -> result
   | exception Unix.Unix_error (e, _, _) ->
-      log ("no daemon: " ^ Unix.error_message e);
-      1
+      let e = "no daemon: " ^ Unix.error_message e in
+      log e;
+      Error e
 
 (* The step for the lab console's game (Program_registry.lab_game_of_env). *)
-let on_port ~port ~owner which =
+let on_port_result ~port ~owner which =
   match Program_registry.lab_game_of_env () with
   | Error e ->
       log ("[Console] " ^ e);
-      1
+      Error e
   | Ok (_, home) -> on_tile ~port ~owner which home.home_tile
 
-(* A daemon of its own on the board and the card for the step. *)
-let with_daemon ~daemon ~serial ~frames ~log_dir which =
+let on_port ~port ~owner which = exit_code (on_port_result ~port ~owner which)
+
+(* A daemon of its own on the board and the card for the step, the caller
+   holding the console's claim (Console_hold); the step's error. *)
+let with_daemon ~daemon ~target ~log_dir which =
   let name = name which in
   let file ext = Filename.concat log_dir ("gamepilot-" ^ name ^ ext) in
   match
-    Daemon_process.start ~daemon
-      ~backend:(Daemon_process.Switch { serial; frames })
-      ~port:0 ~wire_log:(file ".wire.jsonl") ~out_file:(file ".daemon.out")
-      ~checkpoint:name ()
+    Daemon_process.start ~daemon ~target ~port:0 ~wire_log:(file ".wire.jsonl")
+      ~out_file:(file ".daemon.out") ~checkpoint:name ()
   with
   | Error e ->
       log ("[Console] no daemon: " ^ e);
-      1
+      Error ("no daemon: " ^ e)
   | Ok d ->
       Fun.protect
         ~finally:(fun () -> Daemon_process.stop d)
-        (fun () -> on_port ~port:d.port ~owner:(owner which) which)
+        (fun () -> on_port_result ~port:d.port ~owner:(owner which) which)
 
 type flags = {
-  daemon : string;
+  console : string option;
   serial : string option;
   frames : Daemon_process.frames option;
-  log_dir : string;
+  session : Console_session.options;
 }
+
+let parse_int ~flag v =
+  match int_of_string_opt v with
+  | Some n when n >= 0 -> Ok n
+  | _ -> Error ("bad " ^ flag ^ " " ^ v)
 
 let rec parse f = function
   | [] -> Ok f
-  | "--daemon" :: v :: rest -> parse { f with daemon = v } rest
+  | "--console" :: v :: rest -> parse { f with console = Some v } rest
+  | "--daemon" :: v :: rest ->
+      parse { f with session = { f.session with daemon = v } } rest
   | "--serial" :: v :: rest -> parse { f with serial = Some v } rest
   | "--capture" :: v :: rest ->
       parse { f with frames = Some (Daemon_process.Capture v) } rest
   | "--replay" :: v :: rest ->
       parse { f with frames = Some (Daemon_process.Replay v) } rest
-  | "--log-dir" :: v :: rest -> parse { f with log_dir = v } rest
+  | "--log-dir" :: v :: rest ->
+      parse { f with session = { f.session with log_dir = v } } rest
+  | "--runs-dir" :: v :: rest ->
+      parse { f with session = { f.session with runs_dir = v } } rest
+  | "--config" :: v :: rest ->
+      parse { f with session = { f.session with config = Some v } } rest
+  | "--listen" :: v :: rest ->
+      parse { f with session = { f.session with listen = Some v } } rest
+  | "--port" :: v :: rest ->
+      Result.bind (parse_int ~flag:"--port" v) (fun port ->
+          parse { f with session = { f.session with port } } rest)
+  | "--watch-port" :: v :: rest ->
+      Result.bind (parse_int ~flag:"--watch-port" v) (fun p ->
+          parse { f with session = { f.session with watch_port = Some p } } rest)
   | a :: _ -> Error ("unknown argument " ^ a)
 
+(* The step on a board and card given by flags, the console's claim held. *)
+let on_board (which : [ `Park | `Resume ]) f frames =
+  let step target =
+    with_daemon ~daemon:f.session.daemon ~target ~log_dir:f.session.log_dir
+      which
+    |> exit_code
+  in
+  Console_hold.with_target
+    (Daemon_process.Switch { serial = f.serial; frames })
+    ~kind:Console_claim.Claim_record.Run
+    ~id:(Console_hold.run_id (name which))
+    ~busy:Console_hold.busy_exit step
+
+let run_park_or_resume (which : [ `Park | `Resume ]) f =
+  match (f.console, f.frames) with
+  | Some id, None ->
+      Console_session.with_console f.session ~console_id:(Some id)
+        ~checkpoint:(name which) (fun d ->
+          Ok (on_port ~port:d.port ~owner:(owner which) which))
+  | _, Some frames -> on_board which f frames
+  | None, None ->
+      Error "--console ID, --capture DEVICE, or --replay VIDEO is required"
+
 let main args =
-  let which, flags =
+  let which, default_port, flags =
     match args with
-    | "park" :: flags -> (Some `Park, flags)
-    | "resume" :: flags -> (Some `Resume, flags)
-    | flags -> (None, flags)
+    | "watch" :: flags -> (Some `Watch, Live.default_port, flags)
+    | "park" :: flags -> (Some `Park, 0, flags)
+    | "resume" :: flags -> (Some `Resume, 0, flags)
+    | flags -> (None, 0, flags)
   in
   let defaults =
     {
-      daemon = Repo_io.Repo_files.default_daemon ();
+      console = None;
       serial = None;
       frames = None;
-      log_dir = Filename.get_temp_dir_name ();
+      session = Console_session.defaults ~port:default_port ();
     }
   in
   match (which, parse defaults flags) with
-  | None, _ -> Error ("console: park or resume\n" ^ usage)
+  | None, _ -> Error ("console: watch, park, resume or status\n" ^ usage)
   | _, Error e -> Error e
-  | Some _, Ok { frames = None; _ } ->
-      Error "--capture DEVICE or --replay VIDEO is required"
-  | Some which, Ok ({ frames = Some frames; _ } as f) ->
-      Ok
-        (with_daemon ~daemon:f.daemon ~serial:f.serial ~frames
-           ~log_dir:f.log_dir which)
+  | Some `Watch, Ok f ->
+      Console_session.watch_console f.session ~console_id:f.console
+  | Some ((`Park | `Resume) as w), Ok f -> run_park_or_resume w f
 
 (* A step of another ctl command under the lease, as the ones above: in the
    effect context over the hello's game picture, its log lines printed and on
@@ -178,8 +227,7 @@ let run_step ~port ~owner ~name step =
     entry_step name (step ~log:watched_log ~picture:backend.viewport)
   in
   match Live.run_with_backend ~port ~client ~lease:(owner, None) act with
-  | true -> 0
-  | false -> 1
+  | result -> exit_code result
   | exception Unix.Unix_error (e, _, _) ->
       log ("no daemon: " ^ Unix.error_message e);
       1

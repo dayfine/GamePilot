@@ -32,20 +32,20 @@ type color_target = {
 let foe_bar : hp_bar_layout =
   {
     prefix = "bdsp_foe_hp_";
-    x = 0.068;
-    y = 0.112;
-    w = 0.180;
-    h = 0.012;
+    x = 0.767;
+    y = 0.115;
+    w = 0.199;
+    h = 0.013;
     segments = 10;
   }
 
 let player_bar : hp_bar_layout =
   {
     prefix = "bdsp_ply_hp_";
-    x = 0.720;
-    y = 0.735;
-    w = 0.180;
-    h = 0.012;
+    x = 0.046;
+    y = 0.882;
+    w = 0.199;
+    h = 0.013;
     segments = 10;
   }
 
@@ -55,26 +55,31 @@ let hp_thresh : hp_thresholds =
 let sleep_badge : color_target =
   {
     id = "bdsp_foe_slp";
-    box = { x = 0.042; y = 0.132; w = 0.048; h = 0.026 };
-    r_share = 0.34;
-    g_share = 0.33;
-    b_share = 0.33;
+    box = { x = 0.889; y = 0.063; w = 0.090; h = 0.043 };
+    r_share = 0.232;
+    g_share = 0.334;
+    b_share = 0.433;
     max_dist = 0.09;
-    min_rgb_sum = 260.;
-    max_rgb_sum = 460.;
-  }
-
-let switch_header : color_target =
-  {
-    id = "bdsp_switch_hdr";
-    box = { x = 0.050; y = 0.030; w = 0.250; h = 0.040 };
-    r_share = 0.14;
-    g_share = 0.44;
-    b_share = 0.42;
-    max_dist = 0.14;
-    min_rgb_sum = 220.;
+    min_rgb_sum = 380.;
     max_rgb_sum = 620.;
   }
+
+let fswitch_top_id = "bdsp_fswitch_top"
+let fswitch_bot_id = "bdsp_fswitch_bot"
+let fswitch_left_id = "bdsp_fswitch_l"
+let fswitch_top_border_id = "bdsp_fswitch_tb"
+let fswitch_border_min_stddev_sum = 30.
+
+(* Wild-battle post-faint Yes/No prompt ("Use next Pokémon" / "Run"):
+   white interior margins plus left and top border contrast. Uses left/top
+   anchors so box width differences across game languages do not break it. *)
+let fswitch_boxes : (string * Wire.box) list =
+  [
+    (fswitch_top_id, { x = 0.300; y = 0.728; w = 0.160; h = 0.015 });
+    (fswitch_bot_id, { x = 0.300; y = 0.855; w = 0.160; h = 0.014 });
+    (fswitch_left_id, { x = 0.272; y = 0.740; w = 0.018; h = 0.110 });
+    (fswitch_top_border_id, { x = 0.300; y = 0.714; w = 0.160; h = 0.016 });
+  ]
 
 let seg_id bar idx = Printf.sprintf "%s%d" bar.prefix idx
 
@@ -100,17 +105,103 @@ let bar_probes ~picture bar =
   |> List.filter_map Fun.id
 
 let probes ~picture =
-  let badges =
-    List.filter_map Fun.id
-      [
-        color_probe ~picture ~id:sleep_badge.id sleep_badge.box;
-        color_probe ~picture ~id:switch_header.id switch_header.box;
-      ]
+  let fswitch_probes =
+    List.filter_map
+      (fun (id, box) -> color_probe ~picture ~id box)
+      fswitch_boxes
   in
-  bar_probes ~picture foe_bar @ bar_probes ~picture player_bar @ badges
+  let sleep =
+    Option.to_list (color_probe ~picture ~id:sleep_badge.id sleep_badge.box)
+  in
+  bar_probes ~picture foe_bar
+  @ bar_probes ~picture player_bar
+  @ sleep @ fswitch_probes
+
+let action_rows = [ 0; 1; 2; 3 ]
+let cursor_top = 0.575
+let cursor_row_height = 0.109
+let cursor_corner_height = 0.022
+let cursor_left_x = 0.789
+let cursor_left_width = 0.017
+let cursor_right_x = 0.981
+let cursor_right_width = 0.013
+
+(* The cursor's bracket corners are red to orange L shapes in a white outline,
+   from (255, 74, 55) at the top to (255, 143, 51) at the foot on console A.
+   Counting white told the bracket from the Groudon chamber's red ground but
+   not from a cloudy sky (Ramanas Park, 2026-11-29): white behind an unlit
+   row's corners read Pokémon while the cursor was on Fight. The test counts
+   the bracket's orange: red over blue and over green, and green over blue,
+   which no white, grey or sky passes, and which keeps out the Fight button's
+   red (green about blue) and the Bag button's yellow (red near green).
+
+   Headroom, as a share of a corner box: on the fixtures
+   (test/images/battle/, through the daemon's probe_images, every shift of
+   regen_fixture.sh included) a lit corner reads 0.102 or more, an unlit one
+   0.000. On 185 console A frames with the menu shown (the fixtures, the
+   Latios failure.png and 180 saved frames of earlier battles), counted the same
+   way offline, as captured and shifted: lit 0.092 or more, unlit 0.000. Green
+   over blue is the tight one: at 30 a reddish Pokémon behind row 3 reached
+   0.056 shifted, at 45 lit corners fell to 0.082. The share needed, 0.04, is
+   under half the least lit one. *)
+let bracket_orange : Wire.Line_shares.test =
+  [
+    { weights = (1, 0, -1); op = Greater; value = 150 };
+    { weights = (0, 1, -1); op = Greater; value = 40 };
+    { weights = (1, -1, 0); op = Greater; value = 70 };
+  ]
+
+let cursor_min_share = 0.04
+
+let cursor_sides =
+  [
+    ("l", cursor_left_x, cursor_left_width);
+    ("r", cursor_right_x, cursor_right_width);
+  ]
+
+let cursor_id row side = Printf.sprintf "bdsp_battle_cursor_%d_%s" row side
+
+let cursor_probe ~picture row (side, x, w) =
+  let box : Wire.box =
+    {
+      x;
+      y = cursor_top +. (float_of_int row *. cursor_row_height);
+      w;
+      h = cursor_corner_height;
+    }
+  in
+  Option.bind (PB.clipped ~picture box) (fun box ->
+      Result.to_option
+        (Wire.line_shares_probe ~id:(cursor_id row side) ~box ~delivery:Every
+           ~test:bracket_orange))
+
+let cursor_probes ~picture =
+  List.concat_map
+    (fun row -> List.filter_map (cursor_probe ~picture row) cursor_sides)
+    action_rows
+
+(* A white [core.color_count@1] result under the same id, as wire logs from
+   before the orange test hold, is no reading. *)
+let has_cursor_corner m row (side, _, _) =
+  match Effects.probe m (cursor_id row side) with
+  | Some (Wire.Line_shares { rows; _ }) when rows <> [] ->
+      List.fold_left ( +. ) 0. rows /. float_of_int (List.length rows)
+      >= cursor_min_share
+  | _ -> false
+
+(* NOTE: both corners must be lit. While the menu slides in, the right
+   corners show before the left ones (a white count read up to 0.137 on row 0
+   with the left ones at 0). *)
+let action_menu_row m =
+  if not (Battle_detector.shown m) then None
+  else
+    let highlighted row = List.for_all (has_cursor_corner m row) cursor_sides in
+    match List.filter highlighted action_rows with
+    | [ row ] -> Some row
+    | _ -> None
 
 let all_battle_probes ~picture =
-  probes ~picture
+  probes ~picture @ cursor_probes ~picture
   @ Battle_detector.probes ~picture
   @ Dialog_detector.probes ~picture
   @ Switch.Black_screen.probes ~picture
@@ -154,8 +245,18 @@ let matches_target_opt m (t : color_target) =
 
 let foe_asleep m = matches_target_opt m sleep_badge
 
+let is_white m id =
+  match SC.stats m id with Some s -> SC.is_white s | None -> false
+
+let border_ok m id =
+  match SC.stats m id with
+  | Some s -> SC.sum s.stddev >= fswitch_border_min_stddev_sum
+  | None -> false
+
 let forced_switch_shown m =
-  Option.value ~default:false (matches_target_opt m switch_header)
+  is_white m fswitch_top_id && is_white m fswitch_bot_id
+  && border_ok m fswitch_left_id
+  && border_ok m fswitch_top_border_id
 
 let classify_screen m =
   if Battle_detector.shown m then Action_menu

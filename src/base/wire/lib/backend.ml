@@ -13,18 +13,29 @@ type backend = {
   game_height : int;
 }
 
+(* Each decoder reads the last field first, as the record expression it
+   replaces did, so the first error is the same. *)
 let backend_of_json j =
   let what = "hello.result.backend" in
-  let game_size = field what "game_size" j in
+  let* game_size = field what "game_size" j in
+  let* game_height = int_field (what ^ ".game_size") "height" game_size in
+  let* game_width = int_field (what ^ ".game_size") "width" game_size in
+  let* viewport = field what "viewport" j in
+  let* viewport = Probe.box_of_json viewport in
+  let* height = int_field what "height" j in
+  let* width = int_field what "width" j in
+  let* frame_rate = float_field what "frame_rate" j in
+  let* game_code = string_field what "game_code" j in
+  let+ kind = string_field what "kind" j in
   {
-    kind = string_field what "kind" j;
-    game_code = string_field what "game_code" j;
-    frame_rate = float_field what "frame_rate" j;
-    width = int_field what "width" j;
-    height = int_field what "height" j;
-    viewport = Probe.box_of_json (field what "viewport" j);
-    game_width = int_field (what ^ ".game_size") "width" game_size;
-    game_height = int_field (what ^ ".game_size") "height" game_size;
+    kind;
+    game_code;
+    frame_rate;
+    width;
+    height;
+    viewport;
+    game_width;
+    game_height;
   }
 
 let json_of_backend
@@ -59,13 +70,13 @@ type hello_result = {
 
 let hello_result_of_json j =
   let what = "hello.result" in
-  {
-    protocol = int_field what "protocol" j;
-    daemon = string_field what "daemon" j;
-    backend = backend_of_json (field what "backend" j);
-    probe_kinds =
-      List.map (to_string "probe_kinds") (list_field what "probe_kinds" j);
-  }
+  let* probe_kinds = list_field what "probe_kinds" j in
+  let* probe_kinds = map_list (to_string "probe_kinds") probe_kinds in
+  let* backend = field what "backend" j in
+  let* backend = backend_of_json backend in
+  let* daemon = string_field what "daemon" j in
+  let+ protocol = int_field what "protocol" j in
+  { protocol; daemon; backend; probe_kinds }
 
 let json_of_hello_result { protocol; daemon; backend; probe_kinds } =
   `Assoc
@@ -80,7 +91,9 @@ type load_state_result = { seq : int; load : int }
 
 let load_state_result_of_json j =
   let what = "backend.load_state.result" in
-  { seq = int_field what "seq" j; load = int_field what "load" j }
+  let* load = int_field what "load" j in
+  let+ seq = int_field what "seq" j in
+  { seq; load }
 
 let json_of_load_state_result { seq; load } =
   `Assoc [ ("seq", `Int seq); ("load", `Int load) ]

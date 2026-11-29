@@ -3,8 +3,6 @@
 
 type json = Yojson.Safe.t
 
-exception Decode_error = Json_fields.Decode_error
-
 type button = Command.button =
   | A
   | B
@@ -77,9 +75,9 @@ let color_count_probe = Probe.color_count_probe
 let line_shares_probe = Probe.line_shares_probe
 let find_probe = Probe.find_probe
 
-type rgb = Probe.rgb = { r : float; g : float; b : float }
+type rgb = Probe_result.rgb = { r : float; g : float; b : float }
 
-type probe_result = Probe.probe_result =
+type probe_result = Probe_result.probe_result =
   | Color_stats of { mean : rgb; stddev : rgb }
   | Template_match of { score : float; x : float; y : float }
   | Template_ncc of { score : float; x : float; y : float }
@@ -88,7 +86,7 @@ type probe_result = Probe.probe_result =
   | Find of { blobs : Blob_find.blob list }
   | Other of json
 
-type frame = Probe.frame = {
+type frame = Probe_result.frame = {
   seq : int;
   t_ms : float;
   probes : (string * probe_result) list;
@@ -129,7 +127,7 @@ type error = Jsonrpc.error = {
   data : json option;
 }
 
-type call = Jsonrpc.call =
+type call = Jsonrpc_call.call =
   | Hello of { protocol : int; client : string }
   | Load_state of { path : string }
   | Reset
@@ -152,14 +150,14 @@ type call = Jsonrpc.call =
 type request = Jsonrpc.request = { id : int; call : call }
 type response = Jsonrpc.response = { id : int; outcome : (json, error) result }
 
-type gap = Jsonrpc.gap = {
+type gap = Jsonrpc_notification.gap = {
   from_seq : int;
   to_seq : int;
   from_t_ms : float;
   to_t_ms : float;
 }
 
-type notification = Jsonrpc.notification =
+type notification = Jsonrpc_notification.notification =
   | Frame of { load : int; frame : frame }
   | Gap of gap
   | Batch_done of batch_done
@@ -175,7 +173,7 @@ type message = Jsonrpc.message =
   | Response of response
   | Notification of notification
 
-let method_name = Jsonrpc.method_name
+let method_name = Jsonrpc_call.method_name
 let message_of_json = Jsonrpc.message_of_json
 let json_of_message = Jsonrpc.json_of_message
 let message_of_string = Jsonrpc.message_of_string

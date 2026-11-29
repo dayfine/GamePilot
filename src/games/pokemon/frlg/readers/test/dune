@@ -12,7 +12,8 @@
   gamepilot.wire
   gamepilot.effects
   gamepilot.table_test
-  gamepilot.frlg_readers))
+  gamepilot.frlg_readers
+  image_probe_fixtures))
 
 (test
  (name test_screen_readers)
@@ -24,7 +25,8 @@
   gamepilot.effects
   gamepilot.table_test
   gamepilot.screen_state
-  gamepilot.frlg_readers))
+  gamepilot.frlg_readers
+  image_probe_fixtures))
 
 (test
  (name test_battle_readers)
@@ -35,7 +37,8 @@
   gamepilot.wire
   gamepilot.effects
   gamepilot.table_test
-  gamepilot.frlg_readers))
+  gamepilot.frlg_readers
+  image_probe_fixtures))
 
 (test
  (name test_pc_readers)
@@ -46,7 +49,8 @@
   gamepilot.wire
   gamepilot.effects
   gamepilot.table_test
-  gamepilot.frlg_readers))
+  gamepilot.frlg_readers
+  image_probe_fixtures))
 
 (test
  (name test_card_readers)
@@ -57,7 +61,8 @@
   gamepilot.wire
   gamepilot.effects
   gamepilot.table_test
-  gamepilot.frlg_readers))
+  gamepilot.frlg_readers
+  image_probe_fixtures))
 
 (test
  (name test_ace_readers)
@@ -69,7 +74,8 @@
   gamepilot.strings
   gamepilot.effects
   gamepilot.table_test
-  gamepilot.frlg_readers))
+  gamepilot.frlg_readers
+  image_probe_fixtures))
 
 (test
  (name test_dex_readers)
@@ -80,7 +86,8 @@
   gamepilot.wire
   gamepilot.effects
   gamepilot.table_test
-  gamepilot.frlg_readers))
+  gamepilot.frlg_readers
+  image_probe_fixtures))
 
 (test
  (name test_naming_readers)
@@ -91,7 +98,8 @@
   gamepilot.wire
   gamepilot.effects
   gamepilot.table_test
-  gamepilot.frlg_readers))
+  gamepilot.frlg_readers
+  image_probe_fixtures))
 
 (test
  (name test_trigger_readers)
@@ -102,7 +110,8 @@
   gamepilot.wire
   gamepilot.effects
   gamepilot.table_test
-  gamepilot.frlg_readers))
+  gamepilot.frlg_readers
+  image_probe_fixtures))
 
 (test
  (name test_battle_hud)

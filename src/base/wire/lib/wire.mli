@@ -1,18 +1,16 @@
 (** Wire protocol v1.21 (protocol/v1): message types and their JSON codec.
 
     The codec lives in one module per message family ([Command], [Probe],
-    [Backend], [Jsonrpc], [Wire_log], [Probe_images]); this module re-exports
-    it.
+    [Probe_result], [Backend], [Jsonrpc], [Jsonrpc_call],
+    [Jsonrpc_notification], [Wire_log], [Probe_images]); this module re-exports
+    it. Every decoder ([*_of_json], {!message_of_string}) returns [Error] with a
+    message naming the offending field on JSON that does not match the protocol.
 
     One JSON object per line. The golden files in [protocol/v1] are the spec;
     [test/test_wire.ml] decodes and re-encodes every one of them. *)
 
 type json = Yojson.Safe.t
 (** A decoded JSON value: a message, or a result or notification's part. *)
-
-exception Decode_error of string
-(** Raised by every [*_of_json] function on a message that does not match the
-    protocol. The string names the offending field. *)
 
 (** {1 Values} *)
 
@@ -186,11 +184,11 @@ val find_probe :
     scores they ask for; [template] (an uploaded hash, used at its own size with
     its alpha) asks for each blob's [score]. *)
 
-type rgb = Probe.rgb = { r : float; g : float; b : float }
+type rgb = Probe_result.rgb = { r : float; g : float; b : float }
 (** A colour measured over many pixels, each channel on 0..255. *)
 
 (** Decoded by the result's [kind] field, not by its shape. *)
-type probe_result = Probe.probe_result =
+type probe_result = Probe_result.probe_result =
   | Color_stats of { mean : rgb; stddev : rgb }  (** [core.color_stats@1] *)
   | Template_match of { score : float; x : float; y : float }
       (** [core.template_match@1]: [score] is the mean squared difference per
@@ -212,7 +210,7 @@ type probe_result = Probe.probe_result =
           scores its params asked for; [[]] when none did. *)
   | Other of json  (** a kind this side does not know yet, kept verbatim *)
 
-type frame = Probe.frame = {
+type frame = Probe_result.frame = {
   seq : int;
   t_ms : float;
   probes : (string * probe_result) list;
@@ -272,8 +270,8 @@ type error = Jsonrpc.error = {
 (** {1 Messages} *)
 
 (** A request's method and its params: what a client asks the daemon to do
-    ({!Jsonrpc.call}). *)
-type call = Jsonrpc.call =
+    ({!Jsonrpc_call.call}). *)
+type call = Jsonrpc_call.call =
   | Hello of { protocol : int; client : string }
   | Load_state of { path : string }
   | Reset
@@ -312,7 +310,7 @@ type response = Jsonrpc.response = { id : int; outcome : (json, error) result }
 (** A response does not name its method (JSON-RPC pairs it with its request by
     [id]); decode [Ok] with the [*_result] decoder for that request's method. *)
 
-type gap = Jsonrpc.gap = {
+type gap = Jsonrpc_notification.gap = {
   from_seq : int;
   to_seq : int;
   from_t_ms : float;
@@ -323,7 +321,7 @@ type gap = Jsonrpc.gap = {
     [from_t_ms] and [to_t_ms]. *)
 
 (** A message no one answers, from the daemon or from the program. *)
-type notification = Jsonrpc.notification =
+type notification = Jsonrpc_notification.notification =
   | Frame of { load : int; frame : frame }
       (** [frame]: how many [backend.load_state] calls had succeeded when the
           daemon took the frame. Session bookkeeping, not a measurement, so it
@@ -361,22 +359,22 @@ type message = Jsonrpc.message =
 val method_name : call -> string
 (** The call's method on the wire, e.g. ["backend.load_state"]. *)
 
-val message_of_json : json -> message
+val message_of_json : json -> (message, string) result
 (** One decoded message; an unknown method or a malformed envelope or params is
-    a [Decode_error]. *)
+    an [Error]. *)
 
 val json_of_message : message -> json
 (** One message, as {!message_of_json} reads it. *)
 
-val message_of_string : string -> message
-(** Parses one line. Raises [Decode_error] on bad JSON too. *)
+val message_of_string : string -> (message, string) result
+(** Parses one line; bad JSON is an [Error] too. *)
 
 val string_of_message : message -> string
 (** One line, no trailing newline. *)
 
 (** {1 Results} *)
 
-val hello_result_of_json : json -> hello_result
+val hello_result_of_json : json -> (hello_result, string) result
 (** The [hello] result. *)
 
 val json_of_hello_result : hello_result -> json
@@ -385,45 +383,45 @@ val json_of_hello_result : hello_result -> json
 type load_state_result = Backend.load_state_result = { seq : int; load : int }
 (** The [seq] after loading and the daemon's new [load] count. *)
 
-val load_state_result_of_json : json -> load_state_result
+val load_state_result_of_json : json -> (load_state_result, string) result
 (** The [backend.load_state] (or [backend.reset]) result. *)
 
 val json_of_load_state_result : load_state_result -> json
 (** The [backend.load_state] result, as {!load_state_result_of_json} reads it.
 *)
 
-val save_result_of_json : json -> int
+val save_result_of_json : json -> (int, string) result
 (** The [seq] of the frame a [backend.save_state] or [backend.save_frame] saved.
 *)
 
 val json_of_save_result : int -> json
 (** [{"seq": n}], as {!save_result_of_json} reads it. *)
 
-val upload_template_result_of_json : json -> string
+val upload_template_result_of_json : json -> (string, string) result
 (** The template's hash: lowercase hex SHA-256 of the PNG bytes. *)
 
 val json_of_upload_template_result : string -> json
 (** The [probe.upload_template] result for this hash. *)
 
-val subscribe_result_of_json : json -> string list
+val subscribe_result_of_json : json -> (string list, string) result
 (** The [subscribe] result: the ids of the probes now subscribed. *)
 
 val json_of_subscribe_result : string list -> json
 (** The [subscribe] result, [{"subscribed": [ids]}]. *)
 
-val unsubscribe_result_of_json : json -> string list
+val unsubscribe_result_of_json : json -> (string list, string) result
 (** The ids that were subscribed and are now removed. *)
 
 val json_of_unsubscribe_result : string list -> json
 (** The [unsubscribe] result, [{"unsubscribed": [ids]}]. *)
 
-val submit_result_of_json : json -> submit_result
+val submit_result_of_json : json -> (submit_result, string) result
 (** The [submit] result. *)
 
 val json_of_submit_result : submit_result -> json
 (** The [submit] result, as {!submit_result_of_json} reads it. *)
 
-val cancel_result_of_json : json -> int
+val cancel_result_of_json : json -> (int, string) result
 (** The [cancel] result's [released_seq]: the frame on which every button was
     released. *)
 
@@ -464,9 +462,8 @@ type log_line = Wire_log.log_line = {
 (** One line of the daemon's wire log: one message, which way it went, when
     (daemon clock), on which connection and, for input, under whose lease. *)
 
-val log_line_of_json : json -> log_line
-(** One wire log line; a missing field or an unknown [dir] is a [Decode_error].
-*)
+val log_line_of_json : json -> (log_line, string) result
+(** One wire log line; a missing field or an unknown [dir] is an [Error]. *)
 
 val json_of_log_line : log_line -> json
 (** One wire log line, as {!log_line_of_json} reads it. *)
@@ -478,11 +475,11 @@ type image_probes = string * (string * probe_result) list
     ([{"image": path, "probes": {id: result}}]): the image's path as printed and
     its probe results by id, as in a {!frame}. *)
 
-val image_probes_of_json : json -> image_probes
+val image_probes_of_json : json -> (image_probes, string) result
 (** One line of the tool's output. *)
 
-val image_probes_of_string : string -> image_probes list
+val image_probes_of_string : string -> (image_probes list, string) result
 (** The tool's whole output, one image per non-blank line, in order. *)
 
-val read_image_probes : string -> image_probes list
+val read_image_probes : string -> (image_probes list, string) result
 (** Reads the tool's output file at this path. *)
