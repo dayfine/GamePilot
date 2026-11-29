@@ -34,8 +34,8 @@ val of_string : string -> (t, string) result
     left out. *)
 
 val load : string -> (t, string) result
-(** The file at this path (found with {!Data_files.locate}), read whole and
-    parsed ({!of_string}). *)
+(** The file at this path (found with {!Repo_io.Repo_files.locate}), read whole
+    and parsed ({!of_string}). *)
 
 val group : t -> string -> group option
 (** The group of this name. *)
