@@ -4,9 +4,10 @@
     {!Pokemon_catch.Catch_runner.game_steps} over {!Effects} using
     {!Bdsp_readers.Battle_hud}, {!Battle_foe_status} (the foe's Sleep and
     Paralysis pills both count as statused, so either status move works),
-    {!Bdsp_readers.Battle_detector}, {!Bdsp_readers.Dialog_detector}, and
-    {!Switch.Black_screen}, and provides ready-made {!kyogre_policy} and
-    {!groudon_policy} builders.
+    {!Bdsp_readers.Battle_detector}, {!Bdsp_readers.Dialog_detector},
+    {!Bdsp_readers.Battle_exp_panel} (the party's EXP gains after the caught
+    text: a catch once a ball was thrown) and {!Switch.Black_screen}, and
+    provides ready-made {!kyogre_policy} and {!groudon_policy} builders.
 
     Safety invariant: this adapter never selects the Run button (row 3 of the
     BDSP battle menu) and pauses cleanly on any timeout or unrecognized
@@ -36,6 +37,10 @@ type timing = {
   status_cycle_ms : int;
       (** Sampling window in ms to catch the status pill that alternates with
           the level on the foe plate (0 disables extra wait in unit tests). *)
+  hud_settle_ms : float;
+      (** How long both HP bars must read the same, with the action menu up,
+          before the battle state is read from them ({!Battle_menu_state.read};
+          0 reads the menu's first frame, as unit tests do). *)
 }
 (** Button press and wait timings for BDSP battle navigation. *)
 

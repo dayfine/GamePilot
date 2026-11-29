@@ -144,6 +144,7 @@ let test_cfg : Battle_catch_steps.config =
         Battle_catch_steps.default_timing with
         event_timeout_ms = 2000;
         status_cycle_ms = 0;
+        hud_settle_ms = 0.;
       };
   }
 

@@ -12,7 +12,9 @@
     + HP chipping via a healthy False Swiper (when [foe_hp_ratio] is known and
       above threshold; applies status first when [require_status] is set). Uses
       [foe_hp_target] before the first ball and [foe_hp_rechip] after, so
-      healing moves like Aqua Ring or Rest trigger re-chipping cleanly.
+      healing moves like Aqua Ring or Rest trigger re-chipping cleanly. With the
+      False Swiper fainted, a statused foe in the red (a fifth of its HP or
+      less) gets balls; any other foe above threshold pauses.
     + Status maintenance when [reapply_status] is enabled, [foe_status] is
       [Some Healthy], and [status_setter] or [fallback_status_setter] is still
       in use (not fainted, out of PP or given up; see below).
