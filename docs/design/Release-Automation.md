@@ -16,7 +16,7 @@ old prereleases are cleaned up.
 
 | Trigger | What it produces | Behavior |
 |---|---|---|
-| **Daily `schedule` on `main`** | Dated nightly prerelease (`nightly-YYYY-MM-DD`) | Skipped when `main` (`git rev-parse HEAD`) has no new commits since the last `nightly-*` tag, so quiet days burn no runner minutes. Published immediately as a prerelease. |
+| **Daily `schedule` on `main`** | Dated nightly prerelease (`nightly-YYYY-MM-DD`) | Cut from the newest of `main`'s last 30 commits whose CI is green (`dev/release/select_green_commit.sh`): `main`'s tip is often pending or cancelled at 04:00. Skipped when that commit is no newer than the last `nightly-*` tag, so quiet days burn no runner minutes. Published immediately as a prerelease. |
 | **Manual tag push (`v0.x.y`, `v0.x.y-rc.N`)** | Stable release or release candidate | Stable releases stay intentional and console-verified. `v0.x.y-rc.N` publishes immediately as a prerelease; `v0.x.y` is created as a GitHub draft. |
 | **`workflow_dispatch`** | Dry-run build | Builds and smoke-tests all three platforms without publishing a GitHub Release. |
 
@@ -116,6 +116,7 @@ Actions:
 1. **CI green on the tagged commit**: a lightweight preflight job in `release.yml` queries commit
    check suites via `gh api` (or checks the required workflows `ocaml.yml`, `daemon.yml`,
    `review-tools.yml`) for `GITHUB_SHA` and fails fast if the tagged commit is not green on `main`.
+   A nightly instead picks the newest green commit on `main` and builds and tags that commit.
 2. **All-or-nothing cross-platform build + out-of-tree smoke test** (already in PR #310): all three
    matrix targets (`macos-arm64`, `linux-x86_64`, `windows-x86_64`) must build cleanly and pass
    out-of-tree `dev/release/smoke_test.sh` before the `publish` job runs — no partial-platform
