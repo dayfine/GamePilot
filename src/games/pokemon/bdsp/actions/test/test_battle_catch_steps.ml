@@ -165,8 +165,8 @@ let battle_cursor_frame ~t_ms ~row =
         List.map
           (fun side ->
             let id = Printf.sprintf "bdsp_battle_cursor_%d_%s" i side in
-            let fraction = if i = row then 0.16 else 0. in
-            (id, Wire.Color_count { fraction; mean = None }))
+            let share = if i = row then 0.16 else 0. in
+            (id, Wire.Line_shares { rows = [ share ]; columns = [ share ] }))
           [ "l"; "r" ])
     |> List.concat
   in

@@ -185,8 +185,8 @@ let action_menu state row =
         List.map
           (fun side ->
             let id = Printf.sprintf "bdsp_battle_cursor_%d_%s" index side in
-            let fraction = if index = row then 0.16 else 0. in
-            (id, Wire.Color_count { fraction; mean = None }))
+            let share = if index = row then 0.16 else 0. in
+            (id, Wire.Line_shares { rows = [ share ]; columns = [ share ] }))
           [ "l"; "r" ])
       [ 0; 1; 2; 3 ]
   in

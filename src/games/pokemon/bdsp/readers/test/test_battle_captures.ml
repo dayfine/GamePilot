@@ -1,16 +1,17 @@
 (* The battle action menu cursor and the Bag's medicine recipient prompt on
-   console A's captures (images/battle/, 2026-11-27 Kyogre runs, redacted to
-   the probed boxes), and on each capture with its colors shifted as another
+   console A's captures (images/battle/, 2026-11-27 Kyogre runs and the
+   2026-11-29 Latios run's failure.png, redacted to the probed boxes), and on each capture with its colors shifted as another
    capture card might show them (fixtures/battle.shifted.probes.jsonl,
    regen_fixture.sh: brightness times 0.9 and 1.1, one channel plus or minus
    12, 10% toward mid-grey), named <shift>/<image>: each must read as the
    capture itself does.
 
-   The captures hold the cursor on Fight only; rows 1 to 3 are the same
-   corners one row height lower, covered by the synthetic frames in
-   test_battle_catch_steps.
+   The captures hold the cursor on Fight, and on Run with a cloudy white sky
+   behind the menu (where white corners misread the cursor,
+   test_battle_cursor_wire_log); rows 1 and 2 are the same corners one row
+   height lower, covered by the synthetic frames in test_battle_catch_steps.
 
-   TODO(test): console captures with the cursor on Pokémon, Bag and Run, a
+   TODO(test): console captures with the cursor on Pokémon and Bag, a
    capture right after a switch-in and after a breakout (the menu's opening
    row then), and one per game language. NOTE: every capture so far is
    Traditional Chinese on console A's capture card. *)
@@ -63,6 +64,8 @@ let () =
          "cursor on row 0";
        case "Fight highlighted over a shiny Kyogre" "menu-fight-shiny"
          "cursor on row 0";
+       case "Run highlighted under a cloudy white sky" "menu-run-cloud-sky"
+         "cursor on row 3";
        case "menu still sliding in: no corners on the left" "menu-sliding-in"
          "no cursor row";
        case "X ball carousel: not the action menu" "ball-carousel"
