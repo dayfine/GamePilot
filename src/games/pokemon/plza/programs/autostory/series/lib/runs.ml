@@ -60,8 +60,6 @@ let run_checkpoint ~options ~starter ~log ~picture ~reload report
   let steps =
     Story.Live_story_screen.game_steps ~picture ~log ~log_detail:log
   in
-  (* A console idle between runs dims its screen; nothing reads on it. *)
-  Plza_story.Screen_wake.run steps;
   let id = plan.checkpoint.checkpoint_id in
   let* () =
     Result.map_error
@@ -110,6 +108,7 @@ let story new_game starter : Series.program =
     with_end_place;
     daemon_flags = Series.keepawake_stick;
     initial_screen;
+    wake_screen = true;
     attempt =
       attempt ~options:new_game
         ~starter:(Option.value starter ~default:Plza_story.Starter.default);

@@ -23,6 +23,7 @@ type program = {
     next:P.Plan.t option -> P.Plan.t -> (P.Plan.t, string) result;
   daemon_flags : string list;
   initial_screen : P.Plan.t -> Switch.Initial_screen.expectation;
+  wake_screen : bool;
   attempt : attempt;
 }
 
@@ -56,6 +57,13 @@ let failed ?(repeats = false) ?(off_start = false) at reason =
 let result_of = function
   | Passed -> Ok ()
   | Failed { at; reason; _ } -> Error (at, reason)
+
+(* A console idle before the attempt dims its screen, and a dimmed frame reads
+   as nothing: every attempt wakes it first, after the initial-screen check. *)
+let woken (attempt : attempt) : attempt =
+ fun ~log ~picture ~reload report plan ->
+  Switch.Stick_wake.run ();
+  attempt ~log ~picture ~reload report plan
 
 let run_attempt setup plan n ~attempt ~reload ~already_at_start =
   let checkpoint_id = plan.P.Plan.checkpoint.checkpoint_id in
@@ -132,7 +140,8 @@ let run_plans (program : program) flags ~policy plans daemons =
       flags;
       daemons;
       initial_screen = program.initial_screen;
-      attempt = program.attempt;
+      attempt =
+        (if program.wake_screen then woken program.attempt else program.attempt);
     }
   in
   Series_runner.run_testing ~policy ~now_ms:Run_record.now_ms ~log:print_endline
