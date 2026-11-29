@@ -9,6 +9,7 @@ type catch_bounds = {
   pocket_bound : int;
   max_row : int;
   max_status_tries : int;
+  max_count : int;
 }
 
 let catch_b =
@@ -23,6 +24,7 @@ let catch_b =
     pocket_bound = 5;
     max_row = 20;
     max_status_tries = 15;
+    max_count = 99;
   }
 
 let int_opt key lo hi default doc : Run_options.declared =
@@ -53,6 +55,23 @@ let all : Run_options.declared list =
     };
     int_opt "lead_slot" 1 catch_b.max_slot "1"
       "1-based party slot sent out at battle start.";
+    {
+      key = "battle_rows";
+      value = Run_options.Text;
+      presence = Run_options.Optional;
+      doc =
+        "For a catcher started mid-battle after switches: the party slots the \
+         in-battle Pokemon list shows, top to bottom, e.g. 6,1,3,4,5,2 (the \
+         first is on the field; overrides lead_slot).";
+    };
+    {
+      key = "fainted_slots";
+      value = Run_options.Text;
+      presence = Run_options.Optional;
+      doc =
+        "For a catcher started mid-battle: party slots already fainted, e.g. 2 \
+         or 2,5.";
+    };
     int_opt "status_slot" 0 catch_b.max_slot "1"
       "1-based party slot of the Sleep or Paralysis move's user (0 disables \
        status).";
@@ -85,7 +104,8 @@ let all : Run_options.declared list =
     int_opt "wall_slot" 0 catch_b.max_slot "6"
       "Optional 1-based party slot of defensive wall (0 disables).";
     int_opt "wall_heal_move" 0 catch_b.max_move "0"
-      "Optional 1-based move slot of wall recovery move (0 uses Bag heal).";
+      "Optional 1-based move slot of wall recovery move (0 uses Bag heal); not \
+       used while a Full Restore or Max Potion is left.";
     int_opt "max_balls" 1 catch_b.max_balls "60"
       "Pause after throwing this many balls.";
     int_opt "max_turns" catch_b.min_turns catch_b.max_turns "80"
@@ -114,4 +134,14 @@ let all : Run_options.declared list =
       "Horizontal pocket steps from initial battle Bag pocket to Medicine.";
     int_opt "heal_row" 0 catch_b.max_row "0"
       "0-based row of the healing item in the Medicine pocket.";
+    int_opt "full_restores" 0 catch_b.max_count "0"
+      "Full Restores in the Bag: at half HP or less, the active Pokemon takes \
+       one before a Max Potion (0: none).";
+    int_opt "full_restore_row" 0 catch_b.max_row "5"
+      "0-based row of Full Restore in the Medicine pocket.";
+    int_opt "max_potions" 0 catch_b.max_count "0"
+      "Max Potions in the Bag, used at half HP or less once the Full Restores \
+       are gone (0: none).";
+    int_opt "max_potion_row" 0 catch_b.max_row "4"
+      "0-based row of Max Potion in the Medicine pocket.";
   ]

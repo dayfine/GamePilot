@@ -131,13 +131,14 @@ let run_scripted ?(on_press = fun _ _ -> ()) frames f =
 let test_cfg : Battle_catch_steps.config =
   {
     picture = { x = 0.; y = 0.; w = 1.; h = 1. };
-    initial_active_slot = 2;
+    party_rows = Battle_party_cursor.lead_rows ~party_size:6 ~lead:2;
     bag =
       {
         ball_pocket_steps = 1;
         ball_row = 2;
         heal_pocket_steps = 0;
         heal_row = 0;
+        medicines = Medicine_pocket_rows.empty;
       };
     timing =
       {
@@ -148,7 +149,7 @@ let test_cfg : Battle_catch_steps.config =
       };
   }
 
-let kyogre_slots : Battle_catch_steps.party_slots =
+let kyogre_slots : Battle_catch_presets.party_slots =
   {
     status_setter = 2;
     status_move = 1;
@@ -229,7 +230,7 @@ let test_scripted_kyogre_catch () =
       clear_frame ~t_ms:1300.;
     ]
   in
-  let policy = Battle_catch_steps.kyogre_policy kyogre_slots in
+  let policy = Battle_catch_presets.kyogre_policy kyogre_slots in
   let outcome, presses =
     run_scripted frames (fun () ->
         let steps = Battle_catch_steps.make test_cfg in
@@ -244,7 +245,7 @@ let test_scripted_kyogre_catch () =
   assert_eq "never presses Up" (List.mem Wire.Up presses) false
 
 let test_timeout_pauses_safely () =
-  let policy = Battle_catch_steps.groudon_policy kyogre_slots in
+  let policy = Battle_catch_presets.groudon_policy kyogre_slots in
   let outcome, presses =
     run_scripted [] (fun () ->
         let steps = Battle_catch_steps.make test_cfg in
@@ -271,7 +272,7 @@ let test_forced_switch_accepts_prompt_before_party_select () =
       clear_frame ~t_ms:900.;
     ]
   in
-  let policy = Battle_catch_steps.groudon_policy kyogre_slots in
+  let policy = Battle_catch_presets.groudon_policy kyogre_slots in
   let outcome, presses =
     run_scripted frames (fun () ->
         let steps = Battle_catch_steps.make test_cfg in

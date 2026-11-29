@@ -86,12 +86,43 @@ let survival_for_wall policy state =
   | Some w when not (is_fainted state w.slot) -> Some (Switch_to w.slot)
   | Some _ | None -> Some Heal_active
 
-let survival_command policy state =
+(* At half HP or below, the active member takes a whole heal from the Bag:
+   the high-risk rows of RISK_HEALS (risk_heal()) in the fork's
+   PokemonFRLG_AutoStoryBattlePolicy.cpp, whose yellow band is
+   [hp * 2 <= max_hp]. The C++ row's third item, a Hyper Potion, is left to
+   the run's medicine list. *)
+let medicine_hp_ratio = 0.5
+
+let medicines_left state (m : medicine) =
+  m.count - Option.value ~default:0 (List.assoc_opt m.name state.medicines_used)
+
+let next_medicine policy state =
+  List.find_opt (fun m -> medicines_left state m > 0) policy.medicines
+
+let medicine_command policy state =
+  match (state.active_hp_ratio, next_medicine policy state) with
+  | Some ratio, Some m when ratio <= medicine_hp_ratio ->
+      Some (Use_medicine m.name)
+  | _ -> None
+
+(* While medicine is left the wall waits for it, not its heal move. *)
+let wall_waits_for_medicine policy state =
+  match policy.wall with
+  | Some w -> w.slot = state.active_slot && next_medicine policy state <> None
+  | None -> false
+
+let floor_command policy state =
   match state.active_hp_ratio with
   | None -> None
   | Some ratio ->
       let floor = active_hp_floor policy state.active_slot in
-      if ratio >= floor then None else survival_for_wall policy state
+      if ratio >= floor || wall_waits_for_medicine policy state then None
+      else survival_for_wall policy state
+
+let survival_command policy state =
+  match medicine_command policy state with
+  | Some heal -> Some heal
+  | None -> floor_command policy state
 
 let status_or_pause policy state =
   match live_status_setter policy state with
@@ -143,11 +174,20 @@ let foe_statused state =
   | None -> false
 
 (* With the False Swiper gone, a statused foe in the red is worth balls: a
-   paralysed or sleeping foe there catches nearly as well as at 1 HP. *)
-let chip_for_swiper policy state ratio (fs : false_swipe_config) =
-  if is_fainted state fs.slot then
-    if foe_statused state && ratio <= foe_red_zone then None
-    else Some (Pause_for_user "foe above HP target and false swiper fainted")
+   paralysed or sleeping foe there catches nearly as well as at 1 HP. Any
+   other foe above the target pauses: balls at full HP only use them up
+   (battle-catch-testing-3, Groudon's Rest after Venusaur fainted). *)
+let swiper_lost_command policy state =
+  match (policy.false_swiper, state.foe_hp_ratio) with
+  | Some fs, Some ratio
+    when is_fainted state fs.slot
+         && ratio > Catch_phase.hp_threshold policy state
+         && not (foe_statused state && ratio <= foe_red_zone) ->
+      Some (Pause_for_user "foe above HP target and false swiper fainted")
+  | _ -> None
+
+let chip_for_swiper policy state (fs : false_swipe_config) =
+  if is_fainted state fs.slot then None
   else if fs.require_status && needs_status state then
     status_or_pause policy state
   else
@@ -159,12 +199,8 @@ let chip_command policy state =
   match state.foe_hp_ratio with
   | None -> None
   | Some ratio ->
-      let threshold =
-        if state.balls_thrown > 0 then policy.foe_hp_rechip
-        else policy.foe_hp_target
-      in
-      if ratio <= threshold then None
-      else Option.bind policy.false_swiper (chip_for_swiper policy state ratio)
+      if ratio <= Catch_phase.hp_threshold policy state then None
+      else Option.bind policy.false_swiper (chip_for_swiper policy state)
 
 let status_command policy state =
   if policy.reapply_status && needs_status state then
@@ -201,17 +237,31 @@ let limit_command policy state =
 let first_some xs ~default =
   match List.find_map Fun.id xs with Some v -> v | None -> default
 
+(* The steps each phase runs, in priority order. *)
+let phase_steps = function
+  | Catch_phase.Weaken ->
+      [
+        survival_command;
+        setup_command;
+        heavy_chip_command;
+        chip_command;
+        status_command;
+      ]
+  | Status -> [ survival_command; swiper_lost_command; status_command ]
+  | Throw -> [ survival_command; swiper_lost_command ]
+
+(* What the phase does not allow becomes a ball, which every phase does. *)
 let decide policy state =
-  first_some
-    [
-      limit_command policy state;
-      survival_command policy state;
-      setup_command policy state;
-      heavy_chip_command policy state;
-      chip_command policy state;
-      status_command policy state;
-    ]
-    ~default:(ball_command policy state)
+  let phase = Catch_phase.of_state policy state in
+  let cmd =
+    first_some
+      (List.map
+         (fun step -> step policy state)
+         (limit_command :: phase_steps phase))
+      ~default:(ball_command policy state)
+  in
+  if Catch_phase.allows policy state phase cmd then cmd
+  else ball_command policy state
 
 let next_send_in policy ~fainted =
   List.find_opt (fun slot -> not (List.mem slot fainted)) policy.send_in_order

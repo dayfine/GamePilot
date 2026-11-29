@@ -53,6 +53,7 @@ type counters = {
   fallback_status_uses : int;
   fallback_status_misses : int;
   last_status_turn : status_turn;
+  medicines_used : (string * int) list;
 }
 
 let empty_counters =
@@ -65,7 +66,12 @@ let empty_counters =
     fallback_status_uses = 0;
     fallback_status_misses = 0;
     last_status_turn = No_status_turn;
+    medicines_used = [];
   }
+
+let count_use name used =
+  let n = Option.value ~default:0 (List.assoc_opt name used) in
+  (name, n + 1) :: List.remove_assoc name used
 
 let bump_turn s = { s with turns = s.turns + 1 }
 
@@ -85,6 +91,11 @@ let record_command policy state c = function
         { (bump_turn c.summary) with heals = c.summary.heals + 1 }
       in
       { c with summary }
+  | Use_medicine name ->
+      let summary =
+        { (bump_turn c.summary) with heals = c.summary.heals + 1 }
+      in
+      { c with summary; medicines_used = count_use name c.medicines_used }
   | Use_move slot when is_wall_heal policy state slot ->
       let summary =
         { (bump_turn c.summary) with heals = c.summary.heals + 1 }
@@ -127,6 +138,7 @@ let sync_state (state : Catch_state.t) fainted c =
       max state.fallback_status_uses_done c.fallback_status_uses;
     fallback_status_misses =
       max state.fallback_status_misses c.fallback_status_misses;
+    medicines_used = c.medicines_used;
   }
 
 (* A miss when the foe still shows no status after a status move; a landed
@@ -210,10 +222,10 @@ let step ~log steps policy fainted c (ev : (event, string) result) =
   | Ok (Forced_switch { fainted_slot }) ->
       handle_forced_switch ~log steps policy fainted c fainted_slot
 
-let run ?(log = ignore) steps policy =
+let run ?(log = ignore) ?(fainted = []) steps policy =
   let rec loop fainted c =
     match step ~log steps policy fainted c (steps.next_event ()) with
     | Either.Left (fainted, c) -> loop fainted c
     | Either.Right outcome -> outcome
   in
-  loop [] empty_counters
+  loop fainted empty_counters

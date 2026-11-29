@@ -14,6 +14,9 @@ type t = {
       (** X-carousel horizontal steps from primary ball to fallback ball. *)
   policy : Pokemon_catch.Catch_state.policy;
       (** Constructed catch policy including optional tank heavy-chipper. *)
+  start : Battle_catch_start.t;
+      (** The in-battle list's order, the slots already fainted and the
+          medicines held as the catcher starts. *)
 }
 (** Decoded configuration for one [bdsp.battle_catch] run. *)
 

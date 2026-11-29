@@ -20,6 +20,7 @@ type t = {
   status_misses : int;
   fallback_status_uses_done : int;
   fallback_status_misses : int;
+  medicines_used : (string * int) list;
 }
 
 let observed ~turn ~active_slot ~active_hp_ratio ~foe_hp_ratio ~foe_status
@@ -38,6 +39,7 @@ let observed ~turn ~active_slot ~active_hp_ratio ~foe_hp_ratio ~foe_status
     status_misses = 0;
     fallback_status_uses_done = 0;
     fallback_status_misses = 0;
+    medicines_used = [];
   }
 
 type setup_config = {
@@ -65,6 +67,7 @@ type false_swipe_config = {
 }
 
 type wall_config = { slot : int; heal_move_slot : int option; hp_floor : float }
+type medicine = { name : string; count : int }
 
 type policy = {
   status_setter : role_config option;
@@ -82,6 +85,7 @@ type policy = {
   reapply_status : bool;
   max_turns : int;
   send_in_order : int list;
+  medicines : medicine list;
 }
 
 type command =
@@ -89,6 +93,7 @@ type command =
   | Switch_to of int
   | Throw_ball of string
   | Heal_active
+  | Use_medicine of string
   | Pause_for_user of string
 
 let describe_command = function
@@ -96,4 +101,5 @@ let describe_command = function
   | Switch_to slot -> Printf.sprintf "switch to slot %d" slot
   | Throw_ball name -> Printf.sprintf "throw %s" name
   | Heal_active -> "heal active"
+  | Use_medicine name -> "use " ^ name
   | Pause_for_user reason -> Printf.sprintf "pause: %s" reason

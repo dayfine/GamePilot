@@ -12,6 +12,7 @@ type bag_layout = {
   ball_row : int;
   heal_pocket_steps : int;
   heal_row : int;
+  medicines : Medicine_pocket_rows.t;
 }
 
 type timing = {
@@ -28,28 +29,11 @@ type timing = {
 
 type config = {
   picture : Wire.box;
-  initial_active_slot : int;
+  party_rows : int list;
   bag : bag_layout;
   timing : timing;
 }
 
-type party_slots = {
-  status_setter : int;
-  status_move : int;
-  false_swiper : int;
-  false_swipe_move : int;
-  wall : int;
-  wall_heal_move : int option;
-  send_in_order : int list;
-}
-
-let default_ball_name = "Luxury Ball"
-let default_max_balls = 60
-let default_max_turns = 80
-let default_hp_floor = 0.40
-let default_foe_target = 0.15
-let kyogre_rechip = 0.35
-let groudon_rechip = 0.40
 let poll_slice_ms = 500
 let forced_switch_party_open_ms = 2000
 
@@ -88,6 +72,7 @@ type tracker = {
   mutable turns : int;
   mutable balls_thrown : int;
   mutable last_ball : string option;
+  mutable medicines : Medicine_pocket_rows.t;
   cursor : Cursor.t;
 }
 
@@ -203,31 +188,51 @@ let throw_ball ~log cfg tr ~fallback_ball_steps name =
   tr.balls_thrown <- tr.balls_thrown + 1;
   finish_turn t tr
 
+(* The list's rows before the swap, for a reader of the log to lay beside the
+   screen. *)
+let rows_text tr =
+  String.concat "," (List.map string_of_int (Cursor.rows tr.cursor))
+
+let heal_from_row ~log cfg tr ~what row =
+  let t = cfg.timing and slot = Cursor.active_slot tr.cursor in
+  log (Printf.sprintf "BDSP: Bag -> %s on slot %d (row %d)" what slot row);
+  let* () = open_submenu t 2 in
+  move_pockets t cfg.bag.heal_pocket_steps;
+  nav_repeat t Wire.Down row;
+  let* () =
+    Battle_medicine.use ~picture:cfg.picture ~settle_ms:t.menu_settle_ms
+      ~timeout_ms:t.event_timeout_ms (fun () -> tap t Wire.A)
+  in
+  finish_turn t tr
+
+let use_medicine ~log cfg tr name =
+  match Medicine_pocket_rows.row tr.medicines name with
+  | None -> Error ("BDSP: no " ^ name ^ " left in the Medicine pocket")
+  | Some row ->
+      tr.medicines <- Medicine_pocket_rows.use tr.medicines name;
+      heal_from_row ~log cfg tr ~what:name row
+
 let execute_command ~log cfg tr ~fallback_ball_steps = function
   | CS.Use_move move_slot -> use_move ~log cfg tr move_slot
   | CS.Switch_to slot ->
-      let t = cfg.timing in
+      let t = cfg.timing and rows = rows_text tr in
       let* () = open_submenu t 1 in
       let row = Cursor.swap_to tr.cursor slot in
-      log (Printf.sprintf "BDSP: Pokémon -> slot %d (row %d)" slot row);
+      log
+        (Printf.sprintf "BDSP: Pokémon -> slot %d (row %d of %s)" slot row rows);
       select_party_row t row;
       finish_turn t tr
   | CS.Throw_ball name -> throw_ball ~log cfg tr ~fallback_ball_steps name
-  | CS.Heal_active ->
-      let t = cfg.timing and slot = Cursor.active_slot tr.cursor in
-      log (Printf.sprintf "BDSP: Bag -> heal slot %d" slot);
-      let* () = open_submenu t 2 in
-      move_pockets t cfg.bag.heal_pocket_steps;
-      nav_repeat t Wire.Down cfg.bag.heal_row;
-      Result.bind
-        (Battle_medicine.use ~picture:cfg.picture ~settle_ms:t.menu_settle_ms
-           ~timeout_ms:t.event_timeout_ms (fun () -> tap t Wire.A))
-        (fun () -> finish_turn t tr)
+  | CS.Heal_active -> heal_from_row ~log cfg tr ~what:"heal" cfg.bag.heal_row
+  | CS.Use_medicine name -> use_medicine ~log cfg tr name
   | CS.Pause_for_user _ -> Ok ()
 
 let send_in ~log cfg tr slot =
-  let t = cfg.timing and row = Cursor.swap_to tr.cursor slot in
-  log (Printf.sprintf "BDSP: forced switch -> slot %d (row %d)" slot row);
+  let t = cfg.timing and rows = rows_text tr in
+  let row = Cursor.swap_to tr.cursor slot in
+  log
+    (Printf.sprintf "BDSP: forced switch -> slot %d (row %d of %s)" slot row
+       rows);
   P.wait t.menu_settle_ms;
   tap t Wire.A;
   P.wait forced_switch_party_open_ms;
@@ -237,9 +242,7 @@ let send_in ~log cfg tr slot =
 
 let make ?(log = ignore) ?(initial_move_slot = 1) ?(fallback_ball_steps = 0) cfg
     : CR.game_steps =
-  let cursor =
-    Cursor.create ~party_size:6 ~initial_active_slot:cfg.initial_active_slot
-  in
+  let cursor = Cursor.of_rows cfg.party_rows in
   if initial_move_slot <> 1 then Cursor.record_move cursor initial_move_slot;
   let tr =
     {
@@ -247,6 +250,7 @@ let make ?(log = ignore) ?(initial_move_slot = 1) ?(fallback_ball_steps = 0) cfg
       turns = 0;
       balls_thrown = 0;
       last_ball = None;
+      medicines = cfg.bag.medicines;
       cursor;
     }
   in
@@ -255,45 +259,3 @@ let make ?(log = ignore) ?(initial_move_slot = 1) ?(fallback_ball_steps = 0) cfg
     execute = execute_command ~log cfg tr ~fallback_ball_steps;
     send_in = send_in ~log cfg tr;
   }
-
-let build_policy ~ball_name ~max_balls ~max_turns ~foe_hp_rechip ~heavy_chipper
-    (s : party_slots) : CS.policy =
-  let f = default_hp_floor in
-  {
-    status_setter =
-      Some { slot = s.status_setter; move_slot = s.status_move; hp_floor = f };
-    setup = None;
-    heavy_chipper;
-    false_swiper =
-      Some
-        {
-          slot = s.false_swiper;
-          move_slot = s.false_swipe_move;
-          require_status = true;
-          hp_floor = f;
-        };
-    wall =
-      Some { slot = s.wall; heal_move_slot = s.wall_heal_move; hp_floor = f };
-    ball_name;
-    fallback_ball = None;
-    max_balls;
-    foe_hp_target = default_foe_target;
-    foe_hp_rechip;
-    reapply_status = true;
-    max_turns;
-    send_in_order = s.send_in_order;
-    fallback_status_setter = None;
-    status_tries = Some CS.default_status_tries;
-  }
-
-let kyogre_policy ?(ball_name = default_ball_name)
-    ?(max_balls = default_max_balls) ?(max_turns = default_max_turns)
-    ?heavy_chipper slots =
-  build_policy ~ball_name ~max_balls ~max_turns ~foe_hp_rechip:kyogre_rechip
-    ~heavy_chipper slots
-
-let groudon_policy ?(ball_name = default_ball_name)
-    ?(max_balls = default_max_balls) ?(max_turns = default_max_turns)
-    ?heavy_chipper slots =
-  build_policy ~ball_name ~max_balls ~max_turns ~foe_hp_rechip:groudon_rechip
-    ~heavy_chipper slots

@@ -54,6 +54,9 @@ type t = {
       (** As [status_uses_done], for [fallback_status_setter]'s move. *)
   fallback_status_misses : int;
       (** As [status_misses], for [fallback_status_setter]'s move. *)
+  medicines_used : (string * int) list;
+      (** How many of each {!policy.medicines} item were used so far in this
+          battle, by item name; an item not listed was not used. *)
 }
 (** Observed battle state at an action menu. *)
 
@@ -67,7 +70,7 @@ val observed :
   t
 (** The state a game's steps read at an action menu: no fainted slots, and the
     counts {!Pokemon_catch.Catch_runner} keeps itself (setup, wall heals, status
-    uses and misses) at zero for the runner to fill in. *)
+    uses and misses, medicines) at zero for the runner to fill in. *)
 
 type setup_config = {
   slot : int;  (** 1-based party slot that uses the setup move. *)
@@ -125,6 +128,12 @@ type wall_config = {
 (** Configuration for the defensive wall that absorbs hits while throwing balls.
 *)
 
+type medicine = {
+  name : string;  (** The item's name as the game's steps know it. *)
+  count : int;  (** How many the Bag holds when the battle starts. *)
+}
+(** One HP medicine the catcher may use from the Bag. *)
+
 type policy = {
   status_setter : role_config option;
       (** Optional party member that applies a status condition (e.g. Sleep
@@ -171,6 +180,11 @@ type policy = {
   send_in_order : int list;
       (** Ordered 1-based party slots to send in on a forced switch after a
           faint. *)
+  medicines : medicine list;
+      (** HP medicines in the order preferred (e.g. Full Restore, then Max
+          Potion): once the active member is at half HP or below, the first one
+          left heals it, before any switch or the wall's heal move. [[]] keeps
+          the move and {!Heal_active} heals. *)
 }
 (** Complete catching strategy for a target encounter. *)
 
@@ -180,6 +194,8 @@ type command =
   | Switch_to of int  (** Switch to the 1-based party slot. *)
   | Throw_ball of string  (** Throw the named Poké Ball from the Bag. *)
   | Heal_active  (** Use a healing item on the active party member. *)
+  | Use_medicine of string
+      (** Use the named {!medicine} from the Bag on the active member. *)
   | Pause_for_user of string
       (** Stop automation safely and hand control back to the player. *)
 

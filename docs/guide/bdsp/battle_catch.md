@@ -31,6 +31,21 @@ Runs on: the Switch.
   Lead with a Thunder Wave user faster than Latias, so paralysis lands before Reflect Type, and
   give a fallback status user of another type (for example Venusaur's Sleep Powder) for when it
   does not.
+- Party slots in the options are save order, but the in-battle Pokémon list is in battle order:
+  each switch swaps the incoming Pokémon with the one on top. The catcher follows its own
+  switches, but not ones made by hand or by an earlier run in the same battle.
+- Starting it again mid-battle after a switch, open the Pokémon list, read it top to bottom and
+  give that order as `battle_rows` (for example `battle_rows=6,1,3,4,5,2` when Swampert, save
+  slot 6, is out and Venusaur, slot 2, is last), plus `fainted_slots` for any party member
+  already down.
+- Without `battle_rows` the catcher assumes the list as a battle starts, and a switch can bring
+  in the wrong Pokémon (console A, 2026-11-29: Electrode came in for Venusaur and its Discharge
+  knocked out a shiny Latios at 1 HP).
+- To heal with items, give how many Full Restores and Max Potions the Bag holds
+  (`full_restores`, `max_potions`) and their rows in the Medicine pocket (`full_restore_row`,
+  `max_potion_row`, counted from 0 at the top; defaults 5 and 4 fit Potion, Fresh Water, Super
+  Potion, Hyper Potion, Max Potion, Full Restore). The catcher counts them down and knows a
+  used-up item leaves the list. Nothing reads the item names back, so check the rows first.
 - The yellow Paralysis pill has not yet been seen by the catcher on a console: its colour is
   drawn from the badge art. On the first paralysis run, watch that the catcher stops using the
   status move once the pill shows, and save a frame of the paralysed foe for the reader's tests.
@@ -45,6 +60,8 @@ Give each as `--options KEY=VALUE`:
 | `target` | groudon \| kyogre \| latios \| latias \| mewtwo \| generic | default `groudon` | Target encounter label for logs and policy defaults. |
 | `ball` | luxury \| ultra \| timer \| dusk \| premier \| master | default `luxury` | Poké Ball type to throw. |
 | `lead_slot` | 1 to 6 | default `1` | 1-based party slot sent out at battle start. |
+| `battle_rows` | text | optional | For a catcher started mid-battle after switches: the party slots the in-battle Pokemon list shows, top to bottom, e.g. 6,1,3,4,5,2 (the first is on the field; overrides lead_slot). |
+| `fainted_slots` | text | optional | For a catcher started mid-battle: party slots already fainted, e.g. 2 or 2,5. |
 | `status_slot` | 0 to 6 | default `1` | 1-based party slot of the Sleep or Paralysis move's user (0 disables status). |
 | `status_move` | 1 to 4 | default `3` | 1-based move slot of the status move (e.g. Sleep Powder, Stun Spore). |
 | `fallback_status_slot` | 0 to 6 | default `0` | Optional 1-based party slot of a fallback status move's user, tried once the first status move is given up (0 disables). |
@@ -59,7 +76,7 @@ Give each as `--options KEY=VALUE`:
 | `chipper_move` | 1 to 4 | default `1` | 1-based move slot of the heavy-chipper's safe neutral attack. |
 | `chipper_floor_pct` | 15 to 80 | default `30` | Stop heavy-chipping once foe HP is at or below this percent. |
 | `wall_slot` | 0 to 6 | default `6` | Optional 1-based party slot of defensive wall (0 disables). |
-| `wall_heal_move` | 0 to 4 | default `0` | Optional 1-based move slot of wall recovery move (0 uses Bag heal). |
+| `wall_heal_move` | 0 to 4 | default `0` | Optional 1-based move slot of wall recovery move (0 uses Bag heal); not used while a Full Restore or Max Potion is left. |
 | `max_balls` | 1 to 99 | default `60` | Pause after throwing this many balls. |
 | `max_turns` | 10 to 200 | default `80` | Pause after this many turns to guard against Struggle. |
 | `ball_pocket_steps` | -5 to 5 | default `0` | Horizontal pocket steps from initial battle Bag pocket to Poké Balls. |
@@ -69,6 +86,10 @@ Give each as `--options KEY=VALUE`:
 | `fallback_ball_steps` | -20 to 20 | default `-6` | Horizontal steps in the X-button Poké Ball carousel from ball to fallback_ball. |
 | `heal_pocket_steps` | -5 to 5 | default `0` | Horizontal pocket steps from initial battle Bag pocket to Medicine. |
 | `heal_row` | 0 to 20 | default `0` | 0-based row of the healing item in the Medicine pocket. |
+| `full_restores` | 0 to 99 | default `0` | Full Restores in the Bag: at half HP or less, the active Pokemon takes one before a Max Potion (0: none). |
+| `full_restore_row` | 0 to 20 | default `5` | 0-based row of Full Restore in the Medicine pocket. |
+| `max_potions` | 0 to 99 | default `0` | Max Potions in the Bag, used at half HP or less once the Full Restores are gone (0: none). |
+| `max_potion_row` | 0 to 20 | default `4` | 0-based row of Max Potion in the Medicine pocket. |
 <!-- /generated -->
 
 ## Running it
@@ -133,6 +154,15 @@ cd src && opam exec -- dune exec -- gamepilot run bdsp.battle_catch \
 <!-- plans: 6ef8376e118a -->
 <!-- /generated -->
 
+Each turn the catcher reads which phase the battle is in, from the foe's HP and status, so a
+catcher started mid-battle lands in the right one:
+
+- **Weaken:** the foe is above the HP target and a False Swiper or heavy chipper can still bring
+  it down. Setup, chipping, False Swipe and status moves are allowed.
+- **Status:** the foe is low but shows no status. Only status moves (and heals and balls).
+- **Throw:** the foe is low and statused. Only balls, heals and switches: no attack, False
+  Swipe, setup or status move, whoever is out.
+
 1. **Status first:** Uses the configured `status_slot` / `status_move` whenever the foe shows no
    status pill (neither Sleep's blue nor Paralysis's yellow), and `fallback_status_slot` /
    `fallback_status_move` once the first is given up after `status_tries` turns without a status.
@@ -147,6 +177,12 @@ cd src && opam exec -- dune exec -- gamepilot run bdsp.battle_catch \
    re-chipping if it heals (e.g. Rest / Aqua Ring). A foe asleep from its own Rest counts as
    statused.
    When using medicine, the catcher waits for the recipient prompt before confirming.
+5. **Heals:** At half HP or less, the Pokémon out takes a Full Restore, or a Max Potion once
+   those are gone (as the fork's FRLG AutoStory heals in a hard fight). While either is left
+   the wall does not use `wall_heal_move`; after that it does.
+6. **Faints:** When our Pokémon faints, the next in line that has not fainted comes in (the
+   wall, the status user, the fallback status user, the False Swiper, the chipper, then the rest)
+   and the plan goes on with what is left.
 
 The catcher reads both HP bars only once they have held still for 0.3 s with the menu up: the
 plates slide in over the field as the menu appears, and a bar read mid-slide is wrong.
@@ -154,8 +190,11 @@ plates slide in over the field as the menu appears, and a bar read mid-slide is 
 The catcher reads the highlighted battle command before opening Fight, Pokémon, or Bag.
 If it cannot verify the intended row, it pauses without confirming a command.
 Inside those menus it still counts presses: the move row, the party row, the Bag
-pocket and `heal_row`, and the ball carousel are not read back, so a wrong
-`heal_row` uses whichever item sits there.
+pocket and `heal_row` (or a medicine's row), and the ball carousel are not read back, so a
+wrong row uses whichever item sits there.
+
+The Bag is assumed to open at the top of the pocket each time; a mid-battle heal has not yet run
+on the console.
 
 ## When it stops
 
