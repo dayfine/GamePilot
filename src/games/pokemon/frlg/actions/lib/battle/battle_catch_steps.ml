@@ -243,7 +243,7 @@ let build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot ~spore_move
     foe_hp_target = default_foe_hp_target;
     foe_hp_rechip = default_foe_hp_rechip;
     reapply_status = true;
-    status_setter2 = None;
+    fallback_status_setter = None;
     status_tries = None;
     max_turns;
     send_in_order;
@@ -292,6 +292,6 @@ let spore_ball_policy ?(ball_name = default_ball_name)
     reapply_status = true;
     max_turns;
     send_in_order = default_phase1_slots.send_in_order;
-    status_setter2 = None;
+    fallback_status_setter = None;
     status_tries = None;
   }

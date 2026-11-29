@@ -14,15 +14,16 @@
       [foe_hp_target] before the first ball and [foe_hp_rechip] after, so
       healing moves like Aqua Ring or Rest trigger re-chipping cleanly.
     + Status maintenance when [reapply_status] is enabled, [foe_status] is
-      [Some Healthy], and the [status_setter] is not fainted.
+      [Some Healthy], and [status_setter] or [fallback_status_setter] is still
+      in use (not fainted, out of PP or given up; see below).
+    + Ball throw (retreating a fragile [require_status] False Swiper to a
+      healthy wall first when one is configured).
 
-    Status comes from [status_setter], or from [status_setter2] once the first
-    is fainted, out of PP or has left the foe without a status for
+    Status comes from [status_setter], or from [fallback_status_setter] once the
+    first is fainted, out of PP or has left the foe without a status for
     [status_tries] turns in a row. When every configured status move was given
     up that way, a turn that needs status pauses with "status move has no effect
     on the foe" instead of trying again.
-    + Ball throw (retreating a fragile [require_status] False Swiper to a
-      healthy wall first when one is configured).
 
     {!decide} never emits {!Catch_state.Switch_to} for a slot in
     [state.fainted]. *)

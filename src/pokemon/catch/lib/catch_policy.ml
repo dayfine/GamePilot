@@ -15,7 +15,8 @@ let active_hp_floor policy active_slot =
     | Some _ | None -> None
   in
   match
-    List.find_map setter_on [ policy.status_setter; policy.status_setter2 ]
+    List.find_map setter_on
+      [ policy.status_setter; policy.fallback_status_setter ]
   with
   | Some floor -> floor
   | None -> other_hp_floor policy active_slot
@@ -43,7 +44,9 @@ let status_setters policy state =
       Option.map (fun (ss : role_config) -> (ss, uses, misses)) setter)
     [
       (policy.status_setter, state.status_uses_done, state.status_misses);
-      (policy.status_setter2, state.status2_uses_done, state.status2_misses);
+      ( policy.fallback_status_setter,
+        state.fallback_status_uses_done,
+        state.fallback_status_misses );
     ]
 
 let live_status_setter policy state =

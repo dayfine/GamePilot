@@ -21,14 +21,15 @@ Runs on: the Switch.
   Wave does not affect Ground types such as Groudon.
 - A status move that leaves the foe without a status twice in a row is given up (`status_tries`,
   default 2): a miss is luck, but two usually mean the foe cannot be affected. The catcher then
-  uses a second status user if you give one (`status2_slot` / `status2_move`, 0 = none), and
-  otherwise pauses with "status move has no effect on the foe" instead of burning turns and PP.
+  uses a fallback status user if you give one (`fallback_status_slot` / `fallback_status_move`,
+  0 = none), and otherwise pauses with "status move has no effect on the foe" instead of burning
+  turns and PP.
 - A status move that hits counts its misses from zero again. With an inaccurate move (Sleep
   Powder hits three times in four), raise `status_tries` if you would rather retry than pause.
 - Latias (and anything else with Reflect Type) copies the type of our active Pokémon. Once it is
   Electric, Thunder Wave no longer affects it; once it is Grass, Sleep Powder and Stun Spore fail.
   Lead with a Thunder Wave user faster than Latias, so paralysis lands before Reflect Type, and
-  give a second status user of another type (for example Venusaur's Sleep Powder) for when it
+  give a fallback status user of another type (for example Venusaur's Sleep Powder) for when it
   does not.
 - The yellow Paralysis pill has not yet been seen by the catcher on a console: its colour is
   drawn from the badge art. On the first paralysis run, watch that the catcher stops using the
@@ -46,8 +47,8 @@ Give each as `--options KEY=VALUE`:
 | `lead_slot` | 1 to 6 | default `1` | 1-based party slot sent out at battle start. |
 | `status_slot` | 0 to 6 | default `1` | 1-based party slot of the Sleep or Paralysis move's user (0 disables status). |
 | `status_move` | 1 to 4 | default `3` | 1-based move slot of the status move (e.g. Sleep Powder, Stun Spore). |
-| `status2_slot` | 0 to 6 | default `0` | Optional 1-based party slot of a second status move's user, tried once the first status move is given up (0 disables). |
-| `status2_move` | 1 to 4 | default `3` | 1-based move slot of the second status move. |
+| `fallback_status_slot` | 0 to 6 | default `0` | Optional 1-based party slot of a fallback status move's user, tried once the first status move is given up (0 disables). |
+| `fallback_status_move` | 1 to 4 | default `3` | 1-based move slot of the fallback status move. |
 | `status_tries` | 1 to 15 | default `2` | Status turns in a row that may leave the foe without a status before that status move is given up (for the second one, or a pause). |
 | `false_swipe_slot` | 0 to 6 | default `1` | 1-based party slot of False Swipe user (0 disables). |
 | `false_swipe_move` | 1 to 4 | default `2` | 1-based move slot of False Swipe. |
@@ -108,7 +109,7 @@ cd src && opam exec -- dune exec -- gamepilot run bdsp.battle_catch \
   --options wall_slot=2 --options wall_heal_move=1
 ```
 
-Example against Latias, with Venusaur's Sleep Powder (slot 2, move 3) as the second status move
+Example against Latias, with Venusaur's Sleep Powder (slot 2, move 3) as the fallback status move
 for when Reflect Type has made Latias Electric:
 
 ```sh
@@ -117,7 +118,7 @@ cd src && opam exec -- dune exec -- gamepilot run bdsp.battle_catch \
   --backend switch --serial /dev/cu.usbmodem... --capture 0 \
   --options target=latias --options ball=luxury --options lead_slot=1 \
   --options status_slot=1 --options status_move=2 \
-  --options status2_slot=2 --options status2_move=3 \
+  --options fallback_status_slot=2 --options fallback_status_move=3 \
   --options false_swipe_slot=2 --options false_swipe_move=2 \
   --options wall_slot=2 --options wall_heal_move=1
 ```
@@ -133,8 +134,8 @@ cd src && opam exec -- dune exec -- gamepilot run bdsp.battle_catch \
 <!-- /generated -->
 
 1. **Status first:** Uses the configured `status_slot` / `status_move` whenever the foe shows no
-   status pill (neither Sleep's blue nor Paralysis's yellow), and `status2_slot` /
-   `status2_move` once the first is given up after `status_tries` turns without a status.
+   status pill (neither Sleep's blue nor Paralysis's yellow), and `fallback_status_slot` /
+   `fallback_status_move` once the first is given up after `status_tries` turns without a status.
 2. **Optional heavy chip (down to `chipper_floor_pct`):** Switches to `chipper_slot` and uses
    `chipper_move` while foe HP is above `chipper_floor_pct` (default 30%), stopping well above KO
    range.

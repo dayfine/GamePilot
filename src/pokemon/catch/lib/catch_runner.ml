@@ -42,7 +42,7 @@ let uses_setter (setter : Catch_state.role_config option)
 
 (* Which status move, if any, the last action-menu command used: the next
    action menu tells whether it left the foe statused. *)
-type status_turn = No_status_turn | First_status_turn | Second_status_turn
+type status_turn = No_status_turn | Main_status_turn | Fallback_status_turn
 
 type counters = {
   summary : summary;
@@ -50,8 +50,8 @@ type counters = {
   wall_move_heals : int;
   status_uses : int;
   status_misses : int;
-  status2_uses : int;
-  status2_misses : int;
+  fallback_status_uses : int;
+  fallback_status_misses : int;
   last_status_turn : status_turn;
 }
 
@@ -62,8 +62,8 @@ let empty_counters =
     wall_move_heals = 0;
     status_uses = 0;
     status_misses = 0;
-    status2_uses = 0;
-    status2_misses = 0;
+    fallback_status_uses = 0;
+    fallback_status_misses = 0;
     last_status_turn = No_status_turn;
   }
 
@@ -97,14 +97,14 @@ let record_command policy state c = function
         c with
         summary = bump_turn c.summary;
         status_uses = c.status_uses + 1;
-        last_status_turn = First_status_turn;
+        last_status_turn = Main_status_turn;
       }
-  | Use_move slot when uses_setter policy.status_setter2 state slot ->
+  | Use_move slot when uses_setter policy.fallback_status_setter state slot ->
       {
         c with
         summary = bump_turn c.summary;
-        status2_uses = c.status2_uses + 1;
-        last_status_turn = Second_status_turn;
+        fallback_status_uses = c.fallback_status_uses + 1;
+        last_status_turn = Fallback_status_turn;
       }
   | Use_move _ | Pause_for_user _ -> { c with summary = bump_turn c.summary }
 
@@ -123,8 +123,10 @@ let sync_state (state : Catch_state.t) fainted c =
     wall_move_heals_done = max state.wall_move_heals_done c.wall_move_heals;
     status_uses_done = max state.status_uses_done c.status_uses;
     status_misses = max state.status_misses c.status_misses;
-    status2_uses_done = max state.status2_uses_done c.status2_uses;
-    status2_misses = max state.status2_misses c.status2_misses;
+    fallback_status_uses_done =
+      max state.fallback_status_uses_done c.fallback_status_uses;
+    fallback_status_misses =
+      max state.fallback_status_misses c.fallback_status_misses;
   }
 
 (* A miss when the foe still shows no status after a status move; a landed
@@ -143,14 +145,16 @@ let score_status_turn ~log c (state : Catch_state.t) =
   in
   match (c.last_status_turn, state.foe_status) with
   | No_status_turn, _ | _, None -> c'
-  | First_status_turn, Some status ->
+  | Main_status_turn, Some status ->
       let status_misses = next_misses c.status_misses status in
       log_miss status_misses;
       { c' with status_misses }
-  | Second_status_turn, Some status ->
-      let status2_misses = next_misses c.status2_misses status in
-      log_miss status2_misses;
-      { c' with status2_misses }
+  | Fallback_status_turn, Some status ->
+      let fallback_status_misses =
+        next_misses c.fallback_status_misses status
+      in
+      log_miss fallback_status_misses;
+      { c' with fallback_status_misses }
 
 let handle_action_menu ~log steps policy fainted c state =
   let c = score_status_turn ~log c state in

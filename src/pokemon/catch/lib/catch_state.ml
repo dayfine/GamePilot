@@ -18,8 +18,8 @@ type t = {
   wall_move_heals_done : int;
   status_uses_done : int;
   status_misses : int;
-  status2_uses_done : int;
-  status2_misses : int;
+  fallback_status_uses_done : int;
+  fallback_status_misses : int;
 }
 
 let observed ~turn ~active_slot ~active_hp_ratio ~foe_hp_ratio ~foe_status
@@ -36,8 +36,8 @@ let observed ~turn ~active_slot ~active_hp_ratio ~foe_hp_ratio ~foe_status
     wall_move_heals_done = 0;
     status_uses_done = 0;
     status_misses = 0;
-    status2_uses_done = 0;
-    status2_misses = 0;
+    fallback_status_uses_done = 0;
+    fallback_status_misses = 0;
   }
 
 type setup_config = {
@@ -68,7 +68,7 @@ type wall_config = { slot : int; heal_move_slot : int option; hp_floor : float }
 
 type policy = {
   status_setter : role_config option;
-  status_setter2 : role_config option;
+  fallback_status_setter : role_config option;
   status_tries : int option;
   setup : setup_config option;
   heavy_chipper : heavy_chipper_config option;

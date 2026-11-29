@@ -82,7 +82,7 @@ let kyogre_policy : Catch_state.policy =
     foe_hp_target = 0.15;
     foe_hp_rechip = 0.35;
     reapply_status = true;
-    status_setter2 = None;
+    fallback_status_setter = None;
     status_tries = Some Catch_state.default_status_tries;
     max_turns = 80;
     send_in_order = [ 3; 2; 5 ];
@@ -102,7 +102,7 @@ let groudon_policy : Catch_state.policy =
     foe_hp_target = 0.15;
     foe_hp_rechip = 0.40;
     reapply_status = true;
-    status_setter2 = None;
+    fallback_status_setter = None;
     status_tries = Some Catch_state.default_status_tries;
     max_turns = 60;
     send_in_order = [ 6; 2; 5 ];
@@ -121,7 +121,7 @@ let dex_policy : Catch_state.policy =
     foe_hp_target = 0.15;
     foe_hp_rechip = 0.35;
     reapply_status = false;
-    status_setter2 = None;
+    fallback_status_setter = None;
     status_tries = Some Catch_state.default_status_tries;
     max_turns = 30;
     send_in_order = [ 2; 3 ];
@@ -141,8 +141,8 @@ let menu ?(fainted = []) ~active_slot ~active_hp ~foe_hp ~foe_status () =
       wall_move_heals_done = 0;
       status_uses_done = 0;
       status_misses = 0;
-      status2_uses_done = 0;
-      status2_misses = 0;
+      fallback_status_uses_done = 0;
+      fallback_status_misses = 0;
     }
 
 let full_menu ~active_slot ~active_hp ~foe_hp ~foe_status =
@@ -415,7 +415,7 @@ let test_lead_tank_chip_then_false_swipe_and_balls _ =
       foe_hp_target = 0.15;
       foe_hp_rechip = 0.35;
       reapply_status = true;
-      status_setter2 = None;
+      fallback_status_setter = None;
       status_tries = Some Catch_state.default_status_tries;
       max_turns = 60;
       send_in_order = [ 6; 1; 5 ];
@@ -482,7 +482,7 @@ let test_regression_fainted_swiper_and_status_pp _ =
       foe_hp_target = 0.15;
       foe_hp_rechip = 0.35;
       reapply_status = true;
-      status_setter2 = None;
+      fallback_status_setter = None;
       status_tries = Some Catch_state.default_status_tries;
       max_turns = 80;
       send_in_order = [ 1; 2; 3 ];
@@ -521,8 +521,8 @@ let test_regression_fainted_swiper_and_status_pp _ =
       wall_move_heals_done = 5;
       status_uses_done = 15;
       status_misses = 0;
-      status2_uses_done = 0;
-      status2_misses = 0;
+      fallback_status_uses_done = 0;
+      fallback_status_misses = 0;
     }
   in
   assert_that
@@ -594,8 +594,8 @@ let test_paralysis_counts_as_status _ =
       wall_move_heals_done = 0;
       status_uses_done = 1;
       status_misses = 0;
-      status2_uses_done = 0;
-      status2_misses = 0;
+      fallback_status_uses_done = 0;
+      fallback_status_misses = 0;
     }
   in
   assert_that
@@ -606,7 +606,7 @@ let test_paralysis_counts_as_status _ =
 (* Console A, 2026-11-29 (battle-catch-testing-2 to -4): Latias's Reflect
    Type copied Electrode's Electric type, so Thunder Wave had no effect and
    the catcher used it for 15 turns. Two status turns in a row that leave the
-   foe without a status give that move up: with a second status user it
+   foe without a status give that move up: with a fallback status user it
    comes next, and once both are given up the catcher pauses. *)
 let reflect_type_policy : Catch_state.policy =
   {
@@ -649,7 +649,7 @@ let test_immune_foe_second_status _ =
   let policy =
     {
       reflect_type_policy with
-      status_setter2 = Some { slot = 2; move_slot = 3; hp_floor = 0.35 };
+      fallback_status_setter = Some { slot = 2; move_slot = 3; hp_floor = 0.35 };
     }
   in
   let events =

@@ -1,6 +1,9 @@
 module CS = Pokemon_catch.Catch_state
 module BCS = Bdsp_actions.Battle_catch_steps
 
+let lim = Battle_catch_ranges.lim
+let int_opt = Battle_catch_ranges.int_opt
+
 type t = {
   target : string;
   lead_slot : int;
@@ -8,26 +11,6 @@ type t = {
   fallback_ball_steps : int;
   policy : CS.policy;
 }
-
-(* Option ranges and defaults, as the registry declares them. *)
-module Lim = struct
-  let max_slot = 6
-  let max_move = 4
-  let floor_min_pct = 15
-  let floor_max_pct = 80
-  let default_floor_pct = 30
-  let default_max_balls = 60
-  let max_balls = 99
-  let min_turns = 10
-  let default_max_turns = 80
-  let max_turns = 200
-  let pocket_bound = 5
-  let max_row = 20
-  let default_status_move = 3
-  let max_status_tries = 15
-  let default_fs_move = 2
-  let default_wall_slot = 6
-end
 
 let status_hp = 0.55
 let chipper_hp = 0.45
@@ -46,12 +29,6 @@ let ball_display_name = function
   | "master" -> Ok "Master Ball"
   | other -> Error (Printf.sprintf "unknown ball %S" other)
 
-let int_opt ~key ~default ~min ~max opts =
-  let v = Option.value ~default (Run_options.int opts key) in
-  if v < min || v > max then
-    Error (Printf.sprintf "%s=%d out of range [%d..%d]" key v min max)
-  else Ok v
-
 let dedup_slots slots =
   let rec loop seen acc = function
     | [] -> List.rev acc
@@ -67,8 +44,8 @@ type raw_slots = {
   lead_slot : int;
   status_slot : int;
   status_move : int;
-  status2_slot : int;
-  status2_move : int;
+  fallback_status_slot : int;
+  fallback_status_move : int;
   false_swipe_slot : int;
   false_swipe_move : int;
   setup_slot : int;
@@ -81,44 +58,47 @@ type raw_slots = {
   wall_heal_move : int;
 }
 
+let party_slot_opt opts key default =
+  int_opt ~key ~default ~min:0 ~max:lim.max_slot opts
+
+let move_slot_opt opts key default =
+  int_opt ~key ~default ~min:1 ~max:lim.max_move opts
+
 let parse_slots opts =
-  let slot_opt key default =
-    int_opt ~key ~default ~min:0 ~max:Lim.max_slot opts
-  in
-  let move_opt key default =
-    int_opt ~key ~default ~min:1 ~max:Lim.max_move opts
-  in
+  let slot_opt = party_slot_opt opts and move_opt = move_slot_opt opts in
   let* lead_slot =
-    int_opt ~key:"lead_slot" ~default:1 ~min:1 ~max:Lim.max_slot opts
+    int_opt ~key:"lead_slot" ~default:1 ~min:1 ~max:lim.max_slot opts
   in
   let* status_slot = slot_opt "status_slot" 1 in
-  let* status_move = move_opt "status_move" Lim.default_status_move in
-  let* status2_slot = slot_opt "status2_slot" 0 in
-  let* status2_move = move_opt "status2_move" Lim.default_status_move in
+  let* status_move = move_opt "status_move" lim.default_status_move in
+  let* fallback_status_slot = slot_opt "fallback_status_slot" 0 in
+  let* fallback_status_move =
+    move_opt "fallback_status_move" lim.default_status_move
+  in
   let* false_swipe_slot = slot_opt "false_swipe_slot" 1 in
-  let* false_swipe_move = move_opt "false_swipe_move" Lim.default_fs_move in
+  let* false_swipe_move = move_opt "false_swipe_move" lim.default_fs_move in
   let* setup_slot = slot_opt "setup_slot" 0 in
-  let* setup_move = move_opt "setup_move" Lim.max_move in
+  let* setup_move = move_opt "setup_move" lim.max_move in
   let* setup_uses =
-    int_opt ~key:"setup_uses" ~default:2 ~min:1 ~max:Lim.max_slot opts
+    int_opt ~key:"setup_uses" ~default:2 ~min:1 ~max:lim.max_slot opts
   in
   let* chipper_slot = slot_opt "chipper_slot" 0 in
   let* chipper_move = move_opt "chipper_move" 1 in
   let* chipper_floor_pct =
-    int_opt ~key:"chipper_floor_pct" ~default:Lim.default_floor_pct
-      ~min:Lim.floor_min_pct ~max:Lim.floor_max_pct opts
+    int_opt ~key:"chipper_floor_pct" ~default:lim.default_floor_pct
+      ~min:lim.floor_min_pct ~max:lim.floor_max_pct opts
   in
-  let* wall_slot = slot_opt "wall_slot" Lim.default_wall_slot in
+  let* wall_slot = slot_opt "wall_slot" lim.default_wall_slot in
   let* wall_heal_move =
-    int_opt ~key:"wall_heal_move" ~default:0 ~min:0 ~max:Lim.max_move opts
+    int_opt ~key:"wall_heal_move" ~default:0 ~min:0 ~max:lim.max_move opts
   in
   Ok
     {
       lead_slot;
       status_slot;
       status_move;
-      status2_slot;
-      status2_move;
+      fallback_status_slot;
+      fallback_status_move;
       false_swipe_slot;
       false_swipe_move;
       setup_slot;
@@ -133,19 +113,19 @@ let parse_slots opts =
 
 let parse_bag opts =
   let* ball_pocket_steps =
-    int_opt ~key:"ball_pocket_steps" ~default:0 ~min:(-Lim.pocket_bound)
-      ~max:Lim.pocket_bound opts
+    int_opt ~key:"ball_pocket_steps" ~default:0 ~min:(-lim.pocket_bound)
+      ~max:lim.pocket_bound opts
   in
   let* ball_row =
-    int_opt ~key:"ball_row" ~default:(-1) ~min:(-Lim.max_row) ~max:Lim.max_row
+    int_opt ~key:"ball_row" ~default:(-1) ~min:(-lim.max_row) ~max:lim.max_row
       opts
   in
   let* heal_pocket_steps =
-    int_opt ~key:"heal_pocket_steps" ~default:0 ~min:(-Lim.pocket_bound)
-      ~max:Lim.pocket_bound opts
+    int_opt ~key:"heal_pocket_steps" ~default:0 ~min:(-lim.pocket_bound)
+      ~max:lim.pocket_bound opts
   in
   let* heal_row =
-    int_opt ~key:"heal_row" ~default:0 ~min:0 ~max:Lim.max_row opts
+    int_opt ~key:"heal_row" ~default:0 ~min:0 ~max:lim.max_row opts
   in
   Ok { BCS.ball_pocket_steps; ball_row; heal_pocket_steps; heal_row }
 
@@ -153,7 +133,7 @@ let make_status_setter ~slot ~move =
   if slot = 0 then None
   else Some { CS.slot; move_slot = move; hp_floor = status_hp }
 
-let has_status s = s.status_slot > 0 || s.status2_slot > 0
+let has_status s = s.status_slot > 0 || s.fallback_status_slot > 0
 
 let make_setup s =
   if s.setup_slot = 0 then None
@@ -200,13 +180,13 @@ let make_wall s =
 
 let build_policy ~ball_name ~fallback_ball ~max_balls ~max_turns ~status_tries s
     : CS.policy =
-  let all_slots = List.init Lim.max_slot (fun i -> i + 1) in
+  let all_slots = List.init lim.max_slot (fun i -> i + 1) in
   let send_in_order =
     dedup_slots
       ([
          s.wall_slot;
          s.status_slot;
-         s.status2_slot;
+         s.fallback_status_slot;
          s.false_swipe_slot;
          s.chipper_slot;
        ]
@@ -215,8 +195,9 @@ let build_policy ~ball_name ~fallback_ball ~max_balls ~max_turns ~status_tries s
   {
     CS.status_setter =
       make_status_setter ~slot:s.status_slot ~move:s.status_move;
-    status_setter2 =
-      make_status_setter ~slot:s.status2_slot ~move:s.status2_move;
+    fallback_status_setter =
+      make_status_setter ~slot:s.fallback_status_slot
+        ~move:s.fallback_status_move;
     status_tries = Some status_tries;
     setup = make_setup s;
     heavy_chipper = make_heavy_chipper s;
@@ -241,14 +222,14 @@ let parse_fallback opts =
   in
   let* steps =
     int_opt ~key:"fallback_ball_steps" ~default:default_fallback_steps
-      ~min:(-Lim.max_row) ~max:Lim.max_row opts
+      ~min:(-lim.max_row) ~max:lim.max_row opts
   in
   if key = "none" then Ok (None, steps)
   else
     let* name = ball_display_name key in
     let* turn =
       int_opt ~key:"fallback_turn" ~default:default_fallback_turn ~min:1
-        ~max:Lim.max_turns opts
+        ~max:lim.max_turns opts
     in
     Ok (Some (turn, name), steps)
 
@@ -263,16 +244,16 @@ let of_run_options opts =
 
   let* fallback_ball, fallback_ball_steps = parse_fallback opts in
   let* max_balls =
-    int_opt ~key:"max_balls" ~default:Lim.default_max_balls ~min:1
-      ~max:Lim.max_balls opts
+    int_opt ~key:"max_balls" ~default:lim.default_max_balls ~min:1
+      ~max:lim.max_balls opts
   in
   let* max_turns =
-    int_opt ~key:"max_turns" ~default:Lim.default_max_turns ~min:Lim.min_turns
-      ~max:Lim.max_turns opts
+    int_opt ~key:"max_turns" ~default:lim.default_max_turns ~min:lim.min_turns
+      ~max:lim.max_turns opts
   in
   let* status_tries =
     int_opt ~key:"status_tries" ~default:CS.default_status_tries ~min:1
-      ~max:Lim.max_status_tries opts
+      ~max:lim.max_status_tries opts
   in
   let* slots = parse_slots opts in
   let* bag = parse_bag opts in
