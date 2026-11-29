@@ -395,7 +395,8 @@ let test_watch_counters_and_countdown () =
       trigger_encounter =
         (fun ~on_phase cfg anchor ->
           on_phase ~phase:"Waiting (adv=780)" ~target
-            ~countdown:{ remaining_ms = 60_000; until_ms }
+            ~countdowns:
+              [ { label = "Encounter"; remaining_ms = 60_000; until_ms } ]
             ();
           on_phase ~phase:"Final 1PK re-anchor" ~target ();
           on_phase ~phase:"Triggering" ~target ();
@@ -411,7 +412,7 @@ let test_watch_counters_and_countdown () =
   in
   let countdown_of items =
     items
-    |> List.find_opt (fun (c : Wire.Watch.counter) -> c.label = "Countdown")
+    |> List.find_opt (fun (c : Wire.Watch.counter) -> c.label = "Encounter")
     |> Option.map (fun (c : Wire.Watch.counter) -> (c.value, c.until_ms))
   in
   check_eq "emitted phases in order"
