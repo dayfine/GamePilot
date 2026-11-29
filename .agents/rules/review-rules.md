@@ -595,7 +595,9 @@ A new or reworked unit test is an OUnit2 suite asserting with `Matchers` (`asser
 matcher from `ppx_test_matcher`: the test re-declares the type
 (`type box = Wire.box = { ... } [@@deriving test_matcher]`) and calls `match_box`, passing `__`
 for a field it ignores on purpose, so a field added to the record breaks the test until it says
-what it expects. The packages are test-only (`lint_dune.sh` refuses them in a `lib/dune`).
+what it expects. Pass `equal_to ~printer` where the value prints cheaply (strings, ints, bools,
+or a printer the library already has), so a failure shows the expected and the actual value. The
+packages are test-only (`lint_dune.sh` refuses them in a `lib/dune`).
 
 - Why: the user filed the adoption as https://github.com/dayfine/GamePilot/issues/339: hand-rolled
   helpers encourage field-by-field assertions and give minimal failure diagnostics. Complements R28.
