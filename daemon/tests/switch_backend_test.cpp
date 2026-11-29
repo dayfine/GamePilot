@@ -120,10 +120,12 @@ void check_live_schedule() {
 
   const auto first = schedule.take_due(1000);
   CHECK(first.size() == 1 && first[0].keys == kA && first[0].ms == 100);
+  CHECK(first.size() == 1 && first[0].batch_start == "b1");
   const auto next = schedule.take_due(1349);
   CHECK(next.size() == 2);
   CHECK(next[0].start_ms == 1100 && next[0].keys == 0 && next[0].ms == 50);
   CHECK(next[1].start_ms == 1150 && next[1].ms == 200);
+  CHECK(!next[0].batch_start && !next[1].batch_start);
   CHECK(schedule.take_finished(1349).empty());
   const auto ended = schedule.take_finished(1350);
   CHECK(ended.size() == 1 && ended[0].batch_id == "b1");

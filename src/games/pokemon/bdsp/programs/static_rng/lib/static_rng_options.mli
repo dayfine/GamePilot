@@ -2,8 +2,8 @@
     program.
 
     GamePilot's own option decoder over {!Run_options}, mapping CLI keys
-    ([target], [shiny], [delay_ms], [max_attempts], [seed_timeout_s]) into typed
-    parameters for {!Static_rng_workflow}. *)
+    ([target], [shiny], [delay_ms], [max_attempts], [seed_timeout_s], [start])
+    into typed parameters for {!Static_rng_workflow}. *)
 
 (** Which shiny class a target advance must satisfy. *)
 type shiny_filter =
@@ -20,11 +20,14 @@ type t = {
   delay_ms : int;
       (** Calibration offset in ms added to the timed confirm press (default
           200). *)
+  advance_offset : int;
+      (** Signed correction to advances consumed after confirm. *)
   max_attempts : int;
       (** Maximum soft-reset attempts before stopping (default 20). *)
   seed_timeout_s : int;
       (** Maximum seconds to wait for [0PK] seed recovery per attempt (default
           600). *)
+  reload_save : bool;  (** Reload the last save before the first attempt. *)
 }
 (** Decoded and validated configuration for one [bdsp.static_rng] run. *)
 

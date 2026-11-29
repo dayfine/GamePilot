@@ -277,18 +277,24 @@ let test_end_to_end_legendary ~target_id ~base_state ~start_advance ~true_period
         (target_id ^ " renewed lease during wait")
         (trig_stats.renew_lease_calls >= 2);
       match trig_stats.actions with
-      | [ Submitted open_cmds; Submitted_at (t_ms, confirm_cmds) ] ->
+      | [ Submitted_at (open_ms, open_cmds); Submitted_at (t_ms, confirm_cmds) ]
+        ->
           assert_true
             (target_id ^ " opened cry dialog with A")
             (is_press_a open_cmds);
+          assert_float_near
+            (target_id ^ " submit_at exact open_t_ms")
+            ~eps:1e-6 ~got:open_ms ~want:expected_plan.open_t_ms;
           assert_true
             (target_id ^ " confirmed encounter with A")
             (is_press_a confirm_cmds);
           assert_float_near
             (target_id ^ " submit_at exact confirm_t_ms")
             ~eps:1e-6 ~got:t_ms ~want:expected_plan.confirm_t_ms
-      | _ -> fail (target_id ^ " expected [Submit A; Submit_at confirm_t_ms A]")
-      )
+      | _ ->
+          fail
+            (target_id
+           ^ " expected [Submit_at open_t_ms A; Submit_at confirm_t_ms A]"))
 
 let string_contains ~sub s =
   let sub_len = String.length sub in
