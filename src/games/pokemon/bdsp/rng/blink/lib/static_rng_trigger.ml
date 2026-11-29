@@ -3,7 +3,6 @@ module SE = Bdsp_rng.Static_encounter
 module SPS = Bdsp_rng.Static_press_schedule
 module ST = Bdsp_rng.Static_targets
 module STL = Bdsp_rng.Static_timeline
-module XS = Bdsp_rng.Xorshift128
 module ICR = In_chamber_reidentifier
 module STM = Static_trigger_model
 
@@ -41,8 +40,6 @@ type outcome = { plan : plan; batch_done : Wire.batch_done }
 let ms_per_s = 1000.0
 let min_prep_advances = 10
 let span_extra_events = 10
-let wait_margin_factor = 1.5
-let wait_margin_extra_s = 20.0
 
 let default_config ~target ~accept =
   {
@@ -78,11 +75,6 @@ let timeline_context config (anchor : ICR.anchor) : STL.context =
     tick_seconds = anchor.fitted_tick_seconds;
   }
 
-let state_at base_state advance =
-  let rng = XS.create base_state in
-  XS.advance rng advance;
-  XS.state rng
-
 let max_span_for config (context : STL.context) =
   let max_events =
     int_of_float (Float.ceil (config.timings.max_wait_seconds *. 2.0))
@@ -96,7 +88,7 @@ let rec find_start_for_hit config ~context ~min_start ~base_state (hit : SE.hit)
   let max_start = hit.advances - min_span in
   if candidate > max_start then None
   else
-    let st = state_at base_state candidate in
+    let st = STM.state_at base_state candidate in
     match
       SPS.schedule ~trigger_kind:config.target.default_trigger ~context
         ~timings:config.timings st
@@ -132,23 +124,15 @@ let midpoint_of_event (anchor : ICR.anchor) ~rel_index events =
       Ok (anchor.anchor_time_ms +. (mid_s *. ms_per_s))
 
 let open_time_1pk (anchor : ICR.anchor) ~target_advance =
-  let anchor_after = anchor.advances_to_last_blink + 1 in
-  let rel_index = target_advance - anchor_after in
-  let st = state_at anchor.base_state anchor_after in
-  let first_pk =
+  let rel_index = target_advance - STM.first_chamber_advance anchor in
+  let first_pokemon_blink_seconds =
     (anchor.next_pokemon_blink_min_seconds
    +. anchor.next_pokemon_blink_max_seconds)
     /. 2.0
   in
-  let duration_seconds =
-    float_of_int (max 1 rel_index)
-    *. anchor.fitted_tick_seconds *. wait_margin_factor
-    +. wait_margin_extra_s
-  in
   Result.bind
-    (STL.simulate_from_phase st ~tick_seconds:anchor.fitted_tick_seconds
-       ~first_player_tick_seconds:anchor.fitted_tick_seconds
-       ~first_pokemon_blink_seconds:first_pk ~duration_seconds)
+    (STM.chamber_events anchor ~first_pokemon_blink_seconds
+       ~duration_seconds:(STM.horizon_seconds anchor ~events:(max 1 rel_index)))
     (midpoint_of_event anchor ~rel_index)
 
 let open_time_direct (anchor : ICR.anchor) ~target_advance =

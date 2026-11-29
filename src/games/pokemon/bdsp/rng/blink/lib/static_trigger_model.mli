@@ -31,6 +31,28 @@ val of_string : string -> (t, string) result
 val to_string : t -> string
 (** ["reset"] or ["continuous"]. *)
 
+val state_at : Bdsp_rng.Xorshift128.state -> int -> Bdsp_rng.Xorshift128.state
+(** The generator state [advance] advances after [base_state]. *)
+
+val horizon_seconds : In_chamber_reidentifier.anchor -> events:int -> float
+(** How long a simulation from [anchor] runs to hold [events] events: half as
+    long again as that many of the anchor's fitted ticks, plus 20 s. *)
+
+val first_chamber_advance : In_chamber_reidentifier.anchor -> int
+(** The advance of the first event on the chamber timeline after [anchor]: the
+    one after its last blink. *)
+
+val chamber_events :
+  In_chamber_reidentifier.anchor ->
+  first_pokemon_blink_seconds:float ->
+  duration_seconds:float ->
+  (Bdsp_rng.Static_timeline.event list, string) result
+(** The chamber timeline from [anchor]
+    ({!Bdsp_rng.Static_timeline.simulate_from_phase} from
+    {!first_chamber_advance}, the player ticking at the fitted tick), with the
+    Pokemon model's next blink [first_pokemon_blink_seconds] after
+    [anchor_time_ms], for [duration_seconds]. *)
+
 val chamber_advances_at :
   In_chamber_reidentifier.anchor ->
   at_seconds:float ->

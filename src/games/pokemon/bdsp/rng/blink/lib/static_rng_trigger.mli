@@ -46,7 +46,9 @@ type config = {
   advance_delay : int;
       (** Fixed advances consumed before timeline start (default 0). *)
   aim_offset_ms : float;
-      (** Calibration offset in ms added to [confirm_t_ms] (default 0.0 ms). *)
+      (** Calibration offset in ms added to [confirm_t_ms] under [Reset]
+          (default 0.0 ms). It does not move a [Continuous] confirm; a positive
+          value still opens the cry dialog that much earlier. *)
   lease_renew_seconds : float;
       (** Interval between silent {!Effects.renew_lease} calls while waiting
           (default 30.0 s). *)

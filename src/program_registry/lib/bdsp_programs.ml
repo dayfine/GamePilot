@@ -132,8 +132,9 @@ let static_rng_options : Run_options.declared list =
         Run_options.Int_range (-static_delay_limit_ms, static_delay_limit_ms);
       presence = Run_options.Default "200";
       doc =
-        "Calibration offset in ms added to the timed encounter confirm press \
-         (trigger_model=reset only).";
+        "Calibration offset in ms added to the timed encounter confirm press. \
+         It does not move a trigger_model=continuous confirm; a positive value \
+         only opens the cry dialog that much earlier.";
     };
     {
       key = "advance_offset";
@@ -143,7 +144,9 @@ let static_rng_options : Run_options.declared list =
       presence = Run_options.Default "0";
       doc =
         "Signed adjustment to the modeled advances after confirm, from a \
-         calibration catch.";
+         calibration catch. Added under either trigger_model; the continuous \
+         delays are fitted with 0, so a reset-calibrated offset does not carry \
+         over.";
     };
     {
       key = "trigger_model";

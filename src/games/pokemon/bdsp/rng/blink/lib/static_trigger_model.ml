@@ -18,22 +18,25 @@ let to_string = function Reset -> "reset" | Continuous -> "continuous"
 type chamber_confirm = { confirm_seconds : float; margin_seconds : float }
 type confirm_counts = { reset : int; chamber_low : int; chamber_high : int }
 
-(* Horizon past the last event a search needs, as [Static_rng_trigger] sizes
-   its open-time simulation. *)
 let horizon_factor = 1.5
 let horizon_extra_s = 20.0
+
+let horizon_seconds (anchor : ICR.anchor) ~events =
+  (float_of_int events *. anchor.fitted_tick_seconds *. horizon_factor)
+  +. horizon_extra_s
 
 let state_at base_state advance =
   let rng = XS.create base_state in
   XS.advance rng advance;
   XS.state rng
 
-let first_advance (anchor : ICR.anchor) = anchor.advances_to_last_blink + 1
+let first_chamber_advance (anchor : ICR.anchor) =
+  anchor.advances_to_last_blink + 1
 
 let chamber_events (anchor : ICR.anchor) ~first_pokemon_blink_seconds
     ~duration_seconds =
   STL.simulate_from_phase
-    (state_at anchor.base_state (first_advance anchor))
+    (state_at anchor.base_state (first_chamber_advance anchor))
     ~tick_seconds:anchor.fitted_tick_seconds
     ~first_player_tick_seconds:anchor.fitted_tick_seconds
     ~first_pokemon_blink_seconds ~duration_seconds
@@ -55,8 +58,8 @@ let chamber_advances_at anchor ~at_seconds =
   let duration_seconds = Float.max 0.0 at_seconds +. horizon_extra_s in
   Result.map
     (fun (low, high) ->
-      ( first_advance anchor + count_before low at_seconds,
-        first_advance anchor + count_before high at_seconds ))
+      ( first_chamber_advance anchor + count_before low at_seconds,
+        first_chamber_advance anchor + count_before high at_seconds ))
     (both_ends anchor ~duration_seconds)
 
 (* The gap that holds [n] events before it: the end of event [n - 1] and the
@@ -84,14 +87,13 @@ let ( let* ) = Result.bind
 
 let find_chamber_confirm (anchor : ICR.anchor) ~advance ~guard_seconds
     ~earliest_seconds =
-  let n = advance - first_advance anchor in
+  let n = advance - first_chamber_advance anchor in
   if n < 1 then Ok None
   else
-    let duration_seconds =
-      (float_of_int (n + 1) *. anchor.fitted_tick_seconds *. horizon_factor)
-      +. horizon_extra_s
+    let* low, high =
+      both_ends anchor
+        ~duration_seconds:(horizon_seconds anchor ~events:(n + 1))
     in
-    let* low, high = both_ends anchor ~duration_seconds in
     let* low_left, low_right = gap_of low n in
     let* high_left, high_right = gap_of high n in
     Ok

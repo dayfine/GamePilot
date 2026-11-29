@@ -19,11 +19,16 @@ type t = {
       (** Static legendary encounter descriptor (default Kyogre). *)
   shiny : shiny_filter;  (** Required shiny class (default {!Any}). *)
   delay_ms : int;
-      (** Calibration offset in ms added to the timed confirm press (default
-          200). *)
+      (** Calibration offset in ms added to the timed confirm press under the
+          [reset] trigger model (default 200). It does not move a [continuous]
+          confirm; a positive value only opens the cry dialog that much earlier.
+      *)
   advance_offset : int;
-      (** Signed correction to advances consumed after confirm, under either
-          trigger model. *)
+      (** Signed correction to advances consumed after confirm, a manual
+          override added under either trigger model. The continuous delays
+          ([Static_targets.advances_after_chamber_confirm], 85/87) are fitted
+          with offset 0, so an offset calibrated on the reset model does not
+          carry over: a continuous run passes 0 unless it calibrates its own. *)
   trigger_model : Bdsp_blink_rng.Static_trigger_model.t;
       (** Which timeline the confirm is counted on (default [Reset]). *)
   max_attempts : int;

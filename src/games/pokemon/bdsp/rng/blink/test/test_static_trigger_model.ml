@@ -110,7 +110,8 @@ let target_of (f : fixture) =
   | None -> fail ("unknown target " ^ f.target_id)
 
 (* The config the console run used: the default trigger with delay_ms=200 and
-   the run's advance_offset added to the reset model's delay. *)
+   the run's advance_offset added on top of both models' delays, as the program
+   adds it (a manual override). *)
 let config_of ?(model = STM.Reset) (f : fixture) =
   let base = target_of f in
   let target =
@@ -161,8 +162,10 @@ let test_reset_plans_reproduce_logs () =
         (c.reset + (config_of f).target.advances_after_accept = f.logged_target))
     fixtures
 
-(* The continuous model's physical delay has no advance_offset: the offset was
-   a correction to the reset model. *)
+(* The runs' advance_offset was calibrated on the reset model; the continuous
+   delays (85/87) are fitted with offset 0, so the outcomes are explained with
+   the target's own delay. A continuous run passes advance_offset=0: a
+   reset-calibrated offset does not carry over. *)
 let chamber_encounters (f : fixture) =
   let c =
     counts_or_fail f.name (plan_or_fail f.name (config_of f) (anchor_of f))

@@ -30,8 +30,8 @@ Give each as `--options KEY=VALUE`:
 |---|---|---|---|
 | `target` | kyogre \| groudon \| rayquaza \| ho-oh \| lugia \| mewtwo \| regirock \| regice \| registeel \| articuno \| zapdos \| moltres \| raikou \| entei \| suicune \| latios \| latias \| dialga \| palkia \| uxie \| azelf \| giratina \| heatran \| regigigas \| darkrai \| arceus \| rotom | default `kyogre` | Static legendary target species slug from Static_targets.all. |
 | `shiny` | any \| star \| square \| include_non_shiny | default `any` | Required shiny class: any, star, square, or include_non_shiny (accept non-shiny for calibration). |
-| `delay_ms` | -5000 to 5000 | default `200` | Calibration offset in ms added to the timed encounter confirm press (trigger_model=reset only). |
-| `advance_offset` | -20 to 20 | default `0` | Signed adjustment to the modeled advances after confirm, from a calibration catch. |
+| `delay_ms` | -5000 to 5000 | default `200` | Calibration offset in ms added to the timed encounter confirm press. It does not move a trigger_model=continuous confirm; a positive value only opens the cry dialog that much earlier. |
+| `advance_offset` | -20 to 20 | default `0` | Signed adjustment to the modeled advances after confirm, from a calibration catch. Added under either trigger_model; the continuous delays are fitted with 0, so a reset-calibrated offset does not carry over. |
 | `trigger_model` | reset \| continuous | default `reset` | Timeline the final confirm is counted on: reset (restarted at the cry dialog) or continuous (the chamber timeline kept running from the 1PK anchor). |
 | `max_attempts` | 1 to 999 | default `20` | Maximum soft-reset attempts before stopping. |
 | `seed_timeout_s` | 60 to 3600 | default `600` | Maximum seconds to wait for 0PK pedestal seed recovery per attempt. |
@@ -72,7 +72,12 @@ soft reset.
 
 Every attempt logs a `Confirm models` line with the advance at the confirm under
 both models; compare it with the battle that came up to tell which model holds. `delay_ms` does
-not move a continuous confirm.
+not move a continuous confirm; a positive value only opens the cry dialog that much earlier.
+
+`advance_offset` is still added on top under `continuous`, but the continuous delays (85
+advances, 87 for Groudon) are fitted with offset 0, so an offset calibrated on the reset model
+does not carry over: pass `advance_offset=0` with `trigger_model=continuous` unless you have
+calibrated a continuous offset of your own.
 
 ## What happens
 
