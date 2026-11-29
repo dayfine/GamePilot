@@ -25,14 +25,14 @@ build: [
     "@doc" {with-doc}
   ]
 ]
-# dayfine/matchers v0.2.0, pinned by its commit.
+# dayfine/matchers v0.2.1, pinned by its commit.
 pin-depends: [
   [
-    "matchers.0.2.0"
-    "git+https://github.com/dayfine/matchers.git#d7c91f32f4e64bedde7589a4d0770d142ab10a2c"
+    "matchers.0.2.1"
+    "git+https://github.com/dayfine/matchers.git#6a73d381f4fb0c9e272502966f1a1721c7818aa5"
   ]
   [
-    "ppx_test_matcher.0.2.0"
-    "git+https://github.com/dayfine/matchers.git#d7c91f32f4e64bedde7589a4d0770d142ab10a2c"
+    "ppx_test_matcher.0.2.1"
+    "git+https://github.com/dayfine/matchers.git#6a73d381f4fb0c9e272502966f1a1721c7818aa5"
   ]
 ]

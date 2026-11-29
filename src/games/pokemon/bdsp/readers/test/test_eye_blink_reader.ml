@@ -102,9 +102,13 @@ let test_is_blink_dip _ =
       EBR.is_blink_dip ~resting:0.0 ~threshold 0.0;
       EBR.is_blink_dip ~resting ~threshold:0.0 0.45;
     ]
-    (equal_to
-       ~msg:"open eye, deep drop, non-positive resting, non-positive threshold"
-       [ false; true; false; false ])
+    (elements_are
+       [
+         equal_to ~printer:string_of_bool ~msg:"open eye" false;
+         equal_to ~printer:string_of_bool ~msg:"deep drop" true;
+         equal_to ~printer:string_of_bool ~msg:"non-positive resting" false;
+         equal_to ~printer:string_of_bool ~msg:"non-positive threshold" false;
+       ])
 
 let () =
   run_test_tt_main
