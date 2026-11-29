@@ -79,8 +79,8 @@ cd src && opam exec -- dune exec -- gamepilot run bdsp.battle_catch \
 ```
 
 Example with paralysis from a separate lead: Electrode (slot 1) uses Thunder Wave (move 2), then
-the catcher switches to Venusaur (slot 2) for setup (move 4), False Swipe (move 2) and its heal
-(move 1) while it throws. Electrode comes back only if the foe's PAR pill goes away, and its
+the catcher switches to Venusaur (slot 2) for setup (move 4), a heal (move 1) when it is hurt,
+and False Swipe (move 2), then throws. Electrode comes back only if the foe's PAR pill goes away, and its
 Discharge (move 1) is never chosen. Thunder Wave cannot paralyse a Ground type such as Groudon:
 
 ```sh
