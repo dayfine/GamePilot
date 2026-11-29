@@ -59,3 +59,7 @@ val override_env : string
 
 val override_requested : ?getenv:(string -> string option) -> unit -> bool
 (** Whether [$GAMEPILOT_OVERRIDE] is ["1"]. *)
+
+val date_time : int -> string
+(** A time in ms since the epoch as local [YYYY-MM-DD HH:MM], as refusals and
+    [console status] show it. *)

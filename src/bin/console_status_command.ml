@@ -47,12 +47,7 @@ let last n l = List.filteri (fun i _ -> i >= List.length l - n) l
 
 module Access = Console_claim.Console_access
 
-let tm_year_base = 1900
-
-let date_time ms =
-  let t = Unix.localtime (float_of_int ms /. 1000.) in
-  Printf.sprintf "%04d-%02d-%02d %02d:%02d" (t.tm_year + tm_year_base)
-    (t.tm_mon + 1) t.tm_mday t.tm_hour t.tm_min
+let date_time = Access.date_time
 
 let off_line (o : Access.off) =
   Printf.sprintf "off since %s (by %s): %s" (date_time o.at_ms) o.by o.note

@@ -72,15 +72,18 @@ let test_override_admits _ =
 let last_event root =
   match Claim.history ~root "B" with
   | Ok lines when lines <> [] ->
-      R.describe (List.nth lines (List.length lines - 1)).event
-  | _ -> "none"
+      Some (List.nth lines (List.length lines - 1)).event
+  | _ -> None
+
+let event_printer = function None -> "none" | Some e -> R.describe e
 
 let test_override_logged _ =
   let root = temp_root () in
   reserved_for_plza root;
   ignore (admit ~override:true root "bdsp");
   assert_that (last_event root)
-    (equal_to "used by bdsp despite the reservation for plza")
+    (equal_to ~printer:event_printer
+       (Some (R.Overridden { owner = "bdsp"; for_owner = "plza" })))
 
 let test_release_admits _ =
   let root = temp_root () in
@@ -91,17 +94,17 @@ let test_release_admits _ =
 let test_off_in_history _ =
   let root = temp_root () in
   off_by_bob root;
-  assert_that (last_event root) (equal_to "turned off by bob: cartridge swap")
+  assert_that (last_event root)
+    (equal_to ~printer:event_printer
+       (Some (R.Turned_off { owner = "bob"; note = "cartridge swap" })))
 
 let event_round_trip event = R.line_of_json (R.line_json { t_ms = 1; event })
 
 let round_trip_case name event =
   name >:: fun _ ->
   assert_that
-    (Result.map
-       (fun (l : R.line) -> R.describe l.event)
-       (event_round_trip event))
-    (is_ok_and_holds (equal_to (R.describe event)))
+    (Result.map (fun (l : R.line) -> l.event) (event_round_trip event))
+    (is_ok_and_holds (equal_to ~printer:R.describe event))
 
 let () =
   run_test_tt_main

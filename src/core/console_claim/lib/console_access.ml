@@ -103,7 +103,7 @@ let end_reservation ~root key ~owner =
     let* () = remove path in
     Claim.record ~root key (R.Reservation_ended { owner })
 
-let when_ ms =
+let date_time ms =
   let t = Unix.localtime (float_of_int ms /. ms_per_s) in
   Printf.sprintf "%04d-%02d-%02d %02d:%02d" (t.tm_year + tm_year_base)
     (t.tm_mon + 1) t.tm_mday t.tm_hour t.tm_min
@@ -113,7 +113,7 @@ let refuse_reserved key (r : reservation) =
     (Printf.sprintf
        "console %s is reserved for %s (by %s, at %s): %s; --override to use it \
         anyway"
-       key r.for_owner r.by (when_ r.at_ms) r.note)
+       key r.for_owner r.by (date_time r.at_ms) r.note)
 
 let admit_reserved ~root key ~owner ~override (r : reservation) =
   if r.for_owner = owner then Ok ()
@@ -127,7 +127,7 @@ let admit ~root key ~owner ~override =
   | Some o ->
       Error
         (Printf.sprintf "console %s is off (by %s, at %s): %s" key o.by
-           (when_ o.at_ms) o.note)
+           (date_time o.at_ms) o.note)
   | None -> (
       let* r = reservation ~root key in
       match r with
