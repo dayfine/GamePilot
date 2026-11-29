@@ -1,0 +1,134 @@
+open Json_fields
+
+type json = Yojson.Safe.t
+type rgb = { r : float; g : float; b : float }
+
+let rgb_of_channels what r g b =
+  let* b = to_float what b in
+  let* g = to_float what g in
+  let+ r = to_float what r in
+  { r; g; b }
+
+let rgb_of_json what j =
+  let* l = to_list what j in
+  match l with
+  | [ r; g; b ] -> rgb_of_channels what r g b
+  | _ -> error "%s: expected [r, g, b]" what
+
+let json_of_rgb { r; g; b } = `List [ `Float r; `Float g; `Float b ]
+
+type probe_result =
+  | Color_stats of { mean : rgb; stddev : rgb }
+  | Template_match of { score : float; x : float; y : float }
+  | Template_ncc of { score : float; x : float; y : float }
+  | Color_count of { fraction : float; mean : rgb option }
+  | Line_shares of Line_shares.t
+  | Find of { blobs : Blob_find.blob list }
+  | Other of json
+
+let color_stats_of_json what j =
+  let* stddev = field what "stddev" j in
+  let* stddev = rgb_of_json "probe.stddev" stddev in
+  let* mean = field what "mean" j in
+  let+ mean = rgb_of_json "probe.mean" mean in
+  Color_stats { mean; stddev }
+
+(* [y], [x], then [score], as the tuple expression this replaces read them. *)
+let template_fields what j =
+  let f = float_field what in
+  let* y = f "y" j in
+  let* x = f "x" j in
+  let+ score = f "score" j in
+  (score, x, y)
+
+let color_count_mean = function
+  | `Null -> Ok None
+  | mean ->
+      let+ mean = rgb_of_json "probe.mean" mean in
+      Some mean
+
+let color_count_of_json what j =
+  let* mean = field what "mean" j in
+  let* mean = color_count_mean mean in
+  let+ fraction = float_field what "fraction" j in
+  Color_count { fraction; mean }
+
+let probe_result_of_kind what j = function
+  | kind when kind = Probe.color_stats_kind -> color_stats_of_json what j
+  | kind when kind = Probe.template_match_kind ->
+      let+ score, x, y = template_fields what j in
+      Template_match { score; x; y }
+  | kind when kind = Probe.template_ncc_kind ->
+      let+ score, x, y = template_fields what j in
+      Template_ncc { score; x; y }
+  | kind when kind = Probe.color_count_kind -> color_count_of_json what j
+  | kind when kind = Probe.line_shares_kind ->
+      let+ shares = Line_shares.of_json what j in
+      Line_shares shares
+  | kind when kind = Probe.find_kind ->
+      let+ blobs = Blob_find.of_json what j in
+      Find { blobs }
+  | _ -> Ok (Other j)
+
+let probe_result_of_json j =
+  let what = "probe result" in
+  let* kind = string_field what "kind" j in
+  probe_result_of_kind what j kind
+
+let json_of_color_stats mean stddev =
+  let f = [ ("mean", json_of_rgb mean); ("stddev", json_of_rgb stddev) ] in
+  `Assoc (("kind", `String Probe.color_stats_kind) :: f)
+
+let json_of_template_result kind score x y =
+  let coords = [ ("score", `Float score); ("x", `Float x); ("y", `Float y) ] in
+  `Assoc (("kind", `String kind) :: coords)
+
+let json_of_color_count fraction mean =
+  let m = Option.fold ~none:`Null ~some:json_of_rgb mean in
+  `Assoc
+    [
+      ("kind", `String Probe.color_count_kind);
+      ("fraction", `Float fraction);
+      ("mean", m);
+    ]
+
+let json_of_probe_result = function
+  | Color_stats { mean; stddev } -> json_of_color_stats mean stddev
+  | Template_match { score; x; y } ->
+      json_of_template_result Probe.template_match_kind score x y
+  | Template_ncc { score; x; y } ->
+      json_of_template_result Probe.template_ncc_kind score x y
+  | Color_count { fraction; mean } -> json_of_color_count fraction mean
+  | Line_shares shares -> Line_shares.to_json shares
+  | Find { blobs } -> Blob_find.to_json blobs
+  | Other j -> j
+
+let probes_of_json what j =
+  let* kv = fields what j in
+  map_list
+    (fun (id, v) ->
+      let+ result = probe_result_of_json v in
+      (id, result))
+    kv
+
+let json_of_probes probes =
+  `Assoc (List.map (fun (id, r) -> (id, json_of_probe_result r)) probes)
+
+type frame = { seq : int; t_ms : float; probes : (string * probe_result) list }
+
+let frame_of_json j =
+  let what = "frame" in
+  let* probes = field what "probes" j in
+  let* probes = probes_of_json "frame.probes" probes in
+  let* t_ms = float_field what "t_ms" j in
+  let+ seq = int_field what "seq" j in
+  { seq; t_ms; probes }
+
+let json_of_frame ~load { seq; t_ms; probes } =
+  `Assoc
+    [
+      ("seq", `Int seq);
+      ("load", `Int load);
+      ("t_ms", `Float t_ms);
+      ("probes", json_of_probes probes);
+    ]

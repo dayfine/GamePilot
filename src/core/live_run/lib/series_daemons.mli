@@ -107,8 +107,10 @@ val with_daemon :
     whatever happens (Daemon_run.with_daemon). It asks for the ports the last
     daemon bound, else the asked ones, and for the asked ones again when those
     are taken. The page's URLs are printed at the first run and whenever the
-    ports change. The series' record has the run going
-    ({!Series_watch.run_started}) before the daemon starts. *)
+    ports change. When a stop was asked ({!Daemon_process.stop_asked}), no
+    daemon starts: the run fails at ["stop"], repeating, so the series ends. The
+    series' record has the run going ({!Series_watch.run_started}) before the
+    daemon starts. *)
 
 val run_in :
   t ->

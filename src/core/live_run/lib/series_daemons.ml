@@ -89,12 +89,19 @@ let announce t (daemon : Daemon_process.t) =
   | _ -> ());
   t.bound := bound
 
+(* A stop asked while no daemon ran (between checkpoints, or with no watch
+   page to tell the program): no next daemon, and the series ends. *)
+let stopped : Daemon_run.failed =
+  { at = "stop"; reason = "stopped (gamepilot stop)"; repeats = true }
+
 let with_daemon t ~failed (run : Run_record.run) ~n body =
   Series_watch.run_started t.watched run ~n;
-  Daemon_run.with_daemon ~failed
-    (start_sticky t run.record ~checkpoint:run.checkpoint) (fun daemon ->
-      announce t daemon;
-      body daemon)
+  if Daemon_process.stop_asked t.target then failed stopped
+  else
+    Daemon_run.with_daemon ~failed
+      (start_sticky t run.record ~checkpoint:run.checkpoint) (fun daemon ->
+        announce t daemon;
+        body daemon)
 
 let finish t ~runs_dir run ~summary ending =
   Daemon_run.finish ~runs_dir run ~summary ending;

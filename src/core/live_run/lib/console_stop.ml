@@ -1,0 +1,73 @@
+module Claim = Console_claim.Claim
+module R = Console_claim.Claim_record
+
+type outcome = Exited | Forced
+type timing = { grace_s : float; kill_after_s : float; poll_s : float }
+
+let timing = { grace_s = 10.; kill_after_s = 5.; poll_s = 0.2 }
+
+(* The holder [pid] still holds the console. *)
+let still_held ~root key pid =
+  match Claim.read ~root key with
+  | Claim.Held v -> v.holder.pid = pid
+  | Claim.Held_unread _ -> true
+  | Claim.Free -> false
+
+let rec wait_until deadline ~poll_s gone =
+  if gone () then true
+  else if Unix.gettimeofday () > deadline then false
+  else (
+    Unix.sleepf poll_s;
+    wait_until deadline ~poll_s gone)
+
+let within t s gone =
+  wait_until (Unix.gettimeofday () +. s) ~poll_s:t.poll_s gone
+
+let signal pid s = ignore (Repo_io.File_io.result (fun () -> Unix.kill pid s))
+
+(* SIGTERM, and SIGKILL if [gone] is still false [kill_after_s] later; on
+   Windows every signal is a hard kill. *)
+let kill t ~gone pid =
+  signal pid Sys.sigterm;
+  if (not Sys.win32) && not (within t t.kill_after_s gone) then
+    signal pid Sys.sigkill
+
+let alive pid () =
+  Result.is_ok (Repo_io.File_io.result (fun () -> Unix.kill pid 0))
+
+let force t ~root key ~log (h : R.holder) =
+  log
+    (Printf.sprintf "[Stop] forcing %s %s (PID %d)" (R.kind_name h.kind) h.id
+       h.pid);
+  kill t ~gone:(fun () -> not (still_held ~root key h.pid)) h.pid;
+  Option.iter
+    (fun (d : R.daemon) ->
+      log (Printf.sprintf "[Stop] stopping its daemon (PID %d)" d.pid);
+      kill t ~gone:(fun () -> Sys.win32 || not (alive d.pid ())) d.pid)
+    h.daemon;
+  Forced
+
+(* The daemon's Stop: the buttons released at once, the program told. *)
+let release_buttons ~log (h : R.holder) =
+  match h.daemon with
+  | Some { watch_port = Some port; watch_token = Some token; _ } -> (
+      match Watch_request.post_stop ~port ~token with
+      | Ok true -> log "[Stop] buttons released, program told"
+      | Ok false -> log "[Stop] buttons released (no program connected)"
+      | Error e -> log ("[Stop] the daemon's Stop failed: " ^ e))
+  | Some _ -> log "[Stop] its daemon has no watch page: the buttons wait for it"
+  | None -> log "[Stop] no daemon running"
+
+let gone ~root key (h : R.holder) () = not (still_held ~root key h.pid)
+
+let end_holder timing ~root key ~force:now ~log (h : R.holder) =
+  log
+    (Printf.sprintf "[Stop] %s %s on console %s" (R.kind_name h.kind) h.id key);
+  release_buttons ~log h;
+  if (not now) && within timing timing.grace_s (gone ~root key h) then Exited
+  else force timing ~root key ~log h
+
+let stop ?(timing = timing) ~root key ~owner ~force ~log =
+  Result.map
+    (end_holder timing ~root key ~force ~log)
+    (Claim.request_stop ~root key ~owner)

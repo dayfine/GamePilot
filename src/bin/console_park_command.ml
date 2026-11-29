@@ -208,7 +208,7 @@ let main args =
     }
   in
   match (which, parse defaults flags) with
-  | None, _ -> Error ("console: watch, park or resume\n" ^ usage)
+  | None, _ -> Error ("console: watch, park, resume or status\n" ^ usage)
   | _, Error e -> Error e
   | Some `Watch, Ok f ->
       Console_session.watch_console f.session ~console_id:f.console
