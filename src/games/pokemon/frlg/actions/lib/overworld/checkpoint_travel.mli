@@ -1,7 +1,7 @@
-(** The game actions that carry the player to another map, moved unchanged out
-    of {!Checkpoint_game}: ["fly"] ({!Fly}, landing on the town's landing tile),
-    ["lift_floor"] ({!Lift_ride}, below the floor's lift door) and ["ferry"]
-    ({!Seagallop}, above the island harbor's sailor). *)
+(** The game actions that carry the player to another map: ["fly"] ({!Fly},
+    landing on the town's landing tile), ["lift_floor"] ({!Lift_ride}, below the
+    floor's lift door) and ["ferry"] ({!Seagallop}, above the island harbor's
+    sailor). *)
 
 val fly : Checkpoint_state.t -> Pokemon_engine.Game.game_action
 (** Flies with the plan's slot, else the first member that knows Fly, read;

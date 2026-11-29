@@ -1,8 +1,7 @@
-(** Walks and steps from the reckoned pose, moved unchanged out of
-    {!Checkpoint_game}: a route planned and walked ({!Frlg_overworld}), a
-    trainer who sees the player fought ({!Trainer_battles}), the player reckoned
-    on the walk's last tile; and a plan's [step] onto a scene's tile
-    ({!Frlg_overworld.Route_walk.step}). *)
+(** Walks and steps from the reckoned pose: a route planned and walked
+    ({!Frlg_overworld}), a trainer who sees the player fought
+    ({!Trainer_battles}), the player reckoned on the walk's last tile; and a
+    plan's [step] onto a scene's tile ({!Frlg_overworld.Route_walk.step}). *)
 
 val walk_to :
   ?watch_trainers:bool ->

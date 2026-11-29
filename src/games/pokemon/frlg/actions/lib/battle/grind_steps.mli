@@ -1,8 +1,7 @@
-(** {!Grind}'s live game steps, moved unchanged out of {!Checkpoint_game}: the
-    party read and swapped through the menus (the reckoned party kept in step),
-    moves and the level read on the summary ({!Member_level}), walks and battles
-    the story game's, and a heal that walks to the nurse and talks to her, or
-    steps on the heal pad. *)
+(** {!Grind}'s live game steps: the party read and swapped through the menus
+    (the reckoned party kept in step), moves and the level read on the summary
+    ({!Member_level}), walks and battles the story game's, and a heal that walks
+    to the nurse and talks to her, or steps on the heal pad. *)
 
 val make :
   log:(string -> unit) ->

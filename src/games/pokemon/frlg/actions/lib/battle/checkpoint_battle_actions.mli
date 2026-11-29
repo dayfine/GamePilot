@@ -1,7 +1,6 @@
-(** The battle events and game actions, moved unchanged out of
-    {!Checkpoint_game}: ["grind"] ({!Grind}, its walks and heals this game's),
-    ["capture"] ({!Capture} on {!Capture_steps}; its catches join the reckoned
-    party), mg-05's ["prepare_berry_pp"] ({!Berry_pp}) and
+(** The battle events and game actions: ["grind"] ({!Grind}, its walks and heals
+    this game's), ["capture"] ({!Capture} on {!Capture_steps}; its catches join
+    the reckoned party), mg-05's ["prepare_berry_pp"] ({!Berry_pp}) and
     ["mail_glitch_double_battle"] ({!Mail_glitch_battle}), a plan's [train]
     ({!Trainer_battles}) and a [battle] a talk or scene started
     ({!Scene_battle}). *)

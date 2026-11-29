@@ -1,8 +1,7 @@
-(** The battles {!Checkpoint_game}'s handlers fight, moved unchanged out of
-    {!Checkpoint_game}: a {!Frlg_battle.Scripted_battle} on the live battle
-    steps (forget lists read on the summary, switch offers read), a paced walk
-    into a wild battle ({!Paced_battle}), and the reckoned party's members and
-    their moves. *)
+(** The battles {!Checkpoint_game}'s handlers fight: a
+    {!Frlg_battle.Scripted_battle} on the live battle steps (forget lists read
+    on the summary, switch offers read), a paced walk into a wild battle
+    ({!Paced_battle}), and the reckoned party's members and their moves. *)
 
 val battle_on :
   Checkpoint_state.t ->
