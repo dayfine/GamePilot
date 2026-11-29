@@ -89,12 +89,7 @@ let strategies_of_json json =
   | exception J.Invalid e -> Error e
 
 let read () =
-  match Repo_io.Repo_files.locate asset with
-  | None -> Error (asset ^ " not found from the working directory")
-  | Some path -> (
-      match Yojson.Safe.from_file path with
-      | json -> strategies_of_json json
-      | exception Yojson.Json_error e -> Error (path ^ ": " ^ e))
+  Result.bind (Repo_io.Repo_files.read_json asset) strategies_of_json
 
 let table = lazy (read ())
 let load_strategies () = Lazy.force table

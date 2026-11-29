@@ -64,11 +64,7 @@ let program_of_page rel =
           (rel
          ^ ": expected <game>/<program>.md (gamepilot programs lists them)")
 
-let guide_dir () =
-  match R.locate Guide_blocks.guide_dir with
-  | Some dir -> Ok dir
-  | None ->
-      Error (Guide_blocks.guide_dir ^ " not found from here: run in the repo")
+let guide_dir () = Repo_io.Repo_files.require Guide_blocks.guide_dir
 
 let md_in dir =
   Sys.readdir dir |> Array.to_list

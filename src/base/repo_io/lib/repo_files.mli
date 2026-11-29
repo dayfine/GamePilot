@@ -12,6 +12,18 @@ val locate : string -> string option
     parent, then [$GAMEPILOT_DATA], then [<exe_dir>/data] and
     [<parent_of_exe_dir>/data] (packaged release layouts). *)
 
+val require : string -> (string, string) result
+(** {!locate}, or an error saying [path] is not found from here and to run in
+    the repo. *)
+
+val read_bytes : string -> (string, string) result
+(** The bytes of the repo file at [path] ({!require}); an error says why it
+    could not be found or read. *)
+
+val read_json : string -> (Yojson.Safe.t, string) result
+(** The JSON in the repo file at [path] ({!require}, then {!Json_file.read},
+    whose errors name the file by its base name). *)
+
 val default_daemon : unit -> string
 (** The default path to [gamepilot_daemon]: [$GAMEPILOT_DAEMON] when non-empty,
     else [<exe_dir>/bin/gamepilot_daemon] or [<exe_dir>/gamepilot_daemon] (with

@@ -47,14 +47,7 @@ let parse json =
   | table -> Ok table
   | exception J.Invalid e -> Error e
 
-let read () =
-  match Repo_io.Repo_files.locate asset with
-  | None -> Error (asset ^ " not found from the working directory")
-  | Some path -> (
-      match Yojson.Safe.from_file path with
-      | json -> parse json
-      | exception Yojson.Json_error e -> Error (path ^ ": " ^ e))
-
+let read () = Result.bind (Repo_io.Repo_files.read_json asset) parse
 let table = lazy (read ())
 let load () = Lazy.force table
 let find t name = List.find_opt (fun town -> town.name = name) t.towns

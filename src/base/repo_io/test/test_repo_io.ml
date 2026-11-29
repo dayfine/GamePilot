@@ -1,4 +1,4 @@
-(* Repo_io: Repo_files.locate and Repo_files.data_dir tested against the repo
+(* Repo_io: Repo_files.locate, require, read_bytes, read_json and data_dir tested against the repo
    layout and explicit environment variables (no external mocks). *)
 
 open Repo_io
@@ -85,6 +85,28 @@ let json_file_names_file () =
   | Error e -> "unnamed: " ^ e
   | Ok _ -> "parsed"
 
+let require_missing () =
+  shown (Repo_files.require "definitely-does-not-exist-gamepilot.xyz")
+
+let read_bytes_agents () =
+  match Repo_files.read_bytes "AGENTS.md" with
+  | Ok text when String.starts_with ~prefix:"# AGENTS.md" text -> "read"
+  | other -> shown other
+
+let fragments = "src/games/pokemon/frlg/fragments/fragments.json"
+
+let read_json_object () =
+  match Repo_files.read_json fragments with
+  | Ok (`Assoc _) -> "object"
+  | Ok _ -> "not an object"
+  | Error e -> "error " ^ e
+
+let read_json_missing () =
+  Result.fold
+    ~ok:(fun _ -> "parsed")
+    ~error:Fun.id
+    (Repo_files.read_json "definitely-does-not-exist-gamepilot.json")
+
 let () =
   Table_test.run "repo_io"
     [
@@ -106,4 +128,12 @@ let () =
         file_io_json_error "custom";
       case "Json_file.read: a JSON error names the file" json_file_names_file
         "named";
+      case "require: a missing path says to run in the repo" require_missing
+        "error definitely-does-not-exist-gamepilot.xyz not found from here: \
+         run in the repo";
+      case "read_bytes: the bytes of a repo file" read_bytes_agents "read";
+      case "read_json: a repo JSON file" read_json_object "object";
+      case "read_json: a missing file is the require error" read_json_missing
+        "definitely-does-not-exist-gamepilot.json not found from here: run in \
+         the repo";
     ]

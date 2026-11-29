@@ -30,6 +30,18 @@ let locate path =
   | Some _ as found -> found
   | None -> locate_in ~roots:(data_roots ()) path
 
+let require path =
+  match locate path with
+  | Some found -> Ok found
+  | None -> Error (path ^ " not found from here: run in the repo")
+
+let read_bytes path =
+  Result.bind (require path) (fun file ->
+      File_io.result (fun () ->
+          In_channel.with_open_bin file In_channel.input_all))
+
+let read_json path = Result.bind (require path) Json_file.read
+
 let daemon_basename =
   if Sys.win32 then "gamepilot_daemon.exe" else "gamepilot_daemon"
 
