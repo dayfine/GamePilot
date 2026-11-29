@@ -78,7 +78,8 @@ Reset to the pedestal save after recording the stats if you want another calibra
    the Mystery Space, walks up to the legendary, turns South, and re-freezes with the Bike dialog.
 3. **In-chamber `1PK` re-identification:** Tracks player eye blinks via `In_chamber_reidentifier`
    under the 1-player + 1-Pokémon-model timeline to lock the exact advance anchor (~60–90 seconds).
-   The eye search moves down to follow the Mystery Space camera.
+   The eye search uses the measured chamber offset for the target. Kyogre shifts down,
+   and Groudon uses the original search box.
 4. **Target search and timed trigger:** Dismisses the dialog, turns North to face the legendary,
    searches forward with `Static_rng_trigger` for the earliest reachable shiny advance matching
    `target` and `shiny`, opens the cry dialog, and fires the final confirm press at the

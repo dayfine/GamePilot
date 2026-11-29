@@ -328,7 +328,24 @@ let test_invalid_options_rejected () =
             ~expected:Opts.Include_non_shiny ~actual:cfg.shiny
       | Error e -> fail ("expected include_non_shiny to succeed: " ^ e))
 
+let test_chamber_eye_boxes () =
+  let pedestal = Static_rng.default_player_eye_box in
+  let chamber id =
+    Static_rng.chamber_eye_box pedestal
+      (Option.get (Bdsp_rng.Static_targets.find id))
+  in
+  check_eq "Groudon retains its measured search box" ~expected:pedestal
+    ~actual:(chamber "groudon");
+  check_eq "Kyogre shifts the search box down 25 pixels at 1080p"
+    ~expected:{ pedestal with y = pedestal.y +. 0.023 }
+    ~actual:(chamber "kyogre");
+  check_eq "unmeasured targets use the default search box" ~expected:pedestal
+    ~actual:(chamber "rayquaza");
+  check_eq "standing encounters use the default search box" ~expected:pedestal
+    ~actual:(chamber "dialga")
+
 let () =
+  test_chamber_eye_boxes ();
   test_shiny_hit_attempt_one ();
   test_standing_at_encounter_skips_chamber ();
   test_retry_then_shiny_attempt_two ();
