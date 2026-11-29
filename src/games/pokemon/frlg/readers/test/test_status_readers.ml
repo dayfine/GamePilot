@@ -10,22 +10,37 @@
    The shifted fixture holds every frame at brightness x0.9 and x1.1, each
    channel +-12 and 10% toward mid-grey (dev/reader_fixtures/shift_frame.py):
    a PAR frame must still read Paralyzed and no other frame may. The headroom
-   case holds the worst PAR reading across them against Battle_hud's
-   thresholds (chroma 60 at least, blue share 0.27 at most, red and green
-   shares 0.04 apart at most).
+   tests hold the worst PAR margins across the PAR frames against
+   Battle_hud's thresholds, one threshold each.
 
    NOTE: at brightness x0.9 Battle_screen.foe_box itself fails (the box's
-   light edges sum 660, its floor is 680), so no status is read there; the
-   headroom case still counts those frames' badge.
+   light edges sum 660, its floor is 680), so no status is read there.
 
    NOTE: shifted, the SLP badge and a caught species' healthy box are not
    told apart (the reader tells them by brightness alone), so the shifted
-   cases check paralysis only.
+   tests check paralysis only.
 
    TODO(test): a console capture of a paralysed foe (Switch, console B's
    Stun Spore Parasect) and of a real mGBA one, beside the drawn badges. *)
 
+open OUnit2
+open Matchers
 open Frlg_readers
+
+(* Re-declared so [show] prints a mismatch. *)
+type foe_status = Battle_hud.foe_status =
+  | Healthy
+  | Asleep
+  | Paralyzed
+  | Other_status
+[@@deriving show]
+
+let real =
+  Image_probe_fixtures.read_image_probes "fixtures/status.mgba.probes.jsonl"
+
+let shifted =
+  Image_probe_fixtures.read_image_probes
+    "fixtures/status.mgba.shifted.probes.jsonl"
 
 let measurements probes : Effects.measurements = { seq = 0; t_ms = 0.; probes }
 
@@ -35,90 +50,91 @@ let tag image =
   | last :: "" :: _ -> last
   | _ -> failwith ("no tag in " ^ image)
 
-let status_name = function
-  | Battle_hud.Healthy -> "healthy"
-  | Asleep -> "slp"
-  | Paralyzed -> "par"
-  | Other_status -> "other"
-
-let expected_status image =
-  match tag image with "psn" | "frz" | "brn" -> "other" | t -> t
-
-let read probes =
-  match Battle_hud.foe_status (measurements probes) with
-  | Some status -> status_name status
-  | None -> "no reading"
-
-let paralysed probes =
-  let m = measurements probes in
-  if not (Battle_screen.foe_box m) then "no foe box"
-  else
-    match Battle_hud.foe_status m with
-    | Some Battle_hud.Paralyzed -> "paralysed"
-    | Some _ | None -> "not paralysed"
-
 let shift image =
   match String.split_on_char '/' image with
   | "." :: s :: _ | s :: _ -> s
   | [] -> ""
 
-let real = Wire.read_image_probes "fixtures/status.mgba.probes.jsonl"
-let shifted = Wire.read_image_probes "fixtures/status.mgba.shifted.probes.jsonl"
+let is_par image = tag image = "par"
+let box_shows image = shift image <> "bright90"
 
-let real_cases =
+let expected_status image =
+  match tag image with
+  | "healthy" -> Healthy
+  | "slp" -> Asleep
+  | "par" -> Paralyzed
+  | _ -> Other_status
+
+let is_status status = equal_to ~printer:show_foe_status status
+
+(* One test per frame: its status as drawn. *)
+let real_tests =
   List.map
-    (fun (image, probes) : Table_test.case ->
-      {
-        name = "mgba: " ^ image;
-        input = (fun () -> read probes);
-        expectation = expected_status image;
-      })
+    (fun (image, probes) ->
+      "mgba: " ^ image >:: fun _ ->
+      assert_that
+        (Battle_hud.foe_status (measurements probes))
+        (is_some_and (is_status (expected_status image))))
     real
 
-let shifted_cases =
+(* One test per shifted frame: whether the foe's box shows. *)
+let shifted_box_tests =
   List.map
-    (fun (image, probes) : Table_test.case ->
-      {
-        name = "mgba shifted: " ^ image;
-        input = (fun () -> paralysed probes);
-        expectation =
-          (if shift image = "bright90" then "no foe box"
-           else if tag image = "par" then "paralysed"
-           else "not paralysed");
-      })
+    (fun (image, probes) ->
+      "mgba shifted, the foe's box: " ^ image >:: fun _ ->
+      assert_that
+        (Battle_screen.foe_box (measurements probes))
+        (equal_to ~printer:string_of_bool (box_shows image)))
     shifted
 
-let badge_mean probes =
-  match List.assoc_opt "battle.hud.foe_status" probes with
-  | Some (Wire.Color_stats { mean; _ }) -> mean
-  | _ -> failwith "no foe status probe"
+(* One test per shifted frame: Paralyzed on a PAR frame, never on another. *)
+let shifted_par_tests =
+  List.map
+    (fun (image, probes) ->
+      let reading = Battle_hud.foe_status (measurements probes) in
+      "mgba shifted, paralysis: " ^ image >:: fun _ ->
+      if not (box_shows image) then assert_that reading is_none
+      else if is_par image then
+        assert_that reading (is_some_and (is_status Paralyzed))
+      else assert_that reading (is_some_and (not_ (is_status Paralyzed))))
+    shifted
 
-(* Chroma, blue share and red-green gap of one PAR frame's badge probe. *)
-let par_margins probes =
-  let ({ r; g; b } : Wire.rgb) = badge_mean probes in
-  let sum = r +. g +. b in
-  let chroma = Float.max r (Float.max g b) -. Float.min r (Float.min g b) in
-  (chroma, b /. sum, Float.abs (r -. g) /. sum)
+(* The PAR margins of every PAR frame whose foe box shows. *)
+let par_margins () =
+  List.filter (fun (image, _) -> is_par image) (real @ shifted)
+  |> List.filter_map (fun (_, probes) ->
+         Battle_hud.par_margins (measurements probes))
 
-let worst_par () =
-  let margins =
-    List.filter (fun (image, _) -> tag image = "par") (real @ shifted)
-    |> List.map (fun (_, probes) -> par_margins probes)
-  in
-  let chroma = List.fold_left (fun m (c, _, _) -> Float.min m c) 255. margins in
-  let blue = List.fold_left (fun m (_, b, _) -> Float.max m b) 0. margins in
-  let gap = List.fold_left (fun m (_, _, d) -> Float.max m d) 0. margins in
-  Printf.sprintf "%d frames: chroma %.1f, blue %.3f, red-green gap %.3f"
-    (List.length margins) chroma blue gap
+(* The worst of one margin across {!par_margins}: [f] keeps the worse. *)
+let worst f start pick =
+  List.fold_left (fun m p -> f m (pick p)) start (par_margins ())
+
+let test_par_frames _ =
+  (* 3 frames, and 7 of their 9 shifts with the foe box (not bright90). *)
+  assert_that (par_margins ()) (size_is 27)
+
+let test_par_chroma _ =
+  assert_that
+    (worst Float.min Float.infinity (fun p -> p.Battle_hud.chroma))
+    (ge (module Float_ord) Battle_hud.par_min_chroma)
+
+let test_par_blue_share _ =
+  assert_that
+    (worst Float.max 0. (fun p -> p.Battle_hud.blue_share))
+    (le (module Float_ord) Battle_hud.par_max_blue_share)
+
+let test_par_red_green_gap _ =
+  assert_that
+    (worst Float.max 0. (fun p -> p.Battle_hud.red_green_gap))
+    (le (module Float_ord) Battle_hud.par_max_red_green_gap)
 
 let () =
-  Table_test.run "status readers"
-    (real_cases @ shifted_cases
-    @ [
-        {
-          name = "PAR headroom";
-          input = worst_par;
-          expectation =
-            "30 frames: chroma 80.6, blue 0.243, red-green gap 0.021";
-        };
-      ])
+  run_test_tt_main
+    ("status readers"
+    >::: [
+           "PAR frames with the foe box" >:: test_par_frames;
+           "PAR headroom: chroma" >:: test_par_chroma;
+           "PAR headroom: blue share" >:: test_par_blue_share;
+           "PAR headroom: red-green gap" >:: test_par_red_green_gap;
+         ]
+         @ real_tests @ shifted_box_tests @ shifted_par_tests)

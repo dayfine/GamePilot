@@ -135,11 +135,27 @@ let foe_hp_ratio m =
 let player_hp_ratio m =
   if Battle_screen.player_box m then read_hp_bar m player_bar else None
 
-let is_paralyzed (mean : Wire.rgb) ~avg_sum ~chroma =
+type par_margins = { chroma : float; blue_share : float; red_green_gap : float }
+
+let par_min_chroma = status_thresh.par_min_chroma
+let par_max_blue_share = status_thresh.par_max_b_share
+let par_max_red_green_gap = status_thresh.par_max_rg_gap
+
+let par_margins_of (mean : Wire.rgb) ~avg_sum =
+  let _, chroma = rgb_chroma mean in
+  {
+    chroma;
+    blue_share = mean.b /. avg_sum;
+    red_green_gap = Float.abs (mean.r -. mean.g) /. avg_sum;
+  }
+
+let is_paralyzed (mean : Wire.rgb) ~avg_sum =
   avg_sum > 0.
-  && chroma >= status_thresh.par_min_chroma
-  && Float.abs (mean.r -. mean.g) /. avg_sum <= status_thresh.par_max_rg_gap
-  && mean.b /. avg_sum <= status_thresh.par_max_b_share
+  &&
+  let p = par_margins_of mean ~avg_sum in
+  p.chroma >= par_min_chroma
+  && p.red_green_gap <= par_max_red_green_gap
+  && p.blue_share <= par_max_blue_share
 
 let classify_status_stats (s : Solid_color.stats) =
   let avg_sum = Solid_color.sum s.mean in
@@ -154,11 +170,18 @@ let classify_status_stats (s : Solid_color.stats) =
     && avg_sum <= status_thresh.sleep_max_sum
     && chroma <= status_thresh.sleep_max_chroma
   then Asleep
-  else if is_paralyzed s.mean ~avg_sum ~chroma then Paralyzed
+  else if is_paralyzed s.mean ~avg_sum then Paralyzed
   else Other_status
 
 let foe_status m =
   if not (Battle_screen.foe_box m) then None
   else Option.map classify_status_stats (Solid_color.read m status_probe_id)
+
+let par_margins m =
+  if not (Battle_screen.foe_box m) then None
+  else
+    Option.bind (Solid_color.read m status_probe_id) (fun s ->
+        let avg_sum = Solid_color.sum s.mean in
+        if avg_sum > 0. then Some (par_margins_of s.mean ~avg_sum) else None)
 
 let foe_asleep m = Option.map (fun st -> st = Asleep) (foe_status m)

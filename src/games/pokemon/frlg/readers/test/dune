@@ -119,10 +119,14 @@
  (deps
   (glob_files fixtures/*.jsonl))
  (libraries
+  ounit2
+  matchers
   gamepilot.wire
   gamepilot.effects
-  gamepilot.table_test
-  gamepilot.frlg_readers))
+  gamepilot.frlg_readers
+  image_probe_fixtures)
+ (preprocess
+  (pps ppx_deriving.show)))
 
 (test
  (name test_battle_hud)
