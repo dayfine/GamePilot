@@ -2,31 +2,24 @@
    trial policy, watch chain progress, on_pass hooks, and override hooks.
    Fakes are pure callbacks with a deterministic counter clock. *)
 
+open OUnit2
+open Matchers
 open Engine_run
 open Engine_series
 module R = Series_runner
 
+(* Re-declared so [ppx_test_matcher] derives [match_checkpoint]: a field added
+   to [Wire.Watch_run.checkpoint] stops this file compiling until the test says
+   what it expects of it. *)
+type watch_checkpoint = Wire.Watch_run.checkpoint = {
+  id : string;
+  state : Wire.Watch_run.state;
+  elapsed_ms : int;
+}
+[@@deriving test_matcher]
+
 type fake_plan = { id : string; note : string }
 type fake_run = { trial_no : int; outcome : Checkpoint_trials.run }
-
-let check_eq name ~show ~expected ~actual =
-  Table_test.report name
-    (if actual = expected then Ok ()
-     else
-       Error
-         (Printf.sprintf "expected %s, got %s" (show expected) (show actual)))
-
-let show_bool = string_of_bool
-let show_opt = function None -> "None" | Some s -> Printf.sprintf "Some %S" s
-let show_list f l = "[" ^ String.concat "; " (List.map f l) ^ "]"
-let show_str s = Printf.sprintf "%S" s
-
-let show_pass (id, next, trials) =
-  Printf.sprintf "(%S, %s, %s)" id (show_opt next)
-    (show_list string_of_int trials)
-
-let show_trial_call (id, number, cont) =
-  Printf.sprintf "(%S, trial=%d, cont=%b)" id number cont
 
 let make_clock () =
   let t = ref 1000 in
@@ -37,8 +30,7 @@ let make_clock () =
 let policy_of mode =
   match Checkpoint_trials.policy mode with Ok p -> p | Error e -> failwith e
 
-let () =
-  (* 1. Empty series passes immediately. *)
+let test_empty_series _ =
   let logs = ref [] in
   let hooks : (string, fake_plan, fake_run) R.hooks =
     {
@@ -55,13 +47,12 @@ let () =
       ~log:(fun l -> logs := l :: !logs)
       hooks []
   in
-  check_eq "empty series returns true" ~show:show_bool ~expected:true
-    ~actual:passed;
-  check_eq "empty series logs nothing" ~show:(show_list show_str) ~expected:[]
-    ~actual:(List.rev !logs);
+  assert_that passed (equal_to ~msg:"empty series returns true" true);
+  assert_that (List.rev !logs) is_empty
 
-  (* 2. Verification chain: 2 checkpoints with ~after, tracks continuing_from_pass,
-     runs 3 trials each, passes verdict_note and on_pass runs, updates progress. *)
+(* 2 checkpoints with ~after: tracks continuing_from_pass, runs 3 trials each,
+   passes verdict_note and on_pass runs, updates progress. *)
+let test_verification_chain _ =
   let calls = ref [] in
   let passes = ref [] in
   let logs = ref [] in
@@ -93,57 +84,44 @@ let () =
       ~log:(fun l -> logs := l :: !logs)
       ~after:"03" hooks [ "01"; "02" ]
   in
-  check_eq "verification chain passes" ~show:show_bool ~expected:true
-    ~actual:passed;
-  check_eq "verification chain trial calls"
-    ~show:(show_list show_trial_call)
-    ~expected:
-      [
-        ("01", 1, false);
-        ("01", 2, false);
-        ("01", 3, false);
-        ("02", 1, true);
-        ("02", 2, true);
-        ("02", 3, true);
-      ]
-    ~actual:(List.rev !calls);
-  check_eq "verification chain on_pass records runs and next"
-    ~show:(show_list show_pass)
-    ~expected:[ ("01", Some "02", [ 1; 2; 3 ]); ("02", Some "03", [ 1; 2; 3 ]) ]
-    ~actual:(List.rev !passes);
-  check_eq "verification chain logs verdicts with notes"
-    ~show:(show_list show_str)
-    ~expected:
-      [
-        "[Checkpoints] 01: passed (3 of 3 runs)";
-        "[Checkpoints] 02: passed (3 of 3 runs) (capped)";
-      ]
-    ~actual:(List.rev !logs);
-  let final_states =
-    match !last_wire with
-    | None -> []
-    | Some (w : Wire.Watch_run.t) ->
-        List.map
-          (fun (c : Wire.Watch_run.checkpoint) -> (c.id, c.state))
-          w.checkpoints
-  in
-  let show_state (id, st) =
-    let s =
-      match st with
-      | Wire.Watch_run.Pending -> "Pending"
-      | Current -> "Current"
-      | Passed -> "Passed"
-      | Failed -> "Failed"
-      | Skipped -> "Skipped"
-    in
-    Printf.sprintf "(%S, %s)" id s
-  in
-  check_eq "watch progress marks both checkpoints passed"
-    ~show:(show_list show_state)
-    ~expected:[ ("01", Wire.Watch_run.Passed); ("02", Wire.Watch_run.Passed) ]
-    ~actual:final_states;
+  assert_that passed (equal_to ~msg:"verification chain passes" true);
+  assert_that (List.rev !calls)
+    (equal_to ~msg:"verification chain trial calls"
+       [
+         ("01", 1, false);
+         ("01", 2, false);
+         ("01", 3, false);
+         ("02", 1, true);
+         ("02", 2, true);
+         ("02", 3, true);
+       ]);
+  assert_that (List.rev !passes)
+    (equal_to ~msg:"verification chain on_pass records runs and next"
+       [ ("01", Some "02", [ 1; 2; 3 ]); ("02", Some "03", [ 1; 2; 3 ]) ]);
+  assert_that (List.rev !logs)
+    (equal_to ~msg:"verification chain logs verdicts with notes"
+       [
+         "[Checkpoints] 01: passed (3 of 3 runs)";
+         "[Checkpoints] 02: passed (3 of 3 runs) (capped)";
+       ]);
+  (* The watch progress marks both checkpoints passed. *)
+  assert_that !last_wire
+    (is_some_and
+       (field
+          (fun (w : Wire.Watch_run.t) -> w.checkpoints)
+          (elements_are
+             [
+               match_watch_checkpoint ~id:(equal_to "01")
+                 ~state:(equal_to Wire.Watch_run.Passed)
+                 ~elapsed_ms:__;
+               match_watch_checkpoint ~id:(equal_to "02")
+                 ~state:(equal_to Wire.Watch_run.Passed)
+                 ~elapsed_ms:__;
+             ])))
 
-  (* 3. Prepare error stops chain and logs error without running remaining items. *)
+(* A prepare error stops the chain and logs the error without running the
+   remaining items. *)
+let test_prepare_error _ =
   let seen = ref [] in
   let logs = ref [] in
   let hooks : (string, fake_plan, fake_run) R.hooks =
@@ -165,19 +143,18 @@ let () =
       ~log:(fun l -> logs := l :: !logs)
       hooks [ "01"; "02"; "03" ]
   in
-  check_eq "prepare error returns false" ~show:show_bool ~expected:false
-    ~actual:passed;
-  check_eq "prepare error stops before 03" ~show:(show_list show_str)
-    ~expected:[ "01"; "02" ] ~actual:(List.rev !seen);
-  check_eq "prepare error logs checkpoint error" ~show:(show_list show_str)
-    ~expected:
-      [
-        "[Checkpoints] 01: passed (1 of 1 runs)";
-        "[Checkpoints] 02: missing state";
-      ]
-    ~actual:(List.rev !logs);
+  assert_that passed (equal_to ~msg:"prepare error returns false" false);
+  assert_that (List.rev !seen)
+    (equal_to ~msg:"prepare error stops before 03" [ "01"; "02" ]);
+  assert_that (List.rev !logs)
+    (equal_to ~msg:"prepare error logs checkpoint error"
+       [
+         "[Checkpoints] 01: passed (1 of 1 runs)";
+         "[Checkpoints] 02: missing state";
+       ])
 
-  (* 4. Trial returning Error stops trials and chain. *)
+(* A trial returning Error stops the trials and the chain. *)
+let test_trial_error _ =
   let seen = ref [] in
   let passes = ref [] in
   let hooks : (string, fake_plan, fake_run) R.hooks =
@@ -198,14 +175,13 @@ let () =
       ~log:(fun _ -> ())
       hooks [ "01"; "02" ]
   in
-  check_eq "trial Error returns false" ~show:show_bool ~expected:false
-    ~actual:passed;
-  check_eq "trial Error does not run 02" ~show:(show_list show_str)
-    ~expected:[ "01" ] ~actual:(List.rev !seen);
-  check_eq "trial Error does not call on_pass" ~show:(show_list show_str)
-    ~expected:[] ~actual:!passes;
+  assert_that passed (equal_to ~msg:"trial Error returns false" false);
+  assert_that (List.rev !seen)
+    (equal_to ~msg:"trial Error does not run 02" [ "01" ]);
+  assert_that !passes is_empty
 
-  (* 5. Override hook handles matching checkpoints and falls back on None. *)
+(* The override hook handles matching checkpoints and falls back on None. *)
+let test_override _ =
   let override_calls = ref [] in
   let standard_passes = ref [] in
   let hooks : (string, fake_plan, fake_run) R.hooks =
@@ -239,14 +215,21 @@ let () =
       ~override hooks
       [ "01"; "02-repeat"; "03" ]
   in
-  let show_override (id, cont, ok) = Printf.sprintf "(%S, %b, %b)" id cont ok in
-  check_eq "override chain passes" ~show:show_bool ~expected:true ~actual:passed;
-  check_eq "override invoked only for repeating checkpoint"
-    ~show:(show_list show_override)
-    ~expected:[ ("02-repeat", true, true) ]
-    ~actual:!override_calls;
-  check_eq "standard checkpoints still call on_pass" ~show:(show_list show_str)
-    ~expected:[ "01"; "03" ]
-    ~actual:(List.rev !standard_passes);
+  assert_that passed (equal_to ~msg:"override chain passes" true);
+  assert_that !override_calls
+    (equal_to ~msg:"override invoked only for repeating checkpoint"
+       [ ("02-repeat", true, true) ]);
+  assert_that
+    (List.rev !standard_passes)
+    (equal_to ~msg:"standard checkpoints still call on_pass" [ "01"; "03" ])
 
-  Table_test.finish ()
+let () =
+  run_test_tt_main
+    ("series_runner"
+    >::: [
+           "an empty series passes at once" >:: test_empty_series;
+           "a verification chain" >:: test_verification_chain;
+           "a prepare error stops the chain" >:: test_prepare_error;
+           "a trial error stops the chain" >:: test_trial_error;
+           "an override hook" >:: test_override;
+         ])

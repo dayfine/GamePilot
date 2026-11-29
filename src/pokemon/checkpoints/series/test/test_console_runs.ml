@@ -2,50 +2,55 @@
    without already_at_start), and after it by its outcome, with and without
    saving after a pass. No fakes: pure functions on typed values. *)
 
+open OUnit2
+open Matchers
 open Checkpoints_series
 module C = Console_runs
 
-let show_steps l =
-  match l with
-  | [] -> "[]"
-  | l -> "[" ^ String.concat "; " (List.map C.step_name l) ^ "]"
+let test_before_run _ =
+  assert_that
+    (C.before_run ~already_at_start:false)
+    (equal_to ~msg:"not already at start: back to the last save"
+       [ C.Return_to_save ]);
+  assert_that
+    (C.before_run ~already_at_start:true)
+    (equal_to ~msg:"already at start: skip return to save" [])
 
-let check_eq name ~show ~expected ~actual =
-  Table_test.report name
-    (if actual = expected then Ok ()
-     else
-       Error
-         (Printf.sprintf "expected %s, got %s" (show expected) (show actual)))
+let test_after_run _ =
+  assert_that
+    (C.after_run ~save_after_pass:true C.Passed)
+    (equal_to ~msg:"passed, saving after a pass: save in game, keep the frame"
+       [ C.Save_in_game; C.Keep_start_frame ]);
+  assert_that
+    (C.after_run ~save_after_pass:false C.Passed)
+    (equal_to ~msg:"passed, no save after a pass: nothing" []);
+  assert_that
+    (C.after_run ~save_after_pass:true C.Failed_event)
+    (equal_to ~msg:"an event failed: back to the last save, never a save"
+       [ C.Return_to_save ]);
+  assert_that
+    (C.after_run ~save_after_pass:true C.Failed_end_check)
+    (equal_to ~msg:"an end check failed: back to the last save, never a save"
+       [ C.Return_to_save ]);
+  assert_that
+    (C.after_run ~save_after_pass:true C.Stopped)
+    (equal_to ~msg:"stopped from the watch page: left where it stopped" [])
+
+let test_outcome_of_failure _ =
+  assert_that
+    (C.outcome_of_failure
+       (Unmet_postconditions
+          [ Engine_postcondition.Postcondition.not_read "money" ]))
+    (equal_to ~msg:"unmet postconditions are an end check" C.Failed_end_check);
+  assert_that
+    (C.outcome_of_failure (No_handler "walk"))
+    (equal_to ~msg:"no handler is an event failure" C.Failed_event)
 
 let () =
-  check_eq "before run, not already at start: back to the last save"
-    ~show:show_steps ~expected:[ C.Return_to_save ]
-    ~actual:(C.before_run ~already_at_start:false);
-  check_eq "before run, already at start: skip return to save" ~show:show_steps
-    ~expected:[]
-    ~actual:(C.before_run ~already_at_start:true);
-  check_eq "passed, saving after a pass: save in game, keep the frame"
-    ~show:show_steps
-    ~expected:[ C.Save_in_game; C.Keep_start_frame ]
-    ~actual:(C.after_run ~save_after_pass:true C.Passed);
-  check_eq "passed, no save after a pass: nothing" ~show:show_steps ~expected:[]
-    ~actual:(C.after_run ~save_after_pass:false C.Passed);
-  check_eq "an event failed: back to the last save, never a save"
-    ~show:show_steps ~expected:[ C.Return_to_save ]
-    ~actual:(C.after_run ~save_after_pass:true C.Failed_event);
-  check_eq "an end check failed: back to the last save, never a save"
-    ~show:show_steps ~expected:[ C.Return_to_save ]
-    ~actual:(C.after_run ~save_after_pass:true C.Failed_end_check);
-  check_eq "stopped from the watch page: left where it stopped" ~show:show_steps
-    ~expected:[]
-    ~actual:(C.after_run ~save_after_pass:true C.Stopped);
-  check_eq "unmet postconditions are an end check" ~show:C.outcome_name
-    ~expected:C.Failed_end_check
-    ~actual:
-      (C.outcome_of_failure
-         (Unmet_postconditions
-            [ Engine_postcondition.Postcondition.not_read "money" ]));
-  check_eq "no handler is an event failure" ~show:C.outcome_name
-    ~expected:C.Failed_event
-    ~actual:(C.outcome_of_failure (No_handler "walk"));
-  Table_test.finish ()
+  run_test_tt_main
+    ("console_runs"
+    >::: [
+           "before run" >:: test_before_run;
+           "after run" >:: test_after_run;
+           "outcome of failure" >:: test_outcome_of_failure;
+         ])

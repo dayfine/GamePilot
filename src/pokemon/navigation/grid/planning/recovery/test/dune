@@ -1,6 +1,10 @@
 (tests
  (names test_wall_recovery test_wander_recovery)
  (libraries
+  ounit2
+  matchers
   gamepilot.grid_geometry
   gamepilot.grid_recovery
-  gamepilot.table_test))
+  gamepilot.table_test)
+ (preprocess
+  (pps ppx_test_matcher)))

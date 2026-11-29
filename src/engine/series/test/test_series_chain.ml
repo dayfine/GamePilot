@@ -2,111 +2,81 @@
    rounds, and attempts. Fakes are pure callbacks that record the contexts they
    receive and return scripted pass/fail outcomes. *)
 
+open OUnit2
+open Matchers
 open Engine_run
 open Engine_series
 module S = Series_chain
 
-let check_eq name ~show ~expected ~actual =
-  Table_test.report name
-    (if actual = expected then Ok ()
-     else
-       Error
-         (Printf.sprintf "expected %s, got %s" (show expected) (show actual)))
+let policy_of mode =
+  match Checkpoint_trials.policy mode with Ok p -> p | Error e -> failwith e
 
-let show_bool = string_of_bool
-let show_opt = function None -> "None" | Some s -> Printf.sprintf "Some %S" s
+let test_already_at_start _ =
+  assert_that
+    (S.already_at_start ~continuing_from_pass:false ~trial:1 ~attempt:1)
+    (equal_to ~msg:"cold start (first checkpoint): not already at start" false);
+  assert_that
+    (S.already_at_start ~continuing_from_pass:true ~trial:1 ~attempt:1)
+    (equal_to ~msg:"continuing from pass, trial 1, attempt 1: already at start"
+       true);
+  assert_that
+    (S.already_at_start ~continuing_from_pass:true ~trial:1 ~attempt:2)
+    (equal_to ~msg:"retry after failure (attempt 2): not already at start" false);
+  assert_that
+    (S.already_at_start ~continuing_from_pass:true ~trial:2 ~attempt:1)
+    (equal_to ~msg:"verification repeat (trial 2): not already at start" false);
+  assert_that
+    (S.already_at_start ~continuing_from_pass:false ~trial:2 ~attempt:1)
+    (equal_to
+       ~msg:"cold start verification repeat (trial 2): not already at start"
+       false)
 
-let show_item (it : string S.item) =
-  Printf.sprintf "{value=%S; next=%s; continuing_from_pass=%b}" it.value
-    (show_opt it.next) it.continuing_from_pass
-
-let show_list f l = "[" ^ String.concat "; " (List.map f l) ^ "]"
-
-let show_trial_at (n, attempt, at_start) =
-  Printf.sprintf "(trial=%d, attempt=%d, already_at_start=%b)" n attempt
-    at_start
-
-let show_verdict = function
-  | Checkpoint_trials.Run_again -> "Run_again"
-  | Checkpoint_passed { passes; runs } ->
-      Printf.sprintf "Checkpoint_passed {passes=%d; runs=%d}" passes runs
-  | Stopped why -> Printf.sprintf "Stopped %S" why
-
-let () =
-  (* already_at_start predicate *)
-  check_eq "cold start (first checkpoint): not already at start" ~show:show_bool
-    ~expected:false
-    ~actual:(S.already_at_start ~continuing_from_pass:false ~trial:1 ~attempt:1);
-  check_eq "continuing from pass, trial 1, attempt 1: already at start"
-    ~show:show_bool ~expected:true
-    ~actual:(S.already_at_start ~continuing_from_pass:true ~trial:1 ~attempt:1);
-  check_eq "retry after failure (attempt 2): not already at start"
-    ~show:show_bool ~expected:false
-    ~actual:(S.already_at_start ~continuing_from_pass:true ~trial:1 ~attempt:2);
-  check_eq "verification repeat (trial 2): not already at start" ~show:show_bool
-    ~expected:false
-    ~actual:(S.already_at_start ~continuing_from_pass:true ~trial:2 ~attempt:1);
-  check_eq "cold start verification repeat (trial 2): not already at start"
-    ~show:show_bool ~expected:false
-    ~actual:(S.already_at_start ~continuing_from_pass:false ~trial:2 ~attempt:1);
-
-  (* run_chain: empty *)
+(* [run_chain] over [items], each passing unless [fails] says otherwise: what
+   it returns and the items it visited, in order. *)
+let run_chain ?after ?(fails = fun _ -> false) items =
   let seen = ref [] in
   let ok =
-    S.run_chain [] (fun it ->
+    S.run_chain ?after items (fun it ->
         seen := it :: !seen;
-        true)
+        not (fails it))
   in
-  check_eq "empty chain returns true" ~show:show_bool ~expected:true ~actual:ok;
-  check_eq "empty chain visits nothing" ~show:(show_list show_item) ~expected:[]
-    ~actual:(List.rev !seen);
+  (ok, List.rev !seen)
 
-  (* run_chain: all pass with ~after *)
-  let seen = ref [] in
-  let ok =
-    S.run_chain ~after:"04" [ "01"; "02"; "03" ] (fun it ->
-        seen := it :: !seen;
-        true)
-  in
-  check_eq "passing chain returns true" ~show:show_bool ~expected:true
-    ~actual:ok;
-  check_eq "passing chain tracks continuing_from_pass and next"
-    ~show:(show_list show_item)
-    ~expected:
-      [
-        { value = "01"; next = Some "02"; continuing_from_pass = false };
-        { value = "02"; next = Some "03"; continuing_from_pass = true };
-        { value = "03"; next = Some "04"; continuing_from_pass = true };
-      ]
-    ~actual:(List.rev !seen);
+let test_run_chain_empty _ =
+  let ok, seen = run_chain [] in
+  assert_that ok (equal_to ~msg:"empty chain returns true" true);
+  assert_that seen is_empty
 
-  (* run_chain: stops on failure *)
-  let seen = ref [] in
-  let ok =
-    S.run_chain [ "01"; "02"; "03" ] (fun it ->
-        seen := it :: !seen;
-        it.value <> "02")
-  in
-  check_eq "failing chain returns false" ~show:show_bool ~expected:false
-    ~actual:ok;
-  check_eq "failing chain stops before remaining items"
-    ~show:(show_list show_item)
-    ~expected:
-      [
-        { value = "01"; next = Some "02"; continuing_from_pass = false };
-        { value = "02"; next = Some "03"; continuing_from_pass = true };
-      ]
-    ~actual:(List.rev !seen);
+let test_run_chain_all_pass _ =
+  let ok, seen = run_chain ~after:"04" [ "01"; "02"; "03" ] in
+  assert_that ok (equal_to ~msg:"passing chain returns true" true);
+  assert_that seen
+    (equal_to ~msg:"passing chain tracks continuing_from_pass and next"
+       [
+         { S.value = "01"; next = Some "02"; continuing_from_pass = false };
+         { value = "02"; next = Some "03"; continuing_from_pass = true };
+         { value = "03"; next = Some "04"; continuing_from_pass = true };
+       ])
 
-  (* run_trials: verification policy with continuing_from_pass = true *)
-  let policy =
-    match Checkpoint_trials.policy Verification with
-    | Ok p -> p
-    | Error e -> failwith e
+let test_run_chain_stops_on_failure _ =
+  let ok, seen =
+    run_chain
+      ~fails:(fun (it : string S.item) -> it.value = "02")
+      [ "01"; "02"; "03" ]
   in
+  assert_that ok (equal_to ~msg:"failing chain returns false" false);
+  assert_that seen
+    (equal_to ~msg:"failing chain stops before remaining items"
+       [
+         { S.value = "01"; next = Some "02"; continuing_from_pass = false };
+         { value = "02"; next = Some "03"; continuing_from_pass = true };
+       ])
+
+let test_run_trials_verification _ =
   let seen = ref [] in
   let verdict, _ =
-    S.run_trials policy ~continuing_from_pass:true ~trial:Fun.id (fun t ->
+    S.run_trials (policy_of Verification) ~continuing_from_pass:true
+      ~trial:Fun.id (fun t ->
         (* Simulate attempt 1 on every trial, plus a retry attempt 2 on trial 1. *)
         let a1 = S.trial_already_at_start t ~attempt:1 in
         seen := (t.number, 1, a1) :: !seen;
@@ -114,41 +84,53 @@ let () =
           seen := (t.number, 2, S.trial_already_at_start t ~attempt:2) :: !seen;
         Ok Checkpoint_trials.Passed)
   in
-  check_eq "verification trials pass" ~show:show_verdict
-    ~expected:(Checkpoint_passed { passes = 3; runs = 3 })
-    ~actual:verdict;
-  check_eq "verification trials: only trial 1 attempt 1 is already at start"
-    ~show:(show_list show_trial_at)
-    ~expected:[ (1, 1, true); (1, 2, false); (2, 1, false); (3, 1, false) ]
-    ~actual:(List.rev !seen);
+  assert_that verdict
+    (equal_to ~msg:"verification trials pass"
+       (Checkpoint_trials.Checkpoint_passed { passes = 3; runs = 3 }));
+  assert_that (List.rev !seen)
+    (equal_to
+       ~msg:"verification trials: only trial 1 attempt 1 is already at start"
+       [ (1, 1, true); (1, 2, false); (2, 1, false); (3, 1, false) ])
 
-  (* run_trials: error stops early *)
+let test_run_trials_error_stops _ =
   let seen = ref [] in
   let verdict, _ =
-    S.run_trials policy ~continuing_from_pass:false ~trial:Fun.id (fun t ->
+    S.run_trials (policy_of Verification) ~continuing_from_pass:false
+      ~trial:Fun.id (fun t ->
         seen := (t.number, 1, S.trial_already_at_start t ~attempt:1) :: !seen;
         if t.number = 2 then Error "no folder" else Ok Checkpoint_trials.Passed)
   in
-  check_eq "trial error stops policy" ~show:show_verdict
-    ~expected:(Stopped "no folder") ~actual:verdict;
-  check_eq "trial error stops before trial 3" ~show:(show_list show_trial_at)
-    ~expected:[ (1, 1, false); (2, 1, false) ]
-    ~actual:(List.rev !seen);
+  assert_that verdict
+    (equal_to ~msg:"trial error stops policy"
+       (Checkpoint_trials.Stopped "no folder"));
+  assert_that (List.rev !seen)
+    (equal_to ~msg:"trial error stops before trial 3"
+       [ (1, 1, false); (2, 1, false) ])
 
-  (* verdict_outcome *)
-  let show_verdict_out (passed, line) =
-    Printf.sprintf "(%b, %s)" passed (show_opt line)
-  in
-  check_eq "verdict_outcome passed with note" ~show:show_verdict_out
-    ~expected:(true, Some "[Checkpoints] 01: passed (3 of 3 runs) (capped)")
-    ~actual:
-      (S.verdict_outcome ~note:" (capped)" ~id:"01"
-         (Checkpoint_trials.Checkpoint_passed { passes = 3; runs = 3 }));
-  check_eq "verdict_outcome stopped" ~show:show_verdict_out
-    ~expected:(false, Some "[Checkpoints] 01: stopped: bad")
-    ~actual:(S.verdict_outcome ~id:"01" (Checkpoint_trials.Stopped "bad"));
-  check_eq "verdict_outcome run_again" ~show:show_verdict_out
-    ~expected:(false, None)
-    ~actual:(S.verdict_outcome ~id:"01" Checkpoint_trials.Run_again);
+let test_verdict_outcome _ =
+  assert_that
+    (S.verdict_outcome ~note:" (capped)" ~id:"01"
+       (Checkpoint_trials.Checkpoint_passed { passes = 3; runs = 3 }))
+    (equal_to ~msg:"verdict_outcome passed with note"
+       (true, Some "[Checkpoints] 01: passed (3 of 3 runs) (capped)"));
+  assert_that
+    (S.verdict_outcome ~id:"01" (Checkpoint_trials.Stopped "bad"))
+    (equal_to ~msg:"verdict_outcome stopped"
+       (false, Some "[Checkpoints] 01: stopped: bad"));
+  assert_that
+    (S.verdict_outcome ~id:"01" Checkpoint_trials.Run_again)
+    (equal_to ~msg:"verdict_outcome run_again" (false, None))
 
-  Table_test.finish ()
+let () =
+  run_test_tt_main
+    ("series_chain"
+    >::: [
+           "already_at_start" >:: test_already_at_start;
+           "run_chain: empty" >:: test_run_chain_empty;
+           "run_chain: all pass with ~after" >:: test_run_chain_all_pass;
+           "run_chain: stops on failure" >:: test_run_chain_stops_on_failure;
+           "run_trials: verification, continuing from a pass"
+           >:: test_run_trials_verification;
+           "run_trials: an error stops early" >:: test_run_trials_error_stops;
+           "verdict_outcome" >:: test_verdict_outcome;
+         ])

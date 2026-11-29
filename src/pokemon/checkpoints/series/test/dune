@@ -2,6 +2,8 @@
  (names test_console_runs test_checkpoint_order_plans)
  (modules test_console_runs test_checkpoint_order_plans)
  (libraries
+  ounit2
+  matchers
   gamepilot.table_test
   gamepilot.wire
   gamepilot.engine_postcondition

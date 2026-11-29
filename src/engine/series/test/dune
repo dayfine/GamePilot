@@ -14,7 +14,11 @@
   test_series_chain
   test_series_runner)
  (libraries
+  ounit2
+  matchers
   gamepilot.table_test
   gamepilot.wire
   gamepilot.engine_run
-  gamepilot.engine_series))
+  gamepilot.engine_series)
+ (preprocess
+  (pps ppx_test_matcher)))
