@@ -3,6 +3,7 @@
  (public_name gamepilot.frlg_overworld)
  (libraries
   gamepilot.wire
+  gamepilot.repo_io
   gamepilot.effects
   gamepilot.screen_state
   gamepilot.grid_geometry

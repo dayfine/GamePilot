@@ -49,6 +49,41 @@ let default_daemon_dev () =
   else "unexpected: " ^ d
 
 let case name input expectation : Table_test.case = { name; input; expectation }
+let shown = function Ok v -> "ok " ^ v | Error e -> "error " ^ e
+let missing = "/definitely/not/here/gamepilot.json"
+let file_io_value () = shown (File_io.result (fun () -> "read"))
+
+let file_io_sys_error () =
+  match File_io.result (fun () -> In_channel.with_open_bin missing ignore) with
+  | Error e when String.ends_with ~suffix:"No such file or directory" e ->
+      "error"
+  | other -> shown (Result.map (fun () -> "") other)
+
+let file_io_unix_error () =
+  shown
+    (File_io.result (fun () ->
+         ignore (Unix.stat missing);
+         ""))
+
+let file_io_json_error () =
+  match
+    File_io.result
+      ~json_error:(fun e -> "custom: " ^ e)
+      (fun () -> Yojson.Safe.to_string (Yojson.Safe.from_string "{"))
+  with
+  | Error e when String.starts_with ~prefix:"custom: " e -> "custom"
+  | other -> shown other
+
+let json_file_names_file () =
+  let path = Filename.temp_file "repo_io_" ".json" in
+  Out_channel.with_open_bin path (fun oc -> output_string oc "{");
+  let read = Json_file.read path in
+  Sys.remove path;
+  match read with
+  | Error e when String.starts_with ~prefix:(Filename.basename path ^ ": ") e ->
+      "named"
+  | Error e -> "unnamed: " ^ e
+  | Ok _ -> "parsed"
 
 let () =
   Table_test.run "repo_io"
@@ -62,4 +97,13 @@ let () =
         default_daemon_dev "ok";
       case "data_dir falls back to <home>/.local/share/gamepilot/<name>"
         data_dir_default "ok";
+      case "File_io.result: a value is Ok" file_io_value "ok read";
+      case "File_io.result: Sys_error becomes its message" file_io_sys_error
+        "error";
+      case "File_io.result: Unix_error names the call" file_io_unix_error
+        "error stat: No such file or directory";
+      case "File_io.result: a JSON error goes through json_error"
+        file_io_json_error "custom";
+      case "Json_file.read: a JSON error names the file" json_file_names_file
+        "named";
     ]
