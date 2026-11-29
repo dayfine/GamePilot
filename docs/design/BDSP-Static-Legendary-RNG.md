@@ -1,378 +1,310 @@
-# BDSP Static Legendary RNG Manipulation — Engineering Design
-
-[GamePilot's implementation roadmap](../roadmap/bdsp-legendary-rng.md) tracks the OCaml
-work for [issue #18](https://github.com/dayfine/GamePilot/issues/18). It records what has landed
-on GamePilot and what remains before the first Ramanas Park console run.
-
-The design below comes from the closed
-[dayfine/Arduino-Source#782](https://github.com/dayfine/Arduino-Source/pull/782). Its repository
-status, file layout, CI, and PR slices describe the C++ fork. Source links point to the
-[revision reviewed in the fork's PR #772](https://github.com/dayfine/Arduino-Source/tree/017694d6974f6c6eccd7a80560d7d3dca912d324).
-
-**Update (2026-11-29): the Munchlax intro boot seed is dropped.** The user decided it is not
-needed, and [#402](https://github.com/dayfine/GamePilot/pull/402) removed GamePilot's
-`Munchlax_seed_finder` and the Munchlax presets in `Eye_blink_reader`. The shipped program,
-`bdsp.static_rng`, recovers the seed from player blinks at the empty Ramanas Park pedestal
-(`Pedestal_seed_finder`), then inserts the slate, enters, re-identifies under `1PK`
-(`In_chamber_reidentifier`) and fires the trigger. Pre-slate pedestal saves and quiet-room saves
-(Workflow A) are unaffected. Saves made *inside* a chamber facing the legendary (post-slate
-Ramanas Park, Heatran, Regigigas, Darkrai, Hall of Origin Arceus Mode A, roamers) had Munchlax
-as their seed source; player blinks there cannot recover the seed (point 1 below). Research in
-[#406](https://github.com/dayfine/GamePilot/issues/406) replaces that path with the community method (Project_Xs): measure `0PK` at a quiet spot
-before the encounter, then run the timeline into the room, where the legendary's first blink is
-drawn from the RNG rather than measured. `1PK` re-identification in front of the legendary is a
-short-range fallback, used for Regigigas, Darkrai and Cresselia (optionally Heatran). [#406](https://github.com/dayfine/GamePilot/issues/406) also
-tracks the code fix: today's `Standing_at_encounter` path measures `0PK` with the legendary on
-screen. The per-target seed spots and delays below cite [#406](https://github.com/dayfine/GamePilot/issues/406); none is console-tested yet. See §7
-item 5.
-
-## Executive Summary
-
-This repository (`bdsp/core-adopt` / `#772`) already contains a clean, modular, Qt-free BDSP RNG foundation built for `StarterRng` (`Xorshift128`, GF(2) solver, periodic player/NPC blink extraction, Munchlax float-interval `IntroSeedFinder`, `BdspStaticSearcher`, `AdvanceClock`, `RngTimeline`, `RngAim`, `SummaryReader`, and `BdspRngFilterTable`). Better yet, [Pokemon_BdspRng.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/Pokemon/Pokemon_BdspRng.cpp) **already implements** 3-flawless-IV generation, Hidden Abilities (`ability_kind = 2`), arbitrary gender ratios, Synchronize nature forcing, shiny-lock handling, and `XoroshiroBDSP` roamer generation.
-
-However, extending from Lake Verity Starters to all **26+ BDSP Static Legendaries, Mythicals, and Bonus Encounters** exposes **five critical architectural differences** that must be solved cleanly without regressing `StarterRng`:
-
-1. **The 3D Pokémon Model Blink Problem (Fundamental Engine Constraint)**:
-   In BDSP, human characters (including the Player) roll blinks on a strict **periodic `~1.017s` timer** (`bits 1..3 == 0`), which [PokemonBDSP_StateSolver.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateSolver.cpp) (`solve_state_from_samples`) requires. By contrast, **loaded 3D Pokémon overworld models** (spawned Ramanas Park legendaries, Dialga/Palkia, Uxie/Azelf, Giratina, Heatran, Regigigas, Darkrai, Arceus) roll blinks on an **aperiodic state-dependent float timer (`[3.285s, 12.285s]`)**. Running periodic player-blink state recovery while a 3D legendary model is simultaneously consuming `rng.next()` misaligns the GF(2) matrix equations and fails to solve.
-2. **Two Complementary Seed + Anchor Workflows Solve Every Chamber**:
-   - **Workflow A — Quiet-Room Player Blink (`npcs = 1, pokemon_models = 0`) + Room-Entry / Pedestal Timeline**: Save 1 step outside the chamber (Dialga/Palkia, Uxie/Azelf, Giratina) or before triggering a non-model encounter (Rotom TV, Ramanas empty pedestal), recover the 128-bit state from player blinks, then enter the chamber and use `simulate_timeline({npcs = 1, pokemon_models = 1})` to place the final `A` press inside a blink-free gap (`delay ≈ 84`).
-   - **Workflow B — Boot-Time Munchlax `IntroSeedFinder` + In-Chamber `1PK` Re-Identification (`reidentify_with_pokemon_models`)**: Recover the 128-bit `Xorshift128` seed on the **Munchlax intro screen** (which persists across loading the save file and is **100% invariant to player model, Veilstone outfits, room lighting, and camera zoom**), load directly in front of the saved Legendary (Ramanas Park *after* inserting a slate—critical for random-pool Discovery/Kanto/Johto/Soul slates!—plus Heatran, Regigigas, Darkrai, Hall of Origin Arceus, and Roamers), re-identify the exact advance in ~60s accounting for `1 Player + 1 Pokémon Model` (`1PK`), and fire on the target advance.
-     *(2026-11-29: the Munchlax boot step is dropped and not carried into GamePilot. The `1PK` re-identification stays and is implemented (`In_chamber_reidentifier`), seeded from a pedestal or quiet-spot player-blink seed taken before entering. Per [#406](https://github.com/dayfine/GamePilot/issues/406), the seed comes from a quiet spot before the encounter plus the timeline, with `1PK` re-identification as the fallback where noted; see §7 item 5. The claim above that the Munchlax seed persists across loading the save was never sourced.)*
-3. **Existing Scaffold Bugs & Hardcoded Starter Assumptions Caught During Audit**:
-   - [PokemonBDSP_RngTargets.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RngTargets.cpp) currently scaffolds `Giratina` at Lv. 47 (actual: **Lv. 70**), `Regirock/Regice/Registeel` at Lv. 30 with `ability_kind = 3` (actual in Ramanas Park: **Lv. 70** with forced Hidden Ability `ability_kind = 2`), and omits the 8th `BdspTimelineContext` field (`advances_after_accept = 0` instead of `~84`).
-   - [PokemonBDSP_SummaryReader.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Inference/Rng/PokemonBDSP_SummaryReader.cpp#L115-L146) hardcodes Level-5 starter stat bounds (`5..40` non-HP, 2-digit `15..30` HP), which rejects every Level 30–80 Legendary stat (`60..350+`).
-   - [PokemonBDSP_SummaryNavigation.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_SummaryNavigation.cpp#L50-L92) assumes the pre-Pokédex 2-icon X menu and Party Slot 1, whereas Legendary hunters have the 7-icon X menu and up to 6 party members (e.g., Regigigas requires all 3 Regis in party).
-   - [PokemonBDSP_TargetSelection.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_TargetSelection.cpp#L95) and [PokemonBDSP_RngCalibration.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RngCalibration.cpp#L152) do not pass `synchronize_nature` to `BdspStaticSearcher`. Adding Synchronize boosts Shiny + Desired Nature target density by **25×** (`1/4096` instead of `1/102,400`) and accounts for the skipped nature roll (`-1` shift on height/weight).
-4. **Shaymin Anomaly (`~279 advances/sec`)**:
-   Flower Paradise's blowing flower petals consume ~279 RNG advances/sec continuously, making standard blink-timed static RNG unviable on overworld Flower Paradise; `ShinyHunt-Shaymin` runaway remains the right shiny tool unless using an advanced Underground/menu-buffer flow.
-5. **Stream History (`STREAM_HISTORY`) Silent Failure Mode**:
-   `StreamHistoryOption` defaults to **`DEFAULT_ENABLED` on beta builds** (`10 FPS`, `720p` smooth CPU scale + JPEG `imencode`). A single 80–120 ms frame stall during the second dip of a Double blink (`bit 0 = 1`) causes `group_blinks()` to misclassify it as `BlinkType::Single` (`bit 0 = 0`), injecting a hard GF(2) contradiction into `solve_state_from_samples()` that ruins an entire 52-blink (~7 min) window.
-
----
-
-## 1. Reusable Core vs. Per-Encounter Delta
-
-### 1.1 Module-by-Module Reuse Audit
-
-| Existing Module | File(s) | Status | What Works As-Is vs. Exact Generalization Needed |
-| :--- | :--- | :--- | :--- |
-| **PRNG & GF(2) Math** | [Pokemon_Xorshift128.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/Pokemon/Pokemon_Xorshift128.h), [Pokemon_Gf2Matrix.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/Pokemon/Pokemon_Gf2Matrix.h), [Pokemon_Xoroshiro128Plus.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/Pokemon/Pokemon_Xoroshiro128Plus.h) | **Reuse 100% As-Is** | 128-bit `Xorshift128`, $O(\log N)$ jump matrices, `Xorshift128List<64>` window, and `gf2_solve_128` null-space solver need zero changes. |
-| **BDSP Static & Roamer Generator** | [Pokemon_BdspRng.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/Pokemon/Pokemon_BdspRng.h), [Pokemon_BdspRng.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/Pokemon/Pokemon_BdspRng.cpp) | **Reuse ~98% As-Is** | Already supports `guaranteed_ivs = 3`, `ability_kind` (`0/1` fixed, `2` HA with dummy `source.next()`, `3` `source.next(2)`), `gender_ratio` (`0`, `127`, `254`, `255`), `shiny_locked`, `roamer` (`XoroshiroBDSP`), and `synchronize_nature`. **Delta**: Verify `ability_kind` (`0` vs `3`) on single-ability Sinnoh statics and Synchronize behavior on `bdsp_generate_roamer` against PokeFinder `StaticGenerator8b` / `RoamerGenerator8b` (see §1.2). |
-| **Blink Physics & Solver** | [PokemonBDSP_BlinkModel.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BlinkModel.h), [PokemonBDSP_StateSolver.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateSolver.h) | **Reuse 100% As-Is** | Both solvers—`solve_state_from_samples` (periodic human blinks, already supporting `std::optional<BlinkType>`) and `solve_state_from_pokemon_blinks` (aperiodic Munchlax float intervals)—work out of the box. |
-| **Eye Template Matcher & Extraction** | [PokemonBDSP_EyeBlinkDetector.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Inference/Rng/PokemonBDSP_EyeBlinkDetector.h), [PokemonBDSP_BlinkExtraction.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Inference/Rng/PokemonBDSP_BlinkExtraction.h) | **Minor Enhancement** | `EyeBlinkWatcher` and `extract_blinks` work as-is. **Delta**: Add sample-timestamp gap tracking (`max_gap_ms`) and return `std::optional<BlinkType>` (`std::nullopt` when a frame drop `> 65ms` occurs inside `[t + 0.15s, t + 0.55s]`) so dropped frames never poison `bit 0` (see §5). |
-| **Intro Seed Finder (Munchlax)** | [PokemonBDSP_IntroSeedFinder.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.cpp) | **Extract Reusable Function** | Currently embedded inside `IntroSeedFinder::program()`. **Delta**: Extract `recover_intro_munchlax_state(env, context, collection_display, state_display)` into a shared helper so both `IntroSeedFinder` and `StaticLegendaryRng` (Workflow B) call the exact same routine on boot before mashing `ZL` through the title screen. *(Not carried into GamePilot: the Munchlax boot seed is dropped, §7 item 5.)* |
-| **Overworld Blink Recovery** | [PokemonBDSP_BlinkRecovery.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BlinkRecovery.h), [PokemonBDSP_AdvanceClock.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_AdvanceClock.h) | **Minor Generalization** | Works as-is for `npcs = 1` quiet rooms (`BedroomSeedFinder` already uses `config.npcs = 1`). **Delta**: Allow `min_rolls_to_try = 38` for `npcs = 1` (~152 equations, saving ~50s vs 44 blinks), add overworld cave/pedestal player eye scene configs in `PokemonBDSP_BlinkScenes.{h,cpp}`, and add an overload of `hold_and_reanchor` supporting `1PK` re-identification when holding in front of a spawned Legendary. |
-| **State Re-Identifier** | [PokemonBDSP_StateReidentifier.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateReidentifier.h) | **Extend (`1PK` Mode)** | Currently supports `Intervals` and `Types` for pure periodic `npcs >= 1` (`pokemon_models = 0`). **Delta**: Add `reidentify_with_pokemon_models()` (`1 Player + 1 Pokémon Model`) for in-chamber saves after Munchlax boot seed or room walk-in (see §1.3). *(GamePilot: implemented as `In_chamber_reidentifier`, seeded from a pedestal player-blink seed; the Munchlax boot seed is dropped.)* |
-| **RNG Targets Table** | [PokemonBDSP_RngTargets.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RngTargets.h), [PokemonBDSP_RngTargets.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RngTargets.cpp) | **Fix Bugs & Expand** | Fix `Giratina` level (`47 → 70`), `Regirock/Regice/Registeel` level & ability (`30 → 70`, `ability_kind = 3 → 2`), and missing `advances_after_accept` (`0 → 84`). Expand to all 26 targets with `BaseStats`, gender ratios, ability kinds, and encounter execution descriptors. |
-| **Timeline Simulator & Execution** | [PokemonBDSP_RngTimeline.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RngTimeline.h), [PokemonBDSP_RngExecution.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RngExecution.h) | **Keep Starter + Add Static** | `simulate_timeline()` already simulates `npcs` periodic ticks + `pokemon_models` float blinks after `white_delay_seconds` and `advance_delay`! However, `schedule_presses()` in `RngExecution.cpp` hardcodes Lake Verity's 3-press Starly/briefcase sequence. **Delta**: Leave `schedule_presses()` untouched for `StarterRng`; add `StaticPressSchedule` + `schedule_static_presses()` for single-confirm static timelines and `pokemon_models == 0` direct triggers (see §1.4). |
-| **Target Selection & Calibration** | [PokemonBDSP_TargetSelection.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_TargetSelection.h), [PokemonBDSP_RngCalibration.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RngCalibration.h), [PokemonBDSP_RngAim.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RngAim.h) | **Generalize** | Pass `uint8_t synchronize_nature = BDSP_NO_SYNCHRONIZE` into `TargetSearchRequest`, `select_target()`, and `identify_hit_advance()`. Support `StaticPressSchedule` in target selection. Alias `using BdspObservedPokemon = BdspObservedStarter;` and add optional `IvJudgeReader::Results` matching alongside `StatReads`. Add `initial_bias` support to `RngAim`. |
-| **Summary & Box Verification** | [PokemonBDSP_SummaryReader.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Inference/Rng/PokemonBDSP_SummaryReader.cpp), [PokemonBDSP_SummaryNavigation.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_SummaryNavigation.cpp) | **Fix Bounds & Add Box Path** | Parameterize `SummaryReader::read_stats()` with legal `[min_stat, max_stat]` bounds computed from `BaseStats` + `level` (supporting 3-digit stats up to 500 and `HP/HP` 6-digit strings). Add post-Pokédex PC Box inspection (`overworld_to_box` + `BoxNatureDetector` + `IvJudgeReaderScope` + Summary from Box) so any party size `1..6` works. |
-| **Filter, Displays, Battle & Catch** | [PokemonBDSP_RngFilter.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Options/PokemonBDSP_RngFilter.h), [PokemonBDSP_RngDisplays.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RngDisplays.h), [PokemonBDSP_ShinyEncounterDetector.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Inference/ShinyDetection/PokemonBDSP_ShinyEncounterDetector.h), [PokemonBDSP_BasicCatcher.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/PokemonBDSP_BasicCatcher.h) | **Reuse 100% As-Is** | `detect_shiny_battle(..., WILD_POKEMON, ...)` (used in `LegendaryReset`), `basic_catcher()`, `overworld_to_box()`, `BdspRngFilterTable`, and `RngDisplays` work directly. |
-
----
-
-### 1.2 Generator Details: TSV Independence, Synchronize, & Ability Rolls
-
-1. **Why User SID / TSV Is NOT Required for Shiny Static Legendaries**:
-   In [Pokemon_BdspRng.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/Pokemon/Pokemon_BdspRng.cpp#L169-L182), `resolve_shiny()` computes shininess from the generated fake trainer ID `sidtid = source.next()` and `raw_pid = source.next()`:
-   ```cpp
-   BdspShiny shiny = bdsp_get_shiny(pid, (uint16_t)((sidtid >> 16) ^ (sidtid & 0xffff)));
-   ```
-   The player's actual `tsv` is **only** used afterward by `force_shiny()` / `force_not_shiny()` to rewrite the high 16 bits of `result.pid` so the Pokémon renders shiny (or non-shiny) for the player's Trainer ID. Thus `tsv = 0` predicts **exact Star/Square/None shininess, EC, IVs, Ability, Gender, Nature, Height, and Weight** with zero user SID setup.
-
-2. **Synchronize Lead Support**:
-   In BDSP static encounters, an active or fainted **Slot 1 Pokémon with `Synchronize`** forces `result.nature = lead_nature` with **100% probability** and **skips the `source.next(25)` nature RNG call** (already modeled in [Pokemon_BdspRng.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/Pokemon/Pokemon_BdspRng.cpp#L250-L253)).
-   - **Impact on wait time**: Without Synchronize, a Shiny + Specific Nature spread occurs once every `4096 × 25 = 102,400` advances (~29 hours at 1 NPC tick/sec without Pokédex skipping, or ~5.2 minutes of Pokédex scrolling). With Synchronize, **every shiny advance (`1/4096`) has the target nature** (~69 minutes worst-case idle wait, or ~12 seconds of Pokédex scrolling!).
-   - **Roamer Synchronize Caveat**: For Mesprit and Cresselia, IVs, EC, and Shininess are locked when released via `XoroshiroBDSP(ec)` (`bdsp_generate_roamer`), whereas BDSP applies Synchronize to override the roamer's nature **when entering the wild grass battle**, not at release. In PR Slice 1, we must verify against PokeFinder's `RoamerGenerator8b.cpp` whether `roamer.next_uint(25)` is always consumed inside `XoroshiroBDSP(ec)` even when a Synchronize lead is present at release (affects only `height`/`weight` of the roamer).
-
-3. **`ability_kind` Verification**:
-   - **Ramanas Park catchable legendaries**: All have forced Hidden Ability (`ability_kind = 2`), except species with no Hidden Ability (`Latios`, `Latias`, `Kyogre`, `Groudon`, `Rayquaza` — all single-ability species). Note that in `generate_static_impl`, both `ability_kind = 2` and `ability_kind = 3` consume **1** `source.next()` call, whereas `ability_kind = 0` consumes **0** calls. Slice 1 unit tests will lock down `ability_kind` for single-ability species (`Levitate` / `Drizzle` / `Drought` / `Air Lock` / `Pressure` / `Multitype` / `Bad Dreams` / `Natural Cure`) directly against PokeFinder 4.x reference outputs.
-
----
-
-### 1.3 Solving the `1PK` In-Chamber Re-Identification Problem
-
-Saving **inside** the encounter chamber directly facing the Legendary (after inserting the Ramanas Park slate, or on the Hall of Origin stairs before Arceus, or in front of Heatran/Regigigas/Darkrai/Cresselia/Mesprit) is vastly cleaner for users than multi-room blind walks:
-- In Ramanas Park, **Discovery, Kanto, Johto, and Soul Slates** pick randomly among remaining uncaught trio/duo members upon slate insertion; saving *after* inserting the slate locks the exact species and skips the slate cutscene on every reset.
-- For Heatran (Stark Mountain) and Regigigas (Snowpoint Temple), walking from an outer room crosses ice puzzles or 16-NPC rooms (`~1,300+` noisy advances). *(The 16 NPCs are sourced now: Project_Xs `config_heatran` uses NPCs=16, [#406](https://github.com/dayfine/GamePilot/issues/406). The `~1,300+` figure is not. [#406](https://github.com/dayfine/GamePilot/issues/406) still seeds both from a quiet spot outside: see the matrix.)*
-
-**How Workflow B (`Munchlax Boot Seed` + `1PK Re-Identification`) Works Automagically**:
-
-> **2026-11-29:** Step 1's Munchlax boot seed is dropped (§7 item 5) and steps 1–2 are not carried into GamePilot. Steps 3–5, the `1PK` re-identification, stay and are implemented as `In_chamber_reidentifier`. In `bdsp.static_rng` its base state comes from player blinks at the empty pedestal (`Pedestal_seed_finder`) before the slate is inserted, not from a boot seed. For other targets, [#406](https://github.com/dayfine/GamePilot/issues/406) measures at a quiet spot before the encounter and runs the timeline in; `1PK` re-identification in front of the legendary is a short-range fallback (about 100 advances per the video, about 300 per the Project_Xs FAQ).
-
-1. On game launch (`from_home_close_and_reopen_game` → Munchlax intro cutscene), `recover_intro_munchlax_state()` watches `Munchlax.png` for ~45–55 blinks (~6.5 min) and recovers the exact boot `Xorshift128State` (`seed_boot`).
-2. Program mashes `ZL` through the title screen into the overworld save (`gamemenu_to_ingame`), spending ~2,000–15,000 advances during save load.
-3. Upon entering the overworld (at `t = t_load`), the player character (`npcs = 1`) and the single spawned Legendary (`pokemon_models = 1`) initialize their blink timers (`seed_timeline_queue`), or—if we open & close the Pokémon/Bag full-screen menu once—re-initialize cleanly at `t = t_close`!
-4. Player faces the camera (or opens Rowan's key-item prompt via `BUTTON_Y` / registered key item if needed to freeze idle fidgets) and watches **only the player's eye** for `8–12` player blinks (~65–95s).
-5. `reidentify_with_pokemon_models()` searches `start_advance ∈ [search_min, search_max]` (e.g., `[500, 40000]`):
-   - **Fresh-scene mode** (post-load or post-menu-close): Runs `simulate_timeline(rng_at(s), {npcs = 1, pokemon_models = 1})` and matches predicted player blink tick indices and `BlinkType`s against observed player blinks. Not only does this pin down `s` uniquely in `< 5 ms`, it also **locks the exact phase of the Legendary's next float blink**!
-   - **General unseeded `1PK` mode** (periodic re-anchor): Between consecutive player blinks separated by $\Delta k$ player ticks ($\Delta t = \Delta k \cdot T_{\text{tick}}$), 1 Pokémon model can consume only $p \in [\lfloor \Delta t / 12.285 \rfloor, \lceil \Delta t / 3.285 \rceil]$ advances, and once its first blink time $u_1 \in (t_0, t_0 + 12.285\text{s}]$ (discretized on a `0.1s` grid) is chosen, all subsequent Pokémon blink times $u_2, u_3, \dots$ are deterministic functions of `rng.next()`. Filtering candidate `s` by `nibble_blinked(nibbles[s])` + 8–10 player blinks yields a unique `(current_advance, next_pokemon_blink_window)` in `< 10 ms`.
-
----
-
-### 1.4 Static Timeline vs. Starter Timeline (`RngExecution`)
-
-`StarterRng` needs 3 timed inputs (`briefcase` → `starly` after 10 events → `select` + `confirm` inside one free 2-Starly gap, total span `~171` advances).
-Static Legendaries need a much simpler `StaticPressSchedule`:
-
-```cpp
-enum class StaticTriggerKind : uint8_t{
-    DirectNoPokemonModel,   // pokemon_models == 0 (e.g., Rotom TV, empty pedestal)
-    TimelineSingleConfirm,  // Enter room / close menu -> open cry dialog -> press A in safe gap
-};
-
-struct StaticPressSchedule{
-    uint64_t span = 0;               // Total advances from press_advance to generation
-    double confirm_seconds = 0.0;    // Seconds from timeline start (press_advance) to final A / step
-    uint64_t events_before_confirm = 0;
-    double gap_margin_seconds = 0.0; // Distance to nearest player/Pokemon blink edge
-};
-```
-
-- For **`DirectNoPokemonModel`** (`pokemon_models == 0`): No stochastic Pokémon blinks occur during approach; `span = timeline.advance_delay + timeline.advances_after_accept` is constant (`~84`), so **100% of target advances are reachable** and the final `A` press is timed directly off `recovery.clock.middle_of_advance(press_advance)`.
-- For **`TimelineSingleConfirm`** (`npcs = 1, pokemon_models = 1`): At `press_advance`, the program triggers room entry / menu close (`t = 0`), walks/interacts to rest on the Legendary's cry text box by `t = timings.ready_seconds` (e.g., `4.5s`–`8.0s`), and scans `simulate_timeline()` gaps `[at[k], at[k + 1]]` for `confirm_seconds = std::max((at[k] + at[k + 1]) / 2.0, timings.ready_seconds + timings.guard_seconds)` with `>= guard_seconds` (`0.30s`) clearance on both sides, yielding `span = (k + 1) + timeline.advances_after_accept`.
-
----
-
-## 2. Encounter Matrix
-
-### 2.1 Caveats & Pre-Flight Rules Across All Encounters
-- **Shiny-Locked Gifts (Excluded from Shiny RNG)**: **Mew** (Lv. 1, Floaroma Town elderly woman, LGPE save bonus) and **Jirachi** (Lv. 5, Floaroma Town elderly man, SwSh save bonus) have `shiny_locked = true` (`PID ^= 0x10000000` if shiny) and stand outdoors in flower-petal/NPC-heavy Floaroma Town. They **cannot** be shiny in BDSP and must not appear as shiny-huntable targets.
-- **Uncatchable Ramanas Boss**: **Origin Giratina (Lv. 100, Distortion Room)** in Ramanas Park cannot be caught (defeating it awards the Griseous Orb). Catchable Giratina is **Turnback Cave (Lv. 70)**.
-- **Autosave**: Must be **OFF** in BDSP Settings before starting any RNG program.
-- **Lead Pokémon**: Non-shiny lead (so `LeadingShinyTracker` never false-positives); optional **Synchronize** lead (active or fainted in Slot 1) matching the user's `SYNCHRONIZE_NATURE` option.
-
-### 2.2 Master Encounter Matrix
-
-| Encounter Group & Species | Lv / Guaranteed IVs / Gender / Ability | Recommended Save Spot | Human NPCs / PKMN Models | Seed & Re-Anchor Strategy | Advance-Skipping Options | Trigger Input | Approx. Blind Delay (`advances_after_accept`) & Calibration | Shiny & Hit Verification |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Ramanas Park — Fixed Slates**<br>• **Ho-Oh** (BD Rainbow)<br>• **Lugia** (SP Squall)<br>• **Kyogre** (Oceanic)<br>• **Groudon** (Tectonic)<br>• **Rayquaza** (Stratospheric)<br>• **Mewtwo** (Genome) | Lv 70, `3` IVs, Genderless (`255`)<br>• Ho-Oh/Lugia/Mewtwo: HA (`ability_kind=2`)<br>• Kyogre/Groudon/Rayquaza: Single ability | **Option A (Post-Slate, Recommended)**: Inside mysterious room 1 tile south of Legendary, facing camera.<br>**Option B (Pre-Slate)**: Facing empty pedestal before inserting slate. | • Post-Slate: `1` human (player) + `1` PKMN<br>• Pre-Slate: `1` human + `0` PKMN | • Post-Slate: **Munchlax Intro + `1PK` Re-ID** *(Munchlax dropped; [#406](https://github.com/dayfine/GamePilot/issues/406) seeds in the slate room before inserting the slate, `config_regi` 0/1, white 3.0 s / advance 3)* (or Bag/Pokémon menu-close timeline)<br>• Pre-Slate: **Overworld Player Blink** (`npcs=1`) + Slate Timeline (`white=3.0s, delay=3`) | **Pokédex scroll** (`~150–300` adv/scroll) up to `-300` buffer, then idle wait | Press `A` to open cry box (`"Gyaoo!"` etc.), then timed final `A` on cry box | **`~84`** advances after final `A` (`RngAim` auto-calibrates after 1st test catch or 3 misses) | `detect_shiny_battle(WILD_POKEMON)` → Stop / Master Ball / `basic_catcher` → Box/Summary OCR |
-| **Ramanas Park — Pool Slates**<br>• **Regirock / Regice / Registeel** (Discovery)<br>• **Articuno / Zapdos / Moltres** (SP Kanto)<br>• **Raikou / Entei / Suicune** (BD Johto)<br>• **Latios** (`M`, `0`) / **Latias** (`F`, `254`) (Soul) | Lv 70, `3` IVs<br>• Regis/Birds/Beasts/Mewtwo: Genderless (`255`), HA (`ability_kind=2`)<br>• Latios (`0` M) / Latias (`254` F): Levitate | **Save AFTER inserting slate** directly in front of the spawned Legendary! *(Locks which trio/duo species spawned & avoids extra pool-selection RNG roll on slate insert.)* | `1` human (player) + `1` PKMN | **Munchlax Intro + `1PK` Re-ID** *(Munchlax dropped; [#406](https://github.com/dayfine/GamePilot/issues/406) seeds in the slate room before inserting the slate, `config_regi` 0/1, white 3.0 s / advance 3)* + Menu-Close `TimelineSingleConfirm` | **Pokédex scroll** to `-300` buffer, then menu-close timeline | Press `A` for cry dialog, then timed final `A` on cry dialog | **`~84`** advances after final `A` | Same as above *(Latios/Latias gender is fixed `0`/`254`; IVs/Nature/Stats verify hit)* |
-| **Dialga** (BD) / **Palkia** (SP)<br>*(Spear Pillar — Post-E4 Respawn or Story)* | Lv 47, `3` IVs, Genderless (`255`), Pressure | **Post-E4 (Cleanest)**: Inside Mt. Coronet top cave mouth 1 step before Spear Pillar exit, facing camera *(0 NPCs, 0 PKMN, dark indoor background)*. *(Story encounter has Mars/Jupiter/Cyrus before post-Galactic step; save only after Commanders leave or post-E4.)* | Outside cave: `1` human + `0` PKMN<br>On Spear Pillar: `1` human + `1` PKMN | **Overworld Player Blink** inside cave mouth (`npcs=1`) + `hold_and_reanchor` → Walk out onto Spear Pillar (`white=2.0s, delay=0`) + `TimelineSingleConfirm` | **Pokédex scroll** inside cave mouth + `reanchor_absolute` (`npcs=1`) | Walk north to Dialga/Palkia, `A` for roar box, timed **2nd `A`** to start battle | **`~84`** advances after 2nd `A` | `detect_shiny_battle(WILD_POKEMON)` → Catch + Box/Summary OCR (Lv 47 stats) |
-| **Uxie** (Acuity Cavern)<br>**Azelf** (Valor Cavern) | Lv 50, `3` IVs, Genderless (`255`), Levitate | **Option A**: 1 step outside cavern entrance (after Galactic leaves; 0 NPCs) or<br>**Option B**: Directly in front of Uxie/Azelf (facing squarely so its head does not turn on `A`!) | Outside: `1` human + `0` PKMN<br>Inside: `1` human + `1` PKMN | **Munchlax Intro + `1PK` Re-ID** inside cavern (weather-proof vs Acuity snow!) *(Munchlax dropped; [#406](https://github.com/dayfine/GamePilot/issues/406) seeds right outside the cave, `config_mt_coronet` 0/1, white 2 s / advance 0, final-A delay 85)* OR Overworld Player Blink + Cavern-Entry Timeline | **Pokédex scroll** + `1PK` re-ID / menu-close timeline | `A` to open `"Kloosh!"` / cry box, timed **2nd `A`** to start battle | **`~84`** advances after 2nd `A` | `detect_shiny_battle(WILD_POKEMON)` → Catch + Box/Summary OCR (Lv 50 stats) |
-| **Giratina**<br>*(Turnback Cave)* | Lv 70, `3` IVs, Genderless (`255`), Pressure | **Pillar Room #3** (1 room before Giratina's chamber, 0 NPCs, 0 PKMN) OR directly in front of Giratina *([#406](https://github.com/dayfine/GamePilot/issues/406): seed in the third-pillar room itself, in front of the up door, `config_turnback` 0/1, white 2.0 s / advance 2, final-A delay 84–85)* | Pillar Room: `1` human + `0` PKMN<br>Chamber: `1` human + `1` PKMN | **Overworld Player Blink** in 3rd Pillar Room (`npcs=1`) + Room-Entry Timeline (`white=2.0s, delay=2`) OR **Munchlax Intro + `1PK` Re-ID** in front of Giratina *(Munchlax dropped)* | **Pokédex scroll** in Pillar Room + `reanchor_absolute` | `A` to open `"Bishaaan!"` box, timed **2nd `A`** to start battle | **`~84`** advances after 2nd `A` | `detect_shiny_battle(WILD_POKEMON)` → Catch + Box/Summary OCR (Lv 70 stats; bring Scrappy/Foresight or Master Ball for Ghost!) |
-| **Heatran**<br>*(Stark Mountain Inner Chamber)* | Lv 70, `3` IVs, **50% M / 50% F (`127`)**, Flash Fire | **Inside Heatran's inner chamber**, 1 tile south of Heatran *(outer Stark Mountain cavern has 16 NPCs → ~1,300 noisy advances if walking in!)* *([#406](https://github.com/dayfine/GamePilot/issues/406): seed in the first room of Stark Mountain instead; re-identify at the chamber doorway with NPCs=16, starting the timeline about 300 advances early. 16 NPCs is sourced (`config_heatran` 16/1, white 2.0 s / advance 0); ~1,300 is not.)* | `1` human + `1` PKMN | **Munchlax Intro + `1PK` Re-ID** (with Rowan key-item dialog or facing camera) *(Munchlax dropped; see save spot)* + Menu-Close `TimelineSingleConfirm` | **Pokédex scroll** down to `-250` buffer, then `1PK` re-ID + menu-close timeline | `A` to open `"Gwogbogogo..."` box, timed **2nd `A`** to start battle | **`~84`** advances after 2nd `A` *(sources disagree, [#406](https://github.com/dayfine/GamePilot/issues/406): 74 in the video, 84–86 in the docs; calibrate on console)* | `detect_shiny_battle(WILD_POKEMON)` → Catch + Box/Summary OCR (Gender + Lv 70 stats give instant unique ID!) |
-| **Regigigas**<br>*(Snowpoint Temple B6F)* | Lv 70, `3` IVs, Genderless (`255`), Slow Start<br>*(Requires Regirock, Regice, Registeel in party!)* | **Inside B6F directly in front of Regigigas statue** *(B5F requires sliding across ice puzzle!)* *([#406](https://github.com/dayfine/GamePilot/issues/406): seed on the noiseless staircase before it, start the timeline about 200 advances early and walk the puzzle, `config_mtcoronet` 0/1, white 2 s / advance 0; alternative: `config_cave` + `1PK` re-identify in front)* | `1` human + `1` PKMN *(the statue does blink, [#406](https://github.com/dayfine/GamePilot/issues/406) (video 25:15), so `1PK`)* | **Munchlax Intro + `1PK` (or `0PK`) Re-ID** directly in front of Regigigas *(Munchlax dropped; see save spot)* | **Pokédex scroll** down to `-250` buffer + re-ID | `A` through awakening text to `"Zut Zutt!"` box, timed **final `A`** | **`~84`** advances after `"Zut Zutt!"` `A` *([#406](https://github.com/dayfine/GamePilot/issues/406): 85–86)* | `detect_shiny_battle(WILD_POKEMON)` → Catch + **PC Box OCR** *(party may have 4–6 Pokémon due to 3 Regis!)* |
-| **Darkrai**<br>*(Newmoon Island — Member Card)* | Lv 50, `3` IVs, Genderless (`255`), Bad Dreams | **Inside Newmoon Island clearing**, 1 tile south of Darkrai | `1` human + `1` PKMN | **Munchlax Intro + `1PK` Re-ID** *(Munchlax dropped; [#406](https://github.com/dayfine/GamePilot/issues/406) seeds in a secret base (0/0, white 0 / advance 0), then `1PK` re-identifies in front of Darkrai)* + Menu-Close `TimelineSingleConfirm` | **Pokédex scroll** down to `-250` buffer + `1PK` re-ID | `A` to open `"..."` / awakening text box, timed **final `A`** | **`~84`** advances after final `A` | `detect_shiny_battle(WILD_POKEMON)` → Catch + Box/Summary OCR (Lv 50 stats) |
-| **Arceus**<br>*(Hall of Origin — Azure Flute)* | Lv 80, `3` IVs, Genderless (`255`), Multitype | **Mode A (Recommended)**: Saved near top of **Hall of Origin glass stairs** (1 step below trigger tile).<br>**Mode B**: Inside Mt. Coronet cave mouth before Spear Pillar (pre-Azure Flute). | • Mode A (Stairs): `1` human + `1` PKMN<br>• Mode B (Cave): `1` human + `0` PKMN | • Mode A: **Munchlax Intro + `1PK` Re-ID** on stairs *(Munchlax dropped; [#406](https://github.com/dayfine/GamePilot/issues/406) gives `config_arceus` 0/1, white 30 s / advance 30 but no sourced seed spot)* + Menu-Close Timeline<br>• Mode B: **Overworld Player Blink** in cave + Flute Timeline | **Pokédex scroll** + re-ID | • Mode A: **`DPAD_UP` step-forward** onto trigger tile (`Dodogyuuun!` auto-plays into battle!)<br>• Mode B: `A` on *"Play the Azure Flute?"* `Yes` + walk up stairs | • Mode A (Stairs step): **`~84–90`** (auto-calibrated)<br>• Mode B (Flute `Yes`): **`~133`**<br>*(sources disagree, [#406](https://github.com/dayfine/GamePilot/issues/406): 84–85 vs 133)* | `detect_shiny_battle(WILD_POKEMON)` → Master Ball / Catch + Box/Summary OCR (Lv 80 stats) |
-| **Shaymin**<br>*(Flower Paradise — Oak's Letter)* | Lv 30, `3` IVs, Genderless (`255`), Natural Cure | **Special Case — Out of Scope for v1 Blink RNG** *(see §2.3)* | `1` human + `1` PKMN + **~279 adv/sec flower petals!** | Overworld blink RNG is overwhelmed by ~279 adv/sec petal RNG noise (`±3.6 ms` per advance!) | N/A (petals advance ~16,700/min on their own) | `A` on Shaymin | Unstable (`±5–15` advance scatter per frame of latency) | **Use existing [ShinyHunt-Shaymin](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/ShinyHunting/PokemonBDSP_ShinyHunt-Shaymin.cpp) runaway** (~35s/encounter, no resets!) |
-
-### 2.3 Bonus Analysis: Roamers, Non-Legendary Statics, & Shaymin
-
-1. **Roamers — Mesprit (Verity Cavern, Lv. 50, Genderless) & Cresselia (Fullmoon Island, Lv. 50, Female `254`)**:
-   - **What Fits**: `bdsp_generate_roamer()` in [Pokemon_BdspRng.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/Pokemon/Pokemon_BdspRng.cpp#L271-L324) already implements the exact 1-advance `XoroshiroBDSP(ec)` generator, and **Munchlax Intro + `1PK` Re-ID** works cleanly inside Verity Cavern / Fullmoon Island clearing (`delay ≈ 84` for Mesprit, `≈ 103–104` for Cresselia). *(Munchlax dropped. [#406](https://github.com/dayfine/GamePilot/issues/406): Cresselia seeds in a secret base, then `1PK` re-identifies in front, delay 102–104; sources disagree on Mesprit's delay.)*
-   - **What Needs a Separate Post-Trigger Flow**: Unlike static legendaries, pressing `A` on Mesprit/Cresselia **does NOT start a battle**—the roamer plays its cry/flash, generates its `EC/PID/Shiny/IVs`, and flees onto the Sinnoh map! Therefore, `detect_shiny_battle()` cannot verify shininess immediately.
-   - **Recommended Design**: Expose **Roamer Release RNG** as a dedicated mode/program (Phase 6) that:
-     1. Runs Munchlax Intro + `1PK` Re-ID *(Munchlax dropped; per [#406](https://github.com/dayfine/GamePilot/issues/406), a secret-base seed then `1PK` re-ID)* + Pokédex skip + timed `A` press to release the roamer on `target_advance`.
-     2. Either **stops immediately after release** (letting the user save in a second slot or track via Pokétch Marking Map to verify shininess/stats) OR chains an automated **Route 205 / Valley Windworks map-hop loop** using Pokétch Marking Map pixel detection + Repel + Synchronize lead until the roamer is encountered and `detect_shiny_battle` + `basic_catcher` verifies `hit.offset`.
-
-2. **Rotom (Old Chateau 2F TV Room at Night, Lv. 15, `guaranteed_ivs = 0`, Genderless)**:
-   - **Fits Static Legendary RNG 100% Cleanly!** Inside the Old Chateau TV room there are **0 human NPCs and 0 3D Pokémon models** before thumping the TV (`npcs = 1, pokemon_models = 0`, `DirectNoPokemonModel` archetype!). Overworld Player Blink recovery + Pokédex skip + timed `A` on *"Want to thump the TV?" → Yes* (`delay ≈ 84`) works with zero Pokémon-blink interference. Include `Rotom` in the main `StaticLegendaryRng` target table!
-
-3. **Spiritomb (Route 209 Hallowed Tower, Lv. 25, `0` IVs, `50%` M/F) & Drifloon (Valley Windworks Friday, Lv. 22, `0` IVs, `50%` M/F)**:
-   - **Does NOT Fit Standard Static RNG**: Both sit on open exterior routes (**Route 209** has wandering Joggers/NPCs advancing RNG uncontrollably; **Valley Windworks** has wind/ambient advances). Keep out of `StaticLegendaryRng` v1 (recommend Masuda Egg RNG / Overworld Reset instead).
-
-4. **Shaymin (Flower Paradise)**:
-   - Because Flower Paradise's ambient petal particle system consumes `~279 advances/sec` (~4.65 advances per 60 Hz frame!), a single `16ms` frame jitter shifts the hit by `~4–5` advances. Meanwhile, Shaymin uniquely respawns upon running away and re-entering from Seabreak Path, which [PokemonBDSP_ShinyHunt-Shaymin.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/ShinyHunting/PokemonBDSP_ShinyHunt-Shaymin.cpp) already automates at ~100+ encounters/hour without resets. The UI/docs should explicitly direct shiny Shaymin hunters to `Shiny Hunt - Shaymin` (and only explore an experimental Underground-exit mash RNG mode if a user specifically needs 5IV/6IV non-shiny/shiny Shaymin).
-
----
-
-## 3. Proposed File & Program Architecture
-
-### 3.1 Architectural Principles (Following `AGENTS.md`)
-- **Strict Program Rules**: Zero Qt includes anywhere under `Pokemon/` or `PokemonBDSP/`; `Common/Cpp` concurrency/filesystem wrappers only; CRLF line endings preserved; no tabs; strict control-flow braces (`if (cond){` / `}else{`); `/W4 /WX` warning-free.
-- **Zero Regression Guarantee for `StarterRng`**: `PokemonBDSP_StarterRng*`, `PokemonBDSP_StarterNavigation*`, and `schedule_presses()` remain untouched in behavior and signatures. Shared generalizations are additive or defaulted parameters (`uint8_t synchronize_nature = BDSP_NO_SYNCHRONIZE`).
-- **Small, Cohesive Files**: Every new `.h`/`.cpp` pair has a single clear responsibility (~120–300 LOC) and is registered explicitly in `SerialPrograms/cmake/SourceFiles.cmake`.
-
-### 3.2 Component Diagram
-
-```mermaid
-flowchart TD
-    subgraph Core["Shared Core (Pokemon/ & Inference/Rng/)"]
-        RNG["Pokemon_BdspRng.{h,cpp}<br/>Static + Roamer + Sync + 3IV + HA"]
-        SOLVER["PokemonBDSP_StateSolver.{h,cpp}<br/>GF(2) Periodic + Munchlax Float"]
-        EXTRACT["PokemonBDSP_BlinkExtraction.{h,cpp}<br/>+ Frame-Gap Optional BlinkType"]
-        SUMREAD["PokemonBDSP_SummaryReader.{h,cpp}<br/>+ Dynamic BaseStat/Level Bounds"]
-        BOXREAD["BoxNatureDetector + IvJudgeReader<br/>(Existing Inference/BoxSystem/)"]
-    end
-
-    subgraph SharedRng["Shared BDSP RNG Engine (Programs/RngManipulation/)"]
-        TARGETS["PokemonBDSP_RngTargets.{h,cpp}<br/>All 26 Templates + BaseStats"]
-        INTRO["PokemonBDSP_IntroSeedFinder.{h,cpp}<br/>+ recover_intro_munchlax_state()<br/>(not carried into GamePilot)"]
-        BLINKREC["PokemonBDSP_BlinkRecovery.{h,cpp}<br/>+ VideoHealthGuard"]
-        REID["PokemonBDSP_StateReidentifier.{h,cpp}<br/>+ 1PK Pokemon-Model Re-ID"]
-        TIMELINE["PokemonBDSP_RngTimeline.{h,cpp}<br/>simulate_timeline()"]
-        STATICEXEC["PokemonBDSP_StaticRngExecution.{h,cpp}<br/>StaticPressSchedule + PokedexSkipper"]
-        CALIB["PokemonBDSP_RngCalibration.{h,cpp}<br/>+ Sync + Box/Summary Hit ID"]
-        AIM["PokemonBDSP_RngAim.{h,cpp}<br/>+ Initial Bias + Rolling Mean"]
-    end
-
-    subgraph Programs["User-Facing Programs"]
-        STARTER["PokemonBDSP_StarterRng.{h,cpp}<br/>(Untouched Starter Flow)"]
-        LEGEND["PokemonBDSP_StaticLegendaryRng.{h,cpp}<br/>PokemonBDSP_LegendaryRngAttempts.{h,cpp}<br/>PokemonBDSP_LegendaryNavigation.{h,cpp}"]
-    end
-
-    RNG --> TARGETS
-    SOLVER --> BLINKREC
-    SOLVER --> INTRO
-    EXTRACT --> BLINKREC
-    TIMELINE --> STATICEXEC
-    TARGETS --> LEGEND
-    INTRO --> LEGEND
-    BLINKREC --> LEGEND
-    REID --> LEGEND
-    STATICEXEC --> LEGEND
-    CALIB --> LEGEND
-    AIM --> LEGEND
-    SUMREAD --> CALIB
-    BOXREAD --> CALIB
-    TARGETS --> STARTER
-    BLINKREC --> STARTER
-    CALIB --> STARTER
-```
-
-### 3.3 Proposed New & Updated Files
-
-| File Path | Action | Responsibility (~LOC) |
-| :--- | :--- | :--- |
-| `SerialPrograms/Source/PokemonBDSP/Inference/Rng/PokemonBDSP_SummaryReader.{h,cpp}` | **Edit** | Add `StatBounds` (`min_stats`, `max_stats`) parameter to `read_stats()` (defaulting to Starter bounds when omitted) and support 3-digit `HP/HP` parsing for Lv. 15–80 Pokémon. |
-| `SerialPrograms/Source/PokemonBDSP/Inference/Rng/PokemonBDSP_BlinkExtraction.{h,cpp}` | **Edit** | Track frame-gap durations across double-blink windows; expose `BlinkEvent::type` as `std::optional<BlinkType>` (or add `bool type_confident = true`) + `FrameGapStats` telemetry. |
-| `SerialPrograms/Source/PokemonBDSP/Inference/Rng/PokemonBDSP_BlinkScenes.{h,cpp}` | **Edit** | Add `overworld_player_eye_templates(uint8_t player_model)` for standard zoom caves/chambers alongside `lake_eye_templates` and `bedroom_eye_templates`. |
-| `SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_IntroSeedFinder.{h,cpp}` | **Edit** | Extract `PokemonBlinkSolveResult recover_intro_munchlax_state(...)` so `StaticLegendaryRng` can reuse Munchlax boot seed recovery cleanly. *(Not carried into GamePilot; Munchlax boot seed dropped 2026-11-29.)* |
-| `SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RngTargets.{h,cpp}` | **Edit** | Fix `Giratina` (Lv 70), `Regirock/Regice/Registeel` (Lv 70, HA `2`), `advances_after_accept = 84`; add all Ramanas Park, Sinnoh statics, Darkrai, Arceus, Mesprit, Rotom, and `BaseStats`. |
-| `SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateReidentifier.{h,cpp}` | **Edit** | Add `ReidentifyMethod::PlayerWithPokemonModels` (`uint8_t pokemon_models = 1`) for `1PK` in-chamber re-identification. |
-| `SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RngCalibration.{h,cpp}` | **Edit** | Add `uint8_t synchronize_nature = BDSP_NO_SYNCHRONIZE` to `identify_hit_advance()`, `using BdspObservedPokemon = BdspObservedStarter;`, and optional `IvJudgeReader::Results` consistency check. |
-| `SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_TargetSelection.{h,cpp}` | **Edit** | Add `uint8_t synchronize_nature = BDSP_NO_SYNCHRONIZE` to `TargetSearchRequest` and add `select_static_target()` using `StaticPressSchedule`. |
-| `SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StaticRngExecution.{h,cpp}` | **New** | (~220 LOC) `StaticPressSchedule`, `schedule_static_presses()`, and `skip_advances_with_pokedex()` (fast-forwarding large advance gaps via Pokédex scrolling + re-anchoring). |
-| `SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_LegendaryNavigation.{h,cpp}` | **New** | (~260 LOC) Per-archetype navigation & trigger sequences (Ramanas post-slate / pre-slate, cave-exit walk-in, in-chamber cry dialog + final `A`, Arceus `DPAD_UP` step-forward, post-catch Box/Summary reader). |
-| `SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_LegendaryRngAttempts.{h,cpp}` | **New** | (~350 LOC) Qt-free attempt state machine (`run_legendary_rng_attempt`, `run_legendary_rng_attempts`), stats tracker, calibration catch handling, and shiny stop/catch settlement. |
-| `SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StaticLegendaryRng.{h,cpp}` | **New** | (~180 LOC) `SingleSwitchProgramDescriptor` + `SingleSwitchProgramInstance` UI options, dynamic setup banner per encounter, and `StreamHistoryPauseScope` hookup. |
-| `SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_LegendaryRng_Tests.{h,cpp}` | **New** | (~350 LOC) Headless unit tests: PokeFinder golden vectors, `1PK` re-identifier, static timeline scheduler, high-level `SummaryReader` bounds, and frame-drop resilience. |
-| `SerialPrograms/Source/CommonFramework/Recording/StreamHistorySession.{h,cpp}` | **Deferred (Optional Follow-Up)** | (~30 LOC) Optional `StreamHistoryPauseScope` RAII infra guard; deferred so PR 2 stays 100% local inside `PokemonBDSP/`. |
-
-### 3.4 User-Facing Program Options (`PokemonBDSP:StaticLegendaryRng`)
-
-- **`ENCOUNTER`** (`EnumDropdownOption<BdspRngTarget>`): Grouped clearly (Ramanas Park Legendaries, Dialga/Palkia, Lake Guardians Uxie/Azelf, Giratina, Heatran, Regigigas, Darkrai, Arceus, Rotom). Dynamically updates a read-only `SETUP_INSTRUCTIONS` text banner telling the user the exact save spot, party rules (e.g., 3 Regis for Regigigas), and Autosave warning!
-- **`SEED_RECOVERY_MODE`**: `Auto (Recommended)` (picks Munchlax Intro + `1PK` Re-ID for in-chamber saves and Overworld Player Blink for cave-mouth/Rotom saves), `Munchlax Intro + Re-ID`, or `Overworld Player Blink`. *(2026-11-29: the Munchlax modes are dropped, §7 item 5.)*
-- **`SYNCHRONIZE_LEAD`**: `No Synchronize Lead` (`BDSP_NO_SYNCHRONIZE`) or any of the 25 Natures (`Hardy`..`Quirky`).
-- **`FILTERS`** (`BdspRngFilterTable`): Default seeded with `Shiny (Any Nature/IVs)`; supports full 6-IV ranges (e.g., `31/0/31/31/31/31` Shiny Timid Mewtwo/Dialga!). Automatically hides `Gender` when a genderless/fixed-gender species is selected.
-- **`ON_TARGET_ENCOUNTER`**:
-  - `Stop in Battle on Shiny (Catch Manually)` — safest when the user wants to catch in an Apricorn/Luxury Ball manually, while still catching non-shiny misses if `CALIBRATION_BALL` is enabled!
-  - `Auto-Catch with Selected Ball` (`PokeballSelectOption` + `BALL_LIMIT`) — catches the target automatically (required for non-shiny competitive 5IV/6IV hunts, and enables automatic post-catch Summary/Box verification!).
-- **`CALIBRATE_MISSES_WITH_CATCH`** (`BooleanCheckBoxOption`, **default `false`** + `CALIBRATION_BALL`, default `quick-ball` / `ultra-ball` / `dusk-ball`): Optional miss-calibration mode. Because BDSP saves do not normally have spare Master Balls, calibration defaults to **off** (shiny check in battle + reset, or user-selected Quick/Dusk/Timer/Ultra Balls if auto-calibrating; Master Ball is strictly opt-in and only safe with Autosave OFF + reset-without-saving).
-- **`DELAY_OFFSET_ADVANCES`** (`SimpleIntegerOption<int16_t>`, default `0`, `-50..+50`) + **`AUTO_CALIBRATE`** (`BooleanCheckBoxOption`, default `true`).
-- **`USE_POKEDEX_SKIP`** (`BooleanCheckBoxOption`, default `true`) + **`MAX_TARGET_WAIT_MINUTES`** + **`MAX_RESETS`**.
-
----
-
-## 4. Testing & Calibration Plan
-
-### 4.1 Headless Unit Test Suite (`SerialProgramsTests --filter LegendaryRng`)
-
-All pure logic will be covered by fast (<100 ms), deterministic headless `UnitTest` cases registered in [PokemonBDSP_Tests.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/PokemonBDSP_Tests.cpp):
-
-1. **PokeFinder 4.x Golden Vector Parity (`test_bdsp_static_and_roamer_golden_vectors`)**:
-   - Cross-check `bdsp_generate_static()` and `bdsp_generate_roamer()` at advances `0, 1, 10, 100, 4096` from known `Xorshift128State` seeds against exact outputs generated from Admiral-Fish's PokeFinder (`StaticGenerator8b` & `RoamerGenerator8b`):
-     - `guaranteed_ivs = 3`, Genderless, `ability_kind = 2` (Ramanas Regirock / Mewtwo)
-     - `guaranteed_ivs = 3`, Genderless, single ability (`Dialga` Lv 47, `Arceus` Lv 80)
-     - `guaranteed_ivs = 3`, `gender_ratio = 127` (`Heatran` Lv 70), `0` (`Latios`), `254` (`Latias`)
-     - `guaranteed_ivs = 3` **with `synchronize_nature = Timid` and `Jolly`** (verifying nature override AND `-1` RNG call shift on `height`/`weight`)
-     - `shiny_locked = true` on a seed/advance that rolls natural Star/Square shiny (verifying `PID ^= 0x10000000` and `BdspShiny::None`)
-     - `roamer = true` (`Mesprit` Genderless & `Cresselia` Female `254`, verifying 1-advance `Xorshift128` progression + `XoroshiroBDSP(ec)` inner rolls).
-2. **Target Table Invariant Audit (`test_rng_targets_table`)**:
-   - Every `BdspRngTarget` enum value resolves without throwing, has valid `level` (`1..80`), non-zero `BaseStats` matching official Gen 8 species data, `advances_after_accept > 0` when `has_timeline == true`, and matching `EnumDropdownDatabase` slug.
-3. **1-Blinker & Frame-Drop Blink Solver Synthetic Tests (`test_1npc_blink_solver_with_frame_drops`)**:
-   - Generate synthetic `BlinkMatchSample` streams from a known `Xorshift128State` at 60 fps and 30 fps (`npcs = 1`), plus inject simulated 90–140 ms frame stalls right over the second dip of `Double` blinks.
-   - Assert that naive `BlinkType::Single` assignment fails `gf2_solve_128`, whereas the new frame-gap guard downgrades those events to `type = std::nullopt` and recovers the **exact 128-bit state with zero false positives**.
-4. **`1PK` State Re-Identifier Simulation (`test_reidentify_1pk_in_chamber`)**:
-   - Across 50 deterministic seeds and random `start_advance ∈ [1000, 30000]`, simulate `1 Player + 1 Pokémon Model` via `simulate_timeline()`, feed only the simulated player blinks (with `±25ms` Gaussian camera jitter) into `reidentify_with_pokemon_models()`, and assert `100%` unique advance recovery within 10 player blinks.
-5. **Static Timeline Scheduler & Calibration Hit ID (`test_static_schedule_and_high_level_hit_id`)**:
-   - Verify `schedule_static_presses()` never schedules a final `A` press within `guard_seconds` (`0.30s`) of any player tick or Pokémon blink.
-   - Verify `identify_hit_advance()` at Lv. 47, Lv. 50, Lv. 70, and Lv. 80 (with and without `synchronize_nature`) uniquely identifies the exact hit advance across `radius = 50` from `StatReads` + `Nature`.
-
-### 4.2 Live Switch Calibration Workflow (Per Encounter Class)
-
-Because HDMI capture latency, controller transport (wired `SerialPABotBase` vs Bluetooth), and dialog box fade timings can shift `advances_after_accept` by `±1–4` advances (or more on uncalibrated encounters like Hall of Origin stairs), `StaticLegendaryRng` will support a **zero-risk Auto-Calibration Loop**:
-
-1. **Master-Ball / Quick-Catch Calibration Pass**:
-   - User has 1 Master Ball (or Ultra/Quick Balls) in Bag and Autosave OFF.
-   - On any non-shiny attempt (or a dedicated **"Calibration Mode (1st Attempt Immediate Aim)"** checkbox that aims ~20 seconds ahead instead of waiting for a shiny frame!), the program:
-     1. Recovers the seed & anchors the clock.
-     2. Executes the encounter trigger aimed at `press_advance + schedule.span + m_aim.bias()`.
-     3. Sees `Not Shiny` via `detect_shiny_battle(WILD_POKEMON)`.
-     4. Calls `basic_catcher(stream, context, language, "master-ball", 1)` to catch the Legendary in ~15 seconds.
-     5. Opens PC Box / Party Summary (`overworld_to_box` or `SummaryReader`), reads `Nature` + `6 Stats` (+ `IvJudge` if unlocked), and calls `identify_hit_advance(..., radius = 60, synchronize_nature)`.
-     6. Logs the exact offset (`"Landed on advance 4218 instead of 4215 (+3 late)"`), feeds `m_aim.record_offset()`, and **immediately soft-resets from Home without saving** (restoring both the Legendary and the Master Ball!).
-   - **Calibration Acceleration**: For the **very first** measured offset on an uncalibrated run, if `|offset| >= 2`, `RngAim` can apply an immediate fast-lock bootstrap shift (or `CALIBRATION_MIN_SAMPLES = 1` on initial offset `>= 3`, then rolling 3-sample mean for `±1–2` fine trim) so Attempt #2 is already on-target!
-2. **Pokédex Scroll Rate Auto-Measurement**:
-   - In BDSP, each Pokédex page scroll / entry model load advances `Xorshift128` at a fixed rate depending on how many species models are seen in the player's Pokédex.
-   - On Attempt #1 (if `USE_POKEDEX_SKIP` is enabled), the program performs a short **5-second test scroll** in the Pokédex, re-identifies the advance via `StateReidentifier`, computes the exact per-save-file `advances_per_scroll_step` (with safety buffer analogous to `bdsp_skip_buffer()`), and caches it for the session!
-
----
-
-## 5. Stream History & Capture Latency Guard
-
-### 5.1 Root-Cause Code Trace
-1. **Why Beta RNG Runs Hit This Automatically**:
-   [StreamHistoryOption.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/CommonFramework/Recording/StreamHistoryOption.cpp#L16) sets `IS_BETA_VERSION ? DEFAULT_ENABLED : DEFAULT_DISABLED`, and all BDSP RNG panels currently live under `IS_BETA_VERSION || DEVELOPER_MODE` ([PokemonBDSP_Panels.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/PokemonBDSP_Panels.cpp#L67)).
-2. **Where Latency & Frame Drops Happen**:
-   In [ConsoleSystemSession.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/GameConsole/Framework/ConsoleSystemSession.cpp#L94), `m_video.add_frame_listener(m_history)` feeds every raw `VideoFrame` into [StreamHistoryTracker_SaveFrames.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/CommonFramework/Recording/StreamHistoryTracker_SaveFrames.cpp#L61-L118), whose worker thread repeatedly executes:
-   - `frame.map(QVideoFrame::ReadOnly)` (contending on camera surface mapping with `SnapshotManager::frame_to_image`),
-   - full-frame 1080p `toImage().convertToFormat(RGB888)`,
-   - CPU smooth rescaling (`img.scaled(..., Qt::SmoothTransformation)`),
-   - `cv::cvtColor` + `cv::imencode(".jpg", ...)`.
-   Simultaneously, `EyeBlinkWatcher` polls `VisualInferencePivot` every **`16ms`** ([PokemonBDSP_BlinkRecovery.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BlinkRecovery.cpp#L120)), which dispatches `QVideoFrame` conversions on `GlobalThreadPools::computation_realtime()`.
-3. **Why Even One ~90 ms Stall Is Catastrophic Today**:
-   An NPC/player eye blink dip lasts ~70–100 ms, and a `Double` blink has two dips `< 550 ms` apart. If `SnapshotManager` stalls for ~90 ms during the second dip of a `Double` blink (`bit 0 == 1`), `group_blinks()` records `BlinkType::Single` (`bit 0 == 0`). `solve_state_from_samples()` ([PokemonBDSP_StateSolver.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateSolver.cpp#L135-L138)) treats `sample.type` as an **infallible GF(2) equation**, causing `gf2_solve_128` to fail with `"The observations contradict each other"` until `trim_to_window()` evicts that blink **52 blinks (~6.5 minutes) later**!
-
-### 5.2 Concrete 3-Layer Engineering Fix
-
-1. **Layer 1 — `StreamHistoryPauseScope` RAII Guard (Surgical Infra Seam, ~30 LOC)**:
-   - Add `std::atomic<size_t> m_pause_count{0}` to `StreamHistorySession::Data` and an RAII guard `StreamHistoryPauseScope(const StreamHistorySession&)` (declared in `StreamHistorySession.h`).
-   - When `m_pause_count.load(std::memory_order_relaxed) > 0`, `StreamHistorySession::on_frame()` and `push_samples()` return immediately at the top of the function—zero `QVideoFrame::map`, zero scaling, zero JPEG encoding.
-   - **Scoped strictly to active blink-watching phases** (`recover_state_from_blinks`, `hold_and_reanchor`, `recover_intro_munchlax_state`; the last is not carried into GamePilot). As soon as the blind encounter trigger begins, `StreamHistoryPauseScope` destructs so **Stream History is active again during battle shiny detection, catching, and error dumps!**
-   - Gate behind a per-program checkbox `PAUSE_STREAM_HISTORY_DURING_BLINKS` (default `true`) or log `"Temporarily pausing Stream History during blink timing; will resume for encounter."`
-
-2. **Layer 2 — Frame-Gap-Aware `std::optional<BlinkType>` Downgrade (Pure Program/Inference Fix)**:
-   - [PokemonBDSP_StateSolver.h](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateSolver.h#L37) **already models `std::optional<BlinkType> type;`**!
-   - Update `group_blinks()` / `build_samples()` in [PokemonBDSP_BlinkExtraction.cpp](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Inference/Rng/PokemonBDSP_BlinkExtraction.cpp) to inspect `samples` timestamps inside `[blink.seconds - 0.35s, blink.seconds + 0.55s]`. If any adjacent sample gap exceeds **`65 ms`** (~4 frames at 60 fps / ~2 frames at 30 fps) and no second dip was seen, set `sample.type = std::nullopt`.
-   - Result: That blink **still contributes its 3 rock-solid `bits 1..3 == 0` equations** while omitting the uncertain `bit 0` equation—eliminating false GF(2) contradictions from occasional capture hiccups even when Stream History is off!
-
-3. **Layer 3 — Pre-Flight & Live Capture Health Diagnostics**:
-   - Add `check_rng_video_health(env)` to `PokemonBDSP_BlinkRecovery.{h,cpp}` (shared by `IntroSeedFinder`, `BedroomSeedFinder`, `StarterRng`, and `StaticLegendaryRng`; GamePilot has no `IntroSeedFinder` counterpart):
-     - Warn (`COLOR_ORANGE`) if `fps_source() < 28.0`; fail fast (`UserSetupError`) if `fps_source() > 0 && fps_source() < 15.0`.
-     - Track `effective_watcher_fps` and `stalls_over_65ms` inside `EyeBlinkWatcher` and log a clear warning if the inference thread sees frame drops even when `fps_source()` looks healthy.
-
----
-
-## 6. Phased PR Slice Plan
-
-Each PR is small (~250–500 LOC), self-contained, reviewable, and keeps CI + existing `StarterRng` green at every step:
-
-| PR Slice | Scope (Infra vs. Program) | Files Touched | Deliverable & Verification Gate |
-| :--- | :--- | :--- | :--- |
-| **PR 1: Shared Generator, Target Table Fixes, & Dynamic Summary Bounds** | **Program-only** (`Pokemon/` + `PokemonBDSP/`) | `PokemonBDSP_RngTargets.{h,cpp}`, `PokemonBDSP_RngCalibration.{h,cpp}`, `PokemonBDSP_TargetSelection.{h,cpp}`, `PokemonBDSP_SummaryReader.{h,cpp}`, `PokemonBDSP_LegendaryRng_Tests.{h,cpp}`, `PokemonBDSP_Tests.cpp`, `SourceFiles.cmake` | Fix `Giratina` Lv 70, Ramanas Regis Lv 70 + HA, and `advances_after_accept = 84`; add all 26 targets + `BaseStats`; wire `synchronize_nature`; generalize `SummaryReader` stat bounds; land **PokeFinder 4.x Golden Vector unit tests**. |
-| **PR 2: Blink Frame-Gap Resilience & Capture Health Guard** | **Program-only (`PokemonBDSP/`)** | `PokemonBDSP_BlinkExtraction.{h,cpp}`, `PokemonBDSP_EyeBlinkDetector.{h,cpp}`, `PokemonBDSP_BlinkRecovery.{h,cpp}`, unit tests | Downgrade `BlinkSample::type` to `std::nullopt` across `>65ms` frame stalls (benefits **live `StarterRng` immediately!**); add `check_rng_video_health()` and a `STREAM_HISTORY` enabled warning; synthetic frame-drop unit tests. *(Optional `StreamHistoryPauseScope` infra guard deferred to a separate PR if needed.)* |
-| **PR 3: Static Timeline Scheduler, Munchlax Helper, & `1PK` Re-Identifier** | **Program-only** (`PokemonBDSP/`) | `PokemonBDSP_IntroSeedFinder.{h,cpp}`, `PokemonBDSP_StateReidentifier.{h,cpp}`, `PokemonBDSP_StaticRngExecution.{h,cpp}`, unit tests | Extract `recover_intro_munchlax_state()` *(not carried into GamePilot)*; implement `StaticPressSchedule` (`DirectNoPokemonModel` + `TimelineSingleConfirm`) and `reidentify_with_pokemon_models()` (`1PK`); 50-seed synthetic simulation unit tests. |
-| **PR 4: `StaticLegendaryRng` MVP — Ramanas Park + Cave-Mouth Statics + Rotom** | **Program-only** (`PokemonBDSP/`) | `PokemonBDSP_BlinkScenes.{h,cpp}`, `PokemonBDSP_LegendaryNavigation.{h,cpp}`, `PokemonBDSP_LegendaryRngAttempts.{h,cpp}`, `PokemonBDSP_StaticLegendaryRng.{h,cpp}`, `PokemonBDSP_Panels.cpp`, `SourceFiles.cmake` | End-to-end playable **Static Legendary RNG** supporting **all 17 Ramanas Park legendaries** (post-slate & pre-slate), **Dialga, Palkia, Uxie, Azelf, Giratina, and Rotom**, with Master-Ball auto-calibration loop + PC Box/Summary hit verification. Live Switch validation on Ramanas Regirock/Mewtwo. |
-| **PR 5: Pokédex Fast-Skipper + Heatran, Regigigas, Darkrai, & Hall of Origin Arceus** | **Program-only** (`PokemonBDSP/`) | `PokemonBDSP_StaticRngExecution.{h,cpp}`, `PokemonBDSP_LegendaryNavigation.{h,cpp}`, `PokemonBDSP_StaticLegendaryRng.{h,cpp}`, unit tests | Add auto-calibrated Pokédex advance-skipper (cutting 15,000-advance waits from ~4 hours to ~1 minute!); enable in-chamber `1PK` flows for **Heatran, Regigigas, Darkrai**, and **Arceus** (Hall of Origin stairs `DPAD_UP` trigger + Spear Pillar Azure Flute mode). |
-| **PR 6: Roamer Release RNG (Mesprit & Cresselia) + User Documentation** | **Program + Docs repo** (`pokemonautomation.github.io`) | `PokemonBDSP_RoamerRng.{h,cpp}` (or mode in `StaticLegendaryRng`), `docs/Programs/PokemonBDSP/StaticLegendaryRng.md` | Optional Roamer Release RNG flow for Mesprit/Cresselia (`bdsp_generate_roamer` + `1PK` re-ID) and full MkDocs user guide with save-spot screenshots per encounter. |
-
----
-
-## 7. Locked Design Decisions (2026-11-21)
-
-1. **Player Outfits & Seed Recovery**:
-   - Target saves use **default outfits** (`Model-1..8`, exact model selected per save), so both **Overworld Player Blink** and ~~**Munchlax Boot Seed + `1PK` Re-ID**~~ are supported. *(Munchlax part superseded by item 5.)*
-   - ~~Keeping **Munchlax Boot Seed + `1PK` Re-ID** as the default for post-slate Ramanas Park and in-chamber saves remains valuable because it locks random-pool slates (Discovery/Kanto/Johto/Soul) and is completely invariant to which default model (`1..8`) is worn.~~ *(Superseded by item 5.)*
-2. **Stream History & Frame-Drop Guard Scope (Local to `PokemonBDSP/`)**:
-   - Keep PR 2 **100% local inside `PokemonBDSP/`** for now: frame-gap `BlinkSample::type = std::nullopt` downgrade (`>65 ms` gap in double-blink window) + `check_rng_video_health()` + warning when `STREAM_HISTORY` is enabled.
-   - Defer the `CommonFramework/Recording/StreamHistorySession` `StreamHistoryPauseScope` infra seam to a separate follow-up only if live testing shows users still trip over `STREAM_HISTORY`.
-3. **First Live-Switch Proof-of-Concept Target**:
-   - **Ramanas Park** (slate chamber legendary — e.g. Regis / Discovery or fixed-slate legendary) is the first live Switch validation target in PR 4.
-4. **Calibration Without Assuming Master Balls**:
-   - Unlike FRLG, standard BDSP saves do not have spare Master Balls. Default `CALIBRATE_MISSES_WITH_CATCH` to **`false`** (battle-only shiny detection + reset), and when calibration-by-catch is opted into, default `CALIBRATION_BALL` to standard shop balls (`quick-ball` / `dusk-ball` / `ultra-ball` / `timer-ball`) with optional single-Master-Ball reset-without-saving strictly opt-in.
-5. **Munchlax Boot Seed Dropped (2026-11-29, supersedes item 1's Munchlax bullets)**:
-   - The user decided the Munchlax intro boot seed is not needed; [#402](https://github.com/dayfine/GamePilot/pull/402) removed `Munchlax_seed_finder` and the Munchlax presets in `Eye_blink_reader`. The fork's `IntroSeedFinder` extraction is not carried into GamePilot.
-   - `bdsp.static_rng` takes its seed from **`0PK` player blinks at the empty Ramanas Park pedestal** (`Pedestal_seed_finder`), inserts the slate, enters, re-identifies under **`1PK`** (`In_chamber_reidentifier`), and fires the timed confirm. Pre-slate pedestal saves and quiet-room saves (Workflow A) keep working as designed.
-   - **Replacement for in-chamber saves** ([#406](https://github.com/dayfine/GamePilot/issues/406)): player blinks cannot recover the seed in front of a legendary while its 3D model consumes RNG (Executive Summary point 1). So, as in Project_Xs, measure `0PK` at a quiet spot before the encounter, then run the timeline: a 10-blink countdown with the walk-in, `white_delay` with no advances, `advance_delay`, then simulation, with the legendary's first blink drawn from the RNG. `1PK` re-identification in front of the legendary is a short-range fallback (Regigigas, Darkrai, Cresselia, optionally Heatran's doorway with NPCs=16). Rotom has no model before the encounter and keeps the direct path. Each target needs its own save spot, timeline config and final-A delay (matrix, citing [#406](https://github.com/dayfine/GamePilot/issues/406)); where sources disagree (Arceus, Heatran, Mesprit), calibrate on the console. [#406](https://github.com/dayfine/GamePilot/issues/406) tracks the code fix, since `Standing_at_encounter` currently measures `0PK` with the legendary on screen.
+# BDSP static legendary RNG
+
+Status: **design; the method below is not yet tested on the console** (2026-11-29). This page says
+how GamePilot gets a chosen (usually shiny) static legendary in BDSP from player eye blinks, and
+holds the per-target facts: where to save, the timeline settings and the final-A delay. The
+[roadmap](../roadmap/bdsp-legendary-rng.md) tracks the work for
+[issue #18](https://github.com/dayfine/GamePilot/issues/18).
+[Issue #406](https://github.com/dayfine/GamePilot/issues/406) tracks making the code match this
+page; [section 7](#7-how-the-code-differs-today) lists the gaps.
+
+The method is the community one: Project_Xs (Lincoln-LM's English fork of niart120's tool), as
+documented in its README and demonstrated in Papa Jefé's video, with delays from the community FAQ
+and delay document. [Section 8](#8-sources) lists the sources and the short names used below. The
+first design came from the fork ([dayfine/Arduino-Source#782](https://github.com/dayfine/Arduino-Source/pull/782),
+closed); [section 9](#9-history-the-forks-design) keeps what is left of it.
+
+**Terms.** `0PK` means a scene where only people blink (the player, maybe human NPCs), with no
+Pokémon model on screen. `1PK` means the player plus one 3D Pokémon model. Project_Xs's `NPCs`
+setting counts people *other than* the player; GamePilot's `npcs` field (`Static_timeline.context`,
+`State_reidentifier`) counts the player too, so Project_Xs `NPCs = 0` is GamePilot `npcs = 1`.
+
+## 1. Decisions
+
+- **2026-11-21** (from the fork's design): target saves use the default outfits; calibration does
+  not assume spare Master Balls (catch calibration is off by default and uses shop balls when on);
+  Ramanas Park is the first console target; the frame-drop guard lives in the BDSP code.
+- **2026-11-29:** the Munchlax intro boot seed is dropped. The user decided it is not needed, and
+  [#402](https://github.com/dayfine/GamePilot/pull/402) removed `Munchlax_seed_finder` and the
+  Munchlax presets in `Eye_blink_reader`.
+- **2026-11-29:** every target with a Pokémon model is seeded at a quiet spot before the encounter
+  and reached with the Project_Xs timeline ([section 3](#3-method)). `1PK` re-identification in
+  front of the legendary is a short-range fallback. Rotom keeps a direct path. The research is in
+  [#406](https://github.com/dayfine/GamePilot/issues/406).
+
+## 2. Why the seed comes from a quiet spot
+
+BDSP's overworld RNG is one Xorshift128. Each person on screen draws one number per tick of about
+1.017 s and blinks when bits 1-3 of the draw are zero. A 3D Pokémon model draws a float instead
+and blinks again after `rangefloat(3, 12) + 0.285` seconds, so every 3.285-12.285 s
+(`Blink_model`; [`PokemonBDSP_BlinkModel.h`](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BlinkModel.h)).
+
+The seed solver needs to know which draw each observed player blink used. With a model on screen,
+an unknown number of model draws falls between two player ticks, and the solve fails or gives a
+wrong state. So the seed is measured where no model is on screen (`0PK`), and the model's draws are
+*simulated* from the known state once the player walks in.
+
+## 3. Method
+
+One attempt, from a save at the target's quiet spot:
+
+1. **Seed (`0PK`).** Freeze the player facing the camera (an item that can't be used here gives a
+   text box; GamePilot uses the Bike key-item dialog) and recover the state from about 40 player
+   blinks (Project_Xs "Monitor Blinks"; `Pedestal_seed_finder` in GamePilot).
+2. **Choose the target advance.** Search forward from the seed for a matching spread
+   (`Static_encounter.searcher`). The final A press is at *target - final-A delay*.
+3. **Skip ahead if far.** Each Pokédex page scroll adds tens of advances (V 10:43, 12:42). After
+   scrolling, re-identify under `0PK` at the quiet spot from a few player blinks (7 in the video's
+   build, 20 in the Project_Xs README) to learn the new advance. Stop short of the target by more
+   than the timeline buffer.
+4. **Prepare.** Do any step that must come before the timeline, such as inserting a Ramanas slate
+   ([section 4.1](#41-ramanas-park-pool-slates)).
+5. **Timeline.** At *target - timeline buffer*, start the timeline and run it to the final A
+   ([section 3.1](#31-the-timeline)).
+6. **Check.** Watch the battle opening for shininess. On a miss, reset without saving and repeat.
+
+### 3.1 The timeline
+
+This is Project_Xs's model (`player_blink_gui.py`
+[L708-L776](https://github.com/Lincoln-LM/Project_Xs/blob/5439cec701e96280981a1fa6664cd8d0e885d514/src/player_blink_gui.py#L708-L776)),
+and the one GamePilot's simulator must reproduce:
+
+1. **Countdown.** Pressing Timeline starts a countdown of 10 player ticks, still counting
+   `NPCs + 1` advances per tick. The player gets into position during it (at Heatran, the walk to
+   the chamber door uses about 170 of the 300-advance buffer, V 28:10).
+2. **Trigger.** At 0 the player presses A (enter the room, warp, or confirm a prompt). The timeline
+   consumes 1 advance, plus 1 more when "+1 on menu close" is on (it is by default: closing the text
+   box that froze the player costs one draw).
+3. **`white_delay`.** The screen goes white or a cutscene plays for `white_delay` seconds. No
+   advances happen.
+4. **`advance_delay`.** A fixed number of advances is consumed at once (cutscene animations, or
+   advances missed while paused; the Project_Xs README says random Ramanas legendaries take one
+   more than fixed ones, [section 4.1](#41-ramanas-park-pool-slates)).
+5. **Simulate.** From here the player ticks every 1.017 s (plus `NPCs during Timeline` other
+   people), and each Pokémon model (`Pokemon NPCs`, 1 for a legendary) draws its *first* blink
+   interval from the RNG at this moment (`rangefloat(3, 12) + 0.285`), then redraws after each
+   blink. The model's phase is never observed; it follows from the state.
+
+The player walks up to the legendary and opens its cry box during the simulated stretch. GamePilot's
+simulator is `Static_timeline.simulate_timeline` (white delay, advance delay, then a first model
+interval drawn from the RNG).
+
+The timeline buffer is how many advances before the target the timeline starts. It must cover the
+countdown, the walk and the cry box: the FAQ gives 110 for most targets; the video found 100 too
+short at Ramanas Park (V 17:42) and used about 200 for Regigigas's ice puzzle (V 25:11) and about
+300 for Heatran (V 28:06).
+
+### 3.2 The final-A delay
+
+The battle's spread is generated a fixed number of advances after the last A press: the final-A
+delay (`advances_after_accept`). It is about 84 for most legendaries and differs per target
+([section 4](#4-per-target-table)). Delays are starting values: the sources say a user's delay can
+differ by one or two, so each target is calibrated on the console
+([section 5](#5-calibration)).
+
+A person presses A when the advance counter reads *target - delay*. GamePilot instead simulates the
+timeline and picks a confirm time inside a gap with no blink within 0.30 s on either side, so the
+press cannot land on the wrong side of a draw (`Static_press_schedule`; the fork's
+`StaticPressSchedule` from PR #782). The span from the timeline start to the spread is
+`advance_delay + events before the confirm + advances_after_accept`.
+
+### 3.3 `1PK` re-identification, the fallback
+
+Project_Xs can re-identify the advance while a model is on screen ("Reident 1 PK NPC"). It records
+20 player blink intervals and, for each candidate start advance, counts how many extra draws (the
+model's) must be inserted to explain them; it takes the candidate with the fewest
+(`rngtool.py` [L580-L618](https://github.com/Lincoln-LM/Project_Xs/blob/5439cec701e96280981a1fa6664cd8d0e885d514/src/rngtool.py#L580-L618)).
+After it, the timeline's simulation starts at once, with no countdown. It is an approximation, and
+it drifts the longer the player stands in front of the model: the video says it holds about 100
+advances (V 26:02), the FAQ says to re-identify again within about 300 advances of the final A.
+Project_Xs itself warns when the search range is past 100,000 advances.
+
+Where it is used: the FAQ makes it the method for Heatran, Regigigas, Darkrai and Cresselia; the
+video uses it for Cresselia and offers it as an alternative for Regigigas and Heatran.
+
+GamePilot's `1PK` re-identifier (`Mixed_reidentifier`, run live by `In_chamber_reidentifier`) is a
+fuller model: it simulates the model's float blinks, fits the tick period, bounds the model's next
+blink and keeps both orders when a player tick and a model blink may swap. How far it holds on the
+console is not measured; until it is, use it as the sources do, close to the target.
+
+### 3.4 Rotom: direct
+
+The Old Chateau TV room has no Pokémon model before the encounter, so there is nothing to simulate:
+seed `0PK` in the room, wait, and press the last A (the third A on the TV, per the FAQ) at
+*target - delay* (`Direct_no_pokemon_model`). Project_Xs uses `config_room` (0 / 0 / 0 / 0).
+
+## 4. Per-target table
+
+**None of this is console-tested yet.** Config is Project_Xs's NPCs / Pokémon NPCs / `white_delay`
+(s) / `advance_delay`. "Calibrate" marks a value where sources disagree; start from either and
+settle it on the console. Seed spot and save spot are the same place: the attempt starts from the
+save.
+
+| Target | Save and seed (`0PK`) at | Config | Timeline buffer | Final-A delay | Fallback | Sources |
+|---|---|---|---|---|---|---|
+| Ramanas Park (all slates) | The slate room, facing the camera, before inserting the slate | `config_regi`: 0 / 1 / 3.0 / 3 (FAQ: every slate; see 4.1) | 110 (FAQ); 100 too short (V 17:42) | 84-85 (DD, FAQ); video used 84, then 82 | - | PX `config_regi.json`; V 06:21, 07:17, 15:33; FAQ; DD |
+| Dialga / Palkia | Post-game, in front of the Mt. Coronet door up to Spear Pillar | `config_mt_coronet`: 0 / 1 / 2 / 0 | 110 | 84 | - | PX `config_mt_coronet.json`; V 22:24; FAQ; DD |
+| Uxie / Azelf | Just outside the cavern | `config_mt_coronet`: 0 / 1 / 2 / 0 | 110 | 85 | - | V 21:48; FAQ; DD |
+| Giratina | Turnback Cave, the third-pillar room, in front of the up door | `config_turnback`: 0 / 1 / 2.0 / 2 | 110 | 84-85 | - | PX `config_turnback.json`; V 24:04; FAQ; DD |
+| Regigigas | Snowpoint Temple, the staircase before it (no noise); the statue blinks (V 25:15) | Video: config not named. FAQ: `config_mtcoronet` (0 / 1 / 2 / 0) | About 200, to walk the ice puzzle (V 25:11) | 85-86 | `1PK` in front (video: alternative, about 100 advances; FAQ: the method, within 300) | V 24:36-26:30; FAQ; DD |
+| Heatran | Stark Mountain, first room (Barry stands there on weekdays: go on a weekend, FAQ) | Video: `config_heatran`, 16 / 1 / 2.0 / 0, NPCs during timeline 0 | About 300 (V 28:06) | **Calibrate:** 74 (V 27:10); 84-85 (FAQ); 85-86 (DD) | Video: re-identify `0PK` with NPCs = 16 at the doorway of Heatran's room, then the timeline. Alternative and FAQ method: `1PK` in front | V 26:30-28:20; FAQ; DD |
+| Arceus | Mt. Coronet, inside the cave before Spear Pillar (FAQ); Dialga or Palkia must be caught | `config_arceus`: `white_delay` 30 for the Azure Flute cutscene (FAQ); the other values are not sourced | 220 (FAQ) | **Calibrate:** 133 (FAQ, counted from the flute prompt's A); 84-85 (DD) | - | FAQ; DD |
+| Darkrai | Not stated. The FAQ's configs imply a secret base (needs a Digger Drill); the islands outside advance fast | Seed: `config_secret_base` (0 / 0 / 0 / 0) or `config_cresselia` | None: no timeline (FAQ) | 84 (FAQ); 84-85 (DD) | `1PK` in front within 300 advances is the method (FAQ) | FAQ; DD; PX `config_secret_base.json` |
+| Rotom | The Old Chateau TV room (no model; [3.4](#34-rotom-direct)); the fork's design says at night | `config_room`: 0 / 0 / 0 / 0 | - | 89-90 | - | PX `config_room.json`; FAQ; DD |
+| Mesprit (out of v1) | Just outside Verity Cavern | `config_mt_coronet`: 0 / 1 / 2 / 0 | 120 (FAQ) | **Calibrate:** 85 (DD); 102-104 (FAQ) | - | V 21:48; FAQ; DD |
+| Cresselia (out of v1) | A secret base on Fullmoon Island (needs a Digger Drill), then up to her | Seed: `config_secret_base` or `config_mtcoronet` (FAQ) | None: no timeline | 102-104 (DD, FAQ); about 103 (V 30:52) | `1PK` right behind her is the method (V 30:13; FAQ) | V 28:30-31:00; FAQ; DD |
+
+Notes:
+
+- The video and the FAQ disagree for Regigigas and Heatran: the video recommends the timeline from
+  the quiet spot and offers `1PK` as an alternative; the FAQ says not to use the timeline there and
+  to re-identify `1PK` within 300 advances. Try the timeline first, as the video did on its
+  successful Heatran run.
+- `config_heatran`, `config_arceus` and `config_mtcoronet` come from Papa Jefé's toolkit pack (a
+  Project_Xs fork) and are not in Lincoln-LM's repository; `config_mtcoronet` is taken here to be
+  `config_mt_coronet`. `config_heatran`'s values are read off the screen at V 27:10.
+- Mesprit and Cresselia are roamers: they generate on the first A press and flee, so they need a
+  release flow and are out of v1.
+
+### 4.1 Ramanas Park pool slates
+
+The Discovery, Kanto, Johto and Soul slates pick one of the remaining trio or duo when the slate is
+inserted, and that pick is an extra RNG draw (FAQ). The sourced method measures the seed *before*
+inserting the slate (V 07:17, slate inserted at V 15:33 before the timeline starts), so:
+
+- The save is in the slate room with the slate not yet inserted, as in the video. The fork's old
+  advice, to save in front of the spawned legendary ([section 9](#9-history-the-forks-design)),
+  leaves a model on screen and cannot be seeded.
+- The species is rolled on insert. The program must check which legendary spawned before trusting
+  its search: the trios share one generation template, but the Latis differ in gender ratio, and
+  calibration needs the right base stats.
+- The Project_Xs README says a random legendary's advance delay is one higher than a fixed one's.
+  `config_regi` (for the Regis, a random slate) has 3, which would give 2 for the fixed slates
+  (Ho-Oh, Lugia, Kyogre, Groudon, Rayquaza, Mewtwo); the FAQ gives `config_regi` for every slate.
+  Neither source says when the pick's draw lands relative to the timeline, and the 2 is derived,
+  not measured: calibrate.
+
+## 5. Calibration
+
+Delays shift by a few advances with capture latency and controller transport. Keep autosave off.
+After a miss, read what spawned (nature and stats from the Summary, or a catch), find its advance
+near the aimed one (`Rng_calibration`), and correct the final-A delay (`--options advance_offset`)
+or the press time (`--options delay_ms`). Change the bias only when several well-anchored attempts
+agree. Catch calibration is off by default, uses shop balls when on, and a Master Ball only when
+the player opts in; reset without saving so the ball comes back.
+
+## 6. Generation facts and scope
+
+- **No TSV needed.** BDSP static shininess comes from a generated fake trainer ID and the PID; the
+  player's TSV only rewrites the PID afterwards. A search with `tsv = 0` predicts shininess, IVs,
+  ability, gender and nature exactly
+  ([`Pokemon_BdspRng.cpp`](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/Pokemon/Pokemon_BdspRng.cpp#L169-L182)).
+- **Synchronize.** A Synchronize lead (active or fainted in slot 1) forces the nature and skips the
+  nature draw, which shifts the later draws by one. Shiny with a chosen nature goes from about one
+  in 102,400 advances to one in 4,096.
+- **Ability draws.** Ramanas Park legendaries with a Hidden Ability get it (`ability_kind = 2`);
+  `2` and `3` each consume one draw, `0` none. The single-ability species still need checking
+  against PokéFinder 4.x outputs.
+- **Out of scope.** Mew and Jirachi (shiny-locked gifts); Origin Giratina in Ramanas Park
+  (uncatchable); Shaymin (Flower Paradise's petals advance the RNG too fast to time; the fork's
+  `ShinyHunt-Shaymin` runaway is the tool); Spiritomb and Drifloon (open routes with noise);
+  Mesprit and Cresselia until a release flow exists.
+- **Dropped frames.** A capture stall during the second dip of a double blink makes it read as a
+  single and poisons the solve. GamePilot marks such blinks' type unknown and skips ticks lost in
+  a gap (`In_chamber_reidentifier` drains `Effects.take_gaps`), keeping the timing equations.
+
+## 7. How the code differs today
+
+[Issue #406](https://github.com/dayfine/GamePilot/issues/406) tracks these. Paths are under
+`src/games/pokemon/bdsp/`.
+
+1. **Seed with the legendary on screen.** For every `Standing_at_encounter` target (Dialga, Palkia,
+   Uxie, Azelf, Giratina, Heatran, Regigigas, Darkrai, Arceus), `acquire_anchor` runs the `0PK`
+   seed finder at the save, which `Static_targets` documents as "directly in front of the
+   encounter" (`programs/static_rng/lib/static_rng_workflow.ml`, `rng/lib/static_targets.mli`).
+   Design: save and seed at the target's quiet spot ([section 4](#4-per-target-table)).
+2. **No walk-in.** `lock_in_place` goes straight to `trigger_encounter`; `game_steps` has no step
+   that walks from the quiet spot during the countdown. `test_standing_at_encounter_skips_chamber`
+   (`programs/static_rng/test/`) pins this.
+3. **A made-up model phase.** `anchor_of_seed` sets the model's next blink to 0..0 s. Design: after
+   a `0PK` seed there is no observed phase; the first interval is drawn from the RNG after
+   `white_delay` ([section 3.1](#31-the-timeline)).
+4. **No per-target timeline settings.** `white_delay_seconds` and `advance_delay` are 0 for every
+   target (`Static_rng_trigger.default_config`, not set by `trigger_config_of_options`), and
+   `Static_targets.t` has no field for them, the Pokémon NPC count, the timeline buffer, the save
+   spot or the fallback.
+5. **The timeline's opening draw.** `Static_timeline.simulate_timeline` starts at `advance_delay`
+   and does not consume Project_Xs's 1 advance (plus 1 on menu close) at the trigger. Check the
+   offset against Project_Xs when wiring the timeline.
+6. **Final-A delays.** `advances_after_accept` is 84 for every target except Groudon (86, which no
+   source in [section 8](#8-sources) gives) (`rng/lib/static_targets.ml`). The table gives 85 for
+   Uxie and Azelf, 85-86 for Regigigas, 89-90 for Rotom, and disputed values for Heatran and Arceus.
+7. **Ramanas Park leans on `1PK`.** The slate path seeds at the pedestal (as designed), then inserts
+   the slate at once, enters and re-identifies `1PK` over advances 50-10,000 (`reid_cfg` in
+   `programs/static_rng/lib/static_rng.ml`), then may wait up to 3,000 advances in front of the
+   model (`max_wait_advances`, `rng/blink/lib/static_rng_trigger.ml`). Design: skip ahead under
+   `0PK`, insert the slate, and run the timeline (`config_regi`); `1PK` only close to the target.
+8. **No skip ahead.** There is no Pokédex skip and no `0PK` re-identify at the quiet spot: a seed
+   is dropped unless a match lies 400-3,500 advances after it (`precheck_cfg` in
+   `static_rng_workflow.ml`); the attempt counts as a miss and the program reloads and seeds again.
+9. **No spawn check for pool slates.** The program takes the species from its options and never
+   reads which legendary spawned ([section 4.1](#41-ramanas-park-pool-slates)).
+10. **No multi-NPC re-identify step.** Heatran's doorway re-identify needs NPCs = 16 (17 rolls per
+    tick); `State_reidentifier` takes `npcs`, but no program step uses it.
+11. **Stale citations.** `In_chamber_reidentifier`, `Mixed_reidentifier` and `Static_rng_trigger`
+    cite this page's old §1.3 and §1.4 (now [3.3](#33-1pk-re-identification-the-fallback) and
+    [3.2](#32-the-final-a-delay)), and `Static_targets.Standing_at_encounter`'s doc describes the
+    old save spot.
+
+## 8. Sources
+
+- **PX:** Project_Xs, [Lincoln-LM/Project_Xs at `5439cec`](https://github.com/Lincoln-LM/Project_Xs/tree/5439cec701e96280981a1fa6664cd8d0e885d514):
+  `configs/*.json`, the README's settings list, `src/player_blink_gui.py` (timeline) and
+  `src/rngtool.py` (re-identification).
+- **V mm:ss:** Papa Jefé, ["SHINY LEGENDS in an Hour Using... Blinks???"](https://www.youtube.com/watch?v=tBONus3Kg8U)
+  (January 2022), read from its subtitles and frames. It does not cover Darkrai or Arceus (V 06:03).
+- **FAQ:** ["Pokémon Brilliant Diamond / Shining Pearl RNG Manipulation FAQ"](https://docs.google.com/document/d/e/2PACX-1vQmLGZ83qSQqp96lZkoN-k1GEGIXmukjTa-fL8Sr0Y2kMqUwBUKSnoDOE-v2uOHdtpwlSPrqucg4-82/pub),
+  linked from the video: the recommended config, starting delay and timeline buffer per target.
+- **DD:** ["BDSP RNG GUIDE"](https://docs.google.com/document/d/e/2PACX-1vTzBvqf2O0iqLS7s8jf64N0W46gyCfsqn3MEKWL1S99NZCk7VNO3F7mQiMJlKlZganK0WXPpXhCb9lE/pub),
+  the RNG delay document linked from the video (shown at V 14:20): a recommended delay per target.
+
+## 9. History: the fork's design
+
+The first design was written for the C++ fork as `StaticLegendaryRng`
+([dayfine/Arduino-Source#782](https://github.com/dayfine/Arduino-Source/pull/782), closed, against
+the [revision reviewed in the fork's PR #772](https://github.com/dayfine/Arduino-Source/tree/017694d6974f6c6eccd7a80560d7d3dca912d324)).
+GamePilot went first instead. What it said that is no longer the plan:
+
+- It had two workflows. **Workflow A** (quiet room, then the room-entry timeline) is roughly
+  [section 3](#3-method). **Workflow B** recovered a boot seed from the Munchlax intro, loaded a
+  save made in front of the legendary, and re-identified there under `1PK`. Workflow B is dropped
+  (2026-11-29); its `1PK` re-identification is kept as the fallback (its old §1.3, now
+  [3.3](#33-1pk-re-identification-the-fallback)).
+- It recommended saving Ramanas pool slates *after* inserting the slate and saving in front of
+  Heatran, Regigigas, Darkrai and Arceus (on the Hall of Origin stairs). Both depended on Workflow
+  B. Two claims it made are unsourced: that the Munchlax seed persists across loading the save, and
+  that walking in to Heatran or Regigigas costs about 1,300 noisy advances.
+- It planned six C++ PRs (target table and Summary bounds; frame-gap guard; timeline scheduler and
+  `1PK`; the program for Ramanas, Spear Pillar, lakes, Giratina and Rotom; Pokédex skipping and the
+  in-chamber targets; roamers), a pause of Stream History during blink watching, and an
+  `IntroSeedFinder` extraction. None of this is carried over, except as the GamePilot modules
+  below.
+
+GamePilot modules that port fork code cite these files (at the revision above):
+[`Pokemon_Xorshift128`](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/Pokemon/Pokemon_Xorshift128.h),
+[`Pokemon_Gf2Matrix`](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/Pokemon/Pokemon_Gf2Matrix.h),
+[`Pokemon_BdspRng`](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/Pokemon/Pokemon_BdspRng.h),
+[`PokemonBDSP_BlinkModel`](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BlinkModel.h),
+[`PokemonBDSP_StateSolver`](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateSolver.h),
+[`PokemonBDSP_BlinkExtraction`](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Inference/Rng/PokemonBDSP_BlinkExtraction.h),
+[`PokemonBDSP_BlinkRecovery`](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_BlinkRecovery.h),
+[`PokemonBDSP_AdvanceClock`](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_AdvanceClock.h),
+[`PokemonBDSP_StateReidentifier`](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_StateReidentifier.h),
+[`PokemonBDSP_RngTimeline`](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RngTimeline.h),
+[`PokemonBDSP_RngTargets`](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RngTargets.h)
+and
+[`PokemonBDSP_RngCalibration`](https://github.com/dayfine/Arduino-Source/blob/017694d6974f6c6eccd7a80560d7d3dca912d324/SerialPrograms/Source/PokemonBDSP/Programs/RngManipulation/PokemonBDSP_RngCalibration.h).
+`PokemonBDSP_StaticRngExecution` (`StaticPressSchedule`) was proposed in #782 and never written; it
+is ported from the design as `Static_press_schedule`. The fork's target table had Giratina at
+Lv. 47 and the Ramanas Regis at Lv. 30 without their Hidden Ability; `Static_targets` fixes both
+(Lv. 70, `ability_kind = 2`).
