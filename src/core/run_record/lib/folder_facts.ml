@@ -2,23 +2,25 @@
    gamepilot runs --backfill; the hub's own fallbacks are the same
    (daemon/src/run_history.h). *)
 
+module File_io = Repo_io.File_io
+module Json_file = Repo_io.Json_file
+
 let read_text path =
-  match In_channel.with_open_bin path In_channel.input_all with
-  | text -> Some text
-  | exception Sys_error _ -> None
+  Result.to_option
+    (File_io.result (fun () ->
+         In_channel.with_open_bin path In_channel.input_all))
 
 let ms_per_s = 1000.
 
 let mtime_ms path =
-  match Unix.stat path with
-  | st -> Some (int_of_float (st.st_mtime *. ms_per_s))
-  | exception Unix.Unix_error _ -> None
+  match File_io.result (fun () -> Unix.stat path) with
+  | Ok st -> Some (int_of_float (st.st_mtime *. ms_per_s))
+  | Error _ -> None
 
 let json_field path key =
-  match Option.map Yojson.Safe.from_string (read_text path) with
-  | Some (`Assoc fields) -> List.assoc_opt key fields
+  match Option.map Json_file.of_string (read_text path) with
+  | Some (Ok (`Assoc fields)) -> List.assoc_opt key fields
   | _ -> None
-  | exception Yojson.Json_error _ -> None
 
 let number = function
   | Some (`Int n) -> Some (float_of_int n)
@@ -27,15 +29,14 @@ let number = function
 
 (* A wire log line's t_ms. *)
 let t_ms line =
-  match Yojson.Safe.from_string line with
-  | `Assoc fields -> number (List.assoc_opt "t_ms" fields)
+  match Json_file.of_string line with
+  | Ok (`Assoc fields) -> number (List.assoc_opt "t_ms" fields)
   | _ -> None
-  | exception Yojson.Json_error _ -> None
 
 (* The t_ms of the wire log's first and last lines; the end read from its
    last 64 KiB, so a long log costs little. *)
 let tail_bytes = 65536
-let first_line ic = try t_ms (input_line ic) with End_of_file -> None
+let first_line ic = Option.bind (In_channel.input_line ic) t_ms
 
 let last_line ic =
   let size = in_channel_length ic in
@@ -50,9 +51,8 @@ let span ic =
   | _ -> None
 
 let wire_span path =
-  match open_in_bin path with
-  | exception Sys_error _ -> None
-  | ic -> Fun.protect ~finally:(fun () -> close_in ic) (fun () -> span ic)
+  Result.value ~default:None
+    (File_io.result (fun () -> In_channel.with_open_bin path span))
 
 let backend_of_output text =
   if Strings.Contains.substring text "daemon: mgba" then "mgba"
