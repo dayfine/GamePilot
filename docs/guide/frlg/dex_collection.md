@@ -156,6 +156,10 @@ Switch frame model (`Frlg_rng.Rng_timings.switch`) and the seed table
 presses A on the title at the target's seed. Each console's timing offsets (`boot_offset_ms`,
 `seed_shift`, `ingame_offset`) live in `switch_rng_calibration.json` in the local FRLG config.
 
+They are keyed by the console the run drives: the one `--console ID` names (or the console in
+`consoles.json` whose controller board `--serial` is). A Switch run with an RNG checkpoint on an
+unconfigured board is refused before any button: pass `--console ID`.
+
 With a catch policy (`--options catch_mode=...`) the Switch checks the battle intro for the
 shiny sparkle (`Frlg_readers.Shiny_encounter_detector`). On a miss it catches the Pokémon with
 the ball on `cal_ball_row` (`--options cal_ball_row=1` for Master Balls), reads its Summary to

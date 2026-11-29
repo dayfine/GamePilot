@@ -8,6 +8,7 @@
 val make :
   log:(string -> unit) ->
   ?reset_mode:Rng_reset.mode ->
+  ?persistence:Rng_miss_calibration.persistence ->
   find_encounter:
     (log:(string -> unit) ->
     reset_mode:Rng_reset.mode ->
@@ -42,4 +43,5 @@ val make :
   Frlg_rng.Wild_target.t ->
   Wild_rng.game_steps
 (** Builds live calibrated {!Wild_rng.game_steps} from the low-level
-    {!Wild_rng_steps} primitives. *)
+    {!Wild_rng_steps} primitives; on Switch a miss's correction is persisted to
+    [persistence] (none: not persisted). *)

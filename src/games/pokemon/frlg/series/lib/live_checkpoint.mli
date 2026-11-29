@@ -37,6 +37,11 @@ type setup = {
   max_rounds : int option;
       (** --max-rounds: a repeating checkpoint's rounds, in place of its plan's
           (testing a few rounds). *)
+  console_id : string option;
+      (** On the Switch, the configured console the series drives, whose RNG
+          calibration its RNG actions use (Frlg_actions.Checkpoint_game.config);
+          [None] on mGBA or a board no configured console has (refused up front
+          when a checkpoint runs an RNG action: Run_command). *)
 }
 
 type checkpoint = {

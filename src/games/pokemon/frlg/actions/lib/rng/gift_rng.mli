@@ -83,14 +83,15 @@ val blind_presses : prize_row:int -> Frlg_rng.Rng_timings.t -> Wire.command list
 val live_game_steps :
   log:(string -> unit) ->
   ?reset_mode:Rng_reset.mode ->
+  ?persistence:Rng_miss_calibration.persistence ->
   plan ->
   Frlg_rng.Gift_target.t ->
   game_steps
 (** Live {!game_steps} that recompute {!target} before each attempt and, on
     Switch ([plan.frame_model = "switch"]), read Summary Page 1 & Page 2 on
     misses, report the miss distance via {!Rng_miss_calibration}, update the
-    in-memory plan offsets for the next attempt, and persist the timing delta.
-*)
+    in-memory plan offsets for the next attempt, and persist the timing delta to
+    [persistence] (the run's console's entry; none: not persisted). *)
 
 val run : game_steps -> attempts:int -> party:int -> outcome
 (** Runs up to [attempts] timed gift claims, stopping as soon as the newly

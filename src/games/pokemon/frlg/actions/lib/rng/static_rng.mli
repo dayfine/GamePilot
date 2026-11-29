@@ -118,6 +118,7 @@ val live_game_steps :
 val live_calibrated_game_steps :
   log:(string -> unit) ->
   ?reset_mode:Rng_reset.mode ->
+  ?persistence:Rng_miss_calibration.persistence ->
   plan ->
   Frlg_rng.Gift_target.t ->
   Wild_rng.game_steps
@@ -126,7 +127,8 @@ val live_calibrated_game_steps :
     on Switch ([plan.frame_model = "switch"]), runs fast throw-only catch with
     [cal_ball_row] on visual misses, reads Summary Page 1 & Page 2, calibrates
     via {!Rng_miss_calibration.report_and_calibrate}, persists deltas to
-    {!Frlg_rng.Switch_rng_calibration}, and skips parity-locked targets. *)
+    [persistence] (the run's console's {!Frlg_rng.Switch_rng_calibration} entry;
+    none: not persisted), and skips parity-locked targets. *)
 
 val run :
   Wild_rng.game_steps -> attempts:int -> Capture_plan.t -> party:int -> outcome

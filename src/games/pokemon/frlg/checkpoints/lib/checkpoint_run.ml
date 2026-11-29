@@ -15,6 +15,7 @@ type options = {
   program_options : Run_options.t;
   default_frame_model : string;
   rng_reset_mode : A.Rng_reset.mode;
+  console_id : string option;
   log : string -> unit;
 }
 
@@ -156,6 +157,7 @@ let config options ~center world : A.Checkpoint_game.config =
     program_options = options.program_options;
     default_frame_model = options.default_frame_model;
     rng_reset_mode = options.rng_reset_mode;
+    console_id = options.console_id;
     log = options.log;
   }
 

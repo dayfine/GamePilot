@@ -1,6 +1,6 @@
 (* gamepilot run --plan PLAN.json [--state FILE] [--port N] [--log FILE]
      [--party SPECIES,...] [--center TOWN] [--walk] [--end-check-only]
-     [--grind-battles N]
+     [--grind-battles N] [--console ID]
    gamepilot replay checkpoint WIRELOG PLAN.json [the same flags]
 
    Runs one checkpoint of a FireRed plan through the checkpoint runner. The state
@@ -10,6 +10,10 @@
    no event runs: the state is checked against the plan's postconditions.
    --grind-battles N (testing) ends each grind, passing, after N battles and
    skips the plan's moves postconditions (Frlg_checkpoints.Checkpoint_run).
+   --console ID names the configured console the daemon at --port drives: on
+   the Switch, a plan with an RNG action needs it for that console's
+   calibration (Frlg_rng.Switch_rng_calibration), and is refused before any
+   button without it.
 
    A live run gets a run folder in --runs-dir ($GAMEPILOT_RUNS) with
    run.json (kind checkpoint, mode single), story.log, summary.txt, the
@@ -33,7 +37,7 @@ let usage =
   "  gamepilot run --plan PLAN.json [--state FILE] [--port N] [--log FILE] \
    [--runs-dir DIR]\n\
   \      [--party SPECIES,...] [--center TOWN] [--walk] [--end-check-only]\n\
-  \      [--grind-battles N]\n\
+  \      [--grind-battles N] [--console ID]\n\
   \  gamepilot replay checkpoint WIRELOG PLAN.json [same flags]\n"
 
 let defaults = Pokemon_flags.checkpoint_defaults
@@ -81,14 +85,29 @@ let options flags : Frlg_checkpoints.Checkpoint_run.options =
     program_options = Run_options.none;
     default_frame_model = Frlg_actions.Wild_rng_plan.default_frame_model;
     rng_reset_mode = Frlg_actions.Rng_reset.Mgba;
+    console_id = None;
     log = logger flags.log_file;
   }
 
-let prepare plan_file flags =
+(* --console ID: a configured console, its id kept; the other flags. *)
+let console_flag args =
+  let rec go kept = function
+    | [] -> Ok (None, List.rev kept)
+    | [ "--console" ] -> Error "--console needs a console id"
+    | "--console" :: _ :: rest when List.mem "--console" rest ->
+        Error "--console given twice"
+    | "--console" :: id :: rest ->
+        let* c = Console_config.resolve (Some id) in
+        Ok (Some c.id, List.rev_append kept rest)
+    | a :: rest -> go (a :: kept) rest
+  in
+  go [] args
+
+let prepare ?console_id plan_file flags =
   let* plan = Frlg_checkpoints.Plan_file.load plan_file in
   let* () = Frlg_checkpoints.Checkpoint_run.check_plan plan in
   let* world = Frlg_checkpoints.Checkpoint_run.load_world () in
-  Ok (plan, world, options flags)
+  Ok (plan, world, { (options flags) with console_id })
 
 (* The outcome's line and exit code. *)
 let report = function
@@ -119,16 +138,38 @@ let with_backend_frame_model options = function
       in
       { options with Frlg_checkpoints.Checkpoint_run.default_frame_model }
 
+(* On the Switch, an RNG action without the run's console, refused before any
+   button. *)
+let no_console (plan : Pokemon_engine.Plan.t) : Pokemon_engine.Failure.t =
+  {
+    checkpoint_id = plan.checkpoint.checkpoint_id;
+    event_index = 0;
+    event_id = "console";
+    reason =
+      Handler
+        (Pokemon_engine.Failure.cause ~repeats:true "no_console"
+           Frlg_actions.Checkpoint_rng_actions.no_console);
+  }
+
+let check_console plan (options : Frlg_checkpoints.Checkpoint_run.options) =
+  if
+    options.default_frame_model = "switch"
+    && options.console_id = None
+    && Frlg_actions.Checkpoint_rng_actions.runs_rng plan
+  then Error (no_console plan)
+  else Ok ()
+
 let run_prepared ~after plan world options backend_kind =
   let options = with_backend_frame_model options backend_kind in
   let result =
-    Frlg_checkpoints.Plan_watch.run ~mode:"single" options world plan
+    Result.bind (check_console plan options) (fun () ->
+        Frlg_checkpoints.Plan_watch.run ~mode:"single" options world plan)
   in
   after result;
   result
 
-let run_with ?(after = ignore) handle plan_file flags =
-  match prepare plan_file flags with
+let run_with ?(after = ignore) ?console_id handle plan_file flags =
+  match prepare ?console_id plan_file flags with
   | Error e -> ("checkpoint: " ^ e, 2)
   | Ok (plan, world, options) ->
       let body = run_prepared ~after plan world options in
@@ -152,6 +193,7 @@ let replay_handle log f = Replay.run log (fun () -> f None)
    fields for a plan folder. *)
 let live ~program_fields plan_file args =
   let* runs_dir, args = Attached_run.runs_dir_flag args in
+  let* console_id, args = console_flag args in
   let* flags = parse defaults args in
   let id = label plan_file in
   let* run =
@@ -170,13 +212,14 @@ let live ~program_fields plan_file args =
   in
   let line, code =
     Effects.with_run_folder run.record.dir (fun () ->
-        run_with ~after (live_handle flags.port) plan_file
+        run_with ~after ?console_id (live_handle flags.port) plan_file
           { flags with log_file })
   in
   Attached_run.finish ~runs_dir run ~line ~code;
   Ok code
 
 let replay wirelog plan_file args =
+  let* console_id, args = console_flag args in
   let* flags = parse defaults args in
   let* log = Replay.log_of_file wirelog in
-  Ok (snd (run_with (replay_handle log) plan_file flags))
+  Ok (snd (run_with ?console_id (replay_handle log) plan_file flags))

@@ -362,7 +362,7 @@ let test_miss_calibration () =
     Rng_miss_calibration.report_and_calibrate
       ~log:(fun s -> logs := s :: !logs)
       ~label:"Gift RNG" ~species:plan.species ~encounter:Method1 ~target:goal
-      ~persistence:{ path = Some cal_path }
+      ~persistence:{ path = Some cal_path; console_id = "console-b" }
       (Damped { previous_seed_delta = None })
       obs
   in
@@ -403,8 +403,15 @@ let test_miss_calibration () =
   let persisted =
     Option.get
       (Result.get_ok
-         (Frlg_rng.Switch_rng_calibration.load_console ~path:cal_path ()))
+         (Frlg_rng.Switch_rng_calibration.load_console ~path:cal_path
+            ~console_id:"console-b" ()))
   in
+  check_eq
+    ~show:(fun o -> if o = None then "None" else "Some _")
+    "another console's entry untouched" None
+    (Result.get_ok
+       (Frlg_rng.Switch_rng_calibration.load_console ~path:cal_path
+          ~console_id:"console-a" ()));
   check_eq ~show:string_of_int "persisted boot_offset_ms"
     (-expected_delay_delta) persisted.boot_offset_ms;
   check_eq ~show:string_of_int "persisted ingame_offset" (-25)
