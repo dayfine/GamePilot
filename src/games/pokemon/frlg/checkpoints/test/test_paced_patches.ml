@@ -48,7 +48,9 @@ let plan_patches file () =
     let out =
       match (e.kind, e.way, before) with
       | Named_action args, Some ("capture" | "prepare_berry_pp"), Some g ->
-          let pace = Grid_maps.Grid_field.direction ~where:"" "pace" args in
+          let pace =
+            Result.get_ok (Grid_maps.Grid_field.direction ~where:"" "pace" args)
+          in
           patch g.Pokemon_engine.Pose.map (List.hd g.tiles) pace :: out
       | _ -> out
     in

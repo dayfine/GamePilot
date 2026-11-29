@@ -6,71 +6,86 @@ type t = { items : item list }
 let asset = "src/games/pokemon/frlg/assets/ace_presets.json"
 let source = "ace_presets.json: "
 let boxes = 14
+let ( let* ) = J.( let* )
+let ( let+ ) = J.( let+ )
 
 (* {"1": name, ...}: the box numbers and their names. *)
 let box_names ~where obj =
-  List.map
+  J.map_list
     (fun (key, v) ->
       match (int_of_string_opt key, v) with
-      | Some b, `String name -> (b, name)
-      | _ -> J.fail "%s%s is not a box number and a name." where key)
+      | Some b, `String name -> Ok (b, name)
+      | _ -> J.error "%s%s is not a box number and a name." where key)
     obj
 
 let check_name ~where (b, name) =
   match Frlg_text.Naming_keyboard.chars name with
-  | Error e -> J.fail "%sBox %d: %s" where b e
+  | Error e -> J.error "%sBox %d: %s" where b e
   | Ok cs when cs = [] || List.length cs > Naming_entry.box_name_chars ->
-      J.fail "%sBox %d: \"%s\" is not 1 to %d characters." where b name
+      J.error "%sBox %d: \"%s\" is not 1 to %d characters." where b name
         Naming_entry.box_name_chars
   | Ok cs when List.for_all (fun c -> c = " ") cs ->
-      J.fail "%sBox %d: \"%s\" is only spaces." where b name
-  | Ok _ -> ()
+      J.error "%sBox %d: \"%s\" is only spaces." where b name
+  | Ok _ -> Ok ()
 
 let all_boxes = List.init boxes (fun i -> i + 1)
 
 (* Boxes 1 to 14 named once each, in box order. *)
 let ordered ~where named =
   if List.sort compare (List.map fst named) <> all_boxes then
-    J.fail "%sthe code and the item do not name Boxes 1 to %d once each." where
-      boxes;
-  List.iter (check_name ~where) named;
-  List.map snd (List.sort compare named)
+    J.error "%sthe code and the item do not name Boxes 1 to %d once each." where
+      boxes
+  else
+    let+ () = J.iter_list (check_name ~where) named in
+    List.map snd (List.sort compare named)
 
 let box_number ~where = function
-  | `Int b -> b
-  | _ -> J.fail "%sitem_boxes holds a non-number." where
+  | `Int b -> Ok b
+  | _ -> J.error "%sitem_boxes holds a non-number." where
+
+let boxes_field ~where obj =
+  let* boxes = J.field ~where "boxes" obj in
+  let* boxes = J.as_object where boxes in
+  box_names ~where boxes
 
 let code_of ~where name code =
   let where = where ^ "codes." ^ name ^ "." in
-  let obj = J.as_object where code in
-  let shared =
-    box_names ~where (J.as_object where (J.field ~where "boxes" obj))
+  let* obj = J.as_object where code in
+  let* shared = boxes_field ~where obj in
+  let* listed = J.list_opt ~where "item_boxes" obj in
+  let+ item_boxes =
+    J.map_list (box_number ~where) (Option.value listed ~default:[])
   in
-  let listed = J.list_opt ~where "item_boxes" obj in
-  (shared, List.map (box_number ~where) (Option.value listed ~default:[]))
+  (shared, item_boxes)
 
 let code_boxes ~where codes name =
   match J.find name codes with
-  | None -> J.fail "%scode %s is not in codes." where name
+  | None -> J.error "%scode %s is not in codes." where name
   | Some code -> code_of ~where:source name code
 
 let item codes (slug, json) =
   let where = source ^ "items." ^ slug ^ "." in
-  let obj = J.as_object where json in
-  let shared, item_boxes =
-    code_boxes ~where codes (J.string ~where "code" obj)
-  in
-  let own = box_names ~where (J.as_object where (J.field ~where "boxes" obj)) in
+  let* obj = J.as_object where json in
+  let* code = J.string ~where "code" obj in
+  let* shared, item_boxes = code_boxes ~where codes code in
+  let* own = boxes_field ~where obj in
   if List.sort compare (List.map fst own) <> List.sort compare item_boxes then
-    J.fail "%sboxes are not its code's item_boxes." where;
-  { slug; id = J.int ~where "id" obj; names = ordered ~where (shared @ own) }
+    J.error "%sboxes are not its code's item_boxes." where
+  else
+    let* names = ordered ~where (shared @ own) in
+    let+ id = J.int ~where "id" obj in
+    { slug; id; names }
+
+let object_field key obj =
+  let* value = J.field ~where:source key obj in
+  J.as_object source value
 
 let parse json =
-  J.catch (fun () ->
-      let obj = J.as_object source json in
-      let codes = J.as_object source (J.field ~where:source "codes" obj) in
-      let items = J.as_object source (J.field ~where:source "items" obj) in
-      { items = List.map (item codes) items })
+  let* obj = J.as_object source json in
+  let* codes = object_field "codes" obj in
+  let* items = object_field "items" obj in
+  let+ items = J.map_list (item codes) items in
+  { items }
 
 let read () = Result.bind (Repo_io.Repo_files.read_json asset) parse
 let table = lazy (read ())

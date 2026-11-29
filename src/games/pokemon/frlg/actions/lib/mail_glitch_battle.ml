@@ -10,16 +10,22 @@ type plan = {
   step_direction : Grid_geometry.Direction.t;
 }
 
-let decode =
-  Action_args.decode ~action:"mail_glitch_double_battle" (fun ~where args ->
-      {
-        knock_off_species = J.string ~where "knock_off_species" args;
-        recycle_species = J.string ~where "recycle_species" args;
-        sweeper = J.string ~where "sweeper" args;
-        depleted_move = J.string ~where "depleted_move" args;
-        step_direction =
-          Grid_maps.Grid_field.direction ~where "step_direction" args;
-      })
+let ( let* ) = J.( let* )
+let ( let+ ) = J.( let+ )
+
+(* The fields are read last first, the order in which the decoder that raised
+   read them, so args with two bad fields report the same one. *)
+let read_plan ~where args =
+  let* step_direction =
+    Grid_maps.Grid_field.direction ~where "step_direction" args
+  in
+  let* depleted_move = J.string ~where "depleted_move" args in
+  let* sweeper = J.string ~where "sweeper" args in
+  let* recycle_species = J.string ~where "recycle_species" args in
+  let+ knock_off_species = J.string ~where "knock_off_species" args in
+  { knock_off_species; recycle_species; sweeper; depleted_move; step_direction }
+
+let decode = Action_args.decode ~action:"mail_glitch_double_battle" read_plan
 
 let apply_options options (plan : plan) =
   let sweeper =
@@ -41,24 +47,21 @@ type slots = {
   recycle : int;
 }
 
+(* The moves are looked for last slot first, as the record that raised looked
+   for them, so the first missing one named is the same. *)
 let find_slots ~lead ~holder ~recycler ~depleted_move =
   let slot known move =
-    match List.find_index (String.equal move) known with
-    | Some i -> i
-    | None -> raise (J.Invalid move)
+    Option.to_result
+      ~none:("no member knows " ^ move)
+      (List.find_index (String.equal move) known)
   in
-  match
-    {
-      knock_off = slot lead "knock-off";
-      sand_attack = slot lead "sand-attack";
-      surf = slot holder "surf";
-      bite = slot holder "bite";
-      depleted = slot holder depleted_move;
-      recycle = slot recycler "recycle";
-    }
-  with
-  | slots -> Ok slots
-  | exception J.Invalid move -> Error ("no member knows " ^ move)
+  let* recycle = slot recycler "recycle" in
+  let* depleted = slot holder depleted_move in
+  let* bite = slot holder "bite" in
+  let* surf = slot holder "surf" in
+  let* sand_attack = slot lead "sand-attack" in
+  let+ knock_off = slot lead "knock-off" in
+  { knock_off; sand_attack; surf; bite; depleted; recycle }
 
 let sweep_menus = 20
 

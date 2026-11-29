@@ -59,7 +59,7 @@ let members save id event_id () =
         (fun s ->
           s ^ " "
           ^ slot_text (Party_roster.resolve (read (save id)) (Species s)))
-        (Json_field.string_opt ~where:"" key a))
+        (Result.get_ok (Json_field.string_opt ~where:"" key a)))
     Action_args.member_keys
   |> String.concat ", "
 

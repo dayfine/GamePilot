@@ -86,11 +86,12 @@ let strategies = Result.get_ok (Grind_plan.load_strategies ())
 let mimien =
   Result.get_ok
     (Grind_plan.decode strategies
-       (Json_field.as_object ""
-          (Yojson.Safe.from_string
-             {|{"species": "mr-mime", "target_level": 33, "learn_move": "recycle",
+       (Result.get_ok
+          (Json_field.as_object ""
+             (Yojson.Safe.from_string
+                {|{"species": "mr-mime", "target_level": 33, "learn_move": "recycle",
                 "learn_slot": 1, "sweeper": "blastoise", "sweeper_moves": [1, 2],
-                "max_battles": 120}|})))
+                "max_battles": 120}|}))))
 
 (* The grinder in slot 1 and the sweeper in 2 already: no swaps. Walks, heals
    and the wait for a battle are calls; the battle and the level reads run on

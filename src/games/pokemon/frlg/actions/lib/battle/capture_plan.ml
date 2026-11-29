@@ -19,57 +19,68 @@ let default_balls = 5
 let max_catches = 999
 let max_encounter_bound = 9999
 let max_ball_bound = 999
+let ( let* ) = J.( let* )
+let ( let+ ) = J.( let+ )
 
 let bounded ~where name ~default ~max args =
   match J.find name args with
-  | None -> default
+  | None -> Ok default
   | Some _ ->
-      let n = J.int ~where name args in
-      if n < 1 || n > max then J.fail "%s%s is %d, not 1..%d" where name n max
-      else n
+      let* n = J.int ~where name args in
+      if n < 1 || n > max then J.error "%s%s is %d, not 1..%d" where name n max
+      else Ok n
 
 let not_ported ~where args =
-  List.iter
+  J.iter_list
     (fun name ->
       if J.has name args then
-        J.fail "%s%s: the weakening move is not ported" where name)
+        J.error "%s%s: the weakening move is not ported" where name
+      else Ok ())
     [ "move"; "turns" ]
 
 let species ~where args =
-  let species = J.string ~where "species" args in
-  if species = "" then J.fail "%sspecies is empty" where;
-  Species species
+  let* species = J.string ~where "species" args in
+  if species = "" then J.error "%sspecies is empty" where
+  else Ok (Species species)
 
 let target ~where args =
   match (J.has "species" args, J.has "uncaught" args) with
-  | true, true -> J.fail "%sspecies and uncaught: name one" where
+  | true, true -> J.error "%sspecies and uncaught: name one" where
   | false, true ->
-      Uncaught (J.strings (where ^ "uncaught") (J.field ~where "uncaught" args))
+      let* uncaught = J.field ~where "uncaught" args in
+      let+ names = J.strings (where ^ "uncaught") uncaught in
+      Uncaught names
   | _ -> species ~where args
 
 let ball ~where args =
-  match J.string_opt ~where "ball" args with
-  | None -> default_ball
-  | Some b when List.mem b balls -> b
-  | Some b -> J.fail "%sball is %s, not %s" where b (String.concat ", " balls)
+  let* ball = J.string_opt ~where "ball" args in
+  match ball with
+  | None -> Ok default_ball
+  | Some b when List.mem b balls -> Ok b
+  | Some b -> J.error "%sball is %s, not %s" where b (String.concat ", " balls)
 
+let pace ~where args =
+  if J.has "pace" args then Grid_maps.Grid_field.direction ~where "pace" args
+  else Ok Grid_geometry.Direction.East
+
+(* The fields are read last first, the order in which the decoder that raised
+   read them, so args with two bad fields report the same one. *)
 let read ~where args =
-  not_ported ~where args;
-  {
-    target = target ~where args;
-    catches =
-      bounded ~where "catches" ~default:default_catches ~max:max_catches args;
-    max_encounters =
-      bounded ~where "encounters" ~default:default_encounters
-        ~max:max_encounter_bound args;
-    max_balls =
-      bounded ~where "balls" ~default:default_balls ~max:max_ball_bound args;
-    ball = ball ~where args;
-    pace =
-      (if J.has "pace" args then
-         Grid_maps.Grid_field.direction ~where "pace" args
-       else Grid_geometry.Direction.East);
-  }
+  let* () = not_ported ~where args in
+  let* pace = pace ~where args in
+  let* ball = ball ~where args in
+  let* max_balls =
+    bounded ~where "balls" ~default:default_balls ~max:max_ball_bound args
+  in
+  let* max_encounters =
+    bounded ~where "encounters" ~default:default_encounters
+      ~max:max_encounter_bound args
+  in
+  let* catches =
+    bounded ~where "catches" ~default:default_catches ~max:max_catches args
+  in
+  let+ target = target ~where args in
+  { target; catches; max_encounters; max_balls; ball; pace }
 
 let decode args = Action_args.decode ~action:"capture" read args
 

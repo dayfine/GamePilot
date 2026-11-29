@@ -196,6 +196,20 @@ let several_cases =
       plan [ event ~extra:{|, "declared_after": {}|} "dance" "{}" ] );
     ( "a bad arg and a bad skip_if",
       plan [ event ~extra:{|, "skip_if": 1|} "step" {|{"direction": "up"}|} ] );
+    ( "a bad game and a bad event",
+      {|{"format": "gamepilot-checkpoint/1", "game": 1, "execution": {},
+         "checkpoint": {"id": "cp", "title": "T", "events": [{"id": "e"}]}}|}
+    );
+    ( "a bad title and a bad start",
+      {|{"format": "gamepilot-checkpoint/1", "game": "t", "execution": {},
+         "checkpoint": {"id": "cp", "title": 1, "start": {}, "events": []}}|}
+    );
+    ( "a leg with a bad direction and tiles",
+      one "legs" {|{"legs": [{"direction": "up", "tiles": "2"}]}|} );
+    ( "a route with a bad target and fight_wild",
+      one "route" {|{"target": {"map": 1}, "fight_wild": 1}|} );
+    ( "a bad why and a bad once_per_save",
+      plan [ event ~extra:{|, "why": 1, "once_per_save": 1|} "talk" "{}" ] );
   ]
 
 let repeat_cases =

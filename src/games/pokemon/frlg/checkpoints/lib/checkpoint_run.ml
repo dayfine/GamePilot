@@ -70,10 +70,7 @@ let check_start (checkpoint : PE.Plan.checkpoint) =
   | _ -> Ok ()
 
 let check_menu (plan : PE.Plan.t) =
-  let menu =
-    Json_field.catch (fun () ->
-        Json_field.string_opt ~where:"execution." "menu" plan.execution)
-  in
+  let menu = Json_field.string_opt ~where:"execution." "menu" plan.execution in
   if plan.game <> "frlg" then
     Error ("the plan is for " ^ plan.game ^ ", not frlg")
   else

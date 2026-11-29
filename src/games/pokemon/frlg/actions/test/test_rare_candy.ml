@@ -7,7 +7,10 @@ open Frlg_level_up_fake
 open Level_up_fake
 
 let case name input expectation = { Table_test.name; input; expectation }
-let obj json = Json_field.as_object "" (Yojson.Safe.from_string json)
+
+let obj json =
+  Result.get_ok (Json_field.as_object "" (Yojson.Safe.from_string json))
+
 let cause = Pokemon_engine.Failure.cause_to_string
 
 let decode_use json () =

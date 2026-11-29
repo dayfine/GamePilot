@@ -34,59 +34,63 @@ type t = {
 
 let default_strategy = "victory_road_2f"
 let asset = "src/games/pokemon/frlg/assets/grind_strategies.json"
+let ( let* ) = J.( let* )
+let ( let+ ) = J.( let+ )
 
-let tile ~where obj : Grid_geometry.Tile_pos.t =
-  match J.field ~where "tile" obj with
-  | `List [ `Int x; `Int y ] -> { x; y }
-  | _ -> J.fail "%stile is not [x, y]." where
+(* Each record's fields are read last field first, the order in which the
+   decoder that raised read them, so args with two bad fields report the same
+   one. *)
 
-let pose ~where key obj : Pokemon_engine.Pose.grid =
-  let p = J.as_object (where ^ key ^ ": ") (J.field ~where key obj) in
+let tile ~where obj : (Grid_geometry.Tile_pos.t, string) result =
+  let* value = J.field ~where "tile" obj in
+  match value with
+  | `List [ `Int x; `Int y ] -> Ok { Grid_geometry.Tile_pos.x; y }
+  | _ -> J.error "%stile is not [x, y]." where
+
+let pose ~where key obj : (Pokemon_engine.Pose.grid, string) result =
+  let* p = J.field ~where key obj in
+  let* p = J.as_object (where ^ key ^ ": ") p in
   let where = where ^ key ^ "." in
-  {
-    map = J.string ~where "map" p;
-    tiles = [ tile ~where p ];
-    facing = Some (Grid_maps.Grid_field.direction ~where "facing" p);
-  }
+  let* facing = Grid_maps.Grid_field.direction ~where "facing" p in
+  let* tile = tile ~where p in
+  let+ map = J.string ~where "map" p in
+  { Pokemon_engine.Pose.map; tiles = [ tile ]; facing = Some facing }
 
 let lead ~where obj =
-  match J.string ~where "lead" obj with
-  | "switch" -> Switch_to_sweeper
+  let* lead = J.string ~where "lead" obj in
+  match lead with
+  | "switch" -> Ok Switch_to_sweeper
   | "solo_when_sure" ->
-      J.fail
+      J.error
         "%slead solo_when_sure needs a foe species reader and the grinder's \
          level, which FireRed lacks."
         where
-  | other -> J.fail "%slead %s is not switch." where other
+  | other -> J.error "%slead %s is not switch." where other
 
 let heal ~where obj =
-  let h = J.as_object (where ^ "heal: ") (J.field ~where "heal" obj) in
+  let* h = J.field ~where "heal" obj in
+  let* h = J.as_object (where ^ "heal: ") h in
   let where = where ^ "heal." in
-  if J.has "nurse" h then Nurse (pose ~where "nurse" h)
-  else if J.has "pad" h then Pad (pose ~where "pad" h)
-  else J.fail "%s needs nurse or pad." where
+  if J.has "nurse" h then Result.map (fun p -> Nurse p) (pose ~where "nurse" h)
+  else if J.has "pad" h then Result.map (fun p -> Pad p) (pose ~where "pad" h)
+  else J.error "%s needs nurse or pad." where
 
 let strategy i json =
   let where = J.item_where "grind_strategies.json: " "strategies" i in
-  let obj = J.as_object where json in
-  {
-    name = J.string ~where "name" obj;
-    spot = pose ~where "spot" obj;
-    pace = Grid_maps.Grid_field.direction ~where "pace" obj;
-    lead = lead ~where obj;
-    heal = heal ~where obj;
-    heal_every = J.int ~where "heal_every" obj;
-  }
+  let* obj = J.as_object where json in
+  let* heal_every = J.int ~where "heal_every" obj in
+  let* heal = heal ~where obj in
+  let* lead = lead ~where obj in
+  let* pace = Grid_maps.Grid_field.direction ~where "pace" obj in
+  let* spot = pose ~where "spot" obj in
+  let+ name = J.string ~where "name" obj in
+  { name; spot; pace; lead; heal; heal_every }
 
 let strategies_of_json json =
   let where = "grind_strategies.json: " in
-  match
-    let obj = J.as_object where json in
-    List.mapi strategy
-      (Option.value (J.list_opt ~where "strategies" obj) ~default:[])
-  with
-  | list -> Ok list
-  | exception J.Invalid e -> Error e
+  let* obj = J.as_object where json in
+  let* strategies = J.list_opt ~where "strategies" obj in
+  J.mapi_list strategy (Option.value strategies ~default:[])
 
 let read () =
   Result.bind (Repo_io.Repo_files.read_json asset) strategies_of_json
@@ -97,51 +101,49 @@ let where = "grind: "
 let move_slots = 4
 
 let move_slot key obj =
-  let n = J.int ~where key obj in
+  let* n = J.int ~where key obj in
   if n < 1 || n > move_slots then
-    J.fail "%s%s is %d, not a move slot (1-4)." where key n
-  else n - 1
+    J.error "%s%s is %d, not a move slot (1-4)." where key n
+  else Ok (n - 1)
 
 let move_slot_list obj =
-  match J.list_opt ~where "sweeper_moves" obj with
+  let* slots = J.list_opt ~where "sweeper_moves" obj in
+  match slots with
   | Some (_ :: _ as l) ->
-      List.map
+      J.map_list
         (function
-          | `Int n when n >= 1 && n <= move_slots -> n - 1
-          | _ -> J.fail "%ssweeper_moves holds a non move slot." where)
+          | `Int n when n >= 1 && n <= move_slots -> Ok (n - 1)
+          | _ -> J.error "%ssweeper_moves holds a non move slot." where)
         l
-  | _ -> J.fail "%ssweeper_moves must list move slots (1-4)." where
+  | _ -> J.error "%ssweeper_moves must list move slots (1-4)." where
 
 let named strategies obj =
-  let name =
-    Option.value (J.string_opt ~where "strategy" obj) ~default:default_strategy
-  in
+  let* name = J.string_opt ~where "strategy" obj in
+  let name = Option.value name ~default:default_strategy in
   match List.find_opt (fun s -> s.name = name) strategies with
-  | Some s -> s
-  | None -> J.fail "%sstrategy %s is not in grind_strategies.json." where name
+  | Some s -> Ok s
+  | None -> J.error "%sstrategy %s is not in grind_strategies.json." where name
 
 let goal obj =
-  {
-    species = J.string ~where "species" obj;
-    target_level = J.int ~where "target_level" obj;
-    learn_move = J.string ~where "learn_move" obj;
-    learn_slot = move_slot "learn_slot" obj;
-  }
+  let* learn_slot = move_slot "learn_slot" obj in
+  let* learn_move = J.string ~where "learn_move" obj in
+  let* target_level = J.int ~where "target_level" obj in
+  let+ species = J.string ~where "species" obj in
+  { species; target_level; learn_move; learn_slot }
+
+let read_args strategies obj =
+  let* round = J.bool_or ~where ~default:false "round" obj in
+  let* max_battles = J.int ~where "max_battles" obj in
+  let* sweeper_moves = move_slot_list obj in
+  let* sweeper = J.string ~where "sweeper" obj in
+  let* strategy = named strategies obj in
+  let+ goal = goal obj in
+  { goal; strategy; sweeper; sweeper_moves; max_battles; round }
 
 let decode strategies obj =
-  match
-    {
-      goal = goal obj;
-      strategy = named strategies obj;
-      sweeper = J.string ~where "sweeper" obj;
-      sweeper_moves = move_slot_list obj;
-      max_battles = J.int ~where "max_battles" obj;
-      round = J.bool_or ~where ~default:false "round" obj;
-    }
-  with
-  | t -> Ok t
-  | exception J.Invalid e ->
-      Error (Pokemon_engine.Failure.cause ~repeats:true "bad_args" e)
+  Result.map_error
+    (Pokemon_engine.Failure.cause ~repeats:true "bad_args")
+    (read_args strategies obj)
 
 let apply_options options t =
   match Run_options.find options "sweeper" with

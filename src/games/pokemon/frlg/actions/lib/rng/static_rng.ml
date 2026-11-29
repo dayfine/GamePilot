@@ -2,6 +2,7 @@ module J = Json_field
 module M = Menu_input
 module R = Frlg_rng
 module T = Frlg_rng.Rng_timings
+module W = Wild_rng_plan
 
 type plan = {
   species : string;
@@ -16,7 +17,7 @@ type plan = {
   max_advance : int;
   attempts : int;
   capture : Capture_plan.t;
-  catch_mode : Wild_rng_plan.catch_mode;
+  catch_mode : W.catch_mode;
   visual_shiny_check : bool;
   cal_ball_row : int;
   park_on_shiny : bool;
@@ -34,50 +35,60 @@ let static_menu_release_ms = 300
 let static_interact_release_ms = 800
 let static_mash_a_ms = 1000
 let ( let* ) = Result.bind
+let ( let+ ) = J.( let+ )
 
-let read ~options ~(fallback : Wild_rng_plan.trainer_ids) ~default_frame_model
-    ~where args =
-  let module W = Wild_rng_plan in
-  let min_advance, max_advance = W.advances ~where args in
-  let attempts = W.resolved_attempts ~where ~options args in
-  let cap =
-    Capture_plan.read ~where args |> fun c ->
-    Capture_plan.apply_options options
-      { c with max_encounters = 1; catches = 1 }
+(* What [read] reads before the record's own fields, in this order. *)
+let read_first ~options ~default_frame_model ~where args =
+  let* advances = W.advances ~where args in
+  let* attempts = W.resolved_attempts ~where ~options args in
+  let* c = Capture_plan.read ~where args in
+  let capture = { c with max_encounters = 1; catches = 1 } in
+  let capture = Capture_plan.apply_options options capture in
+  let* model = W.frame_model ~default:default_frame_model ~where args in
+  let+ mode = W.catch_mode ~where ~options capture args in
+  (advances, attempts, capture, model, mode)
+
+(* The record's fields are read last field first, as the decoder that raised
+   read them: args with two bad fields report the same one. *)
+let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
+  let* (min_advance, max_advance), attempts, capture, frame_model, catch_mode =
+    read_first ~options ~default_frame_model ~where args
   in
-  let frame_model = W.frame_model ~default:default_frame_model ~where args in
-  let catch_mode = W.catch_mode ~where ~options cap args in
+  let opt name ~low ~high = W.opt_int ~where ~default:0 ~low ~high name args in
+  let* park_on_shiny = J.bool_or ~where ~default:false "park_on_shiny" args in
+  let* cal_ball_row = W.resolved_cal_ball_row ~where ~options args in
+  let* visual_shiny_check =
+    W.visual_shiny_check ~where ~frame_model ~catch_mode args
+  in
+  let most = W.max_ingame_offset and boot = max_boot_offset_ms in
+  let* ingame_offset = opt "ingame_offset" ~low:(-most) ~high:most in
+  let* seed_shift = opt "seed_shift" ~low:0 ~high:W.max_id in
+  let* boot_offset_ms = opt "boot_offset_ms" ~low:(-boot) ~high:boot in
+  let* seeds = J.string_opt ~where "seeds" args in
+  let* sid = W.resolved_id ~where ~options ~fallback:fallback.sid "sid" args in
+  let* tid = W.resolved_id ~where ~options ~fallback:fallback.tid "tid" args in
+  let+ species = J.string ~where "species" args in
   {
-    species = J.string ~where "species" args;
-    tid = W.resolved_id ~where ~options ~fallback:fallback.tid "tid" args;
-    sid = W.resolved_id ~where ~options ~fallback:fallback.sid "sid" args;
-    seeds =
-      Option.value
-        ~default:(W.default_seeds_for_model frame_model)
-        (J.string_opt ~where "seeds" args);
-    boot_offset_ms =
-      W.opt_int ~where ~default:0 ~low:(-max_boot_offset_ms)
-        ~high:max_boot_offset_ms "boot_offset_ms" args;
-    seed_shift =
-      W.opt_int ~where ~default:0 ~low:0 ~high:W.max_id "seed_shift" args;
-    ingame_offset =
-      W.opt_int ~where ~default:0 ~low:(-W.max_ingame_offset)
-        ~high:W.max_ingame_offset "ingame_offset" args;
+    species;
+    tid;
+    sid;
+    seeds = Option.value ~default:(W.default_seeds_for_model frame_model) seeds;
+    boot_offset_ms;
+    seed_shift;
+    ingame_offset;
     frame_model;
     min_advance;
     max_advance;
     attempts;
-    capture = cap;
+    capture;
     catch_mode;
-    visual_shiny_check =
-      W.visual_shiny_check ~where ~frame_model ~catch_mode args;
-    cal_ball_row = W.resolved_cal_ball_row ~where ~options args;
-    park_on_shiny = J.bool_or ~where ~default:false "park_on_shiny" args;
+    visual_shiny_check;
+    cal_ball_row;
+    park_on_shiny;
   }
 
-let decode ?(options = Run_options.none)
-    ?(fallback = Wild_rng_plan.no_trainer_ids)
-    ?(default_frame_model = Wild_rng_plan.default_frame_model) args =
+let decode ?(options = Run_options.none) ?(fallback = W.no_trainer_ids)
+    ?(default_frame_model = W.default_frame_model) args =
   Action_args.decode ~action:"static_rng"
     (read ~options ~fallback ~default_frame_model)
     args
@@ -86,21 +97,21 @@ let apply_calibration (entry : R.Switch_rng_calibration.entry) p =
   {
     p with
     boot_offset_ms = p.boot_offset_ms + entry.boot_offset_ms;
-    seed_shift = (p.seed_shift + entry.seed_shift) land Wild_rng_plan.seed_mask;
+    seed_shift = (p.seed_shift + entry.seed_shift) land W.seed_mask;
     ingame_offset = p.ingame_offset + entry.ingame_offset;
   }
 
 let target ?(exclude_targets = []) p =
   let* delays, seeds =
-    Wild_rng_plan.seed_column_of ~seeds:p.seeds ~seed_shift:p.seed_shift
+    W.seed_column_of ~seeds:p.seeds ~seed_shift:p.seed_shift
   in
   let* raw =
     Option.to_result
       ~none:("unknown frame_model " ^ p.frame_model)
-      (Wild_rng_plan.find_frame_model p.frame_model)
+      (W.find_frame_model p.frame_model)
   in
   let model, calibrations =
-    Wild_rng_plan.calibrated_model ~boot_offset_ms:p.boot_offset_ms
+    W.calibrated_model ~boot_offset_ms:p.boot_offset_ms
       ~ingame_offset:p.ingame_offset raw
   in
   let none =

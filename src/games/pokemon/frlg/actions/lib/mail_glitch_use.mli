@@ -51,7 +51,7 @@ val duplication_plan :
   options:Run_options.t ->
   where:string ->
   Json_field.obj ->
-  Item_duplication.plan
+  (Item_duplication.plan, string) result
 (** Decodes [duplicate_item]'s args (["item"], ["count"], ["word"]), overriding
     [rounds] with the ["candies"] integer option when [item = "rare-candy"] and
     [options] provides it. *)

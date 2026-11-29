@@ -45,6 +45,7 @@ let default_seeds = "rng_seeds_mgba_sevii_save.json"
 let default_frame_model = "mgba"
 let column = "Mono / Help / A"
 let ( let* ) = Result.bind
+let ( let+ ) = J.( let+ )
 
 let default_seeds_for_model m =
   if m = "switch" then "rng_seeds_switch_fr_eng.json" else default_seeds
@@ -81,59 +82,62 @@ let find_frame_model = function
 
 let opt_int ~where ~default ~low ~high name args =
   match J.find name args with
-  | None -> default
+  | None -> Ok default
   | Some _ ->
-      let n = J.int ~where name args in
-      if n >= low && n <= high then n
-      else J.fail "%s%s is %d, not %d..%d" where name n low high
+      let* n = J.int ~where name args in
+      if n >= low && n <= high then Ok n
+      else J.error "%s%s is %d, not %d..%d" where name n low high
 
 let visual_shiny_check ~where ~frame_model ~catch_mode args =
   match J.find "visual_shiny_check" args with
-  | None -> frame_model = "switch" && catch_mode <> Throw_only
-  | Some (`Bool b) -> b
-  | Some _ -> J.fail "%svisual_shiny_check is not a boolean" where
+  | None -> Ok (frame_model = "switch" && catch_mode <> Throw_only)
+  | Some (`Bool b) -> Ok b
+  | Some _ -> J.error "%svisual_shiny_check is not a boolean" where
 
 let advances ~where args =
-  match J.list_opt ~where "advances" args with
-  | None -> (default_min_advance, default_max_advance)
-  | Some [ `Int low; `Int high ] when 0 <= low && low <= high -> (low, high)
-  | Some _ -> J.fail "%sadvances is not [min, max]" where
+  let* advances = J.list_opt ~where "advances" args in
+  match advances with
+  | None -> Ok (default_min_advance, default_max_advance)
+  | Some [ `Int low; `Int high ] when 0 <= low && low <= high -> Ok (low, high)
+  | Some _ -> J.error "%sadvances is not [min, max]" where
 
 let frame_model ?(default = default_frame_model) ~where args =
-  let name = Option.value ~default (J.string_opt ~where "frame_model" args) in
-  if Option.is_some (find_frame_model name) then name
-  else J.fail "%sframe_model is %s, not mgba or switch" where name
+  let* name = J.string_opt ~where "frame_model" args in
+  let name = Option.value ~default name in
+  if Option.is_some (find_frame_model name) then Ok name
+  else J.error "%sframe_model is %s, not mgba or switch" where name
 
 let encounter_method ~where args =
-  match J.string_opt ~where "method" args with
-  | None | Some "grass" -> Grass
-  | Some "surf" -> Surf
-  | Some "super_rod" -> Super_rod
+  let* name = J.string_opt ~where "method" args in
+  match name with
+  | None | Some "grass" -> Ok Grass
+  | Some "surf" -> Ok Surf
+  | Some "super_rod" -> Ok Super_rod
   | Some other ->
-      J.fail "%smethod is %s, not grass, surf, or super_rod" where other
+      J.error "%smethod is %s, not grass, surf, or super_rod" where other
 
 let catch_mode ~where ~options (c : Capture_plan.t) args =
   let module B = Battle_catch_steps in
-  let wrap p = Catch_policy { policy = p; config = default_catch_config } in
+  let wrap p =
+    Ok (Catch_policy { policy = p; config = default_catch_config })
+  in
   let ball_name = c.ball and max_balls = c.max_balls in
-  match
-    pick
-      (Run_options.find options "catch_mode")
-      (J.string_opt ~where "catch_mode" args)
-  with
-  | None | Some "throw_only" -> Throw_only
+  let* planned = J.string_opt ~where "catch_mode" args in
+  match pick (Run_options.find options "catch_mode") planned with
+  | None | Some "throw_only" -> Ok Throw_only
   | Some "phase1" ->
       wrap (B.phase1_policy ~ball_name ~max_balls B.default_phase1_slots)
   | Some "phase2" ->
       wrap (B.phase2_policy ~ball_name ~max_balls B.default_phase2_slots)
   | Some "spore_ball" -> wrap (B.spore_ball_policy ~ball_name ~max_balls ())
   | Some other ->
-      J.fail "%scatch_mode is %s, not throw_only, phase1, phase2, or spore_ball"
+      J.error
+        "%scatch_mode is %s, not throw_only, phase1, phase2, or spore_ball"
         where other
 
 let resolved_opt_int ~where ~options ~default ~low ~high name args =
   match Run_options.int options name with
-  | Some n when n >= low && n <= high -> n
+  | Some n when n >= low && n <= high -> Ok n
   | _ -> opt_int ~where ~default ~low ~high name args
 
 let resolved_attempts ~where ~options =
@@ -146,47 +150,73 @@ let resolved_cal_ball_row ~where ~options =
 
 let resolved_id ~where ~options ~fallback name args =
   match (Run_options.int options name, J.find name args, fallback) with
-  | Some n, _, _ -> n
+  | Some n, _, _ -> Ok n
   | None, Some _, _ -> opt_int ~where ~default:0 ~low:0 ~high:max_id name args
-  | None, None, Some n -> n
+  | None, None, Some n -> Ok n
   | None, None, None ->
-      J.fail "%smissing %s (pass --options %s=N, set %s, or set it in %s)" where
-        name name (Trainer_ids.env_var name) Trainer_ids.config_file
+      J.error "%smissing %s (pass --options %s=N, set %s, or set it in %s)"
+        where name name (Trainer_ids.env_var name) Trainer_ids.config_file
 
-let read ~options ~fallback ~default_frame_model ~where args =
-  let min_advance, max_advance = advances ~where args in
+(* What [read] reads before the record's own fields. *)
+type read_first = {
+  advance_range : int * int;
+  ids : int * int;
+  first_capture : Capture_plan.t;
+  model : string;
+  mode : catch_mode;
+}
+
+let read_first ~options ~fallback ~default_frame_model ~where args =
+  let* advance_range = advances ~where args in
   let id_of = resolved_id ~where ~options in
-  let tid = id_of ~fallback:fallback.tid "tid" args in
-  let sid = id_of ~fallback:fallback.sid "sid" args in
-  let max_encounters = resolved_attempts ~where ~options args in
-  let capture =
+  let* tid = id_of ~fallback:fallback.tid "tid" args in
+  let* sid = id_of ~fallback:fallback.sid "sid" args in
+  let* max_encounters = resolved_attempts ~where ~options args in
+  let* capture = Capture_plan.read ~where args in
+  let first_capture =
     Capture_plan.apply_options options
-      { (Capture_plan.read ~where args) with max_encounters; catches = 1 }
+      { capture with max_encounters; catches = 1 }
   in
-  let frame_model = frame_model ~default:default_frame_model ~where args in
-  let catch_mode = catch_mode ~where ~options capture args in
+  let* model = frame_model ~default:default_frame_model ~where args in
+  let+ mode = catch_mode ~where ~options first_capture args in
+  { advance_range; ids = (tid, sid); first_capture; model; mode }
+
+(* The record's fields are read last field first, the order in which the
+   decoder that raised read them, so args with two bad fields report the same
+   one. *)
+let read ~options ~fallback ~default_frame_model ~where args =
+  let* f = read_first ~options ~fallback ~default_frame_model ~where args in
+  let frame_model = f.model and catch_mode = f.mode in
   let opt = opt_int ~where ~default:0 in
+  let* cal_ball_row = resolved_cal_ball_row ~where ~options args in
+  let* visual_shiny_check =
+    visual_shiny_check ~where ~frame_model ~catch_mode args
+  in
+  let* ingame_offset =
+    opt ~low:(-max_ingame_offset) ~high:max_ingame_offset "ingame_offset" args
+  in
+  let* seed_shift = opt ~low:0 ~high:max_id "seed_shift" args in
+  let* seeds = J.string_opt ~where "seeds" args in
+  let* location = J.string ~where "location" args in
+  let* species = J.string ~where "species" args in
+  let+ encounter_method = encounter_method ~where args in
   {
-    encounter_method = encounter_method ~where args;
-    species = J.string ~where "species" args;
-    location = J.string ~where "location" args;
-    tid;
-    sid;
-    seeds =
-      Option.value
-        ~default:(default_seeds_for_model frame_model)
-        (J.string_opt ~where "seeds" args);
+    encounter_method;
+    species;
+    location;
+    tid = fst f.ids;
+    sid = snd f.ids;
+    seeds = Option.value ~default:(default_seeds_for_model frame_model) seeds;
     boot_offset_ms = 0;
-    seed_shift = opt ~low:0 ~high:max_id "seed_shift" args;
-    ingame_offset =
-      opt ~low:(-max_ingame_offset) ~high:max_ingame_offset "ingame_offset" args;
+    seed_shift;
+    ingame_offset;
     frame_model;
-    min_advance;
-    max_advance;
-    capture;
+    min_advance = fst f.advance_range;
+    max_advance = snd f.advance_range;
+    capture = f.first_capture;
     catch_mode;
-    visual_shiny_check = visual_shiny_check ~where ~frame_model ~catch_mode args;
-    cal_ball_row = resolved_cal_ball_row ~where ~options args;
+    visual_shiny_check;
+    cal_ball_row;
   }
 
 let apply_timing_delta ~boot_delta_ms ~ingame_delta t =
