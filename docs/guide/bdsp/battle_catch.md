@@ -92,6 +92,9 @@ cd src && opam exec -- dune exec -- gamepilot run bdsp.battle_catch \
 
 The catcher reads the highlighted battle command before opening Fight, Pokémon, or Bag.
 If it cannot verify the intended row, it pauses without confirming a command.
+Inside those menus it still counts presses: the move row, the party row, the Bag
+pocket and `heal_row`, and the ball carousel are not read back, so a wrong
+`heal_row` uses whichever item sits there.
 
 ## When it stops
 

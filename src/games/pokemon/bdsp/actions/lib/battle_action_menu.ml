@@ -17,16 +17,16 @@ let move ~navigate ~from_row ~to_row =
   else if diff < 0 then navigate Wire.Up (-diff)
 
 let verify_row ~timeout_ms ~navigate ~current row =
-  if current = row then Ok row
+  if current = row then Ok ()
   else (
     move ~navigate ~from_row:current ~to_row:row;
-    await_row timeout_ms (Int.equal row))
+    Result.map ignore (await_row timeout_ms (Int.equal row)))
 
 let ( let* ) = Result.bind
 
 let open_row ~timeout_ms ~navigate ~confirm ~settle_ms row =
   let* current = await_row timeout_ms (fun _ -> true) in
-  let* _ = verify_row ~timeout_ms ~navigate ~current row in
+  let* () = verify_row ~timeout_ms ~navigate ~current row in
   confirm ();
   Switch.Switch_presses.wait settle_ms;
   Ok ()

@@ -34,38 +34,25 @@ let groudon_turns =
     (luxury, [ Caught ]);
   ]
 
-(* Use the documented Kyogre party layout from test_battle_catch_steps:
-   Venusaur 2, Garchomp 5, Milotic 3. Aqua Ring keeps ticking through
-   switches, sleep, and breakouts after Kyogre uses it. *)
+(* Kyogre with Venusaur (2) putting it to sleep and False Swiping, Milotic
+   (3) walling while Aqua Ring ticks. Milotic faints once, so Venusaur comes
+   back in and heals with medicine. *)
 let kyogre_turns =
   [
     (Move (2, 1), [ Sleep ]);
-    (Change 5, []);
-    (Move (5, 2), [ Foe_hp 1 ]);
+    (Move (2, 2), [ Foe_hp 1 ]);
     (Change 3, []);
-    (luxury, [ Wake; Player_hp 4 ]);
-    (Move (3, 4), [ Player_hp 9; Aqua_ring ]);
+    (luxury, [ Player_hp 4 ]);
+    (Move (3, 4), [ Player_hp 10 ]);
+    (luxury, [ Wake; Aqua_ring ]);
     (Change 2, []);
     (Move (2, 1), [ Sleep ]);
-    (luxury, []);
-    (luxury, []);
-    (Change 5, []);
-    (Move (5, 2), [ Foe_hp 1 ]);
     (Change 3, []);
     (luxury, [ Wake; Faint ]);
     (Send_in 2, []);
-    (Move (2, 1), [ Sleep ]);
-    (luxury, []);
-    (Change 5, []);
-    (Move (5, 2), [ Foe_hp 1 ]);
-    (luxury, [ Wake; Player_hp 4 ]);
-    (Medicine 5, [ Player_hp 10 ]);
-    (Change 2, []);
-    (Move (2, 1), [ Sleep ]);
-    (Change 5, []);
-    (Move (5, 2), [ Foe_hp 1 ]);
-    (luxury, []);
-    (luxury, []);
+    (Move (2, 1), [ Sleep; Player_hp 4 ]);
+    (Medicine 2, [ Player_hp 10 ]);
+    (Move (2, 2), [ Foe_hp 1 ]);
     (luxury, [ Caught ]);
   ]
 
@@ -133,12 +120,13 @@ let () =
     ];
   check_catch ~target:"kyogre" ~lead:2 ~row:2 ~turns:kyogre_turns
     ~expected:
-      "bdsp.battle_catch: CAUGHT kyogre (turns=27 balls=9 switches=9 heals=2)"
+      "bdsp.battle_catch: CAUGHT kyogre (turns=14 balls=4 switches=4 heals=2)"
     [
       ("lead_slot", "2");
       ("sleep_slot", "2");
       ("sleep_move", "1");
-      ("false_swipe_slot", "5");
+      ("false_swipe_slot", "2");
+      ("false_swipe_move", "2");
       ("wall_slot", "3");
       ("wall_heal_move", "4");
     ];

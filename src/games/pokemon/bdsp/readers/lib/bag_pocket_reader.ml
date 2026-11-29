@@ -100,7 +100,13 @@ let bag_open (m : Effects.measurements) =
 
 let medicine_target_white = "bdsp_medicine_target_white"
 let medicine_target_border = "bdsp_medicine_target_border"
-let medicine_white_min_blue = 245.
+
+(* How far blue may fall below red and green in the prompt's white. The prompt
+   is neutral white (253, 253, 253 on console A); the item description it
+   covers is cream (255, 255, 234), blue 21 below. A neutral test rather than
+   a floor on blue keeps the prompt through a dimmer capture card (x0.9, blue
+   228) and a blue channel 12 lower (gap 12, 2 left). *)
+let medicine_white_max_cream = 14.
 let medicine_border_min_contrast = 60.
 
 (* The recipient prompt covers the item description below the medicine list.
@@ -125,6 +131,7 @@ let medicine_target_shown m =
   with
   | Some white, Some border ->
       SC.is_white white
-      && white.mean.b >= medicine_white_min_blue
+      && white.mean.b
+         >= Float.max white.mean.r white.mean.g -. medicine_white_max_cream
       && SC.sum border.stddev >= medicine_border_min_contrast
   | _ -> false

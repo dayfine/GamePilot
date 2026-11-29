@@ -1,3 +1,5 @@
+; The lead's move cursor starts on move 1 whatever the shell has set.
+
 (test
  (name test_battle_catch_program)
  (modules test_battle_catch_program fake_battle)

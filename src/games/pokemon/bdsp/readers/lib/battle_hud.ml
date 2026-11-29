@@ -120,6 +120,7 @@ let probes ~picture =
 let action_rows = [ 0; 1; 2; 3 ]
 let cursor_top = 0.575
 let cursor_row_height = 0.109
+let cursor_corner_height = 0.022
 let cursor_white_floor = 185
 let cursor_white_ceiling = 255
 let cursor_white_min_share = 0.08
@@ -142,7 +143,7 @@ let cursor_probe ~picture row (side, x, w) =
       x;
       y = cursor_top +. (float_of_int row *. cursor_row_height);
       w;
-      h = 0.022;
+      h = cursor_corner_height;
     }
   in
   let min = (cursor_white_floor, cursor_white_floor, cursor_white_floor) in
