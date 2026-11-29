@@ -136,6 +136,7 @@ let event_name (l : R.line) =
   | R.Released _ -> "released"
   | R.Stop_asked { owner; _ } -> "stop by " ^ owner
   | R.Forced { owner; _ } -> "forced by " ^ owner
+  | other -> R.describe other
 
 let test_history _ =
   let root = temp_root () in
