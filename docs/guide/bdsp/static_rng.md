@@ -15,8 +15,9 @@ Runs on: the Switch.
   wheel's Right slot (used to pop up Rowan's dialog and freeze idle head fidgets).
 - Stock Poké Balls and status or False Swipe support in your party so you can catch the shiny
   once the program stops on the battle screen.
-- Provide the player open-eye PNG template via `GAMEPILOT_BDSP_PLAYER_EYE_PNG` (or place it at
-  `src/games/pokemon/bdsp/assets/player_eye.png`).
+- The player's open-eye template ships in the repo (`src/games/pokemon/bdsp/assets/player_eye.png`,
+  cut from a console A capture). For a different character, point `GAMEPILOT_BDSP_PLAYER_EYE_PNG`
+  at your own crop.
 - Start with the game already loaded at the saved empty pedestal.
 
 ## Options
