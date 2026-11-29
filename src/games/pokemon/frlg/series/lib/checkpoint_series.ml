@@ -68,8 +68,6 @@ let checkpoint ~plan_dir (setup : Run.setup) id ~next =
         | None -> Checkpoint_end.declared ~next plan.checkpoint);
     }
 
-let now_ms = Run_record.now_ms
-
 let attempt_of : Run.outcome -> Checkpoint_trials.attempt = function
   | Passed _ -> Attempt_passed
   | Failed { at; reason; repeats } -> Attempt_failed { at; reason; repeats }
@@ -196,7 +194,8 @@ let rounds_ended (setup : Run.setup) (cp : Run.checkpoint) chain ~next runs
     (if passed then "passed" else "stopped")
     (Round_trials.decision_to_string decision)
     (Run.capped_note setup cp);
-  chain := Chain_progress.end_rounds !chain ~passed ~now_ms:(now_ms ());
+  chain :=
+    Chain_progress.end_rounds !chain ~passed ~now_ms:(Run_record.now_ms ());
   if passed && setup.policy.keeps_end then
     keep_uncapped_end setup cp.id ~next runs;
   passed
@@ -259,8 +258,9 @@ let hooks_of ~plan_dir (setup : Run.setup) :
 let run ~plan_dir (setup : Run.setup) ids ~after =
   let hooks = hooks_of ~plan_dir setup in
   let passed =
-    Series_runner.run ~mode:setup.mode ~policy:setup.policy ~now_ms
-      ~log:print_endline ?after ~override:(repeat_if_needed setup) hooks ids
+    Series_runner.run ~mode:setup.mode ~policy:setup.policy
+      ~now_ms:Run_record.now_ms ~log:print_endline ?after
+      ~override:(repeat_if_needed setup) hooks ids
   in
   Series_daemons.finish_series setup.daemons ~close_game:setup.close_game
     ?tile:setup.home_tile ~passed ()

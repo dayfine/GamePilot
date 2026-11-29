@@ -22,7 +22,6 @@ let classify m : D.screen =
   else Nothing
 
 let latest () = Effects.read ()
-let pause ms = ignore (Effects.submit [ Wire.Wait { wait_ms = ms } ])
 
 let answer_yes ~log m =
   if Dialog.yes_no_cursor m = Some false then
@@ -43,7 +42,7 @@ let overworld_shows () =
 
 let act ~log m : D.action -> bool = function
   | Wait ->
-      pause poll_ms;
+      Switch.Switch_presses.wait poll_ms;
       false
   | Answer_yes ->
       answer_yes ~log m;
@@ -65,7 +64,7 @@ let rec dialog ~log ~deadline state =
   else
     match latest () with
     | None ->
-        pause poll_ms;
+        Switch.Switch_presses.wait poll_ms;
         dialog ~log ~deadline state
     | Some m ->
         let state, action = D.next state (classify m) in
@@ -87,7 +86,7 @@ let choose_save ~log =
 let save ~log () =
   log "Saving the game.";
   choose_save ~log;
-  pause save_press_ms;
+  Switch.Switch_presses.wait save_press_ms;
   ignore
     (M.await_screen ~timeout_ms:yes_no_timeout_ms ~code:"save_no_question"
        "the save's YES/NO" (fun m -> classify m = Yes_no));

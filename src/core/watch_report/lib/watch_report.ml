@@ -7,9 +7,6 @@ type t = {
   mutable started_ms : int;
 }
 
-let ms_per_s = 1000.
-let now_ms () = int_of_float (Unix.gettimeofday () *. ms_per_s)
-
 let show t =
   Effects.show_plan
     { W.checkpoint = t.checkpoint; events = Array.to_list t.events }
@@ -20,7 +17,7 @@ let create ~checkpoint ids =
       checkpoint;
       events = Array.of_list (List.map W.pending ids);
       mode = "";
-      started_ms = now_ms ();
+      started_ms = Run_record.now_ms ();
     }
   in
   show t;
@@ -29,7 +26,7 @@ let create ~checkpoint ids =
 let set t index state detail =
   if index >= 0 && index < Array.length t.events then (
     t.events.(index) <-
-      W.stamp ~now_ms:(now_ms ()) t.events.(index) state detail;
+      W.stamp ~now_ms:(Run_record.now_ms ()) t.events.(index) state detail;
     show t)
 
 let ended (e : W.plan_event) =
@@ -68,7 +65,7 @@ let current t =
   find 0
 
 let show_run t state ~passes ~fails =
-  let now = now_ms () in
+  let now = Run_record.now_ms () in
   Effects.show_run
     {
       Wire.Watch_run.mode = t.mode;
@@ -83,7 +80,7 @@ let show_run t state ~passes ~fails =
 
 let start_run t ~mode =
   t.mode <- mode;
-  t.started_ms <- now_ms ();
+  t.started_ms <- Run_record.now_ms ();
   show_run t Wire.Watch_run.Current ~passes:0 ~fails:0
 
 let end_run t ~passed =

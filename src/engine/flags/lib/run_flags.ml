@@ -50,8 +50,6 @@ type 'game game_flags = {
   game_valued : 'game -> string -> string -> 'game valued_flag;
 }
 
-(* [var] from the environment, else [$HOME/.local/share/gamepilot/<name>]. *)
-let data_dir = Repo_io.Repo_files.data_dir
 let mgba_bridge_port = 47810
 
 let defaults game =
@@ -60,8 +58,8 @@ let defaults game =
     to_id = None;
     mode = None;
     runs = None;
-    states = data_dir "GAMEPILOT_STATES" "states";
-    runs_dir = data_dir "GAMEPILOT_RUNS" "runs";
+    states = Repo_io.Repo_files.data_dir "GAMEPILOT_STATES" "states";
+    runs_dir = Run_record.default_runs_dir ();
     daemon = Repo_io.Repo_files.default_daemon ();
     mgba_port = mgba_bridge_port;
     backend = "mgba";

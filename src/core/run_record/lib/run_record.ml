@@ -167,6 +167,7 @@ type info = {
 type ending = { result : string; at : string; reason : string }
 
 let now_ms () = int_of_float (Unix.gettimeofday () *. ms_per_s)
+let default_runs_dir () = Repo_io.Repo_files.data_dir "GAMEPILOT_RUNS" "runs"
 
 type run = {
   record : t;

@@ -3,8 +3,6 @@
    Run_record, so the hub lists it like a series' run. The wire log stays
    with a daemon already up; its own daemon logs to the run folder. *)
 
-let default_runs_dir () = Repo_io.Repo_files.data_dir "GAMEPILOT_RUNS" "runs"
-
 (* --runs-dir DIR out of [args], wherever it is; else the default. *)
 let runs_dir_flag args =
   let rec go dir kept = function
@@ -13,7 +11,7 @@ let runs_dir_flag args =
     | "--runs-dir" :: d :: rest -> go d kept rest
     | a :: rest -> go dir (a :: kept) rest
   in
-  go (default_runs_dir ()) [] args
+  go (Run_record.default_runs_dir ()) [] args
 
 let start ?(backend = "") ?(options = []) ~runs_dir ~kind ~program ~label ~mode
     () =

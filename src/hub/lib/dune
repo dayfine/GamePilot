@@ -6,5 +6,6 @@
   gamepilot.program_registry
   gamepilot.run_options
   gamepilot.repo_io
+  gamepilot.run_record
   unix
   yojson))

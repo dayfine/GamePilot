@@ -60,14 +60,12 @@ type 'game game_flags = {
 (** How a game's own flags parse: their defaults, a flag without a value
     ([None]: not the game's), and a flag with its value. *)
 
-val data_dir : string -> string -> string
-(** [data_dir var name]: [$var], else [$HOME/.local/share/gamepilot/<name>]. *)
-
 val defaults : 'game game_flags -> 'game flags
 (** $GAMEPILOT_STATES and $GAMEPILOT_RUNS (else under
-    [$HOME/.local/share/gamepilot]), the daemon's build, mGBA's bridge port, no
-    watch page yet (parse turns it on for a live Switch run), any free program
-    port, saving after a pass on the Switch; the game's defaults. *)
+    [<home>/.local/share/gamepilot], {!Repo_io.Repo_files.data_dir}), the
+    daemon's build, mGBA's bridge port, no watch page yet (parse turns it on for
+    a live Switch run), any free program port, saving after a pass on the
+    Switch; the game's defaults. *)
 
 val parse :
   'game game_flags -> 'game flags -> string list -> ('game flags, string) result

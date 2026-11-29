@@ -16,8 +16,6 @@ type plan = { item : string; rounds : int; word : string }
 let press ?(cooldown_ms = release_ms) button =
   ignore (Effects.submit [ M.hold ~hold_ms ~cooldown_ms button ])
 
-let pause ms = ignore (Effects.submit [ Wire.Wait { wait_ms = ms } ])
-
 let wait code what reader =
   ignore (M.await_screen ~timeout_ms:wait_ms ~code what reader)
 
@@ -62,20 +60,20 @@ let round ~frame ~word =
   press Wire.Down;
   press Wire.A;
   wait "no_held_item" "slot 1's held item" slot_one_holds;
-  pause Party_actions.party_input_ms;
+  Switch.Switch_presses.wait Party_actions.party_input_ms;
   press ~cooldown_ms:after_slot_ms Wire.A;
   wait "no_item_message" "the held item's message" Dialog.advance_arrow;
   press Wire.A;
   Effects.with_probes Dialog.yes_no_probes (fun () ->
       wait "no_switch_question" "the switch question" yes);
   press Wire.A;
-  pause editor_load_ms;
+  Switch.Switch_presses.wait editor_load_ms;
   check_editor ~frame ~word;
   press Wire.Start;
   Effects.with_probes Mail_editor.probes (fun () ->
       wait "no_mail_confirmation" "the mail's Yes/No" editor_yes);
   press Wire.A;
-  pause after_confirm_ms
+  Switch.Switch_presses.wait after_confirm_ms
 
 (* The item's count in its own pocket, from the Items pocket and back to it:
    an Ultra Ball is counted on the Poke Balls pocket. *)
@@ -97,7 +95,7 @@ let await_bag () =
   ignore
     (M.await_screen ~timeout_ms:wait_ms ~code:"no_bag" "the bag" (fun m ->
          Bag_screen.pocket m = Some Items));
-  pause Party_actions.party_input_ms
+  Switch.Switch_presses.wait Party_actions.party_input_ms
 
 let mail_left () =
   await_bag ();

@@ -35,16 +35,13 @@ let chain_plans ~plan_dir from_id =
 
 let state (setup : Pf.setup) id = Filename.concat setup.states (id ^ ".start.ss")
 
-let copy_file from to_ =
-  let bytes = In_channel.with_open_bin from In_channel.input_all in
-  Out_channel.with_open_bin to_ (fun oc -> Out_channel.output_string oc bytes)
-
 (* mGBA: 00-make-room starts from its own state, else from the chain's first. *)
 let ensure_start (setup : Pf.setup) from_id =
   let own = state setup M.id and first = state setup from_id in
   match setup.backend with
   | Daemon_process.Mgba _ when Sys.file_exists own -> Ok ()
-  | Daemon_process.Mgba _ when Sys.file_exists first -> Ok (copy_file first own)
+  | Daemon_process.Mgba _ when Sys.file_exists first ->
+      Ok (Run_record.copy_file ~src:first ~dst:own)
   | Daemon_process.Mgba _ -> Error ("no start state " ^ first)
   | Daemon_process.Switch _ -> Ok ()
 

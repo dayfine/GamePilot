@@ -7,7 +7,6 @@ let settle_ms = 300
 let look_timeout_ms = 3000
 let reread_ms = 100
 let number_digits = 3
-let pause ms = ignore (Effects.submit [ Wire.Wait { wait_ms = ms } ])
 
 let open_list () =
   Menu_cursor.open_start_menu ();
@@ -21,7 +20,7 @@ let open_list () =
       ignore
         (M.await_screen ~timeout_ms:open_timeout_ms ~code:"no_pokedex"
            "the Pokedex's contents" Pokedex_list.contents_shown);
-      pause settle_ms;
+      Switch.Switch_presses.wait settle_ms;
       M.press Wire.A;
       ignore
         (M.await_screen ~code:"no_pokedex" "the Pokedex's numerical list"
@@ -48,7 +47,7 @@ let rec look_until deadline previous =
   | Some s, Some p when s = p -> Some s
   | _ when Effects.now () > deadline -> None
   | _ ->
-      pause reread_ms;
+      Switch.Switch_presses.wait reread_ms;
       look_until deadline now
 
 let look () = look_until (Effects.now () +. float look_timeout_ms) None
@@ -68,7 +67,7 @@ let close_list ~log () =
   ignore
     (M.await_screen ~code:"not_closed" "the Pokedex's contents"
        Pokedex_list.contents_shown);
-  pause settle_ms;
+  Switch.Switch_presses.wait settle_ms;
   M.press Wire.B;
   M.await_fade_in ~code:"not_closed" "the overworld after the Pokedex";
   ignore
