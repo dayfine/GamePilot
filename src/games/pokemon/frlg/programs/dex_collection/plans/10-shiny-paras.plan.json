@@ -41,9 +41,10 @@
           "catch_mode": "throw_only",
           "visual_shiny_check": true,
           "cal_ball_row": 1,
-          "attempts": 25
+          "attempts": 25,
+          "min_seed_ms": 31000
         },
-        "why": "Timed Sweet Scent on B1F's cave floor for a shiny Paras. Throw-only: a Lv 5 to 10 Paras (catch rate 190) needs no weakening, and the lead's moves stay unused. The intro check skips non-shiny encounters, which are caught with the cal_ball_row ball (row 1, Master Ball) to calibrate and never saved."
+        "why": "Timed Sweet Scent on B1F's cave floor for a shiny Paras. Throw-only: a Lv 5 to 10 Paras (catch rate 190) needs no weakening, and the lead's moves stay unused. The intro check skips non-shiny encounters, which are caught with the cal_ball_row ball (row 1, Master Ball) to calibrate and never saved. min_seed_ms 31000: the press for the Switch table's first row (1E1B at 30537 ms, this save's soonest target) came before the title took input on console B (2026-11-29-10-shiny-paras-testing-1)."
       },
       {
         "id": "save_catch",

@@ -88,7 +88,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 09-shiny-scyther | From anywhere outdoors: shiny Scyther prize at Celadon Game Corner, deposited |
 | 10-shiny-paras | From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center |
 
-<!-- plans: 93e94e80ba3c -->
+<!-- plans: dcddeadd056f -->
 <!-- /generated -->
 
 
