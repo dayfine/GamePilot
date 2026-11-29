@@ -25,15 +25,22 @@ let assert_probe_specs_near label ~eps ~got ~want =
     && List.for_all2 (probe_spec_near ~eps) got want)
 
 let full_pic : Wire.box = { x = 0.0; y = 0.0; w = 1.0; h = 1.0 }
+let eye_probe_id = "bdsp_eye_player"
 
-let test_munchlax_probe_spec () =
+let test_eye_probe_spec () =
   let hash = "abc123deadbeef" in
-  let target = EBR.munchlax_target ~template:hash in
+  let target : EBR.target =
+    {
+      id = eye_probe_id;
+      box = { x = 0.3828; y = 0.6306; w = 0.0208; h = 0.0481 };
+      template = hash;
+    }
+  in
   let specs = EBR.probes ~picture:full_pic [ target ] in
   let want : Wire.probe_spec list =
     [
       {
-        id = EBR.munchlax_probe_id;
+        id = eye_probe_id;
         kind = "core.template_ncc@1";
         box = { x = 0.3828; y = 0.6306; w = 0.0208; h = 0.0481 };
         delivery = Wire.Every;
@@ -46,8 +53,7 @@ let test_munchlax_probe_spec () =
       };
     ]
   in
-  assert_probe_specs_near "munchlax probe spec matches" ~eps:1e-6 ~got:specs
-    ~want
+  assert_probe_specs_near "eye probe spec matches" ~eps:1e-6 ~got:specs ~want
 
 let test_score_reading () =
   let frame : Wire.frame =
@@ -56,8 +62,7 @@ let test_score_reading () =
       t_ms = 333.3;
       probes =
         [
-          ( EBR.munchlax_probe_id,
-            Wire.Template_ncc { score = 0.87; x = 0.39; y = 0.64 } );
+          (eye_probe_id, Wire.Template_ncc { score = 0.87; x = 0.39; y = 0.64 });
           ( "other_probe",
             Wire.Color_stats
               {
@@ -67,10 +72,10 @@ let test_score_reading () =
         ];
     }
   in
-  (match EBR.score frame EBR.munchlax_probe_id with
+  (match EBR.score frame eye_probe_id with
   | Some v ->
       assert_float_near "reads template_ncc score" ~eps:1e-9 ~got:v ~want:0.87
-  | None -> fail "expected Some score for munchlax probe");
+  | None -> fail "expected Some score for the eye probe");
   assert_true "ignores non-ncc probe" (EBR.score frame "other_probe" = None);
   assert_true "missing probe returns None" (EBR.score frame "missing" = None)
 
@@ -95,7 +100,7 @@ let test_dip_detection () =
     (not (EBR.is_blink_dip ~resting ~threshold:0.0 0.45))
 
 let () =
-  test_munchlax_probe_spec ();
+  test_eye_probe_spec ();
   test_score_reading ();
   test_dip_detection ();
   print_endline "OK"

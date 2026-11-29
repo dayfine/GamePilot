@@ -37,7 +37,7 @@ observations, including inferred non-blinks. Replay stalls that hide the first d
 and an entire blink. Use capture timestamps and frame sequence gaps so the tests cover a dropped
 frame at 30 fps and longer stalls.
 
-Keep the input lease active throughout read-only waits, including the Munchlax intro. Add an
+Keep the input lease active throughout read-only waits, including blink watching. Add an
 `Effects` lease-renewal op wired through `Session` so the live runner can renew the lease during
 those waits. Verify this with a run that exceeds both the default 60-second lease and the Switch
 daemon's 180-second keep-awake interval. Check the wire log that the daemon's default `B` press
@@ -55,8 +55,7 @@ filter tables). Use the engine's
 [`Roll` and `Console_start` contracts](../design/Engine-Boundary.md#3-new-engine-concepts)
 for observed misses and retries from a verified in-game save. Wiring those planned contracts or
 equivalent shared runner support is part of the integration work. Unreadable screens, failed
-recovery, and input faults follow the runner's fault path. Share Munchlax recovery as a boot step
-in the encounter attempt. Any post-v1 standalone seed finder would run as a single-checkpoint
+recovery, and input faults follow the runner's fault path. Any post-v1 standalone seed finder would run as a single-checkpoint
 program under `engine/run` or as a `gamepilot ctl` command (one-shot runners were retired).
 
 ## Encounter workflows
@@ -64,7 +63,7 @@ program under `engine/run` or as a `gamepilot ctl` command (one-shot runners wer
 - **Quiet room (A).** Recover the state from player blinks before entering the chamber, then track
   the legendary model's aperiodic blinks on the room-entry timeline. This is the first approach for
   Dialga or Palkia and also applies to Uxie, Azelf, and Giratina. Rotom can use a direct trigger.
-- **In-chamber save (B).** Recover the boot state from the Munchlax intro, load the save, and
+- **In-chamber (B).** Recover the state from player blinks at the pedestal, enter the chamber, and
   reidentify the advance with one player and one Pokémon model (`1PK`). This lets Ramanas Park
   start after the slate fixes the encounter species. Heatran, Regigigas, Darkrai, and Arceus can
   follow once their scenes and trigger timings are measured.
@@ -78,8 +77,7 @@ Coverage expands by verified encounter and game version.
 1. Add verified encounter data for the first targets. Check levels, ability roll counts,
    guaranteed IVs, and Synchronize against PokeFinder and the existing C++ vectors where they
    overlap. Treat blind delays in the fork design as starting values for console calibration.
-2. Build the Munchlax boot step using the existing Pokémon blink solver. Replay recorded intro
-   blinks and test lease renewal before running it live.
+2. (Dropped: a Munchlax intro boot step. Player blinks at the pedestal give the boot state.)
 3. Add mixed-model timeline simulation and `1PK` reidentification to the RNG library. From a `1PK`
    anchor, simulate player ticks and Pokémon blinks through target selection, waiting, and
    re-anchoring. The periodic `Advance_clock` remains useful in scenes with human blinks alone.

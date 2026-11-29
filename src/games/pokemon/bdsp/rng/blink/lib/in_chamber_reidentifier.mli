@@ -1,12 +1,13 @@
 (** In-chamber [1PK] (1 player + 1 spawned 3D Pokemon model) state
     re-identification from player eye blinks.
 
-    Given a boot {!Bdsp_rng.Xorshift128.state} (such as the seed recovered by
-    {!Munchlax_seed_finder}) and a player eye ROI/template, subscribes to
-    {!Bdsp_readers.Eye_blink_reader.probes} with [delivery = Every], drains
-    {!Effects.take_gaps} on every poll (marking dropped ticks in [unknown_ticks]
-    and uncertain single/double blinks as [blink_type = None]), renews the input
-    lease silently via {!Effects.renew_lease} every ~30 s, and calls
+    Given a boot {!Bdsp_rng.Xorshift128.state} (such as the seed recovered from
+    player blinks at a Ramanas Park pedestal) and a player eye ROI/template,
+    subscribes to {!Bdsp_readers.Eye_blink_reader.probes} with
+    [delivery = Every], drains {!Effects.take_gaps} on every poll (marking
+    dropped ticks in [unknown_ticks] and uncertain single/double blinks as
+    [blink_type = None]), renews the input lease silently via
+    {!Effects.renew_lease} every ~30 s, and calls
     {!Bdsp_rng.State_reidentifier.reidentify_with_pokemon_models} until a unique
     advance anchor is locked.
 
