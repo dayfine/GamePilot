@@ -5,7 +5,7 @@
     reads them; each press is {!Pc_deposit.press}. New: the fork has no
     withdraw. *)
 
-val withdraw : log:(string -> unit) -> string
-(** Moves the first Pokémon found in the box the PC opens on into the party, and
-    is back on the overworld; its species (a slug). Fails as [pc_withdraw]
-    naming the screen and why. *)
+val withdraw : log:(string -> unit) -> ?species:string -> unit -> string
+(** Moves the first Pokémon found in the box the PC opens on (of [species] when
+    given) into the party, and is back on the overworld; its species (a slug).
+    Fails as [pc_withdraw] naming the screen and why. *)

@@ -797,6 +797,24 @@ let test_rng_party_room_and_needs () =
     Result.get_ok (Plan_needs.needs stocks ~before:None gift_plan)
   in
   check "gift_rng Plan_needs requires no start member" (gift_needs = []);
+  let withdraw_plan =
+    decode "withdraw"
+      {|{"format": "gamepilot-checkpoint/1", "game": "frlg",
+         "checkpoint": {"id": "withdraw", "title": "Withdraw Ekans",
+           "events": [
+             {"id": "w", "kind": "game_action", "action": "pc_withdraw",
+              "args": {"species": "ekans"}},
+             {"id": "d", "kind": "game_action", "action": "pc_deposit",
+              "args": {"species": ["ekans"]}}]},
+         "execution": {"menu": "full"}}|}
+  in
+  let withdraw_room = chain_need [ withdraw_plan ] in
+  check "pc_withdraw of a species needs 1 free slot"
+    (Party_room.free_needed withdraw_room = 1);
+  check "pc_withdraw joins ekans"
+    (withdraw_room.joins = [ ("ekans", "withdraw") ]);
+  check "pc_withdraw of a species requires no start member"
+    (Result.get_ok (Plan_needs.needs stocks ~before:None withdraw_plan) = []);
   let evolve_plan =
     decode "evolve"
       {|{"format": "gamepilot-checkpoint/1", "game": "frlg",
