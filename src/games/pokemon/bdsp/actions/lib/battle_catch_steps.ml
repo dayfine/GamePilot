@@ -96,18 +96,12 @@ let ensure_probes cfg tr =
     tr.subscribed <- true)
 
 let read_action_state cfg tr m : CS.t =
-  {
-    turn = tr.turns;
-    active_slot = Cursor.active_slot tr.cursor;
-    active_hp_ratio = Hud.player_hp_ratio m;
-    foe_hp_ratio = Hud.foe_hp_ratio m;
-    foe_status = Battle_foe_status.sample ~cycle_ms:cfg.timing.status_cycle_ms m;
-    balls_thrown = tr.balls_thrown;
-    fainted = [];
-    setup_uses_done = 0;
-    wall_move_heals_done = 0;
-    status_uses_done = 0;
-  }
+  CS.observed ~turn:tr.turns
+    ~active_slot:(Cursor.active_slot tr.cursor)
+    ~active_hp_ratio:(Hud.player_hp_ratio m) ~foe_hp_ratio:(Hud.foe_hp_ratio m)
+    ~foe_status:
+      (Battle_foe_status.sample ~cycle_ms:cfg.timing.status_cycle_ms m)
+    ~balls_thrown:tr.balls_thrown
 
 let is_not_black m = if not (B.shown m) then Some () else None
 
@@ -273,6 +267,8 @@ let build_policy ~ball_name ~max_balls ~max_turns ~foe_hp_rechip ~heavy_chipper
     reapply_status = true;
     max_turns;
     send_in_order = s.send_in_order;
+    fallback_status_setter = None;
+    status_tries = Some CS.default_status_tries;
   }
 
 let kyogre_policy ?(ball_name = default_ball_name)

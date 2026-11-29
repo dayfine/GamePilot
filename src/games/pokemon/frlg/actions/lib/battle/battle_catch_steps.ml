@@ -95,18 +95,11 @@ let map_foe_status : Hud.foe_status -> CS.foe_status = function
   | Hud.Other_status -> CS.Other_status
 
 let state_of_frame tr m : CS.t =
-  {
-    turn = tr.turns;
-    active_slot = tr.active_slot;
-    active_hp_ratio = Option.bind m Hud.player_hp_ratio;
-    foe_hp_ratio = Option.bind m Hud.foe_hp_ratio;
-    foe_status = Option.map map_foe_status (Option.bind m Hud.foe_status);
-    balls_thrown = tr.balls_thrown;
-    fainted = [];
-    setup_uses_done = 0;
-    wall_move_heals_done = 0;
-    status_uses_done = 0;
-  }
+  CS.observed ~turn:tr.turns ~active_slot:tr.active_slot
+    ~active_hp_ratio:(Option.bind m Hud.player_hp_ratio)
+    ~foe_hp_ratio:(Option.bind m Hud.foe_hp_ratio)
+    ~foe_status:(Option.map map_foe_status (Option.bind m Hud.foe_status))
+    ~balls_thrown:tr.balls_thrown
 
 let rec next_live_event ~log (battle : B.game_steps) cfg tr =
   ensure_probes tr;
@@ -250,6 +243,8 @@ let build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot ~spore_move
     foe_hp_target = default_foe_hp_target;
     foe_hp_rechip = default_foe_hp_rechip;
     reapply_status = true;
+    fallback_status_setter = None;
+    status_tries = None;
     max_turns;
     send_in_order;
   }
@@ -297,4 +292,6 @@ let spore_ball_policy ?(ball_name = default_ball_name)
     reapply_status = true;
     max_turns;
     send_in_order = default_phase1_slots.send_in_order;
+    fallback_status_setter = None;
+    status_tries = None;
   }

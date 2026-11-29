@@ -82,6 +82,8 @@ let kyogre_policy : Catch_state.policy =
     foe_hp_target = 0.15;
     foe_hp_rechip = 0.35;
     reapply_status = true;
+    fallback_status_setter = None;
+    status_tries = Some Catch_state.default_status_tries;
     max_turns = 80;
     send_in_order = [ 3; 2; 5 ];
   }
@@ -100,6 +102,8 @@ let groudon_policy : Catch_state.policy =
     foe_hp_target = 0.15;
     foe_hp_rechip = 0.40;
     reapply_status = true;
+    fallback_status_setter = None;
+    status_tries = Some Catch_state.default_status_tries;
     max_turns = 60;
     send_in_order = [ 6; 2; 5 ];
   }
@@ -117,6 +121,8 @@ let dex_policy : Catch_state.policy =
     foe_hp_target = 0.15;
     foe_hp_rechip = 0.35;
     reapply_status = false;
+    fallback_status_setter = None;
+    status_tries = Some Catch_state.default_status_tries;
     max_turns = 30;
     send_in_order = [ 2; 3 ];
   }
@@ -134,6 +140,9 @@ let menu ?(fainted = []) ~active_slot ~active_hp ~foe_hp ~foe_status () =
       setup_uses_done = 0;
       wall_move_heals_done = 0;
       status_uses_done = 0;
+      status_misses = 0;
+      fallback_status_uses_done = 0;
+      fallback_status_misses = 0;
     }
 
 let full_menu ~active_slot ~active_hp ~foe_hp ~foe_status =
@@ -406,6 +415,8 @@ let test_lead_tank_chip_then_false_swipe_and_balls _ =
       foe_hp_target = 0.15;
       foe_hp_rechip = 0.35;
       reapply_status = true;
+      fallback_status_setter = None;
+      status_tries = Some Catch_state.default_status_tries;
       max_turns = 60;
       send_in_order = [ 6; 1; 5 ];
     }
@@ -471,6 +482,8 @@ let test_regression_fainted_swiper_and_status_pp _ =
       foe_hp_target = 0.15;
       foe_hp_rechip = 0.35;
       reapply_status = true;
+      fallback_status_setter = None;
+      status_tries = Some Catch_state.default_status_tries;
       max_turns = 80;
       send_in_order = [ 1; 2; 3 ];
     }
@@ -507,6 +520,9 @@ let test_regression_fainted_swiper_and_status_pp _ =
       setup_uses_done = 2;
       wall_move_heals_done = 5;
       status_uses_done = 15;
+      status_misses = 0;
+      fallback_status_uses_done = 0;
+      fallback_status_misses = 0;
     }
   in
   assert_that
@@ -577,12 +593,144 @@ let test_paralysis_counts_as_status _ =
       setup_uses_done = 0;
       wall_move_heals_done = 0;
       status_uses_done = 1;
+      status_misses = 0;
+      fallback_status_uses_done = 0;
+      fallback_status_misses = 0;
     }
   in
   assert_that
     (Catch_policy.decide one_mon_policy other_status)
     (is_command ~msg:"any other status also lets False Swipe go ahead"
        (Use_move 2))
+
+(* Console A, 2026-11-29 (battle-catch-testing-2 to -4): Latias's Reflect
+   Type copied Electrode's Electric type, so Thunder Wave had no effect and
+   the catcher used it for 15 turns. Two status turns in a row that leave the
+   foe without a status give that move up: with a fallback status user it
+   comes next, and once both are given up the catcher pauses. *)
+let reflect_type_policy : Catch_state.policy =
+  {
+    dex_policy with
+    status_setter = Some { slot = 1; move_slot = 2; hp_floor = 0.35 };
+    false_swiper =
+      Some { slot = 2; move_slot = 2; require_status = true; hp_floor = 0.35 };
+    reapply_status = true;
+    status_tries = Some Catch_state.default_status_tries;
+  }
+
+let unstatused ~active_slot =
+  full_menu ~active_slot ~active_hp:1.0 ~foe_hp:1.0 ~foe_status:Healthy
+
+let no_effect_reason =
+  "status move has no effect on the foe after 2 tries in a row"
+
+let test_immune_foe_pauses _ =
+  let events =
+    [
+      unstatused ~active_slot:1;
+      unstatused ~active_slot:1;
+      unstatused ~active_slot:1;
+    ]
+  in
+  let steps, recorded = fake_game_steps events in
+  assert_that
+    (Catch_runner.run steps reflect_type_policy)
+    (is_outcome ~msg:"pauses once Thunder Wave is given up"
+       (Catch_runner.Paused
+          {
+            reason = no_effect_reason;
+            summary = { turns = 2; balls_thrown = 0; switches = 0; heals = 0 };
+          }));
+  assert_that (recorded ())
+    (are_actions ~msg:"Thunder Wave twice, then no more"
+       [ Cmd (Use_move 2); Cmd (Use_move 2) ])
+
+let test_immune_foe_second_status _ =
+  let policy =
+    {
+      reflect_type_policy with
+      fallback_status_setter = Some { slot = 2; move_slot = 3; hp_floor = 0.35 };
+    }
+  in
+  let events =
+    [
+      (* A miss, then paralysis lands and is later cured: one more miss
+         leaves Thunder Wave in use, as the landed status reset the count. *)
+      unstatused ~active_slot:1;
+      unstatused ~active_slot:1;
+      full_menu ~active_slot:1 ~active_hp:1.0 ~foe_hp:1.0 ~foe_status:Paralyzed;
+      unstatused ~active_slot:2;
+      unstatused ~active_slot:1;
+      unstatused ~active_slot:1;
+    ]
+  in
+  let steps, recorded = fake_game_steps events in
+  ignore (Catch_runner.run steps policy : Catch_runner.outcome);
+  assert_that (recorded ())
+    (are_actions ~msg:"a landed status resets the misses"
+       [
+         Cmd (Use_move 2);
+         Cmd (Use_move 2);
+         Cmd (Switch_to 2);
+         Cmd (Switch_to 1);
+         Cmd (Use_move 2);
+         Cmd (Use_move 2);
+       ]);
+  let events =
+    [
+      unstatused ~active_slot:1;
+      unstatused ~active_slot:1;
+      unstatused ~active_slot:1;
+      unstatused ~active_slot:2;
+      full_menu ~active_slot:2 ~active_hp:1.0 ~foe_hp:1.0 ~foe_status:Asleep;
+      full_menu ~active_slot:2 ~active_hp:1.0 ~foe_hp:0.05 ~foe_status:Asleep;
+      Catch_runner.Caught;
+    ]
+  in
+  let steps, recorded = fake_game_steps events in
+  assert_that
+    (Catch_runner.run steps policy)
+    (is_outcome ~msg:"Sleep Powder lands after Thunder Wave is given up"
+       (Catch_runner.Caught
+          { turns = 6; balls_thrown = 1; switches = 1; heals = 0 }));
+  assert_that (recorded ())
+    (are_actions ~msg:"Thunder Wave twice, then Venusaur's Sleep Powder"
+       [
+         Cmd (Use_move 2);
+         Cmd (Use_move 2);
+         Cmd (Switch_to 2);
+         Cmd (Use_move 3);
+         Cmd (Use_move 2);
+         Cmd (Throw_ball "Ultra Ball");
+       ]);
+  let events =
+    [
+      unstatused ~active_slot:1;
+      unstatused ~active_slot:1;
+      unstatused ~active_slot:1;
+      unstatused ~active_slot:2;
+      unstatused ~active_slot:2;
+      unstatused ~active_slot:2;
+    ]
+  in
+  let steps, recorded = fake_game_steps events in
+  assert_that
+    (Catch_runner.run steps policy)
+    (is_outcome ~msg:"pauses once both status moves are given up"
+       (Catch_runner.Paused
+          {
+            reason = no_effect_reason;
+            summary = { turns = 5; balls_thrown = 0; switches = 1; heals = 0 };
+          }));
+  assert_that (recorded ())
+    (are_actions ~msg:"each status move twice"
+       [
+         Cmd (Use_move 2);
+         Cmd (Use_move 2);
+         Cmd (Switch_to 2);
+         Cmd (Use_move 3);
+         Cmd (Use_move 3);
+       ])
 
 let () =
   run_test_tt_main
@@ -601,4 +749,6 @@ let () =
            "regression_fainted_swiper_and_status_pp"
            >:: test_regression_fainted_swiper_and_status_pp;
            "paralysis_counts_as_status" >:: test_paralysis_counts_as_status;
+           "immune_foe_pauses" >:: test_immune_foe_pauses;
+           "immune_foe_second_status" >:: test_immune_foe_second_status;
          ])
