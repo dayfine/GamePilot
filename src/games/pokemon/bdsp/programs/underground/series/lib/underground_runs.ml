@@ -13,7 +13,7 @@ let run_action ~log ~picture ~options = function
         (Engine_run.Failure.cause ~repeats:true "unexpected_action"
            "bdsp.underground does not handle this action")
 
-let run_series ~program ~options ~viewport plan_dir args =
+let run_series ~program ~options ~viewport plan_dir flags =
   Series.run_series
     (Series.default_program ~run_action)
-    ~program_fields:program ~options ~viewport plan_dir args
+    ~program_fields:program ~options ~viewport plan_dir flags

@@ -8,9 +8,9 @@ val run_series :
   options:Run_options.t ->
   viewport:(string option, string) result ->
   string ->
-  string list ->
+  unit Run_flags.flags ->
   (int, string) result
-(** [run_series ~program ~options ~viewport plan_dir args]: runs
+(** [run_series ~program ~options ~viewport plan_dir flags]: runs
     [bdsp.battle_catch]'s checkpoint series via
     {!Bdsp_checkpoint_series.Checkpoint_series.run_series}; [program] is
     [run.json]'s program fields. *)
