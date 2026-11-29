@@ -77,9 +77,11 @@ sh run/run_checkpoints_on_mgba.sh frlg.wild_rng --from 01-route10-grass --to 02-
 
 ## Known limits
 
-- mGBA only. The seed table was measured on mGBA from the Sevii story's end save, and 02's
-  `seed_shift` from the save 01 makes; a save made another number of saves later can need
-  another offset, and misses the target until it is measured.
+- This program's plans are mGBA only: 02 names the mGBA seed table and frame model, measured from
+  the Sevii story's end save, and its `seed_shift` from the save 01 makes; a save made another
+  number of saves later can need another offset, and misses the target until it is measured.
+  The `wild_rng` action itself also runs on the Switch: [Dex Collection](dex_collection.md)'s
+  catches use it there, with the Switch frame model, its seed table and per-console calibration.
 - If the catch is not shiny, the checkpoint fails before saving and the run tries again from its
   start.
 - One species and one place so far: Ekans in Route 10's north grass.
@@ -117,6 +119,15 @@ Sweet Scent's encounter 183 advances before the formula without its offset.
 Pokémon is caught and its summary read (`Frlg_readers.Shiny_star`). A catch without the star fails
 the checkpoint (`wild_rng_not_shiny`) before the save, and the runner retries from the start state.
 
-**Next.** A seed calibration from a miss, as the C++ calibrates, so a save needs no measured
-offset, and the Switch's frame model on console. More species, toward the National Pokédex, are
-[Dex Collection](dex_collection.md)'s.
+**On the Switch.** A plan that names no `frame_model` or `seeds` takes the backend's: on the
+Switch, `Frlg_rng.Rng_timings.switch` (two advances a frame, as the C++ counts) and
+`rng_seeds_switch_fr_eng.json`, plus the console's offsets from `switch_rng_calibration.json` in
+the local FRLG config directory.
+
+With `visual_shiny_check` (on by default on the Switch with a
+catch policy) a miss is caught with the `cal_ball_row` ball, its Summary stats give the seed and
+advance it really hit, and the console's offsets are refined before the next reset
+(`Frlg_rng.Rolling_calibrator`), as the C++ calibrates.
+
+**Next.** Switch plans for this program's own Ekans checkpoint. More species, toward the National
+Pokédex, are [Dex Collection](dex_collection.md)'s.

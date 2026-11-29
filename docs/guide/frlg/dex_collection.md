@@ -11,7 +11,7 @@ shore, or a Celadon Game Corner prize claim), verifies the shiny star on Summary
 deposits the shiny in the Pokemon Center PC, and heals at the nurse.
 
 <!-- generated:backends -->
-Runs on: mGBA.
+Runs on: mGBA, the Switch (in its GBA app).
 <!-- /generated -->
 
 ## Before you start
@@ -61,6 +61,10 @@ Give each as `--options KEY=VALUE`:
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
 sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 09-shiny-scyther --mode verification
+
+# the Switch: check the save first, then run (each checkpoint once, saved when it passes)
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 09-shiny-scyther --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 09-shiny-scyther
 ```
 <!-- /generated -->
 
@@ -101,11 +105,11 @@ sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to
 
 ## Known limits
 
-- mGBA only, and only from the save this program was measured on (the end of the Sevii story).
-  On mGBA a save boots a few timer counts sooner or later depending on how many times the game
-  has been saved, so each catch's plan holds a `seed_shift` measured for its own grass save in
-  this chain. Started from another save, a catch misses: the checkpoint fails before saving
-  (`wild_rng_not_shiny`).
+- `02-shiny-voltorb`, `03-shiny-drowzee` and `04-shiny-ekans` are mGBA only: their plans name
+  the mGBA seed table and frame model, with a `seed_shift` measured for each grass save of the
+  Sevii story's end save. Started from another save, they miss: the checkpoint fails before
+  saving (`wild_rng_not_shiny`). The other catches take their timing from the backend and run on
+  both (below).
 - Power Plant Electabuzz requires Surf navigation across Route 10 water tiles, which the overworld
   router does not plan through yet.
 - A catch started where its Fly lands (outside that route's Center) fails at once: Fly to the town
@@ -138,6 +142,21 @@ Each catch saves twice (in the grass, then the catch), so in this chain the gras
 save file's 139th, 141st and 143rd, which add 8, 4 and 4. Each offset was measured from the
 checkpoint's own state before the reset: the seed a press 1801 frames after the reset gives,
 against the table's.
+
+**On the Switch.** A catch plan that names no `frame_model` or `seeds` takes the backend's: the
+Switch frame model (`Frlg_rng.Rng_timings.switch`) and the seed table
+`rng_seeds_switch_fr_eng.json`. The reset closes the GBA app from HOME, starts it again and
+presses A on the title at the target's seed. Each console's timing offsets (`boot_offset_ms`,
+`seed_shift`, `ingame_offset`) live in `switch_rng_calibration.json` in the local FRLG config.
+
+With a catch policy (`--options catch_mode=...`) the Switch checks the battle intro for the
+shiny sparkle (`Frlg_readers.Shiny_encounter_detector`). On a miss it catches the Pokémon with
+the ball on `cal_ball_row` (`--options cal_ball_row=1` for Master Balls), reads its Summary to
+find the seed and advance it really hit, refines the console's offsets
+(`Frlg_rng.Rolling_calibrator`) and resets without saving.
+
+Shiny Growlithe and Oddish were caught this way on console B (2026-11-27, `--options
+ball=luxury-ball balls=30 catch_mode=spore_ball cal_ball_row=1 attempts=25`).
 
 The waits can still land a few advances off the target: the overworld's RNG does not advance
 exactly once a frame (Route 11's walkers draw on it too). So a plan also holds the fork's

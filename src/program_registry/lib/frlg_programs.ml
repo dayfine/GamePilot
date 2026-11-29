@@ -224,7 +224,7 @@ let dex_collection =
       "Catches Pokemon the Pokedex lacks, toward the National Pokedex.";
     doc = "docs/guide/frlg/dex_collection.md";
     checkpoints = Some "src/games/pokemon/frlg/programs/dex_collection/plans";
-    backends = [ Mgba ];
+    backends = [ Mgba; Switch ];
     viewport = Nso_gba;
     rules = Pokemon_grid;
     options = dex_collection_options;
