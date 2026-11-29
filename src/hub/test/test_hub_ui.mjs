@@ -285,6 +285,7 @@ const sampleFixtures = () => ({
           status: 'ready',
           detail: 'serial /dev/cu.usbmodemB, capture 1',
           active_run: null,
+          claim: { state: 'free' },
         },
       ],
     },
@@ -628,4 +629,45 @@ test('loadRuns preserves card/log DOM identity, appends incrementally, and respe
     pre1.children.map((c) => c.textContent),
     ['line 2', 'line 3', 'line 4', 'line 5']
   );
+});
+
+const heldFixtures = (claim) => {
+  const f = sampleFixtures();
+  f['GET /api/consoles'].json.consoles[1].status = 'running';
+  f['GET /api/consoles'].json.consoles[1].claim = claim;
+  f['POST /api/consoles/console-b/stop'] = { json: { stopping: true } };
+  f['POST /api/consoles/console-b/stop?force=1'] = { json: { stopping: true } };
+  return f;
+};
+
+const heldRun = {
+  state: 'held',
+  kind: 'run',
+  id: 'supplies-20261129-120000',
+  owner: 'plza',
+  since_ms: 0,
+  stop_asked_by: null,
+  watch_port: 47913,
+};
+
+test('A held console names its holder and links its watch page', async () => {
+  const { sandbox, els } = createHubSandbox(heldFixtures(heldRun));
+  await sandbox.refreshAll();
+  assert.match(els.consolesGrid.innerHTML, /Held by run <strong>supplies-20261129-120000<\/strong> \(plza,/);
+  assert.match(els.consolesGrid.innerHTML, /http:\/\/Mac-mini\.local:47913\//);
+});
+
+test('Stop on a held console posts the console Stop', async () => {
+  const { sandbox, fetchLog } = createHubSandbox(heldFixtures(heldRun));
+  await sandbox.refreshAll();
+  await sandbox.stopConsole('console-b', false);
+  assert.ok(fetchLog.some((c) => c.method === 'POST' && c.url === '/api/consoles/console-b/stop'));
+});
+
+test('Once a stop was asked, the button forces', async () => {
+  const { sandbox, els } = createHubSandbox(
+    heldFixtures({ ...heldRun, stop_asked_by: 'difan (Ctrl-C)' })
+  );
+  await sandbox.refreshAll();
+  assert.match(els.consolesGrid.innerHTML, /stopConsole\('console-b', true\)">Force Stop/);
 });
