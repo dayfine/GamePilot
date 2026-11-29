@@ -1,9 +1,34 @@
 (* Ui_api, External_runs, and Http_router: pure JSON encoding, argv
    construction, ps parsing, and HTTP route contract tests (no sockets). *)
 
+open OUnit2
+open Matchers
 open Ui_hub
 
-let case name input expectation : Table_test.case = { name; input; expectation }
+(* Re-declared so [ppx_test_matcher] derives [match_entry]: a field added to
+   [Run_history.entry] stops this file compiling until each use says what it
+   expects of it. *)
+type entry = Run_history.entry = {
+  run : string;
+  kind : string;
+  game : string;
+  game_name : string;
+  program : string;
+  program_name : string;
+  group : string;
+  checkpoint : string;
+  from : string;
+  to_ : string;
+  backend : string;
+  mode : string;
+  result : string;
+  at : string;
+  reason : string;
+  started_ms : int;
+  ended_ms : int;
+  recorded : bool;
+}
+[@@deriving test_matcher]
 
 let sample_console : Console_config.console =
   {
@@ -34,8 +59,8 @@ let programs_has_supplies () =
             | _ -> false)
           items
       in
-      string_of_bool has
-  | _ -> "bad shape"
+      Ok has
+  | _ -> Error "bad shape"
 
 let with_temp_router f =
   let dir = Filename.temp_file "ui_hub_test_" "" in
@@ -65,7 +90,7 @@ let router_console_roundtrip () =
             | _ -> false)
         | _ -> false
       in
-      Printf.sprintf "%d:%d:%d:%d:%d:%b" c1 c_css c_js c2 c3 has_mgba)
+      ([ c1; c_css; c_js; c2; c3 ], has_mgba))
 
 let router_error_codes () =
   with_temp_router (fun mgr ->
@@ -80,8 +105,7 @@ let router_error_codes () =
         Http_router.route mgr "POST" "/api/runs/run-99/stop" ""
       in
       let c_404, _, _ = Http_router.route mgr "GET" "/no-such-route" "" in
-      Printf.sprintf "%d:%d:%d:%d" c_bad_json c_missing_console c_missing_stop
-        c_404)
+      [ c_bad_json; c_missing_console; c_missing_stop; c_404 ])
 
 let write_file path content =
   Out_channel.with_open_text path (fun oc -> output_string oc content)
@@ -95,68 +119,52 @@ let rec rm_rf path =
       Sys.rmdir path)
     else Sys.remove path
 
-let check_eq ~fmt name ~expected ~actual =
-  Table_test.report name
-    (if actual = expected then Ok ()
-     else
-       Error (Printf.sprintf "expected %s, got %s" (fmt expected) (fmt actual)))
-
-let check_str = check_eq ~fmt:(Printf.sprintf "%S")
-let check_bool = check_eq ~fmt:string_of_bool
-
-let check_parse_tsv () =
+let test_parse_tsv _ =
   let tsv =
     "time\trun\tcheckpoint\tmode\tresult\tat\treason\n\
      2026-11-26T01:00:00\trun-1\t01.02-platform-to-plaza\ttesting\tpass\t\t\n\
      2026-11-26T02:00:00\trun-2\tbdsp.underground\trun\tfail\t#1\tbad fade\n"
   in
-  match Run_history.parse_tsv ~limit:2 tsv with
-  | [ first; second ] ->
-      check_str "run_history parse_tsv newest game" ~expected:"bdsp"
-        ~actual:first.game;
-      check_str "run_history parse_tsv newest checkpoint"
-        ~expected:"bdsp.underground" ~actual:first.checkpoint;
-      check_str "run_history parse_tsv newest result" ~expected:"fail"
-        ~actual:first.result;
-      check_str "run_history parse_tsv older game" ~expected:"plza"
-        ~actual:second.game;
-      check_str "run_history parse_tsv older checkpoint"
-        ~expected:"01.02-platform-to-plaza" ~actual:second.checkpoint;
-      check_str "run_history parse_tsv older result" ~expected:"pass"
-        ~actual:second.result
-  | entries ->
-      Table_test.report "run_history parse_tsv returns two entries"
-        (Error
-           (Printf.sprintf "expected 2 entries, got %d" (List.length entries)))
+  assert_that
+    (Run_history.parse_tsv ~limit:2 tsv)
+    (elements_are
+       [
+         (* the newest *)
+         match_entry ~run:__ ~kind:__ ~game:(equal_to "bdsp") ~game_name:__
+           ~program:__ ~program_name:__ ~group:__
+           ~checkpoint:(equal_to "bdsp.underground")
+           ~from:__ ~to_:__ ~backend:__ ~mode:__ ~result:(equal_to "fail")
+           ~at:__ ~reason:__ ~started_ms:__ ~ended_ms:__ ~recorded:__;
+         (* the older *)
+         match_entry ~run:__ ~kind:__ ~game:(equal_to "plza") ~game_name:__
+           ~program:__ ~program_name:__ ~group:__
+           ~checkpoint:(equal_to "01.02-platform-to-plaza")
+           ~from:__ ~to_:__ ~backend:__ ~mode:__ ~result:(equal_to "pass")
+           ~at:__ ~reason:__ ~started_ms:__ ~ended_ms:__ ~recorded:__;
+       ])
 
-let check_merged_daemon_entry (e : Run_history.entry) =
-  check_str "run_history merge daemon-only run id"
-    ~expected:"2026-11-26-02.99-unknown-testing-1" ~actual:e.run;
-  check_str "run_history merge daemon-only game" ~expected:"" ~actual:e.game;
-  check_str "run_history merge daemon-only program" ~expected:""
-    ~actual:e.program;
-  check_str "run_history merge daemon-only from" ~expected:"02.99-unknown"
-    ~actual:e.from;
-  check_str "run_history merge daemon-only to" ~expected:"02.99-unknown"
-    ~actual:e.to_;
-  check_str "run_history merge daemon-only backend" ~expected:"mgba"
-    ~actual:e.backend;
-  check_bool "run_history merge daemon-only recorded" ~expected:false
-    ~actual:e.recorded
+(* A run with only a daemon.json: no game or program, its checkpoint as its
+   range. *)
+let merged_daemon_entry =
+  match_entry
+    ~run:(equal_to "2026-11-26-02.99-unknown-testing-1")
+    ~kind:__ ~game:(equal_to "") ~game_name:__ ~program:(equal_to "")
+    ~program_name:__ ~group:__ ~checkpoint:__ ~from:(equal_to "02.99-unknown")
+    ~to_:(equal_to "02.99-unknown") ~backend:(equal_to "mgba") ~mode:__
+    ~result:__ ~at:__ ~reason:__ ~started_ms:__ ~ended_ms:__
+    ~recorded:(equal_to false)
 
-let check_merged_full_entry (e : Run_history.entry) =
-  check_str "run_history merge full run id"
-    ~expected:"2026-11-26-su-01-testing-1" ~actual:e.run;
-  check_str "run_history merge full game" ~expected:"frlg" ~actual:e.game;
-  check_str "run_history merge full program" ~expected:"frlg.supplies"
-    ~actual:e.program;
-  check_str "run_history merge full from" ~expected:"su-01" ~actual:e.from;
-  check_str "run_history merge full to" ~expected:"su-02" ~actual:e.to_;
-  check_str "run_history merge full backend" ~expected:"switch"
-    ~actual:e.backend;
-  check_bool "run_history merge full recorded" ~expected:true ~actual:e.recorded
+(* A run with a run.json and recorded frames. *)
+let merged_full_entry =
+  match_entry
+    ~run:(equal_to "2026-11-26-su-01-testing-1")
+    ~kind:__ ~game:(equal_to "frlg") ~game_name:__
+    ~program:(equal_to "frlg.supplies") ~program_name:__ ~group:__
+    ~checkpoint:__ ~from:(equal_to "su-01") ~to_:(equal_to "su-02")
+    ~backend:(equal_to "switch") ~mode:__ ~result:__ ~at:__ ~reason:__
+    ~started_ms:__ ~ended_ms:__ ~recorded:(equal_to true)
 
-let check_run_history_merge () =
+let test_run_history_merge _ =
   let dir = Filename.temp_file "ui_hub_hist_" "" in
   Sys.remove dir;
   Unix.mkdir dir 0o755;
@@ -186,39 +194,35 @@ let check_run_history_merge () =
     | `Assoc fs -> List.assoc_opt "watch_hub_port" fs
     | _ -> None
   in
-  check_eq
-    ~fmt:(Option.fold ~none:"None" ~some:Yojson.Safe.to_string)
-    "run_history to_json includes watch_hub_port"
-    ~expected:(Some (`Int Run_history.watch_hub_port))
-    ~actual:watch_hub_port;
-  match entries with
-  | [ daemon_entry; full_entry ] ->
-      check_merged_daemon_entry daemon_entry;
-      check_merged_full_entry full_entry
-  | _ ->
-      Table_test.report "run_history merge returns two entries"
-        (Error
-           (Printf.sprintf "expected 2 entries, got %d" (List.length entries)))
+  assert_that watch_hub_port
+    (is_some_and
+       (equal_to ~msg:"run_history to_json includes watch_hub_port"
+          (`Int Run_history.watch_hub_port)));
+  assert_that entries (elements_are [ merged_daemon_entry; merged_full_entry ])
 
-let check_series_entry (e : Run_history.entry) =
-  check_str "run_history series kind" ~expected:"series" ~actual:e.kind;
-  check_str "run_history series run id" ~expected:"2026-11-26-su-01-su-02-42"
-    ~actual:e.run;
-  check_str "run_history series game" ~expected:"frlg" ~actual:e.game;
-  check_str "run_history series program" ~expected:"frlg.supplies"
-    ~actual:e.program;
-  check_str "run_history series from" ~expected:"su-01" ~actual:e.from;
-  check_str "run_history series to" ~expected:"su-02" ~actual:e.to_;
-  check_str "run_history series focus checkpoint" ~expected:"su-02"
-    ~actual:e.checkpoint;
-  check_str "run_history series result" ~expected:"fail" ~actual:e.result;
-  check_str "run_history series failure at" ~expected:"#3 mart" ~actual:e.at;
-  check_str "run_history series failure reason" ~expected:"menu timed out"
-    ~actual:e.reason;
-  check_bool "run_history series recorded from child" ~expected:true
-    ~actual:e.recorded
+(* A series row: the series' own run id and range, its focus the failed
+   checkpoint, recorded from a child run. *)
+let series_entry =
+  match_entry
+    ~run:(equal_to "2026-11-26-su-01-su-02-42")
+    ~kind:(equal_to "series") ~game:(equal_to "frlg") ~game_name:__
+    ~program:(equal_to "frlg.supplies") ~program_name:__ ~group:__
+    ~checkpoint:(equal_to "su-02") ~from:(equal_to "su-01")
+    ~to_:(equal_to "su-02") ~backend:__ ~mode:__ ~result:(equal_to "fail")
+    ~at:(equal_to "#3 mart")
+    ~reason:(equal_to "menu timed out")
+    ~started_ms:__ ~ended_ms:__ ~recorded:(equal_to true)
 
-let check_run_history_series () =
+(* A standalone run outside the series, left intact. *)
+let solo_entry =
+  match_entry
+    ~run:(equal_to "2026-11-26-bdsp.underground-run-1")
+    ~kind:(equal_to "checkpoints") ~game:__ ~game_name:__ ~program:__
+    ~program_name:__ ~group:__ ~checkpoint:__ ~from:__ ~to_:__ ~backend:__
+    ~mode:__ ~result:__ ~at:__ ~reason:__ ~started_ms:__ ~ended_ms:__
+    ~recorded:__
+
+let test_run_history_series _ =
   let dir = Filename.temp_file "ui_hub_series_" "" in
   Sys.remove dir;
   Unix.mkdir dir 0o755;
@@ -250,86 +254,101 @@ let check_run_history_series () =
     {|{"series":"2026-11-26-su-01-su-02-42","pid":42,"game":"frlg","game_name":"Pokemon FireRed / LeafGreen","program":"frlg.supplies","program_name":"Supplies","group":"Farming","from":"su-01","to":"su-02","mode":"testing","backend":"switch","started_ms":1700000200000,"ended_ms":1700000260000,"result":"fail","checkpoints":[{"id":"su-01","state":"passed","runs":[{"run":"2026-11-26-su-01-testing-1","result":"pass"}]},{"id":"su-02","state":"failed","runs":[{"run":"2026-11-26-su-02-testing-1","result":"fail","at":"#3 mart","reason":"menu timed out"},{"run":"2026-11-26-su-02-testing-tsv-only","result":"fail","at":"#4","reason":"tsv child"}]}]}|};
   let entries = Run_history.load ~runs_dir:dir () in
   rm_rf dir;
-  match entries with
-  | [ series_entry; solo_entry ] ->
-      check_series_entry series_entry;
-      check_str "run_history series leaves standalone run intact"
-        ~expected:"2026-11-26-bdsp.underground-run-1" ~actual:solo_entry.run;
-      check_str "run_history standalone run kind" ~expected:"checkpoints"
-        ~actual:solo_entry.kind
-  | _ ->
-      Table_test.report "run_history series collapses child runs into 1 row"
-        (Error
-           (Printf.sprintf "expected 2 entries, got %d" (List.length entries)))
+  (* The series collapses its child runs into one row. *)
+  assert_that entries (elements_are [ series_entry; solo_entry ])
+
+let test_programs_json _ =
+  assert_that (programs_has_supplies ()) (is_ok_and_holds (equal_to true))
+
+let build_run_case name ?console ?runs_dir json expected =
+  name >:: fun _ ->
+  assert_that (build_run ?console ?runs_dir json ()) (equal_to expected)
+
+let build_run_cases =
+  [
+    build_run_case "default mode uses --mode testing for checkpoints"
+      {|{"console":"console-a","program":"frlg.supplies","from":"su-01","to":"su-01","mode":"default","options":{"retro-mail":"20","super-repel":"0"}}|}
+      "gamepilot run frlg.supplies --backend switch --capture 0 --serial \
+       /dev/cu.usbserial-1 --from su-01 --to su-01 --mode testing --watch \
+       --options retro-mail=20 --options super-repel=0";
+    build_run_case "explicit verification mode passes --mode"
+      {|{"console":"console-a","program":"frlg.supplies","from":"su-01","to":"su-01","mode":"verification","options":{"retro-mail":"20","super-repel":"0"}}|}
+      "gamepilot run frlg.supplies --backend switch --capture 0 --serial \
+       /dev/cu.usbserial-1 --from su-01 --to su-01 --mode verification --watch \
+       --options retro-mail=20 --options super-repel=0";
+    build_run_case "for preflight omits --watch"
+      {|{"console":"console-a","program":"frlg.supplies","from":"su-01","preflight":true}|}
+      "gamepilot run frlg.supplies --backend switch --capture 0 --serial \
+       /dev/cu.usbserial-1 --preflight --from su-01 --options retro-mail=100 \
+       --options super-repel=5";
+    build_run_case "includes console watch_port when configured"
+      ~console:{ sample_console with watch_port = Some 47910 }
+      {|{"console":"console-a","program":"frlg.supplies","from":"su-01","to":"su-01","options":{"retro-mail":"20","super-repel":"0"}}|}
+      "gamepilot run frlg.supplies --backend switch --capture 0 --serial \
+       /dev/cu.usbserial-1 --from su-01 --to su-01 --mode testing --watch \
+       --watch-port 47910 --options retro-mail=20 --options super-repel=0";
+    build_run_case "includes --runs-dir when configured"
+      ~runs_dir:"/var/lib/gamepilot/runs"
+      {|{"console":"console-a","program":"frlg.supplies","from":"su-01","to":"su-01","options":{"retro-mail":"20","super-repel":"0"}}|}
+      "gamepilot run frlg.supplies --backend switch --capture 0 --serial \
+       /dev/cu.usbserial-1 --from su-01 --to su-01 --mode testing --watch \
+       --runs-dir /var/lib/gamepilot/runs --options retro-mail=20 --options \
+       super-repel=0";
+    build_run_case "omits --runs-dir when empty" ~runs_dir:""
+      {|{"console":"console-a","program":"frlg.supplies","from":"su-01","to":"su-01","options":{"retro-mail":"20","super-repel":"0"}}|}
+      "gamepilot run frlg.supplies --backend switch --capture 0 --serial \
+       /dev/cu.usbserial-1 --from su-01 --to su-01 --mode testing --watch \
+       --options retro-mail=20 --options super-repel=0";
+    build_run_case "rejects invalid option value"
+      {|{"console":"console-a","program":"frlg.supplies","options":{"retro-mail":"9999"}}|}
+      "build error: --options retro-mail=9999: retro-mail is 0 to 999";
+  ]
+
+let test_external_runs _ =
+  let lines =
+    [
+      "56269 /path/gamepilot_daemon --hub --watch-port 47901";
+      "80610 /path/gamepilot_daemon --backend switch --serial \
+       /dev/cu.usbserial-1 --checkpoint bdsp.underground --registry /tmp/watch";
+    ]
+  in
+  let runs = External_runs.parse_ps_lines lines in
+  assert_that
+    (External_runs.match_console runs sample_console)
+    (is_some_and
+       (all_of
+          [
+            field (fun (r : External_runs.t) -> r.pid) (equal_to 80610);
+            field
+              (fun (r : External_runs.t) -> r.program)
+              (equal_to "bdsp.underground");
+            field
+              (fun (r : External_runs.t) -> r.registry)
+              (equal_to (Some "/tmp/watch"));
+          ]))
+
+let test_router_roundtrip _ =
+  assert_that
+    (router_console_roundtrip ())
+    (equal_to ~msg:"status codes, and the console listed after its upsert"
+       ([ 200; 200; 200; 200; 200 ], true))
+
+let test_router_error_codes _ =
+  assert_that (router_error_codes ()) (equal_to [ 400; 404; 404; 404 ])
 
 let () =
-  check_parse_tsv ();
-  check_run_history_merge ();
-  check_run_history_series ();
-  Table_test.run "ui_api"
-    [
-      case "programs_json includes frlg.supplies" programs_has_supplies "true";
-      case "build_run_argv default mode uses --mode testing for checkpoints"
-        (build_run
-           {|{"console":"console-a","program":"frlg.supplies","from":"su-01","to":"su-01","mode":"default","options":{"retro-mail":"20","super-repel":"0"}}|})
-        "gamepilot run frlg.supplies --backend switch --capture 0 --serial \
-         /dev/cu.usbserial-1 --from su-01 --to su-01 --mode testing --watch \
-         --options retro-mail=20 --options super-repel=0";
-      case "build_run_argv explicit verification mode passes --mode"
-        (build_run
-           {|{"console":"console-a","program":"frlg.supplies","from":"su-01","to":"su-01","mode":"verification","options":{"retro-mail":"20","super-repel":"0"}}|})
-        "gamepilot run frlg.supplies --backend switch --capture 0 --serial \
-         /dev/cu.usbserial-1 --from su-01 --to su-01 --mode verification \
-         --watch --options retro-mail=20 --options super-repel=0";
-      case "build_run_argv for preflight omits --watch"
-        (build_run
-           {|{"console":"console-a","program":"frlg.supplies","from":"su-01","preflight":true}|})
-        "gamepilot run frlg.supplies --backend switch --capture 0 --serial \
-         /dev/cu.usbserial-1 --preflight --from su-01 --options retro-mail=100 \
-         --options super-repel=5";
-      case "build_run_argv includes console watch_port when configured"
-        (build_run
-           ~console:{ sample_console with watch_port = Some 47910 }
-           {|{"console":"console-a","program":"frlg.supplies","from":"su-01","to":"su-01","options":{"retro-mail":"20","super-repel":"0"}}|})
-        "gamepilot run frlg.supplies --backend switch --capture 0 --serial \
-         /dev/cu.usbserial-1 --from su-01 --to su-01 --mode testing --watch \
-         --watch-port 47910 --options retro-mail=20 --options super-repel=0";
-      case "build_run_argv includes --runs-dir when configured"
-        (build_run ~runs_dir:"/var/lib/gamepilot/runs"
-           {|{"console":"console-a","program":"frlg.supplies","from":"su-01","to":"su-01","options":{"retro-mail":"20","super-repel":"0"}}|})
-        "gamepilot run frlg.supplies --backend switch --capture 0 --serial \
-         /dev/cu.usbserial-1 --from su-01 --to su-01 --mode testing --watch \
-         --runs-dir /var/lib/gamepilot/runs --options retro-mail=20 --options \
-         super-repel=0";
-      case "build_run_argv omits --runs-dir when empty"
-        (build_run ~runs_dir:""
-           {|{"console":"console-a","program":"frlg.supplies","from":"su-01","to":"su-01","options":{"retro-mail":"20","super-repel":"0"}}|})
-        "gamepilot run frlg.supplies --backend switch --capture 0 --serial \
-         /dev/cu.usbserial-1 --from su-01 --to su-01 --mode testing --watch \
-         --options retro-mail=20 --options super-repel=0";
-      case "build_run_argv rejects invalid option value"
-        (build_run
-           {|{"console":"console-a","program":"frlg.supplies","options":{"retro-mail":"9999"}}|})
-        "build error: --options retro-mail=9999: retro-mail is 0 to 999";
-      case "external_runs parses daemon line and skips hub"
-        (fun () ->
-          let lines =
-            [
-              "56269 /path/gamepilot_daemon --hub --watch-port 47901";
-              "80610 /path/gamepilot_daemon --backend switch --serial \
-               /dev/cu.usbserial-1 --checkpoint bdsp.underground --registry \
-               /tmp/watch";
-            ]
-          in
-          let runs = External_runs.parse_ps_lines lines in
-          match External_runs.match_console runs sample_console with
-          | Some r ->
-              Printf.sprintf "%d:%s:%s" r.pid r.program
-                (Option.value r.registry ~default:"")
-          | None -> "none")
-        "80610:bdsp.underground:/tmp/watch";
-      case "http_router serves HTML/CSS/JS and console upsert roundtrip"
-        router_console_roundtrip "200:200:200:200:200:true";
-      case "http_router returns expected 400/404 status codes"
-        router_error_codes "400:404:404:404";
-    ]
+  run_test_tt_main
+    ("ui_api"
+    >::: [
+           "run_history parse_tsv" >:: test_parse_tsv;
+           "run_history merge" >:: test_run_history_merge;
+           "run_history series" >:: test_run_history_series;
+           "programs_json includes frlg.supplies" >:: test_programs_json;
+           "build_run_argv" >::: build_run_cases;
+           "external_runs parses daemon line and skips hub"
+           >:: test_external_runs;
+           "http_router serves HTML/CSS/JS and console upsert roundtrip"
+           >:: test_router_roundtrip;
+           "http_router returns expected 400/404 status codes"
+           >:: test_router_error_codes;
+         ])
