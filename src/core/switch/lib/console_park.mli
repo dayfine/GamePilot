@@ -12,7 +12,9 @@
     press, until one does. A launch ends at the first picture that is not black
     ({!Home_screen.black}: a game's fade to black between screens counts as
     black too, so it is never taken for the game); the runner's soft reset takes
-    the game to its last save from there. *)
+    the game to its last save from there. The capture card's no-signal colour
+    bars ({!No_signal}) are neither HOME nor the game: on them {!park} and
+    {!resume} press nothing and fail with {!No_signal.message}. *)
 
 type resumed =
   | Already_in_game  (** HOME was not on screen: nothing pressed *)

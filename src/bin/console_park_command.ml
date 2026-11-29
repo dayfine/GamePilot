@@ -24,21 +24,22 @@ let usage =
 
 let log line = print_endline line
 
+(* Each step logs how it ended and returns its error. *)
 let park ~tile ~picture =
   match P.park ~log ~picture tile with
-  | Ok () -> true
+  | Ok () -> Ok ()
   | Error e ->
       log ("[Park] failed: " ^ e);
-      false
+      Error e
 
 let resume ~tile ~picture =
   match P.resume ~log ~picture tile with
   | Ok r ->
       log ("[Resume] " ^ P.resumed_to_string r);
-      true
+      Ok ()
   | Error e ->
       log ("[Resume] failed: " ^ e);
-      false
+      Error e
 
 (* Switch.Game_entry's steps, the game's tile colour for the HOME
    reader. *)
@@ -46,10 +47,10 @@ let entry_step name result =
   match result with
   | Ok () ->
       log ("[" ^ name ^ "] done");
-      true
+      Ok ()
   | Error e ->
       log ("[" ^ name ^ "] failed: " ^ e);
-      false
+      Error e
 
 let close_game ~tile ~picture =
   entry_step "Close game" (Switch.Game_entry.close_game ~log ~picture tile)
@@ -68,7 +69,8 @@ let delete_save_confirm ~picture =
   entry_step "Delete save, confirm" (Switch.Delete_save.confirm ~log ~picture)
 
 (* Park, resume, close, start or delete a save in the effect context, over the
-   game picture the daemon's hello reports; whether it ended where asked. *)
+   game picture the daemon's hello reports; its error when it did not end where
+   asked. *)
 let act ~tile which (backend : Wire.backend) =
   let picture = backend.viewport in
   match which with
@@ -88,27 +90,31 @@ let name = function
   | `Delete_save_confirm -> "delete-save-confirm"
 
 let owner which = "console:" ^ name which
+let exit_code = function Ok () -> 0 | Error _ -> 1
 
 (* The step on the daemon at [port] for the game's tile. *)
 let on_tile ~port ~owner:o which tile =
   match
     Live.run_with_backend ~port ~client ~lease:(o, None) (act ~tile which)
   with
-  | true -> 0
-  | false -> 1
+  | result -> result
   | exception Unix.Unix_error (e, _, _) ->
-      log ("no daemon: " ^ Unix.error_message e);
-      1
+      let e = "no daemon: " ^ Unix.error_message e in
+      log e;
+      Error e
 
 (* The step for the lab console's game (Program_registry.lab_game_of_env). *)
-let on_port ~port ~owner which =
+let on_port_result ~port ~owner which =
   match Program_registry.lab_game_of_env () with
   | Error e ->
       log ("[Console] " ^ e);
-      1
+      Error e
   | Ok (_, home) -> on_tile ~port ~owner which home.home_tile
 
-(* A daemon of its own on the board and the card for the step. *)
+let on_port ~port ~owner which = exit_code (on_port_result ~port ~owner which)
+
+(* A daemon of its own on the board and the card for the step; the step's
+   error. *)
 let with_daemon ~daemon ~serial ~frames ~log_dir which =
   let name = name which in
   let file ext = Filename.concat log_dir ("gamepilot-" ^ name ^ ext) in
@@ -120,11 +126,11 @@ let with_daemon ~daemon ~serial ~frames ~log_dir which =
   with
   | Error e ->
       log ("[Console] no daemon: " ^ e);
-      1
+      Error ("no daemon: " ^ e)
   | Ok d ->
       Fun.protect
         ~finally:(fun () -> Daemon_process.stop d)
-        (fun () -> on_port ~port:d.port ~owner:(owner which) which)
+        (fun () -> on_port_result ~port:d.port ~owner:(owner which) which)
 
 type flags = {
   console : string option;
@@ -171,9 +177,9 @@ let run_park_or_resume which f =
         ~checkpoint:(name which) (fun d ->
           on_port ~port:d.port ~owner:(owner which) which)
   | _, Some frames ->
-      Ok
-        (with_daemon ~daemon:f.session.daemon ~serial:f.serial ~frames
-           ~log_dir:f.session.log_dir which)
+      with_daemon ~daemon:f.session.daemon ~serial:f.serial ~frames
+        ~log_dir:f.session.log_dir which
+      |> exit_code |> Result.ok
   | None, None ->
       Error "--console ID, --capture DEVICE, or --replay VIDEO is required"
 
@@ -213,8 +219,7 @@ let run_step ~port ~owner ~name step =
     entry_step name (step ~log:watched_log ~picture:backend.viewport)
   in
   match Live.run_with_backend ~port ~client ~lease:(owner, None) act with
-  | true -> 0
-  | false -> 1
+  | result -> exit_code result
   | exception Unix.Unix_error (e, _, _) ->
       log ("no daemon: " ^ Unix.error_message e);
       1

@@ -16,6 +16,14 @@
  (copy fixtures/delete_save.probes.jsonl delete_save.probes.jsonl))
 
 (rule
+ (copy fixtures/no_signal.probes.jsonl no_signal.probes.jsonl))
+
+(rule
+ (copy
+  fixtures/no_signal.shifted.probes.jsonl
+  no_signal.shifted.probes.jsonl))
+
+(rule
  (copy fixtures/code_keyboard.probes.jsonl code_keyboard.probes.jsonl))
 
 (rule
@@ -40,7 +48,8 @@
   test_delete_save
   test_code_keyboard
   test_keyboard_typing
-  test_home_title)
+  test_home_title
+  test_no_signal)
  (modules
   test_home_screen
   test_console_park
@@ -53,6 +62,7 @@
   test_code_keyboard
   test_keyboard_typing
   test_home_title
+  test_no_signal
   fire_red
   scripted_home)
  (deps
@@ -61,7 +71,9 @@
   delete_save.probes.jsonl
   delete_save.shifted.probes.jsonl
   code_keyboard.probes.jsonl
-  code_keyboard.shifted.probes.jsonl)
+  code_keyboard.shifted.probes.jsonl
+  no_signal.probes.jsonl
+  no_signal.shifted.probes.jsonl)
  (libraries
   ounit2
   matchers
