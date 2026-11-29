@@ -10,6 +10,8 @@ type action =
 
 type turn_effect =
   | Foe_hp of int
+  | Rest
+  | Aqua_ring
   | Sleep
   | Wake
   | Player_hp of int
@@ -39,6 +41,7 @@ type t = {
   moves : int array;
   mutable foe_hp : int;
   mutable sleeping : bool;
+  mutable aqua_ring : bool;
   mutable ball : int;
   mutable fade_started : float;
   mutable now : float;
@@ -47,14 +50,23 @@ type t = {
 
 let active state = state.party.(0)
 
-let open_battle ~row turns =
+(* 160 HP gives Aqua Ring an exact 10 HP tick. The HUD fixture still
+   provides the ten HP samples that the real reader consumes. *)
+let max_foe_hp = 160
+let hp_samples = 10
+
+let open_battle ?(lead = 1) ~row turns =
+  let party = Array.init 6 (fun i -> i + 1) in
+  party.(0) <- lead;
+  party.(lead - 1) <- 1;
   {
     screen = Battle row;
-    party = Array.init 6 (fun i -> i + 1);
+    party;
     hp = Array.make 6 10;
     moves = Array.make 6 1;
-    foe_hp = 10;
+    foe_hp = max_foe_hp;
     sleeping = false;
+    aqua_ring = false;
     ball = 0;
     fade_started = 0.;
     now = 0.;
@@ -70,6 +82,10 @@ let describe = function
 
 let apply state = function
   | Foe_hp hp -> state.foe_hp <- hp
+  | Rest ->
+      state.foe_hp <- max_foe_hp;
+      state.sleeping <- true
+  | Aqua_ring -> state.aqua_ring <- true
   | Sleep -> state.sleeping <- true
   | Wake -> state.sleeping <- false
   | Player_hp hp -> state.hp.(active state - 1) <- hp
@@ -80,12 +96,20 @@ let apply state = function
       state.fade_started <- state.now;
       state.screen <- Fade
 
+let end_of_turn state action =
+  match (action, state.screen) with
+  | Send_in _, _ | _, Fade -> ()
+  | _ when state.aqua_ring ->
+      state.foe_hp <- min max_foe_hp (state.foe_hp + (max_foe_hp / 16))
+  | _ -> ()
+
 let finish_turn state action next =
   match state.turns with
   | (expected, effects) :: turns when expected = action ->
       state.turns <- turns;
       state.screen <- next;
-      List.iter (apply state) effects
+      List.iter (apply state) effects;
+      end_of_turn state action
   | (expected, _) :: _ ->
       failwith
         (Printf.sprintf "expected %s, got %s" (describe expected)
@@ -150,7 +174,7 @@ let color (r, g, b) (sr, sg, sb) =
     { mean = { Wire.r; g; b }; stddev = { Wire.r = sr; g = sg; b = sb } }
 
 let hp prefix filled =
-  List.init 10 (fun index ->
+  List.init hp_samples (fun index ->
       let rgb = if index < filled then (50., 210., 70.) else (35., 35., 38.) in
       (prefix ^ string_of_int index, color rgb (4., 4., 4.)))
 
@@ -175,7 +199,8 @@ let action_menu state row =
     ("bdsp_battle_menu_run", color (76., 144., 180.) (20., 20., 20.));
     ("bdsp_foe_slp", sleep);
   ]
-  @ hp "bdsp_foe_hp_" state.foe_hp
+  @ hp "bdsp_foe_hp_"
+      (((state.foe_hp * hp_samples) + max_foe_hp - 1) / max_foe_hp)
   @ hp "bdsp_ply_hp_" state.hp.(active state - 1)
   @ cursor
 
