@@ -34,12 +34,21 @@ let checked given =
   | Error e -> assert_failure ("check refused: " ^ e)
 
 let item value presence = [ { key = "item"; value; presence; doc = "" } ]
-let is_pair k v = is_ok_and_holds (equal_to ~msg:"the pair" (k, v))
-let is_refused e = is_error_and_holds (equal_to ~msg:"the error" e)
+let quoted = Printf.sprintf "%S"
+
+let is_pair k v =
+  is_ok_and_holds
+    (equal_to ~printer:[%show: string * string] ~msg:"the pair" (k, v))
+
+let is_refused e =
+  is_error_and_holds (equal_to ~printer:quoted ~msg:"the error" e)
 
 (* Checked and accepted: the run's options, in declaration order. *)
 let gives expected =
-  is_ok_and_holds (field pairs (equal_to ~msg:"the run's options" expected))
+  is_ok_and_holds
+    (field pairs
+       (equal_to ~printer:[%show: (string * string) list]
+          ~msg:"the run's options" expected))
 
 let () =
   run_test_tt_main
@@ -118,33 +127,36 @@ let () =
            ( "to_text: given, default and optional" >:: fun _ ->
              assert_that
                (to_text (checked [ "item=master-ball"; "note=x" ]))
-               (equal_to ~msg:"the text" "item=master-ball withdraw=1 note=x")
-           );
+               (equal_to ~printer:quoted ~msg:"the text"
+                  "item=master-ball withdraw=1 note=x") );
            ( "to_text: none" >:: fun _ ->
              assert_that
                (Result.map to_text (check ~decls:[] []))
-               (is_ok_and_holds (equal_to ~msg:"the text" "")) );
+               (is_ok_and_holds (equal_to ~printer:quoted ~msg:"the text" ""))
+           );
            ( "find" >:: fun _ ->
              assert_that
                (find (checked [ "item=master-ball" ]) "item")
-               (is_some_and (equal_to ~msg:"the value" "master-ball")) );
+               (is_some_and
+                  (equal_to ~printer:quoted ~msg:"the value" "master-ball")) );
            ( "find an optional key not given" >:: fun _ ->
              assert_that (find (checked [ "item=master-ball" ]) "note") is_none
            );
            ( "int" >:: fun _ ->
              assert_that
                (int (checked [ "item=master-ball"; "withdraw=50" ]) "withdraw")
-               (is_some_and (equal_to ~msg:"the number" 50)) );
+               (is_some_and
+                  (equal_to ~printer:string_of_int ~msg:"the number" 50)) );
            ( "describe a required key" >:: fun _ ->
              assert_that
                (describe (List.hd ace))
-               (equal_to ~msg:"the line"
+               (equal_to ~printer:quoted ~msg:"the line"
                   "item=master-ball | luxury-ball (required): the item to make")
            );
            ( "describe a default" >:: fun _ ->
              assert_that
                (describe (List.nth ace 1))
-               (equal_to ~msg:"the line"
+               (equal_to ~printer:quoted ~msg:"the line"
                   "withdraw=1 to 999 (default 1): how many go to the bag") );
            ( "a sound declaration" >:: fun _ ->
              assert_that (check_declaration ace) is_ok );

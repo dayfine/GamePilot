@@ -2,6 +2,7 @@
  (name plza_autostory_series)
  (public_name gamepilot.plza_autostory_series)
  (libraries
+  gamepilot.run_flags
   gamepilot.effects
   gamepilot.switch
   gamepilot.engine_run

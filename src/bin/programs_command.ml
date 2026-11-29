@@ -28,7 +28,11 @@ let plan_lines ~needs path dir =
   ]
 
 let checkpoint_lines (p : R.t) =
-  match Option.map (fun path -> (path, R.locate path)) p.checkpoints with
+  match
+    Option.map
+      (fun path -> (path, Repo_io.Repo_files.locate path))
+      p.checkpoints
+  with
   | None -> [ "checkpoints: none" ]
   | Some (path, None) -> [ "checkpoints: " ^ path ^ " (not found from here)" ]
   | Some (path, Some dir) ->

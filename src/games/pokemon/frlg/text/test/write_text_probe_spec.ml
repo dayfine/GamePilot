@@ -11,7 +11,7 @@
 open Frlg_text
 
 let required path =
-  match Data_files.locate path with
+  match Repo_io.Repo_files.locate path with
   | Some p -> p
   | None -> failwith ("not found from here: " ^ path)
 

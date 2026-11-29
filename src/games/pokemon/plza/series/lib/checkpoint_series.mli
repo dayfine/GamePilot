@@ -89,9 +89,9 @@ val run_series :
   options:Run_options.t ->
   viewport:(string option, string) result ->
   string ->
-  string list ->
+  unit Run_flags.flags ->
   (int, string) result
-(** [run_series program ~program_fields ~options ~viewport plan_dir args]: the
+(** [run_series program ~program_fields ~options ~viewport plan_dir flags]: the
     checkpoints --from to --to of the plan folder, in order, each run until the
     policy decides; every plan loaded, then checked ([program.check_plans]),
     then given its end place ([program.with_end_place]), before the console
@@ -100,5 +100,6 @@ val run_series :
     says [reload_when_chained]; every later run first reloads. [program_fields]
     is run.json's program fields, [options] the program's options, checked
     (Program_registry.check_options), for run.json, [viewport] the Switch
-    daemons' (the registry's check of --viewport). [Ok 0] when every one passed,
-    [Ok 1] when one stopped; the Switch only, testing ({!Run_flags}). *)
+    daemons' (the registry's check of --viewport). [flags] are gamepilot run's,
+    parsed once by the caller. [Ok 0] when every one passed, [Ok 1] when one
+    stopped; the Switch only, testing ({!Run_flags}). *)

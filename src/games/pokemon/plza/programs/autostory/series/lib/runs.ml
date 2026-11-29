@@ -115,8 +115,8 @@ let story new_game starter : Series.program =
         ~starter:(Option.value starter ~default:Plza_story.Starter.default);
   }
 
-let run_series ~program ~options ~viewport plan_dir args =
+let run_series ~program ~options ~viewport plan_dir flags =
   let* new_game = Story.New_game_options.of_run_options options in
   let* starter = Story.Starter_option.of_run_options options in
   Series.run_series (story new_game starter) ~program_fields:program ~options
-    ~viewport plan_dir args
+    ~viewport plan_dir flags
