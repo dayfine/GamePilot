@@ -24,16 +24,18 @@
  (name test_close_game_action)
  (flags
   (:standard -open Live_run))
- (libraries gamepilot.table_test gamepilot.live_run))
+ (libraries ounit2 matchers gamepilot.live_run))
 
 (test
  (name test_series_daemons_format)
  (flags
   (:standard -open Live_run))
- (libraries gamepilot.table_test gamepilot.live_run gamepilot.run_record))
+ (libraries ounit2 matchers gamepilot.live_run gamepilot.run_record)
+ (preprocess
+  (pps ppx_test_matcher)))
 
 (test
  (name test_switch_series)
  (flags
   (:standard -open Live_run))
- (libraries gamepilot.table_test gamepilot.live_run gamepilot.run_record))
+ (libraries ounit2 matchers gamepilot.live_run gamepilot.run_record))

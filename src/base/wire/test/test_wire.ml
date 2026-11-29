@@ -1,6 +1,9 @@
 (* Decodes and re-encodes every golden file in protocol/v1; the result must be
    the same JSON value (number spelling and key order aside). *)
 
+open OUnit2
+open Matchers
+
 (* protocol/ sits outside the dune project, so find it from the build dir. *)
 let protocol_dir () =
   let rec up dir =
@@ -8,7 +11,8 @@ let protocol_dir () =
     if Sys.file_exists candidate && Sys.is_directory candidate then candidate
     else
       let parent = Filename.dirname dir in
-      if parent = dir then failwith "protocol/v1 not found above the test dir"
+      if parent = dir then
+        assert_failure "protocol/v1 not found above the test dir"
       else up parent
   in
   up (Sys.getcwd ())
@@ -72,6 +76,26 @@ let methods_by_id dir files =
       | _ | (exception Wire.Decode_error _) -> None)
     files
 
+(* [text] does not decode: [Wire.Decode_error] names what is wrong. *)
+let is_rejected ~msg text =
+  match Wire.message_of_string text with
+  | _ -> assert_failure (msg ^ ": " ^ text)
+  | exception Wire.Decode_error _ -> ()
+
+let golden_message dir file = Wire.message_of_json (read_golden dir file)
+
+(* The probes of a subscribe request, none for any other message. *)
+let subscribed = function
+  | Wire.Request { call = Wire.Subscribe probes; _ } -> Some probes
+  | _ -> None
+
+(* The probe results of a frame notification, none for any other message. *)
+let frame_probes = function
+  | Wire.Notification (Wire.Frame { frame = { probes; _ }; _ }) -> Some probes
+  | _ -> None
+
+let probe id result = pair (equal_to ~msg:"probe id" id) result
+
 let check_file dir methods file =
   let golden = read_golden dir file in
   let reencoded =
@@ -79,183 +103,223 @@ let check_file dir methods file =
       Wire.(json_of_log_line (log_line_of_json golden))
     else Wire.(json_of_message (message_of_json golden))
   in
-  if not (json_equal golden reencoded) then
-    failwith
-      (Printf.sprintf "%s: re-encoded differs:\n  golden %s\n  ours   %s" file
-         (Yojson.Safe.to_string golden)
-         (Yojson.Safe.to_string reencoded));
-  (match Wire.message_of_json golden with
-  | Wire.Response { id; outcome = Ok result } -> (
+  assert_that reencoded
+    (equal_to ~cmp:json_equal
+       ~msg:
+         (Printf.sprintf "%s: re-encoded differs:\n  golden %s\n  ours   %s"
+            file
+            (Yojson.Safe.to_string golden)
+            (Yojson.Safe.to_string reencoded))
+       golden);
+  match Wire.message_of_json golden with
+  | Wire.Response { id; outcome = Ok result } ->
       let m =
         match List.assoc_opt id methods with
         | Some m -> m
-        | None -> failwith (Printf.sprintf "%s: no request with id %d" file id)
+        | None ->
+            assert_failure (Printf.sprintf "%s: no request with id %d" file id)
       in
-      match List.assoc_opt m result_round_trips with
-      | None -> failwith (file ^ ": no typed result codec for " ^ m)
-      | Some round_trip ->
-          if not (json_equal result (round_trip result)) then
-            failwith (file ^ ": typed result does not round-trip"))
-  | _ | (exception Wire.Decode_error _) -> ());
-  Printf.printf "ok %s\n" file
+      let round_trip =
+        match List.assoc_opt m result_round_trips with
+        | Some round_trip -> round_trip
+        | None -> assert_failure (file ^ ": no typed result codec for " ^ m)
+      in
+      assert_that (round_trip result)
+        (equal_to ~cmp:json_equal
+           ~msg:(file ^ ": typed result does not round-trip")
+           result)
+  | _ | (exception Wire.Decode_error _) -> ()
+
+let test_golden_files dir =
+  let files =
+    Sys.readdir dir |> Array.to_list
+    |> List.filter (fun f -> Filename.check_suffix f ".json")
+    |> List.sort compare
+  in
+  let methods = methods_by_id dir files in
+  ( "at least 20 golden files" >:: fun _ ->
+    assert_that (List.length files) (ge (module Int_ord) 20) )
+  :: List.map (fun file -> file >:: fun _ -> check_file dir methods file) files
+
+(* Bad input names the field instead of crashing. *)
+let test_bad_frame _ =
+  is_rejected ~msg:"bad frame decoded"
+    {|{"jsonrpc":"2.0","method":"frame","params":{"seq":"x"}}|}
+
+let frame_with result =
+  Printf.sprintf
+    {|{"jsonrpc":"2.0","method":"frame","params":{"seq":1,"load":0,"t_ms":0,"probes":{"p":%s}}}|}
+    result
+
+(* Probe results are decoded by kind: another kind with the same fields is
+   not color stats, and a result without a kind is an error. *)
+let test_other_kind _ =
+  assert_that
+    (Wire.message_of_string
+       (frame_with {|{"kind":"core.other@1","mean":[1,2,3],"stddev":[1,2,3]}|}))
+    (matching ~msg:"other kind decoded as something else" frame_probes
+       (elements_are
+          [
+            probe "p"
+              (matching ~msg:"other kind decoded as color stats"
+                 (function Wire.Other _ -> Some () | _ -> None)
+                 __);
+          ]))
+
+let test_no_kind _ =
+  is_rejected ~msg:"probe result without kind decoded"
+    (frame_with {|{"mean":[1,2,3],"stddev":[1,2,3]}|})
+
+let golden_hash dir =
+  Wire.upload_template_result_of_json
+    (Yojson.Safe.Util.member "result"
+       (read_golden dir "16-upload_template.response.json"))
 
 (* The golden upload carries the 3x2 PNG's bytes, and its spec names the hash
    the golden response returned. *)
-let check_template_upload dir =
-  (match
-     Wire.message_of_json (read_golden dir "15-upload_template.request.json")
-   with
-  | Wire.Request { call = Wire.Upload_template { png }; _ } ->
-      if String.sub png 1 3 <> "PNG" then failwith "FAILED upload is not a PNG"
-  | _ -> failwith "FAILED upload request decoded as something else");
-  let hash =
-    Wire.upload_template_result_of_json
-      (Yojson.Safe.Util.member "result"
-         (read_golden dir "16-upload_template.response.json"))
-  in
-  (match
-     Wire.message_of_json
-       (read_golden dir "17-subscribe.template_match.request.json")
-   with
-  | Wire.Request { call = Wire.Subscribe [ cursor; word ]; _ } ->
-      let box = { Wire.x = 0.5; y = 0.0; w = 0.5; h = 0.25 } in
-      if
-        cursor
-        <> Wire.template_match_probe ~id:"cursor" ~box ~delivery:Latest
-             ~template:hash ()
-      then failwith "FAILED template subscribe differs from the constructor";
-      let box = { Wire.x = 0.38333; y = 0.1625; w = 0.425; h = 0.1 } in
-      let ink = { Wire.min = (0, 0, 0); max = (144, 144, 255) } in
-      if
-        word
-        <> Wire.template_match_probe ~ink ~id:"bag.1/TM CASE" ~box
-             ~delivery:Latest ~template:hash ()
-      then failwith "FAILED ink subscribe differs from the constructor"
-  | _ -> failwith "FAILED template subscribe decoded as something else");
-  (match
-     Wire.message_of_json
-       (read_golden dir "55-subscribe.skip_seams.request.json")
-   with
-  | Wire.Request { call = Wire.Subscribe [ title ]; _ } ->
-      let box = { Wire.x = 0.558333; y = 0.125; w = 0.2; h = 0.1 } in
-      let ink = { Wire.min = (0, 0, 0); max = (90, 90, 90) } in
-      if
-        title
-        <> Wire.template_match_probe ~ink ~skip_seams:true
-             ~id:"pc_box_title/BOX1" ~box ~delivery:Latest ~template:hash ()
-      then failwith "FAILED skip_seams subscribe differs from the constructor"
-  | _ -> failwith "FAILED skip_seams subscribe decoded as something else");
+let test_template_upload dir _ =
+  assert_that
+    (golden_message dir "15-upload_template.request.json")
+    (matching ~msg:"upload request decoded as something else"
+       (function
+         | Wire.Request { call = Wire.Upload_template { png }; _ } -> Some png
+         | _ -> None)
+       (field
+          (fun png -> String.sub png 1 3)
+          (equal_to ~msg:"upload is not a PNG" "PNG")));
+  let hash = golden_hash dir in
+  let box = { Wire.x = 0.5; y = 0.0; w = 0.5; h = 0.25 } in
+  let word_box = { Wire.x = 0.38333; y = 0.1625; w = 0.425; h = 0.1 } in
+  let ink = { Wire.min = (0, 0, 0); max = (144, 144, 255) } in
+  assert_that
+    (golden_message dir "17-subscribe.template_match.request.json")
+    (matching ~msg:"template subscribe decoded as something else" subscribed
+       (elements_are
+          [
+            equal_to ~msg:"template subscribe differs from the constructor"
+              (Wire.template_match_probe ~id:"cursor" ~box ~delivery:Latest
+                 ~template:hash ());
+            equal_to ~msg:"ink subscribe differs from the constructor"
+              (Wire.template_match_probe ~ink ~id:"bag.1/TM CASE" ~box:word_box
+                 ~delivery:Latest ~template:hash ());
+          ]));
+  let box = { Wire.x = 0.558333; y = 0.125; w = 0.2; h = 0.1 } in
+  let ink = { Wire.min = (0, 0, 0); max = (90, 90, 90) } in
+  assert_that
+    (golden_message dir "55-subscribe.skip_seams.request.json")
+    (matching ~msg:"skip_seams subscribe decoded as something else" subscribed
+       (elements_are
+          [
+            equal_to ~msg:"skip_seams subscribe differs from the constructor"
+              (Wire.template_match_probe ~ink ~skip_seams:true
+                 ~id:"pc_box_title/BOX1" ~box ~delivery:Latest ~template:hash ());
+          ]));
   (* Wrong length, '=' inside, padding before the end, a char outside the
      alphabet. *)
   List.iter
     (fun text ->
-      match
-        Wire.message_of_string
-          (Printf.sprintf
-             {|{"jsonrpc":"2.0","id":1,"method":"probe.upload_template","params":{"png":%S}}|}
-             text)
-      with
-      | _ -> failwith ("FAILED bad base64 decoded: " ^ text)
-      | exception Wire.Decode_error _ -> ())
-    [ "TWF"; "TW=u"; "TQ==TWFu"; "T!Fu" ];
-  print_endline "ok template upload"
+      is_rejected ~msg:"bad base64 decoded"
+        (Printf.sprintf
+           {|{"jsonrpc":"2.0","id":1,"method":"probe.upload_template","params":{"png":%S}}|}
+           text))
+    [ "TWF"; "TW=u"; "TQ==TWFu"; "T!Fu" ]
 
-let check_probe_constructors () =
+let test_probe_constructors _ =
   let box = { Wire.x = 0.; y = 0.; w = 1.; h = 1. } in
   let spec = Wire.color_stats_probe ~id:"p" ~box ~delivery:Every in
-  if spec.kind <> "core.color_stats@1" || spec.template <> None then
-    failwith "FAILED color stats constructor";
+  assert_that spec.kind (equal_to ~msg:"color stats kind" "core.color_stats@1");
+  assert_that spec.template is_none;
   (* Bytes of every value survive base64, whatever the padding. *)
   List.iter
     (fun png ->
       let call = Wire.Upload_template { png } in
-      match
-        Wire.message_of_string
-          (Wire.string_of_message (Wire.Request { id = 1; call }))
-      with
-      | Wire.Request { call = c; _ } when c = call -> ()
-      | _ -> failwith "FAILED upload round trip")
-    [ ""; "\x00"; "\xff\xfe"; "PNG"; "\x89PNG\r\n" ];
-  print_endline "ok probe constructors and upload round trip"
+      assert_that
+        (Wire.message_of_string
+           (Wire.string_of_message (Wire.Request { id = 1; call })))
+        (matching ~msg:"upload round trip is not a request"
+           (function Wire.Request { call; _ } -> Some call | _ -> None)
+           (equal_to ~msg:"upload round trip" call)))
+    [ ""; "\x00"; "\xff\xfe"; "PNG"; "\x89PNG\r\n" ]
 
 (* The golden color count subscribe is what the constructor builds; in its
    frame the line without red pixels has no mean and the other one has. A
    range needs both ends. *)
-let check_color_count dir =
-  (match
-     Wire.message_of_json
-       (read_golden dir "19-subscribe.color_count.request.json")
-   with
-  | Wire.Request { call = Wire.Subscribe [ first; _ ]; _ } ->
-      let box = { Wire.x = 0.0625; y = 0.75; w = 0.875; h = 0.09375 } in
-      if
-        first
-        <> Wire.color_count_probe ~id:"arrow_line1" ~box ~delivery:Every
-             ~min:(160, 0, 0) ~max:(255, 120, 120)
-      then failwith "FAILED color count subscribe differs from the constructor"
-  | _ -> failwith "FAILED color count subscribe decoded as something else");
-  (match
-     Wire.message_of_json
-       (read_golden dir "20-frame.color_count.notification.json")
-   with
-  | Wire.Notification
-      (Wire.Frame
-         {
-           frame =
-             {
-               probes =
-                 [
-                   ("arrow_line1", Wire.Color_count { mean = None; _ });
-                   ( "arrow_line2",
-                     Wire.Color_count { mean = Some { r = 224.; _ }; _ } );
-                 ];
-               _;
-             };
-           _;
-         }) ->
-      ()
-  | _ -> failwith "FAILED color count frame decoded wrong");
-  (match
-     Wire.message_of_string
-       {|{"jsonrpc":"2.0","id":1,"method":"subscribe","params":{"probes":[{"id":"p","kind":"core.color_count@1","box":{"x":0,"y":0,"w":1,"h":1},"delivery":"every","min":[0,0,0]}]}}|}
-   with
-  | _ -> failwith "FAILED color count without max decoded"
-  | exception Wire.Decode_error _ -> ());
-  print_endline "ok color count"
+let test_color_count dir _ =
+  let box = { Wire.x = 0.0625; y = 0.75; w = 0.875; h = 0.09375 } in
+  assert_that
+    (golden_message dir "19-subscribe.color_count.request.json")
+    (matching ~msg:"color count subscribe decoded as something else"
+       (fun m ->
+         match subscribed m with Some [ first; _ ] -> Some first | _ -> None)
+       (equal_to ~msg:"color count subscribe differs from the constructor"
+          (Wire.color_count_probe ~id:"arrow_line1" ~box ~delivery:Every
+             ~min:(160, 0, 0) ~max:(255, 120, 120))));
+  let mean = function Wire.Color_count { mean; _ } -> Some mean | _ -> None in
+  assert_that
+    (golden_message dir "20-frame.color_count.notification.json")
+    (matching ~msg:"color count frame decoded as something else" frame_probes
+       (elements_are
+          [
+            probe "arrow_line1" (matching ~msg:"not a color count" mean is_none);
+            probe "arrow_line2"
+              (matching ~msg:"not a color count" mean
+                 (is_some_and
+                    (field
+                       (fun (c : Wire.rgb) -> c.r)
+                       (equal_to ~msg:"red" 224.))));
+          ]));
+  is_rejected ~msg:"color count without max decoded"
+    {|{"jsonrpc":"2.0","id":1,"method":"subscribe","params":{"probes":[{"id":"p","kind":"core.color_count@1","box":{"x":0,"y":0,"w":1,"h":1},"delivery":"every","min":[0,0,0]}]}}|}
 
 (* probe_images prints one line per image; blank lines (a trailing newline)
    are skipped and each probes map decodes like a frame's. *)
-let check_image_probes () =
+let test_image_probes _ =
   let text =
     {|{"image":"a.png","probes":{"bg":{"kind":"core.color_stats@1","mean":[1,2,3],"stddev":[0,0,0]}}}
 {"image":"b.png","probes":{"cursor":{"kind":"core.template_match@1","score":0.5,"x":0.25,"y":0}}}
 |}
   in
-  (match Wire.image_probes_of_string text with
-  | [
-   ("a.png", [ ("bg", Wire.Color_stats { mean = { r = 1.; _ }; _ }) ]);
-   ("b.png", [ ("cursor", Wire.Template_match { score = 0.5; x = 0.25; _ }) ]);
-  ] ->
-      ()
-  | _ -> failwith "FAILED probe_images lines decoded wrong");
-  (match Wire.image_probes_of_string {|{"probes":{}}|} with
-  | _ -> failwith "FAILED probe_images line without image decoded"
-  | exception Wire.Decode_error _ -> ());
-  print_endline "ok probe_images lines"
+  assert_that
+    (Wire.image_probes_of_string text)
+    (elements_are
+       [
+         pair (equal_to "a.png")
+           (elements_are
+              [
+                probe "bg"
+                  (matching ~msg:"bg is not color stats"
+                     (function
+                       | Wire.Color_stats { mean; _ } -> Some mean.r | _ -> None)
+                     (equal_to ~msg:"bg mean red" 1.));
+              ]);
+         pair (equal_to "b.png")
+           (elements_are
+              [
+                probe "cursor"
+                  (matching ~msg:"cursor is not a template match"
+                     (function
+                       | Wire.Template_match { score; x; _ } -> Some (score, x)
+                       | _ -> None)
+                     (equal_to ~msg:"cursor score and x" (0.5, 0.25)));
+              ]);
+       ]);
+  match Wire.image_probes_of_string {|{"probes":{}}|} with
+  | _ -> assert_failure "probe_images line without image decoded"
+  | exception Wire.Decode_error _ -> ()
 
 (* The golden status has every heartbeat fresh; a capture thread whose last
    frame is older than the limit is the one reported stuck. *)
-let check_daemon_status dir =
+let test_daemon_status dir _ =
   let golden =
-    match Wire.message_of_json (read_golden dir "29-status.response.json") with
+    match golden_message dir "29-status.response.json" with
     | Wire.Response { outcome = Ok result; _ } ->
         Wire.Daemon_status.of_json result
-    | _ -> failwith "29-status.response.json: expected a result"
+    | _ -> assert_failure "29-status.response.json: expected a result"
   in
   let module S = Wire.Daemon_status in
-  if S.stuck golden <> [] then failwith "golden status: nothing should be stuck";
-  if golden.client <> Some "gamepilot-programs/0.1" then
-    failwith "golden status: client";
+  assert_that (S.stuck golden) is_empty;
+  assert_that golden.client
+    (equal_to ~msg:"golden status: client" (Some "gamepilot-programs/0.1"));
   let stalled =
     {
       golden with
@@ -268,104 +332,72 @@ let check_daemon_status dir =
           golden.threads;
     }
   in
-  (match S.stuck stalled with
-  | [ { name = "capture"; _ } ] -> ()
-  | _ -> failwith "stalled capture: expected exactly capture stuck");
-  print_endline "ok daemon status"
+  assert_that (S.stuck stalled)
+    (elements_are
+       [
+         field
+           (fun (th : S.thread) -> th.name)
+           (equal_to ~msg:"stuck" "capture");
+       ])
+
+(* v1.21: template_ncc, gap notification, submit start_at_t_ms. *)
+let test_v1_21 dir _ =
+  let box = { Wire.x = 0.45; y = 0.4; w = 0.08; h = 0.08 } in
+  assert_that
+    (golden_message dir "56-subscribe.template_ncc.request.json")
+    (matching ~msg:"template_ncc subscribe decoded wrong" subscribed
+       (elements_are
+          [
+            equal_to ~msg:"template_ncc subscribe differs from constructor"
+              (Wire.template_ncc_probe ~id:"eye.player" ~box ~delivery:Every
+                 ~template:(golden_hash dir));
+          ]));
+  assert_that
+    (golden_message dir "57-frame.template_ncc.notification.json")
+    (matching ~msg:"template_ncc frame decoded wrong" frame_probes
+       (elements_are
+          [
+            probe "eye.player"
+              (matching ~msg:"not a template_ncc"
+                 (function
+                   | Wire.Template_ncc { score; _ } -> Some score | _ -> None)
+                 (equal_to ~msg:"score" 0.874215));
+          ]));
+  assert_that
+    (golden_message dir "58-gap.notification.json")
+    (matching ~msg:"gap notification decoded wrong"
+       (function Wire.Notification (Wire.Gap gap) -> Some gap | _ -> None)
+       (equal_to ~msg:"gap"
+          {
+            Wire.from_seq = 1002;
+            to_seq = 1004;
+            from_t_ms = 16683.3;
+            to_t_ms = 16750.0;
+          }));
+  assert_that
+    (golden_message dir "59-submit.start_at.request.json")
+    (matching ~msg:"submit start_at_t_ms decoded wrong"
+       (function
+         | Wire.Request { call = Wire.Submit { batch_id; start_at_t_ms; _ }; _ }
+           ->
+             Some (batch_id, start_at_t_ms)
+         | _ -> None)
+       (equal_to ~msg:"batch and start" ("timed1", Some 25000.5)))
 
 let () =
   let dir = protocol_dir () in
-  let files =
-    Sys.readdir dir |> Array.to_list
-    |> List.filter (fun f -> Filename.check_suffix f ".json")
-    |> List.sort compare
-  in
-  if List.length files < 20 then failwith "expected at least 20 golden files";
-  List.iter (check_file dir (methods_by_id dir files)) files;
-  (* Bad input names the field instead of crashing. *)
-  (match
-     Wire.message_of_string
-       {|{"jsonrpc":"2.0","method":"frame","params":{"seq":"x"}}|}
-   with
-  | _ -> failwith "bad frame decoded"
-  | exception Wire.Decode_error e ->
-      Printf.printf "ok bad frame rejected: %s\n" e);
-  (* Probe results are decoded by kind: another kind with the same fields is
-     not color stats, and a result without a kind is an error. *)
-  let frame_with result =
-    Wire.message_of_string
-      (Printf.sprintf
-         {|{"jsonrpc":"2.0","method":"frame","params":{"seq":1,"load":0,"t_ms":0,"probes":{"p":%s}}}|}
-         result)
-  in
-  (match
-     frame_with {|{"kind":"core.other@1","mean":[1,2,3],"stddev":[1,2,3]}|}
-   with
-  | Wire.Notification
-      (Wire.Frame { frame = { probes = [ ("p", Wire.Other _) ]; _ }; _ }) ->
-      print_endline "ok other kind with color stats fields stays Other"
-  | _ -> failwith "FAILED other kind decoded as color stats");
-  (match frame_with {|{"mean":[1,2,3],"stddev":[1,2,3]}|} with
-  | _ -> failwith "FAILED probe result without kind decoded"
-  | exception Wire.Decode_error e ->
-      Printf.printf "ok probe result without kind rejected: %s\n" e);
-  check_template_upload dir;
-  check_color_count dir;
-  check_daemon_status dir;
-  check_probe_constructors ();
-  check_image_probes ();
-  (* v1.21: template_ncc, gap notification, submit start_at_t_ms. *)
-  let hash =
-    Wire.upload_template_result_of_json
-      (Yojson.Safe.Util.member "result"
-         (read_golden dir "16-upload_template.response.json"))
-  in
-  (match
-     Wire.message_of_json
-       (read_golden dir "56-subscribe.template_ncc.request.json")
-   with
-  | Wire.Request { call = Wire.Subscribe [ eye ]; _ } ->
-      let box = { Wire.x = 0.45; y = 0.4; w = 0.08; h = 0.08 } in
-      if
-        eye
-        <> Wire.template_ncc_probe ~id:"eye.player" ~box ~delivery:Every
-             ~template:hash
-      then failwith "FAILED template_ncc subscribe differs from constructor"
-  | _ -> failwith "FAILED template_ncc subscribe decoded wrong");
-  (match
-     Wire.message_of_json
-       (read_golden dir "57-frame.template_ncc.notification.json")
-   with
-  | Wire.Notification
-      (Wire.Frame
-         {
-           frame =
-             { probes = [ ("eye.player", Wire.Template_ncc { score; _ }) ]; _ };
-           _;
-         })
-    when score = 0.874215 ->
-      ()
-  | _ -> failwith "FAILED template_ncc frame decoded wrong");
-  (match Wire.message_of_json (read_golden dir "58-gap.notification.json") with
-  | Wire.Notification
-      (Wire.Gap
-         {
-           from_seq = 1002;
-           to_seq = 1004;
-           from_t_ms = 16683.3;
-           to_t_ms = 16750.0;
-         }) ->
-      ()
-  | _ -> failwith "FAILED gap notification decoded wrong");
-  (match
-     Wire.message_of_json (read_golden dir "59-submit.start_at.request.json")
-   with
-  | Wire.Request
-      {
-        call =
-          Wire.Submit { batch_id = "timed1"; start_at_t_ms = Some 25000.5; _ };
-        _;
-      } ->
-      ()
-  | _ -> failwith "FAILED submit start_at_t_ms decoded wrong");
-  print_endline "ok v1.21 template_ncc, gap, start_at_t_ms"
+  run_test_tt_main
+    ("wire"
+    >::: [
+           "golden files round-trip" >::: test_golden_files dir;
+           "bad frame rejected" >:: test_bad_frame;
+           "other kind with color stats fields stays Other" >:: test_other_kind;
+           "probe result without kind rejected" >:: test_no_kind;
+           "template upload" >:: test_template_upload dir;
+           "color count" >:: test_color_count dir;
+           "daemon status" >:: test_daemon_status dir;
+           "probe constructors and upload round trip"
+           >:: test_probe_constructors;
+           "probe_images lines" >:: test_image_probes;
+           "v1.21 template_ncc, gap, start_at_t_ms" >:: test_v1_21 dir;
+         ])

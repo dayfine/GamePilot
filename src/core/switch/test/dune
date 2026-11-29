@@ -63,6 +63,8 @@
   code_keyboard.probes.jsonl
   code_keyboard.shifted.probes.jsonl)
  (libraries
+  ounit2
+  matchers
   gamepilot.wire
   gamepilot.effects
   gamepilot.table_test
