@@ -140,12 +140,16 @@ cd src && opam exec -- dune exec -- gamepilot run bdsp.battle_catch \
    `chipper_move` while foe HP is above `chipper_floor_pct` (default 30%), stopping well above KO
    range.
 3. **False Swipe to 1 HP:** Switches back to `false_swipe_slot` and uses `false_swipe_move` until
-   foe HP is in red (≤ 15%).
+   foe HP is in red (≤ 15%). If the False Swiper faints first, a paralysed or sleeping foe at a
+   fifth of its HP or less gets balls; any other foe pauses ("false swiper fainted").
 4. **Ball loop:** Switches to `wall_slot` (when configured) and throws `ball` until caught,
    re-applying the status if the foe wakes up or its paralysis is gone (a miss, Limber, Rest) and
    re-chipping if it heals (e.g. Rest / Aqua Ring). A foe asleep from its own Rest counts as
    statused.
    When using medicine, the catcher waits for the recipient prompt before confirming.
+
+The catcher reads both HP bars only once they have held still for 0.3 s with the menu up: the
+plates slide in over the field as the menu appears, and a bar read mid-slide is wrong.
 
 The catcher reads the highlighted battle command before opening Fight, Pokémon, or Bag.
 If it cannot verify the intended row, it pauses without confirming a command.
@@ -155,7 +159,9 @@ pocket and `heal_row`, and the ball carousel are not read back, so a wrong
 
 ## When it stops
 
-- **Caught:** Battle fades to black after a ball throw and returns to the overworld.
+- **Caught:** After a ball throw, the party's EXP panel appears (after the caught text) or the
+  battle fades to black. The run ends on the EXP panel; press A to go on (to the Pokédex entry or
+  nickname prompt for a new species).
 - **Paused:** Stops safely on turn limit, ball limit, a status move with no effect on the foe,
   unexpected dialog, or timeout — never clicks Run.
 
