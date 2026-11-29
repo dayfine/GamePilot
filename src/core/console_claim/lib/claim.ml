@@ -30,6 +30,7 @@ let stop_file d = Filename.concat d "stop"
 
 type held = { dir : string; lock : Unix.file_descr; mutable holder : R.holder }
 type view = { key : string; holder : R.holder; stop_asked_by : string option }
+type state = Free | Held of view | Held_unread of string
 
 (* The claims this process holds. On POSIX, closing any descriptor of a locked
    file drops the process's lock on it, so a holder never opens its own lock
@@ -144,22 +145,28 @@ let lock_held d =
 
 let read ~root key =
   let d = dir ~root key in
-  let view holder = { key; holder; stop_asked_by = stop_owner d } in
+  let view holder = Held { key; holder; stop_asked_by = stop_owner d } in
   match Hashtbl.find_opt held_here d with
-  | Some h -> Some (view h.holder)
-  | None when lock_held d -> Result.to_option (Result.map view (read_claim d))
-  | None -> None
+  | Some h -> view h.holder
+  | None when lock_held d -> (
+      match read_claim d with
+      | Ok holder -> view holder
+      | Error e -> Held_unread e)
+  | None -> Free
 
 let list ~root =
   match io (fun () -> Sys.readdir root) with
   | Error _ -> []
   | Ok keys ->
       Array.to_list keys |> List.sort compare
-      |> List.filter_map (fun key -> read ~root key)
+      |> List.map (fun key -> (key, read ~root key))
+      |> List.filter (fun (_, s) -> s <> Free)
 
 let find_run ~root id =
-  List.find_opt
-    (fun v -> v.holder.R.kind = R.Run && v.holder.id = id)
+  List.find_map
+    (function
+      | _, Held v when v.holder.R.kind = R.Run && v.holder.id = id -> Some v
+      | _ -> None)
     (list ~root)
 
 let write_stop d owner =
@@ -168,7 +175,11 @@ let write_stop d owner =
 
 let request_stop ~root key ~owner =
   let* v =
-    Option.to_result ~none:("console " ^ key ^ " is free") (read ~root key)
+    match read ~root key with
+    | Held v -> Ok v
+    | Free -> Error ("console " ^ key ^ " is free")
+    | Held_unread e ->
+        Error ("console " ^ key ^ " is held, its claim unread: " ^ e)
   in
   let d = dir ~root key in
   let* () = write_stop d owner in

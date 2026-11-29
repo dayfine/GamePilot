@@ -6,5 +6,7 @@
 (test
  (name test_console_claim)
  (modules test_console_claim)
- (libraries unix gamepilot.table_test gamepilot.console_claim)
+ (libraries unix ounit2 matchers gamepilot.console_claim)
+ (preprocess
+  (pps ppx_test_matcher))
  (deps hold_claim.exe))

@@ -15,6 +15,14 @@ type view = {
 }
 (** A held claim as anyone reads it. *)
 
+(** A console's claim as anyone reads it. *)
+type state =
+  | Free  (** no holder, or the holder died *)
+  | Held of view  (** its holder *)
+  | Held_unread of string
+      (** a live holder whose [claim.json] could not be read (it is being
+          written, or it is damaged): why *)
+
 val key_of_console : string -> (string, string) result
 (** The key for a configured console: its ID; [Error] for an empty ID or one
     with a path separator. *)
@@ -50,12 +58,12 @@ val release : held -> unit
 (** Gives the console up: the history records it, [claim.json] and the stop
     request go, and the lock is freed. *)
 
-val read : root:string -> string -> view option
-(** The console's holder, or [None] when it is free (no claim, or the holder
-    died). *)
+val read : root:string -> string -> state
+(** The console's claim now. A console whose lock is held never reads as
+    {!Free}. *)
 
-val list : root:string -> view list
-(** Every held console under [root], by key. *)
+val list : root:string -> (string * state) list
+(** Every console under [root] that is not {!Free}, by key. *)
 
 val find_run : root:string -> string -> view option
 (** The console a run ID holds, if the run is still going. *)
@@ -64,7 +72,7 @@ val request_stop :
   root:string -> string -> owner:string -> (Claim_record.holder, string) result
 (** Asks the console's holder to stop, as [owner]; returns the holder, whose
     daemon's Stop token lets the caller release the buttons at once. [Error]
-    when the console is free. *)
+    when the console is free or its claim cannot be read. *)
 
 val history : root:string -> string -> (Claim_record.line list, string) result
 (** The console's history, oldest first. *)
