@@ -22,16 +22,28 @@ type t = {
   listen : string option;
   mutable next_id : int;
   mutable runs : run_entry list;
+  mutable stoppers : int list;  (** gamepilot stop children, to reap *)
 }
 
 let create ~config_path ?runs_dir ?listen () =
   let runs_dir =
     Option.value runs_dir ~default:(Run_record.default_runs_dir ())
   in
-  { config_path; runs_dir; listen; next_id = 0; runs = [] }
+  { config_path; runs_dir; listen; next_id = 0; runs = []; stoppers = [] }
 
 let config_path st = st.config_path
 let runs_dir st = st.runs_dir
+
+module Claim = Console_claim.Claim
+
+(* The claims beside the hub's runs, where its runs and gamepilot stop look
+   ($GAMEPILOT_RUNS/.consoles for the runs dir the hub passes on). *)
+let claims_root st = Filename.concat st.runs_dir ".consoles"
+
+let claim st (c : Console_config.console) =
+  match Claim.key_of_console c.id with
+  | Ok key -> Claim.read ~root:(claims_root st) key
+  | Error _ -> Claim.Free
 
 let append_log entry line =
   (if entry.watch_url = None then
@@ -78,7 +90,18 @@ let poll_running entry =
   if pid <> 0 then finish_entry entry st
 
 let reap_entry entry = if entry.status = "running" then poll_running entry
-let reap_all st = List.iter reap_entry st.runs
+
+(* A stopper still running stays in the list. *)
+let running_stopper pid =
+  match
+    Repo_io.File_io.result (fun () -> Unix.waitpid [ Unix.WNOHANG ] pid)
+  with
+  | Ok (0, _) -> true
+  | Ok _ | Error _ -> false
+
+let reap_all st =
+  List.iter reap_entry st.runs;
+  st.stoppers <- List.filter running_stopper st.stoppers
 
 let run_to_json r =
   `Assoc
@@ -168,11 +191,25 @@ let check_external_free console =
       in
       Error (http_conflict, msg)
 
+let held_by (h : Console_claim.Claim_record.holder) =
+  Printf.sprintf "%s %s (%s)"
+    (Console_claim.Claim_record.kind_name h.kind)
+    h.id h.owner
+
+let check_claim_free st (console : Console_config.console) =
+  let busy why = Error (http_conflict, "console " ^ console.id ^ why) in
+  match claim st console with
+  | Claim.Free -> Ok ()
+  | Held { holder; _ } -> busy (" is held by " ^ held_by holder)
+  | Held_unread e -> busy (" is held: " ^ e)
+
 let check_console_free st console =
   if hub_active st console.Console_config.id <> None then
     Error
       (http_conflict, "console " ^ console.id ^ " already has a running program")
-  else check_external_free console
+  else
+    let* () = check_claim_free st console in
+    check_external_free console
 
 let spawn st (req : Ui_api.launch_request) =
   reap_all st;
@@ -215,3 +252,28 @@ let stop st id =
         stop_matching_daemon st r.console;
         r.status <- "stopped");
       Ok (run_to_json r)
+
+(* gamepilot stop --console ID in the background: the stop waits out the
+   holder's grace (10 s) and forcing, which the hub must not; it is reaped by
+   the next [reap_all]. The hub acts as the OS user. *)
+let stop_console st console_id ~force =
+  let* key = map_err http_bad_request (Claim.key_of_console console_id) in
+  match Claim.read ~root:(claims_root st) key with
+  | Claim.Free -> Error (http_not_found, "console " ^ console_id ^ " is free")
+  | Held _ | Held_unread _ ->
+      let gp = Sys.executable_name in
+      let argv =
+        [ gp; "stop"; "--console"; console_id ]
+        @ if force then [ "--force" ] else []
+      in
+      let env =
+        Array.append [| "GAMEPILOT_RUNS=" ^ st.runs_dir |] (Unix.environment ())
+      in
+      let devnull = Unix.openfile "/dev/null" [ Unix.O_RDWR ] 0 in
+      let pid =
+        Unix.create_process_env gp (Array.of_list argv) env devnull devnull
+          devnull
+      in
+      Unix.close devnull;
+      st.stoppers <- pid :: st.stoppers;
+      Ok (`Assoc [ ("console", `String console_id); ("stopping", `Bool true) ])

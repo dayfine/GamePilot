@@ -40,18 +40,24 @@ let handle_get_consoles st =
   match
     Ui_api.consoles_json ~path
       ~active_run:(Run_manager.active_for_console st ext)
-      ()
+      ~claim:(Run_manager.claim st) ()
   with
   | Ok j -> json_resp http_ok j
   | Error e -> err_resp http_server_error e
 
+let of_result = function
+  | Ok j -> json_resp http_ok j
+  | Error (code, msg) -> err_resp code msg
+
+(* POST /api/runs/<id>/stop, or /api/consoles/<id>/stop[?force=1]. *)
 let handle_stop st path =
-  match Ui_api.stop_id_of_path path with
-  | None -> err_resp http_not_found ("not found: POST " ^ path)
-  | Some id -> (
-      match Run_manager.stop st id with
-      | Ok j -> json_resp http_ok j
-      | Error (code, msg) -> err_resp code msg)
+  match
+    (Ui_api.stop_id_of_path path, Console_stop_path.console_of_path path)
+  with
+  | Some id, _ -> of_result (Run_manager.stop st id)
+  | None, Some (console, force) ->
+      of_result (Run_manager.stop_console st console ~force)
+  | None, None -> err_resp http_not_found ("not found: POST " ^ path)
 
 let handle_get_history st =
   let runs_dir = Run_manager.runs_dir st in

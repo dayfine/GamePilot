@@ -1,5 +1,19 @@
 (tests
  (names test_ui_api)
+ (modules test_ui_api)
  (libraries ounit2 matchers gamepilot.ui_hub gamepilot.console_config yojson)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_console_status)
+ (modules test_console_status)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.ui_hub
+  gamepilot.console_claim
+  unix
+  yojson)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
