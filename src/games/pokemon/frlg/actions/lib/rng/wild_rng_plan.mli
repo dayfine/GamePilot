@@ -67,7 +67,7 @@ type t = {
           table's first rows (30537 ms) sometimes came before FireRed's title
           took input, and the blind presses after it opened New Game
           (2026-11-27-07-shiny-psyduck-testing-1,
-          2026-11-29-11-shiny-paras-testing-1). *)
+          2026-11-29-10-shiny-paras-testing-1). *)
   min_advance : int;
       (** The first RNG advance the search tries: fewer cannot be reached in
           time after the continue screen. *)
