@@ -7,7 +7,7 @@
 #   ARTIFACTS_DIR      Directory containing release archives and SHA256SUMS.txt.
 #   GH_TOKEN           GitHub token with contents:write permission.
 #   GITHUB_REPOSITORY  Optional owner/repo slug passed to gh --repo.
-#   GITHUB_SHA         Target commit SHA (required for "nightly" releases).
+#   TARGET_SHA         Target commit SHA (required for "nightly" releases; default: GITHUB_SHA).
 set -eu
 
 : "${RELEASE_VERSION:?RELEASE_VERSION must be set}"
@@ -44,8 +44,8 @@ case "$RELEASE_KIND" in
       --draft
     ;;
   nightly)
-    TARGET_SHA=${GITHUB_SHA:-}
-    : "${TARGET_SHA:?GITHUB_SHA must be set for nightly releases}"
+    TARGET_SHA=${TARGET_SHA:-${GITHUB_SHA:-}}
+    : "${TARGET_SHA:?TARGET_SHA must be set for nightly releases}"
     gh_release create "$RELEASE_VERSION" "$@" \
       --target "$TARGET_SHA" \
       --title "GamePilot $RELEASE_VERSION" \

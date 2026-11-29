@@ -26,28 +26,49 @@ jobs:
       contents: read
       actions: read
     outputs:
+      sha: ${{ steps.plan.outputs.sha }}
       should_build: ${{ steps.plan.outputs.should_build }}
       should_publish: ${{ steps.plan.outputs.should_publish }}
       version: ${{ steps.plan.outputs.version }}
       short_sha: ${{ steps.plan.outputs.short_sha }}
       release_kind: ${{ steps.plan.outputs.release_kind }}
     steps:
+      # Full history: the nightly walks back main and compares with the last nightly-* tag.
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
           fetch-tags: true
+
+      # Main's tip is often pending or cancelled at 04:00 (a newer push cancels main's
+      # queued CI run), so the nightly publishes the newest commit whose CI is green.
+      # A dry run only reports the commit a nightly would pick.
+      - name: Pick the newest green commit on main
+        id: green
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        continue-on-error: ${{ github.event_name == 'workflow_dispatch' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -o pipefail
+          sha=$(git rev-list --first-parent --max-count=30 HEAD | bash dev/release/select_green_commit.sh)
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+          echo "Newest green commit: \`${sha}\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Plan release and check nightly diff
         id: plan
         env:
           INPUT_VERSION: ${{ inputs.version }}
+          TARGET_SHA: ${{ github.event_name == 'schedule' && steps.green.outputs.sha || '' }}
         shell: bash
         run: bash dev/release/plan_release.sh
 
+      # The nightly's commit was checked when it was picked.
       - name: Verify CI is green on target commit
-        if: steps.plan.outputs.should_publish == 'true'
+        if: steps.plan.outputs.should_publish == 'true' && steps.plan.outputs.release_kind != 'nightly'
         env:
           GH_TOKEN: ${{ github.token }}
+          TARGET_SHA: ${{ steps.plan.outputs.sha }}
         shell: bash
         run: bash dev/release/verify_ci_green.sh
 
@@ -74,6 +95,8 @@ jobs:
       GAMEPILOT_GIT_SHA: ${{ needs.preflight.outputs.short_sha }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.preflight.outputs.sha }}
 
       - name: Fetch runtime and daemon submodules
         shell: bash
@@ -187,6 +210,8 @@ jobs:
     permissions:
       contents: write
     steps:
+      # The release scripts of the workflow's own commit; TARGET_SHA names the commit
+      # the release tags.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
@@ -205,6 +230,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
           RELEASE_KIND: ${{ needs.preflight.outputs.release_kind }}
+          TARGET_SHA: ${{ needs.preflight.outputs.sha }}
           ARTIFACTS_DIR: dist-artifacts
         shell: bash
         run: bash dev/release/publish_release.sh

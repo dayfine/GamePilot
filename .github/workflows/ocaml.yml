@@ -51,6 +51,9 @@ jobs:
       - name: Test the dune test failure report (dev/ci/)
         if: runner.os == 'Linux'
         run: sh dev/ci/test_report_test_failures.sh
+      - name: Test how a release picks its commit (dev/release/)
+        if: runner.os == 'Linux'
+        run: sh dev/release/test_release_target.sh
       - name: Check golden JSON formatting
         if: runner.os == 'Linux'
         run: python3 dev/lint/fmt_json.py --check protocol/v1/*.json protocol/run_folders/*.json protocol/run_folders/*/*.json
