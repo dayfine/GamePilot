@@ -54,6 +54,9 @@ Arduino-Source uses:
 | Windows | 4.12.0 (`choco install opencv --version 4.12.0`) | `3rdParty/opencv-4.12.0`, `opencv_world4120` |
 | macOS | Homebrew `opencv@4` | its macOS CI, `brew install opencv@4` |
 
+With Visual Studio 2026, OpenCV 4.12.0's CMake files do not recognise the compiler: add
+`-DOpenCV_ARCH=x64 -DOpenCV_RUNTIME=vc16` to the configure command, as CI does.
+
 Older releases fail at configure time. Ubuntu 24.04 (and Linux Mint 22) ship 4.6: build OpenCV
 4.10 or later from source there, or upgrade the OS.
 
