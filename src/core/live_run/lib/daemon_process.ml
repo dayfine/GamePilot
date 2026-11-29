@@ -130,12 +130,11 @@ let rec wait_ready t deadline =
 (* The claim says which daemon the holder runs now, so a Stop from anywhere
    can reach it. *)
 let record_daemon ?watch t =
-  let watch_url p = Printf.sprintf "http://127.0.0.1:%d/" p in
   let daemon : Console_claim.Claim_record.daemon =
     {
       pid = t.pid;
       port = t.port;
-      watch_url = Option.map watch_url t.watch_port;
+      watch_port = t.watch_port;
       watch_token = Option.map (fun w -> w.token) watch;
       log_dir = Filename.dirname t.out_file;
     }

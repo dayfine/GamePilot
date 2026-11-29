@@ -67,8 +67,7 @@ let check ~daemon ~out args =
    brightness test alone would pass. *)
 let resume f target ~dir =
   print_endline "[Bring-up] resume the game if HOME is on screen";
-  Console_park_command.with_daemon ~daemon:f.daemon ~target ~log_dir:dir
-    `Resume
+  Console_park_command.with_daemon ~daemon:f.daemon ~target ~log_dir:dir `Resume
 
 let ending ~board ~resumed ~capture : Run_record.ending =
   match (board, resumed, capture) with
