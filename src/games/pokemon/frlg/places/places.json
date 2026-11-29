@@ -176,6 +176,18 @@
       "stand": [7, 4],
       "facing": "north"
     },
+    "route12_fishing_house_brother": {
+      "map": "Route12_FishingHouse",
+      "object": {"npc": "Route12_FishingHouse_EventScript_FishingGuruBrother"},
+      "stand": [4, 5],
+      "facing": "north"
+    },
+    "route12_fishing_house_outside": {
+      "map": "Route12",
+      "object": {"warp": "warp_0", "to_map": "Route12_FishingHouse"},
+      "stand": [12, 87],
+      "facing": "south"
+    },
     "route4_center_outside": {
       "map": "Route4",
       "object": {"warp": "warp_2", "to_map": "Route4_PokemonCenter_1F"},

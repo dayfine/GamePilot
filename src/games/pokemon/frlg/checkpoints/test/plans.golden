@@ -180,6 +180,18 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/07b-super-rod.plan.json
+frlg 07b-super-rod from anywhere outdoors: 1 game_action, 2 route, 1 talk, 1 answer, 1 scene
+fly_lavender: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south
+to_brother: [run] route to Route12_FishingHouse (4, 5) north
+talk_brother: talk
+like_to_fish: answer yes once_per_save
+rod_received: scene => Route12_FishingHouse (4, 5) north
+out_of_house: [run] route to Route12 (12, 87) south
+retries 0
+postconditions:
+item super-rod at least 1
+no repeat
 == dex_collection/plans/08-shiny-shellder.plan.json
 frlg 08-shiny-shellder from anywhere outdoors: 5 game_action, 4 route, 1 heal
 shellder.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south

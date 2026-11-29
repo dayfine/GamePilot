@@ -1,0 +1,61 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "07b-super-rod",
+    "title": "From anywhere outdoors: the Super Rod from the Fishing Guru's brother in Route 12's Fishing House, outside it",
+    "start": {"anywhere": "outdoors"},
+    "events": [
+      {
+        "id": "fly_lavender",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {"town": "LavenderTown"},
+        "declared_after": {"place": "lavender_center_outside"},
+        "why": "Lavender: Route 12 runs south from it to the Fishing House."
+      },
+      {
+        "id": "to_brother",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "route12_fishing_house_brother"}},
+        "why": "South along Route 12 (its Snorlax woken, its fishermen beaten) into the Fishing House, facing the Fishing Guru's brother."
+      },
+      {
+        "id": "talk_brother",
+        "kind": "talk",
+        "why": "\"I'm the FISHING GURU's older brother. I simply looove fishing! Do you like to fish?\" (pret Route12_FishingHouse_EventScript_FishingGuruBrother)."
+      },
+      {
+        "id": "like_to_fish",
+        "kind": "answer",
+        "args": {"yes": true},
+        "once_per_save": true,
+        "why": "YES: he gives the SUPER ROD (FLAG_GOT_SUPER_ROD); the Key Items pocket has room for it."
+      },
+      {
+        "id": "rod_received",
+        "kind": "scene",
+        "declared_after": {"map": "Route12_FishingHouse", "tiles": [[4, 5]], "facing": "north"},
+        "why": "\"Take this and fish, young friend!\", the SUPER ROD received, and his ask for a big Magikarp, back to free control."
+      },
+      {
+        "id": "out_of_house",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "route12_fishing_house_outside"}},
+        "why": "Outdoors on Route 12, where 08-shiny-shellder flies from."
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts anywhere outdoors in Kanto but Lavender Town, with Route 12's Snorlax woken (the Poke Flute) and its trainers beaten. The Super Rod is not registered on SELECT here; 08-shiny-shellder needs that.",
+    "postconditions": {
+      "items": [
+        {"item": "super-rod", "at_least": 1}
+      ]
+    }
+  }
+}
