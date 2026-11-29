@@ -60,3 +60,16 @@
   gamepilot.live_run
   gamepilot.console_claim
   gamepilot.console_config))
+
+(executable
+ (name stop_holder)
+ (modules stop_holder)
+ (libraries unix gamepilot.console_claim))
+
+(test
+ (name test_console_stop)
+ (modules test_console_stop)
+ (flags
+  (:standard -open Live_run))
+ (libraries unix ounit2 matchers gamepilot.live_run gamepilot.console_claim)
+ (deps stop_holder.exe))

@@ -1,7 +1,8 @@
 (** Wire protocol v1.21 (protocol/v1): message types and their JSON codec.
 
     The codec lives in one module per message family ([Command], [Probe],
-    [Backend], [Jsonrpc], [Wire_log], [Probe_images]); this module re-exports
+    [Probe_result], [Backend], [Jsonrpc], [Jsonrpc_call],
+    [Jsonrpc_notification], [Wire_log], [Probe_images]); this module re-exports
     it. Every decoder ([*_of_json], {!message_of_string}) returns [Error] with a
     message naming the offending field on JSON that does not match the protocol.
 
@@ -183,11 +184,11 @@ val find_probe :
     scores they ask for; [template] (an uploaded hash, used at its own size with
     its alpha) asks for each blob's [score]. *)
 
-type rgb = Probe.rgb = { r : float; g : float; b : float }
+type rgb = Probe_result.rgb = { r : float; g : float; b : float }
 (** A colour measured over many pixels, each channel on 0..255. *)
 
 (** Decoded by the result's [kind] field, not by its shape. *)
-type probe_result = Probe.probe_result =
+type probe_result = Probe_result.probe_result =
   | Color_stats of { mean : rgb; stddev : rgb }  (** [core.color_stats@1] *)
   | Template_match of { score : float; x : float; y : float }
       (** [core.template_match@1]: [score] is the mean squared difference per
@@ -209,7 +210,7 @@ type probe_result = Probe.probe_result =
           scores its params asked for; [[]] when none did. *)
   | Other of json  (** a kind this side does not know yet, kept verbatim *)
 
-type frame = Probe.frame = {
+type frame = Probe_result.frame = {
   seq : int;
   t_ms : float;
   probes : (string * probe_result) list;
@@ -269,8 +270,8 @@ type error = Jsonrpc.error = {
 (** {1 Messages} *)
 
 (** A request's method and its params: what a client asks the daemon to do
-    ({!Jsonrpc.call}). *)
-type call = Jsonrpc.call =
+    ({!Jsonrpc_call.call}). *)
+type call = Jsonrpc_call.call =
   | Hello of { protocol : int; client : string }
   | Load_state of { path : string }
   | Reset
@@ -309,7 +310,7 @@ type response = Jsonrpc.response = { id : int; outcome : (json, error) result }
 (** A response does not name its method (JSON-RPC pairs it with its request by
     [id]); decode [Ok] with the [*_result] decoder for that request's method. *)
 
-type gap = Jsonrpc.gap = {
+type gap = Jsonrpc_notification.gap = {
   from_seq : int;
   to_seq : int;
   from_t_ms : float;
@@ -320,7 +321,7 @@ type gap = Jsonrpc.gap = {
     [from_t_ms] and [to_t_ms]. *)
 
 (** A message no one answers, from the daemon or from the program. *)
-type notification = Jsonrpc.notification =
+type notification = Jsonrpc_notification.notification =
   | Frame of { load : int; frame : frame }
       (** [frame]: how many [backend.load_state] calls had succeeded when the
           daemon took the frame. Session bookkeeping, not a measurement, so it

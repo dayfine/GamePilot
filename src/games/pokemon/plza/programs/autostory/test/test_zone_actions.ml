@@ -107,6 +107,13 @@ let gate c =
   | None -> party c
   | Some _ -> { (party c) with interact_prompt = true }
 
+(* Taunie's talk prompt for one slice, 2 s into the run (as console B's
+   2026-11-28 run passed her), then the gate's 4.3 s in. *)
+let gate_past_taunie c =
+  match (C.stick_reached c 2000, C.stick_reached c 2250) with
+  | Some _, None -> { (party c) with interact_prompt = true }
+  | _ -> gate c
+
 (* A day/night change 2 s into the run: 1.5 s of nothing, then the bar; the
    gate 4.3 s into the second run. *)
 let gate_after_night c =
@@ -148,7 +155,7 @@ let pressed act screen button () =
 let cases_gate =
   [
     case "run_to_gate: B held to the A prompt: ok" (result gate_run gate) "ok";
-    case "run_to_gate: one run" (ran gate_run gate) "18";
+    case "run_to_gate: one run" (ran gate_run gate) "19";
     case "run_to_gate: logs the gate reached"
       (logged gate_run gate "run_to_gate: the gate's A prompt: reached the gate")
       "true";
@@ -161,7 +168,13 @@ let cases_gate =
       "true";
     case "run_to_gate, a day/night change: runs again"
       (ran gate_run gate_after_night)
-      "26";
+      "27";
+    case "run_to_gate, Taunie's prompt passed: ok"
+      (result gate_run gate_past_taunie)
+      "ok";
+    case "run_to_gate, Taunie's prompt passed: runs on to the gate"
+      (ran gate_run gate_past_taunie)
+      (ran gate_run gate ());
     case "run_to_gate, no prompt: gate_not_reached" (result gate_run party)
       "gate_not_reached: no gate A prompt in 8000 ms of running";
   ]

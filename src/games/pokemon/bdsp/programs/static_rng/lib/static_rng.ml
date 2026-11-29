@@ -13,9 +13,19 @@ let default_player_eye_box : Wire.box =
   { x = 0.493; y = 0.672; w = 0.030; h = 0.044 }
 
 (* Console A chamber measurements. Kyogre's view needs a 25-pixel shift at
-   1080p. Groudon matched with the original box. *)
+   1080p. Groudon matched with the original box. The Soul Slate's chamber
+   (Latios, Latias) frames the player smaller and higher: the eye sits near
+   y 0.55, 144 pixels above the pedestal box at 1080p (2026-11-29). *)
 let kyogre_eye_y_offset = 0.023
-let chamber_eye_y_offsets = [ ("groudon", 0.); ("kyogre", kyogre_eye_y_offset) ]
+let soul_chamber_eye_y_offset = -0.133
+
+let chamber_eye_y_offsets =
+  [
+    ("groudon", 0.);
+    ("kyogre", kyogre_eye_y_offset);
+    ("latios", soul_chamber_eye_y_offset);
+    ("latias", soul_chamber_eye_y_offset);
+  ]
 
 let chamber_eye_box (box : Wire.box) (target : Bdsp_rng.Static_targets.t) =
   match List.assoc_opt target.id chamber_eye_y_offsets with

@@ -47,6 +47,19 @@ let busy_exit e =
   print_endline ("[Console] " ^ e);
   1
 
+let announce k kind id =
+  Printf.printf "[Console] %s: %s %s (stop: gamepilot stop %s)\n%!" k
+    (Console_claim.Claim_record.kind_name kind)
+    id id
+
+let on_console ~root k backend ~kind ~id ~busy body =
+  let owner = Console_claim.Owner.current () in
+  match Claim.take ~root k ~kind ~id ~owner with
+  | Ok held ->
+      announce k kind id;
+      held_body held backend body
+  | Error e -> busy e
+
 let with_target ?root ?consoles backend ~kind ~id ~busy body =
   let root = Option.value root ~default:(Claim.default_root ()) in
   let* consoles =
@@ -54,9 +67,4 @@ let with_target ?root ?consoles backend ~kind ~id ~busy body =
   in
   match place consoles backend with
   | Dry_run frames -> Ok (body (Daemon_process.dry_run frames))
-  | Console k ->
-      let owner = Console_claim.Owner.current () in
-      Ok
-        (match Claim.take ~root k ~kind ~id ~owner with
-        | Ok held -> held_body held backend body
-        | Error e -> busy e)
+  | Console k -> Ok (on_console ~root k backend ~kind ~id ~busy body)

@@ -1,13 +1,13 @@
 open Json_fields
 
 type json = Yojson.Safe.t
-type image_probes = string * (string * Probe.probe_result) list
+type image_probes = string * (string * Probe_result.probe_result) list
 
 (* [probes] first, as the tuple expression this replaces read it. *)
 let image_probes_of_json j =
   let what = "probe_images line" in
   let* probes = field what "probes" j in
-  let* probes = Probe.probes_of_json (what ^ ".probes") probes in
+  let* probes = Probe_result.probes_of_json (what ^ ".probes") probes in
   let+ image = string_field what "image" j in
   (image, probes)
 
