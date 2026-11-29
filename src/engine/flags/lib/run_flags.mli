@@ -66,13 +66,15 @@ val data_dir : string -> string -> string
 val defaults : 'game game_flags -> 'game flags
 (** $GAMEPILOT_STATES and $GAMEPILOT_RUNS (else under
     [$HOME/.local/share/gamepilot]), the daemon's build, mGBA's bridge port, no
-    watch page, any free program port, saving after a pass on the Switch; the
-    game's defaults. *)
+    watch page yet (parse turns it on for a live Switch run), any free program
+    port, saving after a pass on the Switch; the game's defaults. *)
 
 val parse :
   'game game_flags -> 'game flags -> string list -> ('game flags, string) result
 (** The flags given over [flags], the game's through its hooks; [Error] on an
-    unknown flag or a bad value. --watch-port and --listen imply --watch. *)
+    unknown flag or a bad value. A live Switch run (no --replay, no --preflight)
+    gets the watch page unless --no-watch; --watch-port and --listen imply
+    --watch. *)
 
 val required : string -> 'a option -> ('a, string) result
 (** The flag's value; ["NAME is required"] without it. *)
