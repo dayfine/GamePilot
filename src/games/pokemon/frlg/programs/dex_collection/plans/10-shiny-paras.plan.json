@@ -1,0 +1,76 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "10-shiny-paras",
+    "title": "From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center",
+    "start": {"anywhere": "outdoors"},
+    "events": [
+      {
+        "id": "fly_route4",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {"town": "Route4"},
+        "declared_after": {"place": "route4_center_outside"},
+        "why": "Fly to Route 4's Pokemon Center, just west of Mt. Moon's main entrance."
+      },
+      {
+        "id": "to_spot",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "mt_moon_b1f_paras"}},
+        "why": "Enter Mt. Moon 1F and take the east ladder down to B1F, where every wild encounter is a Paras (Lv 5 to 10)."
+      },
+      {
+        "id": "save_before",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Save on B1F so the RNG reset boots here."
+      },
+      {
+        "id": "catch",
+        "kind": "game_action",
+        "action": "wild_rng",
+        "args": {
+          "method": "grass",
+          "species": "paras",
+          "location": "mt_moon_b1f",
+          "ball": "luxury-ball",
+          "balls": 30,
+          "catch_mode": "throw_only",
+          "visual_shiny_check": true,
+          "cal_ball_row": 1,
+          "attempts": 25
+        },
+        "why": "Timed Sweet Scent on B1F's cave floor for a shiny Paras. Throw-only: a Lv 5 to 10 Paras (catch rate 190) needs no weakening, and the lead's moves stay unused. The intro check skips non-shiny encounters, which are caught with the cal_ball_row ball (row 1, Master Ball) to calibrate and never saved."
+      },
+      {
+        "id": "save_catch",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Keep the shiny Paras in the party: it is the next Spore catcher (frlg.catcher_prep 02 levels it)."
+      },
+      {
+        "id": "heal_route4",
+        "fragment": "heal_at",
+        "args": {"town": "route4"},
+        "why": "Leave Mt. Moon by the east ladder and the 1F entrance, and heal at Route 4's nurse."
+      },
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "route4_center_outside"}},
+        "why": "Step outdoors outside Route 4's Pokemon Center, where frlg.catcher_prep 02-train-catchers starts."
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "The Switch's timing (no frame_model or seeds named): the Switch frame model, rng_seeds_switch_fr_eng.json and the console's switch_rng_calibration.json entry. Not measured on mGBA.",
+    "postconditions": {"party_includes": ["paras"]}
+  }
+}
