@@ -123,10 +123,6 @@ val of_checkpoint : string -> t option
 (** The program with a plan for this checkpoint id ([04-grind-farfetchd] is the
     Mail Glitch's), its folder found from the working directory up. *)
 
-val locate : string -> string option
-(** A repo path ({!t.doc}, {!t.checkpoints}) on this machine, found from the
-    working directory up. *)
-
 val category_name : category -> string
 (** Display name of a category, e.g. ["Glitch Setup"], ["Shiny Hunting"]. *)
 
