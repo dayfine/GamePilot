@@ -60,6 +60,14 @@ type t = {
           measured: on mGBA a target can land one advance late, by how its waits
           round to frames. 0 when not given. *)
   frame_model : string;  (** ["mgba"] or ["switch"] (Frlg_rng.Rng_timings). *)
+  min_seed_ms : int;
+      (** The earliest seed-table row the search tries, by its delay in ms
+          (["min_seed_ms"], [0] when not given: every row). New, not in the
+          fork, whose user picks the seed: on console B the press for the
+          table's first rows (30537 ms) sometimes came before FireRed's title
+          took input, and the blind presses after it opened New Game
+          (2026-11-27-07-shiny-psyduck-testing-1,
+          2026-11-29-10-shiny-paras-testing-1). *)
   min_advance : int;
       (** The first RNG advance the search tries: fewer cannot be reached in
           time after the continue screen. *)

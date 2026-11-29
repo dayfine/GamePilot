@@ -19,6 +19,7 @@ type t = {
   seed_shift : int;
   ingame_offset : int;
   frame_model : string;
+  min_seed_ms : int;
   min_advance : int;
   max_advance : int;
   capture : Capture_plan.t;
@@ -196,6 +197,7 @@ let read ~options ~fallback ~default_frame_model ~where args =
     opt ~low:(-max_ingame_offset) ~high:max_ingame_offset "ingame_offset" args
   in
   let* seed_shift = opt ~low:0 ~high:max_id "seed_shift" args in
+  let* min_seed_ms = opt ~low:0 ~high:max_int "min_seed_ms" args in
   let* seeds = J.string_opt ~where "seeds" args in
   let* location = J.string ~where "location" args in
   let* species = J.string ~where "species" args in
@@ -211,6 +213,7 @@ let read ~options ~fallback ~default_frame_model ~where args =
     seed_shift;
     ingame_offset;
     frame_model;
+    min_seed_ms;
     min_advance = fst f.advance_range;
     max_advance = snd f.advance_range;
     capture = f.first_capture;
@@ -290,7 +293,7 @@ let target ?(exclude_targets = []) t =
     Printf.sprintf "no shiny %s in %s at advances %d..%d" t.species t.seeds
       t.min_advance t.max_advance
   in
-  R.Wild_target.find ~calibrations ~exclude_targets
+  R.Wild_target.find ~calibrations ~exclude_targets ~min_delay_ms:t.min_seed_ms
     ~super_rod:(t.encounter_method = Super_rod)
     m ~delays ~seeds slots ~species:t.species ~tid_xor_sid:(t.tid lxor t.sid)
     ~min_advance:t.min_advance ~max_advance:t.max_advance
