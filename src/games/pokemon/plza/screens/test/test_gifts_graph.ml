@@ -5,15 +5,9 @@
 module G = Screen_graph.Graph
 module Gifts = Plza_screens.Gifts
 
-(* The fixture's images and their probes; one that does not decode fails the
-   test. *)
-let read_image_probes path =
-  match Wire.read_image_probes path with
-  | Ok images -> images
-  | Error e -> failwith (path ^ ": " ^ e)
-
 let captures =
-  read_image_probes "../../readers/test/fixtures/gifts/gifts.probes.jsonl"
+  Image_probe_fixtures.read_image_probes
+    "../../readers/test/fixtures/gifts/gifts.probes.jsonl"
 
 let frame path : Wire.frame =
   { seq = 1; t_ms = 0.; probes = List.assoc path captures }

@@ -109,18 +109,12 @@ let extra_cases : Table_test.case list =
     };
   ]
 
-(* The fixture's images and their probes; one that does not decode fails the
-   test. *)
-let read_image_probes path =
-  match Wire.read_image_probes path with
-  | Ok images -> images
-  | Error e -> failwith (path ^ ": " ^ e)
-
 let () =
   Table_test.run "pc readers"
     (List.concat_map
        (fun backend ->
          cases backend
-           (read_image_probes ("fixtures/pc." ^ backend ^ ".probes.jsonl")))
+           (Image_probe_fixtures.read_image_probes
+              ("fixtures/pc." ^ backend ^ ".probes.jsonl")))
        [ "switch"; "mgba" ]
     @ extra_cases)

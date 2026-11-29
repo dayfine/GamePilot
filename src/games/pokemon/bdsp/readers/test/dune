@@ -30,6 +30,7 @@
   gamepilot.switch
   gamepilot.bdsp_underground
   gamepilot.table_test
-  gamepilot.bdsp_readers)
+  gamepilot.bdsp_readers
+  image_probe_fixtures)
  (preprocess
   (pps ppx_test_matcher)))

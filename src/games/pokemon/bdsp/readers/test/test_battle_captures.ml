@@ -17,15 +17,10 @@
 
 open Bdsp_readers
 
-(* The fixture's images and their probes; one that does not decode fails the
-   test. *)
-let read_image_probes path =
-  match Wire.read_image_probes path with
-  | Ok images -> images
-  | Error e -> failwith (path ^ ": " ^ e)
+let fixtures = Image_probe_fixtures.read_image_probes "battle.probes.jsonl"
 
-let fixtures = read_image_probes "battle.probes.jsonl"
-let shifted = read_image_probes "battle.shifted.probes.jsonl"
+let shifted =
+  Image_probe_fixtures.read_image_probes "battle.shifted.probes.jsonl"
 
 let text probes =
   let m : Wire.frame = { seq = 1; t_ms = 0.; probes } in

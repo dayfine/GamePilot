@@ -9,12 +9,7 @@ open Matchers
 module C = Frlg_ctl_readers.Ctl_readers
 
 let fixtures = "../../readers/test/fixtures/switch.probes.jsonl"
-
-let frames =
-  lazy
-    (match Wire.read_image_probes fixtures with
-    | Ok frames -> frames
-    | Error e -> assert_failure (fixtures ^ ": " ^ e))
+let frames = lazy (Image_probe_fixtures.read_image_probes fixtures)
 
 (* The probes of the fixture image with this name. *)
 let frame image =

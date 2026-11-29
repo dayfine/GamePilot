@@ -62,15 +62,10 @@ let screen_name = function
   | Caution_red_selected -> "Caution (red selected)"
   | Deleted -> "the deleted popup"
 
-(* The fixture's images and their probes; one that does not decode fails the
-   test. *)
-let read_image_probes path =
-  match Wire.read_image_probes path with
-  | Ok images -> images
-  | Error e -> failwith (path ^ ": " ^ e)
+let fixtures = Image_probe_fixtures.read_image_probes "switch.probes.jsonl"
 
-let fixtures = read_image_probes "switch.probes.jsonl"
-let settings_fixtures = read_image_probes "delete_save.probes.jsonl"
+let settings_fixtures =
+  Image_probe_fixtures.read_image_probes "delete_save.probes.jsonl"
 
 let from fixtures name =
   match List.assoc_opt ("./" ^ name ^ ".png") fixtures with

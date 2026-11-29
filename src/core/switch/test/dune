@@ -68,4 +68,5 @@
   gamepilot.wire
   gamepilot.effects
   gamepilot.table_test
-  gamepilot.switch))
+  gamepilot.switch
+  image_probe_fixtures))

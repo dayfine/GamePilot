@@ -13,4 +13,5 @@
   gamepilot.plza_engine
   gamepilot.plza_readers
   gamepilot.plza_gift_catalog
-  gamepilot.plza_claim_gifts))
+  gamepilot.plza_claim_gifts
+  image_probe_fixtures))

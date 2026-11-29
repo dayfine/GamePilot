@@ -5,18 +5,11 @@ open Frlg_overworld
 
 let frame_ms = 1000. /. 59.7275
 
-(* The fixture's images and their probes; one that does not decode fails the
-   test. *)
-let read_image_probes path =
-  match Wire.read_image_probes path with
-  | Ok images -> images
-  | Error e -> failwith (path ^ ": " ^ e)
-
 let frames file =
   List.mapi
     (fun i (_, probes) ->
       { Wire.seq = i; t_ms = float_of_int i *. frame_ms; probes })
-    (read_image_probes file)
+    (Image_probe_fixtures.read_image_probes file)
 
 let brightness (m : Effects.measurements) =
   match Frlg_readers.Solid_color.read m Frlg_readers.Screen_facts.fade_id with

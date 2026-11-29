@@ -13,7 +13,8 @@
   gamepilot.effects
   gamepilot.table_test
   gamepilot.frlg_text
-  gamepilot.repo_io))
+  gamepilot.repo_io
+  image_probe_fixtures))
 
 (test
  (name test_text_drawing)
@@ -37,4 +38,5 @@
   gamepilot.wire
   gamepilot.effects
   gamepilot.frlg_text
-  gamepilot.repo_io))
+  gamepilot.repo_io
+  image_probe_fixtures))

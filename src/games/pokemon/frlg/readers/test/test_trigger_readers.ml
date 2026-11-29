@@ -120,17 +120,12 @@ let headroom images what id on =
 
 let in_expected image f = Option.map f (List.assoc_opt image expected)
 
-(* The fixture's images and their probes; one that does not decode fails the
-   test. *)
-let read_image_probes path =
-  match Wire.read_image_probes path with
-  | Ok images -> images
-  | Error e -> failwith (path ^ ": " ^ e)
-
 let () =
-  let frames = read_image_probes "fixtures/trigger.mgba.probes.jsonl"
+  let frames =
+    Image_probe_fixtures.read_image_probes "fixtures/trigger.mgba.probes.jsonl"
   and shifted =
-    read_image_probes "fixtures/trigger.mgba.shifted.probes.jsonl"
+    Image_probe_fixtures.read_image_probes
+      "fixtures/trigger.mgba.shifted.probes.jsonl"
   in
   let all = frames @ shifted in
   let has s sub =

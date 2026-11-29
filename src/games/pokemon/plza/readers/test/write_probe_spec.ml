@@ -65,17 +65,11 @@ let write_second_spec dir (path, probes) =
       Out_channel.with_open_text out (fun oc ->
           output_string oc (params second))
 
-(* The fixture's images and their probes; one that does not decode fails the
-   test. *)
-let read_image_probes path =
-  match Wire.read_image_probes path with
-  | Ok images -> images
-  | Error e -> failwith (path ^ ": " ^ e)
-
 let () =
   match Array.to_list Sys.argv with
   | [ _; "--second"; fixture; dir ] ->
-      List.iter (write_second_spec dir) (read_image_probes fixture)
+      List.iter (write_second_spec dir)
+        (Image_probe_fixtures.read_image_probes fixture)
   | [ _; "--intro" ] ->
       print_endline
         (params

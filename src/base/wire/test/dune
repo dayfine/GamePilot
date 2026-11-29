@@ -1,5 +1,16 @@
+(library
+ (name image_probe_fixtures)
+ (modules image_probe_fixtures)
+ (libraries gamepilot.wire))
+
 (tests
  (names
+  test_wire
+  test_sticks
+  test_watch_times
+  test_watch_registry
+  test_line_shares_find)
+ (modules
   test_wire
   test_sticks
   test_watch_times

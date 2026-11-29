@@ -243,20 +243,13 @@ let reading =
       "Wild PIDGEY appeared!";
   ]
 
-(* The fixture's images and their probes; one that does not decode fails the
-   test. *)
-let read_image_probes path =
-  match Wire.read_image_probes path with
-  | Ok images -> images
-  | Error e -> failwith (path ^ ": " ^ e)
-
 (* The looks a throw waits through, from the probes of real mGBA frames
    (fixtures/capture_throw.looks.jsonl, cut from the run's wire log): which show
    the player's Pokemon down. *)
 let looks =
   List.map
     (fun (image, probes) -> (image, { Wire.seq = 0; t_ms = 0.; probes }))
-    (read_image_probes "fixtures/capture_throw.looks.jsonl")
+    (Image_probe_fixtures.read_image_probes "fixtures/capture_throw.looks.jsonl")
 
 let player_down () =
   String.concat "; "

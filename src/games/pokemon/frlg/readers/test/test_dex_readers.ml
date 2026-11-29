@@ -54,15 +54,10 @@ let cases label images =
       })
     images
 
-(* The fixture's images and their probes; one that does not decode fails the
-   test. *)
-let read_image_probes path =
-  match Wire.read_image_probes path with
-  | Ok images -> images
-  | Error e -> failwith (path ^ ": " ^ e)
-
 let () =
   Table_test.run "dex readers"
-    (cases "mgba" (read_image_probes "fixtures/dex.mgba.probes.jsonl")
+    (cases "mgba"
+       (Image_probe_fixtures.read_image_probes "fixtures/dex.mgba.probes.jsonl")
     @ cases "mgba shifted"
-        (read_image_probes "fixtures/dex.mgba.shifted.probes.jsonl"))
+        (Image_probe_fixtures.read_image_probes
+           "fixtures/dex.mgba.shifted.probes.jsonl"))

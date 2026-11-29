@@ -384,24 +384,19 @@ let shifted_frame_cases backend images shifted =
         shifted)
     (List.filter (fun r -> List.mem r.reader shift_tested) readers)
 
-(* The fixture's images and their probes; one that does not decode fails the
-   test. *)
-let read_image_probes path =
-  match Wire.read_image_probes path with
-  | Ok images -> images
-  | Error e -> failwith (path ^ ": " ^ e)
-
 let () =
   let backends =
     List.map
       (fun backend ->
         ( backend,
-          read_image_probes ("fixtures/menus." ^ backend ^ ".probes.jsonl") ))
+          Image_probe_fixtures.read_image_probes
+            ("fixtures/menus." ^ backend ^ ".probes.jsonl") ))
       [ "switch"; "mgba" ]
   in
   List.iter (fun (backend, images) -> print_tally backend images) backends;
   let shifted_frames =
-    read_image_probes "fixtures/menus.mgba.shifted.probes.jsonl"
+    Image_probe_fixtures.read_image_probes
+      "fixtures/menus.mgba.shifted.probes.jsonl"
   in
   Table_test.run "menu readers"
     (floors
