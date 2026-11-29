@@ -8,6 +8,7 @@ type t = {
   entry_mode : entry_mode;
   default_trigger : trigger_kind;
   advances_after_accept : int;
+  advances_after_chamber_confirm : int;
 }
 
 type encounter_defaults = {
@@ -20,6 +21,8 @@ type encounter_defaults = {
   legendary_ivs : int;
   default_delay : int;
   groudon_delay : int;
+  default_chamber_delay : int;
+  groudon_chamber_delay : int;
 }
 
 type encounter_levels = {
@@ -41,6 +44,8 @@ let defaults =
     legendary_ivs = 3;
     default_delay = 84;
     groudon_delay = 86;
+    default_chamber_delay = 85;
+    groudon_chamber_delay = 87;
   }
 
 let levels =
@@ -48,7 +53,8 @@ let levels =
 
 let make ~id ~species ~level ~guaranteed_ivs ~ability_kind ~gender_ratio
     ~base_stats ~entry_mode ?(default_trigger = Timeline_single_confirm)
-    ?(advances_after_accept = defaults.default_delay) () =
+    ?(advances_after_accept = defaults.default_delay)
+    ?(advances_after_chamber_confirm = defaults.default_chamber_delay) () =
   {
     id;
     template =
@@ -64,13 +70,17 @@ let make ~id ~species ~level ~guaranteed_ivs ~ability_kind ~gender_ratio
     entry_mode;
     default_trigger;
     advances_after_accept;
+    advances_after_chamber_confirm;
   }
 
 let ramanas_single ~id ~species ?(gender_ratio = defaults.genderless)
-    ?(advances_after_accept = defaults.default_delay) base_stats =
+    ?(advances_after_accept = defaults.default_delay)
+    ?(advances_after_chamber_confirm = defaults.default_chamber_delay)
+    base_stats =
   make ~id ~species ~level:levels.ramanas ~guaranteed_ivs:defaults.legendary_ivs
     ~ability_kind:defaults.standard_ability ~gender_ratio ~base_stats
-    ~entry_mode:Ramanas_slate_chamber ~advances_after_accept ()
+    ~entry_mode:Ramanas_slate_chamber ~advances_after_accept
+    ~advances_after_chamber_confirm ()
 
 let ramanas_hidden ~id ~species base_stats =
   make ~id ~species ~level:levels.ramanas ~guaranteed_ivs:defaults.legendary_ivs
@@ -90,6 +100,7 @@ let all =
       { hp = 100; attack = 100; defense = 90; spatk = 150; spdef = 140; speed = 90 };
     ramanas_single ~id:"groudon" ~species:"Groudon"
       ~advances_after_accept:defaults.groudon_delay
+      ~advances_after_chamber_confirm:defaults.groudon_chamber_delay
       { hp = 100; attack = 150; defense = 140; spatk = 100; spdef = 90; speed = 90 };
     ramanas_single ~id:"rayquaza" ~species:"Rayquaza"
       { hp = 105; attack = 150; defense = 90; spatk = 150; spdef = 90; speed = 95 };

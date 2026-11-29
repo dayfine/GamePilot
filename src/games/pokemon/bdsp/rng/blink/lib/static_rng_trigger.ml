@@ -5,6 +5,7 @@ module ST = Bdsp_rng.Static_targets
 module STL = Bdsp_rng.Static_timeline
 module XS = Bdsp_rng.Xorshift128
 module ICR = In_chamber_reidentifier
+module STM = Static_trigger_model
 
 type search_config = {
   tsv : int;
@@ -22,6 +23,7 @@ type config = {
   advance_delay : int;
   aim_offset_ms : float;
   lease_renew_seconds : float;
+  trigger_model : STM.t;
 }
 
 type plan = {
@@ -30,15 +32,13 @@ type plan = {
   schedule : SPS.t;
   open_t_ms : float;
   confirm_t_ms : float;
+  model : STM.t;
+  confirm_counts : STM.confirm_counts option;
 }
 
 type outcome = { plan : plan; batch_done : Wire.batch_done }
 
 let ms_per_s = 1000.0
-let poll_timeout_ms = 500
-let queue_lead_ms = 500.0
-let press_hold_ms = 100
-let press_cooldown_ms = 150
 let min_prep_advances = 10
 let span_extra_events = 10
 let wait_margin_factor = 1.5
@@ -60,6 +60,7 @@ let default_config ~target ~accept =
     advance_delay = 0;
     aim_offset_ms = 0.0;
     lease_renew_seconds = 30.0;
+    trigger_model = STM.Reset;
   }
 
 let timeline_context config (anchor : ICR.anchor) : STL.context =
@@ -166,19 +167,99 @@ let compute_open_t_ms config (anchor : ICR.anchor) ~target_advance =
   | ST.Direct_no_pokemon_model -> open_time_direct anchor ~target_advance
   | ST.Timeline_single_confirm -> open_time_1pk anchor ~target_advance
 
-let build_plan config (anchor : ICR.anchor)
-    (hit, timeline_start_advance, schedule) =
-  match
+let ( let* ) = Result.bind
+
+let make_plan ~model ~hit ~timeline_start_advance ~schedule ~open_t_ms
+    ~confirm_t_ms =
+  {
+    hit;
+    timeline_start_advance;
+    schedule;
+    open_t_ms;
+    confirm_t_ms;
+    model;
+    confirm_counts = None;
+  }
+
+let counts_for config anchor (p : plan) =
+  STM.confirm_counts
+    ~context:(timeline_context config anchor)
+    anchor ~start_advance:p.timeline_start_advance ~open_t_ms:p.open_t_ms
+    ~confirm_t_ms:p.confirm_t_ms
+
+let with_counts config anchor (p : plan) =
+  match config.target.default_trigger with
+  | ST.Direct_no_pokemon_model -> Ok p
+  | ST.Timeline_single_confirm ->
+      let* counts = counts_for config anchor p in
+      Ok { p with confirm_counts = Some counts }
+
+let build_plan config anchor (hit, timeline_start_advance, schedule) =
+  let* open_t_ms =
     compute_open_t_ms config anchor ~target_advance:timeline_start_advance
-  with
-  | Error msg -> Error msg
-  | Ok open_t_ms ->
-      let confirm_t_ms =
-        open_t_ms
-        +. (schedule.SPS.confirm_seconds *. ms_per_s)
-        +. config.aim_offset_ms
-      in
-      Ok { hit; timeline_start_advance; schedule; open_t_ms; confirm_t_ms }
+  in
+  let confirm_s = schedule.SPS.confirm_seconds in
+  let confirm_t_ms =
+    open_t_ms +. (confirm_s *. ms_per_s) +. config.aim_offset_ms
+  in
+  with_counts config anchor
+    (make_plan ~model:STM.Reset ~hit ~timeline_start_advance ~schedule
+       ~open_t_ms ~confirm_t_ms)
+
+let reset_plan config (anchor : ICR.anchor) hits =
+  let context = timeline_context config anchor in
+  let min_start = anchor.advances_to_last_blink + min_prep_advances in
+  let base_state = anchor.base_state in
+  let* found = first_reachable config ~context ~min_start ~base_state hits in
+  build_plan config anchor found
+
+(* The open leads the confirm by at least the reset model's least spacing:
+   the dialog's readiness, the guard and the calibration offset. *)
+let open_lead_seconds config =
+  config.timings.ready_seconds +. config.timings.guard_seconds
+  +. Float.max 0.0 (config.aim_offset_ms /. ms_per_s)
+
+let chamber_confirm_advance config (hit : SE.hit) =
+  hit.advances - config.target.advances_after_chamber_confirm
+
+let chamber_schedule config ~start (hit : SE.hit) (c : STM.chamber_confirm) =
+  let offset_s = config.aim_offset_ms /. ms_per_s in
+  {
+    SPS.span = hit.advances - start;
+    confirm_seconds = open_lead_seconds config -. offset_s;
+    events_before_confirm = chamber_confirm_advance config hit - start;
+    gap_margin_seconds = c.margin_seconds;
+  }
+
+let chamber_plan config (anchor : ICR.anchor) hit (c : STM.chamber_confirm) =
+  let open_s = c.confirm_seconds -. open_lead_seconds config in
+  let* start, _ = STM.chamber_advances_at anchor ~at_seconds:open_s in
+  let at_ms s = anchor.anchor_time_ms +. (s *. ms_per_s) in
+  let schedule = chamber_schedule config ~start hit c in
+  with_counts config anchor
+    (make_plan ~model:STM.Continuous ~hit ~timeline_start_advance:start
+       ~schedule ~open_t_ms:(at_ms open_s)
+       ~confirm_t_ms:(at_ms c.confirm_seconds))
+
+let chamber_confirm_for config (anchor : ICR.anchor) hit =
+  let prep_s = float_of_int min_prep_advances *. anchor.fitted_tick_seconds in
+  STM.find_chamber_confirm anchor
+    ~advance:(chamber_confirm_advance config hit)
+    ~guard_seconds:config.timings.guard_seconds
+    ~earliest_seconds:(open_lead_seconds config +. prep_s)
+
+let no_chamber_confirm () =
+  Error
+    "Static_rng_trigger: no target advance with a confirm gap both blink phase \
+     ends agree on"
+
+let rec first_chamber_reachable config anchor = function
+  | [] -> no_chamber_confirm ()
+  | hit :: rest -> (
+      match chamber_confirm_for config anchor hit with
+      | Error e -> Error e
+      | Ok (Some c) -> chamber_plan config anchor hit c
+      | Ok None -> first_chamber_reachable config anchor rest)
 
 let plan config (anchor : ICR.anchor) =
   let searcher =
@@ -194,83 +275,23 @@ let plan config (anchor : ICR.anchor) =
   let hits =
     SE.scan searcher ~min_advances ~max_advances ~accept:config.search.accept
   in
-  let context = timeline_context config anchor in
-  let min_start = anchor.advances_to_last_blink + min_prep_advances in
-  Result.bind
-    (first_reachable config ~context ~min_start ~base_state:anchor.base_state
-       hits)
-    (build_plan config anchor)
-
-let press_a () =
-  [
-    Wire.press ~hold_ms:press_hold_ms ~cooldown_ms:press_cooldown_ms [ Wire.A ];
-  ]
-
-let rec wait_until_ms ~lease_renew_ms ~last_lease_ms ~target_ms ~gate_frame =
-  let now_ms = Effects.now () in
-  let last_lease_ms =
-    if now_ms -. last_lease_ms >= lease_renew_ms then (
-      Effects.renew_lease ();
-      now_ms)
-    else last_lease_ms
-  in
-  if now_ms >= target_ms then gate_frame
-  else
-    match
-      Effects.await ~timeout_ms:poll_timeout_ms
-        (fun (m : Effects.measurements) -> m.t_ms >= target_ms)
-    with
-    | Effects.Holds frame ->
-        wait_until_ms ~lease_renew_ms ~last_lease_ms ~target_ms
-          ~gate_frame:(Some frame)
-    | Effects.Timeout ->
-        wait_until_ms ~lease_renew_ms ~last_lease_ms ~target_ms ~gate_frame
-
-let log_press_timing ~log ~plan ~session_ms ~gate_frame ~opening
-    (confirm : Wire.batch_done) =
-  let gate =
-    match gate_frame with
-    | None -> "no new frame"
-    | Some (frame : Effects.measurements) ->
-        Printf.sprintf "seq=%d t=%.3fms" frame.seq frame.t_ms
-  in
-  let opening =
-    match opening with
-    | None -> "none"
-    | Some (batch : Wire.batch_done) ->
-        Printf.sprintf "%s done=%.3fms" batch.batch_id batch.t_ms
-  in
-  let duration_ms = float_of_int (press_hold_ms + press_cooldown_ms) in
-  let completion_slip_ms = confirm.t_ms -. plan.confirm_t_ms -. duration_ms in
-  log
-    (Printf.sprintf
-       "Trigger timing (daemon clock): open scheduled=%.3fms queued from \
-        session=%.3fms (%+.3fms), gate=[%s], open batch=[%s]; confirm \
-        scheduled=%.3fms batch=%s done=%.3fms duration=%.0fms completion \
-        slip=%+.3fms"
-       plan.open_t_ms session_ms
-       (session_ms -. plan.open_t_ms)
-       gate opening plan.confirm_t_ms confirm.batch_id confirm.t_ms duration_ms
-       completion_slip_ms)
+  match (config.trigger_model, config.target.default_trigger) with
+  | STM.Continuous, ST.Timeline_single_confirm ->
+      first_chamber_reachable config anchor hits
+  | STM.Reset, _ | STM.Continuous, ST.Direct_no_pokemon_model ->
+      reset_plan config anchor hits
 
 let execute_plan ~log config (p : plan) =
-  let lease_renew_ms = config.lease_renew_seconds *. ms_per_s in
-  let gate_frame =
-    wait_until_ms ~lease_renew_ms ~last_lease_ms:(Effects.now ())
-      ~target_ms:(p.open_t_ms -. queue_lead_ms)
-      ~gate_frame:None
-  in
-  let session_ms = Effects.now () in
-  let opening =
+  let open_press =
     match config.target.default_trigger with
-    | ST.Direct_no_pokemon_model -> None
-    | ST.Timeline_single_confirm ->
-        Some (Effects.submit_at ~start_at_t_ms:p.open_t_ms (press_a ()))
+    | ST.Direct_no_pokemon_model -> false
+    | ST.Timeline_single_confirm -> true
   in
   let batch_done =
-    Effects.submit_at ~start_at_t_ms:p.confirm_t_ms (press_a ())
+    Static_trigger_press.fire ~log
+      ~lease_renew_ms:(config.lease_renew_seconds *. ms_per_s)
+      ~open_press ~open_t_ms:p.open_t_ms ~confirm_t_ms:p.confirm_t_ms
   in
-  log_press_timing ~log ~plan:p ~session_ms ~gate_frame ~opening batch_done;
   Ok { plan = p; batch_done }
 
 let run ?(log = ignore) config anchor =

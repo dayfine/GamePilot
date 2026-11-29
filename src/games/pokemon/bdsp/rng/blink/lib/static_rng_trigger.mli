@@ -6,8 +6,11 @@
     - searches forward via {!Bdsp_rng.Static_encounter.searcher} for the
       earliest reachable target advance within [min_wait_advances] and
       [max_wait_advances];
-    - computes the exact confirm schedule via
-      {!Bdsp_rng.Static_press_schedule.schedule};
+    - computes the confirm under the configured {!Static_trigger_model.t}:
+      [Reset] by {!Bdsp_rng.Static_press_schedule.schedule} on a timeline
+      restarted at the cry-dialog open, [Continuous] by
+      {!Static_trigger_model.find_chamber_confirm} on the chamber timeline kept
+      running from the anchor;
     - waits until the cry-dialog open time while silently renewing the input
       lease via {!Effects.renew_lease} every ~30 s;
     - opens the cry dialog with [A] (for [Timeline_single_confirm] targets) and
@@ -16,7 +19,8 @@
 
     Implements the static execution workflow from
     [docs/design/BDSP-Static-Legendary-RNG.md] (§1.4,
-    https://github.com/dayfine/Arduino-Source/pull/782). *)
+    https://github.com/dayfine/Arduino-Source/pull/782). Not a port of fork
+    code: the fork has no static trigger; GamePilot follows Project_Xs. *)
 
 type search_config = {
   tsv : int;  (** Trainer Shiny Value (0 suffices for shiny/stat prediction). *)
@@ -46,6 +50,9 @@ type config = {
   lease_renew_seconds : float;
       (** Interval between silent {!Effects.renew_lease} calls while waiting
           (default 30.0 s). *)
+  trigger_model : Static_trigger_model.t;
+      (** Which timeline the confirm is counted on (default [Reset]). A
+          [Direct_no_pokemon_model] target is always planned as [Reset]. *)
 }
 (** Configuration for {!plan} and {!run}. *)
 
@@ -56,20 +63,28 @@ val default_config :
 (** Default static trigger configuration: [tsv = 0], no Synchronize,
     [min_wait_advances = 20], [max_wait_advances = 3000],
     {!Bdsp_rng.Static_press_schedule.default_timings}, zero calibration offset,
-    and 30 s lease renewal. *)
+    30 s lease renewal and the [Reset] trigger model. *)
 
 type plan = {
   hit : Bdsp_rng.Static_encounter.hit;  (** Selected target hit and Pokemon. *)
   timeline_start_advance : int;
-      (** Advance at which the trigger timeline begins (cry dialog open). *)
+      (** Advance at which the trigger timeline begins (cry dialog open). Under
+          [Continuous], the chamber timeline's advance at the open (blink phase
+          at the low end of its window). *)
   schedule : Bdsp_rng.Static_press_schedule.t;
       (** Exact press schedule from [timeline_start_advance] to [hit.advances].
-      *)
+          Under [Continuous], [events_before_confirm] counts chamber events from
+          the open to the confirm and [gap_margin_seconds] is the confirm's
+          distance to the nearest event at either end of the blink window. *)
   open_t_ms : float;
       (** Daemon clock timestamp in ms to begin the trigger timeline. *)
   confirm_t_ms : float;
       (** Exact daemon clock timestamp in ms passed to {!Effects.submit_at} for
           the final encounter confirm press. *)
+  model : Static_trigger_model.t;  (** The model the confirm was aimed on. *)
+  confirm_counts : Static_trigger_model.confirm_counts option;
+      (** The advance at [confirm_t_ms] under both models, for every
+          [Timeline_single_confirm] plan; [None] for a direct trigger. *)
 }
 (** Computed encounter trigger schedule from {!plan}. *)
 
@@ -82,7 +97,14 @@ type outcome = {
 
 val plan : config -> In_chamber_reidentifier.anchor -> (plan, string) result
 (** Purely searches forward from [anchor] and computes the earliest reachable
-    {!plan} without performing effects. *)
+    {!plan} without performing effects. Under [Continuous], a hit is reachable
+    when a confirm instant, at least the open lead plus ten ticks after the
+    anchor, has [hit.advances - target.advances_after_chamber_confirm] as its
+    advance at both ends of the blink-phase window with every modelled event at
+    least [timings.guard_seconds] away; the open press goes the dialog's
+    readiness, the guard and any positive [aim_offset_ms] before it. The
+    calibration offset does not move a [Continuous] confirm: the fitted delay
+    already absorbs the press latency. *)
 
 val run :
   ?log:(string -> unit) ->

@@ -30,8 +30,9 @@ Give each as `--options KEY=VALUE`:
 |---|---|---|---|
 | `target` | kyogre \| groudon \| rayquaza \| ho-oh \| lugia \| mewtwo \| regirock \| regice \| registeel \| articuno \| zapdos \| moltres \| raikou \| entei \| suicune \| latios \| latias \| dialga \| palkia \| uxie \| azelf \| giratina \| heatran \| regigigas \| darkrai \| arceus \| rotom | default `kyogre` | Static legendary target species slug from Static_targets.all. |
 | `shiny` | any \| star \| square \| include_non_shiny | default `any` | Required shiny class: any, star, square, or include_non_shiny (accept non-shiny for calibration). |
-| `delay_ms` | -5000 to 5000 | default `200` | Calibration offset in ms added to the timed encounter confirm press. |
+| `delay_ms` | -5000 to 5000 | default `200` | Calibration offset in ms added to the timed encounter confirm press (trigger_model=reset only). |
 | `advance_offset` | -20 to 20 | default `0` | Signed adjustment to the modeled advances after confirm, from a calibration catch. |
+| `trigger_model` | reset \| continuous | default `reset` | Timeline the final confirm is counted on: reset (restarted at the cry dialog) or continuous (the chamber timeline kept running from the 1PK anchor). |
 | `max_attempts` | 1 to 999 | default `20` | Maximum soft-reset attempts before stopping. |
 | `seed_timeout_s` | 60 to 3600 | default `600` | Maximum seconds to wait for 0PK pedestal seed recovery per attempt. |
 | `start` | current \| reload_save | default `current` | Reload the last in-game save before attempt 1, or use the current view. |
@@ -62,6 +63,16 @@ summary to those rows to measure the signed offset. Use a repeatable offset as
 `--options advance_offset=N` (positive when the battle landed on a later advance).
 
 Reset to the pedestal save after recording the stats if you want another calibration attempt.
+
+`--options trigger_model=continuous` aims the final confirm on the chamber timeline that keeps
+running from the 1PK anchor through the cry dialog, instead of a timeline restarted when the
+dialog opens (`reset`, the default). It only fires when both ends of the Pokémon blink-phase
+window agree on the advance at the confirm, so more anchors end with "no target advance" and a
+soft reset.
+
+Every attempt logs a `Confirm models` line with the advance at the confirm under
+both models; compare it with the battle that came up to tell which model holds. `delay_ms` does
+not move a continuous confirm.
 
 ## What happens
 

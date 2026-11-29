@@ -132,7 +132,8 @@ let static_rng_options : Run_options.declared list =
         Run_options.Int_range (-static_delay_limit_ms, static_delay_limit_ms);
       presence = Run_options.Default "200";
       doc =
-        "Calibration offset in ms added to the timed encounter confirm press.";
+        "Calibration offset in ms added to the timed encounter confirm press \
+         (trigger_model=reset only).";
     };
     {
       key = "advance_offset";
@@ -143,6 +144,15 @@ let static_rng_options : Run_options.declared list =
       doc =
         "Signed adjustment to the modeled advances after confirm, from a \
          calibration catch.";
+    };
+    {
+      key = "trigger_model";
+      value = Run_options.One_of [ "reset"; "continuous" ];
+      presence = Run_options.Default "reset";
+      doc =
+        "Timeline the final confirm is counted on: reset (restarted at the cry \
+         dialog) or continuous (the chamber timeline kept running from the 1PK \
+         anchor).";
     };
     {
       key = "max_attempts";
