@@ -44,7 +44,7 @@ type call =
           [ttl_ms] without input (the daemon's default when absent) *)
   | Lease_release  (** [lease.release]: give the input lease back *)
   | Shutdown
-      (** [shutdown] (v1.22): release every button and end the daemon; its
+      (** [shutdown] (v1.23): release every button and end the daemon; its
           holder's way to stop it on every platform *)
 
 val method_name : call -> string

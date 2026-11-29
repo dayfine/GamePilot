@@ -204,7 +204,7 @@ let start ?watch ?(flags = []) ~daemon ~target ~port ~wire_log ~out_file
 
 let shutdown_wait_s = 5.
 
-(* The shutdown method (v1.22) on a connection of its own: the daemon
+(* The shutdown method (v1.23) on a connection of its own: the daemon
    releases every button and ends, on Windows too, where SIGTERM is a hard
    kill. Its reply is not waited for: the exit is. *)
 let ask_shutdown (t : t) =

@@ -82,8 +82,8 @@ val start :
 
 val stop : t -> unit
 (** Asks the daemon to shut down (the [shutdown] method: every button released),
-    waits up to 5 s for it to exit, else SIGTERM and wait; the claim no longer
-    names it. *)
+    waits up to 5 s for it to exit, else SIGTERM, then SIGKILL after 5 s more;
+    the claim no longer names it. *)
 
 val wait : t -> unit
 (** Waits until the daemon exits, stopping it cleanly on SIGINT or SIGTERM. *)

@@ -146,7 +146,7 @@ void check_server_refuses_input() {
   serving.join();
 }
 
-// shutdown (v1.22) is answered and ends the server loop with no signal: its
+// shutdown (v1.23) is answered and ends the server loop with no signal: its
 // holder's way to end the daemon on Windows, where a signal is a hard kill.
 void check_shutdown_ends_server() {
   const Clock clock;

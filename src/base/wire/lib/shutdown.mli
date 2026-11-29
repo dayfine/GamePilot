@@ -1,4 +1,4 @@
-(** The daemon's [shutdown] method (protocol/v1, v1.22): its holder asks the
+(** The daemon's [shutdown] method (protocol/v1, v1.23): its holder asks the
     daemon to release every button and end, the same on every platform (a signal
     is a hard kill on Windows). *)
 
