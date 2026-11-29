@@ -117,16 +117,12 @@ let rec wait_ready t deadline =
     | Some port -> Ok { t with port; watch_port = port_after out watch_line }
     | None -> Error ("the daemon gave no port: " ^ String.trim out)
   else if exited t.pid then Error ("the daemon exited: " ^ String.trim out)
-  else if Unix.gettimeofday () > deadline then (
-    Unix.kill t.pid Sys.sigterm;
-    Error "the daemon did not start listening in 15 s")
+  else if Unix.gettimeofday () > deadline then
+    Error "the daemon did not start listening in 15 s"
   else (
     Unix.sleepf poll_interval_s;
     wait_ready t deadline)
 
-(* The run folder always: the daemon keeps the run's notes there and, when
-   recording, its frames (Watch-Page.md, Past runs). [flags] are the user's
-   --record, --no-record and --keepawake, as given. *)
 (* The claim says which daemon the holder runs now, so a Stop from anywhere
    can reach it. *)
 let record_daemon ?watch t =
@@ -146,6 +142,17 @@ let record_daemon ?watch t =
         (fun () -> t)
         (Console_claim.Claim.set_daemon held (Some daemon))
 
+(* A daemon that started but is not usable (no port, or not recorded in the
+   claim) is ended, so it never drives the board with no holder knowing. *)
+let end_unusable pid e =
+  (try Unix.kill pid Sys.sigterm with Unix.Unix_error _ -> ());
+  (try ignore (Unix.waitpid [] pid : int * Unix.process_status)
+   with Unix.Unix_error _ -> ());
+  Error e
+
+(* The run folder always: the daemon keeps the run's notes there and, when
+   recording, its frames (Watch-Page.md, Past runs). [flags] are the user's
+   --record, --no-record and --keepawake, as given. *)
 let start ?watch ?(flags = []) ~daemon ~target ~port ~wire_log ~out_file
     ~checkpoint () =
   let args =
@@ -169,6 +176,7 @@ let start ?watch ?(flags = []) ~daemon ~target ~port ~wire_log ~out_file
            { pid; out_file; port; watch_port = None; claim = target.held }
            (Unix.gettimeofday () +. ready_timeout_s))
         (record_daemon ?watch)
+      |> Result.fold ~ok:Result.ok ~error:(end_unusable pid)
   | exception Unix.Unix_error (e, _, _) ->
       Unix.close out;
       Error (daemon ^ ": " ^ Unix.error_message e)
