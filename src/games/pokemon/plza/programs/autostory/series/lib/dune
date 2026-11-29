@@ -1,11 +1,9 @@
 (library
- (name plza_series)
- (public_name gamepilot.plza_series)
+ (name plza_autostory_series)
+ (public_name gamepilot.plza_autostory_series)
  (libraries
-  gamepilot.wire
   gamepilot.effects
   gamepilot.switch
-  gamepilot.watch_report
   gamepilot.engine_run
   gamepilot.run_options
   gamepilot.plza_readers
