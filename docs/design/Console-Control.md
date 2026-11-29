@@ -56,16 +56,88 @@ from its serial port.
 A run's ID stays its handle (`gamepilot stop RUN_ID`): `gamepilot` finds the console whose claim
 names it. Finished runs leave nothing in `.consoles/`: their record is the run folder, as today.
 
-States, as a variant in the library (not a string):
+Each change of state below is a line in the hub's history and in `gamepilot console status`.
 
-| State | Means |
-|---|---|
-| free | no claim, or the holder died |
-| session | a console session holds it: its daemon runs, keep-awake as set |
-| session, yielded | a run borrowed the console from the session (below) |
-| run starting / running / stopping | a program run holds it |
+## Console states
 
-Each change of state is a line in the hub's history and in `gamepilot console status`.
+What a console is doing is four things, each with its own small machine, rather than one machine
+with every combination:
+
+1. **Who holds it** (the claim): free, a session, or a run. OCaml, in the claim.
+2. **Who holds the input lease** inside that holder's daemon: the program, a person, or nobody
+   (`Watch-Page.md`, "Input lease"). The daemon.
+3. **Whether the hardware answers**: the capture device and the controller board. The daemon
+   reports it (source health); OCaml decides what to do.
+4. **What the screen shows**: unknown, asleep, HOME, in a game. Only readers know, and only when a
+   daemon is up.
+
+Keep-awake is not a state: it presses whenever a daemon is up, the lease is free and the console
+has been idle for the set time (`Watch-Page.md`, "Keep-awake"). So it runs in "session" with the
+lease free, and in a run between the program's batches; it does not run when the console is free
+(no daemon), which is why a session should outlive a run (borrowing, below).
+
+### 1. Who holds the console
+
+```mermaid
+stateDiagram-v2
+    [*] --> Free
+    Free --> Session: console start / Start Session
+    Free --> Run: run / Run
+    Session --> Yielded: run on this console (borrow)
+    Yielded --> Session: run ended, hands back
+    Session --> Free: console stop / Stop Session / holder died
+    Run --> Stopping: Stop (any entry point) / program ends
+    Stopping --> Forced: still running 10 s later / second Stop
+    Stopping --> Free: exited (no session to hand back to)
+    Stopping --> Session: exited, hands back to a yielded session
+    Forced --> Free: killed
+    Run --> Free: holder died (the lock frees itself)
+```
+
+`Run` covers starting (claim taken, first daemon starting) and running (a checkpoint's daemon up);
+between checkpoints the run holds the claim with no daemon for a moment. "Yielded" is the session's
+side of a borrow: the run holds the console, the session waits to get it back.
+
+### 2. Who holds the input lease (while a daemon is up)
+
+```mermaid
+stateDiagram-v2
+    [*] --> Nobody
+    Nobody --> Program: the program's first input
+    Program --> Nobody: lease.release / disconnect / no input for ttl_ms
+    Nobody --> Person: ctl / the pad: first input
+    Person --> Nobody: lease.release / disconnect / no input for ttl_ms
+    Nobody --> Nobody: idle for the set time: keep-awake press
+```
+
+The lease (`daemon/src/input_lease.h`) is taken with the first input and renewed by every input and
+queued batch; anyone else's input is refused, naming the holder. So a person's `ctl` in a session is
+"manual control", and in a run it is refused until the program lets go (it does not pause the
+program). Taking over a running program is a stop, then a session. Stop releases every button
+whoever holds the lease.
+
+### 3. Whether the hardware answers
+
+```mermaid
+stateDiagram-v2
+    [*] --> Unknown
+    Unknown --> Up: frames arrive, board handshake done
+    Up --> Lost: no frames, or the board stops answering
+    Lost --> Up: back within the grace time
+    Lost --> Failed: not back: the holder stops (a run fails, a session reports it)
+```
+
+New: today a lost capture device or board is not reconnected, and a view-only source is only
+reported stale (`daemon/src/view_backend.h`). The grace time and reconnecting are to add. Lost is
+shown on the hub, the watch page and `console status` at once; a run's program sees it as
+its next wait failing, as today.
+
+### 4. What the screen shows
+
+Read, not tracked: a daemon's readers say unknown, asleep (black, no signal change), HOME or in a
+game. A run checks its start state as its first event does now (`Programs-As-Goals.md`), so starting
+a run on a console that fell asleep while free fails at its precondition rather than pressing into
+the dark. Waking the console as a run's first step is a later choice (open questions).
 
 ## Keep-awake
 
@@ -102,7 +174,7 @@ Keep-awake belongs to the console, not to one daemon (a run starts a daemon per 
   set, and takes `ctl` commands.
 - **Driving by hand**: `gamepilot ctl --console ID ...` finds the daemon in the claim, whoever holds
   it: a session's, or a run's (then the input lease decides, as today: `ctl` is refused while the
-  program holds the lease, and a person holding it pauses the program). The pad in the hub and on
+  program holds the lease). The pad in the hub and on
   the watch page comes later (`Control-UI.md` step 3) on the same lease.
 
 ## A run on a console that has a session
@@ -201,5 +273,7 @@ Each PR updates the contract table in the guide for the rows it completes.
 3. **The browser test in CI**: it needs Node, Playwright's Chromium and FFmpeg. In CI on one
    platform, or a manual check before a release?
 4. **The hub as a login item**: installed by `gamepilot setup` by default, or only when asked?
-5. **Windows**: the claim's lock (`lockf`) and the signals behave differently there; force on
+5. **Waking a console**: a run that finds the console asleep fails at its start state. Should it
+   wake it (HOME, then the game) itself, as a step every Switch program shares?
+6. **Windows**: the claim's lock (`lockf`) and the signals behave differently there; force on
    Windows is TerminateProcess only. Checked by the Windows CI build and one manual pass.
