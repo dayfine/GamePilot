@@ -21,7 +21,8 @@
     {!Evolution_stone_steps} is the game's. *)
 
 val stones : string list
-(** The evolution stones' slugs: fire, water, thunder, leaf and moon. *)
+(** The evolution stones' slugs: fire, water, thunder, leaf, moon and sun (the
+    Sun Stone evolves Gloom and Sunkern; no Kanto mart sells it). *)
 
 type use = {
   stone : string;  (** a slug of {!stones} *)
@@ -59,14 +60,14 @@ val run :
   game_steps ->
   stone:string ->
   member:Frlg_battle.Level_up.member ->
-  (string, Pokemon_engine.Failure.cause) result
-(** The stone on the member, from the overworld back to it:
-    ["evolved; declined 0 moves"]. The screens after USE are answered one by
-    one, not by {!Frlg_battle.Level_up.run}, which gives an evolution scene only
-    to a member that levelled. Fails as [not_a_stone] (the item is not in
-    {!stones}), [not_in_bag], [stone_failed] (with why the screens after it did
-    not go as above) or [no_evolution] (the member came back unevolved), or as a
-    game step's cause. *)
+  (int, Pokemon_engine.Failure.cause) result
+(** The stone on the member, from the overworld back to it: the moves the
+    evolved species offered, each declined. The screens after USE are answered
+    one by one, not by {!Frlg_battle.Level_up.run}, which gives an evolution
+    scene only to a member that levelled. Fails as [not_a_stone] (the item is
+    not in {!stones}), [not_in_bag], [stone_failed] (with why the screens after
+    it did not go as above) or [no_evolution] (the member came back unevolved),
+    or as a game step's cause. *)
 
 val max_looks : int
 (** 20: the screens answered after USE before it fails. *)

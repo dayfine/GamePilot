@@ -2,7 +2,14 @@ module Level_up = Frlg_battle.Level_up
 module F = Pokemon_engine.Failure
 
 let stones =
-  [ "fire-stone"; "water-stone"; "thunder-stone"; "leaf-stone"; "moon-stone" ]
+  [
+    "fire-stone";
+    "water-stone";
+    "thunder-stone";
+    "leaf-stone";
+    "moon-stone";
+    "sun-stone";
+  ]
 
 module J = Json_field
 
@@ -88,8 +95,7 @@ let after_use game_steps ~stone ~slot =
   | Ok seen ->
       let* () = game_steps.close_bag () in
       game_steps.log ("Stone: " ^ describe_seen seen ^ ".");
-      if seen.evolved then Ok (describe_seen seen)
-      else Error (no_evolution stone slot)
+      if seen.evolved then Ok seen.declined else Error (no_evolution stone slot)
 
 let run game_steps ~stone ~(member : Level_up.member) =
   if not (List.mem stone stones) then

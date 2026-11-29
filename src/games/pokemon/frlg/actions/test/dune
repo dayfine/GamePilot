@@ -105,6 +105,8 @@
   fixtures/capture_throw.looks.jsonl)
  (libraries
   yojson
+  ounit2
+  matchers
   gamepilot.table_test
   gamepilot.strings
   gamepilot.wire

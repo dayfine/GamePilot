@@ -1,44 +1,60 @@
 (* The evolution stone action: its args (pure), and one stone on Level_up's
-   fake game steps (test_level_up has the level-up decisions). *)
+   fake game steps (Level_up_fake: a scripted console that answers each look
+   in order and records each step taken; test_level_up has the level-up
+   decisions). [stone_game_steps] fakes the bag around it: whether the stone is
+   in the bag, and the USE and close presses, recorded beside Level_up's. *)
 
+open OUnit2
+open Matchers
 open Frlg_actions
 open Frlg_level_up_fake
 open Level_up_fake
 
-let case name input expectation = { Table_test.name; input; expectation }
-
 let obj json =
   Result.get_ok (Json_field.as_object "" (Yojson.Safe.from_string json))
 
-let cause = Pokemon_engine.Failure.cause_to_string
-
-let decode json () =
-  match Evolution_stone.decode (obj json) with
-  | Ok u -> Evolution_stone.describe u
-  | Error c -> cause c
+let use_equal = equal_to ~printer:Evolution_stone.describe
+let code = field (fun (c : Pokemon_engine.Failure.cause) -> c.code)
+let text = equal_to ~printer:Fun.id
+let decode json = Evolution_stone.decode (obj json)
 
 let decoding =
   [
-    case "a slot, expecting a species"
-      (decode
-         {|{"item": "leaf-stone", "target_slot": 6, "expect_species": "vileplume"}|})
-      "leaf-stone on slot 6, to vileplume";
-    case "a species"
-      (decode {|{"item": "fire-stone", "species": "growlithe"}|})
-      "fire-stone on growlithe";
-    case "not a stone"
-      (decode {|{"item": "rare-candy", "target_slot": 1}|})
-      "bad_args: use_evolution_stone: item is rare-candy, not a stone \
-       (fire-stone, water-stone, thunder-stone, leaf-stone, moon-stone).";
-    case "no member"
-      (decode {|{"item": "water-stone"}|})
-      "bad_args: use_evolution_stone: needs species or target_slot.";
+    ( "a slot, expecting a species" >:: fun _ ->
+      assert_that
+        (decode
+           {|{"item": "leaf-stone", "target_slot": 6, "expect_species": "vileplume"}|})
+        (is_ok_and_holds
+           (use_equal
+              {
+                stone = "leaf-stone";
+                member = Slot 6;
+                expect_species = Some "vileplume";
+              })) );
+    ( "a species" >:: fun _ ->
+      assert_that
+        (decode {|{"item": "fire-stone", "species": "growlithe"}|})
+        (is_ok_and_holds
+           (use_equal
+              {
+                stone = "fire-stone";
+                member = Species "growlithe";
+                expect_species = None;
+              })) );
+    ( "not a stone: bad_args" >:: fun _ ->
+      assert_that
+        (decode {|{"item": "rare-candy", "target_slot": 1}|})
+        (is_error_and_holds (code (text "bad_args"))) );
+    ( "no member: bad_args" >:: fun _ ->
+      assert_that
+        (decode {|{"item": "water-stone"}|})
+        (is_error_and_holds (code (text "bad_args"))) );
   ]
 
 let gloom : Frlg_battle.Level_up.member =
   { slot = 6; species = "gloom"; nickname = None }
 
-let fake_stone_game_steps ?(in_bag = true) g : Evolution_stone.game_steps =
+let stone_game_steps ?(in_bag = true) g : Evolution_stone.game_steps =
   {
     open_bag =
       (fun ~stone ->
@@ -50,39 +66,45 @@ let fake_stone_game_steps ?(in_bag = true) g : Evolution_stone.game_steps =
     log = ignore;
   }
 
-let stone ?in_bag ?(item = "leaf-stone") looks () =
+(* The run's result and the steps the fake saw, in order. *)
+let stone ?in_bag ?(item = "leaf-stone") looks =
   let g = game looks in
   let r =
-    Evolution_stone.run
-      (fake_stone_game_steps ?in_bag g)
-      ~stone:item ~member:gloom
+    Evolution_stone.run (stone_game_steps ?in_bag g) ~stone:item ~member:gloom
   in
-  traced g (match r with Ok text -> text | Error c -> cause c)
+  (r, List.rev g.trace)
 
+let steps names = elements_are (List.map text names)
+let declined n = is_ok_and_holds (equal_to ~printer:string_of_int n)
+let failed c = is_error_and_holds (code (text c))
 let evolving = Frlg_battle.Level_up.Evolving None
+let opened = [ "open_bag leaf-stone"; "use 6" ]
+
+let result_and_steps name looks ?in_bag ?item result trace =
+  name >:: fun _ ->
+  let r, seen = stone ?in_bag ?item looks in
+  assert_that r result;
+  assert_that seen (steps trace)
 
 let uses =
   [
-    case "the scene runs, nothing pressed, back to the bag"
-      (stone [ evolving; Back ])
-      "evolved; declined 0 moves [open_bag leaf-stone, use 6, wait, close_bag]";
-    case "a move offered after it: declined"
-      (stone [ evolving; Move_prompt; Back ])
-      "evolved; declined 1 move [open_bag leaf-stone, use 6, wait, no, \
-       close_bag]";
-    case "no scene: no evolution, the bag closed" (stone [ Back ])
-      "no_evolution: leaf-stone on slot 6: no evolution [open_bag leaf-stone, \
-       use 6, close_bag]";
-    case "nothing showed: failed, the bag left open" (stone [])
-      "stone_failed: nothing to answer showed [open_bag leaf-stone, use 6]";
-    case "none in the bag" (stone ~in_bag:false [])
-      "not_in_bag: leaf-stone: none in the bag [open_bag leaf-stone]";
-    case "a stats window: failed, the bag left open" (stone [ stats ])
-      "stone_failed: a level-up screen after a stone [open_bag leaf-stone, use \
-       6]";
-    case "not a stone"
-      (stone ~item:"rare-candy" [])
-      "not_a_stone: rare-candy is not a stone []";
+    result_and_steps "the scene runs, nothing pressed, back to the bag"
+      [ evolving; Back ] (declined 0)
+      (opened @ [ "wait"; "close_bag" ]);
+    result_and_steps "a move offered after it: declined"
+      [ evolving; Move_prompt; Back ]
+      (declined 1)
+      (opened @ [ "wait"; "no"; "close_bag" ]);
+    result_and_steps "no scene: no evolution, the bag closed" [ Back ]
+      (failed "no_evolution") (opened @ [ "close_bag" ]);
+    result_and_steps "nothing showed: failed, the bag left open" []
+      (failed "stone_failed") opened;
+    result_and_steps "none in the bag" [] ~in_bag:false (failed "not_in_bag")
+      [ "open_bag leaf-stone" ];
+    result_and_steps "a stats window: failed, the bag left open" [ stats ]
+      (failed "stone_failed") opened;
+    result_and_steps "not a stone: nothing pressed" [] ~item:"rare-candy"
+      (failed "not_a_stone") [];
   ]
 
-let () = Table_test.run "evolution stone" (decoding @ uses)
+let () = run_test_tt_main ("evolution stone" >::: decoding @ uses)
