@@ -3,11 +3,21 @@ type frame = { t_ms : float; image : Gray_image.t }
 type settings = {
   near_ms : float;  (** reference frames start this far from the frame *)
   far_ms : float;  (** and end this far *)
-  shift : int;  (** pixels a frame may sway from its references *)
+  max_shift : int;  (** pixels the references are aligned over *)
+  stride : int;  (** every this many pixels are compared to align them *)
+  shift : int;  (** pixels a frame may sway from its aligned references *)
   max_change : int;  (** a change is kept as a byte *)
 }
 
-let settings = { near_ms = 200.; far_ms = 400.; shift = 1; max_change = 255 }
+let settings =
+  {
+    near_ms = 200.;
+    far_ms = 400.;
+    max_shift = 4;
+    stride = 2;
+    shift = 1;
+    max_change = 255;
+  }
 
 (* The frames 0.2 to 0.4 s before (or after) frame [i]; the frames are in
    time order, so the walk stops past the far end. *)
@@ -49,25 +59,74 @@ let median_map refs ~size =
   let scratch = Array.make (Array.length refs) 0 in
   Array.init size (median_at refs scratch)
 
-(* The smallest difference between the pixel and the reference within
-   [shift] pixels: a sway of a pixel between the frame and its references
-   changes no pixel, a shut eye changes its middle all the same. *)
-let shifted_change (image : Gray_image.t) reference x y =
+(* The summed difference between the image and the reference shifted by
+   [(dx, dy)], over every [stride]th pixel of the image's inside, [reach] in
+   from each edge. *)
+let shifted_cost (image : Gray_image.t) reference ~reach (dx, dy) =
+  let s = settings.stride in
+  let total = ref 0. in
+  for row = 0 to (image.height - (2 * reach) - 1) / s do
+    let y = reach + (row * s) in
+    for col = 0 to (image.width - (2 * reach) - 1) / s do
+      let x = reach + (col * s) in
+      let v = float_of_int (Gray_image.get image x y) in
+      total :=
+        !total +. Float.abs (v -. reference (((y + dy) * image.width) + x + dx))
+    done
+  done;
+  !total
+
+let shifts reach =
+  List.concat_map
+    (fun dy -> List.init ((2 * reach) + 1) (fun k -> (k - reach, dy)))
+    (List.init ((2 * reach) + 1) (fun k -> k - reach))
+
+(* The shift, within [reach] on each axis, with the smallest difference; the
+   unshifted reference on a tie. *)
+let best_shift image reference ~reach =
+  List.fold_left
+    (fun (best, cost) d ->
+      let c = shifted_cost image reference ~reach d in
+      if c < cost then (d, c) else (best, cost))
+    ((0, 0), shifted_cost image reference ~reach (0, 0))
+    (shifts reach)
+  |> fst
+
+let pixel (image : Gray_image.t) p = float_of_int (Char.code image.pixels.[p])
+
+let alignment ~reach image ~reference =
+  best_shift image (pixel reference) ~reach
+
+let clamp v n = max 0 (min (n - 1) v)
+
+(* The smallest difference between the pixel and the aligned reference within
+   [shift] pixels: what sway is left after the alignment changes no pixel, a
+   shut eye changes its middle all the same. *)
+let shifted_change (image : Gray_image.t) reference (ax, ay) x y =
   let v = float_of_int (Gray_image.get image x y) in
+  let cx = clamp (x + ax) image.width and cy = clamp (y + ay) image.height in
   let best = ref Float.infinity in
   for
-    sy = max 0 (y - settings.shift)
-    to min (image.height - 1) (y + settings.shift)
+    sy = max 0 (cy - settings.shift)
+    to min (image.height - 1) (cy + settings.shift)
   do
     for
-      sx = max 0 (x - settings.shift)
-      to min (image.width - 1) (x + settings.shift)
+      sx = max 0 (cx - settings.shift)
+      to min (image.width - 1) (cx + settings.shift)
     do
       best :=
         Float.min !best (Float.abs (v -. reference.((sy * image.width) + sx)))
     done
   done;
   !best
+
+(* Each pixel's smaller change from the two aligned references. *)
+let change_from image (mb, ab) (ma, aa) =
+  Array.init (String.length image.Gray_image.pixels) (fun p ->
+      let x = p mod image.width and y = p / image.width in
+      Float.min
+        (shifted_change image mb ab x y)
+        (shifted_change image ma aa x y))
 
 let compute (frames : frame array) i =
   let before = references frames i ~before:true in
@@ -76,11 +135,11 @@ let compute (frames : frame array) i =
   else
     let image = frames.(i).image in
     let size = String.length image.pixels in
-    let mb = median_map before ~size and ma = median_map after ~size in
-    Some
-      (Array.init size (fun p ->
-           let x = p mod image.width and y = p / image.width in
-           Float.min (shifted_change image mb x y) (shifted_change image ma x y)))
+    let aligned refs =
+      let m = median_map refs ~size in
+      (m, best_shift image (Array.get m) ~reach:settings.max_shift)
+    in
+    Some (change_from image (aligned before) (aligned after))
 
 type t = {
   frames : frame Dynarray.t;

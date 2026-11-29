@@ -1,11 +1,13 @@
 (** What changes in each captured frame of the pixels around the eye, for
     {!Eye_blink_frames} and {!Eye_template_cut}: each frame is compared, pixel
     by pixel, with the median of the frames 0.2 to 0.4 s before it and with the
-    median of those 0.2 to 0.4 s after it, allowing a pixel of sway, and keeps
-    the smaller difference. A blink (shut for about 0.1 s) differs from both; a
-    slow sway differs from neither by much. Frames come in as a capture runs,
-    and each map is worked out once, when the frames after it are in. Not a port
-    (issue #423). *)
+    median of those 0.2 to 0.4 s after it, each shifted to line up with the
+    frame (the player sways a few pixels in a few tenths of a second, his whole
+    picture with him) and allowing a pixel more, and keeps the smaller
+    difference. A blink (shut for about 0.1 s) differs from both; a slow sway
+    differs from neither by much. Frames come in as a capture runs, and each map
+    is worked out once, when the frames after it are in. Not a port (issue
+    #423). *)
 
 type frame = { t_ms : float; image : Gray_image.t }
 (** One captured frame: when the daemon took it and the pixels around the eye.
@@ -28,6 +30,12 @@ val length : t -> int
 
 val frame : t -> int -> frame
 (** Frame [i], from 0; it must exist. *)
+
+val alignment : reach:int -> Gray_image.t -> reference:Gray_image.t -> int * int
+(** How far the reference's picture sits from the image's, two images of one
+    size: the [(dx, dy)] within [reach] on each axis for which the image's pixel
+    [(x, y)] differs least from the reference's [(x + dx, y + dy)], compared
+    over the image's inside. *)
 
 val change_map : t -> int -> float array option
 (** Frame [i]'s change, one value (0..255) per pixel row by row; [None] when no
