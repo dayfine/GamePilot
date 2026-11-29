@@ -35,15 +35,12 @@ let read_with steps ~describe ~unread =
   steps.close_card ();
   read
 
-let wait ms =
-  ignore (Effects.submit [ Wire.Wait { wait_ms = ms } ] : Wire.batch_done)
-
 let console_game_steps ~log ~look =
   {
     open_card =
       (fun () -> Menu_cursor.open_start_menu_row Trainer_card_money.player_row);
     look;
-    wait;
+    wait = Switch.Switch_presses.wait;
     now_ms = Effects.now;
     close_card = (fun () -> Trainer_card_money.close ~log);
     log;

@@ -19,7 +19,7 @@ type options = {
 let defaults ?(port = 0) () =
   {
     daemon = Repo_io.Repo_files.default_daemon ();
-    runs_dir = Attached_run.default_runs_dir ();
+    runs_dir = Run_record.default_runs_dir ();
     log_dir = Filename.get_temp_dir_name ();
     config = None;
     port;
