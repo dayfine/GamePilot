@@ -8,6 +8,8 @@
   gamepilot.switch
   gamepilot.repo_io
   gamepilot.run_record
+  gamepilot.console_claim
+  gamepilot.console_config
   gamepilot.watch_report
   gamepilot.strings
   unix

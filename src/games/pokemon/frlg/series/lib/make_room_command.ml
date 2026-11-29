@@ -38,7 +38,7 @@ let state (setup : Pf.setup) id = Filename.concat setup.states (id ^ ".start.ss"
 (* mGBA: 00-make-room starts from its own state, else from the chain's first. *)
 let ensure_start (setup : Pf.setup) from_id =
   let own = state setup M.id and first = state setup from_id in
-  match setup.backend with
+  match Daemon_process.target_backend setup.target with
   | Daemon_process.Mgba _ when Sys.file_exists own -> Ok ()
   | Daemon_process.Mgba _ when Sys.file_exists first ->
       Ok (Run_record.copy_file ~src:first ~dst:own)
@@ -168,8 +168,11 @@ let read_live setup world decide say log port =
 let party setup world record decide say log =
   match
     Daemon_process.start ?watch:setup.Pf.watch
-      ~flags:(Daemon_process.viewport_args setup.backend setup.viewport)
-      ~daemon:setup.daemon ~backend:setup.backend ~port:0
+      ~flags:
+        (Daemon_process.viewport_args
+           (Daemon_process.target_backend setup.target)
+           setup.viewport)
+      ~daemon:setup.daemon ~target:setup.target ~port:0
       ~wire_log:(Run_record.path record "wire.jsonl")
       ~out_file:(Run_record.path record "daemon.out")
       ~checkpoint:M.id ()

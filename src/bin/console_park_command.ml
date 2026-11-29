@@ -113,16 +113,14 @@ let on_port_result ~port ~owner which =
 
 let on_port ~port ~owner which = exit_code (on_port_result ~port ~owner which)
 
-(* A daemon of its own on the board and the card for the step; the step's
-   error. *)
-let with_daemon ~daemon ~serial ~frames ~log_dir which =
+(* A daemon of its own on the board and the card for the step, the caller
+   holding the console's claim (Console_hold); the step's error. *)
+let with_daemon ~daemon ~target ~log_dir which =
   let name = name which in
   let file ext = Filename.concat log_dir ("gamepilot-" ^ name ^ ext) in
   match
-    Daemon_process.start ~daemon
-      ~backend:(Daemon_process.Switch { serial; frames })
-      ~port:0 ~wire_log:(file ".wire.jsonl") ~out_file:(file ".daemon.out")
-      ~checkpoint:name ()
+    Daemon_process.start ~daemon ~target ~port:0 ~wire_log:(file ".wire.jsonl")
+      ~out_file:(file ".daemon.out") ~checkpoint:name ()
   with
   | Error e ->
       log ("[Console] no daemon: " ^ e);
@@ -170,16 +168,26 @@ let rec parse f = function
           parse { f with session = { f.session with watch_port = Some p } } rest)
   | a :: _ -> Error ("unknown argument " ^ a)
 
-let run_park_or_resume which f =
+(* The step on a board and card given by flags, the console's claim held. *)
+let on_board (which : [ `Park | `Resume ]) f frames =
+  let step target =
+    with_daemon ~daemon:f.session.daemon ~target ~log_dir:f.session.log_dir
+      which
+    |> exit_code
+  in
+  Console_hold.with_target
+    (Daemon_process.Switch { serial = f.serial; frames })
+    ~kind:Console_claim.Claim_record.Run
+    ~id:(Console_hold.run_id (name which))
+    ~busy:Console_hold.busy_exit step
+
+let run_park_or_resume (which : [ `Park | `Resume ]) f =
   match (f.console, f.frames) with
   | Some id, None ->
       Console_session.with_console f.session ~console_id:(Some id)
         ~checkpoint:(name which) (fun d ->
-          on_port ~port:d.port ~owner:(owner which) which)
-  | _, Some frames ->
-      with_daemon ~daemon:f.session.daemon ~serial:f.serial ~frames
-        ~log_dir:f.session.log_dir which
-      |> exit_code |> Result.ok
+          Ok (on_port ~port:d.port ~owner:(owner which) which))
+  | _, Some frames -> on_board which f frames
   | None, None ->
       Error "--console ID, --capture DEVICE, or --replay VIDEO is required"
 

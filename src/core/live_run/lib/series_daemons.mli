@@ -24,22 +24,23 @@ type t
 
 val create :
   daemon:string ->
-  backend:Daemon_process.backend ->
+  target:Daemon_process.target ->
   flags:string list ->
   port:int ->
   watch:Daemon_process.watch option ->
   series ->
   t
 (** The daemons of that series, all its checkpoints to come. [daemon] is the
-    daemon's path, [flags] its recording and keep-awake flags as the user gave
-    them, [port] the program's port asked for (0: any) and [watch] the watch
-    page, if any. No daemon has run yet; the series' record is written
-    ({!Series_watch.start}). *)
+    daemon's path, [target] the console they drive (its claim held for the
+    series by the caller, {!Console_hold}), [flags] its recording and keep-awake
+    flags as the user gave them, [port] the program's port asked for (0: any)
+    and [watch] the watch page, if any. No daemon has run yet; the series'
+    record is written ({!Series_watch.start}). *)
 
 val create_for_runs :
   daemon:string ->
   runs_dir:string ->
-  backend:Daemon_process.backend ->
+  target:Daemon_process.target ->
   viewport:string option ->
   ?program_flags:string list ->
   daemon_flags:string list ->
