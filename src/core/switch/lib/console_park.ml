@@ -19,6 +19,16 @@ let screen () =
 
 let is_home m = match H.read m with H.Home _ -> true | _ -> false
 
+(* HOME's probes and the card's no-signal bars ({!No_signal}). *)
+let probes ~picture color = H.probes ~picture color @ No_signal.probes ~picture
+
+(* The card's colour bars are no screen to park from or resume: nothing is
+   pressed on them. *)
+let check_signal () =
+  match Effects.read () with
+  | Some m when No_signal.shown m -> Error No_signal.message
+  | Some _ | None -> Ok ()
+
 let await_home () =
   match Effects.await ~timeout_ms:home_wait_ms is_home with
   | Holds _ -> Ok ()
@@ -42,9 +52,14 @@ let park_from ~log = function
           press ~hold_ms:home_hold_ms ~cooldown_ms:home_settle_ms Wire.Home;
           await_home ())
 
+let ( let* ) = Result.bind
+
 let park ~log ~picture color =
-  Effects.with_probes (H.probes ~picture color) (fun () ->
-      let result = park_from ~log (screen ()) in
+  Effects.with_probes (probes ~picture color) (fun () ->
+      let result =
+        let* () = check_signal () in
+        park_from ~log (screen ())
+      in
       (match result with
       | Ok () -> log ("[Park] " ^ H.to_string (screen ()))
       | Error e -> log ("[Park] " ^ e));
@@ -71,8 +86,11 @@ let move_cursor ~log ~cursor k =
 (* After A: the user select gets A (the highlighted user), until a picture
    that is neither HOME, the user select nor black, for [steady_ms]: HOME's
    zoom after A passes such frames before the user select shows (console B,
-   2026-11-24, FireRed closed: read as resumed). *)
-let in_game m = H.read m = H.Elsewhere && not (H.black m)
+   2026-11-24, FireRed closed: read as resumed). The card's colour bars are
+   not the game either. *)
+let in_game m =
+  H.read m = H.Elsewhere && (not (H.black m)) && not (No_signal.shown m)
+
 let steady_ms = 1500.
 
 (* [in_game] since [steady_ms] ago, the user select (before a launch) at once. *)
@@ -97,8 +115,6 @@ let rec until_game ~log ~launched =
       log "[Resume] the user select: A on the highlighted user";
       press Wire.A;
       until_game ~log ~launched:true
-
-let ( let* ) = Result.bind
 
 (* HOME's row holds up to 12 games, then All Software: 12 presses one way
    pass every tile. *)
@@ -161,7 +177,8 @@ let rec resume_from ~log = function
   | Home _ -> from_home ~log
 
 let resume ~log ~picture color =
-  Effects.with_probes (H.probes ~picture color) (fun () ->
+  Effects.with_probes (probes ~picture color) (fun () ->
+      let* () = check_signal () in
       let screen = screen () in
       log ("[Resume] " ^ H.to_string screen);
       resume_from ~log screen)

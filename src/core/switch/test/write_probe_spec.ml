@@ -1,6 +1,8 @@
 (* Prints the [subscribe] params for the daemon's offline [probe_images] tool
-   (regen_fixture.sh). With no argument: the HOME, close-game popup and launch
-   black readers' probes, with FireRed's tile colour, on the GBA picture. With
+   (regen_fixture.sh). With no argument: the HOME, close-game popup, launch
+   black and no-signal readers' probes, with FireRed's tile colour, on the GBA
+   picture. With [no-signal]: the no-signal reader's probes on the whole frame.
+   With
    [delete-save]: the delete-save screens' probes on the whole frame, an icon
    probe per game whose template is the PNG file [<key>-icon.png] beside the
    spec. With [code-keyboard]: the code keyboard's probes on the whole
@@ -11,6 +13,9 @@ let home_probes () =
   Switch.Home_screen.probes ~picture Fire_red_spec.tile
   @ Switch.Close_game_popup.probes ~picture
   @ Switch.Black_screen.probes ~picture
+  @ Switch.No_signal.probes ~picture
+
+let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 
 let delete_save_probes () =
   let module S = Switch.Delete_save_screen in
@@ -24,6 +29,7 @@ let () =
     match Sys.argv with
     | [| _; "delete-save" |] -> delete_save_probes ()
     | [| _; "code-keyboard" |] -> Switch.Code_keyboard.probes
+    | [| _; "no-signal" |] -> Switch.No_signal.probes ~picture:native
     | _ -> home_probes ()
   in
   let request =
