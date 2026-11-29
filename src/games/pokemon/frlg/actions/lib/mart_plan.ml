@@ -18,14 +18,7 @@ let parse json =
   | stocks -> Ok stocks
   | exception J.Invalid e -> Error e
 
-let read () =
-  match Repo_io.Repo_files.locate asset with
-  | None -> Error (asset ^ " not found from the working directory")
-  | Some path -> (
-      match Yojson.Safe.from_file path with
-      | json -> parse json
-      | exception Yojson.Json_error e -> Error (asset ^ ": " ^ e))
-
+let read () = Result.bind (Repo_io.Repo_files.read_json asset) parse
 let loaded = lazy (read ())
 let load () = Lazy.force loaded
 let stock stocks map = List.assoc_opt map stocks
