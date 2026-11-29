@@ -167,6 +167,9 @@ let has_cursor_corner m row (side, _, _) =
       fraction >= cursor_white_min_share
   | _ -> false
 
+(* NOTE: both corners must be lit. While the menu slides in, the right
+   corners alone read up to 0.137 (row 0) and 0.090 (row 3) on console A,
+   above the share, with the left ones at 0. *)
 let action_menu_row m =
   if not (Battle_detector.shown m) then None
   else

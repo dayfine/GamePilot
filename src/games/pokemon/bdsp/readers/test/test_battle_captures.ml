@@ -8,7 +8,12 @@
 
    The captures hold the cursor on Fight only; rows 1 to 3 are the same
    corners one row height lower, covered by the synthetic frames in
-   test_battle_catch_steps. *)
+   test_battle_catch_steps.
+
+   TODO(test): console captures with the cursor on Pokémon, Bag and Run, a
+   capture right after a switch-in and after a breakout (the menu's opening
+   row then), and one per game language. NOTE: every capture so far is
+   Traditional Chinese on console A's capture card. *)
 
 open Bdsp_readers
 

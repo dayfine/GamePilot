@@ -107,6 +107,15 @@ let medicine_target_border = "bdsp_medicine_target_border"
    a floor on blue keeps the prompt through a dimmer capture card (x0.9, blue
    228) and a blue channel 12 lower (gap 12, 2 left). *)
 let medicine_white_max_cream = 14.
+
+(* NOTE: the gap is 21 and the shifts allow 12 either way, so a capture card
+   adding 12 to blue alone would read the cream description as the prompt
+   (the confirming A would then come one screen early).
+   TODO(test): capture the item list and the item's Use submenu on the
+   console (the frames just before the prompt) as negative fixtures; the 21
+   comes from the synthetic frame in test_battle_catch_steps. Also a
+   full-size capture of the prompt: images/battle/medicine-target-prompt.png
+   is an 860x483 screenshot. *)
 let medicine_border_min_contrast = 60.
 
 (* The recipient prompt covers the item description below the medicine list.
