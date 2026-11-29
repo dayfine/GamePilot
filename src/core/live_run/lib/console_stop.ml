@@ -35,7 +35,7 @@ let kill t ~gone pid =
 let alive pid () =
   Result.is_ok (Repo_io.File_io.result (fun () -> Unix.kill pid 0))
 
-let force t ~root key ~log (h : R.holder) =
+let force t ~root key ~owner ~log (h : R.holder) =
   log
     (Printf.sprintf "[Stop] forcing %s %s (PID %d)" (R.kind_name h.kind) h.id
        h.pid);
@@ -45,6 +45,7 @@ let force t ~root key ~log (h : R.holder) =
       log (Printf.sprintf "[Stop] stopping its daemon (PID %d)" d.pid);
       kill t ~gone:(fun () -> Sys.win32 || not (alive d.pid ())) d.pid)
     h.daemon;
+  ignore (Claim.record_forced ~root key ~id:h.id ~owner);
   Forced
 
 (* The daemon's Stop: the buttons released at once, the program told. *)
@@ -60,14 +61,14 @@ let release_buttons ~log (h : R.holder) =
 
 let gone ~root key (h : R.holder) () = not (still_held ~root key h.pid)
 
-let end_holder timing ~root key ~force:now ~log (h : R.holder) =
+let end_holder timing ~root key ~owner ~force:now ~log (h : R.holder) =
   log
     (Printf.sprintf "[Stop] %s %s on console %s" (R.kind_name h.kind) h.id key);
   release_buttons ~log h;
   if (not now) && within timing timing.grace_s (gone ~root key h) then Exited
-  else force timing ~root key ~log h
+  else force timing ~root key ~owner ~log h
 
 let stop ?(timing = timing) ~root key ~owner ~force ~log =
   Result.map
-    (end_holder timing ~root key ~force ~log)
+    (end_holder timing ~root key ~owner ~force ~log)
     (Claim.request_stop ~root key ~owner)

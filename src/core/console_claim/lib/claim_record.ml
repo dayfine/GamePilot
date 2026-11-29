@@ -21,6 +21,7 @@ type event =
   | Taken of holder
   | Released of holder
   | Stop_asked of { id : string; owner : string }
+  | Forced of { id : string; owner : string }
 
 type line = { t_ms : int; event : event }
 
@@ -105,15 +106,14 @@ let holder_of_json json =
   in
   Ok { kind; id; owner; pid; since_ms; daemon }
 
+let by_owner name ~id ~owner =
+  [ ("event", `String name); ("id", `String id); ("owner", `String owner) ]
+
 let event_fields = function
   | Taken h -> [ ("event", `String "taken"); ("holder", holder_json h) ]
   | Released h -> [ ("event", `String "released"); ("holder", holder_json h) ]
-  | Stop_asked { id; owner } ->
-      [
-        ("event", `String "stop_asked");
-        ("id", `String id);
-        ("owner", `String owner);
-      ]
+  | Stop_asked { id; owner } -> by_owner "stop_asked" ~id ~owner
+  | Forced { id; owner } -> by_owner "forced" ~id ~owner
 
 let line_json l = `Assoc (("t_ms", `Int l.t_ms) :: event_fields l.event)
 
@@ -126,10 +126,12 @@ let event_of_fields f = function
       Result.map
         (fun h -> Released h)
         (Result.bind (field f "holder") holder_of_json)
-  | "stop_asked" ->
+  | ("stop_asked" | "forced") as name ->
       let* id = string_field f "id" in
       let* owner = string_field f "owner" in
-      Ok (Stop_asked { id; owner })
+      Ok
+        (if name = "forced" then Forced { id; owner }
+         else Stop_asked { id; owner })
   | other -> Error ("unknown history event " ^ other)
 
 let line_of_json json =

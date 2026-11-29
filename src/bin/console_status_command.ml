@@ -51,6 +51,7 @@ let event_text (l : R.line) =
   | R.Released h -> Printf.sprintf "released by %s %s" (R.kind_name h.kind) h.id
   | R.Stop_asked { id; owner } ->
       Printf.sprintf "stop of %s asked by %s" id owner
+  | R.Forced { id; owner } -> Printf.sprintf "%s forced by %s's stop" id owner
 
 let last n l = List.filteri (fun i _ -> i >= List.length l - n) l
 

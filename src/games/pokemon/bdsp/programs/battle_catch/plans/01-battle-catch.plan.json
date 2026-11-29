@@ -4,7 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
-    "source": "ours: standalone BDSP wild-battle catcher (sleep, optional tank heavy-chipper, False Swipe, and Poké Ball loop)",
+    "source": "ours: standalone BDSP wild-battle catcher (sleep or paralysis, optional tank heavy-chipper, False Swipe, and Poké Ball loop)",
     "postconditions": {}
   },
   "checkpoint": {
@@ -14,7 +14,7 @@
       {
         "id": "battle_catch",
         "kind": "battle_catch",
-        "why": "sleep, optionally heavy-chip to 20-30%, False Swipe to 1 HP, and throw Poké Balls until caught without ever fleeing"
+        "why": "put the foe to sleep or paralyse it, optionally heavy-chip to 20-30%, False Swipe to 1 HP, and throw Poké Balls until caught without ever fleeing; paralysis lasts, so the status move only comes again when the foe shows no status"
       }
     ]
   }

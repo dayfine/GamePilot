@@ -1,7 +1,7 @@
 (* Unit tests for Bdsp_readers.Battle_hud.
    Fakes stand in for daemon color_stats probe frames: synthetic Wire.frame
    measurements with controlled RGB means and stddevs for HP bar segments,
-   the foe Sleep badge, and screen classification. *)
+   the foe Sleep and Paralysis badges, and screen classification. *)
 
 open Bdsp_readers
 
@@ -60,6 +60,27 @@ let test_sleep_badge () =
     (Some false);
   assert_eq "missing sleep probe" (Battle_hud.foe_asleep (frame [])) None
 
+let test_paralysis_badge () =
+  let paralyzed =
+    frame [ ("bdsp_foe_par", cs (213., 187., 28.) (60., 50., 20.)) ]
+  in
+  assert_eq "foe paralysis pill"
+    (Battle_hud.foe_paralyzed paralyzed)
+    (Some true);
+  let white_hud =
+    frame [ ("bdsp_foe_par", cs (235., 235., 235.) (3., 3., 3.)) ]
+  in
+  assert_eq "foe healthy white plate"
+    (Battle_hud.foe_paralyzed white_hud)
+    (Some false);
+  let sleep_blue =
+    frame [ ("bdsp_foe_par", cs (128., 177., 226.) (12., 12., 12.)) ]
+  in
+  assert_eq "foe asleep not paralysis"
+    (Battle_hud.foe_paralyzed sleep_blue)
+    (Some false);
+  assert_eq "missing paralysis probe" (Battle_hud.foe_paralyzed (frame [])) None
+
 let test_screen_classification () =
   let switch_frame =
     frame
@@ -107,11 +128,12 @@ let test_screen_classification () =
 
 let test_probe_list_non_empty () =
   let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
-  assert_eq "hud probes count" (List.length (Battle_hud.probes ~picture)) 25
+  assert_eq "hud probes count" (List.length (Battle_hud.probes ~picture)) 26
 
 let () =
   test_hp_ratios ();
   test_sleep_badge ();
+  test_paralysis_badge ();
   test_screen_classification ();
   test_probe_list_non_empty ();
   print_endline "OK"
