@@ -24,8 +24,8 @@ type templates = {
       (** Raw PNG bytes of the player's open eye inside the Mystery Space
           (defaults to [player_eye_png] when room lighting matches). *)
   player_eye_box : Wire.box;
-      (** Normalized ROI around the player's eye at the pedestal. The Ramanas
-          chamber probe shifts this ROI down to follow the camera. *)
+      (** Normalized ROI around the player's eye at the pedestal. The chamber
+          probe applies a measured offset for the encounter when available. *)
   frame_dir : string option;
       (** Optional directory for saving 30 s of post-intro battle frames. *)
 }
@@ -33,6 +33,10 @@ type templates = {
 
 val default_player_eye_box : Wire.box
 (** Default normalized player eye ROI at the Ramanas Park pedestal. *)
+
+val chamber_eye_box : Wire.box -> Bdsp_rng.Static_targets.t -> Wire.box
+(** Chamber search region for the target, relative to the supplied pedestal box.
+    Targets without a measured offset use the supplied box. *)
 
 val run :
   picture:Wire.box ->
