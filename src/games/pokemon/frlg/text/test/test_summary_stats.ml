@@ -15,10 +15,16 @@ let glyphs =
   | Some path -> Glyph_table.load path
   | None -> failwith "glyph table not found"
 
+(* The fixture's images and their probes; one that does not decode fails the
+   test. *)
+let read_image_probes path =
+  match Wire.read_image_probes path with
+  | Ok images -> images
+  | Error e -> failwith (path ^ ": " ^ e)
+
 let load_probes files =
   List.concat_map
-    (fun file ->
-      Wire.read_image_probes ("fixtures/" ^ file) |> List.concat_map snd)
+    (fun file -> read_image_probes ("fixtures/" ^ file) |> List.concat_map snd)
     files
 
 (* Runs an Effects computation against one static probe frame, matching every

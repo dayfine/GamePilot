@@ -145,8 +145,7 @@ let label plan_file =
 let live_handle port f =
   Live.run_with_backend ~port (fun (b : Wire.backend) -> f (Some b.kind))
 
-let replay_handle wirelog f =
-  Replay.run (Replay.log_of_file wirelog) (fun () -> f None)
+let replay_handle log f = Replay.run log (fun () -> f None)
 
 (* On the daemon at --port, in a run folder of its own (Attached_run): its
    story log unless --log names another. [program_fields]: run.json's program
@@ -179,4 +178,5 @@ let live ~program_fields plan_file args =
 
 let replay wirelog plan_file args =
   let* flags = parse defaults args in
-  Ok (snd (run_with (replay_handle wirelog) plan_file flags))
+  let* log = Replay.log_of_file wirelog in
+  Ok (snd (run_with (replay_handle log) plan_file flags))

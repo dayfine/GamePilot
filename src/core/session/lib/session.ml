@@ -6,8 +6,8 @@ let protocol_version = 1
 
 let hello ~client t =
   let r =
-    Wire.hello_result_of_json
-      (call t (Wire.Hello { protocol = protocol_version; client }))
+    decoded_call t Wire.hello_result_of_json
+      (Wire.Hello { protocol = protocol_version; client })
   in
   if r.protocol <> protocol_version then
     protocol_error "daemon speaks protocol %d, we speak %d" r.protocol
@@ -20,7 +20,7 @@ let next_batch_id t =
   batch_id
 
 let check_submitted batch_id result =
-  let r = Wire.submit_result_of_json result in
+  let r = decoded (Wire.submit_result_of_json result) in
   if r.batch_id <> batch_id then
     protocol_error "submit %s answered for batch %s" batch_id r.batch_id
 
@@ -51,7 +51,7 @@ let forget_queued t = Hashtbl.reset t.queued
    the cancel's reply (it was on its way); after the reply none can, so the one
    that came is dropped there. *)
 let cancel_batch t batch_id =
-  ignore (Wire.cancel_result_of_json (call t Wire.Cancel) : int);
+  ignore (decoded_call t Wire.cancel_result_of_json Wire.Cancel : int);
   forget_queued t;
   Hashtbl.remove t.dones batch_id
 
@@ -101,7 +101,7 @@ let replace t commands =
       t.held <- None;
       let next = next_batch_id t in
       let cancel = Wire.Cancel_then { batch_id = next; commands } in
-      ignore (Wire.cancel_result_of_json (call t cancel) : int);
+      ignore (decoded_call t Wire.cancel_result_of_json cancel : int);
       forget_queued t;
       Hashtbl.remove t.dones held;
       pump_until t (fun () ->
@@ -120,8 +120,8 @@ let upload_template t png =
   | Some hash -> hash
   | None ->
       let hash =
-        Wire.upload_template_result_of_json
-          (call t (Wire.Upload_template { png }))
+        decoded_call t Wire.upload_template_result_of_json
+          (Wire.Upload_template { png })
       in
       Hashtbl.replace t.templates key hash;
       hash
@@ -174,19 +174,16 @@ let await t pred timeout_ms =
   | Some f when pred f -> Effects.Holds f
   | _ -> wait_for_frames t w
 
-let load_state t path =
-  let r = Wire.load_state_result_of_json (call t (Wire.Load_state { path })) in
+(* [backend.load_state] or [backend.reset]: a new load, so no frame held. *)
+let load t call =
+  let r = decoded_call t Wire.load_state_result_of_json call in
   t.load <- r.load;
   t.latest <- None;
   Queue.clear t.gaps;
   r.seq
 
-let reset t =
-  let r = Wire.load_state_result_of_json (call t Wire.Reset) in
-  t.load <- r.load;
-  t.latest <- None;
-  Queue.clear t.gaps;
-  r.seq
+let load_state t path = load t (Wire.Load_state { path })
+let reset t = load t Wire.Reset
 
 let take_gaps t =
   let items = Queue.fold (fun acc g -> g :: acc) [] t.gaps in
@@ -195,15 +192,15 @@ let take_gaps t =
 
 let acquire_lease t (owner, ttl_ms) =
   ignore
-    (Wire.Lease.acquire_result_of_json
-       (call t (Wire.Lease_acquire { owner; ttl_ms }))
+    (decoded_call t Wire.Lease.acquire_result_of_json
+       (Wire.Lease_acquire { owner; ttl_ms })
       : Wire.Lease.t)
 
 let renew_lease t ttl_ms =
   let ttl = match ttl_ms with Some _ -> ttl_ms | None -> t.lease_ttl_ms in
   acquire_lease t (t.lease_owner, ttl)
 
-let save t request = Wire.save_result_of_json (call t request)
+let save t request = decoded_call t Wire.save_result_of_json request
 
 (* The first frame after a subscribe carries every subscribed result. *)
 let first_results_timeout_ms = 1000
@@ -212,7 +209,9 @@ let has_results ids (f : Wire.frame) =
   List.for_all (fun id -> List.mem_assoc id f.probes) ids
 
 let subscribe t probes =
-  let ids = Wire.subscribe_result_of_json (call t (Wire.Subscribe probes)) in
+  let ids =
+    decoded_call t Wire.subscribe_result_of_json (Wire.Subscribe probes)
+  in
   ignore (await t (has_results ids) first_results_timeout_ms : Effects.awaited);
   ids
 
@@ -220,7 +219,7 @@ let subscribe t probes =
    subscribe of the same id waits for a fresh one. *)
 let unsubscribe t ids =
   let removed =
-    Wire.unsubscribe_result_of_json (call t (Wire.Unsubscribe ids))
+    decoded_call t Wire.unsubscribe_result_of_json (Wire.Unsubscribe ids)
   in
   t.latest <-
     Option.map

@@ -11,7 +11,14 @@ type screen =
   | After  (** box 152 banked: HOME's slot (4, 4) filled, the game's emptied *)
   | After_home_first  (** the same, the cursor back on HOME's first slot *)
 
-let fixtures = Wire.read_image_probes "home.probes.jsonl"
+(* The fixture's images and their probes; one that does not decode fails the
+   test. *)
+let read_image_probes path =
+  match Wire.read_image_probes path with
+  | Ok images -> images
+  | Error e -> failwith (path ^ ": " ^ e)
+
+let fixtures = read_image_probes "home.probes.jsonl"
 
 let capture name =
   match List.assoc_opt ("./" ^ name ^ ".png") fixtures with

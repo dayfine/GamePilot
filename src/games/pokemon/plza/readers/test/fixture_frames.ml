@@ -14,6 +14,13 @@ let kind_of stem =
   | Some i -> String.sub stem i (String.length stem - i)
   | None -> ""
 
+(* The fixture's images and their probes; one that does not decode fails the
+   test. *)
+let read_image_probes path =
+  match Wire.read_image_probes path with
+  | Ok images -> images
+  | Error e -> failwith (path ^ ": " ^ e)
+
 (* Every fixtures/<folder><kind>.probes.jsonl, in file name order. *)
 let fixtures kind =
   Sys.readdir "fixtures" |> Array.to_list |> List.sort String.compare
@@ -22,7 +29,7 @@ let fixtures kind =
          | Some stem -> kind_of stem = kind
          | None -> false)
   |> List.concat_map (fun file ->
-         Wire.read_image_probes (Filename.concat "fixtures" file))
+         read_image_probes (Filename.concat "fixtures" file))
 
 let frames = fixtures ""
 let shifted = fixtures ".shifted"

@@ -48,6 +48,11 @@ val create : transport -> t
 val protocol_error : ('a, unit, string, 'b) format4 -> 'a
 (** Raises {!Protocol_error} with the formatted message. *)
 
+val decoded : ('a, string) result -> 'a
+(** A daemon answer's decoded value; a decode error raises {!Protocol_error}
+    with the decoder's message, into the program like every other failure of the
+    connection. *)
+
 val pump : t -> Wire.frame option
 (** Takes one event from the transport; returns the frame, with the held results
     it did not repeat, if the event was one. Raises [Effects.Disconnected] when
@@ -69,6 +74,10 @@ val call : t -> Wire.call -> Wire.json
 (** Sends the call and pumps until its answer. A plain call does not check
     {!check_stop}: the failure path a stop starts still saves and unsubscribes.
 *)
+
+val decoded_call : t -> (Wire.json -> ('a, string) result) -> Wire.call -> 'a
+(** {!call}, its answer read by [decode]; one that does not decode is a
+    {!Protocol_error} ({!decoded}). *)
 
 val check_stop : t -> unit
 (** Raises [Effects.Stop_requested] once the daemon sent a [stop]: every wait on

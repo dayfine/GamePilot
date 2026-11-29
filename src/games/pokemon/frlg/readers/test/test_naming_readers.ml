@@ -125,11 +125,16 @@ let headroom images =
              | Some r -> id = Printf.sprintf "pc_box.title_menu.row%d" r
              | None -> false)))
 
+(* The fixture's images and their probes; one that does not decode fails the
+   test. *)
+let read_image_probes path =
+  match Wire.read_image_probes path with
+  | Ok images -> images
+  | Error e -> failwith (path ^ ": " ^ e)
+
 let () =
-  let frames = Wire.read_image_probes "fixtures/naming.mgba.probes.jsonl"
-  and shifted =
-    Wire.read_image_probes "fixtures/naming.mgba.shifted.probes.jsonl"
-  in
+  let frames = read_image_probes "fixtures/naming.mgba.probes.jsonl"
+  and shifted = read_image_probes "fixtures/naming.mgba.shifted.probes.jsonl" in
   headroom (frames @ shifted);
   Table_test.run "naming readers"
     (cases "mgba" frames @ cases "mgba shifted" shifted)

@@ -147,11 +147,18 @@ let cases label images =
       })
     images
 
+(* The fixture's images and their probes; one that does not decode fails the
+   test. *)
+let read_image_probes path =
+  match Wire.read_image_probes path with
+  | Ok images -> images
+  | Error e -> failwith (path ^ ": " ^ e)
+
 let () =
   Table_test.run "ace readers"
-    (cases "mgba" (Wire.read_image_probes "fixtures/ace.mgba.probes.jsonl")
+    (cases "mgba" (read_image_probes "fixtures/ace.mgba.probes.jsonl")
     @ cases "mgba shifted"
-        (Wire.read_image_probes "fixtures/ace.mgba.shifted.probes.jsonl")
-    @ cases "switch" (Wire.read_image_probes "fixtures/ace.switch.probes.jsonl")
+        (read_image_probes "fixtures/ace.mgba.shifted.probes.jsonl")
+    @ cases "switch" (read_image_probes "fixtures/ace.switch.probes.jsonl")
     @ cases "switch shifted"
-        (Wire.read_image_probes "fixtures/ace.switch.shifted.probes.jsonl"))
+        (read_image_probes "fixtures/ace.switch.shifted.probes.jsonl"))

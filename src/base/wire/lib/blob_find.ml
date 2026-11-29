@@ -57,39 +57,49 @@ let params ?max_area ?min_size ?max_size ?margin ?shape ?(masked = false)
     { filters; min_area; max_area; min_size; max_size; margin; shape; masked }
 
 let channels_of_json what j =
-  match List.map (to_int what) (to_list what j) with
-  | [ r; g; b ] -> (r, g, b)
-  | _ -> fail "%s: expected [r, g, b]" what
+  let* l = to_list what j in
+  let* l = map_list (to_int what) l in
+  match l with
+  | [ r; g; b ] -> Ok (r, g, b)
+  | _ -> error "%s: expected [r, g, b]" what
 
 let json_of_channels (r, g, b) = `List [ `Int r; `Int g; `Int b ]
 
+let channels_field what name j =
+  let* v = field what name j in
+  channels_of_json (what ^ "." ^ name) v
+
+(* Each decoder reads the last field first, as the record expression it
+   replaces did, so the first error is the same. *)
 let filter_of_json what j =
-  {
-    low = channels_of_json (what ^ ".min") (field what "min" j);
-    high = channels_of_json (what ^ ".max") (field what "max" j);
-  }
+  let* high = channels_field what "max" j in
+  let+ low = channels_field what "min" j in
+  { low; high }
 
 let pair_of_json what j =
-  match List.map (to_float what) (to_list what j) with
-  | [ w; h ] -> (w, h)
-  | _ -> fail "%s: expected [w, h]" what
-
-let opt what name decode j =
-  Option.map (decode (what ^ "." ^ name)) (field_opt what name j)
+  let* l = to_list what j in
+  let* l = map_list (to_float what) l in
+  match l with [ w; h ] -> Ok (w, h) | _ -> error "%s: expected [w, h]" what
 
 let params_of_json what j =
+  let* masked = optional_field to_bool what "masked" j in
+  let* shape = optional_field to_string what "shape" j in
+  let* margin = optional_field to_float what "margin" j in
+  let* max_size = optional_field pair_of_json what "max_size" j in
+  let* min_size = optional_field pair_of_json what "min_size" j in
+  let* max_area = optional_field to_float what "max_area" j in
+  let* min_area = float_field what "min_area" j in
+  let* filters = list_field what "filters" j in
+  let+ filters = map_list (filter_of_json (what ^ ".filters")) filters in
   {
-    filters =
-      List.map
-        (filter_of_json (what ^ ".filters"))
-        (list_field what "filters" j);
-    min_area = float_field what "min_area" j;
-    max_area = opt what "max_area" to_float j;
-    min_size = opt what "min_size" pair_of_json j;
-    max_size = opt what "max_size" pair_of_json j;
-    margin = opt what "margin" to_float j;
-    shape = opt what "shape" to_string j;
-    masked = Option.value ~default:false (opt what "masked" to_bool j);
+    filters;
+    min_area;
+    max_area;
+    min_size;
+    max_size;
+    margin;
+    shape;
+    masked = Option.value ~default:false masked;
   }
 
 let json_of_filter { low; high } =
@@ -113,21 +123,21 @@ let params_fields p =
 
 let blob_of_json what j =
   let num name = float_field what name j in
-  let num_opt name = opt what name to_float j in
-  {
-    filter = int_field what "filter" j;
-    x = num "x";
-    y = num "y";
-    w = num "w";
-    h = num "h";
-    fill = num "fill";
-    stray = num_opt "stray";
-    score = num_opt "score";
-    overlap = num_opt "overlap";
-  }
+  let num_opt name = optional_field to_float what name j in
+  let* overlap = num_opt "overlap" in
+  let* score = num_opt "score" in
+  let* stray = num_opt "stray" in
+  let* fill = num "fill" in
+  let* h = num "h" in
+  let* w = num "w" in
+  let* y = num "y" in
+  let* x = num "x" in
+  let+ filter = int_field what "filter" j in
+  { filter; x; y; w; h; fill; stray; score; overlap }
 
 let of_json what j =
-  List.map (blob_of_json (what ^ ".blobs")) (list_field what "blobs" j)
+  let* blobs = list_field what "blobs" j in
+  map_list (blob_of_json (what ^ ".blobs")) blobs
 
 let json_of_blob b =
   `Assoc

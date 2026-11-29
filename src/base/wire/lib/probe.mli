@@ -8,8 +8,8 @@ type box = { x : float; y : float; w : float; h : float }
 (** Where a probe looks: left, top, width and height, normalized 0..1 to the
     game picture (the [hello] backend's [viewport]), not to the frame. *)
 
-val box_of_json : json -> box
-(** A box object [{x, y, w, h}]; a missing field is a [Decode_error]. *)
+val box_of_json : json -> (box, string) result
+(** A box object [{x, y, w, h}]; a missing field is an [Error]. *)
 
 val json_of_box : box -> json
 (** A box object, as {!box_of_json} reads it. *)
@@ -103,9 +103,9 @@ val find_probe :
 (** [core.find@1] over [box] with these params; [template] asks for each blob's
     [score]. *)
 
-val probe_spec_of_json : json -> probe_spec
+val probe_spec_of_json : json -> (probe_spec, string) result
 (** One probe of a [subscribe] request; a missing field, an unknown delivery or
-    a kind's bad settings is a [Decode_error]. *)
+    a kind's bad settings is an [Error]. *)
 
 val json_of_probe_spec : probe_spec -> json
 (** One probe of a [subscribe] request, as {!probe_spec_of_json} reads it;
@@ -135,7 +135,8 @@ type probe_result =
   | Find of { blobs : Blob_find.blob list }  (** [core.find@1] *)
   | Other of json  (** a kind this side does not know, kept verbatim *)
 
-val probes_of_json : string -> json -> (string * probe_result) list
+val probes_of_json :
+  string -> json -> ((string * probe_result) list, string) result
 (** A [probes] object [{id: result}], in its order; [what] names it in errors.
 *)
 
@@ -147,13 +148,13 @@ type frame = { seq : int; t_ms : float; probes : (string * probe_result) list }
     order), when it was taken on the daemon clock, and its probe results by
     probe id. *)
 
-val frame_of_json : json -> frame
+val frame_of_json : json -> (frame, string) result
 (** A [frame] notification's params; its [load] is not part of the frame. *)
 
 val json_of_frame : load:int -> frame -> json
 (** A [frame] notification's params, with the daemon's [load] count. *)
 
-val upload_template_result_of_json : json -> string
+val upload_template_result_of_json : json -> (string, string) result
 (** The [probe.upload_template] result: the template's hash, which template
     probes name. *)
 
@@ -161,13 +162,13 @@ val json_of_upload_template_result : string -> json
 (** The [probe.upload_template] result, as {!upload_template_result_of_json}
     reads it. *)
 
-val subscribe_result_of_json : json -> string list
+val subscribe_result_of_json : json -> (string list, string) result
 (** The [subscribe] result: the ids of the probes now subscribed. *)
 
 val json_of_subscribe_result : string list -> json
 (** The [subscribe] result, [{"subscribed": [ids]}]. *)
 
-val unsubscribe_result_of_json : json -> string list
+val unsubscribe_result_of_json : json -> (string list, string) result
 (** The [unsubscribe] result: the ids that were subscribed and are now removed.
 *)
 

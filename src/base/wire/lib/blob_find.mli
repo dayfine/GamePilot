@@ -64,14 +64,14 @@ val params :
     low end is above its high end or outside 0..255, [min_area] below 1 or above
     [max_area], a negative size or margin. *)
 
-val params_of_json : string -> json -> params
-(** From the probe object; [what] names it in a [Decode_error]. *)
+val params_of_json : string -> json -> (params, string) result
+(** From the probe object; [what] names it in an [Error]. *)
 
 val params_fields : params -> (string * json) list
 (** The probe object's fields for these params. *)
 
-val of_json : string -> json -> blob list
-(** A result object's [blobs]; [what] names it in a [Decode_error]. *)
+val of_json : string -> json -> (blob list, string) result
+(** A result object's [blobs]; [what] names it in an [Error]. *)
 
 val to_json : blob list -> json
 (** The result object, [kind] included. *)

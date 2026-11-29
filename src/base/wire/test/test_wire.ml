@@ -4,6 +4,9 @@
 open OUnit2
 open Matchers
 
+(* The decoded value; a decode error fails the test with its message. *)
+let decoded = function Ok v -> v | Error e -> assert_failure e
+
 (* protocol/ sits outside the dune project, so find it from the build dir. *)
 let protocol_dir () =
   let rec up dir =
@@ -36,31 +39,49 @@ let rec json_equal (a : Yojson.Safe.t) (b : Yojson.Safe.t) =
    the same id (responses do not name their method). *)
 let result_round_trips =
   [
-    ("hello", fun j -> Wire.(json_of_hello_result (hello_result_of_json j)));
+    ( "hello",
+      fun j -> Wire.(json_of_hello_result (decoded (hello_result_of_json j))) );
     ( "backend.load_state",
-      fun j -> Wire.(json_of_load_state_result (load_state_result_of_json j)) );
+      fun j ->
+        Wire.(json_of_load_state_result (decoded (load_state_result_of_json j)))
+    );
     ( "backend.reset",
-      fun j -> Wire.(json_of_load_state_result (load_state_result_of_json j)) );
+      fun j ->
+        Wire.(json_of_load_state_result (decoded (load_state_result_of_json j)))
+    );
     ( "backend.save_state",
-      fun j -> Wire.(json_of_save_result (save_result_of_json j)) );
+      fun j -> Wire.(json_of_save_result (decoded (save_result_of_json j))) );
     ( "backend.save_frame",
-      fun j -> Wire.(json_of_save_result (save_result_of_json j)) );
+      fun j -> Wire.(json_of_save_result (decoded (save_result_of_json j))) );
     ( "probe.upload_template",
       fun j ->
-        Wire.(json_of_upload_template_result (upload_template_result_of_json j))
-    );
+        Wire.(
+          json_of_upload_template_result
+            (decoded (upload_template_result_of_json j))) );
     ( "subscribe",
-      fun j -> Wire.(json_of_subscribe_result (subscribe_result_of_json j)) );
-    ("status", fun j -> Wire.Daemon_status.(to_json (of_json j)));
-    ( "unsubscribe",
-      fun j -> Wire.(json_of_unsubscribe_result (unsubscribe_result_of_json j))
+      fun j ->
+        Wire.(json_of_subscribe_result (decoded (subscribe_result_of_json j)))
     );
-    ("submit", fun j -> Wire.(json_of_submit_result (submit_result_of_json j)));
-    ("cancel", fun j -> Wire.(json_of_cancel_result (cancel_result_of_json j)));
+    ("status", fun j -> Wire.Daemon_status.(to_json (decoded (of_json j))));
+    ( "unsubscribe",
+      fun j ->
+        Wire.(
+          json_of_unsubscribe_result (decoded (unsubscribe_result_of_json j)))
+    );
+    ( "submit",
+      fun j -> Wire.(json_of_submit_result (decoded (submit_result_of_json j)))
+    );
+    ( "cancel",
+      fun j -> Wire.(json_of_cancel_result (decoded (cancel_result_of_json j)))
+    );
     ( "lease.acquire",
-      fun j -> Wire.Lease.(json_of_acquire_result (acquire_result_of_json j)) );
+      fun j ->
+        Wire.Lease.(json_of_acquire_result (decoded (acquire_result_of_json j)))
+    );
     ( "lease.release",
-      fun j -> Wire.Lease.(json_of_release_result (release_result_of_json j)) );
+      fun j ->
+        Wire.Lease.(json_of_release_result (decoded (release_result_of_json j)))
+    );
   ]
 
 let read_golden dir file =
@@ -72,17 +93,18 @@ let methods_by_id dir files =
   List.filter_map
     (fun file ->
       match Wire.message_of_json (read_golden dir file) with
-      | Wire.Request { id; call } -> Some (id, Wire.method_name call)
-      | _ | (exception Wire.Decode_error _) -> None)
+      | Ok (Wire.Request { id; call }) -> Some (id, Wire.method_name call)
+      | Ok _ | Error _ -> None)
     files
 
-(* [text] does not decode: [Wire.Decode_error] names what is wrong. *)
+(* [text] does not decode: the error names what is wrong. *)
 let is_rejected ~msg text =
   match Wire.message_of_string text with
-  | _ -> assert_failure (msg ^ ": " ^ text)
-  | exception Wire.Decode_error _ -> ()
+  | Ok _ -> assert_failure (msg ^ ": " ^ text)
+  | Error _ -> ()
 
-let golden_message dir file = Wire.message_of_json (read_golden dir file)
+let golden_message dir file =
+  decoded (Wire.message_of_json (read_golden dir file))
 
 (* The probes of a subscribe request, none for any other message. *)
 let subscribed = function
@@ -115,15 +137,15 @@ let check_file dir methods file =
   let golden = read_golden dir file in
   let reencoded =
     if Filename.check_suffix file ".line.json" then
-      Wire.(json_of_log_line (log_line_of_json golden))
-    else Wire.(json_of_message (message_of_json golden))
+      Wire.(json_of_log_line (decoded (log_line_of_json golden)))
+    else Wire.(json_of_message (decoded (message_of_json golden)))
   in
   assert_that reencoded
     (equal_to ~cmp:json_equal ~printer:json_text
        ~msg:(file ^ ": re-encoded differs from the golden file")
        golden);
   match Wire.message_of_json golden with
-  | Wire.Response { id; outcome = Ok result } ->
+  | Ok (Wire.Response { id; outcome = Ok result }) ->
       let m =
         match List.assoc_opt id methods with
         | Some m -> m
@@ -139,7 +161,7 @@ let check_file dir methods file =
         (equal_to ~cmp:json_equal ~printer:json_text
            ~msg:(file ^ ": typed result does not round-trip")
            result)
-  | _ | (exception Wire.Decode_error _) -> ()
+  | Ok _ | Error _ -> ()
 
 let test_golden_files dir =
   let files =
@@ -166,8 +188,10 @@ let frame_with result =
    not color stats, and a result without a kind is an error. *)
 let test_other_kind _ =
   assert_that
-    (Wire.message_of_string
-       (frame_with {|{"kind":"core.other@1","mean":[1,2,3],"stddev":[1,2,3]}|}))
+    (decoded
+       (Wire.message_of_string
+          (frame_with
+             {|{"kind":"core.other@1","mean":[1,2,3],"stddev":[1,2,3]}|})))
     (matching ~msg:"other kind decoded as something else" frame_probes
        (elements_are
           [
@@ -182,9 +206,10 @@ let test_no_kind _ =
     (frame_with {|{"mean":[1,2,3],"stddev":[1,2,3]}|})
 
 let golden_hash dir =
-  Wire.upload_template_result_of_json
-    (Yojson.Safe.Util.member "result"
-       (read_golden dir "16-upload_template.response.json"))
+  decoded
+    (Wire.upload_template_result_of_json
+       (Yojson.Safe.Util.member "result"
+          (read_golden dir "16-upload_template.response.json")))
 
 (* The golden upload carries the 3x2 PNG's bytes, and its spec names the hash
    the golden response returned. *)
@@ -249,8 +274,9 @@ let test_probe_constructors _ =
     (fun png ->
       let call = Wire.Upload_template { png } in
       assert_that
-        (Wire.message_of_string
-           (Wire.string_of_message (Wire.Request { id = 1; call })))
+        (decoded
+           (Wire.message_of_string
+              (Wire.string_of_message (Wire.Request { id = 1; call }))))
         (matching ~msg:"upload round trip is not a request"
            (function Wire.Request { call; _ } -> Some call | _ -> None)
            (equal_to ~printer:call_text ~msg:"upload round trip" call)))
@@ -296,7 +322,7 @@ let test_image_probes _ =
 |}
   in
   assert_that
-    (Wire.image_probes_of_string text)
+    (decoded (Wire.image_probes_of_string text))
     (elements_are
        [
          pair
@@ -322,9 +348,11 @@ let test_image_probes _ =
                         ~msg:"cursor score and x" (0.5, 0.25)));
               ]);
        ]);
-  match Wire.image_probes_of_string {|{"probes":{}}|} with
-  | _ -> assert_failure "probe_images line without image decoded"
-  | exception Wire.Decode_error _ -> ()
+  assert_that
+    (Wire.image_probes_of_string {|{"probes":{}}|})
+    (is_error_and_holds
+       (equal_to ~msg:"probe_images line without image"
+          "probe_images line: missing field \"image\""))
 
 (* The golden status has every heartbeat fresh; a capture thread whose last
    frame is older than the limit is the one reported stuck. *)
@@ -332,7 +360,7 @@ let test_daemon_status dir _ =
   let golden =
     match golden_message dir "29-status.response.json" with
     | Wire.Response { outcome = Ok result; _ } ->
-        Wire.Daemon_status.of_json result
+        decoded (Wire.Daemon_status.of_json result)
     | _ -> assert_failure "29-status.response.json: expected a result"
   in
   let module S = Wire.Daemon_status in

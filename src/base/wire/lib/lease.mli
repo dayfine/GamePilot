@@ -15,20 +15,20 @@ type t = {
 }
 (** The lease as the daemon reports it: who holds it and for how long. *)
 
-val of_json : json -> t
+val of_json : json -> (t, string) result
 (** A lease object ([status]'s [lease], an error's data); a missing or mistyped
-    field is a [Decode_error]. *)
+    field is an [Error] naming it. *)
 
 val to_json : t -> json
 (** A lease object, as {!of_json} reads it. *)
 
-val acquire_result_of_json : json -> t
+val acquire_result_of_json : json -> (t, string) result
 (** The [lease.acquire] result: the lease now held. *)
 
 val json_of_acquire_result : t -> json
 (** The [lease.acquire] result, as {!acquire_result_of_json} reads it. *)
 
-val release_result_of_json : json -> bool
+val release_result_of_json : json -> (bool, string) result
 (** Whether the connection held the lease it released. *)
 
 val json_of_release_result : bool -> json

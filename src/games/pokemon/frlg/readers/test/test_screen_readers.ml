@@ -167,12 +167,18 @@ let print_tally backend images =
         (List.length images))
     readers
 
+(* The fixture's images and their probes; one that does not decode fails the
+   test. *)
+let read_image_probes path =
+  match Wire.read_image_probes path with
+  | Ok images -> images
+  | Error e -> failwith (path ^ ": " ^ e)
+
 let () =
   let backends =
     List.map
       (fun backend ->
-        ( backend,
-          Wire.read_image_probes ("fixtures/" ^ backend ^ ".probes.jsonl") ))
+        (backend, read_image_probes ("fixtures/" ^ backend ^ ".probes.jsonl")))
       [ "switch"; "mgba" ]
   in
   List.iter (fun (backend, images) -> print_tally backend images) backends;

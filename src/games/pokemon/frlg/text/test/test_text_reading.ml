@@ -102,10 +102,16 @@ let expectations =
   |> List.filter (fun s -> s <> "" && s.[0] <> '#')
   |> List.map expectation_of_line
 
+(* The fixture's images and their probes; one that does not decode fails the
+   test. *)
+let read_image_probes path =
+  match Wire.read_image_probes path with
+  | Ok images -> images
+  | Error e -> failwith (path ^ ": " ^ e)
+
 let frames =
   List.concat_map
-    (fun screen ->
-      Wire.read_image_probes ("fixtures/" ^ screen ^ ".probes.jsonl"))
+    (fun screen -> read_image_probes ("fixtures/" ^ screen ^ ".probes.jsonl"))
     screens
 
 (* The candidates are the line's probes in the frame: the spec drew them. An

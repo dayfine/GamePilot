@@ -19,11 +19,11 @@ let holds { weights = wr, wg, wb; op; value } (r, g, b) =
 let passes test pixel = List.for_all (fun c -> holds c pixel) test
 
 let op_of_string what = function
-  | ">" -> Greater
-  | ">=" -> Greater_equal
-  | "<" -> Less
-  | "<=" -> Less_equal
-  | s -> fail "%s: unknown op %S" what s
+  | ">" -> Ok Greater
+  | ">=" -> Ok Greater_equal
+  | "<" -> Ok Less
+  | "<=" -> Ok Less_equal
+  | s -> error "%s: unknown op %S" what s
 
 let string_of_op = function
   | Greater -> ">"
@@ -31,21 +31,25 @@ let string_of_op = function
   | Less -> "<"
   | Less_equal -> "<="
 
-let comparison_of_json what j =
-  let weights =
-    match
-      List.map (to_int (what ^ ".weights")) (list_field what "weights" j)
-    with
-    | [ r; g; b ] -> (r, g, b)
-    | _ -> fail "%s.weights: expected [r, g, b]" what
-  in
-  {
-    weights;
-    op = op_of_string (what ^ ".op") (string_field what "op" j);
-    value = int_field what "value" j;
-  }
+let weights_of_json what j =
+  let* weights = list_field what "weights" j in
+  let* weights = map_list (to_int (what ^ ".weights")) weights in
+  match weights with
+  | [ r; g; b ] -> Ok (r, g, b)
+  | _ -> error "%s.weights: expected [r, g, b]" what
 
-let test_of_json what j = List.map (comparison_of_json what) (to_list what j)
+(* [weights], then the record's last field first, as the expression this
+   replaces read them, so the first error is the same. *)
+let comparison_of_json what j =
+  let* weights = weights_of_json what j in
+  let* value = int_field what "value" j in
+  let* op = string_field what "op" j in
+  let+ op = op_of_string (what ^ ".op") op in
+  { weights; op; value }
+
+let test_of_json what j =
+  let* comparisons = to_list what j in
+  map_list (comparison_of_json what) comparisons
 
 let json_of_comparison { weights = r, g, b; op; value } =
   `Assoc
@@ -61,11 +65,15 @@ type t = { rows : float list; columns : float list }
 
 let kind = "core.line_shares@1"
 
+(* [columns] first, as the record expression this replaces read it. *)
 let of_json what j =
   let numbers name =
-    List.map (to_float (what ^ "." ^ name)) (list_field what name j)
+    let* l = list_field what name j in
+    map_list (to_float (what ^ "." ^ name)) l
   in
-  { rows = numbers "rows"; columns = numbers "columns" }
+  let* columns = numbers "columns" in
+  let+ rows = numbers "rows" in
+  { rows; columns }
 
 let floats l = `List (List.map (fun f -> `Float f) l)
 

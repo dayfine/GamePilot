@@ -19,9 +19,15 @@
 module Gb = Plza_claim_gifts.Gift_boxes
 module C = Plza_gift_catalog.Gift_catalog
 
+(* The fixture's images and their probes; one that does not decode fails the
+   test. *)
+let read_image_probes path =
+  match Wire.read_image_probes path with
+  | Ok images -> images
+  | Error e -> failwith (path ^ ": " ^ e)
+
 let captures =
-  Wire.read_image_probes
-    "../../../readers/test/fixtures/gifts/gifts.probes.jsonl"
+  read_image_probes "../../../readers/test/fixtures/gifts/gifts.probes.jsonl"
 
 let capture path = List.assoc path captures
 let menu_frame = capture "./tutorial-cards/it-menu-no-card.jpg"

@@ -46,6 +46,7 @@ let create transport =
   }
 
 let protocol_error fmt = Printf.ksprintf (fun s -> raise (Protocol_error s)) fmt
+let decoded = function Ok v -> v | Error e -> raise (Protocol_error e)
 
 (* A frame carries only the results that changed since the previous one
    (contract v1.4; all of them after a subscribe or a load); the others are
@@ -126,6 +127,7 @@ let result_of = function
   | Error e -> raise (Effects.Rpc_error e)
 
 let call t c = result_of (pump_until t (take t.responses (send_request t c)))
+let decoded_call t decode c = decoded (decode (call t c))
 
 let check_stop t =
   Option.iter (fun reason -> raise (Effects.Stop_requested reason)) t.stop

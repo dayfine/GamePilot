@@ -3,8 +3,6 @@
 
 type json = Yojson.Safe.t
 
-exception Decode_error = Json_fields.Decode_error
-
 type button = Command.button =
   | A
   | B

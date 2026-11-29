@@ -106,17 +106,23 @@ let shifted_cases backend shifted =
       })
     shifted
 
+(* The fixture's images and their probes; one that does not decode fails the
+   test. *)
+let read_image_probes path =
+  match Wire.read_image_probes path with
+  | Ok images -> images
+  | Error e -> failwith (path ^ ": " ^ e)
+
 let shifted backend =
   let file = "fixtures/battle." ^ backend ^ ".shifted.probes.jsonl" in
-  if Sys.file_exists file then Wire.read_image_probes file else []
+  if Sys.file_exists file then read_image_probes file else []
 
 let () =
   let backends =
     List.map
       (fun backend ->
         ( backend,
-          Wire.read_image_probes ("fixtures/battle." ^ backend ^ ".probes.jsonl")
-        ))
+          read_image_probes ("fixtures/battle." ^ backend ^ ".probes.jsonl") ))
       [ "switch"; "mgba" ]
   in
   List.iter (fun (backend, images) -> print_tally backend images) backends;

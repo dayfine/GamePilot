@@ -10,8 +10,15 @@
 open Pokemon_home
 module B = Box_view
 
-let fixtures = Wire.read_image_probes "home.probes.jsonl"
-let shifted = Wire.read_image_probes "home.shifted.probes.jsonl"
+(* The fixture's images and their probes; one that does not decode fails the
+   test. *)
+let read_image_probes path =
+  match Wire.read_image_probes path with
+  | Ok images -> images
+  | Error e -> failwith (path ^ ": " ^ e)
+
+let fixtures = read_image_probes "home.probes.jsonl"
+let shifted = read_image_probes "home.shifted.probes.jsonl"
 let frame probes : Wire.frame = { seq = 1; t_ms = 0.; probes }
 let tile_text (t : Home_menus.tile) = Printf.sprintf "(%d, %d)" t.row t.col
 

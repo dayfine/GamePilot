@@ -9,9 +9,16 @@ open Frlg_battle
 
 let case name input expectation = { Table_test.name; input; expectation }
 
+(* The fixture's images and their probes; one that does not decode fails the
+   test. *)
+let read_image_probes path =
+  match Wire.read_image_probes path with
+  | Ok images -> images
+  | Error e -> failwith (path ^ ": " ^ e)
+
 let defeat_line =
   lazy
-    (let images = Wire.read_image_probes "battle.mgba.probes.jsonl" in
+    (let images = read_image_probes "battle.mgba.probes.jsonl" in
      let probes =
        List.assoc "mail-glitch-route16/lea-jed-defeat-text__ally.png" images
      in

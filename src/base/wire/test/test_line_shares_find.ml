@@ -1,7 +1,7 @@
 (* The v1.13 probe kinds, core.line_shares@1 and core.find@1: their goldens
    decode into the typed params and results, the constructors make the golden
    probes and refuse what the daemon refuses, and a malformed result is a
-   Decode_error like any known kind's. *)
+   decode error like any known kind's. *)
 
 let rec protocol_dir dir =
   let candidate = Filename.concat (Filename.concat dir "protocol") "v1" in
@@ -9,9 +9,13 @@ let rec protocol_dir dir =
   else protocol_dir (Filename.dirname dir)
 
 let golden file =
-  Wire.message_of_json
-    (Yojson.Safe.from_file
-       (Filename.concat (protocol_dir (Sys.getcwd ())) file))
+  match
+    Wire.message_of_json
+      (Yojson.Safe.from_file
+         (Filename.concat (protocol_dir (Sys.getcwd ())) file))
+  with
+  | Ok message -> message
+  | Error e -> failwith (file ^ ": " ^ e)
 
 let subscribed () =
   match golden "46-subscribe.line_shares_find.request.json" with
@@ -153,8 +157,8 @@ let result_cases =
             Wire.message_of_string
               {|{"jsonrpc":"2.0","method":"frame","params":{"seq":1,"load":0,"t_ms":0,"probes":{"p":{"kind":"core.find@1","blobs":[{"filter":0,"x":1,"y":1,"w":1,"h":1}]}}}}|}
           with
-          | _ -> "decoded"
-          | exception Wire.Decode_error why -> why);
+          | Ok _ -> "decoded"
+          | Error why -> why);
       expectation = {|probe result.blobs: missing field "fill"|};
     };
     {
@@ -172,7 +176,8 @@ let result_cases =
           let frame = { Wire.seq = 1; t_ms = 0.; probes = results } in
           let message = Wire.Notification (Wire.Frame { load = 0; frame }) in
           string_of_bool
-            (Wire.message_of_string (Wire.string_of_message message) = message));
+            (Wire.message_of_string (Wire.string_of_message message)
+            = Ok message));
       expectation = "true";
     };
   ]

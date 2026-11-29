@@ -112,9 +112,16 @@ let image = function
   | Seagallop_list row ->
       Printf.sprintf "seagallop-one-island/list-row%d__seagallop%d.png" row row
 
+(* The fixture's images and their probes; one that does not decode fails the
+   test. *)
+let read_image_probes path =
+  match Wire.read_image_probes path with
+  | Ok images -> images
+  | Error e -> failwith (path ^ ": " ^ e)
+
 (* Copied next to the test by its dune rules. *)
 let fixtures =
-  List.concat_map Wire.read_image_probes
+  List.concat_map read_image_probes
     [
       "mgba.probes.jsonl";
       "menus.mgba.probes.jsonl";

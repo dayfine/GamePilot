@@ -8,11 +8,18 @@ open Frlg_overworld
 let case name input expectation = { Table_test.name; input; expectation }
 let frame_ms = 1000. /. 59.7275
 
+(* The fixture's images and their probes; one that does not decode fails the
+   test. *)
+let read_image_probes path =
+  match Wire.read_image_probes path with
+  | Ok images -> images
+  | Error e -> failwith (path ^ ": " ^ e)
+
 let frames file =
   List.mapi
     (fun i (_, probes) ->
       { Wire.seq = i; t_ms = float_of_int i *. frame_ms; probes })
-    (Wire.read_image_probes file)
+    (read_image_probes file)
 
 let sign_name : Battle_flash.sign -> string = function
   | Flash -> "flash"
