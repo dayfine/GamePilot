@@ -55,9 +55,11 @@ jobs:
       # installed: setup-ocaml's cache holds the compiler only, so every run
       # rebuilt dune and the dependencies (3.5 minutes on Windows). The key
       # changes with the opam file or the ocamlformat version; the prefix
-      # restores the last switch, and opam installs only what changed.
+      # restores the last switch, and opam installs only what changed. Both
+      # caches are saved before the tests, so a failed test keeps them.
       - name: Restore the opam root and switch
-        uses: actions/cache@v4
+        id: opam-cache
+        uses: actions/cache/restore@v4
         with:
           path: |
             ${{ runner.os == 'Windows' && 'C:\.opam' || '~/.opam' }}
@@ -68,7 +70,7 @@ jobs:
         shell: bash
         run: echo "DUNE_CACHE_ROOT=${{ runner.temp }}/dune-cache" >> "$GITHUB_ENV"
       - name: Restore dune's build cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/dune-cache
           key: dune-${{ env.CACHE_KEY_PREFIX }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -81,8 +83,32 @@ jobs:
           cache: false
       - working-directory: src
         run: opam install . --deps-only --with-test --yes
+      - name: Install ocamlformat (version from src/.ocamlformat)
+        if: runner.os == 'Linux'
+        working-directory: src
+        run: opam install --yes "ocamlformat=$(sed -n 's/^version *= *//p' .ocamlformat)"
+      - name: Save the opam root and switch
+        if: steps.opam-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ${{ runner.os == 'Windows' && 'C:\.opam' || '~/.opam' }}
+            _opam
+          key: ${{ steps.opam-cache.outputs.cache-primary-key }}
       - working-directory: src
         run: opam exec -- dune build
+      # Trimmed to about one build's worth (setup-ocaml trimmed to 5000 MB
+      # split across the jobs).
+      - name: Trim dune's build cache
+        working-directory: src
+        run: |
+          opam exec -- dune cache size
+          opam exec -- dune cache trim --size=1500MB
+      - name: Save dune's build cache
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/dune-cache
+          key: dune-${{ env.CACHE_KEY_PREFIX }}-${{ github.run_id }}-${{ github.run_attempt }}
       - working-directory: src
         shell: bash
         run: |
@@ -116,13 +142,5 @@ jobs:
         if: runner.os == 'Linux'
         working-directory: src
         run: |
-          opam install --yes "ocamlformat=$(sed -n 's/^version *= *//p' .ocamlformat)"
           opam exec -- dune build @fmt
           cd ../dev/lint && opam exec -- dune build @fmt
-      # Before the cache post step saves it: keeps the saved folder near one
-      # build's worth (setup-ocaml trimmed to 5000 MB split across the jobs).
-      - name: Trim dune's build cache
-        working-directory: src
-        run: |
-          opam exec -- dune cache size
-          opam exec -- dune cache trim --size=1500MB
