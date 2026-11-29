@@ -162,6 +162,54 @@ let electrode_lead_options =
     ("wall_heal_move", "1");
   ]
 
+(* Console A, 2026-11-29 (battle-catch-testing-5): the menu came up while
+   the HP plates still slid in, and the catcher read that first frame: the
+   sky behind Latios's bar as three tenths of HP with Latios at 1 HP, so
+   Venusaur False Swiped turn after turn under Zen Headbutts until it fainted.
+   Here the plates slide for 150 ms (reading three tenths for the foe, one
+   for our Pokémon) on every menu: the catcher waits for the bars to settle,
+   so it throws after Venusaur's setup and one False Swipe, and never heals
+   at full HP. *)
+let settle_turns =
+  [
+    (Move (1, 2), [ Paralyze ]);
+    (Change 2, []);
+    (Move (2, 4), []);
+    (Move (2, 4), []);
+    (Move (2, 2), [ Foe_hp 1 ]);
+    (luxury, []);
+    (luxury, [ Caught ]);
+  ]
+
+(* The same party when Venusaur, wall and False Swiper, faints with
+   Latios paralysed and in the red (30 of 160 HP, above the 15% target):
+   Electrode comes in and throws rather than pausing. *)
+let swiper_fainted_turns =
+  [
+    (Move (1, 2), [ Paralyze ]);
+    (Change 2, []);
+    (Move (2, 4), []);
+    (Move (2, 4), []);
+    (Move (2, 2), [ Foe_hp 30; Faint ]);
+    (Send_in 1, []);
+    (luxury, []);
+    (luxury, [ Caught ]);
+  ]
+
+(* Console A, 2026-11-29 (battle-catch-testing-6): the caught text, then the
+   party's EXP panel, which waits for a button. The catcher ends the run on
+   the panel. *)
+let exp_panel_turns = [ (luxury, []); (luxury, [ Caught_then_exp ]) ]
+
+(* That run's options: balls only, no status, False Swipe, setup or wall. *)
+let ball_only_options =
+  [
+    ("status_slot", "0");
+    ("false_swipe_slot", "0");
+    ("setup_slot", "0");
+    ("wall_slot", "0");
+  ]
+
 (* Console A, 2026-11-29: Latias's Reflect Type made it Electric, so
    Electrode's Thunder Wave had no effect ("It doesn't affect Latias") and the
    catcher used it for 15 turns. Two turns in a row leaving the foe without a
@@ -209,13 +257,14 @@ let run state options =
   let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
   play state (Bdsp_battle_catch.Battle_catch.run ~picture ~options)
 
-let check_catch ?lead ~target ~row ~turns ~expected pairs =
+let check_catch ?lead ?(hud_slide_ms = 0.) ?(ends = Overworld) ~target ~row
+    ~turns ~expected pairs =
   let state = open_battle ?lead ~row turns in
+  state.hud_slide_ms <- hud_slide_ms;
   let caught, result = run state (options ~target pairs) in
   if (not caught) || result <> expected then failwith result;
   if state.turns <> [] then failwith "catch reported before all turns played";
-  if state.screen <> Overworld then
-    failwith "catch reported before fade cleared"
+  if state.screen <> ends then failwith "catch reported on another screen"
 
 let () =
   check_catch ~target:"groudon" ~row:1 ~turns:groudon_turns
@@ -269,6 +318,18 @@ let () =
     ~expected:
       "bdsp.battle_catch: CAUGHT latias (turns=6 balls=1 switches=1 heals=0)"
     reflect_type_options;
+  check_catch ~target:"latios" ~row:0 ~hud_slide_ms:150. ~turns:settle_turns
+    ~expected:
+      "bdsp.battle_catch: CAUGHT latios (turns=7 balls=2 switches=1 heals=0)"
+    electrode_lead_options;
+  check_catch ~target:"latios" ~row:0 ~turns:swiper_fainted_turns
+    ~expected:
+      "bdsp.battle_catch: CAUGHT latios (turns=7 balls=2 switches=2 heals=0)"
+    electrode_lead_options;
+  check_catch ~target:"latios" ~row:0 ~ends:Exp_panel ~turns:exp_panel_turns
+    ~expected:
+      "bdsp.battle_catch: CAUGHT latios (turns=2 balls=2 switches=0 heals=0)"
+    ball_only_options;
   let immune_options =
     List.filter
       (fun (key, _) -> not (List.mem key [ "status2_slot"; "status2_move" ]))

@@ -19,6 +19,7 @@ type turn_effect =
   | Player_hp of int
   | Faint
   | Caught
+  | Caught_then_exp
 
 type screen =
   | Battle of int
@@ -35,6 +36,8 @@ type screen =
   | Dialog
   | Fade
   | Overworld
+  | Caught_dialog
+  | Exp_panel
 
 type t = {
   mutable screen : screen;
@@ -49,6 +52,8 @@ type t = {
   mutable fade_started : float;
   mutable now : float;
   mutable turns : (action * turn_effect list) list;
+  mutable hud_slide_ms : float;
+  mutable menu_since : float option;
 }
 
 let active state = state.party.(0)
@@ -75,6 +80,8 @@ let open_battle ?(lead = 1) ~row turns =
     fade_started = 0.;
     now = 0.;
     turns;
+    hud_slide_ms = 0.;
+    menu_since = None;
   }
 
 let describe = function
@@ -102,10 +109,11 @@ let apply state = function
   | Caught ->
       state.fade_started <- state.now;
       state.screen <- Fade
+  | Caught_then_exp -> state.screen <- Caught_dialog
 
 let end_of_turn state action =
   match (action, state.screen) with
-  | Send_in _, _ | _, Fade -> ()
+  | Send_in _, _ | _, (Fade | Caught_dialog) -> ()
   | _ when state.aqua_ring ->
       state.foe_hp <- min max_foe_hp (state.foe_hp + (max_foe_hp / 16))
   | _ -> ()
@@ -115,6 +123,7 @@ let finish_turn state action next =
   | (expected, effects) :: turns when expected = action ->
       state.turns <- turns;
       state.screen <- next;
+      state.menu_since <- None;
       List.iter (apply state) effects;
       end_of_turn state action
   | (expected, _) :: _ ->
@@ -173,7 +182,10 @@ let press state button =
       failwith "confirmed medicine before its recipient prompt"
   | Balls offset, Wire.Left -> state.screen <- Balls (offset - 1)
   | Balls offset, Wire.A -> throw state offset
-  | Dialog, Wire.A -> state.screen <- Battle 0
+  | Dialog, Wire.A ->
+      state.screen <- Battle 0;
+      state.menu_since <- None
+  | Caught_dialog, Wire.A -> state.screen <- Exp_panel
   | _ -> failwith ("unexpected " ^ Wire.string_of_button button)
 
 let color (r, g, b) (sr, sg, sb) =
@@ -184,6 +196,25 @@ let hp prefix filled =
   List.init hp_samples (fun index ->
       let rgb = if index < filled then (50., 210., 70.) else (35., 35., 38.) in
       (prefix ^ string_of_int index, color rgb (4., 4., 4.)))
+
+(* For [hud_slide_ms] after the menu appears, the HP plates are still
+   sliding in: console A's first menu frames (2026-11-29) read the sky behind
+   the foe's bar as three tenths and the player's as one tenth. *)
+let sliding_hp prefix filled =
+  List.init hp_samples (fun index ->
+      let rgb =
+        if index < filled then (89., 245., 255.) else (170., 174., 173.)
+      in
+      (prefix ^ string_of_int index, color rgb (4., 4., 4.)))
+
+let hp_bars state =
+  match state.menu_since with
+  | Some since when state.now < since +. state.hud_slide_ms ->
+      sliding_hp "bdsp_foe_hp_" 3 @ sliding_hp "bdsp_ply_hp_" 1
+  | _ ->
+      hp "bdsp_foe_hp_"
+        (((state.foe_hp * hp_samples) + max_foe_hp - 1) / max_foe_hp)
+      @ hp "bdsp_ply_hp_" state.hp.(active state - 1)
 
 let action_menu state row =
   let cursor =
@@ -211,10 +242,7 @@ let action_menu state row =
     ("bdsp_foe_slp", pill);
     ("bdsp_foe_par", pill);
   ]
-  @ hp "bdsp_foe_hp_"
-      (((state.foe_hp * hp_samples) + max_foe_hp - 1) / max_foe_hp)
-  @ hp "bdsp_ply_hp_" state.hp.(active state - 1)
-  @ cursor
+  @ hp_bars state @ cursor
 
 let dialog =
   [
@@ -238,11 +266,28 @@ let medicine_target =
     ("bdsp_medicine_target_border", color (173., 173., 173.) (77., 77., 77.));
   ]
 
+(* The party's EXP panel after a catch, as console A showed it after the
+   2026-11-29 Latios catch (readers/test/images/catch/). *)
+let exp_panel =
+  [
+    ("bdsp_exp_card", color (85., 165., 242.) (19., 19., 19.));
+    ("bdsp_exp_strip", color (97., 205., 227.) (9., 9., 9.));
+    ("bdsp_exp_floor", color (184., 222., 227.) (7., 7., 6.));
+  ]
+
+let note_menu state =
+  match (state.screen, state.menu_since) with
+  | Battle _, None -> state.menu_since <- Some state.now
+  | Battle _, Some _ -> ()
+  | _ -> state.menu_since <- None
+
 let probes state =
+  note_menu state;
   match state.screen with
   | Battle row -> action_menu state row
   | Forced_prompt -> forced_switch
-  | Dialog -> dialog
+  | Dialog | Caught_dialog -> dialog
+  | Exp_panel -> exp_panel
   | Medicine_target ready_at when state.now >= ready_at -> medicine_target
   | Fade when state.now < state.fade_started +. 2000. ->
       [ ("start_game.black", color (5., 5., 5.) (1., 1., 1.)) ]

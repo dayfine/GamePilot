@@ -299,6 +299,41 @@ let test_mid_battle_fainted_roles _ =
             summary = { turns = 0; balls_thrown = 0; switches = 1; heals = 0 };
           }));
   assert_that (r3 ()) (are_actions ~msg:"fainted swiper actions" [ Send_in 3 ]);
+  (* Console A, 2026-11-29: False Swiper (5) faints with the foe paralysed
+     and in the red, above the HP target -> throws instead of pausing. *)
+  let s3r, r3r =
+    fake_game_steps
+      [
+        Catch_runner.Forced_switch { fainted_slot = 5 };
+        full_menu ~active_slot:3 ~active_hp:0.9 ~foe_hp:0.2
+          ~foe_status:Paralyzed;
+        Catch_runner.Caught;
+      ]
+  in
+  assert_that
+    (Catch_runner.run s3r kyogre_policy)
+    (is_outcome ~msg:"fainted swiper, paralysed foe in the red"
+       (Catch_runner.Caught
+          { turns = 1; balls_thrown = 1; switches = 1; heals = 0 }));
+  assert_that (r3r ())
+    (are_actions ~msg:"fainted swiper, foe in the red actions"
+       [ Send_in 3; Cmd (Throw_ball "Luxury Ball") ]);
+  (* The same foe in the red but without a status still pauses. *)
+  let s3h, _ =
+    fake_game_steps
+      [
+        Catch_runner.Forced_switch { fainted_slot = 5 };
+        full_menu ~active_slot:3 ~active_hp:0.9 ~foe_hp:0.2 ~foe_status:Healthy;
+      ]
+  in
+  assert_that
+    (Catch_runner.run s3h kyogre_policy)
+    (is_outcome ~msg:"fainted swiper, healthy foe in the red"
+       (Catch_runner.Paused
+          {
+            reason = "foe above HP target and false swiper fainted";
+            summary = { turns = 0; balls_thrown = 0; switches = 1; heals = 0 };
+          }));
   (* Wall (3) faints; active False Swiper (5) low HP -> heals in place, then stays & throws. *)
   let s4, r4 =
     fake_game_steps
