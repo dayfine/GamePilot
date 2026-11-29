@@ -185,21 +185,40 @@ let step_checkpoint direction =
 
 (* A cut_tree whose handler passed, given these arguments: the tree cut, or
    the event's failure. Nothing is pressed (the handler is a stub). *)
-let cut_with args () =
+let cut_with args =
   let t =
     Checkpoint_state.create
       (config ~world:Frlg_world.pallet ~party:[])
       ~start:(Some below_tree)
   in
   let _, cut = Checkpoint_trees.cutting t ("cut_tree", fun _ _ -> Ok ()) in
-  match cut (event "cut" (Named_action args)) args with
-  | Ok () -> "ok"
-  | Error cause -> Pokemon_engine.Failure.cause_to_string cause
+  cut (event "cut" (Named_action args)) args
+
+(* The cut's result is the expected failure, its [repeats] included. *)
+let check_cut name args (expected : Pokemon_engine.Failure.cause) =
+  Table_test.report name
+    (match cut_with args with
+    | Error cause when cause = expected -> Ok ()
+    | Error cause ->
+        Error
+          (Printf.sprintf "%s (repeats %b)"
+             (Pokemon_engine.Failure.cause_to_string cause)
+             cause.repeats)
+    | Ok () -> Error "the cut passed")
 
 let in_pallet faces : Pokemon_engine.Pose.observed =
   { at_map = "PalletTown"; at_tile = { x = 12; y = 9 }; faces }
 
 let case name input expectation = { Table_test.name; input; expectation }
+
+let () =
+  check_cut "a cut_tree that passed with no direction fails as bad_args" []
+    (Pokemon_engine.Failure.cause ~repeats:true "bad_args"
+       "cut_tree: direction is missing.");
+  check_cut "a cut_tree that passed with a bad direction fails as bad_args"
+    [ ("direction", `String "up") ]
+    (Pokemon_engine.Failure.cause ~repeats:true "bad_args"
+       "cut_tree: direction \"up\" is not north, east, south or west.")
 
 let () =
   Table_test.run "checkpoint_game"
@@ -251,10 +270,4 @@ let () =
            ~react:cut_screen ~checkpoint:cut_then_grass (Some below_tree))
         "ok; at Route16 (35, 6) east; up, A x2, B x6, up, up 667, left, left \
          1468, up, up 400, right";
-      case "a cut_tree that passed with no direction fails as bad_args"
-        (cut_with []) "bad_args: cut_tree: direction is missing.";
-      case "a cut_tree that passed with a bad direction fails as bad_args"
-        (cut_with [ ("direction", `String "up") ])
-        "bad_args: cut_tree: direction \"up\" is not north, east, south or \
-         west.";
     ]
