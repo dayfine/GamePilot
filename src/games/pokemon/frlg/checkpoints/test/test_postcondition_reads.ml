@@ -132,6 +132,39 @@ let read_level min () =
           (Pokemon_engine.Postcondition_check.check promised observed)))
     (S.screen_name (S.screen_at screen screen.S.clock_ms))
 
+(* Two Parasect, the old one first: only the one in slot 6 knows Spore
+   (catcher_prep 02-train-catchers on console B). *)
+let parasect_party () =
+  Party.react
+    [
+      Party.member ~moves:[ "SLASH"; "GROWTH" ] "PARASECT" 95;
+      Party.member "BLASTOISE" 52;
+      Party.member "RATTATA" 20;
+      Party.member "ODDISH" 18;
+      Party.member "ABRA" 33;
+      Party.member ~moves:[ "SPORE"; "LEECH LIFE" ] "PARASECT" 27;
+    ]
+
+let read_second_parasect () =
+  let screen = S.create ~react:(parasect_party ()) () in
+  let promised =
+    {
+      party_promised with
+      party = None;
+      knows = [ { species = "parasect"; moves = [ "spore" ] } ];
+      levels = [ { species = "parasect"; min = 27 } ];
+    }
+  in
+  let observed =
+    S.run screen (fun () ->
+        Frlg_checkpoints.Postcondition_reads.observe ~log:ignore promised)
+  in
+  Printf.sprintf "%s; ends on %s"
+    (String.concat "; "
+       (List.map Pokemon_engine.Postcondition_check.result_to_string
+          (Pokemon_engine.Postcondition_check.check promised observed)))
+    (S.screen_name (S.screen_at screen screen.S.clock_ms))
+
 let cases : Table_test.case list =
   [
     {
@@ -172,6 +205,13 @@ let cases : Table_test.case list =
       expectation =
         "level abra: failed: expected at least Lv 34, read Lv 33; ends on \
          overworld";
+    };
+    {
+      name = "two of a species: each member's moves read, the second keeps it";
+      input = read_second_parasect;
+      expectation =
+        "knows parasect: passed: slash, growth / spore, leech-life; level \
+         parasect: passed: Lv 95 / Lv 27; ends on overworld";
     };
     {
       name = "nothing promised, nothing read";

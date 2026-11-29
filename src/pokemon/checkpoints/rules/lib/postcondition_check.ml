@@ -152,24 +152,31 @@ let check_flag observed flag =
         ~read:(if set then "set" else "clear")
         set
 
+(* Every member of [species] read: an [(species, value)] entry each. *)
+let reads_of species entries =
+  List.filter_map (fun (s, v) -> if s = species then Some v else None) entries
+
+(* Passed when any member read passes: a party with two of the species keeps
+   the promise on either. *)
+let judge_members what ~expected ~text ~passes = function
+  | [] -> not_read what
+  | reads ->
+      Postcondition.judge what ~expected
+        ~read:(String.concat " / " (List.map text reads))
+        (List.exists passes reads)
+
 let check_knows observed ({ species; moves } : Postconditions.knows) =
-  let what = "knows " ^ species in
-  match List.assoc_opt species observed.knows with
-  | None -> not_read what
-  | Some read ->
-      Postcondition.judge what ~expected:(String.concat ", " moves)
-        ~read:(String.concat ", " read)
-        (List.for_all (fun m -> List.mem m read) moves)
+  judge_members ("knows " ^ species) ~expected:(String.concat ", " moves)
+    ~text:(String.concat ", ")
+    ~passes:(fun read -> List.for_all (fun m -> List.mem m read) moves)
+    (reads_of species observed.knows)
 
 let check_level observed ({ species; min } : Postconditions.level) =
-  let what = "level " ^ species in
-  match List.assoc_opt species observed.levels with
-  | None -> not_read what
-  | Some read ->
-      Postcondition.judge what
-        ~expected:(Printf.sprintf "at least Lv %d" min)
-        ~read:(Printf.sprintf "Lv %d" read)
-        (read >= min)
+  judge_members ("level " ^ species)
+    ~expected:(Printf.sprintf "at least Lv %d" min)
+    ~text:(Printf.sprintf "Lv %d")
+    ~passes:(fun read -> read >= min)
+    (reads_of species observed.levels)
 
 (* The promised slots only: a party with more members than promised marks
    is checked on the slots named. *)
