@@ -339,6 +339,12 @@ let test_chamber_eye_boxes () =
   check_eq "Kyogre shifts the search box down 25 pixels at 1080p"
     ~expected:{ pedestal with y = pedestal.y +. 0.023 }
     ~actual:(chamber "kyogre");
+  check_eq "the Soul Slate chamber moves the search box up 144 pixels"
+    ~expected:{ pedestal with y = pedestal.y -. 0.133 }
+    ~actual:(chamber "latias");
+  check_eq "Latios shares the Soul Slate chamber"
+    ~expected:{ pedestal with y = pedestal.y -. 0.133 }
+    ~actual:(chamber "latios");
   check_eq "unmeasured targets use the default search box" ~expected:pedestal
     ~actual:(chamber "rayquaza");
   check_eq "standing encounters use the default search box" ~expected:pedestal
