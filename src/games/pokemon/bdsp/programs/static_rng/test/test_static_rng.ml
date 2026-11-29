@@ -85,6 +85,8 @@ let dummy_trigger_outcome ~shiny : Bdsp_blink_rng.Static_rng_trigger.outcome =
           };
         open_t_ms = 55_000.0;
         confirm_t_ms = 60_200.0;
+        model = Bdsp_blink_rng.Static_trigger_model.Reset;
+        confirm_counts = None;
       };
     batch_done = { batch_id = "b1"; seq = 1; t_ms = 60_250.0 };
   }
@@ -111,6 +113,7 @@ let make_fake_steps ~readings ~resets ~captured_delay_ms () : WF.game_steps =
     log = (fun _ -> ());
     show_counters = (fun _ -> ());
     freeze_player = (fun () -> ());
+    ready_eye = (fun _ -> Ok ());
     recover_pedestal_seed = (fun ~timeout_s:_ -> Ok dummy_seed);
     enter_chamber = (fun () -> Ok ());
     reidentify_in_chamber = (fun ~base_state:_ -> Ok dummy_anchor);
@@ -306,6 +309,12 @@ let test_invalid_options_rejected () =
         presence = Run_options.Optional;
         doc = "shiny";
       };
+      {
+        key = "trigger_model";
+        value = Run_options.Text;
+        presence = Run_options.Optional;
+        doc = "trigger_model";
+      };
     ]
   in
   let check_err label pairs =
@@ -319,6 +328,19 @@ let test_invalid_options_rejected () =
   check_err "unknown target" [ ("target", "mew") ];
   check_err "unknown shiny filter" [ ("shiny", "ultra") ];
   check_err "legacy shiny=all rejected" [ ("shiny", "all") ];
+  check_err "unknown trigger model" [ ("trigger_model", "fresh") ];
+  (match Run_options.check decls [ ("trigger_model", "continuous") ] with
+  | Error e -> fail ("unexpected Run_options error: " ^ e)
+  | Ok ro -> (
+      match Opts.of_run_options ro with
+      | Ok cfg ->
+          check_eq "trigger_model=continuous decoded"
+            ~expected:Bdsp_blink_rng.Static_trigger_model.Continuous
+            ~actual:cfg.trigger_model
+      | Error e -> fail ("expected trigger_model=continuous: " ^ e)));
+  check_eq "trigger_model defaults to reset"
+    ~expected:Bdsp_blink_rng.Static_trigger_model.Reset
+    ~actual:(default_opts ()).trigger_model;
   match Run_options.check decls [ ("shiny", "include_non_shiny") ] with
   | Error e -> fail ("unexpected Run_options error: " ^ e)
   | Ok ro -> (
@@ -327,6 +349,23 @@ let test_invalid_options_rejected () =
           check_eq "shiny=include_non_shiny decoded"
             ~expected:Opts.Include_non_shiny ~actual:cfg.shiny
       | Error e -> fail ("expected include_non_shiny to succeed: " ^ e))
+
+let test_confirm_models_line () =
+  let opts = default_opts () in
+  let plan = (dummy_trigger_outcome ~shiny:E.Star).plan in
+  check_eq "no line without counts" ~expected:None
+    ~actual:(Trigger_report.confirm_models opts plan);
+  let counts : Bdsp_blink_rng.Static_trigger_model.confirm_counts =
+    { reset = 700; chamber_low = 699; chamber_high = 700 }
+  in
+  check_eq "both models' counts and encounters"
+    ~expected:
+      (Some
+         "Confirm models (aimed reset): adv_at_confirm reset=700 (encounter \
+          784), continuous=699..700 (encounter 784..785); target adv=780")
+    ~actual:
+      (Trigger_report.confirm_models opts
+         { plan with confirm_counts = Some counts })
 
 let test_watch_counters_and_countdown () =
   check_eq "countdown 0ms" ~expected:"0:00" ~actual:(WF.format_countdown_ms 0);
@@ -415,7 +454,44 @@ let test_chamber_eye_boxes () =
   check_eq "standing encounters use the default search box" ~expected:pedestal
     ~actual:(chamber "dialga")
 
+(* No eye template, at the pedestal or in the chamber: the hunt stops at once,
+   with no soft reset and no seed search or trigger after it. *)
+let test_eye_cut_failure_stops place =
+  let resets = ref 0 and searched = ref 0 and triggered = ref 0 in
+  let delay = ref None in
+  let opts = { (default_opts ()) with max_attempts = 5 } in
+  let base =
+    make_fake_steps ~readings:[ shiny_reading ] ~resets ~captured_delay_ms:delay
+      ()
+  in
+  let steps =
+    {
+      base with
+      ready_eye =
+        (fun p -> if p = place then Error "saw 0 blink(s), need 2" else Ok ());
+      reidentify_in_chamber =
+        (fun ~base_state:_ ->
+          incr searched;
+          Ok dummy_anchor);
+      trigger_encounter =
+        (fun ~on_phase:_ _ _ ->
+          incr triggered;
+          Ok (dummy_trigger_outcome ~shiny:E.Star));
+    }
+  in
+  (match WF.run ~steps opts with
+  | WF.Exhausted { attempts = 1; last_reason } ->
+      check_eq "stop names the cut" ~expected:true
+        ~actual:(string_contains ~sub:"saw 0 blink" last_reason)
+  | _ -> fail "expected a failed eye cut to stop on attempt 1");
+  check_eq "no soft reset after a failed cut" ~expected:0 ~actual:!resets;
+  check_eq "no re-identification after a failed cut" ~expected:0
+    ~actual:!searched;
+  check_eq "no trigger after a failed cut" ~expected:0 ~actual:!triggered
+
 let () =
+  test_eye_cut_failure_stops WF.Pedestal;
+  test_eye_cut_failure_stops WF.Chamber;
   test_chamber_eye_boxes ();
   test_shiny_hit_attempt_one ();
   test_standing_at_encounter_skips_chamber ();
@@ -425,4 +501,5 @@ let () =
   test_precheck_skips_chamber_when_no_early_shiny ();
   test_invalid_options_rejected ();
   test_watch_counters_and_countdown ();
+  test_confirm_models_line ();
   print_endline "OK"

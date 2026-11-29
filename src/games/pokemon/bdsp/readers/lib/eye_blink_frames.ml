@@ -1,0 +1,157 @@
+module ECM = Eye_change_maps
+
+type run = { first : int; last : int }
+type found = { runs : run list; rolls : float list }
+
+(* About the iris at 1080p: a shut eye changes it most. *)
+let window_side = 12
+let window = (window_side, window_side)
+
+type settings = {
+  mad_factor : float;  (** a closed frame's change is this many MADs up *)
+  min_change : float;  (** and at least this many gray levels up *)
+  typical_frames : int;
+      (** frames whose change maps set a pixel's typical change *)
+  typical_factor : float;
+      (** a pixel's change counts above this many typical *)
+  min_run_frames : int;  (** a blink lasts at least this many frames *)
+  max_run_ms : float;  (** and at most this long *)
+  double_blink_ms : float;  (** runs closer than this are one roll *)
+  tick_s : float;  (** [PokemonBDSP_BlinkModel.h]: NPC tick *)
+  tick_tolerance : float;  (** a gap's distance to whole ticks, in ticks *)
+  min_rolls : int;
+  ms_per_s : float;
+}
+
+let settings =
+  {
+    mad_factor = 6.;
+    min_change = 8.;
+    typical_frames = 61;
+    typical_factor = 2.;
+    min_run_frames = 2;
+    max_run_ms = 400.;
+    double_blink_ms = 550.;
+    tick_s = 1.017;
+    tick_tolerance = 0.15;
+    min_rolls = 2;
+    ms_per_s = 1000.;
+  }
+
+let peak_change (image : Gray_image.t) map =
+  let w, h = window in
+  let sums = Box_sums.make ~width:image.width ~height:image.height map in
+  Box_sums.best sums ~w ~h
+  |> Option.map (fun (s, _, _) -> s /. float_of_int (w * h))
+
+(* At most [n] of [0 .. len - 1], evenly spread. *)
+let spread n len =
+  if len <= n then List.init len Fun.id else List.init n (fun k -> k * len / n)
+
+let median a =
+  let s = Array.copy a in
+  Array.sort Float.compare s;
+  let n = Array.length s in
+  if n = 0 then 0. else (s.(n / 2) +. s.((n - 1) / 2)) /. 2.
+
+(* Each pixel's median change over frames spread through the capture: high
+   where the player's sway moves an edge, low on the still eye. *)
+let typical_change capture =
+  let maps =
+    spread settings.typical_frames (ECM.length capture)
+    |> List.filter_map (ECM.change_map capture)
+    |> Array.of_list
+  in
+  if Array.length maps = 0 then None
+  else
+    Some
+      (Array.init
+         (Array.length maps.(0))
+         (fun p -> median (Array.map (fun m -> m.(p)) maps)))
+
+let excess ~typical map =
+  Array.mapi
+    (fun p v -> Float.max 0. (v -. (settings.typical_factor *. typical.(p))))
+    map
+
+let frame_change capture ~typical i =
+  Option.bind (ECM.change_map capture i) (fun m ->
+      peak_change (ECM.frame capture i).image (excess ~typical m))
+  |> Option.value ~default:0.
+
+let changes capture =
+  match typical_change capture with
+  | None -> Array.make (ECM.length capture) 0.
+  | Some typical ->
+      Array.init (ECM.length capture) (frame_change capture ~typical)
+
+let threshold changes =
+  let m = median changes in
+  let mad = median (Array.map (fun d -> Float.abs (d -. m)) changes) in
+  m +. Float.max (settings.mad_factor *. mad) settings.min_change
+
+(* Runs of consecutive closed frames, as (first, last), in order. *)
+let closed_runs closed =
+  let runs = ref [] and start = ref None in
+  Array.iteri
+    (fun i c ->
+      match (c, !start) with
+      | true, None -> start := Some i
+      | false, Some s ->
+          runs := { first = s; last = i - 1 } :: !runs;
+          start := None
+      | _ -> ())
+    closed;
+  (match !start with
+  | Some s -> runs := { first = s; last = Array.length closed - 1 } :: !runs
+  | None -> ());
+  List.rev !runs
+
+let t_ms capture i = (ECM.frame capture i).t_ms
+
+let is_blink capture r =
+  r.last - r.first + 1 >= settings.min_run_frames
+  && t_ms capture r.last -. t_ms capture r.first <= settings.max_run_ms
+
+let rolls_of capture runs =
+  List.fold_left
+    (fun acc r ->
+      let t = t_ms capture r.first in
+      match acc with
+      | last :: _ when t -. last < settings.double_blink_ms -> acc
+      | _ -> t :: acc)
+    [] runs
+  |> List.rev_map (fun t -> t /. settings.ms_per_s)
+
+let find capture =
+  let changes = changes capture in
+  let limit = threshold changes in
+  let runs =
+    closed_runs (Array.map (fun d -> d > limit) changes)
+    |> List.filter (is_blink capture)
+  in
+  { runs; rolls = rolls_of capture runs }
+
+let off_grid gap =
+  let ticks = gap /. settings.tick_s in
+  Float.round ticks < 1.
+  || Float.abs (ticks -. Float.round ticks) > settings.tick_tolerance
+
+let rec gaps = function
+  | a :: (b :: _ as rest) -> (b -. a) :: gaps rest
+  | _ -> []
+
+let off_grid_refusal rolls gap =
+  Printf.sprintf
+    "blinks at %s are %.2fs apart, not whole %.3fs ticks: not the player's eye"
+    (String.concat ", " (List.map (Printf.sprintf "%.2fs") rolls))
+    gap settings.tick_s
+
+let check_rolls found =
+  let n = List.length found.rolls in
+  if n < settings.min_rolls then
+    Error (Printf.sprintf "saw %d blink(s), need %d" n settings.min_rolls)
+  else
+    List.find_opt off_grid (gaps found.rolls)
+    |> Option.fold ~none:(Ok ()) ~some:(fun gap ->
+           Error (off_grid_refusal found.rolls gap))

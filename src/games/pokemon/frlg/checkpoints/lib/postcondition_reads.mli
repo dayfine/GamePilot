@@ -5,9 +5,10 @@
     the Coin Case ({!Frlg_actions.Coin_case}), the money by the Trainer Card
     ({!Frlg_actions.Trainer_card_money}) and each item's count by its row in the
     bag ({!Frlg_actions.Bag_items.count}), a member's moves by its summary
-    ({!Frlg_actions.Summary_moves.read_known}, the member found in the party as
-    read), a member's level by its summary ({!Frlg_actions.Member_level}, found
-    the same way), each member's held-item mark on the party menu
+    ({!Frlg_actions.Summary_moves.read_known}, on every member of the species in
+    the party as read, so a promise passes on any of them), a member's level by
+    its summary ({!Frlg_actions.Member_level}, read the same way), each member's
+    held-item mark on the party menu
     ({!Frlg_actions.Mail_glitch_use.read_marks}). Not read (so not checked):
     story flags. A read that fails (a menu that did not show, no Coin Case) is
     logged, leaves its postconditions not read, and B is pressed through what it

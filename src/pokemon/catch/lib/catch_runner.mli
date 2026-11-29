@@ -4,7 +4,12 @@
     party slots into each action-menu {!Catch_state.t}, delegates action-menu
     decisions to {!Catch_policy.decide} and forced switch-ins to
     {!Catch_policy.next_send_in}, and pauses safely rather than risking a flee
-    or uncontrolled input on any unexpected prompt or exhausted limit. *)
+    or uncontrolled input on any unexpected prompt or exhausted limit.
+
+    After each status-move turn it reads the foe's status at the next action
+    menu and counts the consecutive turns that left it without one
+    ({!Catch_state.t.status_misses}), so the policy can give up a status move
+    the foe is immune to. *)
 
 (** Next observable event in an ongoing wild catch battle. *)
 type event =

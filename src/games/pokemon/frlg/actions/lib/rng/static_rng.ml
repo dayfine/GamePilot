@@ -180,8 +180,8 @@ let rng_target_of_gift (tgt : R.Gift_target.t) : Rng_calibrated_steps.rng_target
     description = R.Gift_target.describe tgt;
   }
 
-let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : plan)
-    (tgt : R.Gift_target.t) : Wild_rng.game_steps =
+let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
+    (plan : plan) (tgt : R.Gift_target.t) : Wild_rng.game_steps =
   let is_switch = plan.frame_model = "switch" in
   let find_target ~boot_offset_ms ~ingame_offset ~exclude_targets =
     let p = { plan with boot_offset_ms; ingame_offset } in
@@ -199,9 +199,7 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : plan)
         advance = target.advance;
       }
     in
-    let persistence =
-      if is_switch then Some Rng_miss_calibration.{ path = None } else None
-    in
+    let persistence = if is_switch then persistence else None in
     Rng_miss_calibration.report_and_calibrate ~log ~label ~species:plan.species
       ~encounter:Method1 ~target:timing ?persistence
       (Rolling { calibrator; used_boot_offset_ms; used_ingame_offset })

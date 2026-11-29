@@ -436,6 +436,33 @@ let test_v1_21 dir _ =
        (equal_to ~printer:[%show: string * float option] ~msg:"batch and start"
           ("timed1", Some 25000.5)))
 
+(* v1.24: core.gray_pixels@1. *)
+let test_v1_24 dir _ =
+  let box = { Wire.x = 0.48; y = 0.66; w = 0.05; h = 0.08 } in
+  assert_that
+    (golden_message dir "63-subscribe.gray_pixels.request.json")
+    (matching ~msg:"gray_pixels subscribe decoded wrong" subscribed
+       (elements_are
+          [
+            equal_to ~printer:spec_text
+              ~msg:"gray_pixels subscribe differs from constructor"
+              (Wire.gray_pixels_probe ~id:"eye.capture" ~box ~delivery:Every);
+          ]));
+  assert_that
+    (golden_message dir "64-frame.gray_pixels.notification.json")
+    (matching ~msg:"gray_pixels frame decoded wrong" frame_probes
+       (elements_are
+          [
+            probe "eye.capture"
+              (matching ~msg:"not gray_pixels"
+                 (function
+                   | Wire.Gray_pixels { width; height; pixels } ->
+                       Some (width, height, pixels)
+                   | _ -> None)
+                 (equal_to ~printer:[%show: int * int * string] ~msg:"pixels"
+                    (4, 3, "\x0c\x28\xc8\xd2\x0f\x2c\xbe\xcd\x12\x3c\x78\x82")));
+          ]))
+
 (* watch.counters with and without the optional until_ms: the field is left
    out when absent and the list round-trips. *)
 let test_watch_counters _ =
@@ -484,5 +511,6 @@ let () =
            >:: test_probe_constructors;
            "probe_images lines" >:: test_image_probes;
            "v1.21 template_ncc, gap, start_at_t_ms" >:: test_v1_21 dir;
+           "v1.24 gray_pixels" >:: test_v1_24 dir;
            "watch.counters with and without until_ms" >:: test_watch_counters;
          ])

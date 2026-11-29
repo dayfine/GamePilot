@@ -116,8 +116,8 @@ let rng_target_of_wild (tgt : WT.t) : Cal.rng_target =
     description = WT.describe tgt;
   }
 
-let report_wild_miss ~log ~label (plan : P.t) ~target ~is_switch ~encounter
-    ~species correction observation =
+let report_wild_miss ~log ~label (plan : P.t) ~target ~is_switch ?persistence
+    ~encounter ~species correction observation =
   let timing : Rng_miss_calibration.target =
     {
       seeds = plan.seeds;
@@ -127,13 +127,11 @@ let report_wild_miss ~log ~label (plan : P.t) ~target ~is_switch ~encounter
       advance = target.advance;
     }
   in
-  let persistence =
-    if is_switch then Some Rng_miss_calibration.{ path = None } else None
-  in
+  let persistence = if is_switch then persistence else None in
   Rng_miss_calibration.report_and_calibrate ~log ~label ~species ~encounter
     ~target:timing ?persistence correction observation
 
-let calibrate_wild_miss ~log (plan : P.t) ~is_switch ~label
+let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence ~label
     ~(target : Cal.rng_target) ~calibrator ~used_boot_offset_ms
     ~used_ingame_offset (miss : Rng_miss_calibration.summary_miss) =
   let species = Option.value ~default:plan.species miss.species in
@@ -148,11 +146,11 @@ let calibrate_wild_miss ~log (plan : P.t) ~is_switch ~label
       let correction : _ Rng_miss_calibration.correction =
         Rolling { calibrator; used_boot_offset_ms; used_ingame_offset }
       in
-      report_wild_miss ~log ~label plan ~target ~is_switch ~encounter ~species
-        correction miss.observation
+      report_wild_miss ~log ~label plan ~target ~is_switch ?persistence
+        ~encounter ~species correction miss.observation
 
-let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.t)
-    (tgt : WT.t) : Wild_rng.game_steps =
+let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
+    (plan : P.t) (tgt : WT.t) : Wild_rng.game_steps =
   let is_switch = plan.frame_model = "switch" in
   let find_target ~boot_offset_ms ~ingame_offset ~exclude_targets =
     let p = { plan with boot_offset_ms; ingame_offset } in
@@ -173,5 +171,5 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) (plan : P.t)
       find_target;
       find_encounter =
         find_encounter ~log ~reset_mode ~encounter_method:plan.encounter_method;
-      calibrate_miss = calibrate_wild_miss ~log plan ~is_switch;
+      calibrate_miss = calibrate_wild_miss ~log plan ~is_switch ?persistence;
     }

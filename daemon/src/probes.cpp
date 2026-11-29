@@ -23,7 +23,8 @@ const std::vector<std::string>& probe_kinds() {
   static const std::vector<std::string> kinds = {
       std::string(kColorStatsKind),  std::string(kTemplateMatchKind),
       std::string(kTemplateNccKind), std::string(kColorCountKind),
-      std::string(kLineSharesKind),  std::string(kFindKind)};
+      std::string(kLineSharesKind),  std::string(kFindKind),
+      std::string(kGrayPixelsKind)};
   return kinds;
 }
 
@@ -170,6 +171,29 @@ LineShares line_shares(const cv::Mat& bgr, const cv::Rect& pixels,
     shares.columns.push_back(static_cast<double>(count) / region.rows);
   }
   return shares;
+}
+
+GrayPixels gray_pixels(const cv::Mat& bgr, const cv::Rect& pixels,
+                       cv::Size game_size) {
+  cv::Mat region = bgr(pixels);
+  cv::Mat resized;
+  if (region.size() == game_size) {
+    resized = region;
+  } else {
+    cv::resize(region, resized, game_size, 0, 0, cv::INTER_AREA);
+  }
+  cv::Mat gray;
+  cv::cvtColor(resized, gray, cv::COLOR_BGR2GRAY);
+  GrayPixels result;
+  result.width = gray.cols;
+  result.height = gray.rows;
+  result.pixels.reserve(static_cast<std::size_t>(gray.total()));
+  for (int y = 0; y < gray.rows; y++) {
+    const auto* row = gray.ptr<std::uint8_t>(y);
+    result.pixels.append(reinterpret_cast<const char*>(row),
+                         static_cast<std::size_t>(gray.cols));
+  }
+  return result;
 }
 
 cv::Mat scale_template(const cv::Mat& template_image, cv::Size size) {

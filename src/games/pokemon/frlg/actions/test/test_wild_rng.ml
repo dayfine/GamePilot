@@ -481,6 +481,21 @@ let policy_decoding =
         Printf.sprintf "delta_ms=%d"
           (t1.timings.seed_delay_ms - t0.timings.seed_delay_ms))
       "delta_ms=-8";
+    case "min_seed_ms skips the seed table's earlier rows"
+      (fun () ->
+        let paras min =
+          Printf.sprintf
+            {|{"species": "paras", "location": "mt_moon_b1f", "tid": 12345,
+               "sid": 54321, "frame_model": "switch"%s}|}
+            (if min = 0 then "" else Printf.sprintf {|, "min_seed_ms": %d|} min)
+        in
+        let soonest min =
+          let plan = Result.get_ok (Wild_rng_plan.decode (obj (paras min))) in
+          let t = Result.get_ok (Wild_rng_plan.target plan) in
+          Printf.sprintf "%04X at %d" t.seed t.table_delay_ms
+        in
+        soonest 0 ^ "; " ^ soonest 31300)
+      "199A at 31271; E665 at 31654";
   ]
 
 let policy_decisions =

@@ -4,6 +4,8 @@ let is_statused = function
   | Healthy -> false
   | Asleep | Paralyzed | Other_status -> true
 
+let default_status_tries = 2
+
 type t = {
   turn : int;
   active_slot : int;
@@ -15,7 +17,28 @@ type t = {
   setup_uses_done : int;
   wall_move_heals_done : int;
   status_uses_done : int;
+  status_misses : int;
+  fallback_status_uses_done : int;
+  fallback_status_misses : int;
 }
+
+let observed ~turn ~active_slot ~active_hp_ratio ~foe_hp_ratio ~foe_status
+    ~balls_thrown =
+  {
+    turn;
+    active_slot;
+    active_hp_ratio;
+    foe_hp_ratio;
+    foe_status;
+    balls_thrown;
+    fainted = [];
+    setup_uses_done = 0;
+    wall_move_heals_done = 0;
+    status_uses_done = 0;
+    status_misses = 0;
+    fallback_status_uses_done = 0;
+    fallback_status_misses = 0;
+  }
 
 type setup_config = {
   slot : int;
@@ -45,6 +68,8 @@ type wall_config = { slot : int; heal_move_slot : int option; hp_floor : float }
 
 type policy = {
   status_setter : role_config option;
+  fallback_status_setter : role_config option;
+  status_tries : int option;
   setup : setup_config option;
   heavy_chipper : heavy_chipper_config option;
   false_swiper : false_swipe_config option;

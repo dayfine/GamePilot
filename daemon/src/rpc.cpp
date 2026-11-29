@@ -334,6 +334,11 @@ pa::JsonObject probe_result_json(const ProbeResult& result) {
             blobs.push_back(blob_json(value, blob));
           }
           json["blobs"] = std::move(blobs);
+        } else if constexpr (std::is_same_v<T, GrayPixels>) {
+          json["kind"] = std::string(kGrayPixelsKind);
+          json["width"] = static_cast<std::int64_t>(value.width);
+          json["height"] = static_cast<std::int64_t>(value.height);
+          json["pixels"] = encode_base64(value.pixels);
         } else if constexpr (std::is_same_v<T, TemplateNcc>) {
           json["kind"] = std::string(kTemplateNccKind);
           json["score"] = round_to(value.score, 1e6);

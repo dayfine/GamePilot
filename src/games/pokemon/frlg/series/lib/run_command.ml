@@ -178,8 +178,42 @@ let on_console program plan_dir backend body =
        ~busy:(fun e -> Ok (Console_hold.busy_exit e))
        body)
 
+let range_plans ~plan_dir ~from_id ~to_id =
+  let* range = Plan_dir.select_range ~plan_dir ~from_id ~to_id in
+  List.fold_left
+    (fun acc id ->
+      let* plans = acc in
+      let* plan = Plan_dir.load_plan ~plan_dir id in
+      Ok (plan :: plans))
+    (Ok []) range.selected
+
+(* On the Switch, the configured console the series drives (the one on its
+   controller board, whose claim it holds: Console_hold), which keys the RNG
+   actions' calibration (Frlg_rng.Switch_rng_calibration). Refused here, before
+   any button, when the board is no configured console and a checkpoint runs
+   an RNG action. *)
+let unknown_console ~plan_dir ~from_id ~to_id =
+  let* plans = range_plans ~plan_dir ~from_id ~to_id in
+  if List.exists Frlg_actions.Checkpoint_rng_actions.runs_rng plans then
+    Error Frlg_actions.Checkpoint_rng_actions.no_console
+  else Ok None
+
+let switch_console ?consoles ~plan_dir ~from_id ~to_id backend =
+  let* consoles =
+    Option.fold ~none:(Console_config.load ()) ~some:Result.ok consoles
+  in
+  match Console_hold.console_id consoles backend with
+  | Some _ as id -> Ok id
+  | None -> unknown_console ~plan_dir ~from_id ~to_id
+
+let console_id ?consoles ~plan_dir ~from_id ~to_id
+    (backend : Daemon_process.backend) =
+  match backend with
+  | Mgba _ -> Ok None
+  | Switch _ -> switch_console ?consoles ~plan_dir ~from_id ~to_id backend
+
 let series_on program plan_dir (f : Pokemon_flags.flags) ~mode ~from_id ~to_id
-    ~viewport backend target =
+    ~viewport ~console_id backend target =
   let* plan_dir, from_id =
     Make_room_command.with_room ~plan_dir ~from_id f.game.make_room
       (preflight_setup program plan_dir f target ~viewport ~from_id)
@@ -218,6 +252,7 @@ let series_on program plan_dir (f : Pokemon_flags.flags) ~mode ~from_id ~to_id
       home_tile = program.home_tile;
       max_rounds = f.max_rounds;
       from_event = from_event f;
+      console_id;
     }
   in
   Ok (Checkpoint_series.run ~plan_dir setup selected ~after:range.after)
@@ -227,9 +262,11 @@ let run_series program plan_dir (f : Pokemon_flags.flags) =
   let* mode, to_id = mode_and_to f ~from_id in
   let* () = check_from_event f mode ~checkpoints:1 in
   let* backend = daemon_backend f mode in
+  let* console_id = console_id ~plan_dir ~from_id ~to_id backend in
   let* viewport = program.viewport in
   on_console program plan_dir backend
-    (series_on program plan_dir f ~mode ~from_id ~to_id ~viewport backend)
+    (series_on program plan_dir f ~mode ~from_id ~to_id ~viewport ~console_id
+       backend)
 
 let preflight program plan_dir f =
   let* from_id = required "--from" f.from_id in

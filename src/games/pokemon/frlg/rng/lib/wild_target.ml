@@ -49,12 +49,14 @@ let first_hit model calibrations ~super_rod ~exclude_targets slots ~species
   walk (Rng_state.of_seed ~seed ~advance:min_advance Method1)
 
 let find ?(calibrations = Rng_timings.no_calibrations) ?(super_rod = false)
-    ?(exclude_targets = []) model ~delays ~seeds slots ~species ~tid_xor_sid
-    ~min_advance ~max_advance =
+    ?(exclude_targets = []) ?(min_delay_ms = 0) model ~delays ~seeds slots
+    ~species ~tid_xor_sid ~min_advance ~max_advance =
   let row i =
-    first_hit model calibrations ~super_rod ~exclude_targets slots ~species
-      ~tid_xor_sid ~max_advance ~table_delay_ms:delays.(i) ~seed:seeds.(i)
-      ~min_advance
+    if delays.(i) < min_delay_ms then None
+    else
+      first_hit model calibrations ~super_rod ~exclude_targets slots ~species
+        ~tid_xor_sid ~max_advance ~table_delay_ms:delays.(i) ~seed:seeds.(i)
+        ~min_advance
   in
   let rows = min (Array.length delays) (Array.length seeds) in
   List.fold_left

@@ -15,9 +15,10 @@ Runs on: the Switch.
   wheel's Right slot (used to pop up Rowan's dialog and freeze idle head fidgets).
 - Stock Poké Balls and status or False Swipe support in your party so you can catch the shiny
   once the program stops on the battle screen.
-- The player's open-eye template ships in the repo (`src/games/pokemon/bdsp/assets/player_eye.png`,
-  cut from a console A capture). For a different character, point `GAMEPILOT_BDSP_PLAYER_EYE_PNG`
-  at your own crop.
+- No eye template to prepare: the program cuts the player's open-eye template itself at the start,
+  for any room and any player look (see What happens). To use a hand-cut crop instead, point
+  `GAMEPILOT_BDSP_PLAYER_EYE_PNG` (pedestal) or `GAMEPILOT_BDSP_CHAMBER_EYE_PNG` (Mystery Space) at
+  a PNG; `src/games/pokemon/bdsp/assets/player_eye.png` is one cut on console A in Groudon's room.
 - Start with the game already loaded at the saved empty pedestal.
 
 ## Options
@@ -29,8 +30,9 @@ Give each as `--options KEY=VALUE`:
 |---|---|---|---|
 | `target` | kyogre \| groudon \| rayquaza \| ho-oh \| lugia \| mewtwo \| regirock \| regice \| registeel \| articuno \| zapdos \| moltres \| raikou \| entei \| suicune \| latios \| latias \| dialga \| palkia \| uxie \| azelf \| giratina \| heatran \| regigigas \| darkrai \| arceus \| rotom | default `kyogre` | Static legendary target species slug from Static_targets.all. |
 | `shiny` | any \| star \| square \| include_non_shiny | default `any` | Required shiny class: any, star, square, or include_non_shiny (accept non-shiny for calibration). |
-| `delay_ms` | -5000 to 5000 | default `200` | Calibration offset in ms added to the timed encounter confirm press. |
-| `advance_offset` | -20 to 20 | default `0` | Signed adjustment to the modeled advances after confirm, from a calibration catch. |
+| `delay_ms` | -5000 to 5000 | default `200` | Calibration offset in ms added to the timed encounter confirm press. It does not move a trigger_model=continuous confirm; a positive value only opens the cry dialog that much earlier. |
+| `advance_offset` | -20 to 20 | default `0` | Signed adjustment to the modeled advances after confirm, from a calibration catch. Added under either trigger_model; the continuous delays are fitted with 0, so a reset-calibrated offset does not carry over. |
+| `trigger_model` | reset \| continuous | default `reset` | Timeline the final confirm is counted on: reset (restarted at the cry dialog) or continuous (the chamber timeline kept running from the 1PK anchor). |
 | `max_attempts` | 1 to 999 | default `20` | Maximum soft-reset attempts before stopping. |
 | `seed_timeout_s` | 60 to 3600 | default `600` | Maximum seconds to wait for 0PK pedestal seed recovery per attempt. |
 | `start` | current \| reload_save | default `current` | Reload the last in-game save before attempt 1, or use the current view. |
@@ -62,6 +64,21 @@ summary to those rows to measure the signed offset. Use a repeatable offset as
 
 Reset to the pedestal save after recording the stats if you want another calibration attempt.
 
+`--options trigger_model=continuous` aims the final confirm on the chamber timeline that keeps
+running from the 1PK anchor through the cry dialog, instead of a timeline restarted when the
+dialog opens (`reset`, the default). It only fires when both ends of the Pokémon blink-phase
+window agree on the advance at the confirm, so more anchors end with "no target advance" and a
+soft reset.
+
+Every attempt logs a `Confirm models` line with the advance at the confirm under
+both models; compare it with the battle that came up to tell which model holds. `delay_ms` does
+not move a continuous confirm; a positive value only opens the cry dialog that much earlier.
+
+`advance_offset` is still added on top under `continuous`, but the continuous delays (85
+advances, 87 for Groudon) are fitted with offset 0, so an offset calibrated on the reset model
+does not carry over: pass `advance_offset=0` with `trigger_model=continuous` unless you have
+calibrated a continuous offset of your own.
+
 ## What happens
 
 <!-- generated:checkpoints -->
@@ -72,20 +89,26 @@ Reset to the pedestal save after recording the stats if you want another calibra
 <!-- plans: 0cab37d3f7ce -->
 <!-- /generated -->
 
-1. **Pedestal seed recovery (`0PK`):** Opens the Bike dialog (`+` → `Right`) to freeze idle head
-   fidgets and watches player eye blinks with `Pedestal_seed_finder` (`Blink_recovery`, `npcs = 1`)
-   until the 128-bit `Xorshift128` seed is uniquely confirmed (~4 minutes / ~45 blinks).
-2. **Insert slate and enter chamber:** Dismisses the dialog, turns North, inserts the slate, enters
+1. **Eye template (once per run):** Opens the Bike dialog (`+` → `Right`) to freeze idle head
+   fidgets, watches the pixels around the player's eye until two blinks (usually 10-20 seconds,
+   at most a minute), and cuts the open-eye template where the blinks change the picture most.
+   The log says where it was cut and how it scored; the run folder keeps the frame
+   (`eye_template_pedestal.png`, and `eye_template_chamber.png` for the Mystery Space's own cut).
+2. **Pedestal seed recovery (`0PK`):** Watches player eye blinks with `Pedestal_seed_finder`
+   (`Blink_recovery`, `npcs = 1`) until the 128-bit `Xorshift128` seed is uniquely confirmed
+   (~4 minutes / ~45 blinks).
+3. **Insert slate and enter chamber:** Dismisses the dialog, turns North, inserts the slate, enters
    the Mystery Space, walks up to the legendary, turns South, and re-freezes with the Bike dialog.
-3. **In-chamber `1PK` re-identification:** Tracks player eye blinks via `In_chamber_reidentifier`
+4. **In-chamber `1PK` re-identification:** Cuts the chamber's own eye template as in step 1
+   (once per run), then tracks player eye blinks via `In_chamber_reidentifier`
    under the 1-player + 1-Pokémon-model timeline to lock the exact advance anchor (~60–90 seconds).
-   The eye search uses the measured chamber offset for the target. Kyogre shifts down,
-   and Groudon uses the original search box.
-4. **Target search and timed trigger:** Dismisses the dialog, turns North to face the legendary,
+   The chamber template is cut around the measured eye position for the target (Kyogre's view
+   sits lower, Latios' and Latias' higher; others use the pedestal's).
+5. **Target search and timed trigger:** Dismisses the dialog, turns North to face the legendary,
    searches forward with `Static_rng_trigger` for the earliest reachable shiny advance matching
    `target` and `shiny`, opens the cry dialog, and fires the final confirm press at the
    exact daemon timestamp via `submit_at`.
-5. **Visual shiny detection and retry:** Watches battle-dialog timing with
+6. **Visual shiny detection and retry:** Watches battle-dialog timing with
    `Shiny_encounter_detector` (waiting through weather banners such as Drizzle and Drought). On a
    shiny, stops immediately on the battle screen; on a miss, soft-resets via Switch HOME back to
    the saved empty pedestal and retries.
@@ -96,6 +119,10 @@ Reset to the pedestal save after recording the stats if you want another calibra
   verdict, leaving the Switch on the battle screen ready for you to catch the Pokémon.
 - **Exhausted:** Stops after `max_attempts` soft-reset cycles without a confirmed shiny (or if a
   Switch HOME soft-reset fails), printing the last miss reason.
+- **No eye template:** Stops at once, without a soft reset, when no template could be cut: fewer
+  than two blinks in a minute, "blinks" off the 1.017 s tick (something else moving near the eye),
+  or no window that scores 0.9 on the open eye and dips on every blink. The message says which;
+  check that the player faces the camera with the Bike dialog open, or give a hand-cut crop.
 
 ## Known limits
 
@@ -107,7 +134,8 @@ Reset to the pedestal save after recording the stats if you want another calibra
 
 ## How it works
 
-Orchestrates `Bdsp_static_rng.Pedestal_seed_finder`, `Bdsp_blink_rng.In_chamber_reidentifier`,
+Eye templates are cut by `Bdsp_static_rng.Eye_template_capture` (`Bdsp_readers.Eye_template_cut`
+over the daemon's `core.gray_pixels@1` probe). Orchestrates `Bdsp_static_rng.Pedestal_seed_finder`, `Bdsp_blink_rng.In_chamber_reidentifier`,
 `Bdsp_blink_rng.Static_rng_trigger`, and `Bdsp_readers.Shiny_encounter_detector` through
 `Bdsp_static_rng.Static_rng_workflow`. See `docs/design/BDSP-Static-Legendary-RNG.md` for the
 `0PK -> 1PK` timeline math and calibration procedure.

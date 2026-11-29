@@ -7,3 +7,17 @@
  (name test_series_plans)
  (modules test_series_plans)
  (libraries ounit2 matchers gamepilot.frlg_series gamepilot.repo_io))
+
+(test
+ (name test_run_console)
+ (modules test_run_console)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.frlg_series
+  gamepilot.frlg_actions
+  gamepilot.console_config
+  gamepilot.engine_run
+  gamepilot.pokemon_flags
+  gamepilot.run_flags
+  gamepilot.repo_io))

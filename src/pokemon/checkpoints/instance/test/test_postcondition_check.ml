@@ -228,6 +228,9 @@ let count_cases =
 let mimien_recycle =
   { nothing with knows = [ { species = "mr-mime"; moves = [ "recycle" ] } ] }
 
+let parasect_spore =
+  { nothing with knows = [ { species = "parasect"; moves = [ "spore" ] } ] }
+
 let knows_cases =
   [
     case "MIMIEN knows Recycle (mg-04's goal)" mimien_recycle
@@ -241,6 +244,23 @@ let knows_cases =
       "knows mr-mime: failed: expected recycle, read barrier, confusion";
     case "MIMIEN's moves not read" mimien_recycle read
       "knows mr-mime: not checked: the game can't read it";
+    case "two Parasect, only the second knows Spore (catcher_prep 02)"
+      parasect_spore
+      {
+        read with
+        knows =
+          [
+            ("parasect", [ "slash"; "growth" ]);
+            ("parasect", [ "spore"; "leech-life" ]);
+          ];
+      }
+      "knows parasect: passed: slash, growth / spore, leech-life";
+    case "two Parasect, neither knows Spore" parasect_spore
+      {
+        read with
+        knows = [ ("parasect", [ "slash" ]); ("parasect", [ "leech-life" ]) ];
+      }
+      "knows parasect: failed: expected spore, read slash / leech-life";
   ]
 
 let mimien_33 = { nothing with levels = [ { species = "mr-mime"; min = 33 } ] }
@@ -258,6 +278,9 @@ let level_cases =
       "level mr-mime: failed: expected at least Lv 33, read Lv 32";
     case "MIMIEN's level not read" mimien_33 read
       "level mr-mime: not checked: the game can't read it";
+    case "two MIMIEN, only the second at Lv 33" mimien_33
+      { read with levels = [ ("mr-mime", 20); ("mr-mime", 33) ] }
+      "level mr-mime: passed: Lv 20 / Lv 33";
   ]
 
 let mg05a_marks = { nothing with marks = Some [ "none"; "held_item"; "mail" ] }

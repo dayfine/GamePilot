@@ -9,6 +9,7 @@ type live_state = {
   excluded : (int * int) list ref;
   attempt : int ref;
   is_switch : bool;
+  persistence : Rng_miss_calibration.persistence option;
   label : unit -> string;
 }
 
@@ -55,9 +56,7 @@ let report_miss ~log st (p : P.t) (tgt : WT.t) ~species ~slots observation =
       advance = tgt.advance;
     }
   in
-  let persistence =
-    if st.is_switch then Some Rng_miss_calibration.{ path = None } else None
-  in
+  let persistence = if st.is_switch then st.persistence else None in
   let encounter : Rng_miss_calibration.encounter =
     Wild { slots; super_rod = p.encounter_method = P.Super_rod }
   in
@@ -143,8 +142,8 @@ let fast_calibration_on_miss ~log st ~shiny_at ~party =
       else log (st.label () ^ ": calibration catch did not return to overworld.")
   | _ -> log (st.label () ^ ": fast calibration catch ended without catching.")
 
-let make ~log ?(reset_mode = Rng_reset.Mgba) ~find_encounter ~game_steps
-    ~policy_catch_steps ~check_summary (plan : P.t) (tgt : WT.t) :
+let make ~log ?(reset_mode = Rng_reset.Mgba) ?persistence ~find_encounter
+    ~game_steps ~policy_catch_steps ~check_summary (plan : P.t) (tgt : WT.t) :
     Wild_rng.game_steps =
   let attempt = ref 0 and total = max 1 plan.capture.max_encounters in
   let st =
@@ -155,6 +154,7 @@ let make ~log ?(reset_mode = Rng_reset.Mgba) ~find_encounter ~game_steps
       excluded = ref [];
       attempt;
       is_switch = plan.frame_model = "switch";
+      persistence;
       label =
         (fun () -> Printf.sprintf "Wild RNG (attempt %d/%d)" !attempt total);
     }

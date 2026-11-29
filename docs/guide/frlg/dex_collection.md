@@ -11,7 +11,7 @@ shore, or a Celadon Game Corner prize claim), verifies the shiny star on Summary
 deposits the shiny in the Pokemon Center PC, and heals at the nurse.
 
 <!-- generated:backends -->
-Runs on: mGBA.
+Runs on: mGBA, the Switch (in its GBA app).
 <!-- /generated -->
 
 ## Before you start
@@ -27,6 +27,9 @@ Runs on: mGBA.
   as the sixth member, is checked for the shiny star and goes to the PC.
 - `08-shiny-shellder` requires the Super Rod registered on Select, and `09-shiny-scyther` requires
   5,500 Game Corner coins.
+- `10-shiny-paras` keeps its catch in the party (it becomes the Spore catcher of
+  [Catcher Prep](catcher_prep.md)'s `02-train-catchers`), so it needs a free party slot; it
+  ends outside Route 4's Center, where that checkpoint starts. It is timed for the Switch only.
 
 <!-- generated:needs -->
 - a member holds no Mail (pc_deposit)
@@ -36,6 +39,8 @@ Runs on: mGBA.
 - the soul badge (surf)
 - money at least ¥24000 (all the purchases)
 - poke-ball at least x63 (wild_rng)
+- luxury-ball at least x30 (wild_rng)
+- super-repel at least x1 (use_item)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -60,7 +65,11 @@ Give each as `--options KEY=VALUE`:
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 09-shiny-scyther --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 10-shiny-paras --mode verification
+
+# the Switch: check the save first, then run (each checkpoint once, saved when it passes)
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 10-shiny-paras --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 10-shiny-paras
 ```
 <!-- /generated -->
 
@@ -78,8 +87,9 @@ sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to
 | 07-shiny-psyduck | From anywhere outdoors: shiny Psyduck surfing in Viridian City pond, deposited and healed |
 | 08-shiny-shellder | From anywhere outdoors: shiny Shellder with Super Rod on Vermilion City shore, deposited and healed |
 | 09-shiny-scyther | From anywhere outdoors: shiny Scyther prize at Celadon Game Corner, deposited |
+| 10-shiny-paras | From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center |
 
-<!-- plans: 190929395a45 -->
+<!-- plans: 163fc9ff405b -->
 <!-- /generated -->
 
 
@@ -97,15 +107,16 @@ sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to
 | 07-shiny-psyduck | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 08-shiny-shellder | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 09-shiny-scyther | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 10-shiny-paras | a member knows fly (fly); the thunder badge (fly); luxury-ball at least x30 (wild_rng); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## Known limits
 
-- mGBA only, and only from the save this program was measured on (the end of the Sevii story).
-  On mGBA a save boots a few timer counts sooner or later depending on how many times the game
-  has been saved, so each catch's plan holds a `seed_shift` measured for its own grass save in
-  this chain. Started from another save, a catch misses: the checkpoint fails before saving
-  (`wild_rng_not_shiny`).
+- `02-shiny-voltorb`, `03-shiny-drowzee` and `04-shiny-ekans` are mGBA only: their plans name
+  the mGBA seed table and frame model, with a `seed_shift` measured for each grass save of the
+  Sevii story's end save. Started from another save, they miss: the checkpoint fails before
+  saving (`wild_rng_not_shiny`). The other catches take their timing from the backend and run on
+  both (below).
 - Power Plant Electabuzz requires Surf navigation across Route 10 water tiles, which the overworld
   router does not plan through yet.
 - A catch started where its Fly lands (outside that route's Center) fails at once: Fly to the town
@@ -138,6 +149,25 @@ Each catch saves twice (in the grass, then the catch), so in this chain the gras
 save file's 139th, 141st and 143rd, which add 8, 4 and 4. Each offset was measured from the
 checkpoint's own state before the reset: the seed a press 1801 frames after the reset gives,
 against the table's.
+
+**On the Switch.** A catch plan that names no `frame_model` or `seeds` takes the backend's: the
+Switch frame model (`Frlg_rng.Rng_timings.switch`) and the seed table
+`rng_seeds_switch_fr_eng.json`. The reset closes the GBA app from HOME, starts it again and
+presses A on the title at the target's seed. Each console's timing offsets (`boot_offset_ms`,
+`seed_shift`, `ingame_offset`) live in `switch_rng_calibration.json` in the local FRLG config.
+
+They are keyed by the console the run drives: the one `--console ID` names (or the console in
+`consoles.json` whose controller board `--serial` is). A Switch run with an RNG checkpoint on an
+unconfigured board is refused before any button: pass `--console ID`.
+
+With a catch policy (`--options catch_mode=...`) the Switch checks the battle intro for the
+shiny sparkle (`Frlg_readers.Shiny_encounter_detector`). On a miss it catches the Pokémon with
+the ball on `cal_ball_row` (`--options cal_ball_row=1` for Master Balls), reads its Summary to
+find the seed and advance it really hit, refines the console's offsets
+(`Frlg_rng.Rolling_calibrator`) and resets without saving.
+
+Shiny Growlithe and Oddish were caught this way on console B (2026-11-27, `--options
+ball=luxury-ball balls=30 catch_mode=spore_ball cal_ball_row=1 attempts=25`).
 
 The waits can still land a few advances off the target: the overworld's RNG does not advance
 exactly once a frame (Route 11's walkers draw on it too). So a plan also holds the fork's

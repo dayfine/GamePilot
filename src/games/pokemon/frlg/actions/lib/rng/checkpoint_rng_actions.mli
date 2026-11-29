@@ -1,0 +1,23 @@
+(** The RNG game actions: ["wild_rng"] ({!Wild_rng}), ["gift_rng"] ({!Gift_rng})
+    and ["static_rng"] ({!Static_rng}), each decoded with the program's options
+    and the trainer IDs file as fallback, its Switch calibration applied on the
+    ["switch"] frame model, hard-reset between attempts by the config's mode; a
+    catch or a shiny gift joins the reckoned party. The Switch calibration is
+    the run's console's ({!Checkpoint_state.config}'s [console_id]): without
+    one, the action fails as [no_console] before it presses a button. *)
+
+val runs_rng : Pokemon_engine.Plan.t -> bool
+(** Whether the plan runs one of these actions, so on the Switch needs to know
+    its console up front. *)
+
+val no_console : string
+(** Why a Switch RNG run without a console is refused: pass [--console ID]. *)
+
+val wild_rng : Checkpoint_state.t -> Pokemon_engine.Game.game_action
+(** The wild RNG catch. *)
+
+val gift_rng : Checkpoint_state.t -> Pokemon_engine.Game.game_action
+(** The gift Pokémon RNG. *)
+
+val static_rng : Checkpoint_state.t -> Pokemon_engine.Game.game_action
+(** The static encounter RNG, catching or parked on the shiny. *)

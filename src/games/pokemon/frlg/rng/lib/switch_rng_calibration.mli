@@ -42,20 +42,8 @@ type miss_observation = {
 val format_version : int
 (** JSON schema version written by {!to_json} and accepted by {!of_json} (1). *)
 
-val default_console_id : string
-(** Fallback console identifier (["default"]) when [GAMEPILOT_CONSOLE_ID] is
-    unset or blank. *)
-
-val console_id_env : string
-(** Environment variable naming the active console (["GAMEPILOT_CONSOLE_ID"]).
-*)
-
 val empty_entry : entry
 (** Zeroed calibration entry for an uncalibrated console. *)
-
-val current_console_id : unit -> string
-(** Active console ID from [GAMEPILOT_CONSOLE_ID], trimmed, defaulting to
-    {!default_console_id}. *)
 
 val default_path : unit -> string
 (** Default path to [switch_rng_calibration.json] inside
@@ -99,13 +87,13 @@ val save : ?path:string -> store -> (unit, string) result
     directories if needed. *)
 
 val load_console :
-  ?path:string -> ?console_id:string -> unit -> (entry option, string) result
-(** Loads a single console's {!entry} (defaulting [console_id] to
-    {!current_console_id}). *)
+  ?path:string -> console_id:string -> unit -> (entry option, string) result
+(** Loads [console_id]'s {!entry}: the console the run drives (its
+    [consoles.json] id, from [gamepilot run --console]), never a default. *)
 
 val record_miss :
   ?path:string ->
-  ?console_id:string ->
+  console_id:string ->
   ?updated_at:string ->
   miss_observation ->
   (entry, string) result
@@ -114,7 +102,7 @@ val record_miss :
 
 val record_timing_miss :
   ?path:string ->
-  ?console_id:string ->
+  console_id:string ->
   ?updated_at:string ->
   boot_delta_ms:int ->
   ingame_delta:int ->

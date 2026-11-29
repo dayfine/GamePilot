@@ -54,11 +54,12 @@ type observed = {
   flags : (string * bool) list;
       (** Each flag read and whether it is set; one left out was not read. *)
   knows : (string * string list) list;
-      (** Each species whose moves were read, and the moves; one left out was
-          not read. *)
+      (** Each member whose moves were read, by its species, and the moves, slot
+          1 first: a species the party holds twice has an entry for each member
+          read; one left out was not read. *)
   levels : (string * int) list;
-      (** Each species whose level was read, and the level; one left out was not
-          read. *)
+      (** Each member whose level was read, by its species, and the level, as
+          [knows]; one left out was not read. *)
   marks : string list option;
       (** Each party slot's held-item mark as read, slot 1 first; [None] when
           not read. *)
@@ -84,7 +85,9 @@ type result = Engine_postcondition.Postcondition.result = {
 val check : Postconditions.t -> observed -> result list
 (** The party, then each item, the coins, the caught count, the money, each
     flag, each member's moves, each member's level and the party's marks, in
-    that order; a postcondition the plan leaves out gives no result. *)
+    that order; a postcondition the plan leaves out gives no result. A promise
+    of moves or a level passes when any member of the species read keeps it
+    (each member's read shown, separated by [" / "]). *)
 
 val unmet : result list -> result list
 (** {!Engine_postcondition.Postcondition.unmet}. *)

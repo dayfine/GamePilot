@@ -28,6 +28,7 @@ val find :
   ?calibrations:Rng_timings.calibrations ->
   ?super_rod:bool ->
   ?exclude_targets:(int * int) list ->
+  ?min_delay_ms:int ->
   Rng_timings.frame_model ->
   delays:int array ->
   seeds:int array ->
@@ -41,7 +42,8 @@ val find :
     advances [min_advance] to [max_advance] inclusive, timed with [calibrations]
     (default {!Rng_timings.no_calibrations}). Set [super_rod] to [true] when
     [slots] are a 5-slot Super Rod table. Any [(seed, advance)] pair in
-    [exclude_targets] (default [[]]) is skipped. *)
+    [exclude_targets] (default [[]]) is skipped, and so is any row whose delay
+    is under [min_delay_ms] (default [0]). *)
 
 val describe : t -> string
 (** ["seed BEF4 at 30740 ms, advance 1555: ekans Lv 15, nature 6, PID 26D0850C"].

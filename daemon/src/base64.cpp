@@ -1,5 +1,6 @@
 #include "base64.h"
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 
@@ -21,6 +22,26 @@ std::array<int, 256> make_sextet_table() {
 }
 
 }  // namespace
+
+std::string encode_base64(std::string_view bytes) {
+  constexpr std::size_t kGroup = 3;
+  std::string text;
+  text.reserve((bytes.size() + kGroup - 1) / kGroup * 4);
+  for (std::size_t group = 0; group < bytes.size(); group += kGroup) {
+    const std::size_t count = std::min(kGroup, bytes.size() - group);
+    std::uint32_t bits = 0;
+    for (std::size_t i = 0; i < kGroup; i++) {
+      const std::uint32_t byte =
+          i < count ? static_cast<unsigned char>(bytes[group + i]) : 0;
+      bits = (bits << 8) | byte;
+    }
+    for (std::size_t i = 0; i < 4; i++) {
+      text.push_back(i <= count ? kAlphabet[(bits >> (18 - 6 * i)) & 0x3f]
+                                : '=');
+    }
+  }
+  return text;
+}
 
 std::optional<std::string> decode_base64(std::string_view text) {
   static const std::array<int, 256> sextets = make_sextet_table();

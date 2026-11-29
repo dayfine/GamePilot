@@ -33,6 +33,7 @@ let options setup ?picture cp log : Frlg_checkpoints.Checkpoint_run.options =
     default_frame_model =
       (match setup.backend with Switch _ -> "switch" | Mgba _ -> "mgba");
     rng_reset_mode;
+    console_id = setup.console_id;
     state =
       (match setup.backend with
       | Mgba _ -> Some cp.start_state

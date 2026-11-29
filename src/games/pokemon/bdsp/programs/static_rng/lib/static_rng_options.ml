@@ -8,6 +8,7 @@ type t = {
   shiny : shiny_filter;
   delay_ms : int;
   advance_offset : int;
+  trigger_model : Bdsp_blink_rng.Static_trigger_model.t;
   max_attempts : int;
   seed_timeout_s : int;
   reload_save : bool;
@@ -105,6 +106,10 @@ let of_run_options opts =
     int_opt ~key:"advance_offset" ~default:0 ~min:(-advance_offset_limit)
       ~max:advance_offset_limit opts
   in
+  let* trigger_model =
+    Bdsp_blink_rng.Static_trigger_model.of_string
+      (Option.value ~default:"reset" (Run_options.find opts "trigger_model"))
+  in
   let* max_attempts =
     int_opt ~key:"max_attempts" ~default:default_values.max_attempts ~min:1
       ~max:option_bounds.max_attempts_limit opts
@@ -120,6 +125,7 @@ let of_run_options opts =
       shiny;
       delay_ms;
       advance_offset;
+      trigger_model;
       max_attempts;
       seed_timeout_s;
       reload_save;
@@ -127,8 +133,10 @@ let of_run_options opts =
 
 let format_summary cfg =
   Printf.sprintf
-    "target=%s shiny=%s delay_ms=%d advance_offset=%+d max_attempts=%d \
-     seed_timeout_s=%d"
+    "target=%s shiny=%s delay_ms=%d advance_offset=%+d trigger_model=%s \
+     max_attempts=%d seed_timeout_s=%d"
     cfg.target.id
     (shiny_filter_to_string cfg.shiny)
-    cfg.delay_ms cfg.advance_offset cfg.max_attempts cfg.seed_timeout_s
+    cfg.delay_ms cfg.advance_offset
+    (Bdsp_blink_rng.Static_trigger_model.to_string cfg.trigger_model)
+    cfg.max_attempts cfg.seed_timeout_s

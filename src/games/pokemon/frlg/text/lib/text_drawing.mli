@@ -21,6 +21,9 @@ val paper : rgb
 type image = { width : int; height : int; pixels : Bytes.t }
 (** 8-bit RGB, row by row, 3 bytes per pixel. *)
 
+val png : image -> (string, string) result
+(** The image as a PNG file's bytes ({!Png_encoding.encode_rgb}). *)
+
 val text_width : Glyph_table.t -> string -> (int, string) result
 (** The UTF-8 text's width in game pixels, or [Error] naming a character the
     font lacks. *)

@@ -347,6 +347,48 @@ void check_base64() {
   CHECK(!decode_base64("TW=u"));      // '=' inside
   CHECK(!decode_base64("TQ==TWFu"));  // padding before the end
   CHECK(!decode_base64("T!Fu"));
+  CHECK(encode_base64("") == std::string());
+  CHECK(encode_base64("Man") == std::string("TWFu"));
+  CHECK(encode_base64("Ma") == std::string("TWE="));
+  CHECK(encode_base64("M") == std::string("TQ=="));
+  CHECK(encode_base64("\xff\xef") == std::string("/+8="));
+}
+
+void check_gray_pixels() {
+  // A 1080p frame, one game pixel per frame pixel: the box's pixels come back
+  // as they are, in BGR2GRAY, row by row.
+  cv::Mat hd(1080, 1920, CV_8UC3, cv::Scalar(90, 90, 90));
+  hd(cv::Rect(961, 541, 1, 1)).setTo(cv::Scalar(255, 255, 255));
+  hd(cv::Rect(962, 540, 1, 1)).setTo(cv::Scalar(0, 0, 255));  // red
+  ProbeSpec spec{.id = "eye.capture",
+                 .kind = std::string(kGrayPixelsKind),
+                 .box = Box{960.0 / 1920, 540.0 / 1080, 4.0 / 1920, 3.0 / 1080},
+                 .delivery = "every"};
+  CHECK(is_known_probe_kind("core.gray_pixels@1"));
+  TemplateStore templates;
+  const FrameProbe native =
+      map_probe(spec, templates, native_switch_viewport(), 1920, 1080);
+  const ProbeResult result = evaluate_probe(native, hd);
+  const auto* gray = std::get_if<GrayPixels>(&result);
+  CHECK(gray != nullptr && gray->width == 4 && gray->height == 3 &&
+        gray->pixels.size() == 12);
+  if (gray != nullptr && gray->pixels.size() == 12) {
+    const auto at = [&](std::size_t x, std::size_t y) {
+      return static_cast<unsigned char>(gray->pixels[y * 4 + x]);
+    };
+    CHECK(at(0, 0) == 90 && at(1, 1) == 255 && at(2, 0) == 76);
+  }
+
+  // Half-size capture of a 1920x1080 game: the box comes back in game pixels.
+  cv::Mat half(540, 960, CV_8UC3, cv::Scalar(30, 30, 30));
+  half(cv::Rect(480, 270, 2, 2)).setTo(cv::Scalar(200, 200, 200));
+  spec.box = Box{0.5, 0.5, 8.0 / 1920, 8.0 / 1080};
+  const FrameProbe scaled =
+      map_probe(spec, templates, native_switch_viewport(), 960, 540);
+  const ProbeResult up = evaluate_probe(scaled, half);
+  const auto* game = std::get_if<GrayPixels>(&up);
+  CHECK(game != nullptr && game->width == 8 && game->height == 8 &&
+        game->pixels.size() == 64);
 }
 
 void check_schedule() {
@@ -390,6 +432,7 @@ int main() {
   check_native_viewport();
   check_parse_viewport();
   check_base64();
+  check_gray_pixels();
   check_schedule();
   return TEST_RESULT();
 }

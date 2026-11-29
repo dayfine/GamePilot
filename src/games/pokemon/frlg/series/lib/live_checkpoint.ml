@@ -34,6 +34,9 @@ type setup = {
   max_rounds : int option;
       (** --max-rounds: a repeating checkpoint's rounds, in place of its plan's
           (testing a few rounds). *)
+  console_id : string option;
+      (** On the Switch, the configured console the series drives (its RNG
+          calibration's key). *)
 }
 
 type checkpoint = {

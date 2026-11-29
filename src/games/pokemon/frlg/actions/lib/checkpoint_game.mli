@@ -26,9 +26,13 @@
     says when that names one tile (the fork's StoryStepRunner). The party is
     reckoned too ({!Party_roster}), from the config's or, when the config states
     none, from the members' summaries read before the first action that finds a
-    member by its species ({!Party_reading}). *)
+    member by its species ({!Party_reading}).
 
-type config = {
+    The handlers sit by job in [overworld/], [battle/] and [rng/], on the state
+    they share ({!Checkpoint_state}); this module holds the name to handler
+    table. *)
+
+type config = Checkpoint_state.config = {
   world : Frlg_overworld.Frlg_steps.world;
   gait : Frlg_overworld.Route_legs.gait;
   flee : unit -> unit;  (** Runs from a wild battle, back to the overworld. *)
@@ -56,6 +60,13 @@ type config = {
       (** How ["wild_rng"], ["gift_rng"], and ["static_rng"] hard-reset between
           attempts ({!Rng_reset.Mgba} on mGBA, {!Rng_reset.Switch} on Switch).
       *)
+  console_id : string option;
+      (** The console the run drives (its [consoles.json] id, from
+          [gamepilot run --console] or the controller board its [--serial]
+          names), whose Switch RNG calibration
+          ({!Frlg_rng.Switch_rng_calibration}) the RNG actions load and update;
+          [None] on mGBA, where an RNG action on the ["switch"] frame model
+          fails as [no_console]. *)
   log : string -> unit;
 }
 
