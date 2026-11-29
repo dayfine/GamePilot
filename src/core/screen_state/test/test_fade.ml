@@ -14,7 +14,9 @@ let checkerboard a b =
     ~stddev:(grey (Float.abs (a -. b) /. 2.))
 
 let case name (a, b) expected =
-  name >:: fun _ -> assert_that (checkerboard a b) (equal_to ~msg:name expected)
+  name >:: fun _ ->
+  assert_that (checkerboard a b)
+    (equal_to ~printer:Fade.name ~msg:name expected)
 
 let () =
   run_test_tt_main
@@ -28,6 +30,6 @@ let () =
            ( "each fade's name, for the log" >:: fun _ ->
              assert_that
                (List.map Fade.name [ Fade.Black; Fade.White; Fade.No_fade ])
-               (equal_to ~msg:"names" [ "black fade"; "white fade"; "no fade" ])
-           );
+               (equal_to ~printer:[%show: string list] ~msg:"names"
+                  [ "black fade"; "white fade"; "no fade" ]) );
          ])

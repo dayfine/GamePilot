@@ -24,6 +24,16 @@ let submit_commands = function
   | Wire.Request { call = Wire.Submit { commands; _ }; _ } -> Some commands
   | _ -> None
 
+(* Commands as they go on the wire: the printer for a mismatch, since
+   [Wire.command] nests buttons and sticks too deep to re-declare for [show]. *)
+let commands_text commands =
+  Wire.string_of_message
+    (Wire.Request
+       {
+         id = 0;
+         call = Wire.Submit { batch_id = ""; start_at_t_ms = None; commands };
+       })
+
 let stick x y =
   match Wire.stick x y with Ok s -> s | Error e -> assert_failure e
 
@@ -43,7 +53,8 @@ let test_golden_run _ =
              { call = Wire.Submit { batch_id = "run"; commands; _ }; _ } ->
              Some commands
          | _ -> None)
-       (equal_to ~msg:"the golden run decodes to other commands" expected))
+       (equal_to ~printer:commands_text
+          ~msg:"the golden run decodes to other commands" expected))
 
 (* A press without sticks is a v1.11 press: no stick fields on the wire, and
    it decodes back equal (the golden Start press is one). *)
@@ -54,8 +65,9 @@ let test_press_without_sticks _ =
     (matching ~msg:"the golden Start request is not a submit" submit_commands
        (matching ~msg:"the golden Start submit has no command"
           (function first :: _ -> Some first | [] -> None)
-          (equal_to ~msg:"the golden Start press is not Wire.press [Start]"
-             start)));
+          (equal_to
+             ~printer:(fun c -> commands_text [ c ])
+             ~msg:"the golden Start press is not Wire.press [Start]" start)));
   let json =
     Wire.json_of_message
       (Wire.Request
@@ -78,8 +90,8 @@ let test_press_without_sticks _ =
     (Wire.message_of_json json)
     (matching ~msg:"a press without sticks does not decode to a submit"
        submit_commands
-       (equal_to ~msg:"a press without sticks does not decode back equal"
-          [ start ]))
+       (equal_to ~printer:commands_text
+          ~msg:"a press without sticks does not decode back equal" [ start ]))
 
 let submit_with command =
   Printf.sprintf

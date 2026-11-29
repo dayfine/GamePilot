@@ -18,6 +18,19 @@ type watch_checkpoint = Wire.Watch_run.checkpoint = {
 }
 [@@deriving test_matcher]
 
+(* Re-declared so [ppx_deriving] derives [Watch.show_state], the printer for
+   a mismatch; in a module of its own, so its [Passed] and [Failed] do not
+   shadow [Checkpoint_trials.run]'s. *)
+module Watch = struct
+  type state = Wire.Watch_run.state =
+    | Pending
+    | Current
+    | Passed
+    | Failed
+    | Skipped
+  [@@deriving show]
+end
+
 type fake_plan = { id : string; note : string }
 type fake_run = { trial_no : int; outcome : Checkpoint_trials.run }
 
@@ -47,7 +60,8 @@ let test_empty_series _ =
       ~log:(fun l -> logs := l :: !logs)
       hooks []
   in
-  assert_that passed (equal_to ~msg:"empty series returns true" true);
+  assert_that passed
+    (equal_to ~printer:string_of_bool ~msg:"empty series returns true" true);
   assert_that (List.rev !logs) is_empty
 
 (* 2 checkpoints with ~after: tracks continuing_from_pass, runs 3 trials each,
@@ -84,9 +98,11 @@ let test_verification_chain _ =
       ~log:(fun l -> logs := l :: !logs)
       ~after:"03" hooks [ "01"; "02" ]
   in
-  assert_that passed (equal_to ~msg:"verification chain passes" true);
+  assert_that passed
+    (equal_to ~printer:string_of_bool ~msg:"verification chain passes" true);
   assert_that (List.rev !calls)
-    (equal_to ~msg:"verification chain trial calls"
+    (equal_to ~printer:[%show: (string * int * bool) list]
+       ~msg:"verification chain trial calls"
        [
          ("01", 1, false);
          ("01", 2, false);
@@ -96,10 +112,12 @@ let test_verification_chain _ =
          ("02", 3, true);
        ]);
   assert_that (List.rev !passes)
-    (equal_to ~msg:"verification chain on_pass records runs and next"
+    (equal_to ~printer:[%show: (string * string option * int list) list]
+       ~msg:"verification chain on_pass records runs and next"
        [ ("01", Some "02", [ 1; 2; 3 ]); ("02", Some "03", [ 1; 2; 3 ]) ]);
   assert_that (List.rev !logs)
-    (equal_to ~msg:"verification chain logs verdicts with notes"
+    (equal_to ~printer:[%show: string list]
+       ~msg:"verification chain logs verdicts with notes"
        [
          "[Checkpoints] 01: passed (3 of 3 runs)";
          "[Checkpoints] 02: passed (3 of 3 runs) (capped)";
@@ -111,11 +129,15 @@ let test_verification_chain _ =
           (fun (w : Wire.Watch_run.t) -> w.checkpoints)
           (elements_are
              [
-               match_watch_checkpoint ~id:(equal_to "01")
-                 ~state:(equal_to Wire.Watch_run.Passed)
+               match_watch_checkpoint
+                 ~id:(equal_to ~printer:Fun.id "01")
+                 ~state:
+                   (equal_to ~printer:Watch.show_state Wire.Watch_run.Passed)
                  ~elapsed_ms:__;
-               match_watch_checkpoint ~id:(equal_to "02")
-                 ~state:(equal_to Wire.Watch_run.Passed)
+               match_watch_checkpoint
+                 ~id:(equal_to ~printer:Fun.id "02")
+                 ~state:
+                   (equal_to ~printer:Watch.show_state Wire.Watch_run.Passed)
                  ~elapsed_ms:__;
              ])))
 
@@ -143,11 +165,14 @@ let test_prepare_error _ =
       ~log:(fun l -> logs := l :: !logs)
       hooks [ "01"; "02"; "03" ]
   in
-  assert_that passed (equal_to ~msg:"prepare error returns false" false);
+  assert_that passed
+    (equal_to ~printer:string_of_bool ~msg:"prepare error returns false" false);
   assert_that (List.rev !seen)
-    (equal_to ~msg:"prepare error stops before 03" [ "01"; "02" ]);
+    (equal_to ~printer:[%show: string list] ~msg:"prepare error stops before 03"
+       [ "01"; "02" ]);
   assert_that (List.rev !logs)
-    (equal_to ~msg:"prepare error logs checkpoint error"
+    (equal_to ~printer:[%show: string list]
+       ~msg:"prepare error logs checkpoint error"
        [
          "[Checkpoints] 01: passed (1 of 1 runs)";
          "[Checkpoints] 02: missing state";
@@ -175,9 +200,11 @@ let test_trial_error _ =
       ~log:(fun _ -> ())
       hooks [ "01"; "02" ]
   in
-  assert_that passed (equal_to ~msg:"trial Error returns false" false);
+  assert_that passed
+    (equal_to ~printer:string_of_bool ~msg:"trial Error returns false" false);
   assert_that (List.rev !seen)
-    (equal_to ~msg:"trial Error does not run 02" [ "01" ]);
+    (equal_to ~printer:[%show: string list] ~msg:"trial Error does not run 02"
+       [ "01" ]);
   assert_that !passes is_empty
 
 (* The override hook handles matching checkpoints and falls back on None. *)
@@ -215,13 +242,16 @@ let test_override _ =
       ~override hooks
       [ "01"; "02-repeat"; "03" ]
   in
-  assert_that passed (equal_to ~msg:"override chain passes" true);
+  assert_that passed
+    (equal_to ~printer:string_of_bool ~msg:"override chain passes" true);
   assert_that !override_calls
-    (equal_to ~msg:"override invoked only for repeating checkpoint"
+    (equal_to ~printer:[%show: (string * bool * bool) list]
+       ~msg:"override invoked only for repeating checkpoint"
        [ ("02-repeat", true, true) ]);
   assert_that
     (List.rev !standard_passes)
-    (equal_to ~msg:"standard checkpoints still call on_pass" [ "01"; "03" ])
+    (equal_to ~printer:[%show: string list]
+       ~msg:"standard checkpoints still call on_pass" [ "01"; "03" ])
 
 let () =
   run_test_tt_main

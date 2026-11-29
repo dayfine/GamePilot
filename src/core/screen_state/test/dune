@@ -5,4 +5,6 @@
   matchers
   gamepilot.wire
   gamepilot.table_test
-  gamepilot.screen_state))
+  gamepilot.screen_state)
+ (preprocess
+  (pps ppx_deriving.show)))

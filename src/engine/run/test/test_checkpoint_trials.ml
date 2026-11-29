@@ -12,39 +12,60 @@ let policy_of ?runs mode =
 let verdict_of mode runs = verdict (policy_of mode) runs
 let fail at = Failed { at; repeats = false }
 
+(* Re-declared so [ppx_deriving] derives their printers for a mismatch. *)
+type verdict = Checkpoint_trials.verdict =
+  | Run_again
+  | Checkpoint_passed of { passes : int; runs : int }
+  | Stopped of string
+[@@deriving show]
+
+type attempt_verdict = Checkpoint_trials.attempt_verdict =
+  | Attempt_again
+  | Run_passed
+  | Run_failed of { at : string; repeats : bool; why : string }
+[@@deriving show]
+
+let is_verdict = equal_to ~printer:show_verdict
+
+(* A verdict and the run numbers that led to it. *)
+let is_decided = equal_to ~printer:[%show: verdict * int list]
+
 let test_two_of_three _ =
   assert_that
     (verdict_of Verification [ Passed; fail "#2 talk"; Passed ])
-    (equal_to (Checkpoint_passed { passes = 2; runs = 3 }))
+    (is_verdict (Checkpoint_passed { passes = 2; runs = 3 }))
 
 let test_runs_all_three _ =
-  assert_that (verdict_of Verification [ Passed; Passed ]) (equal_to Run_again)
+  assert_that
+    (verdict_of Verification [ Passed; Passed ])
+    (is_verdict Run_again)
 
 let test_one_of_three _ =
   assert_that
     (verdict_of Verification [ fail "#1 walk"; Passed; fail "#2 talk" ])
-    (equal_to (Stopped "1 of 3 runs passed, 2 needed"))
+    (is_verdict (Stopped "1 of 3 runs passed, 2 needed"))
 
 let test_same_step_twice _ =
   assert_that
     (verdict_of Verification [ fail "#2 talk"; fail "#2 talk" ])
-    (equal_to (Stopped "hard stop: failed twice in a row at #2 talk"))
+    (is_verdict (Stopped "hard stop: failed twice in a row at #2 talk"))
 
 let test_repeating_failure _ =
   assert_that
     (verdict_of Verification [ Failed { at = "#1 walk"; repeats = true } ])
-    (equal_to (Stopped "the failure repeats: #1 walk"))
+    (is_verdict (Stopped "the failure repeats: #1 walk"))
 
 let test_testing_one_pass _ =
   assert_that
     (verdict_of Testing [ Passed ])
-    (equal_to (Checkpoint_passed { passes = 1; runs = 1 }))
+    (is_verdict (Checkpoint_passed { passes = 1; runs = 1 }))
 
 let test_too_few_runs _ =
   assert_that
     (policy ~runs:1 Verification)
     (is_error_and_holds
-       (equal_to "verification needs 2 passes, so at least 2 runs"))
+       (equal_to ~printer:(Printf.sprintf "%S")
+          "verification needs 2 passes, so at least 2 runs"))
 
 (* Runs whose outcomes come from [outcomes] in turn, until the policy
    decides: the verdict and the run numbers. *)
@@ -61,18 +82,19 @@ let test_until_decided_all_three _ =
   assert_that
     (until_decided_of Verification
        [ Some Passed; Some (fail "#2 talk"); Some Passed ])
-    (equal_to (Checkpoint_passed { passes = 2; runs = 3 }, [ 1; 2; 3 ]))
+    (is_decided (Checkpoint_passed { passes = 2; runs = 3 }, [ 1; 2; 3 ]))
 
 let test_until_decided_hard_stop _ =
   assert_that
     (until_decided_of Verification
        [ Some (fail "#2 talk"); Some (fail "#2 talk"); Some Passed ])
-    (equal_to (Stopped "hard stop: failed twice in a row at #2 talk", [ 1; 2 ]))
+    (is_decided
+       (Stopped "hard stop: failed twice in a row at #2 talk", [ 1; 2 ]))
 
 let test_until_decided_no_run _ =
   assert_that
     (until_decided_of Verification [ Some Passed; None ])
-    (equal_to (Stopped "run 2: no folder", [ 1 ]))
+    (is_decided (Stopped "run 2: no folder", [ 1 ]))
 
 let lost =
   Attempt_failed
@@ -82,7 +104,9 @@ let broke =
   Attempt_failed { at = "#1 battle"; reason = "timeout"; repeats = false }
 
 let attempt_case name ~retries list expected =
-  name >:: fun _ -> assert_that (attempts ~retries list) (equal_to expected)
+  name >:: fun _ ->
+  assert_that (attempts ~retries list)
+    (equal_to ~printer:show_attempt_verdict expected)
 
 let attempt_cases =
   [

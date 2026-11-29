@@ -10,11 +10,19 @@ let switch_backend =
 
 let mgba_backend = Daemon_process.Mgba { port = 47810 }
 
+(* Re-declared so [ppx_deriving] derives [show_close_game_action], the
+   printer for a mismatch. *)
+type close_game_action = Series_daemons.close_game_action =
+  | Close_game
+  | Skip_failed_run
+  | No_close
+[@@deriving show]
+
 let case name ~close_game ~backend ~passed ~expected =
   name >:: fun _ ->
   assert_that
     (Series_daemons.close_game_action ~close_game ~backend ~passed)
-    (equal_to ~msg:name expected)
+    (equal_to ~printer:show_close_game_action ~msg:name expected)
 
 let () =
   run_test_tt_main

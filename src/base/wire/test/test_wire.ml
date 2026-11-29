@@ -94,7 +94,22 @@ let frame_probes = function
   | Wire.Notification (Wire.Frame { frame = { probes; _ }; _ }) -> Some probes
   | _ -> None
 
-let probe id result = pair (equal_to ~msg:"probe id" id) result
+let quoted = Printf.sprintf "%S"
+let json_text = Yojson.Safe.to_string
+
+type gap = Wire.gap = {
+  from_seq : int;
+  to_seq : int;
+  from_t_ms : float;
+  to_t_ms : float;
+}
+[@@deriving show]
+
+(* A call as it goes on the wire: the printer for calls and the probe specs
+   they carry, whose types nest too deep to re-declare here for [show]. *)
+let call_text call = Wire.string_of_message (Wire.Request { id = 0; call })
+let spec_text spec = call_text (Wire.Subscribe [ spec ])
+let probe id result = pair (equal_to ~printer:quoted ~msg:"probe id" id) result
 
 let check_file dir methods file =
   let golden = read_golden dir file in
@@ -104,12 +119,8 @@ let check_file dir methods file =
     else Wire.(json_of_message (message_of_json golden))
   in
   assert_that reencoded
-    (equal_to ~cmp:json_equal
-       ~msg:
-         (Printf.sprintf "%s: re-encoded differs:\n  golden %s\n  ours   %s"
-            file
-            (Yojson.Safe.to_string golden)
-            (Yojson.Safe.to_string reencoded))
+    (equal_to ~cmp:json_equal ~printer:json_text
+       ~msg:(file ^ ": re-encoded differs from the golden file")
        golden);
   match Wire.message_of_json golden with
   | Wire.Response { id; outcome = Ok result } ->
@@ -125,7 +136,7 @@ let check_file dir methods file =
         | None -> assert_failure (file ^ ": no typed result codec for " ^ m)
       in
       assert_that (round_trip result)
-        (equal_to ~cmp:json_equal
+        (equal_to ~cmp:json_equal ~printer:json_text
            ~msg:(file ^ ": typed result does not round-trip")
            result)
   | _ | (exception Wire.Decode_error _) -> ()
@@ -186,7 +197,7 @@ let test_template_upload dir _ =
          | _ -> None)
        (field
           (fun png -> String.sub png 1 3)
-          (equal_to ~msg:"upload is not a PNG" "PNG")));
+          (equal_to ~printer:quoted ~msg:"upload is not a PNG" "PNG")));
   let hash = golden_hash dir in
   let box = { Wire.x = 0.5; y = 0.0; w = 0.5; h = 0.25 } in
   let word_box = { Wire.x = 0.38333; y = 0.1625; w = 0.425; h = 0.1 } in
@@ -196,10 +207,12 @@ let test_template_upload dir _ =
     (matching ~msg:"template subscribe decoded as something else" subscribed
        (elements_are
           [
-            equal_to ~msg:"template subscribe differs from the constructor"
+            equal_to ~printer:spec_text
+              ~msg:"template subscribe differs from the constructor"
               (Wire.template_match_probe ~id:"cursor" ~box ~delivery:Latest
                  ~template:hash ());
-            equal_to ~msg:"ink subscribe differs from the constructor"
+            equal_to ~printer:spec_text
+              ~msg:"ink subscribe differs from the constructor"
               (Wire.template_match_probe ~ink ~id:"bag.1/TM CASE" ~box:word_box
                  ~delivery:Latest ~template:hash ());
           ]));
@@ -210,7 +223,8 @@ let test_template_upload dir _ =
     (matching ~msg:"skip_seams subscribe decoded as something else" subscribed
        (elements_are
           [
-            equal_to ~msg:"skip_seams subscribe differs from the constructor"
+            equal_to ~printer:spec_text
+              ~msg:"skip_seams subscribe differs from the constructor"
               (Wire.template_match_probe ~ink ~skip_seams:true
                  ~id:"pc_box_title/BOX1" ~box ~delivery:Latest ~template:hash ());
           ]));
@@ -227,7 +241,8 @@ let test_template_upload dir _ =
 let test_probe_constructors _ =
   let box = { Wire.x = 0.; y = 0.; w = 1.; h = 1. } in
   let spec = Wire.color_stats_probe ~id:"p" ~box ~delivery:Every in
-  assert_that spec.kind (equal_to ~msg:"color stats kind" "core.color_stats@1");
+  assert_that spec.kind
+    (equal_to ~printer:quoted ~msg:"color stats kind" "core.color_stats@1");
   assert_that spec.template is_none;
   (* Bytes of every value survive base64, whatever the padding. *)
   List.iter
@@ -238,7 +253,7 @@ let test_probe_constructors _ =
            (Wire.string_of_message (Wire.Request { id = 1; call })))
         (matching ~msg:"upload round trip is not a request"
            (function Wire.Request { call; _ } -> Some call | _ -> None)
-           (equal_to ~msg:"upload round trip" call)))
+           (equal_to ~printer:call_text ~msg:"upload round trip" call)))
     [ ""; "\x00"; "\xff\xfe"; "PNG"; "\x89PNG\r\n" ]
 
 (* The golden color count subscribe is what the constructor builds; in its
@@ -251,7 +266,8 @@ let test_color_count dir _ =
     (matching ~msg:"color count subscribe decoded as something else"
        (fun m ->
          match subscribed m with Some [ first; _ ] -> Some first | _ -> None)
-       (equal_to ~msg:"color count subscribe differs from the constructor"
+       (equal_to ~printer:spec_text
+          ~msg:"color count subscribe differs from the constructor"
           (Wire.color_count_probe ~id:"arrow_line1" ~box ~delivery:Every
              ~min:(160, 0, 0) ~max:(255, 120, 120))));
   let mean = function Wire.Color_count { mean; _ } -> Some mean | _ -> None in
@@ -266,7 +282,7 @@ let test_color_count dir _ =
                  (is_some_and
                     (field
                        (fun (c : Wire.rgb) -> c.r)
-                       (equal_to ~msg:"red" 224.))));
+                       (equal_to ~printer:Float.to_string ~msg:"red" 224.))));
           ]));
   is_rejected ~msg:"color count without max decoded"
     {|{"jsonrpc":"2.0","id":1,"method":"subscribe","params":{"probes":[{"id":"p","kind":"core.color_count@1","box":{"x":0,"y":0,"w":1,"h":1},"delivery":"every","min":[0,0,0]}]}}|}
@@ -283,16 +299,18 @@ let test_image_probes _ =
     (Wire.image_probes_of_string text)
     (elements_are
        [
-         pair (equal_to "a.png")
+         pair
+           (equal_to ~printer:quoted "a.png")
            (elements_are
               [
                 probe "bg"
                   (matching ~msg:"bg is not color stats"
                      (function
                        | Wire.Color_stats { mean; _ } -> Some mean.r | _ -> None)
-                     (equal_to ~msg:"bg mean red" 1.));
+                     (equal_to ~printer:Float.to_string ~msg:"bg mean red" 1.));
               ]);
-         pair (equal_to "b.png")
+         pair
+           (equal_to ~printer:quoted "b.png")
            (elements_are
               [
                 probe "cursor"
@@ -300,7 +318,8 @@ let test_image_probes _ =
                      (function
                        | Wire.Template_match { score; x; _ } -> Some (score, x)
                        | _ -> None)
-                     (equal_to ~msg:"cursor score and x" (0.5, 0.25)));
+                     (equal_to ~printer:[%show: float * float]
+                        ~msg:"cursor score and x" (0.5, 0.25)));
               ]);
        ]);
   match Wire.image_probes_of_string {|{"probes":{}}|} with
@@ -319,7 +338,8 @@ let test_daemon_status dir _ =
   let module S = Wire.Daemon_status in
   assert_that (S.stuck golden) is_empty;
   assert_that golden.client
-    (equal_to ~msg:"golden status: client" (Some "gamepilot-programs/0.1"));
+    (equal_to ~printer:[%show: string option] ~msg:"golden status: client"
+       (Some "gamepilot-programs/0.1"));
   let stalled =
     {
       golden with
@@ -337,7 +357,7 @@ let test_daemon_status dir _ =
        [
          field
            (fun (th : S.thread) -> th.name)
-           (equal_to ~msg:"stuck" "capture");
+           (equal_to ~printer:quoted ~msg:"stuck" "capture");
        ])
 
 (* v1.21: template_ncc, gap notification, submit start_at_t_ms. *)
@@ -348,7 +368,8 @@ let test_v1_21 dir _ =
     (matching ~msg:"template_ncc subscribe decoded wrong" subscribed
        (elements_are
           [
-            equal_to ~msg:"template_ncc subscribe differs from constructor"
+            equal_to ~printer:spec_text
+              ~msg:"template_ncc subscribe differs from constructor"
               (Wire.template_ncc_probe ~id:"eye.player" ~box ~delivery:Every
                  ~template:(golden_hash dir));
           ]));
@@ -361,13 +382,13 @@ let test_v1_21 dir _ =
               (matching ~msg:"not a template_ncc"
                  (function
                    | Wire.Template_ncc { score; _ } -> Some score | _ -> None)
-                 (equal_to ~msg:"score" 0.874215));
+                 (equal_to ~printer:Float.to_string ~msg:"score" 0.874215));
           ]));
   assert_that
     (golden_message dir "58-gap.notification.json")
     (matching ~msg:"gap notification decoded wrong"
        (function Wire.Notification (Wire.Gap gap) -> Some gap | _ -> None)
-       (equal_to ~msg:"gap"
+       (equal_to ~printer:show_gap ~msg:"gap"
           {
             Wire.from_seq = 1002;
             to_seq = 1004;
@@ -382,7 +403,8 @@ let test_v1_21 dir _ =
            ->
              Some (batch_id, start_at_t_ms)
          | _ -> None)
-       (equal_to ~msg:"batch and start" ("timed1", Some 25000.5)))
+       (equal_to ~printer:[%show: string * float option] ~msg:"batch and start"
+          ("timed1", Some 25000.5)))
 
 let () =
   let dir = protocol_dir () in

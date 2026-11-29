@@ -30,6 +30,8 @@ type entry = Run_history.entry = {
 }
 [@@deriving test_matcher]
 
+let quoted = Printf.sprintf "%S"
+
 let sample_console : Console_config.console =
   {
     id = "console-a";
@@ -130,16 +132,20 @@ let test_parse_tsv _ =
     (elements_are
        [
          (* the newest *)
-         match_entry ~run:__ ~kind:__ ~game:(equal_to "bdsp") ~game_name:__
-           ~program:__ ~program_name:__ ~group:__
-           ~checkpoint:(equal_to "bdsp.underground")
-           ~from:__ ~to_:__ ~backend:__ ~mode:__ ~result:(equal_to "fail")
+         match_entry ~run:__ ~kind:__
+           ~game:(equal_to ~printer:quoted "bdsp")
+           ~game_name:__ ~program:__ ~program_name:__ ~group:__
+           ~checkpoint:(equal_to ~printer:quoted "bdsp.underground")
+           ~from:__ ~to_:__ ~backend:__ ~mode:__
+           ~result:(equal_to ~printer:quoted "fail")
            ~at:__ ~reason:__ ~started_ms:__ ~ended_ms:__ ~recorded:__;
          (* the older *)
-         match_entry ~run:__ ~kind:__ ~game:(equal_to "plza") ~game_name:__
-           ~program:__ ~program_name:__ ~group:__
-           ~checkpoint:(equal_to "01.02-platform-to-plaza")
-           ~from:__ ~to_:__ ~backend:__ ~mode:__ ~result:(equal_to "pass")
+         match_entry ~run:__ ~kind:__
+           ~game:(equal_to ~printer:quoted "plza")
+           ~game_name:__ ~program:__ ~program_name:__ ~group:__
+           ~checkpoint:(equal_to ~printer:quoted "01.02-platform-to-plaza")
+           ~from:__ ~to_:__ ~backend:__ ~mode:__
+           ~result:(equal_to ~printer:quoted "pass")
            ~at:__ ~reason:__ ~started_ms:__ ~ended_ms:__ ~recorded:__;
        ])
 
@@ -147,22 +153,32 @@ let test_parse_tsv _ =
    range. *)
 let merged_daemon_entry =
   match_entry
-    ~run:(equal_to "2026-11-26-02.99-unknown-testing-1")
-    ~kind:__ ~game:(equal_to "") ~game_name:__ ~program:(equal_to "")
-    ~program_name:__ ~group:__ ~checkpoint:__ ~from:(equal_to "02.99-unknown")
-    ~to_:(equal_to "02.99-unknown") ~backend:(equal_to "mgba") ~mode:__
-    ~result:__ ~at:__ ~reason:__ ~started_ms:__ ~ended_ms:__
-    ~recorded:(equal_to false)
+    ~run:(equal_to ~printer:quoted "2026-11-26-02.99-unknown-testing-1")
+    ~kind:__
+    ~game:(equal_to ~printer:quoted "")
+    ~game_name:__
+    ~program:(equal_to ~printer:quoted "")
+    ~program_name:__ ~group:__ ~checkpoint:__
+    ~from:(equal_to ~printer:quoted "02.99-unknown")
+    ~to_:(equal_to ~printer:quoted "02.99-unknown")
+    ~backend:(equal_to ~printer:quoted "mgba")
+    ~mode:__ ~result:__ ~at:__ ~reason:__ ~started_ms:__ ~ended_ms:__
+    ~recorded:(equal_to ~printer:string_of_bool false)
 
 (* A run with a run.json and recorded frames. *)
 let merged_full_entry =
   match_entry
-    ~run:(equal_to "2026-11-26-su-01-testing-1")
-    ~kind:__ ~game:(equal_to "frlg") ~game_name:__
-    ~program:(equal_to "frlg.supplies") ~program_name:__ ~group:__
-    ~checkpoint:__ ~from:(equal_to "su-01") ~to_:(equal_to "su-02")
-    ~backend:(equal_to "switch") ~mode:__ ~result:__ ~at:__ ~reason:__
-    ~started_ms:__ ~ended_ms:__ ~recorded:(equal_to true)
+    ~run:(equal_to ~printer:quoted "2026-11-26-su-01-testing-1")
+    ~kind:__
+    ~game:(equal_to ~printer:quoted "frlg")
+    ~game_name:__
+    ~program:(equal_to ~printer:quoted "frlg.supplies")
+    ~program_name:__ ~group:__ ~checkpoint:__
+    ~from:(equal_to ~printer:quoted "su-01")
+    ~to_:(equal_to ~printer:quoted "su-02")
+    ~backend:(equal_to ~printer:quoted "switch")
+    ~mode:__ ~result:__ ~at:__ ~reason:__ ~started_ms:__ ~ended_ms:__
+    ~recorded:(equal_to ~printer:string_of_bool true)
 
 let test_run_history_merge _ =
   let dir = Filename.temp_file "ui_hub_hist_" "" in
@@ -196,7 +212,8 @@ let test_run_history_merge _ =
   in
   assert_that watch_hub_port
     (is_some_and
-       (equal_to ~msg:"run_history to_json includes watch_hub_port"
+       (equal_to ~printer:Yojson.Safe.to_string
+          ~msg:"run_history to_json includes watch_hub_port"
           (`Int Run_history.watch_hub_port)));
   assert_that entries (elements_are [ merged_daemon_entry; merged_full_entry ])
 
@@ -204,23 +221,30 @@ let test_run_history_merge _ =
    checkpoint, recorded from a child run. *)
 let series_entry =
   match_entry
-    ~run:(equal_to "2026-11-26-su-01-su-02-42")
-    ~kind:(equal_to "series") ~game:(equal_to "frlg") ~game_name:__
-    ~program:(equal_to "frlg.supplies") ~program_name:__ ~group:__
-    ~checkpoint:(equal_to "su-02") ~from:(equal_to "su-01")
-    ~to_:(equal_to "su-02") ~backend:__ ~mode:__ ~result:(equal_to "fail")
-    ~at:(equal_to "#3 mart")
-    ~reason:(equal_to "menu timed out")
-    ~started_ms:__ ~ended_ms:__ ~recorded:(equal_to true)
+    ~run:(equal_to ~printer:quoted "2026-11-26-su-01-su-02-42")
+    ~kind:(equal_to ~printer:quoted "series")
+    ~game:(equal_to ~printer:quoted "frlg")
+    ~game_name:__
+    ~program:(equal_to ~printer:quoted "frlg.supplies")
+    ~program_name:__ ~group:__
+    ~checkpoint:(equal_to ~printer:quoted "su-02")
+    ~from:(equal_to ~printer:quoted "su-01")
+    ~to_:(equal_to ~printer:quoted "su-02")
+    ~backend:__ ~mode:__
+    ~result:(equal_to ~printer:quoted "fail")
+    ~at:(equal_to ~printer:quoted "#3 mart")
+    ~reason:(equal_to ~printer:quoted "menu timed out")
+    ~started_ms:__ ~ended_ms:__
+    ~recorded:(equal_to ~printer:string_of_bool true)
 
 (* A standalone run outside the series, left intact. *)
 let solo_entry =
   match_entry
-    ~run:(equal_to "2026-11-26-bdsp.underground-run-1")
-    ~kind:(equal_to "checkpoints") ~game:__ ~game_name:__ ~program:__
-    ~program_name:__ ~group:__ ~checkpoint:__ ~from:__ ~to_:__ ~backend:__
-    ~mode:__ ~result:__ ~at:__ ~reason:__ ~started_ms:__ ~ended_ms:__
-    ~recorded:__
+    ~run:(equal_to ~printer:quoted "2026-11-26-bdsp.underground-run-1")
+    ~kind:(equal_to ~printer:quoted "checkpoints")
+    ~game:__ ~game_name:__ ~program:__ ~program_name:__ ~group:__ ~checkpoint:__
+    ~from:__ ~to_:__ ~backend:__ ~mode:__ ~result:__ ~at:__ ~reason:__
+    ~started_ms:__ ~ended_ms:__ ~recorded:__
 
 let test_run_history_series _ =
   let dir = Filename.temp_file "ui_hub_series_" "" in
@@ -258,11 +282,14 @@ let test_run_history_series _ =
   assert_that entries (elements_are [ series_entry; solo_entry ])
 
 let test_programs_json _ =
-  assert_that (programs_has_supplies ()) (is_ok_and_holds (equal_to true))
+  assert_that (programs_has_supplies ())
+    (is_ok_and_holds (equal_to ~printer:string_of_bool true))
 
 let build_run_case name ?console ?runs_dir json expected =
   name >:: fun _ ->
-  assert_that (build_run ?console ?runs_dir json ()) (equal_to expected)
+  assert_that
+    (build_run ?console ?runs_dir json ())
+    (equal_to ~printer:quoted expected)
 
 let build_run_cases =
   [
@@ -318,23 +345,28 @@ let test_external_runs _ =
     (is_some_and
        (all_of
           [
-            field (fun (r : External_runs.t) -> r.pid) (equal_to 80610);
+            field
+              (fun (r : External_runs.t) -> r.pid)
+              (equal_to ~printer:string_of_int 80610);
             field
               (fun (r : External_runs.t) -> r.program)
-              (equal_to "bdsp.underground");
+              (equal_to ~printer:quoted "bdsp.underground");
             field
               (fun (r : External_runs.t) -> r.registry)
-              (equal_to (Some "/tmp/watch"));
+              (equal_to ~printer:[%show: string option] (Some "/tmp/watch"));
           ]))
 
 let test_router_roundtrip _ =
   assert_that
     (router_console_roundtrip ())
-    (equal_to ~msg:"status codes, and the console listed after its upsert"
+    (equal_to ~printer:[%show: int list * bool]
+       ~msg:"status codes, and the console listed after its upsert"
        ([ 200; 200; 200; 200; 200 ], true))
 
 let test_router_error_codes _ =
-  assert_that (router_error_codes ()) (equal_to [ 400; 404; 404; 404 ])
+  assert_that (router_error_codes ())
+    (equal_to ~printer:[%show: int list] ~msg:"status codes"
+       [ 400; 404; 404; 404 ])
 
 let () =
   run_test_tt_main

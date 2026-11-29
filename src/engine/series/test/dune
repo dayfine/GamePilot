@@ -21,4 +21,4 @@
   gamepilot.engine_run
   gamepilot.engine_series)
  (preprocess
-  (pps ppx_test_matcher)))
+  (pps ppx_test_matcher ppx_deriving.show)))

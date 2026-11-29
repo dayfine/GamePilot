@@ -1,5 +1,6 @@
 (test
  (name test_series_record)
+ (modules test_series_record)
  (flags
   (:standard -open Live_run))
  (libraries
@@ -11,6 +12,7 @@
 
 (test
  (name test_series_watch)
+ (modules test_series_watch)
  (flags
   (:standard -open Live_run))
  (libraries
@@ -22,12 +24,16 @@
 
 (test
  (name test_close_game_action)
+ (modules test_close_game_action)
  (flags
   (:standard -open Live_run))
- (libraries ounit2 matchers gamepilot.live_run))
+ (libraries ounit2 matchers gamepilot.live_run)
+ (preprocess
+  (pps ppx_deriving.show)))
 
 (test
  (name test_series_daemons_format)
+ (modules test_series_daemons_format)
  (flags
   (:standard -open Live_run))
  (libraries ounit2 matchers gamepilot.live_run gamepilot.run_record)
@@ -36,6 +42,9 @@
 
 (test
  (name test_switch_series)
+ (modules test_switch_series)
  (flags
   (:standard -open Live_run))
- (libraries ounit2 matchers gamepilot.live_run gamepilot.run_record))
+ (libraries ounit2 matchers gamepilot.live_run gamepilot.run_record)
+ (preprocess
+  (pps ppx_deriving.show)))
