@@ -154,9 +154,8 @@ Expanded, the sweep is 4 iterations of 4 steps, 16 runs. Ten languages would be 
     path and its run folder. An agent runs it in the background and is woken the same way.
   - **What the watcher finds.** The sequence's record says `failed` at step N with the resume
     point. The console is as the step left it (no close-game, no `always` steps), and the claim is
-    released, so the watcher can look (`ctl` screenshot) and fix it by hand (`ctl` presses), and
-    no program takes the console meanwhile only if the watcher reserves it first (`console reserve`,
-    #437).
+    released, so the watcher can look (`ctl` screenshot) and fix it by hand (`ctl` presses). To keep
+    other programs off the console meanwhile, the watcher reserves it (`console reserve`, #437).
   - **Going on.** `--resume SEQ_ID` reruns the failed step as above. When the watcher finished the
     step by hand, `--resume SEQ_ID --after STEP` records that step as done by hand (in the
     sequence's record, so the history shows it) and starts at the next one. The watcher can also
