@@ -38,10 +38,32 @@ let series_label (info : Run_record.info) =
   | Some name -> name
   | None -> info.from_id ^ ".." ^ info.to_id
 
-let held_body held backend body =
+(* The exit code of a run stopped by a second Ctrl-C (128 + SIGINT). *)
+let interrupted = 130
+
+(* Ctrl-C in the holder's terminal: the first asks the holder to stop, as
+   gamepilot stop does; the second ends the process at once. *)
+let on_ctrl_c held ~owner =
+  Sys.Signal_handle
+    (fun _ ->
+      if Claim.stop_requested held then exit interrupted
+      else (
+        Claim.ask_stop held ~owner:(owner ^ " (Ctrl-C)");
+        prerr_endline "[Console] stopping; Ctrl-C again to end at once"))
+
+(* The claim's stop is checked at every wait of the program's session, and a
+   Stop from the watch page becomes the claim's, so the series ends too. *)
+let held_body held ~owner backend body =
+  let previous = Sys.signal Sys.sigint (on_ctrl_c held ~owner) in
   Fun.protect
-    ~finally:(fun () -> Claim.release held)
-    (fun () -> body (Daemon_process.claimed held backend))
+    ~finally:(fun () ->
+      Sys.set_signal Sys.sigint previous;
+      Claim.release held)
+    (fun () ->
+      Live.with_run_stop
+        ~requested:(fun () -> Claim.stop_requested held)
+        ~request:(fun () -> Claim.ask_stop held ~owner:"the watch page")
+        (fun () -> body (Daemon_process.claimed held backend)))
 
 let busy_exit e =
   print_endline ("[Console] " ^ e);
@@ -57,7 +79,7 @@ let on_console ~root k backend ~kind ~id ~busy body =
   match Claim.take ~root k ~kind ~id ~owner with
   | Ok held ->
       announce k kind id;
-      held_body held backend body
+      held_body held ~owner backend body
   | Error e -> busy e
 
 let with_target ?root ?consoles backend ~kind ~id ~busy body =

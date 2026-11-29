@@ -135,6 +135,7 @@ let event_name (l : R.line) =
   | R.Taken _ -> "taken"
   | R.Released _ -> "released"
   | R.Stop_asked { owner; _ } -> "stop by " ^ owner
+  | R.Forced { owner; _ } -> "forced by " ^ owner
 
 let test_history _ =
   let root = temp_root () in
@@ -148,6 +149,36 @@ let test_history _ =
     (is_ok_and_holds
        (elements_are
           [ equal_to "taken"; equal_to "stop by phone"; equal_to "released" ]))
+
+let test_ask_stop_once _ =
+  let root = temp_root () in
+  (match take root () with
+  | Error e -> assert_failure e
+  | Ok held ->
+      Claim.ask_stop held ~owner:"me (Ctrl-C)";
+      Claim.ask_stop held ~owner:"me (Ctrl-C)";
+      Claim.release held);
+  assert_that
+    (Result.map (List.map event_name) (Claim.history ~root "A"))
+    (is_ok_and_holds
+       (elements_are
+          [
+            equal_to "taken";
+            equal_to "stop by me (Ctrl-C)";
+            equal_to "released";
+          ]))
+
+let test_forced_in_history _ =
+  let root = temp_root () in
+  (match take root () with
+  | Error e -> assert_failure e
+  | Ok held -> Claim.release held);
+  ignore (Claim.record_forced ~root "A" ~id:"run-1" ~owner:"phone");
+  assert_that
+    (Result.map (List.map event_name) (Claim.history ~root "A"))
+    (is_ok_and_holds
+       (elements_are
+          [ equal_to "taken"; equal_to "released"; equal_to "forced by phone" ]))
 
 let claim_file root = Filename.concat (Filename.concat root "A") "claim.json"
 
@@ -269,6 +300,8 @@ let () =
            "stopping a free console is an error" >:: test_stop_free_console;
            "the holder's daemon is found by run ID" >:: test_daemon_by_run_id;
            "history keeps taken, stop and released" >:: test_history;
+           "the holder's own stop is recorded once" >:: test_ask_stop_once;
+           "a forced end is a history line" >:: test_forced_in_history;
            "a claim.json with no live holder reads as free"
            >:: test_dead_holder_frees;
            "another process's claim is seen" >:: test_other_process_seen;
