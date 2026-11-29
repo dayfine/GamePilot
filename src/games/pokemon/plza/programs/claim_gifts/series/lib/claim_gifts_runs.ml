@@ -35,8 +35,6 @@ let run_checkpoint inputs ~log ~picture ~assets report (plan : P.Plan.t) =
       ~today:inputs.today ~name_templates:inputs.name_templates ~log ~picture
       ~assets
   in
-  (* A console idle before the run dims its screen; nothing reads on it. *)
-  Switch.Stick_wake.run ();
   P.Plan_watch.run ~mode:"testing" report (fun ~on_event ->
       P.Runner.run ~on_event game plan.checkpoint)
 
@@ -59,6 +57,7 @@ let run_series ~program ~options ~viewport plan_dir flags =
       with_end_place = Series.no_end_place;
       daemon_flags = Series.keepawake_stick;
       initial_screen = (fun _ -> In_game_read_only);
+      wake_screen = true;
       attempt = attempt inputs;
     }
     ~program_fields:program ~options ~viewport plan_dir flags

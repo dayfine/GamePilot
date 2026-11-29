@@ -216,6 +216,10 @@ pa::JsonValue batch_done_notification(const std::string& batch_id,
                                       std::int64_t seq, double t_ms);
 // Tells the program someone pressed Stop on the watch page (contract v1.6).
 pa::JsonValue stop_notification(const std::string& reason);
+
+// The shutdown method's result (v1.23): the buttons released, the daemon
+// ending.
+pa::JsonObject shutdown_result();
 // The daemon's keep-awake press (keep_awake.h), for the wire log's `daemon`
 // line: the key and how long the console was idle.
 pa::JsonValue keepawake_notification(const std::string& key, double idle_ms);

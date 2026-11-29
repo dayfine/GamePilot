@@ -10,3 +10,10 @@
  (preprocess
   (pps ppx_test_matcher))
  (deps hold_claim.exe))
+
+(test
+ (name test_console_access)
+ (modules test_console_access)
+ (libraries unix ounit2 matchers gamepilot.console_claim)
+ (preprocess
+  (pps ppx_test_matcher)))

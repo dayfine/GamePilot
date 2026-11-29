@@ -1,6 +1,7 @@
 (* run.json for every run path (Run_record.run_json), the files a finished
    run leaves (start, finish), folder names, and what an old folder says of
-   its run (Folder_facts). *)
+   its run (Folder_facts), also on the golden folders the hub's reader is
+   checked against (protocol/run_folders). *)
 
 module R = Run_record
 
@@ -275,6 +276,40 @@ let facts =
       {|{"backend":"switch","started_ms":5}|};
   ]
 
+(* The shared golden run folders (protocol/run_folders, outside the dune
+   project, so found from the build dir): each folder's facts as facts.json
+   says, which the hub's reader (daemon/src/run_history.cpp) is checked
+   against too (daemon/tests/run_history_test.cpp). *)
+let run_folders () =
+  let rec up dir =
+    let candidate =
+      Filename.concat (Filename.concat dir "protocol") "run_folders"
+    in
+    if Sys.file_exists candidate then Some candidate
+    else
+      let parent = Filename.dirname dir in
+      if parent = dir then None else up parent
+  in
+  up (Sys.getcwd ())
+
+let shared_facts =
+  match run_folders () with
+  | None ->
+      [ case "protocol/run_folders is found" (fun () -> "not found") "found" ]
+  | Some root -> (
+      match Yojson.Safe.from_file (Filename.concat root "facts.json") with
+      | `Assoc cases ->
+          List.map
+            (fun (name, expect) ->
+              case ("run_folders/" ^ name)
+                (fun () ->
+                  Yojson.Safe.to_string
+                    (`Assoc
+                       (R.Folder_facts.of_folder (Filename.concat root name))))
+                (Yojson.Safe.to_string expect))
+            cases
+      | _ -> [ case "facts.json is an object" (fun () -> "not") "object" ])
+
 let verdicts =
   [
     ( "passed",
@@ -310,4 +345,5 @@ let failure_saves =
 
 let () =
   Table_test.run "run_record"
-    (paths @ names @ files @ folders @ facts @ verdicts @ failure_saves)
+    (paths @ names @ files @ folders @ facts @ shared_facts @ verdicts
+   @ failure_saves)

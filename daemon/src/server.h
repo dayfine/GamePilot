@@ -209,6 +209,9 @@ class Server {
   // cancel, a load, the holder gone), so that batch starts on the reset's
   // own frame: the FRLG seed is the frame the title screen's A lands on.
   bool held_for_input_ = false;
+  // A client asked the daemon to shut down (the shutdown method): the server
+  // loop ends after the reply, as on SIGTERM.
+  bool shutdown_ = false;
 
   std::unique_ptr<WatchServer> watch_;
   std::optional<RegistryFile> registry_entry_;  // while the page is up

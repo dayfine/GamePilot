@@ -529,6 +529,61 @@ let test_regression_fainted_swiper_and_status_pp _ =
     (is_command ~msg:"turn >= 25 switches to fallback Dusk Ball"
        (Catch_state.Throw_ball "Dusk Ball"))
 
+(* A Stun Spore catcher (FRLG console B's Parasect: status and False Swipe on
+   one Pokémon): once the foe reads Paralyzed it counts as statused, so the
+   loop never casts again and False Swipe goes ahead, as with Sleep. *)
+let test_paralysis_counts_as_status _ =
+  let one_mon_policy : Catch_state.policy =
+    {
+      dex_policy with
+      status_setter = Some { slot = 1; move_slot = 1; hp_floor = 0.35 };
+      false_swiper =
+        Some { slot = 1; move_slot = 2; require_status = true; hp_floor = 0.35 };
+      reapply_status = true;
+    }
+  in
+  let events =
+    [
+      full_menu ~active_slot:1 ~active_hp:1.0 ~foe_hp:1.0 ~foe_status:Healthy;
+      full_menu ~active_slot:1 ~active_hp:1.0 ~foe_hp:1.0 ~foe_status:Paralyzed;
+      full_menu ~active_slot:1 ~active_hp:1.0 ~foe_hp:0.5 ~foe_status:Paralyzed;
+      full_menu ~active_slot:1 ~active_hp:1.0 ~foe_hp:0.05 ~foe_status:Paralyzed;
+      Catch_runner.Caught;
+    ]
+  in
+  let steps, recorded = fake_game_steps events in
+  assert_that
+    (Catch_runner.run steps one_mon_policy)
+    (is_outcome ~msg:"paralysis outcome"
+       (Catch_runner.Caught
+          { turns = 4; balls_thrown = 1; switches = 0; heals = 0 }));
+  assert_that (recorded ())
+    (are_actions ~msg:"Stun Spore once, then False Swipe and a ball"
+       [
+         Cmd (Use_move 1);
+         Cmd (Use_move 2);
+         Cmd (Use_move 2);
+         Cmd (Throw_ball "Ultra Ball");
+       ]);
+  let other_status : Catch_state.t =
+    {
+      turn = 1;
+      active_slot = 1;
+      active_hp_ratio = Some 1.0;
+      foe_hp_ratio = Some 1.0;
+      foe_status = Some Catch_state.Other_status;
+      balls_thrown = 0;
+      fainted = [];
+      setup_uses_done = 0;
+      wall_move_heals_done = 0;
+      status_uses_done = 1;
+    }
+  in
+  assert_that
+    (Catch_policy.decide one_mon_policy other_status)
+    (is_command ~msg:"any other status also lets False Swipe go ahead"
+       (Use_move 2))
+
 let () =
   run_test_tt_main
     ("catch"
@@ -545,4 +600,5 @@ let () =
            >:: test_lead_tank_chip_then_false_swipe_and_balls;
            "regression_fainted_swiper_and_status_pp"
            >:: test_regression_fainted_swiper_and_status_pp;
+           "paralysis_counts_as_status" >:: test_paralysis_counts_as_status;
          ])

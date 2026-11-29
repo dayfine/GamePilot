@@ -128,9 +128,17 @@ let test_foe_status () =
   assert_eq "foe_asleep false on Healthy"
     (Battle_hud.foe_asleep (with_status (255., 255., 222.)))
     (Some false);
+  (* PAR's colour RGB(23, 23, 3) (pokefirered sStatusIconColors) alone, and
+     mixed with the box's cream as the probe reads it on mGBA. *)
   assert_eq "yellow PAR badge is Paralyzed"
-    (Battle_hud.foe_status (with_status (235., 195., 40.)))
+    (Battle_hud.foe_status (with_status (189., 189., 24.)))
     (Some Battle_hud.Paralyzed);
+  assert_eq "PAR badge with cream border is Paralyzed"
+    (Battle_hud.foe_status (with_status (224.7, 224.5, 132.1)))
+    (Some Battle_hud.Paralyzed);
+  assert_eq "FRZ badge with cream border is not Healthy"
+    (Battle_hud.foe_status (with_status (201.2, 220.0, 225.4)))
+    (Some Battle_hud.Other_status);
   assert_eq "purple PSN badge is Other_status"
     (Battle_hud.foe_status (with_status (175., 85., 195.)))
     (Some Battle_hud.Other_status);

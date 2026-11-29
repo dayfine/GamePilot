@@ -25,12 +25,15 @@ let within t s gone =
 
 let signal pid s = ignore (Repo_io.File_io.result (fun () -> Unix.kill pid s))
 
-(* SIGTERM, and SIGKILL if [gone] is still false [kill_after_s] later; on
-   Windows every signal is a hard kill. *)
-let kill t ~gone pid =
+(* SIGTERM, and SIGKILL if [gone] is still false [kill_after_s] later. On
+   Windows, OCaml's Unix.kill emulates only SIGKILL (TerminateProcess), so it
+   is sent at once. *)
+let term_then_kill t ~gone pid =
   signal pid Sys.sigterm;
-  if (not Sys.win32) && not (within t t.kill_after_s gone) then
-    signal pid Sys.sigkill
+  if not (within t t.kill_after_s gone) then signal pid Sys.sigkill
+
+let kill t ~gone pid =
+  if Sys.win32 then signal pid Sys.sigkill else term_then_kill t ~gone pid
 
 let alive pid () =
   Result.is_ok (Repo_io.File_io.result (fun () -> Unix.kill pid 0))

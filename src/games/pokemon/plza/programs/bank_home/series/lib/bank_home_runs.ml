@@ -41,6 +41,7 @@ let bank_home moves : Series.program =
     with_end_place = Series.no_end_place;
     daemon_flags = [];
     initial_screen = (fun _ -> Switch.Initial_screen.In_game_or_home);
+    wake_screen = false;
     attempt = attempt moves;
   }
 

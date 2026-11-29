@@ -4,7 +4,8 @@
    [battle], the PC's with [pc], the Trainer Card's with [card], the ACE
    setup's (Easy Chat, box screen, the PC screens) with [ace], the Pokédex's
    with [dex], the naming screen's (and the box title menu's) with
-   [naming]. Boxes are relative to the game
+   [naming], the battle HUD's (HP bars, the foe's status badge) with
+   [status]. Boxes are relative to the game
    picture, so one spec serves every backend; [probe_images --viewport] says
    where the picture sits in the images. regen_fixtures.sh makes the fixtures
    with it. *)
@@ -27,6 +28,7 @@ let () =
     match Sys.argv with
     | [| _; "menus" |] -> menu_probes
     | [| _; "battle" |] -> battle_probes
+    | [| _; "status" |] -> Battle_screen.probes @ Battle_hud.probes
     | [| _; "pc" |] -> Pc_screen.probes
     | [| _; "card" |] -> Trainer_card_front.probes
     | [| _; "ace" |] ->

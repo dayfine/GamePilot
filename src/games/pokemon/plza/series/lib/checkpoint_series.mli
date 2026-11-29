@@ -7,8 +7,9 @@
     run folder. A passing checkpoint hands the console to the next one as it
     ends. The watch page shows each run's plan, its events moving with the
     runner, and the run. What each attempt does on the console is the program's
-    ({!program}). Moved from plza.autostory's series
-    (Plza_autostory_series.Runs) when pokemon_home.bank-plza came. *)
+    ({!program}), after the screen is woken when it asks ({!woken}). Moved from
+    plza.autostory's series (Plza_autostory_series.Runs) when
+    pokemon_home.bank-plza came. *)
 
 type attempt =
   log:(string -> unit) ->
@@ -40,9 +41,24 @@ type program = {
           {!Switch.Initial_screen.check} on cold starts, retries, later trials,
           and reloads; skipped when continuing directly from a passing
           checkpoint without a reload). *)
+  wake_screen : bool;
+      (** Whether each attempt wakes the screen first ({!woken}). Every PLZA
+          game program does; pokemon_home.bank-plza does not: it may start on
+          the Switch's HOME menu, where no stick wake has been tried on the
+          console, and its daemons' keep-awake is the B button. *)
   attempt : attempt;
 }
 (** What a program's runs do. *)
+
+val woken : attempt -> attempt
+(** The attempt after the screen is woken ({!Switch.Stick_wake}: the right stick
+    up, then down, then 500 ms). A console idle between runs dims its screen,
+    and a dimmed frame reads as nothing. {!run_series} runs the attempts of a
+    program with [wake_screen] woken, after {!Switch.Initial_screen.check}
+    (which presses nothing on a read-only start) and before the attempt uploads
+    or reads anything (plza.autostory's reload included), so no program wakes
+    the screen itself. Ours: the fork runs its programs with the console awake.
+*)
 
 val keepawake_stick : string list
 (** The daemon flags that keep PLZA's console awake with the right stick:

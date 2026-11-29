@@ -53,6 +53,31 @@ function watchHref(url) {
   );
 }
 
+// The claim's line on a console card: who holds it (docs/design/Console-Control.md),
+// its watch page, and Stop (Force once a stop was asked).
+function claimLine(c) {
+  const cl = c.claim;
+  if (!cl || cl.state === 'free') return '';
+  if (cl.state !== 'held') {
+    return `<div class="muted" style="margin-top:6px">Claim unreadable: ${esc(cl.error || '')}</div>`;
+  }
+  const since = new Date(cl.since_ms).toLocaleTimeString();
+  const watch = cl.watch_port
+    ? ` &middot; <a href="${esc(watchHref('http://127.0.0.1:' + cl.watch_port + '/'))}" target="_blank" onclick="event.stopPropagation()">Open Watch Page</a>`
+    : '';
+  const asked = cl.stop_asked_by ? ` &middot; stopping (asked by ${esc(cl.stop_asked_by)})` : '';
+  const force = cl.stop_asked_by ? 'true' : 'false';
+  const label = cl.stop_asked_by ? 'Force Stop' : 'Stop';
+  return `<div class="muted" style="margin-top:6px">Held by ${esc(cl.kind)} <strong>${esc(cl.id)}</strong> (${esc(cl.owner)}, since ${esc(since)})${asked}${watch}
+    <button class="secondary" onclick="event.stopPropagation(); stopConsole('${esc(c.id)}', ${force})">${label}</button></div>`;
+}
+
+async function stopConsole(id, force) {
+  const q = force ? '?force=1' : '';
+  await fetch('/api/consoles/' + encodeURIComponent(id) + '/stop' + q, { method: 'POST' });
+  await refreshAll();
+}
+
 function watchHubBase() {
   const host =
     (typeof window !== 'undefined' && window.location && window.location.hostname) ||
@@ -140,7 +165,8 @@ async function loadConsoles() {
           <span class="pill ${esc(c.status)}">${esc(c.status)}</span>
         </div>
         <div class="muted">${esc(c.backend.toUpperCase())} &mdash; ${esc(c.detail)}</div>
-        ${c.active_run ? `<div class="muted" style="margin-top:6px">Running: <strong>${esc(c.active_run.program)}</strong>${c.active_run.external ? ` (external, pid ${esc(c.active_run.pid)})` : ''}${c.active_run.watch_url ? ` &middot; <a href="${esc(watchHref(c.active_run.watch_url))}" target="_blank" onclick="event.stopPropagation()">Open Watch Page</a>` : ''}</div>` : ''}
+        ${claimLine(c)}
+        ${c.active_run && !(c.claim && c.claim.state === 'held') ? `<div class="muted" style="margin-top:6px">Running: <strong>${esc(c.active_run.program)}</strong>${c.active_run.external ? ` (external, pid ${esc(c.active_run.pid)})` : ''}${c.active_run.watch_url ? ` &middot; <a href="${esc(watchHref(c.active_run.watch_url))}" target="_blank" onclick="event.stopPropagation()">Open Watch Page</a>` : ''}</div>` : ''}
       </div>`)
       .join('');
   }

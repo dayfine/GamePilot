@@ -43,6 +43,9 @@ type call =
       (** [lease.acquire]: take the input lease under the label [owner], for
           [ttl_ms] without input (the daemon's default when absent) *)
   | Lease_release  (** [lease.release]: give the input lease back *)
+  | Shutdown
+      (** [shutdown] (v1.23): release every button and end the daemon; its
+          holder's way to stop it on every platform *)
 
 val method_name : call -> string
 (** The call's method on the wire, e.g. ["backend.load_state"]. *)

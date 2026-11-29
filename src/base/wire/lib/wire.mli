@@ -302,6 +302,9 @@ type call = Jsonrpc_call.call =
       (** takes the input lease for this connection, or renews it; [ttl_ms]
           defaults to the daemon's (60 s) *)
   | Lease_release
+  | Shutdown
+      (** (v1.23) every button released and the daemon ended: its holder's way
+          to stop it on every platform *)
 
 type request = Jsonrpc.request = { id : int; call : call }
 (** A call with the id its response will carry. *)
@@ -441,6 +444,9 @@ module Daemon_status = Daemon_status
 
 module Lease = Lease
 (** The input lease: [lease.acquire] and [lease.release] results, refusals. *)
+
+module Shutdown = Shutdown
+(** The [shutdown] method's result (v1.23). *)
 
 (** {1 Wire log} *)
 
