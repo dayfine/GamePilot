@@ -24,6 +24,7 @@ type probe_result =
   | Color_count of { fraction : float; mean : rgb option }
   | Line_shares of Line_shares.t
   | Find of { blobs : Blob_find.blob list }
+  | Gray_pixels of { width : int; height : int; pixels : string }
   | Other of json
 
 let color_stats_of_json what j =
@@ -53,6 +54,16 @@ let color_count_of_json what j =
   let+ fraction = float_field what "fraction" j in
   Color_count { fraction; mean }
 
+let gray_pixels_of_json what j =
+  let* encoded = string_field what "pixels" j in
+  let* height = int_field what "height" j in
+  let* width = int_field what "width" j in
+  match Base64.decode encoded with
+  | None -> error "%s: pixels must be padded base64" what
+  | Some pixels when String.length pixels <> width * height ->
+      error "%s: %d pixels for %dx%d" what (String.length pixels) width height
+  | Some pixels -> Ok (Gray_pixels { width; height; pixels })
+
 let probe_result_of_kind what j = function
   | kind when kind = Probe.color_stats_kind -> color_stats_of_json what j
   | kind when kind = Probe.template_match_kind ->
@@ -68,6 +79,7 @@ let probe_result_of_kind what j = function
   | kind when kind = Probe.find_kind ->
       let+ blobs = Blob_find.of_json what j in
       Find { blobs }
+  | kind when kind = Probe.gray_pixels_kind -> gray_pixels_of_json what j
   | _ -> Ok (Other j)
 
 let probe_result_of_json j =
@@ -101,6 +113,14 @@ let json_of_probe_result = function
   | Color_count { fraction; mean } -> json_of_color_count fraction mean
   | Line_shares shares -> Line_shares.to_json shares
   | Find { blobs } -> Blob_find.to_json blobs
+  | Gray_pixels { width; height; pixels } ->
+      `Assoc
+        [
+          ("kind", `String Probe.gray_pixels_kind);
+          ("width", `Int width);
+          ("height", `Int height);
+          ("pixels", `String (Base64.encode pixels));
+        ]
   | Other j -> j
 
 let probes_of_json what j =

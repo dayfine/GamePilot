@@ -184,6 +184,12 @@ val find_probe :
     scores they ask for; [template] (an uploaded hash, used at its own size with
     its alpha) asks for each blob's [score]. *)
 
+val gray_pixels_probe : id:string -> box:box -> delivery:delivery -> probe_spec
+(** [core.gray_pixels@1]: [box]'s pixels as 8-bit grayscale (OpenCV [BGR2GRAY]),
+    resized to game pixels, so a crop of them uploads as a template at its game
+    size. Every frame carries [box.w * box.h] game pixels: keep the box small
+    and subscribe it only while it is needed. *)
+
 type rgb = Probe_result.rgb = { r : float; g : float; b : float }
 (** A colour measured over many pixels, each channel on 0..255. *)
 
@@ -208,6 +214,9 @@ type probe_result = Probe_result.probe_result =
   | Find of { blobs : Blob_find.blob list }
       (** [core.find@1]: the blobs that passed the probe's filters, with the
           scores its params asked for; [[]] when none did. *)
+  | Gray_pixels of { width : int; height : int; pixels : string }
+      (** [core.gray_pixels@1]: the box's pixels as 8-bit grayscale in game
+          pixels, row by row ([width * height] bytes). *)
   | Other of json  (** a kind this side does not know yet, kept verbatim *)
 
 type frame = Probe_result.frame = {

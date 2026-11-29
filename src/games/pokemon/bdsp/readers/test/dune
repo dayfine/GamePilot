@@ -30,14 +30,16 @@
   test_bag_pocket_reader
   test_battle_captures
   test_status_captures
-  test_battle_cursor_wire_log)
+  test_battle_cursor_wire_log
+  test_eye_template_cut)
  (modules :standard \ write_probe_spec)
  (deps
   battle.probes.jsonl
   battle.shifted.probes.jsonl
   status.probes.jsonl
   status.shifted.probes.jsonl
-  latios_cloud_sky.wire.jsonl)
+  latios_cloud_sky.wire.jsonl
+  (source_tree eye_frames))
  (libraries
   ounit2
   matchers

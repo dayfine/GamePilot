@@ -40,7 +40,7 @@ let template ?(ink = ink) glyphs (line : Text_lines.t) text =
   Text_drawing.draw_mask glyphs ~width:line.width ~indent:line.indent
     ~top:Text_lines.template_top ~height:Text_lines.template_height text
   |> Result.map (fun image -> if holds_black ink then image else inverted image)
-  |> Result.map Png_encoding.encode_rgb
+  |> fun image -> Result.bind image Text_drawing.png
 
 let probe_id (line : Text_lines.t) text = line.id ^ "/" ^ text
 

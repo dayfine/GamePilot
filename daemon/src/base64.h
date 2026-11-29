@@ -1,4 +1,5 @@
-// Base64 (RFC 4648, standard alphabet, padded) for template uploads.
+// Base64 (RFC 4648, standard alphabet, padded) for template uploads and
+// core.gray_pixels@1 results.
 
 #pragma once
 
@@ -7,6 +8,9 @@
 #include <string_view>
 
 namespace gamepilot {
+
+// `bytes` as padded standard base64.
+std::string encode_base64(std::string_view bytes);
 
 // The bytes `text` encodes; nullopt if it is not padded standard base64.
 std::optional<std::string> decode_base64(std::string_view text);

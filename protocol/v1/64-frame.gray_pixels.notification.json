@@ -1,0 +1,17 @@
+{
+  "jsonrpc": "2.0",
+  "method": "frame",
+  "params": {
+    "seq": 1201,
+    "load": 0,
+    "t_ms": 20033.4,
+    "probes": {
+      "eye.capture": {
+        "kind": "core.gray_pixels@1",
+        "width": 4,
+        "height": 3,
+        "pixels": "DCjI0g8svs0SPHiC"
+      }
+    }
+  }
+}

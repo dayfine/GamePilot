@@ -74,6 +74,7 @@ let template_ncc_probe = Probe.template_ncc_probe
 let color_count_probe = Probe.color_count_probe
 let line_shares_probe = Probe.line_shares_probe
 let find_probe = Probe.find_probe
+let gray_pixels_probe = Probe.gray_pixels_probe
 
 type rgb = Probe_result.rgb = { r : float; g : float; b : float }
 
@@ -84,6 +85,7 @@ type probe_result = Probe_result.probe_result =
   | Color_count of { fraction : float; mean : rgb option }
   | Line_shares of Line_shares.t
   | Find of { blobs : Blob_find.blob list }
+  | Gray_pixels of { width : int; height : int; pixels : string }
   | Other of json
 
 type frame = Probe_result.frame = {

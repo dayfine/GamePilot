@@ -69,6 +69,9 @@ val line_shares_kind : string
 val find_kind : string
 (** ["core.find@1"], the kind {!find_probe} subscribes. *)
 
+val gray_pixels_kind : string
+(** ["core.gray_pixels@1"], the kind {!gray_pixels_probe} subscribes. *)
+
 val color_stats_probe : id:string -> box:box -> delivery:delivery -> probe_spec
 (** A [core.color_stats@1] probe: the mean and standard deviation of [box]'s
     colour. *)
@@ -121,6 +124,10 @@ val find_probe :
   probe_spec
 (** [core.find@1] over [box] with these params; [template] asks for each blob's
     [score]. *)
+
+val gray_pixels_probe : id:string -> box:box -> delivery:delivery -> probe_spec
+(** A [core.gray_pixels@1] probe: [box]'s pixels as 8-bit grayscale, in game
+    pixels. *)
 
 val probe_spec_of_json : json -> (probe_spec, string) result
 (** One probe of a [subscribe] request; a missing field, an unknown delivery or

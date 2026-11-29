@@ -26,6 +26,8 @@ struct FrameProbe {
   cv::Mat compared;
   // core.find@1 only: its params in frame pixels, with its template and shape.
   FrameFind find;
+  // core.gray_pixels@1 only: the box's size in game pixels.
+  cv::Size game_size;
 };
 
 // Maps the probe's picture-relative box (and template, given in game pixels)

@@ -104,9 +104,17 @@ struct FindResult {
   double picture_y = 0;
 };
 
+// A box's pixels as 8-bit grayscale (OpenCV BGR2GRAY), in game pixels, row by
+// row: width * height bytes.
+struct GrayPixels {
+  int width = 0;
+  int height = 0;
+  std::string pixels;
+};
+
 using ProbeResult =
     std::variant<ColorStats, TemplateMatch, TemplateNcc, ColorCount, LineShares,
-                 FindResult>;
+                 FindResult, GrayPixels>;
 
 inline constexpr std::string_view kColorStatsKind = "core.color_stats@1";
 inline constexpr std::string_view kTemplateMatchKind = "core.template_match@1";
@@ -114,6 +122,7 @@ inline constexpr std::string_view kTemplateNccKind = "core.template_ncc@1";
 inline constexpr std::string_view kColorCountKind = "core.color_count@1";
 inline constexpr std::string_view kLineSharesKind = "core.line_shares@1";
 inline constexpr std::string_view kFindKind = "core.find@1";
+inline constexpr std::string_view kGrayPixelsKind = "core.gray_pixels@1";
 
 // The probe kinds this daemon evaluates, for hello and subscribe.
 const std::vector<std::string>& probe_kinds();
@@ -174,6 +183,12 @@ bool passes(const PixelTest& test, int r, int g, int b);
 // column of the box.
 LineShares line_shares(const cv::Mat& bgr, const cv::Rect& pixels,
                        const PixelTest& test);
+
+// core.gray_pixels@1: the pixels of a BGR frame inside `pixels`, resized to
+// `game_size` with INTER_AREA (unchanged when it already has that size) and
+// converted to 8-bit grayscale, so a crop of them is a template in game pixels.
+GrayPixels gray_pixels(const cv::Mat& bgr, const cv::Rect& pixels,
+                       cv::Size game_size);
 
 // A template (BGR or a mask) given in game pixels, resized to `size` frame
 // pixels with INTER_AREA (unchanged when it already has that size).
