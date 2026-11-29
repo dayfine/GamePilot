@@ -17,7 +17,12 @@ let console_a : Console_config.console =
   }
 
 let mgba : Console_config.console =
-  { id = "mgba"; name = "mGBA"; backend = Mgba { port = 47810 }; watch_port = None }
+  {
+    id = "mgba";
+    name = "mGBA";
+    backend = Mgba { port = 47810 };
+    watch_port = None;
+  }
 
 let consoles = [ console_a; mgba ]
 
@@ -58,8 +63,10 @@ let hold root backend body =
     body
 
 let state root = Claim.read ~root "console-a"
+
 let held : Claim.state matcher =
-  matching ~msg:"Held" (function Claim.Held v -> Some v.holder.id | _ -> None)
+  matching ~msg:"Held"
+    (function Claim.Held v -> Some v.holder.id | _ -> None)
     (equal_to "run-1")
 
 let test_held_during_body _ =
@@ -102,7 +109,8 @@ let test_dry_run_takes_none _ =
 
 let test_run_id _ =
   assert_that
-    (String.starts_with ~prefix:"frlg.mail_glitch-2" (Console_hold.run_id "frlg.mail_glitch"))
+    (String.starts_with ~prefix:"frlg.mail_glitch-2"
+       (Console_hold.run_id "frlg.mail_glitch"))
     (equal_to true)
 
 let () =
@@ -111,15 +119,15 @@ let () =
     >::: [
            "a configured board is its console's ID, any capture card"
            >:: test_configured_switch;
-           "an unconfigured board is its serial's key" >:: test_unconfigured_board;
+           "an unconfigured board is its serial's key"
+           >:: test_unconfigured_board;
            "a configured mGBA is its console's ID" >:: test_configured_mgba;
            "an unconfigured mGBA is mgba-<port>" >:: test_unconfigured_mgba;
            "a dry run has no key" >:: test_dry_run_key;
            "the claim is held during the body" >:: test_held_during_body;
            "the claim is released after" >:: test_released_after;
            "the target drives the backend given" >:: test_target_backend;
-           "a second hold is busy while the first runs"
-           >:: test_busy_while_held;
+           "a second hold is busy while the first runs" >:: test_busy_while_held;
            "a dry run takes no claim" >:: test_dry_run_takes_none;
            "a run ID is the label and the time" >:: test_run_id;
          ])

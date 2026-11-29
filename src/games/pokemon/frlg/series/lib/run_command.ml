@@ -198,9 +198,8 @@ let series_on program plan_dir (f : Pokemon_flags.flags) ~mode ~from_id ~to_id
     { info; mode = mode_name; checkpoints = selected }
   in
   let daemons =
-    Series_daemons.create_for_runs ~daemon:f.daemon ~runs_dir:f.runs_dir
-      ~target ~viewport ~daemon_flags:f.daemon_flags ~port:f.port
-      ~watch:f.watch series
+    Series_daemons.create_for_runs ~daemon:f.daemon ~runs_dir:f.runs_dir ~target
+      ~viewport ~daemon_flags:f.daemon_flags ~port:f.port ~watch:f.watch series
   in
   let setup : Live_checkpoint.setup =
     {

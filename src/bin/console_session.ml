@@ -80,8 +80,8 @@ let with_console (o : options) ~console_id ~checkpoint body =
       Fun.protect ~finally:(fun () -> Daemon_process.stop d) (fun () -> body d))
 
 let watch_console (o : options) ~console_id =
-  on_console o ~console_id ~kind:Console_claim.Claim_record.Session
-    ~id:"manual" (fun c target ->
+  on_console o ~console_id ~kind:Console_claim.Claim_record.Session ~id:"manual"
+    (fun c target ->
       let* d = start_for_console o ~checkpoint:("manual-" ^ c.id) c target in
       Printf.printf "[Console] control with: gamepilot ctl%s COMMAND\n%!"
         (if d.port = Live.default_port then ""

@@ -34,8 +34,8 @@ val claimed : Console_claim.Claim.held -> backend -> target
 (** The backend of a console whose claim is held. *)
 
 val dry_run : frames -> target
-(** A Switch with no controller board: the frames, presses to the daemon's
-    fake board. *)
+(** A Switch with no controller board: the frames, presses to the daemon's fake
+    board. *)
 
 val target_backend : target -> backend
 (** The backend the target drives. *)

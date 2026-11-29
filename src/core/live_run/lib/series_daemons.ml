@@ -30,9 +30,7 @@ let create ~daemon ~target ~flags ~port ~watch series =
 let create_for_runs ~daemon ~runs_dir ~target ~viewport ?(program_flags = [])
     ~daemon_flags ~port ~watch series =
   let flags =
-    Daemon_process.viewport_args
-      (Daemon_process.target_backend target)
-      viewport
+    Daemon_process.viewport_args (Daemon_process.target_backend target) viewport
     @ program_flags @ daemon_flags
   in
   let watch = Watch_hub.for_runs_dir ~daemon ~runs_dir watch in

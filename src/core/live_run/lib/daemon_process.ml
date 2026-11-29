@@ -143,7 +143,9 @@ let record_daemon ?watch t =
   match t.claim with
   | None -> Ok t
   | Some held ->
-      Result.map (fun () -> t) (Console_claim.Claim.set_daemon held (Some daemon))
+      Result.map
+        (fun () -> t)
+        (Console_claim.Claim.set_daemon held (Some daemon))
 
 let start ?watch ?(flags = []) ~daemon ~target ~port ~wire_log ~out_file
     ~checkpoint () =

@@ -1,13 +1,13 @@
 (** A command's hold on the console it drives (docs/design/Console-Control.md,
     "The console's claim"): the claim taken for the command's whole life, and
-    the {!Daemon_process.target} its daemons start on. A dry run (a Switch
-    with no controller board) drives no console and takes no claim. *)
+    the {!Daemon_process.target} its daemons start on. A dry run (a Switch with
+    no controller board) drives no console and takes no claim. *)
 
 val key : Console_config.t -> Daemon_process.backend -> string option
 (** The console's claim key: the ID of the configured console with the same
     controller serial port (or mGBA port), else ["serial-<digest>"] for an
-    unconfigured board, ["mgba-<port>"] for an unconfigured mGBA; [None] for
-    a dry run. *)
+    unconfigured board, ["mgba-<port>"] for an unconfigured mGBA; [None] for a
+    dry run. *)
 
 val run_id : string -> string
 (** A run's ID: the label and the local time it started,
@@ -28,8 +28,8 @@ val with_target :
 (** Runs the body on the console's target, holding its claim meanwhile (under
     [root], default {!Console_claim.Claim.default_root}; consoles from
     [consoles], default [consoles.json]) and releasing it after, whatever
-    happens. When another holder has the console, [busy] instead, with who
-    holds it. [Error] when [consoles.json] cannot be read. *)
+    happens. When another holder has the console, [busy] instead, with who holds
+    it. [Error] when [consoles.json] cannot be read. *)
 
 val busy_exit : string -> int
 (** A command's [busy]: prints who holds the console and gives exit code 1. *)
