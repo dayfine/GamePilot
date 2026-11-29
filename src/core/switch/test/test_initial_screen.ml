@@ -110,6 +110,16 @@ let () =
         "error: console is on the Switch user select screen (expected the \
          game; select a user to open the game first); no press; ends on user \
          select";
+      case "read-only: the card's no-signal bars fail fast with no presses"
+        (check_screen read_only S.No_signal)
+        ("error: " ^ No_signal.message
+       ^ "; no press; ends on the no-signal bars");
+      case
+        "resume: the card's no-signal bars fail fast, not taken for another \
+         game (issue #417)"
+        (check_screen resume_fr S.No_signal)
+        ("error: " ^ No_signal.message
+       ^ "; no press; ends on the no-signal bars");
       case "read-only: no frame fails fast" (check_no_frame read_only)
         "error: no frame received from the capture card";
       case "resume: in game verifies via HOME and resumes FireRed"

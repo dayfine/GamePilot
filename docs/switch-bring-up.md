@@ -60,6 +60,14 @@ A full-screen game (Legends Z-A) has no bars. Its registry descriptor says `view
 passes to every daemon as `--viewport native`. By hand, use `gamepilot bring-up --program ID` or
 the daemon's own `--viewport native`. The check then only asks that the frame is not mostly dark.
 
+A capture card with no HDMI signal shows its own colour bars (console A's: eight equal bands,
+white, yellow, cyan, green, magenta, red, blue, black), which are not dark. `gamepilot bring-up`
+resumes the game before the capture check, and that step reads the bars (`Switch.No_signal`): it
+presses nothing and fails with `the capture shows no signal (the card's colour bars): check the
+console is on and awake, docked, and its HDMI cable plugged in`. A program's start check
+(`Switch.Initial_screen`) fails the same way. The daemon's `--capture-check` alone still passes the
+bars: look at `frame.png`.
+
 ## 5. Press and see it
 
 The player in the overworld, the Start menu closed. If the board line says the console does not see

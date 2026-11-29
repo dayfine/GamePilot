@@ -25,6 +25,9 @@ type screen =
   | User_select
   | Black  (** a launch's loading screen: every probe black *)
   | Intro  (** the Game Freak logo *)
+  | No_signal
+      (** the capture card's colour bars with no HDMI signal (console A,
+          2026-11-29) *)
   | Settings  (** System Settings, Data Management, Delete Save Data selected *)
   | Save_list  (** Delete Save Data's list of games *)
   | Page of string
@@ -54,6 +57,7 @@ let screen_name = function
   | User_select -> "user select"
   | Black -> "black"
   | Intro -> "intro"
+  | No_signal -> "the no-signal bars"
   | Settings -> "Data Management"
   | Save_list -> "the save data list"
   | Page key -> key ^ "'s page"
@@ -130,6 +134,7 @@ let probes = function
   | User_select -> capture "user-select"
   | Black -> black_probes
   | Intro -> capture "launch-game-freak-intro"
+  | No_signal -> capture "no-signal-bars"
   | Settings -> settings "data-management-delete-save-data-selected"
   | Save_list -> settings "game-list-za-first"
   | Page key -> page key

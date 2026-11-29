@@ -6,10 +6,12 @@ module S = Scripted_home
 
 (* HOME zooms out of the game; A on FireRed's tile resumes it when it was
    played last (it still runs), or opens the user select when it was not; A
-   there boots it: black, then the intro. Any press wakes a dimmed HOME, and
+   there boots it: black, then the intro (the card's no-signal bars when
+   [signal_lost]). Any press wakes a dimmed HOME, and
    does nothing else. [home_ignored] HOME presses do
    nothing. *)
-let console ?(home_ignored = 0) ?(a_ignored = false) ?(closed = false) () =
+let console ?(home_ignored = 0) ?(a_ignored = false) ?(closed = false)
+    ?(signal_lost = false) () =
   let homes = ref 0 in
   fun t b screen ->
     let show after s = S.show t ~after s in
@@ -29,7 +31,7 @@ let console ?(home_ignored = 0) ?(a_ignored = false) ?(closed = false) () =
         show 800 S.User_select
     | Wire.A, S.User_select ->
         show 300 S.Black;
-        show 4000 S.Intro
+        show 4000 (if signal_lost then S.No_signal else S.Intro)
     | _ -> ()
 
 (* A scrolled row: the [n]th Left (or Right) brings FireRed into view with the
@@ -141,6 +143,20 @@ let () =
       case "resume: already in the game, nothing"
         (resume S.Game (console ()))
         "ok, already in the game; no press; ends on game";
+      case "park: the card's no-signal bars, nothing pressed (issue #417)"
+        (park S.No_signal (console ()))
+        ("error: " ^ No_signal.message
+       ^ "; no press; ends on the no-signal bars");
+      case
+        "resume: the card's no-signal bars are not the game, nothing pressed \
+         (console A, 2026-11-29)"
+        (resume S.No_signal (console ()))
+        ("error: " ^ No_signal.message
+       ^ "; no press; ends on the no-signal bars");
+      case "resume: a launch that ends on the no-signal bars is not the game"
+        (resume S.Home_on_fire_red (console ~signal_lost:true ()))
+        "error: the game did not show after A on HOME; A, A; ends on the \
+         no-signal bars";
       case "resume: A on HOME shows nothing"
         (resume S.Home_fire_red_last (console ~a_ignored:true ()))
         "error: the game did not show after A on HOME; A; ends on HOME \

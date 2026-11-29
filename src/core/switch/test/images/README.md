@@ -19,7 +19,8 @@ In delete-save/, user-select-native (with the same pattern),
 za-page-delete-save-data-for-user (the profile's name and icon) and
 game-list-za-first (the library) are redacted to the delete-save spec's boxes
 (`write_probe_spec.exe delete-save`, '^delete_save\.'). The other captures
-(black, the Game Freak intro, System Settings' menus and dialogs) show no
+(black, the Game Freak intro, System Settings' menus and dialogs, and
+no-signal-bars: console A's card with no HDMI signal, 2026-11-29) show no
 profile and are whole; FireRed's load menu shows the save's in-game name.
 
 Only whole-picture probes (home.picture, start_game.black), the boxes over

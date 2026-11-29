@@ -5,6 +5,7 @@ type screen =
   | Home of { cursor : int option; game_tile : int option }
   | Home_dimmed
   | User_select
+  | No_signal
   | In_game
   | No_frame
 
@@ -24,11 +25,15 @@ let classify m =
   | H.Home { cursor; game_tile } -> Home { cursor; game_tile }
   | H.Home_dimmed -> Home_dimmed
   | H.User_select -> User_select
-  | H.Elsewhere -> if H.black m || Black_screen.shown m then Black else In_game
+  | H.Elsewhere ->
+      if H.black m || Black_screen.shown m then Black
+      else if No_signal.shown m then No_signal
+      else In_game
 
 let probes ~picture tile =
   H.probes ~picture (Option.value tile ~default:no_tile)
   @ Black_screen.probes ~picture
+  @ No_signal.probes ~picture
 
 let read ~picture ?tile () =
   Effects.with_probes (probes ~picture tile) (fun () ->
@@ -41,6 +46,7 @@ let screen_to_string = function
   | Home { cursor; game_tile } -> H.to_string (H.Home { cursor; game_tile })
   | Home_dimmed -> H.to_string H.Home_dimmed
   | User_select -> H.to_string H.User_select
+  | No_signal -> "the capture card's no-signal colour bars"
   | In_game -> "in game (not HOME)"
   | No_frame -> "no frame"
 
@@ -55,6 +61,7 @@ let unexpected_screen = function
       "console is on the Switch user select screen (expected the game; select \
        a user to open the game first)"
   | Black -> "console appears asleep or capture shows a black screen"
+  | No_signal -> No_signal.message
   | No_frame -> "no frame received from the capture card"
   | In_game -> "unexpected in-game screen"
 
@@ -78,7 +85,7 @@ let check ~log ~picture expectation =
   let screen = read ~picture ?tile:(tile_of expectation) () in
   log ("[Screen] " ^ screen_to_string screen);
   match (screen, expectation) with
-  | (Black | No_frame), _ -> Error (unexpected_screen screen)
+  | (Black | No_signal | No_frame), _ -> Error (unexpected_screen screen)
   | In_game, In_game_or_resume (Some tile) -> verify_via_home ~log ~picture tile
   | In_game, _ -> Ok ()
   | (Home _ | Home_dimmed | User_select), In_game_or_home -> Ok ()
