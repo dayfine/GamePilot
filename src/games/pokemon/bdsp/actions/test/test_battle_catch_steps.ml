@@ -165,8 +165,8 @@ let battle_cursor_frame ~t_ms ~row =
         List.map
           (fun side ->
             let id = Printf.sprintf "bdsp_battle_cursor_%d_%s" i side in
-            let fraction = if i = row then 0.16 else 0. in
-            (id, Wire.Color_count { fraction; mean = None }))
+            let share = if i = row then 0.16 else 0. in
+            (id, Wire.Line_shares { rows = [ share ]; columns = [ share ] }))
           [ "l"; "r" ])
     |> List.concat
   in
@@ -351,7 +351,42 @@ let test_heal_pauses_if_target_prompt_absent () =
   assert_eq "no recipient confirmation without prompt" presses
     [ Wire.Down; Wire.Down; Wire.A; Wire.A; Wire.A ]
 
+(* The foe's status as the action menu reads it, with [badge] the colour of
+   the pill box (both pill probes read the same box). *)
+let read_foe_status badge =
+  let menu =
+    menu_frame ~t_ms:100. ~foe_filled:10 ~player_filled:10 ~asleep:false
+  in
+  let probes =
+    ("bdsp_foe_par", cs badge (40., 40., 20.))
+    :: ("bdsp_foe_slp", cs badge (40., 40., 20.))
+    :: List.remove_assoc "bdsp_foe_slp" menu.probes
+  in
+  let frames =
+    [ { menu with probes }; battle_cursor_frame ~t_ms:101. ~row:0 ]
+  in
+  let result, _ =
+    run_scripted frames (fun () ->
+        let steps = Battle_catch_steps.make test_cfg in
+        match steps.next_event () with
+        | Ok (Catch_runner.Action_menu state) -> state.foe_status
+        | _ -> None)
+  in
+  result
+
+let test_reads_either_pill () =
+  assert_eq "yellow pill: paralysed"
+    (read_foe_status (213., 187., 28.))
+    (Some Catch_state.Paralyzed);
+  assert_eq "blue pill: asleep"
+    (read_foe_status (128., 177., 226.))
+    (Some Catch_state.Asleep);
+  assert_eq "white plate: healthy"
+    (read_foe_status (235., 235., 235.))
+    (Some Catch_state.Healthy)
+
 let () =
+  test_reads_either_pill ();
   test_move_opens_fight_when_pokemon_is_highlighted ();
   test_scripted_kyogre_catch ();
   test_timeout_pauses_safely ();

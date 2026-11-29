@@ -10,7 +10,8 @@ val key : Console_config.t -> Daemon_process.backend -> string option
     dry run. *)
 
 val run_id : string -> string
-(** A run's ID: the label and the local time it started,
+(** A run's ID: [$GAMEPILOT_RUN_ID] when set (a detached run, its ID chosen by
+    the command that started it), else the label and the local time,
     ["<label>-YYYYMMDD-HHMMSS"]. *)
 
 val series_label : Run_record.info -> string
@@ -25,11 +26,12 @@ val with_target :
   busy:(string -> 'a) ->
   (Daemon_process.target -> 'a) ->
   ('a, string) result
-(** Runs the body on the console's target, holding its claim meanwhile (under
-    [root], default {!Console_claim.Claim.default_root}; consoles from
-    [consoles], default [consoles.json]) and releasing it after, whatever
-    happens. When another holder has the console, [busy] instead, with who holds
-    it. [Error] when [consoles.json] cannot be read. *)
+(** Runs the body on the console's target, holding its claim meanwhile (its ID
+    and how to stop it printed; under [root], default
+    {!Console_claim.Claim.default_root}; consoles from [consoles], default
+    [consoles.json]) and releasing it after, whatever happens. When another
+    holder has the console, [busy] instead, with who holds it. [Error] when
+    [consoles.json] cannot be read. *)
 
 val busy_exit : string -> int
 (** A command's [busy]: prints who holds the console and gives exit code 1. *)

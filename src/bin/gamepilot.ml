@@ -24,7 +24,9 @@ let usage =
      run)\n" ^ Programs_command.usage ^ Guide_command.usage
   ^ Status_command.usage ^ Ctl_command.usage ^ Runs_command.usage
   ^ Switch_devices.usage ^ Bring_up_command.usage ^ Console_park_command.usage
-  ^ Setup_command.usage ^ Ui_command.usage ^ "  gamepilot --version\n"
+  ^ Console_status_command.usage ^ Console_access_command.usage
+  ^ Stop_command.usage ^ Setup_command.usage ^ Ui_command.usage
+  ^ "  gamepilot --version\n"
 
 let version_string () =
   let ver = if Version.version = "" then "dev" else Version.version in
@@ -59,14 +61,24 @@ let old_command command parsed =
          prerr_endline (Run_args.old_command_notice command args);
          run args))
 
+(* --override, for any command: lets a run or ctl use a console reserved for
+   someone else (Console_access), and passes to detached children. *)
+let args =
+  let all = List.tl (Array.to_list Sys.argv) in
+  if List.mem "--override" all then
+    Unix.putenv Console_claim.Console_access.override_env "1";
+  List.filter (( <> ) "--override") all
+
 let () =
-  match List.tl (Array.to_list Sys.argv) with
+  match args with
   | [ "--version" ] ->
       print_endline (version_string ());
       exit 0
   | "run" :: args when List.mem "--help" args ->
       print_string usage;
       exit 0
+  | "run" :: args when List.mem Run_detach.flag args ->
+      exit_with (Run_detach.main args)
   | "run" :: args -> exit_with (Result.bind (Run_args.parse args) run)
   | (("checkpoints" | "checkpoint") as command) :: args -> (
       match Run_args.of_old_command command args with
@@ -78,7 +90,12 @@ let () =
   | "runs" :: flags -> exit_with (Runs_command.main flags)
   | "switch-devices" :: flags -> exit_with (Switch_devices.main flags)
   | "bring-up" :: flags -> exit_with (Bring_up_command.main flags)
+  | "console" :: "status" :: flags ->
+      exit_with (Console_status_command.main flags)
+  | "console" :: (("off" | "on" | "reserve" | "release") as action) :: flags ->
+      exit_with (Console_access_command.main action flags)
   | "console" :: args -> exit_with (Console_park_command.main args)
+  | "stop" :: flags -> exit_with (Stop_command.main flags)
   | "setup" :: args -> exit_with (Setup_command.main_setup args)
   | "doctor" :: args -> exit_with (Setup_command.main_doctor args)
   | "ui" :: args -> exit_with (Ui_command.main args)

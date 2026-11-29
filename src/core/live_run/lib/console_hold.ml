@@ -29,23 +29,68 @@ let key consoles backend =
 let tm_year_base = 1900
 
 let run_id label =
-  let t = Unix.localtime (Unix.gettimeofday ()) in
-  Printf.sprintf "%s-%04d%02d%02d-%02d%02d%02d" label (t.tm_year + tm_year_base)
-    (t.tm_mon + 1) t.tm_mday t.tm_hour t.tm_min t.tm_sec
+  match Sys.getenv_opt Detach.run_id_env with
+  | Some id when id <> "" -> id
+  | _ ->
+      let t = Unix.localtime (Unix.gettimeofday ()) in
+      Printf.sprintf "%s-%04d%02d%02d-%02d%02d%02d" label
+        (t.tm_year + tm_year_base) (t.tm_mon + 1) t.tm_mday t.tm_hour t.tm_min
+        t.tm_sec
 
 let series_label (info : Run_record.info) =
   match List.assoc_opt "program" info.program with
   | Some name -> name
   | None -> info.from_id ^ ".." ^ info.to_id
 
-let held_body held backend body =
+(* The exit code of a run stopped by a second Ctrl-C (128 + SIGINT). *)
+let interrupted = 130
+
+(* Ctrl-C in the holder's terminal: the first asks the holder to stop, as
+   gamepilot stop does; the second ends the process at once. *)
+let on_ctrl_c held ~owner =
+  Sys.Signal_handle
+    (fun _ ->
+      if Claim.stop_requested held then exit interrupted
+      else (
+        Claim.ask_stop held ~owner:(owner ^ " (Ctrl-C)");
+        prerr_endline "[Console] stopping; Ctrl-C again to end at once"))
+
+(* The claim's stop is checked at every wait of the program's session, and a
+   Stop from the watch page becomes the claim's, so the series ends too. *)
+let held_body held ~owner backend body =
+  let previous = Sys.signal Sys.sigint (on_ctrl_c held ~owner) in
   Fun.protect
-    ~finally:(fun () -> Claim.release held)
-    (fun () -> body (Daemon_process.claimed held backend))
+    ~finally:(fun () ->
+      Sys.set_signal Sys.sigint previous;
+      Claim.release held)
+    (fun () ->
+      Live.with_run_stop
+        ~requested:(fun () -> Claim.stop_requested held)
+        ~request:(fun () -> Claim.ask_stop held ~owner:"the watch page")
+        (fun () -> body (Daemon_process.claimed held backend)))
 
 let busy_exit e =
   print_endline ("[Console] " ^ e);
   1
+
+let announce k kind id =
+  Printf.printf "[Console] %s: %s %s (stop: gamepilot stop %s)\n%!" k
+    (Console_claim.Claim_record.kind_name kind)
+    id id
+
+(* Off and a reservation for someone else refuse the console as a holder
+   does: [busy], with who and why. *)
+let on_console ~root k backend ~kind ~id ~busy body =
+  let owner = Console_claim.Owner.current () in
+  let override = Console_claim.Console_access.override_requested () in
+  match
+    Result.bind (Console_claim.Console_access.admit ~root k ~owner ~override)
+      (fun () -> Claim.take ~root k ~kind ~id ~owner)
+  with
+  | Ok held ->
+      announce k kind id;
+      held_body held ~owner backend body
+  | Error e -> busy e
 
 let with_target ?root ?consoles backend ~kind ~id ~busy body =
   let root = Option.value root ~default:(Claim.default_root ()) in
@@ -54,9 +99,4 @@ let with_target ?root ?consoles backend ~kind ~id ~busy body =
   in
   match place consoles backend with
   | Dry_run frames -> Ok (body (Daemon_process.dry_run frames))
-  | Console k ->
-      let owner = Console_claim.Owner.current () in
-      Ok
-        (match Claim.take ~root k ~kind ~id ~owner with
-        | Ok held -> held_body held backend body
-        | Error e -> busy e)
+  | Console k -> Ok (on_console ~root k backend ~kind ~id ~busy body)

@@ -5,9 +5,10 @@
     ({!Plza_bank_home.Bank_home_game.start_check}), then runs its events. A plan
     with no [start] and no [retries] is one attempt with no reload, so a failed
     bank leaves Pokémon HOME open, unsaved, for a look. Its daemons' keep-awake
-    is left as given: the HOME menu and Pokémon HOME have no camera to nudge.
-    Every plan is checked ({!Plza_bank_home.Bank_home_game.check_plan}) before
-    the console moves. *)
+    is left as given: the HOME menu and Pokémon HOME have no camera to nudge,
+    and the series does not wake its screen with the stick ([wake_screen]
+    false). Every plan is checked ({!Plza_bank_home.Bank_home_game.check_plan})
+    before the console moves. *)
 
 val run_series :
   program:(string * string) list ->

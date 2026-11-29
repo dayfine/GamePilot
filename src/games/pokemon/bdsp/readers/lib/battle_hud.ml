@@ -64,6 +64,37 @@ let sleep_badge : color_target =
     max_rgb_sum = 620.;
   }
 
+(* The Paralysis pill sits where the Sleep pill does, in place of the foe's
+   level (BDSP cross-fades the level and the pill). No console capture of it
+   exists yet. Its colour comes from the badge art (Bulbapedia's
+   ParalysisIC_BDSP.png: a yellow pill, (255, 207, 0) to (255, 187, 0), with
+   a dark bolt and text) taken through console A's capture card as the Sleep
+   pill is: ASLEEP's art fill (134, 196, 255) reads (146, 209, 255) in the
+   2026-11-29 Latios capture, red and green about 8% up, blue clipped.
+   dev/reader_fixtures/bdsp_status_badge.py recolours that real Sleep pill
+   with the Paralysis fill so taken, (255, 221, 0)
+   (test/images/status/foe-par-latios.png); the box reads (213, 187, 28), the
+   shares below.
+
+   Headroom, as share distance (test_status_captures, through the daemon's
+   probe_images, every shift of shift_frame.py): the drawn pill 0.031 or
+   less, the real Sleep pill 0.433 or more, the healthy plate's white 0.316 or
+   more. The art's own deeper yellow, unscaled, would read about 0.09 off.
+   0.15 holds both and stays under half the nearest other.
+   TODO(test): a console capture of a paralysed foe, since the pill here is
+   drawn. *)
+let paralysis_badge : color_target =
+  {
+    id = "bdsp_foe_par";
+    box = sleep_badge.box;
+    r_share = 0.498;
+    g_share = 0.436;
+    b_share = 0.066;
+    max_dist = 0.15;
+    min_rgb_sum = 300.;
+    max_rgb_sum = 620.;
+  }
+
 let fswitch_top_id = "bdsp_fswitch_top"
 let fswitch_bot_id = "bdsp_fswitch_bot"
 let fswitch_left_id = "bdsp_fswitch_l"
@@ -110,24 +141,50 @@ let probes ~picture =
       (fun (id, box) -> color_probe ~picture ~id box)
       fswitch_boxes
   in
-  let sleep =
-    Option.to_list (color_probe ~picture ~id:sleep_badge.id sleep_badge.box)
+  let badges =
+    List.filter_map
+      (fun (t : color_target) -> color_probe ~picture ~id:t.id t.box)
+      [ sleep_badge; paralysis_badge ]
   in
   bar_probes ~picture foe_bar
   @ bar_probes ~picture player_bar
-  @ sleep @ fswitch_probes
+  @ badges @ fswitch_probes
 
 let action_rows = [ 0; 1; 2; 3 ]
 let cursor_top = 0.575
 let cursor_row_height = 0.109
 let cursor_corner_height = 0.022
-let cursor_white_floor = 185
-let cursor_white_ceiling = 255
-let cursor_white_min_share = 0.08
 let cursor_left_x = 0.789
 let cursor_left_width = 0.017
 let cursor_right_x = 0.981
 let cursor_right_width = 0.013
+
+(* The cursor's bracket corners are red to orange L shapes in a white outline,
+   from (255, 74, 55) at the top to (255, 143, 51) at the foot on console A.
+   Counting white told the bracket from the Groudon chamber's red ground but
+   not from a cloudy sky (Ramanas Park, 2026-11-29): white behind an unlit
+   row's corners read Pokémon while the cursor was on Fight. The test counts
+   the bracket's orange: red over blue and over green, and green over blue,
+   which no white, grey or sky passes, and which keeps out the Fight button's
+   red (green about blue) and the Bag button's yellow (red near green).
+
+   Headroom, as a share of a corner box: on the fixtures
+   (test/images/battle/, through the daemon's probe_images, every shift of
+   regen_fixture.sh included) a lit corner reads 0.102 or more, an unlit one
+   0.000. On 185 console A frames with the menu shown (the fixtures, the
+   Latios failure.png and 180 saved frames of earlier battles), counted the same
+   way offline, as captured and shifted: lit 0.092 or more, unlit 0.000. Green
+   over blue is the tight one: at 30 a reddish Pokémon behind row 3 reached
+   0.056 shifted, at 45 lit corners fell to 0.082. The share needed, 0.04, is
+   under half the least lit one. *)
+let bracket_orange : Wire.Line_shares.test =
+  [
+    { weights = (1, 0, -1); op = Greater; value = 150 };
+    { weights = (0, 1, -1); op = Greater; value = 40 };
+    { weights = (1, -1, 0); op = Greater; value = 70 };
+  ]
+
+let cursor_min_share = 0.04
 
 let cursor_sides =
   [
@@ -146,30 +203,28 @@ let cursor_probe ~picture row (side, x, w) =
       h = cursor_corner_height;
     }
   in
-  let min = (cursor_white_floor, cursor_white_floor, cursor_white_floor) in
-  let max =
-    (cursor_white_ceiling, cursor_white_ceiling, cursor_white_ceiling)
-  in
-  Option.map
-    (fun box ->
-      Wire.color_count_probe ~id:(cursor_id row side) ~box ~min ~max
-        ~delivery:Every)
-    (PB.clipped ~picture box)
+  Option.bind (PB.clipped ~picture box) (fun box ->
+      Result.to_option
+        (Wire.line_shares_probe ~id:(cursor_id row side) ~box ~delivery:Every
+           ~test:bracket_orange))
 
 let cursor_probes ~picture =
   List.concat_map
     (fun row -> List.filter_map (cursor_probe ~picture row) cursor_sides)
     action_rows
 
+(* A white [core.color_count@1] result under the same id, as wire logs from
+   before the orange test hold, is no reading. *)
 let has_cursor_corner m row (side, _, _) =
   match Effects.probe m (cursor_id row side) with
-  | Some (Wire.Color_count { fraction; _ }) ->
-      fraction >= cursor_white_min_share
+  | Some (Wire.Line_shares { rows; _ }) when rows <> [] ->
+      List.fold_left ( +. ) 0. rows /. float_of_int (List.length rows)
+      >= cursor_min_share
   | _ -> false
 
 (* NOTE: both corners must be lit. While the menu slides in, the right
-   corners alone read up to 0.137 (row 0) and 0.090 (row 3) on console A,
-   above the share, with the left ones at 0. *)
+   corners show before the left ones (a white count read up to 0.137 on row 0
+   with the left ones at 0). *)
 let action_menu_row m =
   if not (Battle_detector.shown m) then None
   else
@@ -222,6 +277,7 @@ let matches_target_opt m (t : color_target) =
         Some (sqrt ((dr *. dr) +. (dg *. dg) +. (db *. db)) <= t.max_dist)
 
 let foe_asleep m = matches_target_opt m sleep_badge
+let foe_paralyzed m = matches_target_opt m paralysis_badge
 
 let is_white m id =
   match SC.stats m id with Some s -> SC.is_white s | None -> false

@@ -30,6 +30,9 @@ let claimed held backend = { backend; held = Some held }
 let dry_run frames = { backend = Switch { serial = None; frames }; held = None }
 let target_backend t = t.backend
 
+let stop_asked t =
+  Option.fold ~none:false ~some:Console_claim.Claim.stop_requested t.held
+
 (* rw-r--r--: the daemon's output file. *)
 let out_perm = 0o644
 
@@ -142,13 +145,31 @@ let record_daemon ?watch t =
         (fun () -> t)
         (Console_claim.Claim.set_daemon held (Some daemon))
 
-(* A daemon that started but is not usable (no port, or not recorded in the
-   claim) is ended, so it never drives the board with no holder knowing. *)
-let end_unusable pid e =
-  (try Unix.kill pid Sys.sigterm with Unix.Unix_error _ -> ());
-  (try ignore (Unix.waitpid [] pid : int * Unix.process_status)
-   with Unix.Unix_error _ -> ());
-  Error e
+let rec exits_by pid deadline =
+  if exited pid then true
+  else if Unix.gettimeofday () > deadline then false
+  else (
+    Unix.sleepf poll_interval_s;
+    exits_by pid deadline)
+
+(* How long a daemon has after SIGTERM before SIGKILL. *)
+let kill_after_s = 5.
+
+(* SIGTERM, then SIGKILL if it is still running [kill_after_s] later; nothing
+   to a daemon already reaped, whose pid may belong to another process now. *)
+let terminate pid =
+  let signal s = try Unix.kill pid s with Unix.Unix_error _ -> () in
+  if not (exited pid) then (
+    signal Sys.sigterm;
+    if not (exits_by pid (Unix.gettimeofday () +. kill_after_s)) then (
+      signal Sys.sigkill;
+      ignore (exits_by pid (Unix.gettimeofday () +. kill_after_s))))
+
+(* A daemon that started but is not usable (no port, or not in the claim) is
+   ended, so it never drives the board with no holder knowing. *)
+let ended_unusable pid e =
+  terminate pid;
+  e
 
 (* The run folder always: the daemon keeps the run's notes there and, when
    recording, its frames (Watch-Page.md, Past runs). [flags] are the user's
@@ -176,15 +197,33 @@ let start ?watch ?(flags = []) ~daemon ~target ~port ~wire_log ~out_file
            { pid; out_file; port; watch_port = None; claim = target.held }
            (Unix.gettimeofday () +. ready_timeout_s))
         (record_daemon ?watch)
-      |> Result.fold ~ok:Result.ok ~error:(end_unusable pid)
+      |> Result.map_error (ended_unusable pid)
   | exception Unix.Unix_error (e, _, _) ->
       Unix.close out;
       Error (daemon ^ ": " ^ Unix.error_message e)
 
+let shutdown_wait_s = 5.
+
+(* The shutdown method (v1.23) on a connection of its own: the daemon
+   releases every button and ends, on Windows too, where SIGTERM is a hard
+   kill. Its reply is not waited for: the exit is. *)
+let ask_shutdown (t : t) =
+  let line =
+    Wire.string_of_message (Request { id = 1; call = Shutdown }) ^ "\n"
+  in
+  match Unix.socket Unix.PF_INET Unix.SOCK_STREAM 0 with
+  | exception Unix.Unix_error _ -> ()
+  | fd ->
+      (try
+         Unix.connect fd (Unix.ADDR_INET (Unix.inet_addr_loopback, t.port));
+         ignore (Unix.write_substring fd line 0 (String.length line))
+       with Unix.Unix_error _ -> ());
+      Unix.close fd
+
 let stop t =
-  (try Unix.kill t.pid Sys.sigterm with Unix.Unix_error _ -> ());
-  (try ignore (Unix.waitpid [] t.pid : int * Unix.process_status)
-   with Unix.Unix_error _ -> ());
+  ask_shutdown t;
+  if not (exits_by t.pid (Unix.gettimeofday () +. shutdown_wait_s)) then
+    terminate t.pid;
   Option.iter
     (fun held -> ignore (Console_claim.Claim.set_daemon held None))
     t.claim

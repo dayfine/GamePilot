@@ -74,5 +74,17 @@ val request_stop :
     daemon's Stop token lets the caller release the buttons at once. [Error]
     when the console is free or its claim cannot be read. *)
 
+val ask_stop : held -> owner:string -> unit
+(** The holder's own stop request (Ctrl-C in its terminal, the watch page's
+    Stop), recorded as {!request_stop}'s; nothing when one is already asked. *)
+
+val record :
+  root:string -> string -> Claim_record.event -> (unit, string) result
+(** Adds a line to the console's history, making its folder if needed. *)
+
+val record_forced :
+  root:string -> string -> id:string -> owner:string -> (unit, string) result
+(** Records in the console's history that [owner]'s stop killed holder [id]. *)
+
 val history : root:string -> string -> (Claim_record.line list, string) result
 (** The console's history, oldest first. *)

@@ -1,0 +1,28 @@
+{
+  "backend-from-board-output": {
+    "backend": "switch",
+    "started_ms": 1795500000005
+  },
+  "backend-from-mgba-output": {
+    "backend": "mgba",
+    "started_ms": 1795500000006
+  },
+  "backend-unknown": {
+    "backend": "",
+    "started_ms": 1795500000007
+  },
+  "clock-zero-and-wire": {
+    "backend": "switch",
+    "started_ms": 1795500000000,
+    "ended_ms": 1795500065000
+  },
+  "wire-at-zero": {
+    "backend": "mgba",
+    "started_ms": 1795500000000
+  },
+  "wire-cut-mid-line": {
+    "backend": "switch",
+    "started_ms": 1795500000000,
+    "ended_ms": 1795500004200
+  }
+}

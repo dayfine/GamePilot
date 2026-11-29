@@ -22,7 +22,7 @@ type limits = {
   max_turns : int;
   pocket_bound : int;
   max_row : int;
-  default_sleep_move : int;
+  default_status_move : int;
   default_fs_move : int;
   default_wall_slot : int;
 }
@@ -41,7 +41,7 @@ let lim =
     max_turns = 200;
     pocket_bound = 5;
     max_row = 20;
-    default_sleep_move = 3;
+    default_status_move = 3;
     default_fs_move = 2;
     default_wall_slot = 6;
   }
@@ -82,8 +82,8 @@ let ( let* ) = Result.bind
 
 type raw_slots = {
   lead_slot : int;
-  sleep_slot : int;
-  sleep_move : int;
+  status_slot : int;
+  status_move : int;
   false_swipe_slot : int;
   false_swipe_move : int;
   setup_slot : int;
@@ -106,8 +106,8 @@ let parse_slots opts =
   let* lead_slot =
     int_opt ~key:"lead_slot" ~default:1 ~min:1 ~max:lim.max_slot opts
   in
-  let* sleep_slot = slot_opt "sleep_slot" 1 in
-  let* sleep_move = move_opt "sleep_move" lim.default_sleep_move in
+  let* status_slot = slot_opt "status_slot" 1 in
+  let* status_move = move_opt "status_move" lim.default_status_move in
   let* false_swipe_slot = slot_opt "false_swipe_slot" 1 in
   let* false_swipe_move = move_opt "false_swipe_move" lim.default_fs_move in
   let* setup_slot = slot_opt "setup_slot" 0 in
@@ -128,8 +128,8 @@ let parse_slots opts =
   Ok
     {
       lead_slot;
-      sleep_slot;
-      sleep_move;
+      status_slot;
+      status_move;
       false_swipe_slot;
       false_swipe_move;
       setup_slot;
@@ -161,10 +161,14 @@ let parse_bag opts =
   Ok { BCS.ball_pocket_steps; ball_row; heal_pocket_steps; heal_row }
 
 let make_status_setter s =
-  if s.sleep_slot = 0 then None
+  if s.status_slot = 0 then None
   else
     Some
-      { CS.slot = s.sleep_slot; move_slot = s.sleep_move; hp_floor = status_hp }
+      {
+        CS.slot = s.status_slot;
+        move_slot = s.status_move;
+        hp_floor = status_hp;
+      }
 
 let make_setup s =
   if s.setup_slot = 0 then None
@@ -174,7 +178,7 @@ let make_setup s =
         CS.slot = s.setup_slot;
         move_slot = s.setup_move;
         uses = s.setup_uses;
-        require_status = s.sleep_slot > 0;
+        require_status = s.status_slot > 0;
       }
 
 let make_heavy_chipper s =
@@ -187,7 +191,7 @@ let make_heavy_chipper s =
         move_slot = s.chipper_move;
         hp_floor = chipper_hp;
         foe_hp_floor;
-        require_status = s.sleep_slot > 0;
+        require_status = s.status_slot > 0;
       }
 
 let make_false_swiper s =
@@ -197,7 +201,7 @@ let make_false_swiper s =
       {
         CS.slot = s.false_swipe_slot;
         move_slot = s.false_swipe_move;
-        require_status = s.sleep_slot > 0;
+        require_status = s.status_slot > 0;
         hp_floor = swiper_hp;
       }
 
@@ -213,7 +217,7 @@ let build_policy ~ball_name ~fallback_ball ~max_balls ~max_turns s : CS.policy =
   let all_slots = List.init lim.max_slot (fun i -> i + 1) in
   let send_in_order =
     dedup_slots
-      ([ s.wall_slot; s.sleep_slot; s.false_swipe_slot; s.chipper_slot ]
+      ([ s.wall_slot; s.status_slot; s.false_swipe_slot; s.chipper_slot ]
       @ all_slots)
   in
   {
@@ -227,7 +231,7 @@ let build_policy ~ball_name ~fallback_ball ~max_balls ~max_turns s : CS.policy =
     max_balls;
     foe_hp_target = foe_target;
     foe_hp_rechip = foe_rechip;
-    reapply_status = s.sleep_slot > 0;
+    reapply_status = s.status_slot > 0;
     max_turns;
     send_in_order;
   }
@@ -260,6 +264,7 @@ let of_run_options opts =
     Option.value ~default:"luxury" (Run_options.find opts "ball")
   in
   let* ball_name = ball_display_name ball_key in
+
   let* fallback_ball, fallback_ball_steps = parse_fallback opts in
   let* max_balls =
     int_opt ~key:"max_balls" ~default:lim.default_max_balls ~min:1

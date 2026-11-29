@@ -455,6 +455,43 @@ void check_journal_run_json() {
         "\"daemon\",\"run\":\"r\",\"started_ms\":1795500000000}");
 }
 
+// The shared golden run folders (protocol/run_folders): each folder's
+// backend, start and end as facts.json says, the facts
+// gamepilot runs --backfill reads too (src/core/run_record's Folder_facts,
+// checked against the same file), so neither side changes alone.
+void check_shared_facts() {
+  const std::string root = GAMEPILOT_RUN_FOLDERS_DIR;
+  std::string text;
+  CHECK(pa::file_to_string(root + "/facts.json", text));
+  const pa::JsonValue facts = pa::parse_json(text);
+  const pa::JsonObject* cases = facts.to_object();
+  CHECK(cases != nullptr && cases->begin() != cases->end());
+  if (cases == nullptr) {
+    return;
+  }
+  for (auto it = cases->begin(); it != cases->end(); ++it) {
+    const pa::JsonObject* expect = it->second.to_object();
+    CHECK(expect != nullptr);
+    if (expect == nullptr) {
+      continue;
+    }
+    const RunRow row = read_run(root, it->first, {});
+    const bool same =
+        row.backend == expect->get_string_default("backend", "?") &&
+        row.started_ms == expect->get_integer_default("started_ms", -1) &&
+        row.ended_ms == expect->get_integer_default("ended_ms", 0);
+    if (!same) {
+      std::fprintf(stderr,
+                   "run_folders/%s: backend %s, started_ms %lld, ended_ms "
+                   "%lld\n",
+                   it->first.c_str(), row.backend.c_str(),
+                   static_cast<long long>(row.started_ms),
+                   static_cast<long long>(row.ended_ms));
+    }
+    CHECK(same);
+  }
+}
+
 }  // namespace
 
 int main() {
@@ -463,6 +500,7 @@ int main() {
   check_results();
   check_read_run();
   check_fallbacks();
+  check_shared_facts();
   check_probe_timeline();
   check_packed_timeline_of_the_program();
   check_current_step();

@@ -21,6 +21,12 @@ type event =
   | Taken of holder
   | Released of holder
   | Stop_asked of { id : string; owner : string }
+  | Forced of { id : string; owner : string }
+  | Turned_off of { owner : string; note : string }
+  | Turned_on of { owner : string }
+  | Reserved of { for_owner : string; owner : string; note : string }
+  | Reservation_ended of { owner : string }
+  | Overridden of { owner : string; for_owner : string }
 
 type line = { t_ms : int; event : event }
 
@@ -105,17 +111,42 @@ let holder_of_json json =
   in
   Ok { kind; id; owner; pid; since_ms; daemon }
 
+let by_owner name ~id ~owner =
+  [ ("event", `String name); ("id", `String id); ("owner", `String owner) ]
+
+let access name ~owner rest =
+  ("event", `String name) :: ("owner", `String owner) :: rest
+
 let event_fields = function
   | Taken h -> [ ("event", `String "taken"); ("holder", holder_json h) ]
   | Released h -> [ ("event", `String "released"); ("holder", holder_json h) ]
-  | Stop_asked { id; owner } ->
-      [
-        ("event", `String "stop_asked");
-        ("id", `String id);
-        ("owner", `String owner);
-      ]
+  | Stop_asked { id; owner } -> by_owner "stop_asked" ~id ~owner
+  | Forced { id; owner } -> by_owner "forced" ~id ~owner
+  | Turned_off { owner; note } -> access "off" ~owner [ ("note", `String note) ]
+  | Turned_on { owner } -> access "on" ~owner []
+  | Reserved { for_owner; owner; note } ->
+      access "reserved" ~owner
+        [ ("for", `String for_owner); ("note", `String note) ]
+  | Reservation_ended { owner } -> access "reservation_ended" ~owner []
+  | Overridden { owner; for_owner } ->
+      access "overridden" ~owner [ ("for", `String for_owner) ]
 
 let line_json l = `Assoc (("t_ms", `Int l.t_ms) :: event_fields l.event)
+
+(* Off, on and the reservation's events, all done by an owner. *)
+let access_of_fields f name =
+  let* owner = string_field f "owner" in
+  let text key = string_field f key in
+  match name with
+  | "off" -> Result.map (fun note -> Turned_off { owner; note }) (text "note")
+  | "on" -> Ok (Turned_on { owner })
+  | "reserved" ->
+      let* for_owner = text "for" in
+      let* note = text "note" in
+      Ok (Reserved { for_owner; owner; note })
+  | "reservation_ended" -> Ok (Reservation_ended { owner })
+  | _ ->
+      Result.map (fun for_owner -> Overridden { owner; for_owner }) (text "for")
 
 let event_of_fields f = function
   | "taken" ->
@@ -126,10 +157,14 @@ let event_of_fields f = function
       Result.map
         (fun h -> Released h)
         (Result.bind (field f "holder") holder_of_json)
-  | "stop_asked" ->
+  | ("stop_asked" | "forced") as name ->
       let* id = string_field f "id" in
       let* owner = string_field f "owner" in
-      Ok (Stop_asked { id; owner })
+      Ok
+        (if name = "forced" then Forced { id; owner }
+         else Stop_asked { id; owner })
+  | ("off" | "on" | "reserved" | "reservation_ended" | "overridden") as name ->
+      access_of_fields f name
   | other -> Error ("unknown history event " ^ other)
 
 let line_of_json json =
@@ -138,3 +173,18 @@ let line_of_json json =
   let* name = string_field f "event" in
   let* event = event_of_fields f name in
   Ok { t_ms; event }
+
+let describe = function
+  | Taken h ->
+      Printf.sprintf "taken by %s %s (%s)" (kind_name h.kind) h.id h.owner
+  | Released h -> Printf.sprintf "released by %s %s" (kind_name h.kind) h.id
+  | Stop_asked { id; owner } -> Printf.sprintf "stop of %s asked by %s" id owner
+  | Forced { id; owner } -> Printf.sprintf "%s forced by %s's stop" id owner
+  | Turned_off { owner; note } ->
+      Printf.sprintf "turned off by %s: %s" owner note
+  | Turned_on { owner } -> "turned on by " ^ owner
+  | Reserved { for_owner; owner; note } ->
+      Printf.sprintf "reserved for %s by %s: %s" for_owner owner note
+  | Reservation_ended { owner } -> "reservation ended by " ^ owner
+  | Overridden { owner; for_owner } ->
+      Printf.sprintf "used by %s despite the reservation for %s" owner for_owner

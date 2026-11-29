@@ -13,9 +13,19 @@ let default_player_eye_box : Wire.box =
   { x = 0.493; y = 0.672; w = 0.030; h = 0.044 }
 
 (* Console A chamber measurements. Kyogre's view needs a 25-pixel shift at
-   1080p. Groudon matched with the original box. *)
+   1080p. Groudon matched with the original box. The Soul Slate's chamber
+   (Latios, Latias) frames the player smaller and higher: the eye sits near
+   y 0.55, 144 pixels above the pedestal box at 1080p (2026-11-29). *)
 let kyogre_eye_y_offset = 0.023
-let chamber_eye_y_offsets = [ ("groudon", 0.); ("kyogre", kyogre_eye_y_offset) ]
+let soul_chamber_eye_y_offset = -0.133
+
+let chamber_eye_y_offsets =
+  [
+    ("groudon", 0.);
+    ("kyogre", kyogre_eye_y_offset);
+    ("latios", soul_chamber_eye_y_offset);
+    ("latias", soul_chamber_eye_y_offset);
+  ]
 
 let chamber_eye_box (box : Wire.box) (target : Bdsp_rng.Static_targets.t) =
   match List.assoc_opt target.id chamber_eye_y_offsets with
@@ -58,17 +68,6 @@ let fallback_home_tile : Switch.Home_screen.tile_color =
   { min = (0, 0, 0); max = (rgb_max, rgb_max, rgb_max) }
 
 let log_line msg = Effects.show_log msg
-
-let publish_counters ~attempt ~max_attempts ~phase =
-  Effects.show_counters
-    [
-      {
-        Wire.Watch.label = "Attempt";
-        value = Printf.sprintf "%d/%d" attempt max_attempts;
-      };
-      { Wire.Watch.label = "Phase"; value = phase };
-    ]
-
 let submit_presses cmds = ignore (Effects.submit cmds : Wire.batch_done)
 
 let dismiss_dialog () =
@@ -180,9 +179,10 @@ let detect_shiny ~picture ~frame_dir () =
   capture_post_intro_frames ~picture ~frame_dir ();
   reading
 
-let trigger_encounter ~picture ~chamber_eye_target cfg
+let trigger_encounter ~picture ~chamber_eye_target ~on_phase cfg
     (anchor : Bdsp_blink_rng.In_chamber_reidentifier.anchor) =
-  Trigger_wait.run ~picture ~log:log_line ~prepare_for_trigger
+  Trigger_wait.run ~picture ~log:log_line ~wall_now_ms:Run_record.now_ms
+    ~on_phase ~prepare_for_trigger
     ~reidentify_with_bounds:
       (reidentify_with_bounds ~picture ~target:chamber_eye_target
          ~base_state:anchor.base_state)
@@ -192,7 +192,7 @@ let live_game_steps ~picture ~frame_dir ~pedestal_eye_target ~chamber_eye_target
     : WF.game_steps =
   {
     log = log_line;
-    update_counters = publish_counters;
+    show_counters = Watch_report.counters;
     freeze_player;
     recover_pedestal_seed =
       recover_pedestal_seed ~picture ~target:pedestal_eye_target;

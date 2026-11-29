@@ -95,25 +95,13 @@ let ensure_probes cfg tr =
         : string list);
     tr.subscribed <- true)
 
-let saw_sleep m = Hud.foe_asleep m = Some true
-
-let sample_foe_asleep cfg first_m =
-  match Hud.foe_asleep first_m with
-  | Some true -> Some CS.Asleep
-  | None -> None
-  | Some false when cfg.timing.status_cycle_ms <= 0 -> Some CS.Healthy
-  | Some false -> (
-      match Effects.await ~timeout_ms:cfg.timing.status_cycle_ms saw_sleep with
-      | Effects.Holds _ -> Some CS.Asleep
-      | Effects.Timeout -> Some CS.Healthy)
-
 let read_action_state cfg tr m : CS.t =
   {
     turn = tr.turns;
     active_slot = Cursor.active_slot tr.cursor;
     active_hp_ratio = Hud.player_hp_ratio m;
     foe_hp_ratio = Hud.foe_hp_ratio m;
-    foe_status = sample_foe_asleep cfg m;
+    foe_status = Battle_foe_status.sample ~cycle_ms:cfg.timing.status_cycle_ms m;
     balls_thrown = tr.balls_thrown;
     fainted = [];
     setup_uses_done = 0;

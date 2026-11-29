@@ -19,10 +19,14 @@ let slice (steps : Walk.game_steps) =
 
 type ended = Prompt | Day_night | Out_of_time
 
-(* Slices until the A prompt shows, the party bar has been gone [gone_ms] (a
-   day/night change), or [timeout_ms] of slices have run. [gone_since]: the
-   first read of the bar's absence in a row. *)
-let rec run_slices steps ~timeout_ms ~ran ~gone_since =
+(* Slices until the A prompt shows on two slices in a row, the party bar has
+   been gone [gone_ms] (a day/night change), or [timeout_ms] of slices have
+   run. [gone_since]: the first read of the bar's absence in a row.
+   [prompt_before]: the last slice's read showed the prompt. A prompt on one
+   slice alone can be a person passed on the way (Taunie's "(A) Talk" beside
+   Wild Zone 1's gate): the run goes on past them, while the gate holds the
+   player at its own prompt. *)
+let rec run_slices steps ~timeout_ms ~ran ~gone_since ~prompt_before =
   if ran >= timeout_ms then Ok Out_of_time
   else
     let* () = slice steps in
@@ -32,17 +36,21 @@ let rec run_slices steps ~timeout_ms ~ran ~gone_since =
       else Some (Option.value gone_since ~default:look.at_ms)
     in
     match gone_since with
-    | _ when look.interact_prompt -> Ok Prompt
+    | _ when look.interact_prompt && prompt_before -> Ok Prompt
     | Some since when look.at_ms -. since >= float_of_int gone_ms ->
         Ok Day_night
-    | _ -> run_slices steps ~timeout_ms ~ran:(ran + slice_ms) ~gone_since
+    | _ ->
+        run_slices steps ~timeout_ms ~ran:(ran + slice_ms) ~gone_since
+          ~prompt_before:look.interact_prompt
 
 let not_reached timeout_ms =
   Failure.cause "gate_not_reached"
     (Printf.sprintf "no gate A prompt in %d ms of running" timeout_ms)
 
 let rec attempt steps ~timeout_ms n =
-  let* ended = run_slices steps ~timeout_ms ~ran:0 ~gone_since:None in
+  let* ended =
+    run_slices steps ~timeout_ms ~ran:0 ~gone_since:None ~prompt_before:false
+  in
   match ended with
   | Prompt ->
       steps.Walk.log "[PLZA] run_to_gate: the gate's A prompt: reached the gate";
