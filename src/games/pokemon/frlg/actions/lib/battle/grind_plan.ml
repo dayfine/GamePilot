@@ -160,7 +160,7 @@ let level_up_policy t =
   let rule : B.Level_up_policy.move_rule =
     { learn = t.goal.learn_move; replacing = Slot t.goal.learn_slot }
   in
-  B.Level_up_policy.for_everyone { rules = [ rule ]; evolve = false }
+  B.Level_up_policy.for_everyone { rules = [ rule ]; evolve = false; keep = [] }
 
 let battle_script t =
   let opening =

@@ -46,6 +46,19 @@ let decoding =
          {|{"target_slot": 1, "evolve": false,
             "learn": [{"move": "spore", "replacing": "spore"}]}|})
       "bad_args: use_rare_candy: learn[0].replacing is the move itself, spore";
+    case "kept moves"
+      (decode_use
+         {|{"species": "parasect", "evolve": false,
+            "keep_moves": ["spore", "stun-spore"],
+            "learn": [{"move": "slash", "replacing": "poison-powder"}]}|})
+      "parasect, learn slash over poison-powder, no evolution, keeping spore, \
+       stun-spore";
+    case "a rule over a kept move"
+      (decode_use
+         {|{"species": "parasect", "evolve": false,
+            "keep_moves": ["spore", "stun-spore"],
+            "learn": [{"move": "slash", "replacing": "spore"}]}|})
+      "bad_args: use_rare_candy: learn[0].replacing is spore, a kept move";
     case "the Haunter goal" (decode_goal haunter_goal)
       "gastly, learn mean-look over lick, evolve to Lv 64 (at most 99 \
        candies), then a haunter, knowing hypnosis, mean-look";

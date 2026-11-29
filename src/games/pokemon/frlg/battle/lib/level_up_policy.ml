@@ -1,6 +1,6 @@
 type replacing = Named of string | Slot of int
 type move_rule = { learn : string; replacing : replacing }
-type policy = { rules : move_rule list; evolve : bool }
+type policy = { rules : move_rule list; evolve : bool; keep : string list }
 
 type t = {
   by_slot : (int * policy) list;
@@ -9,7 +9,11 @@ type t = {
 }
 
 let for_everyone policy = { by_slot = []; by_species = []; default = policy }
-let decline_all = { rules = []; evolve = false }
+let decline_all = { rules = []; evolve = false; keep = [] }
+
+let kept policy = function
+  | Some move -> List.mem move policy.keep
+  | None -> policy.keep <> []
 
 let for_member t ~slot ~species =
   match List.assoc_opt slot t.by_slot with
