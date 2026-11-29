@@ -394,28 +394,6 @@ let test_watch_counters_and_countdown () =
       [ None; None; None; Some ("1:00", Some until_ms); None; None; None; None ]
     ~actual:(List.map countdown_of updates)
 
-let test_chamber_eye_boxes () =
-  let pedestal = Static_rng.default_player_eye_box in
-  let chamber id =
-    Static_rng.chamber_eye_box pedestal
-      (Option.get (Bdsp_rng.Static_targets.find id))
-  in
-  check_eq "Groudon retains its measured search box" ~expected:pedestal
-    ~actual:(chamber "groudon");
-  check_eq "Kyogre shifts the search box down 25 pixels at 1080p"
-    ~expected:{ pedestal with y = pedestal.y +. 0.023 }
-    ~actual:(chamber "kyogre");
-  check_eq "the Soul Slate chamber moves the search box up 144 pixels"
-    ~expected:{ pedestal with y = pedestal.y -. 0.133 }
-    ~actual:(chamber "latias");
-  check_eq "Latios shares the Soul Slate chamber"
-    ~expected:{ pedestal with y = pedestal.y -. 0.133 }
-    ~actual:(chamber "latios");
-  check_eq "unmeasured targets use the default search box" ~expected:pedestal
-    ~actual:(chamber "rayquaza");
-  check_eq "standing encounters use the default search box" ~expected:pedestal
-    ~actual:(chamber "dialga")
-
 (* No eye template, at the pedestal or in the chamber: the hunt stops at once,
    with no soft reset and no seed search or trigger after it. *)
 let test_eye_cut_failure_stops place =
@@ -454,7 +432,6 @@ let test_eye_cut_failure_stops place =
 let () =
   test_eye_cut_failure_stops WF.Pedestal;
   test_eye_cut_failure_stops WF.Chamber;
-  test_chamber_eye_boxes ();
   test_shiny_hit_attempt_one ();
   test_standing_at_encounter_skips_chamber ();
   test_retry_then_shiny_attempt_two ();

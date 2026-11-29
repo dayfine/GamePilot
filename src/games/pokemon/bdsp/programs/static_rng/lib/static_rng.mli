@@ -23,22 +23,12 @@ type templates = {
   chamber_eye_png : string option;
       (** Raw PNG bytes of a hand-cut open eye inside the Mystery Space; [None]
           cuts one there at run time. *)
-  player_eye_box : Wire.box;
-      (** Normalized ROI around the player's eye at the pedestal. The chamber
-          probe applies a measured offset for the encounter when available. A
-          cut template searches its own box around where it was cut. *)
   frame_dir : string option;
       (** Optional directory for saving 30 s of post-intro battle frames. *)
 }
-(** Hand-cut eye templates, if any, and the eye ROI supplied by the CLI runner.
-*)
-
-val default_player_eye_box : Wire.box
-(** Default normalized player eye ROI at the Ramanas Park pedestal. *)
-
-val chamber_eye_box : Wire.box -> Bdsp_rng.Static_targets.t -> Wire.box
-(** Chamber search region for the target, relative to the supplied pedestal box.
-    Targets without a measured offset use the supplied box. *)
+(** Hand-cut eye templates, if any, supplied by the CLI runner; either way the
+    eye is looked for in one box, the same in every room
+    ({!Eye_template_capture.capture_box}). *)
 
 val run :
   picture:Wire.box ->
