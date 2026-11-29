@@ -9,14 +9,17 @@ type plan = {
   pace : Grid_geometry.Direction.t;
 }
 
-let decode =
-  Action_args.decode ~action:"prepare_berry_pp" (fun ~where args ->
-      {
-        species = J.string ~where "species" args;
-        move = J.string ~where "move" args;
-        backup_move = J.string ~where "backup_move" args;
-        pace = Grid_maps.Grid_field.direction ~where "pace" args;
-      })
+(* The fields are read last first, the order in which the decoder that raised
+   read them, so args with two bad fields report the same one. *)
+let read_plan ~where args =
+  let ( let* ) = J.( let* ) and ( let+ ) = J.( let+ ) in
+  let* pace = Grid_maps.Grid_field.direction ~where "pace" args in
+  let* backup_move = J.string ~where "backup_move" args in
+  let* move = J.string ~where "move" args in
+  let+ species = J.string ~where "species" args in
+  { species; move; backup_move; pace }
+
+let decode = Action_args.decode ~action:"prepare_berry_pp" read_plan
 
 let apply_options options (plan : plan) =
   let species =

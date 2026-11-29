@@ -202,20 +202,32 @@ let item_name slug =
   in
   Bag_items.display_name names slug
 
+let ( let* ) = Json_field.( let* )
+let ( let+ ) = Json_field.( let+ )
+
 let display_name ~where slug =
   match item_name slug with
-  | Some n -> n
-  | None -> Json_field.fail "%s: no item named %s" where slug
+  | Some n -> Ok n
+  | None -> Json_field.error "%s: no item named %s" where slug
 
+let item_name_arg ~where args =
+  let* slug = Json_field.string ~where "item" args in
+  display_name ~where slug
+
+(* The count is read before the item, as the pair that raised read them. *)
 let check_args ~where args =
-  ( display_name ~where (Json_field.string ~where "item" args),
+  let* count =
     if Json_field.has "count" args then
-      Some (Json_field.int ~where "count" args)
-    else None )
+      Result.map Option.some (Json_field.int ~where "count" args)
+    else Ok None
+  in
+  let+ name = item_name_arg ~where args in
+  (name, count)
 
 let withdraw_args ~where args =
-  ( display_name ~where (Json_field.string ~where "item" args),
-    Json_field.int ~where "count" args )
+  let* count = Json_field.int ~where "count" args in
+  let+ name = item_name_arg ~where args in
+  (name, count)
 
 let run_with ~action read perform (_ : Pokemon_engine.Plan.event) args =
   Result.bind (Action_args.decode ~action read args) (fun v ->

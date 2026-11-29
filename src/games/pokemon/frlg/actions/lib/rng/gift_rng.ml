@@ -40,51 +40,63 @@ let nav_slot_ms = 400
 let prize_confirm_release_ms = 2800
 let nickname_mash_ms = 2000
 let ( let* ) = Result.bind
+let ( let+ ) = J.( let+ )
 
 let parse_prize_row_string ~where s =
   match int_of_string_opt (String.trim s) with
-  | Some n -> n
+  | Some n -> Ok n
   | None ->
-      J.fail "%sprize_row is %S, not a prize row (0-%d)" where s
+      J.error "%sprize_row is %S, not a prize row (0-%d)" where s
         (Game_corner.prize_slots - 1)
 
 let raw_prize_row ~where args =
   match J.find "prize_row" args with
-  | Some (`Int n) -> n
+  | Some (`Int n) -> Ok n
   | Some (`String s) -> parse_prize_row_string ~where s
-  | Some _ -> J.fail "%sprize_row is not an integer or string" where
-  | None -> J.fail "%smissing prize_row" where
+  | Some _ -> J.error "%sprize_row is not an integer or string" where
+  | None -> J.error "%smissing prize_row" where
 
 let prize_row ~where args =
-  let raw = raw_prize_row ~where args in
+  let* raw = raw_prize_row ~where args in
   if raw < 0 || raw >= Game_corner.prize_slots then
-    J.fail "%sprize_row is %d, not 0..%d" where raw (Game_corner.prize_slots - 1)
-  else raw
+    J.error "%sprize_row is %d, not 0..%d" where raw
+      (Game_corner.prize_slots - 1)
+  else Ok raw
 
+(* The record's fields are read last field first, the order in which the
+   decoder that raised read them, so args with two bad fields report the same
+   one. *)
 let read ~options ~(fallback : Wild_rng_plan.trainer_ids) ~default_frame_model
     ~where args =
   let module W = Wild_rng_plan in
-  let min_advance, max_advance = W.advances ~where args in
-  let model = W.frame_model ~default:default_frame_model ~where args in
+  let* min_advance, max_advance = W.advances ~where args in
+  let* model = W.frame_model ~default:default_frame_model ~where args in
+  let* attempts = W.resolved_attempts ~where ~options args in
+  let* ingame_offset =
+    W.opt_int ~where ~default:0 ~low:(-W.max_ingame_offset)
+      ~high:W.max_ingame_offset "ingame_offset" args
+  in
+  let* seed_shift =
+    W.opt_int ~where ~default:0 ~low:0 ~high:W.max_id "seed_shift" args
+  in
+  let* seeds = J.string_opt ~where "seeds" args in
+  let* sid = W.resolved_id ~where ~options ~fallback:fallback.sid "sid" args in
+  let* tid = W.resolved_id ~where ~options ~fallback:fallback.tid "tid" args in
+  let* prize_row = prize_row ~where args in
+  let+ species = J.string ~where "species" args in
   {
-    species = J.string ~where "species" args;
-    prize_row = prize_row ~where args;
-    tid = W.resolved_id ~where ~options ~fallback:fallback.tid "tid" args;
-    sid = W.resolved_id ~where ~options ~fallback:fallback.sid "sid" args;
-    seeds =
-      Option.value
-        ~default:(W.default_seeds_for_model model)
-        (J.string_opt ~where "seeds" args);
+    species;
+    prize_row;
+    tid;
+    sid;
+    seeds = Option.value ~default:(W.default_seeds_for_model model) seeds;
     boot_offset_ms = 0;
-    seed_shift =
-      W.opt_int ~where ~default:0 ~low:0 ~high:W.max_id "seed_shift" args;
-    ingame_offset =
-      W.opt_int ~where ~default:0 ~low:(-W.max_ingame_offset)
-        ~high:W.max_ingame_offset "ingame_offset" args;
+    seed_shift;
+    ingame_offset;
     frame_model = model;
     min_advance;
     max_advance;
-    attempts = W.resolved_attempts ~where ~options args;
+    attempts;
   }
 
 let decode ?(options = Run_options.none)

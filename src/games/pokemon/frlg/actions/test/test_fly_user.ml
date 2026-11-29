@@ -15,7 +15,8 @@ let user party () =
 
 let decode json () =
   match
-    Fly_args.decode (Json_field.as_object "" (Yojson.Safe.from_string json))
+    Fly_args.decode
+      (Result.get_ok (Json_field.as_object "" (Yojson.Safe.from_string json)))
   with
   | Ok { user = None; town } -> town.name ^ ", the first member that knows Fly"
   | Ok { user = Some { slot; menu_row }; town } ->

@@ -3,12 +3,12 @@ open Plan_fields
 
 let format = "gamepilot-checkpoint/1"
 let old_format = "pokesim-authored-checkpoint/1"
+let ( let* ) = F.( let* )
+let ( let+ ) = F.( let+ )
 
-(* A game's decoder's [Error], raised as the engine's readers raise. *)
-let ok_or_fail = function
-  | Ok value -> value
-  | Error message -> F.fail "%s" message
-
+(* Each record's fields are read last field first, the order in which the
+   decoder that raised read them, so a plan with two bad fields reports the
+   same one. *)
 module Make
     (T : Engine_rules.GAME_RULES)
     (C : Plan_format.PLAN_FORMAT with module T = T) =
@@ -18,13 +18,15 @@ struct
   let format = format
 
   let pose path value =
-    ok_or_fail (C.pose_of_plan ~where:(path ^ ".") (F.as_object path value))
+    let* fields = F.as_object path value in
+    C.pose_of_plan ~where:(path ^ ".") fields
 
   let start path value =
-    ok_or_fail (C.start_of_plan ~where:(path ^ ".") (F.as_object path value))
+    let* fields = F.as_object path value in
+    C.start_of_plan ~where:(path ^ ".") fields
 
   let list_of ~where key args read =
-    required ~where key args;
+    let* () = required ~where key args in
     F.records ~where key args read
 
   (* The engine's built-in actions are still the plan's own kinds, read by their
@@ -35,159 +37,199 @@ struct
     | Scene -> Scene
     | Save -> Save
 
-  let builtin_kind read ~where args = builtin (ok_or_fail (read ~where args))
-  let game_kind read ~where args = Plan.Game (ok_or_fail (read ~where args))
+  let builtin_kind read ~where args = Result.map builtin (read ~where args)
 
-  let kind ~where obj way : Plan.kind =
-    let name = F.string ~where "kind" obj in
-    let args = Option.value ~default:[] (F.object_opt ~where "args" obj) in
+  let game_kind read ~where args =
+    Result.map (fun action -> Plan.Game action) (read ~where args)
+
+  let kind ~where obj way : (Plan.kind, string) result =
+    let* name = F.string ~where "kind" obj in
+    let* args = F.object_opt ~where "args" obj in
+    let args = Option.value ~default:[] args in
     let args_where = where ^ "args." in
     match (name, Builtin_action_decode.of_plan name, C.action_of_plan name) with
     | "game_action", _, _ when way = None ->
-        F.fail "%saction is missing: a game_action names its action." where
-    | "game_action", _, _ -> Plan.Named_action args
+        F.error "%saction is missing: a game_action names its action." where
+    | "game_action", _, _ -> Ok (Plan.Named_action args)
     | _, Some read, _ -> builtin_kind read ~where:args_where args
     | _, None, Some read -> game_kind read ~where:args_where args
     | _, None, None ->
-        F.fail "%skind \"%s\" is not a built-in event kind." where name
+        F.error "%skind \"%s\" is not a built-in event kind." where name
 
-  let event ~where obj : Plan.event =
-    known_fields_only ~where
-      [
-        "id";
-        "kind";
-        "why";
-        "action";
-        "args";
-        "skip_if";
-        "declared_after";
-        "once_per_save";
-      ]
-      obj;
-    let id = F.string ~where "id" obj in
-    if id = "" then F.fail "%sid is empty." where;
-    let way =
-      match F.string_opt ~where "action" obj with
-      | Some "" -> None
-      | named -> named
+  let event_fields =
+    [
+      "id";
+      "kind";
+      "why";
+      "action";
+      "args";
+      "skip_if";
+      "declared_after";
+      "once_per_save";
+    ]
+
+  let event_id ~where obj =
+    let* id = F.string ~where "id" obj in
+    if id = "" then F.error "%sid is empty." where else Ok id
+
+  let event_way ~where obj =
+    let+ named = F.string_opt ~where "action" obj in
+    match named with Some "" -> None | named -> named
+
+  let event ~where obj : (Plan.event, string) result =
+    let* () = known_fields_only ~where event_fields obj in
+    let* id = event_id ~where obj in
+    let* way = event_way ~where obj in
+    let* once_per_save = F.bool_or ~where ~default:false "once_per_save" obj in
+    let* declared_after =
+      F.map_option
+        (pose (where ^ "declared_after"))
+        (F.find "declared_after" obj)
     in
+    let* skip_if =
+      Option.fold ~none:(Ok [])
+        ~some:(F.strings (where ^ "skip_if"))
+        (F.find "skip_if" obj)
+    in
+    let* why = F.string_opt ~where "why" obj in
+    let+ kind = kind ~where obj way in
     {
-      id;
-      kind = kind ~where obj way;
+      Plan.id;
+      kind;
       way;
-      why = Option.value ~default:"" (F.string_opt ~where "why" obj);
-      skip_if =
-        Option.fold ~none:[]
-          ~some:(F.strings (where ^ "skip_if"))
-          (F.find "skip_if" obj);
-      declared_after =
-        Option.map
-          (pose (where ^ "declared_after"))
-          (F.find "declared_after" obj);
-      once_per_save = F.bool_or ~where ~default:false "once_per_save" obj;
+      why = Option.value ~default:"" why;
+      skip_if;
+      declared_after;
+      once_per_save;
     }
+
+  (* The first event whose id an earlier one has: its index, id and the
+     earlier index. *)
+  let rec first_repeat seen i = function
+    | [] -> None
+    | (event : Plan.event) :: rest -> (
+        match List.assoc_opt event.id seen with
+        | Some first -> Some (i, event.id, first)
+        | None -> first_repeat ((event.id, i) :: seen) (i + 1) rest)
 
   let check_unique_ids ~where (events : Plan.event list) =
-    let check seen i (event : Plan.event) =
-      match List.assoc_opt event.id seen with
-      | Some first ->
-          F.fail "%sevents[%d].id \"%s\" repeats events[%d]." where i event.id
-            first
-      | None -> (event.id, i) :: seen
-    in
-    ignore
-      (List.fold_left
-         (fun (seen, i) e -> (check seen i e, i + 1))
-         ([], 0) events)
+    match first_repeat [] 0 events with
+    | Some (i, id, first) ->
+        F.error "%sevents[%d].id \"%s\" repeats events[%d]." where i id first
+    | None -> Ok ()
 
-  let checkpoint ~where obj : Plan.checkpoint =
-    known_fields_only ~where
-      [ "id"; "title"; "start"; "events"; "metadata" ]
-      obj;
-    let checkpoint_id = F.string ~where "id" obj in
-    if checkpoint_id = "" then F.fail "%sid is empty." where;
-    let events = list_of ~where "events" obj event in
-    check_unique_ids ~where events;
-    {
-      checkpoint_id;
-      title = F.string ~where "title" obj;
-      start = Option.map (start (where ^ "start")) (F.find "start" obj);
-      events;
-    }
+  let checkpoint ~where obj : (Plan.checkpoint, string) result =
+    let* () =
+      known_fields_only ~where
+        [ "id"; "title"; "start"; "events"; "metadata" ]
+        obj
+    in
+    let* checkpoint_id = event_id ~where obj in
+    let* events = list_of ~where "events" obj event in
+    let* () = check_unique_ids ~where events in
+    let* start = F.map_option (start (where ^ "start")) (F.find "start" obj) in
+    let+ title = F.string ~where "title" obj in
+    { Plan.checkpoint_id; title; start; events }
 
   (* The metadata's "retries": attempts of a run after its first fails. *)
   let retries ~where = function
-    | None -> 0
+    | None -> Ok 0
     | Some metadata -> (
-        match optional ~where "retries" metadata F.int with
-        | None -> 0
-        | Some n when n >= 0 -> n
-        | Some n -> F.fail "%sretries is %d, not 0 or more." where n)
+        let* retries = optional ~where "retries" metadata F.int in
+        match retries with
+        | None -> Ok 0
+        | Some n when n >= 0 -> Ok n
+        | Some n -> F.error "%sretries is %d, not 0 or more." where n)
 
-  let promises ~where obj = ok_or_fail (C.postconditions_of_plan ~where obj)
+  let promises ~where obj = C.postconditions_of_plan ~where obj
 
-  let repeat_of ~where obj : Plan.repeat =
-    known_fields_only ~where [ "until"; "max_rounds" ] obj;
-    let max_rounds = F.int ~where "max_rounds" obj in
+  let repeat_of ~where obj : (Plan.repeat, string) result =
+    let* () = known_fields_only ~where [ "until"; "max_rounds" ] obj in
+    let* max_rounds = F.int ~where "max_rounds" obj in
     if max_rounds < 1 then
-      F.fail "%smax_rounds is %d, not 1 or more." where max_rounds;
-    let until = object_field ~where "until" obj in
-    { until = promises ~where:(where ^ "until.") until; max_rounds }
+      F.error "%smax_rounds is %d, not 1 or more." where max_rounds
+    else
+      let* until = object_field ~where "until" obj in
+      let+ until = promises ~where:(where ^ "until.") until in
+      { Plan.until; max_rounds }
 
   (* The metadata's "repeat": {"until": postconditions, "max_rounds": n}. *)
-  let repeat ~where metadata =
-    Option.bind metadata (fun m ->
-        Option.map
-          (repeat_of ~where:(where ^ "repeat."))
-          (F.object_opt ~where "repeat" m))
+  let repeat ~where = function
+    | None -> Ok None
+    | Some m ->
+        let* repeat = F.object_opt ~where "repeat" m in
+        F.map_option (repeat_of ~where:(where ^ "repeat.")) repeat
 
   (* The metadata's "postconditions"; [None] when it states none. *)
-  let postconditions ~where metadata =
-    Option.bind metadata (fun m ->
-        Option.map
+  let postconditions ~where = function
+    | None -> Ok None
+    | Some m ->
+        let* promised =
+          F.object_opt ~where:(where ^ "metadata.") "postconditions" m
+        in
+        F.map_option
           (promises ~where:(where ^ "metadata.postconditions."))
-          (F.object_opt ~where:(where ^ "metadata.") "postconditions" m))
+          promised
 
   (* The plan's promises name where it ends ([T.end_place]). *)
   let ends_in_place (plan : Plan.t) =
     Option.is_some (Option.bind plan.postconditions T.end_place)
 
-  let plan ~where obj : Plan.t =
-    known_fields_only ~where
-      [ "format"; "game"; "checkpoint"; "execution"; "metadata" ]
-      obj;
-    let named = F.string ~where "format" obj in
+  let check_format ~where obj =
+    let* named = F.string ~where "format" obj in
     if named <> format && named <> old_format then
-      F.fail "%sformat is \"%s\", not %s." where named format;
-    let inner = object_field ~where "checkpoint" obj in
-    let inner_where = where ^ "checkpoint." in
-    let metadata, metadata_where =
-      match F.object_opt ~where:inner_where "metadata" inner with
-      | Some metadata -> (Some metadata, inner_where)
-      | None -> (F.object_opt ~where "metadata" obj, where)
-    in
-    let plan : Plan.t =
-      {
-        game = F.string ~where "game" obj;
-        checkpoint = checkpoint ~where:inner_where inner;
-        execution = object_field ~where "execution" obj;
-        metadata;
-        postconditions = postconditions ~where:metadata_where metadata;
-        retries = retries ~where:(metadata_where ^ "metadata.") metadata;
-        repeat = repeat ~where:(metadata_where ^ "metadata.") metadata;
-      }
-    in
-    if ends_in_place plan && Option.is_some plan.repeat then
-      F.fail
+      F.error "%sformat is \"%s\", not %s." where named format
+    else Ok ()
+
+  (* The checkpoint's metadata, or else the plan's, with the prefix of the
+     object that holds it. *)
+  let metadata ~where ~inner_where ~inner obj =
+    let* inner_metadata = F.object_opt ~where:inner_where "metadata" inner in
+    match inner_metadata with
+    | Some metadata -> Ok (Some metadata, inner_where)
+    | None ->
+        let+ metadata = F.object_opt ~where "metadata" obj in
+        (metadata, where)
+
+  let check_repeat_ends_where_it_starts ~metadata_where plan =
+    if ends_in_place plan && Option.is_some plan.Plan.repeat then
+      F.error
         "%smetadata.postconditions name an end place on a repeated checkpoint: \
          a round ends where it starts."
-        metadata_where;
-    plan
+        metadata_where
+    else Ok plan
+
+  let plan ~where obj : (Plan.t, string) result =
+    let* () =
+      known_fields_only ~where
+        [ "format"; "game"; "checkpoint"; "execution"; "metadata" ]
+        obj
+    in
+    let* () = check_format ~where obj in
+    let* inner = object_field ~where "checkpoint" obj in
+    let inner_where = where ^ "checkpoint." in
+    let* metadata, metadata_where = metadata ~where ~inner_where ~inner obj in
+    let* repeat = repeat ~where:(metadata_where ^ "metadata.") metadata in
+    let* retries = retries ~where:(metadata_where ^ "metadata.") metadata in
+    let* postconditions = postconditions ~where:metadata_where metadata in
+    let* execution = object_field ~where "execution" obj in
+    let* checkpoint = checkpoint ~where:inner_where inner in
+    let* game = F.string ~where "game" obj in
+    check_repeat_ends_where_it_starts ~metadata_where
+      {
+        Plan.game;
+        checkpoint;
+        execution;
+        metadata;
+        postconditions;
+        retries;
+        repeat;
+      }
 
   let decode ~source json =
     let where = source ^ ": " in
-    try Ok (plan ~where (F.as_object source json))
-    with F.Invalid message -> Error message
+    let* obj = F.as_object source json in
+    plan ~where obj
 
   let load path =
     match Yojson.Safe.from_file path with

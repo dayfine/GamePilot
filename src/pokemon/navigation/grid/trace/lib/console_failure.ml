@@ -40,89 +40,112 @@ type t = {
   evidence : string list;
 }
 
+(* Each record's fields are read last field first, the order in which the
+   decoder that raised read them, so a file with two bad fields reports the
+   same one. *)
+module J = Json_field
+
+let ( let* ) = J.( let* )
+let ( let+ ) = J.( let+ )
+
 let fade_of where = function
-  | "unseen" -> Unseen
-  | "black" -> Black
-  | "dim" -> Dim
-  | "white" -> White
-  | text -> Json_field.fail "%sfade: unknown fade \"%s\"." where text
+  | "unseen" -> Ok Unseen
+  | "black" -> Ok Black
+  | "dim" -> Ok Dim
+  | "white" -> Ok White
+  | text -> J.error "%sfade: unknown fade \"%s\"." where text
 
 let int_or ~where ~default key obj =
-  if Json_field.has key obj then Json_field.int ~where key obj else default
+  if J.has key obj then J.int ~where key obj else Ok default
 
 let overrun ~where obj =
-  let fade =
-    Option.value (Json_field.string_opt ~where "fade" obj) ~default:"unseen"
-  in
-  {
-    step = Json_field.string ~where "step" obj;
-    direction = Grid_field.direction ~where "direction" obj;
-    tiles = int_or ~where ~default:1 "tiles" obj;
-    fade = fade_of where fade;
-    far_pose_of = Json_field.string_opt ~where "far_pose_of" obj;
-  }
+  let* fade = J.string_opt ~where "fade" obj in
+  let fade = Option.value fade ~default:"unseen" in
+  let* far_pose_of = J.string_opt ~where "far_pose_of" obj in
+  let* fade = fade_of where fade in
+  let* tiles = int_or ~where ~default:1 "tiles" obj in
+  let* direction = Grid_field.direction ~where "direction" obj in
+  let+ step = J.string ~where "step" obj in
+  { step; direction; tiles; fade; far_pose_of }
 
 let tile_of ~where obj =
-  Grid_field.pair (where ^ "tile") (Json_field.field ~where "tile" obj)
+  let* tile = J.field ~where "tile" obj in
+  Grid_field.pair (where ^ "tile") tile
+
+let moved_less ~where obj =
+  let* tiles = J.int ~where "tiles" obj in
+  let* index = J.int ~where "index" obj in
+  let+ step = J.string ~where "step" obj in
+  Moved_less { step; index; tiles }
+
+let person_stands ~where obj =
+  let* tile = tile_of ~where obj in
+  let+ name = J.string ~where "name" obj in
+  Person_stands { name; tile }
 
 let fault ~where obj =
-  let int key = Json_field.int ~where key obj in
-  let string key = Json_field.string ~where key obj in
-  match string "kind" with
-  | "fade_missed" -> Fade_missed (int "index")
-  | "banner_missed" -> Banner_missed (int "index")
-  | "moved_further" -> Moved_further (overrun ~where obj)
-  | "hold_through_warp" -> Hold_through_warp (overrun ~where obj)
-  | "scene_ends_further" -> Scene_ends_further (overrun ~where obj)
-  | "moved_less" ->
-      Moved_less
-        { step = string "step"; index = int "index"; tiles = int "tiles" }
-  | "person_stands" ->
-      Person_stands { name = string "name"; tile = tile_of ~where obj }
-  | kind -> Json_field.fail "%skind: unknown fault kind \"%s\"." where kind
+  let index make = Result.map make (J.int ~where "index" obj) in
+  let overrun make = Result.map make (overrun ~where obj) in
+  let* kind = J.string ~where "kind" obj in
+  match kind with
+  | "fade_missed" -> index (fun i -> Fade_missed i)
+  | "banner_missed" -> index (fun i -> Banner_missed i)
+  | "moved_further" -> overrun (fun o -> Moved_further o)
+  | "hold_through_warp" -> overrun (fun o -> Hold_through_warp o)
+  | "scene_ends_further" -> overrun (fun o -> Scene_ends_further o)
+  | "moved_less" -> moved_less ~where obj
+  | "person_stands" -> person_stands ~where obj
+  | kind -> J.error "%skind: unknown fault kind \"%s\"." where kind
 
 let start_of ~where start =
   let where = where ^ "start." in
-  let tile = tile_of ~where start in
-  ( { Route_tile.map = Json_field.string ~where "map" start; pos = tile },
-    Grid_field.direction ~where "facing" start )
+  let* tile = tile_of ~where start in
+  let* facing = Grid_field.direction ~where "facing" start in
+  let+ map = J.string ~where "map" start in
+  ({ Route_tile.map; pos = tile }, facing)
 
 let start ~where obj =
-  Option.map (start_of ~where) (Json_field.object_opt ~where "start" obj)
+  let* start = J.object_opt ~where "start" obj in
+  J.map_option (start_of ~where) start
 
 let evidence ~where obj =
-  match Json_field.list_opt ~where "evidence" obj with
-  | None -> []
-  | Some lines -> Json_field.strings (where ^ "evidence") (`List lines)
+  let* lines = J.list_opt ~where "evidence" obj in
+  match lines with
+  | None -> Ok []
+  | Some lines -> J.strings (where ^ "evidence") (`List lines)
 
 (* Unlike Json_field.records, the list must be there, empty or not. *)
 let faults ~where obj =
-  ignore (Json_field.field ~where "faults" obj);
-  Json_field.records ~where "faults" obj fault
+  let* _ = J.field ~where "faults" obj in
+  J.records ~where "faults" obj fault
 
 let read ~name obj =
   let where = Printf.sprintf "console failure %s: " name in
-  let failed =
-    Json_field.as_object (where ^ "failed")
-      (Json_field.field ~where "failed" obj)
-  in
+  let* failed = J.field ~where "failed" obj in
+  let* failed = J.as_object (where ^ "failed") failed in
   let failed_where = where ^ "failed." in
+  let* evidence = evidence ~where obj in
+  let* frame = J.string ~where "frame" obj in
+  let* failed_error = J.string ~where:failed_where "error" failed in
+  let* failed_step = J.string ~where:failed_where "step" failed in
+  let* faults = faults ~where obj in
+  let* start = start ~where obj in
+  let+ checkpoint = J.string ~where "checkpoint" obj in
   {
     name;
-    checkpoint = Json_field.string ~where "checkpoint" obj;
-    start = start ~where obj;
-    faults = faults ~where obj;
-    failed_step = Json_field.string ~where:failed_where "step" failed;
-    failed_error = Json_field.string ~where:failed_where "error" failed;
-    frame = Json_field.string ~where "frame" obj;
-    evidence = evidence ~where obj;
+    checkpoint;
+    start;
+    faults;
+    failed_step;
+    failed_error;
+    frame;
+    evidence;
   }
 
 let parse ~name text =
   match Yojson.Safe.from_string text with
   | exception Yojson.Json_error why ->
       Error (Printf.sprintf "console failure %s: %s" name why)
-  | json -> (
-      try
-        Ok (read ~name (Json_field.as_object ("console failure " ^ name) json))
-      with Json_field.Invalid why -> Error why)
+  | json ->
+      let* obj = J.as_object ("console failure " ^ name) json in
+      read ~name obj

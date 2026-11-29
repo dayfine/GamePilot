@@ -134,10 +134,9 @@ val opt_int :
   high:int ->
   string ->
   Json_field.obj ->
-  int
+  (int, string) result
 (** Reads an optional integer field in [low..high], returning [default] when
-    absent or raising via {!Json_field.fail} on out-of-range / non-int values.
-*)
+    absent; an error for an out-of-range or non-int value. *)
 
 val resolved_id :
   where:string ->
@@ -145,27 +144,33 @@ val resolved_id :
   fallback:int option ->
   string ->
   Json_field.obj ->
-  int
+  (int, string) result
 (** Resolves a trainer or secret ID from [--options], then [args], then
-    [fallback], failing via {!Json_field.fail} if missing or outside
-    [0..max_id]. *)
+    [fallback]; an error if missing or outside [0..max_id]. *)
 
 val resolved_attempts :
-  where:string -> options:Run_options.t -> Json_field.obj -> int
+  where:string ->
+  options:Run_options.t ->
+  Json_field.obj ->
+  (int, string) result
 (** Resolves the reset attempt count from [--options attempts=N], then
     ["attempts"] in [args], defaulting to {!default_attempts}
     ([1..max_attempts]). *)
 
 val resolved_cal_ball_row :
-  where:string -> options:Run_options.t -> Json_field.obj -> int
+  where:string ->
+  options:Run_options.t ->
+  Json_field.obj ->
+  (int, string) result
 (** Resolves the calibration ball pocket row from [--options cal_ball_row=N],
     then ["cal_ball_row"] in [args], defaulting to [0] ([0..20]). *)
 
-val advances : where:string -> Json_field.obj -> int * int
+val advances : where:string -> Json_field.obj -> (int * int, string) result
 (** Reads optional ["advances"] as [[min, max]] with [0 <= min <= max],
     defaulting to [(900, 4000)]. *)
 
-val frame_model : ?default:string -> where:string -> Json_field.obj -> string
+val frame_model :
+  ?default:string -> where:string -> Json_field.obj -> (string, string) result
 (** Reads optional ["frame_model"] (["mgba"] or ["switch"]), defaulting to
     [default] (itself {!default_frame_model}). *)
 
@@ -210,7 +215,7 @@ val catch_mode :
   options:Run_options.t ->
   Capture_plan.t ->
   Json_field.obj ->
-  catch_mode
+  (catch_mode, string) result
 (** Reads optional ["catch_mode"] (overridable via [--options catch_mode=...]:
     ["throw_only"] | ["phase1"] | ["phase2"] | ["spore_ball"], default
     ["throw_only"]). *)
@@ -220,7 +225,7 @@ val visual_shiny_check :
   frame_model:string ->
   catch_mode:catch_mode ->
   Json_field.obj ->
-  bool
+  (bool, string) result
 (** Reads optional boolean ["visual_shiny_check"], defaulting to [true] when
     [frame_model = "switch"] and [catch_mode <> Throw_only], [false] otherwise.
 *)

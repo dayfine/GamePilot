@@ -3,7 +3,8 @@
 
 open Frlg_actions
 
-let obj json = Json_field.as_object "" (Yojson.Safe.from_string json)
+let obj json =
+  Result.get_ok (Json_field.as_object "" (Yojson.Safe.from_string json))
 
 let check_eq ~show name expected actual =
   if expected <> actual then (

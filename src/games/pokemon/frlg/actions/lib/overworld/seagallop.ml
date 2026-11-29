@@ -28,9 +28,7 @@ let trip_on from to_name =
       | None -> bad (Printf.sprintf "%s%s's list has no %s" where from to_name))
 
 let trip_of_args ~from args =
-  match
-    (from, Json_field.catch (fun () -> Json_field.string ~where "to" args))
-  with
+  match (from, Json_field.string ~where "to" args) with
   | _, Error e -> bad e
   | None, _ -> bad (where ^ "no harbor to sail from: the position is unknown")
   | Some from, Ok to_ -> trip_on from to_

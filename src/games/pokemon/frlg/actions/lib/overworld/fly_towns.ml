@@ -12,40 +12,41 @@ type t = { columns : int; rows : int; towns : town list }
    the bird turned south. *)
 let landing_facing = Grid_geometry.Direction.South
 let asset = "src/games/pokemon/frlg/assets/kanto_fly_towns.json"
+let ( let* ) = J.( let* )
+let ( let+ ) = J.( let+ )
 
-let tile ~where key obj : Grid_geometry.Tile_pos.t =
-  match J.field ~where key obj with
-  | `List [ `Int x; `Int y ] -> { x; y }
-  | _ -> J.fail "%s%s is not [x, y]." where key
+let tile ~where key obj : (Grid_geometry.Tile_pos.t, string) result =
+  let* value = J.field ~where key obj in
+  match value with
+  | `List [ `Int x; `Int y ] -> Ok { Grid_geometry.Tile_pos.x; y }
+  | _ -> J.error "%s%s is not [x, y]." where key
 
+(* Each record's fields are read last field first, the order in which the
+   decoder that raised read them. *)
 let town i json =
   let where = J.item_where "kanto_fly_towns.json: " "towns" i in
-  let obj = J.as_object where json in
-  let landing = J.as_object where (J.field ~where "landing" obj) in
+  let* obj = J.as_object where json in
+  let* landing = J.field ~where "landing" obj in
+  let* landing = J.as_object where landing in
+  let* at_tile = tile ~where "tile" landing in
+  let* at_map = J.string ~where "map" landing in
+  let* cell = tile ~where "cell" obj in
+  let+ name = J.string ~where "name" obj in
   {
-    name = J.string ~where "name" obj;
-    cell = tile ~where "cell" obj;
+    name;
+    cell;
     landing =
-      {
-        at_map = J.string ~where "map" landing;
-        at_tile = tile ~where "tile" landing;
-        faces = Some landing_facing;
-      };
+      { Pokemon_engine.Pose.at_map; at_tile; faces = Some landing_facing };
   }
 
 let parse json =
   let where = "kanto_fly_towns.json: " in
-  match
-    let obj = J.as_object where json in
-    let towns = Option.value (J.list_opt ~where "towns" obj) ~default:[] in
-    {
-      columns = J.int ~where "columns" obj;
-      rows = J.int ~where "rows" obj;
-      towns = List.mapi town towns;
-    }
-  with
-  | table -> Ok table
-  | exception J.Invalid e -> Error e
+  let* obj = J.as_object where json in
+  let* towns = J.list_opt ~where "towns" obj in
+  let* towns = J.mapi_list town (Option.value towns ~default:[]) in
+  let* rows = J.int ~where "rows" obj in
+  let+ columns = J.int ~where "columns" obj in
+  { columns; rows; towns }
 
 let read () = Result.bind (Repo_io.Repo_files.read_json asset) parse
 let table = lazy (read ())

@@ -156,9 +156,12 @@ let of_candy action acc member =
 let decode_error ~where (cause : Pokemon_engine.Failure.cause) =
   where ^ cause.detail
 
+(* The plan is read before the member, as the pair that raised read them. *)
 let decode_duplicate ~options ~where args =
-  ( A.Action_args.member ~options ~where args,
-    A.Mail_glitch_use.duplication_plan ~options ~where args )
+  let ( let* ) = Json_field.( let* ) and ( let+ ) = Json_field.( let+ ) in
+  let* plan = A.Mail_glitch_use.duplication_plan ~options ~where args in
+  let+ member = A.Action_args.member ~options ~where args in
+  (member, plan)
 
 let capture_mode action args =
   match action with

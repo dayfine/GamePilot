@@ -46,17 +46,19 @@ let ride_of_floors ~from ~to_ =
 
 let where = "lift_floor: "
 
+(* ["to"] is read before ["from"], as the decoder that raised read them. *)
+let floors_of_args args =
+  let ( let* ) = Json_field.( let* ) in
+  let* to_ = Json_field.string ~where "to" args in
+  let* from = Json_field.string ~where "from" args in
+  match ride_of_floors ~from ~to_ with
+  | Some ride -> Ok ride
+  | None -> Error (Printf.sprintf "%sno lift has both %s and %s" where from to_)
+
 let ride_of_args args =
-  let bad e = Error (Pokemon_engine.Failure.cause ~repeats:true "bad_args" e) in
-  match
-    (Json_field.string ~where "from" args, Json_field.string ~where "to" args)
-  with
-  | exception Json_field.Invalid e -> bad e
-  | from, to_ -> (
-      match ride_of_floors ~from ~to_ with
-      | Some ride -> Ok ride
-      | None ->
-          bad (Printf.sprintf "%sno lift has both %s and %s" where from to_))
+  Result.map_error
+    (Pokemon_engine.Failure.cause ~repeats:true "bad_args")
+    (floors_of_args args)
 
 type presses = { direction : D.t; count : int }
 
