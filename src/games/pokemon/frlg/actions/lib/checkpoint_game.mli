@@ -28,11 +28,9 @@
     none, from the members' summaries read before the first action that finds a
     member by its species ({!Party_reading}).
 
-    The handlers live beside the actions they run, on the state they share
-    ({!Checkpoint_state}): walks and steps ({!Checkpoint_walks}), Fly, lifts and
-    the ferry ({!Checkpoint_travel}), cut trees ({!Checkpoint_trees}), battles
-    ({!Checkpoint_battles}, {!Checkpoint_battle_actions}) and the RNG actions
-    ({!Checkpoint_rng_actions}); this module holds the name to handler table. *)
+    The handlers sit by job in [overworld/], [battle/] and [rng/], on the state
+    they share ({!Checkpoint_state}); this module holds the name to handler
+    table. *)
 
 type config = Checkpoint_state.config = {
   world : Frlg_overworld.Frlg_steps.world;

@@ -1,7 +1,7 @@
-(** Cut trees in the reckoned world, moved unchanged out of {!Checkpoint_game}:
-    a ["cut_tree"] that passed opens its tree for the planner and puts the
-    player on it ({!Tree_cut.cut}, the fork's tree_cut), and the trees grow back
-    once the player leaves the map ({!Tree_cut.regrown}). *)
+(** Cut trees in the reckoned world: a ["cut_tree"] that passed opens its tree
+    for the planner and puts the player on it ({!Tree_cut.cut}, the fork's
+    tree_cut), and the trees grow back once the player leaves the map
+    ({!Tree_cut.regrown}). *)
 
 val regrowing : Checkpoint_state.t -> (unit -> 'a) -> 'a
 (** Runs an event's handler, the trees regrown when it left the map. *)

@@ -1,10 +1,7 @@
-(** What {!Checkpoint_game}'s event handlers share while a checkpoint runs,
-    moved unchanged out of {!Checkpoint_game}: the run's config, the player's
-    reckoned pose and world (trees cut, gates open), and the reckoned party
-    ({!Party_reading}). The handlers live by job beside the actions they run:
-    {!Checkpoint_walks}, {!Checkpoint_travel}, {!Checkpoint_trees},
-    {!Checkpoint_battles}, {!Checkpoint_battle_actions} and
-    {!Checkpoint_rng_actions}. *)
+(** What {!Checkpoint_game}'s event handlers share while a checkpoint runs: the
+    run's config, the player's reckoned pose and world (trees cut, gates open),
+    and the reckoned party ({!Party_reading}). The handlers sit by job in
+    [overworld/], [battle/] and [rng/], beside the actions they run. *)
 
 type config = {
   world : Frlg_overworld.Frlg_steps.world;
@@ -23,13 +20,14 @@ type config = {
 (** {!Checkpoint_game.config}, whose fields are documented there. *)
 
 type t = {
-  config : config;
+  config : config;  (** The run's config, as given to {!create}. *)
   mutable at : Pokemon_engine.Pose.observed option;
       (** Where the player is reckoned to stand. *)
   mutable world : Frlg_overworld.Frlg_steps.world;
       (** The world as walked now: the config's, with trees cut since. *)
   party : Party_roster.t ref;  (** The party as reckoned now. *)
   reading : Party_reading.t;
+      (** Reads the members' summaries when the config states no party. *)
 }
 (** One checkpoint run's state. *)
 
