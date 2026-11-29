@@ -461,6 +461,38 @@ let test_v1_23 dir _ =
                     (4, 3, "\x0c\x28\xc8\xd2\x0f\x2c\xbe\xcd\x12\x3c\x78\x82")));
           ]))
 
+(* watch.counters with and without the optional until_ms: the field is left
+   out when absent and the list round-trips. *)
+let test_watch_counters _ =
+  let counters =
+    [
+      Wire.Watch.counter "Attempt" "1/5";
+      Wire.Watch.counter ~until_ms:1_800_000_000_000 "Countdown" "24:15";
+    ]
+  in
+  let json = Wire.Watch.json_of_counters counters in
+  let expected =
+    `Assoc
+      [
+        ( "items",
+          `List
+            [
+              `Assoc [ ("label", `String "Attempt"); ("value", `String "1/5") ];
+              `Assoc
+                [
+                  ("label", `String "Countdown");
+                  ("value", `String "24:15");
+                  ("until_ms", `Int 1_800_000_000_000);
+                ];
+            ] );
+      ]
+  in
+  assert_that json
+    (equal_to ~printer:Yojson.Safe.to_string ~msg:"watch.counters json shape"
+       expected);
+  assert_bool "watch.counters round-trip with until_ms"
+    (decoded (Wire.Watch.counters_of_json json) = counters)
+
 let () =
   let dir = protocol_dir () in
   run_test_tt_main
@@ -478,4 +510,5 @@ let () =
            "probe_images lines" >:: test_image_probes;
            "v1.21 template_ncc, gap, start_at_t_ms" >:: test_v1_21 dir;
            "v1.23 gray_pixels" >:: test_v1_23 dir;
+           "watch.counters with and without until_ms" >:: test_watch_counters;
          ])

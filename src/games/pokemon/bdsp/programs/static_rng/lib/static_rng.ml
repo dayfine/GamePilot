@@ -69,17 +69,6 @@ let fallback_home_tile : Switch.Home_screen.tile_color =
   { min = (0, 0, 0); max = (rgb_max, rgb_max, rgb_max) }
 
 let log_line msg = Effects.show_log msg
-
-let publish_counters ~attempt ~max_attempts ~phase =
-  Effects.show_counters
-    [
-      {
-        Wire.Watch.label = "Attempt";
-        value = Printf.sprintf "%d/%d" attempt max_attempts;
-      };
-      { Wire.Watch.label = "Phase"; value = phase };
-    ]
-
 let submit_presses cmds = ignore (Effects.submit cmds : Wire.batch_done)
 
 let dismiss_dialog () =
@@ -193,21 +182,23 @@ let detect_shiny ~picture ~frame_dir () =
   capture_post_intro_frames ~picture ~frame_dir ();
   reading
 
-let trigger_with ~picture cfg
+let trigger_with ~picture ~on_phase cfg
     (anchor : Bdsp_blink_rng.In_chamber_reidentifier.anchor) target =
-  Trigger_wait.run ~picture ~log:log_line ~prepare_for_trigger
+  Trigger_wait.run ~picture ~log:log_line ~wall_now_ms:Run_record.now_ms
+    ~on_phase ~prepare_for_trigger
     ~reidentify_with_bounds:
       (reidentify_with_bounds ~picture ~target ~base_state:anchor.base_state)
     cfg anchor
 
-let trigger_encounter ~picture ~chamber_eye cfg anchor =
-  Result.bind (ETC.target chamber_eye) (trigger_with ~picture cfg anchor)
+let trigger_encounter ~picture ~chamber_eye ~on_phase cfg anchor =
+  Result.bind (ETC.target chamber_eye)
+    (trigger_with ~picture ~on_phase cfg anchor)
 
 let live_game_steps ~picture ~frame_dir ~pedestal_eye ~chamber_eye :
     WF.game_steps =
   {
     log = log_line;
-    update_counters = publish_counters;
+    show_counters = Watch_report.counters;
     freeze_player;
     ready_eye =
       (fun place ->

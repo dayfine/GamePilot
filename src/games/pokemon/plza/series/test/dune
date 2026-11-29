@@ -1,7 +1,12 @@
-(test
- (name test_run_attempts)
+(tests
+ (names test_run_attempts test_woken)
  (libraries
+  yojson
   gamepilot.table_test
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.switch
+  gamepilot.watch_report
   gamepilot.engine_run
   gamepilot.plza_engine
   gamepilot.plza_checkpoint_series))
