@@ -23,9 +23,13 @@
  (modules :standard \ write_probe_spec)
  (deps battle.probes.jsonl battle.shifted.probes.jsonl)
  (libraries
+  ounit2
+  matchers
   gamepilot.wire
   gamepilot.effects
   gamepilot.switch
   gamepilot.bdsp_underground
   gamepilot.table_test
-  gamepilot.bdsp_readers))
+  gamepilot.bdsp_readers)
+ (preprocess
+  (pps ppx_test_matcher)))

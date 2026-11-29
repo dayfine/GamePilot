@@ -28,9 +28,14 @@ The OCaml side, from `src/` (the first build installs the dependencies with opam
 
 ```sh
 cd src
-opam install . --deps-only --yes
+opam install . --deps-only --with-test --yes
 opam exec -- dune build
 ```
+
+`--with-test` adds the test-only packages: `ounit2`, and `matchers` and `ppx_test_matcher`, which
+opam pins from `github.com/dayfine/matchers` at the commit in `src/gamepilot.opam.template`. They
+need Jane Street's `core` v0.17; if your opam switch already holds other Jane Street versions, make
+a fresh one (`opam switch create gamepilot 5.2.1`) for GamePilot.
 
 The daemon, from the repo root (`daemon/README.md` has the rest of its flags):
 
