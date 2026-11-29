@@ -18,17 +18,18 @@
     (the hand is over the emptied slot), B through "Continue BOX operations?" (B
     is NO), the storage menu and the PC list to the overworld, seen twice.
 
-    Which Pokémon: the first the hand finds holding nothing, any species. A box
-    Pokémon holds no Mail (the PC takes none that does), and once withdrawn its
-    mail index is 0xFF (pokefirered [BoxMonToMon], src/pokemon.c, sets
+    Which Pokémon: the first the hand finds holding nothing, of any species
+    ({!start}) or of the one asked for ({!start_for_species}). A box Pokémon
+    holds no Mail (the PC takes none that does), and once withdrawn its mail
+    index is 0xFF (pokefirered [BoxMonToMon], src/pokemon.c, sets
     [MON_DATA_MAIL] to [MAIL_NONE]). One holding an item (PKMN DATA prints its
     name) is passed: Retro Mail given to it would ask to switch items. A slot
     whose panel shows something but no species (an egg) is passed, and so is one
     whose item line did not read. A Pokémon's menu gets three looks to read its
     cursor and first row (its first frame did not read on mGBA). Fails when no
-    box Pokémon holding nothing is found in the box, when a message comes after
-    WITHDRAW ("Your party's full!"), or as {!Pc_deposit_steps} on a screen that
-    does not settle. *)
+    box Pokémon holding nothing (of the species asked for) is found in the box,
+    when a message comes after WITHDRAW ("Your party's full!"), or as
+    {!Pc_deposit_steps} on a screen that does not settle. *)
 
 type look = {
   view : Frlg_readers.Pc_screen.view;
@@ -50,7 +51,11 @@ type t
     Pokémon's menu, waiting for the game to move it, leaving. *)
 
 val start : t
-(** At the PC, nothing pressed. *)
+(** At the PC, nothing pressed: the first Pokémon holding nothing is taken. *)
+
+val start_for_species : string -> t
+(** At the PC, nothing pressed: the first of this species (a slug, any case)
+    holding nothing is taken; any other species is passed. *)
 
 val next : t -> look -> t * Pc_deposit_steps.press
 (** The press for this look, and where the withdraw is once it went in. *)

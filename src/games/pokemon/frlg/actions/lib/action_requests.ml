@@ -16,7 +16,7 @@ type t =
   | Surf
   | Verify_mail_glitch of Action_args.member
   | Pc_deposit of deposit
-  | Pc_withdraw
+  | Pc_withdraw of string option
   | Pick_up_item of string
   | Read_caught of { at_least : int option }
 
@@ -41,6 +41,10 @@ let pc_deposit ~where args =
       let* species = J.field ~where "species" args in
       let+ species = J.strings (where ^ "species") species in
       Pc_deposit (Members species)
+
+let pc_withdraw ~where args =
+  let+ species = J.string_opt ~where "species" args in
+  Pc_withdraw species
 
 let use_item ~options ~where args =
   let* on =
@@ -116,7 +120,7 @@ let readers ~options stocks =
     ( "verify_mail_glitch",
       into (fun m -> Verify_mail_glitch m) (Action_args.member ~options) );
     ("pc_deposit", pc_deposit);
-    ("pc_withdraw", no_args Pc_withdraw);
+    ("pc_withdraw", pc_withdraw);
     ( "pick_up_item",
       into (fun i -> Pick_up_item i) (fun ~where a -> J.string ~where "item" a)
     );
@@ -179,7 +183,8 @@ let to_string = function
   | Verify_mail_glitch m -> "verify the mail glitch on " ^ member_text m
   | Pc_deposit (Members l) -> "deposit " ^ String.concat ", " l ^ " at the PC"
   | Pc_deposit Holding_no_mail -> "deposit the member holding no Mail at the PC"
-  | Pc_withdraw -> "withdraw the first Pokemon in the box at the PC"
+  | Pc_withdraw None -> "withdraw the first Pokemon in the box at the PC"
+  | Pc_withdraw (Some s) -> "withdraw the first " ^ s ^ " in the box at the PC"
   | Pick_up_item item -> "pick up " ^ item
   | Read_caught { at_least } ->
       "read the species caught"
