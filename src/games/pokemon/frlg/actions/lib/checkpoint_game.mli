@@ -26,9 +26,15 @@
     says when that names one tile (the fork's StoryStepRunner). The party is
     reckoned too ({!Party_roster}), from the config's or, when the config states
     none, from the members' summaries read before the first action that finds a
-    member by its species ({!Party_reading}). *)
+    member by its species ({!Party_reading}).
 
-type config = {
+    The handlers live beside the actions they run, on the state they share
+    ({!Checkpoint_state}): walks and steps ({!Checkpoint_walks}), Fly, lifts and
+    the ferry ({!Checkpoint_travel}), cut trees ({!Checkpoint_trees}), battles
+    ({!Checkpoint_battles}, {!Checkpoint_battle_actions}) and the RNG actions
+    ({!Checkpoint_rng_actions}); this module holds the name to handler table. *)
+
+type config = Checkpoint_state.config = {
   world : Frlg_overworld.Frlg_steps.world;
   gait : Frlg_overworld.Route_legs.gait;
   flee : unit -> unit;  (** Runs from a wild battle, back to the overworld. *)

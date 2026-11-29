@@ -1,0 +1,59 @@
+open Frlg_overworld
+
+type config = {
+  world : Frlg_steps.world;
+  gait : Route_legs.gait;
+  flee : unit -> unit;
+  flags : string -> bool;
+  party : Party_roster.t option;
+  grind_cap : int option;
+  center : Pokemon_engine.Pose.grid option;
+  reload : unit -> (unit, Pokemon_engine.Failure.cause) result;
+  program_options : Run_options.t;
+  default_frame_model : string;
+  rng_reset_mode : Rng_reset.mode;
+  log : string -> unit;
+}
+
+type t = {
+  config : config;
+  mutable at : Pokemon_engine.Pose.observed option;
+  mutable world : Frlg_steps.world;
+  party : Party_roster.t ref;
+  reading : Party_reading.t;
+}
+
+let create config ~start =
+  let reading = Party_reading.create ~log:config.log config.party in
+  {
+    config;
+    at = start;
+    world = config.world;
+    party = Party_reading.roster reading;
+    reading;
+  }
+
+let party t = !(t.party)
+
+(* After an event that passed: its declared pose, when it names one tile. A
+   pose with no facing on the tile already reckoned keeps the facing reckoned
+   (a Fly's landing faces south). *)
+let adopt_declared t (event : Pokemon_engine.Plan.event) =
+  let kept map tile =
+    match t.at with
+    | Some at when at.at_map = map && at.at_tile = tile -> at.faces
+    | _ -> None
+  in
+  match event.declared_after with
+  | Some (Grid { map; tiles = [ tile ]; facing }) ->
+      let faces = if facing = None then kept map tile else facing in
+      t.at <- Some { at_map = map; at_tile = tile; faces }
+  | _ -> ()
+
+let map_now t = Option.map (fun at -> at.Pokemon_engine.Pose.at_map) t.at
+
+let lands t at outcome =
+  if Result.is_ok outcome then t.at <- Some at;
+  outcome
+
+let declared t event = Result.map (fun () -> adopt_declared t event)
