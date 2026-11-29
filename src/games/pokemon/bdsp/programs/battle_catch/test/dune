@@ -1,7 +1,11 @@
 (test
  (name test_battle_catch_program)
  (modules test_battle_catch_program)
- (action (setenv GAMEPILOT_BDSP_LEAD_MOVE 1 (run %{test})))
+ (action
+  (setenv
+   GAMEPILOT_BDSP_LEAD_MOVE
+   1
+   (run %{test})))
  (libraries
   gamepilot.wire
   gamepilot.effects
