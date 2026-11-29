@@ -19,12 +19,13 @@ type bag_count = { bag_item : string; count : Engine_postcondition.Count.t }
 (** A count of the bag item [bag_item] (a slug). *)
 
 type knows = { species : string; moves : string list }
-(** The party member of this species (a slug; the first such member) knows each
-    of these moves (slugs). *)
+(** Some party member of this species (a slug) knows each of these moves
+    (slugs): with two such members, either one keeps the promise, as a member
+    the checkpoint trained may sit beside an older one of its species. *)
 
 type level = { species : string; min : int }
-(** The party member of this species (a slug; the first such member) is at least
-    at this level. *)
+(** Some party member of this species (a slug) is at least at this level, as
+    {!knows}. *)
 
 type t = {
   position : Pose.grid option;

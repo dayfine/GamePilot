@@ -30,14 +30,10 @@ let read ?absent ~log what body =
       back_to_overworld ~log;
       None
 
-(* The first member read as [species]: its slot, from 1. *)
-let slot_of species members =
-  let rec find i = function
-    | [] -> None
-    | Some s :: _ when s = species -> Some i
-    | _ :: rest -> find (i + 1) rest
-  in
-  find 1 members
+(* Every member read as [species]: their slots, from 1, slot 1 first. *)
+let slots_of species members =
+  List.concat
+    (List.mapi (fun i m -> if m = Some species then [ i + 1 ] else []) members)
 
 let member_moves ~log species slot =
   let body () = Some (A.Summary_moves.read_known ~log ~slot) in
@@ -60,20 +56,21 @@ let members ~log party ~promised =
   | true, None ->
       read ~log "party" (fun () -> Some (A.Party_species.read_all ~log))
 
-(* Each promised member's [read] on its summary, the member found by its
-   species in the party as read. *)
+(* Each promised species' [read] on the summary of every member of that
+   species in the party as read, so a promise of a species the party holds
+   twice is checked on both (Postcondition_check passes it on either). *)
 let per_member ~log members species_of read_member promised =
   let one members p =
     let species = species_of p in
-    match slot_of species members with
-    | None ->
+    match slots_of species members with
+    | [] ->
         log ("[Postcondition] " ^ species ^ " not in the party as read");
-        None
-    | Some slot -> read_member ~log species slot
+        []
+    | slots -> List.filter_map (read_member ~log species) slots
   in
   match members with
   | None -> []
-  | Some members -> List.filter_map (one members) promised
+  | Some members -> List.concat_map (one members) promised
 
 let item_count ~log ({ bag_item; _ } : Pokemon_engine.Postconditions.bag_count)
     =
