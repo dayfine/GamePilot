@@ -85,6 +85,45 @@ let coverage_turns =
     (timer, [ Caught ]);
   ]
 
+(* Venusaur (1) with Stun Spore as move 3 and False Swipe as move 2, walling
+   too. The foe is never asleep: the first Stun Spore misses (or meets
+   Limber), the second lands, and from then on the PAR pill keeps the status
+   move away. One False Swipe turn does nothing (our Pokémon fully paralysed,
+   say by the foe's Static), so False Swipe simply comes again. *)
+let paralysis_turns =
+  [
+    (Move (1, 3), []);
+    (Move (1, 3), [ Paralyze ]);
+    (Move (1, 2), []);
+    (Move (1, 2), [ Foe_hp 1 ]);
+    (luxury, [ Player_hp 6 ]);
+    (luxury, []);
+    (luxury, [ Caught ]);
+  ]
+
+(* A paralysed foe uses Rest: sleep replaces paralysis and its HP is full.
+   Asleep counts as statused, so False Swipe comes without another Stun
+   Spore; once it wakes healthy, Stun Spore comes again. *)
+let paralysis_rest_turns =
+  [
+    (Move (1, 3), [ Paralyze ]);
+    (Move (1, 2), [ Foe_hp 1 ]);
+    (luxury, [ Rest ]);
+    (Move (1, 2), [ Foe_hp 1 ]);
+    (luxury, [ Wake ]);
+    (Move (1, 3), [ Paralyze ]);
+    (luxury, [ Caught ]);
+  ]
+
+let paralysis_options =
+  [
+    ("status_slot", "1");
+    ("status_move", "3");
+    ("false_swipe_slot", "1");
+    ("false_swipe_move", "2");
+    ("wall_slot", "1");
+  ]
+
 let options ~target pairs =
   let declare (key, _) : Run_options.declared =
     let value =
@@ -123,8 +162,8 @@ let () =
       "bdsp.battle_catch: CAUGHT kyogre (turns=14 balls=4 switches=4 heals=2)"
     [
       ("lead_slot", "2");
-      ("sleep_slot", "2");
-      ("sleep_move", "1");
+      ("status_slot", "2");
+      ("status_move", "1");
       ("false_swipe_slot", "2");
       ("false_swipe_move", "2");
       ("wall_slot", "3");
@@ -134,7 +173,7 @@ let () =
     ~expected:
       "bdsp.battle_catch: CAUGHT generic (turns=24 balls=8 switches=6 heals=2)"
     [
-      ("sleep_move", "1");
+      ("status_move", "1");
       ("wall_slot", "3");
       ("setup_slot", "1");
       ("chipper_slot", "2");
@@ -144,6 +183,14 @@ let () =
       ("fallback_ball_steps", "-2");
       ("fallback_turn", "20");
     ];
+  check_catch ~target:"groudon" ~row:0 ~turns:paralysis_turns
+    ~expected:
+      "bdsp.battle_catch: CAUGHT groudon (turns=7 balls=3 switches=0 heals=0)"
+    paralysis_options;
+  check_catch ~target:"groudon" ~row:0 ~turns:paralysis_rest_turns
+    ~expected:
+      "bdsp.battle_catch: CAUGHT groudon (turns=7 balls=3 switches=0 heals=0)"
+    paralysis_options;
   let state = open_battle ~row:(-1) [] in
   let caught, result = run state (options ~target:"groudon" []) in
   if

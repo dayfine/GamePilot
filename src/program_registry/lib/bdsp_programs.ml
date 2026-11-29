@@ -132,10 +132,11 @@ let battle_catch_options : Run_options.declared list =
     };
     int_opt "lead_slot" 1 catch_b.max_slot "1"
       "1-based party slot sent out at battle start.";
-    int_opt "sleep_slot" 0 catch_b.max_slot "1"
-      "1-based party slot of Sleep user (0 disables status).";
-    int_opt "sleep_move" 1 catch_b.max_move "3"
-      "1-based move slot of the Sleep move.";
+    int_opt "status_slot" 0 catch_b.max_slot "1"
+      "1-based party slot of the Sleep or Paralysis move's user (0 disables \
+       status).";
+    int_opt "status_move" 1 catch_b.max_move "3"
+      "1-based move slot of the status move (e.g. Sleep Powder, Stun Spore).";
     int_opt "false_swipe_slot" 0 catch_b.max_slot "1"
       "1-based party slot of False Swipe user (0 disables).";
     int_opt "false_swipe_move" 1 catch_b.max_move "2"
@@ -145,7 +146,7 @@ let battle_catch_options : Run_options.declared list =
     int_opt "setup_move" 1 catch_b.max_move "4"
       "1-based move slot of the setup move (e.g. Swords Dance).";
     int_opt "setup_uses" 1 catch_b.max_slot "2"
-      "Number of setup turns to execute during the foe's first sleep.";
+      "Number of setup turns to execute once the foe is first statused.";
     int_opt "chipper_slot" 0 catch_b.max_slot "0"
       "Optional 1-based party slot of tank/bruiser heavy-chipper (0 disables).";
     int_opt "chipper_move" 1 catch_b.max_move "1"
@@ -193,8 +194,9 @@ let battle_catch =
     name = "Battle Catch";
     category = Shiny_hunting;
     description =
-      "Catches an active BDSP wild encounter using Sleep, optional tank \
-       heavy-chipping to 20–30%, False Swipe to 1 HP, and Poké Balls.";
+      "Catches an active BDSP wild encounter using Sleep or Paralysis, \
+       optional tank heavy-chipping to 20–30%, False Swipe to 1 HP, and Poké \
+       Balls.";
     doc = "docs/guide/bdsp/battle_catch.md";
     checkpoints = Some "src/games/pokemon/bdsp/programs/battle_catch/plans";
     backends = [ Switch ];

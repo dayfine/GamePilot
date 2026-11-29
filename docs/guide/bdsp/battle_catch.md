@@ -1,8 +1,8 @@
 # Battle Catch
 
-Catches an active wild encounter in Pokémon Brilliant Diamond and Shining Pearl using Sleep,
-optional tank heavy-chipping down to 20–30% HP, False Swipe down to 1 HP, and Poké Ball throws,
-without ever selecting Run.
+Catches an active wild encounter in Pokémon Brilliant Diamond and Shining Pearl using Sleep or
+Paralysis, optional tank heavy-chipping down to 20–30% HP, False Swipe down to 1 HP, and Poké
+Ball throws, without ever selecting Run.
 
 <!-- generated:backends -->
 Runs on: the Switch.
@@ -14,6 +14,14 @@ Runs on: the Switch.
   on a shiny legendary).
 - Ensure your party slots and move slots match the `--options` flags (by default: Slot 1 lead with
   Move 3 Sleep Powder and Move 2 False Swipe, Slot 6 defensive wall, Luxury Balls in the Bag).
+- Paralysis is easier to keep than Sleep: it never wears off, so the status move is used once
+  unless it misses. Give the paralysing move's slots as `status_slot` and `status_move` (for
+  example Stun Spore or Thunder Wave); the catcher tells the two apart by the foe's pill, so no
+  other option changes (these two were `sleep_slot` and `sleep_move` before). Mind that Thunder
+  Wave does not affect Ground types such as Groudon.
+- The yellow Paralysis pill has not yet been seen by the catcher on a console: its colour is
+  drawn from the badge art. On the first paralysis run, watch that the catcher stops using the
+  status move once the pill shows, and save a frame of the paralysed foe for the reader's tests.
 
 ## Options
 
@@ -25,13 +33,13 @@ Give each as `--options KEY=VALUE`:
 | `target` | groudon \| kyogre \| latios \| latias \| mewtwo \| generic | default `groudon` | Target encounter label for logs and policy defaults. |
 | `ball` | luxury \| ultra \| timer \| dusk \| premier \| master | default `luxury` | Poké Ball type to throw. |
 | `lead_slot` | 1 to 6 | default `1` | 1-based party slot sent out at battle start. |
-| `sleep_slot` | 0 to 6 | default `1` | 1-based party slot of Sleep user (0 disables status). |
-| `sleep_move` | 1 to 4 | default `3` | 1-based move slot of the Sleep move. |
+| `status_slot` | 0 to 6 | default `1` | 1-based party slot of the Sleep or Paralysis move's user (0 disables status). |
+| `status_move` | 1 to 4 | default `3` | 1-based move slot of the status move (e.g. Sleep Powder, Stun Spore). |
 | `false_swipe_slot` | 0 to 6 | default `1` | 1-based party slot of False Swipe user (0 disables). |
 | `false_swipe_move` | 1 to 4 | default `2` | 1-based move slot of False Swipe. |
 | `setup_slot` | 0 to 6 | default `0` | Optional 1-based party slot for stat-boosting setup (0 disables). |
 | `setup_move` | 1 to 4 | default `4` | 1-based move slot of the setup move (e.g. Swords Dance). |
-| `setup_uses` | 1 to 6 | default `2` | Number of setup turns to execute during the foe's first sleep. |
+| `setup_uses` | 1 to 6 | default `2` | Number of setup turns to execute once the foe is first statused. |
 | `chipper_slot` | 0 to 6 | default `0` | Optional 1-based party slot of tank/bruiser heavy-chipper (0 disables). |
 | `chipper_move` | 1 to 4 | default `1` | 1-based move slot of the heavy-chipper's safe neutral attack. |
 | `chipper_floor_pct` | 15 to 80 | default `30` | Stop heavy-chipping once foe HP is at or below this percent. |
@@ -77,17 +85,20 @@ cd src && opam exec -- dune exec -- gamepilot run bdsp.battle_catch \
 |---|---|
 | 01-battle-catch | Catch the active BDSP wild encounter |
 
-<!-- plans: a8703769cc99 -->
+<!-- plans: 6ef8376e118a -->
 <!-- /generated -->
 
-1. **Sleep first:** Uses the configured `sleep_slot` / `sleep_move` whenever the foe is awake.
+1. **Status first:** Uses the configured `status_slot` / `status_move` whenever the foe shows no
+   status pill (neither Sleep's blue nor Paralysis's yellow).
 2. **Optional heavy chip (down to `chipper_floor_pct`):** Switches to `chipper_slot` and uses
    `chipper_move` while foe HP is above `chipper_floor_pct` (default 30%), stopping well above KO
    range.
 3. **False Swipe to 1 HP:** Switches back to `false_swipe_slot` and uses `false_swipe_move` until
    foe HP is in red (≤ 15%).
 4. **Ball loop:** Switches to `wall_slot` (when configured) and throws `ball` until caught,
-   re-applying Sleep if the foe wakes up and re-chipping if it heals (e.g. Rest / Aqua Ring).
+   re-applying the status if the foe wakes up or its paralysis is gone (a miss, Limber, Rest) and
+   re-chipping if it heals (e.g. Rest / Aqua Ring). A foe asleep from its own Rest counts as
+   statused.
    When using medicine, the catcher waits for the recipient prompt before confirming.
 
 The catcher reads the highlighted battle command before opening Fight, Pokémon, or Bag.
