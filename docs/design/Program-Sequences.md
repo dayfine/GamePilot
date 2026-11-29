@@ -144,6 +144,23 @@ Expanded, the sweep is 4 iterations of 4 steps, 16 runs. Ten languages would be 
   a sequence that tried a step again would multiply them.
 - **A step refused before any press** (the static check, a plan or option check, `run_series`'
   `Error`) is never retried, under either policy: it would be refused again.
+- **Someone watches a stopped sequence.** A sequence runs unattended, but an agent (or the user)
+  watches it and steps in when it stops on a failure: the sequence does not try to clean up after
+  itself.
+  - **Waking the watcher.** The sequence's process ends when it fails, so an agent that started it
+    in the background is woken by its exit. For a sequence started elsewhere (`--detach`, the hub),
+    `gamepilot sequence wait SEQ_ID` blocks until the sequence ends and prints its result: the
+    failed step, its program and options, the step's failure (code and detail), its last frame's
+    path and its run folder. An agent runs it in the background and is woken the same way.
+  - **What the watcher finds.** The sequence's record says `failed` at step N with the resume
+    point. The console is as the step left it (no close-game, no `always` steps), and the claim is
+    released, so the watcher can look (`ctl` screenshot) and fix it by hand (`ctl` presses), and
+    no program takes the console meanwhile only if the watcher reserves it first (`console reserve`,
+    #437).
+  - **Going on.** `--resume SEQ_ID` reruns the failed step as above. When the watcher finished the
+    step by hand, `--resume SEQ_ID --after STEP` records that step as done by hand (in the
+    sequence's record, so the history shows it) and starts at the next one. The watcher can also
+    end the sequence: `gamepilot sequence abandon SEQ_ID`, recorded the same way.
 - **Stop is not failure.** Today a stopped series ends as a failure at `stopped` / `stop`
   (`Switch_series`, `Series_daemons`) with exit code 1; the runner tells a stop by
   `Claim.stop_requested` on the claim it holds and ends the sequence "stopped".
@@ -258,8 +275,8 @@ Expanded, the sweep is 4 iterations of 4 steps, 16 runs. Ten languages would be 
 3. **Console states** in the registry, and the function that says whether one fits the next.
 4. **The pure sequence library** and its lint layer; `Run_options.Some_of`.
 5. **`Console_hold`'s `?held`**, through `Checkpoint_families.t.run_series`, and `check_series`.
-6. **The runner**: `sequence_command.ml`, `gamepilot run FILE.sequence.json`, `--resume`, the
-   records, the series ID per step.
+6. **The runner**: `sequence_command.ml`, `gamepilot run FILE.sequence.json`, `--resume` (and
+   `--after STEP`), `gamepilot sequence wait` and `abandon`, the records, the series ID per step.
 7. **The watch page and the hub**: the step header, `.watch/sequences/`, Stop, Resume,
    `POST /api/sequences`.
 8. **The PLZA sweep file** with the four languages that have gift images; then claim-gifts' option
