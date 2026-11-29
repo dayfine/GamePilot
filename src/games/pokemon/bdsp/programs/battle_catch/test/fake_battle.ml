@@ -15,6 +15,7 @@ type turn_effect =
   | Sleep
   | Wake
   | Paralyze
+  | Cure
   | Player_hp of int
   | Faint
   | Caught
@@ -93,6 +94,7 @@ let apply state = function
   | Sleep -> state.sleeping <- true
   | Wake -> state.sleeping <- false
   | Paralyze -> state.paralyzed <- true
+  | Cure -> state.paralyzed <- false
   | Player_hp hp -> state.hp.(active state - 1) <- hp
   | Faint ->
       state.hp.(active state - 1) <- 0;
