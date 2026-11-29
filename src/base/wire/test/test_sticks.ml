@@ -2,25 +2,32 @@
    commands a program builds, a press without sticks stays a plain press, and
    a tilt outside -1..1 is an error. *)
 
+open OUnit2
+open Matchers
+
 let protocol_file name =
   let rec up dir =
     let candidate = Filename.concat dir (Filename.concat "protocol/v1" name) in
     if Sys.file_exists candidate then candidate
     else
       let parent = Filename.dirname dir in
-      if parent = dir then failwith ("protocol/v1/" ^ name ^ " not found")
+      if parent = dir then assert_failure ("protocol/v1/" ^ name ^ " not found")
       else up parent
   in
   up (Sys.getcwd ())
 
-let golden_call name =
-  match Wire.message_of_json (Yojson.Safe.from_file (protocol_file name)) with
-  | Wire.Request { call; _ } -> call
-  | _ -> failwith (name ^ ": expected a request")
+let golden_message name =
+  Wire.message_of_json (Yojson.Safe.from_file (protocol_file name))
 
-let stick x y = match Wire.stick x y with Ok s -> s | Error e -> failwith e
+(* The commands of a submit request, none for any other message. *)
+let submit_commands = function
+  | Wire.Request { call = Wire.Submit { commands; _ }; _ } -> Some commands
+  | _ -> None
 
-let check_golden_run () =
+let stick x y =
+  match Wire.stick x y with Ok s -> s | Error e -> assert_failure e
+
+let test_golden_run _ =
   let expected =
     [
       Wire.press ~left_stick:(stick 0. 1.) ~hold_ms:1200 ~cooldown_ms:0 [ B ];
@@ -28,18 +35,27 @@ let check_golden_run () =
       Wire.press ~right_stick:(stick (-1.) 0.) ~hold_ms:300 ~cooldown_ms:100 [];
     ]
   in
-  (match golden_call "44-submit.sticks.request.json" with
-  | Wire.Submit { batch_id = "run"; commands; _ } when commands = expected -> ()
-  | _ -> failwith "FAILED the golden run decodes to other commands");
-  print_endline "ok golden run"
+  assert_that
+    (golden_message "44-submit.sticks.request.json")
+    (matching ~msg:"the golden run is not a submit of batch run"
+       (function
+         | Wire.Request
+             { call = Wire.Submit { batch_id = "run"; commands; _ }; _ } ->
+             Some commands
+         | _ -> None)
+       (equal_to ~msg:"the golden run decodes to other commands" expected))
 
 (* A press without sticks is a v1.11 press: no stick fields on the wire, and
    it decodes back equal (the golden Start press is one). *)
-let check_press_without_sticks () =
+let test_press_without_sticks _ =
   let start = Wire.press ~hold_ms:100 ~cooldown_ms:100 [ Start ] in
-  (match golden_call "08-submit.request.json" with
-  | Wire.Submit { commands = first :: _; _ } when first = start -> ()
-  | _ -> failwith "FAILED the golden Start press is not Wire.press [Start]");
+  assert_that
+    (golden_message "08-submit.request.json")
+    (matching ~msg:"the golden Start request is not a submit" submit_commands
+       (matching ~msg:"the golden Start submit has no command"
+          (function first :: _ -> Some first | [] -> None)
+          (equal_to ~msg:"the golden Start press is not Wire.press [Start]"
+             start)));
   let json =
     Wire.json_of_message
       (Wire.Request
@@ -51,45 +67,55 @@ let check_press_without_sticks () =
          })
   in
   let text = Yojson.Safe.to_string json in
-  if
-    List.exists
-      (fun f -> Strings.Contains.substring text f)
-      [ "left_stick"; "right_stick" ]
-  then failwith ("FAILED a press without sticks encodes a stick: " ^ text);
-  (match Wire.message_of_json json with
-  | Wire.Request { call = Wire.Submit { commands = [ c ]; _ }; _ }
-    when c = start ->
-      ()
-  | _ -> failwith "FAILED a press without sticks does not decode back equal");
-  print_endline "ok a press without sticks round-trips without stick fields"
+  List.iter
+    (fun f ->
+      assert_that text
+        (not_
+           ~msg:("a press without sticks encodes " ^ f ^ ": " ^ text)
+           (contains_substring f)))
+    [ "left_stick"; "right_stick" ];
+  assert_that
+    (Wire.message_of_json json)
+    (matching ~msg:"a press without sticks does not decode to a submit"
+       submit_commands
+       (equal_to ~msg:"a press without sticks does not decode back equal"
+          [ start ]))
 
 let submit_with command =
   Printf.sprintf
     {|{"jsonrpc":"2.0","id":1,"method":"submit","params":{"batch_id":"b","commands":[%s]}}|}
     command
 
-let check_rejected () =
+(* [text] does not decode: [Wire.Decode_error] names what is wrong. *)
+let is_rejected text =
+  match Wire.message_of_string text with
+  | _ -> assert_failure ("decoded: " ^ text)
+  | exception Wire.Decode_error _ -> ()
+
+let test_rejected_on_the_wire _ =
   List.iter
-    (fun command ->
-      match Wire.message_of_string (submit_with command) with
-      | _ -> failwith ("FAILED decoded: " ^ command)
-      | exception Wire.Decode_error e -> Printf.printf "ok rejected: %s\n" e)
+    (fun command -> is_rejected (submit_with command))
     [
       {|{"press":[],"left_stick":[1.5,0],"hold_ms":1,"cooldown_ms":0}|};
       {|{"press":[],"right_stick":[0,-1.01],"hold_ms":1,"cooldown_ms":0}|};
       {|{"press":[],"left_stick":[0],"hold_ms":1,"cooldown_ms":0}|};
       {|{"press":[],"left_stick":[0,0,0],"hold_ms":1,"cooldown_ms":0}|};
       {|{"press":[],"left_stick":["up",0],"hold_ms":1,"cooldown_ms":0}|};
-    ];
+    ]
+
+let test_out_of_range_sticks _ =
   List.iter
-    (fun (x, y) ->
-      match Wire.stick x y with
-      | Ok _ -> failwith (Printf.sprintf "FAILED stick %g %g accepted" x y)
-      | Error _ -> ())
-    [ (1.0001, 0.); (0., -2.); (Float.nan, 0.); (0., Float.infinity) ];
-  print_endline "ok out of range sticks are errors"
+    (fun (x, y) -> assert_that (Wire.stick x y) is_error)
+    [ (1.0001, 0.); (0., -2.); (Float.nan, 0.); (0., Float.infinity) ]
 
 let () =
-  check_golden_run ();
-  check_press_without_sticks ();
-  check_rejected ()
+  run_test_tt_main
+    ("sticks"
+    >::: [
+           "golden run" >:: test_golden_run;
+           "a press without sticks round-trips without stick fields"
+           >:: test_press_without_sticks;
+           "out of range sticks are rejected on the wire"
+           >:: test_rejected_on_the_wire;
+           "out of range sticks are errors" >:: test_out_of_range_sticks;
+         ])
