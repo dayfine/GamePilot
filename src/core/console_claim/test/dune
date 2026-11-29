@@ -1,0 +1,10 @@
+(executable
+ (name hold_claim)
+ (modules hold_claim)
+ (libraries gamepilot.console_claim))
+
+(test
+ (name test_console_claim)
+ (modules test_console_claim)
+ (libraries unix gamepilot.table_test gamepilot.console_claim)
+ (deps hold_claim.exe))
