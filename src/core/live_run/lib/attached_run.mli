@@ -4,12 +4,9 @@
     like a series' run. The wire log stays with a daemon already up; its own
     daemon logs to the run folder. *)
 
-val default_runs_dir : unit -> string
-(** $GAMEPILOT_RUNS, else [$HOME/.local/share/gamepilot/runs]. *)
-
 val runs_dir_flag : string list -> (string * string list, string) result
 (** [--runs-dir DIR] out of the args, wherever it is, and the other args; else
-    $GAMEPILOT_RUNS, else [$HOME/.local/share/gamepilot/runs]. *)
+    {!Run_record.default_runs_dir}. *)
 
 val start :
   ?backend:string ->

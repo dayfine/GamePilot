@@ -13,8 +13,11 @@ type ending = Run_record.ending = {
 }
 [@@deriving test_matcher]
 
+let quoted = Printf.sprintf "%S"
+
 let run_name name actual expected =
-  name >:: fun _ -> assert_that actual (equal_to ~msg:name expected)
+  name >:: fun _ ->
+  assert_that actual (equal_to ~printer:quoted ~msg:name expected)
 
 (* [format_ending] gives the line [line] and the ending [result], [at],
    [reason]. *)
@@ -22,11 +25,11 @@ let ending name actual (line, result, at, reason) =
   name >:: fun _ ->
   assert_that actual
     (pair
-       (equal_to ~msg:(name ^ ": line") line)
+       (equal_to ~printer:quoted ~msg:(name ^ ": line") line)
        (match_ending
-          ~result:(equal_to ~msg:(name ^ ": result") result)
-          ~at:(equal_to ~msg:(name ^ ": at") at)
-          ~reason:(equal_to ~msg:(name ^ ": reason") reason)))
+          ~result:(equal_to ~printer:quoted ~msg:(name ^ ": result") result)
+          ~at:(equal_to ~printer:quoted ~msg:(name ^ ": at") at)
+          ~reason:(equal_to ~printer:quoted ~msg:(name ^ ": reason") reason)))
 
 let () =
   run_test_tt_main

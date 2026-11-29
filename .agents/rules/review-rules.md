@@ -596,7 +596,10 @@ matcher from `ppx_test_matcher`: the test re-declares the type
 (`type box = Wire.box = { ... } [@@deriving test_matcher]`) and calls `match_box`, passing `__`
 for a field it ignores on purpose, so a field added to the record breaks the test until it says
 what it expects. Pass `equal_to ~printer` where the value prints cheaply (strings, ints, bools,
-or a printer the library already has), so a failure shows the expected and the actual value. The
+or a printer the library already has), so a failure shows the expected and the actual value. A
+re-declared type derives `show` together with `test_matcher` (`[@@deriving test_matcher, show]`,
+`ppx_deriving.show`), and its `equal_to` gets `~printer:show_<type>` (`[%show: <type> list]` for a
+list); a library variant a test compares whole is re-declared for `show` alone when it is small. The
 packages are test-only (`lint_dune.sh` refuses them in a `lib/dune`).
 
 - Why: the user filed the adoption as https://github.com/dayfine/GamePilot/issues/339: hand-rolled
@@ -605,6 +608,8 @@ packages are test-only (`lint_dune.sh` refuses them in a `lib/dune`).
 - Good: `assert_that specs (elements_are [ match_probe_spec ~id:(equal_to id) ~box:(match_box
   ~x:(near 0.38) ...) ~ink:is_none ... ])`
   (`src/games/pokemon/bdsp/readers/test/test_eye_blink_reader.ml`).
+- Good: `type verdict = Checkpoint_trials.verdict = ... [@@deriving show]`, then
+  `equal_to ~printer:show_verdict expected` (`src/engine/run/test/test_checkpoint_trials.ml`).
 - Find: tests that still roll their own: `grep -rlnE --include='test_*.ml' '^let (fail|assert_[a-z_]+) ' src`.
   Older tests migrate in their own PRs, not as a side effect of an unrelated change.
 

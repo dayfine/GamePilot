@@ -206,7 +206,7 @@ Failures:
 ## How it works
 
 `Plza_checkpoint_series.Checkpoint_series` runs each checkpoint in its own daemon and run folder,
-with the watch page, and `Plza_series.Runs` gives it the story's attempt.
+with the watch page, and `Plza_autostory_series.Runs` gives it the story's attempt.
 `Plza_checkpoint_series.Run_attempts` decides when to reload (`Plza_autostory.Game_reload`) and
 try again, and `Plza_autostory.Start_signature` checks the start and end (story flags through
 `Plza_autostory.Story_flag_read`).

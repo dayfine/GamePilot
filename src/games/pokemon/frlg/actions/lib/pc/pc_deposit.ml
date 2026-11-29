@@ -50,9 +50,6 @@ let label (v : Pc_screen.view) =
       | None -> text (Text.Text_lines.pc_withdraw_menu_row row) mon_menu_rows)
   | _ -> None
 
-let wait ms =
-  ignore (Effects.submit [ Wire.Wait { wait_ms = ms } ] : Wire.batch_done)
-
 let frame () =
   match Effects.read () with
   | Some m -> Pc_screen.read m
@@ -62,7 +59,7 @@ let frame () =
 let view () =
   let v = frame () in
   if v.screen = Overworld then (
-    wait overworld_confirm_ms;
+    Switch.Switch_presses.wait overworld_confirm_ms;
     frame ())
   else v
 

@@ -20,14 +20,14 @@ type viewport = Nso_gba | Native
 (** The rules a program's checkpoint plans are written over, which pick the
     library that loads and runs them. [Pokemon_grid]: the Pokémon grid rules
     (Pokemon_engine, the FRLG runner); [Plza_story]: PLZA's story rules
-    (Plza_engine, Plza_series); [Pokemon_home]: Pokémon HOME plans run from the
-    Switch's HOME menu (Plza_engine, Plza_bank_home_series); [Plza_gifts]:
-    PLZA's plans run from its main menu's Mystery Gift (Plza_engine,
-    Plza_claim_gifts_series); [Bdsp_underground]: BDSP's Grand Underground
-    series (Bdsp_engine, Bdsp_underground_series); [Bdsp_static_rng]: BDSP's
-    static legendary RNG series (Bdsp_engine, Bdsp_static_rng_series);
-    [Bdsp_battle_catch]: BDSP's wild-battle catcher series (Bdsp_engine,
-    Bdsp_battle_catch_series). *)
+    (Plza_engine, Plza_autostory_series); [Pokemon_home]: Pokémon HOME plans run
+    from the Switch's HOME menu (Plza_engine, Plza_bank_home_series);
+    [Plza_gifts]: PLZA's plans run from its main menu's Mystery Gift
+    (Plza_engine, Plza_claim_gifts_series); [Bdsp_underground]: BDSP's Grand
+    Underground series (Bdsp_engine, Bdsp_underground_series);
+    [Bdsp_static_rng]: BDSP's static legendary RNG series (Bdsp_engine,
+    Bdsp_static_rng_series); [Bdsp_battle_catch]: BDSP's wild-battle catcher
+    series (Bdsp_engine, Bdsp_battle_catch_series). *)
 type rules =
   | Pokemon_grid
   | Plza_story

@@ -1,0 +1,4 @@
+(library
+ (name console_claim)
+ (public_name gamepilot.console_claim)
+ (libraries unix yojson gamepilot.repo_io))

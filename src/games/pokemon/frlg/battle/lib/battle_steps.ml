@@ -26,9 +26,6 @@ let tap_all ?(hold_ms = tap_hold_ms) ?(cooldown_ms = tap_gap_ms) buttons =
   let tap b = Wire.press ~hold_ms ~cooldown_ms [ b ] in
   ignore (Effects.submit (List.map tap buttons) : Wire.batch_done)
 
-let wait ms =
-  ignore (Effects.submit [ Wire.Wait { wait_ms = ms } ] : Wire.batch_done)
-
 let shows ?(timeout_ms = menu_timeout_ms) pred =
   match Effects.await ~timeout_ms pred with
   | Effects.Holds _ -> true
@@ -167,13 +164,13 @@ let carry_out : Event_rule.step -> Battle.event option = function
       tap_all [ button ];
       None
   | Look ->
-      wait look_every_ms;
+      Switch.Switch_presses.wait look_every_ms;
       None
 
 let look_once state =
   match Effects.read () with
   | None ->
-      wait look_every_ms;
+      Switch.Switch_presses.wait look_every_ms;
       (state, None)
   | Some m ->
       let facts = Battle_look.of_measurements m in

@@ -18,10 +18,6 @@ let throw_press_ms = 640
 let use_presses = 4
 let mash_release_ms = 340
 let opening_timeout_ms = 15000
-
-let wait ms =
-  ignore (Effects.submit [ Wire.Wait { wait_ms = ms } ] : Wire.batch_done)
-
 let menu_tap = M.hold ~hold_ms:M.tap_hold_ms ~cooldown_ms:M.tap_release_ms
 
 let tap buttons =
@@ -187,7 +183,7 @@ let rec wait_for_throw ~deadline polls : Capture.throw_end =
     | Some m when Battle_screen.battle_menu m -> Broke_free
     | Some m when player_down m && player_fainted () -> Player_fainted
     | _ when polls mod presses_per_check <> 0 ->
-        wait throw_poll_ms;
+        Switch.Switch_presses.wait throw_poll_ms;
         wait_for_throw ~deadline (polls + 1)
     | _ when Pacing_steps.overworld_shows () -> Caught
     | _ ->

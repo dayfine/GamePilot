@@ -150,7 +150,7 @@ let main args =
       frames = None;
       program = None;
       viewport = None;
-      runs_dir = Attached_run.default_runs_dir ();
+      runs_dir = Run_record.default_runs_dir ();
     }
   in
   let ( let* ) = Result.bind in

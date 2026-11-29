@@ -9,6 +9,7 @@ depends: [
   "ounit2" {with-test}
   "matchers" {with-test}
   "ppx_test_matcher" {with-test}
+  "ppx_deriving" {with-test}
   "odoc" {with-doc}
 ]
 build: [

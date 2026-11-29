@@ -23,18 +23,23 @@ let alive pid =
   | exception Unix.Unix_error _ -> false
   | exception Invalid_argument _ -> true
 
-let entry_of_file path =
-  match R.of_json (Yojson.Safe.from_file path) with
-  | entry -> Some entry
-  | exception Yojson.Json_error _ -> None
+(* Wire.Decode_error stays caught here until the wire decoders return a Result
+   (#273, 1.1). *)
+let decoded of_json json =
+  match of_json json with
+  | value -> Some value
   | exception Wire.Decode_error _ -> None
-  | exception Sys_error _ -> None
+
+let entry_of_file path =
+  match Repo_io.Json_file.read path with
+  | Ok json -> decoded R.of_json json
+  | Error _ -> None
 
 (* The live entries in [dir], in pid order; none when it does not exist. *)
 let live_entries dir =
-  match Sys.readdir dir with
-  | exception Sys_error _ -> []
-  | names ->
+  match Repo_io.File_io.result (fun () -> Sys.readdir dir) with
+  | Error _ -> []
+  | Ok names ->
       Array.to_list names
       |> List.filter (fun n -> Filename.check_suffix n ".json")
       |> List.filter_map (fun n -> entry_of_file (Filename.concat dir n))
@@ -70,12 +75,13 @@ let http_get port path =
       | None -> None)
 
 let summary port =
-  match http_get port "/summary.json" with
-  | Some body -> Some (R.summary_of_json (Yojson.Safe.from_string body))
-  | None -> None
-  | exception Unix.Unix_error _ -> None
-  | exception Yojson.Json_error _ -> None
-  | exception Wire.Decode_error _ -> None
+  let body () = http_get port "/summary.json" in
+  match Repo_io.File_io.result body with
+  | Ok (Some body) ->
+      Option.bind
+        (Result.to_option (Repo_io.Json_file.of_string body))
+        (decoded R.summary_of_json)
+  | Ok None | Error _ -> None
 
 (* "4:05" or "1:02:09", as on the page. *)
 let duration ms =
@@ -151,7 +157,7 @@ let rec parse f = function
 
 (* --backfill: run.json for old run folders (Run_backfill). *)
 let main args =
-  let runs_dir = Run_flags.data_dir "GAMEPILOT_RUNS" "runs" in
+  let runs_dir = Run_record.default_runs_dir () in
   match parse { runs_dir; backfill = false; apply = false } args with
   | Error e -> Error e
   | Ok { apply = true; backfill = false; _ } -> Error "--apply needs --backfill"

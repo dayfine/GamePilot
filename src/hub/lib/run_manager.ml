@@ -24,10 +24,10 @@ type t = {
   mutable runs : run_entry list;
 }
 
-let default_runs_dir () = Repo_io.Repo_files.data_dir "GAMEPILOT_RUNS" "runs"
-
 let create ~config_path ?runs_dir ?listen () =
-  let runs_dir = Option.value runs_dir ~default:(default_runs_dir ()) in
+  let runs_dir =
+    Option.value runs_dir ~default:(Run_record.default_runs_dir ())
+  in
   { config_path; runs_dir; listen; next_id = 0; runs = [] }
 
 let config_path st = st.config_path

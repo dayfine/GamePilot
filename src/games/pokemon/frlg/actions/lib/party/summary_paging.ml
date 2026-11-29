@@ -1,16 +1,13 @@
 open Frlg_readers
 module M = Menu_input
 
-let wait ms =
-  ignore (Effects.submit [ Wire.Wait { wait_ms = ms } ] : Wire.batch_done)
-
 let settled read =
   let rec go previous reads =
     let r = read () in
     if r <> None && r = previous then r
     else if reads >= Summary_moves.max_reads then None
     else (
-      wait Summary_moves.reread_ms;
+      Switch.Switch_presses.wait Summary_moves.reread_ms;
       go r (reads + 1))
   in
   go None 1

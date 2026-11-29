@@ -7,8 +7,8 @@ type t
 val create :
   config_path:string -> ?runs_dir:string -> ?listen:string -> unit -> t
 (** Creates an empty run manager for [config_path], [runs_dir] (default
-    [GAMEPILOT_RUNS] / [~/.local/share/gamepilot/runs]), and optional [listen]
-    address forwarded to [--watch] runs. *)
+    {!Run_record.default_runs_dir}), and optional [listen] address forwarded to
+    [--watch] runs. *)
 
 val config_path : t -> string
 (** Returns the [consoles.json] path configured on the manager. *)
