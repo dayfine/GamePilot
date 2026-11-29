@@ -59,7 +59,8 @@ let template glyphs text =
   Result.bind (line glyphs text) (fun l ->
       Text_drawing.draw_mask ~layer:Shadow glyphs ~width:l.width
         ~indent:l.indent ~top:rows_top ~height:rows text
-      |> Result.map (fun image -> (l, Png_encoding.encode_rgb image)))
+      |> fun image ->
+      Result.bind image Text_drawing.png |> Result.map (fun png -> (l, png)))
 
 let probe_of (l : Text_lines.t) text ~template =
   Wire.template_match_probe ~ink ~skip_seams:true

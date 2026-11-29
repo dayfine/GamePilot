@@ -46,6 +46,7 @@ let template_ncc_kind = "core.template_ncc@1"
 let color_count_kind = "core.color_count@1"
 let line_shares_kind = "core.line_shares@1"
 let find_kind = "core.find@1"
+let gray_pixels_kind = "core.gray_pixels@1"
 
 let bare ~id ~kind ~box ~delivery =
   {
@@ -94,6 +95,9 @@ let find_probe ?template ~id ~box ~delivery params =
     template;
     find = Some params;
   }
+
+let gray_pixels_probe ~id ~box ~delivery =
+  bare ~id ~kind:gray_pixels_kind ~box ~delivery
 
 let channels_of_json what j =
   let* l = to_list what j in

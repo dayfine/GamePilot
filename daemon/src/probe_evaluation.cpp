@@ -1,5 +1,7 @@
 #include "probe_evaluation.h"
 
+#include <algorithm>
+#include <cmath>
 #include <opencv2/imgproc.hpp>
 
 namespace gamepilot {
@@ -31,6 +33,19 @@ FrameFind map_find_probe(const FindSpec& spec, const TemplateStore& templates,
                   find_template(templates, spec.shape_hash));
 }
 
+// The size in game pixels of `pixels`, a rectangle of a width x height frame:
+// its frame pixels over the frame pixels per game pixel, rounded, at least 1.
+cv::Size game_size_of(const cv::Rect& pixels, const Viewport& viewport,
+                      int width, int height) {
+  const double x_scale = viewport.picture.w * width / viewport.game_width;
+  const double y_scale = viewport.picture.h * height / viewport.game_height;
+  const auto unscaled = [](int size, double scale) {
+    return std::max(1, static_cast<int>(std::lround(size / scale)));
+  };
+  return cv::Size(unscaled(pixels.width, x_scale),
+                  unscaled(pixels.height, y_scale));
+}
+
 }  // namespace
 
 FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
@@ -48,6 +63,10 @@ FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
   if (probe.kind == kFindKind && probe.find) {
     mapped.find =
         map_find_probe(*probe.find, templates, viewport, width, height);
+    return mapped;
+  }
+  if (probe.kind == kGrayPixelsKind) {
+    mapped.game_size = game_size_of(mapped.pixels, viewport, width, height);
     return mapped;
   }
   if (probe.kind != kTemplateMatchKind && probe.kind != kTemplateNccKind) {
@@ -106,6 +125,9 @@ ProbeResult evaluate_probe(const FrameProbe& probe, const cv::Mat& frame) {
     found.picture_x = probe.viewport.picture.x * frame.cols;
     found.picture_y = probe.viewport.picture.y * frame.rows;
     return found;
+  }
+  if (probe.spec.kind == kGrayPixelsKind) {
+    return gray_pixels(frame, probe.pixels, probe.game_size);
   }
   if (probe.spec.kind == kLineSharesKind) {
     return line_shares(frame, probe.pixels, probe.spec.pixel_test);

@@ -68,3 +68,7 @@ let draw_mask ?(layer = Glyph_table.Text) glyphs ~width ~indent ~top ~height
       in
       ignore (List.fold_left draw_at indent gs);
       Ok image
+
+let png image =
+  Png_encoding.encode_rgb ~width:image.width ~height:image.height
+    (Bytes.to_string image.pixels)

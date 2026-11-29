@@ -104,6 +104,14 @@ void check_requests(const std::map<std::string, pa::JsonValue>& files) {
         ncc.probes[0].template_hash.size() == 64 && !ncc.probes[0].ink &&
         !ncc.probes[0].skip_seams);
 
+  const SubscribeParams gray = decode_subscribe(
+      decode_request(files.at("61-subscribe.gray_pixels.request.json"))
+          .params);
+  CHECK(gray.probes.size() == 1);
+  CHECK(gray.probes[0].kind == kGrayPixelsKind &&
+        gray.probes[0].delivery == "every" &&
+        gray.probes[0].template_hash.empty());
+
   const Request unsubscribe =
       decode_request(files.at("21-unsubscribe.request.json"));
   CHECK(unsubscribe.method == "unsubscribe");
@@ -382,6 +390,13 @@ void check_encoders(const std::map<std::string, pa::JsonValue>& files) {
   CHECK(frame_notification(1001, 0, 16683.3,
                            probe_results_json({{"eye.player", eye}})) ==
         files.at("57-frame.template_ncc.notification.json"));
+  const ProbeResult capture =
+      GrayPixels{4, 3,
+                 std::string("\x0c\x28\xc8\xd2\x0f\x2c\xbe\xcd\x12\x3c"
+                             "\x78\x82")};
+  CHECK(frame_notification(1201, 0, 20033.4,
+                           probe_results_json({{"eye.capture", capture}})) ==
+        files.at("62-frame.gray_pixels.notification.json"));
   CHECK(gap_notification(1002, 1004, 16683.3, 16750.0) ==
         files.at("58-gap.notification.json"));
   CHECK(result_message(pa::JsonValue(std::int64_t{10}),
@@ -650,7 +665,7 @@ int main() {
   const auto files = load_contracts();
   // One per protocol/v1 golden file. The checks below index files by name,
   // so they run only when every one is there.
-  constexpr std::size_t kGoldenFiles = 60;
+  constexpr std::size_t kGoldenFiles = 62;
   CHECK(files.size() == kGoldenFiles);
   if (files.size() == kGoldenFiles) {
     check_requests(files);

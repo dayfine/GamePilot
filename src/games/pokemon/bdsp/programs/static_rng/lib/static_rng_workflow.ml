@@ -8,10 +8,13 @@ type outcome =
   | Calibration_battle of { attempt : int; advance : int; reading : R.reading }
   | Exhausted of { attempts : int; last_reason : string }
 
+type eye_place = Eye_template_capture.place = Pedestal | Chamber
+
 type game_steps = {
   log : string -> unit;
   update_counters : attempt:int -> max_attempts:int -> phase:string -> unit;
   freeze_player : unit -> unit;
+  ready_eye : eye_place -> (unit, string) result;
   recover_pedestal_seed :
     timeout_s:int -> (Pedestal_seed_finder.outcome, string) result;
   enter_chamber : unit -> (unit, string) result;
@@ -30,6 +33,14 @@ type attempt_result =
   | Hit of E.hit * R.reading
   | Calibrate of int * R.reading
   | Retry of string
+  | Stop of string
+
+(* Why an attempt ended early: a miss soft-resets and tries again; a stop ends
+   the hunt (no eye template to watch blinks with). *)
+type failure = Miss of string | Stop_hunt of string
+
+let miss r = Result.map_error (fun e -> Miss e) r
+let stop r = Result.map_error (fun e -> Stop_hunt e) r
 
 let trigger_config_of_options (opts : Opts.t) =
   let target =
@@ -93,10 +104,11 @@ let enter_and_reidentify ~steps ~attempt ~opts ~seed_hex
       preview.advances
   in
   log_phase ~steps ~attempt ~opts "enter_chamber" msg;
-  let* () = steps.enter_chamber () in
+  let* () = miss (steps.enter_chamber ()) in
+  let* () = stop (steps.ready_eye Chamber) in
   log_phase ~steps ~attempt ~opts "reidentify_1pk"
     "Re-identifying in-chamber 1PK advance anchor...";
-  steps.reidentify_in_chamber ~base_state:seed.state
+  miss (steps.reidentify_in_chamber ~base_state:seed.state)
 
 let lock_in_place ~steps ~attempt ~opts ~seed_hex
     (seed : Pedestal_seed_finder.outcome) (preview : E.hit) =
@@ -112,8 +124,11 @@ let lock_in_place ~steps ~attempt ~opts ~seed_hex
 
 let acquire_anchor ~steps ~attempt ~(opts : Opts.t) =
   steps.freeze_player ();
-  let* seed = steps.recover_pedestal_seed ~timeout_s:opts.seed_timeout_s in
-  let* preview = check_seed_early_hit ~opts seed.state in
+  let* () = stop (steps.ready_eye Pedestal) in
+  let* seed =
+    miss (steps.recover_pedestal_seed ~timeout_s:opts.seed_timeout_s)
+  in
+  let* preview = miss (check_seed_early_hit ~opts seed.state) in
   let seed_hex = Bdsp_rng.Xorshift128.state_to_string seed.state in
   match opts.target.entry_mode with
   | Bdsp_rng.Static_targets.Ramanas_slate_chamber ->
@@ -168,7 +183,7 @@ let run_attempt ~steps ~attempt ~(opts : Opts.t) =
          anchor.next_pokemon_blink_min_seconds
          anchor.next_pokemon_blink_max_seconds opts.target.template.species);
     let* trig =
-      steps.trigger_encounter (trigger_config_of_options opts) anchor
+      miss (steps.trigger_encounter (trigger_config_of_options opts) anchor)
     in
     let confirm_batch_elapsed_ms =
       trig.batch_done.t_ms -. trig.plan.confirm_t_ms
@@ -188,7 +203,8 @@ let run_attempt ~steps ~attempt ~(opts : Opts.t) =
     Ok (anchor.base_state, trig.plan.hit, steps.detect_shiny ())
   in
   match res with
-  | Error e -> Retry e
+  | Error (Miss e) -> Retry e
+  | Error (Stop_hunt e) -> Stop e
   | Ok (base_state, hit, reading) ->
       classify_battle ~log:steps.log ~opts ~base_state hit reading
 
@@ -206,6 +222,12 @@ let retry_after_miss ~steps ~attempt ~(opts : Opts.t) ~reason next =
         Exhausted
           { attempts = attempt; last_reason = "soft reset failed: " ^ e })
 
+let stop_hunt ~steps ~attempt ~(opts : Opts.t) reason =
+  steps.log
+    (Printf.sprintf "[attempt %d/%d] stopping: %s" attempt opts.max_attempts
+       reason);
+  Exhausted { attempts = attempt; last_reason = reason }
+
 let run ~steps (opts : Opts.t) =
   steps.log ("Starting bdsp.static_rng: " ^ Opts.format_summary opts);
   let rec loop attempt =
@@ -220,6 +242,7 @@ let run ~steps (opts : Opts.t) =
           "Parked on the battle screen for a calibration catch.";
         Calibration_battle { attempt; advance; reading }
     | Retry reason -> retry_after_miss ~steps ~attempt ~opts ~reason loop
+    | Stop reason -> stop_hunt ~steps ~attempt ~opts reason
   in
   if not opts.reload_save then loop 1
   else (

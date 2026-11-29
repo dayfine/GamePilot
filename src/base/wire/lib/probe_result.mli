@@ -27,6 +27,9 @@ type probe_result =
           and the mean of those in range ([None] when there are none) *)
   | Line_shares of Line_shares.t  (** [core.line_shares@1] *)
   | Find of { blobs : Blob_find.blob list }  (** [core.find@1] *)
+  | Gray_pixels of { width : int; height : int; pixels : string }
+      (** [core.gray_pixels@1]: the box's pixels as 8-bit grayscale in game
+          pixels, row by row ([width * height] bytes) *)
   | Other of json  (** a kind this side does not know, kept verbatim *)
 
 val probes_of_json :

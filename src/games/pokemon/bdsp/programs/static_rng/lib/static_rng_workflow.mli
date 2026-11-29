@@ -33,7 +33,13 @@ type outcome =
     }  (** A known non-shiny battle parked for a calibration catch. *)
   | Exhausted of { attempts : int; last_reason : string }
       (** Stopped without confirming a shiny encounter after [attempts] tries,
-          carrying the last failure or miss reason. *)
+          carrying the last failure or miss reason, or stopped at once when no
+          eye template could be made ({!game_steps.ready_eye}). *)
+
+(** Where the player's eye is watched. *)
+type eye_place = Eye_template_capture.place =
+  | Pedestal  (** at the empty pedestal, before the [0PK] seed search *)
+  | Chamber  (** in the Mystery Space, before the [1PK] re-identification *)
 
 type game_steps = {
   log : string -> unit;
@@ -43,6 +49,11 @@ type game_steps = {
   freeze_player : unit -> unit;
       (** Opens the Bike key-item dialog ([+ -> Right]) so the player stands
           frozen facing South with no idle head fidgets. *)
+  ready_eye : eye_place -> (unit, string) result;
+      (** Makes the eye template for the place ready, cutting it from the
+          player's blinks on its first use ({!Eye_template_capture}), with the
+          player frozen there. An [Error] stops the hunt: without a template no
+          blink can be read. *)
   recover_pedestal_seed :
     timeout_s:int -> (Pedestal_seed_finder.outcome, string) result;
       (** Recovers the confirmed 128-bit seed from [0PK] player blinks at the

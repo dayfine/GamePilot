@@ -1,10 +1,11 @@
 module EBR = Bdsp_readers.Eye_blink_reader
 module Opts = Static_rng_options
 module WF = Static_rng_workflow
+module ETC = Eye_template_capture
 
 type templates = {
-  player_eye_png : string;
-  chamber_eye_png : string;
+  player_eye_png : string option;
+  chamber_eye_png : string option;
   player_eye_box : Wire.box;
   frame_dir : string option;
 }
@@ -135,10 +136,11 @@ let soft_reset_to_pedestal ~picture () =
   in
   Bdsp_actions.Game_entry.openedgame_to_ingame ~log:log_line ~picture ()
 
-let recover_pedestal_seed ~picture ~target ~timeout_s =
-  let base = Pedestal_seed_finder.default_config ~picture ~target in
-  Pedestal_seed_finder.run
-    { base with timeout_seconds = float_of_int timeout_s }
+let recover_pedestal_seed ~picture ~eye ~timeout_s =
+  Result.bind (ETC.target eye) (fun target ->
+      let base = Pedestal_seed_finder.default_config ~picture ~target in
+      Pedestal_seed_finder.run
+        { base with timeout_seconds = float_of_int timeout_s })
 
 let reidentify_with_bounds ~picture ~target ~base_state ~search_min ~search_max
     =
@@ -150,9 +152,10 @@ let reidentify_with_bounds ~picture ~target ~base_state ~search_min ~search_max
   Bdsp_blink_rng.In_chamber_reidentifier.run
     { base with bounds; threshold = reid_cfg.threshold }
 
-let reidentify_in_chamber ~picture ~target ~base_state =
-  reidentify_with_bounds ~picture ~target ~base_state
-    ~search_min:reid_cfg.search_min ~search_max:reid_cfg.search_max
+let reidentify_in_chamber ~picture ~eye ~base_state =
+  Result.bind (ETC.target eye) (fun target ->
+      reidentify_with_bounds ~picture ~target ~base_state
+        ~search_min:reid_cfg.search_min ~search_max:reid_cfg.search_max)
 
 type frame_capture = { count : int; interval_s : int; ms_per_s : int }
 
@@ -190,54 +193,58 @@ let detect_shiny ~picture ~frame_dir () =
   capture_post_intro_frames ~picture ~frame_dir ();
   reading
 
-let trigger_encounter ~picture ~chamber_eye_target cfg
-    (anchor : Bdsp_blink_rng.In_chamber_reidentifier.anchor) =
+let trigger_with ~picture cfg
+    (anchor : Bdsp_blink_rng.In_chamber_reidentifier.anchor) target =
   Trigger_wait.run ~picture ~log:log_line ~prepare_for_trigger
     ~reidentify_with_bounds:
-      (reidentify_with_bounds ~picture ~target:chamber_eye_target
-         ~base_state:anchor.base_state)
+      (reidentify_with_bounds ~picture ~target ~base_state:anchor.base_state)
     cfg anchor
 
-let live_game_steps ~picture ~frame_dir ~pedestal_eye_target ~chamber_eye_target
-    : WF.game_steps =
+let trigger_encounter ~picture ~chamber_eye cfg anchor =
+  Result.bind (ETC.target chamber_eye) (trigger_with ~picture cfg anchor)
+
+let live_game_steps ~picture ~frame_dir ~pedestal_eye ~chamber_eye :
+    WF.game_steps =
   {
     log = log_line;
     update_counters = publish_counters;
     freeze_player;
-    recover_pedestal_seed =
-      recover_pedestal_seed ~picture ~target:pedestal_eye_target;
+    ready_eye =
+      (fun place ->
+        let eye =
+          match place with
+          | ETC.Pedestal -> pedestal_eye
+          | ETC.Chamber -> chamber_eye
+        in
+        Result.map ignore (ETC.target eye));
+    recover_pedestal_seed = recover_pedestal_seed ~picture ~eye:pedestal_eye;
     enter_chamber;
-    reidentify_in_chamber =
-      reidentify_in_chamber ~picture ~target:chamber_eye_target;
-    trigger_encounter = trigger_encounter ~picture ~chamber_eye_target;
+    reidentify_in_chamber = reidentify_in_chamber ~picture ~eye:chamber_eye;
+    trigger_encounter = trigger_encounter ~picture ~chamber_eye;
     detect_shiny = detect_shiny ~picture ~frame_dir;
     soft_reset_to_pedestal = soft_reset_to_pedestal ~picture;
   }
 
+(* A given template searches its measured box; without one the eye is cut
+   there at its first use. *)
+let eye ~picture ~id ~place ~box = function
+  | Some png ->
+      ETC.given { EBR.id; box; template = Effects.upload_template png }
+  | None -> ETC.cut_on_first_use ~picture ~id ~place box
+
 let run_checked ~picture ~templates (cfg : Opts.t) =
-  let pedestal_template = Effects.upload_template templates.player_eye_png in
-  let chamber_template =
-    if String.equal templates.chamber_eye_png templates.player_eye_png then
-      pedestal_template
-    else Effects.upload_template templates.chamber_eye_png
+  let pedestal_eye =
+    eye ~picture ~id:"bdsp_eye_player" ~place:ETC.Pedestal
+      ~box:templates.player_eye_box templates.player_eye_png
   in
-  let pedestal_eye_target : EBR.target =
-    {
-      id = "bdsp_eye_player";
-      box = templates.player_eye_box;
-      template = pedestal_template;
-    }
-  in
-  let chamber_eye_target : EBR.target =
-    {
-      id = "bdsp_eye_chamber";
-      box = chamber_eye_box templates.player_eye_box cfg.target;
-      template = chamber_template;
-    }
+  let chamber_eye =
+    eye ~picture ~id:"bdsp_eye_chamber" ~place:ETC.Chamber
+      ~box:(chamber_eye_box templates.player_eye_box cfg.target)
+      templates.chamber_eye_png
   in
   let steps =
-    live_game_steps ~picture ~frame_dir:templates.frame_dir ~pedestal_eye_target
-      ~chamber_eye_target
+    live_game_steps ~picture ~frame_dir:templates.frame_dir ~pedestal_eye
+      ~chamber_eye
   in
   WF.run ~steps cfg |> WF.outcome_to_result cfg
 

@@ -1,4 +1,4 @@
-# Wire protocol v1.22
+# Wire protocol v1.23
 
 JSON-RPC 2.0 between the OCaml programs (client) and the daemon (server). The golden files in this
 folder are the spec: the daemon's tests parse every file and the OCaml tests decode and re-encode
@@ -39,6 +39,10 @@ the share of a box's pixels passing a test of linear channel comparisons per row
 and `core.find@1`, blobs found by the fork's fixed pipeline (colour filter, waterfill, size filter,
 scores) (`46-subscribe.line_shares_find.request.json`, `47-frame.line_shares_find.notification.json`).
 `hello` lists both. A v1.12 program never subscribes them.
+v1.23 adds `core.gray_pixels@1` (see Probe kinds, `61-subscribe.gray_pixels.request.json`,
+`62-frame.gray_pixels.notification.json`): a box's pixels as 8-bit grayscale in game pixels, so a
+program can cut a template from what the console shows. `hello` lists it. A v1.22 program never
+subscribes it.
 v1.22 adds `watch.counters` from the program (see Watch page,
 `60-watch_counters.notification.json`): a list of `{label, value}` pairs shown in a live Counters
 card on the watch page and saved as `watch_counters.json` in the run folder. A v1.21 program never
@@ -291,6 +295,7 @@ decodes it by kind, not by shape.
 | `core.template_ncc@1` | `score`, `x`, `y`: best grayscale normalized cross-correlation (-1..1, higher is better) and placement inside the box |
 | `core.color_count@1` | `fraction`, `mean` [r, g, b] or `null`: the box's pixels inside a color range |
 | `core.line_shares@1` | `rows`, `columns`: the share of each row's and each column's pixels passing a test |
+| `core.gray_pixels@1` | `width`, `height`, `pixels`: the box's pixels in game pixels as 8-bit grayscale, row by row, base64 |
 | `core.find@1` | `blobs`: list of {`filter`, `x`, `y`, `w`, `h`, `fill`, and `stray`, `score`, `overlap` when asked} |
 
 `core.template_match@1` takes the template in game pixels (a GBA tile is 8x8 whatever the capture).
@@ -336,6 +341,15 @@ does), and slides it over every placement fully inside the box using OpenCV `TM_
 better; 0 when variance is zero), rounded to 1e-6; `x`, `y` are the top-left corner of that
 placement normalized to the game picture, rounded to 1e-5. `ink` and `skip_seams` are not accepted
 (-32602).
+
+`core.gray_pixels@1` (v1.23) takes no settings. The daemon resizes the box's frame pixels to game
+pixels with `INTER_AREA` (unchanged at one frame pixel per game pixel, the native Switch viewport),
+converts them to grayscale with OpenCV `BGR2GRAY` (0.299 R + 0.587 G + 0.114 B), and sends `width` x
+`height` bytes, row by row from the top-left, as padded standard base64 in `pixels`. A crop of them,
+uploaded as a PNG, is a template in game pixels like any other. Every frame carries the whole box
+when it changed (one byte per game pixel, a third more in base64), so a client keeps the box small
+and subscribes it only while it needs the pixels. It has no threshold: the program decides what the
+pixels mean.
 
 `core.color_count@1` takes `min` and `max`, [r, g, b] integers 0..255 with `min` <= `max` per
 channel (else -32602), and counts the box's pixels whose every channel lies in `min`..`max`, both

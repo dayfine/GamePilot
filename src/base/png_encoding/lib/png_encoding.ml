@@ -1,5 +1,6 @@
 let signature = "\137PNG\r\n\026\n"
 let bit_depth = 8
+let color_type_gray = 0
 let color_type_rgb = 2
 let filter_none = 0
 let max_stored_block = 65535
@@ -69,25 +70,39 @@ let zlib_stored data =
   Buffer.add_string buf (be32 (adler32 data));
   Buffer.contents buf
 
-let scanlines (image : Text_drawing.image) =
-  let row = image.width * 3 in
-  let buf = Buffer.create ((row + 1) * image.height) in
-  for y = 0 to image.height - 1 do
+let scanlines ~row ~height pixels =
+  let buf = Buffer.create ((row + 1) * height) in
+  for y = 0 to height - 1 do
     Buffer.add_uint8 buf filter_none;
-    Buffer.add_subbytes buf image.pixels (y * row) row
+    Buffer.add_substring buf pixels (y * row) row
   done;
   Buffer.contents buf
 
 (* Width, height, then bit depth, color type and three zero bytes: deflate
    compression, adaptive filtering, no interlace. *)
-let header (image : Text_drawing.image) =
+let header ~width ~height ~color_type =
   let tail = Bytes.make 5 '\000' in
   Bytes.set_uint8 tail 0 bit_depth;
-  Bytes.set_uint8 tail 1 color_type_rgb;
-  be32 image.width ^ be32 image.height ^ Bytes.to_string tail
+  Bytes.set_uint8 tail 1 color_type;
+  be32 width ^ be32 height ^ Bytes.to_string tail
 
-let encode_rgb (image : Text_drawing.image) =
-  let ihdr = header image in
-  signature ^ chunk "IHDR" ihdr
-  ^ chunk "IDAT" (zlib_stored (scanlines image))
-  ^ chunk "IEND" ""
+let encode ~width ~height ~color_type ~channels pixels =
+  let row = width * channels in
+  if width <= 0 || height <= 0 then
+    Error (Printf.sprintf "png: no pixels in a %dx%d image" width height)
+  else if String.length pixels <> row * height then
+    Error
+      (Printf.sprintf "png: %d bytes for a %dx%d image of %d channel(s)"
+         (String.length pixels) width height channels)
+  else
+    let ihdr = header ~width ~height ~color_type in
+    Ok
+      (signature ^ chunk "IHDR" ihdr
+      ^ chunk "IDAT" (zlib_stored (scanlines ~row ~height pixels))
+      ^ chunk "IEND" "")
+
+let encode_rgb ~width ~height pixels =
+  encode ~width ~height ~color_type:color_type_rgb ~channels:3 pixels
+
+let encode_gray ~width ~height pixels =
+  encode ~width ~height ~color_type:color_type_gray ~channels:1 pixels

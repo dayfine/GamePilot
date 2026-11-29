@@ -17,19 +17,21 @@
     {!Switch.Game_entry}. *)
 
 type templates = {
-  player_eye_png : string;
-      (** Raw PNG bytes of the player's open eye facing South at the pedestal.
-      *)
-  chamber_eye_png : string;
-      (** Raw PNG bytes of the player's open eye inside the Mystery Space
-          (defaults to [player_eye_png] when room lighting matches). *)
+  player_eye_png : string option;
+      (** Raw PNG bytes of a hand-cut open eye facing South at the pedestal;
+          [None] cuts one at run time ({!Eye_template_capture}). *)
+  chamber_eye_png : string option;
+      (** Raw PNG bytes of a hand-cut open eye inside the Mystery Space; [None]
+          cuts one there at run time. *)
   player_eye_box : Wire.box;
       (** Normalized ROI around the player's eye at the pedestal. The chamber
-          probe applies a measured offset for the encounter when available. *)
+          probe applies a measured offset for the encounter when available. A
+          cut template searches its own box around where it was cut. *)
   frame_dir : string option;
       (** Optional directory for saving 30 s of post-intro battle frames. *)
 }
-(** Player open-eye PNG template and ROI supplied by the CLI runner. *)
+(** Hand-cut eye templates, if any, and the eye ROI supplied by the CLI runner.
+*)
 
 val default_player_eye_box : Wire.box
 (** Default normalized player eye ROI at the Ramanas Park pedestal. *)
@@ -52,6 +54,8 @@ val run_action :
   picture:Wire.box ->
   options:Run_options.t ->
   (unit, Engine_run.Failure.cause) result
-(** Loads eye templates via {!Bdsp_checkpoint_series.Static_rng_templates.load}
-    and runs [bdsp.static_rng] as a checkpoint action, returning an
-    {!Engine_run.Failure.cause} on missing templates or an exhausted hunt. *)
+(** Loads any hand-cut eye templates via
+    {!Bdsp_checkpoint_series.Static_rng_templates.load} and runs
+    [bdsp.static_rng] as a checkpoint action, returning an
+    {!Engine_run.Failure.cause} on an unreadable template or an exhausted hunt.
+*)
