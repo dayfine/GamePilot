@@ -51,8 +51,11 @@ let hp_probes prefix ~filled ~rgb =
       let color = if idx < filled then rgb else (72., 88., 88.) in
       (id, cs color (3., 3., 3.)))
 
-let hud_frame ~foe_filled ~player_filled ~asleep : Effects.measurements =
-  let status_rgb = if asleep then (148., 152., 148.) else (255., 255., 222.) in
+(* The foe status probe as it reads the PAR badge mixed with the box's cream
+   on mGBA (Frlg_readers' test_status_readers fixtures). *)
+let par_rgb = (224.7, 224.5, 132.1)
+
+let status_frame ~foe_filled ~player_filled ~status_rgb : Effects.measurements =
   {
     Wire.seq = 1;
     t_ms = 0.;
@@ -63,6 +66,10 @@ let hud_frame ~foe_filled ~player_filled ~asleep : Effects.measurements =
       @ hp_probes "battle.hud.player_hp." ~filled:player_filled
           ~rgb:(80., 240., 128.);
   }
+
+let hud_frame ~foe_filled ~player_filled ~asleep =
+  let status_rgb = if asleep then (148., 152., 148.) else (255., 255., 222.) in
+  status_frame ~foe_filled ~player_filled ~status_rgb
 
 type recorded_action =
   | Move of int
@@ -239,6 +246,41 @@ let test_phase2_one_mon_catch () =
     (Catch_runner.Caught
        { turns = 1; balls_thrown = 1; switches = 0; heals = 0 })
 
+(* Console B's Parasect knows Stun Spore, not Spore: once the foe reads
+   paralysed, Phase 2 never casts again and False Swipe goes ahead. *)
+let test_phase2_paralysis_catch () =
+  let events =
+    [
+      B.Action_menu; B.Action_menu; B.Action_menu; B.Action_menu; B.Battle_over;
+    ]
+  in
+  let healthy = (255., 255., 222.) in
+  let frames =
+    [
+      (* Turn 1: awake and healthy -> Stun Spore (move 0). *)
+      status_frame ~foe_filled:12 ~player_filled:12 ~status_rgb:healthy;
+      (* Turns 2 and 3: paralysed -> False Swipe (move 1) both times. *)
+      status_frame ~foe_filled:12 ~player_filled:12 ~status_rgb:par_rgb;
+      status_frame ~foe_filled:6 ~player_filled:12 ~status_rgb:par_rgb;
+      (* Turn 4: paralysed at 1/12 HP -> Ultra Ball. *)
+      status_frame ~foe_filled:1 ~player_filled:12 ~status_rgb:par_rgb;
+    ]
+  in
+  let battle, get_actions = make_fake_battle events in
+  let policy =
+    Battle_catch_steps.phase2_policy Battle_catch_steps.default_phase2_slots
+  in
+  let outcome, _ =
+    run_with_hud frames (fun () ->
+        let steps = Battle_catch_steps.make ~battle test_cfg in
+        Catch_runner.run steps policy)
+  in
+  assert_eq "paralysis caught" outcome
+    (Catch_runner.Caught
+       { turns = 4; balls_thrown = 1; switches = 0; heals = 0 });
+  assert_eq "Stun Spore once, False Swipe twice, then a ball" (get_actions ())
+    [ Move 0; Move 1; Move 1; Item (Bag.Poke_balls, 2, None) ]
+
 let test_use_next_and_forced_switch () =
   let events = [ B.Use_next; B.Switch_in; B.Action_menu; B.Battle_over ] in
   let frames = [ hud_frame ~foe_filled:1 ~player_filled:12 ~asleep:true ] in
@@ -307,6 +349,7 @@ let test_no_balls_and_foe_ended_and_pause () =
 let () =
   test_phase1_two_mon_catch ();
   test_phase2_one_mon_catch ();
+  test_phase2_paralysis_catch ();
   test_use_next_and_forced_switch ();
   test_no_balls_and_foe_ended_and_pause ();
   print_endline "OK"

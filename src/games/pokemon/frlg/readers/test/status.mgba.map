@@ -1,0 +1,12 @@
+repo src/games/pokemon/frlg/readers/test/images/mgba/dex-route10/ekans-menu.png|dex-route10/ekans-menu__healthy.png
+repo src/games/pokemon/frlg/readers/test/images/mgba/dex-route10/spearow-menu.png|dex-route10/spearow-menu__healthy.png
+repo src/games/pokemon/frlg/readers/test/images/mgba/dex-route10/voltorb-menu.png|dex-route10/voltorb-menu__healthy.png
+repo src/games/pokemon/frlg/readers/test/images/mgba/status-badge/ekans-menu-par.png|status-badge/ekans-menu-par__par.png
+repo src/games/pokemon/frlg/readers/test/images/mgba/status-badge/spearow-menu-par.png|status-badge/spearow-menu-par__par.png
+repo src/games/pokemon/frlg/readers/test/images/mgba/status-badge/voltorb-menu-par.png|status-badge/voltorb-menu-par__par.png
+repo src/games/pokemon/frlg/readers/test/images/mgba/status-badge/ekans-menu-slp.png|status-badge/ekans-menu-slp__slp.png
+repo src/games/pokemon/frlg/readers/test/images/mgba/status-badge/spearow-menu-slp.png|status-badge/spearow-menu-slp__slp.png
+repo src/games/pokemon/frlg/readers/test/images/mgba/status-badge/voltorb-menu-slp.png|status-badge/voltorb-menu-slp__slp.png
+repo src/games/pokemon/frlg/readers/test/images/mgba/status-badge/ekans-menu-psn.png|status-badge/ekans-menu-psn__psn.png
+repo src/games/pokemon/frlg/readers/test/images/mgba/status-badge/ekans-menu-frz.png|status-badge/ekans-menu-frz__frz.png
+repo src/games/pokemon/frlg/readers/test/images/mgba/status-badge/ekans-menu-brn.png|status-badge/ekans-menu-brn__brn.png

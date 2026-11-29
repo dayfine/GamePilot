@@ -4,10 +4,11 @@
     GamePilot's own reader (not in the fork): uses 12 segmented
     [core.color_stats@1] probes across each 48-pixel GBA HP bar and one
     [core.color_stats@1] probe over the 20x8 GBA foe status icon slot
-    ([pokefirered] [src/battle_interface.c],
-    [graphics/interface/status_icons.pal]). Because the status badge is
-    classified from its palette color rather than text, it is independent of
-    game language.
+    ([pokefirered] [src/battle_interface.c]: the badge tiles in
+    [graphics/battle_interface/healthbox_elements.png], drawn with
+    [graphics/battle_interface/healthbox.pal] and the status colour from
+    [sStatusIconColors]). Because the status badge is classified from its
+    palette color rather than text, it is independent of game language.
 
     All three readers are gated by {!Battle_screen.foe_box} or
     {!Battle_screen.player_box}, so callers must subscribe
@@ -38,6 +39,26 @@ val foe_status : Effects.measurements -> foe_status option
 (** Classified major status on the wild foe's HP box, or [None] when
     {!Battle_screen.foe_box} is absent or the status probe is missing from the
     frame. *)
+
+type par_margins = {
+  chroma : float;  (** Brightest channel minus dimmest, 0 to 255. *)
+  blue_share : float;  (** Blue's share of the channel sum. *)
+  red_green_gap : float;
+      (** Red and green's difference as a share of the channel sum. *)
+}
+(** How the foe status probe reads against the yellow PAR badge. *)
+
+val par_margins : Effects.measurements -> par_margins option
+(** The status probe's {!par_margins}, gated like {!foe_status}. *)
+
+val par_min_chroma : float
+(** 60: the least chroma {!Paralyzed} reads. *)
+
+val par_max_blue_share : float
+(** 0.27: the most blue share {!Paralyzed} reads. *)
+
+val par_max_red_green_gap : float
+(** 0.04: the most red-green gap {!Paralyzed} reads. *)
 
 val foe_asleep : Effects.measurements -> bool option
 (** [Some true] when {!foe_status} is [Some Asleep], [Some false] for any other
