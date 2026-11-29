@@ -24,7 +24,7 @@ let probes ~picture color = H.probes ~picture color @ No_signal.probes ~picture
 
 (* The card's colour bars are no screen to park from or resume: nothing is
    pressed on them. *)
-let signal () =
+let check_signal () =
   match Effects.read () with
   | Some m when No_signal.shown m -> Error No_signal.message
   | Some _ | None -> Ok ()
@@ -57,7 +57,7 @@ let ( let* ) = Result.bind
 let park ~log ~picture color =
   Effects.with_probes (probes ~picture color) (fun () ->
       let result =
-        let* () = signal () in
+        let* () = check_signal () in
         park_from ~log (screen ())
       in
       (match result with
@@ -178,7 +178,7 @@ let rec resume_from ~log = function
 
 let resume ~log ~picture color =
   Effects.with_probes (probes ~picture color) (fun () ->
-      let* () = signal () in
+      let* () = check_signal () in
       let screen = screen () in
       log ("[Resume] " ^ H.to_string screen);
       resume_from ~log screen)
