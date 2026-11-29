@@ -47,17 +47,22 @@ let max_reads = 12
 (* The page's mark turns before its rows are drawn (blank boxes, then the
    names): the rows count once the first shows a move (every member knows
    one) and a second read a moment later agrees. *)
-let rec settled_rows previous reads =
+let rec settle_rows previous reads =
   let rows = List.init known_rows read_row in
-  if List.hd rows <> None && Some rows = previous then rows
-  else if reads >= max_reads then
-    M.fail "no_summary" "the moves page's rows did not settle"
+  if List.hd rows <> None && Some rows = previous then
+    Some (List.filter_map Fun.id rows)
+  else if reads >= max_reads then None
   else (
     ignore
       (Effects.submit [ Wire.Wait { wait_ms = reread_ms } ] : Wire.batch_done);
-    settled_rows (Some rows) (reads + 1))
+    settle_rows (Some rows) (reads + 1))
 
-let settled_rows () = List.filter_map Fun.id (settled_rows None 1)
+let settled_known () = settle_rows None 1
+
+let settled_rows () =
+  match settled_known () with
+  | Some known -> known
+  | None -> M.fail "no_summary" "the moves page's rows did not settle"
 
 let read_page ~log ~slot () =
   open_moves_page slot;

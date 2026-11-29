@@ -1,18 +1,19 @@
 (** FireRed's reader of a plan's postconditions
     ({!Pokemon_engine.Postcondition_check}): what the plan states, each read
-    through its own menu from the overworld and back to it in control. The
-    party's species by the summary ({!Frlg_actions.Party_species}), the coins by
-    the Coin Case ({!Frlg_actions.Coin_case}), the money by the Trainer Card
-    ({!Frlg_actions.Trainer_card_money}) and each item's count by its row in the
-    bag ({!Frlg_actions.Bag_items.count}), a member's moves by its summary
-    ({!Frlg_actions.Summary_moves.read_known}, on every member of the species in
-    the party as read, so a promise passes on any of them), a member's level by
-    its summary ({!Frlg_actions.Member_level}, read the same way), each member's
+    through its own menu from the overworld and back to it in control. The party
+    in one pass over the members' summaries ({!Frlg_actions.Party_summary.read},
+    the start menu opened once): each member's species, its level on the info
+    page when a level is promised for its species, its moves on the moves page
+    when moves are, every member of a promised species read, so a promise passes
+    on any of them. The coins by the Coin Case ({!Frlg_actions.Coin_case}), the
+    money by the Trainer Card ({!Frlg_actions.Trainer_card_money}), each item's
+    count by its row in the bag ({!Frlg_actions.Bag_items.count}), each member's
     held-item mark on the party menu
     ({!Frlg_actions.Mail_glitch_use.read_marks}). Not read (so not checked):
     story flags. A read that fails (a menu that did not show, no Coin Case) is
     logged, leaves its postconditions not read, and B is pressed through what it
-    left open back to the overworld for the next. *)
+    left open back to the overworld for the next; a member's level or moves that
+    did not settle leave that member's entry out. *)
 
 val observe :
   log:(string -> unit) ->
