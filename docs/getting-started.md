@@ -8,8 +8,9 @@ written in OCaml, that runs programs through it.
 
 - macOS, Linux or Windows. The mGBA runner script and the Switch tools are tested on macOS.
 - [opam](https://opam.ocaml.org/doc/Install.html) with OCaml 5.2 or later.
-- CMake, Ninja and OpenCV for the daemon (`brew install cmake ninja opencv`, or
-  `apt-get install cmake ninja-build libopencv-dev`).
+- CMake, Ninja and OpenCV 4.10 or later for the daemon (`brew install cmake ninja opencv@4`, or
+  `apt-get install cmake ninja-build libopencv-dev` on Ubuntu 26.04 or later). See
+  [OpenCV version](#opencv-version).
 - Your own FireRed ROM for mGBA. No ROM is included in or needed by this repository.
 
 ## Get the code
@@ -37,6 +38,29 @@ The daemon, from the repo root (`daemon/README.md` has the rest of its flags):
 cmake -S daemon -B daemon/build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build daemon/build -j4
 ```
+
+Homebrew's `opencv@4` is keg-only: add `-DCMAKE_PREFIX_PATH="$(brew --prefix opencv@4)"` to the
+first command.
+
+### OpenCV version
+
+The daemon needs OpenCV 4.10 or later, the same floor as the Arduino-Source we pin
+(`third_party/Arduino-Source`), whose code it builds on. CI builds against the versions
+Arduino-Source uses:
+
+| Platform | OpenCV | Arduino-Source |
+|---|---|---|
+| Linux | 4.10 (Ubuntu 26.04 `libopencv-dev`) | its Linux CI, `ubuntu-26.04` |
+| Windows | 4.12.0 (`choco install opencv --version 4.12.0`) | `3rdParty/opencv-4.12.0`, `opencv_world4120` |
+| macOS | Homebrew `opencv@4` | its macOS CI, `brew install opencv@4` |
+
+Older releases fail at configure time. Ubuntu 24.04 (and Linux Mint 22) ship 4.6: build OpenCV
+4.10 or later from source there, or upgrade the OS.
+
+When either side bumps OpenCV (a new Arduino-Source pin, a new runner image, or a daemon change
+that needs a newer OpenCV), check this table against Arduino-Source again and keep the floor in
+`daemon/CMakeLists.txt` and the versions in `.github/workflows/daemon.yml` and `release.yml` in
+line with it.
 
 ## Pick a backend
 
