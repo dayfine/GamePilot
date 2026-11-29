@@ -117,7 +117,11 @@ let double_battle_cases =
 
 let recycle_policy =
   Level_up_policy.for_everyone
-    { rules = [ { learn = "recycle"; replacing = Slot 0 } ]; evolve = false }
+    {
+      rules = [ { learn = "recycle"; replacing = Slot 0 } ];
+      evolve = false;
+      keep = [];
+    }
 
 (* mg-04: the trainee leads, the sweeper (slot 1) comes in and fights. *)
 let switch_grind =
@@ -196,7 +200,8 @@ let faint_and_flee =
 
 let evolve_script =
   Battle_script.make
-    ~level_up:(Level_up_policy.for_everyone { rules = []; evolve = true })
+    ~level_up:
+      (Level_up_policy.for_everyone { rules = []; evolve = true; keep = [] })
     (Attack { slots = [ 0 ]; target = Default })
 
 let other_cases =

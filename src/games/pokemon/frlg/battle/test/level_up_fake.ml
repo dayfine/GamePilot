@@ -73,8 +73,9 @@ let rule learn replacing : Level_up_policy.move_rule =
 let slot_rule learn slot : Level_up_policy.move_rule =
   { learn; replacing = Slot slot }
 
-let policy ?(rules = []) ?(evolve = false) () : Level_up_policy.policy =
-  { rules; evolve }
+let policy ?(rules = []) ?(evolve = false) ?(keep = []) () :
+    Level_up_policy.policy =
+  { rules; evolve; keep }
 
 let traced g text = text ^ " [" ^ String.concat ", " (List.rev g.trace) ^ "]"
 let stats = Level_up.Stats None

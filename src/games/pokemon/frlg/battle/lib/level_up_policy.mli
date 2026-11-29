@@ -19,6 +19,9 @@ type policy = {
       (** in the plan's order; the first that learns the move offered is taken,
           any move no rule names is declined *)
   evolve : bool;  (** let an evolution run; else cancel it with B *)
+  keep : string list;
+      (** moves never forgotten, slugs: a rule that would forget one is declined
+          instead (the catcher's Spore and Stun Spore) *)
 }
 (** One member's level-up policy. *)
 
@@ -34,7 +37,11 @@ val for_everyone : policy -> t
     default. What a Rare Candy uses, since it levels one member. *)
 
 val decline_all : policy
-(** No rules, no evolution. *)
+(** No rules, no evolution, nothing kept. *)
+
+val kept : policy -> string option -> bool
+(** Whether the known move (as read; [None] when it did not read) may not be
+    forgotten: a kept one, or an unread one while any move is kept. *)
 
 val for_member : t -> slot:int -> species:string -> policy
 (** The slot's policy, else the species', else the default. *)

@@ -130,6 +130,9 @@ let learn r i (rule : P.move_rule) known =
   | None ->
       leave r i (Some rule.learn)
         (replacing_name rule.replacing ^ " does not read among the known moves")
+  | Some row when P.kept (policy r i) (Option.join (List.nth_opt known row)) ->
+      leave r i (Some rule.learn)
+        (Printf.sprintf "move %d is kept, not forgotten for %s" row rule.learn)
   | Some row ->
       let* () =
         check (r.game_steps.forget row)
