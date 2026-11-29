@@ -113,5 +113,5 @@ manually.
 
 ## How it works
 
-Uses the `static_rng` game action (`src/games/pokemon/frlg/actions/lib/static_rng.ml`), ported from
+Uses the `static_rng` game action (`src/games/pokemon/frlg/actions/lib/rng/static_rng.ml`), ported from
 PA/CC's `PokemonFRLG_StaticRng` and `PokemonFRLG_BlindNavigation`, followed by `save_game`.

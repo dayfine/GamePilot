@@ -1,3 +1,5 @@
+(include_subdirs unqualified)
+
 (library
  (name frlg_actions)
  (public_name gamepilot.frlg_actions)

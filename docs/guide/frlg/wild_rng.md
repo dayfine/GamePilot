@@ -88,7 +88,7 @@ sh run/run_checkpoints_on_mgba.sh frlg.wild_rng --from 01-route10-grass --to 02-
 
 A port of the fork's WildRng (PA/CC's `PokemonFRLG/Programs/RngManipulation/`) for Sweet Scent in
 grass, so every catch toward the 60 the National Pokédex needs can be shiny (issue #14). The
-action is `wild_rng` (`src/games/pokemon/frlg/actions/lib/wild_rng*.ml`).
+action is `wild_rng` (`src/games/pokemon/frlg/actions/lib/rng/wild_rng*.ml`).
 
 **The seed.** The seed is the title screen's A press: `backend.reset` (mGBA's power switch) boots
 the game from its save, and the press N frames later gives the same seed every time.
