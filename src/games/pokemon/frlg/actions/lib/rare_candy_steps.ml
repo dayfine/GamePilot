@@ -53,14 +53,14 @@ let candy_taken m =
 (* The menu steps below fail by raising Menu_input.Action_failed (main's
    contract); each is run through Menu_step.result, which turns that into a
    Result, until main's steps are converted in their own PR. *)
-let to_party ~slot () =
+let choose_party_slot ~slot () =
   ignore
     (M.await_screen ~code:"no_party" "the party to use it on"
        Party_menu.party_menu);
   ignore (Effects.submit [ Wire.Wait { wait_ms = party_choose.input_ms } ]);
   Menu_cursor.move_to ~code:"no_party" Menu_cursor.party slot;
   M.press_until ~max_presses:party_choose.max_presses ~code:"no_party"
-    "the candy used on the member" Wire.A ~cooldown_ms:party_choose.press_ms
+    "the item used on the member" Wire.A ~cooldown_ms:party_choose.press_ms
     candy_taken
 
 let closed_without_candy ~log () =
@@ -82,7 +82,7 @@ let use_candy ~slot : (Rare_candy.opened, Pokemon_engine.Failure.cause) result =
   | Ok () ->
       Result.map
         (fun () -> Rare_candy.Opened)
-        (Menu_step.result (to_party ~slot))
+        (Menu_step.result (choose_party_slot ~slot))
   | Error { Pokemon_engine.Failure.code = "not_in_bag"; _ } ->
       Ok Rare_candy.No_candy
   | Error c -> Ok (Not_opened (Pokemon_engine.Failure.cause_to_string c))

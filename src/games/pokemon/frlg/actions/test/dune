@@ -33,6 +33,7 @@
   test_seagallop
   test_capture
   test_rare_candy
+  test_evolution_stone
   test_pacing
   test_console_actions
   test_warp_settle
@@ -73,6 +74,7 @@
   test_seagallop
   test_capture
   test_rare_candy
+  test_evolution_stone
   test_pacing
   test_console_actions
   test_warp_settle
