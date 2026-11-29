@@ -1,4 +1,4 @@
-# Wire protocol v1.22
+# Wire protocol v1.23
 
 JSON-RPC 2.0 between the OCaml programs (client) and the daemon (server). The golden files in this
 folder are the spec: the daemon's tests parse every file and the OCaml tests decode and re-encode
@@ -39,6 +39,9 @@ the share of a box's pixels passing a test of linear channel comparisons per row
 and `core.find@1`, blobs found by the fork's fixed pipeline (colour filter, waterfill, size filter,
 scores) (`46-subscribe.line_shares_find.request.json`, `47-frame.line_shares_find.notification.json`).
 `hello` lists both. A v1.12 program never subscribes them.
+v1.23 adds `shutdown` (see Methods, `61-shutdown.request.json`, `62-shutdown.response.json`):
+the daemon releases every button and ends, answering `shutting_down` first; its holder's way to
+stop it on every platform. A v1.22 program never sends it.
 v1.22 adds `watch.counters` from the program (see Watch page,
 `60-watch_counters.notification.json`): a list of `{label, value}` pairs shown in a live Counters
 card on the watch page and saved as `watch_counters.json` in the run folder. A v1.21 program never
@@ -130,6 +133,7 @@ size) every v1.1 message means the same in v1.2.
 | `status` | {} | `t_ms`, `backend` (its `kind`), `client` (the lease holder's `hello` name, else the oldest connection's, or `null`), `clients` (connections now), `lease` (below, or `null`), `fidelity`, `threads`, `ring`, `gaps` (below) |
 | `lease.acquire` | `owner` (a label for people), optional `ttl_ms` (default 60000) | `lease` {`owner`, `client`, `held_ms`, `ttl_ms`} |
 | `lease.release` | {} | `released`: whether this connection held it |
+| `shutdown` | {} | `shutting_down`: `true`; then every button is released and the daemon ends (v1.23) |
 
 - `width`, `height`: the frame's size in pixels. `viewport` {`x`, `y`, `w`, `h`}: where the game
   picture sits in the frame, normalized to the frame. `game_size` {`width`, `height`}: the picture's

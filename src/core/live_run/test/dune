@@ -73,3 +73,15 @@
   (:standard -open Live_run))
  (libraries unix ounit2 matchers gamepilot.live_run gamepilot.console_claim)
  (deps stop_holder.exe))
+
+(executable
+ (name detached_child)
+ (modules detached_child))
+
+(test
+ (name test_detach)
+ (modules test_detach)
+ (flags
+  (:standard -open Live_run))
+ (libraries unix ounit2 matchers gamepilot.live_run)
+ (deps detached_child.exe))

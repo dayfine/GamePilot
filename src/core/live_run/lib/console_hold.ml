@@ -29,9 +29,13 @@ let key consoles backend =
 let tm_year_base = 1900
 
 let run_id label =
-  let t = Unix.localtime (Unix.gettimeofday ()) in
-  Printf.sprintf "%s-%04d%02d%02d-%02d%02d%02d" label (t.tm_year + tm_year_base)
-    (t.tm_mon + 1) t.tm_mday t.tm_hour t.tm_min t.tm_sec
+  match Sys.getenv_opt Detach.run_id_env with
+  | Some id when id <> "" -> id
+  | _ ->
+      let t = Unix.localtime (Unix.gettimeofday ()) in
+      Printf.sprintf "%s-%04d%02d%02d-%02d%02d%02d" label
+        (t.tm_year + tm_year_base) (t.tm_mon + 1) t.tm_mday t.tm_hour t.tm_min
+        t.tm_sec
 
 let series_label (info : Run_record.info) =
   match List.assoc_opt "program" info.program with
@@ -74,9 +78,15 @@ let announce k kind id =
     (Console_claim.Claim_record.kind_name kind)
     id id
 
+(* Off and a reservation for someone else refuse the console as a holder
+   does: [busy], with who and why. *)
 let on_console ~root k backend ~kind ~id ~busy body =
   let owner = Console_claim.Owner.current () in
-  match Claim.take ~root k ~kind ~id ~owner with
+  let override = Console_claim.Console_access.override_requested () in
+  match
+    Result.bind (Console_claim.Console_access.admit ~root k ~owner ~override)
+      (fun () -> Claim.take ~root k ~kind ~id ~owner)
+  with
   | Ok held ->
       announce k kind id;
       held_body held ~owner backend body

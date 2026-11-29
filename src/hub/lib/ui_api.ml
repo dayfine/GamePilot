@@ -84,51 +84,7 @@ let devices_json () =
       ("capture_devices", `List (List.map capture_json captures));
     ]
 
-let console_health (c : Console_config.console) =
-  match c.backend with
-  | Switch { serial = Some port; capture } ->
-      let ok = Sys.win32 || Sys.file_exists port in
-      let msg =
-        if ok then Printf.sprintf "serial %s, capture %s" port capture
-        else Printf.sprintf "serial port %s not connected" port
-      in
-      (ok, msg)
-  | Switch { serial = None; capture } ->
-      (true, Printf.sprintf "capture %s (no serial)" capture)
-  | Mgba { port } -> (true, Printf.sprintf "mGBA bridge port %d" port)
-
-let opt_json f = Option.fold ~none:`Null ~some:f
-
-let console_status_json ~active_run (c : Console_config.console) =
-  let ready, detail = console_health c and active = active_run c in
-  let status =
-    match active with
-    | Some _ -> "running"
-    | None -> if ready then "ready" else "offline"
-  in
-  let backend_fields =
-    match c.backend with
-    | Switch { serial; capture } ->
-        [
-          ("backend", `String "switch");
-          ("capture", `String capture);
-          ("serial", opt_json (fun s -> `String s) serial);
-        ]
-    | Mgba { port } -> [ ("backend", `String "mgba"); ("mgba_port", `Int port) ]
-  in
-  `Assoc
-    ([
-       ("id", `String c.id);
-       ("name", `String c.name);
-       ("ready", `Bool ready);
-       ("status", `String status);
-       ("detail", `String detail);
-       ("watch_port", opt_json (fun p -> `Int p) c.watch_port);
-       ("active_run", Option.value active ~default:`Null);
-     ]
-    @ backend_fields)
-
-let consoles_json ?path ~active_run () =
+let consoles_json ?path ~active_run ~claim () =
   let resolved = Option.value path ~default:(Console_config.default_path ()) in
   let* consoles = Console_config.load ~path:resolved () in
   Ok
@@ -136,7 +92,7 @@ let consoles_json ?path ~active_run () =
        [
          ("config_path", `String resolved);
          ( "consoles",
-           `List (List.map (console_status_json ~active_run) consoles) );
+           `List (List.map (Console_status.json ~active_run ~claim) consoles) );
        ])
 
 let decode_console_upsert json =

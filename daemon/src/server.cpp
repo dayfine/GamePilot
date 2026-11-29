@@ -164,7 +164,7 @@ void Server::run(const std::atomic<bool>& stop) {
 }
 
 void Server::run_live(const std::atomic<bool>& stop) {
-  while (!stop.load()) {
+  while (!stop.load() && !shutdown_) {
     serve_network(0);
     double now = clock_.now_ms();
     for (const KeySegment& segment : live_schedule_.take_due(now)) {
@@ -215,7 +215,7 @@ void Server::run_lockstep(const std::atomic<bool>& stop) {
       1000.0 / (backend_.info().frame_rate * options_.speed);
   double report_ms = clock_.now_ms();
   std::int64_t report_frames = 0;
-  while (!stop.load()) {
+  while (!stop.load() && !shutdown_) {
     if (!options_.fast) {
       const double due =
           pace_base_ms_ +
@@ -582,6 +582,15 @@ pa::JsonObject Server::dispatch(ClientConnection& client,
   }
   if (method == "lease.release") {
     return lease_release_result(lease_.release(client.number));
+  }
+  // Its holder's way to end the daemon on every platform (a signal is a hard
+  // kill on Windows): every button released, then the loop ends.
+  if (method == "shutdown") {
+    std::fprintf(stderr, "daemon: shutdown asked by client %d\n",
+                 client.number);
+    clear_input();
+    shutdown_ = true;
+    return shutdown_result();
   }
   if (method == "backend.save_state") {
     const SaveParams save = decode_save(request.params);
