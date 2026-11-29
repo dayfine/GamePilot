@@ -126,6 +126,14 @@ let () =
            [ "--console"; "console-a"; "--from"; "su-01" ])
         "--backend switch --capture Cam 1 --serial /dev/cu.usbserial-1 --from \
          su-01";
+      case "live Switch uses its configured watch port by default"
+        (expand_with all_consoles [ "--console"; "console-b" ])
+        "--backend switch --capture Cam 2 --serial /dev/cu.usbserial-2 \
+         --watch-port 47910";
+      case "--no-watch skips the configured default"
+        (expand_with all_consoles [ "--console"; "console-b"; "--no-watch" ])
+        "--backend switch --capture Cam 2 --serial /dev/cu.usbserial-2 \
+         --no-watch";
       case "expand --console with --watch injects configured watch_port"
         (expand_with all_consoles
            [ "--console"; "console-b"; "--watch"; "--from"; "su-01" ])
