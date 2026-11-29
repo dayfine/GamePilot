@@ -40,6 +40,10 @@ val dry_run : frames -> target
 val target_backend : target -> backend
 (** The backend the target drives. *)
 
+val stop_asked : target -> bool
+(** Whether anyone asked the console's holder to stop (gamepilot stop, the hub);
+    never for a dry run. *)
+
 val backend_args : backend -> string list
 (** The daemon's [--backend] flags for it. *)
 

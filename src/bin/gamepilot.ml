@@ -24,7 +24,8 @@ let usage =
      run)\n" ^ Programs_command.usage ^ Guide_command.usage
   ^ Status_command.usage ^ Ctl_command.usage ^ Runs_command.usage
   ^ Switch_devices.usage ^ Bring_up_command.usage ^ Console_park_command.usage
-  ^ Setup_command.usage ^ Ui_command.usage ^ "  gamepilot --version\n"
+  ^ Console_status_command.usage ^ Stop_command.usage ^ Setup_command.usage
+  ^ Ui_command.usage ^ "  gamepilot --version\n"
 
 let version_string () =
   let ver = if Version.version = "" then "dev" else Version.version in
@@ -78,7 +79,10 @@ let () =
   | "runs" :: flags -> exit_with (Runs_command.main flags)
   | "switch-devices" :: flags -> exit_with (Switch_devices.main flags)
   | "bring-up" :: flags -> exit_with (Bring_up_command.main flags)
+  | "console" :: "status" :: flags ->
+      exit_with (Console_status_command.main flags)
   | "console" :: args -> exit_with (Console_park_command.main args)
+  | "stop" :: flags -> exit_with (Stop_command.main flags)
   | "setup" :: args -> exit_with (Setup_command.main_setup args)
   | "doctor" :: args -> exit_with (Setup_command.main_doctor args)
   | "ui" :: args -> exit_with (Ui_command.main args)
