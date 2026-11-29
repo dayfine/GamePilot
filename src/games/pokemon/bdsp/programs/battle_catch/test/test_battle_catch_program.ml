@@ -230,15 +230,15 @@ let reflect_type_options =
     ("lead_slot", "1");
     ("status_slot", "1");
     ("status_move", "2");
-    ("status2_slot", "2");
-    ("status2_move", "3");
+    ("fallback_status_slot", "2");
+    ("fallback_status_move", "3");
     ("false_swipe_slot", "2");
     ("false_swipe_move", "2");
     ("wall_slot", "2");
     ("wall_heal_move", "1");
   ]
 
-(* The same foe with no second status user: the catcher pauses after two
+(* The same foe with no fallback status user: the catcher pauses after two
    Thunder Waves instead of using a third. *)
 let immune_turns = [ (Move (1, 2), []); (Move (1, 2), []) ]
 
@@ -332,7 +332,8 @@ let () =
     ball_only_options;
   let immune_options =
     List.filter
-      (fun (key, _) -> not (List.mem key [ "status2_slot"; "status2_move" ]))
+      (fun (key, _) ->
+        not (List.mem key [ "fallback_status_slot"; "fallback_status_move" ]))
       reflect_type_options
   in
   let state = open_battle ~row:0 immune_turns in

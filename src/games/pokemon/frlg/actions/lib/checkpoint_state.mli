@@ -1,0 +1,54 @@
+(** What {!Checkpoint_game}'s event handlers share while a checkpoint runs: the
+    run's config, the player's reckoned pose and world (trees cut, gates open),
+    and the reckoned party ({!Party_reading}). The handlers sit by job in
+    [overworld/], [battle/] and [rng/], beside the actions they run. *)
+
+type config = {
+  world : Frlg_overworld.Frlg_steps.world;
+  gait : Frlg_overworld.Route_legs.gait;
+  flee : unit -> unit;
+  flags : string -> bool;
+  party : Party_roster.t option;
+  grind_cap : int option;
+  center : Pokemon_engine.Pose.grid option;
+  reload : unit -> (unit, Pokemon_engine.Failure.cause) result;
+  program_options : Run_options.t;
+  default_frame_model : string;
+  rng_reset_mode : Rng_reset.mode;
+  log : string -> unit;
+}
+(** {!Checkpoint_game.config}, whose fields are documented there. *)
+
+type t = {
+  config : config;  (** The run's config, as given to {!create}. *)
+  mutable at : Pokemon_engine.Pose.observed option;
+      (** Where the player is reckoned to stand. *)
+  mutable world : Frlg_overworld.Frlg_steps.world;
+      (** The world as walked now: the config's, with trees cut since. *)
+  party : Party_roster.t ref;  (** The party as reckoned now. *)
+  reading : Party_reading.t;
+      (** Reads the members' summaries when the config states no party. *)
+}
+(** One checkpoint run's state. *)
+
+val create : config -> start:Pokemon_engine.Pose.observed option -> t
+(** [start]: where the player stands at the checkpoint's start, if known. *)
+
+val party : t -> Party_roster.t
+(** The party as reckoned now. *)
+
+val adopt_declared : t -> Pokemon_engine.Plan.event -> unit
+(** After an event that passed: its declared pose, when it names one tile. A
+    pose with no facing on the tile already reckoned keeps the facing reckoned
+    (a Fly's landing faces south). *)
+
+val declared :
+  t -> Pokemon_engine.Plan.event -> (unit, 'e) result -> (unit, 'e) result
+(** The outcome, the event's declared pose adopted when it passed. *)
+
+val map_now : t -> string option
+(** The map the player is reckoned on. *)
+
+val lands :
+  t -> Pokemon_engine.Pose.observed -> (unit, 'e) result -> (unit, 'e) result
+(** The outcome, the player reckoned at the pose when it passed. *)

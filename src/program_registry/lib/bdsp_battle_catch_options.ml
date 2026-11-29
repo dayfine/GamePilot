@@ -58,11 +58,11 @@ let all : Run_options.declared list =
        status).";
     int_opt "status_move" 1 catch_b.max_move "3"
       "1-based move slot of the status move (e.g. Sleep Powder, Stun Spore).";
-    int_opt "status2_slot" 0 catch_b.max_slot "0"
-      "Optional 1-based party slot of a second status move's user, tried once \
-       the first status move is given up (0 disables).";
-    int_opt "status2_move" 1 catch_b.max_move "3"
-      "1-based move slot of the second status move.";
+    int_opt "fallback_status_slot" 0 catch_b.max_slot "0"
+      "Optional 1-based party slot of a fallback status move's user, tried \
+       once the first status move is given up (0 disables).";
+    int_opt "fallback_status_move" 1 catch_b.max_move "3"
+      "1-based move slot of the fallback status move.";
     int_opt "status_tries" 1 catch_b.max_status_tries "2"
       "Status turns in a row that may leave the foe without a status before \
        that status move is given up (for the second one, or a pause).";

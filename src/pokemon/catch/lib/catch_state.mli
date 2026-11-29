@@ -50,9 +50,10 @@ type t = {
           copied an immune type with Reflect Type); a turn that lands it resets
           the count. Once it reaches [status_tries], the policy stops selecting
           it. *)
-  status2_uses_done : int;
-      (** As [status_uses_done], for [status_setter2]'s move. *)
-  status2_misses : int;  (** As [status_misses], for [status_setter2]'s move. *)
+  fallback_status_uses_done : int;
+      (** As [status_uses_done], for [fallback_status_setter]'s move. *)
+  fallback_status_misses : int;
+      (** As [status_misses], for [fallback_status_setter]'s move. *)
 }
 (** Observed battle state at an action menu. *)
 
@@ -128,8 +129,8 @@ type policy = {
   status_setter : role_config option;
       (** Optional party member that applies a status condition (e.g. Sleep
           Powder or Thunder Wave). *)
-  status_setter2 : role_config option;
-      (** Optional second status user, tried once [status_setter] is given up
+  fallback_status_setter : role_config option;
+      (** Optional fallback status user, tried once [status_setter] is given up
           (fainted, out of PP or out of [status_tries]), e.g. Sleep Powder after
           Thunder Wave meets a foe that turned Electric. *)
   status_tries : int option;

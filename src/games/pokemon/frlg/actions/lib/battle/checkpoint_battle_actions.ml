@@ -1,0 +1,96 @@
+open Checkpoint_state
+open Checkpoint_battles
+open Checkpoint_walks
+module Failure = Pokemon_engine.Failure
+
+let grind_game_steps t (plan : Grind_plan.t) =
+  (* Grind_plan reads one *)
+  let patch = List.hd plan.strategy.spot.tiles in
+  let find_battle = find_battle t ~pace:plan.strategy.pace ~patch in
+  Grind_steps.make ~log:t.config.log ~party:t.party ~walk_to:(walk_to t)
+    ~find_battle ~battle:(battle t)
+
+let run_grind t ?cap plan () = Grind.run ?cap (grind_game_steps t plan) plan
+
+let grind t (_ : Pokemon_engine.Plan.event) args =
+  let cap = t.config.grind_cap in
+  match Grind_plan.load_strategies () with
+  | Error e -> Error (Failure.cause ~repeats:true "no_grind_strategies" e)
+  | Ok strategies ->
+      Result.bind (Grind_plan.decode strategies args) (fun plan ->
+          let plan = Grind_plan.apply_options t.config.program_options plan in
+          Menu_input.run (run_grind t ?cap plan))
+
+(* The catches that went to the party join it; the player stands where the
+   pacing left them: the patch's tile, or one tile [pace] from it. *)
+let after_capture t (plan : Capture_plan.t) (spot : Pacing.spot) result =
+  t.party := Capture.party_after !(t.party) result;
+  let stands (at : Pokemon_engine.Pose.observed) =
+    let at_tile = Pacing.stands_on ~pace:plan.pace spot at.at_tile in
+    { at with at_tile; faces = spot.facing }
+  in
+  t.at <- Option.map stands t.at
+
+let run_capture t (plan : Capture_plan.t) () =
+  let log = t.config.log in
+  log ("Capture: " ^ Capture_plan.describe plan ^ ".");
+  let spot = ref (Pacing.on_patch (Option.bind t.at (fun at -> at.faces))) in
+  let game_steps = Capture_steps.make ~log ~spot plan in
+  let result =
+    Effects.with_probes Frlg_battle.Battle_look.probes (fun () ->
+        Capture.run game_steps plan ~party:(Party_roster.size !(t.party)))
+  in
+  after_capture t plan !spot result;
+  let message = Capture.message plan result in
+  log message;
+  match result.end_ with
+  | All_caught -> ()
+  | end_ -> Menu_input.fail ("capture_" ^ Capture.end_name end_) message
+
+let capture t (_ : Pokemon_engine.Plan.event) args =
+  Result.bind (Capture_plan.decode args) (fun plan ->
+      let plan = Capture_plan.apply_options t.config.program_options plan in
+      Menu_input.run (run_capture t plan))
+
+(* The battles paced for from the tile the action starts on, and the player
+   back on it afterwards, facing [pace] (mg-05a declares it so). *)
+let run_berry_pp t (plan : Berry_pp.plan) () =
+  let start = Paced_battle.reckoned t.at in
+  let game_steps : Berry_pp.game_steps =
+    {
+      lead = (fun () -> species_at t 1);
+      known_moves = known_moves t;
+      find_battle = find_battle t ~pace:plan.pace ~patch:start.at_tile;
+      battle = battle t;
+      log = t.config.log;
+    }
+  in
+  Berry_pp.run game_steps plan;
+  Menu_input.raise_error
+    (walk_to t (Paced_battle.back_on_patch ~pace:plan.pace start))
+
+let prepare_berry_pp t (_ : Pokemon_engine.Plan.event) args =
+  Result.bind (Berry_pp.decode args) (fun plan ->
+      let plan = Berry_pp.apply_options t.config.program_options plan in
+      Menu_input.run (run_berry_pp t plan))
+
+let double_battle t (_ : Pokemon_engine.Plan.event) args =
+  let game_steps =
+    Mail_glitch_battle.live_game_steps ~log:t.config.log
+      ~species_at:(species_at t) ~known_moves:(known_moves t)
+      ~battle:(battle_on t)
+  in
+  Result.bind (Mail_glitch_battle.decode args) (fun plan ->
+      let plan =
+        Mail_glitch_battle.apply_options t.config.program_options plan
+      in
+      Menu_input.run (fun () -> Mail_glitch_battle.run game_steps plan))
+
+(* The plan's [train] (Trainer_battles) and [battle] (Scene_battle). *)
+let train t event battles =
+  declared t event
+    (Trainer_battles.play ~log:t.config.log ~fight:(battle t) ~battles)
+
+let story_battle t event may_lose =
+  declared t event
+    (Scene_battle.play ~log:t.config.log ~fight:(battle t) ~may_lose)

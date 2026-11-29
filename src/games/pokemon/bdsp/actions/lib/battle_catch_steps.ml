@@ -282,7 +282,7 @@ let build_policy ~ball_name ~max_balls ~max_turns ~foe_hp_rechip ~heavy_chipper
     reapply_status = true;
     max_turns;
     send_in_order = s.send_in_order;
-    status_setter2 = None;
+    fallback_status_setter = None;
     status_tries = Some CS.default_status_tries;
   }
 
