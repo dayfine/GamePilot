@@ -1,6 +1,7 @@
 (* What an old run folder says of its run without a run.json, for
    gamepilot runs --backfill; the hub's own fallbacks are the same
-   (daemon/src/run_history.h). *)
+   (daemon/src/run_history.cpp's read_run), and both are checked against the
+   golden folders of protocol/run_folders. *)
 
 module File_io = Repo_io.File_io
 module Json_file = Repo_io.Json_file
@@ -27,32 +28,61 @@ let number = function
   | Some (`Float f) -> Some f
   | _ -> None
 
-(* A wire log line's t_ms. *)
-let t_ms line =
-  match Json_file.of_string line with
-  | Ok (`Assoc fields) -> number (List.assoc_opt "t_ms" fields)
-  | _ -> None
+(* The number after the last ["t_ms":] in [text], as the hub reads it
+   (run_history.cpp: rfind, then from_chars): a cut last line falls back to
+   the line before it. *)
+let t_ms_key = {|"t_ms":|}
 
-(* The t_ms of the wire log's first and last lines; the end read from its
-   last 64 KiB, so a long log costs little. *)
+let rec last_key ?found text ~from =
+  match Strings.Find.substring ~from text t_ms_key with
+  | Some at -> last_key ~found:at text ~from:(at + 1)
+  | None -> found
+
+let number_char c =
+  (c >= '0' && c <= '9') || c = '.' || c = '-' || c = '+' || c = 'e' || c = 'E'
+
+let rec number_end text i =
+  if i < String.length text && number_char text.[i] then number_end text (i + 1)
+  else i
+
+let number_at text at =
+  let from = at + String.length t_ms_key in
+  float_of_string_opt (String.sub text from (number_end text from - from))
+
+let last_t_ms text = Option.bind (last_key text ~from:0) (number_at text)
+
+(* The wire log's end from its last 64 KiB, so a long log costs little; its
+   start from its first line within the first 512 bytes, as the hub reads
+   them. *)
 let tail_bytes = 65536
-let first_line ic = Option.bind (In_channel.input_line ic) t_ms
+let head_bytes = 512
 
-let last_line ic =
+let tail ic =
   let size = in_channel_length ic in
   seek_in ic (max 0 (size - tail_bytes));
-  let tail = really_input_string ic (size - pos_in ic) in
-  let lines = String.split_on_char '\n' (String.trim tail) in
-  Option.bind (List.nth_opt (List.rev lines) 0) t_ms
+  really_input_string ic (size - pos_in ic)
 
-let span ic =
-  match (first_line ic, last_line ic) with
-  | Some a, Some b -> Some (a, b)
-  | _ -> None
+let head ic = really_input_string ic (min head_bytes (in_channel_length ic))
 
+let read_wire path read =
+  Result.to_option
+    (File_io.result (fun () -> In_channel.with_open_bin path read))
+
+let first_line text =
+  match String.index_opt text '\n' with
+  | Some n -> String.sub text 0 n
+  | None -> text
+
+(* The hub's: no end unless the last t_ms is past 0; a start of 0 when the
+   first line has none. *)
 let wire_span path =
-  Result.value ~default:None
-    (File_io.result (fun () -> In_channel.with_open_bin path span))
+  match Option.bind (read_wire path tail) last_t_ms with
+  | Some last when last > 0. ->
+      let first =
+        Option.bind (read_wire path head) (fun h -> last_t_ms (first_line h))
+      in
+      Some (Option.value first ~default:0., last)
+  | _ -> None
 
 let backend_of_output text =
   if Strings.Contains.substring text "daemon: mgba" then "mgba"
@@ -62,8 +92,6 @@ let backend_of_output text =
     || Strings.Contains.substring text "daemon: board"
   then "switch"
   else ""
-
-let head_bytes = 512
 
 let output_backend dir =
   match read_text (Filename.concat dir "daemon.out") with
@@ -77,22 +105,22 @@ let backend dir =
   | Some (`String b) when b <> "" -> b
   | _ -> output_backend dir
 
-(* Start and end, Unix ms: daemon.json's clock zero and the wire log's last
-   line; else the wire log's span back from its last write; else the
-   folder's mtime and no end. *)
+(* Start and end, Unix ms: daemon.json's clock zero (when past 0) and the
+   wire log's last line; else the wire log's span back from its last write;
+   else the folder's mtime and no end. *)
 let times dir =
   let wire = Filename.concat dir "wire.jsonl" in
   let zero =
-    number (json_field (Filename.concat dir "daemon.json") "clock_zero_unix_ms")
+    Option.map int_of_float
+      (number
+         (json_field (Filename.concat dir "daemon.json") "clock_zero_unix_ms"))
   in
-  let span = wire_span wire in
-  match (zero, span, mtime_ms wire) with
-  | Some z, Some (_, last), _ ->
-      (int_of_float z, Some (int_of_float (z +. last)))
-  | Some z, None, _ -> (int_of_float z, None)
-  | None, Some (first, last), Some written ->
+  match (zero, wire_span wire, mtime_ms wire) with
+  | Some z, Some (_, last), _ when z > 0 -> (z, Some (z + int_of_float last))
+  | Some z, None, _ when z > 0 -> (z, None)
+  | _, Some (first, last), Some written when written > 0 ->
       (written - int_of_float (last -. first), Some written)
-  | None, _, _ -> (Option.value (mtime_ms dir) ~default:0, None)
+  | _ -> (Option.value (mtime_ms dir) ~default:0, None)
 
 let of_folder dir =
   let started, ended = times dir in
