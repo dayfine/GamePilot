@@ -15,6 +15,12 @@
       healing moves like Aqua Ring or Rest trigger re-chipping cleanly.
     + Status maintenance when [reapply_status] is enabled, [foe_status] is
       [Some Healthy], and the [status_setter] is not fainted.
+
+    Status comes from [status_setter], or from [status_setter2] once the first
+    is fainted, out of PP or has left the foe without a status for
+    [status_tries] turns in a row. When every configured status move was given
+    up that way, a turn that needs status pauses with "status move has no effect
+    on the foe" instead of trying again.
     + Ball throw (retreating a fragile [require_status] False Swiper to a
       healthy wall first when one is configured).
 

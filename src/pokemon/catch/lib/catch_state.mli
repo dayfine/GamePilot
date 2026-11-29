@@ -15,6 +15,10 @@ type foe_status =
 val is_statused : foe_status -> bool
 (** [true] when the wild foe has any non-{!Healthy} major status condition. *)
 
+val default_status_tries : int
+(** Default [status_tries] (2): one miss is luck, two in a row usually mean the
+    move cannot affect the foe. *)
+
 type t = {
   turn : int;  (** Number of action menus answered so far in this battle. *)
   active_slot : int;  (** 1-based party slot currently on the field. *)
@@ -40,8 +44,29 @@ type t = {
   status_uses_done : int;
       (** Number of times the status move (e.g. Sleep Powder, 15 PP) has been
           used so far; once exhausted, the policy stops selecting it. *)
+  status_misses : int;
+      (** Consecutive turns the status move was used and the foe still showed no
+          status afterwards (a miss, or a foe it cannot affect, such as one that
+          copied an immune type with Reflect Type); a turn that lands it resets
+          the count. Once it reaches [status_tries], the policy stops selecting
+          it. *)
+  status2_uses_done : int;
+      (** As [status_uses_done], for [status_setter2]'s move. *)
+  status2_misses : int;  (** As [status_misses], for [status_setter2]'s move. *)
 }
 (** Observed battle state at an action menu. *)
+
+val observed :
+  turn:int ->
+  active_slot:int ->
+  active_hp_ratio:float option ->
+  foe_hp_ratio:float option ->
+  foe_status:foe_status option ->
+  balls_thrown:int ->
+  t
+(** The state a game's steps read at an action menu: no fainted slots, and the
+    counts {!Pokemon_catch.Catch_runner} keeps itself (setup, wall heals, status
+    uses and misses) at zero for the runner to fill in. *)
 
 type setup_config = {
   slot : int;  (** 1-based party slot that uses the setup move. *)
@@ -103,6 +128,15 @@ type policy = {
   status_setter : role_config option;
       (** Optional party member that applies a status condition (e.g. Sleep
           Powder or Thunder Wave). *)
+  status_setter2 : role_config option;
+      (** Optional second status user, tried once [status_setter] is given up
+          (fainted, out of PP or out of [status_tries]), e.g. Sleep Powder after
+          Thunder Wave meets a foe that turned Electric. *)
+  status_tries : int option;
+      (** Consecutive status turns that may leave the foe without a status
+          before that status move is given up; once every configured status move
+          is given up this way, the policy pauses instead of burning turns.
+          [None] never gives a status move up for missing. *)
   setup : setup_config option;
       (** Optional stat-boosting setup phase (e.g. Swords Dance) executed during
           the foe's first sleep before chipping. *)

@@ -2,18 +2,23 @@ open Catch_state
 
 let is_fainted state slot = List.mem slot state.fainted
 
-let active_hp_floor policy active_slot =
-  match
-    ( policy.status_setter,
-      policy.heavy_chipper,
-      policy.false_swiper,
-      policy.wall )
-  with
-  | Some ss, _, _, _ when ss.slot = active_slot -> ss.hp_floor
-  | _, Some hc, _, _ when hc.slot = active_slot -> hc.hp_floor
-  | _, _, Some fs, _ when fs.slot = active_slot -> fs.hp_floor
-  | _, _, _, Some w when w.slot = active_slot -> w.hp_floor
+let other_hp_floor policy active_slot =
+  match (policy.heavy_chipper, policy.false_swiper, policy.wall) with
+  | Some hc, _, _ when hc.slot = active_slot -> hc.hp_floor
+  | _, Some fs, _ when fs.slot = active_slot -> fs.hp_floor
+  | _, _, Some w when w.slot = active_slot -> w.hp_floor
   | _ -> 0.0
+
+let active_hp_floor policy active_slot =
+  let setter_on = function
+    | Some (ss : role_config) when ss.slot = active_slot -> Some ss.hp_floor
+    | Some _ | None -> None
+  in
+  match
+    List.find_map setter_on [ policy.status_setter; policy.status_setter2 ]
+  with
+  | Some floor -> floor
+  | None -> other_hp_floor policy active_slot
 
 let use_or_switch ~active_slot ~target_slot ~move_slot =
   if active_slot = target_slot then Use_move move_slot
@@ -27,8 +32,46 @@ let needs_status state =
 let wall_heal_move_pp = 5
 let status_move_pp = 15
 
-let status_available state (ss : role_config) =
-  (not (is_fainted state ss.slot)) && state.status_uses_done < status_move_pp
+let out_of_tries policy misses =
+  match policy.status_tries with Some n -> misses >= n | None -> false
+
+(* Each configured status user in the order tried, with its uses and
+   consecutive misses so far. *)
+let status_setters policy state =
+  List.filter_map
+    (fun (setter, uses, misses) ->
+      Option.map (fun (ss : role_config) -> (ss, uses, misses)) setter)
+    [
+      (policy.status_setter, state.status_uses_done, state.status_misses);
+      (policy.status_setter2, state.status2_uses_done, state.status2_misses);
+    ]
+
+let live_status_setter policy state =
+  List.find_map
+    (fun ((ss : role_config), uses, misses) ->
+      if
+        is_fainted state ss.slot || uses >= status_move_pp
+        || out_of_tries policy misses
+      then None
+      else Some ss)
+    (status_setters policy state)
+
+(* A pause when the status moves were given up for leaving the foe without a
+   status: retrying cannot help, and the player picks another plan. *)
+let status_no_effect policy state =
+  let given_up (_, _, misses) = out_of_tries policy misses in
+  if List.exists given_up (status_setters policy state) then
+    let tries = Option.value ~default:0 policy.status_tries in
+    let reason =
+      Printf.sprintf
+        "status move has no effect on the foe after %d tries in a row" tries
+    in
+    Some (Pause_for_user reason)
+  else None
+
+let use_status state (ss : role_config) =
+  use_or_switch ~active_slot:state.active_slot ~target_slot:ss.slot
+    ~move_slot:ss.move_slot
 
 let survival_for_wall policy state =
   match policy.wall with
@@ -48,12 +91,12 @@ let survival_command policy state =
       if ratio >= floor then None else survival_for_wall policy state
 
 let status_or_pause policy state =
-  match policy.status_setter with
-  | Some ss when status_available state ss ->
-      Some
-        (use_or_switch ~active_slot:state.active_slot ~target_slot:ss.slot
-           ~move_slot:ss.move_slot)
-  | Some _ | None -> Some (Pause_for_user "need status before false swipe")
+  match live_status_setter policy state with
+  | Some ss -> Some (use_status state ss)
+  | None -> (
+      match status_no_effect policy state with
+      | Some pause -> Some pause
+      | None -> Some (Pause_for_user "need status before false swipe"))
 
 let setup_for policy state (su : setup_config) =
   if
@@ -110,14 +153,11 @@ let chip_command policy state =
       else Option.bind policy.false_swiper (chip_for_swiper policy state)
 
 let status_command policy state =
-  match policy.status_setter with
-  | Some ss
-    when policy.reapply_status && needs_status state
-         && status_available state ss ->
-      Some
-        (use_or_switch ~active_slot:state.active_slot ~target_slot:ss.slot
-           ~move_slot:ss.move_slot)
-  | _ -> None
+  if policy.reapply_status && needs_status state then
+    match live_status_setter policy state with
+    | Some ss -> Some (use_status state ss)
+    | None -> status_no_effect policy state
+  else None
 
 let chosen_ball policy state =
   match policy.fallback_ball with

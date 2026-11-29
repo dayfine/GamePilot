@@ -162,6 +162,38 @@ let electrode_lead_options =
     ("wall_heal_move", "1");
   ]
 
+(* Console A, 2026-11-29: Latias's Reflect Type made it Electric, so
+   Electrode's Thunder Wave had no effect ("It doesn't affect Latias") and the
+   catcher used it for 15 turns. Two turns in a row leaving the foe without a
+   status give Thunder Wave up; Venusaur (2) puts Latias to sleep with Sleep
+   Powder (move 3), False Swipes and throws. *)
+let reflect_type_turns =
+  [
+    (Move (1, 2), []);
+    (Move (1, 2), []);
+    (Change 2, []);
+    (Move (2, 3), [ Sleep ]);
+    (Move (2, 2), [ Foe_hp 1 ]);
+    (luxury, [ Caught ]);
+  ]
+
+let reflect_type_options =
+  [
+    ("lead_slot", "1");
+    ("status_slot", "1");
+    ("status_move", "2");
+    ("status2_slot", "2");
+    ("status2_move", "3");
+    ("false_swipe_slot", "2");
+    ("false_swipe_move", "2");
+    ("wall_slot", "2");
+    ("wall_heal_move", "1");
+  ]
+
+(* The same foe with no second status user: the catcher pauses after two
+   Thunder Waves instead of using a third. *)
+let immune_turns = [ (Move (1, 2), []); (Move (1, 2), []) ]
+
 let options ~target pairs =
   let declare (key, _) : Run_options.declared =
     let value =
@@ -233,6 +265,24 @@ let () =
     ~expected:
       "bdsp.battle_catch: CAUGHT latios (turns=13 balls=4 switches=2 heals=1)"
     electrode_lead_options;
+  check_catch ~target:"latias" ~row:0 ~turns:reflect_type_turns
+    ~expected:
+      "bdsp.battle_catch: CAUGHT latias (turns=6 balls=1 switches=1 heals=0)"
+    reflect_type_options;
+  let immune_options =
+    List.filter
+      (fun (key, _) -> not (List.mem key [ "status2_slot"; "status2_move" ]))
+      reflect_type_options
+  in
+  let state = open_battle ~row:0 immune_turns in
+  let caught, result = run state (options ~target:"latias" immune_options) in
+  if
+    caught
+    || result
+       <> "bdsp.battle_catch: paused on latias (status move has no effect on \
+           the foe after 2 tries in a row; turns=2 balls=0)"
+  then failwith result;
+  if state.turns <> [] then failwith "paused before both Thunder Waves";
   let state = open_battle ~row:(-1) [] in
   let caught, result = run state (options ~target:"groudon" []) in
   if

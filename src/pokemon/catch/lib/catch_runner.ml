@@ -34,16 +34,25 @@ let is_setup_move (policy : Catch_state.policy) (state : Catch_state.t) slot =
   | Some su -> state.active_slot = su.slot && su.move_slot = slot
   | None -> false
 
-let is_status_move (policy : Catch_state.policy) (state : Catch_state.t) slot =
-  match policy.status_setter with
+let uses_setter (setter : Catch_state.role_config option)
+    (state : Catch_state.t) slot =
+  match setter with
   | Some ss -> state.active_slot = ss.slot && ss.move_slot = slot
   | None -> false
+
+(* Which status move, if any, the last action-menu command used: the next
+   action menu tells whether it left the foe statused. *)
+type status_turn = No_status_turn | First_status_turn | Second_status_turn
 
 type counters = {
   summary : summary;
   setup_uses : int;
   wall_move_heals : int;
   status_uses : int;
+  status_misses : int;
+  status2_uses : int;
+  status2_misses : int;
+  last_status_turn : status_turn;
 }
 
 let empty_counters =
@@ -52,6 +61,10 @@ let empty_counters =
     setup_uses = 0;
     wall_move_heals = 0;
     status_uses = 0;
+    status_misses = 0;
+    status2_uses = 0;
+    status2_misses = 0;
+    last_status_turn = No_status_turn;
   }
 
 let bump_turn s = { s with turns = s.turns + 1 }
@@ -79,8 +92,20 @@ let record_command policy state c = function
       { c with summary; wall_move_heals = c.wall_move_heals + 1 }
   | Use_move slot when is_setup_move policy state slot ->
       { c with summary = bump_turn c.summary; setup_uses = c.setup_uses + 1 }
-  | Use_move slot when is_status_move policy state slot ->
-      { c with summary = bump_turn c.summary; status_uses = c.status_uses + 1 }
+  | Use_move slot when uses_setter policy.status_setter state slot ->
+      {
+        c with
+        summary = bump_turn c.summary;
+        status_uses = c.status_uses + 1;
+        last_status_turn = First_status_turn;
+      }
+  | Use_move slot when uses_setter policy.status_setter2 state slot ->
+      {
+        c with
+        summary = bump_turn c.summary;
+        status2_uses = c.status2_uses + 1;
+        last_status_turn = Second_status_turn;
+      }
   | Use_move _ | Pause_for_user _ -> { c with summary = bump_turn c.summary }
 
 let merge_fainted state_fainted tracked =
@@ -97,9 +122,38 @@ let sync_state (state : Catch_state.t) fainted c =
     setup_uses_done = max state.setup_uses_done c.setup_uses;
     wall_move_heals_done = max state.wall_move_heals_done c.wall_move_heals;
     status_uses_done = max state.status_uses_done c.status_uses;
+    status_misses = max state.status_misses c.status_misses;
+    status2_uses_done = max state.status2_uses_done c.status2_uses;
+    status2_misses = max state.status2_misses c.status2_misses;
   }
 
+(* A miss when the foe still shows no status after a status move; a landed
+   status resets the count. An unread status scores nothing. *)
+let next_misses misses = function
+  | Catch_state.Healthy -> misses + 1
+  | Asleep | Paralyzed | Other_status -> 0
+
+let score_status_turn ~log c (state : Catch_state.t) =
+  let c' = { c with last_status_turn = No_status_turn } in
+  let log_miss misses =
+    if misses > 0 then
+      log
+        (Printf.sprintf
+           "Status move left the foe without a status (%d in a row)" misses)
+  in
+  match (c.last_status_turn, state.foe_status) with
+  | No_status_turn, _ | _, None -> c'
+  | First_status_turn, Some status ->
+      let status_misses = next_misses c.status_misses status in
+      log_miss status_misses;
+      { c' with status_misses }
+  | Second_status_turn, Some status ->
+      let status2_misses = next_misses c.status2_misses status in
+      log_miss status2_misses;
+      { c' with status2_misses }
+
 let handle_action_menu ~log steps policy fainted c state =
+  let c = score_status_turn ~log c state in
   let state = sync_state state fainted c in
   match Catch_policy.decide policy state with
   | Catch_state.Pause_for_user reason ->
