@@ -7,9 +7,10 @@ fork to port (only its plan, `docs/design/AutoStory-SwSh-Work-Plan.md`), so this
 on PLZA's ported walk.
 
 Sources are marked: **[repo]** read in this repo's code or its submodules, **[fork plan]** the
-fork's work plan, **[web]** a page fetched for this note (linked in section 2 or beside the claim; Bulbapedia refused the fetch, so its pages were read from
-the Internet Archive's copies), and **[GK]** general knowledge of SwSh that nothing here confirms. Every [GK] line is on the list of
-console checks in section 10, and nothing is built on one before it is checked.
+fork's work plan, **[web]** a page fetched for this note (linked in section 2 or beside the claim;
+Bulbapedia refused the fetch, so its pages were read from the Internet Archive's copies), and
+**[GK]** general knowledge of SwSh that nothing here confirms. Every [GK] line is on the list of
+console checks in section 11, and nothing is built on one before it is checked.
 
 Draft 2 follows the user's review of draft 1: prior implementations (2), physics per game (4), the
 nav, control and physics layers (5), the home argued from them (6), the free-control cue (7), the
