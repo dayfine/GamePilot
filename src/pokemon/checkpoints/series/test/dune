@@ -10,4 +10,6 @@
   gamepilot.engine_series
   gamepilot.pokemon_engine
   gamepilot.checkpoints_series
-  plan_files))
+  plan_files)
+ (preprocess
+  (pps ppx_deriving.show)))
