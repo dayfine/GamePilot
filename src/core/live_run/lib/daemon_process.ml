@@ -9,6 +9,7 @@ type t = {
   out_file : string;
   port : int;  (** the program's, as bound *)
   watch_port : int option;  (** the watch page's, as bound *)
+  claim : Console_claim.Claim.held option;
 }
 
 (** Where the Switch's frames come from: the capture card, or a recorded video
@@ -22,6 +23,12 @@ type frames = Capture of string | Replay of string
 type backend =
   | Mgba of { port : int }
   | Switch of { serial : string option; frames : frames }
+
+type target = { backend : backend; held : Console_claim.Claim.held option }
+
+let claimed held backend = { backend; held = Some held }
+let dry_run frames = { backend = Switch { serial = None; frames }; held = None }
+let target_backend t = t.backend
 
 (* rw-r--r--: the daemon's output file. *)
 let out_perm = 0o644
@@ -120,11 +127,29 @@ let rec wait_ready t deadline =
 (* The run folder always: the daemon keeps the run's notes there and, when
    recording, its frames (Watch-Page.md, Past runs). [flags] are the user's
    --record, --no-record and --keepawake, as given. *)
-let start ?watch ?(flags = []) ~daemon ~backend ~port ~wire_log ~out_file
+(* The claim says which daemon the holder runs now, so a Stop from anywhere
+   can reach it. *)
+let record_daemon ?watch t =
+  let watch_url p = Printf.sprintf "http://127.0.0.1:%d/" p in
+  let daemon : Console_claim.Claim_record.daemon =
+    {
+      pid = t.pid;
+      port = t.port;
+      watch_url = Option.map watch_url t.watch_port;
+      watch_token = Option.map (fun w -> w.token) watch;
+      log_dir = Filename.dirname t.out_file;
+    }
+  in
+  match t.claim with
+  | None -> Ok t
+  | Some held ->
+      Result.map (fun () -> t) (Console_claim.Claim.set_daemon held (Some daemon))
+
+let start ?watch ?(flags = []) ~daemon ~target ~port ~wire_log ~out_file
     ~checkpoint () =
   let args =
     Array.of_list
-      ((daemon :: backend_args backend)
+      ((daemon :: backend_args target.backend)
       @ [ "--port"; string_of_int port; "--log"; wire_log ]
       @ [ "--run-folder"; Filename.dirname out_file ]
       @ watch_args ~checkpoint watch
@@ -138,17 +163,22 @@ let start ?watch ?(flags = []) ~daemon ~backend ~port ~wire_log ~out_file
   match Unix.create_process daemon args Unix.stdin out out with
   | pid ->
       Unix.close out;
-      wait_ready
-        { pid; out_file; port; watch_port = None }
-        (Unix.gettimeofday () +. ready_timeout_s)
+      Result.bind
+        (wait_ready
+           { pid; out_file; port; watch_port = None; claim = target.held }
+           (Unix.gettimeofday () +. ready_timeout_s))
+        (record_daemon ?watch)
   | exception Unix.Unix_error (e, _, _) ->
       Unix.close out;
       Error (daemon ^ ": " ^ Unix.error_message e)
 
 let stop t =
   (try Unix.kill t.pid Sys.sigterm with Unix.Unix_error _ -> ());
-  try ignore (Unix.waitpid [] t.pid : int * Unix.process_status)
-  with Unix.Unix_error _ -> ()
+  (try ignore (Unix.waitpid [] t.pid : int * Unix.process_status)
+   with Unix.Unix_error _ -> ());
+  Option.iter
+    (fun held -> ignore (Console_claim.Claim.set_daemon held None))
+    t.claim
 
 let sleep_quietly s =
   try Unix.sleepf s with Unix.Unix_error (Unix.EINTR, _, _) -> ()

@@ -9,6 +9,8 @@ type t = {
   out_file : string;
   port : int;  (** the program's, as bound *)
   watch_port : int option;  (** the watch page's, as bound *)
+  claim : Console_claim.Claim.held option;
+      (** the console's claim it runs under; none for a dry run *)
 }
 
 (** Where the Switch's frames come from: the capture card, or a recorded video
@@ -22,6 +24,24 @@ type frames = Capture of string | Replay of string
 type backend =
   | Mgba of { port : int }
   | Switch of { serial : string option; frames : frames }
+
+type target
+(** What a daemon starts on: a backend, and the console's claim when it drives
+    one. Only {!claimed} and {!dry_run} make one, so no daemon drives a console
+    whose claim this process does not hold (Console_hold takes it). *)
+
+val claimed : Console_claim.Claim.held -> backend -> target
+(** The backend of a console whose claim is held. *)
+
+val dry_run : frames -> target
+(** A Switch with no controller board: the frames, presses to the daemon's
+    fake board. *)
+
+val target_backend : target -> backend
+(** The backend the target drives. *)
+
+val backend_args : backend -> string list
+(** The daemon's [--backend] flags for it. *)
 
 type watch = {
   listen : string;
@@ -43,7 +63,7 @@ val start :
   ?watch:watch ->
   ?flags:string list ->
   daemon:string ->
-  backend:backend ->
+  target:target ->
   port:int ->
   wire_log:string ->
   out_file:string ->
@@ -53,10 +73,11 @@ val start :
 (** The daemon started and ready (its ports read from its output). The run
     folder always: the daemon keeps the run's notes there and, when recording,
     its frames (Watch-Page.md, Past runs). [flags] are the user's --record,
-    --no-record and --keepawake, as given. *)
+    --no-record and --keepawake, as given. The claim records the daemon
+    (Claim.set_daemon) once it is ready. *)
 
 val stop : t -> unit
-(** SIGTERM, then wait for it to exit. *)
+(** SIGTERM, then wait for it to exit; the claim no longer names it. *)
 
 val wait : t -> unit
 (** Waits until the daemon exits, stopping it cleanly on SIGINT or SIGTERM. *)

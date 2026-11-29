@@ -111,7 +111,7 @@ let watch_of f =
   Watch_hub.for_runs_dir ~daemon:f.daemon ~runs_dir:f.runs_dir f.watch
 
 (* The pre-flight's (and --make-room's party read's) setup. *)
-let preflight_setup program plan_dir f backend ~viewport ~from_id :
+let preflight_setup program plan_dir f target ~viewport ~from_id :
     Preflight_command.setup =
   let info = run_info program plan_dir f Preflight ~from_id ~to_id:from_id in
   let { states; runs_dir; daemon; _ } = f in
@@ -119,7 +119,7 @@ let preflight_setup program plan_dir f backend ~viewport ~from_id :
     states;
     runs_dir;
     daemon;
-    backend;
+    target;
     viewport;
     home_tile = program.home_tile;
     options = program.options;
@@ -164,15 +164,23 @@ let filter_for_target ~plan_dir options ids =
         skipped;
       Ok kept
 
-let run_series program plan_dir (f : Pokemon_flags.flags) =
-  let* from_id = required "--from" f.from_id in
-  let* mode, to_id = mode_and_to f ~from_id in
-  let* () = check_from_event f mode ~checkpoints:1 in
-  let* backend = daemon_backend f mode in
-  let* viewport = program.viewport in
+(* The command's hold on the console: its claim, for the whole command
+   (pre-flight, make-room and every checkpoint). *)
+let on_console program plan_dir backend body =
+  let label =
+    Option.value
+      (List.assoc_opt "program" (program.fields plan_dir))
+      ~default:(Filename.basename plan_dir)
+  in
+  Result.join
+    (Console_hold.with_target backend ~kind:Console_claim.Claim_record.Run
+       ~id:(Console_hold.run_id label) body)
+
+let series_on program plan_dir (f : Pokemon_flags.flags) ~mode ~from_id ~to_id
+    ~viewport backend target =
   let* plan_dir, from_id =
     Make_room_command.with_room ~plan_dir ~from_id f.game.make_room
-      (preflight_setup program plan_dir f backend ~viewport ~from_id)
+      (preflight_setup program plan_dir f target ~viewport ~from_id)
   in
   let* policy = Checkpoint_trials.policy ?runs:f.runs mode in
   let* range = Plan_dir.select_range ~plan_dir ~from_id ~to_id in
@@ -189,7 +197,7 @@ let run_series program plan_dir (f : Pokemon_flags.flags) =
   in
   let daemons =
     Series_daemons.create_for_runs ~daemon:f.daemon ~runs_dir:f.runs_dir
-      ~backend ~viewport ~daemon_flags:f.daemon_flags ~port:f.port
+      ~target ~viewport ~daemon_flags:f.daemon_flags ~port:f.port
       ~watch:f.watch series
   in
   let setup : Live_checkpoint.setup =
@@ -213,12 +221,22 @@ let run_series program plan_dir (f : Pokemon_flags.flags) =
   in
   Ok (Checkpoint_series.run ~plan_dir setup selected ~after:range.after)
 
+let run_series program plan_dir (f : Pokemon_flags.flags) =
+  let* from_id = required "--from" f.from_id in
+  let* mode, to_id = mode_and_to f ~from_id in
+  let* () = check_from_event f mode ~checkpoints:1 in
+  let* backend = daemon_backend f mode in
+  let* viewport = program.viewport in
+  on_console program plan_dir backend
+    (series_on program plan_dir f ~mode ~from_id ~to_id ~viewport backend)
+
 let preflight program plan_dir f =
   let* from_id = required "--from" f.from_id in
   let* backend = daemon_backend f Checkpoint_trials.Testing in
   let* viewport = program.viewport in
-  Preflight_command.run ~plan_dir ~from_id
-    (preflight_setup program plan_dir f backend ~viewport ~from_id)
+  on_console program plan_dir backend (fun target ->
+      Preflight_command.run ~plan_dir ~from_id
+        (preflight_setup program plan_dir f target ~viewport ~from_id))
 
 (* A program over the Pokémon grid rules (Checkpoint_families): its
    preflight, or its series. *)

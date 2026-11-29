@@ -21,7 +21,8 @@ type setup = {
   states : string;
   runs_dir : string;
   daemon : string;
-  backend : Daemon_process.backend;
+  target : Daemon_process.target;
+      (** The console, its claim held by the command (Console_hold). *)
   viewport : string option;
       (** The Switch daemon's --viewport: the program's
           (Program_registry.check_viewport). *)
@@ -55,7 +56,7 @@ exception Not_back of string
 
 (* Back to what the save holds. *)
 let reload setup ~picture ~expectation id log =
-  match setup.backend with
+  match Daemon_process.target_backend setup.target with
   | Daemon_process.Mgba _ ->
       let path = Filename.concat setup.states (id ^ ".start.ss") in
       if Sys.file_exists path then ignore (Effects.load_state path)
@@ -226,8 +227,11 @@ let ending_of id = function
 let with_daemon setup record id body =
   match
     Daemon_process.start ?watch:setup.watch
-      ~flags:(Daemon_process.viewport_args setup.backend setup.viewport)
-      ~daemon:setup.daemon ~backend:setup.backend ~port:0
+      ~flags:
+        (Daemon_process.viewport_args
+           (Daemon_process.target_backend setup.target)
+           setup.viewport)
+      ~daemon:setup.daemon ~target:setup.target ~port:0
       ~wire_log:(Run_record.path record "wire.jsonl")
       ~out_file:(Run_record.path record "daemon.out")
       ~checkpoint:id ()

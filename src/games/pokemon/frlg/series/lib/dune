@@ -13,6 +13,7 @@
   gamepilot.replay
   gamepilot.live
   gamepilot.live_run
+  gamepilot.console_claim
   gamepilot.run_record
   gamepilot.engine_run
   gamepilot.engine_series

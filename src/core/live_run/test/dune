@@ -48,3 +48,15 @@
  (libraries ounit2 matchers gamepilot.live_run gamepilot.run_record)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_console_hold)
+ (modules test_console_hold)
+ (flags
+  (:standard -open Live_run))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.live_run
+  gamepilot.console_claim
+  gamepilot.console_config))
