@@ -67,6 +67,7 @@ let usage =
    [--walk]\n\
   \      [--end-check-only] [--grind-battles N] [--max-rounds N]\n\
   \      [--watch|--no-watch]   (on by default for a live Switch run)\n\
+  \      [--detach]   (in the background: prints its run ID and how to stop it)\n\
   \      [--watch-port N] [--listen ADDR]\n\
   \      [--backend mgba|switch --serial PORT --capture DEVICE]\n\
   \      [--replay VIDEO] [--save-after-pass|--no-save-after-pass]\n\

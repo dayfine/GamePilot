@@ -68,6 +68,8 @@ let () =
   | "run" :: args when List.mem "--help" args ->
       print_string usage;
       exit 0
+  | "run" :: args when List.mem Run_detach.flag args ->
+      exit_with (Run_detach.main args)
   | "run" :: args -> exit_with (Result.bind (Run_args.parse args) run)
   | (("checkpoints" | "checkpoint") as command) :: args -> (
       match Run_args.of_old_command command args with

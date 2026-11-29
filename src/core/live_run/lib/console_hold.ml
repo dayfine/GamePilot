@@ -29,9 +29,13 @@ let key consoles backend =
 let tm_year_base = 1900
 
 let run_id label =
-  let t = Unix.localtime (Unix.gettimeofday ()) in
-  Printf.sprintf "%s-%04d%02d%02d-%02d%02d%02d" label (t.tm_year + tm_year_base)
-    (t.tm_mon + 1) t.tm_mday t.tm_hour t.tm_min t.tm_sec
+  match Sys.getenv_opt Detach.run_id_env with
+  | Some id when id <> "" -> id
+  | _ ->
+      let t = Unix.localtime (Unix.gettimeofday ()) in
+      Printf.sprintf "%s-%04d%02d%02d-%02d%02d%02d" label
+        (t.tm_year + tm_year_base) (t.tm_mon + 1) t.tm_mday t.tm_hour t.tm_min
+        t.tm_sec
 
 let series_label (info : Run_record.info) =
   match List.assoc_opt "program" info.program with
