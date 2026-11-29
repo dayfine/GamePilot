@@ -1,5 +1,5 @@
 (tests
- (names test_in_chamber_1pk_trigger)
+ (names test_in_chamber_1pk_trigger test_static_trigger_model)
  (libraries
   gamepilot.wire
   gamepilot.effects

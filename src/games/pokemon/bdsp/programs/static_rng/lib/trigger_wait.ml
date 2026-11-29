@@ -164,10 +164,42 @@ let run_final ~log ~wall_now_ms ~(on_phase : phase_cb) ~prepare_for_trigger tcfg
   prepare_for_trigger ();
   Bdsp_blink_rng.Static_rng_trigger.run ~log tcfg anchor
 
+let log_reset_fallback ~log ~error (p : Bdsp_blink_rng.Static_rng_trigger.plan)
+    =
+  log
+    (Printf.sprintf
+       "No continuous confirm from this anchor (%s); waiting on the reset plan \
+        for adv=%d until the final re-anchor."
+       error p.hit.advances)
+
+(* A continuous plan needs both ends of the blink-phase window to agree, which
+   rarely holds far from the anchor. When the target is far enough to be
+   re-anchored anyway, wait on the reset model's plan for it; the confirm is
+   planned again on the continuous model from the final anchor. *)
+let far_reset_plan ~log ~error (tcfg : Bdsp_blink_rng.Static_rng_trigger.config)
+    (anchor : Bdsp_blink_rng.In_chamber_reidentifier.anchor) =
+  let reset = { tcfg with trigger_model = Reset } in
+  let far (p : Bdsp_blink_rng.Static_rng_trigger.plan) =
+    p.hit.advances - anchor.advances_to_last_blink > cfg.reanchor_min_advances
+  in
+  match Bdsp_blink_rng.Static_rng_trigger.plan reset anchor with
+  | Ok p when far p ->
+      log_reset_fallback ~log ~error p;
+      Ok p
+  | _ -> Error error
+
+let initial_plan ~log (tcfg : Bdsp_blink_rng.Static_rng_trigger.config) anchor =
+  match
+    (Bdsp_blink_rng.Static_rng_trigger.plan tcfg anchor, tcfg.trigger_model)
+  with
+  | Ok p, _ -> Ok p
+  | Error error, Continuous -> far_reset_plan ~log ~error tcfg anchor
+  | Error error, Reset -> Error error
+
 let run ~picture ~log ~wall_now_ms ~on_phase ~prepare_for_trigger
     ~reidentify_with_bounds tcfg anchor =
   let ( let* ) = Result.bind in
-  let* p0 = Bdsp_blink_rng.Static_rng_trigger.plan tcfg anchor in
+  let* p0 = initial_plan ~log tcfg anchor in
   log_planned_hit ~log tcfg p0 ~now:(Effects.now ());
   let* anchor_final, p_final =
     maybe_reanchor ~picture ~log ~wall_now_ms ~on_phase ~reidentify_with_bounds
