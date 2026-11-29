@@ -36,7 +36,7 @@ trap 'rm -rf "$TMPDIR_TEST"' EXIT
   }
 
   echo "[smoke] gamepilot --version"
-  # Strip the CR a Windows build prints before its newline.
+  # Windows builds end lines with CRLF; $(...) drops only the LF.
   GP_VER=$("$GP" --version | tr -d '\r')
   case "$GP_VER" in
     "gamepilot "*) ;;
@@ -93,7 +93,7 @@ trap 'rm -rf "$TMPDIR_TEST"' EXIT
     }
 
     echo "[smoke] $(basename "$DAEMON") --version"
-    DM_VER=$("$DAEMON" --version)
+    DM_VER=$("$DAEMON" --version | tr -d '\r')
     case "$DM_VER" in
       "gamepilot_daemon "*) ;;
       *)
