@@ -84,6 +84,32 @@ let rec send_all fd b off len =
     let n = Unix.send fd b off len [] in
     send_all fd b (off + n) (len - n)
 
+type run_stop = { requested : unit -> bool; request : unit -> unit }
+
+let run_stop = ref None
+
+let with_run_stop ~requested ~request body =
+  let previous = !run_stop in
+  run_stop := Some { requested; request };
+  Fun.protect ~finally:(fun () -> run_stop := previous) body
+
+let check_run_stop () =
+  Option.iter
+    (fun stop ->
+      if stop.requested () then raise (Effects.Stop_requested "stopped by user"))
+    !run_stop
+
+let receive_event q =
+  let event = pop q in
+  match !run_stop with
+  | None -> event
+  | Some stop ->
+      (match event with
+      | Session.Message (Wire.Notification (Wire.Stop _)) -> stop.request ()
+      | _ -> ());
+      check_run_stop ();
+      event
+
 let run_with_backend ?(port = default_port) ?client ?lease f =
   (* A closed socket must raise, not kill the process (no SIGPIPE on Windows). *)
   (try Sys.set_signal Sys.sigpipe Sys.Signal_ignore
@@ -104,13 +130,14 @@ let run_with_backend ?(port = default_port) ?client ?lease f =
   let stop = Atomic.make false in
   let thread = Thread.create (fun () -> reader fd q stop) () in
   let send m =
+    check_run_stop ();
     let b = Bytes.of_string (Wire.string_of_message m ^ "\n") in
     send_all fd b 0 (Bytes.length b)
   in
   let transport =
     {
       Session.send;
-      recv = (fun () -> pop q);
+      recv = (fun () -> receive_event q);
       wall_ms = (fun () -> Unix.gettimeofday () *. ms_per_s);
     }
   in

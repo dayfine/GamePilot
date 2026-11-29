@@ -33,6 +33,8 @@ type event =
   | Released of holder  (** the holder gave it up *)
   | Stop_asked of { id : string; owner : string }
       (** [owner] asked holder [id] to stop *)
+  | Forced of { id : string; owner : string }
+      (** holder [id] did not stop and [owner]'s stop killed it *)
 
 type line = { t_ms : int; event : event }
 (** One line of [history.jsonl]. *)

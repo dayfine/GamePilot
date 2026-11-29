@@ -54,10 +54,60 @@ let test_forced_frees _ =
       ignore (stop root);
       assert_that (Claim.read ~root "A") (equal_to Claim.Free))
 
+let event_name (l : Console_claim.Claim_record.line) =
+  match l.event with
+  | Taken h -> "taken by " ^ h.id
+  | Released h -> "released by " ^ h.id
+  | Stop_asked { id; owner } -> Printf.sprintf "stop of %s by %s" id owner
+  | Forced { id; owner } -> Printf.sprintf "%s forced by %s" id owner
+
+let test_forced_recorded _ =
+  with_holder "wedged" (fun root ->
+      ignore (stop root);
+      assert_that
+        (Result.map (List.map event_name) (Claim.history ~root "A"))
+        (is_ok_and_holds
+           (elements_are
+              [
+                equal_to "taken by held-run";
+                equal_to "stop of held-run by tester";
+                equal_to "held-run forced by tester";
+              ])))
+
 let test_force_at_once _ =
   with_holder "cooperative" (fun root ->
       assert_that (stop ~force:true root)
         (is_ok_and_holds (equal_to Console_stop.Forced)))
+
+(* stop_holder.exe through Console_hold, sent [n] SIGINTs: its exit status
+   and the console's state after. *)
+let ctrl_c mode n =
+  let root = temp_root () in
+  let from_child, child_out = Unix.pipe ~cloexec:true () in
+  let pid =
+    Unix.create_process holder_exe
+      [| holder_exe; root; "-"; mode |]
+      Unix.stdin child_out Unix.stderr
+  in
+  Unix.close child_out;
+  let ic = Unix.in_channel_of_descr from_child in
+  ignore (input_line ic : string);
+  for _ = 1 to n do
+    Unix.kill pid Sys.sigint;
+    Unix.sleepf 0.3
+  done;
+  let _, status = Unix.waitpid [] pid in
+  close_in ic;
+  (status, Claim.list ~root)
+
+let test_one_ctrl_c_stops _ =
+  skip_if Sys.win32 "no SIGINT to another process on Windows";
+  assert_that (ctrl_c "hold" 1) (pair (equal_to (Unix.WEXITED 0)) is_empty)
+
+let test_two_ctrl_c_end _ =
+  skip_if Sys.win32 "no SIGINT to another process on Windows";
+  assert_that (ctrl_c "hold-wedged" 2)
+    (pair (equal_to (Unix.WEXITED 130)) is_empty)
 
 let test_free_console _ =
   assert_that
@@ -71,6 +121,9 @@ let () =
            "a holder that honors the stop exits" >:: test_cooperative_exits;
            "a wedged holder is forced" >:: test_wedged_forced;
            "a forced holder frees the console" >:: test_forced_frees;
+           "a forced end is in the history" >:: test_forced_recorded;
            "--force kills at once" >:: test_force_at_once;
            "stopping a free console is an error" >:: test_free_console;
+           "one Ctrl-C stops the holder cleanly" >:: test_one_ctrl_c_stops;
+           "a second Ctrl-C ends it at once, 130" >:: test_two_ctrl_c_end;
          ])

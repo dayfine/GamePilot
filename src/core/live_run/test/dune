@@ -64,7 +64,7 @@
 (executable
  (name stop_holder)
  (modules stop_holder)
- (libraries unix gamepilot.console_claim))
+ (libraries unix gamepilot.console_claim gamepilot.live_run))
 
 (test
  (name test_console_stop)
