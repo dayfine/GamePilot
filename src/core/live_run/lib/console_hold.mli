@@ -10,7 +10,8 @@ val key : Console_config.t -> Daemon_process.backend -> string option
     dry run. *)
 
 val run_id : string -> string
-(** A run's ID: the label and the local time it started,
+(** A run's ID: [$GAMEPILOT_RUN_ID] when set (a detached run, its ID chosen by
+    the command that started it), else the label and the local time,
     ["<label>-YYYYMMDD-HHMMSS"]. *)
 
 val series_label : Run_record.info -> string
