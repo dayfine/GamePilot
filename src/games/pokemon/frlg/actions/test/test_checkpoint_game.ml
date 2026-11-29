@@ -48,26 +48,26 @@ let react screen (p : S.press) =
     S.show screen ~at_ms:(p.at_ms + 200) S.Dialog;
     S.show screen ~at_ms:(p.at_ms + 1200) S.Overworld)
 
+let config ~world ~party : Checkpoint_game.config =
+  {
+    world;
+    gait = Walking;
+    flee = ignore;
+    flags = (fun _ -> false);
+    party = Some (Party_roster.of_list party);
+    grind_cap = None;
+    center = None;
+    reload = (fun () -> Ok ());
+    program_options = Run_options.none;
+    default_frame_model = Wild_rng_plan.default_frame_model;
+    rng_reset_mode = Rng_reset.Mgba;
+    log = ignore;
+  }
+
 let run ?(world = Frlg_world.pallet) ?(react = react) ?(checkpoint = checkpoint)
     ?(party = []) start () =
   let screen = S.create ~react () in
-  let config : Checkpoint_game.config =
-    {
-      world;
-      gait = Walking;
-      flee = ignore;
-      flags = (fun _ -> false);
-      party = Some (Party_roster.of_list party);
-      grind_cap = None;
-      center = None;
-      reload = (fun () -> Ok ());
-      program_options = Run_options.none;
-      default_frame_model = Wild_rng_plan.default_frame_model;
-      rng_reset_mode = Rng_reset.Mgba;
-      log = ignore;
-    }
-  in
-  let t = Checkpoint_game.create config ~start in
+  let t = Checkpoint_game.create (config ~world ~party) ~start in
   let result =
     S.run screen (fun () ->
         Pokemon_engine.Runner.run (Checkpoint_game.game t) checkpoint)
@@ -183,6 +183,19 @@ let below_tree : Pokemon_engine.Pose.observed =
 let step_checkpoint direction =
   { checkpoint with events = [ event "step" (Game (Step direction)) ] }
 
+(* A cut_tree whose handler passed, given these arguments: the tree cut, or
+   the event's failure. Nothing is pressed (the handler is a stub). *)
+let cut_with args () =
+  let t =
+    Checkpoint_state.create
+      (config ~world:Frlg_world.pallet ~party:[])
+      ~start:(Some below_tree)
+  in
+  let _, cut = Checkpoint_trees.cutting t ("cut_tree", fun _ _ -> Ok ()) in
+  match cut (event "cut" (Named_action args)) args with
+  | Ok () -> "ok"
+  | Error cause -> Pokemon_engine.Failure.cause_to_string cause
+
 let in_pallet faces : Pokemon_engine.Pose.observed =
   { at_map = "PalletTown"; at_tile = { x = 12; y = 9 }; faces }
 
@@ -238,4 +251,10 @@ let () =
            ~react:cut_screen ~checkpoint:cut_then_grass (Some below_tree))
         "ok; at Route16 (35, 6) east; up, A x2, B x6, up, up 667, left, left \
          1468, up, up 400, right";
+      case "a cut_tree that passed with no direction fails as bad_args"
+        (cut_with []) "bad_args: cut_tree: direction is missing.";
+      case "a cut_tree that passed with a bad direction fails as bad_args"
+        (cut_with [ ("direction", `String "up") ])
+        "bad_args: cut_tree: direction \"up\" is not north, east, south or \
+         west.";
     ]

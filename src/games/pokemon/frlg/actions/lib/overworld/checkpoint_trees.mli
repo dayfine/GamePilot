@@ -11,4 +11,5 @@ val cutting :
   string * Pokemon_engine.Game.game_action ->
   string * Pokemon_engine.Game.game_action
 (** The named game action, ["cut_tree"]'s cutting the tree in the reckoned world
-    after it passed. *)
+    after it passed; a ["cut_tree"] that passed with no readable ["direction"]
+    fails as [bad_args] (repeats). *)
