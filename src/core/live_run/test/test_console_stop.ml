@@ -79,6 +79,12 @@ let test_force_at_once _ =
       assert_that (stop ~force:true root)
         (is_ok_and_holds (equal_to Console_stop.Forced)))
 
+(* Lines from [ic] up to "held": Console_hold announces the claim before its
+   Ctrl-C handler is in place, so a SIGINT sent on that line could kill the
+   holder outright. *)
+let rec await_held ic =
+  if String.trim (input_line ic) <> "held" then await_held ic
+
 (* stop_holder.exe through Console_hold, sent [n] SIGINTs: its exit status
    and the console's state after. *)
 let ctrl_c mode n =
@@ -91,7 +97,7 @@ let ctrl_c mode n =
   in
   Unix.close child_out;
   let ic = Unix.in_channel_of_descr from_child in
-  ignore (input_line ic : string);
+  await_held ic;
   for _ = 1 to n do
     Unix.kill pid Sys.sigint;
     Unix.sleepf 0.3
@@ -102,12 +108,19 @@ let ctrl_c mode n =
 
 let test_one_ctrl_c_stops _ =
   skip_if Sys.win32 "no SIGINT to another process on Windows";
-  assert_that (ctrl_c "hold" 1) (pair (equal_to (Unix.WEXITED 0)) is_empty)
+  assert_that (fst (ctrl_c "hold" 1)) (equal_to (Unix.WEXITED 0))
+
+let test_one_ctrl_c_frees _ =
+  skip_if Sys.win32 "no SIGINT to another process on Windows";
+  assert_that (snd (ctrl_c "hold" 1)) is_empty
 
 let test_two_ctrl_c_end _ =
   skip_if Sys.win32 "no SIGINT to another process on Windows";
-  assert_that (ctrl_c "hold-wedged" 2)
-    (pair (equal_to (Unix.WEXITED 130)) is_empty)
+  assert_that (fst (ctrl_c "hold-wedged" 2)) (equal_to (Unix.WEXITED 130))
+
+let test_two_ctrl_c_free _ =
+  skip_if Sys.win32 "no SIGINT to another process on Windows";
+  assert_that (snd (ctrl_c "hold-wedged" 2)) is_empty
 
 let test_free_console _ =
   assert_that
@@ -125,5 +138,7 @@ let () =
            "--force kills at once" >:: test_force_at_once;
            "stopping a free console is an error" >:: test_free_console;
            "one Ctrl-C stops the holder cleanly" >:: test_one_ctrl_c_stops;
+           "one Ctrl-C frees the console" >:: test_one_ctrl_c_frees;
            "a second Ctrl-C ends it at once, 130" >:: test_two_ctrl_c_end;
+           "a second Ctrl-C frees the console" >:: test_two_ctrl_c_free;
          ])
