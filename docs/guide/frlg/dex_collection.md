@@ -40,6 +40,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - money at least ¥24000 (all the purchases)
 - poke-ball at least x63 (wild_rng)
 - luxury-ball at least x30 (wild_rng)
+- super-repel at least x1 (use_item)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -88,7 +89,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 09-shiny-scyther | From anywhere outdoors: shiny Scyther prize at Celadon Game Corner, deposited |
 | 10-shiny-paras | From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center |
 
-<!-- plans: dcddeadd056f -->
+<!-- plans: 163fc9ff405b -->
 <!-- /generated -->
 
 
@@ -106,7 +107,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 07-shiny-psyduck | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 08-shiny-shellder | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 09-shiny-scyther | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 10-shiny-paras | a member knows fly (fly); the thunder badge (fly); luxury-ball at least x30 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 10-shiny-paras | a member knows fly (fly); the thunder badge (fly); luxury-ball at least x30 (wild_rng); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## Known limits

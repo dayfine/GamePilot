@@ -54,6 +54,15 @@
         "why": "Keep the shiny Paras in the party: it is the next Spore catcher (frlg.catcher_prep 02 levels it)."
       },
       {
+        "id": "repel_out",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {
+          "item": "super-repel"
+        },
+        "why": "No wild battles on the walk out of Mt. Moon: PARASECT (Lv 95) leads, above every wild Pokemon here, and two RUNs on the way out left the walk reckoned off its tile, so the hold onto the exit found no warp (2026-11-29-10b-shiny-paras-from-b1f-testing-2)."
+      },
+      {
         "id": "heal_route4",
         "fragment": "heal_at",
         "args": {"town": "route4"},
