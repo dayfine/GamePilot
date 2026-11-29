@@ -167,11 +167,6 @@ let next_event ~log cfg tr () =
   let deadline = Effects.now () +. float_of_int cfg.timing.event_timeout_ms in
   poll_event ~log cfg tr deadline
 
-let move_cursor_delta t ~from_slot ~to_slot =
-  let diff = to_slot - from_slot in
-  if diff > 0 then nav_repeat t Wire.Down diff
-  else if diff < 0 then nav_repeat t Wire.Up (-diff)
-
 let settle_after_action t = P.wait (t.menu_settle_ms * 3)
 
 let finish_turn t tr =
@@ -179,16 +174,20 @@ let finish_turn t tr =
   settle_after_action t;
   Ok ()
 
-let open_submenu t down_rows =
-  nav_repeat t Wire.Down down_rows;
-  tap t Wire.A;
-  P.wait t.menu_settle_ms
+let ( let* ) = Result.bind
+
+let open_submenu t row =
+  Battle_action_menu.open_row ~timeout_ms:t.event_timeout_ms
+    ~navigate:(nav_repeat t)
+    ~confirm:(fun () -> tap t Wire.A)
+    ~settle_ms:t.menu_settle_ms row
 
 let use_move ~log cfg tr move_slot =
   let t = cfg.timing and prev = Cursor.last_move tr.cursor in
   log (Printf.sprintf "BDSP: Fight -> move %d (from %d)" move_slot prev);
-  open_submenu t 0;
-  move_cursor_delta t ~from_slot:prev ~to_slot:move_slot;
+  let* () = open_submenu t 0 in
+  Battle_action_menu.move ~navigate:(nav_repeat t) ~from_row:prev
+    ~to_row:move_slot;
   tap t Wire.A;
   Cursor.record_move tr.cursor move_slot;
   finish_turn t tr
@@ -210,20 +209,23 @@ let throw_ball ~log cfg tr ~fallback_ball_steps name =
 let execute_command ~log cfg tr ~fallback_ball_steps = function
   | CS.Use_move move_slot -> use_move ~log cfg tr move_slot
   | CS.Switch_to slot ->
-      let t = cfg.timing and row = Cursor.swap_to tr.cursor slot in
+      let t = cfg.timing in
+      let* () = open_submenu t 1 in
+      let row = Cursor.swap_to tr.cursor slot in
       log (Printf.sprintf "BDSP: Pokémon -> slot %d (row %d)" slot row);
-      open_submenu t 1;
       select_party_row t row;
       finish_turn t tr
   | CS.Throw_ball name -> throw_ball ~log cfg tr ~fallback_ball_steps name
   | CS.Heal_active ->
       let t = cfg.timing and slot = Cursor.active_slot tr.cursor in
       log (Printf.sprintf "BDSP: Bag -> heal slot %d" slot);
-      open_submenu t 2;
+      let* () = open_submenu t 2 in
       move_pockets t cfg.bag.heal_pocket_steps;
       nav_repeat t Wire.Down cfg.bag.heal_row;
-      nav_repeat t Wire.A 3;
-      finish_turn t tr
+      Result.bind
+        (Battle_medicine.use ~picture:cfg.picture ~settle_ms:t.menu_settle_ms
+           ~timeout_ms:t.event_timeout_ms (fun () -> tap t Wire.A))
+        (fun () -> finish_turn t tr)
   | CS.Pause_for_user _ -> Ok ()
 
 let send_in ~log cfg tr slot =

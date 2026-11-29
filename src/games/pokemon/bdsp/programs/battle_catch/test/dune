@@ -1,0 +1,15 @@
+; The lead's move cursor starts on move 1 whatever the shell has set.
+
+(test
+ (name test_battle_catch_program)
+ (modules test_battle_catch_program fake_battle)
+ (action
+  (setenv
+   GAMEPILOT_BDSP_LEAD_MOVE
+   1
+   (run %{test})))
+ (libraries
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.run_options
+  gamepilot.bdsp_battle_catch))

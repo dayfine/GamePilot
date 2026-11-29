@@ -34,3 +34,9 @@ val bag_open_probes : picture:Wire.box -> Wire.probe_spec list
 val bag_open : Effects.measurements -> bool
 (** [true] when the green top-right Bag header bar is detected in the
     measurements; [false] when absent or not matching. *)
+
+val medicine_target_probes : picture:Wire.box -> Wire.probe_spec list
+(** Probes for the Bag's medicine recipient prompt. *)
+
+val medicine_target_shown : Effects.measurements -> bool
+(** Whether the medicine recipient prompt is visible. *)

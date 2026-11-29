@@ -117,8 +117,69 @@ let probes ~picture =
   @ bar_probes ~picture player_bar
   @ sleep @ fswitch_probes
 
+let action_rows = [ 0; 1; 2; 3 ]
+let cursor_top = 0.575
+let cursor_row_height = 0.109
+let cursor_corner_height = 0.022
+let cursor_white_floor = 185
+let cursor_white_ceiling = 255
+let cursor_white_min_share = 0.08
+let cursor_left_x = 0.789
+let cursor_left_width = 0.017
+let cursor_right_x = 0.981
+let cursor_right_width = 0.013
+
+let cursor_sides =
+  [
+    ("l", cursor_left_x, cursor_left_width);
+    ("r", cursor_right_x, cursor_right_width);
+  ]
+
+let cursor_id row side = Printf.sprintf "bdsp_battle_cursor_%d_%s" row side
+
+let cursor_probe ~picture row (side, x, w) =
+  let box : Wire.box =
+    {
+      x;
+      y = cursor_top +. (float_of_int row *. cursor_row_height);
+      w;
+      h = cursor_corner_height;
+    }
+  in
+  let min = (cursor_white_floor, cursor_white_floor, cursor_white_floor) in
+  let max =
+    (cursor_white_ceiling, cursor_white_ceiling, cursor_white_ceiling)
+  in
+  Option.map
+    (fun box ->
+      Wire.color_count_probe ~id:(cursor_id row side) ~box ~min ~max
+        ~delivery:Every)
+    (PB.clipped ~picture box)
+
+let cursor_probes ~picture =
+  List.concat_map
+    (fun row -> List.filter_map (cursor_probe ~picture row) cursor_sides)
+    action_rows
+
+let has_cursor_corner m row (side, _, _) =
+  match Effects.probe m (cursor_id row side) with
+  | Some (Wire.Color_count { fraction; _ }) ->
+      fraction >= cursor_white_min_share
+  | _ -> false
+
+(* NOTE: both corners must be lit. While the menu slides in, the right
+   corners alone read up to 0.137 (row 0) and 0.090 (row 3) on console A,
+   above the share, with the left ones at 0. *)
+let action_menu_row m =
+  if not (Battle_detector.shown m) then None
+  else
+    let highlighted row = List.for_all (has_cursor_corner m row) cursor_sides in
+    match List.filter highlighted action_rows with
+    | [ row ] -> Some row
+    | _ -> None
+
 let all_battle_probes ~picture =
-  probes ~picture
+  probes ~picture @ cursor_probes ~picture
   @ Battle_detector.probes ~picture
   @ Dialog_detector.probes ~picture
   @ Switch.Black_screen.probes ~picture

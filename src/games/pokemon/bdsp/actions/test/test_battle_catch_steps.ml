@@ -82,7 +82,7 @@ let forced_switch_frame ~t_ms : Effects.measurements =
       ];
   }
 
-let run_scripted frames f =
+let run_scripted ?(on_press = fun _ _ -> ()) frames f =
   let queue = Queue.of_seq (List.to_seq frames) in
   let now = ref 0. in
   let presses = ref [] in
@@ -90,6 +90,7 @@ let run_scripted frames f =
     List.iter
       (function
         | Wire.Press { buttons; _ } ->
+            List.iter (on_press !now) buttons;
             presses := List.rev_append buttons !presses
         | Wire.Wait _ -> ())
       cmds
@@ -101,6 +102,7 @@ let run_scripted frames f =
           (fun k ->
             let ids = List.map (fun (s : Wire.probe_spec) -> s.id) specs in
             Effect.Deep.continue k ids)
+    | Effects.Unsubscribe ids -> Some (fun k -> Effect.Deep.continue k ids)
     | Effects.Now -> Some (fun k -> Effect.Deep.continue k !now)
     | Effects.Submit cmds ->
         Some
@@ -156,19 +158,68 @@ let kyogre_slots : Battle_catch_steps.party_slots =
     send_in_order = [ 3; 2; 5 ];
   }
 
+let battle_cursor_frame ~t_ms ~row =
+  let menu = menu_frame ~t_ms ~foe_filled:10 ~player_filled:10 ~asleep:false in
+  let probes =
+    List.init 4 (fun i ->
+        List.map
+          (fun side ->
+            let id = Printf.sprintf "bdsp_battle_cursor_%d_%s" i side in
+            let fraction = if i = row then 0.16 else 0. in
+            (id, Wire.Color_count { fraction; mean = None }))
+          [ "l"; "r" ])
+    |> List.concat
+  in
+  { menu with probes = probes @ menu.probes }
+
+let test_move_opens_fight_when_pokemon_is_highlighted () =
+  let fight_frame = battle_cursor_frame ~t_ms:450. ~row:0 in
+  let confirms = ref [] in
+  let on_press time button =
+    if button = Wire.A then confirms := time :: !confirms
+  in
+  let frames =
+    [
+      battle_cursor_frame ~t_ms:100. ~row:1;
+      battle_cursor_frame ~t_ms:200. ~row:1;
+      fight_frame;
+    ]
+  in
+  let result, presses =
+    run_scripted ~on_press frames (fun () ->
+        let steps = Battle_catch_steps.make test_cfg in
+        match steps.next_event () with
+        | Ok (Catch_runner.Action_menu _) ->
+            steps.execute (Catch_state.Use_move 3)
+        | _ -> Error "expected the opening battle menu")
+  in
+  assert_eq "sleep move input completes" result (Ok ());
+  assert_eq "first confirmation waits for Fight to be highlighted"
+    (List.rev !confirms |> List.hd)
+    fight_frame.t_ms;
+  assert_eq "returns from Pokémon to Fight before opening the move menu"
+    (List.filteri (fun i _ -> i < 2) presses)
+    [ Wire.Up; Wire.A ]
+
 let test_scripted_kyogre_catch () =
   let frames =
     [
       (* Turn 1: Venusaur (2) vs awake full-HP Kyogre -> Sleep Powder (move 1). *)
       menu_frame ~t_ms:100. ~foe_filled:10 ~player_filled:10 ~asleep:false;
+      battle_cursor_frame ~t_ms:101. ~row:0;
       (* Dialog between turns -> advances with A. *)
       dialog_frame ~t_ms:200.;
       (* Turn 2: Kyogre asleep, still full HP -> switch to Garchomp (5). *)
       menu_frame ~t_ms:300. ~foe_filled:10 ~player_filled:10 ~asleep:true;
+      battle_cursor_frame ~t_ms:301. ~row:0;
+      battle_cursor_frame ~t_ms:450. ~row:1;
       (* Turn 3: Garchomp (5) uses False Swipe (move 2). *)
       menu_frame ~t_ms:400. ~foe_filled:10 ~player_filled:10 ~asleep:true;
+      battle_cursor_frame ~t_ms:401. ~row:0;
       (* Turn 4: Kyogre at 10% HP (<= 0.15) -> fragile Garchomp switches to Milotic (3). *)
       menu_frame ~t_ms:500. ~foe_filled:1 ~player_filled:10 ~asleep:true;
+      battle_cursor_frame ~t_ms:501. ~row:0;
+      battle_cursor_frame ~t_ms:550. ~row:1;
       (* Turn 5: Milotic (3) throws Luxury Ball. *)
       menu_frame ~t_ms:600. ~foe_filled:1 ~player_filled:10 ~asleep:true;
       (* Battle fades to black and clears -> Caught! *)
@@ -245,8 +296,66 @@ let test_forced_switch_accepts_prompt_before_party_select () =
       Wire.A;
     ]
 
+let medicine_frame ~t_ms ~white ~border : Effects.measurements =
+  {
+    Wire.seq = 6;
+    t_ms;
+    probes =
+      [
+        ("bdsp_medicine_target_white", white);
+        ("bdsp_medicine_target_border", border);
+      ];
+  }
+
+let medicine_item_list =
+  medicine_frame ~t_ms:47550.
+    ~white:(cs (255., 255., 234.) (0., 0., 0.))
+    ~border:(cs (248., 248., 228.) (26., 27., 26.))
+
+let medicine_target_prompt =
+  medicine_frame ~t_ms:48552.
+    ~white:(cs (253., 253., 253.) (0., 0., 0.))
+    ~border:(cs (173., 173., 173.) (77., 77., 77.))
+
+let heal_active () =
+  let steps = Battle_catch_steps.make test_cfg in
+  steps.execute Catch_state.Heal_active
+
+let bag_action_frames =
+  [
+    battle_cursor_frame ~t_ms:100. ~row:0; battle_cursor_frame ~t_ms:300. ~row:2;
+  ]
+
+let test_heal_waits_until_target_prompt () =
+  let confirmations = ref [] in
+  let on_press time = function
+    | Wire.A -> confirmations := time :: !confirmations
+    | _ -> ()
+  in
+  let result, _ =
+    run_scripted ~on_press
+      (bag_action_frames @ [ medicine_item_list; medicine_target_prompt ])
+      heal_active
+  in
+  assert_eq "confirmed medicine on active Pokémon" result (Ok ());
+  assert_eq "recipient confirmed only after target prompt has settled"
+    (List.hd !confirmations > medicine_target_prompt.t_ms)
+    true
+
+let test_heal_pauses_if_target_prompt_absent () =
+  let result, presses =
+    run_scripted (bag_action_frames @ [ medicine_item_list ]) heal_active
+  in
+  assert_eq "medicine target timeout" result
+    (Error "timed out waiting for the BDSP medicine target prompt");
+  assert_eq "no recipient confirmation without prompt" presses
+    [ Wire.Down; Wire.Down; Wire.A; Wire.A; Wire.A ]
+
 let () =
+  test_move_opens_fight_when_pokemon_is_highlighted ();
   test_scripted_kyogre_catch ();
   test_timeout_pauses_safely ();
   test_forced_switch_accepts_prompt_before_party_select ();
+  test_heal_waits_until_target_prompt ();
+  test_heal_pauses_if_target_prompt_absent ();
   print_endline "OK"

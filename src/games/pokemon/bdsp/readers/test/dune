@@ -1,3 +1,14 @@
+(executable
+ (name write_probe_spec)
+ (modules write_probe_spec)
+ (libraries yojson gamepilot.wire gamepilot.bdsp_readers))
+
+(rule
+ (copy fixtures/battle.probes.jsonl battle.probes.jsonl))
+
+(rule
+ (copy fixtures/battle.shifted.probes.jsonl battle.shifted.probes.jsonl))
+
 (tests
  (names
   test_mining_grid
@@ -7,10 +18,14 @@
   test_eye_blink_reader
   test_shiny_encounter_reader
   test_shiny_encounter_detector
-  test_bag_pocket_reader)
+  test_bag_pocket_reader
+  test_battle_captures)
+ (modules :standard \ write_probe_spec)
+ (deps battle.probes.jsonl battle.shifted.probes.jsonl)
  (libraries
   gamepilot.wire
   gamepilot.effects
   gamepilot.switch
   gamepilot.bdsp_underground
+  gamepilot.table_test
   gamepilot.bdsp_readers))
