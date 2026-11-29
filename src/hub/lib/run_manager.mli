@@ -16,6 +16,10 @@ val config_path : t -> string
 val runs_dir : t -> string
 (** Returns the runs directory used for [RESULTS.tsv] history lookups. *)
 
+val claim : t -> Console_config.console -> Console_claim.Claim.state
+(** The console's claim, under [<runs dir>/.consoles], where the hub's runs and
+    [gamepilot stop] keep it. *)
+
 val reap_all : t -> unit
 (** Drains stdout/stderr pipes and reaps any exited child processes. *)
 
@@ -33,11 +37,19 @@ val all_runs_json : t -> Yojson.Safe.t
     runs. *)
 
 val spawn : t -> Ui_api.launch_request -> (Yojson.Safe.t, int * string) result
-(** Validates console availability and program options, then launches
-    [gamepilot run ...] as a child process. Returns [Error (http_code, msg)] on
-    conflict or bad input. *)
+(** Validates console availability (no hub run, no claim, no external run on it)
+    and program options, then launches [gamepilot run ...] as a child process.
+    Returns [Error (http_code, msg)] on conflict or bad input; a held claim is a
+    409 naming its holder. *)
 
 val stop : t -> string -> (Yojson.Safe.t, int * string) result
 (** Sends [SIGTERM] to a hub-launched run and any child [gamepilot_daemon]
     holding its console's serial/mGBA port so the console is freed immediately.
 *)
+
+val stop_console :
+  t -> string -> force:bool -> (Yojson.Safe.t, int * string) result
+(** Stops what holds a console, whoever started it:
+    [gamepilot stop --console ID [--force]] in the background (the holder's
+    grace and forcing take up to 15 s), as the OS user. [Error (404, _)] when
+    the console is free. *)

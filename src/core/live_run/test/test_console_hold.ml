@@ -101,6 +101,19 @@ let test_busy_while_held _ =
        (is_ok_and_holds
           (is_error_and_holds (contains_substring "console console-a"))))
 
+let test_off_is_busy _ =
+  let root = temp_root () in
+  ignore
+    (Console_claim.Console_access.turn_off ~root "console-a" ~owner:"bob"
+       ~note:"cartridge swap");
+  assert_that
+    (Console_hold.with_target ~root ~consoles
+       (switch (Some "/dev/cu.board-a"))
+       ~kind:R.Run ~id:"run-1"
+       ~busy:(fun e -> Error e)
+       (fun _ -> Ok ()))
+    (is_ok_and_holds (is_error_and_holds (contains_substring "is off (by bob")))
+
 let test_dry_run_takes_none _ =
   let root = temp_root () in
   assert_that
@@ -128,6 +141,7 @@ let () =
            "the claim is released after" >:: test_released_after;
            "the target drives the backend given" >:: test_target_backend;
            "a second hold is busy while the first runs" >:: test_busy_while_held;
+           "an Off console is busy, with its note" >:: test_off_is_busy;
            "a dry run takes no claim" >:: test_dry_run_takes_none;
            "a run ID is the label and the time" >:: test_run_id;
          ])

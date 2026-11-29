@@ -105,7 +105,7 @@ void check_requests(const std::map<std::string, pa::JsonValue>& files) {
         !ncc.probes[0].skip_seams);
 
   const SubscribeParams gray = decode_subscribe(
-      decode_request(files.at("61-subscribe.gray_pixels.request.json"))
+      decode_request(files.at("63-subscribe.gray_pixels.request.json"))
           .params);
   CHECK(gray.probes.size() == 1);
   CHECK(gray.probes[0].kind == kGrayPixelsKind &&
@@ -258,6 +258,8 @@ void check_requests(const std::map<std::string, pa::JsonValue>& files) {
   const Request release =
       decode_request(files.at("37-lease_release.request.json"));
   CHECK(release.method == "lease.release");
+  const Request shutdown = decode_request(files.at("61-shutdown.request.json"));
+  CHECK(shutdown.method == "shutdown" && shutdown.has_id);
 }
 
 // The lease's results and refusal reproduce the goldens; status shows the
@@ -269,6 +271,7 @@ void check_lease(const std::map<std::string, pa::JsonValue>& files) {
         result_of(files.at("36-lease_acquire.response.json")));
   CHECK(lease_release_result(true) ==
         result_of(files.at("38-lease_release.response.json")));
+  CHECK(shutdown_result() == result_of(files.at("62-shutdown.response.json")));
   CHECK(error_message(pa::JsonValue(std::int64_t{16}),
                       lease_refusal(holder, 5200)) ==
         files.at("39-error.lease_held.response.json"));
@@ -396,7 +399,7 @@ void check_encoders(const std::map<std::string, pa::JsonValue>& files) {
                              "\x78\x82")};
   CHECK(frame_notification(1201, 0, 20033.4,
                            probe_results_json({{"eye.capture", capture}})) ==
-        files.at("62-frame.gray_pixels.notification.json"));
+        files.at("64-frame.gray_pixels.notification.json"));
   CHECK(gap_notification(1002, 1004, 16683.3, 16750.0) ==
         files.at("58-gap.notification.json"));
   CHECK(result_message(pa::JsonValue(std::int64_t{10}),
@@ -665,7 +668,7 @@ int main() {
   const auto files = load_contracts();
   // One per protocol/v1 golden file. The checks below index files by name,
   // so they run only when every one is there.
-  constexpr std::size_t kGoldenFiles = 62;
+  constexpr std::size_t kGoldenFiles = 64;
   CHECK(files.size() == kGoldenFiles);
   if (files.size() == kGoldenFiles) {
     check_requests(files);

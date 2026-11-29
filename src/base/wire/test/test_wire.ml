@@ -82,6 +82,8 @@ let result_round_trips =
       fun j ->
         Wire.Lease.(json_of_release_result (decoded (release_result_of_json j)))
     );
+    ( "shutdown",
+      fun j -> Wire.Shutdown.(json_of_result (decoded (result_of_json j))) );
   ]
 
 let read_golden dir file =
@@ -434,11 +436,11 @@ let test_v1_21 dir _ =
        (equal_to ~printer:[%show: string * float option] ~msg:"batch and start"
           ("timed1", Some 25000.5)))
 
-(* v1.23: core.gray_pixels@1. *)
-let test_v1_23 dir _ =
+(* v1.24: core.gray_pixels@1. *)
+let test_v1_24 dir _ =
   let box = { Wire.x = 0.48; y = 0.66; w = 0.05; h = 0.08 } in
   assert_that
-    (golden_message dir "61-subscribe.gray_pixels.request.json")
+    (golden_message dir "63-subscribe.gray_pixels.request.json")
     (matching ~msg:"gray_pixels subscribe decoded wrong" subscribed
        (elements_are
           [
@@ -447,7 +449,7 @@ let test_v1_23 dir _ =
               (Wire.gray_pixels_probe ~id:"eye.capture" ~box ~delivery:Every);
           ]));
   assert_that
-    (golden_message dir "62-frame.gray_pixels.notification.json")
+    (golden_message dir "64-frame.gray_pixels.notification.json")
     (matching ~msg:"gray_pixels frame decoded wrong" frame_probes
        (elements_are
           [
@@ -509,6 +511,6 @@ let () =
            >:: test_probe_constructors;
            "probe_images lines" >:: test_image_probes;
            "v1.21 template_ncc, gap, start_at_t_ms" >:: test_v1_21 dir;
-           "v1.23 gray_pixels" >:: test_v1_23 dir;
+           "v1.24 gray_pixels" >:: test_v1_24 dir;
            "watch.counters with and without until_ms" >:: test_watch_counters;
          ])

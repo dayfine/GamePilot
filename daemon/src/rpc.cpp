@@ -833,6 +833,12 @@ pa::JsonValue batch_done_notification(const std::string& batch_id,
   return message;
 }
 
+pa::JsonObject shutdown_result() {
+  pa::JsonObject result;
+  result["shutting_down"] = true;
+  return result;
+}
+
 pa::JsonValue stop_notification(const std::string& reason) {
   pa::JsonObject params;
   params["reason"] = reason;
