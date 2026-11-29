@@ -33,8 +33,8 @@ type hello_result = {
 (** The daemon's answer to [hello]: what it speaks, what it is, what it drives
     and which probes it can run. *)
 
-val hello_result_of_json : json -> hello_result
-(** The [hello] result; a missing or mistyped field is a [Decode_error]. *)
+val hello_result_of_json : json -> (hello_result, string) result
+(** The [hello] result; a missing or mistyped field is an [Error]. *)
 
 val json_of_hello_result : hello_result -> json
 (** The [hello] result, as {!hello_result_of_json} reads it. *)
@@ -45,14 +45,14 @@ type load_state_result = { seq : int; load : int }
     daemon, this one included. Frames carry the count, so a reader can tell the
     frames from before a load. *)
 
-val load_state_result_of_json : json -> load_state_result
-(** The [backend.load_state] result; a missing field is a [Decode_error]. *)
+val load_state_result_of_json : json -> (load_state_result, string) result
+(** The [backend.load_state] result; a missing field is an [Error]. *)
 
 val json_of_load_state_result : load_state_result -> json
 (** The [backend.load_state] result, as {!load_state_result_of_json} reads it.
 *)
 
-val save_result_of_json : json -> int
+val save_result_of_json : json -> (int, string) result
 (** [{"seq": n}], the answer to [backend.save_state] and [backend.save_frame].
 *)
 

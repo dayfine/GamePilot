@@ -20,7 +20,7 @@ module Gb = Plza_claim_gifts.Gift_boxes
 module C = Plza_gift_catalog.Gift_catalog
 
 let captures =
-  Wire.read_image_probes
+  Image_probe_fixtures.read_image_probes
     "../../../readers/test/fixtures/gifts/gifts.probes.jsonl"
 
 let capture path = List.assoc path captures

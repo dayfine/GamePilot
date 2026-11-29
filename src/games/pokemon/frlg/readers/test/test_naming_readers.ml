@@ -126,9 +126,11 @@ let headroom images =
              | None -> false)))
 
 let () =
-  let frames = Wire.read_image_probes "fixtures/naming.mgba.probes.jsonl"
+  let frames =
+    Image_probe_fixtures.read_image_probes "fixtures/naming.mgba.probes.jsonl"
   and shifted =
-    Wire.read_image_probes "fixtures/naming.mgba.shifted.probes.jsonl"
+    Image_probe_fixtures.read_image_probes
+      "fixtures/naming.mgba.shifted.probes.jsonl"
   in
   headroom (frames @ shifted);
   Table_test.run "naming readers"

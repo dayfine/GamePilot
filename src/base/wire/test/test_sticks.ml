@@ -16,8 +16,10 @@ let protocol_file name =
   in
   up (Sys.getcwd ())
 
+let decoded = function Ok v -> v | Error e -> assert_failure e
+
 let golden_message name =
-  Wire.message_of_json (Yojson.Safe.from_file (protocol_file name))
+  decoded (Wire.message_of_json (Yojson.Safe.from_file (protocol_file name)))
 
 (* The commands of a submit request, none for any other message. *)
 let submit_commands = function
@@ -87,7 +89,7 @@ let test_press_without_sticks _ =
            (contains_substring f)))
     [ "left_stick"; "right_stick" ];
   assert_that
-    (Wire.message_of_json json)
+    (decoded (Wire.message_of_json json))
     (matching ~msg:"a press without sticks does not decode to a submit"
        submit_commands
        (equal_to ~printer:commands_text
@@ -98,11 +100,11 @@ let submit_with command =
     {|{"jsonrpc":"2.0","id":1,"method":"submit","params":{"batch_id":"b","commands":[%s]}}|}
     command
 
-(* [text] does not decode: [Wire.Decode_error] names what is wrong. *)
+(* [text] does not decode: the error names what is wrong. *)
 let is_rejected text =
   match Wire.message_of_string text with
-  | _ -> assert_failure ("decoded: " ^ text)
-  | exception Wire.Decode_error _ -> ()
+  | Ok _ -> assert_failure ("decoded: " ^ text)
+  | Error _ -> ()
 
 let test_rejected_on_the_wire _ =
   List.iter

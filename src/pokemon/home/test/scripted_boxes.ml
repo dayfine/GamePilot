@@ -11,7 +11,7 @@ type screen =
   | After  (** box 152 banked: HOME's slot (4, 4) filled, the game's emptied *)
   | After_home_first  (** the same, the cursor back on HOME's first slot *)
 
-let fixtures = Wire.read_image_probes "home.probes.jsonl"
+let fixtures = Image_probe_fixtures.read_image_probes "home.probes.jsonl"
 
 let capture name =
   match List.assoc_opt ("./" ^ name ^ ".png") fixtures with

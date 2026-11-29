@@ -32,10 +32,16 @@ module Float_order = struct
   let show = string_of_float
 end
 
-let gba = Wire.read_image_probes "switch.probes.jsonl"
-let gba_shifted = Wire.read_image_probes "switch.shifted.probes.jsonl"
-let native = Wire.read_image_probes "no_signal.probes.jsonl"
-let native_shifted = Wire.read_image_probes "no_signal.shifted.probes.jsonl"
+let gba = Image_probe_fixtures.read_image_probes "switch.probes.jsonl"
+
+let gba_shifted =
+  Image_probe_fixtures.read_image_probes "switch.shifted.probes.jsonl"
+
+let native = Image_probe_fixtures.read_image_probes "no_signal.probes.jsonl"
+
+let native_shifted =
+  Image_probe_fixtures.read_image_probes "no_signal.shifted.probes.jsonl"
+
 let frame probes : Wire.frame = { seq = 1; t_ms = 0.; probes }
 let is_bars image = Filename.basename image = "no-signal-bars.png"
 

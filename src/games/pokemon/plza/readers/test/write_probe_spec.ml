@@ -68,7 +68,8 @@ let write_second_spec dir (path, probes) =
 let () =
   match Array.to_list Sys.argv with
   | [ _; "--second"; fixture; dir ] ->
-      List.iter (write_second_spec dir) (Wire.read_image_probes fixture)
+      List.iter (write_second_spec dir)
+        (Image_probe_fixtures.read_image_probes fixture)
   | [ _; "--intro" ] ->
       print_endline
         (params

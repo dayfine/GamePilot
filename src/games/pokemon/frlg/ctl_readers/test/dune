@@ -6,4 +6,5 @@
   matchers
   gamepilot.wire
   gamepilot.effects
-  gamepilot.frlg_ctl_readers))
+  gamepilot.frlg_ctl_readers
+  image_probe_fixtures))

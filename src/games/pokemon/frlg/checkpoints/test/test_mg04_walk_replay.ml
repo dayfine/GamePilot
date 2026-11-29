@@ -64,8 +64,9 @@ let replayed_walk () =
   let world = Result.get_ok (Checkpoint_run.load_world ()) in
   let outcome =
     match
-      Replay.run (Replay.log_of_file wire_log) (fun () ->
-          Checkpoint_run.run options world (walk_plan ()))
+      Replay.run
+        (Result.get_ok (Replay.log_of_file wire_log))
+        (fun () -> Checkpoint_run.run options world (walk_plan ()))
     with
     | Ok () -> "PASSED"
     | Error failure -> "FAILED " ^ Pokemon_engine.Failure.to_string failure

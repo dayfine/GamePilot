@@ -24,8 +24,8 @@ type log_line = {
 (** One line of the log: one message, which way it went, when, and on which
     connection. *)
 
-val log_line_of_json : json -> log_line
-(** One line; a missing field or an unknown [dir] is a [Decode_error]. *)
+val log_line_of_json : json -> (log_line, string) result
+(** One line; a missing field or an unknown [dir] is an [Error]. *)
 
 val json_of_log_line : log_line -> json
 (** One line, as {!log_line_of_json} reads it; absent [conn] and [owner] are

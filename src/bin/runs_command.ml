@@ -23,16 +23,9 @@ let alive pid =
   | exception Unix.Unix_error _ -> false
   | exception Invalid_argument _ -> true
 
-(* Wire.Decode_error stays caught here until the wire decoders return a Result
-   (#273, 1.1). *)
-let decoded of_json json =
-  match of_json json with
-  | value -> Some value
-  | exception Wire.Decode_error _ -> None
-
 let entry_of_file path =
   match Repo_io.Json_file.read path with
-  | Ok json -> decoded R.of_json json
+  | Ok json -> Result.to_option (R.of_json json)
   | Error _ -> None
 
 (* The live entries in [dir], in pid order; none when it does not exist. *)
@@ -78,9 +71,8 @@ let summary port =
   let body () = http_get port "/summary.json" in
   match Repo_io.File_io.result body with
   | Ok (Some body) ->
-      Option.bind
-        (Result.to_option (Repo_io.Json_file.of_string body))
-        (decoded R.summary_of_json)
+      Result.to_option
+        (Result.bind (Repo_io.Json_file.of_string body) R.summary_of_json)
   | Ok None | Error _ -> None
 
 (* "4:05" or "1:02:09", as on the page. *)

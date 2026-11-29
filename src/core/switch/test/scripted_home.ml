@@ -66,8 +66,10 @@ let screen_name = function
   | Caution_red_selected -> "Caution (red selected)"
   | Deleted -> "the deleted popup"
 
-let fixtures = Wire.read_image_probes "switch.probes.jsonl"
-let settings_fixtures = Wire.read_image_probes "delete_save.probes.jsonl"
+let fixtures = Image_probe_fixtures.read_image_probes "switch.probes.jsonl"
+
+let settings_fixtures =
+  Image_probe_fixtures.read_image_probes "delete_save.probes.jsonl"
 
 let from fixtures name =
   match List.assoc_opt ("./" ^ name ^ ".png") fixtures with

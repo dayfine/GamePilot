@@ -72,10 +72,10 @@ val press :
 (** [press ~hold_ms ~cooldown_ms buttons] is a {!Press}; each stick is centred
     ([None]) unless given. *)
 
-val command_of_json : json -> command
+val command_of_json : json -> (command, string) result
 (** One command of a batch: [{"press": [...], "hold_ms", "cooldown_ms"}] with
     optional sticks, or [{"wait_ms"}]; anything else, an unknown button or a
-    stick out of range is a [Decode_error]. *)
+    stick out of range is an [Error]. *)
 
 val json_of_command : command -> json
 (** One command, as {!command_of_json} reads it. *)
@@ -84,9 +84,8 @@ type batch_done = { batch_id : string; seq : int; t_ms : float }
 (** A [batch_done] notification: the batch [batch_id] has run all its commands,
     as of frame [seq] at [t_ms] on the daemon clock. *)
 
-val batch_done_of_json : json -> batch_done
-(** A [batch_done] notification's params; a missing field is a [Decode_error].
-*)
+val batch_done_of_json : json -> (batch_done, string) result
+(** A [batch_done] notification's params; a missing field is an [Error]. *)
 
 val json_of_batch_done : batch_done -> json
 (** A [batch_done] notification's params, as {!batch_done_of_json} reads them.
@@ -97,13 +96,13 @@ type submit_result = { batch_id : string; start_seq : int }
     starts on (after the batches queued before it on a frame-stepped backend,
     the current frame on a live one). *)
 
-val submit_result_of_json : json -> submit_result
-(** The [submit] result; a missing field is a [Decode_error]. *)
+val submit_result_of_json : json -> (submit_result, string) result
+(** The [submit] result; a missing field is an [Error]. *)
 
 val json_of_submit_result : submit_result -> json
 (** The [submit] result, as {!submit_result_of_json} reads it. *)
 
-val cancel_result_of_json : json -> int
+val cancel_result_of_json : json -> (int, string) result
 (** The [cancel] result's [released_seq]: the frame on which every button was
     released. *)
 

@@ -12,7 +12,7 @@ let frames file =
   List.mapi
     (fun i (_, probes) ->
       { Wire.seq = i; t_ms = float_of_int i *. frame_ms; probes })
-    (Wire.read_image_probes file)
+    (Image_probe_fixtures.read_image_probes file)
 
 let sign_name : Battle_flash.sign -> string = function
   | Flash -> "flash"

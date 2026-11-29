@@ -11,7 +11,9 @@ let case name input expectation = { Table_test.name; input; expectation }
 
 let defeat_line =
   lazy
-    (let images = Wire.read_image_probes "battle.mgba.probes.jsonl" in
+    (let images =
+       Image_probe_fixtures.read_image_probes "battle.mgba.probes.jsonl"
+     in
      let probes =
        List.assoc "mail-glitch-route16/lea-jed-defeat-text__ally.png" images
      in

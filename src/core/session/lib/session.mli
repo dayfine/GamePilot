@@ -20,7 +20,8 @@ type transport = Client_connection.transport = {
 }
 
 exception Protocol_error of string
-(** The other side broke the protocol (e.g. sent a request to the client). *)
+(** The other side broke the protocol (e.g. sent a request to the client, or an
+    answer that does not decode). *)
 
 val stall_slack_ms : float
 (** [await] also times out when [timeout_ms] plus this much local time passed

@@ -56,11 +56,23 @@ open Plza_readers
 module R = Main_menu_row
 module G = Mystery_gift_screen
 
-let frames = Wire.read_image_probes "fixtures/gifts/gifts.probes.jsonl"
-let shifted = Wire.read_image_probes "fixtures/gifts/gifts.shifted.probes.jsonl"
-let french = Wire.read_image_probes "fixtures/gifts/gifts.fr.probes.jsonl"
-let japanese = Wire.read_image_probes "fixtures/gifts/gifts.ja.probes.jsonl"
-let chinese = Wire.read_image_probes "fixtures/gifts/gifts.zh-Hans.probes.jsonl"
+let frames =
+  Image_probe_fixtures.read_image_probes "fixtures/gifts/gifts.probes.jsonl"
+
+let shifted =
+  Image_probe_fixtures.read_image_probes
+    "fixtures/gifts/gifts.shifted.probes.jsonl"
+
+let french =
+  Image_probe_fixtures.read_image_probes "fixtures/gifts/gifts.fr.probes.jsonl"
+
+let japanese =
+  Image_probe_fixtures.read_image_probes "fixtures/gifts/gifts.ja.probes.jsonl"
+
+let chinese =
+  Image_probe_fixtures.read_image_probes
+    "fixtures/gifts/gifts.zh-Hans.probes.jsonl"
+
 let measurements probes : Wire.frame = { seq = 1; t_ms = 0.; probes }
 let menu = "./tutorial-cards/it-menu-no-card.jpg"
 

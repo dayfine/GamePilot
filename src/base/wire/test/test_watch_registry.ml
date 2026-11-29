@@ -9,8 +9,8 @@ let entry_text =
 
 let decode f text =
   match f (Yojson.Safe.from_string text) with
-  | v -> v
-  | exception Wire.Decode_error e -> failwith e
+  | Ok v -> v
+  | Error e -> failwith e
 
 let entry () =
   let e = decode R.of_json entry_text in

@@ -76,7 +76,8 @@
   gamepilot.wire
   gamepilot.effects
   gamepilot.table_test
-  gamepilot.switch))
+  gamepilot.switch
+  image_probe_fixtures))
 
 (test
  (name test_no_signal)
@@ -86,6 +87,11 @@
   switch.shifted.probes.jsonl
   no_signal.probes.jsonl
   no_signal.shifted.probes.jsonl)
- (libraries ounit2 matchers gamepilot.wire gamepilot.switch)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.switch
+  image_probe_fixtures)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))

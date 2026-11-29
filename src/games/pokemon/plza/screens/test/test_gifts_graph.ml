@@ -6,7 +6,8 @@ module G = Screen_graph.Graph
 module Gifts = Plza_screens.Gifts
 
 let captures =
-  Wire.read_image_probes "../../readers/test/fixtures/gifts/gifts.probes.jsonl"
+  Image_probe_fixtures.read_image_probes
+    "../../readers/test/fixtures/gifts/gifts.probes.jsonl"
 
 let frame path : Wire.frame =
   { seq = 1; t_ms = 0.; probes = List.assoc path captures }

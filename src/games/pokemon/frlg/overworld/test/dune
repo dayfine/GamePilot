@@ -7,7 +7,8 @@
   gamepilot.grid_geometry
   gamepilot.grid_maps
   gamepilot.grid_planning
-  gamepilot.frlg_overworld))
+  gamepilot.frlg_overworld
+  image_probe_fixtures))
 
 (rule
  (copy ../../readers/test/fixtures/mgba.probes.jsonl mgba.probes.jsonl))
@@ -70,7 +71,8 @@
   gamepilot.table_test
   gamepilot.wire
   gamepilot.effects
-  gamepilot.frlg_overworld))
+  gamepilot.frlg_overworld
+  image_probe_fixtures))
 
 (test
  (name test_warp_fade_in)
@@ -89,4 +91,5 @@
   gamepilot.wire
   gamepilot.effects
   gamepilot.frlg_readers
-  gamepilot.frlg_overworld))
+  gamepilot.frlg_overworld
+  image_probe_fixtures))

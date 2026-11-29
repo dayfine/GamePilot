@@ -33,8 +33,8 @@ type t = {
 (** The daemon's health when it answered [status]: what it drives, who is
     connected and holds input, its threads, and its capture ring. *)
 
-val of_json : json -> t
-(** A [status] result; a missing or mistyped field is a [Decode_error]. *)
+val of_json : json -> (t, string) result
+(** A [status] result; a missing or mistyped field is an [Error]. *)
 
 val to_json : t -> json
 (** The [status] result, as {!of_json} reads it. *)

@@ -22,7 +22,8 @@ let fixtures kind =
          | Some stem -> kind_of stem = kind
          | None -> false)
   |> List.concat_map (fun file ->
-         Wire.read_image_probes (Filename.concat "fixtures" file))
+         Image_probe_fixtures.read_image_probes
+           (Filename.concat "fixtures" file))
 
 let frames = fixtures ""
 let shifted = fixtures ".shifted"

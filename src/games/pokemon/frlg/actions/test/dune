@@ -120,4 +120,5 @@
   gamepilot.frlg_rng
   frlg_level_up_fake
   gamepilot.run_options
-  frlg_overworld_fixtures))
+  frlg_overworld_fixtures
+  image_probe_fixtures))

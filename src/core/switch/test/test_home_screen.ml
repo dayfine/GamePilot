@@ -6,8 +6,10 @@
 
 open Switch
 
-let fixtures = Wire.read_image_probes "switch.probes.jsonl"
-let shifted = Wire.read_image_probes "switch.shifted.probes.jsonl"
+let fixtures = Image_probe_fixtures.read_image_probes "switch.probes.jsonl"
+
+let shifted =
+  Image_probe_fixtures.read_image_probes "switch.shifted.probes.jsonl"
 
 let text probes =
   let m : Wire.frame = { seq = 1; t_ms = 0.; probes } in

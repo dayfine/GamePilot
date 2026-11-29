@@ -35,8 +35,8 @@ val at_least : r:int -> g:int -> b:int -> int -> comparison
 val passes : test -> int * int * int -> bool
 (** Whether a pixel (r, g, b) passes, as the daemon counts it. *)
 
-val test_of_json : string -> json -> test
-(** A probe's [test]; [what] names it in a [Decode_error]. *)
+val test_of_json : string -> json -> (test, string) result
+(** A probe's [test]; [what] names it in an [Error]. *)
 
 val json_of_test : test -> json
 (** A probe's [test], as {!test_of_json} reads it. *)
@@ -45,9 +45,8 @@ type t = { rows : float list; columns : float list }
 (** Top to bottom and left to right: each line's passing pixels over its pixels.
 *)
 
-val of_json : string -> json -> t
-(** A result object's [rows] and [columns]; [what] names it in a [Decode_error].
-*)
+val of_json : string -> json -> (t, string) result
+(** A result object's [rows] and [columns]; [what] names it in an [Error]. *)
 
 val to_json : t -> json
 (** The result object, [kind] included. *)

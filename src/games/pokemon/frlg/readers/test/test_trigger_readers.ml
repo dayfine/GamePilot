@@ -121,9 +121,11 @@ let headroom images what id on =
 let in_expected image f = Option.map f (List.assoc_opt image expected)
 
 let () =
-  let frames = Wire.read_image_probes "fixtures/trigger.mgba.probes.jsonl"
+  let frames =
+    Image_probe_fixtures.read_image_probes "fixtures/trigger.mgba.probes.jsonl"
   and shifted =
-    Wire.read_image_probes "fixtures/trigger.mgba.shifted.probes.jsonl"
+    Image_probe_fixtures.read_image_probes
+      "fixtures/trigger.mgba.shifted.probes.jsonl"
   in
   let all = frames @ shifted in
   let has s sub =

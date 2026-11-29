@@ -32,9 +32,8 @@ let pop q =
 
 let push_line q line =
   match Wire.message_of_string line with
-  | m -> push q (Session.Message m)
-  | exception Wire.Decode_error e ->
-      push q (Session.Closed ("bad message from daemon: " ^ e))
+  | Ok m -> push q (Session.Message m)
+  | Error e -> push q (Session.Closed ("bad message from daemon: " ^ e))
 
 (* Splits [buf] at newlines; parses and pushes every complete line. *)
 let drain_lines q buf =

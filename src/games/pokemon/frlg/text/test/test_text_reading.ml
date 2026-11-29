@@ -105,7 +105,8 @@ let expectations =
 let frames =
   List.concat_map
     (fun screen ->
-      Wire.read_image_probes ("fixtures/" ^ screen ^ ".probes.jsonl"))
+      Image_probe_fixtures.read_image_probes
+        ("fixtures/" ^ screen ^ ".probes.jsonl"))
     screens
 
 (* The candidates are the line's probes in the frame: the spec drew them. An

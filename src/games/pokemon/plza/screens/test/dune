@@ -6,4 +6,5 @@
   gamepilot.wire
   gamepilot.table_test
   gamepilot.screen_graph
-  gamepilot.plza_screens))
+  gamepilot.plza_screens
+  image_probe_fixtures))

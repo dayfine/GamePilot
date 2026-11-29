@@ -9,7 +9,7 @@ let frames file =
   List.mapi
     (fun i (_, probes) ->
       { Wire.seq = i; t_ms = float_of_int i *. frame_ms; probes })
-    (Wire.read_image_probes file)
+    (Image_probe_fixtures.read_image_probes file)
 
 let brightness (m : Effects.measurements) =
   match Frlg_readers.Solid_color.read m Frlg_readers.Screen_facts.fade_id with

@@ -91,15 +91,15 @@ type message =
 val method_name : call -> string
 (** The call's method on the wire, e.g. ["backend.load_state"]. *)
 
-val message_of_json : json -> message
+val message_of_json : json -> (message, string) result
 (** One decoded message; an unknown method or a malformed envelope or params is
-    a [Decode_error]. *)
+    an [Error]. *)
 
 val json_of_message : message -> json
 (** One message, as {!message_of_json} reads it. *)
 
-val message_of_string : string -> message
-(** One message from its JSON text; bad JSON is a [Decode_error] too. *)
+val message_of_string : string -> (message, string) result
+(** One message from its JSON text; bad JSON is an [Error] too. *)
 
 val string_of_message : message -> string
 (** One message as one line of JSON text. *)

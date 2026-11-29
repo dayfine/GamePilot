@@ -114,7 +114,7 @@ let image = function
 
 (* Copied next to the test by its dune rules. *)
 let fixtures =
-  List.concat_map Wire.read_image_probes
+  List.concat_map Image_probe_fixtures.read_image_probes
     [
       "mgba.probes.jsonl";
       "menus.mgba.probes.jsonl";

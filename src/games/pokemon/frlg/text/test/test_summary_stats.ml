@@ -18,7 +18,8 @@ let glyphs =
 let load_probes files =
   List.concat_map
     (fun file ->
-      Wire.read_image_probes ("fixtures/" ^ file) |> List.concat_map snd)
+      Image_probe_fixtures.read_image_probes ("fixtures/" ^ file)
+      |> List.concat_map snd)
     files
 
 (* Runs an Effects computation against one static probe frame, matching every

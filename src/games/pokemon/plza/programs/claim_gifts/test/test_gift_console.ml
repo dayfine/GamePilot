@@ -49,7 +49,7 @@ let gift =
           (Yojson.Safe.from_file "../../../gift_catalog/gifts.json")))
 
 let captures =
-  Wire.read_image_probes
+  Image_probe_fixtures.read_image_probes
     "../../../readers/test/fixtures/gifts/gifts.probes.jsonl"
 
 let capture path = List.assoc path captures

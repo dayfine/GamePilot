@@ -249,7 +249,7 @@ let reading =
 let looks =
   List.map
     (fun (image, probes) -> (image, { Wire.seq = 0; t_ms = 0.; probes }))
-    (Wire.read_image_probes "fixtures/capture_throw.looks.jsonl")
+    (Image_probe_fixtures.read_image_probes "fixtures/capture_throw.looks.jsonl")
 
 let player_down () =
   String.concat "; "

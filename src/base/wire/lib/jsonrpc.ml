@@ -3,13 +3,14 @@ open Json_fields
 type json = Yojson.Safe.t
 type error = { code : int; message : string; data : json option }
 
+(* Each decoder reads the last field first, as the record expression it
+   replaces did, so the first error is the same. *)
 let error_of_json j =
   let what = "error" in
-  {
-    code = int_field what "code" j;
-    message = string_field what "message" j;
-    data = field_opt what "data" j;
-  }
+  let* data = field_opt what "data" j in
+  let* message = string_field what "message" j in
+  let+ code = int_field what "code" j in
+  { code; message; data }
 
 let json_of_data = function Some d -> [ ("data", d) ] | None -> []
 
@@ -73,69 +74,67 @@ let method_name = function
   | Lease_release -> "lease.release"
 
 let hello_of_params what params =
-  Hello
-    {
-      protocol = int_field what "protocol" params;
-      client = string_field what "client" params;
-    }
+  let* client = string_field what "client" params in
+  let+ protocol = int_field what "protocol" params in
+  Hello { protocol; client }
 
 let upload_template_of_params what params =
-  match Base64.decode (string_field what "png" params) with
-  | Some png -> Upload_template { png }
-  | None -> fail "%s.png: expected padded base64" what
+  let* png = string_field what "png" params in
+  match Base64.decode png with
+  | Some png -> Ok (Upload_template { png })
+  | None -> error "%s.png: expected padded base64" what
 
 let lease_acquire_of_params what params =
-  let ttl_ms = field_opt what "ttl_ms" params in
-  Lease_acquire
-    {
-      owner = string_field what "owner" params;
-      ttl_ms = Option.map (to_int (what ^ ".ttl_ms")) ttl_ms;
-    }
+  let* ttl_ms = optional_field to_int what "ttl_ms" params in
+  let+ owner = string_field what "owner" params in
+  Lease_acquire { owner; ttl_ms }
+
+(* [start_at_t_ms], then [commands] before [batch_id], as the expressions this
+   replaces read them. *)
+let batch_of_params what params =
+  let* start_at_t_ms = optional_field to_float what "start_at_t_ms" params in
+  let* commands = list_field what "commands" params in
+  let* commands = map_list Command.command_of_json commands in
+  let+ batch_id = string_field what "batch_id" params in
+  (batch_id, start_at_t_ms, commands)
 
 let submit_of_params what params =
-  let start_at_t_ms =
-    Option.map
-      (to_float (what ^ ".start_at_t_ms"))
-      (field_opt what "start_at_t_ms" params)
-  in
-  Submit
-    {
-      batch_id = string_field what "batch_id" params;
-      start_at_t_ms;
-      commands =
-        List.map Command.command_of_json (list_field what "commands" params);
-    }
+  let+ batch_id, start_at_t_ms, commands = batch_of_params what params in
+  Submit { batch_id; start_at_t_ms; commands }
 
 let cancel_of_params what params =
-  match field_opt what "then" params with
-  | None -> Cancel
-  | Some then_ -> (
-      match submit_of_params (what ^ ".then") then_ with
-      | Submit { batch_id; commands; _ } -> Cancel_then { batch_id; commands }
-      | _ -> fail "%s.then: not a batch" what)
+  let* then_ = field_opt what "then" params in
+  match then_ with
+  | None -> Ok Cancel
+  | Some then_ ->
+      let+ batch_id, _, commands = batch_of_params (what ^ ".then") then_ in
+      Cancel_then { batch_id; commands }
 
-let call_of_json name params =
-  let what = name ^ ".params" in
-  match name with
+let call_of_params what params =
+  let path call = Result.map call (string_field what "path" params) in
+  function
   | "hello" -> hello_of_params what params
-  | "backend.load_state" ->
-      Load_state { path = string_field what "path" params }
-  | "backend.reset" -> Reset
-  | "backend.save_state" ->
-      Save_state { path = string_field what "path" params }
-  | "backend.save_frame" ->
-      Save_frame { path = string_field what "path" params }
+  | "backend.load_state" -> path (fun path -> Load_state { path })
+  | "backend.reset" -> Ok Reset
+  | "backend.save_state" -> path (fun path -> Save_state { path })
+  | "backend.save_frame" -> path (fun path -> Save_frame { path })
   | "probe.upload_template" -> upload_template_of_params what params
   | "subscribe" ->
-      Subscribe
-        (List.map Probe.probe_spec_of_json (list_field what "probes" params))
-  | "unsubscribe" -> Unsubscribe (string_list_field what "ids" params)
+      let* probes = list_field what "probes" params in
+      let+ probes = map_list Probe.probe_spec_of_json probes in
+      Subscribe probes
+  | "unsubscribe" ->
+      Result.map
+        (fun ids -> Unsubscribe ids)
+        (string_list_field what "ids" params)
   | "submit" -> submit_of_params what params
   | "cancel" -> cancel_of_params what params
-  | "status" -> Status
+  | "status" -> Ok Status
   | "lease.acquire" -> lease_acquire_of_params what params
-  | "lease.release" -> Lease_release
-  | m -> fail "unknown method %S" m
+  | "lease.release" -> Ok Lease_release
+  | m -> error "unknown method %S" m
+
+let call_of_json name params = call_of_params (name ^ ".params") params name
 
 let submit_params ?start_at_t_ms batch_id commands =
   let start_at =
@@ -168,74 +167,90 @@ let params_of_call = function
   | Reset | Cancel | Status | Lease_release -> `Assoc []
 
 let check_version j =
-  match field_opt "message" "jsonrpc" j with
-  | Some (`String "2.0") -> ()
-  | _ -> fail "message: jsonrpc must be \"2.0\""
+  let* version = field_opt "message" "jsonrpc" j in
+  match version with
+  | Some (`String "2.0") -> Ok ()
+  | _ -> error "message: jsonrpc must be \"2.0\""
 
 let params j =
-  match field_opt "message" "params" j with Some p -> p | None -> `Assoc []
+  let+ p = field_opt "message" "params" j in
+  match p with Some p -> p | None -> `Assoc []
 
+(* The method, then [call] before [id], as the expressions this replaces read
+   them. *)
 let request_of_json id m j =
-  let name = to_string "message.method" m in
-  Request { id = to_int "message.id" id; call = call_of_json name (params j) }
+  let* name = to_string "message.method" m in
+  let* params = params j in
+  let* call = call_of_json name params in
+  let+ id = to_int "message.id" id in
+  Request { id; call }
+
+let outcome_of_json id j =
+  let* result = field_opt "message" "result" j in
+  let* error_ = field_opt "message" "error" j in
+  match (result, error_) with
+  | Some r, None -> Ok (Ok r)
+  | None, Some e ->
+      let+ e = error_of_json e in
+      Error e
+  | _ -> error "response %d: needs exactly one of result and error" id
 
 let response_of_json id j =
-  let id = to_int "message.id" id in
-  let outcome =
-    match (field_opt "message" "result" j, field_opt "message" "error" j) with
-    | Some r, None -> Ok r
-    | None, Some e -> Error (error_of_json e)
-    | _ -> fail "response %d: needs exactly one of result and error" id
-  in
+  let* id = to_int "message.id" id in
+  let+ outcome = outcome_of_json id j in
   Response { id; outcome }
 
-let frame_notification_of_json j =
-  let p = params j in
-  Frame { load = int_field "frame" "load" p; frame = Probe.frame_of_json p }
+let frame_notification_of_json p =
+  let* frame = Probe.frame_of_json p in
+  let+ load = int_field "frame" "load" p in
+  Frame { load; frame }
 
 let gap_of_json p =
   let what = "gap" in
-  Gap
-    {
-      from_seq = int_field what "from_seq" p;
-      to_seq = int_field what "to_seq" p;
-      from_t_ms = float_field what "from_t_ms" p;
-      to_t_ms = float_field what "to_t_ms" p;
-    }
+  let* to_t_ms = float_field what "to_t_ms" p in
+  let* from_t_ms = float_field what "from_t_ms" p in
+  let* to_seq = int_field what "to_seq" p in
+  let+ from_seq = int_field what "from_seq" p in
+  Gap { from_seq; to_seq; from_t_ms; to_t_ms }
 
 let keepawake_of_json p =
-  Keepawake
-    {
-      key = string_field "keepawake" "key" p;
-      idle_ms = int_field "keepawake" "idle_ms" p;
-    }
+  let* idle_ms = int_field "keepawake" "idle_ms" p in
+  let+ key = string_field "keepawake" "key" p in
+  Keepawake { key; idle_ms }
 
-let notification_of_json m j =
-  match m with
-  | `String "frame" -> Notification (frame_notification_of_json j)
-  | `String "gap" -> Notification (gap_of_json (params j))
+let notification_of_params p = function
+  | `String "frame" -> frame_notification_of_json p
+  | `String "gap" -> gap_of_json p
   | `String "batch_done" ->
-      Notification (Batch_done (Command.batch_done_of_json (params j)))
+      Result.map (fun d -> Batch_done d) (Command.batch_done_of_json p)
   | `String "watch.plan" ->
-      Notification (Watch_plan (Watch.plan_of_json (params j)))
+      Result.map (fun x -> Watch_plan x) (Watch.plan_of_json p)
   | `String "watch.log" ->
-      Notification (Watch_log (Watch.line_of_json (params j)))
+      Result.map (fun x -> Watch_log x) (Watch.line_of_json p)
   | `String "watch.run" ->
-      Notification (Watch_run (Watch_run.of_json (params j)))
+      Result.map (fun x -> Watch_run x) (Watch_run.of_json p)
   | `String "watch.counters" ->
-      Notification (Watch_counters (Watch.counters_of_json (params j)))
-  | `String "stop" -> Notification (Stop (Watch.reason_of_json (params j)))
-  | `String "keepawake" -> Notification (keepawake_of_json (params j))
-  | m -> fail "unknown notification %s" (Yojson.Safe.to_string m)
+      Result.map (fun x -> Watch_counters x) (Watch.counters_of_json p)
+  | `String "stop" -> Result.map (fun x -> Stop x) (Watch.reason_of_json p)
+  | `String "keepawake" -> keepawake_of_json p
+  | m -> error "unknown notification %s" (Yojson.Safe.to_string m)
+
+(* [j] is an object (its version was read), so reading its params cannot fail
+   before the method is checked. *)
+let notification_of_json m j =
+  let* p = params j in
+  Result.map (fun n -> Notification n) (notification_of_params p m)
 
 let message_of_json j =
-  check_version j;
-  match (field_opt "message" "id" j, field_opt "message" "method" j) with
+  let* () = check_version j in
+  let* id = field_opt "message" "id" j in
+  let* m = field_opt "message" "method" j in
+  match (id, m) with
   | Some id, Some m -> request_of_json id m j
   | Some id, None -> response_of_json id j
   | None, Some m -> notification_of_json m j
   | None, None ->
-      fail "message: neither a request, a response nor a notification"
+      error "message: neither a request, a response nor a notification"
 
 let envelope rest = `Assoc (("jsonrpc", `String "2.0") :: rest)
 
@@ -293,5 +308,8 @@ let json_of_message = function
       envelope [ ("id", `Int id); ("error", json_of_error e) ]
   | Notification n -> envelope (json_of_notification n)
 
-let message_of_string s = message_of_json (parse_json s)
+let message_of_string s =
+  let* j = parse_json s in
+  message_of_json j
+
 let string_of_message m = Yojson.Safe.to_string (json_of_message m)

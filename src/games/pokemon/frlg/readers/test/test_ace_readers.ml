@@ -149,9 +149,14 @@ let cases label images =
 
 let () =
   Table_test.run "ace readers"
-    (cases "mgba" (Wire.read_image_probes "fixtures/ace.mgba.probes.jsonl")
+    (cases "mgba"
+       (Image_probe_fixtures.read_image_probes "fixtures/ace.mgba.probes.jsonl")
     @ cases "mgba shifted"
-        (Wire.read_image_probes "fixtures/ace.mgba.shifted.probes.jsonl")
-    @ cases "switch" (Wire.read_image_probes "fixtures/ace.switch.probes.jsonl")
+        (Image_probe_fixtures.read_image_probes
+           "fixtures/ace.mgba.shifted.probes.jsonl")
+    @ cases "switch"
+        (Image_probe_fixtures.read_image_probes
+           "fixtures/ace.switch.probes.jsonl")
     @ cases "switch shifted"
-        (Wire.read_image_probes "fixtures/ace.switch.shifted.probes.jsonl"))
+        (Image_probe_fixtures.read_image_probes
+           "fixtures/ace.switch.shifted.probes.jsonl"))

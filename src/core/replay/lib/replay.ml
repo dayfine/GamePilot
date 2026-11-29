@@ -4,14 +4,24 @@ exception Divergence of string
 type log = (int * Wire.log_line) array
 
 let json_of_string s =
-  try Yojson.Safe.from_string s
-  with Yojson.Json_error e -> raise (Wire.Decode_error e)
+  match Yojson.Safe.from_string s with
+  | j -> Ok j
+  | exception Yojson.Json_error e -> Error e
+
+let log_line_of_string s = Result.bind (json_of_string s) Wire.log_line_of_json
 
 let parse_line (n, s) =
-  match Wire.log_line_of_json (json_of_string s) with
-  | line -> (n, line)
-  | exception Wire.Decode_error e ->
-      raise (Wire.Decode_error (Printf.sprintf "wire log line %d: %s" n e))
+  match log_line_of_string s with
+  | Ok line -> Ok (n, line)
+  | Error e -> Error (Printf.sprintf "wire log line %d: %s" n e)
+
+(* The first bad line's error. *)
+let rec parse_lines acc = function
+  | [] -> Ok (List.rev acc)
+  | line :: rest -> (
+      match parse_line line with
+      | Ok parsed -> parse_lines (parsed :: acc) rest
+      | Error e -> Error e)
 
 (* The program's connection: the one of the log's first client line. Other
    clients' lines (a [gamepilot ctl] reading the screen) are not the
@@ -27,7 +37,8 @@ let program_lines (lines : (int * Wire.log_line) list) =
 let log_of_lines lines =
   List.mapi (fun i s -> (i + 1, String.trim s)) lines
   |> List.filter (fun (_, s) -> s <> "")
-  |> List.map parse_line |> program_lines |> Array.of_list
+  |> parse_lines []
+  |> Result.map (fun parsed -> Array.of_list (program_lines parsed))
 
 let log_of_file path =
   log_of_lines
