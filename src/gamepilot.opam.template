@@ -1,10 +1,10 @@
 pin-depends: [
   [
     "matchers.0.1.0"
-    "git+https://github.com/dayfine/matchers.git#99a0352d8cea267d2399091b520086e7d8a43fb2"
+    "git+https://github.com/dayfine/matchers.git#44a0528f72c897d340d98651242bb8327220a0fd"
   ]
   [
     "ppx_test_matcher.0.1.0"
-    "git+https://github.com/dayfine/matchers.git#99a0352d8cea267d2399091b520086e7d8a43fb2"
+    "git+https://github.com/dayfine/matchers.git#44a0528f72c897d340d98651242bb8327220a0fd"
   ]
 ]
