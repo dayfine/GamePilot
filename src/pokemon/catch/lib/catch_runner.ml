@@ -7,9 +7,11 @@ type event =
   | Battle_lost
   | Unexpected of string
 
+type executed = Done | Move_refused
+
 type game_steps = {
   next_event : unit -> (event, string) result;
-  execute : Catch_state.command -> (unit, string) result;
+  execute : Catch_state.command -> (executed, string) result;
   send_in : int -> (unit, string) result;
 }
 
@@ -37,6 +39,7 @@ type counters = {
   fallback_status_uses : int;
   fallback_status_misses : int;
   last_status_turn : status_turn;
+  moves_out : (int * int) list;
 }
 
 let empty_counters =
@@ -49,6 +52,7 @@ let empty_counters =
     fallback_status_uses = 0;
     fallback_status_misses = 0;
     last_status_turn = No_status_turn;
+    moves_out = [];
   }
 
 let bump_turn s = { s with turns = s.turns + 1 }
@@ -102,6 +106,10 @@ let merge_fainted state_fainted tracked =
 let sync_state (state : Catch_state.t) fainted c =
   {
     state with
+    moves_out =
+      List.fold_left
+        (fun acc out -> if List.mem out acc then acc else out :: acc)
+        state.moves_out c.moves_out;
     turn = max state.turn c.summary.turns;
     balls_thrown = max state.balls_thrown c.summary.balls_thrown;
     fainted = merge_fainted state.fainted fainted;
@@ -142,6 +150,23 @@ let score_status_turn ~log c (state : Catch_state.t) =
       log_miss fallback_status_misses;
       { c' with fallback_status_misses }
 
+(* A move the game would not use: out for the rest of the battle, no turn. *)
+let refuse_move ~log (state : Catch_state.t) c m =
+  log
+    (Printf.sprintf "Move %d of slot %d refused (no PP left): not chosen again"
+       m state.active_slot);
+  { c with moves_out = (state.active_slot, m) :: c.moves_out }
+
+let execute_command ~log steps policy state c cmd =
+  log ("Action: " ^ Catch_state.describe_command cmd);
+  match (steps.execute cmd, cmd) with
+  | Ok Done, _ -> Either.Left (record_command policy state c cmd)
+  | Ok Move_refused, Use_move m -> Either.Left (refuse_move ~log state c m)
+  | Ok Move_refused, _ ->
+      let reason = "game steps refused a command that is not a move" in
+      Either.Right (Failed { reason; summary = c.summary })
+  | Error reason, _ -> Either.Right (Failed { reason; summary = c.summary })
+
 let handle_action_menu ~log steps policy fainted c state =
   let c = score_status_turn ~log c state in
   let state = sync_state state fainted c in
@@ -149,11 +174,7 @@ let handle_action_menu ~log steps policy fainted c state =
   | Catch_state.Pause_for_user reason ->
       log ("Pausing: " ^ reason);
       Either.Right (Paused { reason; summary = c.summary })
-  | cmd -> (
-      log ("Action: " ^ Catch_state.describe_command cmd);
-      match steps.execute cmd with
-      | Ok () -> Either.Left (record_command policy state c cmd)
-      | Error reason -> Either.Right (Failed { reason; summary = c.summary }))
+  | cmd -> execute_command ~log steps policy state c cmd
 
 let handle_forced_switch ~log steps policy fainted c fainted_slot =
   let fainted =

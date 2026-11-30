@@ -161,7 +161,7 @@ let settle_after_action t = P.wait (t.menu_settle_ms * 3)
 let finish_turn t tr =
   tr.turns <- tr.turns + 1;
   settle_after_action t;
-  Ok ()
+  Ok CR.Done
 
 let ( let* ) = Result.bind
 
@@ -172,14 +172,14 @@ let open_submenu t row =
     ~settle_ms:t.menu_settle_ms row
 
 let use_move ~log cfg tr move_slot =
-  let t = cfg.timing and prev = Cursor.last_move tr.cursor in
-  log (Printf.sprintf "BDSP: Fight -> move %d (from %d)" move_slot prev);
-  let* () = open_submenu t 0 in
-  Battle_action_menu.move ~navigate:(nav_repeat t) ~from_row:prev
-    ~to_row:move_slot;
-  tap t Wire.A;
+  let t = cfg.timing and from_row = Cursor.last_move tr.cursor in
   Cursor.record_move tr.cursor move_slot;
-  finish_turn t tr
+  let* executed =
+    Battle_fight_move.use ~log ~navigate:(nav_repeat t) ~tap:(tap t)
+      ~picture:cfg.picture ~settle_ms:t.menu_settle_ms
+      ~timeout_ms:t.event_timeout_ms ~from_row move_slot
+  in
+  if executed = CR.Done then finish_turn t tr else Ok executed
 
 let throw_ball ~log cfg tr ~fallback_ball_steps name =
   let t = cfg.timing in
@@ -260,7 +260,7 @@ let execute_command ~log cfg tr ~fallback_ball_steps = function
   | CS.Throw_ball name -> throw_ball ~log cfg tr ~fallback_ball_steps name
   | CS.Heal_active -> heal_from_row ~log cfg tr cfg.bag.heal_row
   | CS.Use_medicine name -> use_medicine ~log cfg tr name
-  | CS.Pause_for_user _ -> Ok ()
+  | CS.Pause_for_user _ -> Ok CR.Done
 
 let send_in ~log cfg tr slot =
   let t = cfg.timing and rows = rows_text tr in

@@ -55,6 +55,8 @@ type t = {
   mutable hud_slide_ms : float;
   mutable menu_since : float option;
   mutable bag : Fake_bag.t;
+  mutable no_pp : (int * int) list;
+      (** [(party slot, move slot)] with no PP left: A on one does nothing. *)
 }
 
 let active state = state.party.(0)
@@ -65,7 +67,7 @@ let max_foe_hp = 160
 let hp_samples = 10
 
 let open_battle ?(lead = 1) ?rows ?(foe_hp = max_foe_hp) ?(paralyzed = false)
-    ?(bag = Fake_bag.make Fake_bag.console_a) ~row turns =
+    ?(bag = Fake_bag.make Fake_bag.console_a) ?(no_pp = []) ~row turns =
   let party = Array.init 6 (fun i -> i + 1) in
   party.(0) <- lead;
   party.(lead - 1) <- 1;
@@ -86,6 +88,7 @@ let open_battle ?(lead = 1) ?rows ?(foe_hp = max_foe_hp) ?(paralyzed = false)
     hud_slide_ms = 0.;
     menu_since = None;
     bag;
+    no_pp;
   }
 
 let describe = function
@@ -170,6 +173,8 @@ let press state button =
   | Battle row, Wire.X when row >= 0 -> state.screen <- Balls state.ball
   | Fight slot, Wire.Up when slot > 1 -> state.screen <- Fight (slot - 1)
   | Fight slot, Wire.Down when slot < 4 -> state.screen <- Fight (slot + 1)
+  | Fight slot, Wire.A when List.mem (active state, slot) state.no_pp -> ()
+  | Fight _, Wire.B -> state.screen <- Battle 0
   | Fight slot, Wire.A ->
       let party = active state in
       state.moves.(party - 1) <- slot;
@@ -285,6 +290,25 @@ let exp_panel =
     ("bdsp_exp_floor", color (184., 222., 227.) (7., 7., 6.));
   ]
 
+(* The move list as console A showed it (readers/test/images/moves/): the
+   Y badge's blue, light PP cells, and a red PP number on each move of the
+   Pokémon on the field with none left. *)
+let move_list state =
+  let cells =
+    List.init 4 (fun i ->
+        ( Printf.sprintf "bdsp_move_cell_%d" i,
+          color (248., 248., 248.) (1., 1., 1.) ))
+  in
+  let numbers =
+    List.init 4 (fun i ->
+        let out = List.mem (active state, i + 1) state.no_pp in
+        let share = if out then 0.05 else 0. in
+        ( Printf.sprintf "bdsp_move_pp_%d" i,
+          Wire.Line_shares { rows = [ share ]; columns = [ share ] } ))
+  in
+  (("bdsp_move_info_badge", color (83., 154., 225.) (8., 8., 8.)) :: cells)
+  @ numbers
+
 let note_menu state =
   match (state.screen, state.menu_since) with
   | Battle _, None -> state.menu_since <- Some state.now
@@ -299,6 +323,7 @@ let probes state =
   | Dialog | Caught_dialog -> dialog
   | Exp_panel -> exp_panel
   | Medicine_target ready_at when state.now >= ready_at -> medicine_target
+  | Fight _ -> move_list state
   | Bag -> Fake_bag.probes state.bag ~under_menu:false
   | Medicine_item -> Fake_bag.probes state.bag ~under_menu:true
   | Fade when state.now < state.fade_started +. 2000. ->
@@ -306,7 +331,7 @@ let probes state =
   | Fade | Overworld ->
       state.screen <- Overworld;
       [ ("start_game.black", color (200., 200., 200.) (10., 10., 10.)) ]
-  | Fight _ | Party _ | Switch _ | Forced_party _ | Forced_switch _ | Balls _
+  | Party _ | Switch _ | Forced_party _ | Forced_switch _ | Balls _
   | Medicine_target _ ->
       []
 

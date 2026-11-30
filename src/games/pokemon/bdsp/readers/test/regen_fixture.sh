@@ -24,6 +24,13 @@
 # run battle-catch-testing-10, 640x360 scaled to 1920x1080 (bicubic): the list
 # with its cursor on Hyper Potion, Full Restore, Antidote (scrolled), Awakening,
 # under the Use menu on Paralyze Heal and on a PP item, and sliding in.
+# Likewise fixtures/moves.probes.jsonl and moves.shifted.probes.jsonl from
+# images/moves/: the battle move list's Y badge, PP cell bands and PP numbers
+# only (write_probe_spec.exe --moves), on 2026-11-29 console A frames of the
+# Latios run battle-catch-testing-13: the failure.png capture (1920x1080) with
+# Synthesis at 0/5, and 640x360 run frames scaled to 1920x1080 (bicubic) with
+# it at 2/5 and 1/5, the list fading in, the action menu, a white sky behind
+# the cells and a move's flash.
 # shift_frame.py needs Pillow ($SHIFT_PYTHON, default python3; e.g.
 # "uv run --with pillow python3").
 #
@@ -65,3 +72,11 @@ cp "$SRC/games/pokemon/bdsp/assets/"medicine-icon-*.png "$work/medicine-spec/"
 (cd "$HERE/images/medicine" && $SHIFT_PYTHON "$SHIFT_FRAME" "$work/medicine-shifted" ./*.png)
 (cd "$work/medicine-shifted" && "$PROBE_IMAGES" --spec "$medicine" --viewport native ./*/*.png) \
     >"$HERE/fixtures/medicine.shifted.probes.jsonl"
+mkdir "$work/moves-spec"
+moves=$work/moves-spec/spec.json
+(cd "$SRC" && dune exec games/pokemon/bdsp/readers/test/write_probe_spec.exe -- --moves) >"$moves"
+(cd "$HERE/images/moves" && "$PROBE_IMAGES" --spec "$moves" --viewport native ./*.png) \
+    >"$HERE/fixtures/moves.probes.jsonl"
+(cd "$HERE/images/moves" && $SHIFT_PYTHON "$SHIFT_FRAME" "$work/moves-shifted" ./*.png)
+(cd "$work/moves-shifted" && "$PROBE_IMAGES" --spec "$moves" --viewport native ./*/*.png) \
+    >"$HERE/fixtures/moves.shifted.probes.jsonl"

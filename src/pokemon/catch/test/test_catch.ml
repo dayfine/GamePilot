@@ -60,7 +60,7 @@ let fake_game_steps events =
       execute =
         (fun cmd ->
           actions := Cmd cmd :: !actions;
-          Ok ());
+          Ok Catch_runner.Done);
       send_in =
         (fun slot ->
           actions := Send_in slot :: !actions;
@@ -148,6 +148,7 @@ let menu ?(fainted = []) ~active_slot ~active_hp ~foe_hp ~foe_status () =
       fallback_status_uses_done = 0;
       fallback_status_misses = 0;
       medicines_left = [];
+      moves_out = [];
     }
 
 let full_menu ~active_slot ~active_hp ~foe_hp ~foe_status =
@@ -566,6 +567,7 @@ let test_regression_fainted_swiper_and_status_pp _ =
       fallback_status_uses_done = 0;
       fallback_status_misses = 0;
       medicines_left = [];
+      moves_out = [];
     }
   in
   assert_that
@@ -640,6 +642,7 @@ let test_paralysis_counts_as_status _ =
       fallback_status_uses_done = 0;
       fallback_status_misses = 0;
       medicines_left = [];
+      moves_out = [];
     }
   in
   assert_that

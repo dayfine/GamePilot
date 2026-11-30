@@ -134,13 +134,9 @@ let execute_move ~log (battle : B.game_steps) tr move_slot =
   with
   | B.Chosen ->
       tr.turns <- tr.turns + 1;
-      Ok ()
-  | B.Refused ->
-      let msg =
-        Printf.sprintf "move slot %d refused (0 PP or disabled)" move_slot
-      in
-      tr.pending_event <- Some (CR.Unexpected msg);
-      Ok ()
+      Ok CR.Done
+  (* 0 PP or Disable: back on the action menu, the policy chooses again. *)
+  | B.Refused -> Ok CR.Move_refused
   | B.Other_move name -> Error ("unexpected move in slot: " ^ name)
   | B.Not_done reason -> Error reason
 
@@ -187,12 +183,15 @@ let execute_heal ~log (battle : B.game_steps) cfg tr =
     Ok ())
   else Error (Printf.sprintf "could not heal party slot %d" tr.active_slot)
 
+let done_ = Result.map (fun () -> CR.Done)
+
 let execute_command ~log battle cfg tr = function
   | CS.Use_move move_slot -> execute_move ~log battle tr move_slot
-  | CS.Switch_to slot -> execute_switch ~log battle tr slot
-  | CS.Throw_ball name -> execute_throw ~log battle cfg tr name
-  | CS.Heal_active | CS.Use_medicine _ -> execute_heal ~log battle cfg tr
-  | CS.Pause_for_user _ -> Ok ()
+  | CS.Switch_to slot -> done_ (execute_switch ~log battle tr slot)
+  | CS.Throw_ball name -> done_ (execute_throw ~log battle cfg tr name)
+  | CS.Heal_active | CS.Use_medicine _ ->
+      done_ (execute_heal ~log battle cfg tr)
+  | CS.Pause_for_user _ -> Ok CR.Done
 
 let send_in ~log (battle : B.game_steps) tr slot =
   switch_party ~log ~label:"forced switch" ~count_turn:false battle.send_in tr

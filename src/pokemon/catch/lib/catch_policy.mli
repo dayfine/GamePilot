@@ -16,8 +16,9 @@
       above threshold; applies status first when [require_status] is set). Uses
       [foe_hp_target] before the first ball and [foe_hp_rechip] after, so
       healing moves like Aqua Ring or Rest trigger re-chipping cleanly. With the
-      False Swiper fainted, a statused foe in the red (a fifth of its HP or
-      less) gets balls; any other foe above threshold pauses.
+      False Swiper fainted or False Swipe out of PP, a statused foe in the red
+      (a fifth of its HP or less) gets balls; any other foe above threshold
+      pauses.
     + Status maintenance when [reapply_status] is enabled, [foe_status] is
       [Some Healthy], and [status_setter] or [fallback_status_setter] is still
       in use (not fainted, out of PP or given up; see below).
@@ -31,9 +32,12 @@
     on the foe" instead of trying again.
 
     {!decide} never emits {!Catch_state.Switch_to} for a slot in
-    [state.fainted]. Each turn it reads the foe's HP and status
-    ({!Foe_condition}) and takes the first step above whose command they allow;
-    a ball when none has one. *)
+    [state.fainted], nor a move in [state.moves_out] (the game would not use
+    it): a role whose move is out is given up as a fainted one is (status,
+    setup, heavy chip, False Swipe), and the wall's heal move gives way to
+    medicine or {!Catch_state.Heal_active} as when its counted PP ran out. Each
+    turn it reads the foe's HP and status ({!Foe_condition}) and takes the first
+    step above whose command they allow; a ball when none has one. *)
 
 val decide : Catch_state.policy -> Catch_state.t -> Catch_state.command
 (** Choose the next {!Catch_state.command} for the observed battle state. *)

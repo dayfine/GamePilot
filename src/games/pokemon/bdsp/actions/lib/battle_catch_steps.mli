@@ -6,7 +6,15 @@
     Paralysis pills both count as statused, so either status move works),
     {!Bdsp_readers.Battle_detector}, {!Bdsp_readers.Dialog_detector},
     {!Bdsp_readers.Battle_exp_panel} (the party's EXP gains after the caught
-    text: a catch once a ball was thrown) and {!Switch.Black_screen}.
+    text: a catch once a ball was thrown), {!Bdsp_readers.Battle_move_list} (the
+    chosen move's PP on the move list) and {!Switch.Black_screen}.
+
+    A move whose PP reads 0, or whose A leaves the move list up for 2 s, is
+    backed out of with B and reported as
+    {!Pokemon_catch.Catch_runner.Move_refused}: BDSP does nothing on A for a
+    move with no PP left, and waiting there only times out
+    (battle-catch-testing-13, Synthesis at 0/5). When the list cannot be read,
+    the move is confirmed unread, and that 2 s check still backs out.
 
     Safety invariant: this adapter never selects the Run button (row 3 of the
     BDSP battle menu) and pauses cleanly on any timeout or unrecognized

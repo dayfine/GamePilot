@@ -2,6 +2,13 @@ open Catch_state
 
 let is_fainted state slot = List.mem slot state.fainted
 
+(* A move the game refused for having no PP left (Catch_runner.Move_refused). *)
+let move_out state slot move_slot = List.mem (slot, move_slot) state.moves_out
+
+(* A role's Pokémon that cannot use its move: fainted, or the move out. *)
+let role_lost state slot move_slot =
+  is_fainted state slot || move_out state slot move_slot
+
 let other_hp_floor policy active_slot =
   match (policy.heavy_chipper, policy.false_swiper, policy.wall) with
   | Some hc, _, _ when hc.slot = active_slot -> hc.hp_floor
@@ -53,8 +60,8 @@ let live_status_setter policy state =
   List.find_map
     (fun ((ss : role_config), uses, misses) ->
       if
-        is_fainted state ss.slot || uses >= status_move_pp
-        || out_of_tries policy misses
+        role_lost state ss.slot ss.move_slot
+        || uses >= status_move_pp || out_of_tries policy misses
       then None
       else Some ss)
     (status_setters policy state)
@@ -76,13 +83,18 @@ let use_status state (ss : role_config) =
   use_or_switch ~active_slot:state.active_slot ~target_slot:ss.slot
     ~move_slot:ss.move_slot
 
+(* The wall's heal move while it has PP, counted or read; else a Bag heal. *)
+let wall_heal state (w : wall_config) =
+  match w.heal_move_slot with
+  | Some m
+    when state.wall_move_heals_done < wall_heal_move_pp
+         && not (move_out state w.slot m) ->
+      Use_move m
+  | Some _ | None -> Heal_active
+
 let survival_for_wall policy state =
   match policy.wall with
-  | Some w when state.active_slot = w.slot -> (
-      match w.heal_move_slot with
-      | Some m when state.wall_move_heals_done < wall_heal_move_pp ->
-          Some (Use_move m)
-      | _ -> Some Heal_active)
+  | Some w when state.active_slot = w.slot -> Some (wall_heal state w)
   | Some w when not (is_fainted state w.slot) -> Some (Switch_to w.slot)
   | Some _ | None -> Some Heal_active
 
@@ -138,7 +150,7 @@ let setup_for policy state (su : setup_config) =
     state.balls_thrown > 0
     || (Foe_condition.of_state policy state).hp = Low
     || state.setup_uses_done >= su.uses
-    || is_fainted state su.slot
+    || role_lost state su.slot su.move_slot
   then None
   else if su.require_status && needs_status state then
     status_or_pause policy state
@@ -153,7 +165,7 @@ let setup_command policy state =
 let heavy_chip_for policy state ratio (hc : heavy_chipper_config) =
   if
     state.balls_thrown > 0 || ratio <= hc.foe_hp_floor
-    || is_fainted state hc.slot
+    || role_lost state hc.slot hc.move_slot
   then None
   else if hc.require_status && needs_status state then
     status_or_pause policy state
@@ -175,21 +187,25 @@ let foe_statused state =
   | Some status -> is_statused status
   | None -> false
 
-(* With the False Swiper gone, a statused foe in the red is worth balls: a
+(* With the False Swiper gone (fainted, or False Swipe out of PP), a statused foe in the red is worth balls: a
    paralysed or sleeping foe there catches nearly as well as at 1 HP. Any
    other foe above the target pauses: balls at full HP only use them up
    (battle-catch-testing-3, Groudon's Rest after Venusaur fainted). *)
 let swiper_lost_command policy state =
   match (policy.false_swiper, state.foe_hp_ratio) with
   | Some fs, Some ratio
-    when is_fainted state fs.slot
+    when role_lost state fs.slot fs.move_slot
          && ratio > Foe_condition.hp_threshold policy state
          && not (foe_statused state && ratio <= foe_red_zone) ->
-      Some (Pause_for_user "foe above HP target and false swiper fainted")
+      let why =
+        if is_fainted state fs.slot then "false swiper fainted"
+        else "False Swipe out of PP"
+      in
+      Some (Pause_for_user ("foe above HP target and " ^ why))
   | _ -> None
 
 let chip_for_swiper policy state (fs : false_swipe_config) =
-  if is_fainted state fs.slot then None
+  if role_lost state fs.slot fs.move_slot then None
   else if fs.require_status && needs_status state then
     status_or_pause policy state
   else
