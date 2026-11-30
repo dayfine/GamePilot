@@ -40,5 +40,6 @@ val add : t -> string -> t
     the party stays as it was. *)
 
 val remove : t -> string -> t
-(** The first member of this species gone to the PC, the members after it moved
-    up; the party as it was when none is. *)
+(** The last member of this species gone to the PC, as a deposit by species
+    stores it ({!Pc_deposit_steps}: the last matching slot), the members after
+    it moved up; the party as it was when none is. *)

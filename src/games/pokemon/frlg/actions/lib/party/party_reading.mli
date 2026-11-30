@@ -8,8 +8,16 @@
 
 type t
 
-val create : log:(string -> unit) -> Party_roster.t option -> t
-(** [None]: read when first needed. *)
+val create :
+  ?read_species:
+    (unit -> (string option list, Pokemon_engine.Failure.cause) result) ->
+  log:(string -> unit) ->
+  Party_roster.t option ->
+  t
+(** [None]: read when first needed, and again after a [pc_deposit] or
+    [pc_withdraw] (the PC picks who leaves or joins; a stated party is only
+    reckoned). [read_species]: the read, {!Party_species.read_all} by default (a
+    test's fake). *)
 
 val roster : t -> Party_roster.t ref
 (** The party as reckoned: the actions that change it (a swap, a trade, a prize)
