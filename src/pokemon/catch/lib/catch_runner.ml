@@ -64,7 +64,7 @@ let record_command policy state c = function
         { (bump_turn c.summary) with switches = c.summary.switches + 1 }
       in
       { c with summary }
-  | Heal_active ->
+  | Heal_active | Use_medicine _ ->
       let summary =
         { (bump_turn c.summary) with heals = c.summary.heals + 1 }
       in

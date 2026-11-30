@@ -24,9 +24,9 @@ type t =
   | Surf  (** Start surfing on the water tile the player faces. *)
   | Verify_mail_glitch of Action_args.member
   | Pc_deposit of deposit
-  | Pc_withdraw of string option
-      (** The first Pokémon in the box the PC opens on, of this species when
-          given. *)
+  | Pc_withdraw of Pc_withdraw_steps.pick list
+      (** One Pokémon for each pick (not empty), each the first in the box the
+          PC opens on that its pick takes, in one PC session. *)
   | Pick_up_item of string
   | Read_caught of { at_least : int option }
 
@@ -63,7 +63,8 @@ val decode :
       ({!Pc_deposit}).
     - [pc_withdraw]: optional ["species"]: the first Pokémon (of that species,
       when given) in the box the PC opens on moved into the party, facing a
-      Pokémon Center's PC ({!Pc_withdraw}).
+      Pokémon Center's PC ({!Pc_withdraw}); a list of species withdraws one of
+      each in the one PC session ({!Pc_withdraw.withdraw_all}).
     - [pick_up_item]: ["item"], the item the player faces (a hidden item, an
       item ball): a talk, as the plan's [talk] event, that names what it gains
       so a pre-flight counts it ({!Frlg_checkpoints.Plan_needs}).

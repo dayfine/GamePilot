@@ -1,8 +1,8 @@
 (** What a PC withdraw presses on each screen it reads, from the overworld
-    facing a Pokémon Center's PC to the overworld again with one Pokémon from
-    the box moved into the party. Pure, so it runs in tests against looks made
-    up by hand. New: the fork has no withdraw. It reads the screens as
-    {!Pc_deposit_steps} does and keeps its bounds.
+    facing a Pokémon Center's PC to the overworld again with one Pokémon or
+    several from the box moved into the party, in one PC session. Pure, so it
+    runs in tests against looks made up by hand. New: the fork has no withdraw.
+    It reads the screens as {!Pc_deposit_steps} does and keeps its bounds.
 
     The walk: A at the PC, on a message a wait first and B only at the second
     settled look in a row (as {!Pc_deposit_steps}: "Which PC should be
@@ -15,11 +15,15 @@
     (DOWN between them), until PKMN DATA names a species; A there, A on WITHDRAW
     (a Pokémon's menu's first row, once read), and the game moves it into the
     party's first free slot ([Task_WithdrawMon]). Once PKMN DATA is blank again
-    (the hand is over the emptied slot), B through "Continue BOX operations?" (B
-    is NO), the storage menu and the PC list to the overworld, seen twice.
+    (the hand is over the emptied slot), with more to take a wait (the party
+    panel slides away first) and the walk on from that slot; with nothing left,
+    B through "Continue BOX operations?" (B is NO), the storage menu and the PC
+    list to the overworld, seen twice.
 
     Which Pokémon: the first the hand finds holding nothing, of any species
-    ({!start}) or of the one asked for ({!start_for_species}). A box Pokémon
+    ({!start}) or of the one asked for ({!start_for_species}); for several
+    ({!start_for_all}), each one the hand finds that a pick still open takes, so
+    they join the party in the box's order, not the order asked. A box Pokémon
     holds no Mail (the PC takes none that does), and once withdrawn its mail
     index is 0xFF (pokefirered [BoxMonToMon], src/pokemon.c, sets
     [MON_DATA_MAIL] to [MAIL_NONE]). One holding an item (PKMN DATA prints its
@@ -27,9 +31,10 @@
     whose panel shows something but no species (an egg) is passed, and so is one
     whose item line did not read. A Pokémon's menu gets three looks to read its
     cursor and first row (its first frame did not read on mGBA). Fails when no
-    box Pokémon holding nothing (of the species asked for) is found in the box,
-    when a message comes after WITHDRAW ("Your party's full!"), or as
-    {!Pc_deposit_steps} on a screen that does not settle. *)
+    box Pokémon holding nothing (of a species still to be taken) is found in the
+    box, after any already withdrawn, when a message comes after WITHDRAW ("Your
+    party's full!"), or as {!Pc_deposit_steps} on a screen that does not settle.
+*)
 
 type look = {
   view : Frlg_readers.Pc_screen.view;
@@ -46,22 +51,43 @@ type look = {
 (** One look at the PC's screen: the view, the cursor row's label, and on a box
     screen PKMN DATA's species and whether it is blank. *)
 
+type pick = { species : string option  (** A slug; [None]: any species. *) }
+(** What a box Pokémon must be to be taken, as PKMN DATA shows it: a selector,
+    so a pick can name more of a Pokémon (shiny, a move) once the box screen
+    reads it. Any pick takes only one holding nothing. *)
+
+val any : pick
+(** Any species. *)
+
+val of_species : string -> pick
+(** This species (a slug, any case). *)
+
+val named : pick list -> string list
+(** The species these picks name, in order; a pick of any species names none. *)
+
 type t
 (** Where the withdraw is: opening the PC, walking the box's slots, on a
-    Pokémon's menu, waiting for the game to move it, leaving. *)
+    Pokémon's menu, waiting for the game to move it, leaving; and what is left
+    to take. *)
 
 val start : t
 (** At the PC, nothing pressed: the first Pokémon holding nothing is taken. *)
 
 val start_for_species : string -> t
 (** At the PC, nothing pressed: the first of this species (a slug, any case)
-    holding nothing is taken; any other species is passed. *)
+    holding nothing is taken; any other species is passed. {!start_for_all} of
+    one. *)
+
+val start_for_all : pick list -> t
+(** At the PC, nothing pressed: one Pokémon for each pick (a pick twice is two
+    of it), each holding nothing, in one walk of the box; a Pokémon the walk
+    finds is taken for the first pick still open that it meets. *)
 
 val next : t -> look -> t * Pc_deposit_steps.press
 (** The press for this look, and where the withdraw is once it went in. *)
 
-val withdrawn : t -> string option
-(** The species moved into the party, once the game took it. *)
+val withdrawn : t -> string list
+(** The species moved into the party so far, the first taken first. *)
 
 val withdraw_row : string
 (** ["WITHDRAW POKéMON"], matched in English: another language's game needs its
@@ -74,5 +100,6 @@ val mon_withdraw_row : string
 val box_slots : int
 (** 30: six columns, five rows (pokefirered [IN_BOX_COUNT]). *)
 
-val max_looks : int
-(** 120: the looks {!next} may take, the slots walked included. *)
+val max_looks : int -> int
+(** The looks {!next} may take for this many Pokémon, the slots walked included:
+    120, and 40 more for each after the first. *)

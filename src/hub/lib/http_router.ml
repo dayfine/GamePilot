@@ -69,8 +69,25 @@ let serve_asset ctype load =
   | Ok body -> (http_ok, ctype, body)
   | Error e -> err_resp http_server_error e
 
-let route st meth path body =
+(* POST /api/consoles/<id>/manual/<action>, when the caller may. *)
+let handle_manual manual caller console action body =
+  let access = Option.map Manual_control.access manual in
+  let result =
+    let* () = Manual_access.check access caller in
+    match manual with
+    | Some m -> Manual_control.handle m console action ~body
+    | None -> Error (http_not_found, "manual control is off")
+  in
+  of_result result
+
+let handle_post st ?manual caller path body =
+  match Manual_control.action_of_path path with
+  | Some (console, action) -> handle_manual manual caller console action body
+  | None -> handle_stop st path
+
+let route ?manual ?(caller = Manual_access.nobody) st meth path body =
   Run_manager.reap_all st;
+  Option.iter Manual_control.sweep manual;
   match (meth, path) with
   | "GET", ("/" | "/index.html") ->
       serve_asset "text/html; charset=utf-8" Ui_page.index_html
@@ -78,6 +95,8 @@ let route st meth path body =
       serve_asset "text/css; charset=utf-8" Ui_page.style_css
   | "GET", "/app.js" ->
       serve_asset "application/javascript; charset=utf-8" Ui_page.app_js
+  | "GET", "/manual.js" ->
+      serve_asset "application/javascript; charset=utf-8" Ui_page.manual_js
   | "GET", "/api/programs" -> json_resp http_ok (Ui_api.programs_json ())
   | "GET", "/api/devices" -> json_resp http_ok (Ui_api.devices_json ())
   | "GET", "/api/consoles" -> handle_get_consoles st
@@ -85,5 +104,7 @@ let route st meth path body =
   | "GET", "/api/runs" -> json_resp http_ok (Run_manager.all_runs_json st)
   | "GET", "/api/history" -> handle_get_history st
   | "POST", "/api/runs" -> handle_post_run st body
-  | "POST", p -> handle_stop st p
+  | "GET", "/api/manual" ->
+      json_resp http_ok (Manual_control.status_json manual caller)
+  | "POST", p -> handle_post st ?manual caller p body
   | _ -> err_resp http_not_found ("not found: " ^ meth ^ " " ^ path)
