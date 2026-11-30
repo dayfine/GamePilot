@@ -1,12 +1,10 @@
 (** The party's field move users as the run knows them now, and as the game's
-    last save holds them. Ported from the fork's AutoStory: the users kept with
-    its party cache (Programs/AutoStory/PokemonFRLG_AutoStoryPartyRoster.h,
-    [PartyCache::users()], [invalidate()]), the save's copy
-    ([StoryEnv::saved_field_moves], written at each save in
-    PokemonFRLG_AutoStoryEvents.cpp, restored after a load in
-    PokemonFRLG_AutoStory.cpp) and [keep_field_move_users()]
-    (PokemonFRLG_AutoStory.cpp), which reads the kept text at the start and
-    writes it at each save.
+    last save holds them. Ported from the fork's AutoStory: its party roster
+    keeps the users beside the species it read and forgets both on a deposit or
+    a withdrawal (Programs/AutoStory/PokemonFRLG_AutoStoryPartyRoster.h and
+    .cpp); each save keeps a copy of them (PokemonFRLG_AutoStoryEvents.cpp); and
+    the program reads the kept text when it starts, writes it at each save and
+    restores the save's copy after a load (PokemonFRLG_AutoStory.cpp).
 
     Where we differ: the text is kept per console in {!Field_move_users_file}
     instead of AutoStory's settings, and with no console (mGBA) it is kept for

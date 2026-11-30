@@ -7,11 +7,10 @@
     {[
       {"version": 1, "consoles": {"console-b": "fly=3:pidgey,surf=2:"}}
     ]}
-    GamePilot's own: the fork keeps the text in AutoStory's settings (its
-    [FIELD_MOVE_USERS] option, PokemonFRLG_AutoStory.cpp). The run knows no save
-    identity, so a console's text is its current save's; loading another save on
-    that console costs only a party scan where a slot no longer lists the move.
-*)
+    GamePilot's own: the fork keeps the text in an option of AutoStory's
+    settings (PokemonFRLG_AutoStory.cpp). The run knows no save identity, so a
+    console's text is its current save's; loading another save on that console
+    costs only a party scan where a slot no longer lists the move. *)
 
 val default_path : unit -> string
 (** [field_move_users.json] in the FRLG data directory. *)

@@ -1,7 +1,6 @@
-(* The field move users: their text and its reading (the fork's
-   PokemonFRLG_AutoStoryPartyRoster_Tests.cpp, test_users_text_round_trip and
-   test_unreadable_users_text_dropped), the save's copy, and the copy kept on
-   disk per console. *)
+(* The field move users: their text and its reading (the fork's text cases in
+   PokemonFRLG_AutoStoryPartyRoster_Tests.cpp), the save's copy, and the copy
+   kept on disk per console. *)
 
 open Frlg_actions
 
