@@ -296,3 +296,10 @@
   gamepilot.frlg_actions)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_box_census_steps)
+ (modules test_box_census_steps)
+ (libraries ounit2 matchers gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_deriving.show)))
