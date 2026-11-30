@@ -33,7 +33,7 @@
           }
         },
         "skip_if": [
-          "pokedex_seen:persian"
+          "pokedex_caught:persian"
         ],
         "why": "Below the Center's PC, whose boxes hold the shinies."
       },
@@ -47,7 +47,7 @@
         },
         "skip_if": [
           "bag_has_item:rare-candy:11",
-          "pokedex_seen:persian"
+          "pokedex_caught:persian"
         ],
         "why": "11 Rare Candies from the PC's item storage, unless the bag holds them."
       },
@@ -59,7 +59,7 @@
           "species": "meowth"
         },
         "skip_if": [
-          "pokedex_seen:persian"
+          "pokedex_caught:persian"
         ],
         "why": "One of the two shiny Meowth from Dex Collection's 13-shiny-meowth, into the free slot (slot 6); the other stays a Meowth."
       },
@@ -74,7 +74,7 @@
           "expect_species": "persian"
         },
         "skip_if": [
-          "pokedex_seen:persian"
+          "pokedex_caught:persian"
         ],
         "why": "Meowth evolves at Lv 28: 11 candies from a Lv 17 Route 7 catch. By slot, the one the withdraw fills."
       },
@@ -88,7 +88,7 @@
           ]
         },
         "skip_if": [
-          "pokedex_seen:persian"
+          "pokedex_caught:persian"
         ],
         "why": "Back to the box, the slot free again."
       },

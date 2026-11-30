@@ -34,7 +34,7 @@
         },
         "why": "Below the Center's PC, whose boxes hold the shinies.",
         "skip_if": [
-          "pokedex_seen:dragonair"
+          "pokedex_caught:dragonair"
         ]
       },
       {
@@ -47,7 +47,7 @@
         },
         "skip_if": [
           "bag_has_item:rare-candy:12",
-          "pokedex_seen:dragonair"
+          "pokedex_caught:dragonair"
         ],
         "why": "12 Rare Candies from the PC's item storage, unless the bag holds them."
       },
@@ -59,7 +59,7 @@
           "species": "dratini"
         },
         "skip_if": [
-          "pokedex_seen:dragonair"
+          "pokedex_caught:dragonair"
         ],
         "why": "A shiny Dratini from Dex Collection's 22-switch-dratini, into the free slot (slot 6)."
       },
@@ -74,7 +74,7 @@
           "expect_species": "dragonair"
         },
         "skip_if": [
-          "pokedex_seen:dragonair"
+          "pokedex_caught:dragonair"
         ],
         "why": "Dratini evolves at Lv 30: 12 candies from the Lv 18 prize. By slot, the one the withdraw fills."
       },
@@ -88,7 +88,7 @@
           ]
         },
         "skip_if": [
-          "pokedex_seen:dragonair"
+          "pokedex_caught:dragonair"
         ],
         "why": "Back to the box: the Dragonair the dex keeps."
       },

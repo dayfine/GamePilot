@@ -33,7 +33,7 @@
           }
         },
         "skip_if": [
-          "pokedex_seen:seadra"
+          "pokedex_caught:seadra"
         ],
         "why": "Below the Center's PC, whose boxes hold the shinies."
       },
@@ -47,7 +47,7 @@
         },
         "skip_if": [
           "bag_has_item:rare-candy:16",
-          "pokedex_seen:seadra"
+          "pokedex_caught:seadra"
         ],
         "why": "16 Rare Candies from the PC's item storage, unless the bag holds them."
       },
@@ -59,7 +59,7 @@
           "species": "horsea"
         },
         "skip_if": [
-          "pokedex_seen:seadra"
+          "pokedex_caught:seadra"
         ],
         "why": "One of the two shiny Horsea from Dex Collection's 25-switch-horsea, into the free slot (slot 6); the other stays a Horsea."
       },
@@ -74,7 +74,7 @@
           "expect_species": "seadra"
         },
         "skip_if": [
-          "pokedex_seen:seadra"
+          "pokedex_caught:seadra"
         ],
         "why": "Horsea evolves at Lv 32: 16 candies from the Lv 16 Vermilion catch. By slot, the one the withdraw fills."
       },
@@ -88,7 +88,7 @@
           ]
         },
         "skip_if": [
-          "pokedex_seen:seadra"
+          "pokedex_caught:seadra"
         ],
         "why": "Back to the box, the slot free again."
       },
