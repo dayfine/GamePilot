@@ -127,37 +127,6 @@ let emit_waiting ~wall_now_ms ~(on_phase : phase_cb) ?reanchor_at_ms
   in
   on_phase ~phase:(waiting_phase p) ~target ~countdowns ()
 
-let reset_config (tcfg : Bdsp_blink_rng.Static_rng_trigger.config) =
-  { tcfg with trigger_model = Reset }
-
-let log_final_reset ~log ~error (p : Bdsp_blink_rng.Static_rng_trigger.plan) =
-  log
-    (Printf.sprintf
-       "No continuous confirm from the final anchor (%s); triggering adv=%d on \
-        the reset model."
-       error p.hit.advances)
-
-(* When the continuous model still finds no confirm from the final anchor (a
-   wide blink-phase window), the reset model triggers instead, as
-   [trigger_model=reset] would have. When it finds no target either, its own
-   error says why the attempt is lost. *)
-let final_reset_plan ~log ~error tcfg anchor =
-  let reset = reset_config tcfg in
-  match Bdsp_blink_rng.Static_rng_trigger.plan reset anchor with
-  | Ok p ->
-      log_final_reset ~log ~error p;
-      Ok (reset, p)
-  | Error _ as e -> e
-
-(* The plan from the final anchor, with the config it was planned on. *)
-let final_plan ~log (tcfg : Bdsp_blink_rng.Static_rng_trigger.config) anchor =
-  match
-    (Bdsp_blink_rng.Static_rng_trigger.plan tcfg anchor, tcfg.trigger_model)
-  with
-  | Ok p, _ -> Ok (tcfg, p)
-  | Error error, Continuous -> final_reset_plan ~log ~error tcfg anchor
-  | Error error, Reset -> Error error
-
 (* The final re-anchor starts [reanchor_lead_ms] before the first plan's
    cry-dialog open: the longest seen on the console took 160 s (testing-13,
    2026-11-29), so it usually ends with time to spare. It watches until it
@@ -181,6 +150,30 @@ let reanchor_bounds (anchor : Bdsp_blink_rng.In_chamber_reidentifier.anchor)
     (fun (est_adv, _) ->
       (max cfg.search_min_floor (est_adv - cfg.reanchor_window), p.hit.advances))
     (Bdsp_blink_rng.Static_trigger_model.chamber_advances_at anchor ~at_seconds)
+
+let emit_refining ~wall_now_ms ~(on_phase : phase_cb)
+    (p : Bdsp_blink_rng.Static_rng_trigger.plan) =
+  let estimate =
+    make_countdown ~label:encounter_est_label ~wall_now_ms ~at_ms:p.open_t_ms
+      ~now:(Effects.now ())
+  in
+  on_phase ~phase:"Refining 1PK anchor"
+    ~target:(Static_rng_workflow.format_target p.hit)
+    ~countdowns:[ estimate ] ()
+
+(* Once the final re-anchor locks, the late refinement keeps watching its
+   blinks (Final_press_plan) until shortly before the open. *)
+let after_lock ~log ~wall_now_ms ~(on_phase : phase_cb) tcfg
+    (p : Bdsp_blink_rng.Static_rng_trigger.plan)
+    (anchor2 : Bdsp_blink_rng.In_chamber_reidentifier.anchor) watch =
+  log
+    (Printf.sprintf
+       "Final 1PK anchor locked at adv=%d (tick=%.4fs, pk_phase=[%.2f..%.2f]s)."
+       anchor2.advances_to_last_blink anchor2.fitted_tick_seconds
+       anchor2.next_pokemon_blink_min_seconds
+       anchor2.next_pokemon_blink_max_seconds);
+  if Final_press_plan.refines tcfg then emit_refining ~wall_now_ms ~on_phase p;
+  Final_press_plan.choose ~log tcfg ~first_plan:p anchor2 watch
 
 let maybe_reanchor ~picture ~log ~wall_now_ms ~(on_phase : phase_cb)
     ~reidentify_with_bounds tcfg
@@ -212,18 +205,11 @@ let maybe_reanchor ~picture ~log ~wall_now_ms ~(on_phase : phase_cb)
       (Printf.sprintf
          "Running final 1PK re-anchor in [%d..%d] for up to %.0fs..." search_min
          search_max timeout_seconds);
-    let* (anchor2 : Bdsp_blink_rng.In_chamber_reidentifier.anchor) =
+    let* (f : Final_press_plan.t) =
       reidentify_with_bounds ~search_min ~search_max ~timeout_seconds
+        (after_lock ~log ~wall_now_ms ~on_phase tcfg p)
     in
-    log
-      (Printf.sprintf
-         "Final 1PK anchor locked at adv=%d (tick=%.4fs, \
-          pk_phase=[%.2f..%.2f]s)."
-         anchor2.advances_to_last_blink anchor2.fitted_tick_seconds
-         anchor2.next_pokemon_blink_min_seconds
-         anchor2.next_pokemon_blink_max_seconds);
-    let* tcfg2, p2 = final_plan ~log tcfg anchor2 in
-    Ok (tcfg2, anchor2, p2)
+    Ok (f.config, f.anchor, f.plan)
 
 let run_final ~log ~wall_now_ms ~(on_phase : phase_cb) ~prepare_for_trigger tcfg
     anchor (p : Bdsp_blink_rng.Static_rng_trigger.plan) () =
@@ -259,7 +245,11 @@ let far_reset_plan ~log ~error (tcfg : Bdsp_blink_rng.Static_rng_trigger.config)
   let far (p : Bdsp_blink_rng.Static_rng_trigger.plan) =
     p.hit.advances - anchor.advances_to_last_blink > cfg.reanchor_min_advances
   in
-  match Bdsp_blink_rng.Static_rng_trigger.plan (reset_config tcfg) anchor with
+  match
+    Bdsp_blink_rng.Static_rng_trigger.plan
+      (Final_press_plan.reset_config tcfg)
+      anchor
+  with
   | Ok p when far p ->
       log_reset_fallback ~log ~error p;
       Ok p
