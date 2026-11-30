@@ -48,8 +48,8 @@ let can_change (doing : Action.t Engine_rules.Event_action.t)
     (r : Engine_postcondition.Postcondition.result) =
   match doing with
   | Game (Route { fight_wild; fight_trainers; _ }) ->
-      (fight_wild || fight_trainers) && r.what = "money"
-  | Game (Legs { fight_wild; _ }) -> fight_wild && r.what = "money"
+      (fight_wild || fight_trainers) && r.change = Some Money_change
+  | Game (Legs { fight_wild; _ }) -> fight_wild && r.change = Some Money_change
   | Game (Ready _ | Step _) | Named "fly" | Builtin Save -> false
   | Game (New_game | Game_settings | Battle _ | Train _ | Heal | Shop _)
   | Named _

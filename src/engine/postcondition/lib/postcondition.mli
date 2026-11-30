@@ -14,15 +14,20 @@
 *)
 type verdict = Passed | Failed | Not_checked
 
+(** What a promise of a change from the checkpoint's start counts. *)
+type change =
+  | Count_change  (** A count gained or used ({!Count.Gained}). *)
+  | Money_change  (** Money spent ({!Money.Spent}). *)
+
 type result = {
   what : string;  (** ["party"], ["item retro-mail"], ["coins"], ["flag x"]. *)
   verdict : verdict;
   detail : string;
       (** What was read when it passed; ["expected X, read Y"] when it failed;
           why it was not checked. *)
-  of_change : bool;
-      (** A promise of a change from the checkpoint's start ({!Count.Gained},
-          {!Money.Spent}), which only the checkpoint's events can make true. *)
+  change : change option;
+      (** A promise of a change from the checkpoint's start, which only the
+          checkpoint's events can make true; [None] for any other promise. *)
 }
 (** One promise's outcome: what was promised, its verdict, and a detail to log.
 *)

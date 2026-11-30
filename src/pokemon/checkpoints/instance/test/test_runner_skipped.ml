@@ -11,11 +11,14 @@ open Engine_postcondition
 type verdict = Postcondition.verdict = Passed | Failed | Not_checked
 [@@deriving show]
 
+type change = Postcondition.change = Count_change | Money_change
+[@@deriving show]
+
 type result = Postcondition.result = {
   what : string;
   verdict : verdict;
   detail : string;
-  of_change : bool;
+  change : change option;
 }
 [@@deriving test_matcher, show]
 
@@ -89,7 +92,10 @@ let tests =
                 match_result
                   ~what:(equal_to ~printer:Fun.id "coins")
                   ~verdict:(equal_to ~printer:show_verdict Failed)
-                  ~detail:__ ~of_change:(equal_to true);
+                  ~detail:__
+                  ~change:
+                    (equal_to ~printer:[%show: change option]
+                       (Some Count_change));
               ])) );
   ]
 
