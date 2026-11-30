@@ -21,6 +21,7 @@ type t = {
   fallback_status_uses_done : int;
   fallback_status_misses : int;
   medicines_left : (string * int) list;
+  moves_out : (int * int) list;
 }
 
 let observed ~turn ~active_slot ~active_hp_ratio ~foe_hp_ratio ~foe_status
@@ -40,6 +41,7 @@ let observed ~turn ~active_slot ~active_hp_ratio ~foe_hp_ratio ~foe_status
     fallback_status_uses_done = 0;
     fallback_status_misses = 0;
     medicines_left = [];
+    moves_out = [];
   }
 
 type setup_config = {

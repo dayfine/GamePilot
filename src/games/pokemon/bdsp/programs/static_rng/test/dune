@@ -17,7 +17,9 @@
   testing12_attempt2_first.wire.jsonl
   testing12_attempt2_final.wire.jsonl
   testing13_attempt1_first.wire.jsonl
-  testing13_attempt1_final.wire.jsonl)
+  testing13_attempt1_final.wire.jsonl
+  testing14_attempt3_first.wire.jsonl
+  testing14_attempt3_final.wire.jsonl)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show))
  (libraries
@@ -41,14 +43,18 @@
   testing12_attempt2_first.wire.jsonl
   testing12_attempt2_final.wire.jsonl
   testing13_attempt1_first.wire.jsonl
-  testing13_attempt1_final.wire.jsonl)
+  testing13_attempt1_final.wire.jsonl
+  testing14_attempt3_first.wire.jsonl
+  testing14_attempt3_final.wire.jsonl)
  (deps
   testing12_attempt1_first.wire.jsonl.gz
   testing12_attempt1_final.wire.jsonl.gz
   testing12_attempt2_first.wire.jsonl.gz
   testing12_attempt2_final.wire.jsonl.gz
   testing13_attempt1_first.wire.jsonl.gz
-  testing13_attempt1_final.wire.jsonl.gz)
+  testing13_attempt1_final.wire.jsonl.gz
+  testing14_attempt3_first.wire.jsonl.gz
+  testing14_attempt3_final.wire.jsonl.gz)
  (action
   (progn
    (with-stdout-to
@@ -68,4 +74,10 @@
     (run gzip -dc testing13_attempt1_first.wire.jsonl.gz))
    (with-stdout-to
     testing13_attempt1_final.wire.jsonl
-    (run gzip -dc testing13_attempt1_final.wire.jsonl.gz)))))
+    (run gzip -dc testing13_attempt1_final.wire.jsonl.gz))
+   (with-stdout-to
+    testing14_attempt3_first.wire.jsonl
+    (run gzip -dc testing14_attempt3_first.wire.jsonl.gz))
+   (with-stdout-to
+    testing14_attempt3_final.wire.jsonl
+    (run gzip -dc testing14_attempt3_final.wire.jsonl.gz)))))

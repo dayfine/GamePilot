@@ -11,6 +11,7 @@ type search_config = {
   synchronize_nature : int option;
   min_wait_advances : int;
   max_wait_advances : int;
+  max_target_advance : int option;
   accept : SE.pokemon -> bool;
 }
 
@@ -50,6 +51,7 @@ let default_config ~target ~accept =
         synchronize_nature = None;
         min_wait_advances = 20;
         max_wait_advances = 3000;
+        max_target_advance = None;
         accept;
       };
     timings = SPS.default_timings;
@@ -253,8 +255,12 @@ let plan config (anchor : ICR.anchor) =
   let min_advances =
     anchor.advances_to_last_blink + config.search.min_wait_advances
   in
-  let max_advances =
+  let wait_max =
     anchor.advances_to_last_blink + config.search.max_wait_advances
+  in
+  let max_advances =
+    Option.fold ~none:wait_max ~some:(min wait_max)
+      config.search.max_target_advance
   in
   let hits =
     SE.scan searcher ~min_advances ~max_advances ~accept:config.search.accept

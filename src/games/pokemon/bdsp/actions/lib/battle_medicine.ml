@@ -13,9 +13,24 @@ let confirm_target ~settle_ms ~timeout_ms press_confirm =
   | Effects.Timeout ->
       Error "timed out waiting for the BDSP medicine target prompt"
 
-let use ~picture ~settle_ms ~timeout_ms press_confirm =
+let ( let* ) = Result.bind
+
+let use ~picture ~settle_ms ~timeout_ms ~check press_confirm =
   Effects.with_probes (Bag.medicine_target_probes ~picture) (fun () ->
+      let* () = check () in
       press_confirm ();
       Switch.Switch_presses.wait settle_ms;
+      let* () = check () in
       press_confirm ();
       confirm_target ~settle_ms ~timeout_ms press_confirm)
+
+let use_named ~picture ~settle_ms ~timeout_ms ~icon steps ~name ~first
+    press_confirm =
+  let probes =
+    Bdsp_readers.Medicine_list.probes ~picture ~icons:[ (name, icon) ]
+  in
+  Effects.with_probes probes (fun () ->
+      let* () = Medicine_cursor.select steps ~name ~first in
+      use ~picture ~settle_ms ~timeout_ms
+        ~check:(fun () -> Medicine_cursor.check steps ~name)
+        press_confirm)

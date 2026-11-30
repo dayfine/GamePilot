@@ -1,0 +1,4 @@
+(library
+ (name sv_actions)
+ (public_name gamepilot.sv_actions)
+ (libraries gamepilot.effects gamepilot.wire gamepilot.switch))

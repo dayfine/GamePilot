@@ -115,15 +115,17 @@ let reid_config ~picture ~target ~base_state ~search_min ~search_max =
   { base with bounds; threshold = reid_cfg.threshold }
 
 (* The final re-anchor: no longer than [timeout_seconds] (Trigger_wait's
-   deadline) nor the default timeout. *)
+   deadline) nor the default timeout; then [after_lock] (the late refinement)
+   on the same eye subscription. *)
 let reidentify_with_bounds ~picture ~target ~base_state ~search_min ~search_max
-    ~timeout_seconds =
+    ~timeout_seconds after_lock =
   let base = reid_config ~picture ~target ~base_state ~search_min ~search_max in
-  Bdsp_blink_rng.In_chamber_reidentifier.run
+  Bdsp_blink_rng.In_chamber_reidentifier.run_then
     {
       base with
       timeout_seconds = Float.min base.timeout_seconds timeout_seconds;
     }
+    after_lock
 
 let reidentify_once ~picture ~base_state target =
   Bdsp_blink_rng.In_chamber_reidentifier.run

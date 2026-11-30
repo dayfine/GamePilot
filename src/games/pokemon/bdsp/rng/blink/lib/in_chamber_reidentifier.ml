@@ -36,8 +36,6 @@ type anchor = {
 }
 
 let ms_per_s = 1000.0
-let poll_timeout_ms = 1000
-let check_period_s = 1.0
 let trim_extra_blinks = 4
 let max_window_resets = 2
 
@@ -64,66 +62,24 @@ let default_config ~picture ~target ~base_state =
   }
 
 type watch_state = {
-  start_s : float;
-  mutable last_seq : int;
-  mutable last_lease_s : float;
-  mutable last_check_s : float;
-  mutable last_event_count : int;
+  watch : In_chamber_watch.t;
   mutable resets : int;
-  mutable samples_rev : BE.match_sample list;
-  mutable raw_gaps_rev : Wire.gap list;
   mutable best_anchor : anchor option;
 }
 
-let make_watch start_s =
+let make_watch (config : config) =
   {
-    start_s;
-    last_seq = -1;
-    last_lease_s = start_s;
-    last_check_s = start_s;
-    last_event_count = 0;
+    watch =
+      In_chamber_watch.make ~target_id:config.target.id
+        ~threshold:config.threshold
+        ~lease_renew_seconds:config.lease_renew_seconds;
     resets = 0;
-    samples_rev = [];
-    raw_gaps_rev = [];
     best_anchor = None;
   }
 
-let now_seconds () = Effects.now () /. ms_per_s
-
-let maybe_renew_lease config watch now_s =
-  if now_s -. watch.last_lease_s >= config.lease_renew_seconds then (
-    Effects.renew_lease ();
-    watch.last_lease_s <- now_s)
-
-let drain_gaps watch =
-  let incoming = Effects.take_gaps () in
-  List.iter (fun g -> watch.raw_gaps_rev <- g :: watch.raw_gaps_rev) incoming
-
-let record_frame config watch (frame : Effects.measurements) =
-  watch.last_seq <- frame.seq;
-  match EBR.score frame config.target.id with
-  | None -> ()
-  | Some score ->
-      let sample : BE.match_sample =
-        { timestamp = frame.t_ms /. ms_per_s; score }
-      in
-      watch.samples_rev <- sample :: watch.samples_rev
-
-let wire_gaps_of ~origin raw_gaps_rev =
-  List.rev_map
-    (fun (g : Wire.gap) ->
-      {
-        BE.start_seconds = (g.from_t_ms /. ms_per_s) -. origin;
-        stop_seconds = (g.to_t_ms /. ms_per_s) -. origin;
-      })
-    raw_gaps_rev
-
-let all_gaps ~origin samples raw_gaps_rev =
-  BE.find_frame_gaps ~origin samples @ wire_gaps_of ~origin raw_gaps_rev
-
-let anchor_of (config : config) ~origin ~last_ev_s ~gaps (res : MR.result) =
+let anchor_of ~base_state ~origin ~last_ev_s ~gaps (res : MR.result) =
   {
-    base_state = config.base_state;
+    base_state;
     anchor_time_ms = (origin +. last_ev_s) *. ms_per_s;
     advances_to_first_blink = res.advances_to_first_blink;
     advances_to_last_blink = res.advances_to_last_blink;
@@ -145,15 +101,7 @@ let reid_failure_error ~gaps (attempt : Win.reid_attempt) =
   `Done (Error msg)
 
 let trim_watch watch ~cutoff_s =
-  watch.samples_rev <-
-    List.filter
-      (fun (s : BE.match_sample) -> s.timestamp >= cutoff_s)
-      watch.samples_rev;
-  watch.raw_gaps_rev <-
-    List.filter
-      (fun (g : Wire.gap) -> g.to_t_ms /. ms_per_s >= cutoff_s)
-      watch.raw_gaps_rev;
-  watch.last_event_count <- 0;
+  In_chamber_watch.trim watch.watch ~cutoff_s;
   watch.resets <- watch.resets + 1
 
 let handle_no_match config watch ~origin ~gaps ~events ~count attempt =
@@ -191,8 +139,11 @@ let fallback_or_error watch ~gaps attempt =
   | Some anchor -> `Done (Ok anchor)
   | None -> reid_failure_error ~gaps attempt
 
-let handle_match config watch ~origin ~last_ev_s ~gaps ~count result =
-  let candidate = anchor_of config ~origin ~last_ev_s ~gaps result in
+let handle_match (config : config) watch ~origin ~last_ev_s ~gaps ~count result
+    =
+  let candidate =
+    anchor_of ~base_state:config.base_state ~origin ~last_ev_s ~gaps result
+  in
   remember_best_anchor watch candidate;
   if phase_within_limit config candidate then `Done (Ok candidate)
   else if count >= config.bounds.max_blinks then
@@ -221,74 +172,58 @@ let evaluate_events (config : config) watch ~origin ~gaps ~events ~count =
           handle_no_match config watch ~origin ~gaps ~events ~count attempt)
 
 let check_samples config watch =
-  match List.rev watch.samples_rev with
-  | [] -> `Continue
-  | first :: _ as samples ->
-      let origin = first.timestamp in
-      let raw = BE.extract_blinks ~origin samples ~threshold:config.threshold in
-      let events = BE.group_blinks raw in
+  match In_chamber_watch.blinks watch.watch with
+  | None -> `Continue
+  | Some { origin; events; gaps } ->
       let count = List.length events in
-      if count = watch.last_event_count || count < config.bounds.min_blinks then
-        `Continue
+      if
+        count = In_chamber_watch.last_event_count watch.watch
+        || count < config.bounds.min_blinks
+      then `Continue
       else (
-        watch.last_event_count <- count;
-        let gaps = all_gaps ~origin samples watch.raw_gaps_rev in
+        In_chamber_watch.set_last_event_count watch.watch count;
         evaluate_events config watch ~origin ~gaps ~events ~count)
 
-let samples_diagnostics config watch ~origin samples =
-  let raw = BE.extract_blinks ~origin samples ~threshold:config.threshold in
-  let events = BE.group_blinks raw in
-  let gaps = all_gaps ~origin samples watch.raw_gaps_rev in
-  let blinks, unknown_ticks, _ =
-    Win.build_reid_inputs ~tick_seconds:config.bounds.tick_seconds ~gaps events
-  in
-  Win.format_diagnostics ~blinks ~unknown_ticks ~gaps
-
 let timeout_error config watch =
-  let diag =
-    match List.rev watch.samples_rev with
-    | [] ->
-        Win.format_diagnostics ~blinks:[] ~unknown_ticks:[]
-          ~gaps:(wire_gaps_of ~origin:watch.start_s watch.raw_gaps_rev)
-    | first :: _ as samples ->
-        samples_diagnostics config watch ~origin:first.timestamp samples
-  in
   Error
     (Printf.sprintf "In_chamber_reidentifier: timed out after %.1f s (%s)"
-       config.timeout_seconds diag)
-
-let await_next_frame config watch =
-  let pred (m : Effects.measurements) = m.seq > watch.last_seq in
-  match Effects.await ~timeout_ms:poll_timeout_ms pred with
-  | Effects.Holds frame -> record_frame config watch frame
-  | Effects.Timeout -> ()
+       config.timeout_seconds
+       (In_chamber_watch.diagnostics watch.watch
+          ~tick_seconds:config.bounds.tick_seconds))
 
 let rec step_after_frame config watch =
-  drain_gaps watch;
-  let now_s = now_seconds () in
-  maybe_renew_lease config watch now_s;
-  if now_s -. watch.last_check_s < check_period_s then loop config watch
-  else (
-    watch.last_check_s <- now_s;
+  In_chamber_watch.drain_gaps watch.watch;
+  let now_s = In_chamber_watch.now_seconds () in
+  In_chamber_watch.renew_lease_if_due watch.watch now_s;
+  if not (In_chamber_watch.due_for_check watch.watch now_s) then
+    loop config watch
+  else
     match check_samples config watch with
     | `Done outcome -> outcome
-    | `Continue -> loop config watch)
+    | `Continue -> loop config watch
 
 and loop config watch =
-  let now_s = now_seconds () in
-  maybe_renew_lease config watch now_s;
-  drain_gaps watch;
-  if now_s -. watch.start_s >= config.timeout_seconds then
+  let now_s = In_chamber_watch.now_seconds () in
+  In_chamber_watch.renew_lease_if_due watch.watch now_s;
+  In_chamber_watch.drain_gaps watch.watch;
+  if
+    now_s -. In_chamber_watch.start_seconds watch.watch
+    >= config.timeout_seconds
+  then
     match watch.best_anchor with
     | Some anchor -> Ok anchor
     | None -> timeout_error config watch
   else (
-    await_next_frame config watch;
+    In_chamber_watch.await_next_frame watch.watch;
     step_after_frame config watch)
 
-let watch_and_reidentify config () = loop config (make_watch (now_seconds ()))
+let watch_then config after_lock () =
+  let watch = make_watch config in
+  Result.bind (loop config watch) (fun anchor -> after_lock anchor watch.watch)
 
-let run config =
+let run_then config after_lock =
   match EBR.probes ~picture:config.picture [ config.target ] with
   | [] -> Error "In_chamber_reidentifier: eye ROI lies outside game picture"
-  | probes -> Effects.with_probes probes (watch_and_reidentify config)
+  | probes -> Effects.with_probes probes (watch_then config after_lock)
+
+let run config = run_then config (fun anchor _ -> Ok anchor)

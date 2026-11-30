@@ -3,7 +3,8 @@
    first plan is far enough to be re-anchored, and every on_phase update is
    recorded as (phase, [(label, remaining_ms)]). Then, with
    [trigger_model=continuous] on an anchor the continuous model finds no confirm
-   from, the final re-anchor triggers on the reset model's plan. *)
+   from, the late refinement (no blinks to see here) watches until 3 s before
+   the open and the final re-anchor triggers on the reset model's plan. *)
 
 module SRT = Bdsp_blink_rng.Static_rng_trigger
 module X = Bdsp_rng.Xorshift128
@@ -35,6 +36,14 @@ let tcfg =
     ~accept:(fun p -> p.shiny <> Bdsp_rng.Static_encounter.Not_shiny)
 
 let with_clock = Fake_trigger_clock.with_clock
+
+(* A final re-anchor that locks [anchor2] at once, then runs the late
+   refinement on a watch that sees no blinks (the fake clock's frames carry no
+   probes). *)
+let locks anchor2 ~search_min:_ ~search_max:_ ~timeout_seconds:_ after_lock =
+  after_lock anchor2
+    (Bdsp_blink_rng.In_chamber_watch.make ~target_id:"bdsp_eye_chamber"
+       ~threshold:0.20 ~lease_renew_seconds:30.)
 
 module TW = Bdsp_static_rng.Trigger_wait
 module WF = Bdsp_static_rng.Static_rng_workflow
@@ -77,9 +86,7 @@ let () =
           ~wall_now_ms:(fun () -> wall_ms)
           ~on_phase:(record updates)
           ~prepare_for_trigger:(fun () -> ())
-          ~reidentify_with_bounds:(fun
-              ~search_min:_ ~search_max:_ ~timeout_seconds:_ -> Ok anchor2)
-          tcfg anchor)
+          ~reidentify_with_bounds:(locks anchor2) tcfg anchor)
   in
   (match result with Ok _ -> () | Error e -> fail e);
   let ms f = int_of_float f in
@@ -122,17 +129,18 @@ let () =
     match SRT.plan reset anchor2 with Ok p -> p | Error e -> fail e
   in
   let logs = ref [] in
+  let timed_logs = ref [] in
   let result =
     with_clock ~t0:anchor.anchor_time_ms (fun () ->
         TW.run
           ~picture:{ x = 0.; y = 0.; w = 1.; h = 1. }
-          ~log:(fun l -> logs := l :: !logs)
+          ~log:(fun l ->
+            logs := l :: !logs;
+            timed_logs := (Effects.now (), l) :: !timed_logs)
           ~wall_now_ms:(fun () -> wall_ms)
           ~on_phase:(fun ~phase:_ ?target:_ ?countdowns:_ () -> ())
           ~prepare_for_trigger:(fun () -> ())
-          ~reidentify_with_bounds:(fun
-              ~search_min:_ ~search_max:_ ~timeout_seconds:_ -> Ok anchor2)
-          continuous anchor)
+          ~reidentify_with_bounds:(locks anchor2) continuous anchor)
   in
   let outcome = match result with Ok o -> o | Error e -> fail e in
   check "fallback triggers on the reset model" (outcome.plan.model = Reset);
@@ -142,4 +150,81 @@ let () =
   let triggering =
     Printf.sprintf "Triggering adv=%d on the reset model." expected.hit.advances
   in
-  check "logs which model triggered" (List.mem triggering !logs)
+  check "logs which model triggered" (List.mem triggering !logs);
+  (* With no blinks to refine on, the refinement watches until 3 s before the
+     fallback's open, then the press falls back on the reset plan. *)
+  let refinement_end =
+    List.find_map
+      (fun (t, l) ->
+        if String.starts_with ~prefix:"Late refinement: 0 re-identifications" l
+        then Some t
+        else None)
+      !timed_logs
+  in
+  check "refinement watched until 3 s before the fallback's open"
+    (match refinement_end with
+    | Some t ->
+        t >= expected.open_t_ms -. 3_000. && t < expected.open_t_ms -. 1_000.
+    | None -> false);
+  check "logs the final press and its anchor"
+    (List.exists
+       (String.starts_with
+          ~prefix:
+            (Printf.sprintf
+               "Final press on the reset model from the final anchor adv=%d..%d"
+               anchor2.advances_to_first_blink anchor2.advances_to_last_blink))
+       !logs)
+
+(* max_advance caps the in-chamber search: a cap just short of the first
+   plan's target leaves nothing to plan, and a cap at it keeps the plan. *)
+let () =
+  let capped cap =
+    { tcfg with search = { tcfg.search with max_target_advance = Some cap } }
+  in
+  let p0 = match SRT.plan tcfg anchor with Ok p -> p | Error e -> fail e in
+  check "cap below the first target plans nothing"
+    (Result.is_error (SRT.plan (capped (p0.hit.advances - 1)) anchor));
+  match SRT.plan (capped p0.hit.advances) anchor with
+  | Ok p -> check "cap at the target keeps it" (p.hit.advances = p0.hit.advances)
+  | Error e -> fail e
+
+(* The final re-anchor lands past the first plan's target, so the re-plan must
+   pick a later advance. Uncapped it does; capped at the first target, it plans
+   nothing, the attempt misses and no press is sent. *)
+let () =
+  let p0 = match SRT.plan tcfg anchor with Ok p -> p | Error e -> fail e in
+  let anchor2 =
+    {
+      anchor with
+      advances_to_last_blink = p0.hit.advances;
+      anchor_time_ms =
+        anchor.anchor_time_ms
+        +. float_of_int (p0.hit.advances - anchor.advances_to_last_blink)
+           *. anchor.fitted_tick_seconds *. 1000.;
+    }
+  in
+  let run_with cfg presses =
+    with_clock ~presses ~t0:anchor.anchor_time_ms (fun () ->
+        TW.run
+          ~picture:{ x = 0.; y = 0.; w = 1.; h = 1. }
+          ~log:(fun _ -> ())
+          ~wall_now_ms:(fun () -> wall_ms)
+          ~on_phase:(fun ~phase:_ ?target:_ ?countdowns:_ () -> ())
+          ~prepare_for_trigger:(fun () -> ())
+          ~reidentify_with_bounds:(locks anchor2) cfg anchor)
+  in
+  (match run_with tcfg (ref []) with
+  | Ok o ->
+      check "uncapped re-plan moves past the first target"
+        (o.plan.hit.advances > p0.hit.advances)
+  | Error e -> fail e);
+  let capped =
+    {
+      tcfg with
+      search = { tcfg.search with max_target_advance = Some p0.hit.advances };
+    }
+  in
+  let presses = ref [] in
+  check "capped re-plan finds nothing"
+    (Result.is_error (run_with capped presses));
+  check "no press after a capped re-plan" (!presses = [])

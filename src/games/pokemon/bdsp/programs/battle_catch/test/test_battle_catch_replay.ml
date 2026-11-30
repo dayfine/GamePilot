@@ -134,7 +134,7 @@ let check_testing9_reads _ =
 let check_testing9_first_press _ =
   let picture_run () =
     Bdsp_battle_catch.Battle_catch.run ~picture
-      ~options:(options testing9_options) ()
+      ~medicine_icons:Fake_bag.icon_pngs ~options:(options testing9_options) ()
   in
   match Replay.run (log_of testing9) picture_run with
   | _ -> fail "testing-9: the catcher made no press on the recorded menu"
@@ -169,6 +169,7 @@ let check_testing9_restart _ =
   let caught, result =
     play state
       (Bdsp_battle_catch.Battle_catch.run ~picture
+         ~medicine_icons:Fake_bag.icon_pngs
          ~options:
            (options
               (("full_restores", "1") :: ("max_potions", "2")
@@ -187,6 +188,7 @@ let check_testing8 _ =
       Replay.run
         (log_of "testing8_swiper_fainted.wire.jsonl")
         (Bdsp_battle_catch.Battle_catch.run ~picture
+           ~medicine_icons:Fake_bag.icon_pngs
            ~options:(options [ ("battle_rows", "2,1,3,4,5,6") ]))
     with
     | r -> r

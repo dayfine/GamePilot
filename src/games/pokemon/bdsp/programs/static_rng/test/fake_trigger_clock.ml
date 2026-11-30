@@ -1,7 +1,8 @@
 (* A fake daemon clock for Trigger_wait's tests: [Effects.now] reads it and
    every await moves it by its timeout (Trigger_wait polls every 500 ms), so
-   long waits end at once. Subscriptions and leases are accepted; batches finish
-   at the current time. *)
+   long waits end at once. Subscriptions and leases are accepted, no capture
+   gaps are reported, and frames carry no probes; batches finish at the
+   current time. *)
 
 let done_at t_ms : Wire.batch_done = { batch_id = "b"; seq = 0; t_ms }
 
@@ -32,6 +33,7 @@ let run ?presses ~t f =
           | Effects.Unsubscribe ids -> reply ids
           | Effects.Renew_lease _ -> reply ()
           | Effects.Show_log _ -> reply ()
+          | Effects.Take_gaps -> reply []
           | Effects.Submit _ -> reply (done_at !t)
           | Effects.Submit_at (at, _) ->
               Option.iter

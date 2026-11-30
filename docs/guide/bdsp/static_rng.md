@@ -37,6 +37,7 @@ Give each as `--options KEY=VALUE`:
 | `trigger_model` | reset \| continuous | default `reset` | Timeline the final confirm is counted on: reset (restarted at the cry dialog) or continuous (the chamber timeline kept running from the 1PK anchor). |
 | `max_attempts` | 1 to 999 | default `20` | Maximum soft-reset attempts before stopping. |
 | `seed_timeout_s` | 60 to 3600 | default `600` | Maximum seconds to wait for 0PK pedestal seed recovery per attempt. |
+| `max_advance` | 500 to 3500 | default `2500` | Latest advance a target may lie at. A seed with no matching shiny by then is rejected before the slate and soft-reset, and the in-chamber search (also after the final re-anchor) never plans past it. |
 | `start` | current \| reload_save | default `current` | Reload the last in-game save before attempt 1, or use the current view. |
 <!-- /generated -->
 
@@ -72,9 +73,17 @@ dialog opens (`reset`, the default). It needs both ends of the Pokémon blink-ph
 agree on the advance at the confirm.
 
 When they don't and the target is far enough for the final 1PK re-anchor, the run waits on the
-reset model's plan; if the final anchor still has no continuous confirm, it triggers on the reset
-model, as `trigger_model=reset` would. The `Triggering adv=N on the <model> model.` line says
-which one fired. A near target with no continuous confirm still ends with "no target advance"
+reset model's plan until then.
+
+After the final re-anchor locks, the run keeps watching the player's blinks until 3 seconds
+before the cry dialog opens. After each new blink it re-identifies the anchor on the latest 16
+blinks and plans the continuous confirm again, keeping the latest plan for the target (a
+`Refined 1PK anchor:` line each). The press then comes from an anchor seconds old, not minutes.
+
+If neither a refinement nor the final anchor has a continuous confirm, it triggers on the reset
+model, as `trigger_model=reset` would. `Late refinement:` counts the refinements, `Final press on
+the <model> model from the <refined|final> anchor ...` names the anchor and model pressed on, and
+`Triggering adv=N on the <model> model.` says which one fired. A near target with no continuous confirm still ends with "no target advance"
 and a soft reset.
 
 Every attempt logs a `Confirm models` line with the advance at the confirm under
@@ -103,7 +112,9 @@ calibrated a continuous offset of your own.
    run folder keeps the frame (`eye_template_pedestal.png`, `eye_template_chamber.png`).
 2. **Pedestal seed recovery (`0PK`):** Watches player eye blinks with `Pedestal_seed_finder`
    (`Blink_recovery`, `npcs = 1`) until the 128-bit `Xorshift128` seed is uniquely confirmed
-   (~4 minutes / ~45 blinks).
+   (~4 minutes / ~45 blinks). The seed is then checked for a matching shiny between advance 400
+   and `max_advance` (default 2500; an advance is about a second); a seed with none is
+   dropped before the slate and the attempt soft-resets.
 3. **Insert slate and enter chamber:** Dismisses the dialog, turns North, inserts the slate, enters
    the Mystery Space, walks up to the legendary, turns South, and re-freezes with the Bike dialog.
 4. **In-chamber `1PK` re-identification:** Cuts the chamber's own eye template as in step 1
@@ -112,13 +123,19 @@ calibrated a continuous offset of your own.
    The chamber's eye is found in the same large box, wherever the room's camera puts it.
 5. **Target search and timed trigger:** Dismisses the dialog, turns North to face the legendary,
    searches forward with `Static_rng_trigger` for the earliest reachable shiny advance matching
-   `target` and `shiny`, opens the cry dialog, and fires the final confirm press at the
-   exact daemon timestamp via `submit_at`.
+   `target` and `shiny`, no later than `max_advance`, opens the cry dialog, and fires the final
+   confirm press at the exact daemon timestamp via `submit_at`.
 
    A target more than 180 advances away gets a final 1PK re-anchor first, to remove the clock
    drift of the long wait. It starts 4 minutes before the cry dialog opens and stops 30 seconds
    before it at the latest, keeping the tightest anchor seen by then. One that finds no anchor
    in time loses the attempt, which soft-resets and retries.
+
+   Under `trigger_model=continuous` the watch goes on until 3 seconds before the cry dialog
+   opens, refining the anchor on the latest blinks (the page shows `Refining 1PK anchor`).
+
+   If the final anchor puts the target out of reach, the next one is planned, still no later
+   than `max_advance`; with none left the attempt misses and soft-resets.
 6. **Visual shiny detection and retry:** Watches battle-dialog timing with
    `Shiny_encounter_detector` (waiting through weather banners such as Drizzle and Drought). On a
    shiny, stops immediately on the battle screen; on a miss, soft-resets via Switch HOME back to

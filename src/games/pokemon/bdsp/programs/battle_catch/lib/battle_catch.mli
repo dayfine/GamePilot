@@ -5,6 +5,14 @@
     live battle (such as a parked shiny legendary from [bdsp.static_rng]) can be
     caught automatically without ever selecting Run. *)
 
-val run : picture:Wire.box -> ?options:Run_options.t -> unit -> bool * string
+val run :
+  picture:Wire.box ->
+  medicine_icons:(string * string) list ->
+  ?options:Run_options.t ->
+  unit ->
+  bool * string
 (** Runs [bdsp.battle_catch] on the active BDSP battle screen using [picture]
-    and checked [options]. Returns [(caught, summary_line)]. *)
+    and checked [options]. [medicine_icons] are the medicines' icon templates,
+    each name with its PNG's bytes ({!Bdsp_readers.Medicine_list.icon_assets},
+    read by the caller); a heal with a medicine missing there pauses the catch.
+    Returns [(caught, summary_line)]. *)

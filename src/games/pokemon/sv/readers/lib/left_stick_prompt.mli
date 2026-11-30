@@ -1,0 +1,31 @@
+(** The L-stick glyph from PokemonSV_WhiteButtonDetector.cpp. The fork's
+    template crop occupies the entire Packages PNG. A caller supplies its bytes
+    from [template_path] at the run boundary. *)
+
+val template_path : string
+(** The pinned Packages resource, relative to the repository. *)
+
+type t
+(** A detector in a chosen box on the native Switch viewport. *)
+
+val make :
+  backend:Wire.backend ->
+  template:string ->
+  id:string ->
+  Wire.box ->
+  (t, string) result
+(** [template] is the uploaded PNG's hash. The detector converts capture pixels
+    to the game pixels reported by the find probe. *)
+
+val probe : t -> Wire.probe_spec
+(** Subscribe while looking for the prompt. *)
+
+(** What the watcher must see in measured frames. *)
+type state =
+  | Shown  (** A complete matching glyph in the search box. *)
+  | Gone  (** The search found no matching glyph. *)
+
+val watcher : t -> state -> Effects.measurements -> bool
+(** A new WhiteButtonWatcher with the fork's 250 ms continuous hold. Missing
+    measurements satisfy neither state. The reader rejects glyphs clipped on any
+    of the four edges. *)
