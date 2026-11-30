@@ -34,46 +34,50 @@ let fresh_path name =
   if Sys.file_exists path then Sys.remove path;
   path
 
-(* A console's users: a Fly user recorded, the game saved, then a deposit
-   and a reload; [after] the steps, the users read by a new run. *)
-let kept_across_runs () =
-  let path = fresh_path "kept" in
-  let log _ = () in
-  let run =
-    Party_field_moves.for_console ~path ~log ~console_id:(Some "b") ()
-  in
-  Party_field_moves.record run ~move:"fly" ~slot:3 ~species:"";
-  Party_field_moves.saved run;
-  Party_field_moves.invalidate ~log ~why:"deposit" run;
-  let after_deposit = Field_move_users.to_text (Party_field_moves.users run) in
-  Party_field_moves.back_to_save run;
-  let restored = Field_move_users.to_text (Party_field_moves.users run) in
-  let next =
-    Party_field_moves.for_console ~path ~log ~console_id:(Some "b") ()
-  in
-  let other =
-    Party_field_moves.for_console ~path ~log ~console_id:(Some "a") ()
-  in
-  Printf.sprintf "deposit '%s', reload '%s', next run '%s', other console '%s'"
-    after_deposit restored
-    (Field_move_users.to_text (Party_field_moves.users next))
-    (Field_move_users.to_text (Party_field_moves.users other))
+let quiet _ = ()
+let text_of run = Field_move_users.to_text (Party_field_moves.users run)
 
-(* Recorded after the save: not kept, and a reload goes back to the save's. *)
-let unsaved_not_kept () =
-  let path = fresh_path "unsaved" in
-  let log _ = () in
-  let run =
-    Party_field_moves.for_console ~path ~log ~console_id:(Some "b") ()
-  in
-  Party_field_moves.record run ~move:"surf" ~slot:2 ~species:"lapras";
-  Party_field_moves.back_to_save run;
-  let next =
-    Party_field_moves.for_console ~path ~log ~console_id:(Some "b") ()
-  in
-  Printf.sprintf "reload '%s', next run '%s'"
-    (Field_move_users.to_text (Party_field_moves.users run))
-    (Field_move_users.to_text (Party_field_moves.users next))
+let run_on ~path console =
+  Party_field_moves.for_console ~path ~log:quiet ~console_id:(Some console) ()
+
+type kept = {
+  after_deposit : string;
+  after_reload : string;
+  next_run : string;
+  other_console : string;
+}
+(* What console b's users are after each step: a Fly user recorded, the game
+   saved, a deposit, a reload, then new runs on consoles b and a. *)
+
+let kept =
+  lazy
+    (let path = fresh_path "kept" in
+     let run = run_on ~path "b" in
+     Party_field_moves.record run ~move:"fly" ~slot:3 ~species:"";
+     Party_field_moves.saved run;
+     Party_field_moves.invalidate ~log:quiet ~why:"deposit" run;
+     let after_deposit = text_of run in
+     Party_field_moves.back_to_save run;
+     {
+       after_deposit;
+       after_reload = text_of run;
+       next_run = text_of (run_on ~path "b");
+       other_console = text_of (run_on ~path "a");
+     })
+
+type unsaved = { reloaded : string; next : string }
+(* A user found since the save: the users after a reload, and those a new run
+   reads. *)
+
+let unsaved =
+  lazy
+    (let path = fresh_path "unsaved" in
+     let run = run_on ~path "b" in
+     Party_field_moves.record run ~move:"surf" ~slot:2 ~species:"lapras";
+     Party_field_moves.back_to_save run;
+     { reloaded = text_of run; next = text_of (run_on ~path "b") })
+
+let fact lazy_value field () = field (Lazy.force lazy_value)
 
 let () =
   Table_test.run "field_move_users"
@@ -94,9 +98,20 @@ let () =
       case "only it" (text unreadable.users) "strength=1:blastoise";
       case "the unreadable ones are rejected" rejected "6";
       case "empty text: no users" (text (users_of "")) "";
-      case "kept per console across a deposit, a reload and a new run"
-        kept_across_runs
-        "deposit '', reload 'fly=3:', next run 'fly=3:', other console ''";
-      case "a user found since the save: a reload forgets it, nothing kept"
-        unsaved_not_kept "reload '', next run ''";
+      case "after a deposit: nobody" (fact kept (fun k -> k.after_deposit)) "";
+      case "a reload restores the save's users"
+        (fact kept (fun k -> k.after_reload))
+        "fly=3:";
+      case "a new run on the console reads the saved users"
+        (fact kept (fun k -> k.next_run))
+        "fly=3:";
+      case "another console reads nothing"
+        (fact kept (fun k -> k.other_console))
+        "";
+      case "a user found since the save: a reload forgets it"
+        (fact unsaved (fun u -> u.reloaded))
+        "";
+      case "a user found since the save: a new run reads nothing"
+        (fact unsaved (fun u -> u.next))
+        "";
     ]

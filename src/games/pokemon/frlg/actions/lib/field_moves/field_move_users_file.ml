@@ -30,11 +30,13 @@ let load_console ?path ~console_id () =
   let* consoles = load ?path () in
   Ok (List.assoc_opt (String.trim console_id) consoles)
 
+(* The directory and its parents made; an error says why one was not. *)
 let rec ensure_dir dir =
-  if dir <> "" && dir <> "." && dir <> "/" && not (Sys.file_exists dir) then (
+  if dir = "" || dir = "." || dir = "/" || Sys.file_exists dir then Ok ()
+  else
     let parent = Filename.dirname dir in
-    if parent <> dir then ensure_dir parent;
-    Sys.mkdir dir dir_perm)
+    let* () = if parent <> dir then ensure_dir parent else Ok () in
+    Repo_io.File_io.result (fun () -> Sys.mkdir dir dir_perm)
 
 let to_json consoles =
   `Assoc
@@ -52,5 +54,5 @@ let save_console ?path ~console_id text =
       (fun (a, _) (b, _) -> String.compare a b)
       ((id, text) :: List.remove_assoc id consoles)
   in
-  ensure_dir (Filename.dirname path);
+  let* () = ensure_dir (Filename.dirname path) in
   Repo_io.Json_file.write path (to_json consoles)
