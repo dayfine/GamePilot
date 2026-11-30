@@ -107,17 +107,21 @@ let log_scores ~log names =
   | Effects.Holds m -> log ("BDSP: ball carousel: " ^ BC.describe m names)
   | Effects.Timeout -> ()
 
+(* [select] on the open carousel; on a miss, its probes logged. *)
+let select_logged ~picture ~log ~icons ~nav ~name ~guess =
+  let press dir = nav (button dir) 1 and names = List.map fst icons in
+  let steps = live_game_steps ~press ~log names in
+  Effects.with_probes (BC.probes ~picture ~icons) (fun () ->
+      let result = select steps ~name ~guess in
+      if Result.is_error result then log_scores ~log names;
+      result)
+
+let ( let* ) = Result.bind
+
 let turn_to ~picture ~log ~icons ~tap ~settle_ms ~nav ~last_ball ~first ~switch
     name =
-  Result.bind (templates icons ~wanted:name) (fun icons ->
-      tap Wire.X;
-      Switch.Switch_presses.wait settle_ms;
-      let press dir = nav (button dir) 1 and names = List.map fst icons in
-      let steps = live_game_steps ~press ~log names in
-      let guess = guess ~last_ball ~first ~switch name in
-      Effects.with_probes (BC.probes ~picture ~icons) (fun () ->
-          Result.map_error
-            (fun e ->
-              log_scores ~log names;
-              e)
-            (select steps ~name ~guess)))
+  let* icons = templates icons ~wanted:name in
+  tap Wire.X;
+  Switch.Switch_presses.wait settle_ms;
+  let guess = guess ~last_ball ~first ~switch name in
+  select_logged ~picture ~log ~icons ~nav ~name ~guess

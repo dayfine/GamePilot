@@ -1,4 +1,5 @@
 module Series = Bdsp_checkpoint_series.Checkpoint_series
+module CR = Pokemon_catch.Catch_runner
 
 let ( let* ) = Result.bind
 
@@ -17,14 +18,21 @@ let icon_templates () =
   let* balls = read_icons Bdsp_readers.Ball_carousel.icon_assets in
   Ok (medicines, balls)
 
+let catch_result ~log = function
+  | Ok (CR.Caught _, line) ->
+      log line;
+      Ok ()
+  | Ok (CR.Foe_fainted _, line) ->
+      log line;
+      Error (Engine_run.Failure.cause ~repeats:true "foe_fainted" line)
+  | Ok (_, line) | Error line ->
+      log line;
+      Error (Engine_run.Failure.cause ~repeats:true "battle_catch_paused" line)
+
 let catch ~log ~picture ~options (medicine_icons, ball_icons) =
-  let passed, line =
-    Bdsp_battle_catch.Battle_catch.run ~picture ~medicine_icons ~ball_icons
-      ~options ()
-  in
-  log line;
-  if passed then Ok ()
-  else Error (Engine_run.Failure.cause ~repeats:true "battle_catch_paused" line)
+  Bdsp_battle_catch.Battle_catch.run_outcome ~picture ~medicine_icons
+    ~ball_icons ~options ()
+  |> catch_result ~log
 
 let run_battle_catch ~log ~picture ~options () =
   match icon_templates () with

@@ -22,6 +22,12 @@
  (copy fixtures/catch.shifted.probes.jsonl catch.shifted.probes.jsonl))
 
 (rule
+ (copy fixtures/receive.probes.jsonl receive.probes.jsonl))
+
+(rule
+ (copy fixtures/receive.shifted.probes.jsonl receive.shifted.probes.jsonl))
+
+(rule
  (copy fixtures/medicine.probes.jsonl medicine.probes.jsonl))
 
 (rule
@@ -55,6 +61,7 @@
   test_battle_captures
   test_status_captures
   test_catch_captures
+  test_receive_captures
   test_medicine_list
   test_ball_carousel
   test_move_list_captures
@@ -68,6 +75,8 @@
   status.shifted.probes.jsonl
   catch.probes.jsonl
   catch.shifted.probes.jsonl
+  receive.probes.jsonl
+  receive.shifted.probes.jsonl
   medicine.probes.jsonl
   medicine.shifted.probes.jsonl
   moves.probes.jsonl

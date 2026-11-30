@@ -223,9 +223,19 @@ on the console.
 
 ## When it stops
 
-- **Caught:** After a ball throw, the party's EXP panel appears (after the caught text) or the
-  battle fades to black. The run ends on the EXP panel; press A to go on (to the Pokédex entry or
-  nickname prompt for a new species).
+- **Caught:** Only when the caught Pokémon's screen shows (the blue screen with its nickname
+  prompt). From the party's EXP panel on, the catcher presses B until the battle's black screen
+  is over: B answers No to the nickname, so the keyboard never opens. The run ends back in the
+  overworld, and only a catch passes, so only a catch is ever saved.
+- **Foe fainted (`foe_fainted`):** The EXP panel and the black screen came without the caught
+  Pokémon's screen: the foe fainted (Latios's Memento, Latias's Healing Wish, or our attack).
+  The run fails and nothing is saved; reload the save before the battle. A black screen or an
+  EXP panel is never taken for a catch on its own.
+- **Ended without either:** A black screen after a ball with no EXP panel (the foe fled, or our
+  party blacked out) pauses, and nothing is saved.
+- Not handled yet: a party member learning a move, or evolving, at the end of the battle. Either
+  makes a catch read as a failure (never as a false catch); finish the screens by hand and check
+  the Box.
 - **Paused:** Stops safely on turn limit, ball limit, a status move with no effect on the foe,
   False Swipe out of PP with the foe's HP high, a ball not in the carousel (left open, nothing
   thrown), unexpected dialog, or timeout — never clicks Run.
@@ -235,3 +245,11 @@ on the console.
 Wires `Bdsp_battle_catch.Battle_catch_options`, `Bdsp_actions.Battle_catch_steps`, and
 `Pokemon_catch.Catch_runner` over `Bdsp_readers.Battle_hud`, `Bdsp_readers.Battle_move_list`
 (the move list's PP) and `Bdsp_readers.Ball_carousel` (the ball shown, by its icon).
+
+The battle's end is `Bdsp_actions.Battle_catch_end`, a port of the end of the fork's
+`PokemonBDSP_BasicCatcher.cpp`, with `Bdsp_readers.Receive_pokemon_screen` (from its
+`PokemonBDSP_ReceivePokemonDetector.cpp`) as the proof of a catch.
+
+That screen has not been captured on the console yet: on the first catch, check in the log that
+the catcher saw it ("the caught Pokémon's screen: caught") and save a frame of it for the
+reader's tests.

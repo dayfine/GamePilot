@@ -5,10 +5,16 @@
     {!Bdsp_readers.Battle_hud}, {!Battle_foe_status} (the foe's Sleep and
     Paralysis pills both count as statused, so either status move works),
     {!Bdsp_readers.Battle_detector}, {!Bdsp_readers.Dialog_detector},
-    {!Bdsp_readers.Battle_exp_panel} (the party's EXP gains after the caught
-    text: a catch once a ball was thrown), {!Bdsp_readers.Battle_move_list} (the
-    chosen move's PP on the move list), {!Ball_cursor} (the X-button ball
-    carousel read onto the ball before each throw) and {!Switch.Black_screen}.
+    {!Bdsp_readers.Battle_move_list} (the chosen move's PP on the move list),
+    {!Ball_cursor} (the X-button ball carousel read onto the ball before each
+    throw) and {!Switch.Black_screen}. The EXP panel
+    ({!Bdsp_readers.Battle_exp_panel}), the caught Pokémon's screen
+    ({!Bdsp_readers.Receive_pokemon_screen}) or a black screen after a ball end
+    the battle: {!Battle_catch_end} presses B through what follows and reports
+    {!Pokemon_catch.Catch_runner.Caught} only if the caught Pokémon's screen
+    showed, {!Pokemon_catch.Catch_runner.Foe_fainted} after an EXP panel without
+    it. A black screen or an EXP panel is never a catch on its own: a foe's
+    Memento or Healing Wish faints it after a ball as well.
 
     A move whose PP reads 0, or whose A leaves the move list up for 2 s, is
     backed out of with B and reported as
@@ -71,6 +77,9 @@ type timing = {
       (** How long both HP bars must read the same, with the action menu up,
           before the battle state is read from them ({!Battle_menu_state.read};
           0 reads the menu's first frame, as unit tests do). *)
+  end_timeout_ms : int;
+      (** The most {!Battle_catch_end.finish} waits for the battle to end once
+          its EXP panel, black screen or caught screen shows. *)
 }
 (** Button press and wait timings for BDSP battle navigation. *)
 

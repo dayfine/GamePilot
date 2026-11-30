@@ -27,6 +27,7 @@ module Outcome = struct
     | Caught of summary
     | No_balls of summary
     | Foe_ended of summary
+    | Foe_fainted of summary
     | Paused of { reason : string; summary : summary }
     | Failed of { reason : string; summary : summary }
   [@@deriving show]
@@ -374,7 +375,13 @@ let test_terminal_no_balls_and_foe_ended _ =
     (Catch_runner.run s2 dex_policy)
     (is_outcome ~msg:"foe ended outcome"
        (Catch_runner.Foe_ended
-          { turns = 2; balls_thrown = 2; switches = 0; heals = 0 }))
+          { turns = 2; balls_thrown = 2; switches = 0; heals = 0 }));
+  let s3, _ = fake_game_steps [ blind; Catch_runner.Foe_fainted ] in
+  assert_that
+    (Catch_runner.run s3 dex_policy)
+    (is_outcome ~msg:"foe fainted after a ball: not caught"
+       (Catch_runner.Foe_fainted
+          { turns = 1; balls_thrown = 1; switches = 0; heals = 0 }))
 
 let test_limits_and_unexpected _ =
   let m =

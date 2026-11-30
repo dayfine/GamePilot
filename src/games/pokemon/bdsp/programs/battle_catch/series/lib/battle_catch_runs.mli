@@ -5,6 +5,16 @@
     templates read from the repo ({!Bdsp_readers.Medicine_list.icon_assets},
     {!Bdsp_readers.Ball_carousel.icon_assets}). *)
 
+val catch_result :
+  log:(string -> unit) ->
+  (Pokemon_catch.Catch_runner.outcome * string, string) result ->
+  (unit, Engine_run.Failure.cause) result
+(** The battle_catch event's result from
+    {!Bdsp_battle_catch.Battle_catch.run_outcome}, its line logged: [Ok] only
+    for {!Pokemon_catch.Catch_runner.Caught}, so a run is saved after only a
+    catch. A fainted foe fails as ["foe_fainted"], anything else as
+    ["battle_catch_paused"]; neither is retried ([repeats]). *)
+
 val run_series :
   program:(string * string) list ->
   options:Run_options.t ->
