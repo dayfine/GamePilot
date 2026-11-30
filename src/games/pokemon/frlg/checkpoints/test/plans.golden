@@ -201,7 +201,7 @@ frlg 09-shiny-shellder from anywhere outdoors: 5 game_action, 4 route, 1 heal
 shellder.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 shellder.to_shore: [run] route to VermilionCity (15, 11) south
 shellder.save_before: [save_game] game_action {}
-shellder.catch: [wild_rng] game_action {"method":"super_rod","species":"shellder","location":"vermilion_city"}
+shellder.catch: [wild_rng] game_action {"method":"super_rod","species":"shellder","location":"vermilion_city","advances":[1400,4000]}
 shellder.save_catch: [save_game] game_action {}
 shellder.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
 shellder.deposit: [pc_deposit] game_action {"species":["shellder"]}
@@ -240,6 +240,21 @@ outside: [run] route to Route4 (12, 6) south
 retries 0
 postconditions:
 party includes paras
+no repeat
+== dex_collection/plans/12-super-rod.plan.json
+frlg 12-super-rod from anywhere outdoors: 4 game_action, 2 route, 1 talk, 1 answer, 1 scene
+fly_lavender: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south
+attacker_leads: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+to_brother: [run] route to Route12_FishingHouse (4, 5) north fighting trainers
+talk_brother: talk skip_if bag_has_item:super-rod:1
+like_to_fish: answer yes skip_if bag_has_item:super-rod:1 once_per_save
+rod_received: scene => Route12_FishingHouse (4, 5) north skip_if bag_has_item:super-rod:1
+register_rod: [register_item] game_action {"item":"super-rod"} skip_if bag_has_item:super-rod:1
+out_of_house: [run] route to Route12 (12, 87) south
+catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
+retries 0
+postconditions:
+item super-rod at least 1
 no repeat
 == dex_collection/plans/13-shiny-meowth.plan.json
 frlg 13-shiny-meowth from anywhere outdoors: 5 game_action, 4 route, 1 heal
@@ -443,7 +458,7 @@ frlg 25-switch-horsea from anywhere outdoors: 5 game_action, 4 route, 1 heal
 horsea.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 horsea.to_shore: [run] route to VermilionCity (15, 11) south
 horsea.save_before: [save_game] game_action {}
-horsea.catch: [wild_rng] game_action {"method":"super_rod","species":"horsea","location":"vermilion_city"}
+horsea.catch: [wild_rng] game_action {"method":"super_rod","species":"horsea","location":"vermilion_city","advances":[1400,4000]}
 horsea.save_catch: [save_game] game_action {}
 horsea.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
 horsea.deposit: [pc_deposit] game_action {"species":["horsea"]}

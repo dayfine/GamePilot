@@ -55,7 +55,7 @@
         "kind": "game_action",
         "action": "save_game",
         "args": {},
-        "why": "Keeps Route 12 open: the Snorlax has left the bridge, so 08-super-rod walks south past its tile."
+        "why": "Keeps Route 12 open: the Snorlax has left the bridge, so 12-super-rod walks south past its tile."
       },
       {
         "id": "catcher_leads",
