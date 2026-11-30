@@ -45,7 +45,7 @@ sh run/run_checkpoints_on_switch.sh frlg.catcher_prep --from 01-catch-paras --to
 | 01-catch-paras | From anywhere outdoors: catch a Paras in Mt. Moon B1F, save, heal at Route 4 Center, outdoors |
 | 02-train-catchers | Level Paras into Spore Parasect (Lv 27) with Rare Candies |
 
-<!-- plans: eecc00163b55 -->
+<!-- plans: 200eb6f5b610 -->
 <!-- /generated -->
 
 ## When it stops

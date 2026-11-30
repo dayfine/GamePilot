@@ -99,11 +99,12 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 06-shiny-oddish | From anywhere outdoors: shiny Oddish in Route 7 grass, deposited and healed |
 | 07-shiny-psyduck | From anywhere outdoors: shiny Psyduck surfing in Viridian City pond, deposited and healed |
 | 08-wake-snorlax | From anywhere outdoors: Route 12's sleeping Snorlax woken by the Poke Flute and knocked out by the sweeper, so Route 12 is open south, saved |
-| 09-shiny-shellder | From anywhere outdoors: shiny Shellder with Super Rod on Vermilion City shore, deposited and healed |
-| 10-shiny-scyther | From anywhere outdoors: shiny Scyther prize at Celadon Game Corner, deposited |
-| 11-shiny-paras | From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center |
+| 09-super-rod | From anywhere outdoors: the Super Rod from the Fishing Guru's brother in Route 12's Fishing House, outside it |
+| 10-shiny-shellder | From anywhere outdoors: shiny Shellder with Super Rod on Vermilion City shore, deposited and healed |
+| 11-shiny-scyther | From anywhere outdoors: shiny Scyther prize at Celadon Game Corner, deposited |
+| 12-shiny-paras | From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center |
 
-<!-- plans: fd9484caf2c0 -->
+<!-- plans: fd413910ad68 -->
 <!-- /generated -->
 
 
@@ -120,9 +121,10 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 06-shiny-oddish | a member knows fly (fly); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 07-shiny-psyduck | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 08-wake-snorlax | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 09-shiny-shellder | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 10-shiny-scyther | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 11-shiny-paras | a member knows fly (fly); the thunder badge (fly); luxury-ball at least x30 (wild_rng); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 09-super-rod | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 10-shiny-shellder | a member knows fly (fly); the thunder badge (fly); super-rod at least x1 (promised before); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 11-shiny-scyther | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 12-shiny-paras | a member knows fly (fly); the thunder badge (fly); luxury-ball at least x30 (wild_rng); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## Known limits
