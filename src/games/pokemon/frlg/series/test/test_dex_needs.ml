@@ -45,12 +45,16 @@ let test_decode _ =
        (decode (`Assoc [ ("format", `String "x"); ("needs", `List []) ])))
 
 let test_path _ =
+  let expected =
+    Filename.concat (Filename.concat "a" "dex_collection") "needs.json"
+  in
+  let plans = Filename.concat (Filename.concat "a" "dex_collection") "plans" in
   assert_that
-    (Dex_needs.path ~plan_dir:"a/programs/dex_collection/plans")
-    (equal_to ~printer:Fun.id "a/programs/dex_collection/needs.json");
+    (Dex_needs.path ~plan_dir:plans)
+    (equal_to ~printer:Fun.id expected);
   assert_that
-    (Dex_needs.path ~plan_dir:"a/programs/dex_collection/plans/")
-    (equal_to ~printer:Fun.id "a/programs/dex_collection/needs.json")
+    (Dex_needs.path ~plan_dir:(plans ^ Filename.dir_sep))
+    (equal_to ~printer:Fun.id expected)
 
 let plan_dir program =
   Result.get_ok
