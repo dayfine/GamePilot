@@ -1,10 +1,23 @@
 (* The miss search and the offset estimate against three Latios calibration
    battles on console A (2026-11-29, static-rng-testing-15/16/17): each run's
-   confirmed seed, the table it logged and, for 15 and 16, the advance a
-   human read off the caught Latios's Summary (580 aimed, 581 hit; 471 aimed,
-   471 hit). *)
+   confirmed seed, the table it logged and, for 15 and 16, the advance a human
+   read off the caught Latios's Summary (580 aimed, 581 hit; 471 aimed, 471
+   hit). *)
 
+open OUnit2
+open Matchers
 open Bdsp_rng
+
+(* Re-declared so [ppx_deriving] derives [show_verdict], the printer for a
+   mismatch. *)
+type verdict = Static_miss_search.verdict =
+  | Hit of int
+  | Ambiguous of int list
+  | No_match
+[@@deriving show]
+
+type run = int * int [@@deriving show]
+type estimate = int option [@@deriving show]
 
 let latios =
   List.find (fun (t : Static_targets.t) -> t.id = "latios") Static_targets.all
@@ -19,6 +32,7 @@ let testing_16 = searcher (0x8dc2dcc2, 0xe3908cc4, 0x343dfdcf, 0xb911b85d)
 let testing_17 = searcher (0x57d0865b, 0xbf272639, 0xcc8a34e4, 0xfc534eaf)
 let level = latios.template.level
 let base_stats = latios.base_stats
+let radius = 10
 
 (* Stats only, as the Summary reader gives them: no nature, gender or star. *)
 let reading (hp, attack, defense, spatk, spdef, speed) :
@@ -40,67 +54,82 @@ let reading (hp, attack, defense, spatk, spdef, speed) :
     level;
   }
 
-let verdict_text searcher ~aimed stats =
-  Static_miss_search.verdict searcher ~aimed ~radius:10 (reading stats)
-  |> Static_miss_search.verdict_to_string ~aimed
+let verdict_case name searcher ~aimed stats expected =
+  name >:: fun _ ->
+  assert_that
+    (Static_miss_search.verdict searcher ~aimed ~radius (reading stats))
+    (equal_to ~printer:show_verdict expected)
 
-let expect name ~expected actual =
-  Table_test.report name
-    (if actual = expected then Ok ()
-     else Error (Printf.sprintf "expected %S, got %S" expected actual))
+let verdict_tests =
+  [
+    verdict_case "testing-15: Modest 213/133/138/228/175/166 is +1" testing_15
+      ~aimed:580
+      (213, 133, 138, 228, 175, 166)
+      (Hit 1);
+    verdict_case "testing-15: the aimed Bashful also shows at 579" testing_15
+      ~aimed:580
+      (213, 149, 138, 204, 180, 175)
+      (Ambiguous [ -1; 0 ]);
+    verdict_case "testing-16: Adamant 206/144/135/187/180/180 is +0" testing_16
+      ~aimed:471
+      (206, 144, 135, 187, 180, 180)
+      (Hit 0);
+    verdict_case "a reading nothing nearby gives" testing_16 ~aimed:471
+      (1, 2, 3, 4, 5, 6) No_match;
+  ]
 
-let test_verdicts () =
-  expect "testing-15: Modest 213/133/138/228/175/166 is +1"
-    ~expected:"aimed 580, got 581 (+1)"
-    (verdict_text testing_15 ~aimed:580 (213, 133, 138, 228, 175, 166));
-  expect "testing-15: the aimed Bashful also shows at 579"
-    ~expected:"aimed 580, got 579 or 580 (-1..+0)"
-    (verdict_text testing_15 ~aimed:580 (213, 149, 138, 204, 180, 175));
-  expect "testing-16: Adamant 206/144/135/187/180/180 is +0"
-    ~expected:"aimed 471, got 471 (+0)"
-    (verdict_text testing_16 ~aimed:471 (206, 144, 135, 187, 180, 180));
-  expect "a reading nothing nearby gives"
-    ~expected:"aimed 471, no advance within the search fits"
-    (verdict_text testing_16 ~aimed:471 (1, 2, 3, 4, 5, 6))
+let format_case name verdict expected =
+  name >:: fun _ ->
+  assert_that
+    (Static_miss_search.verdict_to_string ~aimed:580 verdict)
+    (equal_to ~printer:Fun.id expected)
 
-let run_text (first, last) = Printf.sprintf "%d..%d" first last
+let format_tests =
+  [
+    format_case "a hit" (Hit 1) "aimed 580, got 581 (+1)";
+    format_case "a run"
+      (Ambiguous [ -1; 0 ])
+      "aimed 580, got 579 or 580 (-1..+0)";
+    format_case "no match" No_match
+      "aimed 580, no advance within the search fits";
+  ]
 
-let test_alike_runs () =
-  let run searcher advance =
-    Static_miss_search.alike_run searcher ~base_stats ~level ~radius:10 advance
-    |> run_text
-  in
-  expect "testing-17: 550-553 log the same Docile" ~expected:"550..553"
-    (run testing_17 551);
-  expect "testing-17: 558-560 log the same Lonely" ~expected:"558..560"
-    (run testing_17 560);
-  expect "testing-15: 581 stands alone" ~expected:"581..581"
-    (run testing_15 581);
-  let distinct searcher advance =
-    Static_miss_search.distinct searcher ~base_stats ~level ~radius:10 advance
-    |> string_of_bool
-  in
-  expect "testing-15: 581 is distinct" ~expected:"true"
-    (distinct testing_15 581);
-  expect "testing-15: 580 is not" ~expected:"false" (distinct testing_15 580)
+let run_case name searcher advance expected =
+  name >:: fun _ ->
+  assert_that
+    (Static_miss_search.alike_run searcher ~base_stats ~level ~radius advance)
+    (equal_to ~printer:show_run expected)
+
+let distinct_case name searcher advance expected =
+  name >:: fun _ ->
+  assert_that
+    (Static_miss_search.distinct searcher ~base_stats ~level ~radius advance)
+    (equal_to ~printer:string_of_bool expected)
+
+let run_tests =
+  [
+    run_case "testing-17: 550-553 log the same Docile" testing_17 551 (550, 553);
+    run_case "testing-17: 558-560 log the same Lonely" testing_17 560 (558, 560);
+    run_case "testing-15: 581 stands alone" testing_15 581 (581, 581);
+    distinct_case "testing-15: 581 is distinct" testing_15 581 true;
+    distinct_case "testing-15: 580 is not" testing_15 580 false;
+  ]
 
 (* A run shares IVs and nature but not EC or PID: shininess is per advance. *)
-let test_runs_differ_in_pid () =
+let pid_test =
+  "testing-17: 550-553 differ in EC and PID" >:: fun _ ->
   let at = Static_encounter.generate_at testing_17 in
-  let same_looks = List.init 3 (fun i -> (at (550 + i), at (551 + i))) in
-  let ok =
-    List.for_all
-      (fun ((a : Static_encounter.pokemon), (b : Static_encounter.pokemon)) ->
-        a.ivs = b.ivs && a.nature = b.nature && a.pid <> b.pid && a.ec <> b.ec)
-      same_looks
-  in
-  Table_test.report "testing-17: 550-553 differ in EC and PID"
-    (if ok then Ok () else Error "a run shares a PID or differs in IVs")
-
-let estimate_text t =
-  match Static_offset_estimate.estimate t with
-  | None -> "none"
-  | Some o -> Printf.sprintf "%+d" o
+  List.iter
+    (fun advance ->
+      let (a : Static_encounter.pokemon) = at advance
+      and (b : Static_encounter.pokemon) = at (advance + 1) in
+      assert_that
+        (a.ivs = b.ivs && a.nature = b.nature)
+        (equal_to ~printer:string_of_bool true);
+      assert_that
+        (a.pid <> b.pid && a.ec <> b.ec)
+        (equal_to ~printer:string_of_bool true))
+    [ 550; 551; 552 ]
 
 let record_all misses =
   List.fold_left
@@ -108,25 +137,36 @@ let record_all misses =
       Static_offset_estimate.record t ~used_offset ~miss)
     Static_offset_estimate.empty misses
 
-let test_estimate () =
-  expect "no catch, no estimate" ~expected:"none"
-    (record_all [] |> estimate_text);
-  expect "580 -> 581 and 471 -> 471 at offset 0" ~expected:"+0"
-    (record_all [ (0, 1); (0, 0) ] |> estimate_text);
-  expect "a later +1 catch at offset +1 implies +2" ~expected:"+1"
-    (record_all [ (0, 1); (0, 0); (1, 1) ] |> estimate_text);
-  expect "a misread beyond the table is dropped" ~expected:"+1"
-    (record_all [ (0, 1); (0, 40) ] |> estimate_text);
-  let long =
-    record_all (List.init 15 (fun i -> (0, if i < 5 then 5 else -1)))
-  in
-  expect "only the last ten count" ~expected:"-1" (estimate_text long);
-  expect "history is capped" ~expected:"10"
-    (Static_offset_estimate.implied_offsets long |> List.length |> string_of_int)
+let estimate_case name misses expected =
+  name >:: fun _ ->
+  assert_that
+    (Static_offset_estimate.estimate (record_all misses))
+    (equal_to ~printer:show_estimate expected)
+
+let long_history = List.init 15 (fun i -> (0, if i < 5 then 5 else -1))
+
+let estimate_tests =
+  [
+    estimate_case "no catch, no estimate" [] None;
+    estimate_case "580 -> 581 and 471 -> 471 at offset 0"
+      [ (0, 1); (0, 0) ]
+      (Some 0);
+    estimate_case "a later +1 catch at offset +1 implies +2"
+      [ (0, 1); (0, 0); (1, 1) ]
+      (Some 1);
+    estimate_case "a misread beyond the table is dropped"
+      [ (0, 1); (0, 40) ]
+      (Some 1);
+    estimate_case "only the last ten count" long_history (Some (-1));
+    ( "history is capped" >:: fun _ ->
+      assert_that
+        (List.length
+           (Static_offset_estimate.implied_offsets (record_all long_history)))
+        (equal_to ~printer:string_of_int Static_offset_estimate.max_history) );
+  ]
 
 let () =
-  test_verdicts ();
-  test_alike_runs ();
-  test_runs_differ_in_pid ();
-  test_estimate ();
-  Table_test.finish ()
+  run_test_tt_main
+    ("static_miss_search"
+    >::: verdict_tests @ format_tests @ run_tests @ (pid_test :: estimate_tests)
+    )

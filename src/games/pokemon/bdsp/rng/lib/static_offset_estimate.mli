@@ -14,7 +14,8 @@ type t
 (** Implied offsets, newest first, at most {!max_history}. *)
 
 val max_history : int
-(** 10. *)
+(** How many catches the estimate remembers: 10, the newest. Older ones fall
+    out, so a console whose timing drifts is followed within a session. *)
 
 val max_miss : int
 (** 10: a miss further than this is dropped as a misread (the calibration table
