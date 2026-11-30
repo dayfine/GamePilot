@@ -240,6 +240,22 @@ retries 0
 postconditions:
 party includes paras
 no repeat
+== dex_collection/plans/13-shiny-meowth.plan.json
+frlg 13-shiny-meowth from anywhere outdoors: 5 game_action, 4 route, 1 heal
+meowth.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
+meowth.to_spot: [run] route to Route7 (11, 6) north
+meowth.save_before: [save_game] game_action {}
+meowth.catch: [wild_rng] game_action {"method":"grass","species":"meowth","location":"route_7"}
+meowth.save_catch: [save_game] game_action {}
+meowth.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
+meowth.deposit: [pc_deposit] game_action {"species":["meowth"]}
+meowth.to_nurse: [run] route to CeladonCity_PokemonCenter_1F (7, 4) north
+meowth.heal: heal
+meowth.outside: [run] route to CeladonCity (48, 12) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolution-stones.plan.json
 frlg 01-evolution-stones from CeladonCity (11, 15) south: 4 route, 5 game_action
 to_4f_clerk: [run] route to CeladonCity_DepartmentStore_1F (6, 2) north
