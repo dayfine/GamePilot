@@ -658,19 +658,22 @@ let capture_ball_cases =
     capture_plan_of ~action:"capture"
       {|{"species": "articuno", "ball": "ultra-ball", "balls": 50}|}
   in
+  (* The wild RNG plans on mGBA, whose misses need no Spore lead: the balls
+     only. *)
   let wild_rng_plan =
     capture_plan_of ~action:"wild_rng"
-      {|{"species": "voltorb", "ball": "ultra-ball", "balls": 5}|}
+      {|{"species": "voltorb", "ball": "ultra-ball", "balls": 5, "frame_model": "mgba"}|}
   in
   let unknown_capture =
     capture_plan_of ~action:"capture" {|{"species": "missingno"}|}
   in
   let phase1_scyther =
     capture_plan_of ~action:"wild_rng"
-      {|{"species": "scyther", "ball": "luxury-ball", "catch_mode": "phase1"}|}
+      {|{"species": "scyther", "ball": "luxury-ball", "catch_mode": "phase1", "frame_model": "mgba"}|}
   in
   let omitted_growlithe =
-    capture_plan_of ~action:"wild_rng" {|{"species": "growlithe"}|}
+    capture_plan_of ~action:"wild_rng"
+      {|{"species": "growlithe", "frame_model": "mgba"}|}
   in
   [
     case
@@ -781,9 +784,12 @@ let test_rng_party_room_and_needs () =
   let wild_needs =
     Result.get_ok (Plan_needs.needs stocks ~before:None wild_plan)
   in
-  check "wild_rng Plan_needs requires ball and no start member"
+  check
+    "wild_rng Plan_needs requires a Spore lead (Switch misses), the balls, no \
+     start member"
     (wild_needs
     = [
+        Need.Lead_move { move = "spore"; move_slot = 1; for_ = "wild_rng" };
         Need.Item_at_least { item = "poke-ball"; count = 17; for_ = "wild_rng" };
       ]);
   let gift_room = chain_need [ gift_plan ] in

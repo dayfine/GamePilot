@@ -48,6 +48,7 @@ type result = Postcondition.result = {
   what : string;
   verdict : verdict;
   detail : string;
+  of_change : bool;
 }
 
 let not_read = Postcondition.not_read

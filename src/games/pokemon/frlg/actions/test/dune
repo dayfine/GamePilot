@@ -19,7 +19,6 @@
   test_pc_deposit_steps
   test_pc_withdraw_steps
   test_fly_towns
-  test_fly_user
   test_member_menu_moves
   test_actions
   test_checkpoint_game
@@ -63,7 +62,6 @@
   test_pc_deposit_steps
   test_pc_withdraw_steps
   test_fly_towns
-  test_fly_user
   test_member_menu_moves
   test_actions
   test_checkpoint_game
@@ -213,6 +211,37 @@
   gamepilot.json_field
   gamepilot.pokemon_engine
   gamepilot.frlg_actions))
+
+(test
+ (name test_fly_slot)
+ (modules test_fly_slot)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.pokemon_engine
+  gamepilot.run_options
+  gamepilot.frlg_actions))
+
+(test
+ (name test_fly_landing)
+ (modules test_fly_landing)
+ (deps
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions
+  frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
 
 (test
  (name test_battle_catch_end)

@@ -16,36 +16,22 @@
     {!Bdsp_readers.Shiny_encounter_detector}, {!Bdsp_actions.Game_entry}, and
     {!Switch.Game_entry}. *)
 
-type templates = {
-  player_eye_png : string option;
-      (** Raw PNG bytes of a hand-cut open eye facing South at the pedestal;
-          [None] cuts one at run time ({!Eye_template_capture}). *)
-  chamber_eye_png : string option;
-      (** Raw PNG bytes of a hand-cut open eye inside the Mystery Space; [None]
-          cuts one there at run time. *)
-  frame_dir : string option;
-      (** Optional directory for saving 30 s of post-intro battle frames. *)
-}
-(** Hand-cut eye templates, if any, supplied by the CLI runner; either way the
-    eye is looked for in one box, the same in every room
-    ({!Eye_template_capture.capture_box}). *)
-
 val run :
   picture:Wire.box ->
-  templates:templates ->
+  frame_dir:string option ->
   ?options:Run_options.t ->
   unit ->
   bool * string
 (** Runs [bdsp.static_rng] in the active effect session over [picture] with
-    [templates] and checked [options]. Returns [(passed, summary_line)]. *)
+    checked [options], cutting the player's eye templates at run time
+    ({!Eye_template_capture}) and saving post-intro frames to [frame_dir] when
+    given. Returns [(passed, summary_line)]. *)
 
 val run_action :
   log:(string -> unit) ->
   picture:Wire.box ->
   options:Run_options.t ->
   (unit, Engine_run.Failure.cause) result
-(** Loads any hand-cut eye templates via
-    {!Bdsp_checkpoint_series.Static_rng_templates.load} and runs
-    [bdsp.static_rng] as a checkpoint action, returning an
-    {!Engine_run.Failure.cause} on an unreadable template or an exhausted hunt.
-*)
+(** Runs [bdsp.static_rng] as a checkpoint action, its frame folder from
+    {!Bdsp_checkpoint_series.Static_rng_frame_dir.load}, returning an
+    {!Engine_run.Failure.cause} on an exhausted hunt. *)

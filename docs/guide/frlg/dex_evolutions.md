@@ -28,8 +28,9 @@ Runs on: the Switch (in its GBA app).
 - A party of six: an old Parasect leading and the Spore Parasect from
   [Catcher Prep](catcher_prep.md) (Lv 27) last, in slot 6. Storing the old one leaves the one free
   slot each evolution uses; the other four members stay as they are.
-- In the box the PC opens on: a shiny Ekans, two shiny Oddish below Lv 23 and a shiny Growlithe,
-  holding nothing.
+- In the box the PC opens on, or the box before or after it: a shiny Ekans, two shiny Oddish below
+  Lv 23 and a shiny Growlithe, holding nothing. A withdraw searches those three boxes, in that
+  order, and fails naming all three when the Pokémon is in none of them.
 - In the PC's item storage: a stack of at least 60 Rare Candies (from [ACE](ace.md), say), and
   room for 60 more in the bag.
 

@@ -32,7 +32,7 @@ What the save needs:
 - Standing anywhere outdoors where Fly works, such as outside the Dept. Store where Mail Glitch 08
   ends.
 
-The first member that knows Fly flies, and the deposit takes the one holding no Mail (MIMIEN on the
+The member in slot `fly_slot` (`--options fly_slot=N`) flies, and the deposit takes the one holding no Mail (MIMIEN on the
 Mail Glitch save). What the pre-flight checks (generated from the plan):
 
 <!-- generated:needs 01-buy-magikarp -->
@@ -44,6 +44,19 @@ Mail Glitch save). What the pre-flight checks (generated from the plan):
 <!-- /generated -->
 
 ## Running it
+
+<!-- generated:options -->
+Give each as `--options KEY=VALUE`:
+
+| Key | Values | When not given | What it chooses |
+|---|---|---|---|
+| `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
+<!-- /generated -->
+
+Each Fly uses the member in party slot `fly_slot`, so give `--options fly_slot=N` (the slot of the
+member that knows Fly) with the commands below. Every Fly checks that the member's menu lists FLY and
+stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its first Fly
+(`fly_slot_unset`).
 
 <!-- generated:commands -->
 ```sh
@@ -64,7 +77,7 @@ Glitch 08-activate-and-verify ends in, walked out of the Dept. Store (Fly works 
 | 01-buy-magikarp | Below the Route 4 Pokemon Center's PC with a party member holding no Mail in slot 6: from anywhere outdoors, fly there, put the member holding no Mail in the PC, and buy a Magikarp from the salesman, or, when Magikarp is already seen, withdraw a Pokemon from the PC |
 | 02-write-ace-mail | The ? Mail written BULK UP / CAPABLE / KARATE CHOP / MAGIKARP: species 0x0351 in Box 3 slot 1 |
 
-<!-- plans: 3cab548301f6 -->
+<!-- plans: 4d41dd3faedb -->
 <!-- /generated -->
 
 In plain words:

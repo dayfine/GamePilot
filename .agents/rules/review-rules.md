@@ -610,7 +610,11 @@ packages are test-only (`lint_dune.sh` refuses them in a `lib/dune`).
   (`src/games/pokemon/bdsp/readers/test/test_eye_blink_reader.ml`).
 - Good: `type verdict = Checkpoint_trials.verdict = ... [@@deriving show]`, then
   `equal_to ~printer:show_verdict expected` (`src/engine/run/test/test_checkpoint_trials.ml`).
-- Find: tests that still roll their own: `grep -rlnE --include='test_*.ml' '^let (fail|assert_[a-z_]+) ' src`.
+- Bad: a new test file built on `Table_test` cases whose expectation is a string
+  (`case "kept across runs" ... "deposit '', reload 'fly=3:'"`): "use ounit instead of table case"
+  (user, 2026-11-30, reviewing https://github.com/dayfine/GamePilot/pull/559).
+- Find: tests that still roll their own: `grep -rlnE --include='test_*.ml' '^let (fail|assert_[a-z_]+) ' src`;
+  new or reworked test files on `Table_test`: `git diff --name-only origin/main -- '*.ml' | xargs grep -l 'Table_test'`.
   Older tests migrate in their own PRs, not as a side effect of an unrelated change.
 
 ## AGENTS.md hard rules no lint checks yet

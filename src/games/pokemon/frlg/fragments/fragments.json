@@ -364,7 +364,8 @@
           "args": {
             "method": "super_rod",
             "species": "{species}",
-            "location": "{location}"
+            "location": "{location}",
+            "advances": [1400, 4000]
           },
           "why": "Timed Wild RNG Super Rod encounter and shiny catch for {species}."
         },

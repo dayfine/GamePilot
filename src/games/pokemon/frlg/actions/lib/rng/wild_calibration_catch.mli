@@ -9,6 +9,14 @@
     100 (a Super Rod Gyarados, 45) is left uncaught: asleep at full HP one broke
     6 balls for one sample. *)
 
+val spore : string
+(** The move the catch uses first: ["spore"]. *)
+
+val spore_move_slot : int
+(** Where the catch takes it: the lead's (party slot 1) move 1. A plan that may
+    run on the Switch needs a lead that knows {!spore} there
+    ([Frlg_checkpoints.Plan_needs]). *)
+
 val policy :
   log:(string -> unit) ->
   ball:string ->

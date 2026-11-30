@@ -16,6 +16,8 @@ type acc = {
       (** the save's members stored, with the action; newest first *)
   without_mail : string option;
       (** the first action storing the member holding no Mail *)
+  spore_lead : Need.t option;
+      (** the lead's Spore, for the first wild RNG that may run on the Switch *)
 }
 
 let empty =
@@ -29,6 +31,7 @@ let empty =
     badges = [];
     deposits = [];
     without_mail = None;
+    spore_lead = None;
   }
 
 (* Any member that knows Cut cuts, and the first that knows Fly flies: some
@@ -121,23 +124,8 @@ let of_request stocks action acc : A.Action_requests.t -> acc = function
   | Pc_withdraw picks -> bring (A.Pc_withdraw_steps.named picks) acc
   | Redeem_prize_mon _ | Spin_for_encounter _ | Register_item _ -> acc
 
-(* The capture's ball budget (after --options overrides): an explicit [balls]
-   in the plan or [--options balls=N] is respected verbatim; when [balls] is
-   omitted, computes the Gen 3 99% catch-probability budget from the species,
-   ball, and catch mode ({!Frlg_actions.Catch_ball_budget}), falling back to
-   [plan.max_balls] for unknown species or [Uncaught] targets. *)
-let capture_balls ~explicit_balls ~mode (plan : A.Capture_plan.t) =
-  if explicit_balls then plan.max_balls
-  else
-    match plan.target with
-    | Species s ->
-        Option.value
-          (A.Catch_ball_budget.required ~species:s ~ball:plan.ball ~mode)
-          ~default:plan.max_balls
-    | Uncaught _ -> plan.max_balls
-
 let of_capture ~explicit_balls ~mode action acc (plan : A.Capture_plan.t) =
-  let count = capture_balls ~explicit_balls ~mode plan in
+  let count = Capture_needs.balls ~explicit_balls ~mode plan in
   let acc = use_items action acc plan.ball count in
   match plan.target with Species s -> bring [ s ] acc | Uncaught _ -> acc
 
@@ -165,23 +153,19 @@ let decode_duplicate ~options ~where args =
   let+ member = A.Action_args.member ~options ~where args in
   (member, plan)
 
-let capture_mode action args =
-  match action with
-  | "wild_rng" | "static_rng" ->
-      let raw =
-        match Json_field.find "catch_mode" args with
-        | Some (`String s) -> Some s
-        | _ -> None
-      in
-      A.Catch_ball_budget.catch_mode_of_string raw
-  | _ -> A.Catch_ball_budget.Throw_only
+(* The first wild RNG that may run on the Switch needs the Spore lead. *)
+let calibration_catch action args acc =
+  match acc.spore_lead with
+  | Some _ -> acc
+  | None -> { acc with spore_lead = Capture_needs.spore_lead action args }
 
 let capture_action ~options action args acc plan =
   let explicit_balls =
     Json_field.has "balls" args
     || Option.is_some (Run_options.int options "balls")
   in
-  let mode = capture_mode action args in
+  let mode = Capture_needs.mode action args in
+  let acc = calibration_catch action args acc in
   of_capture ~explicit_balls ~mode action acc
     (A.Capture_plan.apply_options options plan)
 
@@ -242,6 +226,7 @@ let party_needs before acc =
       ~some:(fun for_ -> [ Holding_no_mail { for_ } ])
       acc.without_mail
   @ List.rev_map (fun (move, for_) -> Knows_move { move; for_ }) acc.knows
+  @ Option.to_list acc.spore_lead
   @ List.rev_map (fun (badge, for_) -> Badge { badge; for_ }) acc.badges
 
 let money_needs before acc =

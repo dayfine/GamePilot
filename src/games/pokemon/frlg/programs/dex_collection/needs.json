@@ -23,8 +23,8 @@
     },
     {
       "species": "dratini",
-      "wanted": 2,
-      "why": "Dragonite (Lv 55) is not wild; a wild Dragonair only comes from Safari Zone Super Rod, caught with Safari Balls, so a second Dratini prize is the cheaper source",
+      "wanted": 3,
+      "why": "Dragonair and Dragonite both come from this line: Dragonite (Lv 55) is not wild, and a wild Dragonair only comes from the Safari Zone's Super Rod with Safari Balls, so each comes from a Dratini prize (user, 2026-11-30)",
       "checkpoint": "22-switch-dratini"
     },
     {
@@ -35,8 +35,8 @@
     },
     {
       "species": "horsea",
-      "wanted": 1,
-      "why": "Seadra is wild (Super Rod)",
+      "wanted": 2,
+      "why": "Seadra is wild only by Super Rod off Cinnabar and the Sevii Islands, with no checkpoint there; a second Horsea from 25 (Vermilion) evolves at Lv 32 with Rare Candies (user, 2026-11-30)",
       "checkpoint": "25-switch-horsea"
     },
     {
@@ -95,8 +95,8 @@
     },
     {
       "species": "meowth",
-      "wanted": 1,
-      "why": "Persian is wild",
+      "wanted": 2,
+      "why": "Persian is wild only on the Sevii Islands (encounter_slots_firered.json), so it comes from a Meowth (user, 2026-11-30)",
       "checkpoint": "13-shiny-meowth"
     },
     {

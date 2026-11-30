@@ -30,9 +30,12 @@ let talk ?then_ () =
 
 (* Start opens the menu on row [row]; A on POKEMON the party; A on a slot its
    menu; A on FLY the fly map (no reader: the overworld's frame); the last A,
-   on the fly map, the warp's black, then [lands] (the town, or the departure
-   town again when the fly map closed and nothing happened). *)
-let fly_screen ~row ~after_fly ~fade ~lands ~black_ms screen (p : S.press) =
+   on the fly map, the fly map's fade onto the departure town, 2.6 s of it
+   with the bird, then (with [warp]) the warp's black and [lands] (the town,
+   or the departure town again when the fly map closed and nothing
+   happened). *)
+let fly_screen ~row ~after_fly ~fade ~warp ~lands ~black_ms screen (p : S.press)
+    =
   match p.buttons with
   | [ Wire.Start ] -> S.show screen ~at_ms:(p.at_ms + 100) (S.Start_menu row)
   | [ Wire.Up; Wire.Left ] -> S.show screen ~at_ms:p.at_ms S.Overworld
@@ -42,12 +45,16 @@ let fly_screen ~row ~after_fly ~fade ~lands ~black_ms screen (p : S.press) =
       | S.Party _ -> S.show screen ~at_ms:(p.at_ms + 200) (S.Member_menu 0)
       | S.Member_menu _ -> S.show screen ~at_ms:(p.at_ms + 300) after_fly
       | S.Overworld when fade ->
+          let departure = p.at_ms + 800 and flight = p.at_ms + 3400 in
           S.show screen ~at_ms:(p.at_ms + 500) S.Black;
-          S.show screen ~at_ms:(p.at_ms + 500 + black_ms) lands
+          S.show screen ~at_ms:departure S.Overworld;
+          if warp then (
+            S.show screen ~at_ms:flight S.Black;
+            S.show screen ~at_ms:(flight + black_ms) lands)
       | _ -> ())
   | _ -> ()
 
-let fly_run ?(row = 1) ?(after_fly = S.Overworld) ?(fade = true)
+let fly_run ?(row = 1) ?(after_fly = S.Overworld) ?(fade = true) ?(warp = true)
     ?(lands = S.Town) ?(black_ms = 2500) () =
   let plan =
     {
@@ -55,14 +62,17 @@ let fly_run ?(row = 1) ?(after_fly = S.Overworld) ?(fade = true)
         Option.get
           (Fly_towns.find (Result.get_ok (Fly_towns.load ())) "PewterCity");
       slot = 3;
-      menu_row = 2;
     }
   in
-  run ~react:(fly_screen ~row ~after_fly ~fade ~lands ~black_ms) (fun () ->
-      Fly.fly ~log:ignore plan)
+  (* The member's menu lists FLY alone (its text has no scripted frame). *)
+  let read_menu () = Some { Member_menu_moves.field_moves = [ Some "fly" ] } in
+  run ~react:(fly_screen ~row ~after_fly ~fade ~warp ~lands ~black_ms)
+    (fun () -> Fly.fly ~log:ignore ~read_menu plan)
 
-let fly ?row ?after_fly ?fade ?lands ?black_ms () =
-  let screen, result = fly_run ?row ?after_fly ?fade ?lands ?black_ms () in
+let fly ?row ?after_fly ?fade ?warp ?lands ?black_ms () =
+  let screen, result =
+    fly_run ?row ?after_fly ?fade ?warp ?lands ?black_ms ()
+  in
   Printf.sprintf "%s; %s" (outcome result) (S.presses_text screen)
 
 let fly_indoors_repeats () =
@@ -90,17 +100,17 @@ let () =
         "ok; Start, down, A, down x2, A, down, A, up+left 3000, right x4, down \
          x4, A, B x7";
       case "Fly whose map closes onto the departure town fails"
-        (fly ~lands:S.Overworld)
+        (fly ~warp:false ~lands:S.Overworld)
         "failed fly_no_landing: PewterCity: the screen still shows the \
-         departure town; Start, A, down x2, A, down, A, up+left 3000, right \
-         x4, down x4, A, B x27";
+         departure town, no warp fade; Start, A, down x2, A, down, A, up+left \
+         3000, right x4, down x4, A, B x15";
       case "Fly with no fade after the town's A fails" (fly ~fade:false)
         "failed fly_no_takeoff: PewterCity: no fade after the town's A; Start, \
          A, down x2, A, down, A, up+left 3000, right x4, down x4, A";
       case "Fly indoors stays on the party and fails before moving the map"
         (fly ~after_fly:(S.Party 3))
         "failed fly_unavailable: PewterCity: party still open after FLY (slot \
-         3, row 2): the player must be outdoors; Start, A, down x2, A, down, A";
+         3): the player must be outdoors; Start, A, down x2, A, down, A";
       case "Fly indoors repeats so the runner does not retry"
         fly_indoors_repeats "true";
     ]
