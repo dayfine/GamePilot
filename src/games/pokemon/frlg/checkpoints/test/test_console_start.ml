@@ -739,6 +739,42 @@ let capture_ball_cases =
        || luxury-ball at least x30 (wild_rng): luxury-ball x30: ok => go";
   ]
 
+(* A sale's proceeds pay for the purchases after it, as when a chain sells Rare
+   Candies (20) and then buys coins (21): the save needs no money for them;
+   coins bought before the sale still need it. *)
+let test_sale_pays_later_purchases () =
+  let plan events =
+    Result.get_ok
+      (Plan_file.decode ~source:"sale"
+         (Yojson.Safe.from_string
+            ({|{"format": "gamepilot-checkpoint/1", "game": "frlg",
+                "checkpoint": {"id": "sale", "title": "Sell then buy",
+                  "events": [|}
+           ^ events ^ {|]}, "execution": {"menu": "full"}}|})))
+  in
+  let sell =
+    {|{"id": "s", "kind": "game_action", "action": "mart_sell",
+       "args": {"item": "rare-candy", "quantity": 47, "keep": 20}}|}
+  in
+  let buy =
+    {|{"id": "b", "kind": "game_action", "action": "buy_coins",
+       "args": {"coins": 200}}|}
+  in
+  let money p =
+    List.filter
+      (function Need.Money_at_least _ -> true | _ -> false)
+      (Result.get_ok (Plan_needs.needs stocks ~before:None p))
+  in
+  if money (plan (sell ^ "," ^ buy)) <> [] then (
+    prerr_endline "FAIL coins bought after a sale need no money";
+    exit 1);
+  if
+    money (plan (buy ^ "," ^ sell))
+    <> [ Need.Money_at_least { amount = 4000; for_ = "buy_coins" } ]
+  then (
+    prerr_endline "FAIL coins bought before a sale need their money";
+    exit 1)
+
 let test_rng_party_room_and_needs () =
   let decode source json =
     Result.get_ok (Plan_file.decode ~source (Yojson.Safe.from_string json))
@@ -885,6 +921,7 @@ let test_rng_party_room_and_needs () =
 
 let () =
   test_rng_party_room_and_needs ();
+  test_sale_pays_later_purchases ();
   Table_test.run "console start"
     (start_cases @ preflight_cases @ deposit_cases @ capture_ball_cases
    @ room_cases @ room_row_cases)

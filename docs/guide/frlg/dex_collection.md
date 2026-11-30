@@ -56,7 +56,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - a member knows surf (surf)
 - the thunder badge (fly)
 - the soul badge (surf)
-- money at least ¥90000 (all the purchases)
+- money at least ¥24000 (all the purchases)
 - luxury-ball at least x30 (wild_rng)
 - super-repel at least x1 (use_item)
 - rare-candy at least x1 (mart_sell)

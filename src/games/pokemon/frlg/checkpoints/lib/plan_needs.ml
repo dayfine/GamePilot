@@ -10,6 +10,8 @@ type acc = {
       (** needed, with the action; newest first *)
   brought : string list;
   money : (int * string) list;
+  sold : bool;
+      (** a sale came first: later purchases are paid from it, not the save *)
   items : (string * string) list;  (** needed, one per use *)
   bought : (string * int) list;  (** bought or picked up, not yet used *)
   knows : (string * string) list;  (** field move, action; newest first *)
@@ -25,6 +27,7 @@ let empty =
     members = [];
     brought = [];
     money = [];
+    sold = false;
     items = [];
     bought = [];
     knows = [];
@@ -81,6 +84,10 @@ let gain acc (item, quantity) =
     bought = (item, had + quantity) :: List.remove_assoc item acc.bought;
   }
 
+(* A purchase's money, unless a sale before it in the plan pays for it. *)
+let spend acc cost =
+  if acc.sold then acc else { acc with money = cost :: acc.money }
+
 let mart stocks (t : A.Mart_plan.t) acc =
   let stock = Option.value (A.Mart_plan.stock stocks t.map) ~default:[] in
   let buys = A.Mart_plan.buys stock t in
@@ -90,7 +97,7 @@ let mart stocks (t : A.Mart_plan.t) acc =
   let lines =
     List.map (fun (l : A.Mart_plan.line) -> (l.line_item, l.quantity)) t.lines
   in
-  List.fold_left gain { acc with money = (cost, "mart") :: acc.money } lines
+  List.fold_left gain (spend acc (cost, "mart")) lines
 
 let of_request stocks action acc : A.Action_requests.t -> acc = function
   | Mart t -> mart stocks t acc
@@ -100,10 +107,9 @@ let of_request stocks action acc : A.Action_requests.t -> acc = function
   | Give_bag_item { item; to_ } ->
       use_item action (use_action_member action acc to_) item
   | Party_swap (By_species (s, _)) -> use_member action acc s
-  | Mart_sell s -> use_item action acc s.item
+  | Mart_sell s -> { (use_item action acc s.item) with sold = true }
   | Party_swap (Slots _) | Read_caught _ -> acc
-  | Buy_coins coins ->
-      { acc with money = (coins * yen_per_coin, action) :: acc.money }
+  | Buy_coins coins -> spend acc (coins * yen_per_coin, action)
   | Ingame_trade { offer; receive } ->
       bring (Option.to_list receive) (use_member action acc offer)
   | Cut_tree _ | Surf -> field_move action (use_badge action acc)
