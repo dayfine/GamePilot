@@ -118,6 +118,7 @@ type spec = {
   find_target :
     boot_offset_ms:int ->
     ingame_offset:int ->
+    csf_offset:float ->
     exclude_targets:(int * int) list ->
     (rng_target, string) result;
   find_encounter : T.t -> unit -> bool;
@@ -127,6 +128,7 @@ type spec = {
     calibrator:RC.t ->
     used_boot_offset_ms:int ->
     used_ingame_offset:int ->
+    used_csf_offset:float ->
     Rng_miss_calibration.summary_miss ->
     (RC.t * RC.estimate) option;
 }
@@ -135,6 +137,7 @@ type live_state = {
   spec : spec;
   boot_offset_ms : int ref;
   ingame_offset : int ref;
+  csf_offset : float ref;
   target : rng_target ref;
   calibrator : RC.t ref;
   excluded : (int * int) list ref;
@@ -147,7 +150,8 @@ let next_target st =
   if !(st.attempt) = 1 then Ok !(st.target)
   else
     st.spec.find_target ~boot_offset_ms:!(st.boot_offset_ms)
-      ~ingame_offset:!(st.ingame_offset) ~exclude_targets:!(st.excluded)
+      ~ingame_offset:!(st.ingame_offset) ~csf_offset:!(st.csf_offset)
+      ~exclude_targets:!(st.excluded)
 
 let prepare_target ~log st () =
   match next_target st with
@@ -171,6 +175,7 @@ let skip_parity_locked ~log st (tgt : rng_target) next_cal =
 let apply_rolling_update ~log st tgt (next_cal, (est : RC.estimate)) =
   st.boot_offset_ms := est.boot_offset_ms;
   st.ingame_offset := est.ingame_offset;
+  st.csf_offset := est.csf_offset;
   if st.spec.is_switch && RC.parity_locked next_cal then
     skip_parity_locked ~log st tgt next_cal
   else st.calibrator := next_cal
@@ -183,7 +188,8 @@ let calibrated_shiny_at ~log st slot =
       let tgt = !(st.target) in
       st.spec.calibrate_miss ~label:(st.label ()) ~target:tgt
         ~calibrator:!(st.calibrator) ~used_boot_offset_ms:!(st.boot_offset_ms)
-        ~used_ingame_offset:!(st.ingame_offset) miss
+        ~used_ingame_offset:!(st.ingame_offset)
+        ~used_csf_offset:!(st.csf_offset) miss
       |> Option.iter (apply_rolling_update ~log st tgt);
       false
 
@@ -217,6 +223,12 @@ let calibrated_catch ~log ~show_counters ~find_encounter ~prepare capture ~party
         ~find_encounter:(find_encounter tgt.timings)
         capture ~party
 
+(* The CSF a run starts from: the in-game offset's odd parity as one frame on
+   the Switch (2 advances a frame), before any half-frame bump. *)
+let initial_csf_offset spec =
+  if spec.is_switch then float_of_int (spec.initial_ingame_offset land 1)
+  else 0.0
+
 let make ~log ?(show_counters = Watch_report.counters) (spec : spec) :
     Wild_rng.game_steps =
   let attempt = ref 0 and total = max 1 spec.total_attempts in
@@ -225,6 +237,7 @@ let make ~log ?(show_counters = Watch_report.counters) (spec : spec) :
       spec;
       boot_offset_ms = ref spec.initial_boot_offset_ms;
       ingame_offset = ref spec.initial_ingame_offset;
+      csf_offset = ref (initial_csf_offset spec);
       target = ref spec.initial_target;
       calibrator = ref RC.empty;
       excluded = ref [];

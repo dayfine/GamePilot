@@ -423,6 +423,7 @@ let test_method1_rolling_miss_calibration () =
            calibrator = Frlg_rng.Rolling_calibrator.empty;
            used_boot_offset_ms = 0;
            used_ingame_offset = 0;
+           used_csf_offset = 0.0;
          })
       obs
   in

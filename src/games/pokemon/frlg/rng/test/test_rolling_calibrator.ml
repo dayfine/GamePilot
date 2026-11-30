@@ -25,7 +25,8 @@ let test_jitter_spike_damping () =
      nudges gently by 1/4 (-8 ms to -108). *)
   let feed cal ~boot ~seed_delta =
     Rolling_calibrator.record cal ~used_boot_offset_ms:boot
-      ~used_ingame_offset:0 ~seed_delta_frames:seed_delta ~advance_delta:0
+      ~used_ingame_offset:0 ~used_csf_offset:0.0 ~seed_delta_frames:seed_delta
+      ~advance_delta:0
     |> expect_accepted "steady/jitter"
   in
   let cal = Rolling_calibrator.empty in
@@ -50,12 +51,20 @@ let test_window_cap_at_10 () =
       else
         let c', est =
           Rolling_calibrator.record c ~used_boot_offset_ms:boot
-            ~used_ingame_offset:0 ~seed_delta_frames:seed_delta ~advance_delta:0
+            ~used_ingame_offset:0 ~used_csf_offset:0.0
+            ~seed_delta_frames:seed_delta ~advance_delta:0
           |> expect_accepted "window"
         in
         loop c' est (k - 1)
     in
-    loop cal { boot_offset_ms = 0; ingame_offset = 0; sample_count = 0 } n
+    loop cal
+      {
+        boot_offset_ms = 0;
+        ingame_offset = 0;
+        csf_offset = 0.0;
+        sample_count = 0;
+      }
+      n
   in
   let cal, est10 =
     feed_n Rolling_calibrator.empty 10 ~boot:(-100) ~seed_delta:0
@@ -88,10 +97,16 @@ let test_advance_convergence () =
         let used = prev.ingame_offset in
         let advance_delta = used - true_ideal + jitter in
         Rolling_calibrator.record c ~used_boot_offset_ms:0
-          ~used_ingame_offset:used ~seed_delta_frames:0 ~advance_delta
+          ~used_ingame_offset:used ~used_csf_offset:0.0 ~seed_delta_frames:0
+          ~advance_delta
         |> expect_accepted "advance")
       ( Rolling_calibrator.empty,
-        { boot_offset_ms = 0; ingame_offset = 0; sample_count = 0 } )
+        {
+          boot_offset_ms = 0;
+          ingame_offset = 0;
+          csf_offset = 0.0;
+          sample_count = 0;
+        } )
       jitters
   in
   check_eq ~show:string_of_int "sample count" (List.length jitters)
@@ -101,8 +116,8 @@ let test_advance_convergence () =
 let test_outlier_rejection () =
   let cal, est1 =
     Rolling_calibrator.record Rolling_calibrator.empty
-      ~used_boot_offset_ms:(-50) ~used_ingame_offset:4 ~seed_delta_frames:0
-      ~advance_delta:0
+      ~used_boot_offset_ms:(-50) ~used_ingame_offset:4 ~used_csf_offset:0.0
+      ~seed_delta_frames:0 ~advance_delta:0
     |> expect_accepted "baseline"
   in
   check_eq ~show:string_of_int "baseline boot" (-50) est1.boot_offset_ms;
@@ -113,19 +128,23 @@ let test_outlier_rejection () =
   check_eq ~show:string_of_bool "rejects seed_delta > 30" true
     (is_rejected
        (Rolling_calibrator.record cal ~used_boot_offset_ms:(-50)
-          ~used_ingame_offset:4 ~seed_delta_frames:31 ~advance_delta:0));
+          ~used_ingame_offset:4 ~used_csf_offset:0.0 ~seed_delta_frames:31
+          ~advance_delta:0));
   check_eq ~show:string_of_bool "rejects seed_delta < -30" true
     (is_rejected
        (Rolling_calibrator.record cal ~used_boot_offset_ms:(-50)
-          ~used_ingame_offset:4 ~seed_delta_frames:(-31) ~advance_delta:0));
+          ~used_ingame_offset:4 ~used_csf_offset:0.0 ~seed_delta_frames:(-31)
+          ~advance_delta:0));
   check_eq ~show:string_of_bool "rejects advance_delta > 50" true
     (is_rejected
        (Rolling_calibrator.record cal ~used_boot_offset_ms:(-50)
-          ~used_ingame_offset:4 ~seed_delta_frames:0 ~advance_delta:51));
+          ~used_ingame_offset:4 ~used_csf_offset:0.0 ~seed_delta_frames:0
+          ~advance_delta:51));
   check_eq ~show:string_of_bool "accepts boundary 30 / 50" false
     (is_rejected
        (Rolling_calibrator.record cal ~used_boot_offset_ms:(-50)
-          ~used_ingame_offset:4 ~seed_delta_frames:30 ~advance_delta:(-50)));
+          ~used_ingame_offset:4 ~used_csf_offset:0.0 ~seed_delta_frames:30
+          ~advance_delta:(-50)));
   check_eq ~show:string_of_int "original calibrator untouched" 1
     (Rolling_calibrator.count cal)
 
@@ -166,8 +185,8 @@ let switch_calibrations ingame_offset =
   let csf_offset = ingame_offset land 1 in
   {
     Rng_timings.no_calibrations with
-    csf_offset;
-    ingame_offset = ingame_offset - csf_offset;
+    csf_offset = float_of_int csf_offset;
+    ingame_offset = float_of_int (ingame_offset - csf_offset);
   }
 
 let simulate_switch_hunt ~delays ~seeds ~kind ~location ~species ~expected_seed
@@ -197,8 +216,8 @@ let simulate_switch_hunt ~delays ~seeds ~kind ~location ~species ~expected_seed
       else
         let cal', est =
           Rolling_calibrator.record cal ~used_boot_offset_ms:0
-            ~used_ingame_offset:ingame_offset ~seed_delta_frames:0
-            ~advance_delta:delta
+            ~used_ingame_offset:ingame_offset ~used_csf_offset:0.0
+            ~seed_delta_frames:0 ~advance_delta:delta
           |> expect_accepted species
         in
         if Rolling_calibrator.parity_locked cal' then
@@ -265,7 +284,8 @@ let test_console_b_five_targets () =
 let test_parity_lock_unit () =
   let feed cal ~used ~delta =
     Rolling_calibrator.record cal ~used_boot_offset_ms:0
-      ~used_ingame_offset:used ~seed_delta_frames:0 ~advance_delta:delta
+      ~used_ingame_offset:used ~used_csf_offset:0.0 ~seed_delta_frames:0
+      ~advance_delta:delta
     |> expect_accepted "parity_unit"
     |> fst
   in
@@ -309,8 +329,8 @@ let test_parity_lock_unit () =
      clear parity lock on the target seed. *)
   let feed_seed cal ~used ~seed_delta ~delta =
     Rolling_calibrator.record cal ~used_boot_offset_ms:0
-      ~used_ingame_offset:used ~seed_delta_frames:seed_delta
-      ~advance_delta:delta
+      ~used_ingame_offset:used ~used_csf_offset:0.0
+      ~seed_delta_frames:seed_delta ~advance_delta:delta
     |> expect_accepted "parity_same_offset"
     |> fst
   in
@@ -344,7 +364,8 @@ let test_parity_lock_unit () =
 let test_console_b_electrode_success () =
   let cal1, est1 =
     Rolling_calibrator.record Rolling_calibrator.empty ~used_boot_offset_ms:747
-      ~used_ingame_offset:4 ~seed_delta_frames:(-1) ~advance_delta:2
+      ~used_ingame_offset:4 ~used_csf_offset:0.0 ~seed_delta_frames:(-1)
+      ~advance_delta:2
     |> expect_accepted "electrode A91A/1040 attempt 1"
   in
   check_eq ~show:string_of_int "attempt 1 boot_offset_ms" 764
@@ -355,8 +376,8 @@ let test_console_b_electrode_success () =
     (Rolling_calibrator.parity_locked cal1);
   let cal2, est2 =
     Rolling_calibrator.record cal1 ~used_boot_offset_ms:est1.boot_offset_ms
-      ~used_ingame_offset:est1.ingame_offset ~seed_delta_frames:0
-      ~advance_delta:0
+      ~used_ingame_offset:est1.ingame_offset ~used_csf_offset:0.0
+      ~seed_delta_frames:0 ~advance_delta:0
     |> expect_accepted "electrode A91A/1040 attempt 2"
   in
   check_eq ~show:string_of_int "attempt 2 boot_offset_ms" 764
@@ -382,7 +403,12 @@ let test_mgba_non_regression () =
         Printf.eprintf "FAIL mgba %s: did not converge\n%!" label;
         exit 1)
       else
-        let cals = { Rng_timings.no_calibrations with ingame_offset } in
+        let cals =
+          {
+            Rng_timings.no_calibrations with
+            ingame_offset = float_of_int ingame_offset;
+          }
+        in
         let timings =
           Rng_timings.sweet_scent Rng_timings.mgba ~seed_delay_ms:30756
             ~advances:target_adv ~use_teachy_tv:false cals
@@ -394,8 +420,8 @@ let test_mgba_non_regression () =
         else
           let cal', est =
             Rolling_calibrator.record cal ~used_boot_offset_ms:0
-              ~used_ingame_offset:ingame_offset ~seed_delta_frames:0
-              ~advance_delta:delta
+              ~used_ingame_offset:ingame_offset ~used_csf_offset:0.0
+              ~seed_delta_frames:0 ~advance_delta:delta
             |> expect_accepted label
           in
           check_eq ~show:string_of_bool
@@ -411,6 +437,37 @@ let test_mgba_non_regression () =
   check_target ~label:"odd" ~target_adv:1555 ~hw_base:390;
   check_target ~label:"even" ~target_adv:1556 ~hw_base:390
 
+(* The fork's CSF bump: a miss by +1 advance bumps it -0.5 frames, by -1 +0.5,
+   remainder 2 (keeping its sign); other misses keep it. A hit on
+   the advance keeps the in-game offset in use. *)
+let test_csf_half_frame_bump () =
+  let show = Printf.sprintf "%.1f" in
+  let next used d =
+    Rolling_calibrator.next_csf ~used_csf_offset:used ~advance_delta:d
+  in
+  check_eq ~show "+1 from 0" (-0.5) (next 0.0 1);
+  check_eq ~show "-1 from 0" 0.5 (next 0.0 (-1));
+  check_eq ~show "-1 from 1.5 wraps" 0.0 (next 1.5 (-1));
+  check_eq ~show "+1 from -1.5 wraps" 0.0 (next (-1.5) 1);
+  check_eq ~show "+2 keeps" 1.0 (next 1.0 2);
+  check_eq ~show "0 keeps" 0.5 (next 0.5 0);
+  let _, est =
+    Rolling_calibrator.record Rolling_calibrator.empty ~used_boot_offset_ms:0
+      ~used_ingame_offset:7 ~used_csf_offset:1.0 ~seed_delta_frames:2
+      ~advance_delta:0
+    |> expect_accepted "advance hit"
+  in
+  check_eq ~show:string_of_int "advance hit keeps in-game" 7 est.ingame_offset;
+  check_eq ~show "advance hit keeps csf" 1.0 est.csf_offset;
+  let _, est =
+    Rolling_calibrator.record Rolling_calibrator.empty ~used_boot_offset_ms:0
+      ~used_ingame_offset:22 ~used_csf_offset:0.0 ~seed_delta_frames:0
+      ~advance_delta:1
+    |> expect_accepted "one past"
+  in
+  check_eq ~show:string_of_int "one past: in-game mean" 21 est.ingame_offset;
+  check_eq ~show "one past: csf -0.5" (-0.5) est.csf_offset
+
 let () =
   test_jitter_spike_damping ();
   test_window_cap_at_10 ();
@@ -420,4 +477,5 @@ let () =
   test_console_b_electrode_success ();
   test_console_b_five_targets ();
   test_mgba_non_regression ();
+  test_csf_half_frame_bump ();
   print_endline "rolling_calibrator: all passed"
