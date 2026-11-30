@@ -159,6 +159,14 @@ let catcher_prep =
       "Catches Paras and levels it into a Spore Parasect for wild hunts."
     ~dir:"catcher_prep" ~backends:[ Mgba; Switch ] ()
 
+let dex_evolutions =
+  program ~id:"frlg.dex_evolutions" ~name:"Dex Evolutions"
+    ~category:Dex_collection
+    ~description:
+      "Evolves caught Pokemon with stones and Rare Candies for the Pokedex, \
+       and levels the Spore catcher."
+    ~dir:"dex_evolutions" ~backends:[ Switch ] ()
+
 (* 16-bit trainer and secret IDs (0..65535), max RNG attempts (99), max ball row (20). *)
 let max_trainer_id = 0xffff
 let max_rng_attempts = 99
@@ -282,6 +290,7 @@ let all =
     team_training;
     catcher_prep;
     dex_collection;
+    dex_evolutions;
     wild_rng;
     static_rng;
   ]

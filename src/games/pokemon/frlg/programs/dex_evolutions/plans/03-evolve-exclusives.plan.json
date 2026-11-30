@@ -1,0 +1,127 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "03-evolve-exclusives",
+    "title": "From outside Celadon's Center: the boxed shiny Ekans, Oddish and Growlithe evolved one at a time at Celadon's PC into Arbok, Gloom, Vileplume and Arcanine, and stored again",
+    "start": {"map": "CeladonCity", "tiles": [[48, 12]], "facing": "south"},
+    "events": [
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "celadon_center_pc"}},
+        "why": "Below the Center's PC, whose box holds the shinies."
+      },
+      {
+        "id": "withdraw_ekans",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {"species": "ekans"},
+        "why": "A shiny Ekans, into the party's free slot."
+      },
+      {
+        "id": "ekans_to_arbok",
+        "kind": "game_action",
+        "action": "candy_level",
+        "args": {"species": "ekans", "target_level": 22, "evolve": true, "expect_species": "arbok"},
+        "why": "Ekans evolves at Lv 22. Glare (Lv 20) is declined when Ekans knows four moves."
+      },
+      {
+        "id": "store_arbok",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {"species": ["arbok"]},
+        "why": "Back to the box, the slot free for the next one."
+      },
+      {
+        "id": "withdraw_oddish_1",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {"species": "oddish"},
+        "why": "A shiny Oddish, into the free slot: slot 6 in a party of five."
+      },
+      {
+        "id": "oddish_1_to_gloom",
+        "kind": "game_action",
+        "action": "candy_level",
+        "args": {"target_slot": 6, "target_level": 23, "evolve": true, "expect_species": "gloom"},
+        "why": "Oddish evolves at Lv 21, so a Lv 22 one evolves on its next level. Acid (Lv 23) is declined. By slot, the one a withdraw fills: a catch party keeps a Sweet Scent Oddish of its own, and a species finds the first."
+      },
+      {
+        "id": "gloom_to_vileplume",
+        "kind": "game_action",
+        "action": "use_evolution_stone",
+        "args": {"item": "leaf-stone", "species": "gloom", "expect_species": "vileplume"},
+        "why": "The Leaf Stone from 01-evolution-stones."
+      },
+      {
+        "id": "store_vileplume",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {"species": ["vileplume"]},
+        "why": "Back to the box."
+      },
+      {
+        "id": "withdraw_oddish_2",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {"species": "oddish"},
+        "why": "A second shiny Oddish, into the free slot; any further one stays an Oddish."
+      },
+      {
+        "id": "oddish_2_to_gloom",
+        "kind": "game_action",
+        "action": "candy_level",
+        "args": {"target_slot": 6, "target_level": 23, "evolve": true, "expect_species": "gloom"},
+        "why": "A Gloom kept as one for the dex. By slot, as the first."
+      },
+      {
+        "id": "store_gloom",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {"species": ["gloom"]},
+        "why": "Back to the box."
+      },
+      {
+        "id": "withdraw_growlithe",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {"species": "growlithe"},
+        "why": "A shiny Growlithe, into the free slot; any further one stays a Growlithe."
+      },
+      {
+        "id": "growlithe_to_arcanine",
+        "kind": "game_action",
+        "action": "use_evolution_stone",
+        "args": {"item": "fire-stone", "species": "growlithe", "expect_species": "arcanine"},
+        "why": "The Fire Stone from 01-evolution-stones."
+      },
+      {
+        "id": "store_arcanine",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {"species": ["arcanine"]},
+        "why": "Back to the box, the party as it came."
+      },
+      {
+        "id": "out_of_center",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "celadon_center_outside"}},
+        "why": "Outdoors, where the next checkpoint starts."
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts outside Celadon's Pokemon Center, where 02-catcher-parasect ends, with five party members (one free slot: each shiny is withdrawn, evolved and stored before the next), a Leaf and a Fire Stone, Rare Candies, and a shiny Ekans, two shiny Oddish below Lv 23 and a shiny Growlithe in the box the PC opens on, holding nothing. The pre-flight does not read the box. Each evolution's summary is checked; the dex gains Arbok, Gloom, Vileplume and Arcanine.",
+    "postconditions": {
+      "items": [
+        {"item": "leaf-stone", "used": 1},
+        {"item": "fire-stone", "used": 1}
+      ]
+    }
+  }
+}
