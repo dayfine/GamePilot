@@ -42,6 +42,10 @@ type setup = {
           calibration its RNG actions use (Frlg_actions.Checkpoint_game.config);
           [None] on mGBA or a board no configured console has (refused up front
           when a checkpoint runs an RNG action: Run_command). *)
+  field_move_users : Frlg_actions.Field_move_memory.t;
+      (** The members found using a field move (Fly's), kept from one checkpoint
+          to the next ({!Frlg_actions.Checkpoint_game.config}); forgotten when a
+          run loads a state, goes back to the save or fails. *)
 }
 
 type checkpoint = {

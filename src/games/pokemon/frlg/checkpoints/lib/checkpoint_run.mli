@@ -35,6 +35,10 @@ type options = {
   console_id : string option;
       (** The console the run drives, whose Switch RNG calibration the RNG
           actions use ({!Frlg_actions.Checkpoint_game.config}). *)
+  field_move_users : Frlg_actions.Field_move_memory.t;
+      (** The members found using a field move, kept across a series'
+          checkpoints ({!Frlg_actions.Checkpoint_game.config}); forgotten when
+          the run loads its state. *)
   log : string -> unit;
 }
 

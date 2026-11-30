@@ -6,6 +6,7 @@ type context = {
   facing : unit -> Grid_geometry.Direction.t option;
   stocks : unit -> (Mart_plan.stocks, string) result;
   options : Run_options.t;
+  field_move_users : Field_move_memory.t;
 }
 
 let resolve ctx member =
@@ -139,7 +140,9 @@ let body ctx (request : R.t) () =
   | Surf -> Surf.surf ~log
   | Pc_deposit deposit ->
       let targets = deposited ctx deposit in
+      let emptied = Deposit_members.emptied_slots !(ctx.party) targets in
       Pc_deposit.deposit_targets ~log targets;
+      Field_move_memory.members_left ~log ctx.field_move_users emptied;
       ctx.party := after_deposit !(ctx.party) targets
   | Pc_withdraw picks ->
       let species = Pc_withdraw.withdraw_all ~log picks in

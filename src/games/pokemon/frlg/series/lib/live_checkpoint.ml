@@ -37,6 +37,10 @@ type setup = {
   console_id : string option;
       (** On the Switch, the configured console the series drives (its RNG
           calibration's key). *)
+  field_move_users : Frlg_actions.Field_move_memory.t;
+      (** The members found using a field move (Fly's), kept from one checkpoint
+          to the next ({!Frlg_actions.Checkpoint_game.config}); forgotten when a
+          run loads a state, goes back to the save or fails. *)
 }
 
 type checkpoint = {

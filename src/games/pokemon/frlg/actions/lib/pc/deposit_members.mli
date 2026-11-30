@@ -24,3 +24,10 @@ val resolve :
 
 val stored_slots : Pc_deposit_steps.target list -> int list
 (** The slots the targets name, as read before the deposit. *)
+
+val emptied_slots :
+  Party_roster.t -> Pc_deposit_steps.target list -> int list option
+(** The slots (from 1) a deposit empties, on the party as reckoned before it: a
+    member named by its slot, else the last of its species not stored already,
+    as the PC picks it ({!Party_roster.remove}). [None] when a species is not in
+    the party as reckoned (not read, or reckoned wrong). *)

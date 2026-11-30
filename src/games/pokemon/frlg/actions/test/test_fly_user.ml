@@ -23,7 +23,85 @@ let decode json () =
       Printf.sprintf "%s, slot %d, row %d" town.name slot menu_row
   | Error e -> e
 
+(* Fly_user_choice on fake game steps: what each step did, the log, and the
+   member remembered after. [flies] says which slots' Flies pass; a read
+   finds [found]. *)
+let fake_game_steps ~found ~flies calls : Fly_user_choice.game_steps =
+  let note s = calls := s :: !calls in
+  {
+    read_user =
+      (fun () ->
+        note "read";
+        Option.to_result found
+          ~none:
+            (Pokemon_engine.Failure.cause ~repeats:true "no_fly_user" "none"));
+    fly_with =
+      (fun (u : Fly_user.user) ->
+        note (Printf.sprintf "fly slot %d" u.slot);
+        if List.mem u.slot flies then Ok ()
+        else
+          Error
+            (Pokemon_engine.Failure.cause ~repeats:true "fly_unavailable"
+               "party still open"));
+    close_menus =
+      (fun () ->
+        note "close";
+        Ok ());
+  }
+
+let choose ?remembered ?planned ?found ~flies () =
+  let memory = Field_move_memory.create () in
+  Option.iter
+    (fun slot ->
+      Field_move_memory.remember memory Fly_user.fly { slot; menu_row = 2 })
+    remembered;
+  let calls = ref [] in
+  let outcome =
+    Fly_user_choice.fly
+      ~log:(fun l -> calls := l :: !calls)
+      memory
+      (fake_game_steps
+         ~found:(Option.map (fun slot -> { Fly_user.slot; menu_row = 2 }) found)
+         ~flies calls)
+      ~planned:
+        (Option.map (fun slot -> { Fly_user.slot; menu_row = 2 }) planned)
+  in
+  let kept =
+    Option.fold ~none:"none"
+      ~some:(fun (u : Fly_user.user) -> string_of_int u.slot)
+      (Field_move_memory.find memory Fly_user.fly)
+  in
+  Printf.sprintf "%s; %s; remembered %s"
+    (match outcome with Ok () -> "ok" | Error c -> c.code)
+    (String.concat " / " (List.rev !calls))
+    kept
+
 let () =
+  Table_test.run "fly_user_choice"
+    [
+      case "nothing remembered: read, fly, remember"
+        (choose ~found:4 ~flies:[ 4 ])
+        "ok; read / fly slot 4; remembered 4";
+      case "remembered: no read"
+        (choose ~remembered:4 ~found:4 ~flies:[ 4 ])
+        "ok; Fly: slot 4 (remembered). / fly slot 4; remembered 4";
+      case "a plan's slot: no read, nothing remembered"
+        (choose ~planned:2 ~flies:[ 2 ])
+        "ok; fly slot 2; remembered none";
+      case "the remembered member does not fly: forget, close, read once"
+        (choose ~remembered:3 ~found:4 ~flies:[ 4 ])
+        "ok; Fly: slot 3 (remembered). / fly slot 3 / Field moves: forgot fly \
+         slot 3 (slot 3 did not fly: fly_unavailable). / Fly: reading the \
+         party again. / close / read / fly slot 4; remembered 4";
+      case "the read member does not fly either: the failure, no more reads"
+        (choose ~remembered:3 ~found:4 ~flies:[])
+        "fly_unavailable; Fly: slot 3 (remembered). / fly slot 3 / Field \
+         moves: forgot fly slot 3 (slot 3 did not fly: fly_unavailable). / \
+         Fly: reading the party again. / close / read / fly slot 4; remembered \
+         4";
+      case "nobody knows Fly: nothing remembered" (choose ~flies:[])
+        "no_fly_user; read; remembered none";
+    ];
   Table_test.run "fly_user"
     [
       case "Fly the only field move: the row after SUMMARY"

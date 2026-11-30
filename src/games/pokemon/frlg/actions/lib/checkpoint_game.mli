@@ -67,6 +67,12 @@ type config = Checkpoint_state.config = {
           ({!Frlg_rng.Switch_rng_calibration}) the RNG actions load and update;
           [None] on mGBA, where an RNG action on the ["switch"] frame model
           fails as [no_console]. *)
+  field_move_users : Field_move_memory.t;
+      (** The members found using a field move (Fly's), kept across the run's
+          events and a series' checkpoints: the run saves, updates or forgets
+          them after each event that may move a member or change its moves
+          ({!Field_move_memory.after_action}, a battle, a deposit) and forgets
+          them on reload. *)
   log : string -> unit;
 }
 
