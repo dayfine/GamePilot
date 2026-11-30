@@ -13,7 +13,8 @@
   test_rng_calibration
   test_provisional_state
   test_blink_recovery
-  test_blink_reanchor)
+  test_blink_reanchor
+  test_static_miss_search)
  (modules
   fixture_lines
   test_xorshift128
@@ -29,7 +30,8 @@
   test_rng_calibration
   test_provisional_state
   test_blink_recovery
-  test_blink_reanchor)
+  test_blink_reanchor
+  test_static_miss_search)
  (deps
   (glob_files fixtures/*.txt))
  (libraries gamepilot.table_test gamepilot.bdsp_rng))
