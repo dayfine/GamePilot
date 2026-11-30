@@ -52,7 +52,7 @@ val script : Frlg_battle.Battle_script.t
     {!Frlg_battle.Battle.Switch_offer}. *)
 
 val damage_script :
-  Pokemon_attack_choice.Attack_choice.plan -> Frlg_battle.Battle_script.t
+  Frlg_battle.Attack_choice.plan -> Frlg_battle.Battle_script.t
 (** As {!script}, but the lead attacks only with its damaging moves, strongest
     first, and once none is left with PP (or it has none) the plan's backups
     come in, in turn, each with its own ({!Frlg_battle.Battle_script.backup}).

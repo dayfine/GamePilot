@@ -1,5 +1,5 @@
-module Choice = Pokemon_attack_choice.Attack_choice
-module Powers = Pokemon_attack_choice.Move_powers
+module Choice = Frlg_battle.Attack_choice
+module Powers = Frlg_battle.Move_powers
 module Failure = Pokemon_engine.Failure
 
 let move_powers_file = "src/games/pokemon/frlg/assets/move_powers.txt"

@@ -7,7 +7,8 @@
     GamePilot's own: the fork's FireRed farmers
     (Programs/Farming/PokemonFRLG_EliteFourFarmer.cpp) name a move per opposing
     species in the program, and its other trainer battles use the lead's first
-    move. *)
+    move. Game-agnostic but kept with FireRed, its one user: it moves to
+    [src/pokemon] once a second game uses it. *)
 
 val damaging : Move_powers.move -> bool
 (** A move that takes the foe's HP down whatever the foe does: power above 0,
@@ -29,7 +30,7 @@ type member = {
 (** A party member and what it knows. *)
 
 type attacker = {
-  member : int;  (** The party slot, from 1. *)
+  slot : int;  (** The party slot, from 1. *)
   move_slots : int list;
       (** Its damaging moves' slots (from 0), the strongest first, then by slot.
       *)

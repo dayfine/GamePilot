@@ -17,16 +17,13 @@ let script =
     (Attack { slots = lead_moves; target = Default; backups = [] })
 
 (* A party slot from 1 as the party list in battle shows it at the start. *)
-let battle_slot member = member - 1
+let battle_slot slot = slot - 1
 
-let damage_script (plan : Pokemon_attack_choice.Attack_choice.plan) =
+let damage_script (plan : Frlg_battle.Attack_choice.plan) =
   let backups =
     List.map
-      (fun (a : Pokemon_attack_choice.Attack_choice.attacker) ->
-        {
-          B.Battle_script.slot = battle_slot a.member;
-          move_slots = a.move_slots;
-        })
+      (fun (a : Frlg_battle.Attack_choice.attacker) ->
+        { B.Battle_script.slot = battle_slot a.slot; move_slots = a.move_slots })
       plan.backups
   in
   B.Battle_script.make ~use_next:false

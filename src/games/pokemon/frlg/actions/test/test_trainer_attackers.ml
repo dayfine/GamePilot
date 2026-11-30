@@ -8,7 +8,7 @@
 open OUnit2
 open Matchers
 open Frlg_actions
-module Choice = Pokemon_attack_choice.Attack_choice
+module Choice = Frlg_battle.Attack_choice
 module Failure = Pokemon_engine.Failure
 
 let member ?moves slot species : Room_policy.member =

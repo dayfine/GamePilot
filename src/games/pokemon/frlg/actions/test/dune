@@ -167,7 +167,6 @@
   ounit2
   matchers
   gamepilot.pokemon_engine
-  gamepilot.pokemon_attack_choice
   gamepilot.room_policy
   gamepilot.frlg_battle
   gamepilot.frlg_actions)

@@ -15,7 +15,7 @@ let damaging (m : Move_powers.move) =
   m.power > 0 && not (List.mem m.effect_name never_chosen)
 
 type member = { slot : int; moves : string list }
-type attacker = { member : int; move_slots : int list }
+type attacker = { slot : int; move_slots : int list }
 type plan = { lead : int list; backups : attacker list }
 
 (* (power, move slot) of each damaging move. *)
@@ -37,8 +37,7 @@ let attacker table (m : member) =
   match strongest_first (damaging_moves table m.moves) with
   | [] -> None
   | moves ->
-      Some
-        (best_power moves, { member = m.slot; move_slots = List.map snd moves })
+      Some (best_power moves, { slot = m.slot; move_slots = List.map snd moves })
 
 let describe_member (m : member) =
   Printf.sprintf "slot %d: %s" m.slot

@@ -5,7 +5,7 @@
 
 open OUnit2
 open Matchers
-open Pokemon_attack_choice
+open Frlg_battle
 
 let table_text =
   {|# <slug> <power> <effect>
@@ -35,12 +35,12 @@ let table =
 let member slot moves = { Attack_choice.slot; moves }
 let ints = [%show: int list]
 
-let is_attacker ~member ~move_slots =
+let is_attacker ~slot ~move_slots =
   all_of
     [
       field
-        (fun (a : Attack_choice.attacker) -> a.member)
-        (equal_to ~msg:"backup's party slot" ~printer:string_of_int member);
+        (fun (a : Attack_choice.attacker) -> a.slot)
+        (equal_to ~msg:"backup's party slot" ~printer:string_of_int slot);
       field
         (fun (a : Attack_choice.attacker) -> a.move_slots)
         (equal_to ~msg:"backup's move slots" ~printer:ints move_slots);
@@ -71,8 +71,8 @@ let test_status_lead_switches _ =
     (has_plan ~lead:[]
        ~backups:
          [
-           is_attacker ~member:3 ~move_slots:[ 3; 2; 1; 0 ];
-           is_attacker ~member:2 ~move_slots:[ 1 ];
+           is_attacker ~slot:3 ~move_slots:[ 3; 2; 1; 0 ];
+           is_attacker ~slot:2 ~move_slots:[ 1 ];
          ])
 
 let test_one_damaging_move _ =

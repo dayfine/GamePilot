@@ -17,7 +17,6 @@
   gamepilot.grid_planning
   gamepilot.pokemon_engine
   gamepilot.pokemon_catch
-  gamepilot.pokemon_attack_choice
   gamepilot.room_policy
   gamepilot.frlg_readers
   gamepilot.frlg_menu_cursor
