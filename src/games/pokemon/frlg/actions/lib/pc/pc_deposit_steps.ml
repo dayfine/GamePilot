@@ -245,8 +245,8 @@ let press_to_string = function
   | Down -> "DOWN"
   | Left -> "LEFT"
   | Right -> "RIGHT"
-  | Box_left -> "L"
-  | Box_right -> "R"
+  | Box_left -> "BOX LEFT"
+  | Box_right -> "BOX RIGHT"
   | Wait -> "wait"
   | Done -> "done"
   | Fail why -> "fail: " ^ why

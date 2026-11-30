@@ -81,9 +81,10 @@ let button_cooldown_ms = 640
 let dpad_cooldown_ms = 320
 let wait_ms = 500
 
-(* L or R on a box screen: the fork's box change (PokemonFRLG_BoxOrganization.cpp:
-   each box over is one press held 80 ms, then 600 ms for the box to
-   scroll). *)
+(* LEFT or RIGHT on the box title, timed as the fork's box change
+   (PokemonFRLG_BoxOrganization.cpp: each box over is one press held 80 ms,
+   then 600 ms for the box to scroll). The fork presses L or R, which scroll
+   only in Button Mode LR (Pc_withdraw_steps). *)
 let box_turn_hold_ms = 80
 let box_turn_cooldown_ms = 600
 
@@ -102,8 +103,8 @@ let press (p : Steps.press) =
     | Down -> [ dpad Wire.Down ]
     | Left -> [ dpad Wire.Left ]
     | Right -> [ dpad Wire.Right ]
-    | Box_left -> [ box_turn Wire.L ]
-    | Box_right -> [ box_turn Wire.R ]
+    | Box_left -> [ box_turn Wire.Left ]
+    | Box_right -> [ box_turn Wire.Right ]
     | Wait | Done | Fail _ -> [ Wire.Wait { wait_ms } ]
   in
   ignore (Effects.submit commands : Wire.batch_done)
