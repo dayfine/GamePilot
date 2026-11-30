@@ -24,22 +24,6 @@ type outcome =
 
 let empty_summary = { turns = 0; balls_thrown = 0; switches = 0; heals = 0 }
 
-let is_wall_heal (policy : Catch_state.policy) (state : Catch_state.t) slot =
-  match policy.wall with
-  | Some w -> state.active_slot = w.slot && w.heal_move_slot = Some slot
-  | None -> false
-
-let is_setup_move (policy : Catch_state.policy) (state : Catch_state.t) slot =
-  match policy.setup with
-  | Some su -> state.active_slot = su.slot && su.move_slot = slot
-  | None -> false
-
-let uses_setter (setter : Catch_state.role_config option)
-    (state : Catch_state.t) slot =
-  match setter with
-  | Some ss -> state.active_slot = ss.slot && ss.move_slot = slot
-  | None -> false
-
 (* Which status move, if any, the last action-menu command used: the next
    action menu tells whether it left the foe statused. *)
 type status_turn = No_status_turn | Main_status_turn | Fallback_status_turn
@@ -96,21 +80,23 @@ let record_command policy state c = function
         { (bump_turn c.summary) with heals = c.summary.heals + 1 }
       in
       { c with summary; medicines_used = count_use name c.medicines_used }
-  | Use_move slot when is_wall_heal policy state slot ->
+  | Use_move slot when Role_moves.wall_heal policy state slot ->
       let summary =
         { (bump_turn c.summary) with heals = c.summary.heals + 1 }
       in
       { c with summary; wall_move_heals = c.wall_move_heals + 1 }
-  | Use_move slot when is_setup_move policy state slot ->
+  | Use_move slot when Role_moves.setup policy state slot ->
       { c with summary = bump_turn c.summary; setup_uses = c.setup_uses + 1 }
-  | Use_move slot when uses_setter policy.status_setter state slot ->
+  | Use_move slot when Role_moves.status_setter policy.status_setter state slot
+    ->
       {
         c with
         summary = bump_turn c.summary;
         status_uses = c.status_uses + 1;
         last_status_turn = Main_status_turn;
       }
-  | Use_move slot when uses_setter policy.fallback_status_setter state slot ->
+  | Use_move slot
+    when Role_moves.status_setter policy.fallback_status_setter state slot ->
       {
         c with
         summary = bump_turn c.summary;

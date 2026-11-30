@@ -137,7 +137,7 @@ let status_or_pause policy state =
 let setup_for policy state (su : setup_config) =
   if
     state.balls_thrown > 0
-    || (Catch_phase.of_state policy state).hp = Low
+    || (Foe_condition.of_state policy state).hp = Low
     || state.setup_uses_done >= su.uses
     || is_fainted state su.slot
   then None
@@ -184,7 +184,7 @@ let swiper_lost_command policy state =
   match (policy.false_swiper, state.foe_hp_ratio) with
   | Some fs, Some ratio
     when is_fainted state fs.slot
-         && ratio > Catch_phase.hp_threshold policy state
+         && ratio > Foe_condition.hp_threshold policy state
          && not (foe_statused state && ratio <= foe_red_zone) ->
       Some (Pause_for_user "foe above HP target and false swiper fainted")
   | _ -> None
@@ -202,7 +202,7 @@ let chip_command policy state =
   match state.foe_hp_ratio with
   | None -> None
   | Some ratio ->
-      if ratio <= Catch_phase.hp_threshold policy state then None
+      if ratio <= Foe_condition.hp_threshold policy state then None
       else Option.bind policy.false_swiper (chip_for_swiper policy state)
 
 let status_command policy state =
@@ -251,10 +251,10 @@ let steps =
 (* The first step whose command the foe's HP and status allow; a ball when
    none has one. *)
 let decide policy state =
-  let phase = Catch_phase.of_state policy state in
+  let condition = Foe_condition.of_state policy state in
   let allowed step =
     match step policy state with
-    | Some cmd when Catch_phase.allows policy state phase cmd -> Some cmd
+    | Some cmd when Foe_condition.allows policy state condition cmd -> Some cmd
     | Some _ | None -> None
   in
   match List.find_map allowed steps with

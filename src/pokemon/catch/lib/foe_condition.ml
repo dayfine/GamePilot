@@ -27,43 +27,12 @@ let status_of state =
 let of_state policy state =
   { hp = hp_of policy state; status = status_of state }
 
-let uses slot move state m = slot = state.active_slot && move = m
-
-let is_wall_heal policy state m =
-  match policy.wall with
-  | Some w -> (
-      match w.heal_move_slot with
-      | Some heal -> uses w.slot heal state m
-      | None -> false)
-  | None -> false
-
-let is_status_move policy state m =
-  List.exists
-    (function
-      | Some (r : role_config) -> uses r.slot r.move_slot state m
-      | None -> false)
-    [ policy.status_setter; policy.fallback_status_setter ]
-
-let is_chip_move policy state m =
-  (match policy.false_swiper with
-  | Some fs -> uses fs.slot fs.move_slot state m
-  | None -> false)
-  ||
-  match policy.heavy_chipper with
-  | Some hc -> uses hc.slot hc.move_slot state m
-  | None -> false
-
-let is_setup_move policy state m =
-  match policy.setup with
-  | Some su -> uses su.slot su.move_slot state m
-  | None -> false
-
 (* A move the policy has no role for is never allowed. *)
 let allows_move policy state t m =
-  is_wall_heal policy state m
-  || (t.status = No_status && is_status_move policy state m)
+  Role_moves.wall_heal policy state m
+  || (t.status = No_status && Role_moves.status policy state m)
   || t.hp = High
-     && (is_chip_move policy state m || is_setup_move policy state m)
+     && (Role_moves.chip policy state m || Role_moves.setup policy state m)
 
 let allows policy state t = function
   | Pause_for_user _ | Throw_ball _ | Heal_active | Use_medicine _ | Switch_to _

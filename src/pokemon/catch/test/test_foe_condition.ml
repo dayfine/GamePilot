@@ -1,4 +1,4 @@
-(* Unit tests for Catch_phase, the medicine heals and Catch_policy.decide
+(* Unit tests for Foe_condition, the medicine heals and Catch_policy.decide
    under them: battle reads and the foe HP / status each gives, every kind of
    command in each of the four cells, a sweep of low-HP reads in which no
    command deals damage, and the status-first opening. *)
@@ -7,7 +7,7 @@ open OUnit2
 open Pokemon_catch
 open Catch_state
 
-let show_phase = Catch_phase.describe
+let show_phase = Foe_condition.describe
 let show_command = describe_command
 
 (* Console A's party (2026-11-29): Electrode (1) paralyses with Thunder Wave
@@ -59,10 +59,10 @@ let read ?(active_slot = 2) ?(active_hp = 1.0) ?(balls = 0) ?(fainted = [])
     fainted;
   }
 
-let high_none = { Catch_phase.hp = High; status = No_status }
-let high_statused = { Catch_phase.hp = High; status = Statused }
-let low_none = { Catch_phase.hp = Low; status = No_status }
-let low_statused = { Catch_phase.hp = Low; status = Statused }
+let high_none = { Foe_condition.hp = High; status = No_status }
+let high_statused = { Foe_condition.hp = High; status = Statused }
+let low_none = { Foe_condition.hp = Low; status = No_status }
+let low_statused = { Foe_condition.hp = Low; status = Statused }
 
 let phase_rows =
   [
@@ -108,7 +108,7 @@ let test_phase_table _ =
   List.iter
     (fun (msg, policy, state, expected) ->
       assert_equal ~msg ~printer:show_phase expected
-        (Catch_phase.of_state policy state))
+        (Foe_condition.of_state policy state))
     phase_rows
 
 (* Every kind of command in each of the four cells, for the Latios party:
@@ -138,7 +138,8 @@ let test_allowed_moves _ =
           assert_equal
             ~msg:(name ^ " with " ^ show_phase cell)
             ~printer:string_of_bool want
-            (Catch_phase.allows latios_policy { base with active_slot } cell cmd))
+            (Foe_condition.allows latios_policy { base with active_slot } cell
+               cmd))
         [ high_none; high_statused; low_none; low_statused ]
         expected)
     allowed_rows
@@ -171,14 +172,14 @@ let damaging (policy : policy) (state : t) m =
 let test_low_hp_never_attacks _ =
   let checked = ref 0 in
   let check policy state =
-    let phase = Catch_phase.of_state policy state in
+    let phase = Foe_condition.of_state policy state in
     if phase.hp = Low then (
       incr checked;
       match Catch_policy.decide policy state with
       | Use_move m
         when damaging policy state m
              || phase.status = Statused
-                && not (Catch_phase.allows policy state phase (Use_move m)) ->
+                && not (Foe_condition.allows policy state phase (Use_move m)) ->
           assert_failure
             (Printf.sprintf "move %d from slot %d with %s" m state.active_slot
                (show_phase phase))
@@ -339,7 +340,7 @@ let test_restart_with_fainted _ =
 
 let () =
   run_test_tt_main
-    ("catch_phase"
+    ("foe_condition"
     >::: [
            "phase_table" >:: test_phase_table;
            "allowed_moves" >:: test_allowed_moves;
