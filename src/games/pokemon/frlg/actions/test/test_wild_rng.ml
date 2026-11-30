@@ -1132,7 +1132,11 @@ let kept_frames ?(folder = true) body () =
     if folder then Effects.with_run_folder "run" (body ~log) else body ~log ()
   in
   let saved = with_saves run in
-  String.concat "; " (saved @ List.rev !logs)
+  (* Paths as on Unix, so the expectations hold on Windows too. *)
+  let unix_path line =
+    String.concat "/" (String.split_on_char Filename.dir_sep.[0] line)
+  in
+  String.concat "; " (List.map unix_path (saved @ List.rev !logs))
 
 let intro verdict ~log () =
   ignore
