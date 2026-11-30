@@ -22,9 +22,15 @@ let items = Item_names.load (required Data_files.item_names_eng)
 let tm_moves =
   Tm_moves.names (Tm_moves.load (required Data_files.tm_hm_moves_eng))
 
-let moves =
-  List.map snd
-    (Move_names.load (required (Data_files.move_names ~language:"eng")))
+let move_names =
+  Move_names.load (required (Data_files.move_names ~language:"eng"))
+
+let moves = List.map snd move_names
+
+(* A member's menu: its field moves in blue, and its plain rows. *)
+let member_menu_names =
+  List.filter_map (Move_names.name move_names) Member_menu_lines.field_moves
+  @ [ "SUMMARY"; "SWITCH"; "ITEM"; "MAIL"; "CANCEL" ]
 
 let rows n line = List.init n line
 
@@ -129,6 +135,11 @@ let screens =
       cells ~rows:Text_lines.pokedex_list_rows ~cells:3
         Text_lines.pokedex_list_number_digit,
       Number_reading.digits,
+      dark );
+    ( "member_menu",
+      glyphs,
+      rows Member_menu_lines.max_rows Member_menu_lines.row,
+      member_menu_names,
       dark );
     ( "naming_entry",
       glyphs,
