@@ -32,7 +32,8 @@ let apply_options options (plan : plan) =
 
 let script ~move_slot ~backup_slot =
   Frlg_battle.Battle_script.make
-    (Attack { slots = [ move_slot; backup_slot ]; target = Default })
+    (Attack
+       { slots = [ move_slot; backup_slot ]; target = Default; backups = [] })
 
 let max_battles = 64
 

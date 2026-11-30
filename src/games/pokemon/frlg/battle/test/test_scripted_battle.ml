@@ -91,7 +91,7 @@ let double_battle_cases =
     case "double battle: setup, then Surf hits both foes"
       (fake (menus 6 @ [ Battle_over ]))
       (Battle_script.make ~opening:double_opening
-         (Attack { slots = [ 0 ]; target = Default }))
+         (Attack { slots = [ 0 ]; target = Default; backups = [] }))
       "move 0 ally knock-off; switch 2; switch 3; move 1 default recycle; move \
        0 default; move 0 default => over (6 menus, 0 send-ins, 0 refused, 0 \
        prompts)";
@@ -99,7 +99,7 @@ let double_battle_cases =
       (fake (menus 5 @ [ Switch_in; Action_menu; Battle_over ]))
       (Battle_script.make ~opening:double_opening
          ~send_ins:[ { slot = 3; then_ = None } ]
-         (Attack { slots = [ 2 ]; target = Foe_left }))
+         (Attack { slots = [ 2 ]; target = Foe_left; backups = [] }))
       "move 0 ally knock-off; switch 2; switch 3; move 1 default recycle; move \
        2 foe left; send 3; move 2 foe left => over (6 menus, 1 send-ins, 0 \
        refused, 0 prompts)";
@@ -128,7 +128,7 @@ let switch_grind =
   Battle_script.make ~opening:[ Switch 1 ]
     ~send_ins:[ { slot = 1; then_ = None } ]
     ~switch_refused:Flee ~level_up:recycle_policy
-    (Attack { slots = [ 0; 1 ]; target = Default })
+    (Attack { slots = [ 0; 1 ]; target = Default; backups = [] })
 
 let stats = Level_up.Stats None
 let evolving = Level_up.Evolving None
@@ -196,13 +196,13 @@ let switch_grind_cases =
 let faint_and_flee =
   Battle_script.make
     ~send_ins:[ { slot = 1; then_ = Some Flee } ]
-    (Attack { slots = [ 0 ]; target = Default })
+    (Attack { slots = [ 0 ]; target = Default; backups = [] })
 
 let evolve_script =
   Battle_script.make
     ~level_up:
       (Level_up_policy.for_everyone { rules = []; evolve = true; keep = [] })
-    (Attack { slots = [ 0 ]; target = Default })
+    (Attack { slots = [ 0 ]; target = Default; backups = [] })
 
 let other_cases =
   [
@@ -222,7 +222,7 @@ let other_cases =
     case "a trainer's switch offer: NO, whatever the script's use next"
       (fake [ Action_menu; Switch_offer; Action_menu; Battle_over ])
       (Battle_script.make ~use_next:true
-         (Attack { slots = [ 0 ]; target = Default }))
+         (Attack { slots = [ 0 ]; target = Default; backups = [] }))
       "move 0 default; next no; move 0 default => over (2 menus, 0 send-ins, 0 \
        refused, 1 prompts)";
     case "move learn: the moves kept when the script declines all"
@@ -264,6 +264,45 @@ let other_cases =
        refused, 0 prompts)";
   ]
 
+(* A trainer battle's damage script: the lead's attack slots, then backups
+   switched in with their own (Trainer_battles.damage_script). *)
+let with_backups slots =
+  Battle_script.make
+    (Attack
+       {
+         slots;
+         target = Default;
+         backups =
+           [
+             { slot = 2; move_slots = [ 3; 2 ] };
+             { slot = 4; move_slots = [ 0 ] };
+           ];
+       })
+
+let backup_cases =
+  [
+    case "backups: a lead with no attack switches the first backup in"
+      (fake (menus 2 @ [ Battle_over ]))
+      (with_backups [])
+      "switch 2; move 3 default => over (2 menus, 0 send-ins, 0 refused, 0 \
+       prompts)";
+    case "backups: the lead's attack out of PP, the backup comes in"
+      (fake ~moves:[ Refused ] (menus 3 @ [ Battle_over ]))
+      (with_backups [ 0 ])
+      "move 0 default; switch 2; move 3 default => over (3 menus, 0 send-ins, \
+       1 refused, 0 prompts)";
+    case "backups: the backup's slots rotate from its own first"
+      (fake ~moves:[ Chosen; Refused ] (menus 4 @ [ Battle_over ]))
+      (with_backups [])
+      "switch 2; move 3 default; move 3 default; move 2 default => over (4 \
+       menus, 0 send-ins, 1 refused, 0 prompts)";
+    case "backups: a refused switch passes to the next; none left fails"
+      (fake ~switch_ok:false (menus 1))
+      (with_backups [])
+      "switch 2; switch 4 => failed: every attack slot was refused (1 menus, 0 \
+       send-ins, 0 refused, 0 prompts, 2 switch refused)";
+  ]
+
 let () =
   Table_test.run "scripted battle"
-    (double_battle_cases @ switch_grind_cases @ other_cases)
+    (double_battle_cases @ switch_grind_cases @ other_cases @ backup_cases)
