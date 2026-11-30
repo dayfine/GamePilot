@@ -6,8 +6,10 @@ Store (each only when the bag holds none), stores the old Parasect and levels th
 Lv 50 at the party's lead, then evolves the boxed shiny Ekans, Oddish and Growlithe at Celadon's
 PC, one at a time in the slot the old Parasect left, into Arbok, Gloom, Vileplume and Arcanine.
 
-Last, it takes 60 Rare Candies from the PC's item storage for the catches and evolutions to come,
-unless the bag holds 60 already.
+Then it takes 60 Rare Candies from the PC's item storage for the catches and evolutions to come,
+unless the bag holds 60 already. Last, `05-moon-stone-wigglytuff` evolves one of the two boxed
+shiny Jigglypuff into Wigglytuff with a Moon Stone (Wigglytuff is not wild in FireRed); it starts
+from anywhere outdoors and needs one free party slot.
 
 <!-- generated:backends -->
 Runs on: the Switch (in its GBA app).
@@ -32,8 +34,11 @@ The pre-flight does not check the last three items (see Known limits).
 <!-- generated:needs -->
 - parasect in the party (pc_deposit)
 - parasect holds no Mail (pc_deposit)
+- a member knows fly (fly)
+- the thunder badge (fly)
 - money at least ¥6300 (all the purchases)
 - rare-candy at least x4 (candy_level)
+- moon-stone at least x1 (use_evolution_stone)
 - at the start, CeladonCity
 <!-- /generated -->
 
@@ -42,8 +47,8 @@ The pre-flight does not check the last three items (see Known limits).
 <!-- generated:commands -->
 ```sh
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_evolutions --from 01-evolution-stones --to 04-pc-rare-candies --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_evolutions --from 01-evolution-stones --to 04-pc-rare-candies
+sh run/run_checkpoints_on_switch.sh frlg.dex_evolutions --from 01-evolution-stones --to 05-moon-stone-wigglytuff --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_evolutions --from 01-evolution-stones --to 05-moon-stone-wigglytuff
 ```
 <!-- /generated -->
 
@@ -56,8 +61,9 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_evolutions --from 01-evolution-ston
 | 02-catcher-parasect | From outside Celadon's Center: the old Parasect stored, the Spore Parasect leading the party, levelled to Lv 50 with Rare Candies, keeping Spore and Stun Spore |
 | 03-evolve-exclusives | From outside Celadon's Center: the boxed shiny Ekans, Oddish and Growlithe evolved one at a time at Celadon's PC into Arbok, Gloom, Vileplume and Arcanine, and stored again |
 | 04-pc-rare-candies | From outside Celadon's Center: 60 Rare Candies from the PC's item storage to the bag, outside again |
+| 05-moon-stone-wigglytuff | From anywhere outdoors: one boxed shiny Jigglypuff evolved into Wigglytuff with a Moon Stone at Celadon's PC, and stored again |
 
-<!-- plans: 7b734c4b0629 -->
+<!-- plans: b5ebe93fc65b -->
 <!-- /generated -->
 
 ## When it stops
@@ -69,6 +75,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_evolutions --from 01-evolution-ston
 | 02-catcher-parasect | parasect in the party (pc_deposit); parasect holds no Mail (pc_deposit); fire-stone at least x1 (promised before); leaf-stone at least x1 (promised before); water-stone at least x1 (promised before); rare-candy at least x1 (candy_level); at the start, CeladonCity |
 | 03-evolve-exclusives | party includes parasect in slot 1; leaf-stone at least x1 (use_evolution_stone); rare-candy at least x3 (candy_level); fire-stone at least x1 (use_evolution_stone); at the start, CeladonCity |
 | 04-pc-rare-candies | at the start, CeladonCity |
+| 05-moon-stone-wigglytuff | a member knows fly (fly); the thunder badge (fly); rare-candy at least x60 (promised before); moon-stone at least x1 (use_evolution_stone); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## Known limits

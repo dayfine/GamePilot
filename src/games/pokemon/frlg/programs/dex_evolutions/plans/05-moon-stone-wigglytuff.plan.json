@@ -1,0 +1,60 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "05-moon-stone-wigglytuff",
+    "title": "From anywhere outdoors: one boxed shiny Jigglypuff evolved into Wigglytuff with a Moon Stone at Celadon's PC, and stored again",
+    "start": {"anywhere": "outdoors"},
+    "events": [
+      {
+        "id": "fly_celadon",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {"town": "CeladonCity"},
+        "declared_after": {"place": "celadon_center_outside"},
+        "why": "Fly to Celadon City."
+      },
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "celadon_center_pc"}},
+        "why": "Below the Center's PC, whose box holds the shinies."
+      },
+      {
+        "id": "withdraw_jigglypuff",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {"species": "jigglypuff"},
+        "why": "One of the two shiny Jigglypuff from 23-switch-jigglypuff, into the party's free slot; the other stays one for the dex."
+      },
+      {
+        "id": "jigglypuff_to_wigglytuff",
+        "kind": "game_action",
+        "action": "use_evolution_stone",
+        "args": {"item": "moon-stone", "species": "jigglypuff", "expect_species": "wigglytuff"},
+        "why": "Wigglytuff is not wild in FireRed: a Moon Stone (the bag holds three)."
+      },
+      {
+        "id": "store_wigglytuff",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {"species": ["wigglytuff"]},
+        "why": "Back to the box, the party as it came."
+      },
+      {
+        "id": "out_of_center",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "celadon_center_outside"}},
+        "why": "Outdoors, where the next checkpoint starts."
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Needs a free party slot, a Moon Stone, and two shiny Jigglypuff in the box the PC opens on (one stays a Jigglypuff for the dex). The summary after the stone is checked; the dex gains Wigglytuff.",
+    "postconditions": {"items": [{"item": "moon-stone", "used": 1}]}
+  }
+}
