@@ -55,3 +55,28 @@ let resolve members identities =
 
 let stored_slots targets =
   List.filter_map (fun (t : Pc_deposit_steps.target) -> t.slot) targets
+
+(* The last member of the species still in [left]: its slot, and [left]
+   without it. *)
+let take_last species left =
+  List.find_opt (fun (_, s) -> s = species) (List.rev left)
+  |> Option.map (fun (slot, _) -> (slot, List.remove_assoc slot left))
+
+let emptied_slots party targets =
+  let named = stored_slots targets in
+  let left =
+    List.filteri
+      (fun i _ -> not (List.mem (i + 1) named))
+      (List.mapi (fun i s -> (i + 1, s)) (Party_roster.to_list party))
+  in
+  let take acc (t : Pc_deposit_steps.target) =
+    match (acc, t.slot) with
+    | None, _ | Some _, Some _ -> acc
+    | Some (left, slots), None ->
+        Option.map
+          (fun (slot, left) -> (left, slot :: slots))
+          (take_last t.species left)
+  in
+  Option.map
+    (fun (_, slots) -> List.sort compare slots)
+    (List.fold_left take (Some (left, named)) targets)

@@ -19,6 +19,10 @@ val default_status_tries : int
 (** Default [status_tries] (2): one miss is luck, two in a row usually mean the
     move cannot affect the foe. *)
 
+val default_heal_reserve : int
+(** Default [heal_reserve] (2): heals wait in the ball phase until two party
+    members are left standing. *)
+
 type t = {
   turn : int;  (** Number of action menus answered so far in this battle. *)
   active_slot : int;  (** 1-based party slot currently on the field. *)
@@ -185,6 +189,17 @@ type policy = {
           Max Potion): once the active member is at half HP or below, the first
           one [medicines_left] still holds heals it, before any switch or the
           wall's heal move. [[]] keeps the move and {!Heal_active}. *)
+  heal_reserve : int option;
+      (** Once the foe is ready for balls (its HP at or below the policy's
+          threshold, and statused while a status move is still in use), no heal
+          at all (medicine, the wall's heal move, {!Heal_active}, or a switch to
+          the wall to survive) while more party members can still fight than
+          this reserve: a faint only brings the next one in, which costs no
+          turn, where a heal costs a ball. The members are the active slot and
+          [send_in_order], less [fainted]. Before that point heals run as usual,
+          so the status user and the False Swiper live to do their jobs.
+          [Some 0] never heals once balls are due; [None] heals as before at
+          every point. *)
 }
 (** Complete catching strategy for a target encounter. *)
 

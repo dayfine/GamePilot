@@ -11,7 +11,10 @@
       spike nudges the next attempt by [1 / N] instead of jumping 100%.
     - Extreme outliers ([abs seed_delta_frames > max_seed_delta_frames] or
       [abs advance_delta > max_advance_delta]) are rejected so a Summary OCR
-      misread cannot poison the rolling window.
+      misread cannot poison the rolling window, but only once the window holds a
+      sample: the fork rejects none, and a fresh run's first miss may rightly be
+      large (console B's first Dratini miss, 2026-11-30, was +108 advances), so
+      rejecting it would stall the run on stale offsets.
     - [ingame_offset] is averaged as a single combined advance offset, rounded
       to a whole advance (it is persisted as one); the fork's CSF offset is
       ported as {!estimate}[.csf_offset] (its half-frame bump after a miss by
@@ -54,7 +57,8 @@ type outcome =
           rolling window and [estimate] gives the new rounded means. *)
   | Rejected_outlier of { seed_delta_frames : int; advance_delta : int }
       (** Observation exceeded {!max_seed_delta_frames} or {!max_advance_delta}
-          and was ignored without modifying the window. *)
+          with samples already in the window, and was ignored without modifying
+          it. *)
 
 val max_history_length : int
 (** Default rolling window cap ([10]). *)
@@ -116,11 +120,12 @@ val record :
   seed_delta_frames:int ->
   advance_delta:int ->
   outcome
-(** Validates the miss deltas against the outlier bounds, adds the implied ideal
-    offsets to the rolling window (dropping the oldest sample once the window
-    exceeds [max_history]), and returns the new {!estimate}: the rounded means,
-    except that a miss on the target advance ([advance_delta = 0]) keeps
-    [used_ingame_offset], and the CSF as {!next_csf} bumps it. *)
+(** Validates the miss deltas against the outlier bounds (any miss is accepted
+    into an empty window), adds the implied ideal offsets to the rolling window
+    (dropping the oldest sample once the window exceeds [max_history]), and
+    returns the new {!estimate}: the rounded means, except that a miss on the
+    target advance ([advance_delta = 0]) keeps [used_ingame_offset], and the CSF
+    as {!next_csf} bumps it. *)
 
 val next_csf : used_csf_offset:float -> advance_delta:int -> float
 (** The fork's CSF bump: a miss by one advance moves [used_csf_offset] half a

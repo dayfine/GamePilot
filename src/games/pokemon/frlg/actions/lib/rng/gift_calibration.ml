@@ -1,0 +1,44 @@
+module RC = Frlg_rng.Rolling_calibrator
+
+type t = {
+  calibrator : RC.t;
+  boot_offset_ms : int;
+  ingame_offset : int;
+  csf_offset : float;
+}
+
+let parity_csf ~frame_model ~ingame_offset =
+  match Wild_rng_plan.find_frame_model frame_model with
+  | Some m -> Wild_rng_plan.parity_csf_offset ~ingame_offset m
+  | None -> 0.0
+
+let start ?saved_csf_offset ~frame_model ~boot_offset_ms ~ingame_offset () =
+  let csf_offset =
+    match saved_csf_offset with
+    | Some csf -> csf
+    | None -> parity_csf ~frame_model ~ingame_offset
+  in
+  { calibrator = RC.empty; boot_offset_ms; ingame_offset; csf_offset }
+
+let boot_offset_ms t = t.boot_offset_ms
+let ingame_offset t = t.ingame_offset
+let csf_offset t = t.csf_offset
+
+let record ~log ~label ~species ~target ?persistence t obs =
+  let correction =
+    Rng_miss_calibration.rolling ~calibrator:t.calibrator
+      ~used_boot_offset_ms:t.boot_offset_ms ~used_ingame_offset:t.ingame_offset
+      ~used_csf_offset:t.csf_offset
+  in
+  match
+    Rng_miss_calibration.report_and_calibrate ~log ~label ~species
+      ~encounter:Method1 ~target ?persistence correction obs
+  with
+  | None -> t
+  | Some (calibrator, (est : RC.estimate)) ->
+      {
+        calibrator;
+        boot_offset_ms = est.boot_offset_ms;
+        ingame_offset = est.ingame_offset;
+        csf_offset = est.csf_offset;
+      }

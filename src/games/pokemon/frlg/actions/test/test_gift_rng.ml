@@ -109,11 +109,47 @@ let test_target_and_presses () =
       }
     |> List.map command_text |> String.concat ", "
   in
-  check_eq ~show:Fun.id "scyther row 3 blind presses"
-    "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, A 200/1300, A \
-     200/1300, Down 100/300, Down 100/300, Down 100/300, wait 400, wait 400, A \
-     200/1800, A 200/2800"
+  check_eq ~show:Fun.id
+    "scyther row 3 blind presses: a wait under 2 s is all the claim's, no lead"
+    "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, wait 0, A 200/1300, \
+     A 200/1300, Down 100/300, Down 100/300, Down 100/300, wait 400, wait 400, \
+     A 200/1800, A 200/2800"
     cmds;
+  let long =
+    Gift_rng.blind_presses ~prize_row:2
+      {
+        seed_delay_ms = 33033;
+        csf_delay_ms = 3348;
+        recap_delay_ms = 1450;
+        teachy_delay_ms = 0;
+        ingame_delay_ms = 17800;
+      }
+    |> List.map command_text |> String.concat ", "
+  in
+  check_eq ~show:Fun.id
+    "dratini row 2 blind presses: 5 s for the recap, taken from the claim's \
+     wait"
+    "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, wait 5000, A \
+     200/1300, A 200/1300, Down 100/300, Down 100/300, wait 400, wait 400, \
+     wait 400, A 200/4600, A 200/2800"
+    long;
+  let middling =
+    Gift_rng.blind_presses ~prize_row:2
+      {
+        seed_delay_ms = 33033;
+        csf_delay_ms = 3348;
+        recap_delay_ms = 1450;
+        teachy_delay_ms = 0;
+        ingame_delay_ms = 12200;
+      }
+    |> List.map command_text |> String.concat ", "
+  in
+  check_eq ~show:Fun.id
+    "dratini row 2, a 4 s wait: the lead takes 2 s, the YES/NO keeps 2 s"
+    "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, wait 2000, A \
+     200/1300, A 200/1300, Down 100/300, Down 100/300, wait 400, wait 400, \
+     wait 400, A 200/2000, A 200/2800"
+    middling;
   check_eq ~show:Fun.id "switch resume press" "A 80/0"
     (command_text Rng_reset.switch_resume_press);
   check_eq ~show:Fun.id "switch default seeds" "rng_seeds_switch_fr_eng.json"
@@ -301,6 +337,32 @@ let test_frame_model_auto_selection () =
   check_eq ~show:Fun.id "gift_rng explicit switch preserved on mgba" "switch"
     gift_explicit_switch.frame_model
 
+(* The fork's get_calibrations: the next offsets are the mean over the misses,
+   not the last miss alone. The same hit twice (seed +1 frame, advance +25)
+   moves the offsets by the whole miss, then by half of it more (the last miss
+   alone would give boot -34, in-game -50). *)
+let test_rolling_mean ~plan ~goal obs =
+  let record cal =
+    Gift_calibration.record ~log:ignore ~label:"Gift RNG"
+      ~species:plan.Gift_rng.species ~target:goal cal obs
+  in
+  let start =
+    Gift_calibration.start ~frame_model:"switch" ~boot_offset_ms:0
+      ~ingame_offset:0 ()
+  in
+  let once = record start in
+  let twice = record once in
+  let check name ~boot ~ingame c =
+    check_eq ~show:string_of_int
+      (name ^ ": boot_offset_ms")
+      boot
+      (Gift_calibration.boot_offset_ms c);
+    check_eq ~show:string_of_int (name ^ ": ingame_offset") ingame
+      (Gift_calibration.ingame_offset c)
+  in
+  check "one miss" ~boot:(-17) ~ingame:(-25) once;
+  check "the same miss again: the mean" ~boot:(-25) ~ingame:(-38) twice
+
 let test_miss_calibration () =
   let fallback : Wild_rng_plan.trainer_ids =
     { tid = Some 12345; sid = Some 54321 }
@@ -370,43 +432,22 @@ let test_miss_calibration () =
           press_sequence = Gift;
           saved_csf_offset = None;
         }
-      (Damped { previous_seed_delta = None })
+      (Rng_miss_calibration.rolling
+         ~calibrator:Frlg_rng.Rolling_calibrator.empty ~used_boot_offset_ms:0
+         ~used_ingame_offset:0 ~used_csf_offset:0.0)
       obs
   in
-  let expected_delay_delta = delays.(miss_idx) - target.table_delay_ms in
-  check_eq
-    ~show:
-      (Option.fold ~none:"None" ~some:(fun (d : Rng_miss_calibration.delta) ->
-           Printf.sprintf "(%d,%d,%d)" d.boot_delta_ms d.ingame_delta
-             d.seed_delta_frames))
-    "calibration delta"
-    (Some
-       {
-         Rng_miss_calibration.boot_delta_ms = -expected_delay_delta;
-         ingame_delta = -25;
-         seed_delta_frames = 1;
-       })
-    delta;
-  (* Oscillating -1 -> +1 miss halves boot_delta_ms when prev_seed_delta = -1. *)
-  let damped_delta =
-    Rng_miss_calibration.report_and_calibrate ~log:ignore ~label:"Gift RNG"
-      ~species:plan.species ~encounter:Method1 ~target:goal
-      (Damped { previous_seed_delta = Some (-1) })
-      obs
+  (* One seed row late: the rolling calibrator moves the boot offset one frame
+     back. *)
+  let expected_delay_delta =
+    Float.to_int
+      (Float.round Frlg_rng.Rolling_calibrator.default_frame_duration_ms)
   in
-  check_eq
-    ~show:
-      (Option.fold ~none:"None" ~some:(fun (d : Rng_miss_calibration.delta) ->
-           Printf.sprintf "(%d,%d,%d)" d.boot_delta_ms d.ingame_delta
-             d.seed_delta_frames))
-    "damped calibration delta"
-    (Some
-       {
-         Rng_miss_calibration.boot_delta_ms = -(expected_delay_delta / 2);
-         ingame_delta = -25;
-         seed_delta_frames = 1;
-       })
-    damped_delta;
+  let _, est = Option.get delta in
+  check_eq ~show:string_of_int "calibrated boot_offset_ms"
+    (-expected_delay_delta) est.boot_offset_ms;
+  check_eq ~show:string_of_int "calibrated ingame_offset" (-25)
+    est.ingame_offset;
   let persisted =
     Option.get
       (Result.get_ok
@@ -425,14 +466,7 @@ let test_miss_calibration () =
     (Frlg_rng.Switch_rng_calibration.ingame_offset persisted Gift);
   check_eq ~show:string_of_int "wild ingame_offset untouched" 0
     (Frlg_rng.Switch_rng_calibration.ingame_offset persisted Wild);
-  let plan2 =
-    Gift_rng.apply_timing_delta ~boot_delta_ms:(-expected_delay_delta)
-      ~ingame_delta:(-25) plan
-  in
-  check_eq ~show:string_of_int "in-memory plan boot_offset_ms"
-    (-expected_delay_delta) plan2.boot_offset_ms;
-  check_eq ~show:string_of_int "in-memory plan ingame_offset" (-25)
-    plan2.ingame_offset;
+  test_rolling_mean ~plan ~goal obs;
   if Sys.file_exists cal_path then Sys.remove cal_path
 
 let test_attempt_logging () =

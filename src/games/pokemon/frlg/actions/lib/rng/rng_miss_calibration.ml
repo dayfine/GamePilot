@@ -57,21 +57,12 @@ type persistence = {
 
 let saved_csf p = Option.bind p (fun p -> p.saved_csf_offset)
 
-type delta = {
-  boot_delta_ms : int;
-  ingame_delta : int;
-  seed_delta_frames : int;
+type correction = {
+  calibrator : R.Rolling_calibrator.t;
+  used_boot_offset_ms : int;
+  used_ingame_offset : int;
+  used_csf_offset : float;
 }
-
-type _ correction =
-  | Damped : { previous_seed_delta : int option } -> delta correction
-  | Rolling : {
-      calibrator : R.Rolling_calibrator.t;
-      used_boot_offset_ms : int;
-      used_ingame_offset : int;
-      used_csf_offset : float;
-    }
-      -> (R.Rolling_calibrator.t * R.Rolling_calibrator.estimate) correction
 
 let ( let* ) = Result.bind
 
@@ -118,19 +109,7 @@ let persist_csf ~log ~label persistence csf =
 
 let rolling ~calibrator ~used_boot_offset_ms ~used_ingame_offset
     ~used_csf_offset =
-  Rolling
-    { calibrator; used_boot_offset_ms; used_ingame_offset; used_csf_offset }
-
-let apply_hit ~log ~label ~persistence ~previous_seed_delta (h : MS.hit) =
-  let boot_delta_ms, ingame_delta =
-    MS.damped_calibration_delta ~prev_seed_delta:previous_seed_delta h
-  in
-  log
-    (Printf.sprintf
-       "%s calibration: boot_offset_ms += %+d ms, ingame_offset += %+d adv."
-       label boot_delta_ms ingame_delta);
-  persist_delta ~log ~label persistence ~boot_delta_ms ~ingame_delta;
-  { boot_delta_ms; ingame_delta; seed_delta_frames = h.seed_delta_frames }
+  { calibrator; used_boot_offset_ms; used_ingame_offset; used_csf_offset }
 
 let accept_rolling ~log ~label ~persistence ~used_boot_offset_ms
     ~used_ingame_offset ~used_csf_offset state
@@ -182,22 +161,11 @@ let search encounter ~species ~target
       MS.search_wild ~slots ~super_rod ~species ~base_stats ~delays ~seeds
         ~target_seed_index ~target_advance:target.advance obs
 
-let correct : type a.
-    log:(string -> unit) ->
-    label:string ->
-    persistence:persistence option ->
-    a correction ->
-    MS.hit ->
-    a option =
- fun ~log ~label ~persistence correction hit ->
-  match correction with
-  | Damped { previous_seed_delta } ->
-      Some (apply_hit ~log ~label ~persistence ~previous_seed_delta hit)
-  | Rolling
-      { calibrator; used_boot_offset_ms; used_ingame_offset; used_csf_offset }
-    ->
-      apply_rolling_hit ~log ~label ~persistence ~calibrator
-        ~used_boot_offset_ms ~used_ingame_offset ~used_csf_offset hit
+let correct ~log ~label ~persistence
+    { calibrator; used_boot_offset_ms; used_ingame_offset; used_csf_offset } hit
+    =
+  apply_rolling_hit ~log ~label ~persistence ~calibrator ~used_boot_offset_ms
+    ~used_ingame_offset ~used_csf_offset hit
 
 let log_observation ~log ~label ~species encounter obs =
   let description = MS.format_observation obs in

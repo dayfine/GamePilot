@@ -1,0 +1,41 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "20-sell-rare-candies",
+    "title": "From anywhere outdoors: Rare Candies sold at the Celadon Dept. Store for Game Corner coins, 20 kept",
+    "start": {"anywhere": "outdoors"},
+    "events": [
+      {
+        "id": "fly_celadon",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {"town": "CeladonCity"},
+        "declared_after": {"place": "celadon_center_outside"},
+        "why": "Fly to Celadon City."
+      },
+      {
+        "id": "to_clerk",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "celadon_dept_store_4f_clerk"}},
+        "why": "Up the Dept. Store to the 4F clerk."
+      },
+      {
+        "id": "sell",
+        "kind": "game_action",
+        "action": "mart_sell",
+        "args": {"item": "rare-candy", "quantity": 47, "keep": 20},
+        "why": "Rare Candy sells for ¥2,400; keep 20 toward a Dratini's levels; the rest come from battles. --options sell-rare-candy=N and keep-rare-candy=N change the counts."
+      },
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "celadon_dept_store_west_door_outside"}},
+        "why": "Back outdoors at the Dept. Store's west door, away from Fly's landing: 21 flies to Celadon, and a Fly from its own landing fails (fly_no_landing)."
+      }
+    ]
+  },
+  "execution": {"menu": "full"}
+}

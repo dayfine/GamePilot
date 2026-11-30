@@ -99,6 +99,12 @@ let min_csf_delay_ms = 3200
 let min_seed_delay_ms = 29650
 let min_press_gap_ms = 300
 
+(* GamePilot's own floor for a gift's wait between selecting the prize and the
+   claim's A: the C++'s 300 ms put the A on the still-printing "So, you want
+   the DRATINI?", where it was lost (console B, 22-switch-dratini, 2026-11-30,
+   a 358 ms wait). *)
+let gift_min_wait_ms = 2000
+
 let teachy_advances ~use_teachy_tv modified =
   if use_teachy_tv && modified > teachy_tv_buffer then
     Float.floor
@@ -168,7 +174,7 @@ let sweet_scent m ~seed_delay_ms ~advances ~use_teachy_tv c =
 
 let gift m ~seed_delay_ms ~advances ~use_teachy_tv c =
   compute ~advances_offset:m.gift_advances_offset
-    ~fixed_duration_ms:gift_fixed_duration_ms ~min_wait_ms:min_press_gap_ms
+    ~fixed_duration_ms:gift_fixed_duration_ms ~min_wait_ms:gift_min_wait_ms
     ~label:"gift" m ~seed_delay_ms ~advances ~use_teachy_tv c
 
 let static m ~seed_delay_ms ~advances ~use_teachy_tv c =

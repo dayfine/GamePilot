@@ -105,7 +105,8 @@
         "town": "town",
         "shore": "place",
         "location": "string",
-        "species": "string"
+        "species": "string",
+        "land": "string"
       },
       "events": [
         {
@@ -156,11 +157,143 @@
           "why": "Keep the shiny {species}."
         },
         {
+          "id": "step_off",
+          "kind": "game_action",
+          "action": "surf_off",
+          "args": {"direction": "{land}"},
+          "declared_after": {"place": "{shore}"},
+          "why": "Step off the water back onto {shore}, where the walk to the Center starts."
+        },
+        {
           "id": "to_pc",
           "kind": "route",
           "action": "run",
           "args": {"target": {"place": "{town.pc}"}},
           "why": "Return to {town}'s Pokemon Center PC."
+        },
+        {
+          "id": "deposit",
+          "kind": "game_action",
+          "action": "pc_deposit",
+          "args": {"species": ["{species}"]},
+          "why": "Deposit {species} so party slot 6 is free again."
+        },
+        {
+          "id": "to_nurse",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "{town.nurse}"}},
+          "why": "Walk to {town}'s Pokemon Center nurse."
+        },
+        {
+          "id": "heal",
+          "kind": "heal"
+        },
+        {
+          "id": "outside",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "{town.outside}"}},
+          "why": "Step outdoors where the next checkpoint starts."
+        }
+      ]
+    },
+    "wild_rng_power_plant_catch": {
+      "params": {
+        "town": "town",
+        "species": "string"
+      },
+      "events": [
+        {
+          "id": "fly",
+          "kind": "game_action",
+          "action": "fly",
+          "args": {"town": "Route10"},
+          "declared_after": {"place": "route10_center_outside"},
+          "why": "Fly to Route 10."
+        },
+        {
+          "id": "to_shore",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "route10_north_shore"}},
+          "why": "Walk to the river at the end of Route 10's north path."
+        },
+        {
+          "id": "surf",
+          "kind": "game_action",
+          "action": "surf",
+          "args": {},
+          "why": "Surf onto the river."
+        },
+        {
+          "id": "cross",
+          "kind": "game_action",
+          "action": "surf_legs",
+          "args": {
+            "legs": [
+              {"direction": "south", "tiles": 45},
+              {"direction": "west", "tiles": 17},
+              {"direction": "north", "tiles": 8},
+              {"direction": "north", "tiles": 5}
+            ]
+          },
+          "declared_after": {"place": "route10_power_plant_landing"},
+          "why": "Surf down the river to the south shore, west along it, then north off the water onto the Power Plant's island, up to the ledge; a second hold north makes sure the walk on reaches it."
+        },
+        {
+          "id": "to_spot",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "power_plant_floor"}},
+          "why": "Walk into the Power Plant for {species}."
+        },
+        {
+          "id": "save_before",
+          "kind": "game_action",
+          "action": "save_game",
+          "args": {},
+          "why": "Save on the Power Plant's floor so the RNG reset boots here."
+        },
+        {
+          "id": "catch",
+          "kind": "game_action",
+          "action": "wild_rng",
+          "args": {
+            "method": "grass",
+            "species": "{species}",
+            "location": "power_plant"
+          },
+          "why": "Timed Wild RNG encounter and shiny catch for {species}."
+        },
+        {
+          "id": "save_catch",
+          "kind": "game_action",
+          "action": "save_game",
+          "args": {},
+          "why": "Keep the shiny {species}."
+        },
+        {
+          "id": "out",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "route10_power_plant_outside"}},
+          "why": "Walk out onto Route 10, where Fly works: the island has no way back on foot."
+        },
+        {
+          "id": "fly_out",
+          "kind": "game_action",
+          "action": "fly",
+          "args": {"town": "{town.fly}"},
+          "declared_after": {"place": "{town.outside}"},
+          "why": "Fly to {town}."
+        },
+        {
+          "id": "to_pc",
+          "kind": "route",
+          "action": "run",
+          "args": {"target": {"place": "{town.pc}"}},
+          "why": "Walk to {town}'s Pokemon Center PC."
         },
         {
           "id": "deposit",
@@ -276,7 +409,8 @@
         "town": "town",
         "counter": "place",
         "species": "string",
-        "prize_row": "string"
+        "prize_row": "string",
+        "end": "place"
       },
       "events": [
         {
@@ -336,8 +470,8 @@
           "id": "outside",
           "kind": "route",
           "action": "run",
-          "args": {"target": {"place": "{town.outside}"}},
-          "why": "Step outdoors where the next checkpoint starts."
+          "args": {"target": {"place": "{end}"}},
+          "why": "Outdoors at {end}, away from Fly's landing: a Fly from its own landing fails (fly_no_landing), and the next prize flies here."
         }
       ]
     }

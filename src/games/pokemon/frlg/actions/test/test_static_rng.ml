@@ -85,7 +85,7 @@ let test_decode () =
   in
   check_eq ~show:Fun.id "default frame_model from backend" "switch"
     p_default.frame_model;
-  check_eq ~show:string_of_bool "default visual_shiny_check" false
+  check_eq ~show:string_of_bool "default visual_shiny_check on the switch" true
     p_default.visual_shiny_check;
   check_eq ~show:string_of_int "default attempts" 1 p_default.attempts;
   (match
@@ -420,13 +420,9 @@ let test_method1_rolling_miss_calibration () =
           press_sequence = Static_talk;
           saved_csf_offset = None;
         }
-      (Rolling
-         {
-           calibrator = Frlg_rng.Rolling_calibrator.empty;
-           used_boot_offset_ms = 0;
-           used_ingame_offset = 0;
-           used_csf_offset = 0.0;
-         })
+      (Rng_miss_calibration.rolling
+         ~calibrator:Frlg_rng.Rolling_calibrator.empty ~used_boot_offset_ms:0
+         ~used_ingame_offset:0 ~used_csf_offset:0.0)
       obs
   in
   let _cal, est = Option.get res in

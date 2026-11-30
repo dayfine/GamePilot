@@ -186,7 +186,8 @@ let () =
   let surf_call =
     {|{"id": "psyduck", "fragment": "wild_rng_surf_catch",
        "args": {"town": "vermilion", "shore": "vermilion_center_outside",
-                "location": "viridian_city", "species": "psyduck"}}|}
+                "location": "viridian_city", "species": "psyduck",
+                "land": "north"}}|}
   in
   let surf_ids =
     Result.map
@@ -203,6 +204,7 @@ let () =
          ("psyduck.save_before", Some "save_game");
          ("psyduck.catch", Some "wild_rng");
          ("psyduck.save_catch", Some "save_game");
+         ("psyduck.step_off", Some "surf_off");
          ("psyduck.to_pc", Some "run");
          ("psyduck.deposit", Some "pc_deposit");
          ("psyduck.to_nurse", Some "run");
@@ -239,7 +241,8 @@ let () =
   let gift_call =
     {|{"id": "scyther", "fragment": "gift_rng_prize",
        "args": {"town": "vermilion", "counter": "celadon_prize_room_mon_clerk",
-                "species": "scyther", "prize_row": "3"}}|}
+                "species": "scyther", "prize_row": "3",
+                "end": "celadon_prize_room_outside"}}|}
   in
   let gift_ids =
     Result.map
@@ -347,7 +350,7 @@ let () =
     ~expected_town:"SaffronCity" ~catch_index:3 ~expected_species:"oddish";
   check_dex_plan
     "src/games/pokemon/frlg/programs/dex_collection/plans/07-shiny-psyduck.plan.json"
-    ~expected_id:"07-shiny-psyduck" ~expected_events:11
+    ~expected_id:"07-shiny-psyduck" ~expected_events:12
     ~expected_town:"ViridianCity" ~catch_index:4 ~expected_species:"psyduck";
   check_dex_plan
     "src/games/pokemon/frlg/programs/dex_collection/plans/09-shiny-shellder.plan.json"

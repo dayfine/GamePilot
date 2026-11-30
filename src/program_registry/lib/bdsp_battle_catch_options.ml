@@ -123,6 +123,11 @@ let all : Run_options.declared list =
     int_opt "wall_heal_move" 0 catch_b.max_move "0"
       "Optional 1-based move slot of wall recovery move (0 uses Bag heal); not \
        used while a Full Restore or Max Potion is left.";
+    int_opt "heal_reserve" 0 catch_b.max_slot "2"
+      "Once the foe is statused and at its HP target, heal (medicine, the \
+       wall's heal move or a switch to the wall) only when this many party \
+       Pokemon or fewer can still fight; until then a faint just sends in the \
+       next one (0: never heal once balls are due).";
     int_opt "max_balls" 1 catch_b.max_balls "60"
       "Pause after throwing this many balls.";
     int_opt "max_turns" catch_b.min_turns catch_b.max_turns "80"

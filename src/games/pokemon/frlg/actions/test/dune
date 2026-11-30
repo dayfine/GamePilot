@@ -23,6 +23,7 @@
   test_actions
   test_checkpoint_game
   test_action_requests
+  test_mart_sell
   test_menu_actions
   test_grind
   test_member_level
@@ -65,6 +66,7 @@
   test_actions
   test_checkpoint_game
   test_action_requests
+  test_mart_sell
   test_menu_actions
   test_grind
   test_member_level
@@ -172,3 +174,40 @@
   gamepilot.frlg_actions)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_surf_legs)
+ (modules test_surf_legs)
+ (deps
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.grid_geometry
+  gamepilot.json_field
+  gamepilot.pokemon_engine
+  gamepilot.frlg_overworld
+  gamepilot.frlg_actions
+  frlg_overworld_fixtures))
+
+(test
+ (name test_game_corner)
+ (modules test_game_corner)
+ (libraries ounit2 matchers gamepilot.frlg_actions))
+
+(test
+ (name test_surf_off)
+ (modules test_surf_off)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.grid_geometry
+  gamepilot.json_field
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions))

@@ -1,0 +1,45 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "21-game-corner-coins",
+    "title": "From anywhere outdoors: 5,600 coins in the Coin Case at Celadon Game Corner for two Dratini prizes",
+    "start": {"anywhere": "outdoors"},
+    "events": [
+      {
+        "id": "fly_celadon",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {"town": "CeladonCity"},
+        "declared_after": {"place": "celadon_center_outside"},
+        "why": "Fly to Celadon City."
+      },
+      {
+        "id": "to_coins_clerk",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "celadon_game_corner_coins_clerk"}},
+        "why": "Into the Game Corner, facing the coins clerk."
+      },
+      {
+        "id": "buy_coins",
+        "kind": "game_action",
+        "action": "buy_coins",
+        "args": {"up_to": 5600},
+        "skip_if": ["coins_at_least:5600"],
+        "why": "Dratini costs 2,800 coins on FireRed, two for the dex: up to 5,600, counting the coins held (¥1,000 per 50; at most ¥112,000). Fails without buying when the money falls short, rather than buying fewer."
+      },
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "celadon_prize_room_outside"}},
+        "why": "Outdoors at the prize room's door, away from Fly's landing: the prize checkpoints fly to Celadon, and a Fly from its own landing fails (fly_no_landing)."
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "postconditions": {"coins": {"at_least": 5600}}
+  }
+}

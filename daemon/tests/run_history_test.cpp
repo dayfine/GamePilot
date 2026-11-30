@@ -84,6 +84,12 @@ void check_names_and_files() {
       {"wire.jsonl", true, false},
       {"daemon.out", true, false},
       {"end.ss", true, false},
+      {"kept-shiny-shellder-encounter-1.png", true, true},
+      {"kept-.png", true, false},
+      {"kept-../failure.png", false, false},
+      {"kept-a/b.png", false, false},
+      {"kept-Shiny.png", true, false},
+      {"proof-a.png", true, false},
   };
   for (const Case& c : cases) {
     CHECK(valid_run_name(c.input) == c.run_name);

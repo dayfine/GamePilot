@@ -41,11 +41,18 @@ Runs on: mGBA, the Switch (in its GBA app).
 - From `13-shiny-meowth` on, each catch is timed for the Switch with the console's calibration, on
   spots already mapped: Meowth in Route 7's grass, and Voltorb (Route 10) and Drowzee (Route 11)
   again for a save that skipped 02 and 03, which are timed for mGBA only, then Magnemite, Pikachu
-  and Magneton on the Power Plant's floor (surfing there from Route 10's Center), and Tentacool
-  surfing in Vermilion City's harbor.
+  and Magneton on the Power Plant's floor (down Route 10's river on Surf, healed in Lavender
+  Town), and Tentacool surfing in Vermilion City's harbor.
+- `20-sell-rare-candies` pays for the coins: it sells Rare Candies (¥2,400 each) at the Celadon
+  Dept. Store's 4F clerk, 47 by default but always keeping 20 toward a Dratini's levels (the rest
+  come from battles); `--options sell-rare-candy=N` and `--options keep-rare-candy=N` change
+  them, and `sell-rare-candy=0` skips the sale.
+- `21-game-corner-coins` then buys coins until the Coin Case holds 5,600 (at most ¥112,000,
+  skipped when it holds them already) for the two Dratini prizes (`22`). It reads the money first
+  and fails without buying when it falls short. Clefairy's (`23`) coins come later.
 
 <!-- generated:needs -->
-- 1 free party slot (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool)
+- 1 free party slot (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff)
 - blastoise in the party (party_swap)
 - parasect in the party (party_swap)
 - a member holds no Mail (pc_deposit)
@@ -56,7 +63,8 @@ Runs on: mGBA, the Switch (in its GBA app).
 - money at least ¥24000 (all the purchases)
 - luxury-ball at least x30 (wild_rng)
 - super-repel at least x1 (use_item)
-- poke-ball at least x217 (wild_rng)
+- rare-candy at least x1 (mart_sell)
+- poke-ball at least x236 (wild_rng)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -75,6 +83,8 @@ Give each as `--options KEY=VALUE`:
 | `attempts` | 1 to 99 | optional | max RNG reset attempts per checkpoint (overrides plan default) |
 | `target` | everything \| missing-on-dex \| version-exclusive \| version-exclusive-uncaught \| specific-list | default `everything` | which species to catch (everything and missing-on-dex skip species recorded in local dex_progress.json) |
 | `species` | text | optional | comma-separated species slugs for target=specific-list (e.g. ekans,voltorb) |
+| `sell-rare-candy` | 0 to 99 | optional | most Rare Candies 20-sell-rare-candies sells (plan: 47; 0 skips it) |
+| `keep-rare-candy` | 0 to 999 | optional | Rare Candies 20-sell-rare-candies leaves in the bag (plan: 20) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
 <!-- /generated -->
@@ -82,11 +92,11 @@ Give each as `--options KEY=VALUE`:
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 19-switch-tentacool --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 24-switch-jigglypuff --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 19-switch-tentacool --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 19-switch-tentacool
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 24-switch-jigglypuff --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 24-switch-jigglypuff
 ```
 <!-- /generated -->
 
@@ -109,12 +119,17 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 13-shiny-meowth | From anywhere outdoors: shiny Meowth in Route 7 grass, deposited and healed |
 | 14-switch-voltorb | From anywhere outdoors: shiny Voltorb in Route 10's north grass, timed for the Switch, deposited and healed |
 | 15-switch-drowzee | From anywhere outdoors: shiny Drowzee in Route 11's west grass, timed for the Switch, deposited and healed |
-| 16-switch-magnemite | From anywhere outdoors: shiny Magnemite in the Power Plant, timed for the Switch, deposited and healed |
-| 17-switch-pikachu | From anywhere outdoors: shiny Pikachu in the Power Plant, timed for the Switch, deposited and healed |
-| 18-switch-magneton | From anywhere outdoors: shiny Magneton in the Power Plant, timed for the Switch, deposited and healed |
+| 16-switch-magnemite | From anywhere outdoors: shiny Magnemite in the Power Plant, reached on Surf, timed for the Switch, deposited and healed in Lavender Town |
+| 17-switch-pikachu | From anywhere outdoors: shiny Pikachu in the Power Plant, reached on Surf, timed for the Switch, deposited and healed in Lavender Town |
+| 18-switch-magneton | From anywhere outdoors: shiny Magneton in the Power Plant, reached on Surf, timed for the Switch, deposited and healed in Lavender Town |
 | 19-switch-tentacool | From anywhere outdoors: shiny Tentacool surfing in Vermilion City's harbor, timed for the Switch, deposited and healed |
+| 20-sell-rare-candies | From anywhere outdoors: Rare Candies sold at the Celadon Dept. Store for Game Corner coins, 20 kept |
+| 21-game-corner-coins | From anywhere outdoors: 5,600 coins in the Coin Case at Celadon Game Corner for two Dratini prizes |
+| 22-switch-dratini | From anywhere outdoors: shiny Dratini prize at Celadon Game Corner, timed for the Switch, deposited |
+| 23-switch-clefairy | From anywhere outdoors: shiny Clefairy prize at Celadon Game Corner, timed for the Switch, deposited |
+| 24-switch-jigglypuff | From anywhere outdoors: shiny Jigglypuff in Route 3's east grass, timed for the Switch, deposited and healed |
 
-<!-- plans: 1da7504660c4 -->
+<!-- plans: bd0bc7ca7654 -->
 <!-- /generated -->
 
 
@@ -137,11 +152,44 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 13-shiny-meowth | party includes paras; a member knows fly (fly); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 14-switch-voltorb | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 15-switch-drowzee | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 16-switch-magnemite | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 17-switch-pikachu | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 18-switch-magneton | a member knows fly (fly); the thunder badge (fly); poke-ball at least x57 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 16-switch-magnemite | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 17-switch-pikachu | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 18-switch-magneton | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x57 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 19-switch-tentacool | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 20-sell-rare-candies | a member knows fly (fly); the thunder badge (fly); rare-candy at least x1 (mart_sell); at the start, anywhere outdoors where Fly works |
+| 21-game-corner-coins | a member knows fly (fly); the thunder badge (fly); money at least ¥112000 (buy_coins); at the start, anywhere outdoors where Fly works |
+| 22-switch-dratini | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 23-switch-clefairy | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 24-switch-jigglypuff | a member knows fly (fly); the thunder badge (fly); poke-ball at least x19 (wild_rng); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
+
+## How many of each
+
+`needs.json`, next to the plans, says how many shinies of each species the program wants: one per
+species, plus one for each evolution in its line that FireRed has no wild encounter of (that one
+has to come from this line), with the reason and the checkpoint that catches it. "Have" below is
+console B's save on 2026-11-30, counted from local dex progress (`dex_progress.json`) and run
+records.
+
+`--options target=everything` (the default) reads this file and skips a species already caught as
+many times as it wants; a species the file doesn't list wants one.
+
+| Species | Wanted | Have on B | Still needed | Checkpoint |
+| --- | --- | --- | --- | --- |
+| Magnemite | 1 | 0 | 1 | 16 |
+| Magneton | 1 | 0 | 1 | 18 |
+| Jigglypuff | 2 | 0 | 2 | `24` (run twice) |
+| Dratini | 2 | 0 | 2 | 22 (Game Corner prize, gift RNG) |
+| Articuno | 1 | 0 | 1 | none yet (Seafoam Islands are not mapped) |
+| Horsea | 1 | 0 | 1 | none yet (Seafoam, surfing) |
+| Shellder | 2 | 2 | 0 | 09 |
+| Pikachu | 2 | 0 | 2 | 17 (parked) |
+| Tentacool | 1 | 0 | 1 | 19 (parked) |
+| Clefairy | 2 | 0 | 2 | 23 (after Dratini; its coins come later) |
+| Ekans, Growlithe, Oddish | 1, 2, 2 | 2, 2, 3 | 0 | 04, 05, 06 |
+| Psyduck, Paras, Meowth | 1 each | 1 each | 0 | 07, 11, 13 |
+| Voltorb, Drowzee | 1 each | 1 each | 0 | 14, 15 |
+| Scyther, Electabuzz | 1 each | 1 each (run records) | 0 | 10, Wild RNG's 04 |
 
 ## Known limits
 
@@ -153,11 +201,14 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
   Sevii story's end save. Started from another save, they miss: the checkpoint fails before
   saving (`wild_rng_not_shiny`). The other catches take their timing from the backend and run on
   both (below).
-- Power Plant Electabuzz requires Surf navigation across Route 10 water tiles, which the overworld
-  router does not plan through yet.
-- A catch started where its Fly lands (outside that route's Center) fails at once: Fly to the town
-  the player stands in lands where it took off, which the fly action takes for no landing. The
-  order of the checkpoints never flies twice in a row to one town.
+- The walk planner does not cross water, so the Power Plant catches cross Route 10's river with
+  `surf_legs`: holds south, west and north, each until a wall or the ledge above the island
+  stops the player; a wild Tentacool on the way is fled and the hold taken up again. Not run on
+  the console yet.
+- A checkpoint started where its Fly lands (outside that town's Center) fails at once: Fly to the
+  town the player stands in lands where it took off, which the fly action takes for no landing. So
+  the Celadon checkpoints that another Celadon one follows end away from the landing: `20` at the
+  Dept. Store's west door, `21` and the prizes (`10`, `22`, `23`) outside the prize room.
 - A catch already recorded in local progress (`dex_progress.json` under `GAMEPILOT_FRLG_CONFIG`,
   defaulting to `~/.local/share/gamepilot/frlg`) is skipped under `target=everything`,
   `target=missing-on-dex`, and `target=version-exclusive-uncaught`. Use `target=version-exclusive`

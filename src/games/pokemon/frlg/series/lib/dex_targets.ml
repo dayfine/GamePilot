@@ -63,20 +63,7 @@ let version_exclusives =
     "mantine";
   ]
 
-(* FireRed Kanto exclusive evolution-line target counts (13 shinies total). *)
-let line_two = 2
-let line_three = 3
-
-let target_counts =
-  [
-    ("ekans", line_two);
-    ("growlithe", line_two);
-    ("oddish", line_three);
-    ("psyduck", line_two);
-    ("shellder", line_two);
-    ("electabuzz", default_target_count);
-    ("scyther", default_target_count);
-  ]
+type wanted = (string * int) list
 
 let normalize slug = String.lowercase_ascii (String.trim slug)
 let is_version_exclusive slug = List.mem (normalize slug) version_exclusives
@@ -84,12 +71,12 @@ let is_version_exclusive slug = List.mem (normalize slug) version_exclusives
 let count_of counts slug =
   Option.value ~default:0 (List.assoc_opt (normalize slug) counts)
 
-let required_count slug =
+let required_count ~wanted slug =
   Option.value ~default:default_target_count
-    (List.assoc_opt (normalize slug) target_counts)
+    (List.assoc_opt (normalize slug) wanted)
 
-let remaining ~counts ?target slug =
-  let goal = Option.value target ~default:(required_count slug) in
+let remaining ~wanted ~counts ?target slug =
+  let goal = Option.value target ~default:(required_count ~wanted slug) in
   max 0 (goal - count_of counts slug)
 
 let parse_species raw =
@@ -123,15 +110,15 @@ let of_options options =
   | Some "specific-list" -> parse_specific species
   | Some other -> Error ("unknown target mode: " ^ other)
 
-let should_run ~mode ~counts = function
+let should_run ~wanted ~mode ~counts = function
   | None -> true
   | Some slug -> (
       let s = normalize slug in
       match mode with
-      | Everything | Missing_on_dex -> remaining ~counts s > 0
+      | Everything | Missing_on_dex -> remaining ~wanted ~counts s > 0
       | Version_exclusive -> is_version_exclusive s
       | Version_exclusive_uncaught ->
-          is_version_exclusive s && remaining ~counts s > 0
+          is_version_exclusive s && remaining ~wanted ~counts s > 0
       | Specific_list want -> List.mem s want)
 
 let event_species (e : Pokemon_engine.Plan.event) =
@@ -227,33 +214,33 @@ let record_caught ?path species =
   in
   Repo_io.Json_file.write path json
 
-let quota_met_reason ~counts species =
+let quota_met_reason ~wanted ~counts species =
   Printf.sprintf "%s already met target (%d/%d) in dex_progress.json" species
-    (count_of counts species) (required_count species)
+    (count_of counts species)
+    (required_count ~wanted species)
 
-let skip_reason ~mode ~counts species =
+let skip_reason ~wanted ~mode ~counts species =
   match mode with
-  | Everything | Missing_on_dex -> quota_met_reason ~counts species
+  | Everything | Missing_on_dex -> quota_met_reason ~wanted ~counts species
   | Version_exclusive -> species ^ " is not a version exclusive"
   | Version_exclusive_uncaught ->
-      if is_version_exclusive species then quota_met_reason ~counts species
+      if is_version_exclusive species then
+        quota_met_reason ~wanted ~counts species
       else species ^ " is not a version exclusive"
   | Specific_list _ -> species ^ " not in --options species list"
 
-let filter_one ~plan_dir ~mode ~counts (kept, skipped) id =
+let filter_one ~plan_dir ~wanted ~mode ~counts (kept, skipped) id =
   let* plan = Plan_dir.load_plan ~plan_dir id in
   let species = plan_species plan in
-  if should_run ~mode ~counts species then Ok (id :: kept, skipped)
+  if should_run ~wanted ~mode ~counts species then Ok (id :: kept, skipped)
   else
     let name = Option.value species ~default:id in
-    Ok (kept, (id, skip_reason ~mode ~counts name) :: skipped)
+    Ok (kept, (id, skip_reason ~wanted ~mode ~counts name) :: skipped)
 
-let filter_checkpoints ~plan_dir ~mode ~counts ids =
-  let* kept, skipped =
-    List.fold_left
-      (fun acc id ->
-        Result.bind acc (fun pair -> filter_one ~plan_dir ~mode ~counts pair id))
-      (Ok ([], []))
-      ids
+let filter_checkpoints ~plan_dir ~wanted ~mode ~counts ids =
+  let step acc id =
+    Result.bind acc (fun pair ->
+        filter_one ~plan_dir ~wanted ~mode ~counts pair id)
   in
+  let* kept, skipped = List.fold_left step (Ok ([], [])) ids in
   Ok (List.rev kept, List.rev skipped)

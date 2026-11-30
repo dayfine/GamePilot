@@ -3,8 +3,16 @@
 
     Reuses {!Frlg_rng.Gift_target} for shiny target search,
     {!Frlg_rng.Switch_rng_calibration} for Switch console offsets,
-    {!Wild_rng_steps.title_presses} for the reset/title/continue sequence, and
-    {!Wild_rng_steps.shiny_at} to confirm the shiny star in party slot 6. *)
+    {!Wild_rng_steps.title_presses} for the reset/title/continue sequence,
+    {!Wild_rng_steps.shiny_at} to confirm the shiny star in party slot 6, and
+    {!Gift_calibration} (the rolling calibrator wild RNG uses) to move the
+    offsets after each miss.
+
+    The prize claim's blind presses are ported from the fork's
+    Programs/RngManipulation/PokemonFRLG_BlindNavigation.cpp (its Game Corner
+    collection). GamePilot's own: the lead for the save's recap before the talk,
+    taken from the claim's wait, and the 2 s that wait keeps
+    ({!Frlg_rng.Rng_timings.gift_min_wait_ms}). *)
 
 type plan = {
   species : string;  (** The prize species to claim shiny, e.g. ["scyther"]. *)
@@ -68,19 +76,19 @@ val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
     offset and seed shift, and its {!Frlg_rng.Switch_rng_calibration.Gift}
     in-game offset (0 when the console has learned none). *)
 
-val apply_timing_delta : boot_delta_ms:int -> ingame_delta:int -> plan -> plan
-(** Adds [boot_delta_ms] to [plan.boot_offset_ms] and [ingame_delta] to
-    [plan.ingame_offset]. *)
-
-val target : plan -> (Frlg_rng.Gift_target.t, string) result
+val target :
+  ?csf_offset:float -> plan -> (Frlg_rng.Gift_target.t, string) result
 (** Reads the seed table and searches for the soonest shiny Method 1 gift target
-    in [plan.min_advance .. plan.max_advance]. *)
+    in [plan.min_advance .. plan.max_advance], with [csf_offset] as
+    {!Wild_rng_plan.calibrated_model} takes it (default: the parity one). *)
 
 val blind_presses : prize_row:int -> Frlg_rng.Rng_timings.t -> Wire.command list
-(** From the reset: {!Wild_rng_steps.title_presses} followed by talking to the
-    prize clerk, opening the prize list, scrolling [prize_row] rows down,
-    selecting the prize, waiting the remaining in-game delay, and pressing A on
-    YES to claim the gift at the target advance. *)
+(** From the reset: {!Wild_rng_steps.title_presses}, up to 5 s for the save's
+    recap to end (taken from the wait before the claim, so the claim's frame
+    does not move, but never from its last 2 s, which the YES/NO needs to show),
+    then talking to the prize clerk, opening the prize list, scrolling
+    [prize_row] rows down, selecting the prize, waiting the remaining in-game
+    delay, and pressing A on YES to claim the gift at the target advance. *)
 
 val live_game_steps :
   log:(string -> unit) ->
@@ -91,9 +99,10 @@ val live_game_steps :
   game_steps
 (** Live {!game_steps} that recompute {!target} before each attempt and, on
     Switch ([plan.frame_model = "switch"]), read Summary Page 1 & Page 2 on
-    misses, report the miss distance via {!Rng_miss_calibration}, update the
-    in-memory plan offsets for the next attempt, and persist the timing delta to
-    [persistence] (the run's console's entry; none: not persisted). *)
+    misses, report the miss distance via {!Rng_miss_calibration}, set the next
+    attempt's offsets with {!Gift_calibration} (the rolling mean wild RNG uses,
+    as the fork's gift program), and persist the change to [persistence] (the
+    run's console's entry; none: not persisted). *)
 
 val run : game_steps -> attempts:int -> party:int -> outcome
 (** Runs up to [attempts] timed gift claims, stopping as soon as the newly

@@ -21,3 +21,8 @@
   gamepilot.pokemon_flags
   gamepilot.run_flags
   gamepilot.repo_io))
+
+(test
+ (name test_dex_needs)
+ (modules test_dex_needs)
+ (libraries ounit2 matchers gamepilot.frlg_series gamepilot.repo_io))
