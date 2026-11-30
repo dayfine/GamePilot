@@ -1,0 +1,13 @@
+; Built by run.sh only (it links this folder into src/ for one build).
+(executables
+ (flags
+  (:standard -w -69-32-26-27))
+ (names offset_study blink_fit extrap mc_attempts strategy_sim cap_sim)
+ (libraries
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.replay
+  gamepilot.bdsp_rng
+  gamepilot.bdsp_blink_rng
+  gamepilot.bdsp_readers
+  str))
