@@ -11,12 +11,6 @@ type deposit =
       (** The first member, slot 1 first, whose party mark is not Mail: the one
           member the PC takes when the others hold Mail. *)
 
-(** What [pc_withdraw] takes from the box. *)
-type withdraw =
-  | First_found  (** The first Pokémon holding nothing. *)
-  | Species of string list
-      (** One of each of these species (not empty), in one PC session. *)
-
 type t =
   | Mart of Mart_plan.t
   | Use_item of { item : string; on : Action_args.member option }
@@ -30,9 +24,9 @@ type t =
   | Surf  (** Start surfing on the water tile the player faces. *)
   | Verify_mail_glitch of Action_args.member
   | Pc_deposit of deposit
-  | Pc_withdraw of withdraw
-      (** The first Pokémon in the box the PC opens on, of this species when
-          given. *)
+  | Pc_withdraw of Pc_withdraw_steps.pick list
+      (** One Pokémon for each pick (not empty), each the first in the box the
+          PC opens on that its pick takes, in one PC session. *)
   | Pick_up_item of string
   | Read_caught of { at_least : int option }
 

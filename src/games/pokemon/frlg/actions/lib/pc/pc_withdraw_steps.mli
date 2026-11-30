@@ -22,10 +22,10 @@
 
     Which Pokémon: the first the hand finds holding nothing, of any species
     ({!start}) or of the one asked for ({!start_for_species}); for several
-    ({!start_for_all}), each one the hand finds of a species still to be taken,
-    so they join the party in the box's order, not the order asked. A box
-    Pokémon holds no Mail (the PC takes none that does), and once withdrawn its
-    mail index is 0xFF (pokefirered [BoxMonToMon], src/pokemon.c, sets
+    ({!start_for_all}), each one the hand finds that a pick still open takes, so
+    they join the party in the box's order, not the order asked. A box Pokémon
+    holds no Mail (the PC takes none that does), and once withdrawn its mail
+    index is 0xFF (pokefirered [BoxMonToMon], src/pokemon.c, sets
     [MON_DATA_MAIL] to [MAIL_NONE]). One holding an item (PKMN DATA prints its
     name) is passed: Retro Mail given to it would ask to switch items. A slot
     whose panel shows something but no species (an egg) is passed, and so is one
@@ -51,6 +51,20 @@ type look = {
 (** One look at the PC's screen: the view, the cursor row's label, and on a box
     screen PKMN DATA's species and whether it is blank. *)
 
+type pick = { species : string option  (** A slug; [None]: any species. *) }
+(** What a box Pokémon must be to be taken, as PKMN DATA shows it: a selector,
+    so a pick can name more of a Pokémon (shiny, a move) once the box screen
+    reads it. Any pick takes only one holding nothing. *)
+
+val any : pick
+(** Any species. *)
+
+val of_species : string -> pick
+(** This species (a slug, any case). *)
+
+val named : pick list -> string list
+(** The species these picks name, in order; a pick of any species names none. *)
+
 type t
 (** Where the withdraw is: opening the PC, walking the box's slots, on a
     Pokémon's menu, waiting for the game to move it, leaving; and what is left
@@ -64,10 +78,10 @@ val start_for_species : string -> t
     holding nothing is taken; any other species is passed. {!start_for_all} of
     one. *)
 
-val start_for_all : string list -> t
-(** At the PC, nothing pressed: one of each of these species (slugs, any case; a
-    species twice is two of it), each holding nothing, in one walk of the box.
-*)
+val start_for_all : pick list -> t
+(** At the PC, nothing pressed: one Pokémon for each pick (a pick twice is two
+    of it), each holding nothing, in one walk of the box; a Pokémon the walk
+    finds is taken for the first pick still open that it meets. *)
 
 val next : t -> look -> t * Pc_deposit_steps.press
 (** The press for this look, and where the withdraw is once it went in. *)

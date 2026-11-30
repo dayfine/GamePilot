@@ -9,21 +9,29 @@ type look = {
   holds_item : bool option;
 }
 
+type pick = { species : string option }
+
+let any = { species = None }
+let of_species s = { species = Some (String.lowercase_ascii s) }
+let named picks = List.filter_map (fun p -> p.species) picks
+
+(* The Pokémon being taken: its species, the pick it is taken for, its slot
+   in the walk. *)
+type taking = { species : string; pick : pick; slot : int }
+
 type phase =
   | Opening of { booted : bool; boot_looks : int; message_seen : bool }
   | Browsing of { slot : int; blank_looks : int }
       (** The hand on this slot of the walk (0..29). *)
-  | Choosing of { species : string; slot : int; menu_looks : int }
+  | Choosing of { taking : taking; menu_looks : int }
       (** A on the slot: its menu is coming. *)
-  | Withdrawing of { species : string; slot : int }  (** A on WITHDRAW. *)
+  | Withdrawing of taking  (** A on WITHDRAW. *)
   | Leaving of { overworld_seen : bool }
 
 type t = {
   phase : phase;
   others : int;
-  remaining : string option list;
-      (** What is still to be taken, in the order asked: a species, or [None]
-          for any. *)
+  remaining : pick list;  (** What is still to be taken, in the order asked. *)
   taken : string list;  (** The species withdrawn, newest first. *)
 }
 
@@ -51,12 +59,9 @@ let start_for remaining =
     taken = [];
   }
 
-let start = start_for [ None ]
-
-let start_for_all species =
-  start_for (List.map (fun s -> Some (String.lowercase_ascii s)) species)
-
-let start_for_species species = start_for_all [ species ]
+let start = start_for [ any ]
+let start_for_all picks = start_for picks
+let start_for_species species = start_for_all [ of_species species ]
 let withdrawn t = List.rev t.taken
 let go t phase (press : D.press) = ({ t with phase }, press)
 
@@ -106,16 +111,19 @@ let move_from k : D.press =
   else if k / columns mod 2 = 0 then Right
   else Left
 
-(* What is still to be taken holds any species or this one. *)
-let takes species = function None -> true | Some w -> w = species
-let wanted t species = List.exists (takes species) t.remaining
+(* The Pokémon PKMN DATA shows is what this pick asks for. *)
+let takes species (p : pick) =
+  match p.species with None -> true | Some w -> w = species
 
-(* The first of what is still to be taken that this species is, taken. *)
-let take t species =
+(* The first of what is still to be taken that this Pokémon is. *)
+let wanted t species = List.find_opt (takes species) t.remaining
+
+(* [pick] taken: [species] withdrawn for it. *)
+let take t pick species =
   let rec drop = function
     | [] -> []
-    | w :: rest when takes species w -> rest
-    | w :: rest -> w :: drop rest
+    | p :: rest when p = pick -> rest
+    | p :: rest -> p :: drop rest
   in
   { t with remaining = drop t.remaining; taken = species :: t.taken }
 
@@ -124,8 +132,8 @@ let on_box_screen (l : look) =
   match l.view.screen with Box_grid | Overworld -> true | _ -> false
 
 let none_found t =
-  match List.find_opt Option.is_some t.remaining with
-  | Some (Some s) -> "no " ^ s ^ " holding nothing in the box the PC opened on"
+  match List.find_map (fun (p : pick) -> p.species) t.remaining with
+  | Some s -> "no " ^ s ^ " holding nothing in the box the PC opened on"
   | _ -> "no Pokemon holding nothing in the box the PC opened on"
 
 let next_slot t slot =
@@ -133,23 +141,24 @@ let next_slot t slot =
   else go t (Browsing { slot = slot + 1; blank_looks = 0 }) (move_from slot)
 
 let browsing t ~slot ~blank_looks (l : look) : t * D.press =
-  match (l.species, l.holds_item) with
+  let pick species = Option.map (fun p -> (species, p)) (wanted t species) in
+  match (Option.bind l.species pick, l.species, l.holds_item) with
   | _ when not (on_box_screen l) -> (t, Wait)
-  | Some species, Some false when wanted t species ->
-      go t (Choosing { species; slot; menu_looks = 0 }) A
-  | Some _, Some _ -> next_slot t slot
+  | Some (species, pick), _, Some false ->
+      go t (Choosing { taking = { species; pick; slot }; menu_looks = 0 }) A
+  | _, Some _, Some _ -> next_slot t slot
   | _ when l.panel_empty <> Some true && blank_looks + 1 < blank_reads ->
       go t (Browsing { slot; blank_looks = blank_looks + 1 }) Wait
   | _ -> next_slot t slot
 
-let choosing t ~species ~slot ~menu_looks (l : look) : t * D.press =
+let choosing t ~taking ~menu_looks (l : look) : t * D.press =
   match (l.view.screen, l.view.cursor) with
   | Mon_menu, Some 0 when l.label = Some mon_withdraw_row ->
-      go t (Withdrawing { species; slot }) A
+      go t (Withdrawing taking) A
   | Mon_menu, Some _ when l.label <> None ->
       (t, Fail "the Pokemon's menu is not on WITHDRAW")
   | Mon_menu, _ when menu_looks + 1 < menu_reads ->
-      go t (Choosing { species; slot; menu_looks = menu_looks + 1 }) Wait
+      go t (Choosing { taking; menu_looks = menu_looks + 1 }) Wait
   | Mon_menu, _ -> (t, Fail "the Pokemon's menu is not on WITHDRAW")
   | Text, _ -> (t, Fail "a message instead of the Pokemon's menu")
   | _ -> (t, Wait)
@@ -157,16 +166,16 @@ let choosing t ~species ~slot ~menu_looks (l : look) : t * D.press =
 (* The slot emptied: out when nothing is left to take, else a wait (the
    party panel's slide may still take no D-pad) and the walk on from this
    slot. *)
-let withdrawn_from t species slot : t * D.press =
-  let t = take t species in
+let withdrawn_from t { species; pick; slot } : t * D.press =
+  let t = take t pick species in
   if t.remaining = [] then go t (Leaving { overworld_seen = false }) B
   else go t (Browsing { slot; blank_looks = 0 }) Wait
 
-let withdrawing t ~species ~slot (l : look) : t * D.press =
+let withdrawing t taking (l : look) : t * D.press =
   match l.view.screen with
   | Text -> (t, Fail "a message after WITHDRAW (the party is full?)")
   | (Box_grid | Overworld) when l.species = None && l.panel_empty = Some true ->
-      withdrawn_from t species slot
+      withdrawn_from t taking
   | _ -> (t, Wait)
 
 let leaving t ~overworld_seen (l : look) : t * D.press =
@@ -181,9 +190,8 @@ let on_screen t (l : look) =
   | Opening { booted; boot_looks; message_seen } ->
       opening t ~booted ~boot_looks ~message_seen l
   | Browsing { slot; blank_looks } -> browsing t ~slot ~blank_looks l
-  | Choosing { species; slot; menu_looks } ->
-      choosing t ~species ~slot ~menu_looks l
-  | Withdrawing { species; slot } -> withdrawing t ~species ~slot l
+  | Choosing { taking; menu_looks } -> choosing t ~taking ~menu_looks l
+  | Withdrawing taking -> withdrawing t taking l
   | Leaving { overworld_seen } -> leaving t ~overworld_seen l
 
 let next t (l : look) =

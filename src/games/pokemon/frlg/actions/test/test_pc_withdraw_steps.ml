@@ -33,7 +33,9 @@ let presses_from start looks () =
 
 let presses looks = presses_from P.start looks
 let presses_for species looks = presses_from (P.start_for_species species) looks
-let presses_all species looks = presses_from (P.start_for_all species) looks
+
+let presses_all species looks =
+  presses_from (P.start_for_all (List.map P.of_species species)) looks
 
 let to_box =
   [

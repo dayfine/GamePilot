@@ -69,8 +69,8 @@ let session ~log start n =
   log ("PC: withdrew " ^ String.concat ", " species ^ ".");
   species
 
-let withdraw_all ~log species =
-  session ~log (Steps.start_for_all species) (List.length species)
+let withdraw_all ~log picks =
+  session ~log (Steps.start_for_all picks) (List.length picks)
 
 let withdraw ~log ?species () =
   let start =
