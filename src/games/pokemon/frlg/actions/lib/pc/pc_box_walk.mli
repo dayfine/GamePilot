@@ -2,7 +2,31 @@
     opening, from the overworld facing a Pokémon Center's PC to WITHDRAW
     POKéMON's box screen, and the hand's walk over a box's 30 slots and on to
     the next box. Pure. Moved out of {!Pc_withdraw_steps} unchanged in
-    behaviour; the walk itself is described there. *)
+    behaviour.
+
+    The opening: A at the PC, on a message a wait first and B only at the second
+    settled look in a row (as {!Pc_deposit_steps}: "Which PC should be
+    accessed?" has the PC list right behind it in pokefirered pc.inc, so a B on
+    the first look can cancel the list), A on the PC list's top row ("BILL'S PC"
+    or "SOMEONE'S PC") once read, A on WITHDRAW POKéMON once read (UP toward it
+    from a lower row). The box screen opens on the box the PC was last left on,
+    the hand on its first slot (pokefirered [InitCursor]). The hand goes along
+    the box's 30 slots, row by row, RIGHT on the first row, LEFT on the second
+    (DOWN between them). A slot whose panel shows something but no species yet
+    gets a second look.
+
+    Between boxes the hand goes to the box title with START, from a slot or the
+    buttons alike (pokefirered pokemon_storage_system_data.c,
+    [HandleInput_InBox_Normal] and [HandleInput_OnButtons]; five UPs from the
+    last row once ended a row short, on the buttons, console B 2026-11-30), LEFT
+    or RIGHT there once per box over (the caller's [scrolls]), then DOWN, which
+    puts it on the box's slot 2, and LEFT twice. The box title scrolls on LEFT
+    and RIGHT in any Button Mode, but L and R scroll only in Button Mode LR, and
+    in the default HELP mode L opens the help (pokefirered
+    pokemon_storage_system_data.c, [HandleInput_BoxTitle]; seen on console B,
+    2026-11-30). The fork's box change (PokemonFRLG_BoxOrganization.cpp) presses
+    R or L once per box, which assumes LR mode: this deliberately differs,
+    keeping the fork's timing of each box over. *)
 
 type look = {
   view : Frlg_readers.Pc_screen.view;
