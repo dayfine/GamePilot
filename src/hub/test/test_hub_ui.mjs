@@ -766,6 +766,7 @@ async function startManualHub(flags) {
   return {
     base,
     daemon,
+    killHub: () => hub.kill(),
     async stop() {
       const exited = (p) =>
         p.exitCode !== null || p.signalCode !== null ? null : new Promise((r) => p.once('exit', r));
@@ -885,6 +886,29 @@ test('Manual control refuses a post without the control header',
   try {
     const r = await fetch(hub.base + '/api/consoles/b/manual/start', { method: 'POST' });
     assert.equal(r.status, 403);
+  } finally {
+    await hub.stop();
+  }
+});
+
+test('Manual control: with the hub gone, a tap is logged as unreachable and the next one still goes',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub(['--manual-control', 'local']);
+  try {
+    const page = loadPageAgainst(hub.base);
+    await page.sandbox.refreshAll();
+    await waitFor('the panel', async () => !page.els('manualSection').classList.contains('hidden'));
+    page.els('manualConsole').value = 'b';
+    await page.sandbox.manualStart();
+    hub.killHub();
+    await sleep(200);
+    page.key('KeyX');
+    await waitFor('the first line', async () => logLines(page).length === 1);
+    page.key('KeyZ');
+    await waitFor('the second line', async () => logLines(page).length === 2);
+    assert.match(logLines(page)[0], /class="refused">B · hub unreachable/);
+    await page.sandbox.manualLeave();
+    assert.equal(page.els('manualState').textContent, 'not driving');
   } finally {
     await hub.stop();
   }
