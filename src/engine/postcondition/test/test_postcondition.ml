@@ -107,18 +107,6 @@ let list_cases =
           (Postcondition.unmet [ passed; failed; unread ]))
       "money: failed: expected $1, read $2\n\
        flag x: not checked: the game can't read it";
-    text_case "every event skipped: a change passes, the rest as read"
-      (fun () ->
-        List.map Postcondition.result_to_string
-          (Postcondition.after_every_event_skipped
-             [
-               Postcondition.count "coins" (Gained 20) ~start:(Some 50) ~read:50;
-               Postcondition.money (Spent 100) ~start:None ~read:5;
-               Postcondition.count "coins" (Exactly 20) ~start:None ~read:50;
-             ]))
-      "coins: passed: no event ran (every one skipped): nothing to change\n\
-       money: passed: no event ran (every one skipped): nothing to change\n\
-       coins: failed: expected 20, read 50";
     text_case "the log: one line per result, tagged, then the summary"
       (fun () -> Postcondition.log_lines ~tag:"Start" "cf-01" [ passed ])
       "[Start] cf-01 coins: passed: 20\n\

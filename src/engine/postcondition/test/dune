@@ -2,3 +2,10 @@
  (name test_postcondition)
  (modules test_postcondition)
  (libraries gamepilot.table_test gamepilot.engine_postcondition))
+
+(test
+ (name test_skipped_promises)
+ (modules test_skipped_promises)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries ounit2 matchers gamepilot.engine_postcondition))
