@@ -63,18 +63,20 @@ let active state = state.party.(0)
 let max_foe_hp = 160
 let hp_samples = 10
 
-let open_battle ?(lead = 1) ~row turns =
+let open_battle ?(lead = 1) ?rows ?(foe_hp = max_foe_hp) ?(paralyzed = false)
+    ~row turns =
   let party = Array.init 6 (fun i -> i + 1) in
   party.(0) <- lead;
   party.(lead - 1) <- 1;
+  Option.iter (List.iteri (fun i slot -> party.(i) <- slot)) rows;
   {
     screen = Battle row;
     party;
     hp = Array.make 6 10;
     moves = Array.make 6 1;
-    foe_hp = max_foe_hp;
+    foe_hp;
     sleeping = false;
-    paralyzed = false;
+    paralyzed;
     aqua_ring = false;
     ball = 0;
     fade_started = 0.;

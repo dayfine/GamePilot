@@ -31,6 +31,16 @@ Runs on: the Switch.
   Lead with a Thunder Wave user faster than Latias, so paralysis lands before Reflect Type, and
   give a fallback status user of another type (for example Venusaur's Sleep Powder) for when it
   does not.
+- Party slots in the options are save order, but the in-battle Pokémon list is in battle order:
+  each switch swaps the incoming Pokémon with the one on top. The catcher follows its own
+  switches, but not ones made by hand or by an earlier run in the same battle.
+- Starting it again mid-battle after a switch, open the Pokémon list, read it top to bottom and
+  give that order as `battle_rows` (for example `battle_rows=6,1,3,4,5,2` when Swampert, save
+  slot 6, is out and Venusaur, slot 2, is last), plus `fainted_slots` for any party member
+  already down.
+- Without `battle_rows` the catcher assumes the list as a battle starts, and a switch can bring
+  in the wrong Pokémon (console A, 2026-11-29: Electrode came in for Venusaur and its Discharge
+  knocked out a shiny Latios at 1 HP).
 - The yellow Paralysis pill has not yet been seen by the catcher on a console: its colour is
   drawn from the badge art. On the first paralysis run, watch that the catcher stops using the
   status move once the pill shows, and save a frame of the paralysed foe for the reader's tests.
@@ -45,6 +55,8 @@ Give each as `--options KEY=VALUE`:
 | `target` | groudon \| kyogre \| latios \| latias \| mewtwo \| generic | default `groudon` | Target encounter label for logs and policy defaults. |
 | `ball` | luxury \| ultra \| timer \| dusk \| premier \| master | default `luxury` | Poké Ball type to throw. |
 | `lead_slot` | 1 to 6 | default `1` | 1-based party slot sent out at battle start. |
+| `battle_rows` | text | optional | For a catcher started mid-battle after switches: the party slots the in-battle Pokemon list shows, top to bottom, e.g. 6,1,3,4,5,2 (the first is on the field; overrides lead_slot). |
+| `fainted_slots` | text | optional | For a catcher started mid-battle: party slots already fainted, e.g. 2 or 2,5. |
 | `status_slot` | 0 to 6 | default `1` | 1-based party slot of the Sleep or Paralysis move's user (0 disables status). |
 | `status_move` | 1 to 4 | default `3` | 1-based move slot of the status move (e.g. Sleep Powder, Stun Spore). |
 | `fallback_status_slot` | 0 to 6 | default `0` | Optional 1-based party slot of a fallback status move's user, tried once the first status move is given up (0 disables). |
@@ -133,6 +145,17 @@ cd src && opam exec -- dune exec -- gamepilot run bdsp.battle_catch \
 <!-- plans: 6ef8376e118a -->
 <!-- /generated -->
 
+Each turn the catcher reads two facts about the foe, apart from each other: its HP (high, above
+the target, or low; an unread bar counts as low) and its status (none, or statused). Neither
+sets an order: Thunder Wave at full HP before False Swipe is as allowed as the other way round.
+
+- **High HP, no status:** status, False Swipe and the heavy chipper, setup, heals, switches, balls.
+- **High HP, statused:** the same without status moves, which would waste a turn.
+- **Low HP, no status:** status moves, heals, switches, balls; nothing that deals damage.
+- **Low HP, statused:** balls, heals and switches only, whoever is out.
+
+A move no option names (Electrode's Discharge) is never used.
+
 1. **Status first:** Uses the configured `status_slot` / `status_move` whenever the foe shows no
    status pill (neither Sleep's blue nor Paralysis's yellow), and `fallback_status_slot` /
    `fallback_status_move` once the first is given up after `status_tries` turns without a status.
@@ -147,6 +170,9 @@ cd src && opam exec -- dune exec -- gamepilot run bdsp.battle_catch \
    re-chipping if it heals (e.g. Rest / Aqua Ring). A foe asleep from its own Rest counts as
    statused.
    When using medicine, the catcher waits for the recipient prompt before confirming.
+5. **Faints:** When our Pokémon faints, the next in line that has not fainted comes in (the
+   wall, the status user, the fallback status user, the False Swiper, the chipper, then the rest)
+   and the plan goes on with what is left.
 
 The catcher reads both HP bars only once they have held still for 0.3 s with the menu up: the
 plates slide in over the field as the menu appears, and a bar read mid-slide is wrong.

@@ -242,10 +242,37 @@ let reflect_type_options =
    Thunder Waves instead of using a third. *)
 let immune_turns = [ (Move (1, 2), []); (Move (1, 2), []) ]
 
+(* Console A, 2026-11-29 (battle-catch-testing-9): the catcher was started
+   again after Venusaur (2) had come in for Electrode (1) and Swampert (6)
+   for Venusaur, so the list read Swampert, Electrode, Milotic, Infernape,
+   Garchomp, Venusaur. Told that order, the catcher finds Venusaur on row 5
+   for its setup and False Swipe; Latios is paralysed at full HP. *)
+let restart_rows = [ 6; 1; 3; 4; 5; 2 ]
+
+let restart_turns =
+  [
+    (Change 2, []);
+    (Move (2, 4), []);
+    (Move (2, 4), []);
+    (Move (2, 2), [ Foe_hp 1 ]);
+    (luxury, [ Caught ]);
+  ]
+
+let restart_options = ("battle_rows", "6,1,3,4,5,2") :: electrode_lead_options
+
+let venusaur_out_options =
+  ("battle_rows", "2,1,3,4,5,6") :: electrode_lead_options
+
+(* Venusaur faints with Latios paralysed at 1 HP: Electrode comes in from
+   row 1 and throws; Discharge is never in the script. *)
+let throw_faint_turns =
+  [ (luxury, [ Faint ]); (Send_in 1, []); (luxury, [ Caught ]) ]
+
 let options ~target pairs =
   let declare (key, _) : Run_options.declared =
     let value =
-      if List.mem key [ "target"; "fallback_ball" ] then Run_options.Text
+      if List.mem key [ "target"; "fallback_ball"; "battle_rows" ] then
+        Run_options.Text
       else Run_options.Int_range (-20, 99)
     in
     { key; value; presence = Required; doc = key }
@@ -257,9 +284,9 @@ let run state options =
   let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
   play state (Bdsp_battle_catch.Battle_catch.run ~picture ~options)
 
-let check_catch ?lead ?(hud_slide_ms = 0.) ?(ends = Overworld) ~target ~row
-    ~turns ~expected pairs =
-  let state = open_battle ?lead ~row turns in
+let check_catch ?lead ?rows ?foe_hp ?paralyzed ?(hud_slide_ms = 0.)
+    ?(ends = Overworld) ~target ~row ~turns ~expected pairs =
+  let state = open_battle ?lead ?rows ?foe_hp ?paralyzed ~row turns in
   state.hud_slide_ms <- hud_slide_ms;
   let caught, result = run state (options ~target pairs) in
   if (not caught) || result <> expected then failwith result;
@@ -326,6 +353,27 @@ let () =
     ~expected:
       "bdsp.battle_catch: CAUGHT latios (turns=7 balls=2 switches=2 heals=0)"
     electrode_lead_options;
+  check_catch ~target:"latios" ~rows:restart_rows ~paralyzed:true ~row:0
+    ~turns:restart_turns
+    ~expected:
+      "bdsp.battle_catch: CAUGHT latios (turns=5 balls=1 switches=1 heals=0)"
+    restart_options;
+  (* Without the list's order the catcher takes row 1 for Venusaur and sends
+     in Electrode: the regression. *)
+  (match
+     run
+       (open_battle ~rows:restart_rows ~paralyzed:true ~row:0 restart_turns)
+       (options ~target:"latios" electrode_lead_options)
+   with
+  | _ -> failwith "save order was taken for the list's rows"
+  | exception Failure msg ->
+      if msg <> "expected switch to slot 2, got switch to slot 1" then
+        failwith msg);
+  check_catch ~target:"latios" ~rows:[ 2; 1; 3; 4; 5; 6 ] ~foe_hp:1
+    ~paralyzed:true ~row:0 ~turns:throw_faint_turns
+    ~expected:
+      "bdsp.battle_catch: CAUGHT latios (turns=2 balls=2 switches=1 heals=0)"
+    venusaur_out_options;
   check_catch ~target:"latios" ~row:0 ~ends:Exp_panel ~turns:exp_panel_turns
     ~expected:
       "bdsp.battle_catch: CAUGHT latios (turns=2 balls=2 switches=0 heals=0)"

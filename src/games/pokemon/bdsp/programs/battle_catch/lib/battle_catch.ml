@@ -39,12 +39,13 @@ let run_checked ~picture (cfg : Opts.t) =
       ~fallback_ball_steps:cfg.fallback_ball_steps
       {
         picture;
-        initial_active_slot = cfg.lead_slot;
+        party_rows = cfg.start.party_rows;
         bag = cfg.bag;
         timing = BCS.default_timing;
       }
   in
-  CR.run ~log:Effects.show_log steps cfg.policy |> format_outcome cfg.target
+  CR.run ~log:Effects.show_log ~fainted:cfg.start.fainted steps cfg.policy
+  |> format_outcome cfg.target
 
 let run ~picture ?(options = Run_options.none) () =
   match Opts.of_run_options options with

@@ -28,7 +28,9 @@
     on the foe" instead of trying again.
 
     {!decide} never emits {!Catch_state.Switch_to} for a slot in
-    [state.fainted]. *)
+    [state.fainted]. Each turn it reads the foe's HP and status
+    ({!Foe_condition}) and takes the first step above whose command they allow;
+    a ball when none has one. *)
 
 val decide : Catch_state.policy -> Catch_state.t -> Catch_state.command
 (** Choose the next {!Catch_state.command} for the observed battle state. *)

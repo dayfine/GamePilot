@@ -63,5 +63,12 @@ type outcome =
 val empty_summary : summary
 (** Zeroed {!summary} at the start of a catch attempt. *)
 
-val run : ?log:(string -> unit) -> game_steps -> Catch_state.policy -> outcome
-(** Run the catch loop until a terminal {!outcome} is reached. *)
+val run :
+  ?log:(string -> unit) ->
+  ?fainted:int list ->
+  game_steps ->
+  Catch_state.policy ->
+  outcome
+(** Run the catch loop until a terminal {!outcome} is reached. [fainted] (none
+    by default) lists party slots already fainted when the loop starts, as on a
+    catcher restarted mid-battle. *)

@@ -101,9 +101,12 @@ let status_or_pause policy state =
       | Some pause -> Some pause
       | None -> Some (Pause_for_user "need status before false swipe"))
 
+(* Setup only pays while the foe's HP is high: with it low, setup is not
+   allowed, and neither is switching in for it. *)
 let setup_for policy state (su : setup_config) =
   if
     state.balls_thrown > 0
+    || (Foe_condition.of_state policy state).hp = Low
     || state.setup_uses_done >= su.uses
     || is_fainted state su.slot
   then None
@@ -143,11 +146,20 @@ let foe_statused state =
   | None -> false
 
 (* With the False Swiper gone, a statused foe in the red is worth balls: a
-   paralysed or sleeping foe there catches nearly as well as at 1 HP. *)
-let chip_for_swiper policy state ratio (fs : false_swipe_config) =
-  if is_fainted state fs.slot then
-    if foe_statused state && ratio <= foe_red_zone then None
-    else Some (Pause_for_user "foe above HP target and false swiper fainted")
+   paralysed or sleeping foe there catches nearly as well as at 1 HP. Any
+   other foe above the target pauses: balls at full HP only use them up
+   (battle-catch-testing-3, Groudon's Rest after Venusaur fainted). *)
+let swiper_lost_command policy state =
+  match (policy.false_swiper, state.foe_hp_ratio) with
+  | Some fs, Some ratio
+    when is_fainted state fs.slot
+         && ratio > Foe_condition.hp_threshold policy state
+         && not (foe_statused state && ratio <= foe_red_zone) ->
+      Some (Pause_for_user "foe above HP target and false swiper fainted")
+  | _ -> None
+
+let chip_for_swiper policy state (fs : false_swipe_config) =
+  if is_fainted state fs.slot then None
   else if fs.require_status && needs_status state then
     status_or_pause policy state
   else
@@ -159,12 +171,8 @@ let chip_command policy state =
   match state.foe_hp_ratio with
   | None -> None
   | Some ratio ->
-      let threshold =
-        if state.balls_thrown > 0 then policy.foe_hp_rechip
-        else policy.foe_hp_target
-      in
-      if ratio <= threshold then None
-      else Option.bind policy.false_swiper (chip_for_swiper policy state ratio)
+      if ratio <= Foe_condition.hp_threshold policy state then None
+      else Option.bind policy.false_swiper (chip_for_swiper policy state)
 
 let status_command policy state =
   if policy.reapply_status && needs_status state then
@@ -198,20 +206,29 @@ let limit_command policy state =
          (Printf.sprintf "ball limit reached (%d)" policy.max_balls))
   else None
 
-let first_some xs ~default =
-  match List.find_map Fun.id xs with Some v -> v | None -> default
+let steps =
+  [
+    limit_command;
+    survival_command;
+    setup_command;
+    heavy_chip_command;
+    swiper_lost_command;
+    chip_command;
+    status_command;
+  ]
 
+(* The first step whose command the foe's HP and status allow; a ball when
+   none has one. *)
 let decide policy state =
-  first_some
-    [
-      limit_command policy state;
-      survival_command policy state;
-      setup_command policy state;
-      heavy_chip_command policy state;
-      chip_command policy state;
-      status_command policy state;
-    ]
-    ~default:(ball_command policy state)
+  let condition = Foe_condition.of_state policy state in
+  let allowed step =
+    match step policy state with
+    | Some cmd when Foe_condition.allows policy state condition cmd -> Some cmd
+    | Some _ | None -> None
+  in
+  match List.find_map allowed steps with
+  | Some cmd -> cmd
+  | None -> ball_command policy state
 
 let next_send_in policy ~fainted =
   List.find_opt (fun slot -> not (List.mem slot fainted)) policy.send_in_order

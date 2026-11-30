@@ -10,6 +10,7 @@ type t = {
   bag : BCS.bag_layout;
   fallback_ball_steps : int;
   policy : CS.policy;
+  start : Battle_catch_start.t;
 }
 
 let status_hp = 0.55
@@ -257,11 +258,22 @@ let of_run_options opts =
   in
   let* slots = parse_slots opts in
   let* bag = parse_bag opts in
+  let* start =
+    Battle_catch_start.of_run_options opts ~lead_slot:slots.lead_slot
+  in
   let policy =
     build_policy ~ball_name ~fallback_ball ~max_balls ~max_turns ~status_tries
       slots
   in
-  Ok { target; lead_slot = slots.lead_slot; bag; fallback_ball_steps; policy }
+  Ok
+    {
+      target;
+      lead_slot = slots.lead_slot;
+      bag;
+      fallback_ball_steps;
+      policy;
+      start;
+    }
 
 let format_summary cfg =
   let chip_text =
@@ -271,5 +283,6 @@ let format_summary cfg =
         Printf.sprintf "slot%d/m%d(floor=%.0f%%)" hc.slot hc.move_slot
           (hc.foe_hp_floor *. pct_divisor)
   in
-  Printf.sprintf "target=%s ball=%s lead=%d chipper=%s max_balls=%d" cfg.target
-    cfg.policy.ball_name cfg.lead_slot chip_text cfg.policy.max_balls
+  Printf.sprintf "target=%s ball=%s lead=%d chipper=%s max_balls=%d %s"
+    cfg.target cfg.policy.ball_name cfg.lead_slot chip_text cfg.policy.max_balls
+    (Battle_catch_start.format_summary cfg.start)

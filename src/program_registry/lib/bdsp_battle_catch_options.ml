@@ -53,6 +53,23 @@ let all : Run_options.declared list =
     };
     int_opt "lead_slot" 1 catch_b.max_slot "1"
       "1-based party slot sent out at battle start.";
+    {
+      key = "battle_rows";
+      value = Run_options.Text;
+      presence = Run_options.Optional;
+      doc =
+        "For a catcher started mid-battle after switches: the party slots the \
+         in-battle Pokemon list shows, top to bottom, e.g. 6,1,3,4,5,2 (the \
+         first is on the field; overrides lead_slot).";
+    };
+    {
+      key = "fainted_slots";
+      value = Run_options.Text;
+      presence = Run_options.Optional;
+      doc =
+        "For a catcher started mid-battle: party slots already fainted, e.g. 2 \
+         or 2,5.";
+    };
     int_opt "status_slot" 0 catch_b.max_slot "1"
       "1-based party slot of the Sleep or Paralysis move's user (0 disables \
        status).";
