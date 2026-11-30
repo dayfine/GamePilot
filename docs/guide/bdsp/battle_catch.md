@@ -45,7 +45,10 @@ Runs on: the Switch.
   (`full_restores`, `max_potions`) and their rows in the Medicine pocket (`full_restore_row`,
   `max_potion_row`, counted from 0 at the top; defaults 5 and 4 fit Potion, Fresh Water, Super
   Potion, Hyper Potion, Max Potion, Full Restore). The catcher counts them down and knows a
-  used-up item leaves the list. Nothing reads the item names back, so check the rows first.
+  used-up item leaves the list.
+- The rows only say which way to look first: the Bag remembers its cursor between heals, so the
+  catcher finds each medicine by its icon on the list and checks the highlighted row before each
+  A. A medicine it cannot find, or a cursor that is not on it, pauses the catch with nothing used.
 - The yellow Paralysis pill has not yet been seen by the catcher on a console: its colour is
   drawn from the badge art. On the first paralysis run, watch that the catcher stops using the
   status move once the pill shows, and save a frame of the paralysed foe for the reader's tests.
@@ -182,7 +185,17 @@ A move no option names (Electrode's Discharge) is never used.
 5. **Heals:** At half HP or less, the Pokémon out takes a Full Restore, or a Max Potion once
    those are gone (as the fork's FRLG AutoStory heals in a hard fight). While either is left
    the wall does not use `wall_heal_move`; after that it does.
-6. **Faints:** When our Pokémon faints, the next in line that has not fainted comes in (the
+6. **Out of PP:** On the move list the catcher reads the chosen move's PP before pressing A.
+   A red number (none left), or a list still up 2 s after A, makes it press B back to the menu
+   and choose again, never that move for the rest of the battle.
+
+   Without its heal move the wall heals from the Bag (a Full Restore or Max Potion when you give
+   `full_restores` / `max_potions`, else `heal_row`). Without the status move, the fallback
+   status user takes over; without False Swipe, a foe above the HP target pauses.
+
+   PP spent in earlier battles counts: console A's Venusaur came into battle-catch-testing-13
+   with Synthesis at 2/5, so give the wall medicine for a long catch.
+7. **Faints:** When our Pokémon faints, the next in line that has not fainted comes in (the
    wall, the status user, the fallback status user, the False Swiper, the chipper, then the rest)
    and the plan goes on with what is left.
 
@@ -191,7 +204,7 @@ plates slide in over the field as the menu appears, and a bar read mid-slide is 
 
 The catcher reads the highlighted battle command before opening Fight, Pokémon, or Bag.
 If it cannot verify the intended row, it pauses without confirming a command.
-Inside those menus it still counts presses: the move row, the party row, the Bag
+Inside those menus it still counts presses (the move list is read for PP only): the move row, the party row, the Bag
 pocket and `heal_row` (or a medicine's row), and the ball carousel are not read back, so a
 wrong row uses whichever item sits there.
 
@@ -204,9 +217,10 @@ on the console.
   battle fades to black. The run ends on the EXP panel; press A to go on (to the Pokédex entry or
   nickname prompt for a new species).
 - **Paused:** Stops safely on turn limit, ball limit, a status move with no effect on the foe,
-  unexpected dialog, or timeout — never clicks Run.
+  False Swipe out of PP with the foe's HP high, unexpected dialog, or timeout — never clicks Run.
 
 ## How it works
 
 Wires `Bdsp_battle_catch.Battle_catch_options`, `Bdsp_actions.Battle_catch_steps`, and
-`Pokemon_catch.Catch_runner` over `Bdsp_readers.Battle_hud`.
+`Pokemon_catch.Catch_runner` over `Bdsp_readers.Battle_hud` and `Bdsp_readers.Battle_move_list`
+(the move list's PP).

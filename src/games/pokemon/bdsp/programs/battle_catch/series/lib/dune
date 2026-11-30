@@ -5,6 +5,8 @@
   gamepilot.run_flags
   gamepilot.engine_run
   gamepilot.run_options
+  gamepilot.repo_io
+  gamepilot.bdsp_readers
   gamepilot.bdsp_rules
   gamepilot.bdsp_checkpoint_series
   gamepilot.bdsp_battle_catch))

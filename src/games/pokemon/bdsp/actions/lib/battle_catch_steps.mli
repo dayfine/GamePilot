@@ -6,7 +6,15 @@
     Paralysis pills both count as statused, so either status move works),
     {!Bdsp_readers.Battle_detector}, {!Bdsp_readers.Dialog_detector},
     {!Bdsp_readers.Battle_exp_panel} (the party's EXP gains after the caught
-    text: a catch once a ball was thrown) and {!Switch.Black_screen}.
+    text: a catch once a ball was thrown), {!Bdsp_readers.Battle_move_list} (the
+    chosen move's PP on the move list) and {!Switch.Black_screen}.
+
+    A move whose PP reads 0, or whose A leaves the move list up for 2 s, is
+    backed out of with B and reported as
+    {!Pokemon_catch.Catch_runner.Move_refused}: BDSP does nothing on A for a
+    move with no PP left, and waiting there only times out
+    (battle-catch-testing-13, Synthesis at 0/5). When the list cannot be read,
+    the move is confirmed unread, and that 2 s check still backs out.
 
     Safety invariant: this adapter never selects the Run button (row 3 of the
     BDSP battle menu) and pauses cleanly on any timeout or unrecognized
@@ -22,11 +30,19 @@ type bag_layout = {
           pocket (positive = Right, negative = Left). *)
   heal_row : int;
       (** 0-based row of the item {!Pokemon_catch.Catch_state.Heal_active} uses
-          in the Medicine pocket. *)
+          in the Medicine pocket. Nothing reads that item back: the cursor is
+          moved from the row it was left on in this battle (the Bag remembers
+          it), the top at first. *)
   medicines : Medicine_pocket_rows.t;
       (** Where the named medicines of {!Pokemon_catch.Catch_state.Use_medicine}
           sit in the Medicine pocket, and how many there are: the one count of
-          them, given to the policy at each action menu as [medicines_left]. *)
+          them, given to the policy at each action menu as [medicines_left]. The
+          rows only say which way to look first: the cursor is moved onto a
+          medicine by reading the list ({!Medicine_cursor}). *)
+  medicine_icons : (string * string) list;
+      (** Each named medicine's icon template, the PNG's bytes
+          ({!Bdsp_readers.Medicine_list.icon_asset}); a medicine without one is
+          never used (the catch pauses). *)
 }
 (** Bag navigation offsets for throwing balls and healing in battle. *)
 

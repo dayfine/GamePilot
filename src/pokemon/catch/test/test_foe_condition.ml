@@ -1,8 +1,8 @@
 (* Unit tests for Foe_condition and Catch_policy.decide under it: battle
    reads and the foe HP / status each gives, every kind of command in each of
    the four cells, a sweep of low-HP reads in which no command deals damage,
-   the status-first opening, a restart with a fainted slot, and the medicine
-   heals. *)
+   the status-first opening, a restart with a fainted slot, the medicine
+   heals, and moves the game refused for having no PP left. *)
 
 open OUnit2
 open Matchers
@@ -276,7 +276,7 @@ let test_restart_with_fainted _ =
           Ok
             (Option.value ~default:(Catch_runner.Unexpected "end")
                (Queue.take_opt events)));
-      execute = (fun _ -> Ok ());
+      execute = (fun _ -> Ok Catch_runner.Done);
       send_in =
         (fun slot ->
           sent := slot :: !sent;
@@ -289,6 +289,74 @@ let test_restart_with_fainted _ =
     (equal_to ~msg:"Electrode's slot 1 fainted, Venusaur's 2 too: slot 3"
        ~printer:[%show: int list] [ 3 ])
 
+(* battle-catch-testing-13 (2026-11-29): Venusaur's Synthesis (1) at 0/5.
+   Once the game refused it, the wall at low HP takes a Bag heal, or medicine
+   when the Bag holds some; Thunder Wave (Electrode's 2) out brings Sleep
+   Powder; False Swipe out with the foe above the target pauses. *)
+let test_moves_out _ =
+  let synthesis_out = [ (2, 1) ] in
+  let decide ?(policy = latios_policy) ?(left = []) ?(active_slot = 2)
+      ?(active_hp = 0.3) ?(foe_hp = 0.01) ?(foe_status = Some Paralyzed)
+      ?(setup_done = 0) moves_out =
+    Catch_policy.decide policy
+      {
+        (read ~active_slot ~active_hp ~foe_hp ~foe_status ()) with
+        medicines_left = left;
+        moves_out;
+        setup_uses_done = setup_done;
+      }
+  in
+  assert_that (decide []) (is_command ~msg:"Synthesis with PP" (Use_move 1));
+  assert_that (decide synthesis_out)
+    (is_command ~msg:"Synthesis out: a Bag heal" Heal_active);
+  assert_that
+    (decide ~policy:medicine_policy ~left:[ ("Max Potion", 1) ] synthesis_out)
+    (is_command ~msg:"Synthesis out, medicine held" (Use_medicine "Max Potion"));
+  assert_that
+    (decide ~active_slot:1 ~active_hp:1.0 ~foe_hp:1.0 ~foe_status:(Some Healthy)
+       [ (1, 2) ])
+    (is_command ~msg:"Thunder Wave out: to Venusaur's Sleep Powder"
+       (Switch_to 2));
+  assert_that
+    (decide ~active_hp:1.0 ~foe_hp:1.0 ~setup_done:2 [ (2, 2) ])
+    (is_command ~msg:"False Swipe out, foe at full HP"
+       (Pause_for_user "foe above HP target and False Swipe out of PP"))
+
+(* The runner keeps a refused move out and decides again: no turn used. *)
+let test_refused_move_runner _ =
+  let menu = read ~active_hp:0.3 ~foe_hp:0.01 ~foe_status:(Some Paralyzed) () in
+  let events =
+    Queue.of_seq
+      (List.to_seq [ Catch_runner.Action_menu menu; Action_menu menu ])
+  in
+  let executed = ref [] in
+  let steps : Catch_runner.game_steps =
+    {
+      next_event =
+        (fun () ->
+          Ok
+            (Option.value ~default:(Catch_runner.Unexpected "end")
+               (Queue.take_opt events)));
+      execute =
+        (fun cmd ->
+          executed := cmd :: !executed;
+          match cmd with
+          | Use_move 1 -> Ok Catch_runner.Move_refused
+          | _ -> Ok Catch_runner.Done);
+      send_in = (fun _ -> Ok ());
+    }
+  in
+  let outcome = Catch_runner.run steps latios_policy in
+  assert_that (List.rev !executed)
+    (equal_to ~msg:"Synthesis refused, then a Bag heal"
+       ~printer:(fun cs -> String.concat ", " (List.map describe_command cs))
+       [ Use_move 1; Heal_active ]);
+  match outcome with
+  | Paused { summary; _ } ->
+      assert_that summary.turns
+        (equal_to ~msg:"the refused move used no turn" ~printer:string_of_int 1)
+  | _ -> assert_failure "expected a pause at the script's end"
+
 let () =
   run_test_tt_main
     ("foe_condition"
@@ -300,4 +368,6 @@ let () =
            "status_first_opening" >:: test_status_first_opening;
            "restart_with_fainted" >:: test_restart_with_fainted;
            "medicine_heals" >:: test_medicine_heals;
+           "moves_out" >:: test_moves_out;
+           "refused_move_runner" >:: test_refused_move_runner;
          ])

@@ -82,7 +82,10 @@ let forced_switch_frame ~t_ms : Effects.measurements =
       ];
   }
 
-let run_scripted ?(on_press = fun _ _ -> ()) frames f =
+(* With [timed], a frame past a wait's deadline stays queued for the next
+   wait, and the wait times out first; without, a wait takes frames until one
+   holds, whatever their times. *)
+let run_scripted ?(on_press = fun _ _ -> ()) ?(timed = false) frames f =
   let queue = Queue.of_seq (List.to_seq frames) in
   let now = ref 0. in
   let presses = ref [] in
@@ -113,12 +116,18 @@ let run_scripted ?(on_press = fun _ _ -> ()) frames f =
     | Effects.Await (pred, timeout_ms) ->
         Some
           (fun k ->
+            let deadline = !now +. float_of_int timeout_ms in
             let rec next () =
-              match Queue.take_opt queue with
+              match Queue.peek_opt queue with
               | None ->
-                  now := !now +. float_of_int timeout_ms;
+                  now := deadline;
                   Effects.Timeout
-              | Some (m : Effects.measurements) ->
+              | Some (m : Effects.measurements) when timed && m.t_ms > deadline
+                ->
+                  now := deadline;
+                  Effects.Timeout
+              | Some m ->
+                  ignore (Queue.take queue : Effects.measurements);
                   now := m.t_ms;
                   if pred m then Effects.Holds m else next ()
             in
@@ -139,6 +148,7 @@ let test_cfg : Battle_catch_steps.config =
         heal_pocket_steps = 0;
         heal_row = 0;
         medicines = Medicine_pocket_rows.empty;
+        medicine_icons = [];
       };
     timing =
       {
@@ -174,6 +184,36 @@ let battle_cursor_frame ~t_ms ~row =
   in
   { menu with probes = probes @ menu.probes }
 
+(* The move list as Bdsp_readers.Battle_move_list reads it: the Y badge's
+   blue, light PP cells, and [out] the 1-based slots whose PP number is red. *)
+let move_list_frame ?(out = []) ~t_ms () : Effects.measurements =
+  let cells =
+    List.init 4 (fun i ->
+        ( Printf.sprintf "bdsp_move_cell_%d" i,
+          cs (248., 248., 248.) (1., 1., 1.) ))
+  in
+  let numbers =
+    List.init 4 (fun i ->
+        let share = if List.mem (i + 1) out then 0.05 else 0. in
+        ( Printf.sprintf "bdsp_move_pp_%d" i,
+          Wire.Line_shares { rows = [ share ]; columns = [ share ] } ))
+  in
+  {
+    Wire.seq = 7;
+    t_ms;
+    probes =
+      (("bdsp_move_info_badge", cs (83., 154., 225.) (8., 8., 8.)) :: cells)
+      @ numbers;
+  }
+
+(* The list held past its fade-in, then gone as the move starts. *)
+let move_list_then_gone ~t_ms =
+  [
+    move_list_frame ~t_ms ();
+    move_list_frame ~t_ms:(t_ms +. 200.) ();
+    clear_frame ~t_ms:(t_ms +. 300.);
+  ]
+
 let test_move_opens_fight_when_pokemon_is_highlighted () =
   let fight_frame = battle_cursor_frame ~t_ms:450. ~row:0 in
   let confirms = ref [] in
@@ -186,6 +226,7 @@ let test_move_opens_fight_when_pokemon_is_highlighted () =
       battle_cursor_frame ~t_ms:200. ~row:1;
       fight_frame;
     ]
+    @ move_list_then_gone ~t_ms:1000.
   in
   let result, presses =
     run_scripted ~on_press frames (fun () ->
@@ -195,7 +236,7 @@ let test_move_opens_fight_when_pokemon_is_highlighted () =
             steps.execute (Catch_state.Use_move 3)
         | _ -> Error "expected the opening battle menu")
   in
-  assert_eq "sleep move input completes" result (Ok ());
+  assert_eq "sleep move input completes" result (Ok Catch_runner.Done);
   assert_eq "first confirmation waits for Fight to be highlighted"
     (List.rev !confirms |> List.hd)
     fight_frame.t_ms;
@@ -209,26 +250,32 @@ let test_scripted_kyogre_catch () =
       (* Turn 1: Venusaur (2) vs awake full-HP Kyogre -> Sleep Powder (move 1). *)
       menu_frame ~t_ms:100. ~foe_filled:10 ~player_filled:10 ~asleep:false;
       battle_cursor_frame ~t_ms:101. ~row:0;
-      (* Dialog between turns -> advances with A. *)
-      dialog_frame ~t_ms:200.;
-      (* Turn 2: Kyogre asleep, still full HP -> switch to Garchomp (5). *)
-      menu_frame ~t_ms:300. ~foe_filled:10 ~player_filled:10 ~asleep:true;
-      battle_cursor_frame ~t_ms:301. ~row:0;
-      battle_cursor_frame ~t_ms:450. ~row:1;
-      (* Turn 3: Garchomp (5) uses False Swipe (move 2). *)
-      menu_frame ~t_ms:400. ~foe_filled:10 ~player_filled:10 ~asleep:true;
-      battle_cursor_frame ~t_ms:401. ~row:0;
-      (* Turn 4: Kyogre at 10% HP (<= 0.15) -> fragile Garchomp switches to Milotic (3). *)
-      menu_frame ~t_ms:500. ~foe_filled:1 ~player_filled:10 ~asleep:true;
-      battle_cursor_frame ~t_ms:501. ~row:0;
-      battle_cursor_frame ~t_ms:550. ~row:1;
-      (* Turn 5: Milotic (3) throws Luxury Ball. *)
-      menu_frame ~t_ms:600. ~foe_filled:1 ~player_filled:10 ~asleep:true;
-      (* Battle fades to black and clears -> Caught! *)
-      black_frame ~t_ms:700.;
-      clear_frame ~t_ms:1000.;
-      clear_frame ~t_ms:1300.;
     ]
+    @ move_list_then_gone ~t_ms:110.
+    @ [
+        (* Dialog between turns -> advances with A. *)
+        dialog_frame ~t_ms:200.;
+        (* Turn 2: Kyogre asleep, still full HP -> switch to Garchomp (5). *)
+        menu_frame ~t_ms:300. ~foe_filled:10 ~player_filled:10 ~asleep:true;
+        battle_cursor_frame ~t_ms:301. ~row:0;
+        battle_cursor_frame ~t_ms:450. ~row:1;
+        (* Turn 3: Garchomp (5) uses False Swipe (move 2). *)
+        menu_frame ~t_ms:400. ~foe_filled:10 ~player_filled:10 ~asleep:true;
+        battle_cursor_frame ~t_ms:401. ~row:0;
+      ]
+    @ move_list_then_gone ~t_ms:410.
+    @ [
+        (* Turn 4: Kyogre at 10% HP (<= 0.15) -> fragile Garchomp switches to Milotic (3). *)
+        menu_frame ~t_ms:500. ~foe_filled:1 ~player_filled:10 ~asleep:true;
+        battle_cursor_frame ~t_ms:501. ~row:0;
+        battle_cursor_frame ~t_ms:550. ~row:1;
+        (* Turn 5: Milotic (3) throws Luxury Ball. *)
+        menu_frame ~t_ms:600. ~foe_filled:1 ~player_filled:10 ~asleep:true;
+        (* Battle fades to black and clears -> Caught! *)
+        black_frame ~t_ms:700.;
+        clear_frame ~t_ms:1000.;
+        clear_frame ~t_ms:1300.;
+      ]
   in
   let policy = Battle_catch_presets.kyogre_policy kyogre_slots in
   let outcome, presses =
@@ -243,6 +290,46 @@ let test_scripted_kyogre_catch () =
     (Catch_runner.Caught expected_summary);
   (* Safety invariant: never press Up (which wraps to Run from Fight). *)
   assert_eq "never presses Up" (List.mem Wire.Up presses) false
+
+(* battle-catch-testing-13: Synthesis at 0/5, where A does nothing. The
+   steps read the red PP, back out with B, never confirm the move, and say
+   the game refused it. *)
+let test_zero_pp_backs_out () =
+  let frames =
+    [
+      battle_cursor_frame ~t_ms:100. ~row:0;
+      move_list_frame ~out:[ 1 ] ~t_ms:600. ();
+      move_list_frame ~out:[ 1 ] ~t_ms:800. ();
+      battle_cursor_frame ~t_ms:1000. ~row:0;
+    ]
+  in
+  let result, presses =
+    run_scripted frames (fun () ->
+        let steps = Battle_catch_steps.make test_cfg in
+        steps.execute (Catch_state.Use_move 1))
+  in
+  assert_eq "0 PP: refused" result (Ok Catch_runner.Move_refused);
+  assert_eq "Fight, then B back out: no A on the move" presses
+    [ Wire.A; Wire.B ]
+
+(* A move whose PP reads fine but whose A leaves the list up (a misread, or
+   a move the game will not use this turn) is backed out of, not waited on. *)
+let test_list_still_up_backs_out () =
+  let still_up =
+    List.init 12 (fun i ->
+        move_list_frame ~t_ms:(600. +. (200. *. float_of_int i)) ())
+  in
+  let frames =
+    (battle_cursor_frame ~t_ms:100. ~row:0 :: still_up)
+    @ [ battle_cursor_frame ~t_ms:3200. ~row:0 ]
+  in
+  let result, presses =
+    run_scripted ~timed:true frames (fun () ->
+        let steps = Battle_catch_steps.make test_cfg in
+        steps.execute (Catch_state.Use_move 1))
+  in
+  assert_eq "list still up: refused" result (Ok Catch_runner.Move_refused);
+  assert_eq "Fight, the move, then B" presses [ Wire.A; Wire.A; Wire.B ]
 
 let test_timeout_pauses_safely () =
   let policy = Battle_catch_presets.groudon_policy kyogre_slots in
@@ -339,7 +426,7 @@ let test_heal_waits_until_target_prompt () =
       (bag_action_frames @ [ medicine_item_list; medicine_target_prompt ])
       heal_active
   in
-  assert_eq "confirmed medicine on active Pokémon" result (Ok ());
+  assert_eq "confirmed medicine on active Pokémon" result (Ok Catch_runner.Done);
   assert_eq "recipient confirmed only after target prompt has settled"
     (List.hd !confirmations > medicine_target_prompt.t_ms)
     true
@@ -391,6 +478,8 @@ let () =
   test_reads_either_pill ();
   test_move_opens_fight_when_pokemon_is_highlighted ();
   test_scripted_kyogre_catch ();
+  test_zero_pp_backs_out ();
+  test_list_still_up_backs_out ();
   test_timeout_pauses_safely ();
   test_forced_switch_accepts_prompt_before_party_select ();
   test_heal_waits_until_target_prompt ();

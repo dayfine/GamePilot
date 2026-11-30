@@ -9,7 +9,11 @@
     After each status-move turn it reads the foe's status at the next action
     menu and counts the consecutive turns that left it without one
     ({!Catch_state.t.status_misses}), so the policy can give up a status move
-    the foe is immune to. *)
+    the foe is immune to.
+
+    A move the game refuses ({!Move_refused}) is kept as out of PP for the rest
+    of the battle ({!Catch_state.t.moves_out}), and the policy decides again at
+    the next action menu. *)
 
 (** Next observable event in an ongoing wild catch battle. *)
 type event =
@@ -27,10 +31,19 @@ type event =
   | Unexpected of string
       (** Unrecognized screen or prompt; triggers a safe {!Paused} stop. *)
 
+(** What became of a command {!game_steps.execute} was given. *)
+type executed =
+  | Done  (** Carried out: the turn is under way. *)
+  | Move_refused
+      (** A {!Catch_state.Use_move} the game would not use: its PP read 0, or
+          confirming it did not start the turn. The steps are back on the action
+          menu and no turn was used; the runner lists the move in
+          {!Catch_state.t.moves_out} for the rest of the battle. *)
+
 type game_steps = {
   next_event : unit -> (event, string) result;
       (** Wait for and read the next battle {!event}. *)
-  execute : Catch_state.command -> (unit, string) result;
+  execute : Catch_state.command -> (executed, string) result;
       (** Carry out a chosen {!Catch_state.command} at the action menu. *)
   send_in : int -> (unit, string) result;
       (** Send in the given 1-based party slot at a forced switch-in screen. *)

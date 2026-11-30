@@ -13,8 +13,14 @@
   gamepilot.bdsp_actions))
 
 (tests
- (names test_battle_party_rows test_medicine_pocket_rows)
- (modules test_battle_party_rows test_medicine_pocket_rows)
- (libraries ounit2 matchers gamepilot.bdsp_actions)
+ (names
+  test_battle_party_rows
+  test_medicine_pocket_rows
+  test_medicine_cursor)
+ (modules
+  test_battle_party_rows
+  test_medicine_pocket_rows
+  test_medicine_cursor)
+ (libraries ounit2 matchers gamepilot.bdsp_readers gamepilot.bdsp_actions)
  (preprocess
   (pps ppx_deriving.show)))

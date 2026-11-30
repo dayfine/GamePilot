@@ -57,6 +57,11 @@ type t = {
   medicines_left : (string * int) list;
       (** How many of each HP medicine the Bag holds now, by name, as the game's
           steps count them; a name not listed has none. *)
+  moves_out : (int * int) list;
+      (** [(party slot, move slot)] pairs the game would not use in this battle
+          (no PP left, read when the move was chosen): the policy never picks
+          one again, and falls back as it does when that role's Pokémon has
+          fainted or its counted PP ran out. *)
 }
 (** Observed battle state at an action menu. *)
 
@@ -70,7 +75,8 @@ val observed :
   t
 (** The state a game's steps read at an action menu: no fainted slots, and the
     counts {!Pokemon_catch.Catch_runner} keeps itself (setup, wall heals, status
-    uses and misses) at zero for the runner to fill in, and no medicines. *)
+    uses and misses, moves out of PP) at zero for the runner to fill in, and no
+    medicines. *)
 
 type setup_config = {
   slot : int;  (** 1-based party slot that uses the setup move. *)

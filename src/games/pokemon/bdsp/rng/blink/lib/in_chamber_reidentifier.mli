@@ -89,8 +89,27 @@ type anchor = {
 }
 (** Locked [1PK] RNG anchor returned by {!run}. *)
 
+val anchor_of :
+  base_state:Bdsp_rng.Xorshift128.state ->
+  origin:float ->
+  last_ev_s:float ->
+  gaps:Bdsp_rng.Blink_extraction.frame_gap list ->
+  Bdsp_rng.Mixed_reidentifier.result ->
+  anchor
+(** The anchor a unique {!Bdsp_rng.Mixed_reidentifier.result} locks: its last
+    blink at [last_ev_s] seconds after [origin] (daemon seconds), advances
+    counted from [base_state], with the window's capture [gaps]. *)
+
 val run : config -> (anchor, string) result
 (** Watches player blinks in the chamber until a unique [1PK] {!anchor} is
     locked, retrying suffixes and trimming poisoned prefixes on zero-candidate
     failures. Returns [Error] with a compact blink diagnostic summary on
     timeout, [max_blinks] exhaustion, or missing probe. *)
+
+val run_then :
+  config ->
+  (anchor -> In_chamber_watch.t -> ('a, string) result) ->
+  ('a, string) result
+(** {!run}, then the continuation on the locked anchor and the watch that locked
+    it, while the eye probe is still subscribed: a late refinement
+    ({!In_chamber_refinement}) keeps watching the same blinks. *)
