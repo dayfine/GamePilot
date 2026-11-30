@@ -65,8 +65,9 @@ val handle :
 (** Does the action on the console: its state as {!status_json} gives one
     console, or for a tap [console], [button], [batch_id], [seq] and [t_ms] once
     the daemon has pressed it. [Error (code, why)]: 400 for an unknown button,
-    409 when a run holds the console, it is not driven, or the daemon refused
-    the tap, 503 while its session starts. *)
+    409 when a run holds the console, Off or a reservation refuses it, its
+    session cannot be started, it is not driven, or the daemon refused the tap,
+    503 while its session starts. *)
 
 val sweep : t -> unit
 (** Leaves each console idle past [idle_ms], and forgets one whose session is
@@ -75,6 +76,7 @@ val sweep : t -> unit
 val status_json : t option -> Manual_access.caller -> Yojson.Safe.t
 (** [GET /api/manual]: [access] (["off"], ["local"] or ["lan"]), [allowed]
     (whether this caller may drive), and [consoles], each with [console],
-    [state] (["starting"] or ["driving"]), [session], [ours] (the hub started
+    [state] (["starting"], ["driving"], or ["leaving"]: left while its session
+    was starting, stopped once it is up), [session], [ours] (the hub started
     it), [watch_port] (null until known) and [last_press_ms] (null before the
     first tap). *)

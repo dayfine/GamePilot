@@ -22,14 +22,14 @@ type t = {
   listen : string option;
   mutable next_id : int;
   mutable runs : run_entry list;
-  mutable stoppers : int list;  (** background gamepilot children, to reap *)
+  mutable background : int list;  (** background gamepilot children, to reap *)
 }
 
 let create ~config_path ?runs_dir ?listen () =
   let runs_dir =
     Option.value runs_dir ~default:(Run_record.default_runs_dir ())
   in
-  { config_path; runs_dir; listen; next_id = 0; runs = []; stoppers = [] }
+  { config_path; runs_dir; listen; next_id = 0; runs = []; background = [] }
 
 let config_path st = st.config_path
 let runs_dir st = st.runs_dir
@@ -96,8 +96,8 @@ let poll_running entry =
 
 let reap_entry entry = if entry.status = "running" then poll_running entry
 
-(* A stopper still running stays in the list. *)
-let running_stopper pid =
+(* A background child still running stays in the list. *)
+let running_child pid =
   match
     Repo_io.File_io.result (fun () -> Unix.waitpid [ Unix.WNOHANG ] pid)
   with
@@ -106,7 +106,7 @@ let running_stopper pid =
 
 let reap_all st =
   List.iter reap_entry st.runs;
-  st.stoppers <- List.filter running_stopper st.stoppers
+  st.background <- List.filter running_child st.background
 
 let run_to_json r =
   `Assoc
@@ -278,7 +278,7 @@ let spawn_to st argv ~env ~out =
 
 let start_background st argv ~env ~out =
   Result.map
-    (fun pid -> st.stoppers <- pid :: st.stoppers)
+    (fun pid -> st.background <- pid :: st.background)
     (Repo_io.File_io.result (fun () -> spawn_to st argv ~env ~out))
 
 (* gamepilot stop --console ID in the background: the stop waits out the
