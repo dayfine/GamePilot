@@ -1,0 +1,168 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "02-evolve-exclusives",
+    "title": "From outside Celadon's Center: the boxed shiny Ekans, Oddish and Growlithe evolved at Celadon's PC into Arbok, Gloom, Vileplume and Arcanine, the party as it was",
+    "start": {"map": "CeladonCity", "tiles": [[48, 12]], "facing": "south"},
+    "events": [
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "celadon_center_pc"}},
+        "why": "Below the Center's PC, whose box holds the shinies."
+      },
+      {
+        "id": "make_room",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {"species": ["scyther", "blastoise"]},
+        "why": "Two free slots for the shinies. Scyther and Blastoise are the only ones of their species in the party and no walk here needs their moves; they come back at the end."
+      },
+      {
+        "id": "withdraw_ekans",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {"species": "ekans"},
+        "why": "A shiny Ekans (Lv 15 on console B), party slot 5."
+      },
+      {
+        "id": "withdraw_oddish_1",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {"species": "oddish"},
+        "why": "A shiny Oddish (Lv 22), party slot 6: slot 3's Oddish is the party's own."
+      },
+      {
+        "id": "ekans_to_arbok",
+        "kind": "game_action",
+        "action": "candy_level",
+        "args": {"species": "ekans", "target_level": 22, "evolve": true, "expect_species": "arbok"},
+        "why": "Ekans evolves at Lv 22. Glare (Lv 20) is declined: Ekans knows four moves."
+      },
+      {
+        "id": "oddish_1_to_gloom",
+        "kind": "game_action",
+        "action": "candy_level",
+        "args": {"target_slot": 6, "target_level": 23, "evolve": true, "expect_species": "gloom"},
+        "why": "Oddish evolves at Lv 21, so a Lv 22 one evolves on its next level. Acid (Lv 23) is declined. By slot: slot 3 is an Oddish too."
+      },
+      {
+        "id": "gloom_to_vileplume",
+        "kind": "game_action",
+        "action": "use_evolution_stone",
+        "args": {"item": "leaf-stone", "species": "gloom", "expect_species": "vileplume"},
+        "why": "The Leaf Stone from 01-evolution-stones."
+      },
+      {
+        "id": "store_arbok_vileplume",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {"species": ["arbok", "vileplume"]},
+        "why": "Back to the box, room for the next two."
+      },
+      {
+        "id": "withdraw_oddish_2",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {"species": "oddish"},
+        "why": "A second shiny Oddish, party slot 5; the third stays an Oddish."
+      },
+      {
+        "id": "withdraw_growlithe",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {"species": "growlithe"},
+        "why": "A shiny Growlithe (Lv 18), party slot 6; the other stays a Growlithe."
+      },
+      {
+        "id": "oddish_2_to_gloom",
+        "kind": "game_action",
+        "action": "candy_level",
+        "args": {"target_slot": 5, "target_level": 23, "evolve": true, "expect_species": "gloom"},
+        "why": "A Gloom kept as one for the dex."
+      },
+      {
+        "id": "growlithe_to_arcanine",
+        "kind": "game_action",
+        "action": "use_evolution_stone",
+        "args": {"item": "fire-stone", "species": "growlithe", "expect_species": "arcanine"},
+        "why": "The Fire Stone from 01-evolution-stones."
+      },
+      {
+        "id": "store_gloom_arcanine",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {"species": ["gloom", "arcanine"]},
+        "why": "Back to the box."
+      },
+      {
+        "id": "withdraw_scyther",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {"species": "scyther"},
+        "why": "The party's Scyther back."
+      },
+      {
+        "id": "withdraw_blastoise",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {"species": "blastoise"},
+        "why": "The party's Blastoise back."
+      },
+      {
+        "id": "scyther_to_2",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {"species": "scyther", "target_slot": 2},
+        "why": "The party's order as it was: Parasect, Scyther, Blastoise, Pidgeotto, Oddish, Parasect."
+      },
+      {
+        "id": "blastoise_to_3",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {"species": "blastoise", "target_slot": 3},
+        "why": "Blastoise third."
+      },
+      {
+        "id": "pidgeotto_to_4",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {"species": "pidgeotto", "target_slot": 4},
+        "why": "Pidgeotto fourth."
+      },
+      {
+        "id": "oddish_to_5",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {"slot_a": 5, "slot_b": 6},
+        "why": "The Sweet Scent Oddish fifth, the young shiny Parasect last."
+      },
+      {
+        "id": "out_of_center",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "celadon_center_outside"}},
+        "why": "Outdoors, where the next checkpoint starts."
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts outside Celadon's Pokemon Center, where 01-evolution-stones ends, with console B's party (Parasect, Scyther, Blastoise, Pidgeotto, Oddish, Parasect), a Leaf and a Fire Stone and 9 Rare Candies at least, and the shiny Ekans, Oddish and Growlithe in the box the PC opens on. Each evolution's summary is checked; the dex gains Arbok, Gloom, Vileplume and Arcanine. One Ekans, one Oddish, one Growlithe and the Psyduck stay as they are (Golduck is owned already).",
+    "postconditions": {
+      "items": [
+        {"item": "leaf-stone", "used": 1},
+        {"item": "fire-stone", "used": 1}
+      ],
+      "party_includes": ["scyther", "blastoise", "pidgeotto"],
+      "party_slots": [
+        {"slot": 2, "species": "scyther"},
+        {"slot": 3, "species": "blastoise"},
+        {"slot": 4, "species": "pidgeotto"}
+      ]
+    }
+  }
+}
