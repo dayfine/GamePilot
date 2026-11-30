@@ -1,4 +1,3 @@
-module EBR = Bdsp_readers.Eye_blink_reader
 module Opts = Static_rng_options
 module WF = Static_rng_workflow
 module ETC = Eye_template_capture
@@ -6,32 +5,8 @@ module ETC = Eye_template_capture
 type templates = {
   player_eye_png : string option;
   chamber_eye_png : string option;
-  player_eye_box : Wire.box;
   frame_dir : string option;
 }
-
-let default_player_eye_box : Wire.box =
-  { x = 0.493; y = 0.672; w = 0.030; h = 0.044 }
-
-(* Console A chamber measurements. Kyogre's view needs a 25-pixel shift at
-   1080p. Groudon matched with the original box. The Soul Slate's chamber
-   (Latios, Latias) frames the player smaller and higher: the eye sits near
-   y 0.55, 144 pixels above the pedestal box at 1080p (2026-11-29). *)
-let kyogre_eye_y_offset = 0.023
-let soul_chamber_eye_y_offset = -0.133
-
-let chamber_eye_y_offsets =
-  [
-    ("groudon", 0.);
-    ("kyogre", kyogre_eye_y_offset);
-    ("latios", soul_chamber_eye_y_offset);
-    ("latias", soul_chamber_eye_y_offset);
-  ]
-
-let chamber_eye_box (box : Wire.box) (target : Bdsp_rng.Static_targets.t) =
-  match List.assoc_opt target.id chamber_eye_y_offsets with
-  | Some offset -> { box with y = box.y +. offset }
-  | None -> box
 
 type chamber_timings = {
   press_ms : int;
@@ -216,21 +191,19 @@ let live_game_steps ~picture ~frame_dir ~pedestal_eye ~chamber_eye :
     soft_reset_to_pedestal = soft_reset_to_pedestal ~picture;
   }
 
-(* A given template searches its measured box; without one the eye is cut
-   there at its first use. *)
-let eye ~picture ~id ~place ~box = function
-  | Some png ->
-      ETC.given { EBR.id; box; template = Effects.upload_template png }
-  | None -> ETC.cut_on_first_use ~picture ~id ~place box
+(* A given template is located at its first use; without one the eye is cut
+   then. *)
+let eye ~picture ~id ~place = function
+  | Some png -> ETC.given_on_first_use ~picture ~id ~place png
+  | None -> ETC.cut_on_first_use ~picture ~id ~place
 
 let run_checked ~picture ~templates (cfg : Opts.t) =
   let pedestal_eye =
     eye ~picture ~id:"bdsp_eye_player" ~place:ETC.Pedestal
-      ~box:templates.player_eye_box templates.player_eye_png
+      templates.player_eye_png
   in
   let chamber_eye =
     eye ~picture ~id:"bdsp_eye_chamber" ~place:ETC.Chamber
-      ~box:(chamber_eye_box templates.player_eye_box cfg.target)
       templates.chamber_eye_png
   in
   let steps =
@@ -250,7 +223,6 @@ let run_with_loaded ~log ~picture ~options
     {
       player_eye_png = loaded.player_eye_png;
       chamber_eye_png = loaded.chamber_eye_png;
-      player_eye_box = default_player_eye_box;
       frame_dir = loaded.frame_dir;
     }
   in

@@ -123,6 +123,7 @@ let handlers ctx =
   List.map (fun name -> (name, handler ctx name)) R.names
   @ Mail_glitch_use.handlers ~log:ctx.log ~party:ctx.party ~options:ctx.options
   @ Candy_actions.handlers ~log:ctx.log ~party:ctx.party
+  @ Stone_actions.handlers ~log:ctx.log ~party:ctx.party
   @ Ace_mail.handlers ~log:ctx.log ~party:ctx.party
   @ Box_rename.handlers ~log:ctx.log
   @ Ace_trigger.handlers ~log:ctx.log ~options:ctx.options

@@ -1,8 +1,8 @@
 #!/bin/sh
 # Tests how a release picks its commit, with a fake gh serving canned workflow runs:
 # ci_verdict.sh's verdicts, select_green_commit.sh walking past pending, cancelled and
-# failed commits, verify_ci_green.sh, and plan_release.sh's skip when the picked commit
-# is no newer than the last nightly-* tag.
+# failed commits, verify_ci_green.sh, and plan_release.sh: its skip when the picked commit
+# is no newer than the last nightly-* tag, and a dispatch from a tag never publishing.
 #   sh dev/release/test_release_target.sh
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -67,15 +67,22 @@ sha_a=$(commit a)
 sha_b=$(commit b)
 sha_c=$(commit c)
 git -C "$repo" tag nightly-2000-01-01 "$sha_b"
+# plan <event> <target sha> [<ref type> <ref name>]
 plan() {
   : >"$tmp/out"
   (cd "$repo" && GITHUB_EVENT_NAME=$1 GITHUB_OUTPUT="$tmp/out" TARGET_SHA=$2 \
+    GITHUB_REF_TYPE=${3:-branch} GITHUB_REF_NAME=${4:-main} \
     sh "$here/plan_release.sh" >/dev/null)
-  printf '%s %s %s' "$(sed -n 's/^sha=//p' "$tmp/out")" \
-    "$(sed -n 's/^should_build=//p' "$tmp/out")" "$(sed -n 's/^should_publish=//p' "$tmp/out")"
+  printf '%s %s %s %s' "$(sed -n 's/^sha=//p' "$tmp/out")" \
+    "$(sed -n 's/^should_build=//p' "$tmp/out")" "$(sed -n 's/^should_publish=//p' "$tmp/out")" \
+    "$(sed -n 's/^release_kind=//p' "$tmp/out")"
 }
-check "plan: green commit newer than the last nightly" "$sha_c true true" "$(plan schedule "$sha_c")"
-check "plan: green commit is the last nightly" "$sha_b false false" "$(plan schedule "$sha_b")"
-check "plan: green commit older than the last nightly" "$sha_a false false" "$(plan schedule "$sha_a")"
-check "plan: dry run builds HEAD" "$sha_c true false" "$(plan workflow_dispatch "")"
+check "plan: green commit newer than the last nightly" "$sha_c true true nightly" "$(plan schedule "$sha_c")"
+check "plan: green commit is the last nightly" "$sha_b false false nightly" "$(plan schedule "$sha_b")"
+check "plan: green commit older than the last nightly" "$sha_a false false nightly" "$(plan schedule "$sha_a")"
+check "plan: dry run builds HEAD" "$sha_c true false dry-run" "$(plan workflow_dispatch "")"
+check "plan: tag push publishes" "$sha_c true true stable" "$(plan push "" tag v1.0.0)"
+check "plan: rc tag push publishes" "$sha_c true true rc" "$(plan push "" tag v1.0.0-rc.1)"
+check "plan: dispatch from a tag is a dry run" "$sha_c true false dry-run" \
+  "$(plan workflow_dispatch "" tag v1.0.0)"
 exit $failures

@@ -4,7 +4,10 @@ wire log, for the eye template cut's tests.
   python3 eye_capture_clip.py WIRE PROBE X,Y,W,H OUT FROM_MS-TO_MS...
 
 WIRE is a run's wire.jsonl; PROBE the capture probe's id (for
-bdsp.static_rng's pedestal, bdsp_eye_player.capture). Each frame the daemon
+bdsp.static_rng's pedestal, bdsp_eye_player.capture; in the Mystery Space,
+bdsp_eye_chamber.capture). Since the cut locates the eye in one large box
+(192x281 pixels at 1080p), a clip of the whole box is a fixture for the
+locate step too. Each frame the daemon
 sent (a frame repeated with the same seq is kept once) whose t_ms lies in one
 of the FROM_MS-TO_MS ranges is cropped to the X,Y,W,H rectangle of the
 capture's pixels. OUT.pgm gets the crops stacked top to bottom (one binary PGM,

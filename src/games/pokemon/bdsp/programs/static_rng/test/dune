@@ -1,5 +1,5 @@
 (tests
- (names test_static_rng test_eye_template_capture)
+ (names test_static_rng test_eye_template_capture test_trigger_wait)
  (libraries
   ounit2
   matchers

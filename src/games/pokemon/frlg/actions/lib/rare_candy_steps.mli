@@ -58,4 +58,11 @@ val party_menu_game_steps :
     through (both pages) is one {!Frlg_battle.Level_up.Stats};
     {!Frlg_battle.Level_up.Back} is the bag. *)
 
+val choose_party_slot : slot:int -> unit -> unit
+(** After USE on an item for a member: the party read, the slot (from 1) chosen,
+    and A retried until the party takes it (a message, a level-up screen or the
+    party gone). Fails by raising as {!Menu_input} steps do: run it through
+    {!Menu_step.result}. Also the evolution stones' ({!Evolution_stone_steps}).
+*)
+
 val make : log:(string -> unit) -> Rare_candy.game_steps
