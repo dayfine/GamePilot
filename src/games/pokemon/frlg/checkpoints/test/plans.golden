@@ -376,7 +376,7 @@ buy_coins: [buy_coins] game_action {"coins":3300} skip_if coins_at_least:3300
 outside: [run] route to CeladonCity (48, 12) south
 retries 0
 postconditions:
-none
+coins at least 3300
 no repeat
 == dex_collection/plans/21-switch-clefairy.plan.json
 frlg 21-switch-clefairy from anywhere outdoors: 5 game_action, 3 route

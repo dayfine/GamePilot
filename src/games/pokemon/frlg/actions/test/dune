@@ -192,3 +192,8 @@
   gamepilot.frlg_overworld
   gamepilot.frlg_actions
   frlg_overworld_fixtures))
+
+(test
+ (name test_game_corner)
+ (modules test_game_corner)
+ (libraries ounit2 matchers gamepilot.frlg_actions))

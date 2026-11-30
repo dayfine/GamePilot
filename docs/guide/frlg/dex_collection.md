@@ -117,7 +117,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 22-switch-dratini | From anywhere outdoors: shiny Dratini prize at Celadon Game Corner, timed for the Switch, deposited |
 | 23-switch-jigglypuff | From anywhere outdoors: shiny Jigglypuff in Route 3's east grass, timed for the Switch, deposited and healed |
 
-<!-- plans: 3c07a3279ec8 -->
+<!-- plans: 89283cd54492 -->
 <!-- /generated -->
 
 

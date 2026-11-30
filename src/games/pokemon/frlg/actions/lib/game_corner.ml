@@ -41,9 +41,26 @@ let buy_batch ~log batch =
   M.press Wire.A;
   M.settle_back ~label:(Printf.sprintf "buy %d coins" batch) ~log
 
+let bought ~before ~coins ~after = after >= before + coins
+
+let read_coins ~log when_ =
+  match Coin_case.read ~log with
+  | Some n -> n
+  | None -> M.fail "coins_unread" ("the Coin Case's count " ^ when_ ^ " buying")
+
 let buy_coins ~log coins =
-  log (Printf.sprintf "Game Corner: buy %d coins." coins);
-  List.iter (buy_batch ~log) (coin_batches coins)
+  let before = read_coins ~log "before" in
+  log
+    (Printf.sprintf "Game Corner: buy %d coins (the Coin Case holds %d)." coins
+       before);
+  List.iter (buy_batch ~log) (coin_batches coins);
+  let after = read_coins ~log "after" in
+  if not (bought ~before ~coins ~after) then
+    M.fail "coins_not_bought"
+      (Printf.sprintf
+         "the Coin Case holds %d, not %d + %d: the clerk sold none or fewer \
+          (not enough money?)"
+         after before coins)
 
 (* The prize clerk talks in blue, so his page's arrow is blue, and the arrow
    reader knows only the red one (mg-01 run 3, 2026-11-23: "We exchange your

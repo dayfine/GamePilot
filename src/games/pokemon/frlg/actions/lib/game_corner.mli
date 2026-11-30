@@ -25,9 +25,16 @@ val prize_slot_of_args : where:string -> Json_field.obj -> (int, string) result
 val choice_wait_ms : int
 (** 1800: the choice box showing after its page. *)
 
+val bought : before:int -> coins:int -> after:int -> bool
+(** Whether the Coin Case's count rose by at least the coins bought. *)
+
 val buy_coins : log:(string -> unit) -> int -> unit
-(** Facing the coins clerk: per batch, A, the welcome page turned, the batch
-    chosen, then the talk settle. Fails as [coins_no_clerk]. *)
+(** Facing the coins clerk: the Coin Case read ({!Coin_case.read}), then per
+    batch A, the welcome page turned, the batch chosen, the talk settle, then
+    the Coin Case read again. The fork reads no count; GamePilot's own check,
+    since the clerk's "not enough money" otherwise passed unnoticed (console B,
+    2026-11-30). Fails as [coins_no_clerk], [coins_unread], [coins_not_bought],
+    or as {!Coin_case.read} fails. *)
 
 val redeem_prize_mon : log:(string -> unit) -> int -> unit
 (** Facing the Pokémon prize clerk: A, the page turned after {!choice_wait_ms}

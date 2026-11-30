@@ -38,5 +38,8 @@
       }
     ]
   },
-  "execution": {"menu": "full"}
+  "execution": {"menu": "full"},
+  "metadata": {
+    "postconditions": {"coins": {"at_least": 3300}}
+  }
 }
