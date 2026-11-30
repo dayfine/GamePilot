@@ -41,11 +41,6 @@ Runs on: the Switch.
 - Without `battle_rows` the catcher assumes the list as a battle starts, and a switch can bring
   in the wrong Pokémon (console A, 2026-11-29: Electrode came in for Venusaur and its Discharge
   knocked out a shiny Latios at 1 HP).
-- To heal with items, give how many Full Restores and Max Potions the Bag holds
-  (`full_restores`, `max_potions`) and their rows in the Medicine pocket (`full_restore_row`,
-  `max_potion_row`, counted from 0 at the top; defaults 5 and 4 fit Potion, Fresh Water, Super
-  Potion, Hyper Potion, Max Potion, Full Restore). The catcher counts them down and knows a
-  used-up item leaves the list. Nothing reads the item names back, so check the rows first.
 - The yellow Paralysis pill has not yet been seen by the catcher on a console: its colour is
   drawn from the badge art. On the first paralysis run, watch that the catcher stops using the
   status move once the pill shows, and save a frame of the paralysed foe for the reader's tests.
@@ -76,7 +71,7 @@ Give each as `--options KEY=VALUE`:
 | `chipper_move` | 1 to 4 | default `1` | 1-based move slot of the heavy-chipper's safe neutral attack. |
 | `chipper_floor_pct` | 15 to 80 | default `30` | Stop heavy-chipping once foe HP is at or below this percent. |
 | `wall_slot` | 0 to 6 | default `6` | Optional 1-based party slot of defensive wall (0 disables). |
-| `wall_heal_move` | 0 to 4 | default `0` | Optional 1-based move slot of wall recovery move (0 uses Bag heal); not used while a Full Restore or Max Potion is left. |
+| `wall_heal_move` | 0 to 4 | default `0` | Optional 1-based move slot of wall recovery move (0 uses Bag heal). |
 | `max_balls` | 1 to 99 | default `60` | Pause after throwing this many balls. |
 | `max_turns` | 10 to 200 | default `80` | Pause after this many turns to guard against Struggle. |
 | `ball_pocket_steps` | -5 to 5 | default `0` | Horizontal pocket steps from initial battle Bag pocket to Poké Balls. |
@@ -86,10 +81,6 @@ Give each as `--options KEY=VALUE`:
 | `fallback_ball_steps` | -20 to 20 | default `-6` | Horizontal steps in the X-button Poké Ball carousel from ball to fallback_ball. |
 | `heal_pocket_steps` | -5 to 5 | default `0` | Horizontal pocket steps from initial battle Bag pocket to Medicine. |
 | `heal_row` | 0 to 20 | default `0` | 0-based row of the healing item in the Medicine pocket. |
-| `full_restores` | 0 to 99 | default `0` | Full Restores in the Bag: at half HP or less, the active Pokemon takes one before a Max Potion (0: none). |
-| `full_restore_row` | 0 to 20 | default `5` | 0-based row of Full Restore in the Medicine pocket. |
-| `max_potions` | 0 to 99 | default `0` | Max Potions in the Bag, used at half HP or less once the Full Restores are gone (0: none). |
-| `max_potion_row` | 0 to 20 | default `4` | 0-based row of Max Potion in the Medicine pocket. |
 <!-- /generated -->
 
 ## Running it
@@ -179,10 +170,7 @@ A move no option names (Electrode's Discharge) is never used.
    re-chipping if it heals (e.g. Rest / Aqua Ring). A foe asleep from its own Rest counts as
    statused.
    When using medicine, the catcher waits for the recipient prompt before confirming.
-5. **Heals:** At half HP or less, the Pokémon out takes a Full Restore, or a Max Potion once
-   those are gone (as the fork's FRLG AutoStory heals in a hard fight). While either is left
-   the wall does not use `wall_heal_move`; after that it does.
-6. **Faints:** When our Pokémon faints, the next in line that has not fainted comes in (the
+5. **Faints:** When our Pokémon faints, the next in line that has not fainted comes in (the
    wall, the status user, the fallback status user, the False Swiper, the chipper, then the rest)
    and the plan goes on with what is left.
 
@@ -192,11 +180,8 @@ plates slide in over the field as the menu appears, and a bar read mid-slide is 
 The catcher reads the highlighted battle command before opening Fight, Pokémon, or Bag.
 If it cannot verify the intended row, it pauses without confirming a command.
 Inside those menus it still counts presses: the move row, the party row, the Bag
-pocket and `heal_row` (or a medicine's row), and the ball carousel are not read back, so a
-wrong row uses whichever item sits there.
-
-The Bag is assumed to open at the top of the pocket each time; a mid-battle heal has not yet run
-on the console.
+pocket and `heal_row`, and the ball carousel are not read back, so a wrong
+`heal_row` uses whichever item sits there.
 
 ## When it stops
 

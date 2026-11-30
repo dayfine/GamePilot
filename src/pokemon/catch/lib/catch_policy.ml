@@ -86,43 +86,12 @@ let survival_for_wall policy state =
   | Some w when not (is_fainted state w.slot) -> Some (Switch_to w.slot)
   | Some _ | None -> Some Heal_active
 
-(* At half HP or below, the active member takes a whole heal from the Bag:
-   the high-risk rows of RISK_HEALS (risk_heal()) in the fork's
-   PokemonFRLG_AutoStoryBattlePolicy.cpp, whose yellow band is
-   [hp * 2 <= max_hp]. The C++ row's third item, a Hyper Potion, is left to
-   the run's medicine list. *)
-let medicine_hp_ratio = 0.5
-
-let medicines_left state (m : medicine) =
-  m.count - Option.value ~default:0 (List.assoc_opt m.name state.medicines_used)
-
-let next_medicine policy state =
-  List.find_opt (fun m -> medicines_left state m > 0) policy.medicines
-
-let medicine_command policy state =
-  match (state.active_hp_ratio, next_medicine policy state) with
-  | Some ratio, Some m when ratio <= medicine_hp_ratio ->
-      Some (Use_medicine m.name)
-  | _ -> None
-
-(* While medicine is left the wall waits for it, not its heal move. *)
-let wall_waits_for_medicine policy state =
-  match policy.wall with
-  | Some w -> w.slot = state.active_slot && next_medicine policy state <> None
-  | None -> false
-
-let floor_command policy state =
+let survival_command policy state =
   match state.active_hp_ratio with
   | None -> None
   | Some ratio ->
       let floor = active_hp_floor policy state.active_slot in
-      if ratio >= floor || wall_waits_for_medicine policy state then None
-      else survival_for_wall policy state
-
-let survival_command policy state =
-  match medicine_command policy state with
-  | Some heal -> Some heal
-  | None -> floor_command policy state
+      if ratio >= floor then None else survival_for_wall policy state
 
 let status_or_pause policy state =
   match live_status_setter policy state with

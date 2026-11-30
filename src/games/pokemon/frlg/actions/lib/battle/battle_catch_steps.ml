@@ -191,7 +191,7 @@ let execute_command ~log battle cfg tr = function
   | CS.Use_move move_slot -> execute_move ~log battle tr move_slot
   | CS.Switch_to slot -> execute_switch ~log battle tr slot
   | CS.Throw_ball name -> execute_throw ~log battle cfg tr name
-  | CS.Heal_active | CS.Use_medicine _ -> execute_heal ~log battle cfg tr
+  | CS.Heal_active -> execute_heal ~log battle cfg tr
   | CS.Pause_for_user _ -> Ok ()
 
 let send_in ~log (battle : B.game_steps) tr slot =
@@ -247,7 +247,6 @@ let build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot ~spore_move
     status_tries = None;
     max_turns;
     send_in_order;
-    medicines = [];
   }
 
 let phase1_policy ?(ball_name = default_ball_name)
@@ -295,5 +294,4 @@ let spore_ball_policy ?(ball_name = default_ball_name)
     send_in_order = default_phase1_slots.send_in_order;
     fallback_status_setter = None;
     status_tries = None;
-    medicines = [];
   }

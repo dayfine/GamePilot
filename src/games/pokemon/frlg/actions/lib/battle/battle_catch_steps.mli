@@ -17,8 +17,7 @@ type bag_layout = {
       (** 0-based row of the target Poké Ball from the top of the Poké Balls
           pocket. *)
   heal_row : int;
-      (** 0-based row of the healing item from the top of the Items pocket, used
-          for every heal (its policies name no medicines). *)
+      (** 0-based row of the healing item from the top of the Items pocket. *)
 }
 (** Bag row offsets used when throwing a ball or healing in battle. *)
 

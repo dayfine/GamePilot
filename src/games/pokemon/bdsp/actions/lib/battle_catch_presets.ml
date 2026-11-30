@@ -46,7 +46,6 @@ let build_policy ~ball_name ~max_balls ~max_turns ~foe_hp_rechip ~heavy_chipper
     send_in_order = s.send_in_order;
     fallback_status_setter = None;
     status_tries = Some CS.default_status_tries;
-    medicines = [];
   }
 
 let kyogre_policy ?(ball_name = default_ball_name)

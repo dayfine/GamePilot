@@ -1,7 +1,7 @@
 (tests
- (names
+ (names test_battle_catch_steps test_mart_shop test_teach_tm test_check_bag)
+ (modules
   test_battle_catch_steps
-  test_battle_party_rows
   test_mart_shop
   test_teach_tm
   test_check_bag)
@@ -11,3 +11,10 @@
   gamepilot.pokemon_catch
   gamepilot.bdsp_readers
   gamepilot.bdsp_actions))
+
+(test
+ (name test_battle_party_rows)
+ (modules test_battle_party_rows)
+ (libraries ounit2 matchers gamepilot.bdsp_actions)
+ (preprocess
+  (pps ppx_deriving.show)))

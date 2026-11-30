@@ -37,7 +37,6 @@ type command = Catch_state.command =
   | Switch_to of int
   | Throw_ball of string
   | Heal_active
-  | Use_medicine of string
   | Pause_for_user of string
 [@@deriving show]
 
@@ -87,7 +86,6 @@ let kyogre_policy : Catch_state.policy =
     status_tries = Some Catch_state.default_status_tries;
     max_turns = 80;
     send_in_order = [ 3; 2; 5 ];
-    medicines = [];
   }
 
 let groudon_policy : Catch_state.policy =
@@ -108,7 +106,6 @@ let groudon_policy : Catch_state.policy =
     status_tries = Some Catch_state.default_status_tries;
     max_turns = 60;
     send_in_order = [ 6; 2; 5 ];
-    medicines = [];
   }
 
 let dex_policy : Catch_state.policy =
@@ -128,7 +125,6 @@ let dex_policy : Catch_state.policy =
     status_tries = Some Catch_state.default_status_tries;
     max_turns = 30;
     send_in_order = [ 2; 3 ];
-    medicines = [];
   }
 
 let menu ?(fainted = []) ~active_slot ~active_hp ~foe_hp ~foe_status () =
@@ -147,7 +143,6 @@ let menu ?(fainted = []) ~active_slot ~active_hp ~foe_hp ~foe_status () =
       status_misses = 0;
       fallback_status_uses_done = 0;
       fallback_status_misses = 0;
-      medicines_used = [];
     }
 
 let full_menu ~active_slot ~active_hp ~foe_hp ~foe_status =
@@ -459,7 +454,6 @@ let test_lead_tank_chip_then_false_swipe_and_balls _ =
       status_tries = Some Catch_state.default_status_tries;
       max_turns = 60;
       send_in_order = [ 6; 1; 5 ];
-      medicines = [];
     }
   in
   let events =
@@ -527,7 +521,6 @@ let test_regression_fainted_swiper_and_status_pp _ =
       status_tries = Some Catch_state.default_status_tries;
       max_turns = 80;
       send_in_order = [ 1; 2; 3 ];
-      medicines = [];
     }
   in
   let events_rest_after_faint =
@@ -565,7 +558,6 @@ let test_regression_fainted_swiper_and_status_pp _ =
       status_misses = 0;
       fallback_status_uses_done = 0;
       fallback_status_misses = 0;
-      medicines_used = [];
     }
   in
   assert_that
@@ -639,7 +631,6 @@ let test_paralysis_counts_as_status _ =
       status_misses = 0;
       fallback_status_uses_done = 0;
       fallback_status_misses = 0;
-      medicines_used = [];
     }
   in
   assert_that

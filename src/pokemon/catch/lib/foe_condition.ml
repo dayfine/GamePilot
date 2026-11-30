@@ -35,7 +35,5 @@ let allows_move policy state t m =
      && (Role_moves.chip policy state m || Role_moves.setup policy state m)
 
 let allows policy state t = function
-  | Pause_for_user _ | Throw_ball _ | Heal_active | Use_medicine _ | Switch_to _
-    ->
-      true
+  | Pause_for_user _ | Throw_ball _ | Heal_active | Switch_to _ -> true
   | Use_move m -> allows_move policy state t m

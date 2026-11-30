@@ -51,7 +51,7 @@ let kyogre_turns =
     (luxury, [ Wake; Faint ]);
     (Send_in 2, []);
     (Move (2, 1), [ Sleep; Player_hp 4 ]);
-    (Medicine (2, "Potion"), [ Player_hp 10 ]);
+    (Medicine 2, [ Player_hp 10 ]);
     (Move (2, 2), [ Foe_hp 1 ]);
     (luxury, [ Caught ]);
   ]
@@ -260,23 +260,8 @@ let restart_turns =
 
 let restart_options = ("battle_rows", "6,1,3,4,5,2") :: electrode_lead_options
 
-(* Latios paralysed at 1 HP with Venusaur out: only balls and heals. At 4
-   tenths HP Venusaur takes the Full Restore (row 5), then a Max Potion (row
-   4), never Synthesis while one is left. *)
-let medicine_turns =
-  [
-    (luxury, [ Player_hp 4 ]);
-    (Medicine (2, "Full Restore"), [ Player_hp 10 ]);
-    (luxury, [ Player_hp 3 ]);
-    (Medicine (2, "Max Potion"), [ Player_hp 10 ]);
-    (luxury, [ Caught ]);
-  ]
-
 let venusaur_out_options =
   ("battle_rows", "2,1,3,4,5,6") :: electrode_lead_options
-
-let medicine_options =
-  ("full_restores", "1") :: ("max_potions", "2") :: venusaur_out_options
 
 (* Venusaur faints with Latios paralysed at 1 HP: Electrode comes in from
    row 1 and throws; Discharge is never in the script. *)
@@ -384,11 +369,6 @@ let () =
   | exception Failure msg ->
       if msg <> "expected switch to slot 2, got switch to slot 1" then
         failwith msg);
-  check_catch ~target:"latios" ~rows:[ 2; 1; 3; 4; 5; 6 ] ~foe_hp:1
-    ~paralyzed:true ~row:0 ~turns:medicine_turns
-    ~expected:
-      "bdsp.battle_catch: CAUGHT latios (turns=5 balls=3 switches=0 heals=2)"
-    medicine_options;
   check_catch ~target:"latios" ~rows:[ 2; 1; 3; 4; 5; 6 ] ~foe_hp:1
     ~paralyzed:true ~row:0 ~turns:throw_faint_turns
     ~expected:
