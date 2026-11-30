@@ -246,6 +246,7 @@ let test_end_to_end_legendary ~target_id ~base_state ~start_advance ~true_period
           synchronize_nature = None;
           min_wait_advances = 200;
           max_wait_advances = 12_000;
+          max_target_advance = None;
           accept = (fun p -> p.SE.shiny <> SE.Not_shiny);
         };
     }

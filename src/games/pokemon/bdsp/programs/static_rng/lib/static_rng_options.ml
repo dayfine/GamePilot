@@ -11,6 +11,7 @@ type t = {
   trigger_model : Bdsp_blink_rng.Static_trigger_model.t;
   max_attempts : int;
   seed_timeout_s : int;
+  max_advance : int;
   reload_save : bool;
 }
 
@@ -20,6 +21,7 @@ type defaults = {
   delay_ms : int;
   max_attempts : int;
   seed_timeout_s : int;
+  max_advance : int;
 }
 
 let default_values =
@@ -29,6 +31,7 @@ let default_values =
     delay_ms = 200;
     max_attempts = 20;
     seed_timeout_s = 600;
+    max_advance = 2500;
   }
 
 let unknown_shiny_filter other =
@@ -78,6 +81,8 @@ type bounds = {
   max_attempts_limit : int;
   timeout_min_s : int;
   timeout_max_s : int;
+  max_advance_min : int;
+  max_advance_max : int;
 }
 
 let option_bounds =
@@ -87,6 +92,8 @@ let option_bounds =
     max_attempts_limit = 999;
     timeout_min_s = 60;
     timeout_max_s = 3600;
+    max_advance_min = 500;
+    max_advance_max = 3500;
   }
 
 let advance_offset_limit = 20
@@ -118,6 +125,10 @@ let of_run_options opts =
     int_opt ~key:"seed_timeout_s" ~default:default_values.seed_timeout_s
       ~min:option_bounds.timeout_min_s ~max:option_bounds.timeout_max_s opts
   in
+  let* max_advance =
+    int_opt ~key:"max_advance" ~default:default_values.max_advance
+      ~min:option_bounds.max_advance_min ~max:option_bounds.max_advance_max opts
+  in
   let reload_save = Run_options.find opts "start" = Some "reload_save" in
   Ok
     {
@@ -128,15 +139,16 @@ let of_run_options opts =
       trigger_model;
       max_attempts;
       seed_timeout_s;
+      max_advance;
       reload_save;
     }
 
 let format_summary cfg =
   Printf.sprintf
     "target=%s shiny=%s delay_ms=%d advance_offset=%+d trigger_model=%s \
-     max_attempts=%d seed_timeout_s=%d"
+     max_attempts=%d seed_timeout_s=%d max_advance=%d"
     cfg.target.id
     (shiny_filter_to_string cfg.shiny)
     cfg.delay_ms cfg.advance_offset
     (Bdsp_blink_rng.Static_trigger_model.to_string cfg.trigger_model)
-    cfg.max_attempts cfg.seed_timeout_s
+    cfg.max_attempts cfg.seed_timeout_s cfg.max_advance

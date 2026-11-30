@@ -92,6 +92,7 @@ let trigger_config_of_options (opts : Opts.t) =
   in
   {
     base with
+    search = { base.search with max_target_advance = Some opts.max_advance };
     aim_offset_ms = float_of_int opts.delay_ms;
     trigger_model = opts.trigger_model;
   }
@@ -107,25 +108,25 @@ let log_phase ~steps ~attempt ~opts ?target ?countdowns phase msg =
 
 let ( let* ) = Result.bind
 
-type precheck_window = { min_advances : int; max_advances : int }
+(* The pre-chamber seed check: a seed with no match in [400..max_advance] is
+   dropped before the slate ([max_advance] is at most 3500, the old end). *)
+let precheck_min_advances = 400
 
-let precheck_cfg = { min_advances = 400; max_advances = 3500 }
+let no_early_hit max_advances =
+  Printf.sprintf "no matching shiny in adv=[%d..%d] (pre-chamber seed check)"
+    precheck_min_advances max_advances
 
 let check_seed_early_hit ~(opts : Opts.t) state =
   let searcher =
     E.searcher state opts.target.template ~tsv:0 ~synchronize_nature:None
   in
+  let accept = Opts.accept_pokemon opts.shiny in
   match
-    E.scan searcher ~min_advances:precheck_cfg.min_advances
-      ~max_advances:precheck_cfg.max_advances
-      ~accept:(Opts.accept_pokemon opts.shiny)
+    E.scan ~stop_at_first:true searcher ~min_advances:precheck_min_advances
+      ~max_advances:opts.max_advance ~accept
   with
   | hit :: _ -> Ok hit
-  | [] ->
-      Error
-        (Printf.sprintf
-           "no matching shiny in adv=[%d..%d] (pre-chamber seed check)"
-           precheck_cfg.min_advances precheck_cfg.max_advances)
+  | [] -> Error (no_early_hit opts.max_advance)
 
 let anchor_of_seed (seed : Pedestal_seed_finder.outcome) :
     Bdsp_blink_rng.In_chamber_reidentifier.anchor =
