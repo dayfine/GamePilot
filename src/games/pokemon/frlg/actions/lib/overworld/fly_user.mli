@@ -9,9 +9,6 @@ type user = {
   menu_row : int;  (** FLY's row on its menu, from 1. *)
 }
 
-val fly : string
-(** ["fly"]: Fly's slug, as {!field_moves} and the summary's moves name it. *)
-
 val field_moves : string list
 (** The moves a party member's menu can list, in the order of pret pokefirered's
     field move table (src/party_menu.c): Flash, Cut, Fly, Strength, Surf, Rock

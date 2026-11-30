@@ -16,7 +16,7 @@ type options = {
   default_frame_model : string;
   rng_reset_mode : A.Rng_reset.mode;
   console_id : string option;
-  field_move_users : A.Field_move_memory.t;
+  fly_user_memory : A.Fly_user_memory.t;
   log : string -> unit;
 }
 
@@ -159,7 +159,7 @@ let config options ~center world : A.Checkpoint_game.config =
     default_frame_model = options.default_frame_model;
     rng_reset_mode = options.rng_reset_mode;
     console_id = options.console_id;
-    field_move_users = options.field_move_users;
+    fly_user_memory = options.fly_user_memory;
     log = options.log;
   }
 
@@ -238,8 +238,8 @@ let run_with_center ?end_at ?on_event ~actions ?from_event ?keep_event_state
     options ~center world (plan : Pokemon_engine.Plan.t) =
   Option.iter
     (fun s ->
-      A.Field_move_memory.forget ~log:options.log ~why:"start state loaded"
-        options.field_move_users;
+      A.Fly_user_memory.forget ~log:options.log ~why:"start state loaded"
+        options.fly_user_memory;
       ignore (Effects.load_state s))
     options.state;
   let game =

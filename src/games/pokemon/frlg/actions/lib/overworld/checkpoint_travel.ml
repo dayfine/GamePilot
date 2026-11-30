@@ -22,7 +22,7 @@ let fly t (_ : Pokemon_engine.Plan.event) args =
   match Fly_args.decode args with
   | Error e -> Error (Failure.cause ~repeats:true "bad_args" e)
   | Ok request ->
-      Fly_user_choice.fly ~log:t.config.log t.config.field_move_users
+      Fly_user_choice.fly ~log:t.config.log t.config.fly_user_memory
         (fly_steps t request) ~planned:request.user
 
 let lift t (_ : Pokemon_engine.Plan.event) args =

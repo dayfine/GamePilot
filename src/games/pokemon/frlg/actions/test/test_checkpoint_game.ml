@@ -48,7 +48,7 @@ let react screen (p : S.press) =
     S.show screen ~at_ms:(p.at_ms + 200) S.Dialog;
     S.show screen ~at_ms:(p.at_ms + 1200) S.Overworld)
 
-let config ?console_id ?(field_move_users = Field_move_memory.create ()) ~world
+let config ?console_id ?(fly_user_memory = Fly_user_memory.create ()) ~world
     ~party () : Checkpoint_game.config =
   {
     world;
@@ -63,7 +63,7 @@ let config ?console_id ?(field_move_users = Field_move_memory.create ()) ~world
     default_frame_model = Wild_rng_plan.default_frame_model;
     rng_reset_mode = Rng_reset.Mgba;
     console_id;
-    field_move_users;
+    fly_user_memory;
     log = ignore;
   }
 
@@ -232,118 +232,127 @@ let in_pallet faces : Pokemon_engine.Pose.observed =
 
 let case name input expectation = { Table_test.name; input; expectation }
 
-(* The Fly user remembered before the checkpoint, after it: kept or
-   forgotten, with the lines the run logged about it. *)
-let remembered_after ?(party = []) ?(react = react) checkpoint start () =
-  let field_move_users = Field_move_memory.create () in
-  Field_move_memory.remember field_move_users Fly_user.fly
-    { slot = 4; menu_row = 2 };
-  let lines = ref [] in
-  let config =
-    {
-      (config ~field_move_users ~world:Frlg_world.pallet ~party ()) with
-      log = (fun l -> lines := l :: !lines);
-    }
+(* The Fly user remembered (slot 4) before the checkpoint runs on the
+   scripted screen: whether it is still remembered after. *)
+let kept_through ?(party = []) checkpoint start () =
+  let fly_user_memory = Fly_user_memory.create () in
+  Fly_user_memory.remember fly_user_memory { slot = 4; menu_row = 2 };
+  let t =
+    Checkpoint_game.create
+      (config ~fly_user_memory ~world:Frlg_world.pallet ~party ())
+      ~start
   in
-  let t = Checkpoint_game.create config ~start in
   let screen = S.create ~react () in
   ignore
     (S.run screen (fun () ->
          Pokemon_engine.Runner.run (Checkpoint_game.game t) checkpoint)
       : (unit, Pokemon_engine.Failure.t) result);
-  let kept =
-    match Field_move_memory.find field_move_users Fly_user.fly with
-    | Some { slot; _ } -> Printf.sprintf "slot %d kept" slot
-    | None -> "forgotten"
-  in
-  String.concat "; "
-    (kept
-    :: List.filter
-         (fun l -> String.starts_with ~prefix:"Field moves" l)
-         (List.rev !lines))
+  string_of_bool (Option.is_some (Fly_user_memory.find fly_user_memory))
 
-(* Field_move_memory on its own: slot 4 remembered (and saved, when
-   [in_save]), then [steps]; what is left and the lines logged. *)
-let memory_after ?(in_save = false) steps () =
-  let memory = Field_move_memory.create () in
-  Field_move_memory.remember memory Fly_user.fly { slot = 4; menu_row = 2 };
-  if in_save then Field_move_memory.saved memory;
+(* Fly_user_memory on its own: slot 4 remembered (and saved, when
+   [in_save]), then [steps]; whether it is still remembered, and the lines
+   logged. *)
+let memory_after ?(in_save = false) steps =
+  let memory = Fly_user_memory.create () in
+  Fly_user_memory.remember memory { slot = 4; menu_row = 2 };
+  if in_save then Fly_user_memory.saved memory;
   let lines = ref [] in
-  let log l = lines := l :: !lines in
-  List.iter (fun step -> step ~log memory) steps;
-  String.concat "; "
-    (Option.fold ~none:"forgotten"
-       ~some:(fun (u : Fly_user.user) -> Printf.sprintf "slot %d kept" u.slot)
-       (Field_move_memory.find memory Fly_user.fly)
-    :: List.rev !lines)
+  List.iter (fun step -> step ~log:(fun l -> lines := l :: !lines) memory) steps;
+  (Option.is_some (Fly_user_memory.find memory), List.rev !lines)
+
+let kept steps () = string_of_bool (fst (memory_after steps))
+let logged steps () = String.concat "\n" (snd (memory_after steps))
 
 let action ?(passed = true) name ~log memory =
-  Field_move_memory.after_action ~log memory name ~passed
+  Fly_user_memory.after_action ~log memory name ~passed
 
-let left slots ~log memory = Field_move_memory.members_left ~log memory slots
+let left slots ~log memory = Fly_user_memory.members_left ~log memory slots
 
-let field_move_memory_cases =
+let saved_then steps ~log memory =
+  Fly_user_memory.saved memory;
+  List.iter (fun step -> step ~log memory) steps
+
+let fly_user_memory_cases =
   [
-    case "a Fly keeps it" (memory_after [ action "fly" ]) "slot 4 kept";
+    case "a Fly keeps it" (kept [ action "fly" ]) "true";
     case "a capture that passed keeps it: the catch joins after the last"
-      (memory_after [ action "capture" ])
-      "slot 4 kept";
+      (kept [ action "capture" ])
+      "true";
     case "a capture that failed forgets it"
-      (memory_after [ action ~passed:false "capture" ])
-      "forgotten; Field moves: forgot fly slot 4 (after capture).";
-    case "a wild RNG catch goes back to the save: found since, forgotten"
-      (memory_after [ action "wild_rng" ])
-      "forgotten; Field moves: forgot fly slot 4 (back to the save).";
+      (kept [ action ~passed:false "capture" ])
+      "false";
+    case
+      "a wild RNG catch goes back to the save: a member found since, forgotten"
+      (kept [ action "wild_rng" ])
+      "false";
     case "a wild RNG catch after a save keeps it"
-      (memory_after [ action "save_game"; action "wild_rng" ])
-      "slot 4 kept";
+      (kept [ action "save_game"; action "wild_rng" ])
+      "true";
     case "a failed save saves nothing"
-      (memory_after [ action ~passed:false "save_game"; action "wild_rng" ])
-      "forgotten; Field moves: forgot fly slot 4 (back to the save).";
-    case "a swap forgets it"
-      (memory_after ~in_save:true [ action "party_swap" ])
-      "forgotten; Field moves: forgot fly slot 4 (after party_swap).";
+      (kept [ action ~passed:false "save_game"; action "wild_rng" ])
+      "false";
+    case "a swap forgets it, saved or not"
+      (kept [ saved_then [ action "party_swap" ] ])
+      "false";
+    case "a swap's line"
+      (logged [ action "party_swap" ])
+      "Fly: forgot slot 4 (after party_swap).";
     case "an action not listed forgets it"
-      (memory_after [ action "new_action" ])
-      "forgotten; Field moves: forgot fly slot 4 (after new_action).";
-    case "a deposit after the user keeps it"
-      (memory_after [ left (Some [ 6 ]) ])
-      "slot 4 kept";
+      (kept [ action "new_action" ])
+      "false";
+    case "a deposit after the user keeps it" (kept [ left (Some [ 6 ]) ]) "true";
     case "a deposit of the user forgets it"
-      (memory_after [ left (Some [ 4; 6 ]) ])
-      "forgotten; Field moves: forgot fly slot 4 (slot 4 left the party).";
+      (kept [ left (Some [ 4; 6 ]) ])
+      "false";
     case "a deposit before the user forgets it"
-      (memory_after [ left (Some [ 2 ]) ])
-      "forgotten; Field moves: forgot fly slot 4 (slot 2 left the party).";
-    case "a deposit of slots unknown forgets it"
-      (memory_after [ left None ])
-      "forgotten; Field moves: forgot fly slot 4 (members left, slots unknown).";
+      (kept [ left (Some [ 2 ]) ])
+      "false";
+    case "a deposit's line names the first slot that left"
+      (logged [ left (Some [ 6; 2 ]) ])
+      "Fly: forgot slot 4 (slot 2 left the party).";
+    case "a deposit of slots unknown forgets it" (kept [ left None ]) "false";
+    case "a Fly keeps it silently" (logged [ action "fly" ]) "";
   ]
 
+(* Every action the memory keeps or catches with is one the game runs, so a
+   rename does not silently turn a kept action into a forgetting one. *)
+let not_game_actions () =
+  let t =
+    Checkpoint_game.create
+      (config ~world:Frlg_world.pallet ~party:[] ())
+      ~start:None
+  in
+  let names = List.map fst (Checkpoint_game.game t).game_actions in
+  String.concat ", "
+    (List.filter
+       (fun n -> not (List.mem n names))
+       (Fly_user_memory.keeping_actions @ Fly_user_memory.catching_actions))
+
 let () =
-  Table_test.run "checkpoint_game field move users"
+  Table_test.run "checkpoint_game fly user memory"
     [
       case "a walk and a talk keep the Fly user"
-        (remembered_after checkpoint (Some house))
-        "slot 4 kept";
+        (kept_through checkpoint (Some house))
+        "true";
       case "a trade forgets it"
-        (remembered_after ~party:[ "farfetchd" ]
+        (kept_through ~party:[ "farfetchd" ]
            { checkpoint with events = [ done_trade ] }
            (Some house))
-        "forgotten; Field moves: forgot fly slot 4 (after ingame_trade).";
+        "false";
       case "a swap forgets it, even one that failed"
-        (remembered_after (swap_checkpoint "mr-mime") (Some house))
-        "forgotten; Field moves: forgot fly slot 4 (after party_swap).";
+        (kept_through (swap_checkpoint "mr-mime") (Some house))
+        "false";
       case "a trainer battle forgets it"
-        (remembered_after
+        (kept_through
            {
              checkpoint with
              events = [ event "fight" (Game (Battle { may_lose = false })) ];
            }
            (Some house))
-        "forgotten; Field moves: forgot fly slot 4 (after battle fight).";
+        "false";
+      case "every action the memory names is a game action" not_game_actions "";
     ];
-  Table_test.run "field move memory" field_move_memory_cases
+  Table_test.run "fly user memory" fly_user_memory_cases
 
 let () =
   check_cut "a cut_tree that passed with no direction fails as bad_args" []

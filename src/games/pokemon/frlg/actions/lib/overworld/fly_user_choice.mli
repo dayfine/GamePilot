@@ -1,5 +1,5 @@
 (** Which member a Fly uses, and the Fly: the plan's slot, else the member the
-    run remembers ({!Field_move_memory}), else the first that knows Fly, read
+    run remembers ({!Fly_user_memory}), else the first that knows Fly, read
     ({!Fly_user.read}) and remembered. A Fly with a remembered member that fails
     as if the member could not fly (the party still open after FLY, no fly map,
     no landing) forgets it, closes the menus and reads the party again once
@@ -21,7 +21,7 @@ val retried_codes : string list
 
 val fly :
   log:(string -> unit) ->
-  Field_move_memory.t ->
+  Fly_user_memory.t ->
   game_steps ->
   planned:Fly_user.user option ->
   (unit, Pokemon_engine.Failure.cause) result

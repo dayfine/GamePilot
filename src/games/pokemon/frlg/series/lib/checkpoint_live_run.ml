@@ -34,7 +34,7 @@ let options setup ?picture cp log : Frlg_checkpoints.Checkpoint_run.options =
       (match setup.backend with Switch _ -> "switch" | Mgba _ -> "mgba");
     rng_reset_mode;
     console_id = setup.console_id;
-    field_move_users = setup.field_move_users;
+    fly_user_memory = setup.fly_user_memory;
     state =
       (match setup.backend with
       | Mgba _ -> Some cp.start_state
@@ -105,8 +105,8 @@ let console_run setup ~picture cp ~already_at_start log =
   let party = Console_session.start_party ~roster cp.before in
   let steps = Console_runs.before_run ~already_at_start in
   if not already_at_start then
-    Frlg_actions.Field_move_memory.forget ~log ~why:"back to the save"
-      setup.field_move_users;
+    Frlg_actions.Fly_user_memory.forget ~log ~why:"back to the save"
+      setup.fly_user_memory;
   match
     Console_session.before ~log ~picture ~home_tile:setup.home_tile
       ~frame_path:(start_frame_path setup cp)
@@ -170,8 +170,8 @@ let in_session setup cp ~already_at_start ~progress ~log record
   (* A failed run's party is not the next attempt's: it goes back to a save. *)
   (match outcome with
   | Failed _ ->
-      Frlg_actions.Field_move_memory.forget ~log ~why:"run failed"
-        setup.field_move_users
+      Frlg_actions.Fly_user_memory.forget ~log ~why:"run failed"
+        setup.fly_user_memory
   | Passed _ -> ());
   Effects.show_run (progress (Some (trial outcome)));
   outcome

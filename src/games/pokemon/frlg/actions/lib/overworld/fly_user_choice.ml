@@ -11,11 +11,11 @@ let retried_codes =
 
 let read_and_fly memory steps =
   Result.bind (steps.read_user ()) (fun user ->
-      Field_move_memory.remember memory Fly_user.fly user;
+      Fly_user_memory.remember memory user;
       steps.fly_with user)
 
 let reread ~log memory steps (user : Fly_user.user) (cause : Failure.cause) =
-  Field_move_memory.forget ~log
+  Fly_user_memory.forget ~log
     ~why:(Printf.sprintf "slot %d did not fly: %s" user.slot cause.code)
     memory;
   log "Fly: reading the party again.";
@@ -29,7 +29,7 @@ let remembered ~log memory steps (user : Fly_user.user) =
   | outcome -> outcome
 
 let fly ~log memory steps ~planned =
-  match (planned, Field_move_memory.find memory Fly_user.fly) with
+  match (planned, Fly_user_memory.find memory) with
   | Some user, _ -> steps.fly_with user
   | None, Some user -> remembered ~log memory steps user
   | None, None -> read_and_fly memory steps

@@ -18,7 +18,7 @@ let options log : Checkpoint_run.options =
     default_frame_model = Frlg_actions.Wild_rng_plan.default_frame_model;
     rng_reset_mode = Frlg_actions.Rng_reset.Mgba;
     console_id = None;
-    field_move_users = Frlg_actions.Field_move_memory.create ();
+    fly_user_memory = Frlg_actions.Fly_user_memory.create ();
     log;
   }
 
