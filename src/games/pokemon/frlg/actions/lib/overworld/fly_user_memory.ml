@@ -40,6 +40,7 @@ let keeping_actions =
     "buy_coins";
     "cut_tree";
     "surf";
+    "surf_legs";
     "pick_up_item";
     "read_caught";
     "register_item";

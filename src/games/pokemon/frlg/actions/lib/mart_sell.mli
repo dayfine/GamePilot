@@ -2,12 +2,13 @@
     bag, then back to the overworld. Not in the fork, which only buys
     (Programs/AutoStory/PokemonFRLG_AutoStoryMart); the clerk's waits are
     {!Mart}'s, the bag is found and read as {!Bag_items} reads it, and the
-    quantity box takes the BUY list's taps ({!Mart_plan.quantity_presses}).
+    quantity, price and way back are the BUY list's
+    ({!Mart.quantity_and_confirm}).
 
     - A to the clerk, DOWN to SELL once the menu takes presses, A: the bag.
     - The item's pocket, its count read, the cursor onto it.
-    - A, the quantity typed after {!Mart.how_many_wait_ms}, A, YES to the price,
-      A until the bag is back.
+    - The quantity, YES to the price, and back to the bag
+      ({!Mart.quantity_and_confirm}).
     - The count read again: it must have dropped by what was sold.
     - B until the bag and the clerk's menu are gone, then the talk settle. *)
 

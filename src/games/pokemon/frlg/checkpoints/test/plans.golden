@@ -289,49 +289,64 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/16-switch-magnemite.plan.json
-frlg 16-switch-magnemite from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 16-switch-magnemite from anywhere outdoors: 8 game_action, 6 route, 1 heal
 magnemite.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south
+magnemite.to_shore: [run] route to Route10 (18, 4) east
+magnemite.surf: [surf] game_action {}
+magnemite.cross: [surf_legs] game_action {"legs":[{"direction":"south","tiles":45},{"direction":"west","tiles":17},{"direction":"north","tiles":8},{"direction":"north","tiles":5}]} => Route10 (2, 41) north
 magnemite.to_spot: [run] route to PowerPlant (5, 37) north
 magnemite.save_before: [save_game] game_action {}
 magnemite.catch: [wild_rng] game_action {"method":"grass","species":"magnemite","location":"power_plant"}
 magnemite.save_catch: [save_game] game_action {}
-magnemite.to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
+magnemite.out: [run] route to Route10 (7, 41) south
+magnemite.fly_out: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south
+magnemite.to_pc: [run] route to LavenderTown_PokemonCenter_1F (11, 2) north
 magnemite.deposit: [pc_deposit] game_action {"species":["magnemite"]}
-magnemite.to_nurse: [run] route to Route10_PokemonCenter_1F (7, 4) north
+magnemite.to_nurse: [run] route to LavenderTown_PokemonCenter_1F (7, 4) north
 magnemite.heal: heal
-magnemite.outside: [run] route to Route10 (13, 21) south
+magnemite.outside: [run] route to LavenderTown (6, 6) south
 retries 0
 postconditions:
 none
 no repeat
 == dex_collection/plans/17-switch-pikachu.plan.json
-frlg 17-switch-pikachu from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 17-switch-pikachu from anywhere outdoors: 8 game_action, 6 route, 1 heal
 pikachu.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south
+pikachu.to_shore: [run] route to Route10 (18, 4) east
+pikachu.surf: [surf] game_action {}
+pikachu.cross: [surf_legs] game_action {"legs":[{"direction":"south","tiles":45},{"direction":"west","tiles":17},{"direction":"north","tiles":8},{"direction":"north","tiles":5}]} => Route10 (2, 41) north
 pikachu.to_spot: [run] route to PowerPlant (5, 37) north
 pikachu.save_before: [save_game] game_action {}
 pikachu.catch: [wild_rng] game_action {"method":"grass","species":"pikachu","location":"power_plant"}
 pikachu.save_catch: [save_game] game_action {}
-pikachu.to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
+pikachu.out: [run] route to Route10 (7, 41) south
+pikachu.fly_out: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south
+pikachu.to_pc: [run] route to LavenderTown_PokemonCenter_1F (11, 2) north
 pikachu.deposit: [pc_deposit] game_action {"species":["pikachu"]}
-pikachu.to_nurse: [run] route to Route10_PokemonCenter_1F (7, 4) north
+pikachu.to_nurse: [run] route to LavenderTown_PokemonCenter_1F (7, 4) north
 pikachu.heal: heal
-pikachu.outside: [run] route to Route10 (13, 21) south
+pikachu.outside: [run] route to LavenderTown (6, 6) south
 retries 0
 postconditions:
 none
 no repeat
 == dex_collection/plans/18-switch-magneton.plan.json
-frlg 18-switch-magneton from anywhere outdoors: 5 game_action, 4 route, 1 heal
+frlg 18-switch-magneton from anywhere outdoors: 8 game_action, 6 route, 1 heal
 magneton.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south
+magneton.to_shore: [run] route to Route10 (18, 4) east
+magneton.surf: [surf] game_action {}
+magneton.cross: [surf_legs] game_action {"legs":[{"direction":"south","tiles":45},{"direction":"west","tiles":17},{"direction":"north","tiles":8},{"direction":"north","tiles":5}]} => Route10 (2, 41) north
 magneton.to_spot: [run] route to PowerPlant (5, 37) north
 magneton.save_before: [save_game] game_action {}
 magneton.catch: [wild_rng] game_action {"method":"grass","species":"magneton","location":"power_plant"}
 magneton.save_catch: [save_game] game_action {}
-magneton.to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
+magneton.out: [run] route to Route10 (7, 41) south
+magneton.fly_out: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south
+magneton.to_pc: [run] route to LavenderTown_PokemonCenter_1F (11, 2) north
 magneton.deposit: [pc_deposit] game_action {"species":["magneton"]}
-magneton.to_nurse: [run] route to Route10_PokemonCenter_1F (7, 4) north
+magneton.to_nurse: [run] route to LavenderTown_PokemonCenter_1F (7, 4) north
 magneton.heal: heal
-magneton.outside: [run] route to Route10 (13, 21) south
+magneton.outside: [run] route to LavenderTown (6, 6) south
 retries 0
 postconditions:
 none

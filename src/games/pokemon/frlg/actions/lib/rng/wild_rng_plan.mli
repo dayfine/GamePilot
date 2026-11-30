@@ -81,8 +81,8 @@ type t = {
   visual_shiny_check : bool;
       (** When [true], run {!Frlg_readers.Shiny_encounter_detector} during the
           wild battle intro to skip catch turns and balls on visual misses.
-          Defaults to [true] when [frame_model = "switch"] and
-          [catch_mode <> Throw_only], [false] otherwise. *)
+          Defaults to [true] when [frame_model = "switch"], whatever the
+          [catch_mode], [false] otherwise. *)
   cal_ball_row : int;
       (** 0-based row in the Poké Balls pocket thrown during fast non-shiny
           calibration catches (default [0]; e.g. [1] for Master Ball on row 1).
