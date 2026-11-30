@@ -41,7 +41,7 @@ let start_and_partial (setup : Run.setup) id (plan : Plan.t) =
            plan.checkpoint events)
 
 (* The checkpoint [id], its end declared by [next]'s plan. *)
-let checkpoint ~plan_dir (setup : Run.setup) id ~next =
+let checkpoint ~plan_dir ~first (setup : Run.setup) id ~next =
   let* plan = load_plan ~plan_dir id in
   let apply =
     Option.map
@@ -54,6 +54,11 @@ let checkpoint ~plan_dir (setup : Run.setup) id ~next =
   let* start_state, partial = start_and_partial setup id plan in
   let* before = Plan_dir.promised_before ~plan_dir id in
   let before = apply before in
+  let before =
+    if id = first then
+      Plan_dir.first_start_promise ~party:setup.common.party before
+    else before
+  in
   Ok
     {
       Run.id;
@@ -239,7 +244,7 @@ let run_trial_of setup (cp, round) (trial_ctx : Series_chain.trial) ~progress =
   let n = Option.value round ~default:trial_ctx.number in
   attempts setup cp n ~trial_ctx ~progress
 
-let hooks_of ~plan_dir (setup : Run.setup) :
+let hooks_of ~plan_dir ~first (setup : Run.setup) :
     ( string,
       Run.checkpoint * int option,
       Run_record.t * Run.outcome )
@@ -248,7 +253,9 @@ let hooks_of ~plan_dir (setup : Run.setup) :
     entry_id = Fun.id;
     prepare =
       (fun id ~next ->
-        Result.map (fun cp -> (cp, None)) (checkpoint ~plan_dir setup id ~next));
+        Result.map
+          (fun cp -> (cp, None))
+          (checkpoint ~plan_dir ~first setup id ~next));
     run_trial = run_trial_of setup;
     trial_of = (fun (_, o) -> Run.trial o);
     verdict_note = (fun (cp, _) -> Run.capped_note setup cp);
@@ -256,7 +263,11 @@ let hooks_of ~plan_dir (setup : Run.setup) :
   }
 
 let run ~plan_dir (setup : Run.setup) ids ~after =
-  let hooks = hooks_of ~plan_dir setup in
+  let hooks =
+    hooks_of ~plan_dir
+      ~first:(Option.value (List.nth_opt ids 0) ~default:"")
+      setup
+  in
   let passed =
     Series_runner.run ~mode:setup.mode ~policy:setup.policy
       ~now_ms:Run_record.now_ms ~log:print_endline ?after
