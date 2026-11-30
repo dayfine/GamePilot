@@ -6,8 +6,8 @@
    moves), and the room policy's deposits for the chain from ID on
    (Frlg_checkpoints.Party_room). None needed: the chain runs as it is. Else the
    generated checkpoint 00-make-room (Fly to the Center nearest MAP, the save's map,
-   the deposit, out to the Fly landing) is written with the chain's plans
-   (linked) into "<runs>/<ID>-make-room/plans", and the series runs from 00-make-room
+   the deposit, out to the Fly landing) is written with the chain's plans from ID
+   on (linked) into "<runs>/<ID>-make-room/plans", and the series runs from 00-make-room
    there: it is judged, retried and saved like any checkpoint. The party read
    runs as a shadow plan (Frlg_checkpoints.Shadow_plan: soft_reset, read_party,
    plan_deposit), so the watch page shows it as a checkpoint run. *)
@@ -66,10 +66,13 @@ let room ~at need members =
         needed_moves = List.sort_uniq compare ("fly" :: need.Pr.moves);
       } )
 
-(* The chain's plans linked beside 00-make-room's. *)
-let write_plans ~plan_dir dir room =
+(* The chain's plans from [from_id] on linked beside 00-make-room's: the series
+   runs every plan of the folder after 00-make-room, so an earlier one linked
+   would run too. *)
+let write_plans ~plan_dir ~from_id dir room =
   Sys.mkdir dir dir_perm;
   let* ids = Plan_dir.checkpoint_ids plan_dir in
+  let ids = Plan_dir.drop_until from_id ids in
   List.iter
     (fun id ->
       let file = id ^ Plan_dir.plan_suffix in
@@ -87,14 +90,14 @@ let say lines line =
   lines := line :: !lines
 
 (* The party read, the policy's pick and 00-make-room's plans in [record]. *)
-let decide ~plan_dir ~at need (record : Run_record.t) say members =
+let decide ~plan_dir ~from_id ~at need (record : Run_record.t) say members =
   List.iter (fun m -> say (R.member_to_string m)) members;
   let* deposits, room = room ~at need members in
   say (R.plan_to_string deposits);
   if deposits = [] then Ok None
   else
     let dir = Filename.concat record.dir "plans" in
-    let* () = write_plans ~plan_dir dir room in
+    let* () = write_plans ~plan_dir ~from_id dir room in
     say (M.id ^ ": Fly to " ^ room.center.town.name ^ ", in " ^ dir);
     Ok (Some dir)
 
@@ -201,7 +204,7 @@ let prepare ~plan_dir ~from_id ~at (setup : Pf.setup) =
   let lines = ref [] in
   let result =
     party setup world run.record
-      (decide ~plan_dir ~at need run.record)
+      (decide ~plan_dir ~from_id ~at need run.record)
       (say lines) log
   in
   close ();
