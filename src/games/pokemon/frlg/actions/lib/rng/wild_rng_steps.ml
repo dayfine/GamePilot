@@ -12,9 +12,13 @@ let menu_hold_ms = 200
 let menu_release_ms = 300
 let party_open_ms = 1000
 let sweet_scent_release_ms = 800
-let super_rod_fixed_duration_ms = 500
-let bite_timeout_ms = 12000
 let battle_timeout_ms = 20000
+
+(* The fork's fishing wait: 50 ms times 0 to 20 before the cast. *)
+let fishing_rng_wait_step_ms = 50
+let fishing_rng_waits = 21
+let fishing_hook_release_ms = 800
+let fishing_max_resets = fishing_rng_waits
 let hold = M.hold
 
 (* set_seed_after_delay and load_game_after_delay. *)
@@ -45,49 +49,67 @@ let sweet_scent_presses (t : T.t) =
 
 let blind_presses t = title_presses t @ sweet_scent_presses t
 
-(* Registered Super Rod on Select, cast after the in-game wait. *)
-let super_rod_presses (t : T.t) =
-  let wait_ms = max 0 (t.ingame_delay_ms - super_rod_fixed_duration_ms) in
-  title_presses t
+(* The fork's registered rod use: the wait, the rod cast (Minus on the
+   fork's controller, Select here), and A on "on the hook!" at the end of the
+   in-game wait. *)
+let super_rod_presses ?(rng_wait_ms = 0) (t : T.t) =
+  let wait =
+    if rng_wait_ms > 0 then [ Wire.Wait { wait_ms = rng_wait_ms } ] else []
+  in
+  title_presses t @ wait
   @ [
-      Wire.Wait { wait_ms };
-      hold ~hold_ms:menu_hold_ms ~cooldown_ms:menu_release_ms Wire.Select;
+      hold ~hold_ms:menu_hold_ms
+        ~cooldown_ms:
+          (t.ingame_delay_ms - rng_wait_ms - T.super_rod_fixed_duration_ms)
+        Wire.Select;
+      hold ~hold_ms:menu_hold_ms ~cooldown_ms:fishing_hook_release_ms Wire.A;
     ]
+
+let fishing_rng_wait_ms ~reset =
+  fishing_rng_wait_step_ms * (reset mod fishing_rng_waits)
 
 let blind_presses_for (m : Wild_rng_plan.encounter_method) t =
   match m with
   | Grass | Surf -> blind_presses t
   | Super_rod -> super_rod_presses t
 
-let confirm_bite ~log () =
-  let wait () =
-    Effects.await ~timeout_ms:bite_timeout_ms Frlg_readers.Dialog.dialog_up
-  in
-  match Effects.with_probes Frlg_readers.Dialog.probes wait with
-  | Holds _ ->
-      log "Wild RNG: fishing bite dialog shown, pressing A.";
-      M.press Wire.A;
-      true
-  | Timeout ->
-      log "Wild RNG: timed out waiting for fishing bite.";
-      false
-
-let find_encounter ~log ?(reset_mode = Rng_reset.Mgba)
-    ?(encounter_method = P.Grass) t () =
-  log
-    (Printf.sprintf "Wild RNG (%s): resetting for blind presses."
-       (P.encounter_method_to_string encounter_method));
-  Rng_reset.reset_and_submit ~log reset_mode
-    (blind_presses_for encounter_method t);
-  let bite_ok = encounter_method <> P.Super_rod || confirm_bite ~log () in
-  bite_ok
-  &&
+let battle_shows () =
   match
     Effects.await ~timeout_ms:battle_timeout_ms
       Frlg_readers.Battle_screen.battle_shows
   with
   | Holds _ -> true
   | Timeout -> false
+
+(* The fork's fishing loop: no battle (no nibble) resets with the next wait. *)
+let rec fish ~log reset_mode t ~resets n =
+  let rng_wait_ms = fishing_rng_wait_ms ~reset:!resets in
+  incr resets;
+  log
+    (Printf.sprintf "Wild RNG (super_rod): cast %d ms after the load."
+       rng_wait_ms);
+  Rng_reset.reset_and_submit ~log reset_mode (super_rod_presses ~rng_wait_ms t);
+  if battle_shows () then true
+  else if n < fishing_max_resets then (
+    log "Wild RNG (super_rod): No battle triggered. Resetting...";
+    fish ~log reset_mode t ~resets (n + 1))
+  else (
+    log
+      (Printf.sprintf "Wild RNG (super_rod): no battle in %d resets."
+         fishing_max_resets);
+    false)
+
+let find_encounter ~log ?(reset_mode = Rng_reset.Mgba)
+    ?(encounter_method = P.Grass) ?(fishing_resets = ref 0) t () =
+  log
+    (Printf.sprintf "Wild RNG (%s): resetting for blind presses."
+       (P.encounter_method_to_string encounter_method));
+  match encounter_method with
+  | P.Super_rod -> fish ~log reset_mode t ~resets:fishing_resets 1
+  | Grass | Surf ->
+      Rng_reset.reset_and_submit ~log reset_mode
+        (blind_presses_for encounter_method t);
+      battle_shows ()
 
 let game_steps ~log ?show_counters ?reset_mode ?encounter_method t plan =
   Cal.capture_steps ~log ?show_counters
@@ -170,6 +192,7 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       initial_target = rng_target_of_wild tgt;
       find_target;
       find_encounter =
-        find_encounter ~log ~reset_mode ~encounter_method:plan.encounter_method;
+        find_encounter ~log ~reset_mode ~encounter_method:plan.encounter_method
+          ~fishing_resets:(ref 0);
       calibrate_miss = calibrate_wild_miss ~log plan ~is_switch ?persistence;
     }
