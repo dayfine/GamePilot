@@ -8,8 +8,8 @@ open Frlg_checkpoints
 let plan file = Result.get_ok (Frlg_checkpoints.Plan_file.load file)
 
 let handled =
-  "fly" :: "lift_floor" :: "capture" :: "wild_rng" :: "save_game" :: "grind"
-  :: "prepare_berry_pp" :: "mail_glitch_double_battle"
+  "fly" :: "lift_floor" :: "surf_legs" :: "capture" :: "wild_rng" :: "save_game"
+  :: "grind" :: "prepare_berry_pp" :: "mail_glitch_double_battle"
   :: Frlg_actions.Action_requests.names
   @ List.map fst
       (Frlg_actions.Mail_glitch_use.handlers ~log:ignore
@@ -289,6 +289,22 @@ let () =
         (walks "08-activate-and-verify.plan.json")
         "to_4f_clerk 7; to_4f_clerk.walk 3; to_1f_save_spot 3; \
          out_of_dept_store 3";
+      case
+        "16-switch-magnemite's walks plan on the maps, the river crossed on \
+         Surf"
+        (walks "16-switch-magnemite.plan.json")
+        "magnemite.to_shore 5; magnemite.to_spot 3; magnemite.out 1; \
+         magnemite.to_pc 7; magnemite.to_nurse 3; magnemite.outside 1";
+      case
+        "17-switch-pikachu's walks plan on the maps, the river crossed on Surf"
+        (walks "17-switch-pikachu.plan.json")
+        "pikachu.to_shore 5; pikachu.to_spot 3; pikachu.out 1; pikachu.to_pc \
+         7; pikachu.to_nurse 3; pikachu.outside 1";
+      case
+        "18-switch-magneton's walks plan on the maps, the river crossed on Surf"
+        (walks "18-switch-magneton.plan.json")
+        "magneton.to_shore 5; magneton.to_spot 3; magneton.out 1; \
+         magneton.to_pc 7; magneton.to_nurse 3; magneton.outside 1";
       case "a start anywhere outdoors that flies first"
         (anywhere_first
            {|{"id": "fly", "kind": "game_action", "action": "fly", "args": {"town": "CeladonCity", "species": "pidgey"}}|})

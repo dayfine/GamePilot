@@ -38,8 +38,8 @@ Runs on: mGBA, the Switch (in its GBA app).
 - From `13-shiny-meowth` on, each catch is timed for the Switch with the console's calibration, on
   spots already mapped: Meowth in Route 7's grass, and Voltorb (Route 10) and Drowzee (Route 11)
   again for a save that skipped 02 and 03, which are timed for mGBA only, then Magnemite, Pikachu
-  and Magneton on the Power Plant's floor (surfing there from Route 10's Center), and Tentacool
-  surfing in Vermilion City's harbor.
+  and Magneton on the Power Plant's floor (down Route 10's river on Surf, healed in Lavender
+  Town), and Tentacool surfing in Vermilion City's harbor.
 - `20-game-corner-coins` buys 3,300 coins (¥66,000, skipped when the Coin Case already holds
   them) for the Clefairy (`21`) and Dratini (`22`) prizes.
 
@@ -108,16 +108,16 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 13-shiny-meowth | From anywhere outdoors: shiny Meowth in Route 7 grass, deposited and healed |
 | 14-switch-voltorb | From anywhere outdoors: shiny Voltorb in Route 10's north grass, timed for the Switch, deposited and healed |
 | 15-switch-drowzee | From anywhere outdoors: shiny Drowzee in Route 11's west grass, timed for the Switch, deposited and healed |
-| 16-switch-magnemite | From anywhere outdoors: shiny Magnemite in the Power Plant, timed for the Switch, deposited and healed |
-| 17-switch-pikachu | From anywhere outdoors: shiny Pikachu in the Power Plant, timed for the Switch, deposited and healed |
-| 18-switch-magneton | From anywhere outdoors: shiny Magneton in the Power Plant, timed for the Switch, deposited and healed |
+| 16-switch-magnemite | From anywhere outdoors: shiny Magnemite in the Power Plant, reached on Surf, timed for the Switch, deposited and healed in Lavender Town |
+| 17-switch-pikachu | From anywhere outdoors: shiny Pikachu in the Power Plant, reached on Surf, timed for the Switch, deposited and healed in Lavender Town |
+| 18-switch-magneton | From anywhere outdoors: shiny Magneton in the Power Plant, reached on Surf, timed for the Switch, deposited and healed in Lavender Town |
 | 19-switch-tentacool | From anywhere outdoors: shiny Tentacool surfing in Vermilion City's harbor, timed for the Switch, deposited and healed |
 | 20-game-corner-coins | From anywhere outdoors: 3,300 coins at Celadon Game Corner for the Clefairy and Dratini prizes |
 | 21-switch-clefairy | From anywhere outdoors: shiny Clefairy prize at Celadon Game Corner, timed for the Switch, deposited |
 | 22-switch-dratini | From anywhere outdoors: shiny Dratini prize at Celadon Game Corner, timed for the Switch, deposited |
 | 23-switch-jigglypuff | From anywhere outdoors: shiny Jigglypuff in Route 3's east grass, timed for the Switch, deposited and healed |
 
-<!-- plans: 2a85e3a27b23 -->
+<!-- plans: 3c07a3279ec8 -->
 <!-- /generated -->
 
 
@@ -140,9 +140,9 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 13-shiny-meowth | party includes paras; a member knows fly (fly); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 14-switch-voltorb | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 15-switch-drowzee | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 16-switch-magnemite | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 17-switch-pikachu | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 18-switch-magneton | a member knows fly (fly); the thunder badge (fly); poke-ball at least x57 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 16-switch-magnemite | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 17-switch-pikachu | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 18-switch-magneton | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x57 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 19-switch-tentacool | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 20-game-corner-coins | a member knows fly (fly); the thunder badge (fly); money at least ¥66000 (buy_coins); at the start, anywhere outdoors where Fly works |
 | 21-switch-clefairy | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
@@ -163,8 +163,8 @@ many times as it wants; a species the file doesn't list wants one.
 
 | Species | Wanted | Have on B | Still needed | Checkpoint |
 | --- | --- | --- | --- | --- |
-| Magnemite | 1 | 0 | 1 | 16 (blocked: the walk can't surf to the Power Plant, #527) |
-| Magneton | 1 | 0 | 1 | 18 (same trip, same block) |
+| Magnemite | 1 | 0 | 1 | 16 |
+| Magneton | 1 | 0 | 1 | 18 |
 | Jigglypuff | 2 | 0 | 2 | `23` (run twice) |
 | Dratini | 2 | 0 | 2 | 22 (Game Corner prize, gift RNG) |
 | Articuno | 1 | 0 | 1 | none yet (Seafoam Islands are not mapped) |
@@ -188,8 +188,10 @@ many times as it wants; a species the file doesn't list wants one.
   Sevii story's end save. Started from another save, they miss: the checkpoint fails before
   saving (`wild_rng_not_shiny`). The other catches take their timing from the backend and run on
   both (below).
-- Power Plant Electabuzz requires Surf navigation across Route 10 water tiles, which the overworld
-  router does not plan through yet.
+- The walk planner does not cross water, so the Power Plant catches cross Route 10's river with
+  `surf_legs`: holds south, west and north, each until a wall or the ledge above the island
+  stops the player; a wild Tentacool on the way is fled and the hold taken up again. Not run on
+  the console yet.
 - A catch started where its Fly lands (outside that route's Center) fails at once: Fly to the town
   the player stands in lands where it took off, which the fly action takes for no landing. The
   order of the checkpoints never flies twice in a row to one town.

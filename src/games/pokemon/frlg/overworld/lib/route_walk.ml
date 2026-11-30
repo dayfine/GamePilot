@@ -237,22 +237,11 @@ let rec walk_legs t ~beaten ~rejoins at legs =
       walk_legs t ~beaten ~rejoins:(rejoins + 1) at legs
 
 let walk t at legs =
-  match
-    Effects.with_probes Walk_interrupts.probes (fun () ->
-        walk_legs t ~beaten:[] ~rejoins:0 at legs)
-  with
-  | at -> Ok at
-  | exception Walk_failed cause -> Error cause
-  | exception Grid_walker.Leg_walker.Interrupted_too_often s ->
-      Error (Pokemon_engine.Failure.cause "interrupted" s)
-  | exception Walk_interrupts.Trainer_battle ->
-      Error
-        (Pokemon_engine.Failure.cause "trainer_battle"
-           "a battle started after a message on the overworld")
-  | exception Walk_interrupts.Message_stuck ->
-      Error
-        (Pokemon_engine.Failure.cause "message_stuck"
-           "a message on the overworld did not close")
+  Result.join
+    (Walk_interrupts.watched (fun () ->
+         match walk_legs t ~beaten:[] ~rejoins:0 at legs with
+         | at -> Ok at
+         | exception Walk_failed cause -> Error cause))
 
 let step_leg (at : at) direction
     (s : Connected_maps.place Grid_planning.Leg.step) :
