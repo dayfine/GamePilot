@@ -671,3 +671,221 @@ test('Once a stop was asked, the button forces', async () => {
   await sandbox.refreshAll();
   assert.match(els.consolesGrid.innerHTML, /stopConsole\('console-b', true\)">Force Stop/);
 });
+
+// ---------------------------------------------------------------------------
+// Manual control, end to end (docs/design/Hub-Manual-Control.md): the real hub
+// (src/_build/default/bin/gamepilot.exe ui --manual-control local), a fake
+// daemon that speaks the protocol's JSON-RPC lines on 127.0.0.1 and records
+// what it is sent, and a session claim naming it (hold_session.exe). The page's
+// app.js and manual.js run in a vm whose fetch goes to the hub, over a fake DOM
+// that makes any element asked for. No console and no real daemon. Skipped when
+// the dune build is missing, except in CI (CI set), where they must run.
+
+const repoSrc = path.resolve(webDir, '../..');
+const hubExe = path.join(repoSrc, '_build/default/bin/gamepilot.exe');
+const holdExe = path.join(repoSrc, '_build/default/hub/test/hold_session.exe');
+const haveBuild = fs.existsSync(hubExe) && fs.existsSync(holdExe);
+const skipE2E = !haveBuild && !process.env.CI && 'needs the dune build';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// The fake daemon: answers hello, lease.acquire and submit, sends each
+// submit's batch_done at seq 42, and refuses a press of Home as mGBA does.
+async function startFakeDaemon() {
+  const net = await import('node:net');
+  const received = [];
+  const server = net.createServer((sock) => {
+    let buf = '';
+    const reply = (m) => sock.write(JSON.stringify(m) + '\n');
+    sock.on('data', (chunk) => {
+      buf += chunk;
+      let i;
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const msg = JSON.parse(buf.slice(0, i));
+        buf = buf.slice(i + 1);
+        received.push(msg);
+        if (msg.id === undefined) continue;
+        const p = msg.params || {};
+        if (msg.method === 'hello') {
+          reply({ jsonrpc: '2.0', id: msg.id, result: {
+            protocol: 1, daemon: 'fake/0.1', probe_kinds: [],
+            backend: { kind: 'mgba', game_code: 'BPRE', frame_rate: 59.7275, width: 240, height: 160,
+              viewport: { x: 0, y: 0, w: 1, h: 1 }, game_size: { width: 240, height: 160 } } } });
+        } else if (msg.method === 'lease.acquire') {
+          reply({ jsonrpc: '2.0', id: msg.id, result: { lease: { owner: p.owner, client: 'x', held_ms: 0, ttl_ms: 60000 } } });
+        } else if (msg.method === 'submit' && p.commands[0].press.includes('Home')) {
+          reply({ jsonrpc: '2.0', id: msg.id, error: { code: -32602, message: 'backend mgba has no button Home',
+            data: { backend: 'mgba', button: 'Home' } } });
+        } else if (msg.method === 'submit') {
+          reply({ jsonrpc: '2.0', id: msg.id, result: { batch_id: p.batch_id, start_seq: 40 } });
+          reply({ jsonrpc: '2.0', method: 'batch_done', params: { batch_id: p.batch_id, seq: 42, t_ms: 700.5 } });
+        } else {
+          reply({ jsonrpc: '2.0', id: msg.id, result: {} });
+        }
+      }
+    });
+    sock.on('error', () => {});
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  return { port: server.address().port, received, close: () => server.close() };
+}
+
+async function freePort() {
+  const net = await import('node:net');
+  const s = net.createServer();
+  await new Promise((r) => s.listen(0, '127.0.0.1', r));
+  const { port } = s.address();
+  await new Promise((r) => s.close(r));
+  return port;
+}
+
+async function waitFor(what, check, ms = 5000) {
+  const end = Date.now() + ms;
+  for (;;) {
+    const v = await check().catch(() => undefined);
+    if (v) return v;
+    if (Date.now() > end) throw new Error('timed out waiting for ' + what);
+    await sleep(50);
+  }
+}
+
+// The real hub over a temp runs folder with one mGBA console "b", its claim
+// held by a session whose daemon is the fake. [flags]: the hub's extra flags.
+async function startManualHub(flags) {
+  const { spawn } = await import('node:child_process');
+  const os = await import('node:os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-manual-'));
+  const config = path.join(dir, 'consoles.json');
+  fs.writeFileSync(config, JSON.stringify({ consoles: [{ id: 'b', name: 'B', backend: 'mgba', mgba_port: 47810 }] }));
+  const daemon = await startFakeDaemon();
+  const holder = spawn(holdExe, [path.join(dir, '.consoles'), 'b', String(daemon.port)], { stdio: ['pipe', 'pipe', 'inherit'] });
+  await waitFor('the claim', async () => fs.existsSync(path.join(dir, '.consoles', 'b', 'claim.json')));
+  const port = await freePort();
+  const hub = spawn(hubExe, ['ui', '--port', String(port), '--runs-dir', dir, '--config', config, ...flags], { stdio: 'ignore' });
+  const base = `http://127.0.0.1:${port}`;
+  await waitFor('the hub', async () => (await fetch(base + '/api/manual')).ok);
+  return {
+    base,
+    daemon,
+    async stop() {
+      const exited = (p) =>
+        p.exitCode !== null || p.signalCode !== null ? null : new Promise((r) => p.once('exit', r));
+      const ends = [exited(hub), exited(holder)];
+      hub.kill();
+      holder.stdin.end();
+      daemon.close();
+      await Promise.all(ends);
+      fs.rmSync(dir, { recursive: true, force: true });
+    },
+  };
+}
+
+// The page's scripts in a vm: fetch goes to the hub, any element id exists,
+// and the document's key handlers are kept so the test can press keys.
+function loadPageAgainst(base) {
+  const { script } = loadWebAssets();
+  const manualScript = fs.readFileSync(path.join(webDir, 'manual.js'), 'utf8');
+  const els = {};
+  const handlers = {};
+  const getEl = (id) => (els[id] ||= makeFakeElement(id));
+  const document = {
+    getElementById: getEl,
+    createElement: (tag) => makeFakeElement('', tag),
+    createTextNode: (text) => ({ nodeType: 3, textContent: String(text), parentNode: null }),
+    querySelectorAll: () => [],
+    addEventListener: (type, fn) => (handlers[type] = fn),
+  };
+  const sandbox = {
+    document,
+    window: {
+      location: { hostname: '127.0.0.1', pathname: '/', search: '' },
+      history: { replaceState() {} },
+      getSelection: () => ({ isCollapsed: true, rangeCount: 0 }),
+      addEventListener() {},
+    },
+    fetch: (url, init) => fetch(base + url, init),
+    URLSearchParams,
+    setInterval: () => 0,
+    setTimeout,
+    encodeURIComponent,
+    parseInt,
+    console,
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(script, sandbox);
+  vm.runInContext(manualScript, sandbox);
+  const key = (code) =>
+    handlers.keydown({ code, repeat: false, ctrlKey: false, altKey: false, metaKey: false,
+      target: { tagName: 'BODY' }, preventDefault() {} });
+  return { sandbox, els: getEl, key };
+}
+
+const logLines = (page) => page.els('manualLog').innerHTML.match(/<li[^>]*>[^<]*<\/li>/g) || [];
+
+test('Manual control: a keydown lights its cap, reaches the daemon as a tap, and logs its seq',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub(['--manual-control', 'local']);
+  try {
+    const page = loadPageAgainst(hub.base);
+    await page.sandbox.refreshAll();
+    await waitFor('the panel', async () => !page.els('manualSection').classList.contains('hidden'));
+    page.els('manualConsole').value = 'b';
+    await page.sandbox.manualStart();
+    assert.equal(page.els('manualState').textContent, 'b: driving');
+    page.key('KeyX');
+    assert.equal(page.els('manualKey-KeyX').classList.contains('down'), true);
+    await waitFor('the log line', async () => logLines(page).length === 1);
+    assert.match(logLines(page)[0], /class="ok">A · seq 42 · \d+ ms/);
+    const submit = hub.daemon.received.find((m) => m.method === 'submit');
+    assert.deepEqual(submit.params.commands, [{ press: ['A'], hold_ms: 100, cooldown_ms: 50 }]);
+    const lease = hub.daemon.received.find((m) => m.method === 'lease.acquire');
+    assert.match(lease.params.owner, /^hub-manual:/);
+  } finally {
+    await hub.stop();
+  }
+});
+
+test('Manual control: a tap the daemon refuses is logged with why',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub(['--manual-control', 'local']);
+  try {
+    const page = loadPageAgainst(hub.base);
+    await page.sandbox.refreshAll();
+    await waitFor('the panel', async () => !page.els('manualSection').classList.contains('hidden'));
+    page.els('manualConsole').value = 'b';
+    await page.sandbox.manualStart();
+    page.key('KeyH');
+    await waitFor('the log line', async () => logLines(page).length === 1);
+    assert.match(logLines(page)[0], /class="refused">Home · daemon error -32602/);
+  } finally {
+    await hub.stop();
+  }
+});
+
+test('Manual control is off without --manual-control: panel hidden, taps 403',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub([]);
+  try {
+    const page = loadPageAgainst(hub.base);
+    await sleep(300);
+    assert.equal(page.els('manualSection').classList.contains('hidden'), true);
+    const r = await fetch(hub.base + '/api/consoles/b/manual/start', {
+      method: 'POST',
+      headers: { 'X-GamePilot-Control': '1' },
+    });
+    assert.equal(r.status, 403);
+    assert.equal(hub.daemon.received.length, 0);
+  } finally {
+    await hub.stop();
+  }
+});
+
+test('Manual control refuses a post without the control header',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub(['--manual-control', 'local']);
+  try {
+    const r = await fetch(hub.base + '/api/consoles/b/manual/start', { method: 'POST' });
+    assert.equal(r.status, 403);
+  } finally {
+    await hub.stop();
+  }
+});

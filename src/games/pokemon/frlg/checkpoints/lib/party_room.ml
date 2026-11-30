@@ -41,9 +41,12 @@ let of_request : A.Action_requests.t -> event_effect = function
         eff_joined =
           Option.to_list (List.nth_opt A.Game_corner.fire_red_prizes slot);
       }
-  | Pc_deposit (Members species) ->
-      { no_effect with eff_used = species; eff_freed = List.length species }
-  | Pc_deposit Holding_no_mail -> { no_effect with eff_freed = 1 }
+  | Pc_deposit d ->
+      {
+        no_effect with
+        eff_used = A.Action_requests.deposit_species d;
+        eff_freed = A.Action_requests.deposit_count d;
+      }
   | Ingame_trade { offer; receive } ->
       { no_effect with eff_used = [ offer ]; eff_traded = receive }
   | Use_item { on = Some m; _ } ->
@@ -51,15 +54,15 @@ let of_request : A.Action_requests.t -> event_effect = function
   | Give_bag_item { to_; _ } -> { no_effect with eff_used = member_species to_ }
   | Party_swap (By_species (s, _)) -> { no_effect with eff_used = [ s ] }
   | Verify_mail_glitch m -> { no_effect with eff_used = member_species m }
-  | Pc_withdraw (Some s) -> { no_effect with eff_joined = [ s ] }
+  | Pc_withdraw picks ->
+      { no_effect with eff_joined = A.Pc_withdraw_steps.named picks }
   | Cut_tree _ -> { no_effect with eff_moves = [ "cut" ] }
   | Surf -> { no_effect with eff_moves = [ "surf" ] }
   | Mart _
   | Use_item { on = None; _ }
   | Party_swap (Slots _)
-  | Buy_coins _ | Spin_for_encounter _
-  | Pc_withdraw None
-  | Pick_up_item _ | Read_caught _ | Register_item _ ->
+  | Buy_coins _ | Spin_for_encounter _ | Pick_up_item _ | Read_caught _
+  | Register_item _ ->
       no_effect
 
 (* Collecting uncaught species needs no room: a full party sends them to the

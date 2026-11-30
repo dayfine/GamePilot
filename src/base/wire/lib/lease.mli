@@ -43,3 +43,8 @@ val refusal : Jsonrpc.error -> t option
 
 val describe : t -> string
 (** One line for a person: owner, client when it differs, how long held. *)
+
+val describe_error : Jsonrpc.error -> string
+(** A daemon's error answer to input, in one line for a person:
+    ["refused: input lease held by ..."] for a lease refusal, else
+    ["daemon error CODE: MESSAGE"]. *)

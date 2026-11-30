@@ -3,16 +3,18 @@
     pokefirered (src/item_menu.c, the REGISTER action) the choice toggles
     [gSaveBlock1Ptr->registeredItem]: the item becomes the registered one, or,
     if it already was, none is. The menu then closes back to the item list. New
-    for 09-shiny-shellder, which fishes with SELECT on the Super Rod
+    for 08-super-rod, which registers the Super Rod right after the Fishing
+    Guru's brother gives it, for 09-shiny-shellder to fish with SELECT
     ({!Wild_rng_steps}); the fork has no such action.
 
     Limit: not idempotent. The list draws a SELECT tag beside the registered
     item, but no reader reads it yet ({!Frlg_readers.Bag_screen} reads the
     pocket arrows, the cursor and the item menu only), so this cannot tell an
-    item already registered and would unregister it. A checkpoint runs it from a
-    start state where the item is not registered (a retry restarts from that
-    save, so it stays safe); a plan must not run it twice, nor on a save where
-    the item may be registered already. *)
+    item already registered and would unregister it. So a plan registers an item
+    only where it was just received, under the same skip as receiving it
+    (08-super-rod: [bag_has_item:super-rod:1]), never in a checkpoint that
+    starts anywhere; a retry restarts from the save before it, so it stays safe.
+*)
 
 val register_row : int
 (** REGISTER in a key item's menu: 1. *)

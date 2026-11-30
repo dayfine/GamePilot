@@ -48,6 +48,8 @@ let use_badge action acc =
       { acc with badges = (badge, action) :: acc.badges }
   | _ -> acc
 
+let bring species acc = { acc with brought = species @ acc.brought }
+
 let use_member action acc species =
   if List.mem species acc.brought || List.mem_assoc species acc.members then acc
   else { acc with members = (species, action) :: acc.members }
@@ -102,19 +104,19 @@ let of_request stocks action acc : A.Action_requests.t -> acc = function
   | Buy_coins coins ->
       { acc with money = (coins * yen_per_coin, action) :: acc.money }
   | Ingame_trade { offer; receive } ->
-      let acc = use_member action acc offer in
-      { acc with brought = Option.to_list receive @ acc.brought }
+      bring (Option.to_list receive) (use_member action acc offer)
   | Cut_tree _ | Surf -> field_move action (use_badge action acc)
   | Verify_mail_glitch member -> use_action_member action acc member
   | Pc_deposit Holding_no_mail ->
       let first = Option.value acc.without_mail ~default:action in
       { acc with without_mail = Some first }
-  | Pc_deposit (Members species) ->
+  | Pc_deposit d ->
+      let species = A.Action_requests.deposit_species d in
       List.fold_left (deposit action)
         (List.fold_left (use_member action) acc species)
         species
   | Pick_up_item item -> gain acc (item, 1)
-  | Pc_withdraw s -> { acc with brought = Option.to_list s @ acc.brought }
+  | Pc_withdraw picks -> bring (A.Pc_withdraw_steps.named picks) acc
   | Redeem_prize_mon _ | Spin_for_encounter _ | Register_item _ -> acc
 
 (* The capture's ball budget (after --options overrides): an explicit [balls]
@@ -135,9 +137,7 @@ let capture_balls ~explicit_balls ~mode (plan : A.Capture_plan.t) =
 let of_capture ~explicit_balls ~mode action acc (plan : A.Capture_plan.t) =
   let count = capture_balls ~explicit_balls ~mode plan in
   let acc = use_items action acc plan.ball count in
-  match plan.target with
-  | Species s -> { acc with brought = s :: acc.brought }
-  | Uncaught _ -> acc
+  match plan.target with Species s -> bring [ s ] acc | Uncaught _ -> acc
 
 (* duplicate_item takes nothing from the bag: it copies the item slot 1 holds,
    given before it (tt-01's picked-up Rare Candy was counted twice, console B
@@ -151,7 +151,7 @@ let of_duplicate action acc (member, (plan : A.Item_duplication.plan)) =
 (* A Rare Candy or a stone; an evolution brings [into] for later actions. *)
 let evolve ?into item action acc member =
   let acc = use_item action (use_action_member action acc member) item in
-  { acc with brought = Option.to_list into @ acc.brought }
+  bring (Option.to_list into) acc
 
 let decode_error ~where (cause : Pokemon_engine.Failure.cause) =
   where ^ cause.detail
@@ -196,9 +196,7 @@ let game_action ~options stocks ~where action args acc =
       map (capture_action ~options action args acc) (A.Capture_plan.decode args)
   | "gift_rng" ->
       let decode ~where a = Json_field.string ~where "species" a in
-      map
-        (fun s -> { acc with brought = s :: acc.brought })
-        (A.Action_args.decode ~action decode args)
+      map (fun s -> bring [ s ] acc) (A.Action_args.decode ~action decode args)
   | "duplicate_item" ->
       map (of_duplicate action acc)
         (A.Action_args.decode ~action (decode_duplicate ~options) args)

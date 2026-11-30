@@ -17,3 +17,22 @@
   yojson)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_manual_control)
+ (modules test_manual_control)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.ui_hub
+  gamepilot.console_claim
+  gamepilot.wire
+  unix
+  yojson)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
+
+(executable
+ (name hold_session)
+ (modules hold_session)
+ (libraries gamepilot.console_claim unix))

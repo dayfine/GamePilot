@@ -63,15 +63,57 @@ let species_in ctx i =
       Menu_input.fail "not_in_party"
         (Printf.sprintf "slot %d is not in the party as read" (i + 1))
 
+(* By its slot: the member the marks were read on, not the last of its
+   species. *)
 let without_mail ctx =
   let marks = Mail_glitch_use.read_marks ~log:ctx.log in
   match List.find_index (fun m -> m <> Frlg_readers.Party_menu.Mail) marks with
   | None -> Menu_input.fail ~repeats:true "no_member" "every member holds Mail"
-  | Some i -> species_in ctx i
+  | Some i -> Pc_deposit_steps.in_slot ~slot:(i + 1) (species_in ctx i)
 
-let deposited ctx : R.deposit -> string list = function
-  | Members species -> species
+(* The party's summaries read for the members a deposit names, the reckoned
+   party following the read. *)
+let read_for_deposit ctx identities =
+  let members =
+    Party_summary.read ~log:ctx.log
+      ~read_level:(fun _ -> false)
+      ~read_moves:(Deposit_members.read_moves identities)
+      ()
+  in
+  ctx.party :=
+    Party_roster.of_list
+      (List.map (fun (m : Room_policy.member) -> m.species) members);
+  members
+
+let identified ctx identities =
+  let members =
+    if Deposit_members.needs_read identities then
+      Some (read_for_deposit ctx identities)
+    else None
+  in
+  match Deposit_members.resolve members identities with
+  | Ok targets -> targets
+  | Error cause -> raise (Menu_input.Action_failed cause)
+
+let deposited ctx : R.deposit -> Pc_deposit_steps.target list = function
+  | Members species -> List.map Pc_deposit_steps.by_species species
   | Holding_no_mail -> [ without_mail ctx ]
+  | Identified identities -> identified ctx identities
+
+(* The party after the deposit: a member named by its slot leaves from that
+   slot, one by species as the PC picks it. *)
+let after_deposit party (targets : Pc_deposit_steps.target list) =
+  let slots = Deposit_members.stored_slots targets in
+  let kept =
+    List.filteri
+      (fun i _ -> not (List.mem (i + 1) slots))
+      (Party_roster.to_list party)
+  in
+  List.fold_left
+    (fun p (t : Pc_deposit_steps.target) ->
+      if t.slot = None then Party_roster.remove p t.species else p)
+    (Party_roster.of_list kept)
+    targets
 
 let facing ctx =
   Option.value (ctx.facing ()) ~default:Grid_geometry.Direction.North
@@ -96,12 +138,12 @@ let body ctx (request : R.t) () =
   | Cut_tree d -> Cut_tree.cut ~log d
   | Surf -> Surf.surf ~log
   | Pc_deposit deposit ->
-      let species = deposited ctx deposit in
-      Pc_deposit.deposit ~log species;
-      ctx.party := List.fold_left Party_roster.remove !(ctx.party) species
-  | Pc_withdraw species ->
-      let species = Pc_withdraw.withdraw ~log ?species () in
-      ctx.party := Party_roster.add !(ctx.party) species
+      let targets = deposited ctx deposit in
+      Pc_deposit.deposit_targets ~log targets;
+      ctx.party := after_deposit !(ctx.party) targets
+  | Pc_withdraw picks ->
+      let species = Pc_withdraw.withdraw_all ~log picks in
+      ctx.party := List.fold_left Party_roster.add !(ctx.party) species
   | Verify_mail_glitch member ->
       Party_actions.verify_mail_glitch ~log
         ~who:(Action_args.member_to_string member)

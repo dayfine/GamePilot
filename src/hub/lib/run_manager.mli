@@ -16,6 +16,20 @@ val config_path : t -> string
 val runs_dir : t -> string
 (** Returns the runs directory used for [RESULTS.tsv] history lookups. *)
 
+val claims_root : t -> string
+(** [<runs dir>/.consoles]: where the hub's children take their claims and the
+    hub reads them. *)
+
+val listen : t -> string option
+(** The address the hub listens on, given to the runs and sessions it starts so
+    their watch pages are reachable as the hub is. *)
+
+val start_background :
+  t -> string list -> env:string list -> out:string -> (unit, string) result
+(** Starts [gamepilot ARGS] in the background with [env] added to the hub's own
+    (and its runs folder), its output to the file [out]; reaped by {!reap_all},
+    never waited for. *)
+
 val claim : t -> Console_config.console -> Console_claim.Claim.state
 (** The console's claim, under [<runs dir>/.consoles], where the hub's runs and
     [gamepilot stop] keep it. *)

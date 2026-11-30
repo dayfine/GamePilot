@@ -19,7 +19,8 @@ Runs on: the Switch.
   for any room and any player look (see What happens). To use a hand-cut crop instead, point
   `GAMEPILOT_BDSP_PLAYER_EYE_PNG` (pedestal) or `GAMEPILOT_BDSP_CHAMBER_EYE_PNG` (Mystery Space) at
   a PNG; `src/games/pokemon/bdsp/assets/player_eye.png` is one cut on console A in Groudon's room.
-  A given crop is searched for in the same large box for a second and must score 0.8 there.
+- A given crop is searched for in the same large box and must score 0.8 there; if it stays under
+  0.8 for 15 s the run stops and asks whether the player is at the tablet facing south.
 - Start with the game already loaded at the saved empty pedestal.
 
 ## Options
@@ -67,9 +68,14 @@ Reset to the pedestal save after recording the stats if you want another calibra
 
 `--options trigger_model=continuous` aims the final confirm on the chamber timeline that keeps
 running from the 1PK anchor through the cry dialog, instead of a timeline restarted when the
-dialog opens (`reset`, the default). It only fires when both ends of the Pokémon blink-phase
-window agree on the advance at the confirm, so more anchors end with "no target advance" and a
-soft reset.
+dialog opens (`reset`, the default). It needs both ends of the Pokémon blink-phase window to
+agree on the advance at the confirm.
+
+When they don't and the target is far enough for the final 1PK re-anchor, the run waits on the
+reset model's plan; if the final anchor still has no continuous confirm, it triggers on the reset
+model, as `trigger_model=reset` would. The `Triggering adv=N on the <model> model.` line says
+which one fired. A near target with no continuous confirm still ends with "no target advance"
+and a soft reset.
 
 Every attempt logs a `Confirm models` line with the advance at the confirm under
 both models; compare it with the battle that came up to tell which model holds. `delay_ms` does

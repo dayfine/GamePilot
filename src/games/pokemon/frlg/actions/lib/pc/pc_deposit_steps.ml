@@ -9,6 +9,10 @@ type look = {
 }
 
 type press = A | B | Up | Down | Left | Right | Wait | Done | Fail of string
+type target = { species : string; slot : int option }
+
+let by_species species = { species; slot = None }
+let in_slot ~slot species = { species; slot = Some slot }
 
 type panel_phase =
   | Rewind  (** Move UP to slot 0 before scanning a new target. *)
@@ -18,7 +22,7 @@ type panel_phase =
       (** Stepping to the highest remaining match to press A. *)
 
 type t = {
-  targets : string list;  (** Still to store, the next first. *)
+  targets : target list;  (** Still to store, the next first. *)
   stored : string list;  (** Newest first. *)
   booted : bool;
   boot_looks : int;
@@ -39,7 +43,7 @@ let boot_reads = 4
 let box_count = 14
 let last_slot = 5
 
-let start targets =
+let start_targets targets =
   {
     targets;
     stored = [];
@@ -54,6 +58,7 @@ let start targets =
     saw_mail = false;
   }
 
+let start species = start_targets (List.map by_species species)
 let deposited t = List.rev t.stored
 let finished t = t.targets = []
 
@@ -94,6 +99,31 @@ let holds_mail target =
 
 let drop_mail_match = function Select (_ :: rest) -> rest | _ -> []
 
+(* The slot stored from, from 1: the match A was pressed on. *)
+let stored_slot t =
+  match t.panel with Select (m :: _) -> Some (m + 1) | _ -> None
+
+(* A later target named by a slot after the one stored: moved up. *)
+let shift_after stored (target : target) =
+  match (stored, target.slot) with
+  | Some s, Some n when n > s -> { target with slot = Some (n - 1) }
+  | _ -> target
+
+(* After a store, the targets left: the next dropped, the others' slots as
+   the party now holds them. *)
+let after_store t =
+  match t.targets with
+  | [] -> t
+  | stored :: rest ->
+      {
+        t with
+        storing = false;
+        stored = stored.species :: t.stored;
+        targets = List.map (shift_after (stored_slot t)) rest;
+        panel = Rewind;
+        saw_mail = false;
+      }
+
 let select_match t target cursor matches =
   match matches with
   | [] when t.saw_mail -> (t, Fail (holds_mail target))
@@ -112,7 +142,22 @@ let scan_slot t target cursor species matches =
   if cursor = last_slot then select_match t target cursor matches
   else ({ t with panel = Scan matches }, Down)
 
-let panel_step t target cursor species =
+(* A target named by its slot: the cursor to it, and A once PKMN DATA there
+   shows its species. *)
+let slot_step t (target : target) slot cursor species =
+  let index = slot - 1 in
+  if cursor > index then (t, Up)
+  else if cursor < index then (t, Down)
+  else
+    match species with
+    | Some s when s = target.species -> ({ t with panel = Select [ index ] }, A)
+    | Some s ->
+        ( t,
+          Fail (Printf.sprintf "slot %d shows %s, not %s" slot s target.species)
+        )
+    | None -> (t, Wait)
+
+let species_step t target cursor species =
   match t.panel with
   | Rewind when cursor > 0 -> (t, Up)
   | Rewind -> scan_slot t target cursor species []
@@ -120,25 +165,21 @@ let panel_step t target cursor species =
   | Scan matches -> scan_slot t target cursor species matches
   | Select matches -> select_match t target cursor matches
 
+let panel_step t (target : target) cursor species =
+  match (target.slot, t.panel) with
+  | Some _, Select [] -> select_match t target.species cursor []
+  | Some slot, _ -> slot_step t target slot cursor species
+  | None, _ -> species_step t target.species cursor species
+
 let party_panel t (look : look) =
-  let t =
-    if t.storing then
-      {
-        t with
-        storing = false;
-        stored = List.hd t.targets :: t.stored;
-        targets = List.tl t.targets;
-        panel = Rewind;
-        saw_mail = false;
-      }
-    else t
-  in
+  let t = if t.storing then after_store t else t in
   match (t.targets, look.view.cursor) with
   | _ :: _, _ when look.remove_mail ->
       ({ t with panel = Select (drop_mail_match t.panel); saw_mail = true }, B)
   | [], _ -> (t, B)
   | target :: _, Some cursor -> panel_step t target cursor look.species
-  | target :: _, None -> (t, Fail ("no " ^ target ^ " in the party panel"))
+  | target :: _, None ->
+      (t, Fail ("no " ^ target.species ^ " in the party panel"))
 
 let mon_menu t (look : look) =
   if finished t then (t, B)

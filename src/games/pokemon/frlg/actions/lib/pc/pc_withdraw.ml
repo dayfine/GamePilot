@@ -52,8 +52,8 @@ let rec run ~log steps left =
       (Printf.sprintf "PC: %s: %s." (describe l)
          (Pc_deposit_steps.press_to_string p));
     match (p, Steps.withdrawn steps) with
-    | Done, Some species -> species
-    | Done, None -> Menu_input.fail "pc_withdraw" "done before a withdraw"
+    | Done, [] -> Menu_input.fail "pc_withdraw" "done before a withdraw"
+    | Done, species -> species
     | Fail why, _ ->
         Menu_input.fail "pc_withdraw"
           (Pc_screen.screen_name l.view.screen ^ ": " ^ why)
@@ -61,13 +61,13 @@ let rec run ~log steps left =
         Pc_deposit.press p;
         run ~log steps (left - 1)
 
-let withdraw ~log ?species () =
-  let start =
-    Option.fold ~none:Steps.start ~some:Steps.start_for_species species
-  in
+let session ~log start n =
   let species =
     Effects.with_probes (Pc_screen.probes @ Pc_box_screen.probes) (fun () ->
-        run ~log start Steps.max_looks)
+        run ~log start (Steps.max_looks n))
   in
-  log ("PC: withdrew " ^ species ^ ".");
+  log ("PC: withdrew " ^ String.concat ", " species ^ ".");
   species
+
+let withdraw_all ~log picks =
+  session ~log (Steps.start_for_all picks) (List.length picks)
