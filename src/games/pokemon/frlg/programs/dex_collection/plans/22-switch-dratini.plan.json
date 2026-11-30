@@ -9,7 +9,7 @@
       {
         "id": "dratini",
         "fragment": "gift_rng_prize",
-        "args": {"town": "celadon", "counter": "celadon_prize_room_mon_clerk", "species": "dratini", "prize_row": "2"}
+        "args": {"town": "celadon", "counter": "celadon_prize_room_mon_clerk", "end": "celadon_prize_room_outside", "species": "dratini", "prize_row": "2"}
       }
     ]
   },

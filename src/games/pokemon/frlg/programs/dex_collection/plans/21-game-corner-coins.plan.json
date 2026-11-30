@@ -33,8 +33,8 @@
         "id": "outside",
         "kind": "route",
         "action": "run",
-        "args": {"target": {"place": "celadon_center_outside"}},
-        "why": "Back outdoors, where the prize checkpoints start."
+        "args": {"target": {"place": "celadon_prize_room_outside"}},
+        "why": "Outdoors at the prize room's door, away from Fly's landing: the prize checkpoints fly to Celadon, and a Fly from its own landing fails (fly_no_landing)."
       }
     ]
   },

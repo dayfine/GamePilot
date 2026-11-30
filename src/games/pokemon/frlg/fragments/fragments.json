@@ -409,7 +409,8 @@
         "town": "town",
         "counter": "place",
         "species": "string",
-        "prize_row": "string"
+        "prize_row": "string",
+        "end": "place"
       },
       "events": [
         {
@@ -469,8 +470,8 @@
           "id": "outside",
           "kind": "route",
           "action": "run",
-          "args": {"target": {"place": "{town.outside}"}},
-          "why": "Step outdoors where the next checkpoint starts."
+          "args": {"target": {"place": "{end}"}},
+          "why": "Outdoors at {end}, away from Fly's landing: a Fly from its own landing fails (fly_no_landing), and the next prize flies here."
         }
       ]
     }
