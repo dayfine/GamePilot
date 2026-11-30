@@ -30,8 +30,8 @@ Runs on: mGBA, the Switch (in its GBA app).
   south past its tile is open. It needs the Poke Flute, Route 12's Snorlax still asleep, and the
   sweeper in the party (it also beats the fishermen on the way). Route 16's Snorlax is left asleep
   as a spare.
-- `09-shiny-shellder` and `25-switch-horsea` require the Super Rod registered on Select, and `10-shiny-scyther` requires
-  5,500 Game Corner coins.
+- `09-shiny-shellder` and `25-switch-horsea` require the Super Rod registered on Select, and
+  `10-shiny-scyther` requires 5,500 Game Corner coins.
 - `11-shiny-paras` keeps its catch in the party (it becomes the Spore catcher of
   [Catcher Prep](catcher_prep.md)'s `02-train-catchers`), so it needs a free party slot; it
   ends outside Route 4's Center, where that checkpoint starts. It is timed for the Switch only.
@@ -180,7 +180,7 @@ many times as it wants; a species the file doesn't list wants one.
 | Jigglypuff | 2 | 0 | 2 | `24` (run twice) |
 | Dratini | 2 | 0 | 2 | 22 (Game Corner prize, gift RNG) |
 | Articuno | 1 | 0 | 1 | none yet (Seafoam Islands are not mapped) |
-| Horsea | 1 | 0 | 1 | none yet (Seafoam, surfing) |
+| Horsea | 1 | 0 | 1 | 25 (Super Rod at Vermilion) |
 | Shellder | 2 | 2 | 0 | 09 |
 | Pikachu | 2 | 0 | 2 | 17 (parked) |
 | Tentacool | 1 | 0 | 1 | 19 (parked) |
