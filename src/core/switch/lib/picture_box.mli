@@ -15,3 +15,20 @@ val clipped : picture:Wire.box -> Wire.box -> Wire.box option
 val whole : picture:Wire.box -> Wire.box -> Wire.box option
 (** The box relative to the picture when it lies wholly inside, else [None]: for
     a box whose content a clip would cut away. *)
+
+val around_pixels :
+  capture:Wire.box ->
+  width:int ->
+  height:int ->
+  margin:int ->
+  x:int ->
+  y:int ->
+  w:int ->
+  h:int ->
+  Wire.box
+(** Where to look next for something found in a capture: the [w] x [h] pixel
+    rectangle at [(x, y)] of a [width] x [height] pixel capture of [capture]
+    ([core.gray_pixels@1]), grown by [margin] pixels on every side and kept
+    inside [0..1], in [capture]'s coordinates. Locate in a large box, then track
+    in a small one: a [core.template_ncc@1] box around a template cut or found
+    there, a margin wider than it moves. *)

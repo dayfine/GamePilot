@@ -13,3 +13,9 @@ val sum : t -> x:int -> y:int -> w:int -> h:int -> float
 val best : t -> w:int -> h:int -> (float * int * int) option
 (** The largest window sum and its top-left corner; [None] when the window does
     not fit. *)
+
+val best_apart :
+  t -> w:int -> h:int -> count:int -> apart:int -> (float * int * int) list
+(** Up to [count] windows, largest sum first, each at least [apart] pixels (on
+    one axis or the other) from the larger ones: the few places of a map where
+    it is largest, one window each. The first is {!best}'s. *)

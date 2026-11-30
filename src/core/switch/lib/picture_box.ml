@@ -22,3 +22,16 @@ let whole ~(picture : Wire.box) ({ x; y; w; h } as box : Wire.box) =
   if inside then clipped ~picture box else None
 
 let native (p : Wire.box) = p.x = 0. && p.y = 0. && p.w = 1. && p.h = 1.
+
+let around_pixels ~(capture : Wire.box) ~width ~height ~margin ~x ~y ~w ~h :
+    Wire.box =
+  let px = capture.w /. float_of_int width
+  and py = capture.h /. float_of_int height in
+  let x = Float.max 0. (capture.x +. (float_of_int (x - margin) *. px)) in
+  let y = Float.max 0. (capture.y +. (float_of_int (y - margin) *. py)) in
+  {
+    x;
+    y;
+    w = Float.min (1. -. x) (float_of_int (w + (2 * margin)) *. px);
+    h = Float.min (1. -. y) (float_of_int (h + (2 * margin)) *. py);
+  }
