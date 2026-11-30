@@ -6,7 +6,7 @@ type context = {
   facing : unit -> Grid_geometry.Direction.t option;
   stocks : unit -> (Mart_plan.stocks, string) result;
   options : Run_options.t;
-  fly_user_memory : Fly_user_memory.t;
+  field_moves : Party_field_moves.t;
 }
 
 let resolve ctx member =
@@ -141,11 +141,11 @@ let body ctx (request : R.t) () =
   | Surf -> Surf.surf ~log
   | Pc_deposit deposit ->
       let targets = deposited ctx deposit in
-      let emptied = Deposit_members.emptied_slots !(ctx.party) targets in
+      Party_field_moves.invalidate ~log ~why:"deposit" ctx.field_moves;
       Pc_deposit.deposit_targets ~log targets;
-      Fly_user_memory.members_left ~log ctx.fly_user_memory emptied;
       ctx.party := after_deposit !(ctx.party) targets
   | Pc_withdraw picks ->
+      Party_field_moves.invalidate ~log ~why:"withdrawal" ctx.field_moves;
       let species = Pc_withdraw.withdraw_all ~log picks in
       ctx.party := List.fold_left Party_roster.add !(ctx.party) species
   | Verify_mail_glitch member ->

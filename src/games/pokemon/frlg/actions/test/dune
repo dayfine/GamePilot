@@ -19,7 +19,7 @@
   test_pc_deposit_steps
   test_pc_withdraw_steps
   test_fly_towns
-  test_fly_user
+  test_field_move_use
   test_member_menu_moves
   test_field_move_users
   test_actions
@@ -64,7 +64,7 @@
   test_pc_deposit_steps
   test_pc_withdraw_steps
   test_fly_towns
-  test_fly_user
+  test_field_move_use
   test_member_menu_moves
   test_field_move_users
   test_actions

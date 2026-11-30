@@ -34,7 +34,7 @@ let options setup ?picture cp log : Frlg_checkpoints.Checkpoint_run.options =
       (match setup.backend with Switch _ -> "switch" | Mgba _ -> "mgba");
     rng_reset_mode;
     console_id = setup.console_id;
-    fly_user_memory = setup.fly_user_memory;
+    field_moves = setup.field_moves;
     state =
       (match setup.backend with
       | Mgba _ -> Some cp.start_state
@@ -105,8 +105,7 @@ let console_run setup ~picture cp ~already_at_start log =
   let party = Console_session.start_party ~roster cp.before in
   let steps = Console_runs.before_run ~already_at_start in
   if not already_at_start then
-    Frlg_actions.Fly_user_memory.forget ~log ~why:"back to the save"
-      setup.fly_user_memory;
+    Frlg_actions.Party_field_moves.back_to_save setup.field_moves;
   match
     Console_session.before ~log ~picture ~home_tile:setup.home_tile
       ~frame_path:(start_frame_path setup cp)
@@ -127,7 +126,10 @@ let console_after setup cp log (outcome, kind) =
   in
   let next_frame = Option.map (frame_path setup) cp.next_id in
   match Console_session.after ~log ~next_frame steps with
-  | Ok () -> outcome
+  | Ok () ->
+      if List.mem Console_runs.Save_in_game steps then
+        Frlg_actions.Party_field_moves.saved setup.field_moves;
+      outcome
   | Error reason -> Failed { at = "save"; reason; repeats = true }
 
 (* In the session: the chain before and after this run, the checkpoint, then
@@ -167,11 +169,10 @@ let in_session setup cp ~already_at_start ~progress ~log record
         switch_run setup ~picture:backend.viewport cp ~already_at_start log
           record
   in
-  (* A failed run's party is not the next attempt's: it goes back to a save. *)
+  (* A failed run's party is not the next attempt's: it goes back to a save,
+     whose field move users are the save's. *)
   (match outcome with
-  | Failed _ ->
-      Frlg_actions.Fly_user_memory.forget ~log ~why:"run failed"
-        setup.fly_user_memory
+  | Failed _ -> Frlg_actions.Party_field_moves.back_to_save setup.field_moves
   | Passed _ -> ());
   Effects.show_run (progress (Some (trial outcome)));
   outcome

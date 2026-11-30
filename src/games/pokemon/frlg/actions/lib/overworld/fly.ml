@@ -10,27 +10,32 @@ let still_on_party m =
   Frlg_readers.Party_menu.party_menu m
   || Option.is_some (Frlg_readers.Party_menu.selected_slot m)
 
-let unavailable_detail plan =
+let unavailable_detail (town : Fly_towns.town) where =
   Printf.sprintf
-    "%s: party still open after FLY (slot %d, row %d): the player must be \
-     outdoors"
-    plan.town.name plan.slot plan.menu_row
+    "%s: party still open after FLY (%s): the player must be outdoors" town.name
+    where
 
-let ensure_fly_map plan =
+let ensure_fly_map town where =
   match Effects.read () with
   | Some m when still_on_party m ->
-      Menu_input.fail ~repeats:true "fly_unavailable" (unavailable_detail plan)
+      Menu_input.fail ~repeats:true "fly_unavailable"
+        (unavailable_detail town where)
   | Some _ | None -> ()
+
+(* On the member's menu: FLY's row (SUMMARY 0) chosen, the fly map waited
+   out. *)
+let fly_row_to_map town ~where row =
+  Party_actions.choose_member_row row ~taken:member_menu_gone;
+  ignore
+    (Effects.submit [ Wire.Wait { wait_ms = fly_map_wait_ms } ]
+      : Wire.batch_done);
+  ensure_fly_map town where
 
 let to_fly_map plan =
   Party_actions.open_party ();
   Party_actions.on_member_menu plan.slot (fun () ->
-      Party_actions.choose_member_row (plan.menu_row - 1)
-        ~taken:member_menu_gone);
-  ignore
-    (Effects.submit [ Wire.Wait { wait_ms = fly_map_wait_ms } ]
-      : Wire.batch_done);
-  ensure_fly_map plan
+      fly_row_to_map plan.town (plan.menu_row - 1)
+        ~where:(Printf.sprintf "slot %d, row %d" plan.slot plan.menu_row))
 
 let press button =
   Wire.press ~hold_ms:Menu_input.button_hold_ms ~cooldown_ms:0 [ button ]
@@ -56,6 +61,9 @@ let faded m =
 
 let fail code detail = Error (Pokemon_engine.Failure.cause code detail)
 
+let fail_repeating code detail =
+  Error (Pokemon_engine.Failure.cause ~repeats:true code detail)
+
 (* A on the town, the fade watched from the press on: the fly map's fade is
    over in half a second, so a look that starts after it misses it (mg-01
    run 1, 2026-11-23: the settle's looks, 1.4 s apart, saw neither black). *)
@@ -76,27 +84,28 @@ let left_departure before =
    or the landing's time is up: the overworld quiet (the talk settle) and the
    screen no longer the departure town's, whose quiet with the bird over it
    comes first. Its facing read has no reader here. *)
-let rec judge_landing ~log ~deadline plan before =
-  let town = plan.town.Fly_towns.name in
+let rec judge_landing ~log ~deadline (town : Fly_towns.town) before =
+  let town_name = town.name in
   match
-    Scene_readings.settle Talk ~label:("fly to " ^ town) ~battle_ends:false ~log
+    Scene_readings.settle Talk ~label:("fly to " ^ town_name) ~battle_ends:false
+      ~log
   with
   | Error _ as e -> e
   | Ok () when left_departure before ->
-      log ("Fly: landed in " ^ town ^ ".");
+      log ("Fly: landed in " ^ town_name ^ ".");
       Ok ()
   | Ok () when Effects.now () > deadline ->
       fail "fly_no_landing"
-        (town ^ ": the screen still shows the departure town")
-  | Ok () -> judge_landing ~log ~deadline plan before
+        (town_name ^ ": the screen still shows the departure town")
+  | Ok () -> judge_landing ~log ~deadline town before
 
-let fly_from_map ~log plan before =
-  ignore (Effects.submit (Fly_towns.cursor_presses plan.town));
+let fly_from_map ~log (town : Fly_towns.town) before =
+  ignore (Effects.submit (Fly_towns.cursor_presses town));
   if take_off () then
     judge_landing ~log
       ~deadline:(Effects.now () +. float_of_int landing_timeout_ms)
-      plan before
-  else fail "fly_no_takeoff" (plan.town.name ^ ": no fade after the town's A")
+      town before
+  else fail "fly_no_takeoff" (town.name ^ ": no fade after the town's A")
 
 let fly_steps ~log plan =
   let departure = departure () in
@@ -106,8 +115,41 @@ let fly_steps ~log plan =
   match (to_fly_map plan, departure) with
   | exception Menu_input.Action_failed cause -> Error cause
   | (), None -> fail "fly_no_landing" "no screen before the Fly"
-  | (), Some before -> fly_from_map ~log plan before
+  | (), Some before -> fly_from_map ~log plan.town before
+
+let fly_probes = Menu_input.probes @ Frlg_readers.Scene_signature.probes
 
 let fly ~log plan =
-  Effects.with_probes (Menu_input.probes @ Frlg_readers.Scene_signature.probes)
-    (fun () -> fly_steps ~log plan)
+  Effects.with_probes fly_probes (fun () -> fly_steps ~log plan)
+
+(* FLY from the menu of the member that lists it, the fly map reached. *)
+let fly_from_menu town row =
+  Menu_input.run (fun () -> fly_row_to_map town ~where:"from its menu" row)
+
+let scanned_failure town = function
+  | Field_move_use.Used outcome -> outcome
+  | No_member ->
+      fail_repeating "fly_no_member"
+        (town.Fly_towns.name ^ ": no member's menu lists FLY")
+  | Menu_unread ->
+      fail "fly_menu_unread"
+        (town.name ^ ": no menu read lists FLY, and one was not read")
+
+let fly_scanned_steps ~log ~users town =
+  let departure = departure () in
+  log
+    (Printf.sprintf "Fly with the member that lists it, to %s (cell %d, %d)."
+       town.Fly_towns.name town.cell.x town.cell.y);
+  let used =
+    Field_move_use.use ~log
+      (Field_move_use_steps.make ~log)
+      users ~move:"fly" ~species:"" ~from_menu:(fly_from_menu town)
+  in
+  match (scanned_failure town used, departure) with
+  | (Error _ as e), _ -> e
+  | Ok (), None -> fail "fly_no_landing" "no screen before the Fly"
+  | Ok (), Some before -> fly_from_map ~log town before
+
+let fly_any_user ~log ~users town =
+  Effects.with_probes (fly_probes @ Frlg_readers.Member_menu.probes) (fun () ->
+      fly_scanned_steps ~log ~users town)

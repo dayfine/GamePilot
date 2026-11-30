@@ -1,6 +1,7 @@
 (* A ["fly"] game action's args. *)
 
-type request = { town : Fly_towns.town; user : Fly_user.user option }
+type user = { slot : int; menu_row : int }
+type request = { town : Fly_towns.town; user : user option }
 
 let default_fly_row = 2
 let where = "fly: "
@@ -14,7 +15,7 @@ let user args =
   match Json_field.find "slot" args with
   | Some _ ->
       Result.map
-        (fun slot -> Some { Fly_user.slot; menu_row = menu_row args })
+        (fun slot -> Some { slot; menu_row = menu_row args })
         (Json_field.int ~where "slot" args)
   | None -> Ok None
 
@@ -24,12 +25,12 @@ let town_named name =
         ~none:(name ^ " is no Fly destination")
         (Fly_towns.find towns name))
 
-(* The user is any member that knows Fly: a plan names none. *)
+(* The user is any member whose menu lists FLY: a plan names none. *)
 let no_species args =
   if Json_field.has "species" args then
     Json_field.error
-      "%sspecies: a Fly uses the first member that knows Fly; give a slot to \
-       pick one."
+      "%sspecies: a Fly uses the first member whose menu lists FLY; give a \
+       slot to pick one."
       where
   else Ok ()
 
@@ -41,5 +42,5 @@ let decode args =
   let* name = Json_field.string ~where "town" args in
   Result.map (fun town -> { town; user }) (town_named name)
 
-let plan request (user : Fly_user.user) =
+let plan request (user : user) =
   { Fly.town = request.town; slot = user.slot; menu_row = user.menu_row }

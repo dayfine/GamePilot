@@ -4,9 +4,9 @@
     sailor). *)
 
 val fly : Checkpoint_state.t -> Pokemon_engine.Game.game_action
-(** Flies with the plan's slot, else the member the run remembers, else the
-    first member that knows Fly, read and remembered ({!Fly_user_choice}); fails
-    as [bad_args] (repeats) on bad arguments. *)
+(** Flies with the plan's slot, else with the first member whose party menu
+    lists FLY, the recorded Fly user first ({!Fly.fly_any_user}); fails as
+    [bad_args] (repeats) on bad arguments. *)
 
 val lift : Checkpoint_state.t -> Pokemon_engine.Game.game_action
 (** Rides the lift to the argument's floor. *)

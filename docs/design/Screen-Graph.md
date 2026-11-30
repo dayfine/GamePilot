@@ -28,7 +28,7 @@ and exit presses:
   cursors) are each a read, one press toward a target, a read. `test_gift_console.ml`'s
   `next screen button` is the Mystery Gift graph already, written as a test fake.
 - **FRLG.** 48 doc comments under `frlg/actions/lib` start "From the overworld"; `Member_level`,
-  `Summary_moves`, `Fly_user`, `Party_species` and `Wild_rng_steps` each open the party and end in
+  `Summary_moves`, `Field_move_use`, `Party_species` and `Wild_rng_steps` each open the party and end in
   `Menu_input.close_to_overworld`. `Summary_paging.each_member` is the one that stays inside (DOWN
   on the info page to the next member), and it is its own module because nothing general does it.
 
@@ -204,7 +204,7 @@ is that call, and `Gift_claim.back_to_menu`, `Mystery_gift.leave_list` and `disc
 (pokefirered `SeekToNextMonInSingleParty`), LEFT and RIGHT turn pages. A read becomes
 `go_to (exactly (Summary { slot; page = Moves }))` then the read itself: from the overworld that
 is the whole way in; from member 2's info page it is DOWN, RIGHT. Reading six levels and six move
-lists is one entry and one exit with no `each_member` wrapper, and `Fly_user` followed by
+lists is one entry and one exit with no `each_member` wrapper, and `Field_move_use` followed by
 `Member_level` no longer closes and reopens the party between them. Whoever needs the field next
 says `go_to (exactly Overworld)`.
 

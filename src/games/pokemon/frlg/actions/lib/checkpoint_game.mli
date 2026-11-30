@@ -67,12 +67,13 @@ type config = Checkpoint_state.config = {
           ({!Frlg_rng.Switch_rng_calibration}) the RNG actions load and update;
           [None] on mGBA, where an RNG action on the ["switch"] frame model
           fails as [no_console]. *)
-  fly_user_memory : Fly_user_memory.t;
-      (** The member found knowing Fly, kept across the run's events and a
-          series' checkpoints: the run saves, updates or forgets them after each
-          event that may move a member or change its moves
-          ({!Fly_user_memory.after_action}, a battle, a deposit) and forgets
-          them on reload. *)
+  field_moves : Party_field_moves.t;
+      (** Who uses each field move, kept across the run's events and a series'
+          checkpoints: recorded by a field move's use ({!Field_move_use}),
+          forgotten by a deposit or a withdrawal ({!Game_actions}), saved at
+          each save (an event, the ["save_game"] action) and restored from the
+          save's copy on reload and after an RNG action's resets, as the fork's
+          AutoStory does at its saves and loads. *)
   log : string -> unit;
 }
 

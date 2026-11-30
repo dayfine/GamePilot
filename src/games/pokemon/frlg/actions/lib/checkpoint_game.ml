@@ -20,7 +20,7 @@ type config = Checkpoint_state.config = {
   default_frame_model : string;
   rng_reset_mode : Rng_reset.mode;
   console_id : string option;
-  fly_user_memory : Fly_user_memory.t;
+  field_moves : Party_field_moves.t;
   log : string -> unit;
 }
 
@@ -71,7 +71,7 @@ let action_context t : Game_actions.context =
     facing = (fun () -> Option.bind t.at (fun at -> at.faces));
     stocks = Mart_plan.load;
     options = t.config.program_options;
-    fly_user_memory = t.config.fly_user_memory;
+    field_moves = t.config.field_moves;
   }
 
 (* A game action that passed leaves the player where its [declared_after]
@@ -86,29 +86,10 @@ let adopting t (name, (handler : Pokemon_engine.Game.game_action)) =
   in
   (name, adopted)
 
-let memory t = t.config.fly_user_memory
-
-(* The outcome, the remembered Fly user forgotten first when [why]
-   names a change the event may have made to a member's slot or moves. *)
-let forgetting t why outcome =
-  Option.iter
-    (fun why -> Fly_user_memory.forget ~log:t.config.log ~why (memory t))
-    why;
-  outcome
-
-(* A battle the player fights: its EXP may teach a move in place of another
-   (Level_up); a scene may start one. A switch in it is not kept (FireRed
-   puts the party back in field order: Fly_user_memory). *)
-let changes_party (event : Pokemon_engine.Plan.event) =
-  match event.kind with
-  | Game (Route { fight_trainers = true; _ }) -> Some "after trainer battles"
-  | Game (Train _) | Game (Battle _) -> Some ("after battle " ^ event.id)
-  | Scene -> Some ("after scene " ^ event.id)
-  | _ -> None
-
-(* A save that passed puts what is remembered in the save. *)
+(* A save that passed puts the field move users in the save (the fork's
+   SavedFieldMoveUsers::save() at each save). *)
 let saving t outcome =
-  if Result.is_ok outcome then Fly_user_memory.saved (memory t);
+  if Result.is_ok outcome then Party_field_moves.saved t.config.field_moves;
   outcome
 
 let run_own t event : Pokemon_engine.Pokemon_action.t -> _ = function
@@ -120,30 +101,35 @@ let run_own t event : Pokemon_engine.Pokemon_action.t -> _ = function
   | Battle { may_lose } -> story_battle t event may_lose
   | _ -> run_builtin t event
 
-let run_own_forgetting t event action =
-  forgetting t (changes_party event) (run_own t event action)
-
-let run_builtin_forgetting t (event : Pokemon_engine.Plan.event) =
-  let outcome = forgetting t (changes_party event) (run_builtin t event) in
+let run_builtin_saving t (event : Pokemon_engine.Plan.event) =
+  let outcome = run_builtin t event in
   match event.kind with Save -> saving t outcome | _ -> outcome
 
-(* After a game action, passed or failed, what it may have changed
-   (Fly_user_memory.after_action). *)
-let remembering (name, (handler : Pokemon_engine.Game.game_action)) t =
+let save_action = "save_game"
+
+(* The actions whose hard resets go back to the save. *)
+let resetting_actions = [ "wild_rng"; "gift_rng"; "static_rng" ]
+
+(* After a game action: a save that passed saves the field move users; an
+   RNG action's resets load the save, whose users they are again. *)
+let after_action (name, (handler : Pokemon_engine.Game.game_action)) t =
   ( name,
     fun event args ->
       let outcome = handler event args in
-      Fly_user_memory.after_action ~log:t.config.log (memory t) name
-        ~passed:(Result.is_ok outcome);
+      if name = save_action then ignore (saving t outcome)
+      else if List.mem name resetting_actions then
+        Party_field_moves.back_to_save t.config.field_moves;
       outcome )
 
 (* A game action as the run sees it: the party read first when needed, the
-   declared pose adopted, the remembered Fly user updated. *)
+   declared pose adopted, the field move users saved or restored. *)
 let game_action t a =
-  remembering (Party_reading.guard t.reading (adopting t a)) t
+  after_action (Party_reading.guard t.reading (adopting t a)) t
 
+(* A reload goes back to the save: its field move users (the fork's
+   after_load). *)
 let reload t () =
-  Fly_user_memory.forget ~log:t.config.log ~why:"reload" (memory t);
+  Party_field_moves.back_to_save t.config.field_moves;
   t.config.reload ()
 
 (* The actions that carry the player elsewhere: Fly, the ferry, a lift, a
@@ -164,15 +150,15 @@ let battle_rng_and_save_actions t =
     ("wild_rng", wild_rng t);
     ("gift_rng", gift_rng t);
     ("static_rng", static_rng t);
-    ("save_game", save_game t);
+    (save_action, save_game t);
     ("prepare_berry_pp", prepare_berry_pp t);
     ("mail_glitch_double_battle", double_battle t);
   ]
 
 let game t : Pokemon_engine.Game.t =
   {
-    run_own = run_own_forgetting t;
-    run_builtin = run_builtin_forgetting t;
+    run_own = run_own t;
+    run_builtin = run_builtin_saving t;
     game_actions =
       List.map (game_action t)
         (travel_actions t

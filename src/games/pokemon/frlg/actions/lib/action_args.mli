@@ -52,7 +52,7 @@ val named_species :
 val field_move_users : (string * string) list
 (** The actions that use any member knowing a field move, so their args name no
     member: [cut_tree] (Cut: the game picks the member) and [fly] (Fly: the
-    first member that knows it, {!Fly_user}). *)
+    first member whose menu lists it, {!Field_move_use}). *)
 
 val field_move_badges : (string * string) list
 (** The badge each HM needs outside battle, by field move: [("fly", "thunder")]
