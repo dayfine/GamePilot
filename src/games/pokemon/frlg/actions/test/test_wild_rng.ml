@@ -857,29 +857,16 @@ let method_decoding =
           t.seeds t.frame_model
     | Error c -> Pokemon_engine.Failure.cause_to_string c
   in
-  let rod_timings : Frlg_rng.Rng_timings.t =
-    {
-      seed_delay_ms = 33033;
-      csf_delay_ms = 3348;
-      recap_delay_ms = 1450;
-      teachy_delay_ms = 0;
-      ingame_delay_ms = 10129;
-    }
-  in
   let super_rod_blind () =
-    Wild_rng_steps.blind_presses_for Wild_rng_plan.Super_rod rod_timings
+    Wild_rng_steps.blind_presses_for Wild_rng_plan.Super_rod
+      {
+        seed_delay_ms = 33033;
+        csf_delay_ms = 3348;
+        recap_delay_ms = 1450;
+        teachy_delay_ms = 0;
+        ingame_delay_ms = 10129;
+      }
     |> List.map command_text |> String.concat ", "
-  in
-  let super_rod_after_wait () =
-    let rng_wait_ms = Wild_rng_steps.fishing_rng_wait_ms ~reset:3 in
-    Wild_rng_steps.super_rod_presses ~rng_wait_ms rod_timings
-    |> List.map command_text |> String.concat ", "
-  in
-  let rng_waits () =
-    [ 0; 1; 20; 21; 22 ]
-    |> List.map (fun reset ->
-           string_of_int (Wild_rng_steps.fishing_rng_wait_ms ~reset))
-    |> String.concat " "
   in
   let check_surf_target () =
     let args =
@@ -928,16 +915,10 @@ let method_decoding =
          {|{"method": "old_rod", "species": "magikarp",
             "location": "vermilion_city", "tid": 1, "sid": 2}|})
       "bad_args: wild_rng: method is old_rod, not grass, surf, or super_rod";
-    case "super_rod blind presses: cast with Select, A at the in-game wait"
+    case "super_rod blind presses cast registered rod with Select"
       super_rod_blind
-      "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, Select 200/5929, \
-       A 200/800";
-    case "super_rod presses after the fourth reset's 150 ms wait"
-      super_rod_after_wait
-      "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, wait 150, Select \
-       200/5779, A 200/800";
-    case "fishing waits cycle 0 to 1000 ms by 50, one per reset" rng_waits
-      "0 50 1000 0 50";
+      "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, wait 9629, Select \
+       200/300";
     case "surf target search finds shiny psyduck in viridian_city"
       check_surf_target "psyduck";
     case "super_rod target search finds shiny shellder in vermilion_city"

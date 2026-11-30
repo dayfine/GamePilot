@@ -76,11 +76,7 @@ let wild_rng t (_ : Pokemon_engine.Plan.event) args =
   in
   let* plan, persistence =
     apply_switch_calibration t ~frame_model:plan.frame_model
-      ~apply:Wild_rng_plan.apply_calibration
-      ~press_sequence:
-        (Frlg_rng.Switch_rng_calibration.wild_press_sequence
-           ~super_rod:(plan.encounter_method = Super_rod))
-      plan
+      ~apply:Wild_rng_plan.apply_calibration ~press_sequence:Wild plan
   in
   Menu_input.run (run_wild_rng t ?persistence plan)
 

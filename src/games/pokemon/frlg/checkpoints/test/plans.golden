@@ -215,7 +215,7 @@ frlg 10-shiny-shellder from anywhere outdoors: 5 game_action, 4 route, 1 heal
 shellder.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
 shellder.to_shore: [run] route to VermilionCity (15, 11) south
 shellder.save_before: [save_game] game_action {}
-shellder.catch: [wild_rng] game_action {"method":"super_rod","species":"shellder","location":"vermilion_city"}
+shellder.catch: [wild_rng] game_action {"method":"super_rod","species":"shellder","location":"vermilion_city","advances":[1400,4000]}
 shellder.save_catch: [save_game] game_action {}
 shellder.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
 shellder.deposit: [pc_deposit] game_action {"species":["shellder"]}
