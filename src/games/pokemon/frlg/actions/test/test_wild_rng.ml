@@ -206,21 +206,21 @@ let presses =
       "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, Start 200/300, \
        Down 200/300, A 200/1000, Up 200/300, Up 200/300, A 200/300, Down \
        200/2729, A 200/800";
-    case "switch even parity title_presses (csf_offset = 0)" (title_parity 0)
+    case "switch even parity title_presses (csf_offset = 0)" (title_parity 0.0)
       "wait 50075, A 3000/0, wait 333, A 50/1450, B 50/2450";
     case "switch odd parity title_presses (csf_offset = 1) shifts recap wait"
-      (title_parity 1) "wait 50075, A 3000/0, wait 333, A 50/1467, B 50/2450";
+      (title_parity 1.0) "wait 50075, A 3000/0, wait 333, A 50/1467, B 50/2450";
     case "console B Electrode #1 5217/1015 title_presses (csf_offset = 0)"
-      (static_title_parity ~seed_delay_ms:30754 ~advances:1015 0)
+      (static_title_parity ~seed_delay_ms:30754 ~advances:1015 0.0)
       "wait 29909, A 3000/0, wait 333, A 50/1450, B 50/2450";
     case "console B Electrode #1 5217/1015 title_presses (csf_offset = 1)"
-      (static_title_parity ~seed_delay_ms:30754 ~advances:1015 1)
+      (static_title_parity ~seed_delay_ms:30754 ~advances:1015 1.0)
       "wait 29909, A 3000/0, wait 333, A 50/1467, B 50/2450";
     case "console B Electabuzz 4ADF/1732 title_presses (csf_offset = 0)"
-      (title_parity ~seed_delay_ms:35187 ~advances:1732 0)
+      (title_parity ~seed_delay_ms:35187 ~advances:1732 0.0)
       "wait 34342, A 3000/0, wait 333, A 50/1450, B 50/2450";
     case "console B Electabuzz 4ADF/1732 title_presses (csf_offset = 1)"
-      (title_parity ~seed_delay_ms:35187 ~advances:1732 1)
+      (title_parity ~seed_delay_ms:35187 ~advances:1732 1.0)
       "wait 34342, A 3000/0, wait 333, A 50/1467, B 50/2450";
   ]
 
@@ -763,6 +763,7 @@ let policy_decisions =
                  calibrator = Frlg_rng.Rolling_calibrator.empty;
                  used_boot_offset_ms = 0;
                  used_ingame_offset = 0;
+                 used_csf_offset = 0.0;
                })
             obs
         with
@@ -779,10 +780,10 @@ let policy_decisions =
                     s)
                 !logs
             in
-            Printf.sprintf "n=%d boot=%d ingame=%d csf=%d adj=%d logged=%b"
+            Printf.sprintf "n=%d boot=%d ingame=%d csf=%.1f adj=%.1f logged=%b"
               est.sample_count est.boot_offset_ms est.ingame_offset
               cals.csf_offset cals.ingame_offset has_history_log)
-      "n=1 boot=-17 ingame=-15 csf=1 adj=-16 logged=true";
+      "n=1 boot=-17 ingame=-15 csf=1.0 adj=-16.0 logged=true";
     case "live_calibrated_game_steps logs 1-based attempt/total on each reset"
       (fun () ->
         let plan =

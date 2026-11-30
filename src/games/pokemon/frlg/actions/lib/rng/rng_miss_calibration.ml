@@ -66,6 +66,7 @@ type _ correction =
       calibrator : R.Rolling_calibrator.t;
       used_boot_offset_ms : int;
       used_ingame_offset : int;
+      used_csf_offset : float;
     }
       -> (R.Rolling_calibrator.t * R.Rolling_calibrator.estimate) correction
 
@@ -102,6 +103,11 @@ let persist_delta ~log ~label persistence ~boot_delta_ms ~ingame_delta =
       | Error e -> log (Printf.sprintf "%s calibration warning: %s" label e))
     persistence
 
+let rolling ~calibrator ~used_boot_offset_ms ~used_ingame_offset
+    ~used_csf_offset =
+  Rolling
+    { calibrator; used_boot_offset_ms; used_ingame_offset; used_csf_offset }
+
 let apply_hit ~log ~label ~persistence ~previous_seed_delta (h : MS.hit) =
   let boot_delta_ms, ingame_delta =
     MS.damped_calibration_delta ~prev_seed_delta:previous_seed_delta h
@@ -114,15 +120,18 @@ let apply_hit ~log ~label ~persistence ~previous_seed_delta (h : MS.hit) =
   { boot_delta_ms; ingame_delta; seed_delta_frames = h.seed_delta_frames }
 
 let accept_rolling ~log ~label ~persistence ~used_boot_offset_ms
-    ~used_ingame_offset state (est : R.Rolling_calibrator.estimate) =
+    ~used_ingame_offset ~used_csf_offset state
+    (est : R.Rolling_calibrator.estimate) =
   let boot_delta_ms = est.boot_offset_ms - used_boot_offset_ms in
   let ingame_delta = est.ingame_offset - used_ingame_offset in
   log
     (Printf.sprintf
        "%s calibration (history=%d): boot_offset_ms=%d (changed by %+d ms), \
-        ingame_offset=%d (changed by %+d adv)."
+        ingame_offset=%d (changed by %+d adv), csf_offset=%.1f (changed by \
+        %+.1f frames)."
        label est.sample_count est.boot_offset_ms boot_delta_ms est.ingame_offset
-       ingame_delta);
+       ingame_delta est.csf_offset
+       (est.csf_offset -. used_csf_offset));
   if boot_delta_ms <> 0 || ingame_delta <> 0 then
     persist_delta ~log ~label persistence ~boot_delta_ms ~ingame_delta;
   Some (state, est)
@@ -136,17 +145,17 @@ let reject_rolling ~log ~label ~calibrator ~seed_delta_frames ~advance_delta =
   None
 
 let apply_rolling_hit ~log ~label ~persistence ~calibrator ~used_boot_offset_ms
-    ~used_ingame_offset (h : MS.hit) =
+    ~used_ingame_offset ~used_csf_offset (h : MS.hit) =
   match
     R.Rolling_calibrator.record calibrator ~used_boot_offset_ms
-      ~used_ingame_offset ~seed_delta_frames:h.seed_delta_frames
-      ~advance_delta:h.advance_delta
+      ~used_ingame_offset ~used_csf_offset
+      ~seed_delta_frames:h.seed_delta_frames ~advance_delta:h.advance_delta
   with
   | Rejected_outlier { seed_delta_frames; advance_delta } ->
       reject_rolling ~log ~label ~calibrator ~seed_delta_frames ~advance_delta
   | Accepted { state; estimate } ->
       accept_rolling ~log ~label ~persistence ~used_boot_offset_ms
-        ~used_ingame_offset state estimate
+        ~used_ingame_offset ~used_csf_offset state estimate
 
 let search encounter ~species ~target
     (base_stats, delays, seeds, target_seed_index) obs =
@@ -169,9 +178,11 @@ let correct : type a.
   match correction with
   | Damped { previous_seed_delta } ->
       Some (apply_hit ~log ~label ~persistence ~previous_seed_delta hit)
-  | Rolling { calibrator; used_boot_offset_ms; used_ingame_offset } ->
+  | Rolling
+      { calibrator; used_boot_offset_ms; used_ingame_offset; used_csf_offset }
+    ->
       apply_rolling_hit ~log ~label ~persistence ~calibrator
-        ~used_boot_offset_ms ~used_ingame_offset hit
+        ~used_boot_offset_ms ~used_ingame_offset ~used_csf_offset hit
 
 let log_observation ~log ~label ~species encounter obs =
   let description = MS.format_observation obs in

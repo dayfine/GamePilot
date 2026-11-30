@@ -12,6 +12,7 @@ type advance_obs = {
 type estimate = {
   boot_offset_ms : int;
   ingame_offset : int;
+  csf_offset : float;
   sample_count : int;
 }
 
@@ -87,12 +88,30 @@ let sum_samples samples =
 
 let round_int x = int_of_float (Float.round x)
 
-let compute_estimate samples =
+(* The fork's calibration: a hit on the advance keeps the calibration; a miss by one
+   advance bumps the CSF half a frame toward it (mod 2 frames) to flip the
+   parity, the in-game total still the mean; any other miss keeps the CSF. *)
+let csf_half_frame = 0.5
+let csf_cycle_frames = 2.0
+
+let next_csf ~used_csf_offset ~advance_delta =
+  if abs advance_delta <> 1 then used_csf_offset
+  else
+    let bump = if advance_delta > 0 then -.csf_half_frame else csf_half_frame in
+    Float.rem (used_csf_offset +. bump) csf_cycle_frames
+
+let compute_estimate ~used_ingame_offset ~used_csf_offset ~advance_delta samples
+    =
   let boot_sum, ingame_sum, sample_count = sum_samples samples in
   let denom = float_of_int sample_count in
+  let ingame_offset =
+    if advance_delta = 0 then used_ingame_offset
+    else round_int (float_of_int ingame_sum /. denom)
+  in
   {
     boot_offset_ms = round_int (boot_sum /. denom);
-    ingame_offset = round_int (float_of_int ingame_sum /. denom);
+    ingame_offset;
+    csf_offset = next_csf ~used_csf_offset ~advance_delta;
     sample_count;
   }
 
@@ -100,8 +119,8 @@ let is_outlier t ~seed_delta_frames ~advance_delta =
   abs seed_delta_frames > t.max_seed_delta
   || abs advance_delta > t.max_advance_delta
 
-let record t ~used_boot_offset_ms ~used_ingame_offset ~seed_delta_frames
-    ~advance_delta =
+let record t ~used_boot_offset_ms ~used_ingame_offset ~used_csf_offset
+    ~seed_delta_frames ~advance_delta =
   if is_outlier t ~seed_delta_frames ~advance_delta then
     Rejected_outlier { seed_delta_frames; advance_delta }
   else
@@ -114,7 +133,10 @@ let record t ~used_boot_offset_ms ~used_ingame_offset ~seed_delta_frames
     let obs = { used_ingame_offset; seed_delta_frames; advance_delta } in
     let next_samples = take t.max_history (sample :: t.samples) in
     let next_obs = take t.max_history (obs :: t.advance_obs) in
-    let estimate = compute_estimate next_samples in
+    let estimate =
+      compute_estimate ~used_ingame_offset ~used_csf_offset ~advance_delta
+        next_samples
+    in
     Accepted
       {
         state = { t with samples = next_samples; advance_obs = next_obs };
