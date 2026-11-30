@@ -1,4 +1,4 @@
-# Wire protocol v1.24
+# Wire protocol v1.25
 
 JSON-RPC 2.0 between the OCaml programs (client) and the daemon (server). The golden files in this
 folder are the spec: the daemon's tests parse every file and the OCaml tests decode and re-encode
@@ -39,6 +39,9 @@ the share of a box's pixels passing a test of linear channel comparisons per row
 and `core.find@1`, blobs found by the fork's fixed pipeline (colour filter, waterfill, size filter,
 scores) (`46-subscribe.line_shares_find.request.json`, `47-frame.line_shares_find.notification.json`).
 `hello` lists both. A v1.12 program never subscribes them.
+v1.25 adds `RStick`, the Switch's right stick click, to `submit` (`65-submit.rstick.request.json`):
+SV's map switches between rotating and fixed view with it. A backend that is not the Switch refuses
+it as it does `Home`. A v1.24 program never names it.
 v1.24 adds `core.gray_pixels@1` (see Probe kinds, `63-subscribe.gray_pixels.request.json`,
 `64-frame.gray_pixels.notification.json`): a box's pixels as 8-bit grayscale in game pixels, so a
 program can cut a template from what the console shows. `hello` lists it. A v1.23 program never
@@ -156,8 +159,9 @@ size) every v1.1 message means the same in v1.2.
   again replaces it. Each probe costs time on every frame, so a reader unsubscribes the probes it no
   longer reads.
 - Buttons (GBA): `A`, `B`, `Select`, `Start`, `Right`, `Left`, `Up`, `Down`, `R`, `L`.
-  The Switch only: `Home`, `X`, `Y`, `ZL`, `ZR`, `Plus`, `Minus`, `LStick` (the left stick's click)
-  (`42-submit.home.request.json`, `51-submit.plus.request.json`, `52-submit.lstick.request.json`);
+  The Switch only: `Home`, `X`, `Y`, `ZL`, `ZR`, `Plus`, `Minus`, `LStick` and `RStick` (the sticks'
+  clicks) (`42-submit.home.request.json`, `51-submit.plus.request.json`,
+  `52-submit.lstick.request.json`, `65-submit.rstick.request.json`);
   on the Switch, `Start` and `Select` press Plus and Minus. A press of one on another
   backend is refused, as a whole batch, with -32602 and `data` {`backend`, `button`}: mGBA and the
   view backend have no such button (the view backend refuses every input anyway, -32002).

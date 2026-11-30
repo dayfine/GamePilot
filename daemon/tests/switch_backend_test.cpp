@@ -61,6 +61,8 @@ void check_key_mapping() {
   // The left stick's click (v1.18) in byte 4 bit 3
   // (PABotBase2_OemController's).
   CHECK(pro_buttons_for_keys(button_mask("LStick")).button4 == 0x08);
+  // The right stick's click (v1.25) in byte 4 bit 2.
+  CHECK(pro_buttons_for_keys(button_mask("RStick")).button4 == 0x04);
   CHECK(pro_buttons_for_keys(button_mask("Start")).button4 == 0x02);
   // ZR in byte 3 bit 7, beside R.
   CHECK(pro_buttons_for_keys(button_mask("ZR")).button3 == 0x80);
@@ -895,7 +897,8 @@ void check_gap_notification_and_start_at() {
     CHECK(gap_it != after_lines.end());
     if (gap_it != after_lines.end()) {
       const pa::JsonValue msg = parse_message(*gap_it);
-      const pa::JsonObject& params = msg.to_object()->get_object_throw("params");
+      const pa::JsonObject& params =
+          msg.to_object()->get_object_throw("params");
       CHECK(params.get_integer_throw("from_seq") == 2);
       CHECK(params.get_integer_throw("to_seq") == 4);
       CHECK(params.get_double_throw("from_t_ms") == 100.0);
