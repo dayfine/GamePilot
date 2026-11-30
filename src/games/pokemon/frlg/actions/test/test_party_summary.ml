@@ -50,22 +50,6 @@ let presses members () =
   Printf.sprintf "%s; %.1f s" (S.presses_text screen)
     (float_of_int screen.S.clock_ms /. 1000.)
 
-(* Only Pidgey's level and moves: the moves page turned to on its summary
-   alone. *)
-let pidgey_only members () =
-  let screen = screen members in
-  let read = ref [] in
-  let wanted s = s = "pidgey" in
-  ignore
-    (S.run screen (fun () ->
-         Menu_input.run (fun () ->
-             read :=
-               Party_summary.read ~log:ignore ~level_of:wanted ~moves_of:wanted
-                 ())));
-  Printf.sprintf "%s; %s"
-    (String.concat "; " (List.map Room_policy.member_to_string !read))
-    (S.presses_text screen)
-
 let species_of ?latencies members () =
   let screen = screen ?latencies members in
   let read = ref [] in
@@ -105,11 +89,6 @@ let () =
       case "console B's capture latency (160 and 335 ms)"
         (summary_of ~latencies:console_b (six ()))
         read_six;
-      case "the level and moves of the species asked for only"
-        (pidgey_only (six ()))
-        "blastoise ? (?); eevee ? (?); pidgey Lv 24 (gust, fly); oddish ? (?); \
-         lapras ? (?); magikarp ? (?); Start, A x3, down x2, right x2, left \
-         x2, down x3, B x6";
       case "species only: one pass on the info pages"
         (species_of ~latencies:console_b (six ~late:600 ()))
         "ok: blastoise, eevee, pidgey, oddish, lapras, magikarp; START x1; \

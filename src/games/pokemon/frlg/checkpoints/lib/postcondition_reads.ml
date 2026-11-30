@@ -49,8 +49,8 @@ let party_pass ~log (promised : Pokemon_engine.Postconditions.t) =
   let pass () =
     Some
       (A.Party_summary.read ~log
-         ~level_of:(fun s -> List.mem s levels)
-         ~moves_of:(fun s -> List.mem s moves)
+         ~read_level:(fun s -> List.mem s levels)
+         ~read_moves:(fun s -> List.mem s moves)
          ())
   in
   if promised.party = None && levels = [] && moves = [] then None
@@ -76,8 +76,8 @@ let of_species ~log what part members species =
   | [] ->
       log ("[Postcondition] " ^ species ^ " not in the party as read");
       []
-  | of_species ->
-      List.filter_map (member_part ~log what part species) of_species
+  | members_of_species ->
+      List.filter_map (member_part ~log what part species) members_of_species
 
 (* Each promised species' [part] of every member of that species in the party
    as read, so a promise of a species the party holds twice is checked on both
