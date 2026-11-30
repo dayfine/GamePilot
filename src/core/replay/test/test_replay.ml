@@ -250,6 +250,24 @@ let p_probe =
     ~box:{ x = 0.; y = 0.; w = 1.; h = 1. }
     ~delivery:Latest
 
+let () =
+  let log = log_of_lines (hello @ subscribe_p_then_unsubscribe) in
+  let read_width w () =
+    ignore (Effects.load_state "state.ss" : int);
+    let probe = { p_probe with box = { p_probe.box with w } } in
+    Effects.with_probes [ probe ] (fun () ->
+        Effects.await ~timeout_ms:1000 (fun m -> Effects.probe m "p" <> None))
+  in
+  expect "replay accepts probe coordinates rounded to adjacent floats"
+    (match Replay.run log (read_width (Float.pred 1.)) with
+    | Effects.Holds _ -> true
+    | Timeout -> false);
+  match Replay.run log (read_width 0.99) with
+  | _ -> failwith "FAILED replay accepted a resized probe"
+  | exception Replay.Divergence e ->
+      expect "replay rejects a resized probe"
+        (Strings.Contains.substring e "probes differs")
+
 let read_p_once ~unsubscribe_ids () =
   ignore (Effects.load_state "state.ss" : int);
   ignore (Effects.subscribe [ p_probe ] : string list);
