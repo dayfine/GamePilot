@@ -35,6 +35,7 @@ let latios_policy =
     max_turns = 80;
     send_in_order = [ 2; 1; 3; 4; 5; 6 ];
     medicines = [];
+    heal_reserve = None;
   }
 
 (* The same with a heavy chipper (Swampert, 6, move 1) that stops at 30%. *)
