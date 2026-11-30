@@ -42,8 +42,9 @@ type summary = {
   balls_thrown : int;  (** Number of Poké Balls thrown. *)
   switches : int;  (** Number of voluntary and forced switches executed. *)
   heals : int;
-      (** Number of heals executed ({!Catch_state.Heal_active} or the wall's
-          configured [heal_move_slot]). *)
+      (** Number of heals executed ({!Catch_state.Heal_active},
+          {!Catch_state.Use_medicine} or the wall's configured
+          [heal_move_slot]). *)
 }
 (** Counters recorded over a catch attempt. *)
 

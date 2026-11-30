@@ -1,8 +1,23 @@
 module Cursor = Bdsp_actions.Battle_party_cursor
+module Rows = Bdsp_actions.Medicine_pocket_rows
 
-type t = { party_rows : int list; fainted : int list }
+type t = {
+  party_rows : int list;
+  fainted : int list;
+  medicines : Rows.t;
+  medicine_order : string list;
+}
 
 let party_size = 6
+let max_count = 99
+let max_row = 20
+let full_restore = "Full Restore"
+let max_potion = "Max Potion"
+
+(* Console A's Medicine pocket (2026-11-29): Potion, Fresh Water, Super
+   Potion, Hyper Potion, Max Potion, Full Restore. *)
+let default_max_potion_row = 4
+let default_full_restore_row = 5
 let ( let* ) = Result.bind
 
 let parse_slots ~key text =
@@ -37,13 +52,48 @@ let parse_fainted opts ~party_rows =
         Error "fainted_slots: names the Pokémon on the field"
       else Ok slots
 
+let int_opt opts key ~default ~max =
+  Battle_catch_ranges.int_opt ~key ~default ~min:0 ~max opts
+
+let parse_medicine opts ~name ~count_key ~row_key ~default_row =
+  let* count = int_opt opts count_key ~default:0 ~max:max_count in
+  let* row = int_opt opts row_key ~default:default_row ~max:max_row in
+  Ok { Rows.name; row; count }
+
+(* Full Restore first, then Max Potion, as the high-risk heals of the fork's
+   PokemonFRLG_AutoStoryBattlePolicy.cpp. *)
+let parse_medicines opts =
+  let* restores =
+    parse_medicine opts ~name:full_restore ~count_key:"full_restores"
+      ~row_key:"full_restore_row" ~default_row:default_full_restore_row
+  in
+  let* potions =
+    parse_medicine opts ~name:max_potion ~count_key:"max_potions"
+      ~row_key:"max_potion_row" ~default_row:default_max_potion_row
+  in
+  Rows.make [ restores; potions ]
+
 let of_run_options opts ~lead_slot =
   let* party_rows = parse_rows opts ~lead_slot in
   let* fainted = parse_fainted opts ~party_rows in
-  Ok { party_rows; fainted }
+  let* medicines = parse_medicines opts in
+  Ok
+    {
+      party_rows;
+      fainted;
+      medicines;
+      medicine_order = [ full_restore; max_potion ];
+    }
 
 let slots_text slots = String.concat "," (List.map string_of_int slots)
 
 let format_summary t =
-  Printf.sprintf "battle_rows=%s fainted=%s" (slots_text t.party_rows)
+  let held =
+    List.map
+      (fun (name, n) -> Printf.sprintf "%s x%d" name n)
+      (Rows.held t.medicines)
+  in
+  Printf.sprintf "battle_rows=%s fainted=%s medicines=%s"
+    (slots_text t.party_rows)
     (if t.fainted = [] then "none" else slots_text t.fainted)
+    (if held = [] then "none" else String.concat "," held)

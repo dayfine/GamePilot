@@ -20,7 +20,13 @@ type bag_layout = {
   heal_pocket_steps : int;
       (** Horizontal pocket taps from the initial Bag pocket to the Medicine
           pocket (positive = Right, negative = Left). *)
-  heal_row : int;  (** 0-based row of the healing item in its pocket. *)
+  heal_row : int;
+      (** 0-based row of the item {!Pokemon_catch.Catch_state.Heal_active} uses
+          in the Medicine pocket. *)
+  medicines : Medicine_pocket_rows.t;
+      (** Where the named medicines of {!Pokemon_catch.Catch_state.Use_medicine}
+          sit in the Medicine pocket, and how many there are: the one count of
+          them, given to the policy at each action menu as [medicines_left]. *)
 }
 (** Bag navigation offsets for throwing balls and healing in battle. *)
 
