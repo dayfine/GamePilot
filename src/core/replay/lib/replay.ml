@@ -83,29 +83,10 @@ let describe = function
         (describe_call_args call)
   | m -> Wire.string_of_message m
 
-(* Independently rounded normalized box coordinates may differ in the last
-   few bits across builds. Keep every other probe field exact. *)
-let box_coordinate_tolerance = 1.8e-15
-let same_coordinate a b = Float.abs (a -. b) <= box_coordinate_tolerance
-
-let same_box (a : Wire.box) (b : Wire.box) =
-  same_coordinate a.x b.x && same_coordinate a.y b.y && same_coordinate a.w b.w
-  && same_coordinate a.h b.h
-
-let same_probe (a : Wire.probe_spec) (b : Wire.probe_spec) =
-  same_box a.box b.box && { a with box = b.box } = b
-
-let rec same_probes expected actual =
-  match (expected, actual) with
-  | [], [] -> true
-  | a :: rest_a, b :: rest_b -> same_probe a b && same_probes rest_a rest_b
-  | _ -> false
-
 (* The first field in which two requests of the same method differ. *)
 let differing_field (e : Wire.request) (a : Wire.request) =
   match (e.call, a.call) with
-  | Wire.Subscribe ep, Wire.Subscribe ap when not (same_probes ep ap) ->
-      Some "probes"
+  | Wire.Subscribe ep, Wire.Subscribe ap when ep <> ap -> Some "probes"
   | Wire.Unsubscribe ei, Wire.Unsubscribe ai when ei <> ai -> Some "ids"
   | Wire.Upload_template ep, Wire.Upload_template ap when ep.png <> ap.png ->
       Some "template"

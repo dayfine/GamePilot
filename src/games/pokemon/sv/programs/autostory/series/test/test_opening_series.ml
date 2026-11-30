@@ -7,7 +7,6 @@ module Runs = Sv_autostory_series.Runs
 
 let plan_dir = "../../plans"
 let plan = Filename.concat plan_dir "000-opening-movie.plan.json"
-
 let replay log code _ =
   match Runs.replay log plan [] with
   | Ok actual -> assert_equal ~printer:string_of_int code actual

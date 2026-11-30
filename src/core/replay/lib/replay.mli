@@ -8,11 +8,10 @@
     that the daemon only produced after a client message the program has not
     sent yet: that, or any mismatch, is a {!Divergence}.
 
-    Compared fields: method and id for every request; probes for [subscribe]
-    (allowing floating-point roundoff in boxes); the PNG bytes (the base64
-    payload) for [probe.upload_template]; commands, then batch id, for [submit].
-    [hello] and [backend.load_state] params are not compared (client names and
-    state paths vary by machine).
+    Compared fields: method and id for every request; probes for [subscribe];
+    the PNG bytes (the base64 payload) for [probe.upload_template]; commands,
+    then batch id, for [submit]. [hello] and [backend.load_state] params are not
+    compared (client names and state paths vary by machine).
 
     A log of a daemon that served several clients replays the program's
     connection only: the one that sent the log's first client message.
