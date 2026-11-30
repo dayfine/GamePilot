@@ -43,6 +43,9 @@ type press =
   | Down
   | Left  (** Only in a withdraw ({!Pc_withdraw_steps}). *)
   | Right
+  | Box_title
+      (** START on a box screen: the hand to the box title (only in a withdraw).
+      *)
   | Box_left
       (** LEFT held as the fork holds a box change, with the hand on the box
           title: the box before (only in a withdraw). *)

@@ -1,5 +1,5 @@
-(* pc_withdraw's change of box: at a box's last slot the hand goes UP to the
-   box title, scrolls there with LEFT or RIGHT (L and R scroll only in Button
+(* pc_withdraw's change of box: at a box's last slot START takes the hand to
+   the box title, it scrolls there with LEFT or RIGHT (L and R scroll only in Button
    Mode LR; in HELP mode L opens the help), comes DOWN onto slot 2 and goes
    LEFT twice to slot 0. A scripted box: every slot empty, the title looks
    like the grid with an empty panel. *)
@@ -16,6 +16,7 @@ type press = Pc_deposit_steps.press =
   | Down
   | Left
   | Right
+  | Box_title
   | Box_left
   | Box_right
   | Wait
@@ -66,7 +67,7 @@ let walk =
          List.init 5 (fun _ -> if row mod 2 = 0 then Right else Left)
          @ if row < 4 then [ Down ] else []))
 
-let to_title = [ Up; Up; Up; Up; Up ]
+let to_title = [ Box_title ]
 let into_box = [ Down; Left; Left ]
 let slots n = List.init n (fun _ -> empty_slot)
 let titles n = List.init n (fun _ -> title)
@@ -80,12 +81,12 @@ let cases =
     ( "box before: UP to the title, LEFT, DOWN and LEFT twice to slot 0"
     >:: fun _ ->
       assert_that
-        (presses start (slots P.box_slots @ titles 8 @ [ horsea ]))
+        (presses start (slots P.box_slots @ titles 4 @ [ horsea ]))
         (presses_equal (walk @ to_title @ [ Box_left ] @ into_box @ [ A ])) );
     ( "box after: RIGHT twice on the title, from the box before" >:: fun _ ->
       assert_that
         (presses start
-           (slots P.box_slots @ titles 8 @ slots P.box_slots @ titles 9
+           (slots P.box_slots @ titles 4 @ slots P.box_slots @ titles 5
           @ [ horsea ]))
         (presses_equal
            (walk @ to_title @ [ Box_left ] @ into_box @ walk @ to_title
@@ -94,13 +95,13 @@ let cases =
     >:: fun _ ->
       assert_that
         (presses start
-           (slots P.box_slots @ titles 5 @ [ help ] @ titles 3 @ [ horsea ]))
+           (slots P.box_slots @ titles 1 @ [ help ] @ titles 3 @ [ horsea ]))
         (presses_equal
            (walk @ to_title @ [ Box_left; Wait ] @ into_box @ [ A ])) );
     ( "three boxes of nothing: fails naming all three" >:: fun _ ->
       assert_that
         (presses start
-           (slots P.box_slots @ titles 8 @ slots P.box_slots @ titles 9
+           (slots P.box_slots @ titles 4 @ slots P.box_slots @ titles 5
           @ slots P.box_slots))
         (presses_equal
            (walk @ to_title @ [ Box_left ] @ into_box @ walk @ to_title

@@ -20,6 +20,7 @@ type press = Pc_deposit_steps.press =
   | Down
   | Left
   | Right
+  | Box_title
   | Box_left
   | Box_right
   | Wait

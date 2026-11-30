@@ -152,13 +152,11 @@ let none_found t =
   in
   Printf.sprintf "no %s holding nothing in %s" what (String.concat ", " boxes)
 
-let rows = box_slots / columns
-
-(* From the walk's last slot to the next box's first: UP a row at a time to
-   the box title, LEFT or RIGHT there for each box over, DOWN back into the
-   box (pokefirered puts the hand on slot 2), LEFT twice to slot 0. *)
+(* From the walk's last slot to the next box's first: START to the box title,
+   LEFT or RIGHT there for each box over, DOWN back into the box (pokefirered
+   puts the hand on slot 2), LEFT twice to slot 0. *)
 let box_change scrolls : D.press list =
-  List.init rows (fun _ -> D.Up) @ scrolls @ [ D.Down; D.Left; D.Left ]
+  (D.Box_title :: scrolls) @ [ D.Down; D.Left; D.Left ]
 
 (* Presses one press of [presses] (never empty), the last one into the walk
    of [box] from its first slot. *)

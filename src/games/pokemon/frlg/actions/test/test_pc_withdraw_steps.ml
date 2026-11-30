@@ -71,7 +71,7 @@ let case name input expectation : Table_test.case = { name; input; expectation }
 
 (* Every look of a three-box search that finds nothing: each box's slots, and
    the looks on the box title between them (Test_pc_withdraw_box_change). *)
-let three_boxes l = List.init ((3 * P.box_slots) + 8 + 9) (fun _ -> l)
+let three_boxes l = List.init ((3 * P.box_slots) + 4 + 5) (fun _ -> l)
 
 let failure r =
   String.sub r

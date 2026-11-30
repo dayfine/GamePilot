@@ -103,6 +103,7 @@ let press (p : Steps.press) =
     | Down -> [ dpad Wire.Down ]
     | Left -> [ dpad Wire.Left ]
     | Right -> [ dpad Wire.Right ]
+    | Box_title -> [ button Wire.Start ]
     | Box_left -> [ box_turn Wire.Left ]
     | Box_right -> [ box_turn Wire.Right ]
     | Wait | Done | Fail _ -> [ Wire.Wait { wait_ms } ]
