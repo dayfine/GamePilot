@@ -228,10 +228,10 @@ let () =
       case "every options declaration is sound" bad_options "";
       case "frlg.ace's items are the preset table's" ace_items "same";
       case "options: none given to a program that takes none"
-        (fun () -> options_for (Some "frlg.dex_evolutions") [])
+        (fun () -> options_for (Some "pokemon_home.bank-plza") [])
         "ok ";
       case "options: refused by a program that takes none"
-        (fun () -> options_for (Some "frlg.dex_evolutions") [ ("item", "x") ])
+        (fun () -> options_for (Some "pokemon_home.bank-plza") [ ("item", "x") ])
         "error: --options item: this program takes no options";
       case "options: frlg.sevii_story defaults to blastoise"
         (fun () -> options_for (Some "frlg.sevii_story") [])

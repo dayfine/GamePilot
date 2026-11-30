@@ -180,7 +180,7 @@ let dex_evolutions =
     ~description:
       "Evolves caught Pokemon with stones and Rare Candies for the Pokedex, \
        and levels the Spore catcher."
-    ~dir:"dex_evolutions" ~backends:[ Switch ] ()
+    ~dir:"dex_evolutions" ~backends:[ Switch ] ~options:[ fly_slot_option ] ()
 
 (* 16-bit trainer and secret IDs (0..65535), max RNG attempts (99), max ball row (20). *)
 let max_trainer_id = 0xffff

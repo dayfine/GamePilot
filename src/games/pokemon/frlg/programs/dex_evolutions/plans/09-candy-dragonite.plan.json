@@ -3,18 +3,26 @@
   "game": "frlg",
   "checkpoint": {
     "id": "09-candy-dragonite",
-    "title": "From outside Celadon's Center: another of the boxed shiny Dratini fed Rare Candies to Lv 55 at Celadon's PC, evolved through Dragonair into Dragonite, and stored again",
+    "title": "From anywhere outdoors: another of the boxed shiny Dratini fed Rare Candies to Lv 55 at Celadon's PC, evolved through Dragonair into Dragonite, and stored again",
     "start": {
-      "map": "CeladonCity",
-      "tiles": [
-        [
-          48,
-          12
-        ]
-      ],
-      "facing": "south"
+      "anywhere": "outdoors"
     },
     "events": [
+      {
+        "id": "fly_celadon",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "CeladonCity"
+        },
+        "skip_if": [
+          "on_map:CeladonCity"
+        ],
+        "declared_after": {
+          "place": "celadon_center_outside"
+        },
+        "why": "Fly to Celadon City: the run may start wherever another program left the player (#561); skipped when the run knows it is in Celadon."
+      },
       {
         "id": "to_pc",
         "kind": "route",
