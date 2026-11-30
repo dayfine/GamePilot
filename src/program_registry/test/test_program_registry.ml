@@ -251,7 +251,7 @@ let () =
       case "options: frlg.dex_collection accepts luxury-ball"
         (fun () ->
           options_for (Some "frlg.dex_collection") [ ("ball", "luxury-ball") ])
-        "ok ball=luxury-ball target=everything";
+        "ok sweeper=blastoise ball=luxury-ball target=everything";
       case "options: frlg.dex_collection refuses master-ball"
         (fun () ->
           options_for (Some "frlg.dex_collection") [ ("ball", "master-ball") ])

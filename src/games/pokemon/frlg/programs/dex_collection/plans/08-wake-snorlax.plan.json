@@ -2,8 +2,8 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "07b-wake-snorlax",
-    "title": "From anywhere outdoors: Route 12's sleeping Snorlax woken by the Poke Flute and knocked out by Blastoise, so Route 12 is open south, saved",
+    "id": "08-wake-snorlax",
+    "title": "From anywhere outdoors: Route 12's sleeping Snorlax woken by the Poke Flute and knocked out by the sweeper, so Route 12 is open south, saved",
     "start": {"anywhere": "outdoors"},
     "events": [
       {
@@ -18,8 +18,8 @@
         "id": "attacker_leads",
         "kind": "game_action",
         "action": "party_swap",
-        "args": {"species": "blastoise", "target_slot": 1},
-        "why": "Blastoise leads for Route 12's fishermen and the Snorlax: the Spore Parasect who leads the catch checkpoints knows mostly status moves, and these battles need damage."
+        "args": {"species": "blastoise", "role": "sweeper", "target_slot": 1},
+        "why": "The sweeper (Blastoise unless --options sweeper names another) leads for Route 12's fishermen and the Snorlax: the Spore Parasect who leads the catch checkpoints knows mostly status moves, and these battles need damage."
       },
       {
         "id": "to_snorlax",
@@ -42,7 +42,13 @@
       {
         "id": "snorlax",
         "kind": "battle",
-        "why": "Snorlax Lv 30, a wild battle: Blastoise leads and attacks until it faints. No catch: the user has shiny Snorlax already."
+        "why": "Snorlax Lv 30, a wild battle: the sweeper leads and attacks until it faints. No catch: shiny Snorlax are caught already."
+      },
+      {
+        "id": "snorlax_leaves",
+        "kind": "scene",
+        "why": "\"SNORLAX calmed down. It gave a huge yawn...\" and it returns to the mountains, back to free control on (14, 69) facing south. The battle ends before this text; a save on it finds no Start menu (2026-11-29-07b-wake-snorlax-testing-1).",
+        "declared_after": {"map": "Route12", "tiles": [[14, 69]], "facing": "south"}
       },
       {
         "id": "save_awake",
@@ -56,13 +62,13 @@
         "kind": "game_action",
         "action": "party_swap",
         "args": {"species": "parasect", "target_slot": 1},
-        "why": "The Spore Parasect leads again for the catch checkpoints; Blastoise goes back to its slot."
+        "why": "The Spore Parasect leads again for the catch checkpoints; the sweeper goes back to its slot."
       }
     ]
   },
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "Starts anywhere outdoors in Kanto with Route 12's Snorlax still asleep, the Poke Flute in the bag and Blastoise in the party. The Snorlax is woken and knocked out, not caught, and not counted in dex progress: the user has shiny Snorlax already. The battle kind attacks with the lead, so the Snorlax is knocked out rather than run from. Run this once: on a save whose Route 12 Snorlax is already gone the talk finds nobody, so start such a save at 08-super-rod. Route 16's Snorlax is left asleep as a spare."
+    "notes": "Starts anywhere outdoors in Kanto with Route 12's Snorlax still asleep, the Poke Flute in the bag and the sweeper (default Blastoise) in the party. The Snorlax is woken and knocked out, not caught, and not counted in dex progress: shiny Snorlax are caught already. The battle kind attacks with the lead, so the Snorlax is knocked out rather than run from. Known limit: nothing skips this checkpoint on a save whose Route 12 Snorlax is already gone (no reader tells it, and no skip_if condition reads its flag), so there the talk finds nobody and the checkpoint fails; start such a save at the checkpoint after this one. Route 16's Snorlax is left asleep as a spare."
   }
 }

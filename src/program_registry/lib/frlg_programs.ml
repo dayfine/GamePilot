@@ -190,6 +190,7 @@ let catch_balls = [ "poke-ball"; "great-ball"; "ultra-ball"; "luxury-ball" ]
 
 let dex_collection_options : Run_options.declared list =
   [
+    sweeper_option;
     opt "ball" (One_of catch_balls)
       "the ball to throw (overrides each catch plan's default)";
     opt "balls"
