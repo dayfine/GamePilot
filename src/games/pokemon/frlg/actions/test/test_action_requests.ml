@@ -160,6 +160,12 @@ let decoding =
     case "read_caught past the National Pokedex"
       (decode "read_caught" {|{"at_least": 400}|})
       "bad_args: read_caught: at_least is 400, not 0..386";
+    case "register_item"
+      (decode "register_item" {|{"item": "super-rod"}|})
+      "register super-rod on SELECT";
+    case "register_item with no item"
+      (decode "register_item" "{}")
+      "bad_args: register_item: item is missing.";
     case "an action FireRed does not have"
       (decode "switch_grind" "{}")
       "unknown_action: switch_grind";

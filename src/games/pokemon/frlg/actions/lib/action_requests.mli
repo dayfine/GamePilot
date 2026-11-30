@@ -40,6 +40,9 @@ type t =
           PC opens on that its pick takes, in one PC session. *)
   | Pick_up_item of string
   | Read_caught of { at_least : int option }
+  | Register_item of string
+      (** A key item registered on SELECT ({!Register_item}): a toggle, so it
+          unregisters an item already registered. *)
 
 val names : string list
 (** The action names {!decode} accepts, used to validate plan action names and
@@ -83,7 +86,10 @@ val decode :
       so a pre-flight counts it ({!Frlg_checkpoints.Plan_needs}).
     - [read_caught]: optional ["at_least"]: the count of species caught, read
       off the Trainer Card ({!Trainer_card_caught}) and logged; below [at_least]
-      it fails. *)
+      it fails.
+    - [register_item]: ["item"], a key item (["super-rod"]) registered on SELECT
+      ({!Register_item}). Not idempotent: on a save where it is registered
+      already, it unregisters it. *)
 
 val deposit_species : deposit -> string list
 (** The species a deposit names, in order; none for {!Holding_no_mail}. *)

@@ -150,6 +150,7 @@ let body ctx (request : R.t) () =
         ~slot:(resolve ctx member)
   | Pick_up_item _ -> Menu_input.raise_error (Talk.pick_up ~log ())
   | Read_caught { at_least } -> read_caught ~log at_least
+  | Register_item item -> Register_item.register ~log item
 
 let perform ctx request = Menu_input.run (body ctx request)
 

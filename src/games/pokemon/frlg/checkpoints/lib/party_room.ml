@@ -61,7 +61,8 @@ let of_request : A.Action_requests.t -> event_effect = function
   | Mart _
   | Use_item { on = None; _ }
   | Party_swap (Slots _)
-  | Buy_coins _ | Spin_for_encounter _ | Pick_up_item _ | Read_caught _ ->
+  | Buy_coins _ | Spin_for_encounter _ | Pick_up_item _ | Read_caught _
+  | Register_item _ ->
       no_effect
 
 (* Collecting uncaught species needs no room: a full party sends them to the
