@@ -16,9 +16,10 @@
    console's re-anchors started, 120 s before the open, so the replay shows the
    deadline, not the earlier start: each slice, cut at the first frame past the
    deadline, keeps the tightest anchor seen by then, searched in the fix's
-   window, and every attempt triggers its target on the reset model, its
-   presses after the re-anchor ended and within clock drift of the first
-   plan's.
+   window. Testing-12's two attempts then trigger their targets on the reset
+   model, presses after the re-anchor ended and within clock drift of the
+   first plan's; testing-13's slice locks no anchor by the deadline, so that
+   attempt fails without a press.
 
    Re-record: python3 dev/replay_fixtures/cut_wire_slice.py <run>/wire.jsonl
    FIRST-LAST | gzip -9n, FIRST the line of the re-identification's
