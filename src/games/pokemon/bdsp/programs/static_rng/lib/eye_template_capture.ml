@@ -244,7 +244,9 @@ let given_refusal place score =
     (settings.max_locate_ms /. settings.ms_per_s)
     score settings.min_given_score (hint place)
 
-(* The template's best placement in the box over [locate_ms] of frames. *)
+(* The template's best placement in the box over [locate_ms] of frames, or up
+   to [max_locate_ms] while it stays under [min_given_score] (see
+   [watch_given]). *)
 let search_given ~id ~box template =
   let gray_id = id ^ ".capture" and ncc_id = id ^ ".locate" in
   watch_given ~gray_id ~ncc_id

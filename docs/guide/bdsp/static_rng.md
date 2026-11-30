@@ -19,7 +19,8 @@ Runs on: the Switch.
   for any room and any player look (see What happens). To use a hand-cut crop instead, point
   `GAMEPILOT_BDSP_PLAYER_EYE_PNG` (pedestal) or `GAMEPILOT_BDSP_CHAMBER_EYE_PNG` (Mystery Space) at
   a PNG; `src/games/pokemon/bdsp/assets/player_eye.png` is one cut on console A in Groudon's room.
-  A given crop is searched for in the same large box for a second and must score 0.8 there.
+  A given crop is searched for in the same large box and must score 0.8 there; if it stays under
+  0.8 for 15 s the run stops and asks whether the player is at the tablet facing south.
 - Start with the game already loaded at the saved empty pedestal.
 
 ## Options
