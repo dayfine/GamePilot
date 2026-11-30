@@ -1,12 +1,29 @@
 (tests
- (names test_static_rng test_eye_template_capture test_trigger_wait)
+ (names
+  test_static_rng
+  test_eye_template_capture
+  test_trigger_wait
+  test_final_reanchor_replay)
+ (modules
+  test_static_rng
+  test_eye_template_capture
+  test_trigger_wait
+  test_final_reanchor_replay
+  fake_trigger_clock)
  (deps
-  (source_tree eye_box))
+  (source_tree eye_box)
+  testing12_attempt1_first.wire.jsonl
+  testing12_attempt1_final.wire.jsonl
+  testing12_attempt2_first.wire.jsonl
+  testing12_attempt2_final.wire.jsonl)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
  (libraries
   ounit2
   matchers
   gamepilot.wire
   gamepilot.effects
+  gamepilot.replay
   gamepilot.switch
   gamepilot.run_options
   gamepilot.bdsp_rng
@@ -14,3 +31,29 @@
   gamepilot.bdsp_readers
   gamepilot.bdsp_actions
   gamepilot.bdsp_static_rng))
+
+(rule
+ (targets
+  testing12_attempt1_first.wire.jsonl
+  testing12_attempt1_final.wire.jsonl
+  testing12_attempt2_first.wire.jsonl
+  testing12_attempt2_final.wire.jsonl)
+ (deps
+  testing12_attempt1_first.wire.jsonl.gz
+  testing12_attempt1_final.wire.jsonl.gz
+  testing12_attempt2_first.wire.jsonl.gz
+  testing12_attempt2_final.wire.jsonl.gz)
+ (action
+  (progn
+   (with-stdout-to
+    testing12_attempt1_first.wire.jsonl
+    (run gzip -dc testing12_attempt1_first.wire.jsonl.gz))
+   (with-stdout-to
+    testing12_attempt1_final.wire.jsonl
+    (run gzip -dc testing12_attempt1_final.wire.jsonl.gz))
+   (with-stdout-to
+    testing12_attempt2_first.wire.jsonl
+    (run gzip -dc testing12_attempt2_first.wire.jsonl.gz))
+   (with-stdout-to
+    testing12_attempt2_final.wire.jsonl
+    (run gzip -dc testing12_attempt2_final.wire.jsonl.gz)))))
