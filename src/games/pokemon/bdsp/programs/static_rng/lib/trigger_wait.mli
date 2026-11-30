@@ -13,7 +13,7 @@ val run :
   on_phase:
     (phase:string ->
     ?target:string ->
-    ?countdown:Static_rng_workflow.countdown ->
+    ?countdowns:Static_rng_workflow.countdown list ->
     unit ->
     unit) ->
   prepare_for_trigger:(unit -> unit) ->
@@ -28,4 +28,7 @@ val run :
     re-anchor when far away, calls [prepare_for_trigger], and fires
     {!Bdsp_blink_rng.Static_rng_trigger.run}. Publishes live wait, re-anchor,
     and trigger phase updates through [on_phase] using [wall_now_ms] for
-    wall-clock countdown targets. *)
+    wall-clock countdown targets. While waiting for a final re-anchor the page
+    shows [Re-anchor in] and [Encounter (est.)] (the first plan's trigger);
+    [Encounter (est.)] stays through the re-anchor, then [Encounter] counts to
+    the final plan's trigger. *)

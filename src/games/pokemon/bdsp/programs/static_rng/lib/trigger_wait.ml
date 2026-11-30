@@ -92,23 +92,38 @@ let log_planned_hit ~log (tcfg : Bdsp_blink_rng.Static_rng_trigger.config)
 type phase_cb =
   phase:string ->
   ?target:string ->
-  ?countdown:Static_rng_workflow.countdown ->
+  ?countdowns:Static_rng_workflow.countdown list ->
   unit ->
   unit
 
 let waiting_phase (p : Bdsp_blink_rng.Static_rng_trigger.plan) =
   Printf.sprintf "Waiting (adv=%d)" p.hit.advances
 
-let make_countdown ~wall_now_ms ~open_t_ms ~now : Static_rng_workflow.countdown
-    =
-  let remaining_ms = int_of_float (Float.max 0.0 (open_t_ms -. now)) in
-  { remaining_ms; until_ms = wall_now_ms () + remaining_ms }
+let make_countdown ~label ~wall_now_ms ~at_ms ~now :
+    Static_rng_workflow.countdown =
+  let remaining_ms = int_of_float (Float.max 0.0 (at_ms -. now)) in
+  { label; remaining_ms; until_ms = wall_now_ms () + remaining_ms }
 
-let emit_waiting ~wall_now_ms ~(on_phase : phase_cb)
+let encounter_est_label = "Encounter (est.)"
+
+(* Until the final re-anchor the trigger can still move, so its countdown is an
+   estimate from the first plan, shown beside the countdown to the re-anchor. *)
+let emit_waiting ~wall_now_ms ~(on_phase : phase_cb) ?reanchor_at_ms
     (p : Bdsp_blink_rng.Static_rng_trigger.plan) ~now =
   let target = Static_rng_workflow.format_target p.hit in
-  let countdown = make_countdown ~wall_now_ms ~open_t_ms:p.open_t_ms ~now in
-  on_phase ~phase:(waiting_phase p) ~target ~countdown ()
+  let encounter label =
+    make_countdown ~label ~wall_now_ms ~at_ms:p.open_t_ms ~now
+  in
+  let countdowns =
+    match reanchor_at_ms with
+    | None -> [ encounter "Encounter" ]
+    | Some at_ms ->
+        [
+          make_countdown ~label:"Re-anchor in" ~wall_now_ms ~at_ms ~now;
+          encounter encounter_est_label;
+        ]
+  in
+  on_phase ~phase:(waiting_phase p) ~target ~countdowns ()
 
 let maybe_reanchor ~picture ~log ~wall_now_ms ~(on_phase : phase_cb)
     ~reidentify_with_bounds tcfg
@@ -124,7 +139,8 @@ let maybe_reanchor ~picture ~log ~wall_now_ms ~(on_phase : phase_cb)
          "Target adv=%d is %d advances away — waiting for final zero-drift 1PK \
           re-anchor..."
          p.hit.advances gap_adv);
-    emit_waiting ~wall_now_ms ~on_phase p ~now:(Effects.now ());
+    emit_waiting ~wall_now_ms ~on_phase ~reanchor_at_ms:reanchor_stop_ms p
+      ~now:(Effects.now ());
     wait_on_probes ~picture ~log ~target_adv:p.hit.advances
       ~stop_ms:reanchor_stop_ms ~open_t_ms:p.open_t_ms;
     let est_adv =
@@ -132,7 +148,11 @@ let maybe_reanchor ~picture ~log ~wall_now_ms ~(on_phase : phase_cb)
     in
     let search_min = max cfg.search_min_floor (est_adv - cfg.reanchor_window) in
     let search_max = p.hit.advances in
-    on_phase ~phase:"Final 1PK re-anchor" ~target ();
+    let estimate =
+      make_countdown ~label:encounter_est_label ~wall_now_ms ~at_ms:p.open_t_ms
+        ~now:(Effects.now ())
+    in
+    on_phase ~phase:"Final 1PK re-anchor" ~target ~countdowns:[ estimate ] ();
     log
       (Printf.sprintf "Running final 1PK re-anchor in [%d..%d]..." search_min
          search_max);
