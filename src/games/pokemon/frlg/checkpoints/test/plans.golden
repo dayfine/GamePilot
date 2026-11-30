@@ -501,12 +501,11 @@ postconditions:
 item rare-candy at least 60
 no repeat
 == dex_evolutions/plans/05-moon-stone-wigglytuff.plan.json
-frlg 05-moon-stone-wigglytuff from anywhere outdoors: 4 game_action, 2 route
-fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
-to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
-withdraw_jigglypuff: [pc_withdraw] game_action {"species":"jigglypuff"}
-jigglypuff_to_wigglytuff: [use_evolution_stone] game_action {"item":"moon-stone","species":"jigglypuff","expect_species":"wigglytuff"}
-store_wigglytuff: [pc_deposit] game_action {"species":["wigglytuff"]}
+frlg 05-moon-stone-wigglytuff from CeladonCity (48, 12) south: 2 route, 3 game_action
+to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north skip_if pokedex_seen:wigglytuff
+withdraw_jigglypuff: [pc_withdraw] game_action {"species":"jigglypuff"} skip_if pokedex_seen:wigglytuff
+jigglypuff_to_wigglytuff: [use_evolution_stone] game_action {"item":"moon-stone","species":"jigglypuff","expect_species":"wigglytuff"} skip_if pokedex_seen:wigglytuff
+store_wigglytuff: [pc_deposit] game_action {"species":["wigglytuff"]} skip_if pokedex_seen:wigglytuff
 out_of_center: [run] route to CeladonCity (48, 12) south
 retries 0
 postconditions:

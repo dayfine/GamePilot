@@ -8,8 +8,10 @@ PC, one at a time in the slot the old Parasect left, into Arbok, Gloom, Vileplum
 
 Then it takes 60 Rare Candies from the PC's item storage for the catches and evolutions to come,
 unless the bag holds 60 already. Last, `05-moon-stone-wigglytuff` evolves one of the two boxed
-shiny Jigglypuff into Wigglytuff with a Moon Stone (Wigglytuff is not wild in FireRed); it starts
-from anywhere outdoors and needs one free party slot.
+shiny Jigglypuff ([Dex Collection](dex_collection.md)'s `24-switch-jigglypuff`) into Wigglytuff
+with a Moon Stone (Wigglytuff is not wild in FireRed), from outside Celadon's Center where `04`
+ends, in one free party slot. Once the Pokédex has Wigglytuff it does nothing, so a rerun keeps
+the other Jigglypuff.
 
 <!-- generated:backends -->
 Runs on: the Switch (in its GBA app).
@@ -34,8 +36,6 @@ The pre-flight does not check the last three items (see Known limits).
 <!-- generated:needs -->
 - parasect in the party (pc_deposit)
 - parasect holds no Mail (pc_deposit)
-- a member knows fly (fly)
-- the thunder badge (fly)
 - money at least ¥6300 (all the purchases)
 - rare-candy at least x4 (candy_level)
 - moon-stone at least x1 (use_evolution_stone)
@@ -61,9 +61,9 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_evolutions --from 01-evolution-ston
 | 02-catcher-parasect | From outside Celadon's Center: the old Parasect stored, the Spore Parasect leading the party, levelled to Lv 50 with Rare Candies, keeping Spore and Stun Spore |
 | 03-evolve-exclusives | From outside Celadon's Center: the boxed shiny Ekans, Oddish and Growlithe evolved one at a time at Celadon's PC into Arbok, Gloom, Vileplume and Arcanine, and stored again |
 | 04-pc-rare-candies | From outside Celadon's Center: 60 Rare Candies from the PC's item storage to the bag, outside again |
-| 05-moon-stone-wigglytuff | From anywhere outdoors: one boxed shiny Jigglypuff evolved into Wigglytuff with a Moon Stone at Celadon's PC, and stored again |
+| 05-moon-stone-wigglytuff | From outside Celadon's Center: one boxed shiny Jigglypuff evolved into Wigglytuff with a Moon Stone at Celadon's PC, and stored again |
 
-<!-- plans: b5ebe93fc65b -->
+<!-- plans: 399195d6494e -->
 <!-- /generated -->
 
 ## When it stops
@@ -75,7 +75,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_evolutions --from 01-evolution-ston
 | 02-catcher-parasect | parasect in the party (pc_deposit); parasect holds no Mail (pc_deposit); fire-stone at least x1 (promised before); leaf-stone at least x1 (promised before); water-stone at least x1 (promised before); rare-candy at least x1 (candy_level); at the start, CeladonCity |
 | 03-evolve-exclusives | party includes parasect in slot 1; leaf-stone at least x1 (use_evolution_stone); rare-candy at least x3 (candy_level); fire-stone at least x1 (use_evolution_stone); at the start, CeladonCity |
 | 04-pc-rare-candies | at the start, CeladonCity |
-| 05-moon-stone-wigglytuff | a member knows fly (fly); the thunder badge (fly); rare-candy at least x60 (promised before); moon-stone at least x1 (use_evolution_stone); at the start, anywhere outdoors where Fly works |
+| 05-moon-stone-wigglytuff | rare-candy at least x60 (promised before); moon-stone at least x1 (use_evolution_stone); at the start, CeladonCity |
 <!-- /generated -->
 
 ## Known limits
@@ -92,8 +92,10 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_evolutions --from 01-evolution-ston
   one, and the leveling then fails before any candy (`no_member_keeping`).
 - Each Oddish is leveled by slot 6, the slot a withdraw fills in a party of five: the party's own
   Oddish would match by species first. With fewer members the withdrawn one is elsewhere.
-- The evolutions have no `skip_if`: no condition reads the box or the Pokédex's owned entries, so a
-  rerun of `03-evolve-exclusives` evolves the next shinies of each species the box holds.
+- `03`'s evolutions have no `skip_if`: no condition reads the box or the Pokédex's owned entries,
+  so a rerun of `03-evolve-exclusives` evolves the next shinies of each species the box holds.
+  `05` skips once Wigglytuff is seen (`pokedex_seen`, which also counts one only seen in a
+  trainer's battle: then evolve by hand).
 - Tested on the Switch on one save (2026-11-29), with the evolutions before the catcher: this
   order is not yet run there.
 
