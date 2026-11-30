@@ -148,6 +148,34 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 22-switch-dratini | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
+## How many of each
+
+`needs.json`, next to the plans, says how many shinies of each species the program wants: one per
+species, plus one for each evolution in its line that FireRed has no wild encounter of (that one
+has to come from this line), with the reason and the checkpoint that catches it. "Have" below is
+console B's save on 2026-11-30, counted from local dex progress (`dex_progress.json`) and run
+records.
+
+`--options target=everything` skips a species already at its count, but still by its own
+older counts (Ekans 2, Oddish 3, Psyduck 2) until it reads this file.
+
+| Species | Wanted | Have on B | Still needed | Checkpoint |
+| --- | --- | --- | --- | --- |
+| Magnemite | 1 | 0 | 1 | 16 (blocked: the walk can't surf to the Power Plant, #527) |
+| Magneton | 1 | 0 | 1 | 18 (same trip, same block) |
+| Jigglypuff | 2 | 0 | 2 | none yet (Route 3's grass is not mapped) |
+| Dratini | 2 | 0 | 2 | 22 (Game Corner prize, gift RNG) |
+| Articuno | 1 | 0 | 1 | none yet (Seafoam Islands are not mapped) |
+| Horsea | 1 | 0 | 1 | none yet (Seafoam, surfing) |
+| Shellder | 2 | 1 | 1 | 09 |
+| Pikachu | 2 | 0 | 2 | 17 (parked) |
+| Tentacool | 1 | 0 | 1 | 19 (parked) |
+| Clefairy | 2 | 0 | 2 | 21 (not in the current order) |
+| Ekans, Growlithe, Oddish | 1, 2, 2 | 2, 2, 3 | 0 | 04, 05, 06 |
+| Psyduck, Paras, Meowth | 1 each | 1 each | 0 | 07, 11, 13 |
+| Voltorb, Drowzee | 1 each | 1 each | 0 | 14, 15 |
+| Scyther, Electabuzz | 1 each | 1 each (run records) | 0 | 10, Wild RNG's 04 |
+
 ## Known limits
 
 - `08-wake-snorlax` cannot tell that Route 12's Snorlax is already gone (no reader sees it and no

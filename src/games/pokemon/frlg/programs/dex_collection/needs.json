@@ -1,0 +1,127 @@
+{
+  "format": "gamepilot-dex-needs/1",
+  "game": "frlg",
+  "rule": "One shiny per species, plus one more for each evolution in its line that FireRed has no wild encounter of (assets/encounter_slots_firered.json): that evolution must come from a catch of this line. Lines in the user's order of 2026-11-30.",
+  "needs": [
+    {
+      "species": "magnemite",
+      "wanted": 1,
+      "why": "Magneton is wild in the Power Plant",
+      "checkpoint": "16-switch-magnemite"
+    },
+    {
+      "species": "magneton",
+      "wanted": 1,
+      "why": "wild in the Power Plant, same trip as Magnemite",
+      "checkpoint": "18-switch-magneton"
+    },
+    {
+      "species": "jigglypuff",
+      "wanted": 2,
+      "why": "Wigglytuff (Moon Stone) is not wild",
+      "checkpoint": null
+    },
+    {
+      "species": "dratini",
+      "wanted": 2,
+      "why": "Dragonite (Lv 55) is not wild; a wild Dragonair only comes from Safari Zone Super Rod, caught with Safari Balls, so a second Dratini prize is the cheaper source",
+      "checkpoint": "22-switch-dratini"
+    },
+    {
+      "species": "articuno",
+      "wanted": 1,
+      "why": "static legendary",
+      "checkpoint": null
+    },
+    {
+      "species": "horsea",
+      "wanted": 1,
+      "why": "Seadra is wild (Super Rod)",
+      "checkpoint": null
+    },
+    {
+      "species": "shellder",
+      "wanted": 2,
+      "why": "Cloyster (Water Stone) is not wild",
+      "checkpoint": "09-shiny-shellder"
+    },
+    {
+      "species": "pikachu",
+      "wanted": 2,
+      "why": "Raichu (Thunder Stone) is not wild; parked for later",
+      "checkpoint": "17-switch-pikachu"
+    },
+    {
+      "species": "tentacool",
+      "wanted": 1,
+      "why": "Tentacruel is wild; parked for later",
+      "checkpoint": "19-switch-tentacool"
+    },
+    {
+      "species": "clefairy",
+      "wanted": 2,
+      "why": "Clefable (Moon Stone) is not wild; not in the user's order",
+      "checkpoint": "21-switch-clefairy"
+    },
+    {
+      "species": "ekans",
+      "wanted": 1,
+      "why": "Arbok is wild",
+      "checkpoint": "04-shiny-ekans"
+    },
+    {
+      "species": "growlithe",
+      "wanted": 2,
+      "why": "Arcanine (Fire Stone) is not wild",
+      "checkpoint": "05-shiny-growlithe"
+    },
+    {
+      "species": "oddish",
+      "wanted": 2,
+      "why": "Gloom is wild, Vileplume (Leaf Stone) is not",
+      "checkpoint": "06-shiny-oddish"
+    },
+    {
+      "species": "psyduck",
+      "wanted": 1,
+      "why": "Golduck is wild",
+      "checkpoint": "07-shiny-psyduck"
+    },
+    {
+      "species": "paras",
+      "wanted": 1,
+      "why": "Parasect is wild",
+      "checkpoint": "11-shiny-paras"
+    },
+    {
+      "species": "meowth",
+      "wanted": 1,
+      "why": "Persian is wild",
+      "checkpoint": "13-shiny-meowth"
+    },
+    {
+      "species": "voltorb",
+      "wanted": 1,
+      "why": "Electrode is wild",
+      "checkpoint": "14-switch-voltorb"
+    },
+    {
+      "species": "drowzee",
+      "wanted": 1,
+      "why": "Hypno is wild",
+      "checkpoint": "15-switch-drowzee"
+    },
+    {
+      "species": "scyther",
+      "wanted": 1,
+      "why": "no Kanto evolution",
+      "checkpoint": "10-shiny-scyther"
+    },
+    {
+      "species": "electabuzz",
+      "wanted": 1,
+      "why": "no Kanto evolution",
+      "checkpoint": null
+    }
+  ]
+}
