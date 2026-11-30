@@ -1,12 +1,20 @@
-type press_sequence = Wild | Gift | Static_talk | Static_poke_flute
+type press_sequence =
+  | Wild
+  | Super_rod
+  | Gift
+  | Static_talk
+  | Static_poke_flute
 
-let press_sequences = [ Wild; Gift; Static_talk; Static_poke_flute ]
+let press_sequences = [ Wild; Super_rod; Gift; Static_talk; Static_poke_flute ]
 
 let press_sequence_name = function
   | Wild -> "wild"
+  | Super_rod -> "super_rod"
   | Gift -> "gift"
   | Static_talk -> "static_talk"
   | Static_poke_flute -> "static_poke_flute"
+
+let wild_press_sequence ~super_rod = if super_rod then Super_rod else Wild
 
 type entry = {
   boot_offset_ms : int;

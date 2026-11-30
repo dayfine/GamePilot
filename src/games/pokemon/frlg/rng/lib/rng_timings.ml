@@ -8,6 +8,7 @@ type frame_model = {
   sweet_scent_advances_offset : int;
   gift_advances_offset : int;
   static_advances_offset : int;
+  super_rod_advances_offset : int;
 }
 
 let switch_framerate = 59.999977
@@ -22,6 +23,7 @@ let switch =
     sweet_scent_advances_offset = -352;
     gift_advances_offset = 160;
     static_advances_offset = 160;
+    super_rod_advances_offset = 160;
   }
 
 let mgba =
@@ -32,6 +34,7 @@ let mgba =
     sweet_scent_advances_offset = -183;
     gift_advances_offset = 0;
     static_advances_offset = 0;
+    super_rod_advances_offset = 0;
   }
 
 let continue_screen_frames = 200
@@ -44,15 +47,24 @@ type fixed_durations = {
   gift : int;
   static_encounter : int;
   snorlax : int;
+  super_rod : int;
 }
 
 let fixed_durations =
-  { sweet_scent = 7400; gift = 8200; static_encounter = 5000; snorlax = 15700 }
+  {
+    sweet_scent = 7400;
+    gift = 8200;
+    static_encounter = 5000;
+    snorlax = 15700;
+    super_rod = 4200;
+  }
 
 let sweet_scent_fixed_duration_ms = fixed_durations.sweet_scent
 let gift_fixed_duration_ms = fixed_durations.gift
 let static_fixed_duration_ms = fixed_durations.static_encounter
 let snorlax_fixed_duration_ms = fixed_durations.snorlax
+let super_rod_fixed_duration_ms = fixed_durations.super_rod
+let super_rod_max_rng_wait_ms = 1000
 
 type calibrations = {
   seed_offset : int;
@@ -168,3 +180,9 @@ let snorlax m ~seed_delay_ms ~advances ~use_teachy_tv c =
   compute ~advances_offset:m.static_advances_offset
     ~fixed_duration_ms:snorlax_fixed_duration_ms ~min_wait_ms:min_press_gap_ms
     ~label:"Snorlax" m ~seed_delay_ms ~advances ~use_teachy_tv c
+
+let super_rod m ~seed_delay_ms ~advances ~use_teachy_tv c =
+  compute ~advances_offset:m.super_rod_advances_offset
+    ~fixed_duration_ms:(super_rod_fixed_duration_ms + super_rod_max_rng_wait_ms)
+    ~min_wait_ms:min_press_gap_ms ~label:"Super Rod" m ~seed_delay_ms ~advances
+    ~use_teachy_tv c

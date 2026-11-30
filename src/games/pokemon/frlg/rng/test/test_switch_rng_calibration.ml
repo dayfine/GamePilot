@@ -320,6 +320,26 @@ let test_refine_timing_and_record () =
         (C.load_console ~path ~console_id:"switch-b" ())
         (Ok (Some expected)))
 
+(* The Super Rod keeps its own in-game offset, apart from Sweet Scent's. *)
+let test_super_rod_sequence () =
+  let decoded =
+    C.of_json
+      (json
+         {|{"version": 2, "consoles": {"switch-b": {"boot_offset_ms": 764,
+            "seed_shift": 0, "ingame_offsets": {"wild": -22, "super_rod": 16},
+            "updated_at": ""}}}|})
+  in
+  let offset super_rod =
+    Result.map
+      (fun s ->
+        Option.map
+          (fun e -> C.ingame_offset e (C.wild_press_sequence ~super_rod))
+          (C.find s ~console_id:"switch-b"))
+      decoded
+  in
+  assert_eq "super_rod offset" (offset true) (Ok (Some 16));
+  assert_eq "wild offset kept apart" (offset false) (Ok (Some (-22)))
+
 let () =
   test_json_roundtrip ();
   test_encode_v2 ();
@@ -331,4 +351,5 @@ let () =
   test_to_calibrations ();
   test_file_persistence ();
   test_refine_timing_and_record ();
+  test_super_rod_sequence ();
   print_endline "OK"

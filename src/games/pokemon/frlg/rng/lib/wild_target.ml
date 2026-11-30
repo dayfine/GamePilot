@@ -14,10 +14,13 @@ let wanted ~species ~tid_xor_sid (e : Wild_encounter.result) =
   Wild_encounter.species_matches ~observed:species ~candidate:e.species
   && Pokemon_generation.shiny_type_of_pid e.pokemon.pid ~tid_xor_sid <> Normal
 
-let timed model calibrations ~table_delay_ms ~seed (state : Rng_state.t)
-    encounter =
-  Rng_timings.sweet_scent model ~seed_delay_ms:table_delay_ms
-    ~advances:state.advance ~use_teachy_tv:false calibrations
+let timed model calibrations ~super_rod ~table_delay_ms ~seed
+    (state : Rng_state.t) encounter =
+  let timing =
+    if super_rod then Rng_timings.super_rod else Rng_timings.sweet_scent
+  in
+  timing model ~seed_delay_ms:table_delay_ms ~advances:state.advance
+    ~use_teachy_tv:false calibrations
   |> Result.to_option
   |> Option.map (fun timings ->
          { seed; table_delay_ms; advance = state.advance; encounter; timings })
@@ -41,7 +44,7 @@ let first_hit model calibrations ~super_rod ~exclude_targets slots ~species
         if
           (not (excluded ~exclude_targets ~seed ~advance:state.advance))
           && wanted ~species ~tid_xor_sid e
-        then timed model calibrations ~table_delay_ms ~seed state e
+        then timed model calibrations ~super_rod ~table_delay_ms ~seed state e
         else None
       in
       if Option.is_some hit then hit else walk (Rng_state.next state)
