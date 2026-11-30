@@ -1,4 +1,4 @@
-(* Port of encounter_static_after_delay and encounter_snorlax_after_delay
+(* Port of the static encounter's and the Poke Flute Snorlax's blind presses
    (PokemonFRLG_BlindNavigation.cpp). *)
 
 module M = Menu_input
@@ -34,7 +34,7 @@ let static_presses (t : T.t) =
   ]
   @ List.init mash_count (fun _ -> mash_tap)
 
-(* encounter_snorlax_after_delay: talk to Snorlax, YES to the Poké Flute and
+(* The Poke Flute Snorlax: talk to it, YES to the Poké Flute and
    its tune, A on "woke up!" then the remaining in-game wait, and the timed A
    that starts the battle. No Start menu hold. *)
 let snorlax_presses (t : T.t) =

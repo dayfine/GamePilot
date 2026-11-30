@@ -37,8 +37,8 @@ let mgba =
 let continue_screen_frames = 200
 let recap_base_delay_ms = 1450
 
-(* Each in-game sequence's own share of the in-game wait, in ms: the C++'s
- *_FIXED_DURATION constants (PokemonFRLG_BlindNavigation.cpp). *)
+(* Each in-game sequence's own share of the in-game wait, in ms, as
+   PokemonFRLG_BlindNavigation.cpp fixes them. *)
 type fixed_durations = {
   sweet_scent : int;
   gift : int;
