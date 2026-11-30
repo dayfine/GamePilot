@@ -1,0 +1,15 @@
+{
+  "jsonrpc": "2.0",
+  "id": 65,
+  "method": "submit",
+  "params": {
+    "batch_id": "map_view",
+    "commands": [
+      {
+        "press": ["RStick"],
+        "hold_ms": 160,
+        "cooldown_ms": 840
+      }
+    ]
+  }
+}
