@@ -275,3 +275,10 @@
  (libraries ounit2 matchers gamepilot.frlg_readers gamepilot.frlg_actions)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_bag_item_names)
+ (modules test_bag_item_names)
+ (libraries ounit2 matchers gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_deriving.show)))
