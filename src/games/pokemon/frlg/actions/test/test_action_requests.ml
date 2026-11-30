@@ -99,6 +99,15 @@ let decoding =
     case "party_swap missing its slot"
       (decode "party_swap" {|{"species": "farfetchd"}|})
       "bad_args: party_swap: target_slot is missing.";
+    case "mart_sell"
+      (decode "mart_sell" {|{"item": "rare-candy", "quantity": 47, "keep": 37}|})
+      "sell up to 47 rare-candy, keep 37";
+    case "mart_sell keeps none by default"
+      (decode "mart_sell" {|{"item": "nugget", "quantity": 5}|})
+      "sell up to 5 nugget, keep 0";
+    case "mart_sell over 99"
+      (decode "mart_sell" {|{"item": "rare-candy", "quantity": 120}|})
+      "bad_args: mart_sell: quantity is 120, not 1..99";
     case "buy_coins" (decode "buy_coins" {|{"coins": 200}|}) "buy 200 coins";
     case "buy_coins not a multiple of 50"
       (decode "buy_coins" {|{"coins": 120}|})

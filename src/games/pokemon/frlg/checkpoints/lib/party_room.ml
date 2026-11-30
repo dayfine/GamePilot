@@ -58,7 +58,7 @@ let of_request : A.Action_requests.t -> event_effect = function
       { no_effect with eff_joined = A.Pc_withdraw_steps.named picks }
   | Cut_tree _ -> { no_effect with eff_moves = [ "cut" ] }
   | Surf -> { no_effect with eff_moves = [ "surf" ] }
-  | Mart _
+  | Mart _ | Mart_sell _
   | Use_item { on = None; _ }
   | Party_swap (Slots _)
   | Buy_coins _ | Spin_for_encounter _ | Pick_up_item _ | Read_caught _

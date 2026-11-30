@@ -105,7 +105,8 @@
         "town": "town",
         "shore": "place",
         "location": "string",
-        "species": "string"
+        "species": "string",
+        "land": "string"
       },
       "events": [
         {
@@ -154,6 +155,14 @@
           "action": "save_game",
           "args": {},
           "why": "Keep the shiny {species}."
+        },
+        {
+          "id": "step_off",
+          "kind": "game_action",
+          "action": "surf_off",
+          "args": {"direction": "{land}"},
+          "declared_after": {"place": "{shore}"},
+          "why": "Step off the water back onto {shore}, where the walk to the Center starts."
         },
         {
           "id": "to_pc",

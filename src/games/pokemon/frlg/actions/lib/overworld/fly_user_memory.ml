@@ -36,10 +36,12 @@ let keeping_actions =
     "ferry";
     "lift_floor";
     "mart";
+    "mart_sell";
     "buy_coins";
     "cut_tree";
     "surf";
     "surf_legs";
+    "surf_off";
     "pick_up_item";
     "read_caught";
     "register_item";

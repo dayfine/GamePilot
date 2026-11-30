@@ -164,13 +164,14 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/07-shiny-psyduck.plan.json
-frlg 07-shiny-psyduck from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 07-shiny-psyduck from anywhere outdoors: 7 game_action, 4 route, 1 heal
 psyduck.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south
 psyduck.to_shore: [run] route to ViridianCity (17, 27) west
 psyduck.surf: [surf] game_action {}
 psyduck.save_before: [save_game] game_action {}
 psyduck.catch: [wild_rng] game_action {"method":"surf","species":"psyduck","location":"viridian_city"}
 psyduck.save_catch: [save_game] game_action {}
+psyduck.step_off: [surf_off] game_action {"direction":"east"} => ViridianCity (17, 27) west
 psyduck.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
 psyduck.deposit: [pc_deposit] game_action {"species":["psyduck"]}
 psyduck.to_nurse: [run] route to ViridianCity_PokemonCenter_1F (7, 4) north
@@ -352,13 +353,14 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/19-switch-tentacool.plan.json
-frlg 19-switch-tentacool from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 19-switch-tentacool from anywhere outdoors: 7 game_action, 4 route, 1 heal
 tentacool.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
 tentacool.to_shore: [run] route to VermilionCity (15, 11) south
 tentacool.surf: [surf] game_action {}
 tentacool.save_before: [save_game] game_action {}
 tentacool.catch: [wild_rng] game_action {"method":"surf","species":"tentacool","location":"vermilion_city"}
 tentacool.save_catch: [save_game] game_action {}
+tentacool.step_off: [surf_off] game_action {"direction":"north"} => VermilionCity (15, 11) south
 tentacool.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
 tentacool.deposit: [pc_deposit] game_action {"species":["tentacool"]}
 tentacool.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
@@ -418,6 +420,20 @@ jigglypuff.deposit: [pc_deposit] game_action {"species":["jigglypuff"]}
 jigglypuff.to_nurse: [run] route to Route4_PokemonCenter_1F (7, 4) north
 jigglypuff.heal: heal
 jigglypuff.outside: [run] route to Route4 (12, 6) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/24-sell-rare-candies.plan.json
+frlg 24-sell-rare-candies from anywhere outdoors: 4 game_action, 4 route
+fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
+to_clerk: [run] route to CeladonCity_DepartmentStore_1F (6, 2) north
+to_clerk.lift: [lift_floor] game_action {"from":"1F","to":"4F"} => CeladonCity_DepartmentStore_4F (6, 2) south
+to_clerk.walk: [run] route to CeladonCity_DepartmentStore_4F (3, 11) south
+sell: [mart_sell] game_action {"item":"rare-candy","quantity":47,"keep":20}
+outside: [run] route to CeladonCity_DepartmentStore_4F (6, 2) north
+outside.lift: [lift_floor] game_action {"from":"4F","to":"1F"} => CeladonCity_DepartmentStore_1F (6, 2) south
+outside.walk: [run] route to CeladonCity (48, 12) south
 retries 0
 postconditions:
 none

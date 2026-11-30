@@ -23,6 +23,7 @@
   test_actions
   test_checkpoint_game
   test_action_requests
+  test_mart_sell
   test_menu_actions
   test_grind
   test_member_level
@@ -65,6 +66,7 @@
   test_actions
   test_checkpoint_game
   test_action_requests
+  test_mart_sell
   test_menu_actions
   test_grind
   test_member_level
@@ -192,3 +194,15 @@
   gamepilot.frlg_overworld
   gamepilot.frlg_actions
   frlg_overworld_fixtures))
+
+(test
+ (name test_surf_off)
+ (modules test_surf_off)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.grid_geometry
+  gamepilot.json_field
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions))
