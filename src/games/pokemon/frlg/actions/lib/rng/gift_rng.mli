@@ -4,7 +4,13 @@
     Reuses {!Frlg_rng.Gift_target} for shiny target search,
     {!Frlg_rng.Switch_rng_calibration} for Switch console offsets,
     {!Wild_rng_steps.title_presses} for the reset/title/continue sequence, and
-    {!Wild_rng_steps.shiny_at} to confirm the shiny star in party slot 6. *)
+    {!Wild_rng_steps.shiny_at} to confirm the shiny star in party slot 6.
+
+    The prize claim's blind presses are ported from the fork's
+    Programs/RngManipulation/PokemonFRLG_BlindNavigation.cpp (its Game Corner
+    collection). GamePilot's own: the lead for the save's recap before the talk,
+    taken from the claim's wait, and the 2 s that wait keeps
+    ({!Frlg_rng.Rng_timings.gift_min_wait_ms}). *)
 
 type plan = {
   species : string;  (** The prize species to claim shiny, e.g. ["scyther"]. *)
