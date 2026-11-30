@@ -81,7 +81,9 @@ val decode :
     - [pc_withdraw]: optional ["species"]: the first Pokémon (of that species,
       when given) in the box the PC opens on moved into the party, facing a
       Pokémon Center's PC ({!Pc_withdraw}); a list of species withdraws one of
-      each in the one PC session ({!Pc_withdraw.withdraw_all}).
+      each in the one PC session ({!Pc_withdraw.withdraw_all}). Optional
+      ["holding"]: ["nothing"] (the default: one holding an item is passed) or
+      ["anything"] (one holding an item is taken too, for an evolution).
     - [pick_up_item]: ["item"], the item the player faces (a hidden item, an
       item ball): a talk, as the plan's [talk] event, that names what it gains
       so a pre-flight counts it ({!Frlg_checkpoints.Plan_needs}).

@@ -242,3 +242,24 @@
   frlg_overworld_fixtures)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_battle_catch_end)
+ (modules test_battle_catch_end)
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries ounit2 matchers gamepilot.pokemon_catch gamepilot.frlg_actions))
+
+(test
+ (name test_pc_withdraw_holding)
+ (modules test_pc_withdraw_holding)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.json_field
+  gamepilot.pokemon_engine
+  gamepilot.frlg_readers
+  gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_deriving.show)))
