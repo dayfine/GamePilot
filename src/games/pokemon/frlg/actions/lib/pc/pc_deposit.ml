@@ -81,8 +81,9 @@ let button_cooldown_ms = 640
 let dpad_cooldown_ms = 320
 let wait_ms = 500
 
-(* L or R on a box screen: the fork's box change (BoxOrganization.cpp,
-   [move_cursor_to]: 80 ms, then 600 ms for the box to scroll). *)
+(* L or R on a box screen: the fork's box change (PokemonFRLG_BoxOrganization.cpp:
+   each box over is one press held 80 ms, then 600 ms for the box to
+   scroll). *)
 let box_turn_hold_ms = 80
 let box_turn_cooldown_ms = 600
 

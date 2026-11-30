@@ -24,9 +24,10 @@
     at the walk's last slot, and that box walked backward from there, so the
     hand needs no presses to come back), then the one after it (R twice, from
     the box before's first slot, and walked forward). L and R are the fork's box
-    change (PokemonFRLG_BoxOrganization.cpp, [move_cursor_to]: the hand keeps
-    its slot across boxes); searching the neighbours is new. Box names are not
-    read: a failure names the boxes by where they sit.
+    change (PokemonFRLG_BoxOrganization.cpp, which moves the hand to another box
+    by pressing R or L once per box and counts on the hand keeping its slot);
+    searching the neighbours is new. Box names are not read: a failure names the
+    boxes by where they sit.
 
     Which Pokémon: the first the hand finds holding nothing, of any species
     ({!start}) or of the one asked for ({!start_for_species}); for several
