@@ -169,10 +169,14 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 
 `needs.json`, next to the plans, says how many shinies of each species the program wants: one per
 species, plus one for each evolution in its line that FireRed has no wild encounter of (that one
-has to come from this line), with the reason and the checkpoint that catches it. An evolution that
-is wild only out of reach counts the same: Dragonair only from the Safari Zone's Super Rod, Persian
-only on the Sevii Islands, Seadra only by Super Rod off Cinnabar or the Sevii Islands. "Have" below is console B's save on 2026-11-30, counted from local dex
-progress (`dex_progress.json`) and run records.
+has to come from this line), with the reason and the checkpoint that catches it.
+
+An evolution wild only out of reach counts the same: Dragonair only from the Safari Zone's Super
+Rod, Persian only on the Sevii Islands, Seadra only by Super Rod off Cinnabar or the Sevii Islands.
+A static encounter counts as a source (Electrode in the Power Plant, Hypno in the story).
+
+"Have" below is console B's save on 2026-11-30, counted from local dex progress
+(`dex_progress.json`) and run records.
 
 `--options target=everything` (the default) reads this file and skips a species already caught as
 many times as it wants; a species the file doesn't list wants one.
