@@ -3,5 +3,5 @@
 val game : Descriptor.game
 (** The Scarlet and Violet game family. *)
 
-val autostory : Descriptor.t
-(** The opening story checkpoint on the native Switch viewport. *)
+val all : Descriptor.t list
+(** Every registered Scarlet and Violet program, in registry order. *)

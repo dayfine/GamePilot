@@ -24,3 +24,5 @@ let autostory =
     rules = Sv_story;
     options = [];
   }
+
+let all = [ autostory ]
