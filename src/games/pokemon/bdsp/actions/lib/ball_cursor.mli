@@ -1,17 +1,25 @@
 (** Turning the battle's X-button ball carousel to a ball by reading it
     ({!Bdsp_readers.Ball_carousel}), never by counting presses alone.
 
-    GamePilot's own module (not in the fork, whose BDSP throws count presses).
-    The carousel shows one ball of the Bag at a time and wraps at its ends
-    (console A, 2026-11-30: ten Rights from the Poké Ball came back to it), and
-    it opens on the ball last thrown. The carousel is read first: when it shows
-    the ball wanted, nothing is pressed. Else the given guess is pressed (the
-    [ball_row] or [fallback_ball_steps] option, negative Left), and from there
-    one press at a time the same way, reading after each, until the wanted ball
-    shows. A ball read a second time after the guess means a full lap without
-    the wanted one: the ball is not in the Bag, and nothing is thrown. A ball
-    with no template (the Master Ball) reads as unknown, so it is never taken
-    for the wanted one. *)
+    After the fork's [move_to_ball] in
+    PokemonBDSP/Programs/PokemonBDSP_BasicCatcher.cpp, which reads, presses,
+    reads (with PokemonBDSP_BattleBallReader.cpp): a fast pass Right (240 ms a
+    press, up to 50) then a slow pass Left (1 s a press, up to 5) for an
+    overshoot, giving up when the first ball has been read three more times, and
+    it reads the count, a count of 0 counted as unreadable. Here instead: the
+    counted guess ([ball_row]) pressed first, either way, then single presses
+    the same way, each read once settled; the search ends after one lap, when
+    any ball is read a second time; the count is not read (a ball the Bag has
+    none of is not shown). The carousel shows one ball of the Bag at a time and
+    wraps at its ends (console A, 2026-11-30: ten Rights from the Poké Ball came
+    back to it), and it opens on the ball last thrown. The carousel is read
+    first: when it shows the ball wanted, nothing is pressed. Else the given
+    guess is pressed (the [ball_row] or [fallback_ball_steps] option, negative
+    Left), and from there one press at a time the same way, reading after each,
+    until the wanted ball shows. A ball read a second time after the guess means
+    a full lap without the wanted one: the ball is not in the Bag, and nothing
+    is thrown. A ball with no template (the Master Ball) reads as unknown, so it
+    is never taken for the wanted one. *)
 
 (** A press on the carousel. *)
 type direction =
@@ -69,7 +77,8 @@ val turn_to :
     ball ({!select} from its {!guess}, by [nav] presses of Left or Right, one at
     a time once past the guess, read with {!live_game_steps}), the balls'
     [icons] as for {!templates}; an error when the ball has no template (before
-    X) or is not found. *)
+    X) or is not found, the carousel's probes then logged
+    ({!Bdsp_readers.Ball_carousel.describe}). *)
 
 val live_game_steps :
   press:(direction -> unit) -> log:(string -> unit) -> string list -> game_steps

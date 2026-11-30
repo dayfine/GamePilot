@@ -101,13 +101,23 @@ let guess ~last_ball ~first ~switch name =
 
 let button = function Left -> Wire.Left | Right -> Wire.Right
 
+(* The carousel's probes on the next frame, for a reader of the log. *)
+let log_scores ~log names =
+  match Effects.await ~timeout_ms:carousel_timeout_ms (fun _ -> true) with
+  | Effects.Holds m -> log ("BDSP: ball carousel: " ^ BC.describe m names)
+  | Effects.Timeout -> ()
+
 let turn_to ~picture ~log ~icons ~tap ~settle_ms ~nav ~last_ball ~first ~switch
     name =
   Result.bind (templates icons ~wanted:name) (fun icons ->
       tap Wire.X;
       Switch.Switch_presses.wait settle_ms;
-      let press dir = nav (button dir) 1 in
-      let steps = live_game_steps ~press ~log (List.map fst icons) in
+      let press dir = nav (button dir) 1 and names = List.map fst icons in
+      let steps = live_game_steps ~press ~log names in
       let guess = guess ~last_ball ~first ~switch name in
       Effects.with_probes (BC.probes ~picture ~icons) (fun () ->
-          select steps ~name ~guess))
+          Result.map_error
+            (fun e ->
+              log_scores ~log names;
+              e)
+            (select steps ~name ~guess)))

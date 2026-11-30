@@ -1,10 +1,19 @@
 (** Reader: which Poké Ball the battle's X-button ball carousel shows.
 
-    GamePilot's own reader (not in the fork, which throws in BDSP by counted
-    presses). Measured on console A's 1920x1080 captures of 2026-11-30 (a Latios
-    battle, the game in Traditional Chinese): the carousel shows one ball at a
-    time in a white name box with a blue-grey count box at its right, the ball's
-    icon at (1192, 711), 46x46.
+    Ported in purpose, not in method, from the fork's
+    PokemonBDSP/Inference/Battles/PokemonBDSP_BattleBallReader.cpp, which
+    matches the icon box against the SwSh Poké Ball sprite sheet
+    (PokemonBDSP_PokeballSpriteMatcher.cpp: cropped to the sprite, scaled),
+    reads the name by OCR in the game's language to settle ties, and the count
+    by OCR. Here instead: our own 32x32 templates cut from BDSP captures (the
+    SwSh sprites score about 0.12 on every BDSP icon, theirs and the others
+    alike, with this probe, so none of them, Master and Timer included, can
+    stand in for a capture), no OCR of the name (the icons alone tell the ten
+    balls apart), no read of the count, and two colour strips to tell the
+    carousel is up. Measured on console A's 1920x1080 captures of 2026-11-30 (a
+    Latios battle, the game in Traditional Chinese): the carousel shows one ball
+    at a time in a white name box with a blue-grey count box at its right, the
+    ball's icon at (1192, 711), 46x46.
 
     - The carousel is up when the name box's white strip left of the icon (1180,
       706, 8, 56) and the count box's strip left of its number (1680, 706, 20,
