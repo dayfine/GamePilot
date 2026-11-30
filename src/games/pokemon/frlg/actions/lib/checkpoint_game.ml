@@ -86,8 +86,8 @@ let adopting t (name, (handler : Pokemon_engine.Game.game_action)) =
   in
   (name, adopted)
 
-(* A save that passed puts the field move users in the save (the fork's
-   SavedFieldMoveUsers::save() at each save). *)
+(* A save that passed puts the field move users in the save, as the fork's
+   AutoStory keeps them at each save. *)
 let saving t outcome =
   if Result.is_ok outcome then Party_field_moves.saved t.config.field_moves;
   outcome

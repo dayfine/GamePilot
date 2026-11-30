@@ -11,8 +11,8 @@ let tap button = M.press ~cooldown_ms:tap_after_ms button
 let wait ms =
   ignore (Effects.submit [ Wire.Wait { wait_ms = ms } ] : Wire.batch_done)
 
-(* The fork's wait_drawn(): the screen awaited, then 500 ms to finish
-   drawing. *)
+(* The screen awaited, then 500 ms to finish drawing, as the fork's party
+   steps wait. *)
 let drawn_ms = 500
 
 let wait_drawn ~timeout_ms holds =
@@ -37,7 +37,7 @@ let open_party ~log cursor () =
       log (Printf.sprintf "Party: %s (%s)." cause.detail cause.code);
       None
   | Ok () ->
-      (* The cursor on the lead, as the fork's read_party_summary() does. *)
+      (* The cursor on the lead, as the fork's party reads do. *)
       tap Wire.Left;
       let members =
         Option.fold ~none:0 ~some:Party_menu.members (Effects.read ())

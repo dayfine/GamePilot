@@ -12,8 +12,8 @@ type context = {
       (** The program's run options, for the actions that read them. *)
   field_moves : Party_field_moves.t;
       (** Who uses each field move: forgotten by a deposit or a withdrawal,
-          which change the party's order (the fork's [PartyCache::invalidate()]
-          after a storage step, PokemonFRLG_AutoStoryEvents.cpp). *)
+          which change the party's order, as the fork's AutoStory forgets them
+          after a storage step (PokemonFRLG_AutoStoryEvents.cpp). *)
 }
 
 val perform :

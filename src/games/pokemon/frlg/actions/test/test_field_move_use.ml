@@ -1,5 +1,5 @@
 (* A field move used from the first member's menu that lists it (the fork's
-   PokemonFRLG_AutoStoryPartyRoster_Tests.cpp, its use_field_move cases), on
+   PokemonFRLG_AutoStoryPartyRoster_Tests.cpp, its field move cases), on
    a fake party, and a Fly action's args. *)
 
 open Frlg_actions

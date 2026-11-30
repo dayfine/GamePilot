@@ -5,7 +5,7 @@ type user = {
   menu_row : int;  (** FLY's row on its menu, from 1 (SUMMARY is 1). *)
 }
 (** The Fly user a plan names: the fork's Fly with a slot and a row
-    ([open_fly_map()], PokemonFRLG_AutoStoryFieldMoves.cpp). *)
+    (PokemonFRLG_AutoStoryFieldMoves.cpp). *)
 
 type request = {
   town : Fly_towns.town;

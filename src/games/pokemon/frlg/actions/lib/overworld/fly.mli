@@ -38,12 +38,11 @@ val fly_any_user :
   Fly_towns.town ->
   (unit, Pokemon_engine.Failure.cause) result
 (** Fly to the town with the first member whose party menu lists FLY, the
-    recorded Fly user first ({!Field_move_use}): the fork's
-    [run_field_move_step()] for a Fly that names its user's species
-    (PokemonFRLG_AutoStoryFieldMoves.cpp), with FLY's row read off the menu.
-    Where we differ: a GamePilot Fly plan names no species, so the user is
-    recorded with none. Fails as {!fly}'s from the fly map on, and as
-    [fly_no_member] (repeats) when no member's menu lists FLY and
+    recorded Fly user first ({!Field_move_use}): as the fork's Fly that names
+    its user's species (PokemonFRLG_AutoStoryFieldMoves.cpp), with FLY's row
+    read off the menu. Where we differ: a GamePilot Fly plan names no species,
+    so the user is recorded with none. Fails as {!fly}'s from the fly map on,
+    and as [fly_no_member] (repeats) when no member's menu lists FLY and
     [fly_menu_unread] when none read does but one was not read. *)
 
 val takeoff_timeout_ms : int
