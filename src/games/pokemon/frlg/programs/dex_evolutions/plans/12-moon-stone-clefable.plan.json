@@ -33,7 +33,7 @@
           }
         },
         "skip_if": [
-          "pokedex_seen:clefable"
+          "pokedex_caught:clefable"
         ],
         "why": "Below the Center's PC, whose boxes hold the shinies."
       },
@@ -45,7 +45,7 @@
           "species": "clefairy"
         },
         "skip_if": [
-          "pokedex_seen:clefable"
+          "pokedex_caught:clefable"
         ],
         "why": "One of the two shiny Clefairy from Dex Collection's 23-switch-clefairy, into the free slot; the other stays a Clefairy."
       },
@@ -59,7 +59,7 @@
           "expect_species": "clefable"
         },
         "skip_if": [
-          "pokedex_seen:clefable"
+          "pokedex_caught:clefable"
         ],
         "why": "A Moon Stone: none is sold, so the bag must hold one besides the one 05 used."
       },
@@ -73,7 +73,7 @@
           ]
         },
         "skip_if": [
-          "pokedex_seen:clefable"
+          "pokedex_caught:clefable"
         ],
         "why": "Back to the box, the slot free again."
       },

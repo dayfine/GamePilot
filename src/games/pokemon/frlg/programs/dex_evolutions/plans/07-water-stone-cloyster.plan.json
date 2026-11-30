@@ -33,7 +33,7 @@
           }
         },
         "skip_if": [
-          "pokedex_seen:cloyster"
+          "pokedex_caught:cloyster"
         ],
         "why": "Below the Center's PC, whose boxes hold the shinies."
       },
@@ -46,7 +46,7 @@
           "holding": "anything"
         },
         "skip_if": [
-          "pokedex_seen:cloyster"
+          "pokedex_caught:cloyster"
         ],
         "why": "One of the two shiny Shellder from Dex Collection's 09-shiny-shellder, into the free slot, holding an item or not (a wild Shellder can hold a Pearl, which does not stop a stone); the other stays a Shellder."
       },
@@ -60,7 +60,7 @@
           "expect_species": "cloyster"
         },
         "skip_if": [
-          "pokedex_seen:cloyster"
+          "pokedex_caught:cloyster"
         ],
         "why": "The Water Stone from 01-evolution-stones."
       },
@@ -74,7 +74,7 @@
           ]
         },
         "skip_if": [
-          "pokedex_seen:cloyster"
+          "pokedex_caught:cloyster"
         ],
         "why": "Back to the box, the slot free again."
       },

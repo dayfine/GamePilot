@@ -33,7 +33,7 @@
           }
         },
         "skip_if": [
-          "pokedex_seen:raichu",
+          "pokedex_caught:raichu",
           "bag_has_item:thunder-stone:1"
         ],
         "why": "The 4F clerk sells evolution stones."
@@ -52,7 +52,7 @@
           ]
         },
         "skip_if": [
-          "pokedex_seen:raichu",
+          "pokedex_caught:raichu",
           "bag_has_item:thunder-stone:1"
         ],
         "why": "Thunder Stone: Pikachu to Raichu. $2,100."
@@ -67,7 +67,7 @@
           }
         },
         "skip_if": [
-          "pokedex_seen:raichu"
+          "pokedex_caught:raichu"
         ],
         "why": "Below the Center's PC, whose boxes hold the shinies."
       },
@@ -79,7 +79,7 @@
           "species": "pikachu"
         },
         "skip_if": [
-          "pokedex_seen:raichu"
+          "pokedex_caught:raichu"
         ],
         "why": "One of the two shiny Pikachu from Dex Collection's 17-switch-pikachu, into the free slot; the other stays a Pikachu."
       },
@@ -93,7 +93,7 @@
           "expect_species": "raichu"
         },
         "skip_if": [
-          "pokedex_seen:raichu"
+          "pokedex_caught:raichu"
         ],
         "why": "The Thunder Stone just bought."
       },
@@ -107,7 +107,7 @@
           ]
         },
         "skip_if": [
-          "pokedex_seen:raichu"
+          "pokedex_caught:raichu"
         ],
         "why": "Back to the box, the slot free again."
       },

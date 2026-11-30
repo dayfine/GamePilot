@@ -10,6 +10,9 @@
       is not seen. For a step that stands in for the ones a [pokedex_seen] skips
       (ACE setup 01 withdraws a Pokémon from the PC when Magikarp is seen and
       the purchase is skipped).
+    - [pokedex_caught:<species>]: the same read: the species is caught (the Poké
+      Ball on its row). For steps that are there to own a species (an evolution
+      for the dex: a species seen in a trainer's party is not owned).
     - [party_slot_holds_mail:<slot>]: party slot [<slot>] (1..6) already shows
       the Mail mark on the party screen ({!Mail_glitch_use.read_marks}). For
       steps that give filler Mail to party slots.
@@ -40,6 +43,9 @@ val pokedex_seen : string
 val pokedex_not_seen : string
 (** ["pokedex_not_seen"]. *)
 
+val pokedex_caught : string
+(** ["pokedex_caught"]. *)
+
 val party_slot_holds_mail : string
 (** ["party_slot_holds_mail"]. *)
 
@@ -67,12 +73,12 @@ val check_on_map :
     map cannot hold never and let the Fly run silently. *)
 
 val reads_pokedex : string -> bool
-(** The condition is a [pokedex_seen] or [pokedex_not_seen] one: the run loads
-    the species' names to check it. *)
+(** The condition is a [pokedex_seen], [pokedex_not_seen] or [pokedex_caught]
+    one: the run loads the species' names to check it. *)
 
 val reads_species : string -> bool
-(** The condition names a species ([pokedex_seen], [pokedex_not_seen] or
-    [party_has_species]): the run loads the species' names to check it. *)
+(** The condition names a species (a Pokédex one or [party_has_species]): the
+    run loads the species' names to check it. *)
 
 val check_syntax : string -> (unit, string) result
 (** Checks condition syntax ([party_slot_holds_mail:<slot>] in 1..6,
@@ -81,19 +87,22 @@ val check_syntax : string -> (unit, string) result
     condition name passes. *)
 
 val check : Frlg_text.Species_names.t -> string -> (unit, string) result
-(** Checks {!check_syntax}, that any [pokedex_seen] or [pokedex_not_seen]
-    condition names a Kanto species by its slug, and that any
-    [party_has_species] condition names a FireRed species by its slug; any other
-    name passes. *)
+(** Checks {!check_syntax}, that any Pokédex condition names a Kanto species by
+    its slug, and that any [party_has_species] condition names a FireRed species
+    by its slug; any other name passes. *)
+
+(** The entry a Pokédex condition holds for. *)
+type pokedex_want =
+  | Seen  (** [pokedex_seen]: seen or caught *)
+  | Not_seen  (** [pokedex_not_seen] *)
+  | Caught  (** [pokedex_caught] *)
 
 val answer :
-  seen:bool ->
+  want:pokedex_want ->
   (Pokedex_entry.entry, Pokemon_engine.Failure.cause) result ->
   string * bool
-(** What the log says of the Pokédex's entry, and whether the condition holds:
-    with [~seen:true] ([pokedex_seen]) when the entry is seen or caught, with
-    [~seen:false] ([pokedex_not_seen]) when it is not seen; neither when the
-    entry did not read. *)
+(** What the log says of the Pokédex's entry, and whether the condition holds
+    for it ([want]); never when the entry did not read. *)
 
 val mail_answer :
   slot:int ->

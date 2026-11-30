@@ -100,7 +100,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_evolutions --from 01-evolution-ston
 | 11-thunder-stone-raichu | From anywhere outdoors: a Thunder Stone at the Celadon Dept. Store 4F, then one of the two boxed shiny Pikachu evolved into Raichu with it at Celadon's PC, and stored again |
 | 12-moon-stone-clefable | From anywhere outdoors: one of the two boxed shiny Clefairy evolved into Clefable with a Moon Stone at Celadon's PC, and stored again |
 
-<!-- plans: ec237d9078d9 -->
+<!-- plans: 5087c57c6a94 -->
 <!-- /generated -->
 
 ## When it stops
@@ -137,10 +137,10 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_evolutions --from 01-evolution-ston
   one, and the leveling then fails before any candy (`no_member_keeping`).
 - Each Oddish is leveled by slot 6, the slot a withdraw fills in a party of five: the party's own
   Oddish would match by species first. With fewer members the withdrawn one is elsewhere.
-- `03`'s evolutions have no `skip_if`: no condition reads the box or the Pokédex's owned entries,
-  so a rerun of `03-evolve-exclusives` evolves the next shinies of each species the box holds.
-  `05` to `12` skip once their evolution is seen (`pokedex_seen`, which also counts one only seen in a
-  trainer's battle: then evolve by hand).
+- Each evolution skips once the Pokédex has it caught (`pokedex_caught`, the Poké Ball on its
+  row): one only seen in a trainer's battle still runs. In `03`, Arbok, Arcanine and Vileplume each
+  skip their own line (both Oddish go with Vileplume), so a rerun after only some of them were
+  caught fails on the stone it did not use: evolve the rest by hand.
 - Tested on the Switch on one save (2026-11-29), with the evolutions before the catcher: this
   order is not yet run there.
 

@@ -34,7 +34,7 @@
         },
         "why": "Below the Center's PC, whose boxes hold the shinies.",
         "skip_if": [
-          "pokedex_seen:dragonite"
+          "pokedex_caught:dragonite"
         ]
       },
       {
@@ -47,7 +47,7 @@
         },
         "skip_if": [
           "bag_has_item:rare-candy:37",
-          "pokedex_seen:dragonite"
+          "pokedex_caught:dragonite"
         ],
         "why": "37 Rare Candies from the PC's item storage, unless the bag holds them."
       },
@@ -59,7 +59,7 @@
           "species": "dratini"
         },
         "skip_if": [
-          "pokedex_seen:dragonite"
+          "pokedex_caught:dragonite"
         ],
         "why": "Another shiny Dratini, into the free slot (slot 6); the third stays a Dratini."
       },
@@ -74,7 +74,7 @@
           "expect_species": "dragonair"
         },
         "skip_if": [
-          "pokedex_seen:dragonite"
+          "pokedex_caught:dragonite"
         ],
         "why": "To Lv 30 first, an evolution on the way. By slot, the one the withdraw fills."
       },
@@ -89,7 +89,7 @@
           "expect_species": "dragonite"
         },
         "skip_if": [
-          "pokedex_seen:dragonite"
+          "pokedex_caught:dragonite"
         ],
         "why": "Dragonair evolves at Lv 55: 25 more candies, 37 in all from Lv 18. By slot, as before."
       },
@@ -103,7 +103,7 @@
           ]
         },
         "skip_if": [
-          "pokedex_seen:dragonite"
+          "pokedex_caught:dragonite"
         ],
         "why": "Back to the box, the slot free again."
       },
