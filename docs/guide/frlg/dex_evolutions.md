@@ -7,7 +7,9 @@ Lv 50 at the party's lead, then evolves the boxed shiny Ekans, Oddish and Growli
 PC, one at a time in the slot the old Parasect left, into Arbok, Gloom, Vileplume and Arcanine.
 
 Then it takes 60 Rare Candies from the PC's item storage for the catches and evolutions to come,
-unless the bag holds 60 already. Last, `05-moon-stone-wigglytuff` evolves one of the two boxed
+unless the bag holds 60 already.
+
+Last, `05-moon-stone-wigglytuff` evolves one of the two boxed
 shiny Jigglypuff ([Dex Collection](dex_collection.md)'s `24-switch-jigglypuff`) into Wigglytuff
 with a Moon Stone (Wigglytuff is not wild in FireRed), from outside Celadon's Center where `04`
 ends, in one free party slot. Once the Pokédex has Wigglytuff it does nothing, so a rerun keeps
