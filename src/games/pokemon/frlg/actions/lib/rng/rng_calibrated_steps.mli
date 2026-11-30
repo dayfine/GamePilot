@@ -73,6 +73,9 @@ type spec = {
   cal_ball_row : int;
       (** 0-based Poké Balls pocket row thrown on visual miss calibration. *)
   capture : Capture_plan.t;  (** Capture target, ball, and ball budget. *)
+  calibration_policy : Pokemon_catch.Catch_state.policy;
+      (** How a visual miss is caught for its Summary: throw-only, or Spore
+          first where the party has a Spore user. *)
   catch_mode : Wild_rng_plan.catch_mode;  (** Catch strategy. *)
   visual_shiny_check : bool;  (** Whether battle-intro shiny detection runs. *)
   initial_boot_offset_ms : int;  (** Starting boot timing offset in ms. *)

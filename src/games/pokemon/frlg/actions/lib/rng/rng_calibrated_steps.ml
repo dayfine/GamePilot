@@ -110,6 +110,7 @@ type spec = {
   total_attempts : int;
   cal_ball_row : int;
   capture : Capture_plan.t;
+  calibration_policy : Pokemon_catch.Catch_state.policy;
   catch_mode : P.catch_mode;
   visual_shiny_check : bool;
   initial_boot_offset_ms : int;
@@ -187,10 +188,11 @@ let calibrated_shiny_at ~log st slot =
       |> Option.iter (apply_rolling_update ~log st tgt);
       false
 
-(* Fast throw-only catch on a visual Not_shiny miss (throws cal_ball_row in the
-   Poké Balls pocket on Turn 1), then reads Summary to calibrate the next try. *)
+(* A catch on a visual Not_shiny miss with the spec's calibration policy (its
+   balls cal_ball_row in the Poké Balls pocket), then the Summary read to
+   calibrate the next try. *)
 let fast_calibration_on_miss ~log st ~shiny_at ~party =
-  log (st.label () ^ ": visual miss — fast throw-only catch for calibration.");
+  log (st.label () ^ ": visual miss — catching it for calibration.");
   let bag =
     { Battle_catch_steps.ball_row = st.spec.cal_ball_row; heal_row = 0 }
   in
@@ -198,8 +200,7 @@ let fast_calibration_on_miss ~log st ~shiny_at ~party =
     Battle_catch_steps.make ~log { P.default_catch_config with bag }
   in
   match
-    Pokemon_catch.Catch_runner.run ~log steps
-      (P.throw_only_policy st.spec.capture)
+    Pokemon_catch.Catch_runner.run ~log steps st.spec.calibration_policy
   with
   | Pokemon_catch.Catch_runner.Caught _ ->
       if Capture_steps.finish_catch ~log Party then

@@ -223,6 +223,11 @@ let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence ~label
       report_wild_miss ~log ~label plan ~target ~is_switch ?persistence
         ~encounter ~species correction miss.observation
 
+(* A wild miss is caught Spore first, so the hook neither shrugs off the balls
+   nor hits the Spore user and catches Effect Spore's poison (a PSN Gyarados on
+   B); an awake one broke 5 balls (2026-11-29-10-shiny-shellder-testing-3). *)
+let calibration_max_balls = 10
+
 let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
     (plan : P.t) (tgt : WT.t) : Wild_rng.game_steps =
   let is_switch = plan.frame_model = "switch" in
@@ -237,6 +242,9 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       total_attempts = plan.capture.max_encounters;
       cal_ball_row = plan.cal_ball_row;
       capture = plan.capture;
+      calibration_policy =
+        Battle_catch_steps.spore_ball_policy ~ball_name:plan.capture.ball
+          ~max_balls:calibration_max_balls ();
       catch_mode = plan.catch_mode;
       visual_shiny_check = plan.visual_shiny_check;
       initial_boot_offset_ms = plan.boot_offset_ms;
