@@ -1,8 +1,9 @@
 ; The lead's move cursor starts on move 1 whatever the shell has set.
 
-(test
- (name test_battle_catch_program)
- (modules test_battle_catch_program fake_battle)
+(tests
+ (names test_battle_catch_program test_battle_catch_replay)
+ (modules test_battle_catch_program test_battle_catch_replay fake_battle)
+ (deps testing8_swiper_fainted.wire.jsonl testing9_first_menu.wire.jsonl)
  (action
   (setenv
    GAMEPILOT_BDSP_LEAD_MOVE
@@ -11,5 +12,23 @@
  (libraries
   gamepilot.wire
   gamepilot.effects
+  gamepilot.replay
+  gamepilot.strings
   gamepilot.run_options
+  gamepilot.pokemon_catch
+  gamepilot.bdsp_actions
   gamepilot.bdsp_battle_catch))
+
+(rule
+ (targets testing8_swiper_fainted.wire.jsonl testing9_first_menu.wire.jsonl)
+ (deps
+  testing8_swiper_fainted.wire.jsonl.gz
+  testing9_first_menu.wire.jsonl.gz)
+ (action
+  (progn
+   (with-stdout-to
+    testing8_swiper_fainted.wire.jsonl
+    (run gzip -dc testing8_swiper_fainted.wire.jsonl.gz))
+   (with-stdout-to
+    testing9_first_menu.wire.jsonl
+    (run gzip -dc testing9_first_menu.wire.jsonl.gz)))))

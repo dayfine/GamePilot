@@ -1,5 +1,6 @@
 (tests
  (names test_static_rng test_eye_template_capture test_trigger_wait)
+ (modules test_static_rng test_eye_template_capture test_trigger_wait)
  (libraries
   ounit2
   matchers
@@ -11,4 +12,47 @@
   gamepilot.bdsp_blink_rng
   gamepilot.bdsp_readers
   gamepilot.bdsp_actions
+  gamepilot.bdsp_static_rng))
+
+(rule
+ (targets
+  testing12_attempt1_first.wire.jsonl
+  testing12_attempt1_final.wire.jsonl
+  testing12_attempt2_first.wire.jsonl
+  testing12_attempt2_final.wire.jsonl)
+ (deps
+  testing12_attempt1_first.wire.jsonl.gz
+  testing12_attempt1_final.wire.jsonl.gz
+  testing12_attempt2_first.wire.jsonl.gz
+  testing12_attempt2_final.wire.jsonl.gz)
+ (action
+  (progn
+   (with-stdout-to
+    testing12_attempt1_first.wire.jsonl
+    (run gzip -dc testing12_attempt1_first.wire.jsonl.gz))
+   (with-stdout-to
+    testing12_attempt1_final.wire.jsonl
+    (run gzip -dc testing12_attempt1_final.wire.jsonl.gz))
+   (with-stdout-to
+    testing12_attempt2_first.wire.jsonl
+    (run gzip -dc testing12_attempt2_first.wire.jsonl.gz))
+   (with-stdout-to
+    testing12_attempt2_final.wire.jsonl
+    (run gzip -dc testing12_attempt2_final.wire.jsonl.gz)))))
+
+(test
+ (name test_final_reanchor_replay)
+ (modules test_final_reanchor_replay)
+ (deps
+  testing12_attempt1_first.wire.jsonl
+  testing12_attempt1_final.wire.jsonl
+  testing12_attempt2_first.wire.jsonl
+  testing12_attempt2_final.wire.jsonl)
+ (libraries
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.replay
+  gamepilot.bdsp_rng
+  gamepilot.bdsp_blink_rng
+  gamepilot.bdsp_readers
   gamepilot.bdsp_static_rng))
