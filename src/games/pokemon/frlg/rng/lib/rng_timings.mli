@@ -48,8 +48,8 @@ type frame_model = {
           formula (160 on the Switch, 0 on mGBA). *)
   super_rod_advances_offset : int;
       (** Advances a Super Rod encounter lands relative to the target's formula:
-          the C++'s [DEFAULT_ADVANCES_OFFSET] for its fishing target (160 on the
-          Switch; 0 on mGBA, as for the other default-offset targets). *)
+          the fork's default offset, which its fishing target uses too (160 on
+          the Switch; 0 on mGBA, as for the other default-offset targets). *)
 }
 (** How a machine runs the game: how long a frame lasts and how the RNG advances
     with it. *)
@@ -87,12 +87,12 @@ val snorlax_fixed_duration_ms : int
     for the press on "woke up!". *)
 
 val super_rod_fixed_duration_ms : int
-(** 4200: [FISHING_FIXED_DURATION], the 4000 ms of loading the save and the
-    recap and the 200 ms cast press. *)
+(** 4200: the fork's fixed fishing duration, the 4000 ms of loading the save and
+    the recap and the 200 ms cast press. *)
 
 val super_rod_max_rng_wait_ms : int
-(** 1000: [FISHING_MAX_RNG_WAIT], the longest wait before the cast (50 ms times
-    0 to 20), taken out of the in-game wait. *)
+(** 1000: the longest wait before the cast (50 ms times 0 to 20), taken out of
+    the in-game wait. *)
 
 type calibrations = {
   seed_offset : int;

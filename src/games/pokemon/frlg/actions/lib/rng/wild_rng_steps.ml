@@ -14,7 +14,7 @@ let party_open_ms = 1000
 let sweet_scent_release_ms = 800
 let battle_timeout_ms = 20000
 
-(* use_registered_fishing_rod: 50 ms * random_u32(0, 20) before the cast. *)
+(* The fork's fishing wait: 50 ms times 0 to 20 before the cast. *)
 let fishing_rng_wait_step_ms = 50
 let fishing_rng_waits = 21
 let fishing_hook_release_ms = 800
@@ -49,7 +49,7 @@ let sweet_scent_presses (t : T.t) =
 
 let blind_presses t = title_presses t @ sweet_scent_presses t
 
-(* use_registered_fishing_rod: the wait, the registered rod cast (Minus on the
+(* The fork's registered rod use: the wait, the rod cast (Minus on the
    fork's controller, Select here), and A on "on the hook!" at the end of the
    in-game wait. *)
 let super_rod_presses ?(rng_wait_ms = 0) (t : T.t) =
@@ -81,7 +81,7 @@ let battle_shows () =
   | Holds _ -> true
   | Timeout -> false
 
-(* WildRng's fishing loop: no battle (no nibble) resets with the next wait. *)
+(* The fork's fishing loop: no battle (no nibble) resets with the next wait. *)
 let rec fish ~log reset_mode t ~resets n =
   let rng_wait_ms = fishing_rng_wait_ms ~reset:!resets in
   incr resets;

@@ -5,12 +5,12 @@
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_BlindNavigation.cpp]
     (https://github.com/PokemonAutomation/Arduino-Source; the seed set with A
     and no button held, the save loaded, Sweet Scent used) and for its fishing
-    target ([use_registered_fishing_rod]; the no-battle reset of
-    [PokemonFRLG_WildRng.cpp]), the same presses and waits, as one batch from
-    the reset. The fork's hard reset closes and relaunches the game; here it is
-    {!Effects.reset} (mGBA's power switch). The fork's shiny check is the shiny
-    sound in battle; GamePilot has no audio, so the catch's summary is read
-    instead ({!Frlg_readers.Shiny_star}). *)
+    target (PokemonFRLG_BlindNavigation.cpp's registered rod; the no-battle
+    reset of PokemonFRLG_WildRng.cpp), the same presses and waits, as one batch
+    from the reset. The fork's hard reset closes and relaunches the game; here
+    it is {!Effects.reset} (mGBA's power switch). The fork's shiny check is the
+    shiny sound in battle; GamePilot has no audio, so the catch's summary is
+    read instead ({!Frlg_readers.Shiny_star}). *)
 
 val title_presses : Frlg_rng.Rng_timings.t -> Wire.command list
 (** From the reset: the title screen's wait, A held 3 s (the seed), the continue
@@ -25,7 +25,7 @@ val blind_presses : Frlg_rng.Rng_timings.t -> Wire.command list
 
 val super_rod_presses :
   ?rng_wait_ms:int -> Frlg_rng.Rng_timings.t -> Wire.command list
-(** From the reset, as the C++'s [use_registered_fishing_rod]: {!title_presses},
+(** From the reset, as the fork's registered rod use: {!title_presses},
     [rng_wait_ms] (default 0), Select held 200 ms to cast the registered Super
     Rod facing water (Minus on the fork's controller), then A held 200 ms and
     800 ms after, on "A POKeMON's on the hook!", at [t.ingame_delay_ms] from the
@@ -34,10 +34,9 @@ val super_rod_presses :
 
 val fishing_rng_wait_ms : reset:int -> int
 (** The wait before the [reset]-th cast (from 0): 50 ms times [reset mod 21].
-    The C++ draws 50 ms times [random_u32(0, 20)] so the bite roll varies
-    ("helps avoid always hitting Not even a nibble"); GamePilot has no RNG
-    boundary, so it cycles the same 21 waits, one per reset, deterministic and
-    replayable. *)
+    The fork draws 50 ms times a random 0 to 20 so the bite roll varies ("helps
+    avoid always hitting Not even a nibble"); GamePilot has no RNG boundary, so
+    it cycles the same 21 waits, one per reset, deterministic and replayable. *)
 
 val blind_presses_for :
   Wild_rng_plan.encounter_method -> Frlg_rng.Rng_timings.t -> Wire.command list
@@ -58,8 +57,8 @@ val find_encounter :
     are {!super_rod_presses} with {!fishing_rng_wait_ms} of the resets counted
     in [fishing_resets] (default a fresh [ref 0]); with no battle (no nibble) it
     logs "No battle triggered. Resetting..." and resets with the next wait, as
-    [PokemonFRLG_WildRng.cpp]'s loop does. Deliberate difference: the C++ goes
-    round its attempt loop, a reset counted against [MAX_RESETS]; here the
+    PokemonFRLG_WildRng.cpp's loop does. Deliberate difference: the fork goes
+    round its attempt loop, a reset counted against its reset limit; here the
     resets stay inside one attempt, up to 21 (one of each wait), and no battle
     in all of them is [false]. Neither gives a calibration sample. *)
 
