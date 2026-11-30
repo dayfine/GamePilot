@@ -1,5 +1,11 @@
 type verdict = Passed | Failed | Not_checked
-type result = { what : string; verdict : verdict; detail : string }
+
+type result = {
+  what : string;
+  verdict : verdict;
+  detail : string;
+  of_change : bool;
+}
 
 let verdict_name = function
   | Passed -> "passed"
@@ -7,15 +13,19 @@ let verdict_name = function
   | Not_checked -> "not checked"
 
 let judge what ~expected ~read holds =
-  if holds then { what; verdict = Passed; detail = read }
+  if holds then { what; verdict = Passed; detail = read; of_change = false }
   else
     {
       what;
       verdict = Failed;
       detail = Printf.sprintf "expected %s, read %s" expected read;
+      of_change = false;
     }
 
-let not_checked what ~why = { what; verdict = Not_checked; detail = why }
+let not_checked what ~why =
+  { what; verdict = Not_checked; detail = why; of_change = false }
+
+let of_change r = { r with of_change = true }
 let not_read what = not_checked what ~why:"the game can't read it"
 
 let count_exactly what n ~read =
@@ -29,14 +39,17 @@ let count_at_least what n ~read =
 let delta_text n =
   if n < 0 then Printf.sprintf "used %d" (-n) else Printf.sprintf "gained %d" n
 
+let gained_from what n ~start ~read =
+  let from_to = Printf.sprintf "(%d to %d)" start read in
+  judge what ~expected:(delta_text n)
+    ~read:(delta_text (read - start) ^ " " ^ from_to)
+    (read - start = n)
+
 let count_gained what n ~start ~read =
-  match start with
-  | None -> not_checked what ~why:"the count at the start was not read"
-  | Some start ->
-      let from_to = Printf.sprintf "(%d to %d)" start read in
-      judge what ~expected:(delta_text n)
-        ~read:(delta_text (read - start) ^ " " ^ from_to)
-        (read - start = n)
+  of_change
+    (match start with
+    | None -> not_checked what ~why:"the count at the start was not read"
+    | Some start -> gained_from what n ~start ~read)
 
 let money_text money = Printf.sprintf "$%d" money
 
@@ -49,6 +62,8 @@ let money_range ~min ~max ~read =
     (min <= read && read <= max)
 
 let money_spent amount ~start ~read =
+  of_change
+  @@
   match start with
   | None -> not_checked "money" ~why:"the money at the start was not read"
   | Some start ->
@@ -61,6 +76,17 @@ let money_spent amount ~start ~read =
         (spent = amount)
 
 let unmet = List.filter (fun r -> r.verdict <> Passed)
+
+let nothing_ran r =
+  if r.of_change then
+    {
+      r with
+      verdict = Passed;
+      detail = "no event ran (every one skipped): nothing to change";
+    }
+  else r
+
+let after_every_event_skipped = List.map nothing_ran
 
 let result_to_string r =
   Printf.sprintf "%s: %s: %s" r.what (verdict_name r.verdict) r.detail

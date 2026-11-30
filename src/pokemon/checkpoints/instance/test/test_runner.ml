@@ -306,4 +306,57 @@ let end_state_cases : Table_test.case list =
     };
   ]
 
-let () = Table_test.run "runner" (cases @ end_state_cases)
+(* A purchase that skips once the save holds it, promising 20 coins gained; the
+   game reads 50 at the start and [read] at the end. The log's last line. *)
+let run_purchase ~flags ~read =
+  let checkpoint =
+    Plan_files.checkpoint_of_events
+      [
+        {|{"id": "buy", "kind": "game_action", "action": "mart", "args": {}, "skip_if": ["bought"]}|};
+        {|{"id": "leave", "kind": "scene", "skip_if": ["bought"]}|};
+      ]
+  in
+  let game, log = Scripted_game.make { mart with flags } in
+  let observed : Postcondition_check.observed =
+    {
+      Postcondition_check.nothing_read with
+      coins = Some read;
+      start =
+        { Postcondition_check.nothing_at_start with start_coins = Some 50 };
+    }
+  in
+  let promised = { Postconditions.none with coins = Some (Count.Gained 20) } in
+  let result =
+    match
+      Runner.run ~end_state:(promised, fun _ -> observed) game checkpoint
+    with
+    | Ok () -> "passed"
+    | Error failure -> "stopped: " ^ Failure.to_string failure
+  in
+  let lines = String.split_on_char '\n' (log ()) in
+  String.concat "\n"
+    (List.filter (String.starts_with ~prefix:"[Postcondition] cp coins") lines
+    @ [ result ])
+
+let skipped_cases : Table_test.case list =
+  [
+    {
+      name = "every event skipped: a promise of a change passes";
+      input = (fun () -> run_purchase ~flags:[ "bought" ] ~read:50);
+      expectation =
+        "[Postcondition] cp coins: passed: no event ran (every one skipped): \
+         nothing to change\n\
+         passed";
+    };
+    {
+      name = "the events ran: a change not made fails";
+      input = (fun () -> run_purchase ~flags:[] ~read:50);
+      expectation =
+        "[Postcondition] cp coins: failed: expected gained 20, read gained 0 \
+         (50 to 50)\n\
+         stopped: cp event 3 (postconditions): postconditions unmet: coins: \
+         failed: expected gained 20, read gained 0 (50 to 50)";
+    };
+  ]
+
+let () = Table_test.run "runner" (cases @ end_state_cases @ skipped_cases)
