@@ -69,20 +69,9 @@ let out =
 
 let case name input expectation : Table_test.case = { name; input; expectation }
 
-(* The walk of one box: RIGHT along even rows, LEFT along odd ones, DOWN at a
-   row's end; backward (the box before) it is undone from the last slot. *)
-let walk =
-  List.concat
-    (List.init 5 (fun row ->
-         List.init 5 (fun _ -> if row mod 2 = 0 then "RIGHT" else "LEFT")
-         @ if row < 4 then [ "DOWN" ] else []))
-
-let undo = function "RIGHT" -> "LEFT" | "LEFT" -> "RIGHT" | _ -> "UP"
-let walk_back = List.rev_map undo walk
-
-(* Every look of a three-box search that finds nothing: each box's slots,
-   and the look between the two R. *)
-let three_boxes l = List.init ((3 * P.box_slots) + 1) (fun _ -> l)
+(* Every look of a three-box search that finds nothing: each box's slots, and
+   the looks on the box title between them (Test_pc_withdraw_box_change). *)
+let three_boxes l = List.init ((3 * P.box_slots) + 4 + 5) (fun _ -> l)
 
 let failure r =
   String.sub r
@@ -115,28 +104,6 @@ let cases =
          @ take "pidgey" @ out))
       "A wait A wait A wait wait wait RIGHT A A wait wait B B wait B B wait \
        done | pidgey";
-    case
-      "three empty boxes: L to the box before, walked back; R twice to the box \
-       after; fail naming all three"
-      (presses (to_box @ three_boxes empty_slot))
-      ("A wait A wait A wait wait "
-      ^ String.concat " " ((walk @ [ "L" ]) @ walk_back @ [ "R"; "R" ] @ walk)
-      ^ " fail: " ^ not_found "Pokemon");
-    case "in the box before: found walking back from the last slot"
-      (presses_for "jigglypuff"
-         (to_box
-         @ List.init P.box_slots (fun _ -> empty_slot)
-         @ [ empty_slot ] @ take "jigglypuff" @ out))
-      ("A wait A wait A wait wait " ^ String.concat " " walk
-     ^ " L LEFT A A wait wait B B wait B B wait done | jigglypuff");
-    case "in the box after: found on its first slot"
-      (presses_for "jigglypuff"
-         (to_box
-         @ List.init ((2 * P.box_slots) + 1) (fun _ -> holding "jigglypuff")
-         @ take "jigglypuff" @ out))
-      ("A wait A wait A wait wait "
-      ^ String.concat " " ((walk @ [ "L" ]) @ walk_back @ [ "R"; "R" ])
-      ^ " A A wait wait B B wait B B wait done | jigglypuff");
     case "the party is full: the message fails it"
       (presses
          (to_box

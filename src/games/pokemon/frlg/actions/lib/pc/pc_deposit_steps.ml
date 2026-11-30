@@ -15,6 +15,7 @@ type press =
   | Down
   | Left
   | Right
+  | Box_title
   | Box_left
   | Box_right
   | Wait
@@ -245,8 +246,9 @@ let press_to_string = function
   | Down -> "DOWN"
   | Left -> "LEFT"
   | Right -> "RIGHT"
-  | Box_left -> "L"
-  | Box_right -> "R"
+  | Box_title -> "START"
+  | Box_left -> "BOX LEFT"
+  | Box_right -> "BOX RIGHT"
   | Wait -> "wait"
   | Done -> "done"
   | Fail why -> "fail: " ^ why
