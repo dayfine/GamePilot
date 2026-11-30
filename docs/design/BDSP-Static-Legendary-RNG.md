@@ -192,6 +192,7 @@ near the aimed one (`Rng_calibration`), and correct the final-A delay (`--option
 or the press time (`--options delay_ms`). Change the bias only when several well-anchored attempts
 agree. Catch calibration is off by default, uses shop balls when on, and a Master Ball only when
 the player opts in; reset without saving so the ball comes back.
+[BDSP-Static-RNG-Calibration.md](BDSP-Static-RNG-Calibration.md) designs doing this without a human.
 
 ## 6. Generation facts and scope
 
