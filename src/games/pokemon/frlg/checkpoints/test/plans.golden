@@ -424,6 +424,20 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/24-sell-rare-candies.plan.json
+frlg 24-sell-rare-candies from anywhere outdoors: 4 game_action, 4 route
+fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
+to_clerk: [run] route to CeladonCity_DepartmentStore_1F (6, 2) north
+to_clerk.lift: [lift_floor] game_action {"from":"1F","to":"4F"} => CeladonCity_DepartmentStore_4F (6, 2) south
+to_clerk.walk: [run] route to CeladonCity_DepartmentStore_4F (3, 11) south
+sell: [mart_sell] game_action {"item":"rare-candy","quantity":47,"keep":20}
+outside: [run] route to CeladonCity_DepartmentStore_4F (6, 2) north
+outside.lift: [lift_floor] game_action {"from":"4F","to":"1F"} => CeladonCity_DepartmentStore_1F (6, 2) south
+outside.walk: [run] route to CeladonCity (48, 12) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolution-stones.plan.json
 frlg 01-evolution-stones from CeladonCity (11, 15) south: 4 route, 5 game_action
 to_4f_clerk: [run] route to CeladonCity_DepartmentStore_1F (6, 2) north
