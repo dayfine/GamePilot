@@ -6,8 +6,7 @@
     Paralysis pills both count as statused, so either status move works),
     {!Bdsp_readers.Battle_detector}, {!Bdsp_readers.Dialog_detector},
     {!Bdsp_readers.Battle_exp_panel} (the party's EXP gains after the caught
-    text: a catch once a ball was thrown) and {!Switch.Black_screen}, and
-    provides ready-made {!kyogre_policy} and {!groudon_policy} builders.
+    text: a catch once a ball was thrown) and {!Switch.Black_screen}.
 
     Safety invariant: this adapter never selects the Run button (row 3 of the
     BDSP battle menu) and pauses cleanly on any timeout or unrecognized
@@ -21,7 +20,13 @@ type bag_layout = {
   heal_pocket_steps : int;
       (** Horizontal pocket taps from the initial Bag pocket to the Medicine
           pocket (positive = Right, negative = Left). *)
-  heal_row : int;  (** 0-based row of the healing item in its pocket. *)
+  heal_row : int;
+      (** 0-based row of the item {!Pokemon_catch.Catch_state.Heal_active} uses
+          in the Medicine pocket. *)
+  medicines : Medicine_pocket_rows.t;
+      (** Where the named medicines of {!Pokemon_catch.Catch_state.Use_medicine}
+          sit in the Medicine pocket, and how many there are: the one count of
+          them, given to the policy at each action menu as [medicines_left]. *)
 }
 (** Bag navigation offsets for throwing balls and healing in battle. *)
 
@@ -46,25 +51,14 @@ type timing = {
 
 type config = {
   picture : Wire.box;  (** Game picture viewport from the daemon's [hello]. *)
-  initial_active_slot : int;
-      (** 1-based party slot sent out at the start of the battle. *)
+  party_rows : int list;
+      (** The save slots the in-battle Pokémon list shows top to bottom when the
+          steps start, the one on the field first
+          ({!Battle_party_cursor.lead_rows} at a battle's start). *)
   bag : bag_layout;  (** Bag pocket and item row offsets. *)
   timing : timing;  (** Press and wait timings. *)
 }
 (** Configuration for {!make}. *)
-
-type party_slots = {
-  status_setter : int;  (** 1-based party slot of the status move user. *)
-  status_move : int;  (** 1-based move slot of the status move. *)
-  false_swiper : int;  (** 1-based party slot of the False Swipe user. *)
-  false_swipe_move : int;  (** 1-based move slot of False Swipe. *)
-  wall : int;  (** 1-based party slot of the defensive wall. *)
-  wall_heal_move : int option;
-      (** Optional 1-based move slot of the wall's recovery move. *)
-  send_in_order : int list;
-      (** Ordered 1-based party slots to send in after a faint. *)
-}
-(** Party slot mapping shared by {!kyogre_policy} and {!groudon_policy}. *)
 
 val default_timing : timing
 (** Conservative default timings for BDSP battle menus on Switch. *)
@@ -77,25 +71,3 @@ val make :
   Pokemon_catch.Catch_runner.game_steps
 (** Build BDSP {!Pokemon_catch.Catch_runner.game_steps} driven through
     {!Effects}. *)
-
-val kyogre_policy :
-  ?ball_name:string ->
-  ?max_balls:int ->
-  ?max_turns:int ->
-  ?heavy_chipper:Pokemon_catch.Catch_state.heavy_chipper_config ->
-  party_slots ->
-  Pokemon_catch.Catch_state.policy
-(** Catch policy tuned for Ramanas Park Kyogre (sleep-first, optional tank
-    heavy-chipper down to 20–30%, False Swiper, Aqua Ring re-chip threshold,
-    Luxury Ball default). *)
-
-val groudon_policy :
-  ?ball_name:string ->
-  ?max_balls:int ->
-  ?max_turns:int ->
-  ?heavy_chipper:Pokemon_catch.Catch_state.heavy_chipper_config ->
-  party_slots ->
-  Pokemon_catch.Catch_state.policy
-(** Catch policy tuned for Ramanas Park Groudon (sleep-first, optional tank
-    heavy-chipper down to 20–30%, False Swiper, Rest re-chip threshold, Luxury
-    Ball default). *)

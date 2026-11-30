@@ -22,17 +22,31 @@ let swap_to tr slot =
   tr.active_slot <- slot;
   row
 
-let create ~party_size ~initial_active_slot =
-  let tr =
-    {
-      active_slot = initial_active_slot;
-      party_order = Array.init party_size (fun i -> i + 1);
-      last_move_by_slot = Hashtbl.create party_size;
-    }
-  in
-  ignore (swap_to tr initial_active_slot : int);
-  tr
+let lead_rows ~party_size ~lead =
+  List.init party_size (fun i ->
+      let slot = i + 1 in
+      if i = 0 then lead else if slot = lead then 1 else slot)
 
+let check_rows rows =
+  let n = List.length rows in
+  let expected = List.init n (fun i -> i + 1) in
+  if n = 0 then Error "no party rows given"
+  else if List.sort compare rows <> expected then
+    Error
+      (Printf.sprintf "party rows %s are not slots 1..%d each once"
+         (String.concat "," (List.map string_of_int rows))
+         n)
+  else Ok rows
+
+let of_rows rows =
+  let party_order = Array.of_list rows in
+  {
+    active_slot = (if Array.length party_order > 0 then party_order.(0) else 1);
+    party_order;
+    last_move_by_slot = Hashtbl.create (Array.length party_order);
+  }
+
+let rows tr = Array.to_list tr.party_order
 let active_slot tr = tr.active_slot
 
 let last_move tr =
