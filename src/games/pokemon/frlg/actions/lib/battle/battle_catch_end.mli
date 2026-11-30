@@ -5,12 +5,11 @@
     pause when a black screen does not clear.
 
     Ported from the fork's wait for the throw
-    (Programs/AutoStory/PokemonFRLG_AutoStoryCaptureConsole.cpp,
-    [ConsoleCaptureActions::wait_for_throw()]): the nickname question is the
-    catch, and every fourth look with nothing read checks the overworld
-    ([overworld_shows()], START), else presses B through the messages, 500 ms
-    between looks, for 60 s. The verdicts follow GamePilot's BDSP fix
-    (bdsp/actions/lib/battle_catch_end.ml, PR 512).
+    (Programs/AutoStory/PokemonFRLG_AutoStoryCaptureConsole.cpp): the nickname
+    question is the catch, and every fourth look with nothing read checks the
+    overworld (START opens the Start menu only there), else presses B through
+    the messages, 500 ms between looks, for 60 s. The verdicts follow
+    GamePilot's BDSP fix (bdsp/actions/lib/battle_catch_end.ml, PR 512).
 
     Where we deliberately differ from the fork: the fork counts the overworld
     after the throw as a catch; here it is
@@ -56,8 +55,8 @@ type game_steps = {
   wait : int -> unit;  (** Wait this many ms. *)
   press_b : unit -> unit;  (** B, moving a message on. *)
   overworld_shows : unit -> bool;
-      (** The overworld, checked with START (the fork's [overworld_shows()]):
-          the battle is over. *)
+      (** The overworld, checked with START (as the fork does): the battle is
+          over. *)
 }
 (** What the step reads and does in the game. *)
 
