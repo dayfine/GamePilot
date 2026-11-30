@@ -868,6 +868,17 @@ let method_decoding =
       }
     |> List.map command_text |> String.concat ", "
   in
+  let super_rod_blind_shifted () =
+    Wild_rng_steps.super_rod_presses ~cast_shift_ms:34
+      {
+        seed_delay_ms = 33033;
+        csf_delay_ms = 3348;
+        recap_delay_ms = 1450;
+        teachy_delay_ms = 0;
+        ingame_delay_ms = 10129;
+      }
+    |> List.map command_text |> String.concat ", "
+  in
   let check_surf_target () =
     let args =
       obj
@@ -921,6 +932,10 @@ let method_decoding =
       super_rod_blind
       "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, wait 2629, Select \
        200/7300, A 50/0";
+    case "super_rod blind presses: a cast two frames later, the A where it was"
+      super_rod_blind_shifted
+      "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, wait 2663, Select \
+       200/7266, A 50/0";
     case "surf target search finds shiny psyduck in viridian_city"
       check_surf_target "psyduck";
     case "super_rod target search finds shiny shellder in vermilion_city"

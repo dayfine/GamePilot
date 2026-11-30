@@ -19,6 +19,10 @@ let battle_timeout_ms = 20000
 let reel_battle_ms = 5000
 let reel_box_ms = 500
 let reel_max_tries = 8
+
+(* A no-nibble cast is recast a frame later: the bite roll's advance moves, the
+   hook A's does not. *)
+let cast_step_ms = 17
 let hold = M.hold
 
 (* set_seed_after_delay and load_game_after_delay. *)
@@ -51,8 +55,8 @@ let blind_presses t = title_presses t @ sweet_scent_presses t
 
 (* The registered Super Rod cast on Select a fixed lead before the end of the
    in-game wait, and the one A on "on the hook!" at its end. *)
-let super_rod_presses (t : T.t) =
-  let lead = T.super_rod_fixed_duration_ms in
+let super_rod_presses ?(cast_shift_ms = 0) (t : T.t) =
+  let lead = T.super_rod_fixed_duration_ms - cast_shift_ms in
   title_presses t
   @ [
       Wire.Wait { wait_ms = max 0 (t.ingame_delay_ms - lead) };
@@ -90,9 +94,17 @@ let log_hook_timing ~log (r : Rng_reset.timed) =
        (r.done_ms -. r.started_ms))
 
 (* One cast from its own reset, and what its single timed A gave. *)
-let cast ~log reset_mode t n =
-  if n > 1 then log "Wild RNG (super_rod): resetting for blind presses.";
-  let timed = Rng_reset.reset_and_time ~log reset_mode (super_rod_presses t) in
+let cast ~log reset_mode t ~cast_shift_ms n =
+  if n > 1 then
+    log
+      (Printf.sprintf
+         "Wild RNG (super_rod): resetting for blind presses, the cast %d ms \
+          later."
+         cast_shift_ms);
+  let timed =
+    Rng_reset.reset_and_time ~log reset_mode
+      (super_rod_presses ~cast_shift_ms t)
+  in
   log_hook_timing ~log timed;
   reel_outcome ()
 
@@ -116,16 +128,23 @@ let log_no_battle ~log =
 
 (* Casts until a battle; a cast that gives no Pokemon to read is retried from a
    reset, and is no calibration sample. *)
-let rec reel_tries ~log reset_mode t n =
+let next_shift ~cast_shift_ms = function
+  | No_nibble -> cast_shift_ms + cast_step_ms
+  | Battle | Hook_not_ready -> cast_shift_ms
+
+let rec reel_tries ~log reset_mode t ~cast_shift_ms n =
   if n > reel_max_tries then (
     log_no_battle ~log;
     false)
   else
-    match retry_reason (cast ~log reset_mode t n) with
+    let outcome = cast ~log reset_mode t ~cast_shift_ms n in
+    match retry_reason outcome with
     | None -> true
     | Some reason ->
         log_retry ~log n reason;
-        reel_tries ~log reset_mode t (n + 1)
+        reel_tries ~log reset_mode t
+          ~cast_shift_ms:(next_shift ~cast_shift_ms outcome)
+          (n + 1)
 
 let find_encounter ~log ?(reset_mode = Rng_reset.Mgba)
     ?(encounter_method = P.Grass) t () =
@@ -133,7 +152,7 @@ let find_encounter ~log ?(reset_mode = Rng_reset.Mgba)
     (Printf.sprintf "Wild RNG (%s): resetting for blind presses."
        (P.encounter_method_to_string encounter_method));
   match encounter_method with
-  | P.Super_rod -> reel_tries ~log reset_mode t 1
+  | P.Super_rod -> reel_tries ~log reset_mode t ~cast_shift_ms:0 1
   | Grass | Surf -> (
       Rng_reset.reset_and_submit ~log reset_mode
         (blind_presses_for encounter_method t);

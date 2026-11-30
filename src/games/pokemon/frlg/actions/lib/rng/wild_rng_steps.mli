@@ -26,15 +26,17 @@ val blind_presses : Frlg_rng.Rng_timings.t -> Wire.command list
     menu and Sweet Scent, its A after the in-game wait. The Sweet Scent user is
     the party's last member, Sweet Scent its menu's second row. *)
 
-val super_rod_presses : Frlg_rng.Rng_timings.t -> Wire.command list
+val super_rod_presses :
+  ?cast_shift_ms:int -> Frlg_rng.Rng_timings.t -> Wire.command list
 (** From the reset: {!title_presses}, the in-game wait less
-    {!Frlg_rng.Rng_timings.super_rod_fixed_duration_ms}, Select to cast the
-    registered Super Rod facing water, and at the end of the in-game wait one A
-    on "A POKeMON's on the hook!" (its PAUSE_UNTIL_PRESS): the frame of that A
-    sets the encounter's advance, FishingWildEncounter rolling the slot, level
-    and PID on the next frame (pokefirered src/field_player_avatar.c, Fishing7
-    to Fishing11; FireRed has no "Oh! A bite!" and no reel timer). GamePilot's
-    own: the fork has no fishing. *)
+    {!Frlg_rng.Rng_timings.super_rod_fixed_duration_ms} plus [cast_shift_ms]
+    (default 0), Select to cast the registered Super Rod facing water, and at
+    the end of the in-game wait one A on "A POKeMON's on the hook!" (its
+    PAUSE_UNTIL_PRESS): the frame of that A sets the encounter's advance,
+    FishingWildEncounter rolling the slot, level and PID on the next frame
+    (pokefirered src/field_player_avatar.c, Fishing7 to Fishing11; FireRed has
+    no "Oh! A bite!" and no reel timer). GamePilot's own: the fork has no
+    fishing. *)
 
 val blind_presses_for :
   Wild_rng_plan.encounter_method -> Frlg_rng.Rng_timings.t -> Wire.command list
@@ -53,7 +55,9 @@ val find_encounter :
     battle's screen within {!battle_timeout_ms}. For [Super_rod], up to 8 casts,
     each from its own reset with the hook A's planned and realised times logged,
     until {!reel_outcome} is [Battle]; a [No_nibble] or [Hook_not_ready] cast is
-    logged as such and retried, never a calibration sample. *)
+    logged as such and retried, never a calibration sample. After a [No_nibble]
+    the next cast comes a frame (17 ms) later, the hook A still at the end of
+    the wait: the bite roll's advance moves, the encounter's does not. *)
 
 (** What the Super Rod's single hook A gave. *)
 type reel =
