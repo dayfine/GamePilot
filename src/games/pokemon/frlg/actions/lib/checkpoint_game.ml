@@ -155,6 +155,22 @@ let battle_rng_and_save_actions t =
     ("mail_glitch_double_battle", double_battle t);
   ]
 
+(* [on_map:<map>] from the reckoned position (Skip_conditions.on_map); any
+   other flag is the config's game read. *)
+let where_now here map =
+  match here with
+  | Some m when m = map -> "on it"
+  | Some m -> "on " ^ m
+  | None -> "position unknown"
+
+let flag_holds t flag =
+  match Skip_conditions.on_map_arg flag with
+  | None -> t.config.flags flag
+  | Some map ->
+      let here = map_now t in
+      t.config.log (Printf.sprintf "[Skip] %s: %s." flag (where_now here map));
+      here = Some map
+
 let game t : Pokemon_engine.Game.t =
   {
     run_own = run_own t;
@@ -164,7 +180,7 @@ let game t : Pokemon_engine.Game.t =
         (travel_actions t
         @ battle_rng_and_save_actions t
         @ List.map (cutting t) (Game_actions.handlers (action_context t)));
-    flag_holds = t.config.flags;
+    flag_holds = flag_holds t;
     position = (fun () -> t.at);
     between_rounds = heal t;
     save =

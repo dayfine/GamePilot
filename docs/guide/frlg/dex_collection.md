@@ -24,14 +24,17 @@ Runs on: mGBA, the Switch (in its GBA app).
   `--options tid=N --options sid=N`, `GAMEPILOT_FRLG_TID` / `GAMEPILOT_FRLG_SID`, or
   `trainer_ids.json` in your local FRLG config directory.
 - 02 starts with a full party and stores one member to make room; from then on each catch joins
-  as the sixth member, is checked for the shiny star and goes to the PC.
+  as the sixth member, is checked for the shiny star and goes to the PC. The run folder keeps the
+  shiny's frames for good, at the battle intro's verdict and on the Summary with the star
+  (`kept-shiny-<species>-encounter-1.png`, `kept-shiny-<species>-summary-1.png`): run.json lists
+  them as `kept_frames`, and the disk cleanup never deletes that folder.
 - `08-wake-snorlax` is no catch: it wakes Route 12's sleeping Snorlax with the Poke Flute and the
   sweeper (`--options sweeper=...`, Blastoise by default) knocks it out, then saves, so the way
   south past its tile is open. It needs the Poke Flute, Route 12's Snorlax still asleep, and the
   sweeper in the party (it also beats the fishermen on the way). Route 16's Snorlax is left asleep
   as a spare.
-- `09-shiny-shellder` requires the Super Rod registered on Select, and `10-shiny-scyther` requires
-  5,500 Game Corner coins.
+- `09-shiny-shellder` and `25-switch-horsea` require the Super Rod registered on Select, and
+  `10-shiny-scyther` requires 5,500 Game Corner coins.
 - `11-shiny-paras` keeps its catch in the party (it becomes the Spore catcher of
   [Catcher Prep](catcher_prep.md)'s `02-train-catchers`), so it needs a free party slot; it
   ends outside Route 4's Center, where that checkpoint starts. It is timed for the Switch only.
@@ -49,7 +52,7 @@ Runs on: mGBA, the Switch (in its GBA app).
   and fails without buying when it falls short. Clefairy's (`23`) coins come later.
 
 <!-- generated:needs -->
-- 1 free party slot (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff)
+- 1 free party slot (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff, horsea in 25-switch-horsea)
 - blastoise in the party (party_swap)
 - parasect in the party (party_swap)
 - a member holds no Mail (pc_deposit)
@@ -61,7 +64,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - luxury-ball at least x30 (wild_rng)
 - super-repel at least x1 (use_item)
 - rare-candy at least x1 (mart_sell)
-- poke-ball at least x236 (wild_rng)
+- poke-ball at least x250 (wild_rng)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -89,11 +92,11 @@ Give each as `--options KEY=VALUE`:
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 24-switch-jigglypuff --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 25-switch-horsea --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 24-switch-jigglypuff --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 24-switch-jigglypuff
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 25-switch-horsea --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 25-switch-horsea
 ```
 <!-- /generated -->
 
@@ -125,8 +128,9 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 22-switch-dratini | From anywhere outdoors: shiny Dratini prize at Celadon Game Corner, timed for the Switch, deposited |
 | 23-switch-clefairy | From anywhere outdoors: shiny Clefairy prize at Celadon Game Corner, timed for the Switch, deposited |
 | 24-switch-jigglypuff | From anywhere outdoors: shiny Jigglypuff in Route 3's east grass, timed for the Switch, deposited and healed |
+| 25-switch-horsea | From anywhere outdoors: shiny Horsea with Super Rod on Vermilion City shore, timed for the Switch, deposited and healed |
 
-<!-- plans: bd0bc7ca7654 -->
+<!-- plans: ec5765f7afef -->
 <!-- /generated -->
 
 
@@ -158,6 +162,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 22-switch-dratini | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 23-switch-clefairy | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 24-switch-jigglypuff | a member knows fly (fly); the thunder badge (fly); poke-ball at least x19 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 25-switch-horsea | a member knows fly (fly); the thunder badge (fly); poke-ball at least x14 (wild_rng); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## How many of each
@@ -178,7 +183,7 @@ many times as it wants; a species the file doesn't list wants one.
 | Jigglypuff | 2 | 0 | 2 | `24` (run twice) |
 | Dratini | 2 | 0 | 2 | 22 (Game Corner prize, gift RNG) |
 | Articuno | 1 | 0 | 1 | none yet (Seafoam Islands are not mapped) |
-| Horsea | 1 | 0 | 1 | none yet (Seafoam, surfing) |
+| Horsea | 1 | 0 | 1 | 25 (Super Rod at Vermilion) |
 | Shellder | 2 | 2 | 0 | 09 |
 | Pikachu | 2 | 0 | 2 | 17 (parked) |
 | Tentacool | 1 | 0 | 1 | 19 (parked) |
@@ -202,10 +207,12 @@ many times as it wants; a species the file doesn't list wants one.
   `surf_legs`: holds south, west and north, each until a wall or the ledge above the island
   stops the player; a wild Tentacool on the way is fled and the hold taken up again. Not run on
   the console yet.
-- A checkpoint started where its Fly lands (outside that town's Center) fails at once: Fly to the
-  town the player stands in lands where it took off, which the fly action takes for no landing. So
-  the Celadon checkpoints that another Celadon one follows end away from the landing: `20` at the
-  Dept. Store's west door, `21` and the prizes (`10`, `22`, `23`) outside the prize room.
+- A checkpoint's opening Fly is skipped when the run knows the player is already on that town's
+  map (`skip_if` `on_map`), and the player walks instead: a Fly to the town the player stands in
+  lands where it took off, which the fly action takes for no landing.
+- A run that starts from the save with the position unknown still flies, so the Celadon
+  checkpoints that another Celadon one follows also end away from the landing: `20` at the Dept.
+  Store's west door, `21` and the prizes (`10`, `22`, `23`) outside the prize room.
 - A catch already recorded in local progress (`dex_progress.json` under `GAMEPILOT_FRLG_CONFIG`,
   defaulting to `~/.local/share/gamepilot/frlg`) is skipped under `target=everything`,
   `target=missing-on-dex`, and `target=version-exclusive-uncaught`. Use `target=version-exclusive`

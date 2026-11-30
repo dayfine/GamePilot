@@ -372,3 +372,28 @@ let () =
         "ok; at Route16 (35, 6) east; up, A x2, B x6, up, up 667, left, left \
          1468, up, up 400, right";
     ]
+
+(* on_map:<map> answers from the reckoned position; other flags are the
+   config's. *)
+let on_map start flag =
+  let t =
+    Checkpoint_game.create (config ~world:Frlg_world.pallet ~party:[] ()) ~start
+  in
+  string_of_bool ((Checkpoint_game.game t).flag_holds flag)
+
+let () =
+  Table_test.run "checkpoint_game on_map"
+    [
+      case "on the map named: holds"
+        (fun () -> on_map (Some below_tree) "on_map:Route16")
+        "true";
+      case "on another map: holds not"
+        (fun () -> on_map (Some below_tree) "on_map:CeladonCity")
+        "false";
+      case "position unknown: holds not, the event runs"
+        (fun () -> on_map None "on_map:Route16")
+        "false";
+      case "another flag: the config's"
+        (fun () -> on_map (Some below_tree) "stocked")
+        "false";
+    ]

@@ -308,3 +308,157 @@ and
 is ported from the design as `Static_press_schedule`. The fork's target table had Giratina at
 Lv. 47 and the Ramanas Regis at Lv. 30 without their Hidden Ability; `Static_targets` fixes both
 (Lv. 70, `ability_kind = 2`).
+
+## 10. Timing budget: re-anchor strategy and advance cap
+
+A study of the final `1PK` re-anchor and the advance cap (2026-11-29), from console A's Latios
+runs that day. Every number below comes from one of the study's scripts, kept at tag
+[`study/bdsp-srng-timing-2026-11-29`](https://github.com/dayfine/GamePilot/tree/study/bdsp-srng-timing-2026-11-29/dev/bdsp_rng_sim)
+as `dev/bdsp_rng_sim/run.sh <step>`; `run.sh <step>` below names the step.
+
+### 10.1 Method
+
+- **Replay.** The chamber re-identifications of runs testing-9, -12, -13 and -14 (14 windows) are
+  cut from their wire logs (`run.sh slices`) and replayed through `In_chamber_reidentifier`; every
+  replayed anchor matches the logged one (`run.sh offset`).
+- **Which timeline the game follows.** For 11 attempts that reached a press (8 Latios/Latias of
+  runs 3-9, plus testing-9 attempts 1, 3, 8, testing-13 and testing-14), the advance at the press
+  is recounted from the logged final anchor under both models: `reset` (chamber timeline until the
+  cry-dialog open, a fresh one after it) and `continuous` (the chamber timeline through the
+  confirm). The true tick and the Pokémon blink phase are drawn (tick error N(0, σ), phase uniform
+  in the anchor's window) and the likelihood of every outcome is scored for each constant offset
+  (`run.sh attempts`).
+- **Strategy simulation.** A synthetic chamber on the real seeds and their shiny targets: one
+  player ticking with a wandering period, the Pokémon model blinking from its rolls, events ordered
+  as `Static_timeline` orders them. Observed player blinks get timestamp noise. The real
+  re-identifier core (`In_chamber_window.evaluate`) runs after every blink with the program's lock
+  rule, then the real planner (`Static_rng_trigger.plan`, continuous, the reset plan as fallback).
+  The truth is the continuous timeline with Latios' 85-advance delay (10.3). 400 worlds per
+  strategy (`run.sh strategies`).
+- **Attempt loop.** 20,000 random seeds, their Latios shiny advances from `Static_encounter`
+  (`shiny=any`), and the measured phase times: seed recovery, pre-check, slate and anchor, the wait
+  to the target, the trigger and the soft reset. The cap applies to the pre-check and the chamber
+  plan (`run.sh caps`).
+
+### 10.2 Measured inputs
+
+| Input | Value | Source |
+|---|---|---|
+| Final re-anchor duration | 58, 68, 88, 106, 145, 160, 172 s (median 106) | testing-9, -12, -13, -14 logs |
+| First anchor duration | 31-126 s, median 86 s (14) | logs |
+| Final anchor Pokémon phase width | 5.41, 0.87, 5.01, 5.25, 0.60, 0.58, 0.12 s | logs |
+| Fitted tick, all windows | 1.0149-1.0213 s | logs, `run.sh fit` |
+| Tick, first vs second half of one window | differs by 1.7-8 ms, up to 9 σ of the fit | `run.sh fit` |
+| Blink timestamp noise | 20-50 ms residual sd (some windows 0.1 s with split double blinks) | `run.sh fit` |
+| Error of a 40 s tick fit extrapolated | rms 0.07 s at 0-25 s, 0.16 at 25-50, 0.23 at 50-75, 0.33 at 75-100 | `run.sh extrap` |
+| Seed recovery to confirmed | median 369 s (285-437, 16) | logs |
+| Pre-check reset (no shiny in range) | median 378 s (10 of 26 seeds) | logs |
+| Soft reset to the next freeze | 50 s (20) | logs |
+| Slate to chamber, then first anchor | 30 s, then 86 s | logs |
+| Wait per advance in the chamber | 0.865 s | logs |
+| Outcomes, reset-aimed presses | hits 537 (Latias t3), 2139 (t7), 1590 (t9); misses 2824, 2676 (t4), 2584, 1934 (t9), 4604 (t13), 2281 (t14) | logs |
+
+The tick is not a constant: within one boot it wanders by several milliseconds per tick within a
+minute or two. A wander model (Ornstein-Uhlenbeck, sd 4 ms, correlation 30 s, `run.sh calib`)
+reproduces the extrapolation table; the strategy runs also use a milder one (2.5 ms, 40 s) and
+none.
+
+### 10.3 Drift, offset or model
+
+No target has another shiny within ±60 advances, so a miss means the press landed elsewhere and a
+hit means it landed on the target. Log-likelihood of the 11 outcomes (higher is better; σ = 2 ms):
+
+| Model | k = -1 | k = 0 | k = +1 | k = +2 | k = +3 |
+|---|---|---|---|---|---|
+| reset, delay 84 + k | -26.7 | -33.9 | -11.9 | -6.8 | -12.3 |
+| continuous, delay 85 + k | -15.6 | **-3.3** | -8.2 | -15.3 | -26.5 |
+
+- The continuous model with its fitted delay (85) explains the outcomes about 30 times better than
+  the reset model with its best constant (`advance_offset=+2`). Under it, the calibration catches
+  (t5, t6) land where they did, and t4 attempts 2 and 3, testing-9 attempt 3 and testing-14 are
+  each off by a definite advance: +2, +1, -1 and +1 or +2. Drift barely changes these: the
+  probabilities move by a few percent between σ = 0 and 4 ms, except for testing-13, whose press was
+  21 minutes after its final anchor (it had re-targeted to 4604) and is a coin toss on any model.
+- Under the reset model, +2 explains the four `advance_offset=0` misses (t4 ×2, testing-13,
+  testing-14) but not testing-9 attempt 3, which it puts on the target (94-100 %) at `+2`.
+- The `Confirm models` lines said as much: testing-13's continuous count was 4602..4605 and
+  testing-14's 2283..2281, both ends disagreeing; testing-14 was a reset fallback because the
+  continuous model had no confirm. Over the whole phase window, testing-14 had a 2-22 % chance (σ = 0 to 4 ms).
+- No single `delay_ms` or `advance_offset` turns the misses into hits while keeping 1590 and 2139
+  (`run.sh attempts sweep`): the needed shifts have both signs.
+- The continuous plan checks only the two ends of the phase window. The Pokémon's blink chain is
+  chaotic (a blink that swaps order with a player tick takes a different roll and so a different
+  next interval), so a phase between the ends can put the confirm on another advance. In a
+  noise-free simulation, half of the plans whose ends agree still miss.
+
+### 10.4 Re-anchor strategies
+
+P(hit) per trigger with its 95 % interval (400 worlds, tick wander 4 ms / 30 s, blink noise 25 ms),
+the same with the milder wander and with none, the share lost (re-anchor overrun or no anchor),
+the share pressed on the wrong advance, and the median time from the final anchor to the press.
+"Late refinement" keeps watching blinks after the lock, re-identifies on the latest 16 blinks in a
+narrow window after each new one, and re-plans the continuous confirm, keeping the last plan whose
+open is still at least 3 s after that blink. "No press" is no continuous plan for the target and no
+fallback (or a fallback that picks another target).
+"Early stop" locks only when the phase width is ≤ 0.5 s and the continuous plan reaches the
+target, else keeps watching to the cap and keeps the tightest anchor.
+
+| Strategy | P(hit) | mild wander | no wander | lost (overrun, no anchor) | off by ≥ 1 | no press | reset fallback | re-anchor p50 | anchor to press p50 |
+|---|---|---|---|---|---|---|---|---|---|
+| a old: 120s lead, no cap | 24.0 ± 4.2 % | 25.2 % | 21.5 % | 16.5 % | 51.8 % | 7.8 % | 60.8 % | 75 s | 56 s |
+| b #490: 240s lead, 30s cap | 21.8 ± 4.0 % | 20.0 % | 17.8 % | 5.5 % | 63.0 % | 9.8 % | 78.5 % | 74 s | 173 s |
+| c 240s + stop when w<=0.5 & cont plan | 35.8 ± 4.7 % | 41.0 % | 36.2 % | 2.2 % | 55.0 % | 7.0 % | 39.5 % | 180 s | 111 s |
+| d c + late refinement (16 blinks) | 66.0 ± 4.6 % | 62.8 % | 61.5 % | 1.0 % | 29.0 % | 4.0 % | 14.2 % | 179 s | 39 s |
+| d' c + late refinement (10 blinks) | 54.8 ± 4.9 % | 59.0 % | 56.8 % | 0.8 % | 40.2 % | 4.2 % | 12.2 % | 190 s | 34 s |
+| e1 b + late refinement | 66.5 ± 4.6 % | 62.8 % | 62.5 % | 0.0 % | 30.5 % | 3.0 % | 8.0 % | 74 s | 40 s |
+| e2 300s lead + c + refine | 65.2 ± 4.7 % | 62.8 % | 61.5 % | 1.7 % | 29.8 % | 3.2 % | 8.2 % | 183 s | 39 s |
+| e3 b, no reset fallback | 7.0 ± 2.5 % | 7.8 % | 10.0 % | 0.0 % | 14.8 % | 78.2 % | 0.0 % | 74 s | 174 s |
+| f c + whole-window phase check | 34.0 ± 4.6 % | 38.8 % | 31.2 % | 3.5 % | 54.2 % | 8.2 % | 64.8 % | 210 s | 80 s |
+| g d + whole-window phase check | 50.0 ± 4.9 % | 51.8 % | 45.0 % | 1.5 % | 41.0 % | 7.5 % | 49.2 % | 210 s | 51 s |
+| h g, no reset fallback | 44.2 ± 4.9 % | 45.5 % | 42.8 % | 0.0 % | 7.2 % | 48.5 % | 0.0 % | 210 s | 23 s |
+| j g, refinement on the last 40 blinks | 48.8 ± 4.9 % | 49.0 % | 43.5 % | 2.5 % | 41.0 % | 7.8 % | 50.8 % | 210 s | 48 s |
+| k j with 300s lead | 49.2 ± 4.9 % | 49.5 % | 41.2 % | 3.0 % | 40.5 % | 7.2 % | 46.2 % | 270 s | 53 s |
+| i g with 180s lead | 47.0 ± 4.9 % | 47.0 % | 41.0 % | 4.6 % | 42.0 % | 6.5 % | 54.2 % | 150 s | 52 s |
+
+Expected minutes per shiny at a 3000 cap (10.5): a 141, b 154, c 94, d/e1 51, h 77.
+
+### 10.5 Advance cap
+
+Expected minutes per shiny, attempts (seeds) per shiny, and the share of seeds reset at the
+pre-check, for a per-trigger P(hit) of 0.2 (today) and 0.66 (late refinement) or 0.8 (assumed
+after calibration). The share with a shiny only below the first anchor is about 1 %.
+
+| Cap | Pre-check resets | min/shiny p=0.2 | attempts | min/shiny p=0.66 | attempts | min/shiny p=0.8 | attempts |
+|---|---|---|---|---|---|---|---|
+| 1500 | 76.3 % | 208 | 22.5 | 62 | 6.8 | 51 | 5.6 |
+| 2000 | 67.4 % | 177 | 16.0 | 53 | 4.8 | 44 | 4.0 |
+| 2500 | 59.6 % | 169 | 12.7 | 51 | 3.9 | 42 | 3.2 |
+| 3000 | 52.9 % | 170 | 10.8 | 51 | 3.3 | 42 | 2.7 |
+| 3500 | 46.8 % | 175 | 9.6 | 52 | 2.9 | 43 | 2.4 |
+
+The optimum is flat between 2500 and 3000: a shorter cap resets more seeds at the pre-check, a
+longer one waits longer per trigger. Raising P(hit) matters three times more than the cap.
+
+### 10.6 Recommendation
+
+1. Aim on the continuous model only and add the late refinement (strategy e1: #490's 240 s lead and
+   30 s cap, then refine to the press). It takes P(hit) from about 0.2 to about 0.66 in the
+   simulation, and the time per shiny from about 2.5 h to under 1 h.
+2. Keep the reset fallback until the refinement lands; without it, #490 hits 7 % instead of 22 %.
+3. The lead matters little once the refinement runs (240 and 300 s: 66 and 65 %; with the phase
+   check, 180, 240 and 300 s: 47, 50 and 49 %); the old 120 s lead loses 16 % to overruns.
+4. Do not add a whole-window phase check as a gate: it trades presses on the wrong advance for
+   attempts with no press, and P(hit) drops (66 % to 50 %).
+5. Use `advance_offset=0` with `trigger_model=continuous`; a reset-calibrated +2 makes it worse.
+6. Cap the target at 2500-3000 advances.
+
+### 10.7 Assumptions
+
+- The game follows the continuous timeline with a constant 85-advance delay for Latios, and the
+  press reaches the game with a constant latency (folded into the delay) and 5 ms jitter.
+- Blinks are seen with Gaussian noise and correct single/double types; no capture gaps or missed
+  blinks. The real windows had both, so the simulated re-anchors are shorter than the console's
+  (median 74 s against 106 s) and overruns are underestimated.
+- The tick wander is fitted to 14 windows from one console on one day.
+- P(hit) does not depend on how far the target is (the final re-anchor resets the drift).
+- An attempt lost to an overrun or with no press costs as much as a miss.

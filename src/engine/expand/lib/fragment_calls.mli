@@ -6,8 +6,9 @@
     [{"id": "heal_lavender", "fragment": "heal_at", "args": {"town":
      "lavender"}, "why": "..."}]. It takes exactly the fragment's params, each a
     string. Each of the fragment's events gets the call's id (its own id a
-    suffix: [heal_lavender.walk]), its own [why] or else the call's, and the
-    call's [skip_if]. *)
+    suffix: [heal_lavender.walk]), its own [why] or else the call's, and its own
+    [skip_if] flags followed by the call's: it is skipped when any of them
+    holds. *)
 
 type resolve =
   kind:string -> string -> field:string option -> (string, string) result

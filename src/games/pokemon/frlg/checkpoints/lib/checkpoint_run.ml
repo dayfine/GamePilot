@@ -81,8 +81,7 @@ let check_menu (plan : PE.Plan.t) =
       | Some other ->
           Error (Printf.sprintf "execution.menu %S is not \"full\"" other))
 
-(* English species names are loaded only when a condition reads the Pokédex or
-   party. *)
+(* Species names: loaded only when a condition reads the Pokédex or party. *)
 let read_species () =
   Result.map Frlg_text.Species_names.load
     (Repo_io.Repo_files.require Frlg_text.Data_files.species_names_eng)
@@ -101,6 +100,8 @@ let check_skip_conditions (checkpoint : PE.Plan.checkpoint) =
     List.concat_map (fun (e : PE.Plan.event) -> e.skip_if) checkpoint.events
   in
   let* () = check_each A.Skip_conditions.check_syntax conditions in
+  let fly_maps = Frlg_places.Place_table.fly_maps in
+  let* () = A.Skip_conditions.check_on_map ~fly_maps conditions in
   check_species_conditions conditions
 
 let check_plan (plan : PE.Plan.t) =
