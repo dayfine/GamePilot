@@ -138,8 +138,8 @@ The hub listens on 0.0.0.0 with no login, and a tap moves a real console, so:
 2. The hub's input route and manual session: `--manual-control`, the four routes, the peer and
    header checks, the session the hub starts and stops, the idle timeout, and each tap through
    the daemon's lease; OCaml tests with a fake tap and a fake session.
-3. The panel: the Drive button on a console card, the live picture, the keymap over it, the keydown
-   highlight, and the log of taps the daemon confirmed.
+3. The panel: a Drive by Hand section (pick a console, Take Control, Leave), the live picture, the
+   keymap over it, the keydown highlight, and the log of taps the daemon confirmed.
 4. A browser-level check in `src/hub/test/test_hub_ui.mjs`: the real hub with
    `--manual-control local`, a fake daemon speaking JSON-RPC and a session claim naming it; a
    keydown in the page reaches the fake daemon as a `submit` and comes back as a log line. Never a
