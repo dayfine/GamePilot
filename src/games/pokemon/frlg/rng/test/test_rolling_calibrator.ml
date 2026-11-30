@@ -146,7 +146,16 @@ let test_outlier_rejection () =
           ~used_ingame_offset:4 ~used_csf_offset:0.0 ~seed_delta_frames:30
           ~advance_delta:(-50)));
   check_eq ~show:string_of_int "original calibrator untouched" 1
-    (Rolling_calibrator.count cal)
+    (Rolling_calibrator.count cal);
+  (* A fresh run's first miss sets the window, however far it is. *)
+  let _, first =
+    Rolling_calibrator.record Rolling_calibrator.empty ~used_boot_offset_ms:0
+      ~used_ingame_offset:0 ~used_csf_offset:0.0 ~seed_delta_frames:0
+      ~advance_delta:108
+    |> expect_accepted "a first miss of +108 advances"
+  in
+  check_eq ~show:string_of_int "first miss moves the in-game offset" (-108)
+    first.ingame_offset
 
 let encounter_slots_path = "../../assets/encounter_slots_firered.json"
 let console_b_tid_xor_sid = 15287 lxor 51290

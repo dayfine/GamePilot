@@ -76,3 +76,20 @@ function renderRecord(r) {
     $("verdict").append(" ", Object.assign(el("a", "", "open the live page"), {href: "./"}));
   }
 }
+
+// The frames the run kept for good (run.json's kept_frames: a shiny's at its
+// verdict and on its Summary), each a thumbnail linking to the full frame.
+function renderKept(names) {
+  $("kept").replaceChildren(...names.map((name) => {
+    const link = el("a");
+    link.href = "files/" + encodeURIComponent(name);
+    link.target = "_blank";
+    const img = el("img");
+    img.src = link.href;
+    img.alt = name;
+    img.loading = "lazy";
+    link.append(img, el("span", "", name));
+    return link;
+  }));
+  $("kept-box").hidden = !names.length;
+}

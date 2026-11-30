@@ -161,7 +161,7 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba)
       Wild_rng_steps.policy_catch_for ~log ~find_encounter ~on_miss
         ~catch_mode:plan.catch_mode ~visual_shiny_check:plan.visual_shiny_check
         plan.capture;
-    shiny_at = (fun slot -> Wild_rng_steps.shiny_at ~log ~slot);
+    shiny_at = Wild_rng_steps.shiny_at ~log ~species:plan.species;
     log;
     show_counters;
   }

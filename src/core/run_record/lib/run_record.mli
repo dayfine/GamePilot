@@ -93,8 +93,19 @@ val options_fields : (string * string) list -> (string * Yojson.Safe.t) list
 (** [{!info.options}] as run.json and the series' record write them: one
     [options] object of strings; none for no option. *)
 
-val run_json : run -> ended_ms:int -> ending option -> Yojson.Safe.t
-(** run.json: without the end fields while [None]. *)
+val run_json :
+  ?kept_frames:string list ->
+  run ->
+  ended_ms:int ->
+  ending option ->
+  Yojson.Safe.t
+(** run.json: without the end fields while [None]; [kept_frames] (the folder's
+    {!kept_frames}, [[]] by default) as its ["kept_frames"] list of file names,
+    left out when empty. *)
+
+val kept_frames : t -> string list
+(** The frames the run kept for good in its folder (Effects.keep_run_frame:
+    [kept-*.png]), by name, sorted. *)
 
 val start :
   ?attempt:int * int ->
@@ -107,8 +118,9 @@ val start :
 (** The run's folder ({!create}) and its run.json. *)
 
 val finish : runs_dir:string -> run -> summary:string -> ending -> unit
-(** summary.txt, KEEP on a failure, run.json with the result, the RESULTS.tsv
-    row. *)
+(** summary.txt, KEEP on a failure or when the folder holds {!kept_frames} (the
+    disk cleanup deletes no folder with KEEP), run.json with the result and the
+    kept frames, the RESULTS.tsv row. *)
 
 type save = Frame | State
 
