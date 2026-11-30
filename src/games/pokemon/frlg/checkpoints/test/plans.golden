@@ -226,74 +226,66 @@ postconditions:
 party includes paras
 no repeat
 == dex_evolutions/plans/01-evolution-stones.plan.json
-frlg 01-evolution-stones from CeladonCity (11, 15) south: 4 route, 3 game_action
+frlg 01-evolution-stones from CeladonCity (11, 15) south: 4 route, 5 game_action
 to_4f_clerk: [run] route to CeladonCity_DepartmentStore_1F (6, 2) north
 to_4f_clerk.lift: [lift_floor] game_action {"from":"1F","to":"4F"} => CeladonCity_DepartmentStore_4F (6, 2) south
 to_4f_clerk.walk: [run] route to CeladonCity_DepartmentStore_4F (3, 11) south
-buy_stones: [mart] game_action {"map":"CeladonCity_DepartmentStore_4F","items":[{"item":"fire-stone","quantity":1},{"item":"leaf-stone","quantity":1},{"item":"water-stone","quantity":1}]}
+buy_fire_stone: [mart] game_action {"map":"CeladonCity_DepartmentStore_4F","items":[{"item":"fire-stone","quantity":1}]} skip_if bag_has_item:fire-stone:1
+buy_leaf_stone: [mart] game_action {"map":"CeladonCity_DepartmentStore_4F","items":[{"item":"leaf-stone","quantity":1}]} skip_if bag_has_item:leaf-stone:1
+buy_water_stone: [mart] game_action {"map":"CeladonCity_DepartmentStore_4F","items":[{"item":"water-stone","quantity":1}]} skip_if bag_has_item:water-stone:1
 out_of_dept_store: [run] route to CeladonCity_DepartmentStore_4F (6, 2) north
 out_of_dept_store.lift: [lift_floor] game_action {"from":"4F","to":"1F"} => CeladonCity_DepartmentStore_1F (6, 2) south
 out_of_dept_store.walk: [run] route to CeladonCity (48, 12) south
 retries 0
 postconditions:
-item fire-stone gained 1
-item leaf-stone gained 1
-item water-stone gained 1
-money spent 6300
+item fire-stone at least 1
+item leaf-stone at least 1
+item water-stone at least 1
 no repeat
-== dex_evolutions/plans/02-evolve-exclusives.plan.json
-frlg 02-evolve-exclusives from CeladonCity (48, 12) south: 2 route, 18 game_action
+== dex_evolutions/plans/02-catcher-parasect.plan.json
+frlg 02-catcher-parasect from CeladonCity (48, 12) south: 2 route, 3 game_action
 to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
-make_room: [pc_deposit] game_action {"species":["scyther","blastoise"]}
-withdraw_ekans: [pc_withdraw] game_action {"species":"ekans"}
-withdraw_oddish_1: [pc_withdraw] game_action {"species":"oddish"}
-ekans_to_arbok: [candy_level] game_action {"species":"ekans","target_level":22,"evolve":true,"expect_species":"arbok"}
-oddish_1_to_gloom: [candy_level] game_action {"target_slot":6,"target_level":23,"evolve":true,"expect_species":"gloom"}
-gloom_to_vileplume: [use_evolution_stone] game_action {"item":"leaf-stone","species":"gloom","expect_species":"vileplume"}
-store_arbok_vileplume: [pc_deposit] game_action {"species":["arbok","vileplume"]}
-withdraw_oddish_2: [pc_withdraw] game_action {"species":"oddish"}
-withdraw_growlithe: [pc_withdraw] game_action {"species":"growlithe"}
-oddish_2_to_gloom: [candy_level] game_action {"target_slot":5,"target_level":23,"evolve":true,"expect_species":"gloom"}
-growlithe_to_arcanine: [use_evolution_stone] game_action {"item":"fire-stone","species":"growlithe","expect_species":"arcanine"}
-store_gloom_arcanine: [pc_deposit] game_action {"species":["gloom","arcanine"]}
-withdraw_scyther: [pc_withdraw] game_action {"species":"scyther"}
-withdraw_blastoise: [pc_withdraw] game_action {"species":"blastoise"}
-scyther_to_2: [party_swap] game_action {"species":"scyther","target_slot":2}
-blastoise_to_3: [party_swap] game_action {"species":"blastoise","target_slot":3}
-pidgeotto_to_4: [party_swap] game_action {"species":"pidgeotto","target_slot":4}
-oddish_to_5: [party_swap] game_action {"slot_a":5,"slot_b":6}
-out_of_center: [run] route to CeladonCity (48, 12) south
-retries 0
-postconditions:
-party includes scyther, blastoise, pidgeotto
-scyther in slot 2
-blastoise in slot 3
-pidgeotto in slot 4
-item leaf-stone used 1
-item fire-stone used 1
-no repeat
-== dex_evolutions/plans/03-catcher-parasect.plan.json
-frlg 03-catcher-parasect from CeladonCity (48, 12) south: 2 route, 3 game_action
-to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
-lead_with_shiny: [party_swap] game_action {"slot_a":1,"slot_b":6}
+lead_with_spore_parasect: [party_swap] game_action {"slot_a":1,"slot_b":6}
 store_old_parasect: [pc_deposit] game_action {"species":["parasect"]}
 level_parasect: [candy_level] game_action {"species":"parasect","target_level":50,"evolve":false,"keep_moves":["spore","stun-spore"],"expect_moves":["spore","stun-spore"],"max_candies":23}
 out_of_center: [run] route to CeladonCity (48, 12) south
 retries 0
 postconditions:
-party in order parasect, scyther, blastoise, pidgeotto, oddish
+parasect in slot 1
 parasect knows spore, stun-spore
 parasect at least Lv 50
+no repeat
+== dex_evolutions/plans/03-evolve-exclusives.plan.json
+frlg 03-evolve-exclusives from CeladonCity (48, 12) south: 2 route, 13 game_action
+to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
+withdraw_ekans: [pc_withdraw] game_action {"species":"ekans"}
+ekans_to_arbok: [candy_level] game_action {"species":"ekans","target_level":22,"evolve":true,"expect_species":"arbok"}
+store_arbok: [pc_deposit] game_action {"species":["arbok"]}
+withdraw_oddish_1: [pc_withdraw] game_action {"species":"oddish"}
+oddish_1_to_gloom: [candy_level] game_action {"target_slot":6,"target_level":23,"evolve":true,"expect_species":"gloom"}
+gloom_to_vileplume: [use_evolution_stone] game_action {"item":"leaf-stone","species":"gloom","expect_species":"vileplume"}
+store_vileplume: [pc_deposit] game_action {"species":["vileplume"]}
+withdraw_oddish_2: [pc_withdraw] game_action {"species":"oddish"}
+oddish_2_to_gloom: [candy_level] game_action {"target_slot":6,"target_level":23,"evolve":true,"expect_species":"gloom"}
+store_gloom: [pc_deposit] game_action {"species":["gloom"]}
+withdraw_growlithe: [pc_withdraw] game_action {"species":"growlithe"}
+growlithe_to_arcanine: [use_evolution_stone] game_action {"item":"fire-stone","species":"growlithe","expect_species":"arcanine"}
+store_arcanine: [pc_deposit] game_action {"species":["arcanine"]}
+out_of_center: [run] route to CeladonCity (48, 12) south
+retries 0
+postconditions:
+item leaf-stone used 1
+item fire-stone used 1
 no repeat
 == dex_evolutions/plans/04-pc-rare-candies.plan.json
 frlg 04-pc-rare-candies from CeladonCity (48, 12) south: 2 route, 2 game_action
 to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
-stored_candies: [check_item_storage] game_action {"item":"rare-candy"}
-withdraw_candies: [withdraw_from_item_storage] game_action {"item":"rare-candy","count":60}
+stored_candies: [check_item_storage] game_action {"item":"rare-candy"} skip_if bag_has_item:rare-candy:60
+withdraw_candies: [withdraw_from_item_storage] game_action {"item":"rare-candy","count":60} skip_if bag_has_item:rare-candy:60
 out_of_center: [run] route to CeladonCity (48, 12) south
 retries 0
 postconditions:
-item rare-candy gained 60
+item rare-candy at least 60
 no repeat
 == mail_glitch/plans/01-celadon-setup.plan.json
 frlg 01-celadon-setup from anywhere outdoors: 6 game_action, 7 route, 1 talk, 1 scene

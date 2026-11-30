@@ -289,8 +289,8 @@ let all =
     supplies;
     team_training;
     catcher_prep;
-    dex_evolutions;
     dex_collection;
+    dex_evolutions;
     wild_rng;
     static_rng;
   ]
