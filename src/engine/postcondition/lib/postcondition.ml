@@ -77,16 +77,14 @@ let money_spent amount ~start ~read =
 
 let unmet = List.filter (fun r -> r.verdict <> Passed)
 
-let nothing_ran r =
+let nothing_made r =
   if r.of_change then
     {
       r with
       verdict = Passed;
-      detail = "no event ran (every one skipped): nothing to change";
+      detail = "no event that could make it ran (each skipped)";
     }
   else r
-
-let after_every_event_skipped = List.map nothing_ran
 
 let result_to_string r =
   Printf.sprintf "%s: %s: %s" r.what (verdict_name r.verdict) r.detail

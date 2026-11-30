@@ -40,3 +40,18 @@ let position (p : Postconditions.t) =
   Option.map (fun grid -> Pose.Grid grid) p.position
 
 let end_place (_ : Postconditions.t) = None
+
+(* Whether the action can make the promise of a change: a walk only moves the
+   player (money only when it fights on the way), a Fly ([fly], a game
+   action) and a save change nothing promised; anything else may. *)
+let can_change (doing : Action.t Engine_rules.Event_action.t)
+    (r : Engine_postcondition.Postcondition.result) =
+  match doing with
+  | Game (Route { fight_wild; fight_trainers; _ }) ->
+      (fight_wild || fight_trainers) && r.what = "money"
+  | Game (Legs { fight_wild; _ }) -> fight_wild && r.what = "money"
+  | Game (Ready _ | Step _) | Named "fly" | Builtin Save -> false
+  | Game (New_game | Game_settings | Battle _ | Train _ | Heal | Shop _)
+  | Named _
+  | Builtin (Talk | Answer _ | Scene) ->
+      true

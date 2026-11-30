@@ -82,6 +82,13 @@ module type GAME_RULES = sig
       reckon it from the plan (FireRed: the start's tile until a walk moves it),
       and a checkpoint that does not move ends where it starts (FireRed's ACE
       01-enter-code). *)
+
+  val can_change :
+    Action.t Event_action.t -> Engine_postcondition.Postcondition.result -> bool
+  (** Whether the event's action can make this promise of a change (an item
+      used, money spent): the runner passes a promise of a change when every
+      event that can make it was skipped and none ran ({!Engine_run.Runner}).
+      [true] when unsure: the promise is then checked. *)
 end
 
 (** {2 Pieces}
@@ -93,6 +100,9 @@ end
 
 module Builtin_action = Builtin_action
 (** {!Builtin_action}: talk, answer, scene and save. *)
+
+module Event_action = Event_action
+(** {!Event_action}: what an event does, for {!GAME_RULES.can_change}. *)
 
 module Command_step = Command_step
 (** {!Command_step}: a command's step, by name. *)

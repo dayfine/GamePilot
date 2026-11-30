@@ -52,11 +52,11 @@ val money : Money.t -> start:int option -> read:int -> result
     [read] by exactly the amount: ["spent $4100 ($29202 to $25102)"]; not
     checked when the start was not read ([None]). *)
 
-val after_every_event_skipped : result list -> result list
-(** The results of a run whose events were all skipped: each promise of a change
-    passes, ["no event ran (every one skipped): nothing to change"], as the
-    flags that skipped the events say the save already holds what they would
-    have done; the others are kept. *)
+val nothing_made : result -> result
+(** A promise of a change passed:
+    ["no event that could make it ran (each skipped)"], as the flags that
+    skipped those events say the save already holds it; any other result as it
+    was. *)
 
 val unmet : result list -> result list
 (** The results that failed or were not checked. *)
