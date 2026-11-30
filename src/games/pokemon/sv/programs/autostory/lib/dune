@@ -1,0 +1,11 @@
+(library
+ (name sv_autostory)
+ (public_name gamepilot.sv_autostory)
+ (libraries
+  gamepilot.sv_engine
+  gamepilot.sv_rules
+  gamepilot.sv_readers
+  gamepilot.sv_actions
+  gamepilot.engine_run
+  gamepilot.effects
+  gamepilot.wire))

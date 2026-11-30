@@ -1,0 +1,21 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "PA 000, PokemonSV_AutoStory_Segment_00.cpp",
+    "postconditions": {}
+  },
+  "checkpoint": {
+    "id": "000-opening-movie",
+    "title": "Stand up and walk left in the bedroom",
+    "events": [
+      {
+        "id": "opening_movie",
+        "kind": "opening_movie",
+        "why": "After confirming name and appearance, advance the opening movie until the bedroom stick prompt, then stand up and walk left."
+      }
+    ]
+  }
+}

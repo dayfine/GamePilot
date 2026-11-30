@@ -1,0 +1,8 @@
+{"image":"movie-1080.png","probes":{"sv.bedroom.l_stick":{"blobs":[],"kind":"core.find@1"}}}
+{"image":"stick-1080.png","probes":{"sv.bedroom.l_stick":{"blobs":[{"fill":0.6875,"filter":0,"h":24.0,"score":0.0,"w":32.0,"x":858.0,"y":995.0}],"kind":"core.find@1"}}}
+{"image":"other-1080.png","probes":{"sv.bedroom.l_stick":{"blobs":[{"fill":0.637778,"filter":0,"h":30.0,"score":106.102,"w":30.0,"x":858.0,"y":995.0}],"kind":"core.find@1"}}}
+{"image":"edge-1080.png","probes":{"sv.bedroom.l_stick":{"blobs":[{"fill":0.6875,"filter":0,"h":24.0,"score":0.0,"w":32.0,"x":835.0,"y":995.0}],"kind":"core.find@1"}}}
+{"image":"movie-720.png","probes":{"sv.bedroom.l_stick":{"blobs":[],"kind":"core.find@1"}}}
+{"image":"stick-720.png","probes":{"sv.bedroom.l_stick":{"blobs":[{"fill":0.696429,"filter":0,"h":24.0,"score":50.947,"w":31.5,"x":858.0,"y":994.5}],"kind":"core.find@1"}}}
+{"image":"other-720.png","probes":{"sv.bedroom.l_stick":{"blobs":[{"fill":0.6525,"filter":0,"h":30.0,"score":114.039,"w":30.0,"x":858.0,"y":994.5}],"kind":"core.find@1"}}}
+{"image":"edge-720.png","probes":{"sv.bedroom.l_stick":{"blobs":[{"fill":0.696429,"filter":0,"h":24.0,"score":50.947,"w":31.5,"x":835.5,"y":994.5}],"kind":"core.find@1"}}}
