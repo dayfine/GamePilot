@@ -55,7 +55,9 @@ Runs on: mGBA, the Switch (in its GBA app).
   them, and `sell-rare-candy=0` skips the sale.
 - `21-game-corner-coins` then buys coins until the Coin Case holds 5,600 (at most ¥112,000,
   skipped when it holds them already) for the two Dratini prizes (`22`). It reads the money first
-  and fails without buying when it falls short. Clefairy's (`23`) coins come later.
+  and fails without buying when it falls short. Clefairy's (`23`) coins come later. When fewer
+  Dratini are still needed, `--options coins=N` fills the Coin Case to `N` instead (2,800 for one,
+  at most ¥56,000).
 
 <!-- generated:needs -->
 - 1 free party slot (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff, horsea in 25-switch-horsea)
@@ -92,6 +94,7 @@ Give each as `--options KEY=VALUE`:
 | `species` | text | optional | comma-separated species slugs for target=specific-list (e.g. ekans,voltorb) |
 | `sell-rare-candy` | 0 to 99 | optional | most Rare Candies 20-sell-rare-candies sells (plan: 47; 0 skips it) |
 | `keep-rare-candy` | 0 to 999 | optional | Rare Candies 20-sell-rare-candies leaves in the bag (plan: 20) |
+| `coins` | 1 to 9999 | optional | coins 21-game-corner-coins fills the Coin Case to (plan: 5600, two Dratini; 2800 for one) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |

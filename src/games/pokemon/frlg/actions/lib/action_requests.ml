@@ -158,7 +158,10 @@ let readers ~options stocks =
     ("give_bag_item", give_bag_item ~options);
     ("party_swap", party_swap ~options);
     ("mart_sell", into (fun s -> Mart_sell s) Mart_sell.of_args);
-    ("buy_coins", into (fun n -> Buy_coins n) Game_corner.coins_of_args);
+    ( "buy_coins",
+      into
+        (fun n -> Buy_coins (Game_corner.apply_options options n))
+        Game_corner.coins_of_args );
     ( "redeem_prize_mon",
       into (fun n -> Redeem_prize_mon n) Game_corner.prize_slot_of_args );
     ("ingame_trade", ingame_trade);

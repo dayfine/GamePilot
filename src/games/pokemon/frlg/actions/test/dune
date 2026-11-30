@@ -282,3 +282,17 @@
  (libraries ounit2 matchers gamepilot.frlg_actions)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_coins_option)
+ (modules test_coins_option)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.json_field
+  gamepilot.run_options
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_deriving.show)))
