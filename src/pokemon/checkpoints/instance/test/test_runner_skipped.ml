@@ -1,7 +1,7 @@
-(* Runner.run on a checkpoint whose events that skip all did: its promise of
-   a change (20 coins gained) passes, as nothing ran to make it, even when a
-   walk with no skip_if ran; the same checkpoint with its events run, the
-   coins unchanged, fails on it. *)
+(* Runner.run and a promise of a change (20 coins gained): it passes when
+   every event that can make it (the rules' can_change: a purchase can, a Fly
+   cannot) was skipped, even when a Fly ran; when such an event ran, the
+   coins unchanged, it fails. *)
 
 open OUnit2
 open Matchers
@@ -27,13 +27,16 @@ let checkpoint =
       {|{"id": "leave", "kind": "scene", "skip_if": ["bought"]}|};
     ]
 
-(* The same, then a walk out that always runs (dex_evolutions 07, console B
-   2026-11-30: its Water Stone promise failed with only the walk run). *)
-let with_walk =
+(* Dex_evolutions 07's shape: a Fly that runs unless the player is in town,
+   the change-making step that skips once the save holds it, and a Fly out.
+   Console B, 2026-11-30: with the purchase skipped and the Flies run, its
+   promise failed. *)
+let fly_buy_fly =
   Plan_files.checkpoint_of_events
     [
+      {|{"id": "fly_in", "kind": "game_action", "action": "fly", "args": {}, "skip_if": ["in_town"]}|};
       {|{"id": "buy", "kind": "game_action", "action": "mart", "args": {}, "skip_if": ["bought"]}|};
-      {|{"id": "leave", "kind": "scene"}|};
+      {|{"id": "fly_out", "kind": "game_action", "action": "fly", "args": {}}|};
     ]
 
 (* Neither event skips: the walk ran with the purchase. *)
@@ -47,7 +50,8 @@ let no_skips =
 (* The run, the game reading 50 coins at the start and 50 at the end. *)
 let run ?(checkpoint = checkpoint) ~flags () =
   let game, _log =
-    Scripted_game.make { Scripted_game.script with actions = [ "mart" ]; flags }
+    Scripted_game.make
+      { Scripted_game.script with actions = [ "mart"; "fly" ]; flags }
   in
   let observed : Postcondition_check.observed =
     {
@@ -67,9 +71,13 @@ let tests =
   [
     ( "every event skipped: the change promised passes" >:: fun _ ->
       assert_that (run ~flags:[ "bought" ] ()) is_ok );
-    ( "the purchase skipped, a walk with no skip_if ran: the promise passes"
+    ( "07 alone: the purchase skipped, both Flies ran: the promise passes"
     >:: fun _ ->
-      assert_that (run ~checkpoint:with_walk ~flags:[ "bought" ] ()) is_ok );
+      assert_that (run ~checkpoint:fly_buy_fly ~flags:[ "bought" ] ()) is_ok );
+    ( "in a chain: the Fly in skipped, the purchase ran: the promise fails"
+    >:: fun _ ->
+      assert_that (run ~checkpoint:fly_buy_fly ~flags:[ "in_town" ] ()) is_error
+    );
     ( "no event can skip, they ran and changed nothing: the promise fails"
     >:: fun _ -> assert_that (run ~checkpoint:no_skips ~flags:[] ()) is_error );
     ( "the events ran and changed nothing: the promise fails" >:: fun _ ->
