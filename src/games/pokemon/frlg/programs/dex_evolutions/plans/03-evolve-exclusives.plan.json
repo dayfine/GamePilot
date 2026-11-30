@@ -3,9 +3,18 @@
   "game": "frlg",
   "checkpoint": {
     "id": "03-evolve-exclusives",
-    "title": "From outside Celadon's Center: the boxed shiny Ekans, Oddish and Growlithe evolved one at a time at Celadon's PC into Arbok, Gloom, Vileplume and Arcanine, and stored again",
-    "start": {"map": "CeladonCity", "tiles": [[48, 12]], "facing": "south"},
+    "title": "From anywhere outdoors: the boxed shiny Ekans, Oddish and Growlithe evolved one at a time at Celadon's PC into Arbok, Gloom, Vileplume and Arcanine, and stored again",
+    "start": {"anywhere": "outdoors"},
     "events": [
+      {
+        "id": "fly_celadon",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {"town": "CeladonCity"},
+        "skip_if": ["on_map:CeladonCity"],
+        "declared_after": {"place": "celadon_center_outside"},
+        "why": "Fly to Celadon City: the run may start wherever another program left the player (#561); skipped when the run knows it is in Celadon."
+      },
       {
         "id": "to_pc",
         "kind": "route",
