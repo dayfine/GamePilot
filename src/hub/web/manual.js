@@ -129,10 +129,17 @@ function applyManualConsole(c) {
   renderManualState();
 }
 
+// The poll of GET /api/manual: a hub that does not answer (restarting, gone)
+// leaves the panel as it was until the next poll.
 async function loadManual() {
-  const r = await fetch('/api/manual');
-  if (!r.ok) return;
-  const j = await r.json();
+  let j;
+  try {
+    const r = await fetch('/api/manual');
+    if (!r.ok) return;
+    j = await r.json();
+  } catch (e) {
+    return;
+  }
   manual.allowed = !!j.allowed;
   manualEl('manualSection').classList.toggle('hidden', !manual.allowed);
   if (!manual.allowed) return;

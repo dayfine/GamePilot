@@ -907,6 +907,8 @@ test('Manual control: with the hub gone, a tap is logged as unreachable and the 
     page.key('KeyZ');
     await waitFor('the second line', async () => logLines(page).length === 2);
     assert.match(logLines(page)[0], /class="refused">B · hub unreachable/);
+    await page.sandbox.loadManual();
+    assert.equal(page.els('manualState').textContent, 'b: driving');
     await page.sandbox.manualLeave();
     assert.equal(page.els('manualState').textContent, 'not driving');
   } finally {
