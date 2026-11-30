@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "22-switch-clefairy",
+    "id": "23-switch-clefairy",
     "title": "From anywhere outdoors: shiny Clefairy prize at Celadon Game Corner, timed for the Switch, deposited",
     "start": {"anywhere": "outdoors"},
     "events": [

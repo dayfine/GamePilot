@@ -392,22 +392,8 @@ retries 0
 postconditions:
 coins at least 5600
 no repeat
-== dex_collection/plans/22-switch-clefairy.plan.json
-frlg 22-switch-clefairy from anywhere outdoors: 5 game_action, 3 route
-clefairy.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
-clefairy.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
-clefairy.save_before: [save_game] game_action {}
-clefairy.claim: [gift_rng] game_action {"species":"clefairy","prize_row":"1"}
-clefairy.save_claim: [save_game] game_action {}
-clefairy.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
-clefairy.deposit: [pc_deposit] game_action {"species":["clefairy"]}
-clefairy.outside: [run] route to CeladonCity (48, 12) south
-retries 0
-postconditions:
-none
-no repeat
-== dex_collection/plans/23-switch-dratini.plan.json
-frlg 23-switch-dratini from anywhere outdoors: 5 game_action, 3 route
+== dex_collection/plans/22-switch-dratini.plan.json
+frlg 22-switch-dratini from anywhere outdoors: 5 game_action, 3 route
 dratini.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
 dratini.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
 dratini.save_before: [save_game] game_action {}
@@ -416,6 +402,20 @@ dratini.save_claim: [save_game] game_action {}
 dratini.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
 dratini.deposit: [pc_deposit] game_action {"species":["dratini"]}
 dratini.outside: [run] route to CeladonCity (48, 12) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/23-switch-clefairy.plan.json
+frlg 23-switch-clefairy from anywhere outdoors: 5 game_action, 3 route
+clefairy.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
+clefairy.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
+clefairy.save_before: [save_game] game_action {}
+clefairy.claim: [gift_rng] game_action {"species":"clefairy","prize_row":"1"}
+clefairy.save_claim: [save_game] game_action {}
+clefairy.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
+clefairy.deposit: [pc_deposit] game_action {"species":["clefairy"]}
+clefairy.outside: [run] route to CeladonCity (48, 12) south
 retries 0
 postconditions:
 none

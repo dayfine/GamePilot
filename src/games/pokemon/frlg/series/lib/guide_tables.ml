@@ -79,13 +79,38 @@ let chain_need (room : Frlg_checkpoints.Party_room.need) =
       Some (Need.Money_at_least { amount; for_ = "all the purchases" })
   | n -> Some n
 
+(* The chain up to its first sale (a [mart_sell]): what the save pays for. The
+   purchases after it are paid from the sale (20-sell-rare-candies before
+   21-game-corner-coins). *)
+let until_sale (plan : Pokemon_engine.Plan.t) =
+  let rec take = function
+    | [] -> []
+    | (e : Pokemon_engine.Plan.event) :: rest ->
+        if e.way = Some "mart_sell" then [ e ] else e :: take rest
+  in
+  let events = take plan.checkpoint.events in
+  { plan with checkpoint = { plan.checkpoint with events } }
+
+let is_money = function
+  | Frlg_checkpoints.Need.Money_at_least _ -> true
+  | _ -> false
+
+(* The chain's needs, its money only what the save pays before a sale. *)
+let chain_needs stocks ~before plan =
+  let* needs = Frlg_checkpoints.Preflight.needs stocks ~before plan in
+  let* paid =
+    Frlg_checkpoints.Preflight.needs stocks ~before (until_sale plan)
+  in
+  let money = List.filter is_money paid in
+  (* paid's money is the chain's or less: in its place, or gone when nothing
+     before the sale costs money *)
+  Ok (List.concat_map (fun n -> if is_money n then money else [ n ]) needs)
+
 (* The chain's declared preconditions are its first checkpoint's: the save's
    state where it starts. *)
 let chain_lines stocks ~before (loaded : Pokemon_engine.Plan.t list) =
   let* room = Frlg_checkpoints.Party_room.chain_need loaded in
-  let* needs =
-    Frlg_checkpoints.Preflight.needs stocks ~before (as_one_plan loaded)
-  in
+  let* needs = chain_needs stocks ~before (as_one_plan loaded) in
   let line n = "- " ^ Frlg_checkpoints.Preflight.describe n in
   let needs =
     List.filter_map (chain_need room) needs
