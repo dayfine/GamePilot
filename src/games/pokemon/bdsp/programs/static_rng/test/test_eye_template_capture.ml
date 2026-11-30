@@ -3,14 +3,11 @@
    it, in the gray-pixel probe; the program watches until two blinks, finds
    them, cuts the template, uploads it as a PNG and searches a small box
    around it. The cut target is kept: asking again watches nothing. Frames
-   without blinks stop with a message saying so. A given template is located
-   in the same box by the daemon's NCC and tracked around its best placement.
+   without blinks stop with a message saying so.
 
    The capture box is checked against where console A's eye sat in every room
    (wire logs of 2026-11-27 and 11-29): it holds every logged placement, and
-   the track box made from each run's first placement holds the rest. The
-   hand-cut Soul room template is found in it on run frames of the usual
-   pedestal spot and of a save one tile further south (eye_box/). *)
+   the track box made from each run's first placement holds the rest. *)
 
 open OUnit2
 open Matchers
@@ -55,12 +52,9 @@ let image ~shut =
 let open_eye = image ~shut:false
 let shut_eye = image ~shut:true
 
-(* What the fake's NCC finds for a given template: its score and corner, of
-   the picture. *)
-let ncc_found = ref (0.95, 0.5, 0.68)
-
-(* Before this time the NCC finds only something else, scoring 0.5. *)
-let found_from_ms = ref 0.
+(* What the fake's NCC finds for a template: its score and corner, of the
+   picture. *)
+let ncc_found = (0.95, 0.5, 0.68)
 
 (* A minute of blinkless frames of the whole box would take the test as long
    to work through: that one sends a small corner of the skin instead. *)
@@ -85,9 +79,7 @@ let frame fake ~blinks : Wire.frame =
   let shut = List.exists (fun b -> fake.seq >= b && fake.seq < b + 4) blinks in
   let result (p : Wire.probe_spec) =
     if p.kind = "core.template_ncc@1" then
-      let score, x, y =
-        if fake.t < !found_from_ms then (0.5, 0.47, 0.6) else !ncc_found
-      in
+      let score, x, y = ncc_found in
       Wire.Template_ncc { score; x; y }
     else if !small then
       Wire.Gray_pixels
@@ -239,88 +231,10 @@ let test_no_blinks_stops _ =
           [
             contains_substring "could not cut the pedestal eye template";
             contains_substring "saw 0 blink";
-            contains_substring "GAMEPILOT_BDSP_PLAYER_EYE_PNG";
           ]));
   assert_that fake.uploads is_empty;
   (* A minute of frames, then it gave up. *)
   assert_that fake.t (ge (module Float_ord) 60_000.)
-
-(* An 18x20 PNG's first bytes: the signature and the IHDR's size. *)
-let given_png =
-  let b = Bytes.make 33 '\000' in
-  Bytes.blit_string "\137PNG\r\n\026\n" 0 b 0 8;
-  Bytes.set_int32_be b 16 18l;
-  Bytes.set_int32_be b 20 20l;
-  Bytes.to_string b
-
-let given () =
-  ETC.given_on_first_use ~picture ~id:"bdsp_eye_player" ~place:ETC.Pedestal
-    given_png
-
-let test_given _ =
-  ncc_found := (0.95, 0.5, 0.68);
-  let eye = given () in
-  let (first, second), fake =
-    run ~blinks (fun () -> (ETC.target eye, ETC.target eye))
-  in
-  let target = match first with Ok t -> t | Error e -> assert_failure e in
-  assert_that second (is_ok_and_holds (equal_to target));
-  assert_that fake.uploads (equal_to [ given_png ]);
-  assert_that target.template (equal_to "hash-1");
-  (* Searched for in the capture box, then a second of frames, no more. *)
-  assert_that
-    (List.map (fun (p : Wire.probe_spec) -> (p.kind, Some p.box)) fake.specs)
-    (equal_to
-       (List.map
-          (fun kind ->
-            (kind, Switch.Picture_box.clipped ~picture ETC.capture_box))
-          [ "core.gray_pixels@1"; "core.template_ncc@1" ]));
-  assert_that fake.t (lt (module Float_ord) 2_000.);
-  (* The track box: the 18x20 placement at (960, 734), 12 pixels around. *)
-  let px = 1. /. 1920. and py = ETC.capture_box.h /. float_of_int height in
-  let b = target.box in
-  assert_that (b.x, b.y, b.w, b.h)
-    (all_of
-       [
-         field
-           (fun (x, _, _, _) -> x)
-           (float_equal ~epsilon:1e-6 (0.5 -. (12. *. px)));
-         field (fun (_, _, w, _) -> w) (float_equal ~epsilon:1e-6 (42. *. px));
-         field (fun (_, _, _, h) -> h) (float_equal ~epsilon:1e-6 (44. *. py));
-         field
-           (fun (_, y, _, _) -> y)
-           (float_equal ~epsilon:2e-3 (0.68 -. (12. *. py)));
-       ])
-
-(* Never found: it searches 15 seconds of frames, not a second and not the
-   seed search's ten minutes, and says where to look. *)
-let test_given_not_found _ =
-  ncc_found := (0.5, 0.5, 0.68);
-  let result, fake = run ~blinks (fun () -> ETC.target (given ())) in
-  ncc_found := (0.95, 0.5, 0.68);
-  assert_that result
-    (is_error_and_holds
-       (all_of
-          [
-            contains_substring "pedestal eye not found in the capture box";
-            contains_substring "scores at most 0.500";
-            contains_substring "is the player at the tablet facing south?";
-          ]));
-  assert_that fake.t (is_between (module Float_ord) ~low:15_000. ~high:16_000.)
-
-(* Found late, after a few seconds under the score (a dialog still opening):
-   located, not refused. *)
-let test_given_found_late _ =
-  ncc_found := (0.95, 0.5, 0.68);
-  found_from_ms := 4_000.;
-  let result, fake = run ~blinks (fun () -> ETC.target (given ())) in
-  found_from_ms := 0.;
-  assert_that result
-    (is_ok_and_holds
-       (field
-          (fun (t : Bdsp_readers.Eye_blink_reader.target) -> t.box.x)
-          (float_equal ~epsilon:1e-6 (0.5 -. (12. /. 1920.)))));
-  assert_that fake.t (is_between (module Float_ord) ~low:4_000. ~high:5_000.)
 
 (* Console A's eye in every room: each run's template top-left corners at
    1080p while it scored 0.8 or more, as (first, x range, y range), from the
@@ -496,104 +410,6 @@ let test_track_box_holds_the_run _ =
         (field snd (equal_to true)))
     logged
 
-(* Run frames of the Soul room's pedestal (eye_box/, console A, 2026-11-29):
-   gray crops of the 640x360 frames saved beside the wire log, x 288-351, y
-   180-309 (the capture box), by dev/reader_fixtures/eye_surroundings.py; and
-   the hand-cut template player_eye_soul_room.png (18x20 at 1080p), gray. The
-   crops are scaled up three times (bilinear, as OpenCV's INTER_LINEAR) to the
-   1080p pixels the daemon's NCC sees. *)
-let read_pgm name : Bdsp_readers.Gray_image.t =
-  let text =
-    In_channel.with_open_bin
-      (Filename.concat "eye_box" (name ^ ".pgm"))
-      In_channel.input_all
-  in
-  Scanf.sscanf text "P5\n%d %d\n255\n%n" (fun width height start ->
-      {
-        Bdsp_readers.Gray_image.width;
-        height;
-        pixels = String.sub text start (width * height);
-      })
-
-let scale = 3
-
-(* Where an output pixel's centre falls on the source axis: its lower
-   neighbour and the weight of the upper one. *)
-let source_at o n =
-  let s = ((float_of_int o +. 0.5) /. float_of_int scale) -. 0.5 in
-  let s = Float.min (Float.max s 0.) (float_of_int (n - 1)) in
-  let i = int_of_float s in
-  (i, min (i + 1) (n - 1), s -. float_of_int i)
-
-let scaled_up (g : Bdsp_readers.Gray_image.t) : Bdsp_readers.Gray_image.t =
-  let width = g.width * scale and height = g.height * scale in
-  let v x y = float_of_int (Bdsp_readers.Gray_image.get g x y) in
-  let pixel p =
-    let x0, x1, fx = source_at (p mod width) g.width
-    and y0, y1, fy = source_at (p / width) g.height in
-    let row y = (v x0 y *. (1. -. fx)) +. (v x1 y *. fx) in
-    let value = (row y0 *. (1. -. fy)) +. (row y1 *. fy) in
-    Char.chr (max 0 (min 255 (int_of_float (Float.round value))))
-  in
-  {
-    Bdsp_readers.Gray_image.width;
-    height;
-    pixels = String.init (width * height) pixel;
-  }
-
-(* The crops' corner, and the capture box's pixels, at 1080p. *)
-let crop_x = 864
-let crop_y = 540
-
-let in_capture_box frame =
-  let x0, y0, w, h = capture_pixels in
-  Option.get
-    (Bdsp_readers.Gray_image.crop
-       (scaled_up (read_pgm frame))
-       ~x:(x0 - crop_x) ~y:(y0 - crop_y) ~w ~h)
-
-(* The template's best placement over the whole capture box: its score and
-   corner at 1080p. *)
-let located frame =
-  let image = in_capture_box frame in
-  let p =
-    Option.get
-      (Bdsp_readers.Gray_image.best_ncc image
-         ~template:(read_pgm "player_eye_soul_room")
-         ~x:0 ~y:0
-         ~reach:(max image.width image.height))
-  in
-  let x0, y0, _, _ = capture_pixels in
-  (p.score, (x0 + p.x, y0 + p.y))
-
-(* At the usual spot the eye sits at y 751-752; one tile south at 825-827,
-   below the old box's bottom edge (0.76, y 821). Either is found, at its
-   place, above the score a given template must reach; nothing else in the
-   box comes near. *)
-let test_located_on_run_frames _ =
-  List.iter
-    (fun (frame, (ys0, ys1)) ->
-      let score, (x, y) = located frame in
-      assert_that (frame, score, x, y)
-        (all_of
-           [
-             field
-               (fun (_, s, _, _) -> s)
-               (ge (module Float_ord) (ETC.min_given_score +. 0.1));
-             field
-               (fun (_, _, x, _) -> x)
-               (is_between (module Int_ord) ~low:962 ~high:970);
-             field
-               (fun (_, _, _, y) -> y)
-               (is_between (module Int_ord) ~low:ys0 ~high:ys1);
-           ]))
-    [
-      ("usual_t60", (750, 753));
-      ("usual_t400", (750, 753));
-      ("south_t60", (824, 828));
-      ("south_t400", (824, 828));
-    ]
-
 let () =
   run_test_tt_main
     ("eye_template_capture"
@@ -601,10 +417,6 @@ let () =
            "cut then search" >:: test_cut_then_search;
            "watches the capture box" >:: test_watches_the_capture_box;
            "no blinks stops" >:: test_no_blinks_stops;
-           "given template: located, then tracked" >:: test_given;
-           "given template not found" >:: test_given_not_found;
-           "given template found late" >:: test_given_found_late;
-           "given template on run frames" >:: test_located_on_run_frames;
            "capture box holds every room" >:: test_capture_box_holds_every_room;
            "track box holds the run" >:: test_track_box_holds_the_run;
          ])
