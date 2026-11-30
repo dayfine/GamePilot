@@ -47,6 +47,7 @@ val find_encounter :
   log:(string -> unit) ->
   ?reset_mode:Rng_reset.mode ->
   ?encounter_method:Wild_rng_plan.encounter_method ->
+  ?bite_shift:int ref ->
   Frlg_rng.Rng_timings.t ->
   unit ->
   bool
@@ -57,8 +58,11 @@ val find_encounter :
     planned and realised times logged, until {!reel_outcome} is [Battle]; a
     [No_nibble] or [Hook_not_ready] cast is logged as such and retried, never a
     calibration sample. After a [No_nibble] the next cast comes a frame (17 ms)
-    later, the hook A still at the end of the wait: the bite roll's advance
-    moves, the encounter's does not. *)
+    later (wrapping to 0 past four frames), the hook A still at the end of the
+    wait: the bite roll's advance moves, the encounter's does not. The shift
+    that bit is kept in [bite_shift] (default a fresh [ref 0]) and the next
+    call's first cast starts from it, since the same timing rolls the same bite.
+*)
 
 (** What the Super Rod's single hook A gave. *)
 type reel =
