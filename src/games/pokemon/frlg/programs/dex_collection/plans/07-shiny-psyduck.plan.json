@@ -9,7 +9,7 @@
       {
         "id": "psyduck",
         "fragment": "wild_rng_surf_catch",
-        "args": {"town": "viridian", "shore": "viridian_pond_shore", "location": "viridian_city", "species": "psyduck"}
+        "args": {"town": "viridian", "shore": "viridian_pond_shore", "location": "viridian_city", "species": "psyduck", "land": "east"}
       }
     ]
   },

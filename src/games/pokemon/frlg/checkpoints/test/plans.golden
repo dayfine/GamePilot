@@ -164,13 +164,14 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/07-shiny-psyduck.plan.json
-frlg 07-shiny-psyduck from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 07-shiny-psyduck from anywhere outdoors: 7 game_action, 4 route, 1 heal
 psyduck.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south
 psyduck.to_shore: [run] route to ViridianCity (17, 27) west
 psyduck.surf: [surf] game_action {}
 psyduck.save_before: [save_game] game_action {}
 psyduck.catch: [wild_rng] game_action {"method":"surf","species":"psyduck","location":"viridian_city"}
 psyduck.save_catch: [save_game] game_action {}
+psyduck.step_off: [surf_off] game_action {"direction":"east"} => ViridianCity (17, 27) west
 psyduck.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
 psyduck.deposit: [pc_deposit] game_action {"species":["psyduck"]}
 psyduck.to_nurse: [run] route to ViridianCity_PokemonCenter_1F (7, 4) north
@@ -352,13 +353,14 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/19-switch-tentacool.plan.json
-frlg 19-switch-tentacool from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 19-switch-tentacool from anywhere outdoors: 7 game_action, 4 route, 1 heal
 tentacool.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
 tentacool.to_shore: [run] route to VermilionCity (15, 11) south
 tentacool.surf: [surf] game_action {}
 tentacool.save_before: [save_game] game_action {}
 tentacool.catch: [wild_rng] game_action {"method":"surf","species":"tentacool","location":"vermilion_city"}
 tentacool.save_catch: [save_game] game_action {}
+tentacool.step_off: [surf_off] game_action {"direction":"north"} => VermilionCity (15, 11) south
 tentacool.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
 tentacool.deposit: [pc_deposit] game_action {"species":["tentacool"]}
 tentacool.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
