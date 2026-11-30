@@ -42,6 +42,9 @@ Runs on: mGBA, the Switch (in its GBA app).
   Town), and Tentacool surfing in Vermilion City's harbor.
 - `20-game-corner-coins` buys 3,300 coins (¥66,000, skipped when the Coin Case already holds
   them) for the Clefairy (`21`) and Dratini (`22`) prizes.
+- `24-sell-rare-candies` pays for those coins: it sells Rare Candies (¥2,400 each) at the Celadon
+  Dept. Store's 4F clerk, up to 47 but keeping 20 toward a Dratini's levels (the rest come from battles). Run it before
+  `20` when the save is short of money.
 
 <!-- generated:needs -->
 - 1 free party slot (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, clefairy in 21-switch-clefairy, dratini in 22-switch-dratini, jigglypuff in 23-switch-jigglypuff)
@@ -56,6 +59,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - luxury-ball at least x30 (wild_rng)
 - super-repel at least x1 (use_item)
 - poke-ball at least x236 (wild_rng)
+- rare-candy at least x1 (mart_sell)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -81,11 +85,11 @@ Give each as `--options KEY=VALUE`:
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 23-switch-jigglypuff --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 24-sell-rare-candies --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 23-switch-jigglypuff --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 23-switch-jigglypuff
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 24-sell-rare-candies --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 24-sell-rare-candies
 ```
 <!-- /generated -->
 
@@ -116,8 +120,9 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 21-switch-clefairy | From anywhere outdoors: shiny Clefairy prize at Celadon Game Corner, timed for the Switch, deposited |
 | 22-switch-dratini | From anywhere outdoors: shiny Dratini prize at Celadon Game Corner, timed for the Switch, deposited |
 | 23-switch-jigglypuff | From anywhere outdoors: shiny Jigglypuff in Route 3's east grass, timed for the Switch, deposited and healed |
+| 24-sell-rare-candies | From anywhere outdoors: Rare Candies sold at the Celadon Dept. Store for Game Corner coins, 20 kept |
 
-<!-- plans: 3c07a3279ec8 -->
+<!-- plans: 0ef5200e4320 -->
 <!-- /generated -->
 
 
@@ -148,6 +153,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 21-switch-clefairy | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 22-switch-dratini | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 23-switch-jigglypuff | a member knows fly (fly); the thunder badge (fly); poke-ball at least x19 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 24-sell-rare-candies | a member knows fly (fly); the thunder badge (fly); rare-candy at least x1 (mart_sell); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## How many of each
