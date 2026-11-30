@@ -46,6 +46,13 @@ let nickname_mash_ms = 2000
    2026-11-30), so the talk waits this long first, taken from the wait before
    the claim's A: that A lands on the same frame. *)
 let recap_lead_ms = 5000
+
+(* The lead leaves this much of the wait between selecting the prize and the
+   claim's A: "So, you want the DRATINI?" prints and its YES/NO shows in about
+   a second. Taking the whole of a short wait put the claim's A 200 ms after
+   the select, on the printing text, where it was lost; the nickname's B then
+   answered NO (console B, 22-switch-dratini, 2026-11-30, run 4). *)
+let confirm_gap_ms = 2000
 let ( let* ) = Result.bind
 let ( let+ ) = J.( let+ )
 
@@ -159,7 +166,7 @@ let prize_presses ~prize_row (t : T.t) =
     List.init pad_slots (fun _ -> Wire.Wait { wait_ms = nav_slot_ms })
   in
   let wait_ms = max 0 (t.ingame_delay_ms - T.gift_fixed_duration_ms) in
-  let lead_ms = min recap_lead_ms wait_ms in
+  let lead_ms = min recap_lead_ms (max 0 (wait_ms - confirm_gap_ms)) in
   let wait_ms = wait_ms - lead_ms in
   [
     Wire.Wait { wait_ms = lead_ms };
