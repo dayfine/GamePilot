@@ -35,8 +35,11 @@ Runs on: mGBA, the Switch (in its GBA app).
 - `11-shiny-paras` keeps its catch in the party (it becomes the Spore catcher of
   [Catcher Prep](catcher_prep.md)'s `02-train-catchers`), so it needs a free party slot; it
   ends outside Route 4's Center, where that checkpoint starts. It is timed for the Switch only.
+- From `13-shiny-meowth` on, the catches fill species the Switch save has not caught yet on spots
+  already mapped (Meowth in Route 7's grass), timed for the Switch with the console's calibration.
 
 <!-- generated:needs -->
+- 1 free party slot (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth)
 - blastoise in the party (party_swap)
 - parasect in the party (party_swap)
 - a member holds no Mail (pc_deposit)
@@ -45,9 +48,9 @@ Runs on: mGBA, the Switch (in its GBA app).
 - the thunder badge (fly)
 - the soul badge (surf)
 - money at least ¥24000 (all the purchases)
-- poke-ball at least x63 (wild_rng)
 - luxury-ball at least x30 (wild_rng)
 - super-repel at least x1 (use_item)
+- poke-ball at least x75 (wild_rng)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -73,11 +76,11 @@ Give each as `--options KEY=VALUE`:
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 11-shiny-paras --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 13-shiny-meowth --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 11-shiny-paras --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 11-shiny-paras
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 13-shiny-meowth --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 13-shiny-meowth
 ```
 <!-- /generated -->
 
@@ -97,8 +100,9 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 09-shiny-shellder | From anywhere outdoors: shiny Shellder with Super Rod on Vermilion City shore, deposited and healed |
 | 10-shiny-scyther | From anywhere outdoors: shiny Scyther prize at Celadon Game Corner, deposited |
 | 11-shiny-paras | From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center |
+| 13-shiny-meowth | From anywhere outdoors: shiny Meowth in Route 7 grass, deposited and healed |
 
-<!-- plans: fd9484caf2c0 -->
+<!-- plans: a2b857697c4d -->
 <!-- /generated -->
 
 
@@ -118,6 +122,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 09-shiny-shellder | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 10-shiny-scyther | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 11-shiny-paras | a member knows fly (fly); the thunder badge (fly); luxury-ball at least x30 (wild_rng); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 13-shiny-meowth | party includes paras; a member knows fly (fly); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## Known limits
