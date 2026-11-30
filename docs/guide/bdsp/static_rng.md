@@ -16,11 +16,8 @@ Runs on: the Switch.
 - Stock Poké Balls and status or False Swipe support in your party so you can catch the shiny
   once the program stops on the battle screen.
 - No eye template to prepare: the program cuts the player's open-eye template itself at the start,
-  for any room and any player look (see What happens). To use a hand-cut crop instead, point
-  `GAMEPILOT_BDSP_PLAYER_EYE_PNG` (pedestal) or `GAMEPILOT_BDSP_CHAMBER_EYE_PNG` (Mystery Space) at
-  a PNG; `src/games/pokemon/bdsp/assets/player_eye.png` is one cut on console A in Groudon's room.
-- A given crop is searched for in the same large box and must score 0.8 there; if it stays under
-  0.8 for 15 s the run stops and asks whether the player is at the tablet facing south.
+  for any room and any player look (see What happens), including the Genome room, where the
+  player stands just above the Bike dialog's edge and his breathing moves his cap and face.
 - Start with the game already loaded at the saved empty pedestal.
 
 ## Options
@@ -149,8 +146,8 @@ calibrated a continuous offset of your own.
   Switch HOME soft-reset fails), printing the last miss reason.
 - **No eye template:** Stops at once, without a soft reset, when no template could be cut: fewer
   than two blinks in a minute, "blinks" off the 1.017 s tick (something else moving near the eye),
-  or no window that scores 0.9 on the open eye and dips on every blink. The message says which;
-  check that the player faces the camera with the Bike dialog open, or give a hand-cut crop.
+  or no window that scores 0.9 on the open eye and whose own blinks keep the tick. The message says
+  which; check that the player faces the camera with the Bike dialog open.
 
 ## Known limits
 
