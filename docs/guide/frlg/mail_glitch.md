@@ -32,8 +32,8 @@ You need:
   Tower and Victory Road, and fly between towns.
 - **A sweeper** (default **Blastoise** with **Blizzard**; pass `--options sweeper=SPECIES` and
   `--options depleted-move=MOVE` for another starter/move) in the party to fight the grind's battles
-  and Lea & Jed, plus members that know **Fly** and **Cut**. Any member that knows Fly will do: each
-  Fly reads the party's moves and uses the first.
+  and Lea & Jed, plus members that know **Fly** and **Cut**. Pass the Fly user's party slot as
+  `--options fly_slot=N`: each Fly checks that member's menu lists FLY and stops at once if not.
 - **Two free party slots**: Abra (a Game Corner prize) joins in 01-celadon-setup and Spearow (caught on Route
   16) in 02-trade-farfetchd. On the Switch, `--make-room MAP` can deposit members for you (see below).
 - **Enough money** for every purchase on the way.
@@ -67,11 +67,17 @@ Give each as `--options KEY=VALUE`:
 |---|---|---|---|
 | `sweeper` | text | default `blastoise` | party member that leads and sweeps battles (species slug) |
 | `depleted-move` | text | default `blizzard` | sweeper move whose PP is drained on Route 8 so the Leppa Berry fires |
+| `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
 <!-- /generated -->
 
 Build first (`cd src && opam exec -- dune build`; on the Switch, also the daemon), and set the
 `GAMEPILOT_*` variables described in [Running on mGBA](../../mgba.md) (mGBA) and
 `docs/switch-bring-up.md` (the Switch).
+
+Each Fly uses the member in party slot `fly_slot`, so give `--options fly_slot=N` (the slot of the
+member that knows Fly) with the commands below. Every Fly checks that the member's menu lists FLY and
+stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its first Fly
+(`fly_slot_unset`).
 
 <!-- generated:commands 01-celadon-setup..08-activate-and-verify -->
 ```sh

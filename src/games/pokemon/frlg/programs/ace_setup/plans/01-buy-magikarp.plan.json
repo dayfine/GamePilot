@@ -22,7 +22,7 @@
           ],
           "facing": "south"
         },
-        "why": "The Route 4 Pokemon Center: its PC and the Magikarp salesman. The first member that knows Fly flies."
+        "why": "The Route 4 Pokemon Center: its PC and the Magikarp salesman. The member in slot fly_slot (--options) flies."
       },
       {
         "id": "to_pc",

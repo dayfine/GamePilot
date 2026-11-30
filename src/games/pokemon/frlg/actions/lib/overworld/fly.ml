@@ -1,4 +1,41 @@
-type plan = { town : Fly_towns.town; slot : int; menu_row : int }
+type plan = { town : Fly_towns.town; slot : int }
+
+module F = Pokemon_engine.Failure
+
+let menu_drawn_ms = 500
+
+let menu_moves (m : Member_menu_moves.t) =
+  String.concat ", " (List.map (Option.value ~default:"?") m.field_moves)
+
+let no_fly slot (m : Member_menu_moves.t) =
+  F.cause ~repeats:true "fly_slot_no_fly"
+    (Printf.sprintf
+       "slot %d's menu lists no FLY (field moves: %s): pass --options \
+        fly_slot=N for the member that knows Fly"
+       slot
+       (if m.field_moves = [] then "none" else menu_moves m))
+
+let menu_unread slot =
+  F.cause "fly_menu_unread"
+    (Printf.sprintf "slot %d's menu: its field moves were not read" slot)
+
+let fly_row ~slot = function
+  | None -> Error (menu_unread slot)
+  | Some m -> (
+      match Member_menu_moves.row_of m "fly" with
+      | Some row -> Ok row
+      | None when Member_menu_moves.all_read m -> Error (no_fly slot m)
+      | None -> Error (menu_unread slot))
+
+(* The member's menu read once it has finished drawing. *)
+let read_member_menu () =
+  ignore
+    (Menu_input.await_screen ~code:"no_member_menu" "the member's menu"
+       Party_actions.member_menu
+      : Effects.measurements);
+  ignore
+    (Effects.submit [ Wire.Wait { wait_ms = menu_drawn_ms } ] : Wire.batch_done);
+  Member_menu_moves.read ()
 
 let fly_map_wait_ms = 4000
 let member_menu_gone m = not (Party_actions.member_menu m)
@@ -12,9 +49,8 @@ let still_on_party m =
 
 let unavailable_detail plan =
   Printf.sprintf
-    "%s: party still open after FLY (slot %d, row %d): the player must be \
-     outdoors"
-    plan.town.name plan.slot plan.menu_row
+    "%s: party still open after FLY (slot %d): the player must be outdoors"
+    plan.town.name plan.slot
 
 let ensure_fly_map plan =
   match Effects.read () with
@@ -22,11 +58,14 @@ let ensure_fly_map plan =
       Menu_input.fail ~repeats:true "fly_unavailable" (unavailable_detail plan)
   | Some _ | None -> ()
 
-let to_fly_map plan =
+let choose_fly ~read_menu plan =
+  match fly_row ~slot:plan.slot (read_menu ()) with
+  | Ok row -> Party_actions.choose_member_row row ~taken:member_menu_gone
+  | Error _ as failed -> Menu_input.raise_error failed
+
+let to_fly_map ~read_menu plan =
   Party_actions.open_party ();
-  Party_actions.on_member_menu plan.slot (fun () ->
-      Party_actions.choose_member_row (plan.menu_row - 1)
-        ~taken:member_menu_gone);
+  Party_actions.on_member_menu plan.slot (fun () -> choose_fly ~read_menu plan);
   ignore
     (Effects.submit [ Wire.Wait { wait_ms = fly_map_wait_ms } ]
       : Wire.batch_done);
@@ -130,16 +169,16 @@ let fly_from_map ~log plan before =
     judge_landing ~log ~deadline ~warp_faded plan before
   else fail "fly_no_takeoff" (plan.town.name ^ ": no fade after the town's A")
 
-let fly_steps ~log plan =
+let fly_steps ~log ~read_menu plan =
   let departure = departure () in
   log
-    (Printf.sprintf "Fly with slot %d, menu row %d, to %s (cell %d, %d)."
-       plan.slot plan.menu_row plan.town.name plan.town.cell.x plan.town.cell.y);
-  match (to_fly_map plan, departure) with
+    (Printf.sprintf "Fly with slot %d to %s (cell %d, %d)." plan.slot
+       plan.town.name plan.town.cell.x plan.town.cell.y);
+  match (to_fly_map ~read_menu plan, departure) with
   | exception Menu_input.Action_failed cause -> Error cause
   | (), None -> fail "fly_no_landing" "no screen before the Fly"
   | (), Some before -> fly_from_map ~log plan before
 
-let fly ~log plan =
+let fly ~log ?(read_menu = read_member_menu) plan =
   Effects.with_probes (Menu_input.probes @ Frlg_readers.Scene_signature.probes)
-    (fun () -> fly_steps ~log plan)
+    (fun () -> fly_steps ~log ~read_menu plan)

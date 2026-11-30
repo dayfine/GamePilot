@@ -64,6 +64,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - a member holds no Mail (pc_deposit)
 - a member knows fly (fly)
 - a member knows surf (surf)
+- the lead's move 1 is spore (wild_rng)
 - the thunder badge (fly)
 - the soul badge (surf)
 - money at least ¥24000 (all the purchases)
@@ -93,7 +94,13 @@ Give each as `--options KEY=VALUE`:
 | `keep-rare-candy` | 0 to 999 | optional | Rare Candies 20-sell-rare-candies leaves in the bag (plan: 20) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
+| `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
 <!-- /generated -->
+
+Each Fly uses the member in party slot `fly_slot`, so give `--options fly_slot=N` (the slot of the
+member that knows Fly) with the commands below. Every Fly checks that the member's menu lists FLY and
+stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its first Fly
+(`fly_slot_unset`).
 
 <!-- generated:commands -->
 ```sh
@@ -150,27 +157,27 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 02-shiny-voltorb | a member holds no Mail (pc_deposit); a member knows fly (fly); the thunder badge (fly); ultra-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 03-shiny-drowzee | a member knows fly (fly); the thunder badge (fly); ultra-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 04-shiny-ekans | a member knows fly (fly); the thunder badge (fly); ultra-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 05-shiny-growlithe | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 06-shiny-oddish | a member knows fly (fly); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 07-shiny-psyduck | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 05-shiny-growlithe | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 06-shiny-oddish | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 07-shiny-psyduck | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 08-wake-snorlax | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 09-shiny-shellder | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 09-shiny-shellder | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 10-shiny-scyther | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 11-shiny-paras | a member knows fly (fly); the thunder badge (fly); luxury-ball at least x30 (wild_rng); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 11-shiny-paras | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x30 (wild_rng); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
 | 12-super-rod | party includes paras; blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 13-shiny-meowth | a member knows fly (fly); the thunder badge (fly); super-rod at least x1 (promised before); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 14-switch-voltorb | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 15-switch-drowzee | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 16-switch-magnemite | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 17-switch-pikachu | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 18-switch-magneton | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x57 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 19-switch-tentacool | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 13-shiny-meowth | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); super-rod at least x1 (promised before); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 14-switch-voltorb | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 15-switch-drowzee | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 16-switch-magnemite | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 17-switch-pikachu | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 18-switch-magneton | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x57 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 19-switch-tentacool | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 20-sell-rare-candies | a member knows fly (fly); the thunder badge (fly); rare-candy at least x1 (mart_sell); at the start, anywhere outdoors where Fly works |
 | 21-game-corner-coins | a member knows fly (fly); the thunder badge (fly); money at least ¥112000 (buy_coins); at the start, anywhere outdoors where Fly works |
 | 22-switch-dratini | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 23-switch-clefairy | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 24-switch-jigglypuff | a member knows fly (fly); the thunder badge (fly); poke-ball at least x19 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 25-switch-horsea | a member knows fly (fly); the thunder badge (fly); poke-ball at least x14 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 24-switch-jigglypuff | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x19 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 25-switch-horsea | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x14 (wild_rng); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## How many of each

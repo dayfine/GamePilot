@@ -86,11 +86,13 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
     | Some flag ->
         say (line (text ("skipped (" ^ flag ^ ")")));
         notify (Event_progress.Skipped flag);
-        Ok ()
+        Ok `Skipped
     | None ->
         let result = run_event ~say game notify line event in
         log_end ~say notify line result;
-        Result.map_error (failure_at checkpoint index event) result
+        Result.map
+          (fun () -> `Ran)
+          (Result.map_error (failure_at checkpoint index event) result)
 
   (* The end check's verdict: [Ok] or the failure reason. *)
   let end_verdict (game : Game.t) declared =
@@ -128,10 +130,15 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
       reason = Unmet_postconditions unmet;
     }
 
-  (* After the end position: the plan's postconditions, read and checked. *)
-  let check_postconditions ~say (checkpoint : Plan.checkpoint) index
+  (* After the end position: the plan's postconditions, read and checked. When
+     every event was skipped, nothing could change: a promise of a change
+     passes. *)
+  let check_postconditions ~say ~ran (checkpoint : Plan.checkpoint) index
       (promised, observe) =
     let results = T.Postconditions.check promised (observe promised) in
+    let results =
+      if ran then results else Postcondition.after_every_event_skipped results
+    in
     List.iter
       (fun line -> say (text line))
       (Postcondition.log_lines ~tag:"Postcondition" checkpoint.checkpoint_id
@@ -144,14 +151,14 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
     | None -> Ok ()
     | Some declared -> check_end ~say game checkpoint index declared
 
-  let check_end_state ~say checkpoint index = function
-    | Some checks -> check_postconditions ~say checkpoint index checks
+  let check_end_state ~say ~ran checkpoint index = function
+    | Some checks -> check_postconditions ~say ~ran checkpoint index checks
     | None -> Ok ()
 
-  let finish ~say (game : Game.t) checkpoint index ~end_at ~end_state =
+  let finish ~say ~ran (game : Game.t) checkpoint index ~end_at ~end_state =
     let checked =
       Result.bind (check_end_position ~say game checkpoint index end_at)
-        (fun () -> check_end_state ~say checkpoint index end_state)
+        (fun () -> check_end_state ~say ~ran checkpoint index end_state)
     in
     if Result.is_ok checked then
       say (text ("[Run] " ^ checkpoint.Plan.checkpoint_id ^ ": done"));
@@ -167,16 +174,21 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
             checkpoint.Plan.checkpoint_id index));
     Ok ()
 
-  let rec run_from ~say ~on_event (game : Game.t) checkpoint ~ends index =
-    function
-    | [] -> (
-        match ends with
-        | Some (end_at, end_state) ->
-            finish ~say game checkpoint index ~end_at ~end_state
-        | None -> finish_partial ~say checkpoint index)
-    | (i, event) :: rest ->
-        Result.bind (step ~say ~on_event game checkpoint i event) (fun () ->
-            run_from ~say ~on_event game checkpoint ~ends (i + 1) rest)
+  let finish_run ~say ~ran game checkpoint index = function
+    | Some (end_at, end_state) ->
+        finish ~say ~ran game checkpoint index ~end_at ~end_state
+    | None -> finish_partial ~say checkpoint index
+
+  (* [ran]: some event so far ran, rather than being skipped. *)
+  let rec run_from ~say ~on_event ?(ran = false) (game : Game.t) checkpoint
+      ~ends index = function
+    | [] -> finish_run ~say ~ran game checkpoint index ends
+    | (i, event) :: rest -> (
+        match step ~say ~on_event game checkpoint i event with
+        | Error _ as failed -> failed
+        | Ok done_ ->
+            let ran = ran || done_ = `Ran in
+            run_from ~say ~on_event ~ran game checkpoint ~ends (i + 1) rest)
 
   let event_ids (checkpoint : Plan.checkpoint) =
     List.map (fun (e : Plan.event) -> e.id) checkpoint.events

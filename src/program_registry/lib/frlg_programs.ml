@@ -45,6 +45,18 @@ let program ~id ~name ~category ~description ~dir ~backends ?(options = []) () =
     options;
   }
 
+let opt ?(presence = Run_options.Optional) key value doc : Run_options.declared
+    =
+  { key; value; presence; doc }
+
+(* The slot (of six) whose member flies, for the programs whose plans fly
+   (Frlg_actions.Fly_args): a per-run choice, not kept in the repo. *)
+let fly_slot_option =
+  opt "fly_slot"
+    (Int_range (1, 6))
+    "party slot (from 1) of the member that flies; each Fly checks its menu \
+     lists FLY, and fails at once without the option"
+
 let sweeper_option : Run_options.declared =
   {
     key = "sweeper";
@@ -56,7 +68,9 @@ let sweeper_option : Run_options.declared =
 let sevii_story =
   program ~id:"frlg.sevii_story" ~name:"Sevii Story" ~category:Story
     ~description:"Plays the Sevii Islands story after the Cinnabar Gym."
-    ~dir:"sevii_story" ~backends:[ Mgba ] ~options:[ sweeper_option ] ()
+    ~dir:"sevii_story" ~backends:[ Mgba ]
+    ~options:[ sweeper_option; fly_slot_option ]
+    ()
 
 let mail_glitch_options : Run_options.declared list =
   [
@@ -68,6 +82,7 @@ let mail_glitch_options : Run_options.declared list =
       doc =
         "sweeper move whose PP is drained on Route 8 so the Leppa Berry fires";
     };
+    fly_slot_option;
   ]
 
 let mail_glitch =
@@ -83,7 +98,7 @@ let ace_setup =
     ~description:
       "Sets up arbitrary code execution: the ? Mail puts species 0x0351 in Box \
        3 slot 1."
-    ~dir:"ace_setup" ~backends:[ Mgba ] ()
+    ~dir:"ace_setup" ~backends:[ Mgba ] ~options:[ fly_slot_option ] ()
 
 (* The most of one item the bag holds. *)
 let bag_most = 999
@@ -127,6 +142,7 @@ let supplies_options : Run_options.declared list =
       presence = Default "5";
       doc = "how many Super Repels to buy at Lavender Mart (0 to skip)";
     };
+    fly_slot_option;
   ]
 
 let supplies =
@@ -137,15 +153,12 @@ let supplies =
 
 let max_candies = 99
 
-let opt ?(presence = Run_options.Optional) key value doc : Run_options.declared
-    =
-  { key; value; presence; doc }
-
 let team_training_options : Run_options.declared list =
   [
     opt ~presence:(Default "98") "candies"
       (Int_range (1, max_candies))
       "how many Rare Candies to duplicate into the bag";
+    fly_slot_option;
   ]
 
 let team_training =
@@ -158,7 +171,8 @@ let catcher_prep =
   program ~id:"frlg.catcher_prep" ~name:"Catcher Prep" ~category:Farming
     ~description:
       "Catches Paras and levels it into a Spore Parasect for wild hunts."
-    ~dir:"catcher_prep" ~backends:[ Mgba; Switch ] ()
+    ~dir:"catcher_prep" ~backends:[ Mgba; Switch ] ~options:[ fly_slot_option ]
+    ()
 
 let dex_evolutions =
   program ~id:"frlg.dex_evolutions" ~name:"Dex Evolutions"
@@ -224,39 +238,23 @@ let dex_collection_options : Run_options.declared list =
       (Int_range (0, bag_most))
       "Rare Candies 20-sell-rare-candies leaves in the bag (plan: 20)";
   ]
-  @ trainer_id_options
+  @ trainer_id_options @ [ fly_slot_option ]
 
 let dex_collection =
-  {
-    id = "frlg.dex_collection";
-    game;
-    name = "Dex Collection";
-    category = Dex_collection;
-    description =
-      "Catches Pokemon the Pokedex lacks, toward the National Pokedex.";
-    doc = "docs/guide/frlg/dex_collection.md";
-    checkpoints = Some "src/games/pokemon/frlg/programs/dex_collection/plans";
-    backends = [ Mgba; Switch ];
-    viewport = Nso_gba;
-    rules = Pokemon_grid;
-    options = dex_collection_options;
-  }
+  program ~id:"frlg.dex_collection" ~name:"Dex Collection"
+    ~category:Dex_collection
+    ~description:
+      "Catches Pokemon the Pokedex lacks, toward the National Pokedex."
+    ~dir:"dex_collection" ~backends:[ Mgba; Switch ]
+    ~options:dex_collection_options ()
 
 let wild_rng =
-  {
-    id = "frlg.wild_rng";
-    game;
-    name = "Wild RNG";
-    category = Shiny_hunting;
-    description =
-      "Catches a chosen shiny wild Pokemon by timing the game's random numbers.";
-    doc = "docs/guide/frlg/wild_rng.md";
-    checkpoints = Some "src/games/pokemon/frlg/programs/wild_rng/plans";
-    backends = [ Mgba ];
-    viewport = Nso_gba;
-    rules = Pokemon_grid;
-    options = trainer_id_options;
-  }
+  program ~id:"frlg.wild_rng" ~name:"Wild RNG" ~category:Shiny_hunting
+    ~description:
+      "Catches a chosen shiny wild Pokemon by timing the game's random numbers."
+    ~dir:"wild_rng" ~backends:[ Mgba ]
+    ~options:(trainer_id_options @ [ fly_slot_option ])
+    ()
 
 let static_rng_options : Run_options.declared list =
   ([

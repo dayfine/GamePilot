@@ -62,11 +62,12 @@ let fly_run ?(row = 1) ?(after_fly = S.Overworld) ?(fade = true) ?(warp = true)
         Option.get
           (Fly_towns.find (Result.get_ok (Fly_towns.load ())) "PewterCity");
       slot = 3;
-      menu_row = 2;
     }
   in
+  (* The member's menu lists FLY alone (its text has no scripted frame). *)
+  let read_menu () = Some { Member_menu_moves.field_moves = [ Some "fly" ] } in
   run ~react:(fly_screen ~row ~after_fly ~fade ~warp ~lands ~black_ms)
-    (fun () -> Fly.fly ~log:ignore plan)
+    (fun () -> Fly.fly ~log:ignore ~read_menu plan)
 
 let fly ?row ?after_fly ?fade ?warp ?lands ?black_ms () =
   let screen, result =
@@ -109,7 +110,7 @@ let () =
       case "Fly indoors stays on the party and fails before moving the map"
         (fly ~after_fly:(S.Party 3))
         "failed fly_unavailable: PewterCity: party still open after FLY (slot \
-         3, row 2): the player must be outdoors; Start, A, down x2, A, down, A";
+         3): the player must be outdoors; Start, A, down x2, A, down, A";
       case "Fly indoors repeats so the runner does not retry"
         fly_indoors_repeats "true";
     ]

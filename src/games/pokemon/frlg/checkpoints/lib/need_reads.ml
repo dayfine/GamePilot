@@ -13,7 +13,8 @@ let any_count bag_item =
 let any_money = Engine_postcondition.Money.Range { min = 0; max = 0 }
 
 let reads_party = function
-  | Party_in_order _ | Party_includes _ | Member _ | No_mail _ | Knows_move _ ->
+  | Party_in_order _ | Party_includes _ | Member _ | No_mail _ | Knows_move _
+  | Lead_move _ ->
       true
   | _ -> false
 

@@ -34,7 +34,13 @@ Give each as `--options KEY=VALUE`:
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
 | `candies` | 1 to 99 | default `98` | how many Rare Candies to duplicate into the bag |
+| `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
 <!-- /generated -->
+
+Each Fly uses the member in party slot `fly_slot`, so give `--options fly_slot=N` (the slot of the
+member that knows Fly) with the commands below. Every Fly checks that the member's menu lists FLY and
+stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its first Fly
+(`fly_slot_unset`).
 
 <!-- generated:commands -->
 ```sh
@@ -54,7 +60,7 @@ sh run/run_checkpoints_on_switch.sh frlg.team_training --from tt-01 --to tt-01
 |---|---|
 | tt-01 | Rare Candy farm: pick up Route 6's hidden Rare Candy, duplicate it to 99 |
 
-<!-- plans: 2ed821e35d0f -->
+<!-- plans: 3deec6df24b0 -->
 <!-- /generated -->
 
 ## When it stops

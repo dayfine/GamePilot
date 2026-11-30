@@ -53,12 +53,13 @@ let fly_same_town ~warp =
         Option.get
           (Fly_towns.find (Result.get_ok (Fly_towns.load ())) "PewterCity");
       slot = 3;
-      menu_row = 2;
     }
   in
+  (* The member's menu lists FLY alone (its text has no scripted frame). *)
+  let read_menu () = Some { Member_menu_moves.field_moves = [ Some "fly" ] } in
   S.run
     (S.create ~react:(same_town ~warp) ())
-    (fun () -> Fly.fly ~log:ignore plan)
+    (fun () -> Fly.fly ~log:ignore ~read_menu plan)
 
 let tests =
   [
