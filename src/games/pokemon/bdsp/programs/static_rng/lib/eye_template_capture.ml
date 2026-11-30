@@ -10,7 +10,9 @@ type settings = {
   margin : int;  (** game pixels of sway around the template *)
   min_rolls : int;
   locate_ms : float;  (** frames a given template is searched for in *)
+  max_locate_ms : float;  (** searched at most, while it stays under: *)
   min_given_score : float;  (** its best score there must reach this *)
+  ms_per_s : float;
 }
 
 let settings =
@@ -21,18 +23,23 @@ let settings =
     margin = 12;
     min_rolls = 2;
     locate_ms = 1000.;
+    max_locate_ms = 15_000.;
     min_given_score = 0.8;
+    ms_per_s = 1000.;
   }
 
 (* Console A's eye, template top-left corners at 1080p (wire logs of
    2026-11-27 and 11-29): Groudon's and Kyogre's pedestal and chamber at
    x 960-967, y 734-746; the Soul room's pedestal at x 962-969, y 732-752 (two
-   standing tiles), its chamber at x 966-970, y 586-589. Templates are 18
-   wide and up to 30 tall. The box takes in both eyes and an 89x87 site
-   around either (Eye_blink_sites) wherever they sit in that range, with room
-   for other rooms and looks: x 864-1056, y 540-821. Above it hovers the Soul
-   chamber's Latios or Latias; below, the dialog box. *)
-let capture_box : Wire.box = { x = 0.45; y = 0.50; w = 0.10; h = 0.26 }
+   standing tiles) and, a save one tile further south (run frames of
+   2026-11-29, testing-11), at x 966-969, y 825-827; its chamber at x 966-970,
+   y 586-589. Templates are 18 wide and up to 30 tall. The box takes in both
+   eyes and an 89x87 site around either (Eye_blink_sites) wherever they sit in
+   that range, with room for other rooms and looks: x 864-1056, y 540-929.
+   Above it hovers the Soul chamber's Latios or Latias; its bottom rows hold
+   the top of the dialog box, still while the player is frozen. *)
+let capture_box : Wire.box = { x = 0.45; y = 0.50; w = 0.10; h = 0.36 }
+let min_given_score = settings.min_given_score
 
 let search_box ~width ~height ~x ~y ~(template : GI.t) =
   Switch.Picture_box.around_pixels ~capture:capture_box ~width ~height
@@ -122,11 +129,16 @@ let upload ~id ~place ~width ~height (c : Cut.cut) =
     (Png_encoding.encode_gray ~width:c.template.width ~height:c.template.height
        c.template.pixels)
 
+(* What to check on the console when the eye is not in the box. *)
+let hint = function
+  | Pedestal -> " (is the player at the tablet facing south?)"
+  | Chamber -> ""
+
 let refusal ~place frames e =
   Printf.sprintf
-    "bdsp.static_rng: could not cut the %s eye template from %d frames: %s \
+    "bdsp.static_rng: could not cut the %s eye template from %d frames: %s%s \
      (set GAMEPILOT_BDSP_%s_EYE_PNG to a hand-cut crop to skip the cut)"
-    (place_name place) (ECM.length frames) e
+    (place_name place) (ECM.length frames) e (hint place)
     (match place with Pedestal -> "PLAYER" | Chamber -> "CHAMBER")
 
 let watch_eye ~place ~probe_id probe =
@@ -174,15 +186,23 @@ let locate_step ~gray_id ~ncc_id best (m : Effects.measurements) =
       { score; fx = x; fy = y; size }
   | _ -> { best with size }
 
+(* The best placement over [locate_ms] of frames, or up to [max_locate_ms]
+   while it stays under [min_given_score]: a blink or an opening dialog does
+   not refuse the eye; a player out of the box fails in seconds. *)
 let watch_given ~gray_id ~ncc_id probes =
   let best = ref { score = -1.; fx = 0.; fy = 0.; size = None } in
-  let deadline = Effects.now () +. settings.locate_ms in
+  let start = Effects.now () in
+  let enough = start +. settings.locate_ms
+  and give_up = start +. settings.max_locate_ms in
   let seen (m : Effects.measurements) =
     best := locate_step ~gray_id ~ncc_id !best m;
-    m.t_ms >= deadline
+    (m.t_ms >= enough && !best.score >= settings.min_given_score)
+    || m.t_ms >= give_up
   in
-  let watch () = Effects.await ~timeout_ms:settings.await_ms seen in
+  let timeout_ms = int_of_float settings.max_locate_ms + settings.await_ms in
+  let watch () = Effects.await ~timeout_ms seen in
   ignore (Effects.with_probes probes watch : Effects.awaited);
+  Effects.renew_lease ();
   !best
 
 let png_size png =
@@ -218,9 +238,11 @@ let track_given ~id ~place ~template ~tw ~th (l : located) (width, height) =
 
 let given_refusal place score =
   Printf.sprintf
-    "bdsp.static_rng: the given %s eye template scores at most %.3f in the eye \
-     box, under %.2f: not this player's eye here"
-    (place_name place) score settings.min_given_score
+    "bdsp.static_rng: %s eye not found in the capture box in %.0fs: the given \
+     template scores at most %.3f there, under %.2f%s"
+    (place_name place)
+    (settings.max_locate_ms /. settings.ms_per_s)
+    score settings.min_given_score (hint place)
 
 (* The template's best placement in the box over [locate_ms] of frames. *)
 let search_given ~id ~box template =
