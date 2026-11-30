@@ -39,6 +39,13 @@ let nav_release_ms = 300
 let nav_slot_ms = 400
 let prize_confirm_release_ms = 2800
 let nickname_mash_ms = 2000
+
+(* GamePilot's own: the fork talks to the clerk right after the recap's B.
+   A save with a long "Previously on your quest" recap (several scenes) is
+   still on it then and eats the talk's A (console B, 22-switch-dratini,
+   2026-11-30), so the talk waits this long first, taken from the wait before
+   the claim's A: that A lands on the same frame. *)
+let recap_lead_ms = 5000
 let ( let* ) = Result.bind
 let ( let+ ) = J.( let+ )
 
@@ -152,7 +159,10 @@ let prize_presses ~prize_row (t : T.t) =
     List.init pad_slots (fun _ -> Wire.Wait { wait_ms = nav_slot_ms })
   in
   let wait_ms = max 0 (t.ingame_delay_ms - T.gift_fixed_duration_ms) in
+  let lead_ms = min recap_lead_ms wait_ms in
+  let wait_ms = wait_ms - lead_ms in
   [
+    Wire.Wait { wait_ms = lead_ms };
     M.hold ~hold_ms:prize_tap_hold_ms ~cooldown_ms:dialog_cooldown_ms Wire.A;
     M.hold ~hold_ms:prize_tap_hold_ms ~cooldown_ms:dialog_cooldown_ms Wire.A;
   ]
