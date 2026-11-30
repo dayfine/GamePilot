@@ -45,7 +45,10 @@ Runs on: the Switch.
   (`full_restores`, `max_potions`) and their rows in the Medicine pocket (`full_restore_row`,
   `max_potion_row`, counted from 0 at the top; defaults 5 and 4 fit Potion, Fresh Water, Super
   Potion, Hyper Potion, Max Potion, Full Restore). The catcher counts them down and knows a
-  used-up item leaves the list. Nothing reads the item names back, so check the rows first.
+  used-up item leaves the list.
+- The rows only say which way to look first: the Bag remembers its cursor between heals, so the
+  catcher finds each medicine by its icon on the list and checks the highlighted row before each
+  A. A medicine it cannot find, or a cursor that is not on it, pauses the catch with nothing used.
 - The yellow Paralysis pill has not yet been seen by the catcher on a console: its colour is
   drawn from the badge art. On the first paralysis run, watch that the catcher stops using the
   status move once the pill shows, and save a frame of the paralysed foe for the reader's tests.

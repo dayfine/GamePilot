@@ -1,8 +1,16 @@
 ; The lead's move cursor starts on move 1 whatever the shell has set.
 
 (tests
- (names test_battle_catch_program test_battle_catch_replay)
- (modules test_battle_catch_program test_battle_catch_replay fake_battle)
+ (names
+  test_battle_catch_program
+  test_battle_catch_replay
+  test_battle_catch_medicine)
+ (modules
+  test_battle_catch_program
+  test_battle_catch_replay
+  test_battle_catch_medicine
+  fake_battle
+  fake_bag)
  (deps testing8_swiper_fainted.wire.jsonl testing9_first_menu.wire.jsonl)
  (action
   (setenv

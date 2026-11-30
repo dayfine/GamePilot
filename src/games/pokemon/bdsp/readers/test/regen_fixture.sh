@@ -17,6 +17,13 @@
 # console A Latios runs: the panel after the catch, and as screens that must
 # not read as it the caught dialog and a ball shake, both 640x360 run frames
 # scaled to 1920x1080, and the Electrode lead's action menu).
+# Likewise fixtures/medicine.probes.jsonl and medicine.shifted.probes.jsonl
+# from images/medicine/: the in-battle Medicine list's outline strips and icon
+# windows only (write_probe_spec.exe --medicine, the icon templates copied
+# from assets/ beside the spec), on 2026-11-29 console A frames of the Latios
+# run battle-catch-testing-10, 640x360 scaled to 1920x1080 (bicubic): the list
+# with its cursor on Hyper Potion, Full Restore, Antidote (scrolled), Awakening,
+# under the Use menu on Paralyze Heal and on a PP item, and sliding in.
 # shift_frame.py needs Pillow ($SHIFT_PYTHON, default python3; e.g.
 # "uv run --with pillow python3").
 #
@@ -49,3 +56,12 @@ spec=$work/spec.json
 (cd "$HERE/images/catch" && $SHIFT_PYTHON "$SHIFT_FRAME" "$work/catch-shifted" ./*.png)
 (cd "$work/catch-shifted" && "$PROBE_IMAGES" --spec "$spec" --viewport native ./*/*.png) \
     >"$HERE/fixtures/catch.shifted.probes.jsonl"
+mkdir "$work/medicine-spec"
+medicine=$work/medicine-spec/spec.json
+(cd "$SRC" && dune exec games/pokemon/bdsp/readers/test/write_probe_spec.exe -- --medicine) >"$medicine"
+cp "$SRC/games/pokemon/bdsp/assets/"medicine-icon-*.png "$work/medicine-spec/"
+(cd "$HERE/images/medicine" && "$PROBE_IMAGES" --spec "$medicine" --viewport native ./*.png) \
+    >"$HERE/fixtures/medicine.probes.jsonl"
+(cd "$HERE/images/medicine" && $SHIFT_PYTHON "$SHIFT_FRAME" "$work/medicine-shifted" ./*.png)
+(cd "$work/medicine-shifted" && "$PROBE_IMAGES" --spec "$medicine" --viewport native ./*/*.png) \
+    >"$HERE/fixtures/medicine.shifted.probes.jsonl"

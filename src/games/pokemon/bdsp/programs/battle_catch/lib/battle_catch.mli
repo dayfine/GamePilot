@@ -7,4 +7,6 @@
 
 val run : picture:Wire.box -> ?options:Run_options.t -> unit -> bool * string
 (** Runs [bdsp.battle_catch] on the active BDSP battle screen using [picture]
-    and checked [options]. Returns [(caught, summary_line)]. *)
+    and checked [options], with the icon templates of the medicines it holds
+    ({!Bdsp_readers.Medicine_list.icon_asset}) read from the repo. Returns
+    [(caught, summary_line)]. *)

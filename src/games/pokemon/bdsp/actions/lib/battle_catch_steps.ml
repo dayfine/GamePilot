@@ -6,6 +6,7 @@ module Exp_panel = Bdsp_readers.Battle_exp_panel
 module CS = Pokemon_catch.Catch_state
 module CR = Pokemon_catch.Catch_runner
 module Cursor = Battle_party_cursor
+module MC = Medicine_cursor
 
 type bag_layout = {
   ball_pocket_steps : int;
@@ -13,6 +14,7 @@ type bag_layout = {
   heal_pocket_steps : int;
   heal_row : int;
   medicines : Medicine_pocket_rows.t;
+  medicine_icons : (string * string) list;
 }
 
 type timing = {
@@ -73,6 +75,9 @@ type tracker = {
   mutable balls_thrown : int;
   mutable last_ball : string option;
   mutable medicines : Medicine_pocket_rows.t;
+  mutable bag_row : int;
+      (** The Medicine pocket's row the Bag's cursor was left on, 0 at first. *)
+  icons : Medicine_icons.t;
   cursor : Cursor.t;
 }
 
@@ -195,24 +200,52 @@ let throw_ball ~log cfg tr ~fallback_ball_steps name =
 let rows_text tr =
   String.concat "," (List.map string_of_int (Cursor.rows tr.cursor))
 
-let heal_from_row ~log cfg tr ~what row =
+let open_medicine_pocket ~log cfg tr ~what =
   let t = cfg.timing and slot = Cursor.active_slot tr.cursor in
-  log (Printf.sprintf "BDSP: Bag -> %s on slot %d (row %d)" what slot row);
+  log (Printf.sprintf "BDSP: Bag -> %s on slot %d" what slot);
   let* () = open_submenu t 2 in
   move_pockets t cfg.bag.heal_pocket_steps;
-  nav_repeat t Wire.Down row;
-  let* () =
-    Battle_medicine.use ~picture:cfg.picture ~settle_ms:t.menu_settle_ms
-      ~timeout_ms:t.event_timeout_ms (fun () -> tap t Wire.A)
-  in
+  Ok ()
+
+let use_highlighted cfg ~check =
+  let t = cfg.timing in
+  Battle_medicine.use ~picture:cfg.picture ~settle_ms:t.menu_settle_ms
+    ~timeout_ms:t.event_timeout_ms ~check (fun () -> tap t Wire.A)
+
+(* The unnamed heal: nothing reads it, so the cursor moves from the row it
+   was left on. *)
+let heal_from_row ~log cfg tr row =
+  let t = cfg.timing and from = tr.bag_row in
+  let* () = open_medicine_pocket ~log cfg tr ~what:"heal" in
+  log (Printf.sprintf "BDSP: Medicine row %d -> %d" from row);
+  if row > from then nav_repeat t Wire.Down (row - from)
+  else nav_repeat t Wire.Up (from - row);
+  tr.bag_row <- row;
+  let* () = use_highlighted cfg ~check:(fun () -> Ok ()) in
   finish_turn t tr
 
+let press_list t = function
+  | MC.Up -> nav_repeat t Wire.Up 1
+  | MC.Down -> nav_repeat t Wire.Down 1
+
+(* Read the list onto the medicine, and check it before each A. *)
 let use_medicine ~log cfg tr name =
+  let t = cfg.timing in
   match Medicine_pocket_rows.row tr.medicines name with
   | None -> Error ("BDSP: no " ^ name ^ " left in the Medicine pocket")
   | Some row ->
+      let* icon = Medicine_icons.template tr.icons name in
+      let* () = open_medicine_pocket ~log cfg tr ~what:name in
+      let steps = MC.live_game_steps ~press:(press_list t) ~log name in
+      let first = MC.toward ~cursor_row:tr.bag_row ~item_row:row in
+      let* () =
+        Battle_medicine.use_named ~picture:cfg.picture
+          ~settle_ms:t.menu_settle_ms ~timeout_ms:t.event_timeout_ms ~icon steps
+          ~name ~first (fun () -> tap t Wire.A)
+      in
+      tr.bag_row <- row;
       tr.medicines <- Medicine_pocket_rows.use tr.medicines name;
-      heal_from_row ~log cfg tr ~what:name row
+      finish_turn t tr
 
 let execute_command ~log cfg tr ~fallback_ball_steps = function
   | CS.Use_move move_slot -> use_move ~log cfg tr move_slot
@@ -225,7 +258,7 @@ let execute_command ~log cfg tr ~fallback_ball_steps = function
       select_party_row t row;
       finish_turn t tr
   | CS.Throw_ball name -> throw_ball ~log cfg tr ~fallback_ball_steps name
-  | CS.Heal_active -> heal_from_row ~log cfg tr ~what:"heal" cfg.bag.heal_row
+  | CS.Heal_active -> heal_from_row ~log cfg tr cfg.bag.heal_row
   | CS.Use_medicine name -> use_medicine ~log cfg tr name
   | CS.Pause_for_user _ -> Ok ()
 
@@ -253,6 +286,8 @@ let make ?(log = ignore) ?(initial_move_slot = 1) ?(fallback_ball_steps = 0) cfg
       balls_thrown = 0;
       last_ball = None;
       medicines = cfg.bag.medicines;
+      bag_row = 0;
+      icons = Medicine_icons.make cfg.bag.medicine_icons;
       cursor;
     }
   in

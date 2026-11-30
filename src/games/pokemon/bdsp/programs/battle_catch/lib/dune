@@ -5,5 +5,7 @@
   gamepilot.wire
   gamepilot.run_options
   gamepilot.effects
+  gamepilot.repo_io
   gamepilot.pokemon_catch
+  gamepilot.bdsp_readers
   gamepilot.bdsp_actions))
