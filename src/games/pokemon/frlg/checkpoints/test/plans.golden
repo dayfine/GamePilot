@@ -196,23 +196,8 @@ retries 0
 postconditions:
 none
 no repeat
-== dex_collection/plans/09-super-rod.plan.json
-frlg 09-super-rod from anywhere outdoors: 4 game_action, 2 route, 1 talk, 1 answer, 1 scene
-fly_lavender: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south
-attacker_leads: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
-to_brother: [run] route to Route12_FishingHouse (4, 5) north fighting trainers
-talk_brother: talk skip_if bag_has_item:super-rod:1
-like_to_fish: answer yes skip_if bag_has_item:super-rod:1 once_per_save
-rod_received: scene => Route12_FishingHouse (4, 5) north skip_if bag_has_item:super-rod:1
-register_rod: [register_item] game_action {"item":"super-rod"} skip_if bag_has_item:super-rod:1
-out_of_house: [run] route to Route12 (12, 87) south
-catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
-retries 0
-postconditions:
-item super-rod at least 1
-no repeat
-== dex_collection/plans/10-shiny-shellder.plan.json
-frlg 10-shiny-shellder from anywhere outdoors: 5 game_action, 4 route, 1 heal
+== dex_collection/plans/09-shiny-shellder.plan.json
+frlg 09-shiny-shellder from anywhere outdoors: 5 game_action, 4 route, 1 heal
 shellder.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
 shellder.to_shore: [run] route to VermilionCity (15, 11) south
 shellder.save_before: [save_game] game_action {}
@@ -227,8 +212,8 @@ retries 0
 postconditions:
 none
 no repeat
-== dex_collection/plans/11-shiny-scyther.plan.json
-frlg 11-shiny-scyther from anywhere outdoors: 5 game_action, 3 route
+== dex_collection/plans/10-shiny-scyther.plan.json
+frlg 10-shiny-scyther from anywhere outdoors: 5 game_action, 3 route
 scyther.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
 scyther.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
 scyther.save_before: [save_game] game_action {}
@@ -241,8 +226,8 @@ retries 0
 postconditions:
 none
 no repeat
-== dex_collection/plans/12-shiny-paras.plan.json
-frlg 12-shiny-paras from anywhere outdoors: 5 game_action, 3 route, 1 heal
+== dex_collection/plans/11-shiny-paras.plan.json
+frlg 11-shiny-paras from anywhere outdoors: 5 game_action, 3 route, 1 heal
 fly_route4: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south
 to_spot: [run] route to MtMoon_B1F (42, 22) east
 save_before: [save_game] game_action {}
@@ -255,6 +240,21 @@ outside: [run] route to Route4 (12, 6) south
 retries 0
 postconditions:
 party includes paras
+no repeat
+== dex_collection/plans/12-super-rod.plan.json
+frlg 12-super-rod from anywhere outdoors: 4 game_action, 2 route, 1 talk, 1 answer, 1 scene
+fly_lavender: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south
+attacker_leads: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+to_brother: [run] route to Route12_FishingHouse (4, 5) north fighting trainers
+talk_brother: talk skip_if bag_has_item:super-rod:1
+like_to_fish: answer yes skip_if bag_has_item:super-rod:1 once_per_save
+rod_received: scene => Route12_FishingHouse (4, 5) north skip_if bag_has_item:super-rod:1
+register_rod: [register_item] game_action {"item":"super-rod"} skip_if bag_has_item:super-rod:1
+out_of_house: [run] route to Route12 (12, 87) south
+catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
+retries 0
+postconditions:
+item super-rod at least 1
 no repeat
 == dex_collection/plans/13-shiny-meowth.plan.json
 frlg 13-shiny-meowth from anywhere outdoors: 5 game_action, 4 route, 1 heal

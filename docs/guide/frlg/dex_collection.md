@@ -30,6 +30,12 @@ Runs on: mGBA, the Switch (in its GBA app).
   south past its tile is open. It needs the Poke Flute, Route 12's Snorlax still asleep, and the
   sweeper in the party (it also beats the fishermen on the way). Route 16's Snorlax is left asleep
   as a spare.
+- `12-super-rod` gets the Super Rod from the Fishing Guru's brother in Route 12's Fishing House:
+  it flies to Lavender and walks south past the tile `08-wake-snorlax` cleared. The sweeper leads
+  for the walk, fighting any fisherman not yet beaten, and Parasect leads again at the end. A save
+  that has just received the rod also registers it on Select; one that had it skips both.
+- `12-super-rod` keeps its number so the catches keep theirs, but a save without the rod runs it
+  before `09-shiny-shellder`.
 - `09-shiny-shellder` requires the Super Rod registered on Select, and `10-shiny-scyther` requires
   5,500 Game Corner coins.
 - `11-shiny-paras` keeps its catch in the party (it becomes the Spore catcher of
@@ -113,6 +119,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 09-shiny-shellder | From anywhere outdoors: shiny Shellder with Super Rod on Vermilion City shore, deposited and healed |
 | 10-shiny-scyther | From anywhere outdoors: shiny Scyther prize at Celadon Game Corner, deposited |
 | 11-shiny-paras | From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center |
+| 12-super-rod | From anywhere outdoors: the Super Rod from the Fishing Guru's brother in Route 12's Fishing House, outside it |
 | 13-shiny-meowth | From anywhere outdoors: shiny Meowth in Route 7 grass, deposited and healed |
 | 14-switch-voltorb | From anywhere outdoors: shiny Voltorb in Route 10's north grass, timed for the Switch, deposited and healed |
 | 15-switch-drowzee | From anywhere outdoors: shiny Drowzee in Route 11's west grass, timed for the Switch, deposited and healed |
@@ -126,7 +133,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 23-switch-clefairy | From anywhere outdoors: shiny Clefairy prize at Celadon Game Corner, timed for the Switch, deposited |
 | 24-switch-jigglypuff | From anywhere outdoors: shiny Jigglypuff in Route 3's east grass, timed for the Switch, deposited and healed |
 
-<!-- plans: bd0bc7ca7654 -->
+<!-- plans: 593546fb21a5 -->
 <!-- /generated -->
 
 
@@ -146,7 +153,8 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 09-shiny-shellder | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 10-shiny-scyther | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 11-shiny-paras | a member knows fly (fly); the thunder badge (fly); luxury-ball at least x30 (wild_rng); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
-| 13-shiny-meowth | party includes paras; a member knows fly (fly); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 12-super-rod | party includes paras; blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 13-shiny-meowth | a member knows fly (fly); the thunder badge (fly); super-rod at least x1 (promised before); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 14-switch-voltorb | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 15-switch-drowzee | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 16-switch-magnemite | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
