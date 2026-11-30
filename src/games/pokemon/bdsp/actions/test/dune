@@ -12,9 +12,9 @@
   gamepilot.bdsp_readers
   gamepilot.bdsp_actions))
 
-(test
- (name test_battle_party_rows)
- (modules test_battle_party_rows)
+(tests
+ (names test_battle_party_rows test_medicine_pocket_rows)
+ (modules test_battle_party_rows test_medicine_pocket_rows)
  (libraries ounit2 matchers gamepilot.bdsp_actions)
  (preprocess
   (pps ppx_deriving.show)))

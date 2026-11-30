@@ -3,9 +3,12 @@
     Evaluates a {!Catch_state.policy} against the current {!Catch_state.t} at
     each battle action menu using a fixed safety-first priority order:
     + Turn and ball limits (pause before Struggle or ball exhaustion).
-    + Active member survival (when [active_hp_ratio] is known and below
-      [hp_floor], heal or retreat to a healthy wall; falls back to
-      {!Catch_state.Heal_active} when no healthy wall is available).
+    + Active member survival: at half HP or below, the first of
+      [policy.medicines] the Bag still holds ({!Catch_state.Use_medicine});
+      otherwise, when [active_hp_ratio] is known and below [hp_floor], heal or
+      retreat to a healthy wall, falling back to {!Catch_state.Heal_active} when
+      no healthy wall is available. While medicine is left the wall does not use
+      its heal move.
     + Optional heavy chipping via a healthy tank/bruiser before the first ball
       (when [foe_hp_ratio] is known and above [heavy_chipper.foe_hp_floor],
       applying status first when [require_status] is set).

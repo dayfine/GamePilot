@@ -1,7 +1,8 @@
 (* Unit tests for Foe_condition and Catch_policy.decide under it: battle
    reads and the foe HP / status each gives, every kind of command in each of
    the four cells, a sweep of low-HP reads in which no command deals damage,
-   the status-first opening, and a restart with a fainted slot. *)
+   the status-first opening, a restart with a fainted slot, and the medicine
+   heals. *)
 
 open OUnit2
 open Matchers
@@ -33,6 +34,7 @@ let latios_policy =
     reapply_status = true;
     max_turns = 80;
     send_in_order = [ 2; 1; 3; 4; 5; 6 ];
+    medicines = [];
   }
 
 (* The same with a heavy chipper (Swampert, 6, move 1) that stops at 30%. *)
@@ -107,6 +109,7 @@ let allowed_rows =
   [
     ("ball", 2, Throw_ball "Luxury Ball", [ true; true; true; true ]);
     ("Bag heal", 2, Heal_active, [ true; true; true; true ]);
+    ("Full Restore", 2, Use_medicine "Full Restore", [ true; true; true; true ]);
     ("switch", 2, Switch_to 1, [ true; true; true; true ]);
     ("Synthesis", 2, Use_move 1, [ true; true; true; true ]);
     ("Thunder Wave", 1, Use_move 2, [ true; false; true; false ]);
@@ -140,13 +143,20 @@ let damaging policy state m =
 
 let grid =
   let ( let* ) l f = List.concat_map f l in
+  let held = [ ("Full Restore", 1); ("Max Potion", 2) ] in
   let* active_slot = [ 1; 2; 6 ] in
   let* active_hp = [ 0.1; 0.5; 0.6; 1.0 ] in
   let* foe_hp = [ None; Some 0.01; Some 0.1; Some 0.2; Some 0.4; Some 1.0 ] in
   let* foe_status = [ None; Some Healthy; Some Asleep; Some Paralyzed ] in
   let* balls = [ 0; 4 ] in
   let* fainted = [ []; [ 1 ]; [ 2 ]; [ 1; 2 ] ] in
-  [ read ~active_slot ~active_hp ~balls ~fainted ?foe_hp ~foe_status () ]
+  let* medicines_left = [ []; held ] in
+  [
+    {
+      (read ~active_slot ~active_hp ~balls ~fainted ?foe_hp ~foe_status ()) with
+      medicines_left;
+    };
+  ]
 
 (* What [decide] chose in [state] when it breaks the low-HP rule: a damaging
    move, or with the foe statused too any move but the wall's heal. *)
@@ -161,6 +171,9 @@ let low_hp_breach policy state =
         (Printf.sprintf "move %d from slot %d with %s" m state.active_slot
            (Foe_condition.describe condition))
   | _ -> None
+
+let medicine_policy =
+  { latios_policy with medicines = [ "Full Restore"; "Max Potion" ] }
 
 (* Every read over a grid of who is out, both HP bars, status, balls thrown
    and fainted slots, for two policies. *)
@@ -185,7 +198,7 @@ let test_low_hp_never_attacks _ =
         (List.filter_map (low_hp_breach policy) (low policy))
         (equal_to ~msg:"no damaging move at low HP"
            ~printer:[%show: string list] []))
-    [ latios_policy; chipper_policy ]
+    [ latios_policy; chipper_policy; medicine_policy ]
 
 (* Console A, 2026-11-29: Latios paralysed at 1 HP. With Electrode out the
    catcher throws; with Venusaur hurt, Synthesis is the one move left. *)
@@ -219,6 +232,35 @@ let test_status_first_opening _ =
   assert_that
     (decide ~setup:2 ~active_slot:2 ~foe_status:(Some Paralyzed) ())
     (is_command ~msg:"then False Swipe after setup" (Use_move 2))
+
+(* Latios paralysed at 1 HP, Venusaur out: at half HP or less a Full
+   Restore, then a Max Potion, then Synthesis once none is left; above half,
+   with medicine left, no Synthesis. *)
+let test_medicine_heals _ =
+  let decide ?(left = [ ("Full Restore", 1); ("Max Potion", 2) ]) ~active_hp ()
+      =
+    Catch_policy.decide medicine_policy
+      {
+        (read ~active_hp ~foe_hp:0.01 ~foe_status:(Some Paralyzed) ()) with
+        medicines_left = left;
+      }
+  in
+  assert_that (decide ~active_hp:0.5 ())
+    (is_command ~msg:"half HP: Full Restore" (Use_medicine "Full Restore"));
+  assert_that
+    (decide ~left:[ ("Max Potion", 2) ] ~active_hp:0.3 ())
+    (is_command ~msg:"Full Restore gone: Max Potion" (Use_medicine "Max Potion"));
+  assert_that
+    (decide ~left:[] ~active_hp:0.3 ())
+    (is_command ~msg:"medicine gone: Synthesis" (Use_move 1));
+  assert_that
+    (decide ~active_hp:0.52 ())
+    (is_command ~msg:"above half, medicine left: a ball"
+       (Throw_ball "Luxury Ball"));
+  assert_that
+    (Catch_policy.decide latios_policy
+       (read ~active_hp:0.52 ~foe_hp:0.01 ~foe_status:(Some Paralyzed) ()))
+    (is_command ~msg:"no medicine configured: Synthesis at 52%" (Use_move 1))
 
 (* A catcher restarted with Venusaur (2) already fainted never sends it in. *)
 let test_restart_with_fainted _ =
@@ -257,4 +299,5 @@ let () =
            "paralysed_one_hp" >:: test_paralysed_one_hp;
            "status_first_opening" >:: test_status_first_opening;
            "restart_with_fainted" >:: test_restart_with_fainted;
+           "medicine_heals" >:: test_medicine_heals;
          ])

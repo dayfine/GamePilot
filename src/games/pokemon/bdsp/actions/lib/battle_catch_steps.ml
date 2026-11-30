@@ -12,6 +12,7 @@ type bag_layout = {
   ball_row : int;
   heal_pocket_steps : int;
   heal_row : int;
+  medicines : Medicine_pocket_rows.t;
 }
 
 type timing = {
@@ -71,6 +72,7 @@ type tracker = {
   mutable turns : int;
   mutable balls_thrown : int;
   mutable last_ball : string option;
+  mutable medicines : Medicine_pocket_rows.t;
   cursor : Cursor.t;
 }
 
@@ -110,7 +112,9 @@ let action_menu_event cfg tr m =
     ~turn:tr.turns
     ~active_slot:(Cursor.active_slot tr.cursor)
     ~balls_thrown:tr.balls_thrown m
-  |> Option.map (fun s -> Ok (CR.Action_menu s))
+  |> Option.map (fun (s : CS.t) ->
+         let medicines_left = Medicine_pocket_rows.held tr.medicines in
+         Ok (CR.Action_menu { s with medicines_left }))
 
 let inspect_frame ~log cfg tr m =
   let t = cfg.timing in
@@ -191,6 +195,25 @@ let throw_ball ~log cfg tr ~fallback_ball_steps name =
 let rows_text tr =
   String.concat "," (List.map string_of_int (Cursor.rows tr.cursor))
 
+let heal_from_row ~log cfg tr ~what row =
+  let t = cfg.timing and slot = Cursor.active_slot tr.cursor in
+  log (Printf.sprintf "BDSP: Bag -> %s on slot %d (row %d)" what slot row);
+  let* () = open_submenu t 2 in
+  move_pockets t cfg.bag.heal_pocket_steps;
+  nav_repeat t Wire.Down row;
+  let* () =
+    Battle_medicine.use ~picture:cfg.picture ~settle_ms:t.menu_settle_ms
+      ~timeout_ms:t.event_timeout_ms (fun () -> tap t Wire.A)
+  in
+  finish_turn t tr
+
+let use_medicine ~log cfg tr name =
+  match Medicine_pocket_rows.row tr.medicines name with
+  | None -> Error ("BDSP: no " ^ name ^ " left in the Medicine pocket")
+  | Some row ->
+      tr.medicines <- Medicine_pocket_rows.use tr.medicines name;
+      heal_from_row ~log cfg tr ~what:name row
+
 let execute_command ~log cfg tr ~fallback_ball_steps = function
   | CS.Use_move move_slot -> use_move ~log cfg tr move_slot
   | CS.Switch_to slot ->
@@ -202,16 +225,8 @@ let execute_command ~log cfg tr ~fallback_ball_steps = function
       select_party_row t row;
       finish_turn t tr
   | CS.Throw_ball name -> throw_ball ~log cfg tr ~fallback_ball_steps name
-  | CS.Heal_active ->
-      let t = cfg.timing and slot = Cursor.active_slot tr.cursor in
-      log (Printf.sprintf "BDSP: Bag -> heal slot %d" slot);
-      let* () = open_submenu t 2 in
-      move_pockets t cfg.bag.heal_pocket_steps;
-      nav_repeat t Wire.Down cfg.bag.heal_row;
-      Result.bind
-        (Battle_medicine.use ~picture:cfg.picture ~settle_ms:t.menu_settle_ms
-           ~timeout_ms:t.event_timeout_ms (fun () -> tap t Wire.A))
-        (fun () -> finish_turn t tr)
+  | CS.Heal_active -> heal_from_row ~log cfg tr ~what:"heal" cfg.bag.heal_row
+  | CS.Use_medicine name -> use_medicine ~log cfg tr name
   | CS.Pause_for_user _ -> Ok ()
 
 let send_in ~log cfg tr slot =
@@ -237,6 +252,7 @@ let make ?(log = ignore) ?(initial_move_slot = 1) ?(fallback_ball_steps = 0) cfg
       turns = 0;
       balls_thrown = 0;
       last_ball = None;
+      medicines = cfg.bag.medicines;
       cursor;
     }
   in

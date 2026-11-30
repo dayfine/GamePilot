@@ -128,7 +128,14 @@ let parse_bag opts =
   let* heal_row =
     int_opt ~key:"heal_row" ~default:0 ~min:0 ~max:lim.max_row opts
   in
-  Ok { BCS.ball_pocket_steps; ball_row; heal_pocket_steps; heal_row }
+  Ok
+    {
+      BCS.ball_pocket_steps;
+      ball_row;
+      heal_pocket_steps;
+      heal_row;
+      medicines = Bdsp_actions.Medicine_pocket_rows.empty;
+    }
 
 let make_status_setter ~slot ~move =
   if slot = 0 then None
@@ -212,6 +219,7 @@ let build_policy ~ball_name ~fallback_ball ~max_balls ~max_turns ~status_tries s
     reapply_status = has_status s;
     max_turns;
     send_in_order;
+    medicines = [];
   }
 
 let default_fallback_turn = 25
@@ -269,9 +277,9 @@ let of_run_options opts =
     {
       target;
       lead_slot = slots.lead_slot;
-      bag;
+      bag = { bag with medicines = start.medicines };
       fallback_ball_steps;
-      policy;
+      policy = { policy with medicines = start.medicine_order };
       start;
     }
 
