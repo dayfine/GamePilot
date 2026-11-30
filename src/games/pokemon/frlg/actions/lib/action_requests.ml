@@ -1,7 +1,17 @@
 module J = Json_field
 
 type swap = By_species of string * int | Slots of int * int
-type deposit = Members of string list | Holding_no_mail
+
+type identity = {
+  species : string option;
+  slot : int option;
+  knows : string list;
+}
+
+type deposit =
+  | Members of string list
+  | Identified of identity list
+  | Holding_no_mail
 
 type t =
   | Mart of Mart_plan.t
@@ -29,12 +39,36 @@ let ( let+ ) = J.( let+ )
    or a tuple's last first), so args with two bad fields report the same
    one. *)
 
+let identity ~where args =
+  let* species = J.string_opt ~where "species" args in
+  let* knows = J.list_opt ~where "knows" args in
+  let* knows =
+    Option.fold ~none:(Ok [])
+      ~some:(fun k -> J.strings (where ^ "knows") (`List k))
+      knows
+  in
+  let* slot =
+    if J.has "target_slot" args then
+      Result.map Option.some (Action_args.slot ~where "target_slot" args)
+    else Ok None
+  in
+  match (slot, species, knows) with
+  | None, (None | Some _), [] | None, None, _ ->
+      J.error "%starget_slot, or species and knows, is required." where
+  | _ -> Ok { species; slot; knows }
+
+let identified ~where args =
+  let+ members = J.records ~where "members" args identity in
+  Pc_deposit (Identified members)
+
 let pc_deposit ~where args =
   let* member = J.string_opt ~where "member" args in
+  let named = List.filter (fun k -> J.has k args) [ "species"; "members" ] in
   match member with
-  | Some _ when J.has "species" args ->
-      J.error "%sspecies and member: name the members or their role, not both."
-        where
+  | _ when List.length named + Option.fold ~none:0 ~some:(fun _ -> 1) member > 1
+    ->
+      J.error "%sname species, members or member, only one." where
+  | None when named = [ "members" ] -> identified ~where args
   | Some m when m = holding_no_mail -> Ok (Pc_deposit Holding_no_mail)
   | Some m -> J.error "%smember is %s, not %s." where m holding_no_mail
   | None ->
@@ -174,6 +208,25 @@ let mart_text (p : Mart_plan.t) =
 let pick_text (p : Pc_withdraw_steps.pick) =
   Option.value p.species ~default:"any Pokemon"
 
+let deposit_species = function
+  | Members species -> species
+  | Identified identities ->
+      List.filter_map (fun (i : identity) -> i.species) identities
+  | Holding_no_mail -> []
+
+let deposit_count = function
+  | Members l -> List.length l
+  | Identified l -> List.length l
+  | Holding_no_mail -> 1
+
+let identity_text { species; slot; knows } =
+  String.concat " "
+    (Option.to_list species
+    @ Option.fold ~none:[]
+        ~some:(fun s -> [ Printf.sprintf "(slot %d)" s ])
+        slot
+    @ if knows = [] then [] else [ "knowing " ^ String.concat ", " knows ])
+
 let to_string = function
   | Mart p -> mart_text p
   | Use_item { item; on } ->
@@ -193,6 +246,8 @@ let to_string = function
   | Verify_mail_glitch m -> "verify the mail glitch on " ^ member_text m
   | Pc_deposit (Members l) -> "deposit " ^ String.concat ", " l ^ " at the PC"
   | Pc_deposit Holding_no_mail -> "deposit the member holding no Mail at the PC"
+  | Pc_deposit (Identified l) ->
+      "deposit " ^ String.concat ", " (List.map identity_text l) ^ " at the PC"
   | Pc_withdraw [ { species = None } ] ->
       "withdraw the first Pokemon in the box at the PC"
   | Pc_withdraw [ { species = Some s } ] ->

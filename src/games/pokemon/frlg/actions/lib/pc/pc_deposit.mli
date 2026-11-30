@@ -19,6 +19,11 @@ val deposit : log:(string -> unit) -> string list -> unit
 (** Stores these species (slugs) in the first boxes with room, and is back on
     the overworld. Fails as [pc_deposit] naming the screen and why. *)
 
+val deposit_targets :
+  log:(string -> unit) -> Pc_deposit_steps.target list -> unit
+(** As {!deposit}, each member by its species or by its slot
+    ({!Pc_deposit_steps.target}), in one PC session. *)
+
 val label : Frlg_readers.Pc_screen.view -> string option
 (** The text of the cursor's row on the PC list, the storage menu or a Pokémon's
     menu (STORE or WITHDRAW first), when it reads. *)
