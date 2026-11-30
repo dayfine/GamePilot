@@ -153,11 +153,18 @@ let off_grid_refusal rolls gap =
     (String.concat ", " (List.map (Printf.sprintf "%.2fs") rolls))
     gap settings.tick_s
 
+(* Each roll's distance from the first: the eye blinks on one grid of ticks,
+   so a rhythm a little off the tick (an idle animation every 3.0 s, 2.95
+   ticks) passes gap by gap but drifts off the grid. *)
+let from_first = function
+  | first :: rest -> List.map (fun t -> t -. first) rest
+  | [] -> []
+
 let check_rolls found =
   let n = List.length found.rolls in
   if n < settings.min_rolls then
     Error (Printf.sprintf "saw %d blink(s), need %d" n settings.min_rolls)
   else
-    List.find_opt off_grid (gaps found.rolls)
+    List.find_opt off_grid (gaps found.rolls @ from_first found.rolls)
     |> Option.fold ~none:(Ok ()) ~some:(fun gap ->
            Error (off_grid_refusal found.rolls gap))

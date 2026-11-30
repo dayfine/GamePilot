@@ -46,6 +46,6 @@ val blinks : Eye_change_maps.t -> bool array -> found
     long, grouped into rolls. *)
 
 val check_rolls : found -> (unit, string) result
-(** [Ok] when the capture holds two rolls or more and every gap between rolls is
-    within 0.15 of a whole number of ticks; else an [Error] saying what was
-    seen. *)
+(** [Ok] when the capture holds two rolls or more and every gap between rolls,
+    and every roll's distance from the first, is within 0.15 of a whole number
+    of ticks; else an [Error] saying what was seen. *)

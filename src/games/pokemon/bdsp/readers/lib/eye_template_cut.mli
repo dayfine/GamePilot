@@ -43,3 +43,9 @@ val sizes : (int * int) list
 val cut : Eye_change_maps.t -> (cut, string) result
 (** The template the capture's blinks pick; [Error] saying why when they hold no
     plausible blinks ({!Eye_blink_frames.check_rolls}) or no window passes. *)
+
+val cut_blinks :
+  Eye_change_maps.t -> Eye_blink_frames.found -> (cut, string) result
+(** {!cut} on blinks found elsewhere ({!Eye_blink_sites}, which tells the eye
+    from other places that change in a large capture), not found again in these
+    frames, which must be the ones they were found in. *)

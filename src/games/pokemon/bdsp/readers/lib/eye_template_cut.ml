@@ -272,8 +272,8 @@ let cut_checked frames found =
       |> List.filter_map (score frames found ~source ~opens)
       |> pick
 
-let cut frames =
+let cut_blinks frames found =
   if ECM.length frames = 0 then Error "no frames"
-  else
-    let found = EBF.find frames in
-    Result.bind (EBF.check_rolls found) (fun () -> cut_checked frames found)
+  else Result.bind (EBF.check_rolls found) (fun () -> cut_checked frames found)
+
+let cut frames = cut_blinks frames (EBF.find frames)
