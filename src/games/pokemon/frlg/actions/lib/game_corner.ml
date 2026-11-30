@@ -25,6 +25,16 @@ let coins_field ~where args =
 
 let coins_option = "coins"
 
+let coins_declared : Run_options.declared =
+  {
+    key = coins_option;
+    value = Int_range (1, max_coins);
+    presence = Optional;
+    doc =
+      "coins 21-game-corner-coins fills the Coin Case to (plan: 5600, two \
+       Dratini; 2800 for one)";
+  }
+
 let apply_options options = function
   | Up_to total ->
       Up_to (Option.value ~default:total (Run_options.int options coins_option))

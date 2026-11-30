@@ -10,15 +10,7 @@ open Frlg_actions
 type purchase = Game_corner.purchase = Coins of int | Up_to of int
 [@@deriving show]
 
-let declared =
-  [
-    {
-      Run_options.key = Game_corner.coins_option;
-      value = Int_range (1, Game_corner.max_coins);
-      presence = Optional;
-      doc = "coins";
-    };
-  ]
+let declared = [ Game_corner.coins_declared ]
 
 let obj json =
   Result.get_ok (Json_field.as_object "" (Yojson.Safe.from_string json))

@@ -30,6 +30,10 @@ val coins_option : string
     an [up_to] purchase fills the Coin Case to, so a run buys only what the dex
     still needs. *)
 
+val coins_declared : Run_options.declared
+(** The {!coins_option} as Dex Collection declares it: optional, 1 to
+    {!max_coins}. *)
+
 val apply_options : Run_options.t -> purchase -> purchase
 (** An [Up_to] with the {!coins_option} in place of the plan's total; a [Coins]
     purchase as written. *)

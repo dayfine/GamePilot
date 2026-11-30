@@ -231,8 +231,15 @@ let dex_collection_options : Run_options.declared list =
     opt "species" Text
       "comma-separated species slugs for target=specific-list (e.g. \
        ekans,voltorb)";
+    opt "sell-rare-candy"
+      (Int_range (0, max_candies))
+      "most Rare Candies 20-sell-rare-candies sells (plan: 47; 0 skips it)";
+    opt "keep-rare-candy"
+      (Int_range (0, bag_most))
+      "Rare Candies 20-sell-rare-candies leaves in the bag (plan: 20)";
   ]
-  @ Frlg_money_options.options @ trainer_id_options @ [ fly_slot_option ]
+  @ [ Frlg_actions.Game_corner.coins_declared ]
+  @ trainer_id_options @ [ fly_slot_option ]
 
 let dex_collection =
   program ~id:"frlg.dex_collection" ~name:"Dex Collection"
