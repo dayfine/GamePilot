@@ -94,3 +94,11 @@ val run : config -> (anchor, string) result
     locked, retrying suffixes and trimming poisoned prefixes on zero-candidate
     failures. Returns [Error] with a compact blink diagnostic summary on
     timeout, [max_blinks] exhaustion, or missing probe. *)
+
+val run_then :
+  config ->
+  (anchor -> In_chamber_watch.t -> ('a, string) result) ->
+  ('a, string) result
+(** {!run}, then the continuation on the locked anchor and the watch that locked
+    it, while the eye probe is still subscribed: a late refinement
+    ({!In_chamber_refinement}) keeps watching the same blinks. *)
