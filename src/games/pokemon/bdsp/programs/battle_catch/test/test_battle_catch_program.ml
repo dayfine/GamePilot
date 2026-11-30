@@ -297,7 +297,9 @@ let options ~target pairs =
 
 let run state options =
   let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
-  play state (Bdsp_battle_catch.Battle_catch.run ~picture ~options)
+  play state
+    (Bdsp_battle_catch.Battle_catch.run ~picture
+       ~medicine_icons:Fake_bag.icon_pngs ~options)
 
 let check_catch ?lead ?rows ?foe_hp ?paralyzed ?(hud_slide_ms = 0.)
     ?(ends = Overworld) ~target ~row ~turns ~expected pairs =

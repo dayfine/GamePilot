@@ -56,6 +56,7 @@
   catch.shifted.probes.jsonl
   medicine.probes.jsonl
   medicine.shifted.probes.jsonl
+  (glob_files %{project_root}/games/pokemon/bdsp/assets/medicine-icon-*.png)
   latios_cloud_sky.wire.jsonl
   (source_tree eye_frames))
  (libraries

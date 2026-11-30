@@ -30,6 +30,10 @@
 val rows : int
 (** 7: the rows the list shows. *)
 
+val icon_assets : (string * string) list
+(** Each medicine with an icon template ("Full Restore", "Max Potion") and the
+    template's repo path. *)
+
 val icon_asset : string -> string option
 (** The repo path of the named medicine's icon template ("Full Restore", "Max
     Potion"); [None] for a medicine with no template. *)

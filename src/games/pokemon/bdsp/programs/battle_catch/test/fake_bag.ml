@@ -77,6 +77,9 @@ let use t =
       item
 
 let icons = [ ("Full Restore", "full_restore"); ("Max Potion", "max_potion") ]
+
+(* Stand-in PNG bytes for Battle_catch.run: the fake's upload takes any. *)
+let icon_pngs = List.map (fun (name, _) -> (name, "png")) icons
 let own_score = 0.0005
 let other_score = 0.03
 

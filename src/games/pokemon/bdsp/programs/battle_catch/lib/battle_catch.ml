@@ -47,35 +47,8 @@ let run_checked ~picture (cfg : Opts.t) =
   CR.run ~log:Effects.show_log ~fainted:cfg.start.fainted steps cfg.policy
   |> format_outcome cfg.target
 
-let ( let* ) = Result.bind
-
-(* A held medicine's icon template, read from the repo. *)
-let medicine_icon name =
-  match Bdsp_readers.Medicine_list.icon_asset name with
-  | None -> Ok None
-  | Some path ->
-      let* png = Repo_io.Repo_files.read_bytes path in
-      Ok (Some (name, png))
-
-let medicine_icons (bag : BCS.bag_layout) =
-  List.fold_right
-    (fun (name, _) acc ->
-      let* icons = acc in
-      let* icon = medicine_icon name in
-      Ok (Option.to_list icon @ icons))
-    (Bdsp_actions.Medicine_pocket_rows.held bag.medicines)
-    (Ok [])
-
-let with_icons (cfg : Opts.t) =
-  let* medicine_icons =
-    Result.map_error (fun e -> "medicine icons: " ^ e) (medicine_icons cfg.bag)
-  in
-  Ok { cfg with bag = { cfg.bag with medicine_icons } }
-
-let run ~picture ?(options = Run_options.none) () =
+let run ~picture ~medicine_icons ?(options = Run_options.none) () =
   match Opts.of_run_options options with
   | Error e -> (false, "bdsp.battle_catch: invalid options: " ^ e)
-  | Ok cfg -> (
-      match with_icons cfg with
-      | Error e -> (false, "bdsp.battle_catch: " ^ e)
-      | Ok cfg -> run_checked ~picture cfg)
+  | Ok cfg ->
+      run_checked ~picture { cfg with bag = { cfg.bag with medicine_icons } }

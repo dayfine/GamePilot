@@ -40,14 +40,14 @@ let other_max_share = 0.05
    it, regen_fixture.sh), every other row 0.0189 at least (0.0168 shifted). *)
 let icon_max_score = 0.010
 
-let assets =
+let icon_assets =
   [
     ( "Full Restore",
       "src/games/pokemon/bdsp/assets/medicine-icon-full-restore.png" );
     ("Max Potion", "src/games/pokemon/bdsp/assets/medicine-icon-max-potion.png");
   ]
 
-let icon_asset name = List.assoc_opt name assets
+let icon_asset name = List.assoc_opt name icon_assets
 let outline_id k = Printf.sprintf "bdsp_medicine_outline_%d" k
 
 let icon_id name k =

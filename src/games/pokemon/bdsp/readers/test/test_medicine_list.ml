@@ -50,6 +50,18 @@ let shifted_cases (image, probes) =
       assert_that (read probes name) (equal_to ~printer:show expected))
     [ full_restore; max_potion ]
 
+(* Every template the series runner reads is in the repo (a dune dep here,
+   at its path under src/). *)
+let asset_case (name, path) =
+  "asset: " ^ name >:: fun _ ->
+  let prefix = "src/" in
+  let local =
+    String.sub path (String.length prefix)
+      (String.length path - String.length prefix)
+  in
+  let from_test = Filename.concat "../../../../.." local in
+  assert_bool (path ^ " missing") (Sys.file_exists from_test)
+
 let () =
   run_test_tt_main
     ("medicine_list"
@@ -68,4 +80,5 @@ let () =
            case "use-pp-item" max_potion (view 5 None);
            case "list-sliding-in" full_restore None;
          ]
+         @ List.map asset_case Medicine_list.icon_assets
          @ List.concat_map shifted_cases shifted)
