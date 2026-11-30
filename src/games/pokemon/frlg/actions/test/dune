@@ -21,6 +21,7 @@
   test_fly_towns
   test_fly_user
   test_member_menu_moves
+  test_field_move_users
   test_actions
   test_checkpoint_game
   test_action_requests
@@ -65,6 +66,7 @@
   test_fly_towns
   test_fly_user
   test_member_menu_moves
+  test_field_move_users
   test_actions
   test_checkpoint_game
   test_action_requests
