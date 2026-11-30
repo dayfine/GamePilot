@@ -125,11 +125,13 @@ let reidentify_with_bounds ~picture ~target ~base_state ~search_min ~search_max
       timeout_seconds = Float.min base.timeout_seconds timeout_seconds;
     }
 
+let reidentify_once ~picture ~base_state target =
+  Bdsp_blink_rng.In_chamber_reidentifier.run
+    (reid_config ~picture ~target ~base_state ~search_min:reid_cfg.search_min
+       ~search_max:reid_cfg.search_max)
+
 let reidentify_in_chamber ~picture ~eye ~base_state =
-  Result.bind (ETC.target eye) (fun target ->
-      Bdsp_blink_rng.In_chamber_reidentifier.run
-        (reid_config ~picture ~target ~base_state
-           ~search_min:reid_cfg.search_min ~search_max:reid_cfg.search_max))
+  Result.bind (ETC.target eye) (reidentify_once ~picture ~base_state)
 
 type frame_capture = { count : int; interval_s : int; ms_per_s : int }
 

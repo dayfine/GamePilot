@@ -158,13 +158,15 @@ let final_plan ~log (tcfg : Bdsp_blink_rng.Static_rng_trigger.config) anchor =
   | Error error, Continuous -> final_reset_plan ~log ~error tcfg anchor
   | Error error, Reset -> Error error
 
-(* The final re-anchor watches until it locks a tight anchor or until
-   [reanchor_margin_ms] before the first plan's cry-dialog open, whichever comes
-   first; at that deadline it keeps the tightest anchor seen so far. The margin
-   leaves the final plan its prep advances, the clock drift the re-anchor
-   removes (10 s on testing-12) and the hand-off guard: a re-anchor that watched
-   past the open (145 s against the old 120 s lead on testing-12) locks past
-   the timeline start, where no model reaches the target. *)
+(* The final re-anchor starts [reanchor_lead_ms] before the first plan's
+   cry-dialog open: the longest seen on the console took 160 s (testing-13,
+   2026-11-29), so it usually ends with time to spare. It watches until it
+   locks a tight anchor or until [reanchor_margin_ms] before the open, whichever
+   comes first; at that deadline it keeps the tightest anchor seen so far. The
+   margin leaves the final plan its prep advances, the clock drift the
+   re-anchor removes (10 s on testing-12) and the hand-off guard: a re-anchor
+   that watched past the open (145 s and 160 s against the old 120 s lead)
+   locks past the timeline start, where no model reaches the target. *)
 let reanchor_budget_seconds (p : Bdsp_blink_rng.Static_rng_trigger.plan) =
   (p.open_t_ms -. cfg.reanchor_margin_ms -. Effects.now ()) /. cfg.ms_per_s
 
@@ -207,8 +209,9 @@ let maybe_reanchor ~picture ~log ~wall_now_ms ~(on_phase : phase_cb)
     on_phase ~phase:"Final 1PK re-anchor" ~target ~countdowns:[ estimate ] ();
     let timeout_seconds = reanchor_budget_seconds p in
     log
-      (Printf.sprintf "Running final 1PK re-anchor in [%d..%d] for up to %.0fs..."
-         search_min search_max timeout_seconds);
+      (Printf.sprintf
+         "Running final 1PK re-anchor in [%d..%d] for up to %.0fs..." search_min
+         search_max timeout_seconds);
     let* (anchor2 : Bdsp_blink_rng.In_chamber_reidentifier.anchor) =
       reidentify_with_bounds ~search_min ~search_max ~timeout_seconds
     in

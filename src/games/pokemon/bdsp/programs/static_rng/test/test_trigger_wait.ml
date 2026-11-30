@@ -34,38 +34,7 @@ let tcfg =
     ~target:(Option.get (Bdsp_rng.Static_targets.find "dialga"))
     ~accept:(fun p -> p.shiny <> Bdsp_rng.Static_encounter.Not_shiny)
 
-let done_at t_ms : Wire.batch_done = { batch_id = "b"; seq = 0; t_ms }
-
-(* Runs [f] on a clock that starts at [t0] and moves 500 ms per await. *)
-let with_clock ~t0 f =
-  let t = ref t0 in
-  Effect.Deep.match_with f ()
-    {
-      retc = Fun.id;
-      exnc = raise;
-      effc =
-        (fun (type a) (eff : a Effect.t) ->
-          let reply (v : a) =
-            Some
-              (fun (k : (a, _) Effect.Deep.continuation) ->
-                Effect.Deep.continue k v)
-          in
-          match eff with
-          | Effects.Now -> reply (Float.add !t 0.)
-          | Effects.Await (pred, timeout_ms) ->
-              t := !t +. float_of_int timeout_ms;
-              let frame : Wire.frame = { seq = 0; t_ms = !t; probes = [] } in
-              reply
-                (if pred frame then Effects.Holds frame else Effects.Timeout)
-          | Effects.Subscribe specs ->
-              reply (List.map (fun (p : Wire.probe_spec) -> p.id) specs)
-          | Effects.Unsubscribe ids -> reply ids
-          | Effects.Renew_lease _ -> reply ()
-          | Effects.Show_log _ -> reply ()
-          | Effects.Submit _ -> reply (done_at !t)
-          | Effects.Submit_at _ -> reply (done_at !t)
-          | _ -> None);
-    }
+let with_clock = Fake_trigger_clock.with_clock
 
 module TW = Bdsp_static_rng.Trigger_wait
 module WF = Bdsp_static_rng.Static_rng_workflow
@@ -85,7 +54,7 @@ let record updates ~phase ?target:_ ?(countdowns = []) () =
     )
     :: !updates
 
-let reanchor_lead_ms = 120_000.
+let reanchor_lead_ms = 240_000.
 
 let () =
   let p0 = match SRT.plan tcfg anchor with Ok p -> p | Error e -> fail e in
@@ -108,8 +77,8 @@ let () =
           ~wall_now_ms:(fun () -> wall_ms)
           ~on_phase:(record updates)
           ~prepare_for_trigger:(fun () -> ())
-          ~reidentify_with_bounds:(fun ~search_min:_ ~search_max:_ ~timeout_seconds:_ ->
-            Ok anchor2)
+          ~reidentify_with_bounds:(fun
+              ~search_min:_ ~search_max:_ ~timeout_seconds:_ -> Ok anchor2)
           tcfg anchor)
   in
   (match result with Ok _ -> () | Error e -> fail e);
@@ -161,8 +130,8 @@ let () =
           ~wall_now_ms:(fun () -> wall_ms)
           ~on_phase:(fun ~phase:_ ?target:_ ?countdowns:_ () -> ())
           ~prepare_for_trigger:(fun () -> ())
-          ~reidentify_with_bounds:(fun ~search_min:_ ~search_max:_ ~timeout_seconds:_ ->
-            Ok anchor2)
+          ~reidentify_with_bounds:(fun
+              ~search_min:_ ~search_max:_ ~timeout_seconds:_ -> Ok anchor2)
           continuous anchor)
   in
   let outcome = match result with Ok o -> o | Error e -> fail e in

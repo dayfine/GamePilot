@@ -10,10 +10,11 @@
    1
    (run %{test})))
  (libraries
+  ounit2
+  matchers
   gamepilot.wire
   gamepilot.effects
   gamepilot.replay
-  gamepilot.strings
   gamepilot.run_options
   gamepilot.pokemon_catch
   gamepilot.bdsp_actions
