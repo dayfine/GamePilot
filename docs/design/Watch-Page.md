@@ -329,7 +329,8 @@ failure frame) and recorded frames, never `wire.jsonl` as it is.
 On the Switch backend the daemon records the run (`--record`, the default there; `--no-record`;
 off on mGBA unless `--record`, whose runs replay from save states): a 640-wide JPEG every second,
 plus one at each new event of the plan (`step`) and one at a failure (the plan's failed event or
-the `backend.save_frame` the runner makes for `failure.png`, once), into the run folder's
+the `backend.save_frame` the runner makes for `failure.png`, once) and one at each frame the run
+keeps for good (`kept`: a `kept-*.png`, `Effects.keep_run_frame`, such as a shiny's), into the run folder's
 `frames/`, with `frames/index.jsonl` (file, seq, daemon and Unix time, the event, why). It rides
 the live stream's worker thread (`frame_stream.h`): the frame loop only hands the frame over when
 one is due, as for a viewer, and the worker encodes it with the stream's encoder and writes it;
@@ -349,7 +350,9 @@ Recording costs under 2% of a core and nothing on the frame loop: the program go
 frames either way. A GBA frame (mGBA with `--record`) is doubled to 480x320, about 50 KB.
 
 Disk: about 150 MB an hour of Switch run. Run folders are pruned by age (a folder untouched for
-14 days goes unless it holds KEEP, which every failing run does) and `wire.jsonl` is gzipped once
+14 days goes unless it holds KEEP, which every failing run does, and every run that kept a frame
+for good: a shiny's frames, `kept-shiny-<species>-<encounter|summary>-<n>.png`, which run.json
+lists as `kept_frames`) and `wire.jsonl` is gzipped once
 it is older than a day; `frames/index.jsonl` and `watch_log.jsonl` stay plain, since the past-run
 page reads them as they are. The probe timeline reads the gzipped wire
 log. `projects-gc` does not look at the runs folder.

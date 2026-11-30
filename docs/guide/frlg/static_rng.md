@@ -12,7 +12,9 @@ to the flute and times the press on "woke up!" that starts the battle, with no S
 Its in-game wait is at least 16 seconds, so its advances start higher than a plain static's.
 
 It checks the battle intro visually to reset immediately on a non-shiny miss, catches the shiny
-using the Phase 1 catch policy, confirms the shiny star on Summary, and saves the game.
+using the Phase 1 catch policy, confirms the shiny star on Summary, and saves the game. The run
+folder keeps the shiny's frames for good, at the intro's verdict and on the Summary
+(`kept-shiny-<species>-encounter-1.png`, `-summary-1.png`, listed in run.json's `kept_frames`).
 
 <!-- generated:backends -->
 Runs on: mGBA, the Switch (in its GBA app).

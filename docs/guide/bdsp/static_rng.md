@@ -141,6 +141,9 @@ calibrated a continuous offset of your own.
    shiny, stops immediately on the battle screen; on a miss, soft-resets via Switch HOME back to
    the saved empty pedestal and retries.
 
+   The run folder keeps a shiny's frame for good (`kept-shiny-<species>-encounter-1.png`, listed
+   in run.json's `kept_frames`): the disk cleanup never deletes that folder.
+
 ## When it stops
 
 - **Shiny found:** Stops as soon as the battle menu appears with a shiny wild-animation timing

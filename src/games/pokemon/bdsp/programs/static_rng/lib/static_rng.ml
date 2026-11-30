@@ -166,8 +166,18 @@ let capture_post_intro_frames ~picture ~frame_dir () =
   | None | Some "" -> ()
   | Some dir -> capture_frames_to ~picture dir
 
-let detect_shiny ~picture ~frame_dir () =
+(* A shiny verdict's frame, kept for good in the run folder: run.json lists it
+   and the disk cleanup keeps the folder (Effects.keep_run_frame). *)
+let keep_shiny_frame ~species
+    (reading : Bdsp_readers.Shiny_encounter_reader.reading) =
+  if reading.verdict = Shiny then
+    Option.iter
+      (fun path -> log_line ("Kept the shiny's frame: " ^ path))
+      (Effects.keep_run_frame ("shiny-" ^ species ^ "-encounter"))
+
+let detect_shiny ~picture ~frame_dir ~species () =
   let reading = Bdsp_readers.Shiny_encounter_detector.detect ~picture () in
+  keep_shiny_frame ~species reading;
   capture_post_intro_frames ~picture ~frame_dir ();
   reading
 
@@ -183,7 +193,7 @@ let trigger_encounter ~picture ~chamber_eye ~on_phase cfg anchor =
   Result.bind (ETC.target chamber_eye)
     (trigger_with ~picture ~on_phase cfg anchor)
 
-let live_game_steps ~picture ~frame_dir ~pedestal_eye ~chamber_eye :
+let live_game_steps ~picture ~frame_dir ~species ~pedestal_eye ~chamber_eye :
     WF.game_steps =
   {
     log = log_line;
@@ -201,7 +211,7 @@ let live_game_steps ~picture ~frame_dir ~pedestal_eye ~chamber_eye :
     enter_chamber;
     reidentify_in_chamber = reidentify_in_chamber ~picture ~eye:chamber_eye;
     trigger_encounter = trigger_encounter ~picture ~chamber_eye;
-    detect_shiny = detect_shiny ~picture ~frame_dir;
+    detect_shiny = detect_shiny ~picture ~frame_dir ~species;
     soft_reset_to_pedestal = soft_reset_to_pedestal ~picture;
   }
 
@@ -221,8 +231,8 @@ let run_checked ~picture ~templates (cfg : Opts.t) =
       templates.chamber_eye_png
   in
   let steps =
-    live_game_steps ~picture ~frame_dir:templates.frame_dir ~pedestal_eye
-      ~chamber_eye
+    live_game_steps ~picture ~frame_dir:templates.frame_dir
+      ~species:cfg.target.template.species ~pedestal_eye ~chamber_eye
   in
   WF.run ~steps cfg |> WF.outcome_to_result cfg
 

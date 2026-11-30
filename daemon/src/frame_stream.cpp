@@ -139,6 +139,14 @@ void FrameStream::record_to(RecordOptions options) {
   record_ = std::move(options);
 }
 
+std::string_view saved_frame_mark(std::string_view path) {
+  constexpr std::string_view kKeptPrefix = "kept-";
+  const std::size_t slash = path.find_last_of("/\\");
+  const std::string_view name =
+      slash == std::string_view::npos ? path : path.substr(slash + 1);
+  return name.starts_with(kKeptPrefix) ? kRecordKept : kRecordFailure;
+}
+
 void FrameStream::mark(std::string_view why) {
   if (record_ && mark_ != kRecordFailure) {
     mark_ = std::string(why);
