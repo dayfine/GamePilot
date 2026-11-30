@@ -64,12 +64,6 @@ type plan = {
   trigger : trigger;
       (** What starts the encounter ([Talk] by default), which also picks the
           in-game timing. *)
-  min_seed_ms : int;
-      (** The earliest seed-table row the search tries, by its delay in ms
-          (["min_seed_ms"], [0] when not given: every row), as
-          {!Wild_rng_plan.t}'s. New, not in the fork: on console B the press for
-          the Switch table's first rows sometimes came before FireRed's title
-          took input. *)
 }
 (** Decoded arguments for one ["static_rng"] action. *)
 
@@ -92,16 +86,17 @@ val decode :
     ["boot_offset_ms"], ["seed_shift"], ["ingame_offset"], ["attempts"],
     ["ball"], ["balls"], ["catch_mode"] (["throw_only"] | ["phase1"] |
     ["phase2"] | ["spore_ball"]), ["visual_shiny_check"], ["cal_ball_row"], and
-    ["park_on_shiny"], ["min_seed_ms"] and ["trigger"] (["talk"] |
-    ["poke_flute"]). *)
+    ["park_on_shiny"] and ["trigger"] (["talk"] | ["poke_flute"]). *)
 
-val trigger_item : Json_field.obj -> string option
-(** The bag item the args' ["trigger"] uses: ["poke-flute"] for ["poke_flute"]
-    (the encounter wakes a sleeping Snorlax), [None] for ["talk"], no trigger,
-    or one {!decode} refuses. *)
+val press_sequence : trigger -> Frlg_rng.Switch_rng_calibration.press_sequence
+(** The calibration's press sequence for [trigger]: [Talk] learns
+    {!Frlg_rng.Switch_rng_calibration.Static_talk}'s in-game offset,
+    [Poke_flute] {!Frlg_rng.Switch_rng_calibration.Static_poke_flute}'s. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
-(** Applies a persisted per-console Switch calibration entry to [plan]. *)
+(** Applies a persisted per-console Switch calibration entry to [plan]: its boot
+    offset and seed shift, and the in-game offset of
+    [press_sequence plan.trigger] (0 when the console has learned none). *)
 
 val target :
   ?exclude_targets:(int * int) list ->

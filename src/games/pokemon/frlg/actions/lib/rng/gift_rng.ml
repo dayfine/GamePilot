@@ -111,7 +111,8 @@ let apply_calibration (entry : R.Switch_rng_calibration.entry) p =
     p with
     boot_offset_ms = p.boot_offset_ms + entry.boot_offset_ms;
     seed_shift = (p.seed_shift + entry.seed_shift) land Wild_rng_plan.seed_mask;
-    ingame_offset = p.ingame_offset + entry.ingame_offset;
+    ingame_offset =
+      p.ingame_offset + R.Switch_rng_calibration.ingame_offset entry Gift;
   }
 
 let apply_timing_delta ~boot_delta_ms ~ingame_delta p =

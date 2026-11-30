@@ -881,24 +881,6 @@ let test_rng_party_room_and_needs () =
     = [
         Need.Item_at_least
           { item = "ultra-ball"; count = 99; for_ = "static_rng" };
-      ]);
-  let flute_plan =
-    decode "flute"
-      {|{"format": "gamepilot-checkpoint/1", "game": "frlg",
-         "checkpoint": {"id": "flute", "title": "Static RNG Snorlax",
-           "events": [
-             {"id": "s", "kind": "game_action", "action": "static_rng",
-              "args": {"species": "snorlax", "trigger": "poke_flute",
-                       "ball": "ultra-ball", "balls": 20}}]},
-         "execution": {"menu": "full"}}|}
-  in
-  check "static_rng poke_flute needs the Poke Flute and the balls"
-    (Result.get_ok (Plan_needs.needs stocks ~before:None flute_plan)
-    = [
-        Need.Item_at_least
-          { item = "poke-flute"; count = 1; for_ = "static_rng" };
-        Need.Item_at_least
-          { item = "ultra-ball"; count = 20; for_ = "static_rng" };
       ])
 
 let () =

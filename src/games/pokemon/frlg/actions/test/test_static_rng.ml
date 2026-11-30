@@ -58,7 +58,8 @@ let test_decode () =
     {
       boot_offset_ms = -20;
       seed_shift = 4;
-      ingame_offset = 3;
+      ingame_offsets =
+        [ (Wild, -22); (Static_talk, 3); (Static_poke_flute, 40) ];
       updated_at = "2026-11-27T00:00:00Z";
     }
   in
@@ -66,7 +67,16 @@ let test_decode () =
   check_eq ~show:string_of_int "calibrated boot_offset_ms" (-50)
     p1_cal.boot_offset_ms;
   check_eq ~show:string_of_int "calibrated seed_shift" 12 p1_cal.seed_shift;
-  check_eq ~show:string_of_int "calibrated ingame_offset" 1 p1_cal.ingame_offset;
+  check_eq ~show:string_of_int "talk takes static_talk's ingame_offset" 1
+    p1_cal.ingame_offset;
+  let flute_cal =
+    Static_rng.apply_calibration cal { p1 with trigger = Poke_flute }
+  in
+  check_eq ~show:string_of_int "poke_flute takes static_poke_flute's" 38
+    flute_cal.ingame_offset;
+  let wild_only = { cal with ingame_offsets = [ (Wild, -22) ] } in
+  check_eq ~show:string_of_int "no static_talk offset: plan's own kept" (-2)
+    (Static_rng.apply_calibration wild_only p1).ingame_offset;
   let p_default =
     Result.get_ok
       (Static_rng.decode ~fallback ~default_frame_model:"switch"
@@ -164,24 +174,6 @@ let test_poke_flute_trigger () =
     "wait 50075, A 3000/0, wait 333, A 50/1450, B 50/2450, A 200/1300, A \
      200/9800, A 200/4800, A 200/200"
     cmds
-
-let test_min_seed_ms () =
-  let plan min =
-    Result.get_ok
-      (Static_rng.decode ~fallback
-         (obj
-            (Printf.sprintf
-               {|{"species": "snorlax", "trigger": "poke_flute",
-                  "frame_model": "switch", "advances": [2000, 8000],
-                  "min_seed_ms": %d}|}
-               min)))
-  in
-  let first = Result.get_ok (Static_rng.target (plan 0)) in
-  let later =
-    Result.get_ok (Static_rng.target (plan (first.table_delay_ms + 1)))
-  in
-  check_eq ~show:string_of_bool "min_seed_ms skips the earlier rows" true
-    (later.table_delay_ms > first.table_delay_ms)
 
 let caught_summary : Pokemon_catch.Catch_runner.summary =
   { turns = 5; balls_thrown = 3; switches = 1; heals = 0 }
@@ -420,7 +412,12 @@ let test_method1_rolling_miss_calibration () =
           delay_ms = tgt.table_delay_ms;
           advance = tgt.advance;
         }
-      ~persistence:{ path = Some cal_path; console_id = "console-b" }
+      ~persistence:
+        {
+          path = Some cal_path;
+          console_id = "console-b";
+          press_sequence = Static_talk;
+        }
       (Rolling
          {
            calibrator = Frlg_rng.Rolling_calibrator.empty;
@@ -449,8 +446,10 @@ let test_method1_rolling_miss_calibration () =
           ~console_id:"console-a" ()));
   check_eq ~show:string_of_int "persisted boot_offset_ms" expected_boot
     persisted.boot_offset_ms;
-  check_eq ~show:string_of_int "persisted ingame_offset" (-15)
-    persisted.ingame_offset;
+  check_eq ~show:string_of_int "persisted static_talk ingame_offset" (-15)
+    (Frlg_rng.Switch_rng_calibration.ingame_offset persisted Static_talk);
+  check_eq ~show:string_of_int "only static_talk's offset persisted" 1
+    (List.length persisted.ingame_offsets);
   if Sys.file_exists cal_path then Sys.remove cal_path
 
 let test_watch_counters_and_attempt_logging () =
@@ -533,7 +532,6 @@ let () =
   test_decode ();
   test_target_and_presses ();
   test_poke_flute_trigger ();
-  test_min_seed_ms ();
   test_visual_shiny_and_reset_loop ();
   test_park_shiny ();
   test_legacy_retry_loop ();

@@ -1,0 +1,68 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "07b-wake-snorlax",
+    "title": "From anywhere outdoors: Route 12's sleeping Snorlax woken by the Poke Flute and knocked out by Blastoise, so Route 12 is open south, saved",
+    "start": {"anywhere": "outdoors"},
+    "events": [
+      {
+        "id": "fly_lavender",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {"town": "LavenderTown"},
+        "declared_after": {"place": "lavender_center_outside"},
+        "why": "Lavender: Route 12 runs south from it to the Snorlax."
+      },
+      {
+        "id": "attacker_leads",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {"species": "blastoise", "target_slot": 1},
+        "why": "Blastoise leads for Route 12's fishermen and the Snorlax: the Spore Parasect who leads the catch checkpoints knows mostly status moves, and these battles need damage."
+      },
+      {
+        "id": "to_snorlax",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "Route12", "tiles": [[14, 69]], "facing": "south"}, "fight_trainers": true},
+        "why": "South along Route 12 from the gate to the tile north of the sleeping Snorlax (14, 70; pret Route12_EventScript_Snorlax), facing it, fighting any fisherman not beaten yet who sees the player."
+      },
+      {
+        "id": "talk_snorlax",
+        "kind": "talk",
+        "why": "The Snorlax is asleep; with the Poke Flute in the bag, the game asks whether to use it."
+      },
+      {
+        "id": "use_flute",
+        "kind": "answer",
+        "args": {"yes": true},
+        "why": "YES: the Poke Flute's tune, \"SNORLAX woke up! It attacked in a grumpy rage!\", and its wild battle (Lv 30) starts. The script hides the Snorlax for good (FLAG_HIDE_ROUTE_12_SNORLAX) however the battle ends."
+      },
+      {
+        "id": "snorlax",
+        "kind": "battle",
+        "why": "Snorlax Lv 30, a wild battle: Blastoise leads and attacks until it faints. No catch: the user has shiny Snorlax already."
+      },
+      {
+        "id": "save_awake",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Keeps Route 12 open: the Snorlax has left the bridge, so 08-super-rod walks south past its tile."
+      },
+      {
+        "id": "catcher_leads",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {"species": "parasect", "target_slot": 1},
+        "why": "The Spore Parasect leads again for the catch checkpoints; Blastoise goes back to its slot."
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts anywhere outdoors in Kanto with Route 12's Snorlax still asleep, the Poke Flute in the bag and Blastoise in the party. The Snorlax is woken and knocked out, not caught, and not counted in dex progress: the user has shiny Snorlax already. The battle kind attacks with the lead, so the Snorlax is knocked out rather than run from. Run this once: on a save whose Route 12 Snorlax is already gone the talk finds nobody, so start such a save at 08-super-rod. Route 16's Snorlax is left asleep as a spare."
+  }
+}

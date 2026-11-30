@@ -180,8 +180,6 @@ let capture_action ~options action args acc plan =
     || Option.is_some (Run_options.int options "balls")
   in
   let mode = capture_mode action args in
-  let woken = A.Static_rng.trigger_item args in
-  let acc = Option.fold ~none:acc ~some:(use_item action acc) woken in
   of_capture ~explicit_balls ~mode action acc
     (A.Capture_plan.apply_options options plan)
 

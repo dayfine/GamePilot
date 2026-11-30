@@ -7,8 +7,8 @@ advance.
 
 Each checkpoint flies to the target town, walks to the encounter spot or prize counter, saves,
 restarts at the timed moment (using Sweet Scent in grass or on water, a registered Super Rod on
-shore, a Celadon Game Corner prize claim, or the Poké Flute for Route 12's Snorlax), verifies the
-shiny star on Summary, saves, deposits the shiny in the Pokemon Center PC, and heals at the nurse.
+shore, or a Celadon Game Corner prize claim), verifies the shiny star on Summary, saves,
+deposits the shiny in the Pokemon Center PC, and heals at the nurse.
 
 <!-- generated:backends -->
 Runs on: mGBA, the Switch (in its GBA app).
@@ -25,12 +25,11 @@ Runs on: mGBA, the Switch (in its GBA app).
   `trainer_ids.json` in your local FRLG config directory.
 - 02 starts with a full party and stores one member to make room; from then on each catch joins
   as the sixth member, is checked for the shiny star and goes to the PC.
-- `07b-shiny-snorlax` wakes Route 12's sleeping Snorlax with the Poké Flute, timed by the static
-  RNG ([Static RNG](static_rng.md)'s `poke_flute` trigger), so it needs the Poké Flute, Route 12's
-  Snorlax still asleep, and Blastoise in the party to beat the fishermen on the way. It is timed
-  for the Switch only, and Route 16's Snorlax is left asleep as a spare.
-- The shiny Snorlax is caught with Spore and False Swipe (Phase 1): the Spore Parasect in slot 1
-  and a False Swipe user in slot 2, each with that move first.
+- `07b-wake-snorlax` is no catch: it wakes Route 12's sleeping Snorlax with the Poké Flute and
+  Blastoise knocks it out, then saves, so `08-super-rod` can walk south past its tile. It needs the
+  Poké Flute, Route 12's Snorlax still asleep, and Blastoise in the party (it also beats the
+  fishermen on the way). Run it once: on a save where that Snorlax is gone, start at
+  `08-super-rod`. Route 16's Snorlax is left asleep as a spare.
 - `08-shiny-shellder` requires the Super Rod registered on Select, and `09-shiny-scyther` requires
   5,500 Game Corner coins.
 - `10-shiny-paras` keeps its catch in the party (it becomes the Spore catcher of
@@ -46,9 +45,8 @@ Runs on: mGBA, the Switch (in its GBA app).
 - the thunder badge (fly)
 - the soul badge (surf)
 - money at least ¥24000 (all the purchases)
-- poke-flute at least x1 (static_rng)
 - poke-ball at least x63 (wild_rng)
-- luxury-ball at least x52 (static_rng)
+- luxury-ball at least x30 (wild_rng)
 - super-repel at least x1 (use_item)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
@@ -94,12 +92,12 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 05-shiny-growlithe | From anywhere outdoors: shiny Growlithe in Route 7 grass, deposited and healed |
 | 06-shiny-oddish | From anywhere outdoors: shiny Oddish in Route 7 grass, deposited and healed |
 | 07-shiny-psyduck | From anywhere outdoors: shiny Psyduck surfing in Viridian City pond, deposited and healed |
-| 07b-shiny-snorlax | From anywhere outdoors: Route 12's sleeping Snorlax woken by the Poke Flute, a shiny by the static RNG, stored in the PC, healed, out on Route 12 |
+| 07b-wake-snorlax | From anywhere outdoors: Route 12's sleeping Snorlax woken by the Poke Flute and knocked out by Blastoise, so Route 12 is open south, saved |
 | 08-shiny-shellder | From anywhere outdoors: shiny Shellder with Super Rod on Vermilion City shore, deposited and healed |
 | 09-shiny-scyther | From anywhere outdoors: shiny Scyther prize at Celadon Game Corner, deposited |
 | 10-shiny-paras | From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center |
 
-<!-- plans: 9e1cc6a37e2c -->
+<!-- plans: bd2a630ad723 -->
 <!-- /generated -->
 
 
@@ -115,7 +113,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 05-shiny-growlithe | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 06-shiny-oddish | a member knows fly (fly); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 07-shiny-psyduck | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 07b-shiny-snorlax | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); poke-flute at least x1 (static_rng); luxury-ball at least x22 (static_rng); at the start, anywhere outdoors where Fly works |
+| 07b-wake-snorlax | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 08-shiny-shellder | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 09-shiny-scyther | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 10-shiny-paras | a member knows fly (fly); the thunder badge (fly); luxury-ball at least x30 (wild_rng); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
@@ -143,10 +141,6 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
   if you bring your own Poké Balls or Great Balls). When a plan omits `balls`, pre-flight computes
   the required ball count from Gen 3 catch-rate math (see [Capture Ball Budget](../../frlg/ball-count.md)).
 - It never weakens a Pokemon before throwing: Ultra Balls catch these three often enough at full HP.
-  Snorlax (catch rate 25) is the exception: Spore and False Swipe first.
-- A non-shiny Snorlax is caught only to calibrate the console and is never saved: the run resets
-  to the save in front of it, so its one encounter is never spent on a miss. On a save where Route
-  12's Snorlax is already gone, `07b-shiny-snorlax` fails at its encounter with no catch saved.
 
 ## How it works
 
@@ -168,8 +162,16 @@ against the table's.
 **On the Switch.** A catch plan that names no `frame_model` or `seeds` takes the backend's: the
 Switch frame model (`Frlg_rng.Rng_timings.switch`) and the seed table
 `rng_seeds_switch_fr_eng.json`. The reset closes the GBA app from HOME, starts it again and
-presses A on the title at the target's seed. Each console's timing offsets (`boot_offset_ms`,
-`seed_shift`, `ingame_offset`) live in `switch_rng_calibration.json` in the local FRLG config.
+presses A on the title at the target's seed. Each console's timing offsets live in
+`switch_rng_calibration.json` in the local FRLG config.
+
+The file keeps `boot_offset_ms` and `seed_shift` per console, and under `ingame_offsets` one
+in-game offset per press sequence (`wild`, `gift`, `static_talk`, `static_poke_flute`), since
+each sequence lands a console's advances differently. A miss corrects the boot offset and its own
+sequence's in-game offset; a sequence with none reads 0.
+
+A version 1 file (one `ingame_offset` per console) is read with that offset as `wild`, and the
+next correction writes version 2.
 
 They are keyed by the console the run drives: the one `--console ID` names (or the console in
 `consoles.json` whose controller board `--serial` is). A Switch run with an RNG checkpoint on an
