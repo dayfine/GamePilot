@@ -256,29 +256,22 @@ let slots t =
   R.Encounters_database.slots db ~kind ~location:t.location
   |> Option.to_result ~none:("no " ^ kind ^ " slots for " ^ t.location)
 
-let calibrated_model ~boot_offset_ms ~ingame_offset
+let parity_csf_offset ~ingame_offset (m : R.Rng_timings.frame_model) =
+  if m.ingame_advances_per_frame > 1.0 then float_of_int (ingame_offset land 1)
+  else 0.0
+
+let calibrated_model ~boot_offset_ms ~ingame_offset ?csf_offset
     (m : R.Rng_timings.frame_model) =
-  let csf =
-    if m.ingame_advances_per_frame > 1.0 then ingame_offset land 1 else 0
-  in
+  let default = parity_csf_offset ~ingame_offset m in
+  let csf = Option.value csf_offset ~default in
   ( { m with fixed_seed_offset_ms = m.fixed_seed_offset_ms + boot_offset_ms },
     {
       R.Rng_timings.no_calibrations with
       csf_offset = csf;
-      ingame_offset = ingame_offset - csf;
+      ingame_offset = float_of_int ingame_offset -. csf;
     } )
 
-let calibrations_of_offsets ~boot_offset_ms ~ingame_offset
-    (m : R.Rng_timings.frame_model) =
-  let seed_offset =
-    if boot_offset_ms = 0 then 0
-    else
-      int_of_float
-        (Float.round (float_of_int boot_offset_ms /. m.frame_duration_ms))
-  in
-  { R.Rng_timings.no_calibrations with seed_offset; ingame_offset }
-
-let target ?(exclude_targets = []) t =
+let target ?(exclude_targets = []) ?csf_offset t =
   let* delays, seeds = seed_column_of ~seeds:t.seeds ~seed_shift:t.seed_shift in
   let* slots = slots t in
   let* raw =
@@ -287,7 +280,7 @@ let target ?(exclude_targets = []) t =
   in
   let m, calibrations =
     calibrated_model ~boot_offset_ms:t.boot_offset_ms
-      ~ingame_offset:t.ingame_offset raw
+      ~ingame_offset:t.ingame_offset ?csf_offset raw
   in
   let none =
     Printf.sprintf "no shiny %s in %s at advances %d..%d" t.species t.seeds

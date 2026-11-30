@@ -54,9 +54,13 @@ let gift_fixed_duration_ms = fixed_durations.gift
 let static_fixed_duration_ms = fixed_durations.static_encounter
 let snorlax_fixed_duration_ms = fixed_durations.snorlax
 
-type calibrations = { seed_offset : int; csf_offset : int; ingame_offset : int }
+type calibrations = {
+  seed_offset : int;
+  csf_offset : float;
+  ingame_offset : float;
+}
 
-let no_calibrations = { seed_offset = 0; csf_offset = 0; ingame_offset = 0 }
+let no_calibrations = { seed_offset = 0; csf_offset = 0.0; ingame_offset = 0.0 }
 
 type t = {
   seed_delay_ms : int;
@@ -112,8 +116,8 @@ let compute ~advances_offset ~fixed_duration_ms ~min_wait_ms ~label m
     ~seed_delay_ms ~advances ~use_teachy_tv c =
   let dur = m.frame_duration_ms in
   let modified =
-    float_of_int
-      (advances - continue_screen_frames + c.ingame_offset + advances_offset)
+    float_of_int (advances - continue_screen_frames + advances_offset)
+    +. c.ingame_offset
   in
   let teachy = teachy_advances ~use_teachy_tv modified in
   let seed =
@@ -122,9 +126,7 @@ let compute ~advances_offset ~fixed_duration_ms ~min_wait_ms ~label m
     +. float_of_int m.fixed_seed_offset_ms
   in
   let csf = float_of_int continue_screen_frames *. dur in
-  let recap =
-    float_of_int recap_base_delay_ms +. (float_of_int c.csf_offset *. dur)
-  in
+  let recap = float_of_int recap_base_delay_ms +. (c.csf_offset *. dur) in
   let ingame =
     ((modified -. teachy) *. dur /. m.ingame_advances_per_frame)
     -. if teachy > 0.0 then teachy_tv_overhead_ms else 0.0

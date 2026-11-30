@@ -85,12 +85,15 @@ val snorlax_fixed_duration_ms : int
 type calibrations = {
   seed_offset : int;
       (** Frames added to the title screen's wait, to hit the target seed. *)
-  csf_offset : int;
+  csf_offset : float;
       (** Frames added to {!recap_delay_ms} (the 1-advance/frame Continue ->
-          Recap window between Continue [A] and Recap-skip [B]). Used to flip
-          odd/even advance parity on 2-advance/frame consoles such as Switch. *)
-  ingame_offset : int;
-      (** Advances added to the in-game wait, to hit the target advance. *)
+          Recap window between Continue [A] and Recap-skip [B]), in halves as
+          the C++'s [get_calibrations] bumps it. Used to flip odd/even advance
+          parity on 2-advance/frame consoles such as Switch. *)
+  ingame_offset : float;
+      (** Advances added to the in-game wait, to hit the target advance: the
+          C++'s [ingame_offset], the total advance calibration less
+          [csf_offset], so a half [csf_offset] leaves a half here. *)
 }
 (** One console's corrections to the computed waits, found by calibrating it
     against the seeds and advances it actually hits. *)

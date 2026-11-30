@@ -12,9 +12,12 @@
     - Extreme outliers ([abs seed_delta_frames > max_seed_delta_frames] or
       [abs advance_delta > max_advance_delta]) are rejected so a Summary OCR
       misread cannot poison the rolling window.
-    - [ingame_offset] is averaged as a single combined advance offset; odd
-      Switch parity is split into [csf_offset] (1 adv/frame) downstream when
-      computing timings. *)
+    - [ingame_offset] is averaged as a single combined advance offset, rounded
+      to a whole advance (it is persisted as one); the C++'s [csf_offset] is
+      ported as {!estimate}[.csf_offset] (the half-frame bump of
+      [get_calibrations]), and the in-game wait gets the total less it.
+    - The C++'s [csf_first] branch (move the CSF by the whole miss, up to 2
+      frames) is not ported: only its egg routines use it. *)
 
 type sample = {
   implied_boot_offset_ms : float;
@@ -31,7 +34,10 @@ type estimate = {
   boot_offset_ms : int;
       (** Rounded mean of [implied_boot_offset_ms] across the rolling window. *)
   ingame_offset : int;
-      (** Rounded mean of [implied_ingame_offset] across the rolling window. *)
+      (** Rounded mean of [implied_ingame_offset] across the rolling window (the
+          total advance calibration, CSF included); kept as used when the miss
+          hit the target advance. *)
+  csf_offset : float;  (** The next CSF offset in frames, from {!next_csf}. *)
   sample_count : int;
       (** Number of samples currently in the rolling window ([1..max_history]).
       *)
@@ -106,9 +112,17 @@ val record :
   t ->
   used_boot_offset_ms:int ->
   used_ingame_offset:int ->
+  used_csf_offset:float ->
   seed_delta_frames:int ->
   advance_delta:int ->
   outcome
 (** Validates the miss deltas against the outlier bounds, adds the implied ideal
     offsets to the rolling window (dropping the oldest sample once the window
-    exceeds [max_history]), and returns the new rounded mean {!estimate}. *)
+    exceeds [max_history]), and returns the new {!estimate}: the rounded means,
+    except that a miss on the target advance ([advance_delta = 0]) keeps
+    [used_ingame_offset], and the CSF as {!next_csf} bumps it. *)
+
+val next_csf : used_csf_offset:float -> advance_delta:int -> float
+(** [get_calibrations]' CSF: a miss by one advance moves [used_csf_offset] half
+    a frame against it ([-0.5] for [+1], [+0.5] for [-1]), remainder 2 frames
+    (C's [fmod], so it keeps its sign); any other miss keeps it. *)

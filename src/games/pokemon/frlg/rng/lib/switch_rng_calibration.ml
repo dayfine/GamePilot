@@ -206,7 +206,7 @@ let to_calibrations sequence entry =
   {
     Rng_timings.no_calibrations with
     seed_offset;
-    ingame_offset = ingame_offset entry sequence;
+    ingame_offset = float_of_int (ingame_offset entry sequence);
   }
 
 let load ?path () =

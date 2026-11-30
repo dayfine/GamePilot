@@ -100,13 +100,15 @@ val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 
 val target :
   ?exclude_targets:(int * int) list ->
+  ?csf_offset:float ->
   plan ->
   (Frlg_rng.Gift_target.t, string) result
 (** Reads the seed table and searches for the soonest shiny Method 1 static
     encounter target in [plan.min_advance .. plan.max_advance], timed with
     {!Frlg_rng.Rng_timings.static} for [Talk] or {!Frlg_rng.Rng_timings.snorlax}
-    for [Poke_flute]. Any [(seed, advance)] pair in [exclude_targets] (default
-    [[]]) is skipped. *)
+    for [Poke_flute], with {!Wild_rng_plan.calibrated_model} ([csf_offset]
+    passed on). Any [(seed, advance)] pair in [exclude_targets] (default [[]])
+    is skipped. *)
 
 val find_encounter :
   log:(string -> unit) ->

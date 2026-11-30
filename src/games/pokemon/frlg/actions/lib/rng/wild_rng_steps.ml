@@ -133,7 +133,8 @@ let report_wild_miss ~log ~label (plan : P.t) ~target ~is_switch ?persistence
 
 let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence ~label
     ~(target : Cal.rng_target) ~calibrator ~used_boot_offset_ms
-    ~used_ingame_offset (miss : Rng_miss_calibration.summary_miss) =
+    ~used_ingame_offset ~used_csf_offset
+    (miss : Rng_miss_calibration.summary_miss) =
   let species = Option.value ~default:plan.species miss.species in
   match P.slots plan with
   | Error e ->
@@ -144,7 +145,8 @@ let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence ~label
         Wild { slots; super_rod = plan.encounter_method = P.Super_rod }
       in
       let correction : _ Rng_miss_calibration.correction =
-        Rolling { calibrator; used_boot_offset_ms; used_ingame_offset }
+        Rng_miss_calibration.rolling ~calibrator ~used_boot_offset_ms
+          ~used_ingame_offset ~used_csf_offset
       in
       report_wild_miss ~log ~label plan ~target ~is_switch ?persistence
         ~encounter ~species correction miss.observation
@@ -152,9 +154,9 @@ let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence ~label
 let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
     (plan : P.t) (tgt : WT.t) : Wild_rng.game_steps =
   let is_switch = plan.frame_model = "switch" in
-  let find_target ~boot_offset_ms ~ingame_offset ~exclude_targets =
+  let find_target ~boot_offset_ms ~ingame_offset ~csf_offset ~exclude_targets =
     let p = { plan with boot_offset_ms; ingame_offset } in
-    Result.map rng_target_of_wild (P.target ~exclude_targets p)
+    Result.map rng_target_of_wild (P.target ~exclude_targets ~csf_offset p)
   in
   Cal.make ~log
     {

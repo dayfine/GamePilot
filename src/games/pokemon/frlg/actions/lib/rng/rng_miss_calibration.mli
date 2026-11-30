@@ -69,9 +69,19 @@ type _ correction =
       calibrator : Frlg_rng.Rolling_calibrator.t;
       used_boot_offset_ms : int;
       used_ingame_offset : int;
+      used_csf_offset : float;
     }
       -> (Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate)
          correction  (** Update the rolling estimate and reject outliers. *)
+
+val rolling :
+  calibrator:Frlg_rng.Rolling_calibrator.t ->
+  used_boot_offset_ms:int ->
+  used_ingame_offset:int ->
+  used_csf_offset:float ->
+  (Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate)
+  correction
+(** [Rolling] with the offsets the attempt used. *)
 
 val report_and_calibrate :
   log:(string -> unit) ->

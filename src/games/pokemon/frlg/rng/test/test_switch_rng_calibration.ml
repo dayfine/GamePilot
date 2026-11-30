@@ -207,13 +207,13 @@ let test_to_calibrations () =
   (* -50 ms / 16.6667 ms/frame = -3 frames. *)
   assert_eq "wild's offset"
     (C.to_calibrations Wild entry_a)
-    { seed_offset = -3; csf_offset = 0; ingame_offset = -22 };
+    { seed_offset = -3; csf_offset = 0.0; ingame_offset = -22.0 };
   assert_eq "poke flute's offset"
     (C.to_calibrations Static_poke_flute entry_a)
-    { seed_offset = -3; csf_offset = 0; ingame_offset = 3 };
+    { seed_offset = -3; csf_offset = 0.0; ingame_offset = 3.0 };
   assert_eq "gift unlearned"
     (C.to_calibrations Gift entry_a)
-    { seed_offset = -3; csf_offset = 0; ingame_offset = 0 }
+    { seed_offset = -3; csf_offset = 0.0; ingame_offset = 0.0 }
 
 let with_temp_path f =
   let dir = Filename.temp_file "gp_switch_cal_" "" in
