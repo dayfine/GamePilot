@@ -40,6 +40,7 @@ let keeping_actions =
     "cut_tree";
     "surf";
     "surf_legs";
+    "surf_off";
     "pick_up_item";
     "read_caught";
     "register_item";
