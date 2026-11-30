@@ -137,14 +137,15 @@ let supplies =
 
 let max_candies = 99
 
+let opt ?(presence = Run_options.Optional) key value doc : Run_options.declared
+    =
+  { key; value; presence; doc }
+
 let team_training_options : Run_options.declared list =
   [
-    {
-      key = "candies";
-      value = Int_range (1, max_candies);
-      presence = Default "98";
-      doc = "how many Rare Candies to duplicate into the bag";
-    };
+    opt ~presence:(Default "98") "candies"
+      (Int_range (1, max_candies))
+      "how many Rare Candies to duplicate into the bag";
   ]
 
 let team_training =
@@ -171,10 +172,6 @@ let dex_evolutions =
 let max_trainer_id = 0xffff
 let max_rng_attempts = 99
 let max_cal_ball_row = 20
-
-let opt ?(presence = Run_options.Optional) key value doc : Run_options.declared
-    =
-  { key; value; presence; doc }
 
 let trainer_id_options : Run_options.declared list =
   [
@@ -220,6 +217,12 @@ let dex_collection_options : Run_options.declared list =
     opt "species" Text
       "comma-separated species slugs for target=specific-list (e.g. \
        ekans,voltorb)";
+    opt "sell-rare-candy"
+      (Int_range (0, max_candies))
+      "most Rare Candies 20-sell-rare-candies sells (plan: 47; 0 skips it)";
+    opt "keep-rare-candy"
+      (Int_range (0, bag_most))
+      "Rare Candies 20-sell-rare-candies leaves in the bag (plan: 20)";
   ]
   @ trainer_id_options
 

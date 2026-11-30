@@ -19,13 +19,13 @@
       "species": "jigglypuff",
       "wanted": 2,
       "why": "Wigglytuff (Moon Stone) is not wild",
-      "checkpoint": "23-switch-jigglypuff"
+      "checkpoint": "24-switch-jigglypuff"
     },
     {
       "species": "dratini",
       "wanted": 2,
       "why": "Dragonite (Lv 55) is not wild; a wild Dragonair only comes from Safari Zone Super Rod, caught with Safari Balls, so a second Dratini prize is the cheaper source",
-      "checkpoint": "22-switch-dratini"
+      "checkpoint": "23-switch-dratini"
     },
     {
       "species": "articuno",
@@ -61,7 +61,7 @@
       "species": "clefairy",
       "wanted": 2,
       "why": "Clefable (Moon Stone) is not wild; not in the user's order",
-      "checkpoint": "21-switch-clefairy"
+      "checkpoint": "22-switch-clefairy"
     },
     {
       "species": "ekans",
