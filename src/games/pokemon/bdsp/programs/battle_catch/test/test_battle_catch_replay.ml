@@ -27,15 +27,13 @@
    pause, before the runner's failure frame) to
    testing8_swiper_fainted.wire.jsonl.gz. *)
 
+open OUnit2
+open Matchers
 open Fake_battle
 module CS = Pokemon_catch.Catch_state
 module CR = Pokemon_catch.Catch_runner
 
-let fail msg =
-  prerr_endline ("FAIL: " ^ msg);
-  exit 1
-
-let check label ok = if ok then print_endline ("ok " ^ label) else fail label
+let fail = assert_failure
 let luxury = Throw "Luxury Ball"
 let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 
@@ -123,18 +121,17 @@ let testing9_state () =
   | Error e -> fail e
   | exception Replay.Divergence e -> fail ("testing-9 reads diverged: " ^ e)
 
-let check_testing9_reads (s : CS.t) =
-  Printf.printf "testing-9 menu: foe HP %s, active HP %s\n"
-    (Option.fold ~none:"-" ~some:string_of_float s.foe_hp_ratio)
-    (Option.fold ~none:"-" ~some:string_of_float s.active_hp_ratio);
-  check "testing-9: Swampert on the field" (s.active_slot = 6);
-  check "testing-9: Latios paralysed" (s.foe_status = Some CS.Paralyzed);
-  check "testing-9: Latios in the red"
-    (match s.foe_hp_ratio with Some r -> r <= 0.1 | None -> false);
-  check "testing-9: Swampert at full HP" (s.active_hp_ratio = Some 1.0)
+let check_testing9_reads _ =
+  let s = testing9_state () in
+  assert_that s.active_slot (equal_to ~printer:string_of_int 6);
+  assert_that s.foe_status (equal_to (Some CS.Paralyzed));
+  assert_that s.foe_hp_ratio (is_some_and (le (module Float_ord) 0.1));
+  assert_that s.active_hp_ratio (is_some_and (float_equal 1.0))
 
-(* The live catcher's next press was Down, toward the Pokémon list. *)
-let check_testing9_first_press () =
+(* The live catcher's next press was Down, toward the Pokémon list; today's is
+   the X ball shortcut. The replay stops at the press the log does not have,
+   and its divergence text is all it tells of that press. *)
+let check_testing9_first_press _ =
   let picture_run () =
     Bdsp_battle_catch.Battle_catch.run ~picture
       ~options:(options testing9_options) ()
@@ -142,9 +139,7 @@ let check_testing9_first_press () =
   match Replay.run (log_of testing9) picture_run with
   | _ -> fail "testing-9: the catcher made no press on the recorded menu"
   | exception Replay.Divergence e ->
-      print_endline e;
-      check "testing-9: first press is the X ball shortcut"
-        (Strings.Contains.substring e "press X hold 80")
+      assert_that e (contains_substring "press X hold 80")
 
 (* From the recorded state: Swampert throws, heals with the Full Restore at
    four tenths, throws, faints; Electrode (1) comes in, the first healthy
@@ -160,7 +155,8 @@ let restart_turns =
     (luxury, [ Caught ]);
   ]
 
-let check_testing9_restart (s : CS.t) =
+let check_testing9_restart _ =
+  let s = testing9_state () in
   let foe_ratio = Option.get s.foe_hp_ratio in
   let foe_hp = max 1 (int_of_float (foe_ratio *. float_of_int max_foe_hp)) in
   let state =
@@ -178,15 +174,14 @@ let check_testing9_restart (s : CS.t) =
               (("full_restores", "1") :: ("max_potions", "2")
              :: testing9_options)))
   in
-  print_endline result;
-  check "testing-9 restart: caught with balls and a heal only"
-    (caught && state.turns = []
-    && result
-       = "bdsp.battle_catch: CAUGHT latios (turns=5 balls=4 switches=1 heals=1)"
-    )
+  assert_that caught (equal_to ~printer:string_of_bool true);
+  assert_that state.turns is_empty;
+  assert_that result
+    (equal_to ~printer:Fun.id
+       "bdsp.battle_catch: CAUGHT latios (turns=5 balls=4 switches=1 heals=1)")
 
 (* A catcher started on testing-8's faint, Venusaur still listed first. *)
-let check_testing8 () =
+let check_testing8 _ =
   let result =
     match
       Replay.run
@@ -197,16 +192,19 @@ let check_testing8 () =
     | r -> r
     | exception Replay.Divergence e -> fail ("testing-8 diverged: " ^ e)
   in
-  print_endline (snd result);
-  check "testing-8: forced switch as the console, then a pause"
-    (result
-    = ( false,
-        "bdsp.battle_catch: paused on latios (foe above HP target and false \
-         swiper fainted; turns=0 balls=0)" ))
+  assert_that result
+    (equal_to
+       ~printer:(fun (caught, line) -> Printf.sprintf "(%b, %S)" caught line)
+       ( false,
+         "bdsp.battle_catch: paused on latios (foe above HP target and false \
+          swiper fainted; turns=0 balls=0)" ))
 
 let () =
-  let s = testing9_state () in
-  check_testing9_reads s;
-  check_testing9_first_press ();
-  check_testing9_restart s;
-  check_testing8 ()
+  run_test_tt_main
+    ("battle_catch replays (testing-8, testing-9)"
+    >::: [
+           "testing-9 reads" >:: check_testing9_reads;
+           "testing-9 first press" >:: check_testing9_first_press;
+           "testing-9 restart" >:: check_testing9_restart;
+           "testing-8 forced switch" >:: check_testing8;
+         ])
