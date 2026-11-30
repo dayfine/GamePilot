@@ -231,7 +231,8 @@ let () =
         (fun () -> options_for (Some "pokemon_home.bank-plza") [])
         "ok ";
       case "options: refused by a program that takes none"
-        (fun () -> options_for (Some "pokemon_home.bank-plza") [ ("item", "x") ])
+        (fun () ->
+          options_for (Some "pokemon_home.bank-plza") [ ("item", "x") ])
         "error: --options item: this program takes no options";
       case "options: frlg.sevii_story defaults to blastoise"
         (fun () -> options_for (Some "frlg.sevii_story") [])
