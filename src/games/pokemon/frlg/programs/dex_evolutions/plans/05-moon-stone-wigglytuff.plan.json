@@ -1,0 +1,56 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "05-moon-stone-wigglytuff",
+    "title": "From outside Celadon's Center: one boxed shiny Jigglypuff evolved into Wigglytuff with a Moon Stone at Celadon's PC, and stored again",
+    "start": {"map": "CeladonCity", "tiles": [[48, 12]], "facing": "south"},
+    "events": [
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "celadon_center_pc"}},
+        "skip_if": ["pokedex_seen:wigglytuff"],
+        "why": "Below the Center's PC, whose box holds the shinies."
+      },
+      {
+        "id": "withdraw_jigglypuff",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {"species": "jigglypuff"},
+        "skip_if": ["pokedex_seen:wigglytuff"],
+        "why": "One of the two shiny Jigglypuff from 24-switch-jigglypuff (frlg.dex_collection), into the party's free slot; the other stays one for the dex."
+      },
+      {
+        "id": "jigglypuff_to_wigglytuff",
+        "kind": "game_action",
+        "action": "use_evolution_stone",
+        "args": {"item": "moon-stone", "species": "jigglypuff", "expect_species": "wigglytuff"},
+        "skip_if": ["pokedex_seen:wigglytuff"],
+        "why": "Wigglytuff is not wild in FireRed: a Moon Stone (the bag holds three)."
+      },
+      {
+        "id": "store_wigglytuff",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {"species": ["wigglytuff"]},
+        "skip_if": ["pokedex_seen:wigglytuff"],
+        "why": "Back to the box, the party as it came."
+      },
+      {
+        "id": "out_of_center",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "celadon_center_outside"}},
+        "why": "Outdoors, where the next checkpoint starts."
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts outside Celadon's Pokemon Center, where 04-pc-rare-candies ends (it does not fly: Fly to the town the player stands in does not take off). Each step is skipped once the Pokédex has Wigglytuff, so a rerun leaves the kept Jigglypuff as it is. Needs a free party slot, a Moon Stone, and two shiny Jigglypuff in the box the PC opens on (one stays a Jigglypuff for the dex). The summary after the stone is checked; the dex gains Wigglytuff.",
+    "postconditions": {"items": [{"item": "moon-stone", "used": 1}]}
+  }
+}
