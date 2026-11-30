@@ -40,15 +40,10 @@ let nav_slot_ms = 400
 let prize_confirm_release_ms = 2800
 let nickname_mash_ms = 2000
 
-(* GamePilot's own: the fork talks to the clerk right after the recap's B.
-   A save with a long "Previously on your quest" recap (several scenes) is
-   still on it then and eats the talk's A (console B, 22-switch-dratini,
-   2026-11-30), so the talk waits this long first, taken from the wait before
-   the claim's A: that A lands on the same frame. *)
+(* GamePilot's own: a long "Previously on your quest" recap ate the talk's A
+   right after the recap's B (console B, 22-switch-dratini, 2026-11-30), so the
+   talk waits this long, taken from the wait before the claim's A. *)
 let recap_lead_ms = 5000
-
-(* The lead leaves the claim its least wait ({!T.gift_min_wait_ms}). *)
-let confirm_gap_ms = T.gift_min_wait_ms
 let ( let* ) = Result.bind
 let ( let+ ) = J.( let+ )
 
@@ -125,14 +120,7 @@ let apply_calibration (entry : R.Switch_rng_calibration.entry) p =
       p.ingame_offset + R.Switch_rng_calibration.ingame_offset entry Gift;
   }
 
-let apply_timing_delta ~boot_delta_ms ~ingame_delta p =
-  {
-    p with
-    boot_offset_ms = p.boot_offset_ms + boot_delta_ms;
-    ingame_offset = p.ingame_offset + ingame_delta;
-  }
-
-let target p =
+let target ?csf_offset p =
   let* delays, seeds =
     Wild_rng_plan.seed_column_of ~seeds:p.seeds ~seed_shift:p.seed_shift
   in
@@ -143,7 +131,7 @@ let target p =
   in
   let model, calibrations =
     Wild_rng_plan.calibrated_model ~boot_offset_ms:p.boot_offset_ms
-      ~ingame_offset:p.ingame_offset model
+      ~ingame_offset:p.ingame_offset ?csf_offset model
   in
   let none =
     Printf.sprintf "no shiny gift %s in %s at advances %d..%d" p.species p.seeds
@@ -162,7 +150,7 @@ let prize_presses ~prize_row (t : T.t) =
     List.init pad_slots (fun _ -> Wire.Wait { wait_ms = nav_slot_ms })
   in
   let wait_ms = max 0 (t.ingame_delay_ms - T.gift_fixed_duration_ms) in
-  let lead_ms = min recap_lead_ms (max 0 (wait_ms - confirm_gap_ms)) in
+  let lead_ms = min recap_lead_ms (max 0 (wait_ms - T.gift_min_wait_ms)) in
   let wait_ms = wait_ms - lead_ms in
   [
     Wire.Wait { wait_ms = lead_ms };
@@ -188,63 +176,70 @@ let execute_claim ~log ~reset_mode ~prize_row timings =
 let attempt_label ~attempt ~total =
   Printf.sprintf "Gift RNG (attempt %d/%d)" !attempt total
 
-let next_gift_target ~attempt ~current_plan ~current_target =
+let next_gift_target ~attempt ~plan ~cal ~current_target =
   incr attempt;
-  if !attempt = 1 then Ok !current_target else target !current_plan
+  if !attempt = 1 then Ok !current_target
+  else
+    target
+      ~csf_offset:(Gift_calibration.csf_offset cal)
+      {
+        plan with
+        boot_offset_ms = Gift_calibration.boot_offset_ms cal;
+        ingame_offset = Gift_calibration.ingame_offset cal;
+      }
 
-let calibrate_miss ~log ~label ~is_switch ?persistence ~current_plan
-    ~prev_seed_delta ~(tgt : R.Gift_target.t) obs =
-  let p = !current_plan in
+let calibrate_miss ~log ~label ~is_switch ?persistence (plan : plan) cal
+    ~(tgt : R.Gift_target.t) obs =
   let target : Rng_miss_calibration.target =
     {
-      seeds = p.seeds;
-      seed_shift = p.seed_shift;
+      seeds = plan.seeds;
+      seed_shift = plan.seed_shift;
       seed = tgt.seed;
       delay_ms = tgt.table_delay_ms;
       advance = tgt.advance;
     }
   in
   let persistence = if is_switch then persistence else None in
-  match
-    Rng_miss_calibration.report_and_calibrate ~log ~label ~species:p.species
-      ~encounter:Method1 ~target ?persistence
-      (Damped { previous_seed_delta = !prev_seed_delta })
-      obs
-  with
-  | None -> ()
-  | Some d ->
-      prev_seed_delta := Some d.seed_delta_frames;
-      current_plan :=
-        apply_timing_delta ~boot_delta_ms:d.boot_delta_ms
-          ~ingame_delta:d.ingame_delta p
+  Gift_calibration.record ~log ~label ~species:plan.species ~target ?persistence
+    cal obs
+
+let calibrated_shiny_at ~log ~label ~is_switch ?persistence plan cal
+    current_target slot =
+  match Wild_rng_steps.check_summary ~log ~slot ~read_miss:is_switch with
+  | `Shiny -> true
+  | `Not_shiny None -> false
+  | `Not_shiny (Some (miss : Rng_miss_calibration.summary_miss)) ->
+      cal :=
+        calibrate_miss ~log ~label:(label ()) ~is_switch ?persistence plan !cal
+          ~tgt:!current_target miss.observation;
+      false
+
+let start_calibration ?persistence (plan : plan) =
+  Gift_calibration.start
+    ?saved_csf_offset:(Rng_miss_calibration.saved_csf persistence)
+    ~frame_model:plan.frame_model ~boot_offset_ms:plan.boot_offset_ms
+    ~ingame_offset:plan.ingame_offset ()
 
 let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
-    (initial_plan : plan) initial_target =
-  let current_plan = ref initial_plan in
+    (plan : plan) initial_target =
+  let cal = ref (start_calibration ?persistence plan) in
   let current_target = ref initial_target in
-  let prev_seed_delta = ref None in
-  let attempt = ref 0 and total = max 1 initial_plan.attempts in
-  let is_switch = initial_plan.frame_model = "switch" in
+  let attempt = ref 0 and total = max 1 plan.attempts in
+  let is_switch = plan.frame_model = "switch" in
   let label () = attempt_label ~attempt ~total in
   let claim_prize () =
-    match next_gift_target ~attempt ~current_plan ~current_target with
+    match next_gift_target ~attempt ~plan ~cal:!cal ~current_target with
     | Error e ->
         log (label () ^ ": failed to recompute target: " ^ e);
         false
     | Ok tgt ->
         current_target := tgt;
         log (label () ^ ": " ^ R.Gift_target.describe tgt ^ ".");
-        execute_claim ~log ~reset_mode ~prize_row:!current_plan.prize_row
-          tgt.timings
+        execute_claim ~log ~reset_mode ~prize_row:plan.prize_row tgt.timings
   in
-  let shiny_at slot =
-    match Wild_rng_steps.check_summary ~log ~slot ~read_miss:is_switch with
-    | `Shiny -> true
-    | `Not_shiny None -> false
-    | `Not_shiny (Some miss) ->
-        calibrate_miss ~log ~label:(label ()) ~is_switch ?persistence
-          ~current_plan ~prev_seed_delta ~tgt:!current_target miss.observation;
-        false
+  let shiny_at =
+    calibrated_shiny_at ~log ~label ~is_switch ?persistence plan cal
+      current_target
   in
   { claim_prize; shiny_at; log; show_counters = Watch_report.counters }
 

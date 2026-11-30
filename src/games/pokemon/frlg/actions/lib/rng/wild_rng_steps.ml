@@ -166,7 +166,7 @@ let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence ~label
       let encounter : Rng_miss_calibration.encounter =
         Wild { slots; super_rod = plan.encounter_method = P.Super_rod }
       in
-      let correction : _ Rng_miss_calibration.correction =
+      let correction : Rng_miss_calibration.correction =
         Rng_miss_calibration.rolling ~calibrator ~used_boot_offset_ms
           ~used_ingame_offset ~used_csf_offset
       in

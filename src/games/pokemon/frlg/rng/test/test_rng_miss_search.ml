@@ -1,6 +1,6 @@
 (* Unit tests for Rng_miss_search: Method 1 and wild-encounter miss-distance
-   search, expanding advance radius, miss report formatting, and damped
-   calibration deltas. Uses synthetic seed/delay tables and reads
+   search, expanding advance radius, and miss report
+   formatting. Uses synthetic seed/delay tables and reads
    base_stats.json directly; no fakes. *)
 
 open Frlg_rng
@@ -61,12 +61,6 @@ let test_miss_search () =
   check_eq ~show:string_of_int "delay_delta_ms" 17 h.delay_delta_ms;
   check_eq ~show:string_of_int "advance_delta" 40 h.advance_delta;
 
-  let boot_delta_ms, ingame_delta =
-    Rng_miss_search.calibration_delta_of_hit h
-  in
-  check_eq ~show:string_of_int "boot_delta_ms" (-17) boot_delta_ms;
-  check_eq ~show:string_of_int "ingame_delta" (-40) ingame_delta;
-
   let report =
     Rng_miss_search.format_miss_report ~target_seed:seeds.(target_seed_index)
       ~target_delay_ms:delays.(target_seed_index) ~target_advance hits
@@ -102,45 +96,6 @@ let test_miss_search () =
     (List.exists
        (fun (x : Rng_miss_search.hit) -> x.advance = far_adv)
        far_hits)
-
-let test_damped_calibration_delta () =
-  let make_hit ~seed_delta_frames ~delay_delta_ms ~advance_delta :
-      Rng_miss_search.hit =
-    {
-      seed_index = 2 + seed_delta_frames;
-      seed = 0x1168;
-      delay_ms = 30033 + delay_delta_ms;
-      advance = 1297 + advance_delta;
-      pid = 0l;
-      seed_delta_frames;
-      delay_delta_ms;
-      advance_delta;
-    }
-  in
-  let show_pair (b, i) = Printf.sprintf "(%d, %d)" b i in
-  let h_plus =
-    make_hit ~seed_delta_frames:1 ~delay_delta_ms:18 ~advance_delta:4
-  in
-  let h_minus =
-    make_hit ~seed_delta_frames:(-1) ~delay_delta_ms:(-15) ~advance_delta:(-2)
-  in
-  check_eq ~show:show_pair "no prev: full step" (-18, -4)
-    (Rng_miss_search.damped_calibration_delta ~prev_seed_delta:None h_plus);
-  check_eq ~show:show_pair "same sign +1 -> +1: full step" (-18, -4)
-    (Rng_miss_search.damped_calibration_delta ~prev_seed_delta:(Some 1) h_plus);
-  check_eq ~show:show_pair "large prev -2 -> +1: full step" (-18, -4)
-    (Rng_miss_search.damped_calibration_delta ~prev_seed_delta:(Some (-2))
-       h_plus);
-  check_eq ~show:show_pair "flip -1 -> +1 (+18 ms): halved to -9 ms" (-9, -4)
-    (Rng_miss_search.damped_calibration_delta ~prev_seed_delta:(Some (-1))
-       h_plus);
-  check_eq ~show:show_pair "flip +1 -> -1 (-15 ms): halved to +7 ms" (7, 2)
-    (Rng_miss_search.damped_calibration_delta ~prev_seed_delta:(Some 1) h_minus);
-  let h_zero =
-    make_hit ~seed_delta_frames:0 ~delay_delta_ms:0 ~advance_delta:3
-  in
-  check_eq ~show:show_pair "zero seed miss: 0 boot delta" (0, -3)
-    (Rng_miss_search.damped_calibration_delta ~prev_seed_delta:(Some 1) h_zero)
 
 let test_search_wild () =
   let db =
@@ -255,5 +210,4 @@ let test_search_wild () =
 let () =
   test_miss_search ();
   test_search_wild ();
-  test_damped_calibration_delta ();
   print_endline "rng_miss_search: all passed"

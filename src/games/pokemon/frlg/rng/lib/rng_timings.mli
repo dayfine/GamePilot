@@ -80,7 +80,8 @@ val gift_min_wait_ms : int
 
 val gift_fixed_duration_ms : int
 (** 8200: the Game Corner prize-claim presses' own share of the in-game wait, in
-    ms ([GAMECORNER_FIXED_DURATION] in [PokemonFRLG_BlindNavigation.cpp]). *)
+    ms (the Game Corner collection's fixed duration in
+    [PokemonFRLG_BlindNavigation.cpp]). *)
 
 val static_fixed_duration_ms : int
 (** 5000: the static encounter's own share of the in-game wait, in ms (4000 ms

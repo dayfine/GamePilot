@@ -695,17 +695,24 @@ let policy_decisions =
                 delay_ms = tgt.table_delay_ms;
                 advance = tgt.advance;
               }
-            (Damped { previous_seed_delta = None })
+            (Rng_miss_calibration.rolling
+               ~calibrator:Frlg_rng.Rolling_calibrator.empty
+               ~used_boot_offset_ms:0 ~used_ingame_offset:0 ~used_csf_offset:0.0)
             obs
         with
         | None -> "none"
-        | Some d ->
-            let expected_boot = -(delays.(miss_idx) - tgt.table_delay_ms) in
+        | Some (_, est) ->
+            (* One seed row late: one frame back. *)
+            let expected_boot =
+              -Float.to_int
+                 (Float.round
+                    Frlg_rng.Rolling_calibrator.default_frame_duration_ms)
+            in
             let expected_adv = -(miss_adv - tgt.advance) in
             Printf.sprintf "non_target=%b boot_ok=%b adv_ok=%b"
               (enc.species <> plan.species)
-              (d.boot_delta_ms = expected_boot)
-              (d.ingame_delta = expected_adv))
+              (est.boot_offset_ms = expected_boot)
+              (est.ingame_offset = expected_adv))
       "non_target=true boot_ok=true adv_ok=true";
     case "rolling wild calibration logs history count and splits odd csf_offset"
       (fun () ->
@@ -765,13 +772,9 @@ let policy_decisions =
                 delay_ms = tgt.table_delay_ms;
                 advance = tgt.advance;
               }
-            (Rolling
-               {
-                 calibrator = Frlg_rng.Rolling_calibrator.empty;
-                 used_boot_offset_ms = 0;
-                 used_ingame_offset = 0;
-                 used_csf_offset = 0.0;
-               })
+            (Rng_miss_calibration.rolling
+               ~calibrator:Frlg_rng.Rolling_calibrator.empty
+               ~used_boot_offset_ms:0 ~used_ingame_offset:0 ~used_csf_offset:0.0)
             obs
         with
         | None -> "none"

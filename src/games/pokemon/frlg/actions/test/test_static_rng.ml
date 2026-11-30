@@ -420,13 +420,9 @@ let test_method1_rolling_miss_calibration () =
           press_sequence = Static_talk;
           saved_csf_offset = None;
         }
-      (Rolling
-         {
-           calibrator = Frlg_rng.Rolling_calibrator.empty;
-           used_boot_offset_ms = 0;
-           used_ingame_offset = 0;
-           used_csf_offset = 0.0;
-         })
+      (Rng_miss_calibration.rolling
+         ~calibrator:Frlg_rng.Rolling_calibrator.empty ~used_boot_offset_ms:0
+         ~used_ingame_offset:0 ~used_csf_offset:0.0)
       obs
   in
   let _cal, est = Option.get res in
