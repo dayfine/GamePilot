@@ -391,6 +391,22 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/23-switch-jigglypuff.plan.json
+frlg 23-switch-jigglypuff from anywhere outdoors: 5 game_action, 4 route, 1 heal
+jigglypuff.fly: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south
+jigglypuff.to_spot: [run] route to Route3 (73, 10) east
+jigglypuff.save_before: [save_game] game_action {}
+jigglypuff.catch: [wild_rng] game_action {"method":"grass","species":"jigglypuff","location":"route_3"}
+jigglypuff.save_catch: [save_game] game_action {}
+jigglypuff.to_pc: [run] route to Route4_PokemonCenter_1F (11, 2) north
+jigglypuff.deposit: [pc_deposit] game_action {"species":["jigglypuff"]}
+jigglypuff.to_nurse: [run] route to Route4_PokemonCenter_1F (7, 4) north
+jigglypuff.heal: heal
+jigglypuff.outside: [run] route to Route4 (12, 6) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolution-stones.plan.json
 frlg 01-evolution-stones from CeladonCity (11, 15) south: 4 route, 5 game_action
 to_4f_clerk: [run] route to CeladonCity_DepartmentStore_1F (6, 2) north

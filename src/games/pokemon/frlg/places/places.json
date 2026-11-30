@@ -176,6 +176,12 @@
       "stand": [7, 4],
       "facing": "north"
     },
+    "route3_east_grass": {
+      "map": "Route3",
+      "object": {"not_in_maps": "the north-west tile of Route 3's east grass (x 73 to 78, y 10 to 16), one step east of the path down from Route 4, where dex collection paces east and back"},
+      "stand": [73, 10],
+      "facing": "east"
+    },
     "route4_center_outside": {
       "map": "Route4",
       "object": {"warp": "warp_2", "to_map": "Route4_PokemonCenter_1F"},

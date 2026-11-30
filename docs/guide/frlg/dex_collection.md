@@ -44,7 +44,7 @@ Runs on: mGBA, the Switch (in its GBA app).
   them) for the Clefairy (`21`) and Dratini (`22`) prizes.
 
 <!-- generated:needs -->
-- 1 free party slot (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, clefairy in 21-switch-clefairy, dratini in 22-switch-dratini)
+- 1 free party slot (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, clefairy in 21-switch-clefairy, dratini in 22-switch-dratini, jigglypuff in 23-switch-jigglypuff)
 - blastoise in the party (party_swap)
 - parasect in the party (party_swap)
 - a member holds no Mail (pc_deposit)
@@ -55,7 +55,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - money at least ¥90000 (all the purchases)
 - luxury-ball at least x30 (wild_rng)
 - super-repel at least x1 (use_item)
-- poke-ball at least x217 (wild_rng)
+- poke-ball at least x236 (wild_rng)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -81,11 +81,11 @@ Give each as `--options KEY=VALUE`:
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 22-switch-dratini --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 23-switch-jigglypuff --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 22-switch-dratini --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 22-switch-dratini
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 23-switch-jigglypuff --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 23-switch-jigglypuff
 ```
 <!-- /generated -->
 
@@ -115,8 +115,9 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 20-game-corner-coins | From anywhere outdoors: 3,300 coins at Celadon Game Corner for the Clefairy and Dratini prizes |
 | 21-switch-clefairy | From anywhere outdoors: shiny Clefairy prize at Celadon Game Corner, timed for the Switch, deposited |
 | 22-switch-dratini | From anywhere outdoors: shiny Dratini prize at Celadon Game Corner, timed for the Switch, deposited |
+| 23-switch-jigglypuff | From anywhere outdoors: shiny Jigglypuff in Route 3's east grass, timed for the Switch, deposited and healed |
 
-<!-- plans: 97368b529916 -->
+<!-- plans: 2a85e3a27b23 -->
 <!-- /generated -->
 
 
@@ -146,6 +147,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 20-game-corner-coins | a member knows fly (fly); the thunder badge (fly); money at least ¥66000 (buy_coins); at the start, anywhere outdoors where Fly works |
 | 21-switch-clefairy | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 22-switch-dratini | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 23-switch-jigglypuff | a member knows fly (fly); the thunder badge (fly); poke-ball at least x19 (wild_rng); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## How many of each
@@ -163,11 +165,11 @@ many times as it wants; a species the file doesn't list wants one.
 | --- | --- | --- | --- | --- |
 | Magnemite | 1 | 0 | 1 | 16 (blocked: the walk can't surf to the Power Plant, #527) |
 | Magneton | 1 | 0 | 1 | 18 (same trip, same block) |
-| Jigglypuff | 2 | 0 | 2 | none yet (Route 3's grass is not mapped) |
+| Jigglypuff | 2 | 0 | 2 | `23` (run twice) |
 | Dratini | 2 | 0 | 2 | 22 (Game Corner prize, gift RNG) |
 | Articuno | 1 | 0 | 1 | none yet (Seafoam Islands are not mapped) |
 | Horsea | 1 | 0 | 1 | none yet (Seafoam, surfing) |
-| Shellder | 2 | 1 | 1 | 09 |
+| Shellder | 2 | 2 | 0 | 09 |
 | Pikachu | 2 | 0 | 2 | 17 (parked) |
 | Tentacool | 1 | 0 | 1 | 19 (parked) |
 | Clefairy | 2 | 0 | 2 | 21 (not in the current order) |
