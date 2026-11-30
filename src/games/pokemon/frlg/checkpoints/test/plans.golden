@@ -256,6 +256,38 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/14-switch-voltorb.plan.json
+frlg 14-switch-voltorb from anywhere outdoors: 5 game_action, 4 route, 1 heal
+voltorb.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south
+voltorb.to_spot: [run] route to Route10 (12, 8) east
+voltorb.save_before: [save_game] game_action {}
+voltorb.catch: [wild_rng] game_action {"method":"grass","species":"voltorb","location":"route_10"}
+voltorb.save_catch: [save_game] game_action {}
+voltorb.to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
+voltorb.deposit: [pc_deposit] game_action {"species":["voltorb"]}
+voltorb.to_nurse: [run] route to Route10_PokemonCenter_1F (7, 4) north
+voltorb.heal: heal
+voltorb.outside: [run] route to Route10 (13, 21) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/15-switch-drowzee.plan.json
+frlg 15-switch-drowzee from anywhere outdoors: 5 game_action, 4 route, 1 heal
+drowzee.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
+drowzee.to_spot: [run] route to Route11 (15, 13) east
+drowzee.save_before: [save_game] game_action {}
+drowzee.catch: [wild_rng] game_action {"method":"grass","species":"drowzee","location":"route_11"}
+drowzee.save_catch: [save_game] game_action {}
+drowzee.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+drowzee.deposit: [pc_deposit] game_action {"species":["drowzee"]}
+drowzee.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+drowzee.heal: heal
+drowzee.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolution-stones.plan.json
 frlg 01-evolution-stones from CeladonCity (11, 15) south: 4 route, 5 game_action
 to_4f_clerk: [run] route to CeladonCity_DepartmentStore_1F (6, 2) north
