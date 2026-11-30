@@ -368,8 +368,22 @@ retries 0
 postconditions:
 none
 no repeat
-== dex_collection/plans/20-game-corner-coins.plan.json
-frlg 20-game-corner-coins from anywhere outdoors: 2 game_action, 2 route
+== dex_collection/plans/20-sell-rare-candies.plan.json
+frlg 20-sell-rare-candies from anywhere outdoors: 4 game_action, 4 route
+fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
+to_clerk: [run] route to CeladonCity_DepartmentStore_1F (6, 2) north
+to_clerk.lift: [lift_floor] game_action {"from":"1F","to":"4F"} => CeladonCity_DepartmentStore_4F (6, 2) south
+to_clerk.walk: [run] route to CeladonCity_DepartmentStore_4F (3, 11) south
+sell: [mart_sell] game_action {"item":"rare-candy","quantity":47,"keep":20}
+outside: [run] route to CeladonCity_DepartmentStore_4F (6, 2) north
+outside.lift: [lift_floor] game_action {"from":"4F","to":"1F"} => CeladonCity_DepartmentStore_1F (6, 2) south
+outside.walk: [run] route to CeladonCity (48, 12) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/21-game-corner-coins.plan.json
+frlg 21-game-corner-coins from anywhere outdoors: 2 game_action, 2 route
 fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
 to_coins_clerk: [run] route to CeladonCity_GameCorner (6, 4) north
 buy_coins: [buy_coins] game_action {"up_to":5600} skip_if coins_at_least:5600
@@ -378,8 +392,8 @@ retries 0
 postconditions:
 coins at least 5600
 no repeat
-== dex_collection/plans/21-switch-clefairy.plan.json
-frlg 21-switch-clefairy from anywhere outdoors: 5 game_action, 3 route
+== dex_collection/plans/22-switch-clefairy.plan.json
+frlg 22-switch-clefairy from anywhere outdoors: 5 game_action, 3 route
 clefairy.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
 clefairy.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
 clefairy.save_before: [save_game] game_action {}
@@ -392,8 +406,8 @@ retries 0
 postconditions:
 none
 no repeat
-== dex_collection/plans/22-switch-dratini.plan.json
-frlg 22-switch-dratini from anywhere outdoors: 5 game_action, 3 route
+== dex_collection/plans/23-switch-dratini.plan.json
+frlg 23-switch-dratini from anywhere outdoors: 5 game_action, 3 route
 dratini.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
 dratini.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
 dratini.save_before: [save_game] game_action {}
@@ -406,8 +420,8 @@ retries 0
 postconditions:
 none
 no repeat
-== dex_collection/plans/23-switch-jigglypuff.plan.json
-frlg 23-switch-jigglypuff from anywhere outdoors: 5 game_action, 4 route, 1 heal
+== dex_collection/plans/24-switch-jigglypuff.plan.json
+frlg 24-switch-jigglypuff from anywhere outdoors: 5 game_action, 4 route, 1 heal
 jigglypuff.fly: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south
 jigglypuff.to_spot: [run] route to Route3 (73, 10) east
 jigglypuff.save_before: [save_game] game_action {}

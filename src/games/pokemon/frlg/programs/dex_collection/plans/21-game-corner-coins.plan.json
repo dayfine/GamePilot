@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "20-game-corner-coins",
+    "id": "21-game-corner-coins",
     "title": "From anywhere outdoors: 5,600 coins in the Coin Case at Celadon Game Corner for two Dratini prizes",
     "start": {"anywhere": "outdoors"},
     "events": [

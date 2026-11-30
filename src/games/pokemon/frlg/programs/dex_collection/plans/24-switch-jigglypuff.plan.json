@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "23-switch-jigglypuff",
+    "id": "24-switch-jigglypuff",
     "title": "From anywhere outdoors: shiny Jigglypuff in Route 3's east grass, timed for the Switch, deposited and healed",
     "start": {"anywhere": "outdoors"},
     "events": [

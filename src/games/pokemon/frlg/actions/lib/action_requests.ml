@@ -18,6 +18,7 @@ type t =
   | Use_item of { item : string; on : Action_args.member option }
   | Give_bag_item of { item : string; to_ : Action_args.member }
   | Party_swap of swap
+  | Mart_sell of Mart_sell.t
   | Buy_coins of Game_corner.purchase
   | Redeem_prize_mon of int
   | Ingame_trade of { offer : string; receive : string option }
@@ -149,6 +150,7 @@ let readers ~options stocks =
     ("use_item", use_item ~options);
     ("give_bag_item", give_bag_item ~options);
     ("party_swap", party_swap ~options);
+    ("mart_sell", into (fun s -> Mart_sell s) Mart_sell.of_args);
     ("buy_coins", into (fun n -> Buy_coins n) Game_corner.coins_of_args);
     ( "redeem_prize_mon",
       into (fun n -> Redeem_prize_mon n) Game_corner.prize_slot_of_args );
@@ -178,6 +180,7 @@ let names =
     "use_item";
     "give_bag_item";
     "party_swap";
+    "mart_sell";
     "buy_coins";
     "redeem_prize_mon";
     "ingame_trade";
@@ -240,6 +243,7 @@ let to_string = function
   | Give_bag_item { item; to_ } -> "give " ^ item ^ " to " ^ member_text to_
   | Party_swap (By_species (s, n)) -> Printf.sprintf "swap %s to slot %d" s n
   | Party_swap (Slots (a, b)) -> Printf.sprintf "swap slots %d and %d" a b
+  | Mart_sell s -> Mart_sell.describe s
   | Buy_coins p -> Game_corner.describe p
   | Redeem_prize_mon n -> Printf.sprintf "redeem prize row %d" n
   | Ingame_trade { offer; receive } ->

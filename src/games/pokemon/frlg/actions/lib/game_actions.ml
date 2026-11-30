@@ -128,6 +128,7 @@ let body ctx (request : R.t) () =
   | Give_bag_item { item; to_ } ->
       Party_actions.give ~log ~item ~slot:(resolve ctx to_)
   | Party_swap s -> swap ctx s
+  | Mart_sell s -> Mart_sell.run ~log (Mart_sell.apply_options ctx.options s)
   | Buy_coins n -> Game_corner.buy_coins ~log n
   | Redeem_prize_mon n ->
       Game_corner.redeem_prize_mon ~log n;
