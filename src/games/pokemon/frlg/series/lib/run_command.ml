@@ -151,12 +151,13 @@ let from_event f = Option.map (fun first -> (first, f.to_event)) f.from_event
 
 let filter_for_target ~plan_dir options ids =
   let* target = Dex_targets.of_options options in
+  let* wanted = Dex_needs.load ~plan_dir in
   match target with
   | None -> Ok ids
   | Some mode ->
       let* counts = Dex_targets.load_counts () in
       let* kept, skipped =
-        Dex_targets.filter_checkpoints ~plan_dir ~mode ~counts ids
+        Dex_targets.filter_checkpoints ~plan_dir ~wanted ~mode ~counts ids
       in
       List.iter
         (fun (id, why) ->

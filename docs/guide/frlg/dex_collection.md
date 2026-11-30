@@ -156,8 +156,8 @@ has to come from this line), with the reason and the checkpoint that catches it.
 console B's save on 2026-11-30, counted from local dex progress (`dex_progress.json`) and run
 records.
 
-`--options target=everything` skips a species already at its count, but still by its own
-older counts (Ekans 2, Oddish 3, Psyduck 2) until it reads this file.
+`--options target=everything` (the default) reads this file and skips a species already caught as
+many times as it wants; a species the file doesn't list wants one.
 
 | Species | Wanted | Have on B | Still needed | Checkpoint |
 | --- | --- | --- | --- | --- |
