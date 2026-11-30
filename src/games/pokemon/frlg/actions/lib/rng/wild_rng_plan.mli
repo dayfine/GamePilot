@@ -227,14 +227,11 @@ val catch_mode :
     ["throw_only"]). *)
 
 val visual_shiny_check :
-  where:string ->
-  frame_model:string ->
-  catch_mode:catch_mode ->
-  Json_field.obj ->
-  (bool, string) result
+  where:string -> frame_model:string -> Json_field.obj -> (bool, string) result
 (** Reads optional boolean ["visual_shiny_check"], defaulting to [true] when
-    [frame_model = "switch"] and [catch_mode <> Throw_only], [false] otherwise.
-*)
+    [frame_model = "switch"] (whatever the catch: a miss is caught and its
+    summary read to calibrate, as the fork's WildRng and StaticRng do), [false]
+    otherwise. *)
 
 val load_trainer_ids : unit -> (trainer_ids, string) result
 (** Reads fallback trainer IDs from [GAMEPILOT_FRLG_TID] / [GAMEPILOT_FRLG_SID],
@@ -267,9 +264,9 @@ val decode :
     ["advances"] ([[min, max]], default [[900, 4000]]), ["ball"]
     (["poke-ball"]), ["balls"] (5), ["attempts"] (1), ["catch_mode"]
     (["throw_only"] | ["phase1"] | ["phase2"] | ["spore_ball"], default
-    ["throw_only"]), ["visual_shiny_check"] (defaults to [true] on ["switch"]
-    with a policy [catch_mode], [false] otherwise), ["cal_ball_row"] (0..20,
-    default [0], overridable via [--options cal_ball_row=N]). *)
+    ["throw_only"]), ["visual_shiny_check"] (defaults to [true] on ["switch"],
+    [false] otherwise), ["cal_ball_row"] (0..20, default [0], overridable via
+    [--options cal_ball_row=N]). *)
 
 val encounter_slots : string
 (** The file the encounter slots are read from, FireRed's:
