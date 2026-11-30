@@ -4,37 +4,19 @@
     runs in tests against looks made up by hand. New: the fork has no withdraw.
     It reads the screens as {!Pc_deposit_steps} does and keeps its bounds.
 
-    The walk: A at the PC, on a message a wait first and B only at the second
-    settled look in a row (as {!Pc_deposit_steps}: "Which PC should be
-    accessed?" has the PC list right behind it in pokefirered pc.inc, so a B on
-    the first look can cancel the list), A on the PC list's top row ("BILL'S PC"
-    or "SOMEONE'S PC") once read, A on WITHDRAW POKéMON once read (UP toward it
-    from a lower row). The box screen opens on the box the PC was last left on,
-    the hand on its first slot (pokefirered [InitCursor]). The hand goes along
-    the box's 30 slots, row by row, RIGHT on the first row, LEFT on the second
-    (DOWN between them), until PKMN DATA names a species; A there, A on WITHDRAW
-    (a Pokémon's menu's first row, once read), and the game moves it into the
-    party's first free slot ([Task_WithdrawMon]). Once PKMN DATA is blank again
-    (the hand is over the emptied slot), with more to take a wait (the party
-    panel slides away first) and the walk on from that slot; with nothing left,
-    B through "Continue BOX operations?" (B is NO), the storage menu and the PC
-    list to the overworld, seen twice.
+    The opening and the walk of the boxes are {!Pc_box_walk}'s. On a slot where
+    PKMN DATA names a species the walk takes: A there, A on WITHDRAW (a
+    Pokémon's menu's first row, once read), and the game moves it into the
+    party's first free slot (pokefirered [Task_WithdrawMon]). Once PKMN DATA is
+    blank again (the hand is over the emptied slot), with more to take a wait
+    (the party panel slides away first) and the walk on from that slot; with
+    nothing left, B through "Continue BOX operations?" (B is NO), the storage
+    menu and the PC list to the overworld, seen twice.
 
-    Three boxes are searched: the one the PC opens on, then the one before it,
-    then the one after it, each walked from its first slot. Between boxes the
-    hand goes to the box title with START, from a slot or the buttons alike
-    (pokefirered pokemon_storage_system_data.c, [HandleInput_InBox_Normal] and
-    [HandleInput_OnButtons]; five UPs from the last row once ended a row short,
-    on the buttons, console B 2026-11-30), LEFT there (one box back) or RIGHT
-    twice (from there, one box on), then DOWN, which puts it on the box's slot
-    2, and LEFT twice. The box title scrolls on LEFT and RIGHT in any Button
-    Mode, but L and R scroll only in Button Mode LR, and in the default HELP
-    mode L opens the help (pokefirered pokemon_storage_system_data.c,
-    [HandleInput_BoxTitle]; seen on console B, 2026-11-30). The fork's box
-    change (PokemonFRLG_BoxOrganization.cpp) presses R or L once per box, which
-    assumes LR mode: this deliberately differs, keeping the fork's timing of
-    each box over. Searching the neighbours is new. Box names are not read: a
-    failure names the boxes by where they sit.
+    Three boxes are searched: the one the PC opens on, then the one before it
+    (LEFT once on the box title), then the one after it (RIGHT twice from
+    there), each walked from its first slot. Searching the neighbours is new.
+    Box names are not read: a failure names the boxes by where they sit.
 
     Which Pokémon: the first the hand finds holding nothing, of any species
     ({!start}) or of the one asked for ({!start_for_species}); for several
@@ -52,20 +34,14 @@
     withdrawn, when a message comes after WITHDRAW ("Your party's full!"), or as
     {!Pc_deposit_steps} on a screen that does not settle. *)
 
-type look = {
+type look = Pc_box_walk.look = {
   view : Frlg_readers.Pc_screen.view;
-  label : string option;  (** The text of the cursor's row, when read. *)
+  label : string option;
   species : string option;
-      (** The species slug PKMN DATA shows, on a box screen, when read. *)
   panel_empty : bool option;
-      (** PKMN DATA is flat: the hand is over an empty slot
-          ({!Frlg_readers.Pc_box_screen.panel_occupied}). *)
   holds_item : bool option;
-      (** PKMN DATA's held-item line has text
-          ({!Frlg_readers.Pc_box_screen.holds_item}). *)
 }
-(** One look at the PC's screen: the view, the cursor row's label, and on a box
-    screen PKMN DATA's species and whether it is blank. *)
+(** {!Pc_box_walk.look}. *)
 
 (** Whether a box Pokémon holding an item may be taken. *)
 type holding =
