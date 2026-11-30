@@ -15,8 +15,19 @@
     not keep (pret pokefirered src/party_menu.c: the in-battle party menu puts
     gPlayerParty back in field order as it closes,
     [Task_ClosePartyMenuAndSetCB2]; the battle's order lives in
-    gBattlePartyCurrentOrder alone). GamePilot's own: the fork's AutoStory reads
-    no Fly user. *)
+    gBattlePartyCurrentOrder alone).
+
+    Where we differ from the fork's AutoStory
+    (PokemonFRLG_AutoStoryFieldMoveUsers.cpp and
+    PokemonFRLG_AutoStoryPartyRoster.cpp, on its AutoStory branch, not on fork
+    main): it records a user for each field move, not Fly's alone; it tries the
+    recorded slot first and checks that slot's party menu lists the move,
+    scanning the others when it does not, so it forgets users only when the
+    party's order changes (a deposit or withdrawal forgets all of them) or a
+    load restores the copy the save kept; and it keeps them across program
+    restarts in its settings. We fly with the remembered member without reading
+    its menu first (and read the party again when that Fly fails), which is why
+    this module forgets after any action that may change the party. *)
 
 type t
 (** The member remembered, if any, and whether the game has saved since it was
