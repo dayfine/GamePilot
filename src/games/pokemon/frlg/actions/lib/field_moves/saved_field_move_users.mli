@@ -1,9 +1,9 @@
 (** The field move users as the last save holds them, and where they are kept
     beyond the run, called at each save. Ported from the fork's
-    Programs/AutoStory/PokemonFRLG_AutoStoryFieldMoveUsers.h and .cpp
-    ([SavedFieldMoveUsers]). Where we differ: the fork keeps them in AutoStory's
-    settings; GamePilot keeps them on disk, per console
-    ({!Field_move_users_file}), through [keep]. *)
+    Programs/AutoStory/PokemonFRLG_AutoStoryFieldMoveUsers.h and .cpp, which
+    keep the users a save holds beside those known now. Where we differ: the
+    fork keeps them in AutoStory's settings; GamePilot keeps them on disk, per
+    console ({!Field_move_users_file}), through [keep]. *)
 
 type t
 (** The users in the save, and how they are kept. *)
