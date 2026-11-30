@@ -177,27 +177,33 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 
 `needs.json`, next to the plans, says how many shinies of each species the program wants: one per
 species, plus one for each evolution in its line that FireRed has no wild encounter of (that one
-has to come from this line), with the reason and the checkpoint that catches it. "Have" below is
-console B's save on 2026-11-30, counted from local dex progress (`dex_progress.json`) and run
-records.
+has to come from this line), with the reason and the checkpoint that catches it.
+
+An evolution wild only out of reach counts the same: Dragonair only from the Safari Zone's Super
+Rod, Persian only on the Sevii Islands, Seadra only by Super Rod off Cinnabar or the Sevii Islands.
+A static encounter counts as a source (Electrode in the Power Plant, Hypno in the story).
+
+"Have" below is console B's save on 2026-11-30, counted from local dex progress
+(`dex_progress.json`) and run records.
 
 `--options target=everything` (the default) reads this file and skips a species already caught as
 many times as it wants; a species the file doesn't list wants one.
 
 | Species | Wanted | Have on B | Still needed | Checkpoint |
 | --- | --- | --- | --- | --- |
-| Magnemite | 1 | 0 | 1 | 16 |
-| Magneton | 1 | 0 | 1 | 18 |
-| Jigglypuff | 2 | 0 | 2 | `24` (run twice) |
-| Dratini | 2 | 0 | 2 | 22 (Game Corner prize, gift RNG) |
+| Magnemite | 1 | 1 | 0 | 16 |
+| Magneton | 1 | 1 | 0 | 18 |
+| Jigglypuff | 2 | 2 | 0 | `24` (run twice) |
+| Dratini | 3 | 2 | 1 | 22 (Game Corner prize, gift RNG) |
 | Articuno | 1 | 0 | 1 | none yet (Seafoam Islands are not mapped) |
-| Horsea | 1 | 0 | 1 | 25 (Super Rod at Vermilion) |
+| Horsea | 2 | 0 | 2 | `25` (run twice; Super Rod at Vermilion) |
 | Shellder | 2 | 2 | 0 | 09 |
-| Pikachu | 2 | 0 | 2 | 17 (parked) |
-| Tentacool | 1 | 0 | 1 | 19 (parked) |
+| Pikachu | 2 | 2 | 0 | 17 |
+| Tentacool | 1 | 1 | 0 | 19 |
 | Clefairy | 2 | 0 | 2 | 23 (after Dratini; its coins come later) |
 | Ekans, Growlithe, Oddish | 1, 2, 2 | 2, 2, 3 | 0 | 04, 05, 06 |
-| Psyduck, Paras, Meowth | 1 each | 1 each | 0 | 07, 11, 13 |
+| Psyduck, Paras | 1 each | 1 each | 0 | 07, 11 |
+| Meowth | 2 | 1 | 1 | 13 |
 | Voltorb, Drowzee | 1 each | 1 each | 0 | 14, 15 |
 | Scyther, Electabuzz | 1 each | 1 each (run records) | 0 | 10, Wild RNG's 04 |
 
