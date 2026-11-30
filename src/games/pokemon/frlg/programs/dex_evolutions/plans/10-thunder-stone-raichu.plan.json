@@ -1,0 +1,126 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "10-thunder-stone-raichu",
+    "title": "From outside Celadon's Center: a Thunder Stone at the Celadon Dept. Store 4F, then one of the two boxed shiny Pikachu evolved into Raichu with it at Celadon's PC, and stored again",
+    "start": {
+      "map": "CeladonCity",
+      "tiles": [
+        [
+          48,
+          12
+        ]
+      ],
+      "facing": "south"
+    },
+    "events": [
+      {
+        "id": "to_4f_clerk",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_dept_store_4f_clerk"
+          }
+        },
+        "skip_if": [
+          "pokedex_seen:raichu",
+          "bag_has_item:thunder-stone:1"
+        ],
+        "why": "The 4F clerk sells evolution stones."
+      },
+      {
+        "id": "buy_thunder_stone",
+        "kind": "game_action",
+        "action": "mart",
+        "args": {
+          "map": "CeladonCity_DepartmentStore_4F",
+          "items": [
+            {
+              "item": "thunder-stone",
+              "quantity": 1
+            }
+          ]
+        },
+        "skip_if": [
+          "pokedex_seen:raichu",
+          "bag_has_item:thunder-stone:1"
+        ],
+        "why": "Thunder Stone: Pikachu to Raichu. $2,100."
+      },
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_center_pc"
+          }
+        },
+        "skip_if": [
+          "pokedex_seen:raichu"
+        ],
+        "why": "Below the Center's PC, whose boxes hold the shinies."
+      },
+      {
+        "id": "withdraw_pikachu",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {
+          "species": "pikachu"
+        },
+        "skip_if": [
+          "pokedex_seen:raichu"
+        ],
+        "why": "One of the two shiny Pikachu from Dex Collection's 17-switch-pikachu, into the free slot; the other stays a Pikachu."
+      },
+      {
+        "id": "pikachu_to_raichu",
+        "kind": "game_action",
+        "action": "use_evolution_stone",
+        "args": {
+          "item": "thunder-stone",
+          "species": "pikachu",
+          "expect_species": "raichu"
+        },
+        "skip_if": [
+          "pokedex_seen:raichu"
+        ],
+        "why": "The Thunder Stone just bought."
+      },
+      {
+        "id": "store_raichu",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": [
+            "raichu"
+          ]
+        },
+        "skip_if": [
+          "pokedex_seen:raichu"
+        ],
+        "why": "Back to the box, the slot free again."
+      },
+      {
+        "id": "out_of_center",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_center_outside"
+          }
+        },
+        "why": "Outdoors, where the next checkpoint starts."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Once the Pokedex has Raichu it does nothing, so a rerun keeps the other Pikachu."
+  }
+}

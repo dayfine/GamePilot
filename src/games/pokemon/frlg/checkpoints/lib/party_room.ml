@@ -107,6 +107,9 @@ type scan = {
   scan_moves : string list;
   delta : int;
   peak : int;
+  skipped_joins : string list list;
+      (** The [skip_if] of each join that may be skipped and is not yet paired
+          with a deposit skipped on the same conditions. *)
 }
 
 let empty_scan =
@@ -117,13 +120,35 @@ let empty_scan =
     scan_moves = [];
     delta = 0;
     peak = 0;
+    skipped_joins = [];
   }
 
-(* Unconditional [pc_deposit] frees party slots: 1 for a role deposit
-   ("member": "holding_no_mail"), or one per species in ["species"]. *)
-let apply_effect id ~skippable acc eff =
-  let freed = if skippable then 0 else eff.eff_freed in
-  let delta = acc.delta + List.length eff.eff_joined - freed in
+(* Drops up to [n] joins skipped on [skip]; how many it dropped. *)
+let pair_skipped skip n pending =
+  let rec go n kept = function
+    | c :: rest when n > 0 && c = skip -> go (n - 1) kept rest
+    | c :: rest -> go n (c :: kept) rest
+    | [] -> (n, List.rev kept)
+  in
+  let left, pending = go n [] pending in
+  (n - left, pending)
+
+(* A [pc_deposit] frees party slots: 1 for a role deposit ("member":
+   "holding_no_mail"), or one per species in ["species"]. An unconditional
+   one always does; one with a [skip_if] only as many as the joins skipped on
+   the same conditions before it (a withdraw, evolve and store that all skip
+   once the Pokédex has the evolution run or skip together). *)
+let apply_effect id ~skip acc eff =
+  let freed, pending =
+    match skip with
+    | [] -> (eff.eff_freed, acc.skipped_joins)
+    | _ -> pair_skipped skip eff.eff_freed acc.skipped_joins
+  in
+  let joined = List.length eff.eff_joined in
+  let pending =
+    if skip = [] then pending else pending @ List.init joined (fun _ -> skip)
+  in
+  let delta = acc.delta + joined - freed in
   {
     scan_joins = acc.scan_joins @ List.map (fun s -> (s, id)) eff.eff_joined;
     scan_used = acc.scan_used @ eff.eff_used;
@@ -131,6 +156,7 @@ let apply_effect id ~skippable acc eff =
     scan_moves = eff.eff_moves @ acc.scan_moves;
     delta;
     peak = max acc.peak delta;
+    skipped_joins = pending;
   }
 
 let event id acc (e : P.event) =
@@ -138,7 +164,7 @@ let event id acc (e : P.event) =
   | Named_action args, Some action ->
       let where = id ^ " " ^ e.id ^ ": " in
       Result.map
-        (apply_effect id ~skippable:(e.skip_if <> []) acc)
+        (apply_effect id ~skip:e.skip_if acc)
         (action_effect ~where action args)
   | _ -> Ok acc
 

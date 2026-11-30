@@ -1,0 +1,159 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "08-candy-dragonair-dragonite",
+    "title": "From outside Celadon's Center: of the three boxed shiny Dratini, one fed Rare Candies to Lv 30 into Dragonair and one to Lv 55 into Dragonite at Celadon's PC, each stored again",
+    "start": {
+      "map": "CeladonCity",
+      "tiles": [
+        [
+          48,
+          12
+        ]
+      ],
+      "facing": "south"
+    },
+    "events": [
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_center_pc"
+          }
+        },
+        "why": "Below the Center's PC, whose boxes hold the shinies."
+      },
+      {
+        "id": "candies_to_bag",
+        "kind": "game_action",
+        "action": "withdraw_from_item_storage",
+        "args": {
+          "item": "rare-candy",
+          "count": 49
+        },
+        "skip_if": [
+          "bag_has_item:rare-candy:49"
+        ],
+        "why": "49 Rare Candies from the PC's item storage, unless the bag holds them."
+      },
+      {
+        "id": "withdraw_dratini",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {
+          "species": "dratini"
+        },
+        "skip_if": [
+          "pokedex_seen:dragonair"
+        ],
+        "why": "A shiny Dratini from Dex Collection's 22-switch-dratini, into the free slot (slot 6)."
+      },
+      {
+        "id": "dratini_to_dragonair",
+        "kind": "game_action",
+        "action": "candy_level",
+        "args": {
+          "target_slot": 6,
+          "target_level": 30,
+          "evolve": true,
+          "expect_species": "dragonair"
+        },
+        "skip_if": [
+          "pokedex_seen:dragonair"
+        ],
+        "why": "Dratini evolves at Lv 30: 12 candies from the Lv 18 prize. By slot, the one the withdraw fills."
+      },
+      {
+        "id": "store_dragonair",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": [
+            "dragonair"
+          ]
+        },
+        "skip_if": [
+          "pokedex_seen:dragonair"
+        ],
+        "why": "Back to the box: the Dragonair the dex keeps."
+      },
+      {
+        "id": "withdraw_dratini_2",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {
+          "species": "dratini"
+        },
+        "skip_if": [
+          "pokedex_seen:dragonite"
+        ],
+        "why": "A second shiny Dratini; the third stays a Dratini."
+      },
+      {
+        "id": "dratini_2_to_dragonair",
+        "kind": "game_action",
+        "action": "candy_level",
+        "args": {
+          "target_slot": 6,
+          "target_level": 30,
+          "evolve": true,
+          "expect_species": "dragonair"
+        },
+        "skip_if": [
+          "pokedex_seen:dragonite"
+        ],
+        "why": "The second one to Lv 30 first, an evolution on the way."
+      },
+      {
+        "id": "dragonair_to_dragonite",
+        "kind": "game_action",
+        "action": "candy_level",
+        "args": {
+          "target_slot": 6,
+          "target_level": 55,
+          "evolve": true,
+          "expect_species": "dragonite"
+        },
+        "skip_if": [
+          "pokedex_seen:dragonite"
+        ],
+        "why": "Dragonair evolves at Lv 55: 25 more candies, 37 in all from Lv 18. By slot, as before."
+      },
+      {
+        "id": "store_dragonite",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": [
+            "dragonite"
+          ]
+        },
+        "skip_if": [
+          "pokedex_seen:dragonite"
+        ],
+        "why": "Back to the box, the slot free again."
+      },
+      {
+        "id": "out_of_center",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_center_outside"
+          }
+        },
+        "why": "Outdoors, where the next checkpoint starts."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Dragonair and Dragonite are not wild outside the Safari Zone's Super Rod, so two of the three Dratini prizes evolve (user, 2026-11-30): 49 Rare Candies in all. Each half does nothing once the Pokedex has its species, so a rerun keeps the third Dratini."
+  }
+}

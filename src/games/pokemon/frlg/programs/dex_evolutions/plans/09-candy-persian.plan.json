@@ -1,0 +1,107 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "09-candy-persian",
+    "title": "From outside Celadon's Center: one of the two boxed shiny Meowth fed Rare Candies to Lv 28 at Celadon's PC, evolved into Persian, and stored again",
+    "start": {
+      "map": "CeladonCity",
+      "tiles": [
+        [
+          48,
+          12
+        ]
+      ],
+      "facing": "south"
+    },
+    "events": [
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_center_pc"
+          }
+        },
+        "skip_if": [
+          "pokedex_seen:persian"
+        ],
+        "why": "Below the Center's PC, whose boxes hold the shinies."
+      },
+      {
+        "id": "candies_to_bag",
+        "kind": "game_action",
+        "action": "withdraw_from_item_storage",
+        "args": {
+          "item": "rare-candy",
+          "count": 11
+        },
+        "skip_if": [
+          "bag_has_item:rare-candy:11",
+          "pokedex_seen:persian"
+        ],
+        "why": "11 Rare Candies from the PC's item storage, unless the bag holds them."
+      },
+      {
+        "id": "withdraw_meowth",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {
+          "species": "meowth"
+        },
+        "skip_if": [
+          "pokedex_seen:persian"
+        ],
+        "why": "One of the two shiny Meowth from Dex Collection's 13-shiny-meowth, into the free slot (slot 6); the other stays a Meowth."
+      },
+      {
+        "id": "meowth_to_persian",
+        "kind": "game_action",
+        "action": "candy_level",
+        "args": {
+          "target_slot": 6,
+          "target_level": 28,
+          "evolve": true,
+          "expect_species": "persian"
+        },
+        "skip_if": [
+          "pokedex_seen:persian"
+        ],
+        "why": "Meowth evolves at Lv 28: 11 candies from a Lv 17 Route 7 catch. By slot, the one the withdraw fills."
+      },
+      {
+        "id": "store_persian",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": [
+            "persian"
+          ]
+        },
+        "skip_if": [
+          "pokedex_seen:persian"
+        ],
+        "why": "Back to the box, the slot free again."
+      },
+      {
+        "id": "out_of_center",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_center_outside"
+          }
+        },
+        "why": "Outdoors, where the next checkpoint starts."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Runs once both Meowth are caught. Once the Pokedex has Persian it does nothing, so a rerun keeps the other Meowth."
+  }
+}
