@@ -77,3 +77,17 @@ let message () : Grid_walker.Leg_interrupt.t =
 let for_leg ~flee ~wild =
   if wild then [ wild_flash ~flee; wild_battle ~flee; message () ]
   else [ message () ]
+
+let watched f =
+  match Effects.with_probes probes f with
+  | v -> Ok v
+  | exception Grid_walker.Leg_walker.Interrupted_too_often s ->
+      Error (Pokemon_engine.Failure.cause "interrupted" s)
+  | exception Trainer_battle ->
+      Error
+        (Pokemon_engine.Failure.cause "trainer_battle"
+           "a battle started after a message on the overworld")
+  | exception Message_stuck ->
+      Error
+        (Pokemon_engine.Failure.cause "message_stuck"
+           "a message on the overworld did not close")

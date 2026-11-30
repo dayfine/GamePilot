@@ -53,3 +53,9 @@ val for_leg :
   flee:(unit -> unit) -> wild:bool -> Grid_walker.Leg_interrupt.t list
 (** A battle's flashes, its screen, then a message, on a leg where a wild battle
     can start; else only a message. *)
+
+val watched : (unit -> 'a) -> ('a, Pokemon_engine.Failure.cause) result
+(** Runs the holds in [f] with {!probes} subscribed: what [f] returns, or the
+    failure its interrupts stopped it with: [interrupted] (a leg interrupted too
+    often, {!Grid_walker.Leg_walker.Interrupted_too_often}), [trainer_battle]
+    ({!Trainer_battle}) or [message_stuck] ({!Message_stuck}). *)

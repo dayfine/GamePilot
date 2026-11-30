@@ -56,7 +56,8 @@
   test_ace_code
   test_ace_item
   test_battle_catch_steps
-  test_catch_ball_budget)
+  test_catch_ball_budget
+  test_surf_legs)
  (modules
   test_pc_deposit_steps
   test_pc_withdraw_steps
@@ -98,7 +99,8 @@
   test_ace_code
   test_ace_item
   test_battle_catch_steps
-  test_catch_ball_budget)
+  test_catch_ball_budget
+  test_surf_legs)
  (deps
   mgba.probes.jsonl
   menus.mgba.probes.jsonl

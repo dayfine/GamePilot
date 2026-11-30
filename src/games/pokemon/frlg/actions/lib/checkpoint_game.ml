@@ -146,24 +146,37 @@ let reload t () =
   Fly_user_memory.forget ~log:t.config.log ~why:"reload" (memory t);
   t.config.reload ()
 
+(* The actions that carry the player elsewhere: Fly, the ferry, a lift, a
+   crossing on Surf. *)
+let travel_actions t =
+  [
+    ("fly", fly t);
+    ("ferry", ferry t);
+    ("lift_floor", lift t);
+    ("surf_legs", Surf_legs.run t);
+  ]
+
+let battle_rng_and_save_actions t =
+  [
+    ("grind", grind t);
+    ("capture", capture t);
+    ("wild_rng", wild_rng t);
+    ("gift_rng", gift_rng t);
+    ("static_rng", static_rng t);
+    ("save_game", save_game t);
+    ("prepare_berry_pp", prepare_berry_pp t);
+    ("mail_glitch_double_battle", double_battle t);
+  ]
+
 let game t : Pokemon_engine.Game.t =
   {
     run_own = run_own_forgetting t;
     run_builtin = run_builtin_forgetting t;
     game_actions =
       List.map (game_action t)
-        (("fly", fly t)
-        :: ("ferry", ferry t)
-        :: ("grind", grind t)
-        :: ("capture", capture t)
-        :: ("wild_rng", wild_rng t)
-        :: ("gift_rng", gift_rng t)
-        :: ("static_rng", static_rng t)
-        :: ("save_game", save_game t)
-        :: ("lift_floor", lift t)
-        :: ("prepare_berry_pp", prepare_berry_pp t)
-        :: ("mail_glitch_double_battle", double_battle t)
-        :: List.map (cutting t) (Game_actions.handlers (action_context t)));
+        (travel_actions t
+        @ battle_rng_and_save_actions t
+        @ List.map (cutting t) (Game_actions.handlers (action_context t)));
     flag_holds = t.config.flags;
     position = (fun () -> t.at);
     between_rounds = heal t;
