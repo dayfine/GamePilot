@@ -2,8 +2,7 @@
     the title and continue presses ({!Wild_rng_steps.title_presses}), then the
     presses that start the encounter, chosen by its {!trigger}.
 
-    Ported from [encounter_static_after_delay] and
-    [encounter_snorlax_after_delay] in
+    Ported from the static encounter's and the Poké Flute Snorlax's presses in
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_BlindNavigation.cpp]
     (https://github.com/PokemonAutomation/Arduino-Source), with their timings.
 *)
@@ -12,10 +11,9 @@
 type trigger =
   | Talk
       (** Talk to the Pokémon from inside a Start menu hold, so overworld
-          boulders add no advances ([encounter_static_after_delay]). *)
+          boulders add no advances. *)
   | Poke_flute
-      (** Play the Poké Flute to a sleeping Snorlax, with no Start menu hold
-          ([encounter_snorlax_after_delay]). *)
+      (** Play the Poké Flute to a sleeping Snorlax, with no Start menu hold. *)
 
 val blind_presses :
   trigger:trigger -> Frlg_rng.Rng_timings.t -> Wire.command list

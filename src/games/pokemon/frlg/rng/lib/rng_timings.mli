@@ -78,9 +78,9 @@ val static_fixed_duration_ms : int
 
 val snorlax_fixed_duration_ms : int
 (** 15700: the Poké Flute Snorlax encounter's own share of the in-game wait, in
-    ms ([SNORLAX_FIXED_DURATION] in [PokemonFRLG_BlindNavigation.cpp]: 4000 ms
-    save load + recap, 1500 ms talking, 10000 ms for YES and the Poké Flute
-    tune, and 200 ms for the press on "woke up!"). *)
+    ms, as [PokemonFRLG_BlindNavigation.cpp] fixes it: 4000 ms save load +
+    recap, 1500 ms talking, 10000 ms for YES and the Poké Flute tune, and 200 ms
+    for the press on "woke up!". *)
 
 type calibrations = {
   seed_offset : int;
@@ -168,8 +168,8 @@ val snorlax :
   calibrations ->
   (t, string) result
 (** The waits for a Method 1 Snorlax woken by the Poké Flute (Route 12 or Route
-    16): {!static}'s timing with [static_advances_offset]
-    ([DEFAULT_ADVANCES_OFFSET]), checked against {!snorlax_fixed_duration_ms}
-    plus the C++'s 300 ms [MIN_PRESS_GAP], so the in-game wait is at least 16000
-    ms, as the C++'s ["Snorlax"] in-game sequence in
-    [PokemonFRLG_BlindNavigation.cpp]. *)
+    16): {!static}'s timing with [static_advances_offset] (the advances every
+    target but Sweet Scent's lands after its formula), checked against
+    {!snorlax_fixed_duration_ms} plus the 300 ms the C++ keeps between two
+    presses, so the in-game wait is at least 16000 ms, as
+    [PokemonFRLG_BlindNavigation.cpp] times the Snorlax. *)

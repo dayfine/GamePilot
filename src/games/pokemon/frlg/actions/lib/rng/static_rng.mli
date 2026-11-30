@@ -21,9 +21,9 @@
     catches directly and confirms {!Frlg_readers.Shiny_star} on Summary before
     succeeding.
 
-    The ["poke_flute"] trigger ports [encounter_snorlax_after_delay] and the
-    ["Snorlax"] in-game sequence of [PokemonFRLG_BlindNavigation.cpp]: the same
-    reset, title and continue presses, then the Snorlax presses of
+    The ["poke_flute"] trigger ports the Poké Flute Snorlax encounter of
+    [PokemonFRLG_BlindNavigation.cpp], its presses and its in-game timing: the
+    same reset, title and continue presses, then the Snorlax presses of
     {!Static_encounter_presses.blind_presses}, timed with
     {!Frlg_rng.Rng_timings.snorlax}. *)
 
