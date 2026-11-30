@@ -438,6 +438,22 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/25-switch-horsea.plan.json
+frlg 25-switch-horsea from anywhere outdoors: 5 game_action, 4 route, 1 heal
+horsea.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
+horsea.to_shore: [run] route to VermilionCity (15, 11) south
+horsea.save_before: [save_game] game_action {}
+horsea.catch: [wild_rng] game_action {"method":"super_rod","species":"horsea","location":"vermilion_city"}
+horsea.save_catch: [save_game] game_action {}
+horsea.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
+horsea.deposit: [pc_deposit] game_action {"species":["horsea"]}
+horsea.to_nurse: [run] route to VermilionCity_PokemonCenter_1F (7, 4) north
+horsea.heal: heal
+horsea.outside: [run] route to VermilionCity (15, 7) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolution-stones.plan.json
 frlg 01-evolution-stones from CeladonCity (11, 15) south: 4 route, 5 game_action
 to_4f_clerk: [run] route to CeladonCity_DepartmentStore_1F (6, 2) north
