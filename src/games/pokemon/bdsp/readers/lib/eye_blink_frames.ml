@@ -5,7 +5,6 @@ type found = { runs : run list; rolls : float list }
 
 (* About the iris at 1080p: a shut eye changes it most. *)
 let window_side = 12
-let window = (window_side, window_side)
 
 type settings = {
   mad_factor : float;  (** a closed frame's change is this many MADs up *)
@@ -38,11 +37,13 @@ let settings =
     ms_per_s = 1000.;
   }
 
-let peak_change (image : Gray_image.t) map =
-  let w, h = window in
+type spot = { change : float; x : int; y : int }
+
+let spots_of (image : Gray_image.t) map ~side ~count ~apart =
+  let w = side and h = side in
   let sums = Box_sums.make ~width:image.width ~height:image.height map in
-  Box_sums.best sums ~w ~h
-  |> Option.map (fun (s, _, _) -> s /. float_of_int (w * h))
+  Box_sums.best_apart sums ~w ~h ~count ~apart
+  |> List.map (fun (s, x, y) -> { change = s /. float_of_int (w * h); x; y })
 
 (* At most [n] of [0 .. len - 1], evenly spread. *)
 let spread n len =
@@ -74,18 +75,23 @@ let excess ~typical map =
     (fun p v -> Float.max 0. (v -. (settings.typical_factor *. typical.(p))))
     map
 
-let frame_change capture ~typical i =
-  Option.bind (ECM.change_map capture i) (fun m ->
-      peak_change (ECM.frame capture i).image (excess ~typical m))
-  |> Option.value ~default:0.
+let frame_spots capture ~typical ~side ~count ~apart i =
+  match ECM.change_map capture i with
+  | None -> []
+  | Some m ->
+      spots_of (ECM.frame capture i).image (excess ~typical m) ~side ~count
+        ~apart
 
-let changes capture =
+let spots ?(side = window_side) ~count ~apart capture =
   match typical_change capture with
-  | None -> Array.make (ECM.length capture) 0.
+  | None -> Array.make (ECM.length capture) []
   | Some typical ->
-      Array.init (ECM.length capture) (frame_change capture ~typical)
+      Array.init (ECM.length capture)
+        (frame_spots capture ~typical ~side ~count ~apart)
 
-let threshold changes =
+let largest = function s :: _ -> s.change | [] -> 0.
+
+let closed_threshold changes =
   let m = median changes in
   let mad = median (Array.map (fun d -> Float.abs (d -. m)) changes) in
   m +. Float.max (settings.mad_factor *. mad) settings.min_change
@@ -123,14 +129,14 @@ let rolls_of capture runs =
     [] runs
   |> List.rev_map (fun t -> t /. settings.ms_per_s)
 
-let find capture =
-  let changes = changes capture in
-  let limit = threshold changes in
-  let runs =
-    closed_runs (Array.map (fun d -> d > limit) changes)
-    |> List.filter (is_blink capture)
-  in
+let blinks capture closed =
+  let runs = closed_runs closed |> List.filter (is_blink capture) in
   { runs; rolls = rolls_of capture runs }
+
+let find capture =
+  let changes = Array.map largest (spots ~count:1 ~apart:0 capture) in
+  let limit = closed_threshold changes in
+  blinks capture (Array.map (fun d -> d > limit) changes)
 
 let off_grid gap =
   let ticks = gap /. settings.tick_s in

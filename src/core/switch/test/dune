@@ -44,6 +44,7 @@
   test_game_entry
   test_screen_poll
   test_stick_tilt
+  test_picture_box
   test_delete_save_screen
   test_delete_save
   test_code_keyboard
@@ -56,6 +57,7 @@
   test_game_entry
   test_screen_poll
   test_stick_tilt
+  test_picture_box
   test_delete_save_screen
   test_delete_save
   test_code_keyboard

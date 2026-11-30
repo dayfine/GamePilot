@@ -9,7 +9,13 @@
    (player_eye_soul_room.png 18x20 at (965, 752); chamber_eye_soul_room.png
    18x30 at (966, 588) of the 1920x1080 frame), score 0.9 or more on the other
    real frames of that room and dip on the drawn blinks; and frames without
-   blinks, or with blinks off the 1.017 s tick, are refused. *)
+   blinks, or with blinks off the 1.017 s tick, are refused.
+
+   The same cuts in the one large capture box of every room (Eye_blink_sites,
+   at the end): the console capture's real blinks and the chamber's drawn ones
+   pasted over stills of the rooms, with a flicker beside the eye or alone. No
+   capture of the large box has been recorded yet; the next console run's wire
+   log holds one. *)
 
 open OUnit2
 open Matchers
@@ -91,7 +97,7 @@ let shut room (image : Gray_image.t) ~dx ~dy =
 
 (* [n] frames at 30 fps of the room's first crop, swayed, each blink shut for
    four frames from its start. *)
-let frames ?(n = 180) room ~blinks =
+let region_frames ?(n = 180) room ~blinks =
   let source = read_pgm (List.hd room.files) in
   Array.init n (fun i ->
       let dx, dy = sway i in
@@ -103,7 +109,8 @@ let frames ?(n = 180) room ~blinks =
       let closed = List.exists (fun b -> i >= b && i < b + 4) blinks in
       let image = if closed then shut room image ~dx ~dy else image in
       { ECM.t_ms = float_of_int i *. frame_ms; image })
-  |> ECM.of_frames
+
+let frames ?n room ~blinks = ECM.of_frames (region_frames ?n room ~blinks)
 
 (* Three ticks (3.05 s, 92 frames) apart. *)
 let on_tick = [ 45; 137 ]
@@ -259,6 +266,177 @@ let test_console_off_tick _ =
     (Result.map ignore (Cut.cut (ECM.of_frames frames)))
     (is_error_and_holds (contains_substring "not whole"))
 
+(* The one large capture box of every room (Eye_template_capture.capture_box):
+   1920x1080 pixels 864..1055 by 540..820. Its surroundings come from console
+   A's stills of 2026-11-29 (eye_frames/*_surroundings.pgm, made by
+   dev/reader_fixtures/eye_surroundings.py from the frames the crops above were
+   cut from); what moves near the eye is pasted over them at its place. *)
+let box_x = 864
+let box_y = 540
+
+let paste (onto : Gray_image.t) ~x ~y (image : Gray_image.t) =
+  let b = Bytes.of_string onto.pixels in
+  for r = 0 to image.height - 1 do
+    Bytes.blit_string image.pixels (r * image.width) b
+      (((y + r) * onto.width) + x)
+      image.width
+  done;
+  { onto with pixels = Bytes.to_string b }
+
+(* Where the template sits on a frame, its corner in the 1080p frame. *)
+let placed_on (image : Gray_image.t) (c : Cut.cut) =
+  let p =
+    Option.get
+      (Gray_image.best_ncc image ~template:c.template ~x:0 ~y:0
+         ~reach:(max image.width image.height))
+  in
+  (box_x + p.x, box_y + p.y)
+
+let covers (c : Cut.cut) (x, y) (px0, py0, px1, py1) =
+  x <= px0 && y <= py0
+  && x + c.template.width > px1
+  && y + c.template.height > py1
+
+(* The console capture of the pedestal (above) as the large box saw it: its
+   clips pasted at their place, (931, 731), over the room's still, whose gray
+   levels eye_surroundings.py matched to the capture's. The clips are real
+   frames of both eyes blinking; the still around them does not move. The
+   capture's left edge cuts the left eye's outer corner. *)
+let console_at = (931, 731)
+
+(* The pupils in the 1080p frame: the left eye's, and the right one's. *)
+let console_pupils =
+  let cx, cy = console_at in
+  let px0, py0, px1, py1 = console_pupil in
+  [
+    (cx + 4, cy + 30, cx + 8, cy + 35); (cx + px0, cy + py0, cx + px1, cy + py1);
+  ]
+
+let in_the_box ?(also = fun _ image -> image) () =
+  let surroundings = read_pgm "pedestal_surroundings" in
+  let cx, cy = console_at in
+  Array.map
+    (fun (f : ECM.frame) ->
+      {
+        f with
+        image =
+          also f.t_ms
+            (paste surroundings ~x:(cx - box_x) ~y:(cy - box_y) f.image);
+      })
+    (console_frames ())
+
+let check_on_an_eye frames =
+  match Eye_blink_sites.cut (ECM.of_frames frames) with
+  | Error e -> assert_failure ("cut refused: " ^ e)
+  | Ok c ->
+      let at = placed_on frames.(0).image c in
+      assert_that
+        (List.exists (covers c at) console_pupils)
+        (equal_to ~msg:"the cut covers a pupil" true);
+      assert_that c.open_score (ge (module Float_ord) Cut.min_open_score);
+      assert_that c.closed_score (lt (module Float_ord) 0.7);
+      assert_that c.rolls
+        (elements_are
+           (List.map (float_equal ~epsilon:roll_tolerance_s) console_rolls))
+
+let test_console_in_the_box _ = check_on_an_eye (in_the_box ())
+
+(* Something else in the box blinks too, off the tick: a 12-pixel square on
+   the slate above the player lights up for a tenth of a second every 0.7 s.
+   It is a site of its own, refused; the eye's site is cut. *)
+let flicker_ms = 700.
+let flicker_on_ms = 100.
+let flicker_side = 12
+let flicker_at = (90, 40)
+
+let flicker t_ms (image : Gray_image.t) =
+  if Float.rem t_ms flicker_ms >= flicker_on_ms then image
+  else
+    let x, y = flicker_at in
+    paste image ~x ~y
+      {
+        Gray_image.width = flicker_side;
+        height = flicker_side;
+        pixels = String.make (flicker_side * flicker_side) '\240';
+      }
+
+let test_console_with_flicker _ =
+  let frames = in_the_box ~also:flicker () in
+  let sites = Eye_blink_sites.find (ECM.of_frames frames) in
+  let fx, fy = flicker_at in
+  assert_that
+    (List.exists
+       (fun (s : Eye_blink_sites.site) ->
+         s.x <= fx && s.y <= fy
+         && s.x + s.w >= fx + flicker_side
+         && s.y + s.h >= fy + flicker_side)
+       sites)
+    (equal_to ~msg:"the flicker is a site" true);
+  check_on_an_eye frames
+
+(* The flicker alone, the eyes still: refused, the flicker named off the
+   tick. *)
+let test_flicker_alone _ =
+  let surroundings = read_pgm "pedestal_surroundings" in
+  let frames =
+    Array.map
+      (fun (f : ECM.frame) -> { f with image = flicker f.t_ms surroundings })
+      (console_frames ())
+  in
+  assert_that
+    (Result.map ignore (Eye_blink_sites.cut (ECM.of_frames frames)))
+    (is_error_and_holds (contains_substring "not whole"))
+
+(* The Soul room's chamber as the large box sees it: four stills of the room
+   (moving cloud shadows on the grass) faded one into the next, the swayed
+   crop of the player's face with its drawn blinks pasted at its place. Only
+   the right eye is drawn shut, so the cut must land on it. *)
+let chamber_stills = [ "c01"; "c10"; "c20"; "c30" ]
+
+let blend (a : Gray_image.t) (b : Gray_image.t) w =
+  {
+    a with
+    pixels =
+      String.init (String.length a.pixels) (fun p ->
+          let v k (i : Gray_image.t) = float_of_int (Char.code i.pixels.[k]) in
+          Char.chr
+            (int_of_float (Float.round (((1. -. w) *. v p a) +. (w *. v p b)))));
+  }
+
+let chamber_in_the_box () =
+  let stills =
+    Array.of_list
+      (List.map
+         (fun s -> read_pgm ("chamber_surroundings_" ^ s))
+         chamber_stills)
+  in
+  let region = region_frames chamber ~blinks:on_tick in
+  let n = Array.length region in
+  let fades = Array.length stills - 1 in
+  let ox, oy = chamber.origin in
+  Array.mapi
+    (fun i (f : ECM.frame) ->
+      let pos = float_of_int (i * fades) /. float_of_int n in
+      let k = int_of_float pos in
+      let still = blend stills.(k) stills.(k + 1) (pos -. float_of_int k) in
+      {
+        f with
+        image = paste still ~x:(ox + pad - box_x) ~y:(oy + pad - box_y) f.image;
+      })
+    region
+
+let test_chamber_in_the_box _ =
+  let frames = chamber_in_the_box () in
+  match Eye_blink_sites.cut (ECM.of_frames frames) with
+  | Error e -> assert_failure ("cut refused: " ^ e)
+  | Ok c ->
+      let at = placed_on frames.(0).image c in
+      assert_that
+        (covers c at chamber.pupil)
+        (equal_to ~msg:"the cut covers the right pupil" true);
+      assert_that c.open_score (ge (module Float_ord) Cut.min_open_score);
+      assert_that c.closed_score (lt (module Float_ord) 0.8)
+
 let () =
   run_test_tt_main
     ("eye_template_cut"
@@ -271,4 +449,9 @@ let () =
            "console capture: blinks" >:: test_console_blinks;
            "console capture: cut" >:: test_console_cut;
            "console capture: off the tick" >:: test_console_off_tick;
+           "console capture in the large box" >:: test_console_in_the_box;
+           "console capture in the large box, a flicker beside"
+           >:: test_console_with_flicker;
+           "a flicker alone in the large box" >:: test_flicker_alone;
+           "chamber (Soul room) in the large box" >:: test_chamber_in_the_box;
          ])

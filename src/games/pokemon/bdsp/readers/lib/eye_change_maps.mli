@@ -41,3 +41,8 @@ val change_map : t -> int -> float array option
 (** Frame [i]'s change, one value (0..255) per pixel row by row; [None] when no
     frame lies 0.2 to 0.4 s before it or none after it (the capture's first and,
     for now, last 0.2 s). *)
+
+val settle : t -> unit
+(** Works out the maps whose frames are all in that were not yet: called as
+    frames come, it spreads the work over the capture instead of leaving it to
+    the first look at the maps. *)

@@ -1,0 +1,136 @@
+(* The watch-page counters of Trigger_wait across a final 1PK re-anchor: a fake
+   clock (500 ms per wait) and a fake wall clock stand in for the daemon, the
+   first plan is far enough to be re-anchored, and every on_phase update is
+   recorded as (phase, [(label, remaining_ms)]). *)
+
+module SRT = Bdsp_blink_rng.Static_rng_trigger
+module X = Bdsp_rng.Xorshift128
+
+let fail msg =
+  prerr_endline ("FAIL: " ^ msg);
+  exit 1
+
+let check label ok = if not ok then fail label
+let wall_ms = 1_800_000_000_000
+
+let anchor : Bdsp_blink_rng.In_chamber_reidentifier.anchor =
+  {
+    base_state =
+      { s0 = 0xe542bd86; s1 = 0x6ba2844b; s2 = 0x71f1cfa2; s3 = 0x9185f7bb }
+      [@ocamlformat "disable"];
+    anchor_time_ms = 50_000.0;
+    advances_to_first_blink = 575;
+    advances_to_last_blink = 650;
+    next_pokemon_blink_min_seconds = 0.0;
+    next_pokemon_blink_max_seconds = 0.42;
+    fitted_tick_seconds = 1.015;
+    gaps = [];
+  }
+
+let tcfg =
+  SRT.default_config
+    ~target:(Option.get (Bdsp_rng.Static_targets.find "dialga"))
+    ~accept:(fun p -> p.shiny <> Bdsp_rng.Static_encounter.Not_shiny)
+
+let done_at t_ms : Wire.batch_done = { batch_id = "b"; seq = 0; t_ms }
+
+(* Runs [f] on a clock that starts at [t0] and moves 500 ms per await. *)
+let with_clock ~t0 f =
+  let t = ref t0 in
+  Effect.Deep.match_with f ()
+    {
+      retc = Fun.id;
+      exnc = raise;
+      effc =
+        (fun (type a) (eff : a Effect.t) ->
+          let reply (v : a) =
+            Some
+              (fun (k : (a, _) Effect.Deep.continuation) ->
+                Effect.Deep.continue k v)
+          in
+          match eff with
+          | Effects.Now -> reply (Float.add !t 0.)
+          | Effects.Await (pred, timeout_ms) ->
+              t := !t +. float_of_int timeout_ms;
+              let frame : Wire.frame = { seq = 0; t_ms = !t; probes = [] } in
+              reply
+                (if pred frame then Effects.Holds frame else Effects.Timeout)
+          | Effects.Subscribe specs ->
+              reply (List.map (fun (p : Wire.probe_spec) -> p.id) specs)
+          | Effects.Unsubscribe ids -> reply ids
+          | Effects.Renew_lease _ -> reply ()
+          | Effects.Show_log _ -> reply ()
+          | Effects.Submit _ -> reply (done_at !t)
+          | Effects.Submit_at _ -> reply (done_at !t)
+          | _ -> None);
+    }
+
+module TW = Bdsp_static_rng.Trigger_wait
+module WF = Bdsp_static_rng.Static_rng_workflow
+
+(* What a counter update shows: the phase and each countdown's label and
+   remaining milliseconds (the wall clock is fixed, so until_ms must agree). *)
+type update = string * (string * int) list
+
+let record updates ~phase ?target:_ ?(countdowns = []) () =
+  List.iter
+    (fun (c : WF.countdown) ->
+      if c.until_ms <> wall_ms + c.remaining_ms then fail "until_ms off")
+    countdowns;
+  updates :=
+    ( phase,
+      List.map (fun (c : WF.countdown) -> (c.label, c.remaining_ms)) countdowns
+    )
+    :: !updates
+
+let reanchor_lead_ms = 120_000.
+
+let () =
+  let p0 = match SRT.plan tcfg anchor with Ok p -> p | Error e -> fail e in
+  let reanchor_stop = p0.open_t_ms -. reanchor_lead_ms in
+  let start = anchor.anchor_time_ms in
+  (* The wait ends on the first 500 ms tick at or after the re-anchor start. *)
+  let reanchor_now =
+    start +. (Float.ceil ((reanchor_stop -. start) /. 500.) *. 500.)
+  in
+  let updates : update list ref = ref [] in
+  let anchor2 =
+    { anchor with anchor_time_ms = anchor.anchor_time_ms +. 7_000. }
+  in
+  let p2 = match SRT.plan tcfg anchor2 with Ok p -> p | Error e -> fail e in
+  let result =
+    with_clock ~t0:start (fun () ->
+        TW.run
+          ~picture:{ x = 0.; y = 0.; w = 1.; h = 1. }
+          ~log:(fun _ -> ())
+          ~wall_now_ms:(fun () -> wall_ms)
+          ~on_phase:(record updates)
+          ~prepare_for_trigger:(fun () -> ())
+          ~reidentify_with_bounds:(fun ~search_min:_ ~search_max:_ ->
+            Ok anchor2)
+          tcfg anchor)
+  in
+  (match result with Ok _ -> () | Error e -> fail e);
+  let ms f = int_of_float f in
+  let waiting = Printf.sprintf "Waiting (adv=%d)" p0.hit.advances in
+  let expected_first =
+    ( waiting,
+      [
+        ("Re-anchor in", ms (reanchor_stop -. start));
+        ("Encounter (est.)", ms (p0.open_t_ms -. start));
+      ] )
+  in
+  let updates = List.rev !updates in
+  match updates with
+  | first :: (reanchor, [ ("Encounter (est.)", est) ]) :: final :: _ ->
+      check "waiting shows re-anchor and estimated encounter"
+        (first = expected_first);
+      check "re-anchor keeps the estimate, from the first plan"
+        (reanchor = "Final 1PK re-anchor"
+        && est = ms (p0.open_t_ms -. reanchor_now));
+      let phase, countdowns = final in
+      check "final plan counts down to its own trigger"
+        (phase = Printf.sprintf "Waiting (adv=%d)" p2.hit.advances
+        && List.map fst countdowns = [ "Encounter" ]
+        && List.map snd countdowns = [ ms (p2.open_t_ms -. reanchor_now) ])
+  | _ -> fail "expected waiting, re-anchor, final waiting updates"

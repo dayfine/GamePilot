@@ -29,6 +29,9 @@ val settled_rows : unit -> string list
 (** The open moves page's known moves once its rows settled (see {!read_known}).
     Fails as [no_summary]. *)
 
+val settled_known : unit -> string list option
+(** As {!settled_rows}, but [None] when the rows did not settle. *)
+
 val read_known : log:(string -> unit) -> slot:int -> string list
 
 val reread_ms : int
