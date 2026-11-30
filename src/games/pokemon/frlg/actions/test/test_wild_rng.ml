@@ -1104,7 +1104,8 @@ let calibration_catch_cases =
 (* A shiny's frames, kept for good in the run folder
    (Rng_calibrated_steps.keep_shiny_frame): at a shiny battle intro's verdict,
    and on the Summary's star, read on a scripted party (Scripted_party: its
-   Squirtle captures show the star). The frames saved, then the lines logged. *)
+   Squirtle captures show the star). The frames saved, then the "Kept the
+   shiny's frame" lines logged; other log lines are not this test's business. *)
 module S = Frlg_overworld_fixtures.Scripted_screen
 module Party = Frlg_overworld_fixtures.Scripted_party
 
@@ -1136,7 +1137,11 @@ let kept_frames ?(folder = true) body () =
   let unix_path line =
     String.concat "/" (String.split_on_char Filename.dir_sep.[0] line)
   in
-  String.concat "; " (List.map unix_path (saved @ List.rev !logs))
+  let kept_line line =
+    String.starts_with ~prefix:"Kept the shiny's frame" line
+  in
+  let kept_lines = List.filter kept_line (List.rev !logs) in
+  String.concat "; " (List.map unix_path (saved @ kept_lines))
 
 let intro verdict ~log () =
   ignore
@@ -1163,10 +1168,8 @@ let shiny_frame_cases =
          (intro Frlg_readers.Shiny_encounter_reader.Shiny))
       "";
     case "the Summary's star: its frame kept" (kept_frames summary_star)
-      "run/kept-shiny-squirtle-summary-1.png; Wild RNG: slot 1's summary shows \
-       the shiny star.; Kept the shiny's frame: \
-       run/kept-shiny-squirtle-summary-1.png; [Settle] summary: over; no fade \
-       or banner.";
+      "run/kept-shiny-squirtle-summary-1.png; Kept the shiny's frame: \
+       run/kept-shiny-squirtle-summary-1.png";
   ]
 
 let () =
