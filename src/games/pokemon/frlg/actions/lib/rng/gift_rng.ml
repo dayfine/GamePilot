@@ -28,7 +28,7 @@ type game_steps = {
 type end_ = Shiny | Not_shiny | Claim_failed | Party_full
 type outcome = { end_ : end_; attempts : int }
 
-(* Port of collect_gamecorner_after_delay in PokemonFRLG_BlindNavigation.cpp:
+(* The fork's Game Corner collection (PokemonFRLG_BlindNavigation.cpp):
    2 dialog presses (200/1300 ms), padded 5-slot navigation (100/300 ms per
    Down, 400 ms wait for remaining slots), select + wait, confirm (200/2800 ms),
    and 2000 ms B mash to decline the nickname. *)
@@ -47,12 +47,8 @@ let nickname_mash_ms = 2000
    the claim's A: that A lands on the same frame. *)
 let recap_lead_ms = 5000
 
-(* The lead leaves this much of the wait between selecting the prize and the
-   claim's A: "So, you want the DRATINI?" prints and its YES/NO shows in about
-   a second. Taking the whole of a short wait put the claim's A 200 ms after
-   the select, on the printing text, where it was lost; the nickname's B then
-   answered NO (console B, 22-switch-dratini, 2026-11-30, run 4). *)
-let confirm_gap_ms = 2000
+(* The lead leaves the claim its least wait ({!T.gift_min_wait_ms}). *)
+let confirm_gap_ms = T.gift_min_wait_ms
 let ( let* ) = Result.bind
 let ( let+ ) = J.( let+ )
 

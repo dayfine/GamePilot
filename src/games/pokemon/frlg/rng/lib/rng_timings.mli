@@ -72,6 +72,12 @@ val recap_base_delay_ms : int
 val sweet_scent_fixed_duration_ms : int
 (** 7400: the Sweet Scent presses' own share of the in-game wait, in ms. *)
 
+val gift_min_wait_ms : int
+(** 2000: the least in-game wait a gift target leaves after its fixed presses,
+    the time between selecting the prize and the claim's A for the YES/NO to
+    show. The C++ asks only 300 ms (its press gap); a claim's A that soon was
+    lost on the console. *)
+
 val gift_fixed_duration_ms : int
 (** 8200: the Game Corner prize-claim presses' own share of the in-game wait, in
     ms ([GAMECORNER_FIXED_DURATION] in [PokemonFRLG_BlindNavigation.cpp]). *)
@@ -160,7 +166,8 @@ val gift :
   (t, string) result
 (** The waits for a Method 1 gift target (such as a Celadon Game Corner prize):
     same title-screen and continue-screen timing as {!sweet_scent}, without the
-    Sweet Scent advance offset and checked against {!gift_fixed_duration_ms}. *)
+    Sweet Scent advance offset and checked against {!gift_fixed_duration_ms}
+    plus {!gift_min_wait_ms}. *)
 
 val static :
   frame_model ->
