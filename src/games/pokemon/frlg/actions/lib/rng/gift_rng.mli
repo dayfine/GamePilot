@@ -79,10 +79,10 @@ val target : plan -> (Frlg_rng.Gift_target.t, string) result
 val blind_presses : prize_row:int -> Frlg_rng.Rng_timings.t -> Wire.command list
 (** From the reset: {!Wild_rng_steps.title_presses}, up to 5 s for the save's
     recap to end (taken from the wait before the claim, so the claim's frame
-    does not move), then talking to the prize clerk, opening the prize list,
-    scrolling [prize_row] rows down, selecting the prize, waiting the remaining
-    in-game delay, and pressing A on YES to claim the gift at the target
-    advance. *)
+    does not move, but never from its last 2 s, which the YES/NO needs to show),
+    then talking to the prize clerk, opening the prize list, scrolling
+    [prize_row] rows down, selecting the prize, waiting the remaining in-game
+    delay, and pressing A on YES to claim the gift at the target advance. *)
 
 val live_game_steps :
   log:(string -> unit) ->
