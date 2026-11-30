@@ -1,9 +1,9 @@
 (** A gift hunt's Switch calibration across attempts: the offsets the next
     attempt uses, moved after each miss by {!Frlg_rng.Rolling_calibrator}, the
-    calibrator wild RNG uses. It is the port of the fork's [get_calibrations]
-    (Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp), which the fork's
-    gift program (PokemonFRLG_GiftRng.cpp) calls after each miss: the mean over
-    the last 10 misses, with that calibrator's documented differences. *)
+    calibrator wild RNG uses: the mean over the last 10 misses, as the fork's
+    gift program (Programs/RngManipulation/PokemonFRLG_GiftRng.cpp) calibrates
+    after each miss with PokemonFRLG_RngCalibration.cpp, with that calibrator's
+    documented differences. *)
 
 type t
 (** The rolling window and the offsets the next attempt uses. *)

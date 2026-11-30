@@ -352,14 +352,16 @@ let test_rolling_mean ~plan ~goal obs =
   in
   let once = record start in
   let twice = record once in
-  let offsets c =
-    Printf.sprintf "boot %d, in-game %d"
-      (Gift_calibration.boot_offset_ms c)
+  let check name ~boot ~ingame c =
+    check_eq ~show:string_of_int
+      (name ^ ": boot_offset_ms")
+      boot
+      (Gift_calibration.boot_offset_ms c);
+    check_eq ~show:string_of_int (name ^ ": ingame_offset") ingame
       (Gift_calibration.ingame_offset c)
   in
-  check_eq ~show:Fun.id "one miss" "boot -17, in-game -25" (offsets once);
-  check_eq ~show:Fun.id "the same miss again: the mean" "boot -25, in-game -38"
-    (offsets twice)
+  check "one miss" ~boot:(-17) ~ingame:(-25) once;
+  check "the same miss again: the mean" ~boot:(-25) ~ingame:(-38) twice
 
 let test_miss_calibration () =
   let fallback : Wild_rng_plan.trainer_ids =
@@ -430,43 +432,22 @@ let test_miss_calibration () =
           press_sequence = Gift;
           saved_csf_offset = None;
         }
-      (Damped { previous_seed_delta = None })
+      (Rng_miss_calibration.rolling
+         ~calibrator:Frlg_rng.Rolling_calibrator.empty ~used_boot_offset_ms:0
+         ~used_ingame_offset:0 ~used_csf_offset:0.0)
       obs
   in
-  let expected_delay_delta = delays.(miss_idx) - target.table_delay_ms in
-  check_eq
-    ~show:
-      (Option.fold ~none:"None" ~some:(fun (d : Rng_miss_calibration.delta) ->
-           Printf.sprintf "(%d,%d,%d)" d.boot_delta_ms d.ingame_delta
-             d.seed_delta_frames))
-    "calibration delta"
-    (Some
-       {
-         Rng_miss_calibration.boot_delta_ms = -expected_delay_delta;
-         ingame_delta = -25;
-         seed_delta_frames = 1;
-       })
-    delta;
-  (* Oscillating -1 -> +1 miss halves boot_delta_ms when prev_seed_delta = -1. *)
-  let damped_delta =
-    Rng_miss_calibration.report_and_calibrate ~log:ignore ~label:"Gift RNG"
-      ~species:plan.species ~encounter:Method1 ~target:goal
-      (Damped { previous_seed_delta = Some (-1) })
-      obs
+  (* One seed row late: the rolling calibrator moves the boot offset one frame
+     back. *)
+  let expected_delay_delta =
+    Float.to_int
+      (Float.round Frlg_rng.Rolling_calibrator.default_frame_duration_ms)
   in
-  check_eq
-    ~show:
-      (Option.fold ~none:"None" ~some:(fun (d : Rng_miss_calibration.delta) ->
-           Printf.sprintf "(%d,%d,%d)" d.boot_delta_ms d.ingame_delta
-             d.seed_delta_frames))
-    "damped calibration delta"
-    (Some
-       {
-         Rng_miss_calibration.boot_delta_ms = -(expected_delay_delta / 2);
-         ingame_delta = -25;
-         seed_delta_frames = 1;
-       })
-    damped_delta;
+  let _, est = Option.get delta in
+  check_eq ~show:string_of_int "calibrated boot_offset_ms"
+    (-expected_delay_delta) est.boot_offset_ms;
+  check_eq ~show:string_of_int "calibrated ingame_offset" (-25)
+    est.ingame_offset;
   let persisted =
     Option.get
       (Result.get_ok
