@@ -82,6 +82,21 @@ let forced_switch_frame ~t_ms : Effects.measurements =
       ];
   }
 
+(* The X-button ball carousel, on the Luxury Ball or on another ball. *)
+let carousel_frame ~t_ms ~luxury : Effects.measurements =
+  let strip id = (id, Wire.Color_count { fraction = 1.0; mean = None }) in
+  let score = if luxury then 0.0005 else 0.04 in
+  {
+    Wire.seq = 9;
+    t_ms;
+    probes =
+      [
+        strip "bdsp_ball_name_box";
+        strip "bdsp_ball_count_box";
+        ("bdsp_ball_icon_luxury", Wire.Template_match { score; x = 0.; y = 0. });
+      ];
+  }
+
 (* With [timed], a frame past a wait's deadline stays queued for the next
    wait, and the wait times out first; without, a wait takes frames until one
    holds, whatever their times. *)
@@ -106,6 +121,7 @@ let run_scripted ?(on_press = fun _ _ -> ()) ?(timed = false) frames f =
             let ids = List.map (fun (s : Wire.probe_spec) -> s.id) specs in
             Effect.Deep.continue k ids)
     | Effects.Unsubscribe ids -> Some (fun k -> Effect.Deep.continue k ids)
+    | Effects.Upload_template _ -> Some (fun k -> Effect.Deep.continue k "icon")
     | Effects.Now -> Some (fun k -> Effect.Deep.continue k !now)
     | Effects.Submit cmds ->
         Some
@@ -149,6 +165,7 @@ let test_cfg : Battle_catch_steps.config =
         heal_row = 0;
         medicines = Medicine_pocket_rows.empty;
         medicine_icons = [];
+        ball_icons = [ ("Luxury Ball", "png") ];
       };
     timing =
       {
@@ -271,6 +288,8 @@ let test_scripted_kyogre_catch () =
         battle_cursor_frame ~t_ms:550. ~row:1;
         (* Turn 5: Milotic (3) throws Luxury Ball. *)
         menu_frame ~t_ms:600. ~foe_filled:1 ~player_filled:10 ~asleep:true;
+        carousel_frame ~t_ms:650. ~luxury:true;
+        carousel_frame ~t_ms:660. ~luxury:true;
         (* Battle fades to black and clears -> Caught! *)
         black_frame ~t_ms:700.;
         clear_frame ~t_ms:1000.;
@@ -354,6 +373,11 @@ let test_forced_switch_accepts_prompt_before_party_select () =
     [
       forced_switch_frame ~t_ms:100.;
       menu_frame ~t_ms:200. ~foe_filled:1 ~player_filled:10 ~asleep:true;
+      (* Another ball, then the Luxury Ball two Rights on. *)
+      carousel_frame ~t_ms:250. ~luxury:false;
+      carousel_frame ~t_ms:260. ~luxury:false;
+      carousel_frame ~t_ms:270. ~luxury:true;
+      carousel_frame ~t_ms:280. ~luxury:true;
       black_frame ~t_ms:300.;
       clear_frame ~t_ms:600.;
       clear_frame ~t_ms:900.;
@@ -474,8 +498,32 @@ let test_reads_either_pill () =
     (read_foe_status (235., 235., 235.))
     (Some Catch_state.Healthy)
 
+let throw ball () =
+  let steps = Battle_catch_steps.make test_cfg in
+  steps.execute (Catch_state.Throw_ball ball)
+
+(* The carousel never shows: X, and nothing thrown. *)
+let test_throw_pauses_without_carousel () =
+  let result, presses = run_scripted [] (throw "Luxury Ball") in
+  assert_eq "no carousel: paused" result
+    (Error
+       "BDSP: the ball carousel did not show while looking for Luxury Ball; \
+        nothing thrown");
+  assert_eq "X only" presses [ Wire.X ]
+
+(* No Master Ball template: nothing pressed, nothing thrown. *)
+let test_master_ball_refused () =
+  let result, presses = run_scripted [] (throw "Master Ball") in
+  assert_eq "Master Ball: paused" result
+    (Error
+       "BDSP: no icon template for Master Ball, so the ball carousel cannot be \
+        checked for it; nothing thrown");
+  assert_eq "nothing pressed" presses []
+
 let () =
   test_reads_either_pill ();
+  test_throw_pauses_without_carousel ();
+  test_master_ball_refused ();
   test_move_opens_fight_when_pokemon_is_highlighted ();
   test_scripted_kyogre_catch ();
   test_zero_pp_backs_out ();

@@ -15,6 +15,7 @@ type bag_layout = {
   heal_row : int;
   medicines : Medicine_pocket_rows.t;
   medicine_icons : (string * string) list;
+  ball_icons : (string * string) list;
 }
 
 type timing = {
@@ -184,12 +185,12 @@ let use_move ~log cfg tr move_slot =
 let throw_ball ~log cfg tr ~fallback_ball_steps name =
   let t = cfg.timing in
   log ("BDSP: X-shortcut -> throw " ^ name);
-  tap t Wire.X;
-  P.wait t.menu_settle_ms;
-  (match tr.last_ball with
-  | None -> move_pockets t cfg.bag.ball_row
-  | Some prev when prev <> name -> move_pockets t fallback_ball_steps
-  | Some _ -> ());
+  let* () =
+    Ball_cursor.turn_to ~picture:cfg.picture ~log ~icons:cfg.bag.ball_icons
+      ~tap:(tap t) ~settle_ms:t.menu_settle_ms ~nav:(nav_repeat t)
+      ~last_ball:tr.last_ball ~first:cfg.bag.ball_row
+      ~switch:fallback_ball_steps name
+  in
   tap t Wire.A;
   tr.last_ball <- Some name;
   tr.balls_thrown <- tr.balls_thrown + 1;

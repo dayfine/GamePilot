@@ -47,8 +47,9 @@ let run_checked ~picture (cfg : Opts.t) =
   CR.run ~log:Effects.show_log ~fainted:cfg.start.fainted steps cfg.policy
   |> format_outcome cfg.target
 
-let run ~picture ~medicine_icons ?(options = Run_options.none) () =
+let run ~picture ~medicine_icons ~ball_icons ?(options = Run_options.none) () =
   match Opts.of_run_options options with
   | Error e -> (false, "bdsp.battle_catch: invalid options: " ^ e)
   | Ok cfg ->
-      run_checked ~picture { cfg with bag = { cfg.bag with medicine_icons } }
+      run_checked ~picture
+        { cfg with bag = { cfg.bag with medicine_icons; ball_icons } }

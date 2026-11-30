@@ -1,7 +1,7 @@
 open Fake_battle
 
 let luxury = Throw "Luxury Ball"
-let timer = Throw "Timer Ball"
+let dusk = Throw "Dusk Ball"
 
 (* Console A run 2026-11-27-01-battle-catch-testing-4 used slot 1
    for sleep, setup, False Swipe, and recovery. Groudon can use Rest
@@ -79,10 +79,10 @@ let coverage_turns =
     (Change 3, []);
     (luxury, [ Player_hp 4 ]);
     (Move (3, 4), [ Player_hp 10 ]);
-    (timer, []);
-    (timer, []);
-    (timer, []);
-    (timer, [ Caught ]);
+    (dusk, []);
+    (dusk, []);
+    (dusk, []);
+    (dusk, [ Caught ]);
   ]
 
 (* Venusaur (1) with Stun Spore as move 3 and False Swipe as move 2, walling
@@ -299,7 +299,7 @@ let zero_pp_turns =
 let options ~target pairs =
   let declare (key, _) : Run_options.declared =
     let value =
-      if List.mem key [ "target"; "fallback_ball"; "battle_rows" ] then
+      if List.mem key [ "target"; "ball"; "fallback_ball"; "battle_rows" ] then
         Run_options.Text
       else Run_options.Int_range (-20, 99)
     in
@@ -312,7 +312,8 @@ let run state options =
   let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
   play state
     (Bdsp_battle_catch.Battle_catch.run ~picture
-       ~medicine_icons:Fake_bag.icon_pngs ~options)
+       ~medicine_icons:Fake_bag.icon_pngs ~ball_icons:Fake_carousel.icon_pngs
+       ~options)
 
 let check_catch ?lead ?rows ?foe_hp ?paralyzed ?no_pp ?(hud_slide_ms = 0.)
     ?(ends = Overworld) ~target ~row ~turns ~expected pairs =
@@ -355,7 +356,9 @@ let () =
       ("chipper_slot", "2");
       ("false_swipe_slot", "5");
       ("wall_heal_move", "4");
-      ("fallback_ball", "timer");
+      (* Two Lefts from the Luxury Ball reach the Nest Ball: the carousel is
+         read on three more to the Dusk Ball. *)
+      ("fallback_ball", "dusk");
       ("fallback_ball_steps", "-2");
       ("fallback_turn", "20");
     ];
@@ -435,6 +438,42 @@ let () =
            the foe after 2 tries in a row; turns=2 balls=0)"
   then failwith result;
   if state.turns <> [] then failwith "paused before both Thunder Waves";
+  (* ball=master: no Master Ball template, so the throw pauses before X. *)
+  let state =
+    open_battle ~rows:[ 2; 1; 3; 4; 5; 6 ] ~foe_hp:1 ~paralyzed:true ~row:0 []
+  in
+  let caught, result =
+    run state
+      (options ~target:"latios" (("ball", "master") :: venusaur_out_options))
+  in
+  if
+    caught
+    || result
+       <> "bdsp.battle_catch: failed on latios (BDSP: no icon template for \
+           Master Ball, so the ball carousel cannot be checked for it; nothing \
+           thrown; turns=0)"
+  then failwith result;
+  if state.screen <> Battle 0 then failwith "X pressed for a Master Ball";
+  (* A Bag without the Luxury Ball: a lap of the carousel, nothing thrown. *)
+  let carousel =
+    Fake_carousel.make
+      (List.filter (( <> ) "Luxury Ball") Fake_carousel.console_a)
+  in
+  let state =
+    open_battle ~rows:[ 2; 1; 3; 4; 5; 6 ] ~foe_hp:1 ~paralyzed:true ~carousel
+      ~row:0 []
+  in
+  let caught, result =
+    run state (options ~target:"latios" venusaur_out_options)
+  in
+  if
+    caught
+    || result
+       <> "bdsp.battle_catch: failed on latios (BDSP: no Luxury Ball in the \
+           ball carousel after a full lap (9 presses); nothing thrown; \
+           turns=0)"
+  then failwith result;
+  if state.screen <> Balls then failwith "the carousel was left";
   let state = open_battle ~row:(-1) [] in
   let caught, result = run state (options ~target:"groudon" []) in
   if

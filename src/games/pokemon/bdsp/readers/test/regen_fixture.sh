@@ -31,6 +31,11 @@
 # Synthesis at 0/5, and 640x360 run frames scaled to 1920x1080 (bicubic) with
 # it at 2/5 and 1/5, the list fading in, the action menu, a white sky behind
 # the cells and a move's flash.
+# Likewise fixtures/balls.probes.jsonl and balls.shifted.probes.jsonl from
+# images/balls/: the X-button ball carousel's two strips and icon window only
+# (write_probe_spec.exe --balls, the icon templates copied from assets/ beside
+# the spec), on console A's 1920x1080 captures of 2026-11-30 (a Latios battle):
+# the carousel on each of the Bag's ten balls.
 # shift_frame.py needs Pillow ($SHIFT_PYTHON, default python3; e.g.
 # "uv run --with pillow python3").
 #
@@ -80,3 +85,12 @@ moves=$work/moves-spec/spec.json
 (cd "$HERE/images/moves" && $SHIFT_PYTHON "$SHIFT_FRAME" "$work/moves-shifted" ./*.png)
 (cd "$work/moves-shifted" && "$PROBE_IMAGES" --spec "$moves" --viewport native ./*/*.png) \
     >"$HERE/fixtures/moves.shifted.probes.jsonl"
+mkdir "$work/balls-spec"
+balls=$work/balls-spec/spec.json
+(cd "$SRC" && dune exec games/pokemon/bdsp/readers/test/write_probe_spec.exe -- --balls) >"$balls"
+cp "$SRC/games/pokemon/bdsp/assets/"ball-icon-*.png "$work/balls-spec/"
+(cd "$HERE/images/balls" && "$PROBE_IMAGES" --spec "$balls" --viewport native ./*.png) \
+    >"$HERE/fixtures/balls.probes.jsonl"
+(cd "$HERE/images/balls" && $SHIFT_PYTHON "$SHIFT_FRAME" "$work/balls-shifted" ./*.png)
+(cd "$work/balls-shifted" && "$PROBE_IMAGES" --spec "$balls" --viewport native ./*/*.png) \
+    >"$HERE/fixtures/balls.shifted.probes.jsonl"

@@ -4,7 +4,9 @@
    the whole frame. With [--medicine], the in-battle Medicine list's probes
    instead ({!Bdsp_readers.Medicine_list}), each icon template named by its
    file in assets/, which the script copies beside the spec. With [--moves],
-   the battle move list's probes ({!Bdsp_readers.Battle_move_list}). *)
+   the battle move list's probes ({!Bdsp_readers.Battle_move_list}). With
+   [--balls], the X-button ball carousel's ({!Bdsp_readers.Ball_carousel}),
+   each icon template named by its file in assets/ as for [--medicine]. *)
 
 open Bdsp_readers
 
@@ -18,8 +20,15 @@ let medicine_icons =
         (Medicine_list.icon_asset name))
     [ "Full Restore"; "Max Potion" ]
 
+let ball_icons =
+  List.map
+    (fun (name, path) -> (name, Filename.basename path))
+    Ball_carousel.icon_assets
+
 let probes () =
-  if Array.mem "--medicine" Sys.argv then
+  if Array.mem "--balls" Sys.argv then
+    Ball_carousel.probes ~picture:native ~icons:ball_icons
+  else if Array.mem "--medicine" Sys.argv then
     Medicine_list.probes ~picture:native ~icons:medicine_icons
   else if Array.mem "--moves" Sys.argv then
     Battle_move_list.probes ~picture:native

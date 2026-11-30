@@ -7,7 +7,8 @@
     {!Bdsp_readers.Battle_detector}, {!Bdsp_readers.Dialog_detector},
     {!Bdsp_readers.Battle_exp_panel} (the party's EXP gains after the caught
     text: a catch once a ball was thrown), {!Bdsp_readers.Battle_move_list} (the
-    chosen move's PP on the move list) and {!Switch.Black_screen}.
+    chosen move's PP on the move list), {!Ball_cursor} (the X-button ball
+    carousel read onto the ball before each throw) and {!Switch.Black_screen}.
 
     A move whose PP reads 0, or whose A leaves the move list up for 2 s, is
     backed out of with B and reported as
@@ -24,7 +25,10 @@ type bag_layout = {
   ball_pocket_steps : int;
       (** Horizontal pocket taps from the initial Bag pocket to the Poké Balls
           pocket (positive = Right, negative = Left). *)
-  ball_row : int;  (** 0-based row of the target Poké Ball in its pocket. *)
+  ball_row : int;
+      (** Presses in the X-button ball carousel (negative Left) to try first for
+          the first ball thrown; the carousel is then read until it shows that
+          ball ({!Ball_cursor}). *)
   heal_pocket_steps : int;
       (** Horizontal pocket taps from the initial Bag pocket to the Medicine
           pocket (positive = Right, negative = Left). *)
@@ -43,6 +47,11 @@ type bag_layout = {
       (** Each named medicine's icon template, the PNG's bytes
           ({!Bdsp_readers.Medicine_list.icon_asset}); a medicine without one is
           never used (the catch pauses). *)
+  ball_icons : (string * string) list;
+      (** Each ball's icon template, the PNG's bytes
+          ({!Bdsp_readers.Ball_carousel.icon_asset}). A ball is thrown only once
+          the carousel reads as it, so a ball without one is never thrown (the
+          catch pauses, nothing thrown). *)
 }
 (** Bag navigation offsets for throwing balls and healing in battle. *)
 

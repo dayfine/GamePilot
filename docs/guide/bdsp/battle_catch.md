@@ -49,6 +49,16 @@ Runs on: the Switch.
 - The rows only say which way to look first: the Bag remembers its cursor between heals, so the
   catcher finds each medicine by its icon on the list and checks the highlighted row before each
   A. A medicine it cannot find, or a cursor that is not on it, pauses the catch with nothing used.
+- `ball` is the ball thrown, and only that one: the catcher reads the X-button ball carousel
+  by the ball's icon (whatever the game's language) and presses A only when it shows `ball`.
+- `ball_row` (and `fallback_ball_steps` for `fallback_ball`) is only the first guess of how many
+  presses away it is, Left when negative; from there the catcher steps the same way one ball at
+  a time, reading each. A ball not found within a lap pauses the catch with nothing thrown.
+- Icons are known for the Poké, Premier, Great, Dusk, Quick, Dive, Nest, Net, Ultra and Luxury
+  Balls (console A's Bag, 2026-11-30). There is none yet for the Master Ball or the Timer Ball:
+  `ball=master` or `ball=timer` pauses before opening the carousel, and a Master Ball in the
+  Bag is never taken for another ball. Save a 1920x1080 frame of the carousel on a missing ball
+  for its icon.
 - The yellow Paralysis pill has not yet been seen by the catcher on a console: its colour is
   drawn from the badge art. On the first paralysis run, watch that the catcher stops using the
   status move once the pill shows, and save a frame of the paralysed foe for the reader's tests.
@@ -61,7 +71,7 @@ Give each as `--options KEY=VALUE`:
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
 | `target` | groudon \| kyogre \| latios \| latias \| mewtwo \| generic | default `groudon` | Target encounter label for logs and policy defaults. |
-| `ball` | luxury \| ultra \| timer \| dusk \| premier \| master | default `luxury` | Poké Ball type to throw. |
+| `ball` | luxury \| ultra \| timer \| dusk \| premier \| master \| great \| poke \| quick \| dive \| nest \| net | default `luxury` | Poké Ball to throw: thrown only once the ball carousel shows it (no icon yet for timer and master, which pause with nothing thrown). |
 | `lead_slot` | 1 to 6 | default `1` | 1-based party slot sent out at battle start. |
 | `battle_rows` | text | optional | For a catcher started mid-battle after switches: the party slots the in-battle Pokemon list shows, top to bottom, e.g. 6,1,3,4,5,2 (the first is on the field; overrides lead_slot). |
 | `fainted_slots` | text | optional | For a catcher started mid-battle: party slots already fainted, e.g. 2 or 2,5. |
@@ -83,10 +93,10 @@ Give each as `--options KEY=VALUE`:
 | `max_balls` | 1 to 99 | default `60` | Pause after throwing this many balls. |
 | `max_turns` | 10 to 200 | default `80` | Pause after this many turns to guard against Struggle. |
 | `ball_pocket_steps` | -5 to 5 | default `0` | Horizontal pocket steps from initial battle Bag pocket to Poké Balls. |
-| `ball_row` | -20 to 20 | default `-1` | Horizontal steps in the X-button Poké Ball carousel (-1 = Left once for last ball / Luxury Ball). |
-| `fallback_ball` | none \| dusk \| timer \| ultra \| luxury \| premier \| master | default `none` | Optional higher-rate Poké Ball switched to at fallback_turn (e.g. dusk or timer) to prevent Struggle KOs. |
+| `ball_row` | -20 to 20 | default `-1` | First guess of the steps in the X-button Poké Ball carousel to ball, negative Left (-1 = Left once, from the Poké Ball to the last ball); the carousel is then read until it shows ball. |
+| `fallback_ball` | none \| luxury \| ultra \| timer \| dusk \| premier \| master \| great \| poke \| quick \| dive \| nest \| net | default `none` | Optional higher-rate Poké Ball switched to at fallback_turn (e.g. dusk or timer) to prevent Struggle KOs. |
 | `fallback_turn` | 1 to 200 | default `25` | Turn number at which to switch from ball to fallback_ball. |
-| `fallback_ball_steps` | -20 to 20 | default `-6` | Horizontal steps in the X-button Poké Ball carousel from ball to fallback_ball. |
+| `fallback_ball_steps` | -20 to 20 | default `-6` | First guess of the steps in the X-button Poké Ball carousel from ball to fallback_ball, read as for ball_row. |
 | `heal_pocket_steps` | -5 to 5 | default `0` | Horizontal pocket steps from initial battle Bag pocket to Medicine. |
 | `heal_row` | 0 to 20 | default `0` | 0-based row of the healing item in the Medicine pocket. |
 | `full_restores` | 0 to 99 | default `0` | Full Restores in the Bag: at half HP or less, the active Pokemon takes one before a Max Potion (0: none). |
@@ -205,8 +215,8 @@ plates slide in over the field as the menu appears, and a bar read mid-slide is 
 The catcher reads the highlighted battle command before opening Fight, Pokémon, or Bag.
 If it cannot verify the intended row, it pauses without confirming a command.
 Inside those menus it still counts presses (the move list is read for PP only): the move row, the party row, the Bag
-pocket and `heal_row` (or a medicine's row), and the ball carousel are not read back, so a
-wrong row uses whichever item sits there.
+pocket and `heal_row` are not read back, so a wrong row uses whichever item sits there. A
+named medicine and the ball are read before each A.
 
 The Bag is assumed to open at the top of the pocket each time; a mid-battle heal has not yet run
 on the console.
@@ -217,10 +227,11 @@ on the console.
   battle fades to black. The run ends on the EXP panel; press A to go on (to the Pokédex entry or
   nickname prompt for a new species).
 - **Paused:** Stops safely on turn limit, ball limit, a status move with no effect on the foe,
-  False Swipe out of PP with the foe's HP high, unexpected dialog, or timeout — never clicks Run.
+  False Swipe out of PP with the foe's HP high, a ball not in the carousel (left open, nothing
+  thrown), unexpected dialog, or timeout — never clicks Run.
 
 ## How it works
 
 Wires `Bdsp_battle_catch.Battle_catch_options`, `Bdsp_actions.Battle_catch_steps`, and
-`Pokemon_catch.Catch_runner` over `Bdsp_readers.Battle_hud` and `Bdsp_readers.Battle_move_list`
-(the move list's PP).
+`Pokemon_catch.Catch_runner` over `Bdsp_readers.Battle_hud`, `Bdsp_readers.Battle_move_list`
+(the move list's PP) and `Bdsp_readers.Ball_carousel` (the ball shown, by its icon).

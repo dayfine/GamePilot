@@ -31,7 +31,7 @@ type screen =
   | Bag
   | Medicine_item
   | Medicine_target of float
-  | Balls of int
+  | Balls
   | Forced_prompt
   | Dialog
   | Fade
@@ -48,7 +48,7 @@ type t = {
   mutable sleeping : bool;
   mutable paralyzed : bool;
   mutable aqua_ring : bool;
-  mutable ball : int;
+  carousel : Fake_carousel.t;
   mutable fade_started : float;
   mutable now : float;
   mutable turns : (action * turn_effect list) list;
@@ -67,7 +67,9 @@ let max_foe_hp = 160
 let hp_samples = 10
 
 let open_battle ?(lead = 1) ?rows ?(foe_hp = max_foe_hp) ?(paralyzed = false)
-    ?(bag = Fake_bag.make Fake_bag.console_a) ?(no_pp = []) ~row turns =
+    ?(bag = Fake_bag.make Fake_bag.console_a)
+    ?(carousel = Fake_carousel.make Fake_carousel.console_a) ?(no_pp = []) ~row
+    turns =
   let party = Array.init 6 (fun i -> i + 1) in
   party.(0) <- lead;
   party.(lead - 1) <- 1;
@@ -81,7 +83,7 @@ let open_battle ?(lead = 1) ?rows ?(foe_hp = max_foe_hp) ?(paralyzed = false)
     sleeping = false;
     paralyzed;
     aqua_ring = false;
-    ball = 0;
+    carousel;
     fade_started = 0.;
     now = 0.;
     turns;
@@ -147,15 +149,10 @@ let switch state forced row =
   state.party.(0) <- slot;
   finish_turn state (if forced then Send_in slot else Change slot) (Battle 0)
 
-let throw state offset =
-  let name =
-    match offset with
-    | -1 -> "Luxury Ball"
-    | -3 -> "Timer Ball"
-    | _ -> failwith "selected an unexpected ball from the carousel"
-  in
-  state.ball <- offset;
-  finish_turn state (Throw name) Dialog
+let throw state =
+  if Fake_carousel.shown state.carousel = "Master Ball" then
+    failwith "threw a Master Ball";
+  finish_turn state (Throw (Fake_carousel.shown state.carousel)) Dialog
 
 let use_medicine state =
   let item = Fake_bag.use state.bag in
@@ -170,7 +167,7 @@ let press state button =
   | Battle 1, Wire.A -> state.screen <- Party 0
   | Battle 2, Wire.A -> state.screen <- Bag
   | Battle 3, Wire.A -> failwith "confirmed Run"
-  | Battle row, Wire.X when row >= 0 -> state.screen <- Balls state.ball
+  | Battle row, Wire.X when row >= 0 -> state.screen <- Balls
   | Fight slot, Wire.Up when slot > 1 -> state.screen <- Fight (slot - 1)
   | Fight slot, Wire.Down when slot < 4 -> state.screen <- Fight (slot + 1)
   | Fight slot, Wire.A when List.mem (active state, slot) state.no_pp -> ()
@@ -195,8 +192,9 @@ let press state button =
       use_medicine state
   | Medicine_target _, Wire.A ->
       failwith "confirmed medicine before its recipient prompt"
-  | Balls offset, Wire.Left -> state.screen <- Balls (offset - 1)
-  | Balls offset, Wire.A -> throw state offset
+  | Balls, Wire.Left -> Fake_carousel.move state.carousel (-1)
+  | Balls, Wire.Right -> Fake_carousel.move state.carousel 1
+  | Balls, Wire.A -> throw state
   | Dialog, Wire.A ->
       state.screen <- Battle 0;
       state.menu_since <- None
@@ -331,8 +329,8 @@ let probes state =
   | Fade | Overworld ->
       state.screen <- Overworld;
       [ ("start_game.black", color (200., 200., 200.) (10., 10., 10.)) ]
-  | Party _ | Switch _ | Forced_party _ | Forced_switch _ | Balls _
-  | Medicine_target _ ->
+  | Balls -> Fake_carousel.probes state.carousel
+  | Party _ | Switch _ | Forced_party _ | Forced_switch _ | Medicine_target _ ->
       []
 
 let await_frame state predicate timeout =

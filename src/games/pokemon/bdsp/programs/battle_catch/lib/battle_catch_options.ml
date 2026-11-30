@@ -21,13 +21,15 @@ let foe_target = 0.15
 let foe_rechip = 0.35
 let pct_divisor = 100.0
 
+(* The [ball] option's values: "poke" is the Poké Ball, the others the
+   capitalised word's Ball. *)
+let ball_keys =
+  [ "luxury"; "ultra"; "timer"; "dusk"; "premier"; "master" ]
+  @ [ "great"; "poke"; "quick"; "dive"; "nest"; "net" ]
+
 let ball_display_name = function
-  | "luxury" -> Ok "Luxury Ball"
-  | "ultra" -> Ok "Ultra Ball"
-  | "timer" -> Ok "Timer Ball"
-  | "dusk" -> Ok "Dusk Ball"
-  | "premier" -> Ok "Premier Ball"
-  | "master" -> Ok "Master Ball"
+  | "poke" -> Ok "Poké Ball"
+  | key when List.mem key ball_keys -> Ok (String.capitalize_ascii key ^ " Ball")
   | other -> Error (Printf.sprintf "unknown ball %S" other)
 
 let dedup_slots slots =
@@ -136,6 +138,7 @@ let parse_bag opts =
       heal_row;
       medicines = Bdsp_actions.Medicine_pocket_rows.empty;
       medicine_icons = [];
+      ball_icons = [];
     }
 
 let make_status_setter ~slot ~move =
