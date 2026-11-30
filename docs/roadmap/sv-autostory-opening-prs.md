@@ -4,6 +4,12 @@
 
 The PR numbers below describe proposed changes. Land them in order. Each PR extends the playable series through the stated checkpoint, adds the readers and actions that checkpoint uses, and updates the player guide. PA numbers identify routines in the [pinned C++ segment files](https://github.com/dayfine/Arduino-Source/tree/b9b477babc64274fb17aeab2ed6bf754e79ab4e5/SerialPrograms/Source/VideoGames/PokemonSV/Programs/AutoStory). Keep those source IDs in plan metadata even where the new route changes their execution order.
 
+## Offline implementation of PA 000
+
+The [first SV checkpoint plan](../../src/games/pokemon/sv/programs/autostory/plans/000-opening-movie.plan.json) starts after name and appearance confirmation. It watches for the bedroom stick glyph while pressing A, stands up, checks that the prompt clears, and walks left. The reader and the bounded button-mash action live under the game so another SV program can use them.
+
+Run `cd src && opam exec -- dune runtest games/pokemon/sv` to exercise it without hardware. The tests load the plan through the SV engine and feed it probe measurements generated from synthetic 720p and 1080p images. They cover a stable prompt, a lookalike, a clipped glyph, flicker and a failed stand. The last walk follows the fork’s timing and still needs a bedroom position reader. Profile selection, registry and series dispatch, wire-log replay and console qualification remain in M1 PR 1.
+
 ## M1 · From New Game to the Treasure Hunt
 
 | PR | Change and dependency | Proof at the end of the PR |
