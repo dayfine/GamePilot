@@ -126,3 +126,21 @@
   gamepilot.run_options
   frlg_overworld_fixtures
   image_probe_fixtures))
+
+(test
+ (name test_party_summary_selective)
+ (modules test_party_summary_selective)
+ (deps
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.room_policy
+  gamepilot.frlg_actions
+  frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
