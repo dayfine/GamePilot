@@ -241,7 +241,8 @@ let () =
   let gift_call =
     {|{"id": "scyther", "fragment": "gift_rng_prize",
        "args": {"town": "vermilion", "counter": "celadon_prize_room_mon_clerk",
-                "species": "scyther", "prize_row": "3"}}|}
+                "species": "scyther", "prize_row": "3",
+                "end": "celadon_prize_room_outside"}}|}
   in
   let gift_ids =
     Result.map

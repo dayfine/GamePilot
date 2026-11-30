@@ -221,7 +221,7 @@ scyther.claim: [gift_rng] game_action {"species":"scyther","prize_row":"3"}
 scyther.save_claim: [save_game] game_action {}
 scyther.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
 scyther.deposit: [pc_deposit] game_action {"species":["scyther"]}
-scyther.outside: [run] route to CeladonCity (48, 12) south
+scyther.outside: [run] route to CeladonCity (39, 21) south
 retries 0
 postconditions:
 none
@@ -379,7 +379,7 @@ to_clerk.walk: [run] route to CeladonCity_DepartmentStore_4F (3, 11) south
 sell: [mart_sell] game_action {"item":"rare-candy","quantity":47,"keep":20}
 outside: [run] route to CeladonCity_DepartmentStore_4F (6, 2) north
 outside.lift: [lift_floor] game_action {"from":"4F","to":"1F"} => CeladonCity_DepartmentStore_1F (6, 2) south
-outside.walk: [run] route to CeladonCity (48, 12) south
+outside.walk: [run] route to CeladonCity (11, 15) south
 retries 0
 postconditions:
 none
@@ -389,7 +389,7 @@ frlg 21-game-corner-coins from anywhere outdoors: 2 game_action, 2 route
 fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
 to_coins_clerk: [run] route to CeladonCity_GameCorner (6, 4) north
 buy_coins: [buy_coins] game_action {"up_to":5600} skip_if coins_at_least:5600
-outside: [run] route to CeladonCity (48, 12) south
+outside: [run] route to CeladonCity (39, 21) south
 retries 0
 postconditions:
 coins at least 5600
@@ -403,7 +403,7 @@ dratini.claim: [gift_rng] game_action {"species":"dratini","prize_row":"2"}
 dratini.save_claim: [save_game] game_action {}
 dratini.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
 dratini.deposit: [pc_deposit] game_action {"species":["dratini"]}
-dratini.outside: [run] route to CeladonCity (48, 12) south
+dratini.outside: [run] route to CeladonCity (39, 21) south
 retries 0
 postconditions:
 none
@@ -417,7 +417,7 @@ clefairy.claim: [gift_rng] game_action {"species":"clefairy","prize_row":"1"}
 clefairy.save_claim: [save_game] game_action {}
 clefairy.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
 clefairy.deposit: [pc_deposit] game_action {"species":["clefairy"]}
-clefairy.outside: [run] route to CeladonCity (48, 12) south
+clefairy.outside: [run] route to CeladonCity (39, 21) south
 retries 0
 postconditions:
 none

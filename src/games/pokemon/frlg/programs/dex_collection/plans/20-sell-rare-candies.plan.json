@@ -32,8 +32,8 @@
         "id": "outside",
         "kind": "route",
         "action": "run",
-        "args": {"target": {"place": "celadon_center_outside"}},
-        "why": "Back outdoors, where the coins checkpoint starts."
+        "args": {"target": {"place": "celadon_dept_store_west_door_outside"}},
+        "why": "Back outdoors at the Dept. Store's west door, away from Fly's landing: 21 flies to Celadon, and a Fly from its own landing fails (fly_no_landing)."
       }
     ]
   },

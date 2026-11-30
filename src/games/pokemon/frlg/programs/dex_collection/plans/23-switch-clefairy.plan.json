@@ -9,7 +9,7 @@
       {
         "id": "clefairy",
         "fragment": "gift_rng_prize",
-        "args": {"town": "celadon", "counter": "celadon_prize_room_mon_clerk", "species": "clefairy", "prize_row": "1"}
+        "args": {"town": "celadon", "counter": "celadon_prize_room_mon_clerk", "end": "celadon_prize_room_outside", "species": "clefairy", "prize_row": "1"}
       }
     ]
   },
