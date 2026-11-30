@@ -27,8 +27,13 @@ val to_sell : count:int -> t -> int
 val describe : t -> string
 (** ["sell up to 47 rare-candy, keep 37"]. *)
 
+val apply_options : Run_options.t -> t -> t
+(** The program's [sell-<item>] and [keep-<item>] options (e.g.
+    [--options sell-rare-candy=30]) in place of the plan's quantity and keep. *)
+
 val run : log:(string -> unit) -> t -> unit
-(** Raises {!Menu_input.Action_failed}: [mart_no_clerk], [mart_no_bag],
-    [mart_sell_unread] (the count did not read), [mart_no_quantity],
-    [mart_no_confirm], [mart_not_back], [mart_not_sold], or {!Bag_items}'s
-    failures. *)
+(** Nothing, not even a word to the clerk, when [quantity] is 0 (an option's 0:
+    the plan's is 1 or more). Raises {!Menu_input.Action_failed}:
+    [mart_no_clerk], [mart_no_bag], [mart_sell_unread] (the count did not read),
+    [mart_no_quantity], [mart_no_confirm], [mart_not_back], [mart_not_sold], or
+    {!Bag_items}'s failures. *)

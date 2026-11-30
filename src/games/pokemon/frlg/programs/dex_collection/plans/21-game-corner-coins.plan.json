@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "20-game-corner-coins",
+    "id": "21-game-corner-coins",
     "title": "From anywhere outdoors: 3,300 coins at Celadon Game Corner for the Clefairy and Dratini prizes",
     "start": {"anywhere": "outdoors"},
     "events": [

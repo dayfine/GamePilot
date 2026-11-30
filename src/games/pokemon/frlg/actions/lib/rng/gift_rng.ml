@@ -42,7 +42,7 @@ let nickname_mash_ms = 2000
 
 (* GamePilot's own: the fork talks to the clerk right after the recap's B.
    A save with a long "Previously on your quest" recap (several scenes) is
-   still on it then and eats the talk's A (console B, 22-switch-dratini,
+   still on it then and eats the talk's A (console B, 23-switch-dratini,
    2026-11-30), so the talk waits this long first, taken from the wait before
    the claim's A: that A lands on the same frame. *)
 let recap_lead_ms = 5000

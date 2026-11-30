@@ -60,10 +60,20 @@ let sell ~log t =
         (Printf.sprintf "%s: %d left, not %d" t.item after (count - n));
     log (Printf.sprintf "Mart: sold %d %s, %d left." n t.item after))
 
-let run ~log t =
-  log ("Mart: " ^ describe t ^ ".");
+let sell_at_clerk ~log t =
   to_bag ();
   sell ~log t;
   M.close "the bag" Bag_screen.bag_open;
   M.close "the clerk's menu" Dialog.dialog_up;
   M.settle_back ~label:"leave the Mart" ~log
+
+let apply_options options t =
+  let pick what default =
+    Option.value ~default (Run_options.int options (what ^ "-" ^ t.item))
+  in
+  { t with quantity = pick "sell" t.quantity; keep = pick "keep" t.keep }
+
+let run ~log t =
+  log ("Mart: " ^ describe t ^ ".");
+  if t.quantity = 0 then log "Mart: nothing to sell; the clerk is not asked."
+  else sell_at_clerk ~log t
