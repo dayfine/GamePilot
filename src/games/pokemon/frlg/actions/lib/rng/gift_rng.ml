@@ -205,7 +205,10 @@ let calibrate_miss ~log ~label ~is_switch ?persistence (plan : plan) cal
 
 let calibrated_shiny_at ~log ~label ~is_switch ?persistence plan cal
     current_target slot =
-  match Wild_rng_steps.check_summary ~log ~slot ~read_miss:is_switch with
+  match
+    Wild_rng_steps.check_summary ~log ~species:plan.species ~slot
+      ~read_miss:is_switch
+  with
   | `Shiny -> true
   | `Not_shiny None -> false
   | `Not_shiny (Some (miss : Rng_miss_calibration.summary_miss)) ->

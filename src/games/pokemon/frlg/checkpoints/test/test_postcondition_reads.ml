@@ -176,6 +176,7 @@ type result = Pokemon_engine.Postcondition_check.result = {
   what : string;
   verdict : verdict;
   detail : string;
+  of_change : bool;
 }
 [@@deriving test_matcher, show]
 
@@ -184,6 +185,7 @@ let passed what detail =
     ~what:(equal_to ~printer:Fun.id what)
     ~verdict:(equal_to ~printer:show_verdict Passed)
     ~detail:(equal_to ~printer:Fun.id detail)
+    ~of_change:(equal_to ~printer:string_of_bool false)
 
 let test_moves_promise_passes _ =
   let results, _, _ = read_parasects ~knows:[ knows_spore ] ~levels:[] in

@@ -102,6 +102,7 @@ val policy_catch_for :
 
 val policy_catch_steps :
   log:(string -> unit) ->
+  species:string ->
   ?reset_mode:Rng_reset.mode ->
   ?encounter_method:Wild_rng_plan.encounter_method ->
   timings:Frlg_rng.Rng_timings.t ->
@@ -118,17 +119,21 @@ val policy_catch_steps :
 
 val check_summary :
   log:(string -> unit) ->
+  species:string ->
   slot:int ->
   read_miss:bool ->
   [ `Shiny | `Not_shiny of Rng_miss_calibration.summary_miss option ]
-(** From the overworld: opens [slot]'s Summary Page 1 and checks the shiny star.
-    When not shiny and [read_miss] is [true], reads Page 1 (level, species,
-    nature, gender), turns to Page 2 to read the 6 stats
-    ({!Frlg_text.Summary_stats}), and closes back to the overworld. *)
+(** From the overworld: opens [slot]'s Summary Page 1 and checks the shiny star
+    (a shown star's frame kept for good, named for [species]:
+    {!Rng_calibrated_steps.keep_shiny_frame}). When not shiny and [read_miss] is
+    [true], reads Page 1 (level, species, nature, gender), turns to Page 2 to
+    read the 6 stats ({!Frlg_text.Summary_stats}), and closes back to the
+    overworld. *)
 
-val shiny_at : log:(string -> unit) -> slot:int -> bool
-(** From the overworld: the member's summary, its first page's star read, back
-    to the overworld. Fails as [no_party], [no_member_menu] or [no_summary]. *)
+val shiny_at : log:(string -> unit) -> species:string -> int -> bool
+(** From the overworld: slot's member's summary, its first page's star read
+    ({!check_summary}: a star's frame kept, named for [species]), back to the
+    overworld. Fails as [no_party], [no_member_menu] or [no_summary]. *)
 
 val live_calibrated_game_steps :
   log:(string -> unit) ->

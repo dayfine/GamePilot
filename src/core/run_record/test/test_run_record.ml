@@ -143,7 +143,7 @@ let temp_dir () =
   dir
 
 (* A run started and finished in a scratch runs folder: the files on disk. *)
-let finished ending () =
+let finished ?(kept = []) ending () =
   let runs_dir = temp_dir () in
   let info =
     info Preflight ~program:[] ~from_id:"mg-01" ~to_id:"mg-01" ~backend:"mgba"
@@ -154,6 +154,7 @@ let finished ending () =
     | Error e -> failwith e
   in
   let started = read (R.path run.record "run.json") in
+  List.iter (fun name -> R.write run.record name "png") kept;
   R.finish ~runs_dir run ~summary:"table\nPREFLIGHT verdict" ending;
   let ended = Yojson.Safe.from_string (read (R.path run.record "run.json")) in
   let field k = Yojson.Safe.Util.(member k ended |> to_string) in
@@ -165,7 +166,10 @@ let finished ending () =
       (if String.length started > 0 then "started" else "no start");
       field "kind" ^ " " ^ field "mode" ^ " " ^ field "result";
       String.trim (read (R.path run.record "summary.txt"));
-      (if Sys.file_exists (R.path run.record "KEEP") then "KEEP" else "no KEEP");
+      (if Sys.file_exists (R.path run.record "KEEP") then
+         "KEEP: " ^ String.trim (read (R.path run.record "KEEP"))
+       else "no KEEP");
+      Yojson.Safe.to_string (Yojson.Safe.Util.member "kept_frames" ended);
       string_of_int (List.length (List.filter (( <> ) "") rows)) ^ " rows";
     ]
 
@@ -174,11 +178,25 @@ let files =
     case "a pass: run.json, summary, RESULTS.tsv"
       (finished { result = "pass"; at = ""; reason = "" })
       "started; preflight preflight pass; table\n\
-       PREFLIGHT verdict; no KEEP; 2 rows";
+       PREFLIGHT verdict; no KEEP; null; 2 rows";
     case "a failure: and KEEP"
       (finished { result = "fail"; at = "preflight"; reason = "mismatch" })
       "started; preflight preflight fail; table\n\
-       PREFLIGHT verdict; KEEP; 2 rows";
+       PREFLIGHT verdict; KEEP: a failing run; null; 2 rows";
+    case "a pass with kept frames: KEEP, and run.json lists them"
+      (finished
+         ~kept:
+           [
+             "kept-shiny-shellder-summary-1.png";
+             "proof-a.png";
+             "kept-shiny-shellder-encounter-1.png";
+           ]
+         { result = "pass"; at = ""; reason = "" })
+      "started; preflight preflight pass; table\n\
+       PREFLIGHT verdict; KEEP: kept frames: \
+       kept-shiny-shellder-encounter-1.png kept-shiny-shellder-summary-1.png; \
+       [\"kept-shiny-shellder-encounter-1.png\",\"kept-shiny-shellder-summary-1.png\"]; \
+       2 rows";
   ]
 
 (* The folder names [create] gives, from a scratch runs folder holding

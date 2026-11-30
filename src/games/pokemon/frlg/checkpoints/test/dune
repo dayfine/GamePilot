@@ -290,3 +290,17 @@
  (alias runtest)
  (action
   (diff plans.golden plans.txt)))
+
+(test
+ (name test_spore_lead)
+ (modules test_spore_lead)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.pokemon_engine
+  gamepilot.room_policy
+  gamepilot.frlg_actions
+  gamepilot.frlg_checkpoints))

@@ -4,6 +4,18 @@ Hunts shiny static legendaries in Pokémon Brilliant Diamond and Shining Pearl u
 manipulation (Workflow A): quiet-room `0PK` pedestal player-blink seed recovery, slate insertion,
 in-chamber `1PK` re-identification, timed encounter triggers, and visual shiny detection.
 
+**Expect about an hour per shiny, with a long tail:**
+
+- Each advance is shiny 1 time in 4096, so about 60 % of seeds have no shiny below the
+  2500-advance cap; the program resets those after the roughly 6-minute seed read.
+- A seed with a shiny waits for it (half an hour at most) and hits it about two times in three.
+- On average that is about 4 seeds and 51 minutes per shiny (the timing study in
+  `docs/design/BDSP-Static-Legendary-RNG.md`, section 10), but runs of 8 or more empty seeds,
+  an hour and more with no shot, are not rare.
+- These are simulated from console A's measured times, not yet a tally of finished hunts. We
+  found no published average for the blink method to compare with; community guides only call
+  the Ramanas Park rooms quiet, the easiest static targets to start with.
+
 <!-- generated:backends -->
 Runs on: the Switch.
 <!-- /generated -->
@@ -16,11 +28,8 @@ Runs on: the Switch.
 - Stock Poké Balls and status or False Swipe support in your party so you can catch the shiny
   once the program stops on the battle screen.
 - No eye template to prepare: the program cuts the player's open-eye template itself at the start,
-  for any room and any player look (see What happens). To use a hand-cut crop instead, point
-  `GAMEPILOT_BDSP_PLAYER_EYE_PNG` (pedestal) or `GAMEPILOT_BDSP_CHAMBER_EYE_PNG` (Mystery Space) at
-  a PNG; `src/games/pokemon/bdsp/assets/player_eye.png` is one cut on console A in Groudon's room.
-- A given crop is searched for in the same large box and must score 0.8 there; if it stays under
-  0.8 for 15 s the run stops and asks whether the player is at the tablet facing south.
+  for any room and any player look (see What happens), including the Genome room, where the
+  player stands just above the Bike dialog's edge and his breathing moves his cap and face.
 - Start with the game already loaded at the saved empty pedestal.
 
 ## Options
@@ -141,6 +150,9 @@ calibrated a continuous offset of your own.
    shiny, stops immediately on the battle screen; on a miss, soft-resets via Switch HOME back to
    the saved empty pedestal and retries.
 
+   The run folder keeps a shiny's frame for good (`kept-shiny-<species>-encounter-1.png`, listed
+   in run.json's `kept_frames`): the disk cleanup never deletes that folder.
+
 ## When it stops
 
 - **Shiny found:** Stops as soon as the battle menu appears with a shiny wild-animation timing
@@ -149,8 +161,8 @@ calibrated a continuous offset of your own.
   Switch HOME soft-reset fails), printing the last miss reason.
 - **No eye template:** Stops at once, without a soft reset, when no template could be cut: fewer
   than two blinks in a minute, "blinks" off the 1.017 s tick (something else moving near the eye),
-  or no window that scores 0.9 on the open eye and dips on every blink. The message says which;
-  check that the player faces the camera with the Bike dialog open, or give a hand-cut crop.
+  or no window that scores 0.9 on the open eye and whose own blinks keep the tick. The message says
+  which; check that the player faces the camera with the Bike dialog open.
 
 ## Known limits
 

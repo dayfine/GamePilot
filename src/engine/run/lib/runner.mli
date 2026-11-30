@@ -54,8 +54,12 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Plan.RAW) : sig
       must pass ({!Engine_rules.POSTCONDITIONS.check}); one failed or not read
       fails the run with {!Failure.Make.Unmet_postconditions}. Each is logged as
       ["[Postcondition] <checkpoint> <what>: <verdict>: <detail>"] with a
-      summary line. Without [end_state] (a plan that states no postconditions,
-      or none the game checks at the end) nothing is read.
+      summary line. When every event the run took was skipped, a promise of a
+      change from the start (a count gained or used, money spent) passes
+      ({!Engine_postcondition.Postcondition.after_every_event_skipped}): the
+      flags that skipped them say the save already holds what they do. Without
+      [end_state] (a plan that states no postconditions, or none the game checks
+      at the end) nothing is read.
 
       [on_event index progress] hears each event (index from 0) start, pass,
       fail (with the reason as logged) or be skipped, next to its log line (the

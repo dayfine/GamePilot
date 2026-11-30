@@ -17,12 +17,15 @@ let named picks = List.filter_map (fun p -> p.species) picks
 
 (* The Pokémon being taken: its species, the pick it is taken for, its slot
    in the walk. *)
-type taking = { species : string; pick : pick; slot : int }
+type taking = { species : string; pick : pick; box : int; slot : int }
 
 type phase =
   | Opening of { booted : bool; boot_looks : int; message_seen : bool }
-  | Browsing of { slot : int; blank_looks : int }
-      (** The hand on this slot of the walk (0..29). *)
+  | Browsing of { box : int; slot : int; blank_looks : int }
+      (** The hand on this slot of the walk (0..29) in this box of {!boxes}. *)
+  | Turning of { slot : int }
+      (** R pressed once from the box before: one more R reaches the box after,
+          the hand still on this slot. *)
   | Choosing of { taking : taking; menu_looks : int }
       (** A on the slot: its menu is coming. *)
   | Withdrawing of taking  (** A on WITHDRAW. *)
@@ -39,7 +42,7 @@ let withdraw_row = "WITHDRAW POKéMON"
 let mon_withdraw_row = "WITHDRAW"
 let columns = 6
 let box_slots = 30
-let first_looks = 120
+let first_looks = 240
 let more_looks = 40
 let max_looks n = first_looks + (more_looks * max 0 (n - 1))
 
@@ -95,7 +98,7 @@ let opening t ~booted ~boot_looks ~message_seen (l : look) : t * D.press =
   | Pc_list, Some _ -> (clear, Up)
   | Pc_list, None -> (clear, Fail "the PC list's cursor did not read")
   | Storage_menu, Some 0 when label_is withdraw_row ->
-      go clear (Browsing { slot = 0; blank_looks = 0 }) A
+      go clear (Browsing { box = 0; slot = 0; blank_looks = 0 }) A
   | Storage_menu, Some 0 ->
       (clear, Fail "the storage menu's row 1 did not read as WITHDRAW")
   | Storage_menu, Some _ -> (clear, Up)
@@ -131,25 +134,63 @@ let take t pick species =
 let on_box_screen (l : look) =
   match l.view.screen with Box_grid | Overworld -> true | _ -> false
 
+(* The boxes searched, in order: the one the PC opens on, the one before it
+   (L), the one after it (R twice). *)
+let boxes =
+  [ "the box the PC opened on"; "the box before it"; "the box after it" ]
+
 let none_found t =
-  match List.find_map (fun (p : pick) -> p.species) t.remaining with
-  | Some s -> "no " ^ s ^ " holding nothing in the box the PC opened on"
-  | _ -> "no Pokemon holding nothing in the box the PC opened on"
+  let what =
+    match List.find_map (fun (p : pick) -> p.species) t.remaining with
+    | Some s -> s
+    | None -> "Pokemon"
+  in
+  Printf.sprintf "no %s holding nothing in %s" what (String.concat ", " boxes)
 
-let next_slot t slot =
-  if slot + 1 >= box_slots then (t, D.Fail (none_found t))
-  else go t (Browsing { slot = slot + 1; blank_looks = 0 }) (move_from slot)
+(* The box before is walked backward from the hand's last slot, so no
+   press goes to bringing the hand back. *)
+let backward box = box = 1
 
-let browsing t ~slot ~blank_looks (l : look) : t * D.press =
+let undo : D.press -> D.press = function
+  | Right -> Left
+  | Left -> Right
+  | Down -> Up
+  | p -> p
+
+(* The hand on the box's last slot of its walk: on to the next box, or out
+   of boxes. *)
+let end_of_box t ~box ~slot =
+  match box with
+  | 0 -> go t (Browsing { box = 1; slot; blank_looks = 0 }) Box_left
+  | 1 -> go t (Turning { slot }) Box_right
+  | _ -> (t, D.Fail (none_found t))
+
+let next_slot t ~box slot =
+  if backward box then
+    if slot = 0 then end_of_box t ~box ~slot
+    else
+      go t
+        (Browsing { box; slot = slot - 1; blank_looks = 0 })
+        (undo (move_from (slot - 1)))
+  else if slot + 1 >= box_slots then end_of_box t ~box ~slot
+  else
+    go t (Browsing { box; slot = slot + 1; blank_looks = 0 }) (move_from slot)
+
+let turning t ~slot =
+  go t (Browsing { box = 2; slot; blank_looks = 0 }) Box_right
+
+let browsing t ~box ~slot ~blank_looks (l : look) : t * D.press =
   let pick species = Option.map (fun p -> (species, p)) (wanted t species) in
   match (Option.bind l.species pick, l.species, l.holds_item) with
   | _ when not (on_box_screen l) -> (t, Wait)
   | Some (species, pick), _, Some false ->
-      go t (Choosing { taking = { species; pick; slot }; menu_looks = 0 }) A
-  | _, Some _, Some _ -> next_slot t slot
+      go t
+        (Choosing { taking = { species; pick; box; slot }; menu_looks = 0 })
+        A
+  | _, Some _, Some _ -> next_slot t ~box slot
   | _ when l.panel_empty <> Some true && blank_looks + 1 < blank_reads ->
-      go t (Browsing { slot; blank_looks = blank_looks + 1 }) Wait
-  | _ -> next_slot t slot
+      go t (Browsing { box; slot; blank_looks = blank_looks + 1 }) Wait
+  | _ -> next_slot t ~box slot
 
 let choosing t ~taking ~menu_looks (l : look) : t * D.press =
   match (l.view.screen, l.view.cursor) with
@@ -166,10 +207,10 @@ let choosing t ~taking ~menu_looks (l : look) : t * D.press =
 (* The slot emptied: out when nothing is left to take, else a wait (the
    party panel's slide may still take no D-pad) and the walk on from this
    slot. *)
-let withdrawn_from t { species; pick; slot } : t * D.press =
+let withdrawn_from t { species; pick; box; slot } : t * D.press =
   let t = take t pick species in
   if t.remaining = [] then go t (Leaving { overworld_seen = false }) B
-  else go t (Browsing { slot; blank_looks = 0 }) Wait
+  else go t (Browsing { box; slot; blank_looks = 0 }) Wait
 
 let withdrawing t taking (l : look) : t * D.press =
   match l.view.screen with
@@ -189,7 +230,8 @@ let on_screen t (l : look) =
   match t.phase with
   | Opening { booted; boot_looks; message_seen } ->
       opening t ~booted ~boot_looks ~message_seen l
-  | Browsing { slot; blank_looks } -> browsing t ~slot ~blank_looks l
+  | Browsing { box; slot; blank_looks } -> browsing t ~box ~slot ~blank_looks l
+  | Turning { slot } -> turning t ~slot
   | Choosing { taking; menu_looks } -> choosing t ~taking ~menu_looks l
   | Withdrawing taking -> withdrawing t taking l
   | Leaving { overworld_seen } -> leaving t ~overworld_seen l

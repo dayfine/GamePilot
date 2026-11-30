@@ -2,12 +2,6 @@ module Opts = Static_rng_options
 module WF = Static_rng_workflow
 module ETC = Eye_template_capture
 
-type templates = {
-  player_eye_png : string option;
-  chamber_eye_png : string option;
-  frame_dir : string option;
-}
-
 type chamber_timings = {
   press_ms : int;
   dialog_cooldown_ms : int;
@@ -166,8 +160,18 @@ let capture_post_intro_frames ~picture ~frame_dir () =
   | None | Some "" -> ()
   | Some dir -> capture_frames_to ~picture dir
 
-let detect_shiny ~picture ~frame_dir () =
+(* A shiny verdict's frame, kept for good in the run folder: run.json lists it
+   and the disk cleanup keeps the folder (Effects.keep_run_frame). *)
+let keep_shiny_frame ~species
+    (reading : Bdsp_readers.Shiny_encounter_reader.reading) =
+  if reading.verdict = Shiny then
+    Option.iter
+      (fun path -> log_line ("Kept the shiny's frame: " ^ path))
+      (Effects.keep_run_frame ("shiny-" ^ species ^ "-encounter"))
+
+let detect_shiny ~picture ~frame_dir ~species () =
   let reading = Bdsp_readers.Shiny_encounter_detector.detect ~picture () in
+  keep_shiny_frame ~species reading;
   capture_post_intro_frames ~picture ~frame_dir ();
   reading
 
@@ -183,7 +187,7 @@ let trigger_encounter ~picture ~chamber_eye ~on_phase cfg anchor =
   Result.bind (ETC.target chamber_eye)
     (trigger_with ~picture ~on_phase cfg anchor)
 
-let live_game_steps ~picture ~frame_dir ~pedestal_eye ~chamber_eye :
+let live_game_steps ~picture ~frame_dir ~species ~pedestal_eye ~chamber_eye :
     WF.game_steps =
   {
     log = log_line;
@@ -201,52 +205,31 @@ let live_game_steps ~picture ~frame_dir ~pedestal_eye ~chamber_eye :
     enter_chamber;
     reidentify_in_chamber = reidentify_in_chamber ~picture ~eye:chamber_eye;
     trigger_encounter = trigger_encounter ~picture ~chamber_eye;
-    detect_shiny = detect_shiny ~picture ~frame_dir;
+    detect_shiny = detect_shiny ~picture ~frame_dir ~species;
     soft_reset_to_pedestal = soft_reset_to_pedestal ~picture;
   }
 
-(* A given template is located at its first use; without one the eye is cut
-   then. *)
-let eye ~picture ~id ~place = function
-  | Some png -> ETC.given_on_first_use ~picture ~id ~place png
-  | None -> ETC.cut_on_first_use ~picture ~id ~place
-
-let run_checked ~picture ~templates (cfg : Opts.t) =
+let run_checked ~picture ~frame_dir (cfg : Opts.t) =
   let pedestal_eye =
-    eye ~picture ~id:"bdsp_eye_player" ~place:ETC.Pedestal
-      templates.player_eye_png
+    ETC.cut_on_first_use ~picture ~id:"bdsp_eye_player" ~place:ETC.Pedestal
   in
   let chamber_eye =
-    eye ~picture ~id:"bdsp_eye_chamber" ~place:ETC.Chamber
-      templates.chamber_eye_png
+    ETC.cut_on_first_use ~picture ~id:"bdsp_eye_chamber" ~place:ETC.Chamber
   in
   let steps =
-    live_game_steps ~picture ~frame_dir:templates.frame_dir ~pedestal_eye
-      ~chamber_eye
+    live_game_steps ~picture ~frame_dir ~species:cfg.target.template.species
+      ~pedestal_eye ~chamber_eye
   in
   WF.run ~steps cfg |> WF.outcome_to_result cfg
 
-let run ~picture ~templates ?(options = Run_options.none) () =
+let run ~picture ~frame_dir ?(options = Run_options.none) () =
   match Opts.of_run_options options with
   | Error e -> (false, "bdsp.static_rng: invalid options: " ^ e)
-  | Ok cfg -> run_checked ~picture ~templates cfg
+  | Ok cfg -> run_checked ~picture ~frame_dir cfg
 
-let run_with_loaded ~log ~picture ~options
-    (loaded : Bdsp_checkpoint_series.Static_rng_templates.loaded) =
-  let templates =
-    {
-      player_eye_png = loaded.player_eye_png;
-      chamber_eye_png = loaded.chamber_eye_png;
-      frame_dir = loaded.frame_dir;
-    }
-  in
-  let passed, line = run ~picture ~templates ~options () in
+let run_action ~log ~picture ~options =
+  let frame_dir = Bdsp_checkpoint_series.Static_rng_frame_dir.load () in
+  let passed, line = run ~picture ~frame_dir ~options () in
   log line;
   if passed then Ok ()
   else Error (Engine_run.Failure.cause ~repeats:true "static_rng_failed" line)
-
-let run_action ~log ~picture ~options =
-  match Bdsp_checkpoint_series.Static_rng_templates.load () with
-  | Error msg ->
-      Error (Engine_run.Failure.cause ~repeats:false "static_rng_templates" msg)
-  | Ok loaded -> run_with_loaded ~log ~picture ~options loaded

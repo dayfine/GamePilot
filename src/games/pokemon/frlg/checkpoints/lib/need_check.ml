@@ -49,6 +49,26 @@ let knows_row (read : read) ~need move =
           { need; read = "moves not read"; verdict = Not_read }
       | None -> { need; read = "no member knows " ^ move; verdict = Mismatch })
 
+(* The lead's move in [move_slot], as its summary was read. *)
+let lead_moves_row ~need ~move ~move_slot species moves =
+  let read_move = List.nth_opt moves (move_slot - 1) in
+  {
+    need;
+    read =
+      Printf.sprintf "%s's move %d is %s" species move_slot
+        (Option.value ~default:"empty" read_move);
+    verdict = of_bool (read_move = Some move);
+  }
+
+let lead_move_row (read : read) ~need ~move ~move_slot =
+  let is_lead (m : Room_policy.member) = m.slot = 1 in
+  match Option.bind read.members (List.find_opt is_lead) with
+  | None -> { need; read = "not read"; verdict = Not_read }
+  | Some { moves = None; species; _ } ->
+      { need; read = species ^ ": moves not read"; verdict = Not_read }
+  | Some { moves = Some moves; species; _ } ->
+      lead_moves_row ~need ~move ~move_slot species moves
+
 (* The first member of the species (the one the deposit stores) and its mark. *)
 let slot_mark species (read : read) =
   match (read.observed.party, read.observed.marks) with
@@ -173,6 +193,8 @@ let row read need =
   | Item_exactly { item; count } ->
       with_item read item text (fun n -> n = count)
   | Knows_move { move; _ } -> knows_row read ~need:text move
+  | Lead_move { move; move_slot; _ } ->
+      lead_move_row read ~need:text ~move ~move_slot
   | Badge { badge; _ } -> badges_row read ~need:text [ badge ]
   | Place _ -> place_row read ~need:text
   | Anywhere_start _ ->

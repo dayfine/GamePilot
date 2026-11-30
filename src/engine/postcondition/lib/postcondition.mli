@@ -20,6 +20,9 @@ type result = {
   detail : string;
       (** What was read when it passed; ["expected X, read Y"] when it failed;
           why it was not checked. *)
+  of_change : bool;
+      (** A promise of a change from the checkpoint's start ({!Count.Gained},
+          {!Money.Spent}), which only the checkpoint's events can make true. *)
 }
 (** One promise's outcome: what was promised, its verdict, and a detail to log.
 *)
@@ -48,6 +51,12 @@ val money : Money.t -> start:int option -> read:int -> result
     ["$100 to $200"] else. A {!Money.Spent}: the money went down from [start] to
     [read] by exactly the amount: ["spent $4100 ($29202 to $25102)"]; not
     checked when the start was not read ([None]). *)
+
+val after_every_event_skipped : result list -> result list
+(** The results of a run whose events were all skipped: each promise of a change
+    passes, ["no event ran (every one skipped): nothing to change"], as the
+    flags that skipped the events say the save already holds what they would
+    have done; the others are kept. *)
 
 val unmet : result list -> result list
 (** The results that failed or were not checked. *)

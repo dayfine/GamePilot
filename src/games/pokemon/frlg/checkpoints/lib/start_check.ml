@@ -25,7 +25,8 @@ let party_only party : Pokemon_engine.Postconditions.t =
     marks = None;
   }
 
-let place what verdict detail = Some { P.what; verdict; detail }
+let place what verdict detail =
+  Some { P.what; verdict; detail; of_change = false }
 
 let place_result (expected : expected) (observed : observed) =
   match (expected.frame, observed.frame_read) with

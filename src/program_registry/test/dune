@@ -1,5 +1,6 @@
 (test
  (name test_program_registry)
+ (modules test_program_registry)
  (libraries
   gamepilot.table_test
   gamepilot.frlg_checkpoints
@@ -7,6 +8,19 @@
   gamepilot.sv_engine
   gamepilot.plza_engine
   gamepilot.bdsp_engine
+  gamepilot.run_options
+  gamepilot.program_registry
+  gamepilot.repo_io))
+
+(test
+ (name test_fly_slot_option)
+ (modules test_fly_slot_option)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.frlg_series
+  gamepilot.frlg_actions
+  gamepilot.pokemon_engine
   gamepilot.run_options
   gamepilot.program_registry
   gamepilot.repo_io))

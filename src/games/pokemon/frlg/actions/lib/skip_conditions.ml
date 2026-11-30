@@ -4,7 +4,31 @@ let party_slot_holds_mail = "party_slot_holds_mail"
 let party_has_species = "party_has_species"
 let bag_has_item = "bag_has_item"
 let coins_at_least = "coins_at_least"
+let on_map = "on_map"
 let max_party_slot = 6
+
+let on_map_arg condition =
+  let prefix = on_map ^ ":" in
+  if String.starts_with ~prefix condition then
+    Some
+      (String.sub condition (String.length prefix)
+         (String.length condition - String.length prefix))
+  else None
+
+let unknown_map known m =
+  if List.mem m known then Ok ()
+  else Error (Printf.sprintf "skip_if on_map:%s: %s is no Fly destination" m m)
+
+let check_on_map ~fly_maps conditions =
+  match List.filter_map on_map_arg conditions with
+  | [] -> Ok ()
+  | named ->
+      let check known =
+        List.fold_left
+          (fun ok m -> Result.bind ok (fun () -> unknown_map known m))
+          (Ok ()) named
+      in
+      Result.bind (fly_maps ()) check
 
 type pokedex = { species : string; seen : bool }
 

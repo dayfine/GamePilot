@@ -8,7 +8,19 @@ type look = {
   remove_mail : bool;
 }
 
-type press = A | B | Up | Down | Left | Right | Wait | Done | Fail of string
+type press =
+  | A
+  | B
+  | Up
+  | Down
+  | Left
+  | Right
+  | Box_left
+  | Box_right
+  | Wait
+  | Done
+  | Fail of string
+
 type target = { species : string; slot : int option }
 
 let by_species species = { species; slot = None }
@@ -233,6 +245,8 @@ let press_to_string = function
   | Down -> "DOWN"
   | Left -> "LEFT"
   | Right -> "RIGHT"
+  | Box_left -> "L"
+  | Box_right -> "R"
   | Wait -> "wait"
   | Done -> "done"
   | Fail why -> "fail: " ^ why

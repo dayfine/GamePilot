@@ -3,7 +3,7 @@
     pokefirered (src/item_menu.c, the REGISTER action) the choice toggles
     [gSaveBlock1Ptr->registeredItem]: the item becomes the registered one, or,
     if it already was, none is. The menu then closes back to the item list. New
-    for 08-super-rod, which registers the Super Rod right after the Fishing
+    for 12-super-rod, which registers the Super Rod right after the Fishing
     Guru's brother gives it, for 09-shiny-shellder to fish with SELECT
     ({!Wild_rng_steps}); the fork has no such action.
 
@@ -12,7 +12,7 @@
     pocket arrows, the cursor and the item menu only), so this cannot tell an
     item already registered and would unregister it. So a plan registers an item
     only where it was just received, under the same skip as receiving it
-    (08-super-rod: [bag_has_item:super-rod:1]), never in a checkpoint that
+    (12-super-rod: [bag_has_item:super-rod:1]), never in a checkpoint that
     starts anywhere; a retry restarts from the save before it, so it stays safe.
 *)
 

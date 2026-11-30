@@ -11,7 +11,6 @@
   test_final_reanchor_replay
   fake_trigger_clock)
  (deps
-  (source_tree eye_box)
   testing12_attempt1_first.wire.jsonl
   testing12_attempt1_final.wire.jsonl
   testing12_attempt2_first.wire.jsonl

@@ -119,15 +119,17 @@ let game_steps ~log ?show_counters ?reset_mode ?encounter_method t plan =
 let legacy_catch = Cal.legacy_catch
 let policy_catch_for = Cal.policy_catch_for
 
-let policy_catch_steps ~log ?reset_mode ?encounter_method ~timings
+let policy_catch_steps ~log ~species ?reset_mode ?encounter_method ~timings
     ?(visual_shiny_check = false) ?(on_miss = fun ~party:_ -> ()) ~config
     ~policy () =
-  Cal.make_policy_catch ~log
+  Cal.make_policy_catch ~log ~species
     ~find_encounter:(find_encounter ~log ?reset_mode ?encounter_method timings)
     ~visual_shiny_check ~on_miss ~config ~policy
 
 let check_summary = Cal.check_summary
-let shiny_at ~log ~slot = check_summary ~log ~slot ~read_miss:false = `Shiny
+
+let shiny_at ~log ~species slot =
+  check_summary ~log ~species ~slot ~read_miss:false = `Shiny
 
 let rng_target_of_wild (tgt : WT.t) : Cal.rng_target =
   {

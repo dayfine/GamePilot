@@ -3,6 +3,8 @@
    Spore user never heals (floor 0): the bag's first item is no potion, and a
    heal ended the catch (testing-4). A foe with catch rate under 100 (Gyarados,
    45) is left uncaught: asleep at full HP it broke 6 balls (testing-4). *)
+let spore = "spore"
+let spore_move_slot = 1
 let max_balls = 10
 let min_catch_rate = 100
 

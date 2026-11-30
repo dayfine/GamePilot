@@ -16,6 +16,7 @@
 (tests
  (names
   test_runner
+  test_runner_skipped
   test_repeat_until
   test_postcondition_check
   test_event_snapshot)
@@ -23,10 +24,15 @@
   scripted_game
   level_grind_world
   test_runner
+  test_runner_skipped
   test_repeat_until
   test_postcondition_check
   test_event_snapshot)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
  (libraries
+  ounit2
+  matchers
   gamepilot.table_test
   yojson
   gamepilot.grid_geometry

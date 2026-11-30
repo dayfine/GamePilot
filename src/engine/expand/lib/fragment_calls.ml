@@ -82,7 +82,15 @@ let rec substitute resolve given :
 let event_id call_id suffix =
   if suffix = "" then call_id else call_id ^ "." ^ suffix
 
-(* One of the fragment's events, filled in for the call. *)
+(* An event's or a call's skip_if flags; none when it has none. *)
+let skip_flags fields =
+  match List.assoc_opt "skip_if" fields with
+  | Some (`List flags) ->
+      List.filter_map (function `String f -> Some f | _ -> None) flags
+  | _ -> []
+
+(* One of the fragment's events, filled in for the call: its own skip_if
+   flags, then the call's. *)
 let instance resolve ~call given template =
   let* filled = substitute resolve given (`Assoc template) in
   let filled = J.fields_of filled in
@@ -95,7 +103,13 @@ let instance resolve ~call given template =
     | None, Some why -> [ ("why", why) ]
     | _ -> []
   in
-  let skip = List.filter (fun (k, _) -> k = "skip_if") call in
+  let own = skip_flags filled and calls = skip_flags call in
+  let skip =
+    match own @ calls with
+    | [] -> []
+    | flags -> [ ("skip_if", `List (List.map (fun f -> `String f) flags)) ]
+  in
+  let filled = List.filter (fun (k, _) -> k <> "skip_if") filled in
   Ok (`Assoc (J.set "id" (`String id) filled @ skip @ why))
 
 let expand_call table resolve call name =

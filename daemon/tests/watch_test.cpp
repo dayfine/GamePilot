@@ -339,6 +339,17 @@ void check_frame_stream() {
   CHECK(server.stream().viewers() == 0);
 }
 
+void check_saved_frame_marks() {
+  CHECK(saved_frame_mark("/runs/r-1/failure.png") == kRecordFailure);
+  CHECK(saved_frame_mark("/runs/r-1/proof-a.png") == kRecordFailure);
+  CHECK(saved_frame_mark("/runs/r-1/kept-shiny-shellder-summary-1.png") ==
+        kRecordKept);
+  CHECK(saved_frame_mark("C:\\runs\\r-1\\kept-shiny-x-encounter-1.png") ==
+        kRecordKept);
+  CHECK(saved_frame_mark("kept-a-1.png") == kRecordKept);
+  CHECK(saved_frame_mark("/runs/kept-r/failure.png") == kRecordFailure);
+}
+
 }  // namespace
 
 int main() {
@@ -351,5 +362,6 @@ int main() {
   check_summary();
   check_server();
   check_frame_stream();
+  check_saved_frame_marks();
   return TEST_RESULT();
 }

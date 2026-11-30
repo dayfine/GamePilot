@@ -24,14 +24,23 @@ Runs on: mGBA, the Switch (in its GBA app).
   `--options tid=N --options sid=N`, `GAMEPILOT_FRLG_TID` / `GAMEPILOT_FRLG_SID`, or
   `trainer_ids.json` in your local FRLG config directory.
 - 02 starts with a full party and stores one member to make room; from then on each catch joins
-  as the sixth member, is checked for the shiny star and goes to the PC.
+  as the sixth member, is checked for the shiny star and goes to the PC. The run folder keeps the
+  shiny's frames for good, at the battle intro's verdict and on the Summary with the star
+  (`kept-shiny-<species>-encounter-1.png`, `kept-shiny-<species>-summary-1.png`): run.json lists
+  them as `kept_frames`, and the disk cleanup never deletes that folder.
 - `08-wake-snorlax` is no catch: it wakes Route 12's sleeping Snorlax with the Poke Flute and the
   sweeper (`--options sweeper=...`, Blastoise by default) knocks it out, then saves, so the way
   south past its tile is open. It needs the Poke Flute, Route 12's Snorlax still asleep, and the
   sweeper in the party (it also beats the fishermen on the way). Route 16's Snorlax is left asleep
   as a spare.
-- `09-shiny-shellder` requires the Super Rod registered on Select, and `10-shiny-scyther` requires
-  5,500 Game Corner coins.
+- `12-super-rod` gets the Super Rod from the Fishing Guru's brother in Route 12's Fishing House:
+  it flies to Lavender and walks south past the tile `08-wake-snorlax` cleared. The sweeper leads
+  for the walk, fighting any fisherman not yet beaten, and Parasect leads again at the end. A save
+  that has just received the rod also registers it on Select; one that had it skips both.
+- `12-super-rod` keeps its number so the catches keep theirs, but a save without the rod runs it
+  before `09-shiny-shellder` and `25-switch-horsea`.
+- `09-shiny-shellder` and `25-switch-horsea` require the Super Rod registered on Select, and
+  `10-shiny-scyther` requires 5,500 Game Corner coins.
 - `11-shiny-paras` keeps its catch in the party (it becomes the Spore catcher of
   [Catcher Prep](catcher_prep.md)'s `02-train-catchers`), so it needs a free party slot; it
   ends outside Route 4's Center, where that checkpoint starts. It is timed for the Switch only.
@@ -49,19 +58,20 @@ Runs on: mGBA, the Switch (in its GBA app).
   and fails without buying when it falls short. Clefairy's (`23`) coins come later.
 
 <!-- generated:needs -->
-- 1 free party slot (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff)
+- 1 free party slot (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff, horsea in 25-switch-horsea)
 - blastoise in the party (party_swap)
 - parasect in the party (party_swap)
 - a member holds no Mail (pc_deposit)
 - a member knows fly (fly)
 - a member knows surf (surf)
+- the lead's move 1 is spore (wild_rng)
 - the thunder badge (fly)
 - the soul badge (surf)
 - money at least ¥24000 (all the purchases)
 - luxury-ball at least x30 (wild_rng)
 - super-repel at least x1 (use_item)
 - rare-candy at least x1 (mart_sell)
-- poke-ball at least x236 (wild_rng)
+- poke-ball at least x250 (wild_rng)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -84,16 +94,22 @@ Give each as `--options KEY=VALUE`:
 | `keep-rare-candy` | 0 to 999 | optional | Rare Candies 20-sell-rare-candies leaves in the bag (plan: 20) |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
+| `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
 <!-- /generated -->
+
+Each Fly uses the member in party slot `fly_slot`, so give `--options fly_slot=N` (the slot of the
+member that knows Fly) with the commands below. Every Fly checks that the member's menu lists FLY and
+stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its first Fly
+(`fly_slot_unset`).
 
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 24-switch-jigglypuff --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 25-switch-horsea --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 24-switch-jigglypuff --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 24-switch-jigglypuff
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 25-switch-horsea --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 25-switch-horsea
 ```
 <!-- /generated -->
 
@@ -113,6 +129,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 09-shiny-shellder | From anywhere outdoors: shiny Shellder with Super Rod on Vermilion City shore, deposited and healed |
 | 10-shiny-scyther | From anywhere outdoors: shiny Scyther prize at Celadon Game Corner, deposited |
 | 11-shiny-paras | From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center |
+| 12-super-rod | From anywhere outdoors: the Super Rod from the Fishing Guru's brother in Route 12's Fishing House, outside it |
 | 13-shiny-meowth | From anywhere outdoors: shiny Meowth in Route 7 grass, deposited and healed |
 | 14-switch-voltorb | From anywhere outdoors: shiny Voltorb in Route 10's north grass, timed for the Switch, deposited and healed |
 | 15-switch-drowzee | From anywhere outdoors: shiny Drowzee in Route 11's west grass, timed for the Switch, deposited and healed |
@@ -125,8 +142,9 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 22-switch-dratini | From anywhere outdoors: shiny Dratini prize at Celadon Game Corner, timed for the Switch, deposited |
 | 23-switch-clefairy | From anywhere outdoors: shiny Clefairy prize at Celadon Game Corner, timed for the Switch, deposited |
 | 24-switch-jigglypuff | From anywhere outdoors: shiny Jigglypuff in Route 3's east grass, timed for the Switch, deposited and healed |
+| 25-switch-horsea | From anywhere outdoors: shiny Horsea with Super Rod on Vermilion City shore, timed for the Switch, deposited and healed |
 
-<!-- plans: bd0bc7ca7654 -->
+<!-- plans: ee4a65d998d1 -->
 <!-- /generated -->
 
 
@@ -139,52 +157,60 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 02-shiny-voltorb | a member holds no Mail (pc_deposit); a member knows fly (fly); the thunder badge (fly); ultra-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 03-shiny-drowzee | a member knows fly (fly); the thunder badge (fly); ultra-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 04-shiny-ekans | a member knows fly (fly); the thunder badge (fly); ultra-ball at least x5 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 05-shiny-growlithe | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 06-shiny-oddish | a member knows fly (fly); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 07-shiny-psyduck | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 05-shiny-growlithe | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 06-shiny-oddish | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 07-shiny-psyduck | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 08-wake-snorlax | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 09-shiny-shellder | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 09-shiny-shellder | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 10-shiny-scyther | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 11-shiny-paras | a member knows fly (fly); the thunder badge (fly); luxury-ball at least x30 (wild_rng); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
-| 13-shiny-meowth | party includes paras; a member knows fly (fly); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 14-switch-voltorb | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 15-switch-drowzee | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 16-switch-magnemite | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 17-switch-pikachu | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 18-switch-magneton | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x57 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 19-switch-tentacool | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 11-shiny-paras | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); luxury-ball at least x30 (wild_rng); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 12-super-rod | party includes paras; blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 13-shiny-meowth | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); super-rod at least x1 (promised before); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 14-switch-voltorb | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 15-switch-drowzee | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 16-switch-magnemite | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 17-switch-pikachu | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 18-switch-magneton | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x57 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 19-switch-tentacool | a member knows fly (fly); a member knows surf (surf); the lead's move 1 is spore (wild_rng); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 20-sell-rare-candies | a member knows fly (fly); the thunder badge (fly); rare-candy at least x1 (mart_sell); at the start, anywhere outdoors where Fly works |
 | 21-game-corner-coins | a member knows fly (fly); the thunder badge (fly); money at least ¥112000 (buy_coins); at the start, anywhere outdoors where Fly works |
 | 22-switch-dratini | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 23-switch-clefairy | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 24-switch-jigglypuff | a member knows fly (fly); the thunder badge (fly); poke-ball at least x19 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 24-switch-jigglypuff | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x19 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 25-switch-horsea | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x14 (wild_rng); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## How many of each
 
 `needs.json`, next to the plans, says how many shinies of each species the program wants: one per
 species, plus one for each evolution in its line that FireRed has no wild encounter of (that one
-has to come from this line), with the reason and the checkpoint that catches it. "Have" below is
-console B's save on 2026-11-30, counted from local dex progress (`dex_progress.json`) and run
-records.
+has to come from this line), with the reason and the checkpoint that catches it.
+
+An evolution wild only out of reach counts the same: Dragonair only from the Safari Zone's Super
+Rod, Persian only on the Sevii Islands, Seadra only by Super Rod off Cinnabar or the Sevii Islands.
+A static encounter counts as a source (Electrode in the Power Plant, Hypno in the story).
+
+"Have" below is console B's save on 2026-11-30, counted from local dex progress
+(`dex_progress.json`) and run records.
 
 `--options target=everything` (the default) reads this file and skips a species already caught as
 many times as it wants; a species the file doesn't list wants one.
 
 | Species | Wanted | Have on B | Still needed | Checkpoint |
 | --- | --- | --- | --- | --- |
-| Magnemite | 1 | 0 | 1 | 16 |
-| Magneton | 1 | 0 | 1 | 18 |
-| Jigglypuff | 2 | 0 | 2 | `24` (run twice) |
-| Dratini | 2 | 0 | 2 | 22 (Game Corner prize, gift RNG) |
+| Magnemite | 1 | 1 | 0 | 16 |
+| Magneton | 1 | 1 | 0 | 18 |
+| Jigglypuff | 2 | 2 | 0 | `24` (run twice) |
+| Dratini | 3 | 2 | 1 | 22 (Game Corner prize, gift RNG) |
 | Articuno | 1 | 0 | 1 | none yet (Seafoam Islands are not mapped) |
-| Horsea | 1 | 0 | 1 | none yet (Seafoam, surfing) |
+| Horsea | 2 | 0 | 2 | `25` (run twice; Super Rod at Vermilion) |
 | Shellder | 2 | 2 | 0 | 09 |
-| Pikachu | 2 | 0 | 2 | 17 (parked) |
-| Tentacool | 1 | 0 | 1 | 19 (parked) |
+| Pikachu | 2 | 2 | 0 | 17 |
+| Tentacool | 1 | 1 | 0 | 19 |
 | Clefairy | 2 | 0 | 2 | 23 (after Dratini; its coins come later) |
 | Ekans, Growlithe, Oddish | 1, 2, 2 | 2, 2, 3 | 0 | 04, 05, 06 |
-| Psyduck, Paras, Meowth | 1 each | 1 each | 0 | 07, 11, 13 |
+| Psyduck, Paras | 1 each | 1 each | 0 | 07, 11 |
+| Meowth | 2 | 1 | 1 | 13 |
 | Voltorb, Drowzee | 1 each | 1 each | 0 | 14, 15 |
 | Scyther, Electabuzz | 1 each | 1 each (run records) | 0 | 10, Wild RNG's 04 |
 
@@ -202,10 +228,12 @@ many times as it wants; a species the file doesn't list wants one.
   `surf_legs`: holds south, west and north, each until a wall or the ledge above the island
   stops the player; a wild Tentacool on the way is fled and the hold taken up again. Not run on
   the console yet.
-- A checkpoint started where its Fly lands (outside that town's Center) fails at once: Fly to the
-  town the player stands in lands where it took off, which the fly action takes for no landing. So
-  the Celadon checkpoints that another Celadon one follows end away from the landing: `20` at the
-  Dept. Store's west door, `21` and the prizes (`10`, `22`, `23`) outside the prize room.
+- A checkpoint's opening Fly is skipped when the run knows the player is already on that town's
+  map (`skip_if` `on_map`), and the player walks instead: a Fly to the town the player stands in
+  lands where it took off, which the fly action takes for no landing.
+- A run that starts from the save with the position unknown still flies, so the Celadon
+  checkpoints that another Celadon one follows also end away from the landing: `20` at the Dept.
+  Store's west door, `21` and the prizes (`10`, `22`, `23`) outside the prize room.
 - A catch already recorded in local progress (`dex_progress.json` under `GAMEPILOT_FRLG_CONFIG`,
   defaulting to `~/.local/share/gamepilot/frlg`) is skipped under `target=everything`,
   `target=missing-on-dex`, and `target=version-exclusive-uncaught`. Use `target=version-exclusive`
