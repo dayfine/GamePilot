@@ -26,8 +26,10 @@ Runs on: mGBA, the Switch (in its GBA app).
 - 02 starts with a full party and stores one member to make room; from then on each catch joins
   as the sixth member, is checked for the shiny star and goes to the PC.
 - `08-super-rod` gets the Super Rod from the Fishing Guru's brother in Route 12's Fishing House:
-  it flies to Lavender and walks south, so Route 12's Snorlax must be woken and its trainers
-  beaten.
+  it flies to Lavender and walks south, so Route 12's Snorlax must be woken. Blastoise leads for
+  the walk, fighting any fisherman not yet beaten, and Parasect leads again at the end. A save
+  that has just received the rod also registers it on Select; one that had the rod already
+  skips the gift and leaves Select as it was.
 - `09-shiny-shellder` requires the Super Rod registered on Select, and `10-shiny-scyther` requires
   5,500 Game Corner coins.
 - `11-shiny-paras` keeps its catch in the party (it becomes the Spore catcher of
@@ -95,7 +97,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 10-shiny-scyther | From anywhere outdoors: shiny Scyther prize at Celadon Game Corner, deposited |
 | 11-shiny-paras | From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center |
 
-<!-- plans: 9c51d90da6bf -->
+<!-- plans: 6132af7cbfe6 -->
 <!-- /generated -->
 
 
