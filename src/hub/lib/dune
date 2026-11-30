@@ -4,6 +4,9 @@
  (libraries
   gamepilot.console_claim
   gamepilot.console_config
+  gamepilot.effects
+  gamepilot.live
+  gamepilot.wire
   gamepilot.program_registry
   gamepilot.run_options
   gamepilot.repo_io
