@@ -1,6 +1,6 @@
 (* Fragment calls expanded with a made-up table: a parameter of kind "shop"
    whose clerk the game looks up, ids from the call's, the call's why and
-   skip_if, and the errors. *)
+   skip_if (after the event's own), and the errors. *)
 
 module T = Engine_expand.Fragment_table
 
@@ -26,6 +26,18 @@ let expanded =
 
 let case = Expand_cases.case
 
+(* A fragment event with its own skip_if. *)
+let skipping =
+  Result.get_ok
+    (T.parse ~source:"f.json"
+       (Yojson.Safe.from_string
+          {|{"format": "gamepilot-fragments/1", "game": "test", "fragments": {
+              "fly_to": {"params": {"shop": "shop"}, "events": [
+                {"id": "fly", "kind": "game_action", "skip_if": ["on_map:{shop}"]}]}}}|}))
+
+let expanded_skipping =
+  Expand_cases.expanded (Engine_expand.Fragment_calls.expand skipping resolve)
+
 let parse text () =
   match T.parse ~source:"f.json" (Yojson.Safe.from_string text) with
   | Ok t ->
@@ -49,6 +61,18 @@ let () =
            ])
         {|{"id":"buy.walk","kind":"route","args":{"target":{"place":"corner_clerk"}},"why":"to the clerk of corner","skip_if":["stocked"]}
 {"id":"buy","kind":"talk","skip_if":["stocked"],"why":"stock up"}|};
+      case "an event's own skip_if, then the call's"
+        (expanded_skipping
+           [
+             {|{"id": "go", "fragment": "fly_to", "args": {"shop": "corner"}, "skip_if": ["stocked"]}|};
+           ])
+        {|{"id":"go.fly","kind":"game_action","skip_if":["on_map:corner","stocked"]}|};
+      case "an event's own skip_if alone"
+        (expanded_skipping
+           [
+             {|{"id": "go", "fragment": "fly_to", "args": {"shop": "corner"}}|};
+           ])
+        {|{"id":"go.fly","kind":"game_action","skip_if":["on_map:corner"]}|};
       case "events that call no fragment are left as they are"
         (expanded [ {|{"id": "x", "kind": "talk"}|} ])
         {|{"id":"x","kind":"talk"}|};

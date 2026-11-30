@@ -31,6 +31,7 @@
           "kind": "game_action",
           "action": "fly",
           "args": {"town": "{town.fly}"},
+          "skip_if": ["on_map:{town.fly}"],
           "declared_after": {"place": "{town.outside}"},
           "why": "Fly to {town}."
         },
@@ -114,6 +115,7 @@
           "kind": "game_action",
           "action": "fly",
           "args": {"town": "{town.fly}"},
+          "skip_if": ["on_map:{town.fly}"],
           "declared_after": {"place": "{town.outside}"},
           "why": "Fly to {town}."
         },
@@ -209,6 +211,7 @@
           "kind": "game_action",
           "action": "fly",
           "args": {"town": "Route10"},
+          "skip_if": ["on_map:Route10"],
           "declared_after": {"place": "route10_center_outside"},
           "why": "Fly to Route 10."
         },
@@ -285,6 +288,7 @@
           "kind": "game_action",
           "action": "fly",
           "args": {"town": "{town.fly}"},
+          "skip_if": ["on_map:{town.fly}"],
           "declared_after": {"place": "{town.outside}"},
           "why": "Fly to {town}."
         },
@@ -335,6 +339,7 @@
           "kind": "game_action",
           "action": "fly",
           "args": {"town": "{town.fly}"},
+          "skip_if": ["on_map:{town.fly}"],
           "declared_after": {"place": "{town.outside}"},
           "why": "Fly to {town}."
         },
@@ -418,6 +423,7 @@
           "kind": "game_action",
           "action": "fly",
           "args": {"town": "{town.fly}"},
+          "skip_if": ["on_map:{town.fly}"],
           "declared_after": {"place": "{town.outside}"},
           "why": "Fly to {town}."
         },

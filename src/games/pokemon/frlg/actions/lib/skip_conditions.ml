@@ -4,6 +4,7 @@ let party_slot_holds_mail = "party_slot_holds_mail"
 let party_has_species = "party_has_species"
 let bag_has_item = "bag_has_item"
 let coins_at_least = "coins_at_least"
+let on_map = "on_map"
 let max_party_slot = 6
 
 type pokedex = { species : string; seen : bool }
