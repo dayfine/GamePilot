@@ -4,13 +4,18 @@
     89)) and the light grey inside a look's circle (about (225, 236, 234)). *)
 
 val yellow : Switch.Solid_color.stats -> bool
-(** Red 200 up, green 150 to 230, blue 80 at most. *)
+(** Red 200 up, green 150 to 250, blue 80 at most. *)
 
 val dark_blue : Switch.Solid_color.stats -> bool
 (** Every channel under 110, blue over red by 20. *)
 
 val light_grey : Switch.Solid_color.stats -> bool
 (** Every channel 200 up, stddevs summing to 30 at most. *)
+
+val slate : Switch.Solid_color.stats -> bool
+(** The main menu's unhighlighted rows (about (70 to 81, 84 to 86, 89)): every
+    channel under 110, blue within 45 of red (grey to blue, not brown), stddevs
+    summing to 40 at most. *)
 
 (** A menu row's or look's reading. *)
 type row =
@@ -24,3 +29,9 @@ val row : Switch.Solid_color.stats -> row
 val only_lit : row list -> int option
 (** The position of the one [Lit] among rows that are otherwise [Dark]; [None]
     when another reads [Other], or none or two are lit. *)
+
+val lit_among :
+  dark:(Switch.Solid_color.stats -> bool) ->
+  Switch.Solid_color.stats list ->
+  int option
+(** {!only_lit} of the rows read {!yellow}, else [dark], else neither. *)

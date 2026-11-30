@@ -1,6 +1,8 @@
 (* new_game: console A's wire log of 00.00-new-game's first pass
    (2026-11-30: English, look 1, "Kosmos", Violet launched from HOME's first
-   tile), replayed through the series' replay.
+   tile), replayed through the series' replay; settings: its wire log of
+   001-settings's pass (2026-11-30: the save, the 17 rows with text speed,
+   autosave and skip cutscenes changed, both prompts answered Yes).
 
    The others: the actual wire logs of gamepilot run sv.autostory using
    --replay video and the fake board. Both videos show the Packages glyph on a synthetic 720p
@@ -12,6 +14,7 @@ module Runs = Sv_autostory_series.Runs
 let plan_dir = "../../plans"
 let plan = Filename.concat plan_dir "000-opening-movie.plan.json"
 let new_game_plan = Filename.concat plan_dir "00.00-new-game.plan.json"
+let settings_plan = Filename.concat plan_dir "001-settings.plan.json"
 
 let replay ?(plan = plan) log code _ =
   match Runs.replay log plan [] with
@@ -40,6 +43,8 @@ let () =
     >::: [
            "recorded new game"
            >:: replay ~plan:new_game_plan "new_game.wire.jsonl" 0;
+           "recorded settings"
+           >:: replay ~plan:settings_plan "settings.wire.jsonl" 0;
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;

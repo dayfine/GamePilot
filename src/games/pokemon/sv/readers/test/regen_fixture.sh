@@ -4,7 +4,16 @@
 # quality 80 at 1080p; the HOME frames redacted to HOME's title row, y 206 to
 # 278) probed by the daemon's probe_images on the native viewport with SV's
 # new-game readers' probes (write_probe_spec.exe TAG), the templates copied
-# from assets/new-game beside the spec.
+# from assets/new-game beside the spec. Also fixtures/settings.<row>.probes.jsonl:
+# every frame in images/settings (console A's 001-settings screens, English,
+# 2026-11-30) probed with 001-settings' readers, three rows searched with the
+# value the checkpoint sets (write_probe_spec.exe settings ROW VALUE); and
+# fixtures/settings.<row>.shifted.probes.jsonl: every such frame again with its
+# colors shifted as another capture card might show them, by
+# dev/reader_fixtures/shift_frame.py (brightness times 0.9 and 1.1, one channel
+# plus or minus 12, 10% toward mid-grey), named <shift>/<image>. shift_frame.py
+# needs Pillow ($SHIFT_PYTHON, default python3; e.g. "uv run --with pillow
+# python3").
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -12,6 +21,7 @@
 set -eu
 here=games/pokemon/sv/readers/test
 tool=${PROBE_IMAGES:-../daemon/build/probe_images}
+shift_python=${SHIFT_PYTHON:-python3}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cp games/pokemon/sv/assets/new-game/*.png "$work"
@@ -22,4 +32,28 @@ for tag in en zh-Hant; do
   "_build/default/$here/write_probe_spec.exe" "$tag" > "$work/spec.json"
   (cd "$work" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
     > "$here/fixtures/new-game.$tag.probes.jsonl"
+done
+
+cp games/pokemon/sv/assets/options/*.png "$work"
+cp "$here"/images/settings/*.jpg "$work"
+for pair in text-speed:fast skip-cutscenes:on show-nicknames:dont-show; do
+  row=${pair%%:*}
+  "_build/default/$here/write_probe_spec.exe" settings "$row" "${pair#*:}" \
+    > "$work/spec.json"
+  (cd "$work" && "$tool" --spec spec.json --viewport native \
+    $(cd "$OLDPWD/$here/images/settings" && ls *.jpg)) \
+    > "$here/fixtures/settings.$row.probes.jsonl"
+done
+
+mkdir "$work/shifted"
+(cd "$here/images/settings" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$work/shifted" $(ls *.jpg))
+cp games/pokemon/sv/assets/options/*.png "$work/shifted"
+for pair in text-speed:fast skip-cutscenes:on show-nicknames:dont-show; do
+  row=${pair%%:*}
+  "_build/default/$here/write_probe_spec.exe" settings "$row" "${pair#*:}" \
+    > "$work/shifted/spec.json"
+  (cd "$work/shifted" && "$tool" --spec spec.json --viewport native \
+    $(ls -d */*.jpg)) \
+    > "$here/fixtures/settings.$row.shifted.probes.jsonl"
 done
