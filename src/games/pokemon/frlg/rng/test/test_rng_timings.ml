@@ -70,7 +70,8 @@ let () =
         "seed 50075 csf 3333 recap 1450 teachy 0 ingame 8358 total 61766";
       (* +3 seed frames, -4 CSF frames (shifts recap, not csf), +10 advances. *)
       case "switch, calibrated" Rng_timings.switch ~seed:50920 ~advances:1555
-        ~calibrations:{ seed_offset = 3; csf_offset = -4; ingame_offset = 10 }
+        ~calibrations:
+          { seed_offset = 3; csf_offset = -4.0; ingame_offset = 10.0 }
         "seed 50125 csf 3333 recap 1383 teachy 0 ingame 8441 total 61832";
       (* Odd vs even target parity on Switch (2 adv/frame in-game): csf_offset=1
          shifts recap_delay_ms by +1 frame (+17 ms) while preserving
@@ -80,11 +81,11 @@ let () =
         "seed 50075 csf 3333 recap 1450 teachy 0 ingame 8350 total 61758";
       case "switch, odd target parity (csf_offset = 1)" Rng_timings.switch
         ~seed:50920 ~advances:1554
-        ~calibrations:{ Rng_timings.no_calibrations with csf_offset = 1 }
+        ~calibrations:{ Rng_timings.no_calibrations with csf_offset = 1.0 }
         "seed 50075 csf 3333 recap 1467 teachy 0 ingame 8350 total 61775";
       gift_case "switch gift, odd parity (csf_offset = 1) shifts recap only"
         Rng_timings.switch ~seed:50920 ~advances:1554
-        ~calibrations:{ Rng_timings.no_calibrations with csf_offset = 1 }
+        ~calibrations:{ Rng_timings.no_calibrations with csf_offset = 1.0 }
         "seed 50075 csf 3333 recap 1467 teachy 0 ingame 12616 total 66041";
       (* Console B Switch runs (TID 15287, SID 51290, 59.999977 fps):
          1. Static Electrode #1 odd target 5217/1015 (FR_Eng delay 30754 ms;
@@ -97,7 +98,7 @@ let () =
         "seed 29909 csf 3333 recap 1450 teachy 0 ingame 8125 total 41367";
       static_case "console B static Electrode #1 odd 5217/1015 (csf_offset = 1)"
         Rng_timings.switch ~seed:30754 ~advances:1015
-        ~calibrations:{ Rng_timings.no_calibrations with csf_offset = 1 }
+        ~calibrations:{ Rng_timings.no_calibrations with csf_offset = 1.0 }
         "seed 29909 csf 3333 recap 1467 teachy 0 ingame 8125 total 41384";
       (* 2. Static Electrode #1 even target A91A/1040 (FR_Eng delay 30620 ms;
             caught on attempt 2/25 on Console B). *)
@@ -112,7 +113,7 @@ let () =
         "seed 34342 csf 3333 recap 1450 teachy 0 ingame 9833 total 47508";
       case "console B wild Electabuzz 4ADF/1732 (csf_offset = 1)"
         Rng_timings.switch ~seed:35187 ~advances:1732
-        ~calibrations:{ Rng_timings.no_calibrations with csf_offset = 1 }
+        ~calibrations:{ Rng_timings.no_calibrations with csf_offset = 1.0 }
         "seed 34342 csf 3333 recap 1467 teachy 0 ingame 9833 total 47525";
       (* 29448 advances: floor((29448 - 12000 + 7500) / 313) * 313 = 24727 on
          Teachy TV, (29448 - 24727) * 16.6667 / 2 - 14067 in game. *)
@@ -133,7 +134,7 @@ let () =
         "error: The title screen delay cannot be less than 30s. Check your \
          seed delay and calibration.";
       case "recap delay too short" Rng_timings.switch ~seed:50920 ~advances:1555
-        ~calibrations:{ Rng_timings.no_calibrations with csf_offset = -70 }
+        ~calibrations:{ Rng_timings.no_calibrations with csf_offset = -70.0 }
         "error: The Recap delay cannot be less than 300ms. Check your Continue \
          Screen calibration.";
       case "negative advances" Rng_timings.switch ~seed:50920 ~advances:300
@@ -147,7 +148,8 @@ let () =
          csf), +10 advances. *)
       static_case "static, switch, calibrated" Rng_timings.switch ~seed:50920
         ~advances:1555
-        ~calibrations:{ seed_offset = 3; csf_offset = -4; ingame_offset = 10 }
+        ~calibrations:
+          { seed_offset = 3; csf_offset = -4.0; ingame_offset = 10.0 }
         "seed 50125 csf 3333 recap 1383 teachy 0 ingame 12708 total 66099";
       (* Static encounter on mGBA: (1555 - 200 + 0) * 1000 / 59.7275 = 22686. *)
       static_case "static, mgba" Rng_timings.mgba ~seed:30740 ~advances:1555

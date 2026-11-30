@@ -118,7 +118,7 @@ let apply_calibration (entry : R.Switch_rng_calibration.entry) p =
 
 let timing_of = function Talk -> T.static | Poke_flute -> T.snorlax
 
-let target ?(exclude_targets = []) p =
+let target ?(exclude_targets = []) ?csf_offset p =
   let* delays, seeds =
     W.seed_column_of ~seeds:p.seeds ~seed_shift:p.seed_shift
   in
@@ -129,7 +129,7 @@ let target ?(exclude_targets = []) p =
   in
   let model, calibrations =
     W.calibrated_model ~boot_offset_ms:p.boot_offset_ms
-      ~ingame_offset:p.ingame_offset raw
+      ~ingame_offset:p.ingame_offset ?csf_offset raw
   in
   let none =
     Printf.sprintf "no shiny static %s in %s at advances %d..%d" p.species
@@ -182,12 +182,12 @@ let rng_target_of_gift (tgt : R.Gift_target.t) : Rng_calibrated_steps.rng_target
 let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
     (plan : plan) (tgt : R.Gift_target.t) : Wild_rng.game_steps =
   let is_switch = plan.frame_model = "switch" in
-  let find_target ~boot_offset_ms ~ingame_offset ~exclude_targets =
+  let find_target ~boot_offset_ms ~ingame_offset ~csf_offset ~exclude_targets =
     let p = { plan with boot_offset_ms; ingame_offset } in
-    Result.map rng_target_of_gift (target ~exclude_targets p)
+    Result.map rng_target_of_gift (target ~exclude_targets ~csf_offset p)
   in
   let calibrate_miss ~label ~(target : Rng_calibrated_steps.rng_target)
-      ~calibrator ~used_boot_offset_ms ~used_ingame_offset
+      ~calibrator ~used_boot_offset_ms ~used_ingame_offset ~used_csf_offset
       (miss : Rng_miss_calibration.summary_miss) =
     let timing : Rng_miss_calibration.target =
       {
@@ -201,7 +201,8 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
     let persistence = if is_switch then persistence else None in
     Rng_miss_calibration.report_and_calibrate ~log ~label ~species:plan.species
       ~encounter:Method1 ~target:timing ?persistence
-      (Rolling { calibrator; used_boot_offset_ms; used_ingame_offset })
+      (Rng_miss_calibration.rolling ~calibrator ~used_boot_offset_ms
+         ~used_ingame_offset ~used_csf_offset)
       miss.observation
   in
   Rng_calibrated_steps.make ~log

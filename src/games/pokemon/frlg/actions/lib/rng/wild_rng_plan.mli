@@ -194,12 +194,18 @@ val seed_column_of :
 val calibrated_model :
   boot_offset_ms:int ->
   ingame_offset:int ->
+  ?csf_offset:float ->
   Frlg_rng.Rng_timings.frame_model ->
   Frlg_rng.Rng_timings.frame_model * Frlg_rng.Rng_timings.calibrations
 (** Applies [boot_offset_ms] directly to [model.fixed_seed_offset_ms] for
     millisecond-accurate seed stepping and builds
-    {!Frlg_rng.Rng_timings.calibrations} with [ingame_offset] (splitting odd
-    Switch parity into [csf_offset]). *)
+    {!Frlg_rng.Rng_timings.calibrations}: [csf_offset] (default
+    {!parity_csf_offset}) and the in-game wait's [ingame_offset] less it. *)
+
+val parity_csf_offset :
+  ingame_offset:int -> Frlg_rng.Rng_timings.frame_model -> float
+(** The CSF offset before any half-frame bump: [ingame_offset]'s odd parity as
+    one frame on 2-advance/frame consoles (the Switch), else 0. *)
 
 val default_catch_config : Battle_catch_steps.config
 (** Default {!Battle_catch_steps.config} (active slot 1, bag rows 0, 30 s
@@ -277,8 +283,10 @@ val slots : t -> (Frlg_rng.Wild_encounter.slot array, string) result
 
 val target :
   ?exclude_targets:(int * int) list ->
+  ?csf_offset:float ->
   t ->
   (Frlg_rng.Wild_target.t, string) result
 (** Reads the seed table and the slots, and searches them: the soonest shiny
-    [species] in the advance range, timed for the frame model. Any
-    [(seed, advance)] pair in [exclude_targets] (default [[]]) is skipped. *)
+    [species] in the advance range, timed for the frame model with
+    {!calibrated_model} ([csf_offset] passed on). Any [(seed, advance)] pair in
+    [exclude_targets] (default [[]]) is skipped. *)

@@ -76,7 +76,10 @@ type spec = {
   catch_mode : Wild_rng_plan.catch_mode;  (** Catch strategy. *)
   visual_shiny_check : bool;  (** Whether battle-intro shiny detection runs. *)
   initial_boot_offset_ms : int;  (** Starting boot timing offset in ms. *)
-  initial_ingame_offset : int;  (** Starting in-game advance offset. *)
+  initial_ingame_offset : int;
+      (** Starting in-game advance offset; on the Switch its odd parity is the
+          starting CSF offset (one frame), which the calibrator's half-frame
+          bumps then move. *)
   calibration_catch :
     species:(unit -> string option) -> Pokemon_catch.Catch_state.policy option;
       (** How a visual miss is caught for its Summary, [species] reading the
@@ -86,6 +89,7 @@ type spec = {
   find_target :
     boot_offset_ms:int ->
     ingame_offset:int ->
+    csf_offset:float ->
     exclude_targets:(int * int) list ->
     (rng_target, string) result;
       (** Recomputes the next target after an offset update or parity skip. *)
@@ -97,6 +101,7 @@ type spec = {
     calibrator:Frlg_rng.Rolling_calibrator.t ->
     used_boot_offset_ms:int ->
     used_ingame_offset:int ->
+    used_csf_offset:float ->
     Rng_miss_calibration.summary_miss ->
     (Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate)
     option;
