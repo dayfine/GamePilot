@@ -191,6 +191,8 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       visual_shiny_check = plan.visual_shiny_check;
       initial_boot_offset_ms = plan.boot_offset_ms;
       initial_ingame_offset = plan.ingame_offset;
+      calibration_catch =
+        Wild_calibration_catch.policy ~log ~ball:plan.capture.ball;
       initial_target = rng_target_of_wild tgt;
       find_target;
       find_encounter =
