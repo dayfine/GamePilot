@@ -130,7 +130,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 24-switch-jigglypuff | From anywhere outdoors: shiny Jigglypuff in Route 3's east grass, timed for the Switch, deposited and healed |
 | 25-switch-horsea | From anywhere outdoors: shiny Horsea with Super Rod on Vermilion City shore, timed for the Switch, deposited and healed |
 
-<!-- plans: 1078e595e0ff -->
+<!-- plans: ec5765f7afef -->
 <!-- /generated -->
 
 
@@ -207,10 +207,12 @@ many times as it wants; a species the file doesn't list wants one.
   `surf_legs`: holds south, west and north, each until a wall or the ledge above the island
   stops the player; a wild Tentacool on the way is fled and the hold taken up again. Not run on
   the console yet.
-- A checkpoint started where its Fly lands (outside that town's Center) fails at once: Fly to the
-  town the player stands in lands where it took off, which the fly action takes for no landing. So
-  the Celadon checkpoints that another Celadon one follows end away from the landing: `20` at the
-  Dept. Store's west door, `21` and the prizes (`10`, `22`, `23`) outside the prize room.
+- A checkpoint's opening Fly is skipped when the run knows the player is already on that town's
+  map (`skip_if` `on_map`), and the player walks instead: a Fly to the town the player stands in
+  lands where it took off, which the fly action takes for no landing.
+- A run that starts from the save with the position unknown still flies, so the Celadon
+  checkpoints that another Celadon one follows also end away from the landing: `20` at the Dept.
+  Store's west door, `21` and the prizes (`10`, `22`, `23`) outside the prize room.
 - A catch already recorded in local progress (`dex_progress.json` under `GAMEPILOT_FRLG_CONFIG`,
   defaulting to `~/.local/share/gamepilot/frlg`) is skipped under `target=everything`,
   `target=missing-on-dex`, and `target=version-exclusive-uncaught`. Use `target=version-exclusive`

@@ -55,6 +55,9 @@ val towns : t -> Towns.t
 val find : t -> string -> (place, string) result
 (** The place of that name; an unknown name's error suggests the nearest. *)
 
+val fly_maps : unit -> (string list, string) result
+(** The table's ({!load}) towns' Fly destinations, by map name. *)
+
 val center_map_of_fly : t -> string -> string option
 (** The Pokemon Center 1F map of the Fly town (["ViridianCity"]), from its
     [nurse] place in the table; [None] when that Fly town has no Center listed.

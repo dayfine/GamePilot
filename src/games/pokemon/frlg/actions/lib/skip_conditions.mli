@@ -23,6 +23,12 @@
     - [coins_at_least:<min>]: the Coin Case already holds at least [<min>] (>=
       1) coins ({!Coin_case.read}; 0 when the Coin Case is not in the bag). For
       Game Corner coin purchases.
+    - [on_map:<map>]: the player is reckoned to stand on map [<map>]
+      ({!Checkpoint_state.map_now}; not a game read, so {!Checkpoint_game}
+      answers it). For a checkpoint's opening Fly to the town the player is
+      already in: a Fly to the town it took off from lands nowhere
+      ([fly_no_landing]), and a walk is shorter. An unknown position holds not:
+      the Fly runs.
 
     Any other name holds never, as before: a plan's flag the run sets by
     nothing. A condition that cannot be read holds not, either form, so its
@@ -45,6 +51,20 @@ val bag_has_item : string
 
 val coins_at_least : string
 (** ["coins_at_least"]. *)
+
+val on_map : string
+(** ["on_map"]. *)
+
+val on_map_arg : string -> string option
+(** The map an [on_map:<map>] condition names; [None] for any other. *)
+
+val check_on_map :
+  fly_maps:(unit -> (string list, string) result) ->
+  string list ->
+  (unit, string) result
+(** Checks that each [on_map:<map>] condition among these names a Fly
+    destination's map ([fly_maps], loaded only when there is one), so a misspelt
+    map cannot hold never and let the Fly run silently. *)
 
 val reads_pokedex : string -> bool
 (** The condition is a [pokedex_seen] or [pokedex_not_seen] one: the run loads
