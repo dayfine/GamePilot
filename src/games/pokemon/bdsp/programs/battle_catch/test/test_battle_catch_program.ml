@@ -283,6 +283,19 @@ let medicine_options =
 let throw_faint_turns =
   [ (luxury, [ Faint ]); (Send_in 1, []); (luxury, [ Caught ]) ]
 
+(* Console A, 2026-11-29 (battle-catch-testing-13): Venusaur's Synthesis
+   (move 1) at 0/5 from earlier battles, where A does nothing; the catcher
+   chose it and sat on the move list until it timed out. Here the list shows
+   it red: the catcher backs out and heals Venusaur from the Bag instead
+   (heal_row 0, a Potion), then throws. A shiny's catch would have stopped
+   the same way. *)
+let zero_pp_turns =
+  [
+    (luxury, [ Player_hp 4 ]);
+    (Medicine (2, "Potion"), [ Player_hp 10 ]);
+    (luxury, [ Caught ]);
+  ]
+
 let options ~target pairs =
   let declare (key, _) : Run_options.declared =
     let value =
@@ -301,9 +314,9 @@ let run state options =
     (Bdsp_battle_catch.Battle_catch.run ~picture
        ~medicine_icons:Fake_bag.icon_pngs ~options)
 
-let check_catch ?lead ?rows ?foe_hp ?paralyzed ?(hud_slide_ms = 0.)
+let check_catch ?lead ?rows ?foe_hp ?paralyzed ?no_pp ?(hud_slide_ms = 0.)
     ?(ends = Overworld) ~target ~row ~turns ~expected pairs =
-  let state = open_battle ?lead ?rows ?foe_hp ?paralyzed ~row turns in
+  let state = open_battle ?lead ?rows ?foe_hp ?paralyzed ?no_pp ~row turns in
   state.hud_slide_ms <- hud_slide_ms;
   let caught, result = run state (options ~target pairs) in
   if (not caught) || result <> expected then failwith result;
@@ -395,6 +408,13 @@ let () =
     ~paralyzed:true ~row:0 ~turns:throw_faint_turns
     ~expected:
       "bdsp.battle_catch: CAUGHT latios (turns=2 balls=2 switches=1 heals=0)"
+    venusaur_out_options;
+  check_catch ~target:"latios" ~rows:[ 2; 1; 3; 4; 5; 6 ] ~foe_hp:1
+    ~paralyzed:true
+    ~no_pp:[ (2, 1) ]
+    ~row:0 ~turns:zero_pp_turns
+    ~expected:
+      "bdsp.battle_catch: CAUGHT latios (turns=3 balls=2 switches=0 heals=1)"
     venusaur_out_options;
   check_catch ~target:"latios" ~row:0 ~ends:Exp_panel ~turns:exp_panel_turns
     ~expected:
