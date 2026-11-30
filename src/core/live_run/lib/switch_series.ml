@@ -38,7 +38,7 @@ let in_session ~already_at_start ~expectation ~create_report ~failed ~result_of
     Daemon_run.save_failure ~log record ~save_states:false;
   outcome
 
-let run_attempt_with_backend ~daemons ~runs_dir ~checkpoint_id ~n ~attempt
+let run_attempt ~daemons ~runs_dir ~checkpoint_id ~n ~attempt
     ?(banner_suffix = "") ~already_at_start ~expectation ~create_report ~failed
     ~result_of body =
   let name = Series_daemons.run_name ~id:checkpoint_id ~n ~attempt () in
@@ -56,13 +56,6 @@ let run_attempt_with_backend ~daemons ~runs_dir ~checkpoint_id ~n ~attempt
   with
   | Error reason -> failed ~repeats:true ~at:"run folder" ~reason
   | Ok (_, outcome) -> outcome
-
-let run_attempt ~daemons ~runs_dir ~checkpoint_id ~n ~attempt ?banner_suffix
-    ~already_at_start ~expectation ~create_report ~failed ~result_of body =
-  run_attempt_with_backend ~daemons ~runs_dir ~checkpoint_id ~n ~attempt
-    ?banner_suffix ~already_at_start ~expectation ~create_report ~failed
-    ~result_of (fun ~log ~(backend : Wire.backend) ->
-      body ~log ~picture:backend.viewport)
 
 let run_series ~daemon ~runs_dir ~backend ~viewport ?program_flags ~daemon_flags
     ~port ~watch ~close_game ~info ~checkpoints body =

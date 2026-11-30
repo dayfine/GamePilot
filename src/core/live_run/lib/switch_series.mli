@@ -38,29 +38,14 @@ val run_attempt :
   create_report:(unit -> Watch_report.t) ->
   failed:(repeats:bool -> at:string -> reason:string -> 'o) ->
   result_of:('o -> (unit, string * string) result) ->
-  (log:(string -> unit) -> picture:Wire.box -> Watch_report.t -> 'o) ->
-  'o
-(** Starts a testing-mode run folder and daemon via
-    {!Series_daemons.start_and_run}, runs [body] guarded by {!run_guarded},
-    captures a failure frame on error ({!Daemon_run.save_failure} with
-    [~save_states:false]), and formats the run's ending via {!ending_of}. *)
-
-val run_attempt_with_backend :
-  daemons:Series_daemons.t ->
-  runs_dir:string ->
-  checkpoint_id:string ->
-  n:int ->
-  attempt:int ->
-  ?banner_suffix:string ->
-  already_at_start:bool ->
-  expectation:Switch.Initial_screen.expectation ->
-  create_report:(unit -> Watch_report.t) ->
-  failed:(repeats:bool -> at:string -> reason:string -> 'o) ->
-  result_of:('o -> (unit, string * string) result) ->
   (log:(string -> unit) -> backend:Wire.backend -> Watch_report.t -> 'o) ->
   'o
-(** Like {!run_attempt}, with the full hello backend for readers that need the
-    capture dimensions to translate measurements in game pixels. *)
+(** Starts a testing-mode run folder and daemon via
+    {!Series_daemons.start_and_run}, runs [body] guarded by {!run_guarded} with
+    the daemon's [hello] backend (the picture's place in the frame is its
+    [viewport]; readers that scale to game pixels use its sizes), captures a
+    failure frame on error ({!Daemon_run.save_failure} with
+    [~save_states:false]), and formats the run's ending via {!ending_of}. *)
 
 val run_series :
   daemon:string ->

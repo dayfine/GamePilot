@@ -46,7 +46,7 @@ let run_trial ~l_stick_png ~runs_dir daemons (plan : Sv_engine.Plan.t)
     (trial : Series_chain.trial) =
   let checkpoint = plan.checkpoint in
   Ok
-    (Switch_series.run_attempt_with_backend ~daemons ~runs_dir
+    (Switch_series.run_attempt ~daemons ~runs_dir
        ~checkpoint_id:checkpoint.checkpoint_id ~n:trial.number ~attempt:1
        ~already_at_start:(Series_chain.trial_already_at_start trial ~attempt:1)
        ~expectation:start_screen

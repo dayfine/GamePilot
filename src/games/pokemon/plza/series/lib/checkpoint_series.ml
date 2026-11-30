@@ -76,8 +76,8 @@ let run_attempt setup plan n ~attempt ~reload ~already_at_start =
     ~create_report:(fun () -> P.Plan_watch.create plan.P.Plan.checkpoint)
     ~failed:(fun ~repeats ~at ~reason -> failed ~repeats at reason)
     ~result_of
-    (fun ~log ~picture report ->
-      setup.attempt ~log ~picture ~reload report plan)
+    (fun ~log ~(backend : Wire.backend) report ->
+      setup.attempt ~log ~picture:backend.viewport ~reload report plan)
 
 let run setup (plan : P.Plan.t) (t : Chain.trial) ~reload =
   let id = plan.checkpoint.checkpoint_id in
