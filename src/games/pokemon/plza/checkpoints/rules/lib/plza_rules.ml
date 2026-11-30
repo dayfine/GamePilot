@@ -55,3 +55,9 @@ let position (_ : Postconditions.t) = None
 
 let end_place (p : Postconditions.t) =
   if Option.is_some p.place || p.flags <> [] then Some p else None
+
+(* No action here is known not to make a promise of a change: each is
+   checked unless every event was skipped. *)
+let can_change (_ : Action.t Engine_rules.Event_action.t)
+    (_ : Engine_postcondition.Postcondition.result) =
+  true

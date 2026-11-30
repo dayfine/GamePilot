@@ -1,5 +1,5 @@
-(* Postcondition.after_every_event_skipped: when no event of a run ran, a
-   promise of a change from the start (a count gained or used, money spent)
+(* Postcondition.nothing_made, over a run's results: when no event that could
+   make them ran, a promise of a change from the start (a count gained or used, money spent)
    passes, and every other result stays as it was. *)
 
 open OUnit2
@@ -17,9 +17,9 @@ type result = Postcondition.result = {
 }
 [@@deriving test_matcher, show]
 
-let skipped results = Postcondition.after_every_event_skipped results
+let skipped results = List.map Postcondition.nothing_made results
 let verdict v = equal_to ~printer:show_verdict v
-let nothing_ran = "no event ran (every one skipped): nothing to change"
+let nothing_ran = "no event that could make it ran (each skipped)"
 
 let tests =
   [
