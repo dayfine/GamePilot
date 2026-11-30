@@ -304,6 +304,10 @@ let route_off_forbidden _ =
   in
   assert_that c (equal_to ~printer:int_printer 403)
 
+let route_serves_panel _ =
+  let c, _, _ = Http_router.route (temp_hub ()) "GET" "/manual.js" "" in
+  assert_that c (equal_to ~printer:int_printer 200)
+
 let route_status_off _ =
   let _, _, body = Http_router.route (temp_hub ()) "GET" "/api/manual" "" in
   assert_that
@@ -346,4 +350,5 @@ let () =
            "a header is found in any case" >:: header_any_case;
            "the routes are 403 with control off" >:: route_off_forbidden;
            "GET /api/manual says off" >:: route_status_off;
+           "GET /manual.js serves the panel" >:: route_serves_panel;
          ])
