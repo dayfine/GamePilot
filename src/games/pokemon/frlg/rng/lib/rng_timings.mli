@@ -76,6 +76,12 @@ val static_fixed_duration_ms : int
 (** 5000: the static encounter's own share of the in-game wait, in ms (4000 ms
     save load + recap and 1000 ms opening and closing the Start menu). *)
 
+val snorlax_fixed_duration_ms : int
+(** 15700: the Poké Flute Snorlax encounter's own share of the in-game wait, in
+    ms ([SNORLAX_FIXED_DURATION] in [PokemonFRLG_BlindNavigation.cpp]: 4000 ms
+    save load + recap, 1500 ms talking, 10000 ms for YES and the Poké Flute
+    tune, and 200 ms for the press on "woke up!"). *)
+
 type calibrations = {
   seed_offset : int;
       (** Frames added to the title screen's wait, to hit the target seed. *)
@@ -152,4 +158,18 @@ val static :
     Articuno, Moltres, or Electrode): same title-screen and continue-screen
     timing as {!sweet_scent}, using [static_advances_offset] and checked against
     {!static_fixed_duration_ms} with zero extra minimum wait, matching
+    [PokemonFRLG_BlindNavigation.cpp]. *)
+
+val snorlax :
+  frame_model ->
+  seed_delay_ms:int ->
+  advances:int ->
+  use_teachy_tv:bool ->
+  calibrations ->
+  (t, string) result
+(** The waits for a Method 1 Snorlax woken by the Poké Flute (Route 12 or Route
+    16): {!static}'s timing with [static_advances_offset]
+    ([DEFAULT_ADVANCES_OFFSET]), checked against {!snorlax_fixed_duration_ms}
+    plus the C++'s 300 ms [MIN_PRESS_GAP], so the in-game wait is at least 16000
+    ms, as the C++'s ["Snorlax"] in-game sequence in
     [PokemonFRLG_BlindNavigation.cpp]. *)

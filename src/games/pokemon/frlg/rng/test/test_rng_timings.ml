@@ -49,6 +49,18 @@ let static_case name model ~seed ~advances ?(teachy = false)
     expectation;
   }
 
+let snorlax_case name model ~seed ~advances ?(teachy = false)
+    ?(calibrations = Rng_timings.no_calibrations) expectation =
+  {
+    Table_test.name;
+    input =
+      (fun () ->
+        text
+          (Rng_timings.snorlax model ~seed_delay_ms:seed ~advances
+             ~use_teachy_tv:teachy calibrations));
+    expectation;
+  }
+
 let () =
   Table_test.run "rng_timings"
     [
@@ -148,4 +160,15 @@ let () =
         ~advances:600
         "error: The in-game delay is too short for the static encounter \
          presses.";
+      (* Snorlax: (2500 - 200 + 160) * 16.6667 / 2 = 20500 on Switch. *)
+      snorlax_case "snorlax, switch, no calibration" Rng_timings.switch
+        ~seed:50920 ~advances:2500
+        "seed 50075 csf 3333 recap 1450 teachy 0 ingame 20500 total 73908";
+      (* Snorlax's floor: 15700 ms of presses + the 300 ms press gap. *)
+      snorlax_case "snorlax, switch at 16000 ms floor" Rng_timings.switch
+        ~seed:50920 ~advances:1960
+        "seed 50075 csf 3333 recap 1450 teachy 0 ingame 16000 total 69408";
+      snorlax_case "snorlax, one advance under the floor" Rng_timings.switch
+        ~seed:50920 ~advances:1959
+        "error: The in-game delay is too short for the Snorlax presses.";
     ]

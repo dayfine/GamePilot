@@ -36,9 +36,23 @@ let mgba =
 
 let continue_screen_frames = 200
 let recap_base_delay_ms = 1450
-let sweet_scent_fixed_duration_ms = 7400
-let gift_fixed_duration_ms = 8200
-let static_fixed_duration_ms = 5000
+
+(* Each in-game sequence's own share of the in-game wait, in ms: the C++'s
+ *_FIXED_DURATION constants (PokemonFRLG_BlindNavigation.cpp). *)
+type fixed_durations = {
+  sweet_scent : int;
+  gift : int;
+  static_encounter : int;
+  snorlax : int;
+}
+
+let fixed_durations =
+  { sweet_scent = 7400; gift = 8200; static_encounter = 5000; snorlax = 15700 }
+
+let sweet_scent_fixed_duration_ms = fixed_durations.sweet_scent
+let gift_fixed_duration_ms = fixed_durations.gift
+let static_fixed_duration_ms = fixed_durations.static_encounter
+let snorlax_fixed_duration_ms = fixed_durations.snorlax
 
 type calibrations = { seed_offset : int; csf_offset : int; ingame_offset : int }
 
@@ -147,3 +161,8 @@ let static m ~seed_delay_ms ~advances ~use_teachy_tv c =
   compute ~advances_offset:m.static_advances_offset
     ~fixed_duration_ms:static_fixed_duration_ms ~min_wait_ms:0
     ~label:"static encounter" m ~seed_delay_ms ~advances ~use_teachy_tv c
+
+let snorlax m ~seed_delay_ms ~advances ~use_teachy_tv c =
+  compute ~advances_offset:m.static_advances_offset
+    ~fixed_duration_ms:snorlax_fixed_duration_ms ~min_wait_ms:min_press_gap_ms
+    ~label:"Snorlax" m ~seed_delay_ms ~advances ~use_teachy_tv c
