@@ -98,7 +98,9 @@ std::string run_row_json(const RunRow& row);
 std::string run_rows_json(const std::vector<RunRow>& rows);
 
 // A run folder's file the hub may serve, by its path in the folder: the
-// notes, the log, the failure frame, the recorded frames and their index.
+// notes, the log, the failure frame, the frames the run kept for good
+// (kept-*.png, Effects.keep_run_frame: a shiny's), the recorded frames and
+// their index.
 // Never wire.jsonl (tens of MB: the probe timeline summarizes it).
 bool servable_run_file(std::string_view path);
 std::string_view run_file_type(std::string_view path);

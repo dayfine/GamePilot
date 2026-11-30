@@ -175,3 +175,38 @@ let cases =
   ]
 
 let () = Table_test.run "skip_conditions" cases
+
+(* on_map names a Fly destination's map; the maps load only when one is
+   named. *)
+let on_map conditions =
+  let loads = ref 0 in
+  let fly_maps () =
+    incr loads;
+    Ok [ "CeladonCity"; "Route10" ]
+  in
+  let result =
+    match Frlg_actions.Skip_conditions.check_on_map ~fly_maps conditions with
+    | Ok () -> "ok"
+    | Error e -> e
+  in
+  Printf.sprintf "%s (maps loaded %d)" result !loads
+
+let () =
+  Table_test.run "skip_conditions on_map"
+    [
+      case "a Fly destination's map"
+        (fun () -> on_map [ "on_map:CeladonCity"; "stocked" ])
+        "ok (maps loaded 1)";
+      case "a misspelt map fails"
+        (fun () -> on_map [ "on_map:CeladonCty" ])
+        "skip_if on_map:CeladonCty: CeladonCty is no Fly destination (maps \
+         loaded 1)";
+      case "no on_map: nothing loaded"
+        (fun () -> on_map [ "pokedex_seen:magikarp" ])
+        "ok (maps loaded 0)";
+      case "the argument"
+        (fun () ->
+          Option.value ~default:"none"
+            (Frlg_actions.Skip_conditions.on_map_arg "on_map:Route10"))
+        "Route10";
+    ]

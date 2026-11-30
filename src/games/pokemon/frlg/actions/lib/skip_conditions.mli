@@ -55,6 +55,17 @@ val coins_at_least : string
 val on_map : string
 (** ["on_map"]. *)
 
+val on_map_arg : string -> string option
+(** The map an [on_map:<map>] condition names; [None] for any other. *)
+
+val check_on_map :
+  fly_maps:(unit -> (string list, string) result) ->
+  string list ->
+  (unit, string) result
+(** Checks that each [on_map:<map>] condition among these names a Fly
+    destination's map ([fly_maps], loaded only when there is one), so a misspelt
+    map cannot hold never and let the Fly run silently. *)
+
 val reads_pokedex : string -> bool
 (** The condition is a [pokedex_seen] or [pokedex_not_seen] one: the run loads
     the species' names to check it. *)
