@@ -181,13 +181,15 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/08-super-rod.plan.json
-frlg 08-super-rod from anywhere outdoors: 1 game_action, 2 route, 1 talk, 1 answer, 1 scene
+frlg 08-super-rod from anywhere outdoors: 3 game_action, 2 route, 1 talk, 1 answer, 1 scene
 fly_lavender: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south
-to_brother: [run] route to Route12_FishingHouse (4, 5) north
+attacker_leads: [party_swap] game_action {"species":"blastoise","target_slot":1}
+to_brother: [run] route to Route12_FishingHouse (4, 5) north fighting trainers
 talk_brother: talk skip_if bag_has_item:super-rod:1
 like_to_fish: answer yes skip_if bag_has_item:super-rod:1 once_per_save
 rod_received: scene => Route12_FishingHouse (4, 5) north skip_if bag_has_item:super-rod:1
 out_of_house: [run] route to Route12 (12, 87) south
+catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
 retries 0
 postconditions:
 item super-rod at least 1

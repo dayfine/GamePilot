@@ -35,6 +35,8 @@ Runs on: mGBA, the Switch (in its GBA app).
   ends outside Route 4's Center, where that checkpoint starts. It is timed for the Switch only.
 
 <!-- generated:needs -->
+- blastoise in the party (party_swap)
+- parasect in the party (party_swap)
 - a member holds no Mail (pc_deposit)
 - a member knows fly (fly)
 - a member knows surf (surf)
@@ -93,7 +95,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 10-shiny-scyther | From anywhere outdoors: shiny Scyther prize at Celadon Game Corner, deposited |
 | 11-shiny-paras | From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center |
 
-<!-- plans: 3a9aa027ef9b -->
+<!-- plans: 9c51d90da6bf -->
 <!-- /generated -->
 
 
@@ -109,7 +111,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 05-shiny-growlithe | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 06-shiny-oddish | a member knows fly (fly); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 07-shiny-psyduck | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 08-super-rod | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 08-super-rod | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 09-shiny-shellder | a member knows fly (fly); the thunder badge (fly); super-rod at least x1 (promised before); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 10-shiny-scyther | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 11-shiny-paras | a member knows fly (fly); the thunder badge (fly); luxury-ball at least x30 (wild_rng); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |

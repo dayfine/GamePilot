@@ -15,11 +15,18 @@
         "why": "Lavender: Route 12 runs south from it to the Fishing House."
       },
       {
+        "id": "attacker_leads",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {"species": "blastoise", "target_slot": 1},
+        "why": "Blastoise (Surf, Strength) leads for Route 12's fishermen: the Spore Parasect who leads the catch checkpoints knows mostly status moves, and a trainer battle needs damage."
+      },
+      {
         "id": "to_brother",
         "kind": "route",
         "action": "run",
-        "args": {"target": {"place": "route12_fishing_house_brother"}},
-        "why": "South along Route 12 (its Snorlax woken, its fishermen beaten) into the Fishing House, facing the Fishing Guru's brother."
+        "args": {"target": {"place": "route12_fishing_house_brother"}, "fight_trainers": true},
+        "why": "South along Route 12 (its Snorlax woken) into the Fishing House, fighting any fisherman not beaten yet who sees the player, facing the Fishing Guru's brother."
       },
       {
         "id": "talk_brother",
@@ -48,13 +55,20 @@
         "action": "run",
         "args": {"target": {"place": "route12_fishing_house_outside"}},
         "why": "Outdoors on Route 12, where 09-shiny-shellder flies from."
+      },
+      {
+        "id": "catcher_leads",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {"species": "parasect", "target_slot": 1},
+        "why": "The Spore Parasect leads again, as the catch checkpoints after this one expect."
       }
     ]
   },
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "Starts anywhere outdoors in Kanto but Lavender Town, with Route 12's Snorlax woken (the Poke Flute) and its trainers beaten. The Super Rod is not registered on SELECT here; 09-shiny-shellder needs that.",
+    "notes": "Starts anywhere outdoors in Kanto but Lavender Town, with Route 12's Snorlax woken (the Poke Flute) and the catch checkpoints' party: the Spore Parasect leading, Blastoise in it. Blastoise leads for the walk, so a fisherman not beaten yet is fought with Surf, and the Parasect leads again at the end. The Super Rod is not registered on SELECT here; 09-shiny-shellder needs that.",
     "postconditions": {
       "items": [
         {"item": "super-rod", "at_least": 1}
