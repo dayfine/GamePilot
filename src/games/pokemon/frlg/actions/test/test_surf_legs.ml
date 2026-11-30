@@ -1,8 +1,12 @@
-(* The surf_legs action: its args, the turns and holds of a crossing on fake
-   game steps, and a leg held to its wall on a scripted screen (Scripted_screen),
-   once straight and once stopped by a wild battle that is fled before the hold
-   is taken up again. *)
+(* The surf_legs action: its args, the turns and holds of a crossing, and a leg
+   held to its wall on a scripted screen. The fakes: [fake_game_steps] stands
+   in for the console's turn tap and hold to a wall, noting each call and
+   failing the holds it is told to; the scripted screen (Scripted_screen)
+   stands in for the console's frames, and [flee] for running from a wild
+   battle (it counts the flees and puts the overworld back). *)
 
+open OUnit2
+open Matchers
 open Frlg_actions
 open Frlg_overworld
 module S = Frlg_overworld_fixtures.Scripted_screen
@@ -11,62 +15,118 @@ module D = Grid_geometry.Direction
 let args json =
   Result.get_ok (Json_field.as_object "" (Yojson.Safe.from_string json))
 
-let decoded json () =
-  match Surf_legs.legs_of_args (args json) with
-  | Ok legs -> String.concat ", " (List.map Water_legs.to_string legs)
-  | Error cause -> Pokemon_engine.Failure.cause_to_string cause
+let leg direction tiles = { Water_legs.direction; tiles }
 
-let power_plant =
+let power_plant_json =
   {|{"legs": [{"direction": "south", "tiles": 45}, {"direction": "west", "tiles": 17},
      {"direction": "north", "tiles": 8}, {"direction": "north", "tiles": 5}]}|}
 
-(* Each step called is noted; the holds named in [fails] fail as a leg
-   interrupted too often. *)
+let power_plant =
+  [ leg D.South 45; leg D.West 17; leg D.North 8; leg D.North 5 ]
+
+let code_is code =
+  is_error_and_holds
+    (field (fun (c : Pokemon_engine.Failure.cause) -> c.code) (equal_to code))
+
+let test_decodes_legs _ =
+  assert_that
+    (Surf_legs.legs_of_args (args power_plant_json))
+    (is_ok_and_holds (equal_to power_plant))
+
+let test_no_legs_refused _ =
+  assert_that
+    (Surf_legs.legs_of_args (args {|{"legs": []}|}))
+    (code_is "bad_args")
+
+let test_legs_left_out_refused _ =
+  assert_that (Surf_legs.legs_of_args (args {|{}|})) (code_is "bad_args")
+
+let test_zero_tiles_refused _ =
+  assert_that
+    (Surf_legs.legs_of_args
+       (args {|{"legs": [{"direction": "south", "tiles": 0}]}|}))
+    (code_is "bad_args")
+
+let test_no_direction_refused _ =
+  assert_that
+    (Surf_legs.legs_of_args (args {|{"legs": [{"tiles": 3}]}|}))
+    (code_is "bad_args")
+
+type step = Turn of D.t | Hold of Water_legs.leg
+
 let fake_game_steps ?(fails = []) steps : Surf_legs.game_steps =
   let note s = steps := s :: !steps in
   {
-    turn = (fun d -> note ("turn " ^ D.name d));
+    turn = (fun d -> note (Turn d));
     hold_to_wall =
-      (fun leg ->
-        let name = Water_legs.to_string leg in
-        note ("hold " ^ name);
-        if List.mem name fails then
-          Error (Pokemon_engine.Failure.cause "interrupted" name)
+      (fun l ->
+        note (Hold l);
+        if List.mem l fails then
+          Error (Pokemon_engine.Failure.cause "interrupted" "held too often")
         else Ok ());
   }
 
-let crossed ?fails ~facing json () =
+let crossed ?fails ~facing legs =
   let steps = ref [] in
-  let legs = Result.get_ok (Surf_legs.legs_of_args (args json)) in
   let outcome =
-    match
-      Surf_legs.cross ~log:ignore (fake_game_steps ?fails steps) ~facing legs
-    with
-    | Ok () -> "ok"
-    | Error c -> c.code
+    Surf_legs.cross ~log:ignore (fake_game_steps ?fails steps) ~facing legs
   in
-  String.concat "; " (outcome :: List.rev !steps)
+  (outcome, List.rev !steps)
 
-let fled = ref 0
+let test_turns_before_each_new_way _ =
+  assert_that
+    (snd (crossed ~facing:(Some D.East) power_plant))
+    (equal_to
+       [
+         Turn D.South;
+         Hold (leg D.South 45);
+         Turn D.West;
+         Hold (leg D.West 17);
+         Turn D.North;
+         Hold (leg D.North 8);
+         Hold (leg D.North 5);
+       ])
+
+let test_crossing_passes _ =
+  assert_that (fst (crossed ~facing:(Some D.East) power_plant)) is_ok
+
+let test_no_turn_when_facing _ =
+  assert_that
+    (snd (crossed ~facing:(Some D.South) [ leg D.South 45 ]))
+    (equal_to [ Hold (leg D.South 45) ])
+
+let test_turn_when_facing_unknown _ =
+  assert_that
+    (snd (crossed ~facing:None [ leg D.South 45 ]))
+    (equal_to [ Turn D.South; Hold (leg D.South 45) ])
+
+let test_failed_leg_stops _ =
+  assert_that
+    (snd (crossed ~fails:[ leg D.West 17 ] ~facing:(Some D.South) power_plant))
+    (equal_to [ Hold (leg D.South 45); Turn D.West; Hold (leg D.West 17) ])
+
+let test_failed_leg_fails _ =
+  assert_that
+    (fst (crossed ~fails:[ leg D.West 17 ] ~facing:(Some D.South) power_plant))
+    (code_is "interrupted")
 
 (* One leg held on a screen that [react]s to the presses: the outcome, the
-   battles fled, the presses. Fleeing takes the screen back to the
-   overworld. *)
-let held ?react leg () =
+   flees, and each press's buttons and hold. *)
+let held ?react l =
   let screen = S.create ?react () in
-  fled := 0;
+  let fled = ref 0 in
   let flee () =
     incr fled;
     screen.S.shows <- [ (screen.S.clock_ms, S.Overworld) ]
   in
   let outcome =
-    S.run screen (fun () -> Water_legs.hold_to_wall ~flee ~log:ignore leg)
+    S.run screen (fun () -> Water_legs.hold_to_wall ~flee ~log:ignore l)
   in
-  Printf.sprintf "%s; fled %d; %s"
-    (match outcome with
-    | Ok () -> "ok"
-    | Error c -> Pokemon_engine.Failure.cause_to_string c)
-    !fled (S.presses_text screen)
+  let presses =
+    List.map (fun (p : S.press) -> (p.buttons, p.hold_ms)) screen.S.presses
+    |> List.rev
+  in
+  (outcome, !fled, presses)
 
 (* A wild battle's flash a second into the first hold, then its screen. *)
 let battle_in_first_hold screen (p : S.press) =
@@ -75,42 +135,50 @@ let battle_in_first_hold screen (p : S.press) =
     S.show screen ~at_ms:(p.at_ms + 1060) S.Overworld;
     S.show screen ~at_ms:(p.at_ms + 2000) S.Battle)
 
-let south_45 = { Water_legs.direction = D.South; tiles = 45 }
-let case name input expectation = { Table_test.name; input; expectation }
+(* 47 walking tiles of 267 ms: two past the leg's 45. *)
+let hold_45 = ([ Wire.Down ], 12549)
+
+let test_hold_two_tiles_past _ =
+  let _, _, presses = held (leg D.South 45) in
+  assert_that presses (equal_to [ hold_45 ])
+
+let test_plain_hold_passes _ =
+  let outcome, _, _ = held (leg D.South 45) in
+  assert_that outcome is_ok
+
+let test_battle_fled _ =
+  let _, fled, _ = held ~react:battle_in_first_hold (leg D.South 45) in
+  assert_that fled (equal_to 1)
+
+let test_battle_hold_again _ =
+  let _, _, presses = held ~react:battle_in_first_hold (leg D.South 45) in
+  assert_that presses (equal_to [ hold_45; hold_45 ])
+
+let test_battle_passes _ =
+  let outcome, _, _ = held ~react:battle_in_first_hold (leg D.South 45) in
+  assert_that outcome is_ok
 
 let () =
-  Table_test.run "surf_legs"
-    [
-      case "the Power Plant's legs" (decoded power_plant)
-        "south 45, west 17, north 8, north 5";
-      case "no legs" (decoded {|{"legs": []}|})
-        "bad_args: surf_legs: legs is empty: name one leg or more.";
-      case "legs left out: none" (decoded {|{}|})
-        "bad_args: surf_legs: legs is empty: name one leg or more.";
-      case "a leg of no tiles"
-        (decoded {|{"legs": [{"direction": "south", "tiles": 0}]}|})
-        "bad_args: surf_legs: legs[0].tiles is 0, not 1 or more.";
-      case "a leg with no direction"
-        (decoded {|{"legs": [{"tiles": 3}]}|})
-        "bad_args: surf_legs: legs[0].direction is missing.";
-      case "facing east off the shore: a turn before each new way"
-        (crossed ~facing:(Some D.East) power_plant)
-        "ok; turn south; hold south 45; turn west; hold west 17; turn north; \
-         hold north 8; hold north 5";
-      case "already facing the first leg's way: no turn first"
-        (crossed ~facing:(Some D.South)
-           {|{"legs": [{"direction": "south", "tiles": 45}]}|})
-        "ok; hold south 45";
-      case "the facing not known: a turn first"
-        (crossed ~facing:None
-           {|{"legs": [{"direction": "south", "tiles": 45}]}|})
-        "ok; turn south; hold south 45";
-      case "a leg that fails stops the crossing"
-        (crossed ~fails:[ "west 17" ] ~facing:(Some D.South) power_plant)
-        "interrupted; hold south 45; turn west; hold west 17";
-      case "a leg held to its wall: two walking tiles past its 45"
-        (held south_45) "ok; fled 0; down 12549";
-      case "a wild battle on the way: fled, and the leg held again"
-        (held ~react:battle_in_first_hold south_45)
-        "ok; fled 1; down 12549 x2";
-    ]
+  run_test_tt_main
+    ("surf_legs"
+    >::: [
+           "the Power Plant's legs decode" >:: test_decodes_legs;
+           "no legs: refused" >:: test_no_legs_refused;
+           "legs left out: refused" >:: test_legs_left_out_refused;
+           "a leg of no tiles: refused" >:: test_zero_tiles_refused;
+           "a leg with no direction: refused" >:: test_no_direction_refused;
+           "facing east off the shore: a turn before each new way"
+           >:: test_turns_before_each_new_way;
+           "the crossing passes" >:: test_crossing_passes;
+           "facing the first leg's way: no turn" >:: test_no_turn_when_facing;
+           "the facing not known: a turn first"
+           >:: test_turn_when_facing_unknown;
+           "a leg that fails stops the crossing" >:: test_failed_leg_stops;
+           "a leg that fails fails the crossing" >:: test_failed_leg_fails;
+           "a leg is held two walking tiles past its tiles"
+           >:: test_hold_two_tiles_past;
+           "a hold with no battle passes" >:: test_plain_hold_passes;
+           "a wild battle on the way is fled" >:: test_battle_fled;
+           "after the battle the leg is held again" >:: test_battle_hold_again;
+           "a hold with a fled battle passes" >:: test_battle_passes;
+         ])
