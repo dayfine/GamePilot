@@ -197,9 +197,17 @@ let swiper_fainted_turns =
   ]
 
 (* Console A, 2026-11-29 (battle-catch-testing-6): the caught text, then the
-   party's EXP panel, which waits for a button. The catcher ends the run on
-   the panel. *)
-let exp_panel_turns = [ (luxury, []); (luxury, [ Caught_then_exp ]) ]
+   party's EXP panel, which waits for a button. The panel is not the catch:
+   the catcher presses B through it, sees the caught Pokémon's screen,
+   answers its nickname prompt No (B) and ends when the black screen is
+   over. *)
+let exp_panel_turns = [ (luxury, []); (luxury, [ Caught ]) ]
+
+(* Console A, 2026-11-29 (battle-catch-testing-9): Latios fainted, the EXP
+   panel came up, and the battle went black. Here it faints after a ball
+   (Memento): the EXP panel and the black screen come as after a catch, but
+   no caught screen, so it is not a catch. *)
+let memento_turns = [ (luxury, []); (luxury, [ Foe_faints ]) ]
 
 (* That run's options: balls only, no status, False Swipe, setup or wall. *)
 let ball_only_options =
@@ -321,7 +329,26 @@ let check_catch ?lead ?rows ?foe_hp ?paralyzed ?no_pp ?(hud_slide_ms = 0.)
   let caught, result = run state (options ~target pairs) in
   if (not caught) || result <> expected then failwith result;
   if state.turns <> [] then failwith "catch reported before all turns played";
+  if not state.nickname_declined then failwith "nickname prompt not declined";
   if state.screen <> ends then failwith "catch reported on another screen"
+
+let check_memento () =
+  let state = open_battle ~row:0 memento_turns in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let outcome =
+    play state
+      (Bdsp_battle_catch.Battle_catch.run_outcome ~picture
+         ~medicine_icons:Fake_bag.icon_pngs
+         ~options:(options ~target:"latios" ball_only_options))
+  in
+  (match outcome with
+  | Ok (Pokemon_catch.Catch_runner.Foe_fainted _, line) ->
+      if
+        line
+        <> "bdsp.battle_catch: FOE FAINTED, latios not caught (turns=2 balls=2)"
+      then failwith line
+  | Ok (_, line) | Error line -> failwith ("memento: not foe_fainted: " ^ line));
+  if state.screen <> Overworld then failwith "memento: ended before the black"
 
 let () =
   check_catch ~target:"groudon" ~row:1 ~turns:groudon_turns
@@ -416,10 +443,11 @@ let () =
     ~expected:
       "bdsp.battle_catch: CAUGHT latios (turns=3 balls=2 switches=0 heals=1)"
     venusaur_out_options;
-  check_catch ~target:"latios" ~row:0 ~ends:Exp_panel ~turns:exp_panel_turns
+  check_catch ~target:"latios" ~row:0 ~turns:exp_panel_turns
     ~expected:
       "bdsp.battle_catch: CAUGHT latios (turns=2 balls=2 switches=0 heals=0)"
     ball_only_options;
+  check_memento ();
   let immune_options =
     List.filter
       (fun (key, _) ->

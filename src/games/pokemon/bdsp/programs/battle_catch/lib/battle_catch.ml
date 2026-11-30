@@ -11,6 +11,11 @@ let paused_line target reason (s : CR.summary) =
   Printf.sprintf "bdsp.battle_catch: paused on %s (%s; turns=%d balls=%d)"
     target reason s.turns s.balls_thrown
 
+let fainted_line target (s : CR.summary) =
+  Printf.sprintf
+    "bdsp.battle_catch: FOE FAINTED, %s not caught (turns=%d balls=%d)" target
+    s.turns s.balls_thrown
+
 let format_outcome target = function
   | CR.Caught s -> (true, caught_line target s)
   | CR.Paused { reason; summary } -> (false, paused_line target reason summary)
@@ -22,6 +27,7 @@ let format_outcome target = function
       ( false,
         Printf.sprintf "bdsp.battle_catch: foe ended on %s (turns=%d)" target
           s.turns )
+  | CR.Foe_fainted s -> (false, fainted_line target s)
   | CR.Failed { reason; summary } ->
       ( false,
         Printf.sprintf "bdsp.battle_catch: failed on %s (%s; turns=%d)" target
@@ -44,11 +50,19 @@ let run_checked ~picture (cfg : Opts.t) =
         timing = BCS.default_timing;
       }
   in
-  CR.run ~log:Effects.show_log ~fainted:cfg.start.fainted steps cfg.policy
-  |> format_outcome cfg.target
+  let outcome =
+    CR.run ~log:Effects.show_log ~fainted:cfg.start.fainted steps cfg.policy
+  in
+  Ok (outcome, snd (format_outcome cfg.target outcome))
 
-let run ~picture ~medicine_icons ?(options = Run_options.none) () =
+let run_outcome ~picture ~medicine_icons ?(options = Run_options.none) () =
   match Opts.of_run_options options with
-  | Error e -> (false, "bdsp.battle_catch: invalid options: " ^ e)
+  | Error e -> Error ("bdsp.battle_catch: invalid options: " ^ e)
   | Ok cfg ->
       run_checked ~picture { cfg with bag = { cfg.bag with medicine_icons } }
+
+let run ~picture ~medicine_icons ?options () =
+  match run_outcome ~picture ~medicine_icons ?options () with
+  | Error line -> (false, line)
+  | Ok (CR.Caught _, line) -> (true, line)
+  | Ok (_, line) -> (false, line)

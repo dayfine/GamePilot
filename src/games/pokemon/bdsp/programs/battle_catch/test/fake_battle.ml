@@ -1,5 +1,11 @@
 (* Stand-in battle screens driven by controller input. The scenario supplies
-   effects of a turn only after the correct action is used. *)
+   effects of a turn only after the correct action is used.
+
+   A battle ends as BDSP's do (PokemonBDSP_BasicCatcher.cpp's order): a catch
+   shows the caught dialog, the party's EXP panel, then the caught Pokémon's
+   blue screen with its nickname prompt (A there is Yes, which opens the
+   keyboard: the fake fails), then black; a foe that faints shows its faint
+   dialog, the EXP panel, then black. *)
 
 type action =
   | Move of int * int
@@ -19,7 +25,7 @@ type turn_effect =
   | Player_hp of int
   | Faint
   | Caught
-  | Caught_then_exp
+  | Foe_faints
 
 type screen =
   | Battle of int
@@ -36,8 +42,9 @@ type screen =
   | Dialog
   | Fade
   | Overworld
-  | Caught_dialog
+  | End_dialog
   | Exp_panel
+  | Nickname_prompt
 
 type t = {
   mutable screen : screen;
@@ -57,6 +64,8 @@ type t = {
   mutable bag : Fake_bag.t;
   mutable no_pp : (int * int) list;
       (** [(party slot, move slot)] with no PP left: A on one does nothing. *)
+  mutable caught : bool;  (** The battle ends in a catch, not a faint. *)
+  mutable nickname_declined : bool;  (** B answered the nickname prompt. *)
 }
 
 let active state = state.party.(0)
@@ -89,6 +98,8 @@ let open_battle ?(lead = 1) ?rows ?(foe_hp = max_foe_hp) ?(paralyzed = false)
     menu_since = None;
     bag;
     no_pp;
+    caught = false;
+    nickname_declined = false;
   }
 
 let describe = function
@@ -114,13 +125,15 @@ let apply state = function
       state.hp.(active state - 1) <- 0;
       state.screen <- Forced_prompt
   | Caught ->
-      state.fade_started <- state.now;
-      state.screen <- Fade
-  | Caught_then_exp -> state.screen <- Caught_dialog
+      state.caught <- true;
+      state.screen <- End_dialog
+  | Foe_faints ->
+      state.foe_hp <- 0;
+      state.screen <- End_dialog
 
 let end_of_turn state action =
   match (action, state.screen) with
-  | Send_in _, _ | _, (Fade | Caught_dialog) -> ()
+  | Send_in _, _ | _, End_dialog -> ()
   | _ when state.aqua_ring ->
       state.foe_hp <- min max_foe_hp (state.foe_hp + (max_foe_hp / 16))
   | _ -> ()
@@ -161,6 +174,10 @@ let use_medicine state =
   let item = Fake_bag.use state.bag in
   finish_turn state (Medicine (active state, item)) (Battle 0)
 
+let fade state =
+  state.fade_started <- state.now;
+  state.screen <- Fade
+
 let press state button =
   match (state.screen, button) with
   | Battle row, Wire.Up when row >= 0 -> state.screen <- Battle ((row + 3) mod 4)
@@ -200,7 +217,15 @@ let press state button =
   | Dialog, Wire.A ->
       state.screen <- Battle 0;
       state.menu_since <- None
-  | Caught_dialog, Wire.A -> state.screen <- Exp_panel
+  | End_dialog, Wire.A -> state.screen <- Exp_panel
+  | Exp_panel, Wire.B when state.caught -> state.screen <- Nickname_prompt
+  | Exp_panel, Wire.B -> fade state
+  | Nickname_prompt, Wire.A ->
+      failwith "answered Yes to the nickname: the keyboard opened"
+  | Nickname_prompt, Wire.B ->
+      state.nickname_declined <- true;
+      fade state
+  | (Fade | Overworld), Wire.B -> ()
   | _ -> failwith ("unexpected " ^ Wire.string_of_button button)
 
 let color (r, g, b) (sr, sg, sb) =
@@ -309,6 +334,16 @@ let move_list state =
   (("bdsp_move_info_badge", color (83., 154., 225.) (8., 8., 8.)) :: cells)
   @ numbers
 
+(* The caught Pokémon's blue screen as the fork's ReceivePokemonDetector
+   expects it (its colour's shares at a channel sum of 255), under the
+   nickname prompt's white dialog box. *)
+let nickname_prompt =
+  [
+    ("bdsp_receive_left", color (58.5, 86.9, 109.6) (3., 3., 3.));
+    ("bdsp_receive_right", color (58.5, 86.9, 109.6) (3., 3., 3.));
+  ]
+  @ dialog
+
 let note_menu state =
   match (state.screen, state.menu_since) with
   | Battle _, None -> state.menu_since <- Some state.now
@@ -320,8 +355,9 @@ let probes state =
   match state.screen with
   | Battle row -> action_menu state row
   | Forced_prompt -> forced_switch
-  | Dialog | Caught_dialog -> dialog
+  | Dialog | End_dialog -> dialog
   | Exp_panel -> exp_panel
+  | Nickname_prompt -> nickname_prompt
   | Medicine_target ready_at when state.now >= ready_at -> medicine_target
   | Fight _ -> move_list state
   | Bag -> Fake_bag.probes state.bag ~under_menu:false

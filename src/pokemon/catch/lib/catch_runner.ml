@@ -4,6 +4,7 @@ type event =
   | Caught
   | No_balls
   | Foe_ended
+  | Foe_fainted
   | Battle_lost
   | Unexpected of string
 
@@ -21,6 +22,7 @@ type outcome =
   | Caught of summary
   | No_balls of summary
   | Foe_ended of summary
+  | Foe_fainted of summary
   | Paused of { reason : string; summary : summary }
   | Failed of { reason : string; summary : summary }
 
@@ -205,6 +207,9 @@ let step ~log steps policy fainted c (ev : (event, string) result) =
   | Ok Foe_ended ->
       log "Wild foe ended the battle";
       Either.Right (Foe_ended c.summary)
+  | Ok Foe_fainted ->
+      log "Wild foe fainted: not caught";
+      Either.Right (Foe_fainted c.summary)
   | Ok Battle_lost ->
       Either.Right (Failed { reason = "battle lost"; summary = c.summary })
   | Ok (Unexpected reason) ->

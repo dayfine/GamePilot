@@ -96,6 +96,8 @@ let run_policy_catch ~label game_steps (pc : policy_catch_steps)
         { end_ = Capture_ended (Out_of_balls None); capture = None }
     | CR.Foe_ended _ ->
         { end_ = Capture_ended (Failed "foe ended battle"); capture = None }
+    | CR.Foe_fainted _ ->
+        { end_ = Capture_ended (Failed "foe fainted"); capture = None }
     | CR.Failed { reason; _ } ->
         { end_ = Capture_ended (Failed reason); capture = None })
 

@@ -1,8 +1,8 @@
-module B = Switch.Black_screen
-module H = Screen_graph.Held_screen
 module P = Switch.Switch_presses
 module Hud = Bdsp_readers.Battle_hud
 module Exp_panel = Bdsp_readers.Battle_exp_panel
+module Receive = Bdsp_readers.Receive_pokemon_screen
+module End = Battle_catch_end
 module CS = Pokemon_catch.Catch_state
 module CR = Pokemon_catch.Catch_runner
 module Cursor = Battle_party_cursor
@@ -27,6 +27,7 @@ type timing = {
   black_hold_ms : float;
   status_cycle_ms : int;
   hud_settle_ms : float;
+  end_timeout_ms : int;
 }
 
 type config = {
@@ -50,6 +51,7 @@ let default_timing : timing =
     black_hold_ms = 200.;
     status_cycle_ms = 2200;
     hud_settle_ms = 300.;
+    end_timeout_ms = 120_000;
   }
 
 let tap t btn =
@@ -90,25 +92,18 @@ let ensure_probes cfg tr =
         : string list);
     tr.subscribed <- true)
 
-let is_not_black m = if not (B.shown m) then Some () else None
-
-let wait_battle_end ~log cfg tr =
+(* A catch only on the caught Pokémon's screen, never on the black screen or
+   the EXP panel alone: a foe that faints (Memento, Healing Wish) shows both. *)
+let battle_end ~log cfg tr m =
   let t = cfg.timing in
-  if tr.balls_thrown <= 0 then
-    Ok (CR.Unexpected "black screen before any ball was thrown")
-  else (
-    log "Battle faded to black after ball throw; waiting for fade clear...";
-    ignore
-      (H.wait_for ~timeout_ms:t.event_timeout_ms
-         (H.held t.black_hold_ms is_not_black));
-    Ok (CR.Caught : CR.event))
-
-let exp_panel_event ~log tr =
-  if tr.balls_thrown <= 0 then
-    Ok (CR.Unexpected "EXP panel before any ball was thrown")
-  else (
-    log "EXP panel after a ball throw: target caught";
-    Ok (CR.Caught : CR.event))
+  End.finish ~log ~balls_thrown:tr.balls_thrown
+    {
+      press_hold_ms = t.press_hold_ms;
+      press_cooldown_ms = t.press_cooldown_ms;
+      black_hold_ms = t.black_hold_ms;
+      timeout_ms = t.end_timeout_ms;
+    }
+    m
 
 let action_menu_event cfg tr m =
   let t = cfg.timing in
@@ -124,6 +119,8 @@ let action_menu_event cfg tr m =
 let inspect_frame ~log cfg tr m =
   let t = cfg.timing in
   match Hud.classify_screen m with
+  | _ when Receive.shown m || Exp_panel.shown m ->
+      Some (battle_end ~log cfg tr m)
   | Hud.Action_menu -> action_menu_event cfg tr m
   | Hud.Forced_switch ->
       Some
@@ -131,12 +128,13 @@ let inspect_frame ~log cfg tr m =
   | Hud.Dialog ->
       P.press ~hold_ms:t.press_hold_ms ~cooldown_ms:t.dialog_advance_ms Wire.A;
       None
-  | Hud.Black -> Some (wait_battle_end ~log cfg tr)
-  | Hud.Other when Exp_panel.shown m -> Some (exp_panel_event ~log tr)
+  | Hud.Black when tr.balls_thrown <= 0 ->
+      Some (Ok (CR.Unexpected "black screen before any ball was thrown"))
+  | Hud.Black -> Some (battle_end ~log cfg tr m)
   | Hud.Other -> None
 
-(* The party's EXP gains follow the caught text: the target is in a ball. *)
-let is_event_screen m = Hud.classify_screen m <> Hud.Other || Exp_panel.shown m
+let is_event_screen m =
+  Hud.classify_screen m <> Hud.Other || Exp_panel.shown m || Receive.shown m
 
 let rec poll_event ~log cfg tr deadline =
   let remaining = int_of_float (deadline -. Effects.now ()) in
@@ -191,6 +189,9 @@ let throw_ball ~log cfg tr ~fallback_ball_steps name =
   | Some prev when prev <> name -> move_pockets t fallback_ball_steps
   | Some _ -> ());
   tap t Wire.A;
+  (* A catch needs a ball: the caught screen's probes from the first one. *)
+  if tr.balls_thrown = 0 then
+    ignore (Effects.subscribe (End.probes ~picture:cfg.picture) : string list);
   tr.last_ball <- Some name;
   tr.balls_thrown <- tr.balls_thrown + 1;
   finish_turn t tr

@@ -27,6 +27,10 @@ type event =
   | Foe_ended
       (** The wild foe ended the battle (fled, Teleported, Selfdestructed,
           Roared, or fainted to Struggle). *)
+  | Foe_fainted
+      (** The wild foe fainted (Memento, Healing Wish, Explosion, recoil or our
+          attack): the battle ended with no catch. A game reports it only from
+          what it saw of the battle's end, never because a ball was thrown. *)
   | Battle_lost  (** The player's party was defeated. *)
   | Unexpected of string
       (** Unrecognized screen or prompt; triggers a safe {!Paused} stop. *)
@@ -67,7 +71,9 @@ type outcome =
   | No_balls of summary
       (** Bag ran out of the configured Poké Ball before catching. *)
   | Foe_ended of summary
-      (** Wild foe ended the battle (fled, fainted, or forced battle end). *)
+      (** Wild foe ended the battle (fled or forced battle end). *)
+  | Foe_fainted of summary
+      (** The wild foe fainted: the target is gone, and the attempt failed. *)
   | Paused of { reason : string; summary : summary }
       (** Stopped safely on a live menu for the player to take over (limit
           reached, unexpected screen, or no healthy send-in left). *)
