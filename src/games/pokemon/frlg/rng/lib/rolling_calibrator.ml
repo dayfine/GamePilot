@@ -5,6 +5,8 @@ type sample = {
   implied_boot_offset_ms : float;
   implied_ingame_offset : int;
   seed_exact : bool;
+  used_boot_offset_ms : int;
+  used_ingame_offset : int;
 }
 
 type advance_obs = {
@@ -36,7 +38,7 @@ let max_history_length = 10
 let max_seed_delta_frames = 30
 let max_advance_delta = 50
 let min_parity_lock_samples = 3
-let min_seed_exact_samples = 3
+let min_boot_samples = 3
 let default_frame_duration_ms = Rng_timings.switch.frame_duration_ms
 
 let create ?(max_history = max_history_length)
@@ -82,14 +84,6 @@ let parity_locked t =
   | Some max_neg, Some min_pos -> max_neg <= min_pos
   | _ -> false
 
-let sum_samples samples =
-  List.fold_left
-    (fun (boot_acc, ingame_acc, n) s ->
-      ( boot_acc +. s.implied_boot_offset_ms,
-        ingame_acc + s.implied_ingame_offset,
-        n + 1 ))
-    (0.0, 0, 0) samples
-
 let round_int x = int_of_float (Float.round x)
 
 let median ints =
@@ -98,24 +92,34 @@ let median ints =
   let mid = float_of_int (sorted.((n - 1) / 2) + sorted.(n / 2)) in
   round_int (mid /. 2.0)
 
-(* A hit needs the seed exact, so once enough samples hit it, the in-game
-   offset is their median: off-seed boots also missed in-game frames
-   (2026-11-29-10-shiny-shellder-testing-4: off-seed implied offsets ran 3 adv
-   above the seed-exact ones). *)
-let ingame_estimate samples ~ingame_sum ~sample_count =
+(* A hit needs the seed exact, and off-seed boots also missed in-game frames
+   (2026-11-29-10-shiny-shellder-testing-4: their implied offsets ran 3 adv
+   above the seed-exact ones), so only seed-exact samples move the in-game
+   offset: their median, else the offset in use. *)
+let ingame_estimate samples ~(latest : sample) =
   let exact =
     List.filter_map
       (fun s -> if s.seed_exact then Some s.implied_ingame_offset else None)
       samples
   in
-  if List.length exact >= min_seed_exact_samples then median exact
-  else round_int (float_of_int ingame_sum /. float_of_int sample_count)
+  match exact with [] -> latest.used_ingame_offset | _ -> median exact
 
-let compute_estimate samples =
-  let boot_sum, ingame_sum, sample_count = sum_samples samples in
+(* One cold boot's jitter moved the boot offset a whole frame (run 3's first
+   sample), so it holds until the window has a few samples, then is their
+   mean. *)
+let boot_estimate samples ~(latest : sample) ~sample_count =
+  if sample_count < min_boot_samples then latest.used_boot_offset_ms
+  else
+    let sum =
+      List.fold_left (fun acc s -> acc +. s.implied_boot_offset_ms) 0.0 samples
+    in
+    round_int (sum /. float_of_int sample_count)
+
+let compute_estimate ~latest samples =
+  let sample_count = List.length samples in
   {
-    boot_offset_ms = round_int (boot_sum /. float_of_int sample_count);
-    ingame_offset = ingame_estimate samples ~ingame_sum ~sample_count;
+    boot_offset_ms = boot_estimate samples ~latest ~sample_count;
+    ingame_offset = ingame_estimate samples ~latest;
     sample_count;
   }
 
@@ -138,12 +142,14 @@ let record t ~used_boot_offset_ms ~used_ingame_offset ~seed_delta_frames
         implied_boot_offset_ms;
         implied_ingame_offset;
         seed_exact = seed_delta_frames = 0;
+        used_boot_offset_ms;
+        used_ingame_offset;
       }
     in
     let obs = { used_ingame_offset; seed_delta_frames; advance_delta } in
     let next_samples = take t.max_history (sample :: t.samples) in
     let next_obs = take t.max_history (obs :: t.advance_obs) in
-    let estimate = compute_estimate next_samples in
+    let estimate = compute_estimate ~latest:sample next_samples in
     Accepted
       {
         state = { t with samples = next_samples; advance_obs = next_obs };

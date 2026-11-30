@@ -721,7 +721,8 @@ let policy_decisions =
             (Frlg_rng.Rng_miss_search.find_seed_index ~delays ~seeds
                ~seed:tgt.seed ~table_delay_ms:tgt.table_delay_ms)
         in
-        let miss_idx = idx + 1 in
+        (* Seed-exact: only such a sample moves the in-game offset. *)
+        let miss_idx = idx in
         let miss_adv = tgt.advance + 15 in
         let st =
           Frlg_rng.Rng_state.of_seed ~seed:seeds.(miss_idx) ~advance:miss_adv
@@ -782,7 +783,7 @@ let policy_decisions =
             Printf.sprintf "n=%d boot=%d ingame=%d csf=%d adj=%d logged=%b"
               est.sample_count est.boot_offset_ms est.ingame_offset
               cals.csf_offset cals.ingame_offset has_history_log)
-      "n=1 boot=-17 ingame=-15 csf=1 adj=-16 logged=true";
+      "n=1 boot=0 ingame=-15 csf=1 adj=-16 logged=true";
     case "live_calibrated_game_steps logs 1-based attempt/total on each reset"
       (fun () ->
         let plan =

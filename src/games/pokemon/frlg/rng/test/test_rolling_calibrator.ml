@@ -336,30 +336,30 @@ let test_parity_lock_unit () =
 (* Observed Console B Static Electrode #1 successful 2-attempt Luxury Ball catch
    on EVEN target A91A/1040 (paired positive trace alongside the failed ODD
    5217/1015 parity-locked trace above):
-   - Attempt 1 (boot=747, ingame=4): hit 5FD4 (-1 frame), advance 1042 (+2 adv)
-     -> calibrates to boot_offset_ms=764, ingame_offset=2; not parity locked.
-   - Attempt 2 (boot=764, ingame=2): lands exact A91A/1040 (0 frames, 0 adv)
-     -> converges cleanly at boot_offset_ms=764, ingame_offset=2; parity_locked
-        remains false. *)
+   - Attempt 1 (boot=747, ingame=4): hit 5FD4 (-1 frame), advance 1042 (+2 adv).
+     One off-seed sample moves neither offset now: the boot offset waits for
+     three samples, the in-game one for a seed-exact sample.
+   - Attempt 2 lands the seed (0 frames) at +2 adv -> ingame_offset=2; the boot
+     offset still holds. Not parity locked either time. *)
 let test_console_b_electrode_success () =
   let cal1, est1 =
     Rolling_calibrator.record Rolling_calibrator.empty ~used_boot_offset_ms:747
       ~used_ingame_offset:4 ~seed_delta_frames:(-1) ~advance_delta:2
     |> expect_accepted "electrode A91A/1040 attempt 1"
   in
-  check_eq ~show:string_of_int "attempt 1 boot_offset_ms" 764
+  check_eq ~show:string_of_int "attempt 1 boot_offset_ms" 747
     est1.boot_offset_ms;
-  check_eq ~show:string_of_int "attempt 1 ingame_offset" 2 est1.ingame_offset;
+  check_eq ~show:string_of_int "attempt 1 ingame_offset" 4 est1.ingame_offset;
   check_eq ~show:string_of_int "attempt 1 sample_count" 1 est1.sample_count;
   check_eq ~show:string_of_bool "attempt 1 not parity locked" false
     (Rolling_calibrator.parity_locked cal1);
   let cal2, est2 =
     Rolling_calibrator.record cal1 ~used_boot_offset_ms:est1.boot_offset_ms
       ~used_ingame_offset:est1.ingame_offset ~seed_delta_frames:0
-      ~advance_delta:0
+      ~advance_delta:2
     |> expect_accepted "electrode A91A/1040 attempt 2"
   in
-  check_eq ~show:string_of_int "attempt 2 boot_offset_ms" 764
+  check_eq ~show:string_of_int "attempt 2 boot_offset_ms" 747
     est2.boot_offset_ms;
   check_eq ~show:string_of_int "attempt 2 ingame_offset" 2 est2.ingame_offset;
   check_eq ~show:string_of_int "attempt 2 sample_count" 2 est2.sample_count;
@@ -413,8 +413,9 @@ let test_mgba_non_regression () =
 
 (* 2026-11-29-10-shiny-shellder-testing-4, attempts 8-17 as (used in-game
    offset, seed delta, advance delta): the mean of all ten implied offsets is
-   25, the median of the four seed-exact ones (22, 27, 24, 22) is 23. With one
-   seed-exact sample among the first three, the mean of all stands. *)
+   25, the median of the four seed-exact ones (22, 27, 24, 22) is 23. The first,
+   off-seed, keeps the offset in use (23); the second, seed-exact, sets 22.
+   The first sample's boot jitter (-1 frame) holds the boot offset. *)
 let test_seed_exact_ingame_fit () =
   let samples =
     [
@@ -440,8 +441,12 @@ let test_seed_exact_ingame_fit () =
   in
   let _, ests = List.fold_left record (Rolling_calibrator.empty, []) samples in
   let ests = List.rev ests in
-  check_eq ~show:string_of_int "first three: mean of all" 26
-    (List.nth ests 2).ingame_offset;
+  check_eq ~show:string_of_int "off-seed first: offset in use" 23
+    (List.nth ests 0).ingame_offset;
+  check_eq ~show:string_of_int "off-seed first: boot held" 750
+    (List.nth ests 0).boot_offset_ms;
+  check_eq ~show:string_of_int "seed-exact second: its offset" 22
+    (List.nth ests 1).ingame_offset;
   check_eq ~show:string_of_int "all ten: seed-exact median" 23
     (List.nth ests 9).ingame_offset
 

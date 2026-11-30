@@ -376,7 +376,9 @@ let test_method1_rolling_miss_calibration () =
       (Frlg_rng.Rng_miss_search.find_seed_index ~delays ~seeds ~seed:tgt.seed
          ~table_delay_ms:tgt.table_delay_ms)
   in
-  let miss_idx = idx + 1 in
+  (* Seed-exact: only such a sample moves the in-game offset, and one sample
+     holds the boot offset. *)
+  let miss_idx = idx in
   let miss_adv = tgt.advance + 15 in
   let gen =
     Frlg_rng.Pokemon_generation.pokemon_of_state

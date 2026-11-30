@@ -12,10 +12,12 @@
     - Extreme outliers ([abs seed_delta_frames > max_seed_delta_frames] or
       [abs advance_delta > max_advance_delta]) are rejected so a Summary OCR
       misread cannot poison the rolling window.
-    - [ingame_offset] is fitted from the seed-exact samples alone once there are
-      enough (a hit needs the seed exact, and off-seed boots ran a few advances
-      short), as a single combined advance offset; odd Switch parity is split
-      into [csf_offset] (1 adv/frame) downstream when computing timings. *)
+    - [ingame_offset] moves only on seed-exact samples (their median: a hit
+      needs the seed exact, and off-seed boots ran a few advances short), as a
+      single combined advance offset; odd Switch parity is split into
+      [csf_offset] (1 adv/frame) downstream when computing timings.
+    - [boot_offset_ms] holds until the window has {!min_boot_samples} samples,
+      so one cold boot's jitter does not move it a whole frame. *)
 
 type sample = {
   implied_boot_offset_ms : float;
@@ -26,15 +28,18 @@ type sample = {
       (** Implied ideal [ingame_offset] for this attempt:
           [used_ingame_offset - advance_delta]. *)
   seed_exact : bool;  (** The attempt hit the target seed. *)
+  used_boot_offset_ms : int;  (** The boot offset the attempt used. *)
+  used_ingame_offset : int;  (** The in-game offset the attempt used. *)
 }
 (** One accepted calibration observation in the rolling window. *)
 
 type estimate = {
   boot_offset_ms : int;
-      (** Rounded mean of [implied_boot_offset_ms] across the rolling window. *)
+      (** Rounded mean of [implied_boot_offset_ms] across the rolling window,
+          once it has {!min_boot_samples} samples. *)
   ingame_offset : int;
-      (** Median [implied_ingame_offset] of the window's seed-exact samples once
-          there are {!min_seed_exact_samples}, else the rounded mean of all. *)
+      (** Median [implied_ingame_offset] of the window's seed-exact samples;
+          with none, the newest sample's [used_ingame_offset]. *)
   sample_count : int;
       (** Number of samples currently in the rolling window ([1..max_history]).
       *)
@@ -67,9 +72,9 @@ val max_advance_delta : int
 val min_parity_lock_samples : int
 (** Minimum number of recent samples ([3]) required to declare a parity lock. *)
 
-val min_seed_exact_samples : int
-(** Seed-exact samples ([3]) before the in-game offset is fitted from them
-    alone. *)
+val min_boot_samples : int
+(** Samples ([3]) before the boot offset moves; until then it is the newest
+    sample's [used_boot_offset_ms]. *)
 
 val default_frame_duration_ms : float
 (** Frame duration in ms used to convert [seed_delta_frames] to milliseconds
