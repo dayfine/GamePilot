@@ -1,0 +1,23 @@
+(test
+ (name test_opening_series)
+ (deps
+  opening.wire.jsonl
+  still_seated.wire.jsonl
+  ../../plans/000-opening-movie.plan.json)
+ (libraries
+  ounit2
+  gamepilot.sv_autostory_series
+  gamepilot.run_flags
+  gamepilot.run_options))
+
+(rule
+ (targets opening.wire.jsonl still_seated.wire.jsonl)
+ (deps opening.wire.jsonl.gz still_seated.wire.jsonl.gz)
+ (action
+  (progn
+   (with-stdout-to
+    opening.wire.jsonl
+    (run gzip -dc opening.wire.jsonl.gz))
+   (with-stdout-to
+    still_seated.wire.jsonl
+    (run gzip -dc still_seated.wire.jsonl.gz)))))

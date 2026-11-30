@@ -8,7 +8,7 @@ The PR numbers below describe proposed changes. Land them in order. Each PR exte
 
 The [first SV checkpoint plan](../../src/games/pokemon/sv/programs/autostory/plans/000-opening-movie.plan.json) starts after name and appearance confirmation. It watches for the bedroom stick glyph while pressing A, stands up, checks that the prompt clears, and walks left. The reader and the bounded button-mash action live under the game so another SV program can use them.
 
-Run `cd src && opam exec -- dune runtest games/pokemon/sv` to exercise it without hardware. The tests load the plan through the SV engine and feed it probe measurements generated from synthetic 720p and 1080p images. They cover a stable prompt, a lookalike, a clipped glyph, flicker and a failed stand. The last walk follows the fork’s timing and still needs a bedroom position reader. Profile selection, registry and series dispatch, wire-log replay and console qualification remain in M1 PR 1.
+Run `cd src && opam exec -- dune runtest games/pokemon/sv` to exercise it without hardware. The tests load the plan through the SV engine and feed it probe measurements generated from synthetic 720p and 1080p images. They cover a stable prompt, a lookalike, a clipped glyph, flicker and a failed stand. The last walk follows the fork’s timing and still needs a bedroom position reader. The registry now dispatches [SV AutoStory](../guide/sv/autostory.md) through the shared Switch series runner. Fake-controller wire logs cover a passing run and a failed stand through checkpoint replay. Fresh-profile selection, evidence of the final bedroom position and qualification on console recordings remain in M1 PR 1.
 
 ## M1 · From New Game to the Treasure Hunt
 

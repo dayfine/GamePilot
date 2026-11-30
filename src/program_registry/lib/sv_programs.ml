@@ -1,0 +1,26 @@
+open Descriptor
+
+let game =
+  {
+    game_id = "sv";
+    game_name = "Pokémon Scarlet and Violet";
+    delete_save_icons = [];
+    switch = None;
+  }
+
+let autostory =
+  {
+    id = "sv.autostory";
+    game;
+    name = "AutoStory";
+    category = Story;
+    description =
+      "Plays the Scarlet and Violet story checkpoint by checkpoint on the same \
+       save.";
+    doc = "docs/guide/sv/autostory.md";
+    checkpoints = Some "src/games/pokemon/sv/programs/autostory/plans";
+    backends = [ Switch ];
+    viewport = Native;
+    rules = Sv_story;
+    options = [];
+  }

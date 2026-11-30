@@ -46,13 +46,26 @@ let select ids ~from_id ~to_id =
   let* to_id = resolve ids to_id in
   select_resolved ids ~from_id ~to_id
 
-let select_range ~plan_dir ~from_id ~to_id =
+let range all ~from_id ~to_id =
   let ( let* ) = Result.bind in
-  let* all = checkpoint_ids plan_dir in
   let* from_id = resolve all from_id in
   let* to_id = resolve all to_id in
   let* selected, after = select_resolved all ~from_id ~to_id in
   Ok { from_id; to_id; selected; after; all }
+
+let select_range ~plan_dir ~from_id ~to_id =
+  Result.bind (checkpoint_ids plan_dir) (fun all -> range all ~from_id ~to_id)
+
+let select_optional_range ~plan_dir ~from_id ~to_id =
+  let ( let* ) = Result.bind in
+  let* all = checkpoint_ids plan_dir in
+  match (from_id, all) with
+  | Some from_id, _ ->
+      range all ~from_id ~to_id:(Option.value to_id ~default:from_id)
+  | None, [] -> Error ("no *.plan.json in " ^ plan_dir)
+  | None, first :: rest ->
+      let last = List.fold_left (fun _ id -> id) first rest in
+      range all ~from_id:first ~to_id:(Option.value to_id ~default:last)
 
 let plan_file ~plan_dir id = Filename.concat plan_dir (id ^ plan_suffix)
 

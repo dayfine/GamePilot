@@ -41,9 +41,10 @@ let log_of_lines lines =
   |> Result.map (fun parsed -> Array.of_list (program_lines parsed))
 
 let log_of_file path =
-  log_of_lines
-    (String.split_on_char '\n'
-       (In_channel.with_open_bin path In_channel.input_all))
+  Result.bind
+    (Repo_io.File_io.result (fun () ->
+         In_channel.with_open_bin path In_channel.input_all))
+    (fun text -> log_of_lines (String.split_on_char '\n' text))
 
 let diverge fmt = Printf.ksprintf (fun s -> raise (Divergence s)) fmt
 
@@ -208,3 +209,14 @@ let run_with_backend log f =
   result
 
 let run log f = run_with_backend log (fun (_ : Wire.backend) -> f ())
+
+let check_with_backend log body =
+  match run_with_backend log body with
+  | result -> result
+  | exception Divergence message -> Error ("replay diverged: " ^ message)
+  | exception Effects.Disconnected message ->
+      Error ("replay disconnected: " ^ message)
+  | exception Effects.Stop_requested message ->
+      Error ("replay stopped: " ^ message)
+  | exception Effects.Rpc_error error ->
+      Error ("replay RPC error: " ^ error.message)

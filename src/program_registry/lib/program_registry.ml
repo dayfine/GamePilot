@@ -3,6 +3,7 @@ include Descriptor
 let games =
   [
     Plza_programs.game;
+    Sv_programs.game;
     Frlg_programs.game;
     Pokemon_home_programs.game;
     Bdsp_programs.game;
@@ -41,7 +42,7 @@ let lab_game_of_env () =
 
 let all =
   Frlg_programs.all @ Plza_programs.all @ Pokemon_home_programs.all
-  @ Bdsp_programs.all
+  @ Bdsp_programs.all @ [ Sv_programs.autostory ]
 
 let short_id p =
   let prefix = p.game.game_id ^ "." in

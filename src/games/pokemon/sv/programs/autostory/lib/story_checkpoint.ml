@@ -1,7 +1,7 @@
 let unsupported what =
   Error (Engine_run.Failure.cause ~repeats:true "unsupported" what)
 
-let run ~log ~backend ~l_stick_png checkpoint =
+let run ?on_event ~log ~backend ~l_stick_png checkpoint =
   let run_own _event Sv_rules.Action.Opening_movie =
     Result.map_error
       (Engine_run.Failure.cause ~repeats:true "opening_movie")
@@ -20,4 +20,4 @@ let run ~log ~backend ~l_stick_png checkpoint =
       reload = (fun () -> unsupported "opening has no save to reload");
     }
   in
-  Sv_engine.Runner.run game checkpoint
+  Sv_engine.Runner.run ?on_event game checkpoint

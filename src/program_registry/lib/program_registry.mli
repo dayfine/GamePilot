@@ -29,6 +29,7 @@ type viewport = Nso_gba | Native
     Bdsp_static_rng_series); [Bdsp_battle_catch]: BDSP's wild-battle catcher
     series (Bdsp_engine, Bdsp_battle_catch_series). *)
 type rules =
+  | Sv_story
   | Pokemon_grid
   | Plza_story
   | Pokemon_home

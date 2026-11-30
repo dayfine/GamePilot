@@ -15,6 +15,7 @@ type viewport =
 (** The rules a program's checkpoint plans are written over, which pick the
     library that loads and runs them. *)
 type rules =
+  | Sv_story  (** SV AutoStory checkpoint series. *)
   | Pokemon_grid
       (** The Pokémon grid rules (Pokemon_engine, the FRLG runner). *)
   | Plza_story  (** PLZA's story rules (Plza_engine, Plza_autostory_series). *)

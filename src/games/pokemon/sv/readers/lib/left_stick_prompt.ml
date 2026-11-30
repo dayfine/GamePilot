@@ -1,6 +1,4 @@
-let template_path =
-  "third_party/Packages/Resources/PokemonSV/Buttons/LStick.png"
-
+let template_path = "src/games/pokemon/sv/assets/LStick.png"
 let minimum_area_px = 50.
 let max_rmsd = 90.
 let hold_ms = 250.

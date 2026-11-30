@@ -1,0 +1,35 @@
+(* The actual wire logs of gamepilot run sv.autostory using --replay video and
+   the fake board. Both videos show the Packages glyph on a synthetic 720p
+   background. In opening it clears after the first move. In still_seated it
+   remains, and the final request saves the failure frame (path redacted). *)
+open OUnit2
+module Runs = Sv_autostory_series.Runs
+
+let plan_dir = "../../plans"
+let plan = Filename.concat plan_dir "000-opening-movie.plan.json"
+let replay log code _ = assert_equal (Ok code) (Runs.replay log plan [])
+
+let no_repeat _ =
+  let flags =
+    match Run_flags.parse_no_game_flags [ "--runs"; "2" ] with
+    | Ok flags -> flags
+    | Error e -> assert_failure e
+  in
+  let result =
+    Runs.run_series ~program:[] ~options:Run_options.none
+      ~viewport:(Ok (Some "native")) plan_dir flags
+  in
+  assert_equal
+    (Error
+       "SV opening precedes the first save: each trial needs a separately \
+        prepared new game")
+    result
+
+let () =
+  run_test_tt_main
+    ("SV opening series"
+    >::: [
+           "recorded pass" >:: replay "opening.wire.jsonl" 0;
+           "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
+           "pre-save repeat refused before backend setup" >:: no_repeat;
+         ])
