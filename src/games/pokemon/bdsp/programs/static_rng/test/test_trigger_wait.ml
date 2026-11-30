@@ -1,7 +1,9 @@
 (* The watch-page counters of Trigger_wait across a final 1PK re-anchor: a fake
    clock (500 ms per wait) and a fake wall clock stand in for the daemon, the
    first plan is far enough to be re-anchored, and every on_phase update is
-   recorded as (phase, [(label, remaining_ms)]). *)
+   recorded as (phase, [(label, remaining_ms)]). Then, with
+   [trigger_model=continuous] on an anchor the continuous model finds no confirm
+   from, the final re-anchor triggers on the reset model's plan. *)
 
 module SRT = Bdsp_blink_rng.Static_rng_trigger
 module X = Bdsp_rng.Xorshift128
@@ -134,3 +136,41 @@ let () =
         && List.map fst countdowns = [ "Encounter" ]
         && List.map snd countdowns = [ ms (p2.open_t_ms -. reanchor_now) ])
   | _ -> fail "expected waiting, re-anchor, final waiting updates"
+
+(* Continuous finds no confirm from either anchor (both ends of the blink-phase
+   window never agree on this seed), so the run waits on the reset plan and,
+   at the final re-anchor, triggers on it instead of failing the attempt. *)
+let () =
+  let continuous = { tcfg with trigger_model = Continuous } in
+  let reset = { tcfg with trigger_model = Reset } in
+  let anchor2 =
+    { anchor with anchor_time_ms = anchor.anchor_time_ms +. 7_000. }
+  in
+  (match SRT.plan continuous anchor2 with
+  | Ok _ -> fail "continuous should find no confirm from the final anchor"
+  | Error _ -> ());
+  let expected =
+    match SRT.plan reset anchor2 with Ok p -> p | Error e -> fail e
+  in
+  let logs = ref [] in
+  let result =
+    with_clock ~t0:anchor.anchor_time_ms (fun () ->
+        TW.run
+          ~picture:{ x = 0.; y = 0.; w = 1.; h = 1. }
+          ~log:(fun l -> logs := l :: !logs)
+          ~wall_now_ms:(fun () -> wall_ms)
+          ~on_phase:(fun ~phase:_ ?target:_ ?countdowns:_ () -> ())
+          ~prepare_for_trigger:(fun () -> ())
+          ~reidentify_with_bounds:(fun ~search_min:_ ~search_max:_ ->
+            Ok anchor2)
+          continuous anchor)
+  in
+  let outcome = match result with Ok o -> o | Error e -> fail e in
+  check "fallback triggers on the reset model" (outcome.plan.model = Reset);
+  check "fallback triggers the reset plan's target"
+    (outcome.plan.hit.advances = expected.hit.advances
+    && outcome.plan.confirm_t_ms = expected.confirm_t_ms);
+  let triggering =
+    Printf.sprintf "Triggering adv=%d on the reset model." expected.hit.advances
+  in
+  check "logs which model triggered" (List.mem triggering !logs)

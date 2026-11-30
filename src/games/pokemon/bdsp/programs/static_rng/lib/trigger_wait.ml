@@ -125,12 +125,42 @@ let emit_waiting ~wall_now_ms ~(on_phase : phase_cb) ?reanchor_at_ms
   in
   on_phase ~phase:(waiting_phase p) ~target ~countdowns ()
 
+let reset_config (tcfg : Bdsp_blink_rng.Static_rng_trigger.config) =
+  { tcfg with trigger_model = Reset }
+
+let log_final_reset ~log ~error (p : Bdsp_blink_rng.Static_rng_trigger.plan) =
+  log
+    (Printf.sprintf
+       "No continuous confirm from the final anchor (%s); triggering adv=%d on \
+        the reset model."
+       error p.hit.advances)
+
+(* When the continuous model still finds no confirm from the final anchor (a
+   wide blink-phase window), the reset model triggers instead, as
+   [trigger_model=reset] would have. *)
+let final_reset_plan ~log ~error tcfg anchor =
+  let reset = reset_config tcfg in
+  match Bdsp_blink_rng.Static_rng_trigger.plan reset anchor with
+  | Ok p ->
+      log_final_reset ~log ~error p;
+      Ok (reset, p)
+  | Error _ -> Error error
+
+(* The plan from the final anchor, with the config it was planned on. *)
+let final_plan ~log (tcfg : Bdsp_blink_rng.Static_rng_trigger.config) anchor =
+  match
+    (Bdsp_blink_rng.Static_rng_trigger.plan tcfg anchor, tcfg.trigger_model)
+  with
+  | Ok p, _ -> Ok (tcfg, p)
+  | Error error, Continuous -> final_reset_plan ~log ~error tcfg anchor
+  | Error error, Reset -> Error error
+
 let maybe_reanchor ~picture ~log ~wall_now_ms ~(on_phase : phase_cb)
     ~reidentify_with_bounds tcfg
     (anchor : Bdsp_blink_rng.In_chamber_reidentifier.anchor)
     (p : Bdsp_blink_rng.Static_rng_trigger.plan) =
   let gap_adv = p.hit.advances - anchor.advances_to_last_blink in
-  if gap_adv <= cfg.reanchor_min_advances then Ok (anchor, p)
+  if gap_adv <= cfg.reanchor_min_advances then Ok (tcfg, anchor, p)
   else
     let reanchor_stop_ms = p.open_t_ms -. cfg.reanchor_lead_ms in
     let target = Static_rng_workflow.format_target p.hit in
@@ -167,8 +197,8 @@ let maybe_reanchor ~picture ~log ~wall_now_ms ~(on_phase : phase_cb)
          anchor2.advances_to_last_blink anchor2.fitted_tick_seconds
          anchor2.next_pokemon_blink_min_seconds
          anchor2.next_pokemon_blink_max_seconds);
-    let* p2 = Bdsp_blink_rng.Static_rng_trigger.plan tcfg anchor2 in
-    Ok (anchor2, p2)
+    let* tcfg2, p2 = final_plan ~log tcfg anchor2 in
+    Ok (tcfg2, anchor2, p2)
 
 let run_final ~log ~wall_now_ms ~(on_phase : phase_cb) ~prepare_for_trigger tcfg
     anchor (p : Bdsp_blink_rng.Static_rng_trigger.plan) () =
@@ -181,6 +211,9 @@ let run_final ~log ~wall_now_ms ~(on_phase : phase_cb) ~prepare_for_trigger tcfg
   on_phase ~phase:"Triggering"
     ~target:(Static_rng_workflow.format_target p.hit)
     ();
+  log
+    (Printf.sprintf "Triggering adv=%d on the %s model." p.hit.advances
+       (Bdsp_blink_rng.Static_trigger_model.to_string p.model));
   prepare_for_trigger ();
   Bdsp_blink_rng.Static_rng_trigger.run ~log tcfg anchor
 
@@ -198,11 +231,10 @@ let log_reset_fallback ~log ~error (p : Bdsp_blink_rng.Static_rng_trigger.plan)
    planned again on the continuous model from the final anchor. *)
 let far_reset_plan ~log ~error (tcfg : Bdsp_blink_rng.Static_rng_trigger.config)
     (anchor : Bdsp_blink_rng.In_chamber_reidentifier.anchor) =
-  let reset = { tcfg with trigger_model = Reset } in
   let far (p : Bdsp_blink_rng.Static_rng_trigger.plan) =
     p.hit.advances - anchor.advances_to_last_blink > cfg.reanchor_min_advances
   in
-  match Bdsp_blink_rng.Static_rng_trigger.plan reset anchor with
+  match Bdsp_blink_rng.Static_rng_trigger.plan (reset_config tcfg) anchor with
   | Ok p when far p ->
       log_reset_fallback ~log ~error p;
       Ok p
@@ -221,11 +253,11 @@ let run ~picture ~log ~wall_now_ms ~on_phase ~prepare_for_trigger
   let ( let* ) = Result.bind in
   let* p0 = initial_plan ~log tcfg anchor in
   log_planned_hit ~log tcfg p0 ~now:(Effects.now ());
-  let* anchor_final, p_final =
+  let* tcfg_final, anchor_final, p_final =
     maybe_reanchor ~picture ~log ~wall_now_ms ~on_phase ~reidentify_with_bounds
       tcfg anchor p0
   in
   let probes = Bdsp_readers.Battle_detector.probes ~picture in
   Effects.with_probes probes
-    (run_final ~log ~wall_now_ms ~on_phase ~prepare_for_trigger tcfg
+    (run_final ~log ~wall_now_ms ~on_phase ~prepare_for_trigger tcfg_final
        anchor_final p_final)
