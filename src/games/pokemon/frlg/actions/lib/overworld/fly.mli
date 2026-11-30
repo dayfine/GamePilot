@@ -1,18 +1,18 @@
 (** Fly to a town from the overworld: START, POKéMON, the Fly user's slot, its
     menu read for FLY's row ({!Member_menu_moves}), FLY, the town on the fly
     map, then the warp settle until the player stands in the town. Ported from
-    the fork's AutoStory fly step (PokemonFRLG_AutoStoryFieldMoves:
-    [open_fly_map()], [fly_to_town()]).
+    the fork's AutoStory fly step
+    (Programs/AutoStory/PokemonFRLG_AutoStoryFieldMoves.cpp), which opens the
+    fly map from the member's menu and then picks the town on it.
 
     The Start menu, the party and the member's menu are read ({!Menu_cursor}).
     The fly map has no reader here yet, so it is waited out by time
     ({!fly_map_wait_ms}) and its cursor moved by counted presses. The landing is
-    the fork's judge (PokemonFRLG_AutoStoryFlyLanding: [judge_fly_landing()]): a
-    fade watched from the town's A on, then, until the landing's time is up, a
-    quiet overworld (the talk settle) showing another scene than the overworld
-    before the Fly ({!Frlg_readers.Scene_signature}, for the fork's
-    [left_departure()]). The fork also reads the player's facing; no reader for
-    it here. *)
+    judged as the fork's PokemonFRLG_AutoStoryFlyLanding.cpp judges it: a fade
+    watched from the town's A on, then, until the landing's time is up, a quiet
+    overworld (the talk settle) showing another scene than the overworld before
+    the Fly ({!Frlg_readers.Scene_signature}: the player has left the departure
+    town). The fork also reads the player's facing; no reader for it here. *)
 
 type plan = {
   town : Fly_towns.town;
