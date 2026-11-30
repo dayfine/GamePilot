@@ -312,8 +312,9 @@ Lv. 47 and the Ramanas Regis at Lv. 30 without their Hidden Ability; `Static_tar
 ## 10. Timing budget: re-anchor strategy and advance cap
 
 A study of the final `1PK` re-anchor and the advance cap (2026-11-29), from console A's Latios
-runs that day. The scripts are in `dev/bdsp_rng_sim/` (`sh dev/bdsp_rng_sim/run.sh` lists the
-steps); every number below comes from one of them.
+runs that day. Every number below comes from one of the study's scripts, kept at tag
+[`study/bdsp-srng-timing-2026-11-29`](https://github.com/dayfine/GamePilot/tree/study/bdsp-srng-timing-2026-11-29/dev/bdsp_rng_sim)
+as `dev/bdsp_rng_sim/run.sh <step>`; `run.sh <step>` below names the step.
 
 ### 10.1 Method
 
