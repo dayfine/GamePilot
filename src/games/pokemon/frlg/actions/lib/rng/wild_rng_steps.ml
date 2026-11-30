@@ -14,22 +14,11 @@ let party_open_ms = 1000
 let sweet_scent_release_ms = 800
 let battle_timeout_ms = 20000
 
-(* After the hook A: the battle's transition, then a look for the box. *)
-let reel_battle_ms = 5000
-let reel_box_ms = 500
-
-(* Casts before giving up: 24 coin-flip no nibbles in a row never happen; a hook
-   text not ready three times is a timing fault. *)
-let reel_max_tries = 24
-let reel_max_not_ready = 3
-
-(* A no nibble recasts a frame later: the bite roll moves, the hook A not. The
-   roll is the RNG's, so a timing that bit bites again: the next attempt starts
-   from the last cast shift that bit (testing-6: 8 of 8 first casts at shift 0
-   had no nibble). Past four frames the shift wraps to 0, so the cast never
-   drifts late enough to miss the hook text. *)
-let cast_step_ms = 17
-let cast_max_shift_ms = 4 * cast_step_ms
+(* use_registered_fishing_rod: 50 ms * random_u32(0, 20) before the cast. *)
+let fishing_rng_wait_step_ms = 50
+let fishing_rng_waits = 21
+let fishing_hook_release_ms = 800
+let fishing_max_resets = fishing_rng_waits
 let hold = M.hold
 
 (* set_seed_after_delay and load_game_after_delay. *)
@@ -60,137 +49,67 @@ let sweet_scent_presses (t : T.t) =
 
 let blind_presses t = title_presses t @ sweet_scent_presses t
 
-(* The registered Super Rod cast on Select a fixed lead before the end of the
-   in-game wait, and the one A on "on the hook!" at its end. *)
-let super_rod_presses ?(cast_shift_ms = 0) (t : T.t) =
-  let lead = T.super_rod_fixed_duration_ms - cast_shift_ms in
-  title_presses t
+(* use_registered_fishing_rod: the wait, the registered rod cast (Minus on the
+   fork's controller, Select here), and A on "on the hook!" at the end of the
+   in-game wait. *)
+let super_rod_presses ?(rng_wait_ms = 0) (t : T.t) =
+  let wait =
+    if rng_wait_ms > 0 then [ Wire.Wait { wait_ms = rng_wait_ms } ] else []
+  in
+  title_presses t @ wait
   @ [
-      Wire.Wait { wait_ms = max 0 (t.ingame_delay_ms - lead) };
-      hold ~hold_ms:menu_hold_ms ~cooldown_ms:(lead - menu_hold_ms) Wire.Select;
-      hold ~hold_ms:tap_ms ~cooldown_ms:0 Wire.A;
+      hold ~hold_ms:menu_hold_ms
+        ~cooldown_ms:
+          (t.ingame_delay_ms - rng_wait_ms - T.super_rod_fixed_duration_ms)
+        Wire.Select;
+      hold ~hold_ms:menu_hold_ms ~cooldown_ms:fishing_hook_release_ms Wire.A;
     ]
+
+let fishing_rng_wait_ms ~reset =
+  fishing_rng_wait_step_ms * (reset mod fishing_rng_waits)
 
 let blind_presses_for (m : Wild_rng_plan.encounter_method) t =
   match m with
   | Grass | Surf -> blind_presses t
   | Super_rod -> super_rod_presses t
 
-type reel = Battle | No_nibble | Hook_not_ready
-
-let reel_outcome () =
+let battle_shows () =
   match
-    Effects.await ~timeout_ms:reel_battle_ms
+    Effects.await ~timeout_ms:battle_timeout_ms
       Frlg_readers.Battle_screen.battle_shows
   with
-  | Holds _ -> Battle
-  | Timeout -> (
-      let box () =
-        Effects.await ~timeout_ms:reel_box_ms Frlg_readers.Dialog.dialog_up
-      in
-      match Effects.with_probes Frlg_readers.Dialog.probes box with
-      | Holds _ -> Hook_not_ready
-      | Timeout -> No_nibble)
+  | Holds _ -> true
+  | Timeout -> false
 
-let log_hook_timing ~log (r : Rng_reset.timed) =
+(* WildRng's fishing loop: no battle (no nibble) resets with the next wait. *)
+let rec fish ~log reset_mode t ~resets n =
+  let rng_wait_ms = fishing_rng_wait_ms ~reset:!resets in
+  incr resets;
   log
-    (Printf.sprintf
-       "Wild RNG (super_rod): hook A planned %d ms after the batch start, \
-        realised %.0f ms (batch end)."
-       r.planned_ms
-       (r.done_ms -. r.started_ms))
-
-(* One cast from its own reset, and what its single timed A gave. *)
-let cast ~log reset_mode t ~cast_shift_ms n =
-  if n > 1 then
+    (Printf.sprintf "Wild RNG (super_rod): cast %d ms after the load."
+       rng_wait_ms);
+  Rng_reset.reset_and_submit ~log reset_mode (super_rod_presses ~rng_wait_ms t);
+  if battle_shows () then true
+  else if n < fishing_max_resets then (
+    log "Wild RNG (super_rod): No battle triggered. Resetting...";
+    fish ~log reset_mode t ~resets (n + 1))
+  else (
     log
-      (Printf.sprintf
-         "Wild RNG (super_rod): resetting for blind presses, the cast %d ms \
-          later."
-         cast_shift_ms);
-  let timed =
-    Rng_reset.reset_and_time ~log reset_mode
-      (super_rod_presses ~cast_shift_ms t)
-  in
-  log_hook_timing ~log timed;
-  reel_outcome ()
-
-let retry_reason = function
-  | Battle -> None
-  | No_nibble -> Some "no nibble (the box closed with no battle)"
-  | Hook_not_ready ->
-      Some "the hook text was not ready by the target A (the box is up)"
-
-let log_retry ~log n reason =
-  log
-    (Printf.sprintf
-       "Wild RNG (super_rod): cast %d/%d: %s; retry from a reset, no \
-        calibration sample."
-       n reel_max_tries reason)
-
-let log_no_battle ~log reason =
-  log ("Wild RNG (super_rod): no wild battle: " ^ reason ^ ".")
-
-let next_shift ~cast_shift_ms = function
-  | No_nibble ->
-      let shift = cast_shift_ms + cast_step_ms in
-      if shift > cast_max_shift_ms then 0 else shift
-  | Battle | Hook_not_ready -> cast_shift_ms
-
-let not_ready_after ~not_ready = function
-  | Hook_not_ready -> not_ready + 1
-  | Battle | No_nibble -> not_ready
-
-let given_up ~not_ready n =
-  if n > reel_max_tries then
-    Some (Printf.sprintf "%d casts without one" reel_max_tries)
-  else if not_ready >= reel_max_not_ready then
-    Some
-      (Printf.sprintf "the hook text not ready by the A %d times"
-         reel_max_not_ready)
-  else None
-
-(* Casts until a battle; a cast with no Pokemon to read is no sample. *)
-let rec reel_tries ~log reset_mode t ~bite_shift ~cast_shift_ms ~not_ready n =
-  match given_up ~not_ready n with
-  | Some reason ->
-      log_no_battle ~log reason;
-      false
-  | None ->
-      cast ~log reset_mode t ~cast_shift_ms n
-      |> after_cast ~log reset_mode t ~bite_shift ~cast_shift_ms ~not_ready n
-
-and after_cast ~log reset_mode t ~bite_shift ~cast_shift_ms ~not_ready n outcome
-    =
-  match retry_reason outcome with
-  | None ->
-      bite_shift := cast_shift_ms;
-      true
-  | Some reason ->
-      log_retry ~log n reason;
-      reel_tries ~log reset_mode t ~bite_shift
-        ~cast_shift_ms:(next_shift ~cast_shift_ms outcome)
-        ~not_ready:(not_ready_after ~not_ready outcome)
-        (n + 1)
+      (Printf.sprintf "Wild RNG (super_rod): no battle in %d resets."
+         fishing_max_resets);
+    false)
 
 let find_encounter ~log ?(reset_mode = Rng_reset.Mgba)
-    ?(encounter_method = P.Grass) ?(bite_shift = ref 0) t () =
+    ?(encounter_method = P.Grass) ?(fishing_resets = ref 0) t () =
   log
     (Printf.sprintf "Wild RNG (%s): resetting for blind presses."
        (P.encounter_method_to_string encounter_method));
   match encounter_method with
-  | P.Super_rod ->
-      reel_tries ~log reset_mode t ~bite_shift ~cast_shift_ms:!bite_shift
-        ~not_ready:0 1
-  | Grass | Surf -> (
+  | P.Super_rod -> fish ~log reset_mode t ~resets:fishing_resets 1
+  | Grass | Surf ->
       Rng_reset.reset_and_submit ~log reset_mode
         (blind_presses_for encounter_method t);
-      match
-        Effects.await ~timeout_ms:battle_timeout_ms
-          Frlg_readers.Battle_screen.battle_shows
-      with
-      | Holds _ -> true
-      | Timeout -> false)
+      battle_shows ()
 
 let game_steps ~log ?show_counters ?reset_mode ?encounter_method t plan =
   Cal.capture_steps ~log ?show_counters
@@ -266,8 +185,6 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       total_attempts = plan.capture.max_encounters;
       cal_ball_row = plan.cal_ball_row;
       capture = plan.capture;
-      calibration_catch =
-        Wild_calibration_catch.policy ~log ~ball:plan.capture.ball;
       catch_mode = plan.catch_mode;
       visual_shiny_check = plan.visual_shiny_check;
       initial_boot_offset_ms = plan.boot_offset_ms;
@@ -276,6 +193,6 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       find_target;
       find_encounter =
         find_encounter ~log ~reset_mode ~encounter_method:plan.encounter_method
-          ~bite_shift:(ref 0);
+          ~fishing_resets:(ref 0);
       calibrate_miss = calibrate_wild_miss ~log plan ~is_switch ?persistence;
     }

@@ -36,8 +36,8 @@ type press_sequence =
           (["wild"]). *)
   | Super_rod
       (** The ["wild_rng"] action's registered Super Rod, its cast and timed
-          hook A (["super_rod"]): GamePilot's own timing, corrected apart from
-          Sweet Scent's. *)
+          hook A (["super_rod"]): the fork's fishing target, its own advances
+          offset, so its correction is kept apart from Sweet Scent's. *)
   | Gift
       (** The ["gift_rng"] action: the Celadon Game Corner prize claim
           (["gift"]). *)

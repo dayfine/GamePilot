@@ -35,32 +35,14 @@ let reset_switch_to_home ~log ~picture ~tile =
       : Wire.batch_done);
   or_fail ~stage:"return_home" (Switch.Console_park.park ~log ~picture tile)
 
-type timed = { started_ms : float; done_ms : float; planned_ms : int }
-
-let command_ms : Wire.command -> int = function
-  | Press p -> p.hold_ms + p.cooldown_ms
-  | Wait w -> w.wait_ms
-
-let timed_submit commands =
-  let started_ms = Effects.now () in
-  let finished = Effects.submit commands in
-  {
-    started_ms;
-    done_ms = finished.t_ms;
-    planned_ms = List.fold_left (fun n c -> n + command_ms c) 0 commands;
-  }
-
-let reset_and_time ~log mode presses =
+let reset_and_submit ~log mode presses =
   match mode with
   | Mgba ->
       let seq = Effects.reset () in
       log
         (Printf.sprintf "RNG reset (mGBA): reset (seq %d), blind presses." seq);
-      timed_submit presses
+      ignore (Effects.submit presses : Wire.batch_done)
   | Switch { picture; tile } ->
       reset_switch_to_home ~log ~picture ~tile;
       log "RNG reset (Switch): resuming from HOME for blind presses.";
-      timed_submit (switch_resume_press :: presses)
-
-let reset_and_submit ~log mode presses =
-  ignore (reset_and_time ~log mode presses : timed)
+      ignore (Effects.submit (switch_resume_press :: presses) : Wire.batch_done)

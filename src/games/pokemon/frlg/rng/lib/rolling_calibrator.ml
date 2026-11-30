@@ -1,13 +1,7 @@
 (* Port of the 10-attempt rolling calibration history from
    PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp. *)
 
-type sample = {
-  implied_boot_offset_ms : float;
-  implied_ingame_offset : int;
-  seed_exact : bool;
-  used_boot_offset_ms : int;
-  used_ingame_offset : int;
-}
+type sample = { implied_boot_offset_ms : float; implied_ingame_offset : int }
 
 type advance_obs = {
   used_ingame_offset : int;
@@ -38,8 +32,6 @@ let max_history_length = 10
 let max_seed_delta_frames = 30
 let max_advance_delta = 50
 let min_parity_lock_samples = 3
-let min_boot_samples = 3
-let min_seed_exact_samples = 3
 let default_frame_duration_ms = Rng_timings.switch.frame_duration_ms
 
 let create ?(max_history = max_history_length)
@@ -85,49 +77,22 @@ let parity_locked t =
   | Some max_neg, Some min_pos -> max_neg <= min_pos
   | _ -> false
 
+let sum_samples samples =
+  List.fold_left
+    (fun (boot_acc, ingame_acc, n) s ->
+      ( boot_acc +. s.implied_boot_offset_ms,
+        ingame_acc + s.implied_ingame_offset,
+        n + 1 ))
+    (0.0, 0, 0) samples
+
 let round_int x = int_of_float (Float.round x)
 
-let median ints =
-  let sorted = Array.of_list (List.sort compare ints) in
-  let n = Array.length sorted in
-  let mid = float_of_int (sorted.((n - 1) / 2) + sorted.(n / 2)) in
-  round_int (mid /. 2.0)
-
-(* A hit needs the seed exact, and off-seed boots also missed in-game frames
-   (2026-11-29-10-shiny-shellder-testing-4: their implied offsets ran 3 adv
-   above the seed-exact ones), so only seed-exact samples move the in-game
-   offset: their median, with the offset the window started from standing in
-   for the missing ones until there are {!min_seed_exact_samples}, so one
-   seed-exact outlier cannot move it alone (testing-7: one sample at -4 adv
-   moved 23 to 27). *)
-let ingame_estimate samples =
-  let exact =
-    List.filter_map
-      (fun s -> if s.seed_exact then Some s.implied_ingame_offset else None)
-      samples
-  in
-  let prior =
-    match List.rev samples with s :: _ -> s.used_ingame_offset | [] -> 0
-  in
-  let missing = max 0 (min_seed_exact_samples - List.length exact) in
-  median (List.init missing (fun _ -> prior) @ exact)
-
-(* One cold boot's jitter moved the boot offset a whole frame (run 3's first
-   sample), so it holds until the window has a few samples, then is their
-   mean. *)
-let boot_estimate samples ~(latest : sample) ~sample_count =
-  if sample_count < min_boot_samples then latest.used_boot_offset_ms
-  else
-    let sum =
-      List.fold_left (fun acc s -> acc +. s.implied_boot_offset_ms) 0.0 samples
-    in
-    round_int (sum /. float_of_int sample_count)
-
-let compute_estimate ~latest samples =
-  let sample_count = List.length samples in
+let compute_estimate samples =
+  let boot_sum, ingame_sum, sample_count = sum_samples samples in
+  let denom = float_of_int sample_count in
   {
-    boot_offset_ms = boot_estimate samples ~latest ~sample_count;
-    ingame_offset = ingame_estimate samples;
+    boot_offset_ms = round_int (boot_sum /. denom);
+    ingame_offset = round_int (float_of_int ingame_sum /. denom);
     sample_count;
   }
 
@@ -145,19 +110,11 @@ let record t ~used_boot_offset_ms ~used_ingame_offset ~seed_delta_frames
       -. (float_of_int seed_delta_frames *. t.frame_duration_ms)
     in
     let implied_ingame_offset = used_ingame_offset - advance_delta in
-    let sample =
-      {
-        implied_boot_offset_ms;
-        implied_ingame_offset;
-        seed_exact = seed_delta_frames = 0;
-        used_boot_offset_ms;
-        used_ingame_offset;
-      }
-    in
+    let sample = { implied_boot_offset_ms; implied_ingame_offset } in
     let obs = { used_ingame_offset; seed_delta_frames; advance_delta } in
     let next_samples = take t.max_history (sample :: t.samples) in
     let next_obs = take t.max_history (obs :: t.advance_obs) in
-    let estimate = compute_estimate ~latest:sample next_samples in
+    let estimate = compute_estimate next_samples in
     Accepted
       {
         state = { t with samples = next_samples; advance_obs = next_obs };

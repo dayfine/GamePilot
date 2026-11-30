@@ -47,12 +47,9 @@ type frame_model = {
       (** Advances a static overworld encounter lands relative to the target's
           formula (160 on the Switch, 0 on mGBA). *)
   super_rod_advances_offset : int;
-      (** Advances a Super Rod encounter lands relative to the target's formula
-          when the hook A is pressed at the end of the in-game wait: GamePilot's
-          own estimate, Sweet Scent's offset less one frame (the encounter
-          follows the A by a frame) and fishing's three Random() calls (-357 on
-          the Switch, -187 on mGBA). The rolling calibrator's in-game offset
-          corrects it from each miss. *)
+      (** Advances a Super Rod encounter lands relative to the target's formula:
+          the C++'s [DEFAULT_ADVANCES_OFFSET] for its fishing target (160 on the
+          Switch; 0 on mGBA, as for the other default-offset targets). *)
 }
 (** How a machine runs the game: how long a frame lasts and how the RNG advances
     with it. *)
@@ -90,9 +87,12 @@ val snorlax_fixed_duration_ms : int
     for the press on "woke up!". *)
 
 val super_rod_fixed_duration_ms : int
-(** 7500: from the Super Rod's cast (Select) to the hook A, in ms, longer than
-    the slowest bite: the cast and 60 frames, at most 13 dots of 20 frames, and
-    "A POKeMON's on the hook!" printed (pokefirered Fishing2 to Fishing10). *)
+(** 4200: [FISHING_FIXED_DURATION], the 4000 ms of loading the save and the
+    recap and the 200 ms cast press. *)
+
+val super_rod_max_rng_wait_ms : int
+(** 1000: [FISHING_MAX_RNG_WAIT], the longest wait before the cast (50 ms times
+    0 to 20), taken out of the in-game wait. *)
 
 type calibrations = {
   seed_offset : int;
@@ -193,8 +193,8 @@ val super_rod :
   use_teachy_tv:bool ->
   calibrations ->
   (t, string) result
-(** The waits for a Super Rod target, GamePilot's own (the fork has no fishing):
-    [ingame_delay_ms] runs to the single A that dismisses "A POKeMON's on the
-    hook!", the frame before FishingWildEncounter rolls the slot, level and PID;
-    with [super_rod_advances_offset], checked against
-    {!super_rod_fixed_duration_ms} plus 300 ms. *)
+(** The waits for a Super Rod target, as [PokemonFRLG_BlindNavigation.cpp]'s
+    fishing target: [super_rod_advances_offset], and an in-game wait of at least
+    {!super_rod_fixed_duration_ms} plus {!super_rod_max_rng_wait_ms} plus the
+    300 ms the C++ keeps between two presses. [ingame_delay_ms] runs from the
+    Continue A to the A on "A POKeMON's on the hook!". *)

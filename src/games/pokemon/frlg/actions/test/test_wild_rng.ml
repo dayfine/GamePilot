@@ -498,19 +498,6 @@ let policy_decoding =
       "199A at 31271; E665 at 31654";
   ]
 
-(* Two earlier seed-exact samples at the same implied in-game offset (-15), so
-   a third seed-exact miss moves the offset (the median takes three). *)
-let primed_calibrator () =
-  let record cal =
-    match
-      Frlg_rng.Rolling_calibrator.record cal ~used_boot_offset_ms:0
-        ~used_ingame_offset:0 ~seed_delta_frames:0 ~advance_delta:15
-    with
-    | Accepted { state; _ } -> state
-    | Rejected_outlier _ -> cal
-  in
-  record (record Frlg_rng.Rolling_calibrator.empty)
-
 let policy_decisions =
   [
     case "visual shiny hit -> catch -> summary star confirmed"
@@ -734,8 +721,7 @@ let policy_decisions =
             (Frlg_rng.Rng_miss_search.find_seed_index ~delays ~seeds
                ~seed:tgt.seed ~table_delay_ms:tgt.table_delay_ms)
         in
-        (* Seed-exact: only such a sample moves the in-game offset. *)
-        let miss_idx = idx in
+        let miss_idx = idx + 1 in
         let miss_adv = tgt.advance + 15 in
         let st =
           Frlg_rng.Rng_state.of_seed ~seed:seeds.(miss_idx) ~advance:miss_adv
@@ -774,7 +760,7 @@ let policy_decisions =
               }
             (Rolling
                {
-                 calibrator = primed_calibrator ();
+                 calibrator = Frlg_rng.Rolling_calibrator.empty;
                  used_boot_offset_ms = 0;
                  used_ingame_offset = 0;
                })
@@ -789,14 +775,14 @@ let policy_decisions =
             let has_history_log =
               List.exists
                 (fun s ->
-                  String.starts_with ~prefix:"Wild RNG calibration (history=3):"
+                  String.starts_with ~prefix:"Wild RNG calibration (history=1):"
                     s)
                 !logs
             in
             Printf.sprintf "n=%d boot=%d ingame=%d csf=%d adj=%d logged=%b"
               est.sample_count est.boot_offset_ms est.ingame_offset
               cals.csf_offset cals.ingame_offset has_history_log)
-      "n=3 boot=0 ingame=-15 csf=1 adj=-16 logged=true";
+      "n=1 boot=-17 ingame=-15 csf=1 adj=-16 logged=true";
     case "live_calibrated_game_steps logs 1-based attempt/total on each reset"
       (fun () ->
         let plan =
@@ -871,27 +857,29 @@ let method_decoding =
           t.seeds t.frame_model
     | Error c -> Pokemon_engine.Failure.cause_to_string c
   in
+  let rod_timings : Frlg_rng.Rng_timings.t =
+    {
+      seed_delay_ms = 33033;
+      csf_delay_ms = 3348;
+      recap_delay_ms = 1450;
+      teachy_delay_ms = 0;
+      ingame_delay_ms = 10129;
+    }
+  in
   let super_rod_blind () =
-    Wild_rng_steps.blind_presses_for Wild_rng_plan.Super_rod
-      {
-        seed_delay_ms = 33033;
-        csf_delay_ms = 3348;
-        recap_delay_ms = 1450;
-        teachy_delay_ms = 0;
-        ingame_delay_ms = 10129;
-      }
+    Wild_rng_steps.blind_presses_for Wild_rng_plan.Super_rod rod_timings
     |> List.map command_text |> String.concat ", "
   in
-  let super_rod_blind_shifted () =
-    Wild_rng_steps.super_rod_presses ~cast_shift_ms:34
-      {
-        seed_delay_ms = 33033;
-        csf_delay_ms = 3348;
-        recap_delay_ms = 1450;
-        teachy_delay_ms = 0;
-        ingame_delay_ms = 10129;
-      }
+  let super_rod_after_wait () =
+    let rng_wait_ms = Wild_rng_steps.fishing_rng_wait_ms ~reset:3 in
+    Wild_rng_steps.super_rod_presses ~rng_wait_ms rod_timings
     |> List.map command_text |> String.concat ", "
+  in
+  let rng_waits () =
+    [ 0; 1; 20; 21; 22 ]
+    |> List.map (fun reset ->
+           string_of_int (Wild_rng_steps.fishing_rng_wait_ms ~reset))
+    |> String.concat " "
   in
   let check_surf_target () =
     let args =
@@ -940,16 +928,16 @@ let method_decoding =
          {|{"method": "old_rod", "species": "magikarp",
             "location": "vermilion_city", "tid": 1, "sid": 2}|})
       "bad_args: wild_rng: method is old_rod, not grass, surf, or super_rod";
-    case
-      "super_rod blind presses: the cast 7500 ms before the wait's end, one A \
-       at it"
+    case "super_rod blind presses: cast with Select, A at the in-game wait"
       super_rod_blind
-      "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, wait 2629, Select \
-       200/7300, A 50/0";
-    case "super_rod blind presses: a cast two frames later, the A where it was"
-      super_rod_blind_shifted
-      "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, wait 2663, Select \
-       200/7266, A 50/0";
+      "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, Select 200/5929, \
+       A 200/800";
+    case "super_rod presses after the fourth reset's 150 ms wait"
+      super_rod_after_wait
+      "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, wait 150, Select \
+       200/5779, A 200/800";
+    case "fishing waits cycle 0 to 1000 ms by 50, one per reset" rng_waits
+      "0 50 1000 0 50";
     case "surf target search finds shiny psyduck in viridian_city"
       check_surf_target "psyduck";
     case "super_rod target search finds shiny shellder in vermilion_city"
@@ -1082,34 +1070,7 @@ let watch_counters_cases =
       "";
   ]
 
-(* What the Super Rod's hook A gave, on the scripted screen from the moment
-   after it: the battle 1 s later; the box gone (no nibble); the box still up
-   (the A landed on the dots). *)
-let reel_after screen_after () =
-  let module S = Frlg_overworld_fixtures.Scripted_screen in
-  let screen = S.create () in
-  (match screen_after with
-  | `Battle ->
-      S.show screen ~at_ms:0 S.Overworld;
-      S.show screen ~at_ms:1000 S.Battle
-  | `Box_closed -> S.show screen ~at_ms:0 S.Overworld
-  | `Box_up -> S.show screen ~at_ms:0 S.Dialog);
-  match S.run screen Wild_rng_steps.reel_outcome with
-  | Battle -> "battle"
-  | No_nibble -> "no nibble"
-  | Hook_not_ready -> "hook not ready"
-
-let reel_cases =
-  [
-    case "reel_outcome: the battle after the hook A" (reel_after `Battle)
-      "battle";
-    case "reel_outcome: the box closed, no battle: no nibble"
-      (reel_after `Box_closed) "no nibble";
-    case "reel_outcome: the box still up: the hook text was not ready"
-      (reel_after `Box_up) "hook not ready";
-  ]
-
 let () =
   Table_test.run "wild_rng"
     (decoding @ policy_decoding @ method_decoding @ presses @ decisions
-   @ policy_decisions @ watch_counters_cases @ reel_cases)
+   @ policy_decisions @ watch_counters_cases)

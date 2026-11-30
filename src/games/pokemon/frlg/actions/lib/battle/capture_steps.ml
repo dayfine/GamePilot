@@ -85,16 +85,6 @@ let read_any_species () =
   | Some m when Battle_text_arrow.advance_arrow m -> read_page_species ()
   | Some _ | None -> None
 
-let foe_page_ms = 3000
-
-let read_foe_species () =
-  let waiting () =
-    Effects.await ~timeout_ms:foe_page_ms Battle_text_arrow.advance_arrow
-  in
-  match Effects.with_probes Battle_text_arrow.probes waiting with
-  | Holds _ -> read_page_species ()
-  | Timeout -> None
-
 (* The opening message's line once it reads, its page waits (the arrow) or the
    action menu shows: whichever comes first. A page that waits without the
    plan's species on it is read again for any species. *)

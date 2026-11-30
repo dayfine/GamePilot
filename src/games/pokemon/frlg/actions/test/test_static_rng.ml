@@ -359,19 +359,6 @@ let test_cal_ball_row_and_exclude_targets () =
   check_eq ~show:string_of_bool "fallback static target is shiny" true
     (shiny <> Normal)
 
-(* Two earlier seed-exact samples at the same implied in-game offset (-15), so
-   a third seed-exact miss moves the offset (the median takes three). *)
-let primed_calibrator () =
-  let record cal =
-    match
-      Frlg_rng.Rolling_calibrator.record cal ~used_boot_offset_ms:0
-        ~used_ingame_offset:0 ~seed_delta_frames:0 ~advance_delta:15
-    with
-    | Accepted { state; _ } -> state
-    | Rejected_outlier _ -> cal
-  in
-  record (record Frlg_rng.Rolling_calibrator.empty)
-
 let test_method1_rolling_miss_calibration () =
   let plan =
     Result.get_ok
@@ -389,9 +376,7 @@ let test_method1_rolling_miss_calibration () =
       (Frlg_rng.Rng_miss_search.find_seed_index ~delays ~seeds ~seed:tgt.seed
          ~table_delay_ms:tgt.table_delay_ms)
   in
-  (* Seed-exact: only such a sample moves the in-game offset, and one sample
-     holds the boot offset. *)
-  let miss_idx = idx in
+  let miss_idx = idx + 1 in
   let miss_adv = tgt.advance + 15 in
   let gen =
     Frlg_rng.Pokemon_generation.pokemon_of_state
@@ -435,7 +420,7 @@ let test_method1_rolling_miss_calibration () =
         }
       (Rolling
          {
-           calibrator = primed_calibrator ();
+           calibrator = Frlg_rng.Rolling_calibrator.empty;
            used_boot_offset_ms = 0;
            used_ingame_offset = 0;
          })
@@ -443,7 +428,7 @@ let test_method1_rolling_miss_calibration () =
   in
   let _cal, est = Option.get res in
   let expected_boot = -(delays.(miss_idx) - tgt.table_delay_ms) in
-  check_eq ~show:string_of_int "rolling sample_count" 3 est.sample_count;
+  check_eq ~show:string_of_int "rolling sample_count" 1 est.sample_count;
   check_eq ~show:string_of_int "rolling boot_offset_ms" expected_boot
     est.boot_offset_ms;
   check_eq ~show:string_of_int "rolling ingame_offset" (-15) est.ingame_offset;
