@@ -3,6 +3,7 @@
  (public_name gamepilot.sv_autostory_series)
  (libraries
   gamepilot.sv_autostory
+  gamepilot.sv_actions
   gamepilot.sv_engine
   gamepilot.sv_readers
   gamepilot.live_run

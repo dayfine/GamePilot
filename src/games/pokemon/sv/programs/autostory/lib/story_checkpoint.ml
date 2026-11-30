@@ -1,7 +1,12 @@
 let unsupported what =
   Error (Engine_run.Failure.cause ~repeats:true "unsupported" what)
 
-let run ?on_event ~log ~backend ~l_stick_png checkpoint =
+let new_game_action ~options ~new_game _event args =
+  match New_game_event.choices ~options args with
+  | Error e -> Error (Engine_run.Failure.cause ~repeats:true "bad_args" e)
+  | Ok choices -> new_game choices
+
+let run ?on_event ~log ~backend ~l_stick_png ~options ~new_game checkpoint =
   let run_own _event Sv_rules.Action.Opening_movie =
     Result.map_error
       (Engine_run.Failure.cause ~repeats:true "opening_movie")
@@ -12,7 +17,7 @@ let run ?on_event ~log ~backend ~l_stick_png checkpoint =
       run_own;
       log;
       run_builtin = (fun event -> unsupported event.id);
-      game_actions = [];
+      game_actions = [ ("new_game", new_game_action ~options ~new_game) ];
       flag_holds = (fun _ -> false);
       position = (fun () -> None);
       between_rounds = (fun () -> unsupported "repeat");

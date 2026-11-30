@@ -7,4 +7,6 @@
   gamepilot.wire
   gamepilot.sv_autostory
   gamepilot.sv_actions
-  gamepilot.sv_engine))
+  gamepilot.sv_engine
+  gamepilot.run_options
+  gamepilot.engine_run))

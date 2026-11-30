@@ -2,6 +2,8 @@ open Live_run
 open Engine_series
 module Trials = Engine_run.Checkpoint_trials
 module Story = Sv_autostory.Story_checkpoint
+module New_game = Sv_autostory.New_game_event
+module Live_new_game = Sv_autostory.Live_new_game
 
 let ( let* ) = Result.bind
 
@@ -19,7 +21,19 @@ let load_title ~plan_dir id =
   let* plan = load_plan ~plan_dir id in
   Ok (id, plan.checkpoint.title)
 
-let start_screen = Switch.Initial_screen.In_game_read_only
+(* What a run reads before the console is claimed. *)
+type inputs = {
+  l_stick_png : string;
+  options : Run_options.t;
+  new_game : (Sv_actions.New_game_choices.t * Live_new_game.templates) list;
+}
+
+(* 00.00-new-game launches Violet from HOME; the rest start in the game. *)
+let start_screen (checkpoint : Sv_engine.Plan.checkpoint) =
+  if New_game.starts_from_home checkpoint then
+    Switch.Initial_screen.In_game_or_home
+  else In_game_read_only
+
 let failed ~repeats ~at ~reason = Error Daemon_run.{ repeats; at; reason }
 
 let result_of =
@@ -30,9 +44,21 @@ let trial_of = function
   | Error (f : Daemon_run.failed) ->
       Trials.Failed { at = f.at; repeats = f.repeats }
 
-let run_checkpoint ~l_stick_png checkpoint ~log ~backend report =
+let play_new_game inputs ~log ~(backend : Wire.backend) choices =
+  match List.assoc_opt choices inputs.new_game with
+  | Some templates ->
+      Live_new_game.run ~picture:backend.viewport ~log templates choices
+  | None ->
+      Error
+        (Engine_run.Failure.cause ~repeats:true "bad_args"
+           "new_game: its choices were not checked before the run")
+
+let run_checkpoint inputs checkpoint ~log ~backend report =
   let run ~on_event =
-    Story.run ~on_event ~log ~backend ~l_stick_png checkpoint
+    Story.run ~on_event ~log ~backend ~l_stick_png:inputs.l_stick_png
+      ~options:inputs.options
+      ~new_game:(play_new_game inputs ~log ~backend)
+      checkpoint
   in
   match Sv_engine.Plan_watch.run ~mode:"testing" report run with
   | Ok () -> Ok ()
@@ -42,22 +68,22 @@ let run_checkpoint ~l_stick_png checkpoint ~log ~backend report =
         ~at:failure.event_id
         ~reason:(Sv_engine.Failure.reason_to_string failure.reason)
 
-let run_trial ~l_stick_png ~runs_dir daemons (plan : Sv_engine.Plan.t)
+let run_trial inputs ~runs_dir daemons (plan : Sv_engine.Plan.t)
     (trial : Series_chain.trial) =
   let checkpoint = plan.checkpoint in
   Ok
     (Switch_series.run_attempt ~daemons ~runs_dir
        ~checkpoint_id:checkpoint.checkpoint_id ~n:trial.number ~attempt:1
        ~already_at_start:(Series_chain.trial_already_at_start trial ~attempt:1)
-       ~expectation:start_screen
+       ~expectation:(start_screen checkpoint)
        ~create_report:(fun () -> Sv_engine.Plan_watch.create checkpoint)
        ~failed ~result_of
-       (run_checkpoint ~l_stick_png checkpoint))
+       (run_checkpoint inputs checkpoint))
 
-let run_plans ~runs_dir ~policy ~l_stick_png plans daemons =
+let run_plans ~runs_dir ~policy inputs plans daemons =
   Series_runner.run_testing ~policy ~now_ms:Run_record.now_ms ~log:print_endline
     ~entry_id:(fun (p : Sv_engine.Plan.t) -> p.checkpoint.checkpoint_id)
-    ~run_trial:(run_trial ~l_stick_png ~runs_dir daemons)
+    ~run_trial:(run_trial inputs ~runs_dir daemons)
     ~trial_of plans
 
 let opening_policy runs =
@@ -71,6 +97,37 @@ let opening_policy runs =
 let read_prompt () =
   Repo_io.Repo_files.read_bytes Sv_readers.Left_stick_prompt.template_path
 
+let new_game_templates choices =
+  Result.map (fun t -> (choices, t)) (Live_new_game.read_templates choices)
+
+let all_ok results =
+  List.fold_right
+    (fun r acc -> Result.bind r (fun x -> Result.map (List.cons x) acc))
+    results (Ok [])
+
+let refused_options =
+  "--options language, look and name are 00.00-new-game's choices, and this \
+   series has no new game: start it at 00.00-new-game, or drop them"
+
+(* Each new game's choices checked and its templates read. *)
+let read_inputs ~options (plans : Sv_engine.Plan.t list) =
+  let* l_stick_png = read_prompt () in
+  let* found =
+    all_ok
+      (List.map
+         (fun (p : Sv_engine.Plan.t) ->
+           New_game.of_checkpoint ~options p.checkpoint)
+         plans)
+  in
+  let choices = List.filter_map Fun.id found in
+  let* () =
+    if choices = [] && Run_options.pairs options <> [] then
+      Error refused_options
+    else Ok ()
+  in
+  let* new_game = all_ok (List.map new_game_templates choices) in
+  Ok { l_stick_png; options; new_game }
+
 let run_series ~program ~options ~viewport plan_dir (f : unit Run_flags.flags) =
   let* () = Run_flags.require_testing_only ~game:"SV" f in
   let* policy = opening_policy f.runs in
@@ -82,7 +139,7 @@ let run_series ~program ~options ~viewport plan_dir (f : unit Run_flags.flags) =
   let* plans = Plan_folder.load_all ~load:load_plan ~plan_dir range.selected in
   let* backend = Run_flags.daemon_backend f Testing in
   let* () = Run_flags.require_switch ~game:"SV" backend in
-  let* l_stick_png = read_prompt () in
+  let* inputs = read_inputs ~options plans in
   let info =
     Run_flags.run_info ~program ~options ~from_id:range.from_id
       ~to_id:range.to_id f
@@ -91,17 +148,18 @@ let run_series ~program ~options ~viewport plan_dir (f : unit Run_flags.flags) =
     (Switch_series.run_series ~daemon:f.daemon ~runs_dir:f.runs_dir ~backend
        ~viewport ~daemon_flags:f.daemon_flags ~port:f.port ~watch:f.watch
        ~close_game:f.close_game ~info ~checkpoints:range.selected
-       (run_plans ~runs_dir:f.runs_dir ~policy ~l_stick_png plans))
+       (run_plans ~runs_dir:f.runs_dir ~policy inputs plans))
 
-let replay_attempt ~dir ~l_stick_png checkpoint (backend : Wire.backend) =
+let replay_attempt ~dir inputs checkpoint (backend : Wire.backend) =
   let log = Watch_report.log print_endline in
   let report = Sv_engine.Plan_watch.create checkpoint in
   let result =
     match
-      Switch.Initial_screen.check ~log ~picture:backend.viewport start_screen
+      Switch.Initial_screen.check ~log ~picture:backend.viewport
+        (start_screen checkpoint)
     with
     | Error reason -> failed ~repeats:true ~at:"start" ~reason
-    | Ok () -> run_checkpoint ~l_stick_png checkpoint ~log ~backend report
+    | Ok () -> run_checkpoint inputs checkpoint ~log ~backend report
   in
   match result with
   | Ok () -> Ok 0
@@ -117,7 +175,6 @@ let replay wirelog file args =
   else
     let* plan = read_plan file in
     let* log = Replay.log_of_file wirelog in
-    let* l_stick_png = read_prompt () in
+    let* inputs = read_inputs ~options:Run_options.none [ plan ] in
     Replay.check_with_backend log
-      (replay_attempt ~dir:(Filename.dirname wirelog) ~l_stick_png
-         plan.checkpoint)
+      (replay_attempt ~dir:(Filename.dirname wirelog) inputs plan.checkpoint)

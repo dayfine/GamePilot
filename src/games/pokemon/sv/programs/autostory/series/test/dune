@@ -3,12 +3,22 @@
  (deps
   opening.wire.jsonl
   still_seated.wire.jsonl
-  ../../plans/000-opening-movie.plan.json)
+  new_game.wire.jsonl
+  ../../plans/000-opening-movie.plan.json
+  ../../plans/00.00-new-game.plan.json)
  (libraries
   ounit2
   gamepilot.sv_autostory_series
   gamepilot.run_flags
   gamepilot.run_options))
+
+(rule
+ (targets new_game.wire.jsonl)
+ (deps new_game.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   new_game.wire.jsonl
+   (run gzip -dc new_game.wire.jsonl.gz))))
 
 (rule
  (targets opening.wire.jsonl still_seated.wire.jsonl)

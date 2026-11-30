@@ -1,4 +1,10 @@
 (library
  (name sv_actions)
  (public_name gamepilot.sv_actions)
- (libraries gamepilot.effects gamepilot.wire gamepilot.switch))
+ (libraries
+  yojson
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.run_options
+  gamepilot.json_field))

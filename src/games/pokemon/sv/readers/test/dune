@@ -1,0 +1,17 @@
+(executable
+ (name write_probe_spec)
+ (modules write_probe_spec)
+ (libraries yojson gamepilot.wire gamepilot.switch gamepilot.sv_readers))
+
+(test
+ (name test_new_game_screens)
+ (modules test_new_game_screens)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))
