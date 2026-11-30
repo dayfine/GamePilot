@@ -35,8 +35,8 @@
     },
     {
       "species": "horsea",
-      "wanted": 1,
-      "why": "Seadra is wild (Super Rod)",
+      "wanted": 2,
+      "why": "Seadra is wild only by Super Rod off Cinnabar and the Sevii Islands, with no checkpoint there; a second Horsea from 25 (Vermilion) evolves at Lv 32 with Rare Candies (user, 2026-11-30)",
       "checkpoint": "25-switch-horsea"
     },
     {

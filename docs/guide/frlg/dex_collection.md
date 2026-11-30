@@ -171,7 +171,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 species, plus one for each evolution in its line that FireRed has no wild encounter of (that one
 has to come from this line), with the reason and the checkpoint that catches it. An evolution that
 is wild only out of reach counts the same: Dragonair only from the Safari Zone's Super Rod, Persian
-only on the Sevii Islands. "Have" below is console B's save on 2026-11-30, counted from local dex
+only on the Sevii Islands, Seadra only by Super Rod off Cinnabar or the Sevii Islands. "Have" below is console B's save on 2026-11-30, counted from local dex
 progress (`dex_progress.json`) and run records.
 
 `--options target=everything` (the default) reads this file and skips a species already caught as
@@ -184,7 +184,7 @@ many times as it wants; a species the file doesn't list wants one.
 | Jigglypuff | 2 | 2 | 0 | `24` (run twice) |
 | Dratini | 3 | 2 | 1 | 22 (Game Corner prize, gift RNG) |
 | Articuno | 1 | 0 | 1 | none yet (Seafoam Islands are not mapped) |
-| Horsea | 1 | 0 | 1 | 25 (Super Rod at Vermilion) |
+| Horsea | 2 | 0 | 2 | `25` (run twice; Super Rod at Vermilion) |
 | Shellder | 2 | 2 | 0 | 09 |
 | Pikachu | 2 | 2 | 0 | 17 |
 | Tentacool | 1 | 1 | 0 | 19 |
