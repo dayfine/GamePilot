@@ -915,10 +915,12 @@ let method_decoding =
          {|{"method": "old_rod", "species": "magikarp",
             "location": "vermilion_city", "tid": 1, "sid": 2}|})
       "bad_args: wild_rng: method is old_rod, not grass, surf, or super_rod";
-    case "super_rod blind presses cast registered rod with Select"
+    case
+      "super_rod blind presses: the cast 7500 ms before the wait's end, one A \
+       at it"
       super_rod_blind
-      "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, wait 9629, Select \
-       200/300";
+      "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, wait 2629, Select \
+       200/7300, A 50/0";
     case "surf target search finds shiny psyduck in viridian_city"
       check_surf_target "psyduck";
     case "super_rod target search finds shiny shellder in vermilion_city"
@@ -1051,34 +1053,31 @@ let watch_counters_cases =
       "";
   ]
 
-(* The Super Rod's reel on the scripted screen: the rod's box up from the
-   start; an A before [hook_ms] lands on the dots and does nothing, the first
-   one after it dismisses "A POKeMON's on the hook!" and the battle shows
-   300 ms later. [hook_ms = None]: no bite, no battle. *)
-let reel ~hook_ms () =
+(* What the Super Rod's hook A gave, on the scripted screen from the moment
+   after it: the battle 1 s later; the box gone (no nibble); the box still up
+   (the A landed on the dots). *)
+let reel_after screen_after () =
   let module S = Frlg_overworld_fixtures.Scripted_screen in
-  let react t (p : S.press) =
-    match hook_ms with
-    | Some hook
-      when List.mem Wire.A p.buttons && p.at_ms >= hook
-           && S.screen_at t p.at_ms = S.Dialog ->
-        S.show t ~at_ms:(p.at_ms + 300) S.Battle
-    | _ -> ()
-  in
-  let screen = S.create ~react () in
-  S.show screen ~at_ms:0 S.Dialog;
-  let shown = S.run screen (fun () -> Wild_rng_steps.reel_in ~log:ignore ()) in
-  let presses = List.length screen.S.presses in
-  Printf.sprintf "battle=%b presses=%d ends_on=%s" shown presses
-    (S.screen_name (S.screen_at screen screen.S.clock_ms))
+  let screen = S.create () in
+  (match screen_after with
+  | `Battle ->
+      S.show screen ~at_ms:0 S.Overworld;
+      S.show screen ~at_ms:1000 S.Battle
+  | `Box_closed -> S.show screen ~at_ms:0 S.Overworld
+  | `Box_up -> S.show screen ~at_ms:0 S.Dialog);
+  match S.run screen Wild_rng_steps.reel_outcome with
+  | Battle -> "battle"
+  | No_nibble -> "no nibble"
+  | Hook_not_ready -> "hook not ready"
 
 let reel_cases =
   [
-    case "reel_in: A on the dots does nothing, the A on the hook text starts it"
-      (reel ~hook_ms:(Some 1800))
-      "battle=true presses=5 ends_on=battle";
-    case "reel_in: no bite, no battle after the presses" (reel ~hook_ms:None)
-      "battle=false presses=40 ends_on=dialog";
+    case "reel_outcome: the battle after the hook A" (reel_after `Battle)
+      "battle";
+    case "reel_outcome: the box closed, no battle: no nibble"
+      (reel_after `Box_closed) "no nibble";
+    case "reel_outcome: the box still up: the hook text was not ready"
+      (reel_after `Box_up) "hook not ready";
   ]
 
 let () =

@@ -12,13 +12,13 @@ let menu_hold_ms = 200
 let menu_release_ms = 300
 let party_open_ms = 1000
 let sweet_scent_release_ms = 800
-let super_rod_fixed_duration_ms = 500
-let bite_timeout_ms = 12000
 let battle_timeout_ms = 20000
 
-(* A's beat while the rod's box is up, and how many: the battle's 20 s. *)
-let reel_press_ms = 500
-let reel_max_presses = battle_timeout_ms / reel_press_ms
+(* After the hook A: the battle's transition, then a look for the box; casts
+   before giving up (half bite, so 8 misses in a row are 1 in 256). *)
+let reel_battle_ms = 5000
+let reel_box_ms = 500
+let reel_max_tries = 8
 let hold = M.hold
 
 (* set_seed_after_delay and load_game_after_delay. *)
@@ -49,13 +49,15 @@ let sweet_scent_presses (t : T.t) =
 
 let blind_presses t = title_presses t @ sweet_scent_presses t
 
-(* Registered Super Rod on Select, cast after the in-game wait. *)
+(* The registered Super Rod cast on Select a fixed lead before the end of the
+   in-game wait, and the one A on "on the hook!" at its end. *)
 let super_rod_presses (t : T.t) =
-  let wait_ms = max 0 (t.ingame_delay_ms - super_rod_fixed_duration_ms) in
+  let lead = T.super_rod_fixed_duration_ms in
   title_presses t
   @ [
-      Wire.Wait { wait_ms };
-      hold ~hold_ms:menu_hold_ms ~cooldown_ms:menu_release_ms Wire.Select;
+      Wire.Wait { wait_ms = max 0 (t.ingame_delay_ms - lead) };
+      hold ~hold_ms:menu_hold_ms ~cooldown_ms:(lead - menu_hold_ms) Wire.Select;
+      hold ~hold_ms:tap_ms ~cooldown_ms:0 Wire.A;
     ]
 
 let blind_presses_for (m : Wild_rng_plan.encounter_method) t =
@@ -63,41 +65,78 @@ let blind_presses_for (m : Wild_rng_plan.encounter_method) t =
   | Grass | Surf -> blind_presses t
   | Super_rod -> super_rod_presses t
 
-(* The rod's message box: its dots, then the bite's text. *)
-let rod_box_up ~log () =
-  let wait () =
-    Effects.await ~timeout_ms:bite_timeout_ms Frlg_readers.Dialog.dialog_up
-  in
-  match Effects.with_probes Frlg_readers.Dialog.probes wait with
-  | Holds _ -> true
-  | Timeout ->
-      log "Wild RNG: timed out waiting for the rod's message box.";
-      false
+type reel = Battle | No_nibble | Hook_not_ready
 
-let reel_presses =
-  List.init reel_max_presses (fun _ ->
-      Wire.press ~hold_ms:M.tap_hold_ms ~cooldown_ms:reel_press_ms [ Wire.A ])
-
-let reel_in ~log () =
-  log "Wild RNG: the rod's message box is up; A until the wild battle shows.";
+let reel_outcome () =
   match
-    Effects.race reel_presses ~stop:Frlg_readers.Battle_screen.battle_shows
+    Effects.await ~timeout_ms:reel_battle_ms
+      Frlg_readers.Battle_screen.battle_shows
   with
-  | Stopped _ -> true
-  | Finished _ ->
-      log "Wild RNG: no wild battle after the rod's presses.";
-      false
+  | Holds _ -> Battle
+  | Timeout -> (
+      let box () =
+        Effects.await ~timeout_ms:reel_box_ms Frlg_readers.Dialog.dialog_up
+      in
+      match Effects.with_probes Frlg_readers.Dialog.probes box with
+      | Holds _ -> Hook_not_ready
+      | Timeout -> No_nibble)
+
+let log_hook_timing ~log (r : Rng_reset.timed) =
+  log
+    (Printf.sprintf
+       "Wild RNG (super_rod): hook A planned %d ms after the batch start, \
+        realised %.0f ms (batch end)."
+       r.planned_ms
+       (r.done_ms -. r.started_ms))
+
+(* One cast from its own reset, and what its single timed A gave. *)
+let cast ~log reset_mode t n =
+  if n > 1 then log "Wild RNG (super_rod): resetting for blind presses.";
+  let timed = Rng_reset.reset_and_time ~log reset_mode (super_rod_presses t) in
+  log_hook_timing ~log timed;
+  reel_outcome ()
+
+let retry_reason = function
+  | Battle -> None
+  | No_nibble -> Some "no nibble (the box closed with no battle)"
+  | Hook_not_ready ->
+      Some "the hook text was not ready by the target A (the box is up)"
+
+let log_retry ~log n reason =
+  log
+    (Printf.sprintf
+       "Wild RNG (super_rod): cast %d/%d: %s; retry from a reset, no \
+        calibration sample."
+       n reel_max_tries reason)
+
+let log_no_battle ~log =
+  log
+    (Printf.sprintf "Wild RNG (super_rod): no wild battle in %d casts."
+       reel_max_tries)
+
+(* Casts until a battle; a cast that gives no Pokemon to read is retried from a
+   reset, and is no calibration sample. *)
+let rec reel_tries ~log reset_mode t n =
+  if n > reel_max_tries then (
+    log_no_battle ~log;
+    false)
+  else
+    match retry_reason (cast ~log reset_mode t n) with
+    | None -> true
+    | Some reason ->
+        log_retry ~log n reason;
+        reel_tries ~log reset_mode t (n + 1)
 
 let find_encounter ~log ?(reset_mode = Rng_reset.Mgba)
     ?(encounter_method = P.Grass) t () =
   log
     (Printf.sprintf "Wild RNG (%s): resetting for blind presses."
        (P.encounter_method_to_string encounter_method));
-  Rng_reset.reset_and_submit ~log reset_mode
-    (blind_presses_for encounter_method t);
   match encounter_method with
-  | P.Super_rod -> rod_box_up ~log () && reel_in ~log ()
+  | P.Super_rod -> reel_tries ~log reset_mode t 1
   | Grass | Surf -> (
+      Rng_reset.reset_and_submit ~log reset_mode
+        (blind_presses_for encounter_method t);
       match
         Effects.await ~timeout_ms:battle_timeout_ms
           Frlg_readers.Battle_screen.battle_shows

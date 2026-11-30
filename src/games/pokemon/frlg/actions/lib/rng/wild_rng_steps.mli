@@ -8,7 +8,12 @@
     waits, as one batch from the reset. The fork's hard reset closes and
     relaunches the game; here it is {!Effects.reset} (mGBA's power switch). The
     fork's shiny check is the shiny sound in battle; GamePilot has no audio, so
-    the catch's summary is read instead ({!Frlg_readers.Shiny_star}). *)
+    the catch's summary is read instead ({!Frlg_readers.Shiny_star}).
+
+    The Super Rod's presses and timing are GamePilot's own: the fork has no
+    fishing. The cast is timed from the in-game wait's end and the single A on
+    the hook text from the target advance ({!super_rod_presses},
+    {!Frlg_rng.Rng_timings.super_rod}). *)
 
 val title_presses : Frlg_rng.Rng_timings.t -> Wire.command list
 (** From the reset: the title screen's wait, A held 3 s (the seed), the continue
@@ -22,8 +27,14 @@ val blind_presses : Frlg_rng.Rng_timings.t -> Wire.command list
     the party's last member, Sweet Scent its menu's second row. *)
 
 val super_rod_presses : Frlg_rng.Rng_timings.t -> Wire.command list
-(** From the reset: {!title_presses}, the in-game wait, then Select to cast the
-    registered Super Rod facing water. *)
+(** From the reset: {!title_presses}, the in-game wait less
+    {!Frlg_rng.Rng_timings.super_rod_fixed_duration_ms}, Select to cast the
+    registered Super Rod facing water, and at the end of the in-game wait one A
+    on "A POKeMON's on the hook!" (its PAUSE_UNTIL_PRESS): the frame of that A
+    sets the encounter's advance, FishingWildEncounter rolling the slot, level
+    and PID on the next frame (pokefirered src/field_player_avatar.c, Fishing7
+    to Fishing11; FireRed has no "Oh! A bite!" and no reel timer). GamePilot's
+    own: the fork has no fishing. *)
 
 val blind_presses_for :
   Wild_rng_plan.encounter_method -> Frlg_rng.Rng_timings.t -> Wire.command list
@@ -39,21 +50,22 @@ val find_encounter :
   bool
 (** The reset ({!Rng_reset.reset_and_submit}, default {!Rng_reset.Mgba}),
     {!blind_presses_for} [encounter_method] (default [Grass]), and the wild
-    battle's screen within {!battle_timeout_ms}; for [Super_rod], the rod's
-    message box first, then {!reel_in}. *)
+    battle's screen within {!battle_timeout_ms}. For [Super_rod], up to 8 casts,
+    each from its own reset with the hook A's planned and realised times logged,
+    until {!reel_outcome} is [Battle]; a [No_nibble] or [Hook_not_ready] cast is
+    logged as such and retried, never a calibration sample. *)
 
-val reel_in : log:(string -> unit) -> unit -> bool
-(** A every {!reel_press_ms} until the wild battle's screen shows, at most
-    {!battle_timeout_ms} of presses; whether it showed. FireRed has no "Oh! A
-    bite!" and no reel timer: after the dots (which ignore keys) the bite goes
-    straight to "A POKeMON's on the hook!", which waits for A before the battle
-    (pokefirered src/field_player_avatar.c, Fishing7 to Fishing11;
-    gText_PokemonOnHook ends in PAUSE_UNTIL_PRESS). An A on the dots does
-    nothing; "Not even a nibble" also waits for A, then no battle follows.
-    GamePilot's own: the fork has no fishing. *)
+(** What the Super Rod's single hook A gave. *)
+type reel =
+  | Battle  (** the wild battle's screen showed: a Pokemon to read *)
+  | No_nibble  (** the box closed with no battle: "Not even a nibble" *)
+  | Hook_not_ready
+      (** the box still up: the A landed on the dots or on text still printing,
+          so the hook text waits *)
 
-val reel_press_ms : int
-(** 500 ms between {!reel_in}'s presses. *)
+val reel_outcome : unit -> reel
+(** After the hook A: the wild battle within 5 s, else whether the rod's box is
+    still up. *)
 
 val battle_timeout_ms : int
 (** 20 s: how long after the last press the wild battle's screen may take to

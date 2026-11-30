@@ -29,6 +29,17 @@ val switch_resume_press : Wire.command
     HOME at the start of the blind sequence ([perform_blind_sequence] in
     [PokemonFRLG_BlindNavigation.cpp]). *)
 
+type timed = {
+  started_ms : float;  (** {!Effects.now} as the presses were submitted *)
+  done_ms : float;  (** the daemon's clock when their batch had run *)
+  planned_ms : int;  (** what the presses add up to, holds and waits *)
+}
+(** When a batch of blind presses ran against its plan. *)
+
+val reset_and_time : log:(string -> unit) -> mode -> Wire.command list -> timed
+(** {!reset_and_submit}, and when its presses ran: for a batch whose last press
+    must land on a frame (the Super Rod's hook A). *)
+
 val reset_and_submit : log:(string -> unit) -> mode -> Wire.command list -> unit
 (** Resets the game according to [mode] and submits the timed blind [presses].
     Raises {!Menu_input.Action_failed} (code ["rng_reset_failed"]) if the Switch

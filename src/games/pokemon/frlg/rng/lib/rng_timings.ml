@@ -8,7 +8,16 @@ type frame_model = {
   sweet_scent_advances_offset : int;
   gift_advances_offset : int;
   static_advances_offset : int;
+  super_rod_advances_offset : int;
 }
+
+(* GamePilot's own estimate (the fork has no fishing): the hook A lands where
+   Sweet Scent's encounter does, one frame before FishingWildEncounter, which
+   comes after fishing's three Random() calls (rounds, dots, bite). *)
+let fishing_random_calls = 3
+
+let super_rod_offset_estimate ~sweet_scent advances_per_frame =
+  sweet_scent - advances_per_frame - fishing_random_calls
 
 let switch_framerate = 59.999977
 let gba_framerate = 59.7275
@@ -22,6 +31,7 @@ let switch =
     sweet_scent_advances_offset = -352;
     gift_advances_offset = 160;
     static_advances_offset = 160;
+    super_rod_advances_offset = super_rod_offset_estimate ~sweet_scent:(-352) 2;
   }
 
 let mgba =
@@ -32,6 +42,7 @@ let mgba =
     sweet_scent_advances_offset = -183;
     gift_advances_offset = 0;
     static_advances_offset = 0;
+    super_rod_advances_offset = super_rod_offset_estimate ~sweet_scent:(-183) 1;
   }
 
 let continue_screen_frames = 200
@@ -44,15 +55,23 @@ type fixed_durations = {
   gift : int;
   static_encounter : int;
   snorlax : int;
+  super_rod : int;
 }
 
 let fixed_durations =
-  { sweet_scent = 7400; gift = 8200; static_encounter = 5000; snorlax = 15700 }
+  {
+    sweet_scent = 7400;
+    gift = 8200;
+    static_encounter = 5000;
+    snorlax = 15700;
+    super_rod = 7500;
+  }
 
 let sweet_scent_fixed_duration_ms = fixed_durations.sweet_scent
 let gift_fixed_duration_ms = fixed_durations.gift
 let static_fixed_duration_ms = fixed_durations.static_encounter
 let snorlax_fixed_duration_ms = fixed_durations.snorlax
+let super_rod_fixed_duration_ms = fixed_durations.super_rod
 
 type calibrations = { seed_offset : int; csf_offset : int; ingame_offset : int }
 
@@ -166,3 +185,8 @@ let snorlax m ~seed_delay_ms ~advances ~use_teachy_tv c =
   compute ~advances_offset:m.static_advances_offset
     ~fixed_duration_ms:snorlax_fixed_duration_ms ~min_wait_ms:min_press_gap_ms
     ~label:"Snorlax" m ~seed_delay_ms ~advances ~use_teachy_tv c
+
+let super_rod m ~seed_delay_ms ~advances ~use_teachy_tv c =
+  compute ~advances_offset:m.super_rod_advances_offset
+    ~fixed_duration_ms:super_rod_fixed_duration_ms ~min_wait_ms:min_press_gap_ms
+    ~label:"Super Rod" m ~seed_delay_ms ~advances ~use_teachy_tv c

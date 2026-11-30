@@ -46,6 +46,13 @@ type frame_model = {
   static_advances_offset : int;
       (** Advances a static overworld encounter lands relative to the target's
           formula (160 on the Switch, 0 on mGBA). *)
+  super_rod_advances_offset : int;
+      (** Advances a Super Rod encounter lands relative to the target's formula
+          when the hook A is pressed at the end of the in-game wait: GamePilot's
+          own estimate, Sweet Scent's offset less one frame (the encounter
+          follows the A by a frame) and fishing's three Random() calls (-357 on
+          the Switch, -187 on mGBA). The rolling calibrator's in-game offset
+          corrects it from each miss. *)
 }
 (** How a machine runs the game: how long a frame lasts and how the RNG advances
     with it. *)
@@ -81,6 +88,11 @@ val snorlax_fixed_duration_ms : int
     ms, as [PokemonFRLG_BlindNavigation.cpp] fixes it: 4000 ms save load +
     recap, 1500 ms talking, 10000 ms for YES and the Poké Flute tune, and 200 ms
     for the press on "woke up!". *)
+
+val super_rod_fixed_duration_ms : int
+(** 7500: from the Super Rod's cast (Select) to the hook A, in ms, longer than
+    the slowest bite: the cast and 60 frames, at most 13 dots of 20 frames, and
+    "A POKeMON's on the hook!" printed (pokefirered Fishing2 to Fishing10). *)
 
 type calibrations = {
   seed_offset : int;
@@ -173,3 +185,16 @@ val snorlax :
     {!snorlax_fixed_duration_ms} plus the 300 ms the C++ keeps between two
     presses, so the in-game wait is at least 16000 ms, as
     [PokemonFRLG_BlindNavigation.cpp] times the Snorlax. *)
+
+val super_rod :
+  frame_model ->
+  seed_delay_ms:int ->
+  advances:int ->
+  use_teachy_tv:bool ->
+  calibrations ->
+  (t, string) result
+(** The waits for a Super Rod target, GamePilot's own (the fork has no fishing):
+    [ingame_delay_ms] runs to the single A that dismisses "A POKeMON's on the
+    hook!", the frame before FishingWildEncounter rolls the slot, level and PID;
+    with [super_rod_advances_offset], checked against
+    {!super_rod_fixed_duration_ms} plus 300 ms. *)
