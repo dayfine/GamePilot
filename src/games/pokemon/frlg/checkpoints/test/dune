@@ -304,3 +304,8 @@
   gamepilot.room_policy
   gamepilot.frlg_actions
   gamepilot.frlg_checkpoints))
+
+(test
+ (name test_party_room_pairing)
+ (modules test_party_room_pairing)
+ (libraries yojson ounit2 matchers gamepilot.frlg_checkpoints))
