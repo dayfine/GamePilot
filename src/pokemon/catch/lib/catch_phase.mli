@@ -1,36 +1,50 @@
-(** The phase of a catch, and what each phase lets the policy do.
+(** What the battle lets a catch do this turn, read from two facts about the foe
+    taken apart: its HP (high or low against the policy's threshold) and its
+    status (none or statused).
 
-    A catch goes [Weaken] (the foe's HP is above the target and a False Swiper
-    or heavy chipper can still bring it down), then [Status] (low enough, but
-    the foe shows no status and a status move is configured), then [Throw] (low
-    and statused, or nothing left to do but throw). The phase is read from the
-    battle at every action menu (the foe's HP and status, balls thrown, fainted
-    slots), never carried over, so a catcher restarted mid-battle lands in the
-    right one, and a foe that heals or loses its status goes back a phase.
+    Neither fact implies an order: the plan may status a foe at full HP first
+    (Thunder Wave, then False Swipe) or chip first, and a foe that heals or
+    loses its status moves back. Both are read again at every action menu, so a
+    catcher restarted mid-battle reads the same as one that saw it all.
 
-    In [Throw] the only moves are the wall's heal move: balls, heals and
-    switches, never an attack, False Swipe, setup or status move. In [Status],
-    status moves and the wall's heal move. [Weaken] allows every role's move.
+    Balls, heals (items, or the wall's heal move) and switches are always
+    allowed. A status move only on a foe with no status (on a statused one it
+    wastes a turn). A chip move (False Swipe, the heavy chipper's attack) or a
+    setup move only while the foe's HP is high: once it is low no move that
+    deals damage, False Swipe included, which there only wastes turns. So:
+    - high, no status: status, chip, setup, heals, switches, balls;
+    - high, statused: chip, setup, heals, switches, balls;
+    - low, no status: status, heals, switches, balls;
+    - low, statused: heals, switches, balls.
+
+    A move the policy has no role for (Electrode's Discharge) is never allowed.
     Console A, 2026-11-29: a paralysed Latios at 1 HP was knocked out by a
-    Discharge; in [Throw] no move could have been chosen. *)
+    Discharge. *)
 
-(** The phase a catch is in at an action menu. *)
-type t =
-  | Weaken  (** The foe is above the HP target and something can chip it. *)
-  | Status  (** The foe is low but shows no status; a status move is set. *)
-  | Throw  (** The foe is low and statused (or nothing else applies). *)
+(** The foe's HP against the policy's threshold. *)
+type foe_hp =
+  | High
+      (** Above [foe_hp_target] (before the first ball) or [foe_hp_rechip]. *)
+  | Low  (** At or below it, or unread. *)
+
+(** Whether the foe shows a major status. *)
+type foe_status =
+  | No_status  (** The foe reads healthy. *)
+  | Statused  (** Asleep, paralysed or another status, or unread. *)
+
+type t = { hp : foe_hp; status : foe_status }
+(** The two facts a turn's choices depend on. *)
 
 val describe : t -> string
-(** The phase's name for logs. *)
-
-val of_state : Catch_state.policy -> Catch_state.t -> t
-(** The phase the observed battle is in. *)
+(** E.g. ["foe HP low, statused"], for logs and tests. *)
 
 val hp_threshold : Catch_state.policy -> Catch_state.t -> float
-(** The foe HP ratio above which chipping runs: [foe_hp_target] before the first
-    ball, [foe_hp_rechip] after. *)
+(** The foe HP ratio above which its HP is {!High}: [foe_hp_target] before the
+    first ball, [foe_hp_rechip] after. *)
+
+val of_state : Catch_state.policy -> Catch_state.t -> t
+(** The foe's HP and status as observed. *)
 
 val allows :
   Catch_state.policy -> Catch_state.t -> t -> Catch_state.command -> bool
-(** Whether [phase] allows the command: balls, heals (items or the wall's heal
-    move), switches and pauses always; any other move only as above. *)
+(** Whether the command is allowed for the foe's HP and status, as above. *)

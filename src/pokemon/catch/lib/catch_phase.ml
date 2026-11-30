@@ -1,67 +1,72 @@
 open Catch_state
 
-type t = Weaken | Status | Throw
+type foe_hp = High | Low
+type foe_status = No_status | Statused
+type t = { hp : foe_hp; status : foe_status }
 
-let describe = function
-  | Weaken -> "weaken"
-  | Status -> "status"
-  | Throw -> "throw"
-
-let is_fainted state slot = List.mem slot state.fainted
+let describe t =
+  Printf.sprintf "foe HP %s, %s"
+    (match t.hp with High -> "high" | Low -> "low")
+    (match t.status with No_status -> "no status" | Statused -> "statused")
 
 let hp_threshold policy state =
   if state.balls_thrown > 0 then policy.foe_hp_rechip else policy.foe_hp_target
 
-let swiper_can_chip policy state ratio =
-  match policy.false_swiper with
-  | Some fs ->
-      (not (is_fainted state fs.slot)) && ratio > hp_threshold policy state
-  | None -> false
-
-let chipper_can_chip policy state ratio =
-  match policy.heavy_chipper with
-  | Some hc ->
-      state.balls_thrown = 0 && ratio > hc.foe_hp_floor
-      && not (is_fainted state hc.slot)
-  | None -> false
-
-(* An unread foe HP counts as low: nothing can chip what it cannot see. *)
-let can_weaken policy state =
+(* An unread HP counts as low: nothing chips what it cannot see. *)
+let hp_of policy state =
   match state.foe_hp_ratio with
-  | Some ratio ->
-      swiper_can_chip policy state ratio || chipper_can_chip policy state ratio
-  | None -> false
+  | Some ratio when ratio > hp_threshold policy state -> High
+  | Some _ | None -> Low
 
-let wants_status policy state =
-  policy.reapply_status
-  && (policy.status_setter <> None || policy.fallback_status_setter <> None)
-  && state.foe_status = Some Healthy
+(* An unread status counts as statused: no status move on a guess. *)
+let status_of state =
+  match state.foe_status with
+  | Some Healthy -> No_status
+  | Some (Asleep | Paralyzed | Other_status) | None -> Statused
 
 let of_state policy state =
-  if can_weaken policy state then Weaken
-  else if wants_status policy state then Status
-  else Throw
+  { hp = hp_of policy state; status = status_of state }
+
+let uses slot move state m = slot = state.active_slot && move = m
 
 let is_wall_heal policy state m =
   match policy.wall with
-  | Some w -> w.slot = state.active_slot && w.heal_move_slot = Some m
+  | Some w -> (
+      match w.heal_move_slot with
+      | Some heal -> uses w.slot heal state m
+      | None -> false)
   | None -> false
 
 let is_status_move policy state m =
   List.exists
     (function
-      | Some (r : role_config) -> r.slot = state.active_slot && r.move_slot = m
+      | Some (r : role_config) -> uses r.slot r.move_slot state m
       | None -> false)
     [ policy.status_setter; policy.fallback_status_setter ]
 
-let allows policy state phase = function
+let is_chip_move policy state m =
+  (match policy.false_swiper with
+  | Some fs -> uses fs.slot fs.move_slot state m
+  | None -> false)
+  ||
+  match policy.heavy_chipper with
+  | Some hc -> uses hc.slot hc.move_slot state m
+  | None -> false
+
+let is_setup_move policy state m =
+  match policy.setup with
+  | Some su -> uses su.slot su.move_slot state m
+  | None -> false
+
+(* A move the policy has no role for is never allowed. *)
+let allows_move policy state t m =
+  is_wall_heal policy state m
+  || (t.status = No_status && is_status_move policy state m)
+  || t.hp = High
+     && (is_chip_move policy state m || is_setup_move policy state m)
+
+let allows policy state t = function
   | Pause_for_user _ | Throw_ball _ | Heal_active | Use_medicine _ | Switch_to _
     ->
       true
-  | Use_move m -> (
-      is_wall_heal policy state m
-      ||
-      match phase with
-      | Weaken -> true
-      | Status -> is_status_move policy state m
-      | Throw -> false)
+  | Use_move m -> allows_move policy state t m

@@ -132,9 +132,12 @@ let status_or_pause policy state =
       | Some pause -> Some pause
       | None -> Some (Pause_for_user "need status before false swipe"))
 
+(* Setup only pays while the foe's HP is high: with it low, setup is not
+   allowed, and neither is switching in for it. *)
 let setup_for policy state (su : setup_config) =
   if
     state.balls_thrown > 0
+    || (Catch_phase.of_state policy state).hp = Low
     || state.setup_uses_done >= su.uses
     || is_fainted state su.slot
   then None
@@ -234,34 +237,29 @@ let limit_command policy state =
          (Printf.sprintf "ball limit reached (%d)" policy.max_balls))
   else None
 
-let first_some xs ~default =
-  match List.find_map Fun.id xs with Some v -> v | None -> default
+let steps =
+  [
+    limit_command;
+    survival_command;
+    setup_command;
+    heavy_chip_command;
+    swiper_lost_command;
+    chip_command;
+    status_command;
+  ]
 
-(* The steps each phase runs, in priority order. *)
-let phase_steps = function
-  | Catch_phase.Weaken ->
-      [
-        survival_command;
-        setup_command;
-        heavy_chip_command;
-        chip_command;
-        status_command;
-      ]
-  | Status -> [ survival_command; swiper_lost_command; status_command ]
-  | Throw -> [ survival_command; swiper_lost_command ]
-
-(* What the phase does not allow becomes a ball, which every phase does. *)
+(* The first step whose command the foe's HP and status allow; a ball when
+   none has one. *)
 let decide policy state =
   let phase = Catch_phase.of_state policy state in
-  let cmd =
-    first_some
-      (List.map
-         (fun step -> step policy state)
-         (limit_command :: phase_steps phase))
-      ~default:(ball_command policy state)
+  let allowed step =
+    match step policy state with
+    | Some cmd when Catch_phase.allows policy state phase cmd -> Some cmd
+    | Some _ | None -> None
   in
-  if Catch_phase.allows policy state phase cmd then cmd
-  else ball_command policy state
+  match List.find_map allowed steps with
+  | Some cmd -> cmd
+  | None -> ball_command policy state
 
 let next_send_in policy ~fainted =
   List.find_opt (fun slot -> not (List.mem slot fainted)) policy.send_in_order

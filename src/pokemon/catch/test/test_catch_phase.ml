@@ -1,7 +1,7 @@
-(* Unit tests for Catch_phase, the medicine heals and the phases' hold on
-   Catch_policy.decide: a table of battle reads and the phase each is in, the
-   moves each phase lets through, and an exhaustive sweep of Throw-phase reads
-   in which no command may be a move other than the wall's heal. *)
+(* Unit tests for Catch_phase, the medicine heals and Catch_policy.decide
+   under them: battle reads and the foe HP / status each gives, every kind of
+   command in each of the four cells, a sweep of low-HP reads in which no
+   command deals damage, and the status-first opening. *)
 
 open OUnit2
 open Pokemon_catch
@@ -59,50 +59,49 @@ let read ?(active_slot = 2) ?(active_hp = 1.0) ?(balls = 0) ?(fainted = [])
     fainted;
   }
 
+let high_none = { Catch_phase.hp = High; status = No_status }
+let high_statused = { Catch_phase.hp = High; status = Statused }
+let low_none = { Catch_phase.hp = Low; status = No_status }
+let low_statused = { Catch_phase.hp = Low; status = Statused }
+
 let phase_rows =
   [
-    ( "full HP, swiper alive: weaken",
+    ( "full HP, healthy",
       latios_policy,
       read ~foe_hp:1.0 ~foe_status:(Some Healthy) (),
-      Catch_phase.Weaken );
-    ( "1 HP, healthy: status",
+      high_none );
+    ( "full HP, paralysed",
+      latios_policy,
+      read ~foe_hp:1.0 ~foe_status:(Some Paralyzed) (),
+      high_statused );
+    ( "1 HP, healthy",
       latios_policy,
       read ~foe_hp:0.01 ~foe_status:(Some Healthy) (),
-      Catch_phase.Status );
-    ( "1 HP, paralysed: throw",
+      low_none );
+    ( "1 HP, paralysed",
       latios_policy,
       read ~foe_hp:0.01 ~foe_status:(Some Paralyzed) (),
-      Catch_phase.Throw );
-    ( "1 HP, asleep: throw",
+      low_statused );
+    ( "1 HP, asleep",
       latios_policy,
       read ~foe_hp:0.01 ~foe_status:(Some Asleep) (),
-      Catch_phase.Throw );
-    ( "after balls, healed to 30% (under the rechip line): throw",
+      low_statused );
+    ( "after balls, 30% is under the rechip line",
       latios_policy,
       read ~balls:3 ~foe_hp:0.30 ~foe_status:(Some Paralyzed) (),
-      Catch_phase.Throw );
-    ( "after balls, Rest back to full: weaken again",
+      low_statused );
+    ( "after balls, Rest back to full",
       latios_policy,
       read ~balls:3 ~foe_hp:1.0 ~foe_status:(Some Asleep) (),
-      Catch_phase.Weaken );
-    ( "foe above target, swiper fainted: throw",
+      high_statused );
+    ( "HP unread counts as low",
       latios_policy,
-      read ~active_slot:1 ~fainted:[ 2 ] ~foe_hp:0.6
-        ~foe_status:(Some Paralyzed) (),
-      Catch_phase.Throw );
-    ( "swiper fainted, chipper above its floor: weaken",
-      chipper_policy,
-      read ~active_slot:6 ~fainted:[ 2 ] ~foe_hp:0.6
-        ~foe_status:(Some Paralyzed) (),
-      Catch_phase.Weaken );
-    ( "foe HP unread: no chipping, throw",
+      read ~foe_status:(Some Healthy) (),
+      low_none );
+    ( "status unread counts as statused",
       latios_policy,
-      read ~foe_status:(Some Paralyzed) (),
-      Catch_phase.Throw );
-    ( "status unread at 1 HP: throw",
-      latios_policy,
-      read ~foe_hp:0.01 ~foe_status:None (),
-      Catch_phase.Throw );
+      read ~foe_hp:1.0 ~foe_status:None (),
+      high_statused );
   ]
 
 let test_phase_table _ =
@@ -112,48 +111,77 @@ let test_phase_table _ =
         (Catch_phase.of_state policy state))
     phase_rows
 
-let test_allowed_moves _ =
-  let low = read ~foe_hp:0.01 ~foe_status:(Some Paralyzed) () in
-  let allows phase active_slot cmd =
-    Catch_phase.allows latios_policy { low with active_slot } phase cmd
-  in
-  let check msg expected phase slot cmd =
-    assert_equal ~msg ~printer:string_of_bool expected (allows phase slot cmd)
-  in
-  check "throw: ball" true Catch_phase.Throw 2 (Throw_ball "Luxury Ball");
-  check "throw: medicine" true Catch_phase.Throw 2 (Use_medicine "Full Restore");
-  check "throw: switch" true Catch_phase.Throw 2 (Switch_to 1);
-  check "throw: Synthesis" true Catch_phase.Throw 2 (Use_move 1);
-  check "throw: False Swipe" false Catch_phase.Throw 2 (Use_move 2);
-  check "throw: Swords Dance" false Catch_phase.Throw 2 (Use_move 4);
-  check "throw: Thunder Wave" false Catch_phase.Throw 1 (Use_move 2);
-  check "throw: Discharge" false Catch_phase.Throw 1 (Use_move 1);
-  check "status: Thunder Wave" true Catch_phase.Status 1 (Use_move 2);
-  check "status: Discharge" false Catch_phase.Status 1 (Use_move 1);
-  check "status: False Swipe" false Catch_phase.Status 2 (Use_move 2);
-  check "weaken: False Swipe" true Catch_phase.Weaken 2 (Use_move 2)
+(* Every kind of command in each of the four cells, for the Latios party:
+   Electrode (1) Thunder Wave 2 / Discharge 1; Venusaur (2) Synthesis 1,
+   False Swipe 2, Sleep Powder 3, Swords Dance 4. *)
+let allowed_rows =
+  let ball = Throw_ball "Luxury Ball" in
+  [
+    (* command, active slot, [high/none; high/statused; low/none; low/statused] *)
+    ("ball", 2, ball, [ true; true; true; true ]);
+    ("Full Restore", 2, Use_medicine "Full Restore", [ true; true; true; true ]);
+    ("switch", 2, Switch_to 1, [ true; true; true; true ]);
+    ("Synthesis", 2, Use_move 1, [ true; true; true; true ]);
+    ("Thunder Wave", 1, Use_move 2, [ true; false; true; false ]);
+    ("Sleep Powder", 2, Use_move 3, [ true; false; true; false ]);
+    ("False Swipe", 2, Use_move 2, [ true; true; false; false ]);
+    ("Swords Dance", 2, Use_move 4, [ true; true; false; false ]);
+    ("Discharge", 1, Use_move 1, [ false; false; false; false ]);
+  ]
 
-(* Every Throw-phase read over a grid of who is out, both HP bars, status,
-   balls thrown and fainted slots, for both policies: the command is never a
-   move but the wall's heal. *)
-let test_throw_never_attacks _ =
-  let wall_heal (policy : policy) (state : t) m =
-    match policy.wall with
-    | Some w -> w.slot = state.active_slot && w.heal_move_slot = Some m
+let test_allowed_moves _ =
+  let base = read ~foe_hp:0.01 ~foe_status:(Some Paralyzed) () in
+  List.iter
+    (fun (name, active_slot, cmd, expected) ->
+      List.iter2
+        (fun cell want ->
+          assert_equal
+            ~msg:(name ^ " with " ^ show_phase cell)
+            ~printer:string_of_bool want
+            (Catch_phase.allows latios_policy { base with active_slot } cell cmd))
+        [ high_none; high_statused; low_none; low_statused ]
+        expected)
+    allowed_rows
+
+(* Is [m] from the active slot a move that deals damage: False Swipe, the
+   chipper's attack, or one the policy has no role for. *)
+let damaging (policy : policy) (state : t) m =
+  let role slot move = slot = state.active_slot && move = m in
+  let status =
+    List.exists
+      (function
+        | Some (r : role_config) -> role r.slot r.move_slot | None -> false)
+      [ policy.status_setter; policy.fallback_status_setter ]
+  in
+  let setup =
+    match policy.setup with
+    | Some su -> role su.slot su.move_slot
     | None -> false
   in
+  let heal =
+    match policy.wall with
+    | Some { slot; heal_move_slot = Some h; _ } -> role slot h
+    | _ -> false
+  in
+  not (status || setup || heal)
+
+(* Every read over a grid of who is out, both HP bars, status, balls thrown
+   and fainted slots, for three policies: with the foe's HP low no command
+   deals damage, and with it low and statused no move but the wall's heal. *)
+let test_low_hp_never_attacks _ =
   let checked = ref 0 in
   let check policy state =
-    if Catch_phase.of_state policy state = Catch_phase.Throw then (
+    let phase = Catch_phase.of_state policy state in
+    if phase.hp = Low then (
       incr checked;
       match Catch_policy.decide policy state with
-      | Use_move m when not (wall_heal policy state m) ->
+      | Use_move m
+        when damaging policy state m
+             || phase.status = Statused
+                && not (Catch_phase.allows policy state phase (Use_move m)) ->
           assert_failure
-            (Printf.sprintf "move %d from slot %d at foe HP %s in Throw" m
-               state.active_slot
-               (match state.foe_hp_ratio with
-               | Some r -> string_of_float r
-               | None -> "unread"))
+            (Printf.sprintf "move %d from slot %d with %s" m state.active_slot
+               (show_phase phase))
       | _ -> ())
   in
   List.iter
@@ -187,7 +215,32 @@ let test_throw_never_attacks _ =
         medicines = [ { name = "Full Restore"; count = 1 } ];
       };
     ];
-  assert_bool "the sweep reached Throw reads" (!checked > 100)
+  assert_bool "the sweep reached low-HP reads" (!checked > 100);
+  (* And with the foe low and statused, the only move is the wall's heal. *)
+  let state =
+    read ~active_hp:0.3 ~foe_hp:0.01 ~foe_status:(Some Paralyzed) ()
+  in
+  assert_equal ~printer:show_command (Use_move 1)
+    (Catch_policy.decide latios_policy state)
+
+(* The plan's own opening: Electrode paralyses Latios at full HP, then
+   Venusaur comes in and (after setup) False Swipes; a status move first is
+   as allowed as a chip first. *)
+let test_status_first_opening _ =
+  let decide ?(setup = 0) ~active_slot ~foe_status () =
+    Catch_policy.decide latios_policy
+      {
+        (read ~active_slot ~foe_hp:1.0 ~foe_status ()) with
+        setup_uses_done = setup;
+      }
+  in
+  assert_equal ~msg:"Thunder Wave at full HP" ~printer:show_command (Use_move 2)
+    (decide ~active_slot:1 ~foe_status:(Some Healthy) ());
+  assert_equal ~msg:"then Venusaur" ~printer:show_command (Switch_to 2)
+    (decide ~active_slot:1 ~foe_status:(Some Paralyzed) ());
+  assert_equal ~msg:"then False Swipe after setup" ~printer:show_command
+    (Use_move 2)
+    (decide ~setup:2 ~active_slot:2 ~foe_status:(Some Paralyzed) ())
 
 (* Console A, 2026-11-29: Latios paralysed at 1 HP with Electrode out. The
    catcher throws; nothing Electrode knows comes up. *)
@@ -290,7 +343,8 @@ let () =
     >::: [
            "phase_table" >:: test_phase_table;
            "allowed_moves" >:: test_allowed_moves;
-           "throw_never_attacks" >:: test_throw_never_attacks;
+           "low_hp_never_attacks" >:: test_low_hp_never_attacks;
+           "status_first_opening" >:: test_status_first_opening;
            "paralysed_one_hp_throws" >:: test_paralysed_one_hp_throws;
            "medicine_heals" >:: test_medicine_heals;
            "runner_counts_medicine" >:: test_runner_counts_medicine;

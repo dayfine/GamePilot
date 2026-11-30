@@ -154,14 +154,16 @@ cd src && opam exec -- dune exec -- gamepilot run bdsp.battle_catch \
 <!-- plans: 6ef8376e118a -->
 <!-- /generated -->
 
-Each turn the catcher reads which phase the battle is in, from the foe's HP and status, so a
-catcher started mid-battle lands in the right one:
+Each turn the catcher reads two facts about the foe, apart from each other: its HP (high, above
+the target, or low; an unread bar counts as low) and its status (none, or statused). Neither
+sets an order: Thunder Wave at full HP before False Swipe is as allowed as the other way round.
 
-- **Weaken:** the foe is above the HP target and a False Swiper or heavy chipper can still bring
-  it down. Setup, chipping, False Swipe and status moves are allowed.
-- **Status:** the foe is low but shows no status. Only status moves (and heals and balls).
-- **Throw:** the foe is low and statused. Only balls, heals and switches: no attack, False
-  Swipe, setup or status move, whoever is out.
+- **High HP, no status:** status, False Swipe and the heavy chipper, setup, heals, switches, balls.
+- **High HP, statused:** the same without status moves, which would waste a turn.
+- **Low HP, no status:** status moves, heals, switches, balls; nothing that deals damage.
+- **Low HP, statused:** balls, heals and switches only, whoever is out.
+
+A move no option names (Electrode's Discharge) is never used.
 
 1. **Status first:** Uses the configured `status_slot` / `status_move` whenever the foe shows no
    status pill (neither Sleep's blue nor Paralysis's yellow), and `fallback_status_slot` /
