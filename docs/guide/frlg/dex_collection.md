@@ -40,9 +40,11 @@ Runs on: mGBA, the Switch (in its GBA app).
   again for a save that skipped 02 and 03, which are timed for mGBA only, then Magnemite, Pikachu
   and Magneton on the Power Plant's floor (surfing there from Route 10's Center), and Tentacool
   surfing in Vermilion City's harbor.
+- `20-game-corner-coins` buys 3,300 coins (¥66,000, skipped when the Coin Case already holds
+  them) for the Clefairy (`21`) and Dratini (`22`) prizes.
 
 <!-- generated:needs -->
-- 1 free party slot (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool)
+- 1 free party slot (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, clefairy in 21-switch-clefairy, dratini in 22-switch-dratini)
 - blastoise in the party (party_swap)
 - parasect in the party (party_swap)
 - a member holds no Mail (pc_deposit)
@@ -50,7 +52,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - a member knows surf (surf)
 - the thunder badge (fly)
 - the soul badge (surf)
-- money at least ¥24000 (all the purchases)
+- money at least ¥90000 (all the purchases)
 - luxury-ball at least x30 (wild_rng)
 - super-repel at least x1 (use_item)
 - poke-ball at least x217 (wild_rng)
@@ -79,11 +81,11 @@ Give each as `--options KEY=VALUE`:
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 19-switch-tentacool --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 22-switch-dratini --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 19-switch-tentacool --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 19-switch-tentacool
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 22-switch-dratini --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 22-switch-dratini
 ```
 <!-- /generated -->
 
@@ -110,8 +112,11 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 17-switch-pikachu | From anywhere outdoors: shiny Pikachu in the Power Plant, timed for the Switch, deposited and healed |
 | 18-switch-magneton | From anywhere outdoors: shiny Magneton in the Power Plant, timed for the Switch, deposited and healed |
 | 19-switch-tentacool | From anywhere outdoors: shiny Tentacool surfing in Vermilion City's harbor, timed for the Switch, deposited and healed |
+| 20-game-corner-coins | From anywhere outdoors: 3,300 coins at Celadon Game Corner for the Clefairy and Dratini prizes |
+| 21-switch-clefairy | From anywhere outdoors: shiny Clefairy prize at Celadon Game Corner, timed for the Switch, deposited |
+| 22-switch-dratini | From anywhere outdoors: shiny Dratini prize at Celadon Game Corner, timed for the Switch, deposited |
 
-<!-- plans: 1da7504660c4 -->
+<!-- plans: 97368b529916 -->
 <!-- /generated -->
 
 
@@ -138,6 +143,9 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 17-switch-pikachu | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 18-switch-magneton | a member knows fly (fly); the thunder badge (fly); poke-ball at least x57 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 19-switch-tentacool | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 20-game-corner-coins | a member knows fly (fly); the thunder badge (fly); money at least ¥66000 (buy_coins); at the start, anywhere outdoors where Fly works |
+| 21-switch-clefairy | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 22-switch-dratini | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## Known limits

@@ -1,0 +1,42 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "20-game-corner-coins",
+    "title": "From anywhere outdoors: 3,300 coins at Celadon Game Corner for the Clefairy and Dratini prizes",
+    "start": {"anywhere": "outdoors"},
+    "events": [
+      {
+        "id": "fly_celadon",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {"town": "CeladonCity"},
+        "declared_after": {"place": "celadon_center_outside"},
+        "why": "Fly to Celadon City."
+      },
+      {
+        "id": "to_coins_clerk",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "celadon_game_corner_coins_clerk"}},
+        "why": "Into the Game Corner, facing the coins clerk."
+      },
+      {
+        "id": "buy_coins",
+        "kind": "game_action",
+        "action": "buy_coins",
+        "args": {"coins": 3300},
+        "skip_if": ["coins_at_least:3300"],
+        "why": "Clefairy costs 500 coins and Dratini 2,800 on FireRed (¥66,000 at ¥1,000 per 50)."
+      },
+      {
+        "id": "outside",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "celadon_center_outside"}},
+        "why": "Back outdoors, where the prize checkpoints start."
+      }
+    ]
+  },
+  "execution": {"menu": "full"}
+}

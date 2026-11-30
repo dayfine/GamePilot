@@ -1,0 +1,17 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "22-switch-dratini",
+    "title": "From anywhere outdoors: shiny Dratini prize at Celadon Game Corner, timed for the Switch, deposited",
+    "start": {"anywhere": "outdoors"},
+    "events": [
+      {
+        "id": "dratini",
+        "fragment": "gift_rng_prize",
+        "args": {"town": "celadon", "counter": "celadon_prize_room_mon_clerk", "species": "dratini", "prize_row": "2"}
+      }
+    ]
+  },
+  "execution": {"menu": "full"}
+}
