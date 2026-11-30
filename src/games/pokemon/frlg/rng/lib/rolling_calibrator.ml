@@ -39,6 +39,7 @@ let max_seed_delta_frames = 30
 let max_advance_delta = 50
 let min_parity_lock_samples = 3
 let min_boot_samples = 3
+let min_seed_exact_samples = 3
 let default_frame_duration_ms = Rng_timings.switch.frame_duration_ms
 
 let create ?(max_history = max_history_length)
@@ -95,14 +96,21 @@ let median ints =
 (* A hit needs the seed exact, and off-seed boots also missed in-game frames
    (2026-11-29-10-shiny-shellder-testing-4: their implied offsets ran 3 adv
    above the seed-exact ones), so only seed-exact samples move the in-game
-   offset: their median, else the offset in use. *)
-let ingame_estimate samples ~(latest : sample) =
+   offset: their median, with the offset the window started from standing in
+   for the missing ones until there are {!min_seed_exact_samples}, so one
+   seed-exact outlier cannot move it alone (testing-7: one sample at -4 adv
+   moved 23 to 27). *)
+let ingame_estimate samples =
   let exact =
     List.filter_map
       (fun s -> if s.seed_exact then Some s.implied_ingame_offset else None)
       samples
   in
-  match exact with [] -> latest.used_ingame_offset | _ -> median exact
+  let prior =
+    match List.rev samples with s :: _ -> s.used_ingame_offset | [] -> 0
+  in
+  let missing = max 0 (min_seed_exact_samples - List.length exact) in
+  median (List.init missing (fun _ -> prior) @ exact)
 
 (* One cold boot's jitter moved the boot offset a whole frame (run 3's first
    sample), so it holds until the window has a few samples, then is their
@@ -119,7 +127,7 @@ let compute_estimate ~latest samples =
   let sample_count = List.length samples in
   {
     boot_offset_ms = boot_estimate samples ~latest ~sample_count;
-    ingame_offset = ingame_estimate samples ~latest;
+    ingame_offset = ingame_estimate samples;
     sample_count;
   }
 

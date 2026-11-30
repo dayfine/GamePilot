@@ -498,6 +498,19 @@ let policy_decoding =
       "199A at 31271; E665 at 31654";
   ]
 
+(* Two earlier seed-exact samples at the same implied in-game offset (-15), so
+   a third seed-exact miss moves the offset (the median takes three). *)
+let primed_calibrator () =
+  let record cal =
+    match
+      Frlg_rng.Rolling_calibrator.record cal ~used_boot_offset_ms:0
+        ~used_ingame_offset:0 ~seed_delta_frames:0 ~advance_delta:15
+    with
+    | Accepted { state; _ } -> state
+    | Rejected_outlier _ -> cal
+  in
+  record (record Frlg_rng.Rolling_calibrator.empty)
+
 let policy_decisions =
   [
     case "visual shiny hit -> catch -> summary star confirmed"
@@ -761,7 +774,7 @@ let policy_decisions =
               }
             (Rolling
                {
-                 calibrator = Frlg_rng.Rolling_calibrator.empty;
+                 calibrator = primed_calibrator ();
                  used_boot_offset_ms = 0;
                  used_ingame_offset = 0;
                })
@@ -776,14 +789,14 @@ let policy_decisions =
             let has_history_log =
               List.exists
                 (fun s ->
-                  String.starts_with ~prefix:"Wild RNG calibration (history=1):"
+                  String.starts_with ~prefix:"Wild RNG calibration (history=3):"
                     s)
                 !logs
             in
             Printf.sprintf "n=%d boot=%d ingame=%d csf=%d adj=%d logged=%b"
               est.sample_count est.boot_offset_ms est.ingame_offset
               cals.csf_offset cals.ingame_offset has_history_log)
-      "n=1 boot=0 ingame=-15 csf=1 adj=-16 logged=true";
+      "n=3 boot=0 ingame=-15 csf=1 adj=-16 logged=true";
     case "live_calibrated_game_steps logs 1-based attempt/total on each reset"
       (fun () ->
         let plan =

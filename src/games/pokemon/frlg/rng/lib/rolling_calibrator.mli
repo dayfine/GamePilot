@@ -12,10 +12,11 @@
     - Extreme outliers ([abs seed_delta_frames > max_seed_delta_frames] or
       [abs advance_delta > max_advance_delta]) are rejected so a Summary OCR
       misread cannot poison the rolling window.
-    - [ingame_offset] moves only on seed-exact samples (their median: a hit
-      needs the seed exact, and off-seed boots ran a few advances short), as a
-      single combined advance offset; odd Switch parity is split into
-      [csf_offset] (1 adv/frame) downstream when computing timings.
+    - [ingame_offset] moves only on seed-exact samples (their median, padded
+      with the starting offset until there are three: a hit needs the seed
+      exact, and off-seed boots ran a few advances short), as a single combined
+      advance offset; odd Switch parity is split into [csf_offset] (1 adv/frame)
+      downstream when computing timings.
     - [boot_offset_ms] holds until the window has {!min_boot_samples} samples,
       so one cold boot's jitter does not move it a whole frame. *)
 
@@ -38,8 +39,9 @@ type estimate = {
       (** Rounded mean of [implied_boot_offset_ms] across the rolling window,
           once it has {!min_boot_samples} samples. *)
   ingame_offset : int;
-      (** Median [implied_ingame_offset] of the window's seed-exact samples;
-          with none, the newest sample's [used_ingame_offset]. *)
+      (** Median [implied_ingame_offset] of the window's seed-exact samples,
+          padded to {!min_seed_exact_samples} with the oldest sample's
+          [used_ingame_offset] (the offset the window started from). *)
   sample_count : int;
       (** Number of samples currently in the rolling window ([1..max_history]).
       *)
@@ -71,6 +73,10 @@ val max_advance_delta : int
 
 val min_parity_lock_samples : int
 (** Minimum number of recent samples ([3]) required to declare a parity lock. *)
+
+val min_seed_exact_samples : int
+(** Seed-exact samples ([3]) the in-game median takes; until then the offset the
+    window started from stands in for the missing ones. *)
 
 val min_boot_samples : int
 (** Samples ([3]) before the boot offset moves; until then it is the newest

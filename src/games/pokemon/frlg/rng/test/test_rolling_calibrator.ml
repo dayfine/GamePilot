@@ -339,8 +339,9 @@ let test_parity_lock_unit () =
    - Attempt 1 (boot=747, ingame=4): hit 5FD4 (-1 frame), advance 1042 (+2 adv).
      One off-seed sample moves neither offset now: the boot offset waits for
      three samples, the in-game one for a seed-exact sample.
-   - Attempt 2 lands the seed (0 frames) at +2 adv -> ingame_offset=2; the boot
-     offset still holds. Not parity locked either time. *)
+   - Attempt 2 lands the seed (0 frames) at +2 adv: one seed-exact sample
+     against the starting offset twice holds ingame_offset=4; the boot offset
+     still holds. Not parity locked either time. *)
 let test_console_b_electrode_success () =
   let cal1, est1 =
     Rolling_calibrator.record Rolling_calibrator.empty ~used_boot_offset_ms:747
@@ -361,7 +362,7 @@ let test_console_b_electrode_success () =
   in
   check_eq ~show:string_of_int "attempt 2 boot_offset_ms" 747
     est2.boot_offset_ms;
-  check_eq ~show:string_of_int "attempt 2 ingame_offset" 2 est2.ingame_offset;
+  check_eq ~show:string_of_int "attempt 2 ingame_offset" 4 est2.ingame_offset;
   check_eq ~show:string_of_int "attempt 2 sample_count" 2 est2.sample_count;
   check_eq ~show:string_of_bool "attempt 2 not parity locked" false
     (Rolling_calibrator.parity_locked cal2)
@@ -414,7 +415,8 @@ let test_mgba_non_regression () =
 (* 2026-11-29-10-shiny-shellder-testing-4, attempts 8-17 as (used in-game
    offset, seed delta, advance delta): the mean of all ten implied offsets is
    25, the median of the four seed-exact ones (22, 27, 24, 22) is 23. The first,
-   off-seed, keeps the offset in use (23); the second, seed-exact, sets 22.
+   off-seed, keeps the offset in use (23); the second, seed-exact (22), is
+   outvoted by the starting offset standing in twice.
    The first sample's boot jitter (-1 frame) holds the boot offset. *)
 let test_seed_exact_ingame_fit () =
   let samples =
@@ -445,10 +447,31 @@ let test_seed_exact_ingame_fit () =
     (List.nth ests 0).ingame_offset;
   check_eq ~show:string_of_int "off-seed first: boot held" 750
     (List.nth ests 0).boot_offset_ms;
-  check_eq ~show:string_of_int "seed-exact second: its offset" 22
+  check_eq ~show:string_of_int "seed-exact second: starting offset holds" 23
     (List.nth ests 1).ingame_offset;
   check_eq ~show:string_of_int "all ten: seed-exact median" 23
     (List.nth ests 9).ingame_offset
+
+(* testing-7 on console B, restarted at in-game 23: two samples 2 frames late,
+   then one seed-exact at -4 adv (implied 27). One seed-exact outlier no longer
+   moves the offset. *)
+let test_one_seed_exact_outlier () =
+  let record cal (seed_delta, advance_delta) =
+    fst
+      (Rolling_calibrator.record cal ~used_boot_offset_ms:766
+         ~used_ingame_offset:23 ~seed_delta_frames:seed_delta ~advance_delta
+      |> expect_accepted "testing-7 sample")
+  in
+  let cal =
+    List.fold_left record Rolling_calibrator.empty [ (2, -4); (2, -5) ]
+  in
+  let _, est =
+    Rolling_calibrator.record cal ~used_boot_offset_ms:766
+      ~used_ingame_offset:23 ~seed_delta_frames:0 ~advance_delta:(-4)
+    |> expect_accepted "testing-7 attempt 3"
+  in
+  check_eq ~show:string_of_int "one seed-exact outlier: 23 holds" 23
+    est.ingame_offset
 
 let () =
   test_jitter_spike_damping ();
@@ -460,4 +483,5 @@ let () =
   test_console_b_five_targets ();
   test_mgba_non_regression ();
   test_seed_exact_ingame_fit ();
+  test_one_seed_exact_outlier ();
   print_endline "rolling_calibrator: all passed"
