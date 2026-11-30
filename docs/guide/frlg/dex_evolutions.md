@@ -20,11 +20,12 @@ dex (user, 2026-11-30). Each takes the Rare Candies it needs from the PC's item 
 unless the bag holds them, and does nothing once the Pokédex has its evolution.
 
 - `06`: a Horsea fed Rare Candies to Lv 32 (Seadra).
-- `07`: a Shellder given the Water Stone (Cloyster).
-- `08`: one Dratini fed to Lv 30 (Dragonair), another to Lv 55 (Dragonite); the third is kept.
-- `09`: a Meowth fed to Lv 28 (Persian).
-- `10`: a Thunder Stone bought, and a Pikachu evolved with it (Raichu).
-- `11`: a Clefairy given a Moon Stone (Clefable).
+- `07`: a Shellder given the Water Stone (Cloyster), holding an item or not.
+- `08`: a Dratini fed to Lv 30 (Dragonair).
+- `09`: another Dratini fed to Lv 55 (Dragonite); the third is kept.
+- `10`: a Meowth fed to Lv 28 (Persian).
+- `11`: a Thunder Stone bought, and a Pikachu evolved with it (Raichu).
+- `12`: a Clefairy given a Moon Stone (Clefable).
 
 <!-- generated:backends -->
 Runs on: the Switch (in its GBA app).
@@ -43,9 +44,9 @@ Runs on: the Switch (in its GBA app).
   Lv 23 and a shiny Growlithe, holding nothing. A withdraw searches those three boxes, in that
   order, and fails naming all three when the Pokémon is in none of them.
 - In the PC's item storage: a stack of at least 60 Rare Candies (from [ACE](ace.md), say), and
-  room for 60 more in the bag. `06` to `09` feed about 76 more (16, 49, 11, from the catches'
-  levels: Horsea 16, Dratini 18, Meowth 17).
-- For `06` to `11`: two shiny Horsea, Shellder, Meowth, Pikachu and Clefairy and three shiny
+  room for 60 more in the bag. `06` to `10` feed about 76 more (16, 12, 37, 11, from the
+  catches' levels: Horsea 16, Dratini 18, Meowth 17).
+- For `06` to `12`: two shiny Horsea, Shellder, Meowth, Pikachu and Clefairy and three shiny
   Dratini in those boxes, a Water Stone (`01`), ¥2,100 for the Thunder Stone, and a second Moon
   Stone (none is sold).
 
@@ -65,8 +66,8 @@ The pre-flight does not check the last three items (see Known limits).
 <!-- generated:commands -->
 ```sh
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_evolutions --from 01-evolution-stones --to 11-moon-stone-clefable --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_evolutions --from 01-evolution-stones --to 11-moon-stone-clefable
+sh run/run_checkpoints_on_switch.sh frlg.dex_evolutions --from 01-evolution-stones --to 12-moon-stone-clefable --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_evolutions --from 01-evolution-stones --to 12-moon-stone-clefable
 ```
 <!-- /generated -->
 
@@ -82,12 +83,13 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_evolutions --from 01-evolution-ston
 | 05-moon-stone-wigglytuff | From outside Celadon's Center: one boxed shiny Jigglypuff evolved into Wigglytuff with a Moon Stone at Celadon's PC, and stored again |
 | 06-candy-seadra | From outside Celadon's Center: one of the two boxed shiny Horsea fed Rare Candies to Lv 32 at Celadon's PC, evolved into Seadra, and stored again |
 | 07-water-stone-cloyster | From outside Celadon's Center: one of the two boxed shiny Shellder evolved into Cloyster with a Water Stone at Celadon's PC, and stored again |
-| 08-candy-dragonair-dragonite | From outside Celadon's Center: of the three boxed shiny Dratini, one fed Rare Candies to Lv 30 into Dragonair and one to Lv 55 into Dragonite at Celadon's PC, each stored again |
-| 09-candy-persian | From outside Celadon's Center: one of the two boxed shiny Meowth fed Rare Candies to Lv 28 at Celadon's PC, evolved into Persian, and stored again |
-| 10-thunder-stone-raichu | From outside Celadon's Center: a Thunder Stone at the Celadon Dept. Store 4F, then one of the two boxed shiny Pikachu evolved into Raichu with it at Celadon's PC, and stored again |
-| 11-moon-stone-clefable | From outside Celadon's Center: one of the two boxed shiny Clefairy evolved into Clefable with a Moon Stone at Celadon's PC, and stored again |
+| 08-candy-dragonair | From outside Celadon's Center: one of the three boxed shiny Dratini fed Rare Candies to Lv 30 at Celadon's PC, evolved into Dragonair, and stored again |
+| 09-candy-dragonite | From outside Celadon's Center: another of the boxed shiny Dratini fed Rare Candies to Lv 55 at Celadon's PC, evolved through Dragonair into Dragonite, and stored again |
+| 10-candy-persian | From outside Celadon's Center: one of the two boxed shiny Meowth fed Rare Candies to Lv 28 at Celadon's PC, evolved into Persian, and stored again |
+| 11-thunder-stone-raichu | From outside Celadon's Center: a Thunder Stone at the Celadon Dept. Store 4F, then one of the two boxed shiny Pikachu evolved into Raichu with it at Celadon's PC, and stored again |
+| 12-moon-stone-clefable | From outside Celadon's Center: one of the two boxed shiny Clefairy evolved into Clefable with a Moon Stone at Celadon's PC, and stored again |
 
-<!-- plans: 83e75491411d -->
+<!-- plans: ab8fd96ec804 -->
 <!-- /generated -->
 
 ## When it stops
@@ -102,10 +104,11 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_evolutions --from 01-evolution-ston
 | 05-moon-stone-wigglytuff | rare-candy at least x60 (promised before); moon-stone at least x1 (use_evolution_stone); at the start, CeladonCity |
 | 06-candy-seadra | rare-candy at least x1 (candy_level); at the start, CeladonCity |
 | 07-water-stone-cloyster | water-stone at least x1 (use_evolution_stone); at the start, CeladonCity |
-| 08-candy-dragonair-dragonite | rare-candy at least x3 (candy_level); at the start, CeladonCity |
-| 09-candy-persian | rare-candy at least x1 (candy_level); at the start, CeladonCity |
-| 10-thunder-stone-raichu | money at least ¥2100 (mart); at the start, CeladonCity |
-| 11-moon-stone-clefable | moon-stone at least x1 (use_evolution_stone); at the start, CeladonCity |
+| 08-candy-dragonair | rare-candy at least x1 (candy_level); at the start, CeladonCity |
+| 09-candy-dragonite | rare-candy at least x2 (candy_level); at the start, CeladonCity |
+| 10-candy-persian | rare-candy at least x1 (candy_level); at the start, CeladonCity |
+| 11-thunder-stone-raichu | money at least ¥2100 (mart); at the start, CeladonCity |
+| 12-moon-stone-clefable | moon-stone at least x1 (use_evolution_stone); at the start, CeladonCity |
 <!-- /generated -->
 
 ## Known limits
@@ -114,8 +117,6 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_evolutions --from 01-evolution-ston
 - It does not fly to Celadon: Fly to the town you stand in does not take off, and Supplies ends
   in Celadon. From elsewhere, fly to Celadon and walk to the Dept. Store's west door first.
 - The Water Stone is kept for `07`'s Cloyster.
-- A withdraw passes a Pokémon holding an item (for the Retro Mail checkpoints), so a Shellder that
-  holds a Pearl is not taken: `07` fails until its item is moved off by hand.
 - The pre-flight reads neither the PC's boxes nor its item storage, nor which Parasect knows Spore.
   A missing shiny fails its `pc_withdraw`, and a stack under 60 fails `withdraw_from_item_storage`
   before anything is taken.
@@ -126,7 +127,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_evolutions --from 01-evolution-ston
   Oddish would match by species first. With fewer members the withdrawn one is elsewhere.
 - `03`'s evolutions have no `skip_if`: no condition reads the box or the Pokédex's owned entries,
   so a rerun of `03-evolve-exclusives` evolves the next shinies of each species the box holds.
-  `05` to `11` skip once their evolution is seen (`pokedex_seen`, which also counts one only seen in a
+  `05` to `12` skip once their evolution is seen (`pokedex_seen`, which also counts one only seen in a
   trainer's battle: then evolve by hand).
 - Tested on the Switch on one save (2026-11-29), with the evolutions before the catcher: this
   order is not yet run there.

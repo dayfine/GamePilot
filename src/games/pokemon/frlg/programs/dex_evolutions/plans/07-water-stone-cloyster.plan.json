@@ -34,12 +34,13 @@
         "kind": "game_action",
         "action": "pc_withdraw",
         "args": {
-          "species": "shellder"
+          "species": "shellder",
+          "holding": "anything"
         },
         "skip_if": [
           "pokedex_seen:cloyster"
         ],
-        "why": "One of the two shiny Shellder from Dex Collection's 09-shiny-shellder, into the free slot; the other stays a Shellder."
+        "why": "One of the two shiny Shellder from Dex Collection's 09-shiny-shellder, into the free slot, holding an item or not (a wild Shellder can hold a Pearl, which does not stop a stone); the other stays a Shellder."
       },
       {
         "id": "shellder_to_cloyster",

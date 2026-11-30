@@ -1,0 +1,107 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "08-candy-dragonair",
+    "title": "From outside Celadon's Center: one of the three boxed shiny Dratini fed Rare Candies to Lv 30 at Celadon's PC, evolved into Dragonair, and stored again",
+    "start": {
+      "map": "CeladonCity",
+      "tiles": [
+        [
+          48,
+          12
+        ]
+      ],
+      "facing": "south"
+    },
+    "events": [
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_center_pc"
+          }
+        },
+        "why": "Below the Center's PC, whose boxes hold the shinies.",
+        "skip_if": [
+          "pokedex_seen:dragonair"
+        ]
+      },
+      {
+        "id": "candies_to_bag",
+        "kind": "game_action",
+        "action": "withdraw_from_item_storage",
+        "args": {
+          "item": "rare-candy",
+          "count": 12
+        },
+        "skip_if": [
+          "bag_has_item:rare-candy:12",
+          "pokedex_seen:dragonair"
+        ],
+        "why": "12 Rare Candies from the PC's item storage, unless the bag holds them."
+      },
+      {
+        "id": "withdraw_dratini",
+        "kind": "game_action",
+        "action": "pc_withdraw",
+        "args": {
+          "species": "dratini"
+        },
+        "skip_if": [
+          "pokedex_seen:dragonair"
+        ],
+        "why": "A shiny Dratini from Dex Collection's 22-switch-dratini, into the free slot (slot 6)."
+      },
+      {
+        "id": "dratini_to_dragonair",
+        "kind": "game_action",
+        "action": "candy_level",
+        "args": {
+          "target_slot": 6,
+          "target_level": 30,
+          "evolve": true,
+          "expect_species": "dragonair"
+        },
+        "skip_if": [
+          "pokedex_seen:dragonair"
+        ],
+        "why": "Dratini evolves at Lv 30: 12 candies from the Lv 18 prize. By slot, the one the withdraw fills."
+      },
+      {
+        "id": "store_dragonair",
+        "kind": "game_action",
+        "action": "pc_deposit",
+        "args": {
+          "species": [
+            "dragonair"
+          ]
+        },
+        "skip_if": [
+          "pokedex_seen:dragonair"
+        ],
+        "why": "Back to the box: the Dragonair the dex keeps."
+      },
+      {
+        "id": "out_of_center",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "place": "celadon_center_outside"
+          }
+        },
+        "why": "Outdoors, where the next checkpoint starts."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Dragonair is wild only by the Safari Zone's Super Rod, so one of the three Dratini prizes evolves (user, 2026-11-30): 12 Rare Candies. Once the Pokedex has Dragonair it does nothing."
+  }
+}

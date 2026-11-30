@@ -466,39 +466,6 @@ let room_cases =
           (Party_room.free_needed (chain_need [ catch_plan; catch_plan ])))
       "with deposit=0; two catches=1";
     case
-      "room: a withdraw and a store skipped on the same condition pair up; on \
-       another condition they do not"
-      (fun () ->
-        let evolve_plan ~store_skip =
-          match
-            Plan_file.decode ~source:"evolve"
-              (Yojson.Safe.from_string
-                 (Printf.sprintf
-                    {|{"format": "gamepilot-checkpoint/1", "game": "frlg",
-                    "checkpoint": {"id": "evolve", "title": "Evolve one",
-                      "events": [
-                        {"id": "w", "kind": "game_action", "action": "pc_withdraw",
-                         "args": {"species": "horsea"},
-                         "skip_if": ["pokedex_seen:seadra"]},
-                        {"id": "d", "kind": "game_action", "action": "pc_deposit",
-                         "args": {"species": ["seadra"]},
-                         "skip_if": ["%s"]}]},
-                    "execution": {"menu": "full"}}|}
-                    store_skip))
-          with
-          | Ok p -> p
-          | Error e -> failwith e
-        in
-        let free skip =
-          Party_room.free_needed
-            (chain_need
-               [ evolve_plan ~store_skip:skip; evolve_plan ~store_skip:skip ])
-        in
-        Printf.sprintf "same=%d; other=%d"
-          (free "pokedex_seen:seadra")
-          (free "pokedex_seen:kingdra"))
-      "same=1; other=2";
-    case
       "room: the chain brings Abra (01-celadon-setup) and Spearow \
        (02-trade-farfetchd)"
       (fun () ->

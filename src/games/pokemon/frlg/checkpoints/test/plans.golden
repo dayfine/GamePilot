@@ -557,7 +557,7 @@ no repeat
 == dex_evolutions/plans/07-water-stone-cloyster.plan.json
 frlg 07-water-stone-cloyster from CeladonCity (48, 12) south: 2 route, 3 game_action
 to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north skip_if pokedex_seen:cloyster
-withdraw_shellder: [pc_withdraw] game_action {"species":"shellder"} skip_if pokedex_seen:cloyster
+withdraw_shellder: [pc_withdraw] game_action {"species":"shellder","holding":"anything"} skip_if pokedex_seen:cloyster
 shellder_to_cloyster: [use_evolution_stone] game_action {"item":"water-stone","species":"shellder","expect_species":"cloyster"} skip_if pokedex_seen:cloyster
 store_cloyster: [pc_deposit] game_action {"species":["cloyster"]} skip_if pokedex_seen:cloyster
 out_of_center: [run] route to CeladonCity (48, 12) south
@@ -565,15 +565,24 @@ retries 0
 postconditions:
 item water-stone used 1
 no repeat
-== dex_evolutions/plans/08-candy-dragonair-dragonite.plan.json
-frlg 08-candy-dragonair-dragonite from CeladonCity (48, 12) south: 2 route, 8 game_action
-to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
-candies_to_bag: [withdraw_from_item_storage] game_action {"item":"rare-candy","count":49} skip_if bag_has_item:rare-candy:49
+== dex_evolutions/plans/08-candy-dragonair.plan.json
+frlg 08-candy-dragonair from CeladonCity (48, 12) south: 2 route, 4 game_action
+to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north skip_if pokedex_seen:dragonair
+candies_to_bag: [withdraw_from_item_storage] game_action {"item":"rare-candy","count":12} skip_if bag_has_item:rare-candy:12,pokedex_seen:dragonair
 withdraw_dratini: [pc_withdraw] game_action {"species":"dratini"} skip_if pokedex_seen:dragonair
 dratini_to_dragonair: [candy_level] game_action {"target_slot":6,"target_level":30,"evolve":true,"expect_species":"dragonair"} skip_if pokedex_seen:dragonair
 store_dragonair: [pc_deposit] game_action {"species":["dragonair"]} skip_if pokedex_seen:dragonair
-withdraw_dratini_2: [pc_withdraw] game_action {"species":"dratini"} skip_if pokedex_seen:dragonite
-dratini_2_to_dragonair: [candy_level] game_action {"target_slot":6,"target_level":30,"evolve":true,"expect_species":"dragonair"} skip_if pokedex_seen:dragonite
+out_of_center: [run] route to CeladonCity (48, 12) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_evolutions/plans/09-candy-dragonite.plan.json
+frlg 09-candy-dragonite from CeladonCity (48, 12) south: 2 route, 5 game_action
+to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north skip_if pokedex_seen:dragonite
+candies_to_bag: [withdraw_from_item_storage] game_action {"item":"rare-candy","count":37} skip_if bag_has_item:rare-candy:37,pokedex_seen:dragonite
+withdraw_dratini: [pc_withdraw] game_action {"species":"dratini"} skip_if pokedex_seen:dragonite
+dratini_to_dragonair: [candy_level] game_action {"target_slot":6,"target_level":30,"evolve":true,"expect_species":"dragonair"} skip_if pokedex_seen:dragonite
 dragonair_to_dragonite: [candy_level] game_action {"target_slot":6,"target_level":55,"evolve":true,"expect_species":"dragonite"} skip_if pokedex_seen:dragonite
 store_dragonite: [pc_deposit] game_action {"species":["dragonite"]} skip_if pokedex_seen:dragonite
 out_of_center: [run] route to CeladonCity (48, 12) south
@@ -581,8 +590,8 @@ retries 0
 postconditions:
 none
 no repeat
-== dex_evolutions/plans/09-candy-persian.plan.json
-frlg 09-candy-persian from CeladonCity (48, 12) south: 2 route, 4 game_action
+== dex_evolutions/plans/10-candy-persian.plan.json
+frlg 10-candy-persian from CeladonCity (48, 12) south: 2 route, 4 game_action
 to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north skip_if pokedex_seen:persian
 candies_to_bag: [withdraw_from_item_storage] game_action {"item":"rare-candy","count":11} skip_if bag_has_item:rare-candy:11,pokedex_seen:persian
 withdraw_meowth: [pc_withdraw] game_action {"species":"meowth"} skip_if pokedex_seen:persian
@@ -593,8 +602,8 @@ retries 0
 postconditions:
 none
 no repeat
-== dex_evolutions/plans/10-thunder-stone-raichu.plan.json
-frlg 10-thunder-stone-raichu from CeladonCity (48, 12) south: 5 route, 6 game_action
+== dex_evolutions/plans/11-thunder-stone-raichu.plan.json
+frlg 11-thunder-stone-raichu from CeladonCity (48, 12) south: 5 route, 6 game_action
 to_4f_clerk: [run] route to CeladonCity_DepartmentStore_1F (6, 2) north skip_if pokedex_seen:raichu,bag_has_item:thunder-stone:1
 to_4f_clerk.lift: [lift_floor] game_action {"from":"1F","to":"4F"} => CeladonCity_DepartmentStore_4F (6, 2) south skip_if pokedex_seen:raichu,bag_has_item:thunder-stone:1
 to_4f_clerk.walk: [run] route to CeladonCity_DepartmentStore_4F (3, 11) south skip_if pokedex_seen:raichu,bag_has_item:thunder-stone:1
@@ -610,8 +619,8 @@ retries 0
 postconditions:
 none
 no repeat
-== dex_evolutions/plans/11-moon-stone-clefable.plan.json
-frlg 11-moon-stone-clefable from CeladonCity (48, 12) south: 2 route, 3 game_action
+== dex_evolutions/plans/12-moon-stone-clefable.plan.json
+frlg 12-moon-stone-clefable from CeladonCity (48, 12) south: 2 route, 3 game_action
 to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north skip_if pokedex_seen:clefable
 withdraw_clefairy: [pc_withdraw] game_action {"species":"clefairy"} skip_if pokedex_seen:clefable
 clefairy_to_clefable: [use_evolution_stone] game_action {"item":"moon-stone","species":"clefairy","expect_species":"clefable"} skip_if pokedex_seen:clefable
