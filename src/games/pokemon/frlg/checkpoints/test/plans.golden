@@ -180,6 +180,25 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/07b-shiny-snorlax.plan.json
+frlg 07b-shiny-snorlax from anywhere outdoors: 8 game_action, 4 route, 1 heal
+fly_lavender: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south
+attacker_leads: [party_swap] game_action {"species":"blastoise","target_slot":1}
+to_snorlax: [run] route to Route12 (14, 69) south fighting trainers
+catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
+save_before: [save_game] game_action {}
+shiny_snorlax: [static_rng] game_action {"species":"snorlax","trigger":"poke_flute","advances":[2000,8000],"ball":"luxury-ball","attempts":25,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1,"min_seed_ms":31000} once_per_save
+save_catch: [save_game] game_action {}
+fly_back: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south
+to_pc: [run] route to LavenderTown_PokemonCenter_1F (11, 2) north
+deposit: [pc_deposit] game_action {"species":["snorlax"]}
+heal_lavender.walk: [run] route to LavenderTown_PokemonCenter_1F (7, 4) north
+heal_lavender: heal
+to_route12: [run] route to Route12 (14, 22) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_collection/plans/08-shiny-shellder.plan.json
 frlg 08-shiny-shellder from anywhere outdoors: 5 game_action, 4 route, 1 heal
 shellder.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south

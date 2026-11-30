@@ -23,6 +23,7 @@ type plan = {
   cal_ball_row : int;
   park_on_shiny : bool;
   trigger : trigger;
+  min_seed_ms : int;
 }
 
 type outcome = {
@@ -60,6 +61,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     read_first ~options ~default_frame_model ~where args
   in
   let opt name ~low ~high = W.opt_int ~where ~default:0 ~low ~high name args in
+  let* min_seed_ms = opt "min_seed_ms" ~low:0 ~high:max_int in
   let* trigger = read_trigger ~where args in
   let* park_on_shiny = J.bool_or ~where ~default:false "park_on_shiny" args in
   let* cal_ball_row = W.resolved_cal_ball_row ~where ~options args in
@@ -92,7 +94,13 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     cal_ball_row;
     park_on_shiny;
     trigger;
+    min_seed_ms;
   }
+
+let trigger_item args =
+  match read_trigger ~where:"" args with
+  | Ok Poke_flute -> Some "poke-flute"
+  | Ok Talk | Error _ -> None
 
 let decode ?(options = Run_options.none) ?(fallback = W.no_trainer_ids)
     ?(default_frame_model = W.default_frame_model) args =
@@ -129,8 +137,9 @@ let target ?(exclude_targets = []) p =
   in
   Option.to_result ~none
     (R.Gift_target.find ~calibrations ~timing:(timing_of p.trigger)
-       ~exclude_targets model ~delays ~seeds ~tid_xor_sid:(p.tid lxor p.sid)
-       ~min_advance:p.min_advance ~max_advance:p.max_advance)
+       ~exclude_targets ~min_delay_ms:p.min_seed_ms model ~delays ~seeds
+       ~tid_xor_sid:(p.tid lxor p.sid) ~min_advance:p.min_advance
+       ~max_advance:p.max_advance)
 
 let find_encounter ~log ?(reset_mode = Rng_reset.Mgba) ~trigger timings () =
   log "Static RNG: resetting for blind presses.";

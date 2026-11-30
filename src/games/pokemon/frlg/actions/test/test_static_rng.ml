@@ -165,6 +165,24 @@ let test_poke_flute_trigger () =
      200/9800, A 200/4800, A 200/200"
     cmds
 
+let test_min_seed_ms () =
+  let plan min =
+    Result.get_ok
+      (Static_rng.decode ~fallback
+         (obj
+            (Printf.sprintf
+               {|{"species": "snorlax", "trigger": "poke_flute",
+                  "frame_model": "switch", "advances": [2000, 8000],
+                  "min_seed_ms": %d}|}
+               min)))
+  in
+  let first = Result.get_ok (Static_rng.target (plan 0)) in
+  let later =
+    Result.get_ok (Static_rng.target (plan (first.table_delay_ms + 1)))
+  in
+  check_eq ~show:string_of_bool "min_seed_ms skips the earlier rows" true
+    (later.table_delay_ms > first.table_delay_ms)
+
 let caught_summary : Pokemon_catch.Catch_runner.summary =
   { turns = 5; balls_thrown = 3; switches = 1; heals = 0 }
 
@@ -515,6 +533,7 @@ let () =
   test_decode ();
   test_target_and_presses ();
   test_poke_flute_trigger ();
+  test_min_seed_ms ();
   test_visual_shiny_and_reset_loop ();
   test_park_shiny ();
   test_legacy_retry_loop ();

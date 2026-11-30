@@ -30,6 +30,7 @@ val find :
     Rng_timings.calibrations ->
     (Rng_timings.t, string) result) ->
   ?exclude_targets:(int * int) list ->
+  ?min_delay_ms:int ->
   Rng_timings.frame_model ->
   delays:int array ->
   seeds:int array ->
@@ -41,7 +42,8 @@ val find :
     advances [min_advance] to [max_advance] inclusive, timed with [timing]
     (default {!Rng_timings.gift}) and [calibrations] (default
     {!Rng_timings.no_calibrations}). Any [(seed, advance)] pair in
-    [exclude_targets] (default [[]]) is skipped. *)
+    [exclude_targets] (default [[]]) is skipped, and so is every row whose delay
+    is under [min_delay_ms] (default [0]), as {!Wild_target.find}. *)
 
 val describe : t -> string
 (** ["seed BEF4 at 30740 ms, advance 1555: nature 6, PID 26D0850C"]. *)

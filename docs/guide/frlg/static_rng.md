@@ -114,6 +114,8 @@ manually.
   the one of the console the run drives (`--console ID`); a run whose console is not configured
   is refused before any button. Run calibration if attempts consistently miss the target seed or
   advance.
+- On console B the title press for the Switch seed table's first rows (from 30537 ms) can come
+  before the title takes input; a plan's `"min_seed_ms": 31000` skips those rows.
 - Plan-level parameters (`species`, `trigger`, `attempts`, `catch_mode`, `boot_offset_ms`,
   `ingame_offset`, `visual_shiny_check`) are configured in `01-static-rng.plan.json`; `--options` currently
   overrides `ball`, `balls`, `tid`, and `sid`.
