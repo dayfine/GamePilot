@@ -15,6 +15,10 @@ let sweet_scent_release_ms = 800
 let super_rod_fixed_duration_ms = 500
 let bite_timeout_ms = 12000
 let battle_timeout_ms = 20000
+
+(* A's beat while the rod's box is up, and how many: the battle's 20 s. *)
+let reel_press_ms = 500
+let reel_max_presses = battle_timeout_ms / reel_press_ms
 let hold = M.hold
 
 (* set_seed_after_delay and load_game_after_delay. *)
@@ -59,17 +63,29 @@ let blind_presses_for (m : Wild_rng_plan.encounter_method) t =
   | Grass | Surf -> blind_presses t
   | Super_rod -> super_rod_presses t
 
-let confirm_bite ~log () =
+(* The rod's message box: its dots, then the bite's text. *)
+let rod_box_up ~log () =
   let wait () =
     Effects.await ~timeout_ms:bite_timeout_ms Frlg_readers.Dialog.dialog_up
   in
   match Effects.with_probes Frlg_readers.Dialog.probes wait with
-  | Holds _ ->
-      log "Wild RNG: fishing bite dialog shown, pressing A.";
-      M.press Wire.A;
-      true
+  | Holds _ -> true
   | Timeout ->
-      log "Wild RNG: timed out waiting for fishing bite.";
+      log "Wild RNG: timed out waiting for the rod's message box.";
+      false
+
+let reel_presses =
+  List.init reel_max_presses (fun _ ->
+      Wire.press ~hold_ms:M.tap_hold_ms ~cooldown_ms:reel_press_ms [ Wire.A ])
+
+let reel_in ~log () =
+  log "Wild RNG: the rod's message box is up; A until the wild battle shows.";
+  match
+    Effects.race reel_presses ~stop:Frlg_readers.Battle_screen.battle_shows
+  with
+  | Stopped _ -> true
+  | Finished _ ->
+      log "Wild RNG: no wild battle after the rod's presses.";
       false
 
 let find_encounter ~log ?(reset_mode = Rng_reset.Mgba)
@@ -79,15 +95,15 @@ let find_encounter ~log ?(reset_mode = Rng_reset.Mgba)
        (P.encounter_method_to_string encounter_method));
   Rng_reset.reset_and_submit ~log reset_mode
     (blind_presses_for encounter_method t);
-  let bite_ok = encounter_method <> P.Super_rod || confirm_bite ~log () in
-  bite_ok
-  &&
-  match
-    Effects.await ~timeout_ms:battle_timeout_ms
-      Frlg_readers.Battle_screen.battle_shows
-  with
-  | Holds _ -> true
-  | Timeout -> false
+  match encounter_method with
+  | P.Super_rod -> rod_box_up ~log () && reel_in ~log ()
+  | Grass | Surf -> (
+      match
+        Effects.await ~timeout_ms:battle_timeout_ms
+          Frlg_readers.Battle_screen.battle_shows
+      with
+      | Holds _ -> true
+      | Timeout -> false)
 
 let game_steps ~log ?show_counters ?reset_mode ?encounter_method t plan =
   Cal.capture_steps ~log ?show_counters

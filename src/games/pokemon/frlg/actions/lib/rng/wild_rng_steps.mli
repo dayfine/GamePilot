@@ -38,9 +38,22 @@ val find_encounter :
   unit ->
   bool
 (** The reset ({!Rng_reset.reset_and_submit}, default {!Rng_reset.Mgba}),
-    {!blind_presses_for} [encounter_method] (default [Grass]), optional bite
-    confirmation for [Super_rod], and the wild battle's screen within
-    {!battle_timeout_ms}. *)
+    {!blind_presses_for} [encounter_method] (default [Grass]), and the wild
+    battle's screen within {!battle_timeout_ms}; for [Super_rod], the rod's
+    message box first, then {!reel_in}. *)
+
+val reel_in : log:(string -> unit) -> unit -> bool
+(** A every {!reel_press_ms} until the wild battle's screen shows, at most
+    {!battle_timeout_ms} of presses; whether it showed. FireRed has no "Oh! A
+    bite!" and no reel timer: after the dots (which ignore keys) the bite goes
+    straight to "A POKeMON's on the hook!", which waits for A before the battle
+    (pokefirered src/field_player_avatar.c, Fishing7 to Fishing11;
+    gText_PokemonOnHook ends in PAUSE_UNTIL_PRESS). An A on the dots does
+    nothing; "Not even a nibble" also waits for A, then no battle follows.
+    GamePilot's own: the fork has no fishing. *)
+
+val reel_press_ms : int
+(** 500 ms between {!reel_in}'s presses. *)
 
 val battle_timeout_ms : int
 (** 20 s: how long after the last press the wild battle's screen may take to

@@ -1051,7 +1051,37 @@ let watch_counters_cases =
       "";
   ]
 
+(* The Super Rod's reel on the scripted screen: the rod's box up from the
+   start; an A before [hook_ms] lands on the dots and does nothing, the first
+   one after it dismisses "A POKeMON's on the hook!" and the battle shows
+   300 ms later. [hook_ms = None]: no bite, no battle. *)
+let reel ~hook_ms () =
+  let module S = Frlg_overworld_fixtures.Scripted_screen in
+  let react t (p : S.press) =
+    match hook_ms with
+    | Some hook
+      when List.mem Wire.A p.buttons && p.at_ms >= hook
+           && S.screen_at t p.at_ms = S.Dialog ->
+        S.show t ~at_ms:(p.at_ms + 300) S.Battle
+    | _ -> ()
+  in
+  let screen = S.create ~react () in
+  S.show screen ~at_ms:0 S.Dialog;
+  let shown = S.run screen (fun () -> Wild_rng_steps.reel_in ~log:ignore ()) in
+  let presses = List.length screen.S.presses in
+  Printf.sprintf "battle=%b presses=%d ends_on=%s" shown presses
+    (S.screen_name (S.screen_at screen screen.S.clock_ms))
+
+let reel_cases =
+  [
+    case "reel_in: A on the dots does nothing, the A on the hook text starts it"
+      (reel ~hook_ms:(Some 1800))
+      "battle=true presses=5 ends_on=battle";
+    case "reel_in: no bite, no battle after the presses" (reel ~hook_ms:None)
+      "battle=false presses=40 ends_on=dialog";
+  ]
+
 let () =
   Table_test.run "wild_rng"
     (decoding @ policy_decoding @ method_decoding @ presses @ decisions
-   @ policy_decisions @ watch_counters_cases)
+   @ policy_decisions @ watch_counters_cases @ reel_cases)
