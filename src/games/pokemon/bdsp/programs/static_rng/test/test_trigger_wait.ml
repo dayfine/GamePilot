@@ -108,7 +108,7 @@ let () =
           ~wall_now_ms:(fun () -> wall_ms)
           ~on_phase:(record updates)
           ~prepare_for_trigger:(fun () -> ())
-          ~reidentify_with_bounds:(fun ~search_min:_ ~search_max:_ ->
+          ~reidentify_with_bounds:(fun ~search_min:_ ~search_max:_ ~timeout_seconds:_ ->
             Ok anchor2)
           tcfg anchor)
   in
@@ -161,7 +161,7 @@ let () =
           ~wall_now_ms:(fun () -> wall_ms)
           ~on_phase:(fun ~phase:_ ?target:_ ?countdowns:_ () -> ())
           ~prepare_for_trigger:(fun () -> ())
-          ~reidentify_with_bounds:(fun ~search_min:_ ~search_max:_ ->
+          ~reidentify_with_bounds:(fun ~search_min:_ ~search_max:_ ~timeout_seconds:_ ->
             Ok anchor2)
           continuous anchor)
   in
