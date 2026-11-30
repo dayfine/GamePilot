@@ -23,6 +23,13 @@ let coins_field ~where args =
     J.error "%scoins is %d, not a positive multiple of %d." where coins small
   else Ok (Coins coins)
 
+let coins_option = "coins"
+
+let apply_options options = function
+  | Up_to total ->
+      Up_to (Option.value ~default:total (Run_options.int options coins_option))
+  | Coins n -> Coins n
+
 let up_to_field ~where args =
   let* total = J.int ~where "up_to" args in
   if total <= 0 || total > max_coins then
