@@ -51,7 +51,7 @@ let test_decode () =
         {
           boot_offset_ms = -33;
           seed_shift = 4;
-          ingame_offset = -2;
+          ingame_offsets = [ (Wild, -22); (Gift, -2) ];
           updated_at = "2026-11-27T00:00:00Z";
         }
       in
@@ -362,7 +362,12 @@ let test_miss_calibration () =
     Rng_miss_calibration.report_and_calibrate
       ~log:(fun s -> logs := s :: !logs)
       ~label:"Gift RNG" ~species:plan.species ~encounter:Method1 ~target:goal
-      ~persistence:{ path = Some cal_path; console_id = "console-b" }
+      ~persistence:
+        {
+          path = Some cal_path;
+          console_id = "console-b";
+          press_sequence = Gift;
+        }
       (Damped { previous_seed_delta = None })
       obs
   in
@@ -414,8 +419,10 @@ let test_miss_calibration () =
           ~console_id:"console-a" ()));
   check_eq ~show:string_of_int "persisted boot_offset_ms"
     (-expected_delay_delta) persisted.boot_offset_ms;
-  check_eq ~show:string_of_int "persisted ingame_offset" (-25)
-    persisted.ingame_offset;
+  check_eq ~show:string_of_int "persisted gift ingame_offset" (-25)
+    (Frlg_rng.Switch_rng_calibration.ingame_offset persisted Gift);
+  check_eq ~show:string_of_int "wild ingame_offset untouched" 0
+    (Frlg_rng.Switch_rng_calibration.ingame_offset persisted Wild);
   let plan2 =
     Gift_rng.apply_timing_delta ~boot_delta_ms:(-expected_delay_delta)
       ~ingame_delta:(-25) plan

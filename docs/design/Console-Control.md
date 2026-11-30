@@ -74,7 +74,7 @@ contract.
 | Record a session's frames | toggle | `gamepilot console record on\|off --console ID` | toggle |
 | Keep-awake on or off, now | toggle | `gamepilot console keepawake on\|off --console ID` | toggle |
 | Keep-awake defaults | shown on the console card | the game's default, `keepawake` in `consoles.json`, `--keepawake SECONDS` per launch | – |
-| Drive by hand | the pad (`Control-UI.md` step 3, later) | `gamepilot ctl --console ID ...` | the pad (later) |
+| Drive by hand | the keyboard panel (`Hub-Manual-Control.md`) | `gamepilot ctl --console ID ...` | the pad (later) |
 
 Two rules make the cells agree:
 

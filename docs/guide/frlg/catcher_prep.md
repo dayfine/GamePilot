@@ -1,7 +1,7 @@
 # Catcher Prep
 
 Prepares a Spore Parasect sleeper for wild shiny hunts and [Dex Collection](dex_collection.md).
-The False Swipe partner comes from Celadon Game Corner's Scyther (`10-shiny-scyther`), which
+The False Swipe partner comes from Celadon Game Corner's Scyther (`11-shiny-scyther`), which
 arrives at Lv 25 already knowing False Swipe (learned at Lv 16 in Gen 3 FireRed).
 
 <!-- generated:backends -->
@@ -75,7 +75,7 @@ Implements Phase 1 catcher preparation from `docs/design/FRLG-Dex-Collection.md`
   (Lv 5 to 10), so `01-catch-paras` walks straight down the east ladder from Mt. Moon 1F, catches a
   Paras with an Ultra Ball, saves, and returns to Route 4's Pokemon Center to heal.
 - **Rare Candy leveling**: `02-train-catchers` uses `candy_level` to evolve Paras into Parasect at
-  Lv 24 and teach Spore at Lv 27. Celadon Game Corner Scyther (redeemed in `10-shiny-scyther`)
+  Lv 24 and teach Spore at Lv 27. Celadon Game Corner Scyther (redeemed in `11-shiny-scyther`)
   arrives at Lv 25 already knowing False Swipe, so no second leveling step is needed here.
 
 ### Party order for `frlg.dex_collection`
@@ -84,7 +84,7 @@ Arrange your party in this order before starting [Dex Collection](dex_collection
 Phase 1 catching pair:
 
 1. **Slot 1 — Sleeper**: Spore Parasect.
-2. **Slot 2 — False Swiper**: False Swipe Scyther (from `10-shiny-scyther`).
+2. **Slot 2 — False Swiper**: False Swipe Scyther (from `11-shiny-scyther`).
 3. **Slot 3 — Fly user**.
 4. **Slot 4 — Surf user**.
 5. **Slot 5 — Sweet Scent user** (must be the last occupied party slot for `wild_rng`).

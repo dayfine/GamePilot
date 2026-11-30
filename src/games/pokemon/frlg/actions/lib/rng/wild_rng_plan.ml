@@ -229,7 +229,7 @@ let apply_timing_delta ~boot_delta_ms ~ingame_delta t =
 
 let apply_calibration (e : R.Switch_rng_calibration.entry) t =
   apply_timing_delta ~boot_delta_ms:e.boot_offset_ms
-    ~ingame_delta:e.ingame_offset
+    ~ingame_delta:(R.Switch_rng_calibration.ingame_offset e Wild)
     { t with seed_shift = (t.seed_shift + e.seed_shift) land seed_mask }
 
 let decode ?(options = Run_options.none) ?(fallback = no_trainer_ids)

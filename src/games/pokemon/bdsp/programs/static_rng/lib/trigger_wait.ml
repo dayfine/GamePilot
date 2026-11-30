@@ -5,6 +5,7 @@ type wait_defaults = {
   handoff_guard_ms : float;
   reanchor_min_advances : int;
   reanchor_lead_ms : float;
+  reanchor_margin_ms : float;
   reanchor_window : int;
   search_min_floor : int;
   lease_ms : float;
@@ -20,7 +21,8 @@ let cfg =
     poll_ms = 500;
     handoff_guard_ms = 2_500.0;
     reanchor_min_advances = 180;
-    reanchor_lead_ms = 120_000.0;
+    reanchor_lead_ms = 240_000.0;
+    reanchor_margin_ms = 30_000.0;
     reanchor_window = 240;
     search_min_floor = 50;
     lease_ms = 30_000.0;
@@ -137,14 +139,15 @@ let log_final_reset ~log ~error (p : Bdsp_blink_rng.Static_rng_trigger.plan) =
 
 (* When the continuous model still finds no confirm from the final anchor (a
    wide blink-phase window), the reset model triggers instead, as
-   [trigger_model=reset] would have. *)
+   [trigger_model=reset] would have. When it finds no target either, its own
+   error says why the attempt is lost. *)
 let final_reset_plan ~log ~error tcfg anchor =
   let reset = reset_config tcfg in
   match Bdsp_blink_rng.Static_rng_trigger.plan reset anchor with
   | Ok p ->
       log_final_reset ~log ~error p;
       Ok (reset, p)
-  | Error _ -> Error error
+  | Error _ as e -> e
 
 (* The plan from the final anchor, with the config it was planned on. *)
 let final_plan ~log (tcfg : Bdsp_blink_rng.Static_rng_trigger.config) anchor =
@@ -154,6 +157,30 @@ let final_plan ~log (tcfg : Bdsp_blink_rng.Static_rng_trigger.config) anchor =
   | Ok p, _ -> Ok (tcfg, p)
   | Error error, Continuous -> final_reset_plan ~log ~error tcfg anchor
   | Error error, Reset -> Error error
+
+(* The final re-anchor starts [reanchor_lead_ms] before the first plan's
+   cry-dialog open: the longest seen on the console took 160 s (testing-13,
+   2026-11-29), so it usually ends with time to spare. It watches until it
+   locks a tight anchor or until [reanchor_margin_ms] before the open, whichever
+   comes first; at that deadline it keeps the tightest anchor seen so far. The
+   margin leaves the final plan its prep advances, the clock drift the
+   re-anchor removes (10 s on testing-12) and the hand-off guard: a re-anchor
+   that watched past the open (145 s and 160 s against the old 120 s lead)
+   locks past the timeline start, where no model reaches the target. *)
+let reanchor_budget_seconds (p : Bdsp_blink_rng.Static_rng_trigger.plan) =
+  (p.open_t_ms -. cfg.reanchor_margin_ms -. Effects.now ()) /. cfg.ms_per_s
+
+(* The final re-anchor's search window: from [reanchor_window] advances before
+   the first anchor's estimate of the chamber advance when the re-anchor starts,
+   up to the target. *)
+let reanchor_bounds (anchor : Bdsp_blink_rng.In_chamber_reidentifier.anchor)
+    (p : Bdsp_blink_rng.Static_rng_trigger.plan) =
+  let start_ms = Float.max (Effects.now ()) anchor.anchor_time_ms in
+  let at_seconds = (start_ms -. anchor.anchor_time_ms) /. cfg.ms_per_s in
+  Result.map
+    (fun (est_adv, _) ->
+      (max cfg.search_min_floor (est_adv - cfg.reanchor_window), p.hit.advances))
+    (Bdsp_blink_rng.Static_trigger_model.chamber_advances_at anchor ~at_seconds)
 
 let maybe_reanchor ~picture ~log ~wall_now_ms ~(on_phase : phase_cb)
     ~reidentify_with_bounds tcfg
@@ -173,22 +200,20 @@ let maybe_reanchor ~picture ~log ~wall_now_ms ~(on_phase : phase_cb)
       ~now:(Effects.now ());
     wait_on_probes ~picture ~log ~target_adv:p.hit.advances
       ~stop_ms:reanchor_stop_ms ~open_t_ms:p.open_t_ms;
-    let est_adv =
-      max cfg.search_min_floor (p.hit.advances - cfg.reanchor_min_advances)
-    in
-    let search_min = max cfg.search_min_floor (est_adv - cfg.reanchor_window) in
-    let search_max = p.hit.advances in
+    let ( let* ) = Result.bind in
+    let* search_min, search_max = reanchor_bounds anchor p in
     let estimate =
       make_countdown ~label:encounter_est_label ~wall_now_ms ~at_ms:p.open_t_ms
         ~now:(Effects.now ())
     in
     on_phase ~phase:"Final 1PK re-anchor" ~target ~countdowns:[ estimate ] ();
+    let timeout_seconds = reanchor_budget_seconds p in
     log
-      (Printf.sprintf "Running final 1PK re-anchor in [%d..%d]..." search_min
-         search_max);
-    let ( let* ) = Result.bind in
+      (Printf.sprintf
+         "Running final 1PK re-anchor in [%d..%d] for up to %.0fs..." search_min
+         search_max timeout_seconds);
     let* (anchor2 : Bdsp_blink_rng.In_chamber_reidentifier.anchor) =
-      reidentify_with_bounds ~search_min ~search_max
+      reidentify_with_bounds ~search_min ~search_max ~timeout_seconds
     in
     log
       (Printf.sprintf

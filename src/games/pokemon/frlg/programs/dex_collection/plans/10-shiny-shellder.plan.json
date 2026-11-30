@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "09-shiny-shellder",
+    "id": "10-shiny-shellder",
     "title": "From anywhere outdoors: shiny Shellder with Super Rod on Vermilion City shore, deposited and healed",
     "start": {"anywhere": "outdoors"},
     "events": [

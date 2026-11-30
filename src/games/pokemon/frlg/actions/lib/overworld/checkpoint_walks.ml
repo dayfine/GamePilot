@@ -8,29 +8,52 @@ let route_from w (at : Pokemon_engine.Pose.observed) target =
       Route_target.plan w ~from ~facing:at.faces target
       |> Result.map (fun legs -> (from, legs)))
 
-let walker ?(watch_trainers = false) t : Route_walk.t =
+(* A trainer battle on the walk: the attackers chosen from the party read
+   before it ([party]), or, with none read, the lead's moves in slot order. *)
+let fight_trainer t party () =
+  let fight script =
+    Trainer_battles.play ?script ~log:t.config.log ~fight:(battle t) ~battles:1
+      ()
+  in
+  match party with
+  | None -> fight None
+  | Some party ->
+      Result.bind (Trainer_attackers.plan party) (fun plan ->
+          fight (Some (Trainer_battles.damage_script plan)))
+
+let walker ?party ?(watch_trainers = false) t : Route_walk.t =
   {
     world = t.world;
     gait = t.config.gait;
     flee = t.config.flee;
-    fight_trainer =
-      (fun () ->
-        Trainer_battles.play ~log:t.config.log ~fight:(battle t) ~battles:1);
+    fight_trainer = fight_trainer t party;
     watch_trainers;
     log = t.config.log;
   }
 
+(* A walk that fights trainers reads the party's moves first: once a battle
+   has started, the summaries cannot be read. *)
+let party_for ~watch_trainers t =
+  if watch_trainers then
+    Result.map Option.some (Trainer_attackers.read ~log:t.config.log)
+  else Ok None
+
 let arrived t (ended : Route_walk.at) =
   t.at <- Some (Route_target.observed_of t.world ended.place ended.facing)
 
-let walk_from ?watch_trainers t (at : Pokemon_engine.Pose.observed) target =
+let walk_legs ~watch_trainers t (at : Pokemon_engine.Pose.observed) (place, legs)
+    =
+  Result.bind (party_for ~watch_trainers t) (fun party ->
+      Route_walk.walk
+        (walker ?party ~watch_trainers t)
+        { place; facing = at.faces }
+        legs)
+
+let walk_from ?(watch_trainers = false) t (at : Pokemon_engine.Pose.observed)
+    target =
   match route_from t.world at target with
   | Error e -> Error (Failure.cause ~repeats:true "no_route" e)
-  | Ok (place, legs) ->
-      Result.map (arrived t)
-        (Route_walk.walk (walker ?watch_trainers t)
-           { place; facing = at.faces }
-           legs)
+  | Ok route -> Result.map (arrived t) (walk_legs ~watch_trainers t at route)
 
 let no_position = Failure.cause "position_unknown" "no position to walk from"
 

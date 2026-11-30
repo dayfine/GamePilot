@@ -114,6 +114,11 @@ calibrated a continuous offset of your own.
    searches forward with `Static_rng_trigger` for the earliest reachable shiny advance matching
    `target` and `shiny`, opens the cry dialog, and fires the final confirm press at the
    exact daemon timestamp via `submit_at`.
+
+   A target more than 180 advances away gets a final 1PK re-anchor first, to remove the clock
+   drift of the long wait. It starts 4 minutes before the cry dialog opens and stops 30 seconds
+   before it at the latest, keeping the tightest anchor seen by then. One that finds no anchor
+   in time loses the attempt, which soft-resets and retries.
 6. **Visual shiny detection and retry:** Watches battle-dialog timing with
    `Shiny_encounter_detector` (waiting through weather banners such as Drizzle and Drought). On a
    shiny, stops immediately on the battle screen; on a miss, soft-resets via Switch HOME back to

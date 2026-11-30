@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "10-shiny-scyther",
+    "id": "11-shiny-scyther",
     "title": "From anywhere outdoors: shiny Scyther prize at Celadon Game Corner, deposited",
     "start": {"anywhere": "outdoors"},
     "events": [

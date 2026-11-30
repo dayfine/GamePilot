@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "11-shiny-paras",
+    "id": "12-shiny-paras",
     "title": "From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center",
     "start": {"anywhere": "outdoors"},
     "events": [

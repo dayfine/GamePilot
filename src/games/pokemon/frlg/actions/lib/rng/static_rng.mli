@@ -19,7 +19,16 @@
     ({!Frlg_readers.Shiny_encounter_detector}) to skip catching (or run a fast
     throw-only calibration catch on Switch) and reset on a visual miss, or
     catches directly and confirms {!Frlg_readers.Shiny_star} on Summary before
-    succeeding. *)
+    succeeding.
+
+    The ["poke_flute"] trigger ports the Poké Flute Snorlax encounter of
+    [PokemonFRLG_BlindNavigation.cpp], its presses and its in-game timing: the
+    same reset, title and continue presses, then the Snorlax presses of
+    {!Static_encounter_presses.blind_presses}, timed with
+    {!Frlg_rng.Rng_timings.snorlax}. *)
+
+(** What starts the encounter: {!Static_encounter_presses.trigger}. *)
+type trigger = Static_encounter_presses.trigger = Talk | Poke_flute
 
 type plan = {
   species : string;  (** The static encounter species, e.g. ["zapdos"]. *)
@@ -52,6 +61,9 @@ type plan = {
           [--options cal_ball_row=N]). *)
   park_on_shiny : bool;
       (** Leave the battle at turn 1 when the intro confirms a shiny. *)
+  trigger : trigger;
+      (** What starts the encounter ([Talk] by default), which also picks the
+          in-game timing. *)
 }
 (** Decoded arguments for one ["static_rng"] action. *)
 
@@ -74,10 +86,17 @@ val decode :
     ["boot_offset_ms"], ["seed_shift"], ["ingame_offset"], ["attempts"],
     ["ball"], ["balls"], ["catch_mode"] (["throw_only"] | ["phase1"] |
     ["phase2"] | ["spore_ball"]), ["visual_shiny_check"], ["cal_ball_row"], and
-    ["park_on_shiny"]. *)
+    ["park_on_shiny"] and ["trigger"] (["talk"] | ["poke_flute"]). *)
+
+val press_sequence : trigger -> Frlg_rng.Switch_rng_calibration.press_sequence
+(** The calibration's press sequence for [trigger]: [Talk] learns
+    {!Frlg_rng.Switch_rng_calibration.Static_talk}'s in-game offset,
+    [Poke_flute] {!Frlg_rng.Switch_rng_calibration.Static_poke_flute}'s. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
-(** Applies a persisted per-console Switch calibration entry to [plan]. *)
+(** Applies a persisted per-console Switch calibration entry to [plan]: its boot
+    offset and seed shift, and the in-game offset of
+    [press_sequence plan.trigger] (0 when the console has learned none). *)
 
 val target :
   ?exclude_targets:(int * int) list ->
@@ -85,23 +104,20 @@ val target :
   (Frlg_rng.Gift_target.t, string) result
 (** Reads the seed table and searches for the soonest shiny Method 1 static
     encounter target in [plan.min_advance .. plan.max_advance], timed with
-    {!Frlg_rng.Rng_timings.static}. Any [(seed, advance)] pair in
-    [exclude_targets] (default [[]]) is skipped. *)
-
-val blind_presses : Frlg_rng.Rng_timings.t -> Wire.command list
-(** From the reset: {!Wild_rng_steps.title_presses}, Start to open the menu, the
-    remaining in-game wait, B to close the menu, A to talk to the static
-    Pokémon, and 1 s of A taps to clear the cry dialogue. *)
+    {!Frlg_rng.Rng_timings.static} for [Talk] or {!Frlg_rng.Rng_timings.snorlax}
+    for [Poke_flute]. Any [(seed, advance)] pair in [exclude_targets] (default
+    [[]]) is skipped. *)
 
 val find_encounter :
   log:(string -> unit) ->
   ?reset_mode:Rng_reset.mode ->
+  trigger:trigger ->
   Frlg_rng.Rng_timings.t ->
   unit ->
   bool
 (** Hard-resets via {!Rng_reset.reset_and_submit} (default {!Rng_reset.Mgba}),
-    submits {!blind_presses}, and waits for
-    {!Frlg_readers.Battle_screen.battle_shows} within
+    submits {!Static_encounter_presses.blind_presses} for [trigger], and waits
+    for {!Frlg_readers.Battle_screen.battle_shows} within
     {!Wild_rng_steps.battle_timeout_ms}. *)
 
 val live_game_steps :

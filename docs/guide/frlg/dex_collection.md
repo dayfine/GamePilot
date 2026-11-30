@@ -25,14 +25,19 @@ Runs on: mGBA, the Switch (in its GBA app).
   `trainer_ids.json` in your local FRLG config directory.
 - 02 starts with a full party and stores one member to make room; from then on each catch joins
   as the sixth member, is checked for the shiny star and goes to the PC.
-- `08-super-rod` gets the Super Rod from the Fishing Guru's brother in Route 12's Fishing House:
-  it flies to Lavender and walks south, so Route 12's Snorlax must be woken. Blastoise leads for
-  the walk, fighting any fisherman not yet beaten, and Parasect leads again at the end. A save
+- `08-wake-snorlax` is no catch: it wakes Route 12's sleeping Snorlax with the Poke Flute and the
+  sweeper (`--options sweeper=...`, Blastoise by default) knocks it out, then saves, so the way
+  south past its tile is open. It needs the Poke Flute, Route 12's Snorlax still asleep, and the
+  sweeper in the party (it also beats the fishermen on the way). Route 16's Snorlax is left asleep
+  as a spare.
+- `09-super-rod` gets the Super Rod from the Fishing Guru's brother in Route 12's Fishing House:
+  it flies to Lavender and walks south past the tile `08-wake-snorlax` cleared. The sweeper leads
+  for the walk, fighting any fisherman not yet beaten, and Parasect leads again at the end. A save
   that has just received the rod also registers it on Select; one that had the rod already
   skips the gift and leaves Select as it was.
-- `09-shiny-shellder` requires the Super Rod registered on Select, and `10-shiny-scyther` requires
+- `10-shiny-shellder` requires the Super Rod registered on Select, and `11-shiny-scyther` requires
   5,500 Game Corner coins.
-- `11-shiny-paras` keeps its catch in the party (it becomes the Spore catcher of
+- `12-shiny-paras` keeps its catch in the party (it becomes the Spore catcher of
   [Catcher Prep](catcher_prep.md)'s `02-train-catchers`), so it needs a free party slot; it
   ends outside Route 4's Center, where that checkpoint starts. It is timed for the Switch only.
 
@@ -58,6 +63,7 @@ Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
+| `sweeper` | text | default `blastoise` | party member that leads and sweeps battles (species slug) |
 | `ball` | poke-ball \| great-ball \| ultra-ball \| luxury-ball | optional | the ball to throw (overrides each catch plan's default) |
 | `balls` | 1 to 999 | optional | max balls to throw per catch attempt (overrides plan default) |
 | `catch_mode` | throw_only \| phase1 \| phase2 \| spore_ball | optional | wild catch strategy (overrides each plan's catch_mode) |
@@ -72,11 +78,11 @@ Give each as `--options KEY=VALUE`:
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 11-shiny-paras --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 12-shiny-paras --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 11-shiny-paras --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 11-shiny-paras
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 12-shiny-paras --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 12-shiny-paras
 ```
 <!-- /generated -->
 
@@ -92,12 +98,12 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 05-shiny-growlithe | From anywhere outdoors: shiny Growlithe in Route 7 grass, deposited and healed |
 | 06-shiny-oddish | From anywhere outdoors: shiny Oddish in Route 7 grass, deposited and healed |
 | 07-shiny-psyduck | From anywhere outdoors: shiny Psyduck surfing in Viridian City pond, deposited and healed |
-| 08-super-rod | From anywhere outdoors: the Super Rod from the Fishing Guru's brother in Route 12's Fishing House, outside it |
+| 08-wake-snorlax | From anywhere outdoors: Route 12's sleeping Snorlax woken by the Poke Flute and knocked out by the sweeper, so Route 12 is open south, saved |
 | 09-shiny-shellder | From anywhere outdoors: shiny Shellder with Super Rod on Vermilion City shore, deposited and healed |
 | 10-shiny-scyther | From anywhere outdoors: shiny Scyther prize at Celadon Game Corner, deposited |
 | 11-shiny-paras | From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center |
 
-<!-- plans: 6132af7cbfe6 -->
+<!-- plans: fd9484caf2c0 -->
 <!-- /generated -->
 
 
@@ -113,14 +119,17 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 05-shiny-growlithe | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 06-shiny-oddish | a member knows fly (fly); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 07-shiny-psyduck | a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
-| 08-super-rod | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
-| 09-shiny-shellder | a member knows fly (fly); the thunder badge (fly); super-rod at least x1 (promised before); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 08-wake-snorlax | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
+| 09-shiny-shellder | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 10-shiny-scyther | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 11-shiny-paras | a member knows fly (fly); the thunder badge (fly); luxury-ball at least x30 (wild_rng); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## Known limits
 
+- `08-wake-snorlax` cannot tell that Route 12's Snorlax is already gone (no reader sees it and no
+  skip condition reads its flag), so on such a save its talk finds nobody and it fails: start that
+  save at `09-super-rod`.
 - `02-shiny-voltorb`, `03-shiny-drowzee` and `04-shiny-ekans` are mGBA only: their plans name
   the mGBA seed table and frame model, with a `seed_shift` measured for each grass save of the
   Sevii story's end save. Started from another save, they miss: the checkpoint fails before
@@ -162,8 +171,16 @@ against the table's.
 **On the Switch.** A catch plan that names no `frame_model` or `seeds` takes the backend's: the
 Switch frame model (`Frlg_rng.Rng_timings.switch`) and the seed table
 `rng_seeds_switch_fr_eng.json`. The reset closes the GBA app from HOME, starts it again and
-presses A on the title at the target's seed. Each console's timing offsets (`boot_offset_ms`,
-`seed_shift`, `ingame_offset`) live in `switch_rng_calibration.json` in the local FRLG config.
+presses A on the title at the target's seed. Each console's timing offsets live in
+`switch_rng_calibration.json` in the local FRLG config.
+
+The file keeps `boot_offset_ms` and `seed_shift` per console, and under `ingame_offsets` one
+in-game offset per press sequence (`wild`, `gift`, `static_talk`, `static_poke_flute`), since
+each sequence lands a console's advances differently. A miss corrects the boot offset and its own
+sequence's in-game offset; a sequence with none reads 0.
+
+A version 1 file (one `ingame_offset` per console) is read with that offset as `wild`, and the
+next correction writes version 2.
 
 They are keyed by the console the run drives: the one `--console ID` names (or the console in
 `consoles.json` whose controller board `--serial` is). A Switch run with an RNG checkpoint on an
