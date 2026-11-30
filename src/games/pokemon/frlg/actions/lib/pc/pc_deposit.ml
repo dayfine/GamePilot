@@ -127,6 +127,3 @@ let deposit_targets ~log (targets : Steps.target list) =
     ^ String.concat ", "
         (List.map (fun (t : Steps.target) -> t.species) targets)
     ^ ".")
-
-let deposit ~log species =
-  deposit_targets ~log (List.map Steps.by_species species)

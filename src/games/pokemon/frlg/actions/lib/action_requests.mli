@@ -4,7 +4,6 @@
 
 type swap = By_species of string * int | Slots of int * int
 
-(** The members a PC deposit stores. *)
 type identity = {
   species : string option;
   slot : int option;  (** From 1, as the party is read before the deposit. *)
@@ -14,6 +13,7 @@ type identity = {
     or its species and a move only it knows (of two Parasect, the one with
     Spore). *)
 
+(** The members a PC deposit stores. *)
 type deposit =
   | Members of string list
       (** These species, in order; each the last member of its species. *)
