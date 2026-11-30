@@ -69,6 +69,31 @@ let out =
 
 let case name input expectation : Table_test.case = { name; input; expectation }
 
+(* The walk of one box: RIGHT along even rows, LEFT along odd ones, DOWN at a
+   row's end; backward (the box before) it is undone from the last slot. *)
+let walk =
+  List.concat
+    (List.init 5 (fun row ->
+         List.init 5 (fun _ -> if row mod 2 = 0 then "RIGHT" else "LEFT")
+         @ if row < 4 then [ "DOWN" ] else []))
+
+let undo = function "RIGHT" -> "LEFT" | "LEFT" -> "RIGHT" | _ -> "UP"
+let walk_back = List.rev_map undo walk
+
+(* Every look of a three-box search that finds nothing: each box's slots,
+   and the look between the two R. *)
+let three_boxes l = List.init ((3 * P.box_slots) + 1) (fun _ -> l)
+
+let failure r =
+  String.sub r
+    (String.rindex r ':' + 2)
+    (String.length r - String.rindex r ':' - 2)
+
+let not_found what =
+  "no " ^ what
+  ^ " holding nothing in the box the PC opened on, the box before it, the box \
+     after it"
+
 let cases =
   [
     case "the first slot holds a Pokémon: withdrawn, and out"
@@ -90,16 +115,28 @@ let cases =
          @ take "pidgey" @ out))
       "A wait A wait A wait wait wait RIGHT A A wait wait B B wait B B wait \
        done | pidgey";
-    case "an empty box: fail at the last slot"
-      (presses (to_box @ List.init P.box_slots (fun _ -> empty_slot)))
+    case
+      "three empty boxes: L to the box before, walked back; R twice to the box \
+       after; fail naming all three"
+      (presses (to_box @ three_boxes empty_slot))
       ("A wait A wait A wait wait "
-      ^ String.concat " "
-          (List.concat
-             (List.init 5 (fun row ->
-                  List.init 5 (fun _ ->
-                      if row mod 2 = 0 then "RIGHT" else "LEFT")
-                  @ if row < 4 then [ "DOWN" ] else [])))
-      ^ " fail: no Pokemon holding nothing in the box the PC opened on");
+      ^ String.concat " " ((walk @ [ "L" ]) @ walk_back @ [ "R"; "R" ] @ walk)
+      ^ " fail: " ^ not_found "Pokemon");
+    case "in the box before: found walking back from the last slot"
+      (presses_for "jigglypuff"
+         (to_box
+         @ List.init P.box_slots (fun _ -> empty_slot)
+         @ [ empty_slot ] @ take "jigglypuff" @ out))
+      ("A wait A wait A wait wait " ^ String.concat " " walk
+     ^ " L LEFT A A wait wait B B wait B B wait done | jigglypuff");
+    case "in the box after: found on its first slot"
+      (presses_for "jigglypuff"
+         (to_box
+         @ List.init ((2 * P.box_slots) + 1) (fun _ -> holding "jigglypuff")
+         @ take "jigglypuff" @ out))
+      ("A wait A wait A wait wait "
+      ^ String.concat " " ((walk @ [ "L" ]) @ walk_back @ [ "R"; "R" ])
+      ^ " A A wait wait B B wait B B wait done | jigglypuff");
     case "the party is full: the message fails it"
       (presses
          (to_box
@@ -154,17 +191,13 @@ let cases =
          (to_box @ [ occupied "eevee"; occupied "psyduck" ] @ take "ekans" @ out))
       "A wait A wait A wait wait RIGHT RIGHT A A wait wait B B wait B B wait \
        done | ekans";
-    case "a species asked for and not in the box: fail at the last slot"
+    case "a species asked for and in none of the three boxes: fail"
       (fun () ->
         let r =
-          presses_for "ekans"
-            (to_box @ List.init P.box_slots (fun _ -> occupied "eevee"))
-            ()
+          presses_for "ekans" (to_box @ three_boxes (occupied "eevee")) ()
         in
-        String.sub r
-          (String.rindex r ':' + 2)
-          (String.length r - String.rindex r ':' - 2))
-      "no ekans holding nothing in the box the PC opened on";
+        failure r)
+      (not_found "ekans");
     case
       "several species: one PC session, each taken where the walk finds it, \
        then on from its slot"
@@ -183,14 +216,11 @@ let cases =
       (fun () ->
         let r =
           presses_all [ "ekans"; "eevee" ]
-            (to_box @ take "ekans"
-            @ List.init P.box_slots (fun _ -> occupied "psyduck"))
+            (to_box @ take "ekans" @ three_boxes (occupied "psyduck"))
             ()
         in
-        String.sub r
-          (String.rindex r ':' + 2)
-          (String.length r - String.rindex r ':' - 2))
-      "no eevee holding nothing in the box the PC opened on | ekans";
+        failure r)
+      (not_found "eevee" ^ " | ekans");
     case "a message while opening: wait at the first look, B at the second"
       (presses [ look Overworld; look Text; look Text; look Text ])
       "A wait B wait";

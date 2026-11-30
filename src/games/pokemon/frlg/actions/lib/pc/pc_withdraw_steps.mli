@@ -20,6 +20,14 @@
     B through "Continue BOX operations?" (B is NO), the storage menu and the PC
     list to the overworld, seen twice.
 
+    Three boxes are searched: the one the PC opens on, then the one before it (L
+    at the walk's last slot, and that box walked backward from there, so the
+    hand needs no presses to come back), then the one after it (R twice, from
+    the box before's first slot, and walked forward). L and R are the fork's box
+    change (PokemonFRLG_BoxOrganization.cpp, [move_cursor_to]: the hand keeps
+    its slot across boxes); searching the neighbours is new. Box names are not
+    read: a failure names the boxes by where they sit.
+
     Which Pokémon: the first the hand finds holding nothing, of any species
     ({!start}) or of the one asked for ({!start_for_species}); for several
     ({!start_for_all}), each one the hand finds that a pick still open takes, so
@@ -32,9 +40,9 @@
     whose item line did not read. A Pokémon's menu gets three looks to read its
     cursor and first row (its first frame did not read on mGBA). Fails when no
     box Pokémon holding nothing (of a species still to be taken) is found in the
-    box, after any already withdrawn, when a message comes after WITHDRAW ("Your
-    party's full!"), or as {!Pc_deposit_steps} on a screen that does not settle.
-*)
+    three boxes, after any already withdrawn, when a message comes after
+    WITHDRAW ("Your party's full!"), or as {!Pc_deposit_steps} on a screen that
+    does not settle. *)
 
 type look = {
   view : Frlg_readers.Pc_screen.view;
@@ -80,7 +88,7 @@ val start_for_species : string -> t
 
 val start_for_all : pick list -> t
 (** At the PC, nothing pressed: one Pokémon for each pick (a pick twice is two
-    of it), each holding nothing, in one walk of the box; a Pokémon the walk
+    of it), each holding nothing, in one walk of the boxes; a Pokémon the walk
     finds is taken for the first pick still open that it meets. *)
 
 val next : t -> look -> t * Pc_deposit_steps.press
@@ -102,4 +110,4 @@ val box_slots : int
 
 val max_looks : int -> int
 (** The looks {!next} may take for this many Pokémon, the slots walked included:
-    120, and 40 more for each after the first. *)
+    240 (three boxes walked), and 40 more for each after the first. *)

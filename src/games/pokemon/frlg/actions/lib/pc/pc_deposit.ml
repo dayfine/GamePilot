@@ -81,9 +81,18 @@ let button_cooldown_ms = 640
 let dpad_cooldown_ms = 320
 let wait_ms = 500
 
+(* L or R on a box screen: the fork's box change (BoxOrganization.cpp,
+   [move_cursor_to]: 80 ms, then 600 ms for the box to scroll). *)
+let box_turn_hold_ms = 80
+let box_turn_cooldown_ms = 600
+
 let press (p : Steps.press) =
   let button b = Menu_input.hold ~hold_ms ~cooldown_ms:button_cooldown_ms b in
   let dpad b = Menu_input.hold ~hold_ms ~cooldown_ms:dpad_cooldown_ms b in
+  let box_turn b =
+    Menu_input.hold ~hold_ms:box_turn_hold_ms ~cooldown_ms:box_turn_cooldown_ms
+      b
+  in
   let commands =
     match p with
     | A -> [ button Wire.A ]
@@ -92,6 +101,8 @@ let press (p : Steps.press) =
     | Down -> [ dpad Wire.Down ]
     | Left -> [ dpad Wire.Left ]
     | Right -> [ dpad Wire.Right ]
+    | Box_left -> [ box_turn Wire.L ]
+    | Box_right -> [ box_turn Wire.R ]
     | Wait | Done | Fail _ -> [ Wire.Wait { wait_ms } ]
   in
   ignore (Effects.submit commands : Wire.batch_done)
