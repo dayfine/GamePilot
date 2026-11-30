@@ -7,7 +7,8 @@ module Failure = Pokemon_engine.Failure
 let run_wild_rng t ?persistence (plan : Wild_rng_plan.t) () =
   let log = t.config.log in
   let target =
-    match Wild_rng_plan.target plan with
+    let csf_offset = Rng_miss_calibration.saved_csf persistence in
+    match Wild_rng_plan.target ?csf_offset plan with
     | Ok target -> target
     | Error e -> Menu_input.fail "wild_rng_no_target" e
   in
@@ -42,8 +43,18 @@ let no_console =
    correction is saved: the console's entry, under the plan's press sequence. *)
 let console_calibration ~apply ~press_sequence plan console_id =
   let calibrated entry =
+    let saved_csf_offset =
+      Option.bind entry (fun e ->
+          Frlg_rng.Switch_rng_calibration.csf_offset e press_sequence)
+    in
     ( Option.fold ~none:plan ~some:(fun e -> apply e plan) entry,
-      Some { Rng_miss_calibration.path = None; console_id; press_sequence } )
+      Some
+        {
+          Rng_miss_calibration.path = None;
+          console_id;
+          press_sequence;
+          saved_csf_offset;
+        } )
   in
   Frlg_rng.Switch_rng_calibration.load_console ~console_id ()
   |> Result.map_error (Failure.cause ~repeats:true "bad_args")
@@ -121,7 +132,8 @@ let gift_rng t (_ : Pokemon_engine.Plan.event) args =
 let run_static_rng t ?persistence (plan : Static_rng.plan) () =
   let log = t.config.log in
   let target =
-    match Static_rng.target plan with
+    let csf_offset = Rng_miss_calibration.saved_csf persistence in
+    match Static_rng.target ?csf_offset plan with
     | Ok target -> target
     | Error e -> Menu_input.fail "static_rng_no_target" e
   in

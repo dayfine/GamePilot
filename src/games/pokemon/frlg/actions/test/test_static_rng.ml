@@ -60,6 +60,7 @@ let test_decode () =
       seed_shift = 4;
       ingame_offsets =
         [ (Wild, -22); (Static_talk, 3); (Static_poke_flute, 40) ];
+      csf_offsets = [];
       updated_at = "2026-11-27T00:00:00Z";
     }
   in
@@ -417,6 +418,7 @@ let test_method1_rolling_miss_calibration () =
           path = Some cal_path;
           console_id = "console-b";
           press_sequence = Static_talk;
+          saved_csf_offset = None;
         }
       (Rolling
          {

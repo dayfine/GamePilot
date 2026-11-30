@@ -356,6 +356,7 @@ let policy_decoding =
             boot_offset_ms = -50;
             seed_shift = 4;
             ingame_offsets = [ (Wild, -2); (Static_poke_flute, 3) ];
+            csf_offsets = [];
             updated_at = "2026-11-27T00:00:00Z";
           }
         in

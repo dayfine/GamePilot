@@ -52,6 +52,7 @@ let test_decode () =
           boot_offset_ms = -33;
           seed_shift = 4;
           ingame_offsets = [ (Wild, -22); (Gift, -2) ];
+          csf_offsets = [];
           updated_at = "2026-11-27T00:00:00Z";
         }
       in
@@ -367,6 +368,7 @@ let test_miss_calibration () =
           path = Some cal_path;
           console_id = "console-b";
           press_sequence = Gift;
+          saved_csf_offset = None;
         }
       (Damped { previous_seed_delta = None })
       obs

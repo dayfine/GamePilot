@@ -22,6 +22,7 @@
        "consoles": {"console-b": {"boot_offset_ms": 754, "seed_shift": 0,
                                   "ingame_offsets": {"wild": -22,
                                                      "static_poke_flute": 3},
+                                  "csf_offsets": {"super_rod": 0.5},
                                   "updated_at": ""}}}
     ]}
     Version 1 kept one console-wide ["ingame_offset"]; it is read as that
@@ -71,6 +72,12 @@ type entry = {
           [ingame_offset], one per sequence that has learned one, in
           {!press_sequences} order. A sequence missing here reads as 0
           ({!ingame_offset}). *)
+  csf_offsets : (press_sequence * float) list;
+      (** The CSF offset (frames, in halves) the rolling calibration left for
+          each sequence that has bumped one, in {!press_sequences} order: the
+          in-game wait is the in-game offset less it. Optional in the file
+          (["csf_offsets"]); a sequence missing here starts from its in-game
+          offset's parity. *)
   updated_at : string;
       (** ISO-8601 UTC timestamp of the last calibration update (empty string
           when uncalibrated). *)
@@ -105,6 +112,12 @@ val ingame_offset : entry -> press_sequence -> int
 
 val with_ingame_offset : entry -> press_sequence -> int -> entry
 (** [entry] with [sequence]'s in-game offset set, the others kept. *)
+
+val csf_offset : entry -> press_sequence -> float option
+(** [sequence]'s saved CSF offset; [None] when it has none. *)
+
+val with_csf_offset : entry -> press_sequence -> float -> entry
+(** [entry] with [sequence]'s CSF offset set, the others kept. *)
 
 val default_path : unit -> string
 (** Default path to [switch_rng_calibration.json] inside
@@ -182,3 +195,15 @@ val record_timing_miss :
   (entry, string) result
 (** Loads [path], refines [console_id]'s entry with {!refine_timing} for
     [sequence], persists the updated store, and returns the refined {!entry}. *)
+
+val record_csf :
+  ?path:string ->
+  console_id:string ->
+  ?updated_at:string ->
+  press_sequence ->
+  float ->
+  (entry, string) result
+(** Loads [path], sets [console_id]'s CSF offset for [sequence], persists the
+    store and returns the updated {!entry}: a restart keeps the half-frame bump
+    of the rolling calibration (only the whole in-game total was kept before).
+*)
