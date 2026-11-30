@@ -58,6 +58,7 @@
   test_ace_code
   test_ace_item
   test_battle_catch_steps
+  test_battle_catch_end
   test_catch_ball_budget)
  (modules
   test_pc_deposit_steps
@@ -102,6 +103,7 @@
   test_ace_code
   test_ace_item
   test_battle_catch_steps
+  test_battle_catch_end
   test_catch_ball_budget)
  (deps
   mgba.probes.jsonl
