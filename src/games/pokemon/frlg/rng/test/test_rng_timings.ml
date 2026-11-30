@@ -140,6 +140,14 @@ let () =
       case "negative advances" Rng_timings.switch ~seed:50920 ~advances:300
         "error: In-game advances cannot be negative. Check your in-game \
          advances and calibration.";
+      (* A gift keeps 2 s after its 8200 ms of presses (gift_min_wait_ms,
+         GamePilot's own floor), not the C++'s 300 ms press gap. *)
+      gift_case "gift, switch at the 10200 ms floor" Rng_timings.switch
+        ~seed:50920 ~advances:1264
+        "seed 50075 csf 3333 recap 1450 teachy 0 ingame 10200 total 63608";
+      gift_case "gift, switch one advance under the floor" Rng_timings.switch
+        ~seed:50920 ~advances:1263
+        "error: The in-game delay is too short for the gift presses.";
       (* Static encounter: (1555 - 200 + 160) * 16.6667 / 2 = 12625 on Switch. *)
       static_case "static, switch, no calibration" Rng_timings.switch
         ~seed:50920 ~advances:1555

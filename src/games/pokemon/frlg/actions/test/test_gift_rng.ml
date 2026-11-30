@@ -337,6 +337,30 @@ let test_frame_model_auto_selection () =
   check_eq ~show:Fun.id "gift_rng explicit switch preserved on mgba" "switch"
     gift_explicit_switch.frame_model
 
+(* The fork's get_calibrations: the next offsets are the mean over the misses,
+   not the last miss alone. The same hit twice (seed +1 frame, advance +25)
+   moves the offsets by the whole miss, then by half of it more (the last miss
+   alone would give boot -34, in-game -50). *)
+let test_rolling_mean ~plan ~goal obs =
+  let record cal =
+    Gift_calibration.record ~log:ignore ~label:"Gift RNG"
+      ~species:plan.Gift_rng.species ~target:goal cal obs
+  in
+  let start =
+    Gift_calibration.start ~frame_model:"switch" ~boot_offset_ms:0
+      ~ingame_offset:0 ()
+  in
+  let once = record start in
+  let twice = record once in
+  let offsets c =
+    Printf.sprintf "boot %d, in-game %d"
+      (Gift_calibration.boot_offset_ms c)
+      (Gift_calibration.ingame_offset c)
+  in
+  check_eq ~show:Fun.id "one miss" "boot -17, in-game -25" (offsets once);
+  check_eq ~show:Fun.id "the same miss again: the mean" "boot -25, in-game -38"
+    (offsets twice)
+
 let test_miss_calibration () =
   let fallback : Wild_rng_plan.trainer_ids =
     { tid = Some 12345; sid = Some 54321 }
@@ -461,14 +485,7 @@ let test_miss_calibration () =
     (Frlg_rng.Switch_rng_calibration.ingame_offset persisted Gift);
   check_eq ~show:string_of_int "wild ingame_offset untouched" 0
     (Frlg_rng.Switch_rng_calibration.ingame_offset persisted Wild);
-  let plan2 =
-    Gift_rng.apply_timing_delta ~boot_delta_ms:(-expected_delay_delta)
-      ~ingame_delta:(-25) plan
-  in
-  check_eq ~show:string_of_int "in-memory plan boot_offset_ms"
-    (-expected_delay_delta) plan2.boot_offset_ms;
-  check_eq ~show:string_of_int "in-memory plan ingame_offset" (-25)
-    plan2.ingame_offset;
+  test_rolling_mean ~plan ~goal obs;
   if Sys.file_exists cal_path then Sys.remove cal_path
 
 let test_attempt_logging () =
