@@ -109,11 +109,30 @@ let test_target_and_presses () =
       }
     |> List.map command_text |> String.concat ", "
   in
-  check_eq ~show:Fun.id "scyther row 3 blind presses"
-    "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, A 200/1300, A \
-     200/1300, Down 100/300, Down 100/300, Down 100/300, wait 400, wait 400, A \
-     200/1800, A 200/2800"
+  check_eq ~show:Fun.id
+    "scyther row 3 blind presses: the recap's lead takes all of a short wait"
+    "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, wait 1800, A \
+     200/1300, A 200/1300, Down 100/300, Down 100/300, Down 100/300, wait 400, \
+     wait 400, A 200/0, A 200/2800"
     cmds;
+  let long =
+    Gift_rng.blind_presses ~prize_row:2
+      {
+        seed_delay_ms = 33033;
+        csf_delay_ms = 3348;
+        recap_delay_ms = 1450;
+        teachy_delay_ms = 0;
+        ingame_delay_ms = 17800;
+      }
+    |> List.map command_text |> String.concat ", "
+  in
+  check_eq ~show:Fun.id
+    "dratini row 2 blind presses: 5 s for the recap, taken from the claim's \
+     wait"
+    "wait 33033, A 3000/0, wait 348, A 50/1450, B 50/2450, wait 5000, A \
+     200/1300, A 200/1300, Down 100/300, Down 100/300, wait 400, wait 400, \
+     wait 400, A 200/4600, A 200/2800"
+    long;
   check_eq ~show:Fun.id "switch resume press" "A 80/0"
     (command_text Rng_reset.switch_resume_press);
   check_eq ~show:Fun.id "switch default seeds" "rng_seeds_switch_fr_eng.json"
