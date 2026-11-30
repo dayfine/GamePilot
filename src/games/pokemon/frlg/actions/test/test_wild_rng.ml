@@ -392,10 +392,16 @@ let policy_decoding =
             "seeds": "x.json", "frame_model": "mgba",
             "catch_mode": "phase2", "ball": "ultra-ball"}|})
       "policy(ball=ultra-ball,wall=false) visual=false boot=0 shift=0 ingame=0";
-    case "switch throw_only defaults visual_shiny_check to false"
+    case "switch throw_only still catches misses to calibrate"
       (decode_mode
          {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
             "seeds": "x.json", "frame_model": "switch",
+            "catch_mode": "throw_only"}|})
+      "throw_only visual=true boot=0 shift=0 ingame=0";
+    case "mgba throw_only keeps the plain capture"
+      (decode_mode
+         {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
+            "seeds": "x.json", "frame_model": "mgba",
             "catch_mode": "throw_only"}|})
       "throw_only visual=false boot=0 shift=0 ingame=0";
     case "spore_ball catch_mode spores without false swipe or wall"

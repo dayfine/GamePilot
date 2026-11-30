@@ -62,9 +62,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* trigger = read_trigger ~where args in
   let* park_on_shiny = J.bool_or ~where ~default:false "park_on_shiny" args in
   let* cal_ball_row = W.resolved_cal_ball_row ~where ~options args in
-  let* visual_shiny_check =
-    W.visual_shiny_check ~where ~frame_model ~catch_mode args
-  in
+  let* visual_shiny_check = W.visual_shiny_check ~where ~frame_model args in
   let most = W.max_ingame_offset and boot = max_boot_offset_ms in
   let* ingame_offset = opt "ingame_offset" ~low:(-most) ~high:most in
   let* seed_shift = opt "seed_shift" ~low:0 ~high:W.max_id in

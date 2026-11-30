@@ -89,9 +89,12 @@ let opt_int ~where ~default ~low ~high name args =
       if n >= low && n <= high then Ok n
       else J.error "%s%s is %d, not %d..%d" where name n low high
 
-let visual_shiny_check ~where ~frame_model ~catch_mode args =
+(* The fork's WildRng and StaticRng catch every miss (auto_catch, plain ball
+   throws) and read its summary to calibrate, whatever the catch: on the
+   Switch, so does every catch_mode here. *)
+let visual_shiny_check ~where ~frame_model args =
   match J.find "visual_shiny_check" args with
-  | None -> Ok (frame_model = "switch" && catch_mode <> Throw_only)
+  | None -> Ok (frame_model = "switch")
   | Some (`Bool b) -> Ok b
   | Some _ -> J.error "%svisual_shiny_check is not a boolean" where
 
@@ -190,9 +193,7 @@ let read ~options ~fallback ~default_frame_model ~where args =
   let frame_model = f.model and catch_mode = f.mode in
   let opt = opt_int ~where ~default:0 in
   let* cal_ball_row = resolved_cal_ball_row ~where ~options args in
-  let* visual_shiny_check =
-    visual_shiny_check ~where ~frame_model ~catch_mode args
-  in
+  let* visual_shiny_check = visual_shiny_check ~where ~frame_model args in
   let* ingame_offset =
     opt ~low:(-max_ingame_offset) ~high:max_ingame_offset "ingame_offset" args
   in
