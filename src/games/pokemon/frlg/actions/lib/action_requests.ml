@@ -18,7 +18,7 @@ type t =
   | Use_item of { item : string; on : Action_args.member option }
   | Give_bag_item of { item : string; to_ : Action_args.member }
   | Party_swap of swap
-  | Buy_coins of int
+  | Buy_coins of Game_corner.purchase
   | Redeem_prize_mon of int
   | Ingame_trade of { offer : string; receive : string option }
   | Spin_for_encounter of { max_batches : int }
@@ -240,7 +240,7 @@ let to_string = function
   | Give_bag_item { item; to_ } -> "give " ^ item ^ " to " ^ member_text to_
   | Party_swap (By_species (s, n)) -> Printf.sprintf "swap %s to slot %d" s n
   | Party_swap (Slots (a, b)) -> Printf.sprintf "swap slots %d and %d" a b
-  | Buy_coins n -> Printf.sprintf "buy %d coins" n
+  | Buy_coins p -> Game_corner.describe p
   | Redeem_prize_mon n -> Printf.sprintf "redeem prize row %d" n
   | Ingame_trade { offer; receive } ->
       "trade " ^ offer ^ Option.fold ~none:"" ~some:(( ^ ) " for ") receive

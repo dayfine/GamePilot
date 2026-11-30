@@ -372,11 +372,11 @@ no repeat
 frlg 20-game-corner-coins from anywhere outdoors: 2 game_action, 2 route
 fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
 to_coins_clerk: [run] route to CeladonCity_GameCorner (6, 4) north
-buy_coins: [buy_coins] game_action {"coins":3300} skip_if coins_at_least:3300
+buy_coins: [buy_coins] game_action {"up_to":5600} skip_if coins_at_least:5600
 outside: [run] route to CeladonCity (48, 12) south
 retries 0
 postconditions:
-coins at least 3300
+coins at least 5600
 no repeat
 == dex_collection/plans/21-switch-clefairy.plan.json
 frlg 21-switch-clefairy from anywhere outdoors: 5 game_action, 3 route

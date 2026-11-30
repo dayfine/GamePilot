@@ -100,6 +100,12 @@ let decoding =
       (decode "party_swap" {|{"species": "farfetchd"}|})
       "bad_args: party_swap: target_slot is missing.";
     case "buy_coins" (decode "buy_coins" {|{"coins": 200}|}) "buy 200 coins";
+    case "buy_coins up_to"
+      (decode "buy_coins" {|{"up_to": 5600}|})
+      "buy coins up to 5600";
+    case "buy_coins both"
+      (decode "buy_coins" {|{"coins": 200, "up_to": 5600}|})
+      "bad_args: buy_coins: give coins or up_to, not both.";
     case "buy_coins not a multiple of 50"
       (decode "buy_coins" {|{"coins": 120}|})
       "bad_args: buy_coins: coins is 120, not a positive multiple of 50.";
