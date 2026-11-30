@@ -55,14 +55,16 @@ let run_checked ~picture (cfg : Opts.t) =
   in
   Ok (outcome, snd (format_outcome cfg.target outcome))
 
-let run_outcome ~picture ~medicine_icons ?(options = Run_options.none) () =
+let run_outcome ~picture ~medicine_icons ~ball_icons
+    ?(options = Run_options.none) () =
   match Opts.of_run_options options with
   | Error e -> Error ("bdsp.battle_catch: invalid options: " ^ e)
   | Ok cfg ->
-      run_checked ~picture { cfg with bag = { cfg.bag with medicine_icons } }
+      run_checked ~picture
+        { cfg with bag = { cfg.bag with medicine_icons; ball_icons } }
 
-let run ~picture ~medicine_icons ?options () =
-  match run_outcome ~picture ~medicine_icons ?options () with
+let run ~picture ~medicine_icons ~ball_icons ?options () =
+  match run_outcome ~picture ~medicine_icons ~ball_icons ?options () with
   | Error line -> (false, line)
   | Ok (CR.Caught _, line) -> (true, line)
   | Ok (_, line) -> (false, line)

@@ -3,14 +3,20 @@ module CR = Pokemon_catch.Catch_runner
 
 let ( let* ) = Result.bind
 
-(* Every medicine icon template's bytes, read from the repo. *)
-let medicine_icons () =
+(* Each icon template's bytes, read from the repo. *)
+let read_icons assets =
   List.fold_right
     (fun (name, path) acc ->
       let* icons = acc in
       let* png = Repo_io.Repo_files.read_bytes path in
       Ok ((name, png) :: icons))
-    Bdsp_readers.Medicine_list.icon_assets (Ok [])
+    assets (Ok [])
+
+(* Every medicine's and every ball's icon template. *)
+let icon_templates () =
+  let* medicines = read_icons Bdsp_readers.Medicine_list.icon_assets in
+  let* balls = read_icons Bdsp_readers.Ball_carousel.icon_assets in
+  Ok (medicines, balls)
 
 let catch_result ~log = function
   | Ok (CR.Caught _, line) ->
@@ -23,17 +29,17 @@ let catch_result ~log = function
       log line;
       Error (Engine_run.Failure.cause ~repeats:true "battle_catch_paused" line)
 
-let catch ~log ~picture ~options medicine_icons =
-  Bdsp_battle_catch.Battle_catch.run_outcome ~picture ~medicine_icons ~options
-    ()
+let catch ~log ~picture ~options (medicine_icons, ball_icons) =
+  Bdsp_battle_catch.Battle_catch.run_outcome ~picture ~medicine_icons
+    ~ball_icons ~options ()
   |> catch_result ~log
 
 let run_battle_catch ~log ~picture ~options () =
-  match medicine_icons () with
+  match icon_templates () with
   | Error e ->
       Error
-        (Engine_run.Failure.cause ~repeats:false "medicine_icons_missing"
-           ("bdsp.battle_catch: medicine icons: " ^ e))
+        (Engine_run.Failure.cause ~repeats:false "icons_missing"
+           ("bdsp.battle_catch: icons: " ^ e))
   | Ok icons -> catch ~log ~picture ~options icons
 
 let run_action ~log ~picture ~options = function

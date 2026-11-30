@@ -10,7 +10,8 @@
   test_battle_catch_replay
   test_battle_catch_medicine
   fake_battle
-  fake_bag)
+  fake_bag
+  fake_carousel)
  (deps testing8_swiper_fainted.wire.jsonl testing9_first_menu.wire.jsonl)
  (action
   (setenv
@@ -25,6 +26,7 @@
   gamepilot.replay
   gamepilot.run_options
   gamepilot.pokemon_catch
+  gamepilot.bdsp_readers
   gamepilot.bdsp_actions
   gamepilot.bdsp_battle_catch))
 

@@ -45,7 +45,8 @@ let battle bag turns =
 let run state pairs =
   play state
     (Bdsp_battle_catch.Battle_catch.run ~picture
-       ~medicine_icons:Fake_bag.icon_pngs ~options:(options pairs))
+       ~medicine_icons:Fake_bag.icon_pngs ~ball_icons:Fake_carousel.icon_pngs
+       ~options:(options pairs))
 
 (* Console A's pocket with [restores] Full Restores. *)
 let pocket restores =

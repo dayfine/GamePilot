@@ -37,6 +37,12 @@
  (copy fixtures/moves.probes.jsonl moves.probes.jsonl))
 
 (rule
+ (copy fixtures/balls.probes.jsonl balls.probes.jsonl))
+
+(rule
+ (copy fixtures/balls.shifted.probes.jsonl balls.shifted.probes.jsonl))
+
+(rule
  (copy fixtures/moves.shifted.probes.jsonl moves.shifted.probes.jsonl))
 
 (rule
@@ -57,6 +63,7 @@
   test_catch_captures
   test_receive_captures
   test_medicine_list
+  test_ball_carousel
   test_move_list_captures
   test_battle_cursor_wire_log
   test_eye_template_cut)
@@ -74,7 +81,10 @@
   medicine.shifted.probes.jsonl
   moves.probes.jsonl
   moves.shifted.probes.jsonl
+  balls.probes.jsonl
+  balls.shifted.probes.jsonl
   (glob_files %{project_root}/games/pokemon/bdsp/assets/medicine-icon-*.png)
+  (glob_files %{project_root}/games/pokemon/bdsp/assets/ball-icon-*.png)
   latios_cloud_sky.wire.jsonl
   (source_tree eye_frames))
  (libraries

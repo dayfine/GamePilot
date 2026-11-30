@@ -8,6 +8,7 @@
 val run_outcome :
   picture:Wire.box ->
   medicine_icons:(string * string) list ->
+  ball_icons:(string * string) list ->
   ?options:Run_options.t ->
   unit ->
   (Pokemon_catch.Catch_runner.outcome * string, string) result
@@ -19,6 +20,7 @@ val run_outcome :
 val run :
   picture:Wire.box ->
   medicine_icons:(string * string) list ->
+  ball_icons:(string * string) list ->
   ?options:Run_options.t ->
   unit ->
   bool * string
@@ -26,4 +28,6 @@ val run :
     and checked [options]. [medicine_icons] are the medicines' icon templates,
     each name with its PNG's bytes ({!Bdsp_readers.Medicine_list.icon_assets},
     read by the caller); a heal with a medicine missing there pauses the catch.
-    Returns [(caught, summary_line)]. *)
+    [ball_icons] are the balls' ({!Bdsp_readers.Ball_carousel.icon_assets}): a
+    throw of a ball missing there pauses the catch with nothing thrown. Returns
+    [(caught, summary_line)]. *)
