@@ -220,6 +220,12 @@ The series is now one entry with one page:
   stream is opened again when the run going changes, or when the hub closed it between runs, and
   the frame's stream with it (the daemon's `info`). The hub and the sidebar list the series as one
   row; a run's own page, when its run ends, goes on to its series' page.
+- **A finished series' page reads its records.** Once the series has ended no daemon is left to
+  send `log` and `plan` events, so a page opened then (or sent there when its last run's page
+  ended) read nothing and showed an empty log. It now reads each run's record through the hub
+  (`/runs/NAME/files/`: `watch_log.jsonl`, else `story.log`; `watch_plan.json` for the chips and
+  the Plan card; `run.json`'s `kept_frames`) in run order, and shows the kept frames (a shiny's)
+  under the chips. A page that followed the series live keeps the log it was sent.
 - **No stale probes.** The page kept its probe list until a `probes` event replaced it, and a new
   daemon sends none until its program's first probed frame, so after a switch to the next
   checkpoint's daemon (a page on the run's port) the last checkpoint's probes stayed. Each `info`
@@ -290,7 +296,8 @@ the result, where and why it failed, game, program, range, backend, mode, start 
 `failure.png`; the plan with each event's time; the full story log; the recorded frames with a
 scrubber; and the probe values over the run. Everything is read from the run folder through the
 hub (`record.json`, `probes.json`, `files/PATH`); the hub serves only the folder's notes, log,
-failure frame and recorded frames, never `wire.jsonl` as it is.
+failure frame, kept frames (`kept-*.png`, run.json's `kept_frames`: a shiny's, shown beside the
+failure frame) and recorded frames, never `wire.jsonl` as it is.
 
 - **What the daemon keeps.** The program's notes never reach the wire log, so the daemon keeps
   them in the run folder itself (`--run-folder`, which the runner now always passes;

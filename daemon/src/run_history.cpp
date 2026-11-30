@@ -598,6 +598,16 @@ bool servable_run_file(std::string_view path) {
       return true;
     }
   }
+  constexpr std::string_view kKept = "kept-";
+  constexpr std::string_view kPng = ".png";
+  if (path.starts_with(kKept) && path.ends_with(kPng) &&
+      path.size() > kKept.size() + kPng.size()) {
+    const std::string_view stem =
+        path.substr(kKept.size(), path.size() - kKept.size() - kPng.size());
+    return std::all_of(stem.begin(), stem.end(), [](char c) {
+      return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-';
+    });
+  }
   constexpr std::string_view kFrames = "frames/";
   constexpr std::string_view kJpeg = ".jpg";
   return path.starts_with(kFrames) && path.ends_with(kJpeg) &&

@@ -178,10 +178,82 @@ function renderSeries() {
     " → " + series.to + " · GamePilot Watch";
 }
 
+// --- A finished series' record ---------------------------------------------
+//
+// A series that ended has no daemon left to stream its log: a page opened
+// then (or sent here when its run's page ended) reads each run's record
+// through the hub instead (/runs/NAME/files/: watch_log.jsonl, else
+// story.log; watch_plan.json, so a checkpoint's chip shows its events and the
+// Plan panel the last one's; and run.json's kept_frames, the frames the run
+// kept for good, such as a shiny's), in run order. A page that followed the series live keeps the log
+// and plans it was sent and adds the kept frames.
+
+// The story lines of a run's watch_log.jsonl (one {line, unix_ms} a line),
+// else of its story.log.
+function recordLines(watchLog, storyLog) {
+  const lines = [];
+  for (const text of watchLog.split("\n")) {
+    try {
+      const line = text.trim() ? JSON.parse(text).line : null;
+      if (typeof line === "string") lines.push(line);
+    } catch (e) {}
+  }
+  return lines.length ? lines : storyLog.split("\n").filter((l) => l !== "");
+}
+
+async function readRunRecord(run) {
+  const files = runPath(run) + "files/";
+  const text = (name) => fetch(files + name, {cache: "no-store"})
+    .then((r) => (r.ok ? r.text() : "")).catch(() => "");
+  const [watchLog, storyLog, plan, record] = await Promise.all([
+    text("watch_log.jsonl"), text("story.log"),
+    getJson(files + "watch_plan.json").catch(() => null),
+    getJson(files + "run.json").catch(() => null)]);
+  const kept = record && Array.isArray(record.kept_frames) ? record.kept_frames : [];
+  return {run, lines: recordLines(watchLog, storyLog), plan, kept: kept.map((name) => files + name)};
+}
+
+function showKeptFrames(urls) {
+  const box = $("kept-frames");
+  box.replaceChildren(...urls.map((url) => {
+    const name = decodeURIComponent(url.slice(url.lastIndexOf("/") + 1));
+    const link = el("a");
+    link.href = url;
+    link.target = "_blank";
+    const img = el("img");
+    img.src = url;
+    img.alt = name;
+    img.loading = "lazy";
+    link.append(img, el("span", "", name));
+    return link;
+  }));
+  box.hidden = !urls.length;
+}
+
+async function showSeriesRecord(series) {
+  const sawLog = logEntries.length > 0;
+  const runs = series.checkpoints.flatMap((c) => c.runs.map((r) => r.run));
+  const records = await Promise.all(runs.map(readRunRecord));
+  for (const r of records) {
+    if (!sawLog && records.length > 1) addLog("[Watch] " + r.run + " (its record)");
+    if (!sawLog) r.lines.forEach(addLog);
+    if (r.plan && r.plan.checkpoint && !plans.has(r.plan.checkpoint)) plans.set(r.plan.checkpoint, r.plan);
+  }
+  if (!sawLog && !records.some((r) => r.lines.length)) addLog("[Watch] this series' runs left no log");
+  const lastWithPlan = records.filter((r) => r.plan && r.plan.checkpoint).pop();
+  if (!lastPlan && lastWithPlan) {
+    lastPlan = lastWithPlan.plan;
+    renderPlan();
+  }
+  showKeptFrames(records.flatMap((r) => r.kept));
+  renderChain();
+}
+
 // The series ended: say so, stop the frame and Stop.
 function showSeriesEnded(series) {
   if (endedShown) return;
   endedShown = true;
+  showSeriesRecord(series);
   const failed = series.checkpoints.find((c) => c.state === "failed");
   $("ended-text").textContent = "This series has ended: " +
     (series.result === "pass" ? "every checkpoint passed." : "stopped" + (failed ? " at " + failed.id : "") + ".");
