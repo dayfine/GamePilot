@@ -97,14 +97,25 @@ function renderManualState() {
   }
 }
 
+// A POST to the hub, never throwing: a hub that cannot be reached, or a reply
+// that is not JSON, comes back as a refusal with why, so the tap queue and
+// Leave go on.
 async function manualPost(path, body) {
-  const r = await fetch(path, {
-    method: 'POST',
-    headers: MANUAL_HEADERS,
-    body: body ? JSON.stringify(body) : '',
-  });
-  const j = await r.json();
-  return { ok: r.ok, status: r.status, json: j };
+  let r;
+  try {
+    r = await fetch(path, {
+      method: 'POST',
+      headers: MANUAL_HEADERS,
+      body: body ? JSON.stringify(body) : '',
+    });
+  } catch (e) {
+    return { ok: false, status: 0, json: { error: 'hub unreachable: ' + e.message } };
+  }
+  try {
+    return { ok: r.ok, status: r.status, json: await r.json() };
+  } catch (e) {
+    return { ok: false, status: r.status, json: { error: 'hub answered ' + r.status + ', not JSON' } };
+  }
 }
 
 function manualPath(id, action) {
@@ -177,10 +188,13 @@ async function sendTap(tap) {
 async function pumpTaps() {
   if (manual.sending) return;
   manual.sending = true;
-  while (manual.queue.length && manual.console) {
-    await sendTap(manual.queue.shift());
+  try {
+    while (manual.queue.length && manual.console) {
+      await sendTap(manual.queue.shift());
+    }
+  } finally {
+    manual.sending = false;
   }
-  manual.sending = false;
 }
 
 function typingIn(target) {
