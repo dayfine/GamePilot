@@ -11,6 +11,12 @@ type deposit =
       (** The first member, slot 1 first, whose party mark is not Mail: the one
           member the PC takes when the others hold Mail. *)
 
+(** What [pc_withdraw] takes from the box. *)
+type withdraw =
+  | First_found  (** The first Pokémon holding nothing. *)
+  | Species of string list
+      (** One of each of these species (not empty), in one PC session. *)
+
 type t =
   | Mart of Mart_plan.t
   | Use_item of { item : string; on : Action_args.member option }
@@ -24,7 +30,7 @@ type t =
   | Surf  (** Start surfing on the water tile the player faces. *)
   | Verify_mail_glitch of Action_args.member
   | Pc_deposit of deposit
-  | Pc_withdraw of string option
+  | Pc_withdraw of withdraw
       (** The first Pokémon in the box the PC opens on, of this species when
           given. *)
   | Pick_up_item of string
@@ -63,7 +69,8 @@ val decode :
       ({!Pc_deposit}).
     - [pc_withdraw]: optional ["species"]: the first Pokémon (of that species,
       when given) in the box the PC opens on moved into the party, facing a
-      Pokémon Center's PC ({!Pc_withdraw}).
+      Pokémon Center's PC ({!Pc_withdraw}); a list of species withdraws one of
+      each in the one PC session ({!Pc_withdraw.withdraw_all}).
     - [pick_up_item]: ["item"], the item the player faces (a hidden item, an
       item ball): a talk, as the plan's [talk] event, that names what it gains
       so a pre-flight counts it ({!Frlg_checkpoints.Plan_needs}).

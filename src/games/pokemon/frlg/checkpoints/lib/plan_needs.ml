@@ -114,9 +114,11 @@ let of_request stocks action acc : A.Action_requests.t -> acc = function
         (List.fold_left (use_member action) acc species)
         species
   | Pick_up_item item -> gain acc (item, 1)
-  | Pc_withdraw (Some species) -> { acc with brought = species :: acc.brought }
-  | Redeem_prize_mon _ | Spin_for_encounter _ | Pc_withdraw None | Read_caught _
-    ->
+  | Pc_withdraw (Species species) ->
+      { acc with brought = species @ acc.brought }
+  | Redeem_prize_mon _ | Spin_for_encounter _
+  | Pc_withdraw First_found
+  | Read_caught _ ->
       acc
 
 (* The capture's ball budget (after --options overrides): an explicit [balls]

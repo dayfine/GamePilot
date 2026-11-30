@@ -2,6 +2,7 @@ module J = Json_field
 
 type swap = By_species of string * int | Slots of int * int
 type deposit = Members of string list | Holding_no_mail
+type withdraw = First_found | Species of string list
 
 type t =
   | Mart of Mart_plan.t
@@ -16,7 +17,7 @@ type t =
   | Surf
   | Verify_mail_glitch of Action_args.member
   | Pc_deposit of deposit
-  | Pc_withdraw of string option
+  | Pc_withdraw of withdraw
   | Pick_up_item of string
   | Read_caught of { at_least : int option }
 
@@ -43,8 +44,14 @@ let pc_deposit ~where args =
       Pc_deposit (Members species)
 
 let pc_withdraw ~where args =
-  let+ species = J.string_opt ~where "species" args in
-  Pc_withdraw species
+  match J.find "species" args with
+  | None -> Ok (Pc_withdraw First_found)
+  | Some (`String s) -> Ok (Pc_withdraw (Species [ s ]))
+  | Some species -> (
+      let* species = J.strings (where ^ "species") species in
+      match species with
+      | [] -> J.error "%sspecies is empty: name one species or more." where
+      | species -> Ok (Pc_withdraw (Species species)))
 
 let use_item ~options ~where args =
   let* on =
@@ -183,8 +190,11 @@ let to_string = function
   | Verify_mail_glitch m -> "verify the mail glitch on " ^ member_text m
   | Pc_deposit (Members l) -> "deposit " ^ String.concat ", " l ^ " at the PC"
   | Pc_deposit Holding_no_mail -> "deposit the member holding no Mail at the PC"
-  | Pc_withdraw None -> "withdraw the first Pokemon in the box at the PC"
-  | Pc_withdraw (Some s) -> "withdraw the first " ^ s ^ " in the box at the PC"
+  | Pc_withdraw First_found -> "withdraw the first Pokemon in the box at the PC"
+  | Pc_withdraw (Species [ s ]) ->
+      "withdraw the first " ^ s ^ " in the box at the PC"
+  | Pc_withdraw (Species species) ->
+      "withdraw " ^ String.concat ", " species ^ " from the box at the PC"
   | Pick_up_item item -> "pick up " ^ item
   | Read_caught { at_least } ->
       "read the species caught"

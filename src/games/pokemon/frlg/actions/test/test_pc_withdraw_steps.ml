@@ -26,10 +26,14 @@ let presses_from start looks () =
       (start, []) looks
   in
   String.concat " " (List.rev out)
-  ^ Option.fold ~none:"" ~some:(fun s -> " | " ^ s) (P.withdrawn t)
+  ^
+  match P.withdrawn t with
+  | [] -> ""
+  | species -> " | " ^ String.concat ", " species
 
 let presses looks = presses_from P.start looks
 let presses_for species looks = presses_from (P.start_for_species species) looks
+let presses_all species looks = presses_from (P.start_for_all species) looks
 
 let to_box =
   [
@@ -159,6 +163,32 @@ let cases =
           (String.rindex r ':' + 2)
           (String.length r - String.rindex r ':' - 2))
       "no ekans holding nothing in the box the PC opened on";
+    case
+      "several species: one PC session, each taken where the walk finds it, \
+       then on from its slot"
+      (presses_all [ "eevee"; "ekans" ]
+         (to_box
+         @ [ occupied "psyduck" ]
+         @ take "ekans" @ [ empty_slot; empty_slot ] @ take "eevee" @ out))
+      "A wait A wait A wait wait RIGHT A A wait wait wait RIGHT RIGHT A A wait \
+       wait B B wait B B wait done | ekans, eevee";
+    case "a species twice: two of it"
+      (presses_all [ "oddish"; "oddish" ]
+         (to_box @ take "oddish" @ [ empty_slot ] @ take "oddish" @ out))
+      "A wait A wait A wait wait A A wait wait wait RIGHT A A wait wait B B \
+       wait B B wait done | oddish, oddish";
+    case "several species, the second not in the box: fail after the first"
+      (fun () ->
+        let r =
+          presses_all [ "ekans"; "eevee" ]
+            (to_box @ take "ekans"
+            @ List.init P.box_slots (fun _ -> occupied "psyduck"))
+            ()
+        in
+        String.sub r
+          (String.rindex r ':' + 2)
+          (String.length r - String.rindex r ':' - 2))
+      "no eevee holding nothing in the box the PC opened on | ekans";
     case "a message while opening: wait at the first look, B at the second"
       (presses [ look Overworld; look Text; look Text; look Text ])
       "A wait B wait";

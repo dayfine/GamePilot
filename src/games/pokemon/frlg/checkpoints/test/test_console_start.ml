@@ -815,6 +815,22 @@ let test_rng_party_room_and_needs () =
     (withdraw_room.joins = [ ("ekans", "withdraw") ]);
   check "pc_withdraw of a species requires no start member"
     (Result.get_ok (Plan_needs.needs stocks ~before:None withdraw_plan) = []);
+  let batch_plan =
+    decode "withdraw_two"
+      {|{"format": "gamepilot-checkpoint/1", "game": "frlg",
+         "checkpoint": {"id": "withdraw_two", "title": "Withdraw two",
+           "events": [
+             {"id": "w", "kind": "game_action", "action": "pc_withdraw",
+              "args": {"species": ["ekans", "eevee"]}},
+             {"id": "d", "kind": "game_action", "action": "pc_deposit",
+              "args": {"species": ["ekans", "eevee"]}}]},
+         "execution": {"menu": "full"}}|}
+  in
+  let batch_room = chain_need [ batch_plan ] in
+  check "pc_withdraw of two species needs 2 free slots"
+    (Party_room.free_needed batch_room = 2);
+  check "pc_withdraw of two species requires no start member"
+    (Result.get_ok (Plan_needs.needs stocks ~before:None batch_plan) = []);
   let static_plan =
     decode "static"
       {|{"format": "gamepilot-checkpoint/1", "game": "frlg",
