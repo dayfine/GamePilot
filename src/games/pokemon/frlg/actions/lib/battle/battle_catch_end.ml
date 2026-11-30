@@ -89,8 +89,10 @@ let on_black t ~now seen ~again =
 
 let rec look ~log t steps ~balls_thrown ~deadline seen polls =
   let now = steps.now () in
+  (* The next look [ms] after this one: a B press or an overworld check in
+     between counts toward it, as the fork's looks are 500 ms apart. *)
   let again ?(polls = polls) seen ms =
-    steps.wait ms;
+    steps.wait (max 0 (ms - int_of_float (steps.now () -. now)));
     look ~log t steps ~balls_thrown ~deadline seen polls
   in
   match steps.look () with

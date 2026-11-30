@@ -24,7 +24,9 @@
     question: B moves it on, as the fork's. *)
 
 type timing = {
-  poll_ms : int;  (** Between looks: 500 ms, the fork's. *)
+  poll_ms : int;
+      (** From one look to the next, a B press or an overworld check in between
+          included: 500 ms, the fork's. *)
   presses_per_check : int;
       (** Looks between overworld checks and B presses: 4, the fork's. *)
   black_timeout_ms : float;
