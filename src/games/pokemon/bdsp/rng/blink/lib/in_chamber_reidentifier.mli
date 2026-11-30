@@ -89,6 +89,17 @@ type anchor = {
 }
 (** Locked [1PK] RNG anchor returned by {!run}. *)
 
+val anchor_of :
+  base_state:Bdsp_rng.Xorshift128.state ->
+  origin:float ->
+  last_ev_s:float ->
+  gaps:Bdsp_rng.Blink_extraction.frame_gap list ->
+  Bdsp_rng.Mixed_reidentifier.result ->
+  anchor
+(** The anchor a unique {!Bdsp_rng.Mixed_reidentifier.result} locks: its last
+    blink at [last_ev_s] seconds after [origin] (daemon seconds), advances
+    counted from [base_state], with the window's capture [gaps]. *)
+
 val run : config -> (anchor, string) result
 (** Watches player blinks in the chamber until a unique [1PK] {!anchor} is
     locked, retrying suffixes and trimming poisoned prefixes on zero-candidate

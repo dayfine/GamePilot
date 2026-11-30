@@ -18,12 +18,9 @@ module XS = Bdsp_rng.Xorshift128
 module ICR = Bdsp_blink_rng.In_chamber_reidentifier
 module SRT = Bdsp_blink_rng.Static_rng_trigger
 module Refine = Bdsp_blink_rng.In_chamber_refinement
+open OUnit2
+open Matchers
 
-let fail msg =
-  prerr_endline ("FAIL: " ^ msg);
-  exit 1
-
-let check label ok = if not ok then fail label
 let full_pic : Wire.box = { x = 0.0; y = 0.0; w = 1.0; h = 1.0 }
 
 let player_target : Bdsp_readers.Eye_blink_reader.target =
@@ -79,17 +76,14 @@ let truth =
 (* The advance the chamber consumes next at daemon time [t_ms]. *)
 let true_advance_at t_ms =
   let t_s = (t_ms -. origin_t_ms) /. 1000.0 in
-  match List.find_opt (fun (e : STL.event) -> e.time_seconds >= t_s) truth with
-  | Some e -> start_advance + e.advance
-  | None -> fail "confirm past the synthetic chamber"
-
-let is_player_blink adv =
-  List.exists
+  List.find_map
     (fun (e : STL.event) ->
-      start_advance + e.advance = adv
-      && e.actor = STL.Npc 0
-      && Bdsp_rng.Blink_model.npc_blinks e.roll)
+      if e.time_seconds >= t_s then Some (start_advance + e.advance) else None)
     truth
+
+(* The chamber's event at advance [adv]. *)
+let true_event adv =
+  List.find_opt (fun (e : STL.event) -> start_advance + e.advance = adv) truth
 
 type watched = {
   locked : ICR.anchor;
@@ -110,43 +104,122 @@ let refine_after_lock logs locked watch =
       { locked; aim; outcome; ended_ms = Effects.now () })
     (SRT.plan tcfg locked)
 
+type run = {
+  watched : watched;
+  kept : Refine.refined;
+  logs : string list;
+  stats : Synthetic_1pk.script_stats;
+}
+
+(* The chamber played once: lock, then refine on the same subscription. *)
+let run =
+  lazy
+    (let frames, _, _ =
+       Synthetic_1pk.synthesize_1pk_frames ~base_state ~start_advance
+         ~true_period ~first_pk_s ~origin_t_ms
+     in
+     let logs = ref [] in
+     let result, stats =
+       Synthetic_1pk.run_with_frames ~frames ~injected_gaps:[]
+         ~start_t_ms:origin_t_ms (fun () ->
+           ICR.run_then reid_cfg (refine_after_lock logs))
+     in
+     let watched =
+       match result with Ok w -> w | Error e -> assert_failure e
+     in
+     let kept =
+       match watched.outcome.kept with
+       | Some r -> r
+       | None -> assert_failure "no refinement kept"
+     in
+     { watched; kept; logs = !logs; stats })
+
+let int = equal_to ~printer:string_of_int
+let defaults = Refine.default_settings
+
+let counts _ =
+  let { watched; _ } = Lazy.force run in
+  assert_that watched.outcome.evaluations (ge (module Int_ord) 1);
+  assert_that watched.outcome.matched (ge (module Int_ord) 1)
+
+let logs_each_kept _ =
+  let { logs; _ } = Lazy.force run in
+  assert_that logs (not_ is_empty);
+  assert_that logs (each (contains_substring "Refined 1PK anchor: adv="))
+
+let after_the_lock _ =
+  let { watched; kept; _ } = Lazy.force run in
+  assert_that kept.anchor.anchor_time_ms
+    (gt (module Float_ord) watched.locked.anchor_time_ms);
+  assert_that kept.anchor.advances_to_last_blink
+    (gt (module Int_ord) watched.locked.advances_to_last_blink)
+
+let on_the_latest_blinks _ =
+  let { kept; _ } = Lazy.force run in
+  assert_that kept.blinks
+    (is_between
+       (module Int_ord)
+       ~low:defaults.min_blinks ~high:defaults.window_blinks)
+
+let on_a_true_blink _ =
+  let { kept; _ } = Lazy.force run in
+  assert_that
+    (true_event kept.anchor.advances_to_last_blink)
+    (is_some_and (fun (e : STL.event) ->
+         assert_that e.actor (equal_to (STL.Npc 0));
+         assert_that (Bdsp_rng.Blink_model.npc_blinks e.roll) (equal_to true)))
+
+let keeps_the_target _ =
+  let { watched; kept; _ } = Lazy.force run in
+  assert_that kept.plan.hit.advances (int watched.aim.hit.advances)
+
+let on_the_continuous_model _ =
+  let { kept; _ } = Lazy.force run in
+  assert_that kept.plan.model
+    (equal_to ~printer:Bdsp_blink_rng.Static_trigger_model.to_string Continuous)
+
+let lands_on_the_target _ =
+  let { kept; _ } = Lazy.force run in
+  assert_that
+    (true_advance_at kept.plan.confirm_t_ms)
+    (is_some_and
+       (int (kept.plan.hit.advances - kyogre.advances_after_chamber_confirm)))
+
+(* The watch stops on the first frame 3 s or less before the kept open. *)
+let frame_slack_ms = 100.0
+
+let stops_before_the_open _ =
+  let { watched; kept; _ } = Lazy.force run in
+  let stop_ms = kept.plan.open_t_ms -. defaults.open_margin_ms in
+  assert_that watched.ended_ms
+    (all_of
+       [
+         ge (module Float_ord) stop_ms;
+         lt (module Float_ord) (stop_ms +. frame_slack_ms);
+       ])
+
+let presses_nothing _ =
+  let { stats; _ } = Lazy.force run in
+  assert_that stats.actions is_empty
+
+let renews_the_lease _ =
+  let { stats; _ } = Lazy.force run in
+  assert_that stats.renew_lease_calls (ge (module Int_ord) 2)
+
 let () =
-  let frames, _, _ =
-    Synthetic_1pk.synthesize_1pk_frames ~base_state ~start_advance ~true_period
-      ~first_pk_s ~origin_t_ms
-  in
-  let logs = ref [] in
-  let result, stats =
-    Synthetic_1pk.run_with_frames ~frames ~injected_gaps:[]
-      ~start_t_ms:origin_t_ms (fun () ->
-        ICR.run_then reid_cfg (refine_after_lock logs))
-  in
-  let w = match result with Ok w -> w | Error e -> fail e in
-  let r =
-    match w.outcome.kept with Some r -> r | None -> fail "no refinement kept"
-  in
-  check "refinements tried and matched"
-    (w.outcome.evaluations >= 1 && w.outcome.matched >= 1);
-  check "every refinement kept is logged"
-    (List.length !logs >= 1
-    && List.for_all
-         (String.starts_with ~prefix:"Refined 1PK anchor: adv=")
-         !logs);
-  check "refined after the lock, on the latest blinks"
-    (r.anchor.anchor_time_ms > w.locked.anchor_time_ms
-    && r.anchor.advances_to_last_blink > w.locked.advances_to_last_blink
-    && r.blinks <= Refine.default_settings.window_blinks
-    && r.blinks >= Refine.default_settings.min_blinks);
-  check "refined anchor is a true player blink"
-    (is_player_blink r.anchor.advances_to_last_blink);
-  check "refined plan keeps the target"
-    (r.plan.hit.advances = w.aim.hit.advances && r.plan.model = Continuous);
-  check "refined confirm lands on the target's chamber advance"
-    (true_advance_at r.plan.confirm_t_ms
-    = r.plan.hit.advances - kyogre.advances_after_chamber_confirm);
-  let stop_ms = r.plan.open_t_ms -. Refine.default_settings.open_margin_ms in
-  check "watch stops 3 s before the kept open"
-    (w.ended_ms >= stop_ms && w.ended_ms < stop_ms +. 100.0);
-  check "refinement presses nothing" (stats.actions = []);
-  check "refinement keeps renewing the lease" (stats.renew_lease_calls >= 2);
-  print_endline "OK"
+  run_test_tt_main
+    ("late 1PK refinement on a synthetic chamber"
+    >::: [
+           "tries and matches refinements" >:: counts;
+           "logs every refinement kept" >:: logs_each_kept;
+           "refines after the lock" >:: after_the_lock;
+           "re-identifies on the latest blinks" >:: on_the_latest_blinks;
+           "refined anchor is a true player blink" >:: on_a_true_blink;
+           "keeps the target" >:: keeps_the_target;
+           "plans on the continuous model" >:: on_the_continuous_model;
+           "confirm lands on the target's chamber advance"
+           >:: lands_on_the_target;
+           "stops 3 s before the kept open" >:: stops_before_the_open;
+           "presses nothing" >:: presses_nothing;
+           "keeps renewing the lease" >:: renews_the_lease;
+         ])

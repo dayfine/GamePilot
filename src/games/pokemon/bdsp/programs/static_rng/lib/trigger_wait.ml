@@ -127,9 +127,6 @@ let emit_waiting ~wall_now_ms ~(on_phase : phase_cb) ?reanchor_at_ms
   in
   on_phase ~phase:(waiting_phase p) ~target ~countdowns ()
 
-let reset_config (tcfg : Bdsp_blink_rng.Static_rng_trigger.config) =
-  { tcfg with trigger_model = Reset }
-
 (* The final re-anchor starts [reanchor_lead_ms] before the first plan's
    cry-dialog open: the longest seen on the console took 160 s (testing-13,
    2026-11-29), so it usually ends with time to spare. It watches until it
@@ -248,7 +245,11 @@ let far_reset_plan ~log ~error (tcfg : Bdsp_blink_rng.Static_rng_trigger.config)
   let far (p : Bdsp_blink_rng.Static_rng_trigger.plan) =
     p.hit.advances - anchor.advances_to_last_blink > cfg.reanchor_min_advances
   in
-  match Bdsp_blink_rng.Static_rng_trigger.plan (reset_config tcfg) anchor with
+  match
+    Bdsp_blink_rng.Static_rng_trigger.plan
+      (Final_press_plan.reset_config tcfg)
+      anchor
+  with
   | Ok p when far p ->
       log_reset_fallback ~log ~error p;
       Ok p

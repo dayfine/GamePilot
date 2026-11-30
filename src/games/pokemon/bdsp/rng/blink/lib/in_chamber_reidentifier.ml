@@ -77,9 +77,9 @@ let make_watch (config : config) =
     best_anchor = None;
   }
 
-let anchor_of (config : config) ~origin ~last_ev_s ~gaps (res : MR.result) =
+let anchor_of ~base_state ~origin ~last_ev_s ~gaps (res : MR.result) =
   {
-    base_state = config.base_state;
+    base_state;
     anchor_time_ms = (origin +. last_ev_s) *. ms_per_s;
     advances_to_first_blink = res.advances_to_first_blink;
     advances_to_last_blink = res.advances_to_last_blink;
@@ -139,8 +139,11 @@ let fallback_or_error watch ~gaps attempt =
   | Some anchor -> `Done (Ok anchor)
   | None -> reid_failure_error ~gaps attempt
 
-let handle_match config watch ~origin ~last_ev_s ~gaps ~count result =
-  let candidate = anchor_of config ~origin ~last_ev_s ~gaps result in
+let handle_match (config : config) watch ~origin ~last_ev_s ~gaps ~count result
+    =
+  let candidate =
+    anchor_of ~base_state:config.base_state ~origin ~last_ev_s ~gaps result
+  in
   remember_best_anchor watch candidate;
   if phase_within_limit config candidate then `Done (Ok candidate)
   else if count >= config.bounds.max_blinks then

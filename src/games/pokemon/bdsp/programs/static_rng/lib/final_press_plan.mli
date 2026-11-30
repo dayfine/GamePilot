@@ -20,6 +20,12 @@ type t = {
 (** The final press: what {!Bdsp_blink_rng.Static_rng_trigger.run} re-plans
     from. *)
 
+val reset_config :
+  Bdsp_blink_rng.Static_rng_trigger.config ->
+  Bdsp_blink_rng.Static_rng_trigger.config
+(** The config on the reset model: what a fallback from the continuous model
+    plans on. *)
+
 val refines : Bdsp_blink_rng.Static_rng_trigger.config -> bool
 (** Whether {!choose} refines: on [trigger_model=continuous], for a target with
     a Pokémon model ([Timeline_single_confirm]). *)

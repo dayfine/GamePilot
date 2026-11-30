@@ -9,6 +9,8 @@
   test_in_chamber_refinement
   synthetic_1pk)
  (libraries
+  ounit2
+  matchers
   gamepilot.wire
   gamepilot.effects
   gamepilot.bdsp_readers

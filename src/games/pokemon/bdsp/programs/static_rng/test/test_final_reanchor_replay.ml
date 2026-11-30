@@ -234,16 +234,16 @@ type console_final =
           beyond the timeline start, so no model reaches the target. The reset
           model's next target from it, as the console planned, or its error. *)
 
-(* What the recorded final re-anchor, stopped at Trigger_wait's deadline, does
-   for the attempt. *)
-
-(** It locks no anchor by the deadline: the console's re-anchor, started 120 s
-    before the open, needed longer. Started 240 s before, as now, it ends before
-    the deadline; the slice cannot show which anchor. *)
+(* What the recorded final re-anchor, stopped at Trigger_wait's deadline and
+   followed by the late refinement, does for the attempt. *)
 type with_fix =
   | Rescued of { kept : logged_anchor; refinement : string }
-      (** It keeps this anchor, and the reset model triggers the target. *)
+      (** It keeps this anchor, the refinement (its summary line) keeps no
+          continuous plan, and the reset model triggers the target. *)
   | Needs_the_earlier_start
+      (** It locks no anchor by the deadline: the console's re-anchor, started
+          120 s before the open, needed longer. Started 240 s before, as now, it
+          ends before the deadline; the slice cannot show which anchor. *)
   | Continuous_from_final of string
       (** The re-anchor locks the console's anchor, the slice has no blink after
           it, and the press is the continuous plan from that anchor, as on the

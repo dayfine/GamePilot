@@ -34,19 +34,6 @@ let settled settings ~now_ms (b : W.blinks) =
   let cutoff = (now_ms /. ms_per_s) -. b.origin -. settings.settle_seconds in
   List.filter (fun (e : BE.blink_event) -> e.seconds <= cutoff) b.events
 
-let anchor_of (base : ICR.anchor) (b : W.blinks) ~last_ev_s (r : MR.result) :
-    ICR.anchor =
-  {
-    base_state = base.base_state;
-    anchor_time_ms = (b.origin +. last_ev_s) *. ms_per_s;
-    advances_to_first_blink = r.advances_to_first_blink;
-    advances_to_last_blink = r.advances_to_last_blink;
-    next_pokemon_blink_min_seconds = r.next_pokemon_blink_min_seconds;
-    next_pokemon_blink_max_seconds = r.next_pokemon_blink_max_seconds;
-    fitted_tick_seconds = r.fitted_tick_seconds;
-    gaps = b.gaps;
-  }
-
 let reidentify settings ~(base : ICR.anchor) ~target (b : W.blinks) window =
   match
     Win.evaluate ~base_state:base.base_state
@@ -55,7 +42,9 @@ let reidentify settings ~(base : ICR.anchor) ~target (b : W.blinks) window =
       ~order_swap_tolerance:MR.default_order_swap_tolerance ~gaps:b.gaps window
   with
   | Win.Matched { result; last_ev_s } ->
-      Some (anchor_of base b ~last_ev_s result)
+      Some
+        (ICR.anchor_of ~base_state:base.base_state ~origin:b.origin ~last_ev_s
+           ~gaps:b.gaps result)
   | Win.Ambiguous _ | Win.No_match _ -> None
 
 (* The plan is searched at the target alone: from a later anchor the target
@@ -104,15 +93,22 @@ let with_plan settings tcfg ~target ~now_ms window anchor =
     (fun plan -> { anchor; plan; blinks = List.length window })
     (continuous_plan settings tcfg ~target ~now_ms anchor)
 
+(* One refinement on [window]: the unique re-identification, if any, and the
+   refinement kept from it, if its plan qualifies. *)
+type attempt = { unique : ICR.anchor option; kept_now : refined option }
+
 let refine_with settings tcfg ~base ~target ~now_ms b window =
-  Option.bind
-    (reidentify settings ~base ~target b window)
-    (with_plan settings tcfg ~target ~now_ms window)
+  let unique = reidentify settings ~base ~target b window in
+  {
+    unique;
+    kept_now =
+      Option.bind unique (with_plan settings tcfg ~target ~now_ms window);
+  }
 
 let refine_once settings tcfg ~base ~target ~now_ms b =
   let window = window_of settings ~now_ms b in
   if fresh settings ~base b window then
-    refine_with settings tcfg ~base ~target ~now_ms b window
+    (refine_with settings tcfg ~base ~target ~now_ms b window).kept_now
   else None
 
 let log_kept ~log ~now_ms (r : refined) =
@@ -151,18 +147,15 @@ let stop_ms ctx st =
   open_ms -. ctx.settings.open_margin_ms
 
 let evaluate ctx (o : outcome) ~now_ms b window =
-  let anchor =
-    reidentify ctx.settings ~base:ctx.base ~target:ctx.target b window
+  let a =
+    refine_with ctx.settings ctx.tcfg ~base:ctx.base ~target:ctx.target ~now_ms
+      b window
   in
-  let refined =
-    Option.bind anchor
-      (with_plan ctx.settings ctx.tcfg ~target:ctx.target ~now_ms window)
-  in
-  Option.iter (log_kept ~log:ctx.log ~now_ms) refined;
+  Option.iter (log_kept ~log:ctx.log ~now_ms) a.kept_now;
   {
-    kept = (match refined with Some _ -> refined | None -> o.kept);
+    kept = (match a.kept_now with Some _ -> a.kept_now | None -> o.kept);
     evaluations = o.evaluations + 1;
-    matched = o.matched + Bool.to_int (Option.is_some anchor);
+    matched = o.matched + Bool.to_int (Option.is_some a.unique);
   }
 
 let check ctx st =
