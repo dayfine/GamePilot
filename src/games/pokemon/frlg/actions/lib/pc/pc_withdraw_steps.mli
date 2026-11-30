@@ -36,14 +36,14 @@
     holds no Mail (the PC takes none that does), and once withdrawn its mail
     index is 0xFF (pokefirered [BoxMonToMon], src/pokemon.c, sets
     [MON_DATA_MAIL] to [MAIL_NONE]). One holding an item (PKMN DATA prints its
-    name) is passed: Retro Mail given to it would ask to switch items. A slot
-    whose panel shows something but no species (an egg) is passed, and so is one
-    whose item line did not read. A Pokémon's menu gets three looks to read its
-    cursor and first row (its first frame did not read on mGBA). Fails when no
-    box Pokémon holding nothing (of a species still to be taken) is found in the
-    three boxes, after any already withdrawn, when a message comes after
-    WITHDRAW ("Your party's full!"), or as {!Pc_deposit_steps} on a screen that
-    does not settle. *)
+    name) is passed: Retro Mail given to it would ask to switch items; a pick
+    holding {!Anything} takes it too. A slot whose panel shows something but no
+    species (an egg) is passed, and so is one whose item line did not read. A
+    Pokémon's menu gets three looks to read its cursor and first row (its first
+    frame did not read on mGBA). Fails when no box Pokémon holding nothing (of a
+    species still to be taken) is found in the three boxes, after any already
+    withdrawn, when a message comes after WITHDRAW ("Your party's full!"), or as
+    {!Pc_deposit_steps} on a screen that does not settle. *)
 
 type look = {
   view : Frlg_readers.Pc_screen.view;
@@ -60,16 +60,29 @@ type look = {
 (** One look at the PC's screen: the view, the cursor row's label, and on a box
     screen PKMN DATA's species and whether it is blank. *)
 
-type pick = { species : string option  (** A slug; [None]: any species. *) }
+(** Whether a box Pokémon holding an item may be taken. *)
+type holding =
+  | Nothing
+      (** Only one whose held-item line is blank: Retro Mail given to it later
+          would otherwise ask to switch items. *)
+  | Anything
+      (** One holding an item too, once the item line reads: for a Pokémon
+          withdrawn only to evolve (a wild Shellder can hold a Pearl). *)
+
+type pick = {
+  species : string option;  (** A slug; [None]: any species. *)
+  holding : holding;
+}
 (** What a box Pokémon must be to be taken, as PKMN DATA shows it: a selector,
     so a pick can name more of a Pokémon (shiny, a move) once the box screen
-    reads it. Any pick takes only one holding nothing. *)
+    reads it. *)
 
 val any : pick
-(** Any species. *)
+(** Any species, holding nothing. *)
 
-val of_species : string -> pick
-(** This species (a slug, any case). *)
+val of_species : ?holding:holding -> string -> pick
+(** This species (a slug, any case), holding nothing unless [holding] says
+    otherwise. *)
 
 val named : pick list -> string list
 (** The species these picks name, in order; a pick of any species names none. *)

@@ -78,16 +78,23 @@ let pc_deposit ~where args =
       let+ species = J.strings (where ^ "species") species in
       Pc_deposit (Members species)
 
+let withdraw_holding ~where args : (Pc_withdraw_steps.holding, _) result =
+  match J.find "holding" args with
+  | None | Some (`String "nothing") -> Ok Nothing
+  | Some (`String "anything") -> Ok Anything
+  | Some _ -> J.error "%sholding is \"nothing\" or \"anything\"." where
+
 let pc_withdraw ~where args =
+  let* holding = withdraw_holding ~where args in
+  let of_species = Pc_withdraw_steps.of_species ~holding in
   match J.find "species" args with
-  | None -> Ok (Pc_withdraw [ Pc_withdraw_steps.any ])
-  | Some (`String s) -> Ok (Pc_withdraw [ Pc_withdraw_steps.of_species s ])
+  | None -> Ok (Pc_withdraw [ { Pc_withdraw_steps.any with holding } ])
+  | Some (`String s) -> Ok (Pc_withdraw [ of_species s ])
   | Some species -> (
       let* species = J.strings (where ^ "species") species in
       match species with
       | [] -> J.error "%sspecies is empty: name one species or more." where
-      | species ->
-          Ok (Pc_withdraw (List.map Pc_withdraw_steps.of_species species)))
+      | species -> Ok (Pc_withdraw (List.map of_species species)))
 
 let use_item ~options ~where args =
   let* on =
@@ -215,6 +222,7 @@ let mart_text (p : Mart_plan.t) =
 
 let pick_text (p : Pc_withdraw_steps.pick) =
   Option.value p.species ~default:"any Pokemon"
+  ^ match p.holding with Nothing -> "" | Anything -> " (an item or none)"
 
 let deposit_species = function
   | Members species -> species
@@ -257,9 +265,9 @@ let to_string = function
   | Pc_deposit Holding_no_mail -> "deposit the member holding no Mail at the PC"
   | Pc_deposit (Identified l) ->
       "deposit " ^ String.concat ", " (List.map identity_text l) ^ " at the PC"
-  | Pc_withdraw [ { species = None } ] ->
+  | Pc_withdraw [ { species = None; holding = Nothing } ] ->
       "withdraw the first Pokemon in the box at the PC"
-  | Pc_withdraw [ { species = Some s } ] ->
+  | Pc_withdraw [ { species = Some s; holding = Nothing } ] ->
       "withdraw the first " ^ s ^ " in the box at the PC"
   | Pc_withdraw picks ->
       "withdraw "

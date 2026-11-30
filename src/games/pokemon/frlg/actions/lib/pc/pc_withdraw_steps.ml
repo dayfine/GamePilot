@@ -9,10 +9,14 @@ type look = {
   holds_item : bool option;
 }
 
-type pick = { species : string option }
+type holding = Nothing | Anything
+type pick = { species : string option; holding : holding }
 
-let any = { species = None }
-let of_species s = { species = Some (String.lowercase_ascii s) }
+let any = { species = None; holding = Nothing }
+
+let of_species ?(holding = Nothing) s =
+  { species = Some (String.lowercase_ascii s); holding }
+
 let named picks = List.filter_map (fun p -> p.species) picks
 
 (* The Pokémon being taken: its species, the pick it is taken for, its slot
@@ -114,12 +118,14 @@ let move_from k : D.press =
   else if k / columns mod 2 = 0 then Right
   else Left
 
-(* The Pokémon PKMN DATA shows is what this pick asks for. *)
-let takes species (p : pick) =
-  match p.species with None -> true | Some w -> w = species
+(* The Pokémon PKMN DATA shows, holding an item or not, is what this pick
+   asks for. *)
+let takes species ~holds (p : pick) =
+  (match p.species with None -> true | Some w -> w = species)
+  && match p.holding with Nothing -> not holds | Anything -> true
 
 (* The first of what is still to be taken that this Pokémon is. *)
-let wanted t species = List.find_opt (takes species) t.remaining
+let wanted t species ~holds = List.find_opt (takes species ~holds) t.remaining
 
 (* [pick] taken: [species] withdrawn for it. *)
 let take t pick species =
@@ -180,10 +186,14 @@ let turning t ~slot =
   go t (Browsing { box = 2; slot; blank_looks = 0 }) Box_right
 
 let browsing t ~box ~slot ~blank_looks (l : look) : t * D.press =
-  let pick species = Option.map (fun p -> (species, p)) (wanted t species) in
+  let pick species =
+    match l.holds_item with
+    | None -> None
+    | Some holds -> Option.map (fun p -> (species, p)) (wanted t species ~holds)
+  in
   match (Option.bind l.species pick, l.species, l.holds_item) with
   | _ when not (on_box_screen l) -> (t, Wait)
-  | Some (species, pick), _, Some false ->
+  | Some (species, pick), _, Some _ ->
       go t
         (Choosing { taking = { species; pick; box; slot }; menu_looks = 0 })
         A
