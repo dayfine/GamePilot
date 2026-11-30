@@ -95,6 +95,8 @@ let route ?manual ?(caller = Manual_access.nobody) st meth path body =
       serve_asset "text/css; charset=utf-8" Ui_page.style_css
   | "GET", "/app.js" ->
       serve_asset "application/javascript; charset=utf-8" Ui_page.app_js
+  | "GET", "/manual.js" ->
+      serve_asset "application/javascript; charset=utf-8" Ui_page.manual_js
   | "GET", "/api/programs" -> json_resp http_ok (Ui_api.programs_json ())
   | "GET", "/api/devices" -> json_resp http_ok (Ui_api.devices_json ())
   | "GET", "/api/consoles" -> handle_get_consoles st

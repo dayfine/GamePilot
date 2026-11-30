@@ -67,9 +67,14 @@ Reset to the pedestal save after recording the stats if you want another calibra
 
 `--options trigger_model=continuous` aims the final confirm on the chamber timeline that keeps
 running from the 1PK anchor through the cry dialog, instead of a timeline restarted when the
-dialog opens (`reset`, the default). It only fires when both ends of the Pokémon blink-phase
-window agree on the advance at the confirm, so more anchors end with "no target advance" and a
-soft reset.
+dialog opens (`reset`, the default). It needs both ends of the Pokémon blink-phase window to
+agree on the advance at the confirm.
+
+When they don't and the target is far enough for the final 1PK re-anchor, the run waits on the
+reset model's plan; if the final anchor still has no continuous confirm, it triggers on the reset
+model, as `trigger_model=reset` would. The `Triggering adv=N on the <model> model.` line says
+which one fired. A near target with no continuous confirm still ends with "no target advance"
+and a soft reset.
 
 Every attempt logs a `Confirm models` line with the advance at the confirm under
 both models; compare it with the battle that came up to tell which model holds. `delay_ms` does

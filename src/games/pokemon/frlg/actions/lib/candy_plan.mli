@@ -47,3 +47,10 @@ val describe_use : use -> string
 (** One line: ["gastly, learn mean-look over lick, evolve"]. *)
 
 val describe_goal : goal -> string
+
+val keeping_slot :
+  use -> Room_policy.member list -> (int, Pokemon_engine.Failure.cause) result
+(** The slot of the member a use names (its species, or its slot) whose summary
+    reads every move its policy keeps, from the party's summaries read just
+    before: of two members of one species, the one that knows Spore. Fails as
+    [no_member_keeping] when none does, before any candy. *)

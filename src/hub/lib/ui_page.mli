@@ -10,3 +10,6 @@ val style_css : unit -> (string, string) result
 
 val app_js : unit -> (string, string) result
 (** Contents of [src/hub/web/app.js]. *)
+
+val manual_js : unit -> (string, string) result
+(** Contents of [src/hub/web/manual.js]: the Drive by Hand panel. *)

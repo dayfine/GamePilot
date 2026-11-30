@@ -160,3 +160,26 @@ let describe_goal g =
     (match g.moves with
     | [] -> ""
     | moves -> ", knowing " ^ String.concat ", " moves)
+
+let names (use : use) (m : Room_policy.member) =
+  match use.member with
+  | Action_args.Species s -> m.species = s
+  | Slot n -> m.slot = n
+
+let knows_kept keep (m : Room_policy.member) =
+  match m.moves with
+  | Some moves -> List.for_all (fun k -> List.mem k moves) keep
+  | None -> false
+
+let no_member_keeping (use : use) =
+  Pokemon_engine.Failure.cause ~repeats:true "no_member_keeping"
+    (Printf.sprintf "no %s knowing %s in the party as read"
+       (Action_args.member_to_string use.member)
+       (String.concat ", " use.policy.keep))
+
+let keeping_slot (use : use) members =
+  let keeping m = names use m && knows_kept use.policy.keep m in
+  Option.to_result ~none:(no_member_keeping use)
+    (Option.map
+       (fun (m : Room_policy.member) -> m.slot)
+       (List.find_opt keeping members))
