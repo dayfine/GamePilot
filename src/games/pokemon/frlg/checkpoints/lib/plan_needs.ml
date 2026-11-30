@@ -100,6 +100,7 @@ let of_request stocks action acc : A.Action_requests.t -> acc = function
   | Give_bag_item { item; to_ } ->
       use_item action (use_action_member action acc to_) item
   | Party_swap (By_species (s, _)) -> use_member action acc s
+  | Mart_sell s -> use_item action acc s.item
   | Party_swap (Slots _) | Read_caught _ -> acc
   | Buy_coins coins ->
       { acc with money = (coins * yen_per_coin, action) :: acc.money }
