@@ -228,8 +228,12 @@ let apply_timing_delta ~boot_delta_ms ~ingame_delta t =
   { t with boot_offset_ms; ingame_offset }
 
 let apply_calibration (e : R.Switch_rng_calibration.entry) t =
+  let module C = R.Switch_rng_calibration in
+  let sequence =
+    C.wild_press_sequence ~super_rod:(t.encounter_method = Super_rod)
+  in
   apply_timing_delta ~boot_delta_ms:e.boot_offset_ms
-    ~ingame_delta:(R.Switch_rng_calibration.ingame_offset e Wild)
+    ~ingame_delta:(C.ingame_offset e sequence)
     { t with seed_shift = (t.seed_shift + e.seed_shift) land seed_mask }
 
 let decode ?(options = Run_options.none) ?(fallback = no_trainer_ids)
@@ -267,16 +271,6 @@ let calibrated_model ~boot_offset_ms ~ingame_offset
       csf_offset = csf;
       ingame_offset = ingame_offset - csf;
     } )
-
-let calibrations_of_offsets ~boot_offset_ms ~ingame_offset
-    (m : R.Rng_timings.frame_model) =
-  let seed_offset =
-    if boot_offset_ms = 0 then 0
-    else
-      int_of_float
-        (Float.round (float_of_int boot_offset_ms /. m.frame_duration_ms))
-  in
-  { R.Rng_timings.no_calibrations with seed_offset; ingame_offset }
 
 let target ?(exclude_targets = []) t =
   let* delays, seeds = seed_column_of ~seeds:t.seeds ~seed_shift:t.seed_shift in

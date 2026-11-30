@@ -201,14 +201,6 @@ val calibrated_model :
     {!Frlg_rng.Rng_timings.calibrations} with [ingame_offset] (splitting odd
     Switch parity into [csf_offset]). *)
 
-val calibrations_of_offsets :
-  boot_offset_ms:int ->
-  ingame_offset:int ->
-  Frlg_rng.Rng_timings.frame_model ->
-  Frlg_rng.Rng_timings.calibrations
-(** Builds {!Frlg_rng.Rng_timings.calibrations} from boot and in-game offsets.
-*)
-
 val default_catch_config : Battle_catch_steps.config
 (** Default {!Battle_catch_steps.config} (active slot 1, bag rows 0, 30 s
     timeout). *)
@@ -246,8 +238,9 @@ val load_trainer_ids : unit -> (trainer_ids, string) result
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> t -> t
 (** Applies a persisted per-console Switch calibration entry to [t], combining
-    [boot_offset_ms], [seed_shift] (wrapping 16-bit), and the entry's
-    {!Frlg_rng.Switch_rng_calibration.Wild} in-game offset (0 when the console
+    [boot_offset_ms], [seed_shift] (wrapping 16-bit), and the entry's in-game
+    offset for its method's press sequence
+    ({!Frlg_rng.Switch_rng_calibration.wild_press_sequence}; 0 when the console
     has learned none). *)
 
 val apply_timing_delta : boot_delta_ms:int -> ingame_delta:int -> t -> t
