@@ -171,17 +171,18 @@ let battle_rng_and_save_actions t =
 
 (* [on_map:<map>] from the reckoned position (Skip_conditions.on_map); any
    other flag is the config's game read. *)
+let where_now here map =
+  match here with
+  | Some m when m = map -> "on it"
+  | Some m -> "on " ^ m
+  | None -> "position unknown"
+
 let flag_holds t flag =
   match Skip_conditions.on_map_arg flag with
   | None -> t.config.flags flag
   | Some map ->
       let here = map_now t in
-      t.config.log
-        (Printf.sprintf "[Skip] %s: %s." flag
-           (match here with
-           | Some m when m = map -> "on it"
-           | Some m -> "on " ^ m
-           | None -> "position unknown"));
+      t.config.log (Printf.sprintf "[Skip] %s: %s." flag (where_now here map));
       here = Some map
 
 let game t : Pokemon_engine.Game.t =

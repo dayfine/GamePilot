@@ -15,17 +15,20 @@ let on_map_arg condition =
          (String.length condition - String.length prefix))
   else None
 
+let unknown_map known m =
+  if List.mem m known then Ok ()
+  else Error (Printf.sprintf "skip_if on_map:%s: %s is no Fly destination" m m)
+
 let check_on_map ~fly_maps conditions =
   match List.filter_map on_map_arg conditions with
   | [] -> Ok ()
   | named ->
-      Result.bind (fly_maps ()) (fun known ->
-          match List.find_opt (fun m -> not (List.mem m known)) named with
-          | None -> Ok ()
-          | Some m ->
-              Error
-                (Printf.sprintf "skip_if on_map:%s: %s is no Fly destination" m
-                   m))
+      let check known =
+        List.fold_left
+          (fun ok m -> Result.bind ok (fun () -> unknown_map known m))
+          (Ok ()) named
+      in
+      Result.bind (fly_maps ()) check
 
 type pokedex = { species : string; seen : bool }
 
