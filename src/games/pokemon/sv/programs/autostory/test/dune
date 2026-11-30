@@ -1,0 +1,10 @@
+(test
+ (name test_opening_movie)
+ (deps ../plans/000-opening-movie.plan.json bedroom.probes.jsonl)
+ (libraries
+  ounit2
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_autostory
+  gamepilot.sv_actions
+  gamepilot.sv_engine))
