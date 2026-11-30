@@ -66,6 +66,13 @@ struct RecordOptions {
 constexpr std::string_view kRecordTick = "tick";
 constexpr std::string_view kRecordStep = "step";
 constexpr std::string_view kRecordFailure = "failure";
+constexpr std::string_view kRecordKept = "kept";
+
+// The mark of the frame a driving client saved to `path` (backend.save_frame):
+// kRecordKept for a frame its run keeps for good (kept-*.png,
+// Effects.keep_run_frame: a shiny), else kRecordFailure (failure.png; a step's
+// proof frames are marked so too).
+std::string_view saved_frame_mark(std::string_view path);
 
 // One line of frames/index.jsonl.
 struct RecordedFrame {

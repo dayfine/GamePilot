@@ -55,3 +55,40 @@ let () =
     saved_frames ~refuse:true (fun () -> Effects.with_run_folder "run" keep)
     = []);
   print_endline "effects: run frames ok"
+
+(* keep_run_frame: kept-<stem>-<n>.png in the run folder, counted per stem
+   from 1 in each run; none without a folder or when the daemon refuses. *)
+let () =
+  let keep () =
+    List.map Effects.keep_run_frame
+      [ "shiny-Mr. Mime-encounter"; "shiny-mr--mime-encounter"; "shiny-x" ]
+  in
+  let paths = ref [] in
+  let saved =
+    saved_frames (fun () ->
+        Effects.with_run_folder "run" (fun () -> paths := keep ()))
+  in
+  let kept n = Filename.concat "run" n in
+  let names =
+    [
+      kept "kept-shiny-mr--mime-encounter-1.png";
+      kept "kept-shiny-mr--mime-encounter-2.png";
+      kept "kept-shiny-x-1.png";
+    ]
+  in
+  assert (saved = names);
+  assert (!paths = List.map Option.some names);
+  (* A new run counts again. *)
+  assert (
+    saved_frames (fun () ->
+        Effects.with_run_folder "run2" (fun () ->
+            ignore (Effects.keep_run_frame "shiny-x" : string option)))
+    = [ Filename.concat "run2" "kept-shiny-x-1.png" ]);
+  assert (saved_frames (fun () -> paths := keep ()) = []);
+  assert (!paths = [ None; None; None ]);
+  assert (
+    saved_frames ~refuse:true (fun () ->
+        Effects.with_run_folder "run" (fun () -> paths := keep ()))
+    = []);
+  assert (!paths = [ None; None; None ]);
+  print_endline "effects: kept frames ok"
