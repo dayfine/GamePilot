@@ -22,6 +22,9 @@ issue tracks the work, the page holds the plan. Slices S2-S4 are the ones in
 | F. SV Snacksworth legendaries | [sv-snacksworth-legendaries.md](sv-snacksworth-legendaries.md) | [#21](https://github.com/dayfine/GamePilot/issues/21) | S3 | yes (research: [plan](sv-snacksworth/plan.md), [routes](sv-snacksworth/routes.md)) |
 | G. PLZA story port | [plza-autostory-port.md](plza-autostory-port.md) | [#22](https://github.com/dayfine/GamePilot/issues/22) | new | yes (C++ code) |
 
+The [SV AutoStory port plan](sv-autostory-port.md) covers the base game, both DLC stories and
+Perrin’s Paradox catches. Its SV readers and actions also serve items E and F.
+
 Rules every item follows (from `docs/roadmap.md` and R21): ports are transparent (same behaviour and
 timings as the C++, each module names its C++ source), mGBA first where the game runs there, the
 Switch in the end, and every live failure becomes a replay test before the fix.
