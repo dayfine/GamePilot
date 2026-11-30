@@ -26,6 +26,19 @@ Runs on: mGBA, the Switch (in its GBA app).
 
 ## Running it
 
+<!-- generated:options -->
+Give each as `--options KEY=VALUE`:
+
+| Key | Values | When not given | What it chooses |
+|---|---|---|---|
+| `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
+<!-- /generated -->
+
+Each Fly uses the member in party slot `fly_slot`, so give `--options fly_slot=N` (the slot of the
+member that knows Fly) with the commands below. Every Fly checks that the member's menu lists FLY and
+stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its first Fly
+(`fly_slot_unset`).
+
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
@@ -85,7 +98,7 @@ Phase 1 catching pair:
 
 1. **Slot 1 — Sleeper**: Spore Parasect.
 2. **Slot 2 — False Swiper**: False Swipe Scyther (from `10-shiny-scyther`).
-3. **Slot 3 — Fly user**.
+3. **Slot 3 — Fly user** (run with `--options fly_slot=3`).
 4. **Slot 4 — Surf user**.
 5. **Slot 5 — Sweet Scent user** (must be the last occupied party slot for `wild_rng`).
 6. **Slot 6 — Empty** (receives each caught shiny so the Summary shiny-star check runs on slot 6
