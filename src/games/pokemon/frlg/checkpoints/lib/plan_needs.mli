@@ -2,12 +2,11 @@
     pre-flight ({!Preflight}): each party member an action names unless an
     earlier event brings it, no Mail on a member of the save it deposits
     ([pc_deposit]), some member knowing Cut or Fly, the badge each field move
-    needs, the money its purchases cost (but those after a [mart_sell], which
-    its proceeds pay for: a chain read as one plan), the bag items it gives or
-    uses that no earlier purchase or pickup ([pick_up_item]) of its own brought
-    (a Rare Candy for [use_rare_candy] and [candy_level], the ball budget for
-    [capture], [wild_rng] and [static_rng]), what the checkpoint before it
-    promised, and the place. Each is a {!Need.t}. *)
+    needs, the money its purchases cost, the bag items it gives or uses that no
+    earlier purchase or pickup ([pick_up_item]) of its own brought (a Rare Candy
+    for [use_rare_candy] and [candy_level], the ball budget for [capture],
+    [wild_rng] and [static_rng]), what the checkpoint before it promised, and
+    the place. Each is a {!Need.t}. *)
 
 val needs :
   ?options:Run_options.t ->
