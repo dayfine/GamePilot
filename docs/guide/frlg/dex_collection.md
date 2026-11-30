@@ -43,7 +43,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - `20-game-corner-coins` buys 3,300 coins (¥66,000, skipped when the Coin Case already holds
   them) for the Clefairy (`21`) and Dratini (`22`) prizes.
 - `24-sell-rare-candies` pays for those coins: it sells Rare Candies (¥2,400 each) at the Celadon
-  Dept. Store's 4F clerk, up to 47 but keeping 37 to level a Dratini to Dragonite. Run it before
+  Dept. Store's 4F clerk, up to 47 but keeping 20 toward a Dratini's levels (the rest come from battles). Run it before
   `20` when the save is short of money.
 
 <!-- generated:needs -->
@@ -120,9 +120,9 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 21-switch-clefairy | From anywhere outdoors: shiny Clefairy prize at Celadon Game Corner, timed for the Switch, deposited |
 | 22-switch-dratini | From anywhere outdoors: shiny Dratini prize at Celadon Game Corner, timed for the Switch, deposited |
 | 23-switch-jigglypuff | From anywhere outdoors: shiny Jigglypuff in Route 3's east grass, timed for the Switch, deposited and healed |
-| 24-sell-rare-candies | From anywhere outdoors: Rare Candies sold at the Celadon Dept. Store for Game Corner coins, 37 kept |
+| 24-sell-rare-candies | From anywhere outdoors: Rare Candies sold at the Celadon Dept. Store for Game Corner coins, 20 kept |
 
-<!-- plans: 17eb99ffcc20 -->
+<!-- plans: ee12cd743b33 -->
 <!-- /generated -->
 
 

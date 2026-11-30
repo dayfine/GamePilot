@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "24-sell-rare-candies",
-    "title": "From anywhere outdoors: Rare Candies sold at the Celadon Dept. Store for Game Corner coins, 37 kept",
+    "title": "From anywhere outdoors: Rare Candies sold at the Celadon Dept. Store for Game Corner coins, 20 kept",
     "start": {"anywhere": "outdoors"},
     "events": [
       {
@@ -25,8 +25,8 @@
         "id": "sell",
         "kind": "game_action",
         "action": "mart_sell",
-        "args": {"item": "rare-candy", "quantity": 47, "keep": 37},
-        "why": "Rare Candy sells for ¥2,400; keep 37 to level a Dratini from 18 to Dragonite at 55."
+        "args": {"item": "rare-candy", "quantity": 47, "keep": 20},
+        "why": "Rare Candy sells for ¥2,400; keep 20 toward a Dratini's levels; the rest come from battles."
       },
       {
         "id": "outside",
