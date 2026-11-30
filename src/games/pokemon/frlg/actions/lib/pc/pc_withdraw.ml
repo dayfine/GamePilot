@@ -71,11 +71,3 @@ let session ~log start n =
 
 let withdraw_all ~log picks =
   session ~log (Steps.start_for_all picks) (List.length picks)
-
-let withdraw ~log ?species () =
-  let start =
-    Option.fold ~none:Steps.start ~some:Steps.start_for_species species
-  in
-  match session ~log start 1 with
-  | [ one ] -> one
-  | _ -> Menu_input.fail "pc_withdraw" "more than one withdrawn"

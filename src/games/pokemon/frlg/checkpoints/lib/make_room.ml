@@ -105,6 +105,12 @@ let landing room =
   pose room.center.town.landing.at_map room.center.town.landing.at_tile "south"
 
 let pc room = pose room.center.map pc_front "north"
+
+(* A deposit by the slot it was read in: that member, not the last of its
+   species. *)
+let member_json (d : R.deposit) =
+  `Assoc [ ("species", string d.species); ("target_slot", `Int d.slot) ]
+
 let deposited room = List.map (fun (d : R.deposit) -> d.species) room.deposits
 
 let events room =
@@ -116,9 +122,8 @@ let events room =
       ("Fly to " ^ town ^ ", the Center nearest the save");
     route "to_pc" (pc room) "below the Center's PC (11, 1), facing it";
     event "deposit" "game_action" ~action:"pc_deposit"
-      ~args:
-        [ ("species", `List (List.map (fun s -> `String s) (deposited room))) ]
-      ~after:(pc room) "the room policy's members to the PC";
+      ~args:[ ("members", `List (List.map member_json room.deposits)) ]
+      ~after:(pc room) "the room policy's members to the PC, each by its slot";
     route "out_of_center" (landing room) "out to the Fly landing";
   ]
 

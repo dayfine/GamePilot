@@ -61,15 +61,35 @@ let command (game_steps : Battle.game_steps) p : Battle_script.command -> next =
       game_steps.run ();
       Continue p
 
-let attack (game_steps : Battle.game_steps) p ~slots ~target =
+let use_attack (game_steps : Battle.game_steps) p ~slot ~target =
+  match game_steps.use_move ~slot ~target ~expect:None with
+  | Refused ->
+      let summary = { p.summary with refusals = p.summary.refusals + 1 } in
+      Continue { p with refused = slot :: p.refused; summary }
+  | result -> move_failed p ~slot result
+
+let backup_in p ~target (b : Battle_script.backup) rest =
+  let fallback =
+    Battle_script.Attack { slots = b.move_slots; target; backups = rest }
+  in
+  Continue { p with fallback; refused = [] }
+
+let count_switch_refused p =
+  let s = p.summary in
+  { p with summary = { s with switches_refused = s.switches_refused + 1 } }
+
+(* Every attack slot refused: the first backup whose switch the game takes
+   comes in with its own slots, none refused yet. *)
+let rec switch_backup (game_steps : Battle.game_steps) p ~target = function
+  | [] -> fail p "every attack slot was refused"
+  | (b : Battle_script.backup) :: rest ->
+      if game_steps.switch_to ~slot:b.slot then backup_in p ~target b rest
+      else switch_backup game_steps (count_switch_refused p) ~target rest
+
+let attack game_steps p ~slots ~target ~backups =
   match List.find_opt (fun s -> not (List.mem s p.refused)) slots with
-  | None -> fail p "every attack slot was refused"
-  | Some slot -> (
-      match game_steps.use_move ~slot ~target ~expect:None with
-      | Refused ->
-          let summary = { p.summary with refusals = p.summary.refusals + 1 } in
-          Continue { p with refused = slot :: p.refused; summary }
-      | result -> move_failed p ~slot result)
+  | None -> switch_backup game_steps p ~target backups
+  | Some slot -> use_attack game_steps p ~slot ~target
 
 let fallback (game_steps : Battle.game_steps) p : Battle_script.fallback -> next
     = function
@@ -77,7 +97,8 @@ let fallback (game_steps : Battle.game_steps) p : Battle_script.fallback -> next
   | Flee ->
       game_steps.run ();
       Continue p
-  | Attack { slots; target } -> attack game_steps p ~slots ~target
+  | Attack { slots; target; backups } ->
+      attack game_steps p ~slots ~target ~backups
 
 let count_menu p =
   { p with summary = { p.summary with menus = p.summary.menus + 1 } }

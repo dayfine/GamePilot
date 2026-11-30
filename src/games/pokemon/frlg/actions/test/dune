@@ -146,3 +146,29 @@
   frlg_overworld_fixtures)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_deposit_members)
+ (modules test_deposit_members)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.pokemon_engine
+  gamepilot.room_policy
+  gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_deriving.show)))
+
+(test
+ (name test_trainer_attackers)
+ (modules test_trainer_attackers)
+ (deps ../../assets/move_powers.txt)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.pokemon_engine
+  gamepilot.room_policy
+  gamepilot.frlg_battle
+  gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))

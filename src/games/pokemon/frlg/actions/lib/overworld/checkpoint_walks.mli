@@ -9,7 +9,10 @@ val walk_to :
   Pokemon_engine.Pose.grid ->
   (unit, Pokemon_engine.Failure.cause) result
 (** Walks from the reckoned pose to the target; fails as [position_unknown] with
-    none, [no_route] (repeats) when none is planned. *)
+    none, [no_route] (repeats) when none is planned. With [watch_trainers] the
+    party's moves are read first ({!Trainer_attackers.read}) and a trainer
+    battle is fought with {!Trainer_battles.damage_script}; it fails as
+    [no_damaging_move] when no member can deal damage. *)
 
 val step :
   Checkpoint_state.t ->

@@ -89,7 +89,7 @@ let double_battle t (_ : Pokemon_engine.Plan.event) args =
 (* The plan's [train] (Trainer_battles) and [battle] (Scene_battle). *)
 let train t event battles =
   declared t event
-    (Trainer_battles.play ~log:t.config.log ~fight:(battle t) ~battles)
+    (Trainer_battles.play ~log:t.config.log ~fight:(battle t) ~battles ())
 
 let story_battle t event may_lose =
   declared t event

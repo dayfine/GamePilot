@@ -463,6 +463,35 @@ let test_v1_24 dir _ =
                     (4, 3, "\x0c\x28\xc8\xd2\x0f\x2c\xbe\xcd\x12\x3c\x78\x82")));
           ]))
 
+(* Lease.describe_error: a lease refusal names its holder as Lease.describe
+   does; any other error gives its code and message. *)
+let holder : Wire.Lease.t =
+  {
+    owner = "ctl:bring-up";
+    client = "ctl:bring-up";
+    held_ms = 4200;
+    ttl_ms = 30000;
+  }
+
+let lease_held : Wire.error =
+  {
+    code = Wire.Lease.held_code;
+    message = "input lease held by ctl:bring-up";
+    data = Some (Wire.Lease.to_json holder);
+  }
+
+let test_describe_refusal _ =
+  assert_that
+    (Wire.Lease.describe_error lease_held)
+    (equal_to ~printer:Fun.id
+       ("refused: input lease held by " ^ Wire.Lease.describe holder))
+
+let test_describe_other_error _ =
+  assert_that
+    (Wire.Lease.describe_error
+       { code = -32602; message = "no button Home"; data = None })
+    (equal_to ~printer:Fun.id "daemon error -32602: no button Home")
+
 (* watch.counters with and without the optional until_ms: the field is left
    out when absent and the list round-trips. *)
 let test_watch_counters _ =
@@ -502,6 +531,8 @@ let () =
     >::: [
            "golden files round-trip" >::: test_golden_files dir;
            "bad frame rejected" >:: test_bad_frame;
+           "a lease refusal names its holder" >:: test_describe_refusal;
+           "another error gives code and message" >:: test_describe_other_error;
            "other kind with color stats fields stays Other" >:: test_other_kind;
            "probe result without kind rejected" >:: test_no_kind;
            "template upload" >:: test_template_upload dir;

@@ -112,6 +112,11 @@ for the user to spot check.
   COMMENT review: `Reviewed SHA: <sha>` on line 1, `## Verdict` then `APPROVED` or `NEEDS_REWORK`.
   Its FLAGs are questions for the user and do not block.
 - A verdict holds for the SHA it names. A rework commit invalidates it: review the new tip.
+- Merge one by one; don't let PRs pile up (user, 2026-11-29: "qc review each PR and try to merge
+  them in one by one, don't hold a long pile of PRs"). As soon as a PR's CI is green, run
+  qc-structural at its tip and merge it on APPROVED, whoever opened it. Don't leave it waiting
+  for its author to get back to it. When several are ready, review and merge them in order,
+  checking after each merge that the next one still merges cleanly.
 - Docs-only PRs (every file `.md` or under `docs/`) skip qc-structural. CI is still required, but
   a PR of prose only (every file a `.md` added or changed in place, outside `docs/guide/` and
   `.agents/`) needs only the `review-tools` check: no build reads such a file's text (user,

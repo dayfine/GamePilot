@@ -1,0 +1,70 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "01-evolution-stones",
+    "title": "From outside the Celadon Dept. Store's west door: a Fire, a Leaf and a Water Stone at the Celadon Dept. Store 4F, outside Celadon's Center",
+    "start": {"map": "CeladonCity", "tiles": [[11, 15]], "facing": "south"},
+    "events": [
+      {
+        "id": "to_4f_clerk",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "celadon_dept_store_4f_clerk"}},
+        "why": "In by the west door and up the lift, to face the 4F clerk across the counter."
+      },
+      {
+        "id": "buy_fire_stone",
+        "kind": "game_action",
+        "action": "mart",
+        "args": {
+          "map": "CeladonCity_DepartmentStore_4F",
+          "items": [{"item": "fire-stone", "quantity": 1}]
+        },
+        "skip_if": ["bag_has_item:fire-stone:1"],
+        "why": "Fire Stone: Growlithe to Arcanine. $2,100."
+      },
+      {
+        "id": "buy_leaf_stone",
+        "kind": "game_action",
+        "action": "mart",
+        "args": {
+          "map": "CeladonCity_DepartmentStore_4F",
+          "items": [{"item": "leaf-stone", "quantity": 1}]
+        },
+        "skip_if": ["bag_has_item:leaf-stone:1"],
+        "why": "Leaf Stone: Gloom to Vileplume. $2,100."
+      },
+      {
+        "id": "buy_water_stone",
+        "kind": "game_action",
+        "action": "mart",
+        "args": {
+          "map": "CeladonCity_DepartmentStore_4F",
+          "items": [{"item": "water-stone", "quantity": 1}]
+        },
+        "skip_if": ["bag_has_item:water-stone:1"],
+        "why": "Water Stone: Shellder to Cloyster, once a shiny Shellder is caught. $2,100."
+      },
+      {
+        "id": "out_of_dept_store",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "celadon_center_outside"}},
+        "why": "Down the lift, out of the Dept. Store and along the street to the Pokemon Center's door, where 02-catcher-parasect starts: it does not fly, since Fly to the town the player stands in lands where it took off."
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts outside the Celadon Dept. Store's west door, where frlg.supplies and frlg.team_training end (from anywhere else, fly to Celadon and walk there first), and ends outside Celadon's Pokemon Center. Each stone is bought only when the bag holds none, so a rerun buys nothing twice; the pre-flight asks for the money of all three ($6,300).",
+    "postconditions": {
+      "items": [
+        {"item": "fire-stone", "at_least": 1},
+        {"item": "leaf-stone", "at_least": 1},
+        {"item": "water-stone", "at_least": 1}
+      ]
+    }
+  }
+}
