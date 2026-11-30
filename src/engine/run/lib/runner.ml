@@ -131,8 +131,8 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
     }
 
   (* After the end position: the plan's postconditions, read and checked. When
-     every event was skipped, nothing could change: a promise of a change
-     passes. *)
+     every event that skips was skipped ([made_change] below), nothing could
+     change: a promise of a change passes. *)
   let check_postconditions ~say ~ran (checkpoint : Plan.checkpoint) index
       (promised, observe) =
     let results = T.Postconditions.check promised (observe promised) in
@@ -179,16 +179,35 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
         finish ~say ~ran game checkpoint index ~end_at ~end_state
     | None -> finish_partial ~say checkpoint index
 
-  (* [ran]: some event so far ran, rather than being skipped. *)
-  let rec run_from ~say ~on_event ?(ran = false) (game : Game.t) checkpoint
-      ~ends index = function
-    | [] -> finish_run ~say ~ran game checkpoint index ends
+  (* What ran so far: an event with a [skip_if] (one that makes the
+     checkpoint's change), an event with none (a walk or a Fly that always
+     runs), and whether any event skipped. *)
+  type progress = { skippable_ran : bool; plain_ran : bool; skipped : bool }
+
+  let nothing_yet =
+    { skippable_ran = false; plain_ran = false; skipped = false }
+
+  let after (event : Plan.event) progress = function
+    | `Skipped -> { progress with skipped = true }
+    | `Ran when event.skip_if = [] -> { progress with plain_ran = true }
+    | `Ran -> { progress with skippable_ran = true }
+
+  (* Whether the change could have been made: an event with a [skip_if] ran,
+     or none skipped and some ran. When every event that skips did, those that
+     always run only took the player somewhere. *)
+  let made_change p = p.skippable_ran || (p.plain_ran && not p.skipped)
+
+  let rec run_from ~say ~on_event ?(progress = nothing_yet) (game : Game.t)
+      checkpoint ~ends index = function
+    | [] ->
+        finish_run ~say ~ran:(made_change progress) game checkpoint index ends
     | (i, event) :: rest -> (
         match step ~say ~on_event game checkpoint i event with
         | Error _ as failed -> failed
         | Ok done_ ->
-            let ran = ran || done_ = `Ran in
-            run_from ~say ~on_event ~ran game checkpoint ~ends (i + 1) rest)
+            let progress = after event progress done_ in
+            run_from ~say ~on_event ~progress game checkpoint ~ends (i + 1) rest
+        )
 
   let event_ids (checkpoint : Plan.checkpoint) =
     List.map (fun (e : Plan.event) -> e.id) checkpoint.events

@@ -1,6 +1,7 @@
-(* Runner.run on a checkpoint whose events all skip: its promise of a change
-   (20 coins gained) passes, as nothing ran to make it; the same checkpoint
-   with its events run, the coins unchanged, fails on it. *)
+(* Runner.run on a checkpoint whose events that skip all did: its promise of
+   a change (20 coins gained) passes, as nothing ran to make it, even when a
+   walk with no skip_if ran; the same checkpoint with its events run, the
+   coins unchanged, fails on it. *)
 
 open OUnit2
 open Matchers
@@ -26,8 +27,25 @@ let checkpoint =
       {|{"id": "leave", "kind": "scene", "skip_if": ["bought"]}|};
     ]
 
+(* The same, then a walk out that always runs (dex_evolutions 07, console B
+   2026-11-30: its Water Stone promise failed with only the walk run). *)
+let with_walk =
+  Plan_files.checkpoint_of_events
+    [
+      {|{"id": "buy", "kind": "game_action", "action": "mart", "args": {}, "skip_if": ["bought"]}|};
+      {|{"id": "leave", "kind": "scene"}|};
+    ]
+
+(* Neither event skips: the walk ran with the purchase. *)
+let no_skips =
+  Plan_files.checkpoint_of_events
+    [
+      {|{"id": "buy", "kind": "game_action", "action": "mart", "args": {}}|};
+      {|{"id": "leave", "kind": "scene"}|};
+    ]
+
 (* The run, the game reading 50 coins at the start and 50 at the end. *)
-let run ~flags =
+let run ?(checkpoint = checkpoint) ~flags () =
   let game, _log =
     Scripted_game.make { Scripted_game.script with actions = [ "mart" ]; flags }
   in
@@ -48,10 +66,15 @@ let unmet (f : Failure.t) =
 let tests =
   [
     ( "every event skipped: the change promised passes" >:: fun _ ->
-      assert_that (run ~flags:[ "bought" ]) is_ok );
+      assert_that (run ~flags:[ "bought" ] ()) is_ok );
+    ( "the purchase skipped, a walk with no skip_if ran: the promise passes"
+    >:: fun _ ->
+      assert_that (run ~checkpoint:with_walk ~flags:[ "bought" ] ()) is_ok );
+    ( "no event can skip, they ran and changed nothing: the promise fails"
+    >:: fun _ -> assert_that (run ~checkpoint:no_skips ~flags:[] ()) is_error );
     ( "the events ran and changed nothing: the promise fails" >:: fun _ ->
       assert_that
-        (Result.map_error unmet (run ~flags:[]))
+        (Result.map_error unmet (run ~flags:[] ()))
         (is_error_and_holds
            (elements_are
               [
