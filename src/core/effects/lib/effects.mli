@@ -170,6 +170,19 @@ val save_run_frame : string -> unit
     {!with_run_folder} (tests, ctl) it does nothing; a refusal (an older daemon)
     is skipped. *)
 
+val kept_frame_prefix : string
+(** ["kept-"]: the start of the name of every frame {!keep_run_frame} keeps. The
+    run record lists them in run.json and keeps their folder from the disk
+    cleanup (Run_record.finish). *)
+
+val keep_run_frame : string -> string option
+(** [keep_run_frame stem] writes the current frame into the run folder as
+    [kept-<stem>-<n>.png], [n] counting from 1 for each stem in the run, and
+    returns its path: a frame the run must never lose (a shiny at its verdict
+    and on its Summary). The stem is lower-cased, anything but a letter or a
+    digit made a dash. [None] outside {!with_run_folder} (tests, ctl) or when
+    the daemon refuses the save (an older daemon). *)
+
 val upload_template : string -> template_hash
 (** [upload_template png] registers a template from a PNG file's bytes and
     returns its hash. The handler sends each distinct PNG once per connection:

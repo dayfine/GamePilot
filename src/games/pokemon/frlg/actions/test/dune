@@ -20,6 +20,7 @@
   test_pc_withdraw_steps
   test_fly_towns
   test_fly_user
+  test_member_menu_moves
   test_actions
   test_checkpoint_game
   test_action_requests
@@ -63,6 +64,7 @@
   test_pc_withdraw_steps
   test_fly_towns
   test_fly_user
+  test_member_menu_moves
   test_actions
   test_checkpoint_game
   test_action_requests

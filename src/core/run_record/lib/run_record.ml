@@ -13,10 +13,14 @@
                      at the start and again with the result at the end
        summary.txt   PASS, or FAIL with the step and the reason (the
                      pre-flight: its table, then the verdict)
-       KEEP          on a failing run, so the disk GC keeps it
+       KEEP          on a failing run or one with kept frames, so the disk GC
+                     keeps it
        failure.png   the frame at the failure (failure.ss its save state, mGBA)
        proof-*.png   frames a step kept where it judged them
                      (Effects.save_run_frame: the Mail Glitch's proofs)
+       kept-*.png    frames the run must never lose (Effects.keep_run_frame:
+                     a shiny at its verdict and on its Summary), listed in
+                     run.json's kept_frames
        story.log, wire.jsonl, daemon.out, end.ss, daemon.json, frames/, ...
      RESULTS.tsv     one row per finished run, across all runs
 
@@ -207,7 +211,11 @@ let options_fields = function
   | options ->
       [ ("options", `Assoc (List.map (fun (k, v) -> (k, `String v)) options)) ]
 
-let run_json run ~ended_ms ending =
+let kept_frames_fields = function
+  | [] -> []
+  | names -> [ ("kept_frames", `List (List.map (fun n -> `String n) names)) ]
+
+let run_json ?(kept_frames = []) run ~ended_ms ending =
   let s v = `String v in
   let info = run.info in
   let program =
@@ -224,11 +232,24 @@ let run_json run ~ended_ms ending =
     @ options_fields info.options
     @ [ ("mode", s run.mode); ("started_ms", `Int run.started_ms) ]
     @ attempt_fields run.attempt @ events_fields run.events
-    @ ended_fields ~ended_ms ending)
+    @ ended_fields ~ended_ms ending
+    @ kept_frames_fields kept_frames)
 
-let write_run_json run ending =
+let is_kept_frame name =
+  String.starts_with ~prefix:Effects.kept_frame_prefix name
+  && Filename.check_suffix name ".png"
+
+let kept_frames t =
+  match Repo_io.File_io.result (fun () -> Sys.readdir t.dir) with
+  | Ok names ->
+      List.sort compare (List.filter is_kept_frame (Array.to_list names))
+  | Error _ -> []
+
+let write_run_json ?kept_frames run ending =
   write run.record "run.json"
-    (Yojson.Safe.to_string (run_json run ~ended_ms:(now_ms ()) ending) ^ "\n")
+    (Yojson.Safe.to_string
+       (run_json ?kept_frames run ~ended_ms:(now_ms ()) ending)
+    ^ "\n")
 
 let started ?attempt ?events info ~checkpoint ~mode record =
   let run =
@@ -242,10 +263,20 @@ let start ?attempt ?events ~runs_dir info ~checkpoint ~mode =
     (started ?attempt ?events info ~checkpoint ~mode)
     (create ~runs_dir ~checkpoint ~mode)
 
+(* Why the disk GC keeps the folder, if it does. *)
+let keep_reason ~kept_frames ending =
+  match (ending.result = "fail", kept_frames) with
+  | true, _ -> Some "a failing run"
+  | false, [] -> None
+  | false, names -> Some ("kept frames: " ^ String.concat " " names)
+
 let finish ~runs_dir run ~summary ending =
   write run.record "summary.txt" (summary ^ "\n");
-  if ending.result = "fail" then write run.record "KEEP" "a failing run\n";
-  write_run_json run (Some ending);
+  let kept_frames = kept_frames run.record in
+  Option.iter
+    (fun reason -> write run.record "KEEP" (reason ^ "\n"))
+    (keep_reason ~kept_frames ending);
+  write_run_json ~kept_frames run (Some ending);
   append_result ~runs_dir run.record ~checkpoint:run.checkpoint ~mode:run.mode
     ~result:ending.result ~at:ending.at ~reason:ending.reason
 

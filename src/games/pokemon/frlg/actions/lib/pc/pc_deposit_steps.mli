@@ -43,6 +43,8 @@ type press =
   | Down
   | Left  (** Only in a withdraw ({!Pc_withdraw_steps}). *)
   | Right
+  | Box_left  (** L: the box before, on a box screen (only in a withdraw). *)
+  | Box_right  (** R: the box after, as [Box_left]. *)
   | Wait
   | Done
   | Fail of string

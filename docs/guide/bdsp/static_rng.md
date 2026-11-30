@@ -4,6 +4,18 @@ Hunts shiny static legendaries in Pokémon Brilliant Diamond and Shining Pearl u
 manipulation (Workflow A): quiet-room `0PK` pedestal player-blink seed recovery, slate insertion,
 in-chamber `1PK` re-identification, timed encounter triggers, and visual shiny detection.
 
+**Expect about an hour per shiny, with a long tail:**
+
+- Each advance is shiny 1 time in 4096, so about 60 % of seeds have no shiny below the
+  2500-advance cap; the program resets those after the roughly 6-minute seed read.
+- A seed with a shiny waits for it (half an hour at most) and hits it about two times in three.
+- On average that is about 4 seeds and 51 minutes per shiny (the timing study in
+  `docs/design/BDSP-Static-Legendary-RNG.md`, section 10), but runs of 8 or more empty seeds,
+  an hour and more with no shot, are not rare.
+- These are simulated from console A's measured times, not yet a tally of finished hunts. We
+  found no published average for the blink method to compare with; community guides only call
+  the Ramanas Park rooms quiet, the easiest static targets to start with.
+
 <!-- generated:backends -->
 Runs on: the Switch.
 <!-- /generated -->
@@ -137,6 +149,9 @@ calibrated a continuous offset of your own.
    `Shiny_encounter_detector` (waiting through weather banners such as Drizzle and Drought). On a
    shiny, stops immediately on the battle screen; on a miss, soft-resets via Switch HOME back to
    the saved empty pedestal and retries.
+
+   The run folder keeps a shiny's frame for good (`kept-shiny-<species>-encounter-1.png`, listed
+   in run.json's `kept_frames`): the disk cleanup never deletes that folder.
 
 ## When it stops
 

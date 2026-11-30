@@ -25,8 +25,23 @@ val legacy_catch :
 (** Runs {!Capture.run} under {!Frlg_battle.Battle_look.probes} with
     [find_encounter] and no flee. *)
 
+val keep_shiny_frame : log:(string -> unit) -> species:string -> string -> unit
+(** [keep_shiny_frame ~log ~species moment] keeps the frame now for good as the
+    run folder's [kept-shiny-<species>-<moment>-<n>.png]
+    ({!Effects.keep_run_frame}: run.json lists it, the disk cleanup keeps the
+    folder) and logs its path; nothing outside a run folder. *)
+
+val keep_if_shiny :
+  log:(string -> unit) ->
+  species:string ->
+  Frlg_readers.Shiny_encounter_reader.reading ->
+  Frlg_readers.Shiny_encounter_reader.reading
+(** The battle intro's reading, as it is, after keeping the frame of a [Shiny]
+    verdict ({!keep_shiny_frame}, moment ["encounter"]). *)
+
 val make_policy_catch :
   log:(string -> unit) ->
+  species:string ->
   find_encounter:(unit -> bool) ->
   visual_shiny_check:bool ->
   on_miss:(party:int -> unit) ->
@@ -34,7 +49,8 @@ val make_policy_catch :
   policy:Pokemon_catch.Catch_state.policy ->
   Wild_rng.policy_catch_steps
 (** Builds {!Wild_rng.policy_catch_steps} from a battle starter, optional visual
-    shiny detector, and {!Battle_catch_steps} policy. *)
+    shiny detector (which keeps a shiny's frame, {!keep_if_shiny}, named for
+    [species]), and {!Battle_catch_steps} policy. *)
 
 val policy_catch_for :
   log:(string -> unit) ->
@@ -49,11 +65,14 @@ val policy_catch_for :
 
 val check_summary :
   log:(string -> unit) ->
+  species:string ->
   slot:int ->
   read_miss:bool ->
   [ `Shiny | `Not_shiny of Rng_miss_calibration.summary_miss option ]
-(** From the overworld: opens [slot]'s Summary Page 1, checks the shiny star,
-    and optionally reads Page 1 & Page 2 stats on a miss. *)
+(** From the overworld: opens [slot]'s Summary Page 1, checks the shiny star
+    (keeping the frame of a shown star, {!keep_shiny_frame}, moment ["summary"],
+    named for [species]), and optionally reads Page 1 & Page 2 stats on a miss.
+*)
 
 type rng_target = {
   seed : int;  (** Target 16-bit initial seed. *)

@@ -11,6 +11,7 @@
         "kind": "game_action",
         "action": "fly",
         "args": {"town": "CeladonCity"},
+        "skip_if": ["on_map:CeladonCity"],
         "declared_after": {"place": "celadon_center_outside"},
         "why": "Fly to Celadon City."
       },
