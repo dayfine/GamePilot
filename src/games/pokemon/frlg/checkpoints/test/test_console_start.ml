@@ -815,6 +815,32 @@ let test_rng_party_room_and_needs () =
     (withdraw_room.joins = [ ("ekans", "withdraw") ]);
   check "pc_withdraw of a species requires no start member"
     (Result.get_ok (Plan_needs.needs stocks ~before:None withdraw_plan) = []);
+  let evolve_plan =
+    decode "evolve"
+      {|{"format": "gamepilot-checkpoint/1", "game": "frlg",
+         "checkpoint": {"id": "evolve", "title": "Evolve Oddish twice",
+           "events": [
+             {"id": "c", "kind": "game_action", "action": "candy_level",
+              "args": {"species": "oddish", "target_level": 23, "evolve": true,
+                       "expect_species": "gloom"}},
+             {"id": "s", "kind": "game_action", "action": "use_evolution_stone",
+              "args": {"item": "leaf-stone", "species": "gloom",
+                       "expect_species": "vileplume"}},
+             {"id": "d", "kind": "game_action", "action": "pc_deposit",
+              "args": {"species": ["vileplume"]}}]},
+         "execution": {"menu": "full"}}|}
+  in
+  check
+    "an evolution brings its species: only the Oddish, a candy and the stone \
+     are needed"
+    (Result.get_ok (Plan_needs.needs stocks ~before:None evolve_plan)
+    = [
+        Need.Member { species = "oddish"; for_ = "candy_level" };
+        Need.Item_at_least
+          { item = "rare-candy"; count = 1; for_ = "candy_level" };
+        Need.Item_at_least
+          { item = "leaf-stone"; count = 1; for_ = "use_evolution_stone" };
+      ]);
   let static_plan =
     decode "static"
       {|{"format": "gamepilot-checkpoint/1", "game": "frlg",

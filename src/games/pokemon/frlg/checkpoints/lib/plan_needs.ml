@@ -114,10 +114,8 @@ let of_request stocks action acc : A.Action_requests.t -> acc = function
         (List.fold_left (use_member action) acc species)
         species
   | Pick_up_item item -> gain acc (item, 1)
-  | Pc_withdraw (Some species) -> { acc with brought = species :: acc.brought }
-  | Redeem_prize_mon _ | Spin_for_encounter _ | Pc_withdraw None | Read_caught _
-    ->
-      acc
+  | Pc_withdraw s -> { acc with brought = Option.to_list s @ acc.brought }
+  | Redeem_prize_mon _ | Spin_for_encounter _ | Read_caught _ -> acc
 
 (* The capture's ball budget (after --options overrides): an explicit [balls]
    in the plan or [--options balls=N] is respected verbatim; when [balls] is
@@ -150,10 +148,10 @@ let of_duplicate action acc (member, (plan : A.Item_duplication.plan)) =
   use_items action acc "retro-mail"
     (plan.rounds + A.Item_duplication.min_mail - 1)
 
-(* The Rare Candy actions need one candy at least; how many more a
-   [candy_level] eats depends on the member's level. *)
-let of_candy action acc member =
-  use_item action (use_action_member action acc member) "rare-candy"
+(* A Rare Candy or a stone; an evolution brings [into] for later actions. *)
+let evolve ?into item action acc member =
+  let acc = use_item action (use_action_member action acc member) item in
+  { acc with brought = Option.to_list into @ acc.brought }
 
 let decode_error ~where (cause : Pokemon_engine.Failure.cause) =
   where ^ cause.detail
@@ -206,12 +204,18 @@ let game_action ~options stocks ~where action args acc =
         (A.Action_args.decode ~action (decode_duplicate ~options) args)
   | "use_rare_candy" ->
       map
-        (fun (u : A.Candy_plan.use) -> of_candy action acc u.member)
+        (fun (u : A.Candy_plan.use) -> evolve "rare-candy" action acc u.member)
         (A.Candy_plan.decode_use args)
   | "candy_level" ->
       map
-        (fun (g : A.Candy_plan.goal) -> of_candy action acc g.use.member)
+        (fun (g : A.Candy_plan.goal) ->
+          evolve ?into:g.species "rare-candy" action acc g.use.member)
         (A.Candy_plan.decode_goal args)
+  | "use_evolution_stone" ->
+      map
+        (fun (u : A.Evolution_stone.use) ->
+          evolve ?into:u.expect_species u.stone action acc u.member)
+        (A.Evolution_stone.decode args)
   | _ ->
       map
         (List.fold_left (use_member action) acc)

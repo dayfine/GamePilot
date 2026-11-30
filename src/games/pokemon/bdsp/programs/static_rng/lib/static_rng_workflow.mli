@@ -42,6 +42,7 @@ type eye_place = Eye_template_capture.place =
   | Chamber  (** in the Mystery Space, before the [1PK] re-identification *)
 
 type countdown = {
+  label : string;  (** The counter row's label, e.g. ["Re-anchor in"]. *)
   remaining_ms : int;  (** Remaining wait time in milliseconds. *)
   until_ms : int;
       (** Target wall-clock time in Unix epoch milliseconds, for live watch-page
@@ -62,11 +63,11 @@ val watch_counters :
   max_attempts:int ->
   phase:string ->
   ?target:string ->
-  ?countdown:countdown ->
+  ?countdowns:countdown list ->
   unit ->
   Wire.Watch.counter list
 (** Builds the [watch.counters] items for the current attempt, phase, optional
-    target description, and optional live countdown. *)
+    target description, and optional live countdowns, one row each. *)
 
 type game_steps = {
   log : string -> unit;
@@ -95,7 +96,11 @@ type game_steps = {
       (** Locks the current [1PK] advance anchor inside the Mystery Space. *)
   trigger_encounter :
     on_phase:
-      (phase:string -> ?target:string -> ?countdown:countdown -> unit -> unit) ->
+      (phase:string ->
+      ?target:string ->
+      ?countdowns:countdown list ->
+      unit ->
+      unit) ->
     Bdsp_blink_rng.Static_rng_trigger.config ->
     Bdsp_blink_rng.In_chamber_reidentifier.anchor ->
     (Bdsp_blink_rng.Static_rng_trigger.outcome, string) result;

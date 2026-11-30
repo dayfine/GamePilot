@@ -3,7 +3,9 @@
 #
 # Environment:
 #   GITHUB_EVENT_NAME  Triggering event ("schedule", "push", "workflow_dispatch", ...).
-#   GITHUB_REF_TYPE    Ref type ("tag" or "branch").
+#                      Only a schedule or a tag push publishes; workflow_dispatch is a dry
+#                      run whatever ref it was started from, a tag included.
+#   GITHUB_REF_TYPE    Ref type ("tag" or "branch"); read only for a push.
 #   GITHUB_REF_NAME    Tag or branch name.
 #   INPUT_VERSION      Optional version label for workflow_dispatch dry runs (default: "dev").
 #   TARGET_SHA         Commit to build and release (default: HEAD). The nightly passes the
@@ -51,7 +53,7 @@ if [ "$EVENT_NAME" = "schedule" ]; then
     exit 0
   fi
   write_outputs "$SHORT_SHA" "true" "true" "$VERSION" "nightly"
-elif [ "$REF_TYPE" = "tag" ]; then
+elif [ "$EVENT_NAME" = "push" ] && [ "$REF_TYPE" = "tag" ]; then
   : "${REF_NAME:?GITHUB_REF_NAME must be set for tag refs}"
   VERSION="$REF_NAME"
   case "$VERSION" in

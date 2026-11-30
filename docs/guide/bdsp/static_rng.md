@@ -19,6 +19,7 @@ Runs on: the Switch.
   for any room and any player look (see What happens). To use a hand-cut crop instead, point
   `GAMEPILOT_BDSP_PLAYER_EYE_PNG` (pedestal) or `GAMEPILOT_BDSP_CHAMBER_EYE_PNG` (Mystery Space) at
   a PNG; `src/games/pokemon/bdsp/assets/player_eye.png` is one cut on console A in Groudon's room.
+  A given crop is searched for in the same large box for a second and must score 0.8 there.
 - Start with the game already loaded at the saved empty pedestal.
 
 ## Options
@@ -90,10 +91,10 @@ calibrated a continuous offset of your own.
 <!-- /generated -->
 
 1. **Eye template (once per run):** Opens the Bike dialog (`+` → `Right`) to freeze idle head
-   fidgets, watches the pixels around the player's eye until two blinks (usually 10-20 seconds,
-   at most a minute), and cuts the open-eye template where the blinks change the picture most.
-   The log says where it was cut and how it scored; the run folder keeps the frame
-   (`eye_template_pedestal.png`, and `eye_template_chamber.png` for the Mystery Space's own cut).
+   fidgets, watches one large box around the player (the same in every room) until two blinks
+   (usually 10-20 seconds, at most a minute), cuts the open-eye template where they are, then
+   watches blinks in a small box around it. The log says where it was cut and how it scored; the
+   run folder keeps the frame (`eye_template_pedestal.png`, `eye_template_chamber.png`).
 2. **Pedestal seed recovery (`0PK`):** Watches player eye blinks with `Pedestal_seed_finder`
    (`Blink_recovery`, `npcs = 1`) until the 128-bit `Xorshift128` seed is uniquely confirmed
    (~4 minutes / ~45 blinks).
@@ -102,8 +103,7 @@ calibrated a continuous offset of your own.
 4. **In-chamber `1PK` re-identification:** Cuts the chamber's own eye template as in step 1
    (once per run), then tracks player eye blinks via `In_chamber_reidentifier`
    under the 1-player + 1-Pokémon-model timeline to lock the exact advance anchor (~60–90 seconds).
-   The chamber template is cut around the measured eye position for the target (Kyogre's view
-   sits lower, Latios' and Latias' higher; others use the pedestal's).
+   The chamber's eye is found in the same large box, wherever the room's camera puts it.
 5. **Target search and timed trigger:** Dismisses the dialog, turns North to face the legendary,
    searches forward with `Static_rng_trigger` for the earliest reachable shiny advance matching
    `target` and `shiny`, opens the cry dialog, and fires the final confirm press at the
@@ -134,8 +134,13 @@ calibrated a continuous offset of your own.
 
 ## How it works
 
-Eye templates are cut by `Bdsp_static_rng.Eye_template_capture` (`Bdsp_readers.Eye_template_cut`
-over the daemon's `core.gray_pixels@1` probe). Orchestrates `Bdsp_static_rng.Pedestal_seed_finder`, `Bdsp_blink_rng.In_chamber_reidentifier`,
+Eye templates are cut by `Bdsp_static_rng.Eye_template_capture`: `Bdsp_readers.Eye_blink_sites`
+finds where the large box blinks, `Bdsp_readers.Eye_template_cut` cuts there (daemon probe
+`core.gray_pixels@1`). Anything else moving in the box is refused by the same checks (off the
+1.017 s tick, or not eye-like). The wire log keeps every frame of the box, for test clips
+(`dev/reader_fixtures/eye_capture_clip.py`).
+
+The program orchestrates `Bdsp_static_rng.Pedestal_seed_finder`, `Bdsp_blink_rng.In_chamber_reidentifier`,
 `Bdsp_blink_rng.Static_rng_trigger`, and `Bdsp_readers.Shiny_encounter_detector` through
 `Bdsp_static_rng.Static_rng_workflow`. See `docs/design/BDSP-Static-Legendary-RNG.md` for the
 `0PK -> 1PK` timeline math and calibration procedure.
