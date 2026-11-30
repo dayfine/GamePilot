@@ -50,6 +50,14 @@
         "skip_if": ["bag_has_item:super-rod:1"]
       },
       {
+        "id": "register_rod",
+        "kind": "game_action",
+        "action": "register_item",
+        "args": {"item": "super-rod"},
+        "why": "The new SUPER ROD on SELECT, where 09-shiny-shellder fishes from. REGISTER toggles, so it runs only with the rod just received, under the same skip.",
+        "skip_if": ["bag_has_item:super-rod:1"]
+      },
+      {
         "id": "out_of_house",
         "kind": "route",
         "action": "run",
@@ -68,7 +76,7 @@
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "Starts anywhere outdoors in Kanto but Lavender Town, with Route 12's Snorlax woken (the Poke Flute) and the catch checkpoints' party: the Spore Parasect leading, Blastoise in it. Blastoise leads for the walk, so a fisherman not beaten yet is fought with Surf, and the Parasect leads again at the end. The Super Rod is not registered on SELECT here; 09-shiny-shellder needs that.",
+    "notes": "Starts anywhere outdoors in Kanto but Lavender Town, with Route 12's Snorlax woken (the Poke Flute) and the catch checkpoints' party: the Spore Parasect leading, Blastoise in it. Blastoise leads for the walk, so a fisherman not beaten yet is fought with Surf, and the Parasect leads again at the end. The Super Rod is registered on SELECT right after it is received, for 09-shiny-shellder; a save that has the rod already skips both, so a rod registered by hand stays as it was.",
     "postconditions": {
       "items": [
         {"item": "super-rod", "at_least": 1}
