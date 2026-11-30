@@ -10,7 +10,9 @@ open Pokemon_engine
 val start_party :
   roster:string list -> Postconditions.t option -> Postconditions.party option
 (** The party a checkpoint starts with: the one the checkpoint before it
-    promised, else the roster given with --party. *)
+    promised, else the roster given with --party (for a series' first
+    checkpoint, the series drops the promise when --party is given:
+    Checkpoint_series). *)
 
 val before :
   log:(string -> unit) ->

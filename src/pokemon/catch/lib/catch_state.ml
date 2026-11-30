@@ -5,6 +5,7 @@ let is_statused = function
   | Asleep | Paralyzed | Other_status -> true
 
 let default_status_tries = 2
+let default_heal_reserve = 2
 
 type t = {
   turn : int;
@@ -87,6 +88,7 @@ type policy = {
   max_turns : int;
   send_in_order : int list;
   medicines : string list;
+  heal_reserve : int option;
 }
 
 type command =

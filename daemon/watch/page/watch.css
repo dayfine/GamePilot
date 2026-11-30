@@ -193,6 +193,9 @@
                   background: color-mix(in srgb, var(--cur) 12%, transparent); }
   .chip.open { cursor: pointer; }
   .chip.open:hover, .chip.shown { outline: 2px solid color-mix(in srgb, var(--cur) 50%, transparent); }
+  #kept-frames { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+  #kept-frames a { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: inherit; }
+  #kept-frames img { width: 160px; border: 1px solid var(--line); border-radius: 4px; }
   #past { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
   #past-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
   #past-head button { margin-left: auto; font: inherit; font-size: 12px; background: var(--panel);

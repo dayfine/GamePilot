@@ -5,9 +5,16 @@
     {!Bdsp_readers.Battle_hud}, {!Battle_foe_status} (the foe's Sleep and
     Paralysis pills both count as statused, so either status move works),
     {!Bdsp_readers.Battle_detector}, {!Bdsp_readers.Dialog_detector},
-    {!Bdsp_readers.Battle_exp_panel} (the party's EXP gains after the caught
-    text: a catch once a ball was thrown), {!Bdsp_readers.Battle_move_list} (the
-    chosen move's PP on the move list) and {!Switch.Black_screen}.
+    {!Bdsp_readers.Battle_move_list} (the chosen move's PP on the move list),
+    {!Ball_cursor} (the X-button ball carousel read onto the ball before each
+    throw) and {!Switch.Black_screen}. The EXP panel
+    ({!Bdsp_readers.Battle_exp_panel}), the caught Pokémon's screen
+    ({!Bdsp_readers.Receive_pokemon_screen}) or a black screen after a ball end
+    the battle: {!Battle_catch_end} presses B through what follows and reports
+    {!Pokemon_catch.Catch_runner.Caught} only if the caught Pokémon's screen
+    showed, {!Pokemon_catch.Catch_runner.Foe_fainted} after an EXP panel without
+    it. A black screen or an EXP panel is never a catch on its own: a foe's
+    Memento or Healing Wish faints it after a ball as well.
 
     A move whose PP reads 0, or whose A leaves the move list up for 2 s, is
     backed out of with B and reported as
@@ -24,7 +31,10 @@ type bag_layout = {
   ball_pocket_steps : int;
       (** Horizontal pocket taps from the initial Bag pocket to the Poké Balls
           pocket (positive = Right, negative = Left). *)
-  ball_row : int;  (** 0-based row of the target Poké Ball in its pocket. *)
+  ball_row : int;
+      (** Presses in the X-button ball carousel (negative Left) to try first for
+          the first ball thrown; the carousel is then read until it shows that
+          ball ({!Ball_cursor}). *)
   heal_pocket_steps : int;
       (** Horizontal pocket taps from the initial Bag pocket to the Medicine
           pocket (positive = Right, negative = Left). *)
@@ -43,6 +53,11 @@ type bag_layout = {
       (** Each named medicine's icon template, the PNG's bytes
           ({!Bdsp_readers.Medicine_list.icon_asset}); a medicine without one is
           never used (the catch pauses). *)
+  ball_icons : (string * string) list;
+      (** Each ball's icon template, the PNG's bytes
+          ({!Bdsp_readers.Ball_carousel.icon_asset}). A ball is thrown only once
+          the carousel reads as it, so a ball without one is never thrown (the
+          catch pauses, nothing thrown). *)
 }
 (** Bag navigation offsets for throwing balls and healing in battle. *)
 
@@ -62,6 +77,9 @@ type timing = {
       (** How long both HP bars must read the same, with the action menu up,
           before the battle state is read from them ({!Battle_menu_state.read};
           0 reads the menu's first frame, as unit tests do). *)
+  end_timeout_ms : int;
+      (** The most {!Battle_catch_end.finish} waits for the battle to end once
+          its EXP panel, black screen or caught screen shows. *)
 }
 (** Button press and wait timings for BDSP battle navigation. *)
 

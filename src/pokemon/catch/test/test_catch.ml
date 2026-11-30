@@ -27,6 +27,7 @@ module Outcome = struct
     | Caught of summary
     | No_balls of summary
     | Foe_ended of summary
+    | Foe_fainted of summary
     | Paused of { reason : string; summary : summary }
     | Failed of { reason : string; summary : summary }
   [@@deriving show]
@@ -88,6 +89,7 @@ let kyogre_policy : Catch_state.policy =
     max_turns = 80;
     send_in_order = [ 3; 2; 5 ];
     medicines = [];
+    heal_reserve = None;
   }
 
 let groudon_policy : Catch_state.policy =
@@ -109,6 +111,7 @@ let groudon_policy : Catch_state.policy =
     max_turns = 60;
     send_in_order = [ 6; 2; 5 ];
     medicines = [];
+    heal_reserve = None;
   }
 
 let dex_policy : Catch_state.policy =
@@ -129,6 +132,7 @@ let dex_policy : Catch_state.policy =
     max_turns = 30;
     send_in_order = [ 2; 3 ];
     medicines = [];
+    heal_reserve = None;
   }
 
 let menu ?(fainted = []) ~active_slot ~active_hp ~foe_hp ~foe_status () =
@@ -374,7 +378,13 @@ let test_terminal_no_balls_and_foe_ended _ =
     (Catch_runner.run s2 dex_policy)
     (is_outcome ~msg:"foe ended outcome"
        (Catch_runner.Foe_ended
-          { turns = 2; balls_thrown = 2; switches = 0; heals = 0 }))
+          { turns = 2; balls_thrown = 2; switches = 0; heals = 0 }));
+  let s3, _ = fake_game_steps [ blind; Catch_runner.Foe_fainted ] in
+  assert_that
+    (Catch_runner.run s3 dex_policy)
+    (is_outcome ~msg:"foe fainted after a ball: not caught"
+       (Catch_runner.Foe_fainted
+          { turns = 1; balls_thrown = 1; switches = 0; heals = 0 }))
 
 let test_limits_and_unexpected _ =
   let m =
@@ -461,6 +471,7 @@ let test_lead_tank_chip_then_false_swipe_and_balls _ =
       max_turns = 60;
       send_in_order = [ 6; 1; 5 ];
       medicines = [];
+      heal_reserve = None;
     }
   in
   let events =
@@ -529,6 +540,7 @@ let test_regression_fainted_swiper_and_status_pp _ =
       max_turns = 80;
       send_in_order = [ 1; 2; 3 ];
       medicines = [];
+      heal_reserve = None;
     }
   in
   let events_rest_after_faint =
@@ -779,6 +791,120 @@ let test_immune_foe_second_status _ =
          Cmd (Use_move 3);
        ])
 
+(* The user, 2026-11-30: a shiny Latios took 35 turns, 18 balls and 11
+   heals. Once balls are due (the foe statused and at its HP target), heals
+   wait while more than [heal_reserve] party members can still fight. *)
+let reserve_policy reserve =
+  {
+    kyogre_policy with
+    send_in_order = [ 3; 2; 5; 1; 4; 6 ];
+    medicines = [ "Full Restore" ];
+    heal_reserve = reserve;
+  }
+
+let hurt_state ~active_slot ~foe_hp ~fainted ~medicines : Catch_state.t =
+  {
+    turn = 10;
+    active_slot;
+    active_hp_ratio = Some 0.30;
+    foe_hp_ratio = Some foe_hp;
+    foe_status = Some Catch_state.Asleep;
+    balls_thrown = 3;
+    fainted;
+    setup_uses_done = 0;
+    wall_move_heals_done = 0;
+    status_uses_done = 1;
+    status_misses = 0;
+    fallback_status_uses_done = 0;
+    fallback_status_misses = 0;
+    medicines_left = (if medicines then [ ("Full Restore", 1) ] else []);
+    moves_out = [];
+  }
+
+let test_heal_reserve _ =
+  let five_left = [ 6 ] and two_left = [ 6; 1; 4; 5 ] in
+  let wall_hurt ?(medicines = true) fainted =
+    hurt_state ~active_slot:3 ~foe_hp:0.05 ~fainted ~medicines
+  in
+  let decide reserve state =
+    Catch_policy.decide (reserve_policy reserve) state
+  in
+  assert_that
+    (decide (Some 2) (wall_hurt five_left))
+    (is_command ~msg:"ball phase, five left: a ball, not a heal"
+       (Throw_ball "Luxury Ball"));
+  assert_that
+    (decide (Some 2) (wall_hurt ~medicines:false five_left))
+    (is_command ~msg:"ball phase, five left: no wall heal move either"
+       (Throw_ball "Luxury Ball"));
+  assert_that
+    (decide (Some 2) (wall_hurt two_left))
+    (is_command ~msg:"ball phase, two left: medicine as before"
+       (Use_medicine "Full Restore"));
+  assert_that
+    (decide (Some 2) (wall_hurt ~medicines:false two_left))
+    (is_command ~msg:"ball phase, two left: wall heal move as before"
+       (Use_move 4));
+  assert_that
+    (decide (Some 0) (wall_hurt two_left))
+    (is_command ~msg:"reserve 0: no heal with two left"
+       (Throw_ball "Luxury Ball"));
+  (* The foe healthy again: the status setter is due, so it is not the ball
+     phase, and the hurt wall heals. *)
+  assert_that
+    (decide (Some 2)
+       { (wall_hurt five_left) with foe_status = Some Catch_state.Healthy })
+    (is_command ~msg:"foe unstatused: medicine as before"
+       (Use_medicine "Full Restore"));
+  (* Before the ball phase the False Swiper at 30% heals, or retreats to the
+     wall with no medicine left. *)
+  let swiper_hurt medicines =
+    hurt_state ~active_slot:5 ~foe_hp:1.0 ~fainted:five_left ~medicines
+  in
+  assert_that
+    (decide (Some 2) (swiper_hurt true))
+    (is_command ~msg:"before the ball phase: medicine as before"
+       (Use_medicine "Full Restore"));
+  assert_that
+    (decide (Some 2) (swiper_hurt false))
+    (is_command ~msg:"before the ball phase: retreat to the wall as before"
+       (Switch_to 3));
+  assert_that
+    (decide None (wall_hurt five_left))
+    (is_command ~msg:"None: medicine as before" (Use_medicine "Full Restore"));
+  assert_that
+    (decide None (wall_hurt ~medicines:false five_left))
+    (is_command ~msg:"None: wall heal move as before" (Use_move 4))
+
+(* The wall and False Swiper faint once balls are due: each replacement comes
+   from send_in_order, skipping the fainted, and throws without healing. *)
+let test_held_heals_send_in_order _ =
+  let events =
+    [
+      full_menu ~active_slot:3 ~active_hp:0.30 ~foe_hp:0.05 ~foe_status:Asleep;
+      Catch_runner.Forced_switch { fainted_slot = 3 };
+      full_menu ~active_slot:2 ~active_hp:0.30 ~foe_hp:0.05 ~foe_status:Asleep;
+      Catch_runner.Forced_switch { fainted_slot = 2 };
+      full_menu ~active_slot:5 ~active_hp:0.9 ~foe_hp:0.05 ~foe_status:Asleep;
+      Catch_runner.Caught;
+    ]
+  in
+  let steps, recorded = fake_game_steps events in
+  assert_that
+    (Catch_runner.run steps (reserve_policy (Some 2)))
+    (is_outcome ~msg:"held heals outcome"
+       (Catch_runner.Caught
+          { turns = 3; balls_thrown = 3; switches = 2; heals = 0 }));
+  assert_that (recorded ())
+    (are_actions ~msg:"balls, and send-ins in order"
+       [
+         Cmd (Throw_ball "Luxury Ball");
+         Send_in 2;
+         Cmd (Throw_ball "Luxury Ball");
+         Send_in 5;
+         Cmd (Throw_ball "Luxury Ball");
+       ])
+
 let () =
   run_test_tt_main
     ("catch"
@@ -798,4 +924,6 @@ let () =
            "paralysis_counts_as_status" >:: test_paralysis_counts_as_status;
            "immune_foe_pauses" >:: test_immune_foe_pauses;
            "immune_foe_second_status" >:: test_immune_foe_second_status;
+           "heal_reserve" >:: test_heal_reserve;
+           "held_heals_send_in_order" >:: test_held_heals_send_in_order;
          ])

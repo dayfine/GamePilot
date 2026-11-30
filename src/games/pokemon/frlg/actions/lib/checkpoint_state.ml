@@ -13,6 +13,7 @@ type config = {
   default_frame_model : string;
   rng_reset_mode : Rng_reset.mode;
   console_id : string option;
+  fly_user_memory : Fly_user_memory.t;
   log : string -> unit;
 }
 

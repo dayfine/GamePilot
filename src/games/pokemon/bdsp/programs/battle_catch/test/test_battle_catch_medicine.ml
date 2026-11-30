@@ -25,6 +25,8 @@ let base_options =
     ("setup_move", "4");
     ("wall_slot", "2");
     ("wall_heal_move", "1");
+    (* Heal at every low HP, as these scripts need: 6 never holds one back. *)
+    ("heal_reserve", "6");
   ]
 
 let options pairs =
@@ -45,7 +47,8 @@ let battle bag turns =
 let run state pairs =
   play state
     (Bdsp_battle_catch.Battle_catch.run ~picture
-       ~medicine_icons:Fake_bag.icon_pngs ~options:(options pairs))
+       ~medicine_icons:Fake_bag.icon_pngs ~ball_icons:Fake_carousel.icon_pngs
+       ~options:(options pairs))
 
 (* Console A's pocket with [restores] Full Restores. *)
 let pocket restores =

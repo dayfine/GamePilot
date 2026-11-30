@@ -116,8 +116,9 @@ let compute_estimate ~used_ingame_offset ~used_csf_offset ~advance_delta samples
   }
 
 let is_outlier t ~seed_delta_frames ~advance_delta =
-  abs seed_delta_frames > t.max_seed_delta
-  || abs advance_delta > t.max_advance_delta
+  t.samples <> []
+  && (abs seed_delta_frames > t.max_seed_delta
+     || abs advance_delta > t.max_advance_delta)
 
 let record t ~used_boot_offset_ms ~used_ingame_offset ~used_csf_offset
     ~seed_delta_frames ~advance_delta =

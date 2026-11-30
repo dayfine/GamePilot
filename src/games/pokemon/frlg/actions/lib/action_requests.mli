@@ -27,7 +27,8 @@ type t =
   | Use_item of { item : string; on : Action_args.member option }
   | Give_bag_item of { item : string; to_ : Action_args.member }
   | Party_swap of swap
-  | Buy_coins of int
+  | Mart_sell of Mart_sell.t
+  | Buy_coins of Game_corner.purchase
   | Redeem_prize_mon of int
   | Ingame_trade of { offer : string; receive : string option }
   | Spin_for_encounter of { max_batches : int }

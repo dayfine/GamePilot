@@ -1,7 +1,7 @@
 open Fake_battle
 
 let luxury = Throw "Luxury Ball"
-let timer = Throw "Timer Ball"
+let dusk = Throw "Dusk Ball"
 
 (* Console A run 2026-11-27-01-battle-catch-testing-4 used slot 1
    for sleep, setup, False Swipe, and recovery. Groudon can use Rest
@@ -79,10 +79,10 @@ let coverage_turns =
     (Change 3, []);
     (luxury, [ Player_hp 4 ]);
     (Move (3, 4), [ Player_hp 10 ]);
-    (timer, []);
-    (timer, []);
-    (timer, []);
-    (timer, [ Caught ]);
+    (dusk, []);
+    (dusk, []);
+    (dusk, []);
+    (dusk, [ Caught ]);
   ]
 
 (* Venusaur (1) with Stun Spore as move 3 and False Swipe as move 2, walling
@@ -197,9 +197,17 @@ let swiper_fainted_turns =
   ]
 
 (* Console A, 2026-11-29 (battle-catch-testing-6): the caught text, then the
-   party's EXP panel, which waits for a button. The catcher ends the run on
-   the panel. *)
-let exp_panel_turns = [ (luxury, []); (luxury, [ Caught_then_exp ]) ]
+   party's EXP panel, which waits for a button. The panel is not the catch:
+   the catcher presses B through it, sees the caught Pokémon's screen,
+   answers its nickname prompt No (B) and ends when the black screen is
+   over. *)
+let exp_panel_turns = [ (luxury, []); (luxury, [ Caught ]) ]
+
+(* Console A, 2026-11-29 (battle-catch-testing-9): Latios fainted, the EXP
+   panel came up, and the battle went black. Here it faints after a ball
+   (Memento): the EXP panel and the black screen come as after a catch, but
+   no caught screen, so it is not a catch. *)
+let memento_turns = [ (luxury, []); (luxury, [ Foe_faints ]) ]
 
 (* That run's options: balls only, no status, False Swipe, setup or wall. *)
 let ball_only_options =
@@ -283,6 +291,25 @@ let medicine_options =
 let throw_faint_turns =
   [ (luxury, [ Faint ]); (Send_in 1, []); (luxury, [ Caught ]) ]
 
+(* The user, 2026-11-30: a shiny Latios took 35 turns, 18 balls and 11
+   heals. With the default heal_reserve (2) and six Pokémon standing,
+   Venusaur (2: wall and False Swiper) at 4 tenths HP throws instead of
+   taking the Full Restore and faints; Electrode, next in the send-in order,
+   comes in and throws. *)
+let held_heal_turns =
+  [
+    (luxury, [ Player_hp 4 ]);
+    (luxury, [ Faint ]);
+    (Send_in 1, []);
+    (luxury, [ Caught ]);
+  ]
+
+let held_heal_options = ("heal_reserve", "2") :: medicine_options
+
+(* With only Venusaur and Electrode left (2 = heal_reserve), the heals come
+   as before. *)
+let reserve_heal_options = ("fainted_slots", "3,4,5,6") :: held_heal_options
+
 (* Console A, 2026-11-29 (battle-catch-testing-13): Venusaur's Synthesis
    (move 1) at 0/5 from earlier battles, where A does nothing; the catcher
    chose it and sat on the move list until it timed out. Here the list shows
@@ -296,23 +323,32 @@ let zero_pp_turns =
     (luxury, [ Caught ]);
   ]
 
-let options ~target pairs =
+let text_keys =
+  [ "target"; "ball"; "fallback_ball"; "battle_rows"; "fainted_slots" ]
+
+(* These scripts heal whenever HP runs low, as the catcher did before
+   [heal_reserve]: 6 never holds a heal back. A script for the held heals
+   passes its own. *)
+let options ?(heal_reserve = "6") ~target pairs =
   let declare (key, _) : Run_options.declared =
     let value =
-      if List.mem key [ "target"; "fallback_ball"; "battle_rows" ] then
-        Run_options.Text
+      if List.mem key text_keys then Run_options.Text
       else Run_options.Int_range (-20, 99)
     in
     { key; value; presence = Required; doc = key }
   in
-  let pairs = ("target", target) :: pairs in
+  let pairs =
+    if List.mem_assoc "heal_reserve" pairs then ("target", target) :: pairs
+    else ("target", target) :: ("heal_reserve", heal_reserve) :: pairs
+  in
   Result.get_ok (Run_options.check (List.map declare pairs) pairs)
 
 let run state options =
   let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
   play state
     (Bdsp_battle_catch.Battle_catch.run ~picture
-       ~medicine_icons:Fake_bag.icon_pngs ~options)
+       ~medicine_icons:Fake_bag.icon_pngs ~ball_icons:Fake_carousel.icon_pngs
+       ~options)
 
 let check_catch ?lead ?rows ?foe_hp ?paralyzed ?no_pp ?(hud_slide_ms = 0.)
     ?(ends = Overworld) ~target ~row ~turns ~expected pairs =
@@ -321,7 +357,26 @@ let check_catch ?lead ?rows ?foe_hp ?paralyzed ?no_pp ?(hud_slide_ms = 0.)
   let caught, result = run state (options ~target pairs) in
   if (not caught) || result <> expected then failwith result;
   if state.turns <> [] then failwith "catch reported before all turns played";
+  if not state.nickname_declined then failwith "nickname prompt not declined";
   if state.screen <> ends then failwith "catch reported on another screen"
+
+let check_memento () =
+  let state = open_battle ~row:0 memento_turns in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let outcome =
+    play state
+      (Bdsp_battle_catch.Battle_catch.run_outcome ~picture
+         ~medicine_icons:Fake_bag.icon_pngs ~ball_icons:Fake_carousel.icon_pngs
+         ~options:(options ~target:"latios" ball_only_options))
+  in
+  (match outcome with
+  | Ok (Pokemon_catch.Catch_runner.Foe_fainted _, line) ->
+      if
+        line
+        <> "bdsp.battle_catch: FOE FAINTED, latios not caught (turns=2 balls=2)"
+      then failwith line
+  | Ok (_, line) | Error line -> failwith ("memento: not foe_fainted: " ^ line));
+  if state.screen <> Overworld then failwith "memento: ended before the black"
 
 let () =
   check_catch ~target:"groudon" ~row:1 ~turns:groudon_turns
@@ -355,7 +410,9 @@ let () =
       ("chipper_slot", "2");
       ("false_swipe_slot", "5");
       ("wall_heal_move", "4");
-      ("fallback_ball", "timer");
+      (* Two Lefts from the Luxury Ball reach the Nest Ball: the carousel is
+         read on three more to the Dusk Ball. *)
+      ("fallback_ball", "dusk");
       ("fallback_ball_steps", "-2");
       ("fallback_turn", "20");
     ];
@@ -405,6 +462,16 @@ let () =
       "bdsp.battle_catch: CAUGHT latios (turns=5 balls=3 switches=0 heals=2)"
     medicine_options;
   check_catch ~target:"latios" ~rows:[ 2; 1; 3; 4; 5; 6 ] ~foe_hp:1
+    ~paralyzed:true ~row:0 ~turns:held_heal_turns
+    ~expected:
+      "bdsp.battle_catch: CAUGHT latios (turns=3 balls=3 switches=1 heals=0)"
+    held_heal_options;
+  check_catch ~target:"latios" ~rows:[ 2; 1; 3; 4; 5; 6 ] ~foe_hp:1
+    ~paralyzed:true ~row:0 ~turns:medicine_turns
+    ~expected:
+      "bdsp.battle_catch: CAUGHT latios (turns=5 balls=3 switches=0 heals=2)"
+    reserve_heal_options;
+  check_catch ~target:"latios" ~rows:[ 2; 1; 3; 4; 5; 6 ] ~foe_hp:1
     ~paralyzed:true ~row:0 ~turns:throw_faint_turns
     ~expected:
       "bdsp.battle_catch: CAUGHT latios (turns=2 balls=2 switches=1 heals=0)"
@@ -416,10 +483,11 @@ let () =
     ~expected:
       "bdsp.battle_catch: CAUGHT latios (turns=3 balls=2 switches=0 heals=1)"
     venusaur_out_options;
-  check_catch ~target:"latios" ~row:0 ~ends:Exp_panel ~turns:exp_panel_turns
+  check_catch ~target:"latios" ~row:0 ~turns:exp_panel_turns
     ~expected:
       "bdsp.battle_catch: CAUGHT latios (turns=2 balls=2 switches=0 heals=0)"
     ball_only_options;
+  check_memento ();
   let immune_options =
     List.filter
       (fun (key, _) ->
@@ -435,6 +503,42 @@ let () =
            the foe after 2 tries in a row; turns=2 balls=0)"
   then failwith result;
   if state.turns <> [] then failwith "paused before both Thunder Waves";
+  (* ball=master: no Master Ball template, so the throw pauses before X. *)
+  let state =
+    open_battle ~rows:[ 2; 1; 3; 4; 5; 6 ] ~foe_hp:1 ~paralyzed:true ~row:0 []
+  in
+  let caught, result =
+    run state
+      (options ~target:"latios" (("ball", "master") :: venusaur_out_options))
+  in
+  if
+    caught
+    || result
+       <> "bdsp.battle_catch: failed on latios (BDSP: no icon template for \
+           Master Ball, so the ball carousel cannot be checked for it; nothing \
+           thrown; turns=0)"
+  then failwith result;
+  if state.screen <> Battle 0 then failwith "X pressed for a Master Ball";
+  (* A Bag without the Luxury Ball: a lap of the carousel, nothing thrown. *)
+  let carousel =
+    Fake_carousel.make
+      (List.filter (( <> ) "Luxury Ball") Fake_carousel.console_a)
+  in
+  let state =
+    open_battle ~rows:[ 2; 1; 3; 4; 5; 6 ] ~foe_hp:1 ~paralyzed:true ~carousel
+      ~row:0 []
+  in
+  let caught, result =
+    run state (options ~target:"latios" venusaur_out_options)
+  in
+  if
+    caught
+    || result
+       <> "bdsp.battle_catch: failed on latios (BDSP: no Luxury Ball in the \
+           ball carousel after a full lap (9 presses); nothing thrown; \
+           turns=0)"
+  then failwith result;
+  if state.screen <> Balls then failwith "the carousel was left";
   let state = open_battle ~row:(-1) [] in
   let caught, result = run state (options ~target:"groudon" []) in
   if

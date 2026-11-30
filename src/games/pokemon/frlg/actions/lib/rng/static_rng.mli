@@ -54,7 +54,7 @@ type plan = {
   visual_shiny_check : bool;
       (** When [true], run {!Frlg_readers.Shiny_encounter_detector} during the
           battle intro to skip full catch turns on visual misses. Defaults to
-          [true] on ["switch"] with a policy [catch_mode], [false] otherwise. *)
+          [true] on ["switch"], whatever the [catch_mode], [false] otherwise. *)
   cal_ball_row : int;
       (** 0-based row in the Poké Balls pocket thrown during fast non-shiny
           calibration catches on Switch (default [0], overridable via

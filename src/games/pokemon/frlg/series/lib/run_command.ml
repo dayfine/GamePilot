@@ -151,12 +151,13 @@ let from_event f = Option.map (fun first -> (first, f.to_event)) f.from_event
 
 let filter_for_target ~plan_dir options ids =
   let* target = Dex_targets.of_options options in
+  let* wanted = Dex_needs.load ~plan_dir in
   match target with
   | None -> Ok ids
   | Some mode ->
       let* counts = Dex_targets.load_counts () in
       let* kept, skipped =
-        Dex_targets.filter_checkpoints ~plan_dir ~mode ~counts ids
+        Dex_targets.filter_checkpoints ~plan_dir ~wanted ~mode ~counts ids
       in
       List.iter
         (fun (id, why) ->
@@ -253,6 +254,7 @@ let series_on program plan_dir (f : Pokemon_flags.flags) ~mode ~from_id ~to_id
       max_rounds = f.max_rounds;
       from_event = from_event f;
       console_id;
+      fly_user_memory = Frlg_actions.Fly_user_memory.create ();
     }
   in
   Ok (Checkpoint_series.run ~plan_dir setup selected ~after:range.after)

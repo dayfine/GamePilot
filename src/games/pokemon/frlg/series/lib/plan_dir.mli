@@ -15,3 +15,12 @@ val promised_before :
   string ->
   (Pokemon_engine.Postconditions.t option, string) result
 (** What the checkpoint before it promised: its stated postconditions. *)
+
+val first_start_promise :
+  party:string ->
+  Pokemon_engine.Postconditions.t option ->
+  Pokemon_engine.Postconditions.t option
+(** The promise a series' first checkpoint starts from: without its party when
+    [--party] gives one ([party] not empty). The checkpoint before it ran
+    elsewhere, and what it promised may no longer hold (a Paras promised,
+    evolved since by another program); the roster given then decides. *)

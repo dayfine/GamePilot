@@ -5,9 +5,10 @@
     after the load is compared with the one kept when the runner saved there
     ({!Frlg_readers.Start_frame}); and the party, read from its summaries, is
     compared with the one the checkpoint starts with (the previous checkpoint's
-    promised party, else the roster given with [--party]). A check that cannot
-    be made (no kept frame yet, a summary that did not read) is logged and does
-    not stop the run, as in the fork; a mismatch stops it. *)
+    promised party, else the roster given with [--party], which a series' first
+    checkpoint takes over the promise). A check that cannot be made (no kept
+    frame yet, a summary that did not read) is logged and does not stop the run,
+    as in the fork; a mismatch stops it. *)
 
 type expected = {
   party : Pokemon_engine.Postconditions.party option;

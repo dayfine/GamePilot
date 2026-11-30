@@ -53,8 +53,7 @@ let read_trigger ~where args =
   | Some "poke_flute" -> Ok Poke_flute
   | Some other -> J.error "%strigger is %s, not talk or poke_flute" where other
 
-(* The record's fields are read last field first, as the decoder that raised
-   read them: args with two bad fields report the same one. *)
+(* Fields read last first, as the decoder that raised read them: same error. *)
 let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* (min_advance, max_advance), attempts, capture, frame_model, catch_mode =
     read_first ~options ~default_frame_model ~where args
@@ -63,9 +62,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* trigger = read_trigger ~where args in
   let* park_on_shiny = J.bool_or ~where ~default:false "park_on_shiny" args in
   let* cal_ball_row = W.resolved_cal_ball_row ~where ~options args in
-  let* visual_shiny_check =
-    W.visual_shiny_check ~where ~frame_model ~catch_mode args
-  in
+  let* visual_shiny_check = W.visual_shiny_check ~where ~frame_model args in
   let most = W.max_ingame_offset and boot = max_boot_offset_ms in
   let* ingame_offset = opt "ingame_offset" ~low:(-most) ~high:most in
   let* seed_shift = opt "seed_shift" ~low:0 ~high:W.max_id in
@@ -205,7 +202,8 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
          ~used_ingame_offset ~used_csf_offset)
       miss.observation
   in
-  Rng_calibrated_steps.make ~log
+  let initial_csf_offset = Rng_miss_calibration.saved_csf persistence in
+  Rng_calibrated_steps.make ~log ?initial_csf_offset
     {
       prefix = "Static RNG";
       is_switch;

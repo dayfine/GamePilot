@@ -68,6 +68,47 @@ let test_slot_and_species_need_no_read _ =
     (Deposit_members.needs_read [ identity ~species:"parasect" ~slot:6 () ])
     (equal_to ~printer:string_of_bool false)
 
+let slots_text =
+  Option.fold ~none:"unknown" ~some:(fun s ->
+      String.concat ", " (List.map string_of_int s))
+
+let emptied roster ts =
+  slots_text
+    (Deposit_members.emptied_slots
+       (Party_roster.of_list roster)
+       (List.map (fun (species, slot) -> { species; slot }) ts))
+
+let console_b = [ "parasect"; "scyther"; "blastoise"; "pidgeotto"; "oddish" ]
+
+let test_emptied_species _ =
+  assert_that
+    (emptied (console_b @ [ "drowzee" ]) [ ("drowzee", None) ])
+    (equal_to ~printer:Fun.id "6")
+
+let test_emptied_last_of_species _ =
+  assert_that
+    (emptied [ "oddish"; "pidgeotto"; "oddish" ] [ ("oddish", None) ])
+    (equal_to ~printer:Fun.id "3")
+
+let test_emptied_twice _ =
+  assert_that
+    (emptied
+       [ "oddish"; "pidgeotto"; "oddish" ]
+       [ ("oddish", None); ("oddish", None) ])
+    (equal_to ~printer:Fun.id "1, 3")
+
+let test_emptied_slot_first _ =
+  assert_that
+    (emptied
+       [ "oddish"; "pidgeotto"; "oddish" ]
+       [ ("oddish", None); ("oddish", Some 3) ])
+    (equal_to ~printer:Fun.id "1, 3")
+
+let test_emptied_unknown _ =
+  assert_that
+    (emptied [] [ ("drowzee", None) ])
+    (equal_to ~printer:Fun.id "unknown")
+
 let () =
   run_test_tt_main
     ("deposit_members"
@@ -83,4 +124,11 @@ let () =
            >:: test_wrong_species_in_slot;
            "a move named: the party is read" >:: test_move_needs_read;
            "slot and species: no read" >:: test_slot_and_species_need_no_read;
+           "emptied: the caught member in slot 6" >:: test_emptied_species;
+           "emptied: the last of its species" >:: test_emptied_last_of_species;
+           "emptied: a species twice, last first" >:: test_emptied_twice;
+           "emptied: a slot named is not taken by species"
+           >:: test_emptied_slot_first;
+           "emptied: a species the party lacks: unknown"
+           >:: test_emptied_unknown;
          ])

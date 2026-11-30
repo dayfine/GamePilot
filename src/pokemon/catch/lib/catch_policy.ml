@@ -131,9 +131,14 @@ let floor_command policy state =
       else survival_for_wall policy state
 
 let survival_command policy state =
-  match medicine_command policy state with
-  | Some heal -> Some heal
-  | None -> floor_command policy state
+  let status_due =
+    policy.reapply_status && live_status_setter policy state <> None
+  in
+  if Heal_reserve.holds_heals policy state ~status_due then None
+  else
+    match medicine_command policy state with
+    | Some heal -> Some heal
+    | None -> floor_command policy state
 
 let status_or_pause policy state =
   match live_status_setter policy state with

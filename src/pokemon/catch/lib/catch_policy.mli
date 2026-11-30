@@ -8,7 +8,10 @@
       otherwise, when [active_hp_ratio] is known and below [hp_floor], heal or
       retreat to a healthy wall, falling back to {!Catch_state.Heal_active} when
       no healthy wall is available. While medicine is left the wall does not use
-      its heal move.
+      its heal move. With [policy.heal_reserve] set, this step is skipped once
+      balls are due (foe HP at or below threshold, and statused while a status
+      move is still in use) as long as more party members than the reserve can
+      still fight.
     + Optional heavy chipping via a healthy tank/bruiser before the first ball
       (when [foe_hp_ratio] is known and above [heavy_chipper.foe_hp_floor],
       applying status first when [require_status] is set).

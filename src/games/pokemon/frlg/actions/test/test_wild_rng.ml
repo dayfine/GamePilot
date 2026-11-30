@@ -356,6 +356,7 @@ let policy_decoding =
             boot_offset_ms = -50;
             seed_shift = 4;
             ingame_offsets = [ (Wild, -2); (Static_poke_flute, 3) ];
+            csf_offsets = [];
             updated_at = "2026-11-27T00:00:00Z";
           }
         in
@@ -391,10 +392,16 @@ let policy_decoding =
             "seeds": "x.json", "frame_model": "mgba",
             "catch_mode": "phase2", "ball": "ultra-ball"}|})
       "policy(ball=ultra-ball,wall=false) visual=false boot=0 shift=0 ingame=0";
-    case "switch throw_only defaults visual_shiny_check to false"
+    case "switch throw_only still catches misses to calibrate"
       (decode_mode
          {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
             "seeds": "x.json", "frame_model": "switch",
+            "catch_mode": "throw_only"}|})
+      "throw_only visual=true boot=0 shift=0 ingame=0";
+    case "mgba throw_only keeps the plain capture"
+      (decode_mode
+         {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
+            "seeds": "x.json", "frame_model": "mgba",
             "catch_mode": "throw_only"}|})
       "throw_only visual=false boot=0 shift=0 ingame=0";
     case "spore_ball catch_mode spores without false swipe or wall"
@@ -688,17 +695,24 @@ let policy_decisions =
                 delay_ms = tgt.table_delay_ms;
                 advance = tgt.advance;
               }
-            (Damped { previous_seed_delta = None })
+            (Rng_miss_calibration.rolling
+               ~calibrator:Frlg_rng.Rolling_calibrator.empty
+               ~used_boot_offset_ms:0 ~used_ingame_offset:0 ~used_csf_offset:0.0)
             obs
         with
         | None -> "none"
-        | Some d ->
-            let expected_boot = -(delays.(miss_idx) - tgt.table_delay_ms) in
+        | Some (_, est) ->
+            (* One seed row late: one frame back. *)
+            let expected_boot =
+              -Float.to_int
+                 (Float.round
+                    Frlg_rng.Rolling_calibrator.default_frame_duration_ms)
+            in
             let expected_adv = -(miss_adv - tgt.advance) in
             Printf.sprintf "non_target=%b boot_ok=%b adv_ok=%b"
               (enc.species <> plan.species)
-              (d.boot_delta_ms = expected_boot)
-              (d.ingame_delta = expected_adv))
+              (est.boot_offset_ms = expected_boot)
+              (est.ingame_offset = expected_adv))
       "non_target=true boot_ok=true adv_ok=true";
     case "rolling wild calibration logs history count and splits odd csf_offset"
       (fun () ->
@@ -758,13 +772,9 @@ let policy_decisions =
                 delay_ms = tgt.table_delay_ms;
                 advance = tgt.advance;
               }
-            (Rolling
-               {
-                 calibrator = Frlg_rng.Rolling_calibrator.empty;
-                 used_boot_offset_ms = 0;
-                 used_ingame_offset = 0;
-                 used_csf_offset = 0.0;
-               })
+            (Rng_miss_calibration.rolling
+               ~calibrator:Frlg_rng.Rolling_calibrator.empty
+               ~used_boot_offset_ms:0 ~used_ingame_offset:0 ~used_csf_offset:0.0)
             obs
         with
         | None -> "none"

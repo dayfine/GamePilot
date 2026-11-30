@@ -2,7 +2,7 @@
   "format": "gamepilot-checkpoint/1",
   "game": "frlg",
   "checkpoint": {
-    "id": "09-super-rod",
+    "id": "12-super-rod",
     "title": "From anywhere outdoors: the Super Rod from the Fishing Guru's brother in Route 12's Fishing House, outside it",
     "start": {"anywhere": "outdoors"},
     "events": [
@@ -54,7 +54,7 @@
         "kind": "game_action",
         "action": "register_item",
         "args": {"item": "super-rod"},
-        "why": "The new SUPER ROD on SELECT, where 10-shiny-shellder fishes from. REGISTER toggles, so it runs only with the rod just received, under the same skip.",
+        "why": "The new SUPER ROD on SELECT, where 09-shiny-shellder fishes from. REGISTER toggles, so it runs only with the rod just received, under the same skip.",
         "skip_if": ["bag_has_item:super-rod:1"]
       },
       {
@@ -62,7 +62,7 @@
         "kind": "route",
         "action": "run",
         "args": {"target": {"place": "route12_fishing_house_outside"}},
-        "why": "Outdoors on Route 12, where 10-shiny-shellder flies from."
+        "why": "Outdoors on Route 12, where 09-shiny-shellder flies from."
       },
       {
         "id": "catcher_leads",
@@ -76,7 +76,7 @@
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "Starts anywhere outdoors in Kanto but Lavender Town, with Route 12's Snorlax gone (08-wake-snorlax) and the catch checkpoints' party: the Spore Parasect leading, the sweeper (default Blastoise) in it. The sweeper leads for the walk, so a fisherman not beaten yet is fought with damage, and the Parasect leads again at the end. The Super Rod is registered on SELECT right after it is received, for 10-shiny-shellder; a save that has the rod already skips both, so a rod registered by hand stays as it was.",
+    "notes": "Numbered 12 so the catches keep their numbers, but on a save without the Super Rod it runs before 09-shiny-shellder (09 to 11 fish or follow with the rod). Starts anywhere outdoors in Kanto but Lavender Town, with Route 12's Snorlax gone (08-wake-snorlax) and the catch checkpoints' party: the Spore Parasect leading, the sweeper (default Blastoise) in it. The sweeper leads for the walk, so a fisherman not beaten yet is fought with damage, and the Parasect leads again at the end. The Super Rod is registered on SELECT right after it is received, for 09-shiny-shellder; a save that has the rod already skips both, so a rod registered by hand stays as it was.",
     "postconditions": {
       "items": [
         {"item": "super-rod", "at_least": 1}

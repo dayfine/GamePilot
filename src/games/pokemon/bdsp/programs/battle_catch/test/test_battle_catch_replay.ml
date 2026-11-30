@@ -67,6 +67,9 @@ let console_options =
     ("fallback_ball_steps", "-6");
     ("heal_pocket_steps", "0");
     ("heal_row", "0");
+    (* The runs predate heal_reserve and healed at every low HP: 6 never
+       holds a heal back. *)
+    ("heal_reserve", "6");
   ]
 
 let text_keys =
@@ -128,18 +131,20 @@ let check_testing9_reads _ =
   assert_that s.foe_hp_ratio (is_some_and (le (module Float_ord) 0.1));
   assert_that s.active_hp_ratio (is_some_and (float_equal 1.0))
 
-(* The live catcher's next press was Down, toward the Pokémon list; today's is
-   the X ball shortcut. The replay stops at the press the log does not have,
-   and its divergence text is all it tells of that press. *)
+(* The live catcher's next press was Down, toward the Pokémon list; today's
+   catcher throws a ball, and before the X ball shortcut it uploads the balls'
+   icon templates, which a throw alone does. The replay stops at that request,
+   past the log's last, and its divergence text is all it tells of it. *)
 let check_testing9_first_press _ =
   let picture_run () =
     Bdsp_battle_catch.Battle_catch.run ~picture
-      ~medicine_icons:Fake_bag.icon_pngs ~options:(options testing9_options) ()
+      ~medicine_icons:Fake_bag.icon_pngs ~ball_icons:Fake_carousel.icon_pngs
+      ~options:(options testing9_options) ()
   in
   match Replay.run (log_of testing9) picture_run with
   | _ -> fail "testing-9: the catcher made no press on the recorded menu"
   | exception Replay.Divergence e ->
-      assert_that e (contains_substring "press X hold 80")
+      assert_that e (contains_substring "probe.upload_template")
 
 (* From the recorded state: Swampert throws, heals with the Full Restore at
    four tenths, throws, faints; Electrode (1) comes in, the first healthy
@@ -169,7 +174,7 @@ let check_testing9_restart _ =
   let caught, result =
     play state
       (Bdsp_battle_catch.Battle_catch.run ~picture
-         ~medicine_icons:Fake_bag.icon_pngs
+         ~medicine_icons:Fake_bag.icon_pngs ~ball_icons:Fake_carousel.icon_pngs
          ~options:
            (options
               (("full_restores", "1") :: ("max_potions", "2")
@@ -189,6 +194,7 @@ let check_testing8 _ =
         (log_of "testing8_swiper_fainted.wire.jsonl")
         (Bdsp_battle_catch.Battle_catch.run ~picture
            ~medicine_icons:Fake_bag.icon_pngs
+           ~ball_icons:Fake_carousel.icon_pngs
            ~options:(options [ ("battle_rows", "2,1,3,4,5,6") ]))
     with
     | r -> r

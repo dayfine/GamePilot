@@ -23,17 +23,6 @@ val read_summary_miss : unit -> summary_miss option
     turns to Page 2 to read the 6 stats ({!Frlg_text.Summary_stats}). Returns
     [None] if level cannot be read. *)
 
-type delta = {
-  boot_delta_ms : int;
-      (** Millisecond correction to add to [boot_offset_ms] (halved on ±1-frame
-          oscillation when [prev_seed_delta] is supplied). *)
-  ingame_delta : int;  (** Advance correction to add to [ingame_offset]. *)
-  seed_delta_frames : int;
-      (** Observed seed miss in frames from the closest hit, to pass back as
-          [prev_seed_delta] on the next attempt. *)
-}
-(** Timing correction and observed seed miss from the damped correction. *)
-
 type target = {
   seeds : string;
   seed_shift : int;
@@ -58,30 +47,34 @@ type persistence = {
   press_sequence : Frlg_rng.Switch_rng_calibration.press_sequence;
       (** The presses the attempt timed, whose in-game offset the corrections
           update; the console's boot offset is shared. *)
+  saved_csf_offset : float option;
+      (** The sequence's CSF offset as the console's calibration saved it
+          ({!Frlg_rng.Switch_rng_calibration.csf_offset}), where the run starts;
+          [None] starts from the in-game offset's parity. A rolling estimate
+          that moves the CSF saves it there. *)
 }
 (** Where a Switch run saves its corrections. *)
 
-(** How a miss changes the existing offsets. *)
-type _ correction =
-  | Damped : { previous_seed_delta : int option } -> delta correction
-      (** Damp one-frame oscillation in the direct correction. *)
-  | Rolling : {
-      calibrator : Frlg_rng.Rolling_calibrator.t;
-      used_boot_offset_ms : int;
-      used_ingame_offset : int;
-      used_csf_offset : float;
-    }
-      -> (Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate)
-         correction  (** Update the rolling estimate and reject outliers. *)
+val saved_csf : persistence option -> float option
+(** [saved_csf_offset] of a Switch run's persistence; [None] without one. *)
+
+type correction = {
+  calibrator : Frlg_rng.Rolling_calibrator.t;
+      (** The rolling window the miss joins. *)
+  used_boot_offset_ms : int;  (** The boot offset the attempt used. *)
+  used_ingame_offset : int;  (** The in-game offset the attempt used. *)
+  used_csf_offset : float;  (** The CSF offset the attempt used. *)
+}
+(** How a miss changes the existing offsets: it joins the rolling window, which
+    rejects outliers. *)
 
 val rolling :
   calibrator:Frlg_rng.Rolling_calibrator.t ->
   used_boot_offset_ms:int ->
   used_ingame_offset:int ->
   used_csf_offset:float ->
-  (Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate)
   correction
-(** [Rolling] with the offsets the attempt used. *)
+(** A {!correction} with the offsets the attempt used. *)
 
 val report_and_calibrate :
   log:(string -> unit) ->
@@ -90,9 +83,9 @@ val report_and_calibrate :
   encounter:encounter ->
   target:target ->
   ?persistence:persistence ->
-  'a correction ->
+  correction ->
   Frlg_rng.Rng_miss_search.observation ->
-  'a option
+  (Frlg_rng.Rolling_calibrator.t * Frlg_rng.Rolling_calibrator.estimate) option
 (** Logs the observation and miss report. Uses the closest hit to correct the
     timing, optionally persisting the resulting change. Returns [None] when no
     hit is found or the rolling correction rejects the hit as an outlier. *)

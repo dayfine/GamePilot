@@ -49,6 +49,16 @@ Runs on: the Switch.
 - The rows only say which way to look first: the Bag remembers its cursor between heals, so the
   catcher finds each medicine by its icon on the list and checks the highlighted row before each
   A. A medicine it cannot find, or a cursor that is not on it, pauses the catch with nothing used.
+- `ball` is the ball thrown, and only that one: the catcher reads the X-button ball carousel
+  by the ball's icon (whatever the game's language) and presses A only when it shows `ball`.
+- `ball_row` (and `fallback_ball_steps` for `fallback_ball`) is only the first guess of how many
+  presses away it is, Left when negative; from there the catcher steps the same way one ball at
+  a time, reading each. A ball not found within a lap pauses the catch with nothing thrown.
+- Icons are known for the Poké, Premier, Great, Dusk, Quick, Dive, Nest, Net, Ultra and Luxury
+  Balls (console A's Bag, 2026-11-30). There is none yet for the Master Ball or the Timer Ball:
+  `ball=master` or `ball=timer` pauses before opening the carousel, and a Master Ball in the
+  Bag is never taken for another ball. Save a 1920x1080 frame of the carousel on a missing ball
+  for its icon.
 - The yellow Paralysis pill has not yet been seen by the catcher on a console: its colour is
   drawn from the badge art. On the first paralysis run, watch that the catcher stops using the
   status move once the pill shows, and save a frame of the paralysed foe for the reader's tests.
@@ -61,7 +71,7 @@ Give each as `--options KEY=VALUE`:
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
 | `target` | groudon \| kyogre \| latios \| latias \| mewtwo \| generic | default `groudon` | Target encounter label for logs and policy defaults. |
-| `ball` | luxury \| ultra \| timer \| dusk \| premier \| master | default `luxury` | Poké Ball type to throw. |
+| `ball` | luxury \| ultra \| timer \| dusk \| premier \| master \| great \| poke \| quick \| dive \| nest \| net | default `luxury` | Poké Ball to throw: thrown only once the ball carousel shows it (no icon yet for timer and master, which pause with nothing thrown). |
 | `lead_slot` | 1 to 6 | default `1` | 1-based party slot sent out at battle start. |
 | `battle_rows` | text | optional | For a catcher started mid-battle after switches: the party slots the in-battle Pokemon list shows, top to bottom, e.g. 6,1,3,4,5,2 (the first is on the field; overrides lead_slot). |
 | `fainted_slots` | text | optional | For a catcher started mid-battle: party slots already fainted, e.g. 2 or 2,5. |
@@ -80,13 +90,14 @@ Give each as `--options KEY=VALUE`:
 | `chipper_floor_pct` | 15 to 80 | default `30` | Stop heavy-chipping once foe HP is at or below this percent. |
 | `wall_slot` | 0 to 6 | default `6` | Optional 1-based party slot of defensive wall (0 disables). |
 | `wall_heal_move` | 0 to 4 | default `0` | Optional 1-based move slot of wall recovery move (0 uses Bag heal); not used while a Full Restore or Max Potion is left. |
+| `heal_reserve` | 0 to 6 | default `2` | Once the foe is statused and at its HP target, heal (medicine, the wall's heal move or a switch to the wall) only when this many party Pokemon or fewer can still fight; until then a faint just sends in the next one (0: never heal once balls are due). |
 | `max_balls` | 1 to 99 | default `60` | Pause after throwing this many balls. |
 | `max_turns` | 10 to 200 | default `80` | Pause after this many turns to guard against Struggle. |
 | `ball_pocket_steps` | -5 to 5 | default `0` | Horizontal pocket steps from initial battle Bag pocket to Poké Balls. |
-| `ball_row` | -20 to 20 | default `-1` | Horizontal steps in the X-button Poké Ball carousel (-1 = Left once for last ball / Luxury Ball). |
-| `fallback_ball` | none \| dusk \| timer \| ultra \| luxury \| premier \| master | default `none` | Optional higher-rate Poké Ball switched to at fallback_turn (e.g. dusk or timer) to prevent Struggle KOs. |
+| `ball_row` | -20 to 20 | default `-1` | First guess of the steps in the X-button Poké Ball carousel to ball, negative Left (-1 = Left once, from the Poké Ball to the last ball); the carousel is then read until it shows ball. |
+| `fallback_ball` | none \| luxury \| ultra \| timer \| dusk \| premier \| master \| great \| poke \| quick \| dive \| nest \| net | default `none` | Optional higher-rate Poké Ball switched to at fallback_turn (e.g. dusk or timer) to prevent Struggle KOs. |
 | `fallback_turn` | 1 to 200 | default `25` | Turn number at which to switch from ball to fallback_ball. |
-| `fallback_ball_steps` | -20 to 20 | default `-6` | Horizontal steps in the X-button Poké Ball carousel from ball to fallback_ball. |
+| `fallback_ball_steps` | -20 to 20 | default `-6` | First guess of the steps in the X-button Poké Ball carousel from ball to fallback_ball, read as for ball_row. |
 | `heal_pocket_steps` | -5 to 5 | default `0` | Horizontal pocket steps from initial battle Bag pocket to Medicine. |
 | `heal_row` | 0 to 20 | default `0` | 0-based row of the healing item in the Medicine pocket. |
 | `full_restores` | 0 to 99 | default `0` | Full Restores in the Bag: at half HP or less, the active Pokemon takes one before a Max Potion (0: none). |
@@ -185,6 +196,15 @@ A move no option names (Electrode's Discharge) is never used.
 5. **Heals:** At half HP or less, the Pokémon out takes a Full Restore, or a Max Potion once
    those are gone (as the fork's FRLG AutoStory heals in a hard fight). While either is left
    the wall does not use `wall_heal_move`; after that it does.
+
+   Once balls are due (the foe statused and at its HP target), no heal comes (no medicine, heal
+   move or switch to the wall) while more than `heal_reserve` (default 2) of our Pokémon can
+   still fight: a faint only sends in the next one, which costs no turn, where a heal costs a
+   ball (a shiny Latios once took 35 turns, 18 balls and 11 heals).
+
+   With that many or fewer left the heals come as above; `heal_reserve=0` never heals once
+   balls are due, and `heal_reserve=6` heals at every point. Before balls are due the status
+   user and the False Swiper still heal or retreat, so they live to do their jobs.
 6. **Out of PP:** On the move list the catcher reads the chosen move's PP before pressing A.
    A red number (none left), or a list still up 2 s after A, makes it press B back to the menu
    and choose again, never that move for the rest of the battle.
@@ -205,22 +225,41 @@ plates slide in over the field as the menu appears, and a bar read mid-slide is 
 The catcher reads the highlighted battle command before opening Fight, Pokémon, or Bag.
 If it cannot verify the intended row, it pauses without confirming a command.
 Inside those menus it still counts presses (the move list is read for PP only): the move row, the party row, the Bag
-pocket and `heal_row` (or a medicine's row), and the ball carousel are not read back, so a
-wrong row uses whichever item sits there.
+pocket and `heal_row` are not read back, so a wrong row uses whichever item sits there. A
+named medicine and the ball are read before each A.
 
 The Bag is assumed to open at the top of the pocket each time; a mid-battle heal has not yet run
 on the console.
 
 ## When it stops
 
-- **Caught:** After a ball throw, the party's EXP panel appears (after the caught text) or the
-  battle fades to black. The run ends on the EXP panel; press A to go on (to the Pokédex entry or
-  nickname prompt for a new species).
+- **Caught:** Only when the caught Pokémon's screen shows (the blue screen with its nickname
+  prompt). From the party's EXP panel on, the catcher presses B until the battle's black screen
+  is over: B answers No to the nickname, so the keyboard never opens. The run ends back in the
+  overworld, and only a catch passes, so only a catch is ever saved.
+- **Foe fainted (`foe_fainted`):** The EXP panel and the black screen came without the caught
+  Pokémon's screen: the foe fainted (Latios's Memento, Latias's Healing Wish, or our attack).
+  The run fails and nothing is saved; reload the save before the battle. A black screen or an
+  EXP panel is never taken for a catch on its own.
+- **Ended without either:** A black screen after a ball with no EXP panel (the foe fled, or our
+  party blacked out) pauses, and nothing is saved.
+- Not handled yet: a party member learning a move, or evolving, at the end of the battle. Either
+  makes a catch read as a failure (never as a false catch); finish the screens by hand and check
+  the Box.
 - **Paused:** Stops safely on turn limit, ball limit, a status move with no effect on the foe,
-  False Swipe out of PP with the foe's HP high, unexpected dialog, or timeout — never clicks Run.
+  False Swipe out of PP with the foe's HP high, a ball not in the carousel (left open, nothing
+  thrown), unexpected dialog, or timeout — never clicks Run.
 
 ## How it works
 
 Wires `Bdsp_battle_catch.Battle_catch_options`, `Bdsp_actions.Battle_catch_steps`, and
-`Pokemon_catch.Catch_runner` over `Bdsp_readers.Battle_hud` and `Bdsp_readers.Battle_move_list`
-(the move list's PP).
+`Pokemon_catch.Catch_runner` over `Bdsp_readers.Battle_hud`, `Bdsp_readers.Battle_move_list`
+(the move list's PP) and `Bdsp_readers.Ball_carousel` (the ball shown, by its icon).
+
+The battle's end is `Bdsp_actions.Battle_catch_end`, a port of the end of the fork's
+`PokemonBDSP_BasicCatcher.cpp`, with `Bdsp_readers.Receive_pokemon_screen` (from its
+`PokemonBDSP_ReceivePokemonDetector.cpp`) as the proof of a catch.
+
+That screen has not been captured on the console yet: on the first catch, check in the log that
+the catcher saw it ("the caught Pokémon's screen: caught") and save a frame of it for the
+reader's tests.

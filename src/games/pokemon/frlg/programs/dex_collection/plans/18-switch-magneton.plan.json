@@ -1,0 +1,17 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "18-switch-magneton",
+    "title": "From anywhere outdoors: shiny Magneton in the Power Plant, reached on Surf, timed for the Switch, deposited and healed in Lavender Town",
+    "start": {"anywhere": "outdoors"},
+    "events": [
+      {
+        "id": "magneton",
+        "fragment": "wild_rng_power_plant_catch",
+        "args": {"town": "lavender", "species": "magneton"}
+      }
+    ]
+  },
+  "execution": {"menu": "full"}
+}

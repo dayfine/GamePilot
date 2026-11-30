@@ -228,21 +228,23 @@ let calibrated_catch ~log ~show_counters ~find_encounter ~prepare capture ~party
         ~find_encounter:(find_encounter tgt.timings)
         capture ~party
 
-(* The CSF a run starts from: the in-game offset's odd parity as one frame on
-   the Switch (2 advances a frame), before any half-frame bump. *)
-let initial_csf_offset spec =
-  if spec.is_switch then float_of_int (spec.initial_ingame_offset land 1)
-  else 0.0
+(* The CSF a run starts from: the saved one, else the in-game offset's odd
+   parity as one frame on the Switch (2 advances a frame). *)
+let initial_csf_offset ?saved spec =
+  match saved with
+  | Some csf -> csf
+  | None when spec.is_switch -> float_of_int (spec.initial_ingame_offset land 1)
+  | None -> 0.0
 
-let make ~log ?(show_counters = Watch_report.counters) (spec : spec) :
-    Wild_rng.game_steps =
+let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
+    (spec : spec) : Wild_rng.game_steps =
   let attempt = ref 0 and total = max 1 spec.total_attempts in
   let st =
     {
       spec;
       boot_offset_ms = ref spec.initial_boot_offset_ms;
       ingame_offset = ref spec.initial_ingame_offset;
-      csf_offset = ref (initial_csf_offset spec);
+      csf_offset = ref (initial_csf_offset ?saved spec);
       target = ref spec.initial_target;
       calibrator = ref RC.empty;
       excluded = ref [];

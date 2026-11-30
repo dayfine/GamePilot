@@ -166,7 +166,7 @@ let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence ~label
       let encounter : Rng_miss_calibration.encounter =
         Wild { slots; super_rod = plan.encounter_method = P.Super_rod }
       in
-      let correction : _ Rng_miss_calibration.correction =
+      let correction : Rng_miss_calibration.correction =
         Rng_miss_calibration.rolling ~calibrator ~used_boot_offset_ms
           ~used_ingame_offset ~used_csf_offset
       in
@@ -181,6 +181,7 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
     Result.map rng_target_of_wild (P.target ~exclude_targets ~csf_offset p)
   in
   Cal.make ~log
+    ?initial_csf_offset:(Rng_miss_calibration.saved_csf persistence)
     {
       prefix = "Wild RNG";
       is_switch;

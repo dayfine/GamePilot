@@ -21,3 +21,10 @@ let promised_before ~plan_dir id =
         (fun (plan : Plan.t) ->
           Some (Postconditions.stated plan.postconditions))
         (load_plan ~plan_dir p)
+
+let first_start_promise ~party before =
+  if party = "" then before
+  else
+    Option.map
+      (fun (b : Pokemon_engine.Postconditions.t) -> { b with party = None })
+      before

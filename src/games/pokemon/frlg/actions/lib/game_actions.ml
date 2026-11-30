@@ -6,6 +6,7 @@ type context = {
   facing : unit -> Grid_geometry.Direction.t option;
   stocks : unit -> (Mart_plan.stocks, string) result;
   options : Run_options.t;
+  fly_user_memory : Fly_user_memory.t;
 }
 
 let resolve ctx member =
@@ -127,6 +128,7 @@ let body ctx (request : R.t) () =
   | Give_bag_item { item; to_ } ->
       Party_actions.give ~log ~item ~slot:(resolve ctx to_)
   | Party_swap s -> swap ctx s
+  | Mart_sell s -> Mart_sell.run ~log (Mart_sell.apply_options ctx.options s)
   | Buy_coins n -> Game_corner.buy_coins ~log n
   | Redeem_prize_mon n ->
       Game_corner.redeem_prize_mon ~log n;
@@ -139,7 +141,9 @@ let body ctx (request : R.t) () =
   | Surf -> Surf.surf ~log
   | Pc_deposit deposit ->
       let targets = deposited ctx deposit in
+      let emptied = Deposit_members.emptied_slots !(ctx.party) targets in
       Pc_deposit.deposit_targets ~log targets;
+      Fly_user_memory.members_left ~log ctx.fly_user_memory emptied;
       ctx.party := after_deposit !(ctx.party) targets
   | Pc_withdraw picks ->
       let species = Pc_withdraw.withdraw_all ~log picks in

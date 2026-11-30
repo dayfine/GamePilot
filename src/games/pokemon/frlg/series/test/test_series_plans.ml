@@ -55,6 +55,24 @@ let () =
            );
            ( "promised_before: a later one reads the one before" >:: fun _ ->
              assert_that (promised grind) (is_ok_and_holds (is_some_and __)) );
+           ( "first_start_promise: --party drops the promised party" >:: fun _ ->
+             let before =
+               Some
+                 {
+                   Pokemon_engine.Postconditions.none with
+                   party = Some (Party_in_order [ "paras" ]);
+                 }
+             in
+             let party b =
+               Option.bind b (fun (p : Pokemon_engine.Postconditions.t) ->
+                   p.party)
+             in
+             assert_that
+               (party (Plan_dir.first_start_promise ~party:"parasect" before))
+               is_none;
+             assert_that
+               (party (Plan_dir.first_start_promise ~party:"" before))
+               (is_some_and __) );
            ( "Guide_tables.rows: one row per checkpoint" >:: fun _ ->
              let dir = Lazy.force mail_glitch in
              let ids = Result.get_ok (Plan_dir.checkpoint_ids dir) in
