@@ -100,12 +100,20 @@ let decode ?(options = Run_options.none) ?(fallback = W.no_trainer_ids)
     (read ~options ~fallback ~default_frame_model)
     args
 
+let press_sequence : trigger -> R.Switch_rng_calibration.press_sequence =
+  function
+  | Talk -> Static_talk
+  | Poke_flute -> Static_poke_flute
+
 let apply_calibration (entry : R.Switch_rng_calibration.entry) p =
+  let ingame =
+    R.Switch_rng_calibration.ingame_offset entry (press_sequence p.trigger)
+  in
   {
     p with
     boot_offset_ms = p.boot_offset_ms + entry.boot_offset_ms;
     seed_shift = (p.seed_shift + entry.seed_shift) land W.seed_mask;
-    ingame_offset = p.ingame_offset + entry.ingame_offset;
+    ingame_offset = p.ingame_offset + ingame;
   }
 
 let timing_of = function Talk -> T.static | Poke_flute -> T.snorlax

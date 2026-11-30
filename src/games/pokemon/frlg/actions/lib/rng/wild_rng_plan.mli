@@ -246,7 +246,9 @@ val load_trainer_ids : unit -> (trainer_ids, string) result
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> t -> t
 (** Applies a persisted per-console Switch calibration entry to [t], combining
-    [boot_offset_ms], [seed_shift] (wrapping 16-bit), and [ingame_offset]. *)
+    [boot_offset_ms], [seed_shift] (wrapping 16-bit), and the entry's
+    {!Frlg_rng.Switch_rng_calibration.Wild} in-game offset (0 when the console
+    has learned none). *)
 
 val apply_timing_delta : boot_delta_ms:int -> ingame_delta:int -> t -> t
 (** Adds [boot_delta_ms] to [t.boot_offset_ms] and [ingame_delta] to

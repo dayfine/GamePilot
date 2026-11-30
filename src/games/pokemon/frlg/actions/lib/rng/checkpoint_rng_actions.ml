@@ -39,11 +39,11 @@ let no_console =
    known: pass --console ID (a console of consoles.json: gamepilot setup)"
 
 (* The plan with the console's calibration applied, and where a miss's
-   correction is saved. *)
-let console_calibration ~apply plan console_id =
+   correction is saved: the console's entry, under the plan's press sequence. *)
+let console_calibration ~apply ~press_sequence plan console_id =
   let calibrated entry =
     ( Option.fold ~none:plan ~some:(fun e -> apply e plan) entry,
-      Some { Rng_miss_calibration.path = None; console_id } )
+      Some { Rng_miss_calibration.path = None; console_id; press_sequence } )
   in
   Frlg_rng.Switch_rng_calibration.load_console ~console_id ()
   |> Result.map_error (Failure.cause ~repeats:true "bad_args")
@@ -51,11 +51,12 @@ let console_calibration ~apply plan console_id =
 
 (* On the "switch" frame model, the run's console's calibration; the run must
    know its console. *)
-let apply_switch_calibration t ~frame_model ~apply plan =
+let apply_switch_calibration t ~frame_model ~apply ~press_sequence plan =
   match (frame_model, t.config.console_id) with
   | "switch", None ->
       Error (Failure.cause ~repeats:true "no_console" no_console)
-  | "switch", Some console_id -> console_calibration ~apply plan console_id
+  | "switch", Some console_id ->
+      console_calibration ~apply ~press_sequence plan console_id
   | _ -> Ok (plan, None)
 
 let load_wild_rng_fallback options =
@@ -75,7 +76,7 @@ let wild_rng t (_ : Pokemon_engine.Plan.event) args =
   in
   let* plan, persistence =
     apply_switch_calibration t ~frame_model:plan.frame_model
-      ~apply:Wild_rng_plan.apply_calibration plan
+      ~apply:Wild_rng_plan.apply_calibration ~press_sequence:Wild plan
   in
   Menu_input.run (run_wild_rng t ?persistence plan)
 
@@ -109,7 +110,7 @@ let gift_rng t (_ : Pokemon_engine.Plan.event) args =
   let* plan = Gift_rng.decode ~options ~fallback ~default_frame_model args in
   let* plan, persistence =
     apply_switch_calibration t ~frame_model:plan.frame_model
-      ~apply:Gift_rng.apply_calibration plan
+      ~apply:Gift_rng.apply_calibration ~press_sequence:Gift plan
   in
   Menu_input.run (run_gift_rng t ?persistence plan)
 
@@ -150,6 +151,8 @@ let static_rng t (_ : Pokemon_engine.Plan.event) args =
   let* plan = Static_rng.decode ~options ~fallback ~default_frame_model args in
   let* plan, persistence =
     apply_switch_calibration t ~frame_model:plan.frame_model
-      ~apply:Static_rng.apply_calibration plan
+      ~apply:Static_rng.apply_calibration
+      ~press_sequence:(Static_rng.press_sequence plan.trigger)
+      plan
   in
   Menu_input.run (run_static_rng t ?persistence plan)

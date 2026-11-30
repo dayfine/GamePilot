@@ -64,7 +64,9 @@ val decode :
     ["advances"], and ["attempts"]. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
-(** Applies a persisted per-console Switch calibration entry to [plan]. *)
+(** Applies a persisted per-console Switch calibration entry to [plan]: its boot
+    offset and seed shift, and its {!Frlg_rng.Switch_rng_calibration.Gift}
+    in-game offset (0 when the console has learned none). *)
 
 val apply_timing_delta : boot_delta_ms:int -> ingame_delta:int -> plan -> plan
 (** Adds [boot_delta_ms] to [plan.boot_offset_ms] and [ingame_delta] to

@@ -114,6 +114,9 @@ manually.
   the one of the console the run drives (`--console ID`); a run whose console is not configured
   is refused before any button. Run calibration if attempts consistently miss the target seed or
   advance.
+- The boot offset is the console's; the in-game offset is kept per trigger (`static_talk`,
+  `static_poke_flute`), since a Poké Flute tune lands the advances far from a talk. A trigger
+  that has learned none starts from 0 and corrects it on its first miss.
 - Plan-level parameters (`species`, `trigger`, `attempts`, `catch_mode`, `boot_offset_ms`,
   `ingame_offset`, `visual_shiny_check`) are configured in `01-static-rng.plan.json`; `--options` currently
   overrides `ball`, `balls`, `tid`, and `sid`.

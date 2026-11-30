@@ -153,8 +153,16 @@ against the table's.
 **On the Switch.** A catch plan that names no `frame_model` or `seeds` takes the backend's: the
 Switch frame model (`Frlg_rng.Rng_timings.switch`) and the seed table
 `rng_seeds_switch_fr_eng.json`. The reset closes the GBA app from HOME, starts it again and
-presses A on the title at the target's seed. Each console's timing offsets (`boot_offset_ms`,
-`seed_shift`, `ingame_offset`) live in `switch_rng_calibration.json` in the local FRLG config.
+presses A on the title at the target's seed. Each console's timing offsets live in
+`switch_rng_calibration.json` in the local FRLG config.
+
+The file keeps `boot_offset_ms` and `seed_shift` per console, and under `ingame_offsets` one
+in-game offset per press sequence (`wild`, `gift`, `static_talk`, `static_poke_flute`), since
+each sequence lands a console's advances differently. A miss corrects the boot offset and its own
+sequence's in-game offset; a sequence with none reads 0.
+
+A version 1 file (one `ingame_offset` per console) is read with that offset as `wild`, and the
+next correction writes version 2.
 
 They are keyed by the console the run drives: the one `--console ID` names (or the console in
 `consoles.json` whose controller board `--serial` is). A Switch run with an RNG checkpoint on an
