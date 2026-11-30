@@ -196,6 +196,11 @@
   frlg_overworld_fixtures))
 
 (test
+ (name test_game_corner)
+ (modules test_game_corner)
+ (libraries ounit2 matchers gamepilot.frlg_actions))
+
+(test
  (name test_surf_off)
  (modules test_surf_off)
  (libraries

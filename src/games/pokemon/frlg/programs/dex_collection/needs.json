@@ -25,7 +25,7 @@
       "species": "dratini",
       "wanted": 2,
       "why": "Dragonite (Lv 55) is not wild; a wild Dragonair only comes from Safari Zone Super Rod, caught with Safari Balls, so a second Dratini prize is the cheaper source",
-      "checkpoint": "23-switch-dratini"
+      "checkpoint": "22-switch-dratini"
     },
     {
       "species": "articuno",
@@ -61,7 +61,7 @@
       "species": "clefairy",
       "wanted": 2,
       "why": "Clefable (Moon Stone) is not wild; not in the user's order",
-      "checkpoint": "22-switch-clefairy"
+      "checkpoint": "23-switch-clefairy"
     },
     {
       "species": "ekans",

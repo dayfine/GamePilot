@@ -3,8 +3,6 @@ module Postconditions = Pokemon_engine.Postconditions
 module A = Frlg_actions
 open Need
 
-let yen_per_coin = 20
-
 type acc = {
   members : (string * string) list;
       (** needed, with the action; newest first *)
@@ -102,8 +100,11 @@ let of_request stocks action acc : A.Action_requests.t -> acc = function
   | Party_swap (By_species (s, _)) -> use_member action acc s
   | Mart_sell s -> use_item action acc s.item
   | Party_swap (Slots _) | Read_caught _ -> acc
-  | Buy_coins coins ->
-      { acc with money = (coins * yen_per_coin, action) :: acc.money }
+  | Buy_coins purchase ->
+      {
+        acc with
+        money = (A.Game_corner.most_yen purchase, action) :: acc.money;
+      }
   | Ingame_trade { offer; receive } ->
       bring (Option.to_list receive) (use_member action acc offer)
   | Cut_tree _ | Surf -> field_move action (use_badge action acc)

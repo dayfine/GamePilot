@@ -12,11 +12,42 @@ let rec coin_batches total =
 
 let ( let* ) = J.( let* )
 
-let coins_of_args ~where args =
+type purchase = Coins of int | Up_to of int
+
+let max_coins = 9999
+let yen_per_coin = 20
+
+let coins_field ~where args =
   let* coins = J.int ~where "coins" args in
   if coins <= 0 || coins mod small <> 0 then
     J.error "%scoins is %d, not a positive multiple of %d." where coins small
-  else Ok coins
+  else Ok (Coins coins)
+
+let up_to_field ~where args =
+  let* total = J.int ~where "up_to" args in
+  if total <= 0 || total > max_coins then
+    J.error "%sup_to is %d, not 1 to %d." where total max_coins
+  else Ok (Up_to total)
+
+let coins_of_args ~where args =
+  match (J.find "coins" args, J.find "up_to" args) with
+  | Some _, Some _ -> J.error "%sgive coins or up_to, not both." where
+  | None, Some _ -> up_to_field ~where args
+  | _ -> coins_field ~where args
+
+let round_up_to_batch n = (n + small - 1) / small * small
+
+let to_buy ~held = function
+  | Coins n -> n
+  | Up_to total -> max 0 (round_up_to_batch (total - held))
+
+let describe = function
+  | Coins n -> Printf.sprintf "buy %d coins" n
+  | Up_to total -> Printf.sprintf "buy coins up to %d" total
+
+let most_yen = function
+  | Coins n -> n * yen_per_coin
+  | Up_to total -> total * yen_per_coin
 
 let fire_red_prizes = [ "abra"; "clefairy"; "dratini"; "scyther"; "porygon" ]
 let prize_slots = List.length fire_red_prizes
@@ -41,9 +72,43 @@ let buy_batch ~log batch =
   M.press Wire.A;
   M.settle_back ~label:(Printf.sprintf "buy %d coins" batch) ~log
 
-let buy_coins ~log coins =
-  log (Printf.sprintf "Game Corner: buy %d coins." coins);
-  List.iter (buy_batch ~log) (coin_batches coins)
+let bought ~before ~coins ~after = after >= before + coins
+
+let read_coins ~log when_ =
+  match Coin_case.read ~log with
+  | Some n -> n
+  | None -> M.fail "coins_unread" ("the Coin Case's count " ^ when_ ^ " buying")
+
+let affordable ~money coins = money >= coins * yen_per_coin
+
+let check_money ~log coins =
+  match Trainer_card_money.read ~log with
+  | None -> M.fail "money_unread" "the Trainer Card's money before buying coins"
+  | Some money when not (affordable ~money coins) ->
+      M.fail "coins_no_money"
+        (Printf.sprintf "%d coins cost $%d; the player has $%d." coins
+           (coins * yen_per_coin) money)
+  | Some _ -> ()
+
+let buy_counted ~log ~before coins =
+  check_money ~log coins;
+  log
+    (Printf.sprintf "Game Corner: buy %d coins (the Coin Case holds %d)." coins
+       before);
+  List.iter (buy_batch ~log) (coin_batches coins);
+  let after = read_coins ~log "after" in
+  if not (bought ~before ~coins ~after) then
+    M.fail "coins_not_bought"
+      (Printf.sprintf
+         "the Coin Case holds %d, not %d + %d: the clerk sold none or fewer."
+         after before coins)
+
+let buy_coins ~log purchase =
+  let before = read_coins ~log "before" in
+  match to_buy ~held:before purchase with
+  | 0 ->
+      log (Printf.sprintf "Game Corner: the Coin Case holds %d already." before)
+  | coins -> buy_counted ~log ~before coins
 
 (* The prize clerk talks in blue, so his page's arrow is blue, and the arrow
    reader knows only the red one (mg-01 run 3, 2026-11-23: "We exchange your
