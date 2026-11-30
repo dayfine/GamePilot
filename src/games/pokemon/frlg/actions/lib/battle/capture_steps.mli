@@ -47,6 +47,11 @@ val opening_line : Frlg_text.Species_names.t -> string -> string
 (** ["Wild SPEAROW appeared!"] for ["spearow"], ["Wild NIDORAN♂ appeared!"] for
     ["nidoran-m"]: the name as the game shows it. *)
 
+val read_foe_species : unit -> string option
+(** The species on the battle's opening page ("Wild GYARADOS appeared!") once
+    the page waits for its button (within 3 s), every species a candidate;
+    [None] when no page waits or none reads. *)
+
 val mark_timeout_ms : int
 (** 2 s for the caught mark's probes to measure on the action menu; a mark not
     measured in time reads as not caught. *)

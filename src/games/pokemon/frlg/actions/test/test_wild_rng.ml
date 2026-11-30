@@ -1071,7 +1071,36 @@ let watch_counters_cases =
       "";
   ]
 
+(* A wild miss's calibration catch: Spore first, its user never healing, up
+   to 10 balls; a Gyarados (catch rate 45) is left uncaught. *)
+let calibration_catch_cases =
+  let show species =
+    match
+      Wild_calibration_catch.policy ~log:ignore ~ball:"luxury-ball"
+        ~species:(fun () -> species)
+    with
+    | None -> "uncaught"
+    | Some (p : Pokemon_catch.Catch_state.policy) ->
+        let floor =
+          match p.status_setter with
+          | Some r -> Printf.sprintf "%.1f" r.hp_floor
+          | None -> "no spore"
+        in
+        Printf.sprintf "caught, spore floor %s" floor
+  in
+  [
+    case "calibration catch: shellder"
+      (fun () -> show (Some "shellder"))
+      "caught, spore floor 0.0";
+    case "calibration catch: gyarados"
+      (fun () -> show (Some "gyarados"))
+      "uncaught";
+    case "calibration catch: species unread"
+      (fun () -> show None)
+      "caught, spore floor 0.0";
+  ]
+
 let () =
   Table_test.run "wild_rng"
     (decoding @ policy_decoding @ method_decoding @ presses @ decisions
-   @ policy_decisions @ watch_counters_cases)
+   @ policy_decisions @ watch_counters_cases @ calibration_catch_cases)
