@@ -88,8 +88,15 @@ val decode :
     ["phase2"] | ["spore_ball"]), ["visual_shiny_check"], ["cal_ball_row"], and
     ["park_on_shiny"] and ["trigger"] (["talk"] | ["poke_flute"]). *)
 
+val press_sequence : trigger -> Frlg_rng.Switch_rng_calibration.press_sequence
+(** The calibration's press sequence for [trigger]: [Talk] learns
+    {!Frlg_rng.Switch_rng_calibration.Static_talk}'s in-game offset,
+    [Poke_flute] {!Frlg_rng.Switch_rng_calibration.Static_poke_flute}'s. *)
+
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
-(** Applies a persisted per-console Switch calibration entry to [plan]. *)
+(** Applies a persisted per-console Switch calibration entry to [plan]: its boot
+    offset and seed shift, and the in-game offset of
+    [press_sequence plan.trigger] (0 when the console has learned none). *)
 
 val target :
   ?exclude_targets:(int * int) list ->

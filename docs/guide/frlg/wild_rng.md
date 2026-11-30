@@ -125,7 +125,10 @@ the checkpoint (`wild_rng_not_shiny`) before the save, and the runner retries fr
 **On the Switch.** A plan that names no `frame_model` or `seeds` takes the backend's: on the
 Switch, `Frlg_rng.Rng_timings.switch` (two advances a frame, as the C++ counts) and
 `rng_seeds_switch_fr_eng.json`, plus the console's offsets from `switch_rng_calibration.json` in
-the local FRLG config directory.
+the local FRLG config directory: its boot offset and seed shift, and its `wild` in-game offset.
+
+Gift and static RNG runs keep in-game offsets of their own on the same console, so a Sweet Scent
+miss corrects only the wild one.
 
 The console is the one the run drives (`--console ID`, or the
 console in `consoles.json` whose controller board `--serial` is); a Switch run on an unconfigured

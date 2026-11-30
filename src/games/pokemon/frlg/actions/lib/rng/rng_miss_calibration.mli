@@ -55,6 +55,9 @@ type persistence = {
           ({!Frlg_rng.Switch_rng_calibration.default_path}). *)
   console_id : string;
       (** The console the run drives, whose entry the corrections update. *)
+  press_sequence : Frlg_rng.Switch_rng_calibration.press_sequence;
+      (** The presses the attempt timed, whose in-game offset the corrections
+          update; the console's boot offset is shared. *)
 }
 (** Where a Switch run saves its corrections. *)
 
