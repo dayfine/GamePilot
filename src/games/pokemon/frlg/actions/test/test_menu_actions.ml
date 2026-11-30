@@ -265,6 +265,25 @@ let use_from_item_menu () =
   Printf.sprintf "%s; %s; ends on %s" (outcome result) (S.presses_text screen)
     (S.screen_name (S.screen_at screen (screen.S.clock_ms + 200)))
 
+(* A key item's menu (USE, REGISTER, CANCEL) shows; DOWN then A on REGISTER,
+   500 ms after it showed, closes it back to the item list. *)
+let register_from_item_menu () =
+  let react screen (p : S.press) =
+    if a p && p.at_ms >= 500 && S.screen_at screen p.at_ms = S.Item_menu then
+      S.show screen ~at_ms:(p.at_ms + 100) (S.Bag_items [ ("SUPER ROD", 0) ])
+  in
+  let screen = S.create ~react () in
+  S.show screen ~at_ms:0 S.Item_menu;
+  let result =
+    S.run screen (fun () ->
+        Menu_input.run (fun () -> Register_item.register_in_menu "super-rod"))
+  in
+  Printf.sprintf "%s; %s; ends on %s" (outcome result) (S.presses_text screen)
+    (S.screen_name (S.screen_at screen (screen.S.clock_ms + 200)))
+
+let register_not_key_item () =
+  run (fun () -> Register_item.register ~log "potion")
+
 (* The bag from the Start menu as mGBA at 1x showed it (ace-02 verification
    run 9, 2026-11-25): A on BAG fades to black, the Items pocket reads (arrows,
    cursor on RETRO MAIL) [bag_reads_ms] after that A while it still fades in,
@@ -564,6 +583,12 @@ let () =
         give_to_slot_one "ok; A; ends on dialog arrow";
       case "USE on an item's menu: the A waits for the menu to take it"
         use_from_item_menu "ok; A; ends on black";
+      case "REGISTER on a key item's menu: DOWN, A, back on the list"
+        register_from_item_menu "ok; down, A; ends on bag items";
+      case "register_item: an item outside Key Items, nothing pressed"
+        register_not_key_item
+        "failed not_key_item: potion is not a key item: only key items \
+         register on SELECT; ";
       case
         "GIVE from the bag: the A on the item waits for the bag's fade-in \
          (ace-02 verification run 9, 1x: an A as the pocket read was dropped)"

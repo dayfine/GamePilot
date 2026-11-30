@@ -29,6 +29,7 @@ type t =
   | Pc_withdraw of Pc_withdraw_steps.pick list
   | Pick_up_item of string
   | Read_caught of { at_least : int option }
+  | Register_item of string
 
 let default_spin_batches = 25
 let holding_no_mail = "holding_no_mail"
@@ -166,6 +167,9 @@ let readers ~options stocks =
       into (fun i -> Pick_up_item i) (fun ~where a -> J.string ~where "item" a)
     );
     ("read_caught", read_caught);
+    ( "register_item",
+      into (fun i -> Register_item i) (fun ~where a -> J.string ~where "item" a)
+    );
   ]
 
 let names =
@@ -185,6 +189,7 @@ let names =
     "pc_withdraw";
     "pick_up_item";
     "read_caught";
+    "register_item";
   ]
 
 let decode ?(options = Run_options.none) stocks name args =
@@ -260,3 +265,4 @@ let to_string = function
   | Read_caught { at_least } ->
       "read the species caught"
       ^ Option.fold ~none:"" ~some:(Printf.sprintf ", at least %d") at_least
+  | Register_item item -> "register " ^ item ^ " on SELECT"

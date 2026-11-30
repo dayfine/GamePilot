@@ -100,7 +100,7 @@ let of_request stocks action acc : A.Action_requests.t -> acc = function
   | Give_bag_item { item; to_ } ->
       use_item action (use_action_member action acc to_) item
   | Party_swap (By_species (s, _)) -> use_member action acc s
-  | Party_swap (Slots _) -> acc
+  | Party_swap (Slots _) | Read_caught _ -> acc
   | Buy_coins coins ->
       { acc with money = (coins * yen_per_coin, action) :: acc.money }
   | Ingame_trade { offer; receive } ->
@@ -117,7 +117,7 @@ let of_request stocks action acc : A.Action_requests.t -> acc = function
         species
   | Pick_up_item item -> gain acc (item, 1)
   | Pc_withdraw picks -> bring (A.Pc_withdraw_steps.named picks) acc
-  | Redeem_prize_mon _ | Spin_for_encounter _ | Read_caught _ -> acc
+  | Redeem_prize_mon _ | Spin_for_encounter _ | Register_item _ -> acc
 
 (* The capture's ball budget (after --options overrides): an explicit [balls]
    in the plan or [--options balls=N] is respected verbatim; when [balls] is
