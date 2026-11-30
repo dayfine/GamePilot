@@ -1,0 +1,17 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "16-switch-magnemite",
+    "title": "From anywhere outdoors: shiny Magnemite in the Power Plant, timed for the Switch, deposited and healed",
+    "start": {"anywhere": "outdoors"},
+    "events": [
+      {
+        "id": "magnemite",
+        "fragment": "wild_rng_grass_catch",
+        "args": {"town": "route10", "spot": "power_plant_floor", "location": "power_plant", "species": "magnemite"}
+      }
+    ]
+  },
+  "execution": {"menu": "full"}
+}

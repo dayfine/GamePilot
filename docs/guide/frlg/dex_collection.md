@@ -37,10 +37,11 @@ Runs on: mGBA, the Switch (in its GBA app).
   ends outside Route 4's Center, where that checkpoint starts. It is timed for the Switch only.
 - From `13-shiny-meowth` on, each catch is timed for the Switch with the console's calibration, on
   spots already mapped: Meowth in Route 7's grass, and Voltorb (Route 10) and Drowzee (Route 11)
-  again for a save that skipped 02 and 03, which are timed for mGBA only.
+  again for a save that skipped 02 and 03, which are timed for mGBA only, then Magnemite, Pikachu
+  and Magneton on the Power Plant's floor (surfing there from Route 10's Center).
 
 <!-- generated:needs -->
-- 1 free party slot (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee)
+- 1 free party slot (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton)
 - blastoise in the party (party_swap)
 - parasect in the party (party_swap)
 - a member holds no Mail (pc_deposit)
@@ -51,7 +52,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - money at least ¥24000 (all the purchases)
 - luxury-ball at least x30 (wild_rng)
 - super-repel at least x1 (use_item)
-- poke-ball at least x109 (wild_rng)
+- poke-ball at least x200 (wild_rng)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -77,11 +78,11 @@ Give each as `--options KEY=VALUE`:
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 15-switch-drowzee --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 18-switch-magneton --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 15-switch-drowzee --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 15-switch-drowzee
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 18-switch-magneton --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 18-switch-magneton
 ```
 <!-- /generated -->
 
@@ -104,8 +105,11 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 13-shiny-meowth | From anywhere outdoors: shiny Meowth in Route 7 grass, deposited and healed |
 | 14-switch-voltorb | From anywhere outdoors: shiny Voltorb in Route 10's north grass, timed for the Switch, deposited and healed |
 | 15-switch-drowzee | From anywhere outdoors: shiny Drowzee in Route 11's west grass, timed for the Switch, deposited and healed |
+| 16-switch-magnemite | From anywhere outdoors: shiny Magnemite in the Power Plant, timed for the Switch, deposited and healed |
+| 17-switch-pikachu | From anywhere outdoors: shiny Pikachu in the Power Plant, timed for the Switch, deposited and healed |
+| 18-switch-magneton | From anywhere outdoors: shiny Magneton in the Power Plant, timed for the Switch, deposited and healed |
 
-<!-- plans: e05f2da03fe0 -->
+<!-- plans: d670fcd60377 -->
 <!-- /generated -->
 
 
@@ -128,6 +132,9 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 13-shiny-meowth | party includes paras; a member knows fly (fly); the thunder badge (fly); poke-ball at least x12 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 14-switch-voltorb | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 15-switch-drowzee | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 16-switch-magnemite | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 17-switch-pikachu | a member knows fly (fly); the thunder badge (fly); poke-ball at least x17 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 18-switch-magneton | a member knows fly (fly); the thunder badge (fly); poke-ball at least x57 (wild_rng); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## Known limits

@@ -288,6 +288,54 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/16-switch-magnemite.plan.json
+frlg 16-switch-magnemite from anywhere outdoors: 5 game_action, 4 route, 1 heal
+magnemite.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south
+magnemite.to_spot: [run] route to PowerPlant (5, 37) north
+magnemite.save_before: [save_game] game_action {}
+magnemite.catch: [wild_rng] game_action {"method":"grass","species":"magnemite","location":"power_plant"}
+magnemite.save_catch: [save_game] game_action {}
+magnemite.to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
+magnemite.deposit: [pc_deposit] game_action {"species":["magnemite"]}
+magnemite.to_nurse: [run] route to Route10_PokemonCenter_1F (7, 4) north
+magnemite.heal: heal
+magnemite.outside: [run] route to Route10 (13, 21) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/17-switch-pikachu.plan.json
+frlg 17-switch-pikachu from anywhere outdoors: 5 game_action, 4 route, 1 heal
+pikachu.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south
+pikachu.to_spot: [run] route to PowerPlant (5, 37) north
+pikachu.save_before: [save_game] game_action {}
+pikachu.catch: [wild_rng] game_action {"method":"grass","species":"pikachu","location":"power_plant"}
+pikachu.save_catch: [save_game] game_action {}
+pikachu.to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
+pikachu.deposit: [pc_deposit] game_action {"species":["pikachu"]}
+pikachu.to_nurse: [run] route to Route10_PokemonCenter_1F (7, 4) north
+pikachu.heal: heal
+pikachu.outside: [run] route to Route10 (13, 21) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/18-switch-magneton.plan.json
+frlg 18-switch-magneton from anywhere outdoors: 5 game_action, 4 route, 1 heal
+magneton.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south
+magneton.to_spot: [run] route to PowerPlant (5, 37) north
+magneton.save_before: [save_game] game_action {}
+magneton.catch: [wild_rng] game_action {"method":"grass","species":"magneton","location":"power_plant"}
+magneton.save_catch: [save_game] game_action {}
+magneton.to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
+magneton.deposit: [pc_deposit] game_action {"species":["magneton"]}
+magneton.to_nurse: [run] route to Route10_PokemonCenter_1F (7, 4) north
+magneton.heal: heal
+magneton.outside: [run] route to Route10 (13, 21) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolution-stones.plan.json
 frlg 01-evolution-stones from CeladonCity (11, 15) south: 4 route, 5 game_action
 to_4f_clerk: [run] route to CeladonCity_DepartmentStore_1F (6, 2) north
