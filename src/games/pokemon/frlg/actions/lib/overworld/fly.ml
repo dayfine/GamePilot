@@ -67,35 +67,67 @@ let take_off () =
       | Holds _ -> true
       | Timeout -> false)
 
+type landing = Landed | Look_again | No_landing
+
+let landing_verdict ~warp_faded ~left ~past_deadline =
+  if left || warp_faded then Landed
+  else if past_deadline then No_landing
+  else Look_again
+
+let remaining_ms deadline = max 0 (int_of_float (deadline -. Effects.now ()))
+let warp_window_ms = 10000
+
+(* After the take-off's fade: the departure town back, then the warp's fade
+   into the destination, both within [warp_window_ms]. *)
+let await_warp_fade () =
+  let deadline = Effects.now () +. float_of_int warp_window_ms in
+  let clear m = not (faded m) in
+  match Effects.await ~timeout_ms:(remaining_ms deadline) clear with
+  | Timeout -> false
+  | Holds _ -> (
+      match Effects.await ~timeout_ms:(remaining_ms deadline) faded with
+      | Holds _ -> true
+      | Timeout -> false)
+
 let left_departure before =
   match Effects.read () with
   | Some m -> Frlg_readers.Scene_signature.left ~before m
   | None -> false
 
-(* The fork's landing judge (judge_fly_landing()), looked at until it holds
-   or the landing's time is up: the overworld quiet (the talk settle) and the
-   screen no longer the departure town's, whose quiet with the bird over it
-   comes first. Its facing read has no reader here. *)
-let rec judge_landing ~log ~deadline plan before =
+(* The fork's landing judge, looked at until it holds or the landing's time
+   is up: the overworld quiet (the talk settle) and the screen no longer the
+   departure town's, whose quiet with the bird over it comes first; or, ours,
+   the warp's fade seen ([warp_faded]), as a Fly to the town the player
+   stands in lands where it took off. Its facing read has no reader here. *)
+let landed ~log town =
+  log ("Fly: landed in " ^ town ^ ".");
+  Ok ()
+
+let no_landing town =
+  fail "fly_no_landing"
+    (town ^ ": the screen still shows the departure town, no warp fade")
+
+let rec judge_landing ~log ~deadline ~warp_faded plan before =
   let town = plan.town.Fly_towns.name in
-  match
+  let settled =
     Scene_readings.settle Talk ~label:("fly to " ^ town) ~battle_ends:false ~log
-  with
+  in
+  let verdict () =
+    landing_verdict ~warp_faded ~left:(left_departure before)
+      ~past_deadline:(Effects.now () > deadline)
+  in
+  match Result.map verdict settled with
   | Error _ as e -> e
-  | Ok () when left_departure before ->
-      log ("Fly: landed in " ^ town ^ ".");
-      Ok ()
-  | Ok () when Effects.now () > deadline ->
-      fail "fly_no_landing"
-        (town ^ ": the screen still shows the departure town")
-  | Ok () -> judge_landing ~log ~deadline plan before
+  | Ok Landed -> landed ~log town
+  | Ok No_landing -> no_landing town
+  | Ok Look_again -> judge_landing ~log ~deadline ~warp_faded plan before
 
 let fly_from_map ~log plan before =
   ignore (Effects.submit (Fly_towns.cursor_presses plan.town));
   if take_off () then
-    judge_landing ~log
-      ~deadline:(Effects.now () +. float_of_int landing_timeout_ms)
-      plan before
+    let deadline = Effects.now () +. float_of_int landing_timeout_ms in
+    let warp_faded = await_warp_fade () in
+    judge_landing ~log ~deadline ~warp_faded plan before
   else fail "fly_no_takeoff" (plan.town.name ^ ": no fade after the town's A")
 
 let fly_steps ~log plan =
