@@ -31,3 +31,8 @@
   yojson)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
+
+(executable
+ (name hold_session)
+ (modules hold_session)
+ (libraries gamepilot.console_claim unix))
