@@ -67,6 +67,9 @@ let console_options =
     ("fallback_ball_steps", "-6");
     ("heal_pocket_steps", "0");
     ("heal_row", "0");
+    (* The runs predate heal_reserve and healed at every low HP: 6 never
+       holds a heal back. *)
+    ("heal_reserve", "6");
   ]
 
 let text_keys =

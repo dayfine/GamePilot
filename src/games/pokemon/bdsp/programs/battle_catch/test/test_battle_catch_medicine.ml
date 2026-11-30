@@ -25,6 +25,8 @@ let base_options =
     ("setup_move", "4");
     ("wall_slot", "2");
     ("wall_heal_move", "1");
+    (* Heal at every low HP, as these scripts need: 6 never holds one back. *)
+    ("heal_reserve", "6");
   ]
 
 let options pairs =

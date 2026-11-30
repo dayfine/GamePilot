@@ -291,6 +291,25 @@ let medicine_options =
 let throw_faint_turns =
   [ (luxury, [ Faint ]); (Send_in 1, []); (luxury, [ Caught ]) ]
 
+(* The user, 2026-11-30: a shiny Latios took 35 turns, 18 balls and 11
+   heals. With the default heal_reserve (2) and six Pokémon standing,
+   Venusaur (2: wall and False Swiper) at 4 tenths HP throws instead of
+   taking the Full Restore and faints; Electrode, next in the send-in order,
+   comes in and throws. *)
+let held_heal_turns =
+  [
+    (luxury, [ Player_hp 4 ]);
+    (luxury, [ Faint ]);
+    (Send_in 1, []);
+    (luxury, [ Caught ]);
+  ]
+
+let held_heal_options = ("heal_reserve", "2") :: medicine_options
+
+(* With only Venusaur and Electrode left (2 = heal_reserve), the heals come
+   as before. *)
+let reserve_heal_options = ("fainted_slots", "3,4,5,6") :: held_heal_options
+
 (* Console A, 2026-11-29 (battle-catch-testing-13): Venusaur's Synthesis
    (move 1) at 0/5 from earlier battles, where A does nothing; the catcher
    chose it and sat on the move list until it timed out. Here the list shows
@@ -304,16 +323,24 @@ let zero_pp_turns =
     (luxury, [ Caught ]);
   ]
 
-let options ~target pairs =
+let text_keys =
+  [ "target"; "ball"; "fallback_ball"; "battle_rows"; "fainted_slots" ]
+
+(* These scripts heal whenever HP runs low, as the catcher did before
+   [heal_reserve]: 6 never holds a heal back. A script for the held heals
+   passes its own. *)
+let options ?(heal_reserve = "6") ~target pairs =
   let declare (key, _) : Run_options.declared =
     let value =
-      if List.mem key [ "target"; "ball"; "fallback_ball"; "battle_rows" ] then
-        Run_options.Text
+      if List.mem key text_keys then Run_options.Text
       else Run_options.Int_range (-20, 99)
     in
     { key; value; presence = Required; doc = key }
   in
-  let pairs = ("target", target) :: pairs in
+  let pairs =
+    if List.mem_assoc "heal_reserve" pairs then ("target", target) :: pairs
+    else ("target", target) :: ("heal_reserve", heal_reserve) :: pairs
+  in
   Result.get_ok (Run_options.check (List.map declare pairs) pairs)
 
 let run state options =
@@ -434,6 +461,16 @@ let () =
     ~expected:
       "bdsp.battle_catch: CAUGHT latios (turns=5 balls=3 switches=0 heals=2)"
     medicine_options;
+  check_catch ~target:"latios" ~rows:[ 2; 1; 3; 4; 5; 6 ] ~foe_hp:1
+    ~paralyzed:true ~row:0 ~turns:held_heal_turns
+    ~expected:
+      "bdsp.battle_catch: CAUGHT latios (turns=3 balls=3 switches=1 heals=0)"
+    held_heal_options;
+  check_catch ~target:"latios" ~rows:[ 2; 1; 3; 4; 5; 6 ] ~foe_hp:1
+    ~paralyzed:true ~row:0 ~turns:medicine_turns
+    ~expected:
+      "bdsp.battle_catch: CAUGHT latios (turns=5 balls=3 switches=0 heals=2)"
+    reserve_heal_options;
   check_catch ~target:"latios" ~rows:[ 2; 1; 3; 4; 5; 6 ] ~foe_hp:1
     ~paralyzed:true ~row:0 ~turns:throw_faint_turns
     ~expected:

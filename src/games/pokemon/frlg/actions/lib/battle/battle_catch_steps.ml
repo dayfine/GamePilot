@@ -247,6 +247,7 @@ let build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot ~spore_move
     max_turns;
     send_in_order;
     medicines = [];
+    heal_reserve = None;
   }
 
 let phase1_policy ?(ball_name = default_ball_name)
@@ -295,4 +296,5 @@ let spore_ball_policy ?(ball_name = default_ball_name)
     fallback_status_setter = None;
     status_tries = None;
     medicines = [];
+    heal_reserve = None;
   }

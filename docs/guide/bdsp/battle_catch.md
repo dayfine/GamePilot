@@ -90,6 +90,7 @@ Give each as `--options KEY=VALUE`:
 | `chipper_floor_pct` | 15 to 80 | default `30` | Stop heavy-chipping once foe HP is at or below this percent. |
 | `wall_slot` | 0 to 6 | default `6` | Optional 1-based party slot of defensive wall (0 disables). |
 | `wall_heal_move` | 0 to 4 | default `0` | Optional 1-based move slot of wall recovery move (0 uses Bag heal); not used while a Full Restore or Max Potion is left. |
+| `heal_reserve` | 0 to 6 | default `2` | Once the foe is statused and at its HP target, heal (medicine, the wall's heal move or a switch to the wall) only when this many party Pokemon or fewer can still fight; until then a faint just sends in the next one (0: never heal once balls are due). |
 | `max_balls` | 1 to 99 | default `60` | Pause after throwing this many balls. |
 | `max_turns` | 10 to 200 | default `80` | Pause after this many turns to guard against Struggle. |
 | `ball_pocket_steps` | -5 to 5 | default `0` | Horizontal pocket steps from initial battle Bag pocket to Poké Balls. |
@@ -195,6 +196,15 @@ A move no option names (Electrode's Discharge) is never used.
 5. **Heals:** At half HP or less, the Pokémon out takes a Full Restore, or a Max Potion once
    those are gone (as the fork's FRLG AutoStory heals in a hard fight). While either is left
    the wall does not use `wall_heal_move`; after that it does.
+
+   Once balls are due (the foe statused and at its HP target), no heal comes (no medicine, heal
+   move or switch to the wall) while more than `heal_reserve` (default 2) of our Pokémon can
+   still fight: a faint only sends in the next one, which costs no turn, where a heal costs a
+   ball (a shiny Latios once took 35 turns, 18 balls and 11 heals).
+
+   With that many or fewer left the heals come as above; `heal_reserve=0` never heals once
+   balls are due, and `heal_reserve=6` heals at every point. Before balls are due the status
+   user and the False Swiper still heal or retreat, so they live to do their jobs.
 6. **Out of PP:** On the move list the catcher reads the chosen move's PP before pressing A.
    A red number (none left), or a list still up 2 s after A, makes it press B back to the menu
    and choose again, never that move for the rest of the battle.

@@ -21,17 +21,6 @@ let foe_target = 0.15
 let foe_rechip = 0.35
 let pct_divisor = 100.0
 
-(* The [ball] option's values: "poke" is the Poké Ball, the others the
-   capitalised word's Ball. *)
-let ball_keys =
-  [ "luxury"; "ultra"; "timer"; "dusk"; "premier"; "master" ]
-  @ [ "great"; "poke"; "quick"; "dive"; "nest"; "net" ]
-
-let ball_display_name = function
-  | "poke" -> Ok "Poké Ball"
-  | key when List.mem key ball_keys -> Ok (String.capitalize_ascii key ^ " Ball")
-  | other -> Error (Printf.sprintf "unknown ball %S" other)
-
 let dedup_slots slots =
   let rec loop seen acc = function
     | [] -> List.rev acc
@@ -190,8 +179,8 @@ let make_wall s =
     in
     Some { CS.slot = s.wall_slot; heal_move_slot; hp_floor = wall_hp }
 
-let build_policy ~ball_name ~fallback_ball ~max_balls ~max_turns ~status_tries s
-    : CS.policy =
+let build_policy ~ball_name ~fallback_ball ~max_balls ~max_turns ~status_tries
+    ~heal_reserve s : CS.policy =
   let all_slots = List.init lim.max_slot (fun i -> i + 1) in
   let send_in_order =
     dedup_slots
@@ -224,27 +213,8 @@ let build_policy ~ball_name ~fallback_ball ~max_balls ~max_turns ~status_tries s
     max_turns;
     send_in_order;
     medicines = [];
+    heal_reserve = Some heal_reserve;
   }
-
-let default_fallback_turn = 25
-let default_fallback_steps = -6
-
-let parse_fallback opts =
-  let key =
-    Option.value ~default:"none" (Run_options.find opts "fallback_ball")
-  in
-  let* steps =
-    int_opt ~key:"fallback_ball_steps" ~default:default_fallback_steps
-      ~min:(-lim.max_row) ~max:lim.max_row opts
-  in
-  if key = "none" then Ok (None, steps)
-  else
-    let* name = ball_display_name key in
-    let* turn =
-      int_opt ~key:"fallback_turn" ~default:default_fallback_turn ~min:1
-        ~max:lim.max_turns opts
-    in
-    Ok (Some (turn, name), steps)
 
 let of_run_options opts =
   let target =
@@ -253,9 +223,11 @@ let of_run_options opts =
   let ball_key =
     Option.value ~default:"luxury" (Run_options.find opts "ball")
   in
-  let* ball_name = ball_display_name ball_key in
+  let* ball_name = Battle_catch_balls.display_name ball_key in
 
-  let* fallback_ball, fallback_ball_steps = parse_fallback opts in
+  let* fallback_ball, fallback_ball_steps =
+    Battle_catch_balls.parse_fallback opts
+  in
   let* max_balls =
     int_opt ~key:"max_balls" ~default:lim.default_max_balls ~min:1
       ~max:lim.max_balls opts
@@ -268,6 +240,10 @@ let of_run_options opts =
     int_opt ~key:"status_tries" ~default:CS.default_status_tries ~min:1
       ~max:lim.max_status_tries opts
   in
+  let* heal_reserve =
+    int_opt ~key:"heal_reserve" ~default:CS.default_heal_reserve ~min:0
+      ~max:lim.max_slot opts
+  in
   let* slots = parse_slots opts in
   let* bag = parse_bag opts in
   let* start =
@@ -275,7 +251,7 @@ let of_run_options opts =
   in
   let policy =
     build_policy ~ball_name ~fallback_ball ~max_balls ~max_turns ~status_tries
-      slots
+      ~heal_reserve slots
   in
   Ok
     {
