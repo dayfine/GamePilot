@@ -181,6 +181,7 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
     Result.map rng_target_of_wild (P.target ~exclude_targets ~csf_offset p)
   in
   Cal.make ~log
+    ?initial_csf_offset:(Rng_miss_calibration.saved_csf persistence)
     {
       prefix = "Wild RNG";
       is_switch;

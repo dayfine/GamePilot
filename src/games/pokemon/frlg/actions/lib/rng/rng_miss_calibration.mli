@@ -58,8 +58,16 @@ type persistence = {
   press_sequence : Frlg_rng.Switch_rng_calibration.press_sequence;
       (** The presses the attempt timed, whose in-game offset the corrections
           update; the console's boot offset is shared. *)
+  saved_csf_offset : float option;
+      (** The sequence's CSF offset as the console's calibration saved it
+          ({!Frlg_rng.Switch_rng_calibration.csf_offset}), where the run starts;
+          [None] starts from the in-game offset's parity. A rolling estimate
+          that moves the CSF saves it there. *)
 }
 (** Where a Switch run saves its corrections. *)
+
+val saved_csf : persistence option -> float option
+(** [saved_csf_offset] of a Switch run's persistence; [None] without one. *)
 
 (** How a miss changes the existing offsets. *)
 type _ correction =

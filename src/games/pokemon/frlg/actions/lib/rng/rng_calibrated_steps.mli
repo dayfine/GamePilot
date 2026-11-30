@@ -113,6 +113,7 @@ type spec = {
 val make :
   log:(string -> unit) ->
   ?show_counters:(Wire.Watch.counter list -> unit) ->
+  ?initial_csf_offset:float ->
   spec ->
   Wild_rng.game_steps
 (** Builds live {!Wild_rng.game_steps} with rolling Switch auto-calibration. *)

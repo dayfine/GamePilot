@@ -22,6 +22,7 @@ let entry_a : C.entry =
     boot_offset_ms = -50;
     seed_shift = 0x0008;
     ingame_offsets = [ (Wild, -22); (Static_poke_flute, 3) ];
+    csf_offsets = [];
     updated_at = "2026-11-27T00:00:00Z";
   }
 
@@ -30,6 +31,7 @@ let entry_b : C.entry =
     boot_offset_ms = 17;
     seed_shift = 0xfffc;
     ingame_offsets = [ (Gift, 4); (Static_talk, 2) ];
+    csf_offsets = [];
     updated_at = "2026-11-27T01:23:45Z";
   }
 
@@ -91,6 +93,7 @@ let test_decode_v1_migration () =
       boot_offset_ms = 754;
       seed_shift = 0;
       ingame_offsets = [ (Wild, -22) ];
+      csf_offsets = [];
       updated_at = "2026-11-27T16:23:00Z";
     }
   in
@@ -156,6 +159,7 @@ let test_refine_offset () =
       boot_offset_ms = -33;
       seed_shift = 2;
       ingame_offsets = [ (Wild, 1); (Gift, 9) ];
+      csf_offsets = [];
       updated_at = "2026-11-26T00:00:00Z";
     }
   in
@@ -175,6 +179,7 @@ let test_refine_offset () =
       boot_offset_ms = -33;
       seed_shift = 6;
       ingame_offsets = [ (Wild, -4); (Gift, 9) ];
+      csf_offsets = [];
       updated_at = "2026-11-27T00:00:00Z";
     };
   (* Landing early with 16-bit seed wraparound: 0x0001 -> 0xffff (-2 mod 65536). *)
@@ -244,6 +249,7 @@ let test_file_persistence () =
           boot_offset_ms = 0;
           seed_shift = 4;
           ingame_offsets = [ (Gift, -3) ];
+          csf_offsets = [];
           updated_at = "2026-11-27T08:00:00Z";
         }
       in
@@ -270,6 +276,7 @@ let test_file_persistence () =
              boot_offset_ms = 0;
              seed_shift = 3;
              ingame_offsets = [ (Wild, 2); (Gift, -3) ];
+             csf_offsets = [];
              updated_at = "2026-11-27T08:05:00Z";
            }))
 
@@ -279,6 +286,7 @@ let test_refine_timing_and_record () =
       boot_offset_ms = -50;
       seed_shift = 4;
       ingame_offsets = [ (Wild, -22) ];
+      csf_offsets = [];
       updated_at = "2026-11-26T00:00:00Z";
     }
   in
@@ -289,6 +297,7 @@ let test_refine_timing_and_record () =
       boot_offset_ms = -67;
       seed_shift = 4;
       ingame_offsets = [ (Wild, -22); (Static_poke_flute, 3) ];
+      csf_offsets = [];
       updated_at = "2026-11-27T09:00:00Z";
     };
   with_temp_path (fun path ->
@@ -304,6 +313,7 @@ let test_refine_timing_and_record () =
           boot_offset_ms = 754;
           seed_shift = 0;
           ingame_offsets = [ (Wild, -22); (Static_poke_flute, 25) ];
+          csf_offsets = [];
           updated_at = "";
         }
       in
@@ -340,6 +350,38 @@ let test_super_rod_sequence () =
   assert_eq "super_rod offset" (offset true) (Ok (Some 16));
   assert_eq "wild offset kept apart" (offset false) (Ok (Some (-22)))
 
+(* The CSF the rolling calibration left is kept per sequence: written under
+   "csf_offsets" (left out when none), read back, an integer read as a float,
+   and record_csf sets it without touching the in-game offsets. *)
+let test_csf_offsets () =
+  let with_csf = C.with_csf_offset entry_a Super_rod 0.5 in
+  assert_eq "csf lookup" (C.csf_offset with_csf Super_rod) (Some 0.5);
+  assert_eq "csf missing" (C.csf_offset with_csf Wild) None;
+  let store = [ ("switch-a", with_csf) ] in
+  assert_eq "csf round-trip" (C.of_json (C.to_json store)) (Ok store);
+  let decoded =
+    C.of_json
+      (json
+         {|{"version": 2, "consoles": {"switch-a": {"boot_offset_ms": 0,
+            "seed_shift": 0, "ingame_offsets": {"super_rod": -5},
+            "csf_offsets": {"super_rod": 1}, "updated_at": ""}}}|})
+  in
+  assert_eq "integer csf read as float"
+    (Result.map
+       (fun st ->
+         Option.bind (C.find st ~console_id:"switch-a") (fun e ->
+             C.csf_offset e Super_rod))
+       decoded)
+    (Ok (Some 1.0));
+  with_temp_path (fun path ->
+      let _ = C.save ~path [ ("switch-a", entry_a) ] in
+      assert_eq "record_csf"
+        (C.record_csf ~path ~console_id:"switch-a" Super_rod (-0.5))
+        (Ok (C.with_csf_offset entry_a Super_rod (-0.5)));
+      assert_eq "record_csf persisted"
+        (C.load_console ~path ~console_id:"switch-a" ())
+        (Ok (Some (C.with_csf_offset entry_a Super_rod (-0.5)))))
+
 let () =
   test_json_roundtrip ();
   test_encode_v2 ();
@@ -352,4 +394,5 @@ let () =
   test_file_persistence ();
   test_refine_timing_and_record ();
   test_super_rod_sequence ();
+  test_csf_offsets ();
   print_endline "OK"
