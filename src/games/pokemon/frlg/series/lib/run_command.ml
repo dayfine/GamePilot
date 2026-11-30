@@ -149,22 +149,6 @@ let check_from_event f mode ~checkpoints =
 
 let from_event f = Option.map (fun first -> (first, f.to_event)) f.from_event
 
-let filter_for_target ~plan_dir options ids =
-  let* target = Dex_targets.of_options options in
-  let* wanted = Dex_needs.load ~plan_dir in
-  match target with
-  | None -> Ok ids
-  | Some mode ->
-      let* counts = Dex_targets.load_counts () in
-      let* kept, skipped =
-        Dex_targets.filter_checkpoints ~plan_dir ~wanted ~mode ~counts ids
-      in
-      List.iter
-        (fun (id, why) ->
-          Printf.printf "[Checkpoints] %s: skipped (%s)\n%!" id why)
-        skipped;
-      Ok kept
-
 (* The command's hold on the console: its claim, for the whole command
    (pre-flight, make-room and every checkpoint). *)
 let on_console program plan_dir backend body =
@@ -213,6 +197,42 @@ let console_id ?consoles ~plan_dir ~from_id ~to_id
   | Mgba _ -> Ok None
   | Switch _ -> switch_console ?consoles ~plan_dir ~from_id ~to_id backend
 
+(* A series' setup: its checkpoints on the watch page, its own daemons. *)
+let live_setup program (f : Pokemon_flags.flags) ~info ~world ~backend ~target
+    ~viewport ~console_id ~mode ~policy checkpoints : Live_checkpoint.setup =
+  let series : Series_daemons.series =
+    { info; mode = Checkpoint_trials.mode_to_string mode; checkpoints }
+  in
+  {
+    states = f.states;
+    runs_dir = f.runs_dir;
+    backend;
+    common = { f.game.common with port = f.port };
+    mode;
+    policy;
+    world;
+    info;
+    program_options = program.options;
+    daemons =
+      Series_daemons.create_for_runs ~daemon:f.daemon ~runs_dir:f.runs_dir
+        ~target ~viewport ~daemon_flags:f.daemon_flags ~port:f.port
+        ~watch:f.watch series;
+    save_after_pass = f.save_after_pass;
+    close_game = f.close_game;
+    home_tile = program.home_tile;
+    max_rounds = f.max_rounds;
+    from_event = from_event f;
+    console_id;
+  }
+
+(* The save a census is of (Census_cache). *)
+let census_save (f : Pokemon_flags.flags) ~console_id ~from_id
+    (backend : Daemon_process.backend) : Census_cache.save =
+  match (backend, console_id) with
+  | Switch _, Some id -> Console id
+  | Switch _, None -> Console "switch"
+  | Mgba _, _ -> Mgba_state (Filename.concat f.states (from_id ^ ".start.ss"))
+
 let series_on program plan_dir (f : Pokemon_flags.flags) ~mode ~from_id ~to_id
     ~viewport ~console_id backend target =
   let* plan_dir, from_id =
@@ -221,42 +241,37 @@ let series_on program plan_dir (f : Pokemon_flags.flags) ~mode ~from_id ~to_id
   in
   let* policy = Checkpoint_trials.policy ?runs:f.runs mode in
   let* range = Plan_dir.select_range ~plan_dir ~from_id ~to_id in
-  let* selected = filter_for_target ~plan_dir program.options range.selected in
-  let* () = check_from_event f mode ~checkpoints:(List.length selected) in
   let* world = Frlg_checkpoints.Checkpoint_run.load_world () in
   let info =
     run_info program plan_dir f Checkpoints ~from_id:range.from_id
       ~to_id:range.to_id
   in
-  let mode_name = Checkpoint_trials.mode_to_string mode in
-  let series : Series_daemons.series =
-    { info; mode = mode_name; checkpoints = selected }
+  let setup_for =
+    live_setup program f ~info ~world ~backend ~target ~viewport ~console_id
   in
-  let daemons =
-    Series_daemons.create_for_runs ~daemon:f.daemon ~runs_dir:f.runs_dir ~target
-      ~viewport ~daemon_flags:f.daemon_flags ~port:f.port ~watch:f.watch series
+  let* census_policy = Checkpoint_trials.policy Checkpoint_trials.Testing in
+  let run_series ~plan_dir ids =
+    let setup = setup_for ~mode:Testing ~policy:census_policy ids in
+    Checkpoint_series.run ~plan_dir
+      {
+        setup with
+        save_after_pass = false;
+        close_game = false;
+        from_event = None;
+      }
+      ids ~after:None
   in
-  let setup : Live_checkpoint.setup =
-    {
-      states = f.states;
-      runs_dir = f.runs_dir;
-      backend;
-      common = { f.game.common with port = f.port };
-      mode;
-      policy;
-      world;
-      info;
-      program_options = program.options;
-      daemons;
-      save_after_pass = f.save_after_pass;
-      close_game = f.close_game;
-      home_tile = program.home_tile;
-      max_rounds = f.max_rounds;
-      from_event = from_event f;
-      console_id;
-    }
+  let* selected =
+    Census_command.filter ~plan_dir ~options:program.options
+      ~runs_dir:f.runs_dir ~run_series
+      (census_save f ~console_id ~from_id:range.from_id backend)
+      range.selected
   in
-  Ok (Checkpoint_series.run ~plan_dir setup selected ~after:range.after)
+  let* () = check_from_event f mode ~checkpoints:(List.length selected) in
+  Ok
+    (Checkpoint_series.run ~plan_dir
+       (setup_for ~mode ~policy selected)
+       selected ~after:range.after)
 
 let run_series program plan_dir (f : Pokemon_flags.flags) =
   let* from_id = required "--from" f.from_id in

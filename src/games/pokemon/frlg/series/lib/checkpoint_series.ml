@@ -150,24 +150,15 @@ let keep_uncapped_end (setup : Run.setup) id ~next runs =
         cap
   | None -> keep_end setup id ~next runs
 
-let record_species cp_id species =
-  match Dex_targets.record_caught species with
-  | Ok () ->
-      Printf.printf "[Checkpoints] %s: recorded %s in local dex progress\n%!"
-        cp_id species
-  | Error e ->
-      Printf.printf "[Checkpoints] %s: dex progress not saved: %s\n%!" cp_id e
-
-let record_dex_progress (setup : Run.setup) (cp : Run.checkpoint) =
-  match
-    ( Run_options.find setup.program_options "target",
-      Dex_targets.plan_species cp.plan )
-  with
-  | Some _, Some species -> record_species cp.id species
+(* A pass changes the save: the console's kept box census is out of date
+   (Census_cache; on mGBA the start state written after it says so). *)
+let census_stale (setup : Run.setup) =
+  match (setup.backend, setup.console_id) with
+  | Daemon_process.Switch _, Some id -> Census_cache.mark_pass (Console id)
   | _ -> ()
 
 let on_pass (setup : Run.setup) (cp : Run.checkpoint) ~next runs =
-  record_dex_progress setup cp;
+  if cp.id <> Census_command.id then census_stale setup;
   if Event_range.keeps_end (Run.partial_range cp) setup.policy then
     keep_uncapped_end setup cp.id ~next runs
 
@@ -201,6 +192,7 @@ let rounds_ended (setup : Run.setup) (cp : Run.checkpoint) chain ~next runs
     (Run.capped_note setup cp);
   chain :=
     Chain_progress.end_rounds !chain ~passed ~now_ms:(Run_record.now_ms ());
+  if passed then census_stale setup;
   if passed && setup.policy.keeps_end then
     keep_uncapped_end setup cp.id ~next runs;
   passed

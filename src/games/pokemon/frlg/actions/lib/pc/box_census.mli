@@ -20,12 +20,17 @@ type count = {
 }
 (** One species' count. *)
 
-val census : log:(string -> unit) -> check:(string -> bool) -> count list
-(** The party, then the boxes, back on the overworld; each Pokémon logged, then
-    each species' count, by species. Fails as [box_census] naming why. *)
+val census :
+  log:(string -> unit) -> check:(string -> bool) -> Box_census_steps.entry list
+(** The party, then the boxes, back on the overworld: every Pokémon by box and
+    slot, each logged, then each species' {!count}, by species. Fails as
+    [box_census] naming why. *)
 
 val handlers :
   log:(string -> unit) -> (string * Pokemon_engine.Game.game_action) list
-(** [box_census], args [{"shiny_check": "all" | [<species>, ...]}]: the summary
-    is read for those species (and any slot PKMN DATA names no species for);
-    without it, for none. *)
+(** [box_census], args
+    [{"shiny_check": "all" | [<species>, ...], "ledger": [<line>, ...]}]: the
+    summary is read for those species, the ledger's ({!Census_ledger.checks})
+    and any slot PKMN DATA names no species for; then each ledger line's have is
+    logged and the census kept in the run folder as {!Census_ledger.file_name}.
+*)

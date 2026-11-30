@@ -137,7 +137,18 @@ let census ~log ~check =
        (List.length entries)
        (List.length
           (List.filter (fun (e : Steps.entry) -> e.box = party_box) entries)));
-  counts
+  entries
+
+(* The ledger's lines against the census, on the log; the census kept in the
+   run folder. *)
+let report ~log lines entries =
+  List.iter
+    (fun h -> log ("Census have: " ^ Census_ledger.have_text h ^ "."))
+    (Census_ledger.tally lines entries);
+  Option.iter
+    (fun path -> log ("Census: kept as " ^ path ^ "."))
+    (Effects.keep_run_file Census_ledger.file_name
+       (Yojson.Safe.pretty_to_string (Census_ledger.to_census_json entries)))
 
 let bad_check =
   Error
@@ -158,8 +169,16 @@ let check_of_args (fields : Json_field.obj) =
   | Some (`List l) -> names_check l
   | Some _ -> bad_check
 
+let lines_of args =
+  Result.map_error
+    (Pokemon_engine.Failure.cause ~repeats:true "bad_args")
+    (Census_ledger.lines_of_args ~where:"box_census: " args)
+
 let box_census ~log (_ : Pokemon_engine.Plan.event) args =
-  Result.bind (check_of_args args) (fun check ->
-      Menu_input.run (fun () -> ignore (census ~log ~check : count list)))
+  let ( let* ) = Result.bind in
+  let* asked = check_of_args args in
+  let* lines = lines_of args in
+  let check s = asked s || Census_ledger.checks lines s in
+  Menu_input.run (fun () -> report ~log lines (census ~log ~check))
 
 let handlers ~log = [ ("box_census", box_census ~log) ]

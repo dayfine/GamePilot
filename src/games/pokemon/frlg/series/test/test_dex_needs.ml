@@ -71,6 +71,41 @@ let test_dex_collection_ledger _ =
     (show (Dex_needs.load ~plan_dir:(plan_dir "mail_glitch")))
     (equal_to ~printer:Fun.id "")
 
+let test_also _ =
+  let line =
+    `Assoc
+      [
+        ("format", `String "gamepilot-dex-needs/1");
+        ( "needs",
+          `List
+            [
+              `Assoc
+                [
+                  ("species", `String "Horsea");
+                  ("wanted", `Int 2);
+                  ("also", `List [ `String "Seadra" ]);
+                ];
+            ] );
+      ]
+  in
+  assert_that
+    (Result.map
+       (List.map (fun (l : Frlg_actions.Census_ledger.line) -> l.also))
+       (Dex_needs.decode_lines ~where:"" line))
+    (equal_to (Ok [ [ "seadra" ] ]))
+
+let test_dex_collection_lines _ =
+  let lines =
+    Result.get_ok (Dex_needs.load_lines ~plan_dir:(plan_dir "dex_collection"))
+  in
+  let also species =
+    List.find_map
+      (fun (l : Frlg_actions.Census_ledger.line) ->
+        if l.species = species then Some l.also else None)
+      lines
+  in
+  assert_that (also "dratini") (equal_to (Some [ "dragonair"; "dragonite" ]))
+
 let () =
   run_test_tt_main
     ("dex_needs"
@@ -78,4 +113,6 @@ let () =
            "decode" >:: test_decode;
            "path" >:: test_path;
            "dex collection ledger" >:: test_dex_collection_ledger;
+           "also: the evolutions a census counts as the line" >:: test_also;
+           "dex collection's lines" >:: test_dex_collection_lines;
          ])
