@@ -1,9 +1,14 @@
 (* gamepilot ui [--port N] [--listen ADDR] [--config FILE]
+     [--manual-control local|lan]
    Local HTTP control hub (docs/design/Release-and-Onboarding.md): binds a
-   localhost TCP socket and dispatches HTTP requests to Ui_hub.Http_router. *)
+   localhost TCP socket and dispatches HTTP requests to Ui_hub.Http_router.
+   --manual-control turns on driving consoles by hand from the page
+   (docs/design/Hub-Manual-Control.md): from this machine only, or [lan] from
+   any; off without it. *)
 
 let usage =
-  "  gamepilot ui [--port N] [--listen ADDR] [--config FILE] [--runs-dir DIR]\n"
+  "  gamepilot ui [--port N] [--listen ADDR] [--config FILE] [--runs-dir DIR] \
+   [--manual-control local|lan]\n"
 
 let default_port = 47902
 let default_listen = "127.0.0.1"
@@ -18,6 +23,7 @@ type flags = {
   listen : string;
   config : string option;
   runs_dir : string option;
+  manual : Ui_hub.Manual_access.access option;
 }
 
 let rec parse f = function
@@ -29,6 +35,9 @@ let rec parse f = function
   | "--listen" :: addr :: rest -> parse { f with listen = addr } rest
   | "--config" :: p :: rest -> parse { f with config = Some p } rest
   | "--runs-dir" :: d :: rest -> parse { f with runs_dir = Some d } rest
+  | "--manual-control" :: a :: rest ->
+      Result.bind (Ui_hub.Manual_access.access_of_string a) (fun a ->
+          parse { f with manual = Some a } rest)
   | a :: _ -> Error ("ui: unknown argument " ^ a)
 
 let write_all fd text =
@@ -40,11 +49,19 @@ let write_all fd text =
   in
   loop 0
 
-let dispatch_raw st raw =
+let caller peer raw : Ui_hub.Manual_access.caller =
+  {
+    local = Ui_hub.Manual_access.is_loopback peer;
+    control_header =
+      Ui_hub.Ui_api.header raw Ui_hub.Manual_access.control_header = Some "1";
+  }
+
+let dispatch_raw ?manual st peer raw =
   let code, ctype, body =
     match Ui_hub.Ui_api.split_http raw with
     | Some (meth, path, req_body) ->
-        Ui_hub.Http_router.route st meth path req_body
+        Ui_hub.Http_router.route ?manual ~caller:(caller peer raw) st meth path
+          req_body
     | None ->
         ( http_bad_request,
           "application/json; charset=utf-8",
@@ -65,18 +82,19 @@ let dispatch_raw st raw =
 let close_quietly fd =
   match Unix.close fd with () -> () | exception Unix.Unix_error _ -> ()
 
-let serve_client st client =
+let serve_client ?manual st (client, peer) =
   let ready, _, _ = Unix.select [ client ] [] [] client_read_timeout_s in
   if ready <> [] then
     let buf = Bytes.create read_buf_size in
     let n = Unix.read client buf 0 read_buf_size in
-    if n > 0 then write_all client (dispatch_raw st (Bytes.sub_string buf 0 n))
+    if n > 0 then
+      write_all client (dispatch_raw ?manual st peer (Bytes.sub_string buf 0 n))
 
-let handle_client st client =
+let handle_client ?manual st (client, peer) =
   Fun.protect
     ~finally:(fun () -> close_quietly client)
     (fun () ->
-      match serve_client st client with
+      match serve_client ?manual st (client, peer) with
       | () -> ()
       | exception Unix.Unix_error ((Unix.EPIPE | Unix.ECONNRESET), _, _) -> ())
 
@@ -91,6 +109,13 @@ let serve (f : flags) =
     Ui_hub.Run_manager.create ~config_path ?runs_dir:f.runs_dir ~listen:f.listen
       ()
   in
+  let manual =
+    Option.map
+      (fun access ->
+        Ui_hub.Manual_control.create access
+          (Ui_hub.Manual_session.hub_console_steps st))
+      f.manual
+  in
   let sock = Unix.socket Unix.PF_INET Unix.SOCK_STREAM 0 in
   Unix.setsockopt sock Unix.SO_REUSEADDR true;
   let addr = Unix.inet_addr_of_string f.listen in
@@ -98,14 +123,18 @@ let serve (f : flags) =
   Unix.listen sock backlog;
   Printf.printf "GamePilot Hub listening on http://%s:%d (config: %s)\n%!"
     f.listen f.port config_path;
+  Option.iter
+    (fun a ->
+      Printf.printf "Manual control on (%s)\n%!"
+        (Ui_hub.Manual_access.access_name a))
+    f.manual;
   let running = ref true in
   let rec loop () =
     if !running then (
       Ui_hub.Run_manager.reap_all st;
+      Option.iter Ui_hub.Manual_control.sweep manual;
       let ready, _, _ = Unix.select [ sock ] [] [] poll_timeout_s in
-      (if ready <> [] then
-         let client, _ = Unix.accept sock in
-         handle_client st client);
+      if ready <> [] then handle_client ?manual st (Unix.accept sock);
       loop ())
     else 0
   in
@@ -118,6 +147,7 @@ let main args =
       listen = default_listen;
       config = None;
       runs_dir = None;
+      manual = None;
     }
   in
   Result.map serve (parse defaults args)

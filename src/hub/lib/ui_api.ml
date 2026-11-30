@@ -235,12 +235,37 @@ let split_http raw =
       | _ -> None)
   | [] -> None
 
+(* The request's head, up to its blank line. *)
+let head_lines raw =
+  let stop =
+    let rec find i =
+      if i + 4 > String.length raw then String.length raw
+      else if String.sub raw i 4 = "\r\n\r\n" then i
+      else find (i + 1)
+    in
+    find 0
+  in
+  String.split_on_char '\n' (String.sub raw 0 stop)
+
+(* A header line's value when its name is [name] (lowercase). *)
+let header_value name line =
+  match String.index_opt line ':' with
+  | Some i when String.lowercase_ascii (String.sub line 0 i) = name ->
+      let rest = String.sub line (i + 1) (String.length line - i - 1) in
+      Some (String.trim rest)
+  | Some _ | None -> None
+
+let header raw name =
+  List.find_map (header_value (String.lowercase_ascii name)) (head_lines raw)
+
 let status_text = function
   | 200 -> "OK"
   | 201 -> "Created"
   | 400 -> "Bad Request"
+  | 403 -> "Forbidden"
   | 404 -> "Not Found"
   | 409 -> "Conflict"
+  | 503 -> "Service Unavailable"
   | _ -> "Internal Server Error"
 
 let stop_id_of_path path =

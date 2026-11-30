@@ -22,7 +22,7 @@ type t = {
   listen : string option;
   mutable next_id : int;
   mutable runs : run_entry list;
-  mutable stoppers : int list;  (** gamepilot stop children, to reap *)
+  mutable stoppers : int list;  (** background gamepilot children, to reap *)
 }
 
 let create ~config_path ?runs_dir ?listen () =
@@ -33,6 +33,7 @@ let create ~config_path ?runs_dir ?listen () =
 
 let config_path st = st.config_path
 let runs_dir st = st.runs_dir
+let listen st = st.listen
 
 module Claim = Console_claim.Claim
 
@@ -260,6 +261,26 @@ let stop st id =
         r.status <- "stopped");
       Ok (run_to_json r)
 
+let out_perm = 0o644
+
+let spawn_to st argv ~env ~out =
+  let gp = Sys.executable_name in
+  let out_fd =
+    Unix.openfile out [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC ] out_perm
+  in
+  let devnull = Unix.openfile "/dev/null" [ Unix.O_RDONLY ] 0 in
+  let env = Array.append (Array.of_list env) (child_env st) in
+  let argv = Array.of_list (gp :: argv) in
+  let pid = Unix.create_process_env gp argv env devnull out_fd out_fd in
+  Unix.close devnull;
+  Unix.close out_fd;
+  pid
+
+let start_background st argv ~env ~out =
+  Result.map
+    (fun pid -> st.stoppers <- pid :: st.stoppers)
+    (Repo_io.File_io.result (fun () -> spawn_to st argv ~env ~out))
+
 (* gamepilot stop --console ID in the background: the stop waits out the
    holder's grace (10 s) and forcing, which the hub must not; it is reaped by
    the next [reap_all]. The hub acts as the OS user. *)
@@ -268,16 +289,12 @@ let stop_console st console_id ~force =
   match Claim.read ~root:(claims_root st) key with
   | Claim.Free -> Error (http_not_found, "console " ^ console_id ^ " is free")
   | Held _ | Held_unread _ ->
-      let gp = Sys.executable_name in
       let argv =
-        [ gp; "stop"; "--console"; console_id ]
+        [ "stop"; "--console"; console_id ]
         @ if force then [ "--force" ] else []
       in
-      let devnull = Unix.openfile "/dev/null" [ Unix.O_RDWR ] 0 in
-      let pid =
-        Unix.create_process_env gp (Array.of_list argv) (child_env st) devnull
-          devnull devnull
+      let* () =
+        map_err http_server_error
+          (start_background st argv ~env:[] ~out:"/dev/null")
       in
-      Unix.close devnull;
-      st.stoppers <- pid :: st.stoppers;
       Ok (`Assoc [ ("console", `String console_id); ("stopping", `Bool true) ])
