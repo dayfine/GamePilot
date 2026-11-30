@@ -215,6 +215,8 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       visual_shiny_check = plan.visual_shiny_check;
       initial_boot_offset_ms = plan.boot_offset_ms;
       initial_ingame_offset = plan.ingame_offset;
+      calibration_catch =
+        (fun ~species:_ -> Some (W.throw_only_policy plan.capture));
       initial_target = rng_target_of_gift tgt;
       find_target;
       find_encounter = find_encounter ~log ~reset_mode ~trigger:plan.trigger;

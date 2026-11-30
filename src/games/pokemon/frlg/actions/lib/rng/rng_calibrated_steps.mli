@@ -67,8 +67,8 @@ type rng_target = {
 type spec = {
   prefix : string;  (** Log prefix, e.g. ["Wild RNG"] or ["Static RNG"]. *)
   is_switch : bool;
-      (** When [true], enables fast throw-only miss catch, Summary miss reading,
-          and parity-lock target skipping. *)
+      (** When [true], enables the calibration catch of a visual miss, Summary
+          miss reading, and parity-lock target skipping. *)
   total_attempts : int;  (** Total attempt budget shown in attempt logs. *)
   cal_ball_row : int;
       (** 0-based Poké Balls pocket row thrown on visual miss calibration. *)
@@ -77,6 +77,11 @@ type spec = {
   visual_shiny_check : bool;  (** Whether battle-intro shiny detection runs. *)
   initial_boot_offset_ms : int;  (** Starting boot timing offset in ms. *)
   initial_ingame_offset : int;  (** Starting in-game advance offset. *)
+  calibration_catch :
+    species:(unit -> string option) -> Pokemon_catch.Catch_state.policy option;
+      (** How a visual miss is caught for its Summary, [species] reading the
+          foe's: throw-only, or Spore first where the party has a Spore user;
+          [None] leaves it uncaught, no sample. *)
   initial_target : rng_target;  (** Target for attempt 1. *)
   find_target :
     boot_offset_ms:int ->
