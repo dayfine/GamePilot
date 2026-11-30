@@ -1,8 +1,9 @@
 module J = Json_field
-module M = Menu_input
 module R = Frlg_rng
 module T = Frlg_rng.Rng_timings
 module W = Wild_rng_plan
+
+type trigger = Static_encounter_presses.trigger = Talk | Poke_flute
 
 type plan = {
   species : string;
@@ -21,6 +22,7 @@ type plan = {
   visual_shiny_check : bool;
   cal_ball_row : int;
   park_on_shiny : bool;
+  trigger : trigger;
 }
 
 type outcome = {
@@ -30,10 +32,6 @@ type outcome = {
 }
 
 let max_boot_offset_ms = 10000
-let static_menu_hold_ms = 200
-let static_menu_release_ms = 300
-let static_interact_release_ms = 800
-let static_mash_a_ms = 1000
 let ( let* ) = Result.bind
 let ( let+ ) = J.( let+ )
 
@@ -48,6 +46,13 @@ let read_first ~options ~default_frame_model ~where args =
   let+ mode = W.catch_mode ~where ~options capture args in
   (advances, attempts, capture, model, mode)
 
+let read_trigger ~where args =
+  let* name = J.string_opt ~where "trigger" args in
+  match name with
+  | None | Some "talk" -> Ok Talk
+  | Some "poke_flute" -> Ok Poke_flute
+  | Some other -> J.error "%strigger is %s, not talk or poke_flute" where other
+
 (* The record's fields are read last field first, as the decoder that raised
    read them: args with two bad fields report the same one. *)
 let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
@@ -55,6 +60,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     read_first ~options ~default_frame_model ~where args
   in
   let opt name ~low ~high = W.opt_int ~where ~default:0 ~low ~high name args in
+  let* trigger = read_trigger ~where args in
   let* park_on_shiny = J.bool_or ~where ~default:false "park_on_shiny" args in
   let* cal_ball_row = W.resolved_cal_ball_row ~where ~options args in
   let* visual_shiny_check =
@@ -85,6 +91,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     visual_shiny_check;
     cal_ball_row;
     park_on_shiny;
+    trigger;
   }
 
 let decode ?(options = Run_options.none) ?(fallback = W.no_trainer_ids)
@@ -100,6 +107,8 @@ let apply_calibration (entry : R.Switch_rng_calibration.entry) p =
     seed_shift = (p.seed_shift + entry.seed_shift) land W.seed_mask;
     ingame_offset = p.ingame_offset + entry.ingame_offset;
   }
+
+let timing_of = function Talk -> T.static | Poke_flute -> T.snorlax
 
 let target ?(exclude_targets = []) p =
   let* delays, seeds =
@@ -119,34 +128,14 @@ let target ?(exclude_targets = []) p =
       p.seeds p.min_advance p.max_advance
   in
   Option.to_result ~none
-    (R.Gift_target.find ~calibrations ~timing:T.static ~exclude_targets model
-       ~delays ~seeds ~tid_xor_sid:(p.tid lxor p.sid) ~min_advance:p.min_advance
-       ~max_advance:p.max_advance)
+    (R.Gift_target.find ~calibrations ~timing:(timing_of p.trigger)
+       ~exclude_targets model ~delays ~seeds ~tid_xor_sid:(p.tid lxor p.sid)
+       ~min_advance:p.min_advance ~max_advance:p.max_advance)
 
-(* Open Start menu, wait the remaining in-game delay, close Start menu, talk to
-   the static encounter, and mash A for 1 s to clear cry dialogue. *)
-let static_presses (t : T.t) =
-  let wait_ms = max 0 (t.ingame_delay_ms - T.static_fixed_duration_ms) in
-  let mash_count = static_mash_a_ms / (M.tap_hold_ms + M.tap_release_ms) in
-  let mash_tap =
-    M.hold ~hold_ms:M.tap_hold_ms ~cooldown_ms:M.tap_release_ms Wire.A
-  in
-  [
-    M.hold ~hold_ms:static_menu_hold_ms ~cooldown_ms:static_menu_release_ms
-      Wire.Start;
-    Wire.Wait { wait_ms };
-    M.hold ~hold_ms:static_menu_hold_ms ~cooldown_ms:static_menu_release_ms
-      Wire.B;
-    M.hold ~hold_ms:static_menu_hold_ms ~cooldown_ms:static_interact_release_ms
-      Wire.A;
-  ]
-  @ List.init mash_count (fun _ -> mash_tap)
-
-let blind_presses t = Wild_rng_steps.title_presses t @ static_presses t
-
-let find_encounter ~log ?(reset_mode = Rng_reset.Mgba) timings () =
+let find_encounter ~log ?(reset_mode = Rng_reset.Mgba) ~trigger timings () =
   log "Static RNG: resetting for blind presses.";
-  Rng_reset.reset_and_submit ~log reset_mode (blind_presses timings);
+  Rng_reset.reset_and_submit ~log reset_mode
+    (Static_encounter_presses.blind_presses ~trigger timings);
   match
     Effects.await ~timeout_ms:Wild_rng_steps.battle_timeout_ms
       Frlg_readers.Battle_screen.battle_shows
@@ -158,7 +147,9 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba)
     ?(on_miss = fun ~party:_ -> ()) ~timings (plan : plan) : Wild_rng.game_steps
     =
   let show_counters = Watch_report.counters in
-  let find_encounter = find_encounter ~log ~reset_mode timings in
+  let find_encounter =
+    find_encounter ~log ~reset_mode ~trigger:plan.trigger timings
+  in
   {
     catch = Wild_rng_steps.legacy_catch ~log ~show_counters ~find_encounter;
     policy_catch =
@@ -218,7 +209,7 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       initial_ingame_offset = plan.ingame_offset;
       initial_target = rng_target_of_gift tgt;
       find_target;
-      find_encounter = find_encounter ~log ~reset_mode;
+      find_encounter = find_encounter ~log ~reset_mode ~trigger:plan.trigger;
       calibrate_miss;
     }
 
