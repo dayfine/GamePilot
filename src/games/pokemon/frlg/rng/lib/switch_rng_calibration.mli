@@ -32,8 +32,12 @@
     advances the in-game wait comes out off by on one console. *)
 type press_sequence =
   | Wild
-      (** The ["wild_rng"] action: Sweet Scent in grass or on water, or the
-          registered Super Rod (["wild"]). *)
+      (** The ["wild_rng"] action's Sweet Scent, in grass or on water
+          (["wild"]). *)
+  | Super_rod
+      (** The ["wild_rng"] action's registered Super Rod, its cast and timed
+          hook A (["super_rod"]): GamePilot's own timing, corrected apart from
+          Sweet Scent's. *)
   | Gift
       (** The ["gift_rng"] action: the Celadon Game Corner prize claim
           (["gift"]). *)
@@ -43,6 +47,10 @@ type press_sequence =
   | Static_poke_flute
       (** The ["static_rng"] action's ["poke_flute"] trigger: waking a Snorlax
           with the Poké Flute (["static_poke_flute"]). *)
+
+val wild_press_sequence : super_rod:bool -> press_sequence
+(** The ["wild_rng"] action's presses: [Super_rod] for the Super Rod, else
+    [Wild] (Sweet Scent). *)
 
 val press_sequences : press_sequence list
 (** Every {!press_sequence}, in the order the file lists them. *)
