@@ -1,7 +1,11 @@
 (* Port of the 10-attempt rolling calibration history from
    PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp. *)
 
-type sample = { implied_boot_offset_ms : float; implied_ingame_offset : int }
+type sample = {
+  implied_boot_offset_ms : float;
+  implied_ingame_offset : int;
+  seed_exact : bool;
+}
 
 type advance_obs = {
   used_ingame_offset : int;
@@ -32,6 +36,7 @@ let max_history_length = 10
 let max_seed_delta_frames = 30
 let max_advance_delta = 50
 let min_parity_lock_samples = 3
+let min_seed_exact_samples = 3
 let default_frame_duration_ms = Rng_timings.switch.frame_duration_ms
 
 let create ?(max_history = max_history_length)
@@ -87,12 +92,30 @@ let sum_samples samples =
 
 let round_int x = int_of_float (Float.round x)
 
+let median ints =
+  let sorted = Array.of_list (List.sort compare ints) in
+  let n = Array.length sorted in
+  let mid = float_of_int (sorted.((n - 1) / 2) + sorted.(n / 2)) in
+  round_int (mid /. 2.0)
+
+(* A hit needs the seed exact, so once enough samples hit it, the in-game
+   offset is their median: off-seed boots also missed in-game frames
+   (2026-11-29-10-shiny-shellder-testing-4: off-seed implied offsets ran 3 adv
+   above the seed-exact ones). *)
+let ingame_estimate samples ~ingame_sum ~sample_count =
+  let exact =
+    List.filter_map
+      (fun s -> if s.seed_exact then Some s.implied_ingame_offset else None)
+      samples
+  in
+  if List.length exact >= min_seed_exact_samples then median exact
+  else round_int (float_of_int ingame_sum /. float_of_int sample_count)
+
 let compute_estimate samples =
   let boot_sum, ingame_sum, sample_count = sum_samples samples in
-  let denom = float_of_int sample_count in
   {
-    boot_offset_ms = round_int (boot_sum /. denom);
-    ingame_offset = round_int (float_of_int ingame_sum /. denom);
+    boot_offset_ms = round_int (boot_sum /. float_of_int sample_count);
+    ingame_offset = ingame_estimate samples ~ingame_sum ~sample_count;
     sample_count;
   }
 
@@ -110,7 +133,13 @@ let record t ~used_boot_offset_ms ~used_ingame_offset ~seed_delta_frames
       -. (float_of_int seed_delta_frames *. t.frame_duration_ms)
     in
     let implied_ingame_offset = used_ingame_offset - advance_delta in
-    let sample = { implied_boot_offset_ms; implied_ingame_offset } in
+    let sample =
+      {
+        implied_boot_offset_ms;
+        implied_ingame_offset;
+        seed_exact = seed_delta_frames = 0;
+      }
+    in
     let obs = { used_ingame_offset; seed_delta_frames; advance_delta } in
     let next_samples = take t.max_history (sample :: t.samples) in
     let next_obs = take t.max_history (obs :: t.advance_obs) in

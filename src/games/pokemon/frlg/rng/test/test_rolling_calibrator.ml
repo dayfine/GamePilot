@@ -411,6 +411,40 @@ let test_mgba_non_regression () =
   check_target ~label:"odd" ~target_adv:1555 ~hw_base:390;
   check_target ~label:"even" ~target_adv:1556 ~hw_base:390
 
+(* 2026-11-29-10-shiny-shellder-testing-4, attempts 8-17 as (used in-game
+   offset, seed delta, advance delta): the mean of all ten implied offsets is
+   25, the median of the four seed-exact ones (22, 27, 24, 22) is 23. With one
+   seed-exact sample among the first three, the mean of all stands. *)
+let test_seed_exact_ingame_fit () =
+  let samples =
+    [
+      (23, -1, -3);
+      (24, 0, 2);
+      (24, 1, -5);
+      (24, -1, -3);
+      (24, -1, 0);
+      (25, 0, -2);
+      (25, -4, -1);
+      (25, 0, 1);
+      (25, 0, 3);
+      (25, 1, 0);
+    ]
+  in
+  let record (cal, ests) (used, seed_delta, advance_delta) =
+    let cal, est =
+      Rolling_calibrator.record cal ~used_boot_offset_ms:750
+        ~used_ingame_offset:used ~seed_delta_frames:seed_delta ~advance_delta
+      |> expect_accepted "testing-4 sample"
+    in
+    (cal, est :: ests)
+  in
+  let _, ests = List.fold_left record (Rolling_calibrator.empty, []) samples in
+  let ests = List.rev ests in
+  check_eq ~show:string_of_int "first three: mean of all" 26
+    (List.nth ests 2).ingame_offset;
+  check_eq ~show:string_of_int "all ten: seed-exact median" 23
+    (List.nth ests 9).ingame_offset
+
 let () =
   test_jitter_spike_damping ();
   test_window_cap_at_10 ();
@@ -420,4 +454,5 @@ let () =
   test_console_b_electrode_success ();
   test_console_b_five_targets ();
   test_mgba_non_regression ();
+  test_seed_exact_ingame_fit ();
   print_endline "rolling_calibrator: all passed"
