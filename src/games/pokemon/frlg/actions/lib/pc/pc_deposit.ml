@@ -119,7 +119,11 @@ let rec run ~log steps left =
         press p;
         run ~log steps (left - 1)
 
-let deposit ~log species =
+let deposit_targets ~log (targets : Steps.target list) =
   Effects.with_probes Pc_screen.probes (fun () ->
-      run ~log (Steps.start species) (max_presses (List.length species)));
-  log ("PC: deposited " ^ String.concat ", " species ^ ".")
+      run ~log (Steps.start_targets targets) (max_presses (List.length targets)));
+  log
+    ("PC: deposited "
+    ^ String.concat ", "
+        (List.map (fun (t : Steps.target) -> t.species) targets)
+    ^ ".")

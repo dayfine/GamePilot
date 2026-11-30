@@ -119,11 +119,7 @@ let exec port (step : Ctl_script.step) =
   | Status -> Result.map ignore (Status_command.show port)
 
 let describe_error = function
-  | Effects.Rpc_error e -> (
-      match Wire.Lease.refusal e with
-      | Some holder ->
-          "refused: input lease held by " ^ Wire.Lease.describe holder
-      | None -> Printf.sprintf "daemon error %d: %s" e.code e.message)
+  | Effects.Rpc_error e -> Wire.Lease.describe_error e
   | Effects.Disconnected why -> "disconnected: " ^ why
   | Unix.Unix_error (e, _, _) -> "no daemon: " ^ Unix.error_message e
   | Failure why -> why

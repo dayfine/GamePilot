@@ -1,0 +1,64 @@
+let never_chosen =
+  [
+    "false-swipe";
+    "explosion";
+    "dream-eater";
+    "snore";
+    "spit-up";
+    "fake-out";
+    "counter";
+    "mirror-coat";
+    "bide";
+  ]
+
+let damaging (m : Move_powers.move) =
+  m.power > 0 && not (List.mem m.effect_name never_chosen)
+
+type member = { slot : int; moves : string list }
+type attacker = { slot : int; move_slots : int list }
+type plan = { lead : int list; backups : attacker list }
+
+(* (power, move slot) of each damaging move. *)
+let damaging_moves table moves =
+  List.filter_map
+    (fun (i, slug) ->
+      match Move_powers.find table slug with
+      | Some m when damaging m -> Some (m.power, i)
+      | Some _ | None -> None)
+    (List.mapi (fun i slug -> (i, slug)) moves)
+
+(* Strongest first; equal powers in slot order. *)
+let strongest_first moves =
+  List.stable_sort (fun (a, _) (b, _) -> compare b a) moves
+
+let best_power = function (power, _) :: _ -> power | [] -> 0
+
+let attacker table (m : member) =
+  match strongest_first (damaging_moves table m.moves) with
+  | [] -> None
+  | moves ->
+      Some (best_power moves, { slot = m.slot; move_slots = List.map snd moves })
+
+let describe_member (m : member) =
+  Printf.sprintf "slot %d: %s" m.slot
+    (match m.moves with [] -> "no moves read" | ms -> String.concat ", " ms)
+
+let no_damage members =
+  Printf.sprintf "no party member knows a damaging move (%s)"
+    (String.concat "; " (List.map describe_member members))
+
+let backups table members =
+  List.filter_map (attacker table) members
+  |> List.stable_sort (fun (a, _) (b, _) -> compare b a)
+  |> List.map snd
+
+let choose table members =
+  let lead, others = List.partition (fun (m : member) -> m.slot = 1) members in
+  let lead =
+    match lead with
+    | m :: _ -> List.map snd (strongest_first (damaging_moves table m.moves))
+    | [] -> []
+  in
+  match (lead, backups table others) with
+  | [], [] -> Error (no_damage members)
+  | lead, backups -> Ok { lead; backups }

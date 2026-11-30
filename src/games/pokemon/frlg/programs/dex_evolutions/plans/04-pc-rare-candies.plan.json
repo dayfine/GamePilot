@@ -1,0 +1,51 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "04-pc-rare-candies",
+    "title": "From outside Celadon's Center: 60 Rare Candies from the PC's item storage to the bag, outside again",
+    "start": {"map": "CeladonCity", "tiles": [[48, 12]], "facing": "south"},
+    "events": [
+      {
+        "id": "to_pc",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "celadon_center_pc"}},
+        "why": "Below the Center's PC."
+      },
+      {
+        "id": "stored_candies",
+        "kind": "game_action",
+        "action": "check_item_storage",
+        "args": {"item": "rare-candy"},
+        "skip_if": ["bag_has_item:rare-candy:60"],
+        "why": "The stored Rare Candy stacks read and logged."
+      },
+      {
+        "id": "withdraw_candies",
+        "kind": "game_action",
+        "action": "withdraw_from_item_storage",
+        "args": {"item": "rare-candy", "count": 60},
+        "skip_if": ["bag_has_item:rare-candy:60"],
+        "why": "60 to the bag, for a Horsea below Lv 32 to Seadra and the next catchers' levels; skipped when the bag holds 60 already. It fails, the storage left as it was, when no stored stack holds 60."
+      },
+      {
+        "id": "out_of_center",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "celadon_center_outside"}},
+        "why": "Outdoors, where the next program flies from."
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts outside Celadon's Pokemon Center with a stack of 60 Rare Candies at least in the PC's item storage (the withdraw checks it; the pre-flight does not read the storage) and room for 60 more in the bag (999 at most).",
+    "postconditions": {
+      "items": [
+        {"item": "rare-candy", "at_least": 60}
+      ]
+    }
+  }
+}

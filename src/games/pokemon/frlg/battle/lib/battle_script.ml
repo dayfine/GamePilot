@@ -4,8 +4,14 @@ type command =
   | Item of Battle.item
   | Run
 
+type backup = { slot : int; move_slots : int list }
+
 type fallback =
-  | Attack of { slots : int list; target : Battle.target }
+  | Attack of {
+      slots : int list;
+      target : Battle.target;
+      backups : backup list;
+    }
   | Flee
   | Stop
 

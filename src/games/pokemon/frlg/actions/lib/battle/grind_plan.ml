@@ -170,7 +170,7 @@ let battle_script t =
   B.Battle_script.make ~opening
     ~send_ins:[ { slot = sweeper_slot; then_ = None } ]
     ~switch_refused:Flee ~level_up:(level_up_policy t)
-    (Attack { slots = t.sweeper_moves; target = Default })
+    (Attack { slots = t.sweeper_moves; target = Default; backups = [] })
 
 let describe t =
   Printf.sprintf "%s to Lv %d for %s (into move %d) at %s, %s fighting"

@@ -22,10 +22,15 @@ type place =
 
 val capture_box : Wire.box
 (** The one box the eye is looked for in, in every room and for every target:
-    about the middle tenth of the frame's width, from half way down to about
-    three quarters. It holds the player's whole face wherever console A's rooms
-    have framed it (Groudon's, Kyogre's and the Soul Slate's pedestals and
-    chambers). *)
+    about the middle tenth of the frame's width, from half way down to 0.86 of
+    its height. It holds the player's whole face wherever console A's rooms have
+    framed it (Groudon's, Kyogre's and the Soul Slate's pedestals and chambers),
+    including a player one tile nearer the camera than usual at the Soul room's
+    tablet. *)
+
+val min_given_score : float
+(** 0.8: the score a given template's best placement in {!capture_box} must
+    reach. *)
 
 val cut_on_first_use : picture:Wire.box -> id:string -> place:place -> t
 (** A target cut from the frames of {!capture_box} the first time {!target} asks
@@ -38,7 +43,9 @@ val given_on_first_use :
   picture:Wire.box -> id:string -> place:place -> string -> t
 (** A target for a hand-cut template (its PNG bytes): the first time {!target}
     asks for it, the template is searched for in {!capture_box} for a second and
-    its best placement, which must score 0.8, sets the blink readers' box. *)
+    its best placement, which must score {!min_given_score}, sets the blink
+    readers' box. While it scores less the search goes on, for 15 seconds of
+    frames at most; then {!target} fails saying the eye is not in the box. *)
 
 val target : t -> (Bdsp_readers.Eye_blink_reader.target, string) result
 (** The target; for a pending one, cuts or locates it now unless that was done.

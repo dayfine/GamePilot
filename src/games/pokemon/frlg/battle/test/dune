@@ -38,3 +38,10 @@
   gamepilot.table_test
   gamepilot.frlg_battle
   image_probe_fixtures))
+
+(test
+ (name test_attack_choice)
+ (modules test_attack_choice)
+ (libraries ounit2 matchers gamepilot.frlg_battle)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))

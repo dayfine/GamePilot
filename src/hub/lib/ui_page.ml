@@ -7,3 +7,4 @@ let load_asset name =
 let index_html () = load_asset "index.html"
 let style_css () = load_asset "style.css"
 let app_js () = load_asset "app.js"
+let manual_js () = load_asset "manual.js"

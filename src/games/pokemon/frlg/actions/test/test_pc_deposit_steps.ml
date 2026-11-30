@@ -38,6 +38,17 @@ let to_panel =
     look Other;
   ]
 
+let presses_targets targets looks () =
+  let _, out =
+    List.fold_left
+      (fun (t, out) l ->
+        let t, p = P.next t l in
+        (t, P.press_to_string p :: out))
+      (P.start_targets targets, [])
+      looks
+  in
+  String.concat " " (List.rev out)
+
 let store species cursor =
   [
     look Party_panel ~cursor ~species;
@@ -49,6 +60,50 @@ let scan slots =
   List.mapi (fun cursor species -> look Party_panel ~cursor ?species) slots
 
 let case name input expectation : Table_test.case = { name; input; expectation }
+
+let out_of_pc =
+  [
+    look Yes_no ~cursor:1;
+    look Storage_menu ~cursor:1 ~label:"DEPOSIT POKéMON";
+    look Pc_list ~cursor:0 ~label:"BILL'S PC";
+    look Overworld;
+  ]
+
+let slot_cases =
+  [
+    case
+      "by slot: slot 2 then slot 5, read before; the second is slot 4 once the \
+       first is stored"
+      (presses_targets
+         [ P.in_slot ~slot:2 "eevee"; P.in_slot ~slot:5 "magikarp" ]
+         (to_panel
+         @ [ look Party_panel ~cursor:0 ~species:"blastoise" ]
+         @ store "eevee" 1
+         @ [
+             look Party_panel ~cursor:1 ~species:"pidgey";
+             look Party_panel ~cursor:2 ~species:"oddish";
+           ]
+         @ store "magikarp" 3
+         @ [ look Party_panel ~cursor:3 ]
+         @ out_of_pc))
+      "A wait B A wait B DOWN A wait DOWN A A A DOWN DOWN A A A B B B B done";
+    case "by slot: another species there fails, no A"
+      (presses_targets
+         [ P.in_slot ~slot:2 "eevee" ]
+         (to_panel
+         @ [
+             look Party_panel ~cursor:0 ~species:"blastoise";
+             look Party_panel ~cursor:1 ~species:"pidgey";
+           ]))
+      "A wait B A wait B DOWN A wait DOWN fail: slot 2 shows pidgey, not eevee";
+    case "by slot: the last of a species passed over for the one named"
+      (presses_targets
+         [ P.in_slot ~slot:1 "parasect" ]
+         (to_panel @ store "parasect" 0
+         @ [ look Party_panel ~cursor:0 ]
+         @ out_of_pc))
+      "A wait B A wait B DOWN A wait A A A B B B B done";
+  ]
 
 let cases =
   [
@@ -513,4 +568,6 @@ let duplicate_cases =
        the MAIL.\")";
   ]
 
-let () = Table_test.run "pc deposit steps" (cases @ fake_cases @ duplicate_cases)
+let () =
+  Table_test.run "pc deposit steps"
+    (cases @ fake_cases @ duplicate_cases @ slot_cases)
