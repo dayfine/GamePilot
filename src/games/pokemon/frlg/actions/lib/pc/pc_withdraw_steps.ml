@@ -27,9 +27,8 @@ type phase =
   | Opening of { booted : bool; boot_looks : int; message_seen : bool }
   | Browsing of { box : int; slot : int; blank_looks : int }
       (** The hand on this slot of the walk (0..29) in this box of {!boxes}. *)
-  | Turning of { slot : int }
-      (** R pressed once from the box before: one more R reaches the box after,
-          the hand still on this slot. *)
+  | Turning of { presses : D.press list; box : int }
+      (** On the way to this box of {!boxes}: these presses still to go. *)
   | Choosing of { taking : taking; menu_looks : int }
       (** A on the slot: its menu is coming. *)
   | Withdrawing of taking  (** A on WITHDRAW. *)
@@ -140,8 +139,8 @@ let take t pick species =
 let on_box_screen (l : look) =
   match l.view.screen with Box_grid | Overworld -> true | _ -> false
 
-(* The boxes searched, in order: the one the PC opens on, the one before it
-   (L), the one after it (R twice). *)
+(* The boxes searched, in order: the one the PC opens on, the one before it,
+   the one after it. *)
 let boxes =
   [ "the box the PC opened on"; "the box before it"; "the box after it" ]
 
@@ -153,37 +152,36 @@ let none_found t =
   in
   Printf.sprintf "no %s holding nothing in %s" what (String.concat ", " boxes)
 
-(* The box before is walked backward from the hand's last slot, so no
-   press goes to bringing the hand back. *)
-let backward box = box = 1
+(* From the walk's last slot to the next box's first: START to the box title,
+   LEFT or RIGHT there for each box over, DOWN back into the box (pokefirered
+   puts the hand on slot 2), LEFT twice to slot 0. *)
+let box_change scrolls : D.press list =
+  (D.Box_title :: scrolls) @ [ D.Down; D.Left; D.Left ]
 
-let undo : D.press -> D.press = function
-  | Right -> Left
-  | Left -> Right
-  | Down -> Up
-  | p -> p
+(* Presses one press of [presses] (never empty), the last one into the walk
+   of [box] from its first slot. *)
+let turn t ~box = function
+  | [ p ] -> go t (Browsing { box; slot = 0; blank_looks = 0 }) p
+  | p :: rest -> go t (Turning { presses = rest; box }) p
+  | [] -> go t (Browsing { box; slot = 0; blank_looks = 0 }) Wait
 
 (* The hand on the box's last slot of its walk: on to the next box, or out
    of boxes. *)
-let end_of_box t ~box ~slot =
+let end_of_box t ~box =
   match box with
-  | 0 -> go t (Browsing { box = 1; slot; blank_looks = 0 }) Box_left
-  | 1 -> go t (Turning { slot }) Box_right
+  | 0 -> turn t ~box:1 (box_change [ Box_left ])
+  | 1 -> turn t ~box:2 (box_change [ Box_right; Box_right ])
   | _ -> (t, D.Fail (none_found t))
 
 let next_slot t ~box slot =
-  if backward box then
-    if slot = 0 then end_of_box t ~box ~slot
-    else
-      go t
-        (Browsing { box; slot = slot - 1; blank_looks = 0 })
-        (undo (move_from (slot - 1)))
-  else if slot + 1 >= box_slots then end_of_box t ~box ~slot
+  if slot + 1 >= box_slots then end_of_box t ~box
   else
     go t (Browsing { box; slot = slot + 1; blank_looks = 0 }) (move_from slot)
 
-let turning t ~slot =
-  go t (Browsing { box = 2; slot; blank_looks = 0 }) Box_right
+(* On the way to the next box: each press waits for the box screen, as the
+   walk does. *)
+let turning t ~presses ~box (l : look) : t * D.press =
+  if on_box_screen l then turn t ~box presses else (t, Wait)
 
 let browsing t ~box ~slot ~blank_looks (l : look) : t * D.press =
   let pick species =
@@ -241,7 +239,7 @@ let on_screen t (l : look) =
   | Opening { booted; boot_looks; message_seen } ->
       opening t ~booted ~boot_looks ~message_seen l
   | Browsing { box; slot; blank_looks } -> browsing t ~box ~slot ~blank_looks l
-  | Turning { slot } -> turning t ~slot
+  | Turning { presses; box } -> turning t ~presses ~box l
   | Choosing { taking; menu_looks } -> choosing t ~taking ~menu_looks l
   | Withdrawing taking -> withdrawing t taking l
   | Leaving { overworld_seen } -> leaving t ~overworld_seen l

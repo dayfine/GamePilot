@@ -268,3 +268,9 @@
  (name test_skip_pokedex_caught)
  (modules test_skip_pokedex_caught)
  (libraries ounit2 matchers gamepilot.frlg_actions))
+
+ (name test_pc_withdraw_box_change)
+ (modules test_pc_withdraw_box_change)
+ (libraries ounit2 matchers gamepilot.frlg_readers gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_deriving.show)))

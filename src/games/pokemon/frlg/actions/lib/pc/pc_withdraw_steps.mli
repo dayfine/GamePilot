@@ -20,14 +20,21 @@
     B through "Continue BOX operations?" (B is NO), the storage menu and the PC
     list to the overworld, seen twice.
 
-    Three boxes are searched: the one the PC opens on, then the one before it (L
-    at the walk's last slot, and that box walked backward from there, so the
-    hand needs no presses to come back), then the one after it (R twice, from
-    the box before's first slot, and walked forward). L and R are the fork's box
-    change (PokemonFRLG_BoxOrganization.cpp, which moves the hand to another box
-    by pressing R or L once per box and counts on the hand keeping its slot);
-    searching the neighbours is new. Box names are not read: a failure names the
-    boxes by where they sit.
+    Three boxes are searched: the one the PC opens on, then the one before it,
+    then the one after it, each walked from its first slot. Between boxes the
+    hand goes to the box title with START, from a slot or the buttons alike
+    (pokefirered pokemon_storage_system_data.c, [HandleInput_InBox_Normal] and
+    [HandleInput_OnButtons]; five UPs from the last row once ended a row short,
+    on the buttons, console B 2026-11-30), LEFT there (one box back) or RIGHT
+    twice (from there, one box on), then DOWN, which puts it on the box's slot
+    2, and LEFT twice. The box title scrolls on LEFT and RIGHT in any Button
+    Mode, but L and R scroll only in Button Mode LR, and in the default HELP
+    mode L opens the help (pokefirered pokemon_storage_system_data.c,
+    [HandleInput_BoxTitle]; seen on console B, 2026-11-30). The fork's box
+    change (PokemonFRLG_BoxOrganization.cpp) presses R or L once per box, which
+    assumes LR mode: this deliberately differs, keeping the fork's timing of
+    each box over. Searching the neighbours is new. Box names are not read: a
+    failure names the boxes by where they sit.
 
     Which Pokémon: the first the hand finds holding nothing, of any species
     ({!start}) or of the one asked for ({!start_for_species}); for several
