@@ -154,7 +154,9 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 species, plus one for each evolution in its line that FireRed has no wild encounter of (that one
 has to come from this line), with the reason and the checkpoint that catches it. "Have" below is
 console B's save on 2026-11-30, counted from local dex progress (`dex_progress.json`) and run
-records. `--options target=everything` skips a species already at its count, but still by its own
+records.
+
+`--options target=everything` skips a species already at its count, but still by its own
 older counts (Ekans 2, Oddish 3, Psyduck 2) until it reads this file.
 
 | Species | Wanted | Have on B | Still needed | Checkpoint |
