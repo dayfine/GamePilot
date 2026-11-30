@@ -9,9 +9,9 @@
     medicine's icon shows on one of the seven rows the cursor moves the rows
     between them; when it shows on none, the cursor steps toward where the
     medicine should be ({!toward}) and, after {!max_presses} without seeing it,
-    the other way. A list that wraps at its ends and one that stops there are
-    both searched that way. Nothing is confirmed until {!check} reads the cursor
-    on the medicine. *)
+    the other way. Console A's list wraps (2026-11-30, testing-1); a list that
+    wraps at its ends and one that stops there are both searched that way.
+    Nothing is confirmed until {!check} reads the cursor on the medicine. *)
 
 (** A cursor press on the list. *)
 type direction =

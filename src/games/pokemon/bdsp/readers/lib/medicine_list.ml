@@ -35,10 +35,11 @@ let channel_max = 255
 let outline_min_share = 0.15
 let other_max_share = 0.05
 
-(* On test/images/medicine/ through the daemon's probe_images: a medicine's
-   own row 0.0015 at most (0.0057 shifted as another capture card might show
-   it, regen_fixture.sh), every other row 0.0189 at least (0.0168 shifted). *)
-let icon_max_score = 0.010
+(* On test/images/medicine/ through the daemon's probe_images: on the 1080p
+   captures a medicine's own row 0.0013 at most (0.0055 shifted as another
+   capture card might show it, regen_fixture.sh), every other row 0.0455 at
+   least (0.0402 shifted); on scaled-up JPEG run frames 0.0172 and 0.0296. *)
+let icon_max_score = 0.020
 
 let icon_assets =
   [

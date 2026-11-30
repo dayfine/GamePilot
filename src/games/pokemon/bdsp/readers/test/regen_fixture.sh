@@ -23,7 +23,10 @@
 # from assets/ beside the spec), on 2026-11-29 console A frames of the Latios
 # run battle-catch-testing-10, 640x360 scaled to 1920x1080 (bicubic): the list
 # with its cursor on Hyper Potion, Full Restore, Antidote (scrolled), Awakening,
-# under the Use menu on Paralyze Heal and on a PP item, and sliding in.
+# under the Use menu on Paralyze Heal and on a PP item, and sliding in; and
+# console A's 1080p captures of 2026-11-30 (console-*: the cursor moved down
+# from the top a row at a time, the failure capture of battle-catch-testing-1)
+# with testing-1's frame 150 (scaled up, the cursor on Full Restore).
 # Likewise fixtures/moves.probes.jsonl and moves.shifted.probes.jsonl from
 # images/moves/: the battle move list's Y badge, PP cell bands and PP numbers
 # only (write_probe_spec.exe --moves), on 2026-11-29 console A frames of the

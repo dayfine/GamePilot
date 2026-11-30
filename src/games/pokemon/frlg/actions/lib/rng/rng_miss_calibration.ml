@@ -52,7 +52,10 @@ type persistence = {
   path : string option;
   console_id : string;
   press_sequence : R.Switch_rng_calibration.press_sequence;
+  saved_csf_offset : float option;
 }
+
+let saved_csf p = Option.bind p (fun p -> p.saved_csf_offset)
 
 type delta = {
   boot_delta_ms : int;
@@ -94,10 +97,20 @@ let load_search_inputs ~species target =
 
 let persist_delta ~log ~label persistence ~boot_delta_ms ~ingame_delta =
   Option.iter
-    (fun { path; console_id; press_sequence } ->
+    (fun { path; console_id; press_sequence; _ } ->
       match
         R.Switch_rng_calibration.record_timing_miss ?path ~console_id
           press_sequence ~boot_delta_ms ~ingame_delta ()
+      with
+      | Ok _ -> ()
+      | Error e -> log (Printf.sprintf "%s calibration warning: %s" label e))
+    persistence
+
+let persist_csf ~log ~label persistence csf =
+  Option.iter
+    (fun { path; console_id; press_sequence; _ } ->
+      match
+        R.Switch_rng_calibration.record_csf ?path ~console_id press_sequence csf
       with
       | Ok _ -> ()
       | Error e -> log (Printf.sprintf "%s calibration warning: %s" label e))
@@ -134,6 +147,8 @@ let accept_rolling ~log ~label ~persistence ~used_boot_offset_ms
        (est.csf_offset -. used_csf_offset));
   if boot_delta_ms <> 0 || ingame_delta <> 0 then
     persist_delta ~log ~label persistence ~boot_delta_ms ~ingame_delta;
+  if est.csf_offset <> used_csf_offset then
+    persist_csf ~log ~label persistence est.csf_offset;
   Some (state, est)
 
 let reject_rolling ~log ~label ~calibrator ~seed_delta_frames ~advance_delta =
