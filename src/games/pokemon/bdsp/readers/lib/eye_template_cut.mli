@@ -12,7 +12,11 @@
     cut from an open frame shortly before the first blink and scored as the
     daemon's [core.template_ncc@1] would on the frames it was cut from, the
     template searched within a few pixels of its window: it must score well on
-    the open frames and dip on every blink. The best such window wins.
+    the open frames and dip on two blinks. The best such window wins if its own
+    dips, over every frame, fall on the 1.017 s tick
+    ({!Eye_blink_frames.check_rolls}): the change maps miss the first half of a
+    double or long blink, the template does not, and something else that dips (a
+    Pokémon's idle animation) does not keep the tick.
 
     Not a port: the fork cuts its player-eye templates by hand
     ([PokemonBDSP_StaticRng] resources); issue #423. *)
@@ -33,13 +37,19 @@ val min_open_score : float
 (** 0.9: what {!field-open_score} must reach. *)
 
 val min_dip : float
-(** 0.15: how far below the open frames' median every blink must dip, as a
-    fraction of that median. *)
+(** 0.15: how far below the open frames' median a blink must dip, as a fraction
+    of that median. *)
 
 val sizes : (int * int) list
 (** The template sizes tried, [(w, h)] in game pixels: the eye opening alone at
     1080p, and taller ones that take in the brow. *)
 
 val cut : Eye_change_maps.t -> (cut, string) result
-(** The template the capture's blinks pick; [Error] saying why when they hold no
-    plausible blinks ({!Eye_blink_frames.check_rolls}) or no window passes. *)
+(** The template the capture's blinks pick; [Error] saying why when they hold
+    fewer than two rolls or no window passes. *)
+
+val cut_blinks :
+  Eye_change_maps.t -> Eye_blink_frames.found -> (cut, string) result
+(** {!cut} on blinks found elsewhere ({!Eye_blink_sites}, which tells the eye
+    from other places that change in a large capture), not found again in these
+    frames, which must be the ones they were found in. *)

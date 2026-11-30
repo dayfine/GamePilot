@@ -34,10 +34,7 @@ type settings = {
   quiet_ms : float;  (** open frames are at least this far from a blink *)
   max_noise_frames : int;  (** open change maps averaged *)
   max_open_frames : int;  (** open frames scored *)
-  candidates_per_size : int;
-  min_spacing : int;  (** pixels between two candidates of one size *)
   reach : int;  (** pixels searched around a candidate *)
-  align_reach : int;  (** pixels a frame is lined up with the source over *)
   open_percentile : float;
 }
 
@@ -46,17 +43,9 @@ let settings =
     quiet_ms = 300.;
     max_noise_frames = 60;
     max_open_frames = 100;
-    candidates_per_size = 3;
-    min_spacing = 4;
     reach = 6;
-    align_reach = 8;
     open_percentile = 0.1;
   }
-
-let blink_frames (found : EBF.found) =
-  List.concat_map
-    (fun (r : EBF.run) -> List.init (r.last - r.first + 1) (( + ) r.first))
-    found.runs
 
 let t_ms capture i = (ECM.frame capture i).t_ms
 
@@ -76,102 +65,6 @@ let spread n indices =
 
 let quiet_frames capture found =
   List.init (ECM.length capture) Fun.id |> List.filter (is_quiet capture found)
-
-(* Adds [map] to [total], each pixel moved by [(dx, dy)]. *)
-let add_shifted (source : Gray_image.t) total map (dx, dy) =
-  let w = source.width and h = source.height in
-  Array.iteri
-    (fun p v ->
-      let x = (p mod w) + dx and y = (p / w) + dy in
-      if x >= 0 && x < w && y >= 0 && y < h then
-        total.((y * w) + x) <- total.((y * w) + x) +. v)
-    map
-
-(* Adds a frame's change map to [total], moved onto the source frame's
-   picture: the player stood elsewhere at each blink. *)
-let add_aligned capture ~(source : Gray_image.t) total i =
-  match ECM.change_map capture i with
-  | None -> false
-  | Some map ->
-      ECM.alignment ~reach:settings.align_reach (ECM.frame capture i).image
-        ~reference:source
-      |> add_shifted source total map;
-      true
-
-(* The mean change of the frames, on the source frame's picture. *)
-let mean_change capture ~source indices =
-  let source = (ECM.frame capture source).image in
-  let total = Array.make (String.length source.pixels) 0. in
-  let added =
-    List.length (List.filter (add_aligned capture ~source total) indices)
-  in
-  if added = 0 then None
-  else Some (Array.map (fun v -> v /. float_of_int added) total)
-
-(* Mean blink change less mean open change, per pixel. *)
-let contrast frames found ~source =
-  let heat = mean_change frames ~source (blink_frames found) in
-  let quiet = spread settings.max_noise_frames (quiet_frames frames found) in
-  match (heat, mean_change frames ~source quiet) with
-  | Some h, Some n -> Some (Array.mapi (fun p v -> v -. n.(p)) h)
-  | Some h, None -> Some h
-  | None, _ -> None
-
-let far_enough (x, y) (cx, cy) =
-  max (abs (x - cx)) (abs (y - cy)) >= settings.min_spacing
-
-(* The [candidates_per_size] best windows of one size, each at least
-   [min_spacing] from the better ones. *)
-let keep_apart kept (_, x, y) =
-  if
-    List.length kept < settings.candidates_per_size
-    && List.for_all (far_enough (x, y)) kept
-  then (x, y) :: kept
-  else kept
-
-(* [n] positions from [settings.reach] in, so that a window keeps the whole of
-   its search inside the frames: one at the capture's edge (the player's other
-   eye, cut off) can't be scored fairly as he sways. *)
-let inner n =
-  List.init (max 0 (n - (2 * settings.reach))) (( + ) settings.reach)
-
-(* The window's weighted centre of the (positive) contrast it holds. *)
-let centroid ~width contrast (x, y, w, h) =
-  let total = ref 0. and sx = ref 0. and sy = ref 0. in
-  for j = y to y + h - 1 do
-    for i = x to x + w - 1 do
-      let v = Float.max 0. contrast.((j * width) + i) in
-      total := !total +. v;
-      sx := !sx +. (v *. float_of_int i);
-      sy := !sy +. (v *. float_of_int j)
-    done
-  done;
-  if !total <= 0. then None else Some (!sx /. !total, !sy /. !total)
-
-(* The window of size [n] centred on [c], kept [settings.reach] in from the
-   edges of [size]. *)
-let around c n size =
-  let start = int_of_float (Float.round (c -. (float_of_int (n - 1) /. 2.))) in
-  max settings.reach (min (size - n - settings.reach) start)
-
-(* A blink is narrower than the windows that hold it, and they hold the same
-   change: the one centred on it. *)
-let centred ~width ~height contrast (x, y, w, h) =
-  match centroid ~width contrast (x, y, w, h) with
-  | None -> (x, y)
-  | Some (cx, cy) -> (around cx w width, around cy h height)
-
-let windows ~width ~height contrast (w, h) =
-  let sums = Box_sums.make ~width ~height contrast in
-  let row y = List.map (fun x -> (Box_sums.sum sums ~x ~y ~w ~h, x, y)) in
-  let mean (x, y) = Box_sums.sum sums ~x ~y ~w ~h /. float_of_int (w * h) in
-  let xs = inner (width - w + 1) in
-  List.concat_map (fun y -> row y xs) (inner (height - h + 1))
-  |> List.sort (fun (a, _, _) (b, _, _) -> Float.compare b a)
-  |> List.fold_left keep_apart []
-  |> List.rev_map (fun (x, y) ->
-         let x, y = centred ~width ~height contrast (x, y, w, h) in
-         (mean (x, y), (x, y, w, h)))
 
 (* The open frame the template is cut from: the last quiet one before the first
    blink, else the first quiet one. *)
@@ -204,12 +97,15 @@ type scored = { cut : cut; open_median : float }
 let dip_of at (r : EBF.run) =
   lowest (List.init (r.last - r.first + 1) (fun k -> at (r.first + k)))
 
+(* The shallower of the two deepest dips: the change maps' blinks may hold
+   other changes, the template need dip on two of them only. *)
+let deep_enough dips =
+  match List.sort Float.compare dips with _ :: d :: _ | [ d ] -> d | [] -> 1.
+
 let scored_cut frames (found : EBF.found) ~opens (x, y) template =
   let at = score_on frames template (x, y) in
   let open_scores = List.map at opens in
-  let closed_score =
-    List.fold_left Float.max (-1.) (List.map (dip_of at) found.runs)
-  in
+  let closed_score = deep_enough (List.map (dip_of at) found.runs) in
   let open_score = percentile settings.open_percentile open_scores in
   {
     cut = { x; y; template; open_score; closed_score; rolls = found.rolls };
@@ -241,26 +137,43 @@ let refusal scored =
   match List.fold_left wider_margin None scored with
   | Some s ->
       Printf.sprintf
-        "no eye window scores %.2f open and dips %.0f%% on every blink (best \
-         %s)"
+        "no eye window scores %.2f open and dips %.0f%% on two blinks (best %s)"
         min_open_score (min_dip *. percent) (describe s)
   | None -> "no eye window fits the frames"
 
-let pick scored =
-  match List.find_opt passes scored with
-  | Some s -> Ok s.cut
-  | None -> Error (refusal scored)
+(* The cut, its blinks the template's own over every frame (its score below
+   the open frames' median by [min_dip]; the change maps miss the first half of
+   a double blink, the frames after it shut too), when they fall on the tick. *)
+let on_tick frames s =
+  let at = score_on frames s.cut.template (s.cut.x, s.cut.y) in
+  let limit = s.open_median *. (1. -. min_dip) in
+  let found =
+    EBF.blinks frames (Array.init (ECM.length frames) (fun i -> at i < limit))
+  in
+  let shallowest =
+    List.fold_left Float.max (-1.) (List.map (dip_of at) found.runs)
+  in
+  Result.map
+    (fun () -> { s.cut with rolls = found.rolls; closed_score = shallowest })
+    (EBF.check_rolls found)
 
-let candidates frames found ~source =
-  let image = (ECM.frame frames 0).image in
-  match contrast frames found ~source with
-  | None -> []
-  | Some c ->
-      List.concat_map
-        (windows ~width:image.Gray_image.width ~height:image.height c)
-        sizes
-      |> List.stable_sort (fun (a, _) (b, _) -> Float.compare b a)
-      |> List.map snd
+(* The first window that scores and whose blinks fall on the tick; else why
+   the best one did not. *)
+let pick frames scored =
+  let rec go first_refusal = function
+    | [] -> Error (Option.value first_refusal ~default:(refusal scored))
+    | s :: rest when passes s -> (
+        match on_tick frames s with
+        | Ok c -> Ok c
+        | Error e -> go (Some (Option.value first_refusal ~default:e)) rest)
+    | _ :: rest -> go first_refusal rest
+  in
+  go None scored
+
+let candidates frames found ~source ~quiet =
+  Eye_cut_windows.candidates frames found ~source
+    ~noise:(spread settings.max_noise_frames quiet)
+    ~reach:settings.reach sizes
 
 let cut_checked frames found =
   let quiet = quiet_frames frames found in
@@ -268,12 +181,16 @@ let cut_checked frames found =
   | None -> Error "no open frame before the first blink"
   | Some source ->
       let opens = spread settings.max_open_frames quiet in
-      candidates frames found ~source
+      candidates frames found ~source ~quiet
       |> List.filter_map (score frames found ~source ~opens)
-      |> pick
+      |> pick frames
 
-let cut frames =
+(* Two rolls to cut on; whether they fall on the tick is the template's to
+   say. *)
+let cut_blinks frames (found : EBF.found) =
   if ECM.length frames = 0 then Error "no frames"
-  else
-    let found = EBF.find frames in
-    Result.bind (EBF.check_rolls found) (fun () -> cut_checked frames found)
+  else if List.length found.rolls < EBF.min_rolls then
+    Result.bind (EBF.check_rolls found) (fun () -> Error "too few blinks")
+  else cut_checked frames found
+
+let cut frames = cut_blinks frames (EBF.find frames)
