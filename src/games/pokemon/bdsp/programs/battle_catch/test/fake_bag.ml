@@ -1,8 +1,9 @@
 (* A stand-in for the in-battle Bag's Medicine pocket as console A showed it
    (2026-11-29, battle-catch-testing-10): the items held top to bottom, seven
    rows shown, a row of context kept above and below the cursor while the list
-   scrolls, and the cursor where the last heal of the battle left it. Whether
-   the list wraps at its ends is not known, so both are faked. The probes are
+   scrolls, and the cursor where the last heal of the battle left it. A list
+   that wraps at its ends (console A's does, 2026-11-30) and one that stops
+   there are both faked. The probes are
    Bdsp_readers.Medicine_list's: an outline on the cursor's row (grey under the
    item's Use menu) and each icon's score on every row. *)
 

@@ -2,9 +2,12 @@
     and which row shows a given medicine.
 
     GamePilot's own reader (not in the fork, which never heals from the Bag in
-    BDSP). Measured on console A's frames of the 2026-11-29 Latios run
-    battle-catch-testing-10 (640x360 run frames scaled to 1920x1080): the list
-    shows seven rows, 81 pixels apart.
+    BDSP). Measured on console A's 1080p captures of the list (2026-11-30, the
+    cursor moved down from the top one row at a time, and the failure capture of
+    battle-catch-testing-1) and on run frames of testing-10 and testing-1
+    (640x360 JPEGs scaled to 1920x1080): the list shows seven rows, 81 pixels
+    apart, the icons at x 872 to 908, y 231 + 81 k to 278 + 81 k. The list
+    wraps: Down on its last item goes to the top (testing-1).
 
     - The highlighted row has an outline, red while the list waits for a choice
       and grey under the item's Use / Cancel menu. Its left edge crosses the
@@ -15,14 +18,16 @@
       0.05 or less.
     - A medicine's icon (left of its name) is found by a [core.template_match@1]
       probe of its icon's middle, 22x26 (assets/medicine-icon-*.png, cut from
-      the same frames), in each row's window (858, 218 + 81 k, 66, 76). The
-      icon's own row scores 0.0015 at most (0.0057 shifted), every other item's
-      0.0189 at least (0.0168 shifted; the nearest are the status heals and the
-      PP items); the limit is 0.010. Icons do not depend on the game language.
-
-    TODO(test): the templates and fixtures are cut from 640x360 JPEG run frames
-    scaled up; a full-size console capture of the list would show how much
-    sharper edges move the own-row score.
+      the 1080p capture with the cursor on Potion: Max Potion row 4, Full
+      Restore row 5), in each row's window (858, 218 + 81 k, 66, 76). On the
+      1080p captures the icon's own row scores 0.0013 at most (0.0055 shifted),
+      every other row 0.0455 at least (0.0402 shifted; Full Restore against Max
+      Potion the nearest). A scaled-up JPEG costs about 0.011: its own row
+      scores 0.0124 at most (0.0172 shifted), the others 0.0324 at least (0.0296
+      shifted). The limit is 0.020. The first templates, cut from scaled-up
+      JPEGs, scored Full Restore's own row 0.0112 on the console against a limit
+      of 0.010, so testing-1 never found it. Icons do not depend on the game
+      language.
 
     The description pane below the list names the item too, but in the game's
     language and font, so it is not read. *)

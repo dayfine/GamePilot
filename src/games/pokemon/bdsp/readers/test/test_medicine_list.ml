@@ -7,7 +7,15 @@
    (the third heal's), and sliding in; each again with its colors shifted as
    another capture card might show them (fixtures/medicine.shifted.probes.jsonl,
    regen_fixture.sh), named <shift>/<image>: each must read as the capture
-   itself does. *)
+   itself does.
+
+   And console A's 1080p captures (2026-11-30): the cursor moved down one row
+   at a time from Potion at the top to Paralyze Heal (the list scrolling from
+   the sixth Down, the cursor held on row 5), the failure capture of
+   battle-catch-testing-1 (scrolled to Antidote .. PP Up, the cursor on
+   Paralyze Heal), and that run's frame 150, the cursor on Full Restore (row
+   1) while the catcher, its first templates scoring Full Restore 0.0112
+   against a limit of 0.010, found no Full Restore. *)
 
 open OUnit2
 open Matchers
@@ -62,6 +70,29 @@ let asset_case (name, path) =
   let from_test = Filename.concat "../../../../.." local in
   assert_bool (path ^ " missing") (Sys.file_exists from_test)
 
+(* The 1080p captures, the cursor moved down [k] rows from the top: the row
+   it shows on, and Full Restore's and Max Potion's rows. *)
+let console_down =
+  [
+    ("console-down0-potion", 0, Some 5, Some 4);
+    ("console-down1-fresh-water", 1, Some 5, Some 4);
+    ("console-down2-super-potion", 2, Some 5, Some 4);
+    ("console-down3-hyper-potion", 3, Some 5, Some 4);
+    ("console-down4-max-potion", 4, Some 5, Some 4);
+    ("console-down5-full-restore", 5, Some 5, Some 4);
+    ("console-down6-revive", 5, Some 4, Some 3);
+    ("console-down7-max-revive", 5, Some 3, Some 2);
+    ("console-down8-moomoo-milk", 5, Some 2, Some 1);
+    ("console-down9-antidote", 5, Some 1, Some 0);
+    ("console-down10-paralyze-heal", 5, Some 0, None);
+  ]
+
+let console_cases (input, cursor, restore, potion) =
+  [
+    case input full_restore (view cursor restore);
+    case input max_potion (view cursor potion);
+  ]
+
 let () =
   run_test_tt_main
     ("medicine_list"
@@ -79,6 +110,11 @@ let () =
            case "use-pp-item" full_restore (view 5 None);
            case "use-pp-item" max_potion (view 5 None);
            case "list-sliding-in" full_restore None;
+           case "testing1-150-full-restore" full_restore (view 1 (Some 1));
+           case "testing1-150-full-restore" max_potion (view 1 (Some 0));
+           case "console-failure-paralyze-heal" full_restore (view 1 None);
+           case "console-failure-paralyze-heal" max_potion (view 1 None);
          ]
+         @ List.concat_map console_cases console_down
          @ List.map asset_case Medicine_list.icon_assets
          @ List.concat_map shifted_cases shifted)
