@@ -43,19 +43,7 @@ let to_bag () =
   ignore (M.await_screen ~code:"mart_no_bag" "the bag" Bag_screen.bag_open)
 
 let sell_selected item n =
-  M.press_until ~max_presses:3 ~code:"mart_no_quantity" "the quantity box"
-    Wire.A ~cooldown_ms:Mart.how_many_wait_ms Dialog.dialog_up;
-  ignore (Effects.submit [ Wire.Wait { wait_ms = Mart.how_many_wait_ms } ]);
-  let right, up = Mart_plan.quantity_presses n in
-  M.taps Wire.Right right;
-  M.taps Wire.Up up;
-  Effects.with_probes Dialog.yes_no_probes (fun () ->
-      M.press_until ~max_presses:3 ~code:"mart_no_confirm"
-        ("the price of " ^ item) Wire.A ~cooldown_ms:Mart.how_many_wait_ms
-        (fun m -> Dialog.yes_no_cursor m <> None));
-  M.answer_yes ~code:"mart_no_confirm" ~taken:bag_back ("the price of " ^ item);
-  M.press_until ~code:"mart_not_back" "the bag" Wire.A
-    ~cooldown_ms:M.screen_timeout_ms bag_back
+  Mart.quantity_and_confirm ~back:bag_back ~back_name:"the bag" item n
 
 let sell ~log t =
   Bag_items.pocket_top (Bag_items.pocket_of_item t.item);

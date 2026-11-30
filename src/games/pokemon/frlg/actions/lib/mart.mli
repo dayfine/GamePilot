@@ -20,6 +20,19 @@ val clerk_menu_wait_ms : int
 val how_many_wait_ms : int
 (** 2500, the fork's measured wait. *)
 
+val quantity_and_confirm :
+  back:(Effects.measurements -> bool) ->
+  back_name:string ->
+  string ->
+  int ->
+  unit
+(** With the cursor on an item of the BUY list or the SELL bag: A until the
+    quantity box shows, the quantity typed after {!how_many_wait_ms}, A until
+    the price's Yes/No shows, YES, then A until the [back] screen reads. Both
+    A's are pressed until their screen shows, as both have been dropped. Raises
+    {!Menu_input.Action_failed}: [mart_no_quantity], [mart_no_confirm],
+    [mart_not_back]. *)
+
 val run :
   log:(string -> unit) -> Mart_plan.stock_item list -> Mart_plan.t -> unit
 (** Raises {!Menu_input.Action_failed}: [mart_no_clerk], [mart_no_buy_list],
