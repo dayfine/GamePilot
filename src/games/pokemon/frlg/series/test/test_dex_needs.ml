@@ -104,7 +104,15 @@ let test_dex_collection_lines _ =
         if l.species = species then Some l.also else None)
       lines
   in
-  assert_that (also "dratini") (equal_to (Some [ "dragonair"; "dragonite" ]))
+  assert_that (also "dratini") (equal_to (Some [ "dragonair"; "dragonite" ]));
+  assert_that (also "voltorb") (equal_to (Some []));
+  assert_that
+    (List.filter
+       (fun (l : Frlg_actions.Census_ledger.line) ->
+         l.also <> [] && l.wanted < 2)
+       lines
+    |> List.map (fun (l : Frlg_actions.Census_ledger.line) -> l.species))
+    (equal_to ~printer:(String.concat ",") [])
 
 let () =
   run_test_tt_main

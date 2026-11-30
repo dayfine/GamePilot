@@ -31,8 +31,25 @@ let haves =
     (fun (h : L.have) -> (h.species, h.shiny, h.total))
     (L.tally lines census)
 
+(* Voltorb wants one; the two Electrode are statics of their own (the
+   ledger lists no "also" for Voltorb). *)
+let voltorb_line : L.line list =
+  [ { species = "voltorb"; wanted = 1; also = [] } ]
+
+let voltorb_still_needed =
+  List.map
+    (fun (h : L.have) -> h.wanted - h.shiny)
+    (L.tally voltorb_line
+       [
+         mon ~shiny:true 0 0 "electrode";
+         mon ~shiny:true 0 1 "electrode";
+         mon ~shiny:false 0 2 "voltorb";
+       ])
+
 let cases =
   [
+    ( "Electrode is no Voltorb: 1 Voltorb missing, 2 Electrode, still needed"
+    >:: fun _ -> assert_that voltorb_still_needed (equal_to [ 1 ]) );
     ( "an evolution counts toward the line listing it" >:: fun _ ->
       assert_that (List.hd haves) (equal_to ("horsea", 2, 2)) );
     ( "an evolution with a line of its own counts there" >:: fun _ ->

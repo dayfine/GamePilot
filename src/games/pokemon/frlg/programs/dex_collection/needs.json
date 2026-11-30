@@ -1,7 +1,7 @@
 {
   "format": "gamepilot-dex-needs/1",
   "game": "frlg",
-  "rule": "One shiny per species, plus one more for each evolution in its line that FireRed has no wild encounter of (assets/encounter_slots_firered.json): that evolution must come from a catch of this line. Lines in the user's order of 2026-11-30. \"also\": the evolutions a box census counts as the line.",
+  "rule": "One shiny per species, plus one more for each evolution in its line that FireRed has no wild encounter of (assets/encounter_slots_firered.json): that evolution must come from a catch of this line. Lines in the user's order of 2026-11-30. \"also\": the evolutions the reason says this line must supply (not obtainable on their own), which a box census counts as the line; an evolution with its own wild or static source counts only as itself.",
   "needs": [
     {
       "species": "magnemite",
@@ -40,7 +40,7 @@
       "wanted": 2,
       "why": "Seadra is wild only by Super Rod off Cinnabar and the Sevii Islands, with no checkpoint there; a second Horsea from 25 (Vermilion) evolves at Lv 32 with Rare Candies (user, 2026-11-30)",
       "checkpoint": "25-switch-horsea",
-      "also": ["seadra", "kingdra"]
+      "also": ["seadra"]
     },
     {
       "species": "shellder",
@@ -60,8 +60,7 @@
       "species": "tentacool",
       "wanted": 1,
       "why": "Tentacruel is wild; parked for later",
-      "checkpoint": "19-switch-tentacool",
-      "also": ["tentacruel"]
+      "checkpoint": "19-switch-tentacool"
     },
     {
       "species": "clefairy",
@@ -74,8 +73,7 @@
       "species": "ekans",
       "wanted": 1,
       "why": "Arbok is wild",
-      "checkpoint": "04-shiny-ekans",
-      "also": ["arbok"]
+      "checkpoint": "04-shiny-ekans"
     },
     {
       "species": "growlithe",
@@ -89,21 +87,19 @@
       "wanted": 2,
       "why": "Gloom is wild, Vileplume (Leaf Stone) is not",
       "checkpoint": "06-shiny-oddish",
-      "also": ["gloom", "vileplume", "bellossom"]
+      "also": ["vileplume"]
     },
     {
       "species": "psyduck",
       "wanted": 1,
       "why": "Golduck is wild",
-      "checkpoint": "07-shiny-psyduck",
-      "also": ["golduck"]
+      "checkpoint": "07-shiny-psyduck"
     },
     {
       "species": "paras",
       "wanted": 1,
       "why": "Parasect is wild",
-      "checkpoint": "11-shiny-paras",
-      "also": ["parasect"]
+      "checkpoint": "11-shiny-paras"
     },
     {
       "species": "meowth",
@@ -116,22 +112,19 @@
       "species": "voltorb",
       "wanted": 1,
       "why": "Electrode is wild",
-      "checkpoint": "14-switch-voltorb",
-      "also": ["electrode"]
+      "checkpoint": "14-switch-voltorb"
     },
     {
       "species": "drowzee",
       "wanted": 1,
       "why": "Hypno is wild",
-      "checkpoint": "15-switch-drowzee",
-      "also": ["hypno"]
+      "checkpoint": "15-switch-drowzee"
     },
     {
       "species": "scyther",
       "wanted": 1,
       "why": "no Kanto evolution",
-      "checkpoint": "10-shiny-scyther",
-      "also": ["scizor"]
+      "checkpoint": "10-shiny-scyther"
     },
     {
       "species": "electabuzz",

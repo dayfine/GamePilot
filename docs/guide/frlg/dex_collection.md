@@ -194,8 +194,9 @@ An evolution wild only out of reach counts the same: Dragonair only from the Saf
 Rod, Persian only on the Sevii Islands, Seadra only by Super Rod off Cinnabar or the Sevii Islands.
 A static encounter counts as a source (Electrode in the Power Plant, Hypno in the story).
 
-Each entry's `also` lists the evolutions a box census counts as that species (a Seadra is a Horsea
-caught); an evolution with an entry of its own counts there.
+Each entry's `also` lists the evolutions its reason says that line must supply, which a box census
+counts as that species (a Seadra is a Horsea caught). An evolution with a wild or static source of
+its own counts only as itself: two Electrode leave a missing Voltorb still needed.
 
 `--options target=everything` (the default), `missing-on-dex` and `version-exclusive-uncaught`
 first run the box census: the generated checkpoint `00-box-census` flies to Celadon City, reads
@@ -219,20 +220,20 @@ than the save's last passing checkpoint.
 | jigglypuff | 2 | wigglytuff | 24-switch-jigglypuff |
 | dratini | 3 | dragonair, dragonite | 22-switch-dratini |
 | articuno | 1 |  |  |
-| horsea | 2 | seadra, kingdra | 25-switch-horsea |
+| horsea | 2 | seadra | 25-switch-horsea |
 | shellder | 2 | cloyster | 09-shiny-shellder |
 | pikachu | 2 | raichu | 17-switch-pikachu |
-| tentacool | 1 | tentacruel | 19-switch-tentacool |
+| tentacool | 1 |  | 19-switch-tentacool |
 | clefairy | 2 | clefable | 23-switch-clefairy |
-| ekans | 1 | arbok | 04-shiny-ekans |
+| ekans | 1 |  | 04-shiny-ekans |
 | growlithe | 2 | arcanine | 05-shiny-growlithe |
-| oddish | 2 | gloom, vileplume, bellossom | 06-shiny-oddish |
-| psyduck | 1 | golduck | 07-shiny-psyduck |
-| paras | 1 | parasect | 11-shiny-paras |
+| oddish | 2 | vileplume | 06-shiny-oddish |
+| psyduck | 1 |  | 07-shiny-psyduck |
+| paras | 1 |  | 11-shiny-paras |
 | meowth | 2 | persian | 13-shiny-meowth |
-| voltorb | 1 | electrode | 14-switch-voltorb |
-| drowzee | 1 | hypno | 15-switch-drowzee |
-| scyther | 1 | scizor | 10-shiny-scyther |
+| voltorb | 1 |  | 14-switch-voltorb |
+| drowzee | 1 |  | 15-switch-drowzee |
+| scyther | 1 |  | 10-shiny-scyther |
 | electabuzz | 1 |  |  |
 <!-- /generated -->
 
