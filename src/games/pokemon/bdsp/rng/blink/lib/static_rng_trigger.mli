@@ -5,7 +5,7 @@
     {!In_chamber_reidentifier.anchor}:
     - searches forward via {!Bdsp_rng.Static_encounter.searcher} for the
       earliest reachable target advance within [min_wait_advances] and
-      [max_wait_advances];
+      [max_wait_advances], and no later than [max_target_advance];
     - computes the confirm under the configured {!Static_trigger_model.t}:
       [Reset] by {!Bdsp_rng.Static_press_schedule.schedule} on a timeline
       restarted at the cry-dialog open, [Continuous] by
@@ -30,6 +30,9 @@ type search_config = {
       (** Minimum advances after the anchor blink before target generation. *)
   max_wait_advances : int;
       (** Maximum advances after the anchor blink to search forward. *)
+  max_target_advance : int option;
+      (** Absolute advance (counted from the anchor's [base_state]) no target
+          may lie past, whatever the anchor; [None] for no cap. *)
   accept : Bdsp_rng.Static_encounter.pokemon -> bool;
       (** Target filter predicate (e.g. shiny check). *)
 }
@@ -63,9 +66,10 @@ val default_config :
   accept:(Bdsp_rng.Static_encounter.pokemon -> bool) ->
   config
 (** Default static trigger configuration: [tsv = 0], no Synchronize,
-    [min_wait_advances = 20], [max_wait_advances = 3000],
-    {!Bdsp_rng.Static_press_schedule.default_timings}, zero calibration offset,
-    30 s lease renewal and the [Reset] trigger model. *)
+    [min_wait_advances = 20], [max_wait_advances = 3000], no
+    [max_target_advance], {!Bdsp_rng.Static_press_schedule.default_timings},
+    zero calibration offset, 30 s lease renewal and the [Reset] trigger model.
+*)
 
 type plan = {
   hit : Bdsp_rng.Static_encounter.hit;  (** Selected target hit and Pokemon. *)

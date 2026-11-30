@@ -178,6 +178,61 @@ let string_contains ~sub s =
   in
   loop 0
 
+(* The dummy seed's first matching shiny in the pre-check window. *)
+let first_precheck_hit (opts : Opts.t) =
+  let searcher =
+    E.searcher dummy_state opts.target.template ~tsv:0 ~synchronize_nature:None
+  in
+  match
+    E.scan ~stop_at_first:true searcher ~min_advances:400 ~max_advances:3500
+      ~accept:(Opts.accept_pokemon opts.shiny)
+  with
+  | hit :: _ -> hit.advances
+  | [] -> fail "dummy seed has no shiny in the pre-check window"
+
+(* A seed whose first matching shiny lies past max_advance is rejected at the
+   pre-check: no slate, a soft reset, and the reason names the cap. A cap at
+   that shiny lets the attempt into the chamber and passes the cap on to the
+   in-chamber search. *)
+let test_precheck_rejects_past_max_advance () =
+  let base_opts = { (default_opts ()) with max_attempts = 2 } in
+  let first = first_precheck_hit base_opts in
+  let run_capped max_advance =
+    let resets = ref 0 and entered = ref 0 and cap = ref None in
+    let base =
+      make_fake_steps ~readings:[ shiny_reading ] ~resets
+        ~captured_delay_ms:(ref None) ()
+    in
+    let steps =
+      {
+        base with
+        enter_chamber =
+          (fun () ->
+            incr entered;
+            Ok ());
+        trigger_encounter =
+          (fun ~on_phase cfg anchor ->
+            cap := cfg.search.max_target_advance;
+            base.trigger_encounter ~on_phase cfg anchor);
+      }
+    in
+    let outcome = WF.run ~steps { base_opts with max_advance } in
+    (outcome, !resets, !entered, !cap)
+  in
+  (match run_capped (first - 1) with
+  | WF.Exhausted { attempts = 2; last_reason }, 1, 0, None ->
+      check_eq "reject reason shows the capped window" ~expected:true
+        ~actual:
+          (string_contains
+             ~sub:(Printf.sprintf "adv=[400..%d]" (first - 1))
+             last_reason)
+  | _ -> fail "expected a seed past max_advance to be rejected and reset");
+  match run_capped first with
+  | WF.Shiny_found _, 0, 1, Some cap ->
+      check_eq "max_advance passed to the trigger search" ~expected:first
+        ~actual:cap
+  | _ -> fail "expected a seed at max_advance to enter the chamber"
+
 let test_shiny_hit_attempt_one () =
   let resets = ref 0 in
   let delay = ref None in
@@ -477,6 +532,7 @@ let () =
   test_non_shiny_parks_for_calibration ();
   test_exhausted_max_attempts ();
   test_precheck_skips_chamber_when_no_early_shiny ();
+  test_precheck_rejects_past_max_advance ();
   test_invalid_options_rejected ();
   test_watch_counters_and_countdown ();
   test_confirm_models_line ();

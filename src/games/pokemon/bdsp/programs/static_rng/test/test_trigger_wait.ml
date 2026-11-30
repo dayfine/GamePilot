@@ -143,3 +143,59 @@ let () =
     Printf.sprintf "Triggering adv=%d on the reset model." expected.hit.advances
   in
   check "logs which model triggered" (List.mem triggering !logs)
+
+(* max_advance caps the in-chamber search: a cap just short of the first
+   plan's target leaves nothing to plan, and a cap at it keeps the plan. *)
+let () =
+  let capped cap =
+    { tcfg with search = { tcfg.search with max_target_advance = Some cap } }
+  in
+  let p0 = match SRT.plan tcfg anchor with Ok p -> p | Error e -> fail e in
+  check "cap below the first target plans nothing"
+    (Result.is_error (SRT.plan (capped (p0.hit.advances - 1)) anchor));
+  match SRT.plan (capped p0.hit.advances) anchor with
+  | Ok p -> check "cap at the target keeps it" (p.hit.advances = p0.hit.advances)
+  | Error e -> fail e
+
+(* The final re-anchor lands past the first plan's target, so the re-plan must
+   pick a later advance. Uncapped it does; capped at the first target, it plans
+   nothing, the attempt misses and no press is sent. *)
+let () =
+  let p0 = match SRT.plan tcfg anchor with Ok p -> p | Error e -> fail e in
+  let anchor2 =
+    {
+      anchor with
+      advances_to_last_blink = p0.hit.advances;
+      anchor_time_ms =
+        anchor.anchor_time_ms
+        +. float_of_int (p0.hit.advances - anchor.advances_to_last_blink)
+           *. anchor.fitted_tick_seconds *. 1000.;
+    }
+  in
+  let run_with cfg presses =
+    with_clock ~presses ~t0:anchor.anchor_time_ms (fun () ->
+        TW.run
+          ~picture:{ x = 0.; y = 0.; w = 1.; h = 1. }
+          ~log:(fun _ -> ())
+          ~wall_now_ms:(fun () -> wall_ms)
+          ~on_phase:(fun ~phase:_ ?target:_ ?countdowns:_ () -> ())
+          ~prepare_for_trigger:(fun () -> ())
+          ~reidentify_with_bounds:(fun
+              ~search_min:_ ~search_max:_ ~timeout_seconds:_ -> Ok anchor2)
+          cfg anchor)
+  in
+  (match run_with tcfg (ref []) with
+  | Ok o ->
+      check "uncapped re-plan moves past the first target"
+        (o.plan.hit.advances > p0.hit.advances)
+  | Error e -> fail e);
+  let capped =
+    {
+      tcfg with
+      search = { tcfg.search with max_target_advance = Some p0.hit.advances };
+    }
+  in
+  let presses = ref [] in
+  check "capped re-plan finds nothing"
+    (Result.is_error (run_with capped presses));
+  check "no press after a capped re-plan" (!presses = [])

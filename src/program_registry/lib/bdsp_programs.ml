@@ -108,6 +108,8 @@ let static_target_values =
     Bdsp_rng.Static_targets.all
 
 let static_advance_offset_limit = 20
+let static_min_max_advance = 500
+let static_max_max_advance = 3500
 
 let static_rng_options : Run_options.declared list =
   [
@@ -169,6 +171,16 @@ let static_rng_options : Run_options.declared list =
       presence = Run_options.Default "600";
       doc =
         "Maximum seconds to wait for 0PK pedestal seed recovery per attempt.";
+    };
+    {
+      key = "max_advance";
+      value =
+        Run_options.Int_range (static_min_max_advance, static_max_max_advance);
+      presence = Run_options.Default "2500";
+      doc =
+        "Latest advance a target may lie at. A seed with no matching shiny by \
+         then is rejected before the slate and soft-reset, and the in-chamber \
+         search (also after the final re-anchor) never plans past it.";
     };
     {
       key = "start";

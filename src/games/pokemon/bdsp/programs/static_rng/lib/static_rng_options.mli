@@ -3,8 +3,8 @@
 
     GamePilot's own option decoder over {!Run_options}, mapping CLI keys
     ([target], [shiny], [delay_ms], [advance_offset], [trigger_model],
-    [max_attempts], [seed_timeout_s], [start]) into typed parameters for
-    {!Static_rng_workflow}. *)
+    [max_attempts], [seed_timeout_s], [max_advance], [start]) into typed
+    parameters for {!Static_rng_workflow}. *)
 
 (** Which shiny class a target advance must satisfy. *)
 type shiny_filter =
@@ -36,6 +36,11 @@ type t = {
   seed_timeout_s : int;
       (** Maximum seconds to wait for [0PK] seed recovery per attempt (default
           600). *)
+  max_advance : int;
+      (** Latest absolute advance a target may lie at (default 2500, at most
+          3500): the pre-chamber seed check rejects a seed with no matching
+          advance by then, and the in-chamber search (first plan and the re-plan
+          after the final re-anchor) never plans past it. *)
   reload_save : bool;  (** Reload the last save before the first attempt. *)
 }
 (** Decoded and validated configuration for one [bdsp.static_rng] run. *)
