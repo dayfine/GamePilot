@@ -94,23 +94,22 @@ let test_options () =
        "--options species=... is only used with --options target=specific-list")
 
 let test_counts_and_filtering () =
-  check ~show:show_int "required_count ekans" 2
-    (Dex_targets.required_count "ekans");
-  check ~show:show_int "required_count oddish" 3
-    (Dex_targets.required_count "oddish");
-  check ~show:show_int "required_count electabuzz" 1
-    (Dex_targets.required_count "electabuzz");
-  check ~show:show_int "required_count non-exclusive defaults to 1" 1
-    (Dex_targets.required_count "voltorb");
-  check ~show:show_int "remaining ekans with 1 caught" 1
-    (Dex_targets.remaining ~counts:[ ("ekans", 1) ] "ekans");
+  let wanted = [ ("ekans", 2); ("growlithe", 2); ("oddish", 2) ] in
+  check ~show:show_int "required_count from the ledger" 2
+    (Dex_targets.required_count ~wanted "oddish");
+  check ~show:show_int "required_count of an unlisted species is 1" 1
+    (Dex_targets.required_count ~wanted "voltorb");
+  check ~show:show_int "remaining growlithe with 1 caught" 1
+    (Dex_targets.remaining ~wanted ~counts:[ ("growlithe", 1) ] "growlithe");
   check ~show:show_int "remaining ekans with 2 caught" 0
-    (Dex_targets.remaining ~counts:[ ("ekans", 2) ] "ekans");
+    (Dex_targets.remaining ~wanted ~counts:[ ("ekans", 2) ] "ekans");
   check ~show:show_int "remaining with explicit target override" 2
-    (Dex_targets.remaining ~counts:[ ("voltorb", 1) ] ~target:3 "voltorb");
+    (Dex_targets.remaining ~wanted
+       ~counts:[ ("voltorb", 1) ]
+       ~target:3 "voltorb");
   let check_run name mode counts species expected =
     check ~show:show_bool name expected
-      (Dex_targets.should_run ~mode ~counts species)
+      (Dex_targets.should_run ~wanted ~mode ~counts species)
   in
   check_run "non-catch checkpoint always runs" (Specific_list [ "ekans" ])
     [ ("ekans", 2) ]
