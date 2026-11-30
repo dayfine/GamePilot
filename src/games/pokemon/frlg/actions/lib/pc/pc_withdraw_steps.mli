@@ -2,7 +2,8 @@
     facing a Pokémon Center's PC to the overworld again with one Pokémon or
     several from the box moved into the party, in one PC session. Pure, so it
     runs in tests against looks made up by hand. New: the fork has no withdraw.
-    It reads the screens as {!Pc_deposit_steps} does and keeps its bounds.
+    It reads the screens as {!Pc_deposit_steps} does and keeps its bounds; the
+    opening and the walk of the box's slots are {!Pc_box_walk}'s.
 
     The walk: A at the PC, on a message a wait first and B only at the second
     settled look in a row (as {!Pc_deposit_steps}: "Which PC should be
@@ -52,20 +53,14 @@
     withdrawn, when a message comes after WITHDRAW ("Your party's full!"), or as
     {!Pc_deposit_steps} on a screen that does not settle. *)
 
-type look = {
+type look = Pc_box_walk.look = {
   view : Frlg_readers.Pc_screen.view;
-  label : string option;  (** The text of the cursor's row, when read. *)
+  label : string option;
   species : string option;
-      (** The species slug PKMN DATA shows, on a box screen, when read. *)
   panel_empty : bool option;
-      (** PKMN DATA is flat: the hand is over an empty slot
-          ({!Frlg_readers.Pc_box_screen.panel_occupied}). *)
   holds_item : bool option;
-      (** PKMN DATA's held-item line has text
-          ({!Frlg_readers.Pc_box_screen.holds_item}). *)
 }
-(** One look at the PC's screen: the view, the cursor row's label, and on a box
-    screen PKMN DATA's species and whether it is blank. *)
+(** {!Pc_box_walk.look}. *)
 
 (** Whether a box Pokémon holding an item may be taken. *)
 type holding =
