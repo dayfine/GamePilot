@@ -334,8 +334,8 @@ let move_list state =
   (("bdsp_move_info_badge", color (83., 154., 225.) (8., 8., 8.)) :: cells)
   @ numbers
 
-(* The caught Pokémon's blue screen as the fork's ReceivePokemonDetector
-   expects it (its colour's shares at a channel sum of 255), under the
+(* The caught Pokémon's blue screen as the fork's
+   PokemonBDSP_ReceivePokemonDetector.cpp expects it (its colour's shares at a channel sum of 255), under the
    nickname prompt's white dialog box. *)
 let nickname_prompt =
   [

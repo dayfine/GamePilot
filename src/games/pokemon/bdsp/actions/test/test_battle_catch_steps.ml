@@ -492,6 +492,24 @@ let test_black_alone_is_not_caught () =
          summary = one_ball;
        })
 
+(* The caught screen, then black the picture never comes back from: no
+   verdict, not even a catch. *)
+let test_black_that_never_clears_pauses () =
+  let outcome, _, _ =
+    throw_then
+      ([ exp_panel_frame ~t_ms:300. ]
+      @ every_100_ms nickname_frame ~from:400. ~until:900.
+      @ every_100_ms black_frame ~from:1000. ~until:1600.)
+  in
+  assert_eq "black that never clears pauses" outcome
+    (Catch_runner.Paused
+       {
+         reason =
+           "the battle's black screen did not clear (EXP panel true, caught \
+            screen true)";
+         summary = one_ball;
+       })
+
 (* A blue flash shorter than the hold is not the caught screen. *)
 let test_caught_screen_must_hold () =
   let outcome, _, _ =
@@ -603,6 +621,7 @@ let () =
   test_foe_fainted_after_ball ();
   test_black_alone_is_not_caught ();
   test_caught_screen_must_hold ();
+  test_black_that_never_clears_pauses ();
   test_heal_waits_until_target_prompt ();
   test_heal_pauses_if_target_prompt_absent ();
   print_endline "OK"

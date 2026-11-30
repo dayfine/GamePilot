@@ -4,7 +4,7 @@ module SC = Switch.Solid_color
 let left_id = "bdsp_receive_left"
 let right_id = "bdsp_receive_right"
 
-(* The fork's boxes, m_box0 and m_box1. *)
+(* The fork's two boxes, down the left and the right. *)
 let boxes : (string * Wire.box) list =
   [
     (left_id, { x = 0.05; y = 0.10; w = 0.10; h = 0.80 });

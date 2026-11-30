@@ -1,25 +1,29 @@
 (** How a BDSP wild battle ended, read from the screens after it: a catch, the
     foe fainting, or neither.
 
-    Ported from the end of PokemonBDSP/Programs/PokemonBDSP_BasicCatcher.cpp
-    (basic_catcher, https://github.com/PokemonAutomation/Arduino-Source): from
-    the EXP panel on, B is pressed until the battle's black screen is over, and
-    the battle was a catch only if the screen for a Pokémon received showed on
-    the way ({!Bdsp_readers.Receive_pokemon_screen}); the fork's result is
-    "fainted" until then. In BDSP a catch goes EXP panel, then that screen with
-    its nickname prompt, then black; a foe that fainted goes EXP panel, then
-    black. B answers No to the nickname prompt, so the keyboard never opens, and
-    B on any other prompt never says Yes.
+    Ported from the end of the catch in
+    PokemonBDSP/Programs/PokemonBDSP_BasicCatcher.cpp
+    (https://github.com/PokemonAutomation/Arduino-Source): from the EXP panel
+    on, B is pressed until the battle's black screen is over, and the battle was
+    a catch only if the screen for a Pokémon received showed on the way
+    ({!Bdsp_readers.Receive_pokemon_screen}); until then the fork takes the
+    battle for a faint. As there, the step waits 400 ms once the received screen
+    is gone and 1 s once the black screen is over. In BDSP a catch goes EXP
+    panel, then that screen with its nickname prompt, then black; a foe that
+    fainted goes EXP panel, then black. B answers No to the nickname prompt, so
+    the keyboard never opens, and B on any other prompt never says Yes.
 
     Where we deliberately differ: the screen must read for {!receive_hold_ms},
-    with no B pressed until it has (the fork takes one frame), a black screen
-    ends the step only once held {!timing.black_hold_ms} (the fork's
-    BlackScreenOverWatcher holds 500 ms), and the step presses B once a frame
-    rather than mashing it. The fork's answer to a party member's move-learning
-    prompt (found by its arrow) is not ported: that prompt is not handled, and
-    the step times out with no catch reported. Nor is an evolution, which in
-    BDSP comes after the black screen and before the received screen: a catch
-    then reads as the foe fainting, a failure, never a false catch. *)
+    with no B pressed until it has (the fork takes one frame); the black screen
+    must hold {!timing.black_hold_ms} (the fork's holds 500 ms) and the picture
+    must come back within [timing.timeout_ms], or the step pauses with no
+    verdict (the fork waits for it with no limit of its own); and the step
+    presses B once a frame rather than mashing it. The fork's answer to a party
+    member's move-learning prompt (found by its arrow) is not ported: that
+    prompt is not handled, and the step times out with no catch reported. Nor is
+    an evolution, which in BDSP comes after the black screen and before the
+    received screen: a catch then reads as the foe fainting, a failure, never a
+    false catch. *)
 
 type timing = {
   press_hold_ms : int;  (** How long B is held. *)
@@ -58,5 +62,6 @@ val finish :
     panel showed and the received screen did not, and
     {!Pokemon_catch.Catch_runner.Unexpected} for anything else (the received
     screen with no ball thrown, a battle ended with neither screen, as when the
-    foe fled or our party blacked out, or no end within [timing.timeout_ms]).
-    Never [Caught] on a black screen or an EXP panel alone. *)
+    foe fled or our party blacked out, a black screen the picture never came
+    back from, or no end within [timing.timeout_ms]). Never [Caught] on a black
+    screen or an EXP panel alone. *)

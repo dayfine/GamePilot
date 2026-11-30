@@ -26,11 +26,15 @@ type event =
   | No_balls  (** The Bag has no more of the configured Poké Ball. *)
   | Foe_ended
       (** The wild foe ended the battle (fled, Teleported, Selfdestructed,
-          Roared, or fainted to Struggle). *)
+          Roared, or fainted to Struggle). FRLG's steps report every battle end
+          that does not follow a ball this way, a foe fainting to our attack
+          included. *)
   | Foe_fainted
       (** The wild foe fainted (Memento, Healing Wish, Explosion, recoil or our
           attack): the battle ended with no catch. A game reports it only from
-          what it saw of the battle's end, never because a ball was thrown. *)
+          what it saw of the battle's end, never because a ball was thrown.
+          BDSP's steps report it (an EXP panel with no caught screen); FRLG's do
+          not yet, and report {!Foe_ended} instead. *)
   | Battle_lost  (** The player's party was defeated. *)
   | Unexpected of string
       (** Unrecognized screen or prompt; triggers a safe {!Paused} stop. *)
@@ -71,7 +75,8 @@ type outcome =
   | No_balls of summary
       (** Bag ran out of the configured Poké Ball before catching. *)
   | Foe_ended of summary
-      (** Wild foe ended the battle (fled or forced battle end). *)
+      (** Wild foe ended the battle (fled or forced battle end; in FRLG also a
+          faint, see {!event}). *)
   | Foe_fainted of summary
       (** The wild foe fainted: the target is gone, and the attempt failed. *)
   | Paused of { reason : string; summary : summary }

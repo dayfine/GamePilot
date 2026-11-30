@@ -235,8 +235,9 @@ Wires `Bdsp_battle_catch.Battle_catch_options`, `Bdsp_actions.Battle_catch_steps
 `Pokemon_catch.Catch_runner` over `Bdsp_readers.Battle_hud` and `Bdsp_readers.Battle_move_list`
 (the move list's PP).
 
-The battle's end is `Bdsp_actions.Battle_catch_end`, a port of the fork's BDSP BasicCatcher, with
-`Bdsp_readers.Receive_pokemon_screen` (the fork's ReceivePokemonDetector) as the proof of a catch.
+The battle's end is `Bdsp_actions.Battle_catch_end`, a port of the end of the fork's
+`PokemonBDSP_BasicCatcher.cpp`, with `Bdsp_readers.Receive_pokemon_screen` (from its
+`PokemonBDSP_ReceivePokemonDetector.cpp`) as the proof of a catch.
 
 That screen has not been captured on the console yet: on the first catch, check in the log that
 the catcher saw it ("the caught Pokémon's screen: caught") and save a frame of it for the
