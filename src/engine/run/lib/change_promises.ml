@@ -23,7 +23,7 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
 
   let settle progress (r : Engine_postcondition.Postcondition.result) =
     let any = List.exists (fun d -> T.can_change d r) in
-    if r.of_change && any progress.skipped && not (any progress.ran) then
+    if r.change <> None && any progress.skipped && not (any progress.ran) then
       Engine_postcondition.Postcondition.nothing_made r
     else r
 end

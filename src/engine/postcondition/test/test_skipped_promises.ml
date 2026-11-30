@@ -9,11 +9,14 @@ open Engine_postcondition
 type verdict = Postcondition.verdict = Passed | Failed | Not_checked
 [@@deriving show]
 
+type change = Postcondition.change = Count_change | Money_change
+[@@deriving show]
+
 type result = Postcondition.result = {
   what : string;
   verdict : verdict;
   detail : string;
-  of_change : bool;
+  change : change option;
 }
 [@@deriving test_matcher, show]
 
@@ -31,7 +34,8 @@ let tests =
            [
              match_result ~what:__ ~verdict:(verdict Passed)
                ~detail:(equal_to ~printer:Fun.id nothing_ran)
-               ~of_change:(equal_to true);
+               ~change:
+                 (equal_to ~printer:[%show: change option] (Some Count_change));
            ]) );
     ( "money spent with its start not read: passes" >:: fun _ ->
       assert_that
@@ -39,7 +43,7 @@ let tests =
         (elements_are
            [
              match_result ~what:__ ~verdict:(verdict Passed) ~detail:__
-               ~of_change:__;
+               ~change:__;
            ]) );
     ( "an exact count is no change: checked as read" >:: fun _ ->
       let exact =
@@ -50,13 +54,14 @@ let tests =
     ( "a count gained is a promise of a change" >:: fun _ ->
       assert_that
         (Postcondition.count "coins" (Gained 20) ~start:(Some 50) ~read:70)
-        (match_result ~what:__ ~verdict:__ ~detail:__ ~of_change:(equal_to true))
-    );
+        (match_result ~what:__ ~verdict:__ ~detail:__
+           ~change:
+             (equal_to ~printer:[%show: change option] (Some Count_change))) );
     ( "a floor is not" >:: fun _ ->
       assert_that
         (Postcondition.count "coins" (At_least 1) ~start:None ~read:70)
         (match_result ~what:__ ~verdict:__ ~detail:__
-           ~of_change:(equal_to false)) );
+           ~change:(equal_to ~printer:[%show: change option] None)) );
   ]
 
 let () = run_test_tt_main ("skipped_promises" >::: tests)
