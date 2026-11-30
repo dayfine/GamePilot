@@ -33,11 +33,30 @@ type command =
   | Item of Battle.item
   | Run
 
+type backup = {
+  slot : int;
+      (** The party slot switched in, as the party list in battle shows it at
+          the battle's start (from 0). A switch swaps the member out (slot 0)
+          and the one in (pokefirered party_menu.c, SwitchPartyOrder), so the
+          slots of the backups after it still hold. *)
+  move_slots : int list;  (** its attack slots, used as [Attack]'s [slots] *)
+}
+(** A member switched in to attack once the one out has no attack slot left (a
+    single battle). *)
+
 (** What each action menu after the opening gets. *)
 type fallback =
-  | Attack of { slots : int list; target : Battle.target }
-      (** the first of [slots] the game has not refused in this battle (no PP
-          left), so a list rotates as each runs dry *)
+  | Attack of {
+      slots : int list;
+          (** the first of these the game has not refused in this battle (no PP
+              left), so a list rotates as each runs dry *)
+      target : Battle.target;
+      backups : backup list;
+          (** once every one of [slots] is refused (or [slots] is [[]]): the
+              first backup is switched in and attacks with its own slots, the
+              rest its backups; a backup whose switch is refused (fainted) is
+              passed over. [[]]: every slot refused fails the battle. *)
+    }
   | Flee  (** RUN, again after a failed escape *)
   | Stop  (** nothing: an action menu after the opening fails the battle *)
 

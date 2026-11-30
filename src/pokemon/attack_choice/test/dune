@@ -1,0 +1,5 @@
+(tests
+ (names test_attack_choice)
+ (libraries ounit2 matchers gamepilot.pokemon_attack_choice)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))

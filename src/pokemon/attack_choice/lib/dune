@@ -1,0 +1,3 @@
+(library
+ (name pokemon_attack_choice)
+ (public_name gamepilot.pokemon_attack_choice))

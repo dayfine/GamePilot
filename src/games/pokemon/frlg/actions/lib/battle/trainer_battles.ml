@@ -14,9 +14,25 @@ let lead_moves = [ 0; 1; 2; 3 ]
 
 let script =
   B.Battle_script.make ~use_next:false
-    (Attack { slots = lead_moves; target = Default })
+    (Attack { slots = lead_moves; target = Default; backups = [] })
 
-let fight_one (g : game_steps) ~battle ~battles =
+(* A party slot from 1 as the party list in battle shows it at the start. *)
+let battle_slot member = member - 1
+
+let damage_script (plan : Pokemon_attack_choice.Attack_choice.plan) =
+  let backups =
+    List.map
+      (fun (a : Pokemon_attack_choice.Attack_choice.attacker) ->
+        {
+          B.Battle_script.slot = battle_slot a.member;
+          move_slots = a.move_slots;
+        })
+      plan.backups
+  in
+  B.Battle_script.make ~use_next:false
+    (Attack { slots = plan.lead; target = Default; backups })
+
+let fight_one (g : game_steps) ~script ~battle ~battles =
   Result.map
     (fun () ->
       let outcome = g.fight script in
@@ -26,15 +42,15 @@ let fight_one (g : game_steps) ~battle ~battles =
       outcome)
     (g.await_battle ())
 
-let rec from (g : game_steps) ~battle ~battles =
+let rec from (g : game_steps) ~script ~battle ~battles =
   if battle > battles then Result.map (fun () -> Won battles) (g.settle ())
   else
-    match fight_one g ~battle ~battles with
+    match fight_one g ~script ~battle ~battles with
     | Error e -> Error e
     | Ok (Failed { why; _ }) -> Ok (Lost { battle; why })
-    | Ok (Over _) -> from g ~battle:(battle + 1) ~battles
+    | Ok (Over _) -> from g ~script ~battle:(battle + 1) ~battles
 
-let run g ~battles = from g ~battle:1 ~battles
+let run ?(script = script) g ~battles = from g ~script ~battle:1 ~battles
 
 let failure = function
   | Won _ -> Ok ()
@@ -55,5 +71,5 @@ let live_game_steps ~log ~fight =
     log;
   }
 
-let play ~log ~fight ~battles =
-  Result.bind (run (live_game_steps ~log ~fight) ~battles) failure
+let play ?script ~log ~fight ~battles () =
+  Result.bind (run ?script (live_game_steps ~log ~fight) ~battles) failure

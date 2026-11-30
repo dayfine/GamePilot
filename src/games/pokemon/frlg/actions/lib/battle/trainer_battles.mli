@@ -51,14 +51,28 @@ val script : Frlg_battle.Battle_script.t
     {!Switch_offer}) gets NO, as {!Frlg_battle.Scripted_battle} answers every
     {!Frlg_battle.Battle.Switch_offer}. *)
 
+val damage_script :
+  Pokemon_attack_choice.Attack_choice.plan -> Frlg_battle.Battle_script.t
+(** As {!script}, but the lead attacks only with its damaging moves, strongest
+    first, and once none is left with PP (or it has none) the plan's backups
+    come in, in turn, each with its own ({!Frlg_battle.Battle_script.backup}).
+    For a party read before the battle, slot 1 its lead (a fainted slot 1 is not
+    handled: the game leads with the first healthy member). Where we differ from
+    the farmer: it names a move per opposing species, where the plan here knows
+    no trainer's team. *)
+
 val run :
-  game_steps -> battles:int -> (outcome, Pokemon_engine.Failure.cause) result
-(** [battles] battles, then the settle. [Error] when a battle never came (the
-    overworld went quiet first) or the settle failed; a battle fought and not
-    won is [Ok (Lost _)], for the caller to judge. A battle that leaves the
-    screen counts as won: losing one shows the party list first (the lead
-    fainted, members left), which fails the script. A whiteout with no member
-    left would count as won; the checkpoint's money and position catch it. *)
+  ?script:Frlg_battle.Battle_script.t ->
+  game_steps ->
+  battles:int ->
+  (outcome, Pokemon_engine.Failure.cause) result
+(** [battles] battles fought with [script] ({!script} by default), then the
+    settle. [Error] when a battle never came (the overworld went quiet first) or
+    the settle failed; a battle fought and not won is [Ok (Lost _)], for the
+    caller to judge. A battle that leaves the screen counts as won: losing one
+    shows the party list first (the lead fainted, members left), which fails the
+    script. A whiteout with no member left would count as won; the checkpoint's
+    money and position catch it. *)
 
 val failure : outcome -> (unit, Pokemon_engine.Failure.cause) result
 (** [Won] passes; [Lost] fails as [battle_lost], naming the battle and why. *)
@@ -71,8 +85,10 @@ val live_game_steps :
 *)
 
 val play :
+  ?script:Frlg_battle.Battle_script.t ->
   log:(string -> unit) ->
   fight:(Frlg_battle.Battle_script.t -> Frlg_battle.Scripted_battle.outcome) ->
   battles:int ->
+  unit ->
   (unit, Pokemon_engine.Failure.cause) result
 (** {!run} on {!live_game_steps}, judged by {!failure}. *)
