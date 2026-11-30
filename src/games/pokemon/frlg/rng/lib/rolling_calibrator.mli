@@ -13,10 +13,10 @@
       [abs advance_delta > max_advance_delta]) are rejected so a Summary OCR
       misread cannot poison the rolling window.
     - [ingame_offset] is averaged as a single combined advance offset, rounded
-      to a whole advance (it is persisted as one); the C++'s [csf_offset] is
-      ported as {!estimate}[.csf_offset] (the half-frame bump of
-      [get_calibrations]), and the in-game wait gets the total less it.
-    - The C++'s [csf_first] branch (move the CSF by the whole miss, up to 2
+      to a whole advance (it is persisted as one); the fork's CSF offset is
+      ported as {!estimate}[.csf_offset] (its half-frame bump after a miss by
+      one advance), and the in-game wait gets the total less it.
+    - The fork's CSF-first calibration (move the CSF by the whole miss, up to 2
       frames) is not ported: only its egg routines use it. *)
 
 type sample = {
@@ -123,6 +123,6 @@ val record :
     [used_ingame_offset], and the CSF as {!next_csf} bumps it. *)
 
 val next_csf : used_csf_offset:float -> advance_delta:int -> float
-(** [get_calibrations]' CSF: a miss by one advance moves [used_csf_offset] half
-    a frame against it ([-0.5] for [+1], [+0.5] for [-1]), remainder 2 frames
-    (C's [fmod], so it keeps its sign); any other miss keeps it. *)
+(** The fork's CSF bump: a miss by one advance moves [used_csf_offset] half a
+    frame against it ([-0.5] for [+1], [+0.5] for [-1]), remainder 2 frames
+    (keeping its sign, as C's floating remainder); any other miss keeps it. *)

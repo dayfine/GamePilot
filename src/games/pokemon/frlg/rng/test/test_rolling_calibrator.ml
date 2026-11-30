@@ -437,8 +437,8 @@ let test_mgba_non_regression () =
   check_target ~label:"odd" ~target_adv:1555 ~hw_base:390;
   check_target ~label:"even" ~target_adv:1556 ~hw_base:390
 
-(* get_calibrations' CSF: a miss by +1 advance bumps it -0.5 frames, by -1 +0.5,
-   remainder 2 (keeping the sign as C's fmod); other misses keep it. A hit on
+(* The fork's CSF bump: a miss by +1 advance bumps it -0.5 frames, by -1 +0.5,
+   remainder 2 (keeping its sign); other misses keep it. A hit on
    the advance keeps the in-game offset in use. *)
 let test_csf_half_frame_bump () =
   let show = Printf.sprintf "%.1f" in

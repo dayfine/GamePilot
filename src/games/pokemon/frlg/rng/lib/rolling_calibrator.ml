@@ -88,7 +88,7 @@ let sum_samples samples =
 
 let round_int x = int_of_float (Float.round x)
 
-(* get_calibrations: a hit on the advance keeps the calibration; a miss by one
+(* The fork's calibration: a hit on the advance keeps the calibration; a miss by one
    advance bumps the CSF half a frame toward it (mod 2 frames) to flip the
    parity, the in-game total still the mean; any other miss keeps the CSF. *)
 let csf_half_frame = 0.5

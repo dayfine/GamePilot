@@ -88,8 +88,8 @@ type calibrations = {
   csf_offset : float;
       (** Frames added to {!recap_delay_ms} (the 1-advance/frame Continue ->
           Recap window between Continue [A] and Recap-skip [B]), in halves as
-          the C++'s [get_calibrations] bumps it. Used to flip odd/even advance
-          parity on 2-advance/frame consoles such as Switch. *)
+          the fork's calibration bumps it. Used to flip odd/even advance parity
+          on 2-advance/frame consoles such as Switch. *)
   ingame_offset : float;
       (** Advances added to the in-game wait, to hit the target advance: the
           C++'s [ingame_offset], the total advance calibration less
