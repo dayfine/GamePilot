@@ -144,12 +144,17 @@ let compute (frames : frame array) i =
 type t = {
   frames : frame Dynarray.t;
   kept : (int, Bytes.t) Hashtbl.t;  (** maps whose references are all in *)
+  mutable settled : int;  (** frames before this one were settled *)
 }
 
 let expected_frames = 1024
 
 let create () =
-  { frames = Dynarray.create (); kept = Hashtbl.create expected_frames }
+  {
+    frames = Dynarray.create ();
+    kept = Hashtbl.create expected_frames;
+    settled = 0;
+  }
 
 let add t frame = Dynarray.add_last t.frames frame
 
@@ -183,3 +188,9 @@ let change_map t i =
       | Some m when final t i -> Hashtbl.replace t.kept i (to_bytes m)
       | _ -> ());
       Option.map (fun m -> of_bytes (to_bytes m)) map
+
+let rec settle t =
+  if t.settled < length t && final t t.settled then (
+    ignore (change_map t t.settled : float array option);
+    t.settled <- t.settled + 1;
+    settle t)

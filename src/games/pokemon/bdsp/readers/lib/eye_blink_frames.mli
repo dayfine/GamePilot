@@ -26,6 +26,25 @@ type found = {
 val find : Eye_change_maps.t -> found
 (** The blinks in the capture, in order. *)
 
+type spot = { change : float; x : int; y : int }
+(** A place where a frame changes: a square window's mean change above the
+    pixels' typical change, and its top-left corner. *)
+
+val spots :
+  ?side:int -> count:int -> apart:int -> Eye_change_maps.t -> spot list array
+(** Each frame's [count] places of largest change, largest first, each at least
+    [apart] pixels from the larger ones; none for a frame with no change map. A
+    place is a [side]-square window, by default 12 (about the iris at 1080p):
+    {!find} looks at each frame's largest. *)
+
+val closed_threshold : float array -> float
+(** The change above which a frame is closed, from the frames' largest changes:
+    well above their typical one. *)
+
+val blinks : Eye_change_maps.t -> bool array -> found
+(** The blinks of the frames marked closed: runs of two or more, at most 0.4 s
+    long, grouped into rolls. *)
+
 val check_rolls : found -> (unit, string) result
 (** [Ok] when the capture holds two rolls or more and every gap between rolls is
     within 0.15 of a whole number of ticks; else an [Error] saying what was

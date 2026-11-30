@@ -46,7 +46,13 @@ let replace t ~slot species =
 let add t species =
   if size t >= Action_args.party_slots then t else t @ [ species ]
 
+let last_slot_of t species =
+  List.fold_left
+    (fun found (i, s) -> if s = species then Some i else found)
+    None
+    (List.mapi (fun i s -> (i + 1, s)) t)
+
 let remove t species =
-  match slot_of t species with
+  match last_slot_of t species with
   | None -> t
   | Some slot -> of_list (List.filteri (fun i _ -> i + 1 <> slot) (to_list t))

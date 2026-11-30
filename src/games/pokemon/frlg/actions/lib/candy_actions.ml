@@ -93,8 +93,31 @@ let decode_goal args =
     (fun (g : Candy_plan.goal) -> (g, g.use.member))
     (Candy_plan.decode_goal args)
 
+(* A goal that keeps moves finds its member on the summaries, read now, by
+   the moves it keeps; the reckoned party follows the read. *)
+let keeping_member ~log ~party (g : Candy_plan.goal) =
+  let* read =
+    Effects.with_probes M.probes (fun () ->
+        Menu_step.result (Party_summary.read_all ~log))
+  in
+  party :=
+    Party_roster.of_list
+      (List.map (fun (m : Room_policy.member) -> m.species) read);
+  Candy_plan.keeping_slot g.use read
+
+let candy_level_goal ~log ~party event args =
+  let* g = Candy_plan.decode_goal args in
+  if g.use.policy.keep = [] then
+    on_member ~party decode_goal (candy_level ~log ~party) event args
+  else
+    let* slot = keeping_member ~log ~party g in
+    log
+      (Printf.sprintf "Candy level: slot %d keeps %s." slot
+         (String.concat ", " g.use.policy.keep));
+    Effects.with_probes M.probes (fun () -> candy_level ~log ~party ~slot g)
+
 let handlers ~log ~party =
   [
     ("use_rare_candy", on_member ~party decode_use (use_candy ~log ~party));
-    ("candy_level", on_member ~party decode_goal (candy_level ~log ~party));
+    ("candy_level", candy_level_goal ~log ~party);
   ]

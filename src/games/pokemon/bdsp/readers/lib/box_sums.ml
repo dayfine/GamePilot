@@ -18,14 +18,33 @@ let sum t ~x ~y ~w ~h =
   let at x y = t.table.((y * stride) + x) in
   at (x + w) (y + h) -. at x (y + h) -. at (x + w) y +. at x y
 
-let best t ~w ~h =
+(* The largest window sum among the windows [keep] accepts. *)
+let best_kept t ~w ~h ~keep =
   let best = ref None in
   for y = 0 to t.height - h do
     for x = 0 to t.width - w do
-      let s = sum t ~x ~y ~w ~h in
-      match !best with
-      | Some (b, _, _) when b >= s -> ()
-      | _ -> best := Some (s, x, y)
+      if keep x y then
+        let s = sum t ~x ~y ~w ~h in
+        match !best with
+        | Some (b, _, _) when b >= s -> ()
+        | _ -> best := Some (s, x, y)
     done
   done;
   !best
+
+let best t ~w ~h = best_kept t ~w ~h ~keep:(fun _ _ -> true)
+
+let apart_from kept ~apart x y =
+  List.for_all
+    (fun (_, kx, ky) -> max (abs (x - kx)) (abs (y - ky)) >= apart)
+    kept
+
+let best_apart t ~w ~h ~count ~apart =
+  let rec go kept n =
+    if n = 0 then List.rev kept
+    else
+      match best_kept t ~w ~h ~keep:(apart_from kept ~apart) with
+      | None -> List.rev kept
+      | Some b -> go (b :: kept) (n - 1)
+  in
+  go [] count

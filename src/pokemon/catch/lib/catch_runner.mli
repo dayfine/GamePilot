@@ -42,8 +42,9 @@ type summary = {
   balls_thrown : int;  (** Number of Poké Balls thrown. *)
   switches : int;  (** Number of voluntary and forced switches executed. *)
   heals : int;
-      (** Number of heals executed ({!Catch_state.Heal_active} or the wall's
-          configured [heal_move_slot]). *)
+      (** Number of heals executed ({!Catch_state.Heal_active},
+          {!Catch_state.Use_medicine} or the wall's configured
+          [heal_move_slot]). *)
 }
 (** Counters recorded over a catch attempt. *)
 
@@ -63,5 +64,12 @@ type outcome =
 val empty_summary : summary
 (** Zeroed {!summary} at the start of a catch attempt. *)
 
-val run : ?log:(string -> unit) -> game_steps -> Catch_state.policy -> outcome
-(** Run the catch loop until a terminal {!outcome} is reached. *)
+val run :
+  ?log:(string -> unit) ->
+  ?fainted:int list ->
+  game_steps ->
+  Catch_state.policy ->
+  outcome
+(** Run the catch loop until a terminal {!outcome} is reached. [fainted] (none
+    by default) lists party slots already fainted when the loop starts, as on a
+    catcher restarted mid-battle. *)

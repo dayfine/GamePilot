@@ -9,7 +9,7 @@ type outcome =
   | Exhausted of { attempts : int; last_reason : string }
 
 type eye_place = Eye_template_capture.place = Pedestal | Chamber
-type countdown = { remaining_ms : int; until_ms : int }
+type countdown = { label : string; remaining_ms : int; until_ms : int }
 type time_units = { ms_per_s : int; secs_per_min : int; secs_per_hour : int }
 
 let time_units = { ms_per_s = 1000; secs_per_min = 60; secs_per_hour = 3600 }
@@ -27,9 +27,9 @@ let format_target (hit : E.hit) =
     (E.shiny_name hit.pokemon.shiny)
     (E.nature_name hit.pokemon.nature)
 
-let watch_counters ~attempt ~max_attempts ~phase ?target ?countdown () =
-  let countdown_item { remaining_ms; until_ms } =
-    Wire.Watch.counter ~until_ms "Countdown" (format_countdown_ms remaining_ms)
+let watch_counters ~attempt ~max_attempts ~phase ?target ?(countdowns = []) () =
+  let item { label; remaining_ms; until_ms } =
+    Wire.Watch.counter ~until_ms label (format_countdown_ms remaining_ms)
   in
   List.filter_map Fun.id
     [
@@ -38,8 +38,11 @@ let watch_counters ~attempt ~max_attempts ~phase ?target ?countdown () =
            (Printf.sprintf "%d/%d" attempt max_attempts));
       Some (Wire.Watch.counter "Phase" phase);
       Option.map (Wire.Watch.counter "Target") target;
-      Option.map countdown_item countdown;
     ]
+  @ List.map item countdowns
+
+type phase_update =
+  phase:string -> ?target:string -> ?countdowns:countdown list -> unit -> unit
 
 type game_steps = {
   log : string -> unit;
@@ -53,8 +56,7 @@ type game_steps = {
     base_state:Bdsp_rng.Xorshift128.state ->
     (Bdsp_blink_rng.In_chamber_reidentifier.anchor, string) result;
   trigger_encounter :
-    on_phase:
-      (phase:string -> ?target:string -> ?countdown:countdown -> unit -> unit) ->
+    on_phase:phase_update ->
     Trigger.config ->
     Bdsp_blink_rng.In_chamber_reidentifier.anchor ->
     (Trigger.outcome, string) result;
@@ -94,10 +96,13 @@ let trigger_config_of_options (opts : Opts.t) =
     trigger_model = opts.trigger_model;
   }
 
-let log_phase ~steps ~attempt ~(opts : Opts.t) ?target ?countdown phase msg =
+let show_phase ~steps ~attempt ~(opts : Opts.t) ~phase ?target ?countdowns () =
+  let max_attempts = opts.max_attempts in
   steps.show_counters
-    (watch_counters ~attempt ~max_attempts:opts.max_attempts ~phase ?target
-       ?countdown ());
+    (watch_counters ~attempt ~max_attempts ~phase ?target ?countdowns ())
+
+let log_phase ~steps ~attempt ~opts ?target ?countdowns phase msg =
+  show_phase ~steps ~attempt ~opts ~phase ?target ?countdowns ();
   steps.log (Printf.sprintf "[attempt %d/%d] %s" attempt opts.max_attempts msg)
 
 let ( let* ) = Result.bind
@@ -203,11 +208,7 @@ let run_attempt ~steps ~attempt ~(opts : Opts.t) =
     "Freezing player and recovering 128-bit seed from player eye blinks...";
   let res =
     let* anchor = acquire_anchor ~steps ~attempt ~opts in
-    let on_phase ~phase ?target ?countdown () =
-      steps.show_counters
-        (watch_counters ~attempt ~max_attempts:opts.max_attempts ~phase ?target
-           ?countdown ())
-    in
+    let on_phase = show_phase ~steps ~attempt ~opts in
     steps.log
       (Printf.sprintf
          "[attempt %d/%d] Anchor locked at adv=%d (tick=%.4fs, \

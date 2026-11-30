@@ -99,9 +99,9 @@ let body ctx (request : R.t) () =
       let species = deposited ctx deposit in
       Pc_deposit.deposit ~log species;
       ctx.party := List.fold_left Party_roster.remove !(ctx.party) species
-  | Pc_withdraw species ->
-      let species = Pc_withdraw.withdraw ~log ?species () in
-      ctx.party := Party_roster.add !(ctx.party) species
+  | Pc_withdraw picks ->
+      let species = Pc_withdraw.withdraw_all ~log picks in
+      ctx.party := List.fold_left Party_roster.add !(ctx.party) species
   | Verify_mail_glitch member ->
       Party_actions.verify_mail_glitch ~log
         ~who:(Action_args.member_to_string member)
@@ -123,6 +123,7 @@ let handlers ctx =
   List.map (fun name -> (name, handler ctx name)) R.names
   @ Mail_glitch_use.handlers ~log:ctx.log ~party:ctx.party ~options:ctx.options
   @ Candy_actions.handlers ~log:ctx.log ~party:ctx.party
+  @ Stone_actions.handlers ~log:ctx.log ~party:ctx.party
   @ Ace_mail.handlers ~log:ctx.log ~party:ctx.party
   @ Box_rename.handlers ~log:ctx.log
   @ Ace_trigger.handlers ~log:ctx.log ~options:ctx.options

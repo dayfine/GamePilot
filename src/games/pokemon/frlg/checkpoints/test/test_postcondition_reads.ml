@@ -162,7 +162,8 @@ let read_parasects ~knows ~levels =
         Frlg_checkpoints.Postcondition_reads.observe ~log:ignore promised)
   in
   ( Pokemon_engine.Postcondition_check.check promised observed,
-    S.screen_at screen screen.S.clock_ms )
+    S.screen_at screen screen.S.clock_ms,
+    Party.count screen Wire.Start )
 
 (* Re-declared so [ppx_deriving] derives their printers and matcher. *)
 type verdict = Pokemon_engine.Postcondition_check.verdict =
@@ -185,18 +186,26 @@ let passed what detail =
     ~detail:(equal_to ~printer:Fun.id detail)
 
 let test_moves_promise_passes _ =
-  let results, _ = read_parasects ~knows:[ knows_spore ] ~levels:[] in
+  let results, _, _ = read_parasects ~knows:[ knows_spore ] ~levels:[] in
   assert_that results
     (elements_are
        [ passed "knows parasect" "slash, growth / spore, leech-life" ])
 
 let test_level_promise_passes _ =
-  let results, _ = read_parasects ~knows:[] ~levels:[ level_27 ] in
+  let results, _, _ = read_parasects ~knows:[] ~levels:[ level_27 ] in
   assert_that results (elements_are [ passed "level parasect" "Lv 95 / Lv 27" ])
 
 let test_ends_on_overworld _ =
-  let _, ends_on = read_parasects ~knows:[ knows_spore ] ~levels:[ level_27 ] in
+  let _, ends_on, _ =
+    read_parasects ~knows:[ knows_spore ] ~levels:[ level_27 ]
+  in
   assert_that ends_on (equal_to ~printer:S.screen_name S.Overworld)
+
+let test_one_menu_entry _ =
+  let _, _, starts =
+    read_parasects ~knows:[ knows_spore ] ~levels:[ level_27 ]
+  in
+  assert_that starts (equal_to ~printer:string_of_int 1)
 
 let cases : Table_test.case list =
   [
@@ -228,7 +237,7 @@ let cases : Table_test.case list =
         "blastoise, rattata, oddish, pidgey, abra, pidgey; ends on overworld";
     };
     {
-      name = "a member's level: the party read for its slot, then its summary";
+      name = "a member's level read on the info page in the party's pass";
       input = read_level 33;
       expectation = "level abra: passed: Lv 33; ends on overworld";
     };
@@ -257,4 +266,6 @@ let () =
              "the level promise passes on either member's level"
              >:: test_level_promise_passes;
              "the menus end on the overworld" >:: test_ends_on_overworld;
+             "the start menu opens once for species, moves and levels"
+             >:: test_one_menu_entry;
            ])

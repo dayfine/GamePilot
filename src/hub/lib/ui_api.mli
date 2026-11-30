@@ -67,6 +67,10 @@ val extract_watch_url : string -> string option
 val split_http : string -> (string * string * string) option
 (** Splits a raw HTTP/1.1 request into [(method, path, body)]. *)
 
+val header : string -> string -> string option
+(** [header raw name]: the value of a raw HTTP request's header [name] (any
+    case), trimmed; [None] when it has none. *)
+
 val status_text : int -> string
 (** Standard HTTP reason phrase for a status code returned by the hub. *)
 
