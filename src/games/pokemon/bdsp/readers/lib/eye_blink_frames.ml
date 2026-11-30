@@ -16,7 +16,11 @@ type settings = {
   min_run_frames : int;  (** a blink lasts at least this many frames *)
   max_run_ms : float;  (** and at most this long *)
   double_blink_ms : float;  (** runs closer than this are one roll *)
-  tick_s : float;  (** [PokemonBDSP_BlinkModel.h]: NPC tick *)
+  min_tick_s : float;
+      (** [PokemonBDSP_BlinkModel.h]'s NPC tick, 1.017 s, as the capture's clock
+          may measure it *)
+  max_tick_s : float;
+  tick_step_s : float;
   tick_tolerance : float;  (** a gap's distance to whole ticks, in ticks *)
   min_rolls : int;
   ms_per_s : float;
@@ -31,7 +35,9 @@ let settings =
     min_run_frames = 2;
     max_run_ms = 400.;
     double_blink_ms = 550.;
-    tick_s = 1.017;
+    min_tick_s = 1.010;
+    max_tick_s = 1.025;
+    tick_step_s = 0.0005;
     tick_tolerance = 0.15;
     min_rolls = 2;
     ms_per_s = 1000.;
@@ -138,33 +144,51 @@ let find capture =
   let limit = closed_threshold changes in
   blinks capture (Array.map (fun d -> d > limit) changes)
 
-let off_grid gap =
-  let ticks = gap /. settings.tick_s in
-  Float.round ticks < 1.
-  || Float.abs (ticks -. Float.round ticks) > settings.tick_tolerance
+(* How far [t] lies from the grid of [tick] through [anchor], in ticks. *)
+let off_by ~tick ~anchor t =
+  let ticks = (t -. anchor) /. tick in
+  Float.abs (ticks -. Float.round ticks)
 
 let rec gaps = function
   | a :: (b :: _ as rest) -> (b -. a) :: gaps rest
   | _ -> []
 
-let off_grid_refusal rolls gap =
-  Printf.sprintf
-    "blinks at %s are %.2fs apart, not whole %.3fs ticks: not the player's eye"
-    (String.concat ", " (List.map (Printf.sprintf "%.2fs") rolls))
-    gap settings.tick_s
+(* Every roll on one grid of ticks, through any of them (a roll's first closed
+   frame may come a frame late), and no two rolls on one tick: a rhythm a
+   little off the tick (an idle animation every 3.0 s, 2.95 ticks) passes gap
+   by gap but drifts off the grid. *)
+let through ~tick rolls anchor =
+  List.for_all
+    (fun t -> off_by ~tick ~anchor t <= settings.tick_tolerance)
+    rolls
 
-(* Each roll's distance from the first: the eye blinks on one grid of ticks,
-   so a rhythm a little off the tick (an idle animation every 3.0 s, 2.95
-   ticks) passes gap by gap but drifts off the grid. *)
-let from_first = function
-  | first :: rest -> List.map (fun t -> t -. first) rest
-  | [] -> []
+let fits rolls tick =
+  List.for_all (fun g -> Float.round (g /. tick) >= 1.) (gaps rolls)
+  && List.exists (through ~tick rolls) rolls
+
+(* The ticks tried: the capture's clock runs a little off the game's (console
+   A measured 1.020 s over a minute in the Genome room, 2026-11-30), so a grid
+   held a minute long needs its own tick. *)
+let ticks =
+  let n =
+    int_of_float
+      (Float.round
+         ((settings.max_tick_s -. settings.min_tick_s) /. settings.tick_step_s))
+  in
+  List.init (n + 1) (fun k ->
+      settings.min_tick_s +. (float_of_int k *. settings.tick_step_s))
+
+let off_grid_refusal rolls =
+  Printf.sprintf
+    "blinks at %s are not whole ticks of %.3f-%.3fs apart: not the player's eye"
+    (String.concat ", " (List.map (Printf.sprintf "%.2fs") rolls))
+    settings.min_tick_s settings.max_tick_s
+
+let min_rolls = settings.min_rolls
 
 let check_rolls found =
   let n = List.length found.rolls in
   if n < settings.min_rolls then
     Error (Printf.sprintf "saw %d blink(s), need %d" n settings.min_rolls)
-  else
-    List.find_opt off_grid (gaps found.rolls @ from_first found.rolls)
-    |> Option.fold ~none:(Ok ()) ~some:(fun gap ->
-           Error (off_grid_refusal found.rolls gap))
+  else if List.exists (fits found.rolls) ticks then Ok ()
+  else Error (off_grid_refusal found.rolls)

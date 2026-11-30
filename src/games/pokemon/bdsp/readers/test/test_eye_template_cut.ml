@@ -195,15 +195,17 @@ let console_hand = (33, 20, 18, 20)
 let console_pupil = (43, 30, 46, 35)
 let console_rolls = [ 55.48; 66.62; 67.63 ]
 
-let console_frames () =
-  let stack = read_pgm "pedestal_capture" in
+(* A stacked capture of [eye_frames/<name>.pgm] and its [.times], each frame
+   [frame_h] tall. *)
+let stacked_frames name ~frame_h =
+  let stack = read_pgm name in
   let times =
     In_channel.with_open_text
-      (Filename.concat "eye_frames" "pedestal_capture.times")
+      (Filename.concat "eye_frames" (name ^ ".times"))
       In_channel.input_lines
     |> List.map float_of_string
   in
-  let size = stack.width * console_frame_h in
+  let size = stack.width * frame_h in
   List.mapi
     (fun k t_ms ->
       {
@@ -211,12 +213,15 @@ let console_frames () =
         image =
           {
             Gray_image.width = stack.width;
-            height = console_frame_h;
+            height = frame_h;
             pixels = String.sub stack.pixels (k * size) size;
           };
       })
     times
   |> Array.of_list
+
+let console_frames () =
+  stacked_frames "pedestal_capture" ~frame_h:console_frame_h
 
 let roll_tolerance_s = 0.05
 
@@ -374,8 +379,8 @@ let test_console_with_flicker _ =
     (equal_to ~msg:"the flicker is a site" true);
   check_on_an_eye frames
 
-(* The flicker alone, the eyes still: refused, the flicker named off the
-   tick. *)
+(* The flicker alone, the eyes still: refused, no window of it scoring as an
+   eye. *)
 let test_flicker_alone _ =
   let surroundings = read_pgm "pedestal_surroundings" in
   let frames =
@@ -385,7 +390,7 @@ let test_flicker_alone _ =
   in
   assert_that
     (Result.map ignore (Eye_blink_sites.cut (ECM.of_frames frames)))
-    (is_error_and_holds (contains_substring "not whole"))
+    (is_error_and_holds (contains_substring "no eye window"))
 
 (* The Soul room's chamber as the large box sees it: four stills of the room
    (moving cloud shadows on the grass) faded one into the next, the swayed
@@ -437,6 +442,93 @@ let test_chamber_in_the_box _ =
       assert_that c.open_score (ge (module Float_ord) Cut.min_open_score);
       assert_that c.closed_score (lt (module Float_ord) 0.8)
 
+(* Console A's Genome room (Mewtwo), 2026-11-30, where the hand-cut crops
+   were needed (#548): the player stands one tile lower, his eyes just above the
+   Bike dialog's edge, and his breathing moves his cap and slides his face
+   under that edge every 2.8 s. Clips of the capture box made by
+   dev/reader_fixtures/eye_capture_clip.py from the wire logs of runs
+   static-rng-testing-12 (pedestal: 100x146 at (46, 200), 57.0-58.6 and
+   64.1-65.7 s) and -14 (chamber: 100x215 at (46, 130), 943.6-945.4 and
+   950.8-952.6 s), each around two blinks seven ticks apart. The hand-cut crops
+   (player_eye_genome_room.png, chamber_eye_genome_room.png) sit at the right
+   eye; the left one is 33 pixels left of it. *)
+type genome = {
+  name : string;
+  frame_h : int;
+  right_eye : int * int;  (** the hand-cut crop's corner in the clip *)
+  rolls : float list;  (** where the hand-cut crop dips, seconds *)
+}
+
+let genome_pedestal =
+  {
+    name = "genome_pedestal_capture";
+    frame_h = 146;
+    right_eye = (56, 106);
+    rolls = [ 57.64; 64.73 ];
+  }
+
+let genome_chamber =
+  {
+    name = "genome_chamber_capture";
+    frame_h = 215;
+    right_eye = (58, 46);
+    rolls = [ 944.23; 951.40 ];
+  }
+
+let eyes_apart = 33
+let eye_reach = 6
+
+let near_an_eye g (c : Cut.cut) =
+  let rx, ry = g.right_eye in
+  List.exists
+    (fun (x, y) -> abs (c.x - x) <= eye_reach && abs (c.y - y) <= eye_reach * 2)
+    [ (rx, ry); (rx - eyes_apart, ry) ]
+
+let check_genome g _ =
+  let frames = stacked_frames g.name ~frame_h:g.frame_h in
+  match Eye_blink_sites.cut (ECM.of_frames frames) with
+  | Error e -> assert_failure ("cut refused: " ^ e)
+  | Ok c ->
+      assert_that (near_an_eye g c) (equal_to ~msg:"the cut is on an eye" true);
+      assert_that c.open_score (ge (module Float_ord) Cut.min_open_score);
+      assert_that c.rolls
+        (elements_are
+           (List.map (float_equal ~epsilon:roll_tolerance_s) g.rolls))
+
+(* The tick: the template's rolls over a minute of the Genome room fit one grid
+   of 1.0225 s (the capture's clock), not of 1.017 s; Mewtwo's idle animation,
+   every 3.0 s (2.95 ticks), passes gap by gap but fits no grid. *)
+let rolls_of rolls = { EBF.runs = []; rolls }
+
+let test_tick_fit _ =
+  assert_that
+    (EBF.check_rolls
+       (rolls_of [ 57.64; 64.73; 81.03; 84.06; 85.10; 115.93; 116.95 ]))
+    is_ok;
+  assert_that
+    (EBF.check_rolls
+       (rolls_of
+          [
+            940.69;
+            943.70;
+            946.69;
+            949.70;
+            952.69;
+            955.70;
+            958.69;
+            961.70;
+            964.69;
+            967.70;
+            970.69;
+            976.69;
+            979.69;
+            982.69;
+            988.69;
+            991.69;
+            1000.69;
+          ]))
+    (is_error_and_holds (contains_substring "not whole"))
+
 let () =
   run_test_tt_main
     ("eye_template_cut"
@@ -454,4 +546,7 @@ let () =
            >:: test_console_with_flicker;
            "a flicker alone in the large box" >:: test_flicker_alone;
            "chamber (Soul room) in the large box" >:: test_chamber_in_the_box;
+           "pedestal (Genome room) capture" >:: check_genome genome_pedestal;
+           "chamber (Genome room) capture" >:: check_genome genome_chamber;
+           "the tick fits a minute, not an idle animation" >:: test_tick_fit;
          ])

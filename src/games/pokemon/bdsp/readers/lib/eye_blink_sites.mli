@@ -51,7 +51,10 @@ val crop : Eye_change_maps.t -> site -> Eye_change_maps.t
 
 val cut : Eye_change_maps.t -> (Eye_template_cut.cut, string) result
 (** The template cut at the first site whose frames and blinks pass
-    {!Eye_template_cut.cut_blinks}, best first, its corner in the whole
+    {!Eye_template_cut.cut_blinks}, best first, then at the first of a column of
+    site-sized windows down the middle of the capture whose frames pass
+    {!Eye_template_cut.cut} (where the whole capture's change finds no eye: a
+    Pokémon and the light moving around the player), its corner in the whole
     capture's pixels; a capture no larger than a site is cut whole. [Error] says
     why for each site tried, or that no frame changed enough to be a blink.
     Something else that moves in the box is a site of its own, refused by the

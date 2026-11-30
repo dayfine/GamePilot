@@ -45,7 +45,11 @@ val blinks : Eye_change_maps.t -> bool array -> found
 (** The blinks of the frames marked closed: runs of two or more, at most 0.4 s
     long, grouped into rolls. *)
 
+val min_rolls : int
+(** 2: the rolls a capture must hold. *)
+
 val check_rolls : found -> (unit, string) result
-(** [Ok] when the capture holds two rolls or more and every gap between rolls,
-    and every roll's distance from the first, is within 0.15 of a whole number
-    of ticks; else an [Error] saying what was seen. *)
+(** [Ok] when the capture holds two rolls or more and, for one tick between
+    1.010 and 1.025 s (the game's 1.017 s as the capture's clock measures it),
+    every roll lies within 0.15 tick of one grid of ticks and no two share a
+    tick; else an [Error] saying what was seen. *)

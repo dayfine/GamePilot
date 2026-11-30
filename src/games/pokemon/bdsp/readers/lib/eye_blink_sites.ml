@@ -128,10 +128,7 @@ let group_changes n g =
    sets no bar for the eye, nor the eye for it. *)
 let closed_members n g =
   let changes = group_changes n g in
-  let limit =
-    EBF.closed_threshold
-      (Array.of_list (List.map (fun (_, (s : EBF.spot)) -> s.change) g.members))
-  in
+  let limit = EBF.closed_threshold changes in
   let closed = Array.map (fun c -> c > limit) changes in
   (closed, List.filter (fun (i, _) -> closed.(i)) g.members)
 
@@ -215,34 +212,62 @@ let crop capture site =
          |> Option.map (fun image -> { f with image }))
   |> Array.of_list |> ECM.of_frames
 
-(* The site's window, above the band. *)
-let above_band ~top site = { site with h = min site.h (top - site.y) }
+(* A window the cut is tried in, above the band: a site, its blinks found in
+   the whole capture, or one of the column's, its blinks found in it. *)
+type window = { box : site; blinks : EBF.found option }
 
-let cut_at capture site =
-  Cut.cut_blinks (crop capture site) site.blinks
+let above_band ~top (box : site) = { box with h = min box.h (top - box.y) }
+
+let cut_at capture { box; blinks } =
+  let frames = crop capture box in
+  (match blinks with
+  | Some found -> Cut.cut_blinks frames found
+  | None -> Cut.cut frames)
   |> Result.map (fun (c : Cut.cut) ->
-         { c with x = c.x + site.x; y = c.y + site.y })
-  |> Result.map_error (Printf.sprintf "at (%d, %d): %s" site.x site.y)
+         { c with x = c.x + box.x; y = c.y + box.y })
+  |> Result.map_error (Printf.sprintf "at (%d, %d): %s" box.x box.y)
 
-(* The first site whose cut passes; else every site's refusal. *)
-let cut_first capture sites =
+(* The first window whose cut passes; else every window's refusal. *)
+let cut_first capture windows =
   let rec go refusals = function
     | [] -> Error (String.concat "; " (List.rev refusals))
-    | site :: rest -> (
-        match cut_at capture site with
+    | w :: rest -> (
+        match cut_at capture w with
         | Ok c -> Ok c
         | Error e -> go (e :: refusals) rest)
   in
-  go [] sites
+  go [] windows
 
 let no_blinks = { EBF.runs = []; rolls = [] }
+
+(* Windows down the middle of the capture, half a site apart, from the band
+   up: where the player's face is in every room (his eyes at x 70-120 of the
+   capture in the Soul and Genome rooms), for when the whole capture's change
+   finds no eye (the Genome room's chamber: Mewtwo and the swaying light
+   change every pixel, so a blink stands out only in a window lined up on the
+   player). *)
+let column capture ~top =
+  let image = (ECM.frame capture 0).image in
+  let w = min width image.width and h = min height top in
+  let x = (image.width - w) / 2 in
+  let rec from y acc =
+    let acc =
+      { box = { x; y; w; h; blinks = no_blinks }; blinks = None } :: acc
+    in
+    if y <= 0 then List.rev acc else from (max 0 (y - (h / 2))) acc
+  in
+  if h <= 0 then [] else from (top - h) []
 
 let cut capture =
   if fits capture then Cut.cut capture
   else
-    match find capture with
+    let top = band_top capture in
+    let sites =
+      List.map
+        (fun (s : site) -> { box = above_band ~top s; blinks = Some s.blinks })
+        (find capture)
+    in
+    match sites @ column capture ~top with
     | [] ->
         Result.bind (EBF.check_rolls no_blinks) (fun () -> Error "no blinks")
-    | sites ->
-        let top = band_top capture in
-        cut_first capture (List.map (above_band ~top) sites)
+    | windows -> cut_first capture windows
