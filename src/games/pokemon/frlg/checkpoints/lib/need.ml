@@ -10,6 +10,7 @@ type t =
   | No_mail of { species : string; for_ : string }
   | Holding_no_mail of { for_ : string }
   | Knows_move of { move : string; for_ : string }
+  | Lead_move of { move : string; move_slot : int; for_ : string }
   | Badge of { badge : string; for_ : string }
   | Money_at_least of { amount : int; for_ : string }
   | Money_between of { min : int; max : int }
@@ -47,6 +48,8 @@ let describe = function
   | Item_exactly { item; count } -> Printf.sprintf "%s x%d" item count
   | Knows_move { move; for_ } ->
       Printf.sprintf "a member knows %s (%s)" move for_
+  | Lead_move { move; move_slot; for_ } ->
+      Printf.sprintf "the lead's move %d is %s (%s)" move_slot move for_
   | Badge { badge; for_ } -> Printf.sprintf "the %s badge (%s)" badge for_
   | Place map -> "at the start, " ^ map
   | Anywhere_start place_class ->
@@ -65,7 +68,7 @@ let asks_something = function
   | Badges_at_least n
   | Caught_at_least n ->
       n > 0
-  | Member _ | No_mail _ | Holding_no_mail _ | Knows_move _ | Badge _
-  | Money_between _ | Item_exactly _ | Place _ | Anywhere_start _ | Hall_of_fame
-    ->
+  | Member _ | No_mail _ | Holding_no_mail _ | Knows_move _ | Lead_move _
+  | Badge _ | Money_between _ | Item_exactly _ | Place _ | Anywhere_start _
+  | Hall_of_fame ->
       true
