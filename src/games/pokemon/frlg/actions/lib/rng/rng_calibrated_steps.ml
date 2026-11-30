@@ -39,13 +39,25 @@ let legacy_catch ~log ?show_counters ~find_encounter capture ~party =
         (capture_steps ~log ?show_counters ~find_encounter capture)
         capture ~party)
 
-let make_policy_catch ~log ~find_encounter ~visual_shiny_check ~on_miss ~config
-    ~policy : Wild_rng.policy_catch_steps =
-  let detect_shiny =
-    if visual_shiny_check then
-      Some (fun () -> Frlg_readers.Shiny_encounter_detector.detect ())
-    else None
+(* The shiny's frame, kept for good in the run folder: run.json lists it and
+   the disk cleanup keeps the folder (Effects.keep_run_frame). *)
+let keep_shiny_frame ~log ~species moment =
+  Option.iter
+    (fun path -> log ("Kept the shiny's frame: " ^ path))
+    (Effects.keep_run_frame (Printf.sprintf "shiny-%s-%s" species moment))
+
+let keep_if_shiny ~log ~species
+    (reading : Frlg_readers.Shiny_encounter_reader.reading) =
+  if reading.verdict = Shiny then keep_shiny_frame ~log ~species "encounter";
+  reading
+
+let make_policy_catch ~log ~species ~find_encounter ~visual_shiny_check ~on_miss
+    ~config ~policy : Wild_rng.policy_catch_steps =
+  let detect () =
+    keep_if_shiny ~log ~species
+      (Frlg_readers.Shiny_encounter_detector.detect ())
   in
+  let detect_shiny = if visual_shiny_check then Some detect else None in
   {
     find_encounter;
     detect_shiny;
@@ -60,7 +72,8 @@ let make_policy_catch ~log ~find_encounter ~visual_shiny_check ~on_miss ~config
 
 let policy_catch_for ~log ~find_encounter ?(on_miss = fun ~party:_ -> ())
     ~catch_mode ~visual_shiny_check capture =
-  let mk = make_policy_catch ~log ~find_encounter ~on_miss in
+  let species = Capture_plan.target_name capture.Capture_plan.target in
+  let mk = make_policy_catch ~log ~species ~find_encounter ~on_miss in
   match (catch_mode, visual_shiny_check) with
   | P.Throw_only, false -> None
   | P.Throw_only, true ->
@@ -70,7 +83,7 @@ let policy_catch_for ~log ~find_encounter ?(on_miss = fun ~party:_ -> ())
   | P.Catch_policy { policy; config }, visual_shiny_check ->
       Some (mk ~visual_shiny_check ~config ~policy)
 
-let check_open_summary ~log ~slot ~read_miss () =
+let check_open_summary ~log ~species ~slot ~read_miss () =
   Summary_moves.open_summary slot;
   let shiny =
     match
@@ -82,6 +95,7 @@ let check_open_summary ~log ~slot ~read_miss () =
   log
     (Printf.sprintf "Wild RNG: slot %d's summary %s the shiny star." slot
        (if shiny then "shows" else "does not show"));
+  if shiny then keep_shiny_frame ~log ~species "summary";
   let result =
     if shiny then `Shiny
     else if read_miss then
@@ -91,10 +105,10 @@ let check_open_summary ~log ~slot ~read_miss () =
   M.close_to_overworld ~label:"summary" ~log;
   result
 
-let check_summary ~log ~slot ~read_miss =
+let check_summary ~log ~species ~slot ~read_miss =
   Effects.with_probes
     (Frlg_readers.Summary_screen.probes @ Frlg_readers.Shiny_star.probes)
-    (check_open_summary ~log ~slot ~read_miss)
+    (check_open_summary ~log ~species ~slot ~read_miss)
 
 type rng_target = {
   seed : int;
@@ -183,7 +197,8 @@ let apply_rolling_update ~log st tgt (next_cal, (est : RC.estimate)) =
   else st.calibrator := next_cal
 
 let calibrated_shiny_at ~log st slot =
-  match check_summary ~log ~slot ~read_miss:st.spec.is_switch with
+  let species = Capture_plan.target_name st.spec.capture.target in
+  match check_summary ~log ~species ~slot ~read_miss:st.spec.is_switch with
   | `Shiny -> true
   | `Not_shiny None -> false
   | `Not_shiny (Some miss) ->

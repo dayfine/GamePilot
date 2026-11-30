@@ -24,7 +24,10 @@ Runs on: mGBA, the Switch (in its GBA app).
   `--options tid=N --options sid=N`, `GAMEPILOT_FRLG_TID` / `GAMEPILOT_FRLG_SID`, or
   `trainer_ids.json` in your local FRLG config directory.
 - 02 starts with a full party and stores one member to make room; from then on each catch joins
-  as the sixth member, is checked for the shiny star and goes to the PC.
+  as the sixth member, is checked for the shiny star and goes to the PC. The run folder keeps the
+  shiny's frames for good, at the battle intro's verdict and on the Summary with the star
+  (`kept-shiny-<species>-encounter-1.png`, `kept-shiny-<species>-summary-1.png`): run.json lists
+  them as `kept_frames`, and the disk cleanup never deletes that folder.
 - `08-wake-snorlax` is no catch: it wakes Route 12's sleeping Snorlax with the Poke Flute and the
   sweeper (`--options sweeper=...`, Blastoise by default) knocks it out, then saves, so the way
   south past its tile is open. It needs the Poke Flute, Route 12's Snorlax still asleep, and the

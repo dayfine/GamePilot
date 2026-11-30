@@ -70,21 +70,48 @@ let show_run run = Effect.perform (Show_run run)
 let show_counters items = Effect.perform (Show_counters items)
 let probe (m : measurements) id = List.assoc_opt id m.probes
 
-(* The folder of the run on this domain, if it keeps one. *)
+(* The folder of the run on this domain, if it keeps one, and how many frames
+   it kept under each stem ([keep_run_frame]). *)
+type run_folder = { dir : string; mutable kept : (string * int) list }
+
 let run_folder = Domain.DLS.new_key (fun () -> None)
 
 let with_run_folder dir f =
   let outer = Domain.DLS.get run_folder in
-  Domain.DLS.set run_folder (Some dir);
+  Domain.DLS.set run_folder (Some { dir; kept = [] });
   Fun.protect ~finally:(fun () -> Domain.DLS.set run_folder outer) f
+
+let saved path =
+  match save_frame path with
+  | (_ : int) -> true
+  | exception Rpc_error _ -> false
 
 let save_run_frame name =
   match Domain.DLS.get run_folder with
   | None -> ()
-  | Some dir -> (
-      match save_frame (Filename.concat dir name) with
-      | (_ : int) -> ()
-      | exception Rpc_error _ -> ())
+  | Some folder -> ignore (saved (Filename.concat folder.dir name) : bool)
+
+let kept_frame_prefix = "kept-"
+
+(* Lower-case letters and digits; anything else a dash. *)
+let frame_stem stem =
+  String.map
+    (fun c ->
+      match Char.lowercase_ascii c with
+      | ('a' .. 'z' | '0' .. '9') as c -> c
+      | _ -> '-')
+    stem
+
+let keep_run_frame stem =
+  match Domain.DLS.get run_folder with
+  | None -> None
+  | Some folder ->
+      let stem = frame_stem stem in
+      let n = 1 + Option.value ~default:0 (List.assoc_opt stem folder.kept) in
+      folder.kept <- (stem, n) :: List.remove_assoc stem folder.kept;
+      let name = Printf.sprintf "%s%s-%d.png" kept_frame_prefix stem n in
+      let path = Filename.concat folder.dir name in
+      if saved path then Some path else None
 
 (* The probe ids the [with_probes] calls running on this domain subscribed:
    an inner call leaves the ones an outer call holds to it. *)

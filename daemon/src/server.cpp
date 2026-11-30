@@ -604,10 +604,17 @@ pa::JsonObject Server::dispatch(ClientConnection& client,
     const SaveParams save = decode_save(request.params);
     try {
       save_png(save.path, backend_.frame());
-      // The frame a failure saves (failure.png) is recorded too; a shot by a
-      // client that does not drive (`gamepilot ctl shot`) is no failure.
+      // The frame a failure saves (failure.png) is recorded too, and one the
+      // run keeps for good (kept-*.png); a shot by a client that does not
+      // drive (`gamepilot ctl shot`) is neither.
       if (!lease_.holder() || lease_.held_by(client.number)) {
-        mark_failure();
+        if (saved_frame_mark(save.path) == kRecordKept) {
+          if (FrameStream* frames = stream()) {
+            frames->mark(kRecordKept);
+          }
+        } else {
+          mark_failure();
+        }
       }
       return save_result(backend_.seq());
     } catch (const BackendError& error) {

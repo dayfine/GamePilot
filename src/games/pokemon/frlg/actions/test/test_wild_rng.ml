@@ -1101,7 +1101,72 @@ let calibration_catch_cases =
       "caught, spore floor 0.0";
   ]
 
+(* A shiny's frames, kept for good in the run folder
+   (Rng_calibrated_steps.keep_shiny_frame): at a shiny battle intro's verdict,
+   and on the Summary's star, read on a scripted party (Scripted_party: its
+   Squirtle captures show the star). The frames saved, then the lines logged. *)
+module S = Frlg_overworld_fixtures.Scripted_screen
+module Party = Frlg_overworld_fixtures.Scripted_party
+
+let with_saves f =
+  let saved = ref [] in
+  Effect.Deep.match_with f ()
+    {
+      retc = (fun () -> List.rev !saved);
+      exnc = raise;
+      effc =
+        (fun (type a) (eff : a Effect.t) ->
+          match eff with
+          | Effects.Save_frame path ->
+              Some
+                (fun (k : (a, _) Effect.Deep.continuation) ->
+                  saved := path :: !saved;
+                  Effect.Deep.continue k 1)
+          | _ -> None);
+    }
+
+let kept_frames ?(folder = true) body () =
+  let logs = ref [] in
+  let log line = logs := line :: !logs in
+  let run () =
+    if folder then Effects.with_run_folder "run" (body ~log) else body ~log ()
+  in
+  let saved = with_saves run in
+  String.concat "; " (saved @ List.rev !logs)
+
+let intro verdict ~log () =
+  ignore
+    (Rng_calibrated_steps.keep_if_shiny ~log ~species:"shellder"
+       (reading_of verdict)
+      : Frlg_readers.Shiny_encounter_reader.reading)
+
+let summary_star ~log () =
+  let screen = S.create ~react:(Party.react [ Party.member "SQUIRTLE" 5 ]) () in
+  S.run screen (fun () ->
+      ignore (Wild_rng_steps.shiny_at ~log ~species:"squirtle" 1 : bool))
+
+let shiny_frame_cases =
+  [
+    case "a shiny intro: its frame kept"
+      (kept_frames (intro Frlg_readers.Shiny_encounter_reader.Shiny))
+      "run/kept-shiny-shellder-encounter-1.png; Kept the shiny's frame: \
+       run/kept-shiny-shellder-encounter-1.png";
+    case "a plain intro: none"
+      (kept_frames (intro Frlg_readers.Shiny_encounter_reader.Not_shiny))
+      "";
+    case "no run folder: none"
+      (kept_frames ~folder:false
+         (intro Frlg_readers.Shiny_encounter_reader.Shiny))
+      "";
+    case "the Summary's star: its frame kept" (kept_frames summary_star)
+      "run/kept-shiny-squirtle-summary-1.png; Wild RNG: slot 1's summary shows \
+       the shiny star.; Kept the shiny's frame: \
+       run/kept-shiny-squirtle-summary-1.png; [Settle] summary: over; no fade \
+       or banner.";
+  ]
+
 let () =
   Table_test.run "wild_rng"
     (decoding @ policy_decoding @ method_decoding @ presses @ decisions
-   @ policy_decisions @ watch_counters_cases @ calibration_catch_cases)
+   @ policy_decisions @ watch_counters_cases @ calibration_catch_cases
+   @ shiny_frame_cases)

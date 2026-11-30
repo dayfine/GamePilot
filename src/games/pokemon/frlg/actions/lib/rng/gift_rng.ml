@@ -225,7 +225,10 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
           tgt.timings
   in
   let shiny_at slot =
-    match Wild_rng_steps.check_summary ~log ~slot ~read_miss:is_switch with
+    match
+      Wild_rng_steps.check_summary ~log ~species:!current_plan.species ~slot
+        ~read_miss:is_switch
+    with
     | `Shiny -> true
     | `Not_shiny None -> false
     | `Not_shiny (Some miss) ->
