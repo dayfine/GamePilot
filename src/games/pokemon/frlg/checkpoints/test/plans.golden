@@ -133,7 +133,7 @@ none
 no repeat
 == dex_collection/plans/05-shiny-growlithe.plan.json
 frlg 05-shiny-growlithe from anywhere outdoors: 5 game_action, 4 route, 1 heal
-growlithe.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
+growlithe.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 growlithe.to_spot: [run] route to Route7 (11, 6) north
 growlithe.save_before: [save_game] game_action {}
 growlithe.catch: [wild_rng] game_action {"method":"grass","species":"growlithe","location":"route_7"}
@@ -149,7 +149,7 @@ none
 no repeat
 == dex_collection/plans/06-shiny-oddish.plan.json
 frlg 06-shiny-oddish from anywhere outdoors: 5 game_action, 4 route, 1 heal
-oddish.fly: [fly] game_action {"town":"SaffronCity"} => SaffronCity (24, 39) south
+oddish.fly: [fly] game_action {"town":"SaffronCity"} => SaffronCity (24, 39) south skip_if on_map:SaffronCity
 oddish.to_spot: [run] route to Route7 (11, 6) north
 oddish.save_before: [save_game] game_action {}
 oddish.catch: [wild_rng] game_action {"method":"grass","species":"oddish","location":"route_7"}
@@ -165,7 +165,7 @@ none
 no repeat
 == dex_collection/plans/07-shiny-psyduck.plan.json
 frlg 07-shiny-psyduck from anywhere outdoors: 7 game_action, 4 route, 1 heal
-psyduck.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south
+psyduck.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
 psyduck.to_shore: [run] route to ViridianCity (17, 27) west
 psyduck.surf: [surf] game_action {}
 psyduck.save_before: [save_game] game_action {}
@@ -198,7 +198,7 @@ none
 no repeat
 == dex_collection/plans/09-shiny-shellder.plan.json
 frlg 09-shiny-shellder from anywhere outdoors: 5 game_action, 4 route, 1 heal
-shellder.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
+shellder.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 shellder.to_shore: [run] route to VermilionCity (15, 11) south
 shellder.save_before: [save_game] game_action {}
 shellder.catch: [wild_rng] game_action {"method":"super_rod","species":"shellder","location":"vermilion_city","advances":[1400,4000]}
@@ -214,7 +214,7 @@ none
 no repeat
 == dex_collection/plans/10-shiny-scyther.plan.json
 frlg 10-shiny-scyther from anywhere outdoors: 5 game_action, 3 route
-scyther.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
+scyther.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 scyther.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
 scyther.save_before: [save_game] game_action {}
 scyther.claim: [gift_rng] game_action {"species":"scyther","prize_row":"3"}
@@ -258,7 +258,7 @@ item super-rod at least 1
 no repeat
 == dex_collection/plans/13-shiny-meowth.plan.json
 frlg 13-shiny-meowth from anywhere outdoors: 5 game_action, 4 route, 1 heal
-meowth.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
+meowth.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 meowth.to_spot: [run] route to Route7 (11, 6) north
 meowth.save_before: [save_game] game_action {}
 meowth.catch: [wild_rng] game_action {"method":"grass","species":"meowth","location":"route_7"}
@@ -274,7 +274,7 @@ none
 no repeat
 == dex_collection/plans/14-switch-voltorb.plan.json
 frlg 14-switch-voltorb from anywhere outdoors: 5 game_action, 4 route, 1 heal
-voltorb.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south
+voltorb.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south skip_if on_map:Route10
 voltorb.to_spot: [run] route to Route10 (12, 8) east
 voltorb.save_before: [save_game] game_action {}
 voltorb.catch: [wild_rng] game_action {"method":"grass","species":"voltorb","location":"route_10"}
@@ -290,7 +290,7 @@ none
 no repeat
 == dex_collection/plans/15-switch-drowzee.plan.json
 frlg 15-switch-drowzee from anywhere outdoors: 5 game_action, 4 route, 1 heal
-drowzee.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
+drowzee.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 drowzee.to_spot: [run] route to Route11 (15, 13) east
 drowzee.save_before: [save_game] game_action {}
 drowzee.catch: [wild_rng] game_action {"method":"grass","species":"drowzee","location":"route_11"}
@@ -306,7 +306,7 @@ none
 no repeat
 == dex_collection/plans/16-switch-magnemite.plan.json
 frlg 16-switch-magnemite from anywhere outdoors: 8 game_action, 6 route, 1 heal
-magnemite.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south
+magnemite.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south skip_if on_map:Route10
 magnemite.to_shore: [run] route to Route10 (18, 4) east
 magnemite.surf: [surf] game_action {}
 magnemite.cross: [surf_legs] game_action {"legs":[{"direction":"south","tiles":45},{"direction":"west","tiles":17},{"direction":"north","tiles":8},{"direction":"north","tiles":5}]} => Route10 (2, 41) north
@@ -315,7 +315,7 @@ magnemite.save_before: [save_game] game_action {}
 magnemite.catch: [wild_rng] game_action {"method":"grass","species":"magnemite","location":"power_plant"}
 magnemite.save_catch: [save_game] game_action {}
 magnemite.out: [run] route to Route10 (7, 41) south
-magnemite.fly_out: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south
+magnemite.fly_out: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
 magnemite.to_pc: [run] route to LavenderTown_PokemonCenter_1F (11, 2) north
 magnemite.deposit: [pc_deposit] game_action {"species":["magnemite"]}
 magnemite.to_nurse: [run] route to LavenderTown_PokemonCenter_1F (7, 4) north
@@ -327,7 +327,7 @@ none
 no repeat
 == dex_collection/plans/17-switch-pikachu.plan.json
 frlg 17-switch-pikachu from anywhere outdoors: 8 game_action, 6 route, 1 heal
-pikachu.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south
+pikachu.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south skip_if on_map:Route10
 pikachu.to_shore: [run] route to Route10 (18, 4) east
 pikachu.surf: [surf] game_action {}
 pikachu.cross: [surf_legs] game_action {"legs":[{"direction":"south","tiles":45},{"direction":"west","tiles":17},{"direction":"north","tiles":8},{"direction":"north","tiles":5}]} => Route10 (2, 41) north
@@ -336,7 +336,7 @@ pikachu.save_before: [save_game] game_action {}
 pikachu.catch: [wild_rng] game_action {"method":"grass","species":"pikachu","location":"power_plant"}
 pikachu.save_catch: [save_game] game_action {}
 pikachu.out: [run] route to Route10 (7, 41) south
-pikachu.fly_out: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south
+pikachu.fly_out: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
 pikachu.to_pc: [run] route to LavenderTown_PokemonCenter_1F (11, 2) north
 pikachu.deposit: [pc_deposit] game_action {"species":["pikachu"]}
 pikachu.to_nurse: [run] route to LavenderTown_PokemonCenter_1F (7, 4) north
@@ -348,7 +348,7 @@ none
 no repeat
 == dex_collection/plans/18-switch-magneton.plan.json
 frlg 18-switch-magneton from anywhere outdoors: 8 game_action, 6 route, 1 heal
-magneton.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south
+magneton.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south skip_if on_map:Route10
 magneton.to_shore: [run] route to Route10 (18, 4) east
 magneton.surf: [surf] game_action {}
 magneton.cross: [surf_legs] game_action {"legs":[{"direction":"south","tiles":45},{"direction":"west","tiles":17},{"direction":"north","tiles":8},{"direction":"north","tiles":5}]} => Route10 (2, 41) north
@@ -357,7 +357,7 @@ magneton.save_before: [save_game] game_action {}
 magneton.catch: [wild_rng] game_action {"method":"grass","species":"magneton","location":"power_plant"}
 magneton.save_catch: [save_game] game_action {}
 magneton.out: [run] route to Route10 (7, 41) south
-magneton.fly_out: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south
+magneton.fly_out: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
 magneton.to_pc: [run] route to LavenderTown_PokemonCenter_1F (11, 2) north
 magneton.deposit: [pc_deposit] game_action {"species":["magneton"]}
 magneton.to_nurse: [run] route to LavenderTown_PokemonCenter_1F (7, 4) north
@@ -369,7 +369,7 @@ none
 no repeat
 == dex_collection/plans/19-switch-tentacool.plan.json
 frlg 19-switch-tentacool from anywhere outdoors: 7 game_action, 4 route, 1 heal
-tentacool.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
+tentacool.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 tentacool.to_shore: [run] route to VermilionCity (15, 11) south
 tentacool.surf: [surf] game_action {}
 tentacool.save_before: [save_game] game_action {}
@@ -387,7 +387,7 @@ none
 no repeat
 == dex_collection/plans/20-sell-rare-candies.plan.json
 frlg 20-sell-rare-candies from anywhere outdoors: 4 game_action, 4 route
-fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
+fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 to_clerk: [run] route to CeladonCity_DepartmentStore_1F (6, 2) north
 to_clerk.lift: [lift_floor] game_action {"from":"1F","to":"4F"} => CeladonCity_DepartmentStore_4F (6, 2) south
 to_clerk.walk: [run] route to CeladonCity_DepartmentStore_4F (3, 11) south
@@ -401,7 +401,7 @@ none
 no repeat
 == dex_collection/plans/21-game-corner-coins.plan.json
 frlg 21-game-corner-coins from anywhere outdoors: 2 game_action, 2 route
-fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
+fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 to_coins_clerk: [run] route to CeladonCity_GameCorner (6, 4) north
 buy_coins: [buy_coins] game_action {"up_to":5600} skip_if coins_at_least:5600
 outside: [run] route to CeladonCity (39, 21) south
@@ -411,7 +411,7 @@ coins at least 5600
 no repeat
 == dex_collection/plans/22-switch-dratini.plan.json
 frlg 22-switch-dratini from anywhere outdoors: 5 game_action, 3 route
-dratini.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
+dratini.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 dratini.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
 dratini.save_before: [save_game] game_action {}
 dratini.claim: [gift_rng] game_action {"species":"dratini","prize_row":"2"}
@@ -425,7 +425,7 @@ none
 no repeat
 == dex_collection/plans/23-switch-clefairy.plan.json
 frlg 23-switch-clefairy from anywhere outdoors: 5 game_action, 3 route
-clefairy.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
+clefairy.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 clefairy.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
 clefairy.save_before: [save_game] game_action {}
 clefairy.claim: [gift_rng] game_action {"species":"clefairy","prize_row":"1"}
@@ -439,7 +439,7 @@ none
 no repeat
 == dex_collection/plans/24-switch-jigglypuff.plan.json
 frlg 24-switch-jigglypuff from anywhere outdoors: 5 game_action, 4 route, 1 heal
-jigglypuff.fly: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south
+jigglypuff.fly: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south skip_if on_map:Route4
 jigglypuff.to_spot: [run] route to Route3 (73, 10) east
 jigglypuff.save_before: [save_game] game_action {}
 jigglypuff.catch: [wild_rng] game_action {"method":"grass","species":"jigglypuff","location":"route_3"}
@@ -455,7 +455,7 @@ none
 no repeat
 == dex_collection/plans/25-switch-horsea.plan.json
 frlg 25-switch-horsea from anywhere outdoors: 5 game_action, 4 route, 1 heal
-horsea.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
+horsea.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 horsea.to_shore: [run] route to VermilionCity (15, 11) south
 horsea.save_before: [save_game] game_action {}
 horsea.catch: [wild_rng] game_action {"method":"super_rod","species":"horsea","location":"vermilion_city","advances":[1400,4000]}
