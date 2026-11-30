@@ -1,0 +1,147 @@
+# Hub manual control: driving a console from the hub's keyboard (draft, 2026-11-29)
+
+The hub (`gamepilot ui`) gets a panel for driving a console by hand: the console's live picture, a
+keymap, and each key pressed on the keyboard sent to the console as one button tap, with the key
+lit when it goes down and a line in a log once the daemon has pressed it. It is the hub's cell of
+the contract's "Drive by hand" row (`Console-Control.md`, "The contract"; `Control-UI.md`, "Take
+over") and is built on the console's claim and sessions (`Console-Control.md`, "Sessions and manual
+work", order of PRs step 4), not on anything of its own.
+
+## How the hub reaches the daemon
+
+The hub never opens a console's hardware: it drives the daemon of a session, found in the
+console's claim (`claim.json`: the daemon's RPC port on 127.0.0.1, its watch port).
+
+- **A session already holds the console** (an idle daemon parked on it, started by
+  `gamepilot console watch --console ID`, or later the hub's restorer): the hub drives that daemon
+  and leaves the session running when the person leaves.
+- **The console is Free**: the hub starts a session for the person, detached, as Launch starts a
+  run: `gamepilot console watch --console ID` (with the hub's `--listen` and runs folder), with
+  `GAMEPILOT_RUN_ID=hub-manual-<console>-<time>` so its claim names it as the hub's manual session.
+  The hub waits for the claim to name a daemon (the page shows "starting"), then drives it. When the
+  person leaves, the hub stops that session (`gamepilot stop --console ID`).
+- **A run holds the console**: refused, naming the run. Taking over a running program is a Stop
+  (`Console-Control.md`, "Who holds the input lease"); the person stops the run first.
+- **Off, or reserved for someone else**: refused with the note (`Console_access.admit`, as the hub's
+  OS user). The session the hub starts goes through the same check.
+
+Today's keep-awake daemons started by hand with `gamepilot_daemon` hold no claim: the console reads
+Free, the hub's session cannot open the hardware, and the hub shows that session's error. Such a
+daemon is unsupported (`Console-Control.md`, decision 18); `gamepilot console watch` replaces it.
+
+## The manual session's claim
+
+While a person drives, the console is held, so the Launch button and agents' `gamepilot run`
+refuse it as they refuse any holder:
+
+- The hub's own session holds the claim (kind `session`, ID `hub-manual-...`, owner the hub's OS
+  user). Launch answers 409 "console B is held by session hub-manual-B-... (difan)"; a run prints
+  the same and exits 1.
+- A session the hub did not start already holds the claim. When step 4's borrowing lands, the
+  session refuses to yield while a person holds its daemon's input lease or the hub drives it.
+- **Idle timeout**: a hub session with no tap for 5 minutes is stopped, as if the person had left.
+  The daemon's input lease also lapses (its `ttl_ms`), so keep-awake can press again.
+- **Leaving**: the panel's Leave button, closing the panel or the tab (a `keepalive` request), or
+  the console's Stop.
+- **The hub restarts** (it updates itself from main): a hub session keeps running, as runs do; the
+  new hub finds it by its claim's ID and times it out from its own start.
+
+## Input route and wire messages
+
+The browser posts to the hub; the hub speaks JSON-RPC to the daemon.
+
+| Hub route | Does |
+|---|---|
+| `GET /api/manual` | whether control is on and from where, and each console's manual state (`off`, `starting`, `driving`, with the session's ID and watch port and the last tap's time) |
+| `POST /api/consoles/<id>/manual/start` | takes the console as above; `starting` or `driving` |
+| `POST /api/consoles/<id>/manual/press` | `{"button": "A"}`: one tap; answers when the daemon has pressed it |
+| `POST /api/consoles/<id>/manual/stop` | leaves; stops the hub's session |
+
+Each tap is one connection to the daemon, as `gamepilot ctl press` makes: `hello`,
+`lease.acquire` (owner `hub-manual:<OS user>`), `submit` with one press
+`{"press": [button], "hold_ms": 100, "cooldown_ms": 50}`, its `batch_done`, and close, which ends
+the lease. The reply carries the batch's `seq` and `t_ms`. A lease held by someone else (-32004)
+or a button the backend lacks (-32602, `Home` on mGBA) comes back as the refusal's text.
+
+What the protocol supports (`protocol/v1/README.md`): a tap with a duration (`hold_ms`,
+`cooldown_ms`), several buttons and both sticks in one press, `cancel` to drop queued presses and
+release every button. It has no hold start and stop: a hold is a press with its `hold_ms`, and
+ending one early is `cancel`, which releases everything. So the MVP sends taps only.
+
+## Keymap
+
+One key, one button; a keydown taps it once for 100 ms whatever the key's own length, and the
+key's auto-repeat is ignored.
+
+| Key | Button | Key | Button |
+|---|---|---|---|
+| Arrow keys | `Up` `Down` `Left` `Right` | `Q` / `W` | `L` / `R` |
+| `X` | `A` | `1` / `2` | `ZL` / `ZR` (the Switch) |
+| `Z` | `B` | `Enter` | `Start` (Plus on the Switch) |
+| `S` | `X` (the Switch) | `Backspace` | `Select` (Minus on the Switch) |
+| `A` | `Y` (the Switch) | `H` | `Home` (the Switch) |
+
+`X` for A and `Z` for B is mGBA's own layout. The keys reach the console only while the panel is
+open and the page has focus, never while typing in a field or with Ctrl, Alt or Cmd down, and the
+panel's keys keep the page from scrolling. The panel shows the keymap as key caps over the live
+picture (the daemon's `/stream?w=640` on its watch port, which needs no token).
+
+## The press confirmation
+
+- **Keydown**: its key cap lights at once, before any reply.
+- **The daemon pressed it**: the cap flashes green and a line goes on top of the log: the button,
+  the batch's `seq`, and the round trip in ms.
+- **Refused**: the cap flashes red and the log line says why (lease held by whom, not on this
+  backend, no daemon).
+
+Taps go out one at a time in the order pressed: the page queues them and sends the next when the
+previous one is answered, so the log is the console's order.
+
+## Latency
+
+A tap's round trip is the hub request (LAN, a few ms), the daemon connection and lease (a few ms on
+127.0.0.1), and the press itself: 100 ms held and 50 ms released before `batch_done`. So a
+confirmation comes about 160 to 250 ms after the key, and the press starts on the console within
+about 20 ms of reaching the daemon. The picture lags by the capture and the MJPEG stream (about
+100 ms, `Control-UI.md`). That is fine for menus and walking a tile at a time. The hub serves one
+request at a time, so a tap holds other requests for its 150 ms. If that is too slow, the hub can
+keep one connection and the lease for the session, and answer at `submit` rather than
+`batch_done`.
+
+## Security
+
+The hub listens on 0.0.0.0 with no login, and a tap moves a real console, so:
+
+- **Off by default**: `gamepilot ui --manual-control local|lan` turns it on. Without it, the panel
+  is hidden and the routes answer 403 "manual control is off". The production hub's login item does
+  not pass it, so merging this changes nothing on the shared consoles until someone turns it on.
+- **Localhost only** with `local`: start, press and stop are refused (403) unless the request comes
+  from 127.0.0.1 or ::1. `lan` accepts any peer, for driving from another machine at home.
+- **No cross-site posts**: the three POSTs need the header `X-GamePilot-Control: 1`. A page on
+  another site cannot send it without a CORS preflight, which the hub never answers.
+- The hub never shows a watch token: the stream needs none, and the hub drives the daemon over RPC.
+- Every tap is in the daemon's wire log with its owner (`hub-manual:<OS user>`), and the session's
+  claim history has who took and left the console.
+
+## Not in the MVP
+
+- Holds: a button down for as long as the key is down, which needs a hold start and stop in the
+  protocol (or a long press ended by `cancel`, which releases everything).
+- Sticks (`left_stick`, `right_stick` exist on the wire), chords and several keys at once.
+- A gamepad (the browser's Gamepad API), mobile and touch, and the watch page's pad.
+- A persistent connection holding the lease for the whole session.
+- The hub starting a session on a console a bare daemon already uses.
+
+## Order of PRs
+
+1. This roadmap.
+2. The hub's input route and manual session: `--manual-control`, the four routes, the peer and
+   header checks, the session the hub starts and stops, the idle timeout, and each tap through
+   the daemon's lease; OCaml tests with a fake tap and a fake session.
+3. The panel: the Drive button on a console card, the live picture, the keymap over it, the keydown
+   highlight, and the log of taps the daemon confirmed.
+4. A browser-level check in `src/hub/test/test_hub_ui.mjs`: the real hub with
+   `--manual-control local`, a fake daemon speaking JSON-RPC and a session claim naming it; a
+   keydown in the page reaches the fake daemon as a `submit` and comes back as a log line. Never a
+   real console.
+5. Later, each its own PR: one connection per session, holds, sticks, the watch page's pad.
