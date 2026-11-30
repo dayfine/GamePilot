@@ -78,7 +78,7 @@ let not_found =
 
 let cases =
   [
-    ( "box before: UP to the title, LEFT, DOWN and LEFT twice to slot 0"
+    ( "box before: START to the title, LEFT, DOWN and LEFT twice to slot 0"
     >:: fun _ ->
       assert_that
         (presses start (slots P.box_slots @ titles 4 @ [ horsea ]))
