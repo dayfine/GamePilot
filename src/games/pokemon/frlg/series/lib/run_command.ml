@@ -253,6 +253,7 @@ let series_on program plan_dir (f : Pokemon_flags.flags) ~mode ~from_id ~to_id
       max_rounds = f.max_rounds;
       from_event = from_event f;
       console_id;
+      fly_user_memory = Frlg_actions.Fly_user_memory.create ();
     }
   in
   Ok (Checkpoint_series.run ~plan_dir setup selected ~after:range.after)

@@ -37,6 +37,11 @@ type setup = {
   console_id : string option;
       (** On the Switch, the configured console the series drives (its RNG
           calibration's key). *)
+  fly_user_memory : Frlg_actions.Fly_user_memory.t;
+      (** The member found knowing Fly ({!Frlg_actions.Fly_user_memory}), kept
+          from one checkpoint to the next
+          ({!Frlg_actions.Checkpoint_game.config}); forgotten when a run loads a
+          state, goes back to the save or fails. *)
 }
 
 type checkpoint = {

@@ -35,6 +35,10 @@ type options = {
   console_id : string option;
       (** The console the run drives, whose Switch RNG calibration the RNG
           actions use ({!Frlg_actions.Checkpoint_game.config}). *)
+  fly_user_memory : Frlg_actions.Fly_user_memory.t;
+      (** The member found knowing Fly, kept across a series' checkpoints
+          ({!Frlg_actions.Checkpoint_game.config}); forgotten when the run loads
+          its state. *)
   log : string -> unit;
 }
 

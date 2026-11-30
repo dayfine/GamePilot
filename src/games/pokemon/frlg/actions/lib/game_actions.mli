@@ -10,6 +10,9 @@ type context = {
   stocks : unit -> (Mart_plan.stocks, string) result;
   options : Run_options.t;
       (** The program's run options, for the actions that read them. *)
+  fly_user_memory : Fly_user_memory.t;
+      (** Told which slots a deposit emptied ({!Fly_user_memory.members_left}).
+      *)
 }
 
 val perform :
