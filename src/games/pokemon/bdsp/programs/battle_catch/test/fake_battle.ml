@@ -28,9 +28,9 @@ type screen =
   | Switch of int
   | Forced_party of int
   | Forced_switch of int
-  | Bag of int
-  | Medicine_item of int
-  | Medicine_target of float * int
+  | Bag
+  | Medicine_item
+  | Medicine_target of float
   | Balls of int
   | Forced_prompt
   | Dialog
@@ -54,21 +54,8 @@ type t = {
   mutable turns : (action * turn_effect list) list;
   mutable hud_slide_ms : float;
   mutable menu_since : float option;
-  mutable medicine : (string * int) list;
+  mutable bag : Fake_bag.t;
 }
-
-(* Console A's Medicine pocket (2026-11-29), the items held top to bottom;
-   one used up leaves the list. *)
-let console_a_medicine =
-  [
-    ("Potion", 5);
-    ("Fresh Water", 3);
-    ("Super Potion", 4);
-    ("Hyper Potion", 2);
-    ("Max Potion", 2);
-    ("Full Restore", 1);
-    ("Revive", 3);
-  ]
 
 let active state = state.party.(0)
 
@@ -78,7 +65,7 @@ let max_foe_hp = 160
 let hp_samples = 10
 
 let open_battle ?(lead = 1) ?rows ?(foe_hp = max_foe_hp) ?(paralyzed = false)
-    ~row turns =
+    ?(bag = Fake_bag.make Fake_bag.console_a) ~row turns =
   let party = Array.init 6 (fun i -> i + 1) in
   party.(0) <- lead;
   party.(lead - 1) <- 1;
@@ -98,7 +85,7 @@ let open_battle ?(lead = 1) ?rows ?(foe_hp = max_foe_hp) ?(paralyzed = false)
     turns;
     hud_slide_ms = 0.;
     menu_since = None;
-    medicine = console_a_medicine;
+    bag;
   }
 
 let describe = function
@@ -167,18 +154,8 @@ let throw state offset =
   state.ball <- offset;
   finish_turn state (Throw name) Dialog
 
-let use_medicine state row =
-  let item, count =
-    match List.nth_opt state.medicine row with
-    | Some held -> held
-    | None -> failwith "selected a row past the Medicine pocket"
-  in
-  state.medicine <-
-    (if count = 1 then List.remove_assoc item state.medicine
-     else
-       List.map
-         (fun (name, n) -> if name = item then (name, n - 1) else (name, n))
-         state.medicine);
+let use_medicine state =
+  let item = Fake_bag.use state.bag in
   finish_turn state (Medicine (active state, item)) (Battle 0)
 
 let press state button =
@@ -188,7 +165,7 @@ let press state button =
       state.screen <- Battle ((row + 1) mod 4)
   | Battle 0, Wire.A -> state.screen <- Fight state.moves.(active state - 1)
   | Battle 1, Wire.A -> state.screen <- Party 0
-  | Battle 2, Wire.A -> state.screen <- Bag 0
+  | Battle 2, Wire.A -> state.screen <- Bag
   | Battle 3, Wire.A -> failwith "confirmed Run"
   | Battle row, Wire.X when row >= 0 -> state.screen <- Balls state.ball
   | Fight slot, Wire.Up when slot > 1 -> state.screen <- Fight (slot - 1)
@@ -205,12 +182,12 @@ let press state button =
       state.screen <- Forced_party (row + 1)
   | Forced_party row, Wire.A -> state.screen <- Forced_switch row
   | Forced_switch row, Wire.A -> switch state true row
-  | Bag row, Wire.Down -> state.screen <- Bag (row + 1)
-  | Bag row, Wire.A -> state.screen <- Medicine_item row
-  | Medicine_item row, Wire.A ->
-      state.screen <- Medicine_target (state.now +. 700., row)
-  | Medicine_target (ready_at, row), Wire.A when state.now >= ready_at ->
-      use_medicine state row
+  | Bag, Wire.Down -> Fake_bag.move state.bag 1
+  | Bag, Wire.Up -> Fake_bag.move state.bag (-1)
+  | Bag, Wire.A -> state.screen <- Medicine_item
+  | Medicine_item, Wire.A -> state.screen <- Medicine_target (state.now +. 700.)
+  | Medicine_target ready_at, Wire.A when state.now >= ready_at ->
+      use_medicine state
   | Medicine_target _, Wire.A ->
       failwith "confirmed medicine before its recipient prompt"
   | Balls offset, Wire.Left -> state.screen <- Balls (offset - 1)
@@ -321,14 +298,16 @@ let probes state =
   | Forced_prompt -> forced_switch
   | Dialog | Caught_dialog -> dialog
   | Exp_panel -> exp_panel
-  | Medicine_target (ready_at, _) when state.now >= ready_at -> medicine_target
+  | Medicine_target ready_at when state.now >= ready_at -> medicine_target
+  | Bag -> Fake_bag.probes state.bag ~under_menu:false
+  | Medicine_item -> Fake_bag.probes state.bag ~under_menu:true
   | Fade when state.now < state.fade_started +. 2000. ->
       [ ("start_game.black", color (5., 5., 5.) (1., 1., 1.)) ]
   | Fade | Overworld ->
       state.screen <- Overworld;
       [ ("start_game.black", color (200., 200., 200.) (10., 10., 10.)) ]
   | Fight _ | Party _ | Switch _ | Forced_party _ | Forced_switch _ | Balls _
-  | Bag _ | Medicine_item _ | Medicine_target _ ->
+  | Medicine_target _ ->
       []
 
 let await_frame state predicate timeout =
@@ -377,6 +356,7 @@ let play state run =
           (fun k ->
             Effect.Deep.continue k (await_frame state predicate timeout))
     | Effects.Show_log _ -> Some (fun k -> Effect.Deep.continue k ())
+    | Effects.Upload_template _ -> Some (fun k -> Effect.Deep.continue k "icon")
     | _ -> None
   in
   Effect.Deep.try_with run () { effc }

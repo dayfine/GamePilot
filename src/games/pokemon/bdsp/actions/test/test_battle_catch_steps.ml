@@ -139,6 +139,7 @@ let test_cfg : Battle_catch_steps.config =
         heal_pocket_steps = 0;
         heal_row = 0;
         medicines = Medicine_pocket_rows.empty;
+        medicine_icons = [];
       };
     timing =
       {

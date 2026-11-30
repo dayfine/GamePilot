@@ -135,6 +135,7 @@ let parse_bag opts =
       heal_pocket_steps;
       heal_row;
       medicines = Bdsp_actions.Medicine_pocket_rows.empty;
+      medicine_icons = [];
     }
 
 let make_status_setter ~slot ~move =

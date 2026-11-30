@@ -1,7 +1,8 @@
 (** [bdsp.battle_catch]'s checkpoint series on the Switch
     ({!Bdsp_checkpoint_series.Checkpoint_series}), dispatching
     {!Bdsp_rules.Action.Save_game} and {!Bdsp_rules.Action.Battle_catch} to
-    {!Bdsp_battle_catch.Battle_catch.run}. *)
+    {!Bdsp_battle_catch.Battle_catch.run} with the medicine icon templates read
+    from the repo ({!Bdsp_readers.Medicine_list.icon_assets}). *)
 
 val run_series :
   program:(string * string) list ->
