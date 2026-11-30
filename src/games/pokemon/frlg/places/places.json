@@ -164,6 +164,24 @@
       "stand": [12, 8],
       "facing": "east"
     },
+    "route10_north_shore": {
+      "map": "Route10",
+      "object": {"not_in_maps": "the east end of Route 10's north path (x 2 to 18, y 4), facing the river (x 19 to 21) that runs south to the Power Plant's island, where a Surf onto the water starts"},
+      "stand": [18, 4],
+      "facing": "east"
+    },
+    "route10_power_plant_landing": {
+      "map": "Route10",
+      "object": {"not_in_maps": "the Power Plant island's tile below the ledge at (2, 40), where a hold north from Route 10's south water (y 47 to 49) steps off at (2, 46) and stops"},
+      "stand": [2, 41],
+      "facing": "north"
+    },
+    "route10_power_plant_outside": {
+      "map": "Route10",
+      "object": {"warp": "warp_2", "to_map": "PowerPlant"},
+      "stand": [7, 41],
+      "facing": "south"
+    },
     "route10_center_pc": {
       "map": "Route10_PokemonCenter_1F",
       "object": {"not_in_maps": "the Pokemon Center's PC, at the counter's east end"},

@@ -55,6 +55,21 @@
   02-train-catchers.plan.json))
 
 (rule
+ (copy
+  ../../programs/dex_collection/plans/16-switch-magnemite.plan.json
+  16-switch-magnemite.plan.json))
+
+(rule
+ (copy
+  ../../programs/dex_collection/plans/17-switch-pikachu.plan.json
+  17-switch-pikachu.plan.json))
+
+(rule
+ (copy
+  ../../programs/dex_collection/plans/18-switch-magneton.plan.json
+  18-switch-magneton.plan.json))
+
+(rule
  (target mg04_walk_two_fled_battles.wire.jsonl)
  (deps mg04_walk_two_fled_battles.wire.jsonl.gz)
  (action
@@ -75,7 +90,10 @@
   07-glitch-prep.plan.json
   08-activate-and-verify.plan.json
   tt-01.plan.json
-  su-01.plan.json)
+  su-01.plan.json
+  16-switch-magnemite.plan.json
+  17-switch-pikachu.plan.json
+  18-switch-magneton.plan.json)
  (libraries
   gamepilot.table_test
   gamepilot.pokemon_engine
