@@ -767,7 +767,8 @@ async function startManualHub(flags) {
     base,
     daemon,
     async stop() {
-      const exited = (p) => (p.exitCode !== null ? null : new Promise((r) => p.once('exit', r)));
+      const exited = (p) =>
+        p.exitCode !== null || p.signalCode !== null ? null : new Promise((r) => p.once('exit', r));
       const ends = [exited(hub), exited(holder)];
       hub.kill();
       holder.stdin.end();
