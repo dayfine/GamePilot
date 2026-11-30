@@ -679,12 +679,13 @@ test('Once a stop was asked, the button forces', async () => {
 // what it is sent, and a session claim naming it (hold_session.exe). The page's
 // app.js and manual.js run in a vm whose fetch goes to the hub, over a fake DOM
 // that makes any element asked for. No console and no real daemon. Skipped when
-// the dune build is missing.
+// the dune build is missing, except in CI (CI set), where they must run.
 
 const repoSrc = path.resolve(webDir, '../..');
 const hubExe = path.join(repoSrc, '_build/default/bin/gamepilot.exe');
 const holdExe = path.join(repoSrc, '_build/default/hub/test/hold_session.exe');
 const haveBuild = fs.existsSync(hubExe) && fs.existsSync(holdExe);
+const skipE2E = !haveBuild && !process.env.CI && 'needs the dune build';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The fake daemon: answers hello, lease.acquire and submit, sends each
@@ -765,10 +766,16 @@ async function startManualHub(flags) {
   return {
     base,
     daemon,
-    stop() {
+    killHub: () => hub.kill(),
+    async stop() {
+      const exited = (p) =>
+        p.exitCode !== null || p.signalCode !== null ? null : new Promise((r) => p.once('exit', r));
+      const ends = [exited(hub), exited(holder)];
       hub.kill();
       holder.stdin.end();
       daemon.close();
+      await Promise.all(ends);
+      fs.rmSync(dir, { recursive: true, force: true });
     },
   };
 }
@@ -816,7 +823,7 @@ function loadPageAgainst(base) {
 const logLines = (page) => page.els('manualLog').innerHTML.match(/<li[^>]*>[^<]*<\/li>/g) || [];
 
 test('Manual control: a keydown lights its cap, reaches the daemon as a tap, and logs its seq',
-  { skip: !haveBuild && 'needs the dune build' }, async () => {
+  { skip: skipE2E }, async () => {
   const hub = await startManualHub(['--manual-control', 'local']);
   try {
     const page = loadPageAgainst(hub.base);
@@ -834,12 +841,12 @@ test('Manual control: a keydown lights its cap, reaches the daemon as a tap, and
     const lease = hub.daemon.received.find((m) => m.method === 'lease.acquire');
     assert.match(lease.params.owner, /^hub-manual:/);
   } finally {
-    hub.stop();
+    await hub.stop();
   }
 });
 
 test('Manual control: a tap the daemon refuses is logged with why',
-  { skip: !haveBuild && 'needs the dune build' }, async () => {
+  { skip: skipE2E }, async () => {
   const hub = await startManualHub(['--manual-control', 'local']);
   try {
     const page = loadPageAgainst(hub.base);
@@ -851,12 +858,12 @@ test('Manual control: a tap the daemon refuses is logged with why',
     await waitFor('the log line', async () => logLines(page).length === 1);
     assert.match(logLines(page)[0], /class="refused">Home · daemon error -32602/);
   } finally {
-    hub.stop();
+    await hub.stop();
   }
 });
 
 test('Manual control is off without --manual-control: panel hidden, taps 403',
-  { skip: !haveBuild && 'needs the dune build' }, async () => {
+  { skip: skipE2E }, async () => {
   const hub = await startManualHub([]);
   try {
     const page = loadPageAgainst(hub.base);
@@ -869,17 +876,40 @@ test('Manual control is off without --manual-control: panel hidden, taps 403',
     assert.equal(r.status, 403);
     assert.equal(hub.daemon.received.length, 0);
   } finally {
-    hub.stop();
+    await hub.stop();
   }
 });
 
 test('Manual control refuses a post without the control header',
-  { skip: !haveBuild && 'needs the dune build' }, async () => {
+  { skip: skipE2E }, async () => {
   const hub = await startManualHub(['--manual-control', 'local']);
   try {
     const r = await fetch(hub.base + '/api/consoles/b/manual/start', { method: 'POST' });
     assert.equal(r.status, 403);
   } finally {
-    hub.stop();
+    await hub.stop();
+  }
+});
+
+test('Manual control: with the hub gone, a tap is logged as unreachable and the next one still goes',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub(['--manual-control', 'local']);
+  try {
+    const page = loadPageAgainst(hub.base);
+    await page.sandbox.refreshAll();
+    await waitFor('the panel', async () => !page.els('manualSection').classList.contains('hidden'));
+    page.els('manualConsole').value = 'b';
+    await page.sandbox.manualStart();
+    hub.killHub();
+    await sleep(200);
+    page.key('KeyX');
+    await waitFor('the first line', async () => logLines(page).length === 1);
+    page.key('KeyZ');
+    await waitFor('the second line', async () => logLines(page).length === 2);
+    assert.match(logLines(page)[0], /class="refused">B · hub unreachable/);
+    await page.sandbox.manualLeave();
+    assert.equal(page.els('manualState').textContent, 'not driving');
+  } finally {
+    await hub.stop();
   }
 });

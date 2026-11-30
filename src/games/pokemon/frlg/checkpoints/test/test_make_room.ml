@@ -43,22 +43,34 @@ let console_b =
     member 6 "magikarp" 5 [ "splash" ];
   ]
 
-let plan () =
+let room () : Make_room.room =
   let center =
     Result.get_ok (Make_room.nearest_center table ~places ~maps "ViridianCity")
   in
-  let room : Make_room.room =
-    {
-      center;
-      deposits =
-        [ { slot = 2; species = "eevee" }; { slot = 6; species = "magikarp" } ];
-      party = console_b;
-      needed_moves = [ "cut"; "fly" ];
-    }
+  {
+    center;
+    deposits =
+      [ { slot = 2; species = "eevee" }; { slot = 6; species = "magikarp" } ];
+    party = console_b;
+    needed_moves = [ "cut"; "fly" ];
+  }
+
+(* The deposit event's args: each member by the slot it was read in. *)
+let deposit_args () =
+  let open Yojson.Safe.Util in
+  let events =
+    Make_room.room_plan (room ()) |> member "checkpoint" |> member "events"
   in
   match
+    List.find_opt (fun e -> member "id" e = `String "deposit") (to_list events)
+  with
+  | Some e -> Yojson.Safe.to_string (member "args" e)
+  | None -> "no deposit"
+
+let plan () =
+  match
     Pokemon_engine.Plan_decode.decode ~source:"00-make-room"
-      (Make_room.room_plan room)
+      (Make_room.room_plan (room ()))
   with
   | Error e -> "error: " ^ e
   | Ok p ->
@@ -110,6 +122,8 @@ let () =
         (nearest "IndigoPlateau") "PewterCity";
       case "a route: no Fly town" (nearest "Route16")
         "error: Route16 is in no Fly town: give a town's map";
+      case "console B: each deposit by its slot as read" deposit_args
+        {|{"members":[{"species":"eevee","target_slot":2},{"species":"magikarp","target_slot":6}]}|};
       case "console B: the generated checkpoint" plan
         "fly_to_center fly; to_pc run; deposit pc_deposit; out_of_center run | \
          ends ViridianCity | party blastoise, pidgey, oddish, lapras | knows \

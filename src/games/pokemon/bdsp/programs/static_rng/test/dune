@@ -1,5 +1,7 @@
 (tests
  (names test_static_rng test_eye_template_capture test_trigger_wait)
+ (deps
+  (source_tree eye_box))
  (libraries
   ounit2
   matchers

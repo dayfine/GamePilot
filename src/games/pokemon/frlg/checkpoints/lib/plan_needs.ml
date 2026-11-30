@@ -110,7 +110,8 @@ let of_request stocks action acc : A.Action_requests.t -> acc = function
   | Pc_deposit Holding_no_mail ->
       let first = Option.value acc.without_mail ~default:action in
       { acc with without_mail = Some first }
-  | Pc_deposit (Members species) ->
+  | Pc_deposit d ->
+      let species = A.Action_requests.deposit_species d in
       List.fold_left (deposit action)
         (List.fold_left (use_member action) acc species)
         species

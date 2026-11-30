@@ -133,8 +133,15 @@ let decoding =
     case "pc_deposit: species and a role together"
       (decode "pc_deposit"
          {|{"member": "holding_no_mail", "species": ["mr-mime"]}|})
-      "bad_args: pc_deposit: species and member: name the members or their \
-       role, not both.";
+      "bad_args: pc_deposit: name species, members or member, only one.";
+    case "pc_deposit: members by slot and by a move"
+      (decode "pc_deposit"
+         {|{"members": [{"species": "parasect", "target_slot": 6}, {"species": "parasect", "knows": ["spore"]}]}|})
+      "deposit parasect (slot 6), parasect knowing spore at the PC";
+    case "pc_deposit: a member by species alone"
+      (decode "pc_deposit" {|{"members": [{"species": "parasect"}]}|})
+      "bad_args: pc_deposit: members[0].target_slot, or species and knows, is \
+       required.";
     case "pc_deposit: a member role it does not know"
       (decode "pc_deposit" {|{"member": "the_lead"}|})
       "bad_args: pc_deposit: member is the_lead, not holding_no_mail.";

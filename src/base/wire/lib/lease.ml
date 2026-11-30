@@ -51,3 +51,8 @@ let describe t =
     else Printf.sprintf "%s (%s)" t.owner t.client
   in
   Printf.sprintf "%s, held %d s" who (t.held_ms / ms_per_s)
+
+let describe_error (e : Jsonrpc.error) =
+  match refusal e with
+  | Some holder -> "refused: input lease held by " ^ describe holder
+  | None -> Printf.sprintf "daemon error %d: %s" e.code e.message

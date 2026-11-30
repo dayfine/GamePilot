@@ -9,8 +9,10 @@
     hand, not by slot, picking the last matching occupied slot without Mail (new
     catches always append to the end of the party, so this stores the new catch
     rather than an earlier member of the same species, and skips any duplicate
-    that holds Mail); several in one visit; A is pressed only on a row whose
-    label was read: the PC list's top row ("BILL'S PC" or "SOMEONE'S PC"),
+    that holds Mail), or by its slot when the plan names it ({!in_slot}: the
+    cursor to that slot, A once PKMN DATA there shows its species, a failure
+    when it shows another); several in one visit; A is pressed only on a row
+    whose label was read: the PC list's top row ("BILL'S PC" or "SOMEONE'S PC"),
     DEPOSIT POKéMON, and STORE on a Pokémon's menu, whose RELEASE is three rows
     below and never reached (the cursor is never moved there); the box is the
     first with room from the one the chooser opens on, RIGHT after "The BOX is
@@ -45,10 +47,29 @@ type press =
   | Done
   | Fail of string
 
+type target = {
+  species : string;
+  slot : int option;
+      (** The member's party slot (from 1) as read before the PC, when named:
+          that member, not the last of its species. *)
+}
+(** A member to deposit. *)
+
+val by_species : string -> target
+(** The last member of this species without Mail. *)
+
+val in_slot : slot:int -> string -> target
+(** The member in this slot, which must show this species on PKMN DATA. *)
+
 type t
 
+val start_targets : target list -> t
+(** The members to deposit, in order. A slot is the party's as read before the
+    first store; each store moves the later slots up, and the targets named by a
+    later slot follow. *)
+
 val start : string list -> t
-(** The species to deposit, in order. *)
+(** {!start_targets} by species. *)
 
 val next : t -> look -> t * press
 
