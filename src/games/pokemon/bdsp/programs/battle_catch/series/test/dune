@@ -1,0 +1,8 @@
+(test
+ (name test_battle_catch_runs)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.engine_run
+  gamepilot.pokemon_catch
+  gamepilot.bdsp_battle_catch_series))

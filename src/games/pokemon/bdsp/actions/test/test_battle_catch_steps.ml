@@ -82,6 +82,51 @@ let forced_switch_frame ~t_ms : Effects.measurements =
       ];
   }
 
+(* The party's EXP panel as console A showed it after the 2026-11-29 Latios
+   catch (readers/test/images/catch/). *)
+let exp_panel_frame ~t_ms : Effects.measurements =
+  {
+    Wire.seq = 8;
+    t_ms;
+    probes =
+      [
+        ("bdsp_exp_card", cs (85., 165., 242.) (19., 19., 19.));
+        ("bdsp_exp_strip", cs (97., 205., 227.) (9., 9., 9.));
+        ("bdsp_exp_floor", cs (184., 222., 227.) (7., 7., 6.));
+      ];
+  }
+
+(* The caught Pokémon's blue screen (the fork's colour) under the nickname
+   prompt's white dialog box. *)
+let nickname_frame ~t_ms : Effects.measurements =
+  let blue = cs (58.5, 86.9, 109.6) (3., 3., 3.) in
+  let dialog = dialog_frame ~t_ms in
+  {
+    dialog with
+    seq = 9;
+    probes =
+      ("bdsp_receive_left", blue)
+      :: ("bdsp_receive_right", blue)
+      :: dialog.probes;
+  }
+
+let every_100_ms make ~from ~until =
+  List.init
+    (int_of_float ((until -. from) /. 100.) + 1)
+    (fun i -> make ~t_ms:(from +. (100. *. float_of_int i)))
+
+(* After the EXP panel: [screens] from [t_ms] for 500 ms, then black for 400
+   and the picture back. *)
+let battle_end_frames ~t_ms screens =
+  [ exp_panel_frame ~t_ms ]
+  @ List.concat_map
+      (fun make -> every_100_ms make ~from:(t_ms +. 100.) ~until:(t_ms +. 600.))
+      screens
+  @ every_100_ms black_frame ~from:(t_ms +. 700.) ~until:(t_ms +. 1100.)
+  @ every_100_ms clear_frame ~from:(t_ms +. 1200.) ~until:(t_ms +. 1600.)
+
+let caught_frames ~t_ms = battle_end_frames ~t_ms [ nickname_frame ]
+
 (* With [timed], a frame past a wait's deadline stays queued for the next
    wait, and the wait times out first; without, a wait takes frames until one
    holds, whatever their times. *)
@@ -271,11 +316,9 @@ let test_scripted_kyogre_catch () =
         battle_cursor_frame ~t_ms:550. ~row:1;
         (* Turn 5: Milotic (3) throws Luxury Ball. *)
         menu_frame ~t_ms:600. ~foe_filled:1 ~player_filled:10 ~asleep:true;
-        (* Battle fades to black and clears -> Caught! *)
-        black_frame ~t_ms:700.;
-        clear_frame ~t_ms:1000.;
-        clear_frame ~t_ms:1300.;
       ]
+    (* The EXP panel, the caught Pokémon's screen, then black: caught. *)
+    @ caught_frames ~t_ms:700.
   in
   let policy = Battle_catch_presets.kyogre_policy kyogre_slots in
   let outcome, presses =
@@ -354,10 +397,8 @@ let test_forced_switch_accepts_prompt_before_party_select () =
     [
       forced_switch_frame ~t_ms:100.;
       menu_frame ~t_ms:200. ~foe_filled:1 ~player_filled:10 ~asleep:true;
-      black_frame ~t_ms:300.;
-      clear_frame ~t_ms:600.;
-      clear_frame ~t_ms:900.;
     ]
+    @ caught_frames ~t_ms:300.
   in
   let policy = Battle_catch_presets.groudon_policy kyogre_slots in
   let outcome, presses =
@@ -371,8 +412,10 @@ let test_forced_switch_accepts_prompt_before_party_select () =
   assert_eq "forced switch then catch" outcome
     (Catch_runner.Caught expected_summary);
   (* First 5 presses are the forced switch: A (accept prompt), Down, Down, A, A.
-     Next presses are X-shortcut throw Luxury Ball: X, Right, Right, A. *)
-  assert_eq "forced switch press sequence" presses
+     Next presses are X-shortcut throw Luxury Ball: X, Right, Right, A. Then
+     only B, through the battle's end. *)
+  assert_eq "forced switch press sequence"
+    (List.filteri (fun i _ -> i < 9) presses)
     [
       Wire.A;
       Wire.Down;
@@ -383,7 +426,99 @@ let test_forced_switch_accepts_prompt_before_party_select () =
       Wire.Right;
       Wire.Right;
       Wire.A;
-    ]
+    ];
+  assert_eq "only B after the throw"
+    (List.for_all (( = ) Wire.B) (List.filteri (fun i _ -> i >= 9) presses))
+    true
+
+(* One ball from the action menu, then [after]: the battle's end screens. *)
+let throw_then frames =
+  let policy = Battle_catch_presets.groudon_policy kyogre_slots in
+  let first_a_after_throw = ref None in
+  let throws = ref 0 in
+  let on_press time = function
+    | Wire.A when !throws > 0 && !first_a_after_throw = None ->
+        first_a_after_throw := Some time
+    | Wire.A -> incr throws
+    | _ -> ()
+  in
+  let outcome, presses =
+    run_scripted ~on_press
+      (menu_frame ~t_ms:100. ~foe_filled:1 ~player_filled:10 ~asleep:true
+      :: frames) (fun () ->
+        let steps = Battle_catch_steps.make test_cfg in
+        Catch_runner.run steps policy)
+  in
+  (outcome, presses, !first_a_after_throw)
+
+let one_ball : Catch_runner.summary =
+  { turns = 1; balls_thrown = 1; switches = 0; heals = 0 }
+
+(* The caught Pokémon's screen with its nickname prompt: a catch, answered
+   No with B; the dialog box on it never gets an A (Yes opens the keyboard). *)
+let test_nickname_prompt_caught_with_b () =
+  let outcome, presses, a_after =
+    throw_then (dialog_frame ~t_ms:200. :: caught_frames ~t_ms:300.)
+  in
+  assert_eq "caught on the nickname screen" outcome
+    (Catch_runner.Caught one_ball);
+  assert_eq "no A after the battle dialog" a_after (Some 200.);
+  assert_eq "B pressed on the prompt" (List.mem Wire.B presses) true
+
+(* Latios's Memento after a ball: the EXP panel and the black screen as after
+   a catch, but no caught screen. Not a catch. *)
+let test_foe_fainted_after_ball () =
+  let outcome, _, a_after =
+    throw_then (dialog_frame ~t_ms:200. :: battle_end_frames ~t_ms:300. [])
+  in
+  assert_eq "foe fainted, not caught" outcome
+    (Catch_runner.Foe_fainted one_ball);
+  assert_eq "no A after the battle dialog" a_after (Some 200.)
+
+(* Black after a ball with no EXP panel and no caught screen (the foe fled,
+   or our party blacked out): never a catch. *)
+let test_black_alone_is_not_caught () =
+  let outcome, _, _ =
+    throw_then
+      (every_100_ms black_frame ~from:200. ~until:600.
+      @ every_100_ms clear_frame ~from:700. ~until:1100.)
+  in
+  assert_eq "black alone pauses" outcome
+    (Catch_runner.Paused
+       {
+         reason =
+           "battle ended with no EXP panel and no caught screen (the foe fled \
+            or our party blacked out)";
+         summary = one_ball;
+       })
+
+(* The caught screen, then black the picture never comes back from: no
+   verdict, not even a catch. *)
+let test_black_that_never_clears_pauses () =
+  let outcome, _, _ =
+    throw_then
+      ([ exp_panel_frame ~t_ms:300. ]
+      @ every_100_ms nickname_frame ~from:400. ~until:900.
+      @ every_100_ms black_frame ~from:1000. ~until:1600.)
+  in
+  assert_eq "black that never clears pauses" outcome
+    (Catch_runner.Paused
+       {
+         reason =
+           "the battle's black screen did not clear (EXP panel true, caught \
+            screen true)";
+         summary = one_ball;
+       })
+
+(* A blue flash shorter than the hold is not the caught screen. *)
+let test_caught_screen_must_hold () =
+  let outcome, _, _ =
+    throw_then
+      ([ exp_panel_frame ~t_ms:300.; nickname_frame ~t_ms:400. ]
+      @ every_100_ms black_frame ~from:500. ~until:900.
+      @ every_100_ms clear_frame ~from:1000. ~until:1400.)
+  in
+  assert_eq "a flash: foe fainted" outcome (Catch_runner.Foe_fainted one_ball)
 
 let medicine_frame ~t_ms ~white ~border : Effects.measurements =
   {
@@ -482,6 +617,11 @@ let () =
   test_list_still_up_backs_out ();
   test_timeout_pauses_safely ();
   test_forced_switch_accepts_prompt_before_party_select ();
+  test_nickname_prompt_caught_with_b ();
+  test_foe_fainted_after_ball ();
+  test_black_alone_is_not_caught ();
+  test_caught_screen_must_hold ();
+  test_black_that_never_clears_pauses ();
   test_heal_waits_until_target_prompt ();
   test_heal_pauses_if_target_prompt_absent ();
   print_endline "OK"

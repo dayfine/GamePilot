@@ -4,7 +4,9 @@
    the whole frame. With [--medicine], the in-battle Medicine list's probes
    instead ({!Bdsp_readers.Medicine_list}), each icon template named by its
    file in assets/, which the script copies beside the spec. With [--moves],
-   the battle move list's probes ({!Bdsp_readers.Battle_move_list}). *)
+   the battle move list's probes ({!Bdsp_readers.Battle_move_list}). With
+   [--receive], the caught Pokémon's screen's
+   ({!Bdsp_readers.Receive_pokemon_screen}). *)
 
 open Bdsp_readers
 
@@ -23,6 +25,8 @@ let probes () =
     Medicine_list.probes ~picture:native ~icons:medicine_icons
   else if Array.mem "--moves" Sys.argv then
     Battle_move_list.probes ~picture:native
+  else if Array.mem "--receive" Sys.argv then
+    Receive_pokemon_screen.probes ~picture:native
   else
     Battle_hud.all_battle_probes ~picture:native
     @ Bag_pocket_reader.medicine_target_probes ~picture:native

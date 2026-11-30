@@ -6,6 +6,7 @@
   gamepilot.engine_run
   gamepilot.run_options
   gamepilot.repo_io
+  gamepilot.pokemon_catch
   gamepilot.bdsp_readers
   gamepilot.bdsp_rules
   gamepilot.bdsp_checkpoint_series
