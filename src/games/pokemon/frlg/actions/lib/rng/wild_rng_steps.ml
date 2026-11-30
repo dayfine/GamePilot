@@ -14,14 +14,16 @@ let party_open_ms = 1000
 let sweet_scent_release_ms = 800
 let battle_timeout_ms = 20000
 
-(* After the hook A: the battle's transition, then a look for the box; casts
-   before giving up (half bite, so 8 misses in a row are 1 in 256). *)
+(* After the hook A: the battle's transition, then a look for the box. *)
 let reel_battle_ms = 5000
 let reel_box_ms = 500
-let reel_max_tries = 8
 
-(* A no-nibble cast is recast a frame later: the bite roll's advance moves, the
-   hook A's does not. *)
+(* Casts before giving up: 24 coin-flip no nibbles in a row never happen; a hook
+   text not ready three times is a timing fault. *)
+let reel_max_tries = 24
+let reel_max_not_ready = 3
+
+(* A no nibble recasts a frame later: the bite roll moves, the hook A not. *)
 let cast_step_ms = 17
 let hold = M.hold
 
@@ -121,30 +123,45 @@ let log_retry ~log n reason =
         calibration sample."
        n reel_max_tries reason)
 
-let log_no_battle ~log =
-  log
-    (Printf.sprintf "Wild RNG (super_rod): no wild battle in %d casts."
-       reel_max_tries)
+let log_no_battle ~log reason =
+  log ("Wild RNG (super_rod): no wild battle: " ^ reason ^ ".")
 
-(* Casts until a battle; a cast that gives no Pokemon to read is retried from a
-   reset, and is no calibration sample. *)
 let next_shift ~cast_shift_ms = function
   | No_nibble -> cast_shift_ms + cast_step_ms
   | Battle | Hook_not_ready -> cast_shift_ms
 
-let rec reel_tries ~log reset_mode t ~cast_shift_ms n =
-  if n > reel_max_tries then (
-    log_no_battle ~log;
-    false)
-  else
-    let outcome = cast ~log reset_mode t ~cast_shift_ms n in
-    match retry_reason outcome with
-    | None -> true
-    | Some reason ->
-        log_retry ~log n reason;
-        reel_tries ~log reset_mode t
-          ~cast_shift_ms:(next_shift ~cast_shift_ms outcome)
-          (n + 1)
+let not_ready_after ~not_ready = function
+  | Hook_not_ready -> not_ready + 1
+  | Battle | No_nibble -> not_ready
+
+let given_up ~not_ready n =
+  if n > reel_max_tries then
+    Some (Printf.sprintf "%d casts without one" reel_max_tries)
+  else if not_ready >= reel_max_not_ready then
+    Some
+      (Printf.sprintf "the hook text not ready by the A %d times"
+         reel_max_not_ready)
+  else None
+
+(* Casts until a battle; a cast with no Pokemon to read is no sample. *)
+let rec reel_tries ~log reset_mode t ~cast_shift_ms ~not_ready n =
+  match given_up ~not_ready n with
+  | Some reason ->
+      log_no_battle ~log reason;
+      false
+  | None ->
+      cast ~log reset_mode t ~cast_shift_ms n
+      |> after_cast ~log reset_mode t ~cast_shift_ms ~not_ready n
+
+and after_cast ~log reset_mode t ~cast_shift_ms ~not_ready n outcome =
+  match retry_reason outcome with
+  | None -> true
+  | Some reason ->
+      log_retry ~log n reason;
+      reel_tries ~log reset_mode t
+        ~cast_shift_ms:(next_shift ~cast_shift_ms outcome)
+        ~not_ready:(not_ready_after ~not_ready outcome)
+        (n + 1)
 
 let find_encounter ~log ?(reset_mode = Rng_reset.Mgba)
     ?(encounter_method = P.Grass) t () =
@@ -152,7 +169,7 @@ let find_encounter ~log ?(reset_mode = Rng_reset.Mgba)
     (Printf.sprintf "Wild RNG (%s): resetting for blind presses."
        (P.encounter_method_to_string encounter_method));
   match encounter_method with
-  | P.Super_rod -> reel_tries ~log reset_mode t ~cast_shift_ms:0 1
+  | P.Super_rod -> reel_tries ~log reset_mode t ~cast_shift_ms:0 ~not_ready:0 1
   | Grass | Surf -> (
       Rng_reset.reset_and_submit ~log reset_mode
         (blind_presses_for encounter_method t);
@@ -223,10 +240,37 @@ let calibrate_wild_miss ~log (plan : P.t) ~is_switch ?persistence ~label
       report_wild_miss ~log ~label plan ~target ~is_switch ?persistence
         ~encounter ~species correction miss.observation
 
-(* A wild miss is caught Spore first, so the hook neither shrugs off the balls
-   nor hits the Spore user and catches Effect Spore's poison (a PSN Gyarados on
-   B); an awake one broke 5 balls (2026-11-29-10-shiny-shellder-testing-3). *)
+(* A wild miss is caught Spore first, so the hook neither shrugs off balls nor
+   catches Effect Spore's poison (testing-3: an awake one broke 5 balls). The
+   Spore user never heals (floor 0): the bag's first item is no potion, and a
+   heal ended the catch (testing-4). A foe with catch rate under 100 (Gyarados,
+   45) is left uncaught: asleep at full HP it broke 6 balls (testing-4). *)
 let calibration_max_balls = 10
+let calibration_min_catch_rate = 100
+
+let hard_to_catch species =
+  match Catch_ball_budget.catch_rate species with
+  | Some rate -> rate < calibration_min_catch_rate
+  | None -> false
+
+let calibration_policy ~ball =
+  let p =
+    Battle_catch_steps.spore_ball_policy ~ball_name:ball
+      ~max_balls:calibration_max_balls ()
+  in
+  let never_heal (r : Pokemon_catch.Catch_state.role_config) =
+    { r with hp_floor = 0.0 }
+  in
+  { p with status_setter = Option.map never_heal p.status_setter }
+
+let wild_calibration_catch ~log ~ball ~species =
+  match species () with
+  | Some s when hard_to_catch s ->
+      log
+        (Printf.sprintf "Wild RNG: a %s (catch rate under %d) is not caught." s
+           calibration_min_catch_rate);
+      None
+  | Some _ | None -> Some (calibration_policy ~ball)
 
 let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
     (plan : P.t) (tgt : WT.t) : Wild_rng.game_steps =
@@ -242,9 +286,7 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       total_attempts = plan.capture.max_encounters;
       cal_ball_row = plan.cal_ball_row;
       capture = plan.capture;
-      calibration_policy =
-        Battle_catch_steps.spore_ball_policy ~ball_name:plan.capture.ball
-          ~max_balls:calibration_max_balls ();
+      calibration_catch = wild_calibration_catch ~log ~ball:plan.capture.ball;
       catch_mode = plan.catch_mode;
       visual_shiny_check = plan.visual_shiny_check;
       initial_boot_offset_ms = plan.boot_offset_ms;

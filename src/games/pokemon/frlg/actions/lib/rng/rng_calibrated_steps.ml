@@ -110,7 +110,8 @@ type spec = {
   total_attempts : int;
   cal_ball_row : int;
   capture : Capture_plan.t;
-  calibration_policy : Pokemon_catch.Catch_state.policy;
+  calibration_catch :
+    species:(unit -> string option) -> Pokemon_catch.Catch_state.policy option;
   catch_mode : P.catch_mode;
   visual_shiny_check : bool;
   initial_boot_offset_ms : int;
@@ -190,8 +191,8 @@ let calibrated_shiny_at ~log st slot =
 
 (* A catch on a visual Not_shiny miss with the spec's calibration policy (its
    balls cal_ball_row in the Poké Balls pocket), then the Summary read to
-   calibrate the next try. *)
-let fast_calibration_on_miss ~log st ~shiny_at ~party =
+   calibrate the next try; the spec may leave the foe uncaught. *)
+let calibration_catch ~log st ~shiny_at ~party policy =
   log (st.label () ^ ": visual miss — catching it for calibration.");
   let bag =
     { Battle_catch_steps.ball_row = st.spec.cal_ball_row; heal_row = 0 }
@@ -199,14 +200,17 @@ let fast_calibration_on_miss ~log st ~shiny_at ~party =
   let steps =
     Battle_catch_steps.make ~log { P.default_catch_config with bag }
   in
-  match
-    Pokemon_catch.Catch_runner.run ~log steps st.spec.calibration_policy
-  with
+  match Pokemon_catch.Catch_runner.run ~log steps policy with
   | Pokemon_catch.Catch_runner.Caught _ ->
       if Capture_steps.finish_catch ~log Party then
         ignore (shiny_at (party + 1) : bool)
       else log (st.label () ^ ": calibration catch did not return to overworld.")
   | _ -> log (st.label () ^ ": fast calibration catch ended without catching.")
+
+let fast_calibration_on_miss ~log st ~shiny_at ~party =
+  match st.spec.calibration_catch ~species:Capture_steps.read_foe_species with
+  | None -> log (st.label () ^ ": visual miss left uncaught: no sample.")
+  | Some policy -> calibration_catch ~log st ~shiny_at ~party policy
 
 let calibrated_catch ~log ~show_counters ~find_encounter ~prepare capture ~party
     =

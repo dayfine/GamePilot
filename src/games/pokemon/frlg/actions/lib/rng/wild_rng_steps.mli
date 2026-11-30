@@ -52,12 +52,13 @@ val find_encounter :
   bool
 (** The reset ({!Rng_reset.reset_and_submit}, default {!Rng_reset.Mgba}),
     {!blind_presses_for} [encounter_method] (default [Grass]), and the wild
-    battle's screen within {!battle_timeout_ms}. For [Super_rod], up to 8 casts,
-    each from its own reset with the hook A's planned and realised times logged,
-    until {!reel_outcome} is [Battle]; a [No_nibble] or [Hook_not_ready] cast is
-    logged as such and retried, never a calibration sample. After a [No_nibble]
-    the next cast comes a frame (17 ms) later, the hook A still at the end of
-    the wait: the bite roll's advance moves, the encounter's does not. *)
+    battle's screen within {!battle_timeout_ms}. For [Super_rod], up to 24 casts
+    (3 with the hook text not ready), each from its own reset with the hook A's
+    planned and realised times logged, until {!reel_outcome} is [Battle]; a
+    [No_nibble] or [Hook_not_ready] cast is logged as such and retried, never a
+    calibration sample. After a [No_nibble] the next cast comes a frame (17 ms)
+    later, the hook A still at the end of the wait: the bite roll's advance
+    moves, the encounter's does not. *)
 
 (** What the Super Rod's single hook A gave. *)
 type reel =

@@ -211,7 +211,8 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       total_attempts = plan.attempts;
       cal_ball_row = plan.cal_ball_row;
       capture = plan.capture;
-      calibration_policy = W.throw_only_policy plan.capture;
+      calibration_catch =
+        (fun ~species:_ -> Some (W.throw_only_policy plan.capture));
       catch_mode = plan.catch_mode;
       visual_shiny_check = plan.visual_shiny_check;
       initial_boot_offset_ms = plan.boot_offset_ms;
