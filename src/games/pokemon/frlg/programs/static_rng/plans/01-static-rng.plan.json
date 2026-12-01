@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "01-static-rng",
-    "title": "In front of a static overworld Pokemon: hard reset timed for a shiny Method 1 encounter, visual shiny check, catch, summary star check, saved",
+    "title": "In front of a static overworld Pokemon: hard reset timed for a shiny Method 1 encounter, visual shiny check, catch, summary star check",
     "events": [
       {
         "id": "cure",

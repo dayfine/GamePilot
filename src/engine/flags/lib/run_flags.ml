@@ -16,7 +16,8 @@ type 'game flags = {
   serial : string option;
   capture : string option;
   replay : string option;  (** A recorded video for a dry run (fake board). *)
-  save_after_pass : bool;  (** Switch: save in the game after a pass. *)
+  save_after_pass : bool;
+      (** Save in the game after a pass (default; [--no-save-after-pass]). *)
   close_game : bool;
       (** Switch: return to HOME and close the running game after a passing
           series ([--close-game]); false by default. *)
