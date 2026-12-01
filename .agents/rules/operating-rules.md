@@ -1,0 +1,221 @@
+---
+harness: project
+---
+
+# Operating rules — GamePilot
+
+How agents run consoles, catch, test, merge and keep the machine tidy: standing rules the user
+gave in working sessions. Code rules from reviews live in `review-rules.md`; the hard rules and the
+PR gate live in `AGENTS.md`. Neither is repeated here.
+
+Each entry: the rule in one sentence; why, with the date; how to apply it. This file is refreshed
+from the main session's memory now and then: a new standing rule about GamePilot work is added
+here in a small docs PR, without personal details (no names, emails, trainer IDs, ROM details or
+home paths).
+
+## Console runs
+
+### Advance the game only through program runs
+
+Anything that moves a game forward (a new game, cutscenes, walks, battles) runs as a program or
+plan, even when it fails first; hand presses with `ctl` are for setup outside the story and for
+inspection.
+
+- Why: hand-driven progress produces nothing reusable and skips the failures we learn from (said in
+  a working session, 2026-11-25).
+- Apply: if the program does not exist yet, park the console and write it. Allowed by hand: HOME,
+  closing or starting the game, reading state, deleting a save.
+
+### When a program misbehaves, rerun or fix it; never take over by hand
+
+- Why: manual play hides program bugs, is not reproducible, and once cost a shiny (said in a working
+  session, 2026-11-29).
+- Apply: stop the run cleanly, keep its frames and log, then rerun with options or fix the code. If
+  neither works, tell the user and let them decide.
+
+### Every run is on the watch hub
+
+- Why: a run that shows only on a localhost page cannot be watched (said in a working session,
+  2026-11-25).
+- Apply: run `gamepilot checkpoints ...` with `--watch`. A bare daemon (an idle keep-awake holder,
+  say) gets `--listen 0.0.0.0 --registry <the runs folder's .watch> --run-folder <named dir>
+  --no-record`, so it shows under a readable name. Check the hub's `/runs.json` lists it.
+
+### Per-run choices are program options, never local plan edits
+
+- Why: an uncommitted plan edit is invisible, unreviewed and easy to leave behind (said in a working
+  session, 2026-11-25). `review-rules.md` R26 covers what may be committed.
+- Apply: pass choices with `--options KEY=VALUE`. If the program lacks the option, add it first.
+
+### Never leave the console idle
+
+When a run ends, start the next one at once, from the PR branch if the PR is not merged yet.
+
+- Why: a long-idle game is not a known start state, and idle console time is wasted (said in a
+  working session, 2026-11-29).
+- Apply: if the console did sit idle, reset or reload the save before the next run.
+
+### Guard against console sleep
+
+Before leaving a console idle, keep a daemon with keep-awake on, or send it to HOME.
+
+- Why: an idle Switch went to sleep, the capture showed colour bars, and the wired controller board
+  cannot wake it; a person had to press power (said in a working session, 2026-11-30).
+- Apply: keep-awake presses only where idle presses are safe (overworld or HOME, not new-game
+  menus, where B backs out). Before every run, take a shot and check the capture is not colour bars.
+
+### Near the usage limit, park and schedule a wake-up
+
+- Why: a limit hit mid-run leaves the console mid-battle with nobody watching (said in a working
+  session, 2026-11-30).
+- Apply: on a usage-limit warning, stop the program at a safe point (never mid shiny catch), press
+  HOME, and schedule a wake-up after the window resets; on waking, reload and resume.
+
+### Decide operational choices; don't block on questions
+
+Once the user has stated the goal, pick the route and act; never leave the console idle waiting
+for an answer.
+
+- Why: a confirmation question asked twice stalled work (said in a working session, 2026-11-25),
+  and a question about in-game strategy left the console idle all night (2026-11-29).
+- Apply: decide in-game and operational choices, then report the choice and how to override it.
+  Check state with a screenshot before irreversible steps. Ask only what is truly the user's call
+  (design decisions), and keep other work running meanwhile.
+
+## Catching
+
+### Keep a frame of every shiny
+
+- Why: the shiny is the payoff of a long run, and the run record is the proof (said in a working
+  session, 2026-11-30).
+- Apply: any shiny verdict or catch, in any game, saves a named frame in the run folder that pruning
+  never deletes, linked from the watch and series pages. A new catch path must keep it too.
+
+### With a shiny out and an error the program can't handle, park at HOME
+
+The program never soft resets or goes back to the last save while a shiny target is in battle.
+
+- Why: a shiny was lost when a failed heal step led to a soft reset (said in a working session,
+  2026-11-30).
+- Apply: try every fallback first (keep throwing balls). Then go to HOME, log loudly, and end the
+  run as needs-takeover, with no reset. This is the one exception to "never take over by hand".
+
+### After manual switches in a catch battle, finish the battle by hand
+
+- Why: the catcher's slot options are save-order slots, and the battle party list reorders after
+  switches; a restarted catcher picked the wrong Pokémon and knocked out a shiny (said in a working
+  session, 2026-11-29).
+- Apply: once anyone was switched by hand, throw the balls by hand too, or first check the catcher
+  maps rows right. Never save after a lost legendary; soft reset.
+
+### Calibration catches use the surest ball the save can spare
+
+- Why: a calibration catch is never saved, so it only needs to succeed, at once: a Master Ball is
+  the ideal (no missed throws, no turns for the foe). BDSP uses Ultra Balls today only because its
+  save has few Master Balls; FRLG on console B has plenty (duplicated), so it calibrates with them
+  (said in a working session, 2026-11-29 and 2026-11-30).
+- Apply: pick the calibration ball per save from stock, not per game: Master Balls when the save
+  can spare them (a new save that still has its Master Ball keeps it for calibration, not for a
+  shiny), else the cheapest good ball (BDSP: `--options ball=ultra`). Shiny catches keep Luxury Balls.
+
+### Count what each species still needs before catching
+
+- Why: a duplicate catch wastes console time (said in a working session, 2026-11-30).
+- Apply: keep a per-species ledger (wanted, have, still needed) per save, read from that save's
+  Pokédex, not from run names. Check it before choosing a catch checkpoint and skip species already
+  met. An evolution that is wild only out of reach counts as not wild; a static encounter counts as
+  a source.
+
+## Testing
+
+### Test scope follows what changed
+
+- Why: rerunning plans on mGBA after a refactor that provably expands to the same events wastes runs
+  (said in a working session, 2026-11-24).
+- Apply: no mGBA rerun when tests prove identical events (actions, args, targets, order). One smoke
+  run of one plan when the live path changed (loader, handler, runner). Full mGBA, then Switch,
+  testing only for behaviour changes: new actions, readers, timings, tiles. Say which case applies.
+
+### Colour readers tolerate a different capture card
+
+- Why: another capture card, or the emulator against the Switch, renders colours a bit differently
+  (said in a working session, 2026-11-24).
+- Apply: every new colour reader gets a test that perturbs its real frames and expects the same read
+  (brightness ×0.9 and ×1.1, each channel ±12, contrast 10 % toward grey). Report each threshold's
+  headroom on real mGBA and Switch frames; no threshold sits right at a measured value.
+
+### Two editions of one game: three passes on one, one on the other
+
+- Why: proves a checkpoint in both games and languages without tripling console time (said in a
+  working session, 2026-11-30).
+- Apply: a new checkpoint runs three passes on whichever edition is loaded first, then one on the
+  other. Don't delete a save to re-verify old checkpoints; a planned wipe does that.
+
+## PR workflow
+
+### Merge PRs one by one; don't let them pile up
+
+- Why: piled-up PRs go stale, conflict and hide progress (said in a working session, 2026-11-29).
+- Apply: when `sh dev/review/pr_gate_status.sh` shows green CI with no current verdict, start
+  qc-structural at once and merge on APPROVED, without waiting for the owning agent.
+
+### Hold some structural PRs for the user, and read inline comments first
+
+- Why: about twenty structural PRs were once merged with none left to glance at, and one merged
+  over an unread inline comment (said in a working session, 2026-11-25).
+- Apply: in a stack or a long merge run, hold at least one PR per stack or per about five structural
+  PRs, posted with its link and one line on what to look at. Read the user's inline comments before
+  every merge.
+
+### Merge what the user approved in substance
+
+- Why: waiting for the user to press merge stalls the queue (said in a working session, 2026-11-25).
+- Apply: merge such PRs (map PRs in PokemonSimulation too) once CI is green. Leave non-urgent reviews
+  parked, and don't list them in every status.
+
+### Squash merges carry an explicit message
+
+- Why: GitHub's default squash message joins every commit on the branch, so main's log grew into
+  pasted descriptions (said in a working session, 2026-11-25).
+- Apply: merging through `gh api -X PUT .../pulls/N/merge`, pass `-f commit_title="<PR title> (#N)"`
+  and `-f commit_message="<PR body prose and session trailer>"`.
+
+### Start small follow-ups at once
+
+- Why: "later" items get lost (said in a working session, 2026-11-24).
+- Apply: a bug found but not fixed, code that could move, or a review FLAG with an obvious fix
+  becomes its own commit or PR in the same turn, stacked if it depends on an open PR. Park only big
+  items or ones that need the user's decision, and say which.
+
+### Dune aliases go in backticks on GitHub
+
+- Why: a bare `@fmt` in a PR body notified a real GitHub user (said in a working session,
+  2026-11-24). qc-structural checks it as S9.
+- Apply: write `@fmt`, `@runtest` and the like in backticks in every PR body, comment and issue,
+  and say so in briefs for agents that write PR text.
+
+### Name issues and PRs to the user by full link
+
+- Why: a chat session can be filed under another repo, so a bare `#N` links to the wrong place
+  (said in a working session, 2026-11-25).
+- Apply: in chat, write `https://github.com/dayfine/GamePilot/pull/N` (or `/issues/N`) every time.
+  Inside GamePilot's own PR bodies and commits, `#N` is fine.
+
+## Housekeeping
+
+### Watch disk space
+
+- Why: a full disk stops console runs, builds and agents at once; per-frame wire logs grow to about
+  1 GiB a run (said in a working session, 2026-11-30).
+- Apply: in every loop tick of a console session, check free disk space and report when it is under
+  50 GB. Gzip finished wire logs right away.
+
+### Keep worktrees within the disk budget
+
+- Why: worktrees pile up quietly, and each GamePilot worktree holds its own submodule clones of
+  0.5–2 GB (said in a working session, 2026-11-30).
+- Apply: keep the primary clones and the worktree folder under 30 GB together and check at each loop
+  tick. Remove a PR's worktree as soon as it merges, saving any uncommitted changes to a local
+  `archive/wt-<name>` branch first. Reuse one worktree (a new branch from `origin/main`) for related
+  PRs in a session. An agent's worktree with no open files may still be in use: ask the agent before
+  removing it.
