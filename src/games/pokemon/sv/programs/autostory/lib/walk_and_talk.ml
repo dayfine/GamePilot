@@ -86,18 +86,18 @@ let walk_steps steps route : Story_walk.game_steps =
   }
 
 (* The white A button is not read on these walks. *)
+let phone_screen (s : screen) : Phone_map.screen =
+  {
+    overworld = s.overworld;
+    dialog = s.dialog;
+    yes_no = s.yes_no;
+    white_a = false;
+    map = s.map;
+  }
+
 let phone_steps steps route : Phone_map.game_steps =
   {
-    read_screen =
-      (fun () ->
-        let s = steps.read_screen () in
-        {
-          overworld = s.overworld;
-          dialog = s.dialog;
-          yes_no = s.yes_no;
-          white_a = false;
-          map = s.map;
-        });
+    read_screen = (fun () -> phone_screen (steps.read_screen ()));
     submit = steps.submit;
     now = steps.now;
     failed = failed route;
@@ -147,14 +147,11 @@ let catch_tutorial =
       [
         Marker
           {
-            marker = { cursor = (-0.688, 0.359); cursor_ms = 480 };
+            marker = { x = -0.688; y = 0.359; cursor_ms = 480 };
             walk_ms = 6000;
           };
         Marker
-          {
-            marker = { cursor = (-0.141, 0.922); cursor_ms = 480 };
-            walk_ms = 0;
-          };
+          { marker = { x = -0.141; y = 0.922; cursor_ms = 480 }; walk_ms = 0 };
       ];
     mode = Directional;
     talk = "the catch tutorial: Nemona and the Lechonk.";
@@ -168,18 +165,19 @@ let marker_release_ms = 160
 let door_limit_ms = 20_000
 let mash_limit_ms = 360_000
 
+(* The player turned for one leg: its walk and the release after it. *)
+let turn_for steps route = function
+  | Turn { bearing; walk_ms } ->
+      let* () = Camera_turn.face (turn_steps steps route) bearing in
+      Ok (walk_ms, turn_release_ms)
+  | Marker { marker; walk_ms } ->
+      let* () = Phone_map.set_marker (phone_steps steps route) marker in
+      Ok (walk_ms, marker_release_ms)
+
 let rec play_legs steps route = function
   | [] -> Ok ()
   | leg :: rest ->
-      let* walk_ms, release_ms =
-        match leg with
-        | Turn { bearing; walk_ms } ->
-            let* () = Camera_turn.face (turn_steps steps route) bearing in
-            Ok (walk_ms, turn_release_ms)
-        | Marker { marker; walk_ms } ->
-            let* () = Phone_map.set_marker (phone_steps steps route) marker in
-            Ok (walk_ms, marker_release_ms)
-      in
+      let* walk_ms, release_ms = turn_for steps route leg in
       if walk_ms > 0 then
         Input.stick_with steps.submit (0., 1.) ~hold_ms:walk_ms ~release_ms;
       play_legs steps route rest

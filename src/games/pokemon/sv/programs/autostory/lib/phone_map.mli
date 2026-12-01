@@ -44,7 +44,8 @@ val leave_phone : game_steps -> (unit, Engine_run.Failure.cause) result
 *)
 
 type marker = {
-  cursor : float * float;  (** The left stick's tilt moving the map's cursor. *)
+  x : float;  (** The left stick's tilt moving the map's cursor, -1 to 1. *)
+  y : float;  (** Its vertical part, +y up (north). *)
   cursor_ms : int;  (** How long it is held. *)
 }
 (** Where a new marker goes: the cursor moved from the player on the map in its

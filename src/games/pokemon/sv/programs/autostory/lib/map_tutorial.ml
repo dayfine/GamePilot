@@ -64,18 +64,18 @@ let save_steps steps : Tutorial_save.game_steps =
     log = steps.log;
   }
 
+let phone_screen (s : screen) : Phone_map.screen =
+  {
+    overworld = s.overworld;
+    dialog = s.dialog;
+    yes_no = s.yes_no;
+    white_a = s.white_a;
+    map = s.map;
+  }
+
 let phone_steps steps : Phone_map.game_steps =
   {
-    read_screen =
-      (fun () ->
-        let s = steps.read_screen () in
-        {
-          overworld = s.overworld;
-          dialog = s.dialog;
-          yes_no = s.yes_no;
-          white_a = s.white_a;
-          map = s.map;
-        });
+    read_screen = (fun () -> phone_screen (steps.read_screen ()));
     submit = steps.submit;
     now = steps.now;
     failed;

@@ -107,7 +107,7 @@ let rec leave_until_overworld steps pressed =
 
 let leave_phone steps = leave_until_overworld steps 0
 
-type marker = { cursor : float * float; cursor_ms : int }
+type marker = { x : float; y : float; cursor_ms : int }
 
 (* The fork's release after the cursor's tilt. *)
 let cursor_release_ms = 1000
@@ -116,7 +116,7 @@ let set_marker steps m =
   steps.log "setting a new map marker.";
   let* () = open_map steps in
   press steps Wire.ZR;
-  Input.stick_with steps.submit m.cursor ~hold_ms:m.cursor_ms
+  Input.stick_with steps.submit (m.x, m.y) ~hold_ms:m.cursor_ms
     ~release_ms:cursor_release_ms;
   press steps Wire.A;
   press steps Wire.A;
