@@ -29,7 +29,7 @@ type action = Sv_rules.Action.t =
 let where = "f: checkpoint.events[1].args."
 
 let decode kind args =
-  match Sv_plan_format.action_of_plan kind with
+  match Sv_plan_format.action_of_plan ~game:"sv" kind with
   | None -> Error (kind ^ " is not an SV event kind")
   | Some read -> (
       match Yojson.Safe.from_string args with

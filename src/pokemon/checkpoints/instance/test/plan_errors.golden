@@ -177,7 +177,7 @@ a bad kind and a bad declared_after
 a bad arg and a bad skip_if
   p.plan.json: checkpoint.events[0].skip_if is not a list of strings.
 a bad game and a bad event
-  p.plan.json: checkpoint.events[0].kind is missing.
+  p.plan.json: game is not a string.
 a bad title and a bad start
   p.plan.json: checkpoint.start has a "map" or a "place", not both or neither.
 a leg with a bad direction and tiles

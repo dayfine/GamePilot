@@ -20,11 +20,13 @@ module type PLAN_FORMAT = sig
       outdoors) where an event's pose names one place. *)
 
   val action_of_plan :
+    game:string ->
     string ->
     (where:string -> Json_field.obj -> (T.Action.t, string) result) option
   (** The reader of the game's action of that [kind], given the event's [args]
       (unknown args are its errors), or [None] when the name is not one of the
-      game's. *)
+      game's. [game] is the plan's own [game], for rules that several games
+      share and whose args not every one of them takes. *)
 
   val postconditions_of_plan :
     where:string -> Json_field.obj -> (T.Postconditions.t, string) result

@@ -185,8 +185,9 @@ module type PLAN_FORMAT = sig
   module T : Engine_rules.GAME_RULES
   val pose_of_plan : where:string -> Json_field.obj -> (T.Pose.t, string) result
   val action_of_plan :
+    game:string ->
     string -> (where:string -> Json_field.obj -> (T.Action.t, string) result) option
-      (* [None]: the kind name is not this game's *)
+      (* [None]: the kind name is not this game's; [game] is the plan's own *)
   val postconditions_of_plan :
     where:string -> Json_field.obj -> (T.Postconditions.t, string) result
 end
@@ -203,6 +204,13 @@ end
   `01-celadon-setup.plan.json: checkpoint.events[1].args.target.map is missing.` Every reader takes
   `where`, the field prefix, and the engine's `Plan_decode` passes any kind name it does not know to
   `action_of_plan`. The plan format did not change.
+- **Args a game does not take.** Rules several games share can have args only some of their walks
+  honour. `action_of_plan` gets the plan's `game` (the engine passes the string through and names
+  no game), and the rules' format refuses such an arg in a plan of another game:
+  `Pokemon_action_decode` gives each optional `route` arg the games that take it (`avoid_holes`:
+  frlg and bdsp; `fight_wild`, `fight_trainers`: frlg), so a plza plan's `avoid_holes` fails to
+  load with `checkpoint.events[0].args.avoid_holes is not valid in a plza plan: only frlg and bdsp
+  plans take it.` Left out, an arg takes its default in every game.
 - **Text, beside each type.** Each part of the rules prints itself, purely: `Pose.to_string`,
   `Pose.observed_to_string`, `Action.to_string`, `Postconditions.to_lines`. `Plan_text` prints a
   decoded plan with them (the golden plan test compares it), and `Failure_text` and `Run_text` print
