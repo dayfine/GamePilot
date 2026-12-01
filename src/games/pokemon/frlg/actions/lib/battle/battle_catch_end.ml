@@ -1,5 +1,6 @@
 module CR = Pokemon_catch.Catch_runner
 module Dialog = Frlg_readers.Dialog
+module Battle_yes_no = Frlg_readers.Battle_yes_no
 
 type timing = {
   poll_ms : int;
@@ -32,10 +33,15 @@ type game_steps = {
 }
 
 let probes =
-  Dialog.probes @ Dialog.yes_no_probes @ Frlg_readers.Screen_facts.probes
-  @ Frlg_readers.Start_menu.probes
+  Dialog.probes @ Dialog.yes_no_probes @ Battle_yes_no.probes
+  @ Frlg_readers.Screen_facts.probes @ Frlg_readers.Start_menu.probes
 
-let question m = Option.is_some (Dialog.yes_no_arrow m)
+(* The battle's own box on the Switch, the overworld's arrow (mGBA); a move to
+   learn after the foe fainted shows the battle's box too, beside the HP box. *)
+let battle_question m =
+  Battle_yes_no.yes_no_box m && not (Battle_yes_no.move_learn m)
+
+let question m = Option.is_some (Dialog.yes_no_arrow m) || battle_question m
 
 let black m =
   (Frlg_readers.Screen_facts.of_measurements m).fade = Screen_state.Fade.Black

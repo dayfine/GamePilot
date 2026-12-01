@@ -43,3 +43,6 @@ clt PokemonFRLG/TeachScreenReader/WhichMove_eng.png|TeachScreenReader/WhichMove_
 clt PokemonFRLG/SelectionDialogDetector/Eng-Select_True.png|SelectionDialogDetector/Eng-Select_True__none.png
 clt PokemonFRLG/AdvanceWhiteDialogDetector/English-Bulba_True.png|AdvanceWhiteDialogDetector/English-Bulba_True__none.png
 clt PokemonFRLG/Dialog/white_dialog_red_text_spa-205200755327.png|Dialog/white_dialog_red_text_spa-205200755327__none.png
+repo src/games/pokemon/frlg/readers/test/images/switch/articuno-catch-20261130/gotcha.jpg|articuno-catch-20261130/gotcha__none.jpg
+repo src/games/pokemon/frlg/readers/test/images/switch/articuno-catch-20261130/dex-entry.jpg|articuno-catch-20261130/dex-entry__none.jpg
+repo src/games/pokemon/frlg/readers/test/images/switch/articuno-catch-20261130/nickname-question.jpg|articuno-catch-20261130/nickname-question__yesno.jpg

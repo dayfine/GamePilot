@@ -235,7 +235,13 @@ let calibration_catch ~log st ~shiny_at ~party policy =
 let fast_calibration_on_miss ~log st ~shiny_at ~party =
   match st.spec.calibration_catch ~species:Capture_steps.read_foe_species with
   | None -> log (st.label () ^ ": visual miss left uncaught: no sample.")
-  | Some policy -> calibration_catch ~log st ~shiny_at ~party policy
+  | Some policy ->
+      (* Named for the log: the row's ball is thrown, whatever the plan's. *)
+      let ball_name =
+        Printf.sprintf "the ball at row %d" st.spec.cal_ball_row
+      in
+      calibration_catch ~log st ~shiny_at ~party
+        { policy with Pokemon_catch.Catch_state.ball_name }
 
 let calibrated_catch ~log ~show_counters ~find_encounter ~prepare capture ~party
     =
