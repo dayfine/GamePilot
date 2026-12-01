@@ -4,14 +4,14 @@ let id = "lock_plate"
 let upper_share = 0.68
 
 let upper =
-  Native_box.of_fractions
+  Switch.Native_box.of_fractions
     { left = 0.; top = 0.; width = 1.; height = upper_share }
 
-let green = [ Find_probe.filter { min = 0xff00af5a; max = 0xff5aff91 } ]
+let green = [ Switch.Find_probe.filter { min = 0xff00af5a; max = 0xff5aff91 } ]
 let min_area = 150.
 
 let probes ~picture =
-  Find_probe.probe ~picture ~id upper
+  Switch.Find_probe.probe ~picture ~id upper
     (Wire.Blob_find.params ~filters:green ~min_area ())
 
 let min_width = 80.
@@ -32,10 +32,11 @@ let bar m =
       | Some k when b.w <= k.w -> best
       | _ when flat b -> Some { x = b.x; y = b.y; w = b.w; h = b.h }
       | _ -> best)
-    None (Find_probe.read m id)
+    None
+    (Switch.Find_probe.read m id)
 
-let frame_width = float_of_int Native_box.frame_width
-let frame_height = float_of_int Native_box.frame_height
+let frame_width = float_of_int Switch.Native_box.frame_width
+let frame_height = float_of_int Switch.Native_box.frame_height
 let half = 0.5
 
 let centre b =
@@ -46,10 +47,11 @@ type mark_bounds = { left : float; right : float; top : float; bottom : float }
 
 let mark = { left = 0.6; right = 1.5; top = 0.85; bottom = 0.45 }
 
-let mark_box b : Native_box.t =
+let mark_box b : Switch.Native_box.t =
   let trunc v = int_of_float (Float.max 0. v) in
   let x0 = trunc (b.x +. (mark.left *. b.w))
-  and x1 = min Native_box.frame_width (trunc (b.x +. (mark.right *. b.w)))
+  and x1 =
+    min Switch.Native_box.frame_width (trunc (b.x +. (mark.right *. b.w)))
   and y0 = trunc (b.y -. (mark.top *. b.w))
   and y1 = trunc (b.y -. (mark.bottom *. b.w)) in
   { x = x0; y = y0; w = x1 - x0; h = y1 - y0 }
@@ -57,18 +59,18 @@ let mark_box b : Native_box.t =
 (* The Poke Ball's red half and the female mark's pinkish red alike, and
    white: wider than the fork's (red over 190, white over 215), as a 640x360
    frame's ball is blurred dimmer. *)
-let red = Find_probe.filter { min = 0xffa00000; max = 0xffff96aa }
-let white = Find_probe.filter { min = 0xffc8c8c8; max = 0xffffffff }
+let red = Switch.Find_probe.filter { min = 0xffa00000; max = 0xffff96aa }
+let white = Switch.Find_probe.filter { min = 0xffc8c8c8; max = 0xffffffff }
 let red_filter = 0
 let mark_id = "lock_plate.mark"
 let min_mark_area = 40.
-let empty (box : Native_box.t) = box.w <= 0 || box.h <= 0
+let empty (box : Switch.Native_box.t) = box.w <= 0 || box.h <= 0
 
 let mark_probes ~picture b =
   let box = mark_box b in
   if empty box then []
   else
-    Find_probe.probe ~picture ~id:mark_id box
+    Switch.Find_probe.probe ~picture ~id:mark_id box
       (Wire.Blob_find.params ~filters:[ red; white ] ~min_area:min_mark_area ())
 
 (* The ball: a red half at least 1.4 times as wide as high (the female mark

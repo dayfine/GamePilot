@@ -26,7 +26,8 @@ let box_height = 0.041
 type corner = { left : float; top : float }
 
 let box { left; top } =
-  Native_box.of_fractions { left; top; width = box_width; height = box_height }
+  Switch.Native_box.of_fractions
+    { left; top; width = box_width; height = box_height }
 
 let boxes =
   [
@@ -37,8 +38,8 @@ let boxes =
   ]
 
 let ranges =
-  List.map Find_probe.filter
-    Find_probe.
+  List.map Switch.Find_probe.filter
+    Switch.Find_probe.
       [
         { min = 0xffc0c0c0; max = 0xffffffff };
         { min = 0xffd0d0d0; max = 0xffffffff };
@@ -53,7 +54,7 @@ let id slot symbol =
   Printf.sprintf "move_symbols.%s.%s" slot (symbol_key symbol)
 
 let symbol_probe ~picture ~assets (slot, area) symbol =
-  Find_probe.probe ~template:(template assets symbol) ~picture
+  Switch.Find_probe.probe ~template:(template assets symbol) ~picture
     ~id:(id slot symbol) area
     (Wire.Blob_find.params ~filters:ranges ~min_area ~masked:true ())
 
@@ -68,7 +69,7 @@ let best_score m slot symbol =
     (fun best (b : Wire.Blob_find.blob) ->
       match b.score with Some s when s < best -> s | _ -> best)
     Float.infinity
-    (Find_probe.read m (id slot symbol))
+    (Switch.Find_probe.read m (id slot symbol))
 
 let read_slot m (slot, _) =
   let scored = List.map (fun s -> (best_score m slot s, s)) symbols in

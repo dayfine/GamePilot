@@ -5,9 +5,9 @@ let brightness (s : Box_color.stats) = Solid_color.sum s.mean /. channels
 let spread (s : Box_color.stats) = Solid_color.sum s.stddev
 
 let fractions left top width height =
-  Native_box.of_fractions { left; top; width; height }
+  Switch.Native_box.of_fractions { left; top; width; height }
 
-let box (f : Native_box.fractions) = Native_box.of_fractions f
+let box (f : Switch.Native_box.fractions) = Switch.Native_box.of_fractions f
 
 (* Every box's stats, or [None] when one is missing. *)
 let read_all m ids =
@@ -132,7 +132,7 @@ let lk_grid =
 type corner_patch = { corners : int; near_in : int; far_in : int; size : int }
 
 let patch = { corners = 4; near_in = 10; far_in = 218; size = 12 }
-let face_offset : Native_box.t = { x = 90; y = 100; w = 60; h = 60 }
+let face_offset : Switch.Native_box.t = { x = 90; y = 100; w = 60; h = 60 }
 
 type corner_colors = {
   white_min : float;
@@ -167,7 +167,7 @@ let tile_top look =
   else lk_grid.bottom_row_top
 
 (* Corners 0 top left, 1 top right, 2 bottom left, 3 bottom right. *)
-let corner_box look corner : Native_box.t =
+let corner_box look corner : Switch.Native_box.t =
   {
     x =
       (tile_left look + if corner mod 2 = 0 then patch.near_in else patch.far_in);
@@ -176,7 +176,7 @@ let corner_box look corner : Native_box.t =
     h = patch.size;
   }
 
-let face_box look : Native_box.t =
+let face_box look : Switch.Native_box.t =
   {
     face_offset with
     x = tile_left look + face_offset.x;
