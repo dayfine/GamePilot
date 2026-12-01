@@ -314,3 +314,8 @@
   gamepilot.pokemon_engine
   gamepilot.frlg_overworld
   gamepilot.frlg_actions))
+
+(test
+ (name test_quiet_overworld)
+ (modules test_quiet_overworld)
+ (libraries ounit2 matchers gamepilot.screen_state gamepilot.frlg_actions))

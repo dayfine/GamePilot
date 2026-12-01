@@ -22,9 +22,29 @@ let args_of a = Action_args.decode ~action:"push_boulder" decode a
 let still_poll_ms = 100
 let still_polls = 5
 
-(* A, YES to "Would you like to use STRENGTH?", its message closed. *)
-let use_strength ~log =
-  M.press Wire.A;
+module Q = Quiet_overworld
+
+(* The fork's NOTHING_QUIET and NOTHING_LOOK_TIMEOUT: after A, the overworld
+   this long quiet means A found nothing to use; Strength's question shows well
+   within it. *)
+let nothing_quiet_ms = 1000
+let nothing_look_timeout_ms = 3000
+
+(* The fork's A for Strength: 160 ms held, 800 ms released. *)
+let strength_release_ms = 800
+
+(* A, then the fork's quiet watch: nothing showing means no boulder; else YES
+   to "Would you like to use STRENGTH?" and its message closed. *)
+let use_strength ~log direction =
+  M.press ~cooldown_ms:strength_release_ms Wire.A;
+  let s =
+    Q.wait ~quiet_ms:nothing_quiet_ms ~timeout_ms:nothing_look_timeout_ms
+  in
+  log (Printf.sprintf "Boulder: after A for Strength, %s." (Q.describe s));
+  if Q.quiet s ~quiet_ms:nothing_quiet_ms then
+    M.fail "strength_no_prompt"
+      (Printf.sprintf "no boulder %s: A for Strength showed nothing."
+         (Grid_geometry.Direction.name direction));
   M.answer_yes ~code:"strength_no_prompt"
     ~taken:(fun m -> not (Frlg_readers.Dialog.dialog_up m))
     "the boulder's Strength question";
@@ -75,24 +95,35 @@ let press ~log direction : Press.read =
         "Boulder: no shot of the screen around the tap: read as nothing moved.";
       { scrolled = false; boulder_moved = false }
 
-let interrupted m =
-  let f = Frlg_readers.Screen_facts.of_measurements m in
-  f.battle || f.dialog
+let wait_quiet () =
+  Q.wait ~quiet_ms:Q.after_battle_quiet_ms ~timeout_ms:Q.battle_exit_timeout_ms
 
+(* The fork's wait_out_battle_exit: the quiet overworld after a battle, logged. *)
+let wait_out_battle_exit ~log =
+  let s = wait_quiet () in
+  log (Printf.sprintf "Story: after the battle, %s" (Q.describe s))
+
+(* The fork's ConsoleBoulderPresses::clear_interrupt, in its order: the quiet
+   overworld; a battle run from, or a box closed, then the quiet again. *)
 let clear_interrupt ~flee ~log () =
-  (match
-     Effects.await ~timeout_ms:Frlg_overworld.Route_walk.after_wild_leg_watch_ms
-       interrupted
-   with
-  | Holds m when (Frlg_readers.Screen_facts.of_measurements m).battle ->
+  let first = wait_quiet () in
+  let s =
+    if first.showing.battle then (
       log "Boulder: a wild battle stopped the push; running from it.";
-      flee ()
-  | Holds _ ->
+      flee ();
+      wait_out_battle_exit ~log;
+      wait_quiet ())
+    else if first.showing.dialog then (
       log "Boulder: a box stopped the push; closing it.";
-      M.close_to_overworld ~label:"boulder" ~log
-  | Timeout -> ());
-  log "Boulder: after the tap, the overworld is quiet; tapping again.";
-  true
+      M.settle_back ~label:"boulder" ~log;
+      wait_quiet ())
+    else first
+  in
+  let quiet = Q.quiet s ~quiet_ms:Q.after_battle_quiet_ms in
+  log
+    (Printf.sprintf "Boulder: after the tap, %s%s." (Q.describe s)
+       (if quiet then "; tapping again" else ""));
+  quiet
 
 let checkpoint_game_steps (t : Checkpoint_state.t) : Boulder_push.game_steps =
   let log = t.config.log in
@@ -111,7 +142,7 @@ let taps t (a : args) =
       Boulder_push.push_tiles (checkpoint_game_steps t) a.direction a.tiles)
 
 let pushed (t : Checkpoint_state.t) (a : args) =
-  if a.activate then use_strength ~log:t.config.log;
+  if a.activate then use_strength ~log:t.config.log a.direction;
   let p = taps t a in
   t.at <-
     Option.map (fun at -> Boulder_push.walked_to at a.direction p.walked) t.at;
