@@ -105,6 +105,7 @@ let travel_actions t =
     ("ferry", ferry t);
     ("lift_floor", lift t);
     ("surf_legs", Surf_legs.run t);
+    ("push_boulder", Strength_push.run t);
     ("surf_off", Surf_off.run t);
   ]
 
