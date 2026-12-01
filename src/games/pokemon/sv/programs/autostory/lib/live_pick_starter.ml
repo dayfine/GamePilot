@@ -26,6 +26,7 @@ let fresh () =
 let screen_of m : Pick_starter.screen =
   {
     main_menu = Main_menu.cursor m;
+    party_lit = Party_card.lead_lit m;
     yes_no = Yes_no.read m;
     dialog = Dialog_box.read m;
     overworld = Overworld.shown m;
@@ -45,6 +46,7 @@ let probes ~picture t =
       ~rotate:(Effects.upload_template t.rotate)
   @ Radar_north.probes ~picture ~template:(Effects.upload_template t.north)
   @ Tutorial_card.probes ~picture
+  @ Party_card.probes ~picture
 
 let run ~picture ~log t starter =
   let steps : Pick_starter.game_steps =
