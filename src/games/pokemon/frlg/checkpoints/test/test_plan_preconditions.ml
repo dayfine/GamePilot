@@ -115,6 +115,12 @@ let decode_cases =
     case "a field not known"
       (declared {|{"pokedex": 60}|})
       "error: metadata.preconditions.pokedex is not a known field.";
+    case "room for a catch"
+      (declared {|{"free_party_slots": 1}|})
+      "a free party slot";
+    case "free party slots out of range"
+      (declared {|{"free_party_slots": 0}|})
+      "error: metadata.preconditions.free_party_slots: a count of 1 to 6";
     case "the National Dex's 60 caught"
       (declared {|{"caught": 60}|})
       "at least 60 species caught";
