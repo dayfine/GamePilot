@@ -41,3 +41,8 @@ val run_with_backend : log -> (Wire.backend -> 'a) -> 'a
 (** {!run}, the program given the [backend] of the log's recorded [hello] reply
     (where the game picture sat in the frame), as [Session.run_with_backend]
     gives it live. *)
+
+val check_with_backend :
+  log -> (Wire.backend -> ('a, string) result) -> ('a, string) result
+(** Run a result-returning checkpoint and report divergence, disconnection, stop
+    and daemon errors as values. *)

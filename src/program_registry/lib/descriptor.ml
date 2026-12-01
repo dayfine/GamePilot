@@ -2,6 +2,7 @@ type backend = Mgba | Switch
 type viewport = Nso_gba | Native
 
 type rules =
+  | Sv_story
   | Pokemon_grid
   | Plza_story
   | Pokemon_home
