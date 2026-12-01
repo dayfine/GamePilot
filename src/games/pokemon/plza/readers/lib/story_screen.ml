@@ -30,7 +30,7 @@ let fade_box =
 let probes ~picture ~assets =
   List.concat
     [
-      Switch.Box_color.probe ~picture ~id:fade_id fade_box;
+      Box_color.probe ~picture ~id:fade_id fade_box;
       Dialog_box.probes ~picture ~assets;
       Choice_arrow.probes ~picture ~assets;
       Choice_rows.probes ~picture;
@@ -53,7 +53,7 @@ let probes ~picture ~assets =
     ]
 
 let fade m =
-  match Switch.Box_color.read m fade_id with
+  match Box_color.read m fade_id with
   | Some s -> Screen_state.Fade.of_color_stats ~mean:s.mean ~stddev:s.stddev
   | None -> No_fade
 

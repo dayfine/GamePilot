@@ -73,7 +73,7 @@ let link_play_probes ~picture =
   List.concat_map (band_probe ~picture) (List.init rows Fun.id)
   @ List.concat_map
       (fun (name, x) ->
-        Switch.Box_color.probe ~picture ~id:(edge_id name) (edge_box x))
+        Box_color.probe ~picture ~id:(edge_id name) (edge_box x))
       edges
 
 let probes ~picture ~assets =
@@ -109,9 +109,8 @@ let channels = 3.
 (* A box's brightness: its mean's channels averaged. *)
 let brightness m name =
   Option.map
-    (fun (s : Switch.Box_color.stats) ->
-      Switch.Solid_color.sum s.mean /. channels)
-    (Switch.Box_color.read m (edge_id name))
+    (fun (s : Box_color.stats) -> Switch.Solid_color.sum s.mean /. channels)
+    (Box_color.read m (edge_id name))
 
 let link_play_step m =
   match List.map (fun (name, _) -> brightness m name) edges with

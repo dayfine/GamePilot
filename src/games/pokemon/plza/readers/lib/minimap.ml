@@ -46,7 +46,7 @@ let id (row, col) = Printf.sprintf "minimap.%d.%d" row col
 
 let probes ~picture =
   List.concat_map
-    (fun cell -> Switch.Box_color.probe ~picture ~id:(id cell) (cell_box cell))
+    (fun cell -> Box_color.probe ~picture ~id:(id cell) (cell_box cell))
     ring
 
 type rgb = { r : float; g : float; b : float }
@@ -86,9 +86,8 @@ let reference_names = List.map fst references
 
 let screen_cell m cell =
   Option.map
-    (fun (s : Switch.Box_color.stats) ->
-      { r = s.mean.r; g = s.mean.g; b = s.mean.b })
-    (Switch.Box_color.read m (id cell))
+    (fun (s : Box_color.stats) -> { r = s.mean.r; g = s.mean.g; b = s.mean.b })
+    (Box_color.read m (id cell))
 
 let screen_ring m = all_some (List.map (screen_cell m) ring)
 let sum f xs = List.fold_left (fun a x -> a +. f x) 0. xs

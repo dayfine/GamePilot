@@ -15,7 +15,7 @@ let entering_box =
 
 let probes ~picture =
   List.concat_map
-    (fun (id, b) -> Switch.Box_color.probe ~picture ~id b)
+    (fun (id, b) -> Box_color.probe ~picture ~id b)
     (entering_box :: loading_boxes)
 
 (* is_black's defaults. *)
@@ -24,7 +24,7 @@ let black_max_stddev_sum = 10.0
 let sum (c : Wire.rgb) = c.r +. c.g +. c.b
 
 let black m id =
-  match Switch.Box_color.read m id with
+  match Box_color.read m id with
   | Some s ->
       sum s.mean <= black_max_sum && sum s.stddev <= black_max_stddev_sum
   | None -> false

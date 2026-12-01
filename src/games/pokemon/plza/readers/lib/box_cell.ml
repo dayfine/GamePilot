@@ -13,13 +13,13 @@ let white_min_sum = 500.
 let white_max_stddev_sum = 15.
 
 let probes ~picture =
-  Switch.Box_color.probe ~picture ~id:left_id left
-  @ Switch.Box_color.probe ~picture ~id:right_id right
+  Box_color.probe ~picture ~id:left_id left
+  @ Box_color.probe ~picture ~id:right_id right
 
 let white m id =
-  match Switch.Box_color.read m id with
+  match Box_color.read m id with
   | Some s ->
-      Switch.Box_color.is_white ~min_sum:white_min_sum
+      Box_color.is_white ~min_sum:white_min_sum
         ~max_stddev_sum:white_max_stddev_sum s
   | None -> false
 

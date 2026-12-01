@@ -24,20 +24,20 @@ let edge_max_stddev = 12.
 
 let probes ~picture =
   List.concat_map
-    (fun (id, b) -> Switch.Box_color.probe ~picture ~id b)
+    (fun (id, b) -> Box_color.probe ~picture ~id b)
     ((panel_id, panel) :: edges)
 
 let per_channel = Switch.Solid_color.sum
 
 let dark_flat_edge m (id, _) =
-  match Switch.Box_color.read m id with
+  match Box_color.read m id with
   | Some s ->
       per_channel s.mean /. channels <= edge_max
       && per_channel s.stddev /. channels <= edge_max_stddev
   | None -> false
 
 let shown m =
-  match Switch.Box_color.read m panel_id with
+  match Box_color.read m panel_id with
   | Some s ->
       per_channel s.mean /. channels >= panel_min
       && List.for_all (dark_flat_edge m) edges
