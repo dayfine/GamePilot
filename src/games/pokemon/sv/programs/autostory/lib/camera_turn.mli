@@ -31,12 +31,5 @@ val face :
 (** [face steps ~heading_deg]: the camera faces [heading_deg] (compass degrees,
     clockwise from north); [direction_unread] when the N does not read. *)
 
-val north_angle_of_heading : float -> float
-(** The minimap N's angle (radians clockwise from the minimap's top, the fork's
-    direction) when the camera faces a heading in compass degrees. *)
-
-val heading_of_north_angle : float -> float
-(** The camera's heading, compass degrees in [0, 360), from the N's angle. *)
-
 val gap : current:float -> target:float -> float
 (** The turn from [current] to [target], in (-pi, pi]. *)
