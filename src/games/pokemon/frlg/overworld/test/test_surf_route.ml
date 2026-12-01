@@ -7,7 +7,11 @@
    battle, the player reckoned from when her text shows, then on. One fact a
    case. *)
 
+open OUnit2
+open Matchers
 open Grid_geometry
+open Grid_maps
+open Grid_planning
 open Frlg_overworld_fixtures
 open Frlg_world
 module Route_target = Frlg_overworld.Route_target
@@ -16,39 +20,93 @@ module S = Scripted_screen
 
 let w = mgba_world [ "FuchsiaCity"; "Route19"; "Route20"; "SeafoamIslands_1F" ]
 
+(* Re-declared so [ppx_test_matcher] derives [match_candidate]. *)
+type candidate = Frlg_overworld.Held_crossing.candidate = {
+  steps : int;
+  place : Connected_maps.place;
+  trainers : Frlg_overworld.Trainer_sight.trainer list;
+  earliest_ms : int;
+  latest_ms : int option;
+}
+[@@deriving test_matcher]
+
 let goal ?facing map (x, y) : Pokemon_engine.Pose.grid =
   { map; tiles = [ { x; y } ]; facing }
 
 let plan_from (map, x, y, facing) goal =
   Route_target.plan w ~from:(place w map x y) ~facing:(Some facing) goal
 
-let plan ~from goal () = legs_text w (plan_from from goal)
+let at map (x, y) = equal_to ~printer:(place_text w) (place w map x y)
+let direction d = equal_to ~printer:Direction.name d
 
-(* Each leg's hold: its tile time, and whether B is held. *)
-let holds ~from goal () =
-  match plan_from from goal with
-  | Error e -> "error: " ^ e
-  | Ok legs ->
-      List.map
-        (fun leg ->
-          match
-            Frlg_overworld.Route_legs.move_of w Running ~facing:None leg
-          with
-          | Ok (Hold { spec; running; _ }) ->
-              Printf.sprintf "%s %d ms%s" (leg_text w leg) spec.tile_ms
-                (if running then " B" else "")
-          | Ok (Turn _) -> "a turn"
-          | Error e -> "error: " ^ e)
-        legs
-      |> String.concat "; "
+let kind_text : Leg.kind -> string = function
+  | Walk { tiles; to_wall } ->
+      Printf.sprintf "walk %d%s" tiles (if to_wall then " (to wall)" else "")
+  | Face -> "face"
+  | Special_step _ -> "special step"
+
+(* A leg's matcher, every field named, as [ppx_test_matcher] would derive it
+   ([Leg.t] has a type parameter, which the deriver does not take). *)
+let match_leg ~kind ~direction ~warps ~wild ~facing_after ~start ~finish :
+    Connected_maps.place Leg.t matcher =
+  all_of
+    [
+      field (fun (l : _ Leg.t) -> l.kind) kind;
+      field (fun (l : _ Leg.t) -> l.direction) direction;
+      field (fun (l : _ Leg.t) -> l.warps) warps;
+      field (fun (l : _ Leg.t) -> l.wild) wild;
+      field (fun (l : _ Leg.t) -> l.facing_after) facing_after;
+      field (fun (l : _ Leg.t) -> l.start) start;
+      field (fun (l : _ Leg.t) -> l.finish) finish;
+    ]
+
+(* A leg held [tiles] [d] (to the wall, through a warp) to [map]'s [(x, y)],
+   the player then facing [d]. *)
+let walks ?(to_wall = false) ?(warps = false) d tiles map xy =
+  match_leg
+    ~kind:(equal_to ~printer:kind_text (Leg.Walk { tiles; to_wall }))
+    ~direction:(direction d)
+    ~warps:(equal_to ~printer:string_of_bool warps)
+    ~wild:__ ~facing_after:(direction d) ~start:__ ~finish:(at map xy)
+
+(* A turn on the spot at [map]'s [(x, y)] to face [d]. *)
+let faces d map xy =
+  match_leg
+    ~kind:(equal_to ~printer:kind_text Leg.Face)
+    ~direction:(direction d) ~warps:__ ~wild:__ ~facing_after:(direction d)
+    ~start:__ ~finish:(at map xy)
+
+let plan_case name ~from goal legs =
+  name >:: fun _ ->
+  assert_that (plan_from from goal) (is_ok_and_holds (elements_are legs))
+
+(* A leg's hold from water or land: its tile time, and whether B is held. *)
+let held ~tile_ms ~b =
+  is_ok_and_holds
+    (matching
+       (function
+         | Frlg_overworld.Route_legs.Hold { spec; running; _ } ->
+             Some (spec.tile_ms, running)
+         | Turn _ -> None)
+       (pair
+          (equal_to ~printer:string_of_int tile_ms)
+          (equal_to ~printer:string_of_bool b)))
+
+let with_moves legs =
+  List.map
+    (fun leg ->
+      (leg, Frlg_overworld.Route_legs.move_of w Running ~facing:None leg))
+    legs
 
 (* What a walk on a scripted screen came to. *)
 type walked = {
-  ended : string;  (** Where the walk ended, or why it failed. *)
+  ended : (Connected_maps.place, string) result;
+      (** Where the walk ended, or why it failed. *)
   fought : int;  (** Trainer battles played. *)
   presses : string;
   log : string list;
 }
+[@@deriving test_matcher]
 
 (* Walks the planned legs on a screen that [react]s to the presses; a fought
    trainer's battle takes the screen back to the overworld. *)
@@ -72,7 +130,7 @@ let walk ?react ~from:((map, x, y, facing) as from) goal =
   in
   let ended =
     match plan_from from goal with
-    | Error e -> "no plan: " ^ e
+    | Error e -> Error ("no plan: " ^ e)
     | Ok legs -> (
         match
           S.run screen (fun () ->
@@ -80,9 +138,9 @@ let walk ?react ~from:((map, x, y, facing) as from) goal =
                 { place = place w map x y; facing = Some facing }
                 legs)
         with
-        | Ok at -> "at " ^ place_text w at.place
+        | Ok at -> Ok at.place
         | Error cause ->
-            "failed " ^ Pokemon_engine.Failure.cause_to_string cause)
+            Error ("failed " ^ Pokemon_engine.Failure.cause_to_string cause))
   in
   {
     ended;
@@ -91,13 +149,28 @@ let walk ?react ~from:((map, x, y, facing) as from) goal =
     log = List.rev !log;
   }
 
-let ended walk () = walk.ended
-let fought walk () = string_of_int walk.fought
-let presses walk () = walk.presses
+let ended_at map xy =
+  match_walked
+    ~ended:(is_ok_and_holds (at map xy))
+    ~fought:__ ~presses:__ ~log:__
 
-(* The log's lines that start with [prefix]. *)
-let logged prefix walk () =
-  List.filter (String.starts_with ~prefix) walk.log |> String.concat "\n"
+let fought n =
+  match_walked ~ended:__
+    ~fought:(equal_to ~printer:string_of_int n)
+    ~presses:__ ~log:__
+
+let pressed text =
+  match_walked ~ended:__ ~fought:__
+    ~presses:(equal_to ~printer:Fun.id text)
+    ~log:__
+
+(* The log's lines that start with [prefix] are [lines]. *)
+let logged prefix lines =
+  match_walked ~ended:__ ~fought:__ ~presses:__
+    ~log:
+      (matching
+         (fun log -> Some (List.filter (String.starts_with ~prefix) log))
+         (elements_are (List.map (equal_to ~printer:Fun.id) lines)))
 
 (* A trainer's text [ms] into the [nth] hold. *)
 let speaks_into ~nth ~ms screen (p : S.press) =
@@ -107,7 +180,6 @@ let speaks_into ~nth ~ms screen (p : S.press) =
 let off_route19_beach = ("Route19", 16, 9, Direction.South)
 let east_of_shirley = ("Route20", 98, 6, Direction.West)
 let plateau = goal "Route20" (77, 6)
-let case name input expectation = { Table_test.name; input; expectation }
 let nobody = lazy (walk ~from:east_of_shirley plateau)
 
 (* Shirley's north line crosses row 6 at (93, 6), 5 tiles into "west 21": her
@@ -115,11 +187,12 @@ let nobody = lazy (walk ~from:east_of_shirley plateau)
 let shirley =
   lazy (walk ~react:(speaks_into ~nth:0 ~ms:2800) ~from:east_of_shirley plateau)
 
-let forced f walked () = f (Lazy.force walked) ()
+let walk_case name walked matcher =
+  name >:: fun _ -> assert_that (Lazy.force walked) matcher
 
 (* Where a text [elapsed_ms] into a hold of [tiles] west from [(x, y)] on
    Route 20 stopped the player. *)
-let stopped (x, y) ~tiles ~elapsed_ms () =
+let stopped (x, y) ~tiles ~elapsed_ms =
   let start = place w "Route20" x y in
   let leg : Frlg_overworld.Trainer_crossing.leg =
     {
@@ -132,76 +205,117 @@ let stopped (x, y) ~tiles ~elapsed_ms () =
       finish = { start with tile = { x = x - tiles; y } };
     }
   in
-  match
-    Frlg_overworld.Held_crossing.stopped_on w ~beaten:[] ~tile_ms:133
-      ~elapsed_ms leg
-  with
-  | Some c -> Printf.sprintf "%s, %d steps" (place_text w c.place) c.steps
-  | None -> "nowhere"
+  Frlg_overworld.Held_crossing.stopped_on w ~beaten:[] ~tile_ms:133 ~elapsed_ms
+    leg
 
-let () =
-  Table_test.run "surf_route"
-    [
-      case "from Fuchsia's Fly landing down to the beach path's shore"
-        (plan
-           ~from:("FuchsiaCity", 25, 32, Direction.South)
-           (goal ~facing:Direction.South "Route19" (16, 8)))
-        "south 12 -> Route19 (13, 8) south; east 3 (to wall) -> Route19 (16, \
-         8) east; face south -> Route19 (16, 8) south";
-      case "from the plateau's landing into the cave's west mouth"
-        (plan
-           ~from:("Route20", 77, 6, Direction.West)
-           (goal "SeafoamIslands_1F" (6, 21)))
-        "north 1 (to wall) -> Route20 (77, 5) north; west 11 (to wall) -> \
-         Route20 (66, 5) west; south 5 (to wall) -> Route20 (66, 10) south; \
-         west 6 -> Route20 (60, 10) west; north 2 (warp) -> SeafoamIslands_1F \
-         (6, 21) north";
-      case "from the water off Route 19's beach to the cave's west mouth"
-        (plan ~from:off_route19_beach (goal "SeafoamIslands_1F" (6, 21)))
-        "south 12 -> Route19 (16, 21) south; west 11 (to wall) -> Route19 (5, \
-         21) west; south 1 (to wall) -> Route19 (5, 22) south; west 2 (to \
-         wall) -> Route19 (3, 22) west; south 17 (to wall) -> Route19 (3, 39) \
-         south; west 1 (to wall) -> Route19 (2, 39) west; south 11 -> Route19 \
-         (2, 50) south; west 26 -> Route20 (96, 10) west; north 4 (to wall) -> \
-         Route20 (96, 6) north; west 19 -> Route20 (77, 6) west; north 1 (to \
-         wall) -> Route20 (77, 5) north; west 11 (to wall) -> Route20 (66, 5) \
-         west; south 5 (to wall) -> Route20 (66, 10) south; west 6 -> Route20 \
-         (60, 10) west; north 2 (warp) -> SeafoamIslands_1F (6, 21) north";
-      case "on the beach, no walk goes into the water"
-        (plan
-           ~from:("Route19", 16, 8, Direction.South)
+let stopped_case name from ~tiles ~elapsed_ms ~on ~steps =
+  name >:: fun _ ->
+  assert_that
+    (stopped from ~tiles ~elapsed_ms)
+    (is_some_and
+       (match_candidate
+          ~steps:(equal_to ~printer:string_of_int steps)
+          ~place:(at "Route20" on) ~trainers:__ ~earliest_ms:__ ~latest_ms:__))
+
+let plans =
+  [
+    plan_case "from Fuchsia's Fly landing down to the beach path's shore"
+      ~from:("FuchsiaCity", 25, 32, Direction.South)
+      (goal ~facing:Direction.South "Route19" (16, 8))
+      [
+        walks South 12 "Route19" (13, 8);
+        walks ~to_wall:true East 3 "Route19" (16, 8);
+        faces South "Route19" (16, 8);
+      ];
+    plan_case "from the plateau's landing into the cave's west mouth"
+      ~from:("Route20", 77, 6, Direction.West)
+      (goal "SeafoamIslands_1F" (6, 21))
+      [
+        walks ~to_wall:true North 1 "Route20" (77, 5);
+        walks ~to_wall:true West 11 "Route20" (66, 5);
+        walks ~to_wall:true South 5 "Route20" (66, 10);
+        walks West 6 "Route20" (60, 10);
+        walks ~warps:true North 2 "SeafoamIslands_1F" (6, 21);
+      ];
+    plan_case "from the water off Route 19's beach to the cave's west mouth"
+      ~from:off_route19_beach
+      (goal "SeafoamIslands_1F" (6, 21))
+      [
+        walks South 12 "Route19" (16, 21);
+        walks ~to_wall:true West 11 "Route19" (5, 21);
+        walks ~to_wall:true South 1 "Route19" (5, 22);
+        walks ~to_wall:true West 2 "Route19" (3, 22);
+        walks ~to_wall:true South 17 "Route19" (3, 39);
+        walks ~to_wall:true West 1 "Route19" (2, 39);
+        walks South 11 "Route19" (2, 50);
+        walks West 26 "Route20" (96, 10);
+        walks ~to_wall:true North 4 "Route20" (96, 6);
+        walks West 19 "Route20" (77, 6);
+        walks ~to_wall:true North 1 "Route20" (77, 5);
+        walks ~to_wall:true West 11 "Route20" (66, 5);
+        walks ~to_wall:true South 5 "Route20" (66, 10);
+        walks West 6 "Route20" (60, 10);
+        walks ~warps:true North 2 "SeafoamIslands_1F" (6, 21);
+      ];
+    ( "on the beach, no walk goes into the water" >:: fun _ ->
+      assert_that
+        (plan_from
+           ("Route19", 16, 8, Direction.South)
            (goal "Route19" (16, 12)))
-        "error: no walk reaches Route19 (16, 12)";
-      case "legs from water are surfed at a run's tile time, without B"
-        (holds ~from:east_of_shirley (goal "Route20" (66, 5)))
-        "west 21 -> Route20 (77, 6) west 133 ms; north 1 (to wall) -> Route20 \
-         (77, 5) north 133 ms B; west 11 (to wall) -> Route20 (66, 5) west 133 \
-         ms B";
-      case "nobody speaks: the walk ends on the plateau" (forced ended nobody)
-        "at Route20 (77, 6)";
-      case "nobody speaks: no battle" (forced fought nobody) "0";
-      case "nobody speaks: the leg across Shirley's sight is one hold"
-        (forced presses nobody) "left 2726";
-      case "nobody speaks: the leg is held whole"
-        (forced (logged "Route: west") nobody)
-        "Route: west 21, held whole.";
-      case "Shirley speaks: the walk still ends on the plateau"
-        (forced ended shirley) "at Route20 (77, 6)";
-      case "Shirley speaks: her battle is played" (forced fought shirley) "1";
-      case "Shirley speaks: the player is reckoned in her north line"
-        (forced (logged "Route: a trainer's text") shirley)
-        "Route: a trainer's text 2800ms into the hold: stopped on (93, 6), 5 \
-         of 21 tiles (text due 2766ms-2766ms).";
-      case "Shirley speaks: she stands below the player"
-        (forced (logged "Route: the trainer stands") shirley)
-        "Route: the trainer stands on (93, 7); on from (93, 6).";
-      case "a text 300ms into a hold begun in Shirley's east line: its start"
-        (stopped (98, 10) ~tiles:8 ~elapsed_ms:300)
-        "Route20 (98, 10), 0 steps";
-      case "a text 2.6s into a hold toward Shirley: her line's first tile"
-        (stopped (100, 10) ~tiles:6 ~elapsed_ms:2640)
-        "Route20 (98, 10), 2 steps";
-      case "a text 2.1s into a hold toward Shirley: the tile beside her"
-        (stopped (100, 10) ~tiles:6 ~elapsed_ms:2100)
-        "Route20 (94, 10), 6 steps";
-    ]
+        (is_error_and_holds
+           (equal_to ~printer:Fun.id "no walk reaches Route19 (16, 12)")) );
+    ( "legs from water are surfed at a run's tile time, without B" >:: fun _ ->
+      assert_that
+        (plan_from east_of_shirley (goal "Route20" (66, 5)))
+        (is_ok_and_holds
+           (matching
+              (fun legs -> Some (with_moves legs))
+              (elements_are
+                 [
+                   pair
+                     (walks West 21 "Route20" (77, 6))
+                     (held ~tile_ms:133 ~b:false);
+                   pair
+                     (walks ~to_wall:true North 1 "Route20" (77, 5))
+                     (held ~tile_ms:133 ~b:true);
+                   pair
+                     (walks ~to_wall:true West 11 "Route20" (66, 5))
+                     (held ~tile_ms:133 ~b:true);
+                 ]))) );
+  ]
+
+let walks_by_shirley =
+  [
+    walk_case "nobody speaks: the walk ends on the plateau" nobody
+      (ended_at "Route20" (77, 6));
+    walk_case "nobody speaks: no battle" nobody (fought 0);
+    walk_case "nobody speaks: the leg across Shirley's sight is one hold" nobody
+      (pressed "left 2726");
+    walk_case "nobody speaks: the leg is held whole" nobody
+      (logged "Route: west" [ "Route: west 21, held whole." ]);
+    walk_case "Shirley speaks: the walk still ends on the plateau" shirley
+      (ended_at "Route20" (77, 6));
+    walk_case "Shirley speaks: her battle is played" shirley (fought 1);
+    walk_case "Shirley speaks: the player is reckoned in her north line" shirley
+      (logged "Route: a trainer's text"
+         [
+           "Route: a trainer's text 2800ms into the hold: stopped on (93, 6), \
+            5 of 21 tiles (text due 2766ms-2766ms).";
+         ]);
+    walk_case "Shirley speaks: she stands below the player" shirley
+      (logged "Route: the trainer stands"
+         [ "Route: the trainer stands on (93, 7); on from (93, 6)." ]);
+  ]
+
+let stops =
+  [
+    stopped_case
+      "a text 300ms into a hold begun in Shirley's east line: its start"
+      (98, 10) ~tiles:8 ~elapsed_ms:300 ~on:(98, 10) ~steps:0;
+    stopped_case "a text 2.6s into a hold toward Shirley: her line's first tile"
+      (100, 10) ~tiles:6 ~elapsed_ms:2640 ~on:(98, 10) ~steps:2;
+    stopped_case "a text 2.1s into a hold toward Shirley: the tile beside her"
+      (100, 10) ~tiles:6 ~elapsed_ms:2100 ~on:(94, 10) ~steps:6;
+  ]
+
+let () = run_test_tt_main ("surf_route" >::: plans @ walks_by_shirley @ stops)

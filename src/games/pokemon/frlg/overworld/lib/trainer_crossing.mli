@@ -51,6 +51,7 @@ type outcome =
     }
 
 type leg = Connected_maps.place Grid_planning.Leg.t
+(** A planned leg between places on the connected maps. *)
 
 val leg_steps :
   Frlg_steps.world ->

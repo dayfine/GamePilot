@@ -35,8 +35,7 @@
   test_joyful_game_corner
   test_trainer_crossing
   test_berry_forest
-  test_route12_snorlax
-  test_surf_route)
+  test_route12_snorlax)
  (modules
   test_route_target
   test_route_walk
@@ -45,8 +44,7 @@
   test_joyful_game_corner
   test_trainer_crossing
   test_berry_forest
-  test_route12_snorlax
-  test_surf_route)
+  test_route12_snorlax)
  (deps
   mgba.probes.jsonl
   menus.mgba.probes.jsonl
@@ -62,6 +60,21 @@
   gamepilot.pokemon_engine
   gamepilot.frlg_overworld
   frlg_overworld_fixtures))
+
+(test
+ (name test_surf_route)
+ (modules test_surf_route)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.grid_geometry
+  gamepilot.grid_maps
+  gamepilot.grid_planning
+  gamepilot.pokemon_engine
+  gamepilot.frlg_overworld
+  frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_test_matcher)))
 
 (test
  (name test_battle_flash)
