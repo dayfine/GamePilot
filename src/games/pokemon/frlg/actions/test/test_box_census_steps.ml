@@ -54,7 +54,10 @@ let to_box =
 
 let empty_slot = screen Box_grid ~panel_empty:true
 let mon s = screen Overworld ~species:s ~panel_empty:false
-let unnamed = screen Overworld ~panel_empty:false
+let unnamed = screen Box_grid ~panel_empty:false
+
+(* A glitch Pokémon's PKMN DATA ("?", a garbled name): no box screen reads. *)
+let glitch = screen Overworld ~panel_empty:false
 
 let summary ?(shiny = false) s : P.look =
   { box = (screen Other).box; summary = Some { species = Some s; shiny } }
@@ -160,6 +163,22 @@ let cases =
            [
              { box = 0; slot = 0; species = Some "rattata"; shiny = Some false };
            ]) );
+    ( "a glitch Pokémon's slot: kept unread, its summary not opened" >:: fun _ ->
+      let looks = [ glitch; glitch; empty_slot ] in
+      assert_that
+        (run (fun _ -> true) looks)
+        (pair
+           (presses_equal [ Wait; Right; Right ])
+           (entries_equal
+              [ { box = 0; slot = 0; species = None; shiny = None } ])) );
+    ( "a Pokémon's menu that never shows: fails, bounded" >:: fun _ ->
+      let looks = mon "dratini" :: List.init 30 (fun _ -> glitch) in
+      assert_that
+        (List.find_opt
+           (function Fail _ -> true | _ -> false)
+           (presses dratini looks))
+        (equal_to ~printer:[%show: press option]
+           (Some (Fail "the Pokemon's menu did not show"))) );
     ( "14 empty boxes: RIGHT on the title 13 times, then out" >:: fun _ ->
       assert_that
         (presses (fun _ -> true) (all_empty @ out))

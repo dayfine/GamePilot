@@ -16,7 +16,7 @@ type at = { box : int; slot : int; panel : string option }
 
 type phase =
   | Walking of W.walk
-  | Choosing of { at : at; menu_looks : int }
+  | Choosing of { at : at; menu_looks : int; waits : int }
   | Reading of { at : at; looks : int; last : string option }
   | Returning of { box : int; slot : int; looks : int }
   | Leaving of { overworld_seen : bool }
@@ -33,6 +33,9 @@ let total_boxes = 14
 let summary_row = "SUMMARY"
 let max_summary_looks = 12
 let max_return_looks = 20
+
+(* Looks for the Pokémon's menu to show after A, as for the way back. *)
+let max_menu_waits = 20
 let opening_looks = 240
 let box_change_presses = 5
 
@@ -41,7 +44,8 @@ let box_change_presses = 5
 let box_change_looks = box_change_presses * D.max_others
 
 (* A summary: its menu, DOWN and A, the summary's looks and the way back. *)
-let summary_looks = W.menu_reads + 2 + max_summary_looks + max_return_looks
+let summary_looks =
+  max_menu_waits + W.menu_reads + 2 + max_summary_looks + max_return_looks
 
 let max_looks t =
   opening_looks
@@ -74,7 +78,10 @@ let next_slot t ~box slot =
   | Out_of_boxes -> go t (Leaving { overworld_seen = false }) B
 
 let open_summary t at =
-  go { t with summaries = t.summaries + 1 } (Choosing { at; menu_looks = 0 }) A
+  go
+    { t with summaries = t.summaries + 1 }
+    (Choosing { at; menu_looks = 0; waits = 0 })
+    A
 
 let shows t ~box ~slot species =
   if t.check species then open_summary t { box; slot; panel = Some species }
@@ -83,12 +90,16 @@ let shows t ~box ~slot species =
       (record t { box; slot; species = Some species; shiny = None })
       ~box slot
 
-(* Passed: an occupied slot PKMN DATA named no species for gets its
-   summary. *)
+(* Passed: an occupied slot PKMN DATA named no species for gets its summary
+   when the box screen read as such (an egg). One whose panel turns the screen
+   into no box screen at all (a glitch Pokémon's "?" and garbled name, console
+   B 2026-11-30) is kept unread and not opened: its summary is no safe place. *)
 let passed t ~box ~slot (l : W.look) =
-  if l.panel_empty = Some false then
-    open_summary t { box; slot; panel = l.species }
-  else next_slot t ~box slot
+  match (l.panel_empty, l.view.screen) with
+  | Some false, Box_grid -> open_summary t { box; slot; panel = l.species }
+  | Some false, _ ->
+      next_slot (record t { box; slot; species = None; shiny = None }) ~box slot
+  | _ -> next_slot t ~box slot
 
 let browsing t ~box ~slot ~blank_looks (l : look) =
   match W.read_slot ~box ~slot ~blank_looks l.box with
@@ -97,7 +108,7 @@ let browsing t ~box ~slot ~blank_looks (l : look) =
   | Look_again w -> walk t (w, Wait)
   | Passed -> passed t ~box ~slot l.box
 
-let choosing t ~at ~menu_looks (l : look) =
+let choosing t ~at ~menu_looks ~waits (l : look) =
   let b = l.box in
   match (b.view.screen, b.view.cursor, b.label) with
   | Mon_menu, Some 1, Some row when row = summary_row ->
@@ -106,10 +117,12 @@ let choosing t ~at ~menu_looks (l : look) =
       (t, D.Down)
   | Mon_menu, _, Some _ -> (t, D.Fail "the Pokemon's menu is not on SUMMARY")
   | Mon_menu, _, None when menu_looks + 1 < W.menu_reads ->
-      go t (Choosing { at; menu_looks = menu_looks + 1 }) Wait
+      go t (Choosing { at; menu_looks = menu_looks + 1; waits }) Wait
   | Mon_menu, _, None -> (t, D.Fail "the Pokemon's menu did not read")
   | Text, _, _ -> (t, D.Fail "a message instead of the Pokemon's menu")
-  | _ -> (t, D.Wait)
+  | _ when waits + 1 >= max_menu_waits ->
+      (t, D.Fail "the Pokemon's menu did not show")
+  | _ -> go t (Choosing { at; menu_looks; waits = waits + 1 }) Wait
 
 (* The summary's info page, read twice alike (or the last read once the looks
    run out): the entry, then B back to the box. *)
@@ -149,7 +162,7 @@ let on_screen t (l : look) =
   | Walking (Browsing { box; slot; blank_looks }) ->
       browsing t ~box ~slot ~blank_looks l
   | Walking (Turning { presses; box }) -> walk t (W.turning ~presses ~box l.box)
-  | Choosing { at; menu_looks } -> choosing t ~at ~menu_looks l
+  | Choosing { at; menu_looks; waits } -> choosing t ~at ~menu_looks ~waits l
   | Reading { at; looks; last } -> reading t ~at ~looks ~last l
   | Returning { box; slot; looks } -> returning t ~box ~slot ~looks l
   | Leaving { overworld_seen } -> leaving t ~overworld_seen l
