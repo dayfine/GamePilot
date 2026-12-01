@@ -48,7 +48,9 @@ module Args = Pokemon_new_game.New_game_args
 let decls =
   Args.decls ~tags ~looks
     {
-      language_doc = "the language picked on the new game's list, by tag";
+      language_doc =
+        "the game's language, by tag: picked on the new game's list, and the \
+         text every later checkpoint reads (en or zh-Hant)";
       look_doc =
         "the look: 1 to 4 along the picker's top row, 5 to 8 the bottom";
       name_doc = "the player's name, typed on the Switch keyboard";

@@ -54,6 +54,31 @@ let no_repeat _ =
         prepared new game")
     result
 
+(* A language with no game-text templates is refused for a checkpoint that
+   reads the game's text, before the wire log is replayed. *)
+let unread_language_refused _ =
+  match Runs.replay "settings.wire.jsonl" settings_plan [ "language=fr" ] with
+  | Ok code -> assert_failure (Printf.sprintf "replayed (%d), not refused" code)
+  | Error message ->
+      assert_equal ~printer:Fun.id
+        "--options language=fr: the checkpoints after 00.00-new-game read the \
+         game's text, and only en and zh-Hant have their templates yet; run \
+         00.00-new-game alone in fr"
+        message
+
+(* The new game alone reads no game text: any language on its list starts it.
+   The recorded zh-Hant pass then diverges at the language label's template,
+   which shows the run got past its inputs. *)
+let new_game_any_language _ =
+  match
+    Runs.replay "new_game.wire.jsonl" new_game_plan
+      [ "game=scarlet"; "language=fr"; "look=7" ]
+  with
+  | Ok code ->
+      assert_failure (Printf.sprintf "replayed (%d), not diverged" code)
+  | Error message ->
+      assert_bool message (String.starts_with ~prefix:"replay diverged" message)
+
 let () =
   run_test_tt_main
     ("SV opening series"
@@ -75,4 +100,7 @@ let () =
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;
+           "language without game-text templates refused"
+           >:: unread_language_refused;
+           "new game alone in any language" >:: new_game_any_language;
          ])

@@ -4,8 +4,11 @@
     typed on the Switch keyboard's Latin page ({!Switch.Keyboard_typing}), which
     the keyboard opens on in every language tried: English (console A,
     2026-11-30, Violet) and Traditional Chinese (Scarlet, the same day);
-    Spanish, French, German, Italian, Japanese and Simplified Chinese are played
-    as well, untried. Korean is refused before any press, untried. *)
+    00.00-new-game plays Spanish, French, German, Italian, Japanese and
+    Simplified Chinese as well, untried; the checkpoints after it read the
+    game's text in English and Traditional Chinese only, so a run past the new
+    game is refused in the others before it starts. Korean is refused before any
+    press, untried. *)
 
 val tags : string list
 (** ["en"; "es-ES"; "fr"; "de"; "it"; "ja"; "ko"; "zh-Hans"; "zh-Hant"]. *)

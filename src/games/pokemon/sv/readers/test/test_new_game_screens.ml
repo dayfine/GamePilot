@@ -5,8 +5,8 @@
    Chinese) and on English, the look picker as it opens and lit on looks 8, 3
    and 1, the empty name keyboard, the ready screen on Ready!, the opening's
    Enrollment Application after it, and HOME (redacted to its title row) with
-   the cursor on Violet's tile and on Scarlet's, each read for both games' titles. Each frame reads as everything
-   it shows, once with English's label searched and once with Traditional
+   the cursor on Violet's tile and on Scarlet's, each read for both games'
+   titles. Each frame reads as everything it shows, once with English's label searched and once with Traditional
    Chinese's: a label reads only on a row that is not highlighted. *)
 
 open OUnit2

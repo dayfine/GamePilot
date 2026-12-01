@@ -131,14 +131,44 @@ let refused_starter =
   "--options starter: no checkpoint in this run picks the starter; an option \
    that would do nothing is refused, not ignored."
 
+(* The option naming the game's language (the new game's list pick). *)
+let language_key = "language"
+
 (* The game's language for the checkpoints after the new game, whose readers
    match its text: the [language] option, English when not given. *)
 let game_language options =
   Option.value ~default:Sv_actions.New_game_choices.default.language
-    (Run_options.find options "language")
+    (Run_options.find options language_key)
+
+(* The languages whose game text the checkpoints after the new game can read:
+   their Options, map and overworld templates exist only for these. *)
+let text_languages = [ "en"; "zh-Hant" ]
+
+(* The language the checkpoints' templates are read in. A run of new games
+   only reads no game text, so any language plays it (its templates are read
+   in English and never used); a later checkpoint needs a language in
+   {!text_languages}. *)
+let text_language options plans =
+  let language = game_language options in
+  if List.mem language text_languages then Ok language
+  else if
+    List.for_all
+      (fun (p : Sv_engine.Plan.t) ->
+        New_game_event.starts_from_home p.checkpoint)
+      plans
+  then Ok Sv_actions.New_game_choices.default.language
+  else
+    Error
+      (Printf.sprintf
+         "--options language=%s: the checkpoints after 00.00-new-game read the \
+          game's text, and only %s have their templates yet; run \
+          00.00-new-game alone in %s"
+         language
+         (String.concat " and " text_languages)
+         language)
 
 (* Options every checkpoint may use: the game's language and the starter. *)
-let run_wide = [ "language"; Sv_actions.Starter_choice.key ]
+let run_wide = [ language_key; Sv_actions.Starter_choice.key ]
 
 let refused_new_game_options =
   "--options game, look and name are 00.00-new-game's choices, and this series \
@@ -177,15 +207,10 @@ let read_inputs ~options (plans : Sv_engine.Plan.t list) =
     Engine_expand.Table_decode.all_ok
       (List.map (new_game_templates ~game) choices)
   in
-  let* settings =
-    Live_settings.read_templates ~language:(game_language options)
-  in
-  let* map_tutorial =
-    Live_map_tutorial.read_templates ~language:(game_language options)
-  in
-  let* overworld =
-    Sv_autostory.Live_overworld.read_templates ~language:(game_language options)
-  in
+  let* language = text_language options plans in
+  let* settings = Live_settings.read_templates ~language in
+  let* map_tutorial = Live_map_tutorial.read_templates ~language in
+  let* overworld = Sv_autostory.Live_overworld.read_templates ~language in
   Ok
     {
       l_stick_png;

@@ -246,10 +246,6 @@ let zh_hant_sets =
     ("helping-functions", "off");
   ]
 
-let starts_with ~prefix s =
-  String.length s >= String.length prefix
-  && String.sub s 0 (String.length prefix) = prefix
-
 let row_score probes =
   match List.assoc_opt "sv.options_row" probes with
   | Some (Wire.Template_match { score; _ }) -> score
@@ -259,7 +255,7 @@ let zh_hant_cases (row, value) =
   let frames =
     fixture (Printf.sprintf "fixtures/settings-zh-Hant.%s.probes.jsonl" row)
   in
-  let own name = starts_with ~prefix:(row ^ "-") name in
+  let own name = String.starts_with ~prefix:(row ^ "-") name in
   let headroom =
     "zh-Hant " ^ row ^ ": headroom" >:: fun _ ->
     let scores own_frame =
