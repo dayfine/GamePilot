@@ -1,7 +1,8 @@
 let id = "interact_prompt"
 
 let area =
-  Native_box.of_fractions { left = 0.3; top = 0.2; width = 0.4; height = 0.65 }
+  Switch.Native_box.of_fractions
+    { left = 0.3; top = 0.2; width = 0.4; height = 0.65 }
 
 let probes_over ~picture ~assets ~id area =
   Button_detector.probe ~picture ~assets ~id A area

@@ -1,13 +1,13 @@
 let ready_row = 2
 
-let rows : Native_box.t list =
+let rows : Switch.Native_box.t list =
   [
     { x = 620; y = 592; w = 100; h = 40 };
     { x = 620; y = 676; w = 100; h = 40 };
     { x = 620; y = 820; w = 100; h = 60 };
   ]
 
-let background : Native_box.t list =
+let background : Switch.Native_box.t list =
   [
     { x = 620; y = 742; w = 100; h = 40 }; { x = 770; y = 580; w = 30; h = 320 };
   ]

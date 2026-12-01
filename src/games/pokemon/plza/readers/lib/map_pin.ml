@@ -11,7 +11,7 @@ let window_top = 170.
 let window_bottom = 290.
 
 let window =
-  Native_box.of_fractions
+  Switch.Native_box.of_fractions
     {
       left = window_left /. map_width;
       top = window_top /. map_height;
@@ -19,11 +19,13 @@ let window =
       height = (window_bottom -. window_top) /. map_height;
     }
 
-let arrow_blue = [ Find_probe.filter { min = 0xff0080e1; max = 0xff40c0ff } ]
+let arrow_blue =
+  [ Switch.Find_probe.filter { min = 0xff0080e1; max = 0xff40c0ff } ]
+
 let min_area = 150.
 
 let probes ~picture =
-  Find_probe.probe ~picture ~id window
+  Switch.Find_probe.probe ~picture ~id window
     (Wire.Blob_find.params ~filters:arrow_blue ~min_area ())
 
 let area (b : Wire.Blob_find.blob) = b.fill *. b.w *. b.h
@@ -37,8 +39,8 @@ let largest blobs =
       | _ -> Some b)
     None blobs
 
-let frame_width = float_of_int Native_box.frame_width
-let frame_height = float_of_int Native_box.frame_height
+let frame_width = float_of_int Switch.Native_box.frame_width
+let frame_height = float_of_int Switch.Native_box.frame_height
 
 (* The pin from the probe's blobs (frame pixels of the 1080p picture); for
     tests. *)
@@ -51,4 +53,4 @@ let of_blobs blobs =
       })
     (largest blobs)
 
-let read m = of_blobs (Find_probe.read m id)
+let read m = of_blobs (Switch.Find_probe.read m id)

@@ -22,7 +22,7 @@ val white : Wire.Line_shares.test
 val probe :
   picture:Wire.box ->
   id:string ->
-  Native_box.t ->
+  Switch.Native_box.t ->
   Wire.Line_shares.test ->
   Wire.probe_spec list
 (** A [core.line_shares@1] probe over the box, every frame; none when the box is

@@ -3,15 +3,15 @@ let ids = [ "alert_eye.bar"; "alert_eye.initial" ]
 (* The eye on the alert bar, and the bigger one as the bar first shows. *)
 let areas =
   [
-    Native_box.of_fractions
+    Switch.Native_box.of_fractions
       { left = 0.485; top = 0.088; width = 0.029; height = 0.034 };
-    Native_box.of_fractions
+    Switch.Native_box.of_fractions
       { left = 0.464; top = 0.142; width = 0.071; height = 0.074 };
   ]
 
 let ranges =
-  List.map Find_probe.filter
-    Find_probe.
+  List.map Switch.Find_probe.filter
+    Switch.Find_probe.
       [
         { min = 0xff808080; max = 0xffffffff };
         { min = 0xff909090; max = 0xffffffff };
@@ -28,7 +28,7 @@ let max_score = 60.
 
 (* The crop's size and fill as templates.json gives them, with the
    bounds of the eye's matcher in PokemonLZA_AlertEyeDetector.cpp. *)
-let eye : Blob_template.t =
+let eye : Switch.Blob_template.t =
   {
     width = 40;
     height = 26;
@@ -44,7 +44,7 @@ let params =
     ()
 
 let probe ~picture ~(assets : Blob_assets.t) id area =
-  Find_probe.probe ~template:assets.alert_eye ~picture ~id area params
+  Switch.Find_probe.probe ~template:assets.alert_eye ~picture ~id area params
 
 let probes ~picture ~assets =
   List.concat (List.map2 (probe ~picture ~assets) ids areas)
@@ -52,5 +52,7 @@ let probes ~picture ~assets =
 let shown m =
   List.exists
     (fun id ->
-      List.exists (Blob_template.matches eye ~max_score) (Find_probe.read m id))
+      List.exists
+        (Switch.Blob_template.matches eye ~max_score)
+        (Switch.Find_probe.read m id))
     ids

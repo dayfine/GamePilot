@@ -6,7 +6,7 @@ let first_row_centre = 0.265
 let row_pitch = 0.117
 let band_half = 0.025
 
-let band r : Native_box.fractions =
+let band r : Switch.Native_box.fractions =
   let centre = first_row_centre +. (row_pitch *. float_of_int r) in
   {
     left = 0.06;
@@ -23,7 +23,7 @@ let white = Color_count.white white_min
 let first_card_x = 884
 let card_pitch = 162
 
-let bar k : Native_box.t =
+let bar k : Switch.Native_box.t =
   { x = first_card_x + (card_pitch * k); y = 394; w = 110; h = 12 }
 
 let bar_id k = Printf.sprintf "main_menu_row.card%d" k
@@ -38,7 +38,7 @@ let green =
 
 let band_probe ~picture r =
   Color_count.probe ~picture ~id:(band_id r)
-    (Native_box.of_fractions (band r))
+    (Switch.Native_box.of_fractions (band r))
     white
 
 (* The sixth row's button: its left and right edges (x 96 and 672 of the
@@ -56,7 +56,7 @@ type edge_geom = {
 let edge =
   { top = 870; height = 26; width = 8; left = 96; right = 672; gap = 4 }
 
-let edge_box x : Native_box.t =
+let edge_box x : Switch.Native_box.t =
   { x; y = edge.top; w = edge.width; h = edge.height }
 
 let edges =

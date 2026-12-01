@@ -7,7 +7,8 @@
    ({!Switch.Keyboard_typing}); or, given [settings ROW VALUE], 01.01-options'
    readers (Main_menu, Options_menu with that row and value searched, Yes_no,
    Dialog_box); or, given [map-tutorial], 002-map-tutorial's (Main_menu,
-   Yes_no, Dialog_box, Overworld, White_a_button, Map_screen). Each template is named by its file, which the script copies
+   Yes_no, Dialog_box, Overworld, White_a_button, Map_screen). Given [radar], the minimap's N
+   ({!Sv_readers.Radar_north}). Each template is named by its file, which the script copies
    beside the spec. *)
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
@@ -44,6 +45,10 @@ let print probes =
 
 let () =
   match Sys.argv with
+  | [| _; "radar" |] ->
+      print
+        (Sv_readers.Radar_north.probes ~picture:native
+           ~template:(Filename.basename Sv_readers.Radar_north.template))
   | [| _; "settings"; row; value |] -> print (settings_probes row value)
   | [| _; "map-tutorial" |] -> print (map_tutorial_probes ())
   | [| _; tag |] ->
@@ -59,4 +64,5 @@ let () =
       print probes
   | _ ->
       prerr_endline
-        "usage: write_probe_spec TAG | settings ROW VALUE | map-tutorial"
+        "usage: write_probe_spec TAG | settings ROW VALUE | map-tutorial | \
+         radar"

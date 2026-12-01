@@ -3,8 +3,8 @@ type slot = Highlighted | Panel | Other
 
 let max_rows = 6
 let min_rows = 2
-let width = float_of_int Native_box.frame_width
-let height = float_of_int Native_box.frame_height
+let width = float_of_int Switch.Native_box.frame_width
+let height = float_of_int Switch.Native_box.frame_height
 
 (* 1080p pixels, which the fork turns into fractions of the frame. *)
 type fork_pixels = {
@@ -63,7 +63,7 @@ let text_id k = Printf.sprintf "choice_rows.text%d" k
 let pitch k = row_pitch *. float_of_int k
 
 let right_strip k =
-  Native_box.of_fractions
+  Switch.Native_box.of_fractions
     {
       left = right_strip_x;
       top = strip_top -. pitch k;
@@ -76,7 +76,7 @@ let pixel size fraction = Float.to_int (fraction *. size)
 let scan_from = pixel width scan_x
 
 (* One line of the frame, from the scan's limit to where it starts. *)
-let band_line k band_y : Native_box.t =
+let band_line k band_y : Switch.Native_box.t =
   {
     x = scan_limit;
     y = pixel height (band_y -. pitch k);
@@ -87,7 +87,7 @@ let band_line k band_y : Native_box.t =
 (* The text bands of every highlight left the scan can find. *)
 let text_span k =
   let left = (float_of_int scan_limit /. width) +. text_gap in
-  Native_box.of_fractions
+  Switch.Native_box.of_fractions
     {
       left;
       top = strip_top -. pitch k;
@@ -109,7 +109,7 @@ let at_least v =
 
 let row_probes ~picture k =
   let band name y =
-    Find_probe.probe ~picture ~id:(band_id name k) (band_line k y)
+    Switch.Find_probe.probe ~picture ~id:(band_id name k) (band_line k y)
       (Wire.Blob_find.params ~filters:[ gray_from bright_min ] ~min_area:1. ())
   in
   List.concat
@@ -153,7 +153,7 @@ let slots m =
 let highlight_left m k =
   let runs =
     List.concat_map
-      (fun band -> Find_probe.read m (band_id band k))
+      (fun band -> Switch.Find_probe.read m (band_id band k))
       [ "top"; "bottom" ]
   in
   let covering x (b : Wire.Blob_find.blob) =
@@ -168,7 +168,7 @@ let highlight_left m k =
 
 let has_text m k left =
   let band =
-    Native_box.of_fractions
+    Switch.Native_box.of_fractions
       {
         left = (float_of_int left /. width) +. text_gap;
         top = strip_top -. pitch k;

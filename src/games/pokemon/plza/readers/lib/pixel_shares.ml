@@ -31,7 +31,7 @@ let white =
   ]
 
 let probe ~picture ~id box test =
-  match Native_box.probe_box ~picture box with
+  match Switch.Native_box.probe_box ~picture box with
   | Some box ->
       Result.to_list (Wire.line_shares_probe ~id ~box ~delivery:Every ~test)
   | None -> []
