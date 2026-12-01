@@ -303,3 +303,8 @@
  (libraries ounit2 matchers gamepilot.frlg_actions)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_census_ledger)
+ (modules test_census_ledger)
+ (libraries ounit2 matchers gamepilot.frlg_actions))

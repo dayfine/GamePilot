@@ -43,10 +43,6 @@ let withdraw_row = W.withdraw_row
 let mon_withdraw_row = "WITHDRAW"
 let box_slots = W.box_slots
 
-(* The most presses a box change takes: START, RIGHT twice, DOWN, LEFT
-   twice. *)
-let box_change_presses = 6
-
 (* The opening, every slot of every box read twice, and each box change's
    presses waiting out a screen that does not settle. *)
 let opening_looks = 240
@@ -54,7 +50,7 @@ let opening_looks = 240
 let first_looks =
   opening_looks
   + (W.total_boxes * W.box_slots * W.blank_reads)
-  + ((W.total_boxes - 1) * box_change_presses * D.max_others)
+  + ((W.total_boxes - 1) * W.box_change_presses * D.max_others)
 
 let more_looks = 40
 let max_looks n = first_looks + (more_looks * max 0 (n - 1))
