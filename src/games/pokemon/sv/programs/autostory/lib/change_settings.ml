@@ -66,101 +66,30 @@ let failed message =
 
 let log steps line = steps.log ("SV settings: " ^ line)
 
-(* Press timings in ms: the fork's button presses (160 ms down, 840 ms up),
-   its taps on an Options row (104 ms down), and a mash's presses. *)
-type press_timing = { hold : int; release : int }
+module Input = Story_input
 
-let button = { hold = 160; release = 840 }
-let tap_timing = { hold = 104; release = 400 }
-let mash_timing = { hold = 80; release = 120 }
-let poll_ms = 250
-let wait steps ms = steps.submit [ Wire.Wait { wait_ms = ms } ]
-
-let press_with t steps b =
-  steps.submit [ Wire.press ~hold_ms:t.hold ~cooldown_ms:t.release [ b ] ]
-
-let press = press_with button
-let tap = press_with tap_timing
-
-(* The button mashed for [ms]. *)
-let mash steps b ms =
-  let n = ms / (mash_timing.hold + mash_timing.release) in
-  steps.submit
-    (List.init n (fun _ ->
-         Wire.press ~hold_ms:mash_timing.hold ~cooldown_ms:mash_timing.release
-           [ b ]))
+(* The fork's taps on an Options row: 104 ms down. *)
+let tap_timing : Input.press_timing = { hold = 104; release = 400 }
+let poll_ms = Input.poll_ms
+let wait steps = Input.wait steps.submit
+let press steps = Input.press steps.submit
+let tap steps = Input.press_with tap_timing steps.submit
+let mash steps = Input.mash steps.submit
 
 let wait_for steps ~timeout_ms check =
-  let deadline = steps.now () +. float_of_int timeout_ms in
-  let rec go () =
-    let s = steps.read_screen () in
-    if check s then Some s
-    else if steps.now () >= deadline then None
-    else (
-      wait steps poll_ms;
-      go ())
-  in
-  go ()
+  Input.wait_for ~submit:steps.submit ~now:steps.now ~read:steps.read_screen
+    ~timeout_ms check
 
-(* The tutorial save: X every 4 s, at most 10, until the main menu. *)
-let menu_wait_ms = 4000
-let menu_presses = 10
-let on_menu s = Option.is_some s.main_menu
-
-let rec open_menu steps pressed =
-  if pressed >= menu_presses then
-    Error (failed "the main menu did not open after 10 presses of X.")
-  else (
-    press steps Wire.X;
-    match wait_for steps ~timeout_ms:menu_wait_ms on_menu with
-    | Some _ -> Ok ()
-    | None -> open_menu steps (pressed + 1))
-
-let first_menu steps =
-  match wait_for steps ~timeout_ms:menu_wait_ms on_menu with
-  | Some _ -> Ok ()
-  | None -> open_menu steps 0
-
-let save_limit_ms = 60_000
-
-(* The save from the menu: R on the menu, A at the Yes/No, B once saved. *)
-let rec saving steps ~deadline ~answered ~saved =
-  if steps.now () >= deadline then
-    Error (failed "the save did not finish within 60 s.")
-  else
-    let s = steps.read_screen () in
-    let again ~answered ~saved = saving steps ~deadline ~answered ~saved in
-    match (s.yes_no, s.dialog, s.main_menu) with
-    | (On_yes | On_no), _, _ ->
-        log steps "save prompt: A.";
-        press steps Wire.A;
-        again ~answered:true ~saved
-    | Not_shown, Finished, _ when answered ->
-        log steps "saved: B.";
-        press steps Wire.B;
-        again ~answered ~saved:true
-    | Not_shown, Finished, _ ->
-        press steps Wire.A;
-        again ~answered ~saved
-    | Not_shown, No_dialog, Some _ when saved -> Ok ()
-    | Not_shown, No_dialog, Some _ when not answered ->
-        log steps "main menu: R to save.";
-        press steps Wire.R;
-        again ~answered ~saved
-    | _ ->
-        wait steps poll_ms;
-        again ~answered ~saved
-
-let save_mash_ms = 1600
-
-let save_game steps =
-  log steps "saving from the main menu.";
-  wait steps menu_wait_ms;
-  let* () = first_menu steps in
-  let deadline = steps.now () +. float_of_int save_limit_ms in
-  let* () = saving steps ~deadline ~answered:false ~saved:false in
-  mash steps Wire.B save_mash_ms;
-  Ok ()
+let save_steps steps : Tutorial_save.game_steps =
+  {
+    read_screen =
+      (fun () ->
+        let s = steps.read_screen () in
+        { main_menu = s.main_menu; yes_no = s.yes_no; dialog = s.dialog });
+    submit = steps.submit;
+    now = steps.now;
+    log = steps.log;
+  }
 
 (* Options from the overworld: X, the cursor to Options, A. *)
 let options_wait_ms = 10_000
@@ -182,7 +111,7 @@ let rec cursor_to_options steps tries =
 
 let open_options steps =
   log steps "opening Options.";
-  let* () = open_menu steps 0 in
+  let* () = Tutorial_save.open_menu (save_steps steps) in
   cursor_to_options steps 0
 
 (* A row: Right until the value, then Down. *)
@@ -270,7 +199,7 @@ let confirm steps =
   else Ok ()
 
 let run steps =
-  let* () = save_game steps in
+  let* () = Tutorial_save.run (save_steps steps) in
   let* () = open_options steps in
   let* () = apply_all steps settings in
   confirm steps

@@ -2,7 +2,8 @@
     PokemonSV_AutoStory_Segment_00.cpp; the [new_game] game action plays
     {!New_game}'s choices, its args with the run's options over them; the
     [change_settings] game action saves and sets the options as checkpoint 001
-    ({!Change_settings}). All input and reads use the current effect handler,
+    ({!Change_settings}); the [map_tutorial] game action plays checkpoint 002
+    ({!Map_tutorial}). All input and reads use the current effect handler,
     including a scripted offline run. *)
 
 val run :
@@ -14,6 +15,7 @@ val run :
   new_game:
     (Sv_actions.New_game_choices.t -> (unit, Engine_run.Failure.cause) result) ->
   change_settings:(unit -> (unit, Engine_run.Failure.cause) result) ->
+  map_tutorial:(unit -> (unit, Engine_run.Failure.cause) result) ->
   Sv_engine.Plan.checkpoint ->
   (unit, Sv_engine.Failure.t) result
 (** Run a decoded checkpoint with its game actions in plan order. *)

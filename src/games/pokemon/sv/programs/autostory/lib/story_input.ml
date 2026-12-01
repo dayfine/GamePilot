@@ -1,0 +1,41 @@
+type submit = Wire.command list -> unit
+type press_timing = { hold : int; release : int }
+
+let button = { hold = 160; release = 840 }
+let mash_timing = { hold = 80; release = 120 }
+let stick_release_ms = 160
+let poll_ms = 250
+let wait submit ms = submit [ Wire.Wait { wait_ms = ms } ]
+
+let press_with t submit b =
+  submit [ Wire.press ~hold_ms:t.hold ~cooldown_ms:t.release [ b ] ]
+
+let press = press_with button
+
+let mash submit b ms =
+  let n = ms / (mash_timing.hold + mash_timing.release) in
+  submit
+    (List.init n (fun _ ->
+         Wire.press ~hold_ms:mash_timing.hold ~cooldown_ms:mash_timing.release
+           [ b ]))
+
+let stick submit (x, y) ms =
+  match Wire.stick x y with
+  | Ok s ->
+      submit
+        [
+          Wire.press ~left_stick:s ~hold_ms:ms ~cooldown_ms:stick_release_ms [];
+        ]
+  | Error _ -> ()
+
+let wait_for ~submit ~now ~read ~timeout_ms check =
+  let deadline = now () +. float_of_int timeout_ms in
+  let rec go () =
+    let s = read () in
+    if check s then Some s
+    else if now () >= deadline then None
+    else (
+      wait submit poll_ms;
+      go ())
+  in
+  go ()

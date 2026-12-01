@@ -7,7 +7,7 @@ let new_game_action ~options ~new_game _event args =
   | Ok choices -> new_game choices
 
 let run ?on_event ~log ~backend ~l_stick_png ~options ~new_game ~change_settings
-    checkpoint =
+    ~map_tutorial checkpoint =
   let run_own _event Sv_rules.Action.Opening_movie =
     Result.map_error
       (Engine_run.Failure.cause ~repeats:true "opening_movie")
@@ -22,6 +22,7 @@ let run ?on_event ~log ~backend ~l_stick_png ~options ~new_game ~change_settings
         [
           ("new_game", new_game_action ~options ~new_game);
           ("change_settings", fun _event _args -> change_settings ());
+          ("map_tutorial", fun _event _args -> map_tutorial ());
         ];
       flag_holds = (fun _ -> false);
       position = (fun () -> None);
