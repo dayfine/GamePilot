@@ -186,10 +186,10 @@ frlg 08-wake-snorlax from anywhere outdoors: 4 game_action, 1 route, 1 talk, 1 a
 fly_lavender: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south
 attacker_leads: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
 to_snorlax: [run] route to Route12 (14, 69) south fighting trainers
-talk_snorlax: talk
-use_flute: answer yes
-snorlax: battle
-snorlax_leaves: scene => Route12 (14, 69) south
+talk_snorlax: talk skip_if route12_snorlax_gone
+use_flute: answer yes skip_if route12_snorlax_gone
+snorlax: battle skip_if route12_snorlax_gone
+snorlax_leaves: scene => Route12 (14, 69) south skip_if route12_snorlax_gone
 save_awake: [save_game] game_action {}
 catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
 retries 0

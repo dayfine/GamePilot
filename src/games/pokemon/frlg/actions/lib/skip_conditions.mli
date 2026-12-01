@@ -1,6 +1,6 @@
 (** The [skip_if] conditions FireRed reads from the game: an event is skipped
     when the game already holds its result (review rule R5). A condition is
-    [<kind>:<argument>]:
+    named below, with an argument where needed:
 
     - [pokedex_seen:<species>]: the Kanto Pokédex has the species seen (or
       caught), read off its list ({!Pokedex_entry_steps}). For a step that is
@@ -33,6 +33,9 @@
       ([fly_no_landing]), and a walk is shorter. An unknown position holds not:
       the Fly runs.
 
+    - [route12_snorlax_gone]: Route 12's bridge is visibly clear. Checked only
+      from (14, 69) facing south by {!Checkpoint_game}.
+
     Any other name holds never, as before: a plan's flag the run sets by
     nothing. A condition that cannot be read holds not, either form, so its
     event runs; the log says why. *)
@@ -60,6 +63,9 @@ val coins_at_least : string
 
 val on_map : string
 (** ["on_map"]. *)
+
+val route12_snorlax_gone : string
+(** ["route12_snorlax_gone"]. *)
 
 val on_map_arg : string -> string option
 (** The map an [on_map:<map>] condition names; [None] for any other. *)
@@ -142,10 +148,10 @@ val remembered : (string -> 'a) -> string -> 'a
 val read_once : log:(string -> unit) -> string -> bool
 (** {!holds}, each game read cached for the checkpoint run: each species'
     Pokédex entry once, the party's marks once, the party's species once, each
-    bag item's count once, and the Coin Case's coins once. A checkpoint run asks
-    for a fresh one, so each read happens before the first event whose condition
-    names it and keeps that answer to the end of the run;
-    [pokedex_seen:magikarp] and [pokedex_not_seen:magikarp] share the one read.
-    One read instead of one per event, and an event that changes the answer
-    (buying the Magikarp a later event's [pokedex_seen:magikarp] names) does not
-    skip the events after it. *)
+    bag item's count once, the Coin Case's coins once, and the Route 12 bridge
+    once. A checkpoint run asks for a fresh one, so each read happens before the
+    first event whose condition names it and keeps that answer to the end of the
+    run; [pokedex_seen:magikarp] and [pokedex_not_seen:magikarp] share the one
+    read. One read instead of one per event, and an event that changes the
+    answer (buying the Magikarp a later event's [pokedex_seen:magikarp] names)
+    does not skip the events after it. *)

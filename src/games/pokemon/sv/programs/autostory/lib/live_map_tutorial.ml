@@ -12,17 +12,6 @@ let read_templates () =
   let* white_a = read White_a_button.template in
   Ok { exit; rotate; white_a }
 
-let fresh_frame_ms = 500
-
-let fresh () =
-  let t0 = Effects.now () in
-  match
-    Effects.await ~timeout_ms:fresh_frame_ms (fun (m : Effects.measurements) ->
-        m.t_ms > t0)
-  with
-  | Holds m -> Some m
-  | Timeout -> Effects.read ()
-
 let screen_of m : Map_tutorial.screen =
   {
     main_menu = Main_menu.cursor m;
@@ -34,7 +23,8 @@ let screen_of m : Map_tutorial.screen =
   }
 
 let read_screen () =
-  Option.fold ~none:Map_tutorial.nothing ~some:screen_of (fresh ())
+  Option.fold ~none:Map_tutorial.nothing ~some:screen_of
+    (Switch.Fresh_frame.read ())
 
 let probes ~picture t =
   Main_menu.probes ~picture @ Yes_no.probes ~picture
