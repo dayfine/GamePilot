@@ -148,7 +148,10 @@ let catch_tutorial =
     name = "catch tutorial";
     legs =
       [
-        Turn { bearing = 1.25; walk_ms = 6000 };
+        Turn { bearing = 1.6; walk_ms = 2500 };
+        Turn { bearing = 0.84; walk_ms = 3900 };
+        Turn { bearing = 0.40; walk_ms = 12000 };
+        Turn { bearing = 1.35; walk_ms = 3500 };
         Turn { bearing = 0.23; walk_ms = 0 };
       ];
     mode = Directional;
@@ -173,13 +176,22 @@ let turn_for steps route = function
       let* () = Phone_map.set_marker (phone_steps steps route) marker in
       Ok (walk_ms, marker_release_ms)
 
-let rec play_legs steps route = function
+(* A leg's walk can reach the talk early (a cutscene or a dialog, the minimap
+   gone): the legs left are skipped. *)
+let talk_started steps =
+  let s = steps.read_screen () in
+  s.dialog <> No_dialog || not s.overworld
+
+let rec play_legs ?(first = true) steps route = function
   | [] -> Ok ()
+  | _ :: _ when (not first) && talk_started steps ->
+      log steps route "reached the talk; the legs left are skipped.";
+      Ok ()
   | leg :: rest ->
       let* walk_ms, release_ms = turn_for steps route leg in
       if walk_ms > 0 then
         Input.stick_with steps.submit (0., 1.) ~hold_ms:walk_ms ~release_ms;
-      play_legs steps route rest
+      play_legs ~first:false steps route rest
 
 let run steps route =
   let* () = Tutorial_save.run (save_steps steps) in

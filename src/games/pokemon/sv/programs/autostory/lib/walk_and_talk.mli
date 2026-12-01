@@ -66,24 +66,33 @@ val mom_sandwich : route
 
 val catch_tutorial : route
 (** Checkpoint 006 (PokemonSV_AutoStory_Segment_03.cpp), from 01.05's end (the
-    main menu open at the gate): the camera turned to the bearing 1.13, then 6
-    s; turned to 0.65; the stick only to Nemona; her catch tutorial and its
-    battle with a Lechonk mashed through to the overworld, which may be lost
-    (the story goes on). Where it differs: the fork places a map marker with the
-    cursor at (-0.688, 0.359) for 480 ms, then one at (-0.141, 0.922) for 480
-    ms, and walks the way the camera faces after each. On console A (Scarlet,
-    2026-11-30) that passed 1 of 4 runs: the cursor barely moves in 480 ms, so
-    the camera's facing after each map varied, and the failing runs walked past
-    Nemona. Here the camera turns by the minimap's N, as {!mom_sandwich} does:
-    1.13 is the passing run's first walk (N at 65 degrees); its second walk read
-    0.23, which from a start a few metres east walked into the cliff right of
-    the path to Nemona, so 0.65 turns further left and slides along that cliff
-    into the path. The fork also clears the dialog until the battle, presses A
-    through the battle ([run_wild_battle_press_A]) until the dialog, and clears
-    it until the overworld, each watching for its screen; here A is mashed
-    throughout, as in {!nemona_battle} (no battle reader yet), with B after each
-    2 s of A: the tutorial ends facing Nemona, whom A talks to again (her offer
-    to heal), so the overworld would never show. *)
+    main menu open at the gate): legs 1.6 rad then 2.5 s (up the path, left of
+    the rock), 0.84 then 3.9 s, 0.40 then 12 s, 1.35 then 3.5 s, 0.23; the stick
+    only to Nemona; her catch tutorial and its battle with a Lechonk mashed
+    through to the overworld, which may be lost (the story goes on).
+
+    Where it differs: the fork places a map marker with the cursor at (-0.688,
+    0.359) for 480 ms, walks 6 s, places one at (-0.141, 0.922) and walks to
+    Nemona, retrying the checkpoint from its save up to 100 times
+    ([checkpoint_reattempt_loop]). On console A (Scarlet, 2026-11-30) that
+    passed 1 of 4 runs: the cursor barely moves in 480 ms. Camera turns by the
+    minimap's N with the fork's two walks (1.13 then 6 s, 0.23) ended in one of
+    two places with the same turns and timings: on the path at its bend (then
+    the second walk reached Nemona) or a few metres short of it, east by the
+    cliff (then it walked into the cliff). So the 0.40 leg uses the cliff as a
+    rail: from the eastern place it slides along the cliff and round its corner
+    and stops on its far side, by the gap to Nemona, whence 1.35 steps west past
+    the bush and 0.23 walks through the gap; from the bend it walks straight to
+    Nemona, and the legs left are skipped once her scene starts (a dialog, or no
+    overworld). Passed 3 of 3 on Scarlet and 1 of 1 on Violet (2026-12-01). The
+    fork also clears the dialog until the battle, presses A through the battle
+    ([run_wild_battle_press_A]) until the dialog, and clears it until the
+    overworld, each watching for its screen; here A is mashed throughout, as in
+    {!nemona_battle} (no battle reader yet), with B after each 2 s of A: the
+    tutorial ends facing Nemona, whom A talks to again (her offer to heal), so
+    the overworld would never show. *)
 
 val run : game_steps -> route -> (unit, Engine_run.Failure.cause) result
-(** Play the route from its start to the main menu opened after the talk. *)
+(** Play the route from its start to the main menu opened after the talk. Each
+    leg after the first is skipped when its scene has already started (a dialog
+    box, or no overworld). *)
