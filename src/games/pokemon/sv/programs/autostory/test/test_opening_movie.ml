@@ -109,10 +109,12 @@ let scripted (backend : Wire.backend) timeline after_stand body =
   in
   (result, List.rev !actions, !stopped_at)
 
-let run ?(after_stand = []) backend timeline =
+let unused_save () = Error (Engine_run.Failure.cause "save" "unused")
+
+let run ?(after_stand = []) ?save_end ?(save = unused_save) backend timeline =
   let plan = ok (Sv_engine.Plan_decode.load plan_path) in
   scripted backend timeline after_stand (fun () ->
-      Sv_autostory.Story_checkpoint.run ~log:ignore ~backend
+      Sv_autostory.Story_checkpoint.run ?save_end ~log:ignore ~backend
         ~l_stick_png:"test glyph bytes" ~options:Run_options.none
         ~new_game:(fun _ ->
           Error (Engine_run.Failure.cause "new_game" "unused"))
@@ -124,7 +126,7 @@ let run ?(after_stand = []) backend timeline =
           Error (Engine_run.Failure.cause "pick_starter" "unused"))
         ~walk_and_talk:(fun _ ->
           Error (Engine_run.Failure.cause "walk_and_talk" "unused"))
-        plan.checkpoint)
+        ~save plan.checkpoint)
 
 let move x y hold_ms cooldown_ms =
   Wire.press ~left_stick:(ok (Wire.stick x y)) ~hold_ms ~cooldown_ms []
@@ -157,6 +159,42 @@ let complete backend _ =
       Move [ move (-1.) 0. 6000 1000 ];
     ]
     actions
+
+(* With save_end, the game's save runs once the opening has passed, after
+   its last move; a failing one fails the checkpoint at "save". *)
+let complete_timeline =
+  [
+    ("movie", 0.);
+    ("stick", 100.);
+    ("movie", 340.);
+    ("stick", 350.);
+    ("stick", 599.);
+    ("stick", 600.);
+  ]
+
+let saves_end _ =
+  let saves = ref 0 in
+  let save () = Ok (incr saves) in
+  let result, _, _ =
+    run
+      ~after_stand:[ ("movie", 9000.); ("movie", 9250.) ]
+      ~save_end:true ~save (backend 1280 720) complete_timeline
+  in
+  assert_equal (Ok ()) result;
+  assert_equal ~printer:string_of_int 1 !saves
+
+let failed_end_save _ =
+  let result, _, _ =
+    run
+      ~after_stand:[ ("movie", 9000.); ("movie", 9250.) ]
+      ~save_end:true (backend 1280 720) complete_timeline
+  in
+  match result with
+  | Error failure ->
+      assert_equal "save" failure.event_id;
+      assert_equal ~printer:Fun.id "save_failed: save: unused"
+        (Sv_engine.Failure.reason_to_string failure.reason)
+  | Ok () -> assert_failure "passed with a failed end save"
 
 let missed backend _ =
   let timeline =
@@ -214,6 +252,8 @@ let () =
     ("opening movie"
     >::: [
            "invalid mash duration" >:: invalid_duration;
+           "a passing end saved with save_end" >:: saves_end;
+           "a failed end save fails the checkpoint" >:: failed_end_save;
            "failed stand stops before walking left" >:: still_seated;
            "1080p prompt and controls" >:: complete (backend 1920 1080);
            "720p prompt and controls" >:: complete (backend 1280 720);

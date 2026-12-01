@@ -75,7 +75,7 @@ let run_checkpoint ~options ~starter ~log ~picture ~reload report
   Result.map_error Attempts.of_failure
     (Story.Story_game.run_watched
        ~end_state:(end_state steps ~checkpoint_id:id plan)
-       ~mode:"testing" report game plan.checkpoint)
+       ~save_end:true ~mode:"testing" report game plan.checkpoint)
 
 (* One attempt: the story's templates uploaded, its probes subscribed;
    [options] are 00.00-new-game's choices, [starter] the one 01.04 walks to. *)

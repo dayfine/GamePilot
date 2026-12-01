@@ -1,15 +1,15 @@
 (** A PLZA program's checkpoints on the Switch, each run its own daemon (the
     program's viewport, native; Live_run.Series_daemons, so the watch page keeps
     its URL across runs) and run folder (Live_run.Daemon_run), as FireRed's, but
-    without save states or an in-game save: PLZA saves by autosave. Within a run
-    ({!Run_attempts}), an attempt found off its start reloads once and checks
-    again, and a plan's [retries] reload and try again; each attempt is its own
-    run folder. A passing checkpoint hands the console to the next one as it
-    ends. The watch page shows each run's plan, its events moving with the
-    runner, and the run. What each attempt does on the console is the program's
-    ({!program}), after the screen is woken when it asks ({!woken}). Moved from
-    plza.autostory's series (Plza_autostory_series.Runs) when
-    pokemon_home.bank-plza came. *)
+    without save states or an in-game save: PLZA saves by autosave (the runner's
+    save of a passing end does nothing). Within a run ({!Run_attempts}), an
+    attempt found off its start reloads once and checks again, and a plan's
+    [retries] reload and try again; each attempt is its own run folder. A
+    passing checkpoint hands the console to the next one as it ends. The watch
+    page shows each run's plan, its events moving with the runner, and the run.
+    What each attempt does on the console is the program's ({!program}), after
+    the screen is woken when it asks ({!woken}). Moved from plza.autostory's
+    series (Plza_autostory_series.Runs) when pokemon_home.bank-plza came. *)
 
 type attempt =
   log:(string -> unit) ->
