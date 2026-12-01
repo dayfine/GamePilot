@@ -12,10 +12,10 @@
     v}
 
     Each of [fourth_species] and [fifth_species] may be left out; the catch
-    fails [bad_args] when the party calls for one the plan does not give. PLZA
-    walks a route by ["walk"] alone: its run's map speed is not measured
-    (docs/design/Waypoint-Movement.md), so ["run"] and the other methods are
-    refused. *)
+    fails [chain_off_start] (a reload tries again) when the party calls for one
+    the plan does not give. PLZA walks a route by ["walk"] alone: its run's map
+    speed is not measured (docs/design/Waypoint-Movement.md), so ["run"] and the
+    other methods are refused. *)
 
 val of_args : Json_field.obj -> (Plza_story.Zone_catch.routes, string) result
 (** The routes; [Error] names the first bad key or field. *)
