@@ -75,6 +75,9 @@ val withdraw_row : string
 val box_slots : int
 (** 30: six columns, five rows (pokefirered [IN_BOX_COUNT]). *)
 
+val total_boxes : int
+(** 14 (pokefirered [TOTAL_BOXES_COUNT]). *)
+
 val blank_reads : int
 (** 2: looks at a slot whose panel shows something but no species, before the
     hand moves on: the panel may still be drawing. *)

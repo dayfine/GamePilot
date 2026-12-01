@@ -69,9 +69,11 @@ let out =
 
 let case name input expectation : Table_test.case = { name; input; expectation }
 
-(* Every look of a three-box search that finds nothing: each box's slots, and
-   the looks on the box title between them (Test_pc_withdraw_box_change). *)
-let three_boxes l = List.init ((3 * P.box_slots) + 4 + 5) (fun _ -> l)
+(* Every look of a search of all 14 boxes that finds nothing: each box's
+   slots, and the looks on the box title between them: 4 to the box before,
+   5 to the one after, 4 to each of the other 11
+   (Test_pc_withdraw_box_change). *)
+let all_boxes l = List.init ((14 * P.box_slots) + 4 + 5 + (11 * 4)) (fun _ -> l)
 
 let failure r =
   String.sub r
@@ -81,7 +83,7 @@ let failure r =
 let not_found what =
   "no " ^ what
   ^ " holding nothing in the box the PC opened on, the box before it, the box \
-     after it"
+     after it, the other 11"
 
 let cases =
   [
@@ -158,10 +160,10 @@ let cases =
          (to_box @ [ occupied "eevee"; occupied "psyduck" ] @ take "ekans" @ out))
       "A wait A wait A wait wait RIGHT RIGHT A A wait wait B B wait B B wait \
        done | ekans";
-    case "a species asked for and in none of the three boxes: fail"
+    case "a species asked for and in none of the 14 boxes: fail"
       (fun () ->
         let r =
-          presses_for "ekans" (to_box @ three_boxes (occupied "eevee")) ()
+          presses_for "ekans" (to_box @ all_boxes (occupied "eevee")) ()
         in
         failure r)
       (not_found "ekans");
@@ -183,7 +185,7 @@ let cases =
       (fun () ->
         let r =
           presses_all [ "ekans"; "eevee" ]
-            (to_box @ take "ekans" @ three_boxes (occupied "psyduck"))
+            (to_box @ take "ekans" @ all_boxes (occupied "psyduck"))
             ()
         in
         failure r)

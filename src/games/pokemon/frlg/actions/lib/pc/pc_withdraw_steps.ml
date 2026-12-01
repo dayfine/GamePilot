@@ -42,7 +42,20 @@ type t = {
 let withdraw_row = W.withdraw_row
 let mon_withdraw_row = "WITHDRAW"
 let box_slots = W.box_slots
-let first_looks = 240
+
+(* The most presses a box change takes: START, RIGHT twice, DOWN, LEFT
+   twice. *)
+let box_change_presses = 6
+
+(* The opening, every slot of every box read twice, and each box change's
+   presses waiting out a screen that does not settle. *)
+let opening_looks = 240
+
+let first_looks =
+  opening_looks
+  + (W.total_boxes * W.box_slots * W.blank_reads)
+  + ((W.total_boxes - 1) * box_change_presses * D.max_others)
+
 let more_looks = 40
 let max_looks n = first_looks + (more_looks * max 0 (n - 1))
 
@@ -75,9 +88,14 @@ let take t pick species =
   { t with remaining = drop t.remaining; taken = species :: t.taken }
 
 (* The boxes searched, in order: the one the PC opens on, the one before it,
-   the one after it. *)
+   the one after it, then on to the right through the rest. *)
 let boxes =
-  [ "the box the PC opened on"; "the box before it"; "the box after it" ]
+  [
+    "the box the PC opened on";
+    "the box before it";
+    "the box after it";
+    "the other 11";
+  ]
 
 let none_found t =
   let what =
@@ -88,11 +106,12 @@ let none_found t =
   Printf.sprintf "no %s holding nothing in %s" what (String.concat ", " boxes)
 
 (* The hand on the box's last slot of its walk: on to the next box (LEFT
-   once from the first, RIGHT twice from the one before it), or out of
-   boxes. *)
+   once from the first, RIGHT twice from the one before it, RIGHT once from
+   each after it), or out of boxes once all 14 were walked. *)
 let scrolls = function
   | 0 -> Some [ D.Box_left ]
   | 1 -> Some [ D.Box_right; D.Box_right ]
+  | b when b + 1 < W.total_boxes -> Some [ D.Box_right ]
   | _ -> None
 
 let next_slot t ~box slot =
