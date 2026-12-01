@@ -8,6 +8,11 @@
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** The two answers' strips. *)
 
-val yes_highlighted : Effects.measurements -> bool option
-(** [Some true] with Yes highlighted, [Some false] with No; [None] when the
-    choice is not shown (one strip yellow, the other light grey). *)
+(** The choice as shown. *)
+type t =
+  | On_yes  (** Yes highlighted: its strip yellow, No's light grey *)
+  | On_no  (** No highlighted *)
+  | Not_shown  (** any other screen *)
+
+val read : Effects.measurements -> t
+(** The choice on the latest frame. *)

@@ -5,7 +5,7 @@ module Map = Sv_readers.Map_screen
 
 type screen = {
   main_menu : int option;
-  yes : bool option;
+  yes_no : Sv_readers.Yes_no.t;
   dialog : Dialog.t;
   overworld : bool;
   white_a : bool;
@@ -15,7 +15,7 @@ type screen = {
 let nothing =
   {
     main_menu = None;
-    yes = None;
+    yes_no = Not_shown;
     dialog = No_dialog;
     overworld = false;
     white_a = false;
@@ -44,7 +44,7 @@ let wait_for steps ~timeout_ms check =
   Input.wait_for ~submit:steps.submit ~now:steps.now ~read:steps.read_screen
     ~timeout_ms check
 
-(* One pbf_move_left_joystick: the tilt, held [ms]. *)
+(* One timed tilt of the left stick, held [ms]. *)
 type tilt = { x : float; y : float; ms : int }
 
 let sticks steps = List.iter (fun t -> Input.stick steps.submit (t.x, t.y) t.ms)
@@ -54,13 +54,13 @@ let save_steps steps : Tutorial_save.game_steps =
     read_screen =
       (fun () ->
         let s = steps.read_screen () in
-        { main_menu = s.main_menu; yes = s.yes; dialog = s.dialog });
+        { main_menu = s.main_menu; yes_no = s.yes_no; dialog = s.dialog });
     submit = steps.submit;
     now = steps.now;
     log = steps.log;
   }
 
-(* walk_forward_until_dialog: the tilt held until a dialog box shows. *)
+(* A walk: the tilt held until a dialog box shows. *)
 let walk_step_ms = 500
 let walk_limit_ms = 60_000
 
@@ -79,7 +79,7 @@ let walk_until_dialog_at steps (x, y) =
 
 let walk steps t = walk_until_dialog_at steps (t.x, t.y)
 
-(* clear_dialog(STOP_TIMEOUT): A at each advance arrow until none for [quiet]. *)
+(* The dialog cleared: A at each advance arrow until none for [quiet]. *)
 let clear_dialog steps ~quiet_ms =
   let rec go () =
     match
@@ -92,7 +92,8 @@ let clear_dialog steps ~quiet_ms =
   in
   go ()
 
-(* clear_dialog(STOP_OVERWORLD, 60, {OVERWORLD, WHITE_A_BUTTON}). *)
+(* The dialog cleared until the overworld shows, A also at the white A button;
+   60 s at most. *)
 let overworld_limit_ms = 60_000
 let wanted s = s.dialog = Finished || s.white_a || s.overworld
 
@@ -110,7 +111,7 @@ let rec until_overworld steps ~seen =
       wait steps Input.poll_ms;
       until_overworld steps ~seen
 
-(* open_map_from_overworld(clear_tutorial = true). *)
+(* The map opened from the overworld, its tutorial cleared. *)
 let map_wait_ms = 10_000
 let map_limit_ms = 120_000
 
@@ -156,7 +157,7 @@ and fix_map_on steps s again =
   | Not_shown when s.dialog = Finished ->
       press steps Wire.B;
       again ()
-  | Not_shown when s.white_a || Option.is_some s.yes ->
+  | Not_shown when s.white_a || s.yes_no <> Not_shown ->
       press steps Wire.A;
       again ()
   | Not_shown ->
@@ -175,7 +176,7 @@ let open_map steps =
     let deadline = steps.now () +. float_of_int map_limit_ms in
     fix_map steps ~deadline)
 
-(* leave_phone_to_overworld: Y every 8 s, at most 10, until the overworld. *)
+(* Leaving the phone: Y every 8 s, at most 10, until the overworld. *)
 let leave_wait_ms = 8000
 let leave_presses = 10
 

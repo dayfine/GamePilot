@@ -3,101 +3,112 @@
    the checkpoint's screens (English, 2026-11-30, images/map-tutorial): walking
    the house, Mom's and Clavell's grey boxes finished and printing, the Rotom
    Phone's card, the overworld, the map's tutorial, its rotating and fixed
-   views and a place's menu. Each frame reads as everything it shows, in one
-   line; and each frame with its colors shifted as another capture card might
-   show it (fixtures/map-tutorial.shifted.probes.jsonl, regen_fixture.sh),
-   named <shift>/<frame>, reads as the frame itself. *)
+   views and a place's menu. Each frame reads as everything it shows; and each
+   frame with its colors shifted as another capture card might show it
+   (fixtures/map-tutorial.shifted.probes.jsonl, regen_fixture.sh), named
+   <shift>/<frame>, reads as the frame itself. *)
 
+open OUnit2
+open Matchers
 open Sv_readers
+
+type yes_no = Yes_no.t = On_yes | On_no | Not_shown [@@deriving show]
+type dialog = Dialog_box.t = No_dialog | Printing | Finished [@@deriving show]
+
+type map = Map_screen.t = Not_shown | Tutorial | Rotating | Fixed
+[@@deriving show]
+
+(* Everything the checkpoint's readers read on one frame. *)
+type reading = {
+  menu : int option;
+  yes_no : yes_no;
+  map : map;
+  dialog : dialog;
+  overworld : bool;
+  white_a : bool;
+}
+[@@deriving show]
+
+let blank : reading =
+  {
+    menu = None;
+    yes_no = Yes_no.Not_shown;
+    map = Map_screen.Not_shown;
+    dialog = No_dialog;
+    overworld = false;
+    white_a = false;
+  }
+
+let reading (probes : (string * Wire.probe_result) list) =
+  let m : Effects.measurements = { seq = 1; t_ms = 0.; probes } in
+  {
+    menu = Main_menu.cursor m;
+    yes_no = Yes_no.read m;
+    map = Map_screen.read m;
+    dialog = Dialog_box.read m;
+    overworld = Overworld.shown m;
+    white_a = White_a_button.shown m;
+  }
 
 let fixture name =
   Image_probe_fixtures.read_image_probes ("fixtures/" ^ name ^ ".probes.jsonl")
 
-let dialog = function
-  | Dialog_box.No_dialog -> None
-  | Printing -> Some "dialog printing"
-  | Finished -> Some "dialog finished"
-
-let map = function
-  | Map_screen.Not_shown -> None
-  | Tutorial -> Some "map tutorial"
-  | Rotating -> Some "map rotating"
-  | Fixed -> Some "map fixed"
-
-let reading (probes : (string * Wire.probe_result) list) =
-  let m : Effects.measurements = { seq = 1; t_ms = 0.; probes } in
-  let flag b s = if b then Some s else None in
-  let parts =
-    [
-      Option.map (Printf.sprintf "menu row %d") (Main_menu.cursor m);
-      Option.map (fun y -> if y then "yes" else "no") (Yes_no.yes_highlighted m);
-      map (Map_screen.read m);
-      dialog (Dialog_box.read m);
-      flag (Overworld.shown m) "overworld";
-      flag (White_a_button.shown m) "white A";
-    ]
-  in
-  String.concat ", " (List.filter_map Fun.id parts)
-
 let frame_name path = Filename.remove_extension (Filename.basename path)
+
+let find_frame frames name =
+  List.find_opt (fun (p, _) -> frame_name p = name) frames
 
 let expected =
   [
-    ("bedroom-dressed", "");
-    ("clavell-outside-printing", "dialog printing");
-    ("map-fixed", "map fixed");
-    ("map-place-menu", "");
-    ("map-rotating", "map rotating");
-    ("map-tutorial-page-1", "map tutorial");
-    ("map-tutorial-page-4", "map tutorial");
-    ("mom-finished", "dialog finished");
-    ("outside-finished", "dialog finished");
-    ("overworld-mailbox", "overworld");
-    ("overworld-path", "overworld");
-    ("rotom-phone-card", "white A");
-    ("stairs-walking", "");
-    ("upstairs-walking", "");
+    ("bedroom-dressed", blank);
+    ("clavell-outside-printing", { blank with dialog = Printing });
+    ("map-fixed", { blank with map = Fixed });
+    ("map-place-menu", blank);
+    ("map-rotating", { blank with map = Rotating });
+    ("map-tutorial-page-1", { blank with map = Tutorial });
+    ("map-tutorial-page-4", { blank with map = Tutorial });
+    ("mom-finished", { blank with dialog = Finished });
+    ("outside-finished", { blank with dialog = Finished });
+    ("overworld-mailbox", { blank with overworld = true });
+    ("overworld-path", { blank with overworld = true });
+    ("rotom-phone-card", { blank with white_a = true });
+    ("stairs-walking", blank);
+    ("upstairs-walking", blank);
   ]
 
-let check () =
-  let frames = fixture "map-tutorial" in
-  List.iter
-    (fun (name, want) ->
-      match List.find_opt (fun (p, _) -> frame_name p = name) frames with
-      | None -> failwith ("no frame " ^ name)
-      | Some (_, probes) ->
-          let got = reading probes in
-          if got <> want then
-            failwith
-              (Printf.sprintf "%s: read \"%s\", expected \"%s\"" name got want))
-    expected;
-  if List.length frames <> List.length expected then
-    failwith "a frame without an expectation"
+let frames = fixture "map-tutorial"
 
-let check_shifted () =
-  let originals = fixture "map-tutorial" in
-  let shifted = fixture "map-tutorial.shifted" in
-  List.iter
-    (fun (path, probes) ->
-      let name = frame_name path in
-      match List.find_opt (fun (p, _) -> frame_name p = name) originals with
-      | None -> failwith ("no original for " ^ path)
-      | Some (_, original) ->
-          let got = reading probes and want = reading original in
-          if got <> want then
-            failwith
-              (Printf.sprintf "%s: read \"%s\", unshifted \"%s\"" path got want))
-    shifted;
-  if List.length shifted <> 9 * List.length originals then
-    failwith "not every frame shifted 9 ways"
+let every_frame_expected _ =
+  assert_that (List.length frames)
+    (equal_to ~printer:string_of_int (List.length expected))
+
+let frame_case (name, want) =
+  name >:: fun _ ->
+  match find_frame frames name with
+  | None -> assert_failure ("no frame " ^ name)
+  | Some (_, probes) ->
+      assert_that (reading probes) (equal_to ~printer:show_reading want)
+
+let shifted = fixture "map-tutorial.shifted"
+
+let every_frame_shifted _ =
+  assert_that (List.length shifted)
+    (equal_to ~printer:string_of_int (9 * List.length frames))
+
+let shifted_case (path, probes) =
+  path >:: fun _ ->
+  match find_frame frames (frame_name path) with
+  | None -> assert_failure ("no original for " ^ path)
+  | Some (_, original) ->
+      assert_that (reading probes)
+        (equal_to ~printer:show_reading (reading original))
 
 let () =
-  if Array.length Sys.argv > 1 then
-    List.iter
-      (fun (p, probes) ->
-        Printf.printf "    (%S, %S);\n" (frame_name p) (reading probes))
-      (fixture Sys.argv.(1))
-  else (
-    check_shifted ();
-    check ();
-    print_endline "OK map tutorial screens")
+  run_test_tt_main
+    ("SV map tutorial screens"
+    >::: [
+           "every frame has an expectation" >:: every_frame_expected;
+           "every frame shifted 9 ways" >:: every_frame_shifted;
+         ]
+         @ List.map frame_case expected
+         @ List.map shifted_case shifted)

@@ -3,7 +3,7 @@ module Input = Story_input
 
 type screen = {
   main_menu : int option;
-  yes : bool option;
+  yes_no : Sv_readers.Yes_no.t;
   dialog : Sv_readers.Dialog_box.t;
 }
 
@@ -51,27 +51,27 @@ let first_menu steps =
 
 let save_limit_ms = 60_000
 
-(* save_game_from_menu: R on the menu, A at the Yes/No, B once saved. *)
+(* The save from the menu: R on the menu, A at the Yes/No, B once saved. *)
 let rec saving steps ~deadline ~answered ~saved =
   if steps.now () >= deadline then
     Error (failed "the save did not finish within 60 s.")
   else
     let s = steps.read_screen () in
     let again ~answered ~saved = saving steps ~deadline ~answered ~saved in
-    match (s.yes, s.dialog, s.main_menu) with
-    | Some _, _, _ ->
+    match (s.yes_no, s.dialog, s.main_menu) with
+    | (On_yes | On_no), _, _ ->
         log steps "save prompt: A.";
         press steps Wire.A;
         again ~answered:true ~saved
-    | None, Finished, _ when answered ->
+    | Not_shown, Finished, _ when answered ->
         log steps "saved: B.";
         press steps Wire.B;
         again ~answered ~saved:true
-    | None, Finished, _ ->
+    | Not_shown, Finished, _ ->
         press steps Wire.A;
         again ~answered ~saved
-    | None, No_dialog, Some _ when saved -> Ok ()
-    | None, No_dialog, Some _ when not answered ->
+    | Not_shown, No_dialog, Some _ when saved -> Ok ()
+    | Not_shown, No_dialog, Some _ when not answered ->
         log steps "main menu: R to save.";
         press steps Wire.R;
         again ~answered ~saved
