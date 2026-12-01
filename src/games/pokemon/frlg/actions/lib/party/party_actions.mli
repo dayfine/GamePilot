@@ -66,10 +66,20 @@ val mail_editor_wait_ms : int
 
 val use : log:(string -> unit) -> item:string -> slot:int option -> unit
 (** The item from its pocket, USE (row 0), then on the member when a slot is
-    given, then the bag closed through its fades
+    given (its message, "It won't have any effect." or what the item did,
+    dismissed with B back to the bag: the game keeps an item that has no
+    effect), then the bag closed through its fades
     ({!Menu_input.close_through_fades}) and the talk settle. With no slot the
     item acts on the field: an Escape Rope ends at the settle after a warp,
     anything else at the talk settle. *)
+
+val dismiss_use_message : log:(string -> unit) -> unit
+(** After the A on the member an item is used on: once the member's message ("It
+    won't have any effect.", or what the item did) has replaced the party's
+    prompt, B until the bag shows again; nothing when the prompt stays for 3 s.
+    Fails as [use_message_stuck] when the bag never comes back (console B,
+    2026-11-30-32-articuno-testing-1: the message stayed up and the bag's close
+    waited for a fade). *)
 
 val party_settle_ms : int
 (** After the party opens, before its marks are read: 800, the fork's wait. *)
