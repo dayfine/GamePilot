@@ -125,6 +125,7 @@ add_library(gamepilot_core STATIC
   src/schedule.cpp
   src/sent_results.cpp
   src/server.cpp
+  src/stop_grace.cpp
   src/switch_backend.cpp
   src/switch_controller.cpp
   src/switch_geometry.cpp
@@ -180,7 +181,7 @@ gamepilot_warnings(press_latency)
 enable_testing()
 foreach(test blob_find_test board_session_test contracts_test input_lease_test keep_awake_test
              lockstep_speed_test probes_test
-             run_history_test
+             run_history_test stop_grace_test
              switch_backend_test
              switch_geometry_test view_source_test watch_test
              watch_registry_test)
