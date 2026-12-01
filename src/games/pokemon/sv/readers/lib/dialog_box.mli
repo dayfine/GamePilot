@@ -26,5 +26,8 @@ val read : Effects.measurements -> t
 (** The box's state: the band teal (red 50 at most, green 15 to 70, blue 20 to
     75, stddevs summing to 8 at most: 1.2 to 2.9 on console A's dialogs, 16 on a
     dark blue background behind the main menu) with the arrow when 8% of its box
-    is white, or light grey ({!Menu_colors.light_grey}) with the arrow when 5%
-    of its box is navy (red 90 at most, green 30 to 140, blue 70 to 200). *)
+    is white, or light grey ({!Menu_colors.light_grey}, its channels within 6 of
+    each other and its stddevs summing to 8 at most: 3 at most on Mom's and
+    Clavell's boxes, 16 or more on white stairs in the sun, about (240, 250,
+    252)) with the arrow when 5% of its box is navy (red 90 at most, green 30 to
+    140, blue 70 to 200). *)

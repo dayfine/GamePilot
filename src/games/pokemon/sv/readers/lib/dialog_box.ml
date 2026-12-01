@@ -66,9 +66,16 @@ let shows m id least =
 
 let state arrow = if arrow then Finished else Printing
 
+(* The grey box's band, about (242, 242, 242) with stddevs summing to 3 at
+   most: solid, unlike a white wall or stair in the sun (about (240, 250, 252),
+   16 or more). *)
+let max_grey_spread = 8.
+
+let grey_band (s : Switch.Solid_color.stats) =
+  Menu_colors.light_grey s && Switch.Solid_color.sum s.stddev <= max_grey_spread
+
 let read m =
   match Switch.Solid_color.stats m band_id with
   | Some s when teal s -> state (shows m arrow_id min_arrow_fraction)
-  | Some s when Menu_colors.light_grey s ->
-      state (shows m navy_arrow_id min_navy_fraction)
+  | Some s when grey_band s -> state (shows m navy_arrow_id min_navy_fraction)
   | _ -> No_dialog

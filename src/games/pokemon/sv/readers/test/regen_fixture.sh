@@ -14,7 +14,10 @@
 # images/map-tutorial (console A's 01.02-map-tutorial screens, English,
 # 2026-11-30) probed with 01.02-map-tutorial's readers
 # (write_probe_spec.exe map-tutorial), the map and dialog templates copied
-# beside the spec, the same way. And
+# beside the spec, the same way. And fixtures/starter.probes.jsonl and its
+# .shifted.probes.jsonl: images/starter (console A's 01.03-pick-starter
+# screens, English, 2026-11-30) probed with 01.03-pick-starter's readers
+# (write_probe_spec.exe starter), the same way. And
 # fixtures/radar.probes.jsonl:
 # every frame in images/radar (console A's Violet outside the player's house,
 # 2026-11-30, the camera turned by the right stick between frames, and one
@@ -81,6 +84,19 @@ cp "$here"/images/map-tutorial/*.jpg "$mt"
   "$mt/shifted" $(ls *.jpg))
 (cd "$mt/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/map-tutorial.shifted.probes.jsonl"
+
+sr="$work/starter"
+mkdir -p "$sr/shifted"
+for dir in "$sr" "$sr/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" starter > "$dir/spec.json"
+done
+cp "$here"/images/starter/*.jpg "$sr"
+(cd "$sr" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/starter.probes.jsonl"
+(cd "$here/images/starter" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$sr/shifted" $(ls *.jpg))
+(cd "$sr/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/starter.shifted.probes.jsonl"
 
 rd="$work/radar"
 mkdir -p "$rd/shifted"
