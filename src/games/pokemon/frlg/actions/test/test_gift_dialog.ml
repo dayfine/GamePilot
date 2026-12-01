@@ -1,6 +1,5 @@
 (* Unit tests for the gift dialogs (Gift_dialog), the gift and static targets
-   tables (Gift_targets, Static_targets) and each dialog's calibration press
-   sequence (Switch_rng_calibration); the [target] option's decoding is tested
+   tables (Gift_targets, Static_targets); the [target] option's decoding is tested
    with the registry, in program_registry/test/test_rng_target_options.ml. The waits are
    the fork's (PokemonFRLG_BlindNavigation.cpp): each dialog's timed A starts
    [ingame_delay_ms] after the save's 4000 ms of loading and recap. *)
@@ -24,18 +23,6 @@ type trigger = Static_encounter_presses.trigger = Talk | Poke_flute
 type prize = Gift_targets.prize = { row : int; coins : int } [@@deriving show]
 
 type how = Gift_targets.how = Prize of prize | Dialog of dialog
-[@@deriving show]
-
-type press_sequence = Frlg_rng.Press_sequence.t =
-  | Wild
-  | Super_rod
-  | Gift
-  | Gift_dojo
-  | Gift_fossil
-  | Gift_eevee
-  | Gift_lapras
-  | Static_talk
-  | Static_poke_flute
 [@@deriving show]
 
 let command_text = function
@@ -247,61 +234,8 @@ let static_targets_tests =
         (is_error_and_holds (contains_substring "articuno, zapdos")) );
   ]
 
-module C = Frlg_rng.Switch_rng_calibration
-
-let is_sequence s = equal_to ~printer:show_press_sequence s
-
-let prize_learned =
-  C.with_csf_offset (C.with_ingame_offset C.empty_entry Gift (-2)) Gift 0.5
-
-let calibration_tests =
-  [
-    ( "the prize counter keeps the stored gift offset" >:: fun _ ->
-      assert_that (Gift_dialog.press_sequence Prize_counter) (is_sequence Gift)
-    );
-    ( "the fossil scientist learns its own offset" >:: fun _ ->
-      assert_that
-        (Gift_dialog.press_sequence Fossil_scientist)
-        (is_sequence Gift_fossil) );
-    ( "the dojo ball learns its own offset" >:: fun _ ->
-      assert_that (Gift_dialog.press_sequence Dojo_ball) (is_sequence Gift_dojo)
-    );
-    ( "a dialog that has learned none starts from the prize's offset"
-    >:: fun _ ->
-      assert_that
-        (C.ingame_offset prize_learned Gift_dojo)
-        (equal_to ~printer:string_of_int (-2)) );
-    ( "a dialog that has learned none starts from the prize's CSF" >:: fun _ ->
-      assert_that (C.csf_offset prize_learned Gift_lapras) (equal_to (Some 0.5))
-    );
-    ( "a dialog's own offset is kept apart from the prize's" >:: fun _ ->
-      let learned = C.with_ingame_offset prize_learned Gift_fossil 7 in
-      assert_that
-        (C.ingame_offset learned Gift_fossil, C.ingame_offset learned Gift)
-        (equal_to (7, -2)) );
-    ( "a dialog's offset is stored under its own key" >:: fun _ ->
-      let json =
-        Yojson.Safe.from_string
-          {|{"version": 2, "consoles": {"b": {"boot_offset_ms": 0,
-             "seed_shift": 0, "ingame_offsets": {"gift": -2,
-             "gift_fossil": 5}, "updated_at": ""}}}|}
-      in
-      assert_that
-        (Result.map
-           (fun store ->
-             Option.map
-               (fun e -> C.ingame_offset e Gift_fossil)
-               (C.find store ~console_id:"b"))
-           (C.of_json json))
-        (is_ok_and_holds (equal_to (Some 5))) );
-    ( "a non-gift sequence does not start from the prize's" >:: fun _ ->
-      assert_that
-        (C.ingame_offset prize_learned Static_talk)
-        (equal_to ~printer:string_of_int 0) );
-  ]
-
 let () =
   run_test_tt_main
     ("gift_dialog"
     >::: presses_tests @ timeline_tests @ timing_tests @ gift_targets_tests
-         @ static_targets_tests @ calibration_tests)
+         @ static_targets_tests)

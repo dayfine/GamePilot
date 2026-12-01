@@ -40,23 +40,9 @@ let trigger_text : Static_encounter_presses.trigger -> string = function
 let describe t =
   Printf.sprintf "%s (%s, %s)" t.species t.place (trigger_text t.trigger)
 
-let of_species species =
-  Option.to_result (find species)
-    ~none:
-      (Printf.sprintf "target %s is not one of %s" species
-         (String.concat ", " ids))
-
-let ( let* ) = Result.bind
+let of_species = Target_option.resolve ~ids ~find
 
 let arg ~options ~where args =
-  let* key = Json_field.string_opt ~where "species_option" args in
-  let* species = Json_field.string ~where "species" args in
-  match key with
-  | None -> Ok (species, None)
-  | Some key -> (
-      let species =
-        Option.value ~default:species (Run_options.find options key)
-      in
-      match of_species species with
-      | Ok t -> Ok (species, Some t.trigger)
-      | Error e -> Json_field.error "%s%s" where e)
+  Result.map
+    (fun (species, t) -> (species, Option.map (fun t -> t.trigger) t))
+    (Target_option.arg ~ids ~find ~options ~where args)

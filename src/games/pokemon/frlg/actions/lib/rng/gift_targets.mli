@@ -28,9 +28,9 @@ type t = {
 (** One gift. *)
 
 val all : t list
-(** The Game Corner prizes (Abra, Clefairy, Dratini, Scyther, Porygon, by row),
-    then Hitmonchan, Hitmonlee, Omanyte, Kabuto, Aerodactyl, Lapras and Eevee.
-*)
+(** The Game Corner prizes in {!Game_corner.fire_red_prizes}' order and rows
+    (Abra, Clefairy, Dratini, Scyther, Porygon), with their prices, then
+    Hitmonchan, Hitmonlee, Omanyte, Kabuto, Aerodactyl, Lapras and Eevee. *)
 
 val ids : string list
 (** Every gift's species, in {!all}'s order: the option's values. *)
@@ -51,7 +51,9 @@ val prize_row : t -> int
 
 val describe : t -> string
 (** ["hitmonchan (Saffron City Dojo, talk to its Poke Ball and answer YES)"],
-    ["dratini (Celadon Game Corner prize room, prize row 2 for 2800 coins)"]. *)
+    ["dratini (Celadon Game Corner prize room, a prize for 2800 coins)"] (no
+    row: the guide's table lists the prizes top to bottom, and rows are counted
+    from 0 only in plans and logs). *)
 
 val of_species : string -> (t, string) result
 (** {!find}; [Error] names every gift for an unknown species. *)

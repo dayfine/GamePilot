@@ -132,9 +132,7 @@ let apply_calibration (entry : R.Switch_rng_calibration.entry) p =
     boot_offset_ms = p.boot_offset_ms + entry.boot_offset_ms;
     seed_shift = (p.seed_shift + entry.seed_shift) land Wild_rng_plan.seed_mask;
     ingame_offset =
-      p.ingame_offset
-      + R.Switch_rng_calibration.ingame_offset entry
-          (Gift_dialog.press_sequence p.dialog);
+      p.ingame_offset + R.Switch_rng_calibration.ingame_offset entry Gift;
   }
 
 let target ?csf_offset p =

@@ -29,18 +29,36 @@
     console's ["wild"] offset (the wild RNG runs learned it) and the next save
     writes version 2. *)
 
-type press_sequence = Press_sequence.t
-(** The presses from the save's load to the encounter ({!Press_sequence.t}),
-    each with its own in-game offset. *)
+(** The presses from the save's load to the encounter, which decide how many
+    advances the in-game wait comes out off by on one console. *)
+type press_sequence =
+  | Wild
+      (** The ["wild_rng"] action's Sweet Scent, in grass or on water
+          (["wild"]). *)
+  | Super_rod
+      (** The ["wild_rng"] action's registered Super Rod, its cast and timed
+          hook A (["super_rod"]): the fork's fishing target, its own advances
+          offset, so its correction is kept apart from Sweet Scent's. *)
+  | Gift
+      (** The ["gift_rng"] action: the Celadon Game Corner prize claim
+          (["gift"]). *)
+  | Static_talk
+      (** The ["static_rng"] action's ["talk"] trigger: talking to the Pokémon
+          from a Start menu hold (["static_talk"]). *)
+  | Static_poke_flute
+      (** The ["static_rng"] action's ["poke_flute"] trigger: waking a Snorlax
+          with the Poké Flute (["static_poke_flute"]). *)
 
 val wild_press_sequence : super_rod:bool -> press_sequence
-(** {!Press_sequence.wild}. *)
+(** The ["wild_rng"] action's presses: [Super_rod] for the Super Rod, else
+    [Wild] (Sweet Scent). *)
 
 val press_sequences : press_sequence list
-(** {!Press_sequence.all}. *)
+(** Every {!press_sequence}, in the order the file lists them. *)
 
 val press_sequence_name : press_sequence -> string
-(** {!Press_sequence.name}: the sequence's key under ["ingame_offsets"]. *)
+(** The sequence's key under ["ingame_offsets"]: ["wild"], ["gift"],
+    ["static_talk"] or ["static_poke_flute"]. *)
 
 type entry = {
   boot_offset_ms : int;
@@ -87,19 +105,16 @@ val empty_entry : entry
 (** Zeroed calibration entry for an uncalibrated console. *)
 
 val ingame_offset : entry -> press_sequence -> int
-(** [sequence]'s in-game offset on this console; when it has learned none, the
-    offset of the sequence it starts from ({!Press_sequence.starts_from}: a gift
-    dialog's is the prize counter's), else 0. 0, not just any other sequence's
-    offset: the sequences differ by tens of advances on one console (wild -22
-    and Poké Flute +3 on the same Switch), and the rolling calibration corrects
-    a 0 on its first hit. *)
+(** [sequence]'s in-game offset on this console; 0 when it has learned none. 0,
+    not another sequence's offset: the sequences differ by tens of advances on
+    one console (wild -22 and Poké Flute +3 on the same Switch), and the rolling
+    calibration corrects a 0 on its first hit. *)
 
 val with_ingame_offset : entry -> press_sequence -> int -> entry
 (** [entry] with [sequence]'s in-game offset set, the others kept. *)
 
 val csf_offset : entry -> press_sequence -> float option
-(** [sequence]'s saved CSF offset, else the one of the sequence it starts from,
-    as {!ingame_offset}; [None] when there is none. *)
+(** [sequence]'s saved CSF offset; [None] when it has none. *)
 
 val with_csf_offset : entry -> press_sequence -> float -> entry
 (** [entry] with [sequence]'s CSF offset set, the others kept. *)
