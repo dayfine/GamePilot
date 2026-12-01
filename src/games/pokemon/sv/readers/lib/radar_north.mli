@@ -1,8 +1,7 @@
 (** Reader: the bearing the camera faces, from the green N on the minimap's
-    radar, ported from PokemonSV_DirectionDetector.cpp's locate_north and
-    get_current_direction. In the radar box (0.815, 0.680, 0.180, 0.310 of the
+    radar, ported from PokemonSV_DirectionDetector.cpp's north read. In the radar box (0.815, 0.680, 0.180, 0.310 of the
     frame) the blobs of green (red 0 to 50, green 100 to 230, blue 0 to 80) of
-    50 pixels or more; those the fork's DirectionMatcher takes
+    50 pixels or more; those the fork's direction-icon matcher takes
     (PokemonSV/Map/DirectionIcon-Template.png cut as {!template}: aspect and
     fill within 0.8 to 1.2 of the template's, a score under 60); the first
     whose centre lies 135 to 155 pixels from the radar's centre, (0.9061,

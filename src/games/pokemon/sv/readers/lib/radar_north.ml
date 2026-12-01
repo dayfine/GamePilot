@@ -13,7 +13,7 @@ let min_area = 50.
 let max_score = 60.
 
 (* write_find_templates.py's crop of DirectionIcon-Template.png with the
-   matcher's range (0, 100, 30) to (50, 230, 85), and DirectionMatcher's
+   matcher's range (0, 100, 30) to (50, 230, 85), and the fork's matcher
    bounds. *)
 let north : Switch.Blob_template.t =
   {
@@ -32,6 +32,7 @@ let probes ~picture ~template =
 
 (* The radar's centre, game pixels of the 1080p frame. *)
 type point = { px : float; py : float }
+(* A point, as fractions of the frame or in its pixels as named. *)
 
 (* The fork's fallback centre, fractions of the frame. *)
 let centre_fraction = { px = 0.9061; py = 0.8328 }
