@@ -17,6 +17,36 @@ PLZA's fixed speed and thresholds now come from a physics record. PLZA's `Map_le
 at PLZA's walk physics (7.0 px/s, there within 6, two corrections), so its walks and replays do not
 change.
 
+The map points of those walks are plan data: 03.10's and 03.11's `catch_in_zone` hold their routes
+to the catch spots (the road entry then the 100 spot; the 80 spot) as a `route` (below). Wild Zone
+1's way out (`run_out_of_zone_1`) stays in code: its points are chosen from the pin read (the gate
+alone when the player is on its line, else the run-up first), and it is run with B held at walk
+physics, not a measured run. Taunie's rocks stay in code too, as the start check's point, not a
+walk's.
+
+## How a plan writes a route
+
+A route sits in an event's args where `legs` would, read by the engine's
+`Engine_plan_format.Waypoint_route_decode`:
+
+```json
+"by": "walk",
+"route": [
+  {"name": "the road entry", "to": [456, 231]},
+  {"name": "the 100 spot", "to": [442, 227], "radius": 12}
+]
+```
+
+- `route`: one or more waypoints, walked in order. Each has a `name` (in logs and failures), `to`,
+  the map point `[x, y]` in the game's map units (whole or decimal), and an optional stop `radius`
+  (0 when left out: only the physics' `arrive_within`). Any other field is an error.
+- `by`: the move method of the whole route, `walk` (when left out), `run`, `ride`, `ride_dash`,
+  `glide` or `fly`. The decoder reads any of them; a game refuses those it has no physics for
+  (PLZA walks a route by `walk` alone until its run's speed is measured).
+- The route decodes to a `Stick_walk.Map_leg.waypoint list` and a `Stick_walk.Move_method.t`; the
+  event's other args are the action's own (PLZA's `catch_in_zone` keys one route per catch:
+  `fourth_species`, `fifth_species`).
+
 ## The nav interface
 
 A route is a list of waypoints, each a map point (x, y) in the game's map units with a name and a
@@ -99,4 +129,6 @@ followed by a read point is how a route gets back onto the map.
 1. Whether `corrections` belongs to physics (how far the game drifts) or to the waypoint (how
    precise this stop needs to be). Kept in physics for now, as PLZA has one value for all.
 2. Whether a waypoint should name its method, or the route one method for all its waypoints.
+   The plan format has one `by` per route for now; a waypoint's own method would be a field
+   beside its `to`.
 3. The `Glide` physics' shape once a game with a glide is measured.

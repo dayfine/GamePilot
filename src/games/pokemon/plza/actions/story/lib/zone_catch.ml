@@ -3,6 +3,7 @@ module W = Plza_walk.Wild_zone_one
 module Failure = Engine_run.Failure
 
 let max_throws = 12
+let ( let* ) = Result.bind
 let look_ms = 250
 let full_party = 5
 let l_hold_ms = 100
@@ -44,7 +45,25 @@ let off_the_rocks steps =
        ?left_stick:(Result.to_option (Wire.stick (-1.) 0.))
        ~hold_ms:off_rocks_ms ~cooldown_ms:off_rocks_release_ms [])
 
-let go_to_spot_100 steps =
+type routes = {
+  fourth_species : Plza_walk.Map_leg.waypoint list option;
+  fifth_species : Plza_walk.Map_leg.waypoint list option;
+}
+
+(* The spot a route ends at, by its last waypoint's name. *)
+let spot_name route =
+  List.fold_left
+    (fun _ (w : Plza_walk.Map_leg.waypoint) -> w.name)
+    "the route's end" route
+
+let no_route key =
+  Failure.cause ~repeats:true "bad_args"
+    ("catch_in_zone: the party calls for the " ^ key
+   ^ " catch, and the plan's args give no " ^ key ^ " route")
+
+let route key = Option.to_result ~none:(no_route key)
+
+let walk_from_the_rocks steps to_spot =
   let walk = S.walk_game_steps steps in
   let r = W.rocks in
   log steps "at the start, %s is put at (%.0f, %.0f) on the map" r.name r.pin.x
@@ -57,8 +76,9 @@ let go_to_spot_100 steps =
     Error (off_the_rocks_start pin_text))
   else (
     log steps "pin at the start %s: off the rocks to the spot" pin_text;
+    let* to_spot = to_spot in
     off_the_rocks steps;
-    Plza_walk.Map_walk.walk_legs walk [ W.road_entry; W.spot_100 ])
+    Result.map (fun () -> to_spot) (Plza_walk.Map_walk.walk_legs walk to_spot))
 
 let short ~slots ~party ~throws ~spot =
   Failure.cause "short_of_species"
@@ -83,22 +103,26 @@ let catch_there steps ~slots ~party ~spot ~max_throws =
     (if done_ then "done" else "short");
   if done_ then Ok () else Error (short ~slots ~party ~throws:r.throws ~spot)
 
-let ( let* ) = Result.bind
+let catch_fifth steps ~slots ~n ~max_throws routes =
+  let* to_spot = route "fifth_species" routes.fifth_species in
+  let spot = spot_name to_spot in
+  log steps "party holds %d species: walking to %s for 5" n spot;
+  let* () = Plza_walk.Map_walk.walk_legs (S.walk_game_steps steps) to_spot in
+  catch_there steps ~slots ~party:full_party ~spot ~max_throws
 
-let run steps ~max_throws =
+let catch_fourth steps ~slots ~max_throws routes =
+  let* to_spot =
+    walk_from_the_rocks steps (route "fourth_species" routes.fourth_species)
+  in
+  catch_there steps ~slots ~party:(full_party - 1) ~spot:(spot_name to_spot)
+    ~max_throws
+
+let run steps ~max_throws routes =
   let slots = read_party_slots steps in
   match slots with
   | Some n when n >= full_party ->
       log steps "the party already holds 5 species: nothing to catch";
       Ok ()
   | Some n when n >= full_party - 1 ->
-      let spot = W.spot_80.name in
-      log steps "party holds %d species: walking to %s for 5" n spot;
-      let* () =
-        Plza_walk.Map_walk.walk_legs (S.walk_game_steps steps) [ W.spot_80 ]
-      in
-      catch_there steps ~slots ~party:full_party ~spot ~max_throws
-  | Some _ | None ->
-      let* () = go_to_spot_100 steps in
-      catch_there steps ~slots ~party:(full_party - 1) ~spot:W.spot_100.name
-        ~max_throws
+      catch_fifth steps ~slots ~n ~max_throws routes
+  | Some _ | None -> catch_fourth steps ~slots ~max_throws routes

@@ -6,4 +6,5 @@
   yojson
   gamepilot.json_field
   gamepilot.engine_rules
-  gamepilot.engine_plan))
+  gamepilot.engine_plan
+  gamepilot.stick_walk))

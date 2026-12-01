@@ -24,7 +24,19 @@
         "id": "catch_fifth_species",
         "kind": "game_action",
         "action": "catch_in_zone",
-        "why": "catch Weedle/Pichu (spot 80) from 03.10's autosave for five species; autosaves at party 5 (03.12 walks out)"
+        "why": "catch Weedle/Pichu (spot 80) from 03.10's autosave for five species; autosaves at party 5 (03.12 walks out). The 80 spot (the far gate's marker reads 80 m) is the sidewalk by the blue kiosk (Weedle and Pichu lawn), inside the zone and clear of its reticle ring and the map's centre; radius 12",
+        "args": {
+          "fifth_species": {
+            "by": "walk",
+            "route": [
+              {
+                "name": "the 80 spot",
+                "to": [408, 234],
+                "radius": 12
+              }
+            ]
+          }
+        }
       }
     ]
   }
