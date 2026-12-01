@@ -45,7 +45,7 @@ let screen_of m : Change_settings.screen =
     options = Options_menu.shown m;
     on_row = Options_menu.on_row m;
     value_set = Options_menu.value_set m;
-    yes = Yes_no.yes_highlighted m;
+    yes_no = Yes_no.read m;
     dialog = Dialog_box.read m;
   }
 

@@ -33,7 +33,8 @@ val shown : Effects.measurements -> bool
     most, blue 160 up, stddevs summing to 60 at most). *)
 
 val max_score : float
-(** 0.04. *)
+(** The highest template score at which a row's name or value counts as found on
+    the highlighted row: 0.04. *)
 
 val on_row : Effects.measurements -> bool
 (** On the list, the searched row's name highlighted (scoring {!max_score} or

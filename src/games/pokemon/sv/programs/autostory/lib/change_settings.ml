@@ -6,7 +6,7 @@ type screen = {
   options : bool;
   on_row : bool;
   value_set : bool;
-  yes : bool option;
+  yes_no : Sv_readers.Yes_no.t;
   dialog : Dialog.t;
 }
 
@@ -16,7 +16,7 @@ let nothing =
     options = false;
     on_row = false;
     value_set = false;
-    yes = None;
+    yes_no = Not_shown;
     dialog = No_dialog;
   }
 
@@ -66,8 +66,8 @@ let failed message =
 
 let log steps line = steps.log ("SV settings: " ^ line)
 
-(* Press timings in ms: the fork's pbf_press_button(context, b, 160ms, 840ms),
-   config_option's taps (104 ms down), and a mash's presses. *)
+(* Press timings in ms: the fork's button presses (160 ms down, 840 ms up),
+   its taps on an Options row (104 ms down), and a mash's presses. *)
 type press_timing = { hold : int; release : int }
 
 let button = { hold = 160; release = 840 }
@@ -82,7 +82,7 @@ let press_with t steps b =
 let press = press_with button
 let tap = press_with tap_timing
 
-(* pbf_mash_button for [ms]. *)
+(* The button mashed for [ms]. *)
 let mash steps b ms =
   let n = ms / (mash_timing.hold + mash_timing.release) in
   steps.submit
@@ -102,7 +102,7 @@ let wait_for steps ~timeout_ms check =
   in
   go ()
 
-(* save_game_tutorial: X every 4 s, at most 10, until the main menu. *)
+(* The tutorial save: X every 4 s, at most 10, until the main menu. *)
 let menu_wait_ms = 4000
 let menu_presses = 10
 let on_menu s = Option.is_some s.main_menu
@@ -123,27 +123,27 @@ let first_menu steps =
 
 let save_limit_ms = 60_000
 
-(* save_game_from_menu: R on the menu, A at the Yes/No, B once saved. *)
+(* The save from the menu: R on the menu, A at the Yes/No, B once saved. *)
 let rec saving steps ~deadline ~answered ~saved =
   if steps.now () >= deadline then
     Error (failed "the save did not finish within 60 s.")
   else
     let s = steps.read_screen () in
     let again ~answered ~saved = saving steps ~deadline ~answered ~saved in
-    match (s.yes, s.dialog, s.main_menu) with
-    | Some _, _, _ ->
+    match (s.yes_no, s.dialog, s.main_menu) with
+    | (On_yes | On_no), _, _ ->
         log steps "save prompt: A.";
         press steps Wire.A;
         again ~answered:true ~saved
-    | None, Finished, _ when answered ->
+    | Not_shown, Finished, _ when answered ->
         log steps "saved: B.";
         press steps Wire.B;
         again ~answered ~saved:true
-    | None, Finished, _ ->
+    | Not_shown, Finished, _ ->
         press steps Wire.A;
         again ~answered ~saved
-    | None, No_dialog, Some _ when saved -> Ok ()
-    | None, No_dialog, Some _ when not answered ->
+    | Not_shown, No_dialog, Some _ when saved -> Ok ()
+    | Not_shown, No_dialog, Some _ when not answered ->
         log steps "main menu: R to save.";
         press steps Wire.R;
         again ~answered ~saved
@@ -162,13 +162,13 @@ let save_game steps =
   mash steps Wire.B save_mash_ms;
   Ok ()
 
-(* enter_menu_from_overworld(.., 0, RIGHT, false): X, cursor to Options, A. *)
+(* Options from the overworld: X, the cursor to Options, A. *)
 let options_wait_ms = 10_000
 
 let rec cursor_to_options steps tries =
   let cursor_tries = 4 in
   match (steps.read_screen ()).main_menu with
-  | Some 0 ->
+  | Some row when row = Sv_readers.Main_menu.options_row ->
       press steps Wire.A;
       if
         Option.is_some
@@ -185,7 +185,7 @@ let open_options steps =
   let* () = open_menu steps 0 in
   cursor_to_options steps 0
 
-(* config_option: Right until the value, then Down. *)
+(* A row: Right until the value, then Down. *)
 let read_ms = 1500
 let value_presses = 3
 
@@ -229,7 +229,7 @@ let rec apply_all steps = function
       let* () = apply steps s in
       apply_all steps rest
 
-(* The fork's mash of A, then clear_dialog with its prompt: A advances each
+(* The fork's mash of A, then its dialog clearing with a prompt: A advances each
    message and answers each Yes/No with Yes (save these settings; on a new
    save, after a warning, skip cutscenes) until "Your settings have been
    saved." closes onto the main menu. *)
@@ -241,18 +241,18 @@ let rec confirming steps ~deadline ~answered =
       (failed "the settings' prompts did not end on the main menu within 15 s.")
   else
     let s = steps.read_screen () in
-    match (s.yes, s.dialog) with
-    | Some true, _ ->
+    match (s.yes_no, s.dialog) with
+    | On_yes, _ ->
         log steps "prompt: Yes.";
         press steps Wire.A;
         confirming steps ~deadline ~answered:true
-    | Some false, _ ->
+    | On_no, _ ->
         press steps Wire.Up;
         confirming steps ~deadline ~answered
-    | None, Finished ->
+    | Not_shown, Finished ->
         press steps Wire.A;
         confirming steps ~deadline ~answered
-    | None, No_dialog when answered && Option.is_some s.main_menu -> Ok ()
+    | Not_shown, No_dialog when answered && Option.is_some s.main_menu -> Ok ()
     | _ ->
         wait steps poll_ms;
         confirming steps ~deadline ~answered

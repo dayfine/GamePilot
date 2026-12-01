@@ -5,144 +5,213 @@
    (Normal, Fast), Skip Cutscenes (Off, On) and Show Nicknames (Don't show)
    highlighted, and the settings' prompts: printing, finished, on Yes, the
    two-line warning and notice before "skip cutscenes?", and "Your settings
-   have been saved.". Each frame reads as everything it shows, in one line,
-   with each of three rows searched for the value 001-settings sets on it;
-   and each frame with its colors shifted as another capture card might show
-   it (fixtures/settings.<row>.shifted.probes.jsonl, regen_fixture.sh:
+   have been saved.". Each frame reads as everything it shows, with each of
+   three rows searched for the value 001-settings sets on it; and each frame
+   with its colors shifted as another capture card might show it
+   (fixtures/settings.<row>.shifted.probes.jsonl, regen_fixture.sh:
    brightness times 0.9 and 1.1, one channel plus or minus 12, 10% toward
    mid-grey), named <shift>/<frame>, reads as the frame itself. *)
 
+open OUnit2
+open Matchers
 open Sv_readers
 
-let fixture row =
-  Image_probe_fixtures.read_image_probes
-    (Printf.sprintf "fixtures/settings.%s.probes.jsonl" row)
+type yes_no = Yes_no.t = On_yes | On_no | Not_shown [@@deriving show]
+type dialog = Dialog_box.t = No_dialog | Printing | Finished [@@deriving show]
 
-let dialog = function
-  | Dialog_box.No_dialog -> None
-  | Printing -> Some "dialog printing"
-  | Finished -> Some "dialog finished"
+(* Everything the checkpoint's readers read on one frame. *)
+type reading = {
+  menu : int option;
+  options : bool;
+  on_row : bool;
+  value_set : bool;
+  yes_no : yes_no;
+  dialog : dialog;
+}
+[@@deriving show]
+
+let blank =
+  {
+    menu = None;
+    options = false;
+    on_row = false;
+    value_set = false;
+    yes_no = Not_shown;
+    dialog = No_dialog;
+  }
 
 let reading (probes : (string * Wire.probe_result) list) =
   let m : Effects.measurements = { seq = 1; t_ms = 0.; probes } in
-  let flag b s = if b then Some s else None in
-  let parts =
-    [
-      Option.map (Printf.sprintf "menu row %d") (Main_menu.cursor m);
-      flag (Options_menu.shown m) "options";
-      flag (Options_menu.on_row m) "on row";
-      flag (Options_menu.value_set m) "value set";
-      Option.map (fun y -> if y then "yes" else "no") (Yes_no.yes_highlighted m);
-      dialog (Dialog_box.read m);
-    ]
-  in
-  String.concat ", " (List.filter_map Fun.id parts)
+  {
+    menu = Main_menu.cursor m;
+    options = Options_menu.shown m;
+    on_row = Options_menu.on_row m;
+    value_set = Options_menu.value_set m;
+    yes_no = Yes_no.read m;
+    dialog = Dialog_box.read m;
+  }
 
+let fixture path = Image_probe_fixtures.read_image_probes path
 let frame_name path = Filename.remove_extension (Filename.basename path)
+
+let find_frame frames name =
+  List.find_opt (fun (p, _) -> frame_name p = name) frames
 
 (* Frame, then its reading with Text Speed searched for Fast, Skip Cutscenes
    for On and Show Nicknames for Don't show. *)
 let expected =
   [
-    ("bedroom", "", "", "");
-    ("main-menu-on-options", "menu row 0", "menu row 0", "menu row 0");
-    ("main-menu-on-save", "menu row 1", "menu row 1", "menu row 1");
+    ("bedroom", blank, blank, blank);
+    ( "main-menu-on-options",
+      { blank with menu = Some 0 },
+      { blank with menu = Some 0 },
+      { blank with menu = Some 0 } );
+    ( "main-menu-on-save",
+      { blank with menu = Some 1 },
+      { blank with menu = Some 1 },
+      { blank with menu = Some 1 } );
     ( "options-prompt-finished",
-      "options, on row, dialog finished",
-      "options, dialog finished",
-      "options, dialog finished" );
+      { blank with options = true; on_row = true; dialog = Finished },
+      { blank with options = true; dialog = Finished },
+      { blank with options = true; dialog = Finished } );
     ( "options-prompt-on-yes",
-      "options, on row, yes, dialog printing",
-      "options, yes, dialog printing",
-      "options, yes, dialog printing" );
+      {
+        blank with
+        options = true;
+        on_row = true;
+        yes_no = On_yes;
+        dialog = Printing;
+      },
+      { blank with options = true; yes_no = On_yes; dialog = Printing },
+      { blank with options = true; yes_no = On_yes; dialog = Printing } );
     ( "options-prompt-printing",
-      "options, on row, dialog printing",
-      "options, dialog printing",
-      "options, dialog printing" );
+      { blank with options = true; on_row = true; dialog = Printing },
+      { blank with options = true; dialog = Printing },
+      { blank with options = true; dialog = Printing } );
     ( "options-settings-saved",
-      "options, on row, value set, dialog finished",
-      "options, dialog finished",
-      "options, dialog finished" );
+      {
+        blank with
+        options = true;
+        on_row = true;
+        value_set = true;
+        dialog = Finished;
+      },
+      { blank with options = true; dialog = Finished },
+      { blank with options = true; dialog = Finished } );
     ( "options-show-nicknames-dont-show",
-      "options",
-      "options",
-      "options, on row, value set" );
-    ("options-skip-cutscenes-off", "options", "options, on row", "options");
+      { blank with options = true },
+      { blank with options = true },
+      { blank with options = true; on_row = true; value_set = true } );
+    ( "options-skip-cutscenes-off",
+      { blank with options = true },
+      { blank with options = true; on_row = true },
+      { blank with options = true } );
     ( "options-skip-cutscenes-on",
-      "options",
-      "options, on row, value set",
-      "options" );
+      { blank with options = true },
+      { blank with options = true; on_row = true; value_set = true },
+      { blank with options = true } );
     ( "options-skip-cutscenes-sure-on-yes",
-      "options, on row, value set, yes, dialog printing",
-      "options, yes, dialog printing",
-      "options, yes, dialog printing" );
+      {
+        blank with
+        options = true;
+        on_row = true;
+        value_set = true;
+        yes_no = On_yes;
+        dialog = Printing;
+      },
+      { blank with options = true; yes_no = On_yes; dialog = Printing },
+      { blank with options = true; yes_no = On_yes; dialog = Printing } );
     ( "options-skip-warning-two-lines",
-      "options, on row, value set, dialog finished",
-      "options, dialog finished",
-      "options, dialog finished" );
+      {
+        blank with
+        options = true;
+        on_row = true;
+        value_set = true;
+        dialog = Finished;
+      },
+      { blank with options = true; dialog = Finished },
+      { blank with options = true; dialog = Finished } );
     ( "options-text-speed-fast",
-      "options, on row, value set",
-      "options",
-      "options" );
-    ("options-text-speed-normal", "options, on row", "options", "options");
+      { blank with options = true; on_row = true; value_set = true },
+      { blank with options = true },
+      { blank with options = true } );
+    ( "options-text-speed-normal",
+      { blank with options = true; on_row = true },
+      { blank with options = true },
+      { blank with options = true } );
     ( "options-warning-two-lines",
-      "options, on row, value set, dialog finished",
-      "options, dialog finished",
-      "options, dialog finished" );
+      {
+        blank with
+        options = true;
+        on_row = true;
+        value_set = true;
+        dialog = Finished;
+      },
+      { blank with options = true; dialog = Finished },
+      { blank with options = true; dialog = Finished } );
     ( "save-prompt-on-yes",
-      "menu row 1, yes, dialog printing",
-      "menu row 1, yes, dialog printing",
-      "menu row 1, yes, dialog printing" );
+      { blank with menu = Some 1; yes_no = On_yes; dialog = Printing },
+      { blank with menu = Some 1; yes_no = On_yes; dialog = Printing },
+      { blank with menu = Some 1; yes_no = On_yes; dialog = Printing } );
     ( "saved-message",
-      "menu row 1, dialog finished",
-      "menu row 1, dialog finished",
-      "menu row 1, dialog finished" );
+      { blank with menu = Some 1; dialog = Finished },
+      { blank with menu = Some 1; dialog = Finished },
+      { blank with menu = Some 1; dialog = Finished } );
     ( "saving",
-      "menu row 1, dialog printing",
-      "menu row 1, dialog printing",
-      "menu row 1, dialog printing" );
+      { blank with menu = Some 1; dialog = Printing },
+      { blank with menu = Some 1; dialog = Printing },
+      { blank with menu = Some 1; dialog = Printing } );
   ]
 
-let check row pick =
-  let frames = fixture row in
-  List.iter
-    (fun ((name, _, _, _) as e) ->
-      match List.find_opt (fun (p, _) -> frame_name p = name) frames with
-      | None -> failwith (row ^ ": no frame " ^ name)
-      | Some (_, probes) ->
-          let got = reading probes and want = pick e in
-          if got <> want then
-            failwith
-              (Printf.sprintf "%s %s: read \"%s\", expected \"%s\"" row name got
-                 want))
-    expected;
-  if List.length frames <> List.length expected then
-    failwith (row ^ ": a frame without an expectation")
+let rows = [ "text-speed"; "skip-cutscenes"; "show-nicknames" ]
 
-let check_shifted row =
-  let originals = fixture row in
-  let shifted =
-    Image_probe_fixtures.read_image_probes
-      (Printf.sprintf "fixtures/settings.%s.shifted.probes.jsonl" row)
+let pick row (_, t, s, n) =
+  match row with "text-speed" -> t | "skip-cutscenes" -> s | _ -> n
+
+let frame_cases row =
+  let frames =
+    fixture (Printf.sprintf "fixtures/settings.%s.probes.jsonl" row)
   in
-  List.iter
-    (fun (path, probes) ->
-      let name = frame_name path in
-      match List.find_opt (fun (p, _) -> frame_name p = name) originals with
-      | None -> failwith (row ^ ": no original for " ^ path)
-      | Some (_, original) ->
-          let got = reading probes and want = reading original in
-          if got <> want then
-            failwith
-              (Printf.sprintf "%s %s: read \"%s\", unshifted \"%s\"" row path
-                 got want))
-    shifted;
-  if List.length shifted <> 9 * List.length originals then
-    failwith (row ^ ": not every frame shifted 9 ways")
+  let count =
+    row ^ ": every frame has an expectation" >:: fun _ ->
+    assert_that (List.length frames)
+      (equal_to ~printer:string_of_int (List.length expected))
+  in
+  count
+  :: List.map
+       (fun ((name, _, _, _) as e) ->
+         Printf.sprintf "%s %s" row name >:: fun _ ->
+         match find_frame frames name with
+         | None -> assert_failure ("no frame " ^ name)
+         | Some (_, probes) ->
+             assert_that (reading probes)
+               (equal_to ~printer:show_reading (pick row e)))
+       expected
+
+let shifted_cases row =
+  let originals =
+    fixture (Printf.sprintf "fixtures/settings.%s.probes.jsonl" row)
+  in
+  let shifted =
+    fixture (Printf.sprintf "fixtures/settings.%s.shifted.probes.jsonl" row)
+  in
+  let count =
+    row ^ ": every frame shifted 9 ways" >:: fun _ ->
+    assert_that (List.length shifted)
+      (equal_to ~printer:string_of_int (9 * List.length originals))
+  in
+  count
+  :: List.map
+       (fun (path, probes) ->
+         Printf.sprintf "%s %s" row path >:: fun _ ->
+         match find_frame originals (frame_name path) with
+         | None -> assert_failure ("no original for " ^ path)
+         | Some (_, original) ->
+             assert_that (reading probes)
+               (equal_to ~printer:show_reading (reading original)))
+       shifted
 
 let () =
-  List.iter check_shifted [ "text-speed"; "skip-cutscenes"; "show-nicknames" ];
-  check "text-speed" (fun (_, t, _, _) -> t);
-  check "skip-cutscenes" (fun (_, _, s, _) -> s);
-  check "show-nicknames" (fun (_, _, _, n) -> n);
-  print_endline "OK settings screens"
+  run_test_tt_main
+    ("SV settings screens"
+    >::: List.concat_map frame_cases rows @ List.concat_map shifted_cases rows)

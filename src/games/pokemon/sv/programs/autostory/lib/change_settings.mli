@@ -1,14 +1,14 @@
 (** SV AutoStory's checkpoint 001: save, then set the game's options, as the
-    fork's [checkpoint_01] ([PokemonSV_AutoStory_Segment_01.cpp]):
-    [save_game_tutorial] ([PokemonSV_SaveGame.cpp]: X until the main menu, R, A
-    at the Yes/No, B at the saved message, then B mashed 1600 ms),
-    [enter_menu_from_overworld] ([PokemonSV_MenuNavigation.cpp]: X, the cursor
-    to Options, A) and [change_settings] ([PokemonSV_AutoStoryTools.cpp]: the 17
-    rows top to bottom, A, every prompt answered Yes and every message advanced
-    until the main menu, B mashed 2000 ms). On a new save, Skip Cutscenes On
-    brings a warning ("only after you have finished the main story once") and
-    "Are you sure you want to skip cutscenes?" before "Your settings have been
-    saved." (console A, 2026-11-30).
+    fork's PokemonSV_AutoStory_Segment_01.cpp does. The save follows
+    PokemonSV_SaveGame.cpp's tutorial save: X until the main menu, R, A at the
+    Yes/No, B at the saved message, then B mashed 1600 ms. Options opens as
+    PokemonSV_MenuNavigation.cpp opens a menu entry: X, the cursor to Options,
+    A. The rows are set as PokemonSV_AutoStoryTools.cpp sets them: the 17 rows
+    top to bottom, A, every prompt answered Yes and every message advanced until
+    the main menu, B mashed 2000 ms. On a new save, Skip Cutscenes On brings a
+    warning ("only after you have finished the main story once") and "Are you
+    sure you want to skip cutscenes?" before "Your settings have been saved."
+    (console A, 2026-11-30).
 
     The fork reads each row by OCR on its first attempt and presses blind on
     later ones; GamePilot reads the highlighted row's name and value by dark-ink
@@ -21,7 +21,7 @@ type screen = {
   options : bool;  (** {!Sv_readers.Options_menu.shown}. *)
   on_row : bool;  (** {!Sv_readers.Options_menu.on_row} for the target. *)
   value_set : bool;  (** {!Sv_readers.Options_menu.value_set}. *)
-  yes : bool option;  (** {!Sv_readers.Yes_no.yes_highlighted}. *)
+  yes_no : Sv_readers.Yes_no.t;  (** {!Sv_readers.Yes_no.read}. *)
   dialog : Sv_readers.Dialog_box.t;  (** {!Sv_readers.Dialog_box.read}. *)
 }
 (** What the checkpoint reads on screen. *)
