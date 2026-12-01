@@ -22,9 +22,21 @@ programs need a save that can get there).
 
 ## Mapping onto GamePilot
 
-There is no SwSh code in GamePilot yet. This needs `src/games/swsh` (readers, actions, story plans),
-the Switch backend only (no emulator), and story checkpoints on the engine. SwSh is 3D: the movement
-model is PLZA's (timed legs, turns, arrival checks), not the FRLG grid.
+The AutoStory skeleton lives in `src/games/pokemon/swsh/`. The checkpoint rules use zone
+poses with optional landmarks. The plan decoder takes screen-relative timed legs with an observed
+endpoint. The action takes game steps that confirm free control and classify the screen. The
+program runs those actions through the checkpoint engine, which checks the promised end position.
+
+PLZA and SwSh share timed stick legs, their plan syntax and endpoint names, the scheduler for
+steered legs, and the final-leg polling loop. The loop reads after each hold of up to 250 ms.
+SwSh caps the sum of those holds at the plan's duration and stops on unknown screens, battles,
+or unexpected endpoints. PLZA supplies its own camera recentering, screen reads and end policies.
+
+The skeleton has a scripted checkpoint test. Switch registration and live plans follow once the
+opening and save can be read and verified. The first checkpoint starts at Rose after manual name
+entry, reaches free control, sets fast text, disables autosave, and verifies the first manual
+save. Later checkpoints save at their verified ends so a retry can reload the previous save.
+The movement observations and menu confirmation will come from SwSh readers.
 
 **Decided (user, 2026-11-25).**
 
@@ -45,11 +57,13 @@ model is PLZA's (timed legs, turns, arrival checks), not the FRLG grid.
 ## Steps
 
 1. PLZA 01.01 passes on console B (its own page).
-2. Gate A, 00.00-00.03: Rose introduction, bag, Hop's house, the walk to the station before Leon.
-   Readers as the guessed plans need them: dialog, choice arrow, menu, fades, the control cue.
+2. Gate A (00.00–00.03) starts with Rose's introduction and the first manual save. Continue
+   with the bag, Hop's house, and the walk to the station before Leon. Add dialog, choice,
+   menu, fade and control readers as each checkpoint needs them.
 3. Gate B: starter, the Weald, Route 2, the Dynamax Band, the train to the Wild Area; the battle port.
-4. Wild Area feasibility (camera, clock lighting), Box Link, Slowpoke catch, attendant menu check;
-   save and stop.
+4. Get the Box Link from Sonia at the Meetup Spot, return to Wedgehurst and catch the Galarian
+   Slowpoke. Confirm that the attendant offers Crown Tundra Station, cancel the menu, then save
+   and stop.
 
 ## Open questions
 

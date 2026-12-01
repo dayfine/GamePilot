@@ -71,14 +71,16 @@ let empty_slot_probes ~picture =
   List.concat_map
     (fun (name, e) ->
       List.concat_map
-        (fun (part, box) -> Box_color.probe ~picture ~id:(id name part) box)
+        (fun (part, box) ->
+          Switch.Box_color.probe ~picture ~id:(id name part) box)
         (parts e))
     edges
 
 let brightness m edge part =
   Option.map
-    (fun (s : Box_color.stats) -> Switch.Solid_color.sum s.mean /. channels)
-    (Box_color.read m (id edge part))
+    (fun (s : Switch.Box_color.stats) ->
+      Switch.Solid_color.sum s.mean /. channels)
+    (Switch.Box_color.read m (id edge part))
 
 type margin = { inside : float; outside : float }
 

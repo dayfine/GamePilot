@@ -55,16 +55,11 @@ let play_checked steps what input =
 let recenter_before_steered_leg steps index leg =
   if index > 0 && leg.angle_deg <> 0.0 then recenter steps
 
-let rec steer_legs steps ~walk_only ?(index = 0) = function
-  | [] -> Ok ()
-  | leg :: rest ->
-      recenter_before_steered_leg steps index leg;
-      let* () =
-        if leg.walk_ms > 0 then
-          run steps ~walk_only ~degrees:leg.angle_deg leg.walk_ms
-        else Ok ()
-      in
-      steer_legs steps ~walk_only ~index:(index + 1) rest
+let steer_game_steps steps ~walk_only : Stick_walk.Timed_legs.game_steps =
+  {
+    before_leg = recenter_before_steered_leg steps;
+    hold_direction = run steps ~walk_only;
+  }
 
 (* "leg 2/5 turn 90 walk 1200 ms", as the C++ logs it. *)
 let leg_label index count leg =
@@ -92,7 +87,8 @@ let rec face_then_walk_each steps ~walk_only count index = function
 
 let play_legs steps ~walk_only move =
   match move.style with
-  | Steer -> steer_legs steps ~walk_only move.legs
+  | Steer ->
+      Stick_walk.Timed_legs.play (steer_game_steps steps ~walk_only) move.legs
   | Face_then_walk ->
       (* The read the first input is checked against. *)
       ignore (steps.read_screen ());
@@ -105,9 +101,9 @@ let play_legs_but_last_walk steps ~walk_only move =
   match (move.legs, move.style) with
   | [], _ -> Ok ()
   | legs, Steer ->
-      let head = all_but_last legs in
-      let* () = steer_legs steps ~walk_only head in
-      Ok (recenter_before_steered_leg steps (List.length head) (last legs))
+      Stick_walk.Timed_legs.play_before_last
+        (steer_game_steps steps ~walk_only)
+        legs
   | legs, Face_then_walk ->
       let head = all_but_last legs @ [ { (last legs) with walk_ms = 0 } ] in
       play_legs steps ~walk_only { move with legs = head }

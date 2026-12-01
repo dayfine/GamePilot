@@ -5,4 +5,5 @@
   gamepilot.wire
   gamepilot.switch
   gamepilot.engine_run
+  gamepilot.stick_walk
   gamepilot.plza_rules))
