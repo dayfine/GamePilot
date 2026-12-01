@@ -78,8 +78,8 @@ type world = {
       (** Where the holes land: no warp there ({!Warp_steps}). *)
   avoid_holes : bool;
       (** Whether a walk keeps off the holes, so it never drops a floor by
-          accident: [true] unless a plan's route opts in
-          ({!with_holes_avoided}). *)
+          accident: [true] unless a plan's route opts in ({!with_avoid_holes}).
+      *)
 }
 
 val world :
@@ -92,7 +92,7 @@ val world :
     rock stairs unless given, no tree cut, no trainer walked up, holes avoided.
 *)
 
-val with_holes_avoided : world -> bool -> world
+val with_avoid_holes : world -> avoid_holes:bool -> world
 (** The world for a plan's route, by its [avoid_holes]: [false] for a walk that
     may drop through a hole. *)
 

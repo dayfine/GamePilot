@@ -1,9 +1,20 @@
 module Pose = Engine_rules.Zone_pose
+module Walk_args = Walk_args
 
 module Action = struct
-  type t = Opening_movie
+  type t =
+    | Opening_movie
+    | Walk of Walk_args.t
+    | Mash_until_overworld of { b_after_a : bool }
+    | Open_menu
 
-  let to_string Opening_movie = "opening_movie"
+  let to_string = function
+    | Opening_movie -> "opening_movie"
+    | Walk walk -> Walk_args.to_string walk
+    | Mash_until_overworld { b_after_a = false } -> "mash_until_overworld"
+    | Mash_until_overworld { b_after_a = true } ->
+        "mash_until_overworld b_after_a"
+    | Open_menu -> "open_menu"
 end
 
 module Postconditions = struct

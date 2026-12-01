@@ -1,0 +1,13 @@
+(test
+ (name test_sv_plan_format)
+ (deps ../../../programs/autostory/plans/01.06-catch-tutorial.plan.json)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.engine_rules
+  gamepilot.sv_rules
+  gamepilot.sv_plan_format
+  gamepilot.sv_engine))

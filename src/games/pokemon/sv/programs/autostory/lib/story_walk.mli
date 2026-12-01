@@ -18,8 +18,9 @@ type game_steps = {
 }
 (** What the walks read and do in the game. *)
 
-(** How the walk moves, as the fork's walks choose. *)
-type mode =
+(** How the walk moves, as the fork's walks choose ({!Sv_rules.Walk_args.mode}).
+*)
+type mode = Sv_rules.Walk_args.mode =
   | Directional  (** The stick only. *)
   | Directional_spam_a  (** The stick held while A is mashed. *)
 

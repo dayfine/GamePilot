@@ -63,7 +63,7 @@ let walk_legs ~watch_trainers ~world_of t (at : Pokemon_engine.Pose.observed)
 
 let walk_from ?(watch_trainers = false) ?(avoid_holes = true) t
     (at : Pokemon_engine.Pose.observed) target =
-  let world_of w = Frlg_steps.with_holes_avoided w avoid_holes in
+  let world_of w = Frlg_steps.with_avoid_holes w ~avoid_holes in
   match route_from (world_of t.world) at target with
   | Error e -> Error (Failure.cause ~repeats:true "no_route" e)
   | Ok route ->
