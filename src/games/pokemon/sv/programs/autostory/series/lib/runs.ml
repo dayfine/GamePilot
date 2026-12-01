@@ -7,7 +7,7 @@ module Live_new_game = Sv_autostory.Live_new_game
 module Live_settings = Sv_autostory.Live_change_settings
 module Live_map_tutorial = Sv_autostory.Live_map_tutorial
 module Live_pick_starter = Sv_autostory.Live_pick_starter
-module Live_nemona_battle = Sv_autostory.Live_nemona_battle
+module Live_walk_and_talk = Sv_autostory.Live_walk_and_talk
 
 let ( let* ) = Result.bind
 
@@ -73,8 +73,8 @@ let run_checkpoint inputs checkpoint ~log ~backend report =
       ~pick_starter:(fun () ->
         Live_pick_starter.run ~picture:backend.viewport ~log inputs.overworld
           inputs.starter)
-      ~nemona_battle:(fun () ->
-        Live_nemona_battle.run ~picture:backend.viewport ~log inputs.overworld)
+      ~walk_and_talk:
+        (Live_walk_and_talk.run ~picture:backend.viewport ~log inputs.overworld)
       checkpoint
   in
   match Sv_engine.Plan_watch.run ~mode:"testing" report run with

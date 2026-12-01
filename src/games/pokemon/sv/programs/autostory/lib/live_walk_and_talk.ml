@@ -1,6 +1,6 @@
 open Sv_readers
 
-let screen_of m : Nemona_battle.screen =
+let screen_of m : Walk_and_talk.screen =
   {
     menu_open = Main_menu.cursor m <> None || Menu_highlight.shown m;
     yes_no = Yes_no.read m;
@@ -11,7 +11,7 @@ let screen_of m : Nemona_battle.screen =
   }
 
 let read_screen () =
-  Option.fold ~none:Nemona_battle.nothing ~some:screen_of
+  Option.fold ~none:Walk_and_talk.nothing ~some:screen_of
     (Switch.Fresh_frame.read ())
 
 let probes ~picture (t : Live_overworld.templates) =
@@ -23,8 +23,8 @@ let probes ~picture (t : Live_overworld.templates) =
   @ Radar_north.probes ~picture ~template:(Effects.upload_template t.north)
   @ Menu_highlight.probes ~picture
 
-let run ~picture ~log t =
-  let steps : Nemona_battle.game_steps =
+let run ~picture ~log t route =
+  let steps : Walk_and_talk.game_steps =
     {
       read_screen;
       submit = (fun cs -> ignore (Effects.submit cs : Wire.batch_done));
@@ -32,4 +32,5 @@ let run ~picture ~log t =
       log;
     }
   in
-  Effects.with_probes (probes ~picture t) (fun () -> Nemona_battle.run steps)
+  Effects.with_probes (probes ~picture t) (fun () ->
+      Walk_and_talk.run steps route)
