@@ -127,6 +127,15 @@ let probes =
 
 let holds m id test = Solid_color.holds m id test
 let is_white m id = holds m id (fun s -> Solid_color.is_white s)
+
+(* A popup's white (the Pokémon's menu, YES/NO) over the box: pure white
+   (sum 765) where the light lavender of the pink-stars wallpaper, which
+   [is_white] also takes, sums 605 (console B, 2026-11-30): halfway. *)
+let popup_min_sum = 685.
+
+let is_popup_white m id =
+  holds m id (fun s -> Solid_color.is_white ~min_sum:popup_min_sum s)
+
 let share m id = Option.value (Color_count.share m id) ~default:0.
 
 (* The one row whose arrow box holds an arrow; none if none or several do. *)
@@ -185,7 +194,7 @@ type white_box = { min_sum : float; max_stddev_sum : float }
 let message : white_box = { min_sum = 500.; max_stddev_sum = 40. }
 
 let box_screen m =
-  if is_white m "pc.mon_menu" then
+  if is_popup_white m "pc.mon_menu" then
     {
       screen = Mon_menu;
       cursor =
@@ -193,7 +202,7 @@ let box_screen m =
         | Some row -> Some row
         | None -> arrow_row m withdraw_rows);
     }
-  else if is_white m "pc.yes_no" then
+  else if is_popup_white m "pc.yes_no" then
     { screen = Yes_no; cursor = arrow_row m yes_no_rows_boxes }
   else if holds m "pc.chooser" (solid chooser_yellow) then
     { screen = Box_chooser; cursor = None }

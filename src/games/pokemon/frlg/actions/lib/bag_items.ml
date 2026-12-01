@@ -21,8 +21,17 @@ let normalize name =
   plain_e (String.lowercase_ascii name)
   |> String.map (fun c -> if c = ' ' then '-' else c)
 
+(* Letters and digits only: the game runs some names together where the slug
+   splits them ("THUNDERSTONE", thunder-stone; "TINYMUSHROOM"), and drops or
+   keeps an apostrophe or a dot ("KING'S ROCK", kings-rock). *)
+let is_key_char c = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')
+
+let match_key text =
+  String.of_seq (Seq.filter is_key_char (String.to_seq (normalize text)))
+
 let display_name names slug =
-  List.find_opt (fun name -> normalize name = slug) names
+  let key = match_key slug in
+  List.find_opt (fun name -> match_key name = key) names
 
 let is_key_item slug =
   let key_items =

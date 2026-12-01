@@ -1,5 +1,6 @@
 let pokedex_seen = "pokedex_seen"
 let pokedex_not_seen = "pokedex_not_seen"
+let pokedex_caught = "pokedex_caught"
 let party_slot_holds_mail = "party_slot_holds_mail"
 let party_has_species = "party_has_species"
 let bag_has_item = "bag_has_item"
@@ -30,7 +31,8 @@ let check_on_map ~fly_maps conditions =
       in
       Result.bind (fly_maps ()) check
 
-type pokedex = { species : string; seen : bool }
+type pokedex_want = Seen | Not_seen | Caught
+type pokedex = { species : string; want : pokedex_want }
 
 type parsed =
   | Pokedex of pokedex
@@ -49,14 +51,17 @@ let split_prefix condition =
       in
       Some (kind, arg)
 
-(* The species a Pokédex condition names, and whether it holds when the
-   species is seen. *)
+(* The species a Pokédex condition names, and the entry it holds for. *)
 let pokedex_condition condition =
+  let want k =
+    if k = pokedex_seen then Some Seen
+    else if k = pokedex_not_seen then Some Not_seen
+    else if k = pokedex_caught then Some Caught
+    else None
+  in
   match split_prefix condition with
-  | Some (k, species) when k = pokedex_seen -> Some { species; seen = true }
-  | Some (k, species) when k = pokedex_not_seen ->
-      Some { species; seen = false }
-  | _ -> None
+  | Some (k, species) -> Option.map (fun want -> { species; want }) (want k)
+  | None -> None
 
 let parse_slot arg =
   match int_of_string_opt arg with
@@ -74,10 +79,8 @@ let parse_bag_arg arg =
 
 let parse_condition condition =
   match split_prefix condition with
-  | Some (k, species) when k = pokedex_seen ->
-      Some (Pokedex { species; seen = true })
-  | Some (k, species) when k = pokedex_not_seen ->
-      Some (Pokedex { species; seen = false })
+  | Some _ when pokedex_condition condition <> None ->
+      Option.map (fun p -> Pokedex p) (pokedex_condition condition)
   | Some (k, arg) when k = party_slot_holds_mail ->
       Option.map (fun s -> Party_mail s) (parse_slot arg)
   | Some (k, slug) when k = party_has_species && slug <> "" ->
@@ -94,8 +97,7 @@ let reads_pokedex condition = pokedex_condition condition <> None
 
 let reads_species condition =
   match split_prefix condition with
-  | Some (k, _) ->
-      k = pokedex_seen || k = pokedex_not_seen || k = party_has_species
+  | Some (k, _) -> reads_pokedex condition || k = party_has_species
   | None -> false
 
 let unknown_pokedex condition slug =
@@ -140,7 +142,7 @@ let check_syntax condition =
 
 let check_species species condition =
   match split_prefix condition with
-  | Some (k, slug) when k = pokedex_seen || k = pokedex_not_seen ->
+  | Some (_, slug) when reads_pokedex condition ->
       if Pokedex_entry.number_of species slug = None then
         unknown_pokedex condition slug
       else Ok ()
@@ -161,9 +163,13 @@ let not_read cause =
 
 let unread = ("not read, so not skipped", false)
 
-let answer ~seen = function
-  | Ok (Pokedex_entry.(Seen | Caught) as e) -> (Pokedex_entry.entry_name e, seen)
-  | Ok Not_seen -> ("not seen", not seen)
+let holds_for want (e : Pokedex_entry.entry) =
+  match (want, e) with
+  | Seen, (Seen | Caught) | Not_seen, Not_seen | Caught, Caught -> true
+  | _ -> false
+
+let answer ~want = function
+  | Ok e -> (Pokedex_entry.entry_name e, holds_for want e)
   | Error cause -> not_read cause
 
 let mail_answer ~slot = function
@@ -232,7 +238,7 @@ type readers = {
 }
 
 let evaluate readers = function
-  | Pokedex p -> answer ~seen:p.seen (readers.entry p.species)
+  | Pokedex p -> answer ~want:p.want (readers.entry p.species)
   | Party_mail slot -> mail_answer ~slot (readers.marks ())
   | Party_species species -> species_answer ~species (readers.party ())
   | Bag_item { slug; min_qty } -> bag_answer ~min_qty (readers.bag slug)

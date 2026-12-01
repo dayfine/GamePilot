@@ -470,7 +470,8 @@ postconditions:
 none
 no repeat
 == dex_evolutions/plans/01-evolution-stones.plan.json
-frlg 01-evolution-stones from CeladonCity (11, 15) south: 4 route, 5 game_action
+frlg 01-evolution-stones from anywhere outdoors: 6 game_action, 4 route
+fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 to_4f_clerk: [run] route to CeladonCity_DepartmentStore_1F (6, 2) north
 to_4f_clerk.lift: [lift_floor] game_action {"from":"1F","to":"4F"} => CeladonCity_DepartmentStore_4F (6, 2) south
 to_4f_clerk.walk: [run] route to CeladonCity_DepartmentStore_4F (3, 11) south
@@ -487,7 +488,8 @@ item leaf-stone at least 1
 item water-stone at least 1
 no repeat
 == dex_evolutions/plans/02-catcher-parasect.plan.json
-frlg 02-catcher-parasect from CeladonCity (48, 12) south: 2 route, 3 game_action
+frlg 02-catcher-parasect from anywhere outdoors: 4 game_action, 2 route
+fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
 lead_with_spore_parasect: [party_swap] game_action {"slot_a":1,"slot_b":6}
 store_old_parasect: [pc_deposit] game_action {"species":["parasect"]}
@@ -500,21 +502,22 @@ parasect knows spore, stun-spore
 parasect at least Lv 50
 no repeat
 == dex_evolutions/plans/03-evolve-exclusives.plan.json
-frlg 03-evolve-exclusives from CeladonCity (48, 12) south: 2 route, 13 game_action
+frlg 03-evolve-exclusives from anywhere outdoors: 14 game_action, 2 route
+fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
-withdraw_ekans: [pc_withdraw] game_action {"species":"ekans"}
-ekans_to_arbok: [candy_level] game_action {"species":"ekans","target_level":22,"evolve":true,"expect_species":"arbok"}
-store_arbok: [pc_deposit] game_action {"species":["arbok"]}
-withdraw_oddish_1: [pc_withdraw] game_action {"species":"oddish"}
-oddish_1_to_gloom: [candy_level] game_action {"target_slot":6,"target_level":23,"evolve":true,"expect_species":"gloom"}
-gloom_to_vileplume: [use_evolution_stone] game_action {"item":"leaf-stone","species":"gloom","expect_species":"vileplume"}
-store_vileplume: [pc_deposit] game_action {"species":["vileplume"]}
-withdraw_oddish_2: [pc_withdraw] game_action {"species":"oddish"}
-oddish_2_to_gloom: [candy_level] game_action {"target_slot":6,"target_level":23,"evolve":true,"expect_species":"gloom"}
-store_gloom: [pc_deposit] game_action {"species":["gloom"]}
-withdraw_growlithe: [pc_withdraw] game_action {"species":"growlithe"}
-growlithe_to_arcanine: [use_evolution_stone] game_action {"item":"fire-stone","species":"growlithe","expect_species":"arcanine"}
-store_arcanine: [pc_deposit] game_action {"species":["arcanine"]}
+withdraw_ekans: [pc_withdraw] game_action {"species":"ekans"} skip_if pokedex_caught:arbok
+ekans_to_arbok: [candy_level] game_action {"species":"ekans","target_level":22,"evolve":true,"expect_species":"arbok"} skip_if pokedex_caught:arbok
+store_arbok: [pc_deposit] game_action {"species":["arbok"]} skip_if pokedex_caught:arbok
+withdraw_oddish_1: [pc_withdraw] game_action {"species":"oddish"} skip_if pokedex_caught:vileplume
+oddish_1_to_gloom: [candy_level] game_action {"target_slot":6,"target_level":23,"evolve":true,"expect_species":"gloom"} skip_if pokedex_caught:vileplume
+gloom_to_vileplume: [use_evolution_stone] game_action {"item":"leaf-stone","species":"gloom","expect_species":"vileplume"} skip_if pokedex_caught:vileplume
+store_vileplume: [pc_deposit] game_action {"species":["vileplume"]} skip_if pokedex_caught:vileplume
+withdraw_oddish_2: [pc_withdraw] game_action {"species":"oddish"} skip_if pokedex_caught:vileplume
+oddish_2_to_gloom: [candy_level] game_action {"target_slot":6,"target_level":23,"evolve":true,"expect_species":"gloom"} skip_if pokedex_caught:vileplume
+store_gloom: [pc_deposit] game_action {"species":["gloom"]} skip_if pokedex_caught:vileplume
+withdraw_growlithe: [pc_withdraw] game_action {"species":"growlithe"} skip_if pokedex_caught:arcanine
+growlithe_to_arcanine: [use_evolution_stone] game_action {"item":"fire-stone","species":"growlithe","expect_species":"arcanine"} skip_if pokedex_caught:arcanine
+store_arcanine: [pc_deposit] game_action {"species":["arcanine"]} skip_if pokedex_caught:arcanine
 out_of_center: [run] route to CeladonCity (48, 12) south
 retries 0
 postconditions:
@@ -522,7 +525,8 @@ item leaf-stone used 1
 item fire-stone used 1
 no repeat
 == dex_evolutions/plans/04-pc-rare-candies.plan.json
-frlg 04-pc-rare-candies from CeladonCity (48, 12) south: 2 route, 2 game_action
+frlg 04-pc-rare-candies from anywhere outdoors: 3 game_action, 2 route
+fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
 stored_candies: [check_item_storage] game_action {"item":"rare-candy"} skip_if bag_has_item:rare-candy:60
 withdraw_candies: [withdraw_from_item_storage] game_action {"item":"rare-candy","count":60} skip_if bag_has_item:rare-candy:60
@@ -532,11 +536,107 @@ postconditions:
 item rare-candy at least 60
 no repeat
 == dex_evolutions/plans/05-moon-stone-wigglytuff.plan.json
-frlg 05-moon-stone-wigglytuff from CeladonCity (48, 12) south: 2 route, 3 game_action
-to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north skip_if pokedex_seen:wigglytuff
-withdraw_jigglypuff: [pc_withdraw] game_action {"species":"jigglypuff"} skip_if pokedex_seen:wigglytuff
-jigglypuff_to_wigglytuff: [use_evolution_stone] game_action {"item":"moon-stone","species":"jigglypuff","expect_species":"wigglytuff"} skip_if pokedex_seen:wigglytuff
-store_wigglytuff: [pc_deposit] game_action {"species":["wigglytuff"]} skip_if pokedex_seen:wigglytuff
+frlg 05-moon-stone-wigglytuff from anywhere outdoors: 4 game_action, 2 route
+fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
+to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north skip_if pokedex_caught:wigglytuff
+withdraw_jigglypuff: [pc_withdraw] game_action {"species":"jigglypuff"} skip_if pokedex_caught:wigglytuff
+jigglypuff_to_wigglytuff: [use_evolution_stone] game_action {"item":"moon-stone","species":"jigglypuff","expect_species":"wigglytuff"} skip_if pokedex_caught:wigglytuff
+store_wigglytuff: [pc_deposit] game_action {"species":["wigglytuff"]} skip_if pokedex_caught:wigglytuff
+out_of_center: [run] route to CeladonCity (48, 12) south
+retries 0
+postconditions:
+item moon-stone used 1
+no repeat
+== dex_evolutions/plans/06-candy-seadra.plan.json
+frlg 06-candy-seadra from anywhere outdoors: 5 game_action, 2 route
+fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
+to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north skip_if pokedex_caught:seadra
+candies_to_bag: [withdraw_from_item_storage] game_action {"item":"rare-candy","count":16} skip_if bag_has_item:rare-candy:16,pokedex_caught:seadra
+withdraw_horsea: [pc_withdraw] game_action {"species":"horsea"} skip_if pokedex_caught:seadra
+horsea_to_seadra: [candy_level] game_action {"target_slot":6,"target_level":32,"evolve":true,"expect_species":"seadra"} skip_if pokedex_caught:seadra
+store_seadra: [pc_deposit] game_action {"species":["seadra"]} skip_if pokedex_caught:seadra
+out_of_center: [run] route to CeladonCity (48, 12) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_evolutions/plans/07-water-stone-cloyster.plan.json
+frlg 07-water-stone-cloyster from anywhere outdoors: 4 game_action, 2 route
+fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
+to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north skip_if pokedex_caught:cloyster
+withdraw_shellder: [pc_withdraw] game_action {"species":"shellder","holding":"anything"} skip_if pokedex_caught:cloyster
+shellder_to_cloyster: [use_evolution_stone] game_action {"item":"water-stone","species":"shellder","expect_species":"cloyster"} skip_if pokedex_caught:cloyster
+store_cloyster: [pc_deposit] game_action {"species":["cloyster"]} skip_if pokedex_caught:cloyster
+out_of_center: [run] route to CeladonCity (48, 12) south
+retries 0
+postconditions:
+item water-stone used 1
+no repeat
+== dex_evolutions/plans/08-candy-dragonair.plan.json
+frlg 08-candy-dragonair from anywhere outdoors: 5 game_action, 2 route
+fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
+to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north skip_if pokedex_caught:dragonair
+candies_to_bag: [withdraw_from_item_storage] game_action {"item":"rare-candy","count":12} skip_if bag_has_item:rare-candy:12,pokedex_caught:dragonair
+withdraw_dratini: [pc_withdraw] game_action {"species":"dratini"} skip_if pokedex_caught:dragonair
+dratini_to_dragonair: [candy_level] game_action {"target_slot":6,"target_level":30,"evolve":true,"expect_species":"dragonair"} skip_if pokedex_caught:dragonair
+store_dragonair: [pc_deposit] game_action {"species":["dragonair"]} skip_if pokedex_caught:dragonair
+out_of_center: [run] route to CeladonCity (48, 12) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_evolutions/plans/09-candy-dragonite.plan.json
+frlg 09-candy-dragonite from anywhere outdoors: 6 game_action, 2 route
+fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
+to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north skip_if pokedex_caught:dragonite
+candies_to_bag: [withdraw_from_item_storage] game_action {"item":"rare-candy","count":37} skip_if bag_has_item:rare-candy:37,pokedex_caught:dragonite
+withdraw_dratini: [pc_withdraw] game_action {"species":"dratini"} skip_if pokedex_caught:dragonite
+dratini_to_dragonair: [candy_level] game_action {"target_slot":6,"target_level":30,"evolve":true,"expect_species":"dragonair"} skip_if pokedex_caught:dragonite
+dragonair_to_dragonite: [candy_level] game_action {"target_slot":6,"target_level":55,"evolve":true,"expect_species":"dragonite"} skip_if pokedex_caught:dragonite
+store_dragonite: [pc_deposit] game_action {"species":["dragonite"]} skip_if pokedex_caught:dragonite
+out_of_center: [run] route to CeladonCity (48, 12) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_evolutions/plans/10-candy-persian.plan.json
+frlg 10-candy-persian from anywhere outdoors: 5 game_action, 2 route
+fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
+to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north skip_if pokedex_caught:persian
+candies_to_bag: [withdraw_from_item_storage] game_action {"item":"rare-candy","count":11} skip_if bag_has_item:rare-candy:11,pokedex_caught:persian
+withdraw_meowth: [pc_withdraw] game_action {"species":"meowth"} skip_if pokedex_caught:persian
+meowth_to_persian: [candy_level] game_action {"target_slot":6,"target_level":28,"evolve":true,"expect_species":"persian"} skip_if pokedex_caught:persian
+store_persian: [pc_deposit] game_action {"species":["persian"]} skip_if pokedex_caught:persian
+out_of_center: [run] route to CeladonCity (48, 12) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_evolutions/plans/11-thunder-stone-raichu.plan.json
+frlg 11-thunder-stone-raichu from anywhere outdoors: 7 game_action, 5 route
+fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
+to_4f_clerk: [run] route to CeladonCity_DepartmentStore_1F (6, 2) north skip_if pokedex_caught:raichu,bag_has_item:thunder-stone:1
+to_4f_clerk.lift: [lift_floor] game_action {"from":"1F","to":"4F"} => CeladonCity_DepartmentStore_4F (6, 2) south skip_if pokedex_caught:raichu,bag_has_item:thunder-stone:1
+to_4f_clerk.walk: [run] route to CeladonCity_DepartmentStore_4F (3, 11) south skip_if pokedex_caught:raichu,bag_has_item:thunder-stone:1
+buy_thunder_stone: [mart] game_action {"map":"CeladonCity_DepartmentStore_4F","items":[{"item":"thunder-stone","quantity":1}]} skip_if pokedex_caught:raichu,bag_has_item:thunder-stone:1
+to_pc: [run] route to CeladonCity_DepartmentStore_4F (6, 2) north skip_if pokedex_caught:raichu
+to_pc.lift: [lift_floor] game_action {"from":"4F","to":"1F"} => CeladonCity_DepartmentStore_1F (6, 2) south skip_if pokedex_caught:raichu
+to_pc.walk: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north skip_if pokedex_caught:raichu
+withdraw_pikachu: [pc_withdraw] game_action {"species":"pikachu"} skip_if pokedex_caught:raichu
+pikachu_to_raichu: [use_evolution_stone] game_action {"item":"thunder-stone","species":"pikachu","expect_species":"raichu"} skip_if pokedex_caught:raichu
+store_raichu: [pc_deposit] game_action {"species":["raichu"]} skip_if pokedex_caught:raichu
+out_of_center: [run] route to CeladonCity (48, 12) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_evolutions/plans/12-moon-stone-clefable.plan.json
+frlg 12-moon-stone-clefable from anywhere outdoors: 4 game_action, 2 route
+fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
+to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north skip_if pokedex_caught:clefable
+withdraw_clefairy: [pc_withdraw] game_action {"species":"clefairy"} skip_if pokedex_caught:clefable
+clefairy_to_clefable: [use_evolution_stone] game_action {"item":"moon-stone","species":"clefairy","expect_species":"clefable"} skip_if pokedex_caught:clefable
+store_clefable: [pc_deposit] game_action {"species":["clefable"]} skip_if pokedex_caught:clefable
 out_of_center: [run] route to CeladonCity (48, 12) south
 retries 0
 postconditions:
