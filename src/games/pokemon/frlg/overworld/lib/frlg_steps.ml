@@ -35,7 +35,7 @@ let world ?(hidden = fun _ -> false) ?(edge_stalls = true)
     avoid_holes = true;
   }
 
-let with_holes_avoided w avoid_holes = { w with avoid_holes }
+let with_avoid_holes w ~avoid_holes = { w with avoid_holes }
 let with_walked_up w places = { w with walked_up = places @ w.walked_up }
 
 let walked_up_to w (place : Connected_maps.place) =

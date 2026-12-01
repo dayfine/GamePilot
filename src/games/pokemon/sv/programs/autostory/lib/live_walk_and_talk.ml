@@ -3,7 +3,6 @@ open Sv_readers
 let screen_of m : Walk_and_talk.screen =
   {
     menu_open = Main_menu.cursor m <> None || Menu_highlight.shown m;
-    yes_no = Yes_no.read m;
     dialog = Dialog_box.read m;
     overworld = Overworld.shown m;
     map = Map_screen.read m <> Not_shown;
@@ -23,7 +22,9 @@ let probes ~picture (t : Live_overworld.templates) =
   @ Radar_north.probes ~picture ~template:(Effects.upload_template t.north)
   @ Menu_highlight.probes ~picture
 
-let run ~picture ~log t route =
+let holding_probes ~picture t f = Effects.with_probes (probes ~picture t) f
+
+let run ~picture ~log t play =
   let steps : Walk_and_talk.game_steps =
     {
       read_screen;
@@ -32,5 +33,4 @@ let run ~picture ~log t route =
       log;
     }
   in
-  Effects.with_probes (probes ~picture t) (fun () ->
-      Walk_and_talk.run steps route)
+  holding_probes ~picture t (fun () -> play steps)

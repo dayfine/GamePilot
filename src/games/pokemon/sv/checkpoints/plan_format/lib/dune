@@ -1,4 +1,7 @@
 (library
  (name sv_plan_format)
  (public_name gamepilot.sv_plan_format)
- (libraries gamepilot.engine_plan_format gamepilot.sv_rules))
+ (libraries
+  gamepilot.json_field
+  gamepilot.engine_plan_format
+  gamepilot.sv_rules))
