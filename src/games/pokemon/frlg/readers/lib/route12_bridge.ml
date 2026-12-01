@@ -29,19 +29,23 @@ let min_share = 0.8
 let mostly p m =
   Option.fold ~none:false ~some:(fun n -> n >= min_share) (share p m)
 
+type verdict = Clear | Unconfirmed | Unread
+
 (* The diagonal planks directly beneath the player show through once Snorlax
    leaves. The grass and water pin the bridge in the shot and rule out other
    screens, including a Start menu over the water. The scene's last dialog
    can still show with the planks exposed. *)
-let clear m =
-  measured m
-  && List.for_all (fun p -> mostly p m) surroundings
-  && not (Dialog.dialog_up m)
+let classify m =
+  if not (measured m) then Unread
+  else if
+    List.for_all (fun p -> mostly p m) surroundings && not (Dialog.dialog_up m)
+  then Clear
+  else Unconfirmed
 
 let read_timeout_ms = 500
 
 let read () =
   Effects.with_probes probes (fun () ->
       match Effects.await ~timeout_ms:read_timeout_ms measured with
-      | Holds m -> Some (clear m)
-      | Timeout -> None)
+      | Holds m -> classify m
+      | Timeout -> Unread)

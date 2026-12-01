@@ -232,9 +232,9 @@ let read_coins ~log () =
 
 let read_bridge () =
   match Frlg_readers.Route12_bridge.read () with
-  | Some true -> ("bridge clear", true)
-  | Some false -> ("bridge not confirmed clear", false)
-  | None -> unread
+  | Clear -> ("bridge clear", true)
+  | Unconfirmed -> ("bridge not confirmed clear", false)
+  | Unread -> unread
 
 type readers = {
   entry : string -> (Pokedex_entry.entry, Pokemon_engine.Failure.cause) result;

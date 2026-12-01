@@ -4,10 +4,15 @@
 val probes : Wire.probe_spec list
 (** Color counts on the bridge and its surroundings, and the dialog probes. *)
 
-val clear : Effects.measurements -> bool
-(** The planks on Snorlax's tile are exposed and the overworld has no dialog.
-    Use with the player stopped on (14, 69), facing south. *)
+(** Whether the captured frame confirms the bridge is clear. *)
+type verdict =
+  | Clear
+      (** The planks on Snorlax's tile are exposed and there is no dialog. *)
+  | Unconfirmed  (** The probes reported without showing a clear bridge. *)
+  | Unread  (** Some of the required probes did not report. *)
 
-val read : unit -> bool option
-(** Reads {!clear} from one measured frame. [None] when the probes did not
-    report in time. *)
+val classify : Effects.measurements -> verdict
+(** Classifies a frame with the player stopped on (14, 69), facing south. *)
+
+val read : unit -> verdict
+(** Subscribes to the probes and classifies the first measured frame. *)
