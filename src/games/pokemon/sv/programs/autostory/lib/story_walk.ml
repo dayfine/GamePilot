@@ -17,7 +17,7 @@ let ms_per_s = 1000
 let seconds ms = ms / ms_per_s
 
 (* The stick held up through taps of A, 80 ms pressed and 80 ms released, for
-   500 ms. *)
+   three taps (480 ms). *)
 let spam_a_step (s : Wire.stick) =
   let tap buttons =
     Wire.press ~left_stick:s ~hold_ms:a_tap_ms ~cooldown_ms:0 buttons

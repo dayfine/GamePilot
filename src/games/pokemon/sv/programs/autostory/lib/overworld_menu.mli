@@ -2,7 +2,7 @@
     to the overworld, X to open the main menu, the fork's swap of the starter's
     moves 1 and 3 through it (PokemonSV_AutoStoryTools.cpp's blind presses in
     the starter's summary), and the minimap unlocked from the map (the fork's
-    change_direction, PokemonSV_DirectionDetector.cpp). *)
+    camera turn, PokemonSV_DirectionDetector.cpp). *)
 
 type screen = {
   overworld : bool;  (** {!Sv_readers.Overworld.shown}. *)

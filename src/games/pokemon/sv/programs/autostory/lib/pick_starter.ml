@@ -34,6 +34,7 @@ type game_steps = {
 type starter = Sv_actions.Starter_choice.t = Sprigatito | Fuecoco | Quaxly
 
 let ( let* ) = Result.bind
+let ms_per_s = 1000
 
 let failed kind message =
   Failure.cause kind
@@ -147,15 +148,17 @@ let prompt s = s.dialog <> No_dialog && s.yes_no <> Not_shown
 
 (* The dialog cleared, A at each advance arrow, until [stop] reads; 20 s with
    neither: [dialog_failed]. *)
+let dialog_failed what =
+  failed "dialog_failed"
+    (Printf.sprintf "no dialog arrow or %s within %d s." what
+       (pick.dialog_limit_ms / ms_per_s))
+
 let rec clear_until steps ~what stop =
   match
     wait_for steps ~timeout_ms:pick.dialog_limit_ms (fun s ->
         stop s || s.dialog = Finished)
   with
-  | None ->
-      Error
-        (failed "dialog_failed"
-           (Printf.sprintf "no dialog arrow or %s within 20 s." what))
+  | None -> Error (dialog_failed what)
   | Some s when stop s -> Ok ()
   | Some _ ->
       press steps Wire.A;
@@ -199,10 +202,13 @@ let x_gap = { Input.hold = 160; release = 2000 }
 let x_presses = 10
 let tutorial_quiet_ms = 5000
 
+let tutorial_failed =
+  failed "tutorial_failed"
+    (Printf.sprintf "no tutorial card after %d presses of X." x_presses)
+
 let rec open_tutorial steps pressed =
   if (steps.read_screen ()).tutorial then Ok ()
-  else if pressed >= x_presses then
-    Error (failed "tutorial_failed" "no tutorial card after 10 presses of X.")
+  else if pressed >= x_presses then Error tutorial_failed
   else (
     Input.press_with x_gap steps.submit Wire.X;
     open_tutorial steps (pressed + 1))

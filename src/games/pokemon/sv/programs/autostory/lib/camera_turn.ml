@@ -65,7 +65,7 @@ let push_once steps ~push ~n d =
 
 let rec turn steps target ~push ~n ~unlocked =
   if n >= max_pushes then (
-    log steps "20 pushes; stopping where it is.";
+    log steps (Printf.sprintf "%d pushes; stopping where it is." max_pushes);
     Ok ())
   else
     match steps.read_bearing () with
