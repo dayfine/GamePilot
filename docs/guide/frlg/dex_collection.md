@@ -154,7 +154,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 25-switch-horsea | From anywhere outdoors: shiny Horsea with Super Rod on Vermilion City shore, timed for the Switch, deposited and healed |
 | 26-seafoam-west-entrance | From anywhere outdoors: on Seafoam Islands 1F inside its west entrance, surfed there from Fuchsia over Routes 19 and 20, saved |
 
-<!-- plans: 34a11f2050eb -->
+<!-- plans: 7cce09bb334d -->
 <!-- /generated -->
 
 

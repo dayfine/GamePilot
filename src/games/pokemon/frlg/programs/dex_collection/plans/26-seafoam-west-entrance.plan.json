@@ -15,6 +15,12 @@
         "why": "Fuchsia: Route 19 runs south from it to the sea."
       },
       {
+        "id": "heal_fuchsia",
+        "fragment": "heal_at",
+        "args": {"town": "fuchsia"},
+        "why": "Heal at Fuchsia's nurse before the swimmers: the sweeper fights every one that sees the player on Routes 19 and 20, and starts each crossing at full HP (on mGBA a Blastoise that set out hurt fainted to Route 20's first swimmer)."
+      },
+      {
         "id": "repel",
         "kind": "game_action",
         "action": "use_item",

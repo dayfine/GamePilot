@@ -470,8 +470,10 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/26-seafoam-west-entrance.plan.json
-frlg 26-seafoam-west-entrance from anywhere outdoors: 6 game_action, 3 route
+frlg 26-seafoam-west-entrance from anywhere outdoors: 6 game_action, 4 route, 1 heal
 fly_fuchsia: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south
+heal_fuchsia.walk: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
+heal_fuchsia: heal
 repel: [use_item] game_action {"item":"super-repel"}
 attacker_leads: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
 to_beach: [run] route to Route19 (16, 8) south fighting trainers
