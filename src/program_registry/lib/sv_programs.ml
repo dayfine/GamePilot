@@ -4,7 +4,10 @@ let game =
   {
     game_id = "sv";
     game_name = "Pokémon Scarlet and Violet";
-    delete_save_icons = [];
+    delete_save_icons =
+      [
+        ("scarlet", "src/games/pokemon/sv/assets/delete-save-icon-scarlet.png");
+      ];
     switch = None;
   }
 
