@@ -10,7 +10,7 @@ let ( let+ ) = F.( let+ )
 let walk ~where args =
   Result.map (fun walk -> T.Action.Walk walk) (Walk_decode.walk ~where args)
 
-let action_of_plan = function "walk" -> Some walk | _ -> None
+let action_of_plan ~game:_ = function "walk" -> Some walk | _ -> None
 
 let other_field key =
   Printf.sprintf

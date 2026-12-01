@@ -13,7 +13,7 @@ let start = {|{"map": "Town", "tiles": [[1, 2]], "facing": "south"}|}
    the checkpoint and [envelope] fields to the plan. *)
 let plan ?(envelope = {|"execution": {}|}) ?(checkpoint = "") events =
   Printf.sprintf
-    {|{"format": "gamepilot-checkpoint/1", "game": "test", %s,
+    {|{"format": "gamepilot-checkpoint/1", "game": "frlg", %s,
        "checkpoint": {"id": "cp", "title": "Test", "start": %s%s,
          "events": [%s]}}|}
     envelope start checkpoint

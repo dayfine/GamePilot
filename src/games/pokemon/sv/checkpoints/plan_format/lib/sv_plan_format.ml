@@ -7,7 +7,7 @@ let start_of_plan = pose_of_plan
 let no_args_action action ~where args =
   Result.map (fun () -> action) (known_fields_only ~where [] args)
 
-let action_of_plan = function
+let action_of_plan ~game:_ = function
   | "opening_movie" -> Some (no_args_action T.Action.Opening_movie)
   | _ -> None
 

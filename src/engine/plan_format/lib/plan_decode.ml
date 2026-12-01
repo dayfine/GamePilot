@@ -42,12 +42,14 @@ struct
   let game_kind read ~where args =
     Result.map (fun action -> Plan.Game action) (read ~where args)
 
-  let kind ~where obj way : (Plan.kind, string) result =
+  let kind ~game ~where obj way : (Plan.kind, string) result =
     let* name = F.string ~where "kind" obj in
     let* args = F.object_opt ~where "args" obj in
     let args = Option.value ~default:[] args in
     let args_where = where ^ "args." in
-    match (name, Builtin_action_decode.of_plan name, C.action_of_plan name) with
+    match
+      (name, Builtin_action_decode.of_plan name, C.action_of_plan ~game name)
+    with
     | "game_action", _, _ when way = None ->
         F.error "%saction is missing: a game_action names its action." where
     | "game_action", _, _ -> Ok (Plan.Named_action args)
@@ -76,7 +78,7 @@ struct
     let+ named = F.string_opt ~where "action" obj in
     match named with Some "" -> None | named -> named
 
-  let event ~where obj : (Plan.event, string) result =
+  let event ~game ~where obj : (Plan.event, string) result =
     let* () = known_fields_only ~where event_fields obj in
     let* id = event_id ~where obj in
     let* way = event_way ~where obj in
@@ -92,7 +94,7 @@ struct
         (F.find "skip_if" obj)
     in
     let* why = F.string_opt ~where "why" obj in
-    let+ kind = kind ~where obj way in
+    let+ kind = kind ~game ~where obj way in
     {
       Plan.id;
       kind;
@@ -118,14 +120,14 @@ struct
         F.error "%sevents[%d].id \"%s\" repeats events[%d]." where i id first
     | None -> Ok ()
 
-  let checkpoint ~where obj : (Plan.checkpoint, string) result =
+  let checkpoint ~game ~where obj : (Plan.checkpoint, string) result =
     let* () =
       known_fields_only ~where
         [ "id"; "title"; "start"; "events"; "metadata" ]
         obj
     in
     let* checkpoint_id = event_id ~where obj in
-    let* events = list_of ~where "events" obj event in
+    let* events = list_of ~where "events" obj (event ~game) in
     let* () = check_unique_ids ~where events in
     let* start = F.map_option (start (where ^ "start")) (F.find "start" obj) in
     let+ title = F.string ~where "title" obj in
@@ -199,6 +201,11 @@ struct
         metadata_where
     else Ok plan
 
+  (* The plan's game, for its events' readers, which run before [game] itself
+     is checked ({!plan}): [""] when it is not a string. *)
+  let game_or_empty obj =
+    match F.find "game" obj with Some (`String game) -> game | _ -> ""
+
   let plan ~where obj : (Plan.t, string) result =
     let* () =
       known_fields_only ~where
@@ -213,7 +220,9 @@ struct
     let* retries = retries ~where:(metadata_where ^ "metadata.") metadata in
     let* postconditions = postconditions ~where:metadata_where metadata in
     let* execution = object_field ~where "execution" obj in
-    let* checkpoint = checkpoint ~where:inner_where inner in
+    let* checkpoint =
+      checkpoint ~game:(game_or_empty obj) ~where:inner_where inner
+    in
     let* game = F.string ~where "game" obj in
     check_repeat_ends_where_it_starts ~metadata_where
       {

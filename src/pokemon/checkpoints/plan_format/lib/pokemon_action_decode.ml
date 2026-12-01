@@ -32,11 +32,39 @@ let list_of ~where key args read =
   let* () = required ~where key args in
   F.records ~where key args read
 
-let route ~where args =
+(* Each optional arg of a route and the games whose plans may set it: the
+   games whose walk honours it, so a plan cannot ask a game for a walk it does
+   not have. FRLG's walk honours all three; BDSP's maps have holes too. *)
+let route_arg_games =
+  [
+    ("fight_wild", [ "frlg" ]);
+    ("fight_trainers", [ "frlg" ]);
+    ("avoid_holes", [ "frlg"; "bdsp" ]);
+  ]
+
+let not_in_game ~where ~game (name, games) =
+  F.error "%s%s is not valid in a %s plan: only %s plans take it." where name
+    game
+    (String.concat " and " games)
+
+let check_route_games ~game ~where args =
+  match
+    List.find_opt
+      (fun (name, games) ->
+        Option.is_some (F.find name args) && not (List.mem game games))
+      route_arg_games
+  with
+  | Some unsupported -> not_in_game ~where ~game unsupported
+  | None -> Ok ()
+
+(* A well-formed arg its game does not take is reported after any malformed
+   one. *)
+let route ~game ~where args =
   let* avoid_holes = F.bool_or ~where ~default:true "avoid_holes" args in
   let* fight_trainers = F.bool_or ~where ~default:false "fight_trainers" args in
   let* fight_wild = fight_wild ~where args in
-  let+ target = target ~where args in
+  let* target = target ~where args in
+  let+ () = check_route_games ~game ~where args in
   Route { target; fight_wild; fight_trainers; avoid_holes }
 
 let legs ~where args =
@@ -64,13 +92,14 @@ let shop ~where args =
 
 let no_args kind ~where:_ _ = Ok kind
 
-(* Each kind: its name, the args it takes, and how to read them. *)
-let kinds =
+(* Each kind: its name, the args it takes, and how to read them in a plan of
+   [game]. *)
+let kinds ~game =
   [
     ("new_game", [], no_args New_game);
     ("game_settings", [], no_args Game_settings);
     ("heal", [], no_args Heal);
-    ("route", [ "target"; "fight_wild"; "fight_trainers"; "avoid_holes" ], route);
+    ("route", "target" :: List.map fst route_arg_games, route ~game);
     ("ready", [ "target" ], ready);
     ("legs", [ "legs"; "fight_wild" ], legs);
     ("step", [ "direction" ], step);
@@ -84,8 +113,8 @@ let checked allowed read ~where args =
   let* () = known_fields_only ~where allowed args in
   read ~where args
 
-let decoder name =
+let decoder ~game name =
   List.find_map
     (fun (named, allowed, read) ->
       if named = name then Some (checked allowed read) else None)
-    kinds
+    (kinds ~game)
