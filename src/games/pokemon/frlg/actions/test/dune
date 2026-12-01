@@ -303,3 +303,14 @@
  (libraries ounit2 matchers gamepilot.frlg_actions)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_boulder_push)
+ (modules test_boulder_push)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.pokemon_engine
+  gamepilot.frlg_overworld
+  gamepilot.frlg_actions))

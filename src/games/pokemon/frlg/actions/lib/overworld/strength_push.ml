@@ -1,0 +1,125 @@
+module J = Json_field
+module M = Menu_input
+module Failure = Pokemon_engine.Failure
+module Press = Frlg_overworld.Boulder_press
+
+type args = {
+  direction : Grid_geometry.Direction.t;
+  tiles : int;
+  activate : bool;
+}
+
+let ( let* ) = J.( let* )
+
+let decode ~where a =
+  let* direction = Grid_maps.Grid_field.direction ~where "direction" a in
+  let* tiles = J.int ~where "tiles" a in
+  let* activate = J.bool_or ~where ~default:false "activate" a in
+  if tiles < 1 then J.error "%stiles is %d, not 1 or more." where tiles
+  else Ok { direction; tiles; activate }
+
+let args_of a = Action_args.decode ~action:"push_boulder" decode a
+let still_poll_ms = 100
+let still_polls = 5
+
+(* A, YES to "Would you like to use STRENGTH?", its message closed. *)
+let use_strength ~log =
+  M.press Wire.A;
+  M.answer_yes ~code:"strength_no_prompt"
+    ~taken:(fun m -> not (Frlg_readers.Dialog.dialog_up m))
+    "the boulder's Strength question";
+  M.settle_back ~label:"strength" ~log
+
+let shot () = Option.bind (Effects.read ()) Press.screen
+let wait ms = ignore (Effects.await ~timeout_ms:ms (fun _ -> false))
+
+(* Shots a poll apart until two are alike, or the polls run out. *)
+let still_shot () =
+  let rec poll last n =
+    if n >= still_polls then last
+    else (
+      wait still_poll_ms;
+      match (last, shot ()) with
+      | Some a, Some b when Press.still a b -> Some b
+      | _, now -> poll now (n + 1))
+  in
+  poll (shot ()) 0
+
+let step_tap direction =
+  let tap = Grid_maps.Move_mechanics.frlg.walk.tap in
+  ignore
+    (Effects.submit
+       [
+         M.hold ~hold_ms:tap.hold_ms ~cooldown_ms:tap.release_ms
+           (M.dpad direction);
+       ])
+
+let describe (r : Press.read) =
+  if r.scrolled then "the player walked a tile"
+  else if r.boulder_moved then "the boulder moved, the player in place"
+  else "nothing moved"
+
+let press ~log direction : Press.read =
+  let before = shot () in
+  step_tap direction;
+  match (before, still_shot ()) with
+  | Some before, Some after ->
+      let r = Press.read ~before ~after direction in
+      log
+        (Printf.sprintf "Boulder: tap %s: %s."
+           (Grid_geometry.Direction.name direction)
+           (describe r));
+      r
+  | _ ->
+      log
+        "Boulder: no shot of the screen around the tap: read as nothing moved.";
+      { scrolled = false; boulder_moved = false }
+
+let interrupted m =
+  let f = Frlg_readers.Screen_facts.of_measurements m in
+  f.battle || f.dialog
+
+let clear_interrupt ~flee ~log () =
+  (match
+     Effects.await ~timeout_ms:Frlg_overworld.Route_walk.after_wild_leg_watch_ms
+       interrupted
+   with
+  | Holds m when (Frlg_readers.Screen_facts.of_measurements m).battle ->
+      log "Boulder: a wild battle stopped the push; running from it.";
+      flee ()
+  | Holds _ ->
+      log "Boulder: a box stopped the push; closing it.";
+      M.close_to_overworld ~label:"boulder" ~log
+  | Timeout -> ());
+  log "Boulder: after the tap, the overworld is quiet; tapping again.";
+  true
+
+let checkpoint_game_steps (t : Checkpoint_state.t) : Boulder_push.game_steps =
+  let log = t.config.log in
+  {
+    press = press ~log;
+    clear_interrupt = clear_interrupt ~flee:t.config.flee ~log;
+  }
+
+let turn_to (t : Checkpoint_state.t) direction =
+  if Option.bind t.at (fun at -> at.faces) <> Some direction then
+    ignore (Effects.submit (Frlg_overworld.Route_legs.turn_tap direction))
+
+let taps t (a : args) =
+  Effects.with_probes (Press.probes @ Frlg_readers.Screen_facts.probes)
+    (fun () ->
+      Boulder_push.push_tiles (checkpoint_game_steps t) a.direction a.tiles)
+
+let pushed (t : Checkpoint_state.t) (a : args) =
+  if a.activate then use_strength ~log:t.config.log;
+  let p = taps t a in
+  t.at <-
+    Option.map (fun at -> Boulder_push.walked_to at a.direction p.walked) t.at;
+  Option.iter (fun why -> M.fail "boulder_push" why) p.failure
+
+let push (t : Checkpoint_state.t) (a : args) =
+  turn_to t a.direction;
+  M.run (fun () -> pushed t a)
+
+let run (t : Checkpoint_state.t) (_ : Pokemon_engine.Plan.event) args =
+  Result.bind (args_of args) (push t)
