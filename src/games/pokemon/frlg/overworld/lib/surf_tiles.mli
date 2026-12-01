@@ -1,0 +1,25 @@
+(** Where a surfing player may go, from pokefirered's src/field_player_avatar.c:
+    a player on water is surfing, goes on over water, and steps off only onto
+    land of elevation 3 ([CanStopSurfing]), which the game hops them onto. They
+    surf as fast as they run ([PlayerNotOnBikeMoving]: "Same speed as running").
+
+    GamePilot's own: the fork's walker does not cross water. *)
+
+open Grid_maps
+open Grid_geometry
+
+val on_water : Map_data.t -> Tile_pos.t -> bool
+(** Whether the tile is water: a player standing there is surfing. *)
+
+val enters : surfing:bool -> Map_data.t -> Tile_pos.t -> on_foot:bool -> bool
+(** Whether the player moves onto the tile, [on_foot] when a walk enters it:
+    surfing, onto water, or onto such land whose elevation is 3 (any, on a map
+    with no elevations); else as on foot. *)
+
+val step_off_ms : int
+(** 1000: after a hold that steps off the water, how long the hop onto land
+    takes before the player takes input again (as [Surf_off.step_off_wait_ms]).
+*)
+
+val wait_step_off : unit -> unit
+(** Waits {!step_off_ms}, watching nothing. *)

@@ -142,8 +142,6 @@ let walks_out (map : Map_data.t) pos =
   | Some { enter = Walk_into | Cave_entrance; _ }, _ | _, Some Door -> true
   | _ -> false
 
-(* Where a warp leaves the player and which way they face, or [None] for one
-   off the loaded maps. *)
 (* Where an arrival leaves the player and which way they face, pressing [d]. *)
 let arrive w (arrival : Connected_maps.place) d =
   let map = Connected_maps.map w.maps arrival.map in
@@ -168,13 +166,18 @@ let take_warp w warp d =
   Connected_maps.warp_arrival w.maps warp
   |> Option.map (fun arrival -> warp_step w (arrive w arrival d) d)
 
+let on_water w (place : Connected_maps.place) =
+  Surf_tiles.on_water (map_of w place) place.tile
+
 let costed w (place : Connected_maps.place) (next : Connected_maps.place) d =
   let map = map_of w next in
+  let water = on_water w next in
   let grass = tile_at map next.tile = Some Tall_grass in
   let step = Leg.plain_step next d in
   {
     step with
-    wild = grass;
+    wild = grass || water;
+    ends_leg = on_water w place && not water;
     connection = next.map <> place.map;
     extra_cost =
       ((if grass then w.costs.grass else 0)
@@ -183,26 +186,28 @@ let costed w (place : Connected_maps.place) (next : Connected_maps.place) d =
   }
 
 (* Where a step onto [target] (on [place]'s map or across its edge) lands:
-   over a ledge walked into its way, two tiles on. *)
-let landing w d (target : Connected_maps.place) =
+   over a ledge walked into its way (not surfing), two tiles on. *)
+let landing w ~surfing d (target : Connected_maps.place) =
   let map = map_of w target in
   let free (p : Connected_maps.place) =
     match walk_tile w map p.tile with
     | Some kind ->
-        enterable kind d
+        Surf_tiles.enters ~surfing map p.tile ~on_foot:(enterable kind d)
         && Option.is_none (object_at w map p.tile)
         && not (walked_up_to w p)
     | None -> false
   in
   match tile_at map target.tile with
-  | Some (Ledge way) when way = d ->
+  | Some (Ledge way) when way = d && not surfing ->
       let beyond = { target with tile = Tile_pos.next target.tile d } in
       if free beyond then Some beyond else None
   | _ -> if free target then Some target else None
 
 (* The step onto [target], taking a warp the player lands on. *)
 let step_onto w place d target =
-  Option.bind (landing w d target) (fun (p : Connected_maps.place) ->
+  Option.bind
+    (landing w ~surfing:(on_water w place) d target)
+    (fun (p : Connected_maps.place) ->
       match Map_data.warp_at (map_of w p) p.tile with
       | Some warp when warps_on_step warp -> take_warp w warp d
       | _ -> Some (costed w place p d))

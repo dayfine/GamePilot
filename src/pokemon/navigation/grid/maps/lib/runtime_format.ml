@@ -86,6 +86,46 @@ let pickup ~where obj =
   | Some (`Int n) when n > 0 -> Ok obj
   | Some _ -> error "%squantity must be a positive integer." where
 
+(* One leg of a pacing person's [path]: [direction, tiles]. *)
+let path_leg ~where i : Yojson.Safe.t -> (Direction.t * int, string) result =
+  let at = Printf.sprintf "%spath[%d]" where i in
+  function
+  | `List [ `String name; `Int tiles ] when tiles >= 0 -> (
+      match Direction.of_name name with
+      | Some d -> Ok (d, tiles)
+      | None -> error "%s: %s is not a direction." at name)
+  | _ -> error "%s requires a direction and a tile count." at
+
+(* The tiles a [path] crosses from [start]: its bounds, low corner first. *)
+let path_bounds (start : Tile_pos.t) legs =
+  let rec walk (low, high) here = function
+    | [] -> (low, high)
+    | (_, 0) :: rest -> walk (low, high) here rest
+    | (d, n) :: rest ->
+        let next = Tile_pos.next here d in
+        let low =
+          { Tile_pos.x = min low.Tile_pos.x next.x; y = min low.y next.y }
+        and high =
+          { Tile_pos.x = max high.Tile_pos.x next.x; y = max high.y next.y }
+        in
+        walk (low, high) next ((d, n - 1) :: rest)
+  in
+  walk (start, start) start legs
+
+(* A v2 person who paces a loop ([path], legs of [direction, tiles] from their
+   tile, as PokemonSimulation's runtime maps write a movement script) may stand
+   anywhere on it: v1 has no path, so their wander box is its bounds. *)
+let path_wander ~where obj =
+  match (find "path" obj, find "wander" obj) with
+  | Some (`List legs), None ->
+      let* start = position V1 ~where ("x", "y", "coord") obj in
+      let+ legs = mapi_list (path_leg ~where) legs in
+      let low, high = path_bounds start legs in
+      set "wander" (`Assoc (v1_box [] low high)) (without [ "path" ] obj)
+  | Some (`List _), Some _ -> error "%shas both a path and a wander box." where
+  | Some _, _ -> error "%spath must be an array." where
+  | None, _ -> Ok obj
+
 let kind_of_group = function "npcs" -> "npc" | "signs" -> "sign" | _ -> "item"
 
 let check_group_rules group ~where obj =
@@ -124,10 +164,11 @@ let group_records format group ~where items =
       else Ok obj
     in
     match find "wander" obj with
-    | Some box ->
+    | Some box when not (has "path" obj) ->
         let+ box = wander format ~where:(where ^ "wander.") box in
         `Assoc (set "wander" box obj)
-    | None -> Ok (`Assoc obj)
+    | Some _ | None ->
+        Result.map (fun obj -> `Assoc obj) (path_wander ~where obj)
   in
   mapi_list one items
 

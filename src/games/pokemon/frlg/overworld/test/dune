@@ -35,7 +35,8 @@
   test_joyful_game_corner
   test_trainer_crossing
   test_berry_forest
-  test_route12_snorlax)
+  test_route12_snorlax
+  test_surf_route)
  (modules
   test_route_target
   test_route_walk
@@ -44,7 +45,8 @@
   test_joyful_game_corner
   test_trainer_crossing
   test_berry_forest
-  test_route12_snorlax)
+  test_route12_snorlax
+  test_surf_route)
  (deps
   mgba.probes.jsonl
   menus.mgba.probes.jsonl

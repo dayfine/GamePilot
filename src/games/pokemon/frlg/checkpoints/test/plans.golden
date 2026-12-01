@@ -469,6 +469,21 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/26-seafoam-west-entrance.plan.json
+frlg 26-seafoam-west-entrance from anywhere outdoors: 6 game_action, 3 route
+fly_fuchsia: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south
+repel: [use_item] game_action {"item":"super-repel"}
+attacker_leads: [party_swap] game_action {"species":"blastoise","role":"sweeper","target_slot":1}
+to_beach: [run] route to Route19 (16, 8) south fighting trainers
+surf: [surf] game_action {} => Route19 (16, 9) south
+to_plateau: [run] route to Route20 (77, 6) west fighting trainers
+into_cave: [run] route to SeafoamIslands_1F (6, 21) north
+catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
+save_inside: [save_game] game_action {} => SeafoamIslands_1F (6, 21) north
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolution-stones.plan.json
 frlg 01-evolution-stones from anywhere outdoors: 6 game_action, 4 route
 fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity

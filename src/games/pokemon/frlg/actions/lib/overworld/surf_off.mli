@@ -1,11 +1,10 @@
 (** The ["surf_off"] game action: from the water, one step onto the land the
     given way. A wild RNG Surf catch ({!Surf}, then the catch) leaves the player
-    on the water tile its shore faces, which the walk planner can't start from;
-    this steps back onto the shore so the walk back plans from there. Unlike
-    {!Surf_legs}, it moves exactly one tile: holding on would walk the player
-    on, e.g. into Vermilion's Pokémon Center door (19-switch-tentacool,
-    2026-11-30: the walk back, planned from the shore, started on the water and
-    stopped one tile short of the door).
+    on the water tile its shore faces; this steps back onto the shore so the
+    walk back starts on land. Unlike {!Surf_legs}, it moves exactly one tile:
+    holding on would walk the player on, e.g. into Vermilion's Pokémon Center
+    door (19-switch-tentacool, 2026-11-30: the walk back, planned from the
+    shore, started on the water and stopped one tile short of the door).
 
     GamePilot's own: the fork has no Surf catch, so there is no C++ to lay
     beside it. *)

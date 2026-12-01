@@ -80,6 +80,12 @@
       "stand": [7, 4],
       "facing": "north"
     },
+    "fuchsia_center_outside": {
+      "map": "FuchsiaCity",
+      "object": {"warp": "warp_6", "to_map": "FuchsiaCity_PokemonCenter_1F"},
+      "stand": [25, 32],
+      "facing": "south"
+    },
     "fuchsia_nurse": {
       "map": "FuchsiaCity_PokemonCenter_1F",
       "object": {"npc": "FuchsiaCity_PokemonCenter_1F_EventScript_Nurse"},
@@ -206,6 +212,18 @@
       "stand": [12, 87],
       "facing": "south"
     },
+    "route19_beach_north_shore": {
+      "map": "Route19",
+      "object": {"not_in_maps": "the beach path's east column (x 16, y 0 to 8) where it meets the water (16, 9), north of Swimmers Reece (15, 10) and Richard (10, 9) and out of their sight, where a Surf south onto Route 19's sea starts"},
+      "stand": [16, 8],
+      "facing": "south"
+    },
+    "route20_seafoam_west_landing": {
+      "map": "Route20",
+      "object": {"not_in_maps": "the east edge of the plateau west of Seafoam Islands (x 66 to 77, y 3 to 9, elevation 3), where a surf west along y 6 steps off the water at (78, 6)"},
+      "stand": [77, 6],
+      "facing": "west"
+    },
     "route3_east_grass": {
       "map": "Route3",
       "object": {"not_in_maps": "the north-west tile of Route 3's east grass (x 73 to 78, y 10 to 16), one step east of the path down from Route 4, where dex collection paces east and back"},
@@ -270,6 +288,12 @@
       "map": "SaffronCity_PokemonCenter_1F",
       "object": {"npc": "SaffronCity_PokemonCenter_1F_EventScript_Nurse"},
       "stand": [7, 4],
+      "facing": "north"
+    },
+    "seafoam_1f_west_entrance": {
+      "map": "SeafoamIslands_1F",
+      "object": {"not_in_maps": "the mat inside Seafoam Islands' west mouth, where the cave mouth on Route 20 (60, 8) leaves the player facing into the cave; stepping south takes the mat (warp_3) back out"},
+      "stand": [6, 21],
       "facing": "north"
     },
     "two_island_game_corner_outside": {
@@ -343,7 +367,7 @@
     "celadon": {"nurse": "celadon_nurse", "fly": "CeladonCity", "pc": "celadon_center_pc", "outside": "celadon_center_outside"},
     "cerulean": {"nurse": "cerulean_nurse", "fly": "CeruleanCity"},
     "cinnabar": {"nurse": "cinnabar_nurse", "fly": "CinnabarIsland"},
-    "fuchsia": {"nurse": "fuchsia_nurse", "fly": "FuchsiaCity"},
+    "fuchsia": {"nurse": "fuchsia_nurse", "fly": "FuchsiaCity", "outside": "fuchsia_center_outside"},
     "indigo_plateau": {"nurse": "indigo_plateau_nurse", "fly": "IndigoPlateau", "mart": "indigo_plateau_mart_clerk"},
     "lavender": {"nurse": "lavender_nurse", "fly": "LavenderTown", "mart": "lavender_mart_clerk", "pc": "lavender_center_pc", "outside": "lavender_center_outside"},
     "pewter": {"nurse": "pewter_nurse", "fly": "PewterCity"},

@@ -1,0 +1,82 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "26-seafoam-west-entrance",
+    "title": "From anywhere outdoors: on Seafoam Islands 1F inside its west entrance, surfed there from Fuchsia over Routes 19 and 20, saved",
+    "start": {"anywhere": "outdoors"},
+    "events": [
+      {
+        "id": "fly_fuchsia",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {"town": "FuchsiaCity"},
+        "declared_after": {"place": "fuchsia_center_outside"},
+        "why": "Fuchsia: Route 19 runs south from it to the sea."
+      },
+      {
+        "id": "repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {"item": "super-repel"},
+        "why": "No wild battles on the way: the sea crossing is counted tile by tile, and each battle fled on a leg leaves its tiles reckoned from the battle's timing. Its 200 steps cover the 150 or so from Fuchsia to the cave."
+      },
+      {
+        "id": "attacker_leads",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {"species": "blastoise", "role": "sweeper", "target_slot": 1},
+        "why": "The sweeper (Blastoise unless --options sweeper names another) leads for the swimmers of Routes 19 and 20: the Spore Parasect who leads the catch checkpoints knows mostly status moves, and a trainer battle needs damage."
+      },
+      {
+        "id": "to_beach",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "route19_beach_north_shore"}, "fight_trainers": true},
+        "why": "South out of Fuchsia down Route 19's path to where it meets the water, fighting Swimmer Reece or Richard on the beach if either, not beaten yet, sees the player."
+      },
+      {
+        "id": "surf",
+        "kind": "game_action",
+        "action": "surf",
+        "args": {},
+        "declared_after": {"map": "Route19", "tiles": [[16, 9]], "facing": "south"},
+        "why": "Surf onto the sea south of the beach path."
+      },
+      {
+        "id": "to_plateau",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "route20_seafoam_west_landing"}, "fight_trainers": true},
+        "why": "Surfed tile by tile down Route 19 and west along Route 20, stepping off onto the plateau west of Seafoam Islands. A swimmer not beaten yet who sees the player is fought, Swimmer Shirley (93, 10) at least, and the rest planned again from there. Every way west passes in sight of a swimmer, so the walk does not try to avoid them."
+      },
+      {
+        "id": "into_cave",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "seafoam_1f_west_entrance"}},
+        "why": "West over the plateau and north into the cave mouth at (60, 8), onto Seafoam Islands 1F."
+      },
+      {
+        "id": "catcher_leads",
+        "kind": "game_action",
+        "action": "party_swap",
+        "args": {"species": "parasect", "target_slot": 1},
+        "why": "The Spore Parasect leads again, as the catch checkpoints expect."
+      },
+      {
+        "id": "save_inside",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "declared_after": {"place": "seafoam_1f_west_entrance"},
+        "why": "Keeps the crossing: the next run starts inside the cave's west entrance."
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Catches nothing: the way to Seafoam Islands' west entrance for the Articuno and Horsea trips. Starts anywhere outdoors in Kanto with Surf on a party member, a Super Repel in the bag and the catch checkpoints' party: the Spore Parasect leading, the sweeper (default Blastoise) in it. The sea is walked like land: counted tiles at Surf's speed (a run's), trainers in sight fought and the walk planned again from where the battle left the player."
+  }
+}

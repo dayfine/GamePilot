@@ -133,6 +133,10 @@ let hold t (leg : Connected_maps.place Grid_planning.Leg.t)
     in
     ignore (Grid_walker.Leg_walker.clear_late_interrupts walker ~watch_ms : int)
 
+let steps_off_water t (leg : Connected_maps.place Grid_planning.Leg.t) =
+  Frlg_steps.on_water t.world leg.start
+  && not (Frlg_steps.on_water t.world leg.finish)
+
 let walk_plain t ?(seen = false) at
     (leg : Connected_maps.place Grid_planning.Leg.t) =
   (match Route_legs.move_of t.world t.gait ~facing:at.facing leg with
@@ -142,7 +146,8 @@ let walk_plain t ?(seen = false) at
         ignore (Effects.submit (Route_legs.turn_tap d))
   | Ok (Hold { spec; running; warps = _; wild; turn_first }) ->
       t.log ("Route: " ^ Grid_walker.Leg_spec.to_string spec);
-      hold t leg spec ~running ~wild ~turn_first ~seen);
+      hold t leg spec ~running ~wild ~turn_first ~seen;
+      if steps_off_water t leg then Surf_tiles.wait_step_off ());
   { place = leg.finish; facing = Some leg.facing_after }
 
 (* A walk leg's end, or where trainers, now beaten with those before, stopped

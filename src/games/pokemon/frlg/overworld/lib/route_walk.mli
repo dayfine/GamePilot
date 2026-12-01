@@ -5,6 +5,11 @@
     Ported from the fork's [walk_overworld_route()]
     (Overworld/PokemonFRLG_OverworldWalk). Uses only the core effects.
 
+    A walk from water is surfed ({!Frlg_steps}): counted tiles at Surf's speed,
+    trainers in sight fought and the walk planned again as on land, and the leg
+    that steps off onto land followed by the hop's wait
+    ({!Surf_tiles.step_off_ms}). GamePilot's own: the fork walks no water.
+
     FireRed can't show where the player stands, so the walk is dead reckoned:
     each leg ends on its planned tile. A leg interrupted at once, hold after
     hold, is held into something that speaks: when a sign on the maps explains

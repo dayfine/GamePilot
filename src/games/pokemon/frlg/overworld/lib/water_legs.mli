@@ -1,11 +1,11 @@
 (** A crossing on Surf, leg by leg: each leg holds one direction until a wall
     stops the player, with FireRed's interrupts watched ({!Walk_interrupts}) and
     a wild battle fled, then the hold taken up again ({!Grid_walker.Leg_walker},
-    a leg to a wall). The walk planner does not cross water ({!Frlg_steps}), so
-    a plan writes the legs of a crossing itself and declares where it ends. A
-    leg may run out of the water: a hold toward land steps the player off and,
-    still held, walks on, until a wall, a ledge faced from below or the hold's
-    end stops them.
+    a leg to a wall). A plan writes the legs of a crossing itself and declares
+    where it ends; a route from water plans counted tiles instead
+    ({!Frlg_steps}). A leg may run out of the water: a hold toward land steps
+    the player off and, still held, walks on, until a wall, a ledge faced from
+    below or the hold's end stops them.
 
     GamePilot's own: the fork's walker has no Surf legs, so there is no C++ to
     lay beside it. *)

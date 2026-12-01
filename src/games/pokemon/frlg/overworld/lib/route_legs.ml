@@ -75,8 +75,9 @@ let off_exit_mat (w : Frlg_steps.world) (place : Connected_maps.place) d =
 let hold w gait ~facing (leg : Connected_maps.place Grid_planning.Leg.t) presses
     to_wall =
   let map = Connected_maps.map w.Frlg_steps.maps leg.start.map in
-  let running = gait = Running && map.allow_running in
-  let gait = if running then mechanics.run else mechanics.walk in
+  let surfing = Frlg_steps.on_water w leg.start in
+  let running = gait = Running && map.allow_running && not surfing in
+  let gait = if running || surfing then mechanics.run else mechanics.walk in
   let tiles, stalled_steps, slow_steps = walked_tiles w leg presses in
   let spec =
     Grid_walker.Leg_spec.make ~to_wall
