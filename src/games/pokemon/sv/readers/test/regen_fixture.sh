@@ -4,27 +4,32 @@
 # quality 80 at 1080p; the HOME frames redacted to HOME's title row, y 206 to
 # 278) probed by the daemon's probe_images on the native viewport with SV's
 # new-game readers' probes (write_probe_spec.exe TAG), the templates copied
-# from assets/new-game beside the spec. Also fixtures/settings.<row>.probes.jsonl:
+# from assets/new-game beside the spec. And fixtures/settings.<row>.probes.jsonl:
 # every frame in images/settings (console A's 01.01-options screens, English,
 # 2026-11-30) probed with 01.01-options' readers, three rows searched with the
-# value the checkpoint sets (write_probe_spec.exe settings ROW VALUE); and
-# fixtures/settings.<row>.shifted.probes.jsonl: every such frame again with its
-# colors shifted as another capture card might show them, by
+# value the checkpoint sets (write_probe_spec.exe settings ROW VALUE), the
+# templates copied from assets/options beside the spec, and its
+# .shifted.probes.jsonl, shifted as the radar's below. And
+# fixtures/map-tutorial.probes.jsonl and its .shifted.probes.jsonl:
+# images/map-tutorial (console A's 01.02-map-tutorial screens, English,
+# 2026-11-30) probed with 01.02-map-tutorial's readers
+# (write_probe_spec.exe map-tutorial), the map and dialog templates copied
+# beside the spec, the same way. And fixtures/starter.probes.jsonl and its
+# .shifted.probes.jsonl: images/starter (console A's 01.03-pick-starter
+# screens, English, 2026-11-30) probed with 01.03-pick-starter's readers
+# (write_probe_spec.exe starter), the same way. And
+# fixtures/radar.probes.jsonl:
+# every frame in images/radar (console A's Violet outside the player's house,
+# 2026-11-30, the camera turned by the right stick between frames, and one
+# frame with no minimap; each redacted to the radar's box by
+# dev/reader_fixtures/redact_frame.py) probed with Radar_north's probe
+# (write_probe_spec.exe radar), its template copied beside the spec; and
+# fixtures/radar.shifted.probes.jsonl: every such frame again with its colors
+# shifted as another capture card might show them, by
 # dev/reader_fixtures/shift_frame.py (brightness times 0.9 and 1.1, one channel
 # plus or minus 12, 10% toward mid-grey), named <shift>/<image>. shift_frame.py
-# needs Pillow. And fixtures/map-tutorial.probes.jsonl and its
-# .shifted.probes.jsonl: images/map-tutorial (console A's 01.02-map-tutorial
-# screens, English, 2026-11-30) probed with 002's readers
-# (write_probe_spec.exe map-tutorial), the same way. shift_frame.py
 # needs Pillow ($SHIFT_PYTHON, default python3; e.g. "uv run --with pillow
 # python3").
-# And fixtures/radar.probes.jsonl and its .shifted.probes.jsonl: images/radar
-# (console A outside the player's house, the camera turned between frames,
-# each redacted to the radar's box) probed with Radar_north's probe
-# (write_probe_spec.exe radar), the same way.
-# And fixtures/starter.probes.jsonl and its .shifted.probes.jsonl: images/starter
-# (console A's 01.03-pick-starter screens, English, 2026-11-30) probed with
-# Tutorial_card's and Menu_highlight's probes (write_probe_spec.exe starter).
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -35,53 +40,63 @@ tool=${PROBE_IMAGES:-../daemon/build/probe_images}
 shift_python=${SHIFT_PYTHON:-python3}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-cp games/pokemon/sv/assets/new-game/*.png "$work"
-cp "$here"/images/new-game/*.jpg "$work"
 dune build "./$here/write_probe_spec.exe"
 mkdir -p "$here/fixtures"
+
+ng="$work/new-game"
+mkdir -p "$ng"
+cp games/pokemon/sv/assets/new-game/*.png "$ng"
+cp "$here"/images/new-game/*.jpg "$ng"
 for tag in en zh-Hant; do
-  "_build/default/$here/write_probe_spec.exe" "$tag" > "$work/spec.json"
-  (cd "$work" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  "_build/default/$here/write_probe_spec.exe" "$tag" > "$ng/spec.json"
+  (cd "$ng" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
     > "$here/fixtures/new-game.$tag.probes.jsonl"
 done
 
-cp games/pokemon/sv/assets/options/*.png "$work"
-cp "$here"/images/settings/*.jpg "$work"
-for pair in text-speed:fast skip-cutscenes:on show-nicknames:dont-show; do
-  row=${pair%%:*}
-  "_build/default/$here/write_probe_spec.exe" settings "$row" "${pair#*:}" \
-    > "$work/spec.json"
-  (cd "$work" && "$tool" --spec spec.json --viewport native \
-    $(cd "$OLDPWD/$here/images/settings" && ls *.jpg)) \
-    > "$here/fixtures/settings.$row.probes.jsonl"
-done
-
-mkdir "$work/shifted"
+st="$work/settings"
+mkdir -p "$st/shifted"
+cp games/pokemon/sv/assets/options/*.png "$st"
+cp games/pokemon/sv/assets/options/*.png "$st/shifted"
+cp "$here"/images/settings/*.jpg "$st"
 (cd "$here/images/settings" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
-  "$work/shifted" $(ls *.jpg))
-cp games/pokemon/sv/assets/options/*.png "$work/shifted"
+  "$st/shifted" $(ls *.jpg))
 for pair in text-speed:fast skip-cutscenes:on show-nicknames:dont-show; do
   row=${pair%%:*}
   "_build/default/$here/write_probe_spec.exe" settings "$row" "${pair#*:}" \
-    > "$work/shifted/spec.json"
-  (cd "$work/shifted" && "$tool" --spec spec.json --viewport native \
-    $(ls -d */*.jpg)) \
+    > "$st/spec.json"
+  cp "$st/spec.json" "$st/shifted/spec.json"
+  (cd "$st" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+    > "$here/fixtures/settings.$row.probes.jsonl"
+  (cd "$st/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
     > "$here/fixtures/settings.$row.shifted.probes.jsonl"
 done
 
 mt="$work/map-tutorial"
 mkdir -p "$mt/shifted"
-cp games/pokemon/sv/assets/map/*.png games/pokemon/sv/assets/dialog/*.png "$mt"
-cp games/pokemon/sv/assets/map/*.png games/pokemon/sv/assets/dialog/*.png "$mt/shifted"
+for dir in "$mt" "$mt/shifted"; do
+  cp games/pokemon/sv/assets/map/*.png games/pokemon/sv/assets/dialog/*.png "$dir"
+  "_build/default/$here/write_probe_spec.exe" map-tutorial > "$dir/spec.json"
+done
 cp "$here"/images/map-tutorial/*.jpg "$mt"
-"_build/default/$here/write_probe_spec.exe" map-tutorial > "$mt/spec.json"
-cp "$mt/spec.json" "$mt/shifted/spec.json"
 (cd "$mt" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
   > "$here/fixtures/map-tutorial.probes.jsonl"
 (cd "$here/images/map-tutorial" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
   "$mt/shifted" $(ls *.jpg))
 (cd "$mt/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/map-tutorial.shifted.probes.jsonl"
+
+sr="$work/starter"
+mkdir -p "$sr/shifted"
+for dir in "$sr" "$sr/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" starter > "$dir/spec.json"
+done
+cp "$here"/images/starter/*.jpg "$sr"
+(cd "$sr" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/starter.probes.jsonl"
+(cd "$here/images/starter" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$sr/shifted" $(ls *.jpg))
+(cd "$sr/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/starter.shifted.probes.jsonl"
 
 rd="$work/radar"
 mkdir -p "$rd/shifted"
@@ -96,15 +111,3 @@ cp "$here"/images/radar/*.jpg "$rd"
   "$rd/shifted" $(ls *.jpg))
 (cd "$rd/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/radar.shifted.probes.jsonl"
-
-st="$work/starter"
-mkdir -p "$st/shifted"
-"_build/default/$here/write_probe_spec.exe" starter > "$st/spec.json"
-cp "$st/spec.json" "$st/shifted/spec.json"
-cp "$here"/images/starter/*.jpg "$st"
-(cd "$st" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
-  > "$here/fixtures/starter.probes.jsonl"
-(cd "$here/images/starter" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
-  "$st/shifted" $(ls *.jpg))
-(cd "$st/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
-  > "$here/fixtures/starter.shifted.probes.jsonl"

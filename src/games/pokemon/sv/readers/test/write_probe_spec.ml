@@ -1,20 +1,26 @@
-(* Prints the [subscribe] params of SV's new-game readers' probes on the native
+(* Prints the [subscribe] params of SV's readers' probes on the native
    viewport, for the daemon's offline [probe_images] tool (regen_fixture.sh):
-   Violet's HOME title ({!Sv_readers.Violet_home_tile}), the language list
-   with the label of the tag given as the only argument
+   given a language tag, the new-game readers: Violet's HOME title
+   ({!Sv_readers.Violet_home_tile}), the language list with that tag's label
    ({!Sv_readers.Language_list}), the look picker and the ready screen
    ({!Sv_readers.New_game_screens}) and the name keyboard
-   ({!Switch.Keyboard_typing}); or, given [settings ROW VALUE], 01.01-options'
+   ({!Switch.Keyboard_typing}); given [settings ROW VALUE], 01.01-options'
    readers (Main_menu, Options_menu with that row and value searched, Yes_no,
-   Dialog_box); or, given [map-tutorial], 002-map-tutorial's (Main_menu,
-   Yes_no, Dialog_box, Overworld, White_a_button, Map_screen). Given [radar], the minimap's N
-   ({!Sv_readers.Radar_north}). Given [starter], 01.03-pick-starter's
-   tutorial card, menu highlight and dialog box ({!Sv_readers.Tutorial_card},
-   {!Sv_readers.Menu_highlight}, {!Sv_readers.Dialog_box}). Each template is named by its file, which the script copies
-   beside the spec. *)
+   Dialog_box); given [map-tutorial], 01.02-map-tutorial's (Main_menu, Yes_no,
+   Dialog_box, Overworld, White_a_button, Map_screen); given [starter], 01.03-pick-starter's
+   (Tutorial_card, Menu_highlight, Dialog_box); given [radar], the minimap's N
+   ({!Sv_readers.Radar_north}). Each template is named by its file, which the
+   script copies beside the spec. *)
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 let base name = Filename.basename name
+
+let print probes =
+  let request =
+    Wire.json_of_message (Request { id = 1; call = Subscribe probes })
+  in
+  print_endline
+    (Yojson.Safe.pretty_to_string (Yojson.Safe.Util.member "params" request))
 
 let settings_probes row value =
   let open Sv_readers in
@@ -38,12 +44,20 @@ let map_tutorial_probes () =
       ~exit:(base Map_screen.exit_template)
       ~rotate:(base Map_screen.rotate_template)
 
-let print probes =
-  let request =
-    Wire.json_of_message (Request { id = 1; call = Subscribe probes })
-  in
-  print_endline
-    (Yojson.Safe.pretty_to_string (Yojson.Safe.Util.member "params" request))
+let starter_probes () =
+  let open Sv_readers in
+  Tutorial_card.probes ~picture:native
+  @ Menu_highlight.probes ~picture:native
+  @ Dialog_box.probes ~picture:native
+
+let new_game_probes tag =
+  let open Sv_readers in
+  Violet_home_tile.probes
+    ~title:(Filename.basename Violet_home_tile.title_template)
+  @ Language_list.probes ~picture:native
+      ~label:(Filename.basename (Language_list.label_template tag))
+  @ New_game_screens.probes ~picture:native
+  @ Switch.Keyboard_typing.probes
 
 let () =
   match Sys.argv with
@@ -51,25 +65,11 @@ let () =
       print
         (Sv_readers.Radar_north.probes ~picture:native
            ~template:(Filename.basename Sv_readers.Radar_north.template))
-  | [| _; "starter" |] ->
-      print
-        (Sv_readers.Tutorial_card.probes ~picture:native
-        @ Sv_readers.Menu_highlight.probes ~picture:native
-        @ Sv_readers.Dialog_box.probes ~picture:native)
   | [| _; "settings"; row; value |] -> print (settings_probes row value)
   | [| _; "map-tutorial" |] -> print (map_tutorial_probes ())
-  | [| _; tag |] ->
-      let open Sv_readers in
-      let probes =
-        Violet_home_tile.probes
-          ~title:(Filename.basename Violet_home_tile.title_template)
-        @ Language_list.probes ~picture:native
-            ~label:(Filename.basename (Language_list.label_template tag))
-        @ New_game_screens.probes ~picture:native
-        @ Switch.Keyboard_typing.probes
-      in
-      print probes
+  | [| _; "starter" |] -> print (starter_probes ())
+  | [| _; tag |] -> print (new_game_probes tag)
   | _ ->
       prerr_endline
         "usage: write_probe_spec TAG | settings ROW VALUE | map-tutorial | \
-         radar"
+         starter | radar"
