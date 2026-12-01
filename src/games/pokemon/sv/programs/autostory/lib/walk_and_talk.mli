@@ -43,6 +43,10 @@ type route = {
   mode : Story_walk.mode;  (** How it walks until the dialog. *)
   talk : string;  (** Logged at the dialog. *)
   talked : string;  (** Logged back in the overworld. *)
+  b_after_a : bool;
+      (** B mashed after each 2 s of A until the overworld
+          ({!Story_walk.mash_until_overworld}): the talk ends facing someone A
+          would talk to again. *)
 }
 (** One checkpoint's walk. *)
 
@@ -62,14 +66,24 @@ val mom_sandwich : route
 
 val catch_tutorial : route
 (** Checkpoint 006 (PokemonSV_AutoStory_Segment_03.cpp), from 01.05's end (the
-    main menu open at the gate): a marker with the cursor at (-0.688, 0.359) for
-    480 ms, then 6 s; a marker at (-0.141, 0.922) for 480 ms; the stick only to
-    Nemona; her catch tutorial and its battle with a Lechonk mashed through to
-    the overworld, which may be lost (the story goes on). Where it differs: the
-    fork clears the dialog until the battle, presses A through the battle
-    ([run_wild_battle_press_A]) until the dialog, and clears it until the
-    overworld, each watching for its screen; here A is mashed throughout, as in
-    {!nemona_battle} (no battle reader yet). *)
+    main menu open at the gate): the camera turned to the bearing 1.13, then 6
+    s; turned to 0.65; the stick only to Nemona; her catch tutorial and its
+    battle with a Lechonk mashed through to the overworld, which may be lost
+    (the story goes on). Where it differs: the fork places a map marker with the
+    cursor at (-0.688, 0.359) for 480 ms, then one at (-0.141, 0.922) for 480
+    ms, and walks the way the camera faces after each. On console A (Scarlet,
+    2026-11-30) that passed 1 of 4 runs: the cursor barely moves in 480 ms, so
+    the camera's facing after each map varied, and the failing runs walked past
+    Nemona. Here the camera turns by the minimap's N, as {!mom_sandwich} does:
+    1.13 is the passing run's first walk (N at 65 degrees); its second walk read
+    0.23, which from a start a few metres east walked into the cliff right of
+    the path to Nemona, so 0.65 turns further left and slides along that cliff
+    into the path. The fork also clears the dialog until the battle, presses A
+    through the battle ([run_wild_battle_press_A]) until the dialog, and clears
+    it until the overworld, each watching for its screen; here A is mashed
+    throughout, as in {!nemona_battle} (no battle reader yet), with B after each
+    2 s of A: the tutorial ends facing Nemona, whom A talks to again (her offer
+    to heal), so the overworld would never show. *)
 
 val run : game_steps -> route -> (unit, Engine_run.Failure.cause) result
 (** Play the route from its start to the main menu opened after the talk. *)

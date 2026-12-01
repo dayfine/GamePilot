@@ -28,5 +28,11 @@ val until_dialog :
 (** Forward until a dialog box shows; [walk_failed] after [limit_ms]. *)
 
 val mash_until_overworld :
-  game_steps -> limit_ms:int -> (unit, Engine_run.Failure.cause) result
-(** A mashed until the overworld shows; [overworld_failed] after [limit_ms]. *)
+  ?b_after_a:bool ->
+  game_steps ->
+  limit_ms:int ->
+  (unit, Engine_run.Failure.cause) result
+(** A mashed until the overworld shows; [overworld_failed] after [limit_ms].
+    With [b_after_a] (default false), B is mashed after each 2 s of A: when the
+    talk ends facing someone A talks to again, B closes that new talk so the
+    overworld can show. *)

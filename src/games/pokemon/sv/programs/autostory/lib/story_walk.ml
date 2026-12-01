@@ -57,10 +57,12 @@ let until_dialog steps mode ~limit_ms =
 
 let mash_chunk_ms = 2000
 
-let mash_until_overworld steps ~limit_ms =
+let mash_until_overworld ?(b_after_a = false) steps ~limit_ms =
   repeat_until steps ~limit_ms
     ~done_:(fun s -> s.overworld)
-    ~act:(fun () -> Input.mash steps.submit Wire.A mash_chunk_ms)
+    ~act:(fun () ->
+      Input.mash steps.submit Wire.A mash_chunk_ms;
+      if b_after_a then Input.mash steps.submit Wire.B mash_chunk_ms)
     ~kind:"overworld_failed"
     ~message:
       (Printf.sprintf "no overworld within %d s of mashing A."

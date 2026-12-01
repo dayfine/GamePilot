@@ -38,6 +38,7 @@ type route = {
   mode : Story_walk.mode;
   talk : string;
   talked : string;
+  b_after_a : bool;
 }
 
 let failed route kind message =
@@ -125,6 +126,7 @@ let nemona_battle =
     mode = Directional_spam_a;
     talk = "starting the battle.";
     talked = "finished the battle.";
+    b_after_a = false;
   }
 
 let mom_sandwich =
@@ -138,6 +140,7 @@ let mom_sandwich =
     mode = Directional;
     talk = "get Mom's sandwich.";
     talked = "back in the overworld.";
+    b_after_a = false;
   }
 
 let catch_tutorial =
@@ -145,17 +148,13 @@ let catch_tutorial =
     name = "catch tutorial";
     legs =
       [
-        Marker
-          {
-            marker = { x = -0.688; y = 0.359; cursor_ms = 480 };
-            walk_ms = 6000;
-          };
-        Marker
-          { marker = { x = -0.141; y = 0.922; cursor_ms = 480 }; walk_ms = 0 };
+        Turn { bearing = 1.25; walk_ms = 6000 };
+        Turn { bearing = 0.23; walk_ms = 0 };
       ];
     mode = Directional;
     talk = "the catch tutorial: Nemona and the Lechonk.";
     talked = "finished the catch tutorial.";
+    b_after_a = true;
   }
 
 (* The stick's release after a leg's walk: the fork's 400 ms after a camera
@@ -188,6 +187,9 @@ let run steps route =
   let walk = walk_steps steps route in
   let* () = Story_walk.until_dialog walk route.mode ~limit_ms:door_limit_ms in
   log steps route route.talk;
-  let* () = Story_walk.mash_until_overworld walk ~limit_ms:mash_limit_ms in
+  let* () =
+    Story_walk.mash_until_overworld ~b_after_a:route.b_after_a walk
+      ~limit_ms:mash_limit_ms
+  in
   log steps route route.talked;
   Overworld_menu.open_menu (menu_steps steps route)
