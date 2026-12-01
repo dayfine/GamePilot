@@ -61,8 +61,17 @@ let play_new_game inputs ~log ~(backend : Wire.backend) choices =
         (Engine_run.Failure.cause ~repeats:true "bad_args"
            "new_game: its choices were not checked before the run")
 
+(* A checkpoint of {!Sv_autostory.Walk_and_talk}'s events holds their probes
+   from the first to the last. *)
+let holding_walk_probes inputs checkpoint ~(backend : Wire.backend) play =
+  if Story.walks_and_talks checkpoint then
+    Live_walk_and_talk.holding_probes ~picture:backend.viewport inputs.overworld
+      play
+  else play ()
+
 let run_checkpoint inputs checkpoint ~log ~backend report =
   let run ~on_event =
+    holding_walk_probes inputs checkpoint ~backend @@ fun () ->
     Story.run ~on_event ~log ~backend ~l_stick_png:inputs.l_stick_png
       ~options:inputs.options
       ~new_game:(play_new_game inputs ~log ~backend)

@@ -8,36 +8,54 @@ let new_game_action ~options ~new_game _event args =
 
 let ignoring_args play _event _args = play ()
 
-(* The game actions that play a {!Walk_and_talk} route, by name. *)
-let route_actions walk_and_talk =
-  List.map
-    (fun (name, route) -> (name, ignoring_args (fun () -> walk_and_talk route)))
-    [
-      ("nemona_battle", Walk_and_talk.nemona_battle);
-      ("mom_sandwich", Walk_and_talk.mom_sandwich);
-      ("catch_tutorial", Walk_and_talk.catch_tutorial);
-    ]
+let walks_and_talks (checkpoint : Sv_engine.Plan.checkpoint) =
+  List.exists
+    (fun (event : Sv_engine.Plan.event) ->
+      match event.kind with
+      | Save | Game (Walk _ | Mash_until_overworld _ | Open_menu) -> true
+      | Talk | Answer _ | Scene | Named_action _ | Game Opening_movie -> false)
+    checkpoint.events
+
+(* The game's own actions; a {!Walk_and_talk} step's lines start with the
+   event's id. *)
+let run_own ~backend ~l_stick_png ~walk_and_talk (event : Sv_engine.Plan.event)
+    : Sv_rules.Action.t -> _ =
+  let name = event.id in
+  function
+  | Opening_movie ->
+      Result.map_error
+        (Engine_run.Failure.cause ~repeats:true "opening_movie")
+        (Opening_movie.run ~backend ~l_stick_png)
+  | Walk walk ->
+      walk_and_talk (fun steps -> Walk_and_talk.walk steps ~name walk)
+  | Mash_until_overworld { b_after_a } ->
+      walk_and_talk (Walk_and_talk.mash_until_overworld ~name ~b_after_a)
+  | Open_menu -> walk_and_talk (Walk_and_talk.open_menu ~name)
+
+let run_builtin ~walk_and_talk (event : Sv_engine.Plan.event) =
+  match event.kind with
+  | Save -> walk_and_talk Walk_and_talk.save
+  | Talk | Answer _ | Scene | Named_action _ | Game _ -> unsupported event.id
+
+let game_actions ~options ~new_game ~change_settings ~map_tutorial ~pick_starter
+    =
+  [
+    ("new_game", new_game_action ~options ~new_game);
+    ("change_settings", ignoring_args change_settings);
+    ("map_tutorial", ignoring_args map_tutorial);
+    ("pick_starter", ignoring_args pick_starter);
+  ]
 
 let run ?on_event ~log ~backend ~l_stick_png ~options ~new_game ~change_settings
     ~map_tutorial ~pick_starter ~walk_and_talk checkpoint =
-  let run_own _event Sv_rules.Action.Opening_movie =
-    Result.map_error
-      (Engine_run.Failure.cause ~repeats:true "opening_movie")
-      (Opening_movie.run ~backend ~l_stick_png)
-  in
   let game : Sv_engine.Game.t =
     {
-      run_own;
+      run_own = run_own ~backend ~l_stick_png ~walk_and_talk;
       log;
-      run_builtin = (fun event -> unsupported event.id);
+      run_builtin = run_builtin ~walk_and_talk;
       game_actions =
-        [
-          ("new_game", new_game_action ~options ~new_game);
-          ("change_settings", ignoring_args change_settings);
-          ("map_tutorial", ignoring_args map_tutorial);
-          ("pick_starter", ignoring_args pick_starter);
-        ]
-        @ route_actions walk_and_talk;
+        game_actions ~options ~new_game ~change_settings ~map_tutorial
+          ~pick_starter;
       flag_holds = (fun _ -> false);
       position = (fun () -> None);
       between_rounds = (fun () -> unsupported "repeat");

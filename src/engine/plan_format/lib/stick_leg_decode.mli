@@ -4,4 +4,5 @@ val legs :
   where:string ->
   Json_field.obj ->
   (Engine_rules.Stick_leg.t list, string) result
-(** Reads [legs] as a list of angle and duration pairs. *)
+(** Reads [legs] as a list of angle and duration pairs: degrees (a whole or a
+    decimal number) and milliseconds (a whole number). *)
