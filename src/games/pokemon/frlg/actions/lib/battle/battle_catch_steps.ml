@@ -73,6 +73,7 @@ type tracker = {
   mutable balls_thrown : int;
   mutable last_action_was_throw : bool;
   mutable pending_event : CR.event option;
+  catch_end : balls_thrown:int -> CR.event;
 }
 
 let find_battle_index tr logical_slot =
@@ -112,9 +113,10 @@ let rec next_live_event ~log (battle : B.game_steps) cfg tr =
       battle.answer_use_next true;
       next_live_event ~log battle cfg tr
   | B.Switch_in -> Ok (CR.Forced_switch { fainted_slot = tr.active_slot })
-  | B.Battle_over ->
-      Ok (if tr.last_action_was_throw then CR.Caught else CR.Foe_ended)
-  | B.Move_learn when tr.last_action_was_throw -> Ok CR.Caught
+  (* A catch only on the nickname question held (Battle_catch_end). *)
+  | (B.Battle_over | B.Move_learn) when tr.last_action_was_throw ->
+      Ok (tr.catch_end ~balls_thrown:tr.balls_thrown)
+  | B.Battle_over -> Ok CR.Foe_ended
   | B.Timed_out -> Ok (CR.Unexpected "timed out waiting for FRLG battle event")
   | (B.Level_up | B.Move_learn | B.Evolution | B.Switch_offer) as ev ->
       Ok (CR.Unexpected ("unexpected battle prompt: " ^ B.event_name ev))
@@ -197,8 +199,11 @@ let send_in ~log (battle : B.game_steps) tr slot =
   switch_party ~log ~label:"forced switch" ~count_turn:false battle.send_in tr
     slot
 
-let make ?battle ?(log = ignore) cfg : CR.game_steps =
+let make ?battle ?catch_end ?(log = ignore) cfg : CR.game_steps =
   let battle = Option.value ~default:(BS.make ~log ()) battle in
+  let catch_end =
+    Option.value ~default:(Battle_catch_end.on_console ~log) catch_end
+  in
   let tr =
     {
       subscribed = false;
@@ -208,6 +213,7 @@ let make ?battle ?(log = ignore) cfg : CR.game_steps =
       balls_thrown = 0;
       last_action_was_throw = false;
       pending_event = None;
+      catch_end;
     }
   in
   Option.iter
@@ -275,26 +281,16 @@ let phase2_policy ?(ball_name = default_ball_name)
     ~false_swipe_move:slots.false_swipe_move ~wall:None
     ~send_in_order:slots.send_in_order
 
+(* Spore from slot 1, move 1, then balls: no False Swipe, no HP target. *)
 let spore_ball_policy ?(ball_name = default_ball_name)
     ?(max_balls = default_max_balls) ?(max_turns = default_max_turns) () :
     CS.policy =
   {
-    status_setter =
-      Some { slot = 1; move_slot = 1; hp_floor = default_hp_floor };
-    setup = None;
-    heavy_chipper = None;
+    (build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot:1 ~spore_move:1
+       ~swiper_slot:1 ~false_swipe_move:1 ~wall:None
+       ~send_in_order:default_phase1_slots.send_in_order)
+    with
     false_swiper = None;
-    wall = None;
-    ball_name;
-    fallback_ball = None;
-    max_balls;
     foe_hp_target = 1.0;
     foe_hp_rechip = 1.0;
-    reapply_status = true;
-    max_turns;
-    send_in_order = default_phase1_slots.send_in_order;
-    fallback_status_setter = None;
-    status_tries = None;
-    medicines = [];
-    heal_reserve = None;
   }

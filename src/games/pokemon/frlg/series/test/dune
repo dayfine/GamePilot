@@ -26,3 +26,21 @@
  (name test_dex_needs)
  (modules test_dex_needs)
  (libraries ounit2 matchers gamepilot.frlg_series gamepilot.repo_io))
+
+(test
+ (name test_census_cache)
+ (modules test_census_cache)
+ (libraries ounit2 matchers gamepilot.frlg_series unix))
+
+(test
+ (name test_census_command)
+ (modules test_census_command)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  unix
+  gamepilot.frlg_series
+  gamepilot.frlg_actions
+  gamepilot.run_options
+  gamepilot.repo_io))

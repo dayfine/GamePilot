@@ -1,0 +1,27 @@
+(** The last box census of each save ({!Frlg_actions.Box_census}), kept in the
+    local FRLG config folder
+    ([Repo_io.Repo_files.data_dir "GAMEPILOT_FRLG_CONFIG" "frlg"], [census/]): a
+    run may reuse it instead of walking the boxes again, while nothing passed on
+    that save since. GamePilot's own. *)
+
+(** Which save a census is of. *)
+type save =
+  | Console of string  (** The configured console's id: its one save. *)
+  | Mgba_state of string  (** An mGBA start state's path. *)
+
+val key : save -> string
+(** ["console-<id>"], or ["mgba-<md5 of the path>"]. *)
+
+val store : ?dir:string -> save -> Yojson.Safe.t -> (unit, string) result
+(** Keeps a census file ({!Frlg_actions.Census_ledger.to_census_json}) as the
+    save's census. *)
+
+val mark_pass : ?dir:string -> save -> (unit, string) result
+(** A checkpoint passed on the save: its census is out of date. *)
+
+val fresh : ?dir:string -> save -> string option
+(** The save's census file when it was kept after the save's last pass (and, on
+    mGBA, after its start state was written); else [None]. *)
+
+val load : string -> (Frlg_actions.Box_census_steps.entry list, string) result
+(** A census file's entries. *)

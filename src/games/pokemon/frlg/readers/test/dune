@@ -137,3 +137,15 @@
  (name test_shiny_encounter_detector)
  (modules test_shiny_encounter_detector)
  (libraries gamepilot.wire gamepilot.effects gamepilot.frlg_readers))
+
+(test
+ (name test_pc_screen_wallpaper)
+ (modules test_pc_screen_wallpaper)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.frlg_readers)
+ (preprocess
+  (pps ppx_deriving.show)))

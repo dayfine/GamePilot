@@ -41,3 +41,9 @@ val position : Postconditions.t -> Pose.t option
 val end_place : Postconditions.t -> Postconditions.t option
 (** The promised sign alone, the toy's end place (not its gold, a change, nor
     its flags); [None] when it promises none. *)
+
+val can_change :
+  Action.t Engine_rules.Event_action.t ->
+  Engine_postcondition.Postcondition.result ->
+  bool
+(** [true]: any event may make any promise of a change. *)

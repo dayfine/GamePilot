@@ -6,4 +6,5 @@
   gamepilot.switch
   gamepilot.run_options
   gamepilot.plza_story
-  gamepilot.bdsp_rng))
+  gamepilot.bdsp_rng
+  gamepilot.frlg_actions))
