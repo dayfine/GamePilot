@@ -506,7 +506,8 @@ std::optional<std::string> Server::take_lease(ClientConnection& client,
   const bool input = method == "submit" || method == "cancel" ||
                      method == "backend.load_state" ||
                      method == "backend.reset";
-  if (!backend_.info().takes_input && (input || method == "lease.acquire")) {
+  if (!backend_.info().takes_input &&
+      (input || method == "lease.acquire" || method == "keepawake.set")) {
     throw view_only_refusal(backend_.info().kind, method);
   }
   if (!input) {
@@ -591,6 +592,22 @@ pa::JsonObject Server::dispatch(ClientConnection& client,
     clear_input();
     shutdown_ = true;
     return shutdown_result();
+  }
+  // The console's holder says which keep-awake is in force (the toggle, a
+  // run's default); the daemon never knows why. It needs no lease: a person
+  // turns it off while a program holds the input.
+  if (method == "keepawake.set") {
+    const KeepAwakeSetParams set = decode_keepawake_set(request.params);
+    keep_awake_.set(
+        KeepAwakeOptions{static_cast<double>(set.seconds) * 1000, set.key},
+        clock_.now_ms());
+    const std::string setting =
+        keep_awake_.on()
+            ? set.key + " after " + std::to_string(set.seconds) + " s idle"
+            : "off";
+    std::fprintf(stderr, "daemon: keep-awake set by client %d: %s\n",
+                 client.number, setting.c_str());
+    return keepawake_set_result(set.seconds, set.key);
   }
   if (method == "backend.save_state") {
     const SaveParams save = decode_save(request.params);

@@ -815,6 +815,64 @@ void check_keep_awake_keys() {
   CHECK(refused);
 }
 
+// How many board commands press A (byte 3's bit 3, beside X and Y).
+int a_presses(const test::FakeConsole& console) {
+  int presses = 0;
+  for (const BoardCommand& command : console.board.commands()) {
+    presses += (command.message.buttons.button3 & 0x08) != 0 ? 1 : 0;
+  }
+  return presses;
+}
+
+// keepawake.set (v1.26) from a second connection while another holds the
+// lease: taken with no lease; the press waits for the lease to be free and the
+// window, which starts at the set; seconds 0 turns it off again.
+void check_keepawake_set() {
+  const Clock clock;
+  test::FakeConsole console(clock);
+  SwitchBackend backend(console.board.screen(60, 0, cv::Size(64, 36)),
+                        console.session, clock, SwitchOptions{});
+  ServerOptions options;
+  options.port = 47983;
+  Server server(backend, options, clock);
+  std::atomic<bool> stop{false};
+  std::thread serving([&] { server.run(stop); });
+
+  TestClient program = connect_client(options.port);
+  CHECK(
+      call(
+          program,
+          R"({"jsonrpc":"2.0","id":1,"method":"lease.acquire","params":{"owner":"program"}})")
+          .find("\"owner\":\"program\"") != std::string::npos);
+  TestClient holder = connect_client(options.port);
+  const std::string set = call(
+      holder,
+      R"({"jsonrpc":"2.0","id":1,"method":"keepawake.set","params":{"seconds":1,"key":"A"}})");
+  CHECK(set.find(R"("seconds":1)") != std::string::npos &&
+        set.find(R"("key":"A")") != std::string::npos);
+  sleep_ms(1300);
+  CHECK(a_presses(console) == 0);  // the lease is held
+
+  // Idle past the window once the lease is free: one press at once.
+  call(program, R"({"jsonrpc":"2.0","id":2,"method":"lease.release"})");
+  sleep_ms(500);
+  CHECK(a_presses(console) == 1);
+
+  const std::string off = call(
+      holder,
+      R"({"jsonrpc":"2.0","id":2,"method":"keepawake.set","params":{"seconds":0,"key":"A"}})");
+  CHECK(off.find(R"("seconds":0)") != std::string::npos);
+  const std::string bad = call(
+      holder,
+      R"({"jsonrpc":"2.0","id":3,"method":"keepawake.set","params":{"seconds":1,"key":"Q"}})");
+  CHECK(bad.find("-32602") != std::string::npos);
+  sleep_ms(1300);
+  CHECK(a_presses(console) == 1);
+
+  stop.store(true);
+  serving.join();
+}
+
 // Per-gap notifications under delivery "every" (v1.21), and absolute-time
 // submit `start_at_t_ms` on the live backend.
 void check_gap_notification_and_start_at() {
@@ -961,6 +1019,7 @@ int main() {
   check_stick_run();
   check_one_clock_and_cancel();
   check_keep_awake_keys();
+  check_keepawake_set();
   check_gap_notification_and_start_at();
   return TEST_RESULT();
 }

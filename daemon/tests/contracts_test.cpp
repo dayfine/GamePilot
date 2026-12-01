@@ -303,6 +303,29 @@ void check_lease(const std::map<std::string, pa::JsonValue>& files) {
   }
 }
 
+// keepawake.set (v1.26): the golden decodes to its setting and the result
+// reproduces the golden; a key that is no keep-awake key, or seconds out of
+// range, are refused as bad params.
+void check_keepawake_set(const std::map<std::string, pa::JsonValue>& files) {
+  const Request set = decode_request(files.at("66-keepawake_set.request.json"));
+  CHECK(set.method == "keepawake.set" && set.has_id);
+  const KeepAwakeSetParams params = decode_keepawake_set(set.params);
+  CHECK(params.seconds == 180 && params.key == "RStickNudge");
+  CHECK(keepawake_set_result(params.seconds, params.key) ==
+        result_of(files.at("67-keepawake_set.response.json")));
+  for (const char* bad :
+       {R"({"seconds":180,"key":"Q"})", R"({"seconds":-1,"key":"B"})",
+        R"({"seconds":86401,"key":"B"})", R"({"seconds":180})"}) {
+    bool threw = false;
+    try {
+      decode_keepawake_set(parse_message(bad).to_object_throw());
+    } catch (const RpcError& error) {
+      threw = error.code() == kInvalidParams;
+    }
+    CHECK(threw);
+  }
+}
+
 // The golden upload decodes to a 3x2 PNG whose hash is the golden response's.
 void check_upload(const std::map<std::string, pa::JsonValue>& files) {
   const Request upload =
@@ -675,11 +698,12 @@ int main() {
   const auto files = load_contracts();
   // One per protocol/v1 golden file. The checks below index files by name,
   // so they run only when every one is there.
-  constexpr std::size_t kGoldenFiles = 65;
+  constexpr std::size_t kGoldenFiles = 67;
   CHECK(files.size() == kGoldenFiles);
   if (files.size() == kGoldenFiles) {
     check_requests(files);
     check_lease(files);
+    check_keepawake_set(files);
     check_upload(files);
     check_encoders(files);
     check_changed_results(files);

@@ -84,6 +84,8 @@ let result_round_trips =
     );
     ( "shutdown",
       fun j -> Wire.Shutdown.(json_of_result (decoded (result_of_json j))) );
+    ( "keepawake.set",
+      fun j -> Wire.Keepawake.(json_of_result (decoded (result_of_json j))) );
   ]
 
 let read_golden dir file =

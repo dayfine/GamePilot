@@ -46,6 +46,10 @@ type call =
   | Shutdown
       (** [shutdown] (v1.23): release every button and end the daemon; its
           holder's way to stop it on every platform *)
+  | Keepawake_set of { seconds : int; key : string }
+      (** [keepawake.set] (v1.26): the console's holder says which keep-awake is
+          in force: after [seconds] with no input (0 = off), press [key] (a
+          button, or ["RStickNudge"]) *)
 
 val method_name : call -> string
 (** The call's method on the wire, e.g. ["backend.load_state"]. *)

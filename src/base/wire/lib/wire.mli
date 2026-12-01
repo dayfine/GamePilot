@@ -316,6 +316,9 @@ type call = Jsonrpc_call.call =
   | Shutdown
       (** (v1.23) every button released and the daemon ended: its holder's way
           to stop it on every platform *)
+  | Keepawake_set of { seconds : int; key : string }
+      (** (v1.26) the keep-awake in force from now: [key] after [seconds] with
+          no input, 0 = off; its holder's, on a connection of its own *)
 
 type request = Jsonrpc.request = { id : int; call : call }
 (** A call with the id its response will carry. *)
@@ -458,6 +461,9 @@ module Lease = Lease
 
 module Shutdown = Shutdown
 (** The [shutdown] method's result (v1.23). *)
+
+module Keepawake = Keepawake
+(** The [keepawake.set] method's result (v1.26). *)
 
 (** {1 Wire log} *)
 

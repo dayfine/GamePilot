@@ -23,11 +23,19 @@ let rec parse_lines acc = function
       | Ok parsed -> parse_lines (parsed :: acc) rest
       | Error e -> Error e)
 
-(* The program's connection: the one of the log's first client line. Other
-   clients' lines (a [gamepilot ctl] reading the screen) are not the
-   program's. *)
+(* A client line the program could have sent: not the holder's keep-awake
+   setting (v1.26), which may come on a connection of its own before the
+   program's first message. *)
+let program_message (l : Wire.log_line) =
+  match l.msg with
+  | Request { call = Keepawake_set _; _ } -> false
+  | _ -> l.dir = In
+
+(* The program's connection: the one of the log's first client line the
+   program could have sent. Other clients' lines (a [gamepilot ctl] reading
+   the screen, the holder's keep-awake setting) are not the program's. *)
 let program_lines (lines : (int * Wire.log_line) list) =
-  match List.find_opt (fun (_, (l : Wire.log_line)) -> l.dir = In) lines with
+  match List.find_opt (fun (_, l) -> program_message l) lines with
   | None -> lines
   | Some (_, first) ->
       List.filter
