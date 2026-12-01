@@ -139,16 +139,13 @@ let census ~log ~check =
           (List.filter (fun (e : Steps.entry) -> e.box = party_box) entries)));
   entries
 
-(* The ledger's lines against the census, on the log; the census kept in the
-   run folder. *)
+(* The ledger's lines against the census, then each Pokémon as a line the
+   series reads back from the run's log (Census_ledger.entries_of_log). *)
 let report ~log lines entries =
   List.iter
     (fun h -> log ("Census have: " ^ Census_ledger.have_text h ^ "."))
     (Census_ledger.tally lines entries);
-  Option.iter
-    (fun path -> log ("Census: kept as " ^ path ^ "."))
-    (Effects.keep_run_file Census_ledger.file_name
-       (Yojson.Safe.pretty_to_string (Census_ledger.to_census_json entries)))
+  List.iter (fun e -> log (Census_ledger.entry_line e)) entries
 
 let bad_check =
   Error

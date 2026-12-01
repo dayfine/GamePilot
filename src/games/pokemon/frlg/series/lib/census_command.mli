@@ -3,14 +3,26 @@
     generated checkpoint 00-box-census (Fly to Celadon City unless there, to its
     Center's PC, [box_census] with the ledger and the chain's catch species) run
     as a series of its own, judged and recorded like any checkpoint, its plan in
-    ["<runs>/00-box-census-plans"]. It saves nothing: the chain's first run goes
-    back to the save. With [--options census=reuse] the save's kept census is
-    used instead while nothing passed on that save since it was taken. Replaces
-    dex_progress.json, which missed Pokémon caught by hand or before tracking
-    (console B, 2026-11-30). *)
+    a temporary folder of its own (removed after). The census logs each Pokémon
+    ({!Frlg_actions.Census_ledger.entry_line}); its passing run's log is read
+    back and kept in that run's folder as census.json. It saves nothing: the
+    chain's first run goes back to the save. With [--options census=reuse] the
+    save's kept census is used instead while nothing passed on that save since
+    it was taken. Replaces dex_progress.json, which missed Pokémon caught by
+    hand or before tracking (console B, 2026-11-30). *)
 
 val id : string
 (** ["00-box-census"]. *)
+
+val save :
+  states:string ->
+  console_id:string option ->
+  from_id:string ->
+  Daemon_process.backend ->
+  (Census_cache.save, string) result
+(** The save a run's census is kept for: the console's id on a Switch (an
+    [Error] without one: no shared key), the chain's first start state in
+    [states] on mGBA. *)
 
 val census_option : string
 (** ["census"]: [run] (the default) or [reuse]. *)
@@ -22,25 +34,24 @@ val plan : Frlg_actions.Census_ledger.line list -> string list -> Yojson.Safe.t
 val counts :
   ?cache_dir:string ->
   options:Run_options.t ->
-  runs_dir:string ->
-  run_series:(plan_dir:string -> string list -> int) ->
-  Census_cache.save ->
+  run_series:(plan_dir:string -> string list -> Run_record.t option) ->
+  (Census_cache.save, string) result ->
   Frlg_actions.Census_ledger.line list ->
   string list ->
   (Dex_targets.counts, string) result
 (** The shiny Pokémon of the save by the species they count as
     ({!Frlg_actions.Census_ledger.shiny_counts}), from a census run with
-    [run_series] (exit code 0: passed), or the kept one; each ledger line's have
-    printed. [?cache_dir]: {!Census_cache}'s folder (tests). Fails when the
-    census fails, or on mGBA without the chain's start state. *)
+    [run_series] (its passing run's record, [None] when it did not pass), or the
+    kept one; each ledger line's have printed. [?cache_dir]: {!Census_cache}'s
+    folder (tests). Fails when the census fails, when the save is an [Error] (a
+    Switch with no console id), or on mGBA without the chain's start state. *)
 
 val filter :
   ?cache_dir:string ->
   plan_dir:string ->
   options:Run_options.t ->
-  runs_dir:string ->
-  run_series:(plan_dir:string -> string list -> int) ->
-  Census_cache.save ->
+  run_series:(plan_dir:string -> string list -> Run_record.t option) ->
+  (Census_cache.save, string) result ->
   string list ->
   (string list, string) result
 (** The checkpoints of [ids] the [target] option keeps ({!Dex_targets}), each

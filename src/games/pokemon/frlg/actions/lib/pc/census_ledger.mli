@@ -20,7 +20,7 @@ type have = {
 (** One line against the census. *)
 
 val file_name : string
-(** ["census.json"]: the census a run keeps in its folder. *)
+(** ["census.json"]: the census the series keeps in the run's folder. *)
 
 val census_option : string
 (** ["census"]. *)
@@ -61,3 +61,10 @@ val to_census_json : Box_census_steps.entry list -> Yojson.Safe.t
 val of_census_json :
   where:string -> Yojson.Safe.t -> (Box_census_steps.entry list, string) result
 (** The entries of a census file. *)
+
+val entry_line : Box_census_steps.entry -> string
+(** ["Census entry: {...}"]: one census Pokémon as the census logs it. *)
+
+val entries_of_log : string list -> Box_census_steps.entry list
+(** The census Pokémon of a run's log lines, in order; other lines are passed.
+*)

@@ -194,9 +194,11 @@ An evolution wild only out of reach counts the same: Dragonair only from the Saf
 Rod, Persian only on the Sevii Islands, Seadra only by Super Rod off Cinnabar or the Sevii Islands.
 A static encounter counts as a source (Electrode in the Power Plant, Hypno in the story).
 
-Each entry's `also` lists the evolutions its reason says that line must supply, which a box census
-counts as that species (a Seadra is a Horsea caught). An evolution with a wild or static source of
-its own counts only as itself: two Electrode leave a missing Voltorb still needed.
+Each entry's `also` lists the evolutions its reason says that line must supply: not wild in
+FireRed, or wild only out of this program's reach (Seadra, Persian, Dragonair). A box census counts
+them as that species (a Seadra is a Horsea caught). An evolution with a source of its own within
+reach (Electrode's static, a wild Gloom) counts only as itself: two Electrode leave a missing
+Voltorb still needed.
 
 `--options target=everything` (the default), `missing-on-dex` and `version-exclusive-uncaught`
 first run the box census: the generated checkpoint `00-box-census` flies to Celadon City, reads
@@ -261,6 +263,9 @@ than the save's last passing checkpoint.
   indoors fails it, as it fails any checkpoint that opens with a Fly.
 - Box numbers in the census are relative to the box the PC opens on: FireRed shows a box's name,
   never its number.
+- `--options census=reuse` trusts the kept census while no checkpoint passed on that save since.
+  It cannot see hand play, `gamepilot ctl` presses or a new save in between; reuse is opt-in, and
+  after any of those run the census again (the default).
 - Ball choice (`--options ball=...` and `--options balls=...`) overrides the ball thrown during
   catches; `01-ultra-balls` still buys Ultra Balls at Indigo Plateau (start from `02-shiny-voltorb`
   if you bring your own Poké Balls or Great Balls). When a plan omits `balls`, pre-flight computes

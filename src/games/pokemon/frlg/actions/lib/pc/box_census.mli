@@ -32,5 +32,5 @@ val handlers :
     [{"shiny_check": "all" | [<species>, ...], "ledger": [<line>, ...]}]: the
     summary is read for those species, the ledger's ({!Census_ledger.checks})
     and any slot PKMN DATA names no species for; then each ledger line's have is
-    logged and the census kept in the run folder as {!Census_ledger.file_name}.
-*)
+    logged, and each Pokémon as a {!Census_ledger.entry_line}, which the series
+    reads back from the run's log. *)

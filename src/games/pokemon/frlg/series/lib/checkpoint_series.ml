@@ -154,10 +154,20 @@ let keep_uncapped_end (setup : Run.setup) id ~next runs =
    (Census_cache; on mGBA the start state written after it says so). *)
 let census_stale (setup : Run.setup) =
   match (setup.backend, setup.console_id) with
-  | Daemon_process.Switch _, Some id -> Census_cache.mark_pass (Console id)
+  | Daemon_process.Switch _, Some id ->
+      Result.iter_error
+        (fun e -> print_endline ("[Checkpoints] census not marked stale: " ^ e))
+        (Census_cache.mark_pass (Console id))
   | _ -> ()
 
-let on_pass (setup : Run.setup) (cp : Run.checkpoint) ~next runs =
+(* The last passing run's record, for a caller that reads what it kept. *)
+let last_pass runs =
+  List.find_map
+    (fun (record, o) -> match o with Run.Passed _ -> Some record | _ -> None)
+    (List.rev runs)
+
+let on_pass ?passed (setup : Run.setup) (cp : Run.checkpoint) ~next runs =
+  Option.iter (fun f -> Option.iter f (last_pass runs)) passed;
   if cp.id <> Census_command.id then census_stale setup;
   if Event_range.keeps_end (Run.partial_range cp) setup.policy then
     keep_uncapped_end setup cp.id ~next runs
@@ -236,7 +246,7 @@ let run_trial_of setup (cp, round) (trial_ctx : Series_chain.trial) ~progress =
   let n = Option.value round ~default:trial_ctx.number in
   attempts setup cp n ~trial_ctx ~progress
 
-let hooks_of ~plan_dir ~first (setup : Run.setup) :
+let hooks_of ?passed ~plan_dir ~first (setup : Run.setup) :
     ( string,
       Run.checkpoint * int option,
       Run_record.t * Run.outcome )
@@ -251,12 +261,12 @@ let hooks_of ~plan_dir ~first (setup : Run.setup) :
     run_trial = run_trial_of setup;
     trial_of = (fun (_, o) -> Run.trial o);
     verdict_note = (fun (cp, _) -> Run.capped_note setup cp);
-    on_pass = (fun (cp, _) ~next runs -> on_pass setup cp ~next runs);
+    on_pass = (fun (cp, _) ~next runs -> on_pass ?passed setup cp ~next runs);
   }
 
-let run ~plan_dir (setup : Run.setup) ids ~after =
+let run ?passed ~plan_dir (setup : Run.setup) ids ~after =
   let hooks =
-    hooks_of ~plan_dir
+    hooks_of ?passed ~plan_dir
       ~first:(Option.value (List.nth_opt ids 0) ~default:"")
       setup
   in

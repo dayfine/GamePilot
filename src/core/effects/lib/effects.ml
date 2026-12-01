@@ -113,14 +113,6 @@ let keep_run_frame stem =
       let path = Filename.concat folder.dir name in
       if saved path then Some path else None
 
-let keep_run_file name text =
-  Option.map
-    (fun folder ->
-      let path = Filename.concat folder.dir name in
-      Out_channel.with_open_text path (fun oc -> output_string oc text);
-      path)
-    (Domain.DLS.get run_folder)
-
 (* The probe ids the [with_probes] calls running on this domain subscribed:
    an inner call leaves the ones an outer call holds to it. *)
 let held_ids = Domain.DLS.new_key (fun () -> [])

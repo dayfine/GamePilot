@@ -17,21 +17,26 @@ let census_path ?dir save = Filename.concat (dir_of dir) (key save ^ ".json")
 let pass_path ?dir save = Filename.concat (dir_of dir) (key save ^ ".last-pass")
 
 let mtime path =
-  if Sys.file_exists path then Some (Unix.stat path).st_mtime else None
+  Result.value ~default:None
+    (Repo_io.File_io.result (fun () ->
+         if Sys.file_exists path then Some (Unix.stat path).st_mtime else None))
 
-let rec ensure_dir d =
+let rec make_dir d =
   if d <> "" && d <> "." && d <> "/" && not (Sys.file_exists d) then (
-    ensure_dir (Filename.dirname d);
+    make_dir (Filename.dirname d);
     Unix.mkdir d dir_perm)
 
-let store ?dir save ~census_file =
-  ensure_dir (dir_of dir);
-  Run_record.copy_file ~src:census_file ~dst:(census_path ?dir save)
+let ensure_dir d = Repo_io.File_io.result (fun () -> make_dir d)
+
+let store ?dir save json =
+  let* () = ensure_dir (dir_of dir) in
+  Repo_io.Json_file.write (census_path ?dir save) json
 
 let mark_pass ?dir save =
-  ensure_dir (dir_of dir);
-  Out_channel.with_open_text (pass_path ?dir save) (fun oc ->
-      output_string oc (string_of_int (Run_record.now_ms ())))
+  let* () = ensure_dir (dir_of dir) in
+  Repo_io.File_io.result (fun () ->
+      Out_channel.with_open_text (pass_path ?dir save) (fun oc ->
+          output_string oc (string_of_int (Run_record.now_ms ()))))
 
 (* What a census must be newer than: the save's last passing checkpoint, and
    on mGBA the start state itself. *)

@@ -1,7 +1,7 @@
 {
   "format": "gamepilot-dex-needs/1",
   "game": "frlg",
-  "rule": "One shiny per species, plus one more for each evolution in its line that FireRed has no wild encounter of (assets/encounter_slots_firered.json): that evolution must come from a catch of this line. Lines in the user's order of 2026-11-30. \"also\": the evolutions the reason says this line must supply (not obtainable on their own), which a box census counts as the line; an evolution with its own wild or static source counts only as itself.",
+  "rule": "One shiny per species, plus one more for each evolution in its line that FireRed has no wild encounter of (assets/encounter_slots_firered.json): that evolution must come from a catch of this line. Lines in the user's order of 2026-11-30. \"also\": the evolutions this line's reason says it must supply, not wild in FireRed or wild only out of the program's reach (Seadra, Persian, Dragonair), which a box census counts as the line; an evolution with a source of its own within reach (Electrode, Gloom) counts only as itself.",
   "needs": [
     {
       "species": "magnemite",

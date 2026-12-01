@@ -226,13 +226,6 @@ let live_setup program (f : Pokemon_flags.flags) ~info ~world ~backend ~target
   }
 
 (* The save a census is of (Census_cache). *)
-let census_save (f : Pokemon_flags.flags) ~console_id ~from_id
-    (backend : Daemon_process.backend) : Census_cache.save =
-  match (backend, console_id) with
-  | Switch _, Some id -> Console id
-  | Switch _, None -> Console "switch"
-  | Mgba _, _ -> Mgba_state (Filename.concat f.states (from_id ^ ".start.ss"))
-
 let series_on program plan_dir (f : Pokemon_flags.flags) ~mode ~from_id ~to_id
     ~viewport ~console_id backend target =
   let* plan_dir, from_id =
@@ -252,19 +245,25 @@ let series_on program plan_dir (f : Pokemon_flags.flags) ~mode ~from_id ~to_id
   let* census_policy = Checkpoint_trials.policy Checkpoint_trials.Testing in
   let run_series ~plan_dir ids =
     let setup = setup_for ~mode:Testing ~policy:census_policy ids in
-    Checkpoint_series.run ~plan_dir
-      {
-        setup with
-        save_after_pass = false;
-        close_game = false;
-        from_event = None;
-      }
-      ids ~after:None
+    let passed = ref None in
+    let code =
+      Checkpoint_series.run
+        ~passed:(fun r -> passed := Some r)
+        ~plan_dir
+        {
+          setup with
+          save_after_pass = false;
+          close_game = false;
+          from_event = None;
+        }
+        ids ~after:None
+    in
+    if code = 0 then !passed else None
   in
   let* selected =
-    Census_command.filter ~plan_dir ~options:program.options
-      ~runs_dir:f.runs_dir ~run_series
-      (census_save f ~console_id ~from_id:range.from_id backend)
+    Census_command.filter ~plan_dir ~options:program.options ~run_series
+      (Census_command.save ~states:f.states ~console_id ~from_id:range.from_id
+         backend)
       range.selected
   in
   let* () = check_from_event f mode ~checkpoints:(List.length selected) in

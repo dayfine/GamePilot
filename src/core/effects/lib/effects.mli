@@ -183,12 +183,6 @@ val keep_run_frame : string -> string option
     digit made a dash. [None] outside {!with_run_folder} (tests, ctl) or when
     the daemon refuses the save (an older daemon). *)
 
-val keep_run_file : string -> string -> string option
-(** [keep_run_file name text] writes [text] into the run folder as [name] and
-    returns its path: what a step read that the run's command reads back after
-    it (the box census, [census.json]). [None] outside {!with_run_folder}
-    (tests, ctl). *)
-
 val upload_template : string -> template_hash
 (** [upload_template png] registers a template from a PNG file's bytes and
     returns its hash. The handler sends each distinct PNG once per connection:

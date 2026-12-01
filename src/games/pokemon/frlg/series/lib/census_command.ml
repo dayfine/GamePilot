@@ -7,7 +7,7 @@ module L = Frlg_actions.Census_ledger
 
 let ( let* ) = Result.bind
 let id = "00-box-census"
-let dir_perm = 0o755
+let say line = print_endline ("[Census] " ^ line)
 let census_option = L.census_option
 let skip_field s = [ ("skip_if", `List [ `String s ]) ]
 let after_field p = [ ("declared_after", `Assoc [ ("place", `String p) ]) ]
@@ -63,79 +63,89 @@ let plan lines catch_species =
       ("execution", `Assoc [ ("menu", `String "full") ]);
     ]
 
-let write_plan ~runs_dir lines catch_species =
-  let dir = Filename.concat runs_dir (id ^ "-plans") in
-  if not (Sys.file_exists dir) then Unix.mkdir dir dir_perm;
-  Yojson.Safe.to_file
-    (Filename.concat dir (id ^ Plan_dir.plan_suffix))
-    (plan lines catch_species);
-  dir
-
-let contains part s =
-  let n = String.length part in
-  let rec at i =
-    i + n <= String.length s && (String.sub s i n = part || at (i + 1))
+(* A plan folder of the census's own: two consoles' census runs at once cannot
+   cross. *)
+let write_plan lines catch_species =
+  let* dir =
+    Repo_io.File_io.result (fun () -> Filename.temp_dir "gamepilot-census-" "")
   in
-  at 0
+  let file = Filename.concat dir (id ^ Plan_dir.plan_suffix) in
+  let* () = Repo_io.Json_file.write file (plan lines catch_species) in
+  Ok (dir, file)
 
-(* The census file of the newest census run started at or after [since]. *)
-let kept_census ~runs_dir ~since =
-  Sys.readdir runs_dir |> Array.to_list
-  |> List.filter (contains ("-" ^ id ^ "-"))
-  |> List.map (fun d ->
-         Filename.concat (Filename.concat runs_dir d) L.file_name)
-  |> List.filter_map (fun f ->
-         if Sys.file_exists f then Some ((Unix.stat f).st_mtime, f) else None)
-  |> List.filter (fun (t, _) -> t >= since)
-  |> List.sort compare |> List.rev
-  |> function
-  | (_, f) :: _ -> Ok f
-  | [] -> Error "the box census kept no census.json"
+let remove_plan (dir, file) =
+  Result.iter_error
+    (fun e -> say ("plan folder not removed: " ^ e))
+    (Repo_io.File_io.result (fun () ->
+         Sys.remove file;
+         Sys.rmdir dir))
+
+let save ~states ~console_id ~from_id (backend : Daemon_process.backend) :
+    (Census_cache.save, string) result =
+  match (backend, console_id) with
+  | Switch _, Some id -> Ok (Console id)
+  | Switch _, None -> Error "the box census needs the console's id"
+  | Mgba _, _ ->
+      Ok (Mgba_state (Filename.concat states (from_id ^ ".start.ss")))
+
+let copy_start path =
+  Run_record.copy_file ~src:path
+    ~dst:(Filename.concat (Filename.dirname path) (id ^ ".start.ss"))
 
 (* mGBA: the census starts from the chain's first start state. *)
 let start_state (save : Census_cache.save) =
   match save with
   | Console _ -> Ok ()
   | Mgba_state path when Sys.file_exists path ->
-      Ok
-        (Run_record.copy_file ~src:path
-           ~dst:(Filename.concat (Filename.dirname path) (id ^ ".start.ss")))
+      Repo_io.File_io.result (fun () -> copy_start path)
   | Mgba_state path -> Error ("no start state " ^ path)
 
-let run_census ?cache_dir ~runs_dir ~run_series save lines catch_species =
-  let dir = write_plan ~runs_dir lines catch_species in
-  let* () = start_state save in
-  let since = Unix.gettimeofday () in
-  if run_series ~plan_dir:dir [ id ] <> 0 then
-    Error "the box census did not pass"
-  else
-    let* file = kept_census ~runs_dir ~since in
-    Census_cache.store ?dir:cache_dir save ~census_file:file;
-    Ok file
+(* The Pokémon the census run logged ({!L.entry_line}). *)
+let census_of_run record =
+  let* text =
+    Repo_io.File_io.result (fun () ->
+        In_channel.with_open_bin
+          (Run_record.path record "story.log")
+          In_channel.input_all)
+  in
+  match L.entries_of_log (String.split_on_char '\n' text) with
+  | [] -> Error "the box census logged no Pokémon"
+  | entries -> Ok entries
 
-let say line = print_endline ("[Census] " ^ line)
+let run_census ?cache_dir ~run_series save lines catch_species =
+  let* plan = write_plan lines catch_species in
+  let record =
+    let* () = start_state save in
+    Option.to_result ~none:"the box census did not pass"
+      (run_series ~plan_dir:(fst plan) [ id ])
+  in
+  remove_plan plan;
+  let* record = record in
+  let* entries = census_of_run record in
+  let json = L.to_census_json entries in
+  let* () = Repo_io.Json_file.write (Run_record.path record L.file_name) json in
+  let* () = Census_cache.store ?dir:cache_dir save json in
+  Ok entries
 
-let census_file ?cache_dir ~options ~runs_dir ~run_series save lines
-    catch_species =
-  let run_census = run_census ?cache_dir in
+let census ?cache_dir ~options ~run_series save lines catch_species =
+  let run () = run_census ?cache_dir ~run_series save lines catch_species in
   match
     ( Run_options.find options census_option,
       Census_cache.fresh ?dir:cache_dir save )
   with
   | Some "reuse", Some file ->
       say ("reusing " ^ file ^ ": nothing passed on this save since");
-      Ok file
+      Census_cache.load file
   | Some "reuse", None ->
       say "no census since this save's last pass: walking the boxes";
-      run_census ~runs_dir ~run_series save lines catch_species
-  | _ -> run_census ~runs_dir ~run_series save lines catch_species
+      run ()
+  | _ -> run ()
 
-let counts ?cache_dir ~options ~runs_dir ~run_series save lines catch_species =
-  let* file =
-    census_file ?cache_dir ~options ~runs_dir ~run_series save lines
-      catch_species
+let counts ?cache_dir ~options ~run_series save lines catch_species =
+  let* save = save in
+  let* entries =
+    census ?cache_dir ~options ~run_series save lines catch_species
   in
-  let* entries = Census_cache.load file in
   List.iter (fun h -> say (L.have_text h)) (L.tally lines entries);
   Ok (L.shiny_counts lines entries)
 
@@ -156,8 +166,8 @@ let counts_census = function
   | Dex_targets.Everything | Missing_on_dex | Version_exclusive_uncaught -> true
   | Version_exclusive | Specific_list _ -> false
 
-let filter ?cache_dir ~plan_dir ~options ~runs_dir ~run_series save ids =
-  let census = counts ?cache_dir ~options ~runs_dir ~run_series save in
+let filter ?cache_dir ~plan_dir ~options ~run_series save ids =
+  let census = counts ?cache_dir ~options ~run_series save in
   let* target = Dex_targets.of_options options in
   let* lines = Dex_needs.load_lines ~plan_dir in
   let wanted = Dex_needs.wanted_of lines in

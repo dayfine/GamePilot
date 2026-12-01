@@ -5,16 +5,13 @@ open OUnit2
 open Matchers
 open Frlg_series
 
+let save = Census_cache.Console "console-b"
+
 (* A tick, so the next file's time is later than the last one's. *)
 let tick () = Unix.sleepf 0.02
 let with_config f = f (Filename.temp_dir "census_cache_" "")
-
-let census dir =
-  let file = Filename.concat dir "census.json" in
-  Out_channel.with_open_text file (fun oc -> output_string oc "{}");
-  file
-
-let save = Census_cache.Console "console-b"
+let store dir = ignore (Census_cache.store ~dir save (`Assoc []) : _ result)
+let mark dir s = ignore (Census_cache.mark_pass ~dir s : _ result)
 let is_fresh dir = Option.is_some (Census_cache.fresh ~dir save)
 
 let cases =
@@ -23,21 +20,21 @@ let cases =
       with_config (fun dir -> assert_that (is_fresh dir) (equal_to false)) );
     ( "kept after the last pass: fresh" >:: fun _ ->
       with_config (fun dir ->
-          Census_cache.mark_pass ~dir save;
+          mark dir save;
           tick ();
-          Census_cache.store ~dir save ~census_file:(census dir);
+          store dir;
           assert_that (is_fresh dir) (equal_to true)) );
     ( "a pass after it: out of date" >:: fun _ ->
       with_config (fun dir ->
-          Census_cache.store ~dir save ~census_file:(census dir);
+          store dir;
           tick ();
-          Census_cache.mark_pass ~dir save;
+          mark dir save;
           assert_that (is_fresh dir) (equal_to false)) );
     ( "another save's pass leaves it fresh" >:: fun _ ->
       with_config (fun dir ->
-          Census_cache.store ~dir save ~census_file:(census dir);
+          store dir;
           tick ();
-          Census_cache.mark_pass ~dir (Console "console-a");
+          mark dir (Console "console-a");
           assert_that (is_fresh dir) (equal_to true)) );
   ]
 

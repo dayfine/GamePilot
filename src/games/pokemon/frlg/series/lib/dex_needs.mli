@@ -2,9 +2,10 @@
     many shinies of each species it wants, with the reason and the checkpoint
     that catches it. Format ["gamepilot-dex-needs/1"]:
     [{"format", "game", "rule", "needs": [{"species", "wanted", "why",
-     "checkpoint", "also"}]}], ["also"] (optional) the evolutions a box census
-    counts as this species ({!Frlg_actions.Census_ledger.line}). GamePilot's
-    own. *)
+     "checkpoint", "also"}]}], ["also"] (optional) the evolutions the reason
+    says this line must supply (not wild, or wild only out of reach), which a
+    box census counts as this species ({!Frlg_actions.Census_ledger.line}).
+    GamePilot's own. *)
 
 val file_name : string
 (** ["needs.json"]. *)

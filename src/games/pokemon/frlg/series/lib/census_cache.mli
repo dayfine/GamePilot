@@ -12,10 +12,11 @@ type save =
 val key : save -> string
 (** ["console-<id>"], or ["mgba-<md5 of the path>"]. *)
 
-val store : ?dir:string -> save -> census_file:string -> unit
-(** Keeps a run's census file as the save's census. *)
+val store : ?dir:string -> save -> Yojson.Safe.t -> (unit, string) result
+(** Keeps a census file ({!Frlg_actions.Census_ledger.to_census_json}) as the
+    save's census. *)
 
-val mark_pass : ?dir:string -> save -> unit
+val mark_pass : ?dir:string -> save -> (unit, string) result
 (** A checkpoint passed on the save: its census is out of date. *)
 
 val fresh : ?dir:string -> save -> string option

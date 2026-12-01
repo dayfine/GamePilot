@@ -1,5 +1,5 @@
 (* Census_command: the dex collection's chain filtered by a census run (a
-   fake series that keeps a census file as the real one's run would), its
+   fake series whose run logs the census as the real one's would), its
    generated plan, and a fresh census reused without a run. *)
 
 open OUnit2
@@ -38,15 +38,19 @@ let census =
     mon ~shiny:false 0 3 "clefairy";
   ]
 
-(* A census run: its record folder with the census file; how many ran. *)
+(* A census run: its record folder, the census's log lines in its story.log;
+   how many ran. *)
 let fake_series runs_dir ran ~plan_dir:_ _ =
   incr ran;
-  let dir = Filename.concat runs_dir "2026-11-30-00-box-census-testing-1" in
-  if not (Sys.file_exists dir) then Unix.mkdir dir 0o755;
-  Yojson.Safe.to_file
-    (Filename.concat dir Frlg_actions.Census_ledger.file_name)
-    (Frlg_actions.Census_ledger.to_census_json census);
-  0
+  let name = Printf.sprintf "2026-11-30-00-box-census-testing-%d" !ran in
+  let record = { Run_record.dir = Filename.concat runs_dir name; name } in
+  Unix.mkdir record.dir 0o755;
+  Out_channel.with_open_text (Run_record.path record "story.log") (fun oc ->
+      List.iter
+        (fun e ->
+          output_string oc (Frlg_actions.Census_ledger.entry_line e ^ "\n"))
+        census);
+  Some record
 
 let ids = [ "22-switch-dratini"; "23-switch-clefairy" ]
 
@@ -55,14 +59,32 @@ let start runs_dir =
   let path = Filename.concat runs_dir "22-switch-dratini.start.ss" in
   if not (Sys.file_exists path) then
     Out_channel.with_open_bin path (fun oc -> output_string oc "state");
-  Census_cache.Mgba_state path
+  Ok (Census_cache.Mgba_state path)
 
 let filter ?(pairs = []) runs_dir ran =
   Census_command.filter ~cache_dir:runs_dir ~plan_dir ~options:(options pairs)
-    ~runs_dir ~run_series:(fake_series runs_dir ran) (start runs_dir) ids
+    ~run_series:(fake_series runs_dir ran) (start runs_dir) ids
 
 let cases =
   [
+    ( "a Switch with no console id: an error, no census" >:: fun _ ->
+      let ran = ref 0 in
+      let runs = Filename.temp_dir "census_runs_" "" in
+      let result =
+        Census_command.filter ~cache_dir:runs ~plan_dir ~options:(options [])
+          ~run_series:(fake_series runs ran)
+          (Error "the box census needs the console's id") ids
+      in
+      assert_that (result, !ran) (pair is_error (equal_to 0)) );
+    ( "the census run's folder keeps census.json" >:: fun _ ->
+      let runs = Filename.temp_dir "census_runs_" "" in
+      ignore (filter runs (ref 0) : (string list, string) result);
+      assert_that
+        (Sys.file_exists
+           (Filename.concat
+              (Filename.concat runs "2026-11-30-00-box-census-testing-1")
+              Frlg_actions.Census_ledger.file_name))
+        (equal_to true) );
     ( "the census's shinies skip a line that has its count" >:: fun _ ->
       let runs = Filename.temp_dir "census_runs_" "" in
       assert_that

@@ -127,3 +127,18 @@ let of_census_json ~where json =
   if f <> census_format then
     J.error "%sformat is %S, not %S" where f census_format
   else J.records ~where "entries" fields entry_of_json
+
+let entry_prefix = "Census entry: "
+let entry_line e = entry_prefix ^ Yojson.Safe.to_string (entry_json e)
+
+let entry_of_line line =
+  let n = String.length entry_prefix in
+  if String.length line > n && String.sub line 0 n = entry_prefix then
+    match
+      Repo_io.Json_file.of_string (String.sub line n (String.length line - n))
+    with
+    | Ok (`Assoc fields) -> Result.to_option (entry_of_json ~where:"" fields)
+    | _ -> None
+  else None
+
+let entries_of_log lines = List.filter_map entry_of_line lines
