@@ -35,6 +35,23 @@ let reset_switch_to_home ~log ~picture ~tile =
       : Wire.batch_done);
   or_fail ~stage:"return_home" (Switch.Console_park.park ~log ~picture tile)
 
+let park_for_takeover ~log ~picture tile =
+  match Switch.Console_park.park ~log ~picture tile with
+  | Ok () ->
+      log
+        "!!! The game is suspended on HOME: resume it (A on its tile) to take \
+         over the battle."
+  | Error e -> log ("!!! Could not park on HOME (" ^ e ^ "): take over now.")
+
+let hand_over ~log mode reason =
+  log ("!!! SHINY NEEDS A PERSON: " ^ reason ^ ". Nothing is reset.");
+  Option.iter
+    (fun path -> log ("!!! Takeover frame (run folder): " ^ path))
+    (Effects.keep_run_frame "takeover");
+  match mode with
+  | Mgba -> log "!!! mGBA: the battle is left as it is."
+  | Switch { picture; tile } -> park_for_takeover ~log ~picture tile
+
 let reset_and_submit ~log mode presses =
   match mode with
   | Mgba ->

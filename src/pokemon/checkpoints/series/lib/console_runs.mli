@@ -7,8 +7,8 @@
     (when the series saves after a pass) and its end kept as the next start's
     frame; a run that failed returns to the last save, so the console is left at
     the checkpoint's start for a rerun once the code is fixed; a run stopped
-    from the watch page is left where it stopped. A failed or stopped run never
-    saves.
+    from the watch page, or left for a person to take over (a shiny in battle),
+    is left where it stopped. A failed or stopped run never saves.
 
     The fork's AutoStory on the console does the same per checkpoint: its
     [frlg_save_policy] saves after a passing checkpoint and its
@@ -24,6 +24,10 @@ type outcome =
       (** Every event passed, but the end position or a postcondition did not.
       *)
   | Stopped  (** Stop was pressed on the watch page. *)
+  | Needs_takeover
+      (** A handler failed with {!Pokemon_engine.needs_takeover_code}: a shiny
+          in battle the program could not catch, the game suspended on HOME.
+          Nothing after it resets, reloads or saves. *)
 
 type step =
   | Return_to_save  (** Soft reset to the last save. *)
@@ -37,7 +41,9 @@ val before_run : already_at_start:bool -> step list
 val after_run : save_after_pass:bool -> outcome -> step list
 
 val outcome_of_failure : Failure.reason -> outcome
-(** [Not_at_end] and [Unmet_postconditions] are end checks; the rest, events. *)
+(** [Not_at_end] and [Unmet_postconditions] are end checks; a handler's
+    {!Pokemon_engine.needs_takeover_code}, [Needs_takeover]; the rest, events.
+*)
 
 val step_name : step -> string
 val outcome_name : outcome -> string

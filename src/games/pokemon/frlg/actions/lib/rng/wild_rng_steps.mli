@@ -90,6 +90,7 @@ val legacy_catch :
 
 val policy_catch_for :
   log:(string -> unit) ->
+  ?reset_mode:Rng_reset.mode ->
   find_encounter:(unit -> bool) ->
   ?on_miss:(party:int -> unit) ->
   catch_mode:Wild_rng_plan.catch_mode ->
