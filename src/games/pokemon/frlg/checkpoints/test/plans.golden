@@ -499,6 +499,72 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/28-seafoam-b1f-boulders.plan.json
+frlg 28-seafoam-b1f-boulders from SeafoamIslands_B1F (29, 8) south: 4 route, 2 game_action
+to_east_boulder: [run] route to SeafoamIslands_B1F (31, 8) west
+push_east_in: [push_boulder] game_action {"direction":"west","tiles":2,"activate":true}
+up_to_1f: [run] route to SeafoamIslands_1F (21, 9) north
+to_west_boulder: [run] route to SeafoamIslands_B1F (21, 8) east
+push_west_in: [push_boulder] game_action {"direction":"east","tiles":1,"activate":true}
+drop_to_b2f: [run] route to SeafoamIslands_B2F (22, 7) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/29-seafoam-b2f-boulders.plan.json
+frlg 29-seafoam-b2f-boulders from SeafoamIslands_B2F (22, 7) south: 7 route, 2 game_action
+to_west_boulder: [run] route to SeafoamIslands_B2F (21, 8) east
+push_west_in: [push_boulder] game_action {"direction":"east","tiles":2,"activate":true}
+up_to_b1f_ledge: [run] route to SeafoamIslands_B1F (3, 4)
+down_b1f_west_side: [run] route to SeafoamIslands_B1F (3, 12)
+to_b1f_stairs: [run] route to SeafoamIslands_B1F (8, 12)
+up_to_1f: [run] route to SeafoamIslands_1F (30, 9) north
+to_east_boulder: [run] route to SeafoamIslands_B2F (31, 8) west
+push_east_in: [push_boulder] game_action {"direction":"west","tiles":3,"activate":true}
+drop_to_b3f: [run] route to SeafoamIslands_B3F (24, 9) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/30-seafoam-b3f-boulders.plan.json
+frlg 30-seafoam-b3f-boulders from SeafoamIslands_B3F (24, 9) south: 8 route, 7 game_action
+up_the_middle: [run] route to SeafoamIslands_B3F (17, 7)
+repel: [use_item] game_action {"item":"super-repel"}
+above_west_boulder: [run] route to SeafoamIslands_B3F (6, 16) south
+push_west_in: [push_boulder] game_action {"direction":"south","tiles":1,"activate":true}
+below_east_boulder: [run] route to SeafoamIslands_B3F (13, 17) north
+push_east_away: [push_boulder] game_action {"direction":"north","tiles":2}
+above_middle_boulder: [run] route to SeafoamIslands_B3F (12, 15) south
+push_middle_down: [push_boulder] game_action {"direction":"south","tiles":1}
+east_of_middle_boulder: [run] route to SeafoamIslands_B3F (13, 17) west
+push_middle_west: [push_boulder] game_action {"direction":"west","tiles":3}
+east_of_other_boulder: [run] route to SeafoamIslands_B3F (10, 16) west
+push_other_away: [push_boulder] game_action {"direction":"west","tiles":1}
+face_middle_boulder: [run] route to SeafoamIslands_B3F (9, 16) south
+push_middle_in: [push_boulder] game_action {"direction":"south","tiles":1}
+drop_to_b4f: [run] route to SeafoamIslands_B4F (9, 17) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/31-seafoam-articuno-front.plan.json
+frlg 31-seafoam-articuno-front from SeafoamIslands_B4F (9, 17) south: 1 route, 1 game_action
+to_articuno: [run] route to SeafoamIslands_B4F (9, 3) north
+catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/32-articuno.plan.json
+frlg 32-articuno from SeafoamIslands_B4F (9, 3) north: 4 game_action
+cure.catcher: [use_item] game_action {"item":"full-heal","target_slot":1}
+cure.swiper: [use_item] game_action {"item":"full-heal","target_slot":2}
+save_cured: [save_game] game_action {}
+static_rng: [static_rng] game_action {"species":"articuno","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1,"attempts":25}
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolution-stones.plan.json
 frlg 01-evolution-stones from anywhere outdoors: 6 game_action, 4 route
 fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity

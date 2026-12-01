@@ -1,0 +1,121 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "30-seafoam-b3f-boulders",
+    "title": "From Seafoam Islands B3F where 29 dropped: both B3F Strength boulders that block B4F's current pushed into their holes, dropped to B4F with its current stopped, saved",
+    "start": {"map": "SeafoamIslands_B3F", "tiles": [[24, 9]], "facing": "south"},
+    "events": [
+      {
+        "id": "up_the_middle",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "SeafoamIslands_B3F", "tiles": [[17, 7]]}},
+        "why": "Off the water where 29 dropped and up onto the middle ledge (pret elevation 4) by the rock stairs (21, 9), in one walk: the check that Surf is off reads the water at the shore tile (21, 10) as Surf's mount (mGBA, 2026-11-30), so the walk does not stop there. 29's Super Repel runs out on the way (12 steps left at 29's end on mGBA)."
+      },
+      {
+        "id": "repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {"item": "super-repel"},
+        "why": "No wild battles between the pushes. If the old one still lingers, the game keeps this one in the bag and says so."
+      },
+      {
+        "id": "above_west_boulder",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "SeafoamIslands_B3F", "tiles": [[6, 16]], "facing": "south"}},
+        "why": "Down the ledge, along the south shore (elevation 3) and up to above the west boulder (6, 17), facing it. The maps carry no elevation; this walk keeps to the game's levels."
+      },
+      {
+        "id": "push_west_in",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {"direction": "south", "tiles": 1, "activate": true},
+        "why": "Strength on for this floor, then the boulder one tile south into the hole (6, 18): it falls to B4F."
+      },
+      {
+        "id": "below_east_boulder",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "SeafoamIslands_B3F", "tiles": [[13, 17]], "facing": "north"}},
+        "why": "Round to below the boulder (13, 16), facing it."
+      },
+      {
+        "id": "push_east_away",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {"direction": "north", "tiles": 2},
+        "why": "That boulder two tiles north to (13, 14), out of the way: it reveals nothing below."
+      },
+      {
+        "id": "above_middle_boulder",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "SeafoamIslands_B3F", "tiles": [[12, 15]], "facing": "south"}},
+        "why": "West to above the boulder (12, 16), facing it."
+      },
+      {
+        "id": "push_middle_down",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {"direction": "south", "tiles": 1},
+        "why": "That boulder one tile south to (12, 17), onto the row above the hole (9, 18)."
+      },
+      {
+        "id": "east_of_middle_boulder",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "SeafoamIslands_B3F", "tiles": [[13, 17]], "facing": "west"}},
+        "why": "Round to its east, facing it."
+      },
+      {
+        "id": "push_middle_west",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {"direction": "west", "tiles": 3},
+        "why": "Three tiles west to (9, 17), right above the hole (9, 18)."
+      },
+      {
+        "id": "east_of_other_boulder",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "SeafoamIslands_B3F", "tiles": [[10, 16]], "facing": "west"}},
+        "why": "Up to the east of the boulder (9, 16), facing it."
+      },
+      {
+        "id": "push_other_away",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {"direction": "west", "tiles": 1},
+        "why": "That boulder one tile west to (8, 16), out of the way: the player stands on (9, 16), above the middle boulder."
+      },
+      {
+        "id": "face_middle_boulder",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "SeafoamIslands_B3F", "tiles": [[9, 16]], "facing": "south"}},
+        "why": "Turn to face the middle boulder at (9, 17)."
+      },
+      {
+        "id": "push_middle_in",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {"direction": "south", "tiles": 1},
+        "why": "The middle boulder into the hole (9, 18): it falls to B4F, and with both there B4F's current stops."
+      },
+      {
+        "id": "drop_to_b4f",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "seafoam_b4f_west_hole_landing"}},
+        "why": "A step south into the hole drops the player onto B4F's water at (9, 17), surfing, above the two boulders: the current has stopped."
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Catches nothing: the fourth floor of the Articuno trip (dayfine/GamePilot#593). Starts where 29-seafoam-b2f-boulders saves, surfing on B3F with its current stopped, with a party member that knows Strength and a Super Repel in the bag. The boulders at (6, 17) and (12, 16) are the ones whose fall stops B4F's current (pret SeafoamIslands_B3F/scripts.inc: FLAG_HIDE_SEAFOAM_B4F_BOULDER_1 and _2); the other two are pushed out of the way. On the mGBA save, run it with --options target=version-exclusive to skip the box census."
+  }
+}

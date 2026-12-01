@@ -296,6 +296,30 @@
       "stand": [6, 21],
       "facing": "north"
     },
+    "seafoam_b2f_west_hole_landing": {
+      "map": "SeafoamIslands_B2F",
+      "object": {"not_in_maps": "where a drop through Seafoam Islands B1F's west hole (23, 8) lands the player (warp_7), facing south as every drop leaves them; B2F's first boulder appears below at (22, 8) once B1F's first boulder fell"},
+      "stand": [22, 7],
+      "facing": "south"
+    },
+    "seafoam_b3f_east_hole_landing": {
+      "map": "SeafoamIslands_B3F",
+      "object": {"not_in_maps": "where a drop through Seafoam Islands B2F's east hole (27, 8) lands the player (warp_6), surfing, facing south as every drop leaves them; with both B2F boulders fallen the current here has stopped"},
+      "stand": [24, 9],
+      "facing": "south"
+    },
+    "seafoam_b4f_west_hole_landing": {
+      "map": "SeafoamIslands_B4F",
+      "object": {"not_in_maps": "where a drop through Seafoam Islands B3F's hole (9, 18) lands the player, surfing, facing south as every drop leaves them; with both B3F boulders fallen the current here has stopped"},
+      "stand": [9, 17],
+      "facing": "south"
+    },
+    "seafoam_b4f_articuno_front": {
+      "map": "SeafoamIslands_B4F",
+      "object": {"npc": "SeafoamIslands_B4F_EventScript_Articuno"},
+      "stand": [9, 3],
+      "facing": "north"
+    },
     "seafoam_b1f_east_hole_landing": {
       "map": "SeafoamIslands_B1F",
       "object": {"not_in_maps": "where a drop through Seafoam Islands 1F's east hole (30, 8) lands the player (warp_10), facing south as every drop leaves them; B1F's second boulder appears at (30, 8) once 1F's second boulder fell"},

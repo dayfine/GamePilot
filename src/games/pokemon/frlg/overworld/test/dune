@@ -76,9 +76,13 @@
  (preprocess
   (pps ppx_test_matcher)))
 
-(test
- (name test_seafoam_boulders)
- (modules test_seafoam_boulders)
+(tests
+ (names test_seafoam_boulders test_seafoam_lower_floors test_seafoam_b3f_b4f)
+ (modules
+  seafoam_legs
+  test_seafoam_boulders
+  test_seafoam_lower_floors
+  test_seafoam_b3f_b4f)
  (libraries
   ounit2
   matchers

@@ -1,0 +1,58 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "28-seafoam-b1f-boulders",
+    "title": "From Seafoam Islands B1F where 27 dropped: both B1F Strength boulders pushed into their holes, dropped to B2F, saved",
+    "start": {"map": "SeafoamIslands_B1F", "tiles": [[29, 8]], "facing": "south"},
+    "events": [
+      {
+        "id": "to_east_boulder",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "SeafoamIslands_B1F", "tiles": [[31, 8]], "facing": "west"}},
+        "why": "Round to the east of the boulder 27 brought down to (30, 8), facing it: the hole (28, 8) is two tiles beyond it."
+      },
+      {
+        "id": "push_east_in",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {"direction": "west", "tiles": 2, "activate": true},
+        "why": "Strength on for this floor, then the boulder two tiles west into the hole (28, 8): it falls to B2F (30, 8), and the player stands at (29, 8)."
+      },
+      {
+        "id": "up_to_1f",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "SeafoamIslands_1F", "tiles": [[21, 9]], "facing": "north"}},
+        "why": "B1F's east cave has no way on foot to its west boulder: up the ladder (31, 4) to 1F, and round 1F's caves to below its west hole (21, 8). A target on 1F keeps the walk off the holes beside the player, which drop to B2F and B3F's current."
+      },
+      {
+        "id": "to_west_boulder",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "SeafoamIslands_B1F", "tiles": [[21, 8]], "facing": "east"}},
+        "why": "Through 1F's west hole: it lands the player on B1F (21, 8), just west of the boulder 27 brought down to (22, 8), and they turn to face it."
+      },
+      {
+        "id": "push_west_in",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {"direction": "east", "tiles": 1, "activate": true},
+        "why": "Strength again (the floor changed), then the boulder a tile east into the hole (23, 8): it falls to B2F (22, 8), and the player stands at (22, 8)."
+      },
+      {
+        "id": "drop_to_b2f",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "seafoam_b2f_west_hole_landing"}},
+        "why": "A step east into the hole drops the player to B2F (22, 7), above where the boulder landed: where B2F's pushes start."
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Catches nothing: the second floor of the Articuno trip (dayfine/GamePilot#593). Starts where 27-seafoam-1f-boulders saves, on B1F below 1F's east hole, with a party member that knows Strength. 27's Super Repel, used about 40 steps before 27 ends, lasts this whole checkpoint (about 75 steps). On the mGBA save, run it with --options target=version-exclusive to skip the box census."
+  }
+}
