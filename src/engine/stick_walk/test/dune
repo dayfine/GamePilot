@@ -1,0 +1,5 @@
+(tests
+ (names test_map_leg)
+ (libraries ounit2 matchers gamepilot.stick_walk)
+ (preprocess
+  (pps ppx_deriving.show)))
