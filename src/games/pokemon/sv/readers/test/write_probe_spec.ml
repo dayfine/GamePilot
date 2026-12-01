@@ -4,7 +4,7 @@
    with the label of the tag given as the only argument
    ({!Sv_readers.Language_list}), the look picker and the ready screen
    ({!Sv_readers.New_game_screens}) and the name keyboard
-   ({!Switch.Keyboard_typing}); or, given [settings ROW VALUE], 001-settings'
+   ({!Switch.Keyboard_typing}); or, given [settings ROW VALUE], 01.01-options'
    readers (Main_menu, Options_menu with that row and value searched, Yes_no,
    Dialog_box). Each template is named by its file, which the script copies
    beside the spec. *)

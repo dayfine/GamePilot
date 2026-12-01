@@ -180,7 +180,7 @@ let dex_evolutions =
     ~description:
       "Evolves caught Pokemon with stones and Rare Candies for the Pokedex, \
        and levels the Spore catcher."
-    ~dir:"dex_evolutions" ~backends:[ Switch ] ()
+    ~dir:"dex_evolutions" ~backends:[ Switch ] ~options:[ fly_slot_option ] ()
 
 (* 16-bit trainer and secret IDs (0..65535), max RNG attempts (99), max ball row (20). *)
 let max_trainer_id = 0xffff
@@ -227,7 +227,7 @@ let dex_collection_options : Run_options.declared list =
            "specific-list";
          ])
       "which species to catch (everything and missing-on-dex skip species \
-       recorded in local dex_progress.json)";
+       whose shinies the box census counts enough of)";
     opt "species" Text
       "comma-separated species slugs for target=specific-list (e.g. \
        ekans,voltorb)";
@@ -238,6 +238,7 @@ let dex_collection_options : Run_options.declared list =
       (Int_range (0, bag_most))
       "Rare Candies 20-sell-rare-candies leaves in the bag (plan: 20)";
   ]
+  @ Frlg_actions.[ Game_corner.coins_declared; Census_ledger.census_declared ]
   @ trainer_id_options @ [ fly_slot_option ]
 
 let dex_collection =

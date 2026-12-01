@@ -5,9 +5,9 @@
   still_seated.wire.jsonl
   new_game.wire.jsonl
   settings.wire.jsonl
-  ../../plans/000-opening-movie.plan.json
+  ../../plans/00.01-opening-movie.plan.json
   ../../plans/00.00-new-game.plan.json
-  ../../plans/001-settings.plan.json)
+  ../../plans/01.01-options.plan.json)
  (libraries
   ounit2
   gamepilot.sv_autostory_series

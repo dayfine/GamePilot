@@ -1,7 +1,7 @@
 (* new_game: console A's wire log of 00.00-new-game's first pass
    (2026-11-30: English, look 1, "Kosmos", Violet launched from HOME's first
    tile), replayed through the series' replay; settings: its wire log of
-   001-settings's pass (2026-11-30: the save, the 17 rows with text speed,
+   01.01-options's pass (2026-11-30: the save, the 17 rows with text speed,
    autosave and skip cutscenes changed, both prompts answered Yes).
 
    The others: the actual wire logs of gamepilot run sv.autostory using
@@ -12,9 +12,9 @@ open OUnit2
 module Runs = Sv_autostory_series.Runs
 
 let plan_dir = "../../plans"
-let plan = Filename.concat plan_dir "000-opening-movie.plan.json"
+let plan = Filename.concat plan_dir "00.01-opening-movie.plan.json"
 let new_game_plan = Filename.concat plan_dir "00.00-new-game.plan.json"
-let settings_plan = Filename.concat plan_dir "001-settings.plan.json"
+let settings_plan = Filename.concat plan_dir "01.01-options.plan.json"
 
 let replay ?(plan = plan) log code _ =
   match Runs.replay log plan [] with

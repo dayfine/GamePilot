@@ -5,8 +5,8 @@
 # 278) probed by the daemon's probe_images on the native viewport with SV's
 # new-game readers' probes (write_probe_spec.exe TAG), the templates copied
 # from assets/new-game beside the spec. Also fixtures/settings.<row>.probes.jsonl:
-# every frame in images/settings (console A's 001-settings screens, English,
-# 2026-11-30) probed with 001-settings' readers, three rows searched with the
+# every frame in images/settings (console A's 01.01-options screens, English,
+# 2026-11-30) probed with 01.01-options' readers, three rows searched with the
 # value the checkpoint sets (write_probe_spec.exe settings ROW VALUE); and
 # fixtures/settings.<row>.shifted.probes.jsonl: every such frame again with its
 # colors shifted as another capture card might show them, by

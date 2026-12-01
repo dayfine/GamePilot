@@ -71,3 +71,9 @@ val end_place : Postconditions.t -> Postconditions.t option
 (** The promises when they name a [place] or [flags] (PLZA promises nothing
     else): both are read from the game where the checkpoint ends, and neither is
     a change from its start. *)
+
+val can_change :
+  Action.t Engine_rules.Event_action.t ->
+  Engine_postcondition.Postcondition.result ->
+  bool
+(** [true]: any event may make any promise of a change. *)
