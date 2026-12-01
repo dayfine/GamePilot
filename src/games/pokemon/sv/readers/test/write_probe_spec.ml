@@ -1,7 +1,7 @@
 (* Prints the [subscribe] params of SV's readers' probes on the native
    viewport, for the daemon's offline [probe_images] tool (regen_fixture.sh):
-   given a language tag, the new-game readers: Violet's HOME title
-   ({!Sv_readers.Violet_home_tile}), the language list with that tag's label
+   given a language tag, the new-game readers: Scarlet's and Violet's HOME titles
+   ({!Sv_readers.Home_tile}), the language list with that tag's label
    ({!Sv_readers.Language_list}), the look picker and the ready screen
    ({!Sv_readers.New_game_screens}) and the name keyboard
    ({!Switch.Keyboard_typing}); given [settings ROW VALUE], 01.01-options'
@@ -53,8 +53,10 @@ let starter_probes () =
 
 let new_game_probes tag =
   let open Sv_readers in
-  Violet_home_tile.probes
-    ~title:(Filename.basename Violet_home_tile.title_template)
+  List.concat_map
+    (fun g ->
+      Home_tile.probes g ~title:(Filename.basename (Home_tile.title_template g)))
+    [ Home_tile.Scarlet; Violet ]
   @ Language_list.probes ~picture:native
       ~label:(Filename.basename (Language_list.label_template tag))
   @ New_game_screens.probes ~picture:native

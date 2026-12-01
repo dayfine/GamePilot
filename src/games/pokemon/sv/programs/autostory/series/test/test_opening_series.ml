@@ -1,6 +1,6 @@
 (* new_game: console A's wire log of 00.00-new-game's first pass
    (2026-11-30: English, look 1, "Kosmos", Violet launched from HOME's first
-   tile), replayed through the series' replay; settings: its wire log of
+   tile, so replayed with game=violet), replayed through the series' replay; settings: its wire log of
    01.01-options's second pass (2026-11-30: the save, the 17 rows already set
    by the first, the save prompt answered Yes); map_tutorial: 01.02-map-tutorial's
    fourth pass in a row (2026-11-30: the save, the house's walks and talks, the Rotom
@@ -32,8 +32,8 @@ let mom_sandwich_plan = Filename.concat plan_dir "01.05-mom-sandwich.plan.json"
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
 
-let replay ?(plan = plan) log code _ =
-  match Runs.replay log plan [] with
+let replay ?(plan = plan) ?(options = []) log code _ =
+  match Runs.replay log plan options with
   | Ok actual -> assert_equal ~printer:string_of_int code actual
   | Error message -> assert_failure message
 
@@ -58,7 +58,8 @@ let () =
     ("SV opening series"
     >::: [
            "recorded new game"
-           >:: replay ~plan:new_game_plan "new_game.wire.jsonl" 0;
+           >:: replay ~plan:new_game_plan ~options:[ "game=violet" ]
+                 "new_game.wire.jsonl" 0;
            "recorded settings"
            >:: replay ~plan:settings_plan "settings.wire.jsonl" 0;
            "recorded map tutorial"

@@ -36,7 +36,7 @@ type inputs = {
   starter : Sv_actions.Starter_choice.t;
 }
 
-(* 00.00-new-game launches Violet from HOME; the rest start in the game. *)
+(* 00.00-new-game launches the game from HOME; the rest start in it. *)
 let start_screen (checkpoint : Sv_engine.Plan.checkpoint) =
   if New_game_event.starts_from_home checkpoint then
     Switch.Initial_screen.In_game_or_home
@@ -114,8 +114,10 @@ let opening_policy runs =
 let read_prompt () =
   Repo_io.Repo_files.read_bytes Sv_readers.Left_stick_prompt.template_path
 
-let new_game_templates choices =
-  Result.map (fun t -> (choices, t)) (Live_new_game.read_templates choices)
+let new_game_templates ~game choices =
+  Result.map
+    (fun t -> (choices, t))
+    (Live_new_game.read_templates ~game choices)
 
 let picks_starter (p : Sv_engine.Plan.t) =
   List.exists
@@ -157,8 +159,10 @@ let read_inputs ~options (plans : Sv_engine.Plan.t list) =
   let choices = List.filter_map Fun.id found in
   let* () = check_refused ~options ~choices plans in
   let* starter = Sv_actions.Starter_choice.of_options options in
+  let* game = Sv_actions.Game_choice.of_options options in
   let* new_game =
-    Engine_expand.Table_decode.all_ok (List.map new_game_templates choices)
+    Engine_expand.Table_decode.all_ok
+      (List.map (new_game_templates ~game) choices)
   in
   let* settings = Live_settings.read_templates () in
   let* map_tutorial = Live_map_tutorial.read_templates () in
@@ -216,11 +220,17 @@ let replay_attempt ~dir inputs checkpoint (backend : Wire.backend) =
       log (failure.at ^ ": " ^ failure.reason);
       Ok 1
 
+let replay_decls =
+  Sv_actions.New_game_choices.decls
+  @ [ Sv_actions.Game_choice.decl; Sv_actions.Starter_choice.decl ]
+
 let replay wirelog file args =
-  if args <> [] then Error "SV replay takes a wire log and a checkpoint plan"
-  else
-    let* plan = read_plan file in
-    let* log = Replay.log_of_file wirelog in
-    let* inputs = read_inputs ~options:Run_options.none [ plan ] in
-    Replay.check_with_backend log
-      (replay_attempt ~dir:(Filename.dirname wirelog) inputs plan.checkpoint)
+  let* pairs =
+    Engine_expand.Table_decode.all_ok (List.map Run_options.pair args)
+  in
+  let* options = Run_options.check replay_decls pairs in
+  let* plan = read_plan file in
+  let* log = Replay.log_of_file wirelog in
+  let* inputs = read_inputs ~options [ plan ] in
+  Replay.check_with_backend log
+    (replay_attempt ~dir:(Filename.dirname wirelog) inputs plan.checkpoint)

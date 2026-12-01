@@ -23,7 +23,8 @@ let autostory =
     viewport = Native;
     rules = Sv_story;
     options =
-      Sv_actions.New_game_choices.decls @ [ Sv_actions.Starter_choice.decl ];
+      Sv_actions.New_game_choices.decls
+      @ [ Sv_actions.Game_choice.decl; Sv_actions.Starter_choice.decl ];
   }
 
 let all = [ autostory ]
