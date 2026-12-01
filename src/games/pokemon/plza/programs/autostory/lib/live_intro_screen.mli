@@ -4,15 +4,11 @@
     ({!Plza_readers.Intro_screens}), the name keyboard's cursor and text field
     ({!Switch.Keyboard_typing}) and Confirm Choices
     ({!Plza_readers.Confirm_choices}), each read on a frame newer than the
-    inputs sent before it ({!Live_story_screen.fresh}).
+    inputs sent before it ({!Switch.Fresh_frame}).
 
-    The launch is the fork's (PokemonLZA_AutoStoryLaunch.cpp): it closes the
-    running game, walks HOME's row to PLZA's tile by its title
-    ({!Switch.Home_title.find_tile}, {!Plza_readers.Switch_home_tile}: HOME 160
-    ms, 960 ms after; Right 80 ms, 500 ms after; up to 8 tiles), and starts the
-    game on that tile with the first user ({!Switch.Game_entry}). Where it
-    differs: the title is matched to a template, not read by OCR, and the fork's
-    log line naming the running game's tile before the close is not written. *)
+    The launch is the fork's (PokemonLZA_AutoStoryLaunch.cpp), as
+    {!Switch.Launch_by_title} does it with PLZA's title
+    ({!Plza_readers.Switch_home_tile}). *)
 
 val probes :
   picture:Wire.box -> home_title:Effects.template_hash -> Wire.probe_spec list

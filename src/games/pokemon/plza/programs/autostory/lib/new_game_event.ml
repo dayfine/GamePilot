@@ -1,41 +1,28 @@
 open Plza_story
 module Failure = Engine_run.Failure
 module Plan = Plza_engine.Plan
+module Args = Pokemon_new_game.New_game_args
 
 let bad_args (event : Plan.event) detail =
   Error (Failure.cause ~repeats:true "bad_args" (event.id ^ ": " ^ detail))
 
+let language_choice tag =
+  Option.to_result
+    (New_game_choices.of_tag tag)
+    ~none:
+      ("language is one of "
+      ^ String.concat ", " New_game_choices.tags
+      ^ ", not " ^ tag)
+
 (* 00.00-new-game's choices: "language" (a tag), "look" (1 to 8) and "name", each
    optional, the fork's default when absent. *)
-let language_choice (c : New_game_choices.t) event tag =
-  match New_game_choices.of_tag tag with
-  | Some language -> Ok { c with language }
-  | None ->
-      bad_args event
-        ("language is one of "
-        ^ String.concat ", " New_game_choices.tags
-        ^ ", not " ^ tag)
-
-let choice (c : New_game_choices.t) (event : Plan.event) = function
-  | "language", `String tag -> language_choice c event tag
-  | "look", `Int look -> Ok { c with look }
-  | "name", `String name -> Ok { c with name }
-  | key, _ ->
-      bad_args event
-        (key
-       ^ ": the args are language (a tag), look (a whole number) and name (a \
-          string)")
-
 let choices ~options (event : Plan.event) (args : Json_field.obj) =
-  Result.map
-    (New_game_options.over options)
-    (List.fold_left
-       (fun acc arg -> Result.bind acc (fun c -> choice c event arg))
-       (Ok New_game_choices.default) args)
-
-let refused_options =
-  "--options language, look and name are 00.00-new-game's choices, and this \
-   series has no new game: start it at 00.00-new-game, or drop them"
+  match Args.of_args ~language:language_choice args with
+  | Error detail -> bad_args event detail
+  | Ok plan_args ->
+      Ok
+        (New_game_options.over options
+           (New_game_options.over plan_args New_game_choices.default))
 
 let playable (checkpoint : Plan.checkpoint) c =
   match New_game_choices.problem c with
@@ -54,11 +41,6 @@ let event_choices ~options checkpoint (event : Plan.event) =
       Some (checked ~options checkpoint event args)
   | _ -> None
 
-let all_ok results =
-  List.fold_right
-    (fun r acc -> Result.bind r (fun c -> Result.map (List.cons c) acc))
-    results (Ok [])
-
 let series_choices ~options checkpoints =
   let found =
     List.concat_map
@@ -66,5 +48,6 @@ let series_choices ~options checkpoints =
         List.filter_map (event_choices ~options cp) cp.events)
       checkpoints
   in
-  if found = [] && New_game_options.given options then Error refused_options
-  else all_ok found
+  if found = [] && New_game_options.given options then
+    Error Args.refused_options
+  else Engine_expand.Table_decode.all_ok found

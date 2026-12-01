@@ -11,6 +11,7 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.switch
+  gamepilot.pokemon_new_game
   gamepilot.run_options
   gamepilot.json_field
   gamepilot.repo_io))

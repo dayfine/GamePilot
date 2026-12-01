@@ -16,5 +16,6 @@ val probes : picture:Wire.box -> Wire.probe_spec list
 
 val read : Effects.measurements -> t
 (** The box's state: the band teal (red 50 at most, green 15 to 70, blue 20 to
-    75, stddevs summing to 15 at most), with the arrow when 8% of it is white.
-*)
+    75, stddevs summing to 8 at most: 1.2 to 2.9 on console A's dialogs, 16 on a
+    dark blue background behind the main menu), with the arrow when 8% of it is
+    white. *)

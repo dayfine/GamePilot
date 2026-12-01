@@ -20,7 +20,7 @@ val probes : picture:Wire.box -> Wire.probe_spec list
 (** The look picker's and the ready screen's probes. *)
 
 val looks : int
-(** 8. *)
+(** The picker's look count (8): its two rows of four. *)
 
 val look_picker_shown : Effects.measurements -> bool
 (** Every circle's inside reads light grey. *)

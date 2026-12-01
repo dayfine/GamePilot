@@ -12,17 +12,7 @@ let probes ~picture ~assets =
       Choice_arrow.backup_save_probes ~picture ~assets;
     ]
 
-let fresh_frame_ms = 500
-
-(* A frame newer than now, else the latest one. *)
-let fresh () =
-  let t0 = Effects.now () in
-  match
-    Effects.await ~timeout_ms:fresh_frame_ms (fun (m : Effects.measurements) ->
-        m.t_ms > t0)
-  with
-  | Holds m -> Some m
-  | Timeout -> Effects.read ()
+let fresh = Switch.Fresh_frame.read
 
 let home m =
   match Switch.Home_screen.read m with
@@ -128,7 +118,7 @@ let wait_until at =
   let left = int_of_float (Float.ceil (at -. Effects.now ())) in
   if left > 0 then
     ignore
-      (Effects.await ~timeout_ms:(left + fresh_frame_ms)
+      (Effects.await ~timeout_ms:(left + Switch.Fresh_frame.wait_ms)
          (fun (m : Effects.measurements) -> m.t_ms >= at)
         : Effects.awaited)
 

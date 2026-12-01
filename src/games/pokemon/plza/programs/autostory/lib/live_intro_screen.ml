@@ -8,14 +8,9 @@ let probes ~picture ~home_title =
   @ Switch.Keyboard_typing.probes
   @ Confirm_choices.probes ~picture
 
-let lit_home m =
-  match Switch.Home_screen.read m with
-  | Home _ -> true
-  | Home_dimmed | User_select | Elsewhere -> false
-
 let screen_of m : Plza_story.New_game_screen.t =
   {
-    home = lit_home m;
+    home = Switch.Home_screen.lit m;
     language_entry = Intro_screens.language_entry m;
     look_picker = Intro_screens.look_picker_shown m;
     look = Intro_screens.highlighted_look m;
@@ -27,39 +22,19 @@ let screen_of m : Plza_story.New_game_screen.t =
 
 let read_screen () =
   Option.fold ~none:Plza_story.New_game_screen.nothing ~some:screen_of
-    (Live_story_screen.fresh ())
+    (Switch.Fresh_frame.read ())
 
-let ( let* ) = Result.bind
-
-(* The fork's launch (PokemonLZA_AutoStoryLaunch.cpp): HOME (160 ms, the fork's 960 ms settings-to-HOME
-   delay) to the first tile, then Right (80 ms, 500 ms released) along the
-   row, PLZA's title read on a fresh frame after each, up to 8 tiles. *)
-let home_walk : Switch.Home_title.walk =
+let plza : Switch.Launch_by_title.game =
   {
-    first = { button = Home; hold_ms = 160; cooldown_ms = 960 };
-    next = { button = Right; hold_ms = 80; cooldown_ms = 500 };
-    tiles = 8;
+    title = "Pokémon Legends: Z-A";
+    short_name = "PLZA";
+    tile_color = Game_reload.tile_color;
+    title_shows = Switch_home_tile.on_plza_tile;
   }
 
-let title_shows () =
-  Option.fold ~none:false ~some:Switch_home_tile.on_plza_tile
-    (Live_story_screen.fresh ())
-
-let find_plza_tile ~log =
-  Result.map_error
-    (fun e -> e ^ ": play it once so its tile moves to the front")
-    (Switch.Home_title.find_tile
-       { title_shows; press = Switch.Timed_press.press; log }
-       home_walk ~name:"Pokémon Legends: Z-A")
-
-let launch ~log ~picture () =
-  log "AutoStory launch: closing the running game, if any.";
-  let* () = Switch.Game_entry.close_game ~log ~picture Game_reload.tile_color in
-  let* tile = find_plza_tile ~log in
-  log (Printf.sprintf "AutoStory launch: launching PLZA, HOME's tile %d." tile);
-  (* Slot 0: the cursor stays on PLZA's tile. *)
-  Switch.Game_entry.start_game ~log ~picture ~game_slot:0 ~user_slot:0
-    Game_reload.tile_color
+let launch ~log ~picture =
+  Switch.Launch_by_title.launch ~log ~log_prefix:"AutoStory launch" ~picture
+    plza
 
 let game_steps ~picture ~log : Intro.game_steps =
   {
