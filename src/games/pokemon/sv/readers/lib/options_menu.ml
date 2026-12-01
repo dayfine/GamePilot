@@ -7,8 +7,10 @@ let values_area : Switch.Native_box.t = { x = 660; y = 140; w = 340; h = 800 }
 let row_id = "sv.options_row"
 let value_id = "sv.options_value"
 let assets = "src/games/pokemon/sv/assets/options/"
-let row_template name = assets ^ "row-" ^ name ^ ".png"
-let value_template value = assets ^ "value-" ^ value ^ ".png"
+let row_template ~language name = assets ^ language ^ "/row-" ^ name ^ ".png"
+
+let value_template ~language value =
+  assets ^ language ^ "/value-" ^ value ^ ".png"
 
 let ink : Wire.color_range =
   let hi = 100 in
@@ -31,34 +33,54 @@ let target_probes ~picture ~row ~value =
       Option.bind value (search ~picture value_id values_area);
     ]
 
-type purple_range = {
+type band = {
   red_lo : float;
   red_hi : float;
-  green_max : float;
-  blue_min : float;
-  max_spread : float;
+  green_lo : float;
+  green_hi : float;
+  blue_lo : float;
+  blue_hi : float;
 }
 
-let purple_range =
+(* Violet's purple and Scarlet's orange, each with room around console A's
+   means. *)
+let purple =
   {
     red_lo = 110.;
     red_hi = 190.;
-    green_max = 90.;
-    blue_min = 160.;
-    max_spread = 60.;
+    green_lo = 0.;
+    green_hi = 90.;
+    blue_lo = 160.;
+    blue_hi = 255.;
   }
 
-let purple (s : Switch.Solid_color.stats) =
-  let p = purple_range in
-  s.mean.r >= p.red_lo && s.mean.r <= p.red_hi && s.mean.g <= p.green_max
-  && s.mean.b >= p.blue_min
-  && Switch.Solid_color.sum s.stddev <= p.max_spread
+let orange =
+  {
+    red_lo = 190.;
+    red_hi = 255.;
+    green_lo = 60.;
+    green_hi = 140.;
+    blue_lo = 0.;
+    blue_hi = 50.;
+  }
+
+let max_spread = 60.
+let within lo hi v = v >= lo && v <= hi
+
+let in_band b (s : Switch.Solid_color.stats) =
+  within b.red_lo b.red_hi s.mean.r
+  && within b.green_lo b.green_hi s.mean.g
+  && within b.blue_lo b.blue_hi s.mean.b
+
+let themed (s : Switch.Solid_color.stats) =
+  (in_band purple s || in_band orange s)
+  && Switch.Solid_color.sum s.stddev <= max_spread
 
 let shown m =
   match
     (Switch.Solid_color.stats m header_id, Switch.Solid_color.stats m footer_id)
   with
-  | Some h, Some f -> purple h && purple f
+  | Some h, Some f -> themed h && themed f
   | _ -> false
 
 let max_score = 0.04

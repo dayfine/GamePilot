@@ -1,6 +1,7 @@
-(* new_game: console A's wire log of 00.00-new-game's first pass
-   (2026-11-30: English, look 1, "Kosmos", Violet launched from HOME's first
-   tile), replayed through the series' replay; settings: its wire log of
+(* new_game: console A's wire log of a 00.00-new-game pass on Scarlet
+   (2026-11-30: Traditional Chinese, look 7, "Kosmos", Scarlet launched from
+   HOME's first tile), replayed through the series' replay with the run's
+   options; settings: its wire log of
    01.01-options's second pass (2026-11-30: the save, the 17 rows already set
    by the first, the save prompt answered Yes); map_tutorial: 01.02-map-tutorial's
    fourth pass in a row (2026-11-30: the save, the house's walks and talks, the Rotom
@@ -32,8 +33,8 @@ let mom_sandwich_plan = Filename.concat plan_dir "01.05-mom-sandwich.plan.json"
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
 
-let replay ?(plan = plan) log code _ =
-  match Runs.replay log plan [] with
+let replay ?(plan = plan) ?(options = []) log code _ =
+  match Runs.replay log plan options with
   | Ok actual -> assert_equal ~printer:string_of_int code actual
   | Error message -> assert_failure message
 
@@ -53,12 +54,39 @@ let no_repeat _ =
         prepared new game")
     result
 
+(* A language with no game-text templates is refused for a checkpoint that
+   reads the game's text, before the wire log is replayed. *)
+let unread_language_refused _ =
+  match Runs.replay "settings.wire.jsonl" settings_plan [ "language=fr" ] with
+  | Ok code -> assert_failure (Printf.sprintf "replayed (%d), not refused" code)
+  | Error message ->
+      assert_equal ~printer:Fun.id
+        "--options language=fr: the checkpoints after 00.00-new-game read the \
+         game's text, and only en and zh-Hant have their templates yet; run \
+         00.00-new-game alone in fr"
+        message
+
+(* The new game alone reads no game text: any language on its list starts it.
+   The recorded zh-Hant pass then diverges at the language label's template,
+   which shows the run got past its inputs. *)
+let new_game_any_language _ =
+  match
+    Runs.replay "new_game.wire.jsonl" new_game_plan
+      [ "game=scarlet"; "language=fr"; "look=7" ]
+  with
+  | Ok code ->
+      assert_failure (Printf.sprintf "replayed (%d), not diverged" code)
+  | Error message ->
+      assert_bool message (String.starts_with ~prefix:"replay diverged" message)
+
 let () =
   run_test_tt_main
     ("SV opening series"
     >::: [
            "recorded new game"
-           >:: replay ~plan:new_game_plan "new_game.wire.jsonl" 0;
+           >:: replay ~plan:new_game_plan
+                 ~options:[ "game=scarlet"; "language=zh-Hant"; "look=7" ]
+                 "new_game.wire.jsonl" 0;
            "recorded settings"
            >:: replay ~plan:settings_plan "settings.wire.jsonl" 0;
            "recorded map tutorial"
@@ -72,4 +100,7 @@ let () =
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;
+           "language without game-text templates refused"
+           >:: unread_language_refused;
+           "new game alone in any language" >:: new_game_any_language;
          ])

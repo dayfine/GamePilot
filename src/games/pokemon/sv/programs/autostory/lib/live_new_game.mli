@@ -4,16 +4,20 @@
     ({!Sv_readers.Language_list}), the look picker and ready screen
     ({!Sv_readers.New_game_screens}) and the name keyboard
     ({!Switch.Keyboard_typing}). The launch is {!Switch.Launch_by_title}'s, on
-    Violet's tile by its title ({!Sv_readers.Violet_home_tile}); its log counts
-    HOME's tiles from 0. *)
+    the chosen game's tile by its title ({!Sv_readers.Home_tile}); its log
+    counts HOME's tiles from 0. *)
 
 type templates = {
+  game : Sv_readers.Home_tile.game;  (** The game launched. *)
   label : string;  (** The language label's PNG bytes. *)
-  home_title : string;  (** Violet's HOME title PNG bytes. *)
+  home_title : string;  (** The game's HOME title PNG bytes. *)
 }
 (** The templates a run uploads. *)
 
-val read_templates : Sv_actions.New_game_choices.t -> (templates, string) result
+val read_templates :
+  game:Sv_actions.Game_choice.t ->
+  Sv_actions.New_game_choices.t ->
+  (templates, string) result
 (** Read from the repo at the run boundary, before the console is claimed. *)
 
 val run :

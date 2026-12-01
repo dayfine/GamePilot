@@ -103,6 +103,18 @@ let shifted_case (path, probes) =
       assert_that (reading probes)
         (equal_to ~printer:show_reading (reading original))
 
+(* Scarlet's map in Traditional Chinese (images/map-tutorial-zh-Hant), read
+   with the zh-Hant rotate hint (旋轉地圖): rotating, then fixed. *)
+let zh_hant = fixture "map-tutorial-zh-Hant"
+
+let zh_hant_case (name, map) =
+  "zh-Hant " ^ name >:: fun _ ->
+  match find_frame zh_hant name with
+  | None -> assert_failure ("no frame " ^ name)
+  | Some (_, probes) ->
+      assert_that (reading probes)
+        (equal_to ~printer:show_reading { blank with map })
+
 let () =
   run_test_tt_main
     ("SV map tutorial screens"
@@ -111,4 +123,6 @@ let () =
            "every frame shifted 9 ways" >:: every_frame_shifted;
          ]
          @ List.map frame_case expected
-         @ List.map shifted_case shifted)
+         @ List.map shifted_case shifted
+         @ List.map zh_hant_case
+             [ ("map-rotating", Rotating); ("map-fixed", Fixed) ])

@@ -15,7 +15,7 @@
         "id": "new_game",
         "kind": "game_action",
         "action": "new_game",
-        "why": "launch Violet from HOME, pick the language on its list, tilt to the look, type the name on the Switch keyboard, + until the ready screen reads, then Ready!",
+        "why": "launch the game (Scarlet or Violet) from HOME, pick the language on its list, tilt to the look, type the name on the Switch keyboard, + until the ready screen reads, then Ready!",
         "args": {
           "language": "en",
           "look": 1,

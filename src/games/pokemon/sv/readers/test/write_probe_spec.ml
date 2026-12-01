@@ -1,7 +1,7 @@
 (* Prints the [subscribe] params of SV's readers' probes on the native
    viewport, for the daemon's offline [probe_images] tool (regen_fixture.sh):
-   given a language tag, the new-game readers: Violet's HOME title
-   ({!Sv_readers.Violet_home_tile}), the language list with that tag's label
+   given a language tag, the new-game readers: Scarlet's and Violet's HOME titles
+   ({!Sv_readers.Home_tile}), the language list with that tag's label
    ({!Sv_readers.Language_list}), the look picker and the ready screen
    ({!Sv_readers.New_game_screens}) and the name keyboard
    ({!Switch.Keyboard_typing}); given [settings ROW VALUE], 01.01-options'
@@ -23,17 +23,17 @@ let print probes =
   print_endline
     (Yojson.Safe.pretty_to_string (Yojson.Safe.Util.member "params" request))
 
-let settings_probes row value =
+let settings_probes ~language row value =
   let open Sv_readers in
   Main_menu.probes ~picture:native
   @ Options_menu.screen_probes ~picture:native
   @ Options_menu.target_probes ~picture:native
-      ~row:(base (Options_menu.row_template row))
-      ~value:(Some (base (Options_menu.value_template value)))
+      ~row:(base (Options_menu.row_template ~language row))
+      ~value:(Some (base (Options_menu.value_template ~language value)))
   @ Yes_no.probes ~picture:native
   @ Dialog_box.probes ~picture:native
 
-let map_tutorial_probes () =
+let map_tutorial_probes ~language =
   let open Sv_readers in
   Main_menu.probes ~picture:native
   @ Yes_no.probes ~picture:native
@@ -43,7 +43,7 @@ let map_tutorial_probes () =
       ~template:(base White_a_button.template)
   @ Map_screen.probes ~picture:native
       ~exit:(base Map_screen.exit_template)
-      ~rotate:(base Map_screen.rotate_template)
+      ~rotate:(base (Map_screen.rotate_template ~language))
 
 let starter_probes () =
   let open Sv_readers in
@@ -53,8 +53,10 @@ let starter_probes () =
 
 let new_game_probes tag =
   let open Sv_readers in
-  Violet_home_tile.probes
-    ~title:(Filename.basename Violet_home_tile.title_template)
+  List.concat_map
+    (fun g ->
+      Home_tile.probes g ~title:(Filename.basename (Home_tile.title_template g)))
+    [ Home_tile.Scarlet; Violet ]
   @ Language_list.probes ~picture:native
       ~label:(Filename.basename (Language_list.label_template tag))
   @ New_game_screens.probes ~picture:native
@@ -66,11 +68,15 @@ let () =
       print
         (Sv_readers.Radar_north.probes ~picture:native
            ~template:(Filename.basename Sv_readers.Radar_north.template))
-  | [| _; "settings"; row; value |] -> print (settings_probes row value)
-  | [| _; "map-tutorial" |] -> print (map_tutorial_probes ())
+  | [| _; "settings"; row; value |] ->
+      print (settings_probes ~language:"en" row value)
+  | [| _; "settings"; language; row; value |] ->
+      print (settings_probes ~language row value)
+  | [| _; "map-tutorial" |] -> print (map_tutorial_probes ~language:"en")
+  | [| _; "map-tutorial"; language |] -> print (map_tutorial_probes ~language)
   | [| _; "starter" |] -> print (starter_probes ())
   | [| _; tag |] -> print (new_game_probes tag)
   | _ ->
       prerr_endline
-        "usage: write_probe_spec TAG | settings ROW VALUE | map-tutorial | \
-         starter | radar"
+        "usage: write_probe_spec TAG | settings [LANGUAGE] ROW VALUE | \
+         map-tutorial [LANGUAGE] | starter | radar"

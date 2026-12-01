@@ -4,7 +4,10 @@ let game =
   {
     game_id = "sv";
     game_name = "Pokémon Scarlet and Violet";
-    delete_save_icons = [];
+    delete_save_icons =
+      [
+        ("scarlet", "src/games/pokemon/sv/assets/delete-save-icon-scarlet.png");
+      ];
     switch = None;
   }
 
@@ -23,7 +26,8 @@ let autostory =
     viewport = Native;
     rules = Sv_story;
     options =
-      Sv_actions.New_game_choices.decls @ [ Sv_actions.Starter_choice.decl ];
+      Sv_actions.New_game_choices.decls
+      @ [ Sv_actions.Game_choice.decl; Sv_actions.Starter_choice.decl ];
   }
 
 let all = [ autostory ]
