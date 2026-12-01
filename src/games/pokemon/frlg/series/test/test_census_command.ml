@@ -103,6 +103,27 @@ let cases =
         (filter ~pairs:[ ("target", "specific-list") ] runs ran
           : (string list, string) result);
       assert_that !ran (equal_to 0) );
+    ( "a program with no census option: its own target, kept, no census"
+    >:: fun _ ->
+      let runs = Filename.temp_dir "census_runs_" "" and ran = ref 0 in
+      let gift_options =
+        Result.get_ok
+          (Run_options.check
+             [
+               {
+                 key = "target";
+                 value = One_of [ "hitmonchan"; "omanyte" ];
+                 presence = Optional;
+                 doc = "";
+               };
+             ]
+             [ ("target", "omanyte") ])
+      in
+      let kept =
+        Census_command.filter ~cache_dir:runs ~plan_dir ~options:gift_options
+          ~run_series:(fake_series runs ran) (start runs) ids
+      in
+      assert_that (kept, !ran) (equal_to (Ok ids, 0)) );
     ( "the generated plan reads as a checkpoint plan" >:: fun _ ->
       let dir = Filename.temp_dir "census_plan_" "" in
       Yojson.Safe.to_file
