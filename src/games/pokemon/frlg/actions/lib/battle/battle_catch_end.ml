@@ -93,6 +93,15 @@ let on_black t ~now seen ~again =
   | Some _ -> again seen t.poll_ms
   | None -> again { question_since = None; black_since = Some now } t.poll_ms
 
+(* After the overworld check (START, about 1.4 s on the Switch), a fresh look
+   before B: the question may have come up meanwhile, and B would answer it. *)
+let press_unless_changed t steps ~again =
+  match steps.look () with
+  | Other ->
+      steps.press_b ();
+      again nothing_seen t.poll_ms
+  | Nickname_question | Black -> again nothing_seen 0
+
 let rec look ~log t steps ~balls_thrown ~deadline seen polls =
   let now = steps.now () in
   (* The next look [ms] after this one: a B press or an overworld check in
@@ -109,9 +118,7 @@ let rec look ~log t steps ~balls_thrown ~deadline seen polls =
   | Other when polls mod t.presses_per_check <> 0 ->
       again ~polls:(polls + 1) nothing_seen t.poll_ms
   | Other when steps.overworld_shows () -> foe_fainted ~log
-  | Other ->
-      steps.press_b ();
-      again ~polls:(polls + 1) nothing_seen t.poll_ms
+  | Other -> press_unless_changed t steps ~again:(again ~polls:(polls + 1))
 
 let finish ~log t steps ~balls_thrown =
   look ~log t steps ~balls_thrown

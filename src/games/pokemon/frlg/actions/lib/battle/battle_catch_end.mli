@@ -19,8 +19,11 @@
     for {!caught_hold_ms}, with no B pressed until it has (the fork takes one
     frame); and a black screen that holds [timing.black_timeout_ms] stops the
     step with no verdict ({!Pokemon_catch.Catch_runner.Unexpected}, a pause),
-    where the fork presses on. A Pokédex page for a new species comes before the
-    question: B moves it on, as the fork's. *)
+    where the fork presses on. After an overworld check that fails, the frame is
+    read again before B (the fork presses at once): the check takes about 1.4 s
+    on the Switch, and the question that came up during it was answered No by
+    that B (console B, 2026-11-30). A Pokédex page for a new species comes
+    before the question: B moves it on, as the fork's. *)
 
 type timing = {
   poll_ms : int;
