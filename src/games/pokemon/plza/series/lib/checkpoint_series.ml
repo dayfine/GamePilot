@@ -34,7 +34,7 @@ type setup = {
   attempt : attempt;
 }
 
-let keepawake_stick = [ "--keepawake-key"; "RStick" ]
+let keepawake_stick = [ "--keepawake-key"; "RStickNudge" ]
 
 let each_plan check plans =
   List.fold_left

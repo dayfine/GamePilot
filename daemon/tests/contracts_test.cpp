@@ -188,7 +188,8 @@ void check_requests(const std::map<std::string, pa::JsonValue>& files) {
         (home.commands[0].buttons & kSwitchOnlyKeys) != 0);
   CHECK((button_mask("X") | button_mask("Y") | button_mask("ZL") |
          button_mask("ZR") | button_mask("Plus") | button_mask("Minus") |
-         button_mask("LStick")) == (kSwitchOnlyKeys & ~button_mask("Home")));
+         button_mask("LStick") | button_mask("RStick")) ==
+        (kSwitchOnlyKeys & ~button_mask("Home")));
   CHECK((button_mask("L") & kSwitchOnlyKeys) == 0);
   // v1.17: the Switch's own Plus and Minus, Switch-only like Home.
   const SubmitParams skip = decode_submit(
@@ -203,6 +204,12 @@ void check_requests(const std::map<std::string, pa::JsonValue>& files) {
         shift.commands[0].buttons == button_mask("LStick") &&
         (shift.commands[0].buttons & kSwitchOnlyKeys) != 0 &&
         shift.commands[1].buttons == button_mask("A"));
+  // v1.25: the right stick's click, SV's map view toggle.
+  const SubmitParams view = decode_submit(
+      decode_request(files.at("65-submit.rstick.request.json")).params);
+  CHECK(view.commands.size() == 1 &&
+        view.commands[0].buttons == button_mask("RStick") &&
+        (view.commands[0].buttons & kSwitchOnlyKeys) != 0);
   // v1.16: ZL then ZL with ZR, PLZA's ball throw.
   const SubmitParams aim = decode_submit(
       decode_request(files.at("50-submit.zl_zr.request.json")).params);
@@ -668,7 +675,7 @@ int main() {
   const auto files = load_contracts();
   // One per protocol/v1 golden file. The checks below index files by name,
   // so they run only when every one is there.
-  constexpr std::size_t kGoldenFiles = 64;
+  constexpr std::size_t kGoldenFiles = 65;
   CHECK(files.size() == kGoldenFiles);
   if (files.size() == kGoldenFiles) {
     check_requests(files);
