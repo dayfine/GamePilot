@@ -247,8 +247,10 @@ let own_through jump steps ~starter ~checkpoint_id event own =
 let builtin_through jump steps event =
   through jump event (fun () -> builtin ~jump steps event)
 
-let no_save () =
-  Error (Failure.cause ~repeats:true "no_save" "PLZA saves by autosave only")
+(* The game saves by autosave alone: the end save has nothing to do. *)
+let autosave_only (steps : Steps.game_steps) () =
+  steps.log "[Run] PLZA saves by autosave: no save to make";
+  Ok ()
 
 let make ?(options = New_game_options.none) ?(starter = Starter.default)
     ?(new_game = no_new_game) steps ~(checkpoint : Plan.checkpoint) ~reload :
@@ -264,11 +266,11 @@ let make ?(options = New_game_options.none) ?(starter = Starter.default)
     flag_holds = Resume_flags.holds steps;
     position = (fun () -> None);
     between_rounds = (fun () -> Ok ());
-    save = no_save;
+    save = autosave_only steps;
     reload;
     log = steps.log;
   }
 
-let run_watched ?end_state ~mode report game checkpoint =
+let run_watched ?end_state ?save_end ~mode report game checkpoint =
   Plza_engine.Plan_watch.run ~mode report (fun ~on_event ->
-      Plza_engine.Runner.run ?end_state ~on_event game checkpoint)
+      Plza_engine.Runner.run ?end_state ?save_end ~on_event game checkpoint)

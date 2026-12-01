@@ -58,6 +58,7 @@ module Make
         T.Postconditions.t * (T.Postconditions.t -> T.Postconditions.reads) ->
       ?on_event:(int -> string Engine_run.Event_progress.t -> unit) ->
       ?events:Engine_run.Event_range.t ->
+      ?save_end:bool ->
       Game.t ->
       Plan.checkpoint ->
       (unit, Failure.t) result

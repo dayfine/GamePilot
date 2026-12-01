@@ -1,6 +1,8 @@
 (** A BDSP program's checkpoints on the Switch, each run in its own daemon
     ({!Live_run.Series_daemons}) and run folder ({!Live_run.Daemon_run}), driven
-    through {!Engine_series.Series_runner} and {!Bdsp_engine}. *)
+    through {!Engine_series.Series_runner} and {!Bdsp_engine}. Its actions save
+    in the game themselves: the runner's save of a passing end
+    ([--save-after-pass]) logs that and does nothing, and there is no reload. *)
 
 type failure = {
   at : string;

@@ -48,11 +48,13 @@ module Make (T : Engine_rules.GAME_RULES) : sig
   type t = {
     checkpoint_id : string;
     event_index : int;
-        (** From 0; the number of events for a {!Not_at_end} or
-            {!Unmet_postconditions}, which come after the last one. *)
+        (** From 0; the number of events for a {!Not_at_end},
+            {!Unmet_postconditions} or a failed end save, which come after the
+            last one. *)
     event_id : string;
         (** ["end"] for a {!Not_at_end}, ["postconditions"] for
-            {!Unmet_postconditions}. *)
+            {!Unmet_postconditions}, ["save"] for the end save ([Runner.run]'s
+            [save_end]). *)
     reason : reason;
   }
   (** Where a run stopped, and why. *)

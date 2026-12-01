@@ -54,7 +54,7 @@ let with_end_place ~next plan =
 let end_state steps ~checkpoint_id (plan : P.Plan.t) =
   (ends plan, Story.Start_signature.read_end steps ~checkpoint_id)
 
-let run_checkpoint ~options ~starter ~log ~picture ~reload report
+let run_checkpoint ~options ~starter ~log ~picture ~reload ~save_end report
     (plan : P.Plan.t) =
   let* () = start ~log ~picture ~reload plan in
   let steps =
@@ -75,14 +75,14 @@ let run_checkpoint ~options ~starter ~log ~picture ~reload report
   Result.map_error Attempts.of_failure
     (Story.Story_game.run_watched
        ~end_state:(end_state steps ~checkpoint_id:id plan)
-       ~mode:"testing" report game plan.checkpoint)
+       ~save_end ~mode:"testing" report game plan.checkpoint)
 
 (* One attempt: the story's templates uploaded, its probes subscribed;
    [options] are 00.00-new-game's choices, [starter] the one 01.04 walks to. *)
-let attempt ~options ~starter ~log ~picture ~reload report plan :
+let attempt ~options ~starter ~log ~picture ~reload ~save_end report plan :
     Attempts.outcome =
   let run () =
-    run_checkpoint ~options ~starter ~log ~picture ~reload report plan
+    run_checkpoint ~options ~starter ~log ~picture ~reload ~save_end report plan
   in
   match Plza_checkpoint_series.Templates.upload () with
   | Error e -> failed ~repeats:true "assets" e
