@@ -70,7 +70,9 @@ let usage =
   \      [--detach]   (in the background: prints its run ID and how to stop it)\n\
   \      [--watch-port N] [--listen ADDR]\n\
   \      [--backend mgba|switch --serial PORT --capture DEVICE]\n\
-  \      [--replay VIDEO] [--save-after-pass|--no-save-after-pass]\n\
+  \      [--replay VIDEO]\n\
+  \      [--save-after-pass|--no-save-after-pass]   (save in the game after a \
+   pass; on by default, mGBA and Switch)\n\
   \      [--close-game]   (Switch: return to HOME and close the game after a \
    pass)\n\
   \      [--record|--no-record] [--keepawake SECONDS] [--speed S] [--make-room \

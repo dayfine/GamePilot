@@ -13,7 +13,8 @@
    postconditions hold (Pokemon_engine.Postcondition_check). With --end-check-only each
    run checks its start state against the postconditions and runs no event. The loop goes to the
    next checkpoint only after this one passed; in verification mode the last
-   passing run's end becomes the next checkpoint's start state.
+   passing run's end becomes the next checkpoint's start state, saved in the
+   game first as on the Switch (--save-after-pass, the default).
 
    --grind-battles N (testing) ends each grind, passing, after N battles: the
    run's summary says "grind capped at N" and which postconditions it skipped,
@@ -29,7 +30,7 @@
 
    A repeating checkpoint (its plan's metadata.repeat: 05-grind-mr-mime, the grind
    round) runs round after round, each one run with its attempts, each passing
-   round saved (on the Switch in the game, on mGBA as the next round's start
+   round saved (in the game, and on mGBA also as the next round's start
    state), until its goal (repeat.until), read after each passing round,
    holds; then the series goes on. A round's failure soft-resets to the last
    round's save. --max-rounds N runs at most N rounds in place of the plan's

@@ -13,8 +13,9 @@ type setup = {
   policy : Checkpoint_trials.policy;
   world : Frlg_overworld.Frlg_steps.world;
   save_after_pass : bool;
-      (** On the Switch: save in the game after a pass
-          (Checkpoints_series.Console_runs). *)
+      (** Save in the game after a pass, on the Switch and on mGBA
+          (Checkpoints_series.Console_runs); [--no-save-after-pass] turns it
+          off. *)
   close_game : bool;
       (** On the Switch: return to HOME and close the running game after a
           passing series ([--close-game]). *)
