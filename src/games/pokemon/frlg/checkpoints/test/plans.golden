@@ -498,7 +498,7 @@ to_second_boulder: [run] route to SeafoamIslands_1F (33, 9) west
 push_second_west: [push_boulder] game_action {"direction":"west","tiles":2}
 below_second: [run] route to SeafoamIslands_1F (30, 10) north
 push_second_in: [push_boulder] game_action {"direction":"north","tiles":1}
-drop_to_b1f: [run] route to SeafoamIslands_B1F (29, 8) north
+drop_to_b1f: [run] route to SeafoamIslands_B1F (29, 8) south
 retries 0
 postconditions:
 none
