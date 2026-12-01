@@ -1,4 +1,4 @@
-module Solid_color = Switch.Solid_color
+module Solid_color = Solid_color
 
 type stats = Solid_color.stats
 
@@ -6,7 +6,7 @@ let probe ~picture ~id box =
   Option.to_list
     (Option.map
        (fun box -> Wire.color_stats_probe ~id ~box ~delivery:Every)
-       (Switch.Native_box.probe_box ~picture box))
+       (Native_box.probe_box ~picture box))
 
 let read = Solid_color.stats
 
