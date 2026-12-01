@@ -7,6 +7,7 @@ module Live_new_game = Sv_autostory.Live_new_game
 module Live_settings = Sv_autostory.Live_change_settings
 module Live_map_tutorial = Sv_autostory.Live_map_tutorial
 module Live_pick_starter = Sv_autostory.Live_pick_starter
+module Live_nemona_battle = Sv_autostory.Live_nemona_battle
 
 let ( let* ) = Result.bind
 
@@ -31,7 +32,7 @@ type inputs = {
   new_game : (Sv_actions.New_game_choices.t * Live_new_game.templates) list;
   settings : Live_settings.templates;
   map_tutorial : Live_map_tutorial.templates;
-  pick_starter : Live_pick_starter.templates;
+  overworld : Sv_autostory.Live_overworld.templates;
   starter : Sv_actions.Starter_choice.t;
 }
 
@@ -70,8 +71,10 @@ let run_checkpoint inputs checkpoint ~log ~backend report =
       ~map_tutorial:(fun () ->
         Live_map_tutorial.run ~picture:backend.viewport ~log inputs.map_tutorial)
       ~pick_starter:(fun () ->
-        Live_pick_starter.run ~picture:backend.viewport ~log inputs.pick_starter
+        Live_pick_starter.run ~picture:backend.viewport ~log inputs.overworld
           inputs.starter)
+      ~nemona_battle:(fun () ->
+        Live_nemona_battle.run ~picture:backend.viewport ~log inputs.overworld)
       checkpoint
   in
   match Sv_engine.Plan_watch.run ~mode:"testing" report run with
@@ -159,7 +162,7 @@ let read_inputs ~options (plans : Sv_engine.Plan.t list) =
   in
   let* settings = Live_settings.read_templates () in
   let* map_tutorial = Live_map_tutorial.read_templates () in
-  let* pick_starter = Live_pick_starter.read_templates () in
+  let* overworld = Sv_autostory.Live_overworld.read_templates () in
   Ok
     {
       l_stick_png;
@@ -167,7 +170,7 @@ let read_inputs ~options (plans : Sv_engine.Plan.t list) =
       new_game;
       settings;
       map_tutorial;
-      pick_starter;
+      overworld;
       starter;
     }
 

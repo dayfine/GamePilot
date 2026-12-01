@@ -122,6 +122,8 @@ let run ?(after_stand = []) backend timeline =
           Error (Engine_run.Failure.cause "map_tutorial" "unused"))
         ~pick_starter:(fun () ->
           Error (Engine_run.Failure.cause "pick_starter" "unused"))
+        ~nemona_battle:(fun () ->
+          Error (Engine_run.Failure.cause "nemona_battle" "unused"))
         plan.checkpoint)
 
 let move x y hold_ms cooldown_ms =

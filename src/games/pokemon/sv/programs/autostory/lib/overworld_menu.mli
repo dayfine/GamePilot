@@ -1,13 +1,15 @@
-(** SV's main menu from the overworld, as 01.03-pick-starter uses it: B back to
-    the overworld, X to open the menu, and the fork's swap of the starter's
+(** SV's menus from the overworld, as the AutoStory checkpoints use them: B back
+    to the overworld, X to open the main menu, the fork's swap of the starter's
     moves 1 and 3 through it (PokemonSV_AutoStoryTools.cpp's blind presses in
-    the starter's summary). *)
+    the starter's summary), and the minimap unlocked from the map (the fork's
+    camera turn, PokemonSV_DirectionDetector.cpp). *)
 
 type screen = {
   overworld : bool;  (** {!Sv_readers.Overworld.shown}. *)
   menu_open : bool;
       (** {!Sv_readers.Main_menu.cursor} or {!Sv_readers.Menu_highlight.shown}.
       *)
+  map : bool;  (** {!Sv_readers.Map_screen.read} other than [Not_shown]. *)
 }
 (** What the menu steps read. *)
 
@@ -28,6 +30,11 @@ val back_to_overworld :
 
 val open_menu : game_steps -> (unit, Engine_run.Failure.cause) result
 (** X, then the menu open within 10 s; else [menu_failed]. *)
+
+val unlock_minimap : game_steps -> (unit, Engine_run.Failure.cause) result
+(** Y, the map within 10 s (else [map_failed]), the right stick clicked twice
+    (160 ms each, 160 ms after), B (800 ms after), then back to the overworld
+    with 7 s between presses. *)
 
 val swap_moves : game_steps -> (unit, Engine_run.Failure.cause) result
 (** Back to the overworld (3 s gaps), the menu opened, Left to the party column,

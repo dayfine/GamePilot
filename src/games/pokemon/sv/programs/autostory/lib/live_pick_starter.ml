@@ -1,17 +1,5 @@
 open Sv_readers
 
-let ( let* ) = Result.bind
-
-type templates = { north : string; exit : string; rotate : string }
-
-let read = Repo_io.Repo_files.read_bytes
-
-let read_templates () =
-  let* north = read Radar_north.template in
-  let* exit = read Map_screen.exit_template in
-  let* rotate = read Map_screen.rotate_template in
-  Ok { north; exit; rotate }
-
 let screen_of m : Pick_starter.screen =
   {
     main_menu = Main_menu.cursor m;
@@ -28,7 +16,7 @@ let read_screen () =
   Option.fold ~none:Pick_starter.nothing ~some:screen_of
     (Switch.Fresh_frame.read ())
 
-let probes ~picture t =
+let probes ~picture (t : Live_overworld.templates) =
   Main_menu.probes ~picture @ Yes_no.probes ~picture
   @ Dialog_box.probes ~picture @ Overworld.probes ~picture
   @ Map_screen.probes ~picture
