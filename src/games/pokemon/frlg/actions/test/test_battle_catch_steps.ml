@@ -161,6 +161,10 @@ let test_cfg : Battle_catch_steps.config =
     event_timeout_ms = 5000;
   }
 
+(* The screens after a ball, read as a catch (Battle_catch_end has its own
+   test): what the battle's end then gives. *)
+let caught_end ~balls_thrown:_ : Catch_runner.event = Caught
+
 let test_phase1_two_mon_catch () =
   let events =
     [
@@ -194,7 +198,9 @@ let test_phase1_two_mon_catch () =
   in
   let outcome, sub_count =
     run_with_hud frames (fun () ->
-        let steps = Battle_catch_steps.make ~battle test_cfg in
+        let steps =
+          Battle_catch_steps.make ~battle ~catch_end:caught_end test_cfg
+        in
         Catch_runner.run steps policy)
   in
   assert_eq "phase1 caught" outcome
@@ -223,7 +229,9 @@ let test_phase2_one_mon_catch () =
   in
   let outcome, _ =
     run_with_hud frames (fun () ->
-        let steps = Battle_catch_steps.make ~battle test_cfg in
+        let steps =
+          Battle_catch_steps.make ~battle ~catch_end:caught_end test_cfg
+        in
         Catch_runner.run steps policy)
   in
   assert_eq "phase2 caught" outcome
@@ -239,7 +247,8 @@ let test_phase2_one_mon_catch () =
       [ hud_frame ~foe_filled:1 ~player_filled:12 ~asleep:true ]
       (fun () ->
         Catch_runner.run
-          (Battle_catch_steps.make ~battle:battle_nick test_cfg)
+          (Battle_catch_steps.make ~battle:battle_nick ~catch_end:caught_end
+             test_cfg)
           policy)
   in
   assert_eq "nickname prompt after ball throw is Caught" outcome_nick
@@ -272,7 +281,9 @@ let test_phase2_paralysis_catch () =
   in
   let outcome, _ =
     run_with_hud frames (fun () ->
-        let steps = Battle_catch_steps.make ~battle test_cfg in
+        let steps =
+          Battle_catch_steps.make ~battle ~catch_end:caught_end test_cfg
+        in
         Catch_runner.run steps policy)
   in
   assert_eq "paralysis caught" outcome
@@ -294,7 +305,9 @@ let test_use_next_and_forced_switch () =
   in
   let outcome, _ =
     run_with_hud frames (fun () ->
-        let steps = Battle_catch_steps.make ~battle test_cfg in
+        let steps =
+          Battle_catch_steps.make ~battle ~catch_end:caught_end test_cfg
+        in
         Catch_runner.run steps policy)
   in
   assert_eq "forced switch caught" outcome
@@ -315,7 +328,8 @@ let test_no_balls_and_foe_ended_and_pause () =
       [ hud_frame ~foe_filled:1 ~player_filled:12 ~asleep:true ]
       (fun () ->
         Catch_runner.run
-          (Battle_catch_steps.make ~battle:battle_nb test_cfg)
+          (Battle_catch_steps.make ~battle:battle_nb ~catch_end:caught_end
+             test_cfg)
           policy)
   in
   assert_eq "no balls outcome" outcome_nb
@@ -326,7 +340,8 @@ let test_no_balls_and_foe_ended_and_pause () =
   let outcome_fe, _ =
     run_with_hud [] (fun () ->
         Catch_runner.run
-          (Battle_catch_steps.make ~battle:battle_fe test_cfg)
+          (Battle_catch_steps.make ~battle:battle_fe ~catch_end:caught_end
+             test_cfg)
           policy)
   in
   assert_eq "foe ended outcome" outcome_fe
@@ -336,7 +351,8 @@ let test_no_balls_and_foe_ended_and_pause () =
   let outcome_to, _ =
     run_with_hud [] (fun () ->
         Catch_runner.run
-          (Battle_catch_steps.make ~battle:battle_to test_cfg)
+          (Battle_catch_steps.make ~battle:battle_to ~catch_end:caught_end
+             test_cfg)
           policy)
   in
   assert_eq "timeout pauses safely" outcome_to
@@ -346,7 +362,30 @@ let test_no_balls_and_foe_ended_and_pause () =
          summary = Catch_runner.empty_summary;
        })
 
+(* The battle's end after a ball goes to the catch's end, whose verdict
+   stands: a foe that fainted is no catch. *)
+let test_battle_over_after_throw_asks_the_end () =
+  let battle, _ = make_fake_battle [ B.Action_menu; B.Battle_over ] in
+  let policy =
+    Battle_catch_steps.phase2_policy Battle_catch_steps.default_phase2_slots
+  in
+  let outcome, _ =
+    run_with_hud
+      [ hud_frame ~foe_filled:1 ~player_filled:12 ~asleep:true ]
+      (fun () ->
+        Catch_runner.run
+          (Battle_catch_steps.make ~battle
+             ~catch_end:(fun ~balls_thrown:_ : Catch_runner.event ->
+               Foe_fainted)
+             test_cfg)
+          policy)
+  in
+  assert_eq "battle over after a ball, no question: foe fainted" outcome
+    (Catch_runner.Foe_fainted
+       { turns = 1; balls_thrown = 1; switches = 0; heals = 0 })
+
 let () =
+  test_battle_over_after_throw_asks_the_end ();
   test_phase1_two_mon_catch ();
   test_phase2_one_mon_catch ();
   test_phase2_paralysis_catch ();

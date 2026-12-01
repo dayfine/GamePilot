@@ -3,9 +3,18 @@
   "game": "frlg",
   "checkpoint": {
     "id": "04-pc-rare-candies",
-    "title": "From outside Celadon's Center: 60 Rare Candies from the PC's item storage to the bag, outside again",
-    "start": {"map": "CeladonCity", "tiles": [[48, 12]], "facing": "south"},
+    "title": "From anywhere outdoors: 60 Rare Candies from the PC's item storage to the bag, outside again",
+    "start": {"anywhere": "outdoors"},
     "events": [
+      {
+        "id": "fly_celadon",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {"town": "CeladonCity"},
+        "skip_if": ["on_map:CeladonCity"],
+        "declared_after": {"place": "celadon_center_outside"},
+        "why": "Fly to Celadon City: the run may start wherever another program left the player (#561); skipped when the run knows it is in Celadon."
+      },
       {
         "id": "to_pc",
         "kind": "route",

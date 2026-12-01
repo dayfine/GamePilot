@@ -13,9 +13,10 @@ type need = {
       (** Field moves the plans' events need some member to know (Cut for a
           [cut_tree]). *)
   free : int;
-      (** Peak free party slots needed at the start of the chain, counting
-          unconditional [pc_deposit] events that free slots before or between
-          joins. *)
+      (** Peak free party slots needed at the start of the chain, counting the
+          [pc_deposit] events that free slots before or between joins: an
+          unconditional one, or one skipped on the same [skip_if] as a join
+          before it (both run or both skip). *)
 }
 
 val party_size : int

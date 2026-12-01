@@ -10,7 +10,8 @@
     Safety invariant: this adapter never calls
     {!Frlg_battle.Battle.game_steps}'s [run] field, answers YES to wild
     ["Use next POKéMON?"] prompts so it never flees after a faint, and pauses
-    safely on level-up, move-learn, evolution, or timeout events. *)
+    safely on level-up, move-learn, evolution, or timeout events. A ball counts
+    as a catch only on the nickname question ({!Battle_catch_end}). *)
 
 type bag_layout = {
   ball_row : int;
@@ -76,11 +77,14 @@ val default_phase2_slots : phase2_slots
 
 val make :
   ?battle:Frlg_battle.Battle.game_steps ->
+  ?catch_end:(balls_thrown:int -> Pokemon_catch.Catch_runner.event) ->
   ?log:(string -> unit) ->
   config ->
   Pokemon_catch.Catch_runner.game_steps
 (** Build FRLG {!Pokemon_catch.Catch_runner.game_steps}. Defaults [battle] to
-    {!Frlg_battle.Battle_steps.make}. *)
+    {!Frlg_battle.Battle_steps.make}. After a ball, the battle's end or a Yes/No
+    goes to [catch_end] (default {!Battle_catch_end.on_console}), which says
+    whether it was a catch: never the battle's end alone. *)
 
 val phase1_policy :
   ?ball_name:string ->
