@@ -258,28 +258,24 @@ let wild_rng =
     ()
 
 let static_rng_options : Run_options.declared list =
-  ([
-     {
-       key = "ball";
-       value = One_of catch_balls;
-       presence = Default "luxury-ball";
-       doc = "the ball to throw when catching the shiny static encounter";
-     };
-     {
-       key = "balls";
-       value = Int_range (1, bag_most);
-       presence = Default "99";
-       doc = "max balls to throw per catch attempt";
-     };
-   ]
-    : Run_options.declared list)
+  [
+    opt ~presence:(Default Frlg_actions.Static_targets.default_species) "target"
+      (One_of Frlg_actions.Static_targets.ids)
+      "the static encounter (checkpoint 01-static-rng) or gift (checkpoint \
+       02-gift-rng) to time for a shiny";
+    opt ~presence:(Default "luxury-ball") "ball" (One_of catch_balls)
+      "the ball to throw when catching the shiny static encounter";
+    opt ~presence:(Default "99") "balls"
+      (Int_range (1, bag_most))
+      "max balls to throw per catch attempt";
+  ]
   @ trainer_id_options
 
 let static_rng =
   program ~id:"frlg.static_rng" ~name:"Static RNG" ~category:Shiny_hunting
     ~description:
-      "Catches a shiny static overworld Pokemon by timing the game's random \
-       numbers."
+      "Catches a shiny static overworld Pokemon, or claims a shiny gift, by \
+       timing the game's random numbers."
     ~dir:"static_rng" ~backends:[ Mgba; Switch ] ~options:static_rng_options ()
 
 (* Grouped by category so [gamepilot programs] prints each heading once. *)

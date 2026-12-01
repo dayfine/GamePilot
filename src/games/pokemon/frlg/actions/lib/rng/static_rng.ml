@@ -70,7 +70,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* seeds = J.string_opt ~where "seeds" args in
   let* sid = W.resolved_id ~where ~options ~fallback:fallback.sid "sid" args in
   let* tid = W.resolved_id ~where ~options ~fallback:fallback.tid "tid" args in
-  let+ species = J.string ~where "species" args in
+  let+ species, listed = Static_targets.encounter_arg ~options ~where args in
   {
     species;
     tid;
@@ -88,7 +88,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
     visual_shiny_check;
     cal_ball_row;
     park_on_shiny;
-    trigger;
+    trigger = Option.value ~default:trigger listed;
   }
 
 let decode ?(options = Run_options.none) ?(fallback = W.no_trainer_ids)

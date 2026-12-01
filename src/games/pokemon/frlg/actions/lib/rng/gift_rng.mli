@@ -1,5 +1,7 @@
-(** The ["gift_rng"] game action: timed Method 1 gift claims (such as Celadon
-    Game Corner prizes) with Summary {!Frlg_readers.Shiny_star} confirmation.
+(** The ["gift_rng"] game action: timed Method 1 gift claims (Celadon Game
+    Corner prizes, and the gifts {!Gift_dialog} lists: the Saffron Dojo's
+    Hitmons, Cinnabar Lab's revived fossils, Lapras, Eevee) with Summary
+    {!Frlg_readers.Shiny_star} confirmation.
 
     Reuses {!Frlg_rng.Gift_target} for shiny target search,
     {!Frlg_rng.Switch_rng_calibration} for Switch console offsets,
@@ -8,17 +10,19 @@
     {!Gift_calibration} (the rolling calibrator wild RNG uses) to move the
     offsets after each miss.
 
-    The prize claim's blind presses are ported from the fork's
-    Programs/RngManipulation/PokemonFRLG_BlindNavigation.cpp (its Game Corner
-    collection). GamePilot's own: the lead for the save's recap before the talk,
-    taken from the claim's wait, and the 2 s that wait keeps
-    ({!Frlg_rng.Rng_timings.gift_min_wait_ms}). *)
+    The claim's blind presses after the title are its {!Gift_dialog}'s, ported
+    from the fork's Programs/RngManipulation/PokemonFRLG_BlindNavigation.cpp
+    gift collections, with GamePilot's recap lead and 2 s floor before the timed
+    A ({!Frlg_rng.Rng_timings.gift_min_wait_ms}). *)
 
 type plan = {
-  species : string;  (** The prize species to claim shiny, e.g. ["scyther"]. *)
+  species : string;  (** The gift species to claim shiny, e.g. ["scyther"]. *)
+  dialog : Gift_dialog.t;
+      (** How the gift is received: its presses and in-game timing. *)
   prize_row : int;
       (** Zero-based row in the Celadon Game Corner prize list (0..4; Scyther is
-          3 in FireRed). *)
+          3 in FireRed), read by the {!Gift_dialog.Prize_counter} only; 0 for
+          the other dialogs. *)
   tid : int;  (** Trainer ID, 0..65535. *)
   sid : int;  (** Secret ID, 0..65535. *)
   seeds : string;
@@ -36,8 +40,9 @@ type plan = {
 
 type game_steps = {
   claim_prize : unit -> bool;
-      (** Hard-resets, executes the timed prize-claim presses, and settles back
-          to the overworld. Returns [true] if the claim sequence completed. *)
+      (** Hard-resets, executes the timed claim presses of the plan's dialog,
+          mashes B past the nickname, and settles back to the overworld. Returns
+          [true] if the claim sequence completed. *)
   shiny_at : int -> bool;
       (** Checks party slot [slot] (1-based) for the Summary shiny star. *)
   log : string -> unit;  (** Logs progress messages. *)
@@ -66,10 +71,17 @@ val decode :
   ?default_frame_model:string ->
   Json_field.obj ->
   (plan, Pokemon_engine.Failure.cause) result
-(** Decodes ["species"], ["prize_row"] (int or decimal string 0..4), optional
-    ["tid"], ["sid"], ["seeds"], ["seed_shift"], ["ingame_offset"],
-    ["frame_model"] (defaults to [default_frame_model], itself ["mgba"]),
-    ["advances"], and ["attempts"]. *)
+(** Decodes ["species"], the dialog, optional ["tid"], ["sid"], ["seeds"],
+    ["seed_shift"], ["ingame_offset"], ["frame_model"] (defaults to
+    [default_frame_model], itself ["mgba"]), ["advances"], and ["attempts"].
+
+    The dialog: with ["species_option"] (a run option's key, ["target"] in the
+    [frlg.static_rng] plans), the species is that option's value when the run
+    gives one, else ["species"], and must be a gift of {!Static_targets}, whose
+    dialog it takes ([bad_args] for an encounter or an unknown species, naming
+    the checkpoint to run). Without it, ["dialog"] ({!Gift_dialog.to_string}'s
+    words, default ["prize_counter"]), and for the prize counter ["prize_row"]
+    (int or decimal string 0..4). *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 (** Applies a persisted per-console Switch calibration entry to [plan]: its boot
@@ -79,8 +91,17 @@ val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 val target :
   ?csf_offset:float -> plan -> (Frlg_rng.Gift_target.t, string) result
 (** Reads the seed table and searches for the soonest shiny Method 1 gift target
-    in [plan.min_advance .. plan.max_advance], with [csf_offset] as
-    {!Wild_rng_plan.calibrated_model} takes it (default: the parity one). *)
+    in [plan.min_advance .. plan.max_advance], timed with {!Gift_dialog.timing}
+    of [plan.dialog], with [csf_offset] as {!Wild_rng_plan.calibrated_model}
+    takes it (default: the parity one). *)
+
+val dialog_presses :
+  dialog:Gift_dialog.t ->
+  prize_row:int ->
+  Frlg_rng.Rng_timings.t ->
+  Wire.command list
+(** From the reset: {!Wild_rng_steps.title_presses}, then {!Gift_dialog.presses}
+    for [dialog]. *)
 
 val blind_presses : prize_row:int -> Frlg_rng.Rng_timings.t -> Wire.command list
 (** From the reset: {!Wild_rng_steps.title_presses}, up to 5 s for the save's
@@ -88,7 +109,8 @@ val blind_presses : prize_row:int -> Frlg_rng.Rng_timings.t -> Wire.command list
     does not move, but never from its last 2 s, which the YES/NO needs to show),
     then talking to the prize clerk, opening the prize list, scrolling
     [prize_row] rows down, selecting the prize, waiting the remaining in-game
-    delay, and pressing A on YES to claim the gift at the target advance. *)
+    delay, and pressing A on YES to claim the gift at the target advance:
+    {!dialog_presses} for {!Gift_dialog.Prize_counter}. *)
 
 val live_game_steps :
   log:(string -> unit) ->

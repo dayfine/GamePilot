@@ -5,6 +5,7 @@ module T = Frlg_rng.Rng_timings
 
 type plan = {
   species : string;
+  dialog : Gift_dialog.t;
   prize_row : int;
   tid : int;
   sid : int;
@@ -28,22 +29,6 @@ type game_steps = {
 type end_ = Shiny | Not_shiny | Claim_failed | Party_full
 type outcome = { end_ : end_; attempts : int }
 
-(* The fork's Game Corner collection (PokemonFRLG_BlindNavigation.cpp):
-   2 dialog presses (200/1300 ms), padded 5-slot navigation (100/300 ms per
-   Down, 400 ms wait for remaining slots), select + wait, confirm (200/2800 ms),
-   and 2000 ms B mash to decline the nickname. *)
-let dialog_cooldown_ms = 1300
-let prize_tap_hold_ms = 200
-let nav_hold_ms = 100
-let nav_release_ms = 300
-let nav_slot_ms = 400
-let prize_confirm_release_ms = 2800
-let nickname_mash_ms = 2000
-
-(* GamePilot's own: a long "Previously on your quest" recap ate the talk's A
-   right after the recap's B (console B, 22-switch-dratini, 2026-11-30), so the
-   talk waits this long, taken from the wait before the claim's A. *)
-let recap_lead_ms = 5000
 let ( let* ) = Result.bind
 let ( let+ ) = J.( let+ )
 
@@ -68,6 +53,35 @@ let prize_row ~where args =
       (Game_corner.prize_slots - 1)
   else Ok raw
 
+(* The Game Corner's: [prize_row] read before [species], as before dialogs. *)
+let prize_counter ~where args species =
+  let* row = prize_row ~where args in
+  let+ species = species in
+  (species, Gift_dialog.Prize_counter, row)
+
+(* The plan's [dialog] (default the Game Corner's prize counter, the one that
+   reads [prize_row]) and [species]. *)
+let plan_dialog ~where args =
+  let* name = J.string_opt ~where "dialog" args in
+  let species = J.string ~where "species" args in
+  match Option.map (fun n -> (n, Gift_dialog.of_string n)) name with
+  | None | Some (_, Some Prize_counter) -> prize_counter ~where args species
+  | Some (_, Some dialog) ->
+      let+ species = species in
+      (species, dialog, 0)
+  | Some (n, None) -> J.error "%sdialog is %s, not a gift dialog" where n
+
+(* The species and its dialog: the target a [species_option] names
+   ({!Static_targets.gift_arg}), else the plan's, read as before dialogs. *)
+let species_and_dialog ~options ~where args =
+  let* key = J.string_opt ~where "species_option" args in
+  if Option.is_none key then plan_dialog ~where args
+  else
+    let* species, dialog = Static_targets.gift_arg ~options ~where args in
+    match dialog with
+    | Some dialog -> Ok (species, dialog, 0)
+    | None -> plan_dialog ~where args
+
 (* The record's fields are read last field first, the order in which the
    decoder that raised read them, so args with two bad fields report the same
    one. *)
@@ -87,10 +101,10 @@ let read ~options ~(fallback : Wild_rng_plan.trainer_ids) ~default_frame_model
   let* seeds = J.string_opt ~where "seeds" args in
   let* sid = W.resolved_id ~where ~options ~fallback:fallback.sid "sid" args in
   let* tid = W.resolved_id ~where ~options ~fallback:fallback.tid "tid" args in
-  let* prize_row = prize_row ~where args in
-  let+ species = J.string ~where "species" args in
+  let+ species, dialog, prize_row = species_and_dialog ~options ~where args in
   {
     species;
+    dialog;
     prize_row;
     tid;
     sid;
@@ -138,38 +152,21 @@ let target ?csf_offset p =
       p.min_advance p.max_advance
   in
   Option.to_result ~none
-    (R.Gift_target.find ~calibrations model ~delays ~seeds
-       ~tid_xor_sid:(p.tid lxor p.sid) ~min_advance:p.min_advance
-       ~max_advance:p.max_advance)
+    (R.Gift_target.find ~calibrations
+       ~timing:(Gift_dialog.timing p.dialog)
+       model ~delays ~seeds ~tid_xor_sid:(p.tid lxor p.sid)
+       ~min_advance:p.min_advance ~max_advance:p.max_advance)
 
-let prize_presses ~prize_row (t : T.t) =
-  let down = M.hold ~hold_ms:nav_hold_ms ~cooldown_ms:nav_release_ms in
-  let downs = List.init prize_row (fun _ -> down Wire.Down) in
-  let pad_slots = max 0 (Game_corner.prize_slots - prize_row) in
-  let pads =
-    List.init pad_slots (fun _ -> Wire.Wait { wait_ms = nav_slot_ms })
-  in
-  let wait_ms = max 0 (t.ingame_delay_ms - T.gift_fixed_duration_ms) in
-  let lead_ms = min recap_lead_ms (max 0 (wait_ms - T.gift_min_wait_ms)) in
-  let wait_ms = wait_ms - lead_ms in
-  [
-    Wire.Wait { wait_ms = lead_ms };
-    M.hold ~hold_ms:prize_tap_hold_ms ~cooldown_ms:dialog_cooldown_ms Wire.A;
-    M.hold ~hold_ms:prize_tap_hold_ms ~cooldown_ms:dialog_cooldown_ms Wire.A;
-  ]
-  @ downs @ pads
-  @ [
-      M.hold ~hold_ms:prize_tap_hold_ms ~cooldown_ms:wait_ms Wire.A;
-      M.hold ~hold_ms:prize_tap_hold_ms ~cooldown_ms:prize_confirm_release_ms
-        Wire.A;
-    ]
+let dialog_presses ~dialog ~prize_row t =
+  Wild_rng_steps.title_presses t @ Gift_dialog.presses dialog ~prize_row t
 
 let blind_presses ~prize_row t =
-  Wild_rng_steps.title_presses t @ prize_presses ~prize_row t
+  dialog_presses ~dialog:Gift_dialog.Prize_counter ~prize_row t
 
-let execute_claim ~log ~reset_mode ~prize_row timings =
-  Rng_reset.reset_and_submit ~log reset_mode (blind_presses ~prize_row timings);
-  M.mash Wire.B nickname_mash_ms;
+let execute_claim ~log ~reset_mode (plan : plan) timings =
+  Rng_reset.reset_and_submit ~log reset_mode
+    (dialog_presses ~dialog:plan.dialog ~prize_row:plan.prize_row timings);
+  M.mash Wire.B (Gift_dialog.mash_ms plan.dialog);
   M.settle_back ~label:"gift rng prize" ~log;
   true
 
@@ -238,7 +235,7 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
     | Ok tgt ->
         current_target := tgt;
         log (label () ^ ": " ^ R.Gift_target.describe tgt ^ ".");
-        execute_claim ~log ~reset_mode ~prize_row:plan.prize_row tgt.timings
+        execute_claim ~log ~reset_mode plan tgt.timings
   in
   let shiny_at =
     calibrated_shiny_at ~log ~label ~is_switch ?persistence plan cal

@@ -1,19 +1,34 @@
 # Static RNG
 
 Catches a shiny static overworld Pokémon (such as Zapdos, Articuno, Moltres, Mewtwo, Electrode, or
-Snorlax) by timing the game's random numbers. On each attempt, it resets the game, presses A on the
-title screen to land on a known initial seed, holds the Start menu open for the remaining in-game
-wait so overworld boulders do not add extra RNG advances, closes the menu, and talks to the static
-Pokémon.
+Snorlax), or claims a shiny gift Pokémon (Hitmonchan or Hitmonlee, a revived fossil, Lapras,
+Eevee), by timing the game's random numbers. `--options target=<species>` picks which (default
+`zapdos`); the options table below lists every target.
 
-A sleeping Snorlax (Route 12 or Route 16) is woken instead with the Poké Flute: set
-`"trigger": "poke_flute"` in the `static_rng` action, and the attempt talks to Snorlax, answers YES
-to the flute and times the press on "woke up!" that starts the battle, with no Start menu hold.
-Its in-game wait is at least 16 seconds, so its advances start higher than a plain static's.
+**Static encounters** (checkpoint `01-static-rng`): on each attempt, it resets the game, presses A
+on the title screen to land on a known initial seed, holds the Start menu open for the remaining
+in-game wait so overworld boulders do not add extra RNG advances, closes the menu, and talks to the
+static Pokémon.
 
-It checks the battle intro visually to reset immediately on a non-shiny miss, catches the shiny
-using the Phase 1 catch policy, confirms the shiny star on Summary, and saves the game. The run
-folder keeps the shiny's frames for good, at the intro's verdict and on the Summary
+A sleeping Snorlax (Route 12 or Route 16) is woken instead with the Poké Flute (`target=snorlax`
+picks it): the attempt talks to Snorlax, answers YES to the flute and times the press on "woke up!"
+that starts the battle, with no Start menu hold. Its in-game wait is at least 16 seconds, so its
+advances start higher than a plain static's.
+
+**Gifts** (checkpoint `02-gift-rng`): on each attempt, it resets the game the same way, then goes
+through the gift's dialog and times its last A, the one the game makes the Pokémon on: YES on "You
+want the piston-punching HITMONCHAN?" at the Dojo ball, or the A that closes "Your fossil is back
+to life!" at the Cinnabar Lab scientist. It declines the nickname and checks the Summary's shiny
+star; a gift that is not shiny is never saved: the next attempt resets past it.
+
+Each checkpoint runs only its own kind of target: `02-gift-rng` with `target=zapdos`, or
+`01-static-rng` with `target=hitmonchan`, fails at its first event, before any reset, with
+`bad_args` naming the checkpoint to run. Run one checkpoint at a time (`--from` and `--to` the
+same), as the commands below do.
+
+For an encounter, it checks the battle intro visually to reset immediately on a non-shiny miss,
+catches the shiny using the Phase 1 catch policy, confirms the shiny star on Summary, and saves
+the game. The run folder keeps the shiny's frames for good, at the intro's verdict and on the Summary
 (`kept-shiny-<species>-encounter-1.png`, `-summary-1.png`, listed in run.json's `kept_frames`).
 
 <!-- generated:backends -->
@@ -22,11 +37,24 @@ Runs on: mGBA, the Switch (in its GBA app).
 
 ## Before you start
 
-Save standing directly facing the static overworld Pokémon, with at least one free party slot and
-your game options set to **Mono** sound and **Help** button mode.
+Save with at least one free party slot and your game options set to **Mono** sound and **Help**
+button mode, standing where the target needs you:
 
-Stock the Poké Ball you want to throw (default `luxury-ball`, up to 99 per attempt) and a Phase 1
-catching party (status setter, False Swipe / chip support, and wall).
+- **A static encounter:** directly facing the static overworld Pokémon. Stock the Poké Ball you
+  want to throw (default `luxury-ball`, up to 99 per attempt) and a Phase 1 catching party (status
+  setter, False Swipe / chip support, and wall).
+- **Hitmonchan or Hitmonlee** (Saffron City Dojo, after beating the Karate Master): directly facing
+  the Poké Ball of the one you want, on the table at the back of the Dojo. The Dojo gives only one:
+  taking Hitmonlee first removes the Hitmonchan ball (and the other way round), so a save past
+  either gift has none left.
+- **Omanyte** (Cinnabar Lab, the back room on the right): hand the Helix Fossil to the scientist,
+  leave the room and come back (the fossil is revived only once you have left), then save standing
+  facing the scientist without talking to him. Kabuto (Dome Fossil) and Aerodactyl (Old Amber)
+  start the same way.
+- **Lapras** (Silph Co. 7F, after beating Giovanni) and **Eevee** (Celadon Condominiums roof room):
+  facing the Silph employee or the Eevee ball.
+
+A gift needs no Poké Balls.
 
 Give your trainer ID (TID) and secret ID (SID) via `--options tid=N --options sid=N`, or set
 `GAMEPILOT_FRLG_TID` and `GAMEPILOT_FRLG_SID`, or store `{"tid": N, "sid": N}` in
@@ -35,17 +63,36 @@ Give your trainer ID (TID) and secret ID (SID) via `--options tid=N --options si
 `trainer_ids.json`.
 
 <!-- generated:needs -->
-- 1 free party slot (joining: zapdos in 01-static-rng)
+- 2 free party slots (joining: zapdos in 01-static-rng, hitmonchan in 02-gift-rng)
 - luxury-ball at least x99 (static_rng)
 <!-- /generated -->
 
 ## Running it
+
+On the Switch (console B, FireRed in the GBA app), from the save above:
+
+```sh
+# Hitmonchan, facing its ball in the Saffron Dojo
+sh run/run_checkpoints_on_switch.sh frlg.static_rng --from 02-gift-rng --to 02-gift-rng --options target=hitmonchan --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.static_rng --from 02-gift-rng --to 02-gift-rng --options target=hitmonchan
+
+# Omanyte, facing the Cinnabar Lab scientist after the fossil is revived
+sh run/run_checkpoints_on_switch.sh frlg.static_rng --from 02-gift-rng --to 02-gift-rng --options target=omanyte --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.static_rng --from 02-gift-rng --to 02-gift-rng --options target=omanyte
+
+# a static encounter, e.g. Articuno
+sh run/run_checkpoints_on_switch.sh frlg.static_rng --from 01-static-rng --to 01-static-rng --options target=articuno
+```
+
+Up to 25 attempts each (`"attempts"` in the plan). The generated commands below run both
+checkpoints; with one target, the other checkpoint stops on `bad_args`, so prefer the ones above.
 
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
+| `target` | articuno \| zapdos \| moltres \| mewtwo \| electrode \| snorlax \| hitmonchan \| hitmonlee \| omanyte \| kabuto \| aerodactyl \| lapras \| eevee | default `zapdos` | the static encounter (checkpoint 01-static-rng) or gift (checkpoint 02-gift-rng) to time for a shiny |
 | `ball` | poke-ball \| great-ball \| ultra-ball \| luxury-ball | default `luxury-ball` | the ball to throw when catching the shiny static encounter |
 | `balls` | 1 to 999 | default `99` | max balls to throw per catch attempt |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
@@ -55,11 +102,11 @@ Give each as `--options KEY=VALUE`:
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.static_rng --from 01-static-rng --to 01-static-rng --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.static_rng --from 01-static-rng --to 02-gift-rng --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.static_rng --from 01-static-rng --to 01-static-rng --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.static_rng --from 01-static-rng --to 01-static-rng
+sh run/run_checkpoints_on_switch.sh frlg.static_rng --from 01-static-rng --to 02-gift-rng --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.static_rng --from 01-static-rng --to 02-gift-rng
 ```
 <!-- /generated -->
 
@@ -81,8 +128,9 @@ manually.
 | Checkpoint | What its plan does |
 |---|---|
 | 01-static-rng | In front of a static overworld Pokemon: hard reset timed for a shiny Method 1 encounter, visual shiny check, catch, summary star check, saved |
+| 02-gift-rng | Facing a gift Pokemon (a Dojo ball, the fossil scientist): hard reset timed for a shiny Method 1 gift, summary star check, saved |
 
-<!-- plans: 375ccb778356 -->
+<!-- plans: adf703849f29 -->
 <!-- /generated -->
 
 1. **Target search:** Reads the seed table (`rng_seeds_mgba_sevii_save.json`), applies any
@@ -96,17 +144,25 @@ manually.
    25 attempts). On a shiny, runs the Phase 1 catch policy, confirms the shiny star on the
    caught Pokémon's Summary screen, and saves the game.
 
+A gift's attempt is the same search (in the Switch's seed table on the Switch) with the gift
+dialog's own in-game timing, then the timed dialog, B past the nickname, and the Summary's star
+on the new party member: a shiny is saved, a miss corrects the console's `gift` offsets from the
+Summary's nature and IVs and resets (up to 25 attempts).
+
 ## When it stops
 
 <!-- generated:preflight -->
 | Resume from | The pre-flight checks |
 |---|---|
 | 01-static-rng | luxury-ball at least x99 (static_rng) |
+| 02-gift-rng |  |
 <!-- /generated -->
 
 - **Shiny caught and saved:** Succeeds once the catch is confirmed shiny on Summary and saved.
 - **Attempts exhausted or catch paused:** Fails before saving (`static_rng_not_shiny_intro`,
   `static_rng_not_shiny`, or `static_rng_catch_paused`), leaving your original save intact.
+- **Gift not shiny after every attempt:** Fails before saving (`gift_rng_not_shiny`, or
+  `gift_rng_claim_failed` when the dialog did not settle back); the save still faces the gift.
 
 ## Known limits
 
@@ -117,13 +173,25 @@ manually.
   is refused before any button. Run calibration if attempts consistently miss the target seed or
   advance.
 - The boot offset is the console's; the in-game offset is kept per trigger (`static_talk`,
-  `static_poke_flute`), since a Poké Flute tune lands the advances far from a talk. A trigger
-  that has learned none starts from 0 and corrects it on its first miss.
-- Plan-level parameters (`species`, `trigger`, `attempts`, `catch_mode`, `boot_offset_ms`,
-  `ingame_offset`, `visual_shiny_check`) are configured in `01-static-rng.plan.json`; `--options` currently
-  overrides `ball`, `balls`, `tid`, and `sid`.
+  `static_poke_flute`, and `gift` for every gift), since a Poké Flute tune lands the advances far
+  from a talk. A trigger that has learned none starts from 0 and corrects it on its first miss.
+- Plan-level parameters (`trigger`, `attempts`, `catch_mode`, `boot_offset_ms`, `ingame_offset`,
+  `visual_shiny_check`) are configured in the plans; `--options` sets `target`, `ball`, `balls`,
+  `tid`, and `sid`. The plans' `species` is only the fallback for `target`.
+- The gift dialogs' presses and fixed durations are the fork's
+  (`PokemonFRLG_BlindNavigation.cpp`), with GamePilot's 5 s recap lead and a 2 s floor before the
+  timed A. They have not yet been run on a console here.
+- All gifts share the console's `gift` in-game offset with the Game Corner prizes, so the first
+  attempts of a new gift may miss while the rolling calibration moves it.
+- Lapras's count of dialog pages is the one for every language but French.
 
 ## How it works
 
-Uses the `static_rng` game action (`src/games/pokemon/frlg/actions/lib/rng/static_rng.ml`), ported from
-PA/CC's `PokemonFRLG_StaticRng` and `PokemonFRLG_BlindNavigation`, followed by `save_game`.
+Uses the `static_rng` game action (`src/games/pokemon/frlg/actions/lib/rng/static_rng.ml`), ported
+from PA/CC's `PokemonFRLG_StaticRng` and `PokemonFRLG_BlindNavigation`, followed by `save_game`.
+The gift checkpoint uses the `gift_rng` action (`gift_rng.ml`) with the dialog of
+`gift_dialog.ml`, ported from the fork's gift collections in `PokemonFRLG_BlindNavigation.cpp`.
+
+`static_targets.ml` holds the targets table: each species, where it is, and whether it is an
+encounter (and its trigger) or a gift (and its dialog). Both plans name `"species_option":
+"target"`, which makes their action read the species from the option.

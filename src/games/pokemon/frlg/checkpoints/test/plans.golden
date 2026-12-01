@@ -911,8 +911,16 @@ item moon-stone gained 1
 no repeat
 == static_rng/plans/01-static-rng.plan.json
 frlg 01-static-rng from (no start): 2 game_action
-static_rng: [static_rng] game_action {"species":"zapdos","seeds":"rng_seeds_mgba_sevii_save.json","advances":[900,4000],"ball":"luxury-ball","balls":99,"attempts":25,"catch_mode":"phase1","visual_shiny_check":true}
+static_rng: [static_rng] game_action {"species":"zapdos","species_option":"target","seeds":"rng_seeds_mgba_sevii_save.json","advances":[900,4000],"ball":"luxury-ball","balls":99,"attempts":25,"catch_mode":"phase1","visual_shiny_check":true}
 save_catch: [save_game] game_action {}
+retries 0
+postconditions:
+none
+no repeat
+== static_rng/plans/02-gift-rng.plan.json
+frlg 02-gift-rng from (no start): 2 game_action
+gift_rng: [gift_rng] game_action {"species":"hitmonchan","species_option":"target","attempts":25}
+save_gift: [save_game] game_action {}
 retries 0
 postconditions:
 none

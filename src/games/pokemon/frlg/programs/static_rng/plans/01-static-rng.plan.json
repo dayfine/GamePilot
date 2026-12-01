@@ -11,6 +11,7 @@
         "action": "static_rng",
         "args": {
           "species": "zapdos",
+          "species_option": "target",
           "seeds": "rng_seeds_mgba_sevii_save.json",
           "advances": [900, 4000],
           "ball": "luxury-ball",
@@ -19,7 +20,7 @@
           "catch_mode": "phase1",
           "visual_shiny_check": true
         },
-        "why": "Hard-reset and time the title screen and Start-menu wait for the soonest shiny Method 1 static encounter matching the run's TID/SID (passed via --options, GAMEPILOT_FRLG_TID/SID, or trainer_ids.json), check battle-intro timing visually to reset on a miss, catch with Phase 1 policy, and confirm the shiny star on Summary."
+        "why": "The species is --options target (default zapdos), an encounter of the static targets table, which also picks the trigger (the Poke Flute for snorlax). Hard-reset and time the title screen and Start-menu wait for the soonest shiny Method 1 static encounter matching the run's TID/SID (passed via --options, GAMEPILOT_FRLG_TID/SID, or trainer_ids.json), check battle-intro timing visually to reset on a miss, catch with Phase 1 policy, and confirm the shiny star on Summary."
       },
       {
         "id": "save_catch",

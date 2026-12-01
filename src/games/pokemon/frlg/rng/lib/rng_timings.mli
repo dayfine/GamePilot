@@ -170,6 +170,23 @@ val gift :
     Sweet Scent advance offset and checked against {!gift_fixed_duration_ms}
     plus {!gift_min_wait_ms}. *)
 
+val gift_sequence :
+  fixed_duration_ms:int ->
+  min_wait_ms:int ->
+  label:string ->
+  frame_model ->
+  seed_delay_ms:int ->
+  advances:int ->
+  use_teachy_tv:bool ->
+  calibrations ->
+  (t, string) result
+(** The waits for a Method 1 gift received through another dialog than the Game
+    Corner's: {!gift}'s timing (its [gift_advances_offset] included), checked
+    against the dialog's own [fixed_duration_ms] plus [min_wait_ms] ([label]
+    names the presses in the error), as [PokemonFRLG_BlindNavigation.cpp] times
+    each gift by its own fixed duration. {!gift} is this with the Game Corner's.
+*)
+
 val static :
   frame_model ->
   seed_delay_ms:int ->
