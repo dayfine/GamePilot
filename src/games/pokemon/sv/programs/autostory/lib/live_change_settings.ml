@@ -28,17 +28,6 @@ let read_templates () =
   in
   Ok { rows; values }
 
-let fresh_frame_ms = 500
-
-let fresh () =
-  let t0 = Effects.now () in
-  match
-    Effects.await ~timeout_ms:fresh_frame_ms (fun (m : Effects.measurements) ->
-        m.t_ms > t0)
-  with
-  | Holds m -> Some m
-  | Timeout -> Effects.read ()
-
 let screen_of m : Change_settings.screen =
   {
     main_menu = Main_menu.cursor m;
@@ -50,7 +39,8 @@ let screen_of m : Change_settings.screen =
   }
 
 let read_screen () =
-  Option.fold ~none:Change_settings.nothing ~some:screen_of (fresh ())
+  Option.fold ~none:Change_settings.nothing ~some:screen_of
+    (Switch.Fresh_frame.read ())
 
 let missing what = Error (Engine_run.Failure.cause ~repeats:true "assets" what)
 
