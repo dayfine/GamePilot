@@ -6,10 +6,10 @@
   new_game.wire.jsonl
   settings.wire.jsonl
   map_tutorial.wire.jsonl
-  ../../plans/000-opening-movie.plan.json
+  ../../plans/00.01-opening-movie.plan.json
   ../../plans/00.00-new-game.plan.json
-  ../../plans/001-settings.plan.json
-  ../../plans/002-map-tutorial.plan.json)
+  ../../plans/01.01-options.plan.json
+  ../../plans/01.02-map-tutorial.plan.json)
  (libraries
   ounit2
   gamepilot.sv_autostory_series

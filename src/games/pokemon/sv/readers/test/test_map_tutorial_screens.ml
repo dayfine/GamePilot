@@ -1,4 +1,4 @@
-(* 002-map-tutorial's readers (Dialog_box, Overworld, White_a_button,
+(* 01.02-map-tutorial's readers (Dialog_box, Overworld, White_a_button,
    Map_screen, with Main_menu and Yes_no for its save) on console A's frames of
    the checkpoint's screens (English, 2026-11-30, images/map-tutorial): walking
    the house, Mom's and Clavell's grey boxes finished and printing, the Rotom

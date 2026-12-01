@@ -44,5 +44,5 @@ type game_steps = {
 (** What the checkpoint reads and does in the game. *)
 
 val run : game_steps -> (unit, Engine_run.Failure.cause) result
-(** Play the checkpoint from the bedroom, where 001-settings ends, to the
+(** Play the checkpoint from the bedroom, where 01.01-options ends, to the
     overworld outside the house with the map's tutorial cleared. *)

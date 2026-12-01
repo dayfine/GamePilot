@@ -55,7 +55,9 @@ Runs on: mGBA, the Switch (in its GBA app).
   them, and `sell-rare-candy=0` skips the sale.
 - `21-game-corner-coins` then buys coins until the Coin Case holds 5,600 (at most ¥112,000,
   skipped when it holds them already) for the two Dratini prizes (`22`). It reads the money first
-  and fails without buying when it falls short. Clefairy's (`23`) coins come later.
+  and fails without buying when it falls short. Clefairy's (`23`) coins come later. When fewer
+  Dratini are still needed, `--options coins=N` fills the Coin Case to `N` instead (2,800 for one,
+  at most ¥56,000).
 
 <!-- generated:needs -->
 - 1 free party slot (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff, horsea in 25-switch-horsea)
@@ -88,10 +90,12 @@ Give each as `--options KEY=VALUE`:
 | `catch_mode` | throw_only \| phase1 \| phase2 \| spore_ball | optional | wild catch strategy (overrides each plan's catch_mode) |
 | `cal_ball_row` | 0 to 20 | optional | 0-based Poké Balls pocket row for non-shiny calibration catches (default 0; e.g. 1 for Master Ball) |
 | `attempts` | 1 to 99 | optional | max RNG reset attempts per checkpoint (overrides plan default) |
-| `target` | everything \| missing-on-dex \| version-exclusive \| version-exclusive-uncaught \| specific-list | default `everything` | which species to catch (everything and missing-on-dex skip species recorded in local dex_progress.json) |
+| `target` | everything \| missing-on-dex \| version-exclusive \| version-exclusive-uncaught \| specific-list | default `everything` | which species to catch (everything and missing-on-dex skip species whose shinies the box census counts enough of) |
 | `species` | text | optional | comma-separated species slugs for target=specific-list (e.g. ekans,voltorb) |
 | `sell-rare-candy` | 0 to 99 | optional | most Rare Candies 20-sell-rare-candies sells (plan: 47; 0 skips it) |
 | `keep-rare-candy` | 0 to 999 | optional | Rare Candies 20-sell-rare-candies leaves in the bag (plan: 20) |
+| `coins` | 1 to 9999 | optional | coins 21-game-corner-coins fills the Coin Case to (plan: 5600, two Dratini; 2800 for one) |
+| `census` | run \| reuse | default `run` | run: walk every box at Celadon's PC before the chain to count what the save holds (target=everything and missing-on-dex); reuse: the save's last census, if nothing passed since |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
 | `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
 | `fly_slot` | 1 to 6 | optional | party slot (from 1) of the member that flies; each Fly checks its menu lists FLY, and fails at once without the option |
@@ -190,29 +194,50 @@ An evolution wild only out of reach counts the same: Dragonair only from the Saf
 Rod, Persian only on the Sevii Islands, Seadra only by Super Rod off Cinnabar or the Sevii Islands.
 A static encounter counts as a source (Electrode in the Power Plant, Hypno in the story).
 
-"Have" below is console B's save on 2026-11-30, counted from local dex progress
-(`dex_progress.json`) and run records.
+Each entry's `also` lists the evolutions its reason says that line must supply: not wild in
+FireRed, or wild only out of this program's reach (Seadra, Persian, Dragonair). A box census counts
+them as that species (a Seadra is a Horsea caught). An evolution with a source of its own within
+reach (Electrode's static, a wild Gloom) counts only as itself: two Electrode leave a missing
+Voltorb still needed.
 
-`--options target=everything` (the default) reads this file and skips a species already caught as
-many times as it wants; a species the file doesn't list wants one.
+`--options target=everything` (the default), `missing-on-dex` and `version-exclusive-uncaught`
+first run the box census: the generated checkpoint `00-box-census` flies to Celadon City, reads
+every party member's and every box Pokémon's species at its Center's PC, and the summary's shiny
+star for the ledger's species and the chain's catches, then saves nothing.
 
-| Species | Wanted | Have on B | Still needed | Checkpoint |
-| --- | --- | --- | --- | --- |
-| Magnemite | 1 | 1 | 0 | 16 |
-| Magneton | 1 | 1 | 0 | 18 |
-| Jigglypuff | 2 | 2 | 0 | `24` (run twice) |
-| Dratini | 3 | 2 | 1 | 22 (Game Corner prize, gift RNG) |
-| Articuno | 1 | 0 | 1 | none yet (Seafoam Islands are not mapped) |
-| Horsea | 2 | 0 | 2 | `25` (run twice; Super Rod at Vermilion) |
-| Shellder | 2 | 2 | 0 | 09 |
-| Pikachu | 2 | 2 | 0 | 17 |
-| Tentacool | 1 | 1 | 0 | 19 |
-| Clefairy | 2 | 0 | 2 | 23 (after Dratini; its coins come later) |
-| Ekans, Growlithe, Oddish | 1, 2, 2 | 2, 2, 3 | 0 | 04, 05, 06 |
-| Psyduck, Paras | 1 each | 1 each | 0 | 07, 11 |
-| Meowth | 2 | 1 | 1 | 13 |
-| Voltorb, Drowzee | 1 each | 1 each | 0 | 14, 15 |
-| Scyther, Electabuzz | 1 each | 1 each (run records) | 0 | 10, Wild RNG's 04 |
+A species whose shinies already reach its wanted count is skipped; one the file doesn't list wants
+one. The run prints each
+line's have (`[Census] horsea: 2 shiny of 2 wanted ...`), and the census's own run shows them on the
+watch page.
+
+`--options census=reuse` skips the walk when the save's last census (kept under
+`GAMEPILOT_FRLG_CONFIG`, defaulting to `~/.local/share/gamepilot/frlg`, in `census/`) is newer
+than the save's last passing checkpoint.
+
+<!-- generated:dex-needs -->
+| Species | Wanted | Evolutions counted as it | Checkpoint |
+|---|---|---|---|
+| magnemite | 1 |  | 16-switch-magnemite |
+| magneton | 1 |  | 18-switch-magneton |
+| jigglypuff | 2 | wigglytuff | 24-switch-jigglypuff |
+| dratini | 3 | dragonair, dragonite | 22-switch-dratini |
+| articuno | 1 |  |  |
+| horsea | 2 | seadra | 25-switch-horsea |
+| shellder | 2 | cloyster | 09-shiny-shellder |
+| pikachu | 2 | raichu | 17-switch-pikachu |
+| tentacool | 1 |  | 19-switch-tentacool |
+| clefairy | 2 | clefable | 23-switch-clefairy |
+| ekans | 1 |  | 04-shiny-ekans |
+| growlithe | 2 | arcanine | 05-shiny-growlithe |
+| oddish | 2 | vileplume | 06-shiny-oddish |
+| psyduck | 1 |  | 07-shiny-psyduck |
+| paras | 1 |  | 11-shiny-paras |
+| meowth | 2 | persian | 13-shiny-meowth |
+| voltorb | 1 |  | 14-switch-voltorb |
+| drowzee | 1 |  | 15-switch-drowzee |
+| scyther | 1 |  | 10-shiny-scyther |
+| electabuzz | 1 |  |  |
+<!-- /generated -->
 
 ## Known limits
 
@@ -234,11 +259,13 @@ many times as it wants; a species the file doesn't list wants one.
 - A run that starts from the save with the position unknown still flies, so the Celadon
   checkpoints that another Celadon one follows also end away from the landing: `20` at the Dept.
   Store's west door, `21` and the prizes (`10`, `22`, `23`) outside the prize room.
-- A catch already recorded in local progress (`dex_progress.json` under `GAMEPILOT_FRLG_CONFIG`,
-  defaulting to `~/.local/share/gamepilot/frlg`) is skipped under `target=everything`,
-  `target=missing-on-dex`, and `target=version-exclusive-uncaught`. Use `target=version-exclusive`
-  or `target=specific-list --options species=...` to target specific species regardless of local
-  progress.
+- The box census needs the player outdoors with Fly (it flies to Celadon City): a save left
+  indoors fails it, as it fails any checkpoint that opens with a Fly.
+- Box numbers in the census are relative to the box the PC opens on: FireRed shows a box's name,
+  never its number.
+- `--options census=reuse` trusts the kept census while no checkpoint passed on that save since.
+  It cannot see hand play, `gamepilot ctl` presses or a new save in between; reuse is opt-in, and
+  after any of those run the census again (the default).
 - Ball choice (`--options ball=...` and `--options balls=...`) overrides the ball thrown during
   catches; `01-ultra-balls` still buys Ultra Balls at Indigo Plateau (start from `02-shiny-voltorb`
   if you bring your own Poké Balls or Great Balls). When a plan omits `balls`, pre-flight computes

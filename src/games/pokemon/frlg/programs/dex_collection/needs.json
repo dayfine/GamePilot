@@ -1,7 +1,7 @@
 {
   "format": "gamepilot-dex-needs/1",
   "game": "frlg",
-  "rule": "One shiny per species, plus one more for each evolution in its line that FireRed has no wild encounter of (assets/encounter_slots_firered.json): that evolution must come from a catch of this line. Lines in the user's order of 2026-11-30.",
+  "rule": "One shiny per species, plus one more for each evolution in its line that FireRed has no wild encounter of (assets/encounter_slots_firered.json): that evolution must come from a catch of this line. Lines in the user's order of 2026-11-30. \"also\": the evolutions this line's reason says it must supply, not wild in FireRed or wild only out of the program's reach (Seadra, Persian, Dragonair), which a box census counts as the line; an evolution with a source of its own within reach (Electrode, Gloom) counts only as itself.",
   "needs": [
     {
       "species": "magnemite",
@@ -19,13 +19,15 @@
       "species": "jigglypuff",
       "wanted": 2,
       "why": "Wigglytuff (Moon Stone) is not wild",
-      "checkpoint": "24-switch-jigglypuff"
+      "checkpoint": "24-switch-jigglypuff",
+      "also": ["wigglytuff"]
     },
     {
       "species": "dratini",
       "wanted": 3,
       "why": "Dragonair and Dragonite both come from this line: Dragonite (Lv 55) is not wild, and a wild Dragonair only comes from the Safari Zone's Super Rod with Safari Balls, so each comes from a Dratini prize (user, 2026-11-30)",
-      "checkpoint": "22-switch-dratini"
+      "checkpoint": "22-switch-dratini",
+      "also": ["dragonair", "dragonite"]
     },
     {
       "species": "articuno",
@@ -37,19 +39,22 @@
       "species": "horsea",
       "wanted": 2,
       "why": "Seadra is wild only by Super Rod off Cinnabar and the Sevii Islands, with no checkpoint there; a second Horsea from 25 (Vermilion) evolves at Lv 32 with Rare Candies (user, 2026-11-30)",
-      "checkpoint": "25-switch-horsea"
+      "checkpoint": "25-switch-horsea",
+      "also": ["seadra"]
     },
     {
       "species": "shellder",
       "wanted": 2,
       "why": "Cloyster (Water Stone) is not wild",
-      "checkpoint": "09-shiny-shellder"
+      "checkpoint": "09-shiny-shellder",
+      "also": ["cloyster"]
     },
     {
       "species": "pikachu",
       "wanted": 2,
       "why": "Raichu (Thunder Stone) is not wild; parked for later",
-      "checkpoint": "17-switch-pikachu"
+      "checkpoint": "17-switch-pikachu",
+      "also": ["raichu"]
     },
     {
       "species": "tentacool",
@@ -61,7 +66,8 @@
       "species": "clefairy",
       "wanted": 2,
       "why": "Clefable (Moon Stone) is not wild; not in the user's order",
-      "checkpoint": "23-switch-clefairy"
+      "checkpoint": "23-switch-clefairy",
+      "also": ["clefable"]
     },
     {
       "species": "ekans",
@@ -73,13 +79,15 @@
       "species": "growlithe",
       "wanted": 2,
       "why": "Arcanine (Fire Stone) is not wild",
-      "checkpoint": "05-shiny-growlithe"
+      "checkpoint": "05-shiny-growlithe",
+      "also": ["arcanine"]
     },
     {
       "species": "oddish",
       "wanted": 2,
       "why": "Gloom is wild, Vileplume (Leaf Stone) is not",
-      "checkpoint": "06-shiny-oddish"
+      "checkpoint": "06-shiny-oddish",
+      "also": ["vileplume"]
     },
     {
       "species": "psyduck",
@@ -97,7 +105,8 @@
       "species": "meowth",
       "wanted": 2,
       "why": "Persian is wild only on the Sevii Islands (encounter_slots_firered.json), so it comes from a Meowth (user, 2026-11-30)",
-      "checkpoint": "13-shiny-meowth"
+      "checkpoint": "13-shiny-meowth",
+      "also": ["persian"]
     },
     {
       "species": "voltorb",

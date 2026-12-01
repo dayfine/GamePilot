@@ -32,3 +32,9 @@ val position : Postconditions.t -> Pose.t option
 
 val end_place : Postconditions.t -> Postconditions.t option
 (** [None]: SV checks no end-place skip signature before running events. *)
+
+val can_change :
+  Action.t Engine_rules.Event_action.t ->
+  Engine_postcondition.Postcondition.result ->
+  bool
+(** [true]: any event may make any promise of a change. *)
