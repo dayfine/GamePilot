@@ -372,7 +372,7 @@ let policy_decoding =
             "seeds": "x.json", "frame_model": "switch",
             "catch_mode": "phase1", "visual_shiny_check": true,
             "ball": "luxury-ball"}|})
-      "policy(ball=luxury-ball,wall=true) visual=true boot=0 shift=0 ingame=0";
+      "policy(ball=luxury-ball,wall=false) visual=true boot=0 shift=0 ingame=0";
     case "phase2 catch_mode on switch defaults visual_shiny_check to true"
       (decode_mode
          {|{"species": "ekans", "location": "route_10", "tid": 1, "sid": 2,
