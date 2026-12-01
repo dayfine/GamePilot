@@ -113,3 +113,9 @@ module Zone_pose = Zone_pose
 module Promises = Promises
 (** {!Promises}: a position plus a family's promises
     ({!Promises.With_position}). *)
+
+module Stick_leg = Stick_leg
+(** A timed left-stick leg. *)
+
+module Stick_endpoint = Stick_endpoint
+(** A screen event that ends a stick walk. *)

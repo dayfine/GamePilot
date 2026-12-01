@@ -1,0 +1,11 @@
+(test
+ (name test_story_checkpoint)
+ (deps station.plan.json)
+ (libraries
+  gamepilot.swsh_autostory
+  gamepilot.swsh_engine
+  gamepilot.swsh_actions
+  gamepilot.swsh_plan_format
+  gamepilot.switch
+  gamepilot.engine_run
+  gamepilot.wire))
