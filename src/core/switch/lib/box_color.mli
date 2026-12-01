@@ -1,14 +1,13 @@
 (** Whether a box is one solid colour or white, from its [core.color_stats@1]
     result, as CommonTools/Images/SolidColorTest.cpp
     (https://github.com/PokemonAutomation/Arduino-Source) tests it with the
-    limits the PLZA readers pass ({!Switch.Solid_color} keeps the defaults
-    only). *)
+    limits the PLZA readers pass ({!Solid_color} keeps the defaults only). *)
 
-type stats = Switch.Solid_color.stats
+type stats = Solid_color.stats
 (** A box's mean and stddev per channel. *)
 
 val probe :
-  picture:Wire.box -> id:string -> Switch.Native_box.t -> Wire.probe_spec list
+  picture:Wire.box -> id:string -> Native_box.t -> Wire.probe_spec list
 (** A [core.color_stats@1] probe over the box, every frame; none when the box is
     not wholly in the picture. *)
 

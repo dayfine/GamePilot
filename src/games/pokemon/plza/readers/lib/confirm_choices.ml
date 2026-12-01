@@ -17,9 +17,11 @@ let background_id i = Printf.sprintf "confirm_choices.background%d" i
 
 let probes ~picture =
   List.concat
-    (List.mapi (fun i b -> Box_color.probe ~picture ~id:(row_id i) b) rows
+    (List.mapi
+       (fun i b -> Switch.Box_color.probe ~picture ~id:(row_id i) b)
+       rows
     @ List.mapi
-        (fun i b -> Box_color.probe ~picture ~id:(background_id i) b)
+        (fun i b -> Switch.Box_color.probe ~picture ~id:(background_id i) b)
         background)
 
 let sum (c : Wire.rgb) = c.r +. c.g +. c.b
@@ -31,7 +33,7 @@ let dark_max_red = 30.0
 let dark_blue_over_red = 40.0
 let channels = 3.0
 
-let dark (s : Box_color.stats) =
+let dark (s : Switch.Box_color.stats) =
   sum s.mean /. channels < dark_max_brightness
   && sum s.stddev <= dark_max_spread
   && s.mean.r <= dark_max_red
@@ -52,7 +54,7 @@ let slate_green = { lo = 30.0; hi = 90.0 }
 let slate_blue = { lo = 50.0; hi = 125.0 }
 let slate_blue_over_red = 15.0
 
-let classify (s : Box_color.stats) =
+let classify (s : Switch.Box_color.stats) =
   let m = s.mean and spread = sum s.stddev in
   if
     m.r >= highlight_min && m.g >= highlight_min && m.b >= highlight_min
@@ -67,7 +69,7 @@ let classify (s : Box_color.stats) =
 
 (* Every box's stats, or [None] when one is missing. *)
 let read_all m ids =
-  let stats = List.filter_map (Box_color.read m) ids in
+  let stats = List.filter_map (Switch.Box_color.read m) ids in
   if List.length stats = List.length ids then Some stats else None
 
 let highlighted classes =
