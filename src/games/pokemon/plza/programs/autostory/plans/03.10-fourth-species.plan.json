@@ -25,7 +25,23 @@
         "id": "catch_more_species",
         "kind": "game_action",
         "action": "catch_in_zone",
-        "why": "catch Scatterbug (spot 100) from Taunie's rocks for four species; autosaves at party 4 (03.11 catches the fifth)"
+        "why": "catch Scatterbug (spot 100) from Taunie's rocks for four species; autosaves at party 4 (03.11 catches the fifth). The spots are named by the distance in metres the objective marker (the zone's far gate) reads there, as the fork's (PokemonLZA_AutoStoryZone1Road.h); the route goes by the road entry below the rocks, as straight from the rocks to the spot stopped on an obstacle at about (467, 226) 3 runs in 5 (2026-11-18/19; the fork's PokemonLZA_AutoStoryCatches.cpp). Map points on the full map scaled to 800 x 450; radius 12 at the spot",
+        "args": {
+          "fourth_species": {
+            "by": "walk",
+            "route": [
+              {
+                "name": "the road entry",
+                "to": [456, 231]
+              },
+              {
+                "name": "the 100 spot",
+                "to": [442, 227],
+                "radius": 12
+              }
+            ]
+          }
+        }
       }
     ]
   }

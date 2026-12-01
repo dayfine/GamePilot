@@ -73,7 +73,7 @@ let check_error expected (result, calls) expected_calls =
   assert (calls = expected_calls)
 
 let check_walk_args fields expected =
-  match Swsh_plan_format.action_of_plan "walk" with
+  match Swsh_plan_format.action_of_plan ~game:"swsh" "walk" with
   | None -> failwith "missing walk decoder"
   | Some decode -> (
       match decode ~where:"args." fields with

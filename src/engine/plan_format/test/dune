@@ -1,0 +1,10 @@
+(test
+ (name test_waypoint_route_decode)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.stick_walk
+  gamepilot.engine_plan_format)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))

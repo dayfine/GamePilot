@@ -18,7 +18,7 @@ let mash_until_overworld ~where args =
     (fun b_after_a -> T.Action.Mash_until_overworld { b_after_a })
     (F.bool_or ~where ~default:false "b_after_a" args)
 
-let action_of_plan = function
+let action_of_plan ~game:_ = function
   | "opening_movie" -> Some (no_args_action T.Action.Opening_movie)
   | "walk" -> Some walk
   | "mash_until_overworld" -> Some mash_until_overworld

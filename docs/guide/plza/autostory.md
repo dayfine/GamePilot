@@ -95,7 +95,7 @@ cd src && opam exec -- dune exec -- gamepilot run plza.autostory --from 00.00-ne
 | 03.14-lab-elevator | Up the Research Lab's elevator to the Director's Office |
 | 03.15-mable-reward | Mable's research, the Rock Smash TM |
 
-<!-- plans: 529072557f19 -->
+<!-- plans: 3216acfba86b -->
 <!-- /generated -->
 
 00.00-new-game closes any running game, finds PLZA's tile on HOME by its title, starts it, picks
@@ -130,8 +130,9 @@ throw locks on with ZL, then throws with ZL and ZR; one that breaks out into a b
 target first) and Bunnelby (attacks until three land, then a throw, sweeping the camera when the
 target is out of sight).
 
-From Taunie's rocks it catches a fourth and a fifth species: the camera sweeps until ZL locks on,
-and the nearest Pokémon not marked caught gets the throws. It leaves by the far gate, steering by
+From Taunie's rocks it catches a fourth and a fifth species: it walks to each catch's spot by the
+map's pin, along the map points its plan names (a `route` in the event's args), the camera sweeps
+until ZL locks on, and the nearest Pokémon not marked caught gets the throws. It leaves by the far gate, steering by
 the map's pin and the minimap's arrow. In the Research Lab it rides the elevator to the third
 floor and claims Mable's research reward from the main menu.
 

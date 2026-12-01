@@ -25,7 +25,9 @@ let read action_of_plan show name json =
       | Error message -> message)
 
 let toy name json () =
-  read Toy_plan_format.action_of_plan Toy_rules.Action.to_string name json
+  read
+    (Toy_plan_format.action_of_plan ~game:"toy")
+    Toy_rules.Action.to_string name json
 
 (* A third toy set that also owns [rest]: camping. *)
 module Camp_decode = struct

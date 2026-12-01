@@ -1,0 +1,134 @@
+# Waypoint movement (draft 1, 2026-12-01)
+
+How a program moves the player from one map point to the next through waypoints, by any of a game's
+move methods, instead of writing each leg as a heading and a time. It extends
+[SwSh-Movement.md](SwSh-Movement.md), whose three layers it keeps: nav is the route, control is what
+is sent, physics is how the game answers.
+
+## What there is today
+
+PLZA's Wild Zone 1 already walks this way: open the full map, read the player's pin, face the
+bearing to the next waypoint, hold the stick for the distance at 7 map px/s, read the pin again,
+correct up to twice (`Map_walk`, over the planner `Map_leg`). Every other stick walk, in PLZA, SwSh
+and SV, is a list of `(heading, ms)` legs written by hand.
+
+The planner is moved to `src/engine/stick_walk` as `Stick_walk.Map_leg`, unchanged except that
+PLZA's fixed speed and thresholds now come from a physics record. PLZA's `Map_leg` is that planner
+at PLZA's walk physics (7.0 px/s, there within 6, two corrections), so its walks and replays do not
+change.
+
+The map points of those walks are plan data: 03.10's and 03.11's `catch_in_zone` hold their routes
+to the catch spots (the road entry then the 100 spot; the 80 spot) as a `route` (below). Wild Zone
+1's way out (`run_out_of_zone_1`) stays in code: its points are chosen from the pin read (the gate
+alone when the player is on its line, else the run-up first), and it is run with B held at walk
+physics, not a measured run. Taunie's rocks stay in code too, as the start check's point, not a
+walk's.
+
+## How a plan writes a route
+
+A route sits in an event's args where `legs` would, read by the engine's
+`Engine_plan_format.Waypoint_route_decode`:
+
+```json
+"by": "walk",
+"route": [
+  {"name": "the road entry", "to": [456, 231]},
+  {"name": "the 100 spot", "to": [442, 227], "radius": 12}
+]
+```
+
+- `route`: one or more waypoints, walked in order. Each has a `name` (in logs and failures), `to`,
+  the map point `[x, y]` in the game's map units (whole or decimal), and an optional stop `radius`
+  (0 when left out: only the physics' `arrive_within`). Any other field is an error.
+- `by`: the move method of the whole route, `walk` (when left out), `run`, `ride`, `ride_dash`,
+  `glide` or `fly`. The decoder reads any of them; a game refuses those it has no physics for
+  (PLZA walks a route by `walk` alone until its run's speed is measured).
+- The route decodes to a `Stick_walk.Map_leg.waypoint list` and a `Stick_walk.Move_method.t`; the
+  event's other args are the action's own (PLZA's `catch_in_zone` keys one route per catch:
+  `fourth_species`, `fifth_species`).
+
+## The nav interface
+
+A route is a list of waypoints, each a map point (x, y) in the game's map units with a name and a
+stop radius, walked by one move method:
+
+- **Go to a point**: read the position; within the physics' `arrive_within`, or within the stop
+  radius without falling short along the last leg's way, it is there. Otherwise plan a move, make
+  it, read again.
+- **A move method** is `Walk`, `Run`, `Ride`, `Ride_dash`, `Glide` (a glide or a hover) or `Fly`
+  (`Stick_walk.Move_method`). A game offers only the methods it has.
+- The verdicts are the planner's: `Arrived`, `Walk { heading; hold_ms; correction }`, `Read_again`
+  (no position this time), `Off_target` (still off after the corrections), `Pin_not_read` (no
+  position twice). The game's walker turns the last two into its failure causes.
+
+Nav never sends inputs and names no game. The game supplies the position reader, the map, the
+waypoints and a physics value for each method it uses.
+
+## Physics, per game and method
+
+`Stick_walk.Move_physics.t` is what the planner reads:
+
+| Field | What it is | PLZA walk |
+|---|---|---|
+| `speed` | map units a second with the stick held; a hold is distance over speed | 7.0 (median of 35 legs 6.9, long ones 7.0) |
+| `arrive_within` | a read this close is there: the reader's precision | 6 |
+| `corrections` | walks after the first before `Off_target`: how far the game drifts | 2 |
+
+Each number is measured on the console per game and method, and its measurement is written beside
+the value, as FRLG's `Move_mechanics` does for tile games. Speed is measured as SwSh-Movement
+section 4 says: one leg between two anchors, ten times, distance over time.
+
+Beside these, each method has an input recipe and turning quirks that the game's control layer
+keeps: PLZA's run is B held with the stick, its hold the walk time over 1.65 (`Walk_inputs`); its
+face is the L recentre then `Face_heading` (a 150 ms tilt turns within 2 degrees; 5 degrees
+overshoots to 10). These join the record when control moves to the engine (SwSh-Movement's
+`Stick_motion`), not before: the planner does not read them.
+
+## Ground methods share one loop
+
+Walk, run, ride and ride dash are the same loop with a different physics value: bearing to the
+waypoint, face it, hold for distance over speed, re-read, correct. Only the speed (and, in control,
+the button held) changes. A run that PLZA plans today at walk speed and sends with B, its hold
+divided by 1.65, becomes a `Run` physics of 11.55 px/s once that is measured, not computed.
+
+Glide (or hover) is stick-steered too, so it uses the same loop with its own physics record: its
+speed through the air, and a radius wide enough for a landing that is not a stop. Where a glide
+also descends, its range is a limit the route respects, not something the planner computes.
+
+## Fly is a different kind
+
+Fly is not steered: the program opens the fly map and picks a destination, and the game puts the
+player there. It shares the nav interface (a waypoint, and a position read after to confirm
+arrival) but plans no leg and holds no stick. `Move_method.steering` says which kind a method is:
+`Stick` for every method but `Fly`, which is `Fly_map`. Its implementation, a game's fly-map cursor
+and destination list, comes with the first program that flies.
+
+## How SV plugs in
+
+- **Position**: SV's full map is north-up and pans to keep the player in its centre. So the
+  position is where the visible map sits in a stitched reference of the whole map at one zoom: match
+  the frame against the reference, and the player is the match's offset plus the centre. That
+  reader is being built in its own PR; its output is a `Stick_walk.Map_leg.point` in the
+  reference's pixels.
+- **Heading**: `Camera_turn.face ~heading_deg` already turns the camera to a compass heading,
+  degrees clockwise from north, the same convention as `Map_leg.bearing`. So a planned
+  `Walk { heading; hold_ms }` is `face ~heading_deg:heading` then the stick held forward for
+  `hold_ms`.
+- **Physics**: SV's walk, run and ride speeds in reference pixels a second, measured between two
+  readable points.
+
+## The fallback
+
+Where no map is readable (inside buildings, in scenes, or in a game whose map has no reader yet,
+as SwSh's today), a leg stays `(heading_deg, ms)` as written in the plan: SV's `Walk_and_talk` legs, PLZA's
+timed legs, SwSh's screen legs. Waypoint legs and timed legs can sit in one route; a timed leg
+followed by a read point is how a route gets back onto the map.
+
+## Open questions
+
+1. Whether `corrections` belongs to physics (how far the game drifts) or to the waypoint (how
+   precise this stop needs to be). Kept in physics for now, as PLZA has one value for all.
+2. Whether a waypoint should name its method, or the route one method for all its waypoints.
+   The plan format has one `by` per route for now; a waypoint's own method would be a field
+   beside its `to`.
+3. The `Glide` physics' shape once a game with a glide is measured.

@@ -30,7 +30,7 @@ let event name dir id = Plan_text.event_named (load name dir) id
 let authored = Plan_files.authored_dir
 
 let base =
-  {|{"format": "gamepilot-checkpoint/1", "game": "test", "execution": {"menu": "full"},
+  {|{"format": "gamepilot-checkpoint/1", "game": "frlg", "execution": {"menu": "full"},
   "checkpoint": {"id": "cp", "title": "Test", "start": {"map": "Town", "tiles": [[1, 2]], "facing": "south"},
     "events": [
       {"id": "walk", "kind": "route", "action": "run", "args": {"target": {"map": "Town", "tiles": [[4, 0]], "facing": "north"}}, "why": "to the door"},
@@ -49,6 +49,25 @@ let edited find replacement =
       String.sub base 0 i ^ replacement
       ^ String.sub base (i + n) (String.length base - i - n)
 
+(* The base plan of [game] (["frlg"] in it), its route's target followed by
+   [route_args], if any. *)
+let route_in game route_args =
+  let text =
+    if route_args = "" then base
+    else
+      edited {|"facing": "north"}}|}
+        ({|"facing": "north"}, |} ^ route_args ^ "}")
+  in
+  let frlg = {|"game": "frlg"|} in
+  match Strings.Find.substring text frlg with
+  | None -> failwith "no game in the base plan"
+  | Some i ->
+      String.sub text 0 i
+      ^ Printf.sprintf {|"game": "%s"|} game
+      ^ String.sub text
+          (i + String.length frlg)
+          (String.length text - i - String.length frlg)
+
 let base_events =
   String.concat "\n"
     [
@@ -60,6 +79,16 @@ let base_events =
       "ok: answer yes";
       "fight: battle";
     ]
+
+(* [base_events] with its route dropping through holes. *)
+let dropping_through_holes =
+  String.concat "\n"
+    (List.map
+       (fun line ->
+         if line = "walk: [run] route to Town (4, 0) north" then
+           line ^ " dropping through holes"
+         else line)
+       (String.split_on_char '\n' base_events))
 
 let decoded text =
   match
@@ -152,6 +181,21 @@ let inline_plans : Table_test.case list =
              (String.split_on_char '\n' base_events));
     };
     {
+      name = "an FRLG plan's route may drop through holes";
+      input = (fun () -> decoded (route_in "frlg" {|"avoid_holes": false|}));
+      expectation = dropping_through_holes;
+    };
+    {
+      name = "a BDSP plan's route may drop through holes";
+      input = (fun () -> decoded (route_in "bdsp" {|"avoid_holes": false|}));
+      expectation = dropping_through_holes;
+    };
+    {
+      name = "a PLZA plan's route without its optional args";
+      input = (fun () -> decoded (route_in "plza" ""));
+      expectation = base_events;
+    };
+    {
       name = "not an object";
       input = (fun () -> decoded "[]");
       expectation = "base.plan.json is not a JSON object.";
@@ -164,7 +208,7 @@ let inline_plans : Table_test.case list =
       ({|"execution": {"menu": "full"},|}, "")
       "base.plan.json: execution is missing.";
     error "unknown envelope field"
-      ({|"game": "test",|}, {|"game": "test", "notes": [],|})
+      ({|"game": "frlg",|}, {|"game": "frlg", "notes": [],|})
       "base.plan.json: notes is not a known field.";
     error "no checkpoint id" ({|"id": "cp", |}, "") (at ^ "id is missing.");
     error "empty checkpoint id"
@@ -187,6 +231,22 @@ let inline_plans : Table_test.case list =
       (at
      ^ {|events[0].args.target.facing "up" is not north, east, south or west.|}
       );
+    {
+      name = "a PLZA plan's route may not set avoid_holes";
+      input = (fun () -> decoded (route_in "plza" {|"avoid_holes": false|}));
+      expectation =
+        at
+        ^ "events[0].args.avoid_holes is not valid in a plza plan: only frlg \
+           and bdsp plans take it.";
+    };
+    {
+      name = "a BDSP plan's route may not fight trainers";
+      input = (fun () -> decoded (route_in "bdsp" {|"fight_trainers": true|}));
+      expectation =
+        at
+        ^ "events[0].args.fight_trainers is not valid in a bdsp plan: only \
+           frlg plans take it.";
+    };
     error "game action without its name"
       ({|"action": "mart", |}, "")
       (at ^ "events[1].action is missing: a game_action names its action.");

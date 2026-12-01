@@ -16,3 +16,18 @@
   gamepilot.plza_engine
   gamepilot.plza_checkpoint_series
   gamepilot.plza_autostory))
+
+(test
+ (name test_catch_in_zone_args)
+ (modules test_catch_in_zone_args)
+ (deps
+  (glob_files ../plans/*.plan.json))
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.stick_walk
+  gamepilot.plza_story
+  gamepilot.plza_autostory)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))

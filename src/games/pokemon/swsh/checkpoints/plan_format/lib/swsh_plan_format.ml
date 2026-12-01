@@ -50,7 +50,7 @@ let walk ~where args =
   let+ legs = bounded_legs ~where args ~earliest_end_ms in
   T.Action.Walk { legs; endpoint; wait_before_ms; earliest_end_ms }
 
-let action_of_plan = function "walk" -> Some walk | _ -> None
+let action_of_plan ~game:_ = function "walk" -> Some walk | _ -> None
 
 module End =
   With_position_decode.Make

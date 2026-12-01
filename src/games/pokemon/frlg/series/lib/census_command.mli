@@ -57,4 +57,6 @@ val filter :
 (** The checkpoints of [ids] the [target] option keeps ({!Dex_targets}), each
     skipped one printed with why; for [everything], [missing-on-dex] and
     [version-exclusive-uncaught] counted by {!counts} first (the ledger's lines
-    and the chain's catch species). All of them without [target]. *)
+    and the chain's catch species). All of them without [target], and for a
+    program that declares no [census] option, whose [target] is its own (a
+    species for [frlg.gift_rng] and [frlg.static_rng]). *)
