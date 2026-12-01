@@ -1,5 +1,8 @@
 module Failure = Engine_run.Failure
 module Choices = Sv_actions.New_game_choices
+module Input = Switch.Menu_input
+module Look_picker = Pokemon_new_game.Look_picker
+module Name_keyboard = Pokemon_new_game.Name_keyboard
 
 type screen = {
   home : bool;
@@ -45,28 +48,17 @@ let failed message =
     ("SV new game: " ^ message ^ " " ^ by_hand_hint)
 
 let log steps line = steps.log ("SV new game: " ^ line)
-let wait steps ms = steps.submit [ Wire.Wait { wait_ms = ms } ]
-let poll_ms = 250
-let press_hold_ms = 80
-let choice_release_ms = 500
 
-let press steps button release_ms =
-  steps.submit
-    [ Wire.press ~hold_ms:press_hold_ms ~cooldown_ms:release_ms [ button ] ]
+let input steps : screen Input.game_steps =
+  { read_screen = steps.read_screen; submit = steps.submit; now = steps.now }
+
+let wait steps ms = Input.wait (input steps) ms
+let press steps button release_ms = Input.press (input steps) button release_ms
 
 let wait_for steps ~timeout_ms check =
-  let deadline = steps.now () +. float_of_int timeout_ms in
-  let rec go () =
-    if check (steps.read_screen ()) then true
-    else if steps.now () >= deadline then false
-    else (
-      wait steps poll_ms;
-      go ())
-  in
-  go ()
+  Input.wait_for (input steps) ~timeout_ms check
 
-let home_wait_ms = 2000
-let wake_release_ms = 1000
+let choice_release_ms = 500
 
 let not_on_home =
   refused
@@ -74,24 +66,14 @@ let not_on_home =
      not on screen; pressed B once to wake the screen, nothing else was \
      pressed."
 
-let on_home s = s.home
-
-let wake_home steps =
-  log steps "HOME not detected; pressing B once to wake a dimmed screen.";
-  press steps Wire.B wake_release_ms;
-  if wait_for steps ~timeout_ms:home_wait_ms on_home then Ok ()
-  else Error not_on_home
-
-let require_home steps =
-  if wait_for steps ~timeout_ms:home_wait_ms on_home then Ok ()
-  else wake_home steps
-
 let launch steps =
-  let* () = require_home steps in
-  log steps "starting on the Switch HOME.";
   Result.map_error
-    (fun e -> failed ("the launch from HOME failed: " ^ e))
-    (steps.launch ())
+    (function
+      | Switch.Launch_from_home.Not_on_home -> not_on_home
+      | Launch_failed e -> failed ("the launch from HOME failed: " ^ e))
+    (Switch.Launch_from_home.run (input steps) ~log:(log steps)
+       ~on_home:(fun s -> s.home)
+       ~launch:steps.launch)
 
 let launch_limit_ms = 60_000
 
@@ -125,7 +107,7 @@ let rec pick_language steps tag ~seen attempt =
     let s = steps.read_screen () in
     match (s.language_row, s.label_row, seen) with
     | None, _, _ ->
-        wait steps poll_ms;
+        wait steps Input.poll_ms;
         pick_language steps tag ~seen (attempt + 1)
     | Some h, Some row, _ when row <> h ->
         let seen = Some row in
@@ -140,95 +122,35 @@ let rec pick_language steps tag ~seen attempt =
     | Some h, None, Some row -> tap (if row > h then Wire.Down else Wire.Up)
     | Some h, _, _ -> tap (if h = last_row then Wire.Up else Wire.Down)
 
-let look_columns = 4
-let look_cell look = ((look - 1) mod look_columns, (look - 1) / look_columns)
-
-(* Column first, then row. *)
-let first_move ~from:(c0, r0) ~to_:(c1, r1) =
-  if c1 > c0 then Some (1., 0.)
-  else if c1 < c0 then Some (-1., 0.)
-  else if r1 > r0 then Some (0., -1.)
-  else if r1 < r0 then Some (0., 1.)
-  else None
-
-let tilt steps (x, y) =
-  match Wire.stick x y with
-  | Ok s ->
-      let hold_ms = 150 and cooldown_ms = 500 in
-      steps.submit [ Wire.press ~left_stick:s ~hold_ms ~cooldown_ms [] ]
-  | Error _ -> ()
-
-let read_settled_look steps =
-  let settled_reads = 14 and settled_gap_ms = 150 in
-  let rec go previous n =
-    if n >= settled_reads then None
-    else
-      let look = (steps.read_screen ()).look in
-      if look <> None && look = previous then look
-      else (
-        wait steps settled_gap_ms;
-        go look (n + 1))
-  in
-  go None 0
-
-let look_not_read look =
-  Error
-    (failed
-       (Printf.sprintf "the look picker's highlight was not read on look %d."
-          look))
-
-let look_picked steps look =
-  log steps (Printf.sprintf "look %d: A." look);
-  press steps Wire.A choice_release_ms;
-  Ok ()
-
-let rec tilt_to_look steps look ~unread attempt =
-  let look_tries = 24 and max_unread = 6 in
-  if attempt >= look_tries || unread > max_unread then look_not_read look
-  else
-    match read_settled_look steps with
-    | None ->
-        tilt steps (-1., 0.);
-        tilt_to_look steps look ~unread:(unread + 1) (attempt + 1)
-    | Some l when l = look -> look_picked steps look
-    | Some l -> tilt_from steps look ~from:l ~unread attempt
-
-and tilt_from steps look ~from ~unread attempt =
-  match first_move ~from:(look_cell from) ~to_:(look_cell look) with
-  | None -> look_not_read look
-  | Some d ->
-      tilt steps d;
-      tilt_to_look steps look ~unread (attempt + 1)
+let look_picker : screen Look_picker.picker =
+  {
+    shown = (fun s -> s.look_picker);
+    highlighted = (fun s -> s.look);
+    columns = 4;
+  }
 
 let pick_look steps look =
-  let picker_wait_ms = 20_000 in
-  if not (wait_for steps ~timeout_ms:picker_wait_ms (fun s -> s.look_picker))
-  then
-    Error
-      (failed "the look picker did not show within 20 s of the language's A.")
-  else tilt_to_look steps look ~unread:0 0
+  Result.map_error
+    (fun e -> failed (Look_picker.message e))
+    (Look_picker.pick (input steps) ~log:(log steps) look_picker look)
 
-let typing_steps steps : Switch.Keyboard_typing.game_steps =
+let keyboard : screen Name_keyboard.reads =
   {
-    read_cursor = (fun () -> (steps.read_screen ()).keyboard_cursor);
-    read_text_pixels = (fun () -> (steps.read_screen ()).text_pixels);
-    submit = steps.submit;
-    log = steps.log;
+    shown = (fun s -> Option.is_some s.keyboard_cursor);
+    cursor = (fun s -> s.keyboard_cursor);
+    text_pixels = (fun s -> s.text_pixels);
   }
 
 let type_name steps name =
-  let keyboard_wait_ms = 20_000 and keyboard_settle_ms = 1000 in
-  if
-    not
-      (wait_for steps ~timeout_ms:keyboard_wait_ms (fun s ->
-           Option.is_some s.keyboard_cursor))
-  then
-    Error (failed "the name keyboard did not show within 20 s of the look's A.")
-  else (
-    wait steps keyboard_settle_ms;
-    log steps (Printf.sprintf "typing \"%s\"." name);
+  let* () =
     Result.map_error failed
-      (Switch.Keyboard_typing.type_text (typing_steps steps) name))
+      (Name_keyboard.wait_until_shown (input steps) keyboard)
+  in
+  log steps (Printf.sprintf "typing \"%s\"." name);
+  Result.map_error failed
+    (Switch.Keyboard_typing.type_text
+       (Name_keyboard.typing_steps (input steps) ~log:steps.log keyboard)
+       name)
 
 let on_ready s = Option.is_some s.ready_row
 let submit_presses = 3

@@ -26,7 +26,7 @@ let light_grey (s : Switch.Solid_color.stats) =
 
 let slate_max = 110.
 let slate_max_spread = 40.
-let slate_blue_red_gap = 45.
+let slate_blue_red_gap = 60.
 
 let slate (s : Switch.Solid_color.stats) =
   s.mean.r < slate_max && s.mean.g < slate_max && s.mean.b < slate_max

@@ -8,8 +8,11 @@
  (modules test_new_game_screens)
  (deps
   (glob_files fixtures/*.jsonl))
+ (preprocess
+  (pps ppx_deriving.show))
  (libraries
   ounit2
+  matchers
   gamepilot.effects
   gamepilot.wire
   gamepilot.switch

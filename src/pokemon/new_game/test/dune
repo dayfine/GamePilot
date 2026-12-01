@@ -1,0 +1,11 @@
+(tests
+ (names test_look_picker test_new_game_args)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.run_options
+  gamepilot.pokemon_new_game)
+ (preprocess
+  (pps ppx_deriving.show)))

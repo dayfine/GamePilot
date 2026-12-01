@@ -1,37 +1,19 @@
 module Choices = Plza_story.New_game_choices
+module Args = Pokemon_new_game.New_game_args
 
-type t = {
-  language : Choices.language option;
-  look : int option;
-  name : string option;
-}
+type t = Choices.language Args.t
 
-let none = { language = None; look = None; name = None }
-let given t = t <> none
+let none = Args.none
+let given = Args.given
 
-let over t (c : Choices.t) =
+let over (t : t) (c : Choices.t) =
   {
     Choices.language = Option.value t.language ~default:c.language;
     look = Option.value t.look ~default:c.look;
     name = Option.value t.name ~default:c.name;
   }
 
-let ( let* ) = Result.bind
-
-let language options =
-  match Option.map Choices.of_tag (Run_options.find options "language") with
-  | None -> Ok None
-  | Some (Some l) -> Ok (Some l)
-  | Some None -> Error "--options language: not a language tag"
-
-let of_run_options options =
-  let* language = language options in
-  Ok
-    {
-      language;
-      look = Run_options.int options "look";
-      name = Run_options.find options "name";
-    }
+let of_run_options = Args.of_run_options ~of_tag:Choices.of_tag
 
 let describe (c : Choices.t) =
   Printf.sprintf "%s, look %d, \"%s\"" (Choices.info c.language).tag c.look
