@@ -18,6 +18,8 @@ The tile is found by HOME's title in Traditional Chinese (朱 for Scarlet, 紫 f
 
 01.06-catch-tutorial starts at the gate with the main menu open, where 01.05-mom-sandwich ends, and saves first. It walks to Nemona in five legs, each a camera turn by the minimap's N and a timed walk: up the path past the rock, toward the path's bend, along the cliff by the path and round its corner, west past a bush, then north through the gap. The first walks end either at the bend or a few metres short of it by the cliff; sliding along the cliff brings both to the gap, and once Nemona's scene starts the legs left are skipped. The fork places two map markers instead and retries the checkpoint until it passes. It then presses A through Nemona's catch tutorial and its battle with a Lechonk until the overworld returns (with B after each A, so it does not talk to her again), and ends with the main menu open, pressing X again while the overworld shows, as the fork does. The battle may be lost; the story goes on.
 
+01.04-nemona-battle, 01.05-mom-sandwich and 01.06-catch-tutorial are each four events in their plan: the save, the walk (its legs, each a compass heading in degrees and a time with the stick up, then forward until a dialog box), the talk mashed through, and opening the main menu. A run that stops names the event it stopped in.
+
 To run 00.01-opening-movie alone, start during the opening movie, or while the seated player’s left-stick prompt is visible. The program assumes you prepared that start. It can recognize Switch system screens, but cannot distinguish another in-game scene before it starts pressing A.
 
 <!-- generated:options -->
@@ -76,7 +78,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 01.05-mom-sandwich | To the gate, Mom's sandwich |
 | 01.06-catch-tutorial | Nemona's catch tutorial |
 
-<!-- plans: 119ca2a8a868 -->
+<!-- plans: 86e37669d68e -->
 <!-- /generated -->
 
 ## When it stops

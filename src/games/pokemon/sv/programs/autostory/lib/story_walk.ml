@@ -9,7 +9,7 @@ type game_steps = {
   failed : string -> string -> Engine_run.Failure.cause;
 }
 
-type mode = Directional | Directional_spam_a
+type mode = Sv_rules.Walk_args.mode = Directional | Directional_spam_a
 
 let walk_step_ms = 500
 let a_tap_ms = 80
