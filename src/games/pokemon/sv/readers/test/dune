@@ -26,3 +26,14 @@
   gamepilot.wire
   gamepilot.sv_readers
   image_probe_fixtures))
+
+(test
+ (name test_map_tutorial_screens)
+ (modules test_map_tutorial_screens)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  image_probe_fixtures))

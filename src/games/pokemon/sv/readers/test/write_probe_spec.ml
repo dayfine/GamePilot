@@ -6,7 +6,8 @@
    ({!Sv_readers.New_game_screens}) and the name keyboard
    ({!Switch.Keyboard_typing}); or, given [settings ROW VALUE], 001-settings'
    readers (Main_menu, Options_menu with that row and value searched, Yes_no,
-   Dialog_box). Each template is named by its file, which the script copies
+   Dialog_box); or, given [map-tutorial], 002-map-tutorial's (Main_menu,
+   Yes_no, Dialog_box, Overworld, White_a_button, Map_screen). Each template is named by its file, which the script copies
    beside the spec. *)
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
@@ -22,6 +23,18 @@ let settings_probes row value =
   @ Yes_no.probes ~picture:native
   @ Dialog_box.probes ~picture:native
 
+let map_tutorial_probes () =
+  let open Sv_readers in
+  Main_menu.probes ~picture:native
+  @ Yes_no.probes ~picture:native
+  @ Dialog_box.probes ~picture:native
+  @ Overworld.probes ~picture:native
+  @ White_a_button.probes ~picture:native
+      ~template:(base White_a_button.template)
+  @ Map_screen.probes ~picture:native
+      ~exit:(base Map_screen.exit_template)
+      ~rotate:(base Map_screen.rotate_template)
+
 let print probes =
   let request =
     Wire.json_of_message (Request { id = 1; call = Subscribe probes })
@@ -32,6 +45,7 @@ let print probes =
 let () =
   match Sys.argv with
   | [| _; "settings"; row; value |] -> print (settings_probes row value)
+  | [| _; "map-tutorial" |] -> print (map_tutorial_probes ())
   | [| _; tag |] ->
       let open Sv_readers in
       let probes =
@@ -43,4 +57,6 @@ let () =
         @ Switch.Keyboard_typing.probes
       in
       print probes
-  | _ -> prerr_endline "usage: write_probe_spec TAG | settings ROW VALUE"
+  | _ ->
+      prerr_endline
+        "usage: write_probe_spec TAG | settings ROW VALUE | map-tutorial"

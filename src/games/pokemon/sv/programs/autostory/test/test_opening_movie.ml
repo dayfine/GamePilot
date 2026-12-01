@@ -118,6 +118,8 @@ let run ?(after_stand = []) backend timeline =
           Error (Engine_run.Failure.cause "new_game" "unused"))
         ~change_settings:(fun () ->
           Error (Engine_run.Failure.cause "change_settings" "unused"))
+        ~map_tutorial:(fun () ->
+          Error (Engine_run.Failure.cause "map_tutorial" "unused"))
         plan.checkpoint)
 
 let move x y hold_ms cooldown_ms =

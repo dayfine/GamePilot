@@ -5,9 +5,11 @@
   still_seated.wire.jsonl
   new_game.wire.jsonl
   settings.wire.jsonl
+  map_tutorial.wire.jsonl
   ../../plans/000-opening-movie.plan.json
   ../../plans/00.00-new-game.plan.json
-  ../../plans/001-settings.plan.json)
+  ../../plans/001-settings.plan.json
+  ../../plans/002-map-tutorial.plan.json)
  (libraries
   ounit2
   gamepilot.sv_autostory_series
@@ -21,6 +23,14 @@
   (with-stdout-to
    settings.wire.jsonl
    (run gzip -dc settings.wire.jsonl.gz))))
+
+(rule
+ (targets map_tutorial.wire.jsonl)
+ (deps map_tutorial.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   map_tutorial.wire.jsonl
+   (run gzip -dc map_tutorial.wire.jsonl.gz))))
 
 (rule
  (targets new_game.wire.jsonl)

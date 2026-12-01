@@ -1,0 +1,43 @@
+(** The fork's press shapes for SV AutoStory, over a checkpoint's [submit]:
+    pbf_press_button (160 ms held, 840 ms after), pbf_mash_button (80 ms held,
+    120 ms after, for the time given), pbf_move_left_joystick (the stick held,
+    160 ms after) and pbf_wait; and a wait for a screen read to hold. *)
+
+type submit = Wire.command list -> unit
+(** Sends the commands and returns once they are done. *)
+
+type press_timing = { hold : int; release : int }
+(** How long a press is held, and the wait after it, in ms. *)
+
+val button : press_timing
+(** pbf_press_button's 160 ms and 840 ms. *)
+
+val poll_ms : int
+(** 250: the wait between two screen reads. *)
+
+val wait : submit -> int -> unit
+(** [wait submit ms]: pbf_wait. *)
+
+val press_with : press_timing -> submit -> Wire.button -> unit
+(** One press. *)
+
+val press : submit -> Wire.button -> unit
+(** {!press_with} {!button}. *)
+
+val mash : submit -> Wire.button -> int -> unit
+(** [mash submit b ms]: pbf_mash_button for [ms]. *)
+
+val stick : submit -> float * float -> int -> unit
+(** [stick submit (x, y) ms]: pbf_move_left_joystick: the left stick at [x, y]
+    (each -1 to 1, +y up) for [ms], then 160 ms centred. An out-of-range tilt
+    sends nothing. *)
+
+val wait_for :
+  submit:submit ->
+  now:(unit -> float) ->
+  read:(unit -> 'a) ->
+  timeout_ms:int ->
+  ('a -> bool) ->
+  'a option
+(** The first read that holds, reading every {!poll_ms} until [timeout_ms]
+    passes; [None] then. *)
