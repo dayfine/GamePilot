@@ -34,7 +34,6 @@ let latios_policy =
     reapply_status = true;
     max_turns = 80;
     send_in_order = [ 2; 1; 3; 4; 5; 6 ];
-    heal_item = true;
     medicines = [];
     heal_reserve = None;
   }

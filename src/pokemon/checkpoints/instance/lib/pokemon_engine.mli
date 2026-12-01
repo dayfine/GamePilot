@@ -27,8 +27,3 @@ module Postcondition_check = Pokemon_rules.Postcondition_check
 
 module Saved = Pokemon_event_snapshot
 (** {!Pokemon_event_snapshot}: what a run keeps beside an event's save state. *)
-
-val needs_takeover_code : string
-(** ["needs_takeover"]: a handler's failure code for a run left for a person to
-    take over (a shiny in battle the program could not catch, the game suspended
-    on HOME). Nothing after it resets or reloads the game. *)

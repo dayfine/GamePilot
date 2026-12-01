@@ -26,6 +26,6 @@
   "metadata": {
     "phase": "testing",
     "preconditions": {"free_party_slots": 1},
-    "notes": "Catches nothing: the end of the Articuno trip (dayfine/GamePilot#593). Starts where 30-seafoam-b3f-boulders saves, surfing on B4F with its current stopped. Refused before its first event when the party has no free slot: 32-articuno's catch needs one, and a static RNG cannot make room in front of Articuno. On the mGBA save, whose Fly user is Pidgey in slot 4, run it with --options fly_slot=4 (and --options target=version-exclusive to skip the box census)."
+    "notes": "Catches nothing: the end of the Articuno trip (dayfine/GamePilot#593). Starts where 30-seafoam-b3f-boulders saves, surfing on B4F with its current stopped. Refused before its first event when the party has no free slot: 32-articuno's catch needs one, and a static RNG cannot make room in front of Articuno. On the mGBA save, run it with --options target=version-exclusive to skip the box census."
   }
 }

@@ -21,10 +21,8 @@ let run_wild_rng t ?persistence (plan : Wild_rng_plan.t) () =
   in
   Option.iter (fun c -> t.party := Capture.party_after !(t.party) c) r.capture;
   log (Wild_rng.message r);
-  (* A shiny handed over repeats: nothing reloads to retry it. *)
-  let repeats = Wild_rng.needs_takeover r.end_ in
   Option.iter
-    (fun code -> Menu_input.fail ~repeats code (Wild_rng.message r))
+    (fun code -> Menu_input.fail code (Wild_rng.message r))
     (Wild_rng.failure_code r.end_)
 
 let actions = [ "wild_rng"; "gift_rng"; "static_rng" ]
@@ -157,9 +155,8 @@ let run_static_rng t ?persistence (plan : Static_rng.plan) () =
     in
     Option.iter (fun c -> t.party := Capture.party_after !(t.party) c) r.capture;
     log (Static_rng.message r);
-    let repeats = Wild_rng.needs_takeover r.end_ in
     Option.iter
-      (fun code -> Menu_input.fail ~repeats code (Static_rng.message r))
+      (fun code -> Menu_input.fail code (Static_rng.message r))
       (Static_rng.failure_code r.end_)
 
 let static_rng t (_ : Pokemon_engine.Plan.event) args =

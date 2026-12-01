@@ -7,7 +7,6 @@ type policy_catch_steps = {
   on_miss : party:int -> unit;
   catch_battle : unit -> CR.outcome;
   finish_catch : Capture.destination -> bool;
-  hand_over : string -> unit;
 }
 
 type game_steps = {
@@ -25,7 +24,6 @@ type end_ =
   | Catch_paused of string
   | Capture_ended of Capture.end_
   | Party_full
-  | Shiny_needs_takeover of string
 
 type result = { end_ : end_; capture : Capture.result option }
 
@@ -57,84 +55,51 @@ let confirm_summary game_steps ~attempt ~total ~party cap =
     { end_ = Shiny; capture = Some cap })
   else { end_ = Not_shiny; capture = Some cap }
 
-(* What the intro check said: no check, a miss, or maybe a shiny (Shiny or
-   Unknown: either may be the target, so it is never reset away). *)
-type intro = Unchecked | Missed | Maybe_shiny
-
 let check_intro ~label game_steps ~attempt ~total ~party
     (pc : policy_catch_steps) =
   match pc.detect_shiny with
-  | None -> Unchecked
+  | None -> true
   | Some detect ->
       report game_steps ~attempt ~total "encounter";
       let reading = detect () in
       game_steps.log (label ^ ": " ^ Shiny.format_reading reading);
       if reading.verdict = Shiny.Not_shiny then (
         pc.on_miss ~party;
-        Missed)
-      else Maybe_shiny
-
-(* A possible shiny the catch did not get: never reset, even when the battle
-   seems over (a "Use next POKéMON?" answered No fled it, console B,
-   2026-11-30): a person looks first. *)
-let takeover_reason = function
-  | CR.Paused { reason; _ } -> Some ("the catch paused: " ^ reason)
-  | CR.Failed { reason; _ } -> Some ("the catch failed: " ^ reason)
-  | CR.No_balls _ -> Some "out of the plan's balls"
-  | CR.Foe_ended _ -> Some "the battle ended without a catch"
-  | CR.Foe_fainted _ -> Some "the battle ended with no nickname question"
-  | CR.Caught _ -> None
-
-let hand_over (pc : policy_catch_steps) reason =
-  pc.hand_over reason;
-  { end_ = Shiny_needs_takeover reason; capture = None }
+        false)
+      else true
 
 let finish_policy_catch game_steps (pc : policy_catch_steps) plan ~attempt
-    ~total ~party ~intro summary =
+    ~total ~party summary =
   if pc.finish_catch Party then
     confirm_summary game_steps ~attempt ~total ~party
       (synthetic_capture plan summary)
-  else if intro = Maybe_shiny then
-    hand_over pc "caught, but the dialogs after it did not end"
   else
     {
       end_ = Capture_ended (Failed "post-catch dialog did not return");
       capture = None;
     }
 
-let policy_catch_end game_steps pc plan ~attempt ~total ~party ~intro = function
-  | CR.Caught summary ->
-      finish_policy_catch game_steps pc plan ~attempt ~total ~party ~intro
-        summary
-  | CR.Paused { reason; _ } -> { end_ = Catch_paused reason; capture = None }
-  | CR.No_balls _ ->
-      { end_ = Capture_ended (Out_of_balls None); capture = None }
-  | CR.Foe_ended _ ->
-      { end_ = Capture_ended (Failed "foe ended battle"); capture = None }
-  | CR.Foe_fainted _ ->
-      { end_ = Capture_ended (Failed "foe fainted"); capture = None }
-  | CR.Failed { reason; _ } ->
-      { end_ = Capture_ended (Failed reason); capture = None }
-
-(* A possible shiny the catch could not finish is handed over, never reset. *)
-let after_catch game_steps pc plan ~attempt ~total ~party intro outcome =
-  match (intro, takeover_reason outcome) with
-  | Maybe_shiny, Some reason -> hand_over pc reason
-  | _ ->
-      policy_catch_end game_steps pc plan ~attempt ~total ~party ~intro outcome
-
 let run_policy_catch ~label game_steps (pc : policy_catch_steps)
     (plan : Capture_plan.t) ~attempt ~total ~party =
   report game_steps ~attempt ~total "reset";
   if not (pc.find_encounter ()) then
     { end_ = Capture_ended No_encounter; capture = None }
-  else
-    match check_intro ~label game_steps ~attempt ~total ~party pc with
-    | Missed -> { end_ = Not_shiny_intro; capture = None }
-    | (Unchecked | Maybe_shiny) as intro ->
-        report game_steps ~attempt ~total "catch";
-        after_catch game_steps pc plan ~attempt ~total ~party intro
-          (pc.catch_battle ())
+  else if not (check_intro ~label game_steps ~attempt ~total ~party pc) then
+    { end_ = Not_shiny_intro; capture = None }
+  else (
+    report game_steps ~attempt ~total "catch";
+    match pc.catch_battle () with
+    | CR.Caught summary ->
+        finish_policy_catch game_steps pc plan ~attempt ~total ~party summary
+    | CR.Paused { reason; _ } -> { end_ = Catch_paused reason; capture = None }
+    | CR.No_balls _ ->
+        { end_ = Capture_ended (Out_of_balls None); capture = None }
+    | CR.Foe_ended _ ->
+        { end_ = Capture_ended (Failed "foe ended battle"); capture = None }
+    | CR.Foe_fainted _ ->
+        { end_ = Capture_ended (Failed "foe fainted"); capture = None }
+    | CR.Failed { reason; _ } ->
+        { end_ = Capture_ended (Failed reason); capture = None })
 
 let run_legacy game_steps (plan : Capture_plan.t) ~attempt ~total ~party =
   report game_steps ~attempt ~total "reset";
@@ -182,13 +147,6 @@ let failure_code = function
   | Catch_paused _ -> Some "wild_rng_catch_paused"
   | Capture_ended e -> Some ("wild_rng_" ^ Capture.end_name e)
   | Party_full -> Some "wild_rng_party_full"
-  | Shiny_needs_takeover _ -> Some Pokemon_engine.needs_takeover_code
-
-let needs_takeover = function
-  | Shiny_needs_takeover _ -> true
-  | Shiny | Not_shiny | Not_shiny_intro | Catch_paused _ | Capture_ended _
-  | Party_full ->
-      false
 
 let message r =
   match r.end_ with
@@ -199,4 +157,3 @@ let message r =
   | Capture_ended e -> "Wild RNG: the capture ended " ^ Capture.end_name e ^ "."
   | Party_full ->
       "Wild RNG: the party is full; the catch's summary needs a slot."
-  | Shiny_needs_takeover why -> "Wild RNG: shiny left for a person: " ^ why

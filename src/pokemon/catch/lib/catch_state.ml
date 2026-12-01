@@ -87,7 +87,6 @@ type policy = {
   reapply_status : bool;
   max_turns : int;
   send_in_order : int list;
-  heal_item : bool;
   medicines : string list;
   heal_reserve : int option;
 }

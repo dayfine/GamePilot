@@ -83,22 +83,20 @@ let use_status state (ss : role_config) =
   use_or_switch ~active_slot:state.active_slot ~target_slot:ss.slot
     ~move_slot:ss.move_slot
 
-let bag_heal policy = if policy.heal_item then Some Heal_active else None
-
 (* The wall's heal move while it has PP, counted or read; else a Bag heal. *)
-let wall_heal policy state (w : wall_config) =
+let wall_heal state (w : wall_config) =
   match w.heal_move_slot with
   | Some m
     when state.wall_move_heals_done < wall_heal_move_pp
          && not (move_out state w.slot m) ->
-      Some (Use_move m)
-  | Some _ | None -> bag_heal policy
+      Use_move m
+  | Some _ | None -> Heal_active
 
 let survival_for_wall policy state =
   match policy.wall with
-  | Some w when state.active_slot = w.slot -> wall_heal policy state w
+  | Some w when state.active_slot = w.slot -> Some (wall_heal state w)
   | Some w when not (is_fainted state w.slot) -> Some (Switch_to w.slot)
-  | Some _ | None -> bag_heal policy
+  | Some _ | None -> Some Heal_active
 
 (* At half HP or below, the active member takes a whole heal from the Bag:
    Full Restore, then Max Potion, as the high-risk heals of the fork's
@@ -227,17 +225,8 @@ let chip_command policy state =
       if ratio <= Foe_condition.hp_threshold policy state then None
       else Option.bind policy.false_swiper (chip_for_swiper policy state)
 
-(* At low foe HP a status move that just missed gives way to balls: its user
-   may be frozen (console B, 2026-11-30: a shiny Articuno lost). *)
-let status_gives_way policy state =
-  (Foe_condition.of_state policy state).hp = Low
-  && (state.status_misses > 0 || state.fallback_status_misses > 0)
-
 let status_command policy state =
-  if
-    policy.reapply_status && needs_status state
-    && not (status_gives_way policy state)
-  then
+  if policy.reapply_status && needs_status state then
     match live_status_setter policy state with
     | Some ss -> Some (use_status state ss)
     | None -> status_no_effect policy state
@@ -289,10 +278,6 @@ let decide policy state =
     | Some _ | None -> None
   in
   match List.find_map allowed steps with
-  | Some (Pause_for_user _)
-    when condition.hp = Low && limit_command policy state = None ->
-      (* At low HP the foe is worth balls, never a stop. *)
-      ball_command policy state
   | Some cmd -> cmd
   | None -> ball_command policy state
 

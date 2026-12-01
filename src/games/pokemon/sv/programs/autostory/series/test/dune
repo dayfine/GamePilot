@@ -4,13 +4,39 @@
   opening.wire.jsonl
   still_seated.wire.jsonl
   new_game.wire.jsonl
+  settings.wire.jsonl
+  map_tutorial.wire.jsonl
+  pick_starter.wire.jsonl
+  nemona_battle.wire.jsonl
+  mom_sandwich.wire.jsonl
   ../../plans/00.01-opening-movie.plan.json
-  ../../plans/00.00-new-game.plan.json)
+  ../../plans/00.00-new-game.plan.json
+  ../../plans/01.01-options.plan.json
+  ../../plans/01.02-map-tutorial.plan.json
+  ../../plans/01.03-pick-starter.plan.json
+  ../../plans/01.04-nemona-battle.plan.json
+  ../../plans/01.05-mom-sandwich.plan.json)
  (libraries
   ounit2
   gamepilot.sv_autostory_series
   gamepilot.run_flags
   gamepilot.run_options))
+
+(rule
+ (targets settings.wire.jsonl)
+ (deps settings.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   settings.wire.jsonl
+   (run gzip -dc settings.wire.jsonl.gz))))
+
+(rule
+ (targets map_tutorial.wire.jsonl)
+ (deps map_tutorial.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   map_tutorial.wire.jsonl
+   (run gzip -dc map_tutorial.wire.jsonl.gz))))
 
 (rule
  (targets new_game.wire.jsonl)
@@ -31,3 +57,27 @@
    (with-stdout-to
     still_seated.wire.jsonl
     (run gzip -dc still_seated.wire.jsonl.gz)))))
+
+(rule
+ (targets pick_starter.wire.jsonl)
+ (deps pick_starter.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   pick_starter.wire.jsonl
+   (run gzip -dc pick_starter.wire.jsonl.gz))))
+
+(rule
+ (targets nemona_battle.wire.jsonl)
+ (deps nemona_battle.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   nemona_battle.wire.jsonl
+   (run gzip -dc nemona_battle.wire.jsonl.gz))))
+
+(rule
+ (targets mom_sandwich.wire.jsonl)
+ (deps mom_sandwich.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   mom_sandwich.wire.jsonl
+   (run gzip -dc mom_sandwich.wire.jsonl.gz))))

@@ -1,0 +1,22 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "PA 004, PokemonSV_AutoStory_Segment_02.cpp (checkpoint_04)",
+    "notes": "Starts on the lawn of Nemona's house with the starter in the party, where 01.03-pick-starter ends. Saves first, turns the camera by the minimap's N and walks to the beach, talks to Nemona, mashes A through the battle (losing it is fine: the story goes on), and ends with the main menu open."
+  },
+  "checkpoint": {
+    "id": "01.04-nemona-battle",
+    "title": "To the beach, battle Nemona",
+    "events": [
+      {
+        "id": "nemona_battle",
+        "kind": "game_action",
+        "action": "nemona_battle",
+        "why": "save, walk to the beach, talk to Nemona, battle her and open the main menu"
+      }
+    ]
+  }
+}

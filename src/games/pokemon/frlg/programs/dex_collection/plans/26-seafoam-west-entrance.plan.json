@@ -69,6 +69,14 @@
         "action": "party_swap",
         "args": {"species": "parasect", "target_slot": 1},
         "why": "The Spore Parasect leads again, as the catch checkpoints expect."
+      },
+      {
+        "id": "save_inside",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "declared_after": {"place": "seafoam_1f_west_entrance"},
+        "why": "Keeps the crossing: the next run starts inside the cave's west entrance."
       }
     ]
   },

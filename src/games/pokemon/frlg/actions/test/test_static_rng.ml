@@ -51,7 +51,7 @@ let test_decode () =
   (match p1.catch_mode with
   | Wild_rng_plan.Catch_policy { policy; _ } ->
       check_eq ~show:Fun.id "policy ball" "ultra-ball" policy.ball_name;
-      check_eq ~show:string_of_bool "phase1 has no wall" false
+      check_eq ~show:string_of_bool "phase1 has wall" true
         (Option.is_some policy.wall)
   | Wild_rng_plan.Throw_only -> failwith "expected Catch_policy");
   let cal : Frlg_rng.Switch_rng_calibration.entry =
@@ -191,7 +191,6 @@ let run_policy_case ~verdicts ~catch_outcome ~shiny_on ~attempts ~party =
   let miss_n = ref 0 in
   let catch_n = ref 0 in
   let summary_slots = ref [] in
-  let hand_overs = ref 0 in
   let pc : Wild_rng.policy_catch_steps =
     {
       find_encounter =
@@ -209,7 +208,6 @@ let run_policy_case ~verdicts ~catch_outcome ~shiny_on ~attempts ~party =
           incr catch_n;
           catch_outcome);
       finish_catch = (fun _ -> true);
-      hand_over = (fun _ -> incr hand_overs);
     }
   in
   let steps : Wild_rng.game_steps =
@@ -288,7 +286,7 @@ let test_visual_shiny_and_reset_loop () =
   in
   check_eq
     ~show:(Option.value ~default:"ok")
-    "a shiny's catch pause hands it over" (Some "needs_takeover")
+    "catch pause stops loop" (Some "static_rng_catch_paused")
     (Static_rng.failure_code r4.end_);
   check_eq ~show:string_of_int "pause finds" 1 finds4;
   check_eq ~show:string_of_int "pause catches" 1 catches4;
@@ -469,7 +467,6 @@ let test_watch_counters_and_attempt_logging () =
       on_miss = (fun ~party:_ -> ());
       catch_battle = (fun () -> Caught caught_summary);
       finish_catch = (fun _ -> true);
-      hand_over = (fun _ -> failwith "no takeover expected");
     }
   in
   let steps : Wild_rng.game_steps =
@@ -514,7 +511,6 @@ let test_park_shiny () =
       on_miss = (fun ~party:_ -> incr misses);
       catch_battle = (fun () -> failwith "parking used a battle input");
       finish_catch = (fun _ -> failwith "parking finished a catch");
-      hand_over = (fun _ -> failwith "no takeover expected");
     }
   in
   let steps : Wild_rng.game_steps =

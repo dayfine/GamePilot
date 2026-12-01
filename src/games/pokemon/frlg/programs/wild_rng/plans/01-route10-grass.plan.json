@@ -33,6 +33,13 @@
         "action": "run",
         "args": {"target": {"place": "route10_north_grass"}},
         "why": "Into the north grass, where Sweet Scent finds Ekans, Spearow and Voltorb."
+      },
+      {
+        "id": "save_in_grass",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "The RNG checkpoint's hard reset boots from this save, in the grass."
       }
     ]
   },

@@ -8,23 +8,6 @@ let read_fragments () =
 
 let fragments = lazy (read_fragments ())
 
-let saves (e : Pokemon_engine.Plan.event) =
-  match e.kind with
-  | Save -> true
-  | Named_action _ | Game _ -> e.way = Some "save_game"
-  | Talk | Answer _ | Scene -> false
-
-let saved_twice ~source (e : Pokemon_engine.Plan.event) =
-  Printf.sprintf
-    "%s: the last event %S saves the game: the series runner saves after a \
-     pass (save-after-pass), so drop it."
-    source e.id
-
-let ends_unsaved ~source (plan : Pokemon_engine.Plan.t) =
-  match List.rev plan.checkpoint.events with
-  | last :: _ when saves last -> Error (saved_twice ~source last)
-  | _ -> Ok plan
-
 let decode ~source json =
   let* fragments = Lazy.force fragments in
   let* places = Frlg_places.Place_table.load () in
@@ -38,8 +21,7 @@ let decode ~source json =
       (Frlg_places.Place_table.routes places)
       ~source json
   in
-  let* plan = Pokemon_engine.Plan_decode.decode ~source json in
-  ends_unsaved ~source plan
+  Pokemon_engine.Plan_decode.decode ~source json
 
 let load path =
   Result.bind

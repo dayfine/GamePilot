@@ -158,7 +158,7 @@ let live_game_steps ~log ?(reset_mode = Rng_reset.Mgba)
   {
     catch = Wild_rng_steps.legacy_catch ~log ~show_counters ~find_encounter;
     policy_catch =
-      Wild_rng_steps.policy_catch_for ~log ~reset_mode ~find_encounter ~on_miss
+      Wild_rng_steps.policy_catch_for ~log ~find_encounter ~on_miss
         ~catch_mode:plan.catch_mode ~visual_shiny_check:plan.visual_shiny_check
         plan.capture;
     shiny_at = Wild_rng_steps.shiny_at ~log ~species:plan.species;
@@ -219,7 +219,6 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       initial_target = rng_target_of_gift tgt;
       find_target;
       find_encounter = find_encounter ~log ~reset_mode ~trigger:plan.trigger;
-      reset_mode;
       calibrate_miss;
     }
 
@@ -253,7 +252,9 @@ let park_shiny (steps : Wild_rng.game_steps) ~attempts ~party =
       park_attempt ~log:steps.log ~party ~left:attempts pc detect
   | _ -> Error "Static RNG: parking on a shiny needs visual_shiny_check."
 
-let is_retryable e = Wild_rng.(e = Not_shiny || e = Not_shiny_intro)
+let is_retryable = function
+  | Wild_rng.Not_shiny | Wild_rng.Not_shiny_intro -> true
+  | _ -> false
 
 let run game_steps ~attempts (plan : Capture_plan.t) ~party =
   if party >= Capture.party_size then
@@ -277,7 +278,6 @@ let failure_code = function
   | Catch_paused _ -> Some "static_rng_catch_paused"
   | Capture_ended e -> Some ("static_rng_" ^ Capture.end_name e)
   | Party_full -> Some "static_rng_party_full"
-  | Shiny_needs_takeover _ -> Some Pokemon_engine.needs_takeover_code
 
 let message r =
   match r.end_ with
@@ -296,4 +296,3 @@ let message r =
       "Static RNG: the capture ended " ^ Capture.end_name e ^ "."
   | Party_full ->
       "Static RNG: the party is full; the catch's summary needs a slot."
-  | Shiny_needs_takeover why -> "Static RNG: shiny left for a person: " ^ why

@@ -74,6 +74,6 @@
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "Catches nothing: the third floor of the Articuno trip (dayfine/GamePilot#593). Starts where 28-seafoam-b1f-boulders saves, on B2F below B1F's west hole, with a party member that knows Strength. Both boulders must fall before the player drops: a drop into B3F while its current runs carries the player off. On the mGBA save, whose Fly user is Pidgey in slot 4, run it with --options fly_slot=4 (and --options target=version-exclusive to skip the box census)."
+    "notes": "Catches nothing: the third floor of the Articuno trip (dayfine/GamePilot#593). Starts where 28-seafoam-b1f-boulders saves, on B2F below B1F's west hole, with a party member that knows Strength. Both boulders must fall before the player drops: a drop into B3F while its current runs carries the player off. On the mGBA save, run it with --options target=version-exclusive to skip the box census."
   }
 }

@@ -61,9 +61,9 @@ Runs on: mGBA, the Switch (in its GBA app).
 - `26-seafoam-west-entrance` catches nothing: it flies to Fuchsia, uses a Super Repel and surfs
   from Route 19's beach path down Route 19 and west along Route 20, with the sweeper in front for
   any swimmer not yet beaten who sees the player (Swimmer Shirley at least). It steps off onto
-  the plateau west of Seafoam Islands, walks in by the west entrance and ends on 1F with
-  Parasect in front again; like every checkpoint, the run saves the game when it passes. Bring a Super Repel and a Surf user.
-- `27-seafoam-1f-boulders` catches nothing: from where `26` ends, it pushes both of 1F's
+  the plateau west of Seafoam Islands, walks in by the west entrance and saves on 1F with
+  Parasect in front again. Bring a Super Repel and a Surf user.
+- `27-seafoam-1f-boulders` catches nothing: from where `26` saves, it pushes both of 1F's
   Strength boulders into their holes, walking round each boulder where it now stands, uses a
   Super Repel once 26's has run out, drops through the east hole to B1F. Bring a
   Strength user and a second Super Repel.
@@ -77,11 +77,11 @@ Runs on: mGBA, the Switch (in its GBA app).
 - `30-seafoam-b3f-boulders` catches nothing: from B3F's water it climbs to the middle ledge, uses
   a Super Repel once 29's has run out, pushes the two boulders whose fall stops B4F's current into
   B3F's holes (the other two out of the way), drops onto B4F's water.
-- `31-seafoam-articuno-front` catches nothing: it surfs up B4F to the tile below Articuno, puts the
-  Spore Parasect first. It refuses to start when the party has no free slot.
+- `31-seafoam-articuno-front` catches nothing: it surfs up B4F to the tile below Articuno and puts
+  the Spore Parasect first. It refuses to start when the party has no free slot.
 - `32-articuno` first uses a Full Heal on Parasect and on Scyther (slots 1 and 2; bring two) and
-  saves, then resets the Switch, timed for a shiny Articuno, catches it with Scyther's False Swipe,
-  Parasect's Spore and Ultra Balls. Articuno is not a version exclusive: run it with
+  saves, then resets the Switch, timed for a shiny Articuno, and catches it with Scyther's False
+  Swipe, Parasect's Spore and Luxury Balls. Articuno is not a version exclusive: run it with
   `--options target=specific-list --options species=articuno`.
 
 <!-- generated:needs -->
@@ -183,7 +183,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 31-seafoam-articuno-front | From Seafoam Islands B4F where 30 dropped: in front of Articuno, the Spore Parasect leading, saved |
 | 32-articuno | In front of Articuno on Seafoam Islands B4F: hard reset timed for a shiny Articuno, caught, summary star checked, saved |
 
-<!-- plans: 7f3d9f85df9e -->
+<!-- plans: a80b49ac80bd -->
 <!-- /generated -->
 
 
@@ -293,8 +293,9 @@ than the save's last passing checkpoint.
   is fled and the hold taken up again. Not run on the console yet.
 - `26-seafoam-west-entrance` walks the sea like land instead: a route that starts on water counts
   its tiles at Surf's speed (a run's) and steps off onto land, so a wild battle fled on the way
-  leaves the walk reckoned from the battle's timing; the Super Repel keeps them away. Not run on
-  mGBA or the console yet.
+  leaves the walk reckoned from the battle's timing; the Super Repel keeps them away. It has
+  passed on console B, and on mGBA up to the cave (the mGBA save's party has no Parasect for the
+  last swap).
 - A checkpoint's opening Fly is skipped when the run knows the player is already on that town's
   map (`skip_if` `on_map`), and the player walks instead: a Fly to the town the player stands in
   lands where it took off, which the fly action takes for no landing.

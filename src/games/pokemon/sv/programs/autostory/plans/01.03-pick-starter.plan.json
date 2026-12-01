@@ -1,0 +1,22 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "PA 003, PokemonSV_AutoStory_Segment_01.cpp (checkpoint_03)",
+    "notes": "Starts outside the player's house with free control, where 01.02-map-tutorial ends. Saves first, turns the camera by the minimap's N, walks to Nemona's house, picks the starter (Fuecoco), clears the auto-heal tutorial, swaps the starter's moves 1 and 3, and ends with the main menu open."
+  },
+  "checkpoint": {
+    "id": "01.03-pick-starter",
+    "title": "To Nemona's house, pick the starter, swap its moves",
+    "events": [
+      {
+        "id": "pick_starter",
+        "kind": "game_action",
+        "action": "pick_starter",
+        "why": "save, walk to Nemona's house, pick the starter without a nickname, clear the auto-heal tutorial, swap the starter's moves 1 and 3 and open the main menu"
+      }
+    ]
+  }
+}

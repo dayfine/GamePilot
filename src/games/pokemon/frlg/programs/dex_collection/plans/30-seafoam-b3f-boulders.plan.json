@@ -116,6 +116,6 @@
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "Catches nothing: the fourth floor of the Articuno trip (dayfine/GamePilot#593). Starts where 29-seafoam-b2f-boulders saves, surfing on B3F with its current stopped, with a party member that knows Strength and a Super Repel in the bag. The boulders at (6, 17) and (12, 16) are the ones whose fall stops B4F's current (pret SeafoamIslands_B3F/scripts.inc: FLAG_HIDE_SEAFOAM_B4F_BOULDER_1 and _2); the other two are pushed out of the way. On the mGBA save, whose Fly user is Pidgey in slot 4, run it with --options fly_slot=4 (and --options target=version-exclusive to skip the box census)."
+    "notes": "Catches nothing: the fourth floor of the Articuno trip (dayfine/GamePilot#593). Starts where 29-seafoam-b2f-boulders saves, surfing on B3F with its current stopped, with a party member that knows Strength and a Super Repel in the bag. The boulders at (6, 17) and (12, 16) are the ones whose fall stops B4F's current (pret SeafoamIslands_B3F/scripts.inc: FLAG_HIDE_SEAFOAM_B4F_BOULDER_1 and _2); the other two are pushed out of the way. On the mGBA save, run it with --options target=version-exclusive to skip the box census."
   }
 }

@@ -9,12 +9,7 @@ open Checkpoints_series
 module C = Console_runs
 
 (* Re-declared so [ppx_deriving] derives their printers for a mismatch. *)
-type outcome = C.outcome =
-  | Passed
-  | Failed_event
-  | Failed_end_check
-  | Stopped
-  | Needs_takeover
+type outcome = C.outcome = Passed | Failed_event | Failed_end_check | Stopped
 [@@deriving show]
 
 type step = C.step = Return_to_save | Save_in_game | Keep_start_frame
@@ -52,9 +47,6 @@ let after_run_cases =
     steps_case "stopped from the watch page: left where it stopped"
       (fun () -> C.after_run ~save_after_pass:true C.Stopped)
       [];
-    steps_case "a shiny left for a person: no reset, no save"
-      (fun () -> C.after_run ~save_after_pass:true C.Needs_takeover)
-      [];
   ]
 
 let outcome_case name reason expected =
@@ -70,14 +62,6 @@ let outcome_of_failure_cases =
          [ Engine_postcondition.Postcondition.not_read "money" ])
       C.Failed_end_check;
     outcome_case "no handler is an event failure" (No_handler "walk")
-      C.Failed_event;
-    outcome_case "a handler's needs_takeover is a takeover"
-      (Handler
-         (Pokemon_engine.Failure.cause ~repeats:true
-            Pokemon_engine.needs_takeover_code "a shiny in battle"))
-      C.Needs_takeover;
-    outcome_case "another handler failure is an event failure"
-      (Handler (Pokemon_engine.Failure.cause "static_rng_failed" ""))
       C.Failed_event;
   ]
 

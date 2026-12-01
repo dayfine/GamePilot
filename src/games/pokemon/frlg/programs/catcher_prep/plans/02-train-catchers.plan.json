@@ -19,6 +19,13 @@
           "expect_moves": ["spore"]
         },
         "why": "Evolve Paras into Parasect at Lv 24 and teach Spore at Lv 27 (Gen 3 FireRed learnset)."
+      },
+      {
+        "id": "save_catchers",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Save the trained Spore Parasect."
       }
     ]
   },

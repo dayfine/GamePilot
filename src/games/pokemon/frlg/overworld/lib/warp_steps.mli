@@ -1,11 +1,12 @@
-(** Which warp a press takes in FireRed, for {!Frlg_steps}: moved out of it
-    unchanged (the fork's [exit_mat], [is_door] and [warps_on_step] in
-    Overworld/PokemonFRLG_OverworldRoute), with one rule of GamePilot's own, for
-    holes.
+(** Which warp a press takes in FireRed, for {!Frlg_steps}: moved out of it, as
+    the fork's Overworld/PokemonFRLG_OverworldRoute reads exit mats, doors and
+    warps taken on a step, and changed to skip a hole's landing, a rule of
+    GamePilot's own.
 
     A hole's landing on the floor below is a warp event of the map file, back up
     to the hole ([walk_into] on PokemonSimulation's Seafoam Islands B1F (21, 8)
-    and (29, 8)). pokefirered runs a warp event only on a warp tile
+    and (29, 8)); every landing is found from the one-way warps that land there.
+    pokefirered runs a warp event only on a warp tile
     ([MetatileBehavior_IsWarpDoor] and the like, src/field_control_avatar.c),
     and the landing is plain floor, so the game never takes it: here it is no
     warp. *)

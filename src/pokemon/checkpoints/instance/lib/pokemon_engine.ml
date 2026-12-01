@@ -7,5 +7,3 @@ module Pokemon_action = Pokemon_rules.Pokemon_action
 module Postconditions = Pokemon_rules.Postconditions
 module Postcondition_check = Pokemon_rules.Postcondition_check
 module Saved = Pokemon_event_snapshot
-
-let needs_takeover_code = "needs_takeover"

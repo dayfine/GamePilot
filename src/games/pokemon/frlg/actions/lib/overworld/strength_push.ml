@@ -132,8 +132,8 @@ let taps t (a : args) =
     (fun () ->
       Boulder_push.push_tiles (checkpoint_game_steps t) a.direction a.tiles)
 
-(* The fork's note_boulder_pushed after a whole push: the walks after it
-   planned round the boulder where it stands, or past it once it fell. *)
+(* After a whole push, as the fork records it: the walks after it planned
+   round the boulder where it stands, or past it once it fell. *)
 let note_pushed (t : Checkpoint_state.t) at (a : args) =
   match Frlg_overworld.Route_target.place_of t.world at with
   | Ok place ->

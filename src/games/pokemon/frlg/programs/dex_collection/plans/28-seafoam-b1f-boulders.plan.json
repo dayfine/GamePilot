@@ -53,6 +53,6 @@
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "Catches nothing: the second floor of the Articuno trip (dayfine/GamePilot#593). Starts where 27-seafoam-1f-boulders saves, on B1F below 1F's east hole, with a party member that knows Strength. 27's Super Repel, used about 40 steps before 27 ends, lasts this whole checkpoint (about 75 steps). On the mGBA save, whose Fly user is Pidgey in slot 4, run it with --options fly_slot=4 (and --options target=version-exclusive to skip the box census)."
+    "notes": "Catches nothing: the second floor of the Articuno trip (dayfine/GamePilot#593). Starts where 27-seafoam-1f-boulders saves, on B1F below 1F's east hole, with a party member that knows Strength. 27's Super Repel, used about 40 steps before 27 ends, lasts this whole checkpoint (about 75 steps). On the mGBA save, run it with --options target=version-exclusive to skip the box census."
   }
 }

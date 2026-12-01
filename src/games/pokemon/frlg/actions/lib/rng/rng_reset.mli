@@ -29,14 +29,6 @@ val switch_resume_press : Wire.command
     HOME at the start of the blind sequence ([perform_blind_sequence] in
     [PokemonFRLG_BlindNavigation.cpp]). *)
 
-val hand_over : log:(string -> unit) -> mode -> string -> unit
-(** [hand_over ~log mode reason]: a possible shiny is in battle and the program
-    cannot catch it. Logs loudly that a person must take over, keeps the frame
-    now in the run folder ({!Effects.keep_run_frame}, ["takeover"]; its path
-    names the folder), then on the Switch parks on HOME
-    ({!Switch.Console_park.park}: the game stays suspended, nothing reset or
-    closed); on mGBA presses nothing. *)
-
 val reset_and_submit : log:(string -> unit) -> mode -> Wire.command list -> unit
 (** Resets the game according to [mode] and submits the timed blind [presses].
     Raises {!Menu_input.Action_failed} (code ["rng_reset_failed"]) if the Switch

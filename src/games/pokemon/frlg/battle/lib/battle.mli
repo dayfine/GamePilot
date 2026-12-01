@@ -37,15 +37,13 @@ type event =
       (** An evolution scene after a level-up in this battle, handed to
           {!Level_up}. *)
   | Use_next
-      (** A YES/NO with the player's battler gone and the foe's HP box up: "Use
-          next POKéMON?" in a wild battle. *)
+      (** A YES/NO with the player's battler gone: "Use next POKéMON?" in a wild
+          battle. *)
   | Switch_offer
       (** A trainer's "Will ... change POKéMON?" before their next Pokémon (the
           Shift battle style): a YES/NO that reads as {!Move_learn} until its
           text is read. *)
-  | Battle_over
-      (** no battle on screen for a while after one showed, or at once a YES/NO
-          with both HP boxes gone: a caught Pokémon's nickname question *)
+  | Battle_over  (** no battle on screen for a while after one showed *)
   | Timed_out  (** none of these within the time given *)
 
 (** What came of a move chosen. *)
