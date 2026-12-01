@@ -545,10 +545,16 @@ let policy_decisions =
          ~shiny:true ~party:5)
       "find, intro unknown, catch_battle, hand_over: the catch failed: could \
        not heal => needs_takeover (balls=none)";
-    case "a shiny whose foe fainted is no takeover"
+    case "a shiny's battle that ended uncaught is handed over too (console B)"
       (decide_policy ~intro_verdict:Shiny
          ~catch_outcome:(Foe_fainted caught_summary) ~shiny:true ~party:5)
-      "find, intro shiny, catch_battle => wild_rng_failed (balls=none)";
+      "find, intro shiny, catch_battle, hand_over: the battle ended with no \
+       nickname question => needs_takeover (balls=none)";
+    case "a caught shiny whose dialogs did not end is handed over"
+      (decide_policy ~intro_verdict:Shiny ~catch_outcome:(Caught caught_summary)
+         ~finish_ok:false ~shiny:true ~party:5)
+      "find, intro shiny, catch_battle, finish_catch, hand_over: caught, but \
+       the dialogs after it did not end => needs_takeover (balls=none)";
     case "a catch pause with no intro check pauses as before"
       (decide_policy
          ~catch_outcome:

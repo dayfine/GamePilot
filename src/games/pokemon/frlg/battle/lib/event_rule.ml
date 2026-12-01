@@ -34,6 +34,15 @@ let no_battle state ~at_ms =
         (state, Report Battle.Battle_over)
     | Some _ -> (state, Look)
 
+(* A YES/NO: beside the player's HP box, a move to learn; under the foe's,
+   "Use next POKéMON?"; with both boxes gone the battle is over and it is the
+   caught Pokémon's nickname question (console B, 2026-11-30: no dex page
+   before it for a species already seen). *)
+let yes_no_event (facts : Battle_look.facts) =
+  if facts.move_learn then Battle.Move_learn
+  else if facts.foe_box then Battle.Use_next
+  else Battle.Battle_over
+
 let next state (facts : Battle_look.facts) ~at_ms =
   let screen = Battle_look.classify facts in
   let seen = { state with seen_battle = true; no_battle_since_ms = None } in
@@ -41,11 +50,7 @@ let next state (facts : Battle_look.facts) ~at_ms =
   | No_battle -> no_battle state ~at_ms
   | Action_menu -> (seen, Report Battle.Action_menu)
   | Party_list -> (seen, Report Battle.Switch_in)
-  | Yes_no ->
-      let event =
-        if facts.move_learn then Battle.Move_learn else Battle.Use_next
-      in
-      (seen, Report event)
+  | Yes_no -> (seen, Report (yes_no_event facts))
   | Level_up -> ({ seen with leveled_up = true }, Report Battle.Level_up)
   | Move_menu | Bag -> press_held seen Wire.B ~at_ms
   | Text_arrow -> press_held ~gap_ms:arrow_press_gap_ms seen Wire.B ~at_ms

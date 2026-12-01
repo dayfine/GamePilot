@@ -74,31 +74,38 @@ let check_intro ~label game_steps ~attempt ~total ~party
         Missed)
       else Maybe_shiny
 
-(* A possible shiny still in battle that the catch could not finish. *)
+(* A possible shiny the catch did not get: never reset, even when the battle
+   seems over (a "Use next POKéMON?" answered No fled it, console B,
+   2026-11-30): a person looks first. *)
 let takeover_reason = function
   | CR.Paused { reason; _ } -> Some ("the catch paused: " ^ reason)
   | CR.Failed { reason; _ } -> Some ("the catch failed: " ^ reason)
   | CR.No_balls _ -> Some "out of the plan's balls"
-  | CR.Caught _ | CR.Foe_ended _ | CR.Foe_fainted _ -> None
+  | CR.Foe_ended _ -> Some "the battle ended without a catch"
+  | CR.Foe_fainted _ -> Some "the battle ended with no nickname question"
+  | CR.Caught _ -> None
 
 let hand_over (pc : policy_catch_steps) reason =
   pc.hand_over reason;
   { end_ = Shiny_needs_takeover reason; capture = None }
 
 let finish_policy_catch game_steps (pc : policy_catch_steps) plan ~attempt
-    ~total ~party summary =
+    ~total ~party ~intro summary =
   if pc.finish_catch Party then
     confirm_summary game_steps ~attempt ~total ~party
       (synthetic_capture plan summary)
+  else if intro = Maybe_shiny then
+    hand_over pc "caught, but the dialogs after it did not end"
   else
     {
       end_ = Capture_ended (Failed "post-catch dialog did not return");
       capture = None;
     }
 
-let policy_catch_end game_steps pc plan ~attempt ~total ~party = function
+let policy_catch_end game_steps pc plan ~attempt ~total ~party ~intro = function
   | CR.Caught summary ->
-      finish_policy_catch game_steps pc plan ~attempt ~total ~party summary
+      finish_policy_catch game_steps pc plan ~attempt ~total ~party ~intro
+        summary
   | CR.Paused { reason; _ } -> { end_ = Catch_paused reason; capture = None }
   | CR.No_balls _ ->
       { end_ = Capture_ended (Out_of_balls None); capture = None }
@@ -113,7 +120,8 @@ let policy_catch_end game_steps pc plan ~attempt ~total ~party = function
 let after_catch game_steps pc plan ~attempt ~total ~party intro outcome =
   match (intro, takeover_reason outcome) with
   | Maybe_shiny, Some reason -> hand_over pc reason
-  | _ -> policy_catch_end game_steps pc plan ~attempt ~total ~party outcome
+  | _ ->
+      policy_catch_end game_steps pc plan ~attempt ~total ~party ~intro outcome
 
 let run_policy_catch ~label game_steps (pc : policy_catch_steps)
     (plan : Capture_plan.t) ~attempt ~total ~party =
