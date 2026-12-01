@@ -39,13 +39,6 @@
         "action": "ace_withdraw",
         "args": {},
         "why": "The run's withdraw count taken to the bag, the bag's count read before and after; the rest stays in the PC."
-      },
-      {
-        "id": "save",
-        "kind": "game_action",
-        "action": "save_game",
-        "args": {},
-        "why": "Keeps the items, only once every check passed."
       }
     ]
   },
