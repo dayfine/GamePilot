@@ -18,6 +18,10 @@
 # (write_probe_spec.exe map-tutorial), the same way. shift_frame.py
 # needs Pillow ($SHIFT_PYTHON, default python3; e.g. "uv run --with pillow
 # python3").
+# And fixtures/radar.probes.jsonl and its .shifted.probes.jsonl: images/radar
+# (console A outside the player's house, the camera turned between frames,
+# each redacted to the radar's box) probed with Radar_north's probe
+# (write_probe_spec.exe radar), the same way.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -75,3 +79,17 @@ cp "$mt/spec.json" "$mt/shifted/spec.json"
   "$mt/shifted" $(ls *.jpg))
 (cd "$mt/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/map-tutorial.shifted.probes.jsonl"
+
+rd="$work/radar"
+mkdir -p "$rd/shifted"
+for dir in "$rd" "$rd/shifted"; do
+  cp games/pokemon/sv/assets/templates/direction_north.png "$dir"
+  "_build/default/$here/write_probe_spec.exe" radar > "$dir/spec.json"
+done
+cp "$here"/images/radar/*.jpg "$rd"
+(cd "$rd" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/radar.probes.jsonl"
+(cd "$here/images/radar" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$rd/shifted" $(ls *.jpg))
+(cd "$rd/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/radar.shifted.probes.jsonl"

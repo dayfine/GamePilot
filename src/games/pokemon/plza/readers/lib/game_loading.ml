@@ -1,16 +1,16 @@
 let loading_boxes =
   [
     ( "game_loading.top",
-      Native_box.of_fractions
+      Switch.Native_box.of_fractions
         { left = 0.2; top = 0.2; width = 0.6; height = 0.1 } );
     ( "game_loading.bottom",
-      Native_box.of_fractions
+      Switch.Native_box.of_fractions
         { left = 0.2; top = 0.7; width = 0.6; height = 0.1 } );
   ]
 
 let entering_box =
   ( "game_loading.entering",
-    Native_box.of_fractions
+    Switch.Native_box.of_fractions
       { left = 0.1; top = 0.04; width = 0.8; height = 0.3 } )
 
 let probes ~picture =
