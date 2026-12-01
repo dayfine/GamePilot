@@ -9,6 +9,8 @@
   gamepilot.json_field
   gamepilot.run_options
   gamepilot.switch
+  gamepilot.pokemon_new_game
+  gamepilot.engine_expand
   gamepilot.screen_state
   gamepilot.engine_run
   gamepilot.plza_readers

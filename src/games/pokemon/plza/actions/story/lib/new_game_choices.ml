@@ -120,28 +120,15 @@ let typed_tags =
       match of_tag tag with Some l -> (info l).typed | None -> false)
     tags
 
-let decls : Run_options.declared list =
-  [
+let decls =
+  Pokemon_new_game.New_game_args.decls ~tags:typed_tags ~looks
     {
-      key = "language";
-      value = One_of typed_tags;
-      presence = Optional;
-      doc = "the new game's language (00.00-new-game; not given: the plan's)";
-    };
-    {
-      key = "look";
-      value = Int_range (1, looks);
-      presence = Optional;
-      doc =
+      language_doc =
+        "the new game's language (00.00-new-game; not given: the plan's)";
+      look_doc =
         "the new game's look, left to right along the top row, then the bottom \
          (not given: the plan's)";
-    };
-    {
-      key = "name";
-      value = Text;
-      presence = Optional;
-      doc =
+      name_doc =
         "the player's name: at most 12 characters (6 in Japanese and Chinese), \
          letters, digits and - / : ' , . ? ! (not given: the plan's)";
-    };
-  ]
+    }
