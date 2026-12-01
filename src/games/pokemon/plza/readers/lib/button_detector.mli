@@ -35,7 +35,7 @@ val probe :
   assets:Blob_assets.t ->
   id:string ->
   button ->
-  Native_box.t ->
+  Switch.Native_box.t ->
   Wire.probe_spec list
 (** The probe named [id] for [button] over the box, for a game picture at
     [picture] in the frame. *)

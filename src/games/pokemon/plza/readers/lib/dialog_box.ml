@@ -9,15 +9,15 @@ let teal_arrow_id = "dialog_box.teal_arrow"
 (* The white box's bottom edge, the blue box's corner and the arrows' box, as
    fractions of the frame. *)
 let white_edge =
-  Native_box.of_fractions
+  Switch.Native_box.of_fractions
     { left = 0.265; top = 0.931; width = 0.465; height = 0.020 }
 
 let blue_corner =
-  Native_box.of_fractions
+  Switch.Native_box.of_fractions
     { left = 0.765093; top = 0.933594; width = 0.006586; height = 0.013672 }
 
 let arrow_box =
-  Native_box.of_fractions
+  Switch.Native_box.of_fractions
     { left = 0.727; top = 0.868; width = 0.037; height = 0.086 }
 
 let white_min_sum = 500.
@@ -38,7 +38,7 @@ let arrow_max_score = 120.
 
 (* Each crop's size and fill as templates.json gives them, with the bounds
    the fork allows each arrow. *)
-let black_arrow : Blob_template.t =
+let black_arrow : Switch.Blob_template.t =
   {
     width = 32;
     height = 19;
@@ -49,7 +49,7 @@ let black_arrow : Blob_template.t =
     fill_upper = 1.1;
   }
 
-let white_arrow : Blob_template.t =
+let white_arrow : Switch.Blob_template.t =
   {
     width = 32;
     height = 19;
@@ -60,7 +60,7 @@ let white_arrow : Blob_template.t =
     fill_upper = 1.1;
   }
 
-let teal_arrow : Blob_template.t =
+let teal_arrow : Switch.Blob_template.t =
   {
     width = 31;
     height = 19;
@@ -72,16 +72,16 @@ let teal_arrow : Blob_template.t =
   }
 
 let black_arrow_ranges =
-  List.map Find_probe.filter
-    Find_probe.
+  List.map Switch.Find_probe.filter
+    Switch.Find_probe.
       [
         { min = 0xff000000; max = 0xff646464 };
         { min = 0xff000000; max = 0xff828282 };
       ]
 
 let white_arrow_ranges =
-  List.map Find_probe.filter
-    Find_probe.
+  List.map Switch.Find_probe.filter
+    Switch.Find_probe.
       [
         { min = 0xffc0c0c0; max = 0xffffffff };
         { min = 0xffb0b0b0; max = 0xffffffff };
@@ -91,10 +91,10 @@ let white_arrow_ranges =
       ]
 
 let teal_arrow_ranges =
-  [ Find_probe.(filter { min = 0xff00c080; max = 0xff3fffff }) ]
+  [ Switch.Find_probe.(filter { min = 0xff00c080; max = 0xff3fffff }) ]
 
 let arrow_probe ~picture ~id ~template filters =
-  Find_probe.probe ~template ~picture ~id arrow_box
+  Switch.Find_probe.probe ~template ~picture ~id arrow_box
     (Wire.Blob_find.params ~filters ~min_area:arrow_min_area ())
 
 let probes ~picture ~(assets : Blob_assets.t) =
@@ -112,8 +112,8 @@ let probes ~picture ~(assets : Blob_assets.t) =
 
 let arrow_found m id template =
   List.exists
-    (Blob_template.matches template ~max_score:arrow_max_score)
-    (Find_probe.read m id)
+    (Switch.Blob_template.matches template ~max_score:arrow_max_score)
+    (Switch.Find_probe.read m id)
 
 let white_box m =
   match Box_color.read m white_edge_id with

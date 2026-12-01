@@ -3,17 +3,17 @@ module L = Wire.Line_shares
 let hint_id = "battle_hud.hint"
 
 let hint_area =
-  Native_box.of_fractions
+  Switch.Native_box.of_fractions
     { left = 0.40; top = 0.84; width = 0.20; height = 0.10 }
 
-let frame_w = float_of_int Native_box.frame_width
-let frame_h = float_of_int Native_box.frame_height
+let frame_w = float_of_int Switch.Native_box.frame_width
+let frame_h = float_of_int Switch.Native_box.frame_height
 
 (* A box the fork writes in 1080p pixels. *)
 type pixels = { x : float; y : float; w : float; h : float }
 
 let px { x; y; w; h } =
-  Native_box.of_fractions
+  Switch.Native_box.of_fractions
     {
       left = x /. frame_w;
       top = y /. frame_h;

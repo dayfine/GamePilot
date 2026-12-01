@@ -1,14 +1,14 @@
 let id = "advance_arrow"
 
 (* x 1370-1480, y 930-1050. *)
-let area : Native_box.t = { x = 1370; y = 930; w = 110; h = 120 }
+let area : Switch.Native_box.t = { x = 1370; y = 930; w = 110; h = 120 }
 
 (* The fork's white (blue from 220: JPEG loses blue at the edges of white over
    orange) and dark, and between them a dimmer white of our own: a white
    chevron dimmed by a tenth (255 to 230) falls out of the fork's white. *)
 let filters =
-  List.map Find_probe.filter
-    Find_probe.
+  List.map Switch.Find_probe.filter
+    Switch.Find_probe.
       [
         { min = 0x00ebebdc; max = 0xffffffff };
         { min = 0x00d7d7c8; max = 0xffffffff };
@@ -32,7 +32,7 @@ let max_stray = 0.09
 let min_overlap = 0.51
 
 let probes ~picture ~(assets : Blob_assets.t) =
-  Find_probe.probe ~picture ~id area
+  Switch.Find_probe.probe ~picture ~id area
     (Wire.Blob_find.params ~min_size:(min_width, min_height)
        ~max_size:(max_width, max_height) ~margin:stray_margin
        ~shape:assets.advance_chevron_shape ~filters ~min_area:1. ())
@@ -45,4 +45,4 @@ let chevron (blob : Wire.Blob_find.blob) =
       && overlap >= min_overlap
   | None, _ | _, None -> false
 
-let shown m = List.exists chevron (Find_probe.read m id)
+let shown m = List.exists chevron (Switch.Find_probe.read m id)
