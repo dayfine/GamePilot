@@ -15,3 +15,4 @@ type t =
   | Not_shown  (** any other screen *)
 
 val read : Effects.measurements -> t
+(** The choice on the latest frame. *)
