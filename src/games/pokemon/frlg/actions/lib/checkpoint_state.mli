@@ -29,6 +29,10 @@ type t = {
   party : Party_roster.t ref;  (** The party as reckoned now. *)
   reading : Party_reading.t;
       (** Reads the members' summaries when the config states no party. *)
+  mutable party_moves : Room_policy.member list option;
+      (** The members' moves as last read for a walk's trainer battles
+          ({!Trainer_attackers.read}), kept until an event that may change them
+          ({!forget_party_moves}). *)
 }
 (** One checkpoint run's state. *)
 
@@ -53,3 +57,8 @@ val map_now : t -> string option
 val lands :
   t -> Pokemon_engine.Pose.observed -> (unit, 'e) result -> (unit, 'e) result
 (** The outcome, the player reckoned at the pose when it passed. *)
+
+val forget_party_moves : t -> unit
+(** After an event that may change the party's order or moves (a swap, a battle,
+    a catch, the PC, a taught move, a reload): the next walk that fights
+    trainers reads them again. *)

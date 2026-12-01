@@ -22,6 +22,7 @@ type t = {
   mutable world : Frlg_steps.world;
   party : Party_roster.t ref;
   reading : Party_reading.t;
+  mutable party_moves : Room_policy.member list option;
 }
 
 let create config ~start =
@@ -32,6 +33,7 @@ let create config ~start =
     world = config.world;
     party = Party_reading.roster reading;
     reading;
+    party_moves = None;
   }
 
 let party t = !(t.party)
@@ -58,3 +60,4 @@ let lands t at outcome =
   outcome
 
 let declared t event = Result.map (fun () -> adopt_declared t event)
+let forget_party_moves t = t.party_moves <- None

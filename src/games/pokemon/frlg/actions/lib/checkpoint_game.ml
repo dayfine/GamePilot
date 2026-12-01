@@ -44,7 +44,14 @@ let builtin t (event : Pokemon_engine.Plan.event) =
       not_implemented
         ("event " ^ event.id ^ " of a kind FireRed does not run yet")
 
+(* The party's moves read for a walk's trainer battles hold over a walk (its
+   battles learn no move and send no member to the PC: Trainer_battles), a
+   heal or a save; any other event may change them, so they are read again. *)
+let keeps_party_moves (event : Pokemon_engine.Plan.event) =
+  match event.kind with Game (Ready _) | Game Heal | Save -> true | _ -> false
+
 let run_builtin t (event : Pokemon_engine.Plan.event) =
+  if not (keeps_party_moves event) then forget_party_moves t;
   regrowing t (fun () ->
       let outcome = builtin t event in
       if Result.is_ok outcome then adopt_declared t event;
@@ -89,13 +96,48 @@ let run_own t event : Pokemon_engine.Pokemon_action.t -> _ = function
       regrowing t (fun () ->
           walk_to ~watch_trainers:route.fight_trainers t route.target)
   | Step direction -> step t event direction
-  | Train battles -> train t event battles
-  | Battle { may_lose } -> story_battle t event may_lose
+  | Train battles ->
+      forget_party_moves t;
+      train t event battles
+  | Battle { may_lose } ->
+      forget_party_moves t;
+      story_battle t event may_lose
   | _ -> run_builtin t event
 
+(* The game actions after which the party's moves read for a walk still hold:
+   they carry the player elsewhere, save, shop or read, and change no member. *)
+let party_moves_kept =
+  [
+    "fly";
+    "ferry";
+    "lift_floor";
+    "surf";
+    "surf_legs";
+    "push_boulder";
+    "surf_off";
+    "save_game";
+    "mart";
+    "mart_sell";
+    "buy_coins";
+    "cut_tree";
+    "pick_up_item";
+    "read_caught";
+    "register_item";
+  ]
+
+let forgetting_moves t (name, (handler : Pokemon_engine.Game.game_action)) =
+  if List.mem name party_moves_kept then (name, handler)
+  else
+    ( name,
+      fun event args ->
+        forget_party_moves t;
+        handler event args )
+
 (* A game action as the run sees it: the party read first when needed, the
-   declared pose adopted. *)
-let game_action t a = Party_reading.guard t.reading (adopting t a)
+   declared pose adopted, the moves read for walks forgotten when it may change
+   them. *)
+let game_action t a =
+  Party_reading.guard t.reading (forgetting_moves t (adopting t a))
 
 (* The actions that carry the player elsewhere: Fly, the ferry, a lift, a
    crossing on Surf. *)
@@ -160,6 +202,9 @@ let game t : Pokemon_engine.Game.t =
     position = (fun () -> t.at);
     between_rounds = heal t;
     save = (fun () -> Menu_input.run (Heal_and_save.save ~log:t.config.log));
-    reload = t.config.reload;
+    reload =
+      (fun () ->
+        forget_party_moves t;
+        t.config.reload ());
     log = t.config.log;
   }

@@ -32,11 +32,22 @@ let walker ?party ?(watch_trainers = false) t : Route_walk.t =
   }
 
 (* A walk that fights trainers reads the party's moves first: once a battle
-   has started, the summaries cannot be read. *)
+   has started, the summaries cannot be read. A read is kept for the next such
+   walk until an event that may change the moves forgets it
+   (Checkpoint_state.forget_party_moves): over a minute on the console. *)
 let party_for ~watch_trainers t =
-  if watch_trainers then
-    Result.map Option.some (Trainer_attackers.read ~log:t.config.log)
-  else Ok None
+  match (watch_trainers, t.party_moves) with
+  | false, _ -> Ok None
+  | true, Some party ->
+      t.config.log
+        "Party: the moves as read before, nothing changed them since.";
+      Ok (Some party)
+  | true, None ->
+      Result.map
+        (fun party ->
+          t.party_moves <- Some party;
+          Some party)
+        (Trainer_attackers.read ~log:t.config.log)
 
 let arrived t (ended : Route_walk.at) =
   t.at <- Some (Route_target.observed_of t.world ended.place ended.facing)
