@@ -171,7 +171,8 @@
  (deps
   (glob_files fixtures/surf.*.jsonl))
  (libraries
+  ounit2
+  matchers
   gamepilot.effects
-  gamepilot.table_test
   gamepilot.frlg_readers
   image_probe_fixtures))

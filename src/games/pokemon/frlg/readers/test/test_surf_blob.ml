@@ -7,22 +7,20 @@
    (dev/reader_fixtures/shift_frame.py), and each must read the same. The test
    prints the headroom of the reader's two thresholds. *)
 
+open OUnit2
+open Matchers
 open Frlg_readers
 
 let measurements probes : Effects.measurements = { seq = 0; t_ms = 0.; probes }
 let base image = Filename.remove_extension (Filename.basename image)
 let surfing_image image = String.starts_with ~prefix:"surfing-" (base image)
 
-let cases label images =
-  List.map
-    (fun (image, probes) ->
-      {
-        Table_test.name = Printf.sprintf "%s: %s" label image;
-        input =
-          (fun () -> string_of_bool (Surf_blob.surfing (measurements probes)));
-        expectation = string_of_bool (surfing_image image);
-      })
-    images
+(* One case a frame: the reader says surfing exactly on the surfing-* frames. *)
+let frame_case label (image, probes) =
+  Printf.sprintf "%s: %s" label image >:: fun _ ->
+  assert_that
+    (Surf_blob.surfing (measurements probes))
+    (equal_to ~printer:string_of_bool (surfing_image image))
 
 let stats probes = Solid_color.read (measurements probes) Surf_blob.probe_id
 
@@ -57,11 +55,22 @@ let fixture name =
   Image_probe_fixtures.read_image_probes
     (Printf.sprintf "fixtures/surf.%s.probes.jsonl" name)
 
+let sets =
+  [ "switch"; "switch.shifted"; "mgba"; "mgba.shifted" ]
+  |> List.map (fun name -> (name, fixture name))
+
+(* Every set holds both kinds of frame, so no set passes on one answer. *)
+let set_has_both (name, images) =
+  name ^ " has surfing and land frames" >:: fun _ ->
+  assert_that
+    (List.sort_uniq compare (List.map (fun (i, _) -> surfing_image i) images))
+    (elements_are [ equal_to false; equal_to true ])
+
 let () =
-  let sets =
-    [ "switch"; "switch.shifted"; "mgba"; "mgba.shifted" ]
-    |> List.map (fun name -> (name, fixture name))
-  in
   headroom (List.concat_map snd sets);
-  Table_test.run "surf blob"
-    (List.concat_map (fun (name, images) -> cases name images) sets)
+  run_test_tt_main
+    ("surf blob"
+    >::: List.map set_has_both sets
+         @ List.concat_map
+             (fun (name, images) -> List.map (frame_case name) images)
+             sets)
