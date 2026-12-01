@@ -7,11 +7,11 @@
       [policy.medicines] the Bag still holds ({!Catch_state.Use_medicine});
       otherwise, when [active_hp_ratio] is known and below [hp_floor], heal or
       retreat to a healthy wall, falling back to {!Catch_state.Heal_active} when
-      no healthy wall is available. While medicine is left the wall does not use
-      its heal move. With [policy.heal_reserve] set, this step is skipped once
-      balls are due (foe HP at or below threshold, and statused while a status
-      move is still in use) as long as more party members than the reserve can
-      still fight.
+      no healthy wall is available and [policy.heal_item] is set. While medicine
+      is left the wall does not use its heal move. With [policy.heal_reserve]
+      set, this step is skipped once balls are due (foe HP at or below
+      threshold, and statused while a status move is still in use) as long as
+      more party members than the reserve can still fight.
     + Optional heavy chipping via a healthy tank/bruiser before the first ball
       (when [foe_hp_ratio] is known and above [heavy_chipper.foe_hp_floor],
       applying status first when [require_status] is set).
@@ -27,6 +27,13 @@
       in use (not fainted, out of PP or given up; see below).
     + Ball throw (retreating a fragile [require_status] False Swiper to a
       healthy wall first when one is configured).
+
+    Losing a target is the worst outcome, so balls stand in where another step
+    cannot help: {!Catch_state.Heal_active} only with [policy.heal_item] (a
+    member below its floor with no heal goes on with the steps below); at low
+    foe HP a status move that just left the foe without a status gives way to
+    balls (its user may be frozen or asleep); and at low foe HP no step pauses
+    but the turn and ball limits.
 
     Status comes from [status_setter], or from [fallback_status_setter] once the
     first is fainted, out of PP or has left the foe without a status for

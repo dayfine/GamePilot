@@ -25,7 +25,10 @@ val min_frame_share : float
 (** {1 Reader} *)
 
 val yes_no_box : Effects.measurements -> bool
-(** The white YES/NO box with its slate frame beside the teal text box. *)
+(** The white YES/NO box with its slate frame beside the teal text box. The text
+    box's top reads on the fork's strip, or, when {!Battle_screen.probes} are
+    subscribed too, on {!Battle_screen.text_box_top_id}: the fork's strip takes
+    the é of "Use next POKéMON?" for a break in the teal. *)
 
 val move_learn : Effects.measurements -> bool
 (** The YES/NO box with the player's HP box beside it

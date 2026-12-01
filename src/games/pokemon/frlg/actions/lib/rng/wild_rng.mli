@@ -32,6 +32,10 @@ type policy_catch_steps = {
   finish_catch : Capture.destination -> bool;
       (** Clear post-catch dialogs (nickname NO, Pokédex) back to the overworld.
       *)
+  hand_over : string -> unit;
+      (** Leave the battle of a possible shiny to a person, for this reason: the
+          game suspended on HOME (the Switch) and the takeover logged loudly,
+          nothing reset. *)
 }
 (** Encounter, visual shiny pre-check, and policy-based catch steps for
     {!game_steps}. *)
@@ -61,6 +65,10 @@ type end_ =
       (** {!Pokemon_catch.Catch_runner} paused safely for user takeover. *)
   | Capture_ended of Capture.end_  (** Anything other than [All_caught]. *)
   | Party_full  (** No slot for the catch, found before the first press. *)
+  | Shiny_needs_takeover of string
+      (** The intro did not read as a miss, and the catch could not finish
+          (paused, failed or out of balls, the foe still in battle): handed to a
+          person ([hand_over]), never reset. *)
 
 type result = {
   end_ : end_;  (** Terminal outcome of the action. *)
@@ -90,7 +98,11 @@ val run :
 val failure_code : end_ -> string option
 (** [None] for [Shiny]; else ["wild_rng_not_shiny"],
     ["wild_rng_not_shiny_intro"], ["wild_rng_catch_paused"],
-    ["wild_rng_<capture end>"], or ["wild_rng_party_full"]. *)
+    ["wild_rng_<capture end>"], ["wild_rng_party_full"], or
+    {!Pokemon_engine.needs_takeover_code}. *)
+
+val needs_takeover : end_ -> bool
+(** [Shiny_needs_takeover]: the run's failure must not reset the game. *)
 
 val message : result -> string
 (** One line for the run log saying how the action ended. *)

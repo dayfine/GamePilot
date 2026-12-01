@@ -6,7 +6,7 @@ module Bag = Frlg_readers.Bag_screen
 module CS = Pokemon_catch.Catch_state
 module CR = Pokemon_catch.Catch_runner
 
-type bag_layout = { ball_row : int; heal_row : int }
+type bag_layout = { ball_row : int; heal_row : int option }
 
 type config = {
   initial_active_slot : int;
@@ -41,7 +41,7 @@ let default_event_timeout_ms = 30_000
 let default_config : config =
   {
     initial_active_slot = 1;
-    bag = { ball_row = 0; heal_row = 0 };
+    bag = { ball_row = 0; heal_row = None };
     event_timeout_ms = default_event_timeout_ms;
   }
 
@@ -51,7 +51,7 @@ let default_phase1_slots : phase1_slots =
     spore_move = 1;
     swiper_slot = 2;
     false_swipe_move = 1;
-    use_sleeper_as_wall = true;
+    use_sleeper_as_wall = false;
     send_in_order = [ 1; 2; 3; 4; 5 ];
   }
 
@@ -174,16 +174,19 @@ let execute_throw ~log (battle : B.game_steps) cfg tr name =
     tr.pending_event <- Some CR.No_balls;
     Ok ())
 
-let execute_heal ~log (battle : B.game_steps) cfg tr =
+let heal_from_row ~log (battle : B.game_steps) tr row =
   log (Printf.sprintf "FRLG catch: Bag -> heal slot %d" tr.active_slot);
   tr.last_action_was_throw <- false;
-  let item : B.item =
-    { pocket = Bag.Items; row = cfg.bag.heal_row; on_slot = Some 0 }
-  in
+  let item : B.item = { pocket = Bag.Items; row; on_slot = Some 0 } in
   if battle.use_item item then (
     tr.turns <- tr.turns + 1;
     Ok ())
   else Error (Printf.sprintf "could not heal party slot %d" tr.active_slot)
+
+let execute_heal ~log battle cfg tr =
+  match cfg.bag.heal_row with
+  | Some row -> heal_from_row ~log battle tr row
+  | None -> Error "no heal item configured (heal_row): nothing pressed"
 
 let done_ = Result.map (fun () -> CR.Done)
 
@@ -252,6 +255,7 @@ let build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot ~spore_move
     status_tries = None;
     max_turns;
     send_in_order;
+    heal_item = false;
     medicines = [];
     heal_reserve = None;
   }
