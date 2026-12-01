@@ -12,8 +12,9 @@ let walks_and_talks (checkpoint : Sv_engine.Plan.checkpoint) =
   List.exists
     (fun (event : Sv_engine.Plan.event) ->
       match event.kind with
-      | Save | Game (Walk _ | Mash_until_overworld _ | Open_menu) -> true
-      | Talk | Answer _ | Scene | Named_action _ | Game Opening_movie -> false)
+      | Game (Walk _ | Mash_until_overworld _ | Open_menu) -> true
+      | Save | Talk | Answer _ | Scene | Named_action _ | Game Opening_movie ->
+          false)
     checkpoint.events
 
 (* The game's own actions; a {!Walk_and_talk} step's lines start with the

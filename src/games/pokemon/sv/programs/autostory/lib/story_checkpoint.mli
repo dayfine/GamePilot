@@ -19,9 +19,10 @@
     checkpoint. There is no reload yet. *)
 
 val walks_and_talks : Sv_engine.Plan.checkpoint -> bool
-(** Whether any of the checkpoint's events is a [save] or plays a
-    {!Walk_and_talk} step, whose probes (the save's among them) a live run then
-    holds for the whole checkpoint ({!Live_walk_and_talk.holding_probes}). *)
+(** Whether any of the checkpoint's events plays a {!Walk_and_talk} step, whose
+    probes (the save's among them) a live run then holds for the whole
+    checkpoint ({!Live_walk_and_talk.holding_probes}). A [save] alone does not:
+    a checkpoint of a save and other steps keeps no walk probes held. *)
 
 val run :
   ?on_event:(int -> string Engine_run.Event_progress.t -> unit) ->
