@@ -167,9 +167,16 @@ let counts_census = function
   | Dex_targets.Everything | Missing_on_dex | Version_exclusive_uncaught -> true
   | Version_exclusive | Specific_list _ -> false
 
+(* A program with no census option (frlg.gift_rng, frlg.static_rng) has a
+   [target] of its own: the species, not a dex mode. *)
+let dex_target options =
+  match Run_options.find options census_option with
+  | None -> Ok None
+  | Some _ -> Dex_targets.of_options options
+
 let filter ?cache_dir ~plan_dir ~options ~run_series save ids =
   let census = counts ?cache_dir ~options ~run_series save in
-  let* target = Dex_targets.of_options options in
+  let* target = dex_target options in
   let* lines = Dex_needs.load_lines ~plan_dir in
   let wanted = Dex_needs.wanted_of lines in
   match target with
