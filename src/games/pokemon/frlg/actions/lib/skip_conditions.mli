@@ -35,6 +35,10 @@
 
     - [route12_snorlax_gone]: Route 12's bridge is visibly clear. Checked only
       from (14, 69) facing south by {!Checkpoint_game}.
+    - [target_not_fossil] ({!Fossil_revival.skip_condition}): the run's [target]
+      option names no fossil gift ({!Fossil_revival.is_fossil_target}; not a
+      game read, so {!Checkpoint_game} answers it from the run's options). For
+      the [frlg.gift_rng] events that revive a fossil before its RNG.
 
     Any other name holds never, as before: a plan's flag the run sets by
     nothing. A condition that cannot be read holds not, either form, so its

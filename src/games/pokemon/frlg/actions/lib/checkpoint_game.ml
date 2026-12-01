@@ -179,8 +179,17 @@ let faces_route12_snorlax (at : Pokemon_engine.Pose.observed option) =
       true
   | _ -> false
 
+(* [target_not_fossil] from the run's options, logged. *)
+let target_not_fossil t =
+  let fossil = Fossil_revival.is_fossil_target t.config.program_options in
+  t.config.log
+    (Printf.sprintf "[Skip] %s: %s." Fossil_revival.skip_condition
+       (if fossil then "the target is a fossil" else "no fossil target"));
+  not fossil
+
 let flag_holds t flag =
   match Skip_conditions.on_map_arg flag with
+  | None when flag = Fossil_revival.skip_condition -> target_not_fossil t
   | None when flag = Skip_conditions.route12_snorlax_gone ->
       faces_route12_snorlax t.at && t.config.flags flag
   | None -> t.config.flags flag

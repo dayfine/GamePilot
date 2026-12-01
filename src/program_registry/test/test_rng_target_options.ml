@@ -154,4 +154,19 @@ let static_tests =
         (is_error_and_holds (contains_substring "articuno, zapdos")) );
   ]
 
-let () = run_test_tt_main ("static_rng target" >::: decode_tests @ static_tests)
+let is_fossil pairs =
+  Fossil_revival.is_fossil_target (options "frlg.gift_rng" pairs)
+
+let fossil_tests =
+  [
+    ( "target_not_fossil: target=omanyte is a fossil" >:: fun _ ->
+      assert_that (is_fossil [ ("target", "omanyte") ]) (equal_to true) );
+    ( "target_not_fossil: target=hitmonchan is no fossil" >:: fun _ ->
+      assert_that (is_fossil [ ("target", "hitmonchan") ]) (equal_to false) );
+    ( "target_not_fossil: no target given is no fossil (the plan's hitmonchan)"
+    >:: fun _ -> assert_that (is_fossil []) (equal_to false) );
+  ]
+
+let () =
+  run_test_tt_main
+    ("rng target options" >::: decode_tests @ static_tests @ fossil_tests)
