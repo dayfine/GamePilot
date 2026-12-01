@@ -29,6 +29,7 @@ let () =
     | [| _; "menus" |] -> menu_probes
     | [| _; "battle" |] -> battle_probes
     | [| _; "status" |] -> Battle_screen.probes @ Battle_hud.probes
+    | [| _; "route12" |] -> Route12_bridge.probes
     | [| _; "pc" |] -> Pc_screen.probes
     | [| _; "card" |] -> Trainer_card_front.probes
     | [| _; "ace" |] ->
