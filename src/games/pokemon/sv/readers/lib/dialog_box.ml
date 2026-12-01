@@ -47,7 +47,7 @@ let teal_range =
     green_hi = 70.;
     blue_lo = 20.;
     blue_hi = 75.;
-    max_spread = 15.;
+    max_spread = 8.;
   }
 
 let teal (s : Switch.Solid_color.stats) =

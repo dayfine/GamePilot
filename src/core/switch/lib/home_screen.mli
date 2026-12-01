@@ -48,6 +48,10 @@ val probes : picture:Wire.box -> tile_color -> Wire.probe_spec list
 val read : Effects.measurements -> t
 (** [Elsewhere] also when a probe is missing. *)
 
+val lit : Effects.measurements -> bool
+(** [read] is {!Home}: the HOME menu, lit (a dimmed one, the user select and
+    anything else are not). *)
+
 val black : Effects.measurements -> bool
 (** The whole picture is black: dark and flat (its channels' means summing under
     80, their stddevs under 24). A launch's loading screen, and also the capture

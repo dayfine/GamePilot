@@ -43,49 +43,33 @@ let problem c =
         Some (Printf.sprintf "look %d is not 1 to %d" c.look looks)
       else name_problem c.name
 
-let decls : Run_options.declared list =
-  [
-    {
-      key = "language";
-      value = One_of tags;
-      presence = Optional;
-      doc = "the language picked on the new game's list, by tag";
-    };
-    {
-      key = "look";
-      value = Int_range (1, looks);
-      presence = Optional;
-      doc = "the look: 1 to 4 along the picker's top row, 5 to 8 the bottom";
-    };
-    {
-      key = "name";
-      value = Text;
-      presence = Optional;
-      doc = "the player's name, typed on the Switch keyboard";
-    };
-  ]
+module Args = Pokemon_new_game.New_game_args
 
-let over_options options c =
+let decls =
+  Args.decls ~tags ~looks
+    {
+      language_doc = "the language picked on the new game's list, by tag";
+      look_doc =
+        "the look: 1 to 4 along the picker's top row, 5 to 8 the bottom";
+      name_doc = "the player's name, typed on the Switch keyboard";
+    }
+
+let over (given : string Args.t) c =
   {
-    language =
-      Option.value (Run_options.find options "language") ~default:c.language;
-    look = Option.value (Run_options.int options "look") ~default:c.look;
-    name = Option.value (Run_options.find options "name") ~default:c.name;
+    language = Option.value given.language ~default:c.language;
+    look = Option.value given.look ~default:c.look;
+    name = Option.value given.name ~default:c.name;
   }
 
-let arg c = function
-  | "language", `String language -> Ok { c with language }
-  | "look", `Int look -> Ok { c with look }
-  | "name", `String name -> Ok { c with name }
-  | key, _ ->
-      Error
-        (key
-       ^ ": the args are language (a tag), look (a whole number) and name (a \
-          string)")
+let over_options options c =
+  Result.map
+    (fun given -> over given c)
+    (Args.of_run_options ~of_tag:Option.some options)
 
+(* Any tag is read; {!problem} checks it against the list. *)
 let of_args args =
-  List.fold_left
-    (fun acc a -> Result.bind acc (fun c -> arg c a))
-    (Ok default) args
+  Result.map
+    (fun given -> over given default)
+    (Args.of_args ~language:Result.ok args)
 
 let describe c = Printf.sprintf "%s, look %d, \"%s\"" c.language c.look c.name

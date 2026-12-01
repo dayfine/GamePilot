@@ -32,14 +32,18 @@ val problem : t -> string option
     keyboard's first page has no key for. *)
 
 val decls : Run_options.declared list
-(** The options [language], [look] and [name], for the registry entry. *)
+(** The options [language], [look] and [name]
+    ({!Pokemon_new_game.New_game_args.decls}), for the registry entry. *)
 
-val over_options : Run_options.t -> t -> t
-(** The choices with each option given in place of its own. *)
+val over_options : Run_options.t -> t -> (t, string) result
+(** The choices with each option given in place of its own
+    ({!Pokemon_new_game.New_game_args.of_run_options}, any tag read: {!problem}
+    checks it). *)
 
 val of_args : Json_field.obj -> (t, string) result
-(** The [new_game] event's args ([language], [look], [name], each the default
-    when absent); [Error] naming an unknown arg or a wrong type. *)
+(** The [new_game] event's args ({!Pokemon_new_game.New_game_args.of_args}:
+    [language], [look], [name], each the default when absent); [Error] naming an
+    unknown arg or a wrong type. *)
 
 val describe : t -> string
 (** For the log: [en, look 1, "Kosmos"]. *)

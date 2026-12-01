@@ -4,6 +4,8 @@
  (libraries
   gamepilot.sv_autostory
   gamepilot.sv_actions
+  gamepilot.pokemon_new_game
+  gamepilot.engine_expand
   gamepilot.sv_engine
   gamepilot.sv_readers
   gamepilot.live_run

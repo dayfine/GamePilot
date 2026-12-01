@@ -4,6 +4,7 @@
  (libraries
   gamepilot.wire
   gamepilot.switch
+  gamepilot.pokemon_new_game
   gamepilot.engine_run
   gamepilot.plza_walk
   gamepilot.plza_rules
