@@ -1,7 +1,7 @@
 (** Reader: the Rotom Phone's map app (console A, English, 2026-11-30, 1080p),
-    for the fork's open_map_from_overworld
-    (Programs/PokemonSV_MenuNavigation.cpp) with its MapWatcher and
-    MapFixedViewDetector (Inference/Map/PokemonSV_MapDetector.cpp). Three reads:
+    for the fork's map opened from the overworld
+    (Programs/PokemonSV_MenuNavigation.cpp), read as the map and its fixed view
+    are there (Inference/Map/PokemonSV_MapDetector.cpp). Three reads:
     - the map: the orange Y exit button at the top right (cut as
       {!exit_template}, searched in x 1500 to 1700, y 110 to 210 with ink red
       180 up, green 90 to 170, blue 90 at most); grey, so unmatched, while a
@@ -17,7 +17,8 @@
       tutorial and 0.336 at least on any other; the hint 0.009 at most in
       rotating view and 0.196 at least on any other; the footer reads at least
       (228, 222, 187), spread 16 at most, on the tutorial, and is cream nowhere
-      else.
+      else. The hint is cut from the English game's "Rotate Map", so in another
+      language a rotating map reads as fixed.
 
     Where it differs: the fork tells the fixed view by an orange north arrow in
     the minimap's corner, which the rotating view's orange arcs share at that

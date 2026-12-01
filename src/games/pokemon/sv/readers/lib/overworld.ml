@@ -16,6 +16,6 @@ let probes ~picture =
 let min_fraction = 0.05
 
 let shown m =
-  match Effects.probe m ball_id with
-  | Some (Wire.Color_count { fraction; _ }) -> fraction >= min_fraction
-  | _ -> false
+  match Switch.Color_share.read m ball_id with
+  | Some share -> share >= min_fraction
+  | None -> false

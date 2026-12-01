@@ -60,9 +60,9 @@ let min_arrow_fraction = 0.08
 let min_navy_fraction = 0.05
 
 let shows m id least =
-  match Effects.probe m id with
-  | Some (Wire.Color_count { fraction; _ }) -> fraction >= least
-  | _ -> false
+  match Switch.Color_share.read m id with
+  | Some share -> share >= least
+  | None -> false
 
 let state arrow = if arrow then Finished else Printing
 
