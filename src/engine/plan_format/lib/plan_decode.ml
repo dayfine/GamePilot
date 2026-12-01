@@ -201,11 +201,6 @@ struct
         metadata_where
     else Ok plan
 
-  (* The plan's game, for its events' readers, which run before [game] itself
-     is checked ({!plan}): [""] when it is not a string. *)
-  let game_or_empty obj =
-    match F.find "game" obj with Some (`String game) -> game | _ -> ""
-
   let plan ~where obj : (Plan.t, string) result =
     let* () =
       known_fields_only ~where
@@ -220,10 +215,9 @@ struct
     let* retries = retries ~where:(metadata_where ^ "metadata.") metadata in
     let* postconditions = postconditions ~where:metadata_where metadata in
     let* execution = object_field ~where "execution" obj in
-    let* checkpoint =
-      checkpoint ~game:(game_or_empty obj) ~where:inner_where inner
-    in
+    (* The game before the events: their readers check args against it. *)
     let* game = F.string ~where "game" obj in
+    let* checkpoint = checkpoint ~game ~where:inner_where inner in
     check_repeat_ends_where_it_starts ~metadata_where
       {
         Plan.game;
