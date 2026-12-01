@@ -33,7 +33,7 @@ let settings_probes ~language row value =
   @ Yes_no.probes ~picture:native
   @ Dialog_box.probes ~picture:native
 
-let map_tutorial_probes () =
+let map_tutorial_probes ~language =
   let open Sv_readers in
   Main_menu.probes ~picture:native
   @ Yes_no.probes ~picture:native
@@ -43,7 +43,7 @@ let map_tutorial_probes () =
       ~template:(base White_a_button.template)
   @ Map_screen.probes ~picture:native
       ~exit:(base Map_screen.exit_template)
-      ~rotate:(base Map_screen.rotate_template)
+      ~rotate:(base (Map_screen.rotate_template ~language))
 
 let starter_probes () =
   let open Sv_readers in
@@ -72,10 +72,11 @@ let () =
       print (settings_probes ~language:"en" row value)
   | [| _; "settings"; language; row; value |] ->
       print (settings_probes ~language row value)
-  | [| _; "map-tutorial" |] -> print (map_tutorial_probes ())
+  | [| _; "map-tutorial" |] -> print (map_tutorial_probes ~language:"en")
+  | [| _; "map-tutorial"; language |] -> print (map_tutorial_probes ~language)
   | [| _; "starter" |] -> print (starter_probes ())
   | [| _; tag |] -> print (new_game_probes tag)
   | _ ->
       prerr_endline
         "usage: write_probe_spec TAG | settings [LANGUAGE] ROW VALUE | \
-         map-tutorial | starter | radar"
+         map-tutorial [LANGUAGE] | starter | radar"

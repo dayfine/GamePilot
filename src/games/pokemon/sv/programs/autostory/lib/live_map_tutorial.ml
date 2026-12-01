@@ -6,9 +6,9 @@ type templates = { exit : string; rotate : string; white_a : string }
 
 let read = Repo_io.Repo_files.read_bytes
 
-let read_templates () =
+let read_templates ~language =
   let* exit = read Map_screen.exit_template in
-  let* rotate = read Map_screen.rotate_template in
+  let* rotate = read (Map_screen.rotate_template ~language) in
   let* white_a = read White_a_button.template in
   Ok { exit; rotate; white_a }
 

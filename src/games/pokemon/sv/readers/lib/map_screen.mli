@@ -17,8 +17,9 @@
       tutorial and 0.336 at least on any other; the hint 0.009 at most in
       rotating view and 0.196 at least on any other; the footer reads at least
       (228, 222, 187), spread 16 at most, on the tutorial, and is cream nowhere
-      else. The hint is cut from the English game's "Rotate Map", so in another
-      language a rotating map reads as fixed.
+      else. The hint is cut per language: with another language's template a
+      rotating map reads as fixed (Scarlet in Traditional Chinese with the
+      English hint, 2026-11-30).
 
     Where it differs: the fork tells the fixed view by an orange north arrow in
     the minimap's corner, which the rotating view's orange arcs share at that
@@ -35,8 +36,10 @@ type t =
 val exit_template : string
 (** ["src/games/pokemon/sv/assets/map/exit.png"] from the repo root. *)
 
-val rotate_template : string
-(** ["src/games/pokemon/sv/assets/map/rotate-hint.png"]. *)
+val rotate_template : language:string -> string
+(** ["src/games/pokemon/sv/assets/map/<tag>/rotate-hint.png"], in the game's
+    language (its tag, as ["en"]): English's "Rotate Map" and Traditional
+    Chinese's 旋轉地圖, each with the right stick's icon before it. *)
 
 val probes :
   picture:Wire.box ->

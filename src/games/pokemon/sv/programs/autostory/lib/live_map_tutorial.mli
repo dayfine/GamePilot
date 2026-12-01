@@ -4,8 +4,9 @@
 type templates
 (** The template PNGs: the map's exit and rotate hint, the white A button. *)
 
-val read_templates : unit -> (templates, string) result
-(** Read them from the repo. *)
+val read_templates : language:string -> (templates, string) result
+(** Read them from the repo, the map's rotate hint in the game's language (its
+    tag, {!Sv_readers.Map_screen.rotate_template}). *)
 
 val run :
   picture:Wire.box ->

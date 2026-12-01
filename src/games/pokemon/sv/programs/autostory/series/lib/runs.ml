@@ -176,8 +176,12 @@ let read_inputs ~options (plans : Sv_engine.Plan.t list) =
   let* settings =
     Live_settings.read_templates ~language:(game_language options)
   in
-  let* map_tutorial = Live_map_tutorial.read_templates () in
-  let* overworld = Sv_autostory.Live_overworld.read_templates () in
+  let* map_tutorial =
+    Live_map_tutorial.read_templates ~language:(game_language options)
+  in
+  let* overworld =
+    Sv_autostory.Live_overworld.read_templates ~language:(game_language options)
+  in
   Ok
     {
       l_stick_png;

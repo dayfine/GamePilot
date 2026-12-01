@@ -1,7 +1,10 @@
 type t = Not_shown | Tutorial | Rotating | Fixed
 
 let exit_template = "src/games/pokemon/sv/assets/map/exit.png"
-let rotate_template = "src/games/pokemon/sv/assets/map/rotate-hint.png"
+
+let rotate_template ~language =
+  "src/games/pokemon/sv/assets/map/" ^ language ^ "/rotate-hint.png"
+
 let exit_area : Switch.Native_box.t = { x = 1500; y = 110; w = 200; h = 100 }
 let rotate_area : Switch.Native_box.t = { x = 1150; y = 880; w = 350; h = 80 }
 let footer : Switch.Native_box.t = { x = 1190; y = 885; w = 290; h = 50 }
