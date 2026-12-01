@@ -15,9 +15,9 @@ let outside_margin = 0.0
 let channels = 3.0
 
 type edge = {
-  line : Native_box.t;
-  inside : Native_box.t;
-  outside : Native_box.t;
+  line : Switch.Native_box.t;
+  inside : Switch.Native_box.t;
+  outside : Switch.Native_box.t;
 }
 
 let span = slot_frame_size - (2 * frame_corner)
@@ -26,10 +26,13 @@ let left = last_slot_x
 let right = last_slot_x + slot_frame_size - frame_line
 let top = slot_frame_y
 let bottom = slot_frame_y + slot_frame_size - frame_line
-let across ~x ~y : Native_box.t = { x; y; w = span; h = frame_line }
-let strip_across ~x ~y : Native_box.t = { x; y; w = span; h = frame_strip }
-let down ~x ~y : Native_box.t = { x; y; w = frame_line; h = span }
-let strip_down ~x ~y : Native_box.t = { x; y; w = frame_strip; h = span }
+let across ~x ~y : Switch.Native_box.t = { x; y; w = span; h = frame_line }
+
+let strip_across ~x ~y : Switch.Native_box.t =
+  { x; y; w = span; h = frame_strip }
+
+let down ~x ~y : Switch.Native_box.t = { x; y; w = frame_line; h = span }
+let strip_down ~x ~y : Switch.Native_box.t = { x; y; w = frame_strip; h = span }
 let mid_x = left + frame_corner
 let mid_y = top + frame_corner
 

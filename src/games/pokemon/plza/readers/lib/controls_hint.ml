@@ -1,9 +1,9 @@
 (* The card, its "?" and the strips around it, 1080p pixels at the card's
    lowest-row height. *)
-let card : Native_box.t = { x = 947; y = 872; w = 24; h = 28 }
-let glyph : Native_box.t = { x = 955; y = 879; w = 8; h = 7 }
+let card : Switch.Native_box.t = { x = 947; y = 872; w = 24; h = 28 }
+let glyph : Switch.Native_box.t = { x = 955; y = 879; w = 8; h = 7 }
 
-let around : (string * Native_box.t) list =
+let around : (string * Switch.Native_box.t) list =
   [
     ("left", { x = 928; y = 872; w = 14; h = 28 });
     ("right", { x = 980; y = 872; w = 14; h = 28 });
@@ -23,7 +23,7 @@ let glyph_max = 0.90
 let around_max = 0.10
 
 (* The box over every height it is looked at. *)
-let slide (b : Native_box.t) : Native_box.t =
+let slide (b : Switch.Native_box.t) : Switch.Native_box.t =
   { b with y = b.y + highest; h = b.h + lowest - highest }
 
 let boxes = ("card", card) :: ("glyph", glyph) :: around
@@ -35,7 +35,7 @@ let probes ~picture =
     boxes
 
 (* The box's share at [dy]; [None] when its probe is missing. *)
-let share m name (b : Native_box.t) dy =
+let share m name (b : Switch.Native_box.t) dy =
   Option.bind
     (Pixel_shares.lines m (id name))
     (fun (t : Wire.Line_shares.t) ->

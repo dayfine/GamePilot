@@ -1,0 +1,5 @@
+{"image":"bearing-270-two-green.jpg","probes":{"sv.radar_north":{"blobs":[{"fill":0.716912,"filter":0,"h":16.0,"score":26.877,"w":17.0,"x":1586.0,"y":892.0},{"fill":0.126116,"filter":0,"h":28.0,"score":94.928,"w":32.0,"x":1809.0,"y":994.0}],"kind":"core.find@1"}}}
+{"image":"bearing-316.jpg","probes":{"sv.radar_north":{"blobs":[{"fill":0.683594,"filter":0,"h":16.0,"score":15.49,"w":16.0,"x":1631.0,"y":787.0}],"kind":"core.find@1"}}}
+{"image":"bearing-357.jpg","probes":{"sv.radar_north":{"blobs":[{"fill":0.683594,"filter":0,"h":16.0,"score":21.273,"w":16.0,"x":1725.0,"y":746.0}],"kind":"core.find@1"}}}
+{"image":"bearing-62-green-house.jpg","probes":{"sv.radar_north":{"blobs":[{"fill":0.485892,"filter":0,"h":74.0,"score":112.889,"w":91.0,"x":1565.0,"y":762.0},{"fill":0.411914,"filter":0,"h":142.0,"score":110.893,"w":61.0,"x":1850.0,"y":802.0},{"fill":0.640138,"filter":0,"h":17.0,"score":28.445,"w":17.0,"x":1861.0,"y":823.0}],"kind":"core.find@1"}}}
+{"image":"no-radar.jpg","probes":{"sv.radar_north":{"blobs":[],"kind":"core.find@1"}}}
