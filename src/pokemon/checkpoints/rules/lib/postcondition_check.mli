@@ -78,7 +78,7 @@ type result = Engine_postcondition.Postcondition.result = {
   what : string;
   verdict : verdict;
   detail : string;
-  of_change : bool;
+  change : Engine_postcondition.Postcondition.change option;
 }
 (** One result per postcondition ({!Engine_postcondition.Postcondition.result}).
 *)

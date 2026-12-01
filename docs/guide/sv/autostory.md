@@ -8,11 +8,11 @@ Runs on: the Switch.
 
 ## Before you start
 
-00.00-new-game starts on the Switch HOME with no Violet save, Violet among HOME's first eight tiles. Violet has no save until after the opening, so closing the game is enough to start over. It closes the running game, finds Violet's tile by its HOME title, and starts it. On the language list it picks the language, picks the look, types the name on the Switch keyboard and confirms Ready!. It ends as the opening movie starts, which is where 000-opening-movie begins.
+00.00-new-game starts on the Switch HOME with no Violet save, Violet among HOME's first eight tiles. Violet has no save until after the opening, so closing the game is enough to start over. It closes the running game, finds Violet's tile by its HOME title, and starts it. On the language list it picks the language, picks the look, types the name on the Switch keyboard and confirms Ready!. It ends as the opening movie starts, which is where 00.01-opening-movie begins.
 
 Violet's tile is found by HOME's title in Traditional Chinese (紫), as console A shows it. A console with HOME in another language needs its own title template. The name is typed on the keyboard's Latin page, so the languages are English, Spanish, French, German and Italian. Japanese, Korean and Chinese are refused before any press.
 
-To run 000-opening-movie alone, start during the opening movie, or while the seated player’s left-stick prompt is visible. The program assumes you prepared that start. It can recognize Switch system screens, but cannot distinguish another in-game scene before it starts pressing A.
+To run 00.01-opening-movie alone, start during the opening movie, or while the seated player’s left-stick prompt is visible. The program assumes you prepared that start. It can recognize Switch system screens, but cannot distinguish another in-game scene before it starts pressing A.
 
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
@@ -31,7 +31,7 @@ A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 000-opening-movie --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 00.01-opening-movie --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -49,7 +49,7 @@ To check a recorded attempt offline, run the following from the repository root,
 ```sh
 (cd src && opam exec -- dune build bin/gamepilot.exe)
 src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
-  src/games/pokemon/sv/programs/autostory/plans/000-opening-movie.plan.json
+  src/games/pokemon/sv/programs/autostory/plans/00.01-opening-movie.plan.json
 ```
 
 ## What happens
@@ -58,9 +58,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | Checkpoint | What its plan does |
 |---|---|
 | 00.00-new-game | A new game from HOME to the opening movie |
-| 000-opening-movie | Stand up and walk left in the bedroom |
+| 00.01-opening-movie | Stand up and walk left in the bedroom |
 
-<!-- plans: 2c4f42dba634 -->
+<!-- plans: 2cd361843d17 -->
 <!-- /generated -->
 
 ## When it stops

@@ -3,15 +3,24 @@
   "game": "frlg",
   "checkpoint": {
     "id": "05-moon-stone-wigglytuff",
-    "title": "From outside Celadon's Center: one boxed shiny Jigglypuff evolved into Wigglytuff with a Moon Stone at Celadon's PC, and stored again",
-    "start": {"map": "CeladonCity", "tiles": [[48, 12]], "facing": "south"},
+    "title": "From anywhere outdoors: one boxed shiny Jigglypuff evolved into Wigglytuff with a Moon Stone at Celadon's PC, and stored again",
+    "start": {"anywhere": "outdoors"},
     "events": [
+      {
+        "id": "fly_celadon",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {"town": "CeladonCity"},
+        "skip_if": ["on_map:CeladonCity"],
+        "declared_after": {"place": "celadon_center_outside"},
+        "why": "Fly to Celadon City: the run may start wherever another program left the player (#561); skipped when the run knows it is in Celadon."
+      },
       {
         "id": "to_pc",
         "kind": "route",
         "action": "run",
         "args": {"target": {"place": "celadon_center_pc"}},
-        "skip_if": ["pokedex_seen:wigglytuff"],
+        "skip_if": ["pokedex_caught:wigglytuff"],
         "why": "Below the Center's PC, whose box holds the shinies."
       },
       {
@@ -19,7 +28,7 @@
         "kind": "game_action",
         "action": "pc_withdraw",
         "args": {"species": "jigglypuff"},
-        "skip_if": ["pokedex_seen:wigglytuff"],
+        "skip_if": ["pokedex_caught:wigglytuff"],
         "why": "One of the two shiny Jigglypuff from 24-switch-jigglypuff (frlg.dex_collection), into the party's free slot; the other stays one for the dex."
       },
       {
@@ -27,7 +36,7 @@
         "kind": "game_action",
         "action": "use_evolution_stone",
         "args": {"item": "moon-stone", "species": "jigglypuff", "expect_species": "wigglytuff"},
-        "skip_if": ["pokedex_seen:wigglytuff"],
+        "skip_if": ["pokedex_caught:wigglytuff"],
         "why": "Wigglytuff is not wild in FireRed: a Moon Stone (the bag holds three)."
       },
       {
@@ -35,7 +44,7 @@
         "kind": "game_action",
         "action": "pc_deposit",
         "args": {"species": ["wigglytuff"]},
-        "skip_if": ["pokedex_seen:wigglytuff"],
+        "skip_if": ["pokedex_caught:wigglytuff"],
         "why": "Back to the box, the party as it came."
       },
       {

@@ -69,20 +69,11 @@ let out =
 
 let case name input expectation : Table_test.case = { name; input; expectation }
 
-(* The walk of one box: RIGHT along even rows, LEFT along odd ones, DOWN at a
-   row's end; backward (the box before) it is undone from the last slot. *)
-let walk =
-  List.concat
-    (List.init 5 (fun row ->
-         List.init 5 (fun _ -> if row mod 2 = 0 then "RIGHT" else "LEFT")
-         @ if row < 4 then [ "DOWN" ] else []))
-
-let undo = function "RIGHT" -> "LEFT" | "LEFT" -> "RIGHT" | _ -> "UP"
-let walk_back = List.rev_map undo walk
-
-(* Every look of a three-box search that finds nothing: each box's slots,
-   and the look between the two R. *)
-let three_boxes l = List.init ((3 * P.box_slots) + 1) (fun _ -> l)
+(* Every look of a search of all 14 boxes that finds nothing: each box's
+   slots, and the looks on the box title between them: 4 to the box before,
+   5 to the one after, 4 to each of the other 11
+   (Test_pc_withdraw_box_change). *)
+let all_boxes l = List.init ((14 * P.box_slots) + 4 + 5 + (11 * 4)) (fun _ -> l)
 
 let failure r =
   String.sub r
@@ -92,7 +83,7 @@ let failure r =
 let not_found what =
   "no " ^ what
   ^ " holding nothing in the box the PC opened on, the box before it, the box \
-     after it"
+     after it, the other 11"
 
 let cases =
   [
@@ -115,28 +106,6 @@ let cases =
          @ take "pidgey" @ out))
       "A wait A wait A wait wait wait RIGHT A A wait wait B B wait B B wait \
        done | pidgey";
-    case
-      "three empty boxes: L to the box before, walked back; R twice to the box \
-       after; fail naming all three"
-      (presses (to_box @ three_boxes empty_slot))
-      ("A wait A wait A wait wait "
-      ^ String.concat " " ((walk @ [ "L" ]) @ walk_back @ [ "R"; "R" ] @ walk)
-      ^ " fail: " ^ not_found "Pokemon");
-    case "in the box before: found walking back from the last slot"
-      (presses_for "jigglypuff"
-         (to_box
-         @ List.init P.box_slots (fun _ -> empty_slot)
-         @ [ empty_slot ] @ take "jigglypuff" @ out))
-      ("A wait A wait A wait wait " ^ String.concat " " walk
-     ^ " L LEFT A A wait wait B B wait B B wait done | jigglypuff");
-    case "in the box after: found on its first slot"
-      (presses_for "jigglypuff"
-         (to_box
-         @ List.init ((2 * P.box_slots) + 1) (fun _ -> holding "jigglypuff")
-         @ take "jigglypuff" @ out))
-      ("A wait A wait A wait wait "
-      ^ String.concat " " ((walk @ [ "L" ]) @ walk_back @ [ "R"; "R" ])
-      ^ " A A wait wait B B wait B B wait done | jigglypuff");
     case "the party is full: the message fails it"
       (presses
          (to_box
@@ -191,10 +160,10 @@ let cases =
          (to_box @ [ occupied "eevee"; occupied "psyduck" ] @ take "ekans" @ out))
       "A wait A wait A wait wait RIGHT RIGHT A A wait wait B B wait B B wait \
        done | ekans";
-    case "a species asked for and in none of the three boxes: fail"
+    case "a species asked for and in none of the 14 boxes: fail"
       (fun () ->
         let r =
-          presses_for "ekans" (to_box @ three_boxes (occupied "eevee")) ()
+          presses_for "ekans" (to_box @ all_boxes (occupied "eevee")) ()
         in
         failure r)
       (not_found "ekans");
@@ -216,7 +185,7 @@ let cases =
       (fun () ->
         let r =
           presses_all [ "ekans"; "eevee" ]
-            (to_box @ take "ekans" @ three_boxes (occupied "psyduck"))
+            (to_box @ take "ekans" @ all_boxes (occupied "psyduck"))
             ()
         in
         failure r)

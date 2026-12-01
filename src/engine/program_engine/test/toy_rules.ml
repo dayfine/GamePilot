@@ -37,3 +37,9 @@ let end_place (p : Postconditions.t) =
         promises = { Toy_promises.gold = None; flags = []; sign = Some sign };
       })
     p.promises.sign
+
+(* No action here is known not to make a promise of a change: each is
+   checked unless every event was skipped. *)
+let can_change (_ : Action.t Engine_rules.Event_action.t)
+    (_ : Engine_postcondition.Postcondition.result) =
+  true

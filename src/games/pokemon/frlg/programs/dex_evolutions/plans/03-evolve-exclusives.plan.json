@@ -3,9 +3,18 @@
   "game": "frlg",
   "checkpoint": {
     "id": "03-evolve-exclusives",
-    "title": "From outside Celadon's Center: the boxed shiny Ekans, Oddish and Growlithe evolved one at a time at Celadon's PC into Arbok, Gloom, Vileplume and Arcanine, and stored again",
-    "start": {"map": "CeladonCity", "tiles": [[48, 12]], "facing": "south"},
+    "title": "From anywhere outdoors: the boxed shiny Ekans, Oddish and Growlithe evolved one at a time at Celadon's PC into Arbok, Gloom, Vileplume and Arcanine, and stored again",
+    "start": {"anywhere": "outdoors"},
     "events": [
+      {
+        "id": "fly_celadon",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {"town": "CeladonCity"},
+        "skip_if": ["on_map:CeladonCity"],
+        "declared_after": {"place": "celadon_center_outside"},
+        "why": "Fly to Celadon City: the run may start wherever another program left the player (#561); skipped when the run knows it is in Celadon."
+      },
       {
         "id": "to_pc",
         "kind": "route",
@@ -18,6 +27,7 @@
         "kind": "game_action",
         "action": "pc_withdraw",
         "args": {"species": "ekans"},
+        "skip_if": ["pokedex_caught:arbok"],
         "why": "A shiny Ekans, into the party's free slot."
       },
       {
@@ -25,6 +35,7 @@
         "kind": "game_action",
         "action": "candy_level",
         "args": {"species": "ekans", "target_level": 22, "evolve": true, "expect_species": "arbok"},
+        "skip_if": ["pokedex_caught:arbok"],
         "why": "Ekans evolves at Lv 22. Glare (Lv 20) is declined when Ekans knows four moves."
       },
       {
@@ -32,6 +43,7 @@
         "kind": "game_action",
         "action": "pc_deposit",
         "args": {"species": ["arbok"]},
+        "skip_if": ["pokedex_caught:arbok"],
         "why": "Back to the box, the slot free for the next one."
       },
       {
@@ -39,6 +51,7 @@
         "kind": "game_action",
         "action": "pc_withdraw",
         "args": {"species": "oddish"},
+        "skip_if": ["pokedex_caught:vileplume"],
         "why": "A shiny Oddish, into the free slot: slot 6 in a party of five."
       },
       {
@@ -46,6 +59,7 @@
         "kind": "game_action",
         "action": "candy_level",
         "args": {"target_slot": 6, "target_level": 23, "evolve": true, "expect_species": "gloom"},
+        "skip_if": ["pokedex_caught:vileplume"],
         "why": "Oddish evolves at Lv 21, so a Lv 22 one evolves on its next level. Acid (Lv 23) is declined. By slot, the one a withdraw fills: a catch party keeps a Sweet Scent Oddish of its own, and a species finds the first."
       },
       {
@@ -53,6 +67,7 @@
         "kind": "game_action",
         "action": "use_evolution_stone",
         "args": {"item": "leaf-stone", "species": "gloom", "expect_species": "vileplume"},
+        "skip_if": ["pokedex_caught:vileplume"],
         "why": "The Leaf Stone from 01-evolution-stones."
       },
       {
@@ -60,6 +75,7 @@
         "kind": "game_action",
         "action": "pc_deposit",
         "args": {"species": ["vileplume"]},
+        "skip_if": ["pokedex_caught:vileplume"],
         "why": "Back to the box."
       },
       {
@@ -67,6 +83,7 @@
         "kind": "game_action",
         "action": "pc_withdraw",
         "args": {"species": "oddish"},
+        "skip_if": ["pokedex_caught:vileplume"],
         "why": "A second shiny Oddish, into the free slot; any further one stays an Oddish."
       },
       {
@@ -74,6 +91,7 @@
         "kind": "game_action",
         "action": "candy_level",
         "args": {"target_slot": 6, "target_level": 23, "evolve": true, "expect_species": "gloom"},
+        "skip_if": ["pokedex_caught:vileplume"],
         "why": "A Gloom kept as one for the dex. By slot, as the first."
       },
       {
@@ -81,6 +99,7 @@
         "kind": "game_action",
         "action": "pc_deposit",
         "args": {"species": ["gloom"]},
+        "skip_if": ["pokedex_caught:vileplume"],
         "why": "Back to the box."
       },
       {
@@ -88,6 +107,7 @@
         "kind": "game_action",
         "action": "pc_withdraw",
         "args": {"species": "growlithe"},
+        "skip_if": ["pokedex_caught:arcanine"],
         "why": "A shiny Growlithe, into the free slot; any further one stays a Growlithe."
       },
       {
@@ -95,6 +115,7 @@
         "kind": "game_action",
         "action": "use_evolution_stone",
         "args": {"item": "fire-stone", "species": "growlithe", "expect_species": "arcanine"},
+        "skip_if": ["pokedex_caught:arcanine"],
         "why": "The Fire Stone from 01-evolution-stones."
       },
       {
@@ -102,6 +123,7 @@
         "kind": "game_action",
         "action": "pc_deposit",
         "args": {"species": ["arcanine"]},
+        "skip_if": ["pokedex_caught:arcanine"],
         "why": "Back to the box, the party as it came."
       },
       {

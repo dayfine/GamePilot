@@ -3,9 +3,18 @@
   "game": "frlg",
   "checkpoint": {
     "id": "01-evolution-stones",
-    "title": "From outside the Celadon Dept. Store's west door: a Fire, a Leaf and a Water Stone at the Celadon Dept. Store 4F, outside Celadon's Center",
-    "start": {"map": "CeladonCity", "tiles": [[11, 15]], "facing": "south"},
+    "title": "From anywhere outdoors: a Fire, a Leaf and a Water Stone at the Celadon Dept. Store 4F, outside Celadon's Center",
+    "start": {"anywhere": "outdoors"},
     "events": [
+      {
+        "id": "fly_celadon",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {"town": "CeladonCity"},
+        "skip_if": ["on_map:CeladonCity"],
+        "declared_after": {"place": "celadon_center_outside"},
+        "why": "Fly to Celadon City: the run may start wherever another program left the player (#561); skipped when the run knows it is in Celadon."
+      },
       {
         "id": "to_4f_clerk",
         "kind": "route",

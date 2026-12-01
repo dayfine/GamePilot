@@ -224,3 +224,87 @@
   gamepilot.pokemon_engine
   gamepilot.run_options
   gamepilot.frlg_actions))
+
+(test
+ (name test_fly_landing)
+ (modules test_fly_landing)
+ (deps
+  mgba.probes.jsonl
+  menus.mgba.probes.jsonl
+  switch.probes.jsonl
+  menus.switch.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions
+  frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_battle_catch_end)
+ (modules test_battle_catch_end)
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries ounit2 matchers gamepilot.pokemon_catch gamepilot.frlg_actions))
+
+(test
+ (name test_pc_withdraw_holding)
+ (modules test_pc_withdraw_holding)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.json_field
+  gamepilot.pokemon_engine
+  gamepilot.frlg_readers
+  gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_deriving.show)))
+
+(test
+ (name test_skip_pokedex_caught)
+ (modules test_skip_pokedex_caught)
+ (libraries ounit2 matchers gamepilot.frlg_actions))
+
+(test
+ (name test_pc_withdraw_box_change)
+ (modules test_pc_withdraw_box_change)
+ (libraries ounit2 matchers gamepilot.frlg_readers gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_deriving.show)))
+
+(test
+ (name test_bag_item_names)
+ (modules test_bag_item_names)
+ (libraries ounit2 matchers gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_deriving.show)))
+
+(test
+ (name test_coins_option)
+ (modules test_coins_option)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.json_field
+  gamepilot.run_options
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_deriving.show)))
+
+(test
+ (name test_box_census_steps)
+ (modules test_box_census_steps)
+ (libraries ounit2 matchers gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_deriving.show)))
+
+(test
+ (name test_census_ledger)
+ (modules test_census_ledger)
+ (libraries ounit2 matchers gamepilot.frlg_actions))

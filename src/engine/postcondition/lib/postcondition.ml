@@ -1,10 +1,11 @@
 type verdict = Passed | Failed | Not_checked
+type change = Count_change | Money_change
 
 type result = {
   what : string;
   verdict : verdict;
   detail : string;
-  of_change : bool;
+  change : change option;
 }
 
 let verdict_name = function
@@ -13,19 +14,19 @@ let verdict_name = function
   | Not_checked -> "not checked"
 
 let judge what ~expected ~read holds =
-  if holds then { what; verdict = Passed; detail = read; of_change = false }
+  if holds then { what; verdict = Passed; detail = read; change = None }
   else
     {
       what;
       verdict = Failed;
       detail = Printf.sprintf "expected %s, read %s" expected read;
-      of_change = false;
+      change = None;
     }
 
 let not_checked what ~why =
-  { what; verdict = Not_checked; detail = why; of_change = false }
+  { what; verdict = Not_checked; detail = why; change = None }
 
-let of_change r = { r with of_change = true }
+let of_change change r = { r with change = Some change }
 let not_read what = not_checked what ~why:"the game can't read it"
 
 let count_exactly what n ~read =
@@ -46,7 +47,7 @@ let gained_from what n ~start ~read =
     (read - start = n)
 
 let count_gained what n ~start ~read =
-  of_change
+  of_change Count_change
     (match start with
     | None -> not_checked what ~why:"the count at the start was not read"
     | Some start -> gained_from what n ~start ~read)
@@ -62,7 +63,7 @@ let money_range ~min ~max ~read =
     (min <= read && read <= max)
 
 let money_spent amount ~start ~read =
-  of_change
+  of_change Money_change
   @@
   match start with
   | None -> not_checked "money" ~why:"the money at the start was not read"
@@ -77,16 +78,14 @@ let money_spent amount ~start ~read =
 
 let unmet = List.filter (fun r -> r.verdict <> Passed)
 
-let nothing_ran r =
-  if r.of_change then
+let nothing_made r =
+  if r.change <> None then
     {
       r with
       verdict = Passed;
-      detail = "no event ran (every one skipped): nothing to change";
+      detail = "no event that could make it ran (each skipped)";
     }
   else r
-
-let after_every_event_skipped = List.map nothing_ran
 
 let result_to_string r =
   Printf.sprintf "%s: %s: %s" r.what (verdict_name r.verdict) r.detail

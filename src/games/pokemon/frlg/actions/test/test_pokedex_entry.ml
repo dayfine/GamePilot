@@ -144,33 +144,42 @@ let () =
           ("surge_winnable", "ok");
         ]
     @ List.map
-        (fun (name, seen, entry, expectation) ->
+        (fun (name, want, entry, expectation) ->
           {
             Table_test.name = "answer " ^ name;
             input =
               (fun () ->
-                let what, holds = Skip_conditions.answer ~seen entry in
+                let what, holds = Skip_conditions.answer ~want entry in
                 Printf.sprintf "%s, %b" what holds);
             expectation;
           })
         [
-          ("pokedex_seen, seen", true, Ok Pokedex_entry.Seen, "seen, true");
-          ("pokedex_seen, caught", true, Ok Pokedex_entry.Caught, "caught, true");
+          ( "pokedex_seen, seen",
+            Skip_conditions.Seen,
+            Ok Pokedex_entry.Seen,
+            "seen, true" );
+          ( "pokedex_seen, caught",
+            Skip_conditions.Seen,
+            Ok Pokedex_entry.Caught,
+            "caught, true" );
           ( "pokedex_seen, not seen",
-            true,
+            Skip_conditions.Seen,
             Ok Pokedex_entry.Not_seen,
             "not seen, false" );
-          ("pokedex_not_seen, seen", false, Ok Pokedex_entry.Seen, "seen, false");
+          ( "pokedex_not_seen, seen",
+            Skip_conditions.Not_seen,
+            Ok Pokedex_entry.Seen,
+            "seen, false" );
           ( "pokedex_not_seen, caught",
-            false,
+            Skip_conditions.Not_seen,
             Ok Pokedex_entry.Caught,
             "caught, false" );
           ( "pokedex_not_seen, not seen",
-            false,
+            Skip_conditions.Not_seen,
             Ok Pokedex_entry.Not_seen,
             "not seen, true" );
           ( "pokedex_not_seen, not read: the event runs",
-            false,
+            Skip_conditions.Not_seen,
             Error (Pokemon_engine.Failure.cause "pokedex_unread" "no list"),
             "not read (pokedex_unread: no list), so not skipped, false" );
         ]
