@@ -33,10 +33,13 @@ let probes ~picture ~template =
 (* The radar's centre, game pixels of the 1080p frame. *)
 type point = { px : float; py : float }
 
+(* The fork's fallback centre, fractions of the frame. *)
+let centre_fraction = { px = 0.9061; py = 0.8328 }
+
 let centre =
   let frame_w = float_of_int Switch.Native_box.frame_width
   and frame_h = float_of_int Switch.Native_box.frame_height in
-  { px = 0.9061 *. frame_w; py = 0.8328 *. frame_h }
+  { px = centre_fraction.px *. frame_w; py = centre_fraction.py *. frame_h }
 
 type ring = { inner : float; outer : float }
 
