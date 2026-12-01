@@ -1,10 +1,9 @@
 (** SV AutoStory's checkpoints that walk to someone and talk, as the fork plays
-    them: save; for each leg, the camera turned to a bearing ({!Camera_turn}) or
-    a new map marker set ({!Phone_map.set_marker}), then the stick up for a
-    time, released 400 ms after a turn and 160 ms after a marker; forward until
-    a dialog box (20 s at most, {!Story_walk.until_dialog}); A mashed until the
-    overworld (360 s at most); the main menu opened, where the fork ends each
-    checkpoint (PokemonSV_AutoStoryTools.cpp). *)
+    them: save; for each leg, the camera turned to a bearing ({!Camera_turn})
+    and the stick up for a time, 400 ms released; forward until a dialog box (20
+    s at most, {!Story_walk.until_dialog}); A mashed until the overworld (360 s
+    at most); the main menu opened, where the fork ends each checkpoint
+    (PokemonSV_AutoStoryTools.cpp). *)
 
 type screen = {
   menu_open : bool;
@@ -13,7 +12,7 @@ type screen = {
   yes_no : Sv_readers.Yes_no.t;  (** {!Sv_readers.Yes_no.read}. *)
   dialog : Sv_readers.Dialog_box.t;  (** {!Sv_readers.Dialog_box.read}. *)
   overworld : bool;  (** {!Sv_readers.Overworld.shown}. *)
-  map : Sv_readers.Map_screen.t;  (** {!Sv_readers.Map_screen.read}. *)
+  map : bool;  (** {!Sv_readers.Map_screen.read} other than [Not_shown]. *)
   bearing : float option;  (** {!Sv_readers.Radar_north.read}. *)
 }
 (** What the checkpoint reads on screen. *)
@@ -29,13 +28,11 @@ type game_steps = {
 }
 (** What the checkpoint reads and does in the game. *)
 
-(** One leg of a walk: the player turned, then the stick up for [walk_ms] (0 for
-    none). *)
-type leg =
-  | Turn of { bearing : float; walk_ms : int }
-      (** The camera turned to [bearing], radians from north. *)
-  | Marker of { marker : Phone_map.marker; walk_ms : int }
-      (** A new map marker set, which turns the player toward it. *)
+type leg = {
+  bearing : float;  (** The camera's bearing, radians from north. *)
+  walk_ms : int;  (** The stick up for this long after; 0 for none. *)
+}
+(** One leg of a walk: the camera turned, then the stick up. *)
 
 type route = {
   name : string;  (** Log and failure lines start ["SV <name>: "]. *)

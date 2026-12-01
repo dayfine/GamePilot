@@ -5,7 +5,7 @@ type screen = {
   yes_no : Sv_readers.Yes_no.t;
   dialog : Sv_readers.Dialog_box.t;
   overworld : bool;
-  map : Sv_readers.Map_screen.t;
+  map : bool;
   bearing : float option;
 }
 
@@ -15,7 +15,7 @@ let nothing =
     yes_no = Not_shown;
     dialog = No_dialog;
     overworld = false;
-    map = Not_shown;
+    map = false;
     bearing = None;
   }
 
@@ -28,9 +28,7 @@ type game_steps = {
 
 let ( let* ) = Result.bind
 
-type leg =
-  | Turn of { bearing : float; walk_ms : int }
-  | Marker of { marker : Phone_map.marker; walk_ms : int }
+type leg = { bearing : float; walk_ms : int }
 
 type route = {
   name : string;
@@ -64,11 +62,7 @@ let menu_steps steps route : Overworld_menu.game_steps =
     read_screen =
       (fun () ->
         let s = steps.read_screen () in
-        {
-          overworld = s.overworld;
-          menu_open = s.menu_open;
-          map = s.map <> Not_shown;
-        });
+        { overworld = s.overworld; menu_open = s.menu_open; map = s.map });
     submit = steps.submit;
     now = steps.now;
     failed = failed route;
@@ -86,25 +80,6 @@ let walk_steps steps route : Story_walk.game_steps =
     failed = failed route;
   }
 
-(* The white A button is not read on these walks. *)
-let phone_screen (s : screen) : Phone_map.screen =
-  {
-    overworld = s.overworld;
-    dialog = s.dialog;
-    yes_no = s.yes_no;
-    white_a = false;
-    map = s.map;
-  }
-
-let phone_steps steps route : Phone_map.game_steps =
-  {
-    read_screen = (fun () -> phone_screen (steps.read_screen ()));
-    submit = steps.submit;
-    now = steps.now;
-    failed = failed route;
-    log = log steps route;
-  }
-
 let turn_steps steps route : Camera_turn.game_steps =
   {
     read_bearing = (fun () -> (steps.read_screen ()).bearing);
@@ -119,9 +94,9 @@ let nemona_battle =
     name = "Nemona battle";
     legs =
       [
-        Turn { bearing = 3.72; walk_ms = 3200 };
-        Turn { bearing = 4.55; walk_ms = 4800 };
-        Turn { bearing = 5.27; walk_ms = 0 };
+        { bearing = 3.72; walk_ms = 3200 };
+        { bearing = 4.55; walk_ms = 4800 };
+        { bearing = 5.27; walk_ms = 0 };
       ];
     mode = Directional_spam_a;
     talk = "starting the battle.";
@@ -133,10 +108,7 @@ let mom_sandwich =
   {
     name = "Mom's sandwich";
     legs =
-      [
-        Turn { bearing = 2.05; walk_ms = 7000 };
-        Turn { bearing = 1.13; walk_ms = 0 };
-      ];
+      [ { bearing = 2.05; walk_ms = 7000 }; { bearing = 1.13; walk_ms = 0 } ];
     mode = Directional;
     talk = "get Mom's sandwich.";
     talked = "back in the overworld.";
@@ -148,11 +120,11 @@ let catch_tutorial =
     name = "catch tutorial";
     legs =
       [
-        Turn { bearing = 1.6; walk_ms = 2500 };
-        Turn { bearing = 0.84; walk_ms = 3900 };
-        Turn { bearing = 0.40; walk_ms = 12000 };
-        Turn { bearing = 1.35; walk_ms = 3500 };
-        Turn { bearing = 0.23; walk_ms = 0 };
+        { bearing = 1.6; walk_ms = 2500 };
+        { bearing = 0.84; walk_ms = 3900 };
+        { bearing = 0.40; walk_ms = 12000 };
+        { bearing = 1.35; walk_ms = 3500 };
+        { bearing = 0.23; walk_ms = 0 };
       ];
     mode = Directional;
     talk = "the catch tutorial: Nemona and the Lechonk.";
@@ -160,21 +132,9 @@ let catch_tutorial =
     b_after_a = true;
   }
 
-(* The stick's release after a leg's walk: the fork's 400 ms after a camera
-   turn, 160 ms after a marker. *)
-let turn_release_ms = 400
-let marker_release_ms = 160
+let walk_release_ms = 400
 let door_limit_ms = 20_000
 let mash_limit_ms = 360_000
-
-(* The player turned for one leg: its walk and the release after it. *)
-let turn_for steps route = function
-  | Turn { bearing; walk_ms } ->
-      let* () = Camera_turn.face (turn_steps steps route) bearing in
-      Ok (walk_ms, turn_release_ms)
-  | Marker { marker; walk_ms } ->
-      let* () = Phone_map.set_marker (phone_steps steps route) marker in
-      Ok (walk_ms, marker_release_ms)
 
 (* A leg's walk can reach the talk early (a cutscene or a dialog, the minimap
    gone): the legs left are skipped. *)
@@ -182,16 +142,30 @@ let talk_started steps =
   let s = steps.read_screen () in
   s.dialog <> No_dialog || not s.overworld
 
-let rec play_legs ?(first = true) steps route = function
+let play_leg steps route { bearing; walk_ms } =
+  let* () = Camera_turn.face (turn_steps steps route) bearing in
+  if walk_ms > 0 then
+    Input.stick_with steps.submit (0., 1.) ~hold_ms:walk_ms
+      ~release_ms:walk_release_ms;
+  Ok ()
+
+(* The first leg always plays; each later one only while the talk has not
+   started. *)
+let play_legs steps route legs =
+  let rec later = function
+    | [] -> Ok ()
+    | _ :: _ when talk_started steps ->
+        log steps route "reached the talk; the legs left are skipped.";
+        Ok ()
+    | leg :: rest ->
+        let* () = play_leg steps route leg in
+        later rest
+  in
+  match legs with
   | [] -> Ok ()
-  | _ :: _ when (not first) && talk_started steps ->
-      log steps route "reached the talk; the legs left are skipped.";
-      Ok ()
   | leg :: rest ->
-      let* walk_ms, release_ms = turn_for steps route leg in
-      if walk_ms > 0 then
-        Input.stick_with steps.submit (0., 1.) ~hold_ms:walk_ms ~release_ms;
-      play_legs ~first:false steps route rest
+      let* () = play_leg steps route leg in
+      later rest
 
 let run steps route =
   let* () = Tutorial_save.run (save_steps steps) in

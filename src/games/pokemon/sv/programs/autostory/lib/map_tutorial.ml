@@ -64,24 +64,6 @@ let save_steps steps : Tutorial_save.game_steps =
     log = steps.log;
   }
 
-let phone_screen (s : screen) : Phone_map.screen =
-  {
-    overworld = s.overworld;
-    dialog = s.dialog;
-    yes_no = s.yes_no;
-    white_a = s.white_a;
-    map = s.map;
-  }
-
-let phone_steps steps : Phone_map.game_steps =
-  {
-    read_screen = (fun () -> phone_screen (steps.read_screen ()));
-    submit = steps.submit;
-    now = steps.now;
-    failed;
-    log = log steps;
-  }
-
 (* A walk: the tilt held until a dialog box shows. *)
 let walk_step_ms = 500
 let walk_limit_ms = 60_000
@@ -132,6 +114,84 @@ let rec until_overworld steps ~seen =
   | Some _ ->
       wait steps Input.poll_ms;
       until_overworld steps ~seen
+
+(* The map opened from the overworld, its tutorial cleared. *)
+let map_wait_ms = 10_000
+let map_limit_ms = 120_000
+
+(* A map read counts once it holds [map_settle_ms]: the map's opening
+   animation shows the exit before the rotate hint, and the tutorial comes up
+   about 1 s after the map. *)
+let map_settle_ms = 2000
+
+let held steps (s : screen) =
+  wait steps map_settle_ms;
+  let later = steps.read_screen () in
+  if later.map = s.map then Some later else None
+
+let settled_read steps =
+  let s = steps.read_screen () in
+  if s.map = Not_shown then Some s else held steps s
+
+let rec fix_map steps ~deadline =
+  if steps.now () >= deadline then
+    Error
+      (failed "map_failed" "the map's fixed view did not show within 2 min.")
+  else
+    let again () = fix_map steps ~deadline in
+    match settled_read steps with
+    | None -> again ()
+    | Some s -> fix_map_on steps s again
+
+and fix_map_on steps s again =
+  match s.map with
+  | Fixed ->
+      log steps "map in fixed view.";
+      Ok ()
+  | Tutorial ->
+      press steps Wire.A;
+      again ()
+  | Rotating ->
+      log steps "map in rotating view: right stick click.";
+      press steps Wire.RStick;
+      again ()
+  | Not_shown when s.overworld ->
+      press steps Wire.Y;
+      again ()
+  | Not_shown when s.dialog = Finished ->
+      press steps Wire.B;
+      again ()
+  | Not_shown when s.white_a || s.yes_no <> Not_shown ->
+      press steps Wire.A;
+      again ()
+  | Not_shown ->
+      wait steps Input.poll_ms;
+      again ()
+
+let open_map steps =
+  if
+    Option.is_none
+      (wait_for steps ~timeout_ms:map_wait_ms (fun s -> s.overworld))
+  then
+    Error (failed "map_failed" "no overworld within 10 s to open the map from.")
+  else (
+    log steps "opening the map: Y.";
+    press steps Wire.Y;
+    let deadline = steps.now () +. float_of_int map_limit_ms in
+    fix_map steps ~deadline)
+
+(* Leaving the phone: Y every 8 s, at most 10, until the overworld. *)
+let leave_wait_ms = 8000
+let leave_presses = 10
+
+let rec leave_phone steps pressed =
+  if pressed >= leave_presses then
+    Error (failed "map_failed" "no overworld after 10 presses of Y.")
+  else (
+    press steps Wire.Y;
+    match wait_for steps ~timeout_ms:leave_wait_ms (fun s -> s.overworld) with
+    | Some _ -> Ok ()
+    | None -> leave_phone steps (pressed + 1))
 
 let stairs_wait_ms = 5000
 let short_quiet_ms = 5000
@@ -200,9 +260,8 @@ let outside steps =
   let* () = walk steps out_of_door in
   let* () = until_overworld steps ~seen:false in
   log steps "the map's tutorial.";
-  let phone = phone_steps steps in
-  let* () = Phone_map.open_map phone in
-  Phone_map.leave_phone phone
+  let* () = open_map steps in
+  leave_phone steps 0
 
 let run steps =
   let* () = Tutorial_save.run (save_steps steps) in
