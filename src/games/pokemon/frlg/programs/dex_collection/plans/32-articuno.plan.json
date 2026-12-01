@@ -7,6 +7,13 @@
     "start": {"map": "SeafoamIslands_B4F", "tiles": [[9, 3]], "facing": "north"},
     "events": [
       {
+        "id": "level_parasect",
+        "kind": "game_action",
+        "action": "candy_level",
+        "args": {"species": "parasect", "target_level": 100, "evolve": false, "keep_moves": ["spore", "stun-spore"], "expect_moves": ["spore", "stun-spore"], "max_candies": 50},
+        "why": "Parasect, the sleeper, levelled with Rare Candies to Lv 100 (at most 50 of the 78 on console B) so it lasts through Articuno's Ice Beams while it re-Spores: twice a shiny Articuno froze or fainted it (runs 32-articuno-testing-4 and -5). Every new move is declined; Spore and Stun Spore are kept. A member already at the target uses no candy."
+      },
+      {
         "id": "cure",
         "fragment": "cure_party",
         "args": {"item": "full-heal"}
