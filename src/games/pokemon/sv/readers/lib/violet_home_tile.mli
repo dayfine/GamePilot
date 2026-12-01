@@ -9,7 +9,7 @@ val title_template : string
     Scarlet's tile (as ink, the daemon's score). *)
 
 val title_id : string
-(** ["sv.home_title"]. *)
+(** The title probe's id (["sv.home_title"]), for reading its score. *)
 
 val probes : title:Effects.template_hash -> Wire.probe_spec list
 (** The title's probe, on the whole frame, with the uploaded template. *)

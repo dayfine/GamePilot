@@ -787,8 +787,8 @@ void check_one_clock_and_cancel() {
 }
 
 // The server takes the keep-awake keys the --keepawake-key flag does: a
-// button, or RStick (keep_awake.h); anything else stops it at the start.
-// bdd5a03's server checked buttons only and refused RStick on console B.
+// button, or RStickNudge (keep_awake.h); anything else stops it at the start.
+// bdd5a03's server checked buttons only and refused the nudge on console B.
 void check_keep_awake_keys() {
   const Clock clock;
   test::FakeConsole console(clock);
@@ -797,7 +797,7 @@ void check_keep_awake_keys() {
   bool started = true;
   ServerOptions options;
   options.port = 47979;
-  options.keepawake = KeepAwakeOptions{180000, "RStick"};
+  options.keepawake = KeepAwakeOptions{180000, "RStickNudge"};
   try {
     const Server server(backend, options, clock);
   } catch (const std::exception&) {

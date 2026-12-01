@@ -2,7 +2,7 @@ open Live_run
 open Engine_series
 module Trials = Engine_run.Checkpoint_trials
 module Story = Sv_autostory.Story_checkpoint
-module New_game = Sv_autostory.New_game_event
+module New_game_event = Sv_autostory.New_game_event
 module Live_new_game = Sv_autostory.Live_new_game
 module Live_settings = Sv_autostory.Live_change_settings
 module Live_map_tutorial = Sv_autostory.Live_map_tutorial
@@ -36,7 +36,7 @@ type inputs = {
 
 (* 00.00-new-game launches Violet from HOME; the rest start in the game. *)
 let start_screen (checkpoint : Sv_engine.Plan.checkpoint) =
-  if New_game.starts_from_home checkpoint then
+  if New_game_event.starts_from_home checkpoint then
     Switch.Initial_screen.In_game_or_home
   else In_game_read_only
 
@@ -113,32 +113,25 @@ let read_prompt () =
 let new_game_templates choices =
   Result.map (fun t -> (choices, t)) (Live_new_game.read_templates choices)
 
-let all_ok results =
-  List.fold_right
-    (fun r acc -> Result.bind r (fun x -> Result.map (List.cons x) acc))
-    results (Ok [])
-
-let refused_options =
-  "--options language, look and name are 00.00-new-game's choices, and this \
-   series has no new game: start it at 00.00-new-game, or drop them"
-
 (* Each new game's choices checked and its templates read. *)
 let read_inputs ~options (plans : Sv_engine.Plan.t list) =
   let* l_stick_png = read_prompt () in
   let* found =
-    all_ok
+    Engine_expand.Table_decode.all_ok
       (List.map
          (fun (p : Sv_engine.Plan.t) ->
-           New_game.of_checkpoint ~options p.checkpoint)
+           New_game_event.of_checkpoint ~options p.checkpoint)
          plans)
   in
   let choices = List.filter_map Fun.id found in
   let* () =
     if choices = [] && Run_options.pairs options <> [] then
-      Error refused_options
+      Error Pokemon_new_game.New_game_args.refused_options
     else Ok ()
   in
-  let* new_game = all_ok (List.map new_game_templates choices) in
+  let* new_game =
+    Engine_expand.Table_decode.all_ok (List.map new_game_templates choices)
+  in
   let* settings = Live_settings.read_templates () in
   let* map_tutorial = Live_map_tutorial.read_templates () in
   let* pick_starter = Live_pick_starter.read_templates () in

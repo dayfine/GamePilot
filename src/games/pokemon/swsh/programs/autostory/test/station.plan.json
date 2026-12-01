@@ -1,0 +1,41 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "postconditions": {
+      "position": {
+        "place": "station",
+        "spot": "entrance"
+      }
+    }
+  },
+  "checkpoint": {
+    "id": "scripted-station",
+    "title": "Reach the station entrance and save",
+    "start": {
+      "place": "route"
+    },
+    "events": [
+      {
+        "id": "approach",
+        "kind": "walk",
+        "why": "Steer right, then walk up until the station entrance fades.",
+        "args": {
+          "legs": [
+            [90, 100],
+            [0, 600]
+          ],
+          "end": "fade_black",
+          "style": "steer",
+          "earliest_end_ms": 500
+        }
+      },
+      {
+        "id": "save",
+        "kind": "save",
+        "why": "Save at the entrance."
+      }
+    ]
+  }
+}

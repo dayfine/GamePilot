@@ -1,7 +1,8 @@
 (** Whether a box is one solid colour or white, from its [core.color_stats@1]
     result, as CommonTools/Images/SolidColorTest.cpp
     (https://github.com/PokemonAutomation/Arduino-Source) tests it with the
-    limits the PLZA readers pass ({!Solid_color} keeps the defaults only). *)
+    limits the PLZA and SV readers pass ({!Solid_color} keeps the defaults
+    only). *)
 
 type stats = Solid_color.stats
 (** A box's mean and stddev per channel. *)

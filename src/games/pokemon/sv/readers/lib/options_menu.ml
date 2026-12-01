@@ -1,9 +1,9 @@
-let header : Frame_pixels.t = { x = 300; y = 15; w = 700; h = 50 }
-let footer : Frame_pixels.t = { x = 0; y = 1005; w = 1300; h = 60 }
+let header : Switch.Native_box.t = { x = 300; y = 15; w = 700; h = 50 }
+let footer : Switch.Native_box.t = { x = 0; y = 1005; w = 1300; h = 60 }
 let header_id = "sv.options_header"
 let footer_id = "sv.options_footer"
-let names_area : Frame_pixels.t = { x = 80; y = 140; w = 540; h = 800 }
-let values_area : Frame_pixels.t = { x = 660; y = 140; w = 340; h = 800 }
+let names_area : Switch.Native_box.t = { x = 80; y = 140; w = 540; h = 800 }
+let values_area : Switch.Native_box.t = { x = 660; y = 140; w = 340; h = 800 }
 let row_id = "sv.options_row"
 let value_id = "sv.options_value"
 let assets = "src/games/pokemon/sv/assets/options/"
@@ -18,14 +18,11 @@ let search ~picture id area template =
   Option.map
     (fun box ->
       Wire.template_match_probe ~ink ~id ~box ~delivery:Every ~template ())
-    (Frame_pixels.probe_box ~picture area)
+    (Switch.Native_box.probe_box ~picture area)
 
 let screen_probes ~picture =
-  List.filter_map Fun.id
-    [
-      Frame_pixels.stats_probe ~picture header_id header;
-      Frame_pixels.stats_probe ~picture footer_id footer;
-    ]
+  Switch.Box_color.probe ~picture ~id:header_id header
+  @ Switch.Box_color.probe ~picture ~id:footer_id footer
 
 let target_probes ~picture ~row ~value =
   List.filter_map Fun.id

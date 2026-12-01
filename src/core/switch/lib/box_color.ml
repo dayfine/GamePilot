@@ -1,5 +1,3 @@
-module Solid_color = Solid_color
-
 type stats = Solid_color.stats
 
 let probe ~picture ~id box =

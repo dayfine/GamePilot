@@ -1,5 +1,5 @@
-let party : Frame_pixels.t = { x = 250; y = 175; w = 80; h = 25 }
-let first_row : Frame_pixels.t = { x = 1700; y = 265; w = 80; h = 30 }
+let party : Switch.Native_box.t = { x = 250; y = 175; w = 80; h = 25 }
+let first_row : Switch.Native_box.t = { x = 1700; y = 265; w = 80; h = 30 }
 let row_step = 80
 let rows = 3
 
@@ -10,12 +10,12 @@ let strips =
            { first_row with y = first_row.y + (i * row_step) } ))
 
 let probes ~picture =
-  List.filter_map
-    (fun (id, box) -> Frame_pixels.stats_probe ~picture id box)
+  List.concat_map
+    (fun (id, box) -> Switch.Box_color.probe ~picture ~id box)
     strips
 
 let lit m (id, _) =
-  match Switch.Solid_color.stats m id with
+  match Switch.Box_color.read m id with
   | None -> false
   | Some s ->
       Menu_colors.yellow s

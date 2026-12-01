@@ -5,12 +5,9 @@
     fork too reads the new game's choices from the program's options
     (PokemonLZA_AutoStoryNewGame.h). *)
 
-type t = {
-  language : Plza_story.New_game_choices.language option;
-  look : int option;
-  name : string option;
-}
-(** The options, each [None] when the run has none. *)
+type t = Plza_story.New_game_choices.language Pokemon_new_game.New_game_args.t
+(** The options, each [None] when the run has none
+    ({!Pokemon_new_game.New_game_args}). *)
 
 val none : t
 (** No option: the plan's choices. *)

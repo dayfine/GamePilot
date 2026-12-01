@@ -1,7 +1,13 @@
-type leg = { angle_deg : float; walk_ms : int }
+type leg = Engine_rules.Stick_leg.t = { angle_deg : float; walk_ms : int }
 type style = Face_then_walk | Steer
 type move = { legs : leg list; style : style; wait_before_ms : int }
-type end_event = Fade_white | Fade_black | Dialog | Prompt
+
+type end_event = Engine_rules.Stick_endpoint.t =
+  | Fade_white
+  | Fade_black
+  | Dialog
+  | Prompt
+
 type until = Scene | Event of end_event | Talk of { after_legs : bool }
 
 type t = {
@@ -12,20 +18,10 @@ type t = {
   to_starter : bool;
 }
 
-(* In the order the C++ lists them. *)
-let end_events =
-  [
-    ("fade_white", Fade_white);
-    ("fade_black", Fade_black);
-    ("dialog", Dialog);
-    ("prompt", Prompt);
-  ]
-
-let end_event_name event = fst (List.find (fun (_, e) -> e = event) end_events)
-let end_event_of_name name = List.assoc_opt name end_events
+let end_event_name = Engine_rules.Stick_endpoint.name
+let end_event_of_name = Engine_rules.Stick_endpoint.of_name
 let styles = [ ("face_then_walk", Face_then_walk); ("steer", Steer) ]
 let style_of_name name = List.assoc_opt name styles
-let leg { angle_deg; walk_ms } = Printf.sprintf "[%g, %d]" angle_deg walk_ms
 
 let until = function
   | None -> []
@@ -36,7 +32,7 @@ let until = function
 
 let to_string { move; until = u; earliest_end_ms; heading_deg; to_starter } =
   String.concat " "
-    (("walk" :: List.map leg move.legs)
+    (("walk" :: List.map Engine_rules.Stick_leg.to_string move.legs)
     @ (if move.style = Steer then [ "steer" ] else [])
     @ (if move.wait_before_ms > 0 then
          [ Printf.sprintf "after %d ms" move.wait_before_ms ]
