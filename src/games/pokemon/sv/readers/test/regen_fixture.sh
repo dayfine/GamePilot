@@ -22,6 +22,9 @@
 # (console A outside the player's house, the camera turned between frames,
 # each redacted to the radar's box) probed with Radar_north's probe
 # (write_probe_spec.exe radar), the same way.
+# And fixtures/starter.probes.jsonl and its .shifted.probes.jsonl: images/starter
+# (console A's 01.03-pick-starter screens, English, 2026-11-30) probed with
+# Tutorial_card's and Menu_highlight's probes (write_probe_spec.exe starter).
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -93,3 +96,15 @@ cp "$here"/images/radar/*.jpg "$rd"
   "$rd/shifted" $(ls *.jpg))
 (cd "$rd/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/radar.shifted.probes.jsonl"
+
+st="$work/starter"
+mkdir -p "$st/shifted"
+"_build/default/$here/write_probe_spec.exe" starter > "$st/spec.json"
+cp "$st/spec.json" "$st/shifted/spec.json"
+cp "$here"/images/starter/*.jpg "$st"
+(cd "$st" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/starter.probes.jsonl"
+(cd "$here/images/starter" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$st/shifted" $(ls *.jpg))
+(cd "$st/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/starter.shifted.probes.jsonl"

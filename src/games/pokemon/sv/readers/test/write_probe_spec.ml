@@ -8,7 +8,9 @@
    readers (Main_menu, Options_menu with that row and value searched, Yes_no,
    Dialog_box); or, given [map-tutorial], 002-map-tutorial's (Main_menu,
    Yes_no, Dialog_box, Overworld, White_a_button, Map_screen). Given [radar], the minimap's N
-   ({!Sv_readers.Radar_north}). Each template is named by its file, which the script copies
+   ({!Sv_readers.Radar_north}). Given [starter], 01.03-pick-starter's
+   tutorial card and menu highlight ({!Sv_readers.Tutorial_card},
+   {!Sv_readers.Menu_highlight}). Each template is named by its file, which the script copies
    beside the spec. *)
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
@@ -49,6 +51,10 @@ let () =
       print
         (Sv_readers.Radar_north.probes ~picture:native
            ~template:(Filename.basename Sv_readers.Radar_north.template))
+  | [| _; "starter" |] ->
+      print
+        (Sv_readers.Tutorial_card.probes ~picture:native
+        @ Sv_readers.Menu_highlight.probes ~picture:native)
   | [| _; "settings"; row; value |] -> print (settings_probes row value)
   | [| _; "map-tutorial" |] -> print (map_tutorial_probes ())
   | [| _; tag |] ->
