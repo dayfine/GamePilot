@@ -36,6 +36,10 @@ struct KeepAwakeOptions {
 
 constexpr std::string_view kRightStickKey = "RStickNudge";
 
+// The longest idle time keep-awake takes, from the command line or
+// keepawake.set.
+constexpr long kMaxKeepAwakeS = 24 * 3600;
+
 // Whether `key` names a keep-awake key: a button, or kRightStickKey.
 bool keep_awake_key(const std::string& key);
 
@@ -54,6 +58,11 @@ class KeepAwake {
 
   bool on() const { return options_.idle_ms > 0; }
   const std::string& key() const { return options_.key; }
+  const KeepAwakeOptions& options() const { return options_; }
+
+  // A new setting from the console's holder (keepawake.set): the window
+  // starts again at `now_ms`, so turning it on never presses at once.
+  void set(KeepAwakeOptions options, double now_ms);
   double idle_ms(double now_ms) const { return now_ms - last_input_ms_; }
 
   // A client submitted (or cancelled), or a batch is still queued or running.

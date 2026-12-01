@@ -85,3 +85,12 @@
   (:standard -open Live_run))
  (libraries unix ounit2 matchers gamepilot.live_run)
  (deps detached_child.exe))
+
+(test
+ (name test_daemon_keepawake)
+ (modules test_daemon_keepawake)
+ (flags
+  (:standard -open Live_run))
+ (libraries ounit2 matchers gamepilot.live_run gamepilot.wire unix yojson)
+ (preprocess
+  (pps ppx_deriving.show ppx_test_matcher)))

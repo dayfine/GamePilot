@@ -1,4 +1,4 @@
-# Wire protocol v1.25
+# Wire protocol v1.26
 
 JSON-RPC 2.0 between the OCaml programs (client) and the daemon (server). The golden files in this
 folder are the spec: the daemon's tests parse every file and the OCaml tests decode and re-encode
@@ -39,6 +39,11 @@ the share of a box's pixels passing a test of linear channel comparisons per row
 and `core.find@1`, blobs found by the fork's fixed pipeline (colour filter, waterfill, size filter,
 scores) (`46-subscribe.line_shares_find.request.json`, `47-frame.line_shares_find.notification.json`).
 `hello` lists both. A v1.12 program never subscribes them.
+v1.26 adds `keepawake.set` (see Methods, `66-keepawake_set.request.json`,
+`67-keepawake_set.response.json`): the console's holder tells the daemon which keep-awake is in
+force (seconds, 0 = off, and the key), the toggle's or a run's; the daemon never knows why. It needs
+no lease, and a view-only backend refuses it. The holder sends it on a connection of its own, which
+replay does not follow. A v1.25 program never sends it.
 v1.25 adds `RStick`, the Switch's right stick click, to `submit` (`65-submit.rstick.request.json`):
 SV's map switches between rotating and fixed view with it. A backend that is not the Switch refuses
 it as it does `Home`. A v1.24 program never names it.
@@ -141,6 +146,7 @@ size) every v1.1 message means the same in v1.2.
 | `lease.acquire` | `owner` (a label for people), optional `ttl_ms` (default 60000) | `lease` {`owner`, `client`, `held_ms`, `ttl_ms`} |
 | `lease.release` | {} | `released`: whether this connection held it |
 | `shutdown` | {} | `shutting_down`: `true`; then every button is released and the daemon ends (v1.23) |
+| `keepawake.set` | `seconds` (0..86400; 0 = off), `key` (a button, or `RStickNudge`) | `seconds`, `key`: the setting in force from now; the idle window starts again (v1.26) |
 
 - `width`, `height`: the frame's size in pixels. `viewport` {`x`, `y`, `w`, `h`}: where the game
   picture sits in the frame, normalized to the frame. `game_size` {`width`, `height`}: the picture's
@@ -439,7 +445,8 @@ The daemon writes every message it sends or receives, except the client's `watch
 from 1 in the order they came), `msg` (the message as sent, so a press's sticks are on its line);
 an input line also has `owner`, the lease's owner
 (`40-wire_log.input_owner.line.json`). Replay reads this file and follows the program's
-connection: the one of the log's first `in` line. A log from before v1.9 has no `conn`.
+connection: the one of the log's first `in` line that is not a `keepawake.set` (the holder's, on a
+connection of its own, may come before the program's first message). A log from before v1.9 has no `conn`.
 A `daemon` line is the daemon's own act, sent to no one: its keep-awake press, a `keepawake`
 notification with the key and how long the console was idle (`34-keepawake.line.json`). Replay
 skips it.

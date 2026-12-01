@@ -84,8 +84,8 @@ void check_cases() {
     for (const double t : c.input.inputs) {
       keep.input(t);
     }
-    const bool press = keep.due(c.input.now_ms, c.input.batch_pending,
-                                c.input.lease_held);
+    const bool press =
+        keep.due(c.input.now_ms, c.input.batch_pending, c.input.lease_held);
     if (press != c.expect.press) {
       std::fprintf(stderr, "case \"%s\": press %d, expected %d\n",
                    c.name.c_str(), press, c.expect.press);
@@ -115,10 +115,23 @@ void check_press() {
         !keep_awake_key("Q"));
 }
 
+// A new setting (keepawake.set) takes effect at once and starts the window
+// again: turning it on never presses at once, however long the daemon idled.
+void check_set() {
+  KeepAwake keep(KeepAwakeOptions{0, "B"}, 0);
+  keep.set(KeepAwakeOptions{kIdleMs, "RStickNudge"}, 10 * kIdleMs);
+  CHECK(keep.on() && keep.key() == "RStickNudge");
+  CHECK(!keep.due(11 * kIdleMs - 1, false, false));
+  CHECK(keep.due(11 * kIdleMs, false, false));
+  keep.set(KeepAwakeOptions{0, "RStickNudge"}, 11 * kIdleMs);
+  CHECK(!keep.on() && !keep.due(20 * kIdleMs, false, false));
+}
+
 }  // namespace
 
 int main() {
   check_cases();
   check_press();
+  check_set();
   return TEST_RESULT();
 }

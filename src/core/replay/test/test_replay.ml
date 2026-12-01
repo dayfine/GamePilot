@@ -373,6 +373,31 @@ let () =
     | Effects.Holds m -> m.seq = 502
     | Effects.Timeout -> false)
 
+(* The holder's keep-awake setting (v1.26), on a connection of its own before
+   the program's first message, is not the program's: the replay follows the
+   program's connection. *)
+let () =
+  let on conn line =
+    "{\"conn\":" ^ string_of_int conn ^ ","
+    ^ String.sub line 1 (String.length line - 1)
+  in
+  let keepawake_set =
+    {|{"dir":"in","t_ms":0,"msg":{"jsonrpc":"2.0","id":1,"method":"keepawake.set","params":{"seconds":180,"key":"B"}}}|}
+  in
+  let log =
+    log_of_lines
+      ((on 1 keepawake_set :: List.map (on 2) hello)
+      @ [ on 2 (frame ~seq:502 ~load:2) ])
+  in
+  let first_frame () =
+    ignore (Effects.load_state "state.ss" : int);
+    Effects.await ~timeout_ms:1000 (fun _ -> true)
+  in
+  expect "replay skips the holder's keep-awake setting"
+    (match Replay.run log first_frame with
+    | Effects.Holds m -> m.seq = 502
+    | Effects.Timeout -> false)
+
 (* v1.12: a press with sticks shows them when it diverges from the log. *)
 let () =
   let log = log_of_lines (hello @ submit_b1) in

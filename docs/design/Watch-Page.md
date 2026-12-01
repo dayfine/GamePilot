@@ -363,7 +363,10 @@ A Switch daemon presses B after 180 s with no input (`--keepawake SECONDS`, 0 = 
 off; `--keepawake-key`), only while no client batch is queued or running, no client holds the input
 lease and no client submitted in that window, as a batch of its own whose `batch_done` goes to no client
 (`daemon/src/keep_awake.*`). Each press is a `daemon` line in the wire log
-(`protocol/v1/34-keepawake.line.json`), which replay skips.
+(`protocol/v1/34-keepawake.line.json`), which replay skips. The console's holder changes the
+setting while the daemon runs with `keepawake.set` (v1.26: seconds, 0 = off, and the key), on a
+connection of its own and with no lease (`Daemon_keepawake`); replay does not follow that
+connection.
 
 ## Input lease
 

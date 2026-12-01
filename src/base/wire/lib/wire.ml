@@ -150,6 +150,7 @@ type call = Jsonrpc_call.call =
   | Lease_acquire of { owner : string; ttl_ms : int option }
   | Lease_release
   | Shutdown
+  | Keepawake_set of { seconds : int; key : string }
 
 type request = Jsonrpc.request = { id : int; call : call }
 type response = Jsonrpc.response = { id : int; outcome : (json, error) result }
@@ -208,6 +209,7 @@ module Watch_registry = Watch_registry
 module Daemon_status = Daemon_status
 module Lease = Lease
 module Shutdown = Shutdown
+module Keepawake = Keepawake
 
 type direction = Wire_log.direction = In | Out | Daemon
 

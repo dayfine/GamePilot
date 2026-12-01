@@ -7,6 +7,7 @@
 #include <variant>
 
 #include "base64.h"
+#include "keep_awake.h"
 
 namespace gamepilot {
 
@@ -607,6 +608,20 @@ LeaseAcquireParams decode_lease_acquire(const pa::JsonObject& params) {
   return lease;
 }
 
+KeepAwakeSetParams decode_keepawake_set(const pa::JsonObject& params) {
+  KeepAwakeSetParams set;
+  set.seconds = require_int(params, "seconds");
+  if (set.seconds < 0 || set.seconds > kMaxKeepAwakeS) {
+    throw RpcError(kInvalidParams,
+                   "seconds must be 0.." + std::to_string(kMaxKeepAwakeS));
+  }
+  set.key = require_string(params, "key");
+  if (!keep_awake_key(set.key)) {
+    throw RpcError(kInvalidParams, "not a keep-awake key: " + set.key);
+  }
+  return set;
+}
+
 pa::JsonValue result_message(const pa::JsonValue& id, pa::JsonObject result) {
   pa::JsonObject message;
   message["jsonrpc"] = "2.0";
@@ -837,6 +852,13 @@ pa::JsonValue batch_done_notification(const std::string& batch_id,
 pa::JsonObject shutdown_result() {
   pa::JsonObject result;
   result["shutting_down"] = true;
+  return result;
+}
+
+pa::JsonObject keepawake_set_result(long seconds, const std::string& key) {
+  pa::JsonObject result;
+  result["seconds"] = static_cast<std::int64_t>(seconds);
+  result["key"] = key;
   return result;
 }
 

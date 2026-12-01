@@ -9,6 +9,11 @@ namespace gamepilot {
 KeepAwake::KeepAwake(KeepAwakeOptions options, double now_ms)
     : options_(std::move(options)), last_input_ms_(now_ms) {}
 
+void KeepAwake::set(KeepAwakeOptions options, double now_ms) {
+  options_ = std::move(options);
+  last_input_ms_ = now_ms;
+}
+
 void KeepAwake::input(double now_ms) {
   if (now_ms > last_input_ms_) {
     last_input_ms_ = now_ms;

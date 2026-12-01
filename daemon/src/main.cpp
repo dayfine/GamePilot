@@ -185,7 +185,6 @@ struct Flags {
 // Recording and keep-awake are on by default on the Switch only: mGBA's runs
 // are short and its frames come back from save states.
 constexpr double kSwitchKeepAwakeS = 180;
-constexpr long kMaxKeepAwakeS = 24 * 3600;
 
 void backend_defaults(Flags& flags) {
   const bool console = flags.backend == "switch";
@@ -283,7 +282,7 @@ bool parse_flags(int argc, char** argv, Flags& flags) {
       flags.record = false;
     } else if (arg == "--keepawake" && has_value) {
       long seconds = 0;
-      if (!parse_in_range(argv[++i], 0, kMaxKeepAwakeS, seconds)) {
+      if (!parse_in_range(argv[++i], 0, gamepilot::kMaxKeepAwakeS, seconds)) {
         return false;
       }
       flags.keepawake_s = static_cast<double>(seconds);

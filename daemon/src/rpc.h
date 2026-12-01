@@ -125,6 +125,13 @@ struct LeaseAcquireParams {
   double ttl_ms = kDefaultLeaseTtlMs;
 };
 
+// keepawake.set (v1.26): the setting in force from now, as its holder says
+// (the daemon never knows why). 0 seconds = off; the key is kept either way.
+struct KeepAwakeSetParams {
+  long seconds = 0;
+  std::string key;
+};
+
 // The daemon's health, for `status`.
 struct DaemonStatus {
   double t_ms = 0;
@@ -157,6 +164,9 @@ CancelParams decode_cancel(const pa::JsonObject& params);
 // backend.reset takes no params.
 void decode_reset(const pa::JsonObject& params);
 LeaseAcquireParams decode_lease_acquire(const pa::JsonObject& params);
+// Also refuses a key that is no keep-awake key (keep_awake.h) and seconds
+// outside 0..kMaxKeepAwakeS.
+KeepAwakeSetParams decode_keepawake_set(const pa::JsonObject& params);
 
 // Button name ("A", "Start", ..., "Home") to its KeyMask bit; 0 if unknown.
 KeyMask button_mask(const std::string& name);
@@ -220,6 +230,8 @@ pa::JsonValue stop_notification(const std::string& reason);
 // The shutdown method's result (v1.23): the buttons released, the daemon
 // ending.
 pa::JsonObject shutdown_result();
+// keepawake.set's result (v1.26): the setting in force now.
+pa::JsonObject keepawake_set_result(long seconds, const std::string& key);
 // The daemon's keep-awake press (keep_awake.h), for the wire log's `daemon`
 // line: the key and how long the console was idle.
 pa::JsonValue keepawake_notification(const std::string& key, double idle_ms);
