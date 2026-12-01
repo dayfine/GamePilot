@@ -39,8 +39,7 @@ let legacy_catch ~log ?show_counters ~find_encounter capture ~party =
         (capture_steps ~log ?show_counters ~find_encounter capture)
         capture ~party)
 
-(* The shiny's frame, kept for good in the run folder: run.json lists it and
-   the disk cleanup keeps the folder (Effects.keep_run_frame). *)
+(* Kept for good in the run folder (Effects.keep_run_frame). *)
 let keep_shiny_frame ~log ~species moment =
   Option.iter
     (fun path -> log ("Kept the shiny's frame: " ^ path))
@@ -215,8 +214,8 @@ let calibrated_shiny_at ~log st slot =
       false
 
 (* A catch on a visual Not_shiny miss with the spec's calibration catch (its
-   balls cal_ball_row in the Poké Balls pocket), then the Summary read to
-   calibrate the next try; the spec may leave the foe uncaught. *)
+   balls cal_ball_row in the Poké Balls pocket, named so in the log), then the
+   Summary read to calibrate the next try; the spec may leave it uncaught. *)
 let calibration_catch ~log st ~shiny_at ~party policy =
   log (st.label () ^ ": visual miss — catching it for calibration.");
   let bag =
@@ -236,10 +235,7 @@ let fast_calibration_on_miss ~log st ~shiny_at ~party =
   match st.spec.calibration_catch ~species:Capture_steps.read_foe_species with
   | None -> log (st.label () ^ ": visual miss left uncaught: no sample.")
   | Some policy ->
-      (* Named for the log: the row's ball is thrown, whatever the plan's. *)
-      let ball_name =
-        Printf.sprintf "the ball at row %d" st.spec.cal_ball_row
-      in
+      let ball_name = Printf.sprintf "row %d's ball" st.spec.cal_ball_row in
       calibration_catch ~log st ~shiny_at ~party
         { policy with Pokemon_catch.Catch_state.ball_name }
 
