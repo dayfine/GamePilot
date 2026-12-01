@@ -10,7 +10,9 @@
    tutorial, the moves swapped); nemona_battle: 01.04-nemona-battle's third
    pass in a row (2026-11-30: the save, the camera turned three times by the
    minimap's N, the walk to the beach, Nemona's dialog, the battle mashed
-   through, the main menu opened).
+   through, the main menu opened); mom_sandwich: 01.05-mom-sandwich's third
+   pass in a row (2026-11-30: the save, two camera turns, the walk up the
+   stairs to the gate, Mom's talk, the main menu opened).
 
    The others: the actual wire logs of gamepilot run sv.autostory using
    --replay video and the fake board. Both videos show the Packages glyph on a synthetic 720p
@@ -25,6 +27,7 @@ let new_game_plan = Filename.concat plan_dir "00.00-new-game.plan.json"
 let settings_plan = Filename.concat plan_dir "01.01-options.plan.json"
 let map_tutorial_plan = Filename.concat plan_dir "01.02-map-tutorial.plan.json"
 let pick_starter_plan = Filename.concat plan_dir "01.03-pick-starter.plan.json"
+let mom_sandwich_plan = Filename.concat plan_dir "01.05-mom-sandwich.plan.json"
 
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
@@ -64,6 +67,8 @@ let () =
            >:: replay ~plan:pick_starter_plan "pick_starter.wire.jsonl" 0;
            "recorded Nemona battle"
            >:: replay ~plan:nemona_battle_plan "nemona_battle.wire.jsonl" 0;
+           "recorded Mom's sandwich"
+           >:: replay ~plan:mom_sandwich_plan "mom_sandwich.wire.jsonl" 0;
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;

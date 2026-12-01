@@ -8,12 +8,14 @@
   map_tutorial.wire.jsonl
   pick_starter.wire.jsonl
   nemona_battle.wire.jsonl
+  mom_sandwich.wire.jsonl
   ../../plans/00.01-opening-movie.plan.json
   ../../plans/00.00-new-game.plan.json
   ../../plans/01.01-options.plan.json
   ../../plans/01.02-map-tutorial.plan.json
   ../../plans/01.03-pick-starter.plan.json
-  ../../plans/01.04-nemona-battle.plan.json)
+  ../../plans/01.04-nemona-battle.plan.json
+  ../../plans/01.05-mom-sandwich.plan.json)
  (libraries
   ounit2
   gamepilot.sv_autostory_series
@@ -71,3 +73,11 @@
   (with-stdout-to
    nemona_battle.wire.jsonl
    (run gzip -dc nemona_battle.wire.jsonl.gz))))
+
+(rule
+ (targets mom_sandwich.wire.jsonl)
+ (deps mom_sandwich.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   mom_sandwich.wire.jsonl
+   (run gzip -dc mom_sandwich.wire.jsonl.gz))))

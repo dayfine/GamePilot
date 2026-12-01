@@ -106,7 +106,7 @@ let mom_sandwich =
   {
     name = "Mom's sandwich";
     legs =
-      [ { bearing = 1.92; walk_ms = 7000 }; { bearing = 1.13; walk_ms = 0 } ];
+      [ { bearing = 2.05; walk_ms = 7000 }; { bearing = 1.13; walk_ms = 0 } ];
     mode = Directional;
     talk = "get Mom's sandwich.";
     talked = "back in the overworld.";

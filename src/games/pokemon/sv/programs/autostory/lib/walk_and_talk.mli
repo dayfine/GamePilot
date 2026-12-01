@@ -51,8 +51,11 @@ val nemona_battle : route
 
 val mom_sandwich : route
 (** Checkpoint 005 (PokemonSV_AutoStory_Segment_03.cpp), from 01.04's end (the
-    main menu open on the beach): legs 1.92 rad then 7 s, 1.13; the stick only
-    to Mom at the gate, whose talk gives her sandwich. *)
+    main menu open on the beach): legs 2.05 rad then 7 s, 1.13; the stick only
+    to Mom at the gate, whose talk gives her sandwich. Where it differs: the
+    fork's first leg is 1.92, which passes just left of the rock by the stairs
+    and from a reloaded save (a few metres east on the court) walked into it on
+    2 of 6 runs; 2.05 turns the walk a little further left of it. *)
 
 val run : game_steps -> route -> (unit, Engine_run.Failure.cause) result
 (** Play the route from its start to the main menu opened after the talk. *)
