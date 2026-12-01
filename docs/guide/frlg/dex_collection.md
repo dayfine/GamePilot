@@ -28,11 +28,11 @@ Runs on: mGBA, the Switch (in its GBA app).
   shiny's frames for good, at the battle intro's verdict and on the Summary with the star
   (`kept-shiny-<species>-encounter-1.png`, `kept-shiny-<species>-summary-1.png`): run.json lists
   them as `kept_frames`, and the disk cleanup never deletes that folder.
-- `08-wake-snorlax` is no catch: it wakes Route 12's sleeping Snorlax with the Poke Flute and the
-  sweeper (`--options sweeper=...`, Blastoise by default) knocks it out, then saves, so the way
-  south past its tile is open. It needs the Poke Flute, Route 12's Snorlax still asleep, and the
-  sweeper in the party (it also beats the fishermen on the way). Route 16's Snorlax is left asleep
-  as a spare.
+- `08-wake-snorlax` clears the way south on Route 12. The sweeper (`--options sweeper=...`,
+  Blastoise by default) leads the walk and fights any unbeaten fishermen. If the bridge is
+  already clear, the checkpoint skips the Snorlax encounter. If Snorlax is asleep, bring the
+  Poke Flute so the sweeper can wake and knock it out. The checkpoint saves, then puts Parasect
+  back in front. Route 16's Snorlax is left asleep as a spare.
 - `12-super-rod` gets the Super Rod from the Fishing Guru's brother in Route 12's Fishing House:
   it flies to Lavender and walks south past the tile `08-wake-snorlax` cleared. The sweeper leads
   for the walk, fighting any fisherman not yet beaten, and Parasect leads again at the end. A save
@@ -129,7 +129,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 05-shiny-growlithe | From anywhere outdoors: shiny Growlithe in Route 7 grass, deposited and healed |
 | 06-shiny-oddish | From anywhere outdoors: shiny Oddish in Route 7 grass, deposited and healed |
 | 07-shiny-psyduck | From anywhere outdoors: shiny Psyduck surfing in Viridian City pond, deposited and healed |
-| 08-wake-snorlax | From anywhere outdoors: Route 12's sleeping Snorlax woken by the Poke Flute and knocked out by the sweeper, so Route 12 is open south, saved |
+| 08-wake-snorlax | From anywhere outdoors: Route 12 open south, with its sleeping Snorlax woken and knocked out if present, saved |
 | 09-shiny-shellder | From anywhere outdoors: shiny Shellder with Super Rod on Vermilion City shore, deposited and healed |
 | 10-shiny-scyther | From anywhere outdoors: shiny Scyther prize at Celadon Game Corner, deposited |
 | 11-shiny-paras | From anywhere outdoors: a shiny Paras in Mt. Moon B1F by the wild RNG, kept in the party, healed at Route 4's Center |
@@ -148,7 +148,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 24-switch-jigglypuff | From anywhere outdoors: shiny Jigglypuff in Route 3's east grass, timed for the Switch, deposited and healed |
 | 25-switch-horsea | From anywhere outdoors: shiny Horsea with Super Rod on Vermilion City shore, timed for the Switch, deposited and healed |
 
-<!-- plans: ee4a65d998d1 -->
+<!-- plans: 7d359e9d250b -->
 <!-- /generated -->
 
 
@@ -241,9 +241,6 @@ than the save's last passing checkpoint.
 
 ## Known limits
 
-- `08-wake-snorlax` cannot tell that Route 12's Snorlax is already gone (no reader sees it and no
-  skip condition reads its flag), so on such a save its talk finds nobody and it fails: start that
-  save at `09-shiny-shellder`.
 - `02-shiny-voltorb`, `03-shiny-drowzee` and `04-shiny-ekans` are mGBA only: their plans name
   the mGBA seed table and frame model, with a `seed_shift` measured for each grass save of the
   Sevii story's end save. Started from another save, they miss: the checkpoint fails before

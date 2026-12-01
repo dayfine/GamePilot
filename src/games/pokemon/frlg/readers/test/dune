@@ -149,3 +149,18 @@
   gamepilot.frlg_readers)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_route12_bridge)
+ (modules test_route12_bridge)
+ (deps
+  fixtures/route12.mgba.probes.jsonl
+  fixtures/route12.switch.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.frlg_readers
+  image_probe_fixtures)
+ (preprocess
+  (pps ppx_deriving.show)))
