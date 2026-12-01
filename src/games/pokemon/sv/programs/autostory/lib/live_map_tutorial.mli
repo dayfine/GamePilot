@@ -12,4 +12,4 @@ val run :
   log:(string -> unit) ->
   templates ->
   (unit, Engine_run.Failure.cause) result
-(** Play 002 with the game picture at [picture]. *)
+(** Play 01.02-map-tutorial with the game picture at [picture]. *)

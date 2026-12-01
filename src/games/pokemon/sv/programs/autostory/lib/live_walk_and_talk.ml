@@ -12,7 +12,7 @@ let screen_of m : Walk_and_talk.screen =
 
 let read_screen () =
   Option.fold ~none:Walk_and_talk.nothing ~some:screen_of
-    (Live_overworld.fresh ())
+    (Switch.Fresh_frame.read ())
 
 let probes ~picture (t : Live_overworld.templates) =
   Main_menu.probes ~picture @ Yes_no.probes ~picture

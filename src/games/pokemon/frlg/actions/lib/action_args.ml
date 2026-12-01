@@ -53,7 +53,13 @@ let named_species ~where args =
   in
   List.filter_map Fun.id named
 
-let field_move_users = [ ("cut_tree", "cut"); ("fly", "fly"); ("surf", "surf") ]
+let field_move_users =
+  [
+    ("cut_tree", "cut");
+    ("fly", "fly");
+    ("surf", "surf");
+    ("push_boulder", "strength");
+  ]
 
 (* The badge each HM needs outside battle, by field move: pret pokefirered
    src/party_menu.c (FLAG_BADGE01_GET + the field move, from

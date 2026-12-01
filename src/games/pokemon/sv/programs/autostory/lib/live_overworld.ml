@@ -11,14 +11,3 @@ let read_templates () =
   let* exit = read Map_screen.exit_template in
   let* rotate = read Map_screen.rotate_template in
   Ok { north; exit; rotate }
-
-let fresh_frame_ms = 500
-
-let fresh () =
-  let t0 = Effects.now () in
-  match
-    Effects.await ~timeout_ms:fresh_frame_ms (fun (m : Effects.measurements) ->
-        m.t_ms > t0)
-  with
-  | Holds m -> Some m
-  | Timeout -> Effects.read ()

@@ -13,7 +13,7 @@ let probes ~picture =
   Switch.Box_color.probe ~picture ~id:bottom_id bottom
   @ Switch.Box_color.probe ~picture ~id:left_id left
 
-(* The fork's expected colour's shares, SolidColorTest's default limits, and
+(* The fork's expected colour's shares, SolidColorTest.cpp's default limits, and
    its brightness floor. *)
 type cream = {
   ratio : Wire.rgb;
