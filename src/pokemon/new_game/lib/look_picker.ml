@@ -76,6 +76,7 @@ let pick steps ~log picker look =
   else tilt_to_look steps ~log picker look ~unread:0 0
 
 let message = function
-  | Not_shown -> "the look picker did not show within 20 s of the language's A."
+  | Not_shown ->
+      "the look picker did not show within 20 s of the choice before it."
   | Not_reached look ->
       Printf.sprintf "the look picker's highlight was not read on look %d." look

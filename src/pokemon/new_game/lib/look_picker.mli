@@ -1,8 +1,8 @@
 (** A Pokémon new game's look picker: a grid of portraits moved by the left
     stick, opening with no highlight; the first tilt highlights a look that
     varies from launch to launch. Moved out of PLZA's new game
-    (PokemonLZA_AutoStoryNewGame.cpp's pick_look) for the second game's new
-    game, its steps, order, presses and waits:
+    (PokemonLZA_AutoStoryNewGame.cpp) for the second game's new game, its steps,
+    order, presses and waits:
 
     + the picker must show within 20 s;
     + at most 24 settled reads (two reads 150 ms apart agreeing, 14 reads at
@@ -43,5 +43,5 @@ val pick :
 
 val message : error -> string
 (** The error as a failure's text:
-    ["the look picker did not show within 20 s of the language's A."] or
+    ["the look picker did not show within 20 s of the choice before it."] or
     ["the look picker's highlight was not read on look <n>."]. *)

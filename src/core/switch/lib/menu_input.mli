@@ -1,10 +1,9 @@
 (** The reads and presses a flow through a game's menus is made of: a wait, a
     button press (held 80 ms), a poll of the screen until a check holds (a read
     every 250 ms), and the first D-pad step across a grid of cells, column
-    first. Moved out of PLZA's new game (PokemonLZA_AutoStoryNewGame.cpp's
-    wait_for_frame and grid_moves) for the second game's new game. Unlike
-    {!Screen_poll}, the HOME menu does not end a poll: these flows start there.
-*)
+    first. Moved out of PLZA's new game (PokemonLZA_AutoStoryNewGame.cpp) for
+    the second game's new game. Unlike {!Screen_poll}, the HOME menu does not
+    end a poll: these flows start there. *)
 
 type 'screen game_steps = {
   read_screen : unit -> 'screen;

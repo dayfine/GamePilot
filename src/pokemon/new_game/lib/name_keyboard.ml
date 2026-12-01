@@ -11,7 +11,7 @@ let wait_until_shown steps reads =
   if Input.wait_for steps ~timeout_ms:keyboard_wait_ms reads.shown then (
     Input.wait steps keyboard_settle_ms;
     Ok ())
-  else Error "the name keyboard did not show within 20 s of the look's A."
+  else Error "the name keyboard did not show within 20 s of the look's choice."
 
 let typing_steps (steps : _ Input.game_steps) ~log reads :
     Switch.Keyboard_typing.game_steps =

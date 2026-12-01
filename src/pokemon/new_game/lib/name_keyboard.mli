@@ -2,8 +2,8 @@
     ({!Switch.Keyboard_typing}): the keyboard must show within 20 s, then 1 s
     for it to slide in (presses while it slides are dropped); the typing reads
     the cursor and the text field on the game's own screen read. Moved out of
-    PLZA's new game (PokemonLZA_AutoStoryNewGame.cpp's type_name) for the second
-    game's new game. *)
+    PLZA's new game (PokemonLZA_AutoStoryNewGame.cpp) for the second game's new
+    game. *)
 
 type 'screen reads = {
   shown : 'screen -> bool;  (** The keyboard is on screen. *)
@@ -16,7 +16,7 @@ type 'screen reads = {
 val wait_until_shown :
   'screen Switch.Menu_input.game_steps -> 'screen reads -> (unit, string) result
 (** Shown within 20 s, then 1 s waited; else [Error]
-    ["the name keyboard did not show within 20 s of the look's A."]. *)
+    ["the name keyboard did not show within 20 s of the look's choice."]. *)
 
 val typing_steps :
   'screen Switch.Menu_input.game_steps ->

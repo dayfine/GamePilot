@@ -1,9 +1,9 @@
 (** A new game's first steps on the Switch HOME menu: HOME must read (lit)
     within 2 s, else B (80 ms, released 1 s) to wake a dimmed screen and HOME
     within 2 s more; then the game's launch. Moved out of PLZA's new game
-    (PokemonLZA_AutoStoryNewGame.cpp's require_new_game_home) for the second
-    game's new game; the B is ours (the fork's HomeMenuDetector misses a dimmed
-    HOME, and B does nothing else there). *)
+    (PokemonLZA_AutoStoryNewGame.cpp) for the second game's new game; the B is
+    ours (the fork's HOME detector, NintendoSwitch_HomeMenuDetector.cpp, misses
+    a dimmed HOME, and B does nothing else there). *)
 
 (** Why it stopped. *)
 type error =
