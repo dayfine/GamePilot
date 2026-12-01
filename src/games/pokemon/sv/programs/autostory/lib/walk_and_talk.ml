@@ -36,6 +36,7 @@ type route = {
   mode : Story_walk.mode;
   talk : string;
   talked : string;
+  b_after_a : bool;
 }
 
 let failed route kind message =
@@ -100,6 +101,7 @@ let nemona_battle =
     mode = Directional_spam_a;
     talk = "starting the battle.";
     talked = "finished the battle.";
+    b_after_a = false;
   }
 
 let mom_sandwich =
@@ -110,20 +112,60 @@ let mom_sandwich =
     mode = Directional;
     talk = "get Mom's sandwich.";
     talked = "back in the overworld.";
+    b_after_a = false;
+  }
+
+let catch_tutorial =
+  {
+    name = "catch tutorial";
+    legs =
+      [
+        { bearing = 1.6; walk_ms = 2500 };
+        { bearing = 0.84; walk_ms = 3900 };
+        { bearing = 0.40; walk_ms = 12000 };
+        { bearing = 1.35; walk_ms = 3500 };
+        { bearing = 0.23; walk_ms = 0 };
+      ];
+    mode = Directional;
+    talk = "the catch tutorial: Nemona and the Lechonk.";
+    talked = "finished the catch tutorial.";
+    b_after_a = true;
   }
 
 let walk_release_ms = 400
 let door_limit_ms = 20_000
 let mash_limit_ms = 360_000
 
-let rec play_legs steps route = function
+(* A leg's walk can reach the talk early (a cutscene or a dialog, the minimap
+   gone): the legs left are skipped. *)
+let talk_started steps =
+  let s = steps.read_screen () in
+  s.dialog <> No_dialog || not s.overworld
+
+let play_leg steps route { bearing; walk_ms } =
+  let* () = Camera_turn.face (turn_steps steps route) bearing in
+  if walk_ms > 0 then
+    Input.stick_with steps.submit (0., 1.) ~hold_ms:walk_ms
+      ~release_ms:walk_release_ms;
+  Ok ()
+
+(* The first leg always plays; each later one only while the talk has not
+   started. *)
+let play_legs steps route legs =
+  let rec later = function
+    | [] -> Ok ()
+    | _ :: _ when talk_started steps ->
+        log steps route "reached the talk; the legs left are skipped.";
+        Ok ()
+    | leg :: rest ->
+        let* () = play_leg steps route leg in
+        later rest
+  in
+  match legs with
   | [] -> Ok ()
   | leg :: rest ->
-      let* () = Camera_turn.face (turn_steps steps route) leg.bearing in
-      if leg.walk_ms > 0 then
-        Input.stick_with steps.submit (0., 1.) ~hold_ms:leg.walk_ms
-          ~release_ms:walk_release_ms;
-      play_legs steps route rest
+      let* () = play_leg steps route leg in
+      later rest
 
 let run steps route =
   let* () = Tutorial_save.run (save_steps steps) in
@@ -131,6 +173,9 @@ let run steps route =
   let walk = walk_steps steps route in
   let* () = Story_walk.until_dialog walk route.mode ~limit_ms:door_limit_ms in
   log steps route route.talk;
-  let* () = Story_walk.mash_until_overworld walk ~limit_ms:mash_limit_ms in
+  let* () =
+    Story_walk.mash_until_overworld ~b_after_a:route.b_after_a walk
+      ~limit_ms:mash_limit_ms
+  in
   log steps route route.talked;
   Overworld_menu.open_menu (menu_steps steps route)

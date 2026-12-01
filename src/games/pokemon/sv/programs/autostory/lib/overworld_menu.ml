@@ -35,13 +35,31 @@ let back_to_overworld steps ~gap_ms =
   go 0
 
 let menu_wait_ms = 10_000
+let menu_retry_ms = 60_000
+let menu_look_ms = 3000
+
+(* The fork's loop: X again whenever the overworld shows, until the menu. *)
+let rec retry_menu steps ~until =
+  if steps.now () > until then
+    Error
+      (steps.failed "menu_failed" "the main menu did not open within 1 minute.")
+  else
+    match
+      wait_for steps ~timeout_ms:menu_look_ms (fun s ->
+          s.menu_open || s.overworld)
+    with
+    | Some s when s.menu_open -> Ok ()
+    | Some _ ->
+        steps.log "SV menu: the overworld again: X.";
+        press steps Wire.X;
+        retry_menu steps ~until
+    | None -> retry_menu steps ~until
 
 let open_menu steps =
   press steps Wire.X;
   match wait_for steps ~timeout_ms:menu_wait_ms (fun s -> s.menu_open) with
   | Some _ -> Ok ()
-  | None ->
-      Error (steps.failed "menu_failed" "the main menu did not open after X.")
+  | None -> retry_menu steps ~until:(steps.now () +. float_of_int menu_retry_ms)
 
 let map_wait_ms = 10_000
 let click = { Input.hold = 160; release = 160 }

@@ -29,7 +29,11 @@ val back_to_overworld :
     [overworld_failed] after the tenth. *)
 
 val open_menu : game_steps -> (unit, Engine_run.Failure.cause) result
-(** X, then the menu open within 10 s; else [menu_failed]. *)
+(** X, then the menu open within 10 s. Else, as the fork's
+    [enter_menu_from_overworld] (PokemonSV_MenuNavigation.cpp): for up to a
+    minute, X each time the overworld shows (looked for 3 s at a time), until
+    the menu; else [menu_failed]. The fork loops this way from the start; here
+    the first X keeps its 10 s wait, so a run where it works is unchanged. *)
 
 val unlock_minimap : game_steps -> (unit, Engine_run.Failure.cause) result
 (** Y, the map within 10 s (else [map_failed]), the right stick clicked twice

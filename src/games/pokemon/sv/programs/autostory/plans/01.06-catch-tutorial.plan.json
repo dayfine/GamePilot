@@ -1,0 +1,22 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "PA 006, PokemonSV_AutoStory_Segment_03.cpp (checkpoint_06)",
+    "notes": "Starts at the gate with the main menu open, where 01.05-mom-sandwich ends. Saves first, walks to Nemona in legs, each a camera turn by the minimap and a timed walk (one slides along the cliff by the path, so both places the first walks end in lead to her), mashes A through her catch tutorial and its battle with a Lechonk (which may be lost: the story goes on), and ends with the main menu open."
+  },
+  "checkpoint": {
+    "id": "01.06-catch-tutorial",
+    "title": "Nemona's catch tutorial",
+    "events": [
+      {
+        "id": "catch_tutorial",
+        "kind": "game_action",
+        "action": "catch_tutorial",
+        "why": "save, walk to Nemona in legs by camera turns, play her catch tutorial and open the main menu"
+      }
+    ]
+  }
+}
