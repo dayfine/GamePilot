@@ -157,7 +157,7 @@ let run_with_hud frames f =
 let test_cfg : Battle_catch_steps.config =
   {
     initial_active_slot = 1;
-    bag = { ball_row = 2; heal_row = 0 };
+    bag = { ball_row = 2; heal_row = None };
     event_timeout_ms = 5000;
   }
 
@@ -168,12 +168,7 @@ let caught_end ~balls_thrown:_ : Catch_runner.event = Caught
 let test_phase1_two_mon_catch () =
   let events =
     [
-      B.Action_menu;
-      B.Action_menu;
-      B.Action_menu;
-      B.Action_menu;
-      B.Action_menu;
-      B.Battle_over;
+      B.Action_menu; B.Action_menu; B.Action_menu; B.Action_menu; B.Battle_over;
     ]
   in
   let frames =
@@ -184,10 +179,9 @@ let test_phase1_two_mon_catch () =
       hud_frame ~foe_filled:12 ~player_filled:12 ~asleep:true;
       (* Turn 3: Slot 2 (Farfetch'd) uses False Swipe (move 0). *)
       hud_frame ~foe_filled:12 ~player_filled:12 ~asleep:true;
-      (* Turn 4: foe at 1/12 HP -> retreat to wall Slot 1, which swapped into
-         battle party position 1 when Slot 2 switched in. *)
-      hud_frame ~foe_filled:1 ~player_filled:12 ~asleep:true;
-      (* Turn 5: Slot 1 throws Luxury Ball (Poke_balls row 2). *)
+      (* Turn 4: foe asleep at 1/12 HP -> Slot 2 throws the Luxury Ball
+         (Poke_balls row 2): no retreat to Parasect, a turn the foe may wake
+         on. *)
       hud_frame ~foe_filled:1 ~player_filled:12 ~asleep:true;
     ]
   in
@@ -205,9 +199,9 @@ let test_phase1_two_mon_catch () =
   in
   assert_eq "phase1 caught" outcome
     (Catch_runner.Caught
-       { turns = 5; balls_thrown = 1; switches = 2; heals = 0 });
+       { turns = 4; balls_thrown = 1; switches = 1; heals = 0 });
   assert_eq "phase1 actions" (get_actions ())
-    [ Move 0; Switch 1; Move 0; Switch 1; Item (Bag.Poke_balls, 2, None) ];
+    [ Move 0; Switch 1; Move 0; Item (Bag.Poke_balls, 2, None) ];
   assert_eq "never calls Run" (List.mem Run (get_actions ())) false;
   assert_eq "probes subscribed once" (sub_count > 0) true
 
@@ -384,8 +378,43 @@ let test_battle_over_after_throw_asks_the_end () =
     (Catch_runner.Foe_fainted
        { turns = 1; balls_thrown = 1; switches = 0; heals = 0 })
 
+(* Console B, 2026-11-30: Parasect out at a sliver of HP, a shiny Articuno
+   asleep at 1/12: a ball, not a heal from the Items pocket's first row
+   (a Rare Candy there) nor a switch. *)
+let test_phase1_hurt_sleeper_throws () =
+  let battle, get_actions = make_fake_battle [ B.Action_menu; B.Battle_over ] in
+  let policy =
+    Battle_catch_steps.phase1_policy ~ball_name:"luxury-ball"
+      Battle_catch_steps.default_phase1_slots
+  in
+  let outcome, _ =
+    run_with_hud
+      [ hud_frame ~foe_filled:1 ~player_filled:1 ~asleep:true ]
+      (fun () ->
+        Catch_runner.run
+          (Battle_catch_steps.make ~battle ~catch_end:caught_end test_cfg)
+          policy)
+  in
+  assert_eq "hurt sleeper: caught" outcome
+    (Catch_runner.Caught
+       { turns = 1; balls_thrown = 1; switches = 0; heals = 0 });
+  assert_eq "hurt sleeper: a ball only" (get_actions ())
+    [ Item (Bag.Poke_balls, 2, None) ]
+
+(* No heal row configured: a heal fails with nothing pressed. *)
+let test_heal_without_row_presses_nothing () =
+  let battle, get_actions = make_fake_battle [] in
+  let steps = Battle_catch_steps.make ~battle ~catch_end:caught_end test_cfg in
+  let result, _ =
+    run_with_hud [] (fun () -> steps.execute Catch_state.Heal_active)
+  in
+  assert_eq "heal without a row fails" (Result.is_error result) true;
+  assert_eq "nothing pressed" (get_actions ()) []
+
 let () =
   test_battle_over_after_throw_asks_the_end ();
+  test_phase1_hurt_sleeper_throws ();
+  test_heal_without_row_presses_nothing ();
   test_phase1_two_mon_catch ();
   test_phase2_one_mon_catch ();
   test_phase2_paralysis_catch ();

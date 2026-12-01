@@ -216,7 +216,7 @@ let calibrated_shiny_at ~log st slot =
 let calibration_catch ~log st ~shiny_at ~party policy =
   log (st.label () ^ ": visual miss — catching it for calibration.");
   let bag =
-    { Battle_catch_steps.ball_row = st.spec.cal_ball_row; heal_row = 0 }
+    { Battle_catch_steps.ball_row = st.spec.cal_ball_row; heal_row = None }
   in
   let steps =
     Battle_catch_steps.make ~log { P.default_catch_config with bag }
