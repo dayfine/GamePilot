@@ -331,7 +331,6 @@
  (libraries
   ounit2
   matchers
-  yojson
   gamepilot.wire
   gamepilot.frlg_rng
   gamepilot.frlg_actions)

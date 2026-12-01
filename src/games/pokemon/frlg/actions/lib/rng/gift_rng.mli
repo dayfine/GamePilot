@@ -85,9 +85,8 @@ val decode :
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 (** Applies a persisted per-console Switch calibration entry to [plan]: its boot
-    offset and seed shift, and the in-game offset of the plan's dialog
-    ({!Gift_dialog.press_sequence}; a dialog that has learned none takes the
-    prize counter's, and 0 when that has none too). *)
+    offset and seed shift, and its {!Frlg_rng.Switch_rng_calibration.Gift}
+    in-game offset (0 when the console has learned none). *)
 
 val target :
   ?csf_offset:float -> plan -> (Frlg_rng.Gift_target.t, string) result
