@@ -90,7 +90,7 @@ let () =
          x3, down x2";
       case "a ride whose way out never changes the scene fails"
         (ride ~dims:false)
-        "failed lift_scene_stuck: a still scene after the lift did not show; \
-         up x3, left x3, up, A, down x3, A, B x5, left x5, down x3, right x3, \
-         down x2";
+        "failed dim_scene_stuck: a still scene after the dim warp did not \
+         show; up x3, left x3, up, A, down x3, A, B x5, left x5, down x3, \
+         right x3, down x2";
     ]

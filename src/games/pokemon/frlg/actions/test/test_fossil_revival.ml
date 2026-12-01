@@ -163,7 +163,11 @@ let room =
   |]
 
 let mat = (7, 9)
-let garett = (11, 8)
+
+(* The room's other person, who never moves: the in-game trader at (11, 8)
+   (Garett in pret's CinnabarIsland_PokemonLab_ExperimentRoom object
+   events). *)
+let trader = (11, 8)
 
 let step (x, y) = function
   | D.North -> (x, y - 1)
@@ -178,7 +182,7 @@ let walk ~doctor start legs =
     && y < Array.length room
     && x >= 0 && x < 15
     && room.(y).[x] = '.'
-    && p <> doctor && p <> garett
+    && p <> doctor && p <> trader
   in
   List.fold_left
     (fun at (leg : Room_legs.leg) ->

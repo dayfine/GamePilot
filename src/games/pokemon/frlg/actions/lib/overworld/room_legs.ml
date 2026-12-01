@@ -43,7 +43,7 @@ let step_into_fade direction =
   | Finished _ ->
       ignore
         (M.await_screen ~timeout_ms:warp_timeout_ms ~code:"no_warp_fade"
-           "the lift door's fade" faded));
+           "the warp's fade" faded));
   ignore
     (M.await_screen ~timeout_ms:fade_up_timeout_ms ~code:"fade_stuck"
        "the room after the fade" (fun m -> not (faded m)));
@@ -74,11 +74,11 @@ let dim_scene_over before =
 let wait_out_dim before =
   match before with
   | None ->
-      M.fail "lift_scene_stuck" "no screen before the step out of the lift"
+      M.fail "dim_scene_stuck" "no screen before the step into the dim warp"
   | Some before ->
       ignore
-        (M.await_screen ~timeout_ms:warp_timeout_ms ~code:"lift_scene_stuck"
-           "a still scene after the lift" (dim_scene_over before))
+        (M.await_screen ~timeout_ms:warp_timeout_ms ~code:"dim_scene_stuck"
+           "a still scene after the dim warp" (dim_scene_over before))
 
 let walk_leg ~log facing { direction; tiles; warp } =
   if tiles = 0 || !facing <> direction then
@@ -91,4 +91,4 @@ let walk_leg ~log facing { direction; tiles; warp } =
   done;
   if warp = Dim then (
     wait_out_dim before;
-    log "Lift: the dim fade out of the lift is over.")
+    log "Room: the dim warp is over.")

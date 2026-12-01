@@ -1,7 +1,8 @@
 (** A walk through a room with no map in the map set, by counted steps: each leg
     turns to its direction, steps its tiles one tap a tile (a wall or a person
     in the way takes a tap and no step), and a warp on its last step is waited
-    out. Moved unchanged from {!Lift_ride}, ported from the fork's room legs
+    out. Moved from {!Lift_ride} (its failure code and log now name no lift),
+    ported from the fork's room legs
     (Programs/AutoStory/PokemonFRLG_AutoStoryRooms: [walk_room_legs()]).
 
     Where it differs from the fork: a black fade is the fade reader's, and a dim
@@ -26,11 +27,11 @@ val leg : ?warp:warp -> Grid_geometry.Direction.t -> int -> leg
 
 val dim_warp_change : float
 (** How far (the three channels' summed change) the middle of the screen moves
-    from before the step out of the lift for the scene to count as gone: 30. *)
+    from before the step into a dim warp for the scene to count as gone: 30. *)
 
 val walk_leg :
   log:(string -> unit) -> Grid_geometry.Direction.t ref -> leg -> unit
 (** One leg from the player facing [!facing]: a turn tap first when the leg
     turns (or is a turn), then its step taps, then its warp waited out; leaves
     [facing] the leg's direction. Fails as [no_warp_fade], [fade_stuck] or
-    [lift_scene_stuck]. *)
+    [dim_scene_stuck]. *)

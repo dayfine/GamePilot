@@ -117,5 +117,3 @@ let ride ~log ride =
   pick_floor ~log ride;
   facing := D.North;
   List.iter (L.walk_leg ~log facing) lift_out_legs
-
-let dim_warp_change = L.dim_warp_change

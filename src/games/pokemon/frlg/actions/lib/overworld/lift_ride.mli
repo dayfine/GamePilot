@@ -12,7 +12,8 @@
     Where it differs: the fork confirms a warp by comparing whole frames
     ([warp_left_scene()]); here a black fade is the fade reader's, and the
     lift's way out, whose fade only dims, is the middle of the screen changing
-    from before the step and then holding still ({!dim_warp_change}). *)
+    from before the step and then holding still ({!Room_legs.dim_warp_change}).
+*)
 
 type lift = Rocket_hideout | Dept_store
 
@@ -50,12 +51,8 @@ val menu_presses : ride -> presses
 val arrival : ride -> Pokemon_engine.Pose.observed
 (** Where the ride leaves the player: [to_]'s exit. *)
 
-val dim_warp_change : float
-(** How far (the three channels' summed change) the middle of the screen moves
-    from before the step out of the lift for the scene to count as gone: 30. *)
-
 val ride : log:(string -> unit) -> ride -> unit
 (** From below the lift door, facing north: into the lift, to the panel, the
     floor picked, the ride settled, and out a tile south of the floor's lift
-    door. Fails as [no_warp_fade], [fade_stuck] or [lift_scene_stuck], or as the
+    door. Fails as [no_warp_fade], [fade_stuck] or [dim_scene_stuck], or as the
     settle's cause. *)
