@@ -43,6 +43,9 @@ type event =
   | Reservation_ended of { owner : string }  (** [owner] ended the loan *)
   | Overridden of { owner : string; for_owner : string }
       (** [owner] used a console reserved for [for_owner] anyway *)
+  | Keepawake_set of { owner : string; on : bool; seconds : int; key : string }
+      (** [owner] turned keep-awake on (pressing [key] after [seconds] idle) or
+          off, until the next run *)
 
 type line = { t_ms : int; event : event }
 (** One line of [history.jsonl]. *)

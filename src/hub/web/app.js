@@ -72,6 +72,23 @@ function claimLine(c) {
     <button class="secondary" onclick="event.stopPropagation(); stopConsole('${esc(c.id)}', ${force})">${label}</button></div>`;
 }
 
+// The keep-awake line on a console card (docs/design/Console-Control.md,
+// "Keep-awake"): the toggle in force until the next run, else the holder's own
+// default, and the button that turns it the other way.
+function keepAwakeLine(c) {
+  const k = c.keepawake;
+  const state = !k ? "the run's default" : k.on ? `on (${esc(k.key)} after ${esc(k.seconds)} s idle, by ${esc(k.by)})` : `off (by ${esc(k.by)})`;
+  const turnOn = Boolean(k && !k.on);
+  const label = turnOn ? 'Keep Awake On' : 'Keep Awake Off';
+  return `<div class="muted" style="margin-top:6px">Keep-awake: ${state}
+    <button class="secondary" onclick="event.stopPropagation(); setKeepAwake('${esc(c.id)}', ${turnOn})">${label}</button></div>`;
+}
+
+async function setKeepAwake(id, on) {
+  await fetch('/api/consoles/' + encodeURIComponent(id) + '/keepawake?on=' + (on ? '1' : '0'), { method: 'POST' });
+  await refreshAll();
+}
+
 async function stopConsole(id, force) {
   const q = force ? '?force=1' : '';
   await fetch('/api/consoles/' + encodeURIComponent(id) + '/stop' + q, { method: 'POST' });
@@ -166,6 +183,7 @@ async function loadConsoles() {
         </div>
         <div class="muted">${esc(c.backend.toUpperCase())} &mdash; ${esc(c.detail)}</div>
         ${claimLine(c)}
+        ${c.backend === 'switch' ? keepAwakeLine(c) : ''}
         ${c.active_run && !(c.claim && c.claim.state === 'held') ? `<div class="muted" style="margin-top:6px">Running: <strong>${esc(c.active_run.program)}</strong>${c.active_run.external ? ` (external, pid ${esc(c.active_run.pid)})` : ''}${c.active_run.watch_url ? ` &middot; <a href="${esc(watchHref(c.active_run.watch_url))}" target="_blank" onclick="event.stopPropagation()">Open Watch Page</a>` : ''}</div>` : ''}
       </div>`)
       .join('');

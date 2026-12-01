@@ -83,6 +83,17 @@ let announce k kind id =
     (Console_claim.Claim_record.kind_name kind)
     id id
 
+(* A run applies its own keep-awake default again: the toggle a person put in
+   force holds only until the next run (Console-Control.md, "Keep-awake"). *)
+let end_toggle ~root k (kind : Console_claim.Claim_record.kind) =
+  match kind with
+  | Session -> ()
+  | Run -> (
+      match Console_claim.Keepawake_toggle.clear ~root k with
+      | Ok () -> ()
+      | Error e ->
+          prerr_endline ("[Console] keep-awake toggle not cleared: " ^ e))
+
 (* Off and a reservation for someone else refuse the console as a holder
    does: [busy], with who and why. *)
 let on_console ~root k backend ~kind ~id ~busy body =
@@ -94,6 +105,7 @@ let on_console ~root k backend ~kind ~id ~busy body =
   with
   | Ok held ->
       announce k kind id;
+      end_toggle ~root k kind;
       held_body held ~owner backend body
   | Error e -> busy e
 

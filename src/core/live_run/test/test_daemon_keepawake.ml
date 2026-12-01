@@ -49,6 +49,34 @@ let free_port () =
 let no_daemon_is_an_error _ =
   assert_that (Daemon_keepawake.set ~port:(free_port ()) nudge) is_error
 
+(* Keepawake_control with no daemon on the console: the toggle is saved and
+   the next daemon takes it. *)
+let temp_root () =
+  let root = Filename.temp_file "keepawake_control_" "" in
+  Sys.remove root;
+  root
+
+let toggle_without_daemon _ =
+  assert_that
+    (Result.map snd
+       (Keepawake_control.toggle ~root:(temp_root ()) "B" ~owner:"bob" ~on:false
+          ()))
+    (is_ok_and_holds
+       (equal_to ~printer:Keepawake_control.describe_told
+          Keepawake_control.No_daemon))
+
+let off_is_zero_seconds _ =
+  assert_that
+    (Keepawake_control.wire_setting
+       { on = false; seconds = 180; key = "RStickNudge" })
+    (match_setting ~seconds:(equal_to 0) ~key:(equal_to "RStickNudge"))
+
+let bad_key_refused _ =
+  assert_that
+    (Keepawake_control.toggle ~root:(temp_root ()) "B" ~owner:"bob" ~on:true
+       ~key:"Q" ())
+    is_error
+
 let () =
   run_test_tt_main
     ("daemon_keepawake"
@@ -59,4 +87,8 @@ let () =
            "a refusal names the daemon's error"
            >:: refusal_names_the_daemons_error;
            "no daemon on the port is an error" >:: no_daemon_is_an_error;
+           "a toggle with no daemon is saved for the next"
+           >:: toggle_without_daemon;
+           "off is 0 seconds on the wire" >:: off_is_zero_seconds;
+           "a key the daemon does not press is refused" >:: bad_key_refused;
          ])

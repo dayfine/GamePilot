@@ -40,7 +40,9 @@ let handle_get_consoles st =
   match
     Ui_api.consoles_json ~path
       ~active_run:(Run_manager.active_for_console st ext)
-      ~claim:(Run_manager.claim st) ()
+      ~claim:(Run_manager.claim st)
+      ~keepawake:(Keepawake_api.in_force ~root:(Run_manager.claims_root st))
+      ()
   with
   | Ok j -> json_resp http_ok j
   | Error e -> err_resp http_server_error e
@@ -80,10 +82,37 @@ let handle_manual manual caller console action body =
   in
   of_result result
 
+(* POST /api/consoles/<id>/keepawake?on=1|0: the hub acts as the OS user. *)
+let handle_keepawake st (console, on) =
+  of_result
+    (Keepawake_api.toggle
+       ~root:(Run_manager.claims_root st)
+       ~owner:(Console_claim.Owner.current ())
+       console ~on)
+
+(* GET /api/keepawake?watch_port=N: a watch page's console. *)
+let handle_keepawake_lookup st watch_port =
+  of_result
+    (let* consoles =
+       map_err http_server_error
+         (Console_config.load ~path:(Run_manager.config_path st) ())
+     in
+     Keepawake_api.find_by_watch_port
+       ~root:(Run_manager.claims_root st)
+       consoles ~watch_port)
+
 let handle_post st ?manual caller path body =
-  match Manual_control.action_of_path path with
-  | Some (console, action) -> handle_manual manual caller console action body
-  | None -> handle_stop st path
+  match
+    (Manual_control.action_of_path path, Keepawake_api.toggle_of_path path)
+  with
+  | Some (console, action), _ -> handle_manual manual caller console action body
+  | None, Some toggle -> handle_keepawake st toggle
+  | None, None -> handle_stop st path
+
+let handle_get st path =
+  match Keepawake_api.watch_port_of_path path with
+  | Some port -> handle_keepawake_lookup st port
+  | None -> err_resp http_not_found ("not found: GET " ^ path)
 
 let route ?manual ?(caller = Manual_access.nobody) st meth path body =
   Run_manager.reap_all st;
@@ -107,4 +136,5 @@ let route ?manual ?(caller = Manual_access.nobody) st meth path body =
   | "GET", "/api/manual" ->
       json_resp http_ok (Manual_control.status_json manual caller)
   | "POST", p -> handle_post st ?manual caller p body
+  | "GET", p -> handle_get st p
   | _ -> err_resp http_not_found ("not found: " ^ meth ^ " " ^ path)

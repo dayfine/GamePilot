@@ -27,6 +27,7 @@ type event =
   | Reserved of { for_owner : string; owner : string; note : string }
   | Reservation_ended of { owner : string }
   | Overridden of { owner : string; for_owner : string }
+  | Keepawake_set of { owner : string; on : bool; seconds : int; key : string }
 
 type line = { t_ms : int; event : event }
 
@@ -130,6 +131,9 @@ let event_fields = function
   | Reservation_ended { owner } -> access "reservation_ended" ~owner []
   | Overridden { owner; for_owner } ->
       access "overridden" ~owner [ ("for", `String for_owner) ]
+  | Keepawake_set { owner; on; seconds; key } ->
+      access "keepawake" ~owner
+        [ ("on", `Bool on); ("seconds", `Int seconds); ("key", `String key) ]
 
 let line_json l = `Assoc (("t_ms", `Int l.t_ms) :: event_fields l.event)
 
@@ -148,6 +152,18 @@ let access_of_fields f name =
   | _ ->
       Result.map (fun for_owner -> Overridden { owner; for_owner }) (text "for")
 
+let keepawake_of_fields f =
+  let* owner = string_field f "owner" in
+  let* on =
+    match field f "on" with
+    | Ok (`Bool b) -> Ok b
+    | Ok _ -> Error "on: expected a bool"
+    | Error e -> Error e
+  in
+  let* seconds = int_field f "seconds" in
+  let* key = string_field f "key" in
+  Ok (Keepawake_set { owner; on; seconds; key })
+
 let event_of_fields f = function
   | "taken" ->
       Result.map
@@ -165,6 +181,7 @@ let event_of_fields f = function
          else Stop_asked { id; owner })
   | ("off" | "on" | "reserved" | "reservation_ended" | "overridden") as name ->
       access_of_fields f name
+  | "keepawake" -> keepawake_of_fields f
   | other -> Error ("unknown history event " ^ other)
 
 let line_of_json json =
@@ -188,3 +205,6 @@ let describe = function
   | Reservation_ended { owner } -> "reservation ended by " ^ owner
   | Overridden { owner; for_owner } ->
       Printf.sprintf "used by %s despite the reservation for %s" owner for_owner
+  | Keepawake_set { owner; on = true; seconds; key } ->
+      Printf.sprintf "keep-awake on by %s: %s after %d s idle" owner key seconds
+  | Keepawake_set { owner; on = false; _ } -> "keep-awake off by " ^ owner

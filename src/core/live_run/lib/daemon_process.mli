@@ -78,7 +78,8 @@ val start :
     folder always: the daemon keeps the run's notes there and, when recording,
     its frames (Watch-Page.md, Past runs). [flags] are the user's --record,
     --no-record and --keepawake, as given. The claim records the daemon
-    (Claim.set_daemon) once it is ready. *)
+    (Claim.set_daemon) once it is ready, and the daemon is told the console's
+    keep-awake toggle, when one is in force ({!Keepawake_control}). *)
 
 val stop : t -> unit
 (** Asks the daemon to shut down (the [shutdown] method: every button released),

@@ -53,7 +53,7 @@ let backend_fields (c : Console_config.console) =
       ]
   | Mgba { port } -> [ ("backend", `String "mgba"); ("mgba_port", `Int port) ]
 
-let json ~active_run ~claim (c : Console_config.console) =
+let json ~active_run ~claim ~keepawake (c : Console_config.console) =
   let ready, detail = health c and active = active_run c and held = claim c in
   `Assoc
     ([
@@ -65,5 +65,6 @@ let json ~active_run ~claim (c : Console_config.console) =
        ("watch_port", opt_json (fun p -> `Int p) c.watch_port);
        ("active_run", Option.value active ~default:`Null);
        ("claim", claim_json held);
+       ("keepawake", Keepawake_api.toggled_json (keepawake c));
      ]
     @ backend_fields c)
