@@ -109,5 +109,8 @@ val next_slot :
     the box title to the next box ([scrolls box]: the LEFTs or RIGHTs on the
     title from the [box]th box walked; [None]: no more boxes). *)
 
+val on_box_screen : look -> bool
+(** A box screen (one showing a Pokémon's data can read as the overworld). *)
+
 val read_slot : box:int -> slot:int -> blank_looks:int -> look -> slot_read
 (** What the hand's slot shows on this look. *)
