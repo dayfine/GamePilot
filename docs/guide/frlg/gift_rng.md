@@ -25,15 +25,16 @@ Save with at least one free party slot and your game options set to **Mono** sou
 button mode, standing where the gift needs you. A gift needs no Poké Balls.
 
 - **A Game Corner prize** (Celadon Game Corner prize room, the clerk on the right who trades
-  Pokémon): facing the clerk with enough coins in the Coin Case for the prize. FireRed's list:
+  Pokémon): facing the clerk with enough coins in the Coin Case for the prize. FireRed's list,
+  top to bottom:
 
-  | Prize | Row | Coins |
-  |---|---|---|
-  | Abra | 1 | 180 |
-  | Clefairy | 2 | 500 |
-  | Dratini | 3 | 2,800 |
-  | Scyther | 4 | 5,500 |
-  | Porygon | 5 | 9,999 |
+  | Prize | Coins |
+  |---|---|
+  | Abra | 180 |
+  | Clefairy | 500 |
+  | Dratini | 2,800 |
+  | Scyther | 5,500 |
+  | Porygon | 9,999 |
 
   Each attempt is reset before the prize is saved, so the coins are spent only once, on the shiny.
 - **Hitmonchan or Hitmonlee** (Saffron City Dojo, after beating the Karate Master): directly facing
@@ -108,13 +109,13 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gif
 <!-- /generated -->
 
 1. **Target search:** Reads the seed table (the Switch's on the Switch), applies the console's
-   calibration for the gift's dialog when running on the Switch, and finds the earliest shiny
+   `gift` calibration when running on the Switch, and finds the earliest shiny
    Method 1 advance for your TID and SID that the dialog's presses leave time for.
 2. **Timed claim:** Hard-resets, presses A on the title screen at the target seed delay, loads the
    save, waits out the recap, goes through the dialog (for a prize: the list scrolled to its row)
    and presses its last A at the target advance.
 3. **Shiny check:** Mashes B past the nickname and opens the new party member's Summary. A shiny
-   passes (the runner saves it); a miss corrects the console's offsets for that dialog from the
+   passes (the runner saves it); a miss corrects the console's `gift` offsets from the
    Summary's nature and IVs and resets (up to 25 attempts).
 
 ## When it stops
@@ -137,10 +138,8 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gif
 - On Switch, console boot and in-game timing offsets depend on your console's calibration entry,
   the one of the console the run drives (`--console ID`); a run whose console is not configured
   is refused before any button.
-- The boot offset is the console's; the in-game offset is kept per dialog: `gift` (the prize
-  clerk's, the key every gift shared before), `gift_dojo`, `gift_fossil`, `gift_eevee` and
-  `gift_lapras`. A dialog that has learned none starts from the prize clerk's and corrects it on
-  its first miss.
+- All gifts share the console's `gift` in-game offset with the Game Corner prizes, so the first
+  attempts of a new gift may miss while the rolling calibration moves it.
 - The Dojo, fossil, Lapras and Eevee dialogs' presses and fixed durations are the fork's
   (`PokemonFRLG_BlindNavigation.cpp`), with GamePilot's 5 s recap lead and a 2 s floor before the
   timed A. They have not yet been run on a console here.

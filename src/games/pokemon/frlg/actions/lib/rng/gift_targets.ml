@@ -3,25 +3,44 @@ type how = Prize of prize | Dialog of Gift_dialog.t
 type t = { species : string; place : string; how : how }
 
 let prize_room = "Celadon Game Corner prize room"
-let prize species p = { species; place = prize_room; how = Prize p }
 let gift dialog species place = { species; place; how = Dialog dialog }
 
-(* FireRed's prize rows and prices (CeladonCity_GameCorner_PrizeRoom). *)
-let all =
+type price = { prize : string; coins : int }
+
+(* FireRed's prices (CeladonCity_GameCorner_PrizeRoom); the rows are
+   Game_corner.fire_red_prizes's. *)
+let prices =
   [
-    prize "abra" { row = 0; coins = 180 };
-    prize "clefairy" { row = 1; coins = 500 };
-    prize "dratini" { row = 2; coins = 2800 };
-    prize "scyther" { row = 3; coins = 5500 };
-    prize "porygon" { row = 4; coins = 9999 };
-    gift Dojo_ball "hitmonchan" "Saffron City Dojo";
-    gift Dojo_ball "hitmonlee" "Saffron City Dojo";
-    gift Fossil_scientist "omanyte" "Cinnabar Lab";
-    gift Fossil_scientist "kabuto" "Cinnabar Lab";
-    gift Fossil_scientist "aerodactyl" "Cinnabar Lab";
-    gift Lapras_gift "lapras" "Silph Co. 7F";
-    gift Eevee_ball "eevee" "Celadon Condominiums roof room";
+    { prize = "abra"; coins = 180 };
+    { prize = "clefairy"; coins = 500 };
+    { prize = "dratini"; coins = 2800 };
+    { prize = "scyther"; coins = 5500 };
+    { prize = "porygon"; coins = 9999 };
   ]
+
+let prize row species =
+  List.find_map
+    (fun p ->
+      if p.prize = species then
+        Some
+          { species; place = prize_room; how = Prize { row; coins = p.coins } }
+      else None)
+    prices
+
+let prizes =
+  List.filter_map Fun.id (List.mapi prize Game_corner.fire_red_prizes)
+
+let all =
+  prizes
+  @ [
+      gift Dojo_ball "hitmonchan" "Saffron City Dojo";
+      gift Dojo_ball "hitmonlee" "Saffron City Dojo";
+      gift Fossil_scientist "omanyte" "Cinnabar Lab";
+      gift Fossil_scientist "kabuto" "Cinnabar Lab";
+      gift Fossil_scientist "aerodactyl" "Cinnabar Lab";
+      gift Lapras_gift "lapras" "Silph Co. 7F";
+      gift Eevee_ball "eevee" "Celadon Condominiums roof room";
+    ]
 
 let ids = List.map (fun t -> t.species) all
 
@@ -43,7 +62,7 @@ let dialog t =
 let prize_row t = match t.how with Prize p -> p.row | Dialog _ -> 0
 
 let how_text = function
-  | Prize p -> Printf.sprintf "prize row %d for %d coins" p.row p.coins
+  | Prize p -> Printf.sprintf "a prize for %d coins" p.coins
   | Dialog Prize_counter -> "a Game Corner prize"
   | Dialog Dojo_ball -> "talk to its Poke Ball and answer YES"
   | Dialog Fossil_scientist -> "the revived fossil, from the scientist"
@@ -51,24 +70,5 @@ let how_text = function
   | Dialog Lapras_gift -> "from the Silph employee"
 
 let describe t = Printf.sprintf "%s (%s, %s)" t.species t.place (how_text t.how)
-
-let of_species species =
-  Option.to_result (find species)
-    ~none:
-      (Printf.sprintf "target %s is not one of %s" species
-         (String.concat ", " ids))
-
-let ( let* ) = Result.bind
-
-let arg ~options ~where args =
-  let* key = Json_field.string_opt ~where "species_option" args in
-  let* species = Json_field.string ~where "species" args in
-  match key with
-  | None -> Ok (species, None)
-  | Some key -> (
-      let species =
-        Option.value ~default:species (Run_options.find options key)
-      in
-      match of_species species with
-      | Ok t -> Ok (species, Some t)
-      | Error e -> Json_field.error "%s%s" where e)
+let of_species = Target_option.resolve ~ids ~find
+let arg = Target_option.arg ~ids ~find
