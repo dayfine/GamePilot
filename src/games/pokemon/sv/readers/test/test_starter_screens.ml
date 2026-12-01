@@ -1,8 +1,8 @@
 (* 01.03-pick-starter's own readers (Tutorial_card, Menu_highlight) on console
    A's frames of the checkpoint's screens (English, 2026-11-30,
    images/starter): the auto-heal tutorial's card over the open menu, the menu
-   lit on Bag over a bright sky and on the lead party card, Clavell's grey box
-   and the overworld. Each frame reads as everything it shows; and each frame
+   lit on Bag over a bright sky and on the lead party card, Clavell's grey box,
+   the overworld and the white stairs to Nemona's house (no dialog box). Each frame reads as everything it shows; and each frame
    with its colors shifted as another capture card might show it
    (fixtures/starter.shifted.probes.jsonl, regen_fixture.sh), named
    <shift>/<frame>, reads as the frame itself. *)
@@ -12,13 +12,20 @@ open Matchers
 open Sv_readers
 
 (* Everything the checkpoint's own readers read on one frame. *)
-type reading = { tutorial : bool; menu_lit : bool } [@@deriving show]
+type dialog = Dialog_box.t = No_dialog | Printing | Finished [@@deriving show]
 
-let blank = { tutorial = false; menu_lit = false }
+type reading = { tutorial : bool; menu_lit : bool; dialog : dialog }
+[@@deriving show]
+
+let blank = { tutorial = false; menu_lit = false; dialog = No_dialog }
 
 let reading (probes : (string * Wire.probe_result) list) =
   let m : Effects.measurements = { seq = 1; t_ms = 0.; probes } in
-  { tutorial = Tutorial_card.shown m; menu_lit = Menu_highlight.shown m }
+  {
+    tutorial = Tutorial_card.shown m;
+    menu_lit = Menu_highlight.shown m;
+    dialog = Dialog_box.read m;
+  }
 
 let fixture name =
   Image_probe_fixtures.read_image_probes ("fixtures/" ^ name ^ ".probes.jsonl")
@@ -30,13 +37,16 @@ let find_frame frames name =
 
 let expected =
   [
-    ("auto-heal-card-page-2", { tutorial = true; menu_lit = true });
-    ("auto-heal-card-page-3", { tutorial = true; menu_lit = true });
-    ("clavell-dialog", blank);
+    ("auto-heal-card-page-2", { blank with tutorial = true; menu_lit = true });
+    ("auto-heal-card-page-3", { blank with tutorial = true; menu_lit = true });
+    ("clavell-dialog", { blank with dialog = Printing });
     ("menu-bag-over-sky", { blank with menu_lit = true });
     ("menu-party-card", { blank with menu_lit = true });
     ("overworld-after-swap", blank);
     ("overworld-battle-prompt", blank);
+    ("stairs-below", blank);
+    ("stairs-climbing", blank);
+    ("stairs-top", blank);
   ]
 
 let frames = fixture "starter"
@@ -66,12 +76,33 @@ let shifted_case (path, probes) =
       assert_that (reading probes)
         (equal_to ~printer:show_reading (reading original))
 
+(* Run 11's wire log at 62.47 s (console A, 2026-11-30): the band and the arrow
+   on a white stair in the sun, the closest the stairs came to a grey box. *)
+let white_stair _ =
+  let probes : (string * Wire.probe_result) list =
+    [
+      ( "sv.dialog_band",
+        Color_stats
+          {
+            mean = { r = 244.48; g = 253.27; b = 253.76 };
+            stddev = { r = 8.81; g = 5.43; b = 1.34 };
+          } );
+      ( "sv.dialog_arrow",
+        Color_count
+          { fraction = 1.0; mean = Some { r = 247.69; g = 255.0; b = 253.39 } }
+      );
+      ("sv.dialog_navy_arrow", Color_count { fraction = 0.0; mean = None });
+    ]
+  in
+  assert_that (reading probes) (equal_to ~printer:show_reading blank)
+
 let () =
   run_test_tt_main
     ("SV starter screens"
     >::: [
            "every frame has an expectation" >:: every_frame_expected;
            "every frame shifted 9 ways" >:: every_frame_shifted;
+           "a white stair is no grey box" >:: white_stair;
          ]
          @ List.map frame_case expected
          @ List.map shifted_case shifted)
