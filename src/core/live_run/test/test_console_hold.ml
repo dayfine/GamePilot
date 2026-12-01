@@ -133,6 +133,27 @@ let test_dry_run_takes_none _ =
     (hold root (switch None) (fun _ -> Claim.list ~root))
     (is_ok_and_holds is_empty)
 
+(* A toggle a person put in force holds only until the next run, which
+   applies its own default; a session keeps it. *)
+let toggle_after kind =
+  let root = temp_root () in
+  let toggle = Console_claim.Keepawake_toggle.turned ~on:false None in
+  ignore
+    (Console_claim.Keepawake_toggle.set ~root "console-a" ~owner:"bob" toggle);
+  ignore
+    (Console_hold.with_target ~root ~consoles
+       (switch (Some "/dev/cu.board-a"))
+       ~kind ~id:"run-1"
+       ~busy:(fun e -> failwith ("busy: " ^ e))
+       ignore);
+  Console_claim.Keepawake_toggle.read ~root "console-a"
+
+let test_run_ends_toggle _ =
+  assert_that (toggle_after R.Run) (is_ok_and_holds is_none)
+
+let test_session_keeps_toggle _ =
+  assert_that (toggle_after R.Session) (is_ok_and_holds (is_some_and __))
+
 let test_run_id _ =
   assert_that
     (String.starts_with ~prefix:"frlg.mail_glitch-2"
@@ -161,4 +182,6 @@ let () =
            "an Off console is busy, with its note" >:: test_off_is_busy;
            "a dry run takes no claim" >:: test_dry_run_takes_none;
            "a run ID is the label and the time" >:: test_run_id;
+           "a run ends the keep-awake toggle" >:: test_run_ends_toggle;
+           "a session keeps the keep-awake toggle" >:: test_session_keeps_toggle;
          ])

@@ -17,3 +17,10 @@
  (libraries unix ounit2 matchers gamepilot.console_claim)
  (preprocess
   (pps ppx_test_matcher)))
+
+(test
+ (name test_keepawake_toggle)
+ (modules test_keepawake_toggle)
+ (libraries unix yojson ounit2 matchers gamepilot.console_claim)
+ (preprocess
+  (pps ppx_deriving.show ppx_test_matcher)))

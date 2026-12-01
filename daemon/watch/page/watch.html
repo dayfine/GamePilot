@@ -25,6 +25,9 @@
   Through the hub this page comes from the hub's own build, whatever the run
   daemon's age: the run supplies only data (events, stream, frame, summary,
   stop).
+  Keep-awake: the console's toggle, read and changed through the OCaml hub
+  (gamepilot ui, port 47902 or ?ui=N; watch_keepawake.js), offered with Stop's
+  token.
   A checkpoint series' page (/series/ID/, Watch-Page.md, One page per series)
   is this page for the whole series: the Run card is the series' record
   (series.json, polled), every checkpoint with its state, runs and times;
@@ -50,6 +53,8 @@
   <span id="conn">connecting…</span>
   <span id="source-state" hidden></span>
   <span id="attempt-badge" hidden></span>
+  <span id="keepawake-state" hidden></span>
+  <button id="keepawake" type="button" hidden title="Turn the console's keep-awake on or off until the next run (through the hub, gamepilot ui)">Keep Awake Off</button>
   <button id="stop" type="button" title="Release all buttons and end the program">Stop</button>
   <span id="readonly" hidden title="Open the URL with ?token=… (the runner prints it) to get Stop">read-only</span>
 </header>
@@ -151,6 +156,7 @@
 <script src="watch_health.js"></script>
 <script src="watch_events.js"></script>
 <script src="watch_sidebar.js"></script>
+<script src="watch_keepawake.js"></script>
 <script src="watch.js"></script>
 </body>
 </html>

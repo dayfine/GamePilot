@@ -362,6 +362,10 @@ the guide send people there first. It is never in the path, though:
 5. Keep-awake: the registry's game defaults (FireRed B, PLZA's `RStickNudge` moved out of its series,
    the right-stick nudge for the rest), the `consoles.json` override, the setting in
    `console.json`, the set-keep-awake RPC, the toggles and `console keepawake --console ID`.
+   The RPC (`keepawake.set`), the toggle in `console.json` ending at the next run, the hub's and
+   the watch page's toggles and `console keepawake on|off --console ID` came first (2026-12-01);
+   until the game defaults land, turning it on with nothing before uses the right-stick nudge every
+   180 s.
 6. `ctl --console ID`, and the shared wake step.
 7. One hub: the C++ hub's listing, history, series and past-run pages move to the OCaml hub; the
    login item.

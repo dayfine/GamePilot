@@ -25,8 +25,8 @@ let usage =
   ^ Status_command.usage ^ Ctl_command.usage ^ Runs_command.usage
   ^ Switch_devices.usage ^ Bring_up_command.usage ^ Console_park_command.usage
   ^ Console_status_command.usage ^ Console_access_command.usage
-  ^ Stop_command.usage ^ Setup_command.usage ^ Ui_command.usage
-  ^ "  gamepilot --version\n"
+  ^ Console_keepawake_command.usage ^ Stop_command.usage ^ Setup_command.usage
+  ^ Ui_command.usage ^ "  gamepilot --version\n"
 
 let version_string () =
   let ver = if Version.version = "" then "dev" else Version.version in
@@ -98,6 +98,8 @@ let () =
       exit_with (Console_status_command.main flags)
   | "console" :: (("off" | "on" | "reserve" | "release") as action) :: flags ->
       exit_with (Console_access_command.main action flags)
+  | "console" :: "keepawake" :: args ->
+      exit_with (Console_keepawake_command.main args)
   | "console" :: args -> exit_with (Console_park_command.main args)
   | "stop" :: flags -> exit_with (Stop_command.main flags)
   | "setup" :: args -> exit_with (Setup_command.main_setup args)

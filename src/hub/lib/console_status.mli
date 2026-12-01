@@ -19,7 +19,10 @@ val status :
 val json :
   active_run:(Console_config.console -> Yojson.Safe.t option) ->
   claim:(Console_config.console -> Console_claim.Claim.state) ->
+  keepawake:
+    (Console_config.console -> Console_claim.Keepawake_toggle.toggled option) ->
   Console_config.console ->
   Yojson.Safe.t
 (** One console of [GET /api/consoles]: [id], [name], [ready], [status],
-    [detail], [watch_port], [active_run], [claim] and its backend's fields. *)
+    [detail], [watch_port], [active_run], [claim], [keepawake] (the toggle in
+    force, {!Keepawake_api.toggled_json}) and its backend's fields. *)

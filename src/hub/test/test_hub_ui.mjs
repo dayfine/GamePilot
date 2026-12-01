@@ -672,6 +672,32 @@ test('Once a stop was asked, the button forces', async () => {
   assert.match(els.consolesGrid.innerHTML, /stopConsole\('console-b', true\)">Force Stop/);
 });
 
+test('A Switch console card shows the keep-awake in force and a button to turn it off', async () => {
+  const { sandbox, els } = createHubSandbox(sampleFixtures());
+  await sandbox.refreshAll();
+  assert.match(els.consolesGrid.innerHTML, /Keep-awake: the run's default/);
+  assert.match(els.consolesGrid.innerHTML, /setKeepAwake\('console-b', false\)">Keep Awake Off/);
+});
+
+test('A console toggled off says who did it and offers to turn it back on', async () => {
+  const f = sampleFixtures();
+  f['GET /api/consoles'].json.consoles[1].keepawake =
+    { on: false, seconds: 180, key: 'RStickNudge', by: 'difan', at_ms: 0 };
+  const { sandbox, els } = createHubSandbox(f);
+  await sandbox.refreshAll();
+  assert.match(els.consolesGrid.innerHTML, /Keep-awake: off \(by difan\)/);
+  assert.match(els.consolesGrid.innerHTML, /setKeepAwake\('console-b', true\)">Keep Awake On/);
+});
+
+test('The keep-awake button posts the console toggle', async () => {
+  const f = sampleFixtures();
+  f['POST /api/consoles/console-b/keepawake?on=0'] = { json: { console: 'console-b' } };
+  const { sandbox, fetchLog } = createHubSandbox(f);
+  await sandbox.refreshAll();
+  await sandbox.setKeepAwake('console-b', false);
+  assert.ok(fetchLog.some((c) => c.method === 'POST' && c.url === '/api/consoles/console-b/keepawake?on=0'));
+});
+
 // ---------------------------------------------------------------------------
 // Manual control, end to end (docs/design/Hub-Manual-Control.md): the real hub
 // (src/_build/default/bin/gamepilot.exe ui --manual-control local), a fake
@@ -715,6 +741,8 @@ async function startFakeDaemon() {
         } else if (msg.method === 'submit' && p.commands[0].press.includes('Home')) {
           reply({ jsonrpc: '2.0', id: msg.id, error: { code: -32602, message: 'backend mgba has no button Home',
             data: { backend: 'mgba', button: 'Home' } } });
+        } else if (msg.method === 'keepawake.set') {
+          reply({ jsonrpc: '2.0', id: msg.id, result: { seconds: p.seconds, key: p.key } });
         } else if (msg.method === 'submit') {
           reply({ jsonrpc: '2.0', id: msg.id, result: { batch_id: p.batch_id, start_seq: 40 } });
           reply({ jsonrpc: '2.0', method: 'batch_done', params: { batch_id: p.batch_id, seq: 42, t_ms: 700.5 } });
@@ -857,6 +885,24 @@ test('Manual control: a tap the daemon refuses is logged with why',
     page.key('KeyH');
     await waitFor('the log line', async () => logLines(page).length === 1);
     assert.match(logLines(page)[0], /class="refused">Home · daemon error -32602/);
+  } finally {
+    await hub.stop();
+  }
+});
+
+test('Keep-awake off from the hub reaches the session\'s daemon and answers a watch page',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub([]);
+  try {
+    const r = await fetch(hub.base + '/api/consoles/b/keepawake?on=0', { method: 'POST' });
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get('access-control-allow-origin'), '*');
+    const body = await r.json();
+    assert.equal(body.keepawake.on, false);
+    const set = hub.daemon.received.find((m) => m.method === 'keepawake.set');
+    assert.deepEqual(set.params, { seconds: 0, key: 'RStickNudge' });
+    const consoles = await (await fetch(hub.base + '/api/consoles')).json();
+    assert.equal(consoles.consoles[0].keepawake.on, false);
   } finally {
     await hub.stop();
   }

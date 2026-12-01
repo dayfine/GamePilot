@@ -37,6 +37,13 @@
     cursor: pointer;
   }
   #stop:disabled { opacity: 0.5; cursor: default; }
+  #keepawake-state { margin-left: auto; color: var(--muted); font-size: 13px; }
+  #keepawake {
+    background: var(--panel); color: var(--text); border: 1px solid var(--line);
+    border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer;
+  }
+  #keepawake:disabled { opacity: 0.5; cursor: default; }
+  #keepawake-state:not([hidden]) ~ #stop { margin-left: 0; }
   #readonly { margin-left: auto; color: var(--muted); font-size: 13px; }
   #side-toggle { background: var(--panel); color: var(--text); border: 1px solid var(--line);
                  border-radius: 6px; padding: 4px 9px; font-size: 16px; line-height: 1;

@@ -6,6 +6,7 @@
   gamepilot.console_config
   gamepilot.effects
   gamepilot.live
+  gamepilot.live_run
   gamepilot.wire
   gamepilot.program_registry
   gamepilot.run_options

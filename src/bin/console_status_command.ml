@@ -62,10 +62,17 @@ let line_of name text = function
   | Ok None -> []
   | Error e -> [ name ^ " unreadable: " ^ e ]
 
-(* Off and the reservation, a line each when set. *)
+let keepawake_line (t : Console_claim.Keepawake_toggle.toggled) =
+  Printf.sprintf "keep-awake %s since %s (by %s), until the next run"
+    (Console_claim.Keepawake_toggle.describe t.setting)
+    (date_time t.at_ms) t.by
+
+(* Off, the reservation and the keep-awake toggle, a line each when set. *)
 let access_lines ~root key =
   line_of "off.json" off_line (Access.off ~root key)
   @ line_of "reserve.json" reserved_line (Access.reservation ~root key)
+  @ line_of "console.json" keepawake_line
+      (Console_claim.Keepawake_toggle.read ~root key)
 
 let print_console ~root ~history key =
   Printf.printf "%s: %s\n" key (state_text (Claim.read ~root key));

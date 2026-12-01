@@ -111,6 +111,8 @@ let take ~root key ~kind ~id ~owner =
   | None -> take_free ~key d (new_holder ~kind ~id ~owner)
 
 let holder (h : held) = h.holder
+let held_key (h : held) = Filename.basename h.dir
+let held_root (h : held) = Filename.dirname h.dir
 
 let set_daemon (h : held) daemon =
   h.holder <- { h.holder with daemon };

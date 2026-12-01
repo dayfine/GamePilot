@@ -48,6 +48,12 @@ val take :
 val holder : held -> Claim_record.holder
 (** Who holds it: this process, as {!take} recorded. *)
 
+val held_key : held -> string
+(** The console's key, as {!take} was given it. *)
+
+val held_root : held -> string
+(** The claims folder {!take} was given. *)
+
 val set_daemon : held -> Claim_record.daemon option -> (unit, string) result
 (** Records the daemon the holder runs now, or none between daemons. *)
 

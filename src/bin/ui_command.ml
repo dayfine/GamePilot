@@ -56,28 +56,42 @@ let caller peer raw : Ui_hub.Manual_access.caller =
       Ui_hub.Ui_api.header raw Ui_hub.Manual_access.control_header = Some "1";
   }
 
-let dispatch_raw ?manual st peer raw =
+(* A watch page, on its daemon's port, reads the keep-awake routes' answers. *)
+let cors_header path =
+  if Ui_hub.Keepawake_api.cross_origin path then
+    "Access-Control-Allow-Origin: *\r\n"
+  else ""
+
+let answer ?manual st peer raw (meth, path, req_body) =
   let code, ctype, body =
-    match Ui_hub.Ui_api.split_http raw with
-    | Some (meth, path, req_body) ->
-        Ui_hub.Http_router.route ?manual ~caller:(caller peer raw) st meth path
-          req_body
-    | None ->
-        ( http_bad_request,
-          "application/json; charset=utf-8",
-          "{\"error\":\"malformed HTTP request\"}" )
+    Ui_hub.Http_router.route ?manual ~caller:(caller peer raw) st meth path
+      req_body
+  in
+  (code, ctype, body, cors_header path)
+
+let malformed =
+  ( http_bad_request,
+    "application/json; charset=utf-8",
+    "{\"error\":\"malformed HTTP request\"}",
+    "" )
+
+let dispatch_raw ?manual st peer raw =
+  let code, ctype, body, cors =
+    Option.fold ~none:malformed
+      ~some:(answer ?manual st peer raw)
+      (Ui_hub.Ui_api.split_http raw)
   in
   Printf.sprintf
     "HTTP/1.1 %d %s\r\n\
      Content-Type: %s\r\n\
      Content-Length: %d\r\n\
      Cache-Control: no-store\r\n\
-     Connection: close\r\n\
+     %sConnection: close\r\n\
      \r\n\
      %s"
     code
     (Ui_hub.Ui_api.status_text code)
-    ctype (String.length body) body
+    ctype (String.length body) cors body
 
 let close_quietly fd =
   match Unix.close fd with () -> () | exception Unix.Unix_error _ -> ()

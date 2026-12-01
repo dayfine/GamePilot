@@ -165,6 +165,21 @@ let terminate pid =
       signal Sys.sigkill;
       ignore (exits_by pid (Unix.gettimeofday () +. kill_after_s))))
 
+(* The keep-awake toggle in force on the console, if any, outlives one
+   daemon: the new one is told it at once (Console-Control.md, "Keep-awake"). *)
+let report_told = function
+  | Keepawake_control.No_daemon -> ()
+  | told ->
+      prerr_endline
+        ("[Console] keep-awake toggle: " ^ Keepawake_control.describe_told told)
+
+let tell_keepawake (t : t) =
+  Option.iter
+    (fun held ->
+      report_told (Keepawake_control.tell_new_daemon held ~port:t.port))
+    t.claim;
+  t
+
 (* A daemon that started but is not usable (no port, or not in the claim) is
    ended, so it never drives the board with no holder knowing. *)
 let ended_unusable pid e =
@@ -197,6 +212,7 @@ let start ?watch ?(flags = []) ~daemon ~target ~port ~wire_log ~out_file
            { pid; out_file; port; watch_port = None; claim = target.held }
            (Unix.gettimeofday () +. ready_timeout_s))
         (record_daemon ?watch)
+      |> Result.map tell_keepawake
       |> Result.map_error (ended_unusable pid)
   | exception Unix.Unix_error (e, _, _) ->
       Unix.close out;

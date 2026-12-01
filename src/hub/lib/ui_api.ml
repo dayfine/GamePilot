@@ -84,15 +84,17 @@ let devices_json () =
       ("capture_devices", `List (List.map capture_json captures));
     ]
 
-let consoles_json ?path ~active_run ~claim () =
+let console_list ~active_run ~claim ~keepawake consoles =
+  `List (List.map (Console_status.json ~active_run ~claim ~keepawake) consoles)
+
+let consoles_json ?path ~active_run ~claim ~keepawake () =
   let resolved = Option.value path ~default:(Console_config.default_path ()) in
   let* consoles = Console_config.load ~path:resolved () in
   Ok
     (`Assoc
        [
          ("config_path", `String resolved);
-         ( "consoles",
-           `List (List.map (Console_status.json ~active_run ~claim) consoles) );
+         ("consoles", console_list ~active_run ~claim ~keepawake consoles);
        ])
 
 let decode_console_upsert json =
