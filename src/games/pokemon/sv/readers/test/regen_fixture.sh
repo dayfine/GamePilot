@@ -12,6 +12,10 @@
 # colors shifted as another capture card might show them, by
 # dev/reader_fixtures/shift_frame.py (brightness times 0.9 and 1.1, one channel
 # plus or minus 12, 10% toward mid-grey), named <shift>/<image>. shift_frame.py
+# needs Pillow. And fixtures/map-tutorial.probes.jsonl and its
+# .shifted.probes.jsonl: images/map-tutorial (console A's 002-map-tutorial
+# screens, English, 2026-11-30) probed with 002's readers
+# (write_probe_spec.exe map-tutorial), the same way. shift_frame.py
 # needs Pillow ($SHIFT_PYTHON, default python3; e.g. "uv run --with pillow
 # python3").
 #
@@ -57,3 +61,17 @@ for pair in text-speed:fast skip-cutscenes:on show-nicknames:dont-show; do
     $(ls -d */*.jpg)) \
     > "$here/fixtures/settings.$row.shifted.probes.jsonl"
 done
+
+mt="$work/map-tutorial"
+mkdir -p "$mt/shifted"
+cp games/pokemon/sv/assets/map/*.png games/pokemon/sv/assets/dialog/*.png "$mt"
+cp games/pokemon/sv/assets/map/*.png games/pokemon/sv/assets/dialog/*.png "$mt/shifted"
+cp "$here"/images/map-tutorial/*.jpg "$mt"
+"_build/default/$here/write_probe_spec.exe" map-tutorial > "$mt/spec.json"
+cp "$mt/spec.json" "$mt/shifted/spec.json"
+(cd "$mt" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/map-tutorial.probes.jsonl"
+(cd "$here/images/map-tutorial" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$mt/shifted" $(ls *.jpg))
+(cd "$mt/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/map-tutorial.shifted.probes.jsonl"

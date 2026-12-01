@@ -2,23 +2,34 @@ type t = No_dialog | Printing | Finished
 
 let band : Frame_pixels.t = { x = 540; y = 948; w = 800; h = 15 }
 let arrow : Frame_pixels.t = { x = 1382; y = 920; w = 34; h = 32 }
+let navy_arrow : Frame_pixels.t = { x = 1384; y = 920; w = 32; h = 42 }
 let band_id = "sv.dialog_band"
 let arrow_id = "sv.dialog_arrow"
+let navy_arrow_id = "sv.dialog_navy_arrow"
 
 let white : Wire.color_range =
   let lo = 200 and hi = 255 in
   { min = (lo, lo, lo); max = (hi, hi, hi) }
 
-let arrow_probe ~picture =
+let navy : Wire.color_range =
+  let green_lo = 30 and blue_lo = 70 in
+  let red_hi = 90 and green_hi = 140 and blue_hi = 200 in
+  { min = (0, green_lo, blue_lo); max = (red_hi, green_hi, blue_hi) }
+
+let count_probe ~picture id area (range : Wire.color_range) =
   Option.map
     (fun box ->
-      Wire.color_count_probe ~id:arrow_id ~box ~delivery:Every ~min:white.min
-        ~max:white.max)
-    (Frame_pixels.probe_box ~picture arrow)
+      Wire.color_count_probe ~id ~box ~delivery:Every ~min:range.min
+        ~max:range.max)
+    (Frame_pixels.probe_box ~picture area)
 
 let probes ~picture =
   List.filter_map Fun.id
-    [ Frame_pixels.stats_probe ~picture band_id band; arrow_probe ~picture ]
+    [
+      Frame_pixels.stats_probe ~picture band_id band;
+      count_probe ~picture arrow_id arrow white;
+      count_probe ~picture navy_arrow_id navy_arrow navy;
+    ]
 
 type teal_range = {
   red_max : float;
@@ -46,13 +57,18 @@ let teal (s : Switch.Solid_color.stats) =
   && Switch.Solid_color.sum s.stddev <= t.max_spread
 
 let min_arrow_fraction = 0.08
+let min_navy_fraction = 0.05
 
-let arrow_shows m =
-  match Effects.probe m arrow_id with
-  | Some (Wire.Color_count { fraction; _ }) -> fraction >= min_arrow_fraction
+let shows m id least =
+  match Effects.probe m id with
+  | Some (Wire.Color_count { fraction; _ }) -> fraction >= least
   | _ -> false
+
+let state arrow = if arrow then Finished else Printing
 
 let read m =
   match Switch.Solid_color.stats m band_id with
-  | Some s when teal s -> if arrow_shows m then Finished else Printing
+  | Some s when teal s -> state (shows m arrow_id min_arrow_fraction)
+  | Some s when Menu_colors.light_grey s ->
+      state (shows m navy_arrow_id min_navy_fraction)
   | _ -> No_dialog
