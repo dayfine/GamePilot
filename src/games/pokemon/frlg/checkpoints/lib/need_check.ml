@@ -205,3 +205,5 @@ let row read need =
   | Badges names -> badges_row read ~need:text names
   | Hall_of_fame -> hall_of_fame_row read ~need:text
   | Caught_at_least n -> caught_row read ~need:text n
+  | Free_party_slots n ->
+      with_party read text (fun m -> Party_room.party_size - List.length m >= n)
