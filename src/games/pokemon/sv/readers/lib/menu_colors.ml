@@ -2,7 +2,7 @@ type range = { lo : float; hi : float }
 
 let between r v = v >= r.lo && v <= r.hi
 let yellow_red_min = 200.
-let yellow_green = { lo = 150.; hi = 230. }
+let yellow_green = { lo = 150.; hi = 250. }
 let yellow_blue_max = 80.
 
 let yellow (s : Switch.Solid_color.stats) =
@@ -24,6 +24,15 @@ let light_grey (s : Switch.Solid_color.stats) =
   s.mean.r >= grey_min && s.mean.g >= grey_min && s.mean.b >= grey_min
   && Switch.Solid_color.sum s.stddev <= grey_max_spread
 
+let slate_max = 110.
+let slate_max_spread = 40.
+let slate_blue_red_gap = 45.
+
+let slate (s : Switch.Solid_color.stats) =
+  s.mean.r < slate_max && s.mean.g < slate_max && s.mean.b < slate_max
+  && Float.abs (s.mean.b -. s.mean.r) <= slate_blue_red_gap
+  && Switch.Solid_color.sum s.stddev <= slate_max_spread
+
 type row = Lit | Dark | Other
 
 let row s = if yellow s then Lit else if dark_blue s then Dark else Other
@@ -35,3 +44,9 @@ let only_lit rows =
     List.find_map
       (fun (i, r) -> if r = Lit then Some i else None)
       (List.mapi (fun i r -> (i, r)) rows)
+
+let lit_among ~dark stats =
+  only_lit
+    (List.map
+       (fun s -> if yellow s then Lit else if dark s then Dark else Other)
+       stats)

@@ -4,13 +4,34 @@
    with the label of the tag given as the only argument
    ({!Sv_readers.Language_list}), the look picker and the ready screen
    ({!Sv_readers.New_game_screens}) and the name keyboard
-   ({!Switch.Keyboard_typing}). Each template is named by its file, which the
-   script copies beside the spec. *)
+   ({!Switch.Keyboard_typing}); or, given [settings ROW VALUE], 001-settings'
+   readers (Main_menu, Options_menu with that row and value searched, Yes_no,
+   Dialog_box). Each template is named by its file, which the script copies
+   beside the spec. *)
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
+let base name = Filename.basename name
+
+let settings_probes row value =
+  let open Sv_readers in
+  Main_menu.probes ~picture:native
+  @ Options_menu.screen_probes ~picture:native
+  @ Options_menu.target_probes ~picture:native
+      ~row:(base (Options_menu.row_template row))
+      ~value:(Some (base (Options_menu.value_template value)))
+  @ Yes_no.probes ~picture:native
+  @ Dialog_box.probes ~picture:native
+
+let print probes =
+  let request =
+    Wire.json_of_message (Request { id = 1; call = Subscribe probes })
+  in
+  print_endline
+    (Yojson.Safe.pretty_to_string (Yojson.Safe.Util.member "params" request))
 
 let () =
   match Sys.argv with
+  | [| _; "settings"; row; value |] -> print (settings_probes row value)
   | [| _; tag |] ->
       let open Sv_readers in
       let probes =
@@ -21,10 +42,5 @@ let () =
         @ New_game_screens.probes ~picture:native
         @ Switch.Keyboard_typing.probes
       in
-      let request =
-        Wire.json_of_message (Request { id = 1; call = Subscribe probes })
-      in
-      print_endline
-        (Yojson.Safe.pretty_to_string
-           (Yojson.Safe.Util.member "params" request))
-  | _ -> prerr_endline "usage: write_probe_spec TAG"
+      print probes
+  | _ -> prerr_endline "usage: write_probe_spec TAG | settings ROW VALUE"
