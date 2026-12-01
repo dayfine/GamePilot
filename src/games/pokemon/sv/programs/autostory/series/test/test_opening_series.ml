@@ -4,7 +4,10 @@
    01.01-options's second pass (2026-11-30: the save, the 17 rows already set
    by the first, the save prompt answered Yes); map_tutorial: 01.02-map-tutorial's
    fourth pass in a row (2026-11-30: the save, the house's walks and talks, the Rotom
-   Phone, the map's tutorial and fixed view).
+   Phone, the map's tutorial and fixed view); pick_starter: 01.03-pick-starter's
+   third pass in a row on its final code (2026-11-30: the save, the camera
+   turned by the minimap's N, the walk to Nemona's house, Fuecoco, the auto-heal
+   tutorial, the moves swapped).
 
    The others: the actual wire logs of gamepilot run sv.autostory using
    --replay video and the fake board. Both videos show the Packages glyph on a synthetic 720p
@@ -18,6 +21,7 @@ let plan = Filename.concat plan_dir "00.01-opening-movie.plan.json"
 let new_game_plan = Filename.concat plan_dir "00.00-new-game.plan.json"
 let settings_plan = Filename.concat plan_dir "01.01-options.plan.json"
 let map_tutorial_plan = Filename.concat plan_dir "01.02-map-tutorial.plan.json"
+let pick_starter_plan = Filename.concat plan_dir "01.03-pick-starter.plan.json"
 
 let replay ?(plan = plan) log code _ =
   match Runs.replay log plan [] with
@@ -50,6 +54,8 @@ let () =
            >:: replay ~plan:settings_plan "settings.wire.jsonl" 0;
            "recorded map tutorial"
            >:: replay ~plan:map_tutorial_plan "map_tutorial.wire.jsonl" 0;
+           "recorded pick starter"
+           >:: replay ~plan:pick_starter_plan "pick_starter.wire.jsonl" 0;
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;
