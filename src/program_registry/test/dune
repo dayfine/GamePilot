@@ -26,8 +26,8 @@
   gamepilot.repo_io))
 
 (test
- (name test_static_rng_target)
- (modules test_static_rng_target)
+ (name test_rng_target_options)
+ (modules test_rng_target_options)
  (libraries
   ounit2
   matchers

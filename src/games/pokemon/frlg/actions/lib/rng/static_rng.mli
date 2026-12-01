@@ -90,9 +90,9 @@ val decode :
 
     With ["species_option"] (a run option's key, ["target"] in the
     [frlg.static_rng] plans), the species is that option's value when the run
-    gives one, else ["species"], and must be an encounter of {!Static_targets},
-    whose trigger it takes in place of ["trigger"] ([bad_args] for a gift or an
-    unknown species, naming the checkpoint to run). *)
+    gives one, else ["species"], and must be one of {!Static_targets}, whose
+    trigger it takes in place of ["trigger"] ([bad_args] for an unknown species,
+    naming the targets). *)
 
 val press_sequence : trigger -> Frlg_rng.Switch_rng_calibration.press_sequence
 (** The calibration's press sequence for [trigger]: [Talk] learns

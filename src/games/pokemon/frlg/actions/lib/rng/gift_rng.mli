@@ -76,17 +76,18 @@ val decode :
     [default_frame_model], itself ["mgba"]), ["advances"], and ["attempts"].
 
     The dialog: with ["species_option"] (a run option's key, ["target"] in the
-    [frlg.static_rng] plans), the species is that option's value when the run
-    gives one, else ["species"], and must be a gift of {!Static_targets}, whose
-    dialog it takes ([bad_args] for an encounter or an unknown species, naming
-    the checkpoint to run). Without it, ["dialog"] ({!Gift_dialog.to_string}'s
-    words, default ["prize_counter"]), and for the prize counter ["prize_row"]
-    (int or decimal string 0..4). *)
+    [frlg.gift_rng] plan), the species is that option's value when the run gives
+    one, else ["species"], and must be one of {!Gift_targets}, whose dialog and
+    prize row it takes ([bad_args] for an unknown species, naming the gifts).
+    Without it, ["dialog"] ({!Gift_dialog.to_string}'s words, default
+    ["prize_counter"]), and for the prize counter ["prize_row"] (int or decimal
+    string 0..4). *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 (** Applies a persisted per-console Switch calibration entry to [plan]: its boot
-    offset and seed shift, and its {!Frlg_rng.Switch_rng_calibration.Gift}
-    in-game offset (0 when the console has learned none). *)
+    offset and seed shift, and the in-game offset of the plan's dialog
+    ({!Gift_dialog.press_sequence}; a dialog that has learned none takes the
+    prize counter's, and 0 when that has none too). *)
 
 val target :
   ?csf_offset:float -> plan -> (Frlg_rng.Gift_target.t, string) result

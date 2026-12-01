@@ -127,7 +127,9 @@ let gift_rng t (_ : Pokemon_engine.Plan.event) args =
   let* plan = Gift_rng.decode ~options ~fallback ~default_frame_model args in
   let* plan, persistence =
     apply_switch_calibration t ~frame_model:plan.frame_model
-      ~apply:Gift_rng.apply_calibration ~press_sequence:Gift plan
+      ~apply:Gift_rng.apply_calibration
+      ~press_sequence:(Gift_dialog.press_sequence plan.dialog)
+      plan
   in
   Menu_input.run (run_gift_rng t ?persistence plan)
 

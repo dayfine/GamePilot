@@ -279,6 +279,10 @@ than the save's last passing checkpoint.
 | drowzee | 1 |  | 15-switch-drowzee |
 | scyther | 1 |  | 10-shiny-scyther |
 | electabuzz | 1 |  |  |
+| hitmonchan | 1 |  | frlg.gift_rng (target=hitmonchan) |
+| omanyte | 2 | omastar | frlg.gift_rng (target=omanyte) |
+| hitmonlee | 1 |  |  |
+| hitmontop | 1 |  |  |
 <!-- /generated -->
 
 ## Known limits
