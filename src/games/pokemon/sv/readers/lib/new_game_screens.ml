@@ -11,10 +11,10 @@ let centre look =
     top_centre_y + (i / columns * centre_step_y) )
 
 (* Each from the look's centre. *)
-let inside_offset : Frame_pixels.t = { x = -98; y = 35; w = 8; h = 10 }
-let ring_offset : Frame_pixels.t = { x = -118; y = -15; w = 6; h = 30 }
+let inside_offset : Switch.Native_box.t = { x = -98; y = 35; w = 8; h = 10 }
+let ring_offset : Switch.Native_box.t = { x = -118; y = -15; w = 6; h = 30 }
 
-let from_centre look (o : Frame_pixels.t) : Frame_pixels.t =
+let from_centre look (o : Switch.Native_box.t) : Switch.Native_box.t =
   let x, y = centre look in
   { o with x = x + o.x; y = y + o.y }
 
@@ -25,10 +25,10 @@ let ring_id look = Printf.sprintf "sv.look%d_ring" look
 let ready_rows = 3
 let ready_first_top = 230
 let ready_row_step = 80
-let ready_strip : Frame_pixels.t = { x = 470; y = 15; w = 70; h = 50 }
+let ready_strip : Switch.Native_box.t = { x = 470; y = 15; w = 70; h = 50 }
 let ready_strip_id i = Printf.sprintf "sv.ready_row%d" i
 let warning_id = "sv.ready_warning"
-let warning_band : Frame_pixels.t = { x = 55; y = 125; w = 845; h = 45 }
+let warning_band : Switch.Native_box.t = { x = 55; y = 125; w = 845; h = 45 }
 
 let warning_red : Wire.color_range =
   let red_lo = 200 and channel_max = 255 and others_hi = 120 in
@@ -36,7 +36,7 @@ let warning_red : Wire.color_range =
 
 let min_warning_fraction = 0.02
 
-let ready_strip_box i : Frame_pixels.t =
+let ready_strip_box i : Switch.Native_box.t =
   {
     ready_strip with
     y = ready_first_top + (i * ready_row_step) + ready_strip.y;
@@ -47,21 +47,21 @@ let warning_probe ~picture =
     (fun box ->
       Wire.color_count_probe ~id:warning_id ~box ~delivery:Every
         ~min:warning_red.min ~max:warning_red.max)
-    (Frame_pixels.probe_box ~picture warning_band)
+    (Switch.Native_box.probe_box ~picture warning_band)
 
 let all_looks = List.init looks (fun i -> i + 1)
 
 let look_probes ~picture l =
-  let stats = Frame_pixels.stats_probe ~picture in
-  [ stats (inside_id l) (inside l); stats (ring_id l) (ring l) ]
+  let stats id box = Switch.Box_color.probe ~picture ~id box in
+  stats (inside_id l) (inside l) @ stats (ring_id l) (ring l)
 
 let ready_probe ~picture i =
-  Frame_pixels.stats_probe ~picture (ready_strip_id i) (ready_strip_box i)
+  Switch.Box_color.probe ~picture ~id:(ready_strip_id i) (ready_strip_box i)
 
 let probes ~picture =
-  List.filter_map Fun.id
-    ((warning_probe ~picture :: List.concat_map (look_probes ~picture) all_looks)
-    @ List.init ready_rows (ready_probe ~picture))
+  Option.to_list (warning_probe ~picture)
+  @ List.concat_map (look_probes ~picture) all_looks
+  @ List.concat (List.init ready_rows (ready_probe ~picture))
 
 let read_all m ids =
   let stats = List.filter_map (Switch.Solid_color.stats m) ids in

@@ -114,7 +114,7 @@ let row_probes ~picture k =
   in
   List.concat
     [
-      Box_color.probe ~picture ~id:(slot_id k) (right_strip k);
+      Switch.Box_color.probe ~picture ~id:(slot_id k) (right_strip k);
       band "top" top_band_y;
       band "bottom" bottom_band_y;
       Pixel_shares.probe ~picture ~id:(text_id k) (text_span k)
@@ -124,7 +124,7 @@ let row_probes ~picture k =
 let probes ~picture =
   List.concat_map (row_probes ~picture) (List.init max_rows Fun.id)
 
-let slot_of (s : Box_color.stats) =
+let slot_of (s : Switch.Box_color.stats) =
   let m = s.mean in
   let panel =
     m.r <= panel_max_red && m.g <= panel_max_green && m.b >= panel_min_blue
@@ -138,7 +138,9 @@ let slot_of (s : Box_color.stats) =
   else Other
 
 let slot m k =
-  match Box_color.read m (slot_id k) with Some s -> slot_of s | None -> Other
+  match Switch.Box_color.read m (slot_id k) with
+  | Some s -> slot_of s
+  | None -> Other
 
 (* The slots from the bottom up, to the first that is neither. *)
 let slots m =
