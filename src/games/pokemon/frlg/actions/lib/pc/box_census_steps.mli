@@ -60,7 +60,7 @@ val total_boxes : int
 (** 14. *)
 
 val max_looks : t -> int
-(** The looks {!next} may take so far: the opening's 240, every slot twice, 50
+(** The looks {!next} may take so far: the opening's 240, every slot twice, 60
     for each box change, and 57 for each summary opened and one more, so a
     census that opens every slot's summary has its budget. *)
 

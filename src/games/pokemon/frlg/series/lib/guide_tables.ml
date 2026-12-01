@@ -142,3 +142,35 @@ let preflight ~plan_dir ids =
   Ok
     (String.concat "\n"
        ([ "| Resume from | The pre-flight checks |"; "|---|---|" ] @ rows))
+
+(* {1 The dex ledger} needs.json's lines, as the guide's table. *)
+
+let ledger_row json =
+  let text key =
+    match Json_field.find key json with
+    | Some (`String s) -> s
+    | Some (`Int n) -> string_of_int n
+    | Some (`List l) ->
+        String.concat ", "
+          (List.filter_map (function `String s -> Some s | _ -> None) l)
+    | _ -> ""
+  in
+  Printf.sprintf "| %s | %s | %s | %s |" (text "species") (text "wanted")
+    (cell (text "also"))
+    (cell (text "checkpoint"))
+
+let dex_needs ~plan_dir =
+  let file = Dex_needs.path ~plan_dir in
+  let* json = Repo_io.Json_file.read file in
+  let* fields = Json_field.as_object (file ^ ": ") json in
+  let* needs =
+    Json_field.records ~where:(file ^ ": ") "needs" fields (fun ~where:_ o ->
+        Ok o)
+  in
+  Ok
+    (String.concat "\n"
+       ([
+          "| Species | Wanted | Evolutions counted as it | Checkpoint |";
+          "|---|---|---|---|";
+        ]
+       @ List.map ledger_row needs))

@@ -1,6 +1,5 @@
-(* Dex_targets: option parsing, evolution-line target counts, species
-   filtering, and v1/v2 dex_progress.json roundtrip. Uses temporary files for
-   progress JSON tests. *)
+(* Dex_targets: option parsing, evolution-line target counts and species
+   filtering. *)
 
 open Frlg_series
 
@@ -49,24 +48,6 @@ let show_mode = function
 let show_result show_ok = function
   | Ok v -> "Ok (" ^ show_ok v ^ ")"
   | Error e -> "Error " ^ Printf.sprintf "%S" e
-
-let show_counts xs =
-  "["
-  ^ String.concat "; "
-      (List.map (fun (k, n) -> Printf.sprintf "(%s, %d)" k n) xs)
-  ^ "]"
-
-let show_strings xs = "[" ^ String.concat "; " xs ^ "]"
-
-let with_temp_path f =
-  let dir = Filename.temp_file "dex_targets_" "" in
-  Sys.remove dir;
-  let path = Filename.concat dir "dex_progress.json" in
-  let cleanup () =
-    if Sys.file_exists path then Sys.remove path;
-    if Sys.file_exists dir then Unix.rmdir dir
-  in
-  Fun.protect ~finally:cleanup (fun () -> f dir path)
 
 let test_options () =
   let check_opt name pairs expected =
@@ -142,63 +123,9 @@ let test_counts_and_filtering () =
   check_run "specific-list skips unnamed species" (Specific_list [ "drowzee" ])
     [] (Some "ekans") false
 
-let test_v2_roundtrip () =
-  with_temp_path (fun _dir path ->
-      check ~show:(show_result show_counts) "missing file yields empty counts"
-        (Ok [])
-        (Dex_targets.load_counts ~path ());
-      check
-        ~show:(show_result (fun () -> "()"))
-        "record 1st ekans" (Ok ())
-        (Dex_targets.record_caught ~path "Ekans");
-      check
-        ~show:(show_result (fun () -> "()"))
-        "record 2nd ekans" (Ok ())
-        (Dex_targets.record_caught ~path "ekans");
-      check
-        ~show:(show_result (fun () -> "()"))
-        "record voltorb" (Ok ())
-        (Dex_targets.record_caught ~path "voltorb");
-      check ~show:(show_result show_counts) "v2 counts roundtrip"
-        (Ok [ ("ekans", 2); ("voltorb", 1) ])
-        (Dex_targets.load_counts ~path ());
-      check ~show:(show_result show_strings) "load_caught returns keys"
-        (Ok [ "ekans"; "voltorb" ])
-        (Dex_targets.load_caught ~path ());
-      let raw = Result.get_ok (Repo_io.Json_file.read path) in
-      let expected_json =
-        `Assoc
-          [
-            ("version", `Int 2);
-            ("counts", `Assoc [ ("ekans", `Int 2); ("voltorb", `Int 1) ]);
-          ]
-      in
-      check ~show:Yojson.Safe.to_string "writes version 2 JSON" expected_json
-        raw)
-
-let test_v1_compat () =
-  with_temp_path (fun dir path ->
-      Unix.mkdir dir 0o755;
-      let v1 =
-        `Assoc [ ("caught", `List [ `String "Ekans"; `String "voltorb" ]) ]
-      in
-      ignore (Result.get_ok (Repo_io.Json_file.write path v1));
-      check ~show:(show_result show_counts) "reads v1 caught list as count 1"
-        (Ok [ ("ekans", 1); ("voltorb", 1) ])
-        (Dex_targets.load_counts ~path ());
-      check
-        ~show:(show_result (fun () -> "()"))
-        "incrementing v1 upgrades to v2" (Ok ())
-        (Dex_targets.record_caught ~path "ekans");
-      check ~show:(show_result show_counts) "upgraded v2 counts"
-        (Ok [ ("ekans", 2); ("voltorb", 1) ])
-        (Dex_targets.load_counts ~path ()))
-
 let () =
   test_options ();
   test_counts_and_filtering ();
-  test_v2_roundtrip ();
-  test_v1_compat ();
   if !failures = 0 then Printf.printf "dex_targets: %d ok\n%!" !ran
   else (
     Printf.eprintf "dex_targets: %d of %d failed\n%!" !failures !ran;

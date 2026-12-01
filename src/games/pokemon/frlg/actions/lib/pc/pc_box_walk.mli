@@ -78,6 +78,11 @@ val box_slots : int
 val total_boxes : int
 (** 14 (pokefirered [TOTAL_BOXES_COUNT]). *)
 
+val box_change_presses : int
+(** 6: the most presses a change of box takes (START, RIGHT twice on the title,
+    DOWN, LEFT twice), each of which may wait out a screen that does not settle;
+    the withdraw's and the census's look budgets count it. *)
+
 val blank_reads : int
 (** 2: looks at a slot whose panel shows something but no species, before the
     hand moves on: the panel may still be drawing. *)
