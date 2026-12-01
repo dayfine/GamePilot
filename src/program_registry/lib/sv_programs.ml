@@ -22,7 +22,7 @@ let autostory =
     backends = [ Switch ];
     viewport = Native;
     rules = Sv_story;
-    options = [];
+    options = Sv_actions.New_game_choices.decls;
   }
 
 let all = [ autostory ]

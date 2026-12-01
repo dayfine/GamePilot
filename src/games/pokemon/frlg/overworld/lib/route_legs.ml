@@ -51,11 +51,13 @@ let marks w place d (step : _ Grid_planning.Leg.step) tiles (stalled, slow) =
   ( (if stalls w step then tiles :: stalled else stalled),
     if Frlg_steps.slow_step w place d step.next then tiles :: slow else slow )
 
-(* A ledge hop is pokefirered's two-tile jump, 32 frames at any gait
-   (event_object_movement.c, sJumpDurations {16, 16, 32}): two tiles' time at
-   a walk, four at a run. Timed as two at a run, "south 16" from Fuchsia's
-   landing over four hops ended mid-hop at Route 19 (13, 4), four tiles short
-   (mGBA, 2026-11-30-26-seafoam-west-entrance-testing-2). *)
+(* A ledge hop is pokefirered's far jump (GetJump2MovementAction,
+   JUMP_DISTANCE_FAR), 32 frames at any gait (distanceToTime in
+   DoJumpSpriteMovement, src/event_object_movement.c): two tiles' time at a
+   walk, four at a run. The fork's tile_time() times it as two at any gait;
+   timed so at a run, "south 16" from Fuchsia City over four hops was released
+   mid-hop at Route 19 (13, 4), four tiles short (mGBA, 2026-11-30,
+   26-seafoam-west-entrance testing-2). *)
 let hop_time ~running w place d =
   let tiles = Frlg_steps.hop_tiles w place d in
   if running && tiles > 1 then 2 * tiles else tiles
