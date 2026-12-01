@@ -6,6 +6,7 @@ let party_has_species = "party_has_species"
 let bag_has_item = "bag_has_item"
 let coins_at_least = "coins_at_least"
 let on_map = "on_map"
+let route12_snorlax_gone = "route12_snorlax_gone"
 let max_party_slot = 6
 
 let on_map_arg condition =
@@ -40,6 +41,7 @@ type parsed =
   | Party_species of string
   | Bag_item of { slug : string; min_qty : int }
   | Coins of int
+  | Route12_snorlax_gone
 
 let split_prefix condition =
   match String.index_opt condition ':' with
@@ -91,6 +93,7 @@ let parse_condition condition =
         (parse_bag_arg arg)
   | Some (k, arg) when k = coins_at_least ->
       Option.map (fun n -> Coins n) (parse_positive arg)
+  | None when condition = route12_snorlax_gone -> Some Route12_snorlax_gone
   | _ -> None
 
 let reads_pokedex condition = pokedex_condition condition <> None
@@ -227,6 +230,12 @@ let read_coins ~log () =
   | Error { code = "not_in_bag"; _ } -> Ok (Some 0)
   | other -> other
 
+let read_bridge () =
+  match Frlg_readers.Route12_bridge.read () with
+  | Some true -> ("bridge clear", true)
+  | Some false -> ("bridge not confirmed clear", false)
+  | None -> unread
+
 type readers = {
   entry : string -> (Pokedex_entry.entry, Pokemon_engine.Failure.cause) result;
   marks :
@@ -235,6 +244,7 @@ type readers = {
   party : unit -> (string option list, Pokemon_engine.Failure.cause) result;
   bag : string -> (int option, Pokemon_engine.Failure.cause) result;
   coins : unit -> (int option, Pokemon_engine.Failure.cause) result;
+  bridge : unit -> string * bool;
 }
 
 let evaluate readers = function
@@ -243,6 +253,7 @@ let evaluate readers = function
   | Party_species species -> species_answer ~species (readers.party ())
   | Bag_item { slug; min_qty } -> bag_answer ~min_qty (readers.bag slug)
   | Coins min -> coins_answer ~min (readers.coins ())
+  | Route12_snorlax_gone -> readers.bridge ()
 
 let condition_holds ~log readers condition =
   match parse_condition condition with
@@ -260,6 +271,7 @@ let holds ~log =
       party = read_party_species ~log;
       bag = read_bag_count ~log;
       coins = read_coins ~log;
+      bridge = read_bridge;
     }
 
 let remembered read =
@@ -276,6 +288,7 @@ let read_once ~log =
   let marks = remembered (fun _ -> read_party_marks ~log ()) in
   let party = remembered (fun _ -> read_party_species ~log ()) in
   let coins = remembered (fun _ -> read_coins ~log ()) in
+  let bridge = remembered (fun () -> read_bridge ()) in
   condition_holds ~log
     {
       entry = remembered (Pokedex_entry_steps.read ~log);
@@ -283,4 +296,5 @@ let read_once ~log =
       party = (fun () -> party "party_species");
       bag = remembered (read_bag_count ~log);
       coins = (fun () -> coins "coins");
+      bridge;
     }

@@ -128,8 +128,18 @@ let where_now here map =
   | Some m -> "on " ^ m
   | None -> "position unknown"
 
+let faces_route12_snorlax (at : Pokemon_engine.Pose.observed option) =
+  match at with
+  | Some
+      { at_map = "Route12"; at_tile = { x = 14; y = 69 }; faces = Some South }
+    ->
+      true
+  | _ -> false
+
 let flag_holds t flag =
   match Skip_conditions.on_map_arg flag with
+  | None when flag = Skip_conditions.route12_snorlax_gone ->
+      faces_route12_snorlax t.at && t.config.flags flag
   | None -> t.config.flags flag
   | Some map ->
       let here = map_now t in
