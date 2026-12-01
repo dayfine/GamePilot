@@ -65,7 +65,7 @@ Runs on: mGBA, the Switch (in its GBA app).
   Parasect in front again. Bring a Super Repel and a Surf user.
 - `27-seafoam-1f-boulders` catches nothing: from where `26` saves, it pushes both of 1F's
   Strength boulders into their holes, walking round each boulder where it now stands, uses a
-  Super Repel once 26's has run out, drops through the east hole to B1F and saves there. Bring a
+  Super Repel once 26's has run out, drops through the east hole to B1F. Bring a
   Strength user and a second Super Repel.
 
 <!-- generated:needs -->
@@ -161,7 +161,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 26-seafoam-west-entrance | From anywhere outdoors: on Seafoam Islands 1F inside its west entrance, surfed there from Fuchsia over Routes 19 and 20, saved |
 | 27-seafoam-1f-boulders | From inside Seafoam Islands' west entrance: both 1F Strength boulders pushed into their holes, dropped to B1F, saved |
 
-<!-- plans: 84c02a105666 -->
+<!-- plans: 589325a6230f -->
 <!-- /generated -->
 
 

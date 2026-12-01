@@ -487,7 +487,7 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/27-seafoam-1f-boulders.plan.json
-frlg 27-seafoam-1f-boulders from SeafoamIslands_1F (6, 21) north: 6 route, 6 game_action
+frlg 27-seafoam-1f-boulders from SeafoamIslands_1F (6, 21) north: 6 route, 5 game_action
 to_first_boulder: [run] route to SeafoamIslands_1F (23, 12) west
 push_first_west: [push_boulder] game_action {"direction":"west","tiles":1,"activate":true}
 below_first: [run] route to SeafoamIslands_1F (21, 13) north
@@ -499,7 +499,6 @@ push_second_west: [push_boulder] game_action {"direction":"west","tiles":2}
 below_second: [run] route to SeafoamIslands_1F (30, 10) north
 push_second_in: [push_boulder] game_action {"direction":"north","tiles":1}
 drop_to_b1f: [run] route to SeafoamIslands_B1F (29, 8) north
-save_b1f: [save_game] game_action {} => SeafoamIslands_B1F (29, 8) north
 retries 0
 postconditions:
 none
