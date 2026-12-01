@@ -38,7 +38,8 @@
   test_route12_snorlax
   test_surf_route
   test_seafoam_boulders
-  test_seafoam_lower_floors)
+  test_seafoam_lower_floors
+  test_seafoam_b3f_b4f)
  (modules
   test_route_target
   test_route_walk
@@ -50,7 +51,8 @@
   test_route12_snorlax
   test_surf_route
   test_seafoam_boulders
-  test_seafoam_lower_floors)
+  test_seafoam_lower_floors
+  test_seafoam_b3f_b4f)
  (deps
   mgba.probes.jsonl
   menus.mgba.probes.jsonl
