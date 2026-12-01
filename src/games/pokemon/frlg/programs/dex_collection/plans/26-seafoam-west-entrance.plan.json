@@ -54,7 +54,7 @@
         "kind": "route",
         "action": "run",
         "args": {"target": {"place": "route20_seafoam_west_landing"}, "fight_trainers": true},
-        "why": "Surfed tile by tile down Route 19 and west along Route 20, stepping off onto the plateau west of Seafoam Islands. A swimmer not beaten yet who sees the player is fought, Swimmer Shirley (93, 10) at least, and the rest planned again from there. Every way west passes in sight of a swimmer, so the walk does not try to avoid them."
+        "why": "Surfed down Route 19 and west along Route 20, each leg held whole, stepping off onto the plateau west of Seafoam Islands. A swimmer who sees the player stops them and speaks: the swimmer is fought, the player reckoned from when the text showed, and the rest planned again from there. Every way west passes in sight of a swimmer, so the walk does not try to avoid them."
       },
       {
         "id": "into_cave",

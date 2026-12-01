@@ -50,6 +50,36 @@ type outcome =
           (** The trainers who may have seen the player there, now beaten. *)
     }
 
+type leg = Connected_maps.place Grid_planning.Leg.t
+
+val leg_steps :
+  Frlg_steps.world ->
+  leg ->
+  int ->
+  Connected_maps.place Grid_planning.Leg.step list
+(** The steps of that many presses of the leg from its start, up to one that
+    goes nowhere. *)
+
+val piece :
+  leg ->
+  Connected_maps.place Grid_planning.Leg.step list ->
+  count:int ->
+  tiles:int ->
+  to_wall:bool ->
+  leg
+(** The first [count] of the leg's [tiles] steps as a leg of its own: the leg's
+    end, warp and facing only when they are all of it. *)
+
+val after_trainer :
+  log:(string -> unit) ->
+  Frlg_steps.world ->
+  Connected_maps.place ->
+  Trainer_sight.trainer list ->
+  outcome
+(** {!Stopped_by_trainer} on the place, once the trainers who may see it have
+    fought the player: each beaten, standing on a tile beside the player they
+    may have walked up to ({!Trainer_sight.walked_up}). *)
+
 val crosses :
   Frlg_steps.world ->
   beaten:Trainer_sight.trainer list ->

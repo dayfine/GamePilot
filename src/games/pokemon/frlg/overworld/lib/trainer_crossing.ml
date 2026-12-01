@@ -27,8 +27,6 @@ let walk_tiles (leg : leg) =
   | Walk { tiles; to_wall } -> Some (tiles, to_wall)
   | Special_step _ | Face -> None
 
-(* The steps of [tiles] presses of [leg] from its start, up to one that goes
-   nowhere. *)
 let leg_steps w (leg : leg) tiles =
   let rec go place i acc =
     if i > tiles then List.rev acc
@@ -60,8 +58,6 @@ let rec take n = function
   | x :: rest when n > 0 -> x :: take (n - 1) rest
   | _ -> []
 
-(* The first [count] of [steps] of [leg] as a leg of its own: the leg's end,
-   warp and facing only when they are all of it. *)
 let piece (leg : leg) steps ~count ~tiles ~to_wall : leg =
   let taken = take count steps in
   let last = count >= tiles in
@@ -103,13 +99,11 @@ let tiles_text places =
        (fun (p : Connected_maps.place) -> Tile_pos.to_string p.tile)
        places)
 
-(* The world once the trainers who may see [at] have fought the player: each
-   beaten, standing on a tile beside the player they may have walked up to. *)
-let after_trainer g w at trainers =
+let after_trainer ~log w at trainers =
   let stands =
     List.concat_map (fun tr -> Trainer_sight.walked_up w tr at) trainers
   in
-  g.log
+  log
     (Printf.sprintf "Route: the trainer stands on %s; on from %s."
        (tiles_text stands)
        (Tile_pos.to_string at.Connected_maps.tile));
@@ -117,7 +111,9 @@ let after_trainer g w at trainers =
     { world = Frlg_steps.with_walked_up w stands; at; fought = trainers }
 
 let fought g w at trainers =
-  Result.map (fun () -> after_trainer g w at trainers) (g.fight_trainer ())
+  Result.map
+    (fun () -> after_trainer ~log:g.log w at trainers)
+    (g.fight_trainer ())
 
 let rec walk_pieces g w ~beaten (leg : leg) ~tiles ~to_wall =
   let steps = leg_steps w leg tiles in

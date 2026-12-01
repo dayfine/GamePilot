@@ -32,7 +32,8 @@ val step_off :
     walk on plans from that pose. *)
 
 val step_off_wait_ms : int
-(** After the step's hold: 1000, for the hop off the water to land. *)
+(** After the step's hold: {!Frlg_overworld.Surf_tiles.step_off_ms}, for the
+    hop off the water to land. *)
 
 val checkpoint_game_steps : Checkpoint_state.t -> game_steps
 (** The steps on the console. *)

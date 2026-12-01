@@ -48,6 +48,37 @@ val speaks_ms : int
 (** 1000: from the walk up's end to the trainer's text (the fork's, same file).
 *)
 
+val exclamation_ms : int
+(** 1000: the "!" over a trainer who saw the player, before they walk up:
+    pokefirered's [sAnimCmd_ExclamationMark1] (4 + 4 + 52 frames), which
+    [TrainerSeeFunc_WaitExclMark] waits out (src/trainer_see.c). *)
+
+val walk_up_tile_ms : int
+(** A walking tile (16 frames): each tile of a trainer's walk up
+    ([TrainerSeeFunc_TrainerApproach], a normal walk). *)
+
+val text_after_walk_up_ms : int
+(** 300: from the end of the walk up to their text read on the screen (the turn
+    to the player, the script's start, the box drawn, the capture's lag).
+    Measured on console B: Swimmer Shirley's walk up of 4 tiles ended about
+    300ms before her text read (2026-11-30-26-seafoam-west-entrance-testing-5,
+    frames 507-508). *)
+
+val text_shows_ms : distance:int -> int
+(** From the moment a trainer [distance] tiles away sees the player to their
+    text on the screen: {!exclamation_ms}, a {!walk_up_tile_ms} for each tile
+    between them, then {!text_after_walk_up_ms}. GamePilot's own, from
+    pokefirered: the fork watches {!full_watch_ms} after each step. *)
+
+val distances : Frlg_steps.world -> trainer -> Connected_maps.place -> int list
+(** How far the trainer may stand from the place when they see it: one for each
+    tile they may stand on and see it from. Empty when they never see it. *)
+
+val always_sees : Frlg_steps.world -> trainer -> Connected_maps.place -> bool
+(** Whether the trainer stands still, looks one way and sees the place: they see
+    a player on it at once, where one who turns or walks may see them later or
+    not at all. *)
+
 val full_watch_ms : approach_tiles:int -> int
 (** How long the fork watches after a seen step: {!notice_ms}, a walking tile
     for each of [approach_tiles], then {!speaks_ms}. *)

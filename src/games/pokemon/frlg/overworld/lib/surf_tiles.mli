@@ -18,8 +18,17 @@ val enters : surfing:bool -> Map_data.t -> Tile_pos.t -> on_foot:bool -> bool
 
 val step_off_ms : int
 (** 1000: after a hold that steps off the water, how long the hop onto land
-    takes before the player takes input again (as [Surf_off.step_off_wait_ms]).
-*)
+    takes before the player takes input again. *)
+
+val off_check_ms : int
+(** 500: after {!step_off_ms}, how long Surf's mount may still show before the
+    step off is taken not to have happened. *)
 
 val wait_step_off : unit -> unit
 (** Waits {!step_off_ms}, watching nothing. *)
+
+val stepped_off : unit -> (unit, Pokemon_engine.Failure.cause) result
+(** After a hold that should have stepped off the water: {!wait_step_off}, then
+    whether the player is off Surf's mount ({!Frlg_readers.Surf_blob}), read for
+    up to {!off_check_ms}. Fails as [still_surfing], at the leg that should have
+    stepped off, before a walk planned on land goes on from the water. *)

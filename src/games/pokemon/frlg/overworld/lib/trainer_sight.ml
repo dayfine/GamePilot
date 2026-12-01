@@ -5,6 +5,14 @@ type trainer = { map : int; at : Tile_pos.t }
 
 let notice_ms = 1500
 let speaks_ms = 1000
+let exclamation_ms = 1000
+let walk_up_tile_ms = Move_mechanics.frlg.walk.tile.across_ms
+let text_after_walk_up_ms = 300
+
+let text_shows_ms ~distance =
+  exclamation_ms
+  + (walk_up_tile_ms * max 0 (distance - 1))
+  + text_after_walk_up_ms
 
 let full_watch_ms ~approach_tiles =
   notice_ms
@@ -102,3 +110,29 @@ let walked_up (w : Frlg_steps.world) (trainer : trainer) player =
       | _ -> [])
     map.objects
   |> List.sort_uniq Connected_maps.compare_place
+
+(* The map's object for [trainer]. *)
+let object_of (w : Frlg_steps.world) (trainer : trainer) =
+  let map = Connected_maps.map w.maps trainer.map in
+  List.find_opt
+    (fun (o : Map_features.map_object) ->
+      Option.is_some o.trainer && Tile_pos.equal o.object_pos trainer.at)
+    map.objects
+  |> Option.map (fun o -> (map, o))
+
+let distance (a : Tile_pos.t) (b : Tile_pos.t) =
+  abs (a.x - b.x) + abs (a.y - b.y)
+
+let distances w trainer (place : Connected_maps.place) =
+  match object_of w trainer with
+  | Some (map, ({ trainer = Some sight; _ } as o)) ->
+      standing o
+      |> List.filter (fun from -> sees_from map sight from place.tile)
+      |> List.map (fun from -> distance from place.tile)
+  | Some _ | None -> []
+
+let always_sees w trainer place =
+  match object_of w trainer with
+  | Some (_, { wander = None; trainer = Some { looks = [ _ ]; _ }; _ }) ->
+      distances w trainer place <> []
+  | Some _ | None -> false

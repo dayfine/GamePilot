@@ -1,7 +1,9 @@
 (** A planned leg as the walker walks it: the hold ({!Grid_walker.Leg_spec.t})
     with FireRed's tile times, or a turn on the spot. Ported from the fork's
     Overworld/PokemonFRLG_OverworldWalk ([leg_spec()], [tile_time()],
-    [turns_first()]). Pure. *)
+    [turns_first()]). Pure. Where we differ: a leg from water is surfed, timed
+    at a run's tile with no B (pokefirered's [PlayerNotOnBikeMoving] surfs at
+    [PlayerWalkFast], "Same speed as running"); the fork walks no water. *)
 
 open Grid_maps
 open Grid_geometry

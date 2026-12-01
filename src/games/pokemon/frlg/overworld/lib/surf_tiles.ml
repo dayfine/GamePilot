@@ -14,9 +14,22 @@ let enters ~surfing map pos ~on_foot =
   if surfing then on_water map pos || (on_foot && steps_off_onto map pos)
   else on_foot
 
-(* As Surf_off's step off the water (step_off_wait_ms). *)
 let step_off_ms = 1000
+let off_check_ms = 500
 
 let wait_step_off () =
   ignore
     (Effects.await ~timeout_ms:step_off_ms (fun _ -> false) : Effects.awaited)
+
+let stepped_off () =
+  wait_step_off ();
+  Effects.with_probes Frlg_readers.Surf_blob.probes (fun () ->
+      match
+        Effects.await ~timeout_ms:off_check_ms (fun m ->
+            not (Frlg_readers.Surf_blob.surfing m))
+      with
+      | Holds _ -> Ok ()
+      | Timeout ->
+          Error
+            (Pokemon_engine.Failure.cause "still_surfing"
+               "the leg off the water ended with the player still surfing"))
