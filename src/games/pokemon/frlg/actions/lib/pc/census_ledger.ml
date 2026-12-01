@@ -76,6 +76,16 @@ let have_text h =
     h.species h.shiny h.wanted h.total
     (max 0 (h.wanted - h.shiny))
 
+let unread entries =
+  List.length
+    (List.filter (fun (e : Box_census_steps.entry) -> e.species = None) entries)
+
+let unread_text n =
+  Printf.sprintf
+    "%d unread (no species read: a glitch Pokémon or an egg), counted for no \
+     line"
+    n
+
 let line_json (l : line) =
   `Assoc
     [

@@ -29,7 +29,7 @@ type t = {
   entries : entry list;  (** Newest first. *)
 }
 
-let total_boxes = 14
+let total_boxes = W.total_boxes
 let summary_row = "SUMMARY"
 let max_summary_looks = 12
 let max_return_looks = 20
@@ -37,11 +37,10 @@ let max_return_looks = 20
 (* Looks for the Pokémon's menu to show after A, as for the way back. *)
 let max_menu_waits = 20
 let opening_looks = 240
-let box_change_presses = 5
 
 (* A box change: its presses, each waiting out a screen that does not
    settle. *)
-let box_change_looks = box_change_presses * D.max_others
+let box_change_looks = W.box_change_presses * D.max_others
 
 (* A summary: its menu, DOWN and A, the summary's looks and the way back. *)
 let summary_looks =

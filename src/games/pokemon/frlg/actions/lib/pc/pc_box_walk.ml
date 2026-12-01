@@ -27,6 +27,10 @@ let columns = 6
 let box_slots = 30
 let total_boxes = 14
 
+(* The most presses a box change takes: START, RIGHT twice, DOWN, LEFT
+   twice. *)
+let box_change_presses = 6
+
 (* Looks at a slot whose panel shows something but no species, before the
    hand moves on: the panel may still be drawing. *)
 let blank_reads = 2

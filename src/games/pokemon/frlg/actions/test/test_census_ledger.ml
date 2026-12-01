@@ -48,6 +48,15 @@ let voltorb_still_needed =
 
 let cases =
   [
+    ( "a slot whose species did not read: one unread, counted for no line"
+    >:: fun _ ->
+      let glitch : Box_census_steps.entry =
+        { box = 4; slot = 0; species = None; shiny = None }
+      in
+      let entries = [ glitch; mon ~shiny:true 0 0 "voltorb" ] in
+      assert_that
+        (L.unread entries, L.shiny_counts voltorb_line entries)
+        (equal_to (1, [ ("voltorb", 1) ])) );
     ( "Electrode is no Voltorb: 1 Voltorb missing, 2 Electrode, still needed"
     >:: fun _ -> assert_that voltorb_still_needed (equal_to [ 1 ]) );
     ( "an evolution counts toward the line listing it" >:: fun _ ->

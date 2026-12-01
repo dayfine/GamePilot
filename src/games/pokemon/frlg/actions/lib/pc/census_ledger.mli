@@ -45,6 +45,12 @@ val shiny_counts :
 (** The shiny census Pokémon by the species they count as ({!counted_as}),
     sorted; a species with none is left out. *)
 
+val unread : Box_census_steps.entry list -> int
+(** The census's Pokémon whose species did not read. *)
+
+val unread_text : int -> string
+(** ["N unread (...)"]: the line the census and the series print for them. *)
+
 val have_text : have -> string
 (** ["horsea: 2 shiny of 2 wanted (2 in all), 0 still needed"]. *)
 

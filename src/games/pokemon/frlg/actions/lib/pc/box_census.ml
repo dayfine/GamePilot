@@ -132,6 +132,9 @@ let census ~log ~check =
   List.iter (fun e -> log ("Census: " ^ entry_text e ^ ".")) entries;
   let counts = counts entries in
   List.iter (fun c -> log ("Census count: " ^ count_text c ^ ".")) counts;
+  (match Census_ledger.unread entries with
+  | 0 -> ()
+  | n -> log ("Census count: " ^ Census_ledger.unread_text n ^ "."));
   log
     (Printf.sprintf "Census: %d Pokemon (%d in the party)."
        (List.length entries)

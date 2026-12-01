@@ -147,6 +147,7 @@ let counts ?cache_dir ~options ~run_series save lines catch_species =
     census ?cache_dir ~options ~run_series save lines catch_species
   in
   List.iter (fun h -> say (L.have_text h)) (L.tally lines entries);
+  if L.unread entries > 0 then say (L.unread_text (L.unread entries));
   Ok (L.shiny_counts lines entries)
 
 (* The chain's catch species: the census reads their star too. *)
