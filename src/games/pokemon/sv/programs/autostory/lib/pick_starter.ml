@@ -70,6 +70,7 @@ let menu_steps steps : Overworld_menu.game_steps =
         {
           overworld = s.overworld;
           menu_open = s.main_menu <> None || s.menu_lit;
+          map = s.map;
         });
     submit = steps.submit;
     now = steps.now;
@@ -77,30 +78,26 @@ let menu_steps steps : Overworld_menu.game_steps =
     log = log steps;
   }
 
-let back_to_overworld steps =
-  Overworld_menu.back_to_overworld (menu_steps steps)
+let walk_steps steps : Story_walk.game_steps =
+  {
+    read_screen =
+      (fun () ->
+        let s = steps.read_screen () in
+        { dialog = s.dialog <> No_dialog; overworld = s.overworld });
+    submit = steps.submit;
+    now = steps.now;
+    failed;
+  }
 
-(* The minimap unlocked: the map opened (Y), the right stick's click twice, B,
-   then back to the overworld with 7 s between presses. *)
-let map_wait_ms = 10_000
-let click = { Input.hold = 160; release = 160 }
-let unlock_gap_ms = 7000
-
-let unlock_minimap steps () =
-  press steps Wire.Y;
-  match wait_for steps ~timeout_ms:map_wait_ms (fun s -> s.map) with
-  | None -> Error (failed "map_failed" "the map did not open after Y.")
-  | Some _ ->
-      Input.press_with click steps.submit Wire.RStick;
-      Input.press_with click steps.submit Wire.RStick;
-      Input.press_with { hold = 160; release = 800 } steps.submit Wire.B;
-      back_to_overworld steps ~gap_ms:unlock_gap_ms
+let door_limit_ms = 20_000
+let mash_limit_ms = 360_000
 
 let turn_steps steps : Camera_turn.game_steps =
   {
     read_bearing = (fun () -> (steps.read_screen ()).bearing);
     submit = steps.submit;
-    unlock_minimap = unlock_minimap steps;
+    unlock_minimap =
+      (fun () -> Overworld_menu.unlock_minimap (menu_steps steps));
     log = steps.log;
   }
 
@@ -118,40 +115,6 @@ let walk_road steps =
       Input.stick_with steps.submit (t.x, t.y) ~hold_ms:t.ms
         ~release_ms:tilt_release_ms)
     road
-
-(* Forward until a dialog box shows, 20 s at most. *)
-let walk_step_ms = 500
-let door_limit_ms = 20_000
-
-let walk_until_dialog steps =
-  let deadline = steps.now () +. float_of_int door_limit_ms in
-  let rec go () =
-    if (steps.read_screen ()).dialog <> No_dialog then Ok ()
-    else if steps.now () >= deadline then
-      Error
-        (failed "walk_failed" "no dialog box within 20 s of walking forward.")
-    else (
-      Input.stick steps.submit (0., 1.) walk_step_ms;
-      go ())
-  in
-  go ()
-
-(* A mashed until the overworld, 360 s at most, read every 2 s of mashing. *)
-let mash_chunk_ms = 2000
-let mash_limit_ms = 360_000
-
-let mash_until_overworld steps =
-  let deadline = steps.now () +. float_of_int mash_limit_ms in
-  let rec go () =
-    if (steps.read_screen ()).overworld then Ok ()
-    else if steps.now () >= deadline then
-      Error
-        (failed "overworld_failed" "no overworld within 360 s of mashing A.")
-    else (
-      Input.mash steps.submit Wire.A mash_chunk_ms;
-      go ())
-  in
-  go ()
 
 (* The fork's pick: the stick up and toward the starter (its x; Quaxly
    straight up) 640 ms, then 160 ms released; 20 s for each dialog step; B
@@ -257,9 +220,12 @@ let to_nemona steps =
   let* () = face steps in
   walk_road steps;
   let* () = face steps in
-  let* () = walk_until_dialog steps in
+  let* () =
+    Story_walk.until_dialog (walk_steps steps) Directional
+      ~limit_ms:door_limit_ms
+  in
   log steps "at Nemona's house.";
-  mash_until_overworld steps
+  Story_walk.mash_until_overworld (walk_steps steps) ~limit_ms:mash_limit_ms
 
 let run steps starter =
   let* () = Tutorial_save.run (save_steps steps) in

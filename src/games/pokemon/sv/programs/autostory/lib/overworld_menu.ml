@@ -1,6 +1,6 @@
 module Input = Story_input
 
-type screen = { overworld : bool; menu_open : bool }
+type screen = { overworld : bool; menu_open : bool; map : bool }
 
 type game_steps = {
   read_screen : unit -> screen;
@@ -40,6 +40,20 @@ let open_menu steps =
   | Some _ -> Ok ()
   | None ->
       Error (steps.failed "menu_failed" "the main menu did not open after X.")
+
+let map_wait_ms = 10_000
+let click = { Input.hold = 160; release = 160 }
+let unlock_gap_ms = 7000
+
+let unlock_minimap steps =
+  press steps Wire.Y;
+  match wait_for steps ~timeout_ms:map_wait_ms (fun s -> s.map) with
+  | None -> Error (steps.failed "map_failed" "the map did not open after Y.")
+  | Some _ ->
+      Input.press_with click steps.submit Wire.RStick;
+      Input.press_with click steps.submit Wire.RStick;
+      Input.press_with { hold = 160; release = 800 } steps.submit Wire.B;
+      back_to_overworld steps ~gap_ms:unlock_gap_ms
 
 type press = { button : Wire.button; timing : Input.press_timing }
 
