@@ -83,6 +83,7 @@
 #include "net.h"
 #include "run_history.h"
 #include "server.h"
+#include "stop_grace.h"
 #include "switch_backend.h"
 #include "switch_geometry.h"
 #include "view_backend.h"
@@ -102,6 +103,17 @@ namespace {
 std::atomic<bool> g_stop{false};
 
 extern "C" void on_signal(int) { g_stop.store(true); }
+
+// A signal the daemon did not finish on within the grace (stop_grace.h): it
+// exits now, its buttons as the board last had them.
+[[noreturn]] void exit_unstopped() {
+  std::fprintf(stderr,
+               "daemon: still running %.0f s after the stop signal (a call "
+               "that never returns: the board not answering?); exiting now\n",
+               gamepilot::kStopGraceMs / 1000);
+  std::fflush(stderr);
+  std::_Exit(1);
+}
 
 int usage() {
   std::fputs(
@@ -577,6 +589,8 @@ int main(int argc, char** argv) {
 #ifdef SIGPIPE
   std::signal(SIGPIPE, SIG_IGN);
 #endif
+  const gamepilot::StopGrace grace(g_stop, gamepilot::kStopGraceMs,
+                                   exit_unstopped);
 
   try {
     gamepilot::init_sockets();
