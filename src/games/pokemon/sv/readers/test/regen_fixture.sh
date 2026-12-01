@@ -10,6 +10,11 @@
 # value the checkpoint sets (write_probe_spec.exe settings ROW VALUE), the
 # templates copied from assets/options beside the spec, and its
 # .shifted.probes.jsonl, shifted as the radar's below. And
+# fixtures/map-tutorial.probes.jsonl and its .shifted.probes.jsonl:
+# images/map-tutorial (console A's 01.02-map-tutorial screens, English,
+# 2026-11-30) probed with 01.02-map-tutorial's readers
+# (write_probe_spec.exe map-tutorial), the map and dialog templates copied
+# beside the spec, the same way. And
 # fixtures/radar.probes.jsonl:
 # every frame in images/radar (console A's Violet outside the player's house,
 # 2026-11-30, the camera turned by the right stick between frames, and one
@@ -62,6 +67,20 @@ for pair in text-speed:fast skip-cutscenes:on show-nicknames:dont-show; do
   (cd "$st/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
     > "$here/fixtures/settings.$row.shifted.probes.jsonl"
 done
+
+mt="$work/map-tutorial"
+mkdir -p "$mt/shifted"
+for dir in "$mt" "$mt/shifted"; do
+  cp games/pokemon/sv/assets/map/*.png games/pokemon/sv/assets/dialog/*.png "$dir"
+  "_build/default/$here/write_probe_spec.exe" map-tutorial > "$dir/spec.json"
+done
+cp "$here"/images/map-tutorial/*.jpg "$mt"
+(cd "$mt" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/map-tutorial.probes.jsonl"
+(cd "$here/images/map-tutorial" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$mt/shifted" $(ls *.jpg))
+(cd "$mt/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/map-tutorial.shifted.probes.jsonl"
 
 rd="$work/radar"
 mkdir -p "$rd/shifted"

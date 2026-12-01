@@ -6,7 +6,9 @@
    ({!Sv_readers.New_game_screens}) and the name keyboard
    ({!Switch.Keyboard_typing}); given [settings ROW VALUE], 01.01-options'
    readers (Main_menu, Options_menu with that row and value searched, Yes_no,
-   Dialog_box); given [radar], the minimap's N
+   Dialog_box); given [map-tutorial], 01.02-map-tutorial's (Main_menu, Yes_no,
+   Dialog_box, Overworld, White_a_button, Map_screen); given [radar], the
+   minimap's N
    ({!Sv_readers.Radar_north}). Each template is named by its file, which the
    script copies beside the spec. *)
 
@@ -30,6 +32,18 @@ let settings_probes row value =
   @ Yes_no.probes ~picture:native
   @ Dialog_box.probes ~picture:native
 
+let map_tutorial_probes () =
+  let open Sv_readers in
+  Main_menu.probes ~picture:native
+  @ Yes_no.probes ~picture:native
+  @ Dialog_box.probes ~picture:native
+  @ Overworld.probes ~picture:native
+  @ White_a_button.probes ~picture:native
+      ~template:(base White_a_button.template)
+  @ Map_screen.probes ~picture:native
+      ~exit:(base Map_screen.exit_template)
+      ~rotate:(base Map_screen.rotate_template)
+
 let new_game_probes tag =
   let open Sv_readers in
   Violet_home_tile.probes
@@ -46,6 +60,9 @@ let () =
         (Sv_readers.Radar_north.probes ~picture:native
            ~template:(Filename.basename Sv_readers.Radar_north.template))
   | [| _; "settings"; row; value |] -> print (settings_probes row value)
+  | [| _; "map-tutorial" |] -> print (map_tutorial_probes ())
   | [| _; tag |] -> print (new_game_probes tag)
   | _ ->
-      prerr_endline "usage: write_probe_spec TAG | settings ROW VALUE | radar"
+      prerr_endline
+        "usage: write_probe_spec TAG | settings ROW VALUE | map-tutorial | \
+         radar"
