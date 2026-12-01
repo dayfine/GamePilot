@@ -80,12 +80,16 @@ let wait_for steps ~timeout_ms check =
   Input.wait_for ~submit:steps.submit ~now:steps.now ~read:steps.read_screen
     ~timeout_ms check
 
+let save_screen s : Tutorial_save.screen =
+  {
+    menu_open = Option.is_some s.main_menu;
+    yes_no = s.yes_no;
+    dialog = s.dialog;
+  }
+
 let save_steps steps : Tutorial_save.game_steps =
   {
-    read_screen =
-      (fun () ->
-        let s = steps.read_screen () in
-        { main_menu = s.main_menu; yes_no = s.yes_no; dialog = s.dialog });
+    read_screen = (fun () -> save_screen (steps.read_screen ()));
     submit = steps.submit;
     now = steps.now;
     log = steps.log;

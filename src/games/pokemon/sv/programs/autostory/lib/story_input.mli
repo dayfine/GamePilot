@@ -32,6 +32,15 @@ val stick : submit -> float * float -> int -> unit
 (** [stick submit (x, y) ms]: the left stick at [x, y] (each -1 to 1, +y up) for
     [ms], then 160 ms centred. An out-of-range tilt sends nothing. *)
 
+val right_stick :
+  submit -> float * float -> hold_ms:int -> release_ms:int -> unit
+(** The right stick at [x, y] for [hold_ms], then centred for [release_ms]. An
+    out-of-range tilt sends nothing. *)
+
+val stick_with :
+  submit -> float * float -> hold_ms:int -> release_ms:int -> unit
+(** {!stick} with its release given. *)
+
 val wait_for :
   submit:submit ->
   now:(unit -> float) ->

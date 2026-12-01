@@ -5,7 +5,8 @@
     {!Change_settings} unchanged. *)
 
 type screen = {
-  main_menu : int option;  (** {!Sv_readers.Main_menu.cursor}. *)
+  menu_open : bool;
+      (** The main menu shows, its cursor on a row or on the party side. *)
   yes_no : Sv_readers.Yes_no.t;  (** {!Sv_readers.Yes_no.read}. *)
   dialog : Sv_readers.Dialog_box.t;  (** {!Sv_readers.Dialog_box.read}. *)
 }

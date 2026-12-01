@@ -1,0 +1,76 @@
+module Input = Story_input
+
+type screen = { overworld : bool; menu_open : bool }
+
+type game_steps = {
+  read_screen : unit -> screen;
+  submit : Wire.command list -> unit;
+  now : unit -> float;
+  failed : string -> string -> Engine_run.Failure.cause;
+  log : string -> unit;
+}
+
+let ( let* ) = Result.bind
+let press steps = Input.press steps.submit
+
+let wait_for steps ~timeout_ms check =
+  Input.wait_for ~submit:steps.submit ~now:steps.now ~read:steps.read_screen
+    ~timeout_ms check
+
+let b_presses = 10
+
+let no_overworld_text =
+  Printf.sprintf "no overworld after %d presses of B." b_presses
+
+let back_to_overworld steps ~gap_ms =
+  let rec go pressed =
+    match wait_for steps ~timeout_ms:gap_ms (fun s -> s.overworld) with
+    | Some _ -> Ok ()
+    | None when pressed >= b_presses ->
+        Error (steps.failed "overworld_failed" no_overworld_text)
+    | None ->
+        press steps Wire.B;
+        go (pressed + 1)
+  in
+  go 0
+
+let menu_wait_ms = 10_000
+
+let open_menu steps =
+  press steps Wire.X;
+  match wait_for steps ~timeout_ms:menu_wait_ms (fun s -> s.menu_open) with
+  | Some _ -> Ok ()
+  | None ->
+      Error (steps.failed "menu_failed" "the main menu did not open after X.")
+
+type press = { button : Wire.button; timing : Input.press_timing }
+
+let dpad = { Input.hold = 120; release = 320 }
+let quick = { Input.hold = 160; release = 320 }
+
+let swap_presses =
+  [
+    { button = Wire.A; timing = { hold = 160; release = 5000 } };
+    { button = Wire.Right; timing = { hold = 120; release = 1000 } };
+    { button = Wire.Y; timing = quick };
+    { button = Wire.A; timing = quick };
+    { button = Wire.Down; timing = dpad };
+    { button = Wire.Down; timing = dpad };
+    { button = Wire.Down; timing = dpad };
+    { button = Wire.Down; timing = dpad };
+    { button = Wire.A; timing = quick };
+  ]
+
+let party_column = { Input.hold = 120; release = 1000 }
+let b_gap_ms = 3000
+
+let swap_moves steps =
+  steps.log "swapping the starter's moves 1 and 3.";
+  let* () = back_to_overworld steps ~gap_ms:b_gap_ms in
+  let* () = open_menu steps in
+  Input.press_with party_column steps.submit Wire.Left;
+  press steps Wire.A;
+  List.iter
+    (fun p -> Input.press_with p.timing steps.submit p.button)
+    swap_presses;
+  back_to_overworld steps ~gap_ms:b_gap_ms

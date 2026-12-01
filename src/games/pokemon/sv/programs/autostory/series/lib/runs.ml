@@ -6,6 +6,7 @@ module New_game_event = Sv_autostory.New_game_event
 module Live_new_game = Sv_autostory.Live_new_game
 module Live_settings = Sv_autostory.Live_change_settings
 module Live_map_tutorial = Sv_autostory.Live_map_tutorial
+module Live_pick_starter = Sv_autostory.Live_pick_starter
 
 let ( let* ) = Result.bind
 
@@ -30,6 +31,8 @@ type inputs = {
   new_game : (Sv_actions.New_game_choices.t * Live_new_game.templates) list;
   settings : Live_settings.templates;
   map_tutorial : Live_map_tutorial.templates;
+  pick_starter : Live_pick_starter.templates;
+  starter : Sv_actions.Starter_choice.t;
 }
 
 (* 00.00-new-game launches Violet from HOME; the rest start in the game. *)
@@ -66,6 +69,9 @@ let run_checkpoint inputs checkpoint ~log ~backend report =
         Live_settings.run ~picture:backend.viewport ~log inputs.settings)
       ~map_tutorial:(fun () ->
         Live_map_tutorial.run ~picture:backend.viewport ~log inputs.map_tutorial)
+      ~pick_starter:(fun () ->
+        Live_pick_starter.run ~picture:backend.viewport ~log inputs.pick_starter
+          inputs.starter)
       checkpoint
   in
   match Sv_engine.Plan_watch.run ~mode:"testing" report run with
@@ -108,6 +114,33 @@ let read_prompt () =
 let new_game_templates choices =
   Result.map (fun t -> (choices, t)) (Live_new_game.read_templates choices)
 
+let picks_starter (p : Sv_engine.Plan.t) =
+  List.exists
+    (fun (e : Sv_engine.Plan.event) ->
+      match (e.kind, e.way) with
+      | Named_action _, Some "pick_starter" -> true
+      | _ -> false)
+    p.checkpoint.events
+
+let refused_starter =
+  "--options starter: no checkpoint in this run picks the starter; an option \
+   that would do nothing is refused, not ignored."
+
+(* An option no checkpoint of the run would use is refused. *)
+let check_refused ~options ~choices plans =
+  let new_game_keys =
+    List.filter
+      (fun (k, _) -> k <> Sv_actions.Starter_choice.key)
+      (Run_options.pairs options)
+  in
+  if choices = [] && new_game_keys <> [] then
+    Error Pokemon_new_game.New_game_args.refused_options
+  else if
+    Sv_actions.Starter_choice.given options
+    && not (List.exists picks_starter plans)
+  then Error refused_starter
+  else Ok ()
+
 (* Each new game's choices checked and its templates read. *)
 let read_inputs ~options (plans : Sv_engine.Plan.t list) =
   let* l_stick_png = read_prompt () in
@@ -119,17 +152,24 @@ let read_inputs ~options (plans : Sv_engine.Plan.t list) =
          plans)
   in
   let choices = List.filter_map Fun.id found in
-  let* () =
-    if choices = [] && Run_options.pairs options <> [] then
-      Error Pokemon_new_game.New_game_args.refused_options
-    else Ok ()
-  in
+  let* () = check_refused ~options ~choices plans in
+  let* starter = Sv_actions.Starter_choice.of_options options in
   let* new_game =
     Engine_expand.Table_decode.all_ok (List.map new_game_templates choices)
   in
   let* settings = Live_settings.read_templates () in
   let* map_tutorial = Live_map_tutorial.read_templates () in
-  Ok { l_stick_png; options; new_game; settings; map_tutorial }
+  let* pick_starter = Live_pick_starter.read_templates () in
+  Ok
+    {
+      l_stick_png;
+      options;
+      new_game;
+      settings;
+      map_tutorial;
+      pick_starter;
+      starter;
+    }
 
 let run_series ~program ~options ~viewport plan_dir (f : unit Run_flags.flags) =
   let* () = Run_flags.require_testing_only ~game:"SV" f in

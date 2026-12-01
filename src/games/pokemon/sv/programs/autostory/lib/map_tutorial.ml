@@ -49,12 +49,16 @@ type tilt = { x : float; y : float; ms : int }
 
 let sticks steps = List.iter (fun t -> Input.stick steps.submit (t.x, t.y) t.ms)
 
+let save_screen s : Tutorial_save.screen =
+  {
+    menu_open = Option.is_some s.main_menu;
+    yes_no = s.yes_no;
+    dialog = s.dialog;
+  }
+
 let save_steps steps : Tutorial_save.game_steps =
   {
-    read_screen =
-      (fun () ->
-        let s = steps.read_screen () in
-        { main_menu = s.main_menu; yes_no = s.yes_no; dialog = s.dialog });
+    read_screen = (fun () -> save_screen (steps.read_screen ()));
     submit = steps.submit;
     now = steps.now;
     log = steps.log;

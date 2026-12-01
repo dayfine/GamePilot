@@ -26,6 +26,7 @@ Give each as `--options KEY=VALUE`:
 | `language` | en \| es-ES \| fr \| de \| it \| ja \| ko \| zh-Hans \| zh-Hant | optional | the language picked on the new game's list, by tag |
 | `look` | 1 to 8 | optional | the look: 1 to 4 along the picker's top row, 5 to 8 the bottom |
 | `name` | text | optional | the player's name, typed on the Switch keyboard |
+| `starter` | sprigatito \| fuecoco \| quaxly | optional | the starter 01.03-pick-starter picks (fuecoco when not given, the fork's default) |
 <!-- /generated -->
 
 A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
@@ -35,7 +36,7 @@ A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 01.02-map-tutorial --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 01.03-pick-starter --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -65,8 +66,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 00.01-opening-movie | Stand up and walk left in the bedroom |
 | 01.01-options | Save, then set the options |
 | 01.02-map-tutorial | Downstairs to Mom and Clavell, dress up, the Rotom Phone and its map |
+| 01.03-pick-starter | To Nemona's house, pick the starter, swap its moves |
 
-<!-- plans: c4c195cf7455 -->
+<!-- plans: 1673fd086dbb -->
 <!-- /generated -->
 
 ## When it stops
