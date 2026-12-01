@@ -1,13 +1,10 @@
 let party : Switch.Native_box.t = { x = 250; y = 175; w = 80; h = 25 }
-let first_row : Switch.Native_box.t = { x = 1700; y = 265; w = 80; h = 30 }
-let row_step = 80
 let rows = 3
 
 let strips =
   ("sv.menu_party", party)
   :: List.init rows (fun i ->
-         ( Printf.sprintf "sv.menu_row%d" i,
-           { first_row with y = first_row.y + (i * row_step) } ))
+         (Printf.sprintf "sv.menu_row%d" i, Main_menu.strip_box i))
 
 let probes ~picture =
   List.concat_map

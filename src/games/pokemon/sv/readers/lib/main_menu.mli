@@ -15,6 +15,10 @@ val options_row : int
 val save_row : int
 (** The row {!cursor} returns with Save highlighted: 1. *)
 
+val strip_box : int -> Switch.Native_box.t
+(** Row [i]'s strip, counted from the top: x 1700 to 1780, y 265 to 295 moved 80
+    down per row. *)
+
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** The rows' strips. *)
 

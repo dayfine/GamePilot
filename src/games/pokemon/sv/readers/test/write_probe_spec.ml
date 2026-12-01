@@ -7,8 +7,9 @@
    ({!Switch.Keyboard_typing}); given [settings ROW VALUE], 01.01-options'
    readers (Main_menu, Options_menu with that row and value searched, Yes_no,
    Dialog_box); given [map-tutorial], 01.02-map-tutorial's (Main_menu, Yes_no,
-   Dialog_box, Overworld, White_a_button, Map_screen); given [starter], 01.03-pick-starter's
-   (Tutorial_card, Menu_highlight, Dialog_box); given [radar], the minimap's N
+   Dialog_box, Overworld, White_a_button, Map_screen); given [starter],
+   01.03-pick-starter's (Tutorial_card, Menu_highlight, Dialog_box); given
+   [radar], the minimap's N
    ({!Sv_readers.Radar_north}). Each template is named by its file, which the
    script copies beside the spec. *)
 
