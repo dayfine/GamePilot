@@ -61,9 +61,9 @@ Runs on: mGBA, the Switch (in its GBA app).
 - `26-seafoam-west-entrance` catches nothing: it flies to Fuchsia, uses a Super Repel and surfs
   from Route 19's beach path down Route 19 and west along Route 20, with the sweeper in front for
   any swimmer not yet beaten who sees the player (Swimmer Shirley at least). It steps off onto
-  the plateau west of Seafoam Islands, walks in by the west entrance and saves on 1F with
+  the plateau west of Seafoam Islands, walks in by the west entrance and ends on 1F with
   Parasect in front again. Bring a Super Repel and a Surf user.
-- `27-seafoam-1f-boulders` catches nothing: from where `26` saves, it pushes both of 1F's
+- `27-seafoam-1f-boulders` catches nothing: from where `26` ends, it pushes both of 1F's
   Strength boulders into their holes, walking round each boulder where it now stands, uses a
   Super Repel once 26's has run out, drops through the east hole to B1F. Bring a
   Strength user and a second Super Repel.
