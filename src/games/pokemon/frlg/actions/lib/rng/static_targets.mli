@@ -25,9 +25,6 @@ val all : t list
 (** The birds, Mewtwo, Electrode and Snorlax (encounters); Hitmonchan,
     Hitmonlee, Omanyte, Kabuto, Aerodactyl, Lapras and Eevee (gifts). *)
 
-val default_species : string
-(** ["zapdos"], the program's target when the option is not given. *)
-
 val ids : string list
 (** Every target's species, in {!all}'s order: the option's values. *)
 

@@ -259,10 +259,9 @@ let wild_rng =
 
 let static_rng_options : Run_options.declared list =
   [
-    opt ~presence:(Default Frlg_actions.Static_targets.default_species) "target"
-      (One_of Frlg_actions.Static_targets.ids)
-      "the static encounter (checkpoint 01-static-rng) or gift (checkpoint \
-       02-gift-rng) to time for a shiny";
+    opt "target" (One_of Frlg_actions.Static_targets.ids)
+      "the static encounter (checkpoint 01-static-rng, default zapdos) or gift \
+       (checkpoint 02-gift-rng, default hitmonchan) to time for a shiny";
     opt ~presence:(Default "luxury-ball") "ball" (One_of catch_balls)
       "the ball to throw when catching the shiny static encounter";
     opt ~presence:(Default "99") "balls"

@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "02-gift-rng",
-    "title": "Facing a gift Pokemon (a Dojo ball, the fossil scientist): hard reset timed for a shiny Method 1 gift, summary star check, saved",
+    "title": "Facing a gift Pokemon (a Dojo ball, the fossil scientist): hard reset timed for a shiny Method 1 gift, summary star check",
     "events": [
       {
         "id": "gift_rng",
@@ -14,14 +14,7 @@
           "species_option": "target",
           "attempts": 25
         },
-        "why": "The species is --options target, a gift of the static targets table, which picks its dialog (the Dojo ball's YES, the fossil scientist's two pages). Hard-reset and time the title screen and the dialog's last A for the soonest shiny Method 1 gift matching the run's TID/SID (passed via --options, GAMEPILOT_FRLG_TID/SID, or trainer_ids.json), decline the nickname, and confirm the shiny star on Summary; a miss resets without saving."
-      },
-      {
-        "id": "save_gift",
-        "kind": "game_action",
-        "action": "save_game",
-        "args": {},
-        "why": "Keeps the shiny."
+        "why": "The species is --options target (default hitmonchan, the plan's species), a gift of the static targets table, which picks its dialog (the Dojo ball's YES, the fossil scientist's two pages). Hard-reset and time the title screen and the dialog's last A for the soonest shiny Method 1 gift matching the run's TID/SID (passed via --options, GAMEPILOT_FRLG_TID/SID, or trainer_ids.json), decline the nickname, and confirm the shiny star on Summary; a miss resets without saving; the runner saves after a pass."
       }
     ]
   },

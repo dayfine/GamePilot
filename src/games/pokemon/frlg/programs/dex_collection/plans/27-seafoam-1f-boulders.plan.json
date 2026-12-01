@@ -1,0 +1,93 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "27-seafoam-1f-boulders",
+    "title": "From inside Seafoam Islands' west entrance: both 1F Strength boulders pushed into their holes, dropped to B1F, saved",
+    "start": {"map": "SeafoamIslands_1F", "tiles": [[6, 21]], "facing": "north"},
+    "events": [
+      {
+        "id": "to_first_boulder",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "SeafoamIslands_1F", "tiles": [[23, 12]], "facing": "west"}},
+        "why": "North and east into the middle cave, to the east of the first boulder (22, 12), facing it."
+      },
+      {
+        "id": "push_first_west",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {"direction": "west", "tiles": 1, "activate": true},
+        "why": "Strength on, then the boulder a tile west to (21, 12), in line below the hole (21, 8)."
+      },
+      {
+        "id": "below_first",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "SeafoamIslands_1F", "tiles": [[21, 13]], "facing": "north"}},
+        "why": "Round the boulder to the tile below it, facing north: the walk plans round it where it now stands."
+      },
+      {
+        "id": "push_first_in",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {"direction": "north", "tiles": 4},
+        "why": "North 4 tiles into the hole (21, 8): it falls to B1F (22, 8), and the player stands below the hole at (21, 9)."
+      },
+      {
+        "id": "to_west_cave_top",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "SeafoamIslands_1F", "tiles": [[9, 3]]}},
+        "why": "South out of the middle cave, west and up the west cave to its north wall, the last leg held to the wall. 26's Super Repel (about 40 steps left on console B, 50 on mGBA) wears off on the way: its message is pressed through and a wild battle fled, and the wall puts the player back on their row."
+      },
+      {
+        "id": "repel",
+        "kind": "game_action",
+        "action": "use_item",
+        "args": {"item": "super-repel"},
+        "why": "No wild battles from here: the walk to the second boulder and round it is counted tile by tile, and a battle fled on a leg leaves its tiles reckoned from the battle's timing (mGBA run 2 of 2026-11-30, with battles fled on the way, ended on (28, 5), not (33, 9)). Used here, past where 26's last one has run out, so the game does not keep it back."
+      },
+      {
+        "id": "to_second_boulder",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "SeafoamIslands_1F", "tiles": [[33, 9]], "facing": "west"}},
+        "why": "East along the north passage, down the rock stairs (25, 7) into the east cave, to the east of the second boulder (32, 9), facing it."
+      },
+      {
+        "id": "push_second_west",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {"direction": "west", "tiles": 2},
+        "why": "Strength is still on for this map: the boulder two tiles west to (30, 9), in line below the hole (30, 8)."
+      },
+      {
+        "id": "below_second",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"map": "SeafoamIslands_1F", "tiles": [[30, 10]], "facing": "north"}},
+        "why": "Round the boulder to the tile below it, facing north."
+      },
+      {
+        "id": "push_second_in",
+        "kind": "game_action",
+        "action": "push_boulder",
+        "args": {"direction": "north", "tiles": 1},
+        "why": "North a tile into the hole (30, 8): it falls to B1F (30, 8), and the player stands below the hole at (30, 9)."
+      },
+      {
+        "id": "drop_to_b1f",
+        "kind": "route",
+        "action": "run",
+        "args": {"target": {"place": "seafoam_b1f_east_hole_landing"}},
+        "why": "A step north into the hole drops the player to B1F (29, 8), beside where the second boulder landed: the quick way down, and where B1F's pushes start."
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Catches nothing: the first floor of the Articuno trip (dayfine/GamePilot#593). Starts where 26-seafoam-west-entrance saves, inside the west entrance, with a party member that knows Strength and a Super Repel in the bag; the Super Repel 26 used runs out on the way, and a new one is used once it has. Each pushed boulder is planned round where it stands and gone once it fell. On the mGBA save, run it with --options target=version-exclusive to skip the box census."
+  }
+}

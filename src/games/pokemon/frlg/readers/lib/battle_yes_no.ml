@@ -33,9 +33,15 @@ let framed m =
   | Some share -> share >= min_frame_share
   | None -> false
 
+(* The fork's text box top strip reaches the first line's accents: the é of
+   "Use next POKéMON?" (console B, 2026-11-30) breaks its flat teal. The text
+   box's own top edge, higher up, stands for it when subscribed. *)
+let teal_top m =
+  Battle_screen.teal_box m box_top_id
+  || Battle_screen.teal_box m Battle_screen.text_box_top_id
+
 let yes_no_box m =
-  white m top_id && white m right_id
-  && Battle_screen.teal_box m box_top_id
+  white m top_id && white m right_id && teal_top m
   && Battle_screen.teal_box m box_right_id
   && framed m
 

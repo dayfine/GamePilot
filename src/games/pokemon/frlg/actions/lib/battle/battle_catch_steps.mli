@@ -17,9 +17,12 @@ type bag_layout = {
   ball_row : int;
       (** 0-based row of the target Poké Ball from the top of the Poké Balls
           pocket. *)
-  heal_row : int;
+  heal_row : int option;
       (** 0-based row of the healing item from the top of the Items pocket, used
-          for every heal (its policies name no medicines). *)
+          for every heal (its policies name no medicines); [None]: no heal is
+          configured, and a heal fails with nothing pressed rather than use
+          whatever the pocket's first row holds. Its policies never ask for one
+          ([heal_item] [false]). *)
 }
 (** Bag row offsets used when throwing a ball or healing in battle. *)
 
@@ -42,7 +45,11 @@ type phase1_slots = {
   false_swipe_move : int;  (** 1-based move slot of False Swipe. *)
   use_sleeper_as_wall : bool;
       (** When [true], retreat from the False Swiper back to [sleeper_slot] to
-          absorb hits while throwing balls. *)
+          absorb hits while throwing balls. [false] in {!default_phase1_slots}:
+          balls go from whoever is out, and the sleeper comes back only to Spore
+          an awake foe. The retreat is a turn a sleeping foe may wake on
+          (console B, 2026-11-30: a shiny Articuno at 1 HP woke on it, froze
+          Parasect, and was lost); no fork code has it. *)
   send_in_order : int list;
       (** Ordered 1-based party slots to send in on a forced switch after a
           faint. *)

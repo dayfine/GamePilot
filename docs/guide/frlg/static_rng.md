@@ -2,8 +2,9 @@
 
 Catches a shiny static overworld Pokémon (such as Zapdos, Articuno, Moltres, Mewtwo, Electrode, or
 Snorlax), or claims a shiny gift Pokémon (Hitmonchan or Hitmonlee, a revived fossil, Lapras,
-Eevee), by timing the game's random numbers. `--options target=<species>` picks which (default
-`zapdos`); the options table below lists every target.
+Eevee), by timing the game's random numbers. `--options target=<species>` picks which; the options table below lists every target. Without
+it, each checkpoint takes its plan's species: Zapdos for `01-static-rng`, Hitmonchan for
+`02-gift-rng`.
 
 **Static encounters** (checkpoint `01-static-rng`): on each attempt, it resets the game, presses A
 on the title screen to land on a known initial seed, holds the Start menu open for the remaining
@@ -56,6 +57,11 @@ button mode, standing where the target needs you:
 
 A gift needs no Poké Balls.
 
+For a static encounter, bring two Full Heals: before the first reset the checkpoint uses one on party slot 1 (the status
+setter and wall) and one on slot 2 (the False Swipe user), then saves, so a poisoned member does
+not faint mid-catch. GamePilot reads no party status yet, so both are always tried; the game keeps
+a Full Heal that has no effect.
+
 Give your trainer ID (TID) and secret ID (SID) via `--options tid=N --options sid=N`, or set
 `GAMEPILOT_FRLG_TID` and `GAMEPILOT_FRLG_SID`, or store `{"tid": N, "sid": N}` in
 `trainer_ids.json` under the local FRLG config directory (`GAMEPILOT_FRLG_CONFIG`, defaulting to
@@ -64,6 +70,7 @@ Give your trainer ID (TID) and secret ID (SID) via `--options tid=N --options si
 
 <!-- generated:needs -->
 - 2 free party slots (joining: zapdos in 01-static-rng, hitmonchan in 02-gift-rng)
+- full-heal at least x2 (use_item)
 - luxury-ball at least x99 (static_rng)
 <!-- /generated -->
 
@@ -85,14 +92,15 @@ sh run/run_checkpoints_on_switch.sh frlg.static_rng --from 01-static-rng --to 01
 ```
 
 Up to 25 attempts each (`"attempts"` in the plan). The generated commands below run both
-checkpoints; with one target, the other checkpoint stops on `bad_args`, so prefer the ones above.
+checkpoints: with a `target`, the other checkpoint stops on `bad_args`; without one, they catch
+Zapdos and then claim Hitmonchan. Prefer the single-checkpoint commands above.
 
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
-| `target` | articuno \| zapdos \| moltres \| mewtwo \| electrode \| snorlax \| hitmonchan \| hitmonlee \| omanyte \| kabuto \| aerodactyl \| lapras \| eevee | default `zapdos` | the static encounter (checkpoint 01-static-rng) or gift (checkpoint 02-gift-rng) to time for a shiny |
+| `target` | articuno \| zapdos \| moltres \| mewtwo \| electrode \| snorlax \| hitmonchan \| hitmonlee \| omanyte \| kabuto \| aerodactyl \| lapras \| eevee | optional | the static encounter (checkpoint 01-static-rng, default zapdos) or gift (checkpoint 02-gift-rng, default hitmonchan) to time for a shiny |
 | `ball` | poke-ball \| great-ball \| ultra-ball \| luxury-ball | default `luxury-ball` | the ball to throw when catching the shiny static encounter |
 | `balls` | 1 to 999 | default `99` | max balls to throw per catch attempt |
 | `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
@@ -128,9 +136,9 @@ manually.
 | Checkpoint | What its plan does |
 |---|---|
 | 01-static-rng | In front of a static overworld Pokemon: hard reset timed for a shiny Method 1 encounter, visual shiny check, catch, summary star check, saved |
-| 02-gift-rng | Facing a gift Pokemon (a Dojo ball, the fossil scientist): hard reset timed for a shiny Method 1 gift, summary star check, saved |
+| 02-gift-rng | Facing a gift Pokemon (a Dojo ball, the fossil scientist): hard reset timed for a shiny Method 1 gift, summary star check |
 
-<!-- plans: adf703849f29 -->
+<!-- plans: 916787dede95 -->
 <!-- /generated -->
 
 1. **Target search:** Reads the seed table (`rng_seeds_mgba_sevii_save.json`), applies any
@@ -146,7 +154,7 @@ manually.
 
 A gift's attempt is the same search (in the Switch's seed table on the Switch) with the gift
 dialog's own in-game timing, then the timed dialog, B past the nickname, and the Summary's star
-on the new party member: a shiny is saved, a miss corrects the console's `gift` offsets from the
+on the new party member: a shiny passes (the runner saves it), a miss corrects the console's `gift` offsets from the
 Summary's nature and IVs and resets (up to 25 attempts).
 
 ## When it stops
@@ -154,7 +162,7 @@ Summary's nature and IVs and resets (up to 25 attempts).
 <!-- generated:preflight -->
 | Resume from | The pre-flight checks |
 |---|---|
-| 01-static-rng | luxury-ball at least x99 (static_rng) |
+| 01-static-rng | full-heal at least x2 (use_item); luxury-ball at least x99 (static_rng) |
 | 02-gift-rng |  |
 <!-- /generated -->
 
@@ -177,7 +185,8 @@ Summary's nature and IVs and resets (up to 25 attempts).
   from a talk. A trigger that has learned none starts from 0 and corrects it on its first miss.
 - Plan-level parameters (`trigger`, `attempts`, `catch_mode`, `boot_offset_ms`, `ingame_offset`,
   `visual_shiny_check`) are configured in the plans; `--options` sets `target`, `ball`, `balls`,
-  `tid`, and `sid`. The plans' `species` is only the fallback for `target`.
+  `tid`, and `sid`. A plan's `species` is its checkpoint's target when `--options target` is not
+  given.
 - The gift dialogs' presses and fixed durations are the fork's
   (`PokemonFRLG_BlindNavigation.cpp`), with GamePilot's 5 s recap lead and a 2 s floor before the
   timed A. They have not yet been run on a console here.

@@ -41,11 +41,17 @@ let caught : Yojson.Safe.t -> (Need.t, string) result = function
       Error (Printf.sprintf "%s.caught: %d is not 0 to %d" where n max_caught)
   | _ -> Error (where ^ ".caught: a count of species caught")
 
+let free_party_slots : Yojson.Safe.t -> (Need.t, string) result = function
+  | `Int n when n >= 1 && n <= Party_room.party_size ->
+      Ok (Need.Free_party_slots n)
+  | _ -> Error (where ^ ".free_party_slots: a count of 1 to 6")
+
 let field (key, value) =
   match key with
   | "badges" -> badges value
   | "hall_of_fame" -> hall_of_fame value
   | "caught" -> caught value
+  | "free_party_slots" -> free_party_slots value
   | _ -> Error (Printf.sprintf "%s.%s is not a known field." where key)
 
 let needs (plan : Pokemon_engine.Plan.t) =

@@ -1,6 +1,6 @@
-(* Unit tests for the gift dialogs (Gift_dialog), the static targets table
-   (Static_targets) and the [target] run option the frlg.static_rng plans read
-   through "species_option" (Gift_rng.decode, Static_rng.decode). The waits are
+(* Unit tests for the gift dialogs (Gift_dialog) and the static targets table
+   (Static_targets); the [target] option's decoding is tested with the
+   registry, in program_registry/test/test_static_rng_target.ml. The waits are
    the fork's (PokemonFRLG_BlindNavigation.cpp): each dialog's timed A starts
    [ingame_delay_ms] after the save's 4000 ms of loading and recap. *)
 
@@ -22,24 +22,6 @@ type trigger = Static_encounter_presses.trigger = Talk | Poke_flute
 
 type how = Static_targets.how = Encounter of trigger | Gift of dialog
 [@@deriving show]
-
-(* Re-declared so [ppx_test_matcher] derives [match_plan]. *)
-type plan = Gift_rng.plan = {
-  species : string;
-  dialog : dialog;
-  prize_row : int;
-  tid : int;
-  sid : int;
-  seeds : string;
-  boot_offset_ms : int;
-  seed_shift : int;
-  ingame_offset : int;
-  frame_model : string;
-  min_advance : int;
-  max_advance : int;
-  attempts : int;
-}
-[@@deriving test_matcher]
 
 let command_text = function
   | Wire.Wait { wait_ms } -> Printf.sprintf "wait %d" wait_ms
@@ -194,9 +176,9 @@ let targets_tests =
       assert_that
         (Static_targets.find "snorlax")
         (is_some_and (is_target ~how:(Encounter Poke_flute))) );
-    ( "the default is a talk encounter" >:: fun _ ->
+    ( "zapdos is a talk encounter" >:: fun _ ->
       assert_that
-        (Static_targets.find Static_targets.default_species)
+        (Static_targets.find "zapdos")
         (is_some_and (is_target ~how:(Encounter Talk))) );
     ( "a gift asked of static_rng names the gift checkpoint" >:: fun _ ->
       assert_that
@@ -218,124 +200,7 @@ let targets_tests =
         (is_error_and_holds (contains_substring "hitmonchan, hitmonlee")) );
   ]
 
-let obj json =
-  Result.get_ok (Json_field.as_object "" (Yojson.Safe.from_string json))
-
-let options pairs =
-  Result.get_ok
-    (Run_options.check
-       [
-         {
-           Run_options.key = "target";
-           value = Text;
-           presence = Optional;
-           doc = "the target";
-         };
-       ]
-       pairs)
-
-let fallback : Wild_rng_plan.trainer_ids =
-  { tid = Some 12345; sid = Some 54321 }
-
-let gift_args = {|{"species": "hitmonchan", "species_option": "target"}|}
-
-let decode_gift pairs json =
-  Gift_rng.decode ~options:(options pairs) ~fallback (obj json)
-
-let is_gift ~species ~dialog =
-  is_ok_and_holds
-    (match_plan ~species:(equal_to species)
-       ~dialog:(equal_to ~printer:show_dialog dialog)
-       ~prize_row:(equal_to ~printer:string_of_int 0)
-       ~tid:__ ~sid:__ ~seeds:__ ~boot_offset_ms:__ ~seed_shift:__
-       ~ingame_offset:__ ~frame_model:__ ~min_advance:__ ~max_advance:__
-       ~attempts:__)
-
-let cause_text r = Result.map_error Pokemon_engine.Failure.cause_to_string r
-
-let decode_tests =
-  [
-    ( "gift_rng: target=omanyte claims the fossil scientist's gift" >:: fun _ ->
-      assert_that
-        (decode_gift [ ("target", "omanyte") ] gift_args)
-        (is_gift ~species:"omanyte" ~dialog:Fossil_scientist) );
-    ( "gift_rng: no target given: the plan's species" >:: fun _ ->
-      assert_that (decode_gift [] gift_args)
-        (is_gift ~species:"hitmonchan" ~dialog:Dojo_ball) );
-    ( "gift_rng: target=zapdos is refused, naming 01-static-rng" >:: fun _ ->
-      assert_that
-        (cause_text (decode_gift [ ("target", "zapdos") ] gift_args))
-        (is_error_and_holds
-           (all_of
-              [
-                contains_substring "bad_args";
-                contains_substring "--from 01-static-rng";
-              ])) );
-    ( "gift_rng: a plan's dialog needs no prize_row" >:: fun _ ->
-      assert_that
-        (decode_gift [] {|{"species": "hitmonlee", "dialog": "dojo_ball"}|})
-        (is_gift ~species:"hitmonlee" ~dialog:Dojo_ball) );
-    ( "gift_rng: an unknown dialog is refused" >:: fun _ ->
-      assert_that
-        (cause_text
-           (decode_gift [] {|{"species": "hitmonlee", "dialog": "ball"}|}))
-        (is_error_and_holds (contains_substring "dialog is ball")) );
-    ( "gift_rng: without species_option, the target option is not read"
-    >:: fun _ ->
-      assert_that
-        (decode_gift
-           [ ("target", "omanyte") ]
-           {|{"species": "scyther", "prize_row": 3}|})
-        (is_ok_and_holds
-           (all_of
-              [
-                field (fun (p : plan) -> p.species) (equal_to "scyther");
-                field
-                  (fun (p : plan) -> p.dialog)
-                  (equal_to ~printer:show_dialog Prize_counter);
-              ])) );
-  ]
-
-let static_args = {|{"species": "zapdos", "species_option": "target"}|}
-
-let decode_static pairs =
-  Static_rng.decode ~options:(options pairs) ~fallback (obj static_args)
-
-let static_tests =
-  [
-    ( "static_rng: target=snorlax takes the Poke Flute trigger" >:: fun _ ->
-      assert_that
-        (decode_static [ ("target", "snorlax") ])
-        (is_ok_and_holds
-           (all_of
-              [
-                field
-                  (fun (p : Static_rng.plan) -> p.species)
-                  (equal_to "snorlax");
-                field
-                  (fun (p : Static_rng.plan) -> p.trigger)
-                  (equal_to ~printer:show_trigger Poke_flute);
-              ])) );
-    ( "static_rng: no target given: the plan's zapdos, talked to" >:: fun _ ->
-      assert_that (decode_static [])
-        (is_ok_and_holds
-           (all_of
-              [
-                field
-                  (fun (p : Static_rng.plan) -> p.species)
-                  (equal_to "zapdos");
-                field
-                  (fun (p : Static_rng.plan) -> p.trigger)
-                  (equal_to ~printer:show_trigger Talk);
-              ])) );
-    ( "static_rng: target=hitmonchan is refused, naming 02-gift-rng" >:: fun _ ->
-      assert_that
-        (cause_text (decode_static [ ("target", "hitmonchan") ]))
-        (is_error_and_holds (contains_substring "--from 02-gift-rng")) );
-  ]
-
 let () =
   run_test_tt_main
     ("gift_dialog"
-    >::: presses_tests @ timeline_tests @ timing_tests @ targets_tests
-         @ decode_tests @ static_tests)
+    >::: presses_tests @ timeline_tests @ timing_tests @ targets_tests)

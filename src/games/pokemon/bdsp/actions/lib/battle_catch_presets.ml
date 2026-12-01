@@ -46,6 +46,7 @@ let build_policy ~ball_name ~max_balls ~max_turns ~foe_hp_rechip ~heavy_chipper
     send_in_order = s.send_in_order;
     fallback_status_setter = None;
     status_tries = Some CS.default_status_tries;
+    heal_item = true;
     medicines = [];
     heal_reserve = Some CS.default_heal_reserve;
   }

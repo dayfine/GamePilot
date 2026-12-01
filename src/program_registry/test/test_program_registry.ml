@@ -275,7 +275,7 @@ let () =
       case
         "options: frlg.static_rng defaults to zapdos, luxury-ball and 99 balls"
         (fun () -> options_for (Some "frlg.static_rng") [])
-        "ok target=zapdos ball=luxury-ball balls=99";
+        "ok ball=luxury-ball balls=99";
       case "options: frlg.static_rng overrides ball, balls, tid, sid"
         (fun () ->
           options_for (Some "frlg.static_rng")
@@ -285,7 +285,7 @@ let () =
               ("tid", "12345");
               ("sid", "54321");
             ])
-        "ok target=zapdos ball=ultra-ball balls=50 tid=12345 sid=54321";
+        "ok ball=ultra-ball balls=50 tid=12345 sid=54321";
       case "options: frlg.static_rng refuses unknown option"
         (fun () ->
           options_for (Some "frlg.static_rng") [ ("ball", "master-ball") ])

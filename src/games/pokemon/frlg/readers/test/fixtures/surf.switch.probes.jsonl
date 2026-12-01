@@ -1,7 +1,7 @@
-{"image":"land-fuchsia-center.jpg","probes":{"surf.blob":{"kind":"core.color_stats@1","mean":[188.92,181.21,130.18],"stddev":[74.27,75.43,58.76]}}}
-{"image":"land-fuchsia-city.jpg","probes":{"surf.blob":{"kind":"core.color_stats@1","mean":[189.1,180.73,110.67],"stddev":[81.76,82.31,42.47]}}}
-{"image":"land-route19-sand.jpg","probes":{"surf.blob":{"kind":"core.color_stats@1","mean":[139.88,133.09,87.76],"stddev":[102.69,100.34,56.99]}}}
-{"image":"land-route19-shore.jpg","probes":{"surf.blob":{"kind":"core.color_stats@1","mean":[157.9,133.89,96.9],"stddev":[71.52,79.3,41.2]}}}
-{"image":"surfing-route20-rocks.jpg","probes":{"surf.blob":{"kind":"core.color_stats@1","mean":[90.88,90.37,122.78],"stddev":[66.54,72.47,72.76]}}}
-{"image":"surfing-route20-shirley-beside.jpg","probes":{"surf.blob":{"kind":"core.color_stats@1","mean":[77.72,75.99,108.94],"stddev":[58.88,55.17,50.97]}}}
-{"image":"surfing-route20-shirley-far.jpg","probes":{"surf.blob":{"kind":"core.color_stats@1","mean":[91.17,89.67,122.89],"stddev":[66.54,71.92,72.77]}}}
+{"image":"land-fuchsia-center.jpg","probes":{"surf.blob":{"kind":"core.color_stats@1","mean":[188.92,181.21,130.18],"stddev":[74.27,75.43,58.76]},"surf.legs":{"kind":"core.color_stats@1","mean":[140.48,137.87,103.13],"stddev":[87.18,87.14,64.63]}}}
+{"image":"land-fuchsia-city.jpg","probes":{"surf.blob":{"kind":"core.color_stats@1","mean":[189.1,180.73,110.67],"stddev":[81.76,82.31,42.47]},"surf.legs":{"kind":"core.color_stats@1","mean":[131.95,133.62,97.76],"stddev":[94.92,92.22,56.64]}}}
+{"image":"land-route19-sand.jpg","probes":{"surf.blob":{"kind":"core.color_stats@1","mean":[139.88,133.09,87.76],"stddev":[102.69,100.34,56.99]},"surf.legs":{"kind":"core.color_stats@1","mean":[43.25,48.28,55.54],"stddev":[56.63,62.35,61.79]}}}
+{"image":"land-route19-shore.jpg","probes":{"surf.blob":{"kind":"core.color_stats@1","mean":[157.9,133.89,96.9],"stddev":[71.52,79.3,41.2]},"surf.legs":{"kind":"core.color_stats@1","mean":[174.55,163.23,98.86],"stddev":[85.33,88.62,48.5]}}}
+{"image":"surfing-route20-rocks.jpg","probes":{"surf.blob":{"kind":"core.color_stats@1","mean":[90.88,90.37,122.78],"stddev":[66.54,72.47,72.76]},"surf.legs":{"kind":"core.color_stats@1","mean":[66.33,55.41,84.46],"stddev":[51.64,43.8,50.3]}}}
+{"image":"surfing-route20-shirley-beside.jpg","probes":{"surf.blob":{"kind":"core.color_stats@1","mean":[77.72,75.99,108.94],"stddev":[58.88,55.17,50.97]},"surf.legs":{"kind":"core.color_stats@1","mean":[72.6,68.47,99.23],"stddev":[46.37,39.64,43.47]}}}
+{"image":"surfing-route20-shirley-far.jpg","probes":{"surf.blob":{"kind":"core.color_stats@1","mean":[91.17,89.67,122.89],"stddev":[66.54,71.92,72.77]},"surf.legs":{"kind":"core.color_stats@1","mean":[66.33,55.41,84.46],"stddev":[51.64,43.8,50.3]}}}

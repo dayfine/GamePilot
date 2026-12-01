@@ -18,6 +18,25 @@
         }
       ]
     },
+    "cure_party": {
+      "params": {"item": "string"},
+      "events": [
+        {
+          "id": "catcher",
+          "kind": "game_action",
+          "action": "use_item",
+          "args": {"item": "{item}", "target_slot": 1},
+          "why": "Cure slot 1, the Phase 1 catcher (Spore) and the wall, of any status: no reader tells the party's status yet, so the item goes on whatever, and the game keeps it when it has no effect."
+        },
+        {
+          "id": "swiper",
+          "kind": "game_action",
+          "action": "use_item",
+          "args": {"item": "{item}", "target_slot": 2},
+          "why": "Cure slot 2, the Phase 1 False Swipe user, of any status (a poisoned one faints on the field and loses its turns)."
+        }
+      ]
+    },
     "wild_rng_grass_catch": {
       "params": {
         "town": "town",

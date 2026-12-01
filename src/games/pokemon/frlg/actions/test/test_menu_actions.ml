@@ -248,6 +248,24 @@ let give_to_slot_one () =
   Printf.sprintf "%s; %s; ends on %s" (outcome result) (S.presses_text screen)
     (S.screen_name (S.screen_at screen (screen.S.clock_ms + 200)))
 
+(* After the A on a member, the member's message ("It won't have any effect.")
+   replaces the party: B until the bag shows; a party that stays has no message
+   and gets no press. *)
+let use_message ~message () =
+  let react screen (p : S.press) =
+    if p.S.buttons = [ Wire.B ] && S.screen_at screen p.at_ms = S.Dialog then
+      S.show screen ~at_ms:(p.at_ms + 300) (S.Bag_items [])
+  in
+  let screen = S.create ~react () in
+  S.show screen ~at_ms:0 (S.Party 1);
+  if message then S.show screen ~at_ms:400 S.Dialog;
+  let result =
+    S.run screen (fun () ->
+        Menu_input.run (fun () -> Party_actions.dismiss_use_message ~log))
+  in
+  Printf.sprintf "%s; %s; ends on %s" (outcome result) (S.presses_text screen)
+    (S.screen_name (S.screen_at screen (screen.S.clock_ms + 200)))
+
 (* The item's menu shows; an A sooner than 500 ms after it is dropped (mGBA,
    mg-04 testing run 7: USE 165 ms after the menu showed, and the Escape Rope
    was never used), a later one on USE closes the bag for the rope. *)
@@ -581,6 +599,14 @@ let () =
         "give to slot 1, already selected: the A waits for the party to take \
          input (mg-06 testing run 2)"
         give_to_slot_one "ok; A; ends on dialog arrow";
+      case
+        "an item with no effect: B on the member's message, back in the bag \
+         (console B, 32-articuno testing run 1)"
+        (use_message ~message:true)
+        "ok; B; ends on bag items";
+      case "an item used and the party still up: no message, nothing pressed"
+        (use_message ~message:false)
+        "ok; ; ends on party slot 1";
       case "USE on an item's menu: the A waits for the menu to take it"
         use_from_item_menu "ok; A; ends on black";
       case "REGISTER on a key item's menu: DOWN, A, back on the list"

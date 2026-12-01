@@ -486,6 +486,23 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/27-seafoam-1f-boulders.plan.json
+frlg 27-seafoam-1f-boulders from SeafoamIslands_1F (6, 21) north: 6 route, 5 game_action
+to_first_boulder: [run] route to SeafoamIslands_1F (23, 12) west
+push_first_west: [push_boulder] game_action {"direction":"west","tiles":1,"activate":true}
+below_first: [run] route to SeafoamIslands_1F (21, 13) north
+push_first_in: [push_boulder] game_action {"direction":"north","tiles":4}
+to_west_cave_top: [run] route to SeafoamIslands_1F (9, 3)
+repel: [use_item] game_action {"item":"super-repel"}
+to_second_boulder: [run] route to SeafoamIslands_1F (33, 9) west
+push_second_west: [push_boulder] game_action {"direction":"west","tiles":2}
+below_second: [run] route to SeafoamIslands_1F (30, 10) north
+push_second_in: [push_boulder] game_action {"direction":"north","tiles":1}
+drop_to_b1f: [run] route to SeafoamIslands_B1F (29, 8) north
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolution-stones.plan.json
 frlg 01-evolution-stones from anywhere outdoors: 6 game_action, 4 route
 fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
@@ -910,7 +927,10 @@ item meteorite x0
 item moon-stone gained 1
 no repeat
 == static_rng/plans/01-static-rng.plan.json
-frlg 01-static-rng from (no start): 2 game_action
+frlg 01-static-rng from (no start): 5 game_action
+cure.catcher: [use_item] game_action {"item":"full-heal","target_slot":1}
+cure.swiper: [use_item] game_action {"item":"full-heal","target_slot":2}
+save_cured: [save_game] game_action {}
 static_rng: [static_rng] game_action {"species":"zapdos","species_option":"target","seeds":"rng_seeds_mgba_sevii_save.json","advances":[900,4000],"ball":"luxury-ball","balls":99,"attempts":25,"catch_mode":"phase1","visual_shiny_check":true}
 save_catch: [save_game] game_action {}
 retries 0
@@ -918,9 +938,8 @@ postconditions:
 none
 no repeat
 == static_rng/plans/02-gift-rng.plan.json
-frlg 02-gift-rng from (no start): 2 game_action
+frlg 02-gift-rng from (no start): 1 game_action
 gift_rng: [gift_rng] game_action {"species":"hitmonchan","species_option":"target","attempts":25}
-save_gift: [save_game] game_action {}
 retries 0
 postconditions:
 none

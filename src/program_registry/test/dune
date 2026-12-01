@@ -24,3 +24,17 @@
   gamepilot.run_options
   gamepilot.program_registry
   gamepilot.repo_io))
+
+(test
+ (name test_static_rng_target)
+ (modules test_static_rng_target)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.json_field
+  gamepilot.frlg_actions
+  gamepilot.pokemon_engine
+  gamepilot.program_registry)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))

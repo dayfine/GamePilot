@@ -28,7 +28,6 @@ let all =
     gift Eevee_ball "eevee" "Celadon Condominiums roof room";
   ]
 
-let default_species = "zapdos"
 let ids = List.map (fun t -> t.species) all
 let find species = List.find_opt (fun t -> t.species = species) all
 

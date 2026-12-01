@@ -132,11 +132,23 @@ let taps t (a : args) =
     (fun () ->
       Boulder_push.push_tiles (checkpoint_game_steps t) a.direction a.tiles)
 
+(* After a whole push, as the fork records it: the walks after it planned
+   round the boulder where it stands, or past it once it fell. *)
+let note_pushed (t : Checkpoint_state.t) at (a : args) =
+  match Frlg_overworld.Route_target.place_of t.world at with
+  | Ok place ->
+      t.world <-
+        Frlg_overworld.Frlg_steps.with_boulder_pushed t.world place a.direction
+          a.tiles
+  | Error _ -> ()
+
 let pushed (t : Checkpoint_state.t) at (a : args) =
   if a.activate then use_strength ~log:t.config.log a.direction;
   let p = taps t a in
   t.at <- Some (Boulder_push.walked_to at a.direction p.walked);
-  Option.iter (fun why -> M.fail "boulder_push" why) p.failure
+  match p.failure with
+  | Some why -> M.fail "boulder_push" why
+  | None -> note_pushed t at a
 
 let push (t : Checkpoint_state.t) (a : args) =
   match t.at with

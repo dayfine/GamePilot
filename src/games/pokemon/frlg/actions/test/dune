@@ -331,11 +331,7 @@
  (libraries
   ounit2
   matchers
-  yojson
-  gamepilot.json_field
-  gamepilot.run_options
   gamepilot.wire
-  gamepilot.pokemon_engine
   gamepilot.frlg_rng
   gamepilot.frlg_actions)
  (preprocess
