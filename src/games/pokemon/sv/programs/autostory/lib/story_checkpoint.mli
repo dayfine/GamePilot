@@ -3,6 +3,7 @@
     effect handler, including a scripted offline run. *)
 
 val run :
+  ?on_event:(int -> string Engine_run.Event_progress.t -> unit) ->
   log:(string -> unit) ->
   backend:Wire.backend ->
   l_stick_png:string ->

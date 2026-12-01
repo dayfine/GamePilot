@@ -1,8 +1,8 @@
 (* The icon and the strips around it, 1080p pixels with the Chinese badge's
    icon (the leftmost). *)
-let icon : Native_box.t = { x = 1603; y = 73; w = 27; h = 31 }
+let icon : Switch.Native_box.t = { x = 1603; y = 73; w = 27; h = 31 }
 
-let around : (string * Native_box.t) list =
+let around : (string * Switch.Native_box.t) list =
   [
     ("left", { x = 1570; y = 73; w = 28; h = 31 });
     ("above", { x = 1603; y = 56; w = 27; h = 14 });
@@ -18,7 +18,8 @@ let around_max = 0.05
 let id box test = Printf.sprintf "autosave.%s.%s" box test
 
 (* The box over every place it is looked at. *)
-let slide (b : Native_box.t) : Native_box.t = { b with w = b.w + farthest }
+let slide (b : Switch.Native_box.t) : Switch.Native_box.t =
+  { b with w = b.w + farthest }
 
 let tests =
   ( "icon",
@@ -39,7 +40,7 @@ let box_probes ~picture (box, named) =
 let probes ~picture = List.concat_map (box_probes ~picture) tests
 
 (* The share of box [box]'s test [test] at [dx]. *)
-let share m box test (b : Native_box.t) dx =
+let share m box test (b : Switch.Native_box.t) dx =
   Option.bind
     (Pixel_shares.lines m (id box test))
     (fun (t : Wire.Line_shares.t) ->

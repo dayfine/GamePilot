@@ -6,10 +6,12 @@
     Pokemon_StoryVerifyRuns.cpp, frlg/lean; see Run_command). *)
 
 val run :
+  ?passed:(Run_record.t -> unit) ->
   plan_dir:string ->
   Checkpoint_live_run.setup ->
   string list ->
   after:string option ->
   int
 (** The checkpoints [ids] of the folder, [after] the id after the last (its plan
-    declares the last one's end); the exit code. *)
+    declares the last one's end); the exit code. [passed] gets each passing
+    checkpoint's last passing run (the box census reads its log). *)

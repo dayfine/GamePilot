@@ -1,6 +1,6 @@
 (test
  (name test_opening_movie)
- (deps ../plans/000-opening-movie.plan.json bedroom.probes.jsonl)
+ (deps ../plans/00.01-opening-movie.plan.json bedroom.probes.jsonl)
  (libraries
   ounit2
   gamepilot.effects

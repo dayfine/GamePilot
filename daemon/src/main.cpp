@@ -26,7 +26,7 @@
 // is listed in the watch registry (watch_registry.h) while it is up.
 // [--record | --no-record] records the run's frames into DIR/frames (on by
 // default for the switch backend with a run folder, off for mgba);
-// [--keepawake SECONDS] [--keepawake-key B] presses that key (or RStick, a
+// [--keepawake SECONDS] [--keepawake-key B] presses that key (or RStickNudge, a
 // right-stick nudge: keep_awake.h) after SECONDS
 // with no input, never during a client's batch (keep_awake.h; default 180 on
 // the switch backend, 0 = off, off for mgba).

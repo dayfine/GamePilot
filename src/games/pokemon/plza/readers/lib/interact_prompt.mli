@@ -18,7 +18,7 @@ val probes_over :
   picture:Wire.box ->
   assets:Blob_assets.t ->
   id:string ->
-  Native_box.t ->
+  Switch.Native_box.t ->
   Wire.probe_spec list
 (** The same A-button probe over another box, named [id]: the battle HUD's
     ["A: Select Move"] hint ({!Battle_hud}). *)

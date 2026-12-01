@@ -38,10 +38,11 @@ let tiles = 4
    tile at a time, so these four slots stay put whatever the scroll (console B,
    2026-11-25: the same edges unscrolled and scrolled). A part tile at either
    edge of a scrolled row lies outside the picture and is not read; the cursor
-   never rests on one (the row scrolls to keep its tile whole). *)
+   never rests on one (the row scrolls to keep its tile whole). The edge and
+   pitch are in thousandths of the frame width (see [tile_x]). *)
 type tile_layout = {
-  left : float;
-  pitch : float;
+  left_per_mille : float;
+  pitch_per_mille : float;
   inner_w : float;
   cursor_y : float;
   cursor_h : float;
@@ -51,8 +52,8 @@ type tile_layout = {
 
 let tile_geom =
   {
-    left = 0.098;
-    pitch = 0.2125;
+    left_per_mille = 98.;
+    pitch_per_mille = 212.5;
     inner_w = 0.17;
     cursor_y = 0.252;
     cursor_h = 0.014;
@@ -87,7 +88,15 @@ let cursor_cyan : tile_color =
     max = (cursor_rgb.r_max, cursor_rgb.g_max, cursor_rgb.b_max);
   }
 
-let tile_x k = tile_geom.left +. (tile_geom.pitch *. float_of_int k)
+(* Summed in thousandths, where every term is exact, then divided once:
+   [left +. (pitch *. k)] in frame fractions rounds twice on x86-64 but once on
+   arm64, whose compiler fuses it into a multiply-add, so a wire log recorded on
+   a Mac diverged in the boxes' last bit when replayed on Linux. *)
+let per_mille = 1000.
+
+let tile_x k =
+  (tile_geom.left_per_mille +. (tile_geom.pitch_per_mille *. float_of_int k))
+  /. per_mille
 
 let cursor_box k : Wire.box =
   {
@@ -258,6 +267,11 @@ let read m =
   let all = List.map (fun (id, _) -> (id, stats m id)) frame_boxes in
   if List.exists (fun (_, s) -> Option.is_none s) all then Elsewhere
   else classify m (fun id -> Option.get (List.assoc id all))
+
+let lit m =
+  match read m with
+  | Home _ -> true
+  | Home_dimmed | User_select | Elsewhere -> false
 
 (* Black is dark and flat. Console B's black (test/images'
    black-between-game-screens) reads 21 on the whole picture, 14 to 57 with its

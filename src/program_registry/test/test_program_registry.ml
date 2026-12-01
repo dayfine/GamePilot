@@ -63,6 +63,11 @@ let bad_plans () =
             | Plza_story | Pokemon_home | Plza_gifts -> plza_plan_error
             | Bdsp_underground | Bdsp_static_rng | Bdsp_battle_catch ->
                 bdsp_plan_error
+            | Sv_story -> (
+                fun file ->
+                  match Sv_engine.Plan_decode.load file with
+                  | Ok _ -> None
+                  | Error e -> Some (file ^ ": " ^ e))
             | Pokemon_grid -> frlg_plan_error
           in
           List.filter_map plan_error (plans_in dir))
@@ -169,8 +174,8 @@ let () =
         (fun () -> lab_game_text (Some "plza"))
         "error: plza has no Switch HOME data; games with it: frlg";
       case "lab game: an unknown id"
-        (fun () -> lab_game_text (Some "sv"))
-        "error: no game sv; games with Switch HOME data: frlg";
+        (fun () -> lab_game_text (Some "unknown"))
+        "error: no game unknown; games with Switch HOME data: frlg";
       case "the mail glitch folder has plans" plan_count "true";
       case "every plan decodes and checks" bad_plans "";
       case "find by id"
@@ -179,6 +184,15 @@ let () =
       case "find by the part after the game"
         (fun () -> id_of (R.find "mail_glitch"))
         "frlg.mail_glitch";
+      case "SV AutoStory picks SV rules"
+        (fun () ->
+          match R.find "sv.autostory" with
+          | Some { rules = Sv_story; _ } -> "sv"
+          | _ -> "missing")
+        "sv";
+      case "AutoStory needs the game id"
+        (fun () -> id_of (R.find "autostory"))
+        "none";
       case "find: unknown" (fun () -> id_of (R.find "mail")) "none";
       case "plan dir: relative, trailing slash"
         (fun () ->
@@ -252,7 +266,7 @@ let () =
       case "options: frlg.dex_collection accepts luxury-ball"
         (fun () ->
           options_for (Some "frlg.dex_collection") [ ("ball", "luxury-ball") ])
-        "ok sweeper=blastoise ball=luxury-ball target=everything";
+        "ok sweeper=blastoise ball=luxury-ball target=everything census=run";
       case "options: frlg.dex_collection refuses master-ball"
         (fun () ->
           options_for (Some "frlg.dex_collection") [ ("ball", "master-ball") ])

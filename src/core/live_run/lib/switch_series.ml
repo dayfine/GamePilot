@@ -32,7 +32,7 @@ let in_session ~already_at_start ~expectation ~create_report ~failed ~result_of
   let report = create_report () in
   let outcome =
     run_guarded ~failed ~already_at_start ~log ~picture ~expectation report
-      (fun () -> body ~log ~picture report)
+      (fun () -> body ~log ~backend report)
   in
   if Result.is_error (result_of outcome) then
     Daemon_run.save_failure ~log record ~save_states:false;

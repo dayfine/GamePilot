@@ -54,12 +54,36 @@ let box_on picture id () =
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 
+(* A probe's left edge to the last bit, against the nearest float to [x]: wire
+   logs recorded on one CPU must replay on another. *)
+let exact_x id x () =
+  match
+    List.find_opt
+      (fun (p : Wire.probe_spec) -> p.id = id)
+      (Home_screen.probes ~picture:native Fire_red.tile)
+  with
+  | None -> "none"
+  | Some p when p.box.x = x -> "exact"
+  | Some p -> Printf.sprintf "%h, not %h" p.box.x x
+
 let viewport_cases : Table_test.case list =
   [
     {
       name = "native viewport: the fork's box, unchanged";
       input = box_on native "home.top";
       expectation = "0.510223 0.019835 0.44145 0.034711";
+    };
+    {
+      name =
+        "native viewport: tile 1's cursor at the nearest float to 0.3105, \
+         fused multiply-add or not";
+      input = exact_x "home.cursor1" 0.3105;
+      expectation = "exact";
+    };
+    {
+      name = "native viewport: tile 3's cursor at the nearest float to 0.7355";
+      input = exact_x "home.cursor3" 0.7355;
+      expectation = "exact";
     };
     {
       name = "native viewport: the user icons read";

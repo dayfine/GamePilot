@@ -6,7 +6,7 @@ let probe ~picture ~id box =
   Option.to_list
     (Option.map
        (fun box -> Wire.color_stats_probe ~id ~box ~delivery:Every)
-       (Native_box.probe_box ~picture box))
+       (Switch.Native_box.probe_box ~picture box))
 
 let read = Solid_color.stats
 

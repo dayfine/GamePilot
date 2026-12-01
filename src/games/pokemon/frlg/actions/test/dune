@@ -319,3 +319,8 @@
  (name test_quiet_overworld)
  (modules test_quiet_overworld)
  (libraries ounit2 matchers gamepilot.screen_state gamepilot.frlg_actions))
+
+(test
+ (name test_census_ledger)
+ (modules test_census_ledger)
+ (libraries ounit2 matchers gamepilot.frlg_actions))

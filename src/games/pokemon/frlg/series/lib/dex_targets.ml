@@ -10,11 +10,7 @@ type mode =
 type counts = (string * int) list
 
 let ( let* ) = Result.bind
-let config_env = "GAMEPILOT_FRLG_CONFIG"
-let progress_file = "dex_progress.json"
-let progress_version = 2
 let default_target_count = 1
-let dir_perm = 0o755
 
 (* FireRed and LeafGreen Kanto / Sevii version-exclusive species slugs. *)
 let version_exclusives =
@@ -133,89 +129,8 @@ let event_species (e : Pokemon_engine.Plan.event) =
 let plan_species (plan : Pokemon_engine.Plan.t) =
   List.find_map event_species plan.checkpoint.events
 
-let default_path () =
-  Filename.concat (Repo_io.Repo_files.data_dir config_env "frlg") progress_file
-
-let parse_caught_entry ~path acc = function
-  | `String s -> Result.map (fun a -> normalize s :: a) acc
-  | _ -> Error (path ^ ": caught entry is not a string")
-
-let parse_v1_caught ~path = function
-  | `List items ->
-      let* rev = List.fold_left (parse_caught_entry ~path) (Ok []) items in
-      Ok
-        (List.sort_uniq String.compare rev
-        |> List.map (fun s -> (s, default_target_count)))
-  | _ -> Error (path ^ ": caught must be a JSON list of strings")
-
-let upsert_count counts slug n =
-  let s = normalize slug in
-  let rest = List.filter (fun (k, _) -> k <> s) counts in
-  let merged = if n > 0 then (s, n) :: rest else rest in
-  List.sort (fun (a, _) (b, _) -> String.compare a b) merged
-
-let parse_count_entry ~path acc (slug, value) =
-  let* counts = acc in
-  match value with
-  | `Int n when n >= 0 -> Ok (upsert_count counts slug n)
-  | _ ->
-      Error
-        (Printf.sprintf "%s: counts.%s must be a non-negative integer" path slug)
-
-let parse_v2_counts ~path = function
-  | `Assoc entries -> List.fold_left (parse_count_entry ~path) (Ok []) entries
-  | _ -> Error (path ^ ": counts must be a JSON object")
-
-let check_version ~path fields =
-  match List.assoc_opt "version" fields with
-  | None -> Ok ()
-  | Some (`Int v) when v = progress_version -> Ok ()
-  | Some _ ->
-      Error
-        (Printf.sprintf "%s: unsupported dex_progress version (expected %d)"
-           path progress_version)
-
-let parse_progress_fields ~path fields =
-  let* () = check_version ~path fields in
-  match (List.assoc_opt "counts" fields, List.assoc_opt "caught" fields) with
-  | Some v, _ -> parse_v2_counts ~path v
-  | None, Some v -> parse_v1_caught ~path v
-  | None, None -> Ok []
-
-let load_counts ?path () =
-  let path = Option.value path ~default:(default_path ()) in
-  if not (Sys.file_exists path) then Ok []
-  else
-    let* json = Repo_io.Json_file.read path in
-    match json with
-    | `Assoc fields -> parse_progress_fields ~path fields
-    | _ -> Error (path ^ ": expected a JSON object")
-
-let load_caught ?path () = Result.map (List.map fst) (load_counts ?path ())
-
-let rec ensure_dir dir =
-  if dir <> "" && dir <> "." && dir <> "/" && not (Sys.file_exists dir) then (
-    let parent = Filename.dirname dir in
-    if parent <> dir then ensure_dir parent;
-    Unix.mkdir dir dir_perm)
-
-let record_caught ?path species =
-  let path = Option.value path ~default:(default_path ()) in
-  let* existing = load_counts ~path () in
-  let s = normalize species in
-  let updated = upsert_count existing s (count_of existing s + 1) in
-  ensure_dir (Filename.dirname path);
-  let json =
-    `Assoc
-      [
-        ("version", `Int progress_version);
-        ("counts", `Assoc (List.map (fun (k, n) -> (k, `Int n)) updated));
-      ]
-  in
-  Repo_io.Json_file.write path json
-
 let quota_met_reason ~wanted ~counts species =
-  Printf.sprintf "%s already met target (%d/%d) in dex_progress.json" species
+  Printf.sprintf "%s already met target (%d/%d shiny) in the box census" species
     (count_of counts species)
     (required_count ~wanted species)
 

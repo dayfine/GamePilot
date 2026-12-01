@@ -34,6 +34,7 @@ type button = Command.button =
   | Plus
   | Minus
   | LStick
+  | RStick
 
 val all_buttons : button list
 (** Every button, in the daemon's bit order (protocol/v1). *)
@@ -49,7 +50,8 @@ val switch_only : button -> bool
     (v1.17): buttons only the Switch backend takes. [Plus] and [Minus] are the
     Switch's names; [Start] and [Select] are the GBA's, which the Switch backend
     presses as Plus and Minus (the Switch's GBA app maps them so). [LStick]
-    (v1.18) is the left stick's click: the Switch keyboard's Shift. *)
+    (v1.18) is the left stick's click: the Switch keyboard's Shift; [RStick]
+    (v1.25) the right stick's: SV's map view toggle. *)
 
 type stick = Command.stick
 (** A stick's tilt (x, y) in -1..1: +x right, +y up (v1.12). *)

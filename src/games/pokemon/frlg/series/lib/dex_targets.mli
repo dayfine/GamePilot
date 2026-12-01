@@ -1,27 +1,22 @@
-(** Catch-target selection and local progress tracking for [frlg.dex_collection]
-    ([--options target=...] and [--options species=...]).
-
-    Stores per-species catch counts in [dex_progress.json] (version 2) inside
-    the local FRLG config directory
-    ([Repo_io.Repo_files.data_dir "GAMEPILOT_FRLG_CONFIG" "frlg"]) so
-    [everything], [missing-on-dex], and [version-exclusive-uncaught] skip
-    species whose recorded count has reached their target (the program's needs
-    ledger, {!Dex_needs}). Legacy version 1 files ([{"caught": [...]}]) are read
-    as count 1 per listed species; writes always emit version 2. *)
+(** Catch-target selection for [frlg.dex_collection] ([--options target=...] and
+    [--options species=...]): [everything], [missing-on-dex] and
+    [version-exclusive-uncaught] skip species whose shiny count in the save's
+    box census ({!Census_command}) has reached their target (the program's needs
+    ledger, {!Dex_needs}). *)
 
 (** Which species checkpoints to run. *)
 type mode =
-  | Everything  (** All species whose recorded count is below target. *)
-  | Missing_on_dex  (** Missing species, tracked via local progress counts. *)
+  | Everything  (** All species whose census shiny count is below target. *)
+  | Missing_on_dex  (** Missing species: as [Everything], by the census. *)
   | Version_exclusive  (** FireRed/LeafGreen version-exclusive species. *)
   | Version_exclusive_uncaught
-      (** Version-exclusive species whose recorded count is below target. *)
+      (** Version-exclusive species whose census shiny count is below target. *)
   | Specific_list of string list
       (** Only the species named in [--options species=...]. *)
 
 type counts = (string * int) list
-(** Sorted per-species catch counts: each pair is [(slug, count)] with
-    [count > 0]. *)
+(** Sorted per-species shiny counts (the box census): each pair is
+    [(slug, count)] with [count > 0]. *)
 
 val of_options : Run_options.t -> (mode option, string) result
 (** Parses [target] and [species] from [options]. Returns [Ok None] when the
@@ -38,7 +33,7 @@ type wanted = (string * int) list
     {!Dex_needs.load}); a species not listed wants 1. *)
 
 val count_of : counts -> string -> int
-(** Recorded catch count for [species] ([0] when absent). *)
+(** The census shiny count of [species] ([0] when absent). *)
 
 val required_count : wanted:wanted -> string -> int
 (** Target catch count for [species]: its [wanted] count, else 1. *)
@@ -50,28 +45,13 @@ val remaining : wanted:wanted -> counts:counts -> ?target:int -> string -> int
 val should_run :
   wanted:wanted -> mode:mode -> counts:counts -> string option -> bool
 (** Whether a checkpoint whose catch target is [species] ([None] for non-catch
-    checkpoints such as shopping) should run under [mode] given locally recorded
+    checkpoints such as shopping) should run under [mode] given the census
     [counts]. *)
 
 val plan_species : Pokemon_engine.Plan.t -> string option
 (** The first [wild_rng], [capture], [gift_rng], or [static_rng] event's
     ["species"] slug in the plan, or [None] if the checkpoint does not catch a
     named species. *)
-
-val load_counts : ?path:string -> unit -> (counts, string) result
-(** Reads per-species catch counts from [path] (default:
-    [<data_dir>/dex_progress.json]). Accepts version 2
-    ([{"version": 2, "counts": {...}}]) and legacy version 1
-    ([{"caught": [...]}], treating each listed slug as count 1). Missing file
-    yields [Ok []]. *)
-
-val load_caught : ?path:string -> unit -> (string list, string) result
-(** Reads the sorted list of species with recorded count greater than 0 from
-    [path] (default: [<data_dir>/dex_progress.json]). *)
-
-val record_caught : ?path:string -> string -> (unit, string) result
-(** Increments [species]'s catch count by 1 in [path] (creating parent
-    directories if needed) and writes the version 2 JSON format. *)
 
 val filter_checkpoints :
   plan_dir:string ->

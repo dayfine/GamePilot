@@ -132,12 +132,23 @@ let census ~log ~check =
   List.iter (fun e -> log ("Census: " ^ entry_text e ^ ".")) entries;
   let counts = counts entries in
   List.iter (fun c -> log ("Census count: " ^ count_text c ^ ".")) counts;
+  (match Census_ledger.unread entries with
+  | 0 -> ()
+  | n -> log ("Census count: " ^ Census_ledger.unread_text n ^ "."));
   log
     (Printf.sprintf "Census: %d Pokemon (%d in the party)."
        (List.length entries)
        (List.length
           (List.filter (fun (e : Steps.entry) -> e.box = party_box) entries)));
-  counts
+  entries
+
+(* The ledger's lines against the census, then each Pokémon as a line the
+   series reads back from the run's log (Census_ledger.entries_of_log). *)
+let report ~log lines entries =
+  List.iter
+    (fun h -> log ("Census have: " ^ Census_ledger.have_text h ^ "."))
+    (Census_ledger.tally lines entries);
+  List.iter (fun e -> log (Census_ledger.entry_line e)) entries
 
 let bad_check =
   Error
@@ -158,8 +169,16 @@ let check_of_args (fields : Json_field.obj) =
   | Some (`List l) -> names_check l
   | Some _ -> bad_check
 
+let lines_of args =
+  Result.map_error
+    (Pokemon_engine.Failure.cause ~repeats:true "bad_args")
+    (Census_ledger.lines_of_args ~where:"box_census: " args)
+
 let box_census ~log (_ : Pokemon_engine.Plan.event) args =
-  Result.bind (check_of_args args) (fun check ->
-      Menu_input.run (fun () -> ignore (census ~log ~check : count list)))
+  let ( let* ) = Result.bind in
+  let* asked = check_of_args args in
+  let* lines = lines_of args in
+  let check s = asked s || Census_ledger.checks lines s in
+  Menu_input.run (fun () -> report ~log lines (census ~log ~check))
 
 let handlers ~log = [ ("box_census", box_census ~log) ]

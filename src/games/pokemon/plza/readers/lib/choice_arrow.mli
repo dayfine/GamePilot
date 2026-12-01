@@ -4,7 +4,7 @@
     the box from x 960 (room for rows of about 54 characters) to 0.949837 of the
     width, 0.481553 down, 0.312621 high, a blob of 700 pixels at least in one of
     six yellow ranges matching the right-pointing arrow's template
-    ({!Blob_template}) with a score under 80. *)
+    ({!Switch.Blob_template}) with a score under 80. *)
 
 val probes : picture:Wire.box -> assets:Blob_assets.t -> Wire.probe_spec list
 (** The probe {!shown} needs, for a game picture at [picture] in the frame. *)

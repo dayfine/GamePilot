@@ -1,9 +1,11 @@
 (** The L-stick glyph from PokemonSV_WhiteButtonDetector.cpp. The fork's
-    template crop occupies the entire Packages PNG. A caller supplies its bytes
-    from [template_path] at the run boundary. *)
+    template crop occupies the entire
+    [Packages/Resources/PokemonSV/Buttons/LStick.png]. The runtime asset is a
+    byte-for-byte copy. A caller supplies its bytes from [template_path] at the
+    run boundary. *)
 
 val template_path : string
-(** The pinned Packages resource, relative to the repository. *)
+(** The runtime copy of the Packages resource, relative to the data root. *)
 
 type t
 (** A detector in a chosen box on the native Switch viewport. *)

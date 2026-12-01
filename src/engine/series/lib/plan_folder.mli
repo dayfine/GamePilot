@@ -42,6 +42,15 @@ val select_range :
     with the resolved bounds, the id after the range, and all ids in run order.
 *)
 
+val select_optional_range :
+  plan_dir:string ->
+  from_id:string option ->
+  to_id:string option ->
+  (selection, string) result
+(** Both bounds omitted selects all plans. A start alone selects that
+    checkpoint, and an end alone selects through it from the first checkpoint.
+*)
+
 val resolve : string list -> string -> (string, string) result
 (** The id named: itself when listed, else the one id that starts with it and a
     dash; an error when none or more than one does. *)

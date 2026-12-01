@@ -59,7 +59,14 @@ let grid_guide : Guide_blocks.rules_guide =
     needs = Grid.Guide_tables.needs;
     preflight = Grid.Guide_tables.preflight;
     commands = Guide_blocks.grid_commands;
-    program_block = (fun _ _ -> None);
+    program_block =
+      (fun p name ->
+        match name with
+        | "dex-needs" ->
+            Some
+              (Result.bind (Guide_blocks.plans_of p) (fun plans ->
+                   Grid.Guide_tables.dex_needs ~plan_dir:plans.dir))
+        | _ -> None);
   }
 
 let grid =
@@ -146,6 +153,14 @@ let plza_gifts =
     ~guide_blocks:Plza_claim_gifts_series.Claim_gifts_runs.guide_blocks
     ~run_series:Plza_claim_gifts_series.Claim_gifts_runs.run_series ()
 
+let sv =
+  let module Runs = Sv_autostory_series.Runs in
+  let family =
+    switch_only_family ~game:"SV" ~load_title:Runs.load_title
+      ~run_series:Runs.run_series ()
+  in
+  { family with replay_checkpoint = Runs.replay }
+
 let bdsp_underground =
   switch_only_family ~game:"BDSP" ~load_title:bdsp_load_title
     ~run_series:Bdsp_underground_series.Underground_runs.run_series ()
@@ -163,6 +178,7 @@ let all =
     grid;
     plza;
     plza_home;
+    sv;
     plza_gifts;
     bdsp_underground;
     bdsp_static_rng;
@@ -170,6 +186,7 @@ let all =
   ]
 
 let of_rules = function
+  | R.Sv_story -> sv
   | R.Pokemon_grid -> grid
   | R.Plza_story -> plza
   | R.Pokemon_home -> plza_home

@@ -115,32 +115,16 @@ let run_trial setup (plan : B.Plan.t) (t : Chain.trial) =
        ~expectation:(setup.initial_screen plan)
        ~create_report:(fun () -> B.Plan_watch.create plan.B.Plan.checkpoint)
        ~failed ~result_of
-       (fun ~log ~picture report ->
-         run_checkpoint setup ~log ~picture report plan))
+       (fun ~log ~(backend : Wire.backend) report ->
+         run_checkpoint setup ~log ~picture:backend.viewport report plan))
 
 let load_checked program ~plan_dir ids =
   let* plans = Plan_folder.load_all ~load:load_plan ~plan_dir ids in
   let* () = program.check_plans plans in
   Ok plans
 
-let rec last_item = function
-  | [] -> None
-  | [ x ] -> Some x
-  | _ :: rest -> last_item rest
-
 let select_range ~plan_dir (f : unit Run_flags.flags) =
-  let* all = Plan_folder.checkpoint_ids plan_dir in
-  match (f.from_id, f.to_id, all) with
-  | Some from_id, Some to_id, _ ->
-      Plan_folder.select_range ~plan_dir ~from_id ~to_id
-  | Some from_id, None, _ ->
-      Plan_folder.select_range ~plan_dir ~from_id ~to_id:from_id
-  | None, Some to_id, first :: _ ->
-      Plan_folder.select_range ~plan_dir ~from_id:first ~to_id
-  | None, None, first :: _ ->
-      let to_id = Option.value (last_item all) ~default:first in
-      Plan_folder.select_range ~plan_dir ~from_id:first ~to_id
-  | None, _, [] -> Error ("no *.plan.json in " ^ plan_dir)
+  Plan_folder.select_optional_range ~plan_dir ~from_id:f.from_id ~to_id:f.to_id
 
 let run_plans (program : program) flags ~options ~policy plans daemons =
   let setup =
