@@ -41,6 +41,7 @@ val keep_if_shiny :
 
 val make_policy_catch :
   log:(string -> unit) ->
+  reset_mode:Rng_reset.mode ->
   species:string ->
   find_encounter:(unit -> bool) ->
   visual_shiny_check:bool ->
@@ -50,10 +51,12 @@ val make_policy_catch :
   Wild_rng.policy_catch_steps
 (** Builds {!Wild_rng.policy_catch_steps} from a battle starter, optional visual
     shiny detector (which keeps a shiny's frame, {!keep_if_shiny}, named for
-    [species]), and {!Battle_catch_steps} policy. *)
+    [species]), and {!Battle_catch_steps} policy; a possible shiny it cannot
+    catch is handed over ({!Rng_reset.hand_over} in [reset_mode]). *)
 
 val policy_catch_for :
   log:(string -> unit) ->
+  ?reset_mode:Rng_reset.mode ->
   find_encounter:(unit -> bool) ->
   ?on_miss:(party:int -> unit) ->
   catch_mode:Wild_rng_plan.catch_mode ->
@@ -114,6 +117,9 @@ type spec = {
       (** Recomputes the next target after an offset update or parity skip. *)
   find_encounter : Frlg_rng.Rng_timings.t -> unit -> bool;
       (** Hard-resets, submits blind presses, and waits for battle. *)
+  reset_mode : Rng_reset.mode;
+      (** How the game resets, and where a shiny is handed over
+          ({!Rng_reset.hand_over}). *)
   calibrate_miss :
     label:string ->
     target:rng_target ->
