@@ -62,7 +62,7 @@ val woken : attempt -> attempt
 
 val keepawake_stick : string list
 (** The daemon flags that keep PLZA's console awake with the right stick:
-    [--keepawake-key RStick]. The daemon's keep-awake presses B after 180 s idle
+    [--keepawake-key RStickNudge]. The daemon's keep-awake presses B after 180 s idle
     on the Switch, and B backs out of PLZA's new-game menus (console B,
     2026-11-25); the right stick only turns the camera in the field and does
     nothing in a dialogue, a menu or a battle (up then down, so the camera's
