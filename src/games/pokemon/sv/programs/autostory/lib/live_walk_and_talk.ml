@@ -7,7 +7,7 @@ let screen_of m : Walk_and_talk.screen =
     dialog = Dialog_box.read m;
     overworld = Overworld.shown m;
     map = Map_screen.read m <> Not_shown;
-    bearing = Radar_north.read m;
+    north = Radar_north.read m;
   }
 
 let read_screen () =

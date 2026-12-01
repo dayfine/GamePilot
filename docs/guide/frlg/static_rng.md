@@ -86,22 +86,22 @@ sh run/run_checkpoints_on_switch.sh frlg.static_rng --from 01-static-rng --to 01
 
 The default plan uses automated battle catch. For a rare encounter you want
 to handle yourself, copy the checkpoint to a separate plan folder and set
-`"park_on_shiny": true` in the `static_rng` action. Keep
-`"visual_shiny_check": true` and remove the later `save_catch` action.
+`"park_on_shiny": true` in the `static_rng` action, keeping
+`"visual_shiny_check": true`.
 
 Run the custom folder with `gamepilot run --plan-dir DIR --console ID --mode
-testing --no-save-after-pass`. When the intro confirms a shiny, the action
-leaves you at turn 1. You can then catch it, check the Summary star, and save
-manually.
+testing --no-save-after-pass`, so the runner does not save over your battle.
+When the intro confirms a shiny, the action leaves you at turn 1. You can then
+catch it, check the Summary star, and save manually.
 
 ## What happens
 
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |
 |---|---|
-| 01-static-rng | In front of a static overworld Pokemon: hard reset timed for a shiny Method 1 encounter, visual shiny check, catch, summary star check, saved |
+| 01-static-rng | In front of a static overworld Pokemon: hard reset timed for a shiny Method 1 encounter, visual shiny check, catch, summary star check |
 
-<!-- plans: 2ee9f2fea3a1 -->
+<!-- plans: 28dfd6b6749e -->
 <!-- /generated -->
 
 1. **Target search:** Reads the seed table (`rng_seeds_mgba_sevii_save.json`), applies any
@@ -112,8 +112,9 @@ manually.
    in-game delay, closes the menu, and presses A to trigger the encounter.
 3. **Visual shiny check and catch:** Watches the battle-intro timing with
    `Shiny_encounter_detector`. On a visual miss, resets immediately without throwing balls (up to
-   25 attempts). On a shiny, runs the Phase 1 catch policy, confirms the shiny star on the
-   caught Pokémon's Summary screen, and saves the game.
+   25 attempts). On a shiny, runs the Phase 1 catch policy and confirms the shiny star on the
+   caught Pokémon's Summary screen. The runner then saves the game (`--no-save-after-pass`
+   skips it).
 
 ## When it stops
 
@@ -123,7 +124,8 @@ manually.
 | 01-static-rng | full-heal at least x2 (use_item); luxury-ball at least x99 (static_rng) |
 <!-- /generated -->
 
-- **Shiny caught and saved:** Succeeds once the catch is confirmed shiny on Summary and saved.
+- **Shiny caught and saved:** Succeeds once the catch is confirmed shiny on Summary; the runner
+  then saves it.
 - **Attempts exhausted or catch paused:** Fails before saving (`static_rng_not_shiny_intro`,
   `static_rng_not_shiny`, or `static_rng_catch_paused`), leaving your original save intact.
 
@@ -145,7 +147,8 @@ manually.
 ## How it works
 
 Uses the `static_rng` game action (`src/games/pokemon/frlg/actions/lib/rng/static_rng.ml`), ported
-from PA/CC's `PokemonFRLG_StaticRng` and `PokemonFRLG_BlindNavigation`, followed by `save_game`.
+from PA/CC's `PokemonFRLG_StaticRng` and `PokemonFRLG_BlindNavigation`; the runner saves after a
+pass.
 
 `static_targets.ml` holds the targets table: each species, where it is, and the trigger that
 starts it. The plan names `"species_option": "target"`, which makes its action read the species

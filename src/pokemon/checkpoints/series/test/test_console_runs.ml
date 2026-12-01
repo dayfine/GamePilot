@@ -1,7 +1,8 @@
 (* What the runner does around a run on the console: before each run (with or
    without already_at_start), and after it by its outcome, with and without
-   saving after a pass. No fakes: pure functions on typed values. One OUnit
-   case per row, so a change that breaks several rows shows them all. *)
+   saving after a pass, on the Switch and on mGBA. No fakes: pure functions on
+   typed values. One OUnit case per row, so a change that breaks several rows
+   shows them all. *)
 
 open OUnit2
 open Matchers
@@ -57,6 +58,27 @@ let after_run_cases =
       [];
   ]
 
+let emulator_case name ?(save_after_pass = true) ?(partial = false) outcome
+    expected =
+  steps_case name
+    (fun () -> C.after_emulator_run ~save_after_pass ~partial outcome)
+    expected
+
+let after_emulator_run_cases =
+  [
+    emulator_case "passed: save in game (no start frame: mGBA has states)"
+      C.Passed [ C.Save_in_game ];
+    emulator_case "passed, --no-save-after-pass: nothing" ~save_after_pass:false
+      C.Passed [];
+    emulator_case "a partial pass (--from-event): never a save" ~partial:true
+      C.Passed [];
+    emulator_case "an event failed: nothing, the next attempt loads its start"
+      C.Failed_event [];
+    emulator_case "an end check failed: nothing" C.Failed_end_check [];
+    emulator_case "stopped from the watch page: nothing" C.Stopped [];
+    emulator_case "a shiny left for a person: no save" C.Needs_takeover [];
+  ]
+
 let outcome_case name reason expected =
   name >:: fun _ ->
   assert_that
@@ -87,5 +109,6 @@ let () =
     >::: [
            "before run" >::: before_run_cases;
            "after run" >::: after_run_cases;
+           "after an emulator run" >::: after_emulator_run_cases;
            "outcome of failure" >::: outcome_of_failure_cases;
          ])

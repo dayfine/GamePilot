@@ -1,7 +1,8 @@
 (* Strength boulders and holes on Seafoam Islands 1F (pret pokefirered): the
    boulders at (22, 12) and (32, 9) block the walk until pushed, a pushed one
    stands where it went, one pushed onto a hole is gone, and a step onto a
-   hole drops the player to B1F, facing south. The walks are those of
+   hole drops the player to B1F, facing south, only on a route that opts in
+   (holes are avoided by default). The walks are those of
    dex_collection's 27-seafoam-1f-boulders. One fact a case. *)
 
 open OUnit2
@@ -48,8 +49,10 @@ let presses =
     press_case "in the hole, it is gone" first_in (at fresh 21 10) North
       (steps_to "SeafoamIslands_1F" (21, 9) North);
     press_case "a step onto the hole drops the player to B1F, facing south"
-      first_in (at fresh 21 9) North
+      (dropping first_in) (at fresh 21 9) North
       (steps_to "SeafoamIslands_B1F" (21, 8) South);
+    press_case "holes avoided (the default): no step onto the hole" first_in
+      (at fresh 21 9) North is_none;
     press_case "B1F: a hole's landing is no warp back up" fresh
       (place fresh "SeafoamIslands_B1F" 29 9)
       North
@@ -84,6 +87,8 @@ let holds =
     held_case "a hold into the first boulder is no hold to a wall" fresh
       (at fresh 22 13) North false;
     held_case "a hold into the cave's wall is" fresh (at fresh 6 15) North true;
+    held_case "a hold into a hole is no hold to a wall, holes avoided" first_in
+      (at fresh 21 9) North false;
   ]
 
 let one_f = "SeafoamIslands_1F"
@@ -132,7 +137,16 @@ let plans =
         walks West 1 one_f (30, 10);
         faces North one_f (30, 10);
       ];
-    plan_case "down the hole to B1F" both_in ~from:(at fresh 30 9)
+    plan_case "holes avoided: to B1F by the ladder, never down the hole" both_in
+      ~from:(at fresh 30 9)
+      (target "SeafoamIslands_B1F" [ (29, 8) ])
+      [
+        walks East 1 one_f (31, 9);
+        walks ~warps:true North 5 "SeafoamIslands_B1F" (31, 4);
+        walks West 2 "SeafoamIslands_B1F" (29, 4);
+        walks South 4 "SeafoamIslands_B1F" (29, 8);
+      ];
+    plan_case "down the hole to B1F" (dropping both_in) ~from:(at fresh 30 9)
       (target "SeafoamIslands_B1F" [ (29, 8) ])
       [
         walks ~warps:true ~facing_after:South North 1 "SeafoamIslands_B1F"

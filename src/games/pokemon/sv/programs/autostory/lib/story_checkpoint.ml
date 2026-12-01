@@ -18,8 +18,17 @@ let route_actions walk_and_talk =
       ("catch_tutorial", Walk_and_talk.catch_tutorial);
     ]
 
-let run ?on_event ~log ~backend ~l_stick_png ~options ~new_game ~change_settings
-    ~map_tutorial ~pick_starter ~walk_and_talk checkpoint =
+(* The end save: none after the new game, which ends in the opening movie,
+   before the game can save. *)
+let end_save ~log ~save (checkpoint : Sv_engine.Plan.checkpoint) () =
+  if New_game_event.starts_from_home checkpoint then (
+    log "[Run] the new game ends in the opening movie: nothing to save yet";
+    Ok ())
+  else save ()
+
+let run ?on_event ?save_end ~log ~backend ~l_stick_png ~options ~new_game
+    ~change_settings ~map_tutorial ~pick_starter ~walk_and_talk ~save checkpoint
+    =
   let run_own _event Sv_rules.Action.Opening_movie =
     Result.map_error
       (Engine_run.Failure.cause ~repeats:true "opening_movie")
@@ -41,8 +50,8 @@ let run ?on_event ~log ~backend ~l_stick_png ~options ~new_game ~change_settings
       flag_holds = (fun _ -> false);
       position = (fun () -> None);
       between_rounds = (fun () -> unsupported "repeat");
-      save = (fun () -> unsupported "opening has no save");
-      reload = (fun () -> unsupported "opening has no save to reload");
+      save = end_save ~log ~save checkpoint;
+      reload = (fun () -> unsupported "no reload of the save yet");
     }
   in
-  Sv_engine.Runner.run ?on_event game checkpoint
+  Sv_engine.Runner.run ?on_event ?save_end game checkpoint

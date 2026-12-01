@@ -1,6 +1,12 @@
 type leg = { direction : Grid_geometry.Direction.t; tiles : int }
 type item = { item : string; quantity : int }
-type route = { target : Pose.grid; fight_wild : bool; fight_trainers : bool }
+
+type route = {
+  target : Pose.grid;
+  fight_wild : bool;
+  fight_trainers : bool;
+  avoid_holes : bool;
+}
 
 type t =
   | New_game
@@ -30,9 +36,10 @@ let legs_text legs fight_wild =
 let to_string = function
   | New_game -> "new_game"
   | Game_settings -> "game_settings"
-  | Route { target; fight_wild; fight_trainers } ->
+  | Route { target; fight_wild; fight_trainers; avoid_holes } ->
       "route to " ^ pose target ^ fighting fight_wild
-      ^ if fight_trainers then " fighting trainers" else ""
+      ^ (if fight_trainers then " fighting trainers" else "")
+      ^ if avoid_holes then "" else " dropping through holes"
   | Ready target -> "ready at " ^ pose target
   | Legs { legs = l; fight_wild } -> legs_text l fight_wild
   | Step direction -> "step " ^ Grid_geometry.Direction.name direction

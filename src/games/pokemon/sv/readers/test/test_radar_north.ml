@@ -1,13 +1,13 @@
 (* Radar_north on console A's frames (images/radar): Violet outside the
    player's house, the camera turned between frames so the N sits at four
-   bearings (one frame with a second green blob in the radar, one with a green
-   roof), and a frame with no minimap. Each reads its bearing to within a
+   N angles (one frame with a second green blob in the radar, one with a green
+   roof), and a frame with no minimap. Each reads its angle to within a
    degree, or none; and each frame with its colors shifted as another capture
    card might show it (fixtures/radar.shifted.probes.jsonl, regen_fixture.sh)
-   never reads a wrong bearing: within a degree of the frame's, or none. A
+   never reads a wrong angle: within a degree of the frame's, or none. A
    miss is allowed, as for PLZA's minimap arrow: the fork's green range (blue
    80 at most, green 230 at most) drops the N with blue plus 12 and at
-   brightness times 1.1, the N's fill then under the template's bounds. Also the bearing's quadrants on blobs made up
+   brightness times 1.1, the N's fill then under the template's bounds. Also the angle's quadrants on blobs made up
    around the radar's centre. *)
 
 open OUnit2
@@ -24,18 +24,18 @@ let read probes =
 
 let frame_name path = Filename.remove_extension (Filename.basename path)
 
-(* The read bearing's gap to [deg], either way round: near 0 within a
+(* The read angle's gap to [deg], either way round: near 0 within a
    degree, so 359.9 reads as 0. *)
 let gap_to deg b =
   let full = 2. *. Float.pi in
   Float.rem (b -. (deg *. degrees) +. (1.5 *. full)) full -. (full /. 2.)
 
-let bearing_is deg read =
+let angle_is deg read =
   assert_that
     (Option.map (gap_to deg) read)
     (is_some_and (float_equal ~epsilon:one_degree 0.))
 
-(* The frame, then the N's bearing in degrees, if any. *)
+(* The frame, then the N's angle in degrees, if any. *)
 let expected =
   [
     ("bearing-270-two-green", Some 270.);
@@ -53,7 +53,7 @@ let frame_case (name, deg) =
   | None -> assert_failure ("no frame " ^ name)
   | Some (_, probes) -> (
       match deg with
-      | Some d -> bearing_is d (read probes)
+      | Some d -> angle_is d (read probes)
       | None -> assert_that (read probes) is_none)
 
 let every_frame_expected _ =
@@ -96,12 +96,12 @@ let blob_at deg : Wire.Blob_find.blob =
 
 let quadrant deg =
   Printf.sprintf "a blob at %.0f degrees" deg >:: fun _ ->
-  bearing_is deg (Radar_north.bearing_of_blobs [ blob_at deg ])
+  angle_is deg (Radar_north.north_angle_of_blobs [ blob_at deg ])
 
 let off_ring _ =
   let b = blob_at 90. in
   assert_that
-    (Radar_north.bearing_of_blobs [ { b with x = b.x -. 40. } ])
+    (Radar_north.north_angle_of_blobs [ { b with x = b.x -. 40. } ])
     is_none
 
 let () =

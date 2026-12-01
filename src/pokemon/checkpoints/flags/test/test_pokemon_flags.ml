@@ -30,6 +30,15 @@ let parsed name args matcher =
   name >:: fun _ ->
   assert_that (parse args) (is_ok_and_holds (field common matcher))
 
+(* Whether the series saves in the game after a pass, as parsed from [args]. *)
+let saves_after_pass name args expected =
+  name >:: fun _ ->
+  assert_that (parse args)
+    (is_ok_and_holds
+       (field
+          (fun (f : Pokemon_flags.flags) -> f.save_after_pass)
+          (flag expected)))
+
 let refused name args why =
   name >:: fun _ -> assert_that (parse args) (is_error_and_holds (text why))
 
@@ -76,6 +85,14 @@ let () =
                   (field
                      (fun (f : Pokemon_flags.flags) -> f.runs)
                      (is_some_and (equal_to ~printer:string_of_int 3)))) );
+           saves_after_pass "save after a pass by default, on mGBA too" [] true;
+           saves_after_pass "--no-save-after-pass turns it off"
+             [ "--no-save-after-pass" ] false;
+           saves_after_pass "--save-after-pass after the opt-out wins"
+             [ "--no-save-after-pass"; "--save-after-pass" ]
+             true;
+           saves_after_pass "the Switch saves after a pass by default"
+             [ "--backend"; "switch" ] true;
            parsed "a generic flag leaves the Pokémon flags alone"
              [ "--runs"; "3" ]
              (field (fun c -> c.party) (text ""));

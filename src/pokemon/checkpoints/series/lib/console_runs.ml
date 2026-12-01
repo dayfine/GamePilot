@@ -18,6 +18,10 @@ let after_run ~save_after_pass = function
   | Failed_event | Failed_end_check -> [ Return_to_save ]
   | Stopped | Needs_takeover -> []
 
+let after_emulator_run ~save_after_pass ~partial = function
+  | Passed when save_after_pass && not partial -> [ Save_in_game ]
+  | Passed | Failed_event | Failed_end_check | Stopped | Needs_takeover -> []
+
 let outcome_of_failure : Failure.reason -> outcome = function
   | Not_at_end _ | Unmet_postconditions _ -> Failed_end_check
   | Handler { code; _ } when code = needs_takeover_code -> Needs_takeover

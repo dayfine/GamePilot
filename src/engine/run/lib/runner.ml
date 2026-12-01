@@ -6,6 +6,7 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
   module Failure = Failure.Make (T)
   module Log_line = Log_line.Make (T)
   module Changes = Change_promises.Make (T) (Raw)
+  module Save = End_save.Make (T) (Raw)
 
   let failure_at (checkpoint : Plan.checkpoint) index (event : Plan.event)
       reason =
@@ -244,20 +245,34 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
     run_from ~say ~on_event game checkpoint ~ends range.first
       (Event_range.select range checkpoint.events)
 
-  let run ?end_at ?end_state ?(on_event = fun _ _ -> ()) ?events ~say
-      (game : Game.t) (checkpoint : Plan.checkpoint) =
+  (* The whole checkpoint, from its first event to its last. *)
+  let whole (range : Event_range.t) (checkpoint : Plan.checkpoint) =
+    range.first = 0 && Event_range.reaches_end range checkpoint.events
+
+  let run_started ?end_at ?end_state ~on_event ~save_end ~say game checkpoint
+      range =
+    let passed =
+      match already_at_end ~end_state range with
+      | Some place -> pass_at_end ~say ~on_event checkpoint place
+      | None ->
+          run_range ?end_at ?end_state ~on_event ~say game checkpoint range
+    in
+    if save_end && whole range checkpoint then
+      Result.bind passed (fun () -> Save.run ~say game checkpoint)
+    else passed
+
+  let run ?end_at ?end_state ?(on_event = fun _ _ -> ()) ?events
+      ?(save_end = false) ~say (game : Game.t) (checkpoint : Plan.checkpoint) =
     let id = checkpoint.checkpoint_id in
     match missing_handler game checkpoint with
     | Some failure ->
         say (not_started id failure);
         Error failure
-    | None -> (
+    | None ->
         say (text (start_line checkpoint events));
         let range =
           Option.value events ~default:{ Event_range.first = 0; last = None }
         in
-        match already_at_end ~end_state range with
-        | Some place -> pass_at_end ~say ~on_event checkpoint place
-        | None ->
-            run_range ?end_at ?end_state ~on_event ~say game checkpoint range)
+        run_started ?end_at ?end_state ~on_event ~save_end ~say game checkpoint
+          range
 end

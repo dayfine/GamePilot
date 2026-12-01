@@ -38,6 +38,27 @@ let door_ahead landings map ahead (d : Direction.t) =
 let warps_on_step (warp : Map_features.warp) =
   match warp.enter with Step_on | Cave_entrance -> true | _ -> false
 
+let hole_at landings map pos =
+  tile_at map pos = Some Tile_kind.Fall_hole
+  ||
+  match warp_at landings map pos with
+  | Some { one_way; _ } -> one_way
+  | None -> false
+
+let off_maps landings maps map here d =
+  let ahead = Tile_pos.next here d in
+  let warp =
+    match (exit_mat landings map here d, door_ahead landings map ahead d) with
+    | Some warp, _ | None, Some warp -> Some warp
+    | None, None -> (
+        match warp_at landings map ahead with
+        | Some warp when warps_on_step warp -> Some warp
+        | _ -> None)
+  in
+  match warp with
+  | Some warp -> Option.is_none (Connected_maps.warp_arrival maps warp)
+  | None -> false
+
 let walks_out landings map pos =
   match (warp_at landings map pos, tile_at map pos) with
   | Some { enter = Walk_into | Cave_entrance; _ }, _ | _, Some Door -> true

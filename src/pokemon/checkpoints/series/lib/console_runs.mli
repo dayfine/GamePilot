@@ -8,7 +8,9 @@
     frame; a run that failed returns to the last save, so the console is left at
     the checkpoint's start for a rerun once the code is fixed; a run stopped
     from the watch page, or left for a person to take over (a shiny in battle),
-    is left where it stopped. A failed or stopped run never saves.
+    is left where it stopped. A failed or stopped run never saves. On mGBA, with
+    save states, only the in-game save after a pass is kept
+    ({!after_emulator_run}).
 
     The fork's AutoStory on the console does the same per checkpoint: its
     [frlg_save_policy] saves after a passing checkpoint and its
@@ -39,6 +41,14 @@ val before_run : already_at_start:bool -> step list
     follows. *)
 
 val after_run : save_after_pass:bool -> outcome -> step list
+
+val after_emulator_run :
+  save_after_pass:bool -> partial:bool -> outcome -> step list
+(** On an emulator with save states (mGBA): a whole run that passed is saved in
+    the game (when the series saves after a pass, the default), so its end
+    state, the next checkpoint's start, holds that save as the Switch's would.
+    Nothing else: a failed run leaves its own state and the next attempt loads
+    its start state; a partial run ([--from-event]) never saves. *)
 
 val outcome_of_failure : Failure.reason -> outcome
 (** [Not_at_end] and [Unmet_postconditions] are end checks; a handler's

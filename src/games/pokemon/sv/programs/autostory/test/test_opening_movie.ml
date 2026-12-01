@@ -1,3 +1,7 @@
+(* The SV opening movie (00.01) over a scripted Switch: the frames come from
+   bedroom.probes.jsonl on a timeline, the game's other actions and its save
+   are fakes that fail as unused unless a case gives its own save. *)
+
 open OUnit2
 
 let ok = function Ok v -> v | Error message -> assert_failure message
@@ -109,10 +113,12 @@ let scripted (backend : Wire.backend) timeline after_stand body =
   in
   (result, List.rev !actions, !stopped_at)
 
-let run ?(after_stand = []) backend timeline =
+let unused_save () = Error (Engine_run.Failure.cause "save" "unused")
+
+let run ?(after_stand = []) ?save_end ?(save = unused_save) backend timeline =
   let plan = ok (Sv_engine.Plan_decode.load plan_path) in
   scripted backend timeline after_stand (fun () ->
-      Sv_autostory.Story_checkpoint.run ~log:ignore ~backend
+      Sv_autostory.Story_checkpoint.run ?save_end ~log:ignore ~backend
         ~l_stick_png:"test glyph bytes" ~options:Run_options.none
         ~new_game:(fun _ ->
           Error (Engine_run.Failure.cause "new_game" "unused"))
@@ -124,7 +130,7 @@ let run ?(after_stand = []) backend timeline =
           Error (Engine_run.Failure.cause "pick_starter" "unused"))
         ~walk_and_talk:(fun _ ->
           Error (Engine_run.Failure.cause "walk_and_talk" "unused"))
-        plan.checkpoint)
+        ~save plan.checkpoint)
 
 let move x y hold_ms cooldown_ms =
   Wire.press ~left_stick:(ok (Wire.stick x y)) ~hold_ms ~cooldown_ms []
@@ -157,6 +163,71 @@ let complete backend _ =
       Move [ move (-1.) 0. 6000 1000 ];
     ]
     actions
+
+(* With save_end, the game's save runs once the opening has passed, after
+   its last move; a failing one fails the checkpoint at "save". *)
+let complete_timeline =
+  [
+    ("movie", 0.);
+    ("stick", 100.);
+    ("movie", 340.);
+    ("stick", 350.);
+    ("stick", 599.);
+    ("stick", 600.);
+  ]
+
+(* Re-declared so [ppx_test_matcher] derives [match_cause]. *)
+type cause = Engine_run.Failure.cause = {
+  code : string;
+  detail : string;
+  repeats : bool;
+}
+[@@deriving test_matcher]
+
+(* The opening run to its end with save_end, [save] the game's save. *)
+let run_to_end ~save =
+  let result, _, _ =
+    run
+      ~after_stand:[ ("movie", 9000.); ("movie", 9250.) ]
+      ~save_end:true ~save (backend 1280 720) complete_timeline
+  in
+  result
+
+let counting_save () =
+  let saves = ref 0 in
+  ((fun () -> Ok (incr saves)), saves)
+
+let saved_end_passes _ =
+  let save, _ = counting_save () in
+  Matchers.assert_that (run_to_end ~save) Matchers.is_ok
+
+let saves_end_once _ =
+  let save, saves = counting_save () in
+  ignore (run_to_end ~save);
+  Matchers.(assert_that !saves (equal_to ~printer:string_of_int 1))
+
+let failed_end_save_at_save _ =
+  Matchers.(
+    assert_that
+      (run_to_end ~save:unused_save)
+      (is_error_and_holds
+         (field
+            (fun (f : Sv_engine.Failure.t) -> f.event_id)
+            (equal_to ~printer:Fun.id "save"))))
+
+let failed_end_save_cause _ =
+  Matchers.(
+    assert_that
+      (run_to_end ~save:unused_save)
+      (is_error_and_holds
+         (field
+            (fun (f : Sv_engine.Failure.t) -> f.reason)
+            (matching
+               (function Sv_engine.Failure.Handler c -> Some c | _ -> None)
+               (match_cause
+                  ~code:(equal_to ~printer:Fun.id "save_failed")
+                  ~detail:(equal_to ~printer:Fun.id "save: unused")
+                  ~repeats:(equal_to ~printer:string_of_bool false))))))
 
 let missed backend _ =
   let timeline =
@@ -214,6 +285,10 @@ let () =
     ("opening movie"
     >::: [
            "invalid mash duration" >:: invalid_duration;
+           "with save_end, a passing opening passes" >:: saved_end_passes;
+           "with save_end, a passing opening saves once" >:: saves_end_once;
+           "a failed end save fails at save" >:: failed_end_save_at_save;
+           "a failed end save's cause is save_failed" >:: failed_end_save_cause;
            "failed stand stops before walking left" >:: still_seated;
            "1080p prompt and controls" >:: complete (backend 1920 1080);
            "720p prompt and controls" >:: complete (backend 1280 720);
