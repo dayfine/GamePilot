@@ -89,9 +89,9 @@ dex box that is not that slot's shiny is moved out first (section 4).
 
 **Holding boxes: Boxes 1 and 2.** The user: "put them in box1/2". Shiny duplicates (the stock for
 evolutions: a second Dratini for Dragonair) and non-shinies are gathered into Boxes 1 and 2, 60
-slots. Past 60, the rest go to Boxes 4-7 (Box 3 keeps the "?"), and the tracker prints `holding
-boxes full` so the user can release or trade some; Boxes 13 (slot 7 on) and 14 are never used, for
-ACE. With all of 1-2 and 4-7 full the planner fails as `no_room` before its first move.
+slots. No spill-over (user: spilling into Boxes 4-7 is "OK but likely YAGNI"): past 60 the planner
+fails as `no_room` before its first move and the tracker prints `holding boxes full`, so the user
+can release or trade some. Boxes 13 (slot 7 on) and 14 are never used, for ACE.
 
 **Party.** Party shinies stay in the party (user: "leave in the party for now as they might be
 used"). The tracker counts a party member as owned, its row reads "party", and its dex slot stays
@@ -158,7 +158,7 @@ frozen slots. Output: moves `{from: (box, pos), to: (box, pos), species}` in bat
 - A dex slot holding anything else is emptied first, to its own dex slot when it is a shiny whose
   slot is free, else to the holding boxes.
 - Every other boxed Pokémon outside Boxes 1-2 (a shiny duplicate or a non-shiny) moves to Boxes
-  1-2, first empty position; past 60, to Boxes 4-7 (section 2).
+  1-2, first empty position; past 60, `no_room` (section 2).
 - Every move goes to an empty slot (PLACE); a cycle is broken through a free slot in Boxes 4-7.
   SHIFT is never used.
 - **Frozen**, never a `from` or a `to`: 0x0351 (Box 3 slot 1 on an ACE save; any census entry
@@ -216,5 +216,5 @@ the last batch's check.
 
 ## 6. Open questions
 
-1. Past 60 in Boxes 1-2, this plan spills into Boxes 4-7. Release non-shinies instead, or is the
-   spill fine?
+None; the user answered the last one (no spill-over past 60).
+
