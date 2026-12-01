@@ -25,7 +25,7 @@ type screen = {
   dialog : Sv_readers.Dialog_box.t;  (** {!Sv_readers.Dialog_box.read}. *)
   overworld : bool;  (** {!Sv_readers.Overworld.shown}. *)
   map : bool;  (** {!Sv_readers.Map_screen.read} other than [Not_shown]. *)
-  bearing : float option;  (** {!Sv_readers.Radar_north.read}. *)
+  north : float option;  (** {!Sv_readers.Radar_north.read}: the N's angle. *)
   tutorial : bool;  (** {!Sv_readers.Tutorial_card.shown}. *)
 }
 (** What the checkpoint reads on screen. *)
