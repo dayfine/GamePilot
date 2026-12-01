@@ -75,9 +75,15 @@ let no_handler (event : B.Plan.event) =
     (Failure.cause ~repeats:true "no_handler"
        (event.id ^ ": BDSP checkpoint runs BDSP actions only"))
 
-let no_save_reload () =
+(* BDSP's actions save in the game themselves: the end save has nothing to
+   do. *)
+let own_saves ~log () =
+  log "[Run] BDSP actions save in the game themselves: no save to make";
+  Ok ()
+
+let no_reload () =
   Error
-    (Failure.cause ~repeats:true "no_save_reload"
+    (Failure.cause ~repeats:true "no_reload"
        "BDSP actions manage their own in-game saving")
 
 let make_game setup ~log ~picture : B.Game.t =
@@ -90,8 +96,8 @@ let make_game setup ~log ~picture : B.Game.t =
     flag_holds = (fun _ -> false);
     position = (fun () -> None);
     between_rounds = (fun () -> Ok ());
-    save = no_save_reload;
-    reload = no_save_reload;
+    save = own_saves ~log;
+    reload = no_reload;
     log;
   }
 
@@ -100,7 +106,8 @@ let run_checkpoint setup ~log ~picture report (plan : B.Plan.t) =
   Switch.Stick_wake.run ();
   match
     B.Plan_watch.run ~mode:"testing" report (fun ~on_event ->
-        B.Runner.run ~on_event game plan.checkpoint)
+        B.Runner.run ~on_event ~save_end:setup.flags.save_after_pass game
+          plan.checkpoint)
   with
   | Ok () -> Passed
   | Error f -> of_engine_failure f

@@ -41,7 +41,8 @@ let run_checkpoint inputs ~log ~picture ~assets report (plan : P.Plan.t) =
 (* One attempt: the readers' templates uploaded and the checkpoint run. A
    reload is never asked for: its start check reaches the main menu from the
    overworld. *)
-let attempt inputs ~log ~picture ~reload:_ report plan : Attempts.outcome =
+let attempt inputs ~log ~picture ~reload:_ ~save_end:_ report plan :
+    Attempts.outcome =
   match Plza_checkpoint_series.Templates.upload () with
   | Error e -> Series.failed ~repeats:true "assets" e
   | Ok assets -> (

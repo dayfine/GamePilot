@@ -1,19 +1,18 @@
 (** SV AutoStory's events that walk to someone and talk, as the fork plays its
-    tutorial checkpoints (PokemonSV_AutoStoryTools.cpp): the tutorial save
-    ({!Tutorial_save}); a walk ({!Sv_rules.Walk_args}), for each leg the camera
-    turned to a heading ({!Camera_turn}) and the stick up for a time, 400 ms
-    released, then forward until a dialog box (20 s at most,
+    tutorial checkpoints (PokemonSV_AutoStoryTools.cpp), after the tutorial save
+    ({!Tutorial_save}, the game's [save]): a walk ({!Sv_rules.Walk_args}), for
+    each leg the camera turned to a heading ({!Camera_turn}) and the stick up
+    for a time, 400 ms released, then forward until a dialog box (20 s at most,
     {!Story_walk.until_dialog}); A mashed until the overworld (360 s at most);
     the main menu opened, where the fork ends each checkpoint. A plan writes
-    them as a [save], a [walk], a [mash_until_overworld] and an [open_menu]
-    event; each event's [name] (its id) starts its log and failure lines
-    (["SV <name>: "]). *)
+    them as a [walk], a [mash_until_overworld] and an [open_menu] event; each
+    event's [name] (its id) starts its log and failure lines (["SV <name>: "]).
+*)
 
 type screen = {
   menu_open : bool;
       (** {!Sv_readers.Main_menu.cursor} or {!Sv_readers.Menu_highlight.shown}.
       *)
-  yes_no : Sv_readers.Yes_no.t;  (** {!Sv_readers.Yes_no.read}. *)
   dialog : Sv_readers.Dialog_box.t;  (** {!Sv_readers.Dialog_box.read}. *)
   overworld : bool;  (** {!Sv_readers.Overworld.shown}. *)
   map : bool;  (** {!Sv_readers.Map_screen.read} other than [Not_shown]. *)
@@ -31,9 +30,6 @@ type game_steps = {
   log : string -> unit;
 }
 (** What the checkpoint reads and does in the game. *)
-
-val save : game_steps -> (unit, Engine_run.Failure.cause) result
-(** {!Tutorial_save.run}: save from the overworld and back out. *)
 
 val walk :
   game_steps ->

@@ -5,8 +5,9 @@
     no handler yet fails [no_handler]. An event's [skip_if] flags are read from
     the screen ({!Resume_flags}), where the fork resumes 01.03 by an option.
 
-    PLZA reads no position, and saves only by autosave: [save] fails; [reload]
-    is the caller's (back to the latest autosave). *)
+    PLZA reads no position, and saves only by autosave: [save] (the runner's end
+    save) logs that and does nothing; [reload] is the caller's (back to the
+    latest autosave). *)
 
 val walk_only : string -> bool
 (** Whether a checkpoint's runs are walked: its id is before ["03.04"]. *)
@@ -32,6 +33,7 @@ val run_watched :
   ?end_state:
     Plza_rules.Postconditions.t
     * (Plza_rules.Postconditions.t -> Plza_rules.Postconditions.reads) ->
+  ?save_end:bool ->
   mode:string ->
   Watch_report.t ->
   Plza_engine.Game.t ->
@@ -42,4 +44,6 @@ val run_watched :
     run in [mode] ends passed or failed. [end_state] (none by default) is its
     end place and its reader ({!Start_signature.promised_end},
     {!Start_signature.read_end}): the runner passes the checkpoint with no event
-    run when it already holds, and checks it after the last event. *)
+    run when it already holds, and checks it after the last event. With
+    [save_end] a passing end is saved ({!Engine_run.Runner.Make.run}), which for
+    PLZA's autosave does nothing. *)

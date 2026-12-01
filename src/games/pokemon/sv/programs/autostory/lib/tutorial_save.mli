@@ -24,5 +24,5 @@ val open_menu : game_steps -> (unit, Engine_run.Failure.cause) result
 (** X every 4 s, at most 10, until the main menu shows. *)
 
 val run : game_steps -> (unit, Engine_run.Failure.cause) result
-(** Save from the overworld and back out; [save_failed] when the menu or the
-    save's messages do not come. *)
+(** Save from the overworld, or from the main menu already open, and back out;
+    [save_failed] when the menu or the save's messages do not come. *)

@@ -16,7 +16,13 @@
     Where it differs: the C++ verification loop saves the end only when every
     run passed; here a verified checkpoint (2 of 3) keeps its last passing run's
     end, as the user's save policy ("verification saves after 2-3 passes") says.
-    Testing runs one run by default and needs one pass. *)
+    Testing runs one run by default and needs one pass.
+
+    Where it also differs: the game saves a passing end in the game in either
+    mode, inside the run ({!Runner.Make.run}'s [save_end], from
+    [gamepilot run]'s [--save-after-pass], on by default). {!policy.keeps_end}
+    is only about mGBA save states: which run's end state becomes the next
+    checkpoint's start file. *)
 
 type mode = Testing | Verification
 
@@ -29,8 +35,11 @@ type policy = {
   runs : int;  (** Runs of the checkpoint, each from its start state. *)
   passes_needed : int;
   keeps_end : bool;
-      (** A passing run's end is saved as the next checkpoint's start once the
-          checkpoint passes (verification only). *)
+      (** On mGBA, the last passing run's end save state is copied as the next
+          checkpoint's start state once the checkpoint passes (verification
+          only, so a testing pass never replaces a start state that a
+          verification kept). Not the in-game save of a passing end, which the
+          runner makes in both modes. *)
 }
 
 val policy : ?runs:int -> mode -> (policy, string) result

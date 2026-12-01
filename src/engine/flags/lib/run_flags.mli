@@ -19,7 +19,10 @@ type 'game flags = {
   capture : string option;
   replay : string option;  (** A recorded video for a dry run (fake board). *)
   save_after_pass : bool;
-      (** Save in the game after a pass (default; [--no-save-after-pass]). *)
+      (** Save in the game at a passing checkpoint's end, in its run
+          ([--save-after-pass], the default; [--no-save-after-pass]): the
+          runner's [save_end] (Engine_run.Runner), or a game's own steps where
+          it saves another way. *)
   close_game : bool;
       (** Switch: return to HOME and close the running game after a passing
           series ([--close-game]); false by default. Failed runs keep the

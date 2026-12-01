@@ -2,7 +2,6 @@ module Input = Story_input
 
 type screen = {
   menu_open : bool;
-  yes_no : Sv_readers.Yes_no.t;
   dialog : Sv_readers.Dialog_box.t;
   overworld : bool;
   map : bool;
@@ -12,7 +11,6 @@ type screen = {
 let nothing =
   {
     menu_open = false;
-    yes_no = Not_shown;
     dialog = No_dialog;
     overworld = false;
     map = false;
@@ -36,17 +34,6 @@ let failed ~name kind message =
    ^ " Reload the save made at the checkpoint's start and run it again.")
 
 let log steps ~name line = steps.log ("SV " ^ name ^ ": " ^ line)
-
-let save_steps steps : Tutorial_save.game_steps =
-  {
-    read_screen =
-      (fun () ->
-        let s = steps.read_screen () in
-        { menu_open = s.menu_open; yes_no = s.yes_no; dialog = s.dialog });
-    submit = steps.submit;
-    now = steps.now;
-    log = steps.log;
-  }
 
 let menu_steps steps ~name : Overworld_menu.game_steps =
   {
@@ -114,8 +101,6 @@ let play_legs steps ~name legs =
   | leg :: rest ->
       let* () = play_leg steps ~name leg in
       later rest
-
-let save steps = Tutorial_save.run (save_steps steps)
 
 let walk steps ~name ({ legs; until } : Walk.t) =
   let* () = play_legs steps ~name legs in

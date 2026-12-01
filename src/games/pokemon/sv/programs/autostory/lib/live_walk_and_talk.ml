@@ -3,7 +3,6 @@ open Sv_readers
 let screen_of m : Walk_and_talk.screen =
   {
     menu_open = Main_menu.cursor m <> None || Menu_highlight.shown m;
-    yes_no = Yes_no.read m;
     dialog = Dialog_box.read m;
     overworld = Overworld.shown m;
     map = Map_screen.read m <> Not_shown;

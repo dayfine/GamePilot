@@ -32,9 +32,9 @@ let run_own ~backend ~l_stick_png ~walk_and_talk (event : Sv_engine.Plan.event)
       walk_and_talk (Walk_and_talk.mash_until_overworld ~name ~b_after_a)
   | Open_menu -> walk_and_talk (Walk_and_talk.open_menu ~name)
 
-let run_builtin ~walk_and_talk (event : Sv_engine.Plan.event) =
+let run_builtin ~save (event : Sv_engine.Plan.event) =
   match event.kind with
-  | Save -> walk_and_talk Walk_and_talk.save
+  | Save -> save ()
   | Talk | Answer _ | Scene | Named_action _ | Game _ -> unsupported event.id
 
 let game_actions ~options ~new_game ~change_settings ~map_tutorial ~pick_starter
@@ -46,21 +46,30 @@ let game_actions ~options ~new_game ~change_settings ~map_tutorial ~pick_starter
     ("pick_starter", ignoring_args pick_starter);
   ]
 
-let run ?on_event ~log ~backend ~l_stick_png ~options ~new_game ~change_settings
-    ~map_tutorial ~pick_starter ~walk_and_talk checkpoint =
+(* The end save: none after the new game, which ends in the opening movie,
+   before the game can save. *)
+let end_save ~log ~save (checkpoint : Sv_engine.Plan.checkpoint) () =
+  if New_game_event.starts_from_home checkpoint then (
+    log "[Run] the new game ends in the opening movie: nothing to save yet";
+    Ok ())
+  else save ()
+
+let run ?on_event ?save_end ~log ~backend ~l_stick_png ~options ~new_game
+    ~change_settings ~map_tutorial ~pick_starter ~walk_and_talk ~save checkpoint
+    =
   let game : Sv_engine.Game.t =
     {
       run_own = run_own ~backend ~l_stick_png ~walk_and_talk;
       log;
-      run_builtin = run_builtin ~walk_and_talk;
+      run_builtin = run_builtin ~save;
       game_actions =
         game_actions ~options ~new_game ~change_settings ~map_tutorial
           ~pick_starter;
       flag_holds = (fun _ -> false);
       position = (fun () -> None);
       between_rounds = (fun () -> unsupported "repeat");
-      save = (fun () -> unsupported "opening has no save");
-      reload = (fun () -> unsupported "opening has no save to reload");
+      save = end_save ~log ~save checkpoint;
+      reload = (fun () -> unsupported "no reload of the save yet");
     }
   in
-  Sv_engine.Runner.run ?on_event game checkpoint
+  Sv_engine.Runner.run ?on_event ?save_end game checkpoint
