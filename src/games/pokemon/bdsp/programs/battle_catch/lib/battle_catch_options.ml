@@ -212,6 +212,7 @@ let build_policy ~ball_name ~fallback_ball ~max_balls ~max_turns ~status_tries
     reapply_status = has_status s;
     max_turns;
     send_in_order;
+    heal_item = true;
     medicines = [];
     heal_reserve = Some heal_reserve;
   }

@@ -3,7 +3,10 @@ open Checkpoint_state
 let regrowing t run =
   let before = map_now t in
   let outcome = run () in
-  t.world <- Tree_cut.regrown t.world ~before ~after:(map_now t);
+  let after = map_now t in
+  t.world <- Tree_cut.regrown t.world ~before ~after;
+  if after <> before then
+    t.world <- Frlg_overworld.Frlg_steps.boulders_back t.world;
   outcome
 
 (* The fork's tree_cut, after its cut_tree event passed. Its direction, which

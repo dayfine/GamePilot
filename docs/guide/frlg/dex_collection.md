@@ -61,8 +61,12 @@ Runs on: mGBA, the Switch (in its GBA app).
 - `26-seafoam-west-entrance` catches nothing: it flies to Fuchsia, uses a Super Repel and surfs
   from Route 19's beach path down Route 19 and west along Route 20, with the sweeper in front for
   any swimmer not yet beaten who sees the player (Swimmer Shirley at least). It steps off onto
-  the plateau west of Seafoam Islands, walks in by the west entrance and ends on 1F with
+  the plateau west of Seafoam Islands, walks in by the west entrance and saves on 1F with
   Parasect in front again. Bring a Super Repel and a Surf user.
+- `27-seafoam-1f-boulders` catches nothing: from where `26` saves, it pushes both of 1F's
+  Strength boulders into their holes, walking round each boulder where it now stands, uses a
+  Super Repel once 26's has run out, drops through the east hole to B1F. Bring a
+  Strength user and a second Super Repel.
 
 <!-- generated:needs -->
 - 1 free party slot (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff, horsea in 25-switch-horsea)
@@ -71,14 +75,16 @@ Runs on: mGBA, the Switch (in its GBA app).
 - a member holds no Mail (pc_deposit)
 - a member knows fly (fly)
 - a member knows surf (surf)
+- a member knows strength (push_boulder)
 - the lead's move 1 is spore (wild_rng)
 - the thunder badge (fly)
 - the soul badge (surf)
+- the rainbow badge (push_boulder)
 - money at least ¥24000 (all the purchases)
 - luxury-ball at least x30 (wild_rng)
 - rare-candy at least x1 (mart_sell)
 - poke-ball at least x250 (wild_rng)
-- super-repel at least x2 (use_item)
+- super-repel at least x3 (use_item)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -114,11 +120,11 @@ stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its 
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 26-seafoam-west-entrance --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 27-seafoam-1f-boulders --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 26-seafoam-west-entrance --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 26-seafoam-west-entrance
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 27-seafoam-1f-boulders --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 27-seafoam-1f-boulders
 ```
 <!-- /generated -->
 
@@ -153,8 +159,9 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 24-switch-jigglypuff | From anywhere outdoors: shiny Jigglypuff in Route 3's east grass, timed for the Switch, deposited and healed |
 | 25-switch-horsea | From anywhere outdoors: shiny Horsea with Super Rod on Vermilion City shore, timed for the Switch, deposited and healed |
 | 26-seafoam-west-entrance | From anywhere outdoors: on Seafoam Islands 1F inside its west entrance, surfed there from Fuchsia over Routes 19 and 20, saved |
+| 27-seafoam-1f-boulders | From inside Seafoam Islands' west entrance: both 1F Strength boulders pushed into their holes, dropped to B1F, saved |
 
-<!-- plans: 92515407c3dd -->
+<!-- plans: 316954e6175b -->
 <!-- /generated -->
 
 
@@ -189,6 +196,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 24-switch-jigglypuff | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x19 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 25-switch-horsea | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x14 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 26-seafoam-west-entrance | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
+| 27-seafoam-1f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); super-repel at least x1 (use_item); at the start, SeafoamIslands_1F |
 <!-- /generated -->
 
 ## How many of each

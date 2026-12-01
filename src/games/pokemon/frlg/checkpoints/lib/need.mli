@@ -56,6 +56,9 @@ type t =
   | Caught_at_least of int
       (** At least this many species caught, the Trainer Card's Pokédex count
           ({!Plan_preconditions}: [caught]). *)
+  | Free_party_slots of int
+      (** At least this many of the party's 6 slots empty
+          ({!Plan_preconditions}: [free_party_slots]): room for a catch. *)
 
 val describe : t -> string
 (** The need as the pre-flight's NEED column ({!Preflight}) and the user guides

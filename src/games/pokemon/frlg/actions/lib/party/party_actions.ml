@@ -147,6 +147,24 @@ let use_warp ~log ~item =
   Effects.with_probes Scene_signature.probes (fun () ->
       settle_warp ~log ~item (departure ()))
 
+(* How long the member's message takes to replace the party's prompt after the
+   A on its slot. *)
+let use_message_ms = 3000
+let use_message_press_ms = 500
+
+(* The member's message after an item used on it ("It won't have any effect.",
+   "PARASECT was cured of poisoning.") hides the party's prompt and waits for a
+   press, then the party closes to the bag: B until the bag shows. No message
+   within use_message_ms: the bag's close goes on as before. *)
+let dismiss_use_message ~log =
+  let gone m = not (Party_menu.party_menu m) in
+  match Effects.await ~timeout_ms:use_message_ms gone with
+  | Timeout -> ()
+  | Holds _ ->
+      log "Bag: the member's message; B back to the bag.";
+      M.press_until ~code:"use_message_stuck" "the bag after the message" Wire.B
+        ~cooldown_ms:use_message_press_ms Bag_screen.bag_open
+
 let use_on ~log ~item ~slot =
   Bag_items.item_action item 0;
   match slot with
@@ -155,6 +173,7 @@ let use_on ~log ~item ~slot =
         (M.await_screen ~code:"no_party" "the party to use it on"
            Party_menu.party_menu);
       choose_slot slot;
+      dismiss_use_message ~log;
       M.close_through_fades "the bag" bag_or_party;
       M.settle_back ~label:("use " ^ item) ~log
   | None ->

@@ -27,10 +27,11 @@ let light_edge_max = 770.
 let dark_edge_min = 220.
 let dark_edge_max = 320.
 let edge_stddev = 20.
+let text_box_top_id = "battle.box.top"
 
 let boxes : (string * Wire.box) list =
   [
-    ( "battle.box.top",
+    ( text_box_top_id,
       { x = 0.0372308; y = 0.750154; w = 0.925538; h = 0.00934615 } );
     ( "battle.box.right",
       { x = 0.956615; y = 0.7595; w = 0.00615385; h = 0.185885 } );
@@ -121,7 +122,7 @@ let teal_box = teal
 let white m id = holds m id (fun s -> Solid_color.is_white s)
 
 let battle_text_box m =
-  teal m "battle.box.top" && teal m "battle.box.right"
+  teal m text_box_top_id && teal m "battle.box.right"
   && holds m "battle.box.line"
        (Solid_color.is_white ~max_stddev_sum:line_white_stddev)
   && holds m "battle.box.gold"

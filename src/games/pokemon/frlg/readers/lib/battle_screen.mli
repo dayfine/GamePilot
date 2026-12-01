@@ -16,6 +16,10 @@ val start_probes : Wire.probe_spec list
     start, which opens with the text box ("Wild X appeared!", a trainer's
     challenge). *)
 
+val text_box_top_id : string
+(** The text box's top edge probe (["battle.box.top"], in {!probes}): a strip
+    just under the box's top border, above the first line's tallest letters. *)
+
 val teal_box : Effects.measurements -> string -> bool
 (** The probe with this id ({!Solid_color.probe}) shows the text box's flat
     teal, as the fork tests it. *)
