@@ -53,8 +53,8 @@ Give your trainer ID (TID) and secret ID (SID) via `--options tid=N --options si
 On the Switch (console B, FireRed in the GBA app), from the save above, e.g. Articuno:
 
 ```sh
-sh run/run_checkpoints_on_switch.sh frlg.static_rng --options target=articuno --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.static_rng --options target=articuno
+sh run/run_checkpoints_on_switch.sh frlg.static_rng --from 01-static-rng --to 01-static-rng --options target=articuno --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.static_rng --from 01-static-rng --to 01-static-rng --options target=articuno
 ```
 
 Up to 25 attempts (`"attempts"` in the plan).

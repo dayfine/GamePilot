@@ -63,15 +63,15 @@ On the Switch (console B, FireRed in the GBA app), from the save above:
 
 ```sh
 # Hitmonchan, facing its ball in the Saffron Dojo
-sh run/run_checkpoints_on_switch.sh frlg.gift_rng --options target=hitmonchan --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.gift_rng --options target=hitmonchan
+sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --options target=hitmonchan --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --options target=hitmonchan
 
 # Omanyte, facing the Cinnabar Lab scientist after the fossil is revived
-sh run/run_checkpoints_on_switch.sh frlg.gift_rng --options target=omanyte --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.gift_rng --options target=omanyte
+sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --options target=omanyte --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --options target=omanyte
 
 # a Game Corner prize, e.g. Porygon, facing the prize clerk with 9,999 coins
-sh run/run_checkpoints_on_switch.sh frlg.gift_rng --options target=porygon
+sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --options target=porygon
 ```
 
 Up to 25 attempts (`"attempts"` in the plan).
