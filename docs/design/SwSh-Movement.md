@@ -109,7 +109,7 @@ What a walk needs to know about a game, what is known, and where it is written d
 | | FRLG, BDSP | PLZA | SwSh | Octopath 0 |
 |---|---|---|---|---|
 | Direction is relative to | the world (D-pad north is north) | the camera, which L puts behind the player | the screen; the camera is the game's and moves with the player [GK] | the screen, fixed camera [GK] |
-| Distance for time | exact: ms per tile, per axis and gait (`Move_mechanics.gait`) [repo] | 7 map px/s running, the median of 35 legs (`Map_leg`); a run covers 1.65 times a walk (`Walk_inputs`) [repo] | not measured. The one datum is A's table, in screen space for the zoomed-out Wild Area camera: 0.4 of the frame straight up takes 3.2 s, 0.3 straight down 0.6 s [repo], so screen distance per ms is not a constant | not measured |
+| Distance for time | exact: ms per tile, per axis and gait (`Move_mechanics.gait`) [repo] | 7 map px/s walking (stick alone), the median of 35 legs (`Map_leg`); a run covers 1.65 times a walk (`Walk_inputs`) [repo] | not measured. The one datum is A's table, in screen space for the zoomed-out Wild Area camera: 0.4 of the frame straight up takes 3.2 s, 0.3 straight down 0.6 s [repo], so screen distance per ms is not a constant | not measured |
 | Turning | a tap turns in place before a step (`step_tap`) [repo] | a 150 ms tilt turns within 2 degrees; a 5 degree turn overshoots to 10 (`Face_heading`) [repo] | not measured | not measured |
 | Gaits | walk, run, bicycle, each its own `gait` [repo] | walk, run (B) | run at full tilt, walk at a light tilt; bike later [GK] | walk, run [GK] |
 | A wall | stops the step; the tile does not change | head on, the screen stays still (`Walk`); a run 20 degrees off a gate ended on a pillar (`Wild_zone_one`) [repo]. Slide not measured | slide or stop: not measured. C's whole method assumes pushing into a wall is safe and ends at it | not measured |
@@ -185,6 +185,7 @@ way)". It does.
 src/core/switch/                 Stick_tilt                                   (there today)
 src/engine/stick_walk/lib/       walk_args, walk_screen, leg_play, last_leg_end,
                                  free_control_wait, stick_motion              (moved from PLZA; names no game)
+                                 map_leg, move_physics, move_method           (there now: Waypoint-Movement.md)
 src/engine/plan_format/          walk_decode
 src/pokemon/navigation/grid/     the tile planner and Move_mechanics          (stays; tile games only)
 src/games/pokemon/plza/          Face_heading, Map_leg, Map_walk, Wild_zone_one, Gate_run, readers, its motion
@@ -192,9 +193,10 @@ src/games/pokemon/swsh/          rules (Zone_pose; Story | Stick_walk | Pokemon 
                                  menu_control, its motion, programs/autostory/plans
 ```
 
-`Map_leg` (a point, a bearing, the next move after a read) is nav over physics and already names no
-game but for its 7 px/s. It moves to the engine, taking `speed` from `Stick_motion`, when a second
-game reads a point, and not before.
+`Map_leg` (a point, a bearing, the next move after a read) is nav over physics and named no game
+but for its 7 px/s. It has moved to the engine as `Stick_walk.Map_leg`, its speed and thresholds
+from a `Stick_walk.Move_physics` record, for SV's map reader: see
+[Waypoint-Movement.md](Waypoint-Movement.md) for waypoints and move methods.
 
 ## 7. The free-control cue
 
@@ -305,7 +307,8 @@ In, in this order:
    failures (the roadmap's "driven by programs"); then Gate B, with wild battles met on a walk.
 6. The Meetup Spot checkpoint, the Slowpoke and the attendant's menu.
 
-Waits: any position or heading reader and a coordinate pose; `Map_leg` in the engine; the blackout
+Waits: any position or heading reader and a coordinate pose for SwSh (`Map_leg` is in the engine,
+[Waypoint-Movement.md](Waypoint-Movement.md)); the blackout
 crossing to Motostoke; the bike; landmark template matching; everything else in the Wild Area.
 
 ## 11. Open questions
