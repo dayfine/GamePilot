@@ -555,6 +555,15 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/31-seafoam-articuno-front.plan.json
+frlg 31-seafoam-articuno-front from SeafoamIslands_B4F (9, 17) south: 1 route, 2 game_action
+to_articuno: [run] route to SeafoamIslands_B4F (9, 3) north
+catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
+save_front: [save_game] game_action {} => SeafoamIslands_B4F (9, 3) north
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolution-stones.plan.json
 frlg 01-evolution-stones from anywhere outdoors: 6 game_action, 4 route
 fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
