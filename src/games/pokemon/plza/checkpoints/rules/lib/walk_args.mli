@@ -7,7 +7,7 @@
     [earliest_end_ms] (a fork plan file needs those keys renamed,
     [Walk_decode]). Pure: [Walk_decode] reads it from a plan. *)
 
-type leg = {
+type leg = Engine_rules.Stick_leg.t = {
   angle_deg : float;
       (** Degrees clockwise from where the camera looks (0 straight on, 90
           right). *)
@@ -34,7 +34,11 @@ type move = {
 
 (** The screen event a walk's last leg is held until: [Prompt] an A prompt
     (["A Enter"]), steady 300 ms on. *)
-type end_event = Fade_white | Fade_black | Dialog | Prompt
+type end_event = Engine_rules.Stick_endpoint.t =
+  | Fade_white
+  | Fade_black
+  | Dialog
+  | Prompt
 
 (** What ends a walk's last leg. *)
 type until =

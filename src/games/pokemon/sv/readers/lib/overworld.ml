@@ -1,4 +1,4 @@
-let ball : Frame_pixels.t = { x = 1709; y = 864; w = 57; h = 65 }
+let ball : Switch.Native_box.t = { x = 1709; y = 864; w = 57; h = 65 }
 let ball_id = "sv.overworld_ball"
 
 let yellow : Wire.color_range =
@@ -11,7 +11,7 @@ let probes ~picture =
        (fun box ->
          Wire.color_count_probe ~id:ball_id ~box ~delivery:Every ~min:yellow.min
            ~max:yellow.max)
-       (Frame_pixels.probe_box ~picture ball))
+       (Switch.Native_box.probe_box ~picture ball))
 
 let min_fraction = 0.05
 

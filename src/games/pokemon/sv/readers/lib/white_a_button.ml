@@ -1,5 +1,5 @@
 let template = "src/games/pokemon/sv/assets/dialog/white-a.png"
-let area : Frame_pixels.t = { x = 1340; y = 860; w = 140; h = 120 }
+let area : Switch.Native_box.t = { x = 1340; y = 860; w = 140; h = 120 }
 let id = "sv.white_a_button"
 
 let ink : Wire.color_range =
@@ -11,7 +11,7 @@ let probes ~picture ~template =
     (Option.map
        (fun box ->
          Wire.template_match_probe ~ink ~id ~box ~delivery:Every ~template ())
-       (Frame_pixels.probe_box ~picture area))
+       (Switch.Native_box.probe_box ~picture area))
 
 let max_score = 0.1
 

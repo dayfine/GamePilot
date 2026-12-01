@@ -2,9 +2,9 @@ type t = Not_shown | Tutorial | Rotating | Fixed
 
 let exit_template = "src/games/pokemon/sv/assets/map/exit.png"
 let rotate_template = "src/games/pokemon/sv/assets/map/rotate-hint.png"
-let exit_area : Frame_pixels.t = { x = 1500; y = 110; w = 200; h = 100 }
-let rotate_area : Frame_pixels.t = { x = 1150; y = 880; w = 350; h = 80 }
-let footer : Frame_pixels.t = { x = 1190; y = 885; w = 290; h = 50 }
+let exit_area : Switch.Native_box.t = { x = 1500; y = 110; w = 200; h = 100 }
+let rotate_area : Switch.Native_box.t = { x = 1150; y = 880; w = 350; h = 80 }
+let footer : Switch.Native_box.t = { x = 1190; y = 885; w = 290; h = 50 }
 let exit_id = "sv.map_exit"
 let rotate_id = "sv.map_rotate"
 let footer_id = "sv.map_footer"
@@ -22,15 +22,15 @@ let search ~picture id area ink template =
   Option.map
     (fun box ->
       Wire.template_match_probe ~ink ~id ~box ~delivery:Every ~template ())
-    (Frame_pixels.probe_box ~picture area)
+    (Switch.Native_box.probe_box ~picture area)
 
 let probes ~picture ~exit ~rotate =
   List.filter_map Fun.id
     [
       search ~picture exit_id exit_area orange exit;
       search ~picture rotate_id rotate_area dark rotate;
-      Frame_pixels.stats_probe ~picture footer_id footer;
     ]
+  @ Switch.Box_color.probe ~picture ~id:footer_id footer
 
 type cream_range = {
   red_min : float;

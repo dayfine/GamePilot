@@ -1,3 +1,4 @@
+module Box_color = Switch.Box_color
 module Solid_color = Switch.Solid_color
 
 let channels = 3.0
