@@ -36,7 +36,8 @@
   test_trainer_crossing
   test_berry_forest
   test_route12_snorlax
-  test_surf_route)
+  test_surf_route
+  test_seafoam_boulders)
  (modules
   test_route_target
   test_route_walk
@@ -46,7 +47,8 @@
   test_trainer_crossing
   test_berry_forest
   test_route12_snorlax
-  test_surf_route)
+  test_surf_route
+  test_seafoam_boulders)
  (deps
   mgba.probes.jsonl
   menus.mgba.probes.jsonl

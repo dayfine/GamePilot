@@ -12,14 +12,17 @@
     - Arriving on a door or a cave mouth, the game walks the player a tile
       south, facing south; arriving on an exit mat, they face away from it.
     - A ledge walked into its way hops the player over it, two tiles.
-    - Walls, signs, closed gates, people and items stop the player; so does
-      water, on foot.
+    - Walls, signs, closed gates, people, items and Strength boulders stop the
+      player (a pushed boulder where it was pushed to, {!Moved_boulders}); so
+      does water, on foot.
+    - A step onto a hole drops the player through its one-way warp: they land on
+      the floor below on the warp's tile, facing as they were.
     - A player on water is surfing ({!Surf_tiles}): they go on over water, or
       step off onto land of elevation 3, which ends the leg. A plan's Surf
       action puts them on the water; a walk never starts surfing.
 
-    Not modelled yet, so never planned through: spin and ice floors, holes,
-    elevation on foot, and gates the story opens. *)
+    Not modelled yet, so never planned through: spin and ice floors, elevation
+    on foot, and gates the story opens. *)
 
 open Grid_maps
 open Grid_geometry
@@ -65,6 +68,8 @@ type world = {
       (** Tiles a trainer who saw the player may have walked up to
           ({!with_walked_up}): nobody steps onto them, and they hold no one,
           since the trainer may stand elsewhere. *)
+  boulders : Moved_boulders.t;
+      (** The Strength boulders pushed ({!with_boulder_pushed}). *)
 }
 
 val world :
@@ -89,6 +94,16 @@ val with_tree_cut : world -> Connected_maps.place -> world option
 val trees_regrown : world -> world
 (** Every cut tree back: a cut tree's flag is temporary, so leaving its map
     regrows it (the fork's [regrow_on_warp]). *)
+
+val with_boulder_pushed :
+  world -> Connected_maps.place -> Direction.t -> int -> world
+(** The world with the boulder next to the place that way pushed that many tiles
+    ({!Moved_boulders.pushed}): planned round where it stands now, or gone if it
+    fell through a hole. *)
+
+val boulders_back : world -> world
+(** After the player left a map: its boulders back on their map tiles, except
+    those on a floor switch or fallen ({!Moved_boulders.back}). *)
 
 val press :
   world ->
