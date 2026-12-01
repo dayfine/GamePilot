@@ -51,8 +51,8 @@ let keep_if_shiny ~log ~species
   if reading.verdict = Shiny then keep_shiny_frame ~log ~species "encounter";
   reading
 
-let make_policy_catch ~log ~species ~find_encounter ~visual_shiny_check ~on_miss
-    ~config ~policy : Wild_rng.policy_catch_steps =
+let make_policy_catch ~log ~reset_mode ~species ~find_encounter
+    ~visual_shiny_check ~on_miss ~config ~policy : Wild_rng.policy_catch_steps =
   let detect () =
     keep_if_shiny ~log ~species
       (Frlg_readers.Shiny_encounter_detector.detect ())
@@ -68,12 +68,15 @@ let make_policy_catch ~log ~species ~find_encounter ~visual_shiny_check ~on_miss
           (Battle_catch_steps.make ~log config)
           policy);
     finish_catch = Capture_steps.finish_catch ~log;
+    hand_over = Rng_reset.hand_over ~log reset_mode;
   }
 
-let policy_catch_for ~log ~find_encounter ?(on_miss = fun ~party:_ -> ())
-    ~catch_mode ~visual_shiny_check capture =
+let policy_catch_for ~log ?(reset_mode = Rng_reset.Mgba) ~find_encounter
+    ?(on_miss = fun ~party:_ -> ()) ~catch_mode ~visual_shiny_check capture =
   let species = Capture_plan.target_name capture.Capture_plan.target in
-  let mk = make_policy_catch ~log ~species ~find_encounter ~on_miss in
+  let mk =
+    make_policy_catch ~log ~reset_mode ~species ~find_encounter ~on_miss
+  in
   match (catch_mode, visual_shiny_check) with
   | P.Throw_only, false -> None
   | P.Throw_only, true ->
@@ -138,6 +141,7 @@ type spec = {
     exclude_targets:(int * int) list ->
     (rng_target, string) result;
   find_encounter : T.t -> unit -> bool;
+  reset_mode : Rng_reset.mode;
   calibrate_miss :
     label:string ->
     target:rng_target ->
@@ -216,7 +220,7 @@ let calibrated_shiny_at ~log st slot =
 let calibration_catch ~log st ~shiny_at ~party policy =
   log (st.label () ^ ": visual miss — catching it for calibration.");
   let bag =
-    { Battle_catch_steps.ball_row = st.spec.cal_ball_row; heal_row = 0 }
+    { Battle_catch_steps.ball_row = st.spec.cal_ball_row; heal_row = None }
   in
   let steps =
     Battle_catch_steps.make ~log { P.default_catch_config with bag }
@@ -285,8 +289,9 @@ let make ~log ?(show_counters = Watch_report.counters) ?initial_csf_offset:saved
       calibrated_catch ~log ~show_counters ~find_encounter:spec.find_encounter
         ~prepare;
     policy_catch =
-      policy_catch_for ~log ~find_encounter ~on_miss ~catch_mode:spec.catch_mode
-        ~visual_shiny_check:spec.visual_shiny_check spec.capture;
+      policy_catch_for ~log ~reset_mode:spec.reset_mode ~find_encounter ~on_miss
+        ~catch_mode:spec.catch_mode ~visual_shiny_check:spec.visual_shiny_check
+        spec.capture;
     shiny_at;
     log;
     show_counters;

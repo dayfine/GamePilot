@@ -122,7 +122,9 @@ let policy_catch_for = Cal.policy_catch_for
 let policy_catch_steps ~log ~species ?reset_mode ?encounter_method ~timings
     ?(visual_shiny_check = false) ?(on_miss = fun ~party:_ -> ()) ~config
     ~policy () =
-  Cal.make_policy_catch ~log ~species
+  Cal.make_policy_catch ~log
+    ~reset_mode:(Option.value reset_mode ~default:Rng_reset.Mgba)
+    ~species
     ~find_encounter:(find_encounter ~log ?reset_mode ?encounter_method timings)
     ~visual_shiny_check ~on_miss ~config ~policy
 
@@ -201,5 +203,6 @@ let live_calibrated_game_steps ~log ?(reset_mode = Rng_reset.Mgba) ?persistence
       find_encounter =
         find_encounter ~log ~reset_mode ~encounter_method:plan.encounter_method
           ~fishing_resets:(ref 0);
+      reset_mode;
       calibrate_miss = calibrate_wild_miss ~log plan ~is_switch ?persistence;
     }
