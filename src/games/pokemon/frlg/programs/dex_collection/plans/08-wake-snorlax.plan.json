@@ -3,7 +3,7 @@
   "game": "frlg",
   "checkpoint": {
     "id": "08-wake-snorlax",
-    "title": "From anywhere outdoors: Route 12's sleeping Snorlax woken by the Poke Flute and knocked out by the sweeper, so Route 12 is open south, saved",
+    "title": "From anywhere outdoors: Route 12 open south, with its sleeping Snorlax woken and knocked out if present, saved",
     "start": {"anywhere": "outdoors"},
     "events": [
       {
@@ -31,22 +31,26 @@
       {
         "id": "talk_snorlax",
         "kind": "talk",
+        "skip_if": ["route12_snorlax_gone"],
         "why": "The Snorlax is asleep; with the Poke Flute in the bag, the game asks whether to use it."
       },
       {
         "id": "use_flute",
         "kind": "answer",
         "args": {"yes": true},
+        "skip_if": ["route12_snorlax_gone"],
         "why": "YES: the Poke Flute's tune, \"SNORLAX woke up! It attacked in a grumpy rage!\", and its wild battle (Lv 30) starts. The script hides the Snorlax for good (FLAG_HIDE_ROUTE_12_SNORLAX) however the battle ends."
       },
       {
         "id": "snorlax",
         "kind": "battle",
+        "skip_if": ["route12_snorlax_gone"],
         "why": "Snorlax Lv 30, a wild battle: the sweeper leads and attacks until it faints. No catch: shiny Snorlax are caught already."
       },
       {
         "id": "snorlax_leaves",
         "kind": "scene",
+        "skip_if": ["route12_snorlax_gone"],
         "why": "\"SNORLAX calmed down. It gave a huge yawn...\" and it returns to the mountains, back to free control on (14, 69) facing south. The battle ends before this text; a save on it finds no Start menu (2026-11-29-07b-wake-snorlax-testing-1).",
         "declared_after": {"map": "Route12", "tiles": [[14, 69]], "facing": "south"}
       },
@@ -69,6 +73,6 @@
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "Starts anywhere outdoors in Kanto with Route 12's Snorlax still asleep, the Poke Flute in the bag and the sweeper (default Blastoise) in the party. The Snorlax is woken and knocked out, not caught, and not counted in dex progress: shiny Snorlax are caught already. The battle kind attacks with the lead, so the Snorlax is knocked out rather than run from. Known limit: nothing skips this checkpoint on a save whose Route 12 Snorlax is already gone (no reader tells it, and no skip_if condition reads its flag), so there the talk finds nobody and the checkpoint fails; start such a save at the checkpoint after this one. Route 16's Snorlax is left asleep as a spare."
+    "notes": "Starts anywhere outdoors in Kanto with the sweeper (default Blastoise) in the party. Bring the Poke Flute if Route 12's Snorlax is still asleep. From the tile north of Snorlax, the checkpoint checks whether its bridge is clear. If so, it skips the talk, flute, battle and departure scene. Otherwise the sweeper knocks out Snorlax. The checkpoint saves and puts Parasect back in front in either case. Route 16's Snorlax is left asleep as a spare."
   }
 }
