@@ -72,14 +72,15 @@ let rec turn steps target ~push ~n ~unlocked =
     | None -> Error unread
     | Some current when (not unlocked) && pointing_north current ->
         unlock_if_locked steps target ~push
-    | Some current ->
-        let d = gap ~current ~target in
-        log steps
-          (Printf.sprintf "at %.3f, target %.3f, gap %.3f." current target d);
-        if Float.abs d < close_enough then Ok ()
-        else
-          let push = push_once steps ~push ~n d in
-          turn steps target ~push ~n:(n + 1) ~unlocked:true
+    | Some current -> turn_from steps target ~push ~n current
+
+and turn_from steps target ~push ~n current =
+  let d = gap ~current ~target in
+  log steps (Printf.sprintf "at %.3f, target %.3f, gap %.3f." current target d);
+  if Float.abs d < close_enough then Ok ()
+  else
+    let push = push_once steps ~push ~n d in
+    turn steps target ~push ~n:(n + 1) ~unlocked:true
 
 and unlock_if_locked steps target ~push =
   log steps "pointing north: the minimap may be locked.";

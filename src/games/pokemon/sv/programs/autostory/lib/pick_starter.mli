@@ -41,8 +41,8 @@ type game_steps = {
 }
 (** What the checkpoint reads and does in the game. *)
 
-(** The fork's starter choices. *)
-type starter = Sprigatito | Fuecoco | Quaxly
+(** The fork's starter choices ({!Sv_actions.Starter_choice}). *)
+type starter = Sv_actions.Starter_choice.t = Sprigatito | Fuecoco | Quaxly
 
 val run : game_steps -> starter -> (unit, Engine_run.Failure.cause) result
 (** Play the checkpoint from outside the player's house, where
