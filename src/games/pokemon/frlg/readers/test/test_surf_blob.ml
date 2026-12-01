@@ -1,7 +1,9 @@
 (* Surf_blob on frames of the player surfing on Route 20 and standing on land
    (Fuchsia City and its Center, Route 19's sand and shore): console B's frames
    of 2026-11-30-26-seafoam-west-entrance-testing-5 and mGBA's of the same
-   checkpoint, named surfing-* or land-*. The fixtures are probe_images output
+   checkpoint, and mGBA's of Seafoam Islands B3F and B2F (surfing where
+   29-seafoam-b2f-boulders drops, standing on B3F's shore and B2F's floor),
+   named surfing-* or land-*. The fixtures are probe_images output
    (regen_fixtures.sh surf); the shifted fixtures hold every frame at
    brightness x0.9 and x1.1, each channel +-12 and in grey 10 levels
    (dev/reader_fixtures/shift_frame.py), and each must read the same. The test
@@ -53,6 +55,25 @@ let headroom images =
     (worst false (fun s _ -> s) min 765.)
     (worst false (fun _ b -> b) max (-255.))
 
+(* The legs band's worst channel sum, surfing and on land. *)
+let legs_headroom images =
+  let sums on =
+    List.filter_map
+      (fun (image, probes) ->
+        if surfing_image image <> on then None
+        else
+          Option.map
+            (fun (s : Solid_color.stats) -> Solid_color.sum s.mean)
+            (Solid_color.read (measurements probes) Surf_blob.legs_probe_id))
+      images
+  in
+  Printf.printf
+    "headroom surf legs: surfing sum at most %.0f (limit %.0f); on land at \
+     least %.0f\n"
+    (List.fold_left max 0. (sums true))
+    Surf_blob.max_legs_sum
+    (List.fold_left min 765. (sums false))
+
 let fixture name =
   Image_probe_fixtures.read_image_probes
     (Printf.sprintf "fixtures/surf.%s.probes.jsonl" name)
@@ -63,5 +84,6 @@ let () =
     |> List.map (fun name -> (name, fixture name))
   in
   headroom (List.concat_map snd sets);
+  legs_headroom (List.concat_map snd sets);
   Table_test.run "surf blob"
     (List.concat_map (fun (name, images) -> cases name images) sets)
