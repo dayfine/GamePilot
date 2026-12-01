@@ -1,19 +1,17 @@
 == ace/plans/01-enter-code.plan.json
-frlg 01-enter-code from Route4_PokemonCenter_1F (11, 2) north: 3 game_action
+frlg 01-enter-code from Route4_PokemonCenter_1F (11, 2) north: 2 game_action
 check_boxes: [ace_check_boxes] game_action {}
 enter_code: [ace_enter_code] game_action {}
-code_save: [save_game] game_action {}
 retries 2
 postconditions:
 none
 no repeat
 == ace/plans/02-trigger.plan.json
-frlg 02-trigger from Route4_PokemonCenter_1F (11, 2) north: 5 game_action
+frlg 02-trigger from Route4_PokemonCenter_1F (11, 2) north: 4 game_action
 room: [ace_check_room] game_action {}
 trigger: [ace_trigger] game_action {}
 stored: [ace_check_stored] game_action {}
 withdraw: [ace_withdraw] game_action {}
-save: [save_game] game_action {}
 retries 0
 postconditions:
 none
@@ -58,9 +56,8 @@ postconditions:
 party includes paras
 no repeat
 == catcher_prep/plans/02-train-catchers.plan.json
-frlg 02-train-catchers from Route4 (12, 6) south: 2 game_action
+frlg 02-train-catchers from Route4 (12, 6) south: 1 game_action
 level_paras_spore: [candy_level] game_action {"species":"paras","target_level":27,"evolve":true,"learn":[{"move":"spore","replacing":"scratch"}],"expect_species":"parasect","expect_moves":["spore"]}
-save_catchers: [save_game] game_action {}
 retries 0
 postconditions:
 party includes parasect
@@ -470,7 +467,7 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/26-seafoam-west-entrance.plan.json
-frlg 26-seafoam-west-entrance from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 26-seafoam-west-entrance from anywhere outdoors: 5 game_action, 4 route, 1 heal
 fly_fuchsia: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south
 heal_fuchsia.walk: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
 heal_fuchsia: heal
@@ -481,7 +478,6 @@ surf: [surf] game_action {} => Route19 (16, 9) south
 to_plateau: [run] route to Route20 (77, 6) west fighting trainers
 into_cave: [run] route to SeafoamIslands_1F (6, 21) north
 catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
-save_inside: [save_game] game_action {} => SeafoamIslands_1F (6, 21) north
 retries 0
 postconditions:
 none
@@ -910,9 +906,8 @@ item meteorite x0
 item moon-stone gained 1
 no repeat
 == static_rng/plans/01-static-rng.plan.json
-frlg 01-static-rng from (no start): 2 game_action
+frlg 01-static-rng from (no start): 1 game_action
 static_rng: [static_rng] game_action {"species":"zapdos","seeds":"rng_seeds_mgba_sevii_save.json","advances":[900,4000],"ball":"luxury-ball","balls":99,"attempts":25,"catch_mode":"phase1","visual_shiny_check":true}
-save_catch: [save_game] game_action {}
 retries 0
 postconditions:
 none
@@ -955,20 +950,18 @@ postconditions:
 none
 no repeat
 == wild_rng/plans/01-route10-grass.plan.json
-frlg 01-route10-grass from anywhere outdoors: 3 game_action, 2 route
+frlg 01-route10-grass from anywhere outdoors: 2 game_action, 2 route
 fly_route10: [fly] game_action {"town":"Route10"}
 to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
 deposit_member: [pc_deposit] game_action {"member":"holding_no_mail"}
 to_grass: [run] route to Route10 (12, 8) east
-save_in_grass: [save_game] game_action {}
 retries 0
 postconditions:
 none
 no repeat
 == wild_rng/plans/02-shiny-ekans.plan.json
-frlg 02-shiny-ekans from Route10 (12, 8) east: 2 game_action
+frlg 02-shiny-ekans from Route10 (12, 8) east: 1 game_action
 shiny_ekans: [wild_rng] game_action {"species":"ekans","location":"route_10","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":8,"frame_model":"mgba","advances":[900,4000],"ball":"poke-ball","balls":8,"attempts":1}
-save_catch: [save_game] game_action {}
 retries 0
 postconditions:
 party includes ekans

@@ -61,7 +61,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - `26-seafoam-west-entrance` catches nothing: it flies to Fuchsia, uses a Super Repel and surfs
   from Route 19's beach path down Route 19 and west along Route 20, with the sweeper in front for
   any swimmer not yet beaten who sees the player (Swimmer Shirley at least). It steps off onto
-  the plateau west of Seafoam Islands, walks in by the west entrance and saves on 1F with
+  the plateau west of Seafoam Islands, walks in by the west entrance and ends on 1F with
   Parasect in front again. Bring a Super Repel and a Surf user.
 
 <!-- generated:needs -->
@@ -154,7 +154,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 25-switch-horsea | From anywhere outdoors: shiny Horsea with Super Rod on Vermilion City shore, timed for the Switch, deposited and healed |
 | 26-seafoam-west-entrance | From anywhere outdoors: on Seafoam Islands 1F inside its west entrance, surfed there from Fuchsia over Routes 19 and 20, saved |
 
-<!-- plans: b3472ee729a3 -->
+<!-- plans: 92515407c3dd -->
 <!-- /generated -->
 
 
