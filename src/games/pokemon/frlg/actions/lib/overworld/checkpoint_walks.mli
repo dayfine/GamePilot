@@ -16,7 +16,7 @@ val walk_to :
     battle is fought with {!Trainer_battles.damage_script}; it fails as
     [no_damaging_move] when no member can deal damage. With [avoid_holes]
     ([true] by default) the walk never steps onto a hole
-    ({!Frlg_overworld.Frlg_steps.with_holes_avoided}). *)
+    ({!Frlg_overworld.Frlg_steps.with_avoid_holes}). *)
 
 val step :
   Checkpoint_state.t ->

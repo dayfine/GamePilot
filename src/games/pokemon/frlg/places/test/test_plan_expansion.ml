@@ -276,9 +276,7 @@ let () =
     (decode_events ~start:outdoors [ bad_spot ]);
   let world = Result.get_ok (Frlg_checkpoints.Checkpoint_run.load_world ()) in
   let route_ok from ~avoid_holes (target : Pokemon_engine.Pose.grid) =
-    let world =
-      Frlg_overworld.Frlg_steps.with_holes_avoided world avoid_holes
-    in
+    let world = Frlg_overworld.Frlg_steps.with_avoid_holes world ~avoid_holes in
     match
       Frlg_overworld.Route_target.place_of world from |> fun r ->
       Result.bind r (fun start ->
