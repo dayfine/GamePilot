@@ -2,11 +2,11 @@ let left_id = "box_cell.left_white"
 let right_id = "box_cell.right_white"
 
 let left =
-  Native_box.of_fractions
+  Switch.Native_box.of_fractions
     { left = 0.453; top = 0.100; width = 0.009; height = 0.059 }
 
 let right =
-  Native_box.of_fractions
+  Switch.Native_box.of_fractions
     { left = 0.947; top = 0.107; width = 0.010; height = 0.052 }
 
 let white_min_sum = 500.

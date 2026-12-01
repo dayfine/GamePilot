@@ -5,7 +5,7 @@ let first_left = 0.048
 let slot_pitch = 0.0398
 
 let slot_box i =
-  Native_box.of_fractions
+  Switch.Native_box.of_fractions
     {
       left = first_left +. (slot_pitch *. float_of_int i);
       top = 0.926;

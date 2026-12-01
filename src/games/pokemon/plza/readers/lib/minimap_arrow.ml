@@ -1,5 +1,5 @@
 let box =
-  Native_box.of_fractions
+  Switch.Native_box.of_fractions
     { left = 0.076; top = 0.138; width = 0.031; height = 0.062 }
 
 (* OpenCV's cyan, hue 90 to 110 (of 180) with saturation and value over 200,
