@@ -1,9 +1,10 @@
 (** The ["surf_legs"] game action: a crossing on Surf, already surfing
     ({!Surf}), as legs each held until a wall stops the player
-    ({!Frlg_overworld.Water_legs}). The walk planner does not cross water, so
-    the plan writes the legs and declares where the last one leaves the player
-    ([declared_after], required). Holding to walls makes each leg end on a known
-    tile, however often a wild battle stops it.
+    ({!Frlg_overworld.Water_legs}). The plan writes the legs and declares where
+    the last one leaves the player ([declared_after], required). Holding to
+    walls makes each leg end on a known tile, however often a wild battle stops
+    it; a route from water plans and counts its tiles instead
+    ({!Frlg_overworld.Frlg_steps}).
 
     GamePilot's own: the fork has no Surf crossing, so there is no C++ to lay
     beside it. *)

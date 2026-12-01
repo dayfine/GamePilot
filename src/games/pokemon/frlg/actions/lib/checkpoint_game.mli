@@ -1,6 +1,6 @@
 (** FireRed's story {!Pokemon_engine.Game.t}: [route] and [ready] events planned
     and walked ({!Frlg_overworld}), a [step] onto a scene's tile
-    ({!Frlg_overworld.Route_walk.step}), [talk], [answer] and [scene] settled
+    ({!Frlg_overworld.Route_step.step}), [talk], [answer] and [scene] settled
     ({!Talk}), [train]'s trainer battles in a row ({!Trainer_battles}), a
     [battle] a talk or scene started ({!Scene_battle}), [heal] and [save] events
     ({!Heal_and_save}), the ["fly"] game action ({!Fly}), ["lift_floor"]

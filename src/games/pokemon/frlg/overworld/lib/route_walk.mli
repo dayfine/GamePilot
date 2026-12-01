@@ -5,21 +5,27 @@
     Ported from the fork's [walk_overworld_route()]
     (Overworld/PokemonFRLG_OverworldWalk). Uses only the core effects.
 
+    A walk from water is surfed ({!Frlg_steps}): counted tiles at Surf's speed;
+    with [watch_trainers], a leg a trainer may see the player on held whole, a
+    trainer's text its interrupt ({!Held_crossing}); and the leg that steps off
+    onto land followed by the hop's wait and a check that the player is off the
+    water ({!Surf_tiles.stepped_off}). GamePilot's own: the fork walks no water.
+
     FireRed can't show where the player stands, so the walk is dead reckoned:
     each leg ends on its planned tile. A leg interrupted at once, hold after
     hold, is held into something that speaks: when a sign on the maps explains
     it ({!Before_signs}), the walk goes on from before the sign, else it fails
     rather than guess.
 
-    With [watch_trainers], a leg that crosses the sight of a trainer not beaten
-    yet is walked by {!Trainer_crossing}: in pieces, each ending on a tile a
-    trainer may see, with a watch for the trainer after each. A trainer who
-    speaks is fought with [fight_trainer], and the rest of the walk is planned
-    again from that tile, round where the trainer may stand, with the trainer
-    beaten for the rest of the walk. Their tiles stay walled for this walk only:
-    the next walk plans from [world] again, where they are free. A battle after
-    a message elsewhere on a leg (a trainer the maps do not put there) still
-    fails the walk. *)
+    With [watch_trainers], a leg on land that crosses the sight of a trainer not
+    beaten yet is walked by {!Trainer_crossing}: in pieces, each ending on a
+    tile a trainer may see, with a watch for the trainer after each. A trainer
+    who speaks is fought with [fight_trainer], and the rest of the walk is
+    planned again from that tile, round where the trainer may stand, with the
+    trainer beaten for the rest of the walk. Their tiles stay walled for this
+    walk only: the next walk plans from [world] again, where they are free. A
+    battle after a message elsewhere on a leg (a trainer the maps do not put
+    there) still fails the walk. *)
 
 open Grid_maps
 open Grid_geometry
@@ -66,15 +72,5 @@ val walk :
   (at, Pokemon_engine.Failure.cause) result
 (** Walks the legs from [at], with {!Walk_interrupts.probes} subscribed. Fails
     with [route_unsupported] (an action leg), [leg_blocked], [interrupted],
-    [no_warp_fade], [fade_stuck], [trainer_battle], [message_stuck], or as
-    [fight_trainer] fails. *)
-
-val step : t -> at -> Direction.t -> (at, Pokemon_engine.Failure.cause) result
-(** One step toward the direction from [at]: a turn tap if the player faces
-    another way, then the D-pad held one tile at a walk, with no interrupt
-    watched. For the step onto a tile that sets off a scene (a coord event, as
-    the Three Island Bikers' rows): its text shows at once, which a walk's
-    message interrupt would press B through, and B answers a scene's question
-    NO; the plan's next event plays it. Not in the fork. Fails as
-    [step_unsupported] where the press goes nowhere, takes a warp or may meet a
-    wild battle. *)
+    [no_warp_fade], [fade_stuck], [trainer_battle], [message_stuck],
+    [still_surfing], [trainer_unplaced], or as [fight_trainer] fails. *)

@@ -58,6 +58,11 @@ Runs on: mGBA, the Switch (in its GBA app).
   and fails without buying when it falls short. Clefairy's (`23`) coins come later. When fewer
   Dratini are still needed, `--options coins=N` fills the Coin Case to `N` instead (2,800 for one,
   at most ¥56,000).
+- `26-seafoam-west-entrance` catches nothing: it flies to Fuchsia, uses a Super Repel and surfs
+  from Route 19's beach path down Route 19 and west along Route 20, with the sweeper in front for
+  any swimmer not yet beaten who sees the player (Swimmer Shirley at least). It steps off onto
+  the plateau west of Seafoam Islands, walks in by the west entrance and saves on 1F with
+  Parasect in front again. Bring a Super Repel and a Surf user.
 
 <!-- generated:needs -->
 - 1 free party slot (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff, horsea in 25-switch-horsea)
@@ -71,9 +76,9 @@ Runs on: mGBA, the Switch (in its GBA app).
 - the soul badge (surf)
 - money at least ¥24000 (all the purchases)
 - luxury-ball at least x30 (wild_rng)
-- super-repel at least x1 (use_item)
 - rare-candy at least x1 (mart_sell)
 - poke-ball at least x250 (wild_rng)
+- super-repel at least x2 (use_item)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -109,11 +114,11 @@ stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its 
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 25-switch-horsea --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 26-seafoam-west-entrance --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 25-switch-horsea --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 25-switch-horsea
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 26-seafoam-west-entrance --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 26-seafoam-west-entrance
 ```
 <!-- /generated -->
 
@@ -147,8 +152,9 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 23-switch-clefairy | From anywhere outdoors: shiny Clefairy prize at Celadon Game Corner, timed for the Switch, deposited |
 | 24-switch-jigglypuff | From anywhere outdoors: shiny Jigglypuff in Route 3's east grass, timed for the Switch, deposited and healed |
 | 25-switch-horsea | From anywhere outdoors: shiny Horsea with Super Rod on Vermilion City shore, timed for the Switch, deposited and healed |
+| 26-seafoam-west-entrance | From anywhere outdoors: on Seafoam Islands 1F inside its west entrance, surfed there from Fuchsia over Routes 19 and 20, saved |
 
-<!-- plans: 7d359e9d250b -->
+<!-- plans: b3472ee729a3 -->
 <!-- /generated -->
 
 
@@ -182,6 +188,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 23-switch-clefairy | a member knows fly (fly); the thunder badge (fly); at the start, anywhere outdoors where Fly works |
 | 24-switch-jigglypuff | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x19 (wild_rng); at the start, anywhere outdoors where Fly works |
 | 25-switch-horsea | a member knows fly (fly); the lead's move 1 is spore (wild_rng); the thunder badge (fly); poke-ball at least x14 (wild_rng); at the start, anywhere outdoors where Fly works |
+| 26-seafoam-west-entrance | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
 <!-- /generated -->
 
 ## How many of each
@@ -246,10 +253,14 @@ than the save's last passing checkpoint.
   Sevii story's end save. Started from another save, they miss: the checkpoint fails before
   saving (`wild_rng_not_shiny`). The other catches take their timing from the backend and run on
   both (below).
-- The walk planner does not cross water, so the Power Plant catches cross Route 10's river with
-  `surf_legs`: holds south, west and north, each until a wall or the ledge above the island
-  stops the player; a wild Tentacool on the way is fled and the hold taken up again. Not run on
-  the console yet.
+- The Power Plant catches cross Route 10's river with `surf_legs`: holds south, west and north,
+  each until a wall or the ledge above the island stops the player; a wild Tentacool on the way
+  is fled and the hold taken up again. Not run on the console yet.
+- `26-seafoam-west-entrance` walks the sea like land instead: a route that starts on water counts
+  its tiles at Surf's speed (a run's) and steps off onto land, so a wild battle fled on the way
+  leaves the walk reckoned from the battle's timing; the Super Repel keeps them away. It has
+  passed on console B, and on mGBA up to the cave (the mGBA save's party has no Parasect for the
+  last swap).
 - A checkpoint's opening Fly is skipped when the run knows the player is already on that town's
   map (`skip_if` `on_map`), and the player walks instead: a Fly to the town the player stands in
   lands where it took off, which the fly action takes for no landing.

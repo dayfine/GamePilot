@@ -18,7 +18,7 @@ let step_off steps ~facing direction =
   steps.step direction;
   steps.turn (Grid_geometry.Direction.opposite direction)
 
-let step_off_wait_ms = 1000
+let step_off_wait_ms = Surf_tiles.step_off_ms
 let turn d = ignore (Effects.submit (Route_legs.turn_tap d))
 
 let step d =

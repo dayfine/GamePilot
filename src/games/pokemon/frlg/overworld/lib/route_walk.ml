@@ -133,6 +133,15 @@ let hold t (leg : Connected_maps.place Grid_planning.Leg.t)
     in
     ignore (Grid_walker.Leg_walker.clear_late_interrupts walker ~watch_ms : int)
 
+let check_step_off t (leg : Connected_maps.place Grid_planning.Leg.t) =
+  if
+    Frlg_steps.on_water t.world leg.start
+    && not (Frlg_steps.on_water t.world leg.finish)
+  then
+    Result.iter_error
+      (fun c -> raise (Walk_failed c))
+      (Surf_tiles.stepped_off ())
+
 let walk_plain t ?(seen = false) at
     (leg : Connected_maps.place Grid_planning.Leg.t) =
   (match Route_legs.move_of t.world t.gait ~facing:at.facing leg with
@@ -142,7 +151,8 @@ let walk_plain t ?(seen = false) at
         ignore (Effects.submit (Route_legs.turn_tap d))
   | Ok (Hold { spec; running; warps = _; wild; turn_first }) ->
       t.log ("Route: " ^ Grid_walker.Leg_spec.to_string spec);
-      hold t leg spec ~running ~wild ~turn_first ~seen);
+      hold t leg spec ~running ~wild ~turn_first ~seen;
+      check_step_off t leg);
   { place = leg.finish; facing = Some leg.facing_after }
 
 (* A walk leg's end, or where trainers, now beaten with those before, stopped
@@ -160,16 +170,51 @@ let crossing_steps t now : Trainer_crossing.game_steps =
     log = t.log;
   }
 
-let walk_one t ~beaten at (leg : Connected_maps.place Grid_planning.Leg.t) =
-  if t.watch_trainers && Trainer_crossing.crosses t.world ~beaten leg then
+let held_steps t (at : at) =
+  Held_crossing_steps.make
+    {
+      world = t.world;
+      gait = t.gait;
+      flee = t.flee;
+      fight_trainer = t.fight_trainer;
+      log = t.log;
+    }
+    ~facing:at.facing
+
+(* A crossed leg on water, held whole ({!Held_crossing}); on land, in pieces
+   ({!Trainer_crossing}). *)
+let held_ended t (leg : Connected_maps.place Grid_planning.Leg.t) outcome =
+  (match outcome with
+  | Trainer_crossing.Walked -> check_step_off t leg
+  | Stopped_by_trainer _ -> ());
+  (outcome, { place = leg.finish; facing = Some leg.facing_after })
+
+let cross t ~beaten at (leg : Connected_maps.place Grid_planning.Leg.t) =
+  if Frlg_steps.on_water t.world leg.start then
+    Held_crossing.walk (held_steps t at) t.world ~beaten leg
+    |> Result.map (held_ended t leg)
+    |> Option.some
+  else if Trainer_crossing.crosses t.world ~beaten leg then
     let now = ref at in
-    match Trainer_crossing.walk (crossing_steps t now) t.world ~beaten leg with
-    | Error cause -> raise (Walk_failed cause)
-    | Ok Walked -> Walked !now
-    | Ok (Stopped_by_trainer { world; at; fought }) ->
-        let at = { place = at; facing = Some leg.direction } in
-        Stopped_by_trainer (world, at, fought @ beaten)
-  else Walked (walk_plain t at leg)
+    Some
+      (Result.map
+         (fun outcome -> (outcome, !now))
+         (Trainer_crossing.walk (crossing_steps t now) t.world ~beaten leg))
+  else None
+
+let walk_one t ~beaten at (leg : Connected_maps.place Grid_planning.Leg.t) =
+  let crossing =
+    if t.watch_trainers && Held_crossing.watched t.world ~beaten leg then
+      cross t ~beaten at leg
+    else None
+  in
+  match crossing with
+  | None -> Walked (walk_plain t at leg)
+  | Some (Error cause) -> raise (Walk_failed cause)
+  | Some (Ok (Walked, ended)) -> Walked ended
+  | Some (Ok (Stopped_by_trainer { world; at; fought }, _)) ->
+      let at = { place = at; facing = Some leg.direction } in
+      Stopped_by_trainer (world, at, fought @ beaten)
 
 let last_leg legs = List.nth legs (List.length legs - 1)
 
@@ -242,48 +287,3 @@ let walk t at legs =
          match walk_legs t ~beaten:[] ~rejoins:0 at legs with
          | at -> Ok at
          | exception Walk_failed cause -> Error cause))
-
-let step_leg (at : at) direction
-    (s : Connected_maps.place Grid_planning.Leg.step) :
-    Connected_maps.place Grid_planning.Leg.t =
-  {
-    kind = Walk { tiles = 1; to_wall = false };
-    direction;
-    warps = s.warped;
-    wild = s.wild;
-    facing_after = s.facing;
-    start = at.place;
-    finish = s.next;
-  }
-
-let step_failed fmt =
-  Printf.ksprintf
-    (fun s -> Error (Pokemon_engine.Failure.cause "step_unsupported" s))
-    fmt
-
-(* The hold for one tile at a walk, a turn tap first if the player faces
-   another way; nothing is watched, so a scene's text is left to the plan. *)
-let hold_step spec ~turn_first =
-  let open Grid_walker.Leg_spec in
-  let turn = if turn_first then Route_legs.turn_tap spec.direction else [] in
-  ignore
-    (Effects.submit
-       (turn
-       @ Route_legs.mover ~running:false spec.direction
-           (spec.tile_ms * spec.tiles)))
-
-let step t at direction =
-  let name = Direction.name direction in
-  match Frlg_steps.press t.world at.place direction with
-  | None -> step_failed "no step %s from here" name
-  | Some s when s.warped || s.wild ->
-      step_failed "the step %s takes a warp or may meet a wild battle" name
-  | Some s -> (
-      let leg = step_leg at direction s in
-      match Route_legs.move_of t.world Walking ~facing:at.facing leg with
-      | Ok (Hold { spec; turn_first; _ }) ->
-          t.log ("Step: " ^ name ^ ", nothing watched.");
-          hold_step spec ~turn_first;
-          Ok { place = s.next; facing = Some s.facing }
-      | Ok (Turn _) -> step_failed "the step %s is a turn" name
-      | Error e -> step_failed "%s" e)

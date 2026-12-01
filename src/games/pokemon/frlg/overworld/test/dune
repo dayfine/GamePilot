@@ -62,6 +62,21 @@
   frlg_overworld_fixtures))
 
 (test
+ (name test_surf_route)
+ (modules test_surf_route)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.grid_geometry
+  gamepilot.grid_maps
+  gamepilot.grid_planning
+  gamepilot.pokemon_engine
+  gamepilot.frlg_overworld
+  frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_test_matcher)))
+
+(test
  (name test_battle_flash)
  (modules test_battle_flash)
  (deps

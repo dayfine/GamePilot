@@ -73,12 +73,12 @@ let walk_to ?watch_trainers t (target : Pokemon_engine.Pose.grid) =
   | None -> Error no_position
   | Some at -> walk_from ?watch_trainers t at target
 
-(* The plan's [step] (Route_walk.step). *)
+(* The plan's [step] (Route_step.step). *)
 let step_from t (at : Pokemon_engine.Pose.observed) direction =
   match Route_target.place_of t.world at with
   | Error e -> Error (Failure.cause ~repeats:true "no_route" e)
   | Ok place ->
-      Route_walk.step (walker t) { place; facing = at.faces } direction
+      Route_step.step (walker t) { place; facing = at.faces } direction
 
 let step t event direction =
   Result.bind (Option.to_result ~none:no_position t.at) (fun at ->

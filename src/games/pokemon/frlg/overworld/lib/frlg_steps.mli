@@ -1,7 +1,10 @@
-(** FireRed's step model on foot: what pressing a direction once does, over the
-    maps joined by their warps and edges ({!Grid_maps.Connected_maps}). Ported
-    from the fork's Overworld/PokemonFRLG_OverworldRoute ([press()],
-    [stops_at()]) and PokemonFRLG_OverworldTileRules, for the leg planner.
+(** FireRed's step model, on foot and surfing: what pressing a direction once
+    does, over the maps joined by their warps and edges
+    ({!Grid_maps.Connected_maps}). Ported from the fork's
+    Overworld/PokemonFRLG_OverworldRoute ([press()], [stops_at()]) and
+    PokemonFRLG_OverworldTileRules, for the leg planner. Where we differ: the
+    fork's [press()] has no water; surfing is GamePilot's own, from pokefirered
+    ({!Surf_tiles}).
 
     - An exit mat (a warp walked off its way) or a door ahead going north takes
       the warp without a step; a step onto a ladder or a cave mouth takes it
@@ -9,10 +12,14 @@
     - Arriving on a door or a cave mouth, the game walks the player a tile
       south, facing south; arriving on an exit mat, they face away from it.
     - A ledge walked into its way hops the player over it, two tiles.
-    - Walls, water, signs, closed gates, people and items stop the player.
+    - Walls, signs, closed gates, people and items stop the player; so does
+      water, on foot.
+    - A player on water is surfing ({!Surf_tiles}): they go on over water, or
+      step off onto land of elevation 3, which ends the leg. A plan's Surf
+      action puts them on the water; a walk never starts surfing.
 
-    Not modelled yet, so never planned through: Surf, spin and ice floors,
-    holes, elevation, and gates the story opens. *)
+    Not modelled yet, so never planned through: spin and ice floors, holes,
+    elevation on foot, and gates the story opens. *)
 
 open Grid_maps
 open Grid_geometry
@@ -90,6 +97,9 @@ val press :
   Connected_maps.place Grid_planning.Leg.step option
 (** What pressing the direction once does from the place, or [None] if the
     player can't go that way. *)
+
+val on_water : world -> Connected_maps.place -> bool
+(** Whether the place is a water tile: a player standing there is surfing. *)
 
 val held_at : world -> Connected_maps.place -> Direction.t -> bool
 (** Whether holding the direction keeps the player on the place: a wall, but not
