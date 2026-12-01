@@ -13,10 +13,14 @@
     nothing left, B through "Continue BOX operations?" (B is NO), the storage
     menu and the PC list to the overworld, seen twice.
 
-    Three boxes are searched: the one the PC opens on, then the one before it
-    (LEFT once on the box title), then the one after it (RIGHT twice from
-    there), each walked from its first slot. Searching the neighbours is new.
-    Box names are not read: a failure names the boxes by where they sit.
+    All 14 boxes are searched (pokefirered [TOTAL_BOXES_COUNT]), the nearest
+    first: the one the PC opens on, then the one before it (LEFT once on the box
+    title), then the one after it (RIGHT twice from there), then RIGHT once for
+    each of the other 11, each walked from its first slot. A Pokémon deposited
+    when its box was full lands in the next box with room, and Dex Collection's
+    23 left both shiny Clefairy two boxes on, where three boxes missed them
+    (console B, 2026-11-30). Searching beyond the PC's box is new. Box names are
+    not read: a failure names the boxes by where they sit.
 
     Which Pokémon: the first the hand finds holding nothing, of any species
     ({!start}) or of the one asked for ({!start_for_species}); for several
@@ -30,7 +34,7 @@
     species (an egg) is passed, and so is one whose item line did not read. A
     Pokémon's menu gets three looks to read its cursor and first row (its first
     frame did not read on mGBA). Fails when no box Pokémon holding nothing (of a
-    species still to be taken) is found in the three boxes, after any already
+    species still to be taken) is found in the 14 boxes, after any already
     withdrawn, when a message comes after WITHDRAW ("Your party's full!"), or as
     {!Pc_deposit_steps} on a screen that does not settle. *)
 
@@ -107,4 +111,5 @@ val box_slots : int
 
 val max_looks : int -> int
 (** The looks {!next} may take for this many Pokémon, the slots walked included:
-    240 (three boxes walked), and 40 more for each after the first. *)
+    the opening's 240 and all 14 boxes walked, and 40 more for each after the
+    first. *)
