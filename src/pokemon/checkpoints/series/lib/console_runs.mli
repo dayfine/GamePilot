@@ -1,5 +1,5 @@
-(** What the checkpoint runner does around a run on a console, where there are
-    no save states (the Switch): the game's own save is the start. Before a run
+(** What the checkpoint runner does around a run: on a console, where there are
+    no save states (the Switch), the game's own save is the start. Before a run
     it returns to the last save unless the console is already at the start
     (continuing directly from a passing checkpoint or round in the same series,
     {!Engine_series.Series_chain.already_at_start}), then checks the start;
