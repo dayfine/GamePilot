@@ -1,7 +1,7 @@
 (* Strength boulders and holes on Seafoam Islands 1F (pret pokefirered): the
    boulders at (22, 12) and (32, 9) block the walk until pushed, a pushed one
    stands where it went, one pushed onto a hole is gone, and a step onto a
-   hole drops the player to B1F, facing as they were. The walks are those of
+   hole drops the player to B1F, facing south. The walks are those of
    dex_collection's 27-seafoam-1f-boulders. One fact a case. *)
 
 open OUnit2
@@ -67,13 +67,21 @@ let presses =
       North is_none;
     press_case "in the hole, it is gone" first_in (at fresh 21 10) North
       (steps_to "SeafoamIslands_1F" (21, 9) North);
-    press_case "a step onto the hole drops the player to B1F, facing north"
+    press_case "a step onto the hole drops the player to B1F, facing south"
       first_in (at fresh 21 9) North
-      (steps_to "SeafoamIslands_B1F" (21, 8) North);
+      (steps_to "SeafoamIslands_B1F" (21, 8) South);
     press_case "B1F: a hole's landing is no warp back up" fresh
       (place fresh "SeafoamIslands_B1F" 29 9)
       North
       (steps_to "SeafoamIslands_B1F" (29, 8) North);
+    press_case "B2F: the landing from B1F (28, 8) is no warp" fresh
+      (place fresh "SeafoamIslands_B2F" 29 9)
+      North
+      (steps_to "SeafoamIslands_B2F" (29, 8) North);
+    press_case "B3F: a landing from B2F is no warp" fresh
+      (place fresh "SeafoamIslands_B3F" 23 10)
+      North
+      (steps_to "SeafoamIslands_B3F" (23, 9) North);
     press_case "after a map change the fallen boulders stay gone"
       (Steps.boulders_back both_in)
       (at fresh 30 10) North
@@ -84,6 +92,20 @@ let presses =
       (steps_to "SeafoamIslands_1F" (21, 12) North);
   ]
 
+(* Holding into a Strength boulder does not keep the player still: with
+   Strength on, it moves. *)
+let held_case name w from d expected =
+  name >:: fun _ ->
+  assert_that (Steps.held_at w from d)
+    (equal_to ~printer:string_of_bool expected)
+
+let holds =
+  [
+    held_case "a hold into the first boulder is no hold to a wall" fresh
+      (at fresh 22 13) North false;
+    held_case "a hold into the cave's wall is" fresh (at fresh 6 15) North true;
+  ]
+
 let kind_text : Leg.kind -> string = function
   | Walk { tiles; to_wall } ->
       Printf.sprintf "walk %d%s" tiles (if to_wall then " (to wall)" else "")
@@ -91,8 +113,9 @@ let kind_text : Leg.kind -> string = function
   | Special_step _ -> "special step"
 
 (* A leg held [tiles] [d] (to the wall, through a warp) to [map]'s [(x, y)],
-   the player then facing [d]. *)
-let walks ?(to_wall = false) ?(warps = false) d tiles map xy =
+   the player then facing [d] (or [facing_after]). *)
+let walks ?(to_wall = false) ?(warps = false) ?facing_after d tiles map xy =
+  let facing_after = Option.value facing_after ~default:d in
   all_of
     [
       field
@@ -102,7 +125,7 @@ let walks ?(to_wall = false) ?(warps = false) d tiles map xy =
       field
         (fun (l : _ Leg.t) -> l.warps)
         (equal_to ~printer:string_of_bool warps);
-      field (fun (l : _ Leg.t) -> l.facing_after) (direction d);
+      field (fun (l : _ Leg.t) -> l.facing_after) (direction facing_after);
       field (fun (l : _ Leg.t) -> l.finish) (is_at map xy);
     ]
 
@@ -169,7 +192,10 @@ let plans =
       ];
     plan_case "down the hole to B1F" both_in ~from:(at fresh 30 9)
       (goal "SeafoamIslands_B1F" (29, 8))
-      [ walks ~warps:true North 1 "SeafoamIslands_B1F" (29, 8) ];
+      [
+        walks ~warps:true ~facing_after:South North 1 "SeafoamIslands_B1F"
+          (29, 8);
+      ];
   ]
 
-let () = run_test_tt_main ("seafoam_boulders" >::: presses @ plans)
+let () = run_test_tt_main ("seafoam_boulders" >::: presses @ holds @ plans)

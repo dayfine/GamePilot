@@ -16,7 +16,8 @@
       player (a pushed boulder where it was pushed to, {!Moved_boulders}); so
       does water, on foot.
     - A step onto a hole drops the player through its one-way warp: they land on
-      the floor below on the warp's tile, facing as they were.
+      the floor below on the warp's tile, facing south (pokefirered's
+      [GetAdjustedInitialDirection], src/overworld.c).
     - A player on water is surfing ({!Surf_tiles}): they go on over water, or
       step off onto land of elevation 3, which ends the leg. A plan's Surf
       action puts them on the water; a walk never starts surfing.
@@ -70,6 +71,8 @@ type world = {
           since the trainer may stand elsewhere. *)
   boulders : Moved_boulders.t;
       (** The Strength boulders pushed ({!with_boulder_pushed}). *)
+  landings : Warp_steps.landings;
+      (** Where the holes land: no warp there ({!Warp_steps}). *)
 }
 
 val world :
@@ -119,7 +122,8 @@ val on_water : world -> Connected_maps.place -> bool
 val held_at : world -> Connected_maps.place -> Direction.t -> bool
 (** Whether holding the direction keeps the player on the place: a wall, but not
     a sign read going north or south, a ledge, someone who may walk off or a
-    trainer, an edge onto another map, or a warp to a map not loaded. *)
+    trainer, a Strength boulder (held into with Strength on, it moves), an edge
+    onto another map, or a warp to a map not loaded. *)
 
 val sign_ahead : world -> Connected_maps.place -> Direction.t -> bool
 (** Whether pressing the direction from the place reads a sign: one on the next

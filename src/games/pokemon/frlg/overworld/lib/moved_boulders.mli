@@ -36,6 +36,9 @@ val pushed : t -> map:string -> player:Tile_pos.t -> Direction.t -> int -> t
 val fell : Grid_maps.Map_data.t -> move -> bool
 (** Whether the move ended on a hole of its map: the boulder fell through. *)
 
+val is_boulder : Grid_maps.Map_features.map_object -> bool
+(** Whether the object is a Strength boulder (["pushable_boulder"]). *)
+
 val object_tile :
   t ->
   Grid_maps.Map_data.t ->
