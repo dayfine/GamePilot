@@ -1,7 +1,7 @@
 (* 01.01-options' readers (Main_menu, Options_menu, Yes_no, Dialog_box) on
    console A's frames of the checkpoint's screens (English, 2026-11-30,
-   images/settings): the bedroom, the main menu on Options and on Save (and on Bag, three
-   rows, over a dark blue background), the
+   images/settings): the bedroom, the main menu on Options and on Save (and on
+   Options over a dark blue background), the
    save's Yes/No, saving and saved messages, the Options list with Text Speed
    (Normal, Fast), Skip Cutscenes (Off, On) and Show Nicknames (Don't show)
    highlighted, and the settings' prompts: printing, finished, on Yes, the
