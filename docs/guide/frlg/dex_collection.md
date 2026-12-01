@@ -70,6 +70,10 @@ Runs on: mGBA, the Switch (in its GBA app).
 - `28-seafoam-b1f-boulders` catches nothing: from where `27` drops, it pushes B1F's east boulder
   into its hole, climbs to 1F and drops back down its west hole beside B1F's west boulder, pushes
   that one in too, drops to B2F and saves there. 27's Super Repel lasts it.
+- `29-seafoam-b2f-boulders` catches nothing: from where `28` drops, it pushes B2F's west boulder
+  into its hole, climbs by B1F's west ledge and 1F to 1F's east hole, drops through it and B1F's
+  east hole beside B2F's east boulder, pushes that one in too (B3F's current stops), drops onto
+  B3F's water and saves there.
 
 <!-- generated:needs -->
 - 1 free party slot (joining: voltorb in 02-shiny-voltorb, drowzee in 03-shiny-drowzee, ekans in 04-shiny-ekans, growlithe in 05-shiny-growlithe, oddish in 06-shiny-oddish, psyduck in 07-shiny-psyduck, shellder in 09-shiny-shellder, scyther in 10-shiny-scyther, paras in 11-shiny-paras, meowth in 13-shiny-meowth, voltorb in 14-switch-voltorb, drowzee in 15-switch-drowzee, magnemite in 16-switch-magnemite, pikachu in 17-switch-pikachu, magneton in 18-switch-magneton, tentacool in 19-switch-tentacool, dratini in 22-switch-dratini, clefairy in 23-switch-clefairy, jigglypuff in 24-switch-jigglypuff, horsea in 25-switch-horsea)
@@ -123,11 +127,11 @@ stops at once (`fly_slot_no_fly`) if not; a run without the option stops at its 
 <!-- generated:commands -->
 ```sh
 # mGBA: each checkpoint three times from its start state, two must pass
-sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 28-seafoam-b1f-boulders --mode verification
+sh run/run_checkpoints_on_mgba.sh frlg.dex_collection --from 01-ultra-balls --to 29-seafoam-b2f-boulders --mode verification
 
 # the Switch: check the save first, then run (each checkpoint once, saved when it passes)
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 28-seafoam-b1f-boulders --preflight-only
-sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 28-seafoam-b1f-boulders
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 29-seafoam-b2f-boulders --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --to 29-seafoam-b2f-boulders
 ```
 <!-- /generated -->
 
@@ -164,8 +168,9 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 26-seafoam-west-entrance | From anywhere outdoors: on Seafoam Islands 1F inside its west entrance, surfed there from Fuchsia over Routes 19 and 20, saved |
 | 27-seafoam-1f-boulders | From inside Seafoam Islands' west entrance: both 1F Strength boulders pushed into their holes, dropped to B1F, saved |
 | 28-seafoam-b1f-boulders | From Seafoam Islands B1F where 27 dropped: both B1F Strength boulders pushed into their holes, dropped to B2F, saved |
+| 29-seafoam-b2f-boulders | From Seafoam Islands B2F where 28 dropped: both B2F Strength boulders pushed into their holes, dropped to B3F with its current stopped, saved |
 
-<!-- plans: 427e2c8cc33e -->
+<!-- plans: 25068a886e8b -->
 <!-- /generated -->
 
 
@@ -202,6 +207,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 26-seafoam-west-entrance | blastoise in the party (party_swap); parasect in the party (party_swap); a member knows fly (fly); a member knows surf (surf); the thunder badge (fly); the soul badge (surf); super-repel at least x1 (use_item); at the start, anywhere outdoors where Fly works |
 | 27-seafoam-1f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); super-repel at least x1 (use_item); at the start, SeafoamIslands_1F |
 | 28-seafoam-b1f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, SeafoamIslands_B1F |
+| 29-seafoam-b2f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, SeafoamIslands_B2F |
 <!-- /generated -->
 
 ## How many of each

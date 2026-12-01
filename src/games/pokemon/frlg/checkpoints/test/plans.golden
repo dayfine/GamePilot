@@ -517,6 +517,22 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/29-seafoam-b2f-boulders.plan.json
+frlg 29-seafoam-b2f-boulders from SeafoamIslands_B2F (22, 7) south: 7 route, 3 game_action
+to_west_boulder: [run] route to SeafoamIslands_B2F (21, 8) east
+push_west_in: [push_boulder] game_action {"direction":"east","tiles":2,"activate":true}
+up_to_b1f_ledge: [run] route to SeafoamIslands_B1F (3, 4)
+down_b1f_west_side: [run] route to SeafoamIslands_B1F (3, 12)
+to_b1f_stairs: [run] route to SeafoamIslands_B1F (8, 12)
+up_to_1f: [run] route to SeafoamIslands_1F (30, 9) north
+to_east_boulder: [run] route to SeafoamIslands_B2F (31, 8) west
+push_east_in: [push_boulder] game_action {"direction":"west","tiles":3,"activate":true}
+drop_to_b3f: [run] route to SeafoamIslands_B3F (24, 9) south
+save_b3f: [save_game] game_action {} => SeafoamIslands_B3F (24, 9) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolution-stones.plan.json
 frlg 01-evolution-stones from anywhere outdoors: 6 game_action, 4 route
 fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity

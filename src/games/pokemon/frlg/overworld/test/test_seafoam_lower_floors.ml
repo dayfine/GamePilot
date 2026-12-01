@@ -83,17 +83,30 @@ let () =
         "west 1 (to wall) -> SeafoamIslands_B2F (21, 7) west; south 1 -> \
          SeafoamIslands_B2F (21, 8) south; face east -> SeafoamIslands_B2F \
          (21, 8) east";
-      case "29: up to 1F, by the east hole"
+      case "29: up to B1F's west ledge"
         (plan b2f_west_in ~from:(b2f 23 8)
-           (target ~facing:North "SeafoamIslands_1F" [ (30, 9) ]))
+           (target "SeafoamIslands_B1F" [ (3, 4) ]))
         "north 4 -> SeafoamIslands_B2F (23, 4) north; west 16 (warp) -> \
-         SeafoamIslands_B1F (7, 3) west; south 3 -> SeafoamIslands_B1F (7, 6) \
-         south; east 3 (warp) -> SeafoamIslands_1F (10, 6) east; east 8 (to \
-         wall) -> SeafoamIslands_1F (18, 6) east; north 1 -> SeafoamIslands_1F \
-         (18, 5) north; east 8 (to wall) -> SeafoamIslands_1F (26, 5) east; \
-         south 4 -> SeafoamIslands_1F (26, 9) south; east 4 -> \
-         SeafoamIslands_1F (30, 9) east; face north -> SeafoamIslands_1F (30, \
-         9) north";
+         SeafoamIslands_B1F (7, 3) west; west 4 (to wall) -> \
+         SeafoamIslands_B1F (3, 3) west; south 1 -> SeafoamIslands_B1F (3, 4) \
+         south";
+      case "29: down B1F's west side"
+        (plan b2f_west_in ~from:(b1f 3 4)
+           (target "SeafoamIslands_B1F" [ (3, 12) ]))
+        "south 8 -> SeafoamIslands_B1F (3, 12) south";
+      case "29: to below B1F's west rock stairs"
+        (plan b2f_west_in ~from:(b1f 3 12)
+           (target "SeafoamIslands_B1F" [ (8, 12) ]))
+        "east 5 -> SeafoamIslands_B1F (8, 12) east";
+      case "29: up to 1F, by the east hole"
+        (plan b2f_west_in ~from:(b1f 8 12)
+           (target ~facing:North "SeafoamIslands_1F" [ (30, 9) ]))
+        "north 6 -> SeafoamIslands_B1F (8, 6) north; east 2 (warp) -> \
+         SeafoamIslands_1F (10, 6) east; east 8 (to wall) -> SeafoamIslands_1F \
+         (18, 6) east; north 1 -> SeafoamIslands_1F (18, 5) north; east 8 (to \
+         wall) -> SeafoamIslands_1F (26, 5) east; south 4 -> SeafoamIslands_1F \
+         (26, 9) south; east 4 -> SeafoamIslands_1F (30, 9) east; face north \
+         -> SeafoamIslands_1F (30, 9) north";
       case "29: to the east of B2F's east boulder"
         (plan b2f_west_in
            ~from:(place fresh "SeafoamIslands_1F" 30 9)
