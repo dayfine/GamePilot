@@ -18,8 +18,8 @@
     Where it differs: the fork keeps both routes in code
     (PokemonLZA_AutoStoryCatches.cpp, PokemonLZA_AutoStoryZone1.h); here each
     plan holds the route of its own catch, and a catch the party calls for with
-    no route in the plan fails [bad_args] (03.10 holds only [fourth_species],
-    03.11 only [fifth_species]). *)
+    no route in the plan fails [chain_off_start], so a reload tries again (03.10
+    holds only [fourth_species], 03.11 only [fifth_species]). *)
 
 type routes = {
   fourth_species : Plza_walk.Map_leg.waypoint list option;

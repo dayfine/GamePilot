@@ -56,8 +56,11 @@ let spot_name route =
     (fun _ (w : Plza_walk.Map_leg.waypoint) -> w.name)
     "the route's end" route
 
+(* The plan holds only its own catch's route: a party count that calls for
+   another catch is a misread or a run off its start, which a reload puts
+   right. *)
 let no_route key =
-  Failure.cause ~repeats:true "bad_args"
+  Failure.cause "chain_off_start"
     ("catch_in_zone: the party calls for the " ^ key
    ^ " catch, and the plan's args give no " ^ key ^ " route")
 

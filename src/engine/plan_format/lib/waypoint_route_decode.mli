@@ -27,6 +27,3 @@ val route : where:string -> Json_field.obj -> (t, string) result
 (** Reads [route] (a list of one or more waypoints) and [by] from the object;
     its other fields are the caller's. A waypoint with a field other than
     [name], [to] and [radius] is an error. *)
-
-val move_method_of_name : string -> Stick_walk.Move_method.t option
-(** ["walk"], ["run"], ["ride"], ["ride_dash"], ["glide"], ["fly"]. *)
