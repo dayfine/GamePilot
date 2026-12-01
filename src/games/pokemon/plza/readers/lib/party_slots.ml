@@ -23,12 +23,12 @@ let card_id i = Printf.sprintf "party_slots.card.%d" i
 let card_probes ~picture =
   List.concat
     (List.init slots (fun i ->
-         Box_color.probe ~picture ~id:(card_id i)
+         Switch.Box_color.probe ~picture ~id:(card_id i)
            (box ~top:card_y ~height:card_height i)))
 
 let channels = 3.
 
-let brightness (s : Box_color.stats) =
+let brightness (s : Switch.Box_color.stats) =
   (s.mean.r +. s.mean.g +. s.mean.b) /. channels
 
 let all_some xs =
@@ -38,7 +38,7 @@ let all_some xs =
 let cards m =
   all_some
     (List.init slots (fun i ->
-         Option.map brightness (Box_color.read m (card_id i))))
+         Option.map brightness (Switch.Box_color.read m (card_id i))))
 
 let green =
   [

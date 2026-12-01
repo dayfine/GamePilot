@@ -113,7 +113,10 @@ let run ?(after_stand = []) backend timeline =
   let plan = ok (Sv_engine.Plan_decode.load plan_path) in
   scripted backend timeline after_stand (fun () ->
       Sv_autostory.Story_checkpoint.run ~log:ignore ~backend
-        ~l_stick_png:"test glyph bytes" plan.checkpoint)
+        ~l_stick_png:"test glyph bytes" ~options:Run_options.none
+        ~new_game:(fun _ ->
+          Error (Engine_run.Failure.cause "new_game" "unused"))
+        plan.checkpoint)
 
 let move x y hold_ms cooldown_ms =
   Wire.press ~left_stick:(ok (Wire.stick x y)) ~hold_ms ~cooldown_ms []

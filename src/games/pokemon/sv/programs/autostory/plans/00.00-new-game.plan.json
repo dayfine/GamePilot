@@ -1,0 +1,27 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "no fork code: the fork's SV AutoStory starts after the choices (PokemonSV_AutoStory_Segment_00.cpp); shaped as PLZA's 00.00-new-game",
+    "notes": "Starts on the Switch HOME with no Violet save (a first launch opens on the language list), Violet among the first 8 tiles of HOME. Ends as the opening movie starts after Ready!, 00.01-opening-movie's start."
+  },
+  "checkpoint": {
+    "id": "00.00-new-game",
+    "title": "A new game from HOME to the opening movie",
+    "events": [
+      {
+        "id": "new_game",
+        "kind": "game_action",
+        "action": "new_game",
+        "why": "launch Violet from HOME, pick the language on its list, tilt to the look, type the name on the Switch keyboard, + until the ready screen reads, then Ready!",
+        "args": {
+          "language": "en",
+          "look": 1,
+          "name": "Kosmos"
+        }
+      }
+    ]
+  }
+}

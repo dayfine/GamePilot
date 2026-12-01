@@ -1,0 +1,37 @@
+type range = { lo : float; hi : float }
+
+let between r v = v >= r.lo && v <= r.hi
+let yellow_red_min = 200.
+let yellow_green = { lo = 150.; hi = 230. }
+let yellow_blue_max = 80.
+
+let yellow (s : Switch.Solid_color.stats) =
+  s.mean.r >= yellow_red_min
+  && between yellow_green s.mean.g
+  && s.mean.b <= yellow_blue_max
+
+let dark_max = 110.
+let dark_blue_over_red = 20.
+
+let dark_blue (s : Switch.Solid_color.stats) =
+  s.mean.r < dark_max && s.mean.g < dark_max && s.mean.b < dark_max
+  && s.mean.b >= s.mean.r +. dark_blue_over_red
+
+let grey_min = 200.
+let grey_max_spread = 30.
+
+let light_grey (s : Switch.Solid_color.stats) =
+  s.mean.r >= grey_min && s.mean.g >= grey_min && s.mean.b >= grey_min
+  && Switch.Solid_color.sum s.stddev <= grey_max_spread
+
+type row = Lit | Dark | Other
+
+let row s = if yellow s then Lit else if dark_blue s then Dark else Other
+
+let only_lit rows =
+  let lit = List.filter (fun r -> r = Lit) rows in
+  if List.mem Other rows || List.length lit <> 1 then None
+  else
+    List.find_map
+      (fun (i, r) -> if r = Lit then Some i else None)
+      (List.mapi (fun i r -> (i, r)) rows)
