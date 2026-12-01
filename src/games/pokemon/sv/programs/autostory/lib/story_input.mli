@@ -34,8 +34,8 @@ val stick : submit -> float * float -> int -> unit
 
 val right_stick :
   submit -> float * float -> hold_ms:int -> release_ms:int -> unit
-(** pbf_move_right_joystick: the right stick at [x, y] for [hold_ms], then
-    centred for [release_ms]. An out-of-range tilt sends nothing. *)
+(** The right stick at [x, y] for [hold_ms], then centred for [release_ms]. An
+    out-of-range tilt sends nothing. *)
 
 val stick_with :
   submit -> float * float -> hold_ms:int -> release_ms:int -> unit

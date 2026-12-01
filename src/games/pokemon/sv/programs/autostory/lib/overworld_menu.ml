@@ -19,13 +19,15 @@ let wait_for steps ~timeout_ms check =
 
 let b_presses = 10
 
+let no_overworld_text =
+  Printf.sprintf "no overworld after %d presses of B." b_presses
+
 let back_to_overworld steps ~gap_ms =
   let rec go pressed =
     match wait_for steps ~timeout_ms:gap_ms (fun s -> s.overworld) with
     | Some _ -> Ok ()
     | None when pressed >= b_presses ->
-        Error
-          (steps.failed "overworld_failed" "no overworld after 10 presses of B.")
+        Error (steps.failed "overworld_failed" no_overworld_text)
     | None ->
         press steps Wire.B;
         go (pressed + 1)
