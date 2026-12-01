@@ -3,7 +3,7 @@ module Input = Story_input
 
 type screen = {
   main_menu : int option;
-  party_lit : bool;
+  menu_lit : bool;
   yes_no : Sv_readers.Yes_no.t;
   dialog : Sv_readers.Dialog_box.t;
   overworld : bool;
@@ -15,7 +15,7 @@ type screen = {
 let nothing =
   {
     main_menu = None;
-    party_lit = false;
+    menu_lit = false;
     yes_no = Not_shown;
     dialog = No_dialog;
     overworld = false;
@@ -263,7 +263,7 @@ let open_menu steps =
   press steps Wire.X;
   match
     wait_for steps ~timeout_ms:menu_wait_ms (fun s ->
-        s.main_menu <> None || s.party_lit)
+        s.main_menu <> None || s.menu_lit)
   with
   | Some _ -> Ok ()
   | None -> Error (failed "menu_failed" "the main menu did not open after X.")

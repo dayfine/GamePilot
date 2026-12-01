@@ -20,7 +20,7 @@
 
 type screen = {
   main_menu : int option;  (** {!Sv_readers.Main_menu.cursor}. *)
-  party_lit : bool;  (** {!Sv_readers.Party_card.lead_lit}. *)
+  menu_lit : bool;  (** {!Sv_readers.Menu_highlight.shown}. *)
   yes_no : Sv_readers.Yes_no.t;  (** {!Sv_readers.Yes_no.read}. *)
   dialog : Sv_readers.Dialog_box.t;  (** {!Sv_readers.Dialog_box.read}. *)
   overworld : bool;  (** {!Sv_readers.Overworld.shown}. *)
