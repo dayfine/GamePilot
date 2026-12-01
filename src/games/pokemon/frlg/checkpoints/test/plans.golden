@@ -498,8 +498,21 @@ to_second_boulder: [run] route to SeafoamIslands_1F (33, 9) west
 push_second_west: [push_boulder] game_action {"direction":"west","tiles":2}
 below_second: [run] route to SeafoamIslands_1F (30, 10) north
 push_second_in: [push_boulder] game_action {"direction":"north","tiles":1}
-drop_to_b1f: [run] route to SeafoamIslands_B1F (29, 8) north
-save_b1f: [save_game] game_action {} => SeafoamIslands_B1F (29, 8) north
+drop_to_b1f: [run] route to SeafoamIslands_B1F (29, 8) south
+save_b1f: [save_game] game_action {} => SeafoamIslands_B1F (29, 8) south
+retries 0
+postconditions:
+none
+no repeat
+== dex_collection/plans/28-seafoam-b1f-boulders.plan.json
+frlg 28-seafoam-b1f-boulders from SeafoamIslands_B1F (29, 8) south: 4 route, 3 game_action
+to_east_boulder: [run] route to SeafoamIslands_B1F (31, 8) west
+push_east_in: [push_boulder] game_action {"direction":"west","tiles":2,"activate":true}
+up_to_1f: [run] route to SeafoamIslands_1F (21, 9) north
+to_west_boulder: [run] route to SeafoamIslands_B1F (21, 8) east
+push_west_in: [push_boulder] game_action {"direction":"east","tiles":1,"activate":true}
+drop_to_b2f: [run] route to SeafoamIslands_B2F (22, 7) south
+save_b2f: [save_game] game_action {} => SeafoamIslands_B2F (22, 7) south
 retries 0
 postconditions:
 none

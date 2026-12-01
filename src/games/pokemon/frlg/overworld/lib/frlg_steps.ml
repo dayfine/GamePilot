@@ -1,6 +1,7 @@
 open Grid_maps
 open Grid_geometry
 open Grid_planning
+module W = Warp_steps
 
 type costs = { grass : int; warp : int; wander : int; trainer_line : int }
 
@@ -15,6 +16,7 @@ type world = {
   cut : Gate_state.t;
   walked_up : Connected_maps.place list;
   boulders : Moved_boulders.t;
+  landings : Warp_steps.landings;
 }
 
 let world ?(hidden = fun _ -> false) ?(edge_stalls = true)
@@ -28,6 +30,7 @@ let world ?(hidden = fun _ -> false) ?(edge_stalls = true)
     cut = Gate_state.new_game;
     walked_up = [];
     boulders = Moved_boulders.none;
+    landings = Warp_steps.landings maps;
   }
 
 let with_walked_up w places = { w with walked_up = places @ w.walked_up }
@@ -133,21 +136,15 @@ let enterable kind d =
 let leaves kind d =
   match (kind : Tile_kind.t) with Closed_side side -> side <> d | _ -> true
 
-let exit_mat w = Warp_steps.exit_mat w.maps
-let door_ahead w = Warp_steps.door_ahead w.maps
-let warp_at w = Warp_steps.warp_at w.maps
-let warps_on_step = Warp_steps.warps_on_step
-let walks_out w = Warp_steps.walks_out w.maps
-
-(* Where an arrival leaves the player and which way they face, pressing [d]:
-   a drop lands them on its tile, facing as they were (pokefirered's
-   FallWarpEffect), as its landing is no warp ({!Warp_steps}). *)
-let arrive w (arrival : Connected_maps.place) d =
+(* Where an arrival leaves the player and their facing, pressing [d]: a drop
+   lands them on its tile facing south (GetAdjustedInitialDirection). *)
+let arrive w ~fell (arrival : Connected_maps.place) d =
   let map = Connected_maps.map w.maps arrival.map in
-  if walks_out w map arrival.tile then
+  if fell then (arrival, Direction.South)
+  else if W.walks_out w.landings map arrival.tile then
     ({ arrival with tile = Tile_pos.next arrival.tile South }, Direction.South)
   else
-    match warp_at w map arrival.tile with
+    match W.warp_at w.landings map arrival.tile with
     | Some { enter = Walk way; _ } -> (arrival, Direction.opposite way)
     | _ -> (arrival, d)
 
@@ -161,9 +158,9 @@ let warp_step w (next, facing) d =
     extra_cost = w.costs.warp;
   }
 
-let take_warp w warp d =
+let take_warp w (warp : Map_features.warp) d =
   Connected_maps.warp_arrival w.maps warp
-  |> Option.map (fun arrival -> warp_step w (arrive w arrival d) d)
+  |> Option.map (fun a -> warp_step w (arrive w ~fell:warp.one_way a d) d)
 
 let on_water w (place : Connected_maps.place) =
   Surf_tiles.on_water (map_of w place) place.tile
@@ -207,14 +204,16 @@ let step_onto w place d target =
   Option.bind
     (landing w ~surfing:(on_water w place) d target)
     (fun (p : Connected_maps.place) ->
-      match warp_at w (map_of w p) p.tile with
-      | Some warp when warps_on_step warp -> take_warp w warp d
+      match W.warp_at w.landings (map_of w p) p.tile with
+      | Some warp when W.warps_on_step warp -> take_warp w warp d
       | _ -> Some (costed w place p d))
 
 let press w (place : Connected_maps.place) d =
   let map = map_of w place in
   let ahead = Tile_pos.next place.tile d in
-  match (exit_mat w map place.tile d, door_ahead w map ahead d) with
+  match
+    (W.exit_mat w.landings map place.tile d, W.door_ahead w.landings map ahead d)
+  with
   | Some warp, _ | None, Some warp -> take_warp w warp d
   | None, None ->
       let here =
@@ -232,11 +231,14 @@ let warp_off_maps w (place : Connected_maps.place) d =
   let map = map_of w place in
   let ahead = Tile_pos.next place.tile d in
   let warp =
-    match (exit_mat w map place.tile d, door_ahead w map ahead d) with
+    match
+      ( W.exit_mat w.landings map place.tile d,
+        W.door_ahead w.landings map ahead d )
+    with
     | Some warp, _ | None, Some warp -> Some warp
     | None, None -> (
-        match warp_at w map ahead with
-        | Some warp when warps_on_step warp -> Some warp
+        match W.warp_at w.landings map ahead with
+        | Some warp when W.warps_on_step warp -> Some warp
         | _ -> None)
   in
   match warp with
@@ -276,7 +278,7 @@ let sign_ahead w (place : Connected_maps.place) d =
 let walked_out_onto w (place : Connected_maps.place) =
   let map = map_of w place in
   let doorway = Tile_pos.next place.tile North in
-  Grid.contains map.tiles doorway && walks_out w map doorway
+  Grid.contains map.tiles doorway && W.walks_out w.landings map doorway
 
 let on_rock_stair w (place : Connected_maps.place) =
   Rock_stairs.on w.rock_stairs ~map:(map_of w place).name place.tile

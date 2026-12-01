@@ -13,13 +13,18 @@
 open Grid_maps
 open Grid_geometry
 
-val warp_at :
-  Connected_maps.t -> Map_data.t -> Tile_pos.t -> Map_features.warp option
-(** The warp on the tile, if there is one, unless it leads up into a hole (a
-    one-way warp): a hole's landing. *)
+type landings
+(** Where the maps' holes (one-way warps) land. *)
+
+val landings : Connected_maps.t -> landings
+(** Every hole's landing on the maps. *)
+
+val warp_at : landings -> Map_data.t -> Tile_pos.t -> Map_features.warp option
+(** The warp on the tile, if there is one, unless the tile is a hole's landing.
+*)
 
 val exit_mat :
-  Connected_maps.t ->
+  landings ->
   Map_data.t ->
   Tile_pos.t ->
   Direction.t ->
@@ -27,7 +32,7 @@ val exit_mat :
 (** The exit mat the player stands on, walked off its way. *)
 
 val door_ahead :
-  Connected_maps.t ->
+  landings ->
   Map_data.t ->
   Tile_pos.t ->
   Direction.t ->
@@ -37,6 +42,6 @@ val door_ahead :
 val warps_on_step : Map_features.warp -> bool
 (** A ladder or cave mouth, taken by stepping onto it. *)
 
-val walks_out : Connected_maps.t -> Map_data.t -> Tile_pos.t -> bool
+val walks_out : landings -> Map_data.t -> Tile_pos.t -> bool
 (** Whether arriving on the tile, the game walks the player a tile south: a door
     or a cave mouth. *)

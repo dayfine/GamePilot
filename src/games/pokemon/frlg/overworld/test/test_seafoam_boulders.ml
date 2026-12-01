@@ -62,9 +62,9 @@ let () =
       case "in the hole, it is gone"
         (fun () -> pressed first_in (at fresh 21 10) North)
         "SeafoamIslands_1F (21, 9) facing north";
-      case "a step onto the hole drops the player to B1F, facing north"
+      case "a step onto the hole drops the player to B1F, facing south"
         (fun () -> pressed first_in (at fresh 21 9) North)
-        "SeafoamIslands_B1F (21, 8) facing north";
+        "SeafoamIslands_B1F (21, 8) facing south";
       case "B1F: a hole's landing is no warp back up"
         (fun () -> pressed fresh (place fresh "SeafoamIslands_B1F" 29 9) North)
         "SeafoamIslands_B1F (29, 8) facing north";
@@ -111,5 +111,5 @@ let () =
       case "down the hole to B1F"
         (plan both_in ~from:(at fresh 30 9)
            (target "SeafoamIslands_B1F" [ (29, 8) ]))
-        "north 1 (warp) -> SeafoamIslands_B1F (29, 8) north";
+        "north 1 (warp) -> SeafoamIslands_B1F (29, 8) south";
     ]
