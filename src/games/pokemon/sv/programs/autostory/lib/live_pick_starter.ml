@@ -12,17 +12,6 @@ let read_templates () =
   let* rotate = read Map_screen.rotate_template in
   Ok { north; exit; rotate }
 
-let fresh_frame_ms = 500
-
-let fresh () =
-  let t0 = Effects.now () in
-  match
-    Effects.await ~timeout_ms:fresh_frame_ms (fun (m : Effects.measurements) ->
-        m.t_ms > t0)
-  with
-  | Holds m -> Some m
-  | Timeout -> Effects.read ()
-
 let screen_of m : Pick_starter.screen =
   {
     main_menu = Main_menu.cursor m;
@@ -36,7 +25,8 @@ let screen_of m : Pick_starter.screen =
   }
 
 let read_screen () =
-  Option.fold ~none:Pick_starter.nothing ~some:screen_of (fresh ())
+  Option.fold ~none:Pick_starter.nothing ~some:screen_of
+    (Switch.Fresh_frame.read ())
 
 let probes ~picture t =
   Main_menu.probes ~picture @ Yes_no.probes ~picture
