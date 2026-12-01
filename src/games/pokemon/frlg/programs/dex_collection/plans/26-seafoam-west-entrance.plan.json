@@ -77,6 +77,6 @@
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "Catches nothing: the way to Seafoam Islands' west entrance for the Articuno and Horsea trips. Starts anywhere outdoors in Kanto with Surf on a party member, a Super Repel in the bag and the catch checkpoints' party: the Spore Parasect leading, the sweeper (default Blastoise) in it. The sea is walked like land: counted tiles at Surf's speed (a run's), trainers in sight fought and the walk planned again from where the battle left the player."
+    "notes": "Catches nothing: the way to Seafoam Islands' west entrance for the Articuno and Horsea trips. Starts anywhere outdoors in Kanto with Surf on a party member, a Super Repel in the bag and the catch checkpoints' party: the Spore Parasect leading, the sweeper (default Blastoise) in it. The sea is walked like land: counted tiles at Surf's speed (a run's), trainers in sight fought and the walk planned again from where the battle left the player. On the mGBA save, whose Fly user is Pidgey in slot 4, run it with --options fly_slot=4 (and --options target=version-exclusive to skip the box census)."
   }
 }

@@ -2,8 +2,9 @@
    water surfs on, steps off onto land of elevation 3, and never steps from
    land onto water. The crossing to Seafoam Islands' west entrance, from the
    water off Route 19's beach to the cave on Route 20; legs from water timed at
-   Surf's speed; and a walk across Route 20 where Swimmer Shirley (93, 10), who
-   looks every way 5 tiles, sees the player: her battle, then on. *)
+   Surf's speed; a run over ledges, each hop timed as one jump; and a walk
+   across Route 20 where Swimmer Shirley (93, 10), who looks every way 5
+   tiles, sees the player: her battle, then on. *)
 
 open Grid_geometry
 open Frlg_overworld_fixtures
@@ -39,6 +40,20 @@ let holds ~from goal () =
           | Error e -> "error: " ^ e)
         legs
       |> String.concat "; "
+
+(* The first leg's hold, at a run: its tiles' time and how long it is held. *)
+let first_hold ~from goal () =
+  match plan_from from goal with
+  | Error e -> "error: " ^ e
+  | Ok [] -> "no legs"
+  | Ok (leg :: _) -> (
+      match Frlg_overworld.Route_legs.move_of w Running ~facing:None leg with
+      | Ok (Hold { spec; _ }) ->
+          Printf.sprintf "%s: held %d ms"
+            (Grid_walker.Leg_spec.to_string spec)
+            (Grid_walker.Leg_timing.hold_ms spec spec.tiles)
+      | Ok (Turn _) -> "a turn"
+      | Error e -> "error: " ^ e)
 
 (* Walks the planned legs on a screen that [react]s to the presses; a fought
    trainer's battle takes the screen back to the overworld. The outcome, the
@@ -98,6 +113,11 @@ let () =
            (goal ~facing:Direction.South "Route19" (16, 8)))
         "south 12 -> Route19 (13, 8) south; east 3 (to wall) -> Route19 (16, \
          8) east; face south -> Route19 (16, 8) south";
+      case "the run south from Fuchsia over four ledges: each hop four tiles"
+        (first_hold
+           ~from:("FuchsiaCity", 25, 32, Direction.South)
+           (goal ~facing:Direction.South "Route19" (16, 8)))
+        "south 24: held 3125 ms";
       case "from the plateau's landing into the cave's west mouth"
         (plan
            ~from:("Route20", 77, 6, Direction.West)
