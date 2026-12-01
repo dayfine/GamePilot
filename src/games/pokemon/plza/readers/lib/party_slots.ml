@@ -10,7 +10,7 @@ let card_y = 0.9454
 let card_height = 0.0046
 
 let box ~top ~height i =
-  Native_box.of_fractions
+  Switch.Native_box.of_fractions
     {
       left = slot_x +. (slot_pitch *. float_of_int i);
       top;

@@ -1,16 +1,16 @@
 let panel_id = "tutorial_card.panel"
 
 let panel =
-  Native_box.of_fractions
+  Switch.Native_box.of_fractions
     { left = 0.32; top = 0.62; width = 0.36; height = 0.20 }
 
 let edges =
   [
     ( "tutorial_card.left_edge",
-      Native_box.of_fractions
+      Switch.Native_box.of_fractions
         { left = 0.03; top = 0.30; width = 0.15; height = 0.40 } );
     ( "tutorial_card.right_edge",
-      Native_box.of_fractions
+      Switch.Native_box.of_fractions
         { left = 0.82; top = 0.30; width = 0.15; height = 0.40 } );
   ]
 

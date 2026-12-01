@@ -6,22 +6,22 @@ let no_id = "mystery_gift.no"
 let menu_row_id = "mystery_gift.menu_row"
 let items = 6
 
-let header : Native_box.fractions =
+let header : Switch.Native_box.fractions =
   { left = 0.30; top = 0.26; width = 0.40; height = 0.05 }
 
-let text_box : Native_box.fractions =
+let text_box : Switch.Native_box.fractions =
   { left = 0.26; top = 0.80; width = 0.48; height = 0.12 }
 
 (* The card's header's top rows, above its title; the list's blue edge
    above its first item there. *)
-let card_top : Native_box.t = { x = 600; y = 282; w = 720; h = 8 }
+let card_top : Switch.Native_box.t = { x = 600; y = 282; w = 720; h = 8 }
 
 (* Right of the words "Yes" and "No" in the question's box. *)
-let yes_row : Native_box.t = { x = 1560; y = 665; w = 140; h = 40 }
-let no_row : Native_box.t = { x = 1560; y = 745; w = 140; h = 40 }
+let yes_row : Switch.Native_box.t = { x = 1560; y = 665; w = 140; h = 40 }
+let no_row : Switch.Native_box.t = { x = 1560; y = 745; w = 140; h = 40 }
 
 (* The Mystery Gift menu's first row, right of the gift list's right end. *)
-let menu_row : Native_box.t = { x = 1380; y = 380; w = 120; h = 40 }
+let menu_row : Switch.Native_box.t = { x = 1380; y = 380; w = 120; h = 40 }
 
 (* Item k's right end (past its name, short of its red dot) and its name's
    window, in frame pixels: items 84 apart. *)
@@ -29,10 +29,10 @@ let item_pitch = 84
 let item_strip_y = 310
 let name_window_y = 554
 
-let item_strip k : Native_box.t =
+let item_strip k : Switch.Native_box.t =
   { x = 1010; y = item_strip_y + (item_pitch * k); w = 310; h = 40 }
 
-let name_window k : Native_box.t =
+let name_window k : Switch.Native_box.t =
   { x = 576; y = name_window_y + (item_pitch * (k - 3)); w = 436; h = 62 }
 
 let item_id k = Printf.sprintf "mystery_gift.item%d" k
@@ -56,14 +56,14 @@ let name_probe ~picture ~gift_name k =
     (fun box ->
       Wire.template_match_probe ~id:(name_id k) ~box ~delivery:Every
         ~template:gift_name ())
-    (Native_box.probe_box ~picture (name_window k))
+    (Switch.Native_box.probe_box ~picture (name_window k))
 
 let all = List.init items Fun.id
 let white_probe ~picture (id, box) = Color_count.probe ~picture ~id box white
 
 let probes ~picture ~gift_name =
   Color_count.probe ~picture ~id:header_id
-    (Native_box.of_fractions header)
+    (Switch.Native_box.of_fractions header)
     white
   @ List.concat_map (white_probe ~picture)
       [
@@ -73,7 +73,7 @@ let probes ~picture ~gift_name =
         (menu_row_id, menu_row);
       ]
   @ Color_count.probe ~picture ~id:text_box_id
-      (Native_box.of_fractions text_box)
+      (Switch.Native_box.of_fractions text_box)
       blue
   @ List.concat_map
       (fun k -> Color_count.probe ~picture ~id:(item_id k) (item_strip k) white)

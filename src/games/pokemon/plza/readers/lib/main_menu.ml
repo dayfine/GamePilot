@@ -2,11 +2,11 @@ let right_id = "main_menu_right"
 let b_id = "main_menu_b"
 
 let right_area =
-  Native_box.of_fractions
+  Switch.Native_box.of_fractions
     { left = 0.382; top = 0.081; width = 0.029; height = 0.056 }
 
 let b_area =
-  Native_box.of_fractions
+  Switch.Native_box.of_fractions
     { left = 0.87; top = 0.940; width = 0.077; height = 0.044 }
 
 let probes ~picture ~assets =

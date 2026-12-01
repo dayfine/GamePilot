@@ -9,8 +9,8 @@ type button =
   | Dpad_down_interior
 
 let bright =
-  List.map Find_probe.filter
-    Find_probe.
+  List.map Switch.Find_probe.filter
+    Switch.Find_probe.
       [
         { min = 0xff808080; max = 0xffffffff };
         { min = 0xff909090; max = 0xffffffff };
@@ -23,8 +23,8 @@ let bright =
       ]
 
 let dark =
-  List.map Find_probe.filter
-    Find_probe.
+  List.map Switch.Find_probe.filter
+    Switch.Find_probe.
       [
         { min = 0xff000000; max = 0xff404040 };
         { min = 0xff000000; max = 0xff505050 };
@@ -139,7 +139,7 @@ let matcher = function
   | Dpad_down_interior -> interior (fun a -> a.button_dpad_down_interior)
 
 (* The default bounds of CommonTools/ImageMatch/WaterfillTemplateMatcher.cpp. *)
-let shape m : Blob_template.t =
+let shape m : Switch.Blob_template.t =
   {
     width = m.width;
     height = m.height;
@@ -160,10 +160,11 @@ let params m =
 
 let probe ~picture ~assets ~id button box =
   let m = matcher button in
-  Find_probe.probe ~template:(m.template assets) ~picture ~id box (params m)
+  Switch.Find_probe.probe ~template:(m.template assets) ~picture ~id box
+    (params m)
 
 let shown measurements id button =
   let m = matcher button in
   List.exists
-    (Blob_template.matches (shape m) ~max_score:m.max_score)
-    (Find_probe.read measurements id)
+    (Switch.Blob_template.matches (shape m) ~max_score:m.max_score)
+    (Switch.Find_probe.read measurements id)

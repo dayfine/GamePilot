@@ -24,7 +24,8 @@ type t = {
 let fade_id = "story_screen.fade"
 
 let fade_box =
-  Native_box.of_fractions { left = 0.1; top = 0.1; width = 0.8; height = 0.8 }
+  Switch.Native_box.of_fractions
+    { left = 0.1; top = 0.1; width = 0.8; height = 0.8 }
 
 let probes ~picture ~assets =
   List.concat

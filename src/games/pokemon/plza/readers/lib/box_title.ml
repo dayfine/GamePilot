@@ -1,5 +1,5 @@
 let id = "box_title.band"
-let band : Native_box.t = { x = 320; y = 336; w = 290; h = 34 }
+let band : Switch.Native_box.t = { x = 320; y = 336; w = 290; h = 34 }
 let min_ink = 0.06
 let tolerance_px = 3
 let one_min_px = 3

@@ -9,7 +9,7 @@ let cells =
       let f n = float_of_int n /. float_of_int side in
       let size = 1.0 /. float_of_int side in
       ( Printf.sprintf "frame_cells.%d" i,
-        Native_box.of_fractions
+        Switch.Native_box.of_fractions
           {
             left = f (i mod side);
             top = f (i / side);
