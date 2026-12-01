@@ -96,6 +96,6 @@
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "Catches nothing: the first floor of the Articuno trip (dayfine/GamePilot#593). Starts where 26-seafoam-west-entrance saves, inside the west entrance, with a party member that knows Strength and a Super Repel in the bag; the Super Repel 26 used runs out on the way, and a new one is used once it has. Each pushed boulder is planned round where it stands and gone once it fell. On the mGBA save, whose Fly user is Pidgey in slot 4, run it with --options fly_slot=4 (and --options target=version-exclusive to skip the box census)."
+    "notes": "Catches nothing: the first floor of the Articuno trip (dayfine/GamePilot#593). Starts where 26-seafoam-west-entrance saves, inside the west entrance, with a party member that knows Strength and a Super Repel in the bag; the Super Repel 26 used runs out on the way, and a new one is used once it has. Each pushed boulder is planned round where it stands and gone once it fell. On the mGBA save, run it with --options target=version-exclusive to skip the box census."
   }
 }

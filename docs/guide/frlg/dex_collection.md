@@ -161,7 +161,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 26-seafoam-west-entrance | From anywhere outdoors: on Seafoam Islands 1F inside its west entrance, surfed there from Fuchsia over Routes 19 and 20, saved |
 | 27-seafoam-1f-boulders | From inside Seafoam Islands' west entrance: both 1F Strength boulders pushed into their holes, dropped to B1F, saved |
 
-<!-- plans: fb411f7e2856 -->
+<!-- plans: 84c02a105666 -->
 <!-- /generated -->
 
 

@@ -30,8 +30,8 @@ val none : t
 (** No boulder pushed. *)
 
 val pushed : t -> map:string -> player:Tile_pos.t -> Direction.t -> int -> t
-(** The fork's [note_boulder_pushed]: the boulder next to [player] that way
-    pushed that many tiles. A boulder already pushed keeps its map tile. *)
+(** The boulder next to [player] that way pushed that many tiles, recorded at
+    its new tile. A boulder already pushed keeps its map tile. *)
 
 val fell : Grid_maps.Map_data.t -> move -> bool
 (** Whether the move ended on a hole of its map: the boulder fell through. *)
@@ -41,12 +41,11 @@ val object_tile :
   Grid_maps.Map_data.t ->
   Grid_maps.Map_features.map_object ->
   Tile_pos.t option
-(** The fork's [with_boulders_moved] for one object: where it stands, [None] for
-    a pushed boulder that fell. An object that is not a pushed boulder stands on
-    its map tile. *)
+(** Where one map object stands for the planner: a pushed boulder at its new
+    tile, [None] for one that fell. An object that is not a pushed boulder
+    stands on its map tile. *)
 
 val back : t -> Grid_maps.Connected_maps.t -> t
-(** After the player left a map: the fork's [boulders_back_after_map_change],
-    the game puts its boulders back on their map tiles, except one on a floor
-    switch's button (Victory Road's switch scripts keep it there) or one that
-    fell. *)
+(** After the player left a map: the game puts its boulders back on their map
+    tiles, except one on a floor switch's button (Victory Road's switch scripts
+    keep it there) or one that fell. *)
