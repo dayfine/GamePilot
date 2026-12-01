@@ -1,0 +1,17 @@
+(executable
+ (name write_probe_spec)
+ (modules write_probe_spec)
+ (libraries yojson gamepilot.wire gamepilot.sv_readers))
+
+(test
+ (name test_radar_north)
+ (modules test_radar_north)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  image_probe_fixtures))
