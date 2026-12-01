@@ -16,5 +16,6 @@ val run_series :
 
 val replay : string -> string -> string list -> (int, string) result
 (** Replay the opening from its series wire log, including the initial-screen
-    check and failure-frame request. Returns the checkpoint outcome when the
-    wire requests agree. *)
+    check and failure-frame request, with the run's options given as [key=value]
+    args (the registry's: [game], [starter], [language], [look], [name]).
+    Returns the checkpoint outcome when the wire requests agree. *)

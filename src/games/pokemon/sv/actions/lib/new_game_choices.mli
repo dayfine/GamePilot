@@ -1,10 +1,14 @@
 (** 00.00-new-game's choices: the language, the look and the name, and whether
     00.00-new-game can play them. As PLZA's ({!Plza_story.New_game_choices}),
     with SV's languages: the nine of its language list, by tag. The name is
-    typed on the Switch keyboard's Latin page ({!Switch.Keyboard_typing}), so
-    only the languages whose keyboard opens there are played (English, Spanish,
-    French, German, Italian; English tried on console A, 2026-11-30); Japanese,
-    Korean and Chinese open other pages and are refused before any press. *)
+    typed on the Switch keyboard's Latin page ({!Switch.Keyboard_typing}), which
+    the keyboard opens on in every language tried: English (console A,
+    2026-11-30, Violet) and Traditional Chinese (Scarlet, the same day);
+    00.00-new-game plays Spanish, French, German, Italian, Japanese and
+    Simplified Chinese as well, untried; the checkpoints after it read the
+    game's text in English and Traditional Chinese only, so a run past the new
+    game is refused in the others before it starts. Korean is refused before any
+    press, untried. *)
 
 val tags : string list
 (** ["en"; "es-ES"; "fr"; "de"; "it"; "ja"; "ko"; "zh-Hans"; "zh-Hant"]. *)

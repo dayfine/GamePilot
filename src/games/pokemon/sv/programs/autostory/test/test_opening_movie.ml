@@ -116,6 +116,14 @@ let run ?(after_stand = []) backend timeline =
         ~l_stick_png:"test glyph bytes" ~options:Run_options.none
         ~new_game:(fun _ ->
           Error (Engine_run.Failure.cause "new_game" "unused"))
+        ~change_settings:(fun () ->
+          Error (Engine_run.Failure.cause "change_settings" "unused"))
+        ~map_tutorial:(fun () ->
+          Error (Engine_run.Failure.cause "map_tutorial" "unused"))
+        ~pick_starter:(fun () ->
+          Error (Engine_run.Failure.cause "pick_starter" "unused"))
+        ~walk_and_talk:(fun _ ->
+          Error (Engine_run.Failure.cause "walk_and_talk" "unused"))
         plan.checkpoint)
 
 let move x y hold_ms cooldown_ms =

@@ -1,12 +1,12 @@
-(* SV's new-game readers (Violet_home_tile, Language_list, New_game_screens,
+(* SV's new-game readers (Home_tile, Language_list, New_game_screens,
    and the name keyboard's cursor as Switch.Keyboard_typing reads it) on
    console A's frames of Violet's new game (2026-11-30, images/new-game): the
    language list highlighted on its first row (the console's Traditional
    Chinese) and on English, the look picker as it opens and lit on looks 8, 3
    and 1, the empty name keyboard, the ready screen on Ready!, the opening's
    Enrollment Application after it, and HOME (redacted to its title row) with
-   the cursor on Violet's tile and on Scarlet's. Each frame reads as everything
-   it shows, once with English's label searched and once with Traditional
+   the cursor on Violet's tile and on Scarlet's, each read for both games'
+   titles. Each frame reads as everything it shows, once with English's label searched and once with Traditional
    Chinese's: a label reads only on a row that is not highlighted. *)
 
 open OUnit2
@@ -16,6 +16,7 @@ open Sv_readers
 (* Everything the new game's readers read on one frame; the keyboard's cursor
    as (row, column). *)
 type reading = {
+  scarlet_tile : bool;
   violet_tile : bool;
   language_row : int option;
   label_row : int option;
@@ -28,6 +29,7 @@ type reading = {
 
 let blank =
   {
+    scarlet_tile = false;
     violet_tile = false;
     language_row = None;
     label_row = None;
@@ -40,7 +42,8 @@ let blank =
 let reading (probes : (string * Wire.probe_result) list) =
   let m : Effects.measurements = { seq = 1; t_ms = 0.; probes } in
   {
-    violet_tile = Violet_home_tile.on_violet_tile m;
+    scarlet_tile = Home_tile.on_tile Scarlet m;
+    violet_tile = Home_tile.on_tile Violet m;
     language_row = Language_list.highlighted_row m;
     label_row = Language_list.label_row m;
     look_picker = New_game_screens.look_picker_shown m;
@@ -70,7 +73,9 @@ let expected =
     ( "home-cursor-on-violet",
       { blank with violet_tile = true },
       { blank with violet_tile = true } );
-    ("home-cursor-on-scarlet", blank, blank);
+    ( "home-cursor-on-scarlet",
+      { blank with scarlet_tile = true },
+      { blank with scarlet_tile = true } );
     ( "language-list-on-zh-hant",
       { blank with language_row = Some 0; label_row = Some 1 },
       { blank with language_row = Some 0 } );

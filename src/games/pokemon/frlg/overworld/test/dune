@@ -36,7 +36,6 @@
   test_trainer_crossing
   test_berry_forest
   test_route12_snorlax
-  test_surf_route
   test_seafoam_boulders)
  (modules
   test_route_target
@@ -47,7 +46,6 @@
   test_trainer_crossing
   test_berry_forest
   test_route12_snorlax
-  test_surf_route
   test_seafoam_boulders)
  (deps
   mgba.probes.jsonl
@@ -64,6 +62,21 @@
   gamepilot.pokemon_engine
   gamepilot.frlg_overworld
   frlg_overworld_fixtures))
+
+(test
+ (name test_surf_route)
+ (modules test_surf_route)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.grid_geometry
+  gamepilot.grid_maps
+  gamepilot.grid_planning
+  gamepilot.pokemon_engine
+  gamepilot.frlg_overworld
+  frlg_overworld_fixtures)
+ (preprocess
+  (pps ppx_test_matcher)))
 
 (test
  (name test_battle_flash)

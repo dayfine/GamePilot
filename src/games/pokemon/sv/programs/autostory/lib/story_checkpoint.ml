@@ -6,7 +6,19 @@ let new_game_action ~options ~new_game _event args =
   | Error e -> Error (Engine_run.Failure.cause ~repeats:true "bad_args" e)
   | Ok choices -> new_game choices
 
-let run ?on_event ~log ~backend ~l_stick_png ~options ~new_game checkpoint =
+let ignoring_args play _event _args = play ()
+
+(* The game actions that play a {!Walk_and_talk} route, by name. *)
+let route_actions walk_and_talk =
+  List.map
+    (fun (name, route) -> (name, ignoring_args (fun () -> walk_and_talk route)))
+    [
+      ("nemona_battle", Walk_and_talk.nemona_battle);
+      ("mom_sandwich", Walk_and_talk.mom_sandwich);
+    ]
+
+let run ?on_event ~log ~backend ~l_stick_png ~options ~new_game ~change_settings
+    ~map_tutorial ~pick_starter ~walk_and_talk checkpoint =
   let run_own _event Sv_rules.Action.Opening_movie =
     Result.map_error
       (Engine_run.Failure.cause ~repeats:true "opening_movie")
@@ -17,7 +29,14 @@ let run ?on_event ~log ~backend ~l_stick_png ~options ~new_game checkpoint =
       run_own;
       log;
       run_builtin = (fun event -> unsupported event.id);
-      game_actions = [ ("new_game", new_game_action ~options ~new_game) ];
+      game_actions =
+        [
+          ("new_game", new_game_action ~options ~new_game);
+          ("change_settings", ignoring_args change_settings);
+          ("map_tutorial", ignoring_args map_tutorial);
+          ("pick_starter", ignoring_args pick_starter);
+        ]
+        @ route_actions walk_and_talk;
       flag_holds = (fun _ -> false);
       position = (fun () -> None);
       between_rounds = (fun () -> unsupported "repeat");

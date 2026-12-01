@@ -266,8 +266,9 @@ than the save's last passing checkpoint.
   is fled and the hold taken up again. Not run on the console yet.
 - `26-seafoam-west-entrance` walks the sea like land instead: a route that starts on water counts
   its tiles at Surf's speed (a run's) and steps off onto land, so a wild battle fled on the way
-  leaves the walk reckoned from the battle's timing; the Super Repel keeps them away. Not run on
-  mGBA or the console yet.
+  leaves the walk reckoned from the battle's timing; the Super Repel keeps them away. It has
+  passed on console B, and on mGBA up to the cave (the mGBA save's party has no Parasect for the
+  last swap).
 - A checkpoint's opening Fly is skipped when the run knows the player is already on that town's
   map (`skip_if` `on_map`), and the player walks instead: a Fly to the town the player stands in
   lands where it took off, which the fly action takes for no landing.

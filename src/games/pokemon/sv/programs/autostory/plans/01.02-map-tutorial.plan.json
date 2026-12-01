@@ -1,0 +1,22 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "PA 002, PokemonSV_AutoStory_Segment_01.cpp (checkpoint_02)",
+    "notes": "Starts in the bedroom with free control, where 01.01-options ends. Saves first (the fork's checkpoint save), then walks the house by the fork's timed tilts, takes the Rotom Phone outside and clears the map's tutorial."
+  },
+  "checkpoint": {
+    "id": "01.02-map-tutorial",
+    "title": "Downstairs to Mom and Clavell, dress up, the Rotom Phone and its map",
+    "events": [
+      {
+        "id": "map_tutorial",
+        "kind": "game_action",
+        "action": "map_tutorial",
+        "why": "save, go downstairs (the Skwovet), talk with Mom and Clavell, dress up upstairs, talk with Clavell, take the Rotom Phone outside, open the map, clear its tutorial, fix its view and close the phone"
+      }
+    ]
+  }
+}
