@@ -35,7 +35,8 @@ let slate (s : Switch.Solid_color.stats) =
 
 type row = Lit | Dark | Other
 
-let row s = if yellow s then Lit else if dark_blue s then Dark else Other
+let row_with ~dark s = if yellow s then Lit else if dark s then Dark else Other
+let row = row_with ~dark:dark_blue
 
 let only_lit rows =
   let lit = List.filter (fun r -> r = Lit) rows in
@@ -45,8 +46,4 @@ let only_lit rows =
       (fun (i, r) -> if r = Lit then Some i else None)
       (List.mapi (fun i r -> (i, r)) rows)
 
-let lit_among ~dark stats =
-  only_lit
-    (List.map
-       (fun s -> if yellow s then Lit else if dark s then Dark else Other)
-       stats)
+let lit_among ~dark stats = only_lit (List.map (row_with ~dark) stats)
