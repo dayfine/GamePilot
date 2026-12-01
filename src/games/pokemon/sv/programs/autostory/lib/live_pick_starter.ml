@@ -14,7 +14,7 @@ let screen_of m : Pick_starter.screen =
 
 let read_screen () =
   Option.fold ~none:Pick_starter.nothing ~some:screen_of
-    (Live_overworld.fresh ())
+    (Switch.Fresh_frame.read ())
 
 let probes ~picture (t : Live_overworld.templates) =
   Main_menu.probes ~picture @ Yes_no.probes ~picture

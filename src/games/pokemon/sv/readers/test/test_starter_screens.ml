@@ -2,10 +2,10 @@
    A's frames of the checkpoint's screens (English, 2026-11-30,
    images/starter): the auto-heal tutorial's card over the open menu, the menu
    lit on Bag over a bright sky and on the lead party card, Clavell's grey box,
-   the overworld and the white stairs to Nemona's house (no dialog box). Each frame reads as everything it shows; and each frame
-   with its colors shifted as another capture card might show it
-   (fixtures/starter.shifted.probes.jsonl, regen_fixture.sh), named
-   <shift>/<frame>, reads as the frame itself. *)
+   the overworld and the white stairs to Nemona's house (no dialog box). Each
+   frame reads as everything it shows; and each frame with its colors shifted
+   as another capture card might show it (fixtures/starter.shifted.probes.jsonl,
+   regen_fixture.sh), named <shift>/<frame>, reads as the frame itself. *)
 
 open OUnit2
 open Matchers

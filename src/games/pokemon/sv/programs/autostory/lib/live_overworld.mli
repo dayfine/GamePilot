@@ -10,6 +10,3 @@ type templates = {
 
 val read_templates : unit -> (templates, string) result
 (** Read them from the repo. *)
-
-val fresh : unit -> Effects.measurements option
-(** The first frame read after now, within 500 ms; else the last one. *)
