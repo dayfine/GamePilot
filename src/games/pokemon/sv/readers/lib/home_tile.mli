@@ -5,7 +5,9 @@
     language finds neither tile. *)
 
 (** The two games. *)
-type game = Scarlet | Violet
+type game =
+  | Scarlet  (** Pokémon Scarlet, 朱. *)
+  | Violet  (** Pokémon Violet, 紫. *)
 
 val title_template : game -> string
 (** From the repo root, cut from console A's HOME with the cursor on the game's

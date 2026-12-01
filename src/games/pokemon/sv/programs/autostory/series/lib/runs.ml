@@ -140,6 +140,11 @@ let game_language options =
 (* Options every checkpoint may use: the game's language and the starter. *)
 let run_wide = [ "language"; Sv_actions.Starter_choice.key ]
 
+let refused_new_game_options =
+  "--options game, look and name are 00.00-new-game's choices, and this series \
+   has no new game: start it at 00.00-new-game, or drop them (language is \
+   given to every checkpoint, the game's text language)"
+
 (* An option no checkpoint of the run would use is refused. *)
 let check_refused ~options ~choices plans =
   let new_game_keys =
@@ -147,8 +152,7 @@ let check_refused ~options ~choices plans =
       (fun (k, _) -> not (List.mem k run_wide))
       (Run_options.pairs options)
   in
-  if choices = [] && new_game_keys <> [] then
-    Error Pokemon_new_game.New_game_args.refused_options
+  if choices = [] && new_game_keys <> [] then Error refused_new_game_options
   else if
     Sv_actions.Starter_choice.given options
     && not (List.exists picks_starter plans)

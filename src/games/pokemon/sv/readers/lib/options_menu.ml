@@ -33,18 +33,44 @@ let target_probes ~picture ~row ~value =
       Option.bind value (search ~picture value_id values_area);
     ]
 
-type band = { lo : float * float * float; hi : float * float * float }
+type band = {
+  red_lo : float;
+  red_hi : float;
+  green_lo : float;
+  green_hi : float;
+  blue_lo : float;
+  blue_hi : float;
+}
 
 (* Violet's purple and Scarlet's orange, each with room around console A's
    means. *)
-let purple = { lo = (110., 0., 160.); hi = (190., 90., 255.) }
-let orange = { lo = (190., 60., 0.); hi = (255., 140., 50.) }
+let purple =
+  {
+    red_lo = 110.;
+    red_hi = 190.;
+    green_lo = 0.;
+    green_hi = 90.;
+    blue_lo = 160.;
+    blue_hi = 255.;
+  }
+
+let orange =
+  {
+    red_lo = 190.;
+    red_hi = 255.;
+    green_lo = 60.;
+    green_hi = 140.;
+    blue_lo = 0.;
+    blue_hi = 50.;
+  }
+
 let max_spread = 60.
 let within lo hi v = v >= lo && v <= hi
 
 let in_band b (s : Switch.Solid_color.stats) =
-  let r0, g0, b0 = b.lo and r1, g1, b1 = b.hi in
-  within r0 r1 s.mean.r && within g0 g1 s.mean.g && within b0 b1 s.mean.b
+  within b.red_lo b.red_hi s.mean.r
+  && within b.green_lo b.green_hi s.mean.g
+  && within b.blue_lo b.blue_hi s.mean.b
 
 let themed (s : Switch.Solid_color.stats) =
   (in_band purple s || in_band orange s)

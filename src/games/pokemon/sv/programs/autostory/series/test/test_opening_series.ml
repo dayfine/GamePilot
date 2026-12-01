@@ -1,6 +1,7 @@
-(* new_game: console A's wire log of 00.00-new-game's first pass
-   (2026-11-30: English, look 1, "Kosmos", Violet launched from HOME's first
-   tile, so replayed with game=violet), replayed through the series' replay; settings: its wire log of
+(* new_game: console A's wire log of a 00.00-new-game pass on Scarlet
+   (2026-11-30: Traditional Chinese, look 7, "Kosmos", Scarlet launched from
+   HOME's first tile), replayed through the series' replay with the run's
+   options; settings: its wire log of
    01.01-options's second pass (2026-11-30: the save, the 17 rows already set
    by the first, the save prompt answered Yes); map_tutorial: 01.02-map-tutorial's
    fourth pass in a row (2026-11-30: the save, the house's walks and talks, the Rotom
@@ -58,7 +59,8 @@ let () =
     ("SV opening series"
     >::: [
            "recorded new game"
-           >:: replay ~plan:new_game_plan ~options:[ "game=violet" ]
+           >:: replay ~plan:new_game_plan
+                 ~options:[ "game=scarlet"; "language=zh-Hant"; "look=7" ]
                  "new_game.wire.jsonl" 0;
            "recorded settings"
            >:: replay ~plan:settings_plan "settings.wire.jsonl" 0;
