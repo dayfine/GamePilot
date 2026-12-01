@@ -19,7 +19,7 @@ Each page ends with "How it works", for developers: the ported files, the mechan
 | [Dex Collection](frlg/dex_collection.md) | `frlg.dex_collection` | mGBA, the Switch | Catches Pokemon the Pokedex lacks, toward the National Pokedex. |
 | [Dex Evolutions](frlg/dex_evolutions.md) | `frlg.dex_evolutions` | the Switch | Evolves caught Pokemon with stones and Rare Candies for the Pokedex, and levels the Spore catcher. |
 | [Wild RNG](frlg/wild_rng.md) | `frlg.wild_rng` | mGBA | Catches a chosen shiny wild Pokemon by timing the game's random numbers. |
-| [Static RNG](frlg/static_rng.md) | `frlg.static_rng` | mGBA, the Switch | Catches a shiny static overworld Pokemon by timing the game's random numbers. |
+| [Static RNG](frlg/static_rng.md) | `frlg.static_rng` | mGBA, the Switch | Catches a shiny static overworld Pokemon, or claims a shiny gift, by timing the game's random numbers. |
 
 ### [Pokémon Legends: Z-A](plza/README.md)
 

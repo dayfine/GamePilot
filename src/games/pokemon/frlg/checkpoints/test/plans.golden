@@ -993,7 +993,14 @@ frlg 01-static-rng from (no start): 4 game_action
 cure.catcher: [use_item] game_action {"item":"full-heal","target_slot":1}
 cure.swiper: [use_item] game_action {"item":"full-heal","target_slot":2}
 save_cured: [save_game] game_action {}
-static_rng: [static_rng] game_action {"species":"zapdos","seeds":"rng_seeds_mgba_sevii_save.json","advances":[900,4000],"ball":"luxury-ball","balls":99,"attempts":25,"catch_mode":"phase1","visual_shiny_check":true}
+static_rng: [static_rng] game_action {"species":"zapdos","species_option":"target","seeds":"rng_seeds_mgba_sevii_save.json","advances":[900,4000],"ball":"luxury-ball","balls":99,"attempts":25,"catch_mode":"phase1","visual_shiny_check":true}
+retries 0
+postconditions:
+none
+no repeat
+== static_rng/plans/02-gift-rng.plan.json
+frlg 02-gift-rng from (no start): 1 game_action
+gift_rng: [gift_rng] game_action {"species":"hitmonchan","species_option":"target","attempts":25}
 retries 0
 postconditions:
 none

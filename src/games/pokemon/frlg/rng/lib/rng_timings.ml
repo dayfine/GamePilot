@@ -172,10 +172,14 @@ let sweet_scent m ~seed_delay_ms ~advances ~use_teachy_tv c =
     ~min_wait_ms:min_press_gap_ms ~label:"Sweet Scent" m ~seed_delay_ms
     ~advances ~use_teachy_tv c
 
-let gift m ~seed_delay_ms ~advances ~use_teachy_tv c =
-  compute ~advances_offset:m.gift_advances_offset
-    ~fixed_duration_ms:gift_fixed_duration_ms ~min_wait_ms:gift_min_wait_ms
-    ~label:"gift" m ~seed_delay_ms ~advances ~use_teachy_tv c
+let gift_sequence ~fixed_duration_ms ~min_wait_ms ~label m ~seed_delay_ms
+    ~advances ~use_teachy_tv c =
+  compute ~advances_offset:m.gift_advances_offset ~fixed_duration_ms
+    ~min_wait_ms ~label m ~seed_delay_ms ~advances ~use_teachy_tv c
+
+let gift m =
+  gift_sequence ~fixed_duration_ms:gift_fixed_duration_ms
+    ~min_wait_ms:gift_min_wait_ms ~label:"gift" m
 
 let static m ~seed_delay_ms ~advances ~use_teachy_tv c =
   compute ~advances_offset:m.static_advances_offset

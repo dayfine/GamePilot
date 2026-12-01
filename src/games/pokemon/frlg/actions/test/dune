@@ -324,3 +324,15 @@
  (name test_census_ledger)
  (modules test_census_ledger)
  (libraries ounit2 matchers gamepilot.frlg_actions))
+
+(test
+ (name test_gift_dialog)
+ (modules test_gift_dialog)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.frlg_rng
+  gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))

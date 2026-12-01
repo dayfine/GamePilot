@@ -272,7 +272,9 @@ let () =
           options_for (Some "frlg.dex_collection") [ ("ball", "master-ball") ])
         "error: --options ball=master-ball: ball is poke-ball | great-ball | \
          ultra-ball | luxury-ball";
-      case "options: frlg.static_rng defaults to luxury-ball and 99 balls"
+      case
+        "options: frlg.static_rng defaults to luxury-ball and 99 balls, no \
+         target"
         (fun () -> options_for (Some "frlg.static_rng") [])
         "ok ball=luxury-ball balls=99";
       case "options: frlg.static_rng overrides ball, balls, tid, sid"
