@@ -6,6 +6,7 @@ module New_game = Sv_autostory.New_game_event
 module Live_new_game = Sv_autostory.Live_new_game
 module Live_settings = Sv_autostory.Live_change_settings
 module Live_map_tutorial = Sv_autostory.Live_map_tutorial
+module Live_pick_starter = Sv_autostory.Live_pick_starter
 
 let ( let* ) = Result.bind
 
@@ -30,6 +31,7 @@ type inputs = {
   new_game : (Sv_actions.New_game_choices.t * Live_new_game.templates) list;
   settings : Live_settings.templates;
   map_tutorial : Live_map_tutorial.templates;
+  pick_starter : Live_pick_starter.templates;
 }
 
 (* 00.00-new-game launches Violet from HOME; the rest start in the game. *)
@@ -66,6 +68,9 @@ let run_checkpoint inputs checkpoint ~log ~backend report =
         Live_settings.run ~picture:backend.viewport ~log inputs.settings)
       ~map_tutorial:(fun () ->
         Live_map_tutorial.run ~picture:backend.viewport ~log inputs.map_tutorial)
+      ~pick_starter:(fun () ->
+        Live_pick_starter.run ~picture:backend.viewport ~log inputs.pick_starter
+          Fuecoco)
       checkpoint
   in
   match Sv_engine.Plan_watch.run ~mode:"testing" report run with
@@ -136,7 +141,8 @@ let read_inputs ~options (plans : Sv_engine.Plan.t list) =
   let* new_game = all_ok (List.map new_game_templates choices) in
   let* settings = Live_settings.read_templates () in
   let* map_tutorial = Live_map_tutorial.read_templates () in
-  Ok { l_stick_png; options; new_game; settings; map_tutorial }
+  let* pick_starter = Live_pick_starter.read_templates () in
+  Ok { l_stick_png; options; new_game; settings; map_tutorial; pick_starter }
 
 let run_series ~program ~options ~viewport plan_dir (f : unit Run_flags.flags) =
   let* () = Run_flags.require_testing_only ~game:"SV" f in

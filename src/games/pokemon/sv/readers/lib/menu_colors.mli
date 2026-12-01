@@ -14,7 +14,8 @@ val light_grey : Switch.Solid_color.stats -> bool
 
 val slate : Switch.Solid_color.stats -> bool
 (** The main menu's unhighlighted rows (about (70 to 81, 84 to 86, 89)): every
-    channel under 110, blue within 45 of red (grey to blue, not brown), stddevs
+    channel under 110, blue within 60 of red (grey to blue, not brown; 46 over
+    a dark blue background, console A 2026-11-30), stddevs
     summing to 40 at most. *)
 
 (** A menu row's or look's reading. *)
