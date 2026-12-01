@@ -20,10 +20,13 @@ let set_rows =
       | Change_settings.Set { row; value } -> Some (row, value) | Pass _ -> None)
     Change_settings.settings
 
-let read_templates () =
-  let* rows = read_all Options_menu.row_template (List.map fst set_rows) in
+let read_templates ~language =
+  let* rows =
+    read_all (Options_menu.row_template ~language) (List.map fst set_rows)
+  in
   let* values =
-    read_all Options_menu.value_template
+    read_all
+      (Options_menu.value_template ~language)
       (List.sort_uniq compare (List.map snd set_rows))
   in
   Ok { rows; values }

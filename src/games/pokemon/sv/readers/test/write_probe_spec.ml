@@ -23,13 +23,13 @@ let print probes =
   print_endline
     (Yojson.Safe.pretty_to_string (Yojson.Safe.Util.member "params" request))
 
-let settings_probes row value =
+let settings_probes ~language row value =
   let open Sv_readers in
   Main_menu.probes ~picture:native
   @ Options_menu.screen_probes ~picture:native
   @ Options_menu.target_probes ~picture:native
-      ~row:(base (Options_menu.row_template row))
-      ~value:(Some (base (Options_menu.value_template value)))
+      ~row:(base (Options_menu.row_template ~language row))
+      ~value:(Some (base (Options_menu.value_template ~language value)))
   @ Yes_no.probes ~picture:native
   @ Dialog_box.probes ~picture:native
 
@@ -68,11 +68,14 @@ let () =
       print
         (Sv_readers.Radar_north.probes ~picture:native
            ~template:(Filename.basename Sv_readers.Radar_north.template))
-  | [| _; "settings"; row; value |] -> print (settings_probes row value)
+  | [| _; "settings"; row; value |] ->
+      print (settings_probes ~language:"en" row value)
+  | [| _; "settings"; language; row; value |] ->
+      print (settings_probes ~language row value)
   | [| _; "map-tutorial" |] -> print (map_tutorial_probes ())
   | [| _; "starter" |] -> print (starter_probes ())
   | [| _; tag |] -> print (new_game_probes tag)
   | _ ->
       prerr_endline
-        "usage: write_probe_spec TAG | settings ROW VALUE | map-tutorial | \
-         starter | radar"
+        "usage: write_probe_spec TAG | settings [LANGUAGE] ROW VALUE | \
+         map-tutorial | starter | radar"

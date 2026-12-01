@@ -10,6 +10,11 @@
 # value the checkpoint sets (write_probe_spec.exe settings ROW VALUE), the
 # templates copied from assets/options beside the spec, and its
 # .shifted.probes.jsonl, shifted as the radar's below. And
+# fixtures/settings-zh-Hant.<row>.probes.jsonl: every frame in
+# images/settings-zh-Hant (console A's Scarlet Options list in Traditional
+# Chinese, 2026-11-30, each row highlighted, three of them on a second value)
+# probed with every row 01.01-options sets searched for its value
+# (write_probe_spec.exe settings zh-Hant ROW VALUE). And
 # fixtures/map-tutorial.probes.jsonl and its .shifted.probes.jsonl:
 # images/map-tutorial (console A's 01.02-map-tutorial screens, English,
 # 2026-11-30) probed with 01.02-map-tutorial's readers
@@ -55,8 +60,8 @@ done
 
 st="$work/settings"
 mkdir -p "$st/shifted"
-cp games/pokemon/sv/assets/options/*.png "$st"
-cp games/pokemon/sv/assets/options/*.png "$st/shifted"
+cp games/pokemon/sv/assets/options/en/*.png "$st"
+cp games/pokemon/sv/assets/options/en/*.png "$st/shifted"
 cp "$here"/images/settings/*.jpg "$st"
 (cd "$here/images/settings" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
   "$st/shifted" $(ls *.jpg))
@@ -69,6 +74,23 @@ for pair in text-speed:fast skip-cutscenes:on show-nicknames:dont-show; do
     > "$here/fixtures/settings.$row.probes.jsonl"
   (cd "$st/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
     > "$here/fixtures/settings.$row.shifted.probes.jsonl"
+done
+
+lt="$work/settings-zh-Hant"
+mkdir -p "$lt"
+cp games/pokemon/sv/assets/options/zh-Hant/*.png "$lt"
+cp "$here"/images/settings-zh-Hant/*.jpg "$lt"
+for pair in text-speed:fast skip-move-learning:on send-to-boxes:automatic \
+  give-nicknames:off vertical-camera-controls:regular \
+  horizontal-camera-controls:regular camera-support:off \
+  camera-interpolation:normal camera-distance:close autosave:off \
+  show-nicknames:dont-show skip-cutscenes:on controller-rumble:on \
+  helping-functions:off; do
+  row=${pair%%:*}
+  "_build/default/$here/write_probe_spec.exe" settings zh-Hant "$row" "${pair#*:}" \
+    > "$lt/spec.json"
+  (cd "$lt" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+    > "$here/fixtures/settings-zh-Hant.$row.probes.jsonl"
 done
 
 mt="$work/map-tutorial"

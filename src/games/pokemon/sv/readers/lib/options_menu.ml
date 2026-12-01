@@ -7,8 +7,10 @@ let values_area : Switch.Native_box.t = { x = 660; y = 140; w = 340; h = 800 }
 let row_id = "sv.options_row"
 let value_id = "sv.options_value"
 let assets = "src/games/pokemon/sv/assets/options/"
-let row_template name = assets ^ "row-" ^ name ^ ".png"
-let value_template value = assets ^ "value-" ^ value ^ ".png"
+let row_template ~language name = assets ^ language ^ "/row-" ^ name ^ ".png"
+
+let value_template ~language value =
+  assets ^ language ^ "/value-" ^ value ^ ".png"
 
 let ink : Wire.color_range =
   let hi = 100 in

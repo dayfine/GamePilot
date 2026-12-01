@@ -131,11 +131,20 @@ let refused_starter =
   "--options starter: no checkpoint in this run picks the starter; an option \
    that would do nothing is refused, not ignored."
 
+(* The game's language for the checkpoints after the new game, whose readers
+   match its text: the [language] option, English when not given. *)
+let game_language options =
+  Option.value ~default:Sv_actions.New_game_choices.default.language
+    (Run_options.find options "language")
+
+(* Options every checkpoint may use: the game's language and the starter. *)
+let run_wide = [ "language"; Sv_actions.Starter_choice.key ]
+
 (* An option no checkpoint of the run would use is refused. *)
 let check_refused ~options ~choices plans =
   let new_game_keys =
     List.filter
-      (fun (k, _) -> k <> Sv_actions.Starter_choice.key)
+      (fun (k, _) -> not (List.mem k run_wide))
       (Run_options.pairs options)
   in
   if choices = [] && new_game_keys <> [] then
@@ -164,7 +173,9 @@ let read_inputs ~options (plans : Sv_engine.Plan.t list) =
     Engine_expand.Table_decode.all_ok
       (List.map (new_game_templates ~game) choices)
   in
-  let* settings = Live_settings.read_templates () in
+  let* settings =
+    Live_settings.read_templates ~language:(game_language options)
+  in
   let* map_tutorial = Live_map_tutorial.read_templates () in
   let* overworld = Sv_autostory.Live_overworld.read_templates () in
   Ok

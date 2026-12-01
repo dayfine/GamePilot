@@ -221,7 +221,76 @@ let shifted_cases row =
                (equal_to ~printer:show_reading (reading original)))
        shifted
 
+(* Traditional Chinese (images/settings-zh-Hant, Scarlet, console A,
+   2026-11-30): every row 01.01-options sets, searched with its zh-Hant
+   templates for the value it sets, on every frame of the list. A frame is
+   named <row>-<value> for its highlighted row and value, the volume rows
+   <row>-volume. The row reads only on its own frames, and its value only
+   there with that value. The scores' headroom is printed: the most the row's
+   template scores on its own row and the least on any other. *)
+let zh_hant_sets =
+  [
+    ("text-speed", "fast");
+    ("skip-move-learning", "on");
+    ("send-to-boxes", "automatic");
+    ("give-nicknames", "off");
+    ("vertical-camera-controls", "regular");
+    ("horizontal-camera-controls", "regular");
+    ("camera-support", "off");
+    ("camera-interpolation", "normal");
+    ("camera-distance", "close");
+    ("autosave", "off");
+    ("show-nicknames", "dont-show");
+    ("skip-cutscenes", "on");
+    ("controller-rumble", "on");
+    ("helping-functions", "off");
+  ]
+
+let starts_with ~prefix s =
+  String.length s >= String.length prefix
+  && String.sub s 0 (String.length prefix) = prefix
+
+let row_score probes =
+  match List.assoc_opt "sv.options_row" probes with
+  | Some (Wire.Template_match { score; _ }) -> score
+  | _ -> Float.infinity
+
+let zh_hant_cases (row, value) =
+  let frames =
+    fixture (Printf.sprintf "fixtures/settings-zh-Hant.%s.probes.jsonl" row)
+  in
+  let own name = starts_with ~prefix:(row ^ "-") name in
+  let headroom =
+    "zh-Hant " ^ row ^ ": headroom" >:: fun _ ->
+    let scores own_frame =
+      List.filter_map
+        (fun (p, probes) ->
+          if own (frame_name p) = own_frame then Some (row_score probes)
+          else None)
+        frames
+    in
+    let mine = List.fold_left Float.max 0. (scores true)
+    and others = List.fold_left Float.min Float.infinity (scores false) in
+    Printf.printf "zh-Hant %s: own %.3f, others %.3f (max %.2f)\n" row mine
+      others Options_menu.max_score;
+    assert_bool "row reads on its own frames" (mine <= Options_menu.max_score);
+    assert_bool "row reads nowhere else" (others > Options_menu.max_score)
+  in
+  headroom
+  :: List.map
+       (fun (p, probes) ->
+         let name = frame_name p in
+         let on_row = own name in
+         let value_set = on_row && name = row ^ "-" ^ value in
+         Printf.sprintf "zh-Hant %s %s" row name >:: fun _ ->
+         assert_that (reading probes)
+           (equal_to ~printer:show_reading
+              { blank with options = true; on_row; value_set }))
+       frames
+
 let () =
   run_test_tt_main
     ("SV settings screens"
-    >::: List.concat_map frame_cases rows @ List.concat_map shifted_cases rows)
+    >::: List.concat_map frame_cases rows
+         @ List.concat_map shifted_cases rows
+         @ List.concat_map zh_hant_cases zh_hant_sets)
