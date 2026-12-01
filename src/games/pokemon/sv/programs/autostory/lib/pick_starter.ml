@@ -8,7 +8,7 @@ type screen = {
   dialog : Sv_readers.Dialog_box.t;
   overworld : bool;
   map : bool;
-  bearing : float option;
+  north : float option;
   tutorial : bool;
 }
 
@@ -20,7 +20,7 @@ let nothing =
     dialog = No_dialog;
     overworld = false;
     map = false;
-    bearing = None;
+    north = None;
     tutorial = false;
   }
 
@@ -95,14 +95,14 @@ let mash_limit_ms = 360_000
 
 let turn_steps steps : Camera_turn.game_steps =
   {
-    read_bearing = (fun () -> (steps.read_screen ()).bearing);
+    read_north = (fun () -> (steps.read_screen ()).north);
     submit = steps.submit;
     unlock_minimap =
       (fun () -> Overworld_menu.unlock_minimap (menu_steps steps));
     log = steps.log;
   }
 
-let nemona_bearing = 4.62
+let nemona_heading_deg = 95.29
 
 (* The fork's road walk: up 28.8 s, then left 240 ms, each 400 ms released. *)
 type tilt = { x : float; y : float; ms : int }
@@ -220,7 +220,8 @@ let rec clear_tutorial steps =
       clear_tutorial steps
   | None -> ()
 
-let face steps = Camera_turn.face (turn_steps steps) nemona_bearing
+let face steps =
+  Camera_turn.face (turn_steps steps) ~heading_deg:nemona_heading_deg
 
 let to_nemona steps =
   let* () = face steps in

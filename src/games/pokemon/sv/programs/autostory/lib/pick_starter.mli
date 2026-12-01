@@ -1,17 +1,18 @@
 (** SV AutoStory's checkpoint 003, as the fork's
-    PokemonSV_AutoStory_Segment_01.cpp plays it: save; the camera turned to 4.62
-    rad ({!Camera_turn}); up the road 28.8 s and left 240 ms; the camera turned
-    again; forward until Nemona's dialog (20 s); A mashed until the overworld
-    shows (360 s at most), before the three starters; the stick tilted 640 ms
-    toward the chosen one, A; the dialog cleared to the "take it?" prompt, A;
-    cleared to the nickname prompt, B mashed 800 ms (no nickname); cleared to
-    the overworld (20 s each), which counts once it holds 2 s with no dialog (it
-    shows for a moment between a scene's dialogs; the fork stops at the first).
-    Then X every 2 s (at most 10) until the auto-heal tutorial card
-    ({!Sv_readers.Tutorial_card}), A at each card until none comes for 5 s; the
-    starter's moves 1 and 3 swapped in its summary
-    (PokemonSV_AutoStoryTools.cpp's blind presses); B every 3 s until the
-    overworld; and the main menu opened, where the fork ends each checkpoint.
+    PokemonSV_AutoStory_Segment_01.cpp plays it: save; the camera turned to
+    95.29 degrees, the fork's 4.62 rad ({!Camera_turn}); up the road 28.8 s and
+    left 240 ms; the camera turned again; forward until Nemona's dialog (20 s);
+    A mashed until the overworld shows (360 s at most), before the three
+    starters; the stick tilted 640 ms toward the chosen one, A; the dialog
+    cleared to the "take it?" prompt, A; cleared to the nickname prompt, B
+    mashed 800 ms (no nickname); cleared to the overworld (20 s each), which
+    counts once it holds 2 s with no dialog (it shows for a moment between a
+    scene's dialogs; the fork stops at the first). Then X every 2 s (at most 10)
+    until the auto-heal tutorial card ({!Sv_readers.Tutorial_card}), A at each
+    card until none comes for 5 s; the starter's moves 1 and 3 swapped in its
+    summary (PokemonSV_AutoStoryTools.cpp's blind presses); B every 3 s until
+    the overworld; and the main menu opened, where the fork ends each
+    checkpoint.
 
     Where it differs: a prompt is a dialog box with the Yes/No highlight read
     ({!Sv_readers.Yes_no}) where the fork looks for its gradient arrow. The fork
@@ -25,7 +26,7 @@ type screen = {
   dialog : Sv_readers.Dialog_box.t;  (** {!Sv_readers.Dialog_box.read}. *)
   overworld : bool;  (** {!Sv_readers.Overworld.shown}. *)
   map : bool;  (** {!Sv_readers.Map_screen.read} other than [Not_shown]. *)
-  bearing : float option;  (** {!Sv_readers.Radar_north.read}. *)
+  north : float option;  (** {!Sv_readers.Radar_north.read}: the N's angle. *)
   tutorial : bool;  (** {!Sv_readers.Tutorial_card.shown}. *)
 }
 (** What the checkpoint reads on screen. *)
