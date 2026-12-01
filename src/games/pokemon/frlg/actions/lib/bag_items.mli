@@ -18,7 +18,9 @@ val bag_row : int
 
 val display_name : string list -> string -> string option
 (** The name among the pocket's names (["RETRO MAIL"]) that a plan's slug
-    (["retro-mail"]) names: lowercase, é as e, spaces as dashes. *)
+    (["retro-mail"]) names, both compared by their letters and digits (é as e):
+    ["THUNDERSTONE"] for ["thunder-stone"], ["KING'S ROCK"] for ["kings-rock"].
+*)
 
 val pocket_of_item : string -> Frlg_readers.Bag_screen.pocket
 (** The pocket a slug's item sits in: Poké Balls for a name ending in ["-ball"],

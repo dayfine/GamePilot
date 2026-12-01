@@ -26,7 +26,7 @@ let fresh () =
 let screen_of m : Map_tutorial.screen =
   {
     main_menu = Main_menu.cursor m;
-    yes = Yes_no.yes_highlighted m;
+    yes_no = Yes_no.read m;
     dialog = Dialog_box.read m;
     overworld = Overworld.shown m;
     white_a = White_a_button.shown m;

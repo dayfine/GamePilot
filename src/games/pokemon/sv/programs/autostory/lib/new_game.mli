@@ -26,7 +26,7 @@
       5 s of one;
     + on it, Up (80 ms, 500 after) until Ready! is highlighted (at most 3), A,
       and the ready screen must be gone within 10 s: the opening movie has
-      started, 000-opening-movie's start. *)
+      started, 00.01-opening-movie's start. *)
 
 type screen = {
   home : bool;  (** The HOME menu, lit. *)

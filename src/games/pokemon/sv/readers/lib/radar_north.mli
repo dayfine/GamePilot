@@ -20,8 +20,8 @@ val template : string
     matcher's template (write_find_templates.py's crop). *)
 
 val probes : picture:Wire.box -> template:string -> Wire.probe_spec list
-(** The radar's [core.find@1] probe, the template's hash (or, offline, its
-    file name) asking for each blob's score. *)
+(** The radar's [core.find@1] probe, the template's hash (or, offline, its file
+    name) asking for each blob's score. *)
 
 val bearing_of_blobs : Wire.Blob_find.blob list -> float option
 (** The bearing from the radar's blobs, as {!read} computes it; for tests. *)

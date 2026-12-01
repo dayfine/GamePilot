@@ -1,12 +1,12 @@
-(** The fork's save_game_tutorial ([PokemonSV_SaveGame.cpp]), the save each SV
-    AutoStory checkpoint of the tutorial makes first
-    ([checkpoint_reattempt_loop_tutorial]): after 4 s, X every 4 s (at most 10)
-    until the main menu, R, A at the Yes/No, B at the saved message, then B
-    mashed 1600 ms. Moved from 001's {!Change_settings} unchanged. *)
+(** The fork's tutorial save (PokemonSV_SaveGame.cpp), which each SV AutoStory
+    checkpoint of the tutorial makes first (PokemonSV_AutoStoryTools.cpp): after
+    4 s, X every 4 s (at most 10) until the main menu, R, A at the Yes/No, B at
+    the saved message, then B mashed 1600 ms. Moved from 001's
+    {!Change_settings} unchanged. *)
 
 type screen = {
   main_menu : int option;  (** {!Sv_readers.Main_menu.cursor}. *)
-  yes : bool option;  (** {!Sv_readers.Yes_no.yes_highlighted}. *)
+  yes_no : Sv_readers.Yes_no.t;  (** {!Sv_readers.Yes_no.read}. *)
   dialog : Sv_readers.Dialog_box.t;  (** {!Sv_readers.Dialog_box.read}. *)
 }
 (** What the save reads. *)

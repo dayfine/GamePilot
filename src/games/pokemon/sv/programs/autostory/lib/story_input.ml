@@ -31,8 +31,7 @@ let stick submit (x, y) ms =
 let right_stick submit (x, y) ~hold_ms ~release_ms =
   match Wire.stick x y with
   | Ok s ->
-      submit
-        [ Wire.press ~right_stick:s ~hold_ms ~cooldown_ms:release_ms [] ]
+      submit [ Wire.press ~right_stick:s ~hold_ms ~cooldown_ms:release_ms [] ]
   | Error _ -> ()
 
 let stick_with submit (x, y) ~hold_ms ~release_ms =

@@ -10,10 +10,13 @@ let probes ~picture =
            { strip with y = strip.y + (i * row_step) })
        ids)
 
-let yes_highlighted m =
+type t = On_yes | On_no | Not_shown
+
+let read m =
   let stats = List.filter_map (Switch.Solid_color.stats m) ids in
-  if List.length stats <> List.length ids then None
+  if List.length stats <> List.length ids then Not_shown
   else
-    Option.map
-      (fun i -> i = 0)
-      (Menu_colors.lit_among ~dark:Menu_colors.light_grey stats)
+    match Menu_colors.lit_among ~dark:Menu_colors.light_grey stats with
+    | Some 0 -> On_yes
+    | Some _ -> On_no
+    | None -> Not_shown

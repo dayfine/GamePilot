@@ -17,7 +17,6 @@ let gap ~current ~target =
 
 (* Within 0.1 rad of north. *)
 let north_margin = 0.1
-
 let pointing_north d = d < north_margin || d > full_turn -. north_margin
 
 type push = {
@@ -50,7 +49,8 @@ let definitely_locked steps =
 
 let push_once steps ~push ~n d =
   let push =
-    if Float.abs d < near then { fine with scale = Float.min push.scale fine.scale }
+    if Float.abs d < near then
+      { fine with scale = Float.min push.scale fine.scale }
     else push
   in
   let hold_ms =
@@ -74,7 +74,8 @@ let rec turn steps target ~push ~n ~unlocked =
         unlock_if_locked steps target ~push
     | Some current ->
         let d = gap ~current ~target in
-        log steps (Printf.sprintf "at %.3f, target %.3f, gap %.3f." current target d);
+        log steps
+          (Printf.sprintf "at %.3f, target %.3f, gap %.3f." current target d);
         if Float.abs d < close_enough then Ok ()
         else
           let push = push_once steps ~push ~n d in

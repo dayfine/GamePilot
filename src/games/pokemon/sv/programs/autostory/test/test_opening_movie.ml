@@ -3,7 +3,7 @@ open OUnit2
 let ok = function Ok v -> v | Error message -> assert_failure message
 let id = "sv.bedroom.l_stick"
 let template_hash = String.make 64 'a'
-let plan_path = "../plans/000-opening-movie.plan.json"
+let plan_path = "../plans/00.01-opening-movie.plan.json"
 let frames = ok (Wire.read_image_probes "bedroom.probes.jsonl")
 
 let backend width height : Wire.backend =

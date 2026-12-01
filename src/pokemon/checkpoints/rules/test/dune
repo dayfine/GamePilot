@@ -1,0 +1,8 @@
+(test
+ (name test_can_change)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.engine_postcondition
+  gamepilot.engine_rules
+  gamepilot.pokemon_rules))

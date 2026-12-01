@@ -6,13 +6,14 @@
     read here. *)
 
 val rows : int
-(** 2. *)
+(** How many rows the tutorial's menu has, and so how many strips are read: 2.
+*)
 
 val options_row : int
-(** 0. *)
+(** The row {!cursor} returns with Options highlighted: 0. *)
 
 val save_row : int
-(** 1. *)
+(** The row {!cursor} returns with Save highlighted: 1. *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** The rows' strips. *)

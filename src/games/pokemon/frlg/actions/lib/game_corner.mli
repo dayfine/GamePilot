@@ -25,6 +25,19 @@ val yen_per_coin : int
 val coins_of_args : where:string -> Json_field.obj -> (purchase, string) result
 (** ["coins"] (a positive multiple of 50) or ["up_to"], not both. *)
 
+val coins_option : string
+(** ["coins"]: the program's option ([--options coins=2800]) for how many coins
+    an [up_to] purchase fills the Coin Case to, so a run buys only what the dex
+    still needs. *)
+
+val coins_declared : Run_options.declared
+(** The {!coins_option} as Dex Collection declares it: optional, 1 to
+    {!max_coins}. *)
+
+val apply_options : Run_options.t -> purchase -> purchase
+(** An [Up_to] with the {!coins_option} in place of the plan's total; a [Coins]
+    purchase as written. *)
+
 val to_buy : held:int -> purchase -> int
 (** The coins to buy with [held] in the Coin Case. *)
 

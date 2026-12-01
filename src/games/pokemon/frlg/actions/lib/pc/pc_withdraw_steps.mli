@@ -4,30 +4,23 @@
     runs in tests against looks made up by hand. New: the fork has no withdraw.
     It reads the screens as {!Pc_deposit_steps} does and keeps its bounds.
 
-    The walk: A at the PC, on a message a wait first and B only at the second
-    settled look in a row (as {!Pc_deposit_steps}: "Which PC should be
-    accessed?" has the PC list right behind it in pokefirered pc.inc, so a B on
-    the first look can cancel the list), A on the PC list's top row ("BILL'S PC"
-    or "SOMEONE'S PC") once read, A on WITHDRAW POKéMON once read (UP toward it
-    from a lower row). The box screen opens on the box the PC was last left on,
-    the hand on its first slot (pokefirered [InitCursor]). The hand goes along
-    the box's 30 slots, row by row, RIGHT on the first row, LEFT on the second
-    (DOWN between them), until PKMN DATA names a species; A there, A on WITHDRAW
-    (a Pokémon's menu's first row, once read), and the game moves it into the
-    party's first free slot ([Task_WithdrawMon]). Once PKMN DATA is blank again
-    (the hand is over the emptied slot), with more to take a wait (the party
-    panel slides away first) and the walk on from that slot; with nothing left,
-    B through "Continue BOX operations?" (B is NO), the storage menu and the PC
-    list to the overworld, seen twice.
+    The opening and the walk of the boxes are {!Pc_box_walk}'s. On a slot where
+    PKMN DATA names a species the walk takes: A there, A on WITHDRAW (a
+    Pokémon's menu's first row, once read), and the game moves it into the
+    party's first free slot (pokefirered [Task_WithdrawMon]). Once PKMN DATA is
+    blank again (the hand is over the emptied slot), with more to take a wait
+    (the party panel slides away first) and the walk on from that slot; with
+    nothing left, B through "Continue BOX operations?" (B is NO), the storage
+    menu and the PC list to the overworld, seen twice.
 
-    Three boxes are searched: the one the PC opens on, then the one before it (L
-    at the walk's last slot, and that box walked backward from there, so the
-    hand needs no presses to come back), then the one after it (R twice, from
-    the box before's first slot, and walked forward). L and R are the fork's box
-    change (PokemonFRLG_BoxOrganization.cpp, which moves the hand to another box
-    by pressing R or L once per box and counts on the hand keeping its slot);
-    searching the neighbours is new. Box names are not read: a failure names the
-    boxes by where they sit.
+    All 14 boxes are searched (pokefirered [TOTAL_BOXES_COUNT]), the nearest
+    first: the one the PC opens on, then the one before it (LEFT once on the box
+    title), then the one after it (RIGHT twice from there), then RIGHT once for
+    each of the other 11, each walked from its first slot. A Pokémon deposited
+    when its box was full lands in the next box with room, and Dex Collection's
+    23 left both shiny Clefairy two boxes on, where three boxes missed them
+    (console B, 2026-11-30). Searching beyond the PC's box is new. Box names are
+    not read: a failure names the boxes by where they sit.
 
     Which Pokémon: the first the hand finds holding nothing, of any species
     ({!start}) or of the one asked for ({!start_for_species}); for several
@@ -36,40 +29,47 @@
     holds no Mail (the PC takes none that does), and once withdrawn its mail
     index is 0xFF (pokefirered [BoxMonToMon], src/pokemon.c, sets
     [MON_DATA_MAIL] to [MAIL_NONE]). One holding an item (PKMN DATA prints its
-    name) is passed: Retro Mail given to it would ask to switch items. A slot
-    whose panel shows something but no species (an egg) is passed, and so is one
-    whose item line did not read. A Pokémon's menu gets three looks to read its
-    cursor and first row (its first frame did not read on mGBA). Fails when no
-    box Pokémon holding nothing (of a species still to be taken) is found in the
-    three boxes, after any already withdrawn, when a message comes after
-    WITHDRAW ("Your party's full!"), or as {!Pc_deposit_steps} on a screen that
-    does not settle. *)
+    name) is passed: Retro Mail given to it would ask to switch items; a pick
+    holding {!Anything} takes it too. A slot whose panel shows something but no
+    species (an egg) is passed, and so is one whose item line did not read. A
+    Pokémon's menu gets three looks to read its cursor and first row (its first
+    frame did not read on mGBA). Fails when no box Pokémon holding nothing (of a
+    species still to be taken) is found in the 14 boxes, after any already
+    withdrawn, when a message comes after WITHDRAW ("Your party's full!"), or as
+    {!Pc_deposit_steps} on a screen that does not settle. *)
 
-type look = {
+type look = Pc_box_walk.look = {
   view : Frlg_readers.Pc_screen.view;
-  label : string option;  (** The text of the cursor's row, when read. *)
+  label : string option;
   species : string option;
-      (** The species slug PKMN DATA shows, on a box screen, when read. *)
   panel_empty : bool option;
-      (** PKMN DATA is flat: the hand is over an empty slot
-          ({!Frlg_readers.Pc_box_screen.panel_occupied}). *)
   holds_item : bool option;
-      (** PKMN DATA's held-item line has text
-          ({!Frlg_readers.Pc_box_screen.holds_item}). *)
 }
-(** One look at the PC's screen: the view, the cursor row's label, and on a box
-    screen PKMN DATA's species and whether it is blank. *)
+(** {!Pc_box_walk.look}. *)
 
-type pick = { species : string option  (** A slug; [None]: any species. *) }
+(** Whether a box Pokémon holding an item may be taken. *)
+type holding =
+  | Nothing
+      (** Only one whose held-item line is blank: Retro Mail given to it later
+          would otherwise ask to switch items. *)
+  | Anything
+      (** One holding an item too, once the item line reads: for a Pokémon
+          withdrawn only to evolve (a wild Shellder can hold a Pearl). *)
+
+type pick = {
+  species : string option;  (** A slug; [None]: any species. *)
+  holding : holding;
+}
 (** What a box Pokémon must be to be taken, as PKMN DATA shows it: a selector,
     so a pick can name more of a Pokémon (shiny, a move) once the box screen
-    reads it. Any pick takes only one holding nothing. *)
+    reads it. *)
 
 val any : pick
-(** Any species. *)
+(** Any species, holding nothing. *)
 
-val of_species : string -> pick
-(** This species (a slug, any case). *)
+val of_species : ?holding:holding -> string -> pick
+(** This species (a slug, any case), holding nothing unless [holding] says
+    otherwise. *)
 
 val named : pick list -> string list
 (** The species these picks name, in order; a pick of any species names none. *)
@@ -111,4 +111,5 @@ val box_slots : int
 
 val max_looks : int -> int
 (** The looks {!next} may take for this many Pokémon, the slots walked included:
-    240 (three boxes walked), and 40 more for each after the first. *)
+    the opening's 240 and all 14 boxes walked, and 40 more for each after the
+    first. *)

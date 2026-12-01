@@ -53,3 +53,11 @@ val end_place : Postconditions.t -> Postconditions.t option
     which FireRed reckons from the plan (the start's tile until a walk moves
     it), so it would hold at the start of a checkpoint that does not move (ACE
     01-enter-code, at its PC). *)
+
+val can_change :
+  Action.t Engine_rules.Event_action.t ->
+  Engine_postcondition.Postcondition.result ->
+  bool
+(** Whether an event's action can make a promise of a change: never a walk
+    ([route], [ready], [legs], [step]; but money when it fights on the way), a
+    Fly ([fly]) or a save; anything else may. *)

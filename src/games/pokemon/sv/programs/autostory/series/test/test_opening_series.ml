@@ -1,8 +1,8 @@
 (* new_game: console A's wire log of 00.00-new-game's first pass
    (2026-11-30: English, look 1, "Kosmos", Violet launched from HOME's first
    tile), replayed through the series' replay; settings: its wire log of
-   001-settings's second pass (2026-11-30: the save, the 17 rows already set
-   by the first, the save prompt answered Yes); map_tutorial: 002-map-tutorial's
+   01.01-options's second pass (2026-11-30: the save, the 17 rows already set
+   by the first, the save prompt answered Yes); map_tutorial: 01.02-map-tutorial's
    fourth pass in a row (2026-11-30: the save, the house's walks and talks, the Rotom
    Phone, the map's tutorial and fixed view).
 
@@ -14,10 +14,10 @@ open OUnit2
 module Runs = Sv_autostory_series.Runs
 
 let plan_dir = "../../plans"
-let plan = Filename.concat plan_dir "000-opening-movie.plan.json"
+let plan = Filename.concat plan_dir "00.01-opening-movie.plan.json"
 let new_game_plan = Filename.concat plan_dir "00.00-new-game.plan.json"
-let settings_plan = Filename.concat plan_dir "001-settings.plan.json"
-let map_tutorial_plan = Filename.concat plan_dir "002-map-tutorial.plan.json"
+let settings_plan = Filename.concat plan_dir "01.01-options.plan.json"
+let map_tutorial_plan = Filename.concat plan_dir "01.02-map-tutorial.plan.json"
 
 let replay ?(plan = plan) log code _ =
   match Runs.replay log plan [] with

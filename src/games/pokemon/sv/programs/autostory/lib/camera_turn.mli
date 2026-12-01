@@ -3,12 +3,12 @@
     the right stick until the minimap's N ({!Sv_readers.Radar_north}) puts the
     camera within 0.0105 rad of a bearing. At most 20 pushes: each sideways
     (left to turn clockwise), held the gap times 640 ms per radian (320 once
-    within 0.05), 64 ms at least, then 800 ms centred, pushed 1 over the
-    push's number (0.5 over once within 0.05), 0.117 at least. When the N
-    first reads within 0.1 of north, the minimap may be locked north-up: a
-    push left 800 ms, and if it still reads north, the minimap is unlocked
-    ([unlock_minimap]) and the count starts again. After 20 pushes it stops
-    where it is, as the fork's does. *)
+    within 0.05), 64 ms at least, then 800 ms centred, pushed 1 over the push's
+    number (0.5 over once within 0.05), 0.117 at least. When the N first reads
+    within 0.1 of north, the minimap may be locked north-up: a push left 800 ms,
+    and if it still reads north, the minimap is unlocked ([unlock_minimap]) and
+    the count starts again. After 20 pushes it stops where it is, as the fork's
+    does. *)
 
 type game_steps = {
   read_bearing : unit -> float option;
