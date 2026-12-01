@@ -5,7 +5,6 @@
 
 module L = Plza_story.Look
 module P = Plza_story.Catch_plan
-module W = Plza_walk.Wild_zone_one
 module C = Plza_fake_console.Fake_console
 
 let case name input expectation = { Table_test.name; input; expectation }
@@ -83,17 +82,30 @@ let lock z c =
 
 let party z c = Some (if z.catches && thrown c then z.party + 1 else z.party)
 
+(* The plans' routes (03.10's and 03.11's catch_in_zone args). *)
+let waypoint name x y stop_radius : Plza_walk.Map_leg.waypoint =
+  { name; pin = { x; y }; stop_radius }
+
+let road_entry = waypoint "the road entry" 456. 231. 0.
+let spot_100 = waypoint "the 100 spot" 442. 227. 12.
+let spot_80 = waypoint "the 80 spot" 408. 234. 12.
+
+let routes : Plza_story.Zone_catch.routes =
+  {
+    fourth_species = Some [ road_entry; spot_100 ];
+    fifth_species = Some [ spot_80 ];
+  }
+
 let to_spot_100 =
   {
     pins = [ (476., 224.); (470., 226.); (456., 231.); (442., 227.) ];
-    heading_to =
-      [ W.road_entry.pin; W.road_entry.pin; W.spot_100.pin; W.spot_100.pin ];
+    heading_to = [ road_entry.pin; road_entry.pin; spot_100.pin; spot_100.pin ];
   }
 
 let to_spot_80 =
   {
     pins = [ (442., 227.); (408., 234.) ];
-    heading_to = [ W.spot_80.pin; W.spot_80.pin ];
+    heading_to = [ spot_80.pin; spot_80.pin ];
   }
 
 let zone ?(route = to_spot_100) ?(party = 3) ?(catches = true) ?(plate_y = 0.5)
@@ -125,7 +137,7 @@ let run ?(lines = fun l -> String.starts_with ~prefix:"[PLZA] catch_in_zone" l)
     z () =
   let c = C.create () in
   let steps = C.steps ~party:(party z) ~lock:(lock z) c (screen z) in
-  let r = Plza_story.Zone_catch.run steps ~max_throws:12 in
+  let r = Plza_story.Zone_catch.run steps ~max_throws:12 routes in
   String.concat "\n"
     ((match r with
      | Ok () -> "ok"

@@ -2,10 +2,10 @@
     the check that the player is out. Ported from
     PokemonLZA_AutoStoryZone1.h/.cpp.
 
-    The catch spots are named by the distance, in metres, that the objective
-    marker (the zone's far gate) reads on screen there: the 100 spot on the
-    plaza's road (Scatterbug), the 80 spot by the blue kiosk. The fork names its
-    spots the same way (PokemonLZA_AutoStoryZone1Road.h). *)
+    Where it differs: the routes to the zone's catch spots (the fork's road
+    entry, 100 spot and 80 spot) are the plans' data, 03.10's and 03.11's
+    [catch_in_zone] routes ({!Engine_plan_format.Waypoint_route_decode}); the
+    way out by the far gate stays here, as it is chosen from the pin read. *)
 
 val rocks : Map_leg.waypoint
 (** Taunie's rocks (476, 224), where 03.10 starts. *)
@@ -16,18 +16,6 @@ val rocks_radius : float
 
 val near_rocks : Map_leg.point -> bool
 (** The pin within {!rocks_radius} of {!rocks}. *)
-
-val road_entry : Map_leg.waypoint
-(** Off the rocks onto the road, on the way to {!spot_100}. *)
-
-val spot_100 : Map_leg.waypoint
-(** The 100 spot (442, 227), stop radius 12: the far gate's marker reads 100 m.
-*)
-
-val spot_80 : Map_leg.waypoint
-(** The 80 spot (408, 234), stop radius 12 (the marker reads 80 m): the sidewalk
-    by the blue kiosk (Weedle and Pichu lawn), inside the zone and clear of its
-    reticle ring and the map's centre. *)
 
 val pin_in_zone : Map_leg.point -> bool
 (** Inside the zone's outline (traced from map frames, every pin read in the
