@@ -74,7 +74,7 @@ let titles n = List.init n (fun _ -> title)
 
 let not_found =
   "no horsea holding nothing in the box the PC opened on, the box before it, \
-   the box after it"
+   the box after it, the other 11"
 
 let cases =
   [
@@ -98,14 +98,21 @@ let cases =
            (slots P.box_slots @ titles 1 @ [ help ] @ titles 3 @ [ horsea ]))
         (presses_equal
            (walk @ to_title @ [ Box_left; Wait ] @ into_box @ [ A ])) );
-    ( "three boxes of nothing: fails naming all three" >:: fun _ ->
+    ( "14 boxes of nothing: before, after, then RIGHT through the rest, then \
+       fails naming them"
+    >:: fun _ ->
+      let rest = List.init 11 (fun _ -> titles 4 @ slots P.box_slots) in
+      let walk_rest =
+        List.init 11 (fun _ -> to_title @ [ Box_right ] @ into_box @ walk)
+      in
       assert_that
         (presses start
            (slots P.box_slots @ titles 4 @ slots P.box_slots @ titles 5
-          @ slots P.box_slots))
+          @ slots P.box_slots @ List.concat rest))
         (presses_equal
            (walk @ to_title @ [ Box_left ] @ into_box @ walk @ to_title
-          @ [ Box_right; Box_right ] @ into_box @ walk @ [ Fail not_found ])) );
+          @ [ Box_right; Box_right ] @ into_box @ walk @ List.concat walk_rest
+          @ [ Fail not_found ])) );
   ]
 
 let () = run_test_tt_main ("pc withdraw box change" >::: cases)

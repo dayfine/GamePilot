@@ -25,6 +25,7 @@ type moved = Moved of walk * D.press | Out_of_boxes
 let withdraw_row = "WITHDRAW POKéMON"
 let columns = 6
 let box_slots = 30
+let total_boxes = 14
 
 (* Looks at a slot whose panel shows something but no species, before the
    hand moves on: the panel may still be drawing. *)
