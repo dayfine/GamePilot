@@ -100,10 +100,10 @@ let arrow_probe ~picture ~id ~template filters =
 let probes ~picture ~(assets : Blob_assets.t) =
   List.concat
     [
-      Switch.Box_color.probe ~picture ~id:white_edge_id white_edge;
+      Box_color.probe ~picture ~id:white_edge_id white_edge;
       arrow_probe ~picture ~id:black_arrow_id
         ~template:assets.dialog_black_arrow black_arrow_ranges;
-      Switch.Box_color.probe ~picture ~id:blue_corner_id blue_corner;
+      Box_color.probe ~picture ~id:blue_corner_id blue_corner;
       arrow_probe ~picture ~id:white_arrow_id
         ~template:assets.dialog_white_arrow white_arrow_ranges;
       arrow_probe ~picture ~id:teal_arrow_id ~template:assets.dialog_teal_arrow
@@ -116,18 +116,18 @@ let arrow_found m id template =
     (Switch.Find_probe.read m id)
 
 let white_box m =
-  match Switch.Box_color.read m white_edge_id with
+  match Box_color.read m white_edge_id with
   | Some s ->
-      Switch.Box_color.is_white ~min_sum:white_min_sum
+      Box_color.is_white ~min_sum:white_min_sum
         ~max_stddev_sum:white_max_stddev_sum s
   | None -> false
 
 let blue_box m =
   let blue s ratio =
-    Switch.Box_color.is_solid ~ratio ~max_distance:blue_max_distance
+    Box_color.is_solid ~ratio ~max_distance:blue_max_distance
       ~max_stddev_sum:blue_max_stddev_sum s
   in
-  match Switch.Box_color.read m blue_corner_id with
+  match Box_color.read m blue_corner_id with
   | Some s ->
       List.exists (blue s) blues && arrow_found m white_arrow_id white_arrow
   | None -> false

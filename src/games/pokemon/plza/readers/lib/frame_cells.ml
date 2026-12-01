@@ -18,15 +18,13 @@ let cells =
           } ))
 
 let probes ~picture =
-  List.concat_map (fun (id, b) -> Switch.Box_color.probe ~picture ~id b) cells
+  List.concat_map (fun (id, b) -> Box_color.probe ~picture ~id b) cells
 
 let read m =
   let means =
     List.filter_map
       (fun (id, _) ->
-        Option.map
-          (fun (s : Switch.Box_color.stats) -> s.mean)
-          (Switch.Box_color.read m id))
+        Option.map (fun (s : Box_color.stats) -> s.mean) (Box_color.read m id))
       cells
   in
   if List.length means = List.length cells then Some means else None
