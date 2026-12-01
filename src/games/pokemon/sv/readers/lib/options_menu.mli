@@ -7,7 +7,9 @@
     highlighted row: its name searched in x 80 to 620, its value in x 660 to
     1000 (between the arrows), y 140 to 940, with ink every channel 0 to 100. On
     console A's frames a template scores 0.003 at most on its own row or value
-    and 0.088 at least on any other. *)
+    and 0.088 at least on any other. The templates are cut from the English
+    game's text, so another language's names and values do not match them: the
+    reader finds no row there. *)
 
 val row_template : string -> string
 (** A row's name template from the repo root,
