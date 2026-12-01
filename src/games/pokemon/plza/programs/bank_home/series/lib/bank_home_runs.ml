@@ -27,7 +27,8 @@ let run_checkpoint ~log ~picture ~moves templates report (plan : P.Plan.t) =
 (* One attempt: Pokémon HOME's templates read and the checkpoint run. Its
    start check reaches its start from anywhere, so a reload asks nothing
    more. *)
-let attempt moves ~log ~picture ~reload:_ report plan : Attempts.outcome =
+let attempt moves ~log ~picture ~reload:_ ~save_end:_ report plan :
+    Attempts.outcome =
   match Home_templates.load () with
   | Error e -> Series.failed ~repeats:true "assets" e
   | Ok templates -> (

@@ -14,9 +14,11 @@ The tile is found by HOME's title in Traditional Chinese (朱 for Scarlet, 紫 f
 
 01.01-options starts in the bedroom with free control, where 00.01-opening-movie ends, with the game in English or Traditional Chinese (`--options language=en` or `zh-Hant`; the checkpoints after 00.00-new-game read the game's text, and a run past the new game in another language is refused before it starts). It saves first, as the fork does at each tutorial checkpoint. Then it opens Options and sets text speed Fast, skip move learning On, send to boxes Automatic, give nicknames Off, camera support Off, autosave Off, show nicknames Don't show, skip cutscenes On and helping functions Off. The rest keep their defaults and the volumes are left alone. Autosave Off means later checkpoints restart from that save.
 
-01.02-map-tutorial starts in the bedroom with free control, where 01.01-options ends, and saves first. It goes downstairs, where the Skwovet stops the player, then talks with Mom in the kitchen and Clavell at the front door. It dresses up upstairs, talks with Clavell in the living room, and takes the Rotom Phone outside. It ends after opening the map, clearing the map app's tutorial, setting the map to fixed view and closing the phone. To run it again, close the game from HOME and start it, which reloads the bedroom save.
+01.02-map-tutorial starts in the bedroom with free control, where 01.01-options ends, and saves first. It goes downstairs, where the Skwovet stops the player, then talks with Mom in the kitchen and Clavell at the front door. It dresses up upstairs, talks with Clavell in the living room, and takes the Rotom Phone outside. It ends after opening the map, clearing the map app's tutorial, setting the map to fixed view and closing the phone. If it fails, close the game from HOME and start it, which reloads the bedroom save.
 
 01.06-catch-tutorial starts at the gate with the main menu open, where 01.05-mom-sandwich ends, and saves first. It walks to Nemona in five legs, each a camera turn by the minimap's N and a timed walk: up the path past the rock, toward the path's bend, along the cliff by the path and round its corner, west past a bush, then north through the gap. The first walks end either at the bend or a few metres short of it by the cliff; sliding along the cliff brings both to the gap, and once Nemona's scene starts the legs left are skipped. The fork places two map markers instead and retries the checkpoint until it passes. It then presses A through Nemona's catch tutorial and its battle with a Lechonk until the overworld returns (with B after each A, so it does not talk to her again), and ends with the main menu open, pressing X again while the overworld shows, as the fork does. The battle may be lost; the story goes on.
+
+01.04-nemona-battle, 01.05-mom-sandwich and 01.06-catch-tutorial are each four events in their plan: the save, the walk (its legs, each a compass heading in degrees and a time with the stick up, then forward until a dialog box), the talk mashed through, and opening the main menu. A run that stops names the event it stopped in.
 
 To run 00.01-opening-movie alone, start during the opening movie, or while the seated player’s left-stick prompt is visible. The program assumes you prepared that start. It can recognize Switch system screens, but cannot distinguish another in-game scene before it starts pressing A.
 
@@ -46,6 +48,8 @@ cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-
 
 Use the full program ID `sv.autostory`. The opening precedes the first save. To repeat it, start again from 00.00-new-game, which closes the game and makes a new one.
 
+A checkpoint that passes saves the game where it ends, after its end checks, so the game can be closed between checkpoints and the next one starts from that save. 00.00-new-game is the exception: it ends in the opening movie, before the game can save. `--no-save-after-pass` skips the end save. Replaying a recorded attempt (below) makes no end save, because the attempts recorded so far had none.
+
 For an offline run, give the Switch backend a video file. GamePilot uses its fake controller and records the same checkpoint events and wire log.
 
 ```sh
@@ -74,7 +78,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 01.05-mom-sandwich | To the gate, Mom's sandwich |
 | 01.06-catch-tutorial | Nemona's catch tutorial |
 
-<!-- plans: 119ca2a8a868 -->
+<!-- plans: 86e37669d68e -->
 <!-- /generated -->
 
 ## When it stops

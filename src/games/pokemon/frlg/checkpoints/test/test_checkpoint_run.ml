@@ -72,7 +72,8 @@ let walks file () =
       match (e.kind, at) with
       | Game (Route r), Some (at : Pokemon_engine.Pose.observed) ->
           let world =
-            Frlg_overworld.Frlg_steps.with_holes_avoided world r.avoid_holes
+            Frlg_overworld.Frlg_steps.with_avoid_holes world
+              ~avoid_holes:r.avoid_holes
           in
           let legs =
             Result.bind (Frlg_overworld.Route_target.place_of world at)

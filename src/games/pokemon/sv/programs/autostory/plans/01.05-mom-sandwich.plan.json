@@ -5,17 +5,35 @@
   "metadata": {
     "phase": "testing",
     "source": "PA 005, PokemonSV_AutoStory_Segment_03.cpp (checkpoint_05)",
-    "notes": "Starts on the beach with the main menu open, where 01.04-nemona-battle ends. Saves first, turns the camera by the minimap's N and walks up from the beach to the gate, talks to Mom, mashes A through her talk (she gives her sandwich), and ends with the main menu open."
+    "notes": "Starts on the beach with the main menu open, where 01.04-nemona-battle ends. Saves first, turns the camera by the minimap's N and walks up from the beach to the gate, talks to Mom, mashes A through her talk (she gives her sandwich), and ends with the main menu open. Where it differs: the fork's legs are 1.92 and 1.13 rad from the N (249.99 and 295.26 degrees here); its first passes just left of the rock by the stairs and from a reloaded save (a few metres east on the court) walked into it on 2 of 6 runs; 242.54 (2.05 rad) turns the walk a little further left of it."
   },
   "checkpoint": {
     "id": "01.05-mom-sandwich",
     "title": "To the gate, Mom's sandwich",
     "events": [
       {
+        "id": "save",
+        "kind": "save",
+        "why": "the tutorial save, so a failed run reloads the checkpoint's start"
+      },
+      {
+        "id": "walk_to_mom",
+        "kind": "walk",
+        "why": "camera turns by the minimap's N, up the stairs to the gate, then the stick only until Mom's dialog",
+        "args": {
+          "legs": [[242.54, 7000], [295.26, 0]],
+          "end": "dialog"
+        }
+      },
+      {
         "id": "mom_sandwich",
-        "kind": "game_action",
-        "action": "mom_sandwich",
-        "why": "save, walk to the gate, talk to Mom, take her sandwich and open the main menu"
+        "kind": "mash_until_overworld",
+        "why": "A mashed through Mom's talk, which gives her sandwich"
+      },
+      {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "X until the main menu, where the fork ends each checkpoint"
       }
     ]
   }

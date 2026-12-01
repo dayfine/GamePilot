@@ -24,8 +24,11 @@
     this module's lines as they read).
 
     An event's [once_per_save] is the game's to honour in its handler: only the
-    game knows what its save already holds. The runner neither saves nor
-    reloads: the caller (or {!Repeat_until}) decides that. *)
+    game knows what its save already holds. The runner never reloads (the
+    caller, or {!Repeat_until}, decides that), and saves only a passing end when
+    asked ([save_end]).
+
+    The end save is not in the fork's runner ({!End_save}). *)
 
 open Engine_plan
 
@@ -37,6 +40,7 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Plan.RAW) : sig
       T.Postconditions.t * (T.Postconditions.t -> T.Postconditions.reads) ->
     ?on_event:(int -> Log_line.Make(T).t Event_progress.t -> unit) ->
     ?events:Event_range.t ->
+    ?save_end:bool ->
     say:(Log_line.Make(T).t -> unit) ->
     Game.Make(T)(Raw).t ->
     Plan.Make(T)(Raw).checkpoint ->
@@ -70,5 +74,11 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Plan.RAW) : sig
       ["[Run] <checkpoint>: start at #13 <event>, to #14 <event>, of 14 events"].
       A range that stops before the last event checks neither [end_at] nor
       [end_state] (logged as
-      ["... stopped after #<n> (--to-event): end not checked"]). *)
+      ["... stopped after #<n> (--to-event): end not checked"]).
+
+      With [save_end] ([false] by default), once a run over the whole checkpoint
+      (not a range from a later event or to an earlier one) has passed, its end
+      checks included, or passed already at its end, the game saves
+      ({!End_save.Make.run}). A save that fails fails the run. A run that failed
+      saves nothing. *)
 end

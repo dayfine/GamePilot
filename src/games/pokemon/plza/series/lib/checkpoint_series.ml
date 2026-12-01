@@ -13,6 +13,7 @@ type attempt =
   log:(string -> unit) ->
   picture:Wire.box ->
   reload:bool ->
+  save_end:bool ->
   Watch_report.t ->
   P.Plan.t ->
   outcome
@@ -62,9 +63,9 @@ let result_of = function
    as nothing: a program's attempt wakes it first ([wake_screen]), after the
    initial-screen check. *)
 let woken (attempt : attempt) : attempt =
- fun ~log ~picture ~reload report plan ->
+ fun ~log ~picture ~reload ~save_end report plan ->
   Switch.Stick_wake.run ();
-  attempt ~log ~picture ~reload report plan
+  attempt ~log ~picture ~reload ~save_end report plan
 
 let run_attempt setup plan n ~attempt ~reload ~already_at_start =
   let checkpoint_id = plan.P.Plan.checkpoint.checkpoint_id in
@@ -77,7 +78,8 @@ let run_attempt setup plan n ~attempt ~reload ~already_at_start =
     ~failed:(fun ~repeats ~at ~reason -> failed ~repeats at reason)
     ~result_of
     (fun ~log ~(backend : Wire.backend) report ->
-      setup.attempt ~log ~picture:backend.viewport ~reload report plan)
+      setup.attempt ~log ~picture:backend.viewport ~reload
+        ~save_end:setup.flags.save_after_pass report plan)
 
 let run setup (plan : P.Plan.t) (t : Chain.trial) ~reload =
   let id = plan.checkpoint.checkpoint_id in
