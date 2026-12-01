@@ -164,3 +164,15 @@
   image_probe_fixtures)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_surf_blob)
+ (modules test_surf_blob)
+ (deps
+  (glob_files fixtures/surf.*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.frlg_readers
+  image_probe_fixtures))
