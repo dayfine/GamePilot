@@ -556,8 +556,7 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/32-articuno.plan.json
-frlg 32-articuno from SeafoamIslands_B4F (9, 3) north: 5 game_action
-level_parasect: [candy_level] game_action {"species":"parasect","target_level":100,"evolve":false,"keep_moves":["spore","stun-spore"],"expect_moves":["spore","stun-spore"],"max_candies":50}
+frlg 32-articuno from SeafoamIslands_B4F (9, 3) north: 4 game_action
 cure.catcher: [use_item] game_action {"item":"full-heal","target_slot":1}
 cure.swiper: [use_item] game_action {"item":"full-heal","target_slot":2}
 save_cured: [save_game] game_action {}
