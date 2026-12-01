@@ -28,7 +28,10 @@
     failure names the direction, not the fork's map position.
 
     The player's pose after the push is reckoned here, as the fork's run state
-    does after the event. *)
+    does after the event, and after a whole push the boulder where it stands
+    now, or gone through a hole, for the walks after it
+    ({!Frlg_overworld.Frlg_steps.with_boulder_pushed}, as the fork records a
+    push in Programs/AutoStory/PokemonFRLG_AutoStoryBoulders.cpp). *)
 
 type args = {
   direction : Grid_geometry.Direction.t;
