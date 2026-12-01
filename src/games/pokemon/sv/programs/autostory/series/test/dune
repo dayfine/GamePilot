@@ -3,7 +3,7 @@
  (deps
   opening.wire.jsonl
   still_seated.wire.jsonl
-  ../../plans/000-opening-movie.plan.json)
+  ../../plans/00.01-opening-movie.plan.json)
  (libraries
   ounit2
   gamepilot.sv_autostory_series

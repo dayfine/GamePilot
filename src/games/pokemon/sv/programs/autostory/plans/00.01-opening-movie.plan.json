@@ -8,7 +8,7 @@
     "postconditions": {}
   },
   "checkpoint": {
-    "id": "000-opening-movie",
+    "id": "00.01-opening-movie",
     "title": "Stand up and walk left in the bedroom",
     "events": [
       {

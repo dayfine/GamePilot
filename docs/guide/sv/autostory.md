@@ -15,7 +15,7 @@ For the opening checkpoint, use a fresh save after confirming the character’s 
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 000-opening-movie --to 000-opening-movie --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.01-opening-movie --to 00.01-opening-movie --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -33,7 +33,7 @@ To check a recorded attempt offline, run the following from the repository root,
 ```sh
 (cd src && opam exec -- dune build bin/gamepilot.exe)
 src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
-  src/games/pokemon/sv/programs/autostory/plans/000-opening-movie.plan.json
+  src/games/pokemon/sv/programs/autostory/plans/00.01-opening-movie.plan.json
 ```
 
 ## What happens
@@ -41,9 +41,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |
 |---|---|
-| 000-opening-movie | Stand up and walk left in the bedroom |
+| 00.01-opening-movie | Stand up and walk left in the bedroom |
 
-<!-- plans: 35a61f6de2ab -->
+<!-- plans: f2bc74fee395 -->
 <!-- /generated -->
 
 ## When it stops

@@ -6,7 +6,7 @@ open OUnit2
 module Runs = Sv_autostory_series.Runs
 
 let plan_dir = "../../plans"
-let plan = Filename.concat plan_dir "000-opening-movie.plan.json"
+let plan = Filename.concat plan_dir "00.01-opening-movie.plan.json"
 
 let replay log code _ =
   match Runs.replay log plan [] with
