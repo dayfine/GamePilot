@@ -90,6 +90,8 @@ let action_effect ~where action args =
         map (of_capture ~single:false) (A.Capture_plan.decode args)
     | "wild_rng", _ | "static_rng", _ ->
         map (of_capture ~single:true) (A.Capture_plan.decode args)
+    (* Its species is the gift's, read for the fossil: no member used. *)
+    | "revive_fossil", _ -> Ok no_effect
     | "gift_rng", _ ->
         let decode ~where a = Json_field.string ~where "species" a in
         map

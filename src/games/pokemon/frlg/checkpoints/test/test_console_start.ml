@@ -889,8 +889,24 @@ let test_rng_party_room_and_needs () =
           { item = "ultra-ball"; count = 99; for_ = "static_rng" };
       ])
 
+(* The fossil hand-over reads the gift's species for its fossil; nobody in
+   the party does it, so it needs and uses no member. *)
+let revive_fossil_plan =
+  capture_plan_of ~action:"revive_fossil"
+    {|{"species": "hitmonchan", "species_option": "target"}|}
+
+let revive_fossil_cases =
+  [
+    case "revive_fossil needs no party member"
+      (fun () -> describe_needs revive_fossil_plan)
+      "";
+    case "revive_fossil uses no party member"
+      (fun () -> String.concat ", " (chain_need [ revive_fossil_plan ]).used)
+      "";
+  ]
+
 let () =
   test_rng_party_room_and_needs ();
   Table_test.run "console start"
     (start_cases @ preflight_cases @ deposit_cases @ capture_ball_cases
-   @ room_cases @ room_row_cases)
+   @ room_cases @ room_row_cases @ revive_fossil_cases)

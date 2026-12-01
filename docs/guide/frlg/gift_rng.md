@@ -127,7 +127,7 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gif
 <!-- generated:preflight -->
 | Resume from | The pre-flight checks |
 |---|---|
-| 01-gift-rng | hitmonchan in the party (revive_fossil) |
+| 01-gift-rng |  |
 <!-- /generated -->
 
 - **Shiny claimed:** Succeeds once the Summary shows the star; the runner saves.
