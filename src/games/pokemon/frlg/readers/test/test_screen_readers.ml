@@ -190,8 +190,11 @@ let route12_case image probes =
 
 let () =
   let captured =
-    Image_probe_fixtures.read_image_probes
-      "fixtures/route12.switch.probes.jsonl"
+    List.concat_map Image_probe_fixtures.read_image_probes
+      [
+        "fixtures/route12.switch.probes.jsonl";
+        "fixtures/route12.mgba.probes.jsonl";
+      ]
   in
   Table_test.run "Route 12 bridge"
     (List.map (fun (image, probes) -> route12_case image probes) captured
