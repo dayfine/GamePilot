@@ -1,8 +1,7 @@
 (** How a FireRed wild battle ended after a ball: a catch only when the caught
     Pokémon's nickname question ("Give a nickname to the caught ...?", its
-    Yes/No arrow, {!Frlg_readers.Dialog.yes_no_arrow}) holds for
-    {!caught_hold_ms}; the foe fainting when the battle ends without it; and a
-    pause when a black screen does not clear.
+    Yes/No, {!sight}) holds for {!caught_hold_ms}; the foe fainting when the
+    battle ends without it; and a pause when a black screen does not clear.
 
     Ported from the fork's wait for the throw
     (Programs/AutoStory/PokemonFRLG_AutoStoryCaptureConsole.cpp): the nickname
@@ -45,9 +44,12 @@ val caught_hold_ms : float
 (** What the latest frame shows. *)
 type sight =
   | Nickname_question
-      (** The Yes/No arrow over a text box
-          ({!Frlg_readers.Dialog.yes_no_arrow}): after a ball, "Give a nickname
-          to the caught ...?". *)
+      (** After a ball, "Give a nickname to the caught ...?": the Yes/No arrow
+          over a text box ({!Frlg_readers.Dialog.yes_no_arrow}), or the battle's
+          YES/NO box ({!Frlg_readers.Battle_yes_no.yes_no_box}, where the Switch
+          shows the question) with no HP box beside it (not
+          {!Frlg_readers.Battle_yes_no.move_learn}, a move to learn after the
+          foe fainted). *)
   | Black  (** A black fade ({!Frlg_readers.Screen_facts}). *)
   | Other  (** Anything else: the battle's messages, a Pokédex page. *)
 
@@ -64,7 +66,7 @@ type game_steps = {
 
 val probes : Wire.probe_spec list
 (** The readers {!live_game_steps} read: the dialog and its Yes/No arrow, the
-    screen's fade and the Start menu. *)
+    battle's YES/NO box, the screen's fade and the Start menu. *)
 
 val live_game_steps : unit -> game_steps
 (** The steps on the console ({!Pacing_steps.overworld_shows} for the
