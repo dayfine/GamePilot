@@ -191,6 +191,7 @@ let run_policy_case ~verdicts ~catch_outcome ~shiny_on ~attempts ~party =
   let miss_n = ref 0 in
   let catch_n = ref 0 in
   let summary_slots = ref [] in
+  let hand_overs = ref 0 in
   let pc : Wild_rng.policy_catch_steps =
     {
       find_encounter =
@@ -208,6 +209,7 @@ let run_policy_case ~verdicts ~catch_outcome ~shiny_on ~attempts ~party =
           incr catch_n;
           catch_outcome);
       finish_catch = (fun _ -> true);
+      hand_over = (fun _ -> incr hand_overs);
     }
   in
   let steps : Wild_rng.game_steps =
@@ -286,7 +288,7 @@ let test_visual_shiny_and_reset_loop () =
   in
   check_eq
     ~show:(Option.value ~default:"ok")
-    "catch pause stops loop" (Some "static_rng_catch_paused")
+    "a shiny's catch pause hands it over" (Some "needs_takeover")
     (Static_rng.failure_code r4.end_);
   check_eq ~show:string_of_int "pause finds" 1 finds4;
   check_eq ~show:string_of_int "pause catches" 1 catches4;
@@ -467,6 +469,7 @@ let test_watch_counters_and_attempt_logging () =
       on_miss = (fun ~party:_ -> ());
       catch_battle = (fun () -> Caught caught_summary);
       finish_catch = (fun _ -> true);
+      hand_over = (fun _ -> failwith "no takeover expected");
     }
   in
   let steps : Wild_rng.game_steps =
@@ -511,6 +514,7 @@ let test_park_shiny () =
       on_miss = (fun ~party:_ -> incr misses);
       catch_battle = (fun () -> failwith "parking used a battle input");
       finish_catch = (fun _ -> failwith "parking finished a catch");
+      hand_over = (fun _ -> failwith "no takeover expected");
     }
   in
   let steps : Wild_rng.game_steps =

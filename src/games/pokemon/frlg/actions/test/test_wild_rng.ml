@@ -293,6 +293,7 @@ let decide_policy ?(found = true) ?intro_verdict ~catch_outcome
         (fun _ ->
           add "finish_catch";
           finish_ok);
+      hand_over = (fun reason -> add ("hand_over: " ^ reason));
     }
   in
   let game_steps : Wild_rng.game_steps =
@@ -525,16 +526,35 @@ let policy_decisions =
     case "policy catch without visual check catches and checks summary"
       (decide_policy ~catch_outcome:(Caught caught_summary) ~shiny:true ~party:4)
       "find, catch_battle, finish_catch, summary 5 => passes (balls=2)";
-    case "catch runner pause stops cleanly without summary"
+    case "a shiny's catch pause hands it over, nothing reset"
       (decide_policy ~intro_verdict:Shiny
          ~catch_outcome:
            (Paused { reason = "max turns reached"; summary = caught_summary })
          ~shiny:true ~party:5)
-      "find, intro shiny, catch_battle => wild_rng_catch_paused (balls=none)";
-    case "catch runner no_balls maps to out_of_balls"
+      "find, intro shiny, catch_battle, hand_over: the catch paused: max turns \
+       reached => needs_takeover (balls=none)";
+    case "a shiny's catch out of balls hands it over"
       (decide_policy ~intro_verdict:Shiny
          ~catch_outcome:(No_balls caught_summary) ~shiny:true ~party:5)
-      "find, intro shiny, catch_battle => wild_rng_out_of_balls (balls=none)";
+      "find, intro shiny, catch_battle, hand_over: out of the plan's balls => \
+       needs_takeover (balls=none)";
+    case "an unknown intro's failed catch hands it over"
+      (decide_policy ~intro_verdict:Unknown
+         ~catch_outcome:
+           (Failed { reason = "could not heal"; summary = caught_summary })
+         ~shiny:true ~party:5)
+      "find, intro unknown, catch_battle, hand_over: the catch failed: could \
+       not heal => needs_takeover (balls=none)";
+    case "a shiny whose foe fainted is no takeover"
+      (decide_policy ~intro_verdict:Shiny
+         ~catch_outcome:(Foe_fainted caught_summary) ~shiny:true ~party:5)
+      "find, intro shiny, catch_battle => wild_rng_failed (balls=none)";
+    case "a catch pause with no intro check pauses as before"
+      (decide_policy
+         ~catch_outcome:
+           (Paused { reason = "max turns reached"; summary = caught_summary })
+         ~shiny:true ~party:5)
+      "find, catch_battle => wild_rng_catch_paused (balls=none)";
     case "no encounter fails before intro check"
       (decide_policy ~found:false ~intro_verdict:Shiny
          ~catch_outcome:(Caught caught_summary) ~shiny:true ~party:5)
@@ -558,6 +578,7 @@ let policy_decisions =
                 add (Printf.sprintf "catch#%d" !attempt);
                 Caught caught_summary);
             finish_catch = (fun _ -> true);
+            hand_over = (fun _ -> failwith "no takeover expected");
           }
         in
         let game_steps : Wild_rng.game_steps =
@@ -613,6 +634,7 @@ let policy_decisions =
                 add (Printf.sprintf "policy_catch#%d" !attempt);
                 Caught caught_summary);
             finish_catch = (fun _ -> true);
+            hand_over = (fun _ -> failwith "no takeover expected");
           }
         in
         let game_steps : Wild_rng.game_steps =
@@ -995,6 +1017,7 @@ let wild_counters_policy ?(found = true) ?intro_verdict ~catch_outcome ~shiny
       on_miss = (fun ~party:_ -> ());
       catch_battle = (fun () -> catch_outcome);
       finish_catch = (fun _ -> true);
+      hand_over = (fun _ -> failwith "no takeover expected");
     }
   in
   let game_steps : Wild_rng.game_steps =
