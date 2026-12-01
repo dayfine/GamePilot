@@ -25,6 +25,7 @@ type button =
   | Plus  (** the Switch's + *)
   | Minus  (** the Switch's - *)
   | LStick  (** a click of the Switch's left stick *)
+  | RStick  (** a click of the Switch's right stick *)
 
 val all_buttons : button list
 (** Every button, in the daemon's bit order (protocol/v1). *)
@@ -36,8 +37,8 @@ val button_of_string : string -> button option
 (** The button a wire name stands for; [None] for an unknown name. *)
 
 val switch_only : button -> bool
-(** [Home], [X], [Y], [ZL], [ZR], [Plus], [Minus] and [LStick] (the left stick's
-    click): the daemon refuses them on any backend but the Switch. *)
+(** [Home], [X], [Y], [ZL], [ZR], [Plus], [Minus], [LStick] and [RStick] (the
+    sticks' clicks): the daemon refuses them on any backend but the Switch. *)
 
 type stick = private float * float
 (** A stick's tilt [(x, y)], each in -1..1, as CoreLib's [JoystickPosition]: [x]

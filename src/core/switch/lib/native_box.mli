@@ -1,4 +1,4 @@
-(** A box in the pixels of a 1920x1080 frame, where the fork's PLZA readers are
+(** A box in the pixels of a 1920x1080 frame, where the fork's readers are
     measured. A box the fork gives as fractions of the frame is cropped as the
     fork crops it (CommonFramework/ImageTools/ImageBoxes.cpp): left, top, width
     and height each times the frame's size, plus a half, truncated. The probe
@@ -26,4 +26,4 @@ val shifted : ?dx:int -> ?dy:int -> t -> t
 val probe_box : picture:Wire.box -> t -> Wire.box option
 (** The box relative to the game picture at [picture] in the frame (the
     [hello]'s viewport; the whole frame on [native]), or [None] when it is not
-    wholly inside ({!Switch.Picture_box.whole}). *)
+    wholly inside ({!Picture_box.whole}). *)

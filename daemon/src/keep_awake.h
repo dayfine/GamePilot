@@ -34,7 +34,7 @@ struct KeepAwakeOptions {
   std::string key = "B";
 };
 
-constexpr std::string_view kRightStickKey = "RStick";
+constexpr std::string_view kRightStickKey = "RStickNudge";
 
 // Whether `key` names a keep-awake key: a button, or kRightStickKey.
 bool keep_awake_key(const std::string& key);

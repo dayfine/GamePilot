@@ -12,6 +12,6 @@ let probe ~picture ~id box { low; high } =
     (Option.map
        (fun box ->
          Wire.color_count_probe ~id ~box ~delivery:Every ~min:low ~max:high)
-       (Native_box.probe_box ~picture box))
+       (Switch.Native_box.probe_box ~picture box))
 
 let share = Switch.Color_share.read

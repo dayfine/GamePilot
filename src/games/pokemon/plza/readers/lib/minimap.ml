@@ -34,7 +34,7 @@ let ring =
 let cell_box (row, col) =
   let w = box_width /. float_of_int cells
   and h = box_height /. float_of_int cells in
-  Native_box.of_fractions
+  Switch.Native_box.of_fractions
     {
       left = box_left +. (w *. float_of_int col);
       top = box_top +. (h *. float_of_int row);

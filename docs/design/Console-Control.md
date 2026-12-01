@@ -232,7 +232,7 @@ Keep-awake exists because an idle Switch dims its screen, and a dimmed screen re
 
 - **The game's default**: each game in the program registry declares a safe keep-awake (seconds and
   key, or off). FireRed declares B every 180 s; PLZA declares the right-stick nudge up then down
-  (`RStick`), moving its `--keepawake-key RStick` out of `plza/series/lib/checkpoint_series.ml`
+  (`RStickNudge`), moving its `--keepawake-key RStickNudge` out of `plza/series/lib/checkpoint_series.ml`
   (B backs out of its new-game menus, A answers). A game that declares nothing, and a console with
   no game yet, get the right-stick nudge every 180 s.
 - **The console's override**: `keepawake` in `consoles.json` (seconds, 0 = off, and the key)
@@ -359,7 +359,7 @@ the guide send people there first. It is never in the path, though:
    borrowing, a run leaving a session behind, sessions recording the wire log only. The agents'
    rules (`.agents/`) move from notes and `--keepawake 0` to reserve and release in the same PR.
    About 3 days later, a small PR turns the restorer on for console B and removes the setting.
-5. Keep-awake: the registry's game defaults (FireRed B, PLZA's `RStick` moved out of its series,
+5. Keep-awake: the registry's game defaults (FireRed B, PLZA's `RStickNudge` moved out of its series,
    the right-stick nudge for the rest), the `consoles.json` override, the setting in
    `console.json`, the set-keep-awake RPC, the toggles and `console keepawake --console ID`.
 6. `ctl --console ID`, and the shared wake step.

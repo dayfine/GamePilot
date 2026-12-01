@@ -1,7 +1,7 @@
 let tab_id = "boxes_screen.tab"
 let party_id = "boxes_screen.party_title"
-let tab : Native_box.t = { x = 130; y = 30; w = 110; h = 36 }
-let party_title : Native_box.t = { x = 100; y = 100; w = 240; h = 40 }
+let tab : Switch.Native_box.t = { x = 130; y = 30; w = 110; h = 36 }
+let party_title : Switch.Native_box.t = { x = 100; y = 100; w = 240; h = 40 }
 let white_min = 200
 let white = Color_count.white white_min
 
