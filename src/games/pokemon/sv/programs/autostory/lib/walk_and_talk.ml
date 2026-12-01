@@ -5,7 +5,7 @@ type screen = {
   yes_no : Sv_readers.Yes_no.t;
   dialog : Sv_readers.Dialog_box.t;
   overworld : bool;
-  map : bool;
+  map : Sv_readers.Map_screen.t;
   bearing : float option;
 }
 
@@ -15,7 +15,7 @@ let nothing =
     yes_no = Not_shown;
     dialog = No_dialog;
     overworld = false;
-    map = false;
+    map = Not_shown;
     bearing = None;
   }
 
@@ -28,7 +28,9 @@ type game_steps = {
 
 let ( let* ) = Result.bind
 
-type leg = { bearing : float; walk_ms : int }
+type leg =
+  | Turn of { bearing : float; walk_ms : int }
+  | Marker of { marker : Phone_map.marker; walk_ms : int }
 
 type route = {
   name : string;
@@ -61,7 +63,11 @@ let menu_steps steps route : Overworld_menu.game_steps =
     read_screen =
       (fun () ->
         let s = steps.read_screen () in
-        { overworld = s.overworld; menu_open = s.menu_open; map = s.map });
+        {
+          overworld = s.overworld;
+          menu_open = s.menu_open;
+          map = s.map <> Not_shown;
+        });
     submit = steps.submit;
     now = steps.now;
     failed = failed route;
@@ -79,6 +85,25 @@ let walk_steps steps route : Story_walk.game_steps =
     failed = failed route;
   }
 
+(* The white A button is not read on these walks. *)
+let phone_steps steps route : Phone_map.game_steps =
+  {
+    read_screen =
+      (fun () ->
+        let s = steps.read_screen () in
+        {
+          overworld = s.overworld;
+          dialog = s.dialog;
+          yes_no = s.yes_no;
+          white_a = false;
+          map = s.map;
+        });
+    submit = steps.submit;
+    now = steps.now;
+    failed = failed route;
+    log = log steps route;
+  }
+
 let turn_steps steps route : Camera_turn.game_steps =
   {
     read_bearing = (fun () -> (steps.read_screen ()).bearing);
@@ -93,9 +118,9 @@ let nemona_battle =
     name = "Nemona battle";
     legs =
       [
-        { bearing = 3.72; walk_ms = 3200 };
-        { bearing = 4.55; walk_ms = 4800 };
-        { bearing = 5.27; walk_ms = 0 };
+        Turn { bearing = 3.72; walk_ms = 3200 };
+        Turn { bearing = 4.55; walk_ms = 4800 };
+        Turn { bearing = 5.27; walk_ms = 0 };
       ];
     mode = Directional_spam_a;
     talk = "starting the battle.";
@@ -106,23 +131,57 @@ let mom_sandwich =
   {
     name = "Mom's sandwich";
     legs =
-      [ { bearing = 2.05; walk_ms = 7000 }; { bearing = 1.13; walk_ms = 0 } ];
+      [
+        Turn { bearing = 2.05; walk_ms = 7000 };
+        Turn { bearing = 1.13; walk_ms = 0 };
+      ];
     mode = Directional;
     talk = "get Mom's sandwich.";
     talked = "back in the overworld.";
   }
 
-let walk_release_ms = 400
+let catch_tutorial =
+  {
+    name = "catch tutorial";
+    legs =
+      [
+        Marker
+          {
+            marker = { cursor = (-0.688, 0.359); cursor_ms = 480 };
+            walk_ms = 6000;
+          };
+        Marker
+          {
+            marker = { cursor = (-0.141, 0.922); cursor_ms = 480 };
+            walk_ms = 0;
+          };
+      ];
+    mode = Directional;
+    talk = "the catch tutorial: Nemona and the Lechonk.";
+    talked = "finished the catch tutorial.";
+  }
+
+(* The stick's release after a leg's walk: the fork's 400 ms after a camera
+   turn, 160 ms after a marker. *)
+let turn_release_ms = 400
+let marker_release_ms = 160
 let door_limit_ms = 20_000
 let mash_limit_ms = 360_000
 
 let rec play_legs steps route = function
   | [] -> Ok ()
   | leg :: rest ->
-      let* () = Camera_turn.face (turn_steps steps route) leg.bearing in
-      if leg.walk_ms > 0 then
-        Input.stick_with steps.submit (0., 1.) ~hold_ms:leg.walk_ms
-          ~release_ms:walk_release_ms;
+      let* walk_ms, release_ms =
+        match leg with
+        | Turn { bearing; walk_ms } ->
+            let* () = Camera_turn.face (turn_steps steps route) bearing in
+            Ok (walk_ms, turn_release_ms)
+        | Marker { marker; walk_ms } ->
+            let* () = Phone_map.set_marker (phone_steps steps route) marker in
+            Ok (walk_ms, marker_release_ms)
+      in
+      if walk_ms > 0 then
+        Input.stick_with steps.submit (0., 1.) ~hold_ms:walk_ms ~release_ms;
       play_legs steps route rest
 
 let run steps route =

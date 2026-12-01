@@ -1,9 +1,10 @@
 (** SV AutoStory's checkpoints that walk to someone and talk, as the fork plays
-    them: save; for each leg, the camera turned to a bearing ({!Camera_turn})
-    and the stick up for a time, 400 ms released; forward until a dialog box (20
-    s at most, {!Story_walk.until_dialog}); A mashed until the overworld (360 s
-    at most); the main menu opened, where the fork ends each checkpoint
-    (PokemonSV_AutoStoryTools.cpp). *)
+    them: save; for each leg, the camera turned to a bearing ({!Camera_turn}) or
+    a new map marker set ({!Phone_map.set_marker}), then the stick up for a
+    time, released 400 ms after a turn and 160 ms after a marker; forward until
+    a dialog box (20 s at most, {!Story_walk.until_dialog}); A mashed until the
+    overworld (360 s at most); the main menu opened, where the fork ends each
+    checkpoint (PokemonSV_AutoStoryTools.cpp). *)
 
 type screen = {
   menu_open : bool;
@@ -12,7 +13,7 @@ type screen = {
   yes_no : Sv_readers.Yes_no.t;  (** {!Sv_readers.Yes_no.read}. *)
   dialog : Sv_readers.Dialog_box.t;  (** {!Sv_readers.Dialog_box.read}. *)
   overworld : bool;  (** {!Sv_readers.Overworld.shown}. *)
-  map : bool;  (** {!Sv_readers.Map_screen.read} other than [Not_shown]. *)
+  map : Sv_readers.Map_screen.t;  (** {!Sv_readers.Map_screen.read}. *)
   bearing : float option;  (** {!Sv_readers.Radar_north.read}. *)
 }
 (** What the checkpoint reads on screen. *)
@@ -28,11 +29,13 @@ type game_steps = {
 }
 (** What the checkpoint reads and does in the game. *)
 
-type leg = {
-  bearing : float;  (** The camera's bearing, radians from north. *)
-  walk_ms : int;  (** The stick up for this long after; 0 for none. *)
-}
-(** One leg of a walk: the camera turned, then the stick up. *)
+(** One leg of a walk: the player turned, then the stick up for [walk_ms] (0 for
+    none). *)
+type leg =
+  | Turn of { bearing : float; walk_ms : int }
+      (** The camera turned to [bearing], radians from north. *)
+  | Marker of { marker : Phone_map.marker; walk_ms : int }
+      (** A new map marker set, which turns the player toward it. *)
 
 type route = {
   name : string;  (** Log and failure lines start ["SV <name>: "]. *)
@@ -56,6 +59,17 @@ val mom_sandwich : route
     fork's first leg is 1.92, which passes just left of the rock by the stairs
     and from a reloaded save (a few metres east on the court) walked into it on
     2 of 6 runs; 2.05 turns the walk a little further left of it. *)
+
+val catch_tutorial : route
+(** Checkpoint 006 (PokemonSV_AutoStory_Segment_03.cpp), from 01.05's end (the
+    main menu open at the gate): a marker with the cursor at (-0.688, 0.359) for
+    480 ms, then 6 s; a marker at (-0.141, 0.922) for 480 ms; the stick only to
+    Nemona; her catch tutorial and its battle with a Lechonk mashed through to
+    the overworld, which may be lost (the story goes on). Where it differs: the
+    fork clears the dialog until the battle, presses A through the battle
+    ([run_wild_battle_press_A]) until the dialog, and clears it until the
+    overworld, each watching for its screen; here A is mashed throughout, as in
+    {!nemona_battle} (no battle reader yet). *)
 
 val run : game_steps -> route -> (unit, Engine_run.Failure.cause) result
 (** Play the route from its start to the main menu opened after the talk. *)

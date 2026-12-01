@@ -15,6 +15,7 @@ let route_actions walk_and_talk =
     [
       ("nemona_battle", Walk_and_talk.nemona_battle);
       ("mom_sandwich", Walk_and_talk.mom_sandwich);
+      ("catch_tutorial", Walk_and_talk.catch_tutorial);
     ]
 
 let run ?on_event ~log ~backend ~l_stick_png ~options ~new_game ~change_settings

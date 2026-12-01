@@ -16,6 +16,8 @@ The tile is found by HOME's title in Traditional Chinese (朱 for Scarlet, 紫 f
 
 01.02-map-tutorial starts in the bedroom with free control, where 01.01-options ends, and saves first. It goes downstairs, where the Skwovet stops the player, then talks with Mom in the kitchen and Clavell at the front door. It dresses up upstairs, talks with Clavell in the living room, and takes the Rotom Phone outside. It ends after opening the map, clearing the map app's tutorial, setting the map to fixed view and closing the phone. To run it again, close the game from HOME and start it, which reloads the bedroom save.
 
+01.06-catch-tutorial starts at the gate with the main menu open, where 01.05-mom-sandwich ends, and saves first. It sets a marker on the map and walks toward it, sets a second one, and walks on to Nemona. Each marker turns the player toward it once the phone is closed. Opening the map also puts it in fixed view if it is rotating. It then presses A through Nemona's catch tutorial and its battle with a Lechonk until the overworld returns, and ends with the main menu open. The battle may be lost; the story goes on.
+
 To run 00.01-opening-movie alone, start during the opening movie, or while the seated player’s left-stick prompt is visible. The program assumes you prepared that start. It can recognize Switch system screens, but cannot distinguish another in-game scene before it starts pressing A.
 
 <!-- generated:options -->
@@ -37,7 +39,7 @@ A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 01.05-mom-sandwich --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 01.06-catch-tutorial --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -70,8 +72,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 01.03-pick-starter | To Nemona's house, pick the starter, swap its moves |
 | 01.04-nemona-battle | To the beach, battle Nemona |
 | 01.05-mom-sandwich | To the gate, Mom's sandwich |
+| 01.06-catch-tutorial | Nemona's catch tutorial |
 
-<!-- plans: 0d3ffbe22fab -->
+<!-- plans: 97d4d300b768 -->
 <!-- /generated -->
 
 ## When it stops
