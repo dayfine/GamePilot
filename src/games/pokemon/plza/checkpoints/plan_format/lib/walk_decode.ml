@@ -11,18 +11,6 @@ let ( let+ ) = F.( let+ )
    decoder that raised read them, so args with two bad fields report the same
    one. *)
 
-(* [[angle degrees, walk ms], ...] *)
-let leg ~where i : Yojson.Safe.t -> (leg, string) result = function
-  | `List [ `Int angle; `Int walk_ms ] ->
-      Ok { angle_deg = float_of_int angle; walk_ms }
-  | _ -> F.error "%slegs[%d] is not [angle degrees, walk ms]." where i
-
-let legs ~where args =
-  let* legs = F.field ~where "legs" args in
-  match legs with
-  | `List rows -> F.mapi_list (leg ~where) rows
-  | _ -> F.error "%slegs is not a list of legs." where
-
 let not_an_end where =
   F.error
     "%send must be \"fade_white\", \"fade_black\", \"dialog\", \"prompt\", \
@@ -72,7 +60,7 @@ let to_starter ~where args move =
 let move ~where args =
   let* wait_before_ms = optional ~where "wait_before_ms" args F.int in
   let* style = style ~where args in
-  let+ legs = legs ~where args in
+  let+ legs = Engine_plan_format.Stick_leg_decode.legs ~where args in
   { legs; style; wait_before_ms = Option.value ~default:0 wait_before_ms }
 
 let walk ~where args =
