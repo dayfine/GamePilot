@@ -3,10 +3,13 @@
  (deps ../plans/00.01-opening-movie.plan.json bedroom.probes.jsonl)
  (libraries
   ounit2
+  matchers
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_autostory
   gamepilot.sv_actions
   gamepilot.sv_engine
   gamepilot.run_options
-  gamepilot.engine_run))
+  gamepilot.engine_run)
+ (preprocess
+  (pps ppx_test_matcher)))

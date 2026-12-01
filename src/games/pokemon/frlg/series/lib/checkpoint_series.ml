@@ -173,8 +173,8 @@ let on_pass ?passed (setup : Run.setup) (cp : Run.checkpoint) ~next runs =
     keep_uncapped_end setup cp.id ~next runs
 
 (* {1 A repeating checkpoint} Each round is one run (its attempts inside it),
-   saved like any checkpoint's pass: on the Switch in the game
-   (--save-after-pass), on mGBA as the run's end.ss, the next round's start.
+   saved like any checkpoint's pass: in the game (--save-after-pass), and on
+   mGBA also as the run's end.ss, the next round's start.
    The rounds go on until the goal, read after each passing round, holds
    (Engine_series.Round_trials). *)
 

@@ -21,6 +21,7 @@ let route ~fight : Action.t =
       target = { map = "CeladonCity"; tiles = []; facing = None };
       fight_wild = fight;
       fight_trainers = false;
+      avoid_holes = true;
     }
 
 let can doing promise = assert_that (can_change doing promise) (equal_to true)

@@ -1,27 +1,29 @@
 (** A PLZA program's checkpoints on the Switch, each run its own daemon (the
     program's viewport, native; Live_run.Series_daemons, so the watch page keeps
     its URL across runs) and run folder (Live_run.Daemon_run), as FireRed's, but
-    without save states or an in-game save: PLZA saves by autosave. Within a run
-    ({!Run_attempts}), an attempt found off its start reloads once and checks
-    again, and a plan's [retries] reload and try again; each attempt is its own
-    run folder. A passing checkpoint hands the console to the next one as it
-    ends. The watch page shows each run's plan, its events moving with the
-    runner, and the run. What each attempt does on the console is the program's
-    ({!program}), after the screen is woken when it asks ({!woken}). Moved from
-    plza.autostory's series (Plza_autostory_series.Runs) when
-    pokemon_home.bank-plza came. *)
+    without save states or an in-game save: PLZA saves by autosave (the runner's
+    save of a passing end does nothing). Within a run ({!Run_attempts}), an
+    attempt found off its start reloads once and checks again, and a plan's
+    [retries] reload and try again; each attempt is its own run folder. A
+    passing checkpoint hands the console to the next one as it ends. The watch
+    page shows each run's plan, its events moving with the runner, and the run.
+    What each attempt does on the console is the program's ({!program}), after
+    the screen is woken when it asks ({!woken}). Moved from plza.autostory's
+    series (Plza_autostory_series.Runs) when pokemon_home.bank-plza came. *)
 
 type attempt =
   log:(string -> unit) ->
   picture:Wire.box ->
   reload:bool ->
+  save_end:bool ->
   Watch_report.t ->
   Plza_engine.Plan.t ->
   Run_attempts.outcome
 (** One attempt of a plan, in its daemon's session: [picture] is the hello's
-    game picture, [reload] that it goes back to the latest autosave first, the
-    report the watch page's run of the plan, whose run the attempt ends. An
-    exception it lets out fails the attempt here, the watch run ended. *)
+    game picture, [reload] that it goes back to the latest autosave first,
+    [save_end] that a passing end is saved ([--save-after-pass]), the report the
+    watch page's run of the plan, whose run the attempt ends. An exception it
+    lets out fails the attempt here, the watch run ended. *)
 
 type program = {
   check_plans : Plza_engine.Plan.t list -> (unit, string) result;

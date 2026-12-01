@@ -68,8 +68,9 @@ sh run/run_checkpoints_on_mgba.sh frlg.mail_glitch \
 ```
 
 Each checkpoint starts from its save state, `$GAMEPILOT_STATES/<ID>.start.ss`. The runner passes
-`--watch`, so the run has its own page (`docs/getting-started.md`, What you see). `--speed S` runs
-the game S times as fast. One run at a time: a second runner waits for the first.
+`--watch`, so the run has its own page (`docs/getting-started.md`, What you see). A run that
+passes is saved in the game before its end state is kept, as on the Switch (`--save-after-pass`,
+the default; `--no-save-after-pass` skips it). `--speed S` runs the game S times as fast. One run at a time: a second runner waits for the first.
 
 The runner starts mGBA with `open`, so it is macOS only today. On macOS, turn App Nap off for
 mGBA once, so a hidden mGBA keeps full speed:

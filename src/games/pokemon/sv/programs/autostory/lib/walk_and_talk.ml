@@ -6,7 +6,7 @@ type screen = {
   dialog : Sv_readers.Dialog_box.t;
   overworld : bool;
   map : bool;
-  bearing : float option;
+  north : float option;
 }
 
 let nothing =
@@ -16,7 +16,7 @@ let nothing =
     dialog = No_dialog;
     overworld = false;
     map = false;
-    bearing = None;
+    north = None;
   }
 
 type game_steps = {
@@ -28,7 +28,7 @@ type game_steps = {
 
 let ( let* ) = Result.bind
 
-type leg = { bearing : float; walk_ms : int }
+type leg = { heading_deg : float; walk_ms : int }
 
 type route = {
   name : string;
@@ -82,7 +82,7 @@ let walk_steps steps route : Story_walk.game_steps =
 
 let turn_steps steps route : Camera_turn.game_steps =
   {
-    read_bearing = (fun () -> (steps.read_screen ()).bearing);
+    read_north = (fun () -> (steps.read_screen ()).north);
     submit = steps.submit;
     unlock_minimap =
       (fun () -> Overworld_menu.unlock_minimap (menu_steps steps route));
@@ -94,9 +94,9 @@ let nemona_battle =
     name = "Nemona battle";
     legs =
       [
-        { bearing = 3.72; walk_ms = 3200 };
-        { bearing = 4.55; walk_ms = 4800 };
-        { bearing = 5.27; walk_ms = 0 };
+        { heading_deg = 146.86; walk_ms = 3200 };
+        { heading_deg = 99.30; walk_ms = 4800 };
+        { heading_deg = 58.05; walk_ms = 0 };
       ];
     mode = Directional_spam_a;
     talk = "starting the battle.";
@@ -108,7 +108,10 @@ let mom_sandwich =
   {
     name = "Mom's sandwich";
     legs =
-      [ { bearing = 2.05; walk_ms = 7000 }; { bearing = 1.13; walk_ms = 0 } ];
+      [
+        { heading_deg = 242.54; walk_ms = 7000 };
+        { heading_deg = 295.26; walk_ms = 0 };
+      ];
     mode = Directional;
     talk = "get Mom's sandwich.";
     talked = "back in the overworld.";
@@ -120,11 +123,11 @@ let catch_tutorial =
     name = "catch tutorial";
     legs =
       [
-        { bearing = 1.6; walk_ms = 2500 };
-        { bearing = 0.84; walk_ms = 3900 };
-        { bearing = 0.40; walk_ms = 12000 };
-        { bearing = 1.35; walk_ms = 3500 };
-        { bearing = 0.23; walk_ms = 0 };
+        { heading_deg = 268.33; walk_ms = 2500 };
+        { heading_deg = 311.87; walk_ms = 3900 };
+        { heading_deg = 337.08; walk_ms = 12000 };
+        { heading_deg = 282.65; walk_ms = 3500 };
+        { heading_deg = 346.82; walk_ms = 0 };
       ];
     mode = Directional;
     talk = "the catch tutorial: Nemona and the Lechonk.";
@@ -142,8 +145,8 @@ let talk_started steps =
   let s = steps.read_screen () in
   s.dialog <> No_dialog || not s.overworld
 
-let play_leg steps route { bearing; walk_ms } =
-  let* () = Camera_turn.face (turn_steps steps route) bearing in
+let play_leg steps route { heading_deg; walk_ms } =
+  let* () = Camera_turn.face (turn_steps steps route) ~heading_deg in
   if walk_ms > 0 then
     Input.stick_with steps.submit (0., 1.) ~hold_ms:walk_ms
       ~release_ms:walk_release_ms;

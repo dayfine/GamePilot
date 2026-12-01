@@ -1,13 +1,29 @@
 module Failure = Engine_run.Failure
 
 type game_steps = {
-  read_bearing : unit -> float option;
+  read_north : unit -> float option;
   submit : Story_input.submit;
   unlock_minimap : unit -> (unit, Failure.cause) result;
   log : string -> unit;
 }
 
 let full_turn = 2. *. Float.pi
+let degrees_per_turn = 360.
+
+(* The N sits clockwise of the minimap's top by as much as the camera faces
+   anticlockwise of north. *)
+let north_angle_of_heading heading_deg =
+  let n = Float.rem (degrees_per_turn -. heading_deg) degrees_per_turn in
+  let n = if n < 0. then n +. degrees_per_turn else n in
+  n /. degrees_per_turn *. full_turn
+
+let heading_of_north_angle n =
+  let h =
+    Float.rem (full_turn -. n) full_turn /. full_turn *. degrees_per_turn
+  in
+  if h >= degrees_per_turn then h -. degrees_per_turn
+  else if h < 0. then h +. degrees_per_turn
+  else h
 
 let gap ~current ~target =
   let d = Float.rem target full_turn -. current in
@@ -45,7 +61,7 @@ let log steps line = steps.log ("SV camera turn: " ^ line)
 let definitely_locked steps =
   Story_input.right_stick steps.submit (-1., 0.) ~hold_ms:probe_push_ms
     ~release_ms:probe_release_ms;
-  match steps.read_bearing () with Some d -> pointing_north d | None -> false
+  match steps.read_north () with Some d -> pointing_north d | None -> false
 
 let push_once steps ~push ~n d =
   let push =
@@ -68,7 +84,7 @@ let rec turn steps target ~push ~n ~unlocked =
     log steps (Printf.sprintf "%d pushes; stopping where it is." max_pushes);
     Ok ())
   else
-    match steps.read_bearing () with
+    match steps.read_north () with
     | None -> Error unread
     | Some current when (not unlocked) && pointing_north current ->
         unlock_if_locked steps target ~push
@@ -76,7 +92,11 @@ let rec turn steps target ~push ~n ~unlocked =
 
 and turn_from steps target ~push ~n current =
   let d = gap ~current ~target in
-  log steps (Printf.sprintf "at %.3f, target %.3f, gap %.3f." current target d);
+  log steps
+    (Printf.sprintf "at %.1f deg, target %.1f deg, gap %.1f deg."
+       (heading_of_north_angle current)
+       (heading_of_north_angle target)
+       (-.d /. full_turn *. degrees_per_turn));
   if Float.abs d < close_enough then Ok ()
   else
     let push = push_once steps ~push ~n d in
@@ -92,4 +112,7 @@ and unlock_if_locked steps target ~push =
   in
   Result.bind result (fun () -> turn steps target ~push ~n:0 ~unlocked:true)
 
-let face steps target = turn steps target ~push:coarse ~n:0 ~unlocked:false
+let face steps ~heading_deg =
+  turn steps
+    (north_angle_of_heading heading_deg)
+    ~push:coarse ~n:0 ~unlocked:false

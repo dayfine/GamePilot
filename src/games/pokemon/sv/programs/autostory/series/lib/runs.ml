@@ -61,9 +61,9 @@ let play_new_game inputs ~log ~(backend : Wire.backend) choices =
         (Engine_run.Failure.cause ~repeats:true "bad_args"
            "new_game: its choices were not checked before the run")
 
-let run_checkpoint inputs checkpoint ~log ~backend report =
+let run_checkpoint inputs ~save_end checkpoint ~log ~backend report =
   let run ~on_event =
-    Story.run ~on_event ~log ~backend ~l_stick_png:inputs.l_stick_png
+    Story.run ~on_event ~save_end ~log ~backend ~l_stick_png:inputs.l_stick_png
       ~options:inputs.options
       ~new_game:(play_new_game inputs ~log ~backend)
       ~change_settings:(fun () ->
@@ -75,6 +75,7 @@ let run_checkpoint inputs checkpoint ~log ~backend report =
           inputs.starter)
       ~walk_and_talk:
         (Live_walk_and_talk.run ~picture:backend.viewport ~log inputs.overworld)
+      ~save:(Sv_autostory.Live_tutorial_save.run ~picture:backend.viewport ~log)
       checkpoint
   in
   match Sv_engine.Plan_watch.run ~mode:"testing" report run with
@@ -85,7 +86,7 @@ let run_checkpoint inputs checkpoint ~log ~backend report =
         ~at:failure.event_id
         ~reason:(Sv_engine.Failure.reason_to_string failure.reason)
 
-let run_trial inputs ~runs_dir daemons (plan : Sv_engine.Plan.t)
+let run_trial inputs ~save_end ~runs_dir daemons (plan : Sv_engine.Plan.t)
     (trial : Series_chain.trial) =
   let checkpoint = plan.checkpoint in
   Ok
@@ -95,12 +96,12 @@ let run_trial inputs ~runs_dir daemons (plan : Sv_engine.Plan.t)
        ~expectation:(start_screen checkpoint)
        ~create_report:(fun () -> Sv_engine.Plan_watch.create checkpoint)
        ~failed ~result_of
-       (run_checkpoint inputs checkpoint))
+       (run_checkpoint inputs ~save_end checkpoint))
 
-let run_plans ~runs_dir ~policy inputs plans daemons =
+let run_plans ~save_end ~runs_dir ~policy inputs plans daemons =
   Series_runner.run_testing ~policy ~now_ms:Run_record.now_ms ~log:print_endline
     ~entry_id:(fun (p : Sv_engine.Plan.t) -> p.checkpoint.checkpoint_id)
-    ~run_trial:(run_trial inputs ~runs_dir daemons)
+    ~run_trial:(run_trial inputs ~save_end ~runs_dir daemons)
     ~trial_of plans
 
 let opening_policy runs =
@@ -242,8 +243,11 @@ let run_series ~program ~options ~viewport plan_dir (f : unit Run_flags.flags) =
     (Switch_series.run_series ~daemon:f.daemon ~runs_dir:f.runs_dir ~backend
        ~viewport ~daemon_flags:f.daemon_flags ~port:f.port ~watch:f.watch
        ~close_game:f.close_game ~info ~checkpoints:range.selected
-       (run_plans ~runs_dir:f.runs_dir ~policy inputs plans))
+       (run_plans ~save_end:f.save_after_pass ~runs_dir:f.runs_dir ~policy
+          inputs plans))
 
+(* The wire logs replayed so far were recorded before a passing end was saved
+   in the game, so a replay makes no end save. *)
 let replay_attempt ~dir inputs checkpoint (backend : Wire.backend) =
   let log = Watch_report.log print_endline in
   let report = Sv_engine.Plan_watch.create checkpoint in
@@ -253,7 +257,8 @@ let replay_attempt ~dir inputs checkpoint (backend : Wire.backend) =
         (start_screen checkpoint)
     with
     | Error reason -> failed ~repeats:true ~at:"start" ~reason
-    | Ok () -> run_checkpoint inputs checkpoint ~log ~backend report
+    | Ok () ->
+        run_checkpoint inputs ~save_end:false checkpoint ~log ~backend report
   in
   match result with
   | Ok () -> Ok 0

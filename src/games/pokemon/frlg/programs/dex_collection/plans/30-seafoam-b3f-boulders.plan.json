@@ -108,7 +108,7 @@
         "id": "drop_to_b4f",
         "kind": "route",
         "action": "run",
-        "args": {"target": {"place": "seafoam_b4f_west_hole_landing"}},
+        "args": {"target": {"place": "seafoam_b4f_west_hole_landing"}, "avoid_holes": false},
         "why": "A step south into the hole drops the player onto B4F's water at (9, 17), surfing, above the two boulders: the current has stopped."
       }
     ]

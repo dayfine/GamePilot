@@ -47,7 +47,7 @@ type ring = { inner : float; outer : float }
 let ring = { inner = 135.; outer = 155. }
 let full_turn = 2. *. Float.pi
 
-let bearing_at (b : Wire.Blob_find.blob) =
+let north_angle_at (b : Wire.Blob_find.blob) =
   let dx = b.x +. (b.w /. 2.) -. centre.px
   and dy = centre.py -. (b.y +. (b.h /. 2.)) in
   let r = Float.hypot dx dy in
@@ -56,14 +56,14 @@ let bearing_at (b : Wire.Blob_find.blob) =
     let a = Float.atan2 dx dy in
     Some (if a < 0. then a +. full_turn else a)
 
-let bearing_of_blobs blobs =
+let north_angle_of_blobs blobs =
   List.find_map
     (fun b ->
-      if Switch.Blob_template.matches north ~max_score b then bearing_at b
+      if Switch.Blob_template.matches north ~max_score b then north_angle_at b
       else None)
     blobs
 
 let read m =
   match Switch.Find_probe.read m id with
   | [] -> None
-  | blobs -> bearing_of_blobs blobs
+  | blobs -> north_angle_of_blobs blobs

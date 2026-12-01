@@ -48,5 +48,6 @@ val check :
     over one checkpoint. *)
 
 val keeps_end : t option -> Checkpoint_trials.policy -> bool
-(** Whether a passing run's end becomes the next checkpoint's start: the
-    policy's say for a whole run, never for a partial one. *)
+(** Whether a passing run's end save state becomes the next checkpoint's start
+    ({!Checkpoint_trials.policy.keeps_end}): the policy's say for a whole run,
+    never for a partial one. *)

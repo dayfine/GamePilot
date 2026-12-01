@@ -8,7 +8,7 @@ let screen_of m : Pick_starter.screen =
     dialog = Dialog_box.read m;
     overworld = Overworld.shown m;
     map = Map_screen.read m <> Not_shown;
-    bearing = Radar_north.read m;
+    north = Radar_north.read m;
     tutorial = Tutorial_card.shown m;
   }
 

@@ -1,7 +1,8 @@
 (* One run of one checkpoint on the live emulator: a run folder, a daemon
    logging to it, the checkpoint from its start state through
    Frlg_checkpoints.Checkpoint_run with its declared end, then the saves the outcome
-   asks for (the failure frame and state, or a passing end) while the session
+   asks for (the failure frame and state, or a passing end, saved in the game
+   first unless --no-save-after-pass) while the session
    is still open, and the run's summary, KEEP and RESULTS.tsv row. The run
    shows the chain it is part of (Engine_series.Chain_progress, through [progress]),
    its plan and story lines on the daemon's watch page (Plan_watch);
@@ -126,12 +127,24 @@ let console_after setup cp log (outcome, kind) =
   | Ok () -> outcome
   | Error reason -> Failed { at = "save"; reason; repeats = true }
 
+(* On mGBA: the in-game save after a whole pass (--save-after-pass, the
+   default), before its end state is kept, so the next start holds it. *)
+let emulator_after setup cp log (outcome, kind) =
+  let steps =
+    Console_runs.after_emulator_run ~save_after_pass:setup.save_after_pass
+      ~partial:(Option.is_some cp.partial)
+      kind
+  in
+  match Console_session.after ~log ~next_frame:None steps with
+  | Ok () -> outcome
+  | Error reason -> Failed { at = "save"; reason; repeats = true }
+
 (* In the session: the chain before and after this run, the checkpoint, then
    the outcome's saves. Each run has its own daemon, so each sends the chain
    for a page that is watching it. *)
 let emulator_run setup cp log record =
   let path = Run_record.path record in
-  let outcome, _ = checkpoint_outcome setup cp log in
+  let outcome = emulator_after setup cp log (checkpoint_outcome setup cp log) in
   (match outcome with
   | Failed _ -> Daemon_run.save_failure ~log record ~save_states:true
   | Passed _
