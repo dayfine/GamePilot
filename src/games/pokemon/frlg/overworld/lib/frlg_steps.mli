@@ -122,7 +122,8 @@ val on_water : world -> Connected_maps.place -> bool
 val held_at : world -> Connected_maps.place -> Direction.t -> bool
 (** Whether holding the direction keeps the player on the place: a wall, but not
     a sign read going north or south, a ledge, someone who may walk off or a
-    trainer, an edge onto another map, or a warp to a map not loaded. *)
+    trainer, a Strength boulder (held into with Strength on, it moves), an edge
+    onto another map, or a warp to a map not loaded. *)
 
 val sign_ahead : world -> Connected_maps.place -> Direction.t -> bool
 (** Whether pressing the direction from the place reads a sign: one on the next
