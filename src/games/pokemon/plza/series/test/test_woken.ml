@@ -24,7 +24,7 @@ let batch_done = { Wire.batch_id = "b"; seq = 0; t_ms = 0. }
    for any other, "attempt" for the attempt itself. *)
 let ran outcome =
   let trace = ref [] in
-  let attempt ~log:_ ~picture:_ ~reload:_ _report _plan =
+  let attempt ~log:_ ~picture:_ ~reload:_ ~save_end:_ _report _plan =
     trace := "attempt" :: !trace;
     ignore (Effects.submit [ Wire.Wait { wait_ms = 1 } ] : Wire.batch_done);
     outcome
@@ -50,7 +50,8 @@ let ran outcome =
         let report =
           Watch_report.create ~checkpoint:"01.02-platform-to-plaza" []
         in
-        S.woken attempt ~log:ignore ~picture ~reload:true report plan)
+        S.woken attempt ~log:ignore ~picture ~reload:true ~save_end:false report
+          plan)
       () { effc }
   in
   (String.concat ", " (List.rev !trace), result)

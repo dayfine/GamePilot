@@ -1,3 +1,7 @@
+(* The SV opening movie (00.01) over a scripted Switch: the frames come from
+   bedroom.probes.jsonl on a timeline, the game's other actions and its save
+   are fakes that fail as unused unless a case gives its own save. *)
+
 open OUnit2
 
 let ok = function Ok v -> v | Error message -> assert_failure message
@@ -172,29 +176,58 @@ let complete_timeline =
     ("stick", 600.);
   ]
 
-let saves_end _ =
-  let saves = ref 0 in
-  let save () = Ok (incr saves) in
+(* Re-declared so [ppx_test_matcher] derives [match_cause]. *)
+type cause = Engine_run.Failure.cause = {
+  code : string;
+  detail : string;
+  repeats : bool;
+}
+[@@deriving test_matcher]
+
+(* The opening run to its end with save_end, [save] the game's save. *)
+let run_to_end ~save =
   let result, _, _ =
     run
       ~after_stand:[ ("movie", 9000.); ("movie", 9250.) ]
       ~save_end:true ~save (backend 1280 720) complete_timeline
   in
-  assert_equal (Ok ()) result;
-  assert_equal ~printer:string_of_int 1 !saves
+  result
 
-let failed_end_save _ =
-  let result, _, _ =
-    run
-      ~after_stand:[ ("movie", 9000.); ("movie", 9250.) ]
-      ~save_end:true (backend 1280 720) complete_timeline
-  in
-  match result with
-  | Error failure ->
-      assert_equal "save" failure.event_id;
-      assert_equal ~printer:Fun.id "save_failed: save: unused"
-        (Sv_engine.Failure.reason_to_string failure.reason)
-  | Ok () -> assert_failure "passed with a failed end save"
+let counting_save () =
+  let saves = ref 0 in
+  ((fun () -> Ok (incr saves)), saves)
+
+let saved_end_passes _ =
+  let save, _ = counting_save () in
+  Matchers.assert_that (run_to_end ~save) Matchers.is_ok
+
+let saves_end_once _ =
+  let save, saves = counting_save () in
+  ignore (run_to_end ~save);
+  Matchers.(assert_that !saves (equal_to ~printer:string_of_int 1))
+
+let failed_end_save_at_save _ =
+  Matchers.(
+    assert_that
+      (run_to_end ~save:unused_save)
+      (is_error_and_holds
+         (field
+            (fun (f : Sv_engine.Failure.t) -> f.event_id)
+            (equal_to ~printer:Fun.id "save"))))
+
+let failed_end_save_cause _ =
+  Matchers.(
+    assert_that
+      (run_to_end ~save:unused_save)
+      (is_error_and_holds
+         (field
+            (fun (f : Sv_engine.Failure.t) -> f.reason)
+            (matching
+               (function Sv_engine.Failure.Handler c -> Some c | _ -> None)
+               (match_cause
+                  ~code:(equal_to ~printer:Fun.id "save_failed")
+                  ~detail:(equal_to ~printer:Fun.id "save: unused")
+                  ~repeats:(equal_to ~printer:string_of_bool false))))))
 
 let missed backend _ =
   let timeline =
@@ -252,8 +285,10 @@ let () =
     ("opening movie"
     >::: [
            "invalid mash duration" >:: invalid_duration;
-           "a passing end saved with save_end" >:: saves_end;
-           "a failed end save fails the checkpoint" >:: failed_end_save;
+           "with save_end, a passing opening passes" >:: saved_end_passes;
+           "with save_end, a passing opening saves once" >:: saves_end_once;
+           "a failed end save fails at save" >:: failed_end_save_at_save;
+           "a failed end save's cause is save_failed" >:: failed_end_save_cause;
            "failed stand stops before walking left" >:: still_seated;
            "1080p prompt and controls" >:: complete (backend 1920 1080);
            "720p prompt and controls" >:: complete (backend 1280 720);

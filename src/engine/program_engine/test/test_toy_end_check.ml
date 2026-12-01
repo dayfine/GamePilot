@@ -44,7 +44,7 @@ let toy_game ~sign ~after =
       flag_holds = (fun _ -> false);
       position = (fun () -> None);
       between_rounds = (fun () -> Ok ());
-      save = (fun () -> Ok (log "saved"));
+      save = (fun () -> Ok ());
       reload = (fun () -> Ok ());
       log;
     }
@@ -54,8 +54,7 @@ let toy_game ~sign ~after =
 (* The run's outcome, every line it logged and every event's progress. Gold
    reads 50 at the start and 80 once an event ran; [read_gold] counts the
    reads that asked for it. *)
-let run ?events ?save_end ?postconditions ?(sign = None) ?(after = Some "inn")
-    () =
+let run ?events ?postconditions ?(sign = None) ?(after = Some "inn") () =
   let plan = Result.get_ok (decode (toy_plan ?postconditions ())) in
   let game, in_sight, moved, lines = toy_game ~sign ~after in
   let gold_reads = ref 0 in
@@ -81,9 +80,7 @@ let run ?events ?save_end ?postconditions ?(sign = None) ?(after = Some "inn")
     heard := Printf.sprintf "#%d %s" (i + 1) p :: !heard
   in
   let end_state = Option.map (fun p -> (p, observe)) plan.postconditions in
-  let result =
-    Runner.run ?end_state ?events ?save_end ~on_event game plan.checkpoint
-  in
+  let result = Runner.run ?end_state ?events ~on_event game plan.checkpoint in
   String.concat "\n"
     ((match result with Ok () -> "passed" | Error f -> Failure.to_string f)
      :: lines ()
@@ -116,9 +113,6 @@ let cases =
     case "at its end before the first event: gold, a change, is not read"
       (fun () -> starting "gold read" (at_end ()))
       "gold read 0";
-    case "at its end before the first event, with save_end: the end is saved"
-      (fun () -> starting "saved" (run ~save_end:true ~sign:(Some "inn") ()))
-      "saved";
     case "not at its end: every event runs, then the promises are checked"
       (fun () -> first_line (run ()))
       "passed";

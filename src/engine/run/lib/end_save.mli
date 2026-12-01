@@ -1,9 +1,8 @@
 (** A passing checkpoint's end saved in the game, by the run that reached it
     ({!Runner.Make.run}'s [save_end]): each checkpoint runs in its own daemon,
-    so the save is made while that run still holds the console. Not in the
-    fork's runner, where an end is saved by the verification loop
-    (Pokemon_StorySavePolicy.h) or, in SV, by the next checkpoint, which saves
-    first (PokemonSV_AutoStoryTools.cpp). *)
+    so the save is made while that run still holds the console. What the save
+    does is the game's ([Game.Make.t]'s [save]), and so is where the fork saves
+    instead: each game's handler says so. *)
 
 val save_failed_code : string
 (** ["save_failed"]: the cause of a run whose end save failed. *)

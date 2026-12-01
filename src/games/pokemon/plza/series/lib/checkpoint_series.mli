@@ -15,13 +15,15 @@ type attempt =
   log:(string -> unit) ->
   picture:Wire.box ->
   reload:bool ->
+  save_end:bool ->
   Watch_report.t ->
   Plza_engine.Plan.t ->
   Run_attempts.outcome
 (** One attempt of a plan, in its daemon's session: [picture] is the hello's
-    game picture, [reload] that it goes back to the latest autosave first, the
-    report the watch page's run of the plan, whose run the attempt ends. An
-    exception it lets out fails the attempt here, the watch run ended. *)
+    game picture, [reload] that it goes back to the latest autosave first,
+    [save_end] that a passing end is saved ([--save-after-pass]), the report the
+    watch page's run of the plan, whose run the attempt ends. An exception it
+    lets out fails the attempt here, the watch run ended. *)
 
 type program = {
   check_plans : Plza_engine.Plan.t list -> (unit, string) result;

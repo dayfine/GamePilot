@@ -21,7 +21,8 @@ type 'game flags = {
   save_after_pass : bool;
       (** Save in the game at a passing checkpoint's end, in its run
           ([--save-after-pass], the default; [--no-save-after-pass]): the
-          runner's [save_end] (Engine_run.Runner). *)
+          runner's [save_end] (Engine_run.Runner), or a game's own steps where
+          it saves another way. *)
   close_game : bool;
       (** Switch: return to HOME and close the running game after a passing
           series ([--close-game]); false by default. Failed runs keep the

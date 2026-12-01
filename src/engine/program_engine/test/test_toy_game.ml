@@ -135,12 +135,9 @@ let handler_lines lines =
 
 let forest = [ ("into_forest", at "Forest" None) ]
 
-let run_result ?end_at ?end_state ?events ?save_end ?save ?after ?flags () =
+let run_result ?end_at ?end_state ?after ?flags () =
   let game, lines = toy_game ?after ?flags () in
-  let game = { game with save = Option.value save ~default:game.save } in
-  let result =
-    Runner.run ?end_at ?end_state ?events ?save_end game (plan ()).checkpoint
-  in
+  let result = Runner.run ?end_at ?end_state game (plan ()).checkpoint in
   ( (match result with Ok () -> "passed" | Error f -> Failure.to_string f),
     lines () )
 
@@ -226,59 +223,6 @@ let run_cases =
       "[Postcondition] cf gold: passed: gained 30 (50 to 80)";
   ]
 
-(* The run's outcome, then what it saved: the handler lines from the save on
-   and the runner's save lines. *)
-let saved ?events ?save_end ?save ?(after = forest) () =
-  let outcome, lines = run_result ?events ?save_end ?save ~after () in
-  let save_lines =
-    List.filter
-      (fun l ->
-        l = "save"
-        || String.starts_with ~prefix:"[Run] cf: saving" l
-        || String.starts_with ~prefix:"[Run] cf: end" l)
-      lines
-  in
-  String.concat "\n" (outcome :: save_lines)
-
-let failing_save () =
-  Error (Failure.cause ~repeats:true "menu_closed" "no main menu")
-
-let save_cases =
-  [
-    case "save_end: a passing run saves its end once its checks pass"
-      (fun () -> saved ~save_end:true ())
-      "passed\n[Run] cf: saving its end\nsave\n[Run] cf: end saved";
-    case "without save_end: a passing run saves nothing"
-      (fun () -> saved ())
-      "passed";
-    case "save_end, a failing run: nothing saved"
-      (fun () -> saved ~save_end:true ~after:[] ())
-      "cf event 1 (into_forest): declared after at Forest, but the game reads \
-       Village/inn";
-    case "save_end, a failing save: the run fails at save, save_failed"
-      (fun () -> saved ~save_end:true ~save:failing_save ())
-      "cf event 7 (save): save_failed: menu_closed: no main menu\n\
-       [Run] cf: saving its end\n\
-       [Run] cf: end not saved: save_failed: menu_closed: no main menu";
-    case "save_end, a failing save: its repeats kept"
-      (fun () ->
-        let game, _ = toy_game ~after:forest () in
-        match
-          Runner.run ~save_end:true
-            { game with save = failing_save }
-            (plan ()).checkpoint
-        with
-        | Ok () -> "passed"
-        | Error f -> string_of_bool (Failure.repeats f))
-      "true";
-    case "save_end, a run from a later event: nothing saved"
-      (fun () ->
-        saved ~save_end:true
-          ~events:{ Engine_run.Event_range.first = 1; last = None }
-          ~after:[] ())
-      "passed";
-  ]
-
 let kept : Toy_event_snapshot.t =
   { Engine_event_snapshot.Kept.start = Some 50; at = Some (at "Forest" None) }
 
@@ -325,7 +269,7 @@ let repeat_rounds () =
 
 let () =
   Table_test.run "toy_game"
-    (decode_cases @ run_cases @ save_cases @ kept_cases
+    (decode_cases @ run_cases @ kept_cases
     @ [
         case "a repeat: between rounds after each" repeat_rounds
           "2 rounds, 2 between";

@@ -30,3 +30,10 @@
   gamepilot.engine_run
   toy_rules
   toy_game))
+
+(test
+ (name test_end_save)
+ (modules test_end_save)
+ (libraries ounit2 matchers yojson gamepilot.engine_run toy_rules toy_game)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
