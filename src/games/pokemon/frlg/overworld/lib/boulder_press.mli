@@ -1,7 +1,7 @@
 (** What one step tap toward a Strength boulder did, read from the game screen
-    before and after it: the fork's [read_boulder_press]
-    (Overworld/PokemonFRLG_BoulderPushReader.cpp) and the [tap_scroll_change] it
-    uses (Overworld/PokemonFRLG_OverworldRecoveryWalk.cpp). A tap into a boulder
+    before and after it, as the fork reads it
+    (Overworld/PokemonFRLG_BoulderPushReader.cpp, with the scroll test of
+    Overworld/PokemonFRLG_OverworldRecoveryWalk.cpp). A tap into a boulder
     pushes it a tile while the player walks in place (pret pokefirered
     field_player_avatar.c, [DoBoulderDust]): the map stays, and only the two
     tiles ahead of the player change. The next tap walks the player onto the
@@ -32,17 +32,16 @@ val screen : Effects.measurements -> image option
 (** The game screen the probe read in this frame. *)
 
 val wall_tap_moved_rmsd : float
-(** 20: the fork's [WALL_TAP_MOVED_RMSD], how much an edge quarter of the screen
-    may change on a tap that did not step. *)
+(** 20: how much an edge quarter of the screen may change on a tap that did not
+    step, as the fork judges a tap into a wall. *)
 
 val boulder_moved_rmsd : float
-(** 30: the fork's [BOULDER_MOVED_RMSD] (76.5 for a boulder pushed on Victory
-    Road 1F against 11.3 between two of the cave's floor tiles, console B,
-    2026-11-16). *)
+(** 30: how much the two tiles ahead must change for a boulder to have moved
+    (76.5 for a boulder pushed on Victory Road 1F against 11.3 between two of
+    the cave's floor tiles, console B, 2026-11-16). *)
 
 val still_rmsd : float
-(** 6: the fork's [BOULDER_STILL_RMSD], how much two shots of a still screen may
-    differ. *)
+(** 6: how much two shots of a still screen may differ. *)
 
 val rmsd : image -> image -> x:int -> y:int -> w:int -> h:int -> float
 (** The RMSD of the box (game pixels) between two shots, on the fork's colour

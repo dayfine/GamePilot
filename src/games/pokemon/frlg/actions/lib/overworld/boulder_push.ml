@@ -45,6 +45,21 @@ let push_tiles steps direction tiles =
   in
   from 1 0
 
+let still_poll_ms = 100
+let still_polls = 5
+
+let still_shot ~shot ~pause =
+  let rec poll last n =
+    if n >= still_polls then last
+    else (
+      pause ();
+      match shot () with
+      | None -> last
+      | Some now when Press.still last now -> now
+      | Some now -> poll now (n + 1))
+  in
+  Option.map (fun first -> poll first 0) (shot ())
+
 let walked_to (at : Pokemon_engine.Pose.observed) direction n =
   let rec on tile k =
     if k = 0 then tile

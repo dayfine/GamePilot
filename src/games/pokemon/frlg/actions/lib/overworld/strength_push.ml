@@ -19,21 +19,18 @@ let decode ~where a =
   else Ok { direction; tiles; activate }
 
 let args_of a = Action_args.decode ~action:"push_boulder" decode a
-let still_poll_ms = 100
-let still_polls = 5
 
 module Q = Quiet_overworld
 
-(* The fork's NOTHING_QUIET and NOTHING_LOOK_TIMEOUT: after A, the overworld
-   this long quiet means A found nothing to use; Strength's question shows well
-   within it. *)
+(* After A, the overworld this long quiet means A found nothing to use;
+   Strength's question shows well within the look. *)
 let nothing_quiet_ms = 1000
 let nothing_look_timeout_ms = 3000
 
 (* The fork's A for Strength: 160 ms held, 800 ms released. *)
 let strength_release_ms = 800
 
-(* A, then the fork's quiet watch: nothing showing means no boulder; else YES
+(* A, then the quiet watch: nothing showing means no boulder; else YES
    to "Would you like to use STRENGTH?" and its message closed. *)
 let use_strength ~log direction =
   M.press ~cooldown_ms:strength_release_ms Wire.A;
@@ -42,10 +39,10 @@ let use_strength ~log direction =
   in
   log (Printf.sprintf "Boulder: after A for Strength, %s." (Q.describe s));
   if Q.quiet s ~quiet_ms:nothing_quiet_ms then
-    M.fail "strength_no_prompt"
+    M.fail "boulder_push"
       (Printf.sprintf "no boulder %s: A for Strength showed nothing."
          (Grid_geometry.Direction.name direction));
-  M.answer_yes ~code:"strength_no_prompt"
+  M.answer_yes ~code:"boulder_push"
     ~taken:(fun m -> not (Frlg_readers.Dialog.dialog_up m))
     "the boulder's Strength question";
   M.settle_back ~label:"strength" ~log
@@ -53,17 +50,9 @@ let use_strength ~log direction =
 let shot () = Option.bind (Effects.read ()) Press.screen
 let wait ms = ignore (Effects.await ~timeout_ms:ms (fun _ -> false))
 
-(* Shots a poll apart until two are alike, or the polls run out. *)
 let still_shot () =
-  let rec poll last n =
-    if n >= still_polls then last
-    else (
-      wait still_poll_ms;
-      match (last, shot ()) with
-      | Some a, Some b when Press.still a b -> Some b
-      | _, now -> poll now (n + 1))
-  in
-  poll (shot ()) 0
+  Boulder_push.still_shot ~shot ~pause:(fun () ->
+      wait Boulder_push.still_poll_ms)
 
 let step_tap direction =
   let tap = Grid_maps.Move_mechanics.frlg.walk.tap in
@@ -98,13 +87,13 @@ let press ~log direction : Press.read =
 let wait_quiet () =
   Q.wait ~quiet_ms:Q.after_battle_quiet_ms ~timeout_ms:Q.battle_exit_timeout_ms
 
-(* The fork's wait_out_battle_exit: the quiet overworld after a battle, logged. *)
+(* The quiet overworld after a battle, logged. *)
 let wait_out_battle_exit ~log =
   let s = wait_quiet () in
   log (Printf.sprintf "Story: after the battle, %s" (Q.describe s))
 
-(* The fork's ConsoleBoulderPresses::clear_interrupt, in its order: the quiet
-   overworld; a battle run from, or a box closed, then the quiet again. *)
+(* As the fork clears a stopped tap, in its order: the quiet overworld; a
+   battle run from, or a box closed, then the quiet again. *)
 let clear_interrupt ~flee ~log () =
   let first = wait_quiet () in
   let s =
@@ -132,8 +121,10 @@ let checkpoint_game_steps (t : Checkpoint_state.t) : Boulder_push.game_steps =
     clear_interrupt = clear_interrupt ~flee:t.config.flee ~log;
   }
 
-let turn_to (t : Checkpoint_state.t) direction =
-  if Option.bind t.at (fun at -> at.faces) <> Some direction then
+(* One blind turn tap when the reckoned pose faces elsewhere: no reader for
+   the player's facing yet. *)
+let turn_to (at : Pokemon_engine.Pose.observed) direction =
+  if at.faces <> Some direction then
     ignore (Effects.submit (Frlg_overworld.Route_legs.turn_tap direction))
 
 let taps t (a : args) =
@@ -141,16 +132,19 @@ let taps t (a : args) =
     (fun () ->
       Boulder_push.push_tiles (checkpoint_game_steps t) a.direction a.tiles)
 
-let pushed (t : Checkpoint_state.t) (a : args) =
+let pushed (t : Checkpoint_state.t) at (a : args) =
   if a.activate then use_strength ~log:t.config.log a.direction;
   let p = taps t a in
-  t.at <-
-    Option.map (fun at -> Boulder_push.walked_to at a.direction p.walked) t.at;
+  t.at <- Some (Boulder_push.walked_to at a.direction p.walked);
   Option.iter (fun why -> M.fail "boulder_push" why) p.failure
 
 let push (t : Checkpoint_state.t) (a : args) =
-  turn_to t a.direction;
-  M.run (fun () -> pushed t a)
+  match t.at with
+  | None ->
+      Error (Failure.cause "no_pose" "no reckoned pose before the boulder push")
+  | Some at ->
+      turn_to at a.direction;
+      M.run (fun () -> pushed t at a)
 
 let run (t : Checkpoint_state.t) (_ : Pokemon_engine.Plan.event) args =
   Result.bind (args_of args) (push t)

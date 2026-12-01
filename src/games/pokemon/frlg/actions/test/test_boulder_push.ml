@@ -1,6 +1,7 @@
 (* Boulder_press: a tap read from gray shots (the map scrolled, or only the
    two tiles ahead changed); Boulder_push: a push of n tiles, two taps a tile,
-   a stopped tap tried once more, and where it leaves the player. *)
+   a stopped tap tried once more, the still shot after a tap, and where a
+   push leaves the player. *)
 
 open OUnit2
 open Matchers
@@ -114,6 +115,44 @@ let push_cases =
         (equal_to { at with at_tile = { x = 5; y = 7 }; faces = Some South }) );
   ]
 
+(* The still shot from shots given in order ([None] a missing one): the shot
+   returned, and how many were taken. *)
+let still_of shots =
+  let left = ref shots and taken = ref 0 in
+  let shot () =
+    incr taken;
+    match !left with
+    | s :: rest ->
+        left := rest;
+        s
+    | [] -> None
+  in
+  let got = Boulder_push.still_shot ~shot ~pause:ignore in
+  (got, !taken)
+
+let still_cases =
+  [
+    ( "two alike: the second, after two shots" >:: fun _ ->
+      assert_that
+        (still_of [ Some scrolled; Some floor; Some floor ])
+        (equal_to (Some floor, 3)) );
+    ( "no first shot: none, and no polling" >:: fun _ ->
+      assert_that (still_of [ None; Some floor ]) (equal_to (None, 1)) );
+    ( "a missing shot: the last good one kept, polling stopped" >:: fun _ ->
+      assert_that
+        (still_of [ Some floor; Some scrolled; None; Some scrolled ])
+        (equal_to (Some scrolled, 3)) );
+    ( "never still: the last of the polls" >:: fun _ ->
+      let flicker =
+        List.init (Boulder_push.still_polls + 1) (fun i ->
+            Some (if i mod 2 = 0 then floor else scrolled))
+      in
+      assert_that (still_of flicker)
+        (equal_to
+           ( List.nth flicker Boulder_push.still_polls,
+             Boulder_push.still_polls + 1 )) );
+  ]
+
 let args_cases =
   [
     ( "args: activate left out is false" >:: fun _ ->
@@ -134,4 +173,5 @@ let args_cases =
   ]
 
 let () =
-  run_test_tt_main ("boulder push" >::: read_cases @ push_cases @ args_cases)
+  run_test_tt_main
+    ("boulder push" >::: read_cases @ push_cases @ still_cases @ args_cases)

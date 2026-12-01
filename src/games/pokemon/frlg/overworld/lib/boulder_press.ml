@@ -68,8 +68,8 @@ let tap_scroll_change before after =
 let still a b = rmsd a b ~x:0 ~y:0 ~w:a.width ~h:a.height <= still_rmsd
 
 (* The player's tile on the screen while the camera follows them: column 7
-   of the 15, 16 pixels a tile, and 72 pixels down (the fork's PLAYER_X 112,
-   PLAYER_Y 72). *)
+   of the 15, 16 pixels a tile (112 pixels in), and 72 pixels down, as the
+   fork places it. *)
 let tile = 16
 let player_x = 7 * tile
 let player_y = (4 * tile) + (tile / 2)
