@@ -1,8 +1,7 @@
 (** Walks of SV's AutoStory, as the fork's PokemonSV_WorldNavigation.cpp plays
-    them: forward until a dialog box (walk_forward_until_dialog), and a button
-    mashed until the overworld (mash_button_till_overworld). The fork watches
-    the screen while the inputs run; this reads it between chunks of them (500
-    ms of walking, 2 s of mashing). *)
+    them: forward until a dialog box, and a button mashed until the overworld.
+    The fork watches the screen while the inputs run; this reads it between
+    chunks of them (500 ms of walking, 480 ms with A tapped, 2 s of mashing). *)
 
 type screen = {
   dialog : bool;  (** {!Sv_readers.Dialog_box.read} other than [No_dialog]. *)
@@ -19,7 +18,7 @@ type game_steps = {
 }
 (** What the walks read and do in the game. *)
 
-(** How the walk moves (the fork's NavigationMovementMode). *)
+(** How the walk moves, as the fork's walks choose. *)
 type mode =
   | Directional  (** The stick only. *)
   | Directional_spam_a  (** The stick held while A is mashed. *)

@@ -1,4 +1,4 @@
-(** The fork's DirectionDetector::change_direction
+(** The fork's camera turn by the minimap's N
     (Inference/Overworld/PokemonSV_DirectionDetector.cpp): turn the camera with
     the right stick until the minimap's N ({!Sv_readers.Radar_north}) puts the
     camera within 0.0105 rad of a bearing. At most 20 pushes: each sideways
