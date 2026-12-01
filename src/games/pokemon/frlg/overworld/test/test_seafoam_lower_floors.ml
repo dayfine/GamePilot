@@ -42,12 +42,24 @@ let walks_28 =
         walks East 12 "SeafoamIslands_1F" (21, 15);
         walks North 6 "SeafoamIslands_1F" (21, 9);
       ];
-    plan_case "28: down the hole to B2F" fresh ~from:(b1f 22 8)
+    plan_case "28: down the hole to B2F" (dropping fresh) ~from:(b1f 22 8)
       (target "SeafoamIslands_B2F" [ (22, 7) ])
       [
         walks ~warps:true ~facing_after:South East 1 "SeafoamIslands_B2F" (22, 7);
       ];
-    plan_case "28: to the west of B1F's west boulder" b1f_east_in
+    plan_case "28: holes avoided, to B2F's west landing by the ladder" fresh
+      ~from:(b1f 22 8)
+      (target "SeafoamIslands_B2F" [ (22, 7) ])
+      [
+        walks South 4 "SeafoamIslands_B1F" (22, 12);
+        walks West 5 "SeafoamIslands_B1F" (17, 12);
+        walks ~warps:true North 3 "SeafoamIslands_B2F" (17, 9);
+        walks South 1 "SeafoamIslands_B2F" (17, 10);
+        walks East 4 "SeafoamIslands_B2F" (21, 10);
+        walks North 3 "SeafoamIslands_B2F" (21, 7);
+        walks East 1 "SeafoamIslands_B2F" (22, 7);
+      ];
+    plan_case "28: to the west of B1F's west boulder" (dropping b1f_east_in)
       ~from:(place fresh "SeafoamIslands_1F" 21 9)
       (target ~facing:East "SeafoamIslands_B1F" [ (21, 8) ])
       [
@@ -92,12 +104,12 @@ let walks_29 =
         walks East 4 "SeafoamIslands_1F" (30, 9);
         faces North "SeafoamIslands_1F" (30, 9);
       ];
-    plan_case "29: down the hole to B3F" fresh ~from:(b2f 28 8)
+    plan_case "29: down the hole to B3F" (dropping fresh) ~from:(b2f 28 8)
       (target "SeafoamIslands_B3F" [ (24, 9) ])
       [
         walks ~warps:true ~facing_after:South West 1 "SeafoamIslands_B3F" (24, 9);
       ];
-    plan_case "29: to the east of B2F's east boulder" b2f_west_in
+    plan_case "29: to the east of B2F's east boulder" (dropping b2f_west_in)
       ~from:(place fresh "SeafoamIslands_1F" 30 9)
       (target ~facing:West "SeafoamIslands_B2F" [ (31, 8) ])
       [

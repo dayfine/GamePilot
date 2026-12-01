@@ -33,10 +33,11 @@ let list_of ~where key args read =
   F.records ~where key args read
 
 let route ~where args =
+  let* avoid_holes = F.bool_or ~where ~default:true "avoid_holes" args in
   let* fight_trainers = F.bool_or ~where ~default:false "fight_trainers" args in
   let* fight_wild = fight_wild ~where args in
   let+ target = target ~where args in
-  Route { target; fight_wild; fight_trainers }
+  Route { target; fight_wild; fight_trainers; avoid_holes }
 
 let legs ~where args =
   let* fight_wild = fight_wild ~where args in
@@ -69,7 +70,7 @@ let kinds =
     ("new_game", [], no_args New_game);
     ("game_settings", [], no_args Game_settings);
     ("heal", [], no_args Heal);
-    ("route", [ "target"; "fight_wild"; "fight_trainers" ], route);
+    ("route", [ "target"; "fight_wild"; "fight_trainers"; "avoid_holes" ], route);
     ("ready", [ "target" ], ready);
     ("legs", [ "legs"; "fight_wild" ], legs);
     ("step", [ "direction" ], step);

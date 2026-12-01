@@ -1,7 +1,7 @@
 (** Which warp a press takes in FireRed, for {!Frlg_steps}: moved out of it, as
     the fork's Overworld/PokemonFRLG_OverworldRoute reads exit mats, doors and
-    warps taken on a step, and changed to skip a hole's landing, a rule of
-    GamePilot's own.
+    warps taken on a step, and changed to skip a hole's landing and to find a
+    hole (for walks that avoid them), rules of GamePilot's own.
 
     A hole's landing on the floor below is a warp event of the map file, back up
     to the hole ([walk_into] on PokemonSimulation's Seafoam Islands B1F (21, 8)
@@ -42,6 +42,21 @@ val door_ahead :
 
 val warps_on_step : Map_features.warp -> bool
 (** A ladder or cave mouth, taken by stepping onto it. *)
+
+val hole_at : landings -> Map_data.t -> Tile_pos.t -> bool
+(** Whether the tile is a hole: a hole tile ([H]), or a one-way warp's (a drop)
+    that is no hole's landing. *)
+
+val off_maps :
+  landings ->
+  Connected_maps.t ->
+  Map_data.t ->
+  Tile_pos.t ->
+  Direction.t ->
+  bool
+(** Whether pressing the direction from the tile takes a warp (an exit mat, a
+    door ahead, or a ladder or hole stepped onto) to a map not loaded. Moved out
+    of {!Frlg_steps} unchanged. *)
 
 val walks_out : landings -> Map_data.t -> Tile_pos.t -> bool
 (** Whether arriving on the tile, the game walks the player a tile south: a door

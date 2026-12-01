@@ -9,11 +9,19 @@ type leg = { direction : Grid_geometry.Direction.t; tiles : int }
 type item = { item : string; quantity : int }
 (** [quantity] of the bag item [item] (a slug), to buy. *)
 
-type route = { target : Pose.grid; fight_wild : bool; fight_trainers : bool }
+type route = {
+  target : Pose.grid;
+  fight_wild : bool;
+  fight_trainers : bool;
+  avoid_holes : bool;
+}
 (** A planned walk to [target]; [fight_wild] fights wild encounters on the way
     instead of running; [fight_trainers] watches each tile a trainer of the maps
     may see the player from, and fights a trainer who does, where without it a
-    trainer's battle stops the walk (a save past them has beaten them). *)
+    trainer's battle stops the walk (a save past them has beaten them);
+    [avoid_holes] ([true] unless the plan says [false]) keeps the walk off the
+    holes that drop the player a floor, so only a route that means to drop does.
+*)
 
 (** A Pokémon action, with its args. *)
 type t =

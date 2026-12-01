@@ -77,7 +77,7 @@ let walks =
         walks ~to_wall:true North 1 "SeafoamIslands_B3F" (10, 16);
         faces West "SeafoamIslands_B3F" (10, 16);
       ];
-    plan_case "30: down the hole (9, 18) to B4F" w6 ~from:(b3f 9 17)
+    plan_case "30: down the hole (9, 18) to B4F" (dropping w6) ~from:(b3f 9 17)
       (target "SeafoamIslands_B4F" [ (9, 17) ])
       [ walks ~warps:true South 1 "SeafoamIslands_B4F" (9, 17) ];
     plan_case "31: from the landing to below Articuno" fresh ~from:(b4f 9 17)

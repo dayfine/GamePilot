@@ -21,9 +21,10 @@ let fight_trainer t party () =
       Result.bind (Trainer_attackers.plan party) (fun plan ->
           fight (Some (Trainer_battles.damage_script plan)))
 
-let walker ?party ?(watch_trainers = false) t : Route_walk.t =
+let walker ?party ?(watch_trainers = false) ?(world_of = Fun.id) t :
+    Route_walk.t =
   {
-    world = t.world;
+    world = world_of t.world;
     gait = t.config.gait;
     flee = t.config.flee;
     fight_trainer = fight_trainer t party;
@@ -52,26 +53,28 @@ let party_for ~watch_trainers t =
 let arrived t (ended : Route_walk.at) =
   t.at <- Some (Route_target.observed_of t.world ended.place ended.facing)
 
-let walk_legs ~watch_trainers t (at : Pokemon_engine.Pose.observed) (place, legs)
-    =
+let walk_legs ~watch_trainers ~world_of t (at : Pokemon_engine.Pose.observed)
+    (place, legs) =
   Result.bind (party_for ~watch_trainers t) (fun party ->
       Route_walk.walk
-        (walker ?party ~watch_trainers t)
+        (walker ?party ~watch_trainers ~world_of t)
         { place; facing = at.faces }
         legs)
 
-let walk_from ?(watch_trainers = false) t (at : Pokemon_engine.Pose.observed)
-    target =
-  match route_from t.world at target with
+let walk_from ?(watch_trainers = false) ?(avoid_holes = true) t
+    (at : Pokemon_engine.Pose.observed) target =
+  let world_of w = Frlg_steps.with_holes_avoided w avoid_holes in
+  match route_from (world_of t.world) at target with
   | Error e -> Error (Failure.cause ~repeats:true "no_route" e)
-  | Ok route -> Result.map (arrived t) (walk_legs ~watch_trainers t at route)
+  | Ok route ->
+      Result.map (arrived t) (walk_legs ~watch_trainers ~world_of t at route)
 
 let no_position = Failure.cause "position_unknown" "no position to walk from"
 
-let walk_to ?watch_trainers t (target : Pokemon_engine.Pose.grid) =
+let walk_to ?watch_trainers ?avoid_holes t (target : Pokemon_engine.Pose.grid) =
   match t.at with
   | None -> Error no_position
-  | Some at -> walk_from ?watch_trainers t at target
+  | Some at -> walk_from ?watch_trainers ?avoid_holes t at target
 
 (* The plan's [step] (Route_step.step). *)
 let step_from t (at : Pokemon_engine.Pose.observed) direction =

@@ -494,7 +494,7 @@ to_second_boulder: [run] route to SeafoamIslands_1F (33, 9) west
 push_second_west: [push_boulder] game_action {"direction":"west","tiles":2}
 below_second: [run] route to SeafoamIslands_1F (30, 10) north
 push_second_in: [push_boulder] game_action {"direction":"north","tiles":1}
-drop_to_b1f: [run] route to SeafoamIslands_B1F (29, 8) south
+drop_to_b1f: [run] route to SeafoamIslands_B1F (29, 8) south dropping through holes
 retries 0
 postconditions:
 none
@@ -504,9 +504,9 @@ frlg 28-seafoam-b1f-boulders from SeafoamIslands_B1F (29, 8) south: 4 route, 2 g
 to_east_boulder: [run] route to SeafoamIslands_B1F (31, 8) west
 push_east_in: [push_boulder] game_action {"direction":"west","tiles":2,"activate":true}
 up_to_1f: [run] route to SeafoamIslands_1F (21, 9) north
-to_west_boulder: [run] route to SeafoamIslands_B1F (21, 8) east
+to_west_boulder: [run] route to SeafoamIslands_B1F (21, 8) east dropping through holes
 push_west_in: [push_boulder] game_action {"direction":"east","tiles":1,"activate":true}
-drop_to_b2f: [run] route to SeafoamIslands_B2F (22, 7) south
+drop_to_b2f: [run] route to SeafoamIslands_B2F (22, 7) south dropping through holes
 retries 0
 postconditions:
 none
@@ -519,9 +519,9 @@ up_to_b1f_ledge: [run] route to SeafoamIslands_B1F (3, 4)
 down_b1f_west_side: [run] route to SeafoamIslands_B1F (3, 12)
 to_b1f_stairs: [run] route to SeafoamIslands_B1F (8, 12)
 up_to_1f: [run] route to SeafoamIslands_1F (30, 9) north
-to_east_boulder: [run] route to SeafoamIslands_B2F (31, 8) west
+to_east_boulder: [run] route to SeafoamIslands_B2F (31, 8) west dropping through holes
 push_east_in: [push_boulder] game_action {"direction":"west","tiles":3,"activate":true}
-drop_to_b3f: [run] route to SeafoamIslands_B3F (24, 9) south
+drop_to_b3f: [run] route to SeafoamIslands_B3F (24, 9) south dropping through holes
 retries 0
 postconditions:
 none
@@ -542,7 +542,7 @@ east_of_other_boulder: [run] route to SeafoamIslands_B3F (10, 16) west
 push_other_away: [push_boulder] game_action {"direction":"west","tiles":1}
 face_middle_boulder: [run] route to SeafoamIslands_B3F (9, 16) south
 push_middle_in: [push_boulder] game_action {"direction":"south","tiles":1}
-drop_to_b4f: [run] route to SeafoamIslands_B4F (9, 17) south
+drop_to_b4f: [run] route to SeafoamIslands_B4F (9, 17) south dropping through holes
 retries 0
 postconditions:
 none

@@ -17,6 +17,7 @@ type world = {
   walked_up : Connected_maps.place list;
   boulders : Moved_boulders.t;
   landings : Warp_steps.landings;
+  avoid_holes : bool;
 }
 
 let world ?(hidden = fun _ -> false) ?(edge_stalls = true)
@@ -31,8 +32,10 @@ let world ?(hidden = fun _ -> false) ?(edge_stalls = true)
     walked_up = [];
     boulders = Moved_boulders.none;
     landings = Warp_steps.landings maps;
+    avoid_holes = true;
   }
 
+let with_holes_avoided w avoid_holes = { w with avoid_holes }
 let with_walked_up w places = { w with walked_up = places @ w.walked_up }
 
 let walked_up_to w (place : Connected_maps.place) =
@@ -198,12 +201,14 @@ let landing w ~surfing d (target : Connected_maps.place) =
       if free beyond then Some beyond else None
   | _ -> if free target then Some target else None
 
-(* The step onto [target], taking a warp the player lands on. *)
+(* The step onto [target], taking a warp the player lands on; none onto a hole
+   while the world avoids them. *)
 let step_onto w place d target =
   Option.bind
     (landing w ~surfing:(on_water w place) d target)
     (fun (p : Connected_maps.place) ->
       match W.warp_at w.landings (map_of w p) p.tile with
+      | _ when w.avoid_holes && W.hole_at w.landings (map_of w p) p.tile -> None
       | Some warp when W.warps_on_step warp -> take_warp w warp d
       | _ -> Some (costed w place p d))
 
@@ -226,24 +231,6 @@ let press w (place : Connected_maps.place) d =
           (Connected_maps.across_edge w.maps place d)
           (step_onto w place d)
 
-let warp_off_maps w (place : Connected_maps.place) d =
-  let map = map_of w place in
-  let ahead = Tile_pos.next place.tile d in
-  let warp =
-    match
-      ( W.exit_mat w.landings map place.tile d,
-        W.door_ahead w.landings map ahead d )
-    with
-    | Some warp, _ | None, Some warp -> Some warp
-    | None, None -> (
-        match W.warp_at w.landings map ahead with
-        | Some warp when W.warps_on_step warp -> Some warp
-        | _ -> None)
-  in
-  match warp with
-  | Some warp -> Option.is_none (Connected_maps.warp_arrival w.maps warp)
-  | None -> false
-
 let sign_read map ahead d =
   tile_at map ahead = Some Tile_kind.Sign
   && (d = Direction.North || d = Direction.South)
@@ -255,10 +242,12 @@ let stands_still (o : Map_features.map_object) =
 let edge_leads_on (map : Map_data.t) d =
   List.exists (fun (c : Map_features.connection) -> c.side = d) map.connections
 
-(* Whether what stands ahead keeps a held player where they are. *)
+(* Whether what stands ahead keeps a held player where they are: never a hole,
+   which a held press drops through even when the walk avoids it. *)
 let holds_ahead w (place : Connected_maps.place) (map : Map_data.t) ahead d =
   match tile_at map ahead with
   | Some (Ledge _) -> false
+  | Some _ when W.hole_at w.landings map ahead -> false
   | Some _ ->
       (not (walked_up_to w { place with tile = ahead }))
       && Option.fold ~none:true ~some:stands_still (object_at w map ahead)
@@ -268,7 +257,7 @@ let held_at w (place : Connected_maps.place) d =
   let map = map_of w place in
   let ahead = Tile_pos.next place.tile d in
   Option.is_none (press w place d)
-  && (not (warp_off_maps w place d))
+  && (not (W.off_maps w.landings w.maps map place.tile d))
   && (not (sign_read map ahead d))
   && holds_ahead w place map ahead d
 

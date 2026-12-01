@@ -52,7 +52,7 @@
         "id": "to_east_boulder",
         "kind": "route",
         "action": "run",
-        "args": {"target": {"map": "SeafoamIslands_B2F", "tiles": [[31, 8]], "facing": "west"}},
+        "args": {"target": {"map": "SeafoamIslands_B2F", "tiles": [[31, 8]], "facing": "west"}, "avoid_holes": false},
         "why": "Down 1F's east hole to B1F (29, 8), west into B1F's east hole to B2F (29, 8), and round to the east of the boulder 28 brought down to (30, 8), facing it."
       },
       {
@@ -66,7 +66,7 @@
         "id": "drop_to_b3f",
         "kind": "route",
         "action": "run",
-        "args": {"target": {"place": "seafoam_b3f_east_hole_landing"}},
+        "args": {"target": {"place": "seafoam_b3f_east_hole_landing"}, "avoid_holes": false},
         "why": "A step west into the hole drops the player onto B3F's water at (24, 9), surfing, below the boulders: the current has stopped, so the player stays where they land."
       }
     ]

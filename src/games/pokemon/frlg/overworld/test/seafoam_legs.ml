@@ -23,6 +23,10 @@ let maps =
 (* Every Seafoam floor, no boulder pushed yet. *)
 let fresh = mgba_world maps
 
+(* The world of a route that opts in to dropping through holes
+   ([avoid_holes: false]); a walk keeps off them otherwise. *)
+let dropping w = Frlg_overworld.Frlg_steps.with_holes_avoided w false
+
 let target ?facing map tiles : Pokemon_engine.Pose.grid =
   { map; tiles = List.map (fun (x, y) -> { Tile_pos.x; y }) tiles; facing }
 
