@@ -564,6 +564,14 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/32-articuno.plan.json
+frlg 32-articuno from SeafoamIslands_B4F (9, 3) north: 2 game_action
+static_rng: [static_rng] game_action {"species":"articuno","advances":[900,4000],"ball":"ultra-ball","balls":20,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1,"attempts":25}
+save_catch: [save_game] game_action {}
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolution-stones.plan.json
 frlg 01-evolution-stones from anywhere outdoors: 6 game_action, 4 route
 fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
