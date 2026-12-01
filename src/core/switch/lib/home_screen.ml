@@ -268,6 +268,11 @@ let read m =
   if List.exists (fun (_, s) -> Option.is_none s) all then Elsewhere
   else classify m (fun id -> Option.get (List.assoc id all))
 
+let lit m =
+  match read m with
+  | Home _ -> true
+  | Home_dimmed | User_select | Elsewhere -> false
+
 (* Black is dark and flat. Console B's black (test/images'
    black-between-game-screens) reads 21 on the whole picture, 14 to 57 with its
    colors shifted (10% toward grey the highest), its stddev 0; the darkest

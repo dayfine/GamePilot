@@ -1,0 +1,9 @@
+(library
+ (name pokemon_new_game)
+ (public_name gamepilot.pokemon_new_game)
+ (libraries
+  yojson
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.json_field
+  gamepilot.run_options))

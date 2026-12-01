@@ -97,3 +97,10 @@
   image_probe_fixtures)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_menu_input)
+ (modules test_menu_input)
+ (libraries ounit2 matchers gamepilot.wire gamepilot.switch)
+ (preprocess
+  (pps ppx_deriving.show)))
