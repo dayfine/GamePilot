@@ -22,7 +22,8 @@ let autostory =
     backends = [ Switch ];
     viewport = Native;
     rules = Sv_story;
-    options = Sv_actions.New_game_choices.decls;
+    options =
+      Sv_actions.New_game_choices.decls @ [ Sv_actions.Starter_choice.decl ];
   }
 
 let all = [ autostory ]

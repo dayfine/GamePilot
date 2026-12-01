@@ -148,3 +148,5 @@ that declares options with no `options` block on its page.
 ## Agents
 
 Harness from `dayfine/agent-harness` (`.agents/agents/`, `.agents/rules/`, `dev/lib/`, `.agents/checks/`).
+
+Standing rules for console runs, catching, testing, merging and housekeeping: `.agents/rules/operating-rules.md`.

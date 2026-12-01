@@ -12,6 +12,10 @@ Runs on: the Switch.
 
 Violet's tile is found by HOME's title in Traditional Chinese (紫), as console A shows it. A console with HOME in another language needs its own title template. The name is typed on the keyboard's Latin page, so the languages are English, Spanish, French, German and Italian. Japanese, Korean and Chinese are refused before any press.
 
+01.01-options starts in the bedroom with free control, where 00.01-opening-movie ends, with the game in English. It saves first, as the fork does at each tutorial checkpoint. Then it opens Options and sets text speed Fast, skip move learning On, send to boxes Automatic, give nicknames Off, camera support Off, autosave Off, show nicknames Don't show, skip cutscenes On and helping functions Off. The rest keep their defaults and the volumes are left alone. Autosave Off means later checkpoints restart from that save.
+
+01.02-map-tutorial starts in the bedroom with free control, where 01.01-options ends, and saves first. It goes downstairs, where the Skwovet stops the player, then talks with Mom in the kitchen and Clavell at the front door. It dresses up upstairs, talks with Clavell in the living room, and takes the Rotom Phone outside. It ends after opening the map, clearing the map app's tutorial, setting the map to fixed view and closing the phone. To run it again, close Violet from HOME and start it, which reloads the bedroom save.
+
 To run 00.01-opening-movie alone, start during the opening movie, or while the seated player’s left-stick prompt is visible. The program assumes you prepared that start. It can recognize Switch system screens, but cannot distinguish another in-game scene before it starts pressing A.
 
 <!-- generated:options -->
@@ -22,6 +26,7 @@ Give each as `--options KEY=VALUE`:
 | `language` | en \| es-ES \| fr \| de \| it \| ja \| ko \| zh-Hans \| zh-Hant | optional | the language picked on the new game's list, by tag |
 | `look` | 1 to 8 | optional | the look: 1 to 4 along the picker's top row, 5 to 8 the bottom |
 | `name` | text | optional | the player's name, typed on the Switch keyboard |
+| `starter` | sprigatito \| fuecoco \| quaxly | optional | the starter 01.03-pick-starter picks (fuecoco when not given, the fork's default) |
 <!-- /generated -->
 
 A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
@@ -31,7 +36,7 @@ A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 00.01-opening-movie --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 01.05-mom-sandwich --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -59,14 +64,27 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 |---|---|
 | 00.00-new-game | A new game from HOME to the opening movie |
 | 00.01-opening-movie | Stand up and walk left in the bedroom |
+| 01.01-options | Save, then set the options |
+| 01.02-map-tutorial | Downstairs to Mom and Clavell, dress up, the Rotom Phone and its map |
+| 01.03-pick-starter | To Nemona's house, pick the starter, swap its moves |
+| 01.04-nemona-battle | To the beach, battle Nemona |
+| 01.05-mom-sandwich | To the gate, Mom's sandwich |
 
-<!-- plans: 2cd361843d17 -->
+<!-- plans: 437104a15dc6 -->
 <!-- /generated -->
 
 ## When it stops
 
+01.01-options stops when the main menu, the Options cursor's row, a row's value or the save prompts are not read in time. It stops, for instance, when a row's value is still not read after three presses of Right. It never confirms Options with a row it could not read.
+
+01.02-map-tutorial stops when a walk finds no dialog box within 60 s, when outside neither a dialog, the Rotom Phone's card nor the overworld shows for 60 s, or when the map's fixed view or the overworld after closing the phone does not come.
+
 If the stick prompt fails to appear within four minutes, the checkpoint stops pressing A. If the prompt remains after the stand-up input, the checkpoint stops before walking left. The final left walk is timed. Its position still needs visual confirmation. The opening has passed synthetic video tests on GamePilot’s fake controller. Console qualification is pending.
 
 ## How it works
+
+01.01-options follows PA checkpoint 001 in `PokemonSV_AutoStory_Segment_01.cpp`. The fork reads each Options row by text recognition. GamePilot instead matches the highlighted row's name and value against picture templates of their dark text, cut from console A in English. A new save asks two more questions after skip cutscenes is turned on: a warning, then "Are you sure you want to skip cutscenes?". The checkpoint answers Yes, as the fork does.
+
+01.02-map-tutorial follows PA checkpoint 002: the same timed stick tilts, and talks advanced with A at each dialog's arrow. Its readers are new: a person's grey dialog box and its navy arrow, the overworld by the yellow ball under the minimap, the white A button that closes the Rotom Phone's card, and the map app's exit button, "Rotate Map" hint and cream tutorial pages. The fork tells the map's fixed view by a small arrow; GamePilot instead checks that the "Rotate Map" hint is gone. It waits 2 s on each map reading, because the map's opening animation looks like the fixed view before the tutorial comes up. The map is fixed with the right stick's click, which needed wire protocol v1.25.
 
 The opening follows PA checkpoint 000 in `PokemonSV_AutoStory_Segment_00.cpp`. The reader matches the fork’s white stick glyph in the bedroom prompt box for 250 ms. GamePilot also watches for the glyph to disappear before sending the left walk.

@@ -1,0 +1,67 @@
+module Input = Story_input
+
+type screen = { dialog : bool; overworld : bool }
+
+type game_steps = {
+  read_screen : unit -> screen;
+  submit : Wire.command list -> unit;
+  now : unit -> float;
+  failed : string -> string -> Engine_run.Failure.cause;
+}
+
+type mode = Directional | Directional_spam_a
+
+let walk_step_ms = 500
+let a_tap_ms = 80
+let ms_per_s = 1000
+let seconds ms = ms / ms_per_s
+
+(* The stick held up through taps of A, 80 ms pressed and 80 ms released, for
+   three taps (480 ms). *)
+let spam_a_step (s : Wire.stick) =
+  let tap buttons =
+    Wire.press ~left_stick:s ~hold_ms:a_tap_ms ~cooldown_ms:0 buttons
+  in
+  List.concat
+    (List.init
+       (walk_step_ms / (2 * a_tap_ms))
+       (fun _ -> [ tap [ Wire.A ]; tap [] ]))
+
+(* One step forward: the stick up for 500 ms, then 160 ms released; or the
+   stick held through taps of A. *)
+let step steps = function
+  | Directional -> Input.stick steps.submit (0., 1.) walk_step_ms
+  | Directional_spam_a ->
+      Result.iter (fun s -> steps.submit (spam_a_step s)) (Wire.stick 0. 1.)
+
+(* [act] until [done_] reads, or [kind] with [message] once [limit_ms] passes. *)
+let repeat_until steps ~limit_ms ~done_ ~act ~kind ~message =
+  let deadline = steps.now () +. float_of_int limit_ms in
+  let rec go () =
+    if done_ (steps.read_screen ()) then Ok ()
+    else if steps.now () >= deadline then Error (steps.failed kind message)
+    else (
+      act ();
+      go ())
+  in
+  go ()
+
+let until_dialog steps mode ~limit_ms =
+  repeat_until steps ~limit_ms
+    ~done_:(fun s -> s.dialog)
+    ~act:(fun () -> step steps mode)
+    ~kind:"walk_failed"
+    ~message:
+      (Printf.sprintf "no dialog box within %d s of walking forward."
+         (seconds limit_ms))
+
+let mash_chunk_ms = 2000
+
+let mash_until_overworld steps ~limit_ms =
+  repeat_until steps ~limit_ms
+    ~done_:(fun s -> s.overworld)
+    ~act:(fun () -> Input.mash steps.submit Wire.A mash_chunk_ms)
+    ~kind:"overworld_failed"
+    ~message:
+      (Printf.sprintf "no overworld within %d s of mashing A."
+         (seconds limit_ms))
