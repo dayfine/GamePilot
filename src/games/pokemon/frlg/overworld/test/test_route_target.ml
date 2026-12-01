@@ -36,6 +36,23 @@ let west_onto_route16 w () =
       | Ok (Turn _) -> "a turn"
       | Error e -> "error: " ^ e)
 
+(* The tiles' time of the last leg down Route 1 from (12, 5), "south 17" over
+   one ledge, at the gait. *)
+let down_route1_tiles gait () =
+  match
+    Route_target.plan pallet
+      ~from:(place pallet "Route1" 12 5)
+      ~facing:None
+      (target "PalletTown" [ (12, 2) ])
+  with
+  | Error e -> "error: " ^ e
+  | Ok legs -> (
+      let leg = List.hd (List.rev legs) in
+      match Frlg_overworld.Route_legs.move_of pallet gait ~facing:None leg with
+      | Ok (Hold { spec; _ }) -> string_of_int spec.tiles
+      | Ok (Turn _) -> "a turn"
+      | Error e -> "error: " ^ e)
+
 (* mg-02's walk from below the cut tree, Route 16 (41, 12), to the grass at
    (35, 6), through the tree's tile (41, 11), the only way north. *)
 let past_cut_tree ~cut () =
@@ -75,6 +92,12 @@ let () =
         "north 2 -> Route1 (12, 3) north; west 5 -> Route1 (7, 3) west; south \
          17 (to wall) -> Route1 (7, 24) south; east 5 -> Route1 (12, 24) east; \
          south 17 -> PalletTown (12, 2) south";
+      case "down Route 1 at a walk: 16 steps and a hop of two tiles' time"
+        (down_route1_tiles Walking)
+        "18";
+      case "down Route 1 at a run: 16 steps and a hop of four tiles' time"
+        (down_route1_tiles Running)
+        "20";
       case "a facing to end on"
         (plan
            ~from:(place pallet "PalletTown" 6 10)
