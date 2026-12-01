@@ -6,6 +6,7 @@ type t = move list
 
 let none = []
 let boulder_name = "pushable_boulder"
+let is_boulder (o : Map_features.map_object) = o.object_name = boulder_name
 
 let rec ahead tile d n =
   if n <= 0 then tile else ahead (Tile_pos.next tile d) d (n - 1)
