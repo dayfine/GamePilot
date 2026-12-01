@@ -183,16 +183,17 @@ let held_steps t (at : at) =
 
 (* A crossed leg on water, held whole ({!Held_crossing}); on land, in pieces
    ({!Trainer_crossing}). *)
+let held_ended t (leg : Connected_maps.place Grid_planning.Leg.t) outcome =
+  (match outcome with
+  | Trainer_crossing.Walked -> check_step_off t leg
+  | Stopped_by_trainer _ -> ());
+  (outcome, { place = leg.finish; facing = Some leg.facing_after })
+
 let cross t ~beaten at (leg : Connected_maps.place Grid_planning.Leg.t) =
   if Frlg_steps.on_water t.world leg.start then
-    Option.some
-      (Result.map
-         (fun outcome ->
-           (match outcome with
-           | Trainer_crossing.Walked -> check_step_off t leg
-           | Stopped_by_trainer _ -> ());
-           (outcome, { place = leg.finish; facing = Some leg.facing_after }))
-         (Held_crossing.walk (held_steps t at) t.world ~beaten leg))
+    Held_crossing.walk (held_steps t at) t.world ~beaten leg
+    |> Result.map (held_ended t leg)
+    |> Option.some
   else if Trainer_crossing.crosses t.world ~beaten leg then
     let now = ref at in
     Some

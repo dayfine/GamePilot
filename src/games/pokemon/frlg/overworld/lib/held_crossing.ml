@@ -65,15 +65,13 @@ let candidate w ~beaten ~tile_ms ~tiles (steps, place) =
 
 (* Up to the first a trainer always sees: the player is stopped there at the
    latest. *)
+let certain w c =
+  List.exists (fun tr -> Trainer_sight.always_sees w tr c.place) c.trainers
+
 let rec up_to_certain w = function
   | [] -> []
-  | c :: rest ->
-      if
-        List.exists
-          (fun tr -> Trainer_sight.always_sees w tr c.place)
-          c.trainers
-      then [ c ]
-      else c :: up_to_certain w rest
+  | c :: _ when certain w c -> [ c ]
+  | c :: rest -> c :: up_to_certain w rest
 
 let candidates w ~beaten ~tile_ms leg =
   let tiles = leg_tiles leg in
@@ -111,24 +109,43 @@ let window_text c =
     | Some l -> Printf.sprintf "-%dms" l
     | None -> " on")
 
+let unplaced ~elapsed_ms (leg : leg) =
+  Pokemon_engine.Failure.cause "trainer_unplaced"
+    (Printf.sprintf
+       "a trainer's text %dms into the hold from %s, where no trainer is \
+        reckoned to see"
+       elapsed_ms (tile_text leg.start))
+
+let stopped_text ~elapsed_ms leg c =
+  Printf.sprintf
+    "Route: a trainer's text %dms into the hold: stopped on %s, %d of %d tiles \
+     (text due %s)."
+    elapsed_ms (tile_text c.place) c.steps (leg_tiles leg) (window_text c)
+
+let placed g w ~elapsed_ms leg c =
+  g.log (stopped_text ~elapsed_ms leg c);
+  Trainer_crossing.after_trainer ~log:g.log w c.place c.trainers
+
 let stop_after_text g w ~beaten ~tile_ms ~elapsed_ms leg fought =
-  Result.bind fought @@ fun () ->
-  match stopped_on w ~beaten ~tile_ms ~elapsed_ms leg with
-  | None ->
-      Error
-        (Pokemon_engine.Failure.cause "trainer_unplaced"
-           (Printf.sprintf
-              "a trainer's text %dms into the hold from %s, where no trainer \
-               is reckoned to see"
-              elapsed_ms (tile_text leg.start)))
-  | Some c ->
+  Result.bind fought (fun () ->
+      stopped_on w ~beaten ~tile_ms ~elapsed_ms leg
+      |> Option.to_result ~none:(unplaced ~elapsed_ms leg)
+      |> Result.map (placed g w ~elapsed_ms leg))
+
+(* After a whole hold: a trainer's text there was a trainer who saw the player
+   standing on the leg's end. *)
+let after_whole g w ~beaten (leg : leg) =
+  match g.watch_after () with
+  | Quiet -> Ok Trainer_crossing.Walked
+  | Trainer_after fought ->
       g.log
-        (Printf.sprintf
-           "Route: a trainer's text %dms into the hold: stopped on %s, %d of \
-            %d tiles (text due %s)."
-           elapsed_ms (tile_text c.place) c.steps (leg_tiles leg)
-           (window_text c));
-      Ok (Trainer_crossing.after_trainer ~log:g.log w c.place c.trainers)
+        ("Route: a trainer's text on the leg's end, " ^ tile_text leg.finish
+       ^ ".");
+      let trainers = Trainer_sight.seeing w ~beaten leg.finish in
+      Result.map
+        (fun () ->
+          Trainer_crossing.after_trainer ~log:g.log w leg.finish trainers)
+        fought
 
 (* The rest of [leg] from the [tiles]th step on. *)
 let rest_of w (leg : leg) tiles : leg option =
@@ -148,24 +165,14 @@ let rest_of w (leg : leg) tiles : leg option =
   | Walk _, None when tiles <= 0 -> Some leg
   | _ -> None
 
-let rec walk g w ~beaten (leg : leg) =
+let rec walk_rest g w ~beaten = function
+  | Some rest -> walk g w ~beaten rest
+  | None -> Ok Trainer_crossing.Walked
+
+and walk g w ~beaten (leg : leg) =
   match g.hold_leg leg with
   | Error _ as e -> e
-  | Ok Held_whole -> (
-      match g.watch_after () with
-      | Quiet -> Ok Trainer_crossing.Walked
-      | Trainer_after fought ->
-          g.log
-            ("Route: a trainer's text on the leg's end, " ^ tile_text leg.finish
-           ^ ".");
-          Result.map
-            (fun () ->
-              Trainer_crossing.after_trainer ~log:g.log w leg.finish
-                (Trainer_sight.seeing w ~beaten leg.finish))
-            fought)
-  | Ok (Wild_stop { tiles }) -> (
-      match rest_of w leg tiles with
-      | Some rest -> walk g w ~beaten rest
-      | None -> Ok Trainer_crossing.Walked)
+  | Ok Held_whole -> after_whole g w ~beaten leg
+  | Ok (Wild_stop { tiles }) -> walk_rest g w ~beaten (rest_of w leg tiles)
   | Ok (Trainer_text { elapsed_ms; tile_ms; fought }) ->
       stop_after_text g w ~beaten ~tile_ms ~elapsed_ms leg fought

@@ -21,7 +21,9 @@
 open Grid_maps
 
 type leg = Trainer_crossing.leg
+(** A planned leg. *)
 
+(** How a held leg's hold ended. *)
 type held =
   | Held_whole  (** The hold ended with nothing seen. *)
   | Wild_stop of { tiles : int }
@@ -36,7 +38,7 @@ type held =
 
 (** What the watch after a whole hold saw. *)
 type after =
-  | Quiet
+  | Quiet  (** Nothing showed. *)
   | Trainer_after of (unit, Pokemon_engine.Failure.cause) result
       (** A trainer's text, their battle fought: they saw the player standing on
           the leg's end. *)

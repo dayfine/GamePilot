@@ -15,8 +15,8 @@
     - Walls, signs, closed gates, people and items stop the player; so does
       water, on foot.
     - A player on water is surfing ({!Surf_tiles}): they go on over water, or
-      step off onto land of elevation 3, which ends the leg. A plan's Surf action puts them on
-      the water; a walk never starts surfing.
+      step off onto land of elevation 3, which ends the leg. A plan's Surf
+      action puts them on the water; a walk never starts surfing.
 
     Not modelled yet, so never planned through: spin and ice floors, holes,
     elevation on foot, and gates the story opens. *)

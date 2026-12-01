@@ -5,7 +5,7 @@
    setup's (Easy Chat, box screen, the PC screens) with [ace], the Pokédex's
    with [dex], the naming screen's (and the box title menu's) with
    [naming], the battle HUD's (HP bars, the foe's status badge) with
-   [status]. Boxes are relative to the game
+   [status], Surf's mount under the player with [surf]. Boxes are relative to the game
    picture, so one spec serves every backend; [probe_images --viewport] says
    where the picture sits in the images. regen_fixtures.sh makes the fixtures
    with it. *)
@@ -30,6 +30,7 @@ let () =
     | [| _; "battle" |] -> battle_probes
     | [| _; "status" |] -> Battle_screen.probes @ Battle_hud.probes
     | [| _; "route12" |] -> Route12_bridge.probes
+    | [| _; "surf" |] -> Surf_blob.probes
     | [| _; "pc" |] -> Pc_screen.probes
     | [| _; "card" |] -> Trainer_card_front.probes
     | [| _; "ace" |] ->

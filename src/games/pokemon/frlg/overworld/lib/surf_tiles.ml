@@ -21,15 +21,16 @@ let wait_step_off () =
   ignore
     (Effects.await ~timeout_ms:step_off_ms (fun _ -> false) : Effects.awaited)
 
+let still_surfing =
+  Pokemon_engine.Failure.cause "still_surfing"
+    "the leg off the water ended with the player still surfing"
+
+let off_mount () =
+  Effects.await ~timeout_ms:off_check_ms (fun m ->
+      not (Frlg_readers.Surf_blob.surfing m))
+
 let stepped_off () =
   wait_step_off ();
-  Effects.with_probes Frlg_readers.Surf_blob.probes (fun () ->
-      match
-        Effects.await ~timeout_ms:off_check_ms (fun m ->
-            not (Frlg_readers.Surf_blob.surfing m))
-      with
-      | Holds _ -> Ok ()
-      | Timeout ->
-          Error
-            (Pokemon_engine.Failure.cause "still_surfing"
-               "the leg off the water ended with the player still surfing"))
+  match Effects.with_probes Frlg_readers.Surf_blob.probes off_mount with
+  | Holds _ -> Ok ()
+  | Timeout -> Error still_surfing

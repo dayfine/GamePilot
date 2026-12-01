@@ -9,8 +9,7 @@
     with [watch_trainers], a leg a trainer may see the player on held whole, a
     trainer's text its interrupt ({!Held_crossing}); and the leg that steps off
     onto land followed by the hop's wait and a check that the player is off the
-    water ({!Surf_tiles.stepped_off}). GamePilot's own: the fork walks no
-    water.
+    water ({!Surf_tiles.stepped_off}). GamePilot's own: the fork walks no water.
 
     FireRed can't show where the player stands, so the walk is dead reckoned:
     each leg ends on its planned tile. A leg interrupted at once, hold after
@@ -19,14 +18,14 @@
     rather than guess.
 
     With [watch_trainers], a leg on land that crosses the sight of a trainer not
-    beaten yet is walked by {!Trainer_crossing}: in pieces, each ending on a tile a
-    trainer may see, with a watch for the trainer after each. A trainer who
-    speaks is fought with [fight_trainer], and the rest of the walk is planned
-    again from that tile, round where the trainer may stand, with the trainer
-    beaten for the rest of the walk. Their tiles stay walled for this walk only:
-    the next walk plans from [world] again, where they are free. A battle after
-    a message elsewhere on a leg (a trainer the maps do not put there) still
-    fails the walk. *)
+    beaten yet is walked by {!Trainer_crossing}: in pieces, each ending on a
+    tile a trainer may see, with a watch for the trainer after each. A trainer
+    who speaks is fought with [fight_trainer], and the rest of the walk is
+    planned again from that tile, round where the trainer may stand, with the
+    trainer beaten for the rest of the walk. Their tiles stay walled for this
+    walk only: the next walk plans from [world] again, where they are free. A
+    battle after a message elsewhere on a leg (a trainer the maps do not put
+    there) still fails the walk. *)
 
 open Grid_maps
 open Grid_geometry
