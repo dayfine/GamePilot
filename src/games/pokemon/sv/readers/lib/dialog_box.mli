@@ -1,5 +1,5 @@
 (** Reader: SV's dialog box at the bottom middle of the frame (console A,
-    English, 2026-11-30, 1080p), the fork's DialogBoxDetector and its arrow
+    English, 2026-11-30, 1080p), the fork's dialog box and its arrow
     (Inference/Dialogs/PokemonSV_DialogDetector.cpp) as colour reads. A system
     message's box is dark teal (the options' save prompt and the save's
     messages), a person's light grey (Mom, Clavell). A band along its bottom (x
