@@ -108,7 +108,7 @@ The program never soft resets or goes back to the last save while a shiny target
 - Apply: once anyone was switched by hand, throw the balls by hand too, or first check the catcher
   maps rows right. Never save after a lost legendary; soft reset.
 
-### Calibration catches use Ultra Balls
+### BDSP calibration catches use Ultra Balls
 
 - Why: a calibration catch is not saved, so spend the cheap ball and keep Luxury Balls for shinies
   (said in a working session, 2026-11-29).
