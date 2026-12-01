@@ -108,12 +108,15 @@ The program never soft resets or goes back to the last save while a shiny target
 - Apply: once anyone was switched by hand, throw the balls by hand too, or first check the catcher
   maps rows right. Never save after a lost legendary; soft reset.
 
-### BDSP calibration catches use Ultra Balls
+### Calibration catches use the surest ball the save can spare
 
-- Why: a calibration catch is not saved, so spend the cheap ball and keep Luxury Balls for shinies
-  (said in a working session, 2026-11-29).
-- Apply: BDSP calibration runs pass `--options ball=ultra` to `bdsp.battle_catch`; shiny catches
-  keep `ball=luxury`.
+- Why: a calibration catch is never saved, so it only needs to succeed, at once: a Master Ball is
+  the ideal (no missed throws, no turns for the foe). BDSP uses Ultra Balls today only because its
+  save has few Master Balls; FRLG on console B has plenty (duplicated), so it calibrates with them
+  (said in a working session, 2026-11-29 and 2026-11-30).
+- Apply: pick the calibration ball per save from stock, not per game: Master Balls when the save
+  can spare them (a new save that still has its Master Ball keeps it for calibration, not for a
+  shiny), else the cheapest good ball (BDSP: `--options ball=ultra`). Shiny catches keep Luxury Balls.
 
 ### Count what each species still needs before catching
 
