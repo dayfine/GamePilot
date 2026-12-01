@@ -336,3 +336,10 @@
   gamepilot.frlg_actions)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
+
+(test
+ (name test_fossil_revival)
+ (modules test_fossil_revival)
+ (libraries ounit2 matchers gamepilot.grid_geometry gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_deriving.show)))

@@ -41,10 +41,14 @@ button mode, standing where the gift needs you. A gift needs no Poké Balls.
   the Poké Ball of the one you want, on the table at the back of the Dojo. The Dojo gives only one:
   taking Hitmonlee first removes the Hitmonchan ball (and the other way round), so a save past
   either gift has none left.
-- **Omanyte** (Cinnabar Lab, the back room on the right): hand the Helix Fossil to the scientist,
-  leave the room and come back (the fossil is revived only once you have left), then save standing
-  facing the scientist without talking to him. Kabuto (Dome Fossil) and Aerodactyl (Old Amber)
-  start the same way.
+- **A fossil: Omanyte, Kabuto or Aerodactyl** (Cinnabar Lab, the experiment room at the back on
+  the right): with the Helix Fossil, Dome Fossil or Old Amber in the bag, standing on the mat
+  just inside the room's door (walk in and save there). The checkpoint hands the fossil to the
+  doctor, goes out to the lab's hall and back in (the fossil is revived only once you have left),
+  walks back to the doctor and saves facing him before the first reset.
+
+  A save already facing the doctor with the fossil revived (no fossil left in the bag) works too:
+  nothing is pressed before the RNG.
 - **Lapras** (Silph Co. 7F, after beating Giovanni) and **Eevee** (Celadon Condominiums roof room):
   facing the Silph employee or the Eevee ball.
 
@@ -67,7 +71,7 @@ On the Switch (console B, FireRed in the GBA app), from the save above:
 sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --options target=hitmonchan --preflight-only
 sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --options target=hitmonchan
 
-# Omanyte, facing the Cinnabar Lab scientist after the fossil is revived
+# Omanyte, on the experiment room's mat with the Helix Fossil in the bag
 sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --options target=omanyte --preflight-only
 sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --options target=omanyte
 
@@ -103,9 +107,9 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gif
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |
 |---|---|
-| 01-gift-rng | Facing a gift Pokemon (the prize clerk, a Dojo ball, the fossil scientist): hard reset timed for a shiny Method 1 gift, summary star check |
+| 01-gift-rng | Facing a gift Pokemon (the prize clerk, a Dojo ball), or for a fossil on the Cinnabar Lab experiment room's mat with it in the bag (handed over, out and back in, saved facing the doctor): hard reset timed for a shiny Method 1 gift, summary star check |
 
-<!-- plans: 9d109274f87b -->
+<!-- plans: 657a1f5d33d5 -->
 <!-- /generated -->
 
 1. **Target search:** Reads the seed table (the Switch's on the Switch), applies the console's
@@ -133,6 +137,15 @@ sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gif
 
 ## Known limits
 
+- The fossil's walk is counted steps on pret's room layout (the Cinnabar Lab is in no map of the
+  map set yet), so a step lost on the console leaves the player off the path. None of it has run
+  on a console yet.
+- The walk ends facing the doctor's desk from the west. He wanders a tile round his desk and is
+  back at it each time the room loads, but if he has stepped away before the save, the gift's A
+  finds no one and every attempt misses (`gift_rng_not_shiny`). Then face him by hand, save, and
+  run again: the hand-over is skipped once the fossil is out of the bag.
+- For Aerodactyl, the doctor's list shows the Mt. Moon fossil above the Old Amber when you hold
+  both; the bag is read to pick the right row.
 - The pre-flight does not count the Coin Case: a prize with too few coins ends each attempt at
   the clerk's "You need more coins" and misses.
 - On Switch, console boot and in-game timing offsets depend on your console's calibration entry,
@@ -155,6 +168,10 @@ dialog of `gift_dialog.ml`, ported from the fork's gift collections in
 
 `gift_targets.ml` holds the gifts table: each species, where it
 is, and how it is received (a prize's row and price, or its dialog). The plan names
-`"species_option": "target"`, which makes its action read the species from the option. Dex
+`"species_option": "target"`, which makes its action read the species from the option.
+
+A fossil target runs two more events first, both with `"skip_if": ["target_not_fossil"]`, so any
+other target skips them: `revive_fossil` (`fossil_revival.ml`, its walk in
+`fossil_revival_steps.ml`) and a save. Dex
 Collection's prize checkpoints (`gift_rng_prize`) use the same action with their own species and
 prize row.

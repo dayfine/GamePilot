@@ -739,7 +739,9 @@ postconditions:
 item moon-stone used 1
 no repeat
 == gift_rng/plans/01-gift-rng.plan.json
-frlg 01-gift-rng from (no start): 1 game_action
+frlg 01-gift-rng from (no start): 3 game_action
+revive_fossil: [revive_fossil] game_action {"species":"hitmonchan","species_option":"target"} skip_if target_not_fossil
+save_revived: [save_game] game_action {} skip_if target_not_fossil
 gift_rng: [gift_rng] game_action {"species":"hitmonchan","species_option":"target","attempts":25}
 retries 0
 postconditions:

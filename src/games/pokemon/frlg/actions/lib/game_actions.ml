@@ -175,3 +175,4 @@ let handlers ctx =
   @ Item_storage.handlers ~log:ctx.log
   @ Ace_code.handlers ~log:ctx.log ~options:ctx.options
   @ Ace_item.handlers ~log:ctx.log ~options:ctx.options
+  @ Fossil_revival_steps.handlers ~log:ctx.log ~options:ctx.options

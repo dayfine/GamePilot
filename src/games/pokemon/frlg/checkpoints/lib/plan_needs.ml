@@ -180,6 +180,8 @@ let game_action ~options stocks ~where action args acc =
       Ok (field_move action (use_badge action acc))
   | "capture" | "wild_rng" | "static_rng" ->
       map (capture_action ~options action args acc) (A.Capture_plan.decode args)
+  (* Its species is the gift's, read for the fossil; nobody in the party. *)
+  | "revive_fossil" -> Ok acc
   | "gift_rng" ->
       let decode ~where a = Json_field.string ~where "species" a in
       map (fun s -> bring [ s ] acc) (A.Action_args.decode ~action decode args)
