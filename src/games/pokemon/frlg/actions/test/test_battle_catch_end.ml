@@ -115,6 +115,21 @@ let verdict_tests =
       let r = question_during_check () in
       is_verdict Caught r;
       presses 0 r );
+    ( "Use next or a move learn: stops, nothing pressed" >:: fun _ ->
+      let r = run (fun ms -> if ms < 1000. then Other else Other_yes_no) in
+      is_verdict
+        (Unexpected
+           "a YES/NO that is not the nickname question: nothing pressed") r;
+      presses 0 r );
+    ( "Use next up during the overworld check: no B (console B)" >:: fun _ ->
+      let r =
+        run ~check_ms:1360. (fun ms ->
+            if ms < 1600. then Other else Other_yes_no)
+      in
+      is_verdict
+        (Unexpected
+           "a YES/NO that is not the nickname question: nothing pressed") r;
+      presses 0 r );
     ( "nothing ends it: timed out" >:: fun _ ->
       is_verdict
         (Unexpected "timed out before the battle's end (no nickname question)")

@@ -79,6 +79,12 @@ let rule_cases : Table_test.case list =
     case "a YES/NO with the player's box gone: use next"
       [ ({ f with yes_no = true; foe_box = true }, 100.) ]
       "use next";
+    case "use next under the foe's box, the battle text up (console B)"
+      [ ({ f with yes_no = true; foe_box = true; text_box = true }, 100.) ]
+      "use next";
+    case "a YES/NO with both HP boxes gone: the nickname question, over"
+      [ ({ f with yes_no = true; text_box = true }, 100.) ]
+      "battle over";
     case "the arrow gets B at once, then not again within 0.5 s"
       [ (arrow, 500.); (arrow, 700.); (arrow, 1000.) ]
       "press B, look, press B";

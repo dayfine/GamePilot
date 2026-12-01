@@ -411,8 +411,45 @@ let test_heal_without_row_presses_nothing () =
   assert_eq "heal without a row fails" (Result.is_error result) true;
   assert_eq "nothing pressed" (get_actions ()) []
 
+(* Console B, 2026-11-30: Scyther fainted to Ice Beam after a ball broke;
+   "Use next POKéMON?" is answered YES and the next member sent in, never the
+   catch's end (whose B would answer No and flee). *)
+let test_use_next_after_a_ball () =
+  let events =
+    [ B.Action_menu; B.Use_next; B.Switch_in; B.Action_menu; B.Battle_over ]
+  in
+  let frame = hud_frame ~foe_filled:1 ~player_filled:12 ~asleep:true in
+  let battle, get_actions = make_fake_battle events in
+  let policy =
+    Battle_catch_steps.phase1_policy ~ball_name:"luxury-ball"
+      Battle_catch_steps.default_phase1_slots
+  in
+  let ends = ref 0 in
+  let outcome, _ =
+    run_with_hud [ frame; frame ] (fun () ->
+        let catch_end ~balls_thrown:_ : Catch_runner.event =
+          incr ends;
+          Caught
+        in
+        Catch_runner.run
+          (Battle_catch_steps.make ~battle ~catch_end test_cfg)
+          policy)
+  in
+  assert_eq "use next after a ball: caught" outcome
+    (Catch_runner.Caught
+       { turns = 2; balls_thrown = 2; switches = 1; heals = 0 });
+  assert_eq "use next after a ball: YES, then the next member" (get_actions ())
+    [
+      Item (Bag.Poke_balls, 2, None);
+      Answer_use_next true;
+      Send_in 1;
+      Item (Bag.Poke_balls, 2, None);
+    ];
+  assert_eq "the catch's end only after the battle" !ends 1
+
 let () =
   test_battle_over_after_throw_asks_the_end ();
+  test_use_next_after_a_ball ();
   test_phase1_hurt_sleeper_throws ();
   test_heal_without_row_presses_nothing ();
   test_phase1_two_mon_catch ();

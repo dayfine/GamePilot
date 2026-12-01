@@ -50,9 +50,11 @@ type sight =
       (** After a ball, "Give a nickname to the caught ...?": the Yes/No arrow
           over a text box ({!Frlg_readers.Dialog.yes_no_arrow}), or the battle's
           YES/NO box ({!Frlg_readers.Battle_yes_no.yes_no_box}, where the Switch
-          shows the question) with no HP box beside it (not
-          {!Frlg_readers.Battle_yes_no.move_learn}, a move to learn after the
-          foe fainted). *)
+          shows the question) with both HP boxes gone. *)
+  | Other_yes_no
+      (** The battle's YES/NO with an HP box up: a move to learn or "Use next
+          POKéMON?". B would answer No (and flee), so the step stops there
+          ({!Pokemon_catch.Catch_runner.Unexpected}) with nothing pressed. *)
   | Black  (** A black fade ({!Frlg_readers.Screen_facts}). *)
   | Other  (** Anything else: the battle's messages, a Pokédex page. *)
 
@@ -69,7 +71,7 @@ type game_steps = {
 
 val probes : Wire.probe_spec list
 (** The readers {!live_game_steps} read: the dialog and its Yes/No arrow, the
-    battle's YES/NO box, the screen's fade and the Start menu. *)
+    battle's YES/NO box and HP boxes, the screen's fade and the Start menu. *)
 
 val live_game_steps : unit -> game_steps
 (** The steps on the console ({!Pacing_steps.overworld_shows} for the
