@@ -309,3 +309,13 @@
  (name test_party_room_pairing)
  (modules test_party_room_pairing)
  (libraries yojson ounit2 matchers gamepilot.frlg_checkpoints))
+
+(test
+ (name test_plan_end_save)
+ (modules test_plan_end_save)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.pokemon_engine
+  gamepilot.frlg_checkpoints))

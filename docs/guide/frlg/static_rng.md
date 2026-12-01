@@ -138,7 +138,7 @@ manually.
 | 01-static-rng | In front of a static overworld Pokemon: hard reset timed for a shiny Method 1 encounter, visual shiny check, catch, summary star check, saved |
 | 02-gift-rng | Facing a gift Pokemon (a Dojo ball, the fossil scientist): hard reset timed for a shiny Method 1 gift, summary star check |
 
-<!-- plans: 916787dede95 -->
+<!-- plans: 02130a29b9ff -->
 <!-- /generated -->
 
 1. **Target search:** Reads the seed table (`rng_seeds_mgba_sevii_save.json`), applies any

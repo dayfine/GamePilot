@@ -69,7 +69,7 @@ sh run/run_checkpoints_on_mgba.sh frlg.wild_rng --from 01-route10-grass --to 02-
 | 01-route10-grass | From anywhere outdoors: fly to Route 10, a party slot free in the Center's PC, into the north grass, saved |
 | 02-shiny-ekans | Route 10's north grass: a hard reset timed for a shiny Ekans, Sweet Scent, the catch, its summary's star, saved |
 
-<!-- plans: 1fd2eb79df7d -->
+<!-- plans: 0bba26ee0fbe -->
 <!-- /generated -->
 
 ## When it stops

@@ -298,9 +298,9 @@
     },
     "seafoam_b1f_east_hole_landing": {
       "map": "SeafoamIslands_B1F",
-      "object": {"not_in_maps": "where a drop through Seafoam Islands 1F's east hole (30, 8) lands the player (warp_10), facing north as they stepped into it; B1F's second boulder appears at (30, 8) once 1F's second boulder fell"},
+      "object": {"not_in_maps": "where a drop through Seafoam Islands 1F's east hole (30, 8) lands the player (warp_10), facing south as every drop leaves them; B1F's second boulder appears at (30, 8) once 1F's second boulder fell"},
       "stand": [29, 8],
-      "facing": "north"
+      "facing": "south"
     },
     "two_island_game_corner_outside": {
       "map": "TwoIsland",

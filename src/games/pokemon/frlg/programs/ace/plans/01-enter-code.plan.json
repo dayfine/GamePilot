@@ -25,13 +25,6 @@
         "action": "ace_enter_code",
         "args": {},
         "why": "Every box renamed to the code of the run's item (ace_presets.json), a box whose title reads its name already left as it is; each typed name read back from the title."
-      },
-      {
-        "id": "code_save",
-        "kind": "game_action",
-        "action": "save_game",
-        "args": {},
-        "why": "The code save: 02-trigger starts from it, and a failed trigger goes back to it."
       }
     ]
   },
