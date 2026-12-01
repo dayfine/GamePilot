@@ -231,7 +231,7 @@ let apply_timing_delta ~boot_delta_ms ~ingame_delta t =
 let apply_calibration (e : R.Switch_rng_calibration.entry) t =
   let module C = R.Switch_rng_calibration in
   let sequence =
-    C.wild_press_sequence ~super_rod:(t.encounter_method = Super_rod)
+    Frlg_rng.Press_sequence.wild ~super_rod:(t.encounter_method = Super_rod)
   in
   apply_timing_delta ~boot_delta_ms:e.boot_offset_ms
     ~ingame_delta:(C.ingame_offset e sequence)

@@ -74,3 +74,8 @@ val presses : t -> prize_row:int -> Frlg_rng.Rng_timings.t -> Wire.command list
     then 1300 ms), the wait (an A's release, or Eevee's plain wait), and the
     timed A, released for the C++'s time. [prize_row] is the Game Corner list's
     row, read by {!Prize_counter} only. *)
+
+val press_sequence : t -> Frlg_rng.Switch_rng_calibration.press_sequence
+(** The calibration's press sequence for the dialog, whose in-game offset a miss
+    corrects: [Gift] (the stored ["gift"]) for {!Prize_counter}, and one of its
+    own for each other dialog, which starts from the prize counter's. *)
