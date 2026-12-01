@@ -8,13 +8,13 @@ Runs on: the Switch.
 
 ## Before you start
 
-00.00-new-game starts on the Switch HOME with no Violet save, Violet among HOME's first eight tiles. Violet has no save until after the opening, so closing the game is enough to start over. It closes the running game, finds Violet's tile by its HOME title, and starts it. On the language list it picks the language, picks the look, types the name on the Switch keyboard and confirms Ready!. It ends as the opening movie starts, which is where 00.01-opening-movie begins.
+00.00-new-game starts on the Switch HOME with no save for the game, its tile among HOME's first eight. The game is Scarlet unless `--options game=violet` picks Violet. It has no save until after the opening, so closing the game is enough to start over. It closes the running game, finds the game's tile by its HOME title, and starts it. On the language list it picks the language, picks the look, types the name on the Switch keyboard and confirms Ready!. It ends as the opening movie starts, which is where 00.01-opening-movie begins.
 
-Violet's tile is found by HOME's title in Traditional Chinese (紫), as console A shows it. A console with HOME in another language needs its own title template. The name is typed on the keyboard's Latin page, so the languages are English, Spanish, French, German and Italian. Japanese, Korean and Chinese are refused before any press.
+The tile is found by HOME's title in Traditional Chinese (朱 for Scarlet, 紫 for Violet), as console A shows it. A console with HOME in another language needs its own title templates. The name is typed on the keyboard's Latin page, which it opens on in English and Traditional Chinese (both played on console A). Korean is refused before any press, untried.
 
 01.01-options starts in the bedroom with free control, where 00.01-opening-movie ends, with the game in English. It saves first, as the fork does at each tutorial checkpoint. Then it opens Options and sets text speed Fast, skip move learning On, send to boxes Automatic, give nicknames Off, camera support Off, autosave Off, show nicknames Don't show, skip cutscenes On and helping functions Off. The rest keep their defaults and the volumes are left alone. Autosave Off means later checkpoints restart from that save.
 
-01.02-map-tutorial starts in the bedroom with free control, where 01.01-options ends, and saves first. It goes downstairs, where the Skwovet stops the player, then talks with Mom in the kitchen and Clavell at the front door. It dresses up upstairs, talks with Clavell in the living room, and takes the Rotom Phone outside. It ends after opening the map, clearing the map app's tutorial, setting the map to fixed view and closing the phone. To run it again, close Violet from HOME and start it, which reloads the bedroom save.
+01.02-map-tutorial starts in the bedroom with free control, where 01.01-options ends, and saves first. It goes downstairs, where the Skwovet stops the player, then talks with Mom in the kitchen and Clavell at the front door. It dresses up upstairs, talks with Clavell in the living room, and takes the Rotom Phone outside. It ends after opening the map, clearing the map app's tutorial, setting the map to fixed view and closing the phone. To run it again, close the game from HOME and start it, which reloads the bedroom save.
 
 To run 00.01-opening-movie alone, start during the opening movie, or while the seated player’s left-stick prompt is visible. The program assumes you prepared that start. It can recognize Switch system screens, but cannot distinguish another in-game scene before it starts pressing A.
 
@@ -26,6 +26,7 @@ Give each as `--options KEY=VALUE`:
 | `language` | en \| es-ES \| fr \| de \| it \| ja \| ko \| zh-Hans \| zh-Hant | optional | the language picked on the new game's list, by tag |
 | `look` | 1 to 8 | optional | the look: 1 to 4 along the picker's top row, 5 to 8 the bottom |
 | `name` | text | optional | the player's name, typed on the Switch keyboard |
+| `game` | scarlet \| violet | optional | the game 00.00-new-game launches (scarlet when not given) |
 | `starter` | sprigatito \| fuecoco \| quaxly | optional | the starter 01.03-pick-starter picks (fuecoco when not given, the fork's default) |
 <!-- /generated -->
 
@@ -70,7 +71,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 01.04-nemona-battle | To the beach, battle Nemona |
 | 01.05-mom-sandwich | To the gate, Mom's sandwich |
 
-<!-- plans: 437104a15dc6 -->
+<!-- plans: 0d3ffbe22fab -->
 <!-- /generated -->
 
 ## When it stops

@@ -1,5 +1,5 @@
 let tags = [ "en"; "es-ES"; "fr"; "de"; "it"; "ja"; "ko"; "zh-Hans"; "zh-Hant" ]
-let latin_page = [ "en"; "es-ES"; "fr"; "de"; "it" ]
+let latin_page = [ "en"; "es-ES"; "fr"; "de"; "it"; "ja"; "zh-Hans"; "zh-Hant" ]
 let typed tag = List.mem tag latin_page
 
 type t = { language : string; look : int; name : string }
