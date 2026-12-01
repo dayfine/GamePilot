@@ -1,8 +1,8 @@
 type t = No_dialog | Printing | Finished
 
-let band : Frame_pixels.t = { x = 540; y = 948; w = 800; h = 15 }
-let arrow : Frame_pixels.t = { x = 1382; y = 920; w = 34; h = 32 }
-let navy_arrow : Frame_pixels.t = { x = 1384; y = 920; w = 32; h = 42 }
+let band : Switch.Native_box.t = { x = 540; y = 948; w = 800; h = 15 }
+let arrow : Switch.Native_box.t = { x = 1382; y = 920; w = 34; h = 32 }
+let navy_arrow : Switch.Native_box.t = { x = 1384; y = 920; w = 32; h = 42 }
 let band_id = "sv.dialog_band"
 let arrow_id = "sv.dialog_arrow"
 let navy_arrow_id = "sv.dialog_navy_arrow"
@@ -21,15 +21,15 @@ let count_probe ~picture id area (range : Wire.color_range) =
     (fun box ->
       Wire.color_count_probe ~id ~box ~delivery:Every ~min:range.min
         ~max:range.max)
-    (Frame_pixels.probe_box ~picture area)
+    (Switch.Native_box.probe_box ~picture area)
 
 let probes ~picture =
-  List.filter_map Fun.id
-    [
-      Frame_pixels.stats_probe ~picture band_id band;
-      count_probe ~picture arrow_id arrow white;
-      count_probe ~picture navy_arrow_id navy_arrow navy;
-    ]
+  Switch.Box_color.probe ~picture ~id:band_id band
+  @ List.filter_map Fun.id
+      [
+        count_probe ~picture arrow_id arrow white;
+        count_probe ~picture navy_arrow_id navy_arrow navy;
+      ]
 
 type teal_range = {
   red_max : float;

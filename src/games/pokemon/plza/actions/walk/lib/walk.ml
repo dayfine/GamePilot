@@ -13,9 +13,8 @@ type outcome = (unit, Failure.cause) result
 let ( let* ) = Result.bind
 let play_legs = Leg_play.play_legs
 
-(* How long each slice of the held last leg is, between screen reads for its
-   end. *)
-let hold_slice_ms = 250
+module Last_leg = Stick_walk.Last_leg
+module Last_leg_hold = Stick_walk.Last_leg_hold
 
 (* Reads the screen once the legs are done, so queued inputs have finished
     before the event ends, and logs what it shows. *)
@@ -25,21 +24,11 @@ let log_final_screen steps walk =
     (Printf.sprintf "[PLZA] %s: legs done, screen now: %s" walk
        (Walk_screen.describe screen))
 
-(* How the last leg's slices came out: [Ended] with the walk's outcome, or
-   [Spent] once the hold's budget is spent, with the hold and the battle HUD's
-   reads in a row so far. *)
-type last_leg = Ended of outcome | Spent of Last_leg_hold.t * int
-
 let outcome_of (verdict : Last_leg_end.verdict) =
   match verdict with
   | Walk_on -> None
   | Ended -> Some (Ok ())
   | Failed cause -> Some (Error cause)
-
-(* The next slice: up to 250 ms, the rest of the budget last. *)
-let next_slice ~budget hold =
-  let sliced = Last_leg_hold.sliced_ms hold in
-  if sliced < budget then min hold_slice_ms (budget - sliced) else hold_slice_ms
 
 (* What one slice's read says: the walk's end, if any, and the battle HUD's
    reads in a row. *)
@@ -49,32 +38,32 @@ let slice_end steps ~stop_on_battle walk ~check ~streak screen ~held_ms =
     (Some (Battle_stop.stopped steps.log walk ~held_ms), streak)
   else (outcome_of (check screen ~held_ms), streak)
 
-let rec slice_last_leg steps ~walk_only ~stop_on_battle walk move ~check ~budget
-    ~streak hold =
-  if not (Last_leg_hold.unfinished hold) then Ok (Spent (hold, streak))
-  else
-    let slice = next_slice ~budget hold in
-    let* () = Leg_play.hold_last_leg steps ~walk_only move slice in
-    let screen = steps.read_screen () in
-    let hold = Last_leg_hold.add_slice hold slice ~read_at:screen.at_ms in
-    let held_ms = Last_leg_hold.sliced_ms hold in
-    match
-      slice_end steps ~stop_on_battle walk ~check ~streak screen ~held_ms
-    with
-    | Some ended, _ -> Ok (Ended ended)
-    | None, streak ->
-        slice_last_leg steps ~walk_only ~stop_on_battle walk move ~check ~budget
-          ~streak hold
-
-(* Plays all legs but the last walk, then slices the last leg until [check]
-   ends it, the battle HUD holds (with [stop_on_battle]) or the hold's budget
-   is spent. *)
+(* Plays the earlier legs, then holds the last until an endpoint, an
+   interrupted battle, or the time budget. *)
 let walk_last_leg steps ~walk_only ~stop_on_battle walk move ~check =
   let budget = match List.rev move.legs with [] -> 0 | l :: _ -> l.walk_ms in
   let* () = Leg_play.play_legs_but_last_walk steps ~walk_only move in
-  slice_last_leg steps ~walk_only ~stop_on_battle walk move ~check ~budget
-    ~streak:0
-    (Last_leg_hold.start budget)
+  let game_steps : Walk_screen.t Last_leg.game_steps =
+    {
+      hold_direction = Leg_play.hold_last_leg steps ~walk_only move;
+      read_screen = steps.read_screen;
+      read_at_ms = (fun screen -> screen.at_ms);
+    }
+  in
+  let streak = ref 0 in
+  let check screen ~held_ms =
+    let outcome, next =
+      slice_end steps ~stop_on_battle walk ~check ~streak:!streak screen
+        ~held_ms
+    in
+    streak := next;
+    outcome
+  in
+  let* verdict =
+    Last_leg.play game_steps ~budget:Command_and_screen_time ~duration_ms:budget
+      ~check
+  in
+  Ok (verdict, !streak)
 
 let talk_game_steps steps : Talk_prompt.game_steps =
   {
@@ -146,8 +135,8 @@ let talk_check steps walk ~after_legs (screen : Walk_screen.t) ~held_ms :
 (* The last leg's end, or the reads for the prompt after it. *)
 let talk_after_last_leg steps ~stop_on_battle walk = function
   | Error failure -> Error failure
-  | Ok (Ended outcome) -> outcome
-  | Ok (Spent (hold, streak)) ->
+  | Ok (Last_leg.Ended outcome, _) -> outcome
+  | Ok (Last_leg.Spent hold, streak) ->
       talk_tail steps ~stop_on_battle walk
         ~held_ms:(Last_leg_hold.sliced_ms hold)
         ~streak 0
@@ -191,8 +180,8 @@ let walk_last_leg_to_event steps ~walk_only ~stop_on_battle walk move ~until
       ~check:(end_check steps walk ~earliest_end_ms until)
   with
   | Error failure -> Error failure
-  | Ok (Ended outcome) -> outcome
-  | Ok (Spent (hold, _)) ->
+  | Ok (Last_leg.Ended outcome, _) -> outcome
+  | Ok (Last_leg.Spent hold, _) ->
       Error
         (Last_leg_end.timed_out walk until
            ~elapsed_ms:(Last_leg_hold.elapsed_ms hold))

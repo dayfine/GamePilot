@@ -1,12 +1,12 @@
 let row_step = 80
-let strip : Frame_pixels.t = { x = 1600; y = 622; w = 100; h = 30 }
+let strip : Switch.Native_box.t = { x = 1600; y = 622; w = 100; h = 30 }
 let ids = [ "sv.yes_row"; "sv.no_row" ]
 
 let probes ~picture =
-  List.filter_map Fun.id
+  List.concat
     (List.mapi
        (fun i id ->
-         Frame_pixels.stats_probe ~picture id
+         Switch.Box_color.probe ~picture ~id
            { strip with y = strip.y + (i * row_step) })
        ids)
 
