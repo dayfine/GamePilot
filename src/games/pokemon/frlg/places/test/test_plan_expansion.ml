@@ -275,7 +275,10 @@ let () =
         route10_north_grass?")
     (decode_events ~start:outdoors [ bad_spot ]);
   let world = Result.get_ok (Frlg_checkpoints.Checkpoint_run.load_world ()) in
-  let route_ok from (target : Pokemon_engine.Pose.grid) =
+  let route_ok from ~avoid_holes (target : Pokemon_engine.Pose.grid) =
+    let world =
+      Frlg_overworld.Frlg_steps.with_holes_avoided world avoid_holes
+    in
     match
       Frlg_overworld.Route_target.place_of world from |> fun r ->
       Result.bind r (fun start ->
@@ -290,12 +293,12 @@ let () =
   let verify_plan_routes (plan : PE.t) =
     let step (pos, errs) (e : PE.event) =
       match (e.kind, e.declared_after) with
-      | PE.Game (Route { target; _ }), _ ->
+      | PE.Game (Route { target; avoid_holes; _ }), _ ->
           let errs =
             match pos with
             | None -> (e.id ^ ": no starting pose") :: errs
             | Some from -> (
-                match route_ok from target with
+                match route_ok from ~avoid_holes target with
                 | Ok () -> errs
                 | Error msg -> (e.id ^ ": " ^ msg) :: errs)
           in

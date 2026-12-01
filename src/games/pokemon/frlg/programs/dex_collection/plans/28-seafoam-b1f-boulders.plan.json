@@ -31,7 +31,7 @@
         "id": "to_west_boulder",
         "kind": "route",
         "action": "run",
-        "args": {"target": {"map": "SeafoamIslands_B1F", "tiles": [[21, 8]], "facing": "east"}},
+        "args": {"target": {"map": "SeafoamIslands_B1F", "tiles": [[21, 8]], "facing": "east"}, "avoid_holes": false},
         "why": "Through 1F's west hole: it lands the player on B1F (21, 8), just west of the boulder 27 brought down to (22, 8), and they turn to face it."
       },
       {
@@ -45,7 +45,7 @@
         "id": "drop_to_b2f",
         "kind": "route",
         "action": "run",
-        "args": {"target": {"place": "seafoam_b2f_west_hole_landing"}},
+        "args": {"target": {"place": "seafoam_b2f_west_hole_landing"}, "avoid_holes": false},
         "why": "A step east into the hole drops the player to B2F (22, 7), above where the boulder landed: where B2F's pushes start."
       }
     ]

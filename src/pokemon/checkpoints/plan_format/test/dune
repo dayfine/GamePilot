@@ -1,0 +1,8 @@
+(test
+ (name test_route_decode)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.pokemon_plan_format
+  gamepilot.pokemon_rules))

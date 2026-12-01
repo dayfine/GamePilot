@@ -17,7 +17,10 @@
       does water, on foot.
     - A step onto a hole drops the player through its one-way warp: they land on
       the floor below on the warp's tile, facing south (pokefirered's
-      [GetAdjustedInitialDirection], src/overworld.c).
+      [GetAdjustedInitialDirection], src/overworld.c). A world that avoids holes
+      ({!field-avoid_holes}, the default) never steps onto one, and a hole is
+      never a wall to hold into. GamePilot's own: the fork's walks know no
+      holes.
     - A player on water is surfing ({!Surf_tiles}): they go on over water, or
       step off onto land of elevation 3, which ends the leg. A plan's Surf
       action puts them on the water; a walk never starts surfing.
@@ -73,6 +76,10 @@ type world = {
       (** The Strength boulders pushed ({!with_boulder_pushed}). *)
   landings : Warp_steps.landings;
       (** Where the holes land: no warp there ({!Warp_steps}). *)
+  avoid_holes : bool;
+      (** Whether a walk keeps off the holes, so it never drops a floor by
+          accident: [true] unless a plan's route opts in
+          ({!with_holes_avoided}). *)
 }
 
 val world :
@@ -82,7 +89,12 @@ val world :
   Connected_maps.t ->
   world
 (** Every object shown, {!default_costs}, edges that stall (the console), no
-    rock stairs unless given, no tree cut, no trainer walked up. *)
+    rock stairs unless given, no tree cut, no trainer walked up, holes avoided.
+*)
+
+val with_holes_avoided : world -> bool -> world
+(** The world for a plan's route, by its [avoid_holes]: [false] for a walk that
+    may drop through a hole. *)
 
 val with_walked_up : world -> Connected_maps.place list -> world
 (** The world with a trainer who walked up to the player on one of the places:
