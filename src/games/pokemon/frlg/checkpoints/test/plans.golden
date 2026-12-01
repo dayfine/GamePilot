@@ -560,7 +560,7 @@ frlg 32-articuno from SeafoamIslands_B4F (9, 3) north: 4 game_action
 cure.catcher: [use_item] game_action {"item":"full-heal","target_slot":1}
 cure.swiper: [use_item] game_action {"item":"full-heal","target_slot":2}
 save_cured: [save_game] game_action {}
-static_rng: [static_rng] game_action {"species":"articuno","advances":[900,4000],"ball":"ultra-ball","balls":20,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1,"attempts":25}
+static_rng: [static_rng] game_action {"species":"articuno","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1,"attempts":25}
 retries 0
 postconditions:
 none

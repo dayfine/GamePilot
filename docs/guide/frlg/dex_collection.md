@@ -97,12 +97,11 @@ Runs on: mGBA, the Switch (in its GBA app).
 - the soul badge (surf)
 - the rainbow badge (push_boulder)
 - money at least ¥24000 (all the purchases)
-- luxury-ball at least x30 (wild_rng)
 - rare-candy at least x1 (mart_sell)
 - poke-ball at least x250 (wild_rng)
 - super-repel at least x4 (use_item)
 - full-heal at least x2 (use_item)
-- ultra-ball at least x15 (static_rng)
+- luxury-ball at least x129 (wild_rng)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
 
@@ -184,7 +183,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 31-seafoam-articuno-front | From Seafoam Islands B4F where 30 dropped: in front of Articuno, the Spore Parasect leading, saved |
 | 32-articuno | In front of Articuno on Seafoam Islands B4F: hard reset timed for a shiny Articuno, caught, summary star checked, saved |
 
-<!-- plans: 17db7aa70427 -->
+<!-- plans: 7f3d9f85df9e -->
 <!-- /generated -->
 
 
@@ -224,7 +223,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 29-seafoam-b2f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, SeafoamIslands_B2F |
 | 30-seafoam-b3f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); super-repel at least x1 (use_item); at the start, SeafoamIslands_B3F |
 | 31-seafoam-articuno-front | a free party slot; parasect in the party (party_swap); at the start, SeafoamIslands_B4F |
-| 32-articuno | a free party slot; full-heal at least x2 (use_item); ultra-ball at least x20 (static_rng); at the start, SeafoamIslands_B4F |
+| 32-articuno | a free party slot; full-heal at least x2 (use_item); luxury-ball at least x99 (static_rng); at the start, SeafoamIslands_B4F |
 <!-- /generated -->
 
 ## How many of each
