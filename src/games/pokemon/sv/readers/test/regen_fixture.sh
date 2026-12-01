@@ -4,7 +4,13 @@
 # quality 80 at 1080p; the HOME frames redacted to HOME's title row, y 206 to
 # 278) probed by the daemon's probe_images on the native viewport with SV's
 # new-game readers' probes (write_probe_spec.exe TAG), the templates copied
-# from assets/new-game beside the spec. And fixtures/radar.probes.jsonl:
+# from assets/new-game beside the spec. And fixtures/settings.<row>.probes.jsonl:
+# every frame in images/settings (console A's 01.01-options screens, English,
+# 2026-11-30) probed with 01.01-options' readers, three rows searched with the
+# value the checkpoint sets (write_probe_spec.exe settings ROW VALUE), the
+# templates copied from assets/options beside the spec, and its
+# .shifted.probes.jsonl, shifted as the radar's below. And
+# fixtures/radar.probes.jsonl:
 # every frame in images/radar (console A's Violet outside the player's house,
 # 2026-11-30, the camera turned by the right stick between frames, and one
 # frame with no minimap; each redacted to the radar's box by
@@ -37,6 +43,24 @@ for tag in en zh-Hant; do
   "_build/default/$here/write_probe_spec.exe" "$tag" > "$ng/spec.json"
   (cd "$ng" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
     > "$here/fixtures/new-game.$tag.probes.jsonl"
+done
+
+st="$work/settings"
+mkdir -p "$st/shifted"
+cp games/pokemon/sv/assets/options/*.png "$st"
+cp games/pokemon/sv/assets/options/*.png "$st/shifted"
+cp "$here"/images/settings/*.jpg "$st"
+(cd "$here/images/settings" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$st/shifted" $(ls *.jpg))
+for pair in text-speed:fast skip-cutscenes:on show-nicknames:dont-show; do
+  row=${pair%%:*}
+  "_build/default/$here/write_probe_spec.exe" settings "$row" "${pair#*:}" \
+    > "$st/spec.json"
+  cp "$st/spec.json" "$st/shifted/spec.json"
+  (cd "$st" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+    > "$here/fixtures/settings.$row.probes.jsonl"
+  (cd "$st/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+    > "$here/fixtures/settings.$row.shifted.probes.jsonl"
 done
 
 rd="$work/radar"
