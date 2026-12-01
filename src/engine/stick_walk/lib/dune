@@ -1,0 +1,8 @@
+(library
+ (name stick_walk)
+ (public_name gamepilot.stick_walk)
+ (libraries
+  gamepilot.engine_rules
+  gamepilot.engine_run
+  gamepilot.switch
+  gamepilot.wire))
