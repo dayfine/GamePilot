@@ -79,7 +79,8 @@ Runs on: mGBA, the Switch (in its GBA app).
   B3F's holes (the other two out of the way), drops onto B4F's water.
 - `31-seafoam-articuno-front` catches nothing: it surfs up B4F to the tile below Articuno, puts the
   Spore Parasect first. It refuses to start when the party has no free slot.
-- `32-articuno` resets the Switch, timed for a shiny Articuno, catches it with Scyther's False Swipe,
+- `32-articuno` first uses a Full Heal on Parasect and on Scyther (slots 1 and 2; bring two) and
+  saves, then resets the Switch, timed for a shiny Articuno, catches it with Scyther's False Swipe,
   Parasect's Spore and Ultra Balls. Articuno is not a version exclusive: run it with
   `--options target=specific-list --options species=articuno`.
 
@@ -100,6 +101,7 @@ Runs on: mGBA, the Switch (in its GBA app).
 - rare-candy at least x1 (mart_sell)
 - poke-ball at least x250 (wild_rng)
 - super-repel at least x4 (use_item)
+- full-heal at least x2 (use_item)
 - ultra-ball at least x15 (static_rng)
 - at the start, anywhere outdoors where Fly works
 <!-- /generated -->
@@ -182,7 +184,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 31-seafoam-articuno-front | From Seafoam Islands B4F where 30 dropped: in front of Articuno, the Spore Parasect leading, saved |
 | 32-articuno | In front of Articuno on Seafoam Islands B4F: hard reset timed for a shiny Articuno, caught, summary star checked, saved |
 
-<!-- plans: d7f75545911b -->
+<!-- plans: 17db7aa70427 -->
 <!-- /generated -->
 
 
@@ -222,7 +224,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 29-seafoam-b2f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); at the start, SeafoamIslands_B2F |
 | 30-seafoam-b3f-boulders | a member knows strength (push_boulder); the rainbow badge (push_boulder); super-repel at least x1 (use_item); at the start, SeafoamIslands_B3F |
 | 31-seafoam-articuno-front | a free party slot; parasect in the party (party_swap); at the start, SeafoamIslands_B4F |
-| 32-articuno | a free party slot; ultra-ball at least x20 (static_rng); at the start, SeafoamIslands_B4F |
+| 32-articuno | a free party slot; full-heal at least x2 (use_item); ultra-ball at least x20 (static_rng); at the start, SeafoamIslands_B4F |
 <!-- /generated -->
 
 ## How many of each

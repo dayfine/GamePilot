@@ -7,6 +7,18 @@
     "start": {"map": "SeafoamIslands_B4F", "tiles": [[9, 3]], "facing": "north"},
     "events": [
       {
+        "id": "cure",
+        "fragment": "cure_party",
+        "args": {"item": "full-heal"}
+      },
+      {
+        "id": "save_cured",
+        "kind": "game_action",
+        "action": "save_game",
+        "args": {},
+        "why": "Each RNG attempt resets the console and boots this save: the cure must be in it."
+      },
+      {
         "id": "static_rng",
         "kind": "game_action",
         "action": "static_rng",

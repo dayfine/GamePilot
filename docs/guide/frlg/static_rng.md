@@ -28,6 +28,11 @@ your game options set to **Mono** sound and **Help** button mode.
 Stock the Poké Ball you want to throw (default `luxury-ball`, up to 99 per attempt) and a Phase 1
 catching party (status setter, False Swipe / chip support, and wall).
 
+Bring two Full Heals: before the first reset the checkpoint uses one on party slot 1 (the status
+setter and wall) and one on slot 2 (the False Swipe user), then saves, so a poisoned member does
+not faint mid-catch. GamePilot reads no party status yet, so both are always tried; the game keeps
+a Full Heal that has no effect.
+
 Give your trainer ID (TID) and secret ID (SID) via `--options tid=N --options sid=N`, or set
 `GAMEPILOT_FRLG_TID` and `GAMEPILOT_FRLG_SID`, or store `{"tid": N, "sid": N}` in
 `trainer_ids.json` under the local FRLG config directory (`GAMEPILOT_FRLG_CONFIG`, defaulting to
@@ -36,6 +41,7 @@ Give your trainer ID (TID) and secret ID (SID) via `--options tid=N --options si
 
 <!-- generated:needs -->
 - 1 free party slot (joining: zapdos in 01-static-rng)
+- full-heal at least x2 (use_item)
 - luxury-ball at least x99 (static_rng)
 <!-- /generated -->
 
@@ -82,7 +88,7 @@ manually.
 |---|---|
 | 01-static-rng | In front of a static overworld Pokemon: hard reset timed for a shiny Method 1 encounter, visual shiny check, catch, summary star check, saved |
 
-<!-- plans: 4379b8c88199 -->
+<!-- plans: 8c0affd25078 -->
 <!-- /generated -->
 
 1. **Target search:** Reads the seed table (`rng_seeds_mgba_sevii_save.json`), applies any
@@ -101,7 +107,7 @@ manually.
 <!-- generated:preflight -->
 | Resume from | The pre-flight checks |
 |---|---|
-| 01-static-rng | luxury-ball at least x99 (static_rng) |
+| 01-static-rng | full-heal at least x2 (use_item); luxury-ball at least x99 (static_rng) |
 <!-- /generated -->
 
 - **Shiny caught and saved:** Succeeds once the catch is confirmed shiny on Summary and saved.

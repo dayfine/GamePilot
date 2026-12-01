@@ -556,7 +556,10 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/32-articuno.plan.json
-frlg 32-articuno from SeafoamIslands_B4F (9, 3) north: 1 game_action
+frlg 32-articuno from SeafoamIslands_B4F (9, 3) north: 4 game_action
+cure.catcher: [use_item] game_action {"item":"full-heal","target_slot":1}
+cure.swiper: [use_item] game_action {"item":"full-heal","target_slot":2}
+save_cured: [save_game] game_action {}
 static_rng: [static_rng] game_action {"species":"articuno","advances":[900,4000],"ball":"ultra-ball","balls":20,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1,"attempts":25}
 retries 0
 postconditions:
@@ -986,7 +989,10 @@ item meteorite x0
 item moon-stone gained 1
 no repeat
 == static_rng/plans/01-static-rng.plan.json
-frlg 01-static-rng from (no start): 1 game_action
+frlg 01-static-rng from (no start): 4 game_action
+cure.catcher: [use_item] game_action {"item":"full-heal","target_slot":1}
+cure.swiper: [use_item] game_action {"item":"full-heal","target_slot":2}
+save_cured: [save_game] game_action {}
 static_rng: [static_rng] game_action {"species":"zapdos","seeds":"rng_seeds_mgba_sevii_save.json","advances":[900,4000],"ball":"luxury-ball","balls":99,"attempts":25,"catch_mode":"phase1","visual_shiny_check":true}
 retries 0
 postconditions:
