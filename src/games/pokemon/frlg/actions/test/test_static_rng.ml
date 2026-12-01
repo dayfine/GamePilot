@@ -51,7 +51,7 @@ let test_decode () =
   (match p1.catch_mode with
   | Wild_rng_plan.Catch_policy { policy; _ } ->
       check_eq ~show:Fun.id "policy ball" "ultra-ball" policy.ball_name;
-      check_eq ~show:string_of_bool "phase1 has wall" true
+      check_eq ~show:string_of_bool "phase1 has no wall" false
         (Option.is_some policy.wall)
   | Wild_rng_plan.Throw_only -> failwith "expected Catch_policy");
   let cal : Frlg_rng.Switch_rng_calibration.entry =
