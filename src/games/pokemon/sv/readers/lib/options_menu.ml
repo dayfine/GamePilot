@@ -31,34 +31,28 @@ let target_probes ~picture ~row ~value =
       Option.bind value (search ~picture value_id values_area);
     ]
 
-type purple_range = {
-  red_lo : float;
-  red_hi : float;
-  green_max : float;
-  blue_min : float;
-  max_spread : float;
-}
+type band = { lo : float * float * float; hi : float * float * float }
 
-let purple_range =
-  {
-    red_lo = 110.;
-    red_hi = 190.;
-    green_max = 90.;
-    blue_min = 160.;
-    max_spread = 60.;
-  }
+(* Violet's purple and Scarlet's orange, each with room around console A's
+   means. *)
+let purple = { lo = (110., 0., 160.); hi = (190., 90., 255.) }
+let orange = { lo = (190., 60., 0.); hi = (255., 140., 50.) }
+let max_spread = 60.
+let within lo hi v = v >= lo && v <= hi
 
-let purple (s : Switch.Solid_color.stats) =
-  let p = purple_range in
-  s.mean.r >= p.red_lo && s.mean.r <= p.red_hi && s.mean.g <= p.green_max
-  && s.mean.b >= p.blue_min
-  && Switch.Solid_color.sum s.stddev <= p.max_spread
+let in_band b (s : Switch.Solid_color.stats) =
+  let r0, g0, b0 = b.lo and r1, g1, b1 = b.hi in
+  within r0 r1 s.mean.r && within g0 g1 s.mean.g && within b0 b1 s.mean.b
+
+let themed (s : Switch.Solid_color.stats) =
+  (in_band purple s || in_band orange s)
+  && Switch.Solid_color.sum s.stddev <= max_spread
 
 let shown m =
   match
     (Switch.Solid_color.stats m header_id, Switch.Solid_color.stats m footer_id)
   with
-  | Some h, Some f -> purple h && purple f
+  | Some h, Some f -> themed h && themed f
   | _ -> false
 
 let max_score = 0.04

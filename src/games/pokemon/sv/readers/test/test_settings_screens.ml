@@ -4,7 +4,8 @@
    Options over a dark blue background), the
    save's Yes/No, saving and saved messages, the Options list with Text Speed
    (Normal, Fast), Skip Cutscenes (Off, On) and Show Nicknames (Don't show)
-   highlighted, and the settings' prompts: printing, finished, on Yes, the
+   highlighted (and Text Speed on Normal in Scarlet's orange list, 2026-11-30),
+   and the settings' prompts: printing, finished, on Yes, the
    two-line warning and notice before "skip cutscenes?", and "Your settings
    have been saved.". Each frame reads as everything it shows, with each of
    three rows searched for the value 01.01-options sets on it; and each frame
@@ -141,6 +142,10 @@ let expected =
       { blank with options = true },
       { blank with options = true } );
     ( "options-text-speed-normal",
+      { blank with options = true; on_row = true },
+      { blank with options = true },
+      { blank with options = true } );
+    ( "options-scarlet-text-speed-normal",
       { blank with options = true; on_row = true },
       { blank with options = true },
       { blank with options = true } );
