@@ -1,13 +1,13 @@
-(* 001-settings' readers (Main_menu, Options_menu, Yes_no, Dialog_box) on
+(* 01.01-options' readers (Main_menu, Options_menu, Yes_no, Dialog_box) on
    console A's frames of the checkpoint's screens (English, 2026-11-30,
-   images/settings): the bedroom, the main menu on Options and on Save (and on Bag, three
-   rows, over a dark blue background), the
+   images/settings): the bedroom, the main menu on Options and on Save (and on
+   Options over a dark blue background), the
    save's Yes/No, saving and saved messages, the Options list with Text Speed
    (Normal, Fast), Skip Cutscenes (Off, On) and Show Nicknames (Don't show)
    highlighted, and the settings' prompts: printing, finished, on Yes, the
    two-line warning and notice before "skip cutscenes?", and "Your settings
    have been saved.". Each frame reads as everything it shows, with each of
-   three rows searched for the value 001-settings sets on it; and each frame
+   three rows searched for the value 01.01-options sets on it; and each frame
    with its colors shifted as another capture card might show it
    (fixtures/settings.<row>.shifted.probes.jsonl, regen_fixture.sh:
    brightness times 0.9 and 1.1, one channel plus or minus 12, 10% toward
