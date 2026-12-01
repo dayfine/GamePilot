@@ -52,7 +52,11 @@ let save_steps steps : Tutorial_save.game_steps =
     read_screen =
       (fun () ->
         let s = steps.read_screen () in
-        { main_menu = s.main_menu; yes_no = s.yes_no; dialog = s.dialog });
+        {
+          menu_open = s.main_menu <> None || s.menu_lit;
+          yes_no = s.yes_no;
+          dialog = s.dialog;
+        });
     submit = steps.submit;
     now = steps.now;
     log = steps.log;
