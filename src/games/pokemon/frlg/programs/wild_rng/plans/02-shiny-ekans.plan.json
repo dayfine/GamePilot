@@ -22,13 +22,6 @@
           "attempts": 1
         },
         "why": "The soonest shiny Ekans of the table for the run's TID and SID (passed via --options, GAMEPILOT_FRLG_TID/SID, or trainer_ids.json). seed_shift 8: what 01's end save adds to the Sevii table's seeds on mGBA, measured. Oddish, last in the party, knows Sweet Scent."
-      },
-      {
-        "id": "save_catch",
-        "kind": "game_action",
-        "action": "save_game",
-        "args": {},
-        "why": "Keeps the shiny."
       }
     ]
   },

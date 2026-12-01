@@ -68,14 +68,6 @@
         "action": "run",
         "args": {"target": {"place": "seafoam_b3f_east_hole_landing"}},
         "why": "A step west into the hole drops the player onto B3F's water at (24, 9), surfing, below the boulders: the current has stopped, so the player stays where they land."
-      },
-      {
-        "id": "save_b3f",
-        "kind": "game_action",
-        "action": "save_game",
-        "args": {},
-        "declared_after": {"place": "seafoam_b3f_east_hole_landing"},
-        "why": "Keeps both B2F boulders down and B3F's current stopped: the next run starts on B3F."
       }
     ]
   },

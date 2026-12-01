@@ -47,14 +47,6 @@
         "action": "run",
         "args": {"target": {"place": "seafoam_b2f_west_hole_landing"}},
         "why": "A step east into the hole drops the player to B2F (22, 7), above where the boulder landed: where B2F's pushes start."
-      },
-      {
-        "id": "save_b2f",
-        "kind": "game_action",
-        "action": "save_game",
-        "args": {},
-        "declared_after": {"place": "seafoam_b2f_west_hole_landing"},
-        "why": "Keeps both B1F boulders down: the next run starts on B2F."
       }
     ]
   },

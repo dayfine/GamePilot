@@ -82,7 +82,7 @@ manually.
 |---|---|
 | 01-static-rng | In front of a static overworld Pokemon: hard reset timed for a shiny Method 1 encounter, visual shiny check, catch, summary star check, saved |
 
-<!-- plans: 375ccb778356 -->
+<!-- plans: 4379b8c88199 -->
 <!-- /generated -->
 
 1. **Target search:** Reads the seed table (`rng_seeds_mgba_sevii_save.json`), applies any

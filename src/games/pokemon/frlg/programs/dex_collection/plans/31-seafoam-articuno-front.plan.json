@@ -19,14 +19,6 @@
         "action": "party_swap",
         "args": {"species": "parasect", "target_slot": 1},
         "why": "The Spore Parasect leads, as 32-articuno's catch expects."
-      },
-      {
-        "id": "save_front",
-        "kind": "game_action",
-        "action": "save_game",
-        "args": {},
-        "declared_after": {"place": "seafoam_b4f_articuno_front"},
-        "why": "The static RNG resets boot here, in front of Articuno."
       }
     ]
   },

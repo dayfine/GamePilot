@@ -1,19 +1,17 @@
 == ace/plans/01-enter-code.plan.json
-frlg 01-enter-code from Route4_PokemonCenter_1F (11, 2) north: 3 game_action
+frlg 01-enter-code from Route4_PokemonCenter_1F (11, 2) north: 2 game_action
 check_boxes: [ace_check_boxes] game_action {}
 enter_code: [ace_enter_code] game_action {}
-code_save: [save_game] game_action {}
 retries 2
 postconditions:
 none
 no repeat
 == ace/plans/02-trigger.plan.json
-frlg 02-trigger from Route4_PokemonCenter_1F (11, 2) north: 5 game_action
+frlg 02-trigger from Route4_PokemonCenter_1F (11, 2) north: 4 game_action
 room: [ace_check_room] game_action {}
 trigger: [ace_trigger] game_action {}
 stored: [ace_check_stored] game_action {}
 withdraw: [ace_withdraw] game_action {}
-save: [save_game] game_action {}
 retries 0
 postconditions:
 none
@@ -58,9 +56,8 @@ postconditions:
 party includes paras
 no repeat
 == catcher_prep/plans/02-train-catchers.plan.json
-frlg 02-train-catchers from Route4 (12, 6) south: 2 game_action
+frlg 02-train-catchers from Route4 (12, 6) south: 1 game_action
 level_paras_spore: [candy_level] game_action {"species":"paras","target_level":27,"evolve":true,"learn":[{"move":"spore","replacing":"scratch"}],"expect_species":"parasect","expect_moves":["spore"]}
-save_catchers: [save_game] game_action {}
 retries 0
 postconditions:
 party includes parasect
@@ -470,7 +467,7 @@ postconditions:
 none
 no repeat
 == dex_collection/plans/26-seafoam-west-entrance.plan.json
-frlg 26-seafoam-west-entrance from anywhere outdoors: 6 game_action, 4 route, 1 heal
+frlg 26-seafoam-west-entrance from anywhere outdoors: 5 game_action, 4 route, 1 heal
 fly_fuchsia: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south
 heal_fuchsia.walk: [run] route to FuchsiaCity_PokemonCenter_1F (7, 4) north
 heal_fuchsia: heal
@@ -481,13 +478,12 @@ surf: [surf] game_action {} => Route19 (16, 9) south
 to_plateau: [run] route to Route20 (77, 6) west fighting trainers
 into_cave: [run] route to SeafoamIslands_1F (6, 21) north
 catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
-save_inside: [save_game] game_action {} => SeafoamIslands_1F (6, 21) north
 retries 0
 postconditions:
 none
 no repeat
 == dex_collection/plans/27-seafoam-1f-boulders.plan.json
-frlg 27-seafoam-1f-boulders from SeafoamIslands_1F (6, 21) north: 6 route, 6 game_action
+frlg 27-seafoam-1f-boulders from SeafoamIslands_1F (6, 21) north: 6 route, 5 game_action
 to_first_boulder: [run] route to SeafoamIslands_1F (23, 12) west
 push_first_west: [push_boulder] game_action {"direction":"west","tiles":1,"activate":true}
 below_first: [run] route to SeafoamIslands_1F (21, 13) north
@@ -499,26 +495,24 @@ push_second_west: [push_boulder] game_action {"direction":"west","tiles":2}
 below_second: [run] route to SeafoamIslands_1F (30, 10) north
 push_second_in: [push_boulder] game_action {"direction":"north","tiles":1}
 drop_to_b1f: [run] route to SeafoamIslands_B1F (29, 8) south
-save_b1f: [save_game] game_action {} => SeafoamIslands_B1F (29, 8) south
 retries 0
 postconditions:
 none
 no repeat
 == dex_collection/plans/28-seafoam-b1f-boulders.plan.json
-frlg 28-seafoam-b1f-boulders from SeafoamIslands_B1F (29, 8) south: 4 route, 3 game_action
+frlg 28-seafoam-b1f-boulders from SeafoamIslands_B1F (29, 8) south: 4 route, 2 game_action
 to_east_boulder: [run] route to SeafoamIslands_B1F (31, 8) west
 push_east_in: [push_boulder] game_action {"direction":"west","tiles":2,"activate":true}
 up_to_1f: [run] route to SeafoamIslands_1F (21, 9) north
 to_west_boulder: [run] route to SeafoamIslands_B1F (21, 8) east
 push_west_in: [push_boulder] game_action {"direction":"east","tiles":1,"activate":true}
 drop_to_b2f: [run] route to SeafoamIslands_B2F (22, 7) south
-save_b2f: [save_game] game_action {} => SeafoamIslands_B2F (22, 7) south
 retries 0
 postconditions:
 none
 no repeat
 == dex_collection/plans/29-seafoam-b2f-boulders.plan.json
-frlg 29-seafoam-b2f-boulders from SeafoamIslands_B2F (22, 7) south: 7 route, 3 game_action
+frlg 29-seafoam-b2f-boulders from SeafoamIslands_B2F (22, 7) south: 7 route, 2 game_action
 to_west_boulder: [run] route to SeafoamIslands_B2F (21, 8) east
 push_west_in: [push_boulder] game_action {"direction":"east","tiles":2,"activate":true}
 up_to_b1f_ledge: [run] route to SeafoamIslands_B1F (3, 4)
@@ -528,13 +522,12 @@ up_to_1f: [run] route to SeafoamIslands_1F (30, 9) north
 to_east_boulder: [run] route to SeafoamIslands_B2F (31, 8) west
 push_east_in: [push_boulder] game_action {"direction":"west","tiles":3,"activate":true}
 drop_to_b3f: [run] route to SeafoamIslands_B3F (24, 9) south
-save_b3f: [save_game] game_action {} => SeafoamIslands_B3F (24, 9) south
 retries 0
 postconditions:
 none
 no repeat
 == dex_collection/plans/30-seafoam-b3f-boulders.plan.json
-frlg 30-seafoam-b3f-boulders from SeafoamIslands_B3F (24, 9) south: 8 route, 8 game_action
+frlg 30-seafoam-b3f-boulders from SeafoamIslands_B3F (24, 9) south: 8 route, 7 game_action
 up_the_middle: [run] route to SeafoamIslands_B3F (17, 7)
 repel: [use_item] game_action {"item":"super-repel"}
 above_west_boulder: [run] route to SeafoamIslands_B3F (6, 16) south
@@ -550,24 +543,21 @@ push_other_away: [push_boulder] game_action {"direction":"west","tiles":1}
 face_middle_boulder: [run] route to SeafoamIslands_B3F (9, 16) south
 push_middle_in: [push_boulder] game_action {"direction":"south","tiles":1}
 drop_to_b4f: [run] route to SeafoamIslands_B4F (9, 17) south
-save_b4f: [save_game] game_action {} => SeafoamIslands_B4F (9, 17) south
 retries 0
 postconditions:
 none
 no repeat
 == dex_collection/plans/31-seafoam-articuno-front.plan.json
-frlg 31-seafoam-articuno-front from SeafoamIslands_B4F (9, 17) south: 1 route, 2 game_action
+frlg 31-seafoam-articuno-front from SeafoamIslands_B4F (9, 17) south: 1 route, 1 game_action
 to_articuno: [run] route to SeafoamIslands_B4F (9, 3) north
 catcher_leads: [party_swap] game_action {"species":"parasect","target_slot":1}
-save_front: [save_game] game_action {} => SeafoamIslands_B4F (9, 3) north
 retries 0
 postconditions:
 none
 no repeat
 == dex_collection/plans/32-articuno.plan.json
-frlg 32-articuno from SeafoamIslands_B4F (9, 3) north: 2 game_action
+frlg 32-articuno from SeafoamIslands_B4F (9, 3) north: 1 game_action
 static_rng: [static_rng] game_action {"species":"articuno","advances":[900,4000],"ball":"ultra-ball","balls":20,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1,"attempts":25}
-save_catch: [save_game] game_action {}
 retries 0
 postconditions:
 none
@@ -996,9 +986,8 @@ item meteorite x0
 item moon-stone gained 1
 no repeat
 == static_rng/plans/01-static-rng.plan.json
-frlg 01-static-rng from (no start): 2 game_action
+frlg 01-static-rng from (no start): 1 game_action
 static_rng: [static_rng] game_action {"species":"zapdos","seeds":"rng_seeds_mgba_sevii_save.json","advances":[900,4000],"ball":"luxury-ball","balls":99,"attempts":25,"catch_mode":"phase1","visual_shiny_check":true}
-save_catch: [save_game] game_action {}
 retries 0
 postconditions:
 none
@@ -1041,20 +1030,18 @@ postconditions:
 none
 no repeat
 == wild_rng/plans/01-route10-grass.plan.json
-frlg 01-route10-grass from anywhere outdoors: 3 game_action, 2 route
+frlg 01-route10-grass from anywhere outdoors: 2 game_action, 2 route
 fly_route10: [fly] game_action {"town":"Route10"}
 to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
 deposit_member: [pc_deposit] game_action {"member":"holding_no_mail"}
 to_grass: [run] route to Route10 (12, 8) east
-save_in_grass: [save_game] game_action {}
 retries 0
 postconditions:
 none
 no repeat
 == wild_rng/plans/02-shiny-ekans.plan.json
-frlg 02-shiny-ekans from Route10 (12, 8) east: 2 game_action
+frlg 02-shiny-ekans from Route10 (12, 8) east: 1 game_action
 shiny_ekans: [wild_rng] game_action {"species":"ekans","location":"route_10","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":8,"frame_model":"mgba","advances":[900,4000],"ball":"poke-ball","balls":8,"attempts":1}
-save_catch: [save_game] game_action {}
 retries 0
 postconditions:
 party includes ekans

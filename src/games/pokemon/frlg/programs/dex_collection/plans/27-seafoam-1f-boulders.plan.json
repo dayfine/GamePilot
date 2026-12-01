@@ -82,14 +82,6 @@
         "action": "run",
         "args": {"target": {"place": "seafoam_b1f_east_hole_landing"}},
         "why": "A step north into the hole drops the player to B1F (29, 8), beside where the second boulder landed: the quick way down, and where B1F's pushes start."
-      },
-      {
-        "id": "save_b1f",
-        "kind": "game_action",
-        "action": "save_game",
-        "args": {},
-        "declared_after": {"place": "seafoam_b1f_east_hole_landing"},
-        "why": "Keeps both 1F boulders down: the next run starts on B1F."
       }
     ]
   },
