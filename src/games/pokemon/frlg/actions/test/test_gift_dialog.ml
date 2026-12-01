@@ -1,6 +1,6 @@
-(* Unit tests for the gift dialogs (Gift_dialog) and the static targets table
-   (Static_targets); the [target] option's decoding is tested with the
-   registry, in program_registry/test/test_static_rng_target.ml. The waits are
+(* Unit tests for the gift dialogs (Gift_dialog), the gift and static targets
+   tables (Gift_targets, Static_targets); the [target] option's decoding is tested
+   with the registry, in program_registry/test/test_rng_target_options.ml. The waits are
    the fork's (PokemonFRLG_BlindNavigation.cpp): each dialog's timed A starts
    [ingame_delay_ms] after the save's 4000 ms of loading and recap. *)
 
@@ -20,7 +20,9 @@ type dialog = Gift_dialog.t =
 type trigger = Static_encounter_presses.trigger = Talk | Poke_flute
 [@@deriving show]
 
-type how = Static_targets.how = Encounter of trigger | Gift of dialog
+type prize = Gift_targets.prize = { row : int; coins : int } [@@deriving show]
+
+type how = Gift_targets.how = Prize of prize | Dialog of dialog
 [@@deriving show]
 
 let command_text = function
@@ -159,48 +161,81 @@ let timing_tests =
               ~use_teachy_tv:false T.no_calibrations)) );
   ]
 
-let is_target ~how =
-  field (fun (t : Static_targets.t) -> t.how) (equal_to ~printer:show_how how)
+let is_gift ~how =
+  field (fun (t : Gift_targets.t) -> t.how) (equal_to ~printer:show_how how)
 
-let targets_tests =
+let gift species = Option.get (Gift_targets.find species)
+
+let gift_targets_tests =
   [
     ( "hitmonchan is the dojo ball's gift" >:: fun _ ->
       assert_that
-        (Static_targets.find "hitmonchan")
-        (is_some_and (is_target ~how:(Gift Dojo_ball))) );
+        (Gift_targets.find "hitmonchan")
+        (is_some_and (is_gift ~how:(Dialog Dojo_ball))) );
     ( "omanyte is the fossil scientist's gift" >:: fun _ ->
       assert_that
-        (Static_targets.find "omanyte")
-        (is_some_and (is_target ~how:(Gift Fossil_scientist))) );
+        (Gift_targets.find "omanyte")
+        (is_some_and (is_gift ~how:(Dialog Fossil_scientist))) );
+    ( "dratini is prize row 2 for 2800 coins" >:: fun _ ->
+      assert_that
+        (Gift_targets.find "dratini")
+        (is_some_and (is_gift ~how:(Prize { row = 2; coins = 2800 }))) );
+    ( "porygon is prize row 4 for 9999 coins" >:: fun _ ->
+      assert_that
+        (Gift_targets.find "porygon")
+        (is_some_and (is_gift ~how:(Prize { row = 4; coins = 9999 }))) );
+    ( "every prize's row is its row in Game_corner's FireRed prizes" >:: fun _ ->
+      let prizes =
+        List.filter_map
+          (fun (t : Gift_targets.t) ->
+            match t.how with
+            | Prize p -> Some (t.species, p.row)
+            | Dialog _ -> None)
+          Gift_targets.all
+      in
+      assert_that prizes
+        (equal_to
+           (List.mapi (fun row s -> (s, row)) Game_corner.fire_red_prizes)) );
+    ( "a prize is claimed at the prize counter on its row" >:: fun _ ->
+      assert_that
+        ( Gift_targets.dialog (gift "scyther"),
+          Gift_targets.prize_row (gift "scyther") )
+        (equal_to (Prize_counter, 3)) );
+    ( "a dialog gift reads no prize row" >:: fun _ ->
+      assert_that
+        (Gift_targets.prize_row (gift "lapras"))
+        (equal_to ~printer:string_of_int 0) );
+    ( "an encounter is not a gift" >:: fun _ ->
+      assert_that (Gift_targets.find "zapdos") is_none );
+    ( "an unknown species lists the gifts" >:: fun _ ->
+      assert_that
+        (Gift_targets.of_species "mew")
+        (is_error_and_holds (contains_substring "abra, clefairy, dratini")) );
+  ]
+
+let has_trigger trigger =
+  field
+    (fun (t : Static_targets.t) -> t.trigger)
+    (equal_to ~printer:show_trigger trigger)
+
+let static_targets_tests =
+  [
     ( "snorlax is woken by the Poke Flute" >:: fun _ ->
       assert_that
         (Static_targets.find "snorlax")
-        (is_some_and (is_target ~how:(Encounter Poke_flute))) );
+        (is_some_and (has_trigger Poke_flute)) );
     ( "zapdos is a talk encounter" >:: fun _ ->
       assert_that
         (Static_targets.find "zapdos")
-        (is_some_and (is_target ~how:(Encounter Talk))) );
-    ( "a gift asked of static_rng names the gift checkpoint" >:: fun _ ->
+        (is_some_and (has_trigger Talk)) );
+    ( "a gift is not a static target" >:: fun _ ->
       assert_that
-        (Static_targets.encounter_of ~action:"static_rng" "hitmonchan")
-        (is_error_and_holds
-           (all_of
-              [
-                contains_substring "Saffron City Dojo";
-                contains_substring "--from 02-gift-rng --to 02-gift-rng";
-              ])) );
-    ( "an encounter asked of gift_rng names the encounter checkpoint"
-    >:: fun _ ->
-      assert_that
-        (Static_targets.gift_of ~action:"gift_rng" "zapdos")
-        (is_error_and_holds (contains_substring "--from 01-static-rng")) );
-    ( "an unknown species lists the targets" >:: fun _ ->
-      assert_that
-        (Static_targets.gift_of ~action:"gift_rng" "mew")
-        (is_error_and_holds (contains_substring "hitmonchan, hitmonlee")) );
+        (Static_targets.of_species "hitmonchan")
+        (is_error_and_holds (contains_substring "articuno, zapdos")) );
   ]
 
 let () =
   run_test_tt_main
     ("gift_dialog"
-    >::: presses_tests @ timeline_tests @ timing_tests @ targets_tests)
+    >::: presses_tests @ timeline_tests @ timing_tests @ gift_targets_tests
+         @ static_targets_tests)

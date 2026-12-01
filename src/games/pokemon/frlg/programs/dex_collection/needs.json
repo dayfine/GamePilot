@@ -131,6 +131,31 @@
       "wanted": 1,
       "why": "no Kanto evolution",
       "checkpoint": null
+    },
+    {
+      "species": "hitmonchan",
+      "wanted": 1,
+      "why": "no evolution; a gift, claimed shiny by frlg.gift_rng at the Saffron Dojo ball, not by this program",
+      "checkpoint": "frlg.gift_rng (target=hitmonchan)"
+    },
+    {
+      "species": "omanyte",
+      "wanted": 2,
+      "why": "Omastar (Lv 40) is not wild; a gift, claimed shiny by frlg.gift_rng from the Cinnabar Lab scientist, not by this program. The Helix Fossil gives one Omanyte, so the second comes from breeding (needs a Ditto), not planned now",
+      "checkpoint": "frlg.gift_rng (target=omanyte)",
+      "also": ["omastar"]
+    },
+    {
+      "species": "hitmonlee",
+      "wanted": 1,
+      "why": "the Dojo gives one of Hitmonlee and Hitmonchan, and Hitmonchan is the one claimed: Hitmonlee comes from breeding a Tyrogue (Hitmonchan with a Ditto) and evolving it at Lv 20 with Attack above Defense; needs a Ditto, not planned now",
+      "checkpoint": null
+    },
+    {
+      "species": "hitmontop",
+      "wanted": 1,
+      "why": "only from a Tyrogue (bred from Hitmonchan with a Ditto) evolved at Lv 20 with Attack equal to Defense; needs a Ditto, not planned now",
+      "checkpoint": null
     }
   ]
 }

@@ -70,7 +70,7 @@ let read ~options ~(fallback : W.trainer_ids) ~default_frame_model ~where args =
   let* seeds = J.string_opt ~where "seeds" args in
   let* sid = W.resolved_id ~where ~options ~fallback:fallback.sid "sid" args in
   let* tid = W.resolved_id ~where ~options ~fallback:fallback.tid "tid" args in
-  let+ species, listed = Static_targets.encounter_arg ~options ~where args in
+  let+ species, listed = Static_targets.arg ~options ~where args in
   {
     species;
     tid;

@@ -259,9 +259,7 @@ let wild_rng =
 
 let static_rng_options : Run_options.declared list =
   [
-    opt "target" (One_of Frlg_actions.Static_targets.ids)
-      "the static encounter (checkpoint 01-static-rng, default zapdos) or gift \
-       (checkpoint 02-gift-rng, default hitmonchan) to time for a shiny";
+    Frlg_actions.Static_targets.target_declared;
     opt ~presence:(Default "luxury-ball") "ball" (One_of catch_balls)
       "the ball to throw when catching the shiny static encounter";
     opt ~presence:(Default "99") "balls"
@@ -273,9 +271,16 @@ let static_rng_options : Run_options.declared list =
 let static_rng =
   program ~id:"frlg.static_rng" ~name:"Static RNG" ~category:Shiny_hunting
     ~description:
-      "Catches a shiny static overworld Pokemon, or claims a shiny gift, by \
-       timing the game's random numbers."
+      "Catches a shiny static Pokemon by timing the game's random numbers."
     ~dir:"static_rng" ~backends:[ Mgba; Switch ] ~options:static_rng_options ()
+
+let gift_rng =
+  program ~id:"frlg.gift_rng" ~name:"Gift RNG" ~category:Shiny_hunting
+    ~description:
+      "Claims a shiny gift Pokemon by timing the game's random numbers."
+    ~dir:"gift_rng" ~backends:[ Mgba; Switch ]
+    ~options:(Frlg_actions.Gift_targets.target_declared :: trainer_id_options)
+    ()
 
 (* Grouped by category so [gamepilot programs] prints each heading once. *)
 let all =
@@ -291,4 +296,5 @@ let all =
     dex_evolutions;
     wild_rng;
     static_rng;
+    gift_rng;
   ]

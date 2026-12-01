@@ -71,15 +71,16 @@ let plan_dialog ~where args =
       (species, dialog, 0)
   | Some (n, None) -> J.error "%sdialog is %s, not a gift dialog" where n
 
-(* The species and its dialog: the target a [species_option] names
-   ({!Static_targets.gift_arg}), else the plan's, read as before dialogs. *)
+(* The species, its dialog and prize row: the gift a [species_option] names
+   ({!Gift_targets.arg}), else the plan's, read as before dialogs. *)
 let species_and_dialog ~options ~where args =
   let* key = J.string_opt ~where "species_option" args in
   if Option.is_none key then plan_dialog ~where args
   else
-    let* species, dialog = Static_targets.gift_arg ~options ~where args in
-    match dialog with
-    | Some dialog -> Ok (species, dialog, 0)
+    let* species, gift = Gift_targets.arg ~options ~where args in
+    match gift with
+    | Some gift ->
+        Ok (species, Gift_targets.dialog gift, Gift_targets.prize_row gift)
     | None -> plan_dialog ~where args
 
 (* The record's fields are read last field first, the order in which the

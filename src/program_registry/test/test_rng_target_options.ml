@@ -1,7 +1,8 @@
-(* The [target] run option of frlg.static_rng, read by its plans' actions
-   through "species_option" (Gift_rng.decode, Static_rng.decode), with the
-   run's options checked against the registry's declaration, as a run's are:
-   [target] given, or not given at all (each plan's species). *)
+(* The [target] run option of frlg.gift_rng and frlg.static_rng, read by their
+   plans' actions through "species_option" (Gift_rng.decode,
+   Static_rng.decode), with the run's options checked against each program's
+   declaration, as a run's are: [target] given, or not given at all (the plan's
+   species), and each program refusing the other's kind. *)
 
 open OUnit2
 open Matchers
@@ -39,11 +40,10 @@ type plan = Gift_rng.plan = {
 let obj json =
   Result.get_ok (Json_field.as_object "" (Yojson.Safe.from_string json))
 
-let options pairs =
-  Result.get_ok
-    (Program_registry.check_options
-       (Program_registry.find "frlg.static_rng")
-       pairs)
+let checked program pairs =
+  Program_registry.check_options (Program_registry.find program) pairs
+
+let options program pairs = Result.get_ok (checked program pairs)
 
 let fallback : Wild_rng_plan.trainer_ids =
   { tid = Some 12345; sid = Some 54321 }
@@ -51,13 +51,13 @@ let fallback : Wild_rng_plan.trainer_ids =
 let gift_args = {|{"species": "hitmonchan", "species_option": "target"}|}
 
 let decode_gift pairs json =
-  Gift_rng.decode ~options:(options pairs) ~fallback (obj json)
+  Gift_rng.decode ~options:(options "frlg.gift_rng" pairs) ~fallback (obj json)
 
-let is_gift ~species ~dialog =
+let is_gift ?(prize_row = 0) ~species ~dialog () =
   is_ok_and_holds
     (match_plan ~species:(equal_to species)
        ~dialog:(equal_to ~printer:show_dialog dialog)
-       ~prize_row:(equal_to ~printer:string_of_int 0)
+       ~prize_row:(equal_to ~printer:string_of_int prize_row)
        ~tid:__ ~sid:__ ~seeds:__ ~boot_offset_ms:__ ~seed_shift:__
        ~ingame_offset:__ ~frame_model:__ ~min_advance:__ ~max_advance:__
        ~attempts:__)
@@ -69,23 +69,22 @@ let decode_tests =
     ( "gift_rng: target=omanyte claims the fossil scientist's gift" >:: fun _ ->
       assert_that
         (decode_gift [ ("target", "omanyte") ] gift_args)
-        (is_gift ~species:"omanyte" ~dialog:Fossil_scientist) );
+        (is_gift ~species:"omanyte" ~dialog:Fossil_scientist ()) );
+    ( "gift_rng: target=porygon claims prize row 4 at the counter" >:: fun _ ->
+      assert_that
+        (decode_gift [ ("target", "porygon") ] gift_args)
+        (is_gift ~prize_row:4 ~species:"porygon" ~dialog:Prize_counter ()) );
     ( "gift_rng: no target given: the plan's species" >:: fun _ ->
       assert_that (decode_gift [] gift_args)
-        (is_gift ~species:"hitmonchan" ~dialog:Dojo_ball) );
-    ( "gift_rng: target=zapdos is refused, naming 01-static-rng" >:: fun _ ->
+        (is_gift ~species:"hitmonchan" ~dialog:Dojo_ball ()) );
+    ( "gift_rng: target=zapdos is not one of the program's targets" >:: fun _ ->
       assert_that
-        (cause_text (decode_gift [ ("target", "zapdos") ] gift_args))
-        (is_error_and_holds
-           (all_of
-              [
-                contains_substring "bad_args";
-                contains_substring "--from 01-static-rng";
-              ])) );
+        (checked "frlg.gift_rng" [ ("target", "zapdos") ])
+        (is_error_and_holds (contains_substring "zapdos")) );
     ( "gift_rng: a plan's dialog needs no prize_row" >:: fun _ ->
       assert_that
         (decode_gift [] {|{"species": "hitmonlee", "dialog": "dojo_ball"}|})
-        (is_gift ~species:"hitmonlee" ~dialog:Dojo_ball) );
+        (is_gift ~species:"hitmonlee" ~dialog:Dojo_ball ()) );
     ( "gift_rng: an unknown dialog is refused" >:: fun _ ->
       assert_that
         (cause_text
@@ -110,7 +109,9 @@ let decode_tests =
 let static_args = {|{"species": "zapdos", "species_option": "target"}|}
 
 let decode_static pairs =
-  Static_rng.decode ~options:(options pairs) ~fallback (obj static_args)
+  Static_rng.decode
+    ~options:(options "frlg.static_rng" pairs)
+    ~fallback (obj static_args)
 
 let static_tests =
   [
@@ -139,10 +140,18 @@ let static_tests =
                   (fun (p : Static_rng.plan) -> p.trigger)
                   (equal_to ~printer:show_trigger Talk);
               ])) );
-    ( "static_rng: target=hitmonchan is refused, naming 02-gift-rng" >:: fun _ ->
+    ( "static_rng: target=hitmonchan is not one of the program's targets"
+    >:: fun _ ->
       assert_that
-        (cause_text (decode_static [ ("target", "hitmonchan") ]))
-        (is_error_and_holds (contains_substring "--from 02-gift-rng")) );
+        (checked "frlg.static_rng" [ ("target", "hitmonchan") ])
+        (is_error_and_holds (contains_substring "hitmonchan")) );
+    ( "static_rng: an unknown plan species is refused, naming the targets"
+    >:: fun _ ->
+      assert_that
+        (cause_text
+           (Static_rng.decode ~fallback
+              (obj {|{"species": "lapras", "species_option": "target"}|})))
+        (is_error_and_holds (contains_substring "articuno, zapdos")) );
   ]
 
 let () = run_test_tt_main ("static_rng target" >::: decode_tests @ static_tests)

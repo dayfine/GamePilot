@@ -1,0 +1,160 @@
+# Gift RNG
+
+Claims a shiny gift Pokémon by timing the game's random numbers: a Celadon Game Corner prize
+(Abra, Clefairy, Dratini, Scyther, Porygon), Hitmonchan or Hitmonlee at the Saffron Dojo, a fossil
+revived at the Cinnabar Lab (Omanyte, Kabuto, Aerodactyl), Lapras or Eevee.
+`--options target=<species>` picks which; the options table below lists every gift. Without it,
+the plan's species is claimed: Hitmonchan.
+
+On each attempt, it resets the game, presses A on the title screen to land on a known initial
+seed, loads the save, goes through the gift's dialog and times its last A, the one the game makes
+the Pokémon on: YES on the prize clerk's "So, you want ...?", YES on "You want the
+piston-punching HITMONCHAN?" at the Dojo ball, or the A that closes "Your fossil is back to
+life!" at the Cinnabar Lab scientist.
+
+It declines the nickname and checks the Summary's shiny star; a gift that is not shiny is never saved: the next attempt resets past it. A shiny one is
+saved by the runner once the checkpoint passes.
+
+<!-- generated:backends -->
+Runs on: mGBA, the Switch (in its GBA app).
+<!-- /generated -->
+
+## Before you start
+
+Save with at least one free party slot and your game options set to **Mono** sound and **Help**
+button mode, standing where the gift needs you. A gift needs no Poké Balls.
+
+- **A Game Corner prize** (Celadon Game Corner prize room, the clerk on the right who trades
+  Pokémon): facing the clerk with enough coins in the Coin Case for the prize. FireRed's list,
+  top to bottom:
+
+  | Prize | Coins |
+  |---|---|
+  | Abra | 180 |
+  | Clefairy | 500 |
+  | Dratini | 2,800 |
+  | Scyther | 5,500 |
+  | Porygon | 9,999 |
+
+  Each attempt is reset before the prize is saved, so the coins are spent only once, on the shiny.
+- **Hitmonchan or Hitmonlee** (Saffron City Dojo, after beating the Karate Master): directly facing
+  the Poké Ball of the one you want, on the table at the back of the Dojo. The Dojo gives only one:
+  taking Hitmonlee first removes the Hitmonchan ball (and the other way round), so a save past
+  either gift has none left.
+- **Omanyte** (Cinnabar Lab, the back room on the right): hand the Helix Fossil to the scientist,
+  leave the room and come back (the fossil is revived only once you have left), then save standing
+  facing the scientist without talking to him. Kabuto (Dome Fossil) and Aerodactyl (Old Amber)
+  start the same way.
+- **Lapras** (Silph Co. 7F, after beating Giovanni) and **Eevee** (Celadon Condominiums roof room):
+  facing the Silph employee or the Eevee ball.
+
+Give your trainer ID (TID) and secret ID (SID) via `--options tid=N --options sid=N`, or set
+`GAMEPILOT_FRLG_TID` and `GAMEPILOT_FRLG_SID`, or store `{"tid": N, "sid": N}` in
+`trainer_ids.json` under the local FRLG config directory (`GAMEPILOT_FRLG_CONFIG`, defaulting to
+`~/.local/share/gamepilot/frlg`). `--options` overrides the environment variables, which override
+`trainer_ids.json`.
+
+<!-- generated:needs -->
+- 1 free party slot (joining: hitmonchan in 01-gift-rng)
+<!-- /generated -->
+
+## Running it
+
+On the Switch (console B, FireRed in the GBA app), from the save above:
+
+```sh
+# Hitmonchan, facing its ball in the Saffron Dojo
+sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --options target=hitmonchan --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --options target=hitmonchan
+
+# Omanyte, facing the Cinnabar Lab scientist after the fossil is revived
+sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --options target=omanyte --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --options target=omanyte
+
+# a Game Corner prize, e.g. Porygon, facing the prize clerk with 9,999 coins
+sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --options target=porygon
+```
+
+Up to 25 attempts (`"attempts"` in the plan).
+
+<!-- generated:options -->
+Give each as `--options KEY=VALUE`:
+
+| Key | Values | When not given | What it chooses |
+|---|---|---|---|
+| `target` | abra \| clefairy \| dratini \| scyther \| porygon \| hitmonchan \| hitmonlee \| omanyte \| kabuto \| aerodactyl \| lapras \| eevee | optional | the gift or Game Corner prize to claim shiny (default hitmonchan, the plan's) |
+| `tid` | 0 to 65535 | optional | your trainer ID (overrides GAMEPILOT_FRLG_TID and trainer_ids.json) |
+| `sid` | 0 to 65535 | optional | your secret ID (overrides GAMEPILOT_FRLG_SID and trainer_ids.json) |
+<!-- /generated -->
+
+<!-- generated:commands -->
+```sh
+# mGBA: each checkpoint three times from its start state, two must pass
+sh run/run_checkpoints_on_mgba.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --mode verification
+
+# the Switch: check the save first, then run (each checkpoint once, saved when it passes)
+sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng --preflight-only
+sh run/run_checkpoints_on_switch.sh frlg.gift_rng --from 01-gift-rng --to 01-gift-rng
+```
+<!-- /generated -->
+
+## What happens
+
+<!-- generated:checkpoints -->
+| Checkpoint | What its plan does |
+|---|---|
+| 01-gift-rng | Facing a gift Pokemon (the prize clerk, a Dojo ball, the fossil scientist): hard reset timed for a shiny Method 1 gift, summary star check |
+
+<!-- plans: 9d109274f87b -->
+<!-- /generated -->
+
+1. **Target search:** Reads the seed table (the Switch's on the Switch), applies the console's
+   `gift` calibration when running on the Switch, and finds the earliest shiny
+   Method 1 advance for your TID and SID that the dialog's presses leave time for.
+2. **Timed claim:** Hard-resets, presses A on the title screen at the target seed delay, loads the
+   save, waits out the recap, goes through the dialog (for a prize: the list scrolled to its row)
+   and presses its last A at the target advance.
+3. **Shiny check:** Mashes B past the nickname and opens the new party member's Summary. A shiny
+   passes (the runner saves it); a miss corrects the console's `gift` offsets from the
+   Summary's nature and IVs and resets (up to 25 attempts).
+
+## When it stops
+
+<!-- generated:preflight -->
+| Resume from | The pre-flight checks |
+|---|---|
+| 01-gift-rng |  |
+<!-- /generated -->
+
+- **Shiny claimed:** Succeeds once the Summary shows the star; the runner saves.
+- **Not shiny after every attempt:** Fails before saving (`gift_rng_not_shiny`, or
+  `gift_rng_claim_failed` when the dialog did not settle back); the save still faces the gift.
+- **No room:** a full party fails at once (`gift_rng_party_full`).
+
+## Known limits
+
+- The pre-flight does not count the Coin Case: a prize with too few coins ends each attempt at
+  the clerk's "You need more coins" and misses.
+- On Switch, console boot and in-game timing offsets depend on your console's calibration entry,
+  the one of the console the run drives (`--console ID`); a run whose console is not configured
+  is refused before any button.
+- All gifts share the console's `gift` in-game offset with the Game Corner prizes, so the first
+  attempts of a new gift may miss while the rolling calibration moves it.
+- The Dojo, fossil, Lapras and Eevee dialogs' presses and fixed durations are the fork's
+  (`PokemonFRLG_BlindNavigation.cpp`), with GamePilot's 5 s recap lead and a 2 s floor before the
+  timed A. They have not yet been run on a console here.
+- Lapras's count of dialog pages is the one for every language but French.
+- Plan-level parameters (`attempts`, `ingame_offset`, `advances`) are configured in the plan;
+  `--options` sets `target`, `tid` and `sid`.
+
+## How it works
+
+Uses the `gift_rng` game action (`src/games/pokemon/frlg/actions/lib/rng/gift_rng.ml`) with the
+dialog of `gift_dialog.ml`, ported from the fork's gift collections in
+`PokemonFRLG_BlindNavigation.cpp`.
+
+`gift_targets.ml` holds the gifts table: each species, where it
+is, and how it is received (a prize's row and price, or its dialog). The plan names
+`"species_option": "target"`, which makes its action read the species from the option. Dex
+Collection's prize checkpoints (`gift_rng_prize`) use the same action with their own species and
+prize row.
