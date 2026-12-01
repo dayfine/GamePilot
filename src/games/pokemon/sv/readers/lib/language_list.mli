@@ -14,7 +14,7 @@
     highlight is never matched: the caller moves off it to read it. *)
 
 val rows : int
-(** 9. *)
+(** The list's row count (9), for a highlight moving off the last row. *)
 
 val label_template : string -> string
 (** A language tag's label template, from the repo root:
@@ -30,7 +30,8 @@ val highlighted_row : Effects.measurements -> int option
     others dark blue; [None] on any other screen. *)
 
 val max_label_score : float
-(** 0.08. *)
+(** The highest template score at which a language's label counts as found on a
+    row (0.08). *)
 
 val label_row : Effects.measurements -> int option
 (** The row (0 to 8) whose white label is the searched language's, when it

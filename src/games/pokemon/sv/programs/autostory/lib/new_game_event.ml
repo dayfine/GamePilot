@@ -4,7 +4,7 @@ let ( let* ) = Result.bind
 
 let choices ~options args =
   let* c = Sv_actions.New_game_choices.of_args args in
-  let c = Sv_actions.New_game_choices.over_options options c in
+  let* c = Sv_actions.New_game_choices.over_options options c in
   match Sv_actions.New_game_choices.problem c with
   | Some p -> Error p
   | None -> Ok c

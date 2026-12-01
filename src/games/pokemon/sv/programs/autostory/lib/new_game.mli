@@ -1,13 +1,15 @@
 (** 00.00-new-game: from the Switch HOME with no Violet save, a new game up to
     the opening movie. No fork code to port: the fork's SV AutoStory starts
     after the choices (PokemonSV_AutoStory_Segment_00.cpp, "After selecting
-    character name, style and the cutscene has started."). Shaped as PLZA's
-    ({!Plza_story.New_game_intro}), its presses and waits where the screens
-    are alike, on SV's screens as console A showed them on 2026-11-30:
+    character name, style and the cutscene has started."). PLZA's steps where the
+    screens are alike, shared ({!Switch.Menu_input}, {!Switch.Launch_from_home},
+    {!Pokemon_new_game.Look_picker}, {!Pokemon_new_game.Name_keyboard}); SV's
+    own language list, + and Ready! steps, on SV's screens as console A showed
+    them on 2026-11-30:
 
     + the choices are checked before any press ({!Sv_actions.New_game_choices.problem});
     + HOME must read within 2 s, else B (80 ms, 1 s after) and HOME within 2 s
-      more;
+      more ({!Switch.Launch_from_home});
     + Violet is launched from HOME ([launch]);
     + the language list must show within 60 s (read every 250 ms);
     + on it, at most 24 reads: the target's label is found on a row that is not
@@ -16,12 +18,13 @@
       row where the label was last read. A label under the highlight does not
       read, so when it is not seen the highlight steps off (down, up from the
       last row) and the label is read again;
-    + the look picker must show within 20 s, then PLZA's: at most 24 settled
-      reads (two reads 150 ms apart agreeing), a tilt left while none is lit
+    + the look picker must show within 20 s, then {!Pokemon_new_game.Look_picker}'s
+      four columns: at most 24 settled reads (two reads 150 ms apart agreeing), a tilt left while none is lit
       (at most 6), A on the look, else one tilt toward it, column first (full
       tilt 150 ms, 500 after);
     + the name keyboard's cursor must read within 20 s, then 1 s for it to slide
-      in; the name is typed ({!Switch.Keyboard_typing});
+      in ({!Pokemon_new_game.Name_keyboard}); the name is typed
+      ({!Switch.Keyboard_typing});
     + + (80 ms, 500 after), at most 3 times, until the ready screen reads within
       5 s of one;
     + on it, Up (80 ms, 500 after) until Ready! is highlighted (at most 3), A,
