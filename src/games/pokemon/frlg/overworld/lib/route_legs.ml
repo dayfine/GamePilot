@@ -51,9 +51,21 @@ let marks w place d (step : _ Grid_planning.Leg.step) tiles (stalled, slow) =
   ( (if stalls w step then tiles :: stalled else stalled),
     if Frlg_steps.slow_step w place d step.next then tiles :: slow else slow )
 
+(* A ledge hop is pokefirered's far jump (GetJump2MovementAction,
+   JUMP_DISTANCE_FAR), 32 frames at any gait (distanceToTime in
+   DoJumpSpriteMovement, src/event_object_movement.c): two tiles' time at a
+   walk, four at a run. The fork's tile_time() times it as two at any gait;
+   timed so at a run, "south 16" from Fuchsia City over four hops was released
+   mid-hop at Route 19 (13, 4), four tiles short (mGBA, 2026-11-30,
+   26-seafoam-west-entrance testing-2). *)
+let hop_time ~running w place d =
+  let tiles = Frlg_steps.hop_tiles w place d in
+  if running && tiles > 1 then 2 * tiles else tiles
+
 (* The tiles' time and the stalled and slow steps of [presses] presses from
-   the leg's start: a hop is two tiles. *)
-let walked_tiles w (leg : Connected_maps.place Grid_planning.Leg.t) presses =
+   the leg's start: a hop is {!hop_time}. *)
+let walked_tiles w ~running (leg : Connected_maps.place Grid_planning.Leg.t)
+    presses =
   let d = leg.direction in
   let rec go place i tiles ((stalled, slow) as marked) =
     let finish extra = (tiles + extra, List.rev stalled, List.rev slow) in
@@ -62,7 +74,7 @@ let walked_tiles w (leg : Connected_maps.place Grid_planning.Leg.t) presses =
       match Frlg_steps.press w place d with
       | None -> finish (presses - i + 1)
       | Some step ->
-          let tiles = tiles + Frlg_steps.hop_tiles w place d in
+          let tiles = tiles + hop_time ~running w place d in
           go step.next (i + 1) tiles (marks w place d step tiles marked)
   in
   go leg.start 1 0 ([], [])
@@ -77,7 +89,7 @@ let hold w gait ~facing (leg : Connected_maps.place Grid_planning.Leg.t) presses
   let map = Connected_maps.map w.Frlg_steps.maps leg.start.map in
   let running = gait = Running && map.allow_running in
   let gait = if running then mechanics.run else mechanics.walk in
-  let tiles, stalled_steps, slow_steps = walked_tiles w leg presses in
+  let tiles, stalled_steps, slow_steps = walked_tiles w ~running leg presses in
   let spec =
     Grid_walker.Leg_spec.make ~to_wall
       ~tile_ms:(Move_mechanics.along gait.tile leg.direction)
