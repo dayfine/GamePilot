@@ -343,7 +343,7 @@ let test_super_rod_sequence () =
     Result.map
       (fun s ->
         Option.map
-          (fun e -> C.ingame_offset e (C.wild_press_sequence ~super_rod))
+          (fun e -> C.ingame_offset e (Frlg_rng.Press_sequence.wild ~super_rod))
           (C.find s ~console_id:"switch-b"))
       decoded
   in

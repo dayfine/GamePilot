@@ -1,20 +1,4 @@
-type press_sequence =
-  | Wild
-  | Super_rod
-  | Gift
-  | Static_talk
-  | Static_poke_flute
-
-let press_sequences = [ Wild; Super_rod; Gift; Static_talk; Static_poke_flute ]
-
-let press_sequence_name = function
-  | Wild -> "wild"
-  | Super_rod -> "super_rod"
-  | Gift -> "gift"
-  | Static_talk -> "static_talk"
-  | Static_poke_flute -> "static_poke_flute"
-
-let wild_press_sequence ~super_rod = if super_rod then Super_rod else Wild
+type press_sequence = Press_sequence.t
 
 type entry = {
   boot_offset_ms : int;
@@ -50,17 +34,25 @@ let empty_entry =
     updated_at = "";
   }
 
-let ingame_offset entry sequence =
-  Option.value (List.assoc_opt sequence entry.ingame_offsets) ~default:0
+(* [sequence]'s value in [values], else the one it starts from's. *)
+let learned values sequence =
+  match List.assoc_opt sequence values with
+  | None ->
+      Option.bind (Press_sequence.starts_from sequence) (fun s ->
+          List.assoc_opt s values)
+  | v -> v
 
-(* [offsets] with [sequence]'s set to [value], in {!press_sequences} order. *)
+let ingame_offset entry sequence =
+  Option.value (learned entry.ingame_offsets sequence) ~default:0
+
+(* [offsets] with [sequence]'s set to [value], in {!Press_sequence.all} order. *)
 let with_offset offsets sequence value =
   let offset_of s =
     if s = sequence then Some value else List.assoc_opt s offsets
   in
   List.filter_map
     (fun s -> Option.map (fun o -> (s, o)) (offset_of s))
-    press_sequences
+    Press_sequence.all
 
 let with_ingame_offset entry sequence offset =
   {
@@ -68,7 +60,7 @@ let with_ingame_offset entry sequence offset =
     ingame_offsets = with_offset entry.ingame_offsets sequence offset;
   }
 
-let csf_offset entry sequence = List.assoc_opt sequence entry.csf_offsets
+let csf_offset entry sequence = learned entry.csf_offsets sequence
 
 let with_csf_offset entry sequence csf =
   { entry with csf_offsets = with_offset entry.csf_offsets sequence csf }
@@ -81,7 +73,7 @@ let default_path () =
     calibration_file
 
 let offsets_json to_value offsets =
-  `Assoc (List.map (fun (s, v) -> (press_sequence_name s, to_value v)) offsets)
+  `Assoc (List.map (fun (s, v) -> (Press_sequence.name s, to_value v)) offsets)
 
 let entry_to_json e =
   let csf =
@@ -124,13 +116,10 @@ let check_seed_shift ~ctx n =
   else Ok n
 
 let press_sequence_of_name ~ctx name =
-  match
-    List.find_opt (fun s -> press_sequence_name s = name) press_sequences
-  with
-  | Some s -> Ok s
-  | None ->
-      Error
-        (Printf.sprintf "%s.ingame_offsets: unknown press sequence %s" ctx name)
+  Option.to_result
+    (Press_sequence.of_name name)
+    ~none:
+      (Printf.sprintf "%s.ingame_offsets: unknown press sequence %s" ctx name)
 
 let parse_ingame_offset ~ctx acc (name, value) =
   let* entry = acc in

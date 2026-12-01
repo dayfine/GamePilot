@@ -1,5 +1,7 @@
 (* Unit tests for the gift dialogs (Gift_dialog), the gift and static targets
-   tables (Gift_targets, Static_targets); the [target] option's decoding is tested
+   tables (Gift_targets, Static_targets) and each dialog's calibration press
+   sequence (Gift_dialog.press_sequence; the store's fallback is tested in
+   rng/test/test_gift_calibration.ml); the [target] option's decoding is tested
    with the registry, in program_registry/test/test_rng_target_options.ml. The waits are
    the fork's (PokemonFRLG_BlindNavigation.cpp): each dialog's timed A starts
    [ingame_delay_ms] after the save's 4000 ms of loading and recap. *)
@@ -23,6 +25,18 @@ type trigger = Static_encounter_presses.trigger = Talk | Poke_flute
 type prize = Gift_targets.prize = { row : int; coins : int } [@@deriving show]
 
 type how = Gift_targets.how = Prize of prize | Dialog of dialog
+[@@deriving show]
+
+type press_sequence = Frlg_rng.Press_sequence.t =
+  | Wild
+  | Super_rod
+  | Gift
+  | Gift_dojo
+  | Gift_fossil
+  | Gift_eevee
+  | Gift_lapras
+  | Static_talk
+  | Static_poke_flute
 [@@deriving show]
 
 let command_text = function
@@ -234,8 +248,24 @@ let static_targets_tests =
         (is_error_and_holds (contains_substring "articuno, zapdos")) );
   ]
 
+let is_sequence s = equal_to ~printer:show_press_sequence s
+
+let press_sequence_tests =
+  [
+    ( "the prize counter keeps the stored gift offset" >:: fun _ ->
+      assert_that (Gift_dialog.press_sequence Prize_counter) (is_sequence Gift)
+    );
+    ( "the fossil scientist learns its own offset" >:: fun _ ->
+      assert_that
+        (Gift_dialog.press_sequence Fossil_scientist)
+        (is_sequence Gift_fossil) );
+    ( "the dojo ball learns its own offset" >:: fun _ ->
+      assert_that (Gift_dialog.press_sequence Dojo_ball) (is_sequence Gift_dojo)
+    );
+  ]
+
 let () =
   run_test_tt_main
     ("gift_dialog"
     >::: presses_tests @ timeline_tests @ timing_tests @ gift_targets_tests
-         @ static_targets_tests)
+         @ static_targets_tests @ press_sequence_tests)

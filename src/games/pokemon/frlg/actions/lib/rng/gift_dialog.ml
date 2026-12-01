@@ -155,3 +155,11 @@ let presses d ~prize_row t =
   match d with
   | Prize_counter -> prize_presses ~prize_row t
   | _ -> talk_presses d t
+
+let press_sequence : t -> Frlg_rng.Switch_rng_calibration.press_sequence =
+  function
+  | Prize_counter -> Gift
+  | Dojo_ball -> Gift_dojo
+  | Fossil_scientist -> Gift_fossil
+  | Eevee_ball -> Gift_eevee
+  | Lapras_gift -> Gift_lapras

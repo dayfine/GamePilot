@@ -1,0 +1,52 @@
+(** The presses from the save's load to the encounter, which decide how many
+    advances the in-game wait comes out off by on one console: each learns its
+    own in-game offset in {!Switch_rng_calibration}. GamePilot's own. *)
+
+(** One sequence of presses, named by its action and trigger. *)
+type t =
+  | Wild
+      (** The ["wild_rng"] action's Sweet Scent, in grass or on water
+          (["wild"]). *)
+  | Super_rod
+      (** The ["wild_rng"] action's registered Super Rod, its cast and timed
+          hook A (["super_rod"]): the fork's fishing target, its own advances
+          offset, so its correction is kept apart from Sweet Scent's. *)
+  | Gift
+      (** The ["gift_rng"] action's Celadon Game Corner prize claim (["gift"]:
+          the key every gift shared before each dialog learned its own). *)
+  | Gift_dojo
+      (** The ["gift_rng"] action's Saffron Dojo ball (["gift_dojo"]). *)
+  | Gift_fossil
+      (** The ["gift_rng"] action's Cinnabar Lab fossil scientist
+          (["gift_fossil"]). *)
+  | Gift_eevee  (** The ["gift_rng"] action's Eevee ball (["gift_eevee"]). *)
+  | Gift_lapras
+      (** The ["gift_rng"] action's Silph Co. Lapras employee (["gift_lapras"]).
+      *)
+  | Static_talk
+      (** The ["static_rng"] action's ["talk"] trigger: talking to the Pokémon
+          from a Start menu hold (["static_talk"]). *)
+  | Static_poke_flute
+      (** The ["static_rng"] action's ["poke_flute"] trigger: waking a Snorlax
+          with the Poké Flute (["static_poke_flute"]). *)
+
+val all : t list
+(** Every sequence, in the order the calibration file lists them. *)
+
+val wild : super_rod:bool -> t
+(** The ["wild_rng"] action's presses: [Super_rod] for the Super Rod, else
+    [Wild] (Sweet Scent). *)
+
+val name : t -> string
+(** The sequence's key in the calibration file: ["wild"], ["super_rod"],
+    ["gift"], ["gift_dojo"], ["gift_fossil"], ["gift_eevee"], ["gift_lapras"],
+    ["static_talk"] or ["static_poke_flute"]. *)
+
+val of_name : string -> t option
+(** The sequence of this key; [None] for any other word. *)
+
+val starts_from : t -> t option
+(** The sequence whose learned values one that has learned none starts from: the
+    prize counter's ({!Gift}) for the other gift dialogs, which differ from it
+    only in their presses before the same kind of timed A; [None] for the rest,
+    which start from 0. *)
