@@ -1,0 +1,9 @@
+(library
+ (name swsh_actions)
+ (public_name gamepilot.swsh_actions)
+ (libraries
+  gamepilot.engine_rules
+  gamepilot.engine_run
+  gamepilot.stick_walk
+  gamepilot.swsh_rules
+  gamepilot.wire))

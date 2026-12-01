@@ -1,0 +1,8 @@
+(library
+ (name swsh_autostory)
+ (public_name gamepilot.swsh_autostory)
+ (libraries
+  gamepilot.swsh_actions
+  gamepilot.swsh_engine
+  gamepilot.swsh_rules
+  gamepilot.engine_run))

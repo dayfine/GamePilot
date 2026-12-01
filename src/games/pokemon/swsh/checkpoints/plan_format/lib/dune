@@ -1,0 +1,4 @@
+(library
+ (name swsh_plan_format)
+ (public_name gamepilot.swsh_plan_format)
+ (libraries gamepilot.engine_plan_format gamepilot.swsh_rules))

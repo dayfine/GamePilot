@@ -2,9 +2,8 @@
     [PokemonLZA_AutoStoryWalks.cpp]. The leg is a time budget for its end, not a
     distance: overshoot is harmless, and falls and fades take game time. A run
     slice takes less time on a console than its length (the inputs run it
-    faster), so the leg is held until its time has passed on the screen reads'
-    clock too. A clock that stops (a script's repeated last read) leaves the
-    slices' lengths to end it. *)
+    faster), so the hold tracks the screen clock as well as the slice lengths. A
+    stopped screen clock leaves only the slice lengths. *)
 
 type t
 (** The hold so far. *)
