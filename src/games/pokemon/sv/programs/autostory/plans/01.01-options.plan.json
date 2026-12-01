@@ -1,0 +1,22 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "PA 001, PokemonSV_AutoStory_Segment_01.cpp (checkpoint_01)",
+    "notes": "Starts in the bedroom with free control, where 00.01-opening-movie ends, the game in English. Saves first (the fork's checkpoint save), then sets the options; autosave goes off, so later checkpoints reload that save."
+  },
+  "checkpoint": {
+    "id": "01.01-options",
+    "title": "Save, then set the options",
+    "events": [
+      {
+        "id": "change_settings",
+        "kind": "game_action",
+        "action": "change_settings",
+        "why": "save from the main menu, open Options, set the 17 rows to the fork's values (text speed fast, autosave off, skip cutscenes on, ...), save them and back out to the bedroom"
+      }
+    ]
+  }
+}

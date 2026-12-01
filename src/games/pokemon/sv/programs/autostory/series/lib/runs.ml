@@ -4,6 +4,7 @@ module Trials = Engine_run.Checkpoint_trials
 module Story = Sv_autostory.Story_checkpoint
 module New_game_event = Sv_autostory.New_game_event
 module Live_new_game = Sv_autostory.Live_new_game
+module Live_settings = Sv_autostory.Live_change_settings
 
 let ( let* ) = Result.bind
 
@@ -26,6 +27,7 @@ type inputs = {
   l_stick_png : string;
   options : Run_options.t;
   new_game : (Sv_actions.New_game_choices.t * Live_new_game.templates) list;
+  settings : Live_settings.templates;
 }
 
 (* 00.00-new-game launches Violet from HOME; the rest start in the game. *)
@@ -58,6 +60,8 @@ let run_checkpoint inputs checkpoint ~log ~backend report =
     Story.run ~on_event ~log ~backend ~l_stick_png:inputs.l_stick_png
       ~options:inputs.options
       ~new_game:(play_new_game inputs ~log ~backend)
+      ~change_settings:(fun () ->
+        Live_settings.run ~picture:backend.viewport ~log inputs.settings)
       checkpoint
   in
   match Sv_engine.Plan_watch.run ~mode:"testing" report run with
@@ -119,7 +123,8 @@ let read_inputs ~options (plans : Sv_engine.Plan.t list) =
   let* new_game =
     Engine_expand.Table_decode.all_ok (List.map new_game_templates choices)
   in
-  Ok { l_stick_png; options; new_game }
+  let* settings = Live_settings.read_templates () in
+  Ok { l_stick_png; options; new_game; settings }
 
 let run_series ~program ~options ~viewport plan_dir (f : unit Run_flags.flags) =
   let* () = Run_flags.require_testing_only ~game:"SV" f in

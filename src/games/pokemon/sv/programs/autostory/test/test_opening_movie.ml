@@ -116,6 +116,8 @@ let run ?(after_stand = []) backend timeline =
         ~l_stick_png:"test glyph bytes" ~options:Run_options.none
         ~new_game:(fun _ ->
           Error (Engine_run.Failure.cause "new_game" "unused"))
+        ~change_settings:(fun () ->
+          Error (Engine_run.Failure.cause "change_settings" "unused"))
         plan.checkpoint)
 
 let move x y hold_ms cooldown_ms =
