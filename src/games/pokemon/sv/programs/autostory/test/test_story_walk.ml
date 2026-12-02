@@ -9,7 +9,7 @@ open OUnit2
 open Matchers
 module SW = Sv_autostory.Story_walk
 
-let fake_steps ~initial_dialog =
+let fake_game_steps ~initial_dialog =
   let steps : SW.game_steps =
     {
       read_screen =
@@ -30,7 +30,7 @@ let test_already_in_dialog _ =
   in
   let res =
     SW.race_until_dialog ~race
-      (fake_steps ~initial_dialog:true)
+      (fake_game_steps ~initial_dialog:true)
       Directional ~limit_ms:5_000
   in
   assert_that res (equal_to (Ok ()));
@@ -46,7 +46,7 @@ let test_directional_stops_on_dialog _ =
   in
   let res =
     SW.race_until_dialog ~stick:(0., -1.) ~race
-      (fake_steps ~initial_dialog:false)
+      (fake_game_steps ~initial_dialog:false)
       Directional ~limit_ms:10_000
   in
   assert_that res (equal_to (Ok ()));
@@ -60,7 +60,7 @@ let test_spam_a_and_timeout _ =
   in
   let res =
     SW.race_until_dialog ~race
-      (fake_steps ~initial_dialog:false)
+      (fake_game_steps ~initial_dialog:false)
       Directional_spam_a ~limit_ms:1_600
   in
   assert_bool "multiple A-tap commands" (List.length !seen >= 20);

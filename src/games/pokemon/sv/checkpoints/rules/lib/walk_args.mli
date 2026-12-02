@@ -62,7 +62,7 @@ type until =
           box shows (kept for recorded early-tutorial wire logs). *)
   | Dialog_race of { mode : mode; stick : float * float }
       (** A plan's ["end": "dialog_race"]: one continuous stick hold in [stick]
-          (default [(0., 1.)] forward), cancelled via {!Effects.race} the moment
+          (default [(0., 1.)] forward), cancelled via [Effects.race] the moment
           a dialog box shows. *)
 
 type t = {
