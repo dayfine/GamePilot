@@ -56,7 +56,11 @@
    saved); mesagoza_west_gate: 02.01-mesagoza-west-gate's Scarlet pass
    (2026-12-02: unpacked minimap legs over mesagoza_cortondo.pgm through
    Mesagoza West to the West Gate double doors, Rotom Phone call, exit through
-   West Gate to the Mesagoza West Gate flypoint, main menu opened and saved).
+   West Gate to the Mesagoza West Gate flypoint, main menu opened and saved);
+   south_province_area_two: 02.02-south-province-area-two's Scarlet pass
+   (2026-12-02: mount Koraidon, unpacked ride legs over mesagoza_cortondo.pgm
+   with mid-ride wild-battle flee recovery along the South Province Area Two
+   dirt road to the Pokécenter plaza, dismount, main menu opened and saved).
 
    The others: the actual wire logs of gamepilot run sv.autostory using
    --replay video and the fake board. Both videos show the Packages glyph on a synthetic 720p
@@ -110,6 +114,9 @@ let treasure_hunt_plan =
 
 let mesagoza_west_gate_plan =
   Filename.concat plan_dir "02.01-mesagoza-west-gate.plan.json"
+
+let south_province_area_two_plan =
+  Filename.concat plan_dir "02.02-south-province-area-two.plan.json"
 
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
@@ -222,6 +229,9 @@ let () =
            "recorded Mesagoza West Gate"
            >:: replay ~save_end:true ~plan:mesagoza_west_gate_plan
                  "mesagoza_west_gate.wire.jsonl" 0;
+           "recorded South Province Area Two (ride with wild-battle flee)"
+           >:: replay ~save_end:true ~plan:south_province_area_two_plan
+                 "south_province_area_two.wire.jsonl" 0;
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;

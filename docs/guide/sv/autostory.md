@@ -41,7 +41,7 @@ A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.01-mesagoza-west-gate --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.02-south-province-area-two --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -92,8 +92,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 01.19-dorm | Talk to Nemona, visit dorm, and sleep until Treasure Hunt |
 | 01.20-treasure-hunt | Start the Treasure Hunt and mount ride for the first time |
 | 02.01-mesagoza-west-gate | Reach the Mesagoza West Gate flypoint |
+| 02.02-south-province-area-two | Ride to South Province (Area Two) Pokecenter |
 
-<!-- plans: a51ab1bbef59 -->
+<!-- plans: 856370c5445b -->
 <!-- /generated -->
 
 ## When it stops
