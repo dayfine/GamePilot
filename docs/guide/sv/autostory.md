@@ -41,7 +41,7 @@ A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.03-cortondo-east --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.04-cortondo-gym-reception --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -94,8 +94,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.01-mesagoza-west-gate | Reach the Mesagoza West Gate flypoint |
 | 02.02-south-province-area-two | Ride to South Province (Area Two) Pokecenter |
 | 02.03-cortondo-east | Ride to Cortondo (East) Pokecenter |
+| 02.04-cortondo-gym-reception | Register at Cortondo Gym reception and reach Cortondo (West) Pokecenter |
 
-<!-- plans: 39f67fc66d85 -->
+<!-- plans: 934955076889 -->
 <!-- /generated -->
 
 ## When it stops
