@@ -60,10 +60,6 @@ let run_checkpoint ~save_end (plan : Swsh_engine.Plan.t) ~log
         ~at:failure.event_id
         ~reason:(Swsh_engine.Failure.reason_to_string failure.reason)
 
-let initial_screen_of checkpoint_id =
-  if checkpoint_id = "00.00-new-game" then Switch.Initial_screen.In_game_or_home
-  else Switch.Initial_screen.In_game_read_only
-
 let run_trial ~save_end ~runs_dir daemons (plan : Swsh_engine.Plan.t)
     (trial : Series_chain.trial) =
   let checkpoint = plan.checkpoint in
@@ -71,7 +67,7 @@ let run_trial ~save_end ~runs_dir daemons (plan : Swsh_engine.Plan.t)
     (Switch_series.run_attempt ~daemons ~runs_dir
        ~checkpoint_id:checkpoint.checkpoint_id ~n:trial.number ~attempt:1
        ~already_at_start:(Series_chain.trial_already_at_start trial ~attempt:1)
-       ~expectation:(initial_screen_of checkpoint.checkpoint_id)
+       ~expectation:Switch.Initial_screen.In_game_read_only
        ~create_report:(fun () -> Swsh_engine.Plan_watch.create checkpoint)
        ~failed ~result_of
        (run_checkpoint ~save_end plan))

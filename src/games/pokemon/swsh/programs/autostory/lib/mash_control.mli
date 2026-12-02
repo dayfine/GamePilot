@@ -13,6 +13,8 @@ type game_steps = {
   read_screen : unit -> screen;  (** Read the current screen state. *)
   submit : Wire.command list -> unit;
       (** Send inputs and wait for completion. *)
+  close_menu : unit -> (unit, Engine_run.Failure.cause) result;
+      (** Close the red X menu back to the overworld. *)
   now : unit -> float;  (** Current monotonic time in ms. *)
   log : string -> unit;  (** Log progress lines. *)
 }

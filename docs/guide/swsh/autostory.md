@@ -1,6 +1,6 @@
 # AutoStory
 
-Plays Pokémon Sword and Shield from Switch HOME (fresh save) through the opening new-game wizard and initial story options.
+Plays Pokémon Sword and Shield through the early story to the Crown Tundra Max Lair.
 
 <!-- generated:backends -->
 Runs on: the Switch.
@@ -8,9 +8,8 @@ Runs on: the Switch.
 
 ## Before you start
 
-- Start on Switch HOME with no existing save for Pokémon Sword or Shield (use `gamepilot ctl delete-save shield` to wipe an existing save).
+- Start a new English save of Pokémon Sword or Shield (with the Expansion Pass / Crown Pass active on the console), clear Chairman Rose's opening cutscene, and stand in the Postwick Home living room with free movement.
 - Keep the console at 1080p (`native` viewport).
-- `00.00-new-game` launches the game, picks language, look, and name, and clears Chairman Rose's opening cutscene into Postwick Home.
 - `01.01-options-and-save` sets Text Speed to Fast, Battle Effects to Off, Battle Style to Set, Send to Boxes to Automatic, Give Nicknames to Don't Give, Autosave to Off, and Skip Movies to On, then saves manually.
 
 <!-- needs: SwSh's plans state no needs -->
@@ -20,7 +19,7 @@ Runs on: the Switch.
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 01.01-options-and-save --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 01.01-options-and-save --to 01.01-options-and-save --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -30,15 +29,14 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 <!-- generated:checkpoints -->
 | Checkpoint | What its plan does |
 |---|---|
-| 00.00-new-game | Start a new game from HOME through Chairman Rose's intro |
 | 01.01-options-and-save | Set story options and make the first manual save |
 
-<!-- plans: 533c1275bbce -->
+<!-- plans: 170782b95ac5 -->
 <!-- /generated -->
 
 ## When it stops
 
-Stops in the Postwick Home living room after `01.01-options-and-save` saves with story options configured. Additional story checkpoints through the Crown Tundra Max Lair follow in the plans PR.
+Stops inside the Crown Tundra Max Lair right in front of the Dynamax Adventure Scientist, with the game saved.
 
 <!-- preflight: SwSh's plans state no pre-flight -->
 

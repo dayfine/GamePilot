@@ -1,6 +1,6 @@
 (** Sets Sword and Shield's story Options (Text Speed Fast, Battle Effects Off,
     Battle Style Set, Send to Boxes Automatic, Give Nicknames Don't give,
-    Autosave Off) idempotently and returns to the overworld. *)
+    Autosave Off, Skip Movies On) idempotently and returns to the overworld. *)
 
 type screen = {
   main_menu : bool;  (** The red X menu is on screen. *)
@@ -22,5 +22,7 @@ type game_steps = {
 (** Game observations and inputs for setting options. *)
 
 val run : game_steps -> (unit, Engine_run.Failure.cause) result
-(** Opens Options from the X menu, sets each target row to its rightmost value,
-    confirms with B, and closes the X menu. *)
+(** Opens Options from the X menu, sets each target row to its story value
+    (rightmost for Text Speed, Battle Effects, Battle Style, Send to Boxes, Give
+    Nicknames, and Autosave; leftmost [On] for Skip Movies), confirms with B,
+    and closes the X menu. *)

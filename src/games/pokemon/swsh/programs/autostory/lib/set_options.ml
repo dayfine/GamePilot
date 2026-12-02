@@ -45,7 +45,7 @@ let targets =
 let input steps : screen Input.game_steps =
   { read_screen = steps.read_screen; submit = steps.submit; now = steps.now }
 
-let menu_steps steps : Menu_ops.game_steps =
+let menu_steps steps : Menu_control.game_steps =
   {
     read_screen =
       (fun () ->
@@ -130,8 +130,8 @@ let run steps =
   let* () =
     if (steps.read_screen ()).options_shown then exit_options steps else Ok ()
   in
-  let* () = Menu_ops.open_menu msteps in
+  let* () = Menu_control.open_menu msteps in
   let* () = find_options steps max_menu_tiles in
   let* () = apply_targets steps in
   let* () = exit_options steps in
-  Menu_ops.close_menu msteps
+  Menu_control.close_menu msteps
