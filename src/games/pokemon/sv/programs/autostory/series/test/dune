@@ -14,6 +14,7 @@
   arven_battle.wire.jsonl
   lighthouse_nemona.wire.jsonl
   los_platos.wire.jsonl
+  mesagoza_south.wire.jsonl
   ../../plans/00.01-opening-movie.plan.json
   ../../plans/00.00-new-game.plan.json
   ../../plans/01.01-options.plan.json
@@ -26,6 +27,7 @@
   ../../plans/01.09-arven-battle.plan.json
   ../../plans/01.10-lighthouse-nemona.plan.json
   ../../plans/01.11-los-platos.plan.json
+  ../../plans/01.12-mesagoza-south.plan.json
   ../../../../assets/maps/poco_path.pgm
   ../../../../assets/maps/los_platos_mesagoza.pgm)
  (libraries
@@ -133,3 +135,11 @@
   (with-stdout-to
    los_platos.wire.jsonl
    (run gzip -dc los_platos.wire.jsonl.gz))))
+
+(rule
+ (targets mesagoza_south.wire.jsonl)
+ (deps mesagoza_south.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   mesagoza_south.wire.jsonl
+   (run gzip -dc mesagoza_south.wire.jsonl.gz))))

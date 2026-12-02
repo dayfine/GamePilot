@@ -1,0 +1,81 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "PA 012, PokemonSV_AutoStory_Segment_07.cpp (checkpoint_12)",
+    "notes": "Starts at the Los Platos Pokécenter where 01.11-los-platos ends. Follows unpacked closed-loop minimap legs over los_platos_mesagoza.pgm east off the Pokécenter pad, north up the open hillside onto the South Province (Area One) dirt road, and north to the Mesagoza (South) Pokécenter, fleeing any wild battles along the way, and ends with the main menu open."
+  },
+  "checkpoint": {
+    "id": "01.12-mesagoza-south",
+    "title": "Walk from Los Platos to Mesagoza (South) Pokécenter",
+    "events": [
+      {
+        "id": "step_east_pokecenter",
+        "kind": "walk",
+        "why": "step east off the Los Platos Pokécenter pad onto the open grass",
+        "args": {
+          "map": "los_platos_mesagoza",
+          "by": "walk",
+          "route": [
+            {"name": "pokecenter_east", "to": [248, 1105], "radius": 8}
+          ]
+        }
+      },
+      {
+        "id": "leave_los_platos",
+        "kind": "walk",
+        "why": "head north up the open hill onto the South Province dirt road",
+        "args": {
+          "map": "los_platos_mesagoza",
+          "by": "walk",
+          "route": [
+            {"name": "north_exit", "to": [200, 1020], "radius": 8}
+          ]
+        }
+      },
+      {
+        "id": "south_province_road",
+        "kind": "walk",
+        "why": "follow the dirt road north across South Province (Area One)",
+        "args": {
+          "map": "los_platos_mesagoza",
+          "by": "walk",
+          "route": [
+            {"name": "mid_road", "to": [180, 950], "radius": 8}
+          ]
+        }
+      },
+      {
+        "id": "approach_mesagoza_south",
+        "kind": "walk",
+        "why": "follow the road northwest toward Mesagoza (South)",
+        "args": {
+          "map": "los_platos_mesagoza",
+          "by": "walk",
+          "route": [
+            {"name": "south_approach", "to": [168, 865], "radius": 8}
+          ]
+        }
+      },
+      {
+        "id": "mesagoza_south_center",
+        "kind": "walk",
+        "why": "arrive at the Mesagoza (South) Pokécenter",
+        "args": {
+          "map": "los_platos_mesagoza",
+          "by": "walk",
+          "route": [
+            {"name": "mesagoza_south", "to": [155, 795], "radius": 10}
+          ]
+        }
+      },
+      {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "X until the main menu, where the fork ends each checkpoint"
+      }
+    ]
+  }
+}
