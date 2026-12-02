@@ -129,6 +129,33 @@ let test_off_target_after_corrections _ =
           (equal_to "leg_off_target")));
   assert_that (List.length !walks) (equal_to 3)
 
+let test_ride_uses_faster_physics _ =
+  let walk_steps, _, walk_holds =
+    fake_game_steps [ Some (pt 100. 100.); Some (pt 100. 40.) ]
+  in
+  let ride_steps, _, ride_holds =
+    fake_game_steps [ Some (pt 100. 100.); Some (pt 100. 40.) ]
+  in
+  let target = [ wp "north" 100. 40. ] in
+  assert_that
+    (MW.walk_route walk_steps ~name:"w" ~by:Walk target)
+    (is_ok_and_holds (equal_to ()));
+  assert_that
+    (MW.walk_route ride_steps ~name:"r" ~by:Ride target)
+    (is_ok_and_holds (equal_to ()));
+  match (!walk_holds, !ride_holds) with
+  | [ w_ms ], [ r_ms ] -> assert_bool "ride hold shorter than walk" (r_ms < w_ms)
+  | _ -> assert_failure "expected one hold each"
+
+let test_unmeasured_method_fails _ =
+  let steps, _, _ = fake_game_steps [] in
+  let res = MW.walk_route steps ~name:"test" ~by:Glide [ wp "goal" 100. 70. ] in
+  assert_that res
+    (is_error_and_holds
+       (matching
+          (fun (c : Engine_run.Failure.cause) -> Some c.code)
+          (equal_to "bad_args")))
+
 let () =
   run_test_tt_main
     ("Sv_autostory.Map_walk"
@@ -141,4 +168,8 @@ let () =
            >:: test_pin_not_read_fails;
            "stuck after two corrections fails with leg_off_target"
            >:: test_off_target_after_corrections;
+           "ride method uses faster measured physics"
+           >:: test_ride_uses_faster_physics;
+           "unmeasured move method fails with bad_args"
+           >:: test_unmeasured_method_fails;
          ])

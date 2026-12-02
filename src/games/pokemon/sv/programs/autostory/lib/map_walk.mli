@@ -9,10 +9,15 @@ val walk_physics : Stick_walk.Move_physics.t
     forth on Poco Path): median 7.43 minimap px/s (mean 7.30, range 6.96 to
     7.62), ±1 px reader repeatability. *)
 
+val ride_physics : Stick_walk.Move_physics.t
+(** Measured on console A (Scarlet, 2026-12-02, 4 legs of 1500 ms west of
+    Mesagoza West Gate on mesagoza_cortondo.pgm): median 13.3 minimap px/s
+    (range 12.65 to 13.50), ±1 px reader repeatability. *)
+
 val physics_of :
   Stick_walk.Move_method.t -> (Stick_walk.Move_physics.t, string) result
-(** Physics for an SV move method; currently {!Stick_walk.Move_method.Walk}
-    alone is measured. *)
+(** Physics for an SV move method; currently {!Stick_walk.Move_method.Walk} and
+    {!Stick_walk.Move_method.Ride} are measured. *)
 
 (** Result of checking the screen between walk moves. *)
 type interrupt =
