@@ -138,35 +138,38 @@ let rec flee_until_overworld steps ~name ~deadline =
     flee_step steps s;
     flee_until_overworld steps ~name ~deadline)
 
-let rec resolve_non_overworld steps ~name ~deadline =
+let rec resolve_non_overworld steps ~name ~expect_talk ~deadline =
   let s = steps.read_screen () in
   if s.overworld then Ok Map_walk.Continue
-  else if s.dialog <> No_dialog then Ok Map_walk.Talk_started
+  else if expect_talk && s.dialog <> No_dialog then Ok Map_walk.Talk_started
   else if Option.is_some (steps.read_battle_slot ()) then (
     log steps ~name "wild battle interrupted the walk; fleeing.";
-    let flee_deadline = steps.now () +. float_of_int flee_limit_ms in
-    flee_until_overworld steps ~name ~deadline:flee_deadline)
-  else if steps.now () >= deadline then Ok Map_walk.Talk_started
+    let deadline = steps.now () +. float_of_int flee_limit_ms in
+    flee_until_overworld steps ~name ~deadline)
+  else if steps.now () >= deadline && expect_talk then Ok Map_walk.Talk_started
+  else if steps.now () >= deadline then
+    Error (failed ~name "flee_failed" "no battle menu after ride interrupt.")
   else (
     Input.wait steps.submit flee_step_wait_ms;
-    resolve_non_overworld steps ~name ~deadline)
+    resolve_non_overworld steps ~name ~expect_talk ~deadline)
 
-let check_interrupt steps ~name ~battle_detect_ms () =
+let check_interrupt steps ~name ~ride ~expect_talk () =
   let s = steps.read_screen () in
-  if s.dialog <> No_dialog then Ok Map_walk.Talk_started
+  if expect_talk && s.dialog <> No_dialog then Ok Map_walk.Talk_started
   else if s.overworld then Ok Map_walk.Continue
   else
-    let deadline = steps.now () +. float_of_int battle_detect_ms in
-    resolve_non_overworld steps ~name ~deadline
+    let ms = if ride then ride_battle_detect_ms else walk_battle_detect_ms in
+    resolve_non_overworld steps ~name ~expect_talk
+      ~deadline:(steps.now () +. float_of_int ms)
 
 let walk_forward steps ~hold_ms =
   if hold_ms > 0 then
     Input.stick_with steps.submit (0., 1.) ~hold_ms ~release_ms:walk_release_ms
 
-let map_walk_steps steps ~name ~map ~battle_detect_ms : Map_walk.game_steps =
+let map_walk_steps steps ~name ~map ~ride ~expect_talk : Map_walk.game_steps =
   {
     read_position = (fun () -> steps.read_position ~map);
-    check_interrupt = check_interrupt steps ~name ~battle_detect_ms;
+    check_interrupt = check_interrupt steps ~name ~ride ~expect_talk;
     face =
       (fun ~heading_deg ->
         Camera_turn.face (turn_steps steps ~name) ~heading_deg);
@@ -212,25 +215,25 @@ let play_sticks steps ~name moves =
       play_stick steps m;
       later rest
 
-let battle_detect_ms_of : Walk.move_method -> int = function
-  | Ride | Ride_dash -> ride_battle_detect_ms
-  | Walk | Run | Glide | Fly -> walk_battle_detect_ms
+let is_ride : Walk.move_method -> bool = function
+  | Ride | Ride_dash -> true
+  | Walk | Run | Glide | Fly -> false
 
-let play_path steps ~name = function
+let play_path steps ~name ~has_until = function
   | Walk.Legs legs -> play_legs steps ~name legs
   | Walk.Route { map; by; waypoints } ->
-      let battle_detect_ms = battle_detect_ms_of by in
+      let ride = is_ride by in
       Map_walk.walk_route
-        (map_walk_steps steps ~name ~map ~battle_detect_ms)
+        (map_walk_steps steps ~name ~map ~ride
+           ~expect_talk:(has_until || not ride))
         ~name ~by:(to_stick_method by)
         (List.map to_stick_waypoint waypoints)
   | Walk.Sticks moves -> play_sticks steps ~name moves
 
-let story_screen (s : screen) : Story_walk.screen =
-  { dialog = s.dialog <> No_dialog; overworld = s.overworld }
-
 let race_story steps cs ~stop =
-  steps.race cs ~stop:(fun s -> stop (story_screen s))
+  steps.race cs ~stop:(fun (s : screen) ->
+      stop
+        Story_walk.{ dialog = s.dialog <> No_dialog; overworld = s.overworld })
 
 let finish_walk steps ~name = function
   | None -> Ok ()
@@ -250,7 +253,7 @@ let finish_walk steps ~name = function
       Ok ()
 
 let walk steps ~name ({ path; until } : Walk.t) =
-  let* () = play_path steps ~name path in
+  let* () = play_path steps ~name ~has_until:(Option.is_some until) path in
   finish_walk steps ~name until
 
 let mash_until_overworld steps ~name ~b_after_a =
