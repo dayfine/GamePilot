@@ -1,0 +1,21 @@
+(test
+ (name test_wild_battle)
+ (modules test_wild_battle)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  gamepilot.sv_actions))
+
+(test
+ (name test_wild_hunt)
+ (modules test_wild_hunt)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  gamepilot.sv_actions))
