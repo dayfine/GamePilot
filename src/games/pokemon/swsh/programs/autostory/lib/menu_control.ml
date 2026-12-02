@@ -16,6 +16,11 @@ let open_timeout_ms = 5_000
 let close_timeout_ms = 5_000
 let save_prompt_timeout_ms = 5_000
 let save_done_timeout_ms = 12_000
+let enter_boot_wait_ms = 8_000
+let enter_menu_check_after_ms = 14_000
+let enter_a_interval_ms = 2_000
+let enter_menu_probe_timeout_ms = 1_500
+let enter_save_timeout_ms = 45_000
 
 let input steps : screen Input.game_steps =
   { read_screen = steps.read_screen; submit = steps.submit; now = steps.now }
@@ -73,3 +78,30 @@ let save_game steps =
   let* () = open_menu steps in
   let* () = wait_save_prompt steps in
   wait_save_finish steps
+
+let probe_main_menu inp =
+  if (inp.Input.read_screen ()).main_menu then true
+  else (
+    Input.press inp Wire.X press_release_ms;
+    Input.wait_for inp ~timeout_ms:enter_menu_probe_timeout_ms (fun s ->
+        s.main_menu))
+
+let enter_save steps =
+  let inp = input steps in
+  let started = steps.now () in
+  let menu_check_at = started +. float_of_int enter_menu_check_after_ms in
+  let deadline = started +. float_of_int enter_save_timeout_ms in
+  Input.wait inp enter_boot_wait_ms;
+  let rec loop () =
+    if steps.now () >= deadline then
+      Error
+        (Failure.cause "enter_save_timeout"
+           "SwSh title screen did not reach overworld")
+    else if steps.now () >= menu_check_at && probe_main_menu inp then (
+      steps.log "SwSh enter_save: overworld reached, closing X menu.";
+      close_menu steps)
+    else (
+      Input.press inp Wire.A enter_a_interval_ms;
+      loop ())
+  in
+  loop ()

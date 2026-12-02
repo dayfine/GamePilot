@@ -9,3 +9,9 @@ val run :
   Swsh_engine.Plan.t ->
   (unit, Story_checkpoint.failure) result
 (** Runs one SwSh checkpoint on the live daemon using {!Swsh_readers}. *)
+
+val enter_save :
+  log:(string -> unit) -> picture:Wire.box -> (unit, string) result
+(** Navigates SwSh's title screen after game launch into the overworld by
+    pulsing A and confirming overworld control through
+    {!Swsh_readers.Main_menu}. *)
