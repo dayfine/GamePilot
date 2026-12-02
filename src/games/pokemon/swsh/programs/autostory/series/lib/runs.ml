@@ -39,19 +39,20 @@ let preflight_failure (plan : Swsh_engine.Plan.t) reason =
       reason = Handler (Engine_run.Failure.cause ~repeats:true "start" reason);
     }
 
-let run_story ~save_end plan ~log ~(backend : Wire.backend) ~on_event =
+let run_story ~options ~save_end plan ~log ~(backend : Wire.backend) ~on_event =
   match
-    Live_story.run ~on_event ~save_end ~picture:backend.viewport ~log plan
+    Live_story.run ~on_event ~save_end ~options ~picture:backend.viewport ~log
+      plan
   with
   | Ok () -> Ok ()
   | Error (Story.Preflight reason) -> Error (preflight_failure plan reason)
   | Error (Story.Checkpoint failure) -> Error failure
 
-let run_checkpoint ~save_end (plan : Swsh_engine.Plan.t) ~log
+let run_checkpoint ~options ~save_end (plan : Swsh_engine.Plan.t) ~log
     ~(backend : Wire.backend) report =
   match
     Swsh_engine.Plan_watch.run ~mode:"testing" report
-      (run_story ~save_end plan ~log ~backend)
+      (run_story ~options ~save_end plan ~log ~backend)
   with
   | Ok () -> Ok ()
   | Error failure ->
@@ -60,22 +61,56 @@ let run_checkpoint ~save_end (plan : Swsh_engine.Plan.t) ~log
         ~at:failure.event_id
         ~reason:(Swsh_engine.Failure.reason_to_string failure.reason)
 
-let run_trial ~save_end ~runs_dir daemons (plan : Swsh_engine.Plan.t)
+let new_game_args (e : Swsh_engine.Plan.event) =
+  match (e.kind, e.way) with
+  | Named_action args, Some "new_game" -> Some args
+  | _ -> None
+
+let starts_from_home (checkpoint : Swsh_engine.Plan.checkpoint) =
+  List.exists (fun e -> Option.is_some (new_game_args e)) checkpoint.events
+
+let initial_screen_of checkpoint =
+  if starts_from_home checkpoint then Switch.Initial_screen.In_game_or_home
+  else Switch.Initial_screen.In_game_read_only
+
+let check_new_game_event ~options args =
+  let module Choices = Swsh_actions.New_game_choices in
+  let* from_plan = Choices.of_args args in
+  let* choices = Choices.over_options options from_plan in
+  match Choices.problem choices with Some msg -> Error msg | None -> Ok ()
+
+let check_options ~options (plans : Swsh_engine.Plan.t list) =
+  let events =
+    List.concat_map
+      (fun (p : Swsh_engine.Plan.t) ->
+        List.filter_map new_game_args p.checkpoint.events)
+      plans
+  in
+  if events = [] && Run_options.pairs options <> [] then
+    Error Pokemon_new_game.New_game_args.refused_options
+  else
+    let* _ =
+      Engine_expand.Table_decode.all_ok
+        (List.map (check_new_game_event ~options) events)
+    in
+    Ok ()
+
+let run_trial ~options ~save_end ~runs_dir daemons (plan : Swsh_engine.Plan.t)
     (trial : Series_chain.trial) =
   let checkpoint = plan.checkpoint in
   Ok
     (Switch_series.run_attempt ~daemons ~runs_dir
        ~checkpoint_id:checkpoint.checkpoint_id ~n:trial.number ~attempt:1
        ~already_at_start:(Series_chain.trial_already_at_start trial ~attempt:1)
-       ~expectation:Switch.Initial_screen.In_game_read_only
+       ~expectation:(initial_screen_of checkpoint)
        ~create_report:(fun () -> Swsh_engine.Plan_watch.create checkpoint)
        ~failed ~result_of
-       (run_checkpoint ~save_end plan))
+       (run_checkpoint ~options ~save_end plan))
 
-let run_plans ~save_end ~runs_dir ~policy plans daemons =
+let run_plans ~options ~save_end ~runs_dir ~policy plans daemons =
   Series_runner.run_testing ~policy ~now_ms:Run_record.now_ms ~log:print_endline
     ~entry_id:(fun (p : Swsh_engine.Plan.t) -> p.checkpoint.checkpoint_id)
-    ~run_trial:(run_trial ~save_end ~runs_dir daemons)
+    ~run_trial:(run_trial ~options ~save_end ~runs_dir daemons)
     ~trial_of plans
 
 let run_series ~program ~options ~viewport plan_dir (f : unit Run_flags.flags) =
@@ -87,6 +122,7 @@ let run_series ~program ~options ~viewport plan_dir (f : unit Run_flags.flags) =
       ~to_id:f.to_id
   in
   let* plans = Plan_folder.load_all ~load:load_plan ~plan_dir range.selected in
+  let* () = check_options ~options plans in
   let* backend = Run_flags.daemon_backend f Testing in
   let* () = Run_flags.require_switch ~game:"SwSh" backend in
   let info =
@@ -97,19 +133,20 @@ let run_series ~program ~options ~viewport plan_dir (f : unit Run_flags.flags) =
     (Switch_series.run_series ~daemon:f.daemon ~runs_dir:f.runs_dir ~backend
        ~viewport ~daemon_flags:f.daemon_flags ~port:f.port ~watch:f.watch
        ~close_game:f.close_game ~info ~checkpoints:range.selected
-       (run_plans ~save_end:f.save_after_pass ~runs_dir:f.runs_dir ~policy plans))
+       (run_plans ~options ~save_end:f.save_after_pass ~runs_dir:f.runs_dir
+          ~policy plans))
 
-let replay_attempt ~save_end ~dir (plan : Swsh_engine.Plan.t)
+let replay_attempt ~options ~save_end ~dir (plan : Swsh_engine.Plan.t)
     (backend : Wire.backend) =
   let log = Watch_report.log print_endline in
   let report = Swsh_engine.Plan_watch.create plan.checkpoint in
   let result =
     match
       Switch.Initial_screen.check ~log ~picture:backend.viewport
-        Switch.Initial_screen.In_game_read_only
+        (initial_screen_of plan.checkpoint)
     with
     | Error reason -> failed ~repeats:true ~at:"start" ~reason
-    | Ok () -> run_checkpoint ~save_end plan ~log ~backend report
+    | Ok () -> run_checkpoint ~options ~save_end plan ~log ~backend report
   in
   match result with
   | Ok () -> Ok 0
@@ -120,8 +157,13 @@ let replay_attempt ~save_end ~dir (plan : Swsh_engine.Plan.t)
       log (failure.at ^ ": " ^ failure.reason);
       Ok 1
 
-let replay ?(save_end = false) wirelog file _args =
+let replay ?(save_end = false) wirelog file args =
+  let* pairs =
+    Engine_expand.Table_decode.all_ok (List.map Run_options.pair args)
+  in
+  let* options = Run_options.check Swsh_actions.New_game_choices.decls pairs in
   let* plan = read_plan file in
+  let* () = check_options ~options [ plan ] in
   let* log = Replay.log_of_file wirelog in
   Replay.check_with_backend log
-    (replay_attempt ~save_end ~dir:(Filename.dirname wirelog) plan)
+    (replay_attempt ~options ~save_end ~dir:(Filename.dirname wirelog) plan)

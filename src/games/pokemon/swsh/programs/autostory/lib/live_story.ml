@@ -105,8 +105,72 @@ let run_builtin menu_steps mash_steps (event : Swsh_engine.Plan.event) =
   | Talk -> run_talk mash_steps
   | _ -> Error (Engine_run.Failure.cause ~repeats:true "unsupported" event.id)
 
-let game_actions ~options_steps =
-  [ ("set_options", fun _ _ -> Set_options.run options_steps) ]
+let empty_new_game : New_game.screen =
+  {
+    home = false;
+    language_slot = None;
+    look_slot = None;
+    keyboard_cursor = None;
+    text_pixels = 0;
+    confirm_yes = false;
+  }
+
+let new_game_of_measurements m : New_game.screen =
+  {
+    home = Switch.Home_screen.lit m;
+    language_slot = New_game_screen.language_slot m;
+    look_slot = New_game_screen.look_slot m;
+    keyboard_cursor = Switch.Code_keyboard.cursor m;
+    text_pixels = Switch.Keyboard_typing.text_pixels m;
+    confirm_yes = New_game_screen.confirm_yes m;
+  }
+
+let read_new_game_screen () =
+  Option.fold ~none:empty_new_game ~some:new_game_of_measurements
+    (Switch.Fresh_frame.read ())
+
+let max_channel = 255
+
+let any_tile_color : Switch.Home_screen.tile_color =
+  { min = (0, 0, 0); max = (max_channel, max_channel, max_channel) }
+
+let new_game_probes ~picture =
+  Switch.Home_screen.probes ~picture any_tile_color
+  @ New_game_screen.probes ~picture
+  @ Switch.Keyboard_typing.probes
+
+let resolve_new_game_choices ~options args =
+  let module Choices = Swsh_actions.New_game_choices in
+  let ( let* ) = Result.bind in
+  let* from_plan = Choices.of_args args in
+  Choices.over_options options from_plan
+
+let mk_new_game_steps ~picture ~log : New_game.game_steps =
+  let launch () =
+    Switch.Game_entry.start_game ~log ~picture ~game_slot:1 ~user_slot:0
+      any_tile_color
+  in
+  {
+    read_screen = read_new_game_screen;
+    submit = submit_cmds;
+    launch;
+    now = Effects.now;
+    log;
+  }
+
+let run_new_game ~options ~picture ~log _ args =
+  match resolve_new_game_choices ~options args with
+  | Error msg -> Error (Engine_run.Failure.cause ~repeats:true "bad_args" msg)
+  | Ok choices ->
+      let steps = mk_new_game_steps ~picture ~log in
+      Effects.with_probes (new_game_probes ~picture) (fun () ->
+          New_game.run steps choices)
+
+let game_actions ~options ~picture ~log ~options_steps =
+  [
+    ("new_game", run_new_game ~options ~picture ~log);
+    ("set_options", fun _ _ -> Set_options.run options_steps);
+  ]
 
 let mk_menu_steps ~log : Menu_control.game_steps =
   {
@@ -133,7 +197,7 @@ let mk_mash_steps ~menu_steps ~log : Mash_control.game_steps =
     log;
   }
 
-let make_steps ~log : Story_checkpoint.game_steps =
+let make_steps ~options ~picture ~log : Story_checkpoint.game_steps =
   let menu_steps = mk_menu_steps ~log in
   let options_steps = mk_options_steps ~log in
   let mash_steps = mk_mash_steps ~menu_steps ~log in
@@ -151,13 +215,15 @@ let make_steps ~log : Story_checkpoint.game_steps =
         Mash_control.mash_until_overworld mash_steps ~b_after_a
           ~timeout_ms:default_mash_timeout_ms);
     open_menu = (fun () -> Menu_control.open_menu menu_steps);
-    game_actions = game_actions ~options_steps;
+    game_actions = game_actions ~options ~picture ~log ~options_steps;
     read_position = (fun () -> None);
     run_builtin = run_builtin menu_steps mash_steps;
     save = (fun () -> Menu_control.save_game menu_steps);
     log;
   }
 
-let run ?on_event ?save_end ~picture ~log plan =
+let run ?on_event ?save_end ?(options = Run_options.none) ~picture ~log plan =
   Effects.with_probes (probes ~picture) (fun () ->
-      Story_checkpoint.run ?on_event ?save_end (make_steps ~log) plan)
+      Story_checkpoint.run ?on_event ?save_end
+        (make_steps ~options ~picture ~log)
+        plan)

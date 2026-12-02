@@ -4,6 +4,10 @@
  (libraries
   gamepilot.engine_rules
   gamepilot.engine_run
+  gamepilot.json_field
+  gamepilot.pokemon_new_game
+  gamepilot.run_options
   gamepilot.stick_walk
+  gamepilot.switch
   gamepilot.swsh_rules
   gamepilot.wire))

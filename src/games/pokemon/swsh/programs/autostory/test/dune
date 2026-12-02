@@ -9,3 +9,16 @@
   gamepilot.switch
   gamepilot.engine_run
   gamepilot.wire))
+
+(test
+ (name test_new_game)
+ (deps ../plans/00.00-new-game.plan.json)
+ (libraries
+  ounit2
+  gamepilot.swsh_autostory
+  gamepilot.swsh_engine
+  gamepilot.swsh_actions
+  gamepilot.switch
+  gamepilot.engine_run
+  gamepilot.run_options
+  gamepilot.wire))
