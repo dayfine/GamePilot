@@ -16,15 +16,48 @@ let mode ~where args =
   let* name = F.string_opt ~where "mode" args in
   F.map_option (mode_of_word ~where) name
 
+let num_of_json = function
+  | `Float f -> Some f
+  | `Int n -> Some (float_of_int n)
+  | _ -> None
+
+let in_unit v = Float.is_finite v && v >= -1. && v <= 1.
+
+let decode_stick ~where = function
+  | `List [ a; b ] -> (
+      match (num_of_json a, num_of_json b) with
+      | Some x, Some y when in_unit x && in_unit y -> Ok (x, y)
+      | _ -> F.error "%sstick components must be numbers in [-1, 1]." where)
+  | _ -> F.error "%sstick must be [x, y] numbers in [-1, 1]." where
+
+let stick_opt ~where args =
+  match List.assoc_opt "stick" args with
+  | None -> Ok None
+  | Some v ->
+      let+ pair = decode_stick ~where v in
+      Some pair
+
+let build_until ~where word mode stick =
+  match (word, mode, stick) with
+  | Some "dialog", mode, None ->
+      Ok (Some (Dialog (Option.value ~default:Directional mode)))
+  | Some "dialog", _, Some _ ->
+      F.error "%sstick only belongs with \"end\": \"dialog_race\"." where
+  | Some "dialog_race", mode, stick ->
+      let mode = Option.value ~default:Directional mode in
+      let stick = Option.value ~default:(0., 1.) stick in
+      Ok (Some (Dialog_race { mode; stick }))
+  | Some _, _, _ -> F.error "%send must be \"dialog\" or \"dialog_race\"." where
+  | None, Some _, _ -> F.error "%smode needs an \"end\"." where
+  | None, None, Some _ ->
+      F.error "%sstick needs \"end\": \"dialog_race\"." where
+  | None, None, None -> Ok None
+
 let until ~where args =
   let* word = F.string_opt ~where "end" args in
   let* mode = mode ~where args in
-  match (word, mode) with
-  | Some "dialog", mode ->
-      Ok (Some (Dialog (Option.value ~default:Directional mode)))
-  | Some _, _ -> F.error "%send must be \"dialog\"." where
-  | None, Some _ -> F.error "%smode needs an \"end\"." where
-  | None, None -> Ok None
+  let* stick = stick_opt ~where args in
+  build_until ~where word mode stick
 
 let allowed_method ~where (by : Stick_walk.Move_method.t) =
   match by with
@@ -64,7 +97,7 @@ let path ~where args =
 let walk ~where args =
   let* () =
     known_fields_only ~where
-      [ "legs"; "route"; "by"; "map"; "end"; "mode" ]
+      [ "legs"; "route"; "by"; "map"; "end"; "mode"; "stick" ]
       args
   in
   let* path = path ~where args in

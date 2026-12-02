@@ -55,6 +55,36 @@ let until_dialog steps mode ~limit_ms =
       (Printf.sprintf "no dialog box within %d s of walking forward."
          (seconds limit_ms))
 
+let continuous_spam_a (s : Wire.stick) ~limit_ms =
+  let tap buttons =
+    Wire.press ~left_stick:s ~hold_ms:a_tap_ms ~cooldown_ms:0 buttons
+  in
+  let pairs = max 1 (limit_ms / (2 * a_tap_ms)) in
+  List.concat (List.init pairs (fun _ -> [ tap [ Wire.A ]; tap [] ]))
+
+let continuous_walk ~stick mode ~limit_ms =
+  let x, y = stick in
+  match Wire.stick x y with
+  | Error _ -> []
+  | Ok s -> (
+      match mode with
+      | Directional ->
+          [ Wire.press ~left_stick:s ~hold_ms:limit_ms ~cooldown_ms:0 [] ]
+      | Directional_spam_a -> continuous_spam_a s ~limit_ms)
+
+let run_dialog_race ~stick ~race steps mode ~limit_ms =
+  let batch = continuous_walk ~stick mode ~limit_ms in
+  if race batch ~stop:(fun s -> s.dialog) then Ok ()
+  else
+    let msg =
+      Printf.sprintf "no dialog box within %d s of walking." (seconds limit_ms)
+    in
+    Error (steps.failed "walk_failed" msg)
+
+let race_until_dialog ?(stick = (0., 1.)) ~race steps mode ~limit_ms =
+  if (steps.read_screen ()).dialog then Ok ()
+  else run_dialog_race ~stick ~race steps mode ~limit_ms
+
 let mash_chunk_ms = 2000
 
 let mash_until_overworld ?(b_after_a = false) steps ~limit_ms =

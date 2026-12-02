@@ -34,6 +34,10 @@ type game_steps = {
       (** {!Sv_readers.Battle_menu.read} when resolving a non-overworld
           interrupt during a waypoint route. *)
   submit : Wire.command list -> unit;
+  race : Wire.command list -> stop:(screen -> bool) -> bool;
+      (** Run a batch of commands via {!Effects.race}, stopping on the first
+          frame matching [stop]; returns [true] if stopped, [false] if the batch
+          completed. *)
   now : unit -> float;
   log : string -> unit;
 }

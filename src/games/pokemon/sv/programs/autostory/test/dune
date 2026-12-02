@@ -35,3 +35,13 @@
   gamepilot.sv_readers
   gamepilot.sv_autostory
   gamepilot.engine_run))
+
+(test
+ (name test_story_walk)
+ (modules test_story_walk)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_autostory
+  gamepilot.engine_run))

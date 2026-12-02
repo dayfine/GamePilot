@@ -5,7 +5,11 @@ type move_method = Walk | Run | Ride | Ride_dash | Glide | Fly
 type route = { map : string; by : move_method; waypoints : waypoint list }
 type path = Legs of leg list | Route of route
 type mode = Directional | Directional_spam_a
-type until = Dialog of mode
+
+type until =
+  | Dialog of mode
+  | Dialog_race of { mode : mode; stick : float * float }
+
 type t = { path : path; until : until option }
 
 let mode_name = function
@@ -20,6 +24,8 @@ let mode_of_name name =
 let until_words = function
   | None -> []
   | Some (Dialog mode) -> [ "until dialog"; mode_name mode ]
+  | Some (Dialog_race { mode; stick = x, y }) ->
+      [ Printf.sprintf "until dialog_race(%.1f,%.1f)" x y; mode_name mode ]
 
 let method_name = function
   | Walk -> "walk"

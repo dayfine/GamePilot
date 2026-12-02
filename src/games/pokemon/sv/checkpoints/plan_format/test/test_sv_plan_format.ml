@@ -43,7 +43,10 @@ type path = Sv_rules.Walk_args.path = Legs of leg list | Route of route
 type mode = Sv_rules.Walk_args.mode = Directional | Directional_spam_a
 [@@deriving show]
 
-type until = Sv_rules.Walk_args.until = Dialog of mode [@@deriving show]
+type until = Sv_rules.Walk_args.until =
+  | Dialog of mode
+  | Dialog_race of { mode : mode; stick : float * float }
+[@@deriving show]
 
 type walk = Sv_rules.Walk_args.t = { path : path; until : until option }
 [@@deriving test_matcher, show]
@@ -172,7 +175,30 @@ let decode_cases =
           "mode needs an \"end\".";
     "an end other than a dialog"
     >:: refused "walk" {|{"legs": [[0, 0]], "end": "fade_white"}|}
-          "end must be \"dialog\".";
+          "end must be \"dialog\" or \"dialog_race\".";
+    "dialog_race with default stick"
+    >:: decodes_to "walk" {|{"legs": [], "end": "dialog_race"}|}
+          (Walk
+             {
+               path = Legs [];
+               until =
+                 Some (Dialog_race { mode = Directional; stick = (0., 1.) });
+             });
+    "dialog_race with backwards stick"
+    >:: decodes_to "walk"
+          {|{"legs": [], "end": "dialog_race", "stick": [0, -1]}|}
+          (Walk
+             {
+               path = Legs [];
+               until =
+                 Some (Dialog_race { mode = Directional; stick = (0., -1.) });
+             });
+    "stick with polled dialog refused"
+    >:: refused "walk" {|{"legs": [], "end": "dialog", "stick": [0, -1]}|}
+          "stick only belongs with \"end\": \"dialog_race\".";
+    "out-of-range stick refused"
+    >:: refused "walk" {|{"legs": [], "end": "dialog_race", "stick": [2, 0]}|}
+          "stick components must be numbers in [-1, 1].";
     "an unknown mode"
     >:: refused "walk" {|{"legs": [[0, 0]], "end": "dialog", "mode": "run"}|}
           "mode must be \"directional\" or \"directional_spam_a\".";
