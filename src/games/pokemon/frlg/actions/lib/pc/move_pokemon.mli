@@ -4,7 +4,10 @@
     verifies PKMN DATA's species before grabbing ([MOVE]), refuses any occupied
     target ([SHIFT] is rejected, only [PLACE] is accepted), confirms PKMN DATA
     after placing, and avoids passing the hand over Box 3 position 0 (0x0351).
-    New: the fork has no PC living-dex mover. *)
+    New: the fork has no PC living-dex mover.
+
+    The menu labels ([MOVE], [PLACE], [SHIFT]) and PKMN DATA species names are
+    matched in English: another language's ROM needs its own labels. *)
 
 type game_steps = {
   open_move_pokemon : unit -> unit;
