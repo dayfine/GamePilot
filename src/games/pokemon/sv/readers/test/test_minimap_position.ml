@@ -107,6 +107,50 @@ let test_walk_displacement _ =
       assert_that c (is_some_and (equal_to b))
   | _ -> assert_failure "expected start and south frames to match"
 
+let crop_pgm_top path rows =
+  let bytes = read_file path in
+  match Minimap_position.of_pgm bytes with
+  | Error e -> assert_failure ("failed to load pgm: " ^ e)
+  | Ok r -> (
+      let w, h = Minimap_position.reference_size r in
+      let pixels = load_pgm_pixels path in
+      let new_h = h - rows in
+      let cropped =
+        Printf.sprintf "P5\n%d %d\n255\n%s" w new_h
+          (String.sub pixels (rows * w) (new_h * w))
+      in
+      match Minimap_position.of_pgm cropped with
+      | Ok cr -> cr
+      | Error e -> assert_failure ("failed to crop pgm: " ^ e))
+
+let test_near_edge_localization _ =
+  let full_ref = load_poco_ref () in
+  let p0 = load_pgm_pixels "fixtures/minimap/poco_start.pgm" in
+  let north_rad = deg_to_rad 21.2 in
+  let meas = measurements_of_patch p0 in
+  match Minimap_position.read full_ref ~north_rad meas with
+  | None -> assert_failure "expected poco_start to localize on full ref"
+  | Some a -> (
+      (* Crop the top so the pin sits at y = 85 (< outer_radius = 105). *)
+      let crop_top = int_of_float (Float.round a.y) - 85 in
+      let cropped_ref =
+        crop_pgm_top "../../assets/maps/poco_path.pgm" crop_top
+      in
+      match Minimap_position.read_match cropped_ref ~north_rad meas with
+      | None -> assert_failure "expected near-edge pin to localize"
+      | Some m ->
+          assert_bool
+            (Printf.sprintf "low near-edge score %.3f" m.score)
+            (m.score >= 0.80);
+          let expected_y = a.y -. float_of_int crop_top in
+          let d = Float.hypot (m.point.x -. a.x) (m.point.y -. expected_y) in
+          assert_bool
+            (Printf.sprintf
+               "near-edge drift %.2f px: got (%.1f, %.1f), expected (%.1f, \
+                %.1f)"
+               d m.point.x m.point.y a.x expected_y)
+            (d <= 2.5))
+
 let test_flat_frame_rejected _ =
   let ref_map = load_poco_ref () in
   let flat = String.make (230 * 230) '\000' in
@@ -121,6 +165,8 @@ let suite =
          "rotation invariance across 53 deg camera turn"
          >:: test_rotation_invariance;
          "walk displacement and bounded search" >:: test_walk_displacement;
+         "near-edge localization within outer_radius of top border"
+         >:: test_near_edge_localization;
          "flat black frame returns None" >:: test_flat_frame_rejected;
        ]
 
