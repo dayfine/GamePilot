@@ -104,11 +104,22 @@ let off_ring _ =
     (Radar_north.north_angle_of_blobs [ { b with x = b.x -. 40. } ])
     is_none
 
+let split_n_blob _ =
+  (* Live Switch capture splits the 16x16 N glyph along its thin diagonal
+     into two side-by-side fragments (e.g. w=8 + w=9 at heading ~244 deg). *)
+  let b = blob_at 115. in
+  let left = { b with w = 8.; score = Some 60.3 } in
+  let right = { b with x = b.x +. 7.; w = 9.; score = Some 63.2 } in
+  angle_is 115. (Radar_north.north_angle_of_blobs [ left; right ])
+
 let () =
   run_test_tt_main
     ("Radar_north"
     >::: [ "every frame has an expectation" >:: every_frame_expected ]
          @ List.map frame_case expected
          @ List.map quadrant [ 0.; 45.; 135.; 225.; 315. ]
-         @ [ "a blob off the ring" >:: off_ring ]
+         @ [
+             "a blob off the ring" >:: off_ring;
+             "split N glyph fragments merge on the ring" >:: split_n_blob;
+           ]
          @ shifted_cases)
