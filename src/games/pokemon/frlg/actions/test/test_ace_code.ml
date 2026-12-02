@@ -18,6 +18,7 @@ type fake = {
   slots : string option array array;
   titles : string array;
   walls : W.wallpaper option array;
+  stars_boxes : int list;  (** 1-based box numbers whose bar reads as Stars *)
   mutable box : int;
   mutable on_title : bool;
   mutable slot : int;  (** 0-based *)
@@ -59,6 +60,7 @@ let steps f : C.game_steps =
         if f.no_screen > 0 then (
           f.no_screen <- f.no_screen - 1;
           C.No_box_screen)
+        else if List.mem (f.box + 1) f.stars_boxes then C.Stars
         else C.Shows f.walls.(f.box));
     slot_empty = (fun () -> Some (f.slots.(f.box).(f.slot) = None));
     ace_at_hand = (fun () -> f.slots.(f.box).(f.slot) = Some ace);
@@ -73,8 +75,8 @@ let steps f : C.game_steps =
 let new_game i = Some (W.default_wallpaper (i + 1))
 
 let make ?(box = 2) ?(titles = fun i -> Printf.sprintf "BOX%d" (i + 1))
-    ?(walls = new_game) ?(stray = None) ?unread ?(drop_after_rename = 0)
-    ?(no_screen = 0) () =
+    ?(walls = new_game) ?(stars_boxes = []) ?(stray = None) ?unread
+    ?(drop_after_rename = 0) ?(no_screen = 0) () =
   let slots = Array.init 14 (fun _ -> Array.make 30 None) in
   slots.(2).(0) <- Some ace;
   slots.(0).(0) <- Some "MIMIEN";
@@ -83,6 +85,7 @@ let make ?(box = 2) ?(titles = fun i -> Printf.sprintf "BOX%d" (i + 1))
     slots;
     titles = Array.init 14 titles;
     walls = Array.init 14 walls;
+    stars_boxes;
     box;
     on_title = false;
     slot = 0;
@@ -200,3 +203,69 @@ let () =
         (fun () -> enter master (make ~titles:(fun _ -> "?") ()))
         "ace_box_lost: no box title reads as Box 1; typed 0: ";
     ]
+
+type run_result = Ok | Failed of string
+
+let show_run_result = function
+  | Ok -> "Ok"
+  | Failed code -> Printf.sprintf "Failed %S" code
+
+let run_with s f =
+  match f s with
+  | () -> Ok
+  | exception Menu_input.Action_failed c -> Failed c.code
+
+let stars_cases =
+  let open OUnit2 in
+  let open Matchers in
+  [
+    ( "check_boxes accepts Stars on Box 1" >:: fun _ ->
+      let f = make ~stars_boxes:[ 1 ] () in
+      assert_that
+        (run_with (steps f) (fun s -> C.check_boxes s ~log:ignore table))
+        (equal_to ~printer:show_run_result Ok) );
+    ( "enter_code accepts Stars on Box 1" >:: fun _ ->
+      let f = make ~titles:(named master) ~stars_boxes:[ 1 ] () in
+      assert_that
+        (run_with (steps f) (fun s -> C.enter_code s ~log:ignore table luxury))
+        (equal_to ~printer:show_run_result Ok) );
+    ( "enter_code with Stars on Box 1 retypes only changed boxes" >:: fun _ ->
+      let f = make ~titles:(named master) ~stars_boxes:[ 1 ] () in
+      ignore
+        (run_with (steps f) (fun s -> C.enter_code s ~log:ignore table luxury));
+      assert_that (List.rev f.typed)
+        (elements_are [ equal_to ~printer:Fun.id "5:Q……o" ]) );
+    ( "enter_code retries a dropped RIGHT from Box 1 Stars to Box 2" >:: fun _ ->
+      let f =
+        make ~titles:(named master) ~stars_boxes:[ 1 ] ~drop_after_rename:1 ()
+      in
+      f.titles.(0) <- "BOX1";
+      let base = steps f in
+      let unread_once = ref true in
+      let s =
+        {
+          base with
+          read_title =
+            (fun cs ->
+              if f.typed <> [] && !unread_once then (
+                unread_once := false;
+                None)
+              else base.read_title cs);
+        }
+      in
+      assert_that
+        (run_with s (fun s -> C.enter_code s ~log:ignore table master))
+        (equal_to ~printer:show_run_result Ok) );
+    ( "check_boxes rejects Stars on Box 2" >:: fun _ ->
+      let f = make ~stars_boxes:[ 2 ] () in
+      assert_that
+        (run_with (steps f) (fun s -> C.check_boxes s ~log:ignore table))
+        (equal_to ~printer:show_run_result (Failed "ace_box_wallpaper")) );
+    ( "enter_code rejects Stars on Box 2" >:: fun _ ->
+      let f = make ~titles:(named master) ~stars_boxes:[ 2 ] () in
+      assert_that
+        (run_with (steps f) (fun s -> C.enter_code s ~log:ignore table luxury))
+        (equal_to ~printer:show_run_result (Failed "ace_box_wallpaper")) );
+  ]
+
+let () = OUnit2.run_test_tt_main (OUnit2.( >::: ) "ace_code stars" stars_cases)

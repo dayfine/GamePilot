@@ -16,16 +16,18 @@
 
     Each box is also told by its wallpaper, which no name changes: a new game
     gives Box [n] Forest, City, Desert, Savanna in turn
-    ({!Frlg_readers.Pc_box_screen.default_wallpaper}), so after each RIGHT the
+    ({!Frlg_readers.Pc_box_screen.default_wallpaper}), and Box 1 also accepts
+    the Stars wallpaper ({!Frlg_readers.Box_wallpaper.stars}, used by
+    [frlg.living_dex] for absolute box numbering), so after each RIGHT the
     title's bar must show the box's own, and a bar that still shows the box
     before's is a dropped RIGHT, pressed again as above: that tells Boxes 12 to
     14, all named [A], apart. A wallpaper the player changed (a box screen whose
-    bar shows none of the four, or another box's) fails as [ace_box_wallpaper],
-    naming the box and the wallpaper to set back, before anything more is
-    pressed. A read with no box screen (no frame came, or the frame is not the
-    box screen) is not a wallpaper's fault: it is read once more, and fails as
-    [ace_box_unread] if it still shows none. Box 3 is still found by 0x0351 in
-    its first slot too. *)
+    bar shows none of the four, or another box's, or Stars on any box but Box 1)
+    fails as [ace_box_wallpaper], naming the box and the wallpaper to set back,
+    before anything more is pressed. A read with no box screen (no frame came,
+    or the frame is not the box screen) is not a wallpaper's fault: it is read
+    once more, and fails as [ace_box_unread] if it still shows none. Box 3 is
+    still found by 0x0351 in its first slot too. *)
 
 (** What the title's bar shows. *)
 type wallpaper_read =
@@ -36,6 +38,10 @@ type wallpaper_read =
       (** The box screen, its bar showing this one of the new game's four
           wallpapers ({!Frlg_readers.Pc_box_screen.title_wallpaper}); [None] for
           any other. *)
+  | Stars
+      (** The box screen, its bar showing the Stars wallpaper
+          ({!Frlg_readers.Box_wallpaper.stars}), accepted on Box 1 alongside its
+          default Forest wallpaper. *)
 
 type game_steps = {
   open_move_pokemon : unit -> unit;
@@ -86,7 +92,8 @@ val enter_code :
 val screen_game_steps : log:(string -> unit) -> game_steps
 (** {!Ace_trigger.screen_game_steps}'s reads and presses, and
     {!Box_rename.screen_game_steps}'s naming; the wallpaper read from one frame
-    of {!Frlg_readers.Pc_box_screen}'s and {!Frlg_readers.Pc_screen}'s probes
+    of {!Frlg_readers.Pc_box_screen}'s, {!Frlg_readers.Pc_screen}'s and
+    {!Frlg_readers.Box_wallpaper.border_probe}'s probes
     ({!Ace_trigger.box_reading}), always with the hand on the title: a Pokémon's
     picture in PKMN DATA hides the lilac edge
     {!Frlg_readers.Pc_screen.box_screen_shown} reads. *)
