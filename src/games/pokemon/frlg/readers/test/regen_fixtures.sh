@@ -82,7 +82,7 @@ shifted_frames() {
   card) grep -v '/pret-trainer-card/' "$2" | cut -d'|' -f2 ;;
   menus) grep '/seagallop-one-island/\|/rng-route10-' "$2" | cut -d'|' -f2 ;;
   battle) grep '/dex-route10/' "$2" | cut -d'|' -f2 ;;
-  ace | dex | naming | trigger | status | surf) cut -d'|' -f2 "$2" ;;
+  ace | dex | naming | trigger | status | surf | wallpaper) cut -d'|' -f2 "$2" ;;
   esac
 }
 
@@ -116,7 +116,7 @@ regen() {
   probe "$set_name" switch "$spec" "${prefix}switch.probes.jsonl" --viewport "$SWITCH_VIEWPORT"
   probe "$set_name" mgba "$spec" "${prefix}mgba.probes.jsonl"
   case $set_name in
-  card | menus | battle | ace | dex | naming | trigger | status | surf)
+  card | menus | battle | ace | dex | naming | trigger | status | surf | wallpaper)
     probe_shifted "$set_name" switch "$spec" "${prefix}switch.shifted.probes.jsonl" --viewport "$SWITCH_VIEWPORT"
     probe_shifted "$set_name" mgba "$spec" "${prefix}mgba.shifted.probes.jsonl"
     ;;

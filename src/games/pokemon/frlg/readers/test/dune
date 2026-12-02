@@ -176,3 +176,16 @@
   gamepilot.effects
   gamepilot.frlg_readers
   image_probe_fixtures))
+
+(test
+ (name test_box_wallpaper)
+ (modules test_box_wallpaper)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.frlg_readers
+  image_probe_fixtures))

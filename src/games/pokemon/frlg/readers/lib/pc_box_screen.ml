@@ -83,6 +83,8 @@ let title_sky_id = "pc_box.title_sky"
 let title_ground_id = "pc_box.title_ground"
 let title_sky_box = box { x = 162; y = 20; w = 32; h = 3 }
 let title_ground_box = box { x = 162; y = 34; w = 32; h = 2 }
+let title_sky_probe = Solid_color.probe ~id:title_sky_id title_sky_box
+let title_ground_probe = Solid_color.probe ~id:title_ground_id title_ground_box
 
 let probes =
   Cursor_column.probes title_menu
@@ -93,8 +95,8 @@ let probes =
       Color_count.probe ~id:wallpaper_id wallpaper_box anything;
       Color_count.probe ~id:male_id male_box male_blue;
       Color_count.probe ~id:hand_id hand_box quick_yellow;
-      Solid_color.probe ~id:title_sky_id title_sky_box;
-      Solid_color.probe ~id:title_ground_id title_ground_box;
+      title_sky_probe;
+      title_ground_probe;
     ]
 
 let panel_occupied m =
