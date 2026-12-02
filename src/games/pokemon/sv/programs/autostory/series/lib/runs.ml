@@ -82,6 +82,8 @@ let run_checkpoint inputs ~save_end checkpoint ~log ~backend report =
       ~pick_starter:(fun () ->
         Live_pick_starter.run ~picture:backend.viewport ~log inputs.overworld
           inputs.starter)
+      ~rescue_legendary:
+        (Sv_autostory.Live_rescue_legendary.run ~picture:backend.viewport ~log)
       ~walk_and_talk:
         (Live_walk_and_talk.run ~picture:backend.viewport ~log inputs.overworld)
       ~save:(Sv_autostory.Live_tutorial_save.run ~picture:backend.viewport ~log)

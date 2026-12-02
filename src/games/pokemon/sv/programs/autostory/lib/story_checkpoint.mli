@@ -36,6 +36,7 @@ val run :
   change_settings:(unit -> (unit, Engine_run.Failure.cause) result) ->
   map_tutorial:(unit -> (unit, Engine_run.Failure.cause) result) ->
   pick_starter:(unit -> (unit, Engine_run.Failure.cause) result) ->
+  ?rescue_legendary:(unit -> (unit, Engine_run.Failure.cause) result) ->
   walk_and_talk:
     ((Walk_and_talk.game_steps -> (unit, Engine_run.Failure.cause) result) ->
     (unit, Engine_run.Failure.cause) result) ->

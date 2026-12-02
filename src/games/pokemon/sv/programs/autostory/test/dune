@@ -24,3 +24,14 @@
   gamepilot.stick_walk
   gamepilot.sv_autostory
   gamepilot.engine_run))
+
+(test
+ (name test_rescue_legendary)
+ (modules test_rescue_legendary)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_readers
+  gamepilot.sv_autostory
+  gamepilot.engine_run))
