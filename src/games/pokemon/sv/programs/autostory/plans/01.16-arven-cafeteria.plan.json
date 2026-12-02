@@ -1,0 +1,69 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "PA 016, PokemonSV_AutoStory_Segment_09.cpp (checkpoint_16)",
+    "notes": "Starts standing in the classroom where 01.15-jacq-classroom ends. Walks left and down to the classroom door, mashes A through the exit prompt and school navigation menu (Row 0 Cafeteria), walks forward and turns left to Arven, mashes A through Arven's dialog (receiving Path of Legends) until standing in the main hall overworld, and ends with the main menu open."
+  },
+  "checkpoint": {
+    "id": "01.16-arven-cafeteria",
+    "title": "Leave classroom, visit Cafeteria, and talk to Arven",
+    "events": [
+      {
+        "id": "exit_classroom",
+        "kind": "walk",
+        "why": "walk left and down to the classroom exit",
+        "args": {
+          "sticks": [
+            [-1, 0, 3200],
+            [0, -1, 2400]
+          ]
+        }
+      },
+      {
+        "id": "enter_cafeteria",
+        "kind": "mash_button",
+        "why": "confirm leaving the classroom and select Cafeteria (Row 0) on the school navigation menu",
+        "args": {
+          "button": "A",
+          "duration_ms": 5000,
+          "wait_ms": 3000
+        }
+      },
+      {
+        "id": "walk_to_arven",
+        "kind": "walk",
+        "why": "walk forward in the Cafeteria and turn left toward Arven",
+        "args": {
+          "sticks": [
+            [0, 1, 4800],
+            [-1, 0, 160]
+          ]
+        }
+      },
+      {
+        "id": "start_arven_talk",
+        "kind": "press_button",
+        "why": "press A to start talking to Arven",
+        "args": {
+          "button": "A",
+          "count": 1,
+          "wait_ms": 1500
+        }
+      },
+      {
+        "id": "arven_talk",
+        "kind": "mash_until_overworld",
+        "why": "A mashed through Arven's talk (Path of Legends) until standing in the main hall",
+        "args": {}
+      },
+      {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "X until the main menu, where the fork ends each checkpoint"
+      }
+    ]
+  }
+}
