@@ -942,6 +942,28 @@ test('Manual control refuses a post without the control header',
   }
 });
 
+test('Manual control allows same-host watch-page CORS preflight and rejects other sites',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub(['--manual-control', 'local']);
+  try {
+    const ok = await fetch(hub.base + '/api/consoles/b/manual/press', {
+      method: 'OPTIONS',
+      headers: { Origin: 'http://127.0.0.1:47901' },
+    });
+    assert.equal(ok.status, 204);
+    assert.equal(ok.headers.get('access-control-allow-origin'), 'http://127.0.0.1:47901');
+    assert.match(ok.headers.get('access-control-allow-headers') || '', /X-GamePilot-Control/);
+
+    const foreign = await fetch(hub.base + '/api/consoles/b/manual/press', {
+      method: 'OPTIONS',
+      headers: { Origin: 'https://evil.example' },
+    });
+    assert.equal(foreign.headers.get('access-control-allow-origin'), null);
+  } finally {
+    await hub.stop();
+  }
+});
+
 test('Manual control: with the hub gone, a tap is logged as unreachable and the next one still goes',
   { skip: skipE2E }, async () => {
   const hub = await startManualHub(['--manual-control', 'local']);

@@ -55,6 +55,7 @@
   <span id="attempt-badge" hidden></span>
   <span id="keepawake-state" hidden></span>
   <button id="keepawake" type="button" hidden title="Turn the console's keep-awake on or off until the next run (through the hub, gamepilot ui)">Keep Awake Off</button>
+  <button id="manual-drive" type="button" hidden title="Drive this console by hand from the keyboard or pad (through the hub, gamepilot ui)">Drive by Hand</button>
   <button id="stop" type="button" title="Release all buttons and end the program">Stop</button>
   <span id="readonly" hidden title="Open the URL with ?token=… (the runner prints it) to get Stop">read-only</span>
 </header>
@@ -100,6 +101,7 @@
         </div>
       </div>
     </div>
+    <div id="manual-pad" hidden></div>
   </section>
   <section id="run-panel">
     <h2>Run</h2>
@@ -157,6 +159,7 @@
 <script src="watch_events.js"></script>
 <script src="watch_sidebar.js"></script>
 <script src="watch_keepawake.js"></script>
+<script src="watch_manual.js"></script>
 <script src="watch.js"></script>
 </body>
 </html>

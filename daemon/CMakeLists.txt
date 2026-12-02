@@ -85,7 +85,7 @@ set(WATCH_ASSETS
   run.js
   watch.css watch_state.js watch_frame.js watch_plan.js watch_run.js
   watch_log.js watch_health.js watch_events.js watch_sidebar.js
-  watch_keepawake.js watch.js)
+  watch_keepawake.js watch_manual.js watch.js)
 list(TRANSFORM WATCH_ASSETS PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/watch/page/"
      OUTPUT_VARIABLE WATCH_ASSET_FILES)
 string(REPLACE ";" "," WATCH_ASSET_NAMES "${WATCH_ASSETS}")
