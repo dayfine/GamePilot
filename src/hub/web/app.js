@@ -201,6 +201,7 @@ function updateSelectedLabel() {
   document.getElementById('selectedConsoleLabel').textContent = c
     ? 'Target: ' + c.name + ' (' + c.id + ')'
     : 'Select a console above';
+  if (typeof renderManualState === 'function') renderManualState();
 }
 
 async function loadPrograms() {
