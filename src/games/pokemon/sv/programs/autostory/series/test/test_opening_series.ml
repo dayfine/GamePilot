@@ -49,7 +49,11 @@
    Director's Office Row 0, Clavell and Professor Area Zero talk, main menu
    opened and saved); dorm: 01.19-dorm's Violet pass (2026-12-02: leave
    Director's Office, Nemona talk to dorm, walk to bed, sleep time-skip until
-   Treasure Hunt day, main menu opened and saved).
+   Treasure Hunt day, main menu opened and saved); treasure_hunt:
+   01.20-treasure-hunt's Scarlet pass (2026-12-02: exit dorm to schoolyard,
+   dialog_race to Nemona/Arven/Cassiopeia, Treasure Hunt launch and ride
+   tutorial, + to mount Koraidon for the first time, main menu opened and
+   saved).
 
    The others: the actual wire logs of gamepilot run sv.autostory using
    --replay video and the fake board. Both videos show the Packages glyph on a synthetic 720p
@@ -97,6 +101,9 @@ let directors_office_plan =
   Filename.concat plan_dir "01.18-directors-office.plan.json"
 
 let dorm_plan = Filename.concat plan_dir "01.19-dorm.plan.json"
+
+let treasure_hunt_plan =
+  Filename.concat plan_dir "01.20-treasure-hunt.plan.json"
 
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
@@ -203,6 +210,9 @@ let () =
                  "directors_office.wire.jsonl" 0;
            "recorded Dorm"
            >:: replay ~save_end:true ~plan:dorm_plan "dorm.wire.jsonl" 0;
+           "recorded Treasure Hunt"
+           >:: replay ~save_end:true ~plan:treasure_hunt_plan
+                 "treasure_hunt.wire.jsonl" 0;
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;
