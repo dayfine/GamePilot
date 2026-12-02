@@ -101,3 +101,14 @@
   gamepilot.wire
   gamepilot.switch
   gamepilot.sv_readers))
+
+(test
+ (name test_bag_menu)
+ (modules test_bag_menu)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers))
