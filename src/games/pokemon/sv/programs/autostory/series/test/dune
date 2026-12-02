@@ -25,6 +25,7 @@
   treasure_hunt.wire.jsonl
   mesagoza_west_gate.wire.jsonl
   south_province_area_two.wire.jsonl
+  cortondo_east.wire.jsonl
   ../../plans/00.01-opening-movie.plan.json
   ../../plans/00.00-new-game.plan.json
   ../../plans/01.01-options.plan.json
@@ -48,6 +49,7 @@
   ../../plans/01.20-treasure-hunt.plan.json
   ../../plans/02.01-mesagoza-west-gate.plan.json
   ../../plans/02.02-south-province-area-two.plan.json
+  ../../plans/02.03-cortondo-east.plan.json
   ../../../../assets/maps/poco_path.pgm
   ../../../../assets/maps/los_platos_mesagoza.pgm
   ../../../../assets/maps/mesagoza_cortondo.pgm)
@@ -244,3 +246,11 @@
   (with-stdout-to
    south_province_area_two.wire.jsonl
    (run gzip -dc south_province_area_two.wire.jsonl.gz))))
+
+(rule
+ (targets cortondo_east.wire.jsonl)
+ (deps cortondo_east.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   cortondo_east.wire.jsonl
+   (run gzip -dc cortondo_east.wire.jsonl.gz))))

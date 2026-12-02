@@ -1,0 +1,168 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "PA 023, PokemonSV_AutoStory_Segment_10.cpp (checkpoint_23)",
+    "notes": "Starts on foot at the South Province (Area Two) Pokecenter plaza where 02.02-south-province-area-two ends. Mounts Koraidon or Miraidon (+), follows unpacked closed-loop ride legs over mesagoza_cortondo.pgm north and west along the olive-field dirt road to the Cortondo (East) Pokecenter (fleeing any wild battles along the way), dismounts (+), and ends with the main menu open."
+  },
+  "checkpoint": {
+    "id": "02.03-cortondo-east",
+    "title": "Ride to Cortondo (East) Pokecenter",
+    "events": [
+      {
+        "id": "mount_ride",
+        "kind": "press_button",
+        "why": "mount Koraidon or Miraidon before riding to Cortondo",
+        "args": {
+          "button": "Plus",
+          "wait_ms": 1500
+        }
+      },
+      {
+        "id": "road_north",
+        "kind": "walk",
+        "why": "ride north from the South Province (Area Two) Pokecenter plaza along the dirt road past the watchtower hill",
+        "args": {
+          "map": "mesagoza_cortondo",
+          "by": "ride",
+          "route": [
+            {
+              "name": "road_north",
+              "to": [924, 160],
+              "radius": 14
+            }
+          ]
+        }
+      },
+      {
+        "id": "olive_bend_east",
+        "kind": "walk",
+        "why": "curve northwest along the road at the eastern olive fields",
+        "args": {
+          "map": "mesagoza_cortondo",
+          "by": "ride",
+          "route": [
+            {
+              "name": "olive_bend_east",
+              "to": [895, 112],
+              "radius": 14
+            }
+          ]
+        }
+      },
+      {
+        "id": "olive_top_east",
+        "kind": "walk",
+        "why": "follow the road northwest around the eastern olive-field corner",
+        "args": {
+          "map": "mesagoza_cortondo",
+          "by": "ride",
+          "route": [
+            {
+              "name": "olive_top_east",
+              "to": [860, 96],
+              "radius": 12
+            }
+          ]
+        }
+      },
+      {
+        "id": "olive_top_mid",
+        "kind": "walk",
+        "why": "ride west across the top of the olive-field arc",
+        "args": {
+          "map": "mesagoza_cortondo",
+          "by": "ride",
+          "route": [
+            {
+              "name": "olive_top_mid",
+              "to": [815, 93],
+              "radius": 12
+            }
+          ]
+        }
+      },
+      {
+        "id": "olive_top_west",
+        "kind": "walk",
+        "why": "continue west along the northern olive-field road",
+        "args": {
+          "map": "mesagoza_cortondo",
+          "by": "ride",
+          "route": [
+            {
+              "name": "olive_top_west",
+              "to": [752, 108],
+              "radius": 14
+            }
+          ]
+        }
+      },
+      {
+        "id": "olive_descent_1",
+        "kind": "walk",
+        "why": "ride southwest down the road between the olive fields",
+        "args": {
+          "map": "mesagoza_cortondo",
+          "by": "ride",
+          "route": [
+            {
+              "name": "olive_descent_1",
+              "to": [695, 152],
+              "radius": 14
+            }
+          ]
+        }
+      },
+      {
+        "id": "olive_descent_2",
+        "kind": "walk",
+        "why": "follow the road southwest to the Cortondo East crossroads",
+        "args": {
+          "map": "mesagoza_cortondo",
+          "by": "ride",
+          "route": [
+            {
+              "name": "olive_descent_2",
+              "to": [625, 200],
+              "radius": 14
+            }
+          ]
+        }
+      },
+      {
+        "id": "cortondo_east_pokecenter",
+        "kind": "walk",
+        "why": "ride west from the crossroads to the Cortondo (East) Pokecenter",
+        "args": {
+          "map": "mesagoza_cortondo",
+          "by": "ride",
+          "route": [
+            {
+              "name": "cortondo_east_pokecenter",
+              "to": [582, 196],
+              "radius": 12
+            }
+          ]
+        }
+      },
+      {
+        "id": "dismount_ride",
+        "kind": "press_button",
+        "why": "dismount so the checkpoint ends on foot like a reload",
+        "args": {
+          "button": "Plus",
+          "wait_ms": 1200
+        }
+      },
+      {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "X until the main menu, where the fork ends each checkpoint",
+        "args": {}
+      }
+    ]
+  }
+}
