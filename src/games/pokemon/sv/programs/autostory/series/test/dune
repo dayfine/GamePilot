@@ -12,6 +12,7 @@
   mystery_cry.wire.jsonl
   rescue_legendary.wire.jsonl
   arven_battle.wire.jsonl
+  lighthouse_nemona.wire.jsonl
   ../../plans/00.01-opening-movie.plan.json
   ../../plans/00.00-new-game.plan.json
   ../../plans/01.01-options.plan.json
@@ -22,6 +23,7 @@
   ../../plans/01.07-mystery-cry.plan.json
   ../../plans/01.08-rescue-legendary.plan.json
   ../../plans/01.09-arven-battle.plan.json
+  ../../plans/01.10-lighthouse-nemona.plan.json
   ../../../../assets/maps/poco_path.pgm)
  (libraries
   ounit2
@@ -112,3 +114,11 @@
   (with-stdout-to
    arven_battle.wire.jsonl
    (run gzip -dc arven_battle.wire.jsonl.gz))))
+
+(rule
+ (targets lighthouse_nemona.wire.jsonl)
+ (deps lighthouse_nemona.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   lighthouse_nemona.wire.jsonl
+   (run gzip -dc lighthouse_nemona.wire.jsonl.gz))))
