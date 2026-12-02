@@ -69,25 +69,26 @@ let plan_with ~shiny_check_all ~at_pc lines catch_species =
 let plan lines catch_species =
   plan_with ~shiny_check_all:false ~at_pc:false lines catch_species
 
-(* A plan folder of the census's own: two consoles' census runs at once cannot
-   cross. *)
-let write_plan ~shiny_check_all ~at_pc lines catch_species =
-  let* dir =
-    Repo_io.File_io.result (fun () -> Filename.temp_dir "gamepilot-census-" "")
-  in
+let write_temp_plan ~prefix ~id json =
+  let* dir = Repo_io.File_io.result (fun () -> Filename.temp_dir prefix "") in
   let file = Filename.concat dir (id ^ Plan_dir.plan_suffix) in
-  let* () =
-    Repo_io.Json_file.write file
-      (plan_with ~shiny_check_all ~at_pc lines catch_species)
-  in
+  let* () = Repo_io.Json_file.write file json in
   Ok (dir, file)
 
-let remove_plan (dir, file) =
+let remove_temp_plan ~say (dir, file) =
   Result.iter_error
     (fun e -> say ("plan folder not removed: " ^ e))
     (Repo_io.File_io.result (fun () ->
          Sys.remove file;
          Sys.rmdir dir))
+
+(* A plan folder of the census's own: two consoles' census runs at once cannot
+   cross. *)
+let write_plan ~shiny_check_all ~at_pc lines catch_species =
+  write_temp_plan ~prefix:"gamepilot-census-" ~id
+    (plan_with ~shiny_check_all ~at_pc lines catch_species)
+
+let remove_plan = remove_temp_plan ~say
 
 let save ~states ~console_id ~from_id (backend : Daemon_process.backend) :
     (Census_cache.save, string) result =

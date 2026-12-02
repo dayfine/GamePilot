@@ -14,6 +14,18 @@
 val id : string
 (** ["00-box-census"]. *)
 
+val write_temp_plan :
+  prefix:string ->
+  id:string ->
+  Yojson.Safe.t ->
+  (string * string, string) result
+(** Writes a generated single-checkpoint plan into a temporary directory,
+    returning [(dir, file)]. *)
+
+val remove_temp_plan : say:(string -> unit) -> string * string -> unit
+(** Removes a temporary plan file and directory created by {!write_temp_plan}.
+*)
+
 val save :
   states:string ->
   console_id:string option ->

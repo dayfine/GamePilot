@@ -35,6 +35,8 @@ let mon ?(shiny = Some true) box pos species : E.entry =
 let initial_entries =
   [ mon 14 0 "bulbasaur"; mon 14 1 "ivysaur"; mon 14 2 "venusaur" ]
 
+(* Fake for the live 00-box-census series run: writes a synthetic story.log
+   with [initial_entries] into a fresh run folder and increments [ran]. *)
 let fake_census runs_dir ran ~plan_dir:_ _ =
   incr ran;
   let name = Printf.sprintf "2026-12-01-00-box-census-testing-%d" !ran in
@@ -45,6 +47,12 @@ let fake_census runs_dir ran ~plan_dir:_ _ =
         (fun e -> output_string oc (L.entry_line e ^ "\n"))
         initial_entries);
   Some record
+
+(* Fake for the live 01-organize batch series run: increments [batches] and
+   returns [exit_code] without driving a daemon or saving in-game. *)
+let fake_batch ~exit_code batches ~plan_dir:_ _ =
+  incr batches;
+  exit_code
 
 let show_res = function
   | Ok n -> Printf.sprintf "Ok %d" n
@@ -68,15 +76,12 @@ let cases =
       let save = Census_cache.Console "console-b" in
       let census_ran = ref 0 in
       let batches = ref 0 in
-      let run_batch ~plan_dir:_ _ =
-        incr batches;
-        0
-      in
       let res =
         Living_dex_command.run ~cache_dir:dir
           ~options:(options [ ("batch", "2") ])
           ~run_census:(fake_census dir census_ran)
-          ~run_batch (Ok save)
+          ~run_batch:(fake_batch ~exit_code:0 batches)
+          (Ok save)
       in
       assert_that
         (res, !census_ran, !batches)
@@ -105,7 +110,7 @@ let cases =
         Living_dex_command.run ~cache_dir:dir
           ~options:(options [ ("census", "reuse") ])
           ~run_census:(fake_census dir census_ran)
-          ~run_batch:(fun ~plan_dir:_ _ -> 0)
+          ~run_batch:(fake_batch ~exit_code:0 (ref 0))
           (Ok save)
       in
       assert_that (res, !census_ran) (equal_to ~printer:show_pair (Ok 0, 1)) );
@@ -116,7 +121,7 @@ let cases =
       let res =
         Living_dex_command.run ~cache_dir:dir ~options:(options [])
           ~run_census:(fake_census dir census_ran)
-          ~run_batch:(fun ~plan_dir:_ _ -> 1)
+          ~run_batch:(fake_batch ~exit_code:1 (ref 0))
           (Ok save)
       in
       assert_that res (equal_to ~printer:show_res (Ok 1));

@@ -2,10 +2,10 @@
     section 4): obtains a full box census (reusing a fresh kept v2 census when
     [census=reuse]), plans empty-target moves via
     {!Frlg_actions.Living_dex_plan}, and runs them in batches of [batch]
-    (default 10) at Celadon's PC, saving in-game after each batch and updating
-    the kept census. Writes [pending.json] beside the census before each batch
-    and deletes it once the census is updated; a stale [pending.json] from an
-    interrupted run triggers a fresh census. *)
+    (default 10) facing any Pokémon Center PC, saving in-game after each batch
+    and updating the kept census. Writes [pending.json] beside the census before
+    each batch and deletes it once the census is updated; a stale [pending.json]
+    from an interrupted run triggers a fresh census. *)
 
 val is_living_dex : Run_options.t -> bool
 (** [true] when [options] declares [batch] ([frlg.living_dex]). *)

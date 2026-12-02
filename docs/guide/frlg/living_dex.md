@@ -22,7 +22,7 @@ Give each as `--options KEY=VALUE`:
 | Key | Values | When not given | What it chooses |
 |---|---|---|---|
 | `batch` | 1 to 30 | default `10` | moves per PC session before saving in-game (1-30) |
-| `census` | run \| reuse | default `run` | run: walk every box at Celadon's PC before the chain to count what the save holds (target=everything and missing-on-dex); reuse: the save's last census, if nothing passed since |
+| `census` | run \| reuse | default `run` | run: full box census at the PC first; reuse: keep the save's fresh census while nothing changed since |
 <!-- /generated -->
 
 <!-- generated:commands -->

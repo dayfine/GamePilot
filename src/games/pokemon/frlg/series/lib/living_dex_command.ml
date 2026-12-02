@@ -6,25 +6,23 @@ let id = "01-organize"
 let batch_option = "batch"
 let default_batch = 10
 let say line = print_endline ("[LivingDex] " ^ line)
-let skip_field s = [ ("skip_if", `List [ `String s ]) ]
-let after_field p = [ ("declared_after", `Assoc [ ("place", `String p) ]) ]
-
-let event ?skip_if ?declared_after id kind action args why =
-  let opt f = Option.fold ~none:[] ~some:f in
-  `Assoc
-    ([ ("id", `String id); ("kind", `String kind); ("action", `String action) ]
-    @ [ ("args", `Assoc args) ]
-    @ opt skip_field skip_if
-    @ opt after_field declared_after
-    @ [ ("why", `String why) ])
 
 let move_event ~intake_box moves =
   let intake =
     Option.fold ~none:[] ~some:(fun b -> [ ("intake_box", `Int b) ]) intake_box
   in
-  event "move_pokemon" "game_action" "move_pokemon"
-    (("moves", `List (List.map P.move_to_json moves)) :: intake)
-    "Move batch of Pokemon into living-dex Boxes 8-12 and holding Boxes 1-2."
+  let args = ("moves", `List (List.map P.move_to_json moves)) :: intake in
+  `Assoc
+    [
+      ("id", `String "move_pokemon");
+      ("kind", `String "game_action");
+      ("action", `String "move_pokemon");
+      ("args", `Assoc args);
+      ( "why",
+        `String
+          "Move batch of Pokemon into living-dex Boxes 8-12 and holding Boxes \
+           1-2." );
+    ]
 
 let plan ~intake_box moves =
   let checkpoint =
@@ -59,20 +57,10 @@ let take n xs =
   go [] n xs
 
 let write_batch_plan ~intake_box moves =
-  let* dir =
-    Repo_io.File_io.result (fun () ->
-        Filename.temp_dir "gamepilot-living-dex-" "")
-  in
-  let file = Filename.concat dir (id ^ Plan_dir.plan_suffix) in
-  let* () = Repo_io.Json_file.write file (plan ~intake_box moves) in
-  Ok (dir, file)
+  Census_command.write_temp_plan ~prefix:"gamepilot-living-dex-" ~id
+    (plan ~intake_box moves)
 
-let remove_batch_plan (dir, file) =
-  Result.iter_error
-    (fun e -> say ("plan folder not removed: " ^ e))
-    (Repo_io.File_io.result (fun () ->
-         Sys.remove file;
-         Sys.rmdir dir))
+let remove_batch_plan = Census_command.remove_temp_plan ~say
 
 let remove_pending path =
   if Sys.file_exists path then
