@@ -22,8 +22,8 @@ val id : string
 (** Probe id (["sv.minimap_pixels"]). *)
 
 val box : Switch.Native_box.t
-(** The 230x230 minimap square in 1920x1080 native pixels, centred on
-    {!Radar_north.centre}. *)
+(** The 230x230 minimap square in 1920x1080 native pixels, centred on the
+    radar's centre (1740, 899). *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** Subscribe [core.gray_pixels@1] over {!box}. *)

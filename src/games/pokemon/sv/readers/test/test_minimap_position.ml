@@ -1,3 +1,18 @@
+(* Sv_readers.Minimap_position: binary PGM (P5) parsing, de-rotated minimap
+   localization against assets/maps/poco_path.pgm, bounded local search, and
+   flat-frame rejection.
+
+   Fixtures (fixtures/minimap/*.pgm): 230x230 8-bit grayscale crops centred on
+   (1740, 899) from live 1080p Scarlet captures on console A (2026-12-01, Poco
+   Path): poco_start (at 01.07 start, N=21.2 deg), poco_south (after walking
+   south along the path), poco_rot_a (N=21.2 deg) and poco_rot_b (same standing
+   spot after a 53 deg camera turn, N=327.8 deg). [measurements_of_patch] wraps
+   those raw pixel bytes in a [Wire.Gray_pixels] probe result, standing in for
+   the daemon's [core.gray_pixels@1] frame payload over [Minimap_position.box].
+   The north angle is supplied directly rather than through a live
+   [Radar_north] probe, so the test isolates [Minimap_position]'s de-rotation
+   and NCC matching. *)
+
 open OUnit2
 open Matchers
 open Sv_readers
