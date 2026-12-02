@@ -25,3 +25,7 @@ val fresh : ?dir:string -> save -> string option
 
 val load : string -> (Frlg_actions.Box_census_steps.entry list, string) result
 (** A census file's entries. *)
+
+val pending_path : ?dir:string -> save -> string
+(** Path for a living-dex batch's in-flight [pending.json] beside the save's
+    kept census. *)

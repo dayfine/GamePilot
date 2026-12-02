@@ -257,22 +257,22 @@ let wild_rng =
     ~options:(trainer_id_options @ [ fly_slot_option ])
     ()
 
-let static_rng_options : Run_options.declared list =
-  [
-    Frlg_actions.Static_targets.target_declared;
-    opt ~presence:(Default "luxury-ball") "ball" (One_of catch_balls)
-      "the ball to throw when catching the shiny static encounter";
-    opt ~presence:(Default "99") "balls"
-      (Int_range (1, bag_most))
-      "max balls to throw per catch attempt";
-  ]
-  @ trainer_id_options
-
 let static_rng =
   program ~id:"frlg.static_rng" ~name:"Static RNG" ~category:Shiny_hunting
     ~description:
       "Catches a shiny static Pokemon by timing the game's random numbers."
-    ~dir:"static_rng" ~backends:[ Mgba; Switch ] ~options:static_rng_options ()
+    ~dir:"static_rng" ~backends:[ Mgba; Switch ]
+    ~options:
+      ([
+         Frlg_actions.Static_targets.target_declared;
+         opt ~presence:(Default "luxury-ball") "ball" (One_of catch_balls)
+           "the ball to throw when catching the shiny static encounter";
+         opt ~presence:(Default "99") "balls"
+           (Int_range (1, bag_most))
+           "max balls to throw per catch attempt";
+       ]
+      @ trainer_id_options)
+    ()
 
 let gift_rng =
   program ~id:"frlg.gift_rng" ~name:"Gift RNG" ~category:Shiny_hunting
@@ -282,7 +282,6 @@ let gift_rng =
     ~options:(Frlg_actions.Gift_targets.target_declared :: trainer_id_options)
     ()
 
-(* Grouped by category so [gamepilot programs] prints each heading once. *)
 let all =
   [
     sevii_story;
@@ -294,6 +293,7 @@ let all =
     catcher_prep;
     dex_collection;
     dex_evolutions;
+    Frlg_living_dex_options.program program;
     wild_rng;
     static_rng;
     gift_rng;

@@ -33,44 +33,53 @@ let to_pc =
   let target = `Assoc [ ("place", `String "celadon_center_pc") ] in
   event "to_pc" "route" "run" [ ("target", target) ] "To Celadon's PC."
 
-let census_event lines catch_species =
+let census_event ~shiny_check_all lines catch_species =
+  let check =
+    if shiny_check_all then `String "all" else strings catch_species
+  in
   event "census" "game_action" "box_census"
-    [
-      ("shiny_check", strings catch_species);
-      ("ledger", `List (List.map L.line_json lines));
-    ]
+    [ ("shiny_check", check); ("ledger", `List (List.map L.line_json lines)) ]
     "Every box and party member, the ledger's species by their summary's star."
 
 let title =
   "From anywhere outdoors: every box and the party read at Celadon's PC, the \
    save unchanged"
 
-let checkpoint lines catch_species =
+let checkpoint ~shiny_check_all ~at_pc lines catch_species =
+  let c = census_event ~shiny_check_all lines catch_species in
+  let start =
+    if at_pc then []
+    else [ ("start", `Assoc [ ("anywhere", `String "outdoors") ]) ]
+  in
+  let events = if at_pc then [ c ] else [ fly; to_pc; c ] in
   `Assoc
-    [
-      ("id", `String id);
-      ("title", `String title);
-      ("start", `Assoc [ ("anywhere", `String "outdoors") ]);
-      ("events", `List [ fly; to_pc; census_event lines catch_species ]);
-    ]
+    ([ ("id", `String id); ("title", `String title) ]
+    @ start
+    @ [ ("events", `List events) ])
 
-let plan lines catch_species =
+let plan_with ~shiny_check_all ~at_pc lines catch_species =
   `Assoc
     [
       ("format", `String "gamepilot-checkpoint/1");
       ("game", `String "frlg");
-      ("checkpoint", checkpoint lines catch_species);
+      ("checkpoint", checkpoint ~shiny_check_all ~at_pc lines catch_species);
       ("execution", `Assoc [ ("menu", `String "full") ]);
     ]
 
+let plan lines catch_species =
+  plan_with ~shiny_check_all:false ~at_pc:false lines catch_species
+
 (* A plan folder of the census's own: two consoles' census runs at once cannot
    cross. *)
-let write_plan lines catch_species =
+let write_plan ~shiny_check_all ~at_pc lines catch_species =
   let* dir =
     Repo_io.File_io.result (fun () -> Filename.temp_dir "gamepilot-census-" "")
   in
   let file = Filename.concat dir (id ^ Plan_dir.plan_suffix) in
-  let* () = Repo_io.Json_file.write file (plan lines catch_species) in
+  let* () =
+    Repo_io.Json_file.write file
+      (plan_with ~shiny_check_all ~at_pc lines catch_species)
+  in
   Ok (dir, file)
 
 let remove_plan (dir, file) =
@@ -112,8 +121,9 @@ let census_of_run record =
   | [] -> Error "the box census logged no Pokémon"
   | entries -> Ok entries
 
-let run_census ?cache_dir ~run_series save lines catch_species =
-  let* plan = write_plan lines catch_species in
+let run_census ?cache_dir ~shiny_check_all ~at_pc ~run_series save lines
+    catch_species =
+  let* plan = write_plan ~shiny_check_all ~at_pc lines catch_species in
   let record =
     let* () = start_state save in
     Option.to_result ~none:"the box census did not pass"
@@ -127,8 +137,12 @@ let run_census ?cache_dir ~run_series save lines catch_species =
   let* () = Census_cache.store ?dir:cache_dir save json in
   Ok entries
 
-let census ?cache_dir ~options ~run_series save lines catch_species =
-  let run () = run_census ?cache_dir ~run_series save lines catch_species in
+let census ?cache_dir ?(shiny_check_all = false) ?(at_pc = false) ~options
+    ~run_series save lines catch_species =
+  let run () =
+    run_census ?cache_dir ~shiny_check_all ~at_pc ~run_series save lines
+      catch_species
+  in
   match
     ( Run_options.find options census_option,
       Census_cache.fresh ?dir:cache_dir save )

@@ -44,3 +44,14 @@
   gamepilot.frlg_actions
   gamepilot.run_options
   gamepilot.repo_io))
+
+(test
+ (name test_living_dex_command)
+ (modules test_living_dex_command)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.run_options
+  gamepilot.run_record
+  gamepilot.frlg_actions
+  gamepilot.frlg_series))

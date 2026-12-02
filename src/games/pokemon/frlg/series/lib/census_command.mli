@@ -31,6 +31,21 @@ val plan : Frlg_actions.Census_ledger.line list -> string list -> Yojson.Safe.t
 (** 00-box-census's plan for this ledger, the summary read for these catch
     species too. *)
 
+val census :
+  ?cache_dir:string ->
+  ?shiny_check_all:bool ->
+  ?at_pc:bool ->
+  options:Run_options.t ->
+  run_series:(plan_dir:string -> string list -> Run_record.t option) ->
+  Census_cache.save ->
+  Frlg_actions.Census_ledger.line list ->
+  string list ->
+  (Frlg_actions.Box_census_steps.entry list, string) result
+(** Runs a box census (or reuses a fresh kept census when [census=reuse]). With
+    [shiny_check_all:true], checks every Pokémon's summary star. With
+    [at_pc:true], runs [box_census] directly facing the current PC instead of
+    flying to Celadon first. *)
+
 val counts :
   ?cache_dir:string ->
   options:Run_options.t ->
