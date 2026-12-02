@@ -1,0 +1,15 @@
+(library
+ (name swsh_autostory_series)
+ (public_name gamepilot.swsh_autostory_series)
+ (libraries
+  gamepilot.engine_run
+  gamepilot.engine_series
+  gamepilot.live_run
+  gamepilot.replay
+  gamepilot.run_flags
+  gamepilot.run_options
+  gamepilot.run_record
+  gamepilot.swsh_autostory
+  gamepilot.swsh_engine
+  gamepilot.switch
+  gamepilot.wire))
