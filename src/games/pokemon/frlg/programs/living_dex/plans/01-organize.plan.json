@@ -1,0 +1,22 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "01-organize",
+    "title": "Organize shiny living dex boxes (8-12) and holding boxes (1-2) facing a PC",
+    "events": [
+      {
+        "id": "move_pokemon",
+        "kind": "game_action",
+        "action": "move_pokemon",
+        "args": {
+          "moves": []
+        },
+        "why": "Run each planned batch of empty-slot PC moves and leave the PC on an intake box (Boxes 4-7)."
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}

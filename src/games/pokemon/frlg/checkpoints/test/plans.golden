@@ -581,6 +581,13 @@ retries 0
 postconditions:
 none
 no repeat
+== living_dex/plans/01-organize.plan.json
+frlg 01-organize from (no start): 1 game_action
+move_pokemon: [move_pokemon] game_action {"moves":[]}
+retries 0
+postconditions:
+none
+no repeat
 == mail_glitch/plans/01-celadon-setup.plan.json
 frlg 01-celadon-setup from anywhere outdoors: 6 game_action, 7 route, 1 talk, 1 scene
 fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south
