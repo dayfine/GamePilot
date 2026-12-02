@@ -1,3 +1,13 @@
+(* Sv_autostory.Map_walk: closed-loop waypoint walking over [Stick_walk.Map_leg]
+   with SV's measured walk physics (7.4 mm_px/s, arrive_within 4.0, 2
+   corrections): multi-waypoint navigation with drift correction, early stop
+   when a dialog/cutscene starts, unreadable minimap failure
+   ([map_pin_not_read]), and off-target failure ([leg_off_target]).
+
+   Fakes: [fake_game_steps] replaces live minimap reads, camera turns, and
+   stick holds with a scripted queue of positions and a [talk_after] step
+   counter, recording the compass headings turned to and hold durations sent. *)
+
 open OUnit2
 open Matchers
 module Leg = Stick_walk.Map_leg
