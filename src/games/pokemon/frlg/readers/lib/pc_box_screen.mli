@@ -115,6 +115,18 @@ val title_wallpaper : Effects.measurements -> wallpaper option
     (175, 168, 173) and (69, 70, 69), Savanna (189, 209, 225) and (160, 169,
     34). *)
 
+val title_sky_id : string
+(** Probe id for the title bar's sky strip ([x 162-193, y 20-22]). *)
+
+val title_ground_id : string
+(** Probe id for the title bar's ground strip ([x 162-193, y 34-35]). *)
+
+val title_sky_probe : Wire.probe_spec
+(** The title bar's sky strip probe, shared with {!Box_wallpaper}. *)
+
+val title_ground_probe : Wire.probe_spec
+(** The title bar's ground strip probe, shared with {!Box_wallpaper}. *)
+
 val max_wallpaper_distance : float
 (** 50: a default's own frames, shifted, lie at most 40 from its colours; the
     nearest other wallpaper (Pokémon Center's, against Forest) 60. *)

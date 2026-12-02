@@ -39,6 +39,7 @@ let () =
     | [| _; "naming" |] -> Naming_screen.probes @ Pc_box_screen.probes
     | [| _; "trigger" |] ->
         Pc_box_screen.probes @ Item_pc_screen.probes @ Pc_screen.probes
+    | [| _; "wallpaper" |] -> Box_wallpaper.probes
     | _ ->
         Screen_facts.probes @ Scene_signature.probes @ Dialog.yes_no_probes
         @ Load_menu.probes
