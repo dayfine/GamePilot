@@ -1,6 +1,7 @@
 open Sv_rules.Walk_args
 open Engine_plan_format.Plan_fields
 module F = Json_field
+module Route_decode = Engine_plan_format.Waypoint_route_decode
 
 let ( let* ) = F.( let* )
 let ( let+ ) = F.( let+ )
@@ -25,8 +26,47 @@ let until ~where args =
   | None, Some _ -> F.error "%smode needs an \"end\"." where
   | None, None -> Ok None
 
+let allowed_method ~where (by : Stick_walk.Move_method.t) =
+  match by with
+  | Walk -> Ok Walk
+  | Run | Ride | Ride_dash | Glide | Fly ->
+      F.error "%sby must be \"walk\": SV walks a map route by walk alone." where
+
+let to_walk_waypoint (w : Stick_walk.Map_leg.waypoint) : waypoint =
+  {
+    name = w.name;
+    pin = { x = w.pin.x; y = w.pin.y };
+    stop_radius = w.stop_radius;
+  }
+
+let route_path ~where args =
+  let* map = F.string ~where "map" args in
+  if String.trim map = "" then F.error "%smap must not be empty." where
+  else
+    let* { by; waypoints } = Route_decode.route ~where args in
+    let+ by = allowed_method ~where by in
+    Route { map; by; waypoints = List.map to_walk_waypoint waypoints }
+
+let has_field key args = List.mem_assoc key args
+
+let path ~where args =
+  match (has_field "legs" args, has_field "route" args) with
+  | true, true -> F.error "%sgive either \"legs\" or \"route\", not both." where
+  | false, false -> F.error "%sneeds \"legs\" or \"route\"." where
+  | true, false ->
+      if has_field "by" args || has_field "map" args then
+        F.error "%s\"by\" and \"map\" only belong with \"route\"." where
+      else
+        let+ legs = Engine_plan_format.Stick_leg_decode.legs ~where args in
+        Legs legs
+  | false, true -> route_path ~where args
+
 let walk ~where args =
-  let* () = known_fields_only ~where [ "legs"; "end"; "mode" ] args in
-  let* legs = Engine_plan_format.Stick_leg_decode.legs ~where args in
+  let* () =
+    known_fields_only ~where
+      [ "legs"; "route"; "by"; "map"; "end"; "mode" ]
+      args
+  in
+  let* path = path ~where args in
   let+ until = until ~where args in
-  { legs; until }
+  { path; until }

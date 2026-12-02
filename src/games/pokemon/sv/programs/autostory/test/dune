@@ -1,5 +1,6 @@
 (test
  (name test_opening_movie)
+ (modules test_opening_movie)
  (deps ../plans/00.01-opening-movie.plan.json bedroom.probes.jsonl)
  (libraries
   ounit2
@@ -13,3 +14,13 @@
   gamepilot.engine_run)
  (preprocess
   (pps ppx_test_matcher)))
+
+(test
+ (name test_map_walk)
+ (modules test_map_walk)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.stick_walk
+  gamepilot.sv_autostory
+  gamepilot.engine_run))

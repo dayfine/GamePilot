@@ -1,9 +1,11 @@
-(** An SV walk as a plan writes it: legs, each a camera heading and a time with
-    the stick up, then optionally forward until a dialog box. The legs and the
-    walk to the dialog are those of the fork's tutorial checkpoints
-    (PokemonSV_AutoStoryTools.cpp, PokemonSV_WorldNavigation.cpp); the fork
-    turns the camera by radians from the minimap's N, these by compass degrees.
-    Pure: [Sv_plan_format]'s [Walk_decode] reads it from a plan. *)
+(** An SV walk as a plan writes it: either timed legs (each a camera heading and
+    a time with the stick up) or a waypoint route on a north-up reference map,
+    then optionally forward until a dialog box. The timed legs and the walk to
+    the dialog are those of the fork's tutorial checkpoints
+    (PokemonSV_AutoStoryTools.cpp, PokemonSV_WorldNavigation.cpp); waypoint
+    routes extend that with closed-loop minimap positioning
+    (docs/design/Waypoint-Movement.md). Pure: [Sv_plan_format]'s [Walk_decode]
+    reads it from a plan. *)
 
 type leg = Engine_rules.Stick_leg.t = {
   angle_deg : float;
@@ -12,7 +14,40 @@ type leg = Engine_rules.Stick_leg.t = {
   walk_ms : int;
       (** How long the stick is held up after, 400 ms released; 0 for none. *)
 }
-(** One leg of a walk: the camera turned, then the stick up. *)
+(** One timed leg of a walk: the camera turned, then the stick up. *)
+
+type point = { x : float; y : float }
+(** A point on a north-up reference map, in minimap pixels. *)
+
+type waypoint = { name : string; pin : point; stop_radius : float }
+(** One waypoint of a route: its label, map point, and optional stop radius. *)
+
+(** How a route is moved. *)
+type move_method =
+  | Walk  (** On foot, stick alone. *)
+  | Run  (** On foot, faster pace. *)
+  | Ride  (** Mounted on Koraidon or Miraidon. *)
+  | Ride_dash  (** Mounted dash. *)
+  | Glide  (** Gliding. *)
+  | Fly  (** Fast-travel on the fly map. *)
+
+type route = {
+  map : string;
+      (** Reference map name under [src/games/pokemon/sv/assets/maps/<map>.pgm]
+          (for example ["poco_path"]). *)
+  by : move_method;
+      (** How the whole route is walked (currently [Walk] alone). *)
+  waypoints : waypoint list;
+      (** Map points walked in order, in minimap pixels of [map]. *)
+}
+(** A closed-loop waypoint route on a reference map. *)
+
+(** How the walk moves before its optional [until] stop. *)
+type path =
+  | Legs of leg list
+      (** Timed legs played in order; each after the first is skipped once the
+          talk has started (a dialog box, or no overworld). *)
+  | Route of route  (** Waypoints walked closed-loop. *)
 
 (** How the walk goes forward until the dialog, as the fork's walks choose. *)
 type mode =
@@ -20,16 +55,14 @@ type mode =
   | Directional_spam_a
       (** A plan's ["directional_spam_a"]: the stick held while A is mashed. *)
 
-(** What ends the walk after its legs. *)
+(** What ends the walk after its path. *)
 type until =
   | Dialog of mode
       (** A plan's ["end": "dialog"]: forward until a dialog box shows. *)
 
 type t = {
-  legs : leg list;
-      (** Played in order; each leg after the first is skipped once the talk has
-          started (a dialog box, or no overworld). *)
-  until : until option;  (** [None]: the legs alone. *)
+  path : path;  (** Timed legs or a waypoint route. *)
+  until : until option;  (** [None]: the path alone. *)
 }
 (** A walk event's args. *)
 
@@ -40,5 +73,5 @@ val mode_of_name : string -> mode option
 (** {!mode_name} read back. *)
 
 val to_string : t -> string
-(** ["walk [146.86, 3200] [58.05, 0] until dialog directional_spam_a"]: the legs
-    as the plan writes them, then the end and its mode. *)
+(** Human-readable summary of the walk's legs or route, plus its end and mode.
+*)

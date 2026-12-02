@@ -1,7 +1,12 @@
 type leg = Engine_rules.Stick_leg.t = { angle_deg : float; walk_ms : int }
+type point = { x : float; y : float }
+type waypoint = { name : string; pin : point; stop_radius : float }
+type move_method = Walk | Run | Ride | Ride_dash | Glide | Fly
+type route = { map : string; by : move_method; waypoints : waypoint list }
+type path = Legs of leg list | Route of route
 type mode = Directional | Directional_spam_a
 type until = Dialog of mode
-type t = { legs : leg list; until : until option }
+type t = { path : path; until : until option }
 
 let mode_name = function
   | Directional -> "directional"
@@ -16,7 +21,22 @@ let until_words = function
   | None -> []
   | Some (Dialog mode) -> [ "until dialog"; mode_name mode ]
 
-let to_string { legs; until } =
-  String.concat " "
-    (("walk" :: List.map Engine_rules.Stick_leg.to_string legs)
-    @ until_words until)
+let method_name = function
+  | Walk -> "walk"
+  | Run -> "run"
+  | Ride -> "ride"
+  | Ride_dash -> "ride_dash"
+  | Glide -> "glide"
+  | Fly -> "fly"
+
+let waypoint_text (w : waypoint) =
+  Printf.sprintf "%s(%.0f,%.0f)" w.name w.pin.x w.pin.y
+
+let path_words = function
+  | Legs legs -> List.map Engine_rules.Stick_leg.to_string legs
+  | Route { map; by; waypoints } ->
+      Printf.sprintf "route(%s,%s)" map (method_name by)
+      :: List.map waypoint_text waypoints
+
+let to_string { path; until } =
+  String.concat " " (("walk" :: path_words path) @ until_words until)

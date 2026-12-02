@@ -1,7 +1,7 @@
-(* Sv_plan_format: SV's own event kinds read from a plan's args (a walk's legs,
-   end and mode; the mash's b_after_a; open_menu), the errors for malformed
-   args, and 01.06's plan file decoded into its events. No fakes: the args are
-   JSON literals and the plan is the program's own file. *)
+(* Sv_plan_format: SV's own event kinds read from a plan's args (a walk's legs
+   or waypoint route, end and mode; the mash's b_after_a; open_menu), the errors
+   for malformed args, and 01.06's plan file decoded into its events. No fakes:
+   the args are JSON literals and the plan is the program's own file. *)
 
 open OUnit2
 open Matchers
@@ -11,12 +11,41 @@ open Matchers
 type leg = Engine_rules.Stick_leg.t = { angle_deg : float; walk_ms : int }
 [@@deriving show]
 
+type point = Sv_rules.Walk_args.point = { x : float; y : float }
+[@@deriving show]
+
+type waypoint = Sv_rules.Walk_args.waypoint = {
+  name : string;
+  pin : point;
+  stop_radius : float;
+}
+[@@deriving show]
+
+type move_method = Sv_rules.Walk_args.move_method =
+  | Walk
+  | Run
+  | Ride
+  | Ride_dash
+  | Glide
+  | Fly
+[@@deriving show]
+
+type route = Sv_rules.Walk_args.route = {
+  map : string;
+  by : move_method;
+  waypoints : waypoint list;
+}
+[@@deriving show]
+
+type path = Sv_rules.Walk_args.path = Legs of leg list | Route of route
+[@@deriving show]
+
 type mode = Sv_rules.Walk_args.mode = Directional | Directional_spam_a
 [@@deriving show]
 
 type until = Sv_rules.Walk_args.until = Dialog of mode [@@deriving show]
 
-type walk = Sv_rules.Walk_args.t = { legs : leg list; until : until option }
+type walk = Sv_rules.Walk_args.t = { path : path; until : until option }
 [@@deriving test_matcher, show]
 
 type action = Sv_rules.Action.t =
@@ -54,13 +83,14 @@ let nemona_walk _ =
     (is_ok_and_holds
        (matching walk_of
           (match_walk
-             ~legs:
-               (equal_to ~printer:[%show: leg list]
-                  [
-                    { angle_deg = 146.86; walk_ms = 3200 };
-                    { angle_deg = 99.3; walk_ms = 4800 };
-                    { angle_deg = 58.05; walk_ms = 0 };
-                  ])
+             ~path:
+               (equal_to ~printer:show_path
+                  (Legs
+                     [
+                       { angle_deg = 146.86; walk_ms = 3200 };
+                       { angle_deg = 99.3; walk_ms = 4800 };
+                       { angle_deg = 58.05; walk_ms = 0 };
+                     ]))
              ~until:
                (is_some_and
                   (equal_to ~printer:show_until (Dialog Directional_spam_a))))))
@@ -70,12 +100,16 @@ let decode_cases =
     "01.04's walk: decimal headings, the end with A mashed" >:: nemona_walk;
     "a whole-degree heading"
     >:: decodes_to "walk" {|{"legs": [[90, 500]]}|}
-          (Walk { legs = [ { angle_deg = 90.; walk_ms = 500 } ]; until = None });
+          (Walk
+             {
+               path = Legs [ { angle_deg = 90.; walk_ms = 500 } ];
+               until = None;
+             });
     "the end with no mode: the stick only"
     >:: decodes_to "walk" {|{"legs": [[242.54, 7000]], "end": "dialog"}|}
           (Walk
              {
-               legs = [ { angle_deg = 242.54; walk_ms = 7000 } ];
+               path = Legs [ { angle_deg = 242.54; walk_ms = 7000 } ];
                until = Some (Dialog Directional);
              });
     "the mode named"
@@ -83,9 +117,56 @@ let decode_cases =
           {|{"legs": [[0, 0]], "end": "dialog", "mode": "directional"}|}
           (Walk
              {
-               legs = [ { angle_deg = 0.; walk_ms = 0 } ];
+               path = Legs [ { angle_deg = 0.; walk_ms = 0 } ];
                until = Some (Dialog Directional);
              });
+    "waypoint route with default walk method"
+    >:: decodes_to "walk"
+          {|{"map": "poco_path",
+             "route": [
+               {"name": "bend", "to": [415, 290]},
+               {"name": "cliff", "to": [470, 260], "radius": 8}
+             ],
+             "end": "dialog"}|}
+          (Walk
+             {
+               path =
+                 Route
+                   {
+                     map = "poco_path";
+                     by = Walk;
+                     waypoints =
+                       [
+                         {
+                           name = "bend";
+                           pin = { x = 415.; y = 290. };
+                           stop_radius = 0.;
+                         };
+                         {
+                           name = "cliff";
+                           pin = { x = 470.; y = 260. };
+                           stop_radius = 8.;
+                         };
+                       ];
+                   };
+               until = Some (Dialog Directional);
+             });
+    "both legs and route refused"
+    >:: refused "walk"
+          {|{"legs": [[0, 500]], "map": "poco_path",
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          "give either \"legs\" or \"route\", not both.";
+    "route without map refused"
+    >:: refused "walk" {|{"route": [{"name": "a", "to": [1, 2]}]}|}
+          "map is missing.";
+    "route with unmeasured method refused"
+    >:: refused "walk"
+          {|{"map": "poco_path", "by": "ride",
+             "route": [{"name": "a", "to": [1, 2]}]}|}
+          "by must be \"walk\": SV walks a map route by walk alone.";
+    "legs with map refused"
+    >:: refused "walk" {|{"legs": [[0, 500]], "map": "poco_path"}|}
+          "\"by\" and \"map\" only belong with \"route\".";
     "a mode with no end"
     >:: refused "walk" {|{"legs": [[0, 0]], "mode": "directional"}|}
           "mode needs an \"end\".";
@@ -98,7 +179,8 @@ let decode_cases =
     "a leg without its time"
     >:: refused "walk" {|{"legs": [[146.86]]}|}
           "legs[0] is not [angle degrees, walk ms].";
-    "no legs" >:: refused "walk" {|{"end": "dialog"}|} "legs is missing.";
+    "no legs or route"
+    >:: refused "walk" {|{"end": "dialog"}|} "needs \"legs\" or \"route\".";
     "the mash: A only by default"
     >:: decodes_to "mash_until_overworld" {|{}|}
           (Mash_until_overworld { b_after_a = false });
@@ -133,14 +215,15 @@ let catch_tutorial_plan _ =
             Own
               (Walk
                  {
-                   legs =
-                     [
-                       { angle_deg = 268.33; walk_ms = 2500 };
-                       { angle_deg = 311.87; walk_ms = 3900 };
-                       { angle_deg = 337.08; walk_ms = 12000 };
-                       { angle_deg = 282.65; walk_ms = 3500 };
-                       { angle_deg = 346.82; walk_ms = 0 };
-                     ];
+                   path =
+                     Legs
+                       [
+                         { angle_deg = 268.33; walk_ms = 2500 };
+                         { angle_deg = 311.87; walk_ms = 3900 };
+                         { angle_deg = 337.08; walk_ms = 12000 };
+                         { angle_deg = 282.65; walk_ms = 3500 };
+                         { angle_deg = 346.82; walk_ms = 0 };
+                       ];
                    until = Some (Dialog Directional);
                  });
             Own (Mash_until_overworld { b_after_a = true });

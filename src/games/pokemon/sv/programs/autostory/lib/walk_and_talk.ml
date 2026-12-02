@@ -19,6 +19,9 @@ let nothing =
 
 type game_steps = {
   read_screen : unit -> screen;
+  read_position :
+    map:string ->
+    (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
   submit : Wire.command list -> unit;
   now : unit -> float;
   log : string -> unit;
@@ -102,8 +105,47 @@ let play_legs steps ~name legs =
       let* () = play_leg steps ~name leg in
       later rest
 
-let walk steps ~name ({ legs; until } : Walk.t) =
-  let* () = play_legs steps ~name legs in
+let walk_forward steps ~hold_ms =
+  if hold_ms > 0 then
+    Input.stick_with steps.submit (0., 1.) ~hold_ms ~release_ms:walk_release_ms
+
+let map_walk_steps steps ~name ~map : Map_walk.game_steps =
+  {
+    read_position = (fun () -> steps.read_position ~map);
+    talk_started = (fun () -> talk_started steps);
+    face =
+      (fun ~heading_deg ->
+        Camera_turn.face (turn_steps steps ~name) ~heading_deg);
+    walk_forward = walk_forward steps;
+    wait_ms = (fun ms -> Input.wait steps.submit ms);
+    log = steps.log;
+  }
+
+let to_stick_method : Walk.move_method -> Stick_walk.Move_method.t = function
+  | Walk -> Walk
+  | Run -> Run
+  | Ride -> Ride
+  | Ride_dash -> Ride_dash
+  | Glide -> Glide
+  | Fly -> Fly
+
+let to_stick_waypoint (w : Walk.waypoint) : Stick_walk.Map_leg.waypoint =
+  {
+    name = w.name;
+    pin = { x = w.pin.x; y = w.pin.y };
+    stop_radius = w.stop_radius;
+  }
+
+let play_path steps ~name = function
+  | Walk.Legs legs -> play_legs steps ~name legs
+  | Walk.Route { map; by; waypoints } ->
+      Map_walk.walk_route
+        (map_walk_steps steps ~name ~map)
+        ~name ~by:(to_stick_method by)
+        (List.map to_stick_waypoint waypoints)
+
+let walk steps ~name ({ path; until } : Walk.t) =
+  let* () = play_path steps ~name path in
   match until with
   | None -> Ok ()
   | Some (Dialog mode) ->
