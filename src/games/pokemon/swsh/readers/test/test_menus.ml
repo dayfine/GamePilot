@@ -51,10 +51,13 @@ let test_fades_and_dialogs _ =
     (Dialog_box.read (frame "white-dialog.jpg"));
   List.iter
     (fun (name, m) ->
-      if name <> "door-iris-wipe.jpg" then
-        assert_equal ~msg:name Fade.None (Fade.read m);
-      if name <> "white-dialog.jpg" && name <> "station-crown-tundra.jpg" then
-        assert_equal ~msg:name Dialog_box.No_dialog (Dialog_box.read m))
+      (* New-game screens have solid white margins/bottom and are never
+         evaluated by [Fade] or [Dialog_box] during gameplay. *)
+      if not (String.starts_with ~prefix:"new_game_" name) then (
+        if name <> "door-iris-wipe.jpg" then
+          assert_equal ~msg:name Fade.None (Fade.read m);
+        if name <> "white-dialog.jpg" && name <> "station-crown-tundra.jpg" then
+          assert_equal ~msg:name Dialog_box.No_dialog (Dialog_box.read m)))
     frames
 
 let test_battle_menu _ =
@@ -77,6 +80,24 @@ let test_station_menu _ =
         assert_bool (name ^ " not station menu") (not (Station_menu.shown m)))
     frames
 
+let test_new_game_screen _ =
+  assert_equal (Some 0)
+    (New_game_screen.language_slot (frame "new_game_language.jpg"));
+  assert_equal (Some 1) (New_game_screen.look_slot (frame "new_game_look.jpg"));
+  assert_bool "confirm yes shown"
+    (New_game_screen.confirm_yes (frame "new_game_confirm.jpg"));
+  List.iter
+    (fun (name, m) ->
+      if name <> "new_game_language.jpg" then
+        assert_equal ~msg:name None (New_game_screen.language_slot m);
+      if name <> "new_game_look.jpg" then
+        assert_equal ~msg:name None (New_game_screen.look_slot m);
+      if name <> "new_game_confirm.jpg" then
+        assert_bool
+          (name ^ " not confirm yes")
+          (not (New_game_screen.confirm_yes m)))
+    frames
+
 let () =
   run_test_tt_main
     ("SwSh menu readers"
@@ -87,4 +108,5 @@ let () =
            "fades and dialogs" >:: test_fades_and_dialogs;
            "battle menu" >:: test_battle_menu;
            "station menu" >:: test_station_menu;
+           "new game screen" >:: test_new_game_screen;
          ])

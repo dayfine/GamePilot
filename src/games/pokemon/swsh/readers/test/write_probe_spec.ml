@@ -19,4 +19,5 @@ let () =
     @ Dialog_box.probes ~picture:native
     @ Fade.probes ~picture:native
     @ Battle_menu.probes ~picture:native
-    @ Station_menu.probes ~picture:native)
+    @ Station_menu.probes ~picture:native
+    @ New_game_screen.probes ~picture:native)
