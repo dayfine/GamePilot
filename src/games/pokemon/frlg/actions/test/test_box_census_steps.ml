@@ -24,7 +24,9 @@ type press = Pc_deposit_steps.press =
 
 type entry = P.entry = {
   box : int;
+  walked : int;
   slot : int;
+  position : int;
   species : string option;
   shiny : bool option;
 }
@@ -151,8 +153,22 @@ let cases =
            @ read_summary ~shiny:true "dratini"))
         (entries_equal
            [
-             { box = 0; slot = 0; species = Some "magikarp"; shiny = None };
-             { box = 0; slot = 1; species = Some "dratini"; shiny = Some true };
+             {
+               box = 0;
+               walked = 0;
+               slot = 0;
+               position = 0;
+               species = Some "magikarp";
+               shiny = None;
+             };
+             {
+               box = 0;
+               walked = 0;
+               slot = 1;
+               position = 1;
+               species = Some "dratini";
+               shiny = Some true;
+             };
            ]) );
     ( "a panel naming no species: looked at twice, then its summary" >:: fun _ ->
       assert_that
@@ -161,7 +177,14 @@ let cases =
            ([ unnamed; unnamed ] @ read_summary "rattata"))
         (entries_equal
            [
-             { box = 0; slot = 0; species = Some "rattata"; shiny = Some false };
+             {
+               box = 0;
+               walked = 0;
+               slot = 0;
+               position = 0;
+               species = Some "rattata";
+               shiny = Some false;
+             };
            ]) );
     ( "a glitch Pokémon's slot: kept unread, its summary not opened" >:: fun _ ->
       let looks = [ glitch; glitch; empty_slot ] in
@@ -170,7 +193,16 @@ let cases =
         (pair
            (presses_equal [ Wait; Right; Right ])
            (entries_equal
-              [ { box = 0; slot = 0; species = None; shiny = None } ])) );
+              [
+                {
+                  box = 0;
+                  walked = 0;
+                  slot = 0;
+                  position = 0;
+                  species = None;
+                  shiny = None;
+                };
+              ])) );
     ( "a Pokémon's menu that never shows: fails, bounded" >:: fun _ ->
       let looks = mon "dratini" :: List.init 30 (fun _ -> glitch) in
       assert_that

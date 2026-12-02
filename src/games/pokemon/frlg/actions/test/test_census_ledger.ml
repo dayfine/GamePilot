@@ -15,7 +15,14 @@ let lines : L.line list =
   ]
 
 let mon ?shiny box slot species : Box_census_steps.entry =
-  { box; slot; species = Some species; shiny }
+  {
+    box;
+    walked = box;
+    slot;
+    position = Pc_box_walk.slot_position slot;
+    species = Some species;
+    shiny;
+  }
 
 let census =
   [
@@ -51,7 +58,14 @@ let cases =
     ( "a slot whose species did not read: one unread, counted for no line"
     >:: fun _ ->
       let glitch : Box_census_steps.entry =
-        { box = 4; slot = 0; species = None; shiny = None }
+        {
+          box = 4;
+          walked = 4;
+          slot = 0;
+          position = 0;
+          species = None;
+          shiny = None;
+        }
       in
       let entries = [ glitch; mon ~shiny:true 0 0 "voltorb" ] in
       assert_that

@@ -27,7 +27,7 @@ let options pairs =
        pairs)
 
 let mon ?shiny box slot species : E.entry =
-  { box; slot; species = Some species; shiny }
+  { box; walked = box; slot; position = slot; species = Some species; shiny }
 
 (* Shiny Dratini, Dragonair and Dragonite: the Dratini line's three. *)
 let census =

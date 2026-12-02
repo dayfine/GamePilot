@@ -5,7 +5,7 @@ type line = { species : string; wanted : int; also : string list }
 type have = { species : string; wanted : int; shiny : int; total : int }
 
 let ( let* ) = Result.bind
-let census_format = "gamepilot-box-census/1"
+let census_format = "gamepilot-box-census/2"
 let file_name = "census.json"
 let census_option = "census"
 
@@ -110,7 +110,9 @@ let entry_json (e : E.entry) =
   `Assoc
     [
       ("box", `Int e.box);
+      ("walked", `Int e.walked);
       ("slot", `Int e.slot);
+      ("position", `Int e.position);
       ("species", opt (fun s -> `String s) e.species);
       ("shiny", opt (fun b -> `Bool b) e.shiny);
     ]
@@ -124,12 +126,14 @@ let to_census_json entries =
 
 let entry_of_json ~where (fields : J.obj) : (E.entry, string) result =
   let* box = J.int ~where "box" fields in
+  let* walked = J.int ~where "walked" fields in
   let* slot = J.int ~where "slot" fields in
+  let* position = J.int ~where "position" fields in
   let* species = J.string_opt ~where "species" fields in
   let shiny =
     match J.find "shiny" fields with Some (`Bool b) -> Some b | _ -> None
   in
-  Ok { E.box; slot; species; shiny }
+  Ok { E.box; walked; slot; position; species; shiny }
 
 let of_census_json ~where json =
   let* fields = J.as_object where json in

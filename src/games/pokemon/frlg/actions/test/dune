@@ -343,3 +343,8 @@
  (libraries ounit2 matchers gamepilot.grid_geometry gamepilot.frlg_actions)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_box_numbering)
+ (modules test_box_numbering)
+ (libraries ounit2 matchers gamepilot.frlg_actions))

@@ -41,11 +41,15 @@ type look = {
 
 type entry = {
   box : int;
+      (** Absolute box (1..14) once resolved by {!Box_numbering}, or relative
+          walked box (0..13) while walking; [-1] the party ({!Box_census}). *)
+  walked : int;
       (** Relative to the walk: 0 the box the PC opened on, 1 the one after it,
-          ...; [-1] the party ({!Box_census}). Not the game's box number: FRLG
-          shows none (the title, JUMP and the box chooser show only the box's
-          name), and the box the PC opens on is the one last left. *)
-  slot : int;  (** The slot in the walk's order (0..29). *)
+          ...; [-1] the party. *)
+  slot : int;  (** The slot in the walk's order (0..29; party 0..5). *)
+  position : int;
+      (** Row-major position in the box (0..29, {!Pc_box_walk.slot_position};
+          party 0..5). *)
   species : string option;
       (** The summary's species where one was opened, else PKMN DATA's; [None]
           when neither read. *)

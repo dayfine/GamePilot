@@ -6,7 +6,9 @@ type look = { box : W.look; summary : summary option }
 
 type entry = {
   box : int;
+  walked : int;
   slot : int;
+  position : int;
   species : string option;
   shiny : bool option;
 }
@@ -82,11 +84,14 @@ let open_summary t at =
     (Choosing { at; menu_looks = 0; waits = 0 })
     A
 
+let entry ~box ~slot ~species ~shiny =
+  { box; walked = box; slot; position = W.slot_position slot; species; shiny }
+
 let shows t ~box ~slot species =
   if t.check species then open_summary t { box; slot; panel = Some species }
   else
     next_slot
-      (record t { box; slot; species = Some species; shiny = None })
+      (record t (entry ~box ~slot ~species:(Some species) ~shiny:None))
       ~box slot
 
 (* Passed: an occupied slot PKMN DATA named no species for gets its summary
@@ -97,7 +102,9 @@ let passed t ~box ~slot (l : W.look) =
   match (l.panel_empty, l.view.screen) with
   | Some false, Box_grid -> open_summary t { box; slot; panel = l.species }
   | Some false, _ ->
-      next_slot (record t { box; slot; species = None; shiny = None }) ~box slot
+      next_slot
+        (record t (entry ~box ~slot ~species:None ~shiny:None))
+        ~box slot
   | _ -> next_slot t ~box slot
 
 let browsing t ~box ~slot ~blank_looks (l : look) =
@@ -129,7 +136,7 @@ let reading t ~(at : at) ~looks ~last (l : look) =
   let done_ species shiny =
     let species = if species = None then at.panel else species in
     go
-      (record t { box = at.box; slot = at.slot; species; shiny })
+      (record t (entry ~box:at.box ~slot:at.slot ~species ~shiny))
       (Returning { box = at.box; slot = at.slot; looks = 0 })
       B
   in
