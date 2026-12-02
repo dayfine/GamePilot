@@ -1,0 +1,40 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Walks north into Hop and Leon's Route 1 catch tutorial, clears it, and saves at the Route 1 post-tutorial anchor."
+  },
+  "checkpoint": {
+    "id": "01.09-mom-and-route1-tutorial",
+    "title": "Trigger and clear Leon's Route 1 catch tutorial, then save",
+    "events": [
+      {
+        "id": "walk_to_route1_tutorial",
+        "kind": "walk",
+        "why": "Walk north up Route 1 into Hop and Leon's catch tutorial.",
+        "args": {
+          "legs": [
+            [349, 6000]
+          ],
+          "end": "dialog",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "route1_catch_tutorial",
+        "kind": "mash_until_overworld",
+        "why": "Clear Leon's catch tutorial on Route 1.",
+        "args": {
+          "b_after_a": true
+        }
+      },
+      {
+        "id": "save",
+        "kind": "save",
+        "why": "Save on Route 1 after Leon's catch tutorial."
+      }
+    ]
+  }
+}

@@ -50,11 +50,18 @@ let run ?(start = route) ?(finish = entrance) ?(free = true) reads =
         Ok (record Save)
     | _ -> failwith "unexpected story action"
   in
+  let unsupported action =
+    Error (Engine_run.Failure.cause ~repeats:true "unsupported" action)
+  in
   let steps =
     Story.
       {
         walk;
+        mash_until_overworld = (fun ~b_after_a:_ -> unsupported "mash");
+        open_menu = (fun () -> unsupported "open_menu");
+        game_actions = [];
         run_builtin;
+        save = (fun () -> unsupported "save");
         read_position = (fun () -> Some !position);
         log = ignore;
       }

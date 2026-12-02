@@ -1,0 +1,61 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts inside Slumbering Weald after Hop's fog dialog. Clears remaining wild battles along the west path, walks north into the Zamazenta encounter, returns to Postwick, and saves."
+  },
+  "checkpoint": {
+    "id": "01.07-slumbering-weald",
+    "title": "Clear Slumbering Weald and the Zamazenta encounter",
+    "events": [
+      {
+        "id": "clear_fog_dialog",
+        "kind": "mash_until_overworld",
+        "why": "Clear Hop's fog dialog without re-talking to Hop.",
+        "args": {
+          "b_after_a": true
+        }
+      },
+      {
+        "id": "walk_weald_west",
+        "kind": "walk_clearing_battles",
+        "why": "Walk west along the Slumbering Weald grass corridor clearing wild battles.",
+        "args": {
+          "legs": [
+            [270, 14000]
+          ],
+          "end": "done",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "walk_to_legendary",
+        "kind": "walk_clearing_battles",
+        "why": "Walk north into the Zamazenta encounter.",
+        "args": {
+          "legs": [
+            [338, 6000],
+            [0, 18000]
+          ],
+          "end": "fade_black",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "legendary_scene",
+        "kind": "mash_until_overworld",
+        "why": "Play the scripted Zamazenta encounter and return to Postwick.",
+        "args": {
+          "b_after_a": false
+        }
+      },
+      {
+        "id": "save",
+        "kind": "save",
+        "why": "Save at the post-Weald anchor in Postwick."
+      }
+    ]
+  }
+}

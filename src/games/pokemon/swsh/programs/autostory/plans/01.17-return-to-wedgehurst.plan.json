@@ -1,0 +1,28 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Talks to Avery in Wedgehurst Station, clears the Galarian Slowpoke arrival cutscene, and saves."
+  },
+  "checkpoint": {
+    "id": "01.17-return-to-wedgehurst",
+    "title": "Trigger and clear Avery's arrival cutscene in Wedgehurst Station",
+    "events": [
+      {
+        "id": "talk_to_avery",
+        "kind": "talk",
+        "why": "Talk to Avery to start the Galarian Slowpoke cutscene."
+      },
+      {
+        "id": "clear_avery_cutscene",
+        "kind": "mash_until_overworld",
+        "why": "Clear Avery's cutscene introducing the Galarian Slowpoke.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}

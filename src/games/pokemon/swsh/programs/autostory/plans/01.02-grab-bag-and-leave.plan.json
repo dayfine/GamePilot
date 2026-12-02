@@ -1,0 +1,60 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts in Postwick Home living room after 01.01-options-and-save. Walks to the bag on the right, picks it up, leaves the house, clears Mom's outdoor scene, and saves."
+  },
+  "checkpoint": {
+    "id": "01.02-grab-bag-and-leave",
+    "title": "Grab the bag, leave Postwick Home, and save outside",
+    "events": [
+      {
+        "id": "walk_to_bag",
+        "kind": "walk",
+        "why": "Walk down past the coffee table, right to the bag, and face up.",
+        "args": {
+          "legs": [
+            [180, 700],
+            [90, 4000],
+            [0, 100]
+          ],
+          "end": "done",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "grab_bag",
+        "kind": "talk",
+        "why": "Pick up the bag and clear the outfit change dialog."
+      },
+      {
+        "id": "leave_house",
+        "kind": "walk",
+        "why": "Walk down-left around the sofa, then down through the front door.",
+        "args": {
+          "legs": [
+            [243, 2500],
+            [180, 12000]
+          ],
+          "end": "fade_black",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "mom_scene",
+        "kind": "mash_until_overworld",
+        "why": "Clear Mom's scene outside Postwick Home.",
+        "args": {
+          "b_after_a": true
+        }
+      },
+      {
+        "id": "save",
+        "kind": "save",
+        "why": "Save outside Postwick Home."
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Finishes the Dynamax Band cutscene inside Magnolia's house and saves."
+  },
+  "checkpoint": {
+    "id": "01.14-magnolia-hop-dynamax",
+    "title": "Finish Dynamax Band cutscene and save",
+    "events": [
+      {
+        "id": "finish_dynamax_scene",
+        "kind": "mash_until_overworld",
+        "why": "Clear the end of the Dynamax Band cutscene inside Magnolia's house.",
+        "args": {
+          "b_after_a": false
+        }
+      },
+      {
+        "id": "save",
+        "kind": "save",
+        "why": "Save after receiving the Dynamax Band."
+      }
+    ]
+  }
+}

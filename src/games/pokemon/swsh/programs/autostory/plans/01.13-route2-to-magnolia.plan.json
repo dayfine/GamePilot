@@ -1,0 +1,28 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Clears Professor Magnolia's indoor scene and saves inside Magnolia's house."
+  },
+  "checkpoint": {
+    "id": "01.13-route2-to-magnolia",
+    "title": "Clear Professor Magnolia's indoor scene and save",
+    "events": [
+      {
+        "id": "magnolia_indoor_scene",
+        "kind": "mash_until_overworld",
+        "why": "Clear the scene inside Professor Magnolia's house.",
+        "args": {
+          "b_after_a": false
+        }
+      },
+      {
+        "id": "save",
+        "kind": "save",
+        "why": "Save inside Professor Magnolia's house."
+      }
+    ]
+  }
+}

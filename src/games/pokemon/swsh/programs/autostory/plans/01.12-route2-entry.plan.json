@@ -1,0 +1,40 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "From the Route 2 bridge, walks east into Leon's 20 Poke Balls cutscene, clears it, and saves on Route 2."
+  },
+  "checkpoint": {
+    "id": "01.12-route2-entry",
+    "title": "Receive 20 Poke Balls from Leon on Route 2 and save",
+    "events": [
+      {
+        "id": "walk_to_leon_pokeballs",
+        "kind": "walk",
+        "why": "Walk east from the Route 2 bridge into Leon's 20 Poke Balls cutscene.",
+        "args": {
+          "legs": [
+            [90, 8000]
+          ],
+          "end": "dialog",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "leon_pokeballs_scene",
+        "kind": "mash_until_overworld",
+        "why": "Clear Leon's 20 Poke Balls scene on Route 2.",
+        "args": {
+          "b_after_a": false
+        }
+      },
+      {
+        "id": "save",
+        "kind": "save",
+        "why": "Save on Route 2 after receiving 20 Poke Balls."
+      }
+    ]
+  }
+}

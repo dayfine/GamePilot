@@ -1,0 +1,28 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Finishes the train ride from Wedgehurst Station to Wild Area Station and saves at Wild Area Station."
+  },
+  "checkpoint": {
+    "id": "01.15-train-to-wild-area",
+    "title": "Arrive at Wild Area Station and save",
+    "events": [
+      {
+        "id": "ride_train_to_wild_area",
+        "kind": "mash_until_overworld",
+        "why": "Clear the train arrival scene at Wild Area Station.",
+        "args": {
+          "b_after_a": false
+        }
+      },
+      {
+        "id": "save",
+        "kind": "save",
+        "why": "Save at Wild Area Station."
+      }
+    ]
+  }
+}

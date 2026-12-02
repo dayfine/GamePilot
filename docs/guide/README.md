@@ -49,6 +49,12 @@ Each page ends with "How it works", for developers: the ported files, the mechan
 | Program | Id | Runs on | What it does |
 |---|---|---|---|
 | [AutoStory](sv/autostory.md) | `sv.autostory` | the Switch | Plays the Scarlet and Violet story checkpoint by checkpoint on the same save. |
+
+### [Pokémon Sword and Shield](swsh/README.md)
+
+| Program | Id | Runs on | What it does |
+|---|---|---|---|
+| [AutoStory](swsh/autostory.md) | `swsh.autostory` | the Switch | Plays the Sword and Shield story checkpoint by checkpoint to unlock the Crown Tundra DLC. |
 <!-- /generated -->
 
 The Mail Glitch has a second page for its last checkpoint:

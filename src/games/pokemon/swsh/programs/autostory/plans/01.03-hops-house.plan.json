@@ -1,0 +1,72 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts outside Postwick Home. Clears Hop's greeting if active, walks right to Hop's house, enters, clears Hop's house scene, exits, and saves."
+  },
+  "checkpoint": {
+    "id": "01.03-hops-house",
+    "title": "Visit Hop's house and exit back to Postwick",
+    "events": [
+      {
+        "id": "clear_outdoor_scene",
+        "kind": "mash_until_overworld",
+        "why": "Clear Hop's greeting outside Postwick Home.",
+        "args": {
+          "b_after_a": true
+        }
+      },
+      {
+        "id": "walk_to_hops_house",
+        "kind": "walk",
+        "why": "Walk right across Postwick to the fence past Hop's house, step back left, and enter Hop's front door.",
+        "args": {
+          "legs": [
+            [180, 500],
+            [90, 14000],
+            [270, 1100],
+            [0, 5000]
+          ],
+          "end": "fade_black",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "hops_house_scene",
+        "kind": "mash_until_overworld",
+        "why": "Clear the cutscene inside Hop's house.",
+        "args": {
+          "b_after_a": true
+        }
+      },
+      {
+        "id": "exit_hops_house",
+        "kind": "walk",
+        "why": "Walk down-right to the front door of Hop's house and exit.",
+        "args": {
+          "legs": [
+            [107, 2000],
+            [180, 4000]
+          ],
+          "end": "fade_black",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "settle_outside_hops",
+        "kind": "mash_until_overworld",
+        "why": "Wait for control outside Hop's house.",
+        "args": {
+          "b_after_a": true
+        }
+      },
+      {
+        "id": "save",
+        "kind": "save",
+        "why": "Save outside Hop's house."
+      }
+    ]
+  }
+}

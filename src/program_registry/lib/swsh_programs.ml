@@ -1,0 +1,28 @@
+open Descriptor
+
+let game =
+  {
+    game_id = "swsh";
+    game_name = "Pokémon Sword and Shield";
+    delete_save_icons = [];
+    switch = None;
+  }
+
+let autostory =
+  {
+    id = "swsh.autostory";
+    game;
+    name = "AutoStory";
+    category = Story;
+    description =
+      "Plays the Sword and Shield story checkpoint by checkpoint to unlock the \
+       Crown Tundra DLC.";
+    doc = "docs/guide/swsh/autostory.md";
+    checkpoints = Some "src/games/pokemon/swsh/programs/autostory/plans";
+    backends = [ Switch ];
+    viewport = Native;
+    rules = Swsh_story;
+    options = [];
+  }
+
+let all = [ autostory ]

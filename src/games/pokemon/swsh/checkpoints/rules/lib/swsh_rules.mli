@@ -6,8 +6,8 @@ module Pose = Engine_rules.Zone_pose
 type walk = {
   legs : Engine_rules.Stick_leg.t list;
       (** Screen-relative stick holds, in route order. *)
-  endpoint : Engine_rules.Stick_endpoint.t;
-      (** The event required on the last leg. *)
+  endpoint : Engine_rules.Stick_endpoint.t option;
+      (** The event required on the last leg, or [None] to finish all legs. *)
   wait_before_ms : int;  (** Delay before confirming free control. *)
   earliest_end_ms : int;
       (** Ignore an endpoint before this much of the last leg. *)
@@ -17,7 +17,13 @@ type walk = {
 (** SwSh's own checkpoint actions. *)
 module Action : sig
   (** A game-specific action in a checkpoint plan. *)
-  type t = Walk of walk  (** Steer to an observed endpoint. *)
+  type t =
+    | Walk of walk  (** Steer along timed legs to an optional endpoint. *)
+    | Walk_clearing_battles of walk
+        (** Steer along timed legs, clearing wild battles until the endpoint. *)
+    | Mash_until_overworld of { b_after_a : bool }
+        (** Mash A (and B when [b_after_a]) until X confirms free control. *)
+    | Open_menu  (** Press X until the main menu opens. *)
 
   include Engine_rules.ACTION with type t := t
 end

@@ -10,10 +10,13 @@ let start_of_plan = pose_of_plan
 
 let end_event ~where args =
   let* name = F.string ~where "end" args in
-  match Engine_rules.Stick_endpoint.of_name name with
-  | Some event -> Ok event
-  | None ->
-      F.error "%send must be fade_white, fade_black, dialog or prompt." where
+  if name = "done" then Ok None
+  else
+    match Engine_rules.Stick_endpoint.of_name name with
+    | Some event -> Ok (Some event)
+    | None ->
+        F.error "%send must be fade_white, fade_black, dialog, prompt or done."
+          where
 
 let steer ~where args =
   match F.string_opt ~where "style" args with
@@ -37,7 +40,7 @@ let bounded_legs ~where args ~earliest_end_ms =
       F.error "%searliest_end_ms exceeds the last leg." where
   | _ -> Ok legs
 
-let walk ~where args =
+let walk_args ~where args =
   let* () =
     known_fields_only ~where
       [ "legs"; "end"; "style"; "wait_before_ms"; "earliest_end_ms" ]
@@ -48,9 +51,29 @@ let walk ~where args =
   let* wait_before_ms = duration ~where args "wait_before_ms" in
   let* earliest_end_ms = duration ~where args "earliest_end_ms" in
   let+ legs = bounded_legs ~where args ~earliest_end_ms in
-  T.Action.Walk { legs; endpoint; wait_before_ms; earliest_end_ms }
+  ({ legs; endpoint; wait_before_ms; earliest_end_ms } : T.walk)
 
-let action_of_plan ~game:_ = function "walk" -> Some walk | _ -> None
+let walk ~where args =
+  Result.map (fun w -> T.Action.Walk w) (walk_args ~where args)
+
+let walk_clearing_battles ~where args =
+  Result.map (fun w -> T.Action.Walk_clearing_battles w) (walk_args ~where args)
+
+let mash_until_overworld ~where args =
+  let* () = known_fields_only ~where [ "b_after_a" ] args in
+  let+ b_after_a = F.bool_or ~where ~default:false "b_after_a" args in
+  T.Action.Mash_until_overworld { b_after_a }
+
+let open_menu ~where args =
+  let+ () = known_fields_only ~where [] args in
+  T.Action.Open_menu
+
+let action_of_plan ~game:_ = function
+  | "walk" -> Some walk
+  | "walk_clearing_battles" -> Some walk_clearing_battles
+  | "mash_until_overworld" -> Some mash_until_overworld
+  | "open_menu" -> Some open_menu
+  | _ -> None
 
 module End =
   With_position_decode.Make

@@ -1,0 +1,26 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts at first free control in the Postwick living room after Rose's introduction. Sets fast text, battle effects off, set style, automatic boxes, no nicknames, and autosave off, then saves manually."
+  },
+  "checkpoint": {
+    "id": "01.01-options-and-save",
+    "title": "Set story options and make the first manual save",
+    "events": [
+      {
+        "id": "set_options",
+        "kind": "game_action",
+        "action": "set_options",
+        "why": "Set Text Speed Fast, Battle Effects Off, Battle Style Set, Send to Boxes Automatic, Give Nicknames Don't give, and Autosave Off."
+      },
+      {
+        "id": "save",
+        "kind": "save",
+        "why": "Make the first manual save in Postwick Home."
+      }
+    ]
+  }
+}

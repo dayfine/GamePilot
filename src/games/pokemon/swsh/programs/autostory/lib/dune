@@ -2,7 +2,11 @@
  (name swsh_autostory)
  (public_name gamepilot.swsh_autostory)
  (libraries
+  gamepilot.effects
+  gamepilot.engine_run
+  gamepilot.switch
   gamepilot.swsh_actions
   gamepilot.swsh_engine
+  gamepilot.swsh_readers
   gamepilot.swsh_rules
-  gamepilot.engine_run))
+  gamepilot.wire))

@@ -1,0 +1,28 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Clears Sonia and Hop's Wedgehurst Lab scene to receive the Pokedex, and saves inside the Lab."
+  },
+  "checkpoint": {
+    "id": "01.10-route1-to-lab",
+    "title": "Clear Wedgehurst Lab Pokedex scene and save",
+    "events": [
+      {
+        "id": "lab_pokedex_scene",
+        "kind": "mash_until_overworld",
+        "why": "Clear Sonia and Hop's Lab scene to receive the Pokedex.",
+        "args": {
+          "b_after_a": false
+        }
+      },
+      {
+        "id": "save",
+        "kind": "save",
+        "why": "Save inside Wedgehurst Lab after receiving the Pokedex."
+      }
+    ]
+  }
+}

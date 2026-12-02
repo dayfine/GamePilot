@@ -2,25 +2,41 @@ module Pose = Engine_rules.Zone_pose
 
 type walk = {
   legs : Engine_rules.Stick_leg.t list;
-  endpoint : Engine_rules.Stick_endpoint.t;
+  endpoint : Engine_rules.Stick_endpoint.t option;
   wait_before_ms : int;
   earliest_end_ms : int;
 }
 
 module Action = struct
-  type t = Walk of walk
+  type t =
+    | Walk of walk
+    | Walk_clearing_battles of walk
+    | Mash_until_overworld of { b_after_a : bool }
+    | Open_menu
 
-  let to_string (Walk { legs; endpoint; wait_before_ms; earliest_end_ms }) =
+  let walk_to_string { legs; endpoint; wait_before_ms; earliest_end_ms } =
+    let end_part =
+      match endpoint with
+      | Some e -> [ "until " ^ Engine_rules.Stick_endpoint.name e ]
+      | None -> [ "until done" ]
+    in
     String.concat " "
       (("walk" :: List.map Engine_rules.Stick_leg.to_string legs)
       @ (if wait_before_ms > 0 then
            [ Printf.sprintf "after %d ms" wait_before_ms ]
          else [])
-      @ [ "until " ^ Engine_rules.Stick_endpoint.name endpoint ]
+      @ end_part
       @
       if earliest_end_ms > 0 then
         [ Printf.sprintf "not before %d ms" earliest_end_ms ]
       else [])
+
+  let to_string = function
+    | Walk w -> walk_to_string w
+    | Walk_clearing_battles w -> "battle-" ^ walk_to_string w
+    | Mash_until_overworld { b_after_a = true } -> "mash A/B until overworld"
+    | Mash_until_overworld { b_after_a = false } -> "mash A until overworld"
+    | Open_menu -> "open menu"
 end
 
 module Postconditions =
@@ -34,7 +50,7 @@ module Postconditions =
       let to_lines () = []
     end)
 
-let ends_at (Action.Walk _) = None
+let ends_at _ = None
 let position = Postconditions.position
 let end_place _ = None
 let can_change _ _ = true

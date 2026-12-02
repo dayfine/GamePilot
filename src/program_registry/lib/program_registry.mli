@@ -30,6 +30,7 @@ type viewport = Nso_gba | Native
     series (Bdsp_engine, Bdsp_battle_catch_series). *)
 type rules =
   | Sv_story
+  | Swsh_story
   | Pokemon_grid
   | Plza_story
   | Pokemon_home
