@@ -1,0 +1,48 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "PA 018, PokemonSV_AutoStory_Segment_09.cpp (checkpoint_18)",
+    "notes": "Starts in the Staff Room where 01.17-staff-room ends. Walks down and left to the Staff Room door, mashes A to select Director's Office (Row 0), mashes A through Clavell and the Professor's Area Zero call until standing in the Director's Office, and ends with the main menu open."
+  },
+  "checkpoint": {
+    "id": "01.18-directors-office",
+    "title": "Visit Director's Office and talk to Clavell and the Professor",
+    "events": [
+      {
+        "id": "exit_staff_room",
+        "kind": "walk",
+        "why": "walk down and left to the Staff Room door",
+        "args": {
+          "sticks": [
+            [0, -1, 1600],
+            [-1, 0, 800]
+          ]
+        }
+      },
+      {
+        "id": "enter_directors_office",
+        "kind": "mash_button",
+        "why": "confirm leaving the Staff Room and select Director's Office (Row 0)",
+        "args": {
+          "button": "A",
+          "duration_ms": 6000,
+          "wait_ms": 2000
+        }
+      },
+      {
+        "id": "clavell_professor_talk",
+        "kind": "mash_until_overworld",
+        "why": "A mashed through Clavell and the Professor's Area Zero call until standing in the Director's Office",
+        "args": {}
+      },
+      {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "X until the main menu, where the fork ends each checkpoint"
+      }
+    ]
+  }
+}
