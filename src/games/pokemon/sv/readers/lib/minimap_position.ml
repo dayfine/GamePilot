@@ -12,7 +12,7 @@ let box : Switch.Native_box.t =
   { x = centre_x - radius; y = centre_y - radius; w = side; h = side }
 
 let poco_path_reference = "src/games/pokemon/sv/assets/maps/poco_path.pgm"
-let min_score = 0.42
+let min_score = 0.28
 
 let probes ~picture =
   match Switch.Native_box.probe_box ~picture box with

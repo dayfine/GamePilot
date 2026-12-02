@@ -39,8 +39,9 @@ val reference_size : reference -> int * int
 (** [(width, height)] of the reference map, in minimap pixels. *)
 
 val min_score : float
-(** Minimum NCC score accepted by {!read} (0.42; live Poco Path frames score
-    0.85 to 0.87, unmatched screens below 0.35). *)
+(** Minimum NCC score accepted by {!read} (0.28; clean overworld frames score
+    0.55 to 0.87, frames with a Tera Raid crystal and flypoint icon inside the
+    ring score 0.30 to 0.38, and false peaks stay below 0.25). *)
 
 val read_match :
   ?around:point * float ->
