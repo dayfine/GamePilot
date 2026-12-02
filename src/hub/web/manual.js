@@ -1,8 +1,8 @@
 // Drive by Hand: the hub's manual control panel (docs/design/Hub-Manual-Control.md).
 // Shown only when the hub runs with --manual-control and this browser may drive.
-// Each mapped keydown is one tap: its key cap lights at once, the tap is queued
-// and sent to the hub one at a time, and the log gets a line once the daemon
-// has pressed it (or says why it refused).
+// Uses the console selected in the Consoles grid above. At most one tap is in
+// flight at a time: presses while a tap is already in flight are ignored so
+// rapid mashing never queues up taps after you stop pressing.
 
 const MANUAL_HEADERS = { 'Content-Type': 'application/json', 'X-GamePilot-Control': '1' };
 const MANUAL_LOG_MAX = 50;
@@ -11,21 +11,21 @@ const MANUAL_STREAM_WIDTH = 640;
 
 // Keyboard key (KeyboardEvent.code, the key's place, whatever the layout) to button.
 const MANUAL_KEYMAP = [
-  { code: 'ArrowUp', key: '↑', button: 'Up' },
-  { code: 'ArrowDown', key: '↓', button: 'Down' },
-  { code: 'ArrowLeft', key: '←', button: 'Left' },
-  { code: 'ArrowRight', key: '→', button: 'Right' },
-  { code: 'KeyX', key: 'X', button: 'A' },
-  { code: 'KeyZ', key: 'Z', button: 'B' },
-  { code: 'KeyS', key: 'S', button: 'X' },
-  { code: 'KeyA', key: 'A', button: 'Y' },
-  { code: 'KeyQ', key: 'Q', button: 'L' },
-  { code: 'KeyW', key: 'W', button: 'R' },
-  { code: 'Digit1', key: '1', button: 'ZL' },
-  { code: 'Digit2', key: '2', button: 'ZR' },
-  { code: 'Enter', key: 'Enter', button: 'Start' },
-  { code: 'Backspace', key: 'Bksp', button: 'Select' },
-  { code: 'KeyH', key: 'H', button: 'Home' },
+  { code: 'ArrowUp', key: '↑', button: 'Up', label: '▲', area: 'd-up' },
+  { code: 'ArrowDown', key: '↓', button: 'Down', label: '▼', area: 'd-down' },
+  { code: 'ArrowLeft', key: '←', button: 'Left', label: '◀', area: 'd-left' },
+  { code: 'ArrowRight', key: '→', button: 'Right', label: '▶', area: 'd-right' },
+  { code: 'KeyX', key: 'X', button: 'A', label: 'A', area: 'f-a' },
+  { code: 'KeyZ', key: 'Z', button: 'B', label: 'B', area: 'f-b' },
+  { code: 'KeyS', key: 'S', button: 'X', label: 'X', area: 'f-x' },
+  { code: 'KeyA', key: 'A', button: 'Y', label: 'Y', area: 'f-y' },
+  { code: 'KeyQ', key: 'Q', button: 'L', label: 'L', area: 'sh-l' },
+  { code: 'KeyW', key: 'W', button: 'R', label: 'R', area: 'sh-r' },
+  { code: 'Digit1', key: '1', button: 'ZL', label: 'ZL', area: 'sh-zl' },
+  { code: 'Digit2', key: '2', button: 'ZR', label: 'ZR', area: 'sh-zr' },
+  { code: 'Backspace', key: 'Bksp', button: 'Select', label: '−', area: 'c-sel' },
+  { code: 'KeyH', key: 'H', button: 'Home', label: '⌂', area: 'c-home' },
+  { code: 'Enter', key: 'Enter', button: 'Start', label: '+', area: 'c-start' },
 ];
 
 const manual = {
@@ -33,7 +33,6 @@ const manual = {
   console: null, // the console driven now, or null
   state: null, // 'starting' | 'driving' | 'leaving'
   watchPort: null,
-  queue: [],
   sending: false,
   log: [],
 };
@@ -50,11 +49,47 @@ function manualCap(code) {
   return manualEl('manualKey-' + code);
 }
 
+function selectedManualTarget() {
+  if (typeof selectedConsole === 'undefined' || !selectedConsole) return null;
+  const list = typeof consoles !== 'undefined' ? consoles : [];
+  return list.find((c) => c.id === selectedConsole) || { id: selectedConsole, name: selectedConsole };
+}
+
+function keyBtn(code, extraClass) {
+  const k = manualEntry(code);
+  return (
+    `<button type="button" class="keycap ${extraClass || ''}" ` +
+    `id="manualKey-${esc(k.code)}" data-code="${esc(k.code)}" ` +
+    `title="${esc(k.button)} (key: ${esc(k.key)})">` +
+    `<span class="btn-face">${esc(k.label)}</span>` +
+    `<span class="btn-key">${esc(k.key)}</span></button>`
+  );
+}
+
 function renderManualKeys() {
-  manualEl('manualKeys').innerHTML = MANUAL_KEYMAP.map(
-    (k) =>
-      `<span class="keycap" id="manualKey-${esc(k.code)}"><b>${esc(k.key)}</b> ${esc(k.button)}</span>`
-  ).join('');
+  const host = manualEl('manualKeys');
+  host.innerHTML =
+    `<div class="gp-shoulders">` +
+      `<div class="gp-sh-left">${keyBtn('Digit1', 'gp-trig')}${keyBtn('KeyQ', 'gp-bump')}</div>` +
+      `<div class="gp-sh-right">${keyBtn('KeyW', 'gp-bump')}${keyBtn('Digit2', 'gp-trig')}</div>` +
+    `</div>` +
+    `<div class="gp-body">` +
+      `<div class="gp-dpad">` +
+        `<span class="gp-empty"></span>${keyBtn('ArrowUp', 'gp-dir')}<span class="gp-empty"></span>` +
+        `${keyBtn('ArrowLeft', 'gp-dir')}<span class="gp-center"></span>${keyBtn('ArrowRight', 'gp-dir')}` +
+        `<span class="gp-empty"></span>${keyBtn('ArrowDown', 'gp-dir')}<span class="gp-empty"></span>` +
+      `</div>` +
+      `<div class="gp-sys">` +
+        `${keyBtn('Backspace', 'gp-pill')}` +
+        `${keyBtn('KeyH', 'gp-home')}` +
+        `${keyBtn('Enter', 'gp-pill')}` +
+      `</div>` +
+      `<div class="gp-face">` +
+        `<span class="gp-empty"></span>${keyBtn('KeyS', 'gp-round')}<span class="gp-empty"></span>` +
+        `${keyBtn('KeyA', 'gp-round')}<span class="gp-empty"></span>${keyBtn('KeyX', 'gp-round')}` +
+        `<span class="gp-empty"></span>${keyBtn('KeyZ', 'gp-round')}<span class="gp-empty"></span>` +
+      `</div>` +
+    `</div>`;
 }
 
 function renderManualLog() {
@@ -78,13 +113,24 @@ function flashCap(code, cls) {
 
 function renderManualState() {
   const driving = manual.state === 'driving';
+  const target = selectedManualTarget();
   manualEl('manualState').textContent = manual.console
     ? `${manual.console}: ${manual.state}`
-    : 'not driving';
-  manualEl('manualStart').disabled = !!manual.console;
+    : target
+      ? `Target: ${target.name} (${target.id})`
+      : 'Select a console above';
+  manualEl('manualStart').disabled = !!manual.console || !target;
   manualEl('manualLeave').disabled = !manual.console;
-  manualEl('manualConsole').disabled = !!manual.console;
   manualEl('manualBody').classList.toggle('hidden', !manual.console);
+  const watchLink = manualEl('manualWatchLink');
+  if (watchLink) {
+    const watchUrl =
+      driving && manual.watchPort
+        ? `http://${window.location.hostname}:${manual.watchPort}/`
+        : '';
+    watchLink.classList.toggle('hidden', !watchUrl);
+    if (watchUrl) watchLink.href = watchUrl;
+  }
   const stream = manualEl('manualStream');
   const src =
     driving && manual.watchPort
@@ -98,8 +144,7 @@ function renderManualState() {
 }
 
 // A POST to the hub, never throwing: a hub that cannot be reached, or a reply
-// that is not JSON, comes back as a refusal with why, so the tap queue and
-// Leave go on.
+// that is not JSON, comes back as a refusal with why, so Leave and later taps go on.
 async function manualPost(path, body) {
   let r;
   try {
@@ -143,23 +188,21 @@ async function loadManual() {
   manual.allowed = !!j.allowed;
   manualEl('manualSection').classList.toggle('hidden', !manual.allowed);
   if (!manual.allowed) return;
-  fillManualConsoles();
   if (manual.console) {
     applyManualConsole((j.consoles || []).find((c) => c.console === manual.console));
+  } else {
+    renderManualState();
   }
 }
 
-function fillManualConsoles() {
-  const sel = manualEl('manualConsole');
-  const ids = (typeof consoles !== 'undefined' ? consoles : []).map((c) => c.id);
-  const want = ids.map((id) => `<option value="${esc(id)}">${esc(id)}</option>`).join('');
-  if (sel.innerHTML !== want) sel.innerHTML = want;
-}
-
 async function manualStart() {
-  const id = manualEl('manualConsole').value;
+  const target = selectedManualTarget();
   manualEl('manualErr').textContent = '';
-  if (!id) return;
+  if (!target) {
+    manualEl('manualErr').textContent = 'Select a console above first.';
+    return;
+  }
+  const id = target.id;
   const r = await manualPost(manualPath(id, 'start'));
   if (!r.ok) {
     manualEl('manualErr').textContent = r.json.error || 'could not take ' + id;
@@ -172,7 +215,6 @@ async function manualStart() {
 async function manualLeave() {
   const id = manual.console;
   if (!id) return;
-  manual.queue = [];
   await manualPost(manualPath(id, 'stop'));
   manual.console = null;
   applyManualConsole(null);
@@ -191,17 +233,17 @@ async function sendTap(tap) {
   }
 }
 
-// Sends the queued taps one at a time, in the order pressed.
-async function pumpTaps() {
-  if (manual.sending) return;
+// At most one tap in flight at a time: presses while a tap is already in flight
+// are ignored so rapid mashing never queues up taps after you stop pressing.
+async function triggerTap(k) {
+  if (manual.state !== 'driving' || !manual.console || manual.sending) return false;
   manual.sending = true;
   try {
-    while (manual.queue.length && manual.console) {
-      await sendTap(manual.queue.shift());
-    }
+    await sendTap(k);
   } finally {
     manual.sending = false;
   }
+  return true;
 }
 
 function typingIn(target) {
@@ -215,16 +257,24 @@ function onManualKeydown(e) {
   const k = manualEntry(e.code);
   if (!k) return;
   e.preventDefault();
-  if (e.repeat) return;
+  if (e.repeat || manual.sending) return;
   const cap = manualCap(k.code);
   if (cap) cap.classList.toggle('down', true);
-  manual.queue.push(k);
-  pumpTaps();
+  triggerTap(k);
 }
 
 function onManualKeyup(e) {
   const cap = manualCap(e.code);
   if (cap) cap.classList.toggle('down', false);
+}
+
+function onManualPadClick(e) {
+  const btn = e.target && e.target.closest ? e.target.closest('button[data-code]') : null;
+  if (!btn) return;
+  const k = manualEntry(btn.dataset.code);
+  if (!k || manual.sending) return;
+  btn.classList.toggle('down', true);
+  triggerTap(k).finally(() => btn.classList.toggle('down', false));
 }
 
 // Leaving the page leaves the console (a keepalive request outlives the page).
@@ -239,6 +289,9 @@ function onManualPagehide() {
 
 renderManualKeys();
 renderManualState();
+if (manualEl('manualKeys').addEventListener) {
+  manualEl('manualKeys').addEventListener('click', onManualPadClick);
+}
 document.addEventListener('keydown', onManualKeydown);
 document.addEventListener('keyup', onManualKeyup);
 window.addEventListener('pagehide', onManualPagehide);

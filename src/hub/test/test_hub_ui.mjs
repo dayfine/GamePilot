@@ -857,15 +857,21 @@ test('Manual control: a keydown lights its cap, reaches the daemon as a tap, and
     const page = loadPageAgainst(hub.base);
     await page.sandbox.refreshAll();
     await waitFor('the panel', async () => !page.els('manualSection').classList.contains('hidden'));
-    page.els('manualConsole').value = 'b';
+    assert.match(page.els('manualState').textContent, /Target: .*\(b\)/);
     await page.sandbox.manualStart();
     assert.equal(page.els('manualState').textContent, 'b: driving');
     page.key('KeyX');
     assert.equal(page.els('manualKey-KeyX').classList.contains('down'), true);
+    // Rapid presses while a tap is already in flight are ignored (no queue buildup).
+    page.key('KeyZ');
+    page.key('KeyA');
     await waitFor('the log line', async () => logLines(page).length === 1);
+    await sleep(100);
+    assert.equal(logLines(page).length, 1);
     assert.match(logLines(page)[0], /class="ok">A · seq 42 · \d+ ms/);
-    const submit = hub.daemon.received.find((m) => m.method === 'submit');
-    assert.deepEqual(submit.params.commands, [{ press: ['A'], hold_ms: 100, cooldown_ms: 50 }]);
+    const submits = hub.daemon.received.filter((m) => m.method === 'submit');
+    assert.equal(submits.length, 1);
+    assert.deepEqual(submits[0].params.commands, [{ press: ['A'], hold_ms: 100, cooldown_ms: 50 }]);
     const lease = hub.daemon.received.find((m) => m.method === 'lease.acquire');
     assert.match(lease.params.owner, /^hub-manual:/);
   } finally {
@@ -880,7 +886,6 @@ test('Manual control: a tap the daemon refuses is logged with why',
     const page = loadPageAgainst(hub.base);
     await page.sandbox.refreshAll();
     await waitFor('the panel', async () => !page.els('manualSection').classList.contains('hidden'));
-    page.els('manualConsole').value = 'b';
     await page.sandbox.manualStart();
     page.key('KeyH');
     await waitFor('the log line', async () => logLines(page).length === 1);
@@ -944,7 +949,6 @@ test('Manual control: with the hub gone, a tap is logged as unreachable and the 
     const page = loadPageAgainst(hub.base);
     await page.sandbox.refreshAll();
     await waitFor('the panel', async () => !page.els('manualSection').classList.contains('hidden'));
-    page.els('manualConsole').value = 'b';
     await page.sandbox.manualStart();
     hub.killHub();
     await sleep(200);
@@ -956,7 +960,7 @@ test('Manual control: with the hub gone, a tap is logged as unreachable and the 
     await page.sandbox.loadManual();
     assert.equal(page.els('manualState').textContent, 'b: driving');
     await page.sandbox.manualLeave();
-    assert.equal(page.els('manualState').textContent, 'not driving');
+    assert.match(page.els('manualState').textContent, /Target: .*\(b\)/);
   } finally {
     await hub.stop();
   }

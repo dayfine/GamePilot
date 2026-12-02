@@ -49,18 +49,18 @@
   <section id="manualSection" class="hidden">
     <h2><span>Drive by Hand</span><span id="manualState" class="muted"></span></h2>
     <div class="row">
-      <label style="flex:0 1 240px">Console <select id="manualConsole"></select></label>
       <button id="manualStart" onclick="manualStart()">Take Control</button>
       <button id="manualLeave" class="secondary" onclick="manualLeave()" disabled>Leave</button>
+      <a id="manualWatchLink" class="btn-link hidden" target="_blank">Open Watch Page</a>
     </div>
     <div id="manualErr" class="err-banner"></div>
     <div id="manualBody" class="manual-body hidden">
       <div class="manual-screen">
         <img id="manualStream" alt="The console's live picture">
-        <div id="manualKeys" class="keymap"></div>
+        <div id="manualKeys" class="gamepad"></div>
       </div>
       <div class="manual-side">
-        <div class="muted">Each key is one tap (100 ms). Lit while down; a line below once the daemon pressed it.</div>
+        <div class="muted">Each key or click is one tap (100 ms); presses while a tap is in flight are ignored.</div>
         <ol id="manualLog" class="manual-log"></ol>
       </div>
     </div>
