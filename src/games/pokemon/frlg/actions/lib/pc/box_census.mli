@@ -4,10 +4,11 @@
     summary page's species as {!Party_species.read_shown} reads it and its star
     as {!Frlg_readers.Shiny_star} (the fork's ShinySymbolDetector), else the PC
     screens as {!Pc_box_look.look} reads them; each press is
-    {!Pc_deposit.press}. Boxes are numbered relative to the walk ("walked box 1"
-    is the one the PC opens on): FRLG shows no box number, only names, and no
-    reader reads a name as free text, so each box's grid with its title is kept
-    as a frame ([kept-box-<n>-1.png]) instead. New: the fork has no census. *)
+    {!Pc_deposit.press}. Each walked box's title frame is kept
+    ([kept-box-<n>-1.png]) and read for the Stars wallpaper
+    ({!Frlg_readers.Box_wallpaper}) and box title ({!Frlg_text.Box_title}) so
+    {!Box_numbering} resolves absolute box numbers (1..14). New: the fork has no
+    census. *)
 
 type count = {
   species : string;
@@ -15,15 +16,17 @@ type count = {
   shiny : int;  (** Of those whose summary was read, the ones with the star. *)
   unchecked : int;  (** Read by PKMN DATA only: shiny or not unknown. *)
   boxes : int list;
-      (** Where they are: [-1] the party, else the box relative to the walk
+      (** Where they are: [-1] the party, else the box number
           ({!Box_census_steps.entry}), ascending. *)
 }
 (** One species' count. *)
 
 val census :
   log:(string -> unit) -> check:(string -> bool) -> Box_census_steps.entry list
-(** The party, then the boxes, back on the overworld: every Pokémon by box and
-    slot, each logged, then each species' {!count}, by species. Fails as
+(** The party, then the boxes, back on the overworld: every Pokémon by absolute
+    box and row-major position, each logged, then each species' {!count}, by
+    species. Fails as [box_one_unread] or [box_numbers_disagree] (after logging
+    the relative entries) when absolute box numbering cannot be resolved, or as
     [box_census] naming why. *)
 
 val handlers :

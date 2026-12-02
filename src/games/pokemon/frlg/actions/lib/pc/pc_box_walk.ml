@@ -27,6 +27,11 @@ let columns = 6
 let box_slots = 30
 let total_boxes = 14
 
+let slot_position k =
+  let row = k / columns and col = k mod columns in
+  let c = if row mod 2 = 0 then col else columns - 1 - col in
+  (row * columns) + c
+
 (* The most presses a box change takes: START, RIGHT twice, DOWN, LEFT
    twice. *)
 let box_change_presses = 6

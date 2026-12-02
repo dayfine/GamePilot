@@ -78,6 +78,10 @@ val box_slots : int
 val total_boxes : int
 (** 14 (pokefirered [TOTAL_BOXES_COUNT]). *)
 
+val slot_position : int -> int
+(** Row-major position (0..29, [row * 6 + col]) of the walk's [k]th slot (0..29,
+    which snakes right on even rows and left on odd rows). *)
+
 val box_change_presses : int
 (** 6: the most presses a change of box takes (START, RIGHT twice on the title,
     DOWN, LEFT twice), each of which may wait out a screen that does not settle;
