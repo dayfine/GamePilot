@@ -13,7 +13,13 @@
    minimap's N, the walk to the beach, Nemona's dialog, the battle mashed
    through, the main menu opened); mom_sandwich: 01.05-mom-sandwich's third
    pass in a row (2026-11-30: the save, two camera turns, the walk up the
-   stairs to the gate, Mom's talk, the main menu opened).
+   stairs to the gate, Mom's talk, the main menu opened); mystery_cry:
+   01.07-mystery-cry's Violet pass (2026-12-01: unpacked minimap legs over
+   poco_path.pgm, fleeing two wild encounters mid-route, the mysterious cry
+   dialog, the main menu opened and saved); rescue_legendary:
+   01.08-rescue-legendary's Scarlet pass (2026-12-01: cliff_lookout minimap
+   leg, fall to beach, feeding Mom's Sandwich from Key Items, Inlet Grotto
+   cave navigation past Houndour wave and Houndoom escape, main menu opened).
 
    The others: the actual wire logs of gamepilot run sv.autostory using
    --replay video and the fake board. Both videos show the Packages glyph on a synthetic 720p
@@ -30,6 +36,9 @@ let map_tutorial_plan = Filename.concat plan_dir "01.02-map-tutorial.plan.json"
 let pick_starter_plan = Filename.concat plan_dir "01.03-pick-starter.plan.json"
 let mom_sandwich_plan = Filename.concat plan_dir "01.05-mom-sandwich.plan.json"
 let mystery_cry_plan = Filename.concat plan_dir "01.07-mystery-cry.plan.json"
+
+let rescue_legendary_plan =
+  Filename.concat plan_dir "01.08-rescue-legendary.plan.json"
 
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
@@ -101,6 +110,9 @@ let () =
            "recorded mystery cry (with wild-battle flee)"
            >:: replay ~save_end:true ~plan:mystery_cry_plan
                  ~options:[ "language=en" ] "mystery_cry.wire.jsonl" 0;
+           "recorded rescue legendary"
+           >:: replay ~plan:rescue_legendary_plan "rescue_legendary.wire.jsonl"
+                 0;
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;

@@ -1,0 +1,40 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "PA 008, PokemonSV_AutoStory_Segment_04.cpp (checkpoint_08)",
+    "notes": "Starts on Poco Path near the cliff where 01.07-mystery-cry ends. Walks one closed-loop minimap leg to the cliff lookout, falls to the beach, feeds Mom's Sandwich from Key Items, navigates Inlet Grotto past the Houndour wave and Houndoom cutscene, and ends with the main menu open outside the cave exit."
+  },
+  "checkpoint": {
+    "id": "01.08-rescue-legendary",
+    "title": "Rescue Koraidon/Miraidon and exit Inlet Grotto",
+    "events": [
+      {
+        "id": "cliff_lookout",
+        "kind": "walk",
+        "why": "walk to the cliff lookout overlooking Inlet Grotto until the dialog starts",
+        "args": {
+          "map": "poco_path",
+          "by": "walk",
+          "route": [
+            {"name": "cliff_lookout", "to": [408, 165], "radius": 6}
+          ],
+          "end": "dialog"
+        }
+      },
+      {
+        "id": "rescue_legendary",
+        "kind": "game_action",
+        "action": "rescue_legendary",
+        "why": "fall to the beach, feed Mom's Sandwich, and navigate Inlet Grotto past the Houndour wave and Houndoom escape"
+      },
+      {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "X until the main menu, where the fork ends each checkpoint"
+      }
+    ]
+  }
+}

@@ -39,12 +39,13 @@ let run_builtin ~save (event : Sv_engine.Plan.event) =
   | Talk | Answer _ | Scene | Named_action _ | Game _ -> unsupported event.id
 
 let game_actions ~options ~new_game ~change_settings ~map_tutorial ~pick_starter
-    =
+    ~rescue_legendary =
   [
     ("new_game", new_game_action ~options ~new_game);
     ("change_settings", ignoring_args change_settings);
     ("map_tutorial", ignoring_args map_tutorial);
     ("pick_starter", ignoring_args pick_starter);
+    ("rescue_legendary", ignoring_args rescue_legendary);
   ]
 
 (* The end save: none after the new game, which ends in the opening movie,
@@ -56,8 +57,9 @@ let end_save ~log ~save (checkpoint : Sv_engine.Plan.checkpoint) () =
   else save ()
 
 let run ?on_event ?save_end ~log ~backend ~l_stick_png ~options ~new_game
-    ~change_settings ~map_tutorial ~pick_starter ~walk_and_talk ~save checkpoint
-    =
+    ~change_settings ~map_tutorial ~pick_starter
+    ?(rescue_legendary = fun () -> unsupported "rescue_legendary")
+    ~walk_and_talk ~save checkpoint =
   let game : Sv_engine.Game.t =
     {
       run_own = run_own ~backend ~l_stick_png ~walk_and_talk;
@@ -65,7 +67,7 @@ let run ?on_event ?save_end ~log ~backend ~l_stick_png ~options ~new_game
       run_builtin = run_builtin ~save;
       game_actions =
         game_actions ~options ~new_game ~change_settings ~map_tutorial
-          ~pick_starter;
+          ~pick_starter ~rescue_legendary;
       flag_holds = (fun _ -> false);
       position = (fun () -> None);
       between_rounds = (fun () -> unsupported "repeat");

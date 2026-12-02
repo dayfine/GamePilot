@@ -10,6 +10,7 @@
   nemona_battle.wire.jsonl
   mom_sandwich.wire.jsonl
   mystery_cry.wire.jsonl
+  rescue_legendary.wire.jsonl
   ../../plans/00.01-opening-movie.plan.json
   ../../plans/00.00-new-game.plan.json
   ../../plans/01.01-options.plan.json
@@ -18,6 +19,7 @@
   ../../plans/01.04-nemona-battle.plan.json
   ../../plans/01.05-mom-sandwich.plan.json
   ../../plans/01.07-mystery-cry.plan.json
+  ../../plans/01.08-rescue-legendary.plan.json
   ../../../../assets/maps/poco_path.pgm)
  (libraries
   ounit2
@@ -92,3 +94,11 @@
   (with-stdout-to
    mystery_cry.wire.jsonl
    (run gzip -dc mystery_cry.wire.jsonl.gz))))
+
+(rule
+ (targets rescue_legendary.wire.jsonl)
+ (deps rescue_legendary.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   rescue_legendary.wire.jsonl
+   (run gzip -dc rescue_legendary.wire.jsonl.gz))))
