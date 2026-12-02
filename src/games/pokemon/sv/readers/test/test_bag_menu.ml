@@ -13,6 +13,7 @@ let stats (r, g, b) : Wire.probe_result =
   Wire.Color_stats { mean = { r; g; b }; stddev = { r = 2.; g = 2.; b = 2. } }
 
 let orange = stats (226., 107., 13.)
+let purple = stats (151., 60., 228.)
 let yellow = stats (250., 200., 0.)
 let grey = stats (211., 216., 223.)
 let sky = stats (100., 180., 240.)
@@ -29,7 +30,13 @@ let test_bag_states _ =
     (Bag_menu.read (measurements orange yellow))
     (equal_to Bag_menu.Row2_selected);
   assert_that
+    (Bag_menu.read (measurements purple yellow))
+    (equal_to Bag_menu.Row2_selected);
+  assert_that
     (Bag_menu.read (measurements orange grey))
+    (equal_to Bag_menu.Open);
+  assert_that
+    (Bag_menu.read (measurements purple grey))
     (equal_to Bag_menu.Open);
   assert_that
     (Bag_menu.read (measurements sky yellow))
