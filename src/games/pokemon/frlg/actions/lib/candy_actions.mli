@@ -11,4 +11,5 @@
 val handlers :
   log:(string -> unit) ->
   party:Party_roster.t ref ->
+  options:Run_options.t ->
   (string * Pokemon_engine.Game.game_action) list

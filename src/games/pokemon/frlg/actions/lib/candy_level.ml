@@ -179,3 +179,78 @@ let run game_steps (goal : Candy_plan.goal) ~slot =
       game_steps.log
         ("Candy level: " ^ Pokemon_engine.Failure.cause_to_string cause ^ ".");
       Error cause
+
+let use_one_for_evolve game_steps policy ~slot ~evolutions fed =
+  match game_steps.use_candy ~slot policy with
+  | Out_of_candies ->
+      close_then_fail game_steps
+        (fail "out_of_candies"
+           "no Rare Candy left: slot %d evolved %d/%d times after %d candies"
+           slot
+           (List.length fed.evolutions)
+           evolutions fed.count)
+  | Failed why -> fail "rare_candy_failed" "%s" why
+  | Stopped cause -> Error cause
+  | Used o when o.levels = 0 ->
+      close_then_fail game_steps
+        (fail "no_effect" "the candy did not take on slot %d after %d candies"
+           slot fed.count)
+  | Used o -> Ok (add fed o)
+
+let rec feed_until_evolve game_steps policy ~slot ~evolutions ~max_candies fed =
+  if List.length fed.evolutions >= evolutions then
+    let* () = game_steps.close_bag () in
+    Ok fed
+  else if fed.count >= max_candies then
+    close_then_fail game_steps
+      (fail "max_candies" "%d candies used and slot %d evolved %d/%d times"
+         fed.count slot
+         (List.length fed.evolutions)
+         evolutions)
+  else
+    let* fed = use_one_for_evolve game_steps policy ~slot ~evolutions fed in
+    feed_until_evolve game_steps policy ~slot ~evolutions ~max_candies fed
+
+let open_and_evolve game_steps policy ~slot ~evolutions ~max_candies =
+  let* opened = game_steps.open_bag () in
+  match opened with
+  | No_candy ->
+      fail "out_of_candies" "no Rare Candy in the bag for slot %d" slot
+  | Not_opened why -> fail "rare_candy_failed" "%s" why
+  | Opened ->
+      feed_until_evolve game_steps policy ~slot ~evolutions ~max_candies start
+
+let evolved_summary game_steps policy ~slot ~evolutions ~max_candies =
+  if evolutions <= 0 || max_candies <= 0 then
+    fail "bad_args" "evolutions (%d) and max_candies (%d) must be positive"
+      evolutions max_candies
+  else
+    let* fed =
+      open_and_evolve game_steps policy ~slot ~evolutions ~max_candies
+    in
+    let* member = game_steps.read_member ~slot in
+    match member with
+    | None -> fail "no_summary" "slot %d's summary did not read" slot
+    | Some m -> (
+        match m.level with
+        | None -> fail "level_unread" "the summary's level did not read"
+        | Some level -> Ok (report m level fed))
+
+let run_until_evolve game_steps policy ~slot ~evolutions ~max_candies =
+  game_steps.log
+    (Printf.sprintf
+       "Candy evolve: slot %d until %d evolution%s (at most %d candies)." slot
+       evolutions
+       (if evolutions = 1 then "" else "s")
+       max_candies);
+  match evolved_summary game_steps policy ~slot ~evolutions ~max_candies with
+  | Ok r ->
+      game_steps.log
+        (Printf.sprintf
+           "Candy evolve: slot %d evolved into Lv %d %s after %d candies." slot
+           r.level r.species r.candies);
+      Ok r
+  | Error cause ->
+      game_steps.log
+        ("Candy evolve: " ^ Pokemon_engine.Failure.cause_to_string cause ^ ".");
+      Error cause

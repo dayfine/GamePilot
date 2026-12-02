@@ -17,7 +17,7 @@ Each page ends with "How it works", for developers: the ported files, the mechan
 | [Team Training](frlg/team_training.md) | `frlg.team_training` | mGBA, the Switch | Copies Rare Candies with the Mail Glitch to level the team. |
 | [Catcher Prep](frlg/catcher_prep.md) | `frlg.catcher_prep` | mGBA, the Switch | Catches Paras and levels it into a Spore Parasect for wild hunts. |
 | [Dex Collection](frlg/dex_collection.md) | `frlg.dex_collection` | mGBA, the Switch | Catches Pokemon the Pokedex lacks, toward the National Pokedex. |
-| [Dex Evolutions](frlg/dex_evolutions.md) | `frlg.dex_evolutions` | the Switch | Evolves caught Pokemon with stones and Rare Candies for the Pokedex, and levels the Spore catcher. |
+| [Dex Evolutions](frlg/dex_evolutions.md) | `frlg.dex_evolutions` | mGBA, the Switch | Evolves a party Pokemon with Rare Candies or an evolution stone. |
 | [Wild RNG](frlg/wild_rng.md) | `frlg.wild_rng` | mGBA | Catches a chosen shiny wild Pokemon by timing the game's random numbers. |
 | [Static RNG](frlg/static_rng.md) | `frlg.static_rng` | mGBA, the Switch | Catches a shiny static Pokemon by timing the game's random numbers. |
 | [Gift RNG](frlg/gift_rng.md) | `frlg.gift_rng` | mGBA, the Switch | Claims a shiny gift Pokemon by timing the game's random numbers. |
