@@ -14,3 +14,8 @@
   gamepilot.wire
   gamepilot.swsh_readers
   image_probe_fixtures))
+
+(test
+ (name test_new_game_screen)
+ (modules test_new_game_screen)
+ (libraries ounit2 gamepilot.effects gamepilot.wire gamepilot.swsh_readers))
