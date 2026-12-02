@@ -1,0 +1,39 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts inside Wedgehurst Station after catching Galarian Slowpoke. Walks east to the DLC attendant, selects Crown Tundra Station, rides the train, and saves upon regaining control inside Crown Tundra Station."
+  },
+  "checkpoint": {
+    "id": "01.19-crown-tundra-station",
+    "title": "Board train to Crown Tundra Station",
+    "events": [
+      {
+        "id": "walk_to_attendant",
+        "kind": "walk",
+        "why": "Walk east to the Wedgehurst Station DLC attendant.",
+        "args": {
+          "legs": [
+            [85, 420],
+            [350, 140]
+          ],
+          "end": "done",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "board_crown_tundra",
+        "kind": "game_action",
+        "action": "board_crown_tundra",
+        "why": "Talk to the Wedgehurst Station attendant, confirm Crown Tundra Station appears in the destination menu, and board the train."
+      },
+      {
+        "id": "arrive_crown_tundra",
+        "kind": "mash_until_overworld",
+        "why": "Clear the train departure and arrival cutscene until free overworld control inside Crown Tundra Station."
+      }
+    ]
+  }
+}

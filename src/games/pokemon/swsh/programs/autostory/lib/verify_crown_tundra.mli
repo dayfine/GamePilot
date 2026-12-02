@@ -22,3 +22,9 @@ val run :
     of the player, advances his greeting until the 3-row destination menu
     containing "Crown Tundra Station" appears, logs confirmation, cancels the
     menu with [B], and returns [Ok ()] once free overworld control returns. *)
+
+val board :
+  game_steps -> timeout_ms:int -> (unit, Engine_run.Failure.cause) result
+(** [board steps ~timeout_ms] talks to the Wedgehurst Station attendant until
+    the 3-row destination menu appears, selects "Crown Tundra Station" (row 1),
+    and presses [A] to board the train. *)

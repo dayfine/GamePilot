@@ -1,6 +1,6 @@
 # AutoStory
 
-Plays Pokémon Sword and Shield from the first controllable frame in Postwick Home through the early story up to catching the Galarian Slowpoke in Wedgehurst Station and verifying that **Crown Tundra Station** is available in the station attendant's destination menu (unlocking the Crown Tundra DLC and Dynamax Adventures).
+Plays Pokémon Sword and Shield from the first controllable frame in Postwick Home through the early story, catching the Galarian Slowpoke in Wedgehurst Station, boarding the train to **Crown Tundra Station**, clearing Peony's Slippery Slope intro battle, and entering the **Max Lair** (Dynamax Adventure cave).
 
 <!-- generated:backends -->
 Runs on: the Switch.
@@ -19,7 +19,7 @@ Runs on: the Switch.
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 01.01-options-and-save --to 01.19-verify-crown-tundra --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 01.01-options-and-save --to 01.23-enter-max-lair --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -47,14 +47,18 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 01.01-op
 | 01.16-meetup-spot-box-link | Exit Wild Area Station to the Meetup Spot, get the Box Link from Sonia, and save |
 | 01.17-return-to-wedgehurst | Trigger and clear Avery's arrival cutscene in Wedgehurst Station |
 | 01.18-catch-slowpoke | Catch the Galarian Slowpoke in Wedgehurst Station |
-| 01.19-verify-crown-tundra | Verify Crown Tundra Station in Wedgehurst Station destination menu |
+| 01.19-crown-tundra-station | Board train to Crown Tundra Station |
+| 01.20-exit-crown-tundra-station | Exit Crown Tundra Station into Slippery Slope |
+| 01.21-peony-battle | Clear Peony intro cutscene and battle in Slippery Slope |
+| 01.22-max-lair-approach | Walk down Slippery Slope to the Max Lair entrance |
+| 01.23-enter-max-lair | Enter the Max Lair and clear the Dynamax Adventure intro |
 
-<!-- plans: 03c9e3530623 -->
+<!-- plans: 0126434663cc -->
 <!-- /generated -->
 
 ## When it stops
 
-The final checkpoint (`01.19-verify-crown-tundra`) talks to the Wedgehurst Station DLC attendant, confirms that **Crown Tundra Station** appears in the 3-row destination menu, cancels the menu back to the overworld, and saves in Wedgehurst Station.
+The final checkpoint (`01.23-enter-max-lair`) walks through the Max Lair cave archway from Slippery Slope, clears Peony and the Scientist's interior intro cutscene, and saves inside the Max Lair right in front of the Dynamax Adventure Scientist.
 
 <!-- preflight: SwSh's plans state no pre-flight -->
 

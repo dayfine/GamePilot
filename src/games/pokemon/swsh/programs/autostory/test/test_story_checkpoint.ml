@@ -113,6 +113,15 @@ let () =
     [ Confirm; right; up; up; Save ];
   let leg ms = `List [ `List [ `Int 0; `Int ms ] ] in
   let args = [ ("legs", leg 200); ("end", `String "fade_black") ] in
+  (match Swsh_plan_format.action_of_plan ~game:"swsh" "walk" with
+  | None -> failwith "missing walk decoder"
+  | Some decode -> (
+      match
+        decode ~where:"args." (("style", `String "free_camera") :: args)
+      with
+      | Ok (Swsh_rules.Action.Walk { style = Free_camera; _ }) -> ()
+      | Ok _ -> failwith "expected free_camera walk style"
+      | Error reason -> failwith reason));
   check_walk_args (("style", `String "face_then_walk") :: args) "args.style";
   check_walk_args (("earliest_end_ms", `Int 201) :: args) "args.earliest_end_ms";
   check_walk_args [ ("legs", leg 0); ("end", `String "fade_black") ] "args.legs";

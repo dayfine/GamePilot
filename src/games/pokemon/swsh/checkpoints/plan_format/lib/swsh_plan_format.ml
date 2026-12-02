@@ -18,10 +18,11 @@ let end_event ~where args =
         F.error "%send must be fade_white, fade_black, dialog, prompt or done."
           where
 
-let steer ~where args =
+let walk_style ~where args =
   match F.string_opt ~where "style" args with
-  | Ok (None | Some "steer") -> Ok ()
-  | Ok (Some _) -> F.error "%sstyle must be steer." where
+  | Ok (None | Some "steer") -> Ok T.Steer
+  | Ok (Some "free_camera") -> Ok T.Free_camera
+  | Ok (Some _) -> F.error "%sstyle must be steer or free_camera." where
   | Error reason -> Error reason
 
 let duration ~where args name =
@@ -46,12 +47,12 @@ let walk_args ~where args =
       [ "legs"; "end"; "style"; "wait_before_ms"; "earliest_end_ms" ]
       args
   in
-  let* () = steer ~where args in
+  let* style = walk_style ~where args in
   let* endpoint = end_event ~where args in
   let* wait_before_ms = duration ~where args "wait_before_ms" in
   let* earliest_end_ms = duration ~where args "earliest_end_ms" in
   let+ legs = bounded_legs ~where args ~earliest_end_ms in
-  ({ legs; endpoint; wait_before_ms; earliest_end_ms } : T.walk)
+  ({ legs; style; endpoint; wait_before_ms; earliest_end_ms } : T.walk)
 
 let walk ~where args =
   Result.map (fun w -> T.Action.Walk w) (walk_args ~where args)

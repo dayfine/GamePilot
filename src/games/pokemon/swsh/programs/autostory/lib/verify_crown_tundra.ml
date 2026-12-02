@@ -40,15 +40,12 @@ let cancel_to_overworld steps =
   in
   loop 0
 
-let run steps ~timeout_ms =
+let wait_for_menu steps ~timeout_ms =
   let inp = input steps in
   let deadline = steps.now () +. float_of_int timeout_ms in
   let rec loop ~talked ~idle =
     let s = steps.read_screen () in
-    if s.station_menu then (
-      steps.log
-        "SwSh DLC check: observed Crown Tundra Station in destination menu.";
-      cancel_to_overworld steps)
+    if s.station_menu then Ok ()
     else if steps.now () >= deadline then
       Error
         (Failure.cause "crown_tundra_not_shown"
@@ -68,3 +65,23 @@ let run steps ~timeout_ms =
       loop ~talked ~idle:(idle + 1))
   in
   loop ~talked:false ~idle:0
+
+let run steps ~timeout_ms =
+  match wait_for_menu steps ~timeout_ms with
+  | Error _ as err -> err
+  | Ok () ->
+      steps.log
+        "SwSh DLC check: observed Crown Tundra Station in destination menu.";
+      cancel_to_overworld steps
+
+let board steps ~timeout_ms =
+  match wait_for_menu steps ~timeout_ms with
+  | Error _ as err -> err
+  | Ok () ->
+      let inp = input steps in
+      steps.log
+        "SwSh DLC: observed Crown Tundra Station; boarding train to Crown \
+         Tundra.";
+      Input.press inp Wire.Down cancel_release_ms;
+      Input.press inp Wire.A talk_release_ms;
+      Ok ()

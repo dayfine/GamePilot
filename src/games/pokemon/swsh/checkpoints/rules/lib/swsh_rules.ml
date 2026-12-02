@@ -1,7 +1,10 @@
 module Pose = Engine_rules.Zone_pose
 
+type walk_style = Steer | Free_camera
+
 type walk = {
   legs : Engine_rules.Stick_leg.t list;
+  style : walk_style;
   endpoint : Engine_rules.Stick_endpoint.t option;
   wait_before_ms : int;
   earliest_end_ms : int;
@@ -14,14 +17,19 @@ module Action = struct
     | Mash_until_overworld of { b_after_a : bool }
     | Open_menu
 
-  let walk_to_string { legs; endpoint; wait_before_ms; earliest_end_ms } =
+  let walk_prefix = function
+    | Steer -> "walk"
+    | Free_camera -> "free-camera-walk"
+
+  let walk_to_string { legs; style; endpoint; wait_before_ms; earliest_end_ms }
+      =
     let end_part =
       match endpoint with
       | Some e -> [ "until " ^ Engine_rules.Stick_endpoint.name e ]
       | None -> [ "until done" ]
     in
     String.concat " "
-      (("walk" :: List.map Engine_rules.Stick_leg.to_string legs)
+      ((walk_prefix style :: List.map Engine_rules.Stick_leg.to_string legs)
       @ (if wait_before_ms > 0 then
            [ Printf.sprintf "after %d ms" wait_before_ms ]
          else [])

@@ -27,7 +27,7 @@
             [348, 8000]
           ],
           "end": "dialog",
-          "style": "steer"
+          "style": "free_camera"
         }
       },
       {

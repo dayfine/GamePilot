@@ -118,17 +118,22 @@ let run_builtin menu_steps mash_steps (event : Swsh_engine.Plan.event) =
   | Talk -> run_talk mash_steps
   | _ -> Error (Engine_run.Failure.cause ~repeats:true "unsupported" event.id)
 
+let run_catch mash_steps _ _ =
+  Catch_pokemon.run mash_steps ~max_balls:catch_max_balls
+    ~timeout_ms:default_mash_timeout_ms
+
+let run_verify_station station_steps _ _ =
+  Verify_crown_tundra.run station_steps ~timeout_ms:station_check_timeout_ms
+
+let run_board_station station_steps _ _ =
+  Verify_crown_tundra.board station_steps ~timeout_ms:station_check_timeout_ms
+
 let game_actions ~options_steps ~mash_steps ~station_steps =
   [
     ("set_options", fun _ _ -> Set_options.run options_steps);
-    ( "catch_wild",
-      fun _ _ ->
-        Catch_pokemon.run mash_steps ~max_balls:catch_max_balls
-          ~timeout_ms:default_mash_timeout_ms );
-    ( "verify_crown_tundra",
-      fun _ _ ->
-        Verify_crown_tundra.run station_steps
-          ~timeout_ms:station_check_timeout_ms );
+    ("catch_wild", run_catch mash_steps);
+    ("verify_crown_tundra", run_verify_station station_steps);
+    ("board_crown_tundra", run_board_station station_steps);
   ]
 
 let mk_menu_steps ~log : Menu_ops.game_steps =
