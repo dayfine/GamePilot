@@ -1,0 +1,88 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "PA 007, PokemonSV_AutoStory_Segment_03.cpp (checkpoint_07)",
+    "notes": "Starts on Poco Path facing Nemona where 01.06-catch-tutorial ends. Follows Poco Path east and north to the cliff overlooking Inlet Grotto as five closed-loop minimap map-leg events (poco_path.pgm), mashes A through the mysterious cry dialog until the overworld returns, and ends with the main menu open; the runner owns saving at the end. Passed 3/3 on Scarlet (2026-12-01)."
+  },
+  "checkpoint": {
+    "id": "01.07-mystery-cry",
+    "title": "Reach the cliff and trigger the mysterious cry",
+    "events": [
+      {
+        "id": "past_nemona",
+        "kind": "walk",
+        "why": "step around Nemona up Poco Path",
+        "args": {
+          "map": "poco_path",
+          "by": "walk",
+          "route": [
+            {"name": "past_nemona", "to": [256, 265], "radius": 6}
+          ]
+        }
+      },
+      {
+        "id": "path_bend",
+        "kind": "walk",
+        "why": "reach the bend at the top of Poco Path",
+        "args": {
+          "map": "poco_path",
+          "by": "walk",
+          "route": [
+            {"name": "path_bend", "to": [254, 246], "radius": 6}
+          ]
+        }
+      },
+      {
+        "id": "east_path",
+        "kind": "walk",
+        "why": "follow the dirt road east past the grass",
+        "args": {
+          "map": "poco_path",
+          "by": "walk",
+          "route": [
+            {"name": "east_path", "to": [332, 244], "radius": 8}
+          ]
+        }
+      },
+      {
+        "id": "cliff_turn",
+        "kind": "walk",
+        "why": "round the bend northeast toward the cliff path",
+        "args": {
+          "map": "poco_path",
+          "by": "walk",
+          "route": [
+            {"name": "cliff_turn", "to": [362, 224], "radius": 8}
+          ]
+        }
+      },
+      {
+        "id": "cliff_edge",
+        "kind": "walk",
+        "why": "walk north along the cliff overlooking Inlet Grotto until the mysterious cry dialog",
+        "args": {
+          "map": "poco_path",
+          "by": "walk",
+          "route": [
+            {"name": "cliff_edge", "to": [368, 175], "radius": 8}
+          ],
+          "end": "dialog"
+        }
+      },
+      {
+        "id": "mystery_cry",
+        "kind": "mash_until_overworld",
+        "why": "A mashed through the mysterious cry dialog until the overworld returns",
+        "args": {}
+      },
+      {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "X until the main menu, where the fork ends each checkpoint"
+      }
+    ]
+  }
+}

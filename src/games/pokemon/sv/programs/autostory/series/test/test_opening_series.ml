@@ -29,12 +29,13 @@ let settings_plan = Filename.concat plan_dir "01.01-options.plan.json"
 let map_tutorial_plan = Filename.concat plan_dir "01.02-map-tutorial.plan.json"
 let pick_starter_plan = Filename.concat plan_dir "01.03-pick-starter.plan.json"
 let mom_sandwich_plan = Filename.concat plan_dir "01.05-mom-sandwich.plan.json"
+let mystery_cry_plan = Filename.concat plan_dir "01.07-mystery-cry.plan.json"
 
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
 
-let replay ?(plan = plan) ?(options = []) log code _ =
-  match Runs.replay log plan options with
+let replay ?(save_end = false) ?(plan = plan) ?(options = []) log code _ =
+  match Runs.replay ~save_end log plan options with
   | Ok actual -> assert_equal ~printer:string_of_int code actual
   | Error message -> assert_failure message
 
@@ -97,6 +98,9 @@ let () =
            >:: replay ~plan:nemona_battle_plan "nemona_battle.wire.jsonl" 0;
            "recorded Mom's sandwich"
            >:: replay ~plan:mom_sandwich_plan "mom_sandwich.wire.jsonl" 0;
+           "recorded mystery cry (with wild-battle flee)"
+           >:: replay ~save_end:true ~plan:mystery_cry_plan
+                 ~options:[ "language=en" ] "mystery_cry.wire.jsonl" 0;
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;

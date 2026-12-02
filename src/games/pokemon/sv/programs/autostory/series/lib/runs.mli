@@ -14,8 +14,10 @@ val run_series :
 (** Load the selected plans and prompt asset before claiming the console. The
     pre-save opening can only be attempted once per prepared start. *)
 
-val replay : string -> string -> string list -> (int, string) result
-(** Replay the opening from its series wire log, including the initial-screen
+val replay :
+  ?save_end:bool -> string -> string -> string list -> (int, string) result
+(** Replay a checkpoint from its series wire log, including the initial-screen
     check and failure-frame request, with the run's options given as [key=value]
-    args (the registry's: [game], [starter], [language], [look], [name]).
+    args (the registry's: [game], [starter], [language], [look], [name]). Pass
+    [~save_end:true] when the wire log was recorded with [--save-after-pass].
     Returns the checkpoint outcome when the wire requests agree. *)
