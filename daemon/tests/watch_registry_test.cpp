@@ -31,18 +31,19 @@ namespace {
 const std::string kDir =
     std::string(GAMEPILOT_TEST_OUTPUT_DIR) + "/watch_registry";
 
-RegistryEntry entry(std::int64_t pid, const std::string& checkpoint) {
+RegistryEntry entry(std::int64_t pid, const std::string& checkpoint,
+                    std::int64_t started_ms = unix_now_ms()) {
   return RegistryEntry{pid,
                        47950,
                        "127.0.0.1",
                        "mgba",
                        "/runs/2026-11-23-" + checkpoint + "-testing-1",
                        checkpoint,
-                       1795435200000};
+                       started_ms};
 }
 
 void check_entry_json() {
-  const RegistryEntry written = entry(4242, "mg-02");
+  const RegistryEntry written = entry(4242, "mg-02", 1795435200000);
   const auto read = parse_registry_entry(registry_entry_json(written));
   CHECK(read && read->pid == 4242 && read->port == 47950 &&
         read->listen == "127.0.0.1" && read->backend == "mgba" &&
@@ -70,12 +71,12 @@ void check_entry_file() {
   CHECK(live_entries(kDir).empty());  // no folder yet
   std::string path;
   {
-    const RegistryFile file(kDir, entry(own_pid(), "mg-01"));
+    const RegistryEntry own = entry(own_pid(), "mg-01");
+    const RegistryFile file(kDir, own);
     path = file.path();
     CHECK(fs::exists(path));
     // One JSON line as it is: no BOM, no CR (other readers parse it too).
-    CHECK(fs::file_size(path) ==
-          registry_entry_json(entry(own_pid(), "mg-01")).size() + 1);
+    CHECK(fs::file_size(path) == registry_entry_json(own).size() + 1);
     CHECK(path.ends_with("/" + std::to_string(own_pid()) + ".json"));
     const auto live = live_entries(kDir);
     CHECK(live.size() == 1 && live[0].pid == own_pid() &&
@@ -92,8 +93,21 @@ void check_stale_entries() {
   CHECK(process_alive(own_pid()));
   CHECK(!process_alive(kDead));
   CHECK(!process_alive(0));
+  const auto own_start = process_start_ms(own_pid());
+  CHECK(own_start.has_value() && *own_start <= unix_now_ms());
+  CHECK(!process_start_ms(kDead).has_value());
+  CHECK(!process_start_ms(0).has_value());
+  CHECK(process_alive_since(own_pid(), unix_now_ms()));
+  CHECK(process_alive_since(own_pid(), 0));
+  // A record written before this process started belongs to a dead predecessor
+  // whose pid was recycled.
+  const std::int64_t stale_ms = *own_start - 60000;
+  CHECK(!process_alive_since(own_pid(), stale_ms));
+  CHECK(!process_alive_since(kDead, unix_now_ms()));
   pa::string_to_file(kDir + "/" + std::to_string(kDead) + ".json",
                      registry_entry_json(entry(kDead, "mg-03")));
+  pa::string_to_file(kDir + "/recycled.json",
+                     registry_entry_json(entry(own_pid(), "mg-old", stale_ms)));
   pa::string_to_file(kDir + "/junk.json", "{");
   pa::string_to_file(kDir + "/notes.txt",
                      registry_entry_json(entry(own_pid(), "mg-09")));
@@ -108,9 +122,11 @@ void check_stale_entries() {
   CHECK(live.size() == 1 && live[0].checkpoint == "mg-04");
 
   // In pid order; `alive` decides what is stale.
-  const auto all = live_entries(kDir, [](std::int64_t) { return true; });
-  CHECK(all.size() == 4 && all[0].pid == own_pid() && all[1].pid == kDead &&
-        all[2].pid == kDead + 5 && all[3].pid == kDead + 7);
+  const auto all =
+      live_entries(kDir, [](std::int64_t, std::int64_t) { return true; });
+  CHECK(all.size() == 5 && all[0].pid == own_pid() && all[1].pid == own_pid() &&
+        all[2].pid == kDead && all[3].pid == kDead + 5 &&
+        all[4].pid == kDead + 7);
 }
 
 void check_hub() {
@@ -334,13 +350,14 @@ void check_hub_sources() {
 // A series' record as the runner writes it (series_watch.mli): three
 // checkpoints, the first passed after a retry, the second's run going.
 std::string series_json(const std::string& id, std::int64_t pid,
-                        const std::string& result, const std::string& run) {
+                        const std::string& result, const std::string& run,
+                        std::int64_t started_ms = unix_now_ms()) {
   return "{\"series\":\"" + id + "\",\"pid\":" + std::to_string(pid) +
          ",\"game\":\"plza\",\"program\":\"plza.autostory\","
          "\"from\":\"01.00a\",\"to\":\"01.01\",\"mode\":\"testing\","
-         "\"backend\":\"switch\",\"started_ms\":1795435100000,"
-         "\"result\":\"" +
-         result + "\"" + (run.empty() ? "" : ",\"run\":\"" + run + "\"") +
+         "\"backend\":\"switch\",\"started_ms\":" +
+         std::to_string(started_ms) + ",\"result\":\"" + result + "\"" +
+         (run.empty() ? "" : ",\"run\":\"" + run + "\"") +
          ",\"checkpoints\":["
          "{\"id\":\"01.00a\",\"state\":\"passed\",\"runs\":["
          "{\"run\":\"a1\",\"n\":1,\"attempt\":1,\"result\":\"fail\"},"
@@ -360,8 +377,8 @@ void write_series(const std::string& registry, const std::string& id,
 }
 
 void check_series_record() {
-  const auto read = parse_series_record(
-      series_json("s1", 42, "running", "2026-11-23-mg-07-testing-1"));
+  const auto read = parse_series_record(series_json(
+      "s1", 42, "running", "2026-11-23-mg-07-testing-1", 1795435100000));
   CHECK(read && read->id == "s1" && read->pid == 42 &&
         read->started_ms == 1795435100000 && read->result == "running" &&
         read->run == "2026-11-23-mg-07-testing-1");
@@ -376,12 +393,16 @@ void check_series_record() {
     CHECK(!parse_series_record(bad));
   }
 
-  // Live: the runner's pid is alive and the series has not ended.
+  // Live: the runner's pid is alive (and not recycled) and the series has not
+  // ended.
   fs::remove_all(kDir);
   CHECK(live_series(kDir).empty());  // no folder yet
   constexpr std::int64_t kDead = 999999001;
+  const std::int64_t stale_ms = *process_start_ms(own_pid()) - 60000;
   write_series(kDir, "s-live", series_json("s-live", own_pid(), "running", ""));
   write_series(kDir, "s-dead", series_json("s-dead", kDead, "running", ""));
+  write_series(kDir, "s-recycled",
+               series_json("s-recycled", own_pid(), "running", "", stale_ms));
   write_series(kDir, "s-done", series_json("s-done", own_pid(), "pass", ""));
   pa::FileIO junk(kDir + "/series/junk.json",
                   pa::FileMode::WRITE | pa::FileMode::BINARY);
@@ -398,8 +419,8 @@ void check_series_record() {
 // The hub's lists with a series: its runs carry its id; /live goes to the
 // series while it is the newest, even between its runs.
 void check_hub_series_lists() {
-  const SeriesRecord series = *parse_series_record(
-      series_json("s1", 42, "running", "2026-11-23-mg-07-testing-1"));
+  const SeriesRecord series = *parse_series_record(series_json(
+      "s1", 42, "running", "2026-11-23-mg-07-testing-1", 1795435100000));
   RegistryEntry in_series = entry(12, "mg-07");
   in_series.started_ms = 1795435200000;
   RegistryEntry alone = entry(13, "mg-05");

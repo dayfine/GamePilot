@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 #include <exception>
+#include <limits>
 #include <stdexcept>
 #include <string_view>
 
@@ -18,6 +19,12 @@
 #include <unistd.h>
 
 #include <cerrno>
+#ifdef __APPLE__
+#include <sys/sysctl.h>
+#elif defined(__linux__)
+#include <fstream>
+#include <sstream>
+#endif
 #endif
 
 namespace gamepilot {
@@ -120,8 +127,118 @@ bool process_alive(std::int64_t pid) {
 #endif
 }
 
+std::optional<std::int64_t> process_start_ms(std::int64_t pid) {
+  if (pid <= 0) {
+    return std::nullopt;
+  }
+#ifdef _WIN32
+  HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE,
+                               static_cast<DWORD>(pid));
+  if (process == nullptr) {
+    return std::nullopt;
+  }
+  FILETIME creation{};
+  FILETIME exit_time{};
+  FILETIME kernel{};
+  FILETIME user{};
+  const BOOL ok =
+      GetProcessTimes(process, &creation, &exit_time, &kernel, &user);
+  CloseHandle(process);
+  if (ok == 0) {
+    return std::nullopt;
+  }
+  // FILETIME is 100 ns ticks since 1601-01-01 UTC.
+  constexpr std::uint64_t kWindowsToUnixEpoch100Ns = 116444736000000000ULL;
+  const std::uint64_t ticks =
+      (static_cast<std::uint64_t>(creation.dwHighDateTime) << 32) |
+      static_cast<std::uint64_t>(creation.dwLowDateTime);
+  if (ticks < kWindowsToUnixEpoch100Ns) {
+    return std::nullopt;
+  }
+  return static_cast<std::int64_t>((ticks - kWindowsToUnixEpoch100Ns) / 10000);
+#elif defined(__APPLE__)
+  if (pid > std::numeric_limits<int>::max()) {
+    return std::nullopt;
+  }
+  int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PID, static_cast<int>(pid)};
+  struct kinfo_proc info{};
+  std::size_t size = sizeof(info);
+  if (sysctl(mib, 4, &info, &size, nullptr, 0) != 0 || size == 0) {
+    return std::nullopt;
+  }
+  const timeval& start = info.kp_proc.p_starttime;
+  return static_cast<std::int64_t>(start.tv_sec) * 1000 +
+         static_cast<std::int64_t>(start.tv_usec) / 1000;
+#elif defined(__linux__)
+  std::ifstream stat_file("/proc/" + std::to_string(pid) + "/stat");
+  std::string line;
+  if (!std::getline(stat_file, line)) {
+    return std::nullopt;
+  }
+  const std::size_t rparen = line.rfind(')');
+  if (rparen == std::string::npos) {
+    return std::nullopt;
+  }
+  std::istringstream fields(line.substr(rparen + 1));
+  std::string token;
+  // Field 22 (starttime) is the 20th token after "(comm)".
+  for (int i = 0; i < 20; ++i) {
+    if (!(fields >> token)) {
+      return std::nullopt;
+    }
+  }
+  std::int64_t start_ticks = 0;
+  try {
+    start_ticks = std::stoll(token);
+  } catch (const std::exception&) {
+    return std::nullopt;
+  }
+  const long ticks_per_sec = sysconf(_SC_CLK_TCK);
+  if (ticks_per_sec <= 0) {
+    return std::nullopt;
+  }
+  std::ifstream boot_file("/proc/stat");
+  std::string boot_line;
+  std::int64_t boot_sec = -1;
+  while (std::getline(boot_file, boot_line)) {
+    if (boot_line.starts_with("btime ")) {
+      try {
+        boot_sec = std::stoll(boot_line.substr(6));
+      } catch (const std::exception&) {
+        return std::nullopt;
+      }
+      break;
+    }
+  }
+  if (boot_sec < 0) {
+    return std::nullopt;
+  }
+  return boot_sec * 1000 +
+         (start_ticks * 1000) / static_cast<std::int64_t>(ticks_per_sec);
+#else
+  return std::nullopt;
+#endif
+}
+
+bool process_alive_since(std::int64_t pid, std::int64_t started_ms) {
+  if (!process_alive(pid)) {
+    return false;
+  }
+  if (started_ms <= 0) {
+    return true;
+  }
+  const std::optional<std::int64_t> proc_start = process_start_ms(pid);
+  if (!proc_start) {
+    return true;
+  }
+  // Slack for wall-clock jitter, coarse tick resolution, or small NTP steps.
+  constexpr std::int64_t kStartTimeSlackMs = 5000;
+  return *proc_start <= started_ms + kStartTimeSlackMs;
+}
+
 std::vector<RegistryEntry> live_entries(
-    const std::string& dir, const std::function<bool(std::int64_t)>& alive) {
+    const std::string& dir,
+    const std::function<bool(std::int64_t, std::int64_t)>& alive) {
   std::vector<RegistryEntry> entries;
   std::vector<fs::Path> files;
   try {
@@ -139,7 +256,7 @@ std::vector<RegistryEntry> live_entries(
       continue;
     }
     const auto entry = parse_registry_entry(text);
-    if (entry && alive(entry->pid)) {
+    if (entry && alive(entry->pid, entry->started_ms)) {
       entries.push_back(*entry);
     }
   }
