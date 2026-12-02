@@ -36,11 +36,12 @@ std::optional<SeriesRecord> parse_series_record(const std::string& json);
 std::optional<SeriesRecord> read_series_record(const std::string& registry,
                                                const std::string& id);
 
-// The series in the registry that are running: their runner lives (`alive`)
-// and has not ended them. Oldest first.
+// The series in the registry that are running: their runner lives (`alive`,
+// given pid and `started_ms`) and has not ended them. Oldest first.
 std::vector<SeriesRecord> live_series(
     const std::string& registry,
-    const std::function<bool(std::int64_t)>& alive = process_alive);
+    const std::function<bool(std::int64_t, std::int64_t)>& alive =
+        process_alive_since);
 
 // The records as /series.json gives them: a list of the records as written.
 std::string hub_series_json(const std::vector<SeriesRecord>& series);

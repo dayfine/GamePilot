@@ -90,7 +90,7 @@ std::optional<SeriesRecord> read_series_record(const std::string& registry,
 
 std::vector<SeriesRecord> live_series(
     const std::string& registry,
-    const std::function<bool(std::int64_t)>& alive) {
+    const std::function<bool(std::int64_t, std::int64_t)>& alive) {
   std::vector<SeriesRecord> series;
   std::vector<fs::Path> files;
   try {
@@ -108,7 +108,8 @@ std::vector<SeriesRecord> live_series(
       continue;
     }
     const auto record = parse_series_record(text);
-    if (record && record->result == "running" && alive(record->pid)) {
+    if (record && record->result == "running" &&
+        alive(record->pid, record->started_ms)) {
       series.push_back(*record);
     }
   }

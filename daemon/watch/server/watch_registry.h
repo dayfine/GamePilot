@@ -37,16 +37,25 @@ std::optional<RegistryEntry> parse_registry_entry(const std::string& json);
 // Whether a process with this pid is running.
 bool process_alive(std::int64_t pid);
 
+// When the process with this pid started, in Unix ms; nothing if no such
+// process exists or its start time cannot be read.
+std::optional<std::int64_t> process_start_ms(std::int64_t pid);
+
+// Whether the process that wrote a record at `started_ms` (Unix ms) is still
+// running: alive and not a recycled pid started after the record was written.
+bool process_alive_since(std::int64_t pid, std::int64_t started_ms);
+
 // The current process's pid.
 std::int64_t own_pid();
 // Wall-clock time, Unix ms (an entry's `started_ms`).
 std::int64_t unix_now_ms();
 
-// The entries in `dir` whose process is alive (`alive`), in pid order;
-// none when the folder does not exist.
+// The entries in `dir` whose process is alive (`alive`, given pid and
+// `started_ms`), in pid order; none when the folder does not exist.
 std::vector<RegistryEntry> live_entries(
     const std::string& dir,
-    const std::function<bool(std::int64_t)>& alive = process_alive);
+    const std::function<bool(std::int64_t, std::int64_t)>& alive =
+        process_alive_since);
 
 // This daemon's entry, written on construction (the folder is created when
 // missing) and removed on destruction. Throws std::runtime_error when it
