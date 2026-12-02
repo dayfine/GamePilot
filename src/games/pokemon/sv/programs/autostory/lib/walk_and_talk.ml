@@ -108,7 +108,8 @@ let play_legs steps ~name legs =
       later rest
 
 let run_slot = 3
-let battle_detect_ms = 12_000
+let walk_battle_detect_ms = 12_000
+let ride_battle_detect_ms = 20_000
 let flee_limit_ms = 30_000
 let flee_step_wait_ms = 400
 
@@ -150,7 +151,7 @@ let rec resolve_non_overworld steps ~name ~deadline =
     Input.wait steps.submit flee_step_wait_ms;
     resolve_non_overworld steps ~name ~deadline)
 
-let check_interrupt steps ~name () =
+let check_interrupt steps ~name ~battle_detect_ms () =
   let s = steps.read_screen () in
   if s.dialog <> No_dialog then Ok Map_walk.Talk_started
   else if s.overworld then Ok Map_walk.Continue
@@ -162,10 +163,10 @@ let walk_forward steps ~hold_ms =
   if hold_ms > 0 then
     Input.stick_with steps.submit (0., 1.) ~hold_ms ~release_ms:walk_release_ms
 
-let map_walk_steps steps ~name ~map : Map_walk.game_steps =
+let map_walk_steps steps ~name ~map ~battle_detect_ms : Map_walk.game_steps =
   {
     read_position = (fun () -> steps.read_position ~map);
-    check_interrupt = check_interrupt steps ~name;
+    check_interrupt = check_interrupt steps ~name ~battle_detect_ms;
     face =
       (fun ~heading_deg ->
         Camera_turn.face (turn_steps steps ~name) ~heading_deg);
@@ -211,11 +212,16 @@ let play_sticks steps ~name moves =
       play_stick steps m;
       later rest
 
+let battle_detect_ms_of : Walk.move_method -> int = function
+  | Ride | Ride_dash -> ride_battle_detect_ms
+  | Walk | Run | Glide | Fly -> walk_battle_detect_ms
+
 let play_path steps ~name = function
   | Walk.Legs legs -> play_legs steps ~name legs
   | Walk.Route { map; by; waypoints } ->
+      let battle_detect_ms = battle_detect_ms_of by in
       Map_walk.walk_route
-        (map_walk_steps steps ~name ~map)
+        (map_walk_steps steps ~name ~map ~battle_detect_ms)
         ~name ~by:(to_stick_method by)
         (List.map to_stick_waypoint waypoints)
   | Walk.Sticks moves -> play_sticks steps ~name moves
