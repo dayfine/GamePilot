@@ -34,7 +34,10 @@
    01.13-nemona-mesagoza's Violet pass (2026-12-02: two unpacked minimap legs
    over los_platos_mesagoza.pgm onto the south bridge to the Mesagoza South Gate,
    Nemona's gate battle and Mesagoza entrance cutscene, main menu opened and
-   saved).
+   saved); team_star: 01.14-team-star's Scarlet pass (2026-12-02: five unpacked
+   minimap legs over los_platos_mesagoza.pgm up Mesagoza Plaza and the grand
+   staircase to Team Star, both Grunt battles and Tera Orb tutorial, main menu
+   opened and saved).
 
    The others: the actual wire logs of gamepilot run sv.autostory using
    --replay video and the fake board. Both videos show the Packages glyph on a synthetic 720p
@@ -67,6 +70,8 @@ let mesagoza_south_plan =
 
 let nemona_mesagoza_plan =
   Filename.concat plan_dir "01.13-nemona-mesagoza.plan.json"
+
+let team_star_plan = Filename.concat plan_dir "01.14-team-star.plan.json"
 
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
@@ -156,6 +161,9 @@ let () =
            "recorded Nemona Mesagoza"
            >:: replay ~save_end:true ~plan:nemona_mesagoza_plan
                  "nemona_mesagoza.wire.jsonl" 0;
+           "recorded Team Star"
+           >:: replay ~save_end:true ~plan:team_star_plan "team_star.wire.jsonl"
+                 0;
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;
