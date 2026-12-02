@@ -2,7 +2,7 @@ module M = Menu_input
 module P = Ace_presets
 module W = Frlg_readers.Pc_box_screen
 
-type wallpaper_read = No_box_screen | Shows of W.wallpaper option
+type wallpaper_read = No_box_screen | Shows of W.wallpaper option | Stars
 
 type game_steps = {
   open_move_pokemon : unit -> unit;
@@ -60,7 +60,7 @@ let wallpaper_shown = function
 let read_wallpaper steps =
   match steps.read_wallpaper () with
   | No_box_screen -> steps.read_wallpaper ()
-  | Shows _ as read -> read
+  | (Shows _ | Stars) as read -> read
 
 let wrong_wallpaper b shown =
   let want = W.wallpaper_name (W.default_wallpaper b) in
@@ -75,10 +75,12 @@ let no_box_screen b =
     (Printf.sprintf
        "Box %d's wallpaper was not read: the box screen did not show, twice" b)
 
-(* Box [b] must show its new game's wallpaper: one the player changed fails,
-   since the boxes are counted by it. *)
+(* Box [b] must show its new game's wallpaper (or Stars on Box 1): one the
+   player changed fails, since the boxes are counted by it. *)
 let check_wallpaper b = function
   | No_box_screen -> no_box_screen b
+  | Stars when b = 1 -> ()
+  | Stars -> wrong_wallpaper b None
   | Shows shown when shown <> Some (W.default_wallpaper b) ->
       wrong_wallpaper b shown
   | Shows _ -> ()
@@ -105,12 +107,15 @@ let reached t b name =
 
 (* After RIGHT toward box [b]: still on the box before, by its title, or by
    its wallpaper when the title does not tell them apart (Boxes 12 to 14 are
-   all [A]; consecutive boxes' defaults always differ). *)
+   all [A]; consecutive boxes' defaults always differ, and Box 1 may show
+   Stars). *)
 let dropped t b title shown =
   match title with
   | Some name when still_before t b name -> true
   | Some name when reached t b name -> false
-  | _ -> shown = Shows (Some (W.default_wallpaper (before b)))
+  | _ ->
+      shown = Shows (Some (W.default_wallpaper (before b)))
+      || (before b = 1 && shown = Stars)
 
 let scroll_tries = 3
 
@@ -240,14 +245,15 @@ let enter_code steps ~log t item =
 (* With the hand on the title, the PKMN DATA panel shows no Pokémon, so
    Pc_screen.box_screen_shown reads. *)
 let title_bar m =
-  if Frlg_readers.Pc_screen.box_screen_shown m then Some (W.title_wallpaper m)
-  else None
+  if not (Frlg_readers.Pc_screen.box_screen_shown m) then None
+  else if Frlg_readers.Box_wallpaper.stars m = Some true then Some Stars
+  else Some (Shows (W.title_wallpaper m))
 
 let screen_wallpaper () =
-  Effects.with_probes Frlg_readers.Pc_screen.probes (fun () ->
-      Option.fold ~none:No_box_screen
-        ~some:(fun shown -> Shows shown)
-        (Ace_trigger.box_reading title_bar))
+  Effects.with_probes
+    (Frlg_readers.Box_wallpaper.border_probe :: Frlg_readers.Pc_screen.probes)
+    (fun () ->
+      Option.value ~default:No_box_screen (Ace_trigger.box_reading title_bar))
 
 let screen_game_steps ~log =
   let box = Ace_trigger.screen_game_steps ~log in
