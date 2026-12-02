@@ -133,23 +133,6 @@ let evolve_with_candy ~log ~party ~slot ~evolutions =
   in
   Ok (renamed ~party ~slot r.species)
 
-let evolve_with_stone ~log ~party ~slot ~stone =
-  let* _ =
-    Effects.with_probes Rare_candy_steps.probes (fun () ->
-        Evolution_stone.run
-          (Evolution_stone_steps.make ~log)
-          ~stone ~member:(member_at ~party ~slot))
-  in
-  let* read = member ~log ~slot in
-  match read with
-  | None ->
-      Error
-        (Pokemon_engine.Failure.cause "no_summary"
-           (Printf.sprintf "slot %d did not read" slot))
-  | Some m ->
-      log (Printf.sprintf "Evolve: slot %d is now %s." slot m.species);
-      Ok (renamed ~party ~slot m.species)
-
 let bad_evolve_arg fmt =
   Printf.ksprintf
     (fun s -> Error (Pokemon_engine.Failure.cause ~repeats:true "bad_args" s))
@@ -160,8 +143,11 @@ let run_evolve_item ~log ~party ~slot ~evolutions item =
     Effects.with_probes M.probes (fun () ->
         evolve_with_candy ~log ~party ~slot ~evolutions)
   else if List.mem item Evolution_stone.stones then
+    let use : Evolution_stone.use =
+      { stone = item; member = Action_args.Slot slot; expect_species = None }
+    in
     Effects.with_probes M.probes (fun () ->
-        evolve_with_stone ~log ~party ~slot ~stone:item)
+        Stone_actions.use_stone ~log ~party use)
   else bad_evolve_arg "evolve_member: unknown item %s" item
 
 let evolve_member ~log ~party ~options (_ : Pokemon_engine.Plan.event)

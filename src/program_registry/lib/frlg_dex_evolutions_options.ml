@@ -1,16 +1,6 @@
 let max_party_slot = 6
 let max_evolutions = 2
-
-let evolve_items =
-  [
-    "rare-candy";
-    "fire-stone";
-    "water-stone";
-    "thunder-stone";
-    "leaf-stone";
-    "moon-stone";
-    "sun-stone";
-  ]
+let evolve_items = "rare-candy" :: Frlg_actions.Evolution_stone.stones
 
 let opt ~presence key value doc : Run_options.declared =
   { key; value; presence; doc }
