@@ -8,14 +8,17 @@ let new_game_action ~options ~new_game _event args =
 
 let ignoring_args play _event _args = play ()
 
+let is_walk_or_talk (event : Sv_engine.Plan.event) =
+  match event.kind with
+  | Game
+      ( Walk _ | Press_button _ | Mash_button _ | Mash_until_overworld _
+      | Open_menu ) ->
+      true
+  | Save | Talk | Answer _ | Scene | Named_action _ | Game Opening_movie ->
+      false
+
 let walks_and_talks (checkpoint : Sv_engine.Plan.checkpoint) =
-  List.exists
-    (fun (event : Sv_engine.Plan.event) ->
-      match event.kind with
-      | Game (Walk _ | Mash_until_overworld _ | Open_menu) -> true
-      | Save | Talk | Answer _ | Scene | Named_action _ | Game Opening_movie ->
-          false)
-    checkpoint.events
+  List.exists is_walk_or_talk checkpoint.events
 
 (* The game's own actions; a {!Walk_and_talk} step's lines start with the
    event's id. *)
@@ -29,6 +32,10 @@ let run_own ~backend ~l_stick_png ~walk_and_talk (event : Sv_engine.Plan.event)
         (Opening_movie.run ~backend ~l_stick_png)
   | Walk walk ->
       walk_and_talk (fun steps -> Walk_and_talk.walk steps ~name walk)
+  | Press_button { button; count; wait_ms } ->
+      walk_and_talk (Walk_and_talk.press_button ~button ~count ~wait_ms)
+  | Mash_button { button; duration_ms; wait_ms } ->
+      walk_and_talk (Walk_and_talk.mash_button ~button ~duration_ms ~wait_ms)
   | Mash_until_overworld { b_after_a } ->
       walk_and_talk (Walk_and_talk.mash_until_overworld ~name ~b_after_a)
   | Open_menu -> walk_and_talk (Walk_and_talk.open_menu ~name)

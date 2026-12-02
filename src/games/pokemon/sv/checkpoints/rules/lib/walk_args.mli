@@ -7,14 +7,16 @@
     (docs/design/Waypoint-Movement.md). Pure: [Sv_plan_format]'s [Walk_decode]
     reads it from a plan. *)
 
-type leg = Engine_rules.Stick_leg.t = {
-  angle_deg : float;
-      (** The camera's heading, compass degrees clockwise from north, turned to
-          by the minimap's N before the walk. *)
-  walk_ms : int;
-      (** How long the stick is held up after, 400 ms released; 0 for none. *)
-}
+type leg = Engine_rules.Stick_leg.t = { angle_deg : float; walk_ms : int }
 (** One timed leg of a walk: the camera turned, then the stick up. *)
+
+type stick_move = {
+  x : float;
+      (** Left stick X in [[-1., 1.]] (negative left, positive right). *)
+  y : float;  (** Left stick Y in [[-1., 1.]] (negative down, positive up). *)
+  hold_ms : int;  (** How long the stick is held, 800 ms released after. *)
+}
+(** One camera-relative stick move, for indoor walks with no minimap compass. *)
 
 type point = { x : float; y : float }
 (** A point on a north-up reference map, in minimap pixels. *)
@@ -48,6 +50,9 @@ type path =
       (** Timed legs played in order; each after the first is skipped once the
           talk has started (a dialog box, or no overworld). *)
   | Route of route  (** Waypoints walked closed-loop. *)
+  | Sticks of stick_move list
+      (** Camera-relative indoor stick moves played in order; each after the
+          first is skipped once a dialog starts. *)
 
 (** How the walk goes forward until the dialog, as the fork's walks choose. *)
 type mode =
