@@ -12,4 +12,6 @@ val probes : picture:Wire.box -> Wire.probe_spec list
 (** The ball box's yellow count. *)
 
 val shown : Effects.measurements -> bool
-(** The overworld: 5% of the box yellow. *)
+(** The overworld: between 5% and 28% of the box yellow (the radar ball is 13 to
+    25% of the box; larger solid yellow patches like Pokecenter ground pads
+    during cutscenes exceed 28%). *)

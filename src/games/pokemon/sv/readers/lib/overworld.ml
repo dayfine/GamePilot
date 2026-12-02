@@ -14,8 +14,9 @@ let probes ~picture =
        (Switch.Native_box.probe_box ~picture ball))
 
 let min_fraction = 0.05
+let max_fraction = 0.28
 
 let shown m =
   match Switch.Color_share.read m ball_id with
-  | Some share -> share >= min_fraction
+  | Some share -> share >= min_fraction && share <= max_fraction
   | None -> false
