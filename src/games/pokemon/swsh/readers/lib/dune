@@ -1,0 +1,4 @@
+(library
+ (name swsh_readers)
+ (public_name gamepilot.swsh_readers)
+ (libraries gamepilot.effects gamepilot.switch gamepilot.wire))

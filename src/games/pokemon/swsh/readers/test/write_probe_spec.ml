@@ -1,0 +1,22 @@
+(* Prints the [subscribe] params of SwSh's readers' probes on the native
+   viewport for the daemon's offline [probe_images] tool (regen_fixture.sh). *)
+
+let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
+
+let print probes =
+  let request =
+    Wire.json_of_message (Request { id = 1; call = Subscribe probes })
+  in
+  print_endline
+    (Yojson.Safe.pretty_to_string (Yojson.Safe.Util.member "params" request))
+
+let () =
+  let open Swsh_readers in
+  print
+    (Main_menu.probes ~picture:native
+    @ Options_menu.probes ~picture:native
+    @ Save_screen.probes ~picture:native
+    @ Dialog_box.probes ~picture:native
+    @ Fade.probes ~picture:native
+    @ Battle_menu.probes ~picture:native
+    @ Station_menu.probes ~picture:native)
