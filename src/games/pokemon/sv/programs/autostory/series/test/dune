@@ -15,6 +15,7 @@
   lighthouse_nemona.wire.jsonl
   los_platos.wire.jsonl
   mesagoza_south.wire.jsonl
+  nemona_mesagoza.wire.jsonl
   ../../plans/00.01-opening-movie.plan.json
   ../../plans/00.00-new-game.plan.json
   ../../plans/01.01-options.plan.json
@@ -28,6 +29,7 @@
   ../../plans/01.10-lighthouse-nemona.plan.json
   ../../plans/01.11-los-platos.plan.json
   ../../plans/01.12-mesagoza-south.plan.json
+  ../../plans/01.13-nemona-mesagoza.plan.json
   ../../../../assets/maps/poco_path.pgm
   ../../../../assets/maps/los_platos_mesagoza.pgm)
  (libraries
@@ -143,3 +145,11 @@
   (with-stdout-to
    mesagoza_south.wire.jsonl
    (run gzip -dc mesagoza_south.wire.jsonl.gz))))
+
+(rule
+ (targets nemona_mesagoza.wire.jsonl)
+ (deps nemona_mesagoza.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   nemona_mesagoza.wire.jsonl
+   (run gzip -dc nemona_mesagoza.wire.jsonl.gz))))

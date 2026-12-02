@@ -41,7 +41,7 @@ A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 01.12-mesagoza-south --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 01.13-nemona-mesagoza --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -83,8 +83,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 01.10-lighthouse-nemona | Climb Poco Path Lighthouse and talk to Nemona |
 | 01.11-los-platos | Walk to Los Platos and clear Let's Go tutorial |
 | 01.12-mesagoza-south | Walk from Los Platos to Mesagoza (South) Pokécenter |
+| 01.13-nemona-mesagoza | Battle Nemona at Mesagoza gate and enter Mesagoza |
 
-<!-- plans: 2d1f45e3342d -->
+<!-- plans: 35e30d2c7cb1 -->
 <!-- /generated -->
 
 ## When it stops

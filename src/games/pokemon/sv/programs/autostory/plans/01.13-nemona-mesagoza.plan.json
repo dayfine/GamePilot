@@ -1,0 +1,60 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "PA 013, PokemonSV_AutoStory_Segment_08.cpp (checkpoint_13)",
+    "notes": "Starts at the Mesagoza (South) Pok\u00e9center where 01.12-mesagoza-south ends. Follows unpacked closed-loop minimap legs over los_platos_mesagoza.pgm onto the south bridge and straight north to the Mesagoza gate until Nemona's dialog starts, mashes A through her battle (story continues win or lose) and the Mesagoza entrance cutscene until the overworld returns inside Mesagoza, and ends with the main menu open."
+  },
+  "checkpoint": {
+    "id": "01.13-nemona-mesagoza",
+    "title": "Battle Nemona at Mesagoza gate and enter Mesagoza",
+    "events": [
+      {
+        "id": "to_south_bridge",
+        "kind": "walk",
+        "why": "step west onto the Mesagoza entrance bridge centerline",
+        "args": {
+          "map": "los_platos_mesagoza",
+          "by": "walk",
+          "route": [
+            {
+              "name": "south_bridge_entry",
+              "to": [128, 792],
+              "radius": 8
+            }
+          ]
+        }
+      },
+      {
+        "id": "to_mesagoza_gate",
+        "kind": "walk",
+        "why": "walk north across the bridge to the Mesagoza South Gate until Nemona's dialog starts",
+        "args": {
+          "map": "los_platos_mesagoza",
+          "by": "walk",
+          "route": [
+            {
+              "name": "mesagoza_gate",
+              "to": [130, 620],
+              "radius": 8
+            }
+          ],
+          "end": "dialog"
+        }
+      },
+      {
+        "id": "nemona_gate_battle",
+        "kind": "mash_until_overworld",
+        "why": "A mashed through Nemona's gate battle and the Mesagoza entrance cutscene until the overworld returns",
+        "args": {}
+      },
+      {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "X until the main menu, where the fork ends each checkpoint"
+      }
+    ]
+  }
+}
