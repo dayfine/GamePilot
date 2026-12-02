@@ -41,7 +41,7 @@ A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 01.06-catch-tutorial --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 01.07-mystery-cry --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -77,8 +77,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 01.04-nemona-battle | To the beach, battle Nemona |
 | 01.05-mom-sandwich | To the gate, Mom's sandwich |
 | 01.06-catch-tutorial | Nemona's catch tutorial |
+| 01.07-mystery-cry | Reach the cliff and trigger the mysterious cry |
 
-<!-- plans: 86e37669d68e -->
+<!-- plans: 15f0a1431ab9 -->
 <!-- /generated -->
 
 ## When it stops
