@@ -25,6 +25,11 @@ val nothing : screen
 
 type game_steps = {
   read_screen : unit -> screen;
+  read_position :
+    map:string ->
+    (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
+      (** Read the player's north-up minimap position on [map], for waypoint
+          routes. *)
   submit : Wire.command list -> unit;
   now : unit -> float;
   log : string -> unit;

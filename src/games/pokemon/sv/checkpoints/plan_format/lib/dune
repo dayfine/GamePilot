@@ -4,4 +4,5 @@
  (libraries
   gamepilot.json_field
   gamepilot.engine_plan_format
+  gamepilot.stick_walk
   gamepilot.sv_rules))
