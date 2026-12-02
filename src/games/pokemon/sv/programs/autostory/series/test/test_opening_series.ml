@@ -64,7 +64,11 @@
    cortondo_east: 02.03-cortondo-east's Violet pass (2026-12-02: mount
    Miraidon, eight unpacked ride legs over mesagoza_cortondo.pgm north and
    west along the olive-field road to Cortondo East Pokécenter, dismount,
-   main menu opened and saved).
+   main menu opened and saved); cortondo_gym_reception:
+   02.04-cortondo-gym-reception's Violet pass (2026-12-02: unpacked map legs
+   along Cortondo main avenue to the Gym patio, enter Gym, Nemona talk,
+   receptionist talk cleared with B, exit Gym, walk west to Cortondo West
+   Pokécenter, main menu opened and saved).
 
    The others: the actual wire logs of gamepilot run sv.autostory using
    --replay video and the fake board. Both videos show the Packages glyph on a synthetic 720p
@@ -124,6 +128,9 @@ let south_province_area_two_plan =
 
 let cortondo_east_plan =
   Filename.concat plan_dir "02.03-cortondo-east.plan.json"
+
+let cortondo_gym_reception_plan =
+  Filename.concat plan_dir "02.04-cortondo-gym-reception.plan.json"
 
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
@@ -242,6 +249,10 @@ let () =
            "recorded Cortondo East (ride along olive-field road)"
            >:: replay ~save_end:true ~plan:cortondo_east_plan
                  "cortondo_east.wire.jsonl" 0;
+           "recorded Cortondo Gym reception (register and walk to West \
+            Pokécenter)"
+           >:: replay ~save_end:true ~plan:cortondo_gym_reception_plan
+                 "cortondo_gym_reception.wire.jsonl" 0;
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;

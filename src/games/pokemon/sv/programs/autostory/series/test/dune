@@ -26,6 +26,7 @@
   mesagoza_west_gate.wire.jsonl
   south_province_area_two.wire.jsonl
   cortondo_east.wire.jsonl
+  cortondo_gym_reception.wire.jsonl
   ../../plans/00.01-opening-movie.plan.json
   ../../plans/00.00-new-game.plan.json
   ../../plans/01.01-options.plan.json
@@ -50,6 +51,7 @@
   ../../plans/02.01-mesagoza-west-gate.plan.json
   ../../plans/02.02-south-province-area-two.plan.json
   ../../plans/02.03-cortondo-east.plan.json
+  ../../plans/02.04-cortondo-gym-reception.plan.json
   ../../../../assets/maps/poco_path.pgm
   ../../../../assets/maps/los_platos_mesagoza.pgm
   ../../../../assets/maps/mesagoza_cortondo.pgm)
@@ -254,3 +256,11 @@
   (with-stdout-to
    cortondo_east.wire.jsonl
    (run gzip -dc cortondo_east.wire.jsonl.gz))))
+
+(rule
+ (targets cortondo_gym_reception.wire.jsonl)
+ (deps cortondo_gym_reception.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   cortondo_gym_reception.wire.jsonl
+   (run gzip -dc cortondo_gym_reception.wire.jsonl.gz))))

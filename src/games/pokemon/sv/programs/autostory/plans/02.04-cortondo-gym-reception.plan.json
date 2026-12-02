@@ -1,0 +1,149 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "PA 024, PokemonSV_AutoStory_Segment_11.cpp (checkpoint_24)",
+    "notes": "Starts on foot at the Cortondo (East) Pokecenter where 02.03-cortondo-east ends. Walks west along the Cortondo main avenue to the Cortondo Gym entrance, enters the Gym, clears Nemona's dialog, speaks to the Gym receptionist to register for the Olive Roll challenge, exits the Gym back onto the main avenue, walks west to the Cortondo (West) Pokecenter, and ends with the main menu open."
+  },
+  "checkpoint": {
+    "id": "02.04-cortondo-gym-reception",
+    "title": "Register at Cortondo Gym reception and reach Cortondo (West) Pokecenter",
+    "events": [
+      {
+        "id": "cortondo_east_avenue",
+        "kind": "walk",
+        "why": "walk west from the Cortondo (East) Pokecenter onto the main avenue",
+        "args": {
+          "map": "mesagoza_cortondo",
+          "route": [
+            {
+              "name": "cortondo_east_avenue",
+              "to": [518, 188],
+              "radius": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "cortondo_gym_front",
+        "kind": "walk",
+        "why": "follow the main avenue west to the front of Cortondo Gym",
+        "args": {
+          "map": "mesagoza_cortondo",
+          "route": [
+            {
+              "name": "cortondo_gym_front",
+              "to": [461, 166],
+              "radius": 6
+            }
+          ]
+        }
+      },
+      {
+        "id": "cortondo_gym_patio",
+        "kind": "walk",
+        "why": "center on the Cortondo Gym welcome mat right in front of the double doors",
+        "args": {
+          "map": "mesagoza_cortondo",
+          "route": [
+            {
+              "name": "cortondo_gym_patio",
+              "to": [455, 177],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "enter_cortondo_gym",
+        "kind": "walk",
+        "why": "face SSW into the Cortondo Gym doors and walk inside until Nemona's dialog starts",
+        "args": {
+          "legs": [
+            [200.0, 1200]
+          ],
+          "end": "dialog_race",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "nemona_gym_talk",
+        "kind": "mash_until_overworld",
+        "why": "A mashed through Nemona's Cortondo Gym introduction until standing in the Gym lobby",
+        "args": {}
+      },
+      {
+        "id": "talk_receptionist",
+        "kind": "walk",
+        "why": "walk forward spamming A to speak with the Cortondo Gym receptionist",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "receptionist_talk",
+        "kind": "mash_until_overworld",
+        "why": "B mashed through the receptionist's Olive Roll gym challenge instructions until back in the Gym lobby without re-triggering the receptionist",
+        "args": {
+          "button": "B"
+        }
+      },
+      {
+        "id": "exit_cortondo_gym",
+        "kind": "walk",
+        "why": "walk backwards out of the Cortondo Gym doors",
+        "args": {
+          "sticks": [
+            [0, -1, 5200]
+          ]
+        }
+      },
+      {
+        "id": "wait_outside_gym",
+        "kind": "press_button",
+        "why": "wait for the Gym exit loading fade back to Cortondo City overworld",
+        "args": {
+          "button": "B",
+          "count": 1,
+          "wait_ms": 5500
+        }
+      },
+      {
+        "id": "exit_gym_patio",
+        "kind": "walk",
+        "why": "step north out of the Cortondo Gym patio onto the main avenue",
+        "args": {
+          "map": "mesagoza_cortondo",
+          "route": [
+            {
+              "name": "exit_gym_patio",
+              "to": [460, 164],
+              "radius": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "cortondo_west_pokecenter",
+        "kind": "walk",
+        "why": "walk straight west along the Cortondo main avenue to the Cortondo (West) Pokecenter",
+        "args": {
+          "legs": [
+            [286.0, 14500]
+          ]
+        }
+      },
+      {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "X until the main menu, where the fork ends each checkpoint",
+        "args": {}
+      }
+    ]
+  }
+}
