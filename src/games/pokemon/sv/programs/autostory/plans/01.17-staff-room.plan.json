@@ -1,0 +1,113 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "PA 017, PokemonSV_AutoStory_Segment_09.cpp (checkpoint_17)",
+    "notes": "Starts in the Cafeteria where 01.16-arven-cafeteria ends. Walks backwards via dialog_race into the main hall until Cassiopeia calls, mashes A through Cassiopeia's talk, walks to the school navigation kiosk, selects Staff Room (Row 1), mashes A through Geeta and Nemona's dialog (Victory Road questline) until standing in the staff room, and ends with the main menu open."
+  },
+  "checkpoint": {
+    "id": "01.17-staff-room",
+    "title": "Talk to Cassiopeia, visit Staff Room, and receive Victory Road",
+    "events": [
+      {
+        "id": "to_cassiopeia",
+        "kind": "walk",
+        "why": "walk backwards smoothly into the main hall until Cassiopeia's dialog starts",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "stick": [0, -1]
+        }
+      },
+      {
+        "id": "cassiopeia_talk",
+        "kind": "mash_until_overworld",
+        "why": "A mashed through Cassiopeia's talk until back in the main hall overworld",
+        "args": {}
+      },
+      {
+        "id": "reorient_camera_1",
+        "kind": "press_button",
+        "why": "press L to center the camera behind the player",
+        "args": {
+          "button": "L",
+          "count": 1,
+          "wait_ms": 800
+        }
+      },
+      {
+        "id": "walk_to_front_desk",
+        "kind": "walk",
+        "why": "walk backwards toward the front desk",
+        "args": {
+          "sticks": [
+            [0, -1, 1600]
+          ]
+        }
+      },
+      {
+        "id": "reorient_camera_2",
+        "kind": "press_button",
+        "why": "press L to re-center the camera",
+        "args": {
+          "button": "L",
+          "count": 1,
+          "wait_ms": 800
+        }
+      },
+      {
+        "id": "walk_to_kiosk",
+        "kind": "walk",
+        "why": "step right toward the school navigation kiosk",
+        "args": {
+          "sticks": [
+            [1, 0, 800]
+          ]
+        }
+      },
+      {
+        "id": "open_school_menu",
+        "kind": "press_button",
+        "why": "press A to open the school navigation menu at the kiosk",
+        "args": {
+          "button": "A",
+          "count": 1,
+          "wait_ms": 2800
+        }
+      },
+      {
+        "id": "select_staff_room",
+        "kind": "press_button",
+        "why": "move down to Row 1 (Staff Room) on the school navigation menu",
+        "args": {
+          "button": "Down",
+          "count": 1,
+          "wait_ms": 800
+        }
+      },
+      {
+        "id": "enter_staff_room",
+        "kind": "mash_button",
+        "why": "confirm Staff Room and wait for the scene to load",
+        "args": {
+          "button": "A",
+          "duration_ms": 3000,
+          "wait_ms": 4000
+        }
+      },
+      {
+        "id": "geeta_nemona_talk",
+        "kind": "mash_until_overworld",
+        "why": "A mashed through Geeta and Nemona's talk (Victory Road) until standing in the staff room",
+        "args": {}
+      },
+      {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "X until the main menu, where the fork ends each checkpoint"
+      }
+    ]
+  }
+}

@@ -42,7 +42,9 @@
    classroom intro with Nemona, Clavell, and Jacq, main menu opened and saved);
    arven_cafeteria: 01.16-arven-cafeteria's Scarlet pass (2026-12-02: leave
    classroom, enter Cafeteria, walk to Arven, receive Path of Legends, main menu
-   opened and saved).
+   opened and saved); staff_room: 01.17-staff-room's Scarlet pass (2026-12-02:
+   dialog_race backwards to Cassiopeia, kiosk to Staff Room Row 1, Geeta and
+   Nemona Victory Road talk, main menu opened and saved).
 
    The others: the actual wire logs of gamepilot run sv.autostory using
    --replay video and the fake board. Both videos show the Packages glyph on a synthetic 720p
@@ -83,6 +85,8 @@ let jacq_classroom_plan =
 
 let arven_cafeteria_plan =
   Filename.concat plan_dir "01.16-arven-cafeteria.plan.json"
+
+let staff_room_plan = Filename.concat plan_dir "01.17-staff-room.plan.json"
 
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
@@ -181,6 +185,9 @@ let () =
            "recorded Arven cafeteria"
            >:: replay ~save_end:true ~plan:arven_cafeteria_plan
                  "arven_cafeteria.wire.jsonl" 0;
+           "recorded Staff room"
+           >:: replay ~save_end:true ~plan:staff_room_plan
+                 "staff_room.wire.jsonl" 0;
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;
