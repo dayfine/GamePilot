@@ -23,6 +23,7 @@
   directors_office.wire.jsonl
   dorm.wire.jsonl
   treasure_hunt.wire.jsonl
+  mesagoza_west_gate.wire.jsonl
   ../../plans/00.01-opening-movie.plan.json
   ../../plans/00.00-new-game.plan.json
   ../../plans/01.01-options.plan.json
@@ -44,8 +45,10 @@
   ../../plans/01.18-directors-office.plan.json
   ../../plans/01.19-dorm.plan.json
   ../../plans/01.20-treasure-hunt.plan.json
+  ../../plans/02.01-mesagoza-west-gate.plan.json
   ../../../../assets/maps/poco_path.pgm
-  ../../../../assets/maps/los_platos_mesagoza.pgm)
+  ../../../../assets/maps/los_platos_mesagoza.pgm
+  ../../../../assets/maps/mesagoza_cortondo.pgm)
  (libraries
   ounit2
   gamepilot.sv_autostory_series
@@ -223,3 +226,11 @@
   (with-stdout-to
    treasure_hunt.wire.jsonl
    (run gzip -dc treasure_hunt.wire.jsonl.gz))))
+
+(rule
+ (targets mesagoza_west_gate.wire.jsonl)
+ (deps mesagoza_west_gate.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   mesagoza_west_gate.wire.jsonl
+   (run gzip -dc mesagoza_west_gate.wire.jsonl.gz))))
