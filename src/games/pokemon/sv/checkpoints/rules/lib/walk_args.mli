@@ -38,7 +38,7 @@ type route = {
       (** Reference map name under [src/games/pokemon/sv/assets/maps/<map>.pgm]
           (for example ["poco_path"]). *)
   by : move_method;
-      (** How the whole route is walked (currently [Walk] alone). *)
+      (** How the whole route is moved (currently [Walk] or [Ride]). *)
   waypoints : waypoint list;
       (** Map points walked in order, in minimap pixels of [map]. *)
 }
