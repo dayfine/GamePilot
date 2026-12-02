@@ -14,13 +14,15 @@ let member_at ~party ~slot : Level_up.member =
 (* Party_summary fails by raising Menu_input.Action_failed (main's contract);
    Menu_step.result turns that into a Result. *)
 let read_species ~log ~slot =
+  let read =
+    Party_summary.read_slot ~log
+      ~read_level:(fun _ -> false)
+      ~read_moves:(fun _ -> false)
+      ~slot
+  in
   Result.map
-    (fun members ->
-      List.find_map
-        (fun (m : Room_policy.member) ->
-          if m.slot = slot then Some m.species else None)
-        members)
-    (Menu_step.result (Party_summary.read_all ~log))
+    (fun (m : Room_policy.member) -> Some m.species)
+    (Menu_step.result read)
 
 let checked ~expect ~slot read =
   match (read, expect) with

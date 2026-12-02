@@ -22,13 +22,17 @@ let one_candy ~log ~party ~slot policy =
    are converted in their own PR. *)
 let level ~log ~slot = Menu_step.result (fun () -> Member_level.read ~log ~slot)
 
-let member ~log ~slot =
-  Result.map
-    (List.find_opt (fun (m : Room_policy.member) -> m.slot = slot))
-    (Menu_step.result (Party_summary.read_all ~log))
+let member ~log ~read_moves ~slot =
+  let read =
+    Party_summary.read_slot ~log
+      ~read_level:(fun _ -> true)
+      ~read_moves:(fun _ -> read_moves)
+      ~slot
+  in
+  Result.map Option.some (Menu_step.result read)
 
-let candy_level_game_steps ~log ~party (steps : Rare_candy.game_steps) :
-    Candy_level.game_steps =
+let candy_level_game_steps ~log ~party ~read_moves
+    (steps : Rare_candy.game_steps) : Candy_level.game_steps =
   {
     read_level = (fun ~slot -> level ~log ~slot);
     open_bag = steps.open_bag;
@@ -36,7 +40,7 @@ let candy_level_game_steps ~log ~party (steps : Rare_candy.game_steps) :
       (fun ~slot policy ->
         Rare_candy.use_one steps policy ~member:(member_at ~party ~slot));
     close_bag = steps.close_bag;
-    read_member = (fun ~slot -> member ~log ~slot);
+    read_member = (fun ~slot -> member ~log ~read_moves ~slot);
     log;
   }
 
@@ -44,7 +48,7 @@ let renamed ~party ~slot species =
   party := Party_roster.replace !party ~slot species
 
 let after_evolution ~log ~party ~slot =
-  let* m = member ~log ~slot in
+  let* m = member ~log ~read_moves:false ~slot in
   Ok
     (match m with
     | Some m -> renamed ~party ~slot m.species
@@ -70,11 +74,14 @@ let use_candy ~log ~party ~slot (use : Candy_plan.use) =
   | Failed why -> Error (Pokemon_engine.Failure.cause "rare_candy_failed" why)
   | Stopped cause -> Error cause
 
-let candy_level ~log ~party ~slot goal =
+let candy_level ~log ~party ~slot (goal : Candy_plan.goal) =
+  let read_moves = goal.moves <> [] in
   let* r =
     Effects.with_probes Rare_candy_steps.probes (fun () ->
         let steps = Rare_candy_steps.make ~log in
-        Candy_level.run (candy_level_game_steps ~log ~party steps) goal ~slot)
+        Candy_level.run
+          (candy_level_game_steps ~log ~party ~read_moves steps)
+          goal ~slot)
   in
   Ok (renamed ~party ~slot r.species)
 
@@ -128,7 +135,7 @@ let evolve_with_candy ~log ~party ~slot ~evolutions =
     Effects.with_probes Rare_candy_steps.probes (fun () ->
         let steps = Rare_candy_steps.make ~log in
         Candy_level.run_until_evolve
-          (candy_level_game_steps ~log ~party steps)
+          (candy_level_game_steps ~log ~party ~read_moves:false steps)
           policy ~slot ~evolutions ~max_candies:default_evolve_max_candies)
   in
   Ok (renamed ~party ~slot r.species)

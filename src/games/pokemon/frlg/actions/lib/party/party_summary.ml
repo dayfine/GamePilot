@@ -33,3 +33,10 @@ let read ~log ~read_level ~read_moves () =
 
 let read_all ~log () =
   read ~log ~read_level:(fun _ -> true) ~read_moves:(fun _ -> true) ()
+
+let read_slot ~log ~read_level ~read_moves ~slot () =
+  Effects.with_probes Frlg_readers.Summary_screen.probes (fun () ->
+      Summary_moves.open_summary slot;
+      let member = read_pages ~log ~read_level ~read_moves slot in
+      Menu_input.close_to_overworld ~label:"party summary" ~log;
+      member)
