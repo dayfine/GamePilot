@@ -1,9 +1,10 @@
 type leg = Engine_rules.Stick_leg.t = { angle_deg : float; walk_ms : int }
+type stick_move = { x : float; y : float; hold_ms : int }
 type point = { x : float; y : float }
 type waypoint = { name : string; pin : point; stop_radius : float }
 type move_method = Walk | Run | Ride | Ride_dash | Glide | Fly
 type route = { map : string; by : move_method; waypoints : waypoint list }
-type path = Legs of leg list | Route of route
+type path = Legs of leg list | Route of route | Sticks of stick_move list
 type mode = Directional | Directional_spam_a
 
 type until =
@@ -38,11 +39,15 @@ let method_name = function
 let waypoint_text (w : waypoint) =
   Printf.sprintf "%s(%.0f,%.0f)" w.name w.pin.x w.pin.y
 
+let stick_text ({ x; y; hold_ms } : stick_move) =
+  Printf.sprintf "stick(%.1f,%.1f,%dms)" x y hold_ms
+
 let path_words = function
   | Legs legs -> List.map Engine_rules.Stick_leg.to_string legs
   | Route { map; by; waypoints } ->
       Printf.sprintf "route(%s,%s)" map (method_name by)
       :: List.map waypoint_text waypoints
+  | Sticks moves -> List.map stick_text moves
 
 let to_string { path; until } =
   String.concat " " (("walk" :: path_words path) @ until_words until)

@@ -18,9 +18,45 @@ let mash_until_overworld ~where args =
     (fun b_after_a -> T.Action.Mash_until_overworld { b_after_a })
     (F.bool_or ~where ~default:false "b_after_a" args)
 
+let button_field ~where args =
+  let* name = F.string ~where "button" args in
+  match T.Action.button_of_name name with
+  | Some b -> Ok b
+  | None -> F.error "%sunknown button %S." where name
+
+let int_or ~where ~default key args =
+  match List.assoc_opt key args with
+  | None -> Ok default
+  | Some (`Int n) -> Ok n
+  | Some _ -> F.error "%s%s must be an integer." where key
+
+let default_press_wait_ms = 800
+
+let press_button ~where args =
+  let* () = known_fields_only ~where [ "button"; "count"; "wait_ms" ] args in
+  let* button = button_field ~where args in
+  let* count = int_or ~where ~default:1 "count" args in
+  let* wait_ms = int_or ~where ~default:default_press_wait_ms "wait_ms" args in
+  if count < 1 then F.error "%scount must be at least 1." where
+  else if wait_ms < 0 then F.error "%swait_ms must be non-negative." where
+  else Ok (T.Action.Press_button { button; count; wait_ms })
+
+let mash_button ~where args =
+  let* () =
+    known_fields_only ~where [ "button"; "duration_ms"; "wait_ms" ] args
+  in
+  let* button = button_field ~where args in
+  let* duration_ms = F.int ~where "duration_ms" args in
+  let* wait_ms = int_or ~where ~default:0 "wait_ms" args in
+  if duration_ms < 1 then F.error "%sduration_ms must be positive." where
+  else if wait_ms < 0 then F.error "%swait_ms must be non-negative." where
+  else Ok (T.Action.Mash_button { button; duration_ms; wait_ms })
+
 let action_of_plan ~game:_ = function
   | "opening_movie" -> Some (no_args_action T.Action.Opening_movie)
   | "walk" -> Some walk
+  | "press_button" -> Some press_button
+  | "mash_button" -> Some mash_button
   | "mash_until_overworld" -> Some mash_until_overworld
   | "open_menu" -> Some (no_args_action T.Action.Open_menu)
   | _ -> None

@@ -37,7 +37,17 @@ type route = Sv_rules.Walk_args.route = {
 }
 [@@deriving show]
 
-type path = Sv_rules.Walk_args.path = Legs of leg list | Route of route
+type stick_move = Sv_rules.Walk_args.stick_move = {
+  x : float;
+  y : float;
+  hold_ms : int;
+}
+[@@deriving show]
+
+type path = Sv_rules.Walk_args.path =
+  | Legs of leg list
+  | Route of route
+  | Sticks of stick_move list
 [@@deriving show]
 
 type mode = Sv_rules.Walk_args.mode = Directional | Directional_spam_a
@@ -51,9 +61,26 @@ type until = Sv_rules.Walk_args.until =
 type walk = Sv_rules.Walk_args.t = { path : path; until : until option }
 [@@deriving test_matcher, show]
 
+type button = Sv_rules.Action.button =
+  | A
+  | B
+  | X
+  | Y
+  | L
+  | R
+  | Plus
+  | Minus
+  | Up
+  | Down
+  | Left
+  | Right
+[@@deriving show]
+
 type action = Sv_rules.Action.t =
   | Opening_movie
   | Walk of walk
+  | Press_button of { button : button; count : int; wait_ms : int }
+  | Mash_button of { button : button; duration_ms : int; wait_ms : int }
   | Mash_until_overworld of { b_after_a : bool }
   | Open_menu
 [@@deriving show]
@@ -158,7 +185,7 @@ let decode_cases =
     >:: refused "walk"
           {|{"legs": [[0, 500]], "map": "poco_path",
              "route": [{"name": "a", "to": [1, 2]}]}|}
-          "give either \"legs\" or \"route\", not both.";
+          "give only one of \"legs\", \"route\", or \"sticks\".";
     "route without map refused"
     >:: refused "walk" {|{"route": [{"name": "a", "to": [1, 2]}]}|}
           "map is missing.";
@@ -206,7 +233,30 @@ let decode_cases =
     >:: refused "walk" {|{"legs": [[146.86]]}|}
           "legs[0] is not [angle degrees, walk ms].";
     "no legs or route"
-    >:: refused "walk" {|{"end": "dialog"}|} "needs \"legs\" or \"route\".";
+    >:: refused "walk" {|{"end": "dialog"}|}
+          "needs \"legs\", \"route\", or \"sticks\".";
+    "indoor sticks walk"
+    >:: decodes_to "walk" {|{"sticks": [[-1, 0, 3200], [0, -1, 2400]]}|}
+          (Walk
+             {
+               path =
+                 Sticks
+                   [
+                     { x = -1.; y = 0.; hold_ms = 3200 };
+                     { x = 0.; y = -1.; hold_ms = 2400 };
+                   ];
+               until = None;
+             });
+    "press_button with defaults"
+    >:: decodes_to "press_button" {|{"button": "L"}|}
+          (Press_button { button = L; count = 1; wait_ms = 800 });
+    "mash_button with wait"
+    >:: decodes_to "mash_button"
+          {|{"button": "Plus", "duration_ms": 1000, "wait_ms": 500}|}
+          (Mash_button { button = Plus; duration_ms = 1000; wait_ms = 500 });
+    "unknown button refused"
+    >:: refused "press_button" {|{"button": "Start"}|}
+          "unknown button \"Start\".";
     "the mash: A only by default"
     >:: decodes_to "mash_until_overworld" {|{}|}
           (Mash_until_overworld { b_after_a = false });

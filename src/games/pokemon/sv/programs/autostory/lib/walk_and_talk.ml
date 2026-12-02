@@ -189,6 +189,28 @@ let to_stick_waypoint (w : Walk.waypoint) : Stick_walk.Map_leg.waypoint =
     stop_radius = w.stop_radius;
   }
 
+let indoor_release_ms = 800
+
+let play_stick steps ({ x; y; hold_ms } : Walk.stick_move) =
+  if hold_ms > 0 then
+    Input.stick_with steps.submit (x, y) ~hold_ms ~release_ms:indoor_release_ms
+
+let play_sticks steps ~name moves =
+  let rec later = function
+    | [] -> Ok ()
+    | _ :: _ when (steps.read_screen ()).dialog <> No_dialog ->
+        log steps ~name "reached the talk; the sticks left are skipped.";
+        Ok ()
+    | m :: rest ->
+        play_stick steps m;
+        later rest
+  in
+  match moves with
+  | [] -> Ok ()
+  | m :: rest ->
+      play_stick steps m;
+      later rest
+
 let play_path steps ~name = function
   | Walk.Legs legs -> play_legs steps ~name legs
   | Walk.Route { map; by; waypoints } ->
@@ -196,6 +218,7 @@ let play_path steps ~name = function
         (map_walk_steps steps ~name ~map)
         ~name ~by:(to_stick_method by)
         (List.map to_stick_waypoint waypoints)
+  | Walk.Sticks moves -> play_sticks steps ~name moves
 
 let story_screen (s : screen) : Story_walk.screen =
   { dialog = s.dialog <> No_dialog; overworld = s.overworld }
@@ -230,6 +253,37 @@ let mash_until_overworld steps ~name ~b_after_a =
       ~limit_ms:mash_limit_ms
   in
   log steps ~name "back in the overworld.";
+  Ok ()
+
+let wire_button : Sv_rules.Action.button -> Wire.button = function
+  | A -> Wire.A
+  | B -> Wire.B
+  | X -> Wire.X
+  | Y -> Wire.Y
+  | L -> Wire.L
+  | R -> Wire.R
+  | Plus -> Wire.Plus
+  | Minus -> Wire.Minus
+  | Up -> Wire.Up
+  | Down -> Wire.Down
+  | Left -> Wire.Left
+  | Right -> Wire.Right
+
+let press_hold_ms = 160
+
+let press_button steps ~button ~count ~wait_ms =
+  let b = wire_button button in
+  let cmds =
+    List.init count (fun _ ->
+        Wire.press ~hold_ms:press_hold_ms ~cooldown_ms:wait_ms [ b ])
+  in
+  steps.submit cmds;
+  Ok ()
+
+let mash_button steps ~button ~duration_ms ~wait_ms =
+  let b = wire_button button in
+  Input.mash steps.submit b duration_ms;
+  if wait_ms > 0 then Input.wait steps.submit wait_ms;
   Ok ()
 
 let open_menu steps ~name = Overworld_menu.open_menu (menu_steps steps ~name)

@@ -14,14 +14,41 @@ module Pose :
 
 (** SV's actions: its own event kinds. *)
 module Action : sig
+  (** A controller button a plan can press or mash. *)
+  type button =
+    | A  (** A button. *)
+    | B  (** B button. *)
+    | X  (** X button. *)
+    | Y  (** Y button. *)
+    | L  (** L shoulder button. *)
+    | R  (** R shoulder button. *)
+    | Plus  (** + button. *)
+    | Minus  (** - button. *)
+    | Up  (** D-pad up. *)
+    | Down  (** D-pad down. *)
+    | Left  (** D-pad left. *)
+    | Right  (** D-pad right. *)
+
+  val button_name : button -> string
+  (** Plan name for [button] (e.g. ["A"], ["L"], ["Plus"], ["Down"]). *)
+
+  val button_of_name : string -> button option
+  (** {!button_name} read back. *)
+
   (** An SV checkpoint action. *)
   type t =
     | Opening_movie
         (** PA 000, from the opening movie through the two bedroom stick moves.
         *)
     | Walk of Walk_args.t
-        (** A plan's [walk]: camera turns and timed walks, then forward until a
-            dialog box. *)
+        (** A plan's [walk]: camera turns and timed walks, waypoint route, or
+            indoor stick moves, then optionally until a dialog box. *)
+    | Press_button of { button : button; count : int; wait_ms : int }
+        (** A plan's [press_button]: press [button] [count] times with [wait_ms]
+            cooldown after each press. *)
+    | Mash_button of { button : button; duration_ms : int; wait_ms : int }
+        (** A plan's [mash_button]: mash [button] for [duration_ms], then wait
+            [wait_ms]. *)
     | Mash_until_overworld of { b_after_a : bool }
         (** A plan's [mash_until_overworld]: A mashed until the overworld;
             [b_after_a] (a plan's ["b_after_a": true]) B after each 2 s of A. *)

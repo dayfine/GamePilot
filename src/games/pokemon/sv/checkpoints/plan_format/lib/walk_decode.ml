@@ -82,22 +82,54 @@ let route_path ~where args =
 
 let has_field key args = List.mem_assoc key args
 
+let check_stick_move ~where idx a b hold_ms =
+  match (num_of_json a, num_of_json b) with
+  | Some x, Some y when in_unit x && in_unit y && hold_ms >= 0 ->
+      Ok { x; y; hold_ms }
+  | _ ->
+      F.error "%ssticks[%d] must be [x, y, hold_ms] with x,y in [-1, 1]." where
+        idx
+
+let decode_stick_move ~where idx = function
+  | `List [ a; b; `Int hold_ms ] -> check_stick_move ~where idx a b hold_ms
+  | _ -> F.error "%ssticks[%d] must be [x, y, hold_ms]." where idx
+
+let rec decode_stick_moves ~where idx acc = function
+  | [] -> Ok (List.rev acc)
+  | item :: rest ->
+      let* m = decode_stick_move ~where idx item in
+      decode_stick_moves ~where (idx + 1) (m :: acc) rest
+
+let sticks_path ~where args =
+  if has_field "by" args || has_field "map" args then
+    F.error "%s\"by\" and \"map\" only belong with \"route\"." where
+  else
+    match List.assoc_opt "sticks" args with
+    | Some (`List items) ->
+        let+ moves = decode_stick_moves ~where 0 [] items in
+        Sticks moves
+    | _ -> F.error "%ssticks must be a list of [x, y, hold_ms]." where
+
 let path ~where args =
-  match (has_field "legs" args, has_field "route" args) with
-  | true, true -> F.error "%sgive either \"legs\" or \"route\", not both." where
-  | false, false -> F.error "%sneeds \"legs\" or \"route\"." where
-  | true, false ->
+  match
+    (has_field "legs" args, has_field "route" args, has_field "sticks" args)
+  with
+  | true, false, false ->
       if has_field "by" args || has_field "map" args then
         F.error "%s\"by\" and \"map\" only belong with \"route\"." where
       else
         let+ legs = Engine_plan_format.Stick_leg_decode.legs ~where args in
         Legs legs
-  | false, true -> route_path ~where args
+  | false, true, false -> route_path ~where args
+  | false, false, true -> sticks_path ~where args
+  | false, false, false ->
+      F.error "%sneeds \"legs\", \"route\", or \"sticks\"." where
+  | _ -> F.error "%sgive only one of \"legs\", \"route\", or \"sticks\"." where
 
 let walk ~where args =
   let* () =
     known_fields_only ~where
-      [ "legs"; "route"; "by"; "map"; "end"; "mode"; "stick" ]
+      [ "legs"; "route"; "sticks"; "by"; "map"; "end"; "mode"; "stick" ]
       args
   in
   let* path = path ~where args in

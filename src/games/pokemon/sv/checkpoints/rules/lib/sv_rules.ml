@@ -2,15 +2,56 @@ module Pose = Engine_rules.Zone_pose
 module Walk_args = Walk_args
 
 module Action = struct
+  type button =
+    | A
+    | B
+    | X
+    | Y
+    | L
+    | R
+    | Plus
+    | Minus
+    | Up
+    | Down
+    | Left
+    | Right
+
+  let all_buttons = [ A; B; X; Y; L; R; Plus; Minus; Up; Down; Left; Right ]
+
+  let button_name = function
+    | A -> "A"
+    | B -> "B"
+    | X -> "X"
+    | Y -> "Y"
+    | L -> "L"
+    | R -> "R"
+    | Plus -> "Plus"
+    | Minus -> "Minus"
+    | Up -> "Up"
+    | Down -> "Down"
+    | Left -> "Left"
+    | Right -> "Right"
+
+  let button_of_name name =
+    List.find_opt (fun b -> button_name b = name) all_buttons
+
   type t =
     | Opening_movie
     | Walk of Walk_args.t
+    | Press_button of { button : button; count : int; wait_ms : int }
+    | Mash_button of { button : button; duration_ms : int; wait_ms : int }
     | Mash_until_overworld of { b_after_a : bool }
     | Open_menu
 
   let to_string = function
     | Opening_movie -> "opening_movie"
     | Walk walk -> Walk_args.to_string walk
+    | Press_button { button; count; wait_ms } ->
+        Printf.sprintf "press_button %s x%d (wait %dms)" (button_name button)
+          count wait_ms
+    | Mash_button { button; duration_ms; wait_ms } ->
+        Printf.sprintf "mash_button %s %dms (wait %dms)" (button_name button)
+          duration_ms wait_ms
     | Mash_until_overworld { b_after_a = false } -> "mash_until_overworld"
     | Mash_until_overworld { b_after_a = true } ->
         "mash_until_overworld b_after_a"

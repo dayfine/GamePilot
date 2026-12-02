@@ -61,6 +61,22 @@ val mash_until_overworld :
     each 2 s of A when [b_after_a] ({!Story_walk.mash_until_overworld}): a talk
     that ends facing someone A would talk to again. *)
 
+val press_button :
+  game_steps ->
+  button:Sv_rules.Action.button ->
+  count:int ->
+  wait_ms:int ->
+  (unit, Engine_run.Failure.cause) result
+(** Press [button] [count] times with [wait_ms] cooldown after each press. *)
+
+val mash_button :
+  game_steps ->
+  button:Sv_rules.Action.button ->
+  duration_ms:int ->
+  wait_ms:int ->
+  (unit, Engine_run.Failure.cause) result
+(** Mash [button] for [duration_ms], then wait [wait_ms]. *)
+
 val open_menu :
   game_steps -> name:string -> (unit, Engine_run.Failure.cause) result
 (** {!Overworld_menu.open_menu}: X, and X again whenever the overworld shows,
