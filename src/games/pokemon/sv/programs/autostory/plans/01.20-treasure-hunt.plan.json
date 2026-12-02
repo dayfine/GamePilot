@@ -1,0 +1,93 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "PA 020, PokemonSV_AutoStory_Segment_09.cpp (checkpoint_20)",
+    "notes": "Starts in the dorm on Treasure Hunt day where 01.19-dorm ends. Walks right to the dorm door, mashes A to enter the schoolyard, walks forward via dialog_race to Nemona, Arven, and Cassiopeia, mashes A for 150 s through the Treasure Hunt launch, Gym showcase, and ride tutorial until the + Mount prompt appears, presses + to mount Koraidon/Miraidon for the first time, mashes A until back in the overworld on ride, and ends with the main menu open."
+  },
+  "checkpoint": {
+    "id": "01.20-treasure-hunt",
+    "title": "Start the Treasure Hunt and mount ride for the first time",
+    "events": [
+      {
+        "id": "exit_dorm",
+        "kind": "walk",
+        "why": "walk right to the dorm door",
+        "args": {
+          "sticks": [
+            [1, 0, 1600]
+          ]
+        }
+      },
+      {
+        "id": "leave_for_schoolyard",
+        "kind": "mash_until_overworld",
+        "why": "A mashed through the dorm exit and school navigation menu until standing in the schoolyard",
+        "args": {}
+      },
+      {
+        "id": "to_friends",
+        "kind": "walk",
+        "why": "walk forward smoothly in the schoolyard until Nemona, Arven, and Cassiopeia's dialog starts",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "treasure_hunt_talk_1",
+        "kind": "mash_button",
+        "why": "A mashed 50 s through Nemona, Arven, and Cassiopeia's Treasure Hunt talk",
+        "args": {
+          "button": "A",
+          "duration_ms": 50000,
+          "wait_ms": 0
+        }
+      },
+      {
+        "id": "treasure_hunt_talk_2",
+        "kind": "mash_button",
+        "why": "A mashed 50 s through the Gym showcase and ride tutorial",
+        "args": {
+          "button": "A",
+          "duration_ms": 50000,
+          "wait_ms": 0
+        }
+      },
+      {
+        "id": "treasure_hunt_talk_3",
+        "kind": "mash_button",
+        "why": "A mashed 50 s until the + Mount prompt is up on both Scarlet and Violet",
+        "args": {
+          "button": "A",
+          "duration_ms": 50000,
+          "wait_ms": 0
+        }
+      },
+      {
+        "id": "mount_ride",
+        "kind": "mash_button",
+        "why": "press + to mount Koraidon/Miraidon for the first time",
+        "args": {
+          "button": "Plus",
+          "duration_ms": 1500,
+          "wait_ms": 2000
+        }
+      },
+      {
+        "id": "after_mount",
+        "kind": "mash_until_overworld",
+        "why": "A mashed through any post-mount dialog until back in the overworld on ride",
+        "args": {}
+      },
+      {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "X until the main menu, where the fork ends each checkpoint"
+      }
+    ]
+  }
+}

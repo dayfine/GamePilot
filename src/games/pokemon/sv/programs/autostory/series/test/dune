@@ -22,6 +22,7 @@
   staff_room.wire.jsonl
   directors_office.wire.jsonl
   dorm.wire.jsonl
+  treasure_hunt.wire.jsonl
   ../../plans/00.01-opening-movie.plan.json
   ../../plans/00.00-new-game.plan.json
   ../../plans/01.01-options.plan.json
@@ -42,6 +43,7 @@
   ../../plans/01.17-staff-room.plan.json
   ../../plans/01.18-directors-office.plan.json
   ../../plans/01.19-dorm.plan.json
+  ../../plans/01.20-treasure-hunt.plan.json
   ../../../../assets/maps/poco_path.pgm
   ../../../../assets/maps/los_platos_mesagoza.pgm)
  (libraries
@@ -213,3 +215,11 @@
   (with-stdout-to
    dorm.wire.jsonl
    (run gzip -dc dorm.wire.jsonl.gz))))
+
+(rule
+ (targets treasure_hunt.wire.jsonl)
+ (deps treasure_hunt.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   treasure_hunt.wire.jsonl
+   (run gzip -dc treasure_hunt.wire.jsonl.gz))))
