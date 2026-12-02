@@ -58,3 +58,16 @@ val run :
     [species_wrong], [moves_unread] or [moves_missing]. Passes at once, without
     opening the bag, when the starting level reads the target already; the
     summary is checked all the same. *)
+
+val run_until_evolve :
+  game_steps ->
+  Frlg_battle.Level_up_policy.policy ->
+  slot:int ->
+  evolutions:int ->
+  max_candies:int ->
+  (report, Pokemon_engine.Failure.cause) result
+(** Feeds Rare Candies to [slot] until it has evolved [evolutions] times (at
+    most [max_candies] candies), then reads its final summary. Fails as
+    [bad_args] when [evolutions <= 0] or [max_candies <= 0], [out_of_candies],
+    [no_effect], [max_candies], [rare_candy_failed], [no_summary] or
+    [level_unread]. *)

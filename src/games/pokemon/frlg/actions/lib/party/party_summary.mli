@@ -29,3 +29,13 @@ val read :
 
 val read_all : log:(string -> unit) -> unit -> Room_policy.member list
 (** {!read} with every member's level and moves. *)
+
+val read_slot :
+  log:(string -> unit) ->
+  read_level:(string -> bool) ->
+  read_moves:(string -> bool) ->
+  slot:int ->
+  unit ->
+  Room_policy.member
+(** From the overworld: opens only [slot]'s summary (from 1), reads its species
+    and optionally its level and moves, then returns to the overworld. *)

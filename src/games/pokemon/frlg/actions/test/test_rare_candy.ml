@@ -345,4 +345,73 @@ let leveling =
        bag=0/0)";
   ]
 
-let () = Table_test.run "rare candy" (decoding @ candies @ leveling)
+let evolved_outcome =
+  Rare_candy.Used
+    {
+      member = gastly;
+      levels = 1;
+      learned = [];
+      declined = [];
+      evolution = Evolved;
+    }
+
+let evolve_with ?(has_bag_candy = true) ?(outcomes = []) ?(evolutions = 1)
+    ?(max_candies = 5) () =
+  let t =
+    {
+      start_level = Some 20;
+      has_bag_candy;
+      outcomes;
+      level_reads = 0;
+      bag_opens = 0;
+      bag_closes = 0;
+      used = 0;
+      member_reads = 0;
+      final_level = Some 25;
+      species = "haunter";
+      moves = [ "hypnosis" ];
+    }
+  in
+  let policy = { Frlg_battle.Level_up_policy.decline_all with evolve = true } in
+  match
+    Candy_level.run_until_evolve (fake_level_game_steps t) policy ~slot:1
+      ~evolutions ~max_candies
+  with
+  | Ok r ->
+      Printf.sprintf "ok: %s Lv %d after %d candies, %d evos %s" r.species
+        r.level r.candies (List.length r.evolutions) (counts t)
+  | Error c -> Printf.sprintf "%s %s" (cause c) (counts t)
+
+let candy_evolve =
+  [
+    case "stops on first evolution"
+      (evolve_with
+         ~outcomes:[ one_level_outcome; evolved_outcome; one_level_outcome ])
+      "ok: haunter Lv 25 after 2 candies, 1 evos reads=0/1 bag=1/1";
+    case "stops on second evolution"
+      (evolve_with ~evolutions:2
+         ~outcomes:
+           [
+             one_level_outcome;
+             evolved_outcome;
+             one_level_outcome;
+             evolved_outcome;
+           ])
+      "ok: haunter Lv 25 after 4 candies, 2 evos reads=0/1 bag=1/1";
+    case "max_candies closes bag when never evolved"
+      (evolve_with ~max_candies:2
+         ~outcomes:[ one_level_outcome; one_level_outcome; one_level_outcome ])
+      "max_candies: 2 candies used and slot 1 evolved 0/1 times reads=0/0 \
+       bag=1/1";
+    case "out of candies mid-evolve closes bag"
+      (evolve_with ~outcomes:[ one_level_outcome; Out_of_candies ])
+      "out_of_candies: no Rare Candy left: slot 1 evolved 0/1 times after 1 \
+       candies reads=0/0 bag=1/1";
+    case "no effect closes bag"
+      (evolve_with ~outcomes:[ no_effect_outcome ])
+      "no_effect: the candy did not take on slot 1 after 0 candies reads=0/0 \
+       bag=1/1";
+  ]
+
+let () =
+  Table_test.run "rare candy" (decoding @ candies @ leveling @ candy_evolve)

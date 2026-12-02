@@ -1,0 +1,22 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "01-evolve",
+    "title": "From anywhere in the overworld: evolve the chosen party slot with Rare Candies (until evolution) or an evolution stone",
+    "events": [
+      {
+        "id": "evolve",
+        "kind": "game_action",
+        "action": "evolve_member",
+        "args": {},
+        "why": "Uses --options item (rare-candy or an evolution stone) on --options slot (1-6); with rare-candy, feeds candies until --options evolutions (1 or 2) evolutions have happened, declining offered moves."
+      }
+    ]
+  },
+  "execution": {"menu": "full"},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts anywhere in the overworld with the target Pokemon in --options slot (default 1) and either Rare Candies or the chosen evolution stone in the bag. With rare-candy, candies are fed until the Pokemon evolves --options evolutions times (default 1), declining any newly offered moves."
+  }
+}

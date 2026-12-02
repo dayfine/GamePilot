@@ -202,6 +202,11 @@ let game_action ~options stocks ~where action args acc =
         (fun (u : A.Evolution_stone.use) ->
           evolve ?into:u.expect_species u.stone action acc u.member)
         (A.Evolution_stone.decode args)
+  | "evolve_member" ->
+      let item =
+        Option.value ~default:"rare-candy" (Run_options.find options "item")
+      in
+      Ok (use_item action acc item)
   | _ ->
       map
         (List.fold_left (use_member action) acc)

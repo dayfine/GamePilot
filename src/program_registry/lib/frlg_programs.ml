@@ -178,9 +178,9 @@ let dex_evolutions =
   program ~id:"frlg.dex_evolutions" ~name:"Dex Evolutions"
     ~category:Dex_collection
     ~description:
-      "Evolves caught Pokemon with stones and Rare Candies for the Pokedex, \
-       and levels the Spore catcher."
-    ~dir:"dex_evolutions" ~backends:[ Switch ] ~options:[ fly_slot_option ] ()
+      "Evolves a party Pokemon with Rare Candies or an evolution stone."
+    ~dir:"dex_evolutions" ~backends:[ Mgba; Switch ]
+    ~options:Frlg_dex_evolutions_options.options ()
 
 (* 16-bit trainer and secret IDs (0..65535), max RNG attempts (99), max ball row (20). *)
 let max_trainer_id = 0xffff
