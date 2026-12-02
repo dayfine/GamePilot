@@ -22,7 +22,9 @@
    cave navigation past Houndour wave and Houndoom escape, main menu opened);
    arven_battle: 01.09-arven-battle's Violet pass (2026-12-01: minimap leg
    from cave exit to Lighthouse base, Arven's battle and Poké Ball cutscene,
-   main menu opened and saved).
+   main menu opened and saved); lighthouse_nemona: 01.10-lighthouse-nemona's
+   Scarlet pass (2026-12-01: enter Lighthouse door, climb to roof, turn to
+   50.03 deg, talk to Nemona, main menu opened).
 
    The others: the actual wire logs of gamepilot run sv.autostory using
    --replay video and the fake board. Both videos show the Packages glyph on a synthetic 720p
@@ -44,6 +46,9 @@ let rescue_legendary_plan =
   Filename.concat plan_dir "01.08-rescue-legendary.plan.json"
 
 let arven_battle_plan = Filename.concat plan_dir "01.09-arven-battle.plan.json"
+
+let lighthouse_nemona_plan =
+  Filename.concat plan_dir "01.10-lighthouse-nemona.plan.json"
 
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
@@ -121,6 +126,9 @@ let () =
            "recorded Arven battle"
            >:: replay ~save_end:true ~plan:arven_battle_plan
                  "arven_battle.wire.jsonl" 0;
+           "recorded Lighthouse Nemona"
+           >:: replay ~plan:lighthouse_nemona_plan
+                 "lighthouse_nemona.wire.jsonl" 0;
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;
