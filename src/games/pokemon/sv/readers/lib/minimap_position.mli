@@ -39,7 +39,7 @@ val reference_size : reference -> int * int
 (** [(width, height)] of the reference map, in minimap pixels. *)
 
 val min_score : float
-(** Minimum NCC score accepted by {!read} (0.55; live Poco Path frames score
+(** Minimum NCC score accepted by {!read} (0.42; live Poco Path frames score
     0.85 to 0.87, unmatched screens below 0.35). *)
 
 val read_match :
