@@ -1,0 +1,163 @@
+(* Unit tests for Swsh_autostory.Mash_control.
+   [fake_game_steps] stands in for the Switch daemon and screen readers:
+   [read_screen] replays a scripted sequence of [Mash_control.screen] values
+   (falling back to a default screen once exhausted), [submit] records pressed
+   buttons and advances a synthetic monotonic clock by each command's duration,
+   and [close_menu] counts how many times the red X menu was closed. *)
+
+open OUnit2
+module Mash = Swsh_autostory.Mash_control
+module Dialog = Swsh_readers.Dialog_box
+module Fade = Swsh_readers.Fade
+
+let long_timeout_ms = 60_000
+let short_timeout_ms = 1_000
+let reads_per_failed_probe = 4
+let nudges_before_reset = 5
+let total_stuck_nudges = 10
+let first_down_a_nudge = 6
+let first_b_nudge = 8
+
+let quiet_screen : Mash.screen =
+  {
+    main_menu = false;
+    battle_menu = false;
+    dialog = Dialog.No_dialog;
+    fade = Fade.None;
+  }
+
+let main_menu_screen : Mash.screen = { quiet_screen with main_menu = true }
+
+let dialog_screen : Mash.screen =
+  { quiet_screen with dialog = Dialog.White_dialog }
+
+let fade_screen : Mash.screen = { quiet_screen with fade = Fade.Black }
+
+let failed_probes n =
+  List.init (n * reads_per_failed_probe) (fun _ -> quiet_screen)
+
+let open_menu_probe =
+  [ quiet_screen; quiet_screen; quiet_screen; main_menu_screen ]
+
+let fake_game_steps ?(fallback = quiet_screen) screens =
+  let remaining = ref screens in
+  let pressed = ref [] in
+  let closed = ref 0 in
+  let clock_ms = ref 0. in
+  let read_screen () =
+    match !remaining with
+    | screen :: rest ->
+        remaining := rest;
+        screen
+    | [] -> fallback
+  in
+  let submit cmds =
+    List.iter
+      (function
+        | Wire.Press { buttons; hold_ms; cooldown_ms; _ } ->
+            clock_ms := !clock_ms +. float_of_int (hold_ms + cooldown_ms);
+            List.iter (fun b -> pressed := b :: !pressed) buttons
+        | Wire.Wait { wait_ms } -> clock_ms := !clock_ms +. float_of_int wait_ms)
+      cmds
+  in
+  let close_menu () =
+    incr closed;
+    Ok ()
+  in
+  let steps : Mash.game_steps =
+    {
+      read_screen;
+      submit;
+      close_menu;
+      now = (fun () -> !clock_ms);
+      log = ignore;
+    }
+  in
+  (steps, (fun () -> List.rev !pressed), fun () -> !closed)
+
+let button_list_printer buttons =
+  buttons |> List.map Wire.string_of_button |> String.concat ", "
+
+let nudges_after_x buttons =
+  let rec split acc current = function
+    | [] -> List.rev (List.rev current :: acc)
+    | Wire.X :: rest -> split (List.rev current :: acc) [] rest
+    | b :: rest -> split acc (b :: current) rest
+  in
+  match split [] [] buttons with
+  | [] -> []
+  | _before_first_x :: after_each_x -> after_each_x
+
+let test_dialog_to_overworld _ =
+  let screens = dialog_screen :: open_menu_probe in
+  let steps, pressed, closed = fake_game_steps screens in
+  let result =
+    Mash.mash_until_overworld steps ~b_after_a:false ~timeout_ms:long_timeout_ms
+  in
+  assert_equal (Ok ()) result;
+  assert_equal ~printer:string_of_int 1 (closed ());
+  assert_equal ~printer:button_list_printer [ Wire.A; Wire.X ] (pressed ())
+
+let test_dialog_and_fade_reset_nudges _ =
+  let screens =
+    failed_probes nudges_before_reset
+    @ [ dialog_screen ]
+    @ failed_probes nudges_before_reset
+    @ [ fade_screen ]
+    @ failed_probes nudges_before_reset
+    @ open_menu_probe
+  in
+  let steps, pressed, closed = fake_game_steps screens in
+  let result =
+    Mash.mash_until_overworld steps ~b_after_a:false ~timeout_ms:long_timeout_ms
+  in
+  let buttons = pressed () in
+  assert_equal (Ok ()) result;
+  assert_equal ~printer:string_of_int 1 (closed ());
+  assert_bool "Down never pressed when nudges reset"
+    (not (List.mem Wire.Down buttons));
+  assert_bool "B never pressed when nudges reset"
+    (not (List.mem Wire.B buttons))
+
+let test_stuck_nudge_schedule _ =
+  let screens = failed_probes total_stuck_nudges @ open_menu_probe in
+  let steps, pressed, closed = fake_game_steps screens in
+  let result =
+    Mash.mash_until_overworld steps ~b_after_a:false ~timeout_ms:long_timeout_ms
+  in
+  let nudges = nudges_after_x (pressed ()) in
+  assert_equal (Ok ()) result;
+  assert_equal ~printer:string_of_int 1 (closed ());
+  for i = 0 to first_down_a_nudge - 1 do
+    assert_equal ~printer:button_list_printer [ Wire.A ] (List.nth nudges i)
+  done;
+  assert_equal ~printer:button_list_printer [ Wire.Down; Wire.A ]
+    (List.nth nudges first_down_a_nudge);
+  assert_equal ~printer:button_list_printer [ Wire.A ]
+    (List.nth nudges (first_down_a_nudge + 1));
+  assert_equal ~printer:button_list_printer [ Wire.B ]
+    (List.nth nudges first_b_nudge);
+  assert_equal ~printer:button_list_printer [ Wire.A ]
+    (List.nth nudges (first_b_nudge + 1))
+
+let test_timeout _ =
+  let steps, _pressed, closed = fake_game_steps [] in
+  let result =
+    Mash.mash_until_overworld steps ~b_after_a:false
+      ~timeout_ms:short_timeout_ms
+  in
+  (match result with
+  | Ok () -> assert_failure "expected mash_timeout error"
+  | Error (cause : Engine_run.Failure.cause) ->
+      assert_equal ~printer:Fun.id "mash_timeout" cause.code);
+  assert_equal ~printer:string_of_int 0 (closed ())
+
+let () =
+  run_test_tt_main
+    ("swsh_mash_control"
+    >::: [
+           "dialog to overworld" >:: test_dialog_to_overworld;
+           "dialog and fade reset nudges" >:: test_dialog_and_fade_reset_nudges;
+           "stuck nudge schedule" >:: test_stuck_nudge_schedule;
+           "timeout" >:: test_timeout;
+         ])
