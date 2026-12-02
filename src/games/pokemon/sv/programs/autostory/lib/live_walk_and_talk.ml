@@ -84,6 +84,13 @@ let read_position_live ~picture cache last_pos ~map =
   in
   Ok pos
 
+let read_battle_slot_live ~picture () =
+  let frame =
+    Effects.with_probes (Battle_menu.probes ~picture) (fun () ->
+        Switch.Fresh_frame.read ())
+  in
+  Option.bind frame Battle_menu.read
+
 let run ~picture ~log t play =
   let cache = Hashtbl.create 4 in
   let last_pos = ref None in
@@ -91,6 +98,7 @@ let run ~picture ~log t play =
     {
       read_screen;
       read_position = read_position_live ~picture cache last_pos;
+      read_battle_slot = read_battle_slot_live ~picture;
       submit = (fun cs -> ignore (Effects.submit cs : Wire.batch_done));
       now = Effects.now;
       log;

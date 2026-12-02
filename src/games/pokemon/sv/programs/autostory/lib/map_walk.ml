@@ -13,9 +13,11 @@ let physics_of = function
   | Method.Run | Method.Ride | Method.Ride_dash | Method.Glide | Method.Fly ->
       Error "SV has measured map physics for walk alone."
 
+type interrupt = Continue | Talk_started | Fled
+
 type game_steps = {
   read_position : unit -> (Leg.point option, Engine_run.Failure.cause) result;
-  talk_started : unit -> bool;
+  check_interrupt : unit -> (interrupt, Engine_run.Failure.cause) result;
   face : heading_deg:float -> (unit, Engine_run.Failure.cause) result;
   walk_forward : hold_ms:int -> unit;
   wait_ms : int -> unit;
@@ -51,7 +53,23 @@ let move_step steps ~name (w : Leg.waypoint) pos ~heading ~hold_ms ~correction =
   steps.walk_forward ~hold_ms;
   Ok ()
 
-let rec follow_move steps ~name (w : Leg.waypoint) pos = function
+let rec after_walk steps ~name physics (w : Leg.waypoint) leg =
+  let* intr = steps.check_interrupt () in
+  match intr with
+  | Talk_started ->
+      log steps ~name "reached the talk; the route left is skipped.";
+      Ok (None, true)
+  | Fled ->
+      log steps ~name
+        (Printf.sprintf "resuming %s after fleeing wild battle." w.name);
+      let fresh = Leg.start physics w.pin ~stop_radius:w.stop_radius in
+      let* next_pos = steps.read_position () in
+      follow_leg steps ~name physics w fresh next_pos
+  | Continue ->
+      let* next_pos = steps.read_position () in
+      follow_leg steps ~name physics w leg next_pos
+
+and follow_move steps ~name physics (w : Leg.waypoint) pos = function
   | _, Leg.Arrived ->
       log steps ~name
         (Printf.sprintf "arrived at %s %s." w.name (point_text pos));
@@ -61,21 +79,22 @@ let rec follow_move steps ~name (w : Leg.waypoint) pos = function
   | leg, Read_again ->
       steps.wait_ms retry_wait_ms;
       let* next_pos = steps.read_position () in
-      follow_leg steps ~name w leg next_pos
+      follow_leg steps ~name physics w leg next_pos
   | leg, Walk { heading; hold_ms; correction } ->
       let* () = move_step steps ~name w pos ~heading ~hold_ms ~correction in
-      if steps.talk_started () then (
-        log steps ~name "reached the talk; the route left is skipped.";
-        Ok (None, true))
-      else
-        let* next_pos = steps.read_position () in
-        follow_leg steps ~name w leg next_pos
+      after_walk steps ~name physics w leg
 
-and follow_leg steps ~name (w : Leg.waypoint) leg pos =
-  if steps.talk_started () then (
-    log steps ~name "reached the talk; the route left is skipped.";
-    Ok (Some pos, true))
-  else follow_move steps ~name w pos (Leg.next leg pos)
+and follow_leg steps ~name physics (w : Leg.waypoint) leg pos =
+  let* intr = steps.check_interrupt () in
+  match intr with
+  | Talk_started ->
+      log steps ~name "reached the talk; the route left is skipped.";
+      Ok (Some pos, true)
+  | Fled ->
+      let fresh = Leg.start physics w.pin ~stop_radius:w.stop_radius in
+      let* next_pos = steps.read_position () in
+      follow_leg steps ~name physics w fresh next_pos
+  | Continue -> follow_move steps ~name physics w pos (Leg.next leg pos)
 
 let walk_waypoint steps ~name physics (pos, stopped) (w : Leg.waypoint) =
   if stopped then Ok (pos, true)
@@ -84,7 +103,7 @@ let walk_waypoint steps ~name physics (pos, stopped) (w : Leg.waypoint) =
     let* pos =
       match pos with Some p -> Ok p | None -> steps.read_position ()
     in
-    follow_leg steps ~name w leg pos
+    follow_leg steps ~name physics w leg pos
 
 let fold_waypoints steps ~name physics waypoints =
   let step acc w =

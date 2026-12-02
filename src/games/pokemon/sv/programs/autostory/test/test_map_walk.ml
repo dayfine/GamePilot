@@ -1,12 +1,14 @@
 (* Sv_autostory.Map_walk: closed-loop waypoint walking over [Stick_walk.Map_leg]
    with SV's measured walk physics (7.4 mm_px/s, arrive_within 4.0, 2
    corrections): multi-waypoint navigation with drift correction, early stop
-   when a dialog/cutscene starts, unreadable minimap failure
-   ([map_pin_not_read]), and off-target failure ([leg_off_target]).
+   when a dialog/cutscene starts, restarting the leg after fleeing a wild
+   battle, unreadable minimap failure ([map_pin_not_read]), and off-target
+   failure ([leg_off_target]).
 
-   Fakes: [fake_game_steps] replaces live minimap reads, camera turns, and
-   stick holds with a scripted queue of positions and a [talk_after] step
-   counter, recording the compass headings turned to and hold durations sent. *)
+   Fakes: [fake_game_steps] replaces live minimap reads, interrupt checks,
+   camera turns, and stick holds with a scripted queue of positions and
+   interrupt events, recording the compass headings turned to and hold
+   durations sent. *)
 
 open OUnit2
 open Matchers
@@ -18,11 +20,12 @@ let pt x y : Leg.point = { x; y }
 let wp ?(radius = 0.) name x y : Leg.waypoint =
   { name; pin = pt x y; stop_radius = radius }
 
-let fake_game_steps ?(talk_after = max_int) positions =
+let fake_game_steps ?(talk_after = max_int) ?(flee_on_step = -1) positions =
   let queue = ref positions in
   let walks = ref [] in
   let turns = ref [] in
   let step_count = ref 0 in
+  let fled_once = ref false in
   let steps : MW.game_steps =
     {
       read_position =
@@ -32,7 +35,13 @@ let fake_game_steps ?(talk_after = max_int) positions =
           | p :: rest ->
               queue := rest;
               Ok p);
-      talk_started = (fun () -> !step_count >= talk_after);
+      check_interrupt =
+        (fun () ->
+          if !step_count >= talk_after then Ok MW.Talk_started
+          else if !step_count = flee_on_step && not !fled_once then (
+            fled_once := true;
+            Ok MW.Fled)
+          else Ok MW.Continue);
       face =
         (fun ~heading_deg ->
           turns := heading_deg :: !turns;
@@ -48,9 +57,6 @@ let fake_game_steps ?(talk_after = max_int) positions =
   (steps, turns, walks)
 
 let test_two_waypoints_and_correction _ =
-  (* Start (100, 100) -> wp1 (100, 70) north (0 deg, ~4054 ms).
-     After first walk, drifted to (100, 78) -> correction (0 deg, ~1081 ms) -> arrives (100, 71).
-     Then wp2 (130, 71) east (90 deg, ~4054 ms) -> arrives (129, 71). *)
   let steps, turns, walks =
     fake_game_steps
       [
@@ -78,6 +84,23 @@ let test_talk_stops_route_early _ =
   in
   assert_that res (is_ok_and_holds (equal_to ()));
   assert_that (List.length !walks) (equal_to 1)
+
+let test_flee_restarts_leg _ =
+  (* Interrupted on step 1 at (100, 88), flees, restarts leg (fresh corrections)
+     and arrives after 2 more walks -> would have failed Off_target without
+     restarting the leg budget if a third walk were needed. *)
+  let steps, _, walks =
+    fake_game_steps ~flee_on_step:1
+      [
+        Some (pt 100. 100.);
+        Some (pt 100. 88.);
+        Some (pt 100. 78.);
+        Some (pt 100. 71.);
+      ]
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "goal" 100. 70. ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !walks) (equal_to 3)
 
 let test_pin_not_read_fails _ =
   let steps, _, _ = fake_game_steps [ None; None ] in
@@ -113,6 +136,7 @@ let () =
            "two waypoints with drift correction"
            >:: test_two_waypoints_and_correction;
            "talk started skips remaining route" >:: test_talk_stops_route_early;
+           "wild battle flee restarts leg cleanly" >:: test_flee_restarts_leg;
            "unreadable minimap twice fails with map_pin_not_read"
            >:: test_pin_not_read_fails;
            "stuck after two corrections fails with leg_off_target"
