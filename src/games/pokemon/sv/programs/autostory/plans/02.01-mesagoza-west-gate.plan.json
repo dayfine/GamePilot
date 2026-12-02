@@ -1,0 +1,157 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "PA 021, PokemonSV_AutoStory_Segment_10.cpp (checkpoint_21)",
+    "notes": "Starts in Mesagoza Plaza where 01.20-treasure-hunt ends. Follows unpacked closed-loop minimap legs over mesagoza_cortondo.pgm through Mesagoza West to the Mesagoza West Gate double doors, clears the first-time Rotom Phone call if triggered, exits through the West Gate to the Mesagoza West Gate flypoint, and ends with the main menu open."
+  },
+  "checkpoint": {
+    "id": "02.01-mesagoza-west-gate",
+    "title": "Reach the Mesagoza West Gate flypoint",
+    "events": [
+      {
+        "id": "plaza_arch_entry",
+        "kind": "walk",
+        "why": "line up in Mesagoza Plaza in front of the west archway",
+        "args": {
+          "map": "mesagoza_cortondo",
+          "by": "walk",
+          "route": [
+            {
+              "name": "plaza_arch_entry",
+              "to": [1585, 142],
+              "radius": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "plaza_west_arch",
+        "kind": "walk",
+        "why": "walk west through the Mesagoza Plaza west archway",
+        "args": {
+          "map": "mesagoza_cortondo",
+          "by": "walk",
+          "route": [
+            {
+              "name": "plaza_west_arch",
+              "to": [1532, 142],
+              "radius": 6
+            }
+          ]
+        }
+      },
+      {
+        "id": "west_pokecenter_plaza",
+        "kind": "walk",
+        "why": "walk through the open lane between the flowerbed and bench in Mesagoza West plaza",
+        "args": {
+          "map": "mesagoza_cortondo",
+          "by": "walk",
+          "route": [
+            {
+              "name": "west_pokecenter_plaza",
+              "to": [1490, 120],
+              "radius": 8
+            }
+          ]
+        }
+      },
+      {
+        "id": "west_boulevard_north",
+        "kind": "walk",
+        "why": "head west onto the Mesagoza West outer boulevard",
+        "args": {
+          "map": "mesagoza_cortondo",
+          "by": "walk",
+          "route": [
+            {
+              "name": "west_boulevard_north",
+              "to": [1452, 118],
+              "radius": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "west_boulevard_curve",
+        "kind": "walk",
+        "why": "follow the outer boulevard west past the building corner",
+        "args": {
+          "map": "mesagoza_cortondo",
+          "by": "walk",
+          "route": [
+            {
+              "name": "west_boulevard_curve",
+              "to": [1408, 120],
+              "radius": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "west_gate_approach",
+        "kind": "walk",
+        "why": "walk south down the boulevard to the Mesagoza West Gate intersection",
+        "args": {
+          "map": "mesagoza_cortondo",
+          "by": "walk",
+          "route": [
+            {
+              "name": "west_gate_approach",
+              "to": [1390, 168],
+              "radius": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "west_gate_doors",
+        "kind": "walk",
+        "why": "approach the Mesagoza West Gate double doors until the Rotom Phone call starts",
+        "args": {
+          "map": "mesagoza_cortondo",
+          "by": "walk",
+          "route": [
+            {
+              "name": "west_gate_doors",
+              "to": [1365, 175],
+              "radius": 8
+            }
+          ],
+          "end": "dialog_race"
+        }
+      },
+      {
+        "id": "rotom_call",
+        "kind": "mash_until_overworld",
+        "why": "mash A through the first-time Rotom Phone call at the Mesagoza West Gate",
+        "args": {}
+      },
+      {
+        "id": "exit_west_gate",
+        "kind": "walk",
+        "why": "walk straight west into the Mesagoza West Gate double doors to exit Mesagoza",
+        "args": {
+          "legs": [
+            [270, 3500]
+          ]
+        }
+      },
+      {
+        "id": "wait_outside",
+        "kind": "mash_until_overworld",
+        "why": "wait for the Mesagoza West Gate exit loading screen to finish",
+        "args": {}
+      },
+      {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "confirm the overworld at the Mesagoza West Gate flypoint",
+        "args": {}
+      }
+    ]
+  }
+}
