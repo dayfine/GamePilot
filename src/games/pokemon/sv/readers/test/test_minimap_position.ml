@@ -1,0 +1,112 @@
+open OUnit2
+open Matchers
+open Sv_readers
+
+let deg_to_rad d = d *. Float.pi /. 180.
+let read_file path = In_channel.with_open_bin path In_channel.input_all
+
+let load_pgm_pixels path =
+  let bytes = read_file path in
+  let header_end =
+    let rec find_nl count i =
+      if count = 3 then i
+      else if bytes.[i] = '\n' then find_nl (count + 1) (i + 1)
+      else find_nl count (i + 1)
+    in
+    find_nl 0 0
+  in
+  String.sub bytes header_end (String.length bytes - header_end)
+
+let measurements_of_patch pixels : Effects.measurements =
+  {
+    seq = 1;
+    t_ms = 0.;
+    probes =
+      [
+        ( Minimap_position.id,
+          Wire.Gray_pixels { width = 230; height = 230; pixels } );
+      ];
+  }
+
+let load_poco_ref () =
+  match
+    Minimap_position.of_pgm (read_file "../../assets/maps/poco_path.pgm")
+  with
+  | Ok r -> r
+  | Error e -> assert_failure ("failed to load poco_path.pgm: " ^ e)
+
+let test_pgm_errors _ =
+  assert_that (Minimap_position.of_pgm "P2\n1 1\n255\n0") is_error;
+  assert_that (Minimap_position.of_pgm "P5\n2 2\n255\nabc") is_error;
+  assert_that (Minimap_position.of_pgm "P5\n2 2\n128\nabcd") is_error;
+  match Minimap_position.of_pgm "P5\n# comment\n2 2\n255\nabcd" with
+  | Ok r -> assert_that (Minimap_position.reference_size r) (equal_to (2, 2))
+  | Error e -> assert_failure ("unexpected error: " ^ e)
+
+let test_rotation_invariance _ =
+  let ref_map = load_poco_ref () in
+  let pa = load_pgm_pixels "fixtures/minimap/poco_rot_a.pgm" in
+  let pb = load_pgm_pixels "fixtures/minimap/poco_rot_b.pgm" in
+  match
+    ( Minimap_position.read_match ref_map ~north_rad:(deg_to_rad 21.2)
+        (measurements_of_patch pa),
+      Minimap_position.read_match ref_map ~north_rad:(deg_to_rad 327.8)
+        (measurements_of_patch pb) )
+  with
+  | Some ma, Some mb ->
+      assert_bool
+        (Printf.sprintf "low score a=%.3f b=%.3f" ma.score mb.score)
+        (ma.score >= 0.80 && mb.score >= 0.80);
+      let d =
+        Float.hypot (ma.point.x -. mb.point.x) (ma.point.y -. mb.point.y)
+      in
+      assert_bool
+        (Printf.sprintf "rotation drift %.2f px: (%.1f,%.1f) vs (%.1f,%.1f)" d
+           ma.point.x ma.point.y mb.point.x mb.point.y)
+        (d <= 2.5)
+  | _ -> assert_failure "expected both rotated minimaps to match"
+
+let test_walk_displacement _ =
+  let ref_map = load_poco_ref () in
+  let p0 = load_pgm_pixels "fixtures/minimap/poco_start.pgm" in
+  let p2 = load_pgm_pixels "fixtures/minimap/poco_south.pgm" in
+  match
+    ( Minimap_position.read ref_map ~north_rad:(deg_to_rad 21.2)
+        (measurements_of_patch p0),
+      Minimap_position.read ref_map ~north_rad:(deg_to_rad 21.2)
+        (measurements_of_patch p2) )
+  with
+  | Some a, Some b ->
+      let dx = b.x -. a.x and dy = b.y -. a.y in
+      let dist = Float.hypot dx dy in
+      assert_bool
+        (Printf.sprintf
+           "expected south-southeast walk ~14 px, got (%.1f, %.1f) dist=%.1f" dx
+           dy dist)
+        (dy > 10. && dist >= 11. && dist <= 18.);
+      (* Also check restricted search around a finds the same spot *)
+      let c =
+        Minimap_position.read ~around:(a, 30.) ref_map
+          ~north_rad:(deg_to_rad 21.2) (measurements_of_patch p2)
+      in
+      assert_that c (is_some_and (equal_to b))
+  | _ -> assert_failure "expected start and south frames to match"
+
+let test_flat_frame_rejected _ =
+  let ref_map = load_poco_ref () in
+  let flat = String.make (230 * 230) '\000' in
+  assert_that
+    (Minimap_position.read ref_map ~north_rad:0. (measurements_of_patch flat))
+    is_none
+
+let suite =
+  "Sv_readers.Minimap_position"
+  >::: [
+         "pgm parsing and errors" >:: test_pgm_errors;
+         "rotation invariance across 53 deg camera turn"
+         >:: test_rotation_invariance;
+         "walk displacement and bounded search" >:: test_walk_displacement;
+         "flat black frame returns None" >:: test_flat_frame_rejected;
+       ]
+
+let () = run_test_tt_main suite

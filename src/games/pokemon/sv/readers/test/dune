@@ -76,3 +76,17 @@
   gamepilot.wire
   gamepilot.sv_readers
   image_probe_fixtures))
+
+(test
+ (name test_minimap_position)
+ (modules test_minimap_position)
+ (deps
+  ../../assets/maps/poco_path.pgm
+  (glob_files fixtures/minimap/*.pgm))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers))
