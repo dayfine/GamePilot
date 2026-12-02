@@ -81,7 +81,7 @@ type action = Sv_rules.Action.t =
   | Walk of walk
   | Press_button of { button : button; count : int; wait_ms : int }
   | Mash_button of { button : button; duration_ms : int; wait_ms : int }
-  | Mash_until_overworld of { b_after_a : bool }
+  | Mash_until_overworld of { button : button; b_after_a : bool }
   | Open_menu
 [@@deriving show]
 
@@ -282,10 +282,16 @@ let decode_cases =
           "unknown button \"Start\".";
     "the mash: A only by default"
     >:: decodes_to "mash_until_overworld" {|{}|}
-          (Mash_until_overworld { b_after_a = false });
+          (Mash_until_overworld { button = A; b_after_a = false });
+    "the mash: B only"
+    >:: decodes_to "mash_until_overworld" {|{"button": "B"}|}
+          (Mash_until_overworld { button = B; b_after_a = false });
     "the mash: B after A"
     >:: decodes_to "mash_until_overworld" {|{"b_after_a": true}|}
-          (Mash_until_overworld { b_after_a = true });
+          (Mash_until_overworld { button = A; b_after_a = true });
+    "the mash: unknown button refused"
+    >:: refused "mash_until_overworld" {|{"button": "Start"}|}
+          "unknown button \"Start\".";
     "open_menu" >:: decodes_to "open_menu" {|{}|} Open_menu;
   ]
 
@@ -325,7 +331,7 @@ let catch_tutorial_plan _ =
                        ];
                    until = Some (Dialog Directional);
                  });
-            Own (Mash_until_overworld { b_after_a = true });
+            Own (Mash_until_overworld { button = A; b_after_a = true });
             Own Open_menu;
           ]))
 

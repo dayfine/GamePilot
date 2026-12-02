@@ -40,11 +40,12 @@ val race_until_dialog :
     [limit_ms] elapses without a dialog box. *)
 
 val mash_until_overworld :
+  ?button:Wire.button ->
   ?b_after_a:bool ->
   game_steps ->
   limit_ms:int ->
   (unit, Engine_run.Failure.cause) result
-(** A mashed until the overworld shows without a dialog box; [overworld_failed]
-    after [limit_ms]. With [b_after_a] (default false), B is mashed after each 2
-    s of A: when the talk ends facing someone A talks to again, B closes that
-    new talk so the overworld can show. *)
+(** [button] (default [Wire.A]) mashed until the overworld shows without a
+    dialog box; [overworld_failed] after [limit_ms]. With [b_after_a] (default
+    false), B is mashed after each 2 s: when the talk ends facing someone A
+    talks to again, B closes that new talk so the overworld can show. *)

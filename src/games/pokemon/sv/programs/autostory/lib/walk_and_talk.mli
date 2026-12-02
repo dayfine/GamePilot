@@ -55,10 +55,11 @@ val walk :
 val mash_until_overworld :
   game_steps ->
   name:string ->
+  button:Sv_rules.Action.button ->
   b_after_a:bool ->
   (unit, Engine_run.Failure.cause) result
-(** A mashed until the overworld ([overworld_failed] after 360 s), with B after
-    each 2 s of A when [b_after_a] ({!Story_walk.mash_until_overworld}): a talk
+(** [button] mashed until the overworld ([overworld_failed] after 360 s), with B
+    after each 2 s when [b_after_a] ({!Story_walk.mash_until_overworld}): a talk
     that ends facing someone A would talk to again. *)
 
 val press_button :

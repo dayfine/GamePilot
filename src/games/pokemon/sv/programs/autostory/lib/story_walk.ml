@@ -87,11 +87,12 @@ let race_until_dialog ?(stick = (0., 1.)) ~race steps mode ~limit_ms =
 
 let mash_chunk_ms = 2000
 
-let mash_until_overworld ?(b_after_a = false) steps ~limit_ms =
+let mash_until_overworld ?(button = Wire.A) ?(b_after_a = false) steps ~limit_ms
+    =
   repeat_until steps ~limit_ms
     ~done_:(fun s -> s.overworld && not s.dialog)
     ~act:(fun () ->
-      Input.mash steps.submit Wire.A mash_chunk_ms;
+      Input.mash steps.submit button mash_chunk_ms;
       if b_after_a then Input.mash steps.submit Wire.B mash_chunk_ms)
     ~kind:"overworld_failed"
     ~message:

@@ -256,14 +256,6 @@ let walk steps ~name ({ path; until } : Walk.t) =
   let* () = play_path steps ~name ~has_until:(Option.is_some until) path in
   finish_walk steps ~name until
 
-let mash_until_overworld steps ~name ~b_after_a =
-  let* () =
-    Story_walk.mash_until_overworld ~b_after_a (walk_steps steps ~name)
-      ~limit_ms:mash_limit_ms
-  in
-  log steps ~name "back in the overworld.";
-  Ok ()
-
 let wire_button : Sv_rules.Action.button -> Wire.button = function
   | A -> Wire.A
   | B -> Wire.B
@@ -277,6 +269,14 @@ let wire_button : Sv_rules.Action.button -> Wire.button = function
   | Down -> Wire.Down
   | Left -> Wire.Left
   | Right -> Wire.Right
+
+let mash_until_overworld steps ~name ~button ~b_after_a =
+  let* () =
+    Story_walk.mash_until_overworld ~button:(wire_button button) ~b_after_a
+      (walk_steps steps ~name) ~limit_ms:mash_limit_ms
+  in
+  log steps ~name "back in the overworld.";
+  Ok ()
 
 let press_hold_ms = 160
 

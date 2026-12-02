@@ -12,17 +12,25 @@ let no_args_action action ~where args =
 let walk ~where args =
   Result.map (fun walk -> T.Action.Walk walk) (Walk_decode.walk ~where args)
 
-let mash_until_overworld ~where args =
-  let* () = known_fields_only ~where [ "b_after_a" ] args in
-  Result.map
-    (fun b_after_a -> T.Action.Mash_until_overworld { b_after_a })
-    (F.bool_or ~where ~default:false "b_after_a" args)
-
-let button_field ~where args =
-  let* name = F.string ~where "button" args in
+let button_of_name ~where name =
   match T.Action.button_of_name name with
   | Some b -> Ok b
   | None -> F.error "%sunknown button %S." where name
+
+let button_field ~where args =
+  let* name = F.string ~where "button" args in
+  button_of_name ~where name
+
+let mash_until_overworld ~where args =
+  let* () = known_fields_only ~where [ "button"; "b_after_a" ] args in
+  let* button =
+    match F.string_opt ~where "button" args with
+    | Error _ as e -> e
+    | Ok None -> Ok T.Action.A
+    | Ok (Some name) -> button_of_name ~where name
+  in
+  let* b_after_a = F.bool_or ~where ~default:false "b_after_a" args in
+  Ok (T.Action.Mash_until_overworld { button; b_after_a })
 
 let int_or ~where ~default key args =
   match List.assoc_opt key args with
