@@ -56,12 +56,49 @@ let north_angle_at (b : Wire.Blob_find.blob) =
     let a = Float.atan2 dx dy in
     Some (if a < 0. then a +. full_turn else a)
 
+let split_y_tol = 2.
+let split_h_tol = 3.
+let split_gap_tol = 2.
+let split_side_lo = 13.
+let split_side_hi = 20.
+let in_side_range v = v >= split_side_lo && v <= split_side_hi
+
+let union_box (left : Wire.Blob_find.blob) (right : Wire.Blob_find.blob) =
+  let x = Float.min left.x right.x in
+  let y = Float.min left.y right.y in
+  let w = Float.max (left.x +. left.w) (right.x +. right.w) -. x in
+  let h = Float.max (left.y +. left.h) (right.y +. right.h) -. y in
+  if in_side_range w && in_side_range h then Some { left with x; y; w; h }
+  else None
+
+let merged_split_box (a : Wire.Blob_find.blob) (b : Wire.Blob_find.blob) =
+  let left, right = if a.x <= b.x then (a, b) else (b, a) in
+  let aligned =
+    Float.abs (left.y -. right.y) <= split_y_tol
+    && Float.abs (left.h -. right.h) <= split_h_tol
+    && right.x <= left.x +. left.w +. split_gap_tol
+  in
+  if aligned then union_box left right else None
+
+let pair_angle a b = Option.bind (merged_split_box a b) north_angle_at
+
+let rec split_north_angle = function
+  | [] | [ _ ] -> None
+  | a :: rest -> (
+      match List.find_map (pair_angle a) rest with
+      | Some _ as hit -> hit
+      | None -> split_north_angle rest)
+
 let north_angle_of_blobs blobs =
-  List.find_map
-    (fun b ->
-      if Switch.Blob_template.matches north ~max_score b then north_angle_at b
-      else None)
-    blobs
+  match
+    List.find_map
+      (fun b ->
+        if Switch.Blob_template.matches north ~max_score b then north_angle_at b
+        else None)
+      blobs
+  with
+  | Some _ as hit -> hit
+  | None -> split_north_angle blobs
 
 let read m =
   match Switch.Find_probe.read m id with
