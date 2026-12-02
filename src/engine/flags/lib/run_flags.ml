@@ -12,38 +12,22 @@ type 'game flags = {
   runs_dir : string;
   daemon : string;
   mgba_port : int;
-  backend : string;  (** mgba or switch *)
+  backend : string;
   serial : string option;
   capture : string option;
-  replay : string option;  (** A recorded video for a dry run (fake board). *)
+  replay : string option;
   save_after_pass : bool;
-      (** Save in the game at a passing checkpoint's end, in its run
-          ([--save-after-pass], the default; [--no-save-after-pass]): the
-          runner's [save_end] (Engine_run.Runner), or a game's own steps where
-          it saves another way. *)
   close_game : bool;
-      (** Switch: return to HOME and close the running game after a passing
-          series ([--close-game]); false by default. *)
   preflight : bool;
-  max_rounds : int option;  (** A repeating checkpoint's rounds, at most. *)
+  max_rounds : int option;
   from_event : string option;
-      (** mGBA, testing: run from this event's kept state
-          (Engine_run.Event_range). *)
-  to_event : string option;  (** ... to this event (else the last). *)
-  port : int;  (** The program's port; 0: any free one. *)
+  to_event : string option;
+  port : int;
   watch : Daemon_process.watch option;
   viewport : string option;
-      (** --viewport V: the Switch daemons' game picture; only for a plan folder
-          no program registers, else it must match the program's
-          (Program_registry.check_viewport). *)
   daemon_flags : string list;
-      (** --record, --no-record, --keepawake N, --speed S: passed to each run's
-          daemon. *)
   options : (string * string) list;
-      (** --options KEY=VALUE, one pair each, repeatable: the program's own
-          choices in the order given; [[]] when none. The program's registry
-          entry declares the keys it takes (Program_registry.check_options). *)
-  game : 'game;  (** The game's own flags. *)
+  game : 'game;
 }
 
 type 'game valued_flag = Not_game_flag | Bad_value of string | Parsed of 'game
@@ -229,7 +213,7 @@ let required name = function
   | Some v -> Ok v
   | None -> Error (name ^ " is required")
 
-(* The daemon's backend from the flags; the Switch only in testing mode. *)
+(* The daemon's backend from the flags; replay dry runs only in testing mode. *)
 let daemon_backend f mode =
   match (f.backend, f.serial, f.capture, f.replay, mode) with
   | "mgba", None, None, None, _ ->
@@ -237,14 +221,18 @@ let daemon_backend f mode =
       else Ok (Daemon_process.Mgba { port = f.mgba_port })
   | "mgba", _, _, _, _ ->
       Error "--serial, --capture and --replay need --backend switch"
-  | "switch", _, _, _, Checkpoint_trials.Verification ->
-      Error "--backend switch runs only --mode testing"
-  | "switch", Some serial, Some capture, None, Testing ->
+  | ( "switch",
+      Some serial,
+      Some capture,
+      None,
+      Checkpoint_trials.(Testing | Verification) ) ->
       Ok
         (Daemon_process.Switch
            { serial = Some serial; frames = Capture capture })
-  | "switch", None, None, Some video, Testing ->
+  | "switch", None, None, Some video, Checkpoint_trials.Testing ->
       Ok (Daemon_process.Switch { serial = None; frames = Replay video })
+  | "switch", None, None, Some _, Checkpoint_trials.Verification ->
+      Error "--replay runs only --mode testing"
   | "switch", _, _, _, _ ->
       Error
         "--backend switch needs --serial and --capture, or --replay alone (a \
@@ -260,19 +248,30 @@ let no_game_flags : unit game_flags =
 
 let parse_no_game_flags args = parse no_game_flags (defaults no_game_flags) args
 
+let whole_checkpoint_refused f =
+  List.filter_map
+    (fun (given, flag) -> if given then Some flag else None)
+    [
+      (f.preflight, "--preflight");
+      (f.from_event <> None, "--from-event");
+      (f.to_event <> None, "--to-event");
+      (f.max_rounds <> None, "--max-rounds");
+    ]
+
+let require_whole_checkpoint ~game f =
+  match whole_checkpoint_refused f with
+  | [] -> Ok (Option.value f.mode ~default:Checkpoint_trials.Testing)
+  | flags ->
+      Error
+        (game ^ " runs whole checkpoints only: no " ^ String.concat ", " flags)
+
 let require_testing_only ~game f =
-  let refused =
-    List.filter_map
-      (fun (given, flag) -> if given then Some flag else None)
-      [
-        (f.mode <> None && f.mode <> Some Checkpoint_trials.Testing, "--mode");
-        (f.preflight, "--preflight");
-        (f.from_event <> None, "--from-event");
-        (f.to_event <> None, "--to-event");
-        (f.max_rounds <> None, "--max-rounds");
-      ]
+  let mode_refused =
+    if f.mode <> None && f.mode <> Some Checkpoint_trials.Testing then
+      [ "--mode" ]
+    else []
   in
-  match refused with
+  match mode_refused @ whole_checkpoint_refused f with
   | [] -> Ok ()
   | flags ->
       Error

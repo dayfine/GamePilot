@@ -21,6 +21,9 @@ type trial = {
   continuing_from_pass : bool;
       (** [true] when the checkpoint or round continues directly from a passing
           checkpoint or round. *)
+  passes_so_far : int;
+      (** Passing trials already completed for this checkpoint before this trial
+          ([0] on trial 1). *)
 }
 (** Context for one trial of a checkpoint. *)
 
@@ -33,6 +36,23 @@ val already_at_start :
 val trial_already_at_start : trial -> attempt:int -> bool
 (** [trial_already_at_start t ~attempt] is {!already_at_start} for trial [t] and
     [attempt]. *)
+
+val needs_reload : trial -> attempt:int -> bool
+(** [needs_reload t ~attempt] is [true] when this trial or attempt must reload
+    the checkpoint's start save before running: any trial after the first
+    ([t.number > 1]) or any retry attempt ([attempt > 1]). *)
+
+val should_save_end :
+  policy:Engine_run.Checkpoint_trials.policy ->
+  save_after_pass:bool ->
+  trial ->
+  bool
+(** [should_save_end ~policy ~save_after_pass t] is [true] when this trial
+    should save in-game at a passing checkpoint's end: [save_after_pass] holds,
+    this is the policy's final trial ([t.number = policy.runs]), and passing it
+    meets [policy.passes_needed]
+    ([t.passes_so_far + 1 >= policy.passes_needed]). Intermediate trials never
+    save so later trials of the same checkpoint reload the same start save. *)
 
 val run_chain : ?after:'a -> 'a list -> ('a item -> bool) -> bool
 (** [run_chain ?after items f] runs [f] on each item of [items] in order,

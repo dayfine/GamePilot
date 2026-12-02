@@ -1,4 +1,5 @@
-(* Typed unit tests for Live_run.Switch_series.ending_of. *)
+(* Typed unit tests for Live_run.Switch_series: ending_of and
+   run_reload_steps. *)
 
 open OUnit2
 open Matchers
@@ -17,6 +18,72 @@ type ending = Run_record.ending = {
   reason : string;
 }
 [@@deriving show]
+
+let fake_reload_game_steps ~trace ?(park = Ok ()) ?(start = Ok ())
+    ?(enter = Ok ()) () : Switch_series.reload_game_steps =
+  {
+    park_and_close =
+      (fun () ->
+        trace := "park_and_close" :: !trace;
+        park);
+    start_game =
+      (fun () ->
+        trace := "start_game" :: !trace;
+        start);
+    enter_save =
+      (fun () ->
+        trace := "enter_save" :: !trace;
+        enter);
+  }
+
+let test_reload_steps_ok _ =
+  let trace = ref [] in
+  let res =
+    Switch_series.run_reload_steps ~log:ignore
+      (fake_reload_game_steps ~trace ())
+  in
+  assert_that res (is_ok_and_holds (equal_to ~printer:(fun () -> "()") ()));
+  assert_that (List.rev !trace)
+    (equal_to ~printer:[%show: string list]
+       ~msg:"reload steps run in order: close, launch, enter save"
+       [ "park_and_close"; "start_game"; "enter_save" ])
+
+let test_reload_steps_stops_on_close_error _ =
+  let trace = ref [] in
+  let res =
+    Switch_series.run_reload_steps ~log:ignore
+      (fake_reload_game_steps ~trace ~park:(Error "no HOME") ())
+  in
+  assert_that res (is_error_and_holds (equal_to ~printer:Fun.id "no HOME"));
+  assert_that (List.rev !trace)
+    (equal_to ~printer:[%show: string list]
+       ~msg:"park_and_close error stops before start_game" [ "park_and_close" ])
+
+let test_reload_steps_stops_on_start_error _ =
+  let trace = ref [] in
+  let res =
+    Switch_series.run_reload_steps ~log:ignore
+      (fake_reload_game_steps ~trace ~start:(Error "launch failed") ())
+  in
+  assert_that res
+    (is_error_and_holds (equal_to ~printer:Fun.id "launch failed"));
+  assert_that (List.rev !trace)
+    (equal_to ~printer:[%show: string list]
+       ~msg:"start_game error stops before enter_save"
+       [ "park_and_close"; "start_game" ])
+
+let test_reload_steps_propagates_enter_error _ =
+  let trace = ref [] in
+  let res =
+    Switch_series.run_reload_steps ~log:ignore
+      (fake_reload_game_steps ~trace ~enter:(Error "title timeout") ())
+  in
+  assert_that res
+    (is_error_and_holds (equal_to ~printer:Fun.id "title timeout"));
+  assert_that (List.rev !trace)
+    (equal_to ~printer:[%show: string list]
+       ~msg:"enter_save runs after close and launch"
+       [ "park_and_close"; "start_game"; "enter_save" ])
 
 let () =
   run_test_tt_main
@@ -41,4 +108,12 @@ let () =
                       at = "#1 save";
                       reason = "timeout";
                     } )) );
+           "run_reload_steps runs close, start, enter_save in order"
+           >:: test_reload_steps_ok;
+           "run_reload_steps stops on park_and_close error"
+           >:: test_reload_steps_stops_on_close_error;
+           "run_reload_steps stops on start_game error"
+           >:: test_reload_steps_stops_on_start_error;
+           "run_reload_steps propagates enter_save error"
+           >:: test_reload_steps_propagates_enter_error;
          ])

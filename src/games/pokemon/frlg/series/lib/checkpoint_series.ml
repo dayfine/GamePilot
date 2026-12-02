@@ -223,7 +223,11 @@ let repeat ~chain ~run_trial (setup : Run.setup) (cp : Run.checkpoint)
     Printf.printf "[Checkpoints] %s round %d of at most %d\n%!" cp.id number
       max_rounds;
     let trial_ctx =
-      { Series_chain.number = 1; continuing_from_pass = from_pass }
+      {
+        Series_chain.number = 1;
+        continuing_from_pass = from_pass;
+        passes_so_far = 0;
+      }
     in
     match run_trial (cp, Some number) trial_ctx with
     | Ok ((_, outcome) as res) ->
