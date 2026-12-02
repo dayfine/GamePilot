@@ -60,7 +60,11 @@
    south_province_area_two: 02.02-south-province-area-two's Scarlet pass
    (2026-12-02: mount Koraidon, unpacked ride legs over mesagoza_cortondo.pgm
    with mid-ride wild-battle flee recovery along the South Province Area Two
-   dirt road to the Pokécenter plaza, dismount, main menu opened and saved).
+   dirt road to the Pokécenter plaza, dismount, main menu opened and saved);
+   cortondo_east: 02.03-cortondo-east's Violet pass (2026-12-02: mount
+   Miraidon, eight unpacked ride legs over mesagoza_cortondo.pgm north and
+   west along the olive-field road to Cortondo East Pokécenter, dismount,
+   main menu opened and saved).
 
    The others: the actual wire logs of gamepilot run sv.autostory using
    --replay video and the fake board. Both videos show the Packages glyph on a synthetic 720p
@@ -117,6 +121,9 @@ let mesagoza_west_gate_plan =
 
 let south_province_area_two_plan =
   Filename.concat plan_dir "02.02-south-province-area-two.plan.json"
+
+let cortondo_east_plan =
+  Filename.concat plan_dir "02.03-cortondo-east.plan.json"
 
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
@@ -232,6 +239,9 @@ let () =
            "recorded South Province Area Two (ride with wild-battle flee)"
            >:: replay ~save_end:true ~plan:south_province_area_two_plan
                  "south_province_area_two.wire.jsonl" 0;
+           "recorded Cortondo East (ride along olive-field road)"
+           >:: replay ~save_end:true ~plan:cortondo_east_plan
+                 "cortondo_east.wire.jsonl" 0;
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;
