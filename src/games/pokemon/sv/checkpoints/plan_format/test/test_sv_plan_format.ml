@@ -189,11 +189,34 @@ let decode_cases =
     "route without map refused"
     >:: refused "walk" {|{"route": [{"name": "a", "to": [1, 2]}]}|}
           "map is missing.";
+    "route with ride method decodes"
+    >:: decodes_to "walk"
+          {|{"map": "mesagoza_cortondo", "by": "ride",
+             "route": [{"name": "west_gate", "to": [1228, 175]}]}|}
+          (Walk
+             {
+               path =
+                 Route
+                   {
+                     map = "mesagoza_cortondo";
+                     by = Ride;
+                     waypoints =
+                       [
+                         {
+                           name = "west_gate";
+                           pin = { x = 1228.; y = 175. };
+                           stop_radius = 0.;
+                         };
+                       ];
+                   };
+               until = None;
+             });
     "route with unmeasured method refused"
     >:: refused "walk"
-          {|{"map": "poco_path", "by": "ride",
+          {|{"map": "poco_path", "by": "glide",
              "route": [{"name": "a", "to": [1, 2]}]}|}
-          "by must be \"walk\": SV walks a map route by walk alone.";
+          "by must be \"walk\" or \"ride\": SV walks a map route by walk or \
+           ride alone.";
     "legs with map refused"
     >:: refused "walk" {|{"legs": [[0, 500]], "map": "poco_path"}|}
           "\"by\" and \"map\" only belong with \"route\".";

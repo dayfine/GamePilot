@@ -8,10 +8,17 @@ let ( let* ) = Result.bind
 let walk_physics : Stick_walk.Move_physics.t =
   { speed = 7.4; arrive_within = 4.0; corrections = 2 }
 
+(* Measured on console A (Scarlet, 2026-12-02, 4 x 1500 ms ride legs west of
+   Mesagoza West Gate on mesagoza_cortondo.pgm): median 13.3 mm_px/s (range
+   12.65..13.50); +/- 1 px reader precision. *)
+let ride_physics : Stick_walk.Move_physics.t =
+  { speed = 13.3; arrive_within = 5.0; corrections = 2 }
+
 let physics_of = function
   | Method.Walk -> Ok walk_physics
-  | Method.Run | Method.Ride | Method.Ride_dash | Method.Glide | Method.Fly ->
-      Error "SV has measured map physics for walk alone."
+  | Method.Ride -> Ok ride_physics
+  | Method.Run | Method.Ride_dash | Method.Glide | Method.Fly ->
+      Error "SV has measured map physics for walk and ride alone."
 
 type interrupt = Continue | Talk_started | Fled
 

@@ -62,8 +62,12 @@ let until ~where args =
 let allowed_method ~where (by : Stick_walk.Move_method.t) =
   match by with
   | Walk -> Ok Walk
-  | Run | Ride | Ride_dash | Glide | Fly ->
-      F.error "%sby must be \"walk\": SV walks a map route by walk alone." where
+  | Ride -> Ok Ride
+  | Run | Ride_dash | Glide | Fly ->
+      F.error
+        "%sby must be \"walk\" or \"ride\": SV walks a map route by walk or \
+         ride alone."
+        where
 
 let to_walk_waypoint (w : Stick_walk.Map_leg.waypoint) : waypoint =
   {
