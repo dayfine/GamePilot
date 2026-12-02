@@ -41,7 +41,7 @@ A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 01.18-directors-office --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 01.19-dorm --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -89,8 +89,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 01.16-arven-cafeteria | Leave classroom, visit Cafeteria, and talk to Arven |
 | 01.17-staff-room | Talk to Cassiopeia, visit Staff Room, and receive Victory Road |
 | 01.18-directors-office | Visit Director's Office and talk to Clavell and the Professor |
+| 01.19-dorm | Talk to Nemona, visit dorm, and sleep until Treasure Hunt |
 
-<!-- plans: 5e1ea7757271 -->
+<!-- plans: 8a4423cdec5b -->
 <!-- /generated -->
 
 ## When it stops
