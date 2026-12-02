@@ -39,3 +39,14 @@ val may_drive : access option -> caller -> bool
 val check : access option -> caller -> (unit, int * string) result
 (** [Ok] when the caller may start, tap or leave; else [Error (403, why)]: off
     ([None]), no header, or another machine under {!Local}. *)
+
+val is_manual_path : string -> bool
+(** Whether a request path is a manual-control route ([/api/manual] or
+    [/api/consoles/<id>/manual/<action>]). *)
+
+val same_host_origin :
+  host:string option -> origin:string option -> string option
+(** [Some origin] when [origin] is an [http://] or [https://] URL on the same
+    host as [host] (or both are loopback), so the watch page on another port
+    of the same machine can reach the hub's manual routes without opening them
+    to other sites. *)

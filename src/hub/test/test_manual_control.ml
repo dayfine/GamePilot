@@ -314,6 +314,35 @@ let route_status_off _ =
     (member "access" (Yojson.Safe.from_string body))
     (is_some_and (equal_to (`String "off")))
 
+let same_host_allows_watch_port _ =
+  assert_that
+    (Manual_access.same_host_origin ~host:(Some "127.0.0.1:47902")
+       ~origin:(Some "http://127.0.0.1:47901"))
+    (equal_to (Some "http://127.0.0.1:47901"));
+  assert_that
+    (Manual_access.same_host_origin ~host:(Some "127.0.0.1:47902")
+       ~origin:(Some "http://localhost:47911"))
+    (equal_to (Some "http://localhost:47911"));
+  assert_that
+    (Manual_access.same_host_origin ~host:(Some "192.168.1.10:47902")
+       ~origin:(Some "http://192.168.1.10:47901"))
+    (equal_to (Some "http://192.168.1.10:47901"))
+
+let same_host_rejects_other_site _ =
+  assert_that
+    (Manual_access.same_host_origin ~host:(Some "127.0.0.1:47902")
+       ~origin:(Some "https://evil.example"))
+    (equal_to None);
+  assert_that
+    (Manual_access.same_host_origin ~host:(Some "192.168.1.10:47902")
+       ~origin:(Some "http://192.168.1.99:47901"))
+    (equal_to None);
+  assert_that (Manual_access.is_manual_path "/api/manual") (equal_to true);
+  assert_that
+    (Manual_access.is_manual_path "/api/consoles/b/manual/press")
+    (equal_to true);
+  assert_that (Manual_access.is_manual_path "/api/launch") (equal_to false)
+
 let () =
   run_test_tt_main
     ("manual_control"
@@ -351,4 +380,7 @@ let () =
            "the routes are 403 with control off" >:: route_off_forbidden;
            "GET /api/manual says off" >:: route_status_off;
            "GET /manual.js serves the panel" >:: route_serves_panel;
+           "same-host origin allows watch port" >:: same_host_allows_watch_port;
+           "same-host origin rejects other site"
+           >:: same_host_rejects_other_site;
          ])

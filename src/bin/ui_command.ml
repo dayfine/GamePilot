@@ -56,18 +56,44 @@ let caller peer raw : Ui_hub.Manual_access.caller =
       Ui_hub.Ui_api.header raw Ui_hub.Manual_access.control_header = Some "1";
   }
 
-(* A watch page, on its daemon's port, reads the keep-awake routes' answers. *)
-let cors_header path =
+let http_no_content = 204
+
+(* A watch page, on its daemon's or hub's port, reads keep-awake and (when on
+   the same host) manual-control routes. *)
+let manual_origin raw path =
+  if Ui_hub.Manual_access.is_manual_path path then
+    Ui_hub.Manual_access.same_host_origin
+      ~host:(Ui_hub.Ui_api.header raw "Host")
+      ~origin:(Ui_hub.Ui_api.header raw "Origin")
+  else None
+
+let cors_header raw path =
   if Ui_hub.Keepawake_api.cross_origin path then
     "Access-Control-Allow-Origin: *\r\n"
-  else ""
+  else
+    match manual_origin raw path with
+    | Some o ->
+        Printf.sprintf "Access-Control-Allow-Origin: %s\r\nVary: Origin\r\n" o
+    | None -> ""
+
+let preflight_cors o =
+  Printf.sprintf
+    "Access-Control-Allow-Origin: %s\r\n\
+     Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n\
+     Access-Control-Allow-Headers: Content-Type, %s\r\n\
+     Vary: Origin\r\n"
+    o Ui_hub.Manual_access.control_header
 
 let answer ?manual st peer raw (meth, path, req_body) =
-  let code, ctype, body =
-    Ui_hub.Http_router.route ?manual ~caller:(caller peer raw) st meth path
-      req_body
-  in
-  (code, ctype, body, cors_header path)
+  match (meth, manual_origin raw path) with
+  | "OPTIONS", Some o ->
+      (http_no_content, "text/plain; charset=utf-8", "", preflight_cors o)
+  | _ ->
+      let code, ctype, body =
+        Ui_hub.Http_router.route ?manual ~caller:(caller peer raw) st meth path
+          req_body
+      in
+      (code, ctype, body, cors_header raw path)
 
 let malformed =
   ( http_bad_request,
