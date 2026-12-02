@@ -45,3 +45,13 @@
   gamepilot.wire
   gamepilot.sv_autostory
   gamepilot.engine_run))
+
+(test
+ (name test_camera_turn)
+ (modules test_camera_turn)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_autostory
+  gamepilot.engine_run))

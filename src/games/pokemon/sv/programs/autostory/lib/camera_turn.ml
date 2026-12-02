@@ -41,6 +41,7 @@ type push = {
 }
 
 let max_pushes = 20
+let max_unread = 5
 let close_enough = 0.0105
 let near = 0.05
 let fine = { scale = 320.; magnitude = 0.5 }
@@ -58,10 +59,18 @@ let unread =
 
 let log steps line = steps.log ("SV camera turn: " ^ line)
 
+let rec read_north_retry steps left =
+  match steps.read_north () with
+  | Some d -> Some d
+  | None when left > 1 -> read_north_retry steps (left - 1)
+  | None -> None
+
 let definitely_locked steps =
   Story_input.right_stick steps.submit (-1., 0.) ~hold_ms:probe_push_ms
     ~release_ms:probe_release_ms;
-  match steps.read_north () with Some d -> pointing_north d | None -> false
+  match read_north_retry steps max_unread with
+  | Some d -> pointing_north d
+  | None -> false
 
 let push_once steps ~push ~n d =
   let push =
@@ -84,7 +93,7 @@ let rec turn steps target ~push ~n ~unlocked =
     log steps (Printf.sprintf "%d pushes; stopping where it is." max_pushes);
     Ok ())
   else
-    match steps.read_north () with
+    match read_north_retry steps max_unread with
     | None -> Error unread
     | Some current when (not unlocked) && pointing_north current ->
         unlock_if_locked steps target ~push
