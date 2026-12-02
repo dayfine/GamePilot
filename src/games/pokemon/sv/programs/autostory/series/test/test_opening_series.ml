@@ -19,7 +19,10 @@
    dialog, the main menu opened and saved); rescue_legendary:
    01.08-rescue-legendary's Scarlet pass (2026-12-01: cliff_lookout minimap
    leg, fall to beach, feeding Mom's Sandwich from Key Items, Inlet Grotto
-   cave navigation past Houndour wave and Houndoom escape, main menu opened).
+   cave navigation past Houndour wave and Houndoom escape, main menu opened);
+   arven_battle: 01.09-arven-battle's Violet pass (2026-12-01: minimap leg
+   from cave exit to Lighthouse base, Arven's battle and Poké Ball cutscene,
+   main menu opened and saved).
 
    The others: the actual wire logs of gamepilot run sv.autostory using
    --replay video and the fake board. Both videos show the Packages glyph on a synthetic 720p
@@ -39,6 +42,8 @@ let mystery_cry_plan = Filename.concat plan_dir "01.07-mystery-cry.plan.json"
 
 let rescue_legendary_plan =
   Filename.concat plan_dir "01.08-rescue-legendary.plan.json"
+
+let arven_battle_plan = Filename.concat plan_dir "01.09-arven-battle.plan.json"
 
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
@@ -113,6 +118,9 @@ let () =
            "recorded rescue legendary"
            >:: replay ~plan:rescue_legendary_plan "rescue_legendary.wire.jsonl"
                  0;
+           "recorded Arven battle"
+           >:: replay ~save_end:true ~plan:arven_battle_plan
+                 "arven_battle.wire.jsonl" 0;
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;
