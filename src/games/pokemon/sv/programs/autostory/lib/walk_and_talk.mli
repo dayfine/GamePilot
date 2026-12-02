@@ -30,6 +30,9 @@ type game_steps = {
     (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
       (** Read the player's north-up minimap position on [map], for waypoint
           routes. *)
+  read_battle_slot : unit -> int option;
+      (** {!Sv_readers.Battle_menu.read} when resolving a non-overworld
+          interrupt during a waypoint route. *)
   submit : Wire.command list -> unit;
   now : unit -> float;
   log : string -> unit;

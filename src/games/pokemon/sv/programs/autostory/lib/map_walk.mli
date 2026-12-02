@@ -14,14 +14,23 @@ val physics_of :
 (** Physics for an SV move method; currently {!Stick_walk.Move_method.Walk}
     alone is measured. *)
 
+(** Result of checking the screen between walk moves. *)
+type interrupt =
+  | Continue  (** Normal overworld; keep walking. *)
+  | Talk_started
+      (** A story dialog or cutscene started; skip remaining waypoints. *)
+  | Fled
+      (** A wild battle interrupted the walk and was fled; re-read position and
+          restart the current waypoint leg. *)
+
 type game_steps = {
   read_position :
     unit -> (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
       (** Read the player's current north-up position on the route's reference
           map; [Ok None] when the minimap is temporarily unreadable. *)
-  talk_started : unit -> bool;
-      (** [true] when a dialog box or cutscene has started, so remaining
-          waypoints are skipped. *)
+  check_interrupt : unit -> (interrupt, Engine_run.Failure.cause) result;
+      (** Check whether the overworld is still active, a story talk started, or
+          a wild battle interrupted and was fled. *)
   face : heading_deg:float -> (unit, Engine_run.Failure.cause) result;
       (** Turn the camera to a compass heading in degrees clockwise from north.
       *)
@@ -40,5 +49,6 @@ val walk_route :
   Stick_walk.Map_leg.waypoint list ->
   (unit, Engine_run.Failure.cause) result
 (** Walk [waypoints] in order using [by]'s physics. Stops early if
-    [steps.talk_started ()] becomes true. Returns [leg_off_target] or
+    [steps.check_interrupt ()] reports [Talk_started], and restarts the current
+    leg from a fresh position read after [Fled]. Returns [leg_off_target] or
     [map_pin_not_read] on failure. *)

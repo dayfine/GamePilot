@@ -22,6 +22,7 @@ type game_steps = {
   read_position :
     map:string ->
     (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
+  read_battle_slot : unit -> int option;
   submit : Wire.command list -> unit;
   now : unit -> float;
   log : string -> unit;
@@ -105,6 +106,57 @@ let play_legs steps ~name legs =
       let* () = play_leg steps ~name leg in
       later rest
 
+let run_slot = 3
+let battle_detect_ms = 12_000
+let flee_limit_ms = 30_000
+let flee_step_wait_ms = 400
+
+let step_toward_run steps slot =
+  if slot = run_slot then Input.press steps.submit Wire.A
+  else if slot = 0 then Input.press steps.submit Wire.Up
+  else Input.press steps.submit Wire.Down
+
+let flee_step steps s =
+  match steps.read_battle_slot () with
+  | Some slot -> step_toward_run steps slot
+  | None ->
+      if s.dialog <> No_dialog then Input.press steps.submit Wire.A
+      else Input.wait steps.submit flee_step_wait_ms
+
+let rec flee_until_overworld steps ~name ~deadline =
+  let s = steps.read_screen () in
+  if s.overworld then (
+    log steps ~name "fled wild battle; back in the overworld.";
+    Ok Map_walk.Fled)
+  else if steps.now () >= deadline then
+    Error
+      (failed ~name "flee_failed"
+         "could not flee wild battle back to the overworld within 30 s.")
+  else (
+    flee_step steps s;
+    flee_until_overworld steps ~name ~deadline)
+
+let rec resolve_non_overworld steps ~name ~deadline =
+  let s = steps.read_screen () in
+  if s.overworld then Ok Map_walk.Continue
+  else if s.dialog <> No_dialog then Ok Map_walk.Talk_started
+  else if Option.is_some (steps.read_battle_slot ()) then (
+    log steps ~name "wild battle interrupted the walk; fleeing.";
+    let flee_deadline = steps.now () +. float_of_int flee_limit_ms in
+    flee_until_overworld steps ~name ~deadline:flee_deadline)
+  else if steps.now () >= deadline then Ok Map_walk.Talk_started
+  else (
+    Input.wait steps.submit flee_step_wait_ms;
+    resolve_non_overworld steps ~name ~deadline)
+
+let check_interrupt steps ~name () =
+  let s = steps.read_screen () in
+  if s.dialog <> No_dialog then Ok Map_walk.Talk_started
+  else if s.overworld then Ok Map_walk.Continue
+  else
+    let deadline = steps.now () +. float_of_int battle_detect_ms in
+    resolve_non_overworld steps ~name ~deadline
+
 let walk_forward steps ~hold_ms =
   if hold_ms > 0 then
     Input.stick_with steps.submit (0., 1.) ~hold_ms ~release_ms:walk_release_ms
@@ -112,7 +164,7 @@ let walk_forward steps ~hold_ms =
 let map_walk_steps steps ~name ~map : Map_walk.game_steps =
   {
     read_position = (fun () -> steps.read_position ~map);
-    talk_started = (fun () -> talk_started steps);
+    check_interrupt = check_interrupt steps ~name;
     face =
       (fun ~heading_deg ->
         Camera_turn.face (turn_steps steps ~name) ~heading_deg);
