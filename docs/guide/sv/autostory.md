@@ -41,7 +41,7 @@ A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 01.14-team-star --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 01.15-jacq-classroom --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -85,8 +85,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 01.12-mesagoza-south | Walk from Los Platos to Mesagoza (South) Pokécenter |
 | 01.13-nemona-mesagoza | Battle Nemona at Mesagoza gate and enter Mesagoza |
 | 01.14-team-star | Battle Team Star at the academy stairs |
+| 01.15-jacq-classroom | Enter the academy and meet Jacq in the classroom |
 
-<!-- plans: e90f1a60df83 -->
+<!-- plans: c51dc17090ea -->
 <!-- /generated -->
 
 ## When it stops
