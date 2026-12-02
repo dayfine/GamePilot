@@ -58,7 +58,12 @@ type mode =
 (** What ends the walk after its path. *)
 type until =
   | Dialog of mode
-      (** A plan's ["end": "dialog"]: forward until a dialog box shows. *)
+      (** A plan's ["end": "dialog"]: polled 500 ms forward steps until a dialog
+          box shows (kept for recorded early-tutorial wire logs). *)
+  | Dialog_race of { mode : mode; stick : float * float }
+      (** A plan's ["end": "dialog_race"]: one continuous stick hold in [stick]
+          (default [(0., 1.)] forward), cancelled via {!Effects.race} the moment
+          a dialog box shows. *)
 
 type t = {
   path : path;  (** Timed legs or a waypoint route. *)

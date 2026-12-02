@@ -24,6 +24,7 @@ type game_steps = {
     (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
   read_battle_slot : unit -> int option;
   submit : Wire.command list -> unit;
+  race : Wire.command list -> stop:(screen -> bool) -> bool;
   now : unit -> float;
   log : string -> unit;
 }
@@ -196,17 +197,32 @@ let play_path steps ~name = function
         ~name ~by:(to_stick_method by)
         (List.map to_stick_waypoint waypoints)
 
-let walk steps ~name ({ path; until } : Walk.t) =
-  let* () = play_path steps ~name path in
-  match until with
+let story_screen (s : screen) : Story_walk.screen =
+  { dialog = s.dialog <> No_dialog; overworld = s.overworld }
+
+let race_story steps cs ~stop =
+  steps.race cs ~stop:(fun s -> stop (story_screen s))
+
+let finish_walk steps ~name = function
   | None -> Ok ()
-  | Some (Dialog mode) ->
+  | Some (Walk.Dialog mode) ->
       let* () =
         Story_walk.until_dialog (walk_steps steps ~name) mode
           ~limit_ms:door_limit_ms
       in
       log steps ~name "a dialog box: the talk starts.";
       Ok ()
+  | Some (Walk.Dialog_race { mode; stick }) ->
+      let* () =
+        Story_walk.race_until_dialog ~stick ~race:(race_story steps)
+          (walk_steps steps ~name) mode ~limit_ms:door_limit_ms
+      in
+      log steps ~name "a dialog box: the talk starts.";
+      Ok ()
+
+let walk steps ~name ({ path; until } : Walk.t) =
+  let* () = play_path steps ~name path in
+  finish_walk steps ~name until
 
 let mash_until_overworld steps ~name ~b_after_a =
   let* () =

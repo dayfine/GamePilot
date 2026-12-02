@@ -28,6 +28,17 @@ val until_dialog :
   game_steps -> mode -> limit_ms:int -> (unit, Engine_run.Failure.cause) result
 (** Forward until a dialog box shows; [walk_failed] after [limit_ms]. *)
 
+val race_until_dialog :
+  ?stick:float * float ->
+  race:(Wire.command list -> stop:(screen -> bool) -> bool) ->
+  game_steps ->
+  mode ->
+  limit_ms:int ->
+  (unit, Engine_run.Failure.cause) result
+(** Hold the left stick continuously in [stick] (default [(0., 1.)] forward) via
+    [race], cancelling the hold the moment a dialog box shows; [walk_failed] if
+    [limit_ms] elapses without a dialog box. *)
+
 val mash_until_overworld :
   ?b_after_a:bool ->
   game_steps ->
