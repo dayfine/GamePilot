@@ -1,0 +1,108 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "PA 014, PokemonSV_AutoStory_Segment_08.cpp (checkpoint_14)",
+    "notes": "Starts inside Mesagoza where 01.13-nemona-mesagoza ends. Follows unpacked closed-loop minimap legs over los_platos_mesagoza.pgm north through Mesagoza Plaza and up the grand staircase to Team Star until dialog starts, mashes A through Team Star Grunt 1, the Tera Orb tutorial, and Team Star Grunt 2 until the overworld returns, and ends with the main menu open."
+  },
+  "checkpoint": {
+    "id": "01.14-team-star",
+    "title": "Battle Team Star at the academy stairs",
+    "events": [
+      {
+        "id": "plaza_south",
+        "kind": "walk",
+        "why": "walk north from the Mesagoza South Gate into the entrance plaza",
+        "args": {
+          "map": "los_platos_mesagoza",
+          "by": "walk",
+          "route": [
+            {
+              "name": "plaza_south",
+              "to": [130, 520],
+              "radius": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "plaza_north",
+        "kind": "walk",
+        "why": "cross the Mesagoza entrance plaza past the fountain",
+        "args": {
+          "map": "los_platos_mesagoza",
+          "by": "walk",
+          "route": [
+            {
+              "name": "plaza_north",
+              "to": [130, 465],
+              "radius": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "avenue_mid",
+        "kind": "walk",
+        "why": "walk north along the Mesagoza grand avenue",
+        "args": {
+          "map": "los_platos_mesagoza",
+          "by": "walk",
+          "route": [
+            {
+              "name": "avenue_mid",
+              "to": [132, 405],
+              "radius": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "stairs_base",
+        "kind": "walk",
+        "why": "reach the base of the academy grand staircase",
+        "args": {
+          "map": "los_platos_mesagoza",
+          "by": "walk",
+          "route": [
+            {
+              "name": "stairs_base",
+              "to": [134, 350],
+              "radius": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "academy_stairs",
+        "kind": "walk",
+        "why": "climb the grand staircase toward the academy until Team Star's dialog starts",
+        "args": {
+          "map": "los_platos_mesagoza",
+          "by": "walk",
+          "route": [
+            {
+              "name": "top_of_stairs",
+              "to": [134, 290],
+              "radius": 10
+            }
+          ],
+          "end": "dialog"
+        }
+      },
+      {
+        "id": "team_star_battles",
+        "kind": "mash_until_overworld",
+        "why": "A mashed through Team Star Grunt 1, the Tera Orb tutorial, and Team Star Grunt 2 until the overworld returns",
+        "args": {}
+      },
+      {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "X until the main menu, where the fork ends each checkpoint"
+      }
+    ]
+  }
+}
