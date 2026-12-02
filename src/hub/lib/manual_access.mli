@@ -47,6 +47,6 @@ val is_manual_path : string -> bool
 val same_host_origin :
   host:string option -> origin:string option -> string option
 (** [Some origin] when [origin] is an [http://] or [https://] URL on the same
-    host as [host] (or both are loopback), so the watch page on another port
-    of the same machine can reach the hub's manual routes without opening them
-    to other sites. *)
+    host as [host] (or both are loopback), so the watch page on another port of
+    the same machine can reach the hub's manual routes without opening them to
+    other sites. *)
