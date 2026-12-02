@@ -49,9 +49,10 @@ module Action : sig
     | Mash_button of { button : button; duration_ms : int; wait_ms : int }
         (** A plan's [mash_button]: mash [button] for [duration_ms], then wait
             [wait_ms]. *)
-    | Mash_until_overworld of { b_after_a : bool }
-        (** A plan's [mash_until_overworld]: A mashed until the overworld;
-            [b_after_a] (a plan's ["b_after_a": true]) B after each 2 s of A. *)
+    | Mash_until_overworld of { button : button; b_after_a : bool }
+        (** A plan's [mash_until_overworld]: [button] (default [A]) mashed until
+            the overworld; [b_after_a] (a plan's ["b_after_a": true]) B after
+            each 2 s. *)
     | Open_menu  (** A plan's [open_menu]: X until the main menu. *)
 
   include Engine_rules.ACTION with type t := t
