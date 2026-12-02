@@ -1,0 +1,40 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "PA 009, PokemonSV_AutoStory_Segment_05.cpp (checkpoint_09)",
+    "notes": "Starts outside Inlet Grotto next to Koraidon/Miraidon where 01.08-rescue-legendary ends. Walks to Arven at the Poco Path Lighthouse base, mashes A through his battle (the story continues win or lose) and the Poké Ball cutscene until the overworld returns, and ends with the main menu open."
+  },
+  "checkpoint": {
+    "id": "01.09-arven-battle",
+    "title": "Walk to Poco Path Lighthouse and battle Arven",
+    "events": [
+      {
+        "id": "to_arven",
+        "kind": "walk",
+        "why": "walk northeast along the dirt road to Arven at the Lighthouse base until his dialog starts",
+        "args": {
+          "map": "poco_path",
+          "by": "walk",
+          "route": [
+            {"name": "lighthouse_base", "to": [485, 118], "radius": 6}
+          ],
+          "end": "dialog"
+        }
+      },
+      {
+        "id": "arven_battle",
+        "kind": "mash_until_overworld",
+        "why": "A mashed through Arven's dialog, battle, and Legendary Poké Ball cutscene until the overworld returns",
+        "args": {}
+      },
+      {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "X until the main menu, where the fork ends each checkpoint"
+      }
+    ]
+  }
+}

@@ -41,7 +41,7 @@ A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 01.08-rescue-legendary --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 01.09-arven-battle --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -79,8 +79,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 01.06-catch-tutorial | Nemona's catch tutorial |
 | 01.07-mystery-cry | Reach the cliff and trigger the mysterious cry |
 | 01.08-rescue-legendary | Rescue Koraidon/Miraidon and exit Inlet Grotto |
+| 01.09-arven-battle | Walk to Poco Path Lighthouse and battle Arven |
 
-<!-- plans: ba969778724b -->
+<!-- plans: 84822fbd4b2c -->
 <!-- /generated -->
 
 ## When it stops
