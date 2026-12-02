@@ -83,6 +83,7 @@ type ring_samples = { samples : sample array; norm : float }
 
 let inner_radius = 38
 let outer_radius = 105
+let edge_margin = 60
 let inner_r2 = inner_radius * inner_radius
 let outer_r2 = outer_radius * outer_radius
 let cone_slope = 0.85
@@ -132,7 +133,7 @@ let build_samples ~patch_w ~patch_h ~pixels ~north_rad ~step =
   done;
   normalize_samples !raw
 
-let ncc_at (r : reference) (rs : ring_samples) cx cy =
+let ncc_at_interior (r : reference) (rs : ring_samples) cx cy =
   let n = Array.length rs.samples in
   let ref_px = r.pixels and ref_w = r.width in
   let sum_q = ref 0. and sum_q2 = ref 0. and sum_pq = ref 0. in
@@ -148,13 +149,54 @@ let ncc_at (r : reference) (rs : ring_samples) cx cy =
   let var_q = !sum_q2 -. (!sum_q *. !sum_q /. fn) in
   if var_q <= 0. then -1. else !sum_pq /. (rs.norm *. Float.sqrt var_q)
 
+let ncc_of_sums ~count ~sum_p ~sum_p2 ~sum_q ~sum_q2 ~sum_pq =
+  let fn = float_of_int count in
+  let var_p = sum_p2 -. (sum_p *. sum_p /. fn) in
+  let var_q = sum_q2 -. (sum_q *. sum_q /. fn) in
+  if var_p <= 0. || var_q <= 0. then -1.
+  else (sum_pq -. (sum_p *. sum_q /. fn)) /. Float.sqrt (var_p *. var_q)
+
+let ncc_at_edge (r : reference) (rs : ring_samples) cx cy =
+  let n = Array.length rs.samples in
+  let ref_px = r.pixels and ref_w = r.width and ref_h = r.height in
+  let sum_p = ref 0. and sum_p2 = ref 0. and sum_q = ref 0. in
+  let sum_q2 = ref 0. and sum_pq = ref 0. and count = ref 0 in
+  for k = 0 to n - 1 do
+    let s = Array.unsafe_get rs.samples k in
+    let rx = cx + s.ux and ry = cy + s.uy in
+    if rx >= 0 && rx < ref_w && ry >= 0 && ry < ref_h then (
+      let q =
+        float_of_int (Char.code (String.unsafe_get ref_px ((ry * ref_w) + rx)))
+      in
+      sum_p := !sum_p +. s.dp;
+      sum_p2 := !sum_p2 +. (s.dp *. s.dp);
+      sum_q := !sum_q +. q;
+      sum_q2 := !sum_q2 +. (q *. q);
+      sum_pq := !sum_pq +. (s.dp *. q);
+      incr count)
+  done;
+  if !count * 2 < n then -1.
+  else
+    ncc_of_sums ~count:!count ~sum_p:!sum_p ~sum_p2:!sum_p2 ~sum_q:!sum_q
+      ~sum_q2:!sum_q2 ~sum_pq:!sum_pq
+
+let is_interior (r : reference) cx cy =
+  cx >= outer_radius
+  && cx < r.width - outer_radius
+  && cy >= outer_radius
+  && cy < r.height - outer_radius
+
+let ncc_at (r : reference) (rs : ring_samples) cx cy =
+  if is_interior r cx cy then ncc_at_interior r rs cx cy
+  else ncc_at_edge r rs cx cy
+
 type bounds = { min_x : int; max_x : int; min_y : int; max_y : int }
 
 let clamp lo hi v = max lo (min hi v)
 
 let search_bounds (r : reference) ~around =
-  let lo_x = outer_radius and hi_x = r.width - 1 - outer_radius in
-  let lo_y = outer_radius and hi_y = r.height - 1 - outer_radius in
+  let lo_x = edge_margin and hi_x = r.width - 1 - edge_margin in
+  let lo_y = edge_margin and hi_y = r.height - 1 - edge_margin in
   if lo_x > hi_x || lo_y > hi_y then None
   else
     match around with
@@ -193,8 +235,8 @@ let fine_step = 2
 let fine_radius = 6
 
 let fine_bounds_around r cx cy =
-  let lo_x = outer_radius and hi_x = r.width - 1 - outer_radius in
-  let lo_y = outer_radius and hi_y = r.height - 1 - outer_radius in
+  let lo_x = edge_margin and hi_x = r.width - 1 - edge_margin in
+  let lo_y = edge_margin and hi_y = r.height - 1 - edge_margin in
   {
     min_x = clamp lo_x hi_x (cx - fine_radius);
     max_x = clamp lo_x hi_x (cx + fine_radius);
