@@ -1,5 +1,8 @@
 (* Typed unit tests for Live_run.Switch_series: ending_of and
-   run_reload_steps. *)
+   run_reload_steps. [fake_reload_game_steps] stands in for the Switch console
+   reload steps (closing the running game from HOME, relaunching it, and
+   entering the in-game save from the title screen), recording each call in
+   [trace] and returning configurable [Ok ()] / [Error _] outcomes. *)
 
 open OUnit2
 open Matchers
