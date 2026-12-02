@@ -68,6 +68,11 @@ let bad_plans () =
                   match Sv_engine.Plan_decode.load file with
                   | Ok _ -> None
                   | Error e -> Some (file ^ ": " ^ e))
+            | Swsh_story -> (
+                fun file ->
+                  match Swsh_engine.Plan_decode.load file with
+                  | Ok _ -> None
+                  | Error e -> Some (file ^ ": " ^ e))
             | Pokemon_grid -> frlg_plan_error
           in
           List.filter_map plan_error (plans_in dir))

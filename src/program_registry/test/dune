@@ -6,6 +6,7 @@
   gamepilot.frlg_checkpoints
   gamepilot.frlg_actions
   gamepilot.sv_engine
+  gamepilot.swsh_engine
   gamepilot.plza_engine
   gamepilot.bdsp_engine
   gamepilot.run_options

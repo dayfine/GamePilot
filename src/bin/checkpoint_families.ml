@@ -161,6 +161,14 @@ let sv =
   in
   { family with replay_checkpoint = Runs.replay }
 
+let swsh =
+  let module Runs = Swsh_autostory_series.Runs in
+  let family =
+    switch_only_family ~game:"SwSh" ~load_title:Runs.load_title
+      ~run_series:Runs.run_series ()
+  in
+  { family with replay_checkpoint = Runs.replay }
+
 let bdsp_underground =
   switch_only_family ~game:"BDSP" ~load_title:bdsp_load_title
     ~run_series:Bdsp_underground_series.Underground_runs.run_series ()
@@ -179,6 +187,7 @@ let all =
     plza;
     plza_home;
     sv;
+    swsh;
     plza_gifts;
     bdsp_underground;
     bdsp_static_rng;
@@ -187,6 +196,7 @@ let all =
 
 let of_rules = function
   | R.Sv_story -> sv
+  | R.Swsh_story -> swsh
   | R.Pokemon_grid -> grid
   | R.Plza_story -> plza
   | R.Pokemon_home -> plza_home
