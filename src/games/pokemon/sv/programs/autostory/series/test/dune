@@ -19,6 +19,7 @@
   team_star.wire.jsonl
   jacq_classroom.wire.jsonl
   arven_cafeteria.wire.jsonl
+  staff_room.wire.jsonl
   ../../plans/00.01-opening-movie.plan.json
   ../../plans/00.00-new-game.plan.json
   ../../plans/01.01-options.plan.json
@@ -36,6 +37,7 @@
   ../../plans/01.14-team-star.plan.json
   ../../plans/01.15-jacq-classroom.plan.json
   ../../plans/01.16-arven-cafeteria.plan.json
+  ../../plans/01.17-staff-room.plan.json
   ../../../../assets/maps/poco_path.pgm
   ../../../../assets/maps/los_platos_mesagoza.pgm)
  (libraries
@@ -183,3 +185,11 @@
   (with-stdout-to
    arven_cafeteria.wire.jsonl
    (run gzip -dc arven_cafeteria.wire.jsonl.gz))))
+
+(rule
+ (targets staff_room.wire.jsonl)
+ (deps staff_room.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   staff_room.wire.jsonl
+   (run gzip -dc staff_room.wire.jsonl.gz))))
