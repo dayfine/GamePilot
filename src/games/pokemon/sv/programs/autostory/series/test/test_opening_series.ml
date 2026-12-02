@@ -39,7 +39,10 @@
    staircase to Team Star, both Grunt battles and Tera Orb tutorial, main menu
    opened and saved); jacq_classroom: 01.15-jacq-classroom's Scarlet pass
    (2026-12-02: climb grand staircase and courtyard into Naranja Academy,
-   classroom intro with Nemona, Clavell, and Jacq, main menu opened and saved).
+   classroom intro with Nemona, Clavell, and Jacq, main menu opened and saved);
+   arven_cafeteria: 01.16-arven-cafeteria's Scarlet pass (2026-12-02: leave
+   classroom, enter Cafeteria, walk to Arven, receive Path of Legends, main menu
+   opened and saved).
 
    The others: the actual wire logs of gamepilot run sv.autostory using
    --replay video and the fake board. Both videos show the Packages glyph on a synthetic 720p
@@ -77,6 +80,9 @@ let team_star_plan = Filename.concat plan_dir "01.14-team-star.plan.json"
 
 let jacq_classroom_plan =
   Filename.concat plan_dir "01.15-jacq-classroom.plan.json"
+
+let arven_cafeteria_plan =
+  Filename.concat plan_dir "01.16-arven-cafeteria.plan.json"
 
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
@@ -172,6 +178,9 @@ let () =
            "recorded Jacq classroom"
            >:: replay ~save_end:true ~plan:jacq_classroom_plan
                  "jacq_classroom.wire.jsonl" 0;
+           "recorded Arven cafeteria"
+           >:: replay ~save_end:true ~plan:arven_cafeteria_plan
+                 "arven_cafeteria.wire.jsonl" 0;
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;
