@@ -67,18 +67,16 @@ let rec feed_lines entry = function
       append_log entry line;
       feed_lines entry rest
 
-let read_chunk entry fd =
+let rec drain_fd entry fd =
   let buf = Bytes.create read_buf_size in
   let n = Unix.read fd buf 0 read_buf_size in
-  if n > 0 then
+  if n > 0 then (
     let chunk = entry.partial ^ Bytes.sub_string buf 0 n in
-    feed_lines entry (String.split_on_char '\n' chunk)
-
-let drain_fd entry fd =
-  let r, _, _ = Unix.select [ fd ] [] [] 0.0 in
-  if r <> [] then read_chunk entry fd
+    feed_lines entry (String.split_on_char '\n' chunk);
+    if n = read_buf_size then drain_fd entry fd)
 
 let finish_entry entry st =
+  Option.iter (drain_fd entry) entry.fd;
   if entry.partial <> "" then (
     append_log entry entry.partial;
     entry.partial <- "");
@@ -156,17 +154,32 @@ let all_runs_json st =
   in
   `Assoc [ ("runs", `List (List.map run_to_json st.runs @ ext_json)) ]
 
-let launch_process st (req : Ui_api.launch_request) gp argv =
-  let r_fd, w_fd = Unix.pipe () in
-  Unix.set_close_on_exec r_fd;
+let out_perm = 0o644
+
+let spawn_to st ~gp argv ~env ~out =
+  let out_fd =
+    Unix.openfile out [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC ] out_perm
+  in
   let devnull = Unix.openfile "/dev/null" [ Unix.O_RDONLY ] 0 in
+  let env = Array.append (Array.of_list env) (child_env st) in
   let pid =
-    Unix.create_process_env gp (Array.of_list argv) (child_env st) devnull w_fd
-      w_fd
+    Unix.create_process_env gp (Array.of_list argv) env devnull out_fd out_fd
   in
   Unix.close devnull;
-  Unix.close w_fd;
+  Unix.close out_fd;
+  pid
+
+let run_log_path n =
+  let name = Printf.sprintf "gamepilot-hub-run-%d-%d.log" (Unix.getpid ()) n in
+  Filename.concat (Filename.get_temp_dir_name ()) name
+
+(* Log to a file rather than a pipe so hub restarts never SIGPIPE a child. *)
+let launch_process st (req : Ui_api.launch_request) gp argv =
   st.next_id <- st.next_id + 1;
+  let log_path = run_log_path st.next_id in
+  let pid = spawn_to st ~gp argv ~env:[] ~out:log_path in
+  let r_fd = Unix.openfile log_path [ Unix.O_RDONLY ] 0 in
+  Unix.set_close_on_exec r_fd;
   let entry =
     {
       id = Printf.sprintf "run-%d" st.next_id;
@@ -261,25 +274,11 @@ let stop st id =
         r.status <- "stopped");
       Ok (run_to_json r)
 
-let out_perm = 0o644
-
-let spawn_to st argv ~env ~out =
-  let gp = Sys.executable_name in
-  let out_fd =
-    Unix.openfile out [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC ] out_perm
-  in
-  let devnull = Unix.openfile "/dev/null" [ Unix.O_RDONLY ] 0 in
-  let env = Array.append (Array.of_list env) (child_env st) in
-  let argv = Array.of_list (gp :: argv) in
-  let pid = Unix.create_process_env gp argv env devnull out_fd out_fd in
-  Unix.close devnull;
-  Unix.close out_fd;
-  pid
-
 let start_background st argv ~env ~out =
+  let gp = Sys.executable_name in
   Result.map
     (fun pid -> st.background <- pid :: st.background)
-    (Repo_io.File_io.result (fun () -> spawn_to st argv ~env ~out))
+    (Repo_io.File_io.result (fun () -> spawn_to st ~gp (gp :: argv) ~env ~out))
 
 (* gamepilot stop --console ID in the background: the stop waits out the
    holder's grace (10 s) and forcing, which the hub must not; it is reaped by
