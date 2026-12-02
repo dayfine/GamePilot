@@ -7,7 +7,7 @@ type t =
   | White  (** Solid white screen (battle or scene fade). *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
-(** Whole-frame colour-stats probe. *)
+(** Top and bottom band colour-stats probes across [picture]. *)
 
 val read : Effects.measurements -> t
 (** Classifies the current frame's fade state. *)
