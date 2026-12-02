@@ -85,14 +85,22 @@ val daemon_backend :
   'game flags ->
   Checkpoint_trials.mode ->
   (Daemon_process.backend, string) result
-(** The daemon's backend from the flags: mGBA, or the Switch (testing mode only)
-    on --serial and --capture, or a dry run on --replay alone. *)
+(** The daemon's backend from the flags: mGBA, the Switch on --serial and
+    --capture (testing or verification mode), or a dry run on --replay alone
+    (testing mode only). *)
 
 val no_game_flags : unit game_flags
 (** Hooks for a game with no extra command-line flags of its own. *)
 
 val parse_no_game_flags : string list -> (unit flags, string) result
 (** Parses [args] over {!defaults} using {!no_game_flags}. *)
+
+val require_whole_checkpoint :
+  game:string -> 'game flags -> (Checkpoint_trials.mode, string) result
+(** Refuses flags unsupported by a whole-checkpoint runner ([--preflight],
+    [--from-event], [--to-event], [--max-rounds]), naming [game] in the error,
+    and returns the selected {!Engine_run.Checkpoint_trials.mode} (defaulting to
+    {!Engine_run.Checkpoint_trials.Testing} when [--mode] is omitted). *)
 
 val require_testing_only : game:string -> 'game flags -> (unit, string) result
 (** Refuses flags unsupported by a testing-only whole-checkpoint runner

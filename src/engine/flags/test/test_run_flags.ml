@@ -39,10 +39,10 @@ let () =
       (if actual = expected then Ok ()
        else Error (Printf.sprintf "expected %b, got %b" expected actual))
   in
-  let check_backend name ~expected args =
+  let check_backend ?(mode = Engine_run.Checkpoint_trials.Testing) name
+      ~expected args =
     let actual =
-      Result.bind (parse args) (fun f ->
-          Run_flags.daemon_backend f Engine_run.Checkpoint_trials.Testing)
+      Result.bind (parse args) (fun f -> Run_flags.daemon_backend f mode)
     in
     Table_test.report name
       (if actual = expected then Ok ()
@@ -108,10 +108,41 @@ let () =
          (Live_run.Daemon_process.Switch
             { serial = None; frames = Replay "run.mp4" }))
     [ "--backend"; "switch"; "--replay"; "run.mp4"; "--close-game" ];
+  check_backend ~mode:Engine_run.Checkpoint_trials.Verification
+    "verification accepted on switch capture"
+    ~expected:
+      (Ok
+         (Live_run.Daemon_process.Switch
+            { serial = Some "/dev/ttyUSB0"; frames = Capture "/dev/video0" }))
+    [
+      "--backend";
+      "switch";
+      "--serial";
+      "/dev/ttyUSB0";
+      "--capture";
+      "/dev/video0";
+    ];
+  check_backend ~mode:Engine_run.Checkpoint_trials.Verification
+    "verification rejected on switch replay"
+    ~expected:(Error "--replay runs only --mode testing")
+    [ "--backend"; "switch"; "--replay"; "run.mp4" ];
   let check_eq name ~expected actual =
     Table_test.report name
       (if actual = expected then Ok () else Error "value did not match expected")
   in
+  let whole_check args =
+    Result.bind (parse args) (Run_flags.require_whole_checkpoint ~game:"SV")
+  in
+  check_eq "require_whole_checkpoint defaults to testing"
+    ~expected:(Ok Engine_run.Checkpoint_trials.Testing)
+    (whole_check [ "--backend"; "switch" ]);
+  check_eq "require_whole_checkpoint accepts verification"
+    ~expected:(Ok Engine_run.Checkpoint_trials.Verification)
+    (whole_check [ "--mode"; "verification"; "--backend"; "switch" ]);
+  check_eq "require_whole_checkpoint rejects preflight and event flags"
+    ~expected:
+      (Error "SV runs whole checkpoints only: no --preflight, --from-event")
+    (whole_check [ "--preflight"; "--from-event"; "e1" ]);
   let testing_check args =
     Result.bind (parse args) (Run_flags.require_testing_only ~game:"BDSP")
   in

@@ -81,7 +81,7 @@ let run ~mode ~policy ~now_ms ~log ?after ?override hooks entries =
   Series_chain.run_chain ?after entries
     (run_one ~policy ~now_ms ~log ?override hooks chain)
 
-let run_testing ~policy ~now_ms ~log ~entry_id ~run_trial ~trial_of plans =
+let run_plans ~mode ~policy ~now_ms ~log ~entry_id ~run_trial ~trial_of plans =
   let hooks =
     {
       entry_id;
@@ -92,4 +92,8 @@ let run_testing ~policy ~now_ms ~log ~entry_id ~run_trial ~trial_of plans =
       on_pass = (fun _ ~next:_ _ -> ());
     }
   in
-  run ~mode:Checkpoint_trials.Testing ~policy ~now_ms ~log hooks plans
+  run ~mode ~policy ~now_ms ~log hooks plans
+
+let run_testing ~policy ~now_ms ~log ~entry_id ~run_trial ~trial_of plans =
+  run_plans ~mode:Checkpoint_trials.Testing ~policy ~now_ms ~log ~entry_id
+    ~run_trial ~trial_of plans

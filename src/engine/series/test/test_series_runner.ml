@@ -229,7 +229,8 @@ let test_override _ =
     else (
       chain := Chain_progress.begin_rounds !chain ~max_rounds:2;
       let res =
-        run_trial plan { Series_chain.number = 1; continuing_from_pass }
+        run_trial plan
+          { Series_chain.number = 1; continuing_from_pass; passes_so_far = 0 }
       in
       let ok = Result.is_ok res in
       chain := Chain_progress.end_rounds !chain ~passed:ok ~now_ms:2000;
@@ -253,6 +254,47 @@ let test_override _ =
     (equal_to ~printer:[%show: string list]
        ~msg:"standard checkpoints still call on_pass" [ "01"; "03" ])
 
+(* [run_plans] drives a verification-mode series without custom hooks. *)
+let test_run_plans_verification _ =
+  let policy = policy_of Verification in
+  let calls = ref [] in
+  let logs = ref [] in
+  let passed =
+    R.run_plans ~mode:Verification ~policy ~now_ms:(make_clock ())
+      ~log:(fun l -> logs := l :: !logs)
+      ~entry_id:(fun p -> p.id)
+      ~run_trial:(fun p (t : Series_chain.trial) ->
+        let save =
+          Series_chain.should_save_end ~policy ~save_after_pass:true t
+        in
+        let reload = Series_chain.needs_reload t ~attempt:1 in
+        calls := (p.id, t.number, reload, save) :: !calls;
+        Ok { trial_no = t.number; outcome = Passed })
+      ~trial_of:(fun r -> r.outcome)
+      [ { id = "01"; note = "" }; { id = "02"; note = "" } ]
+  in
+  assert_that passed
+    (equal_to ~printer:string_of_bool ~msg:"run_plans verification passes" true);
+  assert_that (List.rev !calls)
+    (equal_to ~printer:[%show: (string * int * bool * bool) list]
+       ~msg:
+         "run_plans verification reloads trials 2-3 and saves only on trial 3"
+       [
+         ("01", 1, false, false);
+         ("01", 2, true, false);
+         ("01", 3, true, true);
+         ("02", 1, false, false);
+         ("02", 2, true, false);
+         ("02", 3, true, true);
+       ]);
+  assert_that (List.rev !logs)
+    (equal_to ~printer:[%show: string list]
+       ~msg:"run_plans logs verification verdicts"
+       [
+         "[Checkpoints] 01: passed (3 of 3 runs)";
+         "[Checkpoints] 02: passed (3 of 3 runs)";
+       ])
+
 let () =
   run_test_tt_main
     ("series_runner"
@@ -262,4 +304,5 @@ let () =
            "a prepare error stops the chain" >:: test_prepare_error;
            "a trial error stops the chain" >:: test_trial_error;
            "an override hook" >:: test_override;
+           "run_plans in verification mode" >:: test_run_plans_verification;
          ])

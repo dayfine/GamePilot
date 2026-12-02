@@ -61,6 +61,19 @@ val run :
     returns [Some passed] for a prepared checkpoint, it runs in place of the
     standard trial policy loop (used by repeating checkpoints). *)
 
+val run_plans :
+  mode:Engine_run.Checkpoint_trials.mode ->
+  policy:Engine_run.Checkpoint_trials.policy ->
+  now_ms:(unit -> int) ->
+  log:(string -> unit) ->
+  entry_id:('plan -> string) ->
+  run_trial:('plan -> Series_chain.trial -> ('run, string) result) ->
+  trial_of:('run -> Engine_run.Checkpoint_trials.run) ->
+  'plan list ->
+  bool
+(** Convenience wrapper over {!run} for series in [mode] whose plans are already
+    prepared and need no per-checkpoint verdict note or [on_pass] hook. *)
+
 val run_testing :
   policy:Engine_run.Checkpoint_trials.policy ->
   now_ms:(unit -> int) ->
@@ -70,6 +83,4 @@ val run_testing :
   trial_of:('run -> Engine_run.Checkpoint_trials.run) ->
   'plan list ->
   bool
-(** Convenience wrapper over {!run} for testing-mode series whose plans are
-    already prepared and need no per-checkpoint verdict note or [on_pass] hook.
-*)
+(** Convenience wrapper over {!run_plans} for testing-mode series. *)

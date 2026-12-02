@@ -150,16 +150,95 @@ let verdict_outcome_cases =
       (false, None);
   ]
 
+let test_needs_reload _ =
+  let t1 = { S.number = 1; continuing_from_pass = false; passes_so_far = 0 } in
+  let t2 = { S.number = 2; continuing_from_pass = true; passes_so_far = 1 } in
+  assert_that
+    (S.needs_reload t1 ~attempt:1)
+    (equal_to ~printer:string_of_bool ~msg:"trial 1 attempt 1 does not reload"
+       false);
+  assert_that
+    (S.needs_reload t1 ~attempt:2)
+    (equal_to ~printer:string_of_bool ~msg:"trial 1 attempt 2 reloads" true);
+  assert_that
+    (S.needs_reload t2 ~attempt:1)
+    (equal_to ~printer:string_of_bool ~msg:"trial 2 attempt 1 reloads" true)
+
+let test_should_save_end _ =
+  let testing = policy_of Testing in
+  let verify = policy_of Verification in
+  let trial ~number ~passes_so_far =
+    { S.number; continuing_from_pass = false; passes_so_far }
+  in
+  assert_that
+    (S.should_save_end ~policy:testing ~save_after_pass:true
+       (trial ~number:1 ~passes_so_far:0))
+    (equal_to ~printer:string_of_bool ~msg:"testing saves on trial 1" true);
+  assert_that
+    (S.should_save_end ~policy:testing ~save_after_pass:false
+       (trial ~number:1 ~passes_so_far:0))
+    (equal_to ~printer:string_of_bool ~msg:"no-save-after-pass disables saving"
+       false);
+  assert_that
+    (S.should_save_end ~policy:verify ~save_after_pass:true
+       (trial ~number:1 ~passes_so_far:0))
+    (equal_to ~printer:string_of_bool
+       ~msg:"verification does not save on trial 1" false);
+  assert_that
+    (S.should_save_end ~policy:verify ~save_after_pass:true
+       (trial ~number:2 ~passes_so_far:1))
+    (equal_to ~printer:string_of_bool
+       ~msg:"verification does not save on trial 2" false);
+  assert_that
+    (S.should_save_end ~policy:verify ~save_after_pass:true
+       (trial ~number:3 ~passes_so_far:2))
+    (equal_to ~printer:string_of_bool
+       ~msg:"verification saves on trial 3 after 2 passes" true);
+  assert_that
+    (S.should_save_end ~policy:verify ~save_after_pass:true
+       (trial ~number:3 ~passes_so_far:1))
+    (equal_to ~printer:string_of_bool
+       ~msg:"verification saves on trial 3 after 1 pass (deciding pass)" true);
+  assert_that
+    (S.should_save_end ~policy:verify ~save_after_pass:true
+       (trial ~number:3 ~passes_so_far:0))
+    (equal_to ~printer:string_of_bool
+       ~msg:"verification does not save on trial 3 when 0 prior passes" false)
+
+let test_run_trials_tracks_passes_so_far _ =
+  let policy = policy_of Verification in
+  let seen = ref [] in
+  let verdict, _ =
+    S.run_trials policy ~continuing_from_pass:false ~trial:Fun.id (fun t ->
+        let save = S.should_save_end ~policy ~save_after_pass:true t in
+        let reload = S.needs_reload t ~attempt:1 in
+        seen := (t.number, t.passes_so_far, reload, save) :: !seen;
+        if t.number = 2 then
+          Ok (Checkpoint_trials.Failed { at = "#1"; repeats = false })
+        else Ok Checkpoint_trials.Passed)
+  in
+  assert_that verdict
+    (equal_to ~printer:show_verdict ~msg:"pass-fail-pass passes verification"
+       (Checkpoint_trials.Checkpoint_passed { passes = 2; runs = 3 }));
+  assert_that (List.rev !seen)
+    (equal_to ~printer:[%show: (int * int * bool * bool) list]
+       ~msg:"passes_so_far, reload, and save_end across pass-fail-pass"
+       [ (1, 0, false, false); (2, 1, true, false); (3, 1, true, true) ])
+
 let () =
   run_test_tt_main
     ("series_chain"
     >::: [
            "already_at_start" >::: already_at_start_cases;
+           "needs_reload" >:: test_needs_reload;
+           "should_save_end" >:: test_should_save_end;
            "run_chain: empty" >:: test_run_chain_empty;
            "run_chain: all pass with ~after" >:: test_run_chain_all_pass;
            "run_chain: stops on failure" >:: test_run_chain_stops_on_failure;
            "run_trials: verification, continuing from a pass"
            >:: test_run_trials_verification;
+           "run_trials: tracks passes_so_far and save_end"
+           >:: test_run_trials_tracks_passes_so_far;
            "run_trials: an error stops early" >:: test_run_trials_error_stops;
            "verdict_outcome" >::: verdict_outcome_cases;
          ])
