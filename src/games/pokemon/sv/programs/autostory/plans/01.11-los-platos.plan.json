@@ -1,0 +1,84 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "PA 011, PokemonSV_AutoStory_Segment_06.cpp (checkpoint_11)",
+    "notes": "Starts on the Poco Path Lighthouse roof where 01.10-lighthouse-nemona ends. Walks into the roof ladder door to return to ground level, follows unpacked closed-loop minimap legs over los_platos_mesagoza.pgm across the bridge and along the dirt road into Los Platos until Nemona's dialog starts, mashes A through her talk and the Let's Go tutorial until the overworld returns, and ends with the main menu open."
+  },
+  "checkpoint": {
+    "id": "01.11-los-platos",
+    "title": "Walk to Los Platos and clear Let's Go tutorial",
+    "events": [
+      {
+        "id": "exit_lighthouse",
+        "kind": "walk",
+        "why": "walk into the Lighthouse roof door to climb down the ladder to ground level",
+        "args": {
+          "legs": [[205.0, 1550], [100.0, 6500]]
+        }
+      },
+      {
+        "id": "to_bridge_south",
+        "kind": "walk",
+        "why": "follow the dirt road northwest from the Lighthouse toward the wooden bridge",
+        "args": {
+          "map": "los_platos_mesagoza",
+          "by": "walk",
+          "route": [
+            {"name": "bridge_south", "to": [314, 1265], "radius": 8}
+          ]
+        }
+      },
+      {
+        "id": "cross_bridge",
+        "kind": "walk",
+        "why": "cross the wooden bridge north over the river",
+        "args": {
+          "map": "los_platos_mesagoza",
+          "by": "walk",
+          "route": [
+            {"name": "bridge_north", "to": [288, 1210], "radius": 8}
+          ]
+        }
+      },
+      {
+        "id": "to_los_platos_curve",
+        "kind": "walk",
+        "why": "follow the dirt road north toward the bend into Los Platos",
+        "args": {
+          "map": "los_platos_mesagoza",
+          "by": "walk",
+          "route": [
+            {"name": "los_platos_curve", "to": [265, 1135], "radius": 8}
+          ]
+        }
+      },
+      {
+        "id": "to_los_platos_nemona",
+        "kind": "walk",
+        "why": "walk west into Los Platos until Nemona's Let's Go tutorial dialog starts",
+        "args": {
+          "map": "los_platos_mesagoza",
+          "by": "walk",
+          "route": [
+            {"name": "los_platos_center", "to": [175, 1095], "radius": 8}
+          ],
+          "end": "dialog"
+        }
+      },
+      {
+        "id": "los_platos_talk",
+        "kind": "mash_until_overworld",
+        "why": "A mashed through Nemona's Los Platos talk and Let's Go tutorial until the overworld returns",
+        "args": {}
+      },
+      {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "X until the main menu, where the fork ends each checkpoint"
+      }
+    ]
+  }
+}
