@@ -24,7 +24,10 @@
    from cave exit to Lighthouse base, Arven's battle and Poké Ball cutscene,
    main menu opened and saved); lighthouse_nemona: 01.10-lighthouse-nemona's
    Scarlet pass (2026-12-01: enter Lighthouse door, climb to roof, turn to
-   50.03 deg, talk to Nemona, main menu opened).
+   50.03 deg, talk to Nemona, main menu opened); los_platos: 01.11-los-platos's
+   Violet pass (2026-12-01: exit Lighthouse roof, four unpacked minimap legs
+   over los_platos_mesagoza.pgm with mid-bridge wild-battle flee recovery,
+   Nemona's Let's Go tutorial, main menu opened and saved).
 
    The others: the actual wire logs of gamepilot run sv.autostory using
    --replay video and the fake board. Both videos show the Packages glyph on a synthetic 720p
@@ -49,6 +52,8 @@ let arven_battle_plan = Filename.concat plan_dir "01.09-arven-battle.plan.json"
 
 let lighthouse_nemona_plan =
   Filename.concat plan_dir "01.10-lighthouse-nemona.plan.json"
+
+let los_platos_plan = Filename.concat plan_dir "01.11-los-platos.plan.json"
 
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
@@ -129,6 +134,9 @@ let () =
            "recorded Lighthouse Nemona"
            >:: replay ~plan:lighthouse_nemona_plan
                  "lighthouse_nemona.wire.jsonl" 0;
+           "recorded Los Platos (with wild-battle flee)"
+           >:: replay ~save_end:true ~plan:los_platos_plan
+                 "los_platos.wire.jsonl" 0;
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;

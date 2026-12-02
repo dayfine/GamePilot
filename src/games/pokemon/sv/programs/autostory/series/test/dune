@@ -13,6 +13,7 @@
   rescue_legendary.wire.jsonl
   arven_battle.wire.jsonl
   lighthouse_nemona.wire.jsonl
+  los_platos.wire.jsonl
   ../../plans/00.01-opening-movie.plan.json
   ../../plans/00.00-new-game.plan.json
   ../../plans/01.01-options.plan.json
@@ -24,7 +25,9 @@
   ../../plans/01.08-rescue-legendary.plan.json
   ../../plans/01.09-arven-battle.plan.json
   ../../plans/01.10-lighthouse-nemona.plan.json
-  ../../../../assets/maps/poco_path.pgm)
+  ../../plans/01.11-los-platos.plan.json
+  ../../../../assets/maps/poco_path.pgm
+  ../../../../assets/maps/los_platos_mesagoza.pgm)
  (libraries
   ounit2
   gamepilot.sv_autostory_series
@@ -122,3 +125,11 @@
   (with-stdout-to
    lighthouse_nemona.wire.jsonl
    (run gzip -dc lighthouse_nemona.wire.jsonl.gz))))
+
+(rule
+ (targets los_platos.wire.jsonl)
+ (deps los_platos.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   los_platos.wire.jsonl
+   (run gzip -dc los_platos.wire.jsonl.gz))))
