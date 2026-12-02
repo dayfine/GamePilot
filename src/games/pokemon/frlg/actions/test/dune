@@ -348,3 +348,23 @@
  (name test_box_numbering)
  (modules test_box_numbering)
  (libraries ounit2 matchers gamepilot.frlg_actions))
+
+(test
+ (name test_living_dex_plan)
+ (modules test_living_dex_plan)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.repo_io
+  gamepilot.frlg_text
+  gamepilot.frlg_actions))
+
+(test
+ (name test_move_pokemon)
+ (modules test_move_pokemon)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions))

@@ -1,0 +1,235 @@
+open Frlg_readers
+module M = Menu_input
+module P = Living_dex_plan
+module Text = Frlg_text
+
+type game_steps = {
+  open_move_pokemon : unit -> unit;
+  press : Wire.button -> unit;
+  is_stars : unit -> bool;
+  read_species : unit -> string option;
+  read_menu_row0 : unit -> string option;
+  close : unit -> unit;
+}
+
+let ( let* ) = Result.bind
+let fail code detail = Error (Pokemon_engine.Failure.cause code detail)
+let total_boxes = Pc_box_walk.total_boxes
+let columns = 6
+let title_drop_col = 2
+let ace_box = 3
+let menu_reads = 3
+let species_reads = 2
+
+let repeat_press steps n btn =
+  for _ = 1 to max 0 n do
+    steps.press btn
+  done
+
+let rec find_box1 steps tries =
+  if steps.is_stars () then Ok ()
+  else if tries = 0 then
+    fail "box_one_unread" "no box title showed the Stars wallpaper (Box 1)"
+  else (
+    steps.press Wire.Right;
+    find_box1 steps (tries - 1))
+
+let scroll_title steps ~from ~to_ =
+  let cw = (to_ - from + total_boxes) mod total_boxes in
+  let ccw = (from - to_ + total_boxes) mod total_boxes in
+  if cw <= ccw then repeat_press steps cw Wire.Right
+  else repeat_press steps ccw Wire.Left
+
+(* From the box title: DOWN lands on (row 0, col 2). Moving DOWN before moving
+   horizontally never passes over (row 0, col 0), keeping clear of 0x0351 in
+   Box 3. *)
+let from_title_to_pos steps pos =
+  let row = pos / columns and col = pos mod columns in
+  steps.press Wire.Down;
+  repeat_press steps row Wire.Down;
+  if col > title_drop_col then
+    repeat_press steps (col - title_drop_col) Wire.Right
+  else repeat_press steps (title_drop_col - col) Wire.Left
+
+(* Back to the box title from [pos]. In Box 3, step off column 0 before going
+   UP so the hand never crosses position 0 (0x0351). *)
+let from_pos_to_title steps ~box pos =
+  let row = pos / columns and col = pos mod columns in
+  if box = ace_box && col = 0 then steps.press Wire.Right;
+  repeat_press steps (row + 1) Wire.Up
+
+let rec read_species_retry steps tries =
+  match steps.read_species () with
+  | Some _ as s -> s
+  | None when tries > 1 -> read_species_retry steps (tries - 1)
+  | None -> None
+
+let rec read_menu_retry steps tries =
+  match steps.read_menu_row0 () with
+  | Some _ as s -> s
+  | None when tries > 1 -> read_menu_retry steps (tries - 1)
+  | None -> None
+
+let expect_species steps ~cause ~where want =
+  match read_species_retry steps species_reads with
+  | Some got when got = want -> Ok ()
+  | Some got ->
+      fail cause (Printf.sprintf "%s: expected %s, read %s" where want got)
+  | None ->
+      fail cause (Printf.sprintf "%s: expected %s, PKMN DATA unread" where want)
+
+let expect_grab_menu steps ~where =
+  match read_menu_retry steps menu_reads with
+  | Some "MOVE" -> Ok ()
+  | Some other ->
+      steps.press Wire.B;
+      fail "move_menu_unexpected"
+        (Printf.sprintf "%s: expected MOVE menu, read %S" where other)
+  | None ->
+      steps.press Wire.B;
+      fail "move_menu_unexpected"
+        (Printf.sprintf "%s: Pokémon menu did not read" where)
+
+let expect_place_menu steps ~where =
+  match read_menu_retry steps menu_reads with
+  | Some "PLACE" -> Ok ()
+  | Some "SHIFT" ->
+      steps.press Wire.B;
+      fail "move_slot_occupied"
+        (Printf.sprintf "%s: target slot is occupied (SHIFT refused)" where)
+  | Some other ->
+      steps.press Wire.B;
+      fail "move_menu_unexpected"
+        (Printf.sprintf "%s: expected PLACE menu, read %S" where other)
+  | None ->
+      steps.press Wire.B;
+      fail "move_menu_unexpected"
+        (Printf.sprintf "%s: target slot menu did not read" where)
+
+let slot_str (s : P.slot) = Printf.sprintf "Box %d pos %d" s.box (s.pos + 1)
+
+let do_move ~log steps cur_box (mv : P.move) =
+  let src = slot_str mv.from and dst = slot_str mv.to_ in
+  scroll_title steps ~from:cur_box ~to_:mv.from.box;
+  from_title_to_pos steps mv.from.pos;
+  let* () =
+    expect_species steps ~cause:"move_species_mismatch" ~where:src mv.species
+  in
+  steps.press Wire.A;
+  let* () = expect_grab_menu steps ~where:src in
+  steps.press Wire.A;
+  from_pos_to_title steps ~box:mv.from.box mv.from.pos;
+  scroll_title steps ~from:mv.from.box ~to_:mv.to_.box;
+  from_title_to_pos steps mv.to_.pos;
+  steps.press Wire.A;
+  let* () = expect_place_menu steps ~where:dst in
+  steps.press Wire.A;
+  let* () =
+    expect_species steps ~cause:"move_place_unconfirmed" ~where:dst mv.species
+  in
+  from_pos_to_title steps ~box:mv.to_.box mv.to_.pos;
+  log (Printf.sprintf "PC move: %s %s -> %s." mv.species src dst);
+  Ok mv.to_.box
+
+let rec run_moves ~log steps cur_box = function
+  | [] -> Ok cur_box
+  | mv :: rest ->
+      let* next_box = do_move ~log steps cur_box mv in
+      run_moves ~log steps next_box rest
+
+let run ~log steps ?intake_box moves =
+  if moves = [] && intake_box = None then Ok ()
+  else (
+    steps.open_move_pokemon ();
+    steps.press Wire.Up;
+    let* () = find_box1 steps (total_boxes - 1) in
+    let* last_box = run_moves ~log steps 1 moves in
+    Option.iter (fun b -> scroll_title steps ~from:last_box ~to_:b) intake_box;
+    steps.close ();
+    Ok ())
+
+(* Live game steps over MOVE POKéMON. *)
+let hold_ms = 100
+let hand_ms = 400
+let scroll_ms = 1000
+let menu_ms = 600
+let look_timeout_ms = 1000
+let mon_menu_candidates = [ "MOVE"; "PLACE"; "SHIFT" ]
+
+let press_wait ms b =
+  ignore (Effects.submit [ M.hold ~hold_ms ~cooldown_ms:ms b ])
+
+let press_button b =
+  match b with
+  | Wire.A | Wire.B -> press_wait menu_ms b
+  | Wire.Left | Wire.Right -> press_wait scroll_ms b
+  | _ -> press_wait hand_ms b
+
+let live_is_stars () =
+  Effects.with_probes Box_wallpaper.probes (fun () ->
+      match Effects.await ~timeout_ms:look_timeout_ms (fun _ -> true) with
+      | Holds m -> Option.value ~default:false (Box_wallpaper.stars m)
+      | Timeout -> false)
+
+let read_row0_line line =
+  match
+    Text.Line_reading.read (Text_data.glyphs ()) line mon_menu_candidates
+  with
+  | Read { text; _ } -> Some text
+  | No_match _ -> None
+
+(* PC Pokémon menus are bottom-aligned: MOVE/SHIFT have 6 rows (top at row -1
+   relative to 5-row WITHDRAW), PLACE/CANCEL has 2 rows (top at row 3). *)
+let row0_lines =
+  [
+    Text.Text_lines.pc_withdraw_menu_row (-1);
+    Text.Text_lines.pc_mon_menu_row (-1);
+    Text.Text_lines.pc_mon_menu_row 3;
+    Text.Text_lines.pc_withdraw_menu_row 3;
+    Text.Text_lines.pc_mon_menu_row 0;
+    Text.Text_lines.pc_withdraw_menu_row 0;
+  ]
+
+let live_read_menu_row0 () = List.find_map read_row0_line row0_lines
+
+let screen_game_steps ~log =
+  let box = Ace_trigger.screen_game_steps ~log in
+  {
+    open_move_pokemon = box.open_move_pokemon;
+    press = press_button;
+    is_stars = live_is_stars;
+    read_species = Pc_deposit.species_shown;
+    read_menu_row0 = live_read_menu_row0;
+    close = box.close;
+  }
+
+let decode_moves ~where args =
+  let* raw = Json_field.list_opt ~where "moves" args in
+  let rec go acc = function
+    | [] -> Ok (List.rev acc)
+    | j :: rest ->
+        let* mv = P.move_of_json ~where:(where ^ "moves: ") j in
+        go (mv :: acc) rest
+  in
+  go [] (Option.value raw ~default:[])
+
+let decode_intake ~where args =
+  if not (Json_field.has "intake_box" args) then Ok None
+  else
+    let* b = Json_field.int ~where "intake_box" args in
+    if b < 1 || b > total_boxes then
+      Json_field.error "%sintake_box is %d, not 1..%d" where b total_boxes
+    else Ok (Some b)
+
+let decode ~where args =
+  let* moves = decode_moves ~where args in
+  let* intake_box = decode_intake ~where args in
+  Ok (moves, intake_box)
+
+let move_pokemon ~log (_ : Pokemon_engine.Plan.event) args =
+  Result.bind (Action_args.decode ~action:"move_pokemon" decode args)
+    (fun (moves, intake_box) ->
+      M.run (fun () ->
+          M.raise_error (run ~log (screen_game_steps ~log) ?intake_box moves)))
+
+let handlers ~log = [ ("move_pokemon", move_pokemon ~log) ]
