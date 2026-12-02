@@ -1,0 +1,70 @@
+(* Sv_autostory.Camera_turn: closed-loop camera turns toward a compass heading
+   via minimap N readings, including retry on transient single-frame unread
+   flickers and failing with [direction_unread] when N stays unreadable.
+
+   Fakes: [fake_game_steps] feeds a scripted queue of north-angle readings and
+   records right-stick pushes without a live console. *)
+
+open OUnit2
+open Matchers
+module CT = Sv_autostory.Camera_turn
+
+let north_angle_of_deg heading_deg =
+  let d = Float.rem (360. -. heading_deg) 360. in
+  let d = if d < 0. then d +. 360. else d in
+  d /. 360. *. 2. *. Float.pi
+
+let fake_game_steps readings =
+  let queue = ref readings in
+  let pushes = ref 0 in
+  let steps : CT.game_steps =
+    {
+      read_north =
+        (fun () ->
+          match !queue with
+          | [] -> None
+          | r :: rest ->
+              queue := rest;
+              r);
+      submit =
+        (fun _ ->
+          incr pushes;
+          ());
+      unlock_minimap = (fun () -> Ok ());
+      log = (fun _ -> ());
+    }
+  in
+  (steps, pushes)
+
+let test_retries_transient_unread _ =
+  let steps, pushes =
+    fake_game_steps
+      [
+        Some (north_angle_of_deg 260.);
+        None;
+        None;
+        Some (north_angle_of_deg 270.);
+      ]
+  in
+  let res = CT.face steps ~heading_deg:270. in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that !pushes (equal_to 1)
+
+let test_fails_when_persistently_unread _ =
+  let steps, _ = fake_game_steps [ None; None; None; None; None ] in
+  let res = CT.face steps ~heading_deg:270. in
+  assert_that res
+    (is_error_and_holds
+       (matching
+          (fun (c : Engine_run.Failure.cause) -> Some c.code)
+          (equal_to "direction_unread")))
+
+let () =
+  run_test_tt_main
+    ("Sv_autostory.Camera_turn"
+    >::: [
+           "retries transient unreadable frames"
+           >:: test_retries_transient_unread;
+           "fails with direction_unread after consecutive misses"
+           >:: test_fails_when_persistently_unread;
+         ])
