@@ -37,13 +37,13 @@ let wrong_endpoint endpoint =
   Failure.cause "walk_wrong_end"
     ("unexpected walk endpoint: " ^ Engine_rules.Stick_endpoint.name endpoint)
 
-let check (walk : Swsh_rules.walk) screen ~held_ms =
+let check expected earliest_end_ms screen ~held_ms =
   match screen.observation with
   | Battle -> Some (Error battle)
   | Unknown -> Some (Error unknown)
-  | Endpoint endpoint when endpoint <> walk.endpoint ->
+  | Endpoint endpoint when endpoint <> expected ->
       Some (Error (wrong_endpoint endpoint))
-  | Endpoint _ when held_ms >= walk.earliest_end_ms -> Some (Ok ())
+  | Endpoint _ when held_ms >= earliest_end_ms -> Some (Ok ())
   | Overworld | Endpoint _ -> None
 
 let timed_out endpoint duration_ms =
@@ -52,7 +52,7 @@ let timed_out endpoint duration_ms =
        (Engine_rules.Stick_endpoint.name endpoint)
        duration_ms)
 
-let run_last steps (walk : Swsh_rules.walk) (leg : Engine_rules.Stick_leg.t) =
+let run_last steps endpoint earliest_end_ms (leg : Engine_rules.Stick_leg.t) =
   let game_steps =
     Last_leg.
       {
@@ -63,11 +63,11 @@ let run_last steps (walk : Swsh_rules.walk) (leg : Engine_rules.Stick_leg.t) =
   in
   match
     Last_leg.play game_steps ~budget:Command_time ~duration_ms:leg.walk_ms
-      ~check:(check walk)
+      ~check:(check endpoint earliest_end_ms)
   with
   | Error cause -> Error cause
   | Ok (Ended outcome) -> outcome
-  | Ok (Spent _) -> Error (timed_out walk.endpoint leg.walk_ms)
+  | Ok (Spent _) -> Error (timed_out endpoint leg.walk_ms)
 
 let walk_legs steps (walk : Swsh_rules.walk) last preceding =
   if walk.wait_before_ms > 0 then
@@ -77,8 +77,11 @@ let walk_legs steps (walk : Swsh_rules.walk) last preceding =
     Leg.
       { before_leg = (fun _ _ -> ()); hold_direction = hold_before_last steps }
   in
-  let* () = Leg.play game_steps (List.rev preceding) in
-  run_last steps walk last
+  match walk.endpoint with
+  | None -> Leg.play game_steps walk.legs
+  | Some endpoint ->
+      let* () = Leg.play game_steps (List.rev preceding) in
+      run_last steps endpoint walk.earliest_end_ms last
 
 let run steps (walk : Swsh_rules.walk) =
   match List.rev walk.legs with
