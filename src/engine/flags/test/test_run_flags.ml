@@ -179,4 +179,14 @@ let () =
     (Run_flags.run_info
        ~program:[ ("game", "bdsp") ]
        ~from_id:"01" ~to_id:"02" ~options:opts f);
+  check_eq "retries default is None" ~expected:(Ok None)
+    (Result.map (fun (f : unit Run_flags.flags) -> f.retries) (parse []));
+  check_eq "retries parses non-negative int" ~expected:(Ok (Some 2))
+    (Result.map
+       (fun (f : unit Run_flags.flags) -> f.retries)
+       (parse [ "--retries"; "2" ]));
+  check_eq "retries rejects negative int" ~expected:(Error "bad --retries -1")
+    (Result.map
+       (fun (f : unit Run_flags.flags) -> f.retries)
+       (parse [ "--retries"; "-1" ]));
   Table_test.finish ()
