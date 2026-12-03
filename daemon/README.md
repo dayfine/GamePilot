@@ -24,8 +24,9 @@ runs on one thread (the client is served between frames) except the watch page's
 ## The Switch backend
 
     daemon/build/gamepilot_daemon --backend switch (--replay clip.avi | --capture INDEX) \
-        [--serial PORT] [--viewport nso-gba|native|x,y,w,h] [--port 47900] [--log wire.jsonl]
-    daemon/build/gamepilot_daemon --backend switch --serial PORT --board-check
+        [--serial PORT] [--set-controller-mode] [--viewport nso-gba|native|x,y,w,h] \
+        [--port 47900] [--log wire.jsonl]
+    daemon/build/gamepilot_daemon --backend switch --serial PORT --board-check [--set-controller-mode]
     daemon/build/gamepilot_daemon --backend switch --capture INDEX --capture-check frame.png
 
 Live, not lockstep (a capture card cannot be paused): a capture thread reads frames at the source's
@@ -42,8 +43,8 @@ default's game size. `hello` reports both the picture box (`viewport`) and the g
 
 Inputs go to the PABotBase2 board on `--serial` (`src/board_session.h`): the session starts as the C++
 app starts it (DTR/RTS, the baud scan with resets, the link's version, packet size and buffer slots,
-then the board's queries), checks the board already runs NS1 Wired Pro Controller (the lab app's
-mode; it fails otherwise and never changes the mode), sends each state as a Pro Controller report
+then the board's queries), checks the board already runs NS1 Wired Pro Controller (failing otherwise
+and never changing the mode unless `--set-controller-mode` is passed), sends each state as a Pro Controller report
 through the board's command queue and asks its status once a second. Without `--serial` they go to `FakeSwitch`, a fake board that answers the same handshake.
 `--board-check` only starts the session (checking the mode) and prints what the board said; `--capture-check` saves one
 frame and checks the picture's geometry. First session on the console: `docs/switch-bring-up.md`.
