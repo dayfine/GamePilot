@@ -330,6 +330,78 @@ let test_move_cursor_survives_single_none_frame _ =
   assert_that res (equal_to (Ok ()));
   assert_that (List.rev !used_slots) (equal_to [ 0 ])
 
+(* Simulates a single-frame Battle_party_menu yellow flash during a Terastallize
+   animation: Switch_in debounce waits settle_ms, re-reads a blank frame, and
+   retries instead of switching the active Pokemon out. *)
+let test_switch_in_debounce_ignores_single_frame_flash _ =
+  let state = ref `Battle_menu in
+  let attacks = ref 0 in
+  let flash_reads = ref 0 in
+  let anim_b = ref 0 in
+  let switched = ref false in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.A -> state := `Move_menu
+    | `Move_menu, Some Wire.A ->
+        incr attacks;
+        state := if !attacks = 1 then `Tera_flash else `Overworld
+    | `Tera_flash, Some Wire.A -> switched := true
+    | `Tera_flash, Some Wire.B ->
+        incr anim_b;
+        if !anim_b >= 2 then state := `Battle_menu
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> battle_menu_m 0
+    | `Move_menu -> move_menu_m 0
+    | `Tera_flash ->
+        incr flash_reads;
+        if !flash_reads = 1 then party_menu_m 0 else blank_m
+    | `Overworld -> overworld_m
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~picture ~log:ignore ())
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that !switched (equal_to ~printer:string_of_bool false);
+  assert_that !attacks (equal_to ~printer:string_of_int 2)
+
+(* Simulates an A-only Gym Victory photo card after the battle: next_event
+   presses B for the first 40 s, then switches to A so the card advances to the
+   overworld. *)
+let test_post_battle_presses_a_after_40s _ =
+  let state = ref `Battle_menu in
+  let b_during_card = ref 0 in
+  let a_during_card = ref 0 in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.A -> state := `Move_menu
+    | `Move_menu, Some Wire.A -> state := `Victory_card
+    | `Victory_card, Some Wire.B -> incr b_during_card
+    | `Victory_card, Some Wire.A ->
+        incr a_during_card;
+        state := `Overworld
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> battle_menu_m 0
+    | `Move_menu -> move_menu_m 0
+    | `Victory_card -> blank_m
+    | `Overworld -> overworld_m
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~picture ~log:ignore ())
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that (!b_during_card > 0) (equal_to ~printer:string_of_bool true);
+  assert_that !a_during_card (equal_to ~printer:string_of_int 1)
+
 let () =
   run_test_tt_main
     ("Sv_actions.Trainer_battle"
@@ -346,4 +418,8 @@ let () =
            >:: test_terastallizes_once_on_turn_1;
            "step_cursor survives a single None frame on move menu"
            >:: test_move_cursor_survives_single_none_frame;
+           "switch_in debounce ignores single-frame party menu flash"
+           >:: test_switch_in_debounce_ignores_single_frame_flash;
+           "post-battle presses A after 40 s to clear A-only victory card"
+           >:: test_post_battle_presses_a_after_40s;
          ])

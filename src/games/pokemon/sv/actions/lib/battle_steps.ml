@@ -11,6 +11,7 @@ let bag_settle_ms = 1_200
 let bag_apply_wait_ms = 2_000
 let move_open_timeout_ms = 2_500
 let refuse_check_ms = 3_200
+let post_battle_a_after_ms = 40_000
 let poll_ms = 120
 let battle_menu_slots = 4
 let party_slots = 6
@@ -62,14 +63,23 @@ let step_cursor ~read ~max_steps target =
   in
   loop 0
 
+let confirm_switch_in ~seen_battle =
+  match read_frame () with
+  | Some m
+    when Option.is_some (Battle_party_menu.read m)
+         && Option.is_none (Battle_menu.read m) ->
+      seen_battle := true;
+      `Event B.Switch_in
+  | _ -> `Retry
+
 let poll_menu ~seen_battle =
-  if Option.is_some (battle_menu ()) then (
-    seen_battle := true;
-    Some B.Action_menu)
-  else if Option.is_some (party_menu ()) then (
-    seen_battle := true;
-    Some B.Switch_in)
-  else None
+  match read_frame () with
+  | Some m when Option.is_some (Battle_menu.read m) ->
+      seen_battle := true;
+      `Event B.Action_menu
+  | Some m when Option.is_some (Battle_party_menu.read m) ->
+      confirm_switch_in ~seen_battle
+  | _ -> `Advance
 
 let poll_event ~seen_battle =
   match read_frame () with
@@ -77,25 +87,27 @@ let poll_event ~seen_battle =
       seen_battle := true;
       `Event B.Action_menu
   | Some m when Option.is_some (Battle_party_menu.read m) ->
-      seen_battle := true;
-      `Event B.Switch_in
+      confirm_switch_in ~seen_battle
   | Some m when !seen_battle && Overworld.shown m ->
       wait_ms settle_ms;
       if overworld_shown () then `Event B.Battle_over else `Retry
-  | _ -> (
-      match poll_menu ~seen_battle with
-      | Some ev -> `Event ev
-      | None -> `Advance)
+  | _ -> poll_menu ~seen_battle
+
+let advance_button ~seen_battle ~start now =
+  if !seen_battle && now - start >= post_battle_a_after_ms then Wire.A
+  else Wire.B
 
 let next_event ~seen_battle ~timeout_ms =
-  let deadline = now_ms () + timeout_ms in
+  let start = now_ms () in
+  let deadline = start + timeout_ms in
   let rec loop () =
     match poll_event ~seen_battle with
     | `Event ev -> ev
     | `Retry -> loop ()
     | `Advance when now_ms () >= deadline -> B.Timed_out
     | `Advance ->
-        press ~cooldown_ms:dialog_cooldown_ms Wire.B;
+        press ~cooldown_ms:dialog_cooldown_ms
+          (advance_button ~seen_battle ~start (now_ms ()));
         loop ()
   in
   loop ()
