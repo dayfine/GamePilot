@@ -54,5 +54,8 @@ val cursor_probes : t list -> Wire.probe_spec list
 val home_first : Box_view.slot
 (** HOME's box, row 1, column 1: where every move starts and ends. *)
 
+val read_home_number : unit -> (int, string) result
+(** Read HOME's current box number from the counter probes within 1.5 s. *)
+
 val run : log:(string -> unit) -> t -> (unit, move_error) result
 (** One move, from the cursor on {!home_first}. *)
