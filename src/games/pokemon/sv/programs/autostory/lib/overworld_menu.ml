@@ -65,15 +65,18 @@ let map_wait_ms = 10_000
 let click = { Input.hold = 160; release = 160 }
 let unlock_gap_ms = 7000
 
-let unlock_minimap steps =
+let open_map steps =
   press steps Wire.Y;
   match wait_for steps ~timeout_ms:map_wait_ms (fun s -> s.map) with
+  | Some _ -> Ok ()
   | None -> Error (steps.failed "map_failed" "the map did not open after Y.")
-  | Some _ ->
-      Input.press_with click steps.submit Wire.RStick;
-      Input.press_with click steps.submit Wire.RStick;
-      Input.press_with { hold = 160; release = 800 } steps.submit Wire.B;
-      back_to_overworld steps ~gap_ms:unlock_gap_ms
+
+let unlock_minimap steps =
+  let* () = open_map steps in
+  Input.press_with click steps.submit Wire.RStick;
+  Input.press_with click steps.submit Wire.RStick;
+  Input.press_with { hold = 160; release = 800 } steps.submit Wire.B;
+  back_to_overworld steps ~gap_ms:unlock_gap_ms
 
 type press = { button : Wire.button; timing : Input.press_timing }
 
@@ -106,3 +109,33 @@ let swap_moves steps =
     (fun p -> Input.press_with p.timing steps.submit p.button)
     swap_presses;
   back_to_overworld steps ~gap_ms:b_gap_ms
+
+let fly_confirm_timing = { Input.hold = 160; release = 1200 }
+let fly_zoom_timing = { Input.hold = 160; release = 800 }
+let fly_stick_release_ms = 800
+let fly_overworld_wait_ms = 30_000
+
+let apply_zoom steps = function
+  | Sv_rules.Action.Keep_zoom -> ()
+  | Sv_rules.Action.Zoom_in ->
+      Input.press_with fly_zoom_timing steps.submit Wire.ZR
+  | Sv_rules.Action.Zoom_out ->
+      Input.press_with fly_zoom_timing steps.submit Wire.ZL
+
+let fly steps ~zoom ~x ~y ~hold_ms =
+  let* () = open_map steps in
+  apply_zoom steps zoom;
+  if hold_ms > 0 then
+    Input.stick_with steps.submit (x, y) ~hold_ms
+      ~release_ms:fly_stick_release_ms;
+  Input.press_with fly_confirm_timing steps.submit Wire.A;
+  Input.press_with fly_confirm_timing steps.submit Wire.A;
+  Input.press_with fly_confirm_timing steps.submit Wire.A;
+  match
+    wait_for steps ~timeout_ms:fly_overworld_wait_ms (fun s -> s.overworld)
+  with
+  | Some _ -> Ok ()
+  | None ->
+      Error
+        (steps.failed "fly_failed"
+           "did not return to the overworld within 30 s of flying.")

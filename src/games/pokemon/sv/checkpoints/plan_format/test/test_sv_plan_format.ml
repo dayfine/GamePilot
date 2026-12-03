@@ -76,6 +76,9 @@ type button = Sv_rules.Action.button =
   | Right
 [@@deriving show]
 
+type map_zoom = Sv_rules.Action.map_zoom = Keep_zoom | Zoom_in | Zoom_out
+[@@deriving show]
+
 type action = Sv_rules.Action.t =
   | Opening_movie
   | Walk of walk
@@ -84,6 +87,7 @@ type action = Sv_rules.Action.t =
   | Mash_until_overworld of { button : button; b_after_a : bool }
   | Open_menu
   | Trainer_battle
+  | Fly of { zoom : map_zoom; x : float; y : float; hold_ms : int }
 [@@deriving show]
 
 let where = "f: checkpoint.events[1].args."
@@ -294,6 +298,15 @@ let decode_cases =
     >:: refused "mash_until_overworld" {|{"button": "Start"}|}
           "unknown button \"Start\".";
     "open_menu" >:: decodes_to "open_menu" {|{}|} Open_menu;
+    "fly default zoom"
+    >:: decodes_to "fly" {|{"x": 0.9, "y": -0.43, "hold_ms": 270}|}
+          (Fly { zoom = Keep_zoom; x = 0.9; y = -0.43; hold_ms = 270 });
+    "fly zoom out"
+    >:: decodes_to "fly" {|{"zoom": "out", "x": 1, "y": 0, "hold_ms": 320}|}
+          (Fly { zoom = Zoom_out; x = 1.; y = 0.; hold_ms = 320 });
+    "fly unknown zoom refused"
+    >:: refused "fly" {|{"zoom": "far", "x": 0, "y": 0}|}
+          "unknown zoom \"far\" (expected keep, in, or out).";
   ]
 
 (* What an event of a decoded plan does, for comparing a plan's events whole. *)

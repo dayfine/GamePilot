@@ -279,3 +279,6 @@ let mash_button steps ~button ~duration_ms ~wait_ms =
   Ok ()
 
 let open_menu steps ~name = Overworld_menu.open_menu (menu_steps steps ~name)
+
+let fly steps ~name ~zoom ~x ~y ~hold_ms =
+  Overworld_menu.fly (menu_steps steps ~name) ~zoom ~x ~y ~hold_ms

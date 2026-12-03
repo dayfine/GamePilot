@@ -45,3 +45,17 @@ val swap_moves : game_steps -> (unit, Engine_run.Failure.cause) result
     A, then the fork's presses: A (5 s after), Right to the moves, Y, A on move
     1, Down four times (two to spare for dropped presses), A on move 3; then
     back to the overworld. *)
+
+val fly :
+  game_steps ->
+  zoom:Sv_rules.Action.map_zoom ->
+  x:float ->
+  y:float ->
+  hold_ms:int ->
+  (unit, Engine_run.Failure.cause) result
+(** Map fast travel, adapted from PokemonSV_AutoStoryTools.cpp and
+    PokemonSV_WorldNavigation.cpp in the fork. Deliberately simplified: opens
+    the map with Y, applies at most one ZR/ZL zoom press, moves the left stick
+    along [(x, y)] for [hold_ms] without a flypoint detector or cursor-snap
+    retry loop, confirms with three A presses (1.2 s apart), and waits up to 30
+    s for the overworld. *)

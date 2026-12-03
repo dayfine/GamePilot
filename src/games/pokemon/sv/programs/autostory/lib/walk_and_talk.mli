@@ -82,3 +82,15 @@ val open_menu :
   game_steps -> name:string -> (unit, Engine_run.Failure.cause) result
 (** {!Overworld_menu.open_menu}: X, and X again whenever the overworld shows,
     until the main menu. *)
+
+val fly :
+  game_steps ->
+  name:string ->
+  zoom:Sv_rules.Action.map_zoom ->
+  x:float ->
+  y:float ->
+  hold_ms:int ->
+  (unit, Engine_run.Failure.cause) result
+(** {!Overworld_menu.fly}: open the map, optionally zoom, move cursor along
+    [(x, y)] for [hold_ms], and confirm fast travel until back in the overworld.
+*)
