@@ -1,0 +1,4 @@
+(library
+ (name pokemon_waypoint)
+ (public_name gamepilot.pokemon_waypoint)
+ (libraries yojson gamepilot.json_field gamepilot.repo_io))
