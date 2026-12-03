@@ -1,0 +1,4 @@
+(library
+ (name motion_flow)
+ (public_name gamepilot.motion_flow)
+ (libraries gamepilot.wire))
