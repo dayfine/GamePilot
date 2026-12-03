@@ -16,6 +16,7 @@
  (modules test_mash_control)
  (libraries
   ounit2
+  matchers
   gamepilot.swsh_autostory
   gamepilot.swsh_readers
   gamepilot.engine_run

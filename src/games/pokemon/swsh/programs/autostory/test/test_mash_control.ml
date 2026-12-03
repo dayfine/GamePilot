@@ -6,6 +6,7 @@
    and [close_menu] counts how many times the red X menu was closed. *)
 
 open OUnit2
+open Matchers
 module Mash = Swsh_autostory.Mash_control
 module Dialog = Swsh_readers.Dialog_box
 module Fade = Swsh_readers.Fade
@@ -88,15 +89,18 @@ let nudges_after_x buttons =
   | [] -> []
   | _before_first_x :: after_each_x -> after_each_x
 
+let is_ok_unit = is_ok_and_holds (equal_to ~printer:(fun () -> "()") ())
+
 let test_dialog_to_overworld _ =
   let screens = dialog_screen :: open_menu_probe in
   let steps, pressed, closed = fake_game_steps screens in
   let result =
     Mash.mash_until_overworld steps ~b_after_a:false ~timeout_ms:long_timeout_ms
   in
-  assert_equal (Ok ()) result;
-  assert_equal ~printer:string_of_int 1 (closed ());
-  assert_equal ~printer:button_list_printer [ Wire.A; Wire.X ] (pressed ())
+  assert_that result is_ok_unit;
+  assert_that (closed ()) (equal_to ~printer:string_of_int 1);
+  assert_that (pressed ())
+    (equal_to ~printer:button_list_printer [ Wire.A; Wire.X ])
 
 let test_dialog_and_fade_reset_nudges _ =
   let screens =
@@ -112,12 +116,15 @@ let test_dialog_and_fade_reset_nudges _ =
     Mash.mash_until_overworld steps ~b_after_a:false ~timeout_ms:long_timeout_ms
   in
   let buttons = pressed () in
-  assert_equal (Ok ()) result;
-  assert_equal ~printer:string_of_int 1 (closed ());
-  assert_bool "Down never pressed when nudges reset"
-    (not (List.mem Wire.Down buttons));
-  assert_bool "B never pressed when nudges reset"
-    (not (List.mem Wire.B buttons))
+  assert_that result is_ok_unit;
+  assert_that (closed ()) (equal_to ~printer:string_of_int 1);
+  assert_that
+    (List.mem Wire.Down buttons)
+    (equal_to ~printer:string_of_bool
+       ~msg:"Down never pressed when nudges reset" false);
+  assert_that (List.mem Wire.B buttons)
+    (equal_to ~printer:string_of_bool ~msg:"B never pressed when nudges reset"
+       false)
 
 let test_stuck_nudge_schedule _ =
   let screens = failed_probes total_stuck_nudges @ open_menu_probe in
@@ -126,19 +133,24 @@ let test_stuck_nudge_schedule _ =
     Mash.mash_until_overworld steps ~b_after_a:false ~timeout_ms:long_timeout_ms
   in
   let nudges = nudges_after_x (pressed ()) in
-  assert_equal (Ok ()) result;
-  assert_equal ~printer:string_of_int 1 (closed ());
+  assert_that result is_ok_unit;
+  assert_that (closed ()) (equal_to ~printer:string_of_int 1);
   for i = 0 to first_down_a_nudge - 1 do
-    assert_equal ~printer:button_list_printer [ Wire.A ] (List.nth nudges i)
+    assert_that (List.nth nudges i)
+      (equal_to ~printer:button_list_printer [ Wire.A ])
   done;
-  assert_equal ~printer:button_list_printer [ Wire.Down; Wire.A ]
-    (List.nth nudges first_down_a_nudge);
-  assert_equal ~printer:button_list_printer [ Wire.A ]
-    (List.nth nudges (first_down_a_nudge + 1));
-  assert_equal ~printer:button_list_printer [ Wire.B ]
-    (List.nth nudges first_b_nudge);
-  assert_equal ~printer:button_list_printer [ Wire.A ]
+  assert_that
+    (List.nth nudges first_down_a_nudge)
+    (equal_to ~printer:button_list_printer [ Wire.Down; Wire.A ]);
+  assert_that
+    (List.nth nudges (first_down_a_nudge + 1))
+    (equal_to ~printer:button_list_printer [ Wire.A ]);
+  assert_that
+    (List.nth nudges first_b_nudge)
+    (equal_to ~printer:button_list_printer [ Wire.B ]);
+  assert_that
     (List.nth nudges (first_b_nudge + 1))
+    (equal_to ~printer:button_list_printer [ Wire.A ])
 
 let test_timeout _ =
   let steps, _pressed, closed = fake_game_steps [] in
@@ -146,11 +158,12 @@ let test_timeout _ =
     Mash.mash_until_overworld steps ~b_after_a:false
       ~timeout_ms:short_timeout_ms
   in
-  (match result with
-  | Ok () -> assert_failure "expected mash_timeout error"
-  | Error (cause : Engine_run.Failure.cause) ->
-      assert_equal ~printer:Fun.id "mash_timeout" cause.code);
-  assert_equal ~printer:string_of_int 0 (closed ())
+  assert_that
+    (Result.map_error
+       (fun (cause : Engine_run.Failure.cause) -> cause.code)
+       result)
+    (is_error_and_holds (equal_to ~printer:Fun.id "mash_timeout"));
+  assert_that (closed ()) (equal_to ~printer:string_of_int 0)
 
 let () =
   run_test_tt_main
