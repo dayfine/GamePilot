@@ -19,29 +19,50 @@ Nothing may hold the serial port afterwards:
 
 ## 2. Find the devices
 
-The board's serial port and the capture card's index. Neither command opens a device:
+Find `PORT` (the board's serial device) and `INDEX` (the capture card's index or device path).
+Neither step opens a device.
+
+### macOS (with a Computer Control profile)
 
     GAMEPILOT_LAB_PROFILE=".../SerialPrograms/Profiles/PROFILE" gamepilot switch-devices
     swift daemon/tools/list_capture_devices.swift
 
 `switch-devices` reads the port and the card's id from a Computer Control profile. The Swift tool
-lists every capture device with its index and id: `INDEX` is the line with that id.
+is macOS-only (AVFoundation) and lists every capture device with its index and id: `INDEX` is the
+line with that id.
 
-Pick the card by its id, not its name: several cards can share a name such as "USB Video". With
-more than one console attached, check in step 4 that the frame shows FireRed.
+### Linux
+
+- **Serial port (`PORT`)**: plug in the PABotBase2 board and list `/dev/serial/by-id/` (stable
+  across reboots) or compare `ls /dev/ttyACM* /dev/ttyUSB*` before and after plugging it in.
+  Use the full `/dev/...` path (for example `/dev/ttyACM0`, not a USB `VID:PID` from `lsusb`).
+  If opening the port fails with a permission error, add your user to the `dialout` group and
+  log back in.
+- **Capture card (`INDEX`)**: run `v4l2-ctl --list-devices` (from `v4l-utils`) and pick the
+  capture card's first `/dev/videoN` node (for example `/dev/video2`, or its numeric index `2`).
+  `--capture` accepts either a numeric index or a `/dev/videoN` path.
+
+Pick the card by its id or USB path, not its name: several cards can share a name such as "USB
+Video". With more than one console attached, check in step 4 that the frame shows FireRed.
 
 ## 3. Check the board
 
-GamePilot drives the board as a Pro Controller, in the mode Computer Control set, and never changes
-that mode:
+GamePilot drives the board as a Pro Controller. By default it checks the mode and never changes it,
+so a shared console running Computer Control keeps whatever mode was set:
 
     daemon/build/gamepilot_daemon --backend switch --serial PORT --board-check
 
 Expect a line such as `board PABotBase2-ESP32-S3, firmware ..., 921600 baud, mode NS1: Wired Pro
 Controller`.
 
-A board in another mode fails here (`board: runs ..., not NS1: Wired Pro Controller`). Pick the
-Wired Pro Controller in Computer Control's panel, quit it again and rerun.
+A board in another mode (including `None` after a fresh flash or power cycle) fails here
+(`board: runs ..., not NS1: Wired Pro Controller`). Either pick `NS1: Wired Pro Controller` in
+Computer Control's panel, quit it and rerun, or pass `--set-controller-mode` once to have GamePilot
+switch the board to `NS1: Wired Pro Controller` for you:
+
+    daemon/build/gamepilot_daemon --backend switch --serial PORT --board-check --set-controller-mode
+
+The board keeps that mode until it is power-cycled or changed again.
 
 ## 4. Check one frame
 

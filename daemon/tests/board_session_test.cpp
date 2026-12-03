@@ -33,6 +33,7 @@ constexpr KeyMask kStart = 1u << 3;
 constexpr KeyMask kUp = 1u << 6;
 constexpr KeyMask kR = 1u << 8;
 constexpr KeyMask kL = 1u << 9;
+constexpr std::uint32_t kNoController = 0x0;
 constexpr std::uint32_t kWiredController = 0x1000;
 constexpr std::uint32_t kWiredProController = 0x1100;
 
@@ -122,6 +123,52 @@ void check_other_mode_fails() {
   CHECK(error.find("NS1: Wired Controller") != std::string::npos);
   CHECK(error.find("NS1: Wired Pro Controller") != std::string::npos);
   CHECK(board.mode() == kWiredController);
+  for (const BoardMessage& message : board.messages()) {
+    CHECK(message.opcode != PABB2_MESSAGE_OPCODE_CHANGE_CONTROLLER_MODE);
+    CHECK(message.opcode != PABB2_MESSAGE_OPCODE_RESET_TO_CONTROLLER);
+  }
+}
+
+// With set_controller_mode=true, a board in None (or another mode) that lists
+// NS1 Wired Pro Controller is switched to it and verified.
+void check_set_controller_mode() {
+  const Clock clock;
+  FakeBoardProfile none_mode;
+  none_mode.mode = kNoController;
+  FakeSwitch board(clock, none_mode);
+  BoardLog log(/*quiet=*/true);
+  BoardSession session(board, log, quick_timings());
+  const BoardInfo info = session.start(/*set_controller_mode=*/true);
+  CHECK(info.mode == ControllerType::NintendoSwitch_WiredProController);
+  CHECK(board.mode() == kWiredProController);
+  bool sent_change = false;
+  for (const BoardMessage& message : board.messages()) {
+    if (message.opcode == PABB2_MESSAGE_OPCODE_CHANGE_CONTROLLER_MODE) {
+      sent_change = true;
+    }
+    CHECK(message.opcode != PABB2_MESSAGE_OPCODE_RESET_TO_CONTROLLER);
+  }
+  CHECK(sent_change);
+}
+
+// With set_controller_mode=true, a board that does not support NS1 Wired Pro
+// Controller fails without sending a mode change.
+void check_set_controller_mode_unsupported() {
+  const Clock clock;
+  FakeBoardProfile profile;
+  profile.mode = kNoController;
+  profile.controllers = {kNoController, kWiredController};
+  FakeSwitch board(clock, profile);
+  BoardLog log(/*quiet=*/true);
+  BoardSession session(board, log, quick_timings());
+  std::string error;
+  try {
+    session.start(/*set_controller_mode=*/true);
+  } catch (const BackendError& e) {
+    error = e.what();
+  }
+  CHECK(error.find("does not support") != std::string::npos);
+  CHECK(board.mode() == kNoController);
   for (const BoardMessage& message : board.messages()) {
     CHECK(message.opcode != PABB2_MESSAGE_OPCODE_CHANGE_CONTROLLER_MODE);
     CHECK(message.opcode != PABB2_MESSAGE_OPCODE_RESET_TO_CONTROLLER);
@@ -290,6 +337,8 @@ void check_errors() {
 int main() {
   check_handshake();
   check_other_mode_fails();
+  check_set_controller_mode();
+  check_set_controller_mode_unsupported();
   check_status();
   check_baud_scan();
   check_state_bytes();
