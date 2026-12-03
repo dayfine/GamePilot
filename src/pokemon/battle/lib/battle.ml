@@ -28,6 +28,7 @@ type 'pocket game_steps = {
   use_item : 'pocket item -> bool;
   level_up : Level_up.game_steps;
   answer_use_next : bool -> unit;
+  active_hp_low : unit -> bool;
 }
 
 let target_name = function

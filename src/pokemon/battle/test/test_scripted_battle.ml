@@ -15,19 +15,22 @@ type fake = {
   moves : Battle.move_result list;  (** default [Chosen] *)
   switch_ok : bool;
   send_in_ok : bool;
+  item_ok : bool;
+  hp_low : bool list;  (** default [false] *)
   looks : Level_up.look list;
   lists : Level_up.forget_list list;
 }
 
-let fake ?(moves = []) ?(switch_ok = true) ?(send_in_ok = true) ?(looks = [])
-    ?(lists = []) events =
-  { events; moves; switch_ok; send_in_ok; looks; lists }
+let fake ?(moves = []) ?(switch_ok = true) ?(send_in_ok = true)
+    ?(item_ok = true) ?(hp_low = []) ?(looks = []) ?(lists = []) events =
+  { events; moves; switch_ok; send_in_ok; item_ok; hp_low; looks; lists }
 
 let take q ~default = Option.value (Queue.take_opt q) ~default
 
 let fake_game_steps f calls : pocket Battle.game_steps * Level_up_fake.game =
   let events = Queue.of_seq (List.to_seq f.events) in
   let moves = Queue.of_seq (List.to_seq f.moves) in
+  let hp_low = Queue.of_seq (List.to_seq f.hp_low) in
   let level_up_game = Level_up_fake.game ~lists:f.lists f.looks in
   let call s = calls := s :: !calls in
   ( {
@@ -51,10 +54,11 @@ let fake_game_steps f calls : pocket Battle.game_steps * Level_up_fake.game =
       use_item =
         (fun item ->
           call (Printf.sprintf "item %d" item.row);
-          true);
+          f.item_ok);
       level_up = Level_up_fake.fake_game_steps level_up_game;
       answer_use_next =
         (fun yes -> call (if yes then "next yes" else "next no"));
+      active_hp_low = (fun () -> take hp_low ~default:false);
     },
     level_up_game )
 
@@ -305,6 +309,35 @@ let backup_cases =
        send-ins, 0 refused, 0 prompts, 2 switch refused)";
   ]
 
+let potion : pocket Battle.item = { pocket = Items; row = 0; on_slot = Some 0 }
+
+let heal_cases =
+  [
+    case "heal: heals when active HP is low and preserves opening"
+      (fake ~hp_low:[ true; false; false ] (menus 3 @ [ Battle_over ]))
+      (Battle_script.make
+         ~opening:[ move 1 Default ]
+         ~heal:{ item = potion; max_uses = 2 }
+         (Attack { slots = [ 0 ]; target = Default; backups = [] }))
+      "item 0; move 1 default; move 0 default => over (3 menus, 0 send-ins, 0 \
+       refused, 0 prompts, 1 heals)";
+    case "heal: respects max_uses cap"
+      (fake ~hp_low:[ true; true; true ] (menus 3 @ [ Battle_over ]))
+      (Battle_script.make
+         ~heal:{ item = potion; max_uses = 1 }
+         (Attack { slots = [ 0 ]; target = Default; backups = [] }))
+      "item 0; move 0 default; move 0 default => over (3 menus, 0 send-ins, 0 \
+       refused, 0 prompts, 1 heals)";
+    case "heal: falls through to attack when use_item returns false"
+      (fake ~hp_low:[ true; true ] ~item_ok:false (menus 2 @ [ Battle_over ]))
+      (Battle_script.make
+         ~heal:{ item = potion; max_uses = 2 }
+         (Attack { slots = [ 0 ]; target = Default; backups = [] }))
+      "item 0; move 0 default; move 0 default => over (2 menus, 0 send-ins, 0 \
+       refused, 0 prompts)";
+  ]
+
 let () =
   Table_test.run "scripted battle"
-    (double_battle_cases @ switch_grind_cases @ other_cases @ backup_cases)
+    (double_battle_cases @ switch_grind_cases @ other_cases @ backup_cases
+   @ heal_cases)

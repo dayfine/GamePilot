@@ -5,6 +5,7 @@ type summary = {
   switches_refused : int;
   prompts : int;
   learned : string list;
+  heals : int;
 }
 
 type outcome = Over of summary | Failed of { why : string; summary : summary }
@@ -22,6 +23,7 @@ type 'pocket progress = {
   send_ins : Battle_script.send_in list;
   switch_refused : Battle_script.fallback option;
   refused : int list;  (** move slots the game turned down *)
+  heal : 'pocket Battle_script.heal option;
   level_up : Level_up.session;
   summary : summary;
 }
@@ -115,11 +117,32 @@ let next_command ~log game_steps p =
       log (Printf.sprintf "menu %d: fallback" p.summary.menus);
       fallback game_steps p p.fallback
 
+let try_heal ~log (game_steps : 'pocket Battle.game_steps) p
+    (h : 'pocket Battle_script.heal) =
+  if p.summary.heals < h.max_uses && game_steps.active_hp_low () then (
+    log
+      (Printf.sprintf "menu %d: heal (%s)" p.summary.menus
+         (Battle_script.describe_command (Item h.item)));
+    if game_steps.use_item h.item then
+      let summary = { p.summary with heals = p.summary.heals + 1 } in
+      Continue { p with summary }
+    else (
+      log
+        (Printf.sprintf "menu %d: heal item unavailable; falling through"
+           p.summary.menus);
+      next_command ~log game_steps { p with heal = None }))
+  else next_command ~log game_steps p
+
+let maybe_heal ~log game_steps p =
+  match p.heal with
+  | None -> next_command ~log game_steps p
+  | Some h -> try_heal ~log game_steps p h
+
 let action_menu ~log game_steps (script : 'pocket Battle_script.t) p =
   let p = count_menu p in
   if p.summary.menus > script.max_menus then
     fail p "more than %d action menus" script.max_menus
-  else next_command ~log game_steps p
+  else maybe_heal ~log game_steps p
 
 (* The member sent in: the opening is over, the fallback may change. *)
 let sent_in p (s : Battle_script.send_in) rest =
@@ -174,6 +197,7 @@ let empty_summary =
     switches_refused = 0;
     prompts = 0;
     learned = [];
+    heals = 0;
   }
 
 let run_from ~log (game_steps : 'pocket Battle.game_steps)
@@ -191,6 +215,7 @@ let run_from ~log (game_steps : 'pocket Battle.game_steps)
       send_ins = script.send_ins;
       switch_refused = script.switch_refused;
       refused = [];
+      heal = script.heal;
       level_up;
       summary = empty_summary;
     }
@@ -204,13 +229,14 @@ let run ?(log = ignore) (game_steps : 'pocket Battle.game_steps)
   | Ok level_up -> run_from ~log game_steps script level_up
 
 let describe_summary s =
-  Printf.sprintf "%d menus, %d send-ins, %d refused, %d prompts%s%s" s.menus
+  Printf.sprintf "%d menus, %d send-ins, %d refused, %d prompts%s%s%s" s.menus
     s.send_ins s.refusals s.prompts
     (match s.learned with
     | [] -> ""
     | moves -> ", learned " ^ String.concat " " (List.rev moves))
     (if s.switches_refused = 0 then ""
      else Printf.sprintf ", %d switch refused" s.switches_refused)
+    (if s.heals = 0 then "" else Printf.sprintf ", %d heals" s.heals)
 
 let describe = function
   | Over s -> "over (" ^ describe_summary s ^ ")"

@@ -80,6 +80,7 @@ let fake_won_battle_game_steps calls :
     use_item = (fun _ -> true);
     level_up = Level_up_fake.fake_game_steps (Level_up_fake.game []);
     answer_use_next = (fun _ -> ());
+    active_hp_low = (fun () -> false);
   }
 
 let strategies = Result.get_ok (Grind_plan.load_strategies ())

@@ -89,6 +89,10 @@ type 'pocket game_steps = {
           {!Move_learn} and {!Evolution}. *)
   answer_use_next : bool -> unit;
       (** On {!Use_next}: YES or NO; on {!Switch_offer}, NO (B). *)
+  active_hp_low : unit -> bool;
+      (** True when the active battler's HP is low enough to heal before
+          attacking. Returns [false] where the game steps do not read battle HP.
+      *)
 }
 (** The verbs a battle is played with. *)
 
