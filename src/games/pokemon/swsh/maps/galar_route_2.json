@@ -1,0 +1,108 @@
+{
+  "format": "gamepilot-waypoint-map/1",
+  "game": "swsh",
+  "area": "galar_route_2",
+  "units_per_sec": 45.0,
+  "camera_yaw_deg": 0.0,
+  "reference_source": "Galar Route 2 official guidebook top-down map (1188x1468, north-up)",
+  "nodes": {
+    "wedgehurst_bridge": {
+      "pos": [255, 1435],
+      "kind": "door"
+    },
+    "leon_pokeballs": {
+      "pos": [355, 1418],
+      "kind": "cutscene"
+    },
+    "south_bend": {
+      "pos": [575, 1385],
+      "kind": "corner"
+    },
+    "youngster_jake": {
+      "pos": [560, 1255],
+      "kind": "trainer"
+    },
+    "pokeball_bend": {
+      "pos": [585, 1185],
+      "kind": "corner"
+    },
+    "lass_lauren_bend": {
+      "pos": [835, 1020],
+      "kind": "corner"
+    },
+    "magnolia_bridge_south": {
+      "pos": [965, 955],
+      "kind": "corner"
+    },
+    "magnolia_yard": {
+      "pos": [965, 865],
+      "kind": "landmark"
+    }
+  },
+  "edges": [
+    {
+      "from": "wedgehurst_bridge",
+      "to": "leon_pokeballs",
+      "stop": "dialog",
+      "reverse": {
+        "stop": "door"
+      }
+    },
+    {
+      "from": "leon_pokeballs",
+      "to": "south_bend",
+      "stop": "wall",
+      "wall_slide": "right",
+      "grass": true,
+      "reverse": {
+        "stop": "time"
+      }
+    },
+    {
+      "from": "south_bend",
+      "to": "youngster_jake",
+      "stop": "trainer_pan",
+      "wall_slide": "right",
+      "grass": true,
+      "reverse": {
+        "stop": "wall"
+      }
+    },
+    {
+      "from": "youngster_jake",
+      "to": "pokeball_bend",
+      "stop": "wall",
+      "wall_slide": "left",
+      "reverse": {
+        "stop": "time"
+      }
+    },
+    {
+      "from": "pokeball_bend",
+      "to": "lass_lauren_bend",
+      "stop": "wall",
+      "wall_slide": "left",
+      "grass": true,
+      "reverse": {
+        "stop": "wall"
+      }
+    },
+    {
+      "from": "lass_lauren_bend",
+      "to": "magnolia_bridge_south",
+      "stop": "wall",
+      "wall_slide": "right",
+      "reverse": {
+        "stop": "time"
+      }
+    },
+    {
+      "from": "magnolia_bridge_south",
+      "to": "magnolia_yard",
+      "stop": "dialog",
+      "reverse": {
+        "stop": "time"
+      }
+    }
+  ]
+}

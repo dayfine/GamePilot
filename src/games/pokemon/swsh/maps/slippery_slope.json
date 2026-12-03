@@ -1,0 +1,54 @@
+{
+  "format": "gamepilot-waypoint-map/1",
+  "game": "swsh",
+  "area": "slippery_slope",
+  "units_per_sec": 30.0,
+  "camera_yaw_deg": 0.0,
+  "reference_source": "Slippery Slope top-down schematic (440x440, north-up)",
+  "nodes": {
+    "crown_tundra_station": {
+      "pos": [205, 65],
+      "kind": "door"
+    },
+    "peony_spot": {
+      "pos": [230, 145],
+      "kind": "cutscene"
+    },
+    "east_wall_mid": {
+      "pos": [345, 240],
+      "kind": "corner"
+    },
+    "max_lair_entrance": {
+      "pos": [325, 405],
+      "kind": "door"
+    }
+  },
+  "edges": [
+    {
+      "from": "crown_tundra_station",
+      "to": "peony_spot",
+      "stop": "dialog",
+      "reverse": {
+        "stop": "door"
+      }
+    },
+    {
+      "from": "peony_spot",
+      "to": "east_wall_mid",
+      "stop": "wall",
+      "grass": true,
+      "reverse": {
+        "stop": "time"
+      }
+    },
+    {
+      "from": "east_wall_mid",
+      "to": "max_lair_entrance",
+      "stop": "door",
+      "wall_slide": "left",
+      "reverse": {
+        "stop": "time"
+      }
+    }
+  ]
+}

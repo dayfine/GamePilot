@@ -6,6 +6,8 @@
   gamepilot.engine_rules
   gamepilot.engine_run
   gamepilot.motion_flow
+  gamepilot.pokemon_waypoint
+  gamepilot.strings
   gamepilot.swsh_actions
   gamepilot.swsh_readers
   gamepilot.swsh_rules
