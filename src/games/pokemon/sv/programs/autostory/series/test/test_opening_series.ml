@@ -132,6 +132,12 @@ let cortondo_east_plan =
 let cortondo_gym_reception_plan =
   Filename.concat plan_dir "02.04-cortondo-gym-reception.plan.json"
 
+let olive_roll_trainer_1_plan =
+  Filename.concat plan_dir "02.05-olive-roll-trainer-1.plan.json"
+
+let olive_roll_trainer_2_plan =
+  Filename.concat plan_dir "02.06-olive-roll-trainer-2.plan.json"
+
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
 
@@ -253,6 +259,14 @@ let () =
             Pokécenter)"
            >:: replay ~save_end:true ~plan:cortondo_gym_reception_plan
                  "cortondo_gym_reception.wire.jsonl" 0;
+           "recorded Olive Roll Trainer 1 (ride up hill, Trainer 1, Auto Heal)"
+           >:: replay ~plan:olive_roll_trainer_1_plan ~options:[ "language=en" ]
+                 "olive_roll_trainer_1.wire.jsonl" 0;
+           "recorded Olive Roll Trainer 2 (Disable rotation, send-in, Auto \
+            Heal)"
+           >:: replay ~plan:olive_roll_trainer_2_plan
+                 ~options:[ "language=zh-Hant" ]
+                 "olive_roll_trainer_2.wire.jsonl" 0;
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;

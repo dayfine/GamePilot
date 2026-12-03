@@ -1,0 +1,99 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "verified",
+    "retries": 2,
+    "source": "PA 025 (second half), PokemonSV_AutoStory_Segment_11.cpp (checkpoint_25)",
+    "notes": "Starts on foot directly in front of the Olive Roll NPC where 02.05-olive-roll-trainer-1 ends (Trainer 1 already defeated). Talks to the Olive Roll NPC to re-enter the arena, walks past the olive up the east lane and across the ramp to the second optional trainer (NPC 2), defeats NPC 2, backs out of the Olive Roll challenge (Y) so the player stands back in front of the Olive Roll NPC, opens the main menu, Auto Heals the lead Pokemon, and ends with the main menu open."
+  },
+  "checkpoint": {
+    "id": "02.06-olive-roll-trainer-2",
+    "title": "Re-enter Olive Roll arena and defeat Trainer 2",
+    "events": [
+      {
+        "id": "talk_olive_roll_npc",
+        "kind": "walk",
+        "why": "step forward spamming A to talk to the Olive Roll NPC",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "enter_olive_roll",
+        "kind": "mash_until_overworld",
+        "why": "A mashed through the Olive Roll NPC dialog to start the challenge inside the arena",
+        "args": {}
+      },
+      {
+        "id": "arena_entry",
+        "kind": "walk",
+        "why": "walk forward into the Olive Roll arena (PA section 2)",
+        "args": {
+          "sticks": [
+            [0, 1, 10400]
+          ]
+        }
+      },
+      {
+        "id": "to_npc_2",
+        "kind": "walk",
+        "why": "navigate past the olive, up the east lane, and across the green ramp to the second Olive Roll trainer",
+        "args": {
+          "legs": [
+            [16.2, 5600],
+            [91.3, 1200],
+            [19.1, 7000],
+            [284.0, 7500],
+            [60.0, 0]
+          ],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "battle_npc_2",
+        "kind": "trainer_battle",
+        "why": "battle Olive Roll trainer 2 through Scripted_battle (rotates moves if Venonat uses Disable)",
+        "args": {}
+      },
+      {
+        "id": "quit_olive_roll_prompt",
+        "kind": "mash_button",
+        "why": "press Y to open the leave Olive Roll confirmation prompt (PA section 10)",
+        "args": {
+          "button": "Y",
+          "duration_ms": 800,
+          "wait_ms": 1500
+        }
+      },
+      {
+        "id": "leave_olive_roll",
+        "kind": "mash_until_overworld",
+        "why": "A mashed to confirm leaving Olive Roll until standing back in front of the Olive Roll NPC",
+        "args": {}
+      },
+      {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "X until the main menu, where the fork ends each checkpoint",
+        "args": {}
+      },
+      {
+        "id": "auto_heal_lead_2",
+        "kind": "press_button",
+        "why": "press Minus to Auto Heal the lead Pokemon (HP and Poison) from the main menu before saving",
+        "args": {
+          "button": "Minus",
+          "count": 1,
+          "wait_ms": 2000
+        }
+      }
+    ]
+  }
+}
