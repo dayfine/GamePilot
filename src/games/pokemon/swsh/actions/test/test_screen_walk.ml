@@ -1,0 +1,299 @@
+open OUnit2
+open Matchers
+module Walk = Swsh_actions.Screen_walk
+module Rules = Swsh_rules
+module Leg = Engine_rules.Stick_leg
+module Failure = Engine_run.Failure
+module MF = Motion_flow
+
+let make_flow ?(dx = 0.0) ?(dy = 0.0) ?speed ?(div = 0.0) ?(response = 0.85)
+    ?(coherence = 0.95) ?(dt_ms = 60.0) () : Wire.Motion_flow.t =
+  let speed = match speed with Some s -> s | None -> Float.hypot dx dy in
+  { dx; dy; speed; div; response; coherence; dt_ms; cells = None }
+
+let frame ~t_ms flow : Walk.motion_frame = { at_ms = t_ms; flow = Some flow }
+
+(* Image flow for walking along [heading_deg] (0 = north/up -> dy > 0,
+   90 = east/right -> dx < 0) at [speed_per_s] picture units/sec. *)
+let moving_flow ~heading_deg ~speed_per_s ?(dt_ms = 60.0) ?(response = 0.85) ()
+    =
+  let rad = heading_deg *. Float.pi /. 180.0 in
+  let step = speed_per_s *. dt_ms /. 1000.0 in
+  let dx = -.step *. Float.sin rad in
+  let dy = step *. Float.cos rad in
+  make_flow ~dx ~dy ~speed:step ~response ~dt_ms ()
+
+let stalled_flow ?(dt_ms = 60.0) ?(response = 0.92) () =
+  make_flow ~dx:0.0 ~dy:0.0 ~speed:0.0 ~response ~dt_ms ()
+
+let fade_flow ?(dt_ms = 60.0) () =
+  make_flow ~dx:0.0 ~dy:0.0 ~speed:0.0 ~response:0.05 ~coherence:0.0 ~dt_ms ()
+
+let warmup_flow () =
+  make_flow ~dx:0.0 ~dy:0.0 ~speed:0.0 ~response:0.0 ~coherence:0.0 ~dt_ms:0.0
+    ()
+
+let make_frames ~start_ms ~step_ms count make_mf =
+  List.init count (fun i ->
+      let t_ms = start_ms +. (Float.of_int i *. step_ms) in
+      frame ~t_ms (make_mf i))
+
+let is_ok =
+  matching ~msg:"Ok ()"
+    (function Ok () -> Some () | Error _ -> None)
+    (equal_to ())
+
+let is_error_code expected_code =
+  matching ~msg:("Error " ^ expected_code)
+    (function Error (c : Failure.cause) -> Some c.code | Ok () -> None)
+    (equal_to expected_code)
+
+let has_substring sub =
+  matching ~msg:("contains " ^ sub)
+    (fun s ->
+      let sub_len = String.length sub in
+      let len = String.length s in
+      let rec loop i =
+        if i + sub_len > len then None
+        else if String.sub s i sub_len = sub then Some true
+        else loop (i + 1)
+      in
+      loop 0)
+    (equal_to true)
+
+let fake_steps ~race_batches ?(screens = [ Walk.Overworld ]) () =
+  let batches = ref race_batches in
+  let screen_q = ref screens in
+  let race_calls = ref 0 in
+  let frames_seen = ref 0 in
+  let logs = ref [] in
+  let screen_t = ref 0.0 in
+  let rec feed stop = function
+    | [] -> Walk.Finished
+    | f :: rest ->
+        incr frames_seen;
+        if stop f then Walk.Stopped f else feed stop rest
+  in
+  let race _cmd ~stop =
+    incr race_calls;
+    match !batches with
+    | [] -> Walk.Finished
+    | frames :: rest ->
+        batches := rest;
+        feed stop frames
+  in
+  let read_screen () =
+    screen_t := !screen_t +. 50.0;
+    match !screen_q with
+    | [] -> Walk.{ at_ms = !screen_t; observation = Overworld }
+    | [ last ] -> Walk.{ at_ms = !screen_t; observation = last }
+    | obs :: rest ->
+        screen_q := rest;
+        Walk.{ at_ms = !screen_t; observation = obs }
+  in
+  let steps : Walk.game_steps =
+    {
+      submit = ignore;
+      race;
+      confirm_control = (fun () -> Ok ());
+      read_screen;
+      log = (fun line -> logs := line :: !logs);
+    }
+  in
+  (steps, race_calls, frames_seen, logs)
+
+let test_stall_stops_early _ =
+  (* 20 frames at 50 ms step = 950 ms available, all stalled.
+     Grace = 150 ms (frames at 0, 50, 100, 150), stall_window = 300 ms
+     (stalls at t = 450 ms, frame index 9 -> 10 frames seen out of 20). *)
+  let leg0_frames =
+    make_frames ~start_ms:0.0 ~step_ms:50.0 20 (fun _ -> stalled_flow ())
+  in
+  let steps, race_calls, frames_seen, logs =
+    fake_steps ~race_batches:[ leg0_frames; [] ] ()
+  in
+  let walk : Rules.walk =
+    {
+      legs =
+        [
+          { Leg.angle_deg = 90.0; walk_ms = 2000 };
+          { Leg.angle_deg = 0.0; walk_ms = 1000 };
+        ];
+      style = Steer;
+      endpoint = None;
+      wait_before_ms = 0;
+      earliest_end_ms = 0;
+    }
+  in
+  let result = Walk.run steps walk in
+  assert_that result (is_error_code "walk_stalled");
+  (* Cancelled leg 0 early and never started leg 1. *)
+  assert_that !race_calls (equal_to ~printer:string_of_int 1);
+  assert_that !frames_seen (equal_to ~printer:string_of_int 10);
+  assert_that (List.length !logs) (equal_to ~printer:string_of_int 1);
+  let log_line = List.hd !logs in
+  assert_that log_line (has_substring "leg 0");
+  assert_that log_line (has_substring "heading 90.0 deg");
+  assert_that log_line (has_substring "elapsed 450 ms")
+
+let test_stall_persists_across_last_leg_slices _ =
+  (* Last leg of 1000 ms sliced into 250 ms chunks: stalled frames span
+     slice 1 (0..200 ms) and slice 2 (250..500 ms), tripping at 450 ms
+     without ever starting slice 3 or 4. *)
+  let slice1 =
+    make_frames ~start_ms:0.0 ~step_ms:50.0 5 (fun _ -> stalled_flow ())
+  in
+  let slice2 =
+    make_frames ~start_ms:250.0 ~step_ms:50.0 6 (fun _ -> stalled_flow ())
+  in
+  let steps, race_calls, frames_seen, _logs =
+    fake_steps ~race_batches:[ slice1; slice2; []; [] ]
+      ~screens:[ Overworld; Overworld; Overworld ]
+      ()
+  in
+  let walk : Rules.walk =
+    {
+      legs = [ { Leg.angle_deg = 0.0; walk_ms = 1000 } ];
+      style = Steer;
+      endpoint = Some Fade_black;
+      wait_before_ms = 0;
+      earliest_end_ms = 0;
+    }
+  in
+  let result = Walk.run steps walk in
+  assert_that result (is_error_code "walk_stalled");
+  assert_that !race_calls (equal_to ~printer:string_of_int 2);
+  assert_that !frames_seen (equal_to ~printer:string_of_int 10)
+
+let test_fade_does_not_trigger_false_stall _ =
+  (* Warm-up frame, then moving, then 12 consecutive black-fade frames
+     (600 ms > stall_window_ms) with low response: must NOT trip stall. *)
+  let frames =
+    frame ~t_ms:0.0 (warmup_flow ())
+    :: make_frames ~start_ms:50.0 ~step_ms:50.0 4 (fun _ ->
+           moving_flow ~heading_deg:0.0 ~speed_per_s:0.25 ())
+    @ make_frames ~start_ms:250.0 ~step_ms:50.0 12 (fun _ -> fade_flow ())
+  in
+  let steps, race_calls, _frames_seen, logs =
+    fake_steps ~race_batches:[ frames ] ~screens:[ Endpoint Fade_black ] ()
+  in
+  let walk : Rules.walk =
+    {
+      legs = [ { Leg.angle_deg = 0.0; walk_ms = 250 } ];
+      style = Steer;
+      endpoint = Some Fade_black;
+      wait_before_ms = 0;
+      earliest_end_ms = 0;
+    }
+  in
+  let result = Walk.run steps walk in
+  assert_that result is_ok;
+  assert_that !race_calls (equal_to ~printer:string_of_int 1);
+  assert_that !logs (equal_to [])
+
+let test_free_walking_completes_normally _ =
+  let frames =
+    make_frames ~start_ms:0.0 ~step_ms:50.0 15 (fun _ ->
+        moving_flow ~heading_deg:90.0 ~speed_per_s:0.20 ())
+  in
+  let steps, race_calls, frames_seen, logs =
+    fake_steps ~race_batches:[ frames ] ~screens:[ Overworld ] ()
+  in
+  let walk : Rules.walk =
+    {
+      legs = [ { Leg.angle_deg = 90.0; walk_ms = 750 } ];
+      style = Steer;
+      endpoint = None;
+      wait_before_ms = 0;
+      earliest_end_ms = 0;
+    }
+  in
+  let result = Walk.run steps walk in
+  assert_that result is_ok;
+  assert_that !race_calls (equal_to ~printer:string_of_int 1);
+  assert_that !frames_seen (equal_to ~printer:string_of_int 15);
+  assert_that !logs (equal_to [])
+
+let test_wall_slide_logs_on_steer_not_free_camera _ =
+  (* Command heading 0 deg (north), but actual flow moves at 70 deg
+     (70 deg error > 45 deg threshold) for > 400 ms after 150 ms grace. *)
+  let slide_frames =
+    make_frames ~start_ms:0.0 ~step_ms:50.0 16 (fun _ ->
+        moving_flow ~heading_deg:70.0 ~speed_per_s:0.20 ())
+  in
+  let steps_steer, _, _, logs_steer =
+    fake_steps ~race_batches:[ slide_frames ] ~screens:[ Overworld ] ()
+  in
+  let steer_walk : Rules.walk =
+    {
+      legs = [ { Leg.angle_deg = 0.0; walk_ms = 800 } ];
+      style = Steer;
+      endpoint = None;
+      wait_before_ms = 0;
+      earliest_end_ms = 0;
+    }
+  in
+  assert_that (Walk.run steps_steer steer_walk) is_ok;
+  assert_that (List.length !logs_steer) (equal_to ~printer:string_of_int 1);
+  let line = List.hd !logs_steer in
+  assert_that line (has_substring "wall-slide");
+  assert_that line (has_substring "cmd 0.0 deg");
+  assert_that line (has_substring "observed 70.0 deg");
+  assert_that line (has_substring "err 70.0 deg");
+  (* Same frames on a Free_camera walk must not log wall-slide. *)
+  let steps_free, _, _, logs_free =
+    fake_steps ~race_batches:[ slide_frames ] ~screens:[ Overworld ] ()
+  in
+  let free_walk = { steer_walk with style = Free_camera } in
+  assert_that (Walk.run steps_free free_walk) is_ok;
+  assert_that !logs_free (equal_to [])
+
+let test_default_config_and_probe_valid _ =
+  let s = Walk.default_motion.stall in
+  assert_that
+    (MF.Stall_detector.config ~r_min:s.r_min ~v_min:s.v_min
+       ~startup_grace_ms:s.startup_grace_ms ~stall_window_ms:s.stall_window_ms)
+    (matching ~msg:"valid stall config"
+       (function Ok _ -> Some true | Error _ -> None)
+       (equal_to true));
+  (match Walk.default_motion.wall_slide with
+  | None -> assert_failure "expected default wall_slide config"
+  | Some w ->
+      assert_that
+        (MF.Wall_slide_detector.config ~r_min:w.r_min ~v_min:w.v_min
+           ~max_angle_error_deg:w.max_angle_error_deg
+           ~startup_grace_ms:w.startup_grace_ms
+           ~slide_window_ms:w.slide_window_ms)
+        (matching ~msg:"valid wall_slide config"
+           (function Ok _ -> Some true | Error _ -> None)
+           (equal_to true)));
+  let picture : Wire.box = { x = 0.0; y = 0.0; w = 1.0; h = 1.0 } in
+  let specs = Swsh_readers.Overworld_flow.probes ~picture in
+  assert_that (List.length specs) (equal_to ~printer:string_of_int 1);
+  let spec = List.hd specs in
+  assert_that spec.id (equal_to Swsh_readers.Overworld_flow.probe_id);
+  assert_that spec.kind (equal_to "core.motion_flow@1");
+  match spec.motion_flow with
+  | None -> assert_failure "expected motion_flow params on probe spec"
+  | Some params ->
+      assert_that params.min_dt_ms (float_equal ~epsilon:1e-6 60.0);
+      assert_that params.scale (float_equal ~epsilon:1e-6 0.25);
+      assert_that params.grid.cols (equal_to ~printer:string_of_int 3);
+      assert_that params.grid.rows (equal_to ~printer:string_of_int 2)
+
+let suite =
+  "Swsh_actions.Screen_walk"
+  >::: [
+         "stall stops early" >:: test_stall_stops_early;
+         "stall persists across last-leg slices"
+         >:: test_stall_persists_across_last_leg_slices;
+         "fade pauses stall detector" >:: test_fade_does_not_trigger_false_stall;
+         "free walking completes normally"
+         >:: test_free_walking_completes_normally;
+         "wall-slide logs on steer only"
+         >:: test_wall_slide_logs_on_steer_not_free_camera;
+         "default config and overworld_flow probe valid"
+         >:: test_default_config_and_probe_valid;
+       ]
+
+let () = run_test_tt_main suite

@@ -1,4 +1,5 @@
-(** Screen-relative timed movement for Sword and Shield. *)
+(** Screen-relative timed movement for Sword and Shield, guarded by
+    [core.motion_flow@1] stall and wall-slide detection. *)
 
 (** The facts the walk uses to stop or continue. *)
 type observation =
@@ -13,16 +14,50 @@ type screen = {
 }
 (** One read during a walk. *)
 
+type motion_frame = {
+  at_ms : float;  (** Daemon timestamp of the frame, in milliseconds. *)
+  flow : Wire.Motion_flow.t option;
+      (** Raw [core.motion_flow@1] reading on this frame, if present. *)
+}
+(** One frame observed while holding a stick direction. *)
+
+(** How a monitored stick hold ended. *)
+type race_outcome =
+  | Finished  (** The hold ran to its full duration. *)
+  | Stopped of motion_frame
+      (** The stop predicate returned [true] on this frame and cancelled the
+          hold early. *)
+
+type motion_config = {
+  stall : Motion_flow.Stall_detector.config;
+      (** Thresholds and debounce windows for stall detection. *)
+  wall_slide : Motion_flow.Wall_slide_detector.config option;
+      (** Optional wall-slide detector settings, active on [Steer]
+          (fixed-camera) legs. *)
+}
+(** Motion-flow stall and wall-slide settings for a walk. *)
+
+val default_motion : motion_config
+(** Default SwSh motion-flow thresholds for timed overworld walks. *)
+
 type game_steps = {
-  submit : Wire.command -> unit;  (** Complete one wire command. *)
+  submit : Wire.command -> unit;  (** Complete one non-monitored command. *)
+  race : Wire.command -> stop:(motion_frame -> bool) -> race_outcome;
+      (** Run one stick-hold command while checking each incoming frame; cancel
+          early when [stop] returns [true]. *)
   confirm_control : unit -> (unit, Engine_run.Failure.cause) result;
       (** Verify free control with the game's own cue before moving. *)
   read_screen : unit -> screen;  (** Classify the screen after a hold. *)
+  log : string -> unit;  (** Record stall and wall-slide diagnostics. *)
 }
 (** What the walk reads and does in the game. *)
 
 val run :
-  game_steps -> Swsh_rules.walk -> (unit, Engine_run.Failure.cause) result
-(** Hold earlier legs as timed. Slice the last leg until the specified endpoint
-    or a failure. Battle, unknown screens and unexpected endpoints stop the
-    walk. *)
+  ?motion:motion_config ->
+  game_steps ->
+  Swsh_rules.walk ->
+  (unit, Engine_run.Failure.cause) result
+(** Hold earlier legs as timed while monitoring motion flow for stalls (and
+    wall-slides on [Steer] legs). Slice the last leg until the specified
+    endpoint or a failure. Battle, unknown screens, unexpected endpoints and
+    stalls stop the walk. *)

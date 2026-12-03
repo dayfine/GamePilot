@@ -1,0 +1,14 @@
+(tests
+ (names test_screen_walk)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.engine_rules
+  gamepilot.engine_run
+  gamepilot.motion_flow
+  gamepilot.swsh_actions
+  gamepilot.swsh_readers
+  gamepilot.swsh_rules
+  gamepilot.wire)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))

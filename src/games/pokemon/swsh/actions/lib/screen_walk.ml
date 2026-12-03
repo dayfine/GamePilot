@@ -1,6 +1,9 @@
 module Leg = Stick_walk.Timed_legs
 module Last_leg = Stick_walk.Last_leg
 module Failure = Engine_run.Failure
+module MF_reader = Motion_flow.Reader
+module Stall = Motion_flow.Stall_detector
+module Wall_slide = Motion_flow.Wall_slide_detector
 
 type observation =
   | Overworld
@@ -9,11 +12,47 @@ type observation =
   | Unknown
 
 type screen = { at_ms : float; observation : observation }
+type motion_frame = { at_ms : float; flow : Wire.Motion_flow.t option }
+type race_outcome = Finished | Stopped of motion_frame
+
+type motion_config = {
+  stall : Stall.config;
+  wall_slide : Wall_slide.config option;
+}
+
+let default_r_min = 0.25
+let default_v_min = 0.02
+let default_startup_grace_ms = 150.0
+let default_stall_window_ms = 300.0
+let default_max_angle_error_deg = 45.0
+let default_slide_window_ms = 400.0
+
+let default_motion : motion_config =
+  {
+    stall =
+      {
+        r_min = default_r_min;
+        v_min = default_v_min;
+        startup_grace_ms = default_startup_grace_ms;
+        stall_window_ms = default_stall_window_ms;
+      };
+    wall_slide =
+      Some
+        {
+          r_min = default_r_min;
+          v_min = default_v_min;
+          max_angle_error_deg = default_max_angle_error_deg;
+          startup_grace_ms = default_startup_grace_ms;
+          slide_window_ms = default_slide_window_ms;
+        };
+  }
 
 type game_steps = {
   submit : Wire.command -> unit;
+  race : Wire.command -> stop:(motion_frame -> bool) -> race_outcome;
   confirm_control : unit -> (unit, Failure.cause) result;
   read_screen : unit -> screen;
+  log : string -> unit;
 }
 
 let ( let* ) = Result.bind
@@ -25,8 +64,131 @@ let unknown =
 let early_end =
   Failure.cause "walk_early_end" "screen event before the last leg"
 
-let hold_before_last steps ~degrees duration_ms =
-  let* () = Leg.hold steps.submit ~degrees duration_ms in
+type stall_info = {
+  sample : MF_reader.sample;
+  stalled_ms : float;
+  elapsed_ms : float;
+}
+
+type leg_monitor = {
+  leg_index : int;
+  heading_deg : float;
+  r_min : float;
+  mutable first_t_ms : float option;
+  mutable stall : Stall.t;
+  mutable wall_slide : (float * Wall_slide.t) option;
+  mutable slide_logged : bool;
+  mutable stalled : stall_info option;
+}
+
+let make_monitor ~(motion : motion_config) ~style ~leg_index ~heading_deg =
+  let wall_slide =
+    match (style, motion.wall_slide) with
+    | Swsh_rules.Steer, Some (cfg : Wall_slide.config) ->
+        Some (cfg.r_min, Wall_slide.create cfg ~expected_heading_deg:heading_deg)
+    | Swsh_rules.Free_camera, _ | Swsh_rules.Steer, None -> None
+  in
+  {
+    leg_index;
+    heading_deg;
+    r_min = motion.stall.r_min;
+    first_t_ms = None;
+    stall = Stall.create motion.stall;
+    wall_slide;
+    slide_logged = false;
+    stalled = None;
+  }
+
+let reading_of_frame ~r_min frame =
+  match frame.flow with
+  | None -> MF_reader.Invalid Missing_probe
+  | Some mf -> MF_reader.of_flow ~r_min mf
+
+let format_heading = function
+  | Some deg -> Printf.sprintf "%.1f deg" deg
+  | None -> "none"
+
+let format_wall_slide ~leg_index ~heading_deg ~(sample : MF_reader.sample)
+    ~angle_error_deg ~sliding_ms =
+  Printf.sprintf
+    "SwSh walk wall-slide: leg %d (cmd %.1f deg, observed %s, err %.1f deg, \
+     sliding %.0f ms, speed %.3f/s, resp %.2f)"
+    leg_index heading_deg
+    (format_heading sample.heading_deg)
+    angle_error_deg sliding_ms sample.speed_per_s sample.response
+
+let format_stall ~leg_index ~heading_deg info =
+  let s = info.sample in
+  Printf.sprintf
+    "SwSh walk stalled: leg %d (heading %.1f deg, elapsed %.0f ms, stalled \
+     %.0f ms, speed %.3f/s, resp %.2f, coh %.2f, dt %.1f ms)"
+    leg_index heading_deg info.elapsed_ms info.stalled_ms s.speed_per_s
+    s.response s.coherence s.dt_ms
+
+let handle_slide_status steps monitor = function
+  | Wall_slide.Sliding { sample; angle_error_deg; sliding_ms }
+    when not monitor.slide_logged ->
+      monitor.slide_logged <- true;
+      steps.log
+        (format_wall_slide ~leg_index:monitor.leg_index
+           ~heading_deg:monitor.heading_deg ~sample ~angle_error_deg ~sliding_ms)
+  | Wall_slide.Aligned _ -> monitor.slide_logged <- false
+  | Wall_slide.Grace | Wall_slide.Drifting _ | Wall_slide.Paused _
+  | Wall_slide.Sliding _ ->
+      ()
+
+let step_wall_slide steps monitor frame =
+  match monitor.wall_slide with
+  | None -> ()
+  | Some (ws_r_min, ws) ->
+      let reading = reading_of_frame ~r_min:ws_r_min frame in
+      let ws', status = Wall_slide.step ws ~t_ms:frame.at_ms reading in
+      monitor.wall_slide <- Some (ws_r_min, ws');
+      handle_slide_status steps monitor status
+
+let step_frame steps monitor frame =
+  let first =
+    match monitor.first_t_ms with
+    | Some t -> t
+    | None ->
+        monitor.first_t_ms <- Some frame.at_ms;
+        frame.at_ms
+  in
+  let elapsed_ms = Float.max 0.0 (frame.at_ms -. first) in
+  step_wall_slide steps monitor frame;
+  let reading = reading_of_frame ~r_min:monitor.r_min frame in
+  let stall', status = Stall.step monitor.stall ~t_ms:frame.at_ms reading in
+  monitor.stall <- stall';
+  match status with
+  | Stall.Stalled { sample; stalled_ms } ->
+      monitor.stalled <- Some { sample; stalled_ms; elapsed_ms };
+      true
+  | Stall.Grace | Stall.Moving _ | Stall.Slow _ | Stall.Paused _ -> false
+
+let stall_error steps monitor frame =
+  let detail =
+    match monitor.stalled with
+    | Some info ->
+        format_stall ~leg_index:monitor.leg_index
+          ~heading_deg:monitor.heading_deg info
+    | None ->
+        Printf.sprintf "SwSh walk stalled: leg %d (heading %.1f deg) at %.0f ms"
+          monitor.leg_index monitor.heading_deg frame.at_ms
+  in
+  steps.log detail;
+  Error (Failure.cause "walk_stalled" detail)
+
+let race_hold steps monitor ~degrees duration_ms =
+  match Switch.Stick_tilt.tilt ~degrees ~duration_ms ~release_ms:0 () with
+  | Error reason -> Error (Failure.cause ~repeats:true "walk_stick" reason)
+  | Ok cmd -> (
+      match steps.race cmd ~stop:(step_frame steps monitor) with
+      | Finished -> Ok ()
+      | Stopped frame -> stall_error steps monitor frame)
+
+let hold_before_last steps ~motion ~style leg_index ~degrees duration_ms =
+  let monitor = make_monitor ~motion ~style ~leg_index ~heading_deg:degrees in
+  let* () = race_hold steps monitor ~degrees duration_ms in
   match (steps.read_screen ()).observation with
   | Battle -> Error battle
   | Unknown -> Error unknown
@@ -52,11 +214,15 @@ let timed_out endpoint duration_ms =
        (Engine_rules.Stick_endpoint.name endpoint)
        duration_ms)
 
-let run_last steps endpoint earliest_end_ms (leg : Engine_rules.Stick_leg.t) =
+let run_last steps ~motion ~style ~leg_index endpoint earliest_end_ms
+    (leg : Engine_rules.Stick_leg.t) =
+  let monitor =
+    make_monitor ~motion ~style ~leg_index ~heading_deg:leg.angle_deg
+  in
   let game_steps =
     Last_leg.
       {
-        hold_direction = Leg.hold steps.submit ~degrees:leg.angle_deg;
+        hold_direction = race_hold steps monitor ~degrees:leg.angle_deg;
         read_screen = steps.read_screen;
         read_at_ms = (fun screen -> screen.at_ms);
       }
@@ -69,21 +235,26 @@ let run_last steps endpoint earliest_end_ms (leg : Engine_rules.Stick_leg.t) =
   | Ok (Ended outcome) -> outcome
   | Ok (Spent _) -> Error (timed_out endpoint leg.walk_ms)
 
-let walk_legs steps (walk : Swsh_rules.walk) last preceding =
+let preceding_steps steps ~motion ~style current_leg =
+  let before_leg index _ = current_leg := index in
+  let hold_direction ~degrees duration_ms =
+    hold_before_last steps ~motion ~style !current_leg ~degrees duration_ms
+  in
+  Leg.{ before_leg; hold_direction }
+
+let walk_legs steps ~motion (walk : Swsh_rules.walk) last preceding =
   if walk.wait_before_ms > 0 then
     steps.submit (Wire.Wait { wait_ms = walk.wait_before_ms });
   let* () = steps.confirm_control () in
-  let game_steps =
-    Leg.
-      { before_leg = (fun _ _ -> ()); hold_direction = hold_before_last steps }
-  in
+  let game_steps = preceding_steps steps ~motion ~style:walk.style (ref 0) in
   match walk.endpoint with
   | None -> Leg.play game_steps walk.legs
   | Some endpoint ->
       let* () = Leg.play game_steps (List.rev preceding) in
-      run_last steps endpoint walk.earliest_end_ms last
+      run_last steps ~motion ~style:walk.style
+        ~leg_index:(List.length preceding) endpoint walk.earliest_end_ms last
 
-let run steps (walk : Swsh_rules.walk) =
+let run ?(motion = default_motion) steps (walk : Swsh_rules.walk) =
   match List.rev walk.legs with
   | [] -> Error (Failure.cause ~repeats:true "walk_no_legs" "walk needs a leg")
-  | last :: preceding -> walk_legs steps walk last preceding
+  | last :: preceding -> walk_legs steps ~motion walk last preceding
