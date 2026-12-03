@@ -32,8 +32,3 @@ val save_game : game_steps -> (unit, Engine_run.Failure.cause) result
 val enter_save : game_steps -> (unit, Engine_run.Failure.cause) result
 (** Waits for the title screen after game launch, pulses A to load the in-game
     save, and confirms overworld control by opening and closing the X menu. *)
-
-val use_potion : game_steps -> (unit, Engine_run.Failure.cause) result
-(** Opens the X menu, navigates to the Bag's first Medicine item (Potion),
-    applies it to the lead Pokémon, resets the X menu cursor, and returns to the
-    overworld. *)
