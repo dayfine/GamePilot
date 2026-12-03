@@ -82,85 +82,21 @@ let talk_started steps =
   let s = steps.read_screen () in
   s.dialog <> No_dialog || not s.overworld
 
-let play_leg steps ~name ({ angle_deg; walk_ms } : Walk.leg) =
-  let* () = Camera_turn.face (turn_steps steps ~name) ~heading_deg:angle_deg in
-  if walk_ms > 0 then
-    Input.stick_with steps.submit (0., 1.) ~hold_ms:walk_ms
-      ~release_ms:walk_release_ms;
-  Ok ()
-
-(* The first leg always plays; each later one only while the talk has not
-   started. *)
-let play_legs steps ~name legs =
-  let rec later = function
-    | [] -> Ok ()
-    | _ :: _ when talk_started steps ->
-        log steps ~name "reached the talk; the legs left are skipped.";
-        Ok ()
-    | leg :: rest ->
-        let* () = play_leg steps ~name leg in
-        later rest
-  in
-  match legs with
-  | [] -> Ok ()
-  | leg :: rest ->
-      let* () = play_leg steps ~name leg in
-      later rest
-
-let run_slot = 3
-let walk_battle_detect_ms = 12_000
-let ride_battle_detect_ms = 20_000
-let flee_limit_ms = 30_000
-let flee_step_wait_ms = 400
-
-let step_toward_run steps slot =
-  if slot = run_slot then Input.press steps.submit Wire.A
-  else if slot = 0 then Input.press steps.submit Wire.Up
-  else Input.press steps.submit Wire.Down
-
-let flee_step steps s =
-  match steps.read_battle_slot () with
-  | Some slot -> step_toward_run steps slot
-  | None ->
-      if s.dialog <> No_dialog then Input.press steps.submit Wire.A
-      else Input.wait steps.submit flee_step_wait_ms
-
-let rec flee_until_overworld steps ~name ~deadline =
-  let s = steps.read_screen () in
-  if s.overworld then (
-    log steps ~name "fled wild battle; back in the overworld.";
-    Ok Map_walk.Fled)
-  else if steps.now () >= deadline then
-    Error
-      (failed ~name "flee_failed"
-         "could not flee wild battle back to the overworld within 30 s.")
-  else (
-    flee_step steps s;
-    flee_until_overworld steps ~name ~deadline)
-
-let rec resolve_non_overworld steps ~name ~expect_talk ~deadline =
-  let s = steps.read_screen () in
-  if s.overworld then Ok Map_walk.Continue
-  else if expect_talk && s.dialog <> No_dialog then Ok Map_walk.Talk_started
-  else if Option.is_some (steps.read_battle_slot ()) then (
-    log steps ~name "wild battle interrupted the walk; fleeing.";
-    let deadline = steps.now () +. float_of_int flee_limit_ms in
-    flee_until_overworld steps ~name ~deadline)
-  else if steps.now () >= deadline && expect_talk then Ok Map_walk.Talk_started
-  else if steps.now () >= deadline then
-    Error (failed ~name "flee_failed" "no battle menu after ride interrupt.")
-  else (
-    Input.wait steps.submit flee_step_wait_ms;
-    resolve_non_overworld steps ~name ~expect_talk ~deadline)
+let flee_steps steps ~name : Wild_flee.game_steps =
+  {
+    read_screen =
+      (fun () ->
+        let s = steps.read_screen () in
+        { dialog = s.dialog <> No_dialog; overworld = s.overworld });
+    read_battle_slot = steps.read_battle_slot;
+    submit = steps.submit;
+    now = steps.now;
+    failed = failed ~name;
+    log = log steps ~name;
+  }
 
 let check_interrupt steps ~name ~ride ~expect_talk () =
-  let s = steps.read_screen () in
-  if expect_talk && s.dialog <> No_dialog then Ok Map_walk.Talk_started
-  else if s.overworld then Ok Map_walk.Continue
-  else
-    let ms = if ride then ride_battle_detect_ms else walk_battle_detect_ms in
-    resolve_non_overworld steps ~name ~expect_talk
-      ~deadline:(steps.now () +. float_of_int ms)
+  Wild_flee.check_interrupt (flee_steps steps ~name) ~ride ~expect_talk ()
 
 let walk_forward steps ~hold_ms =
   if hold_ms > 0 then
@@ -199,25 +135,68 @@ let play_stick steps ({ x; y; hold_ms } : Walk.stick_move) =
   if hold_ms > 0 then
     Input.stick_with steps.submit (x, y) ~hold_ms ~release_ms:indoor_release_ms
 
-let play_sticks steps ~name moves =
-  let rec later = function
-    | [] -> Ok ()
-    | _ :: _ when (steps.read_screen ()).dialog <> No_dialog ->
-        log steps ~name "reached the talk; the sticks left are skipped.";
-        Ok ()
-    | m :: rest ->
-        play_stick steps m;
-        later rest
-  in
-  match moves with
+let rec play_rest ~stop ~on_stop step = function
   | [] -> Ok ()
-  | m :: rest ->
+  | _ :: _ when stop () ->
+      on_stop ();
+      Ok ()
+  | x :: xs ->
+      let* () = step x in
+      play_rest ~stop ~on_stop step xs
+
+let play_sequence ~stop ~on_stop step = function
+  | [] -> Ok ()
+  | first :: rest ->
+      let* () = step first in
+      play_rest ~stop ~on_stop step rest
+
+let play_sticks steps ~name moves =
+  play_sequence
+    ~stop:(fun () -> (steps.read_screen ()).dialog <> No_dialog)
+    ~on_stop:(fun () ->
+      log steps ~name "reached the talk; the sticks left are skipped.")
+    (fun m ->
       play_stick steps m;
-      later rest
+      Ok ())
+    moves
 
 let is_ride : Walk.move_method -> bool = function
   | Ride | Ride_dash -> true
   | Walk | Run | Glide | Fly -> false
+
+let max_wild_flees = 3
+
+let try_flee steps ~name =
+  if (steps.read_screen ()).overworld then false
+  else
+    match check_interrupt steps ~name ~ride:true ~expect_talk:false () with
+    | Ok Map_walk.Fled -> true
+    | _ -> false
+
+let rec retry_on_wild_battle steps ~name ~flees_left f =
+  match f () with
+  | Ok () -> Ok ()
+  | Error _ as err ->
+      if flees_left > 0 && try_flee steps ~name then
+        retry_on_wild_battle steps ~name ~flees_left:(flees_left - 1) f
+      else err
+
+let play_leg steps ~name ({ angle_deg; walk_ms } : Walk.leg) =
+  let* () =
+    retry_on_wild_battle steps ~name ~flees_left:max_wild_flees (fun () ->
+        Camera_turn.face (turn_steps steps ~name) ~heading_deg:angle_deg)
+  in
+  if walk_ms > 0 then
+    Input.stick_with steps.submit (0., 1.) ~hold_ms:walk_ms
+      ~release_ms:walk_release_ms;
+  Ok ()
+
+let play_legs steps ~name legs =
+  play_sequence
+    ~stop:(fun () -> talk_started steps)
+    ~on_stop:(fun () ->
+      log steps ~name "reached the talk; the legs left are skipped.")
+    (play_leg steps ~name) legs
 
 let play_path steps ~name ~has_until = function
   | Walk.Legs legs -> play_legs steps ~name legs
@@ -235,6 +214,15 @@ let race_story steps cs ~stop =
       stop
         Story_walk.{ dialog = s.dialog <> No_dialog; overworld = s.overworld })
 
+let finish_dialog_race steps ~name ~mode ~stick =
+  let step () =
+    Story_walk.race_until_dialog ~stick ~race:(race_story steps)
+      (walk_steps steps ~name) mode ~limit_ms:door_limit_ms
+  in
+  let* () = retry_on_wild_battle steps ~name ~flees_left:max_wild_flees step in
+  log steps ~name "a dialog box: the talk starts.";
+  Ok ()
+
 let finish_walk steps ~name = function
   | None -> Ok ()
   | Some (Walk.Dialog mode) ->
@@ -245,12 +233,7 @@ let finish_walk steps ~name = function
       log steps ~name "a dialog box: the talk starts.";
       Ok ()
   | Some (Walk.Dialog_race { mode; stick }) ->
-      let* () =
-        Story_walk.race_until_dialog ~stick ~race:(race_story steps)
-          (walk_steps steps ~name) mode ~limit_ms:door_limit_ms
-      in
-      log steps ~name "a dialog box: the talk starts.";
-      Ok ()
+      finish_dialog_race steps ~name ~mode ~stick
 
 let walk steps ~name ({ path; until } : Walk.t) =
   let* () = play_path steps ~name ~has_until:(Option.is_some until) path in
