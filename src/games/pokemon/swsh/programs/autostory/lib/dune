@@ -4,6 +4,8 @@
  (libraries
   gamepilot.effects
   gamepilot.engine_run
+  gamepilot.pokemon_new_game
+  gamepilot.run_options
   gamepilot.switch
   gamepilot.swsh_actions
   gamepilot.swsh_engine
