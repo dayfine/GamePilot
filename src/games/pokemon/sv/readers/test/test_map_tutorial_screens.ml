@@ -129,6 +129,7 @@ let overworld_rejects_large_yellow_patch _ =
     }
   in
   assert_that (Overworld.shown (ball_at 0.21)) (equal_to true);
+  assert_that (Overworld.shown (ball_at 0.31)) (equal_to true);
   assert_that (Overworld.shown (ball_at 0.36)) (equal_to false)
 
 let () =
