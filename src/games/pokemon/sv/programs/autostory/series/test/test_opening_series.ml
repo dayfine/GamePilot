@@ -152,8 +152,8 @@ let no_repeat _ =
   in
   assert_equal
     (Error
-       "SV opening precedes the first save: each trial needs a separately \
-        prepared new game")
+       "SV opening precedes the first save: verification, multiple runs, and \
+        retries require a saved checkpoint")
     result
 
 (* A language with no game-text templates is refused for a checkpoint that
