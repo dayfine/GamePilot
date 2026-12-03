@@ -216,15 +216,14 @@ src/pokemon/navigation/
   `src/base/motion_flow` readings behind `game_steps`, keeping self-correction and failure traces
   fully replayable via `wire.jsonl`.
 
-### Open decision for user review
+### Resolved decision
 
-- **Where should hand-traced 3D waypoint map JSON files live?**
-  `AGENTS.md` states that FRLG tile maps are read from `third_party/PokemonSimulation`
-  (`data/games/<game>/maps`) and never copied. Unlike tile maps extracted from ROMs, 3D waypoint
-  graphs are hand-traced specifically for GamePilot's stick-leg + `motion_flow` runner, so placing
-  them under `src/games/pokemon/<game>/maps/` (alongside `places/` and `programs/`) keeps map edits
-  and plan edits in one PR. Alternatively, they can live in `PokemonSimulation` if we want cross-repo
-  sharing. **Recommendation:** `src/games/pokemon/<game>/maps/` for hand-traced waypoint graphs.
+- **Hand-traced 3D waypoint map JSON files live under `src/games/pokemon/<game>/maps/`.**
+  `AGENTS.md` states that ROM-extracted tile maps (FRLG/BDSP) are read from
+  `third_party/PokemonSimulation` (`data/games/<game>/maps`) and never copied. Unlike ROM tile
+  maps, 3D waypoint graphs are hand-traced specifically for GamePilot's stick-leg + `motion_flow`
+  runner, so placing them under `src/games/pokemon/<game>/maps/` keeps map edits and plan edits
+  together in one repo.
 
 ## 6. Phased PR breakdown
 
