@@ -3,7 +3,8 @@
 
 type screen = {
   main_menu : bool;  (** The red X menu is on screen. *)
-  battle_menu : bool;  (** The battle command menu is on screen. *)
+  battle_slot : int option;
+      (** Highlighted battle command slot (0=Fight, 1=Pokemon, 2=Bag, 3=Run). *)
   dialog : Swsh_readers.Dialog_box.t;  (** Bottom dialog box state. *)
   fade : Swsh_readers.Fade.t;  (** Full-screen fade state. *)
 }
@@ -21,9 +22,12 @@ type game_steps = {
 (** Game observations and inputs for mashing through dialog/cutscenes. *)
 
 val mash_until_overworld :
+  ?flee:bool ->
   game_steps ->
   b_after_a:bool ->
   timeout_ms:int ->
   (unit, Engine_run.Failure.cause) result
 (** Mashes A (and B when [b_after_a]) until pressing X opens the main menu, then
-    closes the menu with B. *)
+    closes the menu with B. When [flee] is true, navigates to Run (slot 3) on
+    the battle menu up to twice before falling back to Fight (slot 0) for
+    un-fleeable trainer battles. *)

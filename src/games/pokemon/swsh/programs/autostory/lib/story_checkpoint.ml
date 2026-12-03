@@ -4,7 +4,7 @@ module Screen_walk = Swsh_actions.Screen_walk
 type game_steps = {
   walk : Screen_walk.game_steps;
   mash_until_overworld :
-    b_after_a:bool -> (unit, Engine_run.Failure.cause) result;
+    flee:bool -> b_after_a:bool -> (unit, Engine_run.Failure.cause) result;
   open_menu : unit -> (unit, Engine_run.Failure.cause) result;
   game_actions : (string * Swsh_engine.Game.game_action) list;
   read_position : unit -> Swsh_engine.Pose.observed option;
@@ -65,7 +65,7 @@ let rec run_walk steps ~clear_battles walk battles_left sidesteps_left =
   | Screen_walk.Interrupted { remaining; stalled = false; cause; _ }
     when clear_battles && battles_left > 0 && is_battle_interrupt walk cause ->
       steps.log "SwSh walk: battle interrupted; clearing and resuming.";
-      let* () = steps.mash_until_overworld ~b_after_a:false in
+      let* () = steps.mash_until_overworld ~flee:true ~b_after_a:false in
       resume_after_clear steps ~clear_battles remaining (battles_left - 1)
         sidesteps_left
   | Screen_walk.Interrupted
@@ -103,7 +103,7 @@ and recover_stall steps ~clear_battles remaining ~slide_heading_deg ~cause
   | Error _ when clear_battles && battles_left > 0 ->
       steps.log
         "SwSh walk: cutscene or trainer interrupted; clearing and resuming.";
-      let* () = steps.mash_until_overworld ~b_after_a:false in
+      let* () = steps.mash_until_overworld ~flee:true ~b_after_a:false in
       resume_after_clear steps ~clear_battles remaining (battles_left - 1)
         sidesteps_left
   | Error _ -> Error cause
@@ -116,7 +116,8 @@ let run_own steps _ : Swsh_rules.Action.t -> _ = function
   | Walk_clearing_battles walk ->
       run_walk steps ~clear_battles:true walk max_cleared_battles
         max_stall_sidesteps
-  | Mash_until_overworld { b_after_a } -> steps.mash_until_overworld ~b_after_a
+  | Mash_until_overworld { b_after_a } ->
+      steps.mash_until_overworld ~flee:false ~b_after_a
   | Open_menu -> steps.open_menu ()
 
 let checkpoint_game_steps steps : Swsh_engine.Game.t =

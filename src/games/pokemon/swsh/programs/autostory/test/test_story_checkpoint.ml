@@ -100,7 +100,7 @@ let run ?(start = route) ?(finish = entrance) ?(free = true)
     Story.
       {
         walk;
-        mash_until_overworld = (fun ~b_after_a:_ -> unsupported "mash");
+        mash_until_overworld = (fun ~flee:_ ~b_after_a:_ -> unsupported "mash");
         open_menu = (fun () -> unsupported "open_menu");
         game_actions = [];
         run_builtin;

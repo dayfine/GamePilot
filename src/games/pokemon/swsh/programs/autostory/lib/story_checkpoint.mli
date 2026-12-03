@@ -3,7 +3,7 @@
 type game_steps = {
   walk : Swsh_actions.Screen_walk.game_steps;  (** Screen-relative movement. *)
   mash_until_overworld :
-    b_after_a:bool -> (unit, Engine_run.Failure.cause) result;
+    flee:bool -> b_after_a:bool -> (unit, Engine_run.Failure.cause) result;
       (** Clear dialog/cutscenes until free control. *)
   open_menu : unit -> (unit, Engine_run.Failure.cause) result;
       (** Open the X main menu. *)

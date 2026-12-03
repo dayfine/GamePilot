@@ -22,10 +22,13 @@ let first_b_nudge = 8
 let quiet_screen : Mash.screen =
   {
     main_menu = false;
-    battle_menu = false;
+    battle_slot = None;
     dialog = Dialog.No_dialog;
     fade = Fade.None;
   }
+
+let battle_screen slot : Mash.screen =
+  { quiet_screen with battle_slot = Some slot }
 
 let main_menu_screen : Mash.screen = { quiet_screen with main_menu = true }
 
@@ -165,6 +168,88 @@ let test_timeout _ =
     (is_error_and_holds (equal_to ~printer:Fun.id "mash_timeout"));
   assert_that (closed ()) (equal_to ~printer:string_of_int 0)
 
+let test_closed_loop_move_three _ =
+  let screens =
+    [ battle_screen 0; quiet_screen ]
+    @ failed_probes total_stuck_nudges
+    @ [ battle_screen 0 ]
+    @ open_menu_probe
+  in
+  let steps, pressed, closed = fake_game_steps screens in
+  let result =
+    Mash.mash_until_overworld steps ~b_after_a:false ~timeout_ms:long_timeout_ms
+  in
+  let buttons = pressed () in
+  let nudges = nudges_after_x buttons in
+  assert_that result is_ok_unit;
+  assert_that (closed ()) (equal_to ~printer:string_of_int 1);
+  (* Turn 1 opens move menu on Some 0 -> None, selects Move 3 (Down; Down; A). *)
+  let before_first_x =
+    let rec take acc = function
+      | [] | Wire.X :: _ -> List.rev acc
+      | b :: rest -> take (b :: acc) rest
+    in
+    take [] buttons
+  in
+  assert_that before_first_x
+    (equal_to ~printer:button_list_printer
+       [ Wire.A; Wire.Down; Wire.Down; Wire.A ]);
+  (* While in battle (picked_move = true), failed X probes press only A —
+     nudge_stuck's Down; A and B are suppressed. *)
+  for i = 0 to total_stuck_nudges - 2 do
+    assert_that (List.nth nudges i)
+      (equal_to ~printer:button_list_printer [ Wire.A ])
+  done;
+  (* Turn 2 on Some 0 presses A once without re-sending Down; Down; A. *)
+  assert_that
+    (List.nth nudges (total_stuck_nudges - 1))
+    (equal_to ~printer:button_list_printer [ Wire.A; Wire.A ])
+
+let test_flee_wild_battle _ =
+  let screens = [ battle_screen 0; battle_screen 3 ] @ open_menu_probe in
+  let steps, pressed, closed = fake_game_steps screens in
+  let result =
+    Mash.mash_until_overworld ~flee:true steps ~b_after_a:false
+      ~timeout_ms:long_timeout_ms
+  in
+  assert_that result is_ok_unit;
+  assert_that (closed ()) (equal_to ~printer:string_of_int 1);
+  assert_that (pressed ())
+    (equal_to ~printer:button_list_printer [ Wire.Up; Wire.A; Wire.X ])
+
+let test_flee_trainer_fallback _ =
+  let screens =
+    [
+      battle_screen 0;
+      battle_screen 3;
+      battle_screen 3;
+      battle_screen 3;
+      battle_screen 0;
+      quiet_screen;
+    ]
+    @ open_menu_probe
+  in
+  let steps, pressed, closed = fake_game_steps screens in
+  let result =
+    Mash.mash_until_overworld ~flee:true steps ~b_after_a:false
+      ~timeout_ms:long_timeout_ms
+  in
+  assert_that result is_ok_unit;
+  assert_that (closed ()) (equal_to ~printer:string_of_int 1);
+  assert_that (pressed ())
+    (equal_to ~printer:button_list_printer
+       [
+         Wire.Up;
+         Wire.A;
+         Wire.A;
+         Wire.Down;
+         Wire.A;
+         Wire.Down;
+         Wire.Down;
+         Wire.A;
+         Wire.X;
+       ])
+
 let () =
   run_test_tt_main
     ("swsh_mash_control"
@@ -173,4 +258,8 @@ let () =
            "dialog and fade reset nudges" >:: test_dialog_and_fade_reset_nudges;
            "stuck nudge schedule" >:: test_stuck_nudge_schedule;
            "timeout" >:: test_timeout;
+           "closed-loop move 3 and battle nudge suppression"
+           >:: test_closed_loop_move_three;
+           "flee wild battle" >:: test_flee_wild_battle;
+           "flee trainer fallback" >:: test_flee_trainer_fallback;
          ])
