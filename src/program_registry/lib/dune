@@ -5,6 +5,7 @@
   gamepilot.repo_io
   gamepilot.switch
   gamepilot.run_options
+  gamepilot.pokemon_home
   gamepilot.plza_story
   gamepilot.sv_actions
   gamepilot.bdsp_rng

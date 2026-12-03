@@ -147,6 +147,11 @@ let plza_home =
     ~load_title:plza_load_title
     ~run_series:Plza_bank_home_series.Bank_home_runs.run_series ()
 
+let sv_home_dex_sync =
+  switch_only_family ~game:"SV" ~checkpoint_label:"pokemon_home.dex-sync-sv"
+    ~load_title:Sv_dex_sync_series.Dex_sync_runs.load_title
+    ~run_series:Sv_dex_sync_series.Dex_sync_runs.run_series ()
+
 let plza_gifts =
   switch_only_family ~game:"PLZA" ~checkpoint_label:"plza.claim-gifts"
     ~load_title:plza_load_title
@@ -186,6 +191,7 @@ let all =
     grid;
     plza;
     plza_home;
+    sv_home_dex_sync;
     sv;
     swsh;
     plza_gifts;
@@ -200,6 +206,7 @@ let of_rules = function
   | R.Pokemon_grid -> grid
   | R.Plza_story -> plza
   | R.Pokemon_home -> plza_home
+  | R.Pokemon_home_dex_sync_sv -> sv_home_dex_sync
   | R.Plza_gifts -> plza_gifts
   | R.Bdsp_underground -> bdsp_underground
   | R.Bdsp_static_rng -> bdsp_static_rng
