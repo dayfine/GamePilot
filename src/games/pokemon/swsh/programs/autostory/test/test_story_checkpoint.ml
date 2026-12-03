@@ -33,6 +33,10 @@ let run ?(start = route) ?(finish = entrance) ?(free = true) reads =
     Walk.
       {
         submit = (fun cmd -> record (Input cmd));
+        race =
+          (fun cmd ~stop:_ ->
+            record (Input cmd);
+            Finished);
         confirm_control =
           (fun () ->
             record Confirm;
@@ -42,6 +46,7 @@ let run ?(start = route) ?(finish = entrance) ?(free = true) reads =
                 (Engine_run.Failure.cause "walk_not_free"
                    "control not confirmed"));
         read_screen;
+        log = ignore;
       }
   in
   let run_builtin = function

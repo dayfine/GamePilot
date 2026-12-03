@@ -7,9 +7,21 @@ let probes ~picture =
   @ Save_screen.probes ~picture
   @ Dialog_box.probes ~picture @ Fade.probes ~picture
   @ Battle_menu.probes ~picture
+  @ Overworld_flow.probes ~picture
 
 let submit_cmds cmds = ignore (Effects.submit cmds)
 let submit_one cmd = submit_cmds [ cmd ]
+
+let motion_frame_of_measurements (m : Effects.measurements) : Walk.motion_frame
+    =
+  { at_ms = m.t_ms; flow = Overworld_flow.raw m }
+
+let race_one cmd ~stop =
+  match
+    Effects.race [ cmd ] ~stop:(fun m -> stop (motion_frame_of_measurements m))
+  with
+  | Effects.Finished _ -> Walk.Finished
+  | Effects.Stopped m -> Walk.Stopped (motion_frame_of_measurements m)
 
 let empty_options : Set_options.screen =
   {
@@ -204,8 +216,10 @@ let make_steps ~options ~picture ~log : Story_checkpoint.game_steps =
   let walk : Walk.game_steps =
     {
       submit = submit_one;
+      race = race_one;
       confirm_control = (fun () -> Menu_control.confirm_control menu_steps);
       read_screen = read_walk_screen;
+      log;
     }
   in
   {

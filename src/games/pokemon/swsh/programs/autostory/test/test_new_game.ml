@@ -213,8 +213,10 @@ let test_plan_runs_through_overworld _ =
   let walk : Swsh_actions.Screen_walk.game_steps =
     {
       submit = ignore;
+      race = (fun _ ~stop:_ -> Finished);
       confirm_control = (fun () -> Ok ());
       read_screen = (fun () -> { at_ms = 0.; observation = Overworld });
+      log = ignore;
     }
   in
   let story_steps : Story.game_steps =
