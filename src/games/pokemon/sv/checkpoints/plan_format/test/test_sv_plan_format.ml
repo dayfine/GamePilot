@@ -87,7 +87,7 @@ type action = Sv_rules.Action.t =
   | Mash_button of { button : button; duration_ms : int; wait_ms : int }
   | Mash_until_overworld of { button : button; b_after_a : bool }
   | Open_menu
-  | Trainer_battle of { heal_max_uses : int }
+  | Trainer_battle of { heal_max_uses : int; terastallize : bool }
   | Fly of { zoom : map_zoom; x : float; y : float; hold_ms : int }
 [@@deriving show]
 
@@ -299,12 +299,19 @@ let decode_cases =
     >:: refused "mash_until_overworld" {|{"button": "Start"}|}
           "unknown button \"Start\".";
     "open_menu" >:: decodes_to "open_menu" {|{}|} Open_menu;
-    "trainer_battle default heal_max_uses"
+    "trainer_battle default heal_max_uses and terastallize"
     >:: decodes_to "trainer_battle" {|{}|}
-          (Trainer_battle { heal_max_uses = 0 });
+          (Trainer_battle { heal_max_uses = 0; terastallize = false });
     "trainer_battle with heal_max_uses"
     >:: decodes_to "trainer_battle" {|{"heal_max_uses": 5}|}
-          (Trainer_battle { heal_max_uses = 5 });
+          (Trainer_battle { heal_max_uses = 5; terastallize = false });
+    "trainer_battle with terastallize"
+    >:: decodes_to "trainer_battle" {|{"terastallize": true}|}
+          (Trainer_battle { heal_max_uses = 0; terastallize = true });
+    "trainer_battle with heal_max_uses and terastallize"
+    >:: decodes_to "trainer_battle"
+          {|{"heal_max_uses": 5, "terastallize": true}|}
+          (Trainer_battle { heal_max_uses = 5; terastallize = true });
     "trainer_battle negative heal_max_uses refused"
     >:: refused "trainer_battle" {|{"heal_max_uses": -1}|}
           "heal_max_uses must be non-negative.";

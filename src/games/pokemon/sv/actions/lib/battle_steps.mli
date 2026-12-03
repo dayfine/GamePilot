@@ -8,6 +8,12 @@ val probes : ?with_hp:bool -> picture:Wire.box -> unit -> Wire.probe_spec list
     {!Sv_readers.Battle_party_menu}, plus {!Sv_readers.Battle_hp} when [with_hp]
     is [true], default [false]). *)
 
-val make : log:(string -> unit) -> unit -> unit Pokemon_battle.Battle.game_steps
+val make :
+  ?terastallize:bool ->
+  log:(string -> unit) ->
+  unit ->
+  unit Pokemon_battle.Battle.game_steps
 (** Live {!Pokemon_battle.Battle.game_steps} for SV battles. The caller
-    subscribes {!probes} first. *)
+    subscribes {!probes} first. When [terastallize] (default [false]) is [true],
+    presses [R] before [A] on the first move confirmation to Terastallize the
+    active Pokémon. *)

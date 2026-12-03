@@ -264,6 +264,72 @@ let test_heal_unavailable_falls_through _ =
   assert_that res (equal_to (Ok ()));
   assert_that !attacked (equal_to ~printer:string_of_bool true)
 
+(* Simulates terastallize:true over two turns: presses R before A on turn 1
+   and does not press R again on turn 2. *)
+let test_terastallizes_once_on_turn_1 _ =
+  let state = ref `Battle_menu in
+  let attacks = ref 0 in
+  let anim_b = ref 0 in
+  let move_buttons = ref [] in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.A -> state := `Move_menu
+    | `Move_menu, Some Wire.R -> move_buttons := "R" :: !move_buttons
+    | `Move_menu, Some Wire.A ->
+        move_buttons := "A" :: !move_buttons;
+        incr attacks;
+        state := if !attacks = 1 then `Animating else `Overworld
+    | `Animating, Some Wire.B ->
+        incr anim_b;
+        if !anim_b >= 2 then state := `Battle_menu
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> battle_menu_m 0
+    | `Move_menu -> move_menu_m 0
+    | `Animating -> blank_m
+    | `Overworld -> overworld_m
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~terastallize:true ~picture ~log:ignore ())
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that (List.rev !move_buttons)
+    (equal_to ~printer:(String.concat ", ") [ "R"; "A"; "A" ])
+
+(* Simulates a single blank camera-cut/fade frame during step_cursor on the
+   move menu: step_cursor retries briefly instead of refusing slot 0. *)
+let test_move_cursor_survives_single_none_frame _ =
+  let state = ref `Battle_menu in
+  let move_reads = ref 0 in
+  let used_slots = ref [] in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.A -> state := `Move_menu
+    | `Move_menu, Some Wire.A ->
+        used_slots := 0 :: !used_slots;
+        state := `Overworld
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> battle_menu_m 0
+    | `Move_menu ->
+        incr move_reads;
+        if !move_reads = 2 then blank_m else move_menu_m 0
+    | `Overworld -> overworld_m
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~picture ~log:ignore ())
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that (List.rev !used_slots) (equal_to [ 0 ])
+
 let () =
   run_test_tt_main
     ("Sv_actions.Trainer_battle"
@@ -276,4 +342,8 @@ let () =
            >:: test_ignores_overworld_before_first_menu;
            "backs out of empty Bag and attacks"
            >:: test_heal_unavailable_falls_through;
+           "terastallizes once on turn 1 and not turn 2"
+           >:: test_terastallizes_once_on_turn_1;
+           "step_cursor survives a single None frame on move menu"
+           >:: test_move_cursor_survives_single_none_frame;
          ])

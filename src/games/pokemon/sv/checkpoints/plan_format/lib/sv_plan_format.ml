@@ -89,11 +89,12 @@ let fly ~where args =
   else Ok (T.Action.Fly { zoom; x; y; hold_ms })
 
 let trainer_battle ~where args =
-  let* () = known_fields_only ~where [ "heal_max_uses" ] args in
+  let* () = known_fields_only ~where [ "heal_max_uses"; "terastallize" ] args in
   let* heal_max_uses = int_or ~where ~default:0 "heal_max_uses" args in
+  let* terastallize = F.bool_or ~where ~default:false "terastallize" args in
   if heal_max_uses < 0 then
     F.error "%sheal_max_uses must be non-negative." where
-  else Ok (T.Action.Trainer_battle { heal_max_uses })
+  else Ok (T.Action.Trainer_battle { heal_max_uses; terastallize })
 
 let action_of_plan ~game:_ = function
   | "opening_movie" -> Some (no_args_action T.Action.Opening_movie)
