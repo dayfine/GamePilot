@@ -1,0 +1,107 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Walk Route 2 from Leon's 20 Poke Balls to Professor Magnolia's house using the top-down map geometry, clear the indoor scene, and save."
+  },
+  "checkpoint": {
+    "id": "01.13b-route2-to-magnolia",
+    "title": "Walk Route 2 to Professor Magnolia's house and save",
+    "events": [
+      {
+        "id": "walk_route2_1",
+        "kind": "walk_clearing_battles",
+        "why": "Walk northeast along the Route 2 dirt path past the first tall grass.",
+        "args": {
+          "legs": [[55, 5000]],
+          "end": "done",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "walk_to_jake_pan",
+        "kind": "walk_clearing_battles",
+        "why": "Follow the dirt path north to trigger Youngster Jake's camera-pan intro.",
+        "args": {
+          "legs": [[0, 4000]],
+          "end": "done",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "settle_jake_pan",
+        "kind": "mash_until_overworld",
+        "why": "Wait for Youngster Jake's camera-pan intro to return control.",
+        "args": {
+          "b_after_a": false
+        }
+      },
+      {
+        "id": "walk_past_jake",
+        "kind": "walk_clearing_battles",
+        "why": "Walk northeast up the Route 2 diagonal road, clearing Youngster Jake's battle.",
+        "args": {
+          "legs": [[45, 9800]],
+          "end": "done",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "walk_down_ramp",
+        "kind": "walk_clearing_battles",
+        "why": "Walk north-northeast down the wide dirt road past the right-hand cliff toward Magnolia's house.",
+        "args": {
+          "legs": [[15, 4500]],
+          "end": "done",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "walk_to_magnolia_bridge",
+        "kind": "walk_clearing_battles",
+        "why": "Follow the Route 2 dirt road northeast past Lass Lauren to center on the stone bridge.",
+        "args": {
+          "legs": [[65, 4500]],
+          "end": "done",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "heal_before_bridge",
+        "kind": "game_action",
+        "action": "use_potion",
+        "why": "Heal Sobble with a Potion after Lass Lauren so Youngster Benjamin is 100% safe."
+      },
+      {
+        "id": "walk_across_bridge",
+        "kind": "walk_clearing_battles",
+        "why": "Cross the stone bridge north, clearing Youngster Benjamin's battle.",
+        "args": {
+          "legs": [[5, 4800]],
+          "end": "done",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "walk_into_magnolia_yard",
+        "kind": "walk",
+        "why": "Walk straight through the open white gate to trigger Professor Magnolia's yard cutscene.",
+        "args": {
+          "legs": [[355, 7500]],
+          "end": "dialog",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "magnolia_indoor_scene",
+        "kind": "mash_until_overworld",
+        "why": "Clear the scene outside and inside Professor Magnolia's house.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}

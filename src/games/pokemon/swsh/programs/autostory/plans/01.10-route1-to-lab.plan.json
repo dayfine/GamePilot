@@ -1,0 +1,183 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts inside Postwick Home after Mom's goodbye cutscene. Exits Postwick Home, crosses Postwick to Route 1, clears Leon's catch tutorial, walks Route 1 into Wedgehurst, enters Magnolia's Lab, clears the Pokedex scene, and saves."
+  },
+  "checkpoint": {
+    "id": "01.10-route1-to-lab",
+    "title": "Clear Route 1 catch tutorial, walk to Wedgehurst Lab, and receive Pokedex",
+    "events": [
+      {
+        "id": "leave_home",
+        "kind": "walk",
+        "why": "Walk south out the front door of Postwick Home.",
+        "args": {
+          "legs": [
+            [
+              180,
+              2500
+            ]
+          ],
+          "end": "fade_black",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "settle_outside_home",
+        "kind": "mash_until_overworld",
+        "why": "Wait for control outside Postwick Home.",
+        "args": {
+          "b_after_a": true
+        }
+      },
+      {
+        "id": "walk_to_route1_tutorial",
+        "kind": "walk",
+        "why": "Walk down the front steps, across Postwick bridge north of the Wooloo and south of the NPC, then north onto Route 1 into Leon's catch tutorial.",
+        "args": {
+          "legs": [
+            [
+              180,
+              2000
+            ],
+            [
+              80,
+              4500
+            ],
+            [
+              72,
+              3600
+            ],
+            [
+              355,
+              2200
+            ],
+            [
+              345,
+              15000
+            ]
+          ],
+          "end": "dialog",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "route1_catch_tutorial",
+        "kind": "mash_until_overworld",
+        "why": "Clear Leon's catch tutorial on Route 1.",
+        "args": {
+          "b_after_a": true
+        }
+      },
+      {
+        "id": "walk_to_route1_grass",
+        "kind": "walk",
+        "why": "Align on Route 1's east stone wall and walk north to the tall-grass bypass opening.",
+        "args": {
+          "legs": [
+            [
+              90,
+              3000
+            ],
+            [
+              0,
+              5400
+            ]
+          ],
+          "end": "done",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "walk_east_through_grass",
+        "kind": "walk_clearing_battles",
+        "why": "Cross east through the Route 1 tall grass to the bypass path, clearing any wild encounters.",
+        "args": {
+          "legs": [
+            [
+              90,
+              5500
+            ]
+          ],
+          "end": "done",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "walk_north_around_hill",
+        "kind": "walk_clearing_battles",
+        "why": "Walk north around the east side of the Route 1 hill past the sleeping Wooloo.",
+        "args": {
+          "legs": [
+            [
+              0,
+              4500
+            ]
+          ],
+          "end": "done",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "walk_west_to_road",
+        "kind": "walk_clearing_battles",
+        "why": "Walk west back onto the main Route 1 road north of the sleeping Wooloo.",
+        "args": {
+          "legs": [
+            [
+              270,
+              4800
+            ]
+          ],
+          "end": "done",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "walk_into_wedgehurst",
+        "kind": "walk_clearing_battles",
+        "why": "Cross the Route 1 bridge into the Wedgehurst plaza.",
+        "args": {
+          "legs": [
+            [
+              5,
+              10500
+            ]
+          ],
+          "end": "done",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "walk_up_wedgehurst_road",
+        "kind": "walk",
+        "why": "Cross south of Charizard and walk straight east along Wedgehurst street into Sonia and Hop's cutscene in front of Magnolia's Lab.",
+        "args": {
+          "legs": [
+            [
+              180,
+              800
+            ],
+            [
+              90,
+              15500
+            ]
+          ],
+          "end": "dialog",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "lab_pokedex_scene",
+        "kind": "mash_until_overworld",
+        "why": "Clear Leon's exterior cutscene and Sonia's interior Lab scene to receive the Pokedex.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}

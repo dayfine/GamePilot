@@ -1,0 +1,23 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Plays the scripted Zamazenta encounter in Slumbering Weald through the return to Postwick and saves at the post-Weald anchor."
+  },
+  "checkpoint": {
+    "id": "01.08-zamazenta",
+    "title": "Play the scripted Zamazenta encounter and return to Postwick",
+    "events": [
+      {
+        "id": "play_zamazenta_and_return",
+        "kind": "mash_until_overworld",
+        "why": "Play the scripted Zamazenta battle and return to Postwick.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}
