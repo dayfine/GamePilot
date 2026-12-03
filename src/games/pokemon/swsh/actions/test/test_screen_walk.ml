@@ -1,3 +1,8 @@
+(* Tests for [Swsh_actions.Screen_walk] motion-flow stall and wall-slide
+   handling. [fake_game_steps] stands in for the live Switch daemon by feeding
+   scripted [core.motion_flow@1] frame batches into [race], returning canned
+   screen observations from [read_screen], and capturing log lines in memory. *)
+
 open OUnit2
 open Matchers
 module Walk = Swsh_actions.Screen_walk
@@ -61,7 +66,7 @@ let has_substring sub =
       loop 0)
     (equal_to true)
 
-let fake_steps ~race_batches ?(screens = [ Walk.Overworld ]) () =
+let fake_game_steps ~race_batches ?(screens = [ Walk.Overworld ]) () =
   let batches = ref race_batches in
   let screen_q = ref screens in
   let race_calls = ref 0 in
@@ -110,7 +115,7 @@ let test_stall_stops_early _ =
     make_frames ~start_ms:0.0 ~step_ms:50.0 20 (fun _ -> stalled_flow ())
   in
   let steps, race_calls, frames_seen, logs =
-    fake_steps ~race_batches:[ leg0_frames; [] ] ()
+    fake_game_steps ~race_batches:[ leg0_frames; [] ] ()
   in
   let walk : Rules.walk =
     {
@@ -147,7 +152,7 @@ let test_stall_persists_across_last_leg_slices _ =
     make_frames ~start_ms:250.0 ~step_ms:50.0 6 (fun _ -> stalled_flow ())
   in
   let steps, race_calls, frames_seen, _logs =
-    fake_steps ~race_batches:[ slice1; slice2; []; [] ]
+    fake_game_steps ~race_batches:[ slice1; slice2; []; [] ]
       ~screens:[ Overworld; Overworld; Overworld ]
       ()
   in
@@ -175,7 +180,7 @@ let test_fade_does_not_trigger_false_stall _ =
     @ make_frames ~start_ms:250.0 ~step_ms:50.0 12 (fun _ -> fade_flow ())
   in
   let steps, race_calls, _frames_seen, logs =
-    fake_steps ~race_batches:[ frames ] ~screens:[ Endpoint Fade_black ] ()
+    fake_game_steps ~race_batches:[ frames ] ~screens:[ Endpoint Fade_black ] ()
   in
   let walk : Rules.walk =
     {
@@ -197,7 +202,7 @@ let test_free_walking_completes_normally _ =
         moving_flow ~heading_deg:90.0 ~speed_per_s:0.20 ())
   in
   let steps, race_calls, frames_seen, logs =
-    fake_steps ~race_batches:[ frames ] ~screens:[ Overworld ] ()
+    fake_game_steps ~race_batches:[ frames ] ~screens:[ Overworld ] ()
   in
   let walk : Rules.walk =
     {
@@ -222,7 +227,7 @@ let test_wall_slide_logs_on_steer_not_free_camera _ =
         moving_flow ~heading_deg:70.0 ~speed_per_s:0.20 ())
   in
   let steps_steer, _, _, logs_steer =
-    fake_steps ~race_batches:[ slide_frames ] ~screens:[ Overworld ] ()
+    fake_game_steps ~race_batches:[ slide_frames ] ~screens:[ Overworld ] ()
   in
   let steer_walk : Rules.walk =
     {
@@ -242,7 +247,7 @@ let test_wall_slide_logs_on_steer_not_free_camera _ =
   assert_that line (has_substring "err 70.0 deg");
   (* Same frames on a Free_camera walk must not log wall-slide. *)
   let steps_free, _, _, logs_free =
-    fake_steps ~race_batches:[ slide_frames ] ~screens:[ Overworld ] ()
+    fake_game_steps ~race_batches:[ slide_frames ] ~screens:[ Overworld ] ()
   in
   let free_walk = { steer_walk with style = Free_camera } in
   assert_that (Walk.run steps_free free_walk) is_ok;
