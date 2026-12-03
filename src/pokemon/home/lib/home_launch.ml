@@ -103,6 +103,20 @@ let connect : T.t list =
   ]
 
 let boxes_ms = 30_000
+let menu_wait_ms = 10_000
+
+let open_game_from_menu ~log =
+  let* () =
+    match Effects.await ~timeout_ms:menu_wait_ms M.main_menu with
+    | Holds _ -> Ok ()
+    | Timeout -> Error "Pokémon HOME's main menu did not show"
+  in
+  T.press open_list;
+  let* () = to_game ~log in
+  T.press_all connect;
+  match Effects.await ~timeout_ms:boxes_ms Box_view.shown with
+  | Holds _ -> Ok (log "The boxes.")
+  | Timeout -> Error "the box screen did not show after connecting the game"
 
 let to_boxes ~log ~picture ~home_art ~home_title ~game_icon =
   let* () = G.close_game ~log ~picture Home_tile.tile_color in
@@ -113,9 +127,4 @@ let to_boxes ~log ~picture ~home_art ~home_title ~game_icon =
   in
   Effects.with_probes (M.probes ~game_icon) (fun () ->
       let* () = to_main_menu ~log in
-      T.press open_list;
-      let* () = to_game ~log in
-      T.press_all connect;
-      match Effects.await ~timeout_ms:boxes_ms Box_view.shown with
-      | Holds _ -> Ok (log "The boxes.")
-      | Timeout -> Error "the box screen did not show after connecting the game")
+      open_game_from_menu ~log)

@@ -123,9 +123,8 @@ let run_deposit steps { moves; on_failure } =
   loop 0 moves
 
 let no_digits =
-  Error
-    "a box-number digit has no template yet; nothing moved, Pokémon HOME left \
-     open"
+  "a box-number digit has no template yet; nothing moved, Pokémon HOME left \
+   open"
 
 let live_game_steps ~log ~picture : game_steps =
   {
@@ -142,7 +141,7 @@ let bank_all ~log ~picture templates deposit =
   if B.complete templates then
     Effects.with_probes (Box_moves.cursor_probes deposit.moves) (fun () ->
         run_deposit (live_game_steps ~log ~picture) deposit)
-  else no_digits
+  else Error no_digits
 
 let on_boxes ~log ~picture templates = function
   | Look -> look ~log
