@@ -1,0 +1,12 @@
+(** SV adapter for {!Pokemon_battle.Battle.game_steps}: drives normal SV trainer
+    battles through {!Effects} and {!Sv_readers} (battle menu, move menu,
+    forced-switch party menu, and overworld). *)
+
+val probes : picture:Wire.box -> Wire.probe_spec list
+(** The probes {!make} reads ({!Sv_readers.Overworld},
+    {!Sv_readers.Battle_menu}, {!Sv_readers.Battle_move_menu},
+    {!Sv_readers.Battle_party_menu}). *)
+
+val make : log:(string -> unit) -> unit -> unit Pokemon_battle.Battle.game_steps
+(** Live {!Pokemon_battle.Battle.game_steps} for SV battles. The caller
+    subscribes {!probes} first. *)

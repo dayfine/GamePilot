@@ -1,0 +1,148 @@
+open Sv_readers
+module B = Pokemon_battle.Battle
+module L = Pokemon_battle.Level_up
+
+let press_hold_ms = 80
+let dialog_cooldown_ms = 250
+let nav_cooldown_ms = 200
+let settle_ms = 450
+let move_open_timeout_ms = 2_500
+let refuse_check_ms = 3_200
+let poll_ms = 120
+let submit cs = ignore (Effects.submit cs : Wire.batch_done)
+
+let press ?(cooldown_ms = nav_cooldown_ms) b =
+  submit [ Wire.press ~hold_ms:press_hold_ms ~cooldown_ms [ b ] ]
+
+let wait_ms ms = submit [ Wire.press ~hold_ms:0 ~cooldown_ms:ms [] ]
+let now_ms () = int_of_float (Effects.now ())
+let read_frame () = Switch.Fresh_frame.read ()
+
+let overworld_shown () =
+  Option.fold ~none:false ~some:Overworld.shown (read_frame ())
+
+let battle_menu () = Option.bind (read_frame ()) Battle_menu.read
+let move_menu () = Option.bind (read_frame ()) Battle_move_menu.read
+let party_menu () = Option.bind (read_frame ()) Battle_party_menu.read
+
+let probes ~picture =
+  Overworld.probes ~picture
+  @ Battle_menu.probes ~picture
+  @ Battle_move_menu.probes ~picture
+  @ Battle_party_menu.probes ~picture
+
+let wait_until ~timeout_ms pred =
+  let deadline = now_ms () + timeout_ms in
+  let rec loop () =
+    match pred () with
+    | Some v -> Some v
+    | None when now_ms () >= deadline -> None
+    | None ->
+        wait_ms poll_ms;
+        loop ()
+  in
+  loop ()
+
+let step_cursor ~read ~max_steps target =
+  let rec loop steps =
+    match read () with
+    | Some cur when cur = target -> true
+    | Some cur when steps < max_steps ->
+        press (if target > cur then Wire.Down else Wire.Up);
+        loop (steps + 1)
+    | _ -> false
+  in
+  loop 0
+
+let next_event ~timeout_ms =
+  let deadline = now_ms () + timeout_ms in
+  let rec loop () =
+    if overworld_shown () then (
+      wait_ms settle_ms;
+      if overworld_shown () then B.Battle_over else loop ())
+    else if Option.is_some (battle_menu ()) then B.Action_menu
+    else if Option.is_some (party_menu ()) then B.Switch_in
+    else if now_ms () >= deadline then B.Timed_out
+    else (
+      press ~cooldown_ms:dialog_cooldown_ms Wire.B;
+      loop ())
+  in
+  loop ()
+
+let back_to_battle_menu () =
+  press ~cooldown_ms:settle_ms Wire.B;
+  ignore (wait_until ~timeout_ms:move_open_timeout_ms battle_menu)
+
+let move_or_action_menu () =
+  if Option.is_some (move_menu ()) then Some `Move
+  else if Option.is_some (battle_menu ()) then Some `Action
+  else None
+
+let confirm_move ~log slot =
+  press ~cooldown_ms:settle_ms Wire.A;
+  press ~cooldown_ms:settle_ms Wire.B;
+  match wait_until ~timeout_ms:refuse_check_ms move_or_action_menu with
+  | Some `Move ->
+      log
+        (Printf.sprintf "SV battle: move slot %d refused (disabled/0 PP)" slot);
+      back_to_battle_menu ();
+      B.Refused
+  | Some `Action ->
+      log
+        (Printf.sprintf
+           "SV battle: move slot %d refused (backed out to action menu)" slot);
+      B.Refused
+  | None -> B.Chosen
+
+let pick_move_slot ~log slot =
+  if step_cursor ~read:move_menu ~max_steps:4 slot then confirm_move ~log slot
+  else (
+    log (Printf.sprintf "SV battle: move slot %d unavailable" slot);
+    back_to_battle_menu ();
+    B.Refused)
+
+let use_move ~log ~slot ~target:_ ~expect:_ =
+  ignore (step_cursor ~read:battle_menu ~max_steps:4 0);
+  press ~cooldown_ms:settle_ms Wire.A;
+  match wait_until ~timeout_ms:move_open_timeout_ms move_menu with
+  | None -> B.Not_done "SV move menu did not open"
+  | Some _ -> pick_move_slot ~log slot
+
+let confirm_send_in ~log slot =
+  log (Printf.sprintf "SV battle: sending in party slot %d" slot);
+  press ~cooldown_ms:settle_ms Wire.A;
+  press ~cooldown_ms:settle_ms Wire.A;
+  wait_ms settle_ms;
+  if Option.is_none (party_menu ()) then true
+  else (
+    press ~cooldown_ms:settle_ms Wire.B;
+    false)
+
+let send_in ~log ~slot =
+  if step_cursor ~read:party_menu ~max_steps:6 slot then
+    confirm_send_in ~log slot
+  else false
+
+let noop_level_up : L.game_steps =
+  {
+    next = (fun () -> L.Back);
+    open_list = (fun () -> false);
+    read_list = (fun () -> { L.offered = None; known = [] });
+    forget = (fun _ -> false);
+    leave_list = (fun () -> false);
+    decline = (fun () -> false);
+    evolution = (fun ~cancel:_ -> L.Ended);
+    log = ignore;
+  }
+
+let make ~log () : unit B.game_steps =
+  {
+    next_event;
+    use_move = use_move ~log;
+    switch_to = (fun ~slot:_ -> false);
+    send_in = send_in ~log;
+    run = (fun () -> ());
+    use_item = (fun _ -> false);
+    level_up = noop_level_up;
+    answer_use_next = (fun _ -> press ~cooldown_ms:dialog_cooldown_ms Wire.B);
+  }

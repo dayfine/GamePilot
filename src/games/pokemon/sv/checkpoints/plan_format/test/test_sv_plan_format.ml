@@ -83,6 +83,7 @@ type action = Sv_rules.Action.t =
   | Mash_button of { button : button; duration_ms : int; wait_ms : int }
   | Mash_until_overworld of { button : button; b_after_a : bool }
   | Open_menu
+  | Trainer_battle
 [@@deriving show]
 
 let where = "f: checkpoint.events[1].args."

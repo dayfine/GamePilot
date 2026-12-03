@@ -42,6 +42,7 @@ module Action = struct
     | Mash_button of { button : button; duration_ms : int; wait_ms : int }
     | Mash_until_overworld of { button : button; b_after_a : bool }
     | Open_menu
+    | Trainer_battle
 
   let to_string = function
     | Opening_movie -> "opening_movie"
@@ -61,6 +62,7 @@ module Action = struct
     | Mash_until_overworld { button; b_after_a = true } ->
         Printf.sprintf "mash_until_overworld %s b_after_a" (button_name button)
     | Open_menu -> "open_menu"
+    | Trainer_battle -> "trainer_battle"
 end
 
 module Postconditions = struct

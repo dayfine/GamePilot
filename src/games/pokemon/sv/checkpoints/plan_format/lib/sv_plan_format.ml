@@ -67,6 +67,7 @@ let action_of_plan ~game:_ = function
   | "mash_button" -> Some mash_button
   | "mash_until_overworld" -> Some mash_until_overworld
   | "open_menu" -> Some (no_args_action T.Action.Open_menu)
+  | "trainer_battle" -> Some (no_args_action T.Action.Trainer_battle)
   | _ -> None
 
 let postconditions_of_plan ~where obj = known_fields_only ~where [] obj

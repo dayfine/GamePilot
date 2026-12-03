@@ -54,6 +54,10 @@ module Action : sig
             the overworld; [b_after_a] (a plan's ["b_after_a": true]) B after
             each 2 s. *)
     | Open_menu  (** A plan's [open_menu]: X until the main menu. *)
+    | Trainer_battle
+        (** A plan's [trainer_battle]: play a trainer battle through
+            {!Pokemon_battle.Scripted_battle}, rotating past refused moves
+            (Disable / 0 PP) and sending in party backups on faint. *)
 
   include Engine_rules.ACTION with type t := t
 end
