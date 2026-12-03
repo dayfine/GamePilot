@@ -154,7 +154,8 @@ let test_forced_switch_in _ =
   assert_that !confirmed_slot (equal_to ~printer:string_of_int 1)
 
 (* Simulates low HP triggering a Potion from Bag before attacking on the next
-   action menu. *)
+   action menu: first A opens "Use this item", second A enters the party
+   column, third A applies the Potion. *)
 let test_heals_when_hp_low _ =
   let state = ref `Battle_menu in
   let menu_cursor = ref 0 in
@@ -167,7 +168,8 @@ let test_heals_when_hp_low _ =
     | `Battle_menu, Some Wire.Up -> menu_cursor := max 0 (!menu_cursor - 1)
     | `Battle_menu, Some Wire.A when !menu_cursor = 2 -> state := `Bag
     | `Battle_menu, Some Wire.A when !menu_cursor = 0 -> state := `Move_menu
-    | `Bag, Some Wire.A -> state := `Party_menu
+    | `Bag, Some Wire.A -> state := `Bag_submenu
+    | `Bag_submenu, Some Wire.A -> state := `Party_menu
     | `Party_menu, Some Wire.A ->
         healed := true;
         hp := green_hp;
@@ -182,7 +184,7 @@ let test_heals_when_hp_low _ =
     match !state with
     | `Battle_menu -> with_hp !hp (battle_menu_m !menu_cursor)
     | `Bag -> blank_m
-    | `Party_menu -> party_menu_m 0
+    | `Bag_submenu | `Party_menu -> party_menu_m 0
     | `Move_menu -> move_menu_m 0
     | `Overworld -> overworld_m
   in
@@ -193,6 +195,38 @@ let test_heals_when_hp_low _ =
   in
   assert_that res (equal_to (Ok ()));
   assert_that !healed (equal_to ~printer:string_of_bool true);
+  assert_that !attacked (equal_to ~printer:string_of_bool true)
+
+(* Simulates an arena intro pan falsely matching the overworld probe before
+   Turn 1 starts: next_event must ignore overworld until a battle or party
+   menu has been seen. *)
+let test_ignores_overworld_before_first_menu _ =
+  let state = ref `Intro_pan in
+  let intro_b = ref 0 in
+  let attacked = ref false in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Intro_pan, Some Wire.B ->
+        incr intro_b;
+        if !intro_b >= 2 then state := `Battle_menu
+    | `Battle_menu, Some Wire.A -> state := `Move_menu
+    | `Move_menu, Some Wire.A ->
+        attacked := true;
+        state := `Overworld
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Intro_pan | `Overworld -> overworld_m
+    | `Battle_menu -> battle_menu_m 0
+    | `Move_menu -> move_menu_m 0
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~picture ~log:ignore ())
+  in
+  assert_that res (equal_to (Ok ()));
   assert_that !attacked (equal_to ~printer:string_of_bool true)
 
 (* Simulates empty Medicine pocket: pressing A in Bag never opens party menu,
@@ -238,6 +272,8 @@ let () =
            >:: test_disabled_move_backs_out_and_rotates;
            "forced switch-in selects party slot 1" >:: test_forced_switch_in;
            "heals from Bag when active HP is low" >:: test_heals_when_hp_low;
+           "ignores overworld false positive before first menu"
+           >:: test_ignores_overworld_before_first_menu;
            "backs out of empty Bag and attacks"
            >:: test_heal_unavailable_falls_through;
          ])

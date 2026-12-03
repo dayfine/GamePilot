@@ -7,6 +7,8 @@ let dialog_cooldown_ms = 250
 let nav_cooldown_ms = 200
 let settle_ms = 450
 let bag_open_timeout_ms = 1_200
+let bag_settle_ms = 1_200
+let bag_apply_wait_ms = 2_000
 let move_open_timeout_ms = 2_500
 let refuse_check_ms = 3_200
 let poll_ms = 120
@@ -60,18 +62,41 @@ let step_cursor ~read ~max_steps target =
   in
   loop 0
 
-let next_event ~timeout_ms =
+let poll_menu ~seen_battle =
+  if Option.is_some (battle_menu ()) then (
+    seen_battle := true;
+    Some B.Action_menu)
+  else if Option.is_some (party_menu ()) then (
+    seen_battle := true;
+    Some B.Switch_in)
+  else None
+
+let poll_event ~seen_battle =
+  match read_frame () with
+  | Some m when Option.is_some (Battle_menu.read m) ->
+      seen_battle := true;
+      `Event B.Action_menu
+  | Some m when Option.is_some (Battle_party_menu.read m) ->
+      seen_battle := true;
+      `Event B.Switch_in
+  | Some m when !seen_battle && Overworld.shown m ->
+      wait_ms settle_ms;
+      if overworld_shown () then `Event B.Battle_over else `Retry
+  | _ -> (
+      match poll_menu ~seen_battle with
+      | Some ev -> `Event ev
+      | None -> `Advance)
+
+let next_event ~seen_battle ~timeout_ms =
   let deadline = now_ms () + timeout_ms in
   let rec loop () =
-    if overworld_shown () then (
-      wait_ms settle_ms;
-      if overworld_shown () then B.Battle_over else loop ())
-    else if Option.is_some (battle_menu ()) then B.Action_menu
-    else if Option.is_some (party_menu ()) then B.Switch_in
-    else if now_ms () >= deadline then B.Timed_out
-    else (
-      press ~cooldown_ms:dialog_cooldown_ms Wire.B;
-      loop ())
+    match poll_event ~seen_battle with
+    | `Event ev -> ev
+    | `Retry -> loop ()
+    | `Advance when now_ms () >= deadline -> B.Timed_out
+    | `Advance ->
+        press ~cooldown_ms:dialog_cooldown_ms Wire.B;
+        loop ()
   in
   loop ()
 
@@ -143,9 +168,9 @@ let rec back_out_bag attempts =
     back_out_bag (attempts - 1))
 
 let apply_heal_item ~log target_slot =
-  ignore (step_cursor ~read:party_menu ~max_steps:party_slots target_slot);
   press ~cooldown_ms:settle_ms Wire.A;
-  wait_ms settle_ms;
+  press_times target_slot Wire.Down;
+  press ~cooldown_ms:bag_apply_wait_ms Wire.A;
   log "SV battle: used healing item";
   true
 
@@ -153,7 +178,7 @@ let use_item ~log (item : unit B.item) =
   ignore (step_cursor ~read:battle_menu ~max_steps:battle_menu_slots bag_slot);
   press ~cooldown_ms:settle_ms Wire.A;
   ignore (wait_until ~timeout_ms:bag_open_timeout_ms battle_menu_closed);
-  wait_ms settle_ms;
+  wait_ms bag_settle_ms;
   press_times item.row Wire.Down;
   press ~cooldown_ms:settle_ms Wire.A;
   match wait_until ~timeout_ms:move_open_timeout_ms party_menu with
@@ -179,8 +204,9 @@ let noop_level_up : L.game_steps =
   }
 
 let make ~log () : unit B.game_steps =
+  let seen_battle = ref false in
   {
-    next_event;
+    next_event = next_event ~seen_battle;
     use_move = use_move ~log;
     switch_to = (fun ~slot:_ -> false);
     send_in = send_in ~log;
