@@ -27,6 +27,7 @@ let quiet_wait_ms = 300
 let probes_before_recovery = 6
 let recovery_cycle_probes = 4
 let recovery_b_step = 2
+let max_move_select_nudges = 3
 
 let input steps : screen Input.game_steps =
   { read_screen = steps.read_screen; submit = steps.submit; now = steps.now }
@@ -91,8 +92,13 @@ let handle_battle_slot inp ~flee ~slot ~flee_tries ~picked_move =
   in
   (flee_tries, picked_move)
 
+(* After picking a move, suppress [nudge_stuck] for the first
+   [max_move_select_nudges] quiet probes so Turn 1 move-select does not drift
+   with [Down; A], then allow [nudge_stuck] to recover a faint-switch party
+   screen. *)
 let nudge_after_failed_probe inp ~btn ~nudges ~picked_move =
-  if picked_move then Input.press inp Wire.A mash_release_ms
+  if picked_move && nudges < max_move_select_nudges then
+    Input.press inp Wire.A mash_release_ms
   else nudge_stuck inp ~btn ~nudges
 
 type mash_state = {

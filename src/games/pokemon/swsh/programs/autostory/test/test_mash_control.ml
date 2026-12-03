@@ -16,6 +16,7 @@ let short_timeout_ms = 1_000
 let reads_per_failed_probe = 4
 let nudges_before_reset = 5
 let total_stuck_nudges = 10
+let move_select_nudges = 3
 let first_down_a_nudge = 6
 let first_b_nudge = 8
 
@@ -171,7 +172,7 @@ let test_timeout _ =
 let test_closed_loop_move_three _ =
   let screens =
     [ battle_screen 0; quiet_screen ]
-    @ failed_probes total_stuck_nudges
+    @ failed_probes move_select_nudges
     @ [ battle_screen 0 ]
     @ open_menu_probe
   in
@@ -194,16 +195,44 @@ let test_closed_loop_move_three _ =
   assert_that before_first_x
     (equal_to ~printer:button_list_printer
        [ Wire.A; Wire.Down; Wire.Down; Wire.A ]);
-  (* While in battle (picked_move = true), failed X probes press only A —
-     nudge_stuck's Down; A and B are suppressed. *)
-  for i = 0 to total_stuck_nudges - 2 do
+  (* While in battle (picked_move = true), the first [move_select_nudges]
+     failed X probes press only A. *)
+  for i = 0 to move_select_nudges - 2 do
     assert_that (List.nth nudges i)
       (equal_to ~printer:button_list_printer [ Wire.A ])
   done;
   (* Turn 2 on Some 0 presses A once without re-sending Down; Down; A. *)
   assert_that
-    (List.nth nudges (total_stuck_nudges - 1))
+    (List.nth nudges (move_select_nudges - 1))
     (equal_to ~printer:button_list_printer [ Wire.A; Wire.A ])
+
+let test_faint_switch_recovery_after_picked_move _ =
+  let screens =
+    [ battle_screen 0; quiet_screen ]
+    @ failed_probes total_stuck_nudges
+    @ open_menu_probe
+  in
+  let steps, pressed, closed = fake_game_steps screens in
+  let result =
+    Mash.mash_until_overworld steps ~b_after_a:true ~timeout_ms:long_timeout_ms
+  in
+  let nudges = nudges_after_x (pressed ()) in
+  assert_that result is_ok_unit;
+  assert_that (closed ()) (equal_to ~printer:string_of_int 1);
+  (* First 3 quiet probes after picked_move press A even with b_after_a=true. *)
+  for i = 0 to move_select_nudges - 1 do
+    assert_that (List.nth nudges i)
+      (equal_to ~printer:button_list_printer [ Wire.A ])
+  done;
+  (* Once nudges >= 3, nudge_stuck takes over: btn (B) before recovery,
+     then Down; A at first_down_a_nudge to recover a faint-switch screen. *)
+  for i = move_select_nudges to first_down_a_nudge - 1 do
+    assert_that (List.nth nudges i)
+      (equal_to ~printer:button_list_printer [ Wire.B ])
+  done;
+  assert_that
+    (List.nth nudges first_down_a_nudge)
+    (equal_to ~printer:button_list_printer [ Wire.Down; Wire.A ])
 
 let test_flee_wild_battle _ =
   let screens = [ battle_screen 0; battle_screen 3 ] @ open_menu_probe in
@@ -260,6 +289,8 @@ let () =
            "timeout" >:: test_timeout;
            "closed-loop move 3 and battle nudge suppression"
            >:: test_closed_loop_move_three;
+           "faint-switch recovery after picked_move"
+           >:: test_faint_switch_recovery_after_picked_move;
            "flee wild battle" >:: test_flee_wild_battle;
            "flee trainer fallback" >:: test_flee_trainer_fallback;
          ])
