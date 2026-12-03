@@ -3,7 +3,7 @@ module Input = Switch.Menu_input
 
 type screen = {
   main_menu : bool;
-  battle_menu : bool;
+  battle_slot : int option;
   dialog : Swsh_readers.Dialog_box.t;
   fade : Swsh_readers.Fade.t;
 }
@@ -47,34 +47,107 @@ let nudge_stuck inp ~btn ~nudges =
   else if step = recovery_b_step then Input.press inp Wire.B mash_release_ms
   else Input.press inp btn mash_release_ms
 
-let mash_until_overworld steps ~b_after_a ~timeout_ms =
+let fight_slot = 0
+let run_slot = 3
+let max_flee_tries = 2
+let move_menu_timeout_ms = 1_500
+let move_menu_settle_ms = 300
+let move_step_ms = 300
+
+let open_move_three inp =
+  Input.press inp Wire.A mash_release_ms;
+  let opened =
+    Input.wait_for inp ~timeout_ms:move_menu_timeout_ms (fun s ->
+        Option.is_none s.battle_slot)
+  in
+  if not opened then false
+  else (
+    Input.wait inp move_menu_settle_ms;
+    Input.press inp Wire.Down move_step_ms;
+    Input.press inp Wire.Down move_step_ms;
+    Input.press inp Wire.A mash_release_ms;
+    true)
+
+let slot_nav_button ~slot ~target =
+  if slot = target then Wire.A
+  else if target = run_slot && slot = fight_slot then Wire.Up
+  else if target = fight_slot && slot = run_slot then Wire.Down
+  else if slot < target then Wire.Down
+  else Wire.Up
+
+let step_toward_slot inp ~slot ~target ~picked_move =
+  if slot = target && target = fight_slot && not picked_move then
+    open_move_three inp
+  else (
+    Input.press inp (slot_nav_button ~slot ~target) mash_release_ms;
+    picked_move)
+
+let handle_battle_slot inp ~flee ~slot ~flee_tries ~picked_move =
+  let want_run = flee && flee_tries < max_flee_tries in
+  let target = if want_run then run_slot else fight_slot in
+  let picked_move = step_toward_slot inp ~slot ~target ~picked_move in
+  let flee_tries =
+    if want_run && slot = run_slot then flee_tries + 1 else flee_tries
+  in
+  (flee_tries, picked_move)
+
+let nudge_after_failed_probe inp ~btn ~nudges ~picked_move =
+  if picked_move then Input.press inp Wire.A mash_release_ms
+  else nudge_stuck inp ~btn ~nudges
+
+type mash_state = {
+  quiet : int;
+  nudges : int;
+  flee_tries : int;
+  picked_move : bool;
+}
+
+type step_outcome =
+  | Done of (unit, Failure.cause) result
+  | Continue of mash_state
+
+let probe_overworld steps inp ~btn state =
+  Input.press inp Wire.X probe_x_release_ms;
+  if (steps.read_screen ()).main_menu then Done (steps.close_menu ())
+  else (
+    (* Not free control yet (move-select, faint-switch party screen, or cutscene). *)
+    nudge_after_failed_probe inp ~btn ~nudges:state.nudges
+      ~picked_move:state.picked_move;
+    Continue { state with quiet = 0; nudges = state.nudges + 1 })
+
+let step_screen steps inp ~flee ~btn state (s : screen) =
+  match s.battle_slot with
+  | Some slot ->
+      let flee_tries, picked_move =
+        handle_battle_slot inp ~flee ~slot ~flee_tries:state.flee_tries
+          ~picked_move:state.picked_move
+      in
+      Continue { quiet = 0; nudges = 0; flee_tries; picked_move }
+  | None when s.dialog <> No_dialog || s.fade <> None ->
+      (* Reset [nudges] on dialog or fade so cutscene ticks do not accumulate
+         and open Pokémon Summary right as battle or free control begins. *)
+      Input.press inp btn mash_release_ms;
+      Continue { state with quiet = 0; nudges = 0 }
+  | None when state.quiet >= quiet_before_x ->
+      probe_overworld steps inp ~btn state
+  | None ->
+      Input.wait inp quiet_wait_ms;
+      Continue { state with quiet = state.quiet + 1 }
+
+let mash_until_overworld ?(flee = false) steps ~b_after_a ~timeout_ms =
   let inp = input steps in
   let btn = mash_button ~b_after_a in
   let deadline = steps.now () +. float_of_int timeout_ms in
-  let rec loop ~quiet ~nudges =
+  let rec loop state =
     let s = steps.read_screen () in
     if s.main_menu then steps.close_menu ()
     else if steps.now () >= deadline then
       Error
         (Failure.cause "mash_timeout"
            "SwSh did not reach free overworld control within timeout")
-    else if s.battle_menu then (
-      Input.press inp Wire.A mash_release_ms;
-      loop ~quiet:0 ~nudges:0)
-    else if s.dialog <> No_dialog || s.fade <> None then (
-      (* Reset [nudges] on dialog or fade so cutscene ticks do not accumulate
-         and open Pokémon Summary right as battle or free control begins. *)
-      Input.press inp btn mash_release_ms;
-      loop ~quiet:0 ~nudges:0)
-    else if quiet >= quiet_before_x then (
-      Input.press inp Wire.X probe_x_release_ms;
-      if (steps.read_screen ()).main_menu then steps.close_menu ()
-      else (
-        (* Not free control yet (move-select, faint-switch party screen, or cutscene). *)
-        nudge_stuck inp ~btn ~nudges;
-        loop ~quiet:0 ~nudges:(nudges + 1)))
-    else (
-      Input.wait inp quiet_wait_ms;
-      loop ~quiet:(quiet + 1) ~nudges)
+    else
+      match step_screen steps inp ~flee ~btn state s with
+      | Done result -> result
+      | Continue next -> loop next
   in
-  loop ~quiet:0 ~nudges:0
+  loop { quiet = 0; nudges = 0; flee_tries = 0; picked_move = false }

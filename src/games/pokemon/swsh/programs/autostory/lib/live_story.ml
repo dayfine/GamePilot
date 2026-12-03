@@ -57,12 +57,12 @@ let read_options_screen () : Set_options.screen =
   | Some m -> options_of_measurements m
 
 let empty_mash : Mash_control.screen =
-  { main_menu = false; battle_menu = false; dialog = No_dialog; fade = None }
+  { main_menu = false; battle_slot = None; dialog = No_dialog; fade = None }
 
 let mash_of_measurements m : Mash_control.screen =
   {
     main_menu = Main_menu.shown m;
-    battle_menu = Battle_menu.shown m;
+    battle_slot = Battle_menu.selected_slot m;
     dialog = Dialog_box.read m;
     fade = Fade.read m;
   }
@@ -178,10 +178,11 @@ let run_new_game ~options ~picture ~log _ args =
       Effects.with_probes (new_game_probes ~picture) (fun () ->
           New_game.run steps choices)
 
-let game_actions ~options ~picture ~log ~options_steps =
+let game_actions ~options ~picture ~log ~menu_steps ~options_steps =
   [
     ("new_game", run_new_game ~options ~picture ~log);
     ("set_options", fun _ _ -> Set_options.run options_steps);
+    ("use_potion", fun _ _ -> Menu_control.use_potion menu_steps);
   ]
 
 let mk_menu_steps ~log : Menu_control.game_steps =
@@ -225,11 +226,12 @@ let make_steps ~options ~picture ~log : Story_checkpoint.game_steps =
   {
     walk;
     mash_until_overworld =
-      (fun ~b_after_a ->
-        Mash_control.mash_until_overworld mash_steps ~b_after_a
+      (fun ~flee ~b_after_a ->
+        Mash_control.mash_until_overworld ~flee mash_steps ~b_after_a
           ~timeout_ms:default_mash_timeout_ms);
     open_menu = (fun () -> Menu_control.open_menu menu_steps);
-    game_actions = game_actions ~options ~picture ~log ~options_steps;
+    game_actions =
+      game_actions ~options ~picture ~log ~menu_steps ~options_steps;
     read_position = (fun () -> None);
     run_builtin = run_builtin menu_steps mash_steps;
     save = (fun () -> Menu_control.save_game menu_steps);
