@@ -30,15 +30,16 @@ let is_backup ~slot ~move_slots =
   all_of
     [
       field
-        (fun (b : Frlg_battle.Battle_script.backup) -> b.slot)
+        (fun (b : Pokemon_battle.Battle_script.backup) -> b.slot)
         (equal_to ~msg:"battle slot" ~printer:string_of_int slot);
       field
-        (fun (b : Frlg_battle.Battle_script.backup) -> b.move_slots)
+        (fun (b : Pokemon_battle.Battle_script.backup) -> b.move_slots)
         (equal_to ~msg:"move slots" ~printer:ints move_slots);
     ]
 
 (* The script's fallback: the lead's slots and the backups. *)
-let attacks ~slots ~backups (s : Frlg_battle.Battle_script.t) =
+let attacks ~slots ~backups
+    (s : Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t) =
   match s.fallback with
   | Attack a ->
       assert_that a.slots (equal_to ~msg:"lead's slots" ~printer:ints slots);

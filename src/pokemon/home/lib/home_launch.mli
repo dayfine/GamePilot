@@ -14,6 +14,11 @@
     A (8 s) connect it; the box screen must show within 30 s more
     ({!Box_view.shown}). *)
 
+val open_game_from_menu : log:(string -> unit) -> (unit, string) result
+(** From Pokémon HOME's main menu, with {!Box_view.probes} and
+    {!Home_menus.probes} already subscribed: opens the game list, selects the
+    game's tile, connects, and waits for {!Box_view.shown}. *)
+
 val to_boxes :
   log:(string -> unit) ->
   picture:Wire.box ->

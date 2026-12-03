@@ -1,4 +1,4 @@
-(** Wire protocol v1.21 (protocol/v1): message types and their JSON codec.
+(** Wire protocol v1.27 (protocol/v1): message types and their JSON codec.
 
     The codec lives in one module per message family ([Command], [Probe],
     [Probe_result], [Backend], [Jsonrpc], [Jsonrpc_call],
@@ -116,6 +116,7 @@ type probe_spec = Probe.probe_spec = {
   color_range : color_range option;  (** [core.color_count@1] only *)
   test : Line_shares.test;  (** [core.line_shares@1] only; else [[]] *)
   find : Blob_find.params option;  (** [core.find@1] only *)
+  motion_flow : Motion_flow.params option;  (** [core.motion_flow@1] only *)
 }
 (** [kind] is an open set, e.g. ["core.color_stats@1"]. Programs build specs
     with the constructors below. *)
@@ -165,6 +166,9 @@ module Line_shares = Line_shares
 module Blob_find = Blob_find
 (** [core.find@1]'s params and blobs. *)
 
+module Motion_flow = Motion_flow
+(** [core.motion_flow@1]'s params and optical-flow readings. *)
+
 val line_shares_probe :
   id:string ->
   box:box ->
@@ -191,6 +195,20 @@ val gray_pixels_probe : id:string -> box:box -> delivery:delivery -> probe_spec
     resized to game pixels, so a crop of them uploads as a template at its game
     size. Every frame carries [box.w * box.h] game pixels: keep the box small
     and subscribe it only while it is needed. *)
+
+val motion_flow_probe :
+  ?scale:float ->
+  ?grid:Motion_flow.grid ->
+  ?min_dt_ms:float ->
+  ?include_cells:bool ->
+  id:string ->
+  box:box ->
+  delivery:delivery ->
+  unit ->
+  (probe_spec, string) result
+(** [core.motion_flow@1]: grid phase-correlation optical flow over [box] between
+    consecutive evaluated frames; [Error] if any setting is outside its allowed
+    range. *)
 
 type rgb = Probe_result.rgb = { r : float; g : float; b : float }
 (** A colour measured over many pixels, each channel on 0..255. *)
@@ -219,6 +237,9 @@ type probe_result = Probe_result.probe_result =
   | Gray_pixels of { width : int; height : int; pixels : string }
       (** [core.gray_pixels@1]: the box's pixels as 8-bit grayscale in game
           pixels, row by row ([width * height] bytes). *)
+  | Motion_flow of Motion_flow.t
+      (** [core.motion_flow@1]: grid phase-correlation optical flow between
+          consecutive evaluated frames. *)
   | Other of json  (** a kind this side does not know yet, kept verbatim *)
 
 type frame = Probe_result.frame = {

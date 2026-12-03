@@ -1,0 +1,45 @@
+{
+  "jsonrpc": "2.0",
+  "id": 68,
+  "method": "subscribe",
+  "params": {
+    "probes": [
+      {
+        "id": "ground_flow",
+        "kind": "core.motion_flow@1",
+        "box": {
+          "x": 0.05,
+          "y": 0.55,
+          "w": 0.9,
+          "h": 0.35
+        },
+        "delivery": "latest",
+        "scale": 0.25,
+        "grid": {
+          "cols": 2,
+          "rows": 2
+        },
+        "min_dt_ms": 0.0,
+        "include_cells": false
+      },
+      {
+        "id": "sky_flow",
+        "kind": "core.motion_flow@1",
+        "box": {
+          "x": 0.05,
+          "y": 0.1,
+          "w": 0.9,
+          "h": 0.25
+        },
+        "delivery": "every",
+        "scale": 0.25,
+        "grid": {
+          "cols": 2,
+          "rows": 1
+        },
+        "min_dt_ms": 60.0,
+        "include_cells": true
+      }
+    ]
+  }
+}

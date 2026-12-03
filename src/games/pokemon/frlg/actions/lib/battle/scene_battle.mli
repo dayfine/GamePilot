@@ -19,7 +19,9 @@ val run :
 
 val play :
   log:(string -> unit) ->
-  fight:(Frlg_battle.Battle_script.t -> Frlg_battle.Scripted_battle.outcome) ->
+  fight:
+    (Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t ->
+    Pokemon_battle.Scripted_battle.outcome) ->
   may_lose:bool ->
   (unit, Pokemon_engine.Failure.cause) result
 (** {!run} on {!Trainer_battles.live_game_steps}. *)

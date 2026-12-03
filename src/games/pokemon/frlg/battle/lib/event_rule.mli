@@ -10,11 +10,12 @@
     or without one (a trainer's lines before and after the battle: Lea & Jed's
     defeat text sat with no arrow until mg-05 testing 1 timed out).
 
-    A level-up stats window is reported at once as {!Battle.Level_up} so
-    {!Level_up} handles the level-up and any moves or evolutions that follow;
-    once a level-up has shown in this battle, an evolution screen is reported as
-    {!Battle.Evolution} rather than pressed through with B. The fork's Mail
-    Glitch battle loop presses B on any battle text held 1.5 s
+    A level-up stats window is reported at once as
+    {!Pokemon_battle.Battle.Level_up} so {!Pokemon_battle.Level_up} handles the
+    level-up and any moves or evolutions that follow; once a level-up has shown
+    in this battle, an evolution screen is reported as
+    {!Pokemon_battle.Battle.Evolution} rather than pressed through with B. The
+    fork's Mail Glitch battle loop presses B on any battle text held 1.5 s
     (Programs/MailGlitch/PokemonFRLG_MailGlitchBattle.cpp); its AutoStory loop
     holds for an evolution only after a turn that attacked. B never answers YES.
     The battle is over once no battle screen has shown for {!over_after_ms},
@@ -38,7 +39,7 @@ val leveled_up : state -> bool
 
 (** The answer to a look. *)
 type step =
-  | Report of Battle.event  (** [next_event] returns this *)
+  | Report of Pokemon_battle.Battle.event  (** [next_event] returns this *)
   | Press of Wire.button  (** then look again *)
   | Look  (** nothing to do yet: look again *)
 

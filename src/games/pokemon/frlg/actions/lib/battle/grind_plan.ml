@@ -1,5 +1,5 @@
 module J = Json_field
-module B = Frlg_battle
+module B = Pokemon_battle
 
 type lead = Switch_to_sweeper
 

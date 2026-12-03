@@ -1,11 +1,13 @@
-module B = Frlg_battle
+module B = Pokemon_battle
 module Failure = Pokemon_engine.Failure
 
 type outcome = Won of int | Lost of { battle : int; why : string }
 
 type game_steps = {
   await_battle : unit -> (unit, Failure.cause) result;
-  fight : B.Battle_script.t -> B.Scripted_battle.outcome;
+  fight :
+    Frlg_readers.Bag_screen.pocket B.Battle_script.t ->
+    B.Scripted_battle.outcome;
   settle : unit -> (unit, Failure.cause) result;
   log : string -> unit;
 }

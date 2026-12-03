@@ -1,0 +1,25 @@
+(library
+ (name pokemon_level_up_fake)
+ (modules level_up_fake)
+ (libraries gamepilot.pokemon_battle))
+
+(test
+ (name test_scripted_battle)
+ (modules test_scripted_battle)
+ (libraries
+  gamepilot.table_test
+  gamepilot.pokemon_battle
+  pokemon_level_up_fake))
+
+(test
+ (name test_level_up)
+ (modules test_level_up)
+ (libraries
+  gamepilot.table_test
+  gamepilot.pokemon_battle
+  pokemon_level_up_fake))
+
+(test
+ (name test_wild_flee)
+ (modules test_wild_flee)
+ (libraries gamepilot.table_test gamepilot.pokemon_battle))

@@ -294,8 +294,11 @@ void Server::send_probe_results(std::int64_t seq, double t_ms) {
       continue;
     }
     std::vector<std::pair<std::string, ProbeResult>> results;
-    for (const FrameProbe& probe : client->probes) {
-      results.emplace_back(probe.spec.id, evaluate_probe(probe, frame));
+    for (FrameProbe& probe : client->probes) {
+      if (std::optional<ProbeResult> result =
+              evaluate_probe(probe, frame, t_ms)) {
+        results.emplace_back(probe.spec.id, std::move(*result));
+      }
     }
     if (has_every_probe(*client)) {
       if (client->last_every_frame && seq > client->last_every_frame->seq + 1) {
@@ -715,6 +718,9 @@ pa::JsonObject Server::dispatch_input(ClientConnection& client,
       sent_mask_.reset();
       rebase_pacing();
       for (auto& other : clients_) {
+        for (FrameProbe& probe : other->probes) {
+          reset_probe_state(probe);
+        }
         other->sent_results.forget_all();
         other->last_every_frame.reset();
       }

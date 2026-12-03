@@ -1,7 +1,7 @@
 (* Running from a wild battle against fake game steps that answer from a list of
    events: the RUNs chosen and the outcome. *)
 
-open Frlg_battle
+open Pokemon_battle
 
 (* A flee only reads events and presses RUN; any other verb fails the test. *)
 let not_a_flee_verb () = failwith "not a flee's verb"
@@ -18,7 +18,7 @@ let not_a_flee_level_up : Level_up.game_steps =
     log = ignore;
   }
 
-let fake_game_steps events runs : Battle.game_steps =
+let fake_game_steps events runs : unit Battle.game_steps =
   let events = Queue.of_seq (List.to_seq events) in
   {
     next_event =

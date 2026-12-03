@@ -66,8 +66,8 @@ type game_steps = {
       (** In the open bag: confirms Rare Candy is under the cursor, chooses USE
           and picks [slot] (from 1) on the party menu. Leaves the bag open on
           [No_candy] so the caller can close it once. *)
-  level_up : Frlg_battle.Level_up.game_steps;
-      (** The party menu's: {!Frlg_battle.Level_up.Back} is the bag. *)
+  level_up : Pokemon_battle.Level_up.game_steps;
+      (** The party menu's: {!Pokemon_battle.Level_up.Back} is the bag. *)
   close_bag : unit -> (unit, Pokemon_engine.Failure.cause) result;
       (** From the bag, back to the overworld; [Error] as {!open_bag}. *)
   log : string -> unit;
@@ -76,7 +76,7 @@ type game_steps = {
     context's screens (the overworld, the bag and the party menu). *)
 
 type result =
-  | Used of Frlg_battle.Level_up.outcome
+  | Used of Pokemon_battle.Level_up.outcome
       (** [levels] is 0 when the candy had no effect (a Lv 100 member) *)
   | Out_of_candies
   | Failed of string
@@ -85,17 +85,17 @@ type result =
 
 val use_one :
   game_steps ->
-  Frlg_battle.Level_up_policy.policy ->
-  member:Frlg_battle.Level_up.member ->
+  Pokemon_battle.Level_up_policy.policy ->
+  member:Pokemon_battle.Level_up.member ->
   result
 (** One candy on the member while the bag is already open on Rare Candy:
-    {!Frlg_battle.Level_up.run} with it alone, leaving the bag open on [Used] or
-    [Out_of_candies]. *)
+    {!Pokemon_battle.Level_up.run} with it alone, leaving the bag open on [Used]
+    or [Out_of_candies]. *)
 
 val run :
   game_steps ->
-  Frlg_battle.Level_up_policy.policy ->
-  member:Frlg_battle.Level_up.member ->
+  Pokemon_battle.Level_up_policy.policy ->
+  member:Pokemon_battle.Level_up.member ->
   result
 (** One candy on the member, from the overworld back to it: opens the bag, calls
     {!use_one}, and closes the bag on [Used] or [Out_of_candies]. *)

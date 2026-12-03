@@ -4,8 +4,8 @@
    strategy's script. *)
 
 open Frlg_actions
-open Frlg_level_up_fake
-module B = Frlg_battle
+open Pokemon_level_up_fake
+module B = Pokemon_battle
 
 let case name input expectation = { Table_test.name; input; expectation }
 let strategies = Result.get_ok (Grind_plan.load_strategies ())
@@ -160,7 +160,8 @@ let level_up_steps offered call : B.Level_up.game_steps =
   in
   { base with log }
 
-let fake_battle_game_steps (b : fake_battle) calls : B.Battle.game_steps =
+let fake_battle_game_steps (b : fake_battle) calls :
+    Frlg_readers.Bag_screen.pocket B.Battle.game_steps =
   let events = Queue.of_seq (List.to_seq b.events) in
   let call s = calls := s :: !calls in
   let take q d = Option.value (Queue.take_opt q) ~default:d in

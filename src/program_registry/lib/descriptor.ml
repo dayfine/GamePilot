@@ -7,6 +7,7 @@ type rules =
   | Pokemon_grid
   | Plza_story
   | Pokemon_home
+  | Pokemon_home_dex_sync_sv
   | Plza_gifts
   | Bdsp_underground
   | Bdsp_static_rng

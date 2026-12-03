@@ -124,9 +124,10 @@
   gamepilot.frlg_readers
   gamepilot.frlg_overworld
   gamepilot.frlg_actions
+  gamepilot.pokemon_battle
   gamepilot.frlg_battle
   gamepilot.frlg_rng
-  frlg_level_up_fake
+  pokemon_level_up_fake
   gamepilot.run_options
   frlg_overworld_fixtures
   image_probe_fixtures))
@@ -170,6 +171,7 @@
   matchers
   gamepilot.pokemon_engine
   gamepilot.room_policy
+  gamepilot.pokemon_battle
   gamepilot.frlg_battle
   gamepilot.frlg_actions)
  (preprocess

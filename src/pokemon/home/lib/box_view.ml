@@ -39,6 +39,27 @@ let ctr =
 let slash_id = "home.box.slash"
 let counter : F.t = { x = 150; y = 780; w = 150; h = 34 }
 
+type rgb_bounds = {
+  min_r : int;
+  min_g : int;
+  min_b : int;
+  max_r : int;
+  max_g : int;
+  max_b : int;
+}
+
+let multi_select_id = "home.box.multi_select"
+let multi_select_box : F.t = { x = 915; y = 4; w = 90; h = 12 }
+
+let multi_select_rgb =
+  { min_r = 0; min_g = 140; min_b = 0; max_r = 80; max_g = 255; max_b = 100 }
+
+let multi_select_min =
+  (multi_select_rgb.min_r, multi_select_rgb.min_g, multi_select_rgb.min_b)
+
+let multi_select_max =
+  (multi_select_rgb.max_r, multi_select_rgb.max_g, multi_select_rgb.max_b)
+
 let digit_box k : F.t =
   {
     x = ctr.digits_left + (ctr.advance * k) - ctr.window_slack;
@@ -109,6 +130,8 @@ let all_slots pane =
 
 let probes t =
   F.template_probe ~ink slash_id counter t.slash
+  :: F.count_probe multi_select_id multi_select_box ~min:multi_select_min
+       ~max:multi_select_max
   :: List.concat_map
        (fun k ->
          List.map
@@ -213,6 +236,15 @@ let empty m s =
   | None -> false
 
 let occupied m s = Option.is_some (stats m (slot_id s)) && not (empty m s)
+let pane_empty m pane = List.for_all (empty m) (all_slots pane)
+let pane_occupied m pane = List.exists (occupied m) (all_slots pane)
+let min_multi_select = 0.4
+
+let multi_select m =
+  Option.fold ~none:false
+    ~some:(fun share -> share >= min_multi_select)
+    (Switch.Color_share.read m multi_select_id)
+
 let min_arrow = 0.15
 
 let cursor_at m s =
