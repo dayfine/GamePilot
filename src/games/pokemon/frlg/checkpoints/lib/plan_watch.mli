@@ -3,7 +3,10 @@
     that runs a plan shows: a checkpoint, and the shadow plans ({!Shadow_plan})
     of the pre-flight and the make-room party read. *)
 
-val create : Pokemon_engine.Plan.checkpoint -> Watch_report.t
+val create :
+  ?watch_run:(bool option -> Wire.Watch_run.t) ->
+  Pokemon_engine.Plan.checkpoint ->
+  Watch_report.t
 (** {!Pokemon_engine.Plan_watch.create}: the checkpoint's events, all pending;
     shows the plan. *)
 
