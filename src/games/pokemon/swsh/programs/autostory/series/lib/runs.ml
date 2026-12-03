@@ -99,14 +99,20 @@ let check_options ~options (plans : Swsh_engine.Plan.t list) =
 
 let reload_save = Switch_series.reload_game_save Live_story.enter_save
 
+let watch_run_of (progress : Series_runner.progress) = function
+  | None -> progress None
+  | Some true -> progress (Some Trials.Passed)
+  | Some false -> progress (Some (Trials.Failed { at = ""; repeats = false }))
+
 let run_trial ~mode ~options ~policy ~save_after_pass ~runs_dir daemons
-    (plan : Swsh_engine.Plan.t) (trial : Series_chain.trial) =
+    (plan : Swsh_engine.Plan.t) (trial : Series_chain.trial) ~progress =
   let checkpoint = plan.checkpoint in
   let save_end = Series_chain.should_save_end ~policy ~save_after_pass trial in
   let reload_save =
     if Series_chain.needs_reload trial ~attempt:1 then Some reload_save
     else None
   in
+  let watch_run = watch_run_of progress in
   Ok
     (Switch_series.run_attempt ~daemons ~runs_dir
        ~checkpoint_id:checkpoint.checkpoint_id
@@ -115,17 +121,25 @@ let run_trial ~mode ~options ~policy ~save_after_pass ~runs_dir daemons
        ~already_at_start:(Series_chain.trial_already_at_start trial ~attempt:1)
        ~expectation:(initial_screen_of checkpoint)
        ?reload_save
-       ~create_report:(fun () -> Swsh_engine.Plan_watch.create checkpoint)
+       ~create_report:(fun () ->
+         Swsh_engine.Plan_watch.create ~watch_run checkpoint)
        ~failed ~result_of
        (run_checkpoint ~mode ~options ~save_end plan))
 
 let run_plans ~mode ~options ~save_after_pass ~runs_dir ~policy plans daemons =
-  Series_runner.run_plans ~mode ~policy ~now_ms:Run_record.now_ms
-    ~log:print_endline
-    ~entry_id:(fun (p : Swsh_engine.Plan.t) -> p.checkpoint.checkpoint_id)
-    ~run_trial:
-      (run_trial ~mode ~options ~policy ~save_after_pass ~runs_dir daemons)
-    ~trial_of plans
+  let hooks : _ Series_runner.hooks =
+    {
+      entry_id = (fun (p : Swsh_engine.Plan.t) -> p.checkpoint.checkpoint_id);
+      prepare = (fun p ~next:_ -> Ok p);
+      run_trial =
+        run_trial ~mode ~options ~policy ~save_after_pass ~runs_dir daemons;
+      trial_of;
+      verdict_note = (fun _ -> "");
+      on_pass = (fun _ ~next:_ _ -> ());
+    }
+  in
+  Series_runner.run ~mode ~policy ~now_ms:Run_record.now_ms ~log:print_endline
+    hooks plans
 
 let run_series ~program ~options ~viewport plan_dir (f : unit Run_flags.flags) =
   let* mode = Run_flags.require_whole_checkpoint ~game:"SwSh" f in
