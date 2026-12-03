@@ -35,6 +35,13 @@ module Action = struct
   let button_of_name name =
     List.find_opt (fun b -> button_name b = name) all_buttons
 
+  type map_zoom = Keep_zoom | Zoom_in | Zoom_out
+
+  let zoom_name = function
+    | Keep_zoom -> "keep"
+    | Zoom_in -> "in"
+    | Zoom_out -> "out"
+
   type t =
     | Opening_movie
     | Walk of Walk_args.t
@@ -43,6 +50,7 @@ module Action = struct
     | Mash_until_overworld of { button : button; b_after_a : bool }
     | Open_menu
     | Trainer_battle
+    | Fly of { zoom : map_zoom; x : float; y : float; hold_ms : int }
 
   let to_string = function
     | Opening_movie -> "opening_movie"
@@ -63,6 +71,8 @@ module Action = struct
         Printf.sprintf "mash_until_overworld %s b_after_a" (button_name button)
     | Open_menu -> "open_menu"
     | Trainer_battle -> "trainer_battle"
+    | Fly { zoom; x; y; hold_ms } ->
+        Printf.sprintf "fly %s (%.2f, %.2f) %dms" (zoom_name zoom) x y hold_ms
 end
 
 module Postconditions = struct

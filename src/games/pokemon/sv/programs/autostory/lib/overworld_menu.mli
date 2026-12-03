@@ -45,3 +45,14 @@ val swap_moves : game_steps -> (unit, Engine_run.Failure.cause) result
     A, then the fork's presses: A (5 s after), Right to the moves, Y, A on move
     1, Down four times (two to spare for dropped presses), A on move 3; then
     back to the overworld. *)
+
+val fly :
+  game_steps ->
+  zoom:Sv_rules.Action.map_zoom ->
+  x:float ->
+  y:float ->
+  hold_ms:int ->
+  (unit, Engine_run.Failure.cause) result
+(** Y to open the map, optional ZR/ZL zoom, hold the left stick at [(x, y)] for
+    [hold_ms], press A to select the flypoint and confirm fast travel, then wait
+    until back in the overworld. *)

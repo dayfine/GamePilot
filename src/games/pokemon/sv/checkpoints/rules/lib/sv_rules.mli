@@ -35,6 +35,12 @@ module Action : sig
   val button_of_name : string -> button option
   (** {!button_name} read back. *)
 
+  (** Map zoom change before moving the cursor to a flypoint. *)
+  type map_zoom =
+    | Keep_zoom  (** Leave the map at its current zoom level. *)
+    | Zoom_in  (** Press ZR once to zoom in. *)
+    | Zoom_out  (** Press ZL once to zoom out. *)
+
   (** An SV checkpoint action. *)
   type t =
     | Opening_movie
@@ -58,6 +64,10 @@ module Action : sig
         (** A plan's [trainer_battle]: play a trainer battle through
             {!Pokemon_battle.Scripted_battle}, rotating past refused moves
             (Disable / 0 PP) and sending in party backups on faint. *)
+    | Fly of { zoom : map_zoom; x : float; y : float; hold_ms : int }
+        (** A plan's [fly]: open the map, optionally zoom, move the cursor along
+            [(x, y)] for [hold_ms], and confirm fast travel until back in the
+            overworld. *)
 
   include Engine_rules.ACTION with type t := t
 end
