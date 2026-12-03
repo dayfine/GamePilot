@@ -87,26 +87,41 @@ takes `(FrameProbe& probe, const cv::Mat& frame, double t_ms)`:
   - `cv::Mat prev_gray`: previous frame's cropped, downsampled grayscale ROI (`CV_32F`).
   - `std::optional<double> prev_t_ms`: daemon-clock timestamp of `prev_gray`.
   - `cv::Mat hann`: precomputed `CV_32F` Hann window for the cell size, built once at `map_probe`.
-- **Why per-probe previous ROI instead of a `FrameRing` lookup:** each probe has its own `box` and
-  `scale`, and under `delivery: "latest"` frames may be skipped between evaluations. Caching the
-  small downsampled grayscale ROI inside `FrameProbe` (e.g. 432×189 floats ≈ 320 KB for a 1080p
-  ground band at `scale = 0.25`) avoids retaining full 6 MB BGR frames in `FrameRing` and guarantees
-  exact `dt_ms = t_ms - prev_t_ms` across whatever frames the probe actually saw.
-- **Step-by-step evaluation on frame `(frame, t_ms)`:**
-  1. Crop `probe.pixels` from `frame`, convert to grayscale (`cv::COLOR_BGR2GRAY`), resize by
+- **Why per-probe previous ROI instead of a `FrameRing` lookup:** each probe has its own `box`,
+  `scale`, and `min_dt_ms`, and under `delivery: "latest"` frames may be skipped between
+  evaluations. Caching the small downsampled grayscale ROI inside `FrameProbe` (e.g. 432×189 floats
+  ≈ 320 KB for a 1080p ground band at `scale = 0.25`) avoids retaining full 6 MB BGR frames in
+  `FrameRing` and guarantees exact `dt_ms = t_ms - prev_t_ms` across whatever frames the probe
+  actually saw.
+- **Why optional `min_dt_ms` in v1:** capture cards run at 60 fps (`~16.7 ms`), whereas games like
+  SV render at 30 fps and frequently dip to 20–25 fps in towns and fields. Comparing consecutive
+  captured frames means 50%+ of evaluations compare identical duplicate frames (`speed = 0.0`,
+  `response = 1.0`), producing false zeros, reducing sub-pixel SNR on slow walks, and inflating
+  `wire.jsonl`. Setting `min_dt_ms` (e.g. `60`–`100` ms for SV; default `0.0` for consecutive
+  frames) holds `prev_gray` until enough time has elapsed, avoiding duplicate-frame comparisons and
+  cutting `wire.jsonl` motion-flow traffic 3–5× during long legs.
+- **Step-by-step evaluation on frame `(frame, t_ms)` (`evaluate_probe` returns
+  `std::optional<ProbeResult>`):**
+  1. If `prev_t_ms` is present and `t_ms - *prev_t_ms < spec.min_dt_ms`, skip evaluating this frame:
+     retain `prev_gray` and `prev_t_ms` unchanged and return `std::nullopt`. The daemon omits the
+     probe id from this frame's `results` (so it is omitted from the `frame` notification's sparse
+     `probes` map, and `SentResults` keeps its last-sent value untouched). This avoids the crop,
+     resize, and FFT work on skipped frames and behaves identically under both `delivery: "latest"`
+     and `delivery: "every_frame"` (`every_frame` gap tracking is unaffected).
+  2. Crop `probe.pixels` from `frame`, convert to grayscale (`cv::COLOR_BGR2GRAY`), resize by
      `scale` with `cv::INTER_AREA`, and convert to `CV_32F`.
-  2. If `prev_t_ms` is empty (first frame after `subscribe`, `backend.load_state`, `backend.reset`,
+  3. If `prev_t_ms` is empty (first frame after `subscribe`, `backend.load_state`, `backend.reset`,
      or a frame-size/viewport change), store `prev_gray` and `prev_t_ms = t_ms` and return the
      warm-up reading (`dt_ms: 0.0`, `response: 0.0`, all flow fields `0.0`).
-  3. Partition `prev_gray` and `curr_gray` into `grid.rows × grid.cols` equal cells (trimming any
+  4. Partition `prev_gray` and `curr_gray` into `grid.rows × grid.cols` equal cells (trimming any
      remainder pixels so every cell matches `hann.size()`).
-  4. For each cell `i`, run `cv::phaseCorrelate(prev_cell, curr_cell, hann, &resp_i)` to obtain
+  5. For each cell `i`, run `cv::phaseCorrelate(prev_cell, curr_cell, hann, &resp_i)` to obtain
      pixel shift `(px_i, py_i)` and peak response `resp_i` clamped to `[0, 1]`.
-  5. Convert each cell's pixel shift to **game-picture-normalized** displacement:
+  6. Convert each cell's pixel shift to **game-picture-normalized** displacement:
      `dx_i = px_i / (scale * picture_w_px)`, `dy_i = py_i / (scale * picture_h_px)`.
      Normalizing to the game picture makes readings independent of capture resolution, letterbox
      viewport, and `scale`, matching `box` and `TemplateMatch` coordinates.
-  6. Aggregate across cells:
+  7. Aggregate across cells:
      - `dx`, `dy`: median of `dx_i`, median of `dy_i`.
      - `speed`: median of $\sqrt{dx_i^2 + dy_i^2}$ across cells. Taking the median of per-cell
        magnitudes (rather than $\sqrt{\text{dx}^2 + \text{dy}^2}$) ensures pure forward radial
@@ -122,13 +137,15 @@ takes `(FrameProbe& probe, const cv::Mat& frame, double t_ms)`:
        below `1e-9`). Near `1.0` for uniform translation or camera pan; lower for pure radial
        expansion or conflicting cell motion.
      - `dt_ms = std::max(0.0, t_ms - *prev_t_ms)`.
-  7. Update `prev_gray = curr_gray` and `prev_t_ms = t_ms`.
+  8. Update `prev_gray = curr_gray` and `prev_t_ms = t_ms`.
 - **State reset:** `unsubscribe`, `backend.load_state`, `backend.reset`, and viewport/frame-size
   changes clear `MotionFlowState` so a state load or reset never compares frames from two
   different scenes.
 - **Offline `probe_images` tool:** reusing mapped `FrameProbe` instances across the input image
-  list lets `probe_images` run `core.motion_flow@1` over a sequence of captured frames (with
-  `dt_ms` from a `--dt-ms` flag or `0.0` when omitted) for offline ROI and threshold tuning.
+  list lets `probe_images` run `core.motion_flow@1` over a sequence of captured frames with
+  synthetic timestamps `t_ms = index * dt_ms` (from a `--dt-ms` flag, defaulting to `0.0`). When
+  `--dt-ms` is supplied and `min_dt_ms > 0`, `probe_images` exercises the same stride behavior
+  offline, skipping intermediate frames and omitting the probe from those frames' output.
 
 ### 3.3 Wire protocol (`protocol/v1`, v1.27)
 
@@ -153,6 +170,7 @@ namespaced versioned `kind`, and `kind` repeated on every probe result).
     "cols": 2,
     "rows": 2
   },
+  "min_dt_ms": 0.0,
   "include_cells": false
 }
 ```
@@ -161,6 +179,7 @@ namespaced versioned `kind`, and `kind` repeated on every probe result).
 |---|---|---|---|
 | `scale` | float | `0.25` | `0.0 < scale <= 1.0` |
 | `grid` | `{cols, rows}` | `{2, 2}` | `cols` and `rows` integers in `1..4` |
+| `min_dt_ms` | float | `0.0` | finite number, `min_dt_ms >= 0.0` |
 | `include_cells` | bool | `false` | boolean |
 
 At `map_probe` time, each grid cell after scaling must be at least `16 × 16` pixels; otherwise
@@ -192,10 +211,20 @@ current frame; `dy > 0` means image content moved down. Thus moving the player r
 camera produces `dx < 0`, and walking forward in a behind-the-back 3D camera produces `dy > 0` on
 the ground plane and `div > 0`.
 
-**Interaction with `SentResults` (v1.4 changed-only delivery):** `SentResults` compares compact
-JSON strings per probe id. Rounding motion-flow floats to 5 decimal places (sufficient for
-sub-pixel displacements on 1080p) lets truly frozen frames deduplicate cleanly without hiding real
-motion.
+**Interaction with `SentResults` (v1.4 changed-only delivery):** `SentResults::take_changed`
+(`daemon/src/sent_results.cpp`) compares each probe result's compact JSON string against the last
+sent value for that id. On live capture streams, `dt_ms` jitters frame-to-frame (e.g. `16.667` vs
+`16.683`, or `66.64` vs `66.71`), so comparing the full JSON including `dt_ms` would prevent frozen
+frames from deduplicating. To fix this cleanly:
+
+- Round flow floats (`dx`, `dy`, `speed`, `div`, `response`, `coherence`, and per-cell fields when
+  `include_cells` is `true`) to 5 decimal places (sufficient for sub-pixel displacements on 1080p),
+  and round `dt_ms` to 3 decimal places in the emitted JSON.
+- Exclude `dt_ms` from the `SentResults` deduplication key for `core.motion_flow@1` (compare the
+  serialized result without `dt_ms`, while still emitting the full JSON including `dt_ms` whenever
+  the probe is sent). Truly frozen frames (`speed = 0`, `response = 1`) then deduplicate cleanly
+  even under live capture clock jitter, while OCaml's `ClientConnection` carries forward the last
+  held reading as `frame.t_ms` advances.
 
 ## 4. 2D vs 3D and camera geometry
 
@@ -238,6 +267,12 @@ without adding any camera knowledge to the daemon.
 - With a `2 × 2` or `3 × 2` grid and median aggregation, a localized foreground mover (player
   feet, a wandering Wooloo, an NPC, or swaying grass in one corner) can corrupt one cell without
   corrupting the median.
+- **SV (Miraidon/Koraidon) occlusion note:** on Miraidon/Koraidon, the rider + mount occupy
+  center-bottom (`x: 0.35..0.65, y: 0.45..0.95`) and the minimap occupies bottom-right
+  (`x: 0.78..0.98, y: 0.65..0.98`). On a `2 × 2` ground box (`x: 0.05..0.95, y: 0.55..0.90`), 2 of
+  4 cells overlap static mount/HUD, dragging down the 4-cell median. For SV, prefer a `3 × 2` grid
+  (where the majority of cells remain clear ground) or a left-side ground strip (e.g.
+  `x: 0.02..0.34`, clear of both mount and minimap).
 - Large animated water or heavy foliage across the whole ROI can create background flow even when
   stationary; callers should choose a ground-band ROI or higher `v_min` in those zones.
 
@@ -260,9 +295,12 @@ pure state over incoming frames:
 
 1. **Startup grace (~100–150 ms):** ignore the start of a leg while the stick command reaches the
    controller and the character accelerates.
-2. **Stall window (~250–300 ms):** accumulate elapsed `dt_ms` across consecutive valid frames
-   (`response >= r_min`) where `speed_per_s < v_min`. Any valid moving frame resets the counter;
-   invalid frames (fades/cuts) pause it rather than tripping it.
+2. **Stall window (~250–300 ms):** accumulate elapsed frame time (`frame.t_ms -. prev_frame_t_ms`)
+   across consecutive valid frames (`response >= r_min`) where `speed_per_s < v_min`. Using the
+   frame's `t_ms` delta (rather than summing `reading.dt_ms`) handles both `min_dt_ms`-skipped frames
+   and `SentResults`-deduplicated frozen frames, where `ClientConnection` carries forward the last
+   held reading while `frame.t_ms` advances. Any valid moving frame resets the counter; invalid
+   frames (fades/cuts) pause it rather than tripping it.
 3. **Trigger:** when the stall window exceeds the threshold, `race`'s `stop` predicate returns
    `true`, cancelling or replacing the stick hold. The walk logs the exact leg, elapsed time, and
    flow reading, and either fails fast or runs a recovery maneuver (perpendicular sidestep, short
@@ -299,8 +337,13 @@ pure state over incoming frames:
      median aggregation preserves the background vector.
    - Lifecycle: first frame after subscribe, and first frame after `load_state` / `reset`, emit
      `dt_ms = 0.0` and `response = 0.0`.
-   - Validation: invalid `scale`, out-of-range `grid`, or mapped cell smaller than `16 × 16`
-     returns `kInvalidParams`.
+   - Stride (`min_dt_ms`): frames with `t_ms - prev_t_ms < min_dt_ms` return `std::nullopt` and
+     retain `prev_gray`/`prev_t_ms`; once `t_ms - prev_t_ms >= min_dt_ms`, the probe emits the full
+     displacement and `dt_ms`.
+   - `SentResults` dedup: two identical frozen-frame readings with different `dt_ms` values
+     deduplicate cleanly; a changed flow field still emits with its current `dt_ms`.
+   - Validation: invalid `scale`, out-of-range `grid`, negative/non-finite `min_dt_ms`, or mapped
+     cell smaller than `16 × 16` returns `kInvalidParams`.
 2. **Protocol golden tests (`protocol/v1/`):**
    - Add `68-subscribe.motion_flow.request.json` and `69-frame.motion_flow.notification.json`,
      update `02-hello.response.json` (`probe_kinds`) and `protocol/v1/README.md` (v1.27).
@@ -329,20 +372,22 @@ Each PR has one concern and passes CI independently:
    and OCaml golden-file tests stay green in CI.)
 3. **PR 3 (OCaml motion-flow reader and detector):** pure OCaml reader + stall/wall-slide detector
    with unit tests; no game wired yet.
-4. **PR 4 (first game integration + replay):** wire stuck detection into the first target game's
-   walk `game_steps`, tune thresholds on hardware clips, add a recorded `wire.jsonl` replay test,
-   and verify three console passes.
-5. **PR 5 (follow-up, as needed):** unstick recovery maneuvers (sidestep/jump/roll), sky-vs-ground
-   parallax separation for free-camera games, distance-integrated legs, and optional watch-page
-   visualization of `cells`.
+4. **PR 4 (first game integration — SwSh + replay):** wire stuck and wall-slide detection into
+   SwSh's timed walk legs, tune thresholds on hardware clips, add a recorded `wire.jsonl` replay
+   test, and verify three console passes.
+5. **PR 5 (SV integration + follow-ups):** wire SV (`handle_when_stationary_in_overworld`, starting
+   at Cortondo `Segment_11` and open-world Miraidon/Koraidon traversal) using `min_dt_ms` + `div`
+   and a `3 × 2` or side-strip ROI; follow with PLZA, unstick recovery maneuvers
+   (sidestep/jump/roll), sky-vs-ground parallax separation, distance-integrated legs, and optional
+   watch-page visualization of `cells`.
 
-## 8. Open questions
+## 8. Resolved design decisions
 
-1. **Consecutive frames vs `min_dt_ms` stride:** at 60 fps and `scale = 0.25`, a slow walk may
-   shift less than 1 scaled pixel per frame. `cv::phaseCorrelate` is sub-pixel accurate down to
-   ~0.1 px, and OCaml can average over a 250–300 ms window, so v1 proposes comparing consecutive
-   evaluated frames with no extra stride parameter. Should we keep v1 simple and only add an
-   optional `min_dt_ms` if hardware clips show sub-pixel noise floor issues?
-2. **First target game for PR 4:** SwSh towns/routes (fixed-ish camera, pure timed legs, immediate
-   value for stall and wall-slide detection) vs PLZA/SV (behind-the-back 3D camera, exercises `div`
-   and minimap complementarity). Which should go first?
+1. **Consecutive frames vs `min_dt_ms` stride:** **include optional `min_dt_ms` in v1 (default
+   `0.0`).** Callers on 60 fps games or consecutive-frame workflows leave it at `0.0`; 30 fps games
+   captured at 60 fps (notably SV, which dips to 20–25 fps in towns/fields) set `min_dt_ms` (e.g.
+   `60`–`100` ms) to avoid duplicate-frame false zeros, improve sub-pixel SNR on slow walks, and cut
+   `wire.jsonl` size 3–5×.
+2. **Rollout target order:** **SwSh first, SV second, then PLZA.** SwSh validates fixed-camera
+   `dx`/`dy`/`coherence` on timed route legs immediately in PR 4; SV follows right after for
+   `handle_when_stationary_in_overworld` using `min_dt_ms` + `div`; PLZA follows after.
