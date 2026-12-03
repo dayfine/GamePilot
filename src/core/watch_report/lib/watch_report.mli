@@ -9,9 +9,17 @@
 
 type t
 
-val create : checkpoint:string -> string list -> t
+val create :
+  ?watch_run:(bool option -> Wire.Watch_run.t) ->
+  checkpoint:string ->
+  string list ->
+  t
 (** The run's steps in order (the plan's event ids, or a path's own step ids
-    such as ["soft_reset"]), all pending; shows the plan. *)
+    such as ["soft_reset"]), all pending; shows the plan. When [watch_run] is
+    supplied (e.g. from {!Engine_series.Series_runner.progress}), {!start_run}
+    and {!end_run} emit [watch_run None] and [watch_run (Some passed)] so the
+    watch page shows the chain and trial counter ([X of N]) instead of a
+    single-trial run. *)
 
 val set : t -> int -> Wire.Watch.event_state -> string -> unit
 (** Step [i] (0-based) in a new state with its detail (a failure's reason, the

@@ -4,8 +4,12 @@
 
 (** Over the plan's types of one family. *)
 module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) : sig
-  val create : Engine_plan.Plan.Make(T)(Raw).checkpoint -> Watch_report.t
-  (** The checkpoint's events, all pending; shows the plan. *)
+  val create :
+    ?watch_run:(bool option -> Wire.Watch_run.t) ->
+    Engine_plan.Plan.Make(T)(Raw).checkpoint ->
+    Watch_report.t
+  (** The checkpoint's events, all pending; shows the plan. Optional [watch_run]
+      forwards chain/trial progress to {!Watch_report.create}. *)
 
   val on_event :
     Watch_report.t -> int -> string Engine_run.Event_progress.t -> unit
