@@ -12,7 +12,7 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
   match event.kind with
   | Game
       ( Walk _ | Press_button _ | Mash_button _ | Mash_until_overworld _
-      | Open_menu ) ->
+      | Open_menu | Trainer_battle ) ->
       true
   | Save | Talk | Answer _ | Scene | Named_action _ | Game Opening_movie ->
       false
@@ -22,8 +22,8 @@ let walks_and_talks (checkpoint : Sv_engine.Plan.checkpoint) =
 
 (* The game's own actions; a {!Walk_and_talk} step's lines start with the
    event's id. *)
-let run_own ~backend ~l_stick_png ~walk_and_talk (event : Sv_engine.Plan.event)
-    : Sv_rules.Action.t -> _ =
+let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk
+    (event : Sv_engine.Plan.event) : Sv_rules.Action.t -> _ =
   let name = event.id in
   function
   | Opening_movie ->
@@ -40,6 +40,10 @@ let run_own ~backend ~l_stick_png ~walk_and_talk (event : Sv_engine.Plan.event)
       walk_and_talk
         (Walk_and_talk.mash_until_overworld ~name ~button ~b_after_a)
   | Open_menu -> walk_and_talk (Walk_and_talk.open_menu ~name)
+  | Trainer_battle ->
+      Result.map_error
+        (Engine_run.Failure.cause ~repeats:false "trainer_battle")
+        (Sv_actions.Trainer_battle.run ~picture:backend.viewport ~log ())
 
 let run_builtin ~save (event : Sv_engine.Plan.event) =
   match event.kind with
@@ -70,7 +74,7 @@ let run ?on_event ?save_end ~log ~backend ~l_stick_png ~options ~new_game
     ~walk_and_talk ~save checkpoint =
   let game : Sv_engine.Game.t =
     {
-      run_own = run_own ~backend ~l_stick_png ~walk_and_talk;
+      run_own = run_own ~log ~backend ~l_stick_png ~walk_and_talk;
       log;
       run_builtin = run_builtin ~save;
       game_actions =

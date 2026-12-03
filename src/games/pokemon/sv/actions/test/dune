@@ -19,3 +19,15 @@
   gamepilot.wire
   gamepilot.sv_readers
   gamepilot.sv_actions))
+
+(test
+ (name test_trainer_battle)
+ (modules test_trainer_battle)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.pokemon_battle
+  gamepilot.sv_readers
+  gamepilot.sv_actions))

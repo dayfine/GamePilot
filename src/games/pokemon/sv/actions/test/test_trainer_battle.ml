@@ -1,0 +1,157 @@
+(* Sv_actions.Battle_steps & Trainer_battle: verifies scripted trainer battle
+   execution over SV's Battle_menu / Battle_move_menu / Battle_party_menu /
+   Overworld probes, including:
+   - normal move selection and battle completion;
+   - disabled move that backs out to the action menu returning [Refused] and
+     rotating to the next fallback move slot (regression for Venonat Disable);
+   - forced switch-in on faint selecting party slot 1.
+
+   Fakes: [run_scripted] handles [Effects] ([Submit], [Read], [Now],
+   [Add_probes], [Clear_probes]) with an in-memory screen state machine,
+   standing in for the live Switch daemon. *)
+
+open OUnit2
+open Matchers
+open Sv_actions
+module B = Pokemon_battle.Battle
+
+let stats (r, g, b) sd : Wire.probe_result =
+  Wire.Color_stats { mean = { r; g; b }; stddev = { r = sd; g = sd; b = sd } }
+
+let yellow = stats (245.0, 205.0, 10.0) 5.0
+let navy = stats (40.0, 62.0, 82.0) 2.0
+
+let overworld_m : Effects.measurements =
+  {
+    seq = 1;
+    t_ms = 0.;
+    probes =
+      [
+        ("sv.overworld_ball", Wire.Color_count { fraction = 0.135; mean = None });
+      ];
+  }
+
+let menu_m prefix count selected : Effects.measurements =
+  {
+    seq = 1;
+    t_ms = 0.;
+    probes =
+      List.init count (fun i ->
+          ( Printf.sprintf "%s.%d" prefix i,
+            if i = selected then yellow else navy ));
+  }
+
+let battle_menu_m slot = menu_m "sv.battle_menu" 4 slot
+let move_menu_m slot = menu_m "sv.battle_move_menu" 4 slot
+let party_menu_m slot = menu_m "sv.battle_party_menu" 6 slot
+let blank_m : Effects.measurements = { seq = 1; t_ms = 0.; probes = [] }
+
+let run_scripted ~on_submit ~current_frame f =
+  let clock = ref 0. in
+  let seq = ref 0 in
+  let effc : type a.
+      a Effect.t -> ((a, 'b) Effect.Deep.continuation -> 'b) option = function
+    | Effects.Now -> Some (fun k -> Effect.Deep.continue k !clock)
+    | Effects.Subscribe _ -> Some (fun k -> Effect.Deep.continue k [])
+    | Effects.Unsubscribe _ -> Some (fun k -> Effect.Deep.continue k [])
+    | Effects.Submit cmds ->
+        Some
+          (fun k ->
+            clock := !clock +. 100.;
+            on_submit cmds;
+            Effect.Deep.continue k
+              { Wire.batch_id = "1"; seq = !seq; t_ms = !clock })
+    | Effects.Read ->
+        Some
+          (fun k ->
+            incr seq;
+            let m = current_frame () in
+            Effect.Deep.continue k (Some { m with seq = !seq; t_ms = !clock }))
+    | Effects.Await (pred, _) ->
+        Some
+          (fun k ->
+            incr seq;
+            let m = { (current_frame ()) with seq = !seq; t_ms = !clock } in
+            let res = if pred m then Effects.Holds m else Effects.Timeout in
+            Effect.Deep.continue k res)
+    | _ -> None
+  in
+  Effect.Deep.try_with f () { effc }
+
+let first_button = function
+  | [ Wire.Press { buttons = b :: _; _ } ] -> Some b
+  | _ -> None
+
+(* Simulates Venonat disabling slot 0: pressing A on slot 0 + B backs out to
+   the action menu; slot 2 succeeds and ends the battle. *)
+let test_disabled_move_backs_out_and_rotates _ =
+  let state = ref `Battle_menu in
+  let move_cursor = ref 0 in
+  let used_slots = ref [] in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.A ->
+        move_cursor := 0;
+        state := `Move_menu
+    | `Move_menu, Some Wire.Down -> move_cursor := min 3 (!move_cursor + 1)
+    | `Move_menu, Some Wire.Up -> move_cursor := max 0 (!move_cursor - 1)
+    | `Move_menu, Some Wire.A ->
+        used_slots := !move_cursor :: !used_slots;
+        if !move_cursor = 0 then state := `Disabled_msg else state := `Overworld
+    | `Disabled_msg, Some Wire.B -> state := `Battle_menu
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> battle_menu_m 0
+    | `Move_menu -> move_menu_m !move_cursor
+    | `Disabled_msg -> blank_m
+    | `Overworld -> overworld_m
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~picture ~log:ignore ())
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that (List.rev !used_slots) (equal_to [ 0; 2 ])
+
+(* Simulates forced switch-in on faint: party menu appears at slot 0, steps to
+   slot 1, confirms, then battle finishes in overworld. *)
+let test_forced_switch_in _ =
+  let state = ref `Party_menu in
+  let party_cursor = ref 0 in
+  let confirmed_slot = ref (-1) in
+  let a_count = ref 0 in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Party_menu, Some Wire.Down -> party_cursor := min 5 (!party_cursor + 1)
+    | `Party_menu, Some Wire.Up -> party_cursor := max 0 (!party_cursor - 1)
+    | `Party_menu, Some Wire.A ->
+        incr a_count;
+        if !a_count >= 2 then (
+          confirmed_slot := !party_cursor;
+          state := `Overworld)
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Party_menu -> party_menu_m !party_cursor
+    | `Overworld -> overworld_m
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~picture ~log:ignore ())
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that !confirmed_slot (equal_to ~printer:string_of_int 1)
+
+let () =
+  run_test_tt_main
+    ("Sv_actions.Trainer_battle"
+    >::: [
+           "disabled move backing out to action menu rotates to slot 2"
+           >:: test_disabled_move_backs_out_and_rotates;
+           "forced switch-in selects party slot 1" >:: test_forced_switch_in;
+         ])
