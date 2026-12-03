@@ -65,11 +65,15 @@ let fake_game_steps ~race_batches ?(screens = [ Walk.Overworld ]) () =
   let frames_seen = ref 0 in
   let logs = ref [] in
   let screen_t = ref 0.0 in
+  let in_stop = ref false in
   let rec feed stop = function
     | [] -> Walk.Finished
     | f :: rest ->
         incr frames_seen;
-        if stop f then Walk.Stopped f else feed stop rest
+        in_stop := true;
+        let stopped = stop f in
+        in_stop := false;
+        if stopped then Walk.Stopped f else feed stop rest
   in
   let race _cmd ~stop =
     incr race_calls;
@@ -94,7 +98,10 @@ let fake_game_steps ~race_batches ?(screens = [ Walk.Overworld ]) () =
       race;
       confirm_control = (fun () -> Ok ());
       read_screen;
-      log = (fun line -> logs := line :: !logs);
+      log =
+        (fun line ->
+          assert_that !in_stop (equal_to ~printer:string_of_bool false);
+          logs := line :: !logs);
     }
   in
   (steps, race_calls, frames_seen, logs)
@@ -391,6 +398,34 @@ let test_waypoint_wall_leg_ignores_fade_and_warmup _ =
   assert_that !frames_seen (equal_to ~printer:string_of_int 17);
   assert_that !logs (equal_to [])
 
+let test_wall_slide_does_not_log_inside_stop _ =
+  (* Live [Effects.race] runs [~stop] outside the [Show_log] effect handler, so
+     [steps.log] must never be invoked while [~stop] is executing. Trigger a
+     wall-slide and confirm the slide message is flushed only after [race]
+     returns (guarded by [in_stop] in [fake_game_steps]). *)
+  let slide_frames =
+    make_frames ~start_ms:0.0 ~step_ms:50.0 16 (fun _ ->
+        moving_flow ~heading_deg:70.0 ~speed_per_s:0.20 ())
+  in
+  let steps, race_calls, _, logs =
+    fake_game_steps ~race_batches:[ slide_frames ] ~screens:[ Overworld ] ()
+  in
+  let walk : Rules.walk =
+    {
+      legs = [ { Leg.angle_deg = 0.0; walk_ms = 800 } ];
+      style = Steer;
+      endpoint = None;
+      wait_before_ms = 0;
+      earliest_end_ms = 0;
+    }
+  in
+  assert_that (Walk.run steps walk) is_ok;
+  assert_that !race_calls (equal_to ~printer:string_of_int 1);
+  assert_that (List.length !logs) (equal_to ~printer:string_of_int 1);
+  let line = List.hd !logs in
+  assert_that line (has_substring "wall-slide");
+  assert_that line (has_substring "err 70.0 deg")
+
 let suite =
   "Swsh_actions.Screen_walk"
   >::: [
@@ -402,6 +437,8 @@ let suite =
          >:: test_free_walking_completes_normally;
          "wall-slide logs on steer only"
          >:: test_wall_slide_logs_on_steer_not_free_camera;
+         "wall-slide does not log inside race stop"
+         >:: test_wall_slide_does_not_log_inside_stop;
          "default config and overworld_flow probe valid"
          >:: test_default_config_and_probe_valid;
          "stop_on_stall advances to next leg"
