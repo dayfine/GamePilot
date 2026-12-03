@@ -1,5 +1,6 @@
 (test
  (name test_story_checkpoint)
+ (modules test_story_checkpoint)
  (deps station.plan.json)
  (libraries
   gamepilot.swsh_autostory
@@ -11,7 +12,19 @@
   gamepilot.wire))
 
 (test
+ (name test_mash_control)
+ (modules test_mash_control)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.swsh_autostory
+  gamepilot.swsh_readers
+  gamepilot.engine_run
+  gamepilot.wire))
+
+(test
  (name test_enter_save)
+ (modules test_enter_save)
  (libraries
   gamepilot.swsh_autostory
   gamepilot.swsh_readers
