@@ -30,6 +30,12 @@ let trial_of = function
   | Error (f : Daemon_run.failed) ->
       Trials.Failed { at = f.at; repeats = f.repeats }
 
+let attempt_of = function
+  | Ok () -> Trials.Attempt_passed
+  | Error (f : Daemon_run.failed) ->
+      Trials.Attempt_failed
+        { at = f.at; reason = f.reason; repeats = f.repeats }
+
 let preflight_failure (plan : Swsh_engine.Plan.t) reason =
   Swsh_engine.Failure.
     {
@@ -104,35 +110,50 @@ let watch_run_of (progress : Series_runner.progress) = function
   | Some true -> progress (Some Trials.Passed)
   | Some false -> progress (Some (Trials.Failed { at = ""; repeats = false }))
 
-let run_trial ~mode ~options ~policy ~save_after_pass ~runs_dir daemons
-    (plan : Swsh_engine.Plan.t) (trial : Series_chain.trial) ~progress =
+let run_trial ~mode ~options ~policy ~save_after_pass ~retries_override
+    ~runs_dir daemons (plan : Swsh_engine.Plan.t) (trial : Series_chain.trial)
+    ~progress =
   let checkpoint = plan.checkpoint in
-  let save_end = Series_chain.should_save_end ~policy ~save_after_pass trial in
-  let reload_save =
-    if Series_chain.needs_reload trial ~attempt:1 then Some reload_save
-    else None
+  (* 00.00-new-game precedes the first save, so it cannot reload on retry. *)
+  let retries =
+    if starts_from_home checkpoint then 0
+    else Option.value retries_override ~default:plan.retries
   in
+  let save_end = Series_chain.should_save_end ~policy ~save_after_pass trial in
   let watch_run = watch_run_of progress in
+  let one attempt =
+    let reload_save =
+      if Series_chain.needs_reload trial ~attempt then Some reload_save
+      else None
+    in
+    Switch_series.run_attempt ~daemons ~runs_dir
+      ~checkpoint_id:checkpoint.checkpoint_id
+      ~mode:(Trials.mode_to_string mode)
+      ~n:trial.number ~attempt
+      ~already_at_start:(Series_chain.trial_already_at_start trial ~attempt)
+      ~expectation:(initial_screen_of checkpoint) ?reload_save
+      ~create_report:(fun () ->
+        Swsh_engine.Plan_watch.create ~watch_run checkpoint)
+      ~failed ~result_of
+      (run_checkpoint ~mode ~options ~save_end plan)
+  in
+  let verdict, _ = Series_chain.run_attempts ~retries ~attempt_of one in
   Ok
-    (Switch_series.run_attempt ~daemons ~runs_dir
-       ~checkpoint_id:checkpoint.checkpoint_id
-       ~mode:(Trials.mode_to_string mode)
-       ~n:trial.number ~attempt:1
-       ~already_at_start:(Series_chain.trial_already_at_start trial ~attempt:1)
-       ~expectation:(initial_screen_of checkpoint)
-       ?reload_save
-       ~create_report:(fun () ->
-         Swsh_engine.Plan_watch.create ~watch_run checkpoint)
-       ~failed ~result_of
-       (run_checkpoint ~mode ~options ~save_end plan))
+    (match verdict with
+    | Trials.Run_passed -> Ok ()
+    | Trials.Run_failed { at; repeats; why } -> failed ~repeats ~at ~reason:why
+    | Trials.Attempt_again ->
+        failed ~repeats:true ~at:"retry" ~reason:"retries loop ended early")
 
-let run_plans ~mode ~options ~save_after_pass ~runs_dir ~policy plans daemons =
+let run_plans ~mode ~options ~save_after_pass ~retries_override ~runs_dir
+    ~policy plans daemons =
   let hooks : _ Series_runner.hooks =
     {
       entry_id = (fun (p : Swsh_engine.Plan.t) -> p.checkpoint.checkpoint_id);
       prepare = (fun p ~next:_ -> Ok p);
       run_trial =
-        run_trial ~mode ~options ~policy ~save_after_pass ~runs_dir daemons;
+        run_trial ~mode ~options ~policy ~save_after_pass ~retries_override
+          ~runs_dir daemons;
       trial_of;
       verdict_note = (fun _ -> "");
       on_pass = (fun _ ~next:_ _ -> ());
@@ -164,7 +185,7 @@ let run_series ~program ~options ~viewport plan_dir (f : unit Run_flags.flags) =
        ~mode:(Trials.mode_to_string mode)
        ~info ~checkpoints:range.selected
        (run_plans ~mode ~options ~save_after_pass:f.save_after_pass
-          ~runs_dir:f.runs_dir ~policy plans))
+          ~retries_override:f.retries ~runs_dir:f.runs_dir ~policy plans))
 
 let replay_attempt ~options ~save_end ~dir (plan : Swsh_engine.Plan.t)
     (backend : Wire.backend) =
