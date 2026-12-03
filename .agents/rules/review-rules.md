@@ -590,8 +590,11 @@ job is testing formatting/golden text fixtures).
 ### R29 Unit tests assert with `matchers`, records through `[@@deriving test_matcher]`
 
 A new or reworked unit test is an OUnit2 suite asserting with `Matchers` (`assert_that`,
-`equal_to`, `float_equal`, `is_some_and`, `elements_are`, `matching`, ...) instead of hand-rolled
-`fail` / `assert_true` / `assert_float_near` helpers. A record checked field by field gets a
+`equal_to`, `float_equal`, `is_some_and`, `elements_are`, `matching`, ...) instead of OUnit2
+assertions (`assert_equal`, `assert_bool`, `assert_failure`, `assert_raises`) or hand-rolled
+`fail` / `assert_true` / `assert_float_near` helpers. OUnit's `assert_equal` takes arguments in
+Yoda order (`expected actual`), whereas `assert_that actual (equal_to expected)` reads naturally. A
+record checked field by field gets a
 matcher from `ppx_test_matcher`: the test re-declares the type
 (`type box = Wire.box = { ... } [@@deriving test_matcher]`) and calls `match_box`, passing `__`
 for a field it ignores on purpose, so a field added to the record breaks the test until it says
@@ -613,7 +616,11 @@ packages are test-only (`lint_dune.sh` refuses them in a `lib/dune`).
 - Bad: a new test file built on `Table_test` cases whose expectation is a string
   (`case "kept across runs" ... "deposit '', reload 'fly=3:'"`): "use ounit instead of table case"
   (user, 2026-11-30, reviewing https://github.com/dayfine/GamePilot/pull/559).
+- Bad: `assert_equal ~printer:string_of_int 3 got` or `assert_bool "ok" ok` (OUnit2 assertions;
+  `assert_equal` is Yoda-order `expected actual`): "don't use ounit assertion which is yoda"
+  (user, 2026-12-03, reviewing https://github.com/dayfine/GamePilot/pull/738).
 - Find: tests that still roll their own: `grep -rlnE --include='test_*.ml' '^let (fail|assert_[a-z_]+) ' src`;
+  OUnit2 assertions: `grep -rnE --include='test_*.ml' '\bassert_(equal|bool|failure|raises)\b' src`;
   new or reworked test files on `Table_test`: `git diff --name-only origin/main -- '*.ml' | xargs grep -l 'Table_test'`.
   Older tests migrate in their own PRs, not as a side effect of an unrelated change.
 
