@@ -60,3 +60,13 @@
  (name test_enter_save)
  (modules test_enter_save)
  (libraries ounit2 matchers gamepilot.sv_autostory))
+
+(test
+ (name test_olive_roll)
+ (modules test_olive_roll)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_readers
+  gamepilot.sv_autostory))

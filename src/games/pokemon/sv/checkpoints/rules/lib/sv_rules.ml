@@ -50,6 +50,7 @@ module Action = struct
     | Mash_until_overworld of { button : button; b_after_a : bool }
     | Open_menu
     | Trainer_battle
+    | Olive_roll
     | Fly of { zoom : map_zoom; x : float; y : float; hold_ms : int }
 
   let to_string = function
@@ -71,6 +72,7 @@ module Action = struct
         Printf.sprintf "mash_until_overworld %s b_after_a" (button_name button)
     | Open_menu -> "open_menu"
     | Trainer_battle -> "trainer_battle"
+    | Olive_roll -> "olive_roll"
     | Fly { zoom; x; y; hold_ms } ->
         Printf.sprintf "fly %s (%.2f, %.2f) %dms" (zoom_name zoom) x y hold_ms
 end

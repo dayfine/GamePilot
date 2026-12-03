@@ -88,6 +88,7 @@ type action = Sv_rules.Action.t =
   | Mash_until_overworld of { button : button; b_after_a : bool }
   | Open_menu
   | Trainer_battle
+  | Olive_roll
   | Fly of { zoom : map_zoom; x : float; y : float; hold_ms : int }
 [@@deriving show]
 
@@ -299,6 +300,7 @@ let decode_cases =
     >:: refused "mash_until_overworld" {|{"button": "Start"}|}
           "unknown button \"Start\".";
     "open_menu" >:: decodes_to "open_menu" {|{}|} Open_menu;
+    "olive_roll" >:: decodes_to "olive_roll" {|{}|} Olive_roll;
     "fly default zoom"
     >:: decodes_to "fly" {|{"x": 0.9, "y": -0.43, "hold_ms": 270}|}
           (Fly { zoom = Keep_zoom; x = 0.9; y = -0.43; hold_ms = 270 });

@@ -288,3 +288,19 @@ let open_menu steps ~name = Overworld_menu.open_menu (menu_steps steps ~name)
 
 let fly steps ~name ~zoom ~x ~y ~hold_ms =
   Overworld_menu.fly (menu_steps steps ~name) ~zoom ~x ~y ~hold_ms
+
+let olive_steps steps ~name : Olive_roll.game_steps =
+  {
+    read_olive =
+      (fun () -> Option.bind (Effects.read ()) Sv_readers.Olive_detector.read);
+    read_overworld = (fun () -> (steps.read_screen ()).overworld);
+    face =
+      (fun ~heading_deg ->
+        Camera_turn.face (turn_steps steps ~name) ~heading_deg);
+    submit = steps.submit;
+    log = steps.log;
+  }
+
+let olive_roll steps ~picture ~name =
+  Effects.with_probes (Sv_readers.Olive_detector.probes ~picture) (fun () ->
+      Olive_course.run (olive_steps steps ~name))

@@ -96,6 +96,7 @@ let action_of_plan ~game:_ = function
   | "mash_until_overworld" -> Some mash_until_overworld
   | "open_menu" -> Some (no_args_action T.Action.Open_menu)
   | "trainer_battle" -> Some (no_args_action T.Action.Trainer_battle)
+  | "olive_roll" -> Some (no_args_action T.Action.Olive_roll)
   | "fly" -> Some fly
   | _ -> None
 
