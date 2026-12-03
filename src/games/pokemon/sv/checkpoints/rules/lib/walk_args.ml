@@ -10,6 +10,7 @@ type mode = Directional | Directional_spam_a
 type until =
   | Dialog of mode
   | Dialog_race of { mode : mode; stick : float * float }
+  | Enter_door
 
 type t = { path : path; until : until option }
 
@@ -27,6 +28,7 @@ let until_words = function
   | Some (Dialog mode) -> [ "until dialog"; mode_name mode ]
   | Some (Dialog_race { mode; stick = x, y }) ->
       [ Printf.sprintf "until dialog_race(%.1f,%.1f)" x y; mode_name mode ]
+  | Some Enter_door -> [ "until enter_door" ]
 
 let method_name = function
   | Walk -> "walk"

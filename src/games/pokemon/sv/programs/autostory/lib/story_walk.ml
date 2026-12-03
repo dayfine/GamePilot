@@ -85,6 +85,41 @@ let race_until_dialog ?(stick = (0., 1.)) ~race steps mode ~limit_ms =
   if (steps.read_screen ()).dialog then Ok ()
   else run_dialog_race ~stick ~race steps mode ~limit_ms
 
+type door_probe = { side_x : float; side_ms : int }
+
+let door_push_ms = 1600
+let door_side_release_ms = 120
+
+let door_probes =
+  [
+    { side_x = 0.; side_ms = 0 };
+    { side_x = -1.; side_ms = 220 };
+    { side_x = 1.; side_ms = 440 };
+    { side_x = -1.; side_ms = 660 };
+    { side_x = 1.; side_ms = 880 };
+    { side_x = -1.; side_ms = 1100 };
+  ]
+
+let try_door_probe ~race steps { side_x; side_ms } =
+  if side_ms > 0 then
+    Input.stick_with steps.submit (side_x, 0.) ~hold_ms:side_ms
+      ~release_ms:door_side_release_ms;
+  if not (steps.read_screen ()).overworld then true
+  else
+    let batch =
+      continuous_walk ~stick:(0., 1.) Directional ~limit_ms:door_push_ms
+    in
+    race batch ~stop:(fun s -> not s.overworld)
+
+let enter_door ~race steps =
+  if
+    (not (steps.read_screen ()).overworld)
+    || List.exists (try_door_probe ~race steps) door_probes
+  then Ok ()
+  else
+    Error
+      (steps.failed "door_failed" "did not enter door (overworld still shown).")
+
 let mash_chunk_ms = 2000
 
 let mash_until_overworld ?(button = Wire.A) ?(b_after_a = false) steps ~limit_ms

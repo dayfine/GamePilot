@@ -69,6 +69,10 @@ type until =
       (** A plan's ["end": "dialog_race"]: one continuous stick hold in [stick]
           (default [(0., 1.)] forward), cancelled via [Effects.race] the moment
           a dialog box shows. *)
+  | Enter_door
+      (** A plan's ["end": "enter_door"]: push straight forward until the
+          overworld minimap disappears, sweeping alternately left and right on
+          retry if blocked by a door frame. *)
 
 type t = {
   path : path;  (** Timed legs or a waypoint route. *)

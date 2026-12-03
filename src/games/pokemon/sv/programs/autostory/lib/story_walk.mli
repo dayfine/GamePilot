@@ -39,6 +39,17 @@ val race_until_dialog :
     [race], cancelling the hold the moment a dialog box shows; [walk_failed] if
     [limit_ms] elapses without a dialog box. *)
 
+val enter_door :
+  race:(Wire.command list -> stop:(screen -> bool) -> bool) ->
+  game_steps ->
+  (unit, Engine_run.Failure.cause) result
+(** Push straight forward via [race] until the overworld minimap disappears
+    (building transition started, as in PokemonSV_AutoStory_Segment_12.cpp). If
+    the player is still in the overworld (blocked by a door frame), alternates
+    progressively wider left and right side-steps before pushing forward again;
+    fails with [door_failed] if all probes finish with the overworld still
+    shown. *)
+
 val mash_until_overworld :
   ?button:Wire.button ->
   ?b_after_a:bool ->

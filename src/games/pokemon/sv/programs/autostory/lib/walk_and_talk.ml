@@ -234,6 +234,12 @@ let finish_walk steps ~name = function
       Ok ()
   | Some (Walk.Dialog_race { mode; stick }) ->
       finish_dialog_race steps ~name ~mode ~stick
+  | Some Walk.Enter_door ->
+      let* () =
+        Story_walk.enter_door ~race:(race_story steps) (walk_steps steps ~name)
+      in
+      log steps ~name "entered door (minimap gone).";
+      Ok ()
 
 let walk steps ~name ({ path; until } : Walk.t) =
   let* () = play_path steps ~name ~has_until:(Option.is_some until) path in
