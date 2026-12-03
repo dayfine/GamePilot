@@ -67,7 +67,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 01.22-max-lair-approach | Walk down Slippery Slope to the Max Lair entrance |
 | 01.23-enter-max-lair | Enter the Max Lair and clear the Dynamax Adventure intro |
 
-<!-- plans: db3e1f927b0e -->
+<!-- plans: 4897b3aba15e -->
 <!-- /generated -->
 
 ## When it stops
