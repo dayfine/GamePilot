@@ -1,0 +1,57 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts inside Crown Tundra Station at the turnstiles on first arrival. Walks east-south to trigger the Scientist's Crown Tundra Pokédex cutscene, clears the dialog, then walks south-east out the exit doorway into Slippery Slope and clears the arrival transition."
+  },
+  "checkpoint": {
+    "id": "01.20-exit-crown-tundra-station",
+    "title": "Exit Crown Tundra Station into Slippery Slope",
+    "events": [
+      {
+        "id": "trigger_scientist_cutscene",
+        "kind": "walk",
+        "why": "Walk east and south from the turnstiles to trigger the Scientist's mandatory Crown Tundra Pokédex dialog cutscene.",
+        "args": {
+          "legs": [
+            [90, 1400],
+            [180, 1500]
+          ],
+          "end": "dialog",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "clear_scientist_cutscene",
+        "kind": "mash_until_overworld",
+        "why": "Clear the Scientist's Crown Tundra Pokédex dialog until free overworld control inside the station.",
+        "args": {
+          "b_after_a": false
+        }
+      },
+      {
+        "id": "exit_station",
+        "kind": "walk",
+        "why": "Walk south-east toward the doorway and south out of Crown Tundra Station into Slippery Slope.",
+        "args": {
+          "legs": [
+            [150, 500],
+            [180, 2500]
+          ],
+          "end": "fade_black",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "clear_station_exit",
+        "kind": "mash_until_overworld",
+        "why": "Clear the exit transition and Crown Tundra arrival cutscene until free overworld control outside the station.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts at the post-cutscene anchor outside the Max Lair entrance. Walks north-west through the glowing cave doorway into the Max Lair, clears Peony and the Scientist's Dynamax Adventure intro cutscene, and saves inside the Max Lair."
+  },
+  "checkpoint": {
+    "id": "01.23-enter-max-lair",
+    "title": "Enter the Max Lair and clear the Dynamax Adventure intro",
+    "events": [
+      {
+        "id": "enter_max_lair",
+        "kind": "walk",
+        "why": "Walk north-west through the Max Lair cave entrance.",
+        "args": {
+          "legs": [
+            [335, 2500],
+            [0, 7100],
+            [300, 1350],
+            [0, 15000]
+          ],
+          "end": "fade_black",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "clear_max_lair_intro",
+        "kind": "mash_until_overworld",
+        "why": "Clear the interior Max Lair cutscene with Peony and the Scientist until free overworld control inside the Dynamax Adventure cave."
+      }
+    ]
+  }
+}

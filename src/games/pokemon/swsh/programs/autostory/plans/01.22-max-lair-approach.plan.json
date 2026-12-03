@@ -1,0 +1,36 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts in Slippery Slope after the Peony battle. Walks down the snowy path to the Max Lair cove, triggers Peony's Max Lair arrival cutscene, and saves at the post-cutscene anchor outside the cave."
+  },
+  "checkpoint": {
+    "id": "01.22-max-lair-approach",
+    "title": "Walk down Slippery Slope to the Max Lair entrance",
+    "events": [
+      {
+        "id": "walk_to_max_lair",
+        "kind": "walk",
+        "why": "Walk down the snowy center path of Slippery Slope and around the right hillside to trigger Peony's Max Lair cutscene.",
+        "args": {
+          "legs": [
+            [0, 2500],
+            [20, 1500],
+            [0, 5000],
+            [15, 2500],
+            [45, 4500]
+          ],
+          "end": "fade_black",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "clear_max_lair_approach",
+        "kind": "mash_until_overworld",
+        "why": "Clear Peony's Max Lair entrance cutscene until free overworld control returns."
+      }
+    ]
+  }
+}

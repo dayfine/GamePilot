@@ -1,0 +1,46 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts outside Wedgehurst Pokemon Center. Walks west to the main street and north to the Route 2 entrance cutscene, clears it, and saves at the north end of Wedgehurst."
+  },
+  "checkpoint": {
+    "id": "01.11-route2-entry",
+    "title": "Walk from Wedgehurst Pokemon Center to the Route 2 entrance cutscene",
+    "events": [
+      {
+        "id": "walk_to_route2_gate",
+        "kind": "walk",
+        "why": "Walk south off the Pokemon Center mat, west to Wedgehurst's main street, and north to the Route 2 entrance cutscene.",
+        "args": {
+          "legs": [
+            [
+              180,
+              700
+            ],
+            [
+              260,
+              1500
+            ],
+            [
+              10,
+              9000
+            ]
+          ],
+          "end": "dialog",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "route2_gate_scene",
+        "kind": "mash_until_overworld",
+        "why": "Clear the Route 2 entrance cutscene at the north end of Wedgehurst.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}
