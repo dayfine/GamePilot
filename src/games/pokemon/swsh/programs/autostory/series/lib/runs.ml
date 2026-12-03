@@ -62,12 +62,7 @@ let run_checkpoint ~mode ~save_end (plan : Swsh_engine.Plan.t) ~log
         ~at:failure.event_id
         ~reason:(Swsh_engine.Failure.reason_to_string failure.reason)
 
-let swsh_game_slot = 1
-let swsh_user_slot = 0
-
-let reload_save =
-  Switch_series.reload_game_save ~game_slot:swsh_game_slot
-    ~user_slot:swsh_user_slot Live_story.enter_save
+let reload_save = Switch_series.reload_game_save Live_story.enter_save
 
 let run_trial ~mode ~policy ~save_after_pass ~runs_dir daemons
     (plan : Swsh_engine.Plan.t) (trial : Series_chain.trial) =

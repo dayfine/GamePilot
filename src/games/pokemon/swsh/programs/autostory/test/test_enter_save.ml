@@ -81,24 +81,22 @@ let test_times_out_when_overworld_never_reached _ =
     fake_game_steps ~overworld_at_ms:999_999 ~close_succeeds:true ()
   in
   let res = Menu.enter_save steps in
-  match res with
-  | Ok () -> assert_failure "expected enter_save_timeout"
-  | Error (c : Engine_run.Failure.cause) ->
-      assert_that c.code
-        (equal_to ~printer:Fun.id ~msg:"timeout failure code"
-           "enter_save_timeout")
+  assert_that
+    (Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code) res)
+    (is_error_and_holds
+       (equal_to ~printer:Fun.id ~msg:"timeout failure code"
+          "enter_save_timeout"))
 
 let test_fails_when_b_does_not_close_menu _ =
   let steps, _ =
     fake_game_steps ~overworld_at_ms:14_000 ~close_succeeds:false ()
   in
   let res = Menu.enter_save steps in
-  match res with
-  | Ok () -> assert_failure "expected menu_not_closed"
-  | Error (c : Engine_run.Failure.cause) ->
-      assert_that c.code
-        (equal_to ~printer:Fun.id ~msg:"close menu failure code"
-           "menu_not_closed")
+  assert_that
+    (Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code) res)
+    (is_error_and_holds
+       (equal_to ~printer:Fun.id ~msg:"close menu failure code"
+          "menu_not_closed"))
 
 let () =
   run_test_tt_main
