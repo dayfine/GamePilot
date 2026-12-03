@@ -167,3 +167,14 @@
   gamepilot.wire
   gamepilot.switch
   gamepilot.sv_readers))
+
+(test
+ (name test_battle_hp)
+ (modules test_battle_hp)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers))

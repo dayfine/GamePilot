@@ -45,6 +45,12 @@ let battle_menu_m slot = menu_m "sv.battle_menu" 4 slot
 let move_menu_m slot = menu_m "sv.battle_move_menu" 4 slot
 let party_menu_m slot = menu_m "sv.battle_party_menu" 6 slot
 let blank_m : Effects.measurements = { seq = 1; t_ms = 0.; probes = [] }
+let green_hp = stats (39.0, 215.0, 36.0) 2.0
+let yellow_hp = stats (247.0, 153.0, 11.0) 2.0
+let red_hp = stats (169.0, 74.0, 83.0) 2.0
+
+let with_hp hp (m : Effects.measurements) =
+  { m with probes = ("sv.battle_hp_left", hp) :: m.probes }
 
 let run_scripted ~on_submit ~current_frame f =
   let clock = ref 0. in
@@ -147,6 +153,83 @@ let test_forced_switch_in _ =
   assert_that res (equal_to (Ok ()));
   assert_that !confirmed_slot (equal_to ~printer:string_of_int 1)
 
+(* Simulates low HP triggering a Potion from Bag before attacking on the next
+   action menu. *)
+let test_heals_when_hp_low _ =
+  let state = ref `Battle_menu in
+  let menu_cursor = ref 0 in
+  let hp = ref yellow_hp in
+  let healed = ref false in
+  let attacked = ref false in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.Down -> menu_cursor := min 3 (!menu_cursor + 1)
+    | `Battle_menu, Some Wire.Up -> menu_cursor := max 0 (!menu_cursor - 1)
+    | `Battle_menu, Some Wire.A when !menu_cursor = 2 -> state := `Bag
+    | `Battle_menu, Some Wire.A when !menu_cursor = 0 -> state := `Move_menu
+    | `Bag, Some Wire.A -> state := `Party_menu
+    | `Party_menu, Some Wire.A ->
+        healed := true;
+        hp := green_hp;
+        menu_cursor := 0;
+        state := `Battle_menu
+    | `Move_menu, Some Wire.A ->
+        attacked := true;
+        state := `Overworld
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> with_hp !hp (battle_menu_m !menu_cursor)
+    | `Bag -> blank_m
+    | `Party_menu -> party_menu_m 0
+    | `Move_menu -> move_menu_m 0
+    | `Overworld -> overworld_m
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~heal_max_uses:5 ~picture ~log:ignore ())
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that !healed (equal_to ~printer:string_of_bool true);
+  assert_that !attacked (equal_to ~printer:string_of_bool true)
+
+(* Simulates empty Medicine pocket: pressing A in Bag never opens party menu,
+   so battle steps back out with B and fall through to attacking. *)
+let test_heal_unavailable_falls_through _ =
+  let state = ref `Battle_menu in
+  let menu_cursor = ref 0 in
+  let attacked = ref false in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.Down -> menu_cursor := min 3 (!menu_cursor + 1)
+    | `Battle_menu, Some Wire.Up -> menu_cursor := max 0 (!menu_cursor - 1)
+    | `Battle_menu, Some Wire.A when !menu_cursor = 2 -> state := `Bag
+    | `Battle_menu, Some Wire.A when !menu_cursor = 0 -> state := `Move_menu
+    | `Bag, Some Wire.B ->
+        menu_cursor := 2;
+        state := `Battle_menu
+    | `Move_menu, Some Wire.A ->
+        attacked := true;
+        state := `Overworld
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> with_hp red_hp (battle_menu_m !menu_cursor)
+    | `Bag -> blank_m
+    | `Move_menu -> move_menu_m 0
+    | `Overworld -> overworld_m
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~heal_max_uses:5 ~picture ~log:ignore ())
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that !attacked (equal_to ~printer:string_of_bool true)
+
 let () =
   run_test_tt_main
     ("Sv_actions.Trainer_battle"
@@ -154,4 +237,7 @@ let () =
            "disabled move backing out to action menu rotates to slot 2"
            >:: test_disabled_move_backs_out_and_rotates;
            "forced switch-in selects party slot 1" >:: test_forced_switch_in;
+           "heals from Bag when active HP is low" >:: test_heals_when_hp_low;
+           "backs out of empty Bag and attacks"
+           >:: test_heal_unavailable_falls_through;
          ])
