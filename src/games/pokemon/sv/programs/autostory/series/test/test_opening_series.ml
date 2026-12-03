@@ -68,7 +68,13 @@
    02.04-cortondo-gym-reception's Violet pass (2026-12-02: unpacked map legs
    along Cortondo main avenue to the Gym patio, enter Gym, Nemona talk,
    receptionist talk cleared with B, exit Gym, walk west to Cortondo West
-   Pokécenter, main menu opened and saved).
+   Pokécenter, main menu opened and saved); cortondo_gym_entry:
+   02.08-cortondo-gym-entry's pass (2026-12-03: reloaded from save, healed at
+   Cortondo East Pokécenter, stepped onto the avenue, mounted ride, rode west
+   and south into Cortondo Gym doors via enter_door, main menu opened and
+   saved); cortondo_gym_battle: 02.09-cortondo-gym-battle's pass (2026-12-03:
+   talked to Gym receptionist, defeated Katy for the Bug Badge with turn-1
+   Terastallize and Potion heal, exited Gym, main menu opened).
 
    The others: the actual wire logs of gamepilot run sv.autostory using
    --replay video and the fake board. Both videos show the Packages glyph on a synthetic 720p
@@ -138,11 +144,18 @@ let olive_roll_trainer_1_plan =
 let olive_roll_trainer_2_plan =
   Filename.concat plan_dir "02.06-olive-roll-trainer-2.plan.json"
 
+let cortondo_gym_entry_plan =
+  Filename.concat plan_dir "02.08-cortondo-gym-entry.plan.json"
+
+let cortondo_gym_battle_plan =
+  Filename.concat plan_dir "02.09-cortondo-gym-battle.plan.json"
+
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
 
-let replay ?(save_end = false) ?(plan = plan) ?(options = []) log code _ =
-  match Runs.replay ~save_end log plan options with
+let replay ?(reload = false) ?(save_end = false) ?(plan = plan) ?(options = [])
+    log code _ =
+  match Runs.replay ~reload ~save_end log plan options with
   | Ok actual -> assert_equal ~printer:string_of_int code actual
   | Error message -> assert_failure message
 
@@ -267,6 +280,12 @@ let () =
            >:: replay ~plan:olive_roll_trainer_2_plan
                  ~options:[ "language=zh-Hant" ]
                  "olive_roll_trainer_2.wire.jsonl" 0;
+           "recorded Cortondo Gym entry (Pokecenter heal, ride into Gym lobby)"
+           >:: replay ~reload:true ~save_end:true ~plan:cortondo_gym_entry_plan
+                 "cortondo_gym_entry.wire.jsonl" 0;
+           "recorded Cortondo Gym battle (defeat Katy for Bug Badge, exit Gym)"
+           >:: replay ~plan:cortondo_gym_battle_plan
+                 "cortondo_gym_battle.wire.jsonl" 0;
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;
