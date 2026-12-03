@@ -1,5 +1,12 @@
 (* Unit tests for Sv_autostory.Enter_save: verifying boot wait, A pulses until
-   the overworld minimap appears, and timeout when the save never loads. *)
+   the overworld minimap appears, and timeout when the save never loads.
+
+   The fake [game_steps] below stands in for the live Switch session:
+   - [sleep_ms] advances the simulated clock instead of waiting on the daemon;
+   - [press_a] counts title-screen A taps instead of sending controller input;
+   - [overworld_shown] returns true once the clock reaches [overworld_at],
+     standing in for the overworld Poké Ball probe;
+   - [now_ms] reads the simulated clock instead of the daemon timestamp. *)
 
 open OUnit2
 open Matchers
@@ -9,6 +16,8 @@ let run_with ~overworld_at =
   let clock = ref 0 in
   let presses = ref 0 in
   let sleeps = ref [] in
+  (* In-memory stand-in for live Switch waits, A presses, overworld probe,
+     and daemon clock. *)
   let fake_game_steps : E.game_steps =
     {
       sleep_ms =
