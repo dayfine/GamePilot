@@ -1,0 +1,5 @@
+(tests
+ (names test_decode test_route_compiler test_svg_plot)
+ (libraries ounit2 matchers gamepilot.pokemon_waypoint)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
