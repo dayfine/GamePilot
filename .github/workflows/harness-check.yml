@@ -16,6 +16,7 @@ on:
       - '.agents/checks/test-agent-harness-sync.sh'
       - 'dev/lib/session-brief.sh'
       - '.agents/checks/test-session-brief.sh'
+      - '.github/workflows/harness-check.yml'
 
 jobs:
   check-harness:
@@ -41,3 +42,9 @@ jobs:
       - name: Test session-brief.sh
         if: hashFiles('.agents/checks/test-session-brief.sh') != ''
         run: sh .agents/checks/test-session-brief.sh
+      - name: Run agent-skills-check.sh
+        if: hashFiles('.agents/checks/agent-skills-check.sh') != ''
+        run: sh .agents/checks/agent-skills-check.sh
+      - name: Test agent-skills-check.sh
+        if: hashFiles('.agents/checks/test-agent-skills-check.sh') != ''
+        run: sh .agents/checks/test-agent-skills-check.sh
