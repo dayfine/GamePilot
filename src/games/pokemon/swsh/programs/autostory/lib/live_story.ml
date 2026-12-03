@@ -161,3 +161,21 @@ let make_steps ~log : Story_checkpoint.game_steps =
 let run ?on_event ?save_end ~picture ~log plan =
   Effects.with_probes (probes ~picture) (fun () ->
       Story_checkpoint.run ?on_event ?save_end (make_steps ~log) plan)
+
+let read_main_menu_only () : Menu_control.screen =
+  match Switch.Fresh_frame.read () with
+  | None -> { main_menu = false; save_screen = Not_shown }
+  | Some m -> { main_menu = Main_menu.shown m; save_screen = Not_shown }
+
+let enter_save ~log ~picture =
+  let steps : Menu_control.game_steps =
+    {
+      read_screen = read_main_menu_only;
+      submit = submit_cmds;
+      now = Effects.now;
+      log;
+    }
+  in
+  Effects.with_probes (Main_menu.probes ~picture) (fun () ->
+      Menu_control.enter_save steps)
+  |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.detail)

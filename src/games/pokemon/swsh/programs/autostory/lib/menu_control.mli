@@ -28,3 +28,7 @@ val confirm_control : game_steps -> (unit, Engine_run.Failure.cause) result
 val save_game : game_steps -> (unit, Engine_run.Failure.cause) result
 (** Opens the X menu if needed, presses R for Save, confirms with A, and waits
     until saving finishes and returns to the overworld. *)
+
+val enter_save : game_steps -> (unit, Engine_run.Failure.cause) result
+(** Waits for the title screen after game launch, pulses A to load the in-game
+    save, and confirms overworld control by opening and closing the X menu. *)
