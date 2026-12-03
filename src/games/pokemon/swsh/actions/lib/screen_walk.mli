@@ -14,7 +14,7 @@ type screen = {
 }
 (** One read during a walk. *)
 
-type motion_frame = {
+type motion_frame = Walk_monitor.motion_frame = {
   at_ms : float;  (** Daemon timestamp of the frame, in milliseconds. *)
   flow : Wire.Motion_flow.t option;
       (** Raw [core.motion_flow@1] reading on this frame, if present. *)
@@ -28,7 +28,7 @@ type race_outcome =
       (** The stop predicate returned [true] on this frame and cancelled the
           hold early. *)
 
-type motion_config = {
+type motion_config = Walk_monitor.config = {
   stall : Motion_flow.Stall_detector.config;
       (** Thresholds and debounce windows for stall detection. *)
   wall_slide : Motion_flow.Wall_slide_detector.config option;
@@ -51,6 +51,30 @@ type game_steps = {
   log : string -> unit;  (** Record stall and wall-slide diagnostics. *)
 }
 (** What the walk reads and does in the game. *)
+
+(** Outcome of a resumable walk step: either completed, or stopped with the
+    unspent portion of the walk so a caller can clear an interrupt or sidestep
+    an obstacle and resume. *)
+type progress =
+  | Done  (** Every leg completed and any requested endpoint appeared. *)
+  | Interrupted of {
+      remaining : Swsh_rules.walk;
+      stalled : bool;
+      slide_heading_deg : float option;
+      cause : Engine_run.Failure.cause;
+    }
+      (** The walk stopped early; [remaining] holds the unspent legs and
+          [slide_heading_deg] records any wall-slide heading observed before the
+          stop. *)
+
+val run_step :
+  ?motion:motion_config ->
+  ?stop_on_stall:bool ->
+  game_steps ->
+  Swsh_rules.walk ->
+  progress
+(** Run [walk] once, returning {!Done} or {!Interrupted} with the remaining legs
+    and elapsed-time deduction. *)
 
 val run :
   ?motion:motion_config ->
