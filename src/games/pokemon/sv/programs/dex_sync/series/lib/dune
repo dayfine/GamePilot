@@ -1,0 +1,17 @@
+(library
+ (name sv_dex_sync_series)
+ (public_name gamepilot.sv_dex_sync_series)
+ (libraries
+  gamepilot.sv_dex_sync
+  gamepilot.sv_actions
+  gamepilot.sv_engine
+  gamepilot.pokemon_home
+  gamepilot.live_run
+  gamepilot.switch
+  gamepilot.engine_series
+  gamepilot.engine_run
+  gamepilot.repo_io
+  gamepilot.run_flags
+  gamepilot.run_options
+  gamepilot.run_record
+  gamepilot.wire))

@@ -1,0 +1,21 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "round-trip HOME box sync for Scarlet and Violet Pok\u00e9dex registration"
+  },
+  "checkpoint": {
+    "id": "01-dex-sync",
+    "title": "HOME boxes moved into the game, saved, and returned to HOME",
+    "events": [
+      {
+        "id": "dex_sync",
+        "kind": "game_action",
+        "action": "dex_sync_in_home",
+        "why": "Pok\u00e9mon HOME opened on Scarlet or Violet; HOME boxes moved into game boxes backwards from Box 32, saved, reopened, returned to their original HOME boxes, saved, and closed"
+      }
+    ]
+  }
+}
