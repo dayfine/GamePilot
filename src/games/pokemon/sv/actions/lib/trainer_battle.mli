@@ -9,6 +9,7 @@ val default_script : unit Pokemon_battle.Battle_script.t
 
 val run :
   ?heal_max_uses:int ->
+  ?terastallize:bool ->
   picture:Wire.box ->
   log:(string -> unit) ->
   unit ->
@@ -16,4 +17,6 @@ val run :
 (** Subscribes {!Battle_steps.probes} and plays the trainer battle to completion
     using {!default_script}. When [heal_max_uses] (default [0]) is positive,
     also subscribes {!Sv_readers.Battle_hp} and heals reactively from Medicine
-    row 0 onto party slot 0 up to [heal_max_uses] times. *)
+    row 0 onto party slot 0 up to [heal_max_uses] times. When [terastallize]
+    (default [false]) is [true], presses [R] before [A] on the first move
+    confirmation to Terastallize the active Pokémon. *)

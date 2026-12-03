@@ -53,7 +53,7 @@ let wait_until ~timeout_ms pred =
 
 let step_cursor ~read ~max_steps target =
   let rec loop steps =
-    match read () with
+    match wait_until ~timeout_ms:settle_ms read with
     | Some cur when cur = target -> true
     | Some cur when steps < max_steps ->
         press (if target > cur then Wire.Down else Wire.Up);
@@ -109,7 +109,11 @@ let move_or_action_menu () =
   else if Option.is_some (battle_menu ()) then Some `Action
   else None
 
-let confirm_move ~log slot =
+let confirm_move ~log ~terastallize ~terastallized slot =
+  if terastallize && not !terastallized then (
+    log "SV battle: Terastallizing active Pokemon";
+    press ~cooldown_ms:settle_ms Wire.R;
+    terastallized := true);
   press ~cooldown_ms:settle_ms Wire.A;
   press ~cooldown_ms:settle_ms Wire.B;
   match wait_until ~timeout_ms:refuse_check_ms move_or_action_menu with
@@ -125,19 +129,20 @@ let confirm_move ~log slot =
       B.Refused
   | None -> B.Chosen
 
-let pick_move_slot ~log slot =
-  if step_cursor ~read:move_menu ~max_steps:4 slot then confirm_move ~log slot
+let pick_move_slot ~log ~terastallize ~terastallized slot =
+  if step_cursor ~read:move_menu ~max_steps:4 slot then
+    confirm_move ~log ~terastallize ~terastallized slot
   else (
     log (Printf.sprintf "SV battle: move slot %d unavailable" slot);
     back_to_battle_menu ();
     B.Refused)
 
-let use_move ~log ~slot ~target:_ ~expect:_ =
+let use_move ~log ~terastallize ~terastallized ~slot ~target:_ ~expect:_ =
   ignore (step_cursor ~read:battle_menu ~max_steps:4 0);
   press ~cooldown_ms:settle_ms Wire.A;
   match wait_until ~timeout_ms:move_open_timeout_ms move_menu with
   | None -> B.Not_done "SV move menu did not open"
-  | Some _ -> pick_move_slot ~log slot
+  | Some _ -> pick_move_slot ~log ~terastallize ~terastallized slot
 
 let confirm_send_in ~log slot =
   log (Printf.sprintf "SV battle: sending in party slot %d" slot);
@@ -203,11 +208,12 @@ let noop_level_up : L.game_steps =
     log = ignore;
   }
 
-let make ~log () : unit B.game_steps =
+let make ?(terastallize = false) ~log () : unit B.game_steps =
   let seen_battle = ref false in
+  let terastallized = ref false in
   {
     next_event = next_event ~seen_battle;
-    use_move = use_move ~log;
+    use_move = use_move ~log ~terastallize ~terastallized;
     switch_to = (fun ~slot:_ -> false);
     send_in = send_in ~log;
     run = (fun () -> ());
