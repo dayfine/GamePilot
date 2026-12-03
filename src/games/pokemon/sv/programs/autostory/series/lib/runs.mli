@@ -15,9 +15,16 @@ val run_series :
     pre-save opening can only be attempted once per prepared start. *)
 
 val replay :
-  ?save_end:bool -> string -> string -> string list -> (int, string) result
+  ?reload:bool ->
+  ?save_end:bool ->
+  string ->
+  string ->
+  string list ->
+  (int, string) result
 (** Replay a checkpoint from its series wire log, including the initial-screen
     check and failure-frame request, with the run's options given as [key=value]
     args (the registry's: [game], [starter], [language], [look], [name]). Pass
-    [~save_end:true] when the wire log was recorded with [--save-after-pass].
-    Returns the checkpoint outcome when the wire requests agree. *)
+    [~reload:true] when the wire log was recorded after a save reload (e.g.
+    verification run 2/3 or a retry), and [~save_end:true] when it was recorded
+    with [--save-after-pass]. Returns the checkpoint outcome when the wire
+    requests agree. *)
