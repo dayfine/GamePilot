@@ -59,6 +59,15 @@ let log_sidestep steps turn_deg =
         resuming."
        turn_deg sidestep_duration_ms)
 
+let endpoint_reached steps (remaining : Swsh_rules.walk) =
+  match remaining.endpoint with
+  | None -> false
+  | Some expected -> (
+      match (steps.walk.read_screen ()).observation with
+      | Screen_walk.Endpoint actual -> actual = expected
+      | Screen_walk.Overworld | Screen_walk.Battle | Screen_walk.Unknown ->
+          false)
+
 let rec run_walk steps ~clear_battles walk battles_left sidesteps_left =
   match Screen_walk.run_step steps.walk walk with
   | Screen_walk.Done -> Ok ()
@@ -99,6 +108,9 @@ and recover_stall steps ~clear_battles remaining ~slide_heading_deg ~cause
   | Error _ when (not clear_battles) && Option.is_some remaining.endpoint ->
       steps.log
         "SwSh walk: transition or cutscene took control; endpoint reached.";
+      Ok ()
+  | Error _ when clear_battles && endpoint_reached steps remaining ->
+      steps.log "SwSh walk: endpoint appeared during stall; stopping walk.";
       Ok ()
   | Error _ when clear_battles && battles_left > 0 ->
       steps.log

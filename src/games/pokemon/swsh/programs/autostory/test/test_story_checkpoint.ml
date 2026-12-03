@@ -243,6 +243,116 @@ let test_use_potion () =
   assert (Story.run story_steps potion_plan = Ok ());
   assert (List.rev !dispatched = expected_potion_buttons)
 
+let test_walk_clearing_battles_endpoint_during_stall () =
+  let dialog_walk : Swsh_rules.walk =
+    {
+      legs = [ { Engine_rules.Stick_leg.angle_deg = 338.; walk_ms = 600 } ];
+      wait_before_ms = 0;
+      earliest_end_ms = 0;
+      endpoint = Some Dialog;
+      style = Steer;
+    }
+  in
+  let walk_event : Plan.event =
+    {
+      id = "walk_to_fog_hop";
+      kind = Plan.Game (Walk_clearing_battles dialog_walk);
+      way = None;
+      why = "Walk into Hop's fog dialog.";
+      skip_if = [];
+      declared_after = None;
+      once_per_save = false;
+    }
+  in
+  let walk_plan : Swsh_engine.Plan.t =
+    {
+      plan with
+      checkpoint =
+        { plan.checkpoint with start = None; events = [ walk_event ] };
+      postconditions = None;
+    }
+  in
+  let run_case ~post_confirm_obs ~after_mash_obs =
+    let mashed = ref 0 in
+    let confirm_q = ref [ true; false; true ] in
+    let screen_q = ref ([ Walk.Overworld; post_confirm_obs ] @ after_mash_obs) in
+    let race_q =
+      ref
+        [
+          stalled_frames ~start_ms:0.0 5;
+          stalled_frames ~start_ms:250.0 6;
+          [];
+        ]
+    in
+    let at_ms = ref 0. in
+    let next_screen () =
+      at_ms := !at_ms +. 25.;
+      match !screen_q with
+      | x :: rest ->
+          screen_q := rest;
+          { Walk.at_ms = !at_ms; observation = x }
+      | [] -> { Walk.at_ms = !at_ms; observation = Walk.Overworld }
+    in
+    let next_confirm () =
+      match !confirm_q with
+      | true :: rest ->
+          confirm_q := rest;
+          Ok ()
+      | false :: rest ->
+          confirm_q := rest;
+          Error (Engine_run.Failure.cause "walk_not_free" "menu did not open")
+      | [] -> Ok ()
+    in
+    let race _cmd ~stop =
+      let batch =
+        match !race_q with
+        | b :: rest ->
+            race_q := rest;
+            b
+        | [] -> []
+      in
+      match List.find_opt stop batch with
+      | Some frame -> Walk.Stopped frame
+      | None -> Walk.Finished
+    in
+    let story_steps : Story.game_steps =
+      {
+        walk =
+          {
+            submit = ignore;
+            race;
+            confirm_control = next_confirm;
+            read_screen = next_screen;
+            log = ignore;
+          };
+        mash_until_overworld =
+          (fun ~flee ~b_after_a:_ ->
+            assert flee;
+            incr mashed;
+            Ok ());
+        open_menu = (fun () -> Ok ());
+        game_actions = [];
+        read_position = (fun () -> None);
+        run_builtin = (fun _ -> Ok ());
+        save = (fun () -> Ok ());
+        log = ignore;
+      }
+    in
+    let result = Story.run story_steps walk_plan in
+    (result, !mashed)
+  in
+  (* When Hop's dialog appears during a stall on Walk_clearing_battles,
+     recover_stall stops the walk instead of mashing through the dialog. *)
+  assert (
+    run_case ~post_confirm_obs:(Walk.Endpoint Dialog) ~after_mash_obs:[]
+    = (Ok (), 0));
+  (* When a battle interrupts during a stall instead of the dialog endpoint,
+     recover_stall clears the battle and resumes until Dialog appears. *)
+  assert (
+    run_case ~post_confirm_obs:Walk.Battle
+      ~after_mash_obs:[ Walk.Endpoint Dialog; Walk.Endpoint Dialog ]
+    = (Ok (), 1))
+
 let () =
   let right = expected_hold ~degrees:90. 100 in
   let up = expected_hold ~degrees:0. 250 in
@@ -298,4 +408,5 @@ let () =
       ~race_batches:[ []; stall_slice1; stall_slice2 ]
       [ Overworld; Overworld ]
     = (Ok (), [ Confirm; right; up; up; Confirm; Save ]));
-  test_use_potion ()
+  test_use_potion ();
+  test_walk_clearing_battles_endpoint_during_stall ()
