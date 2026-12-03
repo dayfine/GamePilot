@@ -63,3 +63,14 @@
   matchers)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_verify_crown_tundra)
+ (modules test_verify_crown_tundra)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.swsh_autostory
+  gamepilot.swsh_readers
+  gamepilot.engine_run
+  gamepilot.wire))

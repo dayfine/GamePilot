@@ -7,6 +7,7 @@ let probes ~picture =
   @ Save_screen.probes ~picture
   @ Dialog_box.probes ~picture @ Fade.probes ~picture
   @ Battle_menu.probes ~picture
+  @ Station_menu.probes ~picture
   @ Overworld_flow.probes ~picture
 
 let submit_cmds cmds = ignore (Effects.submit cmds)
@@ -180,17 +181,41 @@ let run_new_game ~options ~picture ~log _ args =
 
 let default_catch_balls = 20
 let default_catch_timeout_ms = 300_000
+let station_check_timeout_ms = 20_000
+
+let read_station_screen () : Verify_crown_tundra.screen =
+  match Switch.Fresh_frame.read () with
+  | None -> { dialog = No_dialog; station_menu = false }
+  | Some m ->
+      { dialog = Dialog_box.read m; station_menu = Station_menu.shown m }
+
+let mk_station_steps ~log : Verify_crown_tundra.game_steps =
+  {
+    read_screen = read_station_screen;
+    submit = submit_cmds;
+    now = Effects.now;
+    log;
+  }
 
 let run_catch_wild mash_steps _ _ =
   Catch_pokemon.run mash_steps ~max_balls:default_catch_balls
     ~timeout_ms:default_catch_timeout_ms
 
-let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps =
+let run_verify_crown_tundra station_steps _ _ =
+  Verify_crown_tundra.run station_steps ~timeout_ms:station_check_timeout_ms
+
+let run_board_crown_tundra station_steps _ _ =
+  Verify_crown_tundra.board station_steps ~timeout_ms:station_check_timeout_ms
+
+let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
+    ~station_steps =
   [
     ("new_game", run_new_game ~options ~picture ~log);
     ("set_options", fun _ _ -> Set_options.run options_steps);
     ("use_potion", fun _ _ -> Menu_control.use_potion menu_steps);
     ("catch_wild", run_catch_wild mash_steps);
+    ("verify_crown_tundra", run_verify_crown_tundra station_steps);
+    ("board_crown_tundra", run_board_crown_tundra station_steps);
   ]
 
 let mk_menu_steps ~log : Menu_control.game_steps =
@@ -222,6 +247,7 @@ let make_steps ~options ~picture ~log : Story_checkpoint.game_steps =
   let menu_steps = mk_menu_steps ~log in
   let options_steps = mk_options_steps ~log in
   let mash_steps = mk_mash_steps ~menu_steps ~log in
+  let station_steps = mk_station_steps ~log in
   let walk : Walk.game_steps =
     {
       submit = submit_one;
@@ -239,7 +265,8 @@ let make_steps ~options ~picture ~log : Story_checkpoint.game_steps =
           ~timeout_ms:default_mash_timeout_ms);
     open_menu = (fun () -> Menu_control.open_menu menu_steps);
     game_actions =
-      game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps;
+      game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
+        ~station_steps;
     read_position = (fun () -> None);
     run_builtin = run_builtin menu_steps mash_steps;
     save = (fun () -> Menu_control.save_game menu_steps);
