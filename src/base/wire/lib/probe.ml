@@ -38,6 +38,7 @@ type probe_spec = {
   color_range : color_range option;
   test : Line_shares.test;
   find : Blob_find.params option;
+  motion_flow : Motion_flow.params option;
 }
 
 let color_stats_kind = "core.color_stats@1"
@@ -47,6 +48,7 @@ let color_count_kind = "core.color_count@1"
 let line_shares_kind = "core.line_shares@1"
 let find_kind = "core.find@1"
 let gray_pixels_kind = "core.gray_pixels@1"
+let motion_flow_kind = "core.motion_flow@1"
 
 let bare ~id ~kind ~box ~delivery =
   {
@@ -60,6 +62,7 @@ let bare ~id ~kind ~box ~delivery =
     color_range = None;
     test = [];
     find = None;
+    motion_flow = None;
   }
 
 let color_stats_probe ~id ~box ~delivery =
@@ -98,6 +101,14 @@ let find_probe ?template ~id ~box ~delivery params =
 
 let gray_pixels_probe ~id ~box ~delivery =
   bare ~id ~kind:gray_pixels_kind ~box ~delivery
+
+let motion_flow_probe ?scale ?grid ?min_dt_ms ?include_cells ~id ~box ~delivery
+    () =
+  let+ mf = Motion_flow.params ?scale ?grid ?min_dt_ms ?include_cells () in
+  {
+    (bare ~id ~kind:motion_flow_kind ~box ~delivery) with
+    motion_flow = Some mf;
+  }
 
 let channels_of_json what j =
   let* l = to_list what j in
@@ -154,20 +165,29 @@ let find_of_json kind j =
     Some params
   else Ok None
 
+let motion_flow_of_json kind j =
+  if kind = motion_flow_kind then
+    let+ params = Motion_flow.params_of_json "probe" j in
+    Some params
+  else Ok None
+
 (* The settings only some kinds have, read in the order of the record
    expression this replaces (its last field first). *)
 let kind_settings what kind j =
+  let* motion_flow = motion_flow_of_json kind j in
   let* find = find_of_json kind j in
   let* test = test_of_json j in
   let* color_range = color_range_of_json what j in
   let* skip_seams = optional_field to_bool what "skip_seams" j in
   let+ ink = ink_of_json j in
-  (find, test, color_range, skip_seams = Some true, ink)
+  (motion_flow, find, test, color_range, skip_seams = Some true, ink)
 
 let probe_spec_of_json j =
   let what = "probe" in
   let* kind = string_field what "kind" j in
-  let* find, test, color_range, skip_seams, ink = kind_settings what kind j in
+  let* motion_flow, find, test, color_range, skip_seams, ink =
+    kind_settings what kind j
+  in
   let* template = optional_field to_string what "template" j in
   let* delivery = string_field what "delivery" j in
   let* delivery = delivery_of_string delivery in
@@ -185,6 +205,7 @@ let probe_spec_of_json j =
     color_range;
     test;
     find;
+    motion_flow;
   }
 
 let json_of_probe_spec p =
@@ -193,6 +214,7 @@ let json_of_probe_spec p =
     if p.test = [] then [] else [ ("test", Line_shares.json_of_test p.test) ]
   in
   let find = Option.fold ~none:[] ~some:Blob_find.params_fields p.find in
+  let mf = Option.fold ~none:[] ~some:Motion_flow.params_fields p.motion_flow in
   `Assoc
     ([
        ("id", `String p.id);
@@ -203,7 +225,7 @@ let json_of_probe_spec p =
     @ opt "template" (fun t -> `String t) p.template
     @ json_of_ink p
     @ json_of_color_range p.color_range
-    @ test @ find)
+    @ test @ find @ mf)
 
 let upload_template_result_of_json j =
   string_field "probe.upload_template.result" "template" j

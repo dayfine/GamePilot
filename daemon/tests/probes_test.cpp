@@ -140,10 +140,11 @@ void check_template_ncc() {
                    .box = Box{0.45, 0.45, 0.1, 0.1},
                    .delivery = "every",
                    .template_hash = *hash};
-    const FrameProbe mapped =
+    FrameProbe mapped =
         map_probe(spec, templates, native_switch_viewport(), 1920, 1080);
-    const ProbeResult res = evaluate_probe(mapped, hd);
-    const auto* ncc = std::get_if<TemplateNcc>(&res);
+    const std::optional<ProbeResult> res = evaluate_probe(mapped, hd);
+    CHECK(res.has_value());
+    const auto* ncc = res ? std::get_if<TemplateNcc>(&*res) : nullptr;
     CHECK(ncc != nullptr && std::abs(ncc->score - 1.0) < 1e-5 &&
           near(ncc->x, 960.0 / 1920) && near(ncc->y, 540.0 / 1080));
   }
@@ -309,11 +310,12 @@ void check_native_viewport() {
                   .kind = std::string(kTemplateMatchKind),
                   .box = Box{0.75, 0.8, 0.2, 0.15},
                   .template_hash = *hash};
-  const FrameProbe mapped = map_probe(match, templates, native, 1920, 1080);
+  FrameProbe mapped = map_probe(match, templates, native, 1920, 1080);
   CHECK(mapped.pixels == cv::Rect(1440, 864, 384, 162));
   CHECK(mapped.template_image.size() == cv::Size(60, 40));
-  const ProbeResult matched = evaluate_probe(mapped, frame);
-  const auto* found = std::get_if<TemplateMatch>(&matched);
+  const std::optional<ProbeResult> matched = evaluate_probe(mapped, frame);
+  CHECK(matched.has_value());
+  const auto* found = matched ? std::get_if<TemplateMatch>(&*matched) : nullptr;
   CHECK(found != nullptr && near(found->score, 0) &&
         near(found->x, 1500.0 / 1920) && near(found->y, 900.0 / 1080));
 
@@ -330,10 +332,11 @@ void check_native_viewport() {
                 .kind = std::string(kColorCountKind),
                 .box = Box{0, 0, 0.2, 0.2},
                 .color_range = ColorRange{{200, 0, 0}, {255, 60, 60}}};
-  const FrameProbe red_mapped = map_probe(red, templates, native, 1920, 1080);
+  FrameProbe red_mapped = map_probe(red, templates, native, 1920, 1080);
   CHECK(red_mapped.pixels == cv::Rect(0, 0, 384, 216));
-  const ProbeResult counted = evaluate_probe(red_mapped, frame);
-  const auto* count = std::get_if<ColorCount>(&counted);
+  const std::optional<ProbeResult> counted = evaluate_probe(red_mapped, frame);
+  CHECK(counted.has_value());
+  const auto* count = counted ? std::get_if<ColorCount>(&*counted) : nullptr;
   CHECK(count != nullptr && near(count->fraction, 0.25));
 }
 
@@ -366,10 +369,11 @@ void check_gray_pixels() {
                  .delivery = "every"};
   CHECK(is_known_probe_kind("core.gray_pixels@1"));
   TemplateStore templates;
-  const FrameProbe native =
+  FrameProbe native =
       map_probe(spec, templates, native_switch_viewport(), 1920, 1080);
-  const ProbeResult result = evaluate_probe(native, hd);
-  const auto* gray = std::get_if<GrayPixels>(&result);
+  const std::optional<ProbeResult> result = evaluate_probe(native, hd);
+  CHECK(result.has_value());
+  const auto* gray = result ? std::get_if<GrayPixels>(&*result) : nullptr;
   CHECK(gray != nullptr && gray->width == 4 && gray->height == 3 &&
         gray->pixels.size() == 12);
   if (gray != nullptr && gray->pixels.size() == 12) {
@@ -383,10 +387,11 @@ void check_gray_pixels() {
   cv::Mat half(540, 960, CV_8UC3, cv::Scalar(30, 30, 30));
   half(cv::Rect(480, 270, 2, 2)).setTo(cv::Scalar(200, 200, 200));
   spec.box = Box{0.5, 0.5, 8.0 / 1920, 8.0 / 1080};
-  const FrameProbe scaled =
+  FrameProbe scaled =
       map_probe(spec, templates, native_switch_viewport(), 960, 540);
-  const ProbeResult up = evaluate_probe(scaled, half);
-  const auto* game = std::get_if<GrayPixels>(&up);
+  const std::optional<ProbeResult> up = evaluate_probe(scaled, half);
+  CHECK(up.has_value());
+  const auto* game = up ? std::get_if<GrayPixels>(&*up) : nullptr;
   CHECK(game != nullptr && game->width == 8 && game->height == 8 &&
         game->pixels.size() == 64);
 }
@@ -419,6 +424,223 @@ void check_schedule() {
   CHECK(schedule.empty());
 }
 
+// Deterministic broadband textured BGR frame for phaseCorrelate tests.
+cv::Mat textured_frame(int width, int height, std::uint64_t seed) {
+  cv::Mat gray(height, width, CV_8UC1);
+  cv::RNG rng(seed);
+  rng.fill(gray, cv::RNG::UNIFORM, 30, 225);
+  cv::GaussianBlur(gray, gray, cv::Size(5, 5), 1.2);
+  cv::Mat bgr;
+  cv::cvtColor(gray, bgr, cv::COLOR_GRAY2BGR);
+  return bgr;
+}
+
+cv::Mat translate_frame(const cv::Mat& src, double dx_px, double dy_px) {
+  const cv::Matx23d m(1.0, 0.0, dx_px, 0.0, 1.0, dy_px);
+  cv::Mat dst;
+  cv::warpAffine(src, dst, m, src.size(), cv::INTER_LINEAR, cv::BORDER_WRAP);
+  return dst;
+}
+
+cv::Mat zoom_frame(const cv::Mat& src, double factor) {
+  const double cx = src.cols * 0.5;
+  const double cy = src.rows * 0.5;
+  const cv::Matx23d m(factor, 0.0, cx * (1.0 - factor), 0.0, factor,
+                      cy * (1.0 - factor));
+  cv::Mat dst;
+  cv::warpAffine(src, dst, m, src.size(), cv::INTER_LINEAR,
+                 cv::BORDER_REFLECT_101);
+  return dst;
+}
+
+void check_motion_flow() {
+  CHECK(is_known_probe_kind(kMotionFlowKind));
+  constexpr int kWidth = 320;
+  constexpr int kHeight = 240;
+  const Viewport viewport{Box{0, 0, 1, 1}, kWidth, kHeight};
+  TemplateStore templates;
+
+  const cv::Mat base = textured_frame(kWidth, kHeight, 0xC0FFEE1234ULL);
+
+  // 1. Static & pure translation across scales (1.0 and 0.5), with cells.
+  for (const double scale : {1.0, 0.5}) {
+    ProbeSpec spec{.id = "flow",
+                   .kind = std::string(kMotionFlowKind),
+                   .box = Box{0.0, 0.0, 1.0, 1.0},
+                   .delivery = "latest",
+                   .motion_flow = MotionFlowSpec{
+                       scale, MotionFlowGrid{2, 2}, 0.0, true}};
+    FrameProbe mapped = map_probe(spec, templates, viewport, kWidth, kHeight);
+
+    // First frame: warm-up reading.
+    const std::optional<ProbeResult> first = evaluate_probe(mapped, base, 100.0);
+    CHECK(first.has_value());
+    const auto* w = first ? std::get_if<MotionFlowResult>(&*first) : nullptr;
+    CHECK(w != nullptr && w->dt_ms == 0.0 && w->response == 0.0 &&
+          w->speed == 0.0 && w->dx == 0.0 && w->dy == 0.0 && w->cells &&
+          w->cells->size() == 4);
+
+    // Identical second frame: zero motion, high response.
+    const std::optional<ProbeResult> still = evaluate_probe(mapped, base, 120.0);
+    CHECK(still.has_value());
+    const auto* s = still ? std::get_if<MotionFlowResult>(&*still) : nullptr;
+    CHECK(s != nullptr && near(s->dt_ms, 20.0) && std::abs(s->dx) < 1e-4 &&
+          std::abs(s->dy) < 1e-4 && s->speed < 1e-4 && s->response > 0.8);
+
+    // Pure translation: image content shifted right by +6 px, down by -4 px.
+    const cv::Mat shifted = translate_frame(base, 6.0, -4.0);
+    const std::optional<ProbeResult> moved =
+        evaluate_probe(mapped, shifted, 153.333);
+    CHECK(moved.has_value());
+    const auto* m = moved ? std::get_if<MotionFlowResult>(&*moved) : nullptr;
+    const double expected_dx = 6.0 / kWidth;
+    const double expected_dy = -4.0 / kHeight;
+    const double expected_speed = std::hypot(expected_dx, expected_dy);
+    CHECK(m != nullptr && std::abs(m->dx - expected_dx) < 0.004 &&
+          std::abs(m->dy - expected_dy) < 0.004 &&
+          std::abs(m->speed - expected_speed) < 0.004 &&
+          m->coherence > 0.95 && m->response > 0.3 &&
+          std::abs(m->dt_ms - 33.333) < 1e-3 && m->cells &&
+          m->cells->size() == 4);
+
+    // Lifecycle: reset_probe_state makes the next frame a warm-up again.
+    reset_probe_state(mapped);
+    const std::optional<ProbeResult> after_reset =
+        evaluate_probe(mapped, base, 200.0);
+    const auto* ar =
+        after_reset ? std::get_if<MotionFlowResult>(&*after_reset) : nullptr;
+    CHECK(ar != nullptr && ar->dt_ms == 0.0 && ar->response == 0.0);
+  }
+
+  // 2. Radial zoom (expansion) on 2x2 grid: div > 0, speed > 0, median dx/dy ~ 0.
+  {
+    ProbeSpec spec{.id = "zoom",
+                   .kind = std::string(kMotionFlowKind),
+                   .box = Box{0.0, 0.0, 1.0, 1.0},
+                   .delivery = "latest",
+                   .motion_flow = MotionFlowSpec{
+                       1.0, MotionFlowGrid{2, 2}, 0.0, false}};
+    FrameProbe mapped = map_probe(spec, templates, viewport, kWidth, kHeight);
+    CHECK(evaluate_probe(mapped, base, 0.0).has_value());
+    const cv::Mat expanded = zoom_frame(base, 1.08);
+    const std::optional<ProbeResult> res =
+        evaluate_probe(mapped, expanded, 33.0);
+    const auto* r = res ? std::get_if<MotionFlowResult>(&*res) : nullptr;
+    CHECK(r != nullptr && r->div > 0.02 && r->speed > 0.01 &&
+          std::abs(r->dx) < 0.01 && std::abs(r->dy) < 0.01 && !r->cells);
+  }
+
+  // 3. Flat black fade & uncorrelated noise: response drops near 0.
+  {
+    ProbeSpec spec{.id = "fade",
+                   .kind = std::string(kMotionFlowKind),
+                   .box = Box{0.0, 0.0, 1.0, 1.0},
+                   .delivery = "latest",
+                   .motion_flow = MotionFlowSpec{
+                       1.0, MotionFlowGrid{2, 2}, 0.0, false}};
+    FrameProbe mapped = map_probe(spec, templates, viewport, kWidth, kHeight);
+    CHECK(evaluate_probe(mapped, base, 0.0).has_value());
+    const cv::Mat black(kHeight, kWidth, CV_8UC3, cv::Scalar(0, 0, 0));
+    const std::optional<ProbeResult> fade_res =
+        evaluate_probe(mapped, black, 16.0);
+    const auto* f =
+        fade_res ? std::get_if<MotionFlowResult>(&*fade_res) : nullptr;
+    CHECK(f != nullptr && f->response < 0.15);
+
+    const cv::Mat noise = textured_frame(kWidth, kHeight, 0xDEADBEEF5678ULL);
+    CHECK(evaluate_probe(mapped, base, 32.0).has_value());
+    const std::optional<ProbeResult> noise_res =
+        evaluate_probe(mapped, noise, 48.0);
+    const auto* n =
+        noise_res ? std::get_if<MotionFlowResult>(&*noise_res) : nullptr;
+    CHECK(n != nullptr && n->response < 0.25);
+  }
+
+  // 4. Single corrupted cell (1 of 4 shifted oppositely): median preserves bg.
+  {
+    ProbeSpec spec{.id = "outlier",
+                   .kind = std::string(kMotionFlowKind),
+                   .box = Box{0.0, 0.0, 1.0, 1.0},
+                   .delivery = "latest",
+                   .motion_flow = MotionFlowSpec{
+                       1.0, MotionFlowGrid{2, 2}, 0.0, false}};
+    FrameProbe mapped = map_probe(spec, templates, viewport, kWidth, kHeight);
+    CHECK(evaluate_probe(mapped, base, 0.0).has_value());
+    cv::Mat moved = translate_frame(base, 6.0, 0.0);
+    const cv::Mat opposite = translate_frame(base, -8.0, 0.0);
+    // Corrupt top-left quadrant (1 of 4 cells).
+    opposite(cv::Rect(0, 0, kWidth / 2, kHeight / 2))
+        .copyTo(moved(cv::Rect(0, 0, kWidth / 2, kHeight / 2)));
+    const std::optional<ProbeResult> res = evaluate_probe(mapped, moved, 33.0);
+    const auto* r = res ? std::get_if<MotionFlowResult>(&*res) : nullptr;
+    CHECK(r != nullptr && std::abs(r->dx - (6.0 / kWidth)) < 0.005);
+  }
+
+  // 5. min_dt_ms stride: skips frames until elapsed >= min_dt_ms.
+  {
+    ProbeSpec spec{.id = "stride",
+                   .kind = std::string(kMotionFlowKind),
+                   .box = Box{0.0, 0.0, 1.0, 1.0},
+                   .delivery = "latest",
+                   .motion_flow = MotionFlowSpec{
+                       1.0, MotionFlowGrid{2, 2}, 60.0, false}};
+    FrameProbe mapped = map_probe(spec, templates, viewport, kWidth, kHeight);
+    CHECK(evaluate_probe(mapped, base, 100.0).has_value());
+    const cv::Mat shifted = translate_frame(base, 6.0, 0.0);
+    CHECK(!evaluate_probe(mapped, shifted, 120.0).has_value());
+    CHECK(!evaluate_probe(mapped, shifted, 150.0).has_value());
+    const std::optional<ProbeResult> res =
+        evaluate_probe(mapped, shifted, 165.0);
+    CHECK(res.has_value());
+    const auto* r = res ? std::get_if<MotionFlowResult>(&*res) : nullptr;
+    CHECK(r != nullptr && near(r->dt_ms, 65.0) &&
+          std::abs(r->dx - (6.0 / kWidth)) < 0.004);
+  }
+
+  // 6. Validation: cell smaller than 16x16 fails fast with kInvalidParams.
+  {
+    ProbeSpec tiny{.id = "tiny",
+                   .kind = std::string(kMotionFlowKind),
+                   .box = Box{0.0, 0.0, 0.1, 0.1},
+                   .delivery = "latest",
+                   .motion_flow = MotionFlowSpec{
+                       0.25, MotionFlowGrid{2, 2}, 0.0, false}};
+    bool rejected = false;
+    try {
+      map_probe(tiny, templates, viewport, kWidth, kHeight);
+    } catch (const RpcError& error) {
+      rejected = error.code() == kInvalidParams;
+    }
+    CHECK(rejected);
+  }
+
+  // 7. decode_subscribe validation errors for core.motion_flow@1.
+  const auto expect_invalid = [](const std::string& json_text) {
+    bool rejected = false;
+    try {
+      const Request req = decode_request(parse_message(json_text));
+      (void)decode_subscribe(req.params);
+    } catch (const RpcError& error) {
+      rejected = error.code() == kInvalidParams;
+    }
+    CHECK(rejected);
+  };
+  expect_invalid(
+      R"({"jsonrpc":"2.0","id":1,"method":"subscribe","params":{"probes":[{"id":"bad","kind":"core.motion_flow@1","box":{"x":0,"y":0,"w":1,"h":1},"delivery":"latest","scale":0.0}]}})");
+  expect_invalid(
+      R"({"jsonrpc":"2.0","id":1,"method":"subscribe","params":{"probes":[{"id":"bad","kind":"core.motion_flow@1","box":{"x":0,"y":0,"w":1,"h":1},"delivery":"latest","scale":1.5}]}})");
+  expect_invalid(
+      R"({"jsonrpc":"2.0","id":1,"method":"subscribe","params":{"probes":[{"id":"bad","kind":"core.motion_flow@1","box":{"x":0,"y":0,"w":1,"h":1},"delivery":"latest","grid":{"cols":0,"rows":2}}]}})");
+  expect_invalid(
+      R"({"jsonrpc":"2.0","id":1,"method":"subscribe","params":{"probes":[{"id":"bad","kind":"core.motion_flow@1","box":{"x":0,"y":0,"w":1,"h":1},"delivery":"latest","grid":{"cols":2,"rows":5}}]}})");
+  expect_invalid(
+      R"({"jsonrpc":"2.0","id":1,"method":"subscribe","params":{"probes":[{"id":"bad","kind":"core.motion_flow@1","box":{"x":0,"y":0,"w":1,"h":1},"delivery":"latest","min_dt_ms":-1.0}]}})");
+  expect_invalid(
+      R"({"jsonrpc":"2.0","id":1,"method":"subscribe","params":{"probes":[{"id":"bad","kind":"core.motion_flow@1","box":{"x":0,"y":0,"w":1,"h":1},"delivery":"latest","include_cells":"yes"}]}})");
+  expect_invalid(
+      R"({"jsonrpc":"2.0","id":1,"method":"subscribe","params":{"probes":[{"id":"bad","kind":"core.color_stats@1","box":{"x":0,"y":0,"w":1,"h":1},"delivery":"latest","scale":0.25}]}})");
+}
+
 }  // namespace
 
 int main() {
@@ -433,6 +655,7 @@ int main() {
   check_parse_viewport();
   check_base64();
   check_gray_pixels();
+  check_motion_flow();
   check_schedule();
   return TEST_RESULT();
 }

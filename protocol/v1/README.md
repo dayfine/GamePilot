@@ -1,4 +1,4 @@
-# Wire protocol v1.26
+# Wire protocol v1.27
 
 JSON-RPC 2.0 between the OCaml programs (client) and the daemon (server). The golden files in this
 folder are the spec: the daemon's tests parse every file and the OCaml tests decode and re-encode
@@ -39,6 +39,11 @@ the share of a box's pixels passing a test of linear channel comparisons per row
 and `core.find@1`, blobs found by the fork's fixed pipeline (colour filter, waterfill, size filter,
 scores) (`46-subscribe.line_shares_find.request.json`, `47-frame.line_shares_find.notification.json`).
 `hello` lists both. A v1.12 program never subscribes them.
+v1.27 adds `core.motion_flow@1` (see Probe kinds, `68-subscribe.motion_flow.request.json`,
+`69-frame.motion_flow.notification.json`): grid phase-correlation optical flow between consecutive
+evaluated frames, returning picture-normalized displacement (`dx`, `dy`), median cell `speed`,
+radial divergence `div`, peak `response`, directional `coherence`, elapsed `dt_ms`, and optional
+per-cell readings `cells`. `hello` lists it. A v1.26 program never subscribes it.
 v1.26 adds `keepawake.set` (see Methods, `66-keepawake_set.request.json`,
 `67-keepawake_set.response.json`): the console's holder tells the daemon which keep-awake is in
 force (seconds, 0 = off, and the key), the toggle's or a run's; the daemon never knows why. It needs
@@ -314,6 +319,7 @@ decodes it by kind, not by shape.
 | `core.color_count@1` | `fraction`, `mean` [r, g, b] or `null`: the box's pixels inside a color range |
 | `core.line_shares@1` | `rows`, `columns`: the share of each row's and each column's pixels passing a test |
 | `core.gray_pixels@1` | `width`, `height`, `pixels`: the box's pixels in game pixels as 8-bit grayscale, row by row, base64 |
+| `core.motion_flow@1` | `dx`, `dy`, `speed`, `div`, `response`, `coherence`, `dt_ms`, optional `cells`: grid phase-correlation optical flow |
 | `core.find@1` | `blobs`: list of {`filter`, `x`, `y`, `w`, `h`, `fill`, and `stray`, `score`, `overlap` when asked} |
 
 `core.template_match@1` takes the template in game pixels (a GBA tile is 8x8 whatever the capture).
@@ -368,6 +374,23 @@ uploaded as a PNG, is a template in game pixels like any other. Every frame carr
 when it changed (one byte per game pixel, a third more in base64), so a client keeps the box small
 and subscribes it only while it needs the pixels. It has no threshold: the program decides what the
 pixels mean.
+
+`core.motion_flow@1` (v1.27) measures apparent image-plane motion over the box between consecutive
+evaluated frames using a Hann-windowed `cv::phaseCorrelate` on a `grid` of cells. Optional settings
+(with defaults): `scale` (float in `(0, 1]`, default `0.25`), `grid` (`{cols, rows}` integers in
+`1..4`, default `{2, 2}`), `min_dt_ms` (finite float `>= 0`, default `0.0`), and `include_cells`
+(boolean, default `false`); each scaled cell must be at least `16 x 16` pixels at subscribe time,
+else -32602. When `min_dt_ms > 0` and less than `min_dt_ms` has elapsed since the previous
+evaluated frame, the probe is skipped and omitted from that frame's `probes` map. On the first
+frame after `subscribe`, `backend.load_state`, `backend.reset`, or a frame-size change, it emits a
+warm-up reading (`dt_ms: 0.0`, `response: 0.0`, all flow fields `0.0`). On subsequent evaluated
+frames, `dx` and `dy` are the medians of per-cell picture-normalized displacements (`dx > 0` right,
+`dy > 0` down), `speed` is the median of per-cell magnitudes, `div` is the radial divergence across
+grid halves, `response` is the median peak correlation in `0..1`, `coherence` is directional
+agreement in `0..1`, and `dt_ms` is the elapsed time in milliseconds; when `include_cells` is
+`true`, `cells` lists each cell's `{dx, dy, response}` in row-major order. Flow fields are rounded
+to 1e-5 and `dt_ms` to 1e-3; v1.4 changed-only delivery compares `core.motion_flow@1` results
+without `dt_ms` so frozen frames deduplicate under live clock jitter.
 
 `core.color_count@1` takes `min` and `max`, [r, g, b] integers 0..255 with `min` <= `max` per
 channel (else -32602), and counts the box's pixels whose every channel lies in `min`..`max`, both

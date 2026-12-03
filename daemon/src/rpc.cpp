@@ -70,8 +70,10 @@ const pa::JsonObject& require_object(const pa::JsonValue& value,
 }
 
 // Rounds to 1 / scale (scale 10: one decimal) so lines stay short.
+// Avoids -0.0 so identical zero readings compare equal in SentResults.
 double round_to(double value, double scale) {
-  return std::round(value * scale) / scale;
+  const double rounded = std::round(value * scale) / scale;
+  return rounded == 0.0 ? 0.0 : rounded;
 }
 
 // An [r, g, b] param of integers 0..255.
@@ -267,6 +269,45 @@ FindSpec require_find(const pa::JsonObject& probe,
   return find;
 }
 
+// core.motion_flow@1's optional settings.
+MotionFlowSpec decode_motion_flow(const pa::JsonObject& probe,
+                                  const std::string& probe_id) {
+  MotionFlowSpec spec;
+  if (probe.get_value("scale") != nullptr) {
+    spec.scale = require_number(probe, "scale");
+    if (!std::isfinite(spec.scale) || !(spec.scale > 0.0) || spec.scale > 1.0) {
+      throw RpcError(kInvalidParams, "scale must be in (0, 1]: " + probe_id);
+    }
+  }
+  if (const pa::JsonValue* grid_val = probe.get_value("grid")) {
+    const pa::JsonObject& grid = require_object(*grid_val, "grid");
+    constexpr int kMinGrid = 1;
+    constexpr int kMaxGrid = 4;
+    spec.grid.cols = require_int(grid, "cols");
+    spec.grid.rows = require_int(grid, "rows");
+    if (spec.grid.cols < kMinGrid || spec.grid.cols > kMaxGrid ||
+        spec.grid.rows < kMinGrid || spec.grid.rows > kMaxGrid) {
+      throw RpcError(kInvalidParams,
+                     "grid cols and rows must be in 1..4: " + probe_id);
+    }
+  }
+  if (probe.get_value("min_dt_ms") != nullptr) {
+    spec.min_dt_ms = require_number(probe, "min_dt_ms");
+    if (!std::isfinite(spec.min_dt_ms) || spec.min_dt_ms < 0.0) {
+      throw RpcError(kInvalidParams,
+                     "min_dt_ms must be finite and >= 0: " + probe_id);
+    }
+  }
+  if (const pa::JsonValue* inc = probe.get_value("include_cells")) {
+    if (!inc->is_boolean()) {
+      throw RpcError(kInvalidParams,
+                     "include_cells must be a boolean: " + probe_id);
+    }
+    spec.include_cells = inc->to_boolean_default();
+  }
+  return spec;
+}
+
 pa::JsonArray rounded_list(const std::vector<double>& values, double scale) {
   pa::JsonArray array;
   for (const double value : values) {
@@ -340,6 +381,28 @@ pa::JsonObject probe_result_json(const ProbeResult& result) {
           json["width"] = static_cast<std::int64_t>(value.width);
           json["height"] = static_cast<std::int64_t>(value.height);
           json["pixels"] = encode_base64(value.pixels);
+        } else if constexpr (std::is_same_v<T, MotionFlowResult>) {
+          constexpr double kFlowScale = 1e5;
+          constexpr double kDtScale = 1e3;
+          json["kind"] = std::string(kMotionFlowKind);
+          json["dx"] = round_to(value.dx, kFlowScale);
+          json["dy"] = round_to(value.dy, kFlowScale);
+          json["speed"] = round_to(value.speed, kFlowScale);
+          json["div"] = round_to(value.div, kFlowScale);
+          json["response"] = round_to(value.response, kFlowScale);
+          json["coherence"] = round_to(value.coherence, kFlowScale);
+          json["dt_ms"] = round_to(value.dt_ms, kDtScale);
+          if (value.cells) {
+            pa::JsonArray cells;
+            for (const MotionFlowCell& cell : *value.cells) {
+              pa::JsonObject entry;
+              entry["dx"] = round_to(cell.dx, kFlowScale);
+              entry["dy"] = round_to(cell.dy, kFlowScale);
+              entry["response"] = round_to(cell.response, kFlowScale);
+              cells.push_back(std::move(entry));
+            }
+            json["cells"] = std::move(cells);
+          }
         } else if constexpr (std::is_same_v<T, TemplateNcc>) {
           json["kind"] = std::string(kTemplateNccKind);
           json["score"] = round_to(value.score, 1e6);
@@ -484,6 +547,19 @@ SubscribeParams decode_subscribe(const pa::JsonObject& params) {
     } else if (has_range) {
       throw RpcError(kInvalidParams,
                      "min and max are only for core.color_count@1: " + spec.id);
+    }
+    const bool has_motion_flow =
+        probe.get_value("scale") != nullptr ||
+        probe.get_value("grid") != nullptr ||
+        probe.get_value("min_dt_ms") != nullptr ||
+        probe.get_value("include_cells") != nullptr;
+    if (spec.kind == kMotionFlowKind) {
+      spec.motion_flow = decode_motion_flow(probe, spec.id);
+    } else if (has_motion_flow) {
+      throw RpcError(kInvalidParams,
+                     "scale, grid, min_dt_ms and include_cells are only for "
+                     "core.motion_flow@1: " +
+                         spec.id);
     }
     subscribe.probes.push_back(std::move(spec));
   }

@@ -25,6 +25,7 @@ type probe_result =
   | Line_shares of Line_shares.t
   | Find of { blobs : Blob_find.blob list }
   | Gray_pixels of { width : int; height : int; pixels : string }
+  | Motion_flow of Motion_flow.t
   | Other of json
 
 let color_stats_of_json what j =
@@ -80,6 +81,9 @@ let probe_result_of_kind what j = function
       let+ blobs = Blob_find.of_json what j in
       Find { blobs }
   | kind when kind = Probe.gray_pixels_kind -> gray_pixels_of_json what j
+  | kind when kind = Probe.motion_flow_kind ->
+      let+ mf = Motion_flow.of_json what j in
+      Motion_flow mf
   | _ -> Ok (Other j)
 
 let probe_result_of_json j =
@@ -121,6 +125,7 @@ let json_of_probe_result = function
           ("height", `Int height);
           ("pixels", `String (Base64.encode pixels));
         ]
+  | Motion_flow mf -> Motion_flow.to_json mf
   | Other j -> j
 
 let probes_of_json what j =
