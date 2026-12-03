@@ -79,6 +79,30 @@ Before re-running hardware, test the updated probe spec against the captured PNG
 
 Confirm the probe output cleanly separates positive frames (`stall_onset` / target state) from negative frames (`event_start` / `last_moving`) with margin before deploying to console.
 
+## Per-Waypoint Reference Sheet (Multi-Leg Walks)
+
+When authoring or tuning a multi-leg 3D/overworld walk (SV, PLZA, SwSh), keep a local sheet at `scratch/<checkpoint>_<step>_waypoints.md` with one row per leg so every heading or duration change cites an observed frame rather than memory:
+
+- **Ref frame**: exact `frames/NNNNNN.jpg` at the end of each leg (and right after each camera turn), not just `failure.png`.
+- **Facing & target bearing**: compass heading from `story.log` (`camera turn`) and minimap `N`. Estimate off-center target bearings using the Switch 3D camera's ~70° horizontal FOV (±35° from center; e.g. 14% left of center ≈ −10° from facing heading).
+- **Blocked directions**: every visible obstacle around the player (fence, corner post, ramp, cliff, wall) with approximate compass bearing.
+- **Change rationale**: state which obstacle was hit or why the new bearing clears it before editing the plan.
+
+```md
+# <checkpoint-id> — `<event-id>` Waypoint Reference
+
+Source run: `<run-dir>`
+
+| Leg | Heading (deg) | Duration (ms) | Ref Frame | Facing & Landmarks | Blocked Directions | Change Rationale |
+| --- | --- | --- | --- | --- | --- | --- |
+| Start | `274.7` | — | `frames/000225.jpg` | East lane after Trainer 1. | East outer fence (`~105°`). | Baseline. |
+| 1 | `19.1` | `7000` | `frames/000234.jpg` | NNE up east lane; ramp on left-rear, short fence ahead-left. | East fence (`~105°`), inner fence ahead-left (`~330°`). | Shortened from `8000ms` (hit corner post between ramp and fence) so leg 2 crosses the ramp. |
+| 2 | `284.0` | `5600` | `frames/000258.jpg` | Self-aligned against vertical fence; after turning `0.0°` (`frames/000260.jpg`), Trainer 2 is at the right edge (`~75°–90°`, ~2 steps away). | Fence at `~284°` and `~355°–0°`; open east (`60°–95°`). | Keep `284.0° 5600ms` as wall-aligned anchor. |
+| 3 | `75.0` | `0` (until dialog) | — | Direct line ENE to Trainer 2. | None along `75.0°`. | Walks ~2 steps ENE directly into Trainer 2 across open ground. |
+```
+
+If the same walk step fails twice on full-checkpoint console runs, stop re-running from the start and step interactively with `gamepilot ctl` from the last good waypoint to measure headings and durations directly.
+
 ## Regression Test Lock-In Patterns
 
 Lock every diagnosed bug into an automated offline test before running the 3× console verification gate.
