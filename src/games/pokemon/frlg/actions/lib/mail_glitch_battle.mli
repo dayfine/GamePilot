@@ -71,14 +71,15 @@ val find_slots :
 val sweep_menus : int
 (** 20: the fork's sweep turn limit. *)
 
-val script : slots -> Frlg_battle.Battle_script.t
+val script :
+  slots -> Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t
 (** The battle's commands in order, the sweep included; an action menu past them
     fails the battle, and so does a member fainting. *)
 
 val check_before_first_switch :
   (unit -> bool) ->
-  Frlg_battle.Battle.game_steps ->
-  Frlg_battle.Battle.game_steps
+  Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps ->
+  Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps
 (** The battle's game steps, with the check run before its first switch (the
     sweeper's, turn 1); a check that fails stops the action as
     [double_battle_berry_not_consumed]. *)
@@ -99,9 +100,10 @@ type game_steps = {
   start_battle : Grid_geometry.Direction.t -> unit;
   restored : slot:int -> unit -> bool;  (** {!pp_restored} live *)
   battle :
-    (Frlg_battle.Battle.game_steps -> Frlg_battle.Battle.game_steps) ->
-    Frlg_battle.Battle_script.t ->
-    Frlg_battle.Scripted_battle.outcome;
+    (Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps ->
+    Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps) ->
+    Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t ->
+    Pokemon_battle.Scripted_battle.outcome;
       (** the battle played on the battle's game steps as the function changes
           it *)
   after_battle : unit -> unit;  (** back to a quiet overworld *)
@@ -113,9 +115,10 @@ val live_game_steps :
   species_at:(int -> string option) ->
   known_moves:(slot:int -> string list) ->
   battle:
-    ((Frlg_battle.Battle.game_steps -> Frlg_battle.Battle.game_steps) ->
-    Frlg_battle.Battle_script.t ->
-    Frlg_battle.Scripted_battle.outcome) ->
+    ((Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps ->
+     Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps) ->
+    Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t ->
+    Pokemon_battle.Scripted_battle.outcome) ->
   game_steps
 (** The live game steps, read from the screen: {!step_into_sight},
     {!pp_restored}, and the talk settle after the battle. *)

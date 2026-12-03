@@ -21,7 +21,7 @@ type game_steps = {
       (** From the overworld: opens the bag to Rare Candy. On [No_candy], the
           bag is closed back to the overworld. *)
   use_candy :
-    slot:int -> Frlg_battle.Level_up_policy.policy -> Rare_candy.result;
+    slot:int -> Pokemon_battle.Level_up_policy.policy -> Rare_candy.result;
       (** One candy while the bag is open on Rare Candy ({!Rare_candy.use_one}),
           ending back in the bag on [Used] or [Out_of_candies]. *)
   close_bag : unit -> (unit, Pokemon_engine.Failure.cause) result;
@@ -39,9 +39,9 @@ type report = {
   candies : int;
   level : int;  (** read on the summary at the end *)
   species : string;  (** read on the summary at the end *)
-  learned : Frlg_battle.Level_up_policy.move_rule list;
+  learned : Pokemon_battle.Level_up_policy.move_rule list;
   declined : string option list;
-  evolutions : Frlg_battle.Level_up.evolution list;
+  evolutions : Pokemon_battle.Level_up.evolution list;
       (** each evolution met, in order *)
 }
 (** Summary of a completed leveling run. *)
@@ -61,7 +61,7 @@ val run :
 
 val run_until_evolve :
   game_steps ->
-  Frlg_battle.Level_up_policy.policy ->
+  Pokemon_battle.Level_up_policy.policy ->
   slot:int ->
   evolutions:int ->
   max_candies:int ->

@@ -16,7 +16,7 @@ let forget_list m =
 let evolution_question = Battle_yes_no.yes_no_box
 let question c m = c.question m || evolution_question m
 
-let classify c m : Level_up.look option =
+let classify c m : Pokemon_battle.Level_up.look option =
   if forget_list m then Some Forget_list
   else if question c m then Some Move_prompt
   else if c.stats m then Some (Stats None)

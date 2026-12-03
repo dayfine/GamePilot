@@ -5,8 +5,10 @@
    fork's Mail Glitch ones (MailGlitchBattle.cpp, and #804's PR C acceptance
    list). *)
 
-open Frlg_battle
-open Frlg_level_up_fake
+open Pokemon_battle
+open Pokemon_level_up_fake
+
+type pocket = Items
 
 type fake = {
   events : Battle.event list;
@@ -23,7 +25,7 @@ let fake ?(moves = []) ?(switch_ok = true) ?(send_in_ok = true) ?(looks = [])
 
 let take q ~default = Option.value (Queue.take_opt q) ~default
 
-let fake_game_steps f calls : Battle.game_steps * Level_up_fake.game =
+let fake_game_steps f calls : pocket Battle.game_steps * Level_up_fake.game =
   let events = Queue.of_seq (List.to_seq f.events) in
   let moves = Queue.of_seq (List.to_seq f.moves) in
   let level_up_game = Level_up_fake.game ~lists:f.lists f.looks in

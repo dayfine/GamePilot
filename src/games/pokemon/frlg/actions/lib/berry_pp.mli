@@ -17,7 +17,7 @@
     - The fork reads the move's PP off the summary and counts it down, stopping
       after the battle its last PP goes in. With no PP digit reader here the
       move is used until the game refuses it ("There's no PP left for this
-      move!", {!Frlg_battle.Battle.Refused}) and the loop stops after that
+      move!", {!Pokemon_battle.Battle.Refused}) and the loop stops after that
       battle: one battle more than the fork when the last PP went on a battle's
       last turn.
     - The fork checks each foe for a shiny, uses a Super Potion when the lead's
@@ -43,7 +43,10 @@ val apply_options : Run_options.t -> plan -> plan
 (** Applies [--options sweeper=SPECIES] and [--options depleted-move=MOVE] over
     the plan's defaults when given. *)
 
-val script : move_slot:int -> backup_slot:int -> Frlg_battle.Battle_script.t
+val script :
+  move_slot:int ->
+  backup_slot:int ->
+  Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t
 (** A wild battle: [move_slot] until the game refuses it, then [backup_slot]. *)
 
 val max_battles : int
@@ -54,7 +57,9 @@ type game_steps = {
   lead : unit -> string option;  (** the species in party slot 1 *)
   known_moves : slot:int -> string list;  (** read on the summary *)
   find_battle : unit -> unit;  (** paced until a wild battle *)
-  battle : Frlg_battle.Battle_script.t -> Frlg_battle.Scripted_battle.outcome;
+  battle :
+    Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t ->
+    Pokemon_battle.Scripted_battle.outcome;
   log : string -> unit;
 }
 (** The steps that press, so the loop runs on a fake in tests. Each raises

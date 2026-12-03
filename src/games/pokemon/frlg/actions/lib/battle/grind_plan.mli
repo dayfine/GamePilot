@@ -76,7 +76,8 @@ val met : goal -> known:string list -> bool
 val heal_due : strategy -> since_heal:int -> bool
 (** [heal_every] battles since the last heal. *)
 
-val battle_script : t -> Frlg_battle.Battle_script.t
+val battle_script :
+  t -> Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t
 (** The lead's opening (switch to party slot 1, the sweeper's place), the
     sweeper's moves after it (and sent in, should the grinder faint first), YES
     to the goal's move only (into its slot), NO to any other. *)

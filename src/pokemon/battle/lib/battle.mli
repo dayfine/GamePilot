@@ -1,12 +1,10 @@
 (** A battle's game steps: the verbs it is played with, as a record of functions
-    ({!game_steps}), so the {!Scripted_battle} runner runs on any:
-    {!Battle_steps} presses FireRed's buttons and reads its screen, a test
-    answers from a list.
+    ({!game_steps}), so the {!Scripted_battle} runner runs on any game's battle
+    adapter or test fake.
 
-    Slots count from 0. Move slots as the move menu shows them: 0 top left, 1
-    top right, 2 bottom left, 3 bottom right. Party slots as the party list
-    shows them in battle, which is battle order: the members out first, so a
-    switch changes which member a slot holds. *)
+    Slots count from 0. Move slots count from 0 in menu order. Party slots as
+    the party list shows them in battle, which is battle order: the members out
+    first, so a switch changes which member a slot holds. *)
 
 (** Where a move goes. A target cursor only shows in a double battle, for a move
     that hits one battler, while more than one other battler stands. *)
@@ -59,14 +57,14 @@ type move_result =
           back to the action menu without choosing. *)
   | Not_done of string  (** the steps could not make the choice: why *)
 
-type item = {
-  pocket : Frlg_readers.Bag_screen.pocket;
+type 'pocket item = {
+  pocket : 'pocket;  (** the game's bag pocket holding the item *)
   row : int;  (** from 0 at the top of the pocket *)
   on_slot : int option;  (** the party slot it is used on, if it asks for one *)
 }
 (** A bag item used from the action menu. *)
 
-type game_steps = {
+type 'pocket game_steps = {
   next_event : timeout_ms:int -> event;
       (** Plays the battle on (text) until it asks for something, enters a
           level-up or evolution, ends, or [timeout_ms] passes. *)
@@ -83,7 +81,7 @@ type game_steps = {
   run : unit -> unit;
       (** From the action menu: RUN. Whether it worked shows in the next event:
           {!Battle_over}, or the action menu again. *)
-  use_item : item -> bool;
+  use_item : 'pocket item -> bool;
       (** From the action menu: BAG, the item, its target. False if the bag did
           not show the pocket or did not close. *)
   level_up : Level_up.game_steps;
