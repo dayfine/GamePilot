@@ -28,7 +28,9 @@ type game_steps = {
   go_to : Pokemon_engine.Pose.grid -> unit;  (** walked to *)
   heal : Grind_plan.heal -> unit;  (** healed, then still at the heal place *)
   find_battle : unit -> unit;  (** paced until a wild battle starts *)
-  battle : Frlg_battle.Battle_script.t -> Frlg_battle.Scripted_battle.outcome;
+  battle :
+    Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t ->
+    Pokemon_battle.Scripted_battle.outcome;
   log : string -> unit;
 }
 

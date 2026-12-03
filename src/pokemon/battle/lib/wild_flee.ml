@@ -17,7 +17,7 @@ let refused runs =
 let unanswered event runs =
   Not_fled (Printf.sprintf "%s after %d RUNs" (Battle.event_name event) runs)
 
-let run (game_steps : Battle.game_steps) ~log =
+let run (game_steps : 'pocket Battle.game_steps) ~log =
   let rec from runs =
     match game_steps.next_event ~timeout_ms:event_timeout_ms with
     | Battle_over -> Fled runs

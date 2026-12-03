@@ -1,4 +1,4 @@
-module Level_up = Frlg_battle.Level_up
+module Level_up = Pokemon_battle.Level_up
 module F = Pokemon_engine.Failure
 
 let stones =

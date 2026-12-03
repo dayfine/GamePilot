@@ -23,7 +23,7 @@ let defeat_line =
 let screen facts = Battle_look.(screen_name (classify facts))
 
 let step_name : Event_rule.step -> string = function
-  | Report e -> Battle.event_name e
+  | Report e -> Pokemon_battle.Battle.event_name e
   | Press b -> "press " ^ Wire.string_of_button b
   | Look -> "look"
 

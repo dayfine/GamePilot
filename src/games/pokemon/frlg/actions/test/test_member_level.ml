@@ -3,9 +3,9 @@
    battle on fake game steps whose level reads go through that screen. *)
 
 open Frlg_actions
-open Frlg_level_up_fake
+open Pokemon_level_up_fake
 module S = Frlg_overworld_fixtures.Scripted_screen
-module B = Frlg_battle
+module B = Pokemon_battle
 
 let case name input expectation = { Table_test.name; input; expectation }
 
@@ -56,7 +56,8 @@ let read_level levels () =
     (ends_on screen)
 
 (* Switch on turn 1, the sweeper's KO: the battle is over. *)
-let fake_won_battle_game_steps calls : B.Battle.game_steps =
+let fake_won_battle_game_steps calls :
+    Frlg_readers.Bag_screen.pocket B.Battle.game_steps =
   let events =
     Queue.of_seq
       (List.to_seq B.Battle.[ Action_menu; Action_menu; Battle_over ])

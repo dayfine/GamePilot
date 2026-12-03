@@ -1,5 +1,5 @@
 module P = Grind_plan
-module S = Frlg_battle.Scripted_battle
+module S = Pokemon_battle.Scripted_battle
 module M = Menu_input
 
 type game_steps = {
@@ -10,7 +10,9 @@ type game_steps = {
   go_to : Pokemon_engine.Pose.grid -> unit;
   heal : Grind_plan.heal -> unit;
   find_battle : unit -> unit;
-  battle : Frlg_battle.Battle_script.t -> Frlg_battle.Scripted_battle.outcome;
+  battle :
+    Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t ->
+    Pokemon_battle.Scripted_battle.outcome;
   log : string -> unit;
 }
 

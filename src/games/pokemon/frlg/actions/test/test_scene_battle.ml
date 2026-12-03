@@ -2,7 +2,7 @@
    nothing pressed after it; a lost one, with and without may_lose. *)
 
 open Frlg_actions
-module B = Frlg_battle
+module B = Pokemon_battle
 module Failure = Pokemon_engine.Failure
 
 let case name input expectation = { Table_test.name; input; expectation }

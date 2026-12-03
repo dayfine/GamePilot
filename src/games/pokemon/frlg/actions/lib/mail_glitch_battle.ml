@@ -1,6 +1,6 @@
 module J = Json_field
 module M = Menu_input
-module B = Frlg_battle
+module B = Pokemon_battle
 
 type plan = {
   knock_off_species : string;
@@ -89,7 +89,8 @@ let script s =
   in
   B.Battle_script.make ~opening:(berry_turn @ setup @ sweep s) Stop
 
-let check_before_first_switch check (game_steps : B.Battle.game_steps) =
+let check_before_first_switch check
+    (game_steps : Frlg_readers.Bag_screen.pocket B.Battle.game_steps) =
   let checked = ref false in
   let switch_to ~slot =
     if not !checked then (
@@ -151,8 +152,9 @@ type game_steps = {
   start_battle : Grid_geometry.Direction.t -> unit;
   restored : slot:int -> unit -> bool;
   battle :
-    (B.Battle.game_steps -> B.Battle.game_steps) ->
-    B.Battle_script.t ->
+    (Frlg_readers.Bag_screen.pocket B.Battle.game_steps ->
+    Frlg_readers.Bag_screen.pocket B.Battle.game_steps) ->
+    Frlg_readers.Bag_screen.pocket B.Battle_script.t ->
     B.Scripted_battle.outcome;
   after_battle : unit -> unit;
   log : string -> unit;

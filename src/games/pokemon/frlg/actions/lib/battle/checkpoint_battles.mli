@@ -1,19 +1,20 @@
 (** The battles {!Checkpoint_game}'s handlers fight: a
-    {!Frlg_battle.Scripted_battle} on the live battle steps (forget lists read
-    on the summary, switch offers read), a paced walk into a wild battle
+    {!Pokemon_battle.Scripted_battle} on the live battle steps (forget lists
+    read on the summary, switch offers read), a paced walk into a wild battle
     ({!Paced_battle}), and the reckoned party's members and their moves. *)
 
 val battle_on :
   Checkpoint_state.t ->
-  (Frlg_battle.Battle.game_steps -> Frlg_battle.Battle.game_steps) ->
-  Frlg_battle.Battle_script.t ->
-  Frlg_battle.Scripted_battle.outcome
+  (Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps ->
+  Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps) ->
+  Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t ->
+  Pokemon_battle.Scripted_battle.outcome
 (** A script played on the live battle steps, wrapped. *)
 
 val battle :
   Checkpoint_state.t ->
-  Frlg_battle.Battle_script.t ->
-  Frlg_battle.Scripted_battle.outcome
+  Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t ->
+  Pokemon_battle.Scripted_battle.outcome
 (** {!battle_on} unwrapped. *)
 
 val find_battle :

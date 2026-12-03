@@ -28,7 +28,10 @@ val empty_summary : summary
 (** Nothing answered yet. *)
 
 val run :
-  ?log:(string -> unit) -> Battle.game_steps -> Battle_script.t -> outcome
+  ?log:(string -> unit) ->
+  'pocket Battle.game_steps ->
+  'pocket Battle_script.t ->
+  outcome
 (** [log] gets a line per event and per command. *)
 
 val describe : outcome -> string

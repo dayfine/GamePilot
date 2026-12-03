@@ -123,23 +123,27 @@ let candidates : Capture_plan.target -> string list = function
   | Species s -> [ s ]
   | Uncaught l -> l
 
-let read_encounter ~target (game_steps : B.Battle.game_steps) () :
+let read_encounter ~target
+    (game_steps :
+      Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps) () :
     Capture.encounter =
   let species =
     match candidates target with [] -> None | l -> read_opening l
   in
-  match game_steps.next_event ~timeout_ms:B.Wild_flee.event_timeout_ms with
+  match
+    game_steps.next_event ~timeout_ms:Pokemon_battle.Wild_flee.event_timeout_ms
+  with
   | Action_menu -> { species; caught = read_mark () }
   | event ->
       M.fail "capture_no_menu"
         ("the wild battle's action menu did not show: "
-       ^ B.Battle.event_name event)
+        ^ Pokemon_battle.Battle.event_name event)
 
 (* The pacing counts its taps: one lost to the battle's exit would put it a
    tile off, so the overworld settles first, as the fork waits out the
    battle's exit. *)
 let flee ~log game_steps () =
-  match B.Wild_flee.run game_steps ~log with
+  match Pokemon_battle.Wild_flee.run game_steps ~log with
   | Fled _ ->
       M.settle_back ~label:"after the flee" ~log;
       true

@@ -7,7 +7,7 @@
 open OUnit2
 open Matchers
 open Frlg_actions
-open Frlg_level_up_fake
+open Pokemon_level_up_fake
 open Level_up_fake
 
 let obj json =
@@ -51,7 +51,7 @@ let decoding =
         (is_error_and_holds (code (text "bad_args"))) );
   ]
 
-let gloom : Frlg_battle.Level_up.member =
+let gloom : Pokemon_battle.Level_up.member =
   { slot = 6; species = "gloom"; nickname = None }
 
 let stone_game_steps ?(in_bag = true) g : Evolution_stone.game_steps =
@@ -77,7 +77,7 @@ let stone ?in_bag ?(item = "leaf-stone") looks =
 let steps names = elements_are (List.map text names)
 let declined n = is_ok_and_holds (equal_to ~printer:string_of_int n)
 let failed c = is_error_and_holds (code (text c))
-let evolving = Frlg_battle.Level_up.Evolving None
+let evolving = Pokemon_battle.Level_up.Evolving None
 let opened = [ "open_bag leaf-stone"; "use 6" ]
 
 let result_and_steps name looks ?in_bag ?item result trace =

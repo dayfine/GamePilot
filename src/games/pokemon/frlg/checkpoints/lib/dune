@@ -13,6 +13,7 @@
   gamepilot.pokemon_engine
   gamepilot.room_policy
   gamepilot.frlg_readers
+  gamepilot.pokemon_battle
   gamepilot.frlg_battle
   gamepilot.repo_io
   gamepilot.frlg_overworld

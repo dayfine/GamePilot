@@ -4,8 +4,8 @@
    (mail_glitch_double_battle), as the fork's Route 16 run played them. *)
 
 open Frlg_actions
-open Frlg_level_up_fake
-module B = Frlg_battle
+open Pokemon_level_up_fake
+module B = Pokemon_battle
 module Battle = B.Battle
 
 let case name input expectation = { Table_test.name; input; expectation }
@@ -22,7 +22,8 @@ type fake_battle = {
 
 let take q d = Option.value (Queue.take_opt q) ~default:d
 
-let fake_battle_game_steps (b : fake_battle) call : Battle.game_steps =
+let fake_battle_game_steps (b : fake_battle) call :
+    Frlg_readers.Bag_screen.pocket Battle.game_steps =
   let events = Queue.of_seq (List.to_seq b.events) in
   let moves = Queue.of_seq (List.to_seq b.moves) in
   {
