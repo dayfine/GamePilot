@@ -41,6 +41,17 @@
   gamepilot.wire))
 
 (test
+ (name test_catch_pokemon)
+ (modules test_catch_pokemon)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.swsh_autostory
+  gamepilot.swsh_readers
+  gamepilot.engine_run
+  gamepilot.wire))
+
+(test
  (name test_enter_save)
  (modules test_enter_save)
  (libraries
