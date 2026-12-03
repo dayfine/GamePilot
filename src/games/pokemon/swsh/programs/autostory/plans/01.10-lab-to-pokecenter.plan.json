@@ -7,7 +7,7 @@
     "notes": "Walks up Wedgehurst street to Hop outside the Pokemon Center, clears Hop's Pokemon Center tour, exits, and saves at the Pokemon Center doorway anchor."
   },
   "checkpoint": {
-    "id": "01.11-lab-to-pokecenter",
+    "id": "01.10-lab-to-pokecenter",
     "title": "Visit Wedgehurst Pokemon Center and save outside",
     "events": [
       {

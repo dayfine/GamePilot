@@ -50,13 +50,12 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 01.05-starter-and-hop | Choose Sobble, win the first Hop battle, and save |
 | 01.06-enter-weald | Meet Hop at the broken gate and enter Slumbering Weald |
 | 01.07-slumbering-weald | Clear Slumbering Weald and the Zamazenta encounter |
-| 01.08-zamazenta | Play the scripted Zamazenta encounter and return to Postwick |
-| 01.09-mom-and-route1-tutorial | Visit Mom, trigger and clear Leon's Route 1 catch tutorial |
-| 01.10-route1-to-lab | Clear Route 1 catch tutorial, walk to Wedgehurst Lab, and receive Pokedex |
-| 01.11-lab-to-pokecenter | Visit Wedgehurst Pokemon Center and save outside |
-| 01.12-route2-entry | Receive 20 Poke Balls from Leon on Route 2 and save |
-| 01.13a-leon-pokeballs | Walk onto Route 2 and get Leon's 20 Poke Balls |
-| 01.13b-route2-to-magnolia | Walk Route 2 to Professor Magnolia's house and save |
+| 01.08-mom-goodbye | Visit Mom inside Postwick Home for her goodbye cutscene |
+| 01.09-route1-to-lab | Clear Route 1 catch tutorial, walk to Wedgehurst Lab, and receive Pokedex |
+| 01.10-lab-to-pokecenter | Visit Wedgehurst Pokemon Center and save outside |
+| 01.11-route2-entry | Walk from Wedgehurst Pokemon Center to the Route 2 entrance cutscene |
+| 01.12-leon-pokeballs | Walk onto Route 2 and get Leon's 20 Poke Balls |
+| 01.13-route2-to-magnolia | Walk Route 2 to Professor Magnolia's house and save |
 | 01.14-magnolia-hop-dynamax | Exit Magnolia's house, beat Hop, get the Dynamax Band, and save |
 | 01.15-train-to-wild-area | Return to Wedgehurst Station, ride the train to Wild Area Station, and save |
 | 01.16-meetup-spot-box-link | Exit Wild Area Station to the Meetup Spot, get the Box Link from Sonia, and save |
@@ -68,7 +67,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 01.22-max-lair-approach | Walk down Slippery Slope to the Max Lair entrance |
 | 01.23-enter-max-lair | Enter the Max Lair and clear the Dynamax Adventure intro |
 
-<!-- plans: 09103d8ca0e0 -->
+<!-- plans: db3e1f927b0e -->
 <!-- /generated -->
 
 ## When it stops

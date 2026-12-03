@@ -7,7 +7,7 @@
     "notes": "Walk out of Wedgehurst onto Route 2, clear Leon's 20 Poke Balls cutscene, and save at the start of Route 2."
   },
   "checkpoint": {
-    "id": "01.13a-leon-pokeballs",
+    "id": "01.12-leon-pokeballs",
     "title": "Walk onto Route 2 and get Leon's 20 Poke Balls",
     "events": [
       {

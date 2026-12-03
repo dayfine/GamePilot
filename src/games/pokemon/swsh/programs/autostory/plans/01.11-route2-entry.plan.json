@@ -4,16 +4,16 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
-    "notes": "From the Route 2 bridge, walks east into Leon's 20 Poke Balls cutscene, clears it, and saves on Route 2."
+    "notes": "Starts outside Wedgehurst Pokemon Center. Walks west to the main street and north to the Route 2 entrance cutscene, clears it, and saves at the north end of Wedgehurst."
   },
   "checkpoint": {
-    "id": "01.12-route2-entry",
-    "title": "Receive 20 Poke Balls from Leon on Route 2 and save",
+    "id": "01.11-route2-entry",
+    "title": "Walk from Wedgehurst Pokemon Center to the Route 2 entrance cutscene",
     "events": [
       {
-        "id": "walk_to_leon_pokeballs",
+        "id": "walk_to_route2_gate",
         "kind": "walk",
-        "why": "Walk west from Wedgehurst Pokemon Center to the main street, north to the Route 2 turn, then east into Leon's 20 Poke Balls cutscene.",
+        "why": "Walk south off the Pokemon Center mat, west to Wedgehurst's main street, and north to the Route 2 entrance cutscene.",
         "args": {
           "legs": [
             [
@@ -34,9 +34,9 @@
         }
       },
       {
-        "id": "leon_pokeballs_scene",
+        "id": "route2_gate_scene",
         "kind": "mash_until_overworld",
-        "why": "Clear Leon's 20 Poke Balls scene on Route 2.",
+        "why": "Clear the Route 2 entrance cutscene at the north end of Wedgehurst.",
         "args": {
           "b_after_a": false
         }

@@ -1,0 +1,69 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts outside Postwick Home after Slumbering Weald. Enters Postwick Home, triggers and clears Mom's goodbye cutscene, and saves inside Postwick Home."
+  },
+  "checkpoint": {
+    "id": "01.08-mom-goodbye",
+    "title": "Visit Mom inside Postwick Home for her goodbye cutscene",
+    "events": [
+      {
+        "id": "enter_home",
+        "kind": "walk",
+        "why": "Walk up Postwick Home's front steps and enter the front door.",
+        "args": {
+          "legs": [
+            [
+              318,
+              2500
+            ],
+            [
+              0,
+              2500
+            ]
+          ],
+          "end": "fade_black",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "settle_inside_home",
+        "kind": "mash_until_overworld",
+        "why": "Wait for indoor fade-in to finish inside Postwick Home.",
+        "args": {
+          "b_after_a": false
+        }
+      },
+      {
+        "id": "walk_to_mom",
+        "kind": "walk",
+        "why": "Walk east from the entryway into the living room to trigger Mom's goodbye cutscene.",
+        "args": {
+          "legs": [
+            [
+              0,
+              280
+            ],
+            [
+              90,
+              3000
+            ]
+          ],
+          "end": "fade_black",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "mom_scene",
+        "kind": "mash_until_overworld",
+        "why": "Clear Mom's goodbye scene inside Postwick Home.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}
