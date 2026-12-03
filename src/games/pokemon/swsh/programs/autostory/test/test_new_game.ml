@@ -5,10 +5,23 @@
    advances the fake clock and mutates the simulated screen state. *)
 
 open OUnit2
+open Matchers
 module NG = Swsh_autostory.New_game
 module Choices = Swsh_actions.New_game_choices
 module Story = Swsh_autostory.Story_checkpoint
 module KB = Switch.Code_keyboard
+
+(* Re-declared so [ppx_test_matcher] derives [match_cause] and [ppx_deriving]
+   derives [show_choices]. *)
+type cause = Engine_run.Failure.cause = {
+  code : string;
+  detail : string;
+  repeats : bool;
+}
+[@@deriving test_matcher]
+
+type choices = Choices.t = { language : string; look : int; name : string }
+[@@deriving show]
 
 type phase =
   | Home
@@ -160,21 +173,21 @@ let fake_game_steps ?(launch_result = Ok ()) ?(after_launch = Language 0)
 let test_happy_path_default _ =
   let sim = make_sim Home in
   let steps = fake_game_steps sim in
-  assert_equal (Ok ()) (NG.run steps Choices.default);
+  assert_that (NG.run steps Choices.default) is_ok;
   assert_bool "launched from HOME" sim.launched;
-  assert_equal (Some 0) sim.chosen_lang;
-  assert_equal (Some 1) sim.chosen_look;
-  assert_equal (Some "Shield") sim.chosen_name;
+  assert_that sim.chosen_lang (is_some_and (equal_to ~printer:string_of_int 0));
+  assert_that sim.chosen_look (is_some_and (equal_to ~printer:string_of_int 1));
+  assert_that sim.chosen_name (is_some_and (equal_to ~printer:Fun.id "Shield"));
   assert_bool "confirmed Yes" sim.confirmed
 
 let test_happy_path_custom_choices _ =
   let sim = make_sim Home in
   let steps = fake_game_steps sim in
   let choices : Choices.t = { language = "ja"; look = 6; name = "Hi" } in
-  assert_equal (Ok ()) (NG.run steps choices);
-  assert_equal (Some 6) sim.chosen_lang;
-  assert_equal (Some 6) sim.chosen_look;
-  assert_equal (Some "Hi") sim.chosen_name;
+  assert_that (NG.run steps choices) is_ok;
+  assert_that sim.chosen_lang (is_some_and (equal_to ~printer:string_of_int 6));
+  assert_that sim.chosen_look (is_some_and (equal_to ~printer:string_of_int 6));
+  assert_that sim.chosen_name (is_some_and (equal_to ~printer:Fun.id "Hi"));
   assert_bool "confirmed Yes" sim.confirmed
 
 let test_plan_runs_through_overworld _ =
@@ -219,49 +232,60 @@ let test_plan_runs_through_overworld _ =
       log = ignore;
     }
   in
-  assert_equal (Ok ()) (Story.run story_steps plan);
-  assert_equal [ "new_game"; "overworld" ] (List.rev !events_done);
-  assert_equal (Some "Shield") sim.chosen_name
+  assert_that (Story.run story_steps plan) is_ok;
+  assert_that (List.rev !events_done)
+    (equal_to ~printer:[%show: string list] [ "new_game"; "overworld" ]);
+  assert_that sim.chosen_name (is_some_and (equal_to ~printer:Fun.id "Shield"))
 
-let assert_cause expected_code ~repeats = function
-  | Ok () -> assert_failure ("expected failure " ^ expected_code)
-  | Error (c : Engine_run.Failure.cause) ->
-      assert_equal ~printer:Fun.id expected_code c.code;
-      assert_equal ~printer:string_of_bool repeats c.repeats
+let fails_with code ~repeats =
+  is_error_and_holds
+    (match_cause
+       ~code:(equal_to ~printer:Fun.id code)
+       ~detail:__
+       ~repeats:(equal_to ~printer:string_of_bool repeats))
 
 let test_not_on_home_refused _ =
   let sim = make_sim Cutscene in
   let steps = fake_game_steps sim in
-  assert_cause "new_game_refused" ~repeats:true (NG.run steps Choices.default);
+  assert_that
+    (NG.run steps Choices.default)
+    (fails_with "new_game_refused" ~repeats:true);
   assert_bool "did not launch" (not sim.launched)
 
 let test_launch_failed _ =
   let sim = make_sim Home in
   let steps = fake_game_steps ~launch_result:(Error "tile missing") sim in
-  assert_cause "new_game_failed" ~repeats:false (NG.run steps Choices.default)
+  assert_that
+    (NG.run steps Choices.default)
+    (fails_with "new_game_failed" ~repeats:false)
 
 let test_language_timeout _ =
   let sim = make_sim Home in
   let steps = fake_game_steps ~after_launch:Cutscene sim in
-  assert_cause "new_game_failed" ~repeats:false (NG.run steps Choices.default)
+  assert_that
+    (NG.run steps Choices.default)
+    (fails_with "new_game_failed" ~repeats:false)
 
 let test_submit_confirm_timeout _ =
   let sim = make_sim Home in
   let steps = fake_game_steps ~confirm_opens:false sim in
-  assert_cause "new_game_failed" ~repeats:false
+  assert_that
     (NG.run steps { language = "en"; look = 1; name = "A" })
+    (fails_with "new_game_failed" ~repeats:false)
 
 let test_confirm_stays_timeout _ =
   let sim = make_sim Home in
   let steps = fake_game_steps ~confirm_dismisses:false sim in
-  assert_cause "new_game_failed" ~repeats:false
+  assert_that
     (NG.run steps { language = "en"; look = 1; name = "A" })
+    (fails_with "new_game_failed" ~repeats:false)
 
 let test_invalid_choices_fail_before_launch _ =
   let sim = make_sim Home in
   let steps = fake_game_steps sim in
-  assert_cause "bad_args" ~repeats:true
-    (NG.run steps { language = "xx"; look = 1; name = "A" });
+  assert_that
+    (NG.run steps { language = "xx"; look = 1; name = "A" })
+    (fails_with "bad_args" ~repeats:true);
   assert_bool "did not launch" (not sim.launched)
 
 let test_options_override_plan_args _ =
@@ -285,32 +309,33 @@ let test_options_override_plan_args _ =
     | Ok o -> o
     | Error msg -> assert_failure msg
   in
-  let merged =
-    match Choices.over_options opts from_plan with
-    | Ok c -> c
-    | Error msg -> assert_failure msg
-  in
-  assert_equal ~printer:Fun.id "fr" merged.language;
-  assert_equal ~printer:string_of_int 4 merged.look;
-  assert_equal ~printer:Fun.id "Sonia" merged.name
+  assert_that
+    (Choices.over_options opts from_plan)
+    (is_ok_and_holds
+       (equal_to ~printer:show_choices
+          { language = "fr"; look = 4; name = "Sonia" }))
 
 let test_choices_validation _ =
-  assert_equal None (Choices.problem Choices.default);
-  assert_bool "unknown language"
-    (Option.is_some (Choices.problem { Choices.default with language = "pt" }));
-  assert_bool "look 0"
-    (Option.is_some (Choices.problem { Choices.default with look = 0 }));
-  assert_bool "look 9"
-    (Option.is_some (Choices.problem { Choices.default with look = 9 }));
-  assert_bool "empty name"
-    (Option.is_some (Choices.problem { Choices.default with name = "" }));
-  assert_bool "name over limit"
-    (Option.is_some
-       (Choices.problem { Choices.default with name = "ThirteenChars" }));
-  assert_bool "unkeyable char"
-    (Option.is_some (Choices.problem { Choices.default with name = "A@B" }));
-  assert_bool "unknown arg"
-    (Result.is_error (Choices.of_args [ ("starter", `String "scorbunny") ]))
+  assert_that (Choices.problem Choices.default) is_none;
+  assert_that
+    (Choices.problem { Choices.default with language = "pt" })
+    (is_some_and __);
+  assert_that
+    (Choices.problem { Choices.default with look = 0 })
+    (is_some_and __);
+  assert_that
+    (Choices.problem { Choices.default with look = 9 })
+    (is_some_and __);
+  assert_that
+    (Choices.problem { Choices.default with name = "" })
+    (is_some_and __);
+  assert_that
+    (Choices.problem { Choices.default with name = "ThirteenChars" })
+    (is_some_and __);
+  assert_that
+    (Choices.problem { Choices.default with name = "A@B" })
+    (is_some_and __);
+  assert_that (Choices.of_args [ ("starter", `String "scorbunny") ]) is_error
 
 let () =
   run_test_tt_main
