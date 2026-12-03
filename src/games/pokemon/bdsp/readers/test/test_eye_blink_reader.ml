@@ -20,6 +20,7 @@ type probe_spec = Wire.probe_spec = {
   color_range : Wire.color_range option;
   test : Wire.Line_shares.test;
   find : Wire.Blob_find.params option;
+  motion_flow : Wire.Motion_flow.params option;
 }
 [@@deriving test_matcher]
 
@@ -48,7 +49,7 @@ let test_eye_probe_spec _ =
                 ~h:(near 0.0481))
            ~delivery:(equal_to Wire.Every) ~template:(equal_to (Some hash))
            ~ink:is_none ~skip_seams:(equal_to false) ~color_range:is_none
-           ~test:is_empty ~find:is_none;
+           ~test:is_empty ~find:is_none ~motion_flow:is_none;
        ])
 
 let frame : Wire.frame =

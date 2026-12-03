@@ -465,6 +465,105 @@ let test_v1_24 dir _ =
                     (4, 3, "\x0c\x28\xc8\xd2\x0f\x2c\xbe\xcd\x12\x3c\x78\x82")));
           ]))
 
+(* v1.27: core.motion_flow@1. *)
+let test_v1_27 dir _ =
+  let ground_box = { Wire.x = 0.05; y = 0.55; w = 0.9; h = 0.35 } in
+  let sky_box = { Wire.x = 0.05; y = 0.1; w = 0.9; h = 0.25 } in
+  let ground_spec =
+    decoded
+      (Wire.motion_flow_probe ~id:"ground_flow" ~box:ground_box ~delivery:Latest
+         ())
+  in
+  let sky_spec =
+    decoded
+      (Wire.motion_flow_probe ~id:"sky_flow" ~box:sky_box ~delivery:Every
+         ~grid:{ cols = 2; rows = 1 } ~min_dt_ms:60.0 ~include_cells:true ())
+  in
+  assert_that
+    (golden_message dir "68-subscribe.motion_flow.request.json")
+    (matching ~msg:"motion_flow subscribe decoded wrong" subscribed
+       (elements_are
+          [
+            equal_to ~printer:spec_text
+              ~msg:"ground_flow subscribe differs from constructor" ground_spec;
+            equal_to ~printer:spec_text
+              ~msg:"sky_flow subscribe differs from constructor" sky_spec;
+          ]));
+  assert_that
+    (golden_message dir "69-frame.motion_flow.notification.json")
+    (matching ~msg:"motion_flow frame decoded wrong" frame_probes
+       (elements_are
+          [
+            probe "ground_flow"
+              (matching ~msg:"not motion_flow"
+                 (function Wire.Motion_flow mf -> Some mf | _ -> None)
+                 (equal_to ~msg:"ground_flow reading"
+                    {
+                      Wire.Motion_flow.dx = -0.012;
+                      dy = 0.004;
+                      speed = 0.013;
+                      div = 0.003;
+                      response = 0.78;
+                      coherence = 0.91;
+                      dt_ms = 33.3;
+                      cells = None;
+                    }));
+            probe "sky_flow"
+              (matching ~msg:"not motion_flow"
+                 (function Wire.Motion_flow mf -> Some mf | _ -> None)
+                 (equal_to ~msg:"sky_flow reading"
+                    {
+                      Wire.Motion_flow.dx = -0.01;
+                      dy = 0.0;
+                      speed = 0.01;
+                      div = 0.0;
+                      response = 0.85;
+                      coherence = 1.0;
+                      dt_ms = 66.667;
+                      cells =
+                        Some
+                          [
+                            { dx = -0.01; dy = 0.0; response = 0.84 };
+                            { dx = -0.01; dy = 0.0; response = 0.86 };
+                          ];
+                    }));
+          ]));
+  let minimal_json =
+    {|{"jsonrpc":"2.0","id":70,"method":"subscribe","params":{"probes":[{"id":"ground_flow","kind":"core.motion_flow@1","box":{"x":0.05,"y":0.55,"w":0.9,"h":0.35},"delivery":"latest"}]}}|}
+  in
+  assert_that
+    (decoded (Wire.message_of_string minimal_json))
+    (matching ~msg:"minimal motion_flow subscribe" subscribed
+       (elements_are
+          [
+            equal_to ~printer:spec_text ~msg:"defaults filled on decode"
+              ground_spec;
+          ]));
+  let check_invalid ~msg res =
+    assert_that (Result.is_error res)
+      (equal_to ~printer:string_of_bool ~msg true)
+  in
+  check_invalid ~msg:"scale 0 rejected"
+    (Wire.motion_flow_probe ~scale:0.0 ~id:"bad" ~box:ground_box
+       ~delivery:Latest ());
+  check_invalid ~msg:"scale > 1 rejected"
+    (Wire.motion_flow_probe ~scale:1.5 ~id:"bad" ~box:ground_box
+       ~delivery:Latest ());
+  check_invalid ~msg:"scale nan rejected"
+    (Wire.motion_flow_probe ~scale:Float.nan ~id:"bad" ~box:ground_box
+       ~delivery:Latest ());
+  check_invalid ~msg:"grid cols 0 rejected"
+    (Wire.motion_flow_probe ~grid:{ cols = 0; rows = 2 } ~id:"bad"
+       ~box:ground_box ~delivery:Latest ());
+  check_invalid ~msg:"grid rows 5 rejected"
+    (Wire.motion_flow_probe ~grid:{ cols = 2; rows = 5 } ~id:"bad"
+       ~box:ground_box ~delivery:Latest ());
+  check_invalid ~msg:"negative min_dt_ms rejected"
+    (Wire.motion_flow_probe ~min_dt_ms:(-1.0) ~id:"bad" ~box:ground_box
+       ~delivery:Latest ());
+  is_rejected ~msg:"invalid scale in JSON"
+    {|{"jsonrpc":"2.0","id":71,"method":"subscribe","params":{"probes":[{"id":"bad","kind":"core.motion_flow@1","box":{"x":0.0,"y":0.0,"w":1.0,"h":1.0},"delivery":"latest","scale":0.0}]}}|}
+
 (* Lease.describe_error: a lease refusal names its holder as Lease.describe
    does; any other error gives its code and message. *)
 let holder : Wire.Lease.t =
@@ -545,5 +644,6 @@ let () =
            "probe_images lines" >:: test_image_probes;
            "v1.21 template_ncc, gap, start_at_t_ms" >:: test_v1_21 dir;
            "v1.24 gray_pixels" >:: test_v1_24 dir;
+           "v1.27 motion_flow" >:: test_v1_27 dir;
            "watch.counters with and without until_ms" >:: test_watch_counters;
          ])

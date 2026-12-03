@@ -112,9 +112,59 @@ struct GrayPixels {
   std::string pixels;
 };
 
+// Grid dimensions for core.motion_flow@1 (each in 1..4).
+struct MotionFlowGrid {
+  int cols = 2;
+  int rows = 2;
+};
+
+// Settings for core.motion_flow@1.
+struct MotionFlowSpec {
+  double scale = 0.25;
+  MotionFlowGrid grid{2, 2};
+  double min_dt_ms = 0.0;
+  bool include_cells = false;
+};
+
+// One grid cell's optical-flow reading, row-major, picture-normalized.
+struct MotionFlowCell {
+  double dx = 0;
+  double dy = 0;
+  double response = 0;
+};
+
+// core.motion_flow@1 result: picture-normalized optical flow aggregated over
+// the cell grid, plus optional row-major per-cell readings.
+struct MotionFlowResult {
+  double dx = 0;
+  double dy = 0;
+  double speed = 0;
+  double div = 0;
+  double response = 0;
+  double coherence = 0;
+  double dt_ms = 0;
+  std::optional<std::vector<MotionFlowCell>> cells;
+};
+
+// Per-probe cached state for core.motion_flow@1 (the first temporal probe).
+struct MotionFlowState {
+  cv::Mat prev_gray;  // CV_32F, scaled_size
+  std::optional<double> prev_t_ms;
+  cv::Mat hann;  // CV_32F, cell_size, built once at map_probe
+  cv::Size scaled_size;
+  cv::Size cell_size;
+  double picture_w_px = 0;
+  double picture_h_px = 0;
+
+  void reset() {
+    prev_gray.release();
+    prev_t_ms.reset();
+  }
+};
+
 using ProbeResult =
     std::variant<ColorStats, TemplateMatch, TemplateNcc, ColorCount, LineShares,
-                 FindResult, GrayPixels>;
+                 FindResult, GrayPixels, MotionFlowResult>;
 
 inline constexpr std::string_view kColorStatsKind = "core.color_stats@1";
 inline constexpr std::string_view kTemplateMatchKind = "core.template_match@1";
@@ -123,6 +173,7 @@ inline constexpr std::string_view kColorCountKind = "core.color_count@1";
 inline constexpr std::string_view kLineSharesKind = "core.line_shares@1";
 inline constexpr std::string_view kFindKind = "core.find@1";
 inline constexpr std::string_view kGrayPixelsKind = "core.gray_pixels@1";
+inline constexpr std::string_view kMotionFlowKind = "core.motion_flow@1";
 
 // The probe kinds this daemon evaluates, for hello and subscribe.
 const std::vector<std::string>& probe_kinds();
@@ -189,6 +240,17 @@ LineShares line_shares(const cv::Mat& bgr, const cv::Rect& pixels,
 // converted to 8-bit grayscale, so a crop of them is a template in game pixels.
 GrayPixels gray_pixels(const cv::Mat& bgr, const cv::Rect& pixels,
                        cv::Size game_size);
+
+// core.motion_flow@1: grid Hann-windowed cv::phaseCorrelate between the
+// cached previous grayscale ROI in `state` and the current frame at `t_ms`.
+// Returns std::nullopt when `prev_t_ms` is set and `t_ms - *prev_t_ms <
+// spec.min_dt_ms`, leaving `state` unchanged. On the first frame (or after
+// reset/size change), updates `state` and returns a zeroed warm-up reading.
+std::optional<MotionFlowResult> motion_flow(const cv::Mat& bgr,
+                                            const cv::Rect& pixels,
+                                            const MotionFlowSpec& spec,
+                                            MotionFlowState& state,
+                                            double t_ms);
 
 // A template (BGR or a mask) given in game pixels, resized to `size` frame
 // pixels with INTER_AREA (unchanged when it already has that size).

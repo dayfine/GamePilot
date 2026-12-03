@@ -5,6 +5,7 @@
 #pragma once
 
 #include <opencv2/core.hpp>
+#include <optional>
 
 #include "probes.h"
 #include "rpc.h"
@@ -28,19 +29,30 @@ struct FrameProbe {
   FrameFind find;
   // core.gray_pixels@1 only: the box's size in game pixels.
   cv::Size game_size;
+  // core.motion_flow@1 only: per-probe temporal state (previous grayscale ROI,
+  // timestamp, and precomputed Hann window).
+  std::optional<MotionFlowState> motion_flow;
 };
 
 // Maps the probe's picture-relative box (and template, given in game pixels)
 // onto a width x height frame. Throws RpcError kUnknownProbeKind for an
 // unknown kind, and kInvalidParams for a template_match probe whose template
 // is not in `templates` or, scaled, does not fit its box (or, with skip_seams,
-// has no whole pixel), and for a find probe
-// whose template or shape is not in `templates`.
+// has no whole pixel), for a find probe whose template or shape is not in
+// `templates`, and for a motion_flow probe whose scaled grid cell is smaller
+// than 16x16 pixels.
 FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
                      const Viewport& viewport, int width, int height);
 
-// The probe's result on a BGR frame of the size it was mapped for. Template
-// placements are normalized to the game picture.
-ProbeResult evaluate_probe(const FrameProbe& probe, const cv::Mat& frame);
+// Clears any temporal state on `probe` (called on load_state / reset).
+void reset_probe_state(FrameProbe& probe);
+
+// The probe's result on a BGR frame of the size it was mapped for at daemon
+// timestamp `t_ms`. Returns std::nullopt when a temporal probe skips this
+// frame (e.g. core.motion_flow@1 with `t_ms - prev_t_ms < min_dt_ms`).
+// Template placements are normalized to the game picture.
+std::optional<ProbeResult> evaluate_probe(FrameProbe& probe,
+                                          const cv::Mat& frame,
+                                          double t_ms = 0.0);
 
 }  // namespace gamepilot

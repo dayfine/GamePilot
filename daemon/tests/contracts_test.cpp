@@ -112,6 +112,27 @@ void check_requests(const std::map<std::string, pa::JsonValue>& files) {
         gray.probes[0].delivery == "every" &&
         gray.probes[0].template_hash.empty());
 
+  const SubscribeParams flow = decode_subscribe(
+      decode_request(files.at("68-subscribe.motion_flow.request.json"))
+          .params);
+  CHECK(flow.probes.size() == 2);
+  if (flow.probes.size() == 2) {
+    CHECK(flow.probes[0].kind == kMotionFlowKind &&
+          flow.probes[0].delivery == "latest" &&
+          flow.probes[0].motion_flow.scale == 0.25 &&
+          flow.probes[0].motion_flow.grid.cols == 2 &&
+          flow.probes[0].motion_flow.grid.rows == 2 &&
+          flow.probes[0].motion_flow.min_dt_ms == 0.0 &&
+          !flow.probes[0].motion_flow.include_cells);
+    CHECK(flow.probes[1].kind == kMotionFlowKind &&
+          flow.probes[1].delivery == "every" &&
+          flow.probes[1].motion_flow.scale == 0.25 &&
+          flow.probes[1].motion_flow.grid.cols == 2 &&
+          flow.probes[1].motion_flow.grid.rows == 1 &&
+          flow.probes[1].motion_flow.min_dt_ms == 60.0 &&
+          flow.probes[1].motion_flow.include_cells);
+  }
+
   const Request unsubscribe =
       decode_request(files.at("21-unsubscribe.request.json"));
   CHECK(unsubscribe.method == "unsubscribe");
@@ -430,6 +451,22 @@ void check_encoders(const std::map<std::string, pa::JsonValue>& files) {
   CHECK(frame_notification(1201, 0, 20033.4,
                            probe_results_json({{"eye.capture", capture}})) ==
         files.at("64-frame.gray_pixels.notification.json"));
+  const ProbeResult ground_flow =
+      MotionFlowResult{-0.012, 0.004, 0.013, 0.003, 0.78, 0.91, 33.3,
+                       std::nullopt};
+  const ProbeResult sky_flow = MotionFlowResult{
+      -0.01,
+      0.0,
+      0.01,
+      0.0,
+      0.85,
+      1.0,
+      66.667,
+      std::vector<MotionFlowCell>{{-0.01, 0.0, 0.84}, {-0.01, 0.0, 0.86}}};
+  CHECK(frame_notification(1300, 0, 21666.7,
+                           probe_results_json({{"ground_flow", ground_flow},
+                                               {"sky_flow", sky_flow}})) ==
+        files.at("69-frame.motion_flow.notification.json"));
   CHECK(gap_notification(1002, 1004, 16683.3, 16750.0) ==
         files.at("58-gap.notification.json"));
   CHECK(result_message(pa::JsonValue(std::int64_t{10}),
@@ -510,6 +547,26 @@ void check_changed_results(const std::map<std::string, pa::JsonValue>& files) {
   sent.forget_all();
   CHECK(sent.take_changed({{"cursor", cursor_down}, {"bag.1/TM CASE", word}})
             .size() == 2);
+
+  // core.motion_flow@1 deduplicates without dt_ms so frozen frames do not
+  // spam under live clock jitter; a changed flow field still emits with its
+  // current dt_ms.
+  const ProbeResult frozen_a =
+      MotionFlowResult{0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 16.667, std::nullopt};
+  const ProbeResult frozen_b =
+      MotionFlowResult{0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 16.712, std::nullopt};
+  const ProbeResult moving =
+      MotionFlowResult{-0.01, 0.0, 0.01, 0.0, 0.9, 1.0, 33.333, std::nullopt};
+  SentResults flow_sent;
+  const pa::JsonObject first_flow =
+      flow_sent.take_changed({{"ground", frozen_a}});
+  CHECK(first_flow.size() == 1);
+  CHECK(flow_sent.take_changed({{"ground", frozen_b}}).empty());
+  const pa::JsonObject moved_flow = flow_sent.take_changed({{"ground", moving}});
+  CHECK(moved_flow.size() == 1);
+  if (const pa::JsonObject* entry = moved_flow.get_object("ground")) {
+    CHECK(entry->get_double_default("dt_ms", 0.0) == 33.333);
+  }
 }
 
 void check_errors() {
@@ -698,7 +755,7 @@ int main() {
   const auto files = load_contracts();
   // One per protocol/v1 golden file. The checks below index files by name,
   // so they run only when every one is there.
-  constexpr std::size_t kGoldenFiles = 67;
+  constexpr std::size_t kGoldenFiles = 69;
   CHECK(files.size() == kGoldenFiles);
   if (files.size() == kGoldenFiles) {
     check_requests(files);

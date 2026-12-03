@@ -4,7 +4,7 @@
 // notification.
 //
 //   probe_images --spec probes.json [--viewport x,y,w,h|nso-gba|native]
-//                [--game-size WxH] image.png [image.png ...]
+//                [--game-size WxH] [--dt-ms MS] image.png [image.png ...]
 //
 // The spec file holds the `subscribe` params ({"probes": [...]}); a
 // core.template_match@1 probe's `template`, and a core.find@1 probe's
@@ -18,6 +18,7 @@
 // 240x160, the GBA), which templates are given in. A viewport name sets the
 // game size too, so a --game-size goes after it.
 
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <opencv2/imgcodecs.hpp>
@@ -43,9 +44,19 @@ namespace pa = PokemonAutomation;
 int usage() {
   std::fputs(
       "usage: probe_images --spec FILE [--viewport x,y,w,h|nso-gba|native] "
-      "[--game-size WxH] IMAGE.png [IMAGE.png ...]\n",
+      "[--game-size WxH] [--dt-ms MS] IMAGE.png [IMAGE.png ...]\n",
       stderr);
   return 2;
+}
+
+bool parse_dt_ms(const char* text, double& dt_ms) {
+  char* end = nullptr;
+  const double value = std::strtod(text, &end);
+  if (end == text || *end != '\0' || !std::isfinite(value) || value < 0.0) {
+    return false;
+  }
+  dt_ms = value;
+  return true;
 }
 
 // "WxH" with both positive, into the viewport's game size.
@@ -121,18 +132,29 @@ cv::Mat load_image(const std::string& path) {
 pa::JsonValue image_line(const std::string& path,
                          const std::vector<gp::ProbeSpec>& probes,
                          const gp::TemplateStore& templates,
-                         const gp::Viewport& viewport) {
+                         const gp::Viewport& viewport, double t_ms,
+                         std::vector<gp::FrameProbe>& mapped_probes,
+                         cv::Size& mapped_size) {
   const cv::Mat image = load_image(path);
-  std::vector<std::pair<std::string, gp::ProbeResult>> results;
-  for (const gp::ProbeSpec& probe : probes) {
-    gp::FrameProbe mapped;
-    try {
-      mapped =
-          gp::map_probe(probe, templates, viewport, image.cols, image.rows);
-    } catch (const gp::RpcError& error) {
-      throw InputError{path + ": " + error.what()};
+  if (mapped_probes.empty() || image.size() != mapped_size) {
+    mapped_probes.clear();
+    mapped_probes.reserve(probes.size());
+    for (const gp::ProbeSpec& probe : probes) {
+      try {
+        mapped_probes.push_back(
+            gp::map_probe(probe, templates, viewport, image.cols, image.rows));
+      } catch (const gp::RpcError& error) {
+        throw InputError{path + ": " + error.what()};
+      }
     }
-    results.emplace_back(probe.id, gp::evaluate_probe(mapped, image));
+    mapped_size = image.size();
+  }
+  std::vector<std::pair<std::string, gp::ProbeResult>> results;
+  for (gp::FrameProbe& mapped : mapped_probes) {
+    if (std::optional<gp::ProbeResult> result =
+            gp::evaluate_probe(mapped, image, t_ms)) {
+      results.emplace_back(mapped.spec.id, std::move(*result));
+    }
   }
   pa::JsonObject line;
   line["image"] = path;
@@ -145,6 +167,7 @@ pa::JsonValue image_line(const std::string& path,
 int main(int argc, char** argv) {
   std::string spec_path;
   std::vector<std::string> image_paths;
+  double dt_ms = 0.0;
   constexpr int kGbaWidth = 240;
   constexpr int kGbaHeight = 160;
   gp::Viewport viewport{gp::Box{0, 0, 1, 1}, kGbaWidth, kGbaHeight};
@@ -164,6 +187,10 @@ int main(int argc, char** argv) {
       if (!parse_game_size(argv[++i], viewport)) {
         return usage();
       }
+    } else if (arg == "--dt-ms" && has_value) {
+      if (!parse_dt_ms(argv[++i], dt_ms)) {
+        return usage();
+      }
     } else if (arg.starts_with("--")) {
       return usage();
     } else {
@@ -177,9 +204,14 @@ int main(int argc, char** argv) {
   try {
     gp::TemplateStore templates;
     const std::vector<gp::ProbeSpec> probes = load_probes(spec_path, templates);
-    for (const std::string& path : image_paths) {
+    std::vector<gp::FrameProbe> mapped_probes;
+    cv::Size mapped_size;
+    for (std::size_t index = 0; index < image_paths.size(); index++) {
+      const double t_ms = static_cast<double>(index) * dt_ms;
       const std::string line =
-          gp::to_line(image_line(path, probes, templates, viewport)) + "\n";
+          gp::to_line(image_line(image_paths[index], probes, templates,
+                                 viewport, t_ms, mapped_probes, mapped_size)) +
+          "\n";
       std::fputs(line.c_str(), stdout);
     }
     // Flush here rather than at exit: on Windows the exit-time flush comes

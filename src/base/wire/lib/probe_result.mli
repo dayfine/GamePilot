@@ -30,6 +30,9 @@ type probe_result =
   | Gray_pixels of { width : int; height : int; pixels : string }
       (** [core.gray_pixels@1]: the box's pixels as 8-bit grayscale in game
           pixels, row by row ([width * height] bytes) *)
+  | Motion_flow of Motion_flow.t
+      (** [core.motion_flow@1]: grid phase-correlation optical flow between
+          consecutive evaluated frames *)
   | Other of json  (** a kind this side does not know, kept verbatim *)
 
 val probes_of_json :

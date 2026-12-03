@@ -69,6 +69,28 @@ FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
     mapped.game_size = game_size_of(mapped.pixels, viewport, width, height);
     return mapped;
   }
+  if (probe.kind == kMotionFlowKind) {
+    constexpr int kMinCellPx = 16;
+    const MotionFlowSpec& mf = probe.motion_flow;
+    const int scaled_w =
+        static_cast<int>(std::lround(mapped.pixels.width * mf.scale));
+    const int scaled_h =
+        static_cast<int>(std::lround(mapped.pixels.height * mf.scale));
+    const int cell_w = scaled_w / mf.grid.cols;
+    const int cell_h = scaled_h / mf.grid.rows;
+    if (cell_w < kMinCellPx || cell_h < kMinCellPx) {
+      throw RpcError(kInvalidParams,
+                     "motion_flow cell is smaller than 16x16: " + probe.id);
+    }
+    MotionFlowState state;
+    state.scaled_size = cv::Size(scaled_w, scaled_h);
+    state.cell_size = cv::Size(cell_w, cell_h);
+    state.picture_w_px = viewport.picture.w * width;
+    state.picture_h_px = viewport.picture.h * height;
+    cv::createHanningWindow(state.hann, state.cell_size, CV_32F);
+    mapped.motion_flow = std::move(state);
+    return mapped;
+  }
   if (probe.kind != kTemplateMatchKind && probe.kind != kTemplateNccKind) {
     return mapped;
   }
@@ -102,7 +124,23 @@ FrameProbe map_probe(const ProbeSpec& probe, const TemplateStore& templates,
   return mapped;
 }
 
-ProbeResult evaluate_probe(const FrameProbe& probe, const cv::Mat& frame) {
+void reset_probe_state(FrameProbe& probe) {
+  if (probe.motion_flow) {
+    probe.motion_flow->reset();
+  }
+}
+
+std::optional<ProbeResult> evaluate_probe(FrameProbe& probe,
+                                          const cv::Mat& frame, double t_ms) {
+  if (probe.spec.kind == kMotionFlowKind && probe.motion_flow) {
+    std::optional<MotionFlowResult> flow =
+        motion_flow(frame, probe.pixels, probe.spec.motion_flow,
+                    *probe.motion_flow, t_ms);
+    if (!flow) {
+      return std::nullopt;
+    }
+    return ProbeResult(std::move(*flow));
+  }
   if (probe.spec.kind == kTemplateMatchKind) {
     TemplateMatch match =
         probe.spec.ink
