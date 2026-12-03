@@ -370,9 +370,9 @@ let test_switch_in_debounce_ignores_single_frame_flash _ =
   assert_that !attacks (equal_to ~printer:string_of_int 2)
 
 (* Simulates an A-only Gym Victory photo card after the battle: next_event
-   presses B for the first 40 s, then switches to A so the card advances to the
+   presses B for the first 65 s, then switches to A so the card advances to the
    overworld. *)
-let test_post_battle_presses_a_after_40s _ =
+let test_post_battle_presses_a_after_65s _ =
   let state = ref `Battle_menu in
   let b_during_card = ref 0 in
   let a_during_card = ref 0 in
@@ -399,7 +399,7 @@ let test_post_battle_presses_a_after_40s _ =
         Trainer_battle.run ~picture ~log:ignore ())
   in
   assert_that res (equal_to (Ok ()));
-  assert_that (!b_during_card > 0) (equal_to ~printer:string_of_bool true);
+  assert_that (!b_during_card >= 650) (equal_to ~printer:string_of_bool true);
   assert_that !a_during_card (equal_to ~printer:string_of_int 1)
 
 let () =
@@ -420,6 +420,6 @@ let () =
            >:: test_move_cursor_survives_single_none_frame;
            "switch_in debounce ignores single-frame party menu flash"
            >:: test_switch_in_debounce_ignores_single_frame_flash;
-           "post-battle presses A after 40 s to clear A-only victory card"
-           >:: test_post_battle_presses_a_after_40s;
+           "post-battle presses A after 65 s to clear A-only victory card"
+           >:: test_post_battle_presses_a_after_65s;
          ])
