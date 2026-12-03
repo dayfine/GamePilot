@@ -32,8 +32,9 @@ Do **not** re-run or tweak timers blindly after a failure. On miss #1:
 
 1. Open the run folder and correlate `story.log`, `wire.jsonl`, and `frames/index.jsonl`.
 2. Pull the four diagnostic keyframes: `event_start`, `last_moving`, `stall_onset`, and `failure`.
-3. Classify the root cause: geometry/angle drift, missed probe threshold, unexpected dialog/encounter, or timing race.
-4. If a probe or template needs tuning, verify it offline with `probe_images` against the captured PNGs before touching hardware again.
+3. For multi-leg walks, maintain a local waypoint reference sheet (`scratch/<checkpoint>_<step>_waypoints.md`, template in [REFERENCE.md](REFERENCE.md)) recording one reference frame per leg, facing heading, landmarks/target bearing (Switch 3D horizontal FOV ≈ 70°, i.e. ±35° from center), blocked directions (fence/post/ramp/wall), and explicit change rationale before editing or pinning any waypoint.
+4. Classify the root cause: geometry/angle drift, missed probe threshold, unexpected dialog/encounter, or timing race.
+5. If a probe or template needs tuning, verify it offline with `probe_images` against the captured PNGs before touching hardware again.
 
 ## Phase 4 — Regression Lock-In & 3× Verification
 
@@ -47,7 +48,7 @@ Do **not** re-run or tweak timers blindly after a failure. On miss #1:
 
 Stop and escalate to the user instead of continuing to loop when:
 
-- **2 consecutive misses** on the same leg without a new falsifiable hypothesis from keyframe/wire evidence.
+- **2 consecutive misses** on the same leg without a new falsifiable hypothesis from keyframe/wire evidence — for console multi-leg walks, switch to interactive `gamepilot ctl` stepping from the last good waypoint instead of re-running the full checkpoint.
 - **Cycle time > 90 s** on console because a checkpoint cannot be split cleanly behind an unskippable cutscene.
 - **Unobserved state** where no existing probe can distinguish the failure mode (propose a new probe or daemon change first).
 - **Hardware/capture instability** (dropped frames, disconnected controller, or another process driving the Switch).
