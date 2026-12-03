@@ -350,6 +350,35 @@ void check_saved_frame_marks() {
   CHECK(saved_frame_mark("/runs/kept-r/failure.png") == kRecordFailure);
 }
 
+void check_listen_no_shadow() {
+  {
+    const Socket loopback = listen_tcp("127.0.0.1", 0);
+    const std::uint16_t port = local_port(loopback);
+    CHECK(port > 0);
+    bool threw = false;
+    try {
+      const Socket wildcard = listen_tcp("0.0.0.0", port);
+      (void)wildcard;
+    } catch (const std::runtime_error&) {
+      threw = true;
+    }
+    CHECK(threw);
+  }
+  {
+    const Socket wildcard = listen_tcp("0.0.0.0", 0);
+    const std::uint16_t port = local_port(wildcard);
+    CHECK(port > 0);
+    bool threw = false;
+    try {
+      const Socket loopback = listen_tcp("127.0.0.1", port);
+      (void)loopback;
+    } catch (const std::runtime_error&) {
+      threw = true;
+    }
+    CHECK(threw);
+  }
+}
+
 }  // namespace
 
 int main() {
@@ -363,5 +392,6 @@ int main() {
   check_server();
   check_frame_stream();
   check_saved_frame_marks();
+  check_listen_no_shadow();
   return TEST_RESULT();
 }
