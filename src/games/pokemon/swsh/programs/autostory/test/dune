@@ -4,6 +4,7 @@
  (deps station.plan.json)
  (libraries
   gamepilot.swsh_autostory
+  gamepilot.swsh_readers
   gamepilot.swsh_engine
   gamepilot.swsh_actions
   gamepilot.swsh_plan_format
