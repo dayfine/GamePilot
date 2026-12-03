@@ -105,3 +105,35 @@ let enter_save steps =
       loop ())
   in
   loop ()
+
+let bag_nav_ms = 400
+let bag_open_ms = 1_400
+let bag_confirm_ms = 700
+let bag_heal_ms = 1_800
+let max_bag_back_presses = 6
+
+let rec back_to_menu steps inp left =
+  if (steps.read_screen ()).main_menu then Ok ()
+  else if left <= 0 then
+    Error (Failure.cause "bag_not_closed" "B did not return from Bag to X menu")
+  else (
+    Input.press inp Wire.B bag_confirm_ms;
+    ignore
+      (Input.wait_for inp ~timeout_ms:bag_confirm_ms (fun s -> s.main_menu));
+    back_to_menu steps inp (left - 1))
+
+let use_potion steps =
+  let inp = input steps in
+  let* () = open_menu steps in
+  Input.press inp Wire.Right bag_nav_ms;
+  Input.press inp Wire.Right bag_nav_ms;
+  Input.press inp Wire.A bag_open_ms;
+  Input.press inp Wire.A bag_confirm_ms;
+  Input.press inp Wire.A bag_confirm_ms;
+  Input.press inp Wire.A bag_heal_ms;
+  Input.press inp Wire.A bag_confirm_ms;
+  let* () = back_to_menu steps inp max_bag_back_presses in
+  Input.press inp Wire.Left bag_nav_ms;
+  Input.press inp Wire.Left bag_nav_ms;
+  steps.log "SwSh potion: healed lead Pokémon and returned to overworld.";
+  close_menu steps

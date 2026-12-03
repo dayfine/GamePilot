@@ -132,6 +132,117 @@ let check_walk_args fields expected =
           if not (String.starts_with ~prefix:expected reason) then
             failwith reason)
 
+(* [fake_menu_steps] stands in for SwSh's X menu / Bag UI probes and controller
+   sink: it tracks whether the X menu or Bag is open, advances a simulated clock
+   on each Wait/Press command, and records every button pressed. *)
+let fake_menu_steps ?(open_succeeds = true) ?(bag_b_presses = Some 2) () =
+  let now_ms = ref 0 in
+  let menu_open = ref false in
+  let in_bag = ref false in
+  let bag_b_seen = ref 0 in
+  let presses = ref [] in
+  let handle_button = function
+    | Wire.X when open_succeeds -> menu_open := true
+    | Wire.A when !menu_open ->
+        menu_open := false;
+        in_bag := true
+    | Wire.B when !in_bag -> (
+        incr bag_b_seen;
+        match bag_b_presses with
+        | Some n when !bag_b_seen >= n ->
+            in_bag := false;
+            menu_open := true
+        | _ -> ())
+    | Wire.B when !menu_open -> menu_open := false
+    | _ -> ()
+  in
+  let apply_cmd = function
+    | Wire.Wait { wait_ms } -> now_ms := !now_ms + wait_ms
+    | Wire.Press { buttons; hold_ms; cooldown_ms; _ } ->
+        List.iter
+          (fun b ->
+            presses := b :: !presses;
+            handle_button b)
+          buttons;
+        now_ms := !now_ms + hold_ms + cooldown_ms
+  in
+  let steps : Swsh_autostory.Menu_control.game_steps =
+    {
+      read_screen =
+        (fun () ->
+          {
+            main_menu = !menu_open;
+            save_screen = Swsh_readers.Save_screen.Not_shown;
+          });
+      submit = List.iter apply_cmd;
+      now = (fun () -> float_of_int !now_ms);
+      log = ignore;
+    }
+  in
+  (steps, presses)
+
+let expected_potion_buttons =
+  Wire.[ X; Right; Right; A; A; A; A; A; B; B; Left; Left; B ]
+
+let test_use_potion () =
+  let module Menu = Swsh_autostory.Menu_control in
+  let steps, presses = fake_menu_steps () in
+  assert (Menu.use_potion steps = Ok ());
+  assert (List.rev !presses = expected_potion_buttons);
+  (let steps, _ = fake_menu_steps ~open_succeeds:false () in
+   match Menu.use_potion steps with
+   | Error { code = "menu_not_open"; _ } -> ()
+   | _ -> failwith "expected menu_not_open");
+  (let steps, _ = fake_menu_steps ~bag_b_presses:None () in
+   match Menu.use_potion steps with
+   | Error { code = "bag_not_closed"; _ } -> ()
+   | _ -> failwith "expected bag_not_closed");
+  (* Story_checkpoint dispatches the "use_potion" game_action to Menu_control. *)
+  let menu_steps, dispatched = fake_menu_steps () in
+  let potion_event : Plan.event =
+    {
+      id = "heal";
+      kind = Plan.Named_action [];
+      way = Some "use_potion";
+      why = "heal lead";
+      skip_if = [];
+      declared_after = None;
+      once_per_save = false;
+    }
+  in
+  let potion_plan =
+    {
+      plan with
+      checkpoint =
+        { plan.checkpoint with start = None; events = [ potion_event ] };
+      postconditions = None;
+    }
+  in
+  let unsupported action =
+    Error (Engine_run.Failure.cause ~repeats:true "unsupported" action)
+  in
+  let story_steps : Story.game_steps =
+    {
+      walk =
+        {
+          submit = ignore;
+          race = (fun _ ~stop:_ -> Finished);
+          confirm_control = (fun () -> Ok ());
+          read_screen = (fun () -> { at_ms = 0.; observation = Overworld });
+          log = ignore;
+        };
+      mash_until_overworld = (fun ~flee:_ ~b_after_a:_ -> unsupported "mash");
+      open_menu = (fun () -> unsupported "open_menu");
+      game_actions = [ ("use_potion", fun _ _ -> Menu.use_potion menu_steps) ];
+      read_position = (fun () -> None);
+      run_builtin = (fun _ -> unsupported "builtin");
+      save = (fun () -> unsupported "save");
+      log = ignore;
+    }
+  in
+  assert (Story.run story_steps potion_plan = Ok ());
+  assert (List.rev !dispatched = expected_potion_buttons)
+
 let () =
   let right = expected_hold ~degrees:90. 100 in
   let up = expected_hold ~degrees:0. 250 in
@@ -186,4 +297,5 @@ let () =
     run ~confirm_results:[ true; false ]
       ~race_batches:[ []; stall_slice1; stall_slice2 ]
       [ Overworld; Overworld ]
-    = (Ok (), [ Confirm; right; up; up; Confirm; Save ]))
+    = (Ok (), [ Confirm; right; up; up; Confirm; Save ]));
+  test_use_potion ()
