@@ -47,7 +47,13 @@ let build_until ~where word mode stick =
       let mode = Option.value ~default:Directional mode in
       let stick = Option.value ~default:(0., 1.) stick in
       Ok (Some (Dialog_race { mode; stick }))
-  | Some _, _, _ -> F.error "%send must be \"dialog\" or \"dialog_race\"." where
+  | Some "enter_door", None, None -> Ok (Some Enter_door)
+  | Some "enter_door", _, _ ->
+      F.error "%smode and stick do not belong with \"end\": \"enter_door\"."
+        where
+  | Some _, _, _ ->
+      F.error "%send must be \"dialog\", \"dialog_race\", or \"enter_door\"."
+        where
   | None, Some _, _ -> F.error "%smode needs an \"end\"." where
   | None, None, Some _ ->
       F.error "%sstick needs \"end\": \"dialog_race\"." where

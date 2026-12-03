@@ -69,6 +69,47 @@ let test_spam_a_and_timeout _ =
   | Error (c : Engine_run.Failure.cause) ->
       assert_that c.code (equal_to "walk_failed")
 
+let test_enter_door_first_push _ =
+  let submits = ref 0 in
+  let steps : SW.game_steps =
+    {
+      read_screen = (fun () -> { dialog = false; overworld = true });
+      submit = (fun _ -> incr submits);
+      now = (fun () -> 0.);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+    }
+  in
+  let race _ ~stop =
+    assert_that (stop SW.{ dialog = false; overworld = true }) (equal_to false);
+    assert_that (stop SW.{ dialog = false; overworld = false }) (equal_to true);
+    true
+  in
+  assert_that (SW.enter_door ~race steps) (equal_to (Ok ()));
+  assert_that !submits (equal_to ~printer:string_of_int 0)
+
+let test_enter_door_side_step_and_fail _ =
+  let submits = ref 0 in
+  let races = ref 0 in
+  let steps : SW.game_steps =
+    {
+      read_screen = (fun () -> { dialog = false; overworld = true });
+      submit = (fun _ -> incr submits);
+      now = (fun () -> 0.);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+    }
+  in
+  let race_third _ ~stop:_ =
+    incr races;
+    !races = 3
+  in
+  assert_that (SW.enter_door ~race:race_third steps) (equal_to (Ok ()));
+  assert_that !submits (equal_to ~printer:string_of_int 2);
+  let res = SW.enter_door ~race:(fun _ ~stop:_ -> false) steps in
+  match res with
+  | Ok () -> assert_failure "expected door_failed"
+  | Error (c : Engine_run.Failure.cause) ->
+      assert_that c.code (equal_to "door_failed")
+
 let () =
   run_test_tt_main
     ("SV story_walk"
@@ -78,4 +119,8 @@ let () =
            >:: test_directional_stops_on_dialog;
            "spam_a sends continuous taps and returns walk_failed on timeout"
            >:: test_spam_a_and_timeout;
+           "enter_door succeeds on first push without side-stepping"
+           >:: test_enter_door_first_push;
+           "enter_door side-steps on retry and returns door_failed when blocked"
+           >:: test_enter_door_side_step_and_fail;
          ])

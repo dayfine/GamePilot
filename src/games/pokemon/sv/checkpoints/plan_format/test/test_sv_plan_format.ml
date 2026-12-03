@@ -56,6 +56,7 @@ type mode = Sv_rules.Walk_args.mode = Directional | Directional_spam_a
 type until = Sv_rules.Walk_args.until =
   | Dialog of mode
   | Dialog_race of { mode : mode; stick : float * float }
+  | Enter_door
 [@@deriving show]
 
 type walk = Sv_rules.Walk_args.t = { path : path; until : until option }
@@ -230,7 +231,7 @@ let decode_cases =
           "mode needs an \"end\".";
     "an end other than a dialog"
     >:: refused "walk" {|{"legs": [[0, 0]], "end": "fade_white"}|}
-          "end must be \"dialog\" or \"dialog_race\".";
+          "end must be \"dialog\", \"dialog_race\", or \"enter_door\".";
     "dialog_race with default stick"
     >:: decodes_to "walk" {|{"legs": [], "end": "dialog_race"}|}
           (Walk
@@ -349,8 +350,20 @@ let catch_tutorial_plan _ =
             Own Open_menu;
           ]))
 
+let enter_door_case =
+  "walk with enter_door end"
+  >:: decodes_to "walk" {|{"legs": [[195.0, 0]], "end": "enter_door"}|}
+        (Walk
+           {
+             path = Legs [ { angle_deg = 195.0; walk_ms = 0 } ];
+             until = Some Enter_door;
+           })
+
 let () =
   run_test_tt_main
     ("SV plan format"
     >::: decode_cases
-         @ [ "01.06's plan: save, walk, mash, menu" >:: catch_tutorial_plan ])
+         @ [
+             enter_door_case;
+             "01.06's plan: save, walk, mash, menu" >:: catch_tutorial_plan;
+           ])
