@@ -53,6 +53,9 @@ val fly :
   y:float ->
   hold_ms:int ->
   (unit, Engine_run.Failure.cause) result
-(** Y to open the map, optional ZR/ZL zoom, hold the left stick at [(x, y)] for
-    [hold_ms], press A to select the flypoint and confirm fast travel, then wait
-    until back in the overworld. *)
+(** Map fast travel, adapted from PokemonSV_AutoStoryTools.cpp and
+    PokemonSV_WorldNavigation.cpp in the fork. Deliberately simplified: opens
+    the map with Y, applies at most one ZR/ZL zoom press, moves the left stick
+    along [(x, y)] for [hold_ms] without a flypoint detector or cursor-snap
+    retry loop, confirms with three A presses (1.2 s apart), and waits up to 30
+    s for the overworld. *)
