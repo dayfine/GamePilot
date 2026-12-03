@@ -9,5 +9,7 @@ val make :
   walk_to:
     (Pokemon_engine.Pose.grid -> (unit, Pokemon_engine.Failure.cause) result) ->
   find_battle:(unit -> unit) ->
-  battle:(Frlg_battle.Battle_script.t -> Frlg_battle.Scripted_battle.outcome) ->
+  battle:
+    (Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t ->
+    Pokemon_battle.Scripted_battle.outcome) ->
   Grind.game_steps

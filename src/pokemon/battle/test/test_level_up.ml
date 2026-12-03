@@ -9,8 +9,8 @@
    appends the calls [g] saw, in order, in [...] after [text], so one string
    checks both the outcome and the exact presses. *)
 
-open Frlg_battle
-open Frlg_level_up_fake
+open Pokemon_battle
+open Pokemon_level_up_fake
 open Level_up_fake
 
 let case name input expectation = { Table_test.name; input; expectation }

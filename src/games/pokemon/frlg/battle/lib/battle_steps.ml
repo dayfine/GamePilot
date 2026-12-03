@@ -33,12 +33,12 @@ let shows ?(timeout_ms = menu_timeout_ms) pred =
 
 let move_menu_gone m = not (Battle_screen.move_menu m)
 
-let target_chosen target : Battle.move_result =
+let target_chosen target : Pokemon_battle.Battle.move_result =
   tap_all (Battle_cursor.target target @ [ Wire.A ]);
   if shows move_menu_gone then Chosen
   else Not_done "the move menu stayed up after the target"
 
-let choose_target target : Battle.move_result =
+let choose_target target : Pokemon_battle.Battle.move_result =
   if shows ~timeout_ms:target_cursor_ms move_menu_gone then Chosen
   else target_chosen target
 
@@ -53,7 +53,7 @@ let other_name read_move_name ~slot ~expect =
 (* On the move menu: to [slot], then A unless its PP shows none left; then B
    goes back to the action menu, as the game would after "There's no PP left
    for this move!". *)
-let choose_move ~slot ~target : Battle.move_result =
+let choose_move ~slot ~target : Pokemon_battle.Battle.move_result =
   tap_all (Battle_cursor.move ~slot);
   match Effects.read () with
   | Some m when Move_pp.no_pp_left m ->
@@ -63,7 +63,8 @@ let choose_move ~slot ~target : Battle.move_result =
       tap_all [ Wire.A ];
       choose_target target
 
-let use_move read_move_name ~slot ~target ~expect : Battle.move_result =
+let use_move read_move_name ~slot ~target ~expect :
+    Pokemon_battle.Battle.move_result =
   tap_all Battle_cursor.fight;
   if not (shows Battle_screen.move_menu) then
     Not_done "FIGHT did not open the move menu"
@@ -144,7 +145,8 @@ let pick_slot = function
       (tap_all (Battle_cursor.down slot @ [ Wire.A ]);
        true)
 
-let use_item (item : Battle.item) =
+let use_item (item : Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.item)
+    =
   tap_all Battle_cursor.bag;
   shows ~timeout_ms:list_timeout_ms Bag_screen.bag_open
   && turn_to item.pocket
@@ -158,7 +160,7 @@ let use_item (item : Battle.item) =
 let answer_use_next yes = tap_all [ (if yes then Wire.A else Wire.B) ]
 
 (* Carries out a look's answer: [Some event] ends [next_event]. *)
-let carry_out : Event_rule.step -> Battle.event option = function
+let carry_out : Event_rule.step -> Pokemon_battle.Battle.event option = function
   | Report event -> Some event
   | Press button ->
       tap_all [ button ];
@@ -178,14 +180,15 @@ let look_once state =
       (state, carry_out step)
 
 (* A move learn's YES/NO may be a trainer's switch offer: its text says. *)
-let told_apart is_switch_offer : Battle.event -> Battle.event = function
+let told_apart is_switch_offer :
+    Pokemon_battle.Battle.event -> Pokemon_battle.Battle.event = function
   | Move_learn when is_switch_offer () -> Switch_offer
   | event -> event
 
 let next_event is_switch_offer seen_battle leveled_up ~timeout_ms =
   let deadline = Effects.now () +. float_of_int timeout_ms in
   let rec loop state =
-    if Effects.now () > deadline then Battle.Timed_out
+    if Effects.now () > deadline then Pokemon_battle.Battle.Timed_out
     else
       match look_once state with
       | state, Some event ->
@@ -208,7 +211,7 @@ let run () =
 let never () = false
 
 let make ?read_move_name ?read_forget_list ?(is_switch_offer = never) ?log () :
-    Battle.game_steps =
+    Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps =
   let seen_battle = ref false in
   let leveled_up = ref false in
   {

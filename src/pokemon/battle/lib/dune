@@ -1,0 +1,3 @@
+(library
+ (name pokemon_battle)
+ (public_name gamepilot.pokemon_battle))

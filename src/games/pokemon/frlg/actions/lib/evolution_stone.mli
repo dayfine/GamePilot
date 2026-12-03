@@ -47,8 +47,8 @@ type game_steps = {
   use_on :
     stone:string -> slot:int -> (unit, Pokemon_engine.Failure.cause) result;
       (** In the bag on the stone: USE, then the party slot (from 1) chosen. *)
-  level_up : Frlg_battle.Level_up.game_steps;
-      (** The party menu's: {!Frlg_battle.Level_up.Back} is the bag. *)
+  level_up : Pokemon_battle.Level_up.game_steps;
+      (** The party menu's: {!Pokemon_battle.Level_up.Back} is the bag. *)
   close_bag : unit -> (unit, Pokemon_engine.Failure.cause) result;
       (** From the bag back to the overworld. *)
   log : string -> unit;
@@ -59,11 +59,11 @@ type game_steps = {
 val run :
   game_steps ->
   stone:string ->
-  member:Frlg_battle.Level_up.member ->
+  member:Pokemon_battle.Level_up.member ->
   (int, Pokemon_engine.Failure.cause) result
 (** The stone on the member, from the overworld back to it: the moves the
     evolved species offered, each declined. The screens after USE are answered
-    one by one, not by {!Frlg_battle.Level_up.run}, which gives an evolution
+    one by one, not by {!Pokemon_battle.Level_up.run}, which gives an evolution
     scene only to a member that levelled. Fails as [not_a_stone] (the item is
     not in {!stones}), [not_in_bag], [stone_failed] (with why the screens after
     it did not go as above) or [no_evolution] (the member came back unevolved),

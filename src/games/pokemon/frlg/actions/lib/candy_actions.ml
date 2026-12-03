@@ -1,5 +1,5 @@
 module M = Menu_input
-module Level_up = Frlg_battle.Level_up
+module Level_up = Pokemon_battle.Level_up
 
 let ( let* ) = Result.bind
 
@@ -130,7 +130,9 @@ let max_party_slot = 6
 let max_evolve_count = 2
 
 let evolve_with_candy ~log ~party ~slot ~evolutions =
-  let policy = { Frlg_battle.Level_up_policy.decline_all with evolve = true } in
+  let policy =
+    { Pokemon_battle.Level_up_policy.decline_all with evolve = true }
+  in
   let* r =
     Effects.with_probes Rare_candy_steps.probes (fun () ->
         let steps = Rare_candy_steps.make ~log in

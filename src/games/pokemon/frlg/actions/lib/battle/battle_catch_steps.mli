@@ -2,13 +2,13 @@
 
     GamePilot's own module (not in the fork): implements
     {!Pokemon_catch.Catch_runner.game_steps} over
-    {!Frlg_battle.Battle.game_steps} and {!Frlg_readers.Battle_hud}, and
+    {!Pokemon_battle.Battle.game_steps} and {!Frlg_readers.Battle_hud}, and
     provides ready-made {!phase1_policy} (2-Pokémon Spore Parasect + False Swipe
     Farfetch'd/Scyther) and {!phase2_policy} (single-slot Lv 100 Parasect)
     builders.
 
     Safety invariant: this adapter never calls
-    {!Frlg_battle.Battle.game_steps}'s [run] field, answers YES to wild
+    {!Pokemon_battle.Battle.game_steps}'s [run] field, answers YES to wild
     ["Use next POKéMON?"] prompts so it never flees after a faint, and pauses
     safely on level-up, move-learn, evolution, or timeout events. A ball counts
     as a catch only on the nickname question ({!Battle_catch_end}). *)
@@ -83,7 +83,7 @@ val default_phase2_slots : phase2_slots
     (move 2), send-in order [[1; 2; 3; 4]]. *)
 
 val make :
-  ?battle:Frlg_battle.Battle.game_steps ->
+  ?battle:Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps ->
   ?catch_end:(balls_thrown:int -> Pokemon_catch.Catch_runner.event) ->
   ?log:(string -> unit) ->
   config ->

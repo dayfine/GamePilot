@@ -1,5 +1,5 @@
 (** The Rare Candy actions as data: whom a candy goes to and what its level
-    brings is answered with ({!Frlg_battle.Level_up_policy.policy}: which
+    brings is answered with ({!Pokemon_battle.Level_up_policy.policy}: which
     offered moves it learns and over what, whether it may evolve), and a
     leveling goal on top of that ({!goal}). Pure: {!Rare_candy} and
     {!Candy_level} run them.
@@ -12,7 +12,7 @@
 
 type use = {
   member : Action_args.member;
-  policy : Frlg_battle.Level_up_policy.policy;
+  policy : Pokemon_battle.Level_up_policy.policy;
 }
 
 type goal = {
@@ -35,8 +35,8 @@ val decode_use : Json_field.obj -> (use, Pokemon_engine.Failure.cause) result
     or false, required: an evolution is not undone), and an optional ["learn"],
     a list of [{"move": ..., "replacing": ...}], and an optional ["keep_moves"],
     moves never forgotten (a rule replacing one is [bad_args]; at the list to
-    forget from, {!Frlg_battle.Level_up} declines a rule whose row holds one).
-    [bad_args] naming the field. *)
+    forget from, {!Pokemon_battle.Level_up} declines a rule whose row holds
+    one). [bad_args] naming the field. *)
 
 val decode_goal : Json_field.obj -> (goal, Pokemon_engine.Failure.cause) result
 (** ["candy_level"]'s args: {!decode_use}'s, ["target_level"] (2-100), and the

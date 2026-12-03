@@ -62,14 +62,15 @@ let elapsed_at_least ms = function
   | None -> false
 
 let classify_look is_switch_offer = function
-  | Level_up.Move_prompt when is_switch_offer () -> Level_up.Back
-  | Level_up.Stats who ->
+  | Pokemon_battle.Level_up.Move_prompt when is_switch_offer () ->
+      Pokemon_battle.Level_up.Back
+  | Pokemon_battle.Level_up.Stats who ->
       through_stats stats_presses;
-      Level_up.Stats who
+      Pokemon_battle.Level_up.Stats who
   | look -> look
 
 let rec next_look is_switch_offer ~started q =
-  if timed_out started then Level_up.Timed_out
+  if timed_out started then Pokemon_battle.Level_up.Timed_out
   else
     match Effects.await ~timeout_ms:look_ms watched with
     | Holds m -> on_watched is_switch_offer m ~started
@@ -91,7 +92,7 @@ and step_quiet is_switch_offer m ~started q =
   if is_no_battle m then
     let no_battle_since = since_or_now q.no_battle_since in
     if elapsed_at_least Event_rule.over_after_ms no_battle_since then
-      Level_up.Back
+      Pokemon_battle.Level_up.Back
     else
       next_look is_switch_offer ~started { quiet_since = None; no_battle_since }
   else if Battle_screen.battle_text_box m then
@@ -158,7 +159,7 @@ let decline () =
 let not_evolving m = not (Evolution_screen.evolution_shows m)
 let scene_goes_on m = question m || forget_list m || arrow m
 
-let evolution ~cancel : Level_up.scene =
+let evolution ~cancel : Pokemon_battle.Level_up.scene =
   if cancel then
     ignore
       (Effects.submit
@@ -168,11 +169,13 @@ let evolution ~cancel : Level_up.scene =
   | Holds m when scene_goes_on m -> Continues
   | Holds _ | Timeout -> Ended
 
-let empty_list () : Level_up.forget_list = { offered = None; known = [] }
+let empty_list () : Pokemon_battle.Level_up.forget_list =
+  { offered = None; known = [] }
+
 let never () = false
 
 let make ?(read_forget_list = empty_list) ?(is_switch_offer = never)
-    ?(log = ignore) () : Level_up.game_steps =
+    ?(log = ignore) () : Pokemon_battle.Level_up.game_steps =
   {
     next = next is_switch_offer;
     open_list;

@@ -1,5 +1,5 @@
 module J = Json_field
-module Level_up_policy = Frlg_battle.Level_up_policy
+module Level_up_policy = Pokemon_battle.Level_up_policy
 
 type use = { member : Action_args.member; policy : Level_up_policy.policy }
 

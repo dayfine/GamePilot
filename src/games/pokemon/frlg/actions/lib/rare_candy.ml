@@ -1,5 +1,5 @@
-module Level_up = Frlg_battle.Level_up
-module Level_up_policy = Frlg_battle.Level_up_policy
+module Level_up = Pokemon_battle.Level_up
+module Level_up_policy = Pokemon_battle.Level_up_policy
 
 type opened = Opened | No_candy | Not_opened of string
 

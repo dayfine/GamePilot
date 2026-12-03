@@ -2,7 +2,7 @@
    (scripted battles): it answers each step from a script and records the
    steps. *)
 
-open Frlg_battle
+open Pokemon_battle
 
 (* The fake game: the looks [next] answers in order, the list each opened
    list shows in order, how each evolution scene leaves off; [trace] is every
