@@ -145,4 +145,5 @@ let make ~log () : unit B.game_steps =
     use_item = (fun _ -> false);
     level_up = noop_level_up;
     answer_use_next = (fun _ -> press ~cooldown_ms:dialog_cooldown_ms Wire.B);
+    active_hp_low = (fun () -> false);
   }

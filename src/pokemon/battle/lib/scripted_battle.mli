@@ -12,6 +12,7 @@ type summary = {
           [switch_refused] *)
   prompts : int;  (** YES/NO prompts and level-up phases answered *)
   learned : string list;  (** moves learned, as read; the latest first *)
+  heals : int;  (** reactive heals used *)
 }
 (** Counts of what happened in one battle. *)
 

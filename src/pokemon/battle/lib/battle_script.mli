@@ -71,6 +71,12 @@ type send_in = {
     drops what is left of the opening: it was written for the battle as it
     started, and the member it planned for has fallen. *)
 
+type 'pocket heal = {
+  item : 'pocket Battle.item;  (** the healing item to use from the bag *)
+  max_uses : int;  (** maximum reactive heals in one battle *)
+}
+(** Reactive in-battle healing before taking the next command or fallback. *)
+
 type 'pocket t = {
   opening : 'pocket command list;  (** commands played on the first menus *)
   fallback : fallback;  (** what runs on every action menu after [opening] *)
@@ -85,6 +91,9 @@ type 'pocket t = {
       (** How level-ups, move learns and evolutions in this battle are answered
           ({!Level_up}). *)
   use_next : bool;  (** "Use next POKéMON?" *)
+  heal : 'pocket heal option;
+      (** Reactive healing checked at each action menu when
+          {!Battle.game_steps.active_hp_low} is true, up to [max_uses] times. *)
   max_menus : int;  (** more action menus than this fail the battle *)
   event_timeout_ms : int;  (** the longest wait for the battle's next event *)
 }
@@ -104,13 +113,14 @@ val make :
   ?switch_refused:fallback ->
   ?level_up:Level_up_policy.t ->
   ?use_next:bool ->
+  ?heal:'pocket heal ->
   ?max_menus:int ->
   ?event_timeout_ms:int ->
   fallback ->
   'pocket t
 (** No opening, no send-ins, a refused switch failing, all level-up moves and
     evolutions declined ({!Level_up_policy.decline_all}), NO to "Use next
-    POKéMON?", and the defaults above. *)
+    POKéMON?", no reactive healing, and the defaults above. *)
 
 val describe_command : 'pocket command -> string
 (** ["move 2 (ally)"], ["switch to 3"], ["item row 0"], ["run"]. *)
