@@ -150,3 +150,4 @@ that declares options with no `options` block on its page.
 Harness from `dayfine/agent-harness` (`.agents/agents/`, `.agents/rules/`, `dev/lib/`, `.agents/checks/`).
 
 Standing rules for console runs, catching, testing, merging and housekeeping: `.agents/rules/operating-rules.md`.
+Checkpoint dev-loop guardrails and workflow: `.agents/rules/self-correcting-dev-loop.md` and `.agents/skills/checkpoint-dev-loop/SKILL.md`.
