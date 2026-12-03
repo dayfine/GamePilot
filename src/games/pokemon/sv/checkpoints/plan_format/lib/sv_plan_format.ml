@@ -88,6 +88,13 @@ let fly ~where args =
   if hold_ms < 0 then F.error "%shold_ms must be non-negative." where
   else Ok (T.Action.Fly { zoom; x; y; hold_ms })
 
+let trainer_battle ~where args =
+  let* () = known_fields_only ~where [ "heal_max_uses" ] args in
+  let* heal_max_uses = int_or ~where ~default:0 "heal_max_uses" args in
+  if heal_max_uses < 0 then
+    F.error "%sheal_max_uses must be non-negative." where
+  else Ok (T.Action.Trainer_battle { heal_max_uses })
+
 let action_of_plan ~game:_ = function
   | "opening_movie" -> Some (no_args_action T.Action.Opening_movie)
   | "walk" -> Some walk
@@ -95,7 +102,7 @@ let action_of_plan ~game:_ = function
   | "mash_button" -> Some mash_button
   | "mash_until_overworld" -> Some mash_until_overworld
   | "open_menu" -> Some (no_args_action T.Action.Open_menu)
-  | "trainer_battle" -> Some (no_args_action T.Action.Trainer_battle)
+  | "trainer_battle" -> Some trainer_battle
   | "fly" -> Some fly
   | _ -> None
 

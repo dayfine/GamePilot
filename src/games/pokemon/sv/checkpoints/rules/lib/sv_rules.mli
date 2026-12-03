@@ -60,10 +60,12 @@ module Action : sig
             the overworld; [b_after_a] (a plan's ["b_after_a": true]) B after
             each 2 s. *)
     | Open_menu  (** A plan's [open_menu]: X until the main menu. *)
-    | Trainer_battle
+    | Trainer_battle of { heal_max_uses : int }
         (** A plan's [trainer_battle]: play a trainer battle through
             {!Pokemon_battle.Scripted_battle}, rotating past refused moves
-            (Disable / 0 PP) and sending in party backups on faint. *)
+            (Disable / 0 PP) and sending in party backups on faint. When
+            [heal_max_uses > 0], heals reactively from Medicine row 0 when
+            active HP is low. *)
     | Fly of { zoom : map_zoom; x : float; y : float; hold_ms : int }
         (** A plan's [fly]: open the map, optionally zoom, move the cursor along
             [(x, y)] for [hold_ms], and confirm fast travel until back in the

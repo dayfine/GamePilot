@@ -12,7 +12,7 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
   match event.kind with
   | Game
       ( Walk _ | Press_button _ | Mash_button _ | Mash_until_overworld _
-      | Open_menu | Trainer_battle | Fly _ ) ->
+      | Open_menu | Trainer_battle _ | Fly _ ) ->
       true
   | Save | Talk | Answer _ | Scene | Named_action _ | Game Opening_movie ->
       false
@@ -40,10 +40,11 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk
       walk_and_talk
         (Walk_and_talk.mash_until_overworld ~name ~button ~b_after_a)
   | Open_menu -> walk_and_talk (Walk_and_talk.open_menu ~name)
-  | Trainer_battle ->
+  | Trainer_battle { heal_max_uses } ->
       Result.map_error
         (Engine_run.Failure.cause ~repeats:false "trainer_battle")
-        (Sv_actions.Trainer_battle.run ~picture:backend.viewport ~log ())
+        (Sv_actions.Trainer_battle.run ~heal_max_uses ~picture:backend.viewport
+           ~log ())
   | Fly { zoom; x; y; hold_ms } ->
       walk_and_talk (Walk_and_talk.fly ~name ~zoom ~x ~y ~hold_ms)
 

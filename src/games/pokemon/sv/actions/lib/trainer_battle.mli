@@ -8,6 +8,12 @@ val default_script : unit Pokemon_battle.Battle_script.t
     party slots 1..5 if the lead faints. *)
 
 val run :
-  picture:Wire.box -> log:(string -> unit) -> unit -> (unit, string) result
+  ?heal_max_uses:int ->
+  picture:Wire.box ->
+  log:(string -> unit) ->
+  unit ->
+  (unit, string) result
 (** Subscribes {!Battle_steps.probes} and plays the trainer battle to completion
-    using {!default_script}. *)
+    using {!default_script}. When [heal_max_uses] (default [0]) is positive,
+    also subscribes {!Sv_readers.Battle_hp} and heals reactively from Medicine
+    row 0 onto party slot 0 up to [heal_max_uses] times. *)
