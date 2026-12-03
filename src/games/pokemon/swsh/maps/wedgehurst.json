@@ -1,0 +1,99 @@
+{
+  "format": "gamepilot-waypoint-map/1",
+  "game": "swsh",
+  "area": "wedgehurst",
+  "units_per_sec": 55.0,
+  "camera_yaw_deg": 0.0,
+  "reference_source": "Wedgehurst official guidebook top-down map (936x947, north-up)",
+  "nodes": {
+    "route1_bridge": {
+      "pos": [250, 910],
+      "kind": "door"
+    },
+    "wedgehurst_station": {
+      "pos": [205, 675],
+      "kind": "door"
+    },
+    "main_street_south": {
+      "pos": [375, 685],
+      "kind": "corner"
+    },
+    "lab_door": {
+      "pos": [690, 645],
+      "kind": "door"
+    },
+    "pokecenter_junction": {
+      "pos": [395, 450],
+      "kind": "corner"
+    },
+    "pokecenter_door": {
+      "pos": [510, 420],
+      "kind": "door"
+    },
+    "main_street_north": {
+      "pos": [445, 165],
+      "kind": "corner"
+    },
+    "route2_bridge": {
+      "pos": [885, 125],
+      "kind": "door"
+    }
+  },
+  "edges": [
+    {
+      "from": "route1_bridge",
+      "to": "main_street_south",
+      "stop": "time",
+      "reverse": {
+        "stop": "door"
+      }
+    },
+    {
+      "from": "main_street_south",
+      "to": "wedgehurst_station",
+      "stop": "door",
+      "reverse": {
+        "stop": "time"
+      }
+    },
+    {
+      "from": "main_street_south",
+      "to": "lab_door",
+      "stop": "door",
+      "reverse": {
+        "stop": "time"
+      }
+    },
+    {
+      "from": "main_street_south",
+      "to": "pokecenter_junction",
+      "stop": "time",
+      "wall_slide": "left"
+    },
+    {
+      "from": "pokecenter_junction",
+      "to": "pokecenter_door",
+      "stop": "door",
+      "reverse": {
+        "stop": "time"
+      }
+    },
+    {
+      "from": "pokecenter_junction",
+      "to": "main_street_north",
+      "stop": "wall",
+      "wall_slide": "left",
+      "reverse": {
+        "stop": "time"
+      }
+    },
+    {
+      "from": "main_street_north",
+      "to": "route2_bridge",
+      "stop": "door",
+      "reverse": {
+        "stop": "wall"
+      }
+    }
+  ]
+}

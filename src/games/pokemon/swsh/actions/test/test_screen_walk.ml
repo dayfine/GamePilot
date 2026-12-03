@@ -55,15 +55,7 @@ let is_error_code expected_code =
 
 let has_substring sub =
   matching ~msg:("contains " ^ sub)
-    (fun s ->
-      let sub_len = String.length sub in
-      let len = String.length s in
-      let rec loop i =
-        if i + sub_len > len then None
-        else if String.sub s i sub_len = sub then Some true
-        else loop (i + 1)
-      in
-      loop 0)
+    (fun s -> if Strings.Contains.substring s sub then Some true else None)
     (equal_to true)
 
 let fake_game_steps ~race_batches ?(screens = [ Walk.Overworld ]) () =
@@ -286,6 +278,119 @@ let test_default_config_and_probe_valid _ =
       assert_that params.grid.cols (equal_to ~printer:string_of_int 3);
       assert_that params.grid.rows (equal_to ~printer:string_of_int 2)
 
+let make_waypoint_leg ~from_node ~to_node ~heading_deg ~duration_ms ~stop :
+    Pokemon_waypoint.Route_compiler.leg =
+  {
+    from_node;
+    to_node;
+    heading_deg;
+    duration_ms;
+    stop;
+    wall_slide = None;
+    grass = false;
+    expected_distance = 100.0;
+  }
+
+let test_stop_on_stall_advances_to_next_leg _ =
+  (* Leg 0 stalls at frame 10 of 20; with [stop_on_stall:true], the stall counts
+     as normal arrival, logs wall-arrival, and advances cleanly to leg 1. *)
+  let leg0_frames =
+    make_frames ~start_ms:0.0 ~step_ms:50.0 20 (fun _ -> stalled_flow ())
+  in
+  let leg1_frames =
+    make_frames ~start_ms:0.0 ~step_ms:50.0 8 (fun _ ->
+        moving_flow ~heading_deg:0.0 ~speed_per_s:0.20 ())
+  in
+  let steps, race_calls, frames_seen, logs =
+    fake_game_steps
+      ~race_batches:[ leg0_frames; leg1_frames ]
+      ~screens:[ Overworld; Overworld ] ()
+  in
+  let walk : Rules.walk =
+    {
+      legs =
+        [
+          { Leg.angle_deg = 90.0; walk_ms = 2000 };
+          { Leg.angle_deg = 0.0; walk_ms = 400 };
+        ];
+      style = Steer;
+      endpoint = None;
+      wait_before_ms = 0;
+      earliest_end_ms = 0;
+    }
+  in
+  let result = Walk.run ~stop_on_stall:true steps walk in
+  assert_that result is_ok;
+  assert_that !race_calls (equal_to ~printer:string_of_int 2);
+  assert_that !frames_seen (equal_to ~printer:string_of_int 18);
+  assert_that (List.length !logs) (equal_to ~printer:string_of_int 1);
+  let log_line = List.hd !logs in
+  assert_that log_line (has_substring "wall-arrival");
+  assert_that log_line (has_substring "leg 0")
+
+let test_waypoint_wall_leg_arrives_and_non_wall_fails _ =
+  (* Compiled route [Wall; Time]: Wall leg stalls early and returns Ok (),
+     advancing to the Time leg which completes normally. *)
+  let wall_frames =
+    make_frames ~start_ms:0.0 ~step_ms:50.0 20 (fun _ -> stalled_flow ())
+  in
+  let time_frames =
+    make_frames ~start_ms:0.0 ~step_ms:50.0 6 (fun _ ->
+        moving_flow ~heading_deg:0.0 ~speed_per_s:0.22 ())
+  in
+  let route =
+    [
+      make_waypoint_leg ~from_node:"a" ~to_node:"b" ~heading_deg:90.0
+        ~duration_ms:2000 ~stop:Wall;
+      make_waypoint_leg ~from_node:"b" ~to_node:"c" ~heading_deg:0.0
+        ~duration_ms:300 ~stop:Time;
+    ]
+  in
+  let steps, race_calls, frames_seen, logs =
+    fake_game_steps
+      ~race_batches:[ wall_frames; time_frames ]
+      ~screens:[ Overworld; Overworld ] ()
+  in
+  assert_that (Walk.run_waypoint_legs steps route) is_ok;
+  assert_that !race_calls (equal_to ~printer:string_of_int 2);
+  assert_that !frames_seen (equal_to ~printer:string_of_int 16);
+  assert_that (List.length !logs) (equal_to ~printer:string_of_int 1);
+  assert_that (List.hd !logs) (has_substring "wall-arrival");
+  (* If the non-wall Time leg stalls instead, it still fails fast. *)
+  let steps_fail, race_calls_fail, _, _ =
+    fake_game_steps
+      ~race_batches:[ wall_frames; wall_frames ]
+      ~screens:[ Overworld; Overworld ] ()
+  in
+  assert_that
+    (Walk.run_waypoint_legs steps_fail route)
+    (is_error_code "walk_stalled");
+  assert_that !race_calls_fail (equal_to ~printer:string_of_int 2)
+
+let test_waypoint_wall_leg_ignores_fade_and_warmup _ =
+  (* Warm-up frame + moving + 12 black-fade frames on a Wall leg: must NOT
+     prematurely complete the wall leg (no wall-arrival log, all 17 frames
+     consumed). *)
+  let frames =
+    frame ~t_ms:0.0 (warmup_flow ())
+    :: make_frames ~start_ms:50.0 ~step_ms:50.0 4 (fun _ ->
+           moving_flow ~heading_deg:90.0 ~speed_per_s:0.25 ())
+    @ make_frames ~start_ms:250.0 ~step_ms:50.0 12 (fun _ -> fade_flow ())
+  in
+  let route =
+    [
+      make_waypoint_leg ~from_node:"a" ~to_node:"b" ~heading_deg:90.0
+        ~duration_ms:1000 ~stop:Wall;
+    ]
+  in
+  let steps, race_calls, frames_seen, logs =
+    fake_game_steps ~race_batches:[ frames ] ~screens:[ Overworld ] ()
+  in
+  assert_that (Walk.run_waypoint_legs steps route) is_ok;
+  assert_that !race_calls (equal_to ~printer:string_of_int 1);
+  assert_that !frames_seen (equal_to ~printer:string_of_int 17);
+  assert_that !logs (equal_to [])
+
 let suite =
   "Swsh_actions.Screen_walk"
   >::: [
@@ -299,6 +404,12 @@ let suite =
          >:: test_wall_slide_logs_on_steer_not_free_camera;
          "default config and overworld_flow probe valid"
          >:: test_default_config_and_probe_valid;
+         "stop_on_stall advances to next leg"
+         >:: test_stop_on_stall_advances_to_next_leg;
+         "waypoint wall leg arrives on stall and non-wall fails"
+         >:: test_waypoint_wall_leg_arrives_and_non_wall_fails;
+         "waypoint wall leg ignores fade and warmup"
+         >:: test_waypoint_wall_leg_ignores_fade_and_warmup;
        ]
 
 let () = run_test_tt_main suite

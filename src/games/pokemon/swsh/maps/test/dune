@@ -1,0 +1,7 @@
+(tests
+ (names test_swsh_maps)
+ (deps
+  (glob_files ../*.json))
+ (libraries ounit2 matchers gamepilot.pokemon_waypoint gamepilot.strings)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
