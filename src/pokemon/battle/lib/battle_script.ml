@@ -1,7 +1,7 @@
-type command =
+type 'pocket command =
   | Move of { slot : int; target : Battle.target; name : string option }
   | Switch of int
-  | Item of Battle.item
+  | Item of 'pocket Battle.item
   | Run
 
 type backup = { slot : int; move_slots : int list }
@@ -17,8 +17,8 @@ type fallback =
 
 type send_in = { slot : int; then_ : fallback option }
 
-type t = {
-  opening : command list;
+type 'pocket t = {
+  opening : 'pocket command list;
   fallback : fallback;
   send_ins : send_in list;
   switch_refused : fallback option;

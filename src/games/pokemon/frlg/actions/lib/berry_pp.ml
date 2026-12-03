@@ -1,6 +1,6 @@
 module J = Json_field
 module M = Menu_input
-module S = Frlg_battle.Scripted_battle
+module S = Pokemon_battle.Scripted_battle
 
 type plan = {
   species : string;
@@ -31,7 +31,7 @@ let apply_options options (plan : plan) =
   { plan with species; move }
 
 let script ~move_slot ~backup_slot =
-  Frlg_battle.Battle_script.make
+  Pokemon_battle.Battle_script.make
     (Attack
        { slots = [ move_slot; backup_slot ]; target = Default; backups = [] })
 
@@ -41,7 +41,8 @@ type game_steps = {
   lead : unit -> string option;
   known_moves : slot:int -> string list;
   find_battle : unit -> unit;
-  battle : Frlg_battle.Battle_script.t -> S.outcome;
+  battle :
+    Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t -> S.outcome;
   log : string -> unit;
 }
 

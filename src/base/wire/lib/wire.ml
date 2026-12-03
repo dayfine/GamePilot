@@ -64,10 +64,12 @@ type probe_spec = Probe.probe_spec = {
   color_range : color_range option;
   test : Line_shares.test;
   find : Blob_find.params option;
+  motion_flow : Motion_flow.params option;
 }
 
 module Line_shares = Line_shares
 module Blob_find = Blob_find
+module Motion_flow = Motion_flow
 
 let color_stats_probe = Probe.color_stats_probe
 let template_match_probe = Probe.template_match_probe
@@ -76,6 +78,7 @@ let color_count_probe = Probe.color_count_probe
 let line_shares_probe = Probe.line_shares_probe
 let find_probe = Probe.find_probe
 let gray_pixels_probe = Probe.gray_pixels_probe
+let motion_flow_probe = Probe.motion_flow_probe
 
 type rgb = Probe_result.rgb = { r : float; g : float; b : float }
 
@@ -87,6 +90,7 @@ type probe_result = Probe_result.probe_result =
   | Line_shares of Line_shares.t
   | Find of { blobs : Blob_find.blob list }
   | Gray_pixels of { width : int; height : int; pixels : string }
+  | Motion_flow of Motion_flow.t
   | Other of json
 
 type frame = Probe_result.frame = {

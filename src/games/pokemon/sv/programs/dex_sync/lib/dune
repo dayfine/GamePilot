@@ -1,0 +1,11 @@
+(library
+ (name sv_dex_sync)
+ (public_name gamepilot.sv_dex_sync)
+ (libraries
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.run_options
+  gamepilot.engine_run
+  gamepilot.pokemon_home
+  gamepilot.sv_engine
+  gamepilot.sv_actions))

@@ -9,12 +9,23 @@ pa::JsonObject SentResults::take_changed(
   pa::JsonObject changed;
   for (const auto& [id, result] : results) {
     pa::JsonObject json = probe_result_json(result);
-    std::string line = json.dump(-1);
-    auto [it, inserted] = sent_.try_emplace(id, line);
-    if (!inserted && it->second == line) {
+    std::string key;
+    if (std::holds_alternative<MotionFlowResult>(result)) {
+      pa::JsonObject dedup;
+      for (const auto& [field, value] : json) {
+        if (field != "dt_ms") {
+          dedup[field] = value.clone();
+        }
+      }
+      key = dedup.dump(-1);
+    } else {
+      key = json.dump(-1);
+    }
+    auto [it, inserted] = sent_.try_emplace(id, key);
+    if (!inserted && it->second == key) {
       continue;
     }
-    it->second = std::move(line);
+    it->second = std::move(key);
     changed[id] = std::move(json);
   }
   return changed;

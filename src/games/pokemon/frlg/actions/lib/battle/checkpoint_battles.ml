@@ -2,7 +2,7 @@ open Checkpoint_state
 
 let known_moves_count = 4
 
-let read_forget_list () : Frlg_battle.Level_up.forget_list =
+let read_forget_list () : Pokemon_battle.Level_up.forget_list =
   {
     offered = Summary_moves.read_offered ();
     known = List.init known_moves_count Summary_moves.read_row;
@@ -14,7 +14,7 @@ let battle_game_steps ~log () =
 
 let battle_on t wrap script =
   Effects.with_probes Frlg_battle.Battle_look.probes (fun () ->
-      Frlg_battle.Scripted_battle.run ~log:t.config.log
+      Pokemon_battle.Scripted_battle.run ~log:t.config.log
         (wrap (battle_game_steps ~log:t.config.log ()))
         script)
 

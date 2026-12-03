@@ -69,6 +69,15 @@ val empty : Effects.measurements -> slot -> bool
 val occupied : Effects.measurements -> slot -> bool
 (** Neither empty nor unread. *)
 
+val pane_empty : Effects.measurements -> pane -> bool
+(** Every slot of the pane reads empty. *)
+
+val pane_occupied : Effects.measurements -> pane -> bool
+(** At least one slot of the pane reads occupied. *)
+
+val multi_select : Effects.measurements -> bool
+(** The green multi-select mode icon at the top centre is active. *)
+
 val cursor_at : Effects.measurements -> slot -> bool
 (** The cursor's arrow shows over the slot. *)
 

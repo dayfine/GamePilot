@@ -1,0 +1,77 @@
+# Dex Sync SV in HOME
+
+Round-trips a contiguous range of Pokémon HOME boxes into Pokémon Scarlet or Pokémon Violet
+backwards from Box 32, saves HOME, reopens the game, and moves those boxes back into their exact
+original HOME slots so the game registers every transferred Pokémon in its Pokédex.
+
+<!-- generated:backends -->
+Runs on: the Switch.
+<!-- /generated -->
+
+## Before you start
+
+- Pokémon HOME is installed and its tile is among the first 8 tiles on the Switch's HOME menu.
+  The console may be anywhere the HOME button reaches the HOME menu; any running game is closed.
+- Every Pokémon in the selected HOME boxes (`home_start` through `home_start + box_count - 1`) is
+  transferable into Scarlet/Violet (no `🚫` incompatibility icon).
+- The target game boxes (`32` down to `33 - box_count`) are empty. The program checks each target
+  box before moving and refuses to overwrite a non-empty box.
+- The Switch's capture is the whole 1920x1080 picture (the daemon's `--viewport native`).
+
+<!-- needs: SV's plans state no needs -->
+
+## Running it
+
+<!-- generated:options -->
+Give each as `--options KEY=VALUE`:
+
+| Key | Values | When not given | What it chooses |
+|---|---|---|---|
+| `game` | scarlet \| violet | optional | Scarlet or Violet: which game Pokémon HOME connects to (scarlet when not given). |
+| `home_start` | 1 to 300 | default `241` | First Pokémon HOME box (1..300) of the contiguous range to sync. |
+| `box_count` | 1 to 32 | default `10` | Number of consecutive HOME boxes to move into game boxes 32 downwards and return. |
+<!-- /generated -->
+
+<!-- generated:commands -->
+```sh
+# the Switch: each checkpoint once, from where the console is
+cd src && opam exec -- dune exec -- gamepilot run pokemon_home.dex-sync-sv --from 01-dex-sync --to 01-dex-sync --mode testing --backend switch --serial PORT --capture DEVICE \
+    --watch
+```
+<!-- /generated -->
+
+## What happens
+
+<!-- generated:checkpoints -->
+| Checkpoint | What its plan does |
+|---|---|
+| 01-dex-sync | HOME boxes moved into the game, saved, and returned to HOME |
+
+<!-- plans: ccd83defe43c -->
+<!-- /generated -->
+
+## When it stops
+
+<!-- preflight: SV's plans state no pre-flight -->
+
+- A target game box is not empty before deposit, a HOME box is empty before deposit, a box counter
+  is unread, or a drop does not land cleanly: `home_dex_sync_failed`. Pokémon HOME stays open and
+  unsaved so closing it from the Switch HOME menu discards partial moves.
+- The run folder keeps the log, the wire log, and `failure.png`, the last frame of a failed run.
+
+## Known limits
+
+- Runs one attempt with no retry: a failed transfer leaves Pokémon HOME open for inspection.
+- Assumes Scarlet/Violet exposes all 32 PC boxes (`1/32` through `32/32`) in Pokémon HOME.
+
+## How it works
+
+`Sv_dex_sync_series.Dex_sync_runs` runs the single checkpoint in its own daemon and run folder
+with the watch page. `Sv_dex_sync.Dex_sync_game` parses `--options` (`game`, `home_start`,
+`box_count`) and invokes `Pokemon_home.Box_sync`.
+
+`Pokemon_home.Box_sync` opens Pokémon HOME on Scarlet or Violet (`Home_launch`), switches to Green
+Multi-Select mode (`Box_view.multi_select`), moves each 6x5 box into game boxes `32` downwards,
+saves (`Home_bank.save`), reopens the same game from HOME's main menu
+(`Home_launch.open_game_from_menu`), returns every box to its original HOME slot, saves again, and
+closes Pokémon HOME.

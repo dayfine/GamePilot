@@ -13,6 +13,7 @@
     count. Where it differs: the fork waits on fixed timeouts between its
     presses; here each screen the battle shows decides the next press. *)
 
+(** How a wild-flee attempt ended. *)
 type outcome =
   | Fled of int  (** the battle is over after this many RUNs *)
   | Not_fled of string  (** why the battle is still on *)
@@ -26,5 +27,9 @@ val event_timeout_ms : int
 (** 20 s: the battle's opening (its wipe, "Wild ... appeared!", the send-out)
     before the first action menu. *)
 
-val run : Battle.game_steps -> log:(string -> unit) -> outcome
+val run : 'pocket Battle.game_steps -> log:(string -> unit) -> outcome
+(** Runs from a wild battle until it ends or gives up after {!max_runs}
+    refusals. *)
+
 val describe : outcome -> string
+(** One-line summary of {!outcome}. *)

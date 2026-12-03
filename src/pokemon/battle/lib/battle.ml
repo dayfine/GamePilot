@@ -17,19 +17,15 @@ type move_result =
   | Other_move of string
   | Not_done of string
 
-type item = {
-  pocket : Frlg_readers.Bag_screen.pocket;
-  row : int;
-  on_slot : int option;
-}
+type 'pocket item = { pocket : 'pocket; row : int; on_slot : int option }
 
-type game_steps = {
+type 'pocket game_steps = {
   next_event : timeout_ms:int -> event;
   use_move : slot:int -> target:target -> expect:string option -> move_result;
   switch_to : slot:int -> bool;
   send_in : slot:int -> bool;
   run : unit -> unit;
-  use_item : item -> bool;
+  use_item : 'pocket item -> bool;
   level_up : Level_up.game_steps;
   answer_use_next : bool -> unit;
 }

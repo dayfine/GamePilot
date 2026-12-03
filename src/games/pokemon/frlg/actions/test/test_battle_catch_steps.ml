@@ -1,13 +1,13 @@
 (* Scripted Effect.Deep typed unit tests for Frlg_actions.Battle_catch_steps.
    An Effect.Deep handler feeds synthetic Battle_hud + Battle_screen frames on
    Effects.Read and records probe subscriptions, while a scripted fake
-   Frlg_battle.Battle.game_steps records every action and verifies the
+   Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps records every action and verifies the
    never-call-Run safety invariant across Phase 1 (2-mon) and Phase 2 (1-mon)
    catch policies. *)
 
 open Pokemon_catch
 open Frlg_actions
-module B = Frlg_battle.Battle
+module B = Pokemon_battle.Battle
 module Bag = Frlg_readers.Bag_screen
 
 let fail msg =
@@ -83,19 +83,19 @@ let make_fake_battle ?(item_ok = true) events =
   let remaining = ref events in
   let actions = ref [] in
   let log_action a = actions := a :: !actions in
-  let level_up : Frlg_battle.Level_up.game_steps =
+  let level_up : Pokemon_battle.Level_up.game_steps =
     {
-      next = (fun () -> Frlg_battle.Level_up.Back);
+      next = (fun () -> Pokemon_battle.Level_up.Back);
       open_list = (fun () -> false);
       read_list = (fun () -> { offered = None; known = [] });
       forget = (fun _ -> false);
       leave_list = (fun () -> false);
       decline = (fun () -> false);
-      evolution = (fun ~cancel:_ -> Frlg_battle.Level_up.Ended);
+      evolution = (fun ~cancel:_ -> Pokemon_battle.Level_up.Ended);
       log = ignore;
     }
   in
-  let steps : B.game_steps =
+  let steps : Frlg_readers.Bag_screen.pocket B.game_steps =
     {
       next_event =
         (fun ~timeout_ms:_ ->
@@ -118,7 +118,7 @@ let make_fake_battle ?(item_ok = true) events =
           true);
       run = (fun () -> log_action Run);
       use_item =
-        (fun (item : B.item) ->
+        (fun (item : Frlg_readers.Bag_screen.pocket B.item) ->
           log_action (Item (item.pocket, item.row, item.on_slot));
           item_ok);
       level_up;

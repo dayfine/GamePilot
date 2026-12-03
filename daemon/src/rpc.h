@@ -98,6 +98,8 @@ struct ProbeSpec {
   PixelTest pixel_test;
   // core.find@1 only.
   std::optional<FindSpec> find;
+  // core.motion_flow@1 only.
+  MotionFlowSpec motion_flow;
 };
 
 struct SubscribeParams {

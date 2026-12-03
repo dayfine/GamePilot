@@ -46,6 +46,7 @@ type probe_spec = {
   color_range : color_range option;  (** [core.color_count@1] only *)
   test : Line_shares.test;  (** [core.line_shares@1] only; else [[]] *)
   find : Blob_find.params option;  (** [core.find@1] only *)
+  motion_flow : Motion_flow.params option;  (** [core.motion_flow@1] only *)
 }
 (** One probe a client subscribes: its [id] (which names its results), its
     [kind], its [box] and [delivery], and the settings of its kind; the other
@@ -71,6 +72,9 @@ val find_kind : string
 
 val gray_pixels_kind : string
 (** ["core.gray_pixels@1"], the kind {!gray_pixels_probe} subscribes. *)
+
+val motion_flow_kind : string
+(** ["core.motion_flow@1"], the kind {!motion_flow_probe} subscribes. *)
 
 val color_stats_probe : id:string -> box:box -> delivery:delivery -> probe_spec
 (** A [core.color_stats@1] probe: the mean and standard deviation of [box]'s
@@ -128,6 +132,19 @@ val find_probe :
 val gray_pixels_probe : id:string -> box:box -> delivery:delivery -> probe_spec
 (** A [core.gray_pixels@1] probe: [box]'s pixels as 8-bit grayscale, in game
     pixels. *)
+
+val motion_flow_probe :
+  ?scale:float ->
+  ?grid:Motion_flow.grid ->
+  ?min_dt_ms:float ->
+  ?include_cells:bool ->
+  id:string ->
+  box:box ->
+  delivery:delivery ->
+  unit ->
+  (probe_spec, string) result
+(** A [core.motion_flow@1] probe: grid phase-correlation optical flow over
+    [box]. Returns [Error] if any parameter is outside its allowed range. *)
 
 val probe_spec_of_json : json -> (probe_spec, string) result
 (** One probe of a [subscribe] request; a missing field, an unknown delivery or

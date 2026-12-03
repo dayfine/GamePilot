@@ -42,7 +42,7 @@ val party_menu : Frlg_battle.Level_up_screens.context
     ({!Frlg_readers.Party_dialogs}), and the bag (no item menu over it) where it
     ends. *)
 
-val classify : Effects.measurements -> Frlg_battle.Level_up.look option
+val classify : Effects.measurements -> Pokemon_battle.Level_up.look option
 (** {!Frlg_battle.Level_up_screens.classify} on {!party_menu}. *)
 
 val still_ms : int
@@ -53,10 +53,10 @@ val evolution_hold_ms : int
     sparkles) lasts some seconds before the sprites cycle. Unmeasured. *)
 
 val party_menu_game_steps :
-  log:(string -> unit) -> Frlg_battle.Level_up.game_steps
-(** The party menu's {!Frlg_battle.Level_up.game_steps}: a stats window pressed
-    through (both pages) is one {!Frlg_battle.Level_up.Stats};
-    {!Frlg_battle.Level_up.Back} is the bag. *)
+  log:(string -> unit) -> Pokemon_battle.Level_up.game_steps
+(** The party menu's {!Pokemon_battle.Level_up.game_steps}: a stats window
+    pressed through (both pages) is one {!Pokemon_battle.Level_up.Stats};
+    {!Pokemon_battle.Level_up.Back} is the bag. *)
 
 val choose_party_slot : slot:int -> unit -> unit
 (** After USE on an item for a member: the party read, the slot (from 1) chosen,

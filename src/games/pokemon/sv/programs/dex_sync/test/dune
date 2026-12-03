@@ -1,0 +1,7 @@
+(tests
+ (names test_dex_sync_game)
+ (libraries
+  gamepilot.run_options
+  gamepilot.pokemon_home
+  gamepilot.sv_actions
+  gamepilot.sv_dex_sync))

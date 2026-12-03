@@ -32,14 +32,19 @@ let max_switches = 10
 let settle_ms = 500
 let box_rounds = 25
 
-let read_number () =
+let read_home_number () =
   match Effects.await ~timeout_ms:read_ms (fun m -> B.number m <> None) with
   | Holds m -> Ok (Option.value ~default:0 (B.number m))
   | Timeout ->
       let counter =
         Option.fold ~none:"no frame" ~some:B.counter_to_string (Effects.read ())
       in
-      fail ("could not read HOME's box number: " ^ counter)
+      Error ("could not read HOME's box number: " ^ counter)
+
+let read_number () =
+  Result.map_error
+    (fun message -> { message; holding = false })
+    (read_home_number ())
 
 let goto_box target =
   let rec go n =

@@ -21,17 +21,18 @@
     (Faint-and-flee, the old Route 8 plan's Berry holder, is the same shape with
     [send_ins = [{ slot = 1; then_ = Some Flee }]].) *)
 
-type command =
+(** One action-menu command in a battle script's opening. *)
+type 'pocket command =
   | Move of {
-      slot : int;
-      target : Battle.target;
+      slot : int;  (** move slot from 0 *)
+      target : Battle.target;  (** move target *)
       name : string option;
           (** the move the slot must hold, checked where the game steps can read
               it *)
-    }
+    }  (** use the move in [slot] *)
   | Switch of int  (** party slot *)
-  | Item of Battle.item
-  | Run
+  | Item of 'pocket Battle.item  (** use a bag item *)
+  | Run  (** attempt to flee *)
 
 type backup = {
   slot : int;
@@ -50,13 +51,15 @@ type fallback =
       slots : int list;
           (** the first of these the game has not refused in this battle (no PP
               left), so a list rotates as each runs dry *)
-      target : Battle.target;
+      target : Battle.target;  (** target for the chosen move *)
       backups : backup list;
           (** once every one of [slots] is refused (or [slots] is [[]]): the
               first backup is switched in and attacks with its own slots, the
               rest its backups; a backup whose switch is refused (fainted) is
               passed over. [[]]: every slot refused fails the battle. *)
     }
+      (** attack with the first unrefused move slot, falling back to [backups]
+          when every slot is refused *)
   | Flee  (** RUN, again after a failed escape *)
   | Stop  (** nothing: an action menu after the opening fails the battle *)
 
@@ -68,9 +71,9 @@ type send_in = {
     drops what is left of the opening: it was written for the battle as it
     started, and the member it planned for has fallen. *)
 
-type t = {
-  opening : command list;
-  fallback : fallback;
+type 'pocket t = {
+  opening : 'pocket command list;  (** commands played on the first menus *)
+  fallback : fallback;  (** what runs on every action menu after [opening] *)
   send_ins : send_in list;
       (** A switch-in past these fails the battle: a member fell that the script
           did not plan for. *)
@@ -85,6 +88,7 @@ type t = {
   max_menus : int;  (** more action menus than this fail the battle *)
   event_timeout_ms : int;  (** the longest wait for the battle's next event *)
 }
+(** A complete battle script played by {!Scripted_battle}. *)
 
 val default_max_menus : int
 (** 40: well past any Mail Glitch battle (the fork's loops allow 12 to 25
@@ -95,7 +99,7 @@ val default_event_timeout_ms : int
     animations take. *)
 
 val make :
-  ?opening:command list ->
+  ?opening:'pocket command list ->
   ?send_ins:send_in list ->
   ?switch_refused:fallback ->
   ?level_up:Level_up_policy.t ->
@@ -103,10 +107,10 @@ val make :
   ?max_menus:int ->
   ?event_timeout_ms:int ->
   fallback ->
-  t
+  'pocket t
 (** No opening, no send-ins, a refused switch failing, all level-up moves and
     evolutions declined ({!Level_up_policy.decline_all}), NO to "Use next
     POKéMON?", and the defaults above. *)
 
-val describe_command : command -> string
+val describe_command : 'pocket command -> string
 (** ["move 2 (ally)"], ["switch to 3"], ["item row 0"], ["run"]. *)

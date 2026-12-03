@@ -3,7 +3,7 @@
    that counts candies. *)
 
 open Frlg_actions
-open Frlg_level_up_fake
+open Pokemon_level_up_fake
 open Level_up_fake
 
 let case name input expectation = { Table_test.name; input; expectation }
@@ -233,7 +233,7 @@ let train ?(has_bag_candy = true) ?outcomes ?(candies = 10) ?final_level
   | Error c -> Printf.sprintf "%s (%d used, %s)" (cause c) t.used (counts t)
 
 let train_events () =
-  let learn_rule : Frlg_battle.Level_up_policy.move_rule =
+  let learn_rule : Pokemon_battle.Level_up_policy.move_rule =
     { learn = "mean-look"; replacing = Named "lick" }
   in
   let outcomes : Rare_candy.result list =
@@ -372,7 +372,9 @@ let evolve_with ?(has_bag_candy = true) ?(outcomes = []) ?(evolutions = 1)
       moves = [ "hypnosis" ];
     }
   in
-  let policy = { Frlg_battle.Level_up_policy.decline_all with evolve = true } in
+  let policy =
+    { Pokemon_battle.Level_up_policy.decline_all with evolve = true }
+  in
   match
     Candy_level.run_until_evolve (fake_level_game_steps t) policy ~slot:1
       ~evolutions ~max_candies

@@ -1,4 +1,9 @@
 (library
  (name pokemon_home)
  (public_name gamepilot.pokemon_home)
- (libraries gamepilot.wire gamepilot.effects gamepilot.switch))
+ (libraries
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.switch
+  gamepilot.repo_io
+  gamepilot.run_options))

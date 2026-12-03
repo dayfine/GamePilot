@@ -1,4 +1,4 @@
-module B = Frlg_battle.Battle
+module B = Pokemon_battle.Battle
 module BL = Frlg_battle.Battle_look
 module BS = Frlg_battle.Battle_steps
 module Hud = Frlg_readers.Battle_hud
@@ -102,7 +102,7 @@ let state_of_frame tr m : CS.t =
     ~foe_status:(Option.map map_foe_status (Option.bind m Hud.foe_status))
     ~balls_thrown:tr.balls_thrown
 
-let rec next_live_event ~log (battle : B.game_steps) cfg tr =
+let rec next_live_event ~log (battle : _ B.game_steps) cfg tr =
   ensure_probes tr;
   match battle.next_event ~timeout_ms:cfg.event_timeout_ms with
   | B.Action_menu ->
@@ -128,7 +128,7 @@ let next_event ~log battle cfg tr () =
       Ok ev
   | None -> next_live_event ~log battle cfg tr
 
-let execute_move ~log (battle : B.game_steps) tr move_slot =
+let execute_move ~log (battle : _ B.game_steps) tr move_slot =
   log (Printf.sprintf "FRLG catch: Fight -> move %d" move_slot);
   tr.last_action_was_throw <- false;
   match
@@ -156,12 +156,12 @@ let switch_party ~log ~label ~count_turn act tr slot =
         Ok ())
       else Error (Printf.sprintf "could not %s party slot %d" label slot)
 
-let execute_switch ~log (battle : B.game_steps) tr slot =
+let execute_switch ~log (battle : _ B.game_steps) tr slot =
   switch_party ~log ~label:"Pokémon" ~count_turn:true battle.switch_to tr slot
 
-let execute_throw ~log (battle : B.game_steps) cfg tr name =
+let execute_throw ~log (battle : _ B.game_steps) cfg tr name =
   log ("FRLG catch: Bag -> throw " ^ name);
-  let item : B.item =
+  let item : _ B.item =
     { pocket = Bag.Poke_balls; row = cfg.bag.ball_row; on_slot = None }
   in
   if battle.use_item item then (
@@ -174,10 +174,10 @@ let execute_throw ~log (battle : B.game_steps) cfg tr name =
     tr.pending_event <- Some CR.No_balls;
     Ok ())
 
-let heal_from_row ~log (battle : B.game_steps) tr row =
+let heal_from_row ~log (battle : _ B.game_steps) tr row =
   log (Printf.sprintf "FRLG catch: Bag -> heal slot %d" tr.active_slot);
   tr.last_action_was_throw <- false;
-  let item : B.item = { pocket = Bag.Items; row; on_slot = Some 0 } in
+  let item : _ B.item = { pocket = Bag.Items; row; on_slot = Some 0 } in
   if battle.use_item item then (
     tr.turns <- tr.turns + 1;
     Ok ())
@@ -198,7 +198,7 @@ let execute_command ~log battle cfg tr = function
       done_ (execute_heal ~log battle cfg tr)
   | CS.Pause_for_user _ -> Ok CR.Done
 
-let send_in ~log (battle : B.game_steps) tr slot =
+let send_in ~log (battle : _ B.game_steps) tr slot =
   switch_party ~log ~label:"forced switch" ~count_turn:false battle.send_in tr
     slot
 

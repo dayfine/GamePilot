@@ -57,6 +57,20 @@ type game_steps = {
 }
 (** The game-facing steps {!run_deposit} drives on the box screen. *)
 
+val upload : templates -> Box_view.templates
+(** Upload the counter slash and digit PNGs for {!Box_view.probes}. *)
+
+val not_native : string
+(** Error message when the daemon picture is not [--viewport native]. *)
+
+val no_digits : string
+(** Error message when a box-number digit template is missing. *)
+
+val save : log:(string -> unit) -> (unit, string) result
+(** Press + and A on the box screen, wait for the saving banner and then the
+    saved banner or main menu, and dismiss the saved banner. Requires
+    {!Home_menus.probes} to be subscribed. *)
+
 val run_deposit : game_steps -> deposit -> (unit, string) result
 (** Run [deposit] through [game_steps], enforcing [deposit.on_failure]. *)
 

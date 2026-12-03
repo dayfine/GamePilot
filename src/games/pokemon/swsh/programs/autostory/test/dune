@@ -21,3 +21,16 @@
   gamepilot.swsh_readers
   gamepilot.engine_run
   gamepilot.wire))
+
+(test
+ (name test_enter_save)
+ (modules test_enter_save)
+ (libraries
+  gamepilot.swsh_autostory
+  gamepilot.swsh_readers
+  gamepilot.engine_run
+  gamepilot.wire
+  ounit2
+  matchers)
+ (preprocess
+  (pps ppx_deriving.show)))

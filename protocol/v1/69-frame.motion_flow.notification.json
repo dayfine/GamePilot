@@ -1,0 +1,43 @@
+{
+  "jsonrpc": "2.0",
+  "method": "frame",
+  "params": {
+    "seq": 1300,
+    "load": 0,
+    "t_ms": 21666.7,
+    "probes": {
+      "ground_flow": {
+        "kind": "core.motion_flow@1",
+        "dx": -0.012,
+        "dy": 0.004,
+        "speed": 0.013,
+        "div": 0.003,
+        "response": 0.78,
+        "coherence": 0.91,
+        "dt_ms": 33.3
+      },
+      "sky_flow": {
+        "kind": "core.motion_flow@1",
+        "dx": -0.01,
+        "dy": 0.0,
+        "speed": 0.01,
+        "div": 0.0,
+        "response": 0.85,
+        "coherence": 1.0,
+        "dt_ms": 66.667,
+        "cells": [
+          {
+            "dx": -0.01,
+            "dy": 0.0,
+            "response": 0.84
+          },
+          {
+            "dx": -0.01,
+            "dy": 0.0,
+            "response": 0.86
+          }
+        ]
+      }
+    }
+  }
+}

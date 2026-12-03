@@ -35,7 +35,9 @@ type game_steps = {
   await_battle : unit -> (unit, Pokemon_engine.Failure.cause) result;
       (** The lines before a battle pressed through until it starts; [Ok] at
           once if one is on the screen. *)
-  fight : Frlg_battle.Battle_script.t -> Frlg_battle.Scripted_battle.outcome;
+  fight :
+    Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t ->
+    Pokemon_battle.Scripted_battle.outcome;
       (** The battle played to its end. *)
   settle : unit -> (unit, Pokemon_engine.Failure.cause) result;
       (** The lines after the last battle pressed through to a quiet overworld.
@@ -43,26 +45,27 @@ type game_steps = {
   log : string -> unit;
 }
 
-val script : Frlg_battle.Battle_script.t
+val script : Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t
 (** Every action menu: the lead's moves in slot order, each until the game
     refuses it for want of PP. No member is sent in, so a fainted lead fails the
     battle, as it ends the farmer's run. Moves to learn are not learned, and a
     trainer's "Will ... change POKéMON?" (the Shift battle style, read by
-    {!Switch_offer}) gets NO, as {!Frlg_battle.Scripted_battle} answers every
-    {!Frlg_battle.Battle.Switch_offer}. *)
+    {!Switch_offer}) gets NO, as {!Pokemon_battle.Scripted_battle} answers every
+    {!Pokemon_battle.Battle.Switch_offer}. *)
 
 val damage_script :
-  Frlg_battle.Attack_choice.plan -> Frlg_battle.Battle_script.t
+  Frlg_battle.Attack_choice.plan ->
+  Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t
 (** As {!script}, but the lead attacks only with its damaging moves, strongest
     first, and once none is left with PP (or it has none) the plan's backups
-    come in, in turn, each with its own ({!Frlg_battle.Battle_script.backup}).
-    For a party read before the battle, slot 1 its lead (a fainted slot 1 is not
-    handled: the game leads with the first healthy member). Where we differ from
-    the farmer: it names a move per opposing species, where the plan here knows
-    no trainer's team. *)
+    come in, in turn, each with its own
+    ({!Pokemon_battle.Battle_script.backup}). For a party read before the
+    battle, slot 1 its lead (a fainted slot 1 is not handled: the game leads
+    with the first healthy member). Where we differ from the farmer: it names a
+    move per opposing species, where the plan here knows no trainer's team. *)
 
 val run :
-  ?script:Frlg_battle.Battle_script.t ->
+  ?script:Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t ->
   game_steps ->
   battles:int ->
   (outcome, Pokemon_engine.Failure.cause) result
@@ -79,15 +82,19 @@ val failure : outcome -> (unit, Pokemon_engine.Failure.cause) result
 
 val live_game_steps :
   log:(string -> unit) ->
-  fight:(Frlg_battle.Battle_script.t -> Frlg_battle.Scripted_battle.outcome) ->
+  fight:
+    (Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t ->
+    Pokemon_battle.Scripted_battle.outcome) ->
   game_steps
 (** The settles on the screen ({!Scene_readings}), and [fight] for the battle.
 *)
 
 val play :
-  ?script:Frlg_battle.Battle_script.t ->
+  ?script:Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t ->
   log:(string -> unit) ->
-  fight:(Frlg_battle.Battle_script.t -> Frlg_battle.Scripted_battle.outcome) ->
+  fight:
+    (Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle_script.t ->
+    Pokemon_battle.Scripted_battle.outcome) ->
   battles:int ->
   unit ->
   (unit, Pokemon_engine.Failure.cause) result

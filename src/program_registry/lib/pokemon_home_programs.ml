@@ -25,4 +25,35 @@ let plza_bank_home =
     options = [];
   }
 
-let all = [ plza_bank_home ]
+let sv_game_boxes = 32
+
+let dex_sync_sv_game_decl =
+  {
+    Sv_actions.Game_choice.decl with
+    doc =
+      "Scarlet or Violet: which game Pokémon HOME connects to (scarlet when \
+       not given).";
+  }
+
+let dex_sync_sv_options : Run_options.declared list =
+  dex_sync_sv_game_decl
+  :: Pokemon_home.Box_sync_options.decls ~game_boxes:sv_game_boxes
+
+let sv_dex_sync =
+  {
+    id = "pokemon_home.dex-sync-sv";
+    game;
+    name = "Dex Sync SV in HOME";
+    category = Storage;
+    description =
+      "Moves a range of Pokémon HOME boxes into Scarlet or Violet backwards \
+       from Box 32, saves, reopens, and returns them for Pokédex registration.";
+    doc = "docs/guide/pokemon_home/dex-sync-sv.md";
+    checkpoints = Some "src/games/pokemon/sv/programs/dex_sync/plans";
+    backends = [ Switch ];
+    viewport = Native;
+    rules = Pokemon_home_dex_sync_sv;
+    options = dex_sync_sv_options;
+  }
+
+let all = [ plza_bank_home; sv_dex_sync ]
