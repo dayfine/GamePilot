@@ -78,6 +78,7 @@ type leg_monitor = {
   mutable stall : Stall.t;
   mutable wall_slide : (float * Wall_slide.t) option;
   mutable slide_logged : bool;
+  mutable pending_logs : string list;
   mutable stalled : stall_info option;
 }
 
@@ -96,6 +97,7 @@ let make_monitor ~(motion : motion_config) ~style ~leg_index ~heading_deg =
     stall = Stall.create motion.stall;
     wall_slide;
     slide_logged = false;
+    pending_logs = [];
     stalled = None;
   }
 
@@ -104,50 +106,44 @@ let reading_of_frame ~r_min frame =
   | None -> MF_reader.Invalid Missing_probe
   | Some mf -> MF_reader.of_flow ~r_min mf
 
-let format_heading = function
-  | Some deg -> Printf.sprintf "%.1f deg" deg
-  | None -> "none"
+let format_heading = Option.fold ~none:"none" ~some:(Printf.sprintf "%.1f deg")
 
-let format_wall_slide ~leg_index ~heading_deg ~(sample : MF_reader.sample)
-    ~angle_error_deg ~sliding_ms =
+let format_wall_slide monitor ~(sample : MF_reader.sample) ~angle_error_deg
+    ~sliding_ms =
   Printf.sprintf
     "SwSh walk wall-slide: leg %d (cmd %.1f deg, observed %s, err %.1f deg, \
      sliding %.0f ms, speed %.3f/s, resp %.2f)"
-    leg_index heading_deg
+    monitor.leg_index monitor.heading_deg
     (format_heading sample.heading_deg)
     angle_error_deg sliding_ms sample.speed_per_s sample.response
 
-let handle_slide_status steps monitor = function
+let handle_slide_status monitor = function
   | Wall_slide.Sliding { sample; angle_error_deg; sliding_ms }
     when not monitor.slide_logged ->
       monitor.slide_logged <- true;
-      steps.log
-        (format_wall_slide ~leg_index:monitor.leg_index
-           ~heading_deg:monitor.heading_deg ~sample ~angle_error_deg ~sliding_ms)
+      let msg =
+        format_wall_slide monitor ~sample ~angle_error_deg ~sliding_ms
+      in
+      monitor.pending_logs <- msg :: monitor.pending_logs
   | Wall_slide.Aligned _ -> monitor.slide_logged <- false
   | Wall_slide.Grace | Wall_slide.Drifting _ | Wall_slide.Paused _
   | Wall_slide.Sliding _ ->
       ()
 
-let step_wall_slide steps monitor frame =
+let step_wall_slide monitor frame =
   match monitor.wall_slide with
   | None -> ()
   | Some (ws_r_min, ws) ->
       let reading = reading_of_frame ~r_min:ws_r_min frame in
       let ws', status = Wall_slide.step ws ~t_ms:frame.at_ms reading in
       monitor.wall_slide <- Some (ws_r_min, ws');
-      handle_slide_status steps monitor status
+      handle_slide_status monitor status
 
-let step_frame steps monitor frame =
-  let first =
-    match monitor.first_t_ms with
-    | Some t -> t
-    | None ->
-        monitor.first_t_ms <- Some frame.at_ms;
-        frame.at_ms
-  in
+let step_frame monitor frame =
+  let first = Option.value monitor.first_t_ms ~default:frame.at_ms in
+  if Option.is_none monitor.first_t_ms then monitor.first_t_ms <- Some first;
   let elapsed_ms = Float.max 0.0 (frame.at_ms -. first) in
-  step_wall_slide steps monitor frame;
+  step_wall_slide monitor frame;
   let reading = reading_of_frame ~r_min:monitor.r_min frame in
   let stall', status = Stall.step monitor.stall ~t_ms:frame.at_ms reading in
   monitor.stall <- stall';
@@ -156,6 +152,11 @@ let step_frame steps monitor frame =
       monitor.stalled <- Some { sample; stalled_ms; elapsed_ms };
       true
   | Stall.Grace | Stall.Moving _ | Stall.Slow _ | Stall.Paused _ -> false
+
+let flush_logs steps monitor =
+  let lines = List.rev monitor.pending_logs in
+  monitor.pending_logs <- [];
+  List.iter steps.log lines
 
 let format_stall_detail ~label monitor frame =
   match monitor.stalled with
@@ -179,7 +180,9 @@ let race_hold ~stop_on_stall steps monitor ~degrees duration_ms =
   match Switch.Stick_tilt.tilt ~degrees ~duration_ms ~release_ms:0 () with
   | Error reason -> Error (Failure.cause ~repeats:true "walk_stick" reason)
   | Ok cmd -> (
-      match steps.race cmd ~stop:(step_frame steps monitor) with
+      let outcome = steps.race cmd ~stop:(step_frame monitor) in
+      flush_logs steps monitor;
+      match outcome with
       | Finished -> Ok ()
       | Stopped frame when stop_on_stall ->
           steps.log (format_stall_detail ~label:"wall-arrival" monitor frame);
@@ -273,12 +276,9 @@ let run_waypoint_leg steps ~motion ~style leg_index
     { angle_deg = leg.heading_deg; walk_ms = leg.duration_ms }
   in
   match leg.stop with
-  | Time ->
-      hold_before_last ~stop_on_stall:false steps ~motion ~style leg_index
-        ~degrees:leg.heading_deg leg.duration_ms
-  | Wall ->
-      hold_before_last ~stop_on_stall:true steps ~motion ~style leg_index
-        ~degrees:leg.heading_deg leg.duration_ms
+  | (Time | Wall) as stop ->
+      hold_before_last ~stop_on_stall:(stop = Wall) steps ~motion ~style
+        leg_index ~degrees:leg.heading_deg leg.duration_ms
   | Dialog | Trainer_pan ->
       run_last steps ~motion ~style ~leg_index Dialog 0 stick
   | Door -> run_last steps ~motion ~style ~leg_index Fade_black 0 stick
