@@ -20,8 +20,11 @@ let event (e : W.plan_event) =
   ^ if e.detail = "" then "" else "(" ^ e.detail ^ ")"
 
 let run_line (r : Wire.Watch_run.t) =
+  let trials =
+    if r.trials > 1 then Printf.sprintf " %d/%d" r.trial r.trials else ""
+  in
   String.concat " "
-    (("run " ^ r.mode)
+    (("run " ^ r.mode ^ trials)
     :: List.map
          (fun (c : Wire.Watch_run.checkpoint) ->
            c.id ^ "=" ^ run_state_name c.state)
@@ -151,5 +154,38 @@ let () =
         name = "a step that ran has its times, one not run has none";
         input = times;
         expectation = "soft_reset:true,true read_summaries:false,false";
+      };
+      {
+        name = "custom watch_run shows verification trial counter";
+        input =
+          (fun () ->
+            page (fun () ->
+                let watch_run passed =
+                  let state =
+                    match passed with
+                    | None -> Wire.Watch_run.Current
+                    | Some true -> Wire.Watch_run.Passed
+                    | Some false -> Wire.Watch_run.Failed
+                  in
+                  {
+                    Wire.Watch_run.mode = "verification";
+                    trial = 2;
+                    trials = 3;
+                    passes = (if passed = Some true then 2 else 1);
+                    fails = 0;
+                    started_ms = 0;
+                    checkpoints = [ { id = "cp"; state; elapsed_ms = 0 } ];
+                  }
+                in
+                let t = R.create ~watch_run ~checkpoint:"cp" [ "step" ] in
+                R.start_run t ~mode:"verification";
+                R.end_run t ~passed:true));
+        expectation =
+          String.concat "\n"
+            [
+              "plan cp: step=pending";
+              "run verification 2/3 cp=current";
+              "run verification 2/3 cp=passed";
+            ];
       };
     ]

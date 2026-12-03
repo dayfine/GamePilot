@@ -97,14 +97,20 @@ let run_checkpoint ~mode (inputs : Sv_inputs.t) ~save_end checkpoint ~log
         ~at:failure.event_id
         ~reason:(Sv_engine.Failure.reason_to_string failure.reason)
 
+let watch_run_of (progress : Series_runner.progress) = function
+  | None -> progress None
+  | Some true -> progress (Some Trials.Passed)
+  | Some false -> progress (Some (Trials.Failed { at = ""; repeats = false }))
+
 let run_trial ~mode ~policy ~save_after_pass ~retries_override ~runs_dir daemons
-    inputs (plan : Sv_engine.Plan.t) (trial : Series_chain.trial) =
+    inputs (plan : Sv_engine.Plan.t) (trial : Series_chain.trial) ~progress =
   let checkpoint = plan.checkpoint in
   let retries = Option.value retries_override ~default:plan.retries in
   let save_end = Series_chain.should_save_end ~policy ~save_after_pass trial in
   let reload =
     Switch_series.reload_game_save Sv_autostory.Live_enter_save.run
   in
+  let watch_run = watch_run_of progress in
   let one attempt =
     let reload_save =
       if Series_chain.needs_reload trial ~attempt then Some reload else None
@@ -115,7 +121,8 @@ let run_trial ~mode ~policy ~save_after_pass ~retries_override ~runs_dir daemons
       ~n:trial.number ~attempt
       ~already_at_start:(Series_chain.trial_already_at_start trial ~attempt)
       ~expectation:(start_screen checkpoint) ?reload_save
-      ~create_report:(fun () -> Sv_engine.Plan_watch.create checkpoint)
+      ~create_report:(fun () ->
+        Sv_engine.Plan_watch.create ~watch_run checkpoint)
       ~failed ~result_of
       (run_checkpoint ~mode inputs ~save_end checkpoint)
   in
@@ -129,13 +136,20 @@ let run_trial ~mode ~policy ~save_after_pass ~retries_override ~runs_dir daemons
 
 let run_plans ~mode ~save_after_pass ~retries_override ~runs_dir ~policy inputs
     plans daemons =
-  Series_runner.run_plans ~mode ~policy ~now_ms:Run_record.now_ms
-    ~log:print_endline
-    ~entry_id:(fun (p : Sv_engine.Plan.t) -> p.checkpoint.checkpoint_id)
-    ~run_trial:
-      (run_trial ~mode ~policy ~save_after_pass ~retries_override ~runs_dir
-         daemons inputs)
-    ~trial_of plans
+  let hooks : _ Series_runner.hooks =
+    {
+      entry_id = (fun (p : Sv_engine.Plan.t) -> p.checkpoint.checkpoint_id);
+      prepare = (fun p ~next:_ -> Ok p);
+      run_trial =
+        run_trial ~mode ~policy ~save_after_pass ~retries_override ~runs_dir
+          daemons inputs;
+      trial_of;
+      verdict_note = (fun _ -> "");
+      on_pass = (fun _ ~next:_ _ -> ());
+    }
+  in
+  Series_runner.run ~mode ~policy ~now_ms:Run_record.now_ms ~log:print_endline
+    hooks plans
 
 let check_opening_reloads ~mode ~policy ~retries_override
     (plans : Sv_engine.Plan.t list) =

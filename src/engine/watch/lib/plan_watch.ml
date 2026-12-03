@@ -1,8 +1,8 @@
 module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
   module Plan = Engine_plan.Plan.Make (T) (Raw)
 
-  let create (checkpoint : Plan.checkpoint) =
-    Watch_report.create ~checkpoint:checkpoint.checkpoint_id
+  let create ?watch_run (checkpoint : Plan.checkpoint) =
+    Watch_report.create ?watch_run ~checkpoint:checkpoint.checkpoint_id
       (List.map (fun (e : Plan.event) -> e.id) checkpoint.events)
 
   (* The event's state on the page and its detail (a failure's reason, the

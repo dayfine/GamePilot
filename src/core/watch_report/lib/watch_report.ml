@@ -3,6 +3,7 @@ module W = Wire.Watch
 type t = {
   checkpoint : string;
   events : W.plan_event array;
+  watch_run : (bool option -> Wire.Watch_run.t) option;
   mutable mode : string;
   mutable started_ms : int;
 }
@@ -11,11 +12,12 @@ let show t =
   Effects.show_plan
     { W.checkpoint = t.checkpoint; events = Array.to_list t.events }
 
-let create ~checkpoint ids =
+let create ?watch_run ~checkpoint ids =
   let t =
     {
       checkpoint;
       events = Array.of_list (List.map W.pending ids);
+      watch_run;
       mode = "";
       started_ms = Run_record.now_ms ();
     }
@@ -81,11 +83,16 @@ let show_run t state ~passes ~fails =
 let start_run t ~mode =
   t.mode <- mode;
   t.started_ms <- Run_record.now_ms ();
-  show_run t Wire.Watch_run.Current ~passes:0 ~fails:0
+  match t.watch_run with
+  | Some make -> Effects.show_run (make None)
+  | None -> show_run t Wire.Watch_run.Current ~passes:0 ~fails:0
 
 let end_run t ~passed =
-  if passed then show_run t Wire.Watch_run.Passed ~passes:1 ~fails:0
-  else show_run t Wire.Watch_run.Failed ~passes:0 ~fails:1
+  match t.watch_run with
+  | Some make -> Effects.show_run (make (Some passed))
+  | None ->
+      if passed then show_run t Wire.Watch_run.Passed ~passes:1 ~fails:0
+      else show_run t Wire.Watch_run.Failed ~passes:0 ~fails:1
 
 let log base line =
   base line;
