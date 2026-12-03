@@ -17,6 +17,33 @@ let unsupported action =
   Error (Failure.cause ~repeats:true "unsupported" action)
 
 let ( let* ) = Result.bind
+let sidestep_duration_ms = 600
+let sidestep_angle_deg = 60.0
+let full_circle_deg = 360.0
+let max_stall_sidesteps = 2
+let max_cleared_battles = 8
+
+let normalize_deg deg =
+  let wrapped = Float.rem deg full_circle_deg in
+  if wrapped < 0.0 then wrapped +. full_circle_deg else wrapped
+
+let sidestep_heading ~attempt ~slide_heading_deg current_deg =
+  match (attempt, slide_heading_deg) with
+  | 0, Some slide_deg -> normalize_deg slide_deg
+  | 0, None -> normalize_deg (current_deg +. sidestep_angle_deg)
+  | _ -> normalize_deg (current_deg -. sidestep_angle_deg)
+
+let prepend_sidestep ~attempt ~slide_heading_deg (walk : Swsh_rules.walk) =
+  match walk.legs with
+  | [] -> None
+  | head :: _ ->
+      let angle_deg =
+        sidestep_heading ~attempt ~slide_heading_deg head.angle_deg
+      in
+      let dodge : Engine_rules.Stick_leg.t =
+        { angle_deg; walk_ms = sidestep_duration_ms }
+      in
+      Some (angle_deg, { walk with legs = dodge :: walk.legs })
 
 let is_battle_interrupt (walk : Swsh_rules.walk) (cause : Failure.cause) =
   cause.code = "battle_on_screen"
@@ -25,21 +52,70 @@ let is_battle_interrupt (walk : Swsh_rules.walk) (cause : Failure.cause) =
   || cause.code = "walk_wrong_end"
      && String.ends_with ~suffix:"fade_white" cause.detail
 
-let rec walk_clearing_battles steps walk left =
-  match Screen_walk.run steps.walk walk with
-  | Ok () -> Ok ()
-  | Error cause when left > 0 && is_battle_interrupt walk cause ->
+let log_sidestep steps turn_deg =
+  steps.log
+    (Printf.sprintf
+       "SwSh walk: stalled on obstacle; turning %.0f deg for %d ms and \
+        resuming."
+       turn_deg sidestep_duration_ms)
+
+let rec run_walk steps ~clear_battles walk battles_left sidesteps_left =
+  match Screen_walk.run_step steps.walk walk with
+  | Screen_walk.Done -> Ok ()
+  | Screen_walk.Interrupted { remaining; stalled = false; cause; _ }
+    when clear_battles && battles_left > 0 && is_battle_interrupt walk cause ->
       steps.log "SwSh walk: battle interrupted; clearing and resuming.";
       let* () = steps.mash_until_overworld ~b_after_a:false in
-      walk_clearing_battles steps walk (left - 1)
-  | Error cause -> Error cause
+      resume_after_clear steps ~clear_battles remaining (battles_left - 1)
+        sidesteps_left
+  | Screen_walk.Interrupted
+      { remaining; stalled = true; slide_heading_deg; cause } ->
+      recover_stall steps ~clear_battles remaining ~slide_heading_deg ~cause
+        battles_left sidesteps_left
+  | Screen_walk.Interrupted { cause; _ } -> Error cause
 
-let max_cleared_battles = 8
+and resume_after_clear steps ~clear_battles remaining battles_left
+    sidesteps_left =
+  if remaining.legs = [] then Ok ()
+  else run_walk steps ~clear_battles remaining battles_left sidesteps_left
+
+and try_sidestep steps ~clear_battles (remaining : Swsh_rules.walk)
+    ~slide_heading_deg ~cause battles_left sidesteps_left =
+  let attempt = max_stall_sidesteps - sidesteps_left in
+  match (remaining.legs, sidesteps_left <= 0) with
+  | [], _ -> Ok ()
+  | _, true -> Error cause
+  | _, false -> (
+      match prepend_sidestep ~attempt ~slide_heading_deg remaining with
+      | None -> Ok ()
+      | Some (turn_deg, dodged) ->
+          log_sidestep steps turn_deg;
+          run_walk steps ~clear_battles dodged battles_left (sidesteps_left - 1)
+      )
+
+and recover_stall steps ~clear_battles remaining ~slide_heading_deg ~cause
+    battles_left sidesteps_left =
+  match steps.walk.confirm_control () with
+  | Error _ when (not clear_battles) && Option.is_some remaining.endpoint ->
+      steps.log
+        "SwSh walk: transition or cutscene took control; endpoint reached.";
+      Ok ()
+  | Error _ when clear_battles && battles_left > 0 ->
+      steps.log
+        "SwSh walk: cutscene or trainer interrupted; clearing and resuming.";
+      let* () = steps.mash_until_overworld ~b_after_a:false in
+      resume_after_clear steps ~clear_battles remaining (battles_left - 1)
+        sidesteps_left
+  | Error _ -> Error cause
+  | Ok () ->
+      try_sidestep steps ~clear_battles remaining ~slide_heading_deg ~cause
+        battles_left sidesteps_left
 
 let run_own steps _ : Swsh_rules.Action.t -> _ = function
-  | Walk walk -> Screen_walk.run steps.walk walk
+  | Walk walk -> run_walk steps ~clear_battles:false walk 0 max_stall_sidesteps
   | Walk_clearing_battles walk ->
-      walk_clearing_battles steps walk max_cleared_battles
+      run_walk steps ~clear_battles:true walk max_cleared_battles
+        max_stall_sidesteps
   | Mash_until_overworld { b_after_a } -> steps.mash_until_overworld ~b_after_a
   | Open_menu -> steps.open_menu ()
 

@@ -426,6 +426,73 @@ let test_wall_slide_does_not_log_inside_stop _ =
   assert_that line (has_substring "wall-slide");
   assert_that line (has_substring "err 70.0 deg")
 
+let test_run_step_deducts_elapsed_and_drops_completed _ =
+  (* Leg 0 finishes cleanly; leg 1 stalls at t = 450 ms out of 2000 ms.
+     [run_step] must drop leg 0 and report 1550 ms remaining on leg 1. *)
+  let leg0_frames =
+    make_frames ~start_ms:0.0 ~step_ms:50.0 10 (fun _ ->
+        moving_flow ~heading_deg:90.0 ~speed_per_s:0.20 ())
+  in
+  let leg1_frames =
+    make_frames ~start_ms:1000.0 ~step_ms:50.0 20 (fun _ -> stalled_flow ())
+  in
+  let steps, _, _, _ =
+    fake_game_steps
+      ~race_batches:[ leg0_frames; leg1_frames ]
+      ~screens:[ Overworld; Overworld ] ()
+  in
+  let walk : Rules.walk =
+    {
+      legs =
+        [
+          { Leg.angle_deg = 90.0; walk_ms = 500 };
+          { Leg.angle_deg = 0.0; walk_ms = 2000 };
+        ];
+      style = Steer;
+      endpoint = None;
+      wait_before_ms = 500;
+      earliest_end_ms = 0;
+    }
+  in
+  match Walk.run_step steps walk with
+  | Walk.Done -> assert_failure "expected Interrupted on leg 1 stall"
+  | Walk.Interrupted { remaining; stalled; slide_heading_deg; cause } ->
+      assert_that stalled (equal_to true);
+      assert_that slide_heading_deg (equal_to None);
+      assert_that cause.code (equal_to "walk_stalled");
+      assert_that remaining.wait_before_ms (equal_to ~printer:string_of_int 0);
+      assert_that remaining.legs
+        (equal_to [ { Leg.angle_deg = 0.0; walk_ms = 1550 } ])
+
+let test_run_step_records_slide_heading_before_stall _ =
+  (* Leg slides along 70 deg for 600 ms then stalls: [run_step] should report
+     [slide_heading_deg = Some 70.0] so the caller can sidestep along the
+     unblocked heading. *)
+  let slide_then_stall =
+    make_frames ~start_ms:0.0 ~step_ms:50.0 14 (fun _ ->
+        moving_flow ~heading_deg:70.0 ~speed_per_s:0.20 ())
+    @ make_frames ~start_ms:700.0 ~step_ms:50.0 12 (fun _ -> stalled_flow ())
+  in
+  let steps, _, _, _ =
+    fake_game_steps ~race_batches:[ slide_then_stall ] ~screens:[ Overworld ] ()
+  in
+  let walk : Rules.walk =
+    {
+      legs = [ { Leg.angle_deg = 0.0; walk_ms = 3000 } ];
+      style = Steer;
+      endpoint = None;
+      wait_before_ms = 0;
+      earliest_end_ms = 0;
+    }
+  in
+  match Walk.run_step steps walk with
+  | Walk.Done -> assert_failure "expected Interrupted on stall after slide"
+  | Walk.Interrupted { stalled; slide_heading_deg; _ } -> (
+      assert_that stalled (equal_to true);
+      match slide_heading_deg with
+      | None -> assert_failure "expected Some slide_heading_deg"
+      | Some deg -> assert_that deg (float_equal ~epsilon:1e-3 70.0))
+
 let suite =
   "Swsh_actions.Screen_walk"
   >::: [
@@ -447,6 +514,10 @@ let suite =
          >:: test_waypoint_wall_leg_arrives_and_non_wall_fails;
          "waypoint wall leg ignores fade and warmup"
          >:: test_waypoint_wall_leg_ignores_fade_and_warmup;
+         "run_step deducts elapsed time and drops completed legs"
+         >:: test_run_step_deducts_elapsed_and_drops_completed;
+         "run_step records wall-slide heading before stall"
+         >:: test_run_step_records_slide_heading_before_stall;
        ]
 
 let () = run_test_tt_main suite
