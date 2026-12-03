@@ -8,6 +8,8 @@ on:
     branches: [main]
     paths:
       - "dev/review/**"
+      - "dev/lib/run_diag.py"
+      - "dev/lib/test_run_diag.py"
       - ".github/workflows/review-tools.yml"
 jobs:
   review-tools:
@@ -20,6 +22,7 @@ jobs:
         run: |
           sh dev/review/test_format_only_changes.sh
           sh dev/review/test_gate_row.sh
+          python3 -m unittest dev/lib/test_run_diag.py
       - name: Report formatting-only changes
         if: github.event_name == 'pull_request'
         run: |
