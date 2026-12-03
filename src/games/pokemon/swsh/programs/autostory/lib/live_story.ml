@@ -178,11 +178,19 @@ let run_new_game ~options ~picture ~log _ args =
       Effects.with_probes (new_game_probes ~picture) (fun () ->
           New_game.run steps choices)
 
-let game_actions ~options ~picture ~log ~menu_steps ~options_steps =
+let default_catch_balls = 20
+let default_catch_timeout_ms = 300_000
+
+let run_catch_wild mash_steps _ _ =
+  Catch_pokemon.run mash_steps ~max_balls:default_catch_balls
+    ~timeout_ms:default_catch_timeout_ms
+
+let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps =
   [
     ("new_game", run_new_game ~options ~picture ~log);
     ("set_options", fun _ _ -> Set_options.run options_steps);
     ("use_potion", fun _ _ -> Menu_control.use_potion menu_steps);
+    ("catch_wild", run_catch_wild mash_steps);
   ]
 
 let mk_menu_steps ~log : Menu_control.game_steps =
@@ -231,7 +239,7 @@ let make_steps ~options ~picture ~log : Story_checkpoint.game_steps =
           ~timeout_ms:default_mash_timeout_ms);
     open_menu = (fun () -> Menu_control.open_menu menu_steps);
     game_actions =
-      game_actions ~options ~picture ~log ~menu_steps ~options_steps;
+      game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps;
     read_position = (fun () -> None);
     run_builtin = run_builtin menu_steps mash_steps;
     save = (fun () -> Menu_control.save_game menu_steps);
