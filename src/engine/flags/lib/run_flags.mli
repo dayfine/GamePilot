@@ -10,6 +10,9 @@ type 'game flags = {
   to_id : string option;
   mode : Checkpoint_trials.mode option;
   runs : int option;
+  retries : int option;
+      (** [--retries N]: retries per trial on top of the first attempt
+          (overrides a plan's [retries] when given; must be [>= 0]). *)
   states : string;
   runs_dir : string;
   daemon : string;

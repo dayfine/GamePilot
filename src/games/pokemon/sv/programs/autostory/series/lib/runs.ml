@@ -25,17 +25,6 @@ let load_title ~plan_dir id =
   let* plan = load_plan ~plan_dir id in
   Ok (id, plan.checkpoint.title)
 
-(* What a run reads before the console is claimed. *)
-type inputs = {
-  l_stick_png : string;
-  options : Run_options.t;
-  new_game : (Sv_actions.New_game_choices.t * Live_new_game.templates) list;
-  settings : Live_settings.templates;
-  map_tutorial : Live_map_tutorial.templates;
-  overworld : Sv_autostory.Live_overworld.templates;
-  starter : Sv_actions.Starter_choice.t;
-}
-
 (* 00.00-new-game launches the game from HOME; the rest start in it. *)
 let start_screen (checkpoint : Sv_engine.Plan.checkpoint) =
   if New_game_event.starts_from_home checkpoint then
@@ -52,7 +41,14 @@ let trial_of = function
   | Error (f : Daemon_run.failed) ->
       Trials.Failed { at = f.at; repeats = f.repeats }
 
-let play_new_game inputs ~log ~(backend : Wire.backend) choices =
+let attempt_of = function
+  | Ok () -> Trials.Attempt_passed
+  | Error (f : Daemon_run.failed) ->
+      Trials.Attempt_failed
+        { at = f.at; reason = f.reason; repeats = f.repeats }
+
+let play_new_game (inputs : Sv_inputs.t) ~log ~(backend : Wire.backend) choices
+    =
   match List.assoc_opt choices inputs.new_game with
   | Some templates ->
       Live_new_game.run ~picture:backend.viewport ~log templates choices
@@ -63,13 +59,15 @@ let play_new_game inputs ~log ~(backend : Wire.backend) choices =
 
 (* A checkpoint of {!Sv_autostory.Walk_and_talk}'s events holds their probes
    from the first to the last. *)
-let holding_walk_probes inputs checkpoint ~(backend : Wire.backend) play =
+let holding_walk_probes (inputs : Sv_inputs.t) checkpoint
+    ~(backend : Wire.backend) play =
   if Story.walks_and_talks checkpoint then
     Live_walk_and_talk.holding_probes ~picture:backend.viewport inputs.overworld
       play
   else play ()
 
-let run_checkpoint inputs ~save_end checkpoint ~log ~backend report =
+let run_checkpoint ~mode (inputs : Sv_inputs.t) ~save_end checkpoint ~log
+    ~backend report =
   let run ~on_event =
     holding_walk_probes inputs checkpoint ~backend @@ fun () ->
     Story.run ~on_event ~save_end ~log ~backend ~l_stick_png:inputs.l_stick_png
@@ -89,7 +87,9 @@ let run_checkpoint inputs ~save_end checkpoint ~log ~backend report =
       ~save:(Sv_autostory.Live_tutorial_save.run ~picture:backend.viewport ~log)
       checkpoint
   in
-  match Sv_engine.Plan_watch.run ~mode:"testing" report run with
+  match
+    Sv_engine.Plan_watch.run ~mode:(Trials.mode_to_string mode) report run
+  with
   | Ok () -> Ok ()
   | Error failure ->
       failed
@@ -97,155 +97,84 @@ let run_checkpoint inputs ~save_end checkpoint ~log ~backend report =
         ~at:failure.event_id
         ~reason:(Sv_engine.Failure.reason_to_string failure.reason)
 
-let run_trial inputs ~save_end ~runs_dir daemons (plan : Sv_engine.Plan.t)
-    (trial : Series_chain.trial) =
+let run_trial ~mode ~policy ~save_after_pass ~retries_override ~runs_dir daemons
+    inputs (plan : Sv_engine.Plan.t) (trial : Series_chain.trial) =
   let checkpoint = plan.checkpoint in
+  let retries = Option.value retries_override ~default:plan.retries in
+  let save_end = Series_chain.should_save_end ~policy ~save_after_pass trial in
+  let reload =
+    Switch_series.reload_game_save Sv_autostory.Live_enter_save.run
+  in
+  let one attempt =
+    let reload_save =
+      if Series_chain.needs_reload trial ~attempt then Some reload else None
+    in
+    Switch_series.run_attempt ~daemons ~runs_dir
+      ~checkpoint_id:checkpoint.checkpoint_id
+      ~mode:(Trials.mode_to_string mode)
+      ~n:trial.number ~attempt
+      ~already_at_start:(Series_chain.trial_already_at_start trial ~attempt)
+      ~expectation:(start_screen checkpoint) ?reload_save
+      ~create_report:(fun () -> Sv_engine.Plan_watch.create checkpoint)
+      ~failed ~result_of
+      (run_checkpoint ~mode inputs ~save_end checkpoint)
+  in
+  let verdict, _ = Series_chain.run_attempts ~retries ~attempt_of one in
   Ok
-    (Switch_series.run_attempt ~daemons ~runs_dir
-       ~checkpoint_id:checkpoint.checkpoint_id ~n:trial.number ~attempt:1
-       ~already_at_start:(Series_chain.trial_already_at_start trial ~attempt:1)
-       ~expectation:(start_screen checkpoint)
-       ~create_report:(fun () -> Sv_engine.Plan_watch.create checkpoint)
-       ~failed ~result_of
-       (run_checkpoint inputs ~save_end checkpoint))
+    (match verdict with
+    | Trials.Run_passed -> Ok ()
+    | Trials.Run_failed { at; repeats; why } -> failed ~repeats ~at ~reason:why
+    | Trials.Attempt_again ->
+        failed ~repeats:true ~at:"retry" ~reason:"retries loop ended early")
 
-let run_plans ~save_end ~runs_dir ~policy inputs plans daemons =
-  Series_runner.run_testing ~policy ~now_ms:Run_record.now_ms ~log:print_endline
+let run_plans ~mode ~save_after_pass ~retries_override ~runs_dir ~policy inputs
+    plans daemons =
+  Series_runner.run_plans ~mode ~policy ~now_ms:Run_record.now_ms
+    ~log:print_endline
     ~entry_id:(fun (p : Sv_engine.Plan.t) -> p.checkpoint.checkpoint_id)
-    ~run_trial:(run_trial inputs ~save_end ~runs_dir daemons)
+    ~run_trial:
+      (run_trial ~mode ~policy ~save_after_pass ~retries_override ~runs_dir
+         daemons inputs)
     ~trial_of plans
 
-let opening_policy runs =
-  let* policy = Trials.policy ?runs Trials.Testing in
-  if policy.runs = 1 then Ok policy
-  else
-    Error
-      "SV opening precedes the first save: each trial needs a separately \
-       prepared new game"
-
-let read_prompt () =
-  Repo_io.Repo_files.read_bytes Sv_readers.Left_stick_prompt.template_path
-
-let new_game_templates ~game choices =
-  Result.map
-    (fun t -> (choices, t))
-    (Live_new_game.read_templates ~game choices)
-
-let picks_starter (p : Sv_engine.Plan.t) =
-  List.exists
-    (fun (e : Sv_engine.Plan.event) ->
-      match (e.kind, e.way) with
-      | Named_action _, Some "pick_starter" -> true
-      | _ -> false)
-    p.checkpoint.events
-
-let refused_starter =
-  "--options starter: no checkpoint in this run picks the starter; an option \
-   that would do nothing is refused, not ignored."
-
-(* The option naming the game's language (the new game's list pick). *)
-let language_key = "language"
-
-(* The game's language for the checkpoints after the new game, whose readers
-   match its text: the [language] option, English when not given. *)
-let game_language options =
-  Option.value ~default:Sv_actions.New_game_choices.default.language
-    (Run_options.find options language_key)
-
-(* The languages whose game text the checkpoints after the new game can read:
-   their Options, map and overworld templates exist only for these. *)
-let text_languages = [ "en"; "zh-Hant" ]
-
-(* The language the checkpoints' templates are read in. A run of new games
-   only reads no game text, so any language plays it (its templates are read
-   in English and never used); a later checkpoint needs a language in
-   {!text_languages}. *)
-let text_language options plans =
-  let language = game_language options in
-  if List.mem language text_languages then Ok language
-  else if
-    List.for_all
+let check_opening_reloads ~mode ~policy ~retries_override
+    (plans : Sv_engine.Plan.t list) =
+  let has_opening =
+    List.exists
       (fun (p : Sv_engine.Plan.t) ->
         New_game_event.starts_from_home p.checkpoint)
       plans
-  then Ok Sv_actions.New_game_choices.default.language
-  else
-    Error
-      (Printf.sprintf
-         "--options language=%s: the checkpoints after 00.00-new-game read the \
-          game's text, and only %s have their templates yet; run \
-          00.00-new-game alone in %s"
-         language
-         (String.concat " and " text_languages)
-         language)
-
-(* Options every checkpoint may use: the game's language and the starter. *)
-let run_wide = [ language_key; Sv_actions.Starter_choice.key ]
-
-let refused_new_game_options =
-  "--options game, look and name are 00.00-new-game's choices, and this series \
-   has no new game: start it at 00.00-new-game, or drop them (language is \
-   given to every checkpoint, the game's text language)"
-
-(* An option no checkpoint of the run would use is refused. *)
-let check_refused ~options ~choices plans =
-  let new_game_keys =
-    List.filter
-      (fun (k, _) -> not (List.mem k run_wide))
-      (Run_options.pairs options)
   in
-  if choices = [] && new_game_keys <> [] then Error refused_new_game_options
-  else if
-    Sv_actions.Starter_choice.given options
-    && not (List.exists picks_starter plans)
-  then Error refused_starter
+  let any_retry =
+    List.exists
+      (fun (p : Sv_engine.Plan.t) ->
+        Option.value retries_override ~default:p.retries > 0)
+      plans
+  in
+  if
+    has_opening
+    && (mode = Trials.Verification || policy.Trials.runs > 1 || any_retry)
+  then
+    Error
+      "SV opening precedes the first save: verification, multiple runs, and \
+       retries require a saved checkpoint"
   else Ok ()
 
-(* Each new game's choices checked and its templates read. *)
-let read_inputs ~options (plans : Sv_engine.Plan.t list) =
-  let* l_stick_png = read_prompt () in
-  let* found =
-    Engine_expand.Table_decode.all_ok
-      (List.map
-         (fun (p : Sv_engine.Plan.t) ->
-           New_game_event.of_checkpoint ~options p.checkpoint)
-         plans)
-  in
-  let choices = List.filter_map Fun.id found in
-  let* () = check_refused ~options ~choices plans in
-  let* starter = Sv_actions.Starter_choice.of_options options in
-  let* game = Sv_actions.Game_choice.of_options options in
-  let* new_game =
-    Engine_expand.Table_decode.all_ok
-      (List.map (new_game_templates ~game) choices)
-  in
-  let* language = text_language options plans in
-  let* settings = Live_settings.read_templates ~language in
-  let* map_tutorial = Live_map_tutorial.read_templates ~language in
-  let* overworld = Sv_autostory.Live_overworld.read_templates ~language in
-  Ok
-    {
-      l_stick_png;
-      options;
-      new_game;
-      settings;
-      map_tutorial;
-      overworld;
-      starter;
-    }
-
 let run_series ~program ~options ~viewport plan_dir (f : unit Run_flags.flags) =
-  let* () = Run_flags.require_testing_only ~game:"SV" f in
-  let* policy = opening_policy f.runs in
+  let* mode = Run_flags.require_whole_checkpoint ~game:"SV" f in
+  let* policy = Trials.policy ?runs:f.runs mode in
   let* viewport = viewport in
   let* range =
     Plan_folder.select_optional_range ~plan_dir ~from_id:f.from_id
       ~to_id:f.to_id
   in
   let* plans = Plan_folder.load_all ~load:load_plan ~plan_dir range.selected in
-  let* backend = Run_flags.daemon_backend f Testing in
+  let* () =
+    check_opening_reloads ~mode ~policy ~retries_override:f.retries plans
+  in
+  let* backend = Run_flags.daemon_backend f mode in
   let* () = Run_flags.require_switch ~game:"SV" backend in
-  let* inputs = read_inputs ~options plans in
+  let* inputs = Sv_inputs.read ~options plans in
   let info =
     Run_flags.run_info ~program ~options ~from_id:range.from_id
       ~to_id:range.to_id f
@@ -253,9 +182,11 @@ let run_series ~program ~options ~viewport plan_dir (f : unit Run_flags.flags) =
   Ok
     (Switch_series.run_series ~daemon:f.daemon ~runs_dir:f.runs_dir ~backend
        ~viewport ~daemon_flags:f.daemon_flags ~port:f.port ~watch:f.watch
-       ~close_game:f.close_game ~info ~checkpoints:range.selected
-       (run_plans ~save_end:f.save_after_pass ~runs_dir:f.runs_dir ~policy
-          inputs plans))
+       ~close_game:f.close_game
+       ~mode:(Trials.mode_to_string mode)
+       ~info ~checkpoints:range.selected
+       (run_plans ~mode ~save_after_pass:f.save_after_pass
+          ~retries_override:f.retries ~runs_dir:f.runs_dir ~policy inputs plans))
 
 (* The wire logs replayed so far were recorded before a passing end was saved
    in the game, so a replay makes no end save. *)
@@ -268,7 +199,9 @@ let replay_attempt ~save_end ~dir inputs checkpoint (backend : Wire.backend) =
         (start_screen checkpoint)
     with
     | Error reason -> failed ~repeats:true ~at:"start" ~reason
-    | Ok () -> run_checkpoint inputs ~save_end checkpoint ~log ~backend report
+    | Ok () ->
+        run_checkpoint ~mode:Trials.Testing inputs ~save_end checkpoint ~log
+          ~backend report
   in
   match result with
   | Ok () -> Ok 0
@@ -290,7 +223,7 @@ let replay ?(save_end = false) wirelog file args =
   let* options = Run_options.check replay_decls pairs in
   let* plan = read_plan file in
   let* log = Replay.log_of_file wirelog in
-  let* inputs = read_inputs ~options [ plan ] in
+  let* inputs = Sv_inputs.read ~options [ plan ] in
   Replay.check_with_backend log
     (replay_attempt ~save_end ~dir:(Filename.dirname wirelog) inputs
        plan.checkpoint)

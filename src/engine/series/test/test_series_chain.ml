@@ -225,6 +225,43 @@ let test_run_trials_tracks_passes_so_far _ =
        ~msg:"passes_so_far, reload, and save_end across pass-fail-pass"
        [ (1, 0, false, false); (2, 1, true, false); (3, 1, true, true) ])
 
+let test_run_attempts_retries_then_passes _ =
+  let seen = ref [] in
+  let verdict, last =
+    S.run_attempts ~retries:2
+      ~attempt_of:(function
+        | Ok () -> Checkpoint_trials.Attempt_passed
+        | Error (at, reason, repeats) ->
+            Checkpoint_trials.Attempt_failed { at; reason; repeats })
+      (fun attempt ->
+        seen := attempt :: !seen;
+        if attempt < 2 then Error ("#15", "disabled", false) else Ok ())
+  in
+  assert_that (List.rev !seen)
+    (equal_to ~printer:[%show: int list] ~msg:"runs attempt 1 then 2" [ 1; 2 ]);
+  assert_that (verdict = Checkpoint_trials.Run_passed) (equal_to true);
+  assert_that (last = Ok ()) (equal_to true)
+
+let test_run_attempts_stops_on_repeating _ =
+  let seen = ref [] in
+  let verdict, _ =
+    S.run_attempts ~retries:3
+      ~attempt_of:(fun () ->
+        Checkpoint_trials.Attempt_failed
+          { at = "#1"; reason = "bad"; repeats = true })
+      (fun attempt ->
+        seen := attempt :: !seen;
+        ())
+  in
+  assert_that (List.rev !seen)
+    (equal_to ~printer:[%show: int list] ~msg:"stops after repeating failure"
+       [ 1 ]);
+  assert_that
+    (match verdict with
+    | Checkpoint_trials.Run_failed { at = "#1"; repeats = true; _ } -> true
+    | _ -> false)
+    (equal_to true)
+
 let () =
   run_test_tt_main
     ("series_chain"
@@ -240,5 +277,9 @@ let () =
            "run_trials: tracks passes_so_far and save_end"
            >:: test_run_trials_tracks_passes_so_far;
            "run_trials: an error stops early" >:: test_run_trials_error_stops;
+           "run_attempts: retries then passes"
+           >:: test_run_attempts_retries_then_passes;
+           "run_attempts: stops on repeating"
+           >:: test_run_attempts_stops_on_repeating;
            "verdict_outcome" >::: verdict_outcome_cases;
          ])

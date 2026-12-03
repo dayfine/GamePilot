@@ -36,6 +36,16 @@ let run_trials policy ~continuing_from_pass ~trial run =
       | Ok _ | Error _ -> ());
       res)
 
+let run_attempts ~retries ~attempt_of run =
+  let rec loop attempt prev =
+    let result = run attempt in
+    let tried = prev @ [ attempt_of result ] in
+    match Checkpoint_trials.attempts ~retries tried with
+    | Checkpoint_trials.Attempt_again -> loop (attempt + 1) tried
+    | verdict -> (verdict, result)
+  in
+  loop 1 []
+
 let verdict_outcome ?(note = "") ~id = function
   | Checkpoint_trials.Checkpoint_passed { passes; runs } ->
       let line =

@@ -72,6 +72,16 @@ val run_trials :
     through {!Engine_run.Checkpoint_trials.until_decided}, passing each trial's
     {!trial} context to [run]. *)
 
+val run_attempts :
+  retries:int ->
+  attempt_of:('r -> Engine_run.Checkpoint_trials.attempt) ->
+  (int -> 'r) ->
+  Engine_run.Checkpoint_trials.attempt_verdict * 'r
+(** [run_attempts ~retries ~attempt_of run] runs attempts [1, 2, ...] through
+    {!Engine_run.Checkpoint_trials.attempts} until an attempt passes, fails with
+    [repeats = true], or [retries + 1] attempts have run. Returns the final
+    verdict and the last attempt's result. *)
+
 val verdict_outcome :
   ?note:string ->
   id:string ->

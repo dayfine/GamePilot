@@ -8,6 +8,7 @@ type 'game flags = {
   to_id : string option;
   mode : Checkpoint_trials.mode option;
   runs : int option;
+  retries : int option;
   states : string;
   runs_dir : string;
   daemon : string;
@@ -46,6 +47,7 @@ let defaults game =
     to_id = None;
     mode = None;
     runs = None;
+    retries = None;
     states = Repo_io.Repo_files.data_dir "GAMEPILOT_STATES" "states";
     runs_dir = Run_record.default_runs_dir ();
     daemon = Repo_io.Repo_files.default_daemon ();
@@ -68,11 +70,10 @@ let defaults game =
     game = game.game_defaults;
   }
 
-(* A flag with an int value: [set] applies it. *)
-let int_flag name text set =
+let int_flag ?(min = min_int) name text set =
   match int_of_string_opt text with
-  | Some n -> Ok (set n)
-  | None -> Error ("bad " ^ name ^ " " ^ text)
+  | Some n when n >= min -> Ok (set n)
+  | _ -> Error ("bad " ^ name ^ " " ^ text)
 
 let mode_flag f m =
   match Checkpoint_trials.mode_of_string m with
@@ -109,6 +110,8 @@ let valued f name v =
   | "--to" -> Some (Ok { f with to_id = Some v })
   | "--mode" -> Some (mode_flag f v)
   | "--runs" -> Some (int_flag name v (fun n -> { f with runs = Some n }))
+  | "--retries" ->
+      Some (int_flag ~min:0 name v (fun n -> { f with retries = Some n }))
   | "--states" -> Some (Ok { f with states = v })
   | "--runs-dir" -> Some (Ok { f with runs_dir = v })
   | "--daemon" -> Some (Ok { f with daemon = v })
@@ -119,10 +122,8 @@ let valued f name v =
   | "--serial" -> Some (Ok { f with serial = Some v })
   | "--capture" -> Some (Ok { f with capture = Some v })
   | "--replay" -> Some (Ok { f with replay = Some v })
-  | "--max-rounds" -> (
-      match int_of_string_opt v with
-      | Some n when n > 0 -> Some (Ok { f with max_rounds = Some n })
-      | _ -> Some (Error ("bad --max-rounds " ^ v)))
+  | "--max-rounds" ->
+      Some (int_flag ~min:1 name v (fun n -> { f with max_rounds = Some n }))
   | "--from-event" -> Some (Ok { f with from_event = Some v })
   | "--to-event" -> Some (Ok { f with to_event = Some v })
   | "--keepawake" -> Some (int_flag name v (keepawake_flag f))
