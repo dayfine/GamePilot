@@ -124,7 +124,7 @@ jq -r '.missing[] | [.section, .national_dex, .destination.box, .destination.slo
 ### Resume from the latest verified save
 
 The [destination snapshot](home-swsh-sv-dex-destination.json) records HOME
-boxes 261–289. The [missing list](home-swsh-sv-dex-missing.tsv) gives the
+boxes 261–289 in six-slot rows. The [missing list](home-swsh-sv-dex-missing.tsv) gives the
 section, National Dex number, box, and slot for each outstanding entry.
 Update both files after a batch survives saving and reopening. Keep the
 previous snapshot if a batch fails or stays unsaved.
