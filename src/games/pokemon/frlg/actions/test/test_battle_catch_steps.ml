@@ -123,6 +123,7 @@ let make_fake_battle ?(item_ok = true) events =
           item_ok);
       level_up;
       answer_use_next = (fun yes -> log_action (Answer_use_next yes));
+      active_hp_low = (fun () -> false);
     }
   in
   (steps, fun () -> List.rev !actions)

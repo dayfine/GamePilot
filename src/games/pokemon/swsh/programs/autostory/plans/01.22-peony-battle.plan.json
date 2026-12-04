@@ -7,7 +7,7 @@
     "notes": "Starts outside Crown Tundra Station in Slippery Slope. Walks north-east to Peony and Peonia, clears the intro cutscene and Peony battle (losing still advances the story), and saves upon regaining overworld control."
   },
   "checkpoint": {
-    "id": "01.21-peony-battle",
+    "id": "01.22-peony-battle",
     "title": "Clear Peony intro cutscene and battle in Slippery Slope",
     "events": [
       {

@@ -85,9 +85,13 @@ type action = Sv_rules.Action.t =
   | Walk of walk
   | Press_button of { button : button; count : int; wait_ms : int }
   | Mash_button of { button : button; duration_ms : int; wait_ms : int }
-  | Mash_until_overworld of { button : button; b_after_a : bool }
+  | Mash_until_overworld of {
+      button : button;
+      b_after_a : bool;
+      stop_on_overworld : bool;
+    }
   | Open_menu
-  | Trainer_battle
+  | Trainer_battle of { heal_max_uses : int; terastallize : bool }
   | Olive_roll
   | Fly of { zoom : map_zoom; x : float; y : float; hold_ms : int }
 [@@deriving show]
@@ -289,18 +293,44 @@ let decode_cases =
           "unknown button \"Start\".";
     "the mash: A only by default"
     >:: decodes_to "mash_until_overworld" {|{}|}
-          (Mash_until_overworld { button = A; b_after_a = false });
+          (Mash_until_overworld
+             { button = A; b_after_a = false; stop_on_overworld = false });
     "the mash: B only"
     >:: decodes_to "mash_until_overworld" {|{"button": "B"}|}
-          (Mash_until_overworld { button = B; b_after_a = false });
+          (Mash_until_overworld
+             { button = B; b_after_a = false; stop_on_overworld = false });
     "the mash: B after A"
     >:: decodes_to "mash_until_overworld" {|{"b_after_a": true}|}
-          (Mash_until_overworld { button = A; b_after_a = true });
+          (Mash_until_overworld
+             { button = A; b_after_a = true; stop_on_overworld = false });
+    "the mash: stop_on_overworld"
+    >:: decodes_to "mash_until_overworld" {|{"stop_on_overworld": true}|}
+          (Mash_until_overworld
+             { button = A; b_after_a = false; stop_on_overworld = true });
+    "the mash: invalid stop_on_overworld refused"
+    >:: refused "mash_until_overworld" {|{"stop_on_overworld": "yes"}|}
+          "stop_on_overworld is not true or false.";
     "the mash: unknown button refused"
     >:: refused "mash_until_overworld" {|{"button": "Start"}|}
           "unknown button \"Start\".";
     "open_menu" >:: decodes_to "open_menu" {|{}|} Open_menu;
     "olive_roll" >:: decodes_to "olive_roll" {|{}|} Olive_roll;
+    "trainer_battle default heal_max_uses and terastallize"
+    >:: decodes_to "trainer_battle" {|{}|}
+          (Trainer_battle { heal_max_uses = 0; terastallize = false });
+    "trainer_battle with heal_max_uses"
+    >:: decodes_to "trainer_battle" {|{"heal_max_uses": 5}|}
+          (Trainer_battle { heal_max_uses = 5; terastallize = false });
+    "trainer_battle with terastallize"
+    >:: decodes_to "trainer_battle" {|{"terastallize": true}|}
+          (Trainer_battle { heal_max_uses = 0; terastallize = true });
+    "trainer_battle with heal_max_uses and terastallize"
+    >:: decodes_to "trainer_battle"
+          {|{"heal_max_uses": 5, "terastallize": true}|}
+          (Trainer_battle { heal_max_uses = 5; terastallize = true });
+    "trainer_battle negative heal_max_uses refused"
+    >:: refused "trainer_battle" {|{"heal_max_uses": -1}|}
+          "heal_max_uses must be non-negative.";
     "fly default zoom"
     >:: decodes_to "fly" {|{"x": 0.9, "y": -0.43, "hold_ms": 270}|}
           (Fly { zoom = Keep_zoom; x = 0.9; y = -0.43; hold_ms = 270 });
@@ -348,7 +378,9 @@ let catch_tutorial_plan _ =
                        ];
                    until = Some (Dialog Directional);
                  });
-            Own (Mash_until_overworld { button = A; b_after_a = true });
+            Own
+              (Mash_until_overworld
+                 { button = A; b_after_a = true; stop_on_overworld = false });
             Own Open_menu;
           ]))
 

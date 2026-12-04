@@ -9,9 +9,10 @@
 // of frames and batch_done stay in game time (protocol/v1/README.md, Clock
 // and frames), so a program runs the same at any speed.
 //   gamepilot_daemon --backend switch (--replay VIDEO | --capture DEVICE)
-//   [--serial PORT] [--viewport nso-gba|native|x,y,w,h] [--port 47900]
-//   [--log f]
+//   [--serial PORT] [--set-controller-mode] [--viewport nso-gba|native|x,y,w,h]
+//   [--port 47900] [--log f]
 //   gamepilot_daemon --backend switch --serial PORT --board-check
+//   [--set-controller-mode]
 //   gamepilot_daemon --backend switch --capture DEVICE --capture-check PNG
 //
 // --viewport says where the game picture sits in the frame (viewport.h):
@@ -56,9 +57,10 @@
 //
 // The switch backend's inputs go to the controller board on --serial (its
 // session started as the C++ app starts it, board_session.h, as a Pro
-// Controller: the board must already run NS1 Wired Pro Controller, a mode the
-// daemon never changes), else to FakeSwitch's board. --board-check only starts
-// the session (checking the mode), prints what the board said and exits;
+// Controller: the board must already run NS1 Wired Pro Controller unless
+// --set-controller-mode is passed), else to FakeSwitch's board. --board-check
+// only starts the session (checking the mode), prints what the board said and
+// exits;
 // --capture-check saves one captured frame and checks the game picture sits
 // where the viewport says (switch_geometry.h). Without --serial, and
 // with --replay in place of --capture, both check the fakes: a dry run
@@ -120,10 +122,11 @@ int usage() {
       "usage: gamepilot_daemon --backend mgba --mgba-port N [--port 47900] "
       "[--log FILE] [--fast | --speed S]\n"
       "       gamepilot_daemon --backend switch (--replay VIDEO | --capture "
-      "DEVICE) [--serial PORT]\n"
+      "DEVICE) [--serial PORT] [--set-controller-mode]\n"
       "         [--viewport nso-gba|native|x,y,w,h] [--port 47900] "
       "[--log FILE]\n"
-      "       gamepilot_daemon --backend switch [--serial PORT] --board-check\n"
+      "       gamepilot_daemon --backend switch [--serial PORT] --board-check "
+      "[--set-controller-mode]\n"
       "       gamepilot_daemon --backend switch (--capture DEVICE | --replay "
       "VIDEO) --capture-check PNG\n"
       "       either with [--watch-port 47901] [--listen 127.0.0.1] "
@@ -182,6 +185,7 @@ struct Flags {
   std::string replay;
   std::string capture;
   std::string serial;
+  bool set_controller_mode = false;
   bool board_check = false;
   std::string capture_check;
   gamepilot::SwitchOptions switch_options;
@@ -220,8 +224,8 @@ bool valid_view_flags(Flags& flags) {
     flags.server.source = flags.replay.empty() ? "window" : "video";
   }
   return sources == 1 && flags.capture.empty() && flags.serial.empty() &&
-         !flags.board_check && flags.capture_check.empty() &&
-         flags.server.keepawake.idle_ms == 0;
+         !flags.set_controller_mode && !flags.board_check &&
+         flags.capture_check.empty() && flags.server.keepawake.idle_ms == 0;
 }
 
 bool parse_flags(int argc, char** argv, Flags& flags) {
@@ -240,6 +244,8 @@ bool parse_flags(int argc, char** argv, Flags& flags) {
       flags.capture = argv[++i];
     } else if (arg == "--serial" && has_value) {
       flags.serial = argv[++i];
+    } else if (arg == "--set-controller-mode") {
+      flags.set_controller_mode = true;
     } else if (arg == "--board-check") {
       flags.board_check = true;
     } else if (arg == "--capture-check" && has_value) {
@@ -361,7 +367,7 @@ bool parse_flags(int argc, char** argv, Flags& flags) {
   }
   backend_defaults(flags);
   if (flags.backend == "mgba") {
-    return flags.mgba_port != 0;
+    return flags.mgba_port != 0 && !flags.set_controller_mode;
   }
   // A live backend runs at its own rate.
   if (flags.server.speed != 1) {
@@ -375,7 +381,7 @@ bool parse_flags(int argc, char** argv, Flags& flags) {
   }
   if (flags.backend == "switch" && !flags.capture_check.empty()) {
     return flags.replay.empty() != flags.capture.empty() &&
-           flags.serial.empty();
+           flags.serial.empty() && !flags.set_controller_mode;
   }
   if (flags.backend == "switch") {
     return flags.replay.empty() != flags.capture.empty();
@@ -455,8 +461,9 @@ int run_mgba(const Flags& flags) {
 }
 
 // Starts the board's session on --serial: prints what it said, or throws.
-gamepilot::BoardInfo start_board(gamepilot::BoardSession& session) {
-  const gamepilot::BoardInfo info = session.start();
+gamepilot::BoardInfo start_board(gamepilot::BoardSession& session,
+                                 bool set_controller_mode) {
+  const gamepilot::BoardInfo info = session.start(set_controller_mode);
   std::fprintf(stderr, "daemon: board %s; %s\n",
                gamepilot::describe(info).c_str(),
                gamepilot::describe(
@@ -472,12 +479,12 @@ int run_board_check(const Flags& flags) {
     const gamepilot::Clock clock;
     gamepilot::FakeSwitch board(clock);
     gamepilot::BoardSession session(board, log);
-    start_board(session);
+    start_board(session, flags.set_controller_mode);
     return 0;
   }
   gamepilot::SerialBoardPort port(flags.serial);
   gamepilot::BoardSession session(port, log);
-  start_board(session);
+  start_board(session, flags.set_controller_mode);
   return 0;
 }
 
@@ -491,7 +498,7 @@ int run_capture_check(const Flags& flags) {
   const std::string& from =
       flags.replay.empty() ? flags.capture : flags.replay;
   cv::Mat frame;
-  if (!source->read(frame) || frame.empty()) {
+  if (!gamepilot::read_warmup_frame(*source, clock, frame)) {
     std::fprintf(stderr, "daemon: no frame from %s\n", from.c_str());
     return 1;
   }
@@ -531,12 +538,12 @@ int run_switch(const Flags& flags) {
   if (flags.serial.empty()) {
     gamepilot::FakeSwitch board(clock);
     gamepilot::BoardSession session(board, log);
-    start_board(session);
+    start_board(session, flags.set_controller_mode);
     return serve_switch(flags, clock, session, "a fake controller board");
   }
   gamepilot::SerialBoardPort port(flags.serial);
   gamepilot::BoardSession session(port, log);
-  start_board(session);
+  start_board(session, flags.set_controller_mode);
   return serve_switch(flags, clock, session, flags.serial.c_str());
 }
 

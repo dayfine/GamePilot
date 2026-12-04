@@ -55,15 +55,24 @@ module Action : sig
     | Mash_button of { button : button; duration_ms : int; wait_ms : int }
         (** A plan's [mash_button]: mash [button] for [duration_ms], then wait
             [wait_ms]. *)
-    | Mash_until_overworld of { button : button; b_after_a : bool }
+    | Mash_until_overworld of {
+        button : button;
+        b_after_a : bool;
+        stop_on_overworld : bool;
+      }
         (** A plan's [mash_until_overworld]: [button] (default [A]) mashed until
             the overworld; [b_after_a] (a plan's ["b_after_a": true]) B after
-            each 2 s. *)
+            each 2 s; [stop_on_overworld] (a plan's ["stop_on_overworld": true])
+            races the mash batch and cancels on the first overworld frame
+            without dialog. *)
     | Open_menu  (** A plan's [open_menu]: X until the main menu. *)
-    | Trainer_battle
+    | Trainer_battle of { heal_max_uses : int; terastallize : bool }
         (** A plan's [trainer_battle]: play a trainer battle through
             {!Pokemon_battle.Scripted_battle}, rotating past refused moves
-            (Disable / 0 PP) and sending in party backups on faint. *)
+            (Disable / 0 PP) and sending in party backups on faint. When
+            [heal_max_uses > 0], heals reactively from Medicine row 0 when
+            active HP is low. When [terastallize] is [true], presses [R] before
+            the first move confirmation to Terastallize the active Pokémon. *)
     | Olive_roll
         (** A plan's [olive_roll]: run the Cortondo Olive Roll minigame course
             inside the arena until the finish line cutscene starts. *)

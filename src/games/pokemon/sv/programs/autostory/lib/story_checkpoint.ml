@@ -12,7 +12,7 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
   match event.kind with
   | Game
       ( Walk _ | Press_button _ | Mash_button _ | Mash_until_overworld _
-      | Open_menu | Trainer_battle | Olive_roll | Fly _ ) ->
+      | Open_menu | Trainer_battle _ | Olive_roll | Fly _ ) ->
       true
   | Save | Talk | Answer _ | Scene | Named_action _ | Game Opening_movie ->
       false
@@ -36,14 +36,16 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk
       walk_and_talk (Walk_and_talk.press_button ~button ~count ~wait_ms)
   | Mash_button { button; duration_ms; wait_ms } ->
       walk_and_talk (Walk_and_talk.mash_button ~button ~duration_ms ~wait_ms)
-  | Mash_until_overworld { button; b_after_a } ->
+  | Mash_until_overworld { button; b_after_a; stop_on_overworld } ->
       walk_and_talk
-        (Walk_and_talk.mash_until_overworld ~name ~button ~b_after_a)
+        (Walk_and_talk.mash_until_overworld ~name ~button ~b_after_a
+           ~stop_on_overworld)
   | Open_menu -> walk_and_talk (Walk_and_talk.open_menu ~name)
-  | Trainer_battle ->
+  | Trainer_battle { heal_max_uses; terastallize } ->
       Result.map_error
         (Engine_run.Failure.cause ~repeats:false "trainer_battle")
-        (Sv_actions.Trainer_battle.run ~picture:backend.viewport ~log ())
+        (Sv_actions.Trainer_battle.run ~heal_max_uses ~terastallize
+           ~picture:backend.viewport ~log ())
   | Olive_roll ->
       walk_and_talk (Walk_and_talk.olive_roll ~picture:backend.viewport ~name)
   | Fly { zoom; x; y; hold_ms } ->

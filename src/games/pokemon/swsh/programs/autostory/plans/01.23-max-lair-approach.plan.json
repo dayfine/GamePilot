@@ -7,7 +7,7 @@
     "notes": "Starts in Slippery Slope after the Peony battle. Walks down the snowy path to the Max Lair cove, triggers Peony's Max Lair arrival cutscene, and saves at the post-cutscene anchor outside the cave."
   },
   "checkpoint": {
-    "id": "01.22-max-lair-approach",
+    "id": "01.23-max-lair-approach",
     "title": "Walk down Slippery Slope to the Max Lair entrance",
     "events": [
       {

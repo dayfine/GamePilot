@@ -47,9 +47,13 @@ module Action = struct
     | Walk of Walk_args.t
     | Press_button of { button : button; count : int; wait_ms : int }
     | Mash_button of { button : button; duration_ms : int; wait_ms : int }
-    | Mash_until_overworld of { button : button; b_after_a : bool }
+    | Mash_until_overworld of {
+        button : button;
+        b_after_a : bool;
+        stop_on_overworld : bool;
+      }
     | Open_menu
-    | Trainer_battle
+    | Trainer_battle of { heal_max_uses : int; terastallize : bool }
     | Olive_roll
     | Fly of { zoom : map_zoom; x : float; y : float; hold_ms : int }
 
@@ -62,16 +66,21 @@ module Action = struct
     | Mash_button { button; duration_ms; wait_ms } ->
         Printf.sprintf "mash_button %s %dms (wait %dms)" (button_name button)
           duration_ms wait_ms
-    | Mash_until_overworld { button = A; b_after_a = false } ->
-        "mash_until_overworld"
-    | Mash_until_overworld { button = A; b_after_a = true } ->
-        "mash_until_overworld b_after_a"
-    | Mash_until_overworld { button; b_after_a = false } ->
-        Printf.sprintf "mash_until_overworld %s" (button_name button)
-    | Mash_until_overworld { button; b_after_a = true } ->
-        Printf.sprintf "mash_until_overworld %s b_after_a" (button_name button)
+    | Mash_until_overworld { button; b_after_a; stop_on_overworld } ->
+        String.concat " "
+          ([ "mash_until_overworld" ]
+          @ (if button = A then [] else [ button_name button ])
+          @ (if b_after_a then [ "b_after_a" ] else [])
+          @ if stop_on_overworld then [ "stop_on_overworld" ] else [])
     | Open_menu -> "open_menu"
-    | Trainer_battle -> "trainer_battle"
+    | Trainer_battle { heal_max_uses = 0; terastallize = false } ->
+        "trainer_battle"
+    | Trainer_battle { heal_max_uses = 0; terastallize = true } ->
+        "trainer_battle (tera)"
+    | Trainer_battle { heal_max_uses; terastallize = false } ->
+        Printf.sprintf "trainer_battle (heal x%d)" heal_max_uses
+    | Trainer_battle { heal_max_uses; terastallize = true } ->
+        Printf.sprintf "trainer_battle (heal x%d, tera)" heal_max_uses
     | Olive_roll -> "olive_roll"
     | Fly { zoom; x; y; hold_ms } ->
         Printf.sprintf "fly %s (%.2f, %.2f) %dms" (zoom_name zoom) x y hold_ms

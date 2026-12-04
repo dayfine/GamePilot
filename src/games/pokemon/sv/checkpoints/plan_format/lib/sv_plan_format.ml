@@ -22,7 +22,9 @@ let button_field ~where args =
   button_of_name ~where name
 
 let mash_until_overworld ~where args =
-  let* () = known_fields_only ~where [ "button"; "b_after_a" ] args in
+  let* () =
+    known_fields_only ~where [ "button"; "b_after_a"; "stop_on_overworld" ] args
+  in
   let* button =
     match F.string_opt ~where "button" args with
     | Error _ as e -> e
@@ -30,7 +32,10 @@ let mash_until_overworld ~where args =
     | Ok (Some name) -> button_of_name ~where name
   in
   let* b_after_a = F.bool_or ~where ~default:false "b_after_a" args in
-  Ok (T.Action.Mash_until_overworld { button; b_after_a })
+  let* stop_on_overworld =
+    F.bool_or ~where ~default:false "stop_on_overworld" args
+  in
+  Ok (T.Action.Mash_until_overworld { button; b_after_a; stop_on_overworld })
 
 let int_or ~where ~default key args =
   match List.assoc_opt key args with
@@ -88,6 +93,14 @@ let fly ~where args =
   if hold_ms < 0 then F.error "%shold_ms must be non-negative." where
   else Ok (T.Action.Fly { zoom; x; y; hold_ms })
 
+let trainer_battle ~where args =
+  let* () = known_fields_only ~where [ "heal_max_uses"; "terastallize" ] args in
+  let* heal_max_uses = int_or ~where ~default:0 "heal_max_uses" args in
+  let* terastallize = F.bool_or ~where ~default:false "terastallize" args in
+  if heal_max_uses < 0 then
+    F.error "%sheal_max_uses must be non-negative." where
+  else Ok (T.Action.Trainer_battle { heal_max_uses; terastallize })
+
 let action_of_plan ~game:_ = function
   | "opening_movie" -> Some (no_args_action T.Action.Opening_movie)
   | "walk" -> Some walk
@@ -95,7 +108,7 @@ let action_of_plan ~game:_ = function
   | "mash_button" -> Some mash_button
   | "mash_until_overworld" -> Some mash_until_overworld
   | "open_menu" -> Some (no_args_action T.Action.Open_menu)
-  | "trainer_battle" -> Some (no_args_action T.Action.Trainer_battle)
+  | "trainer_battle" -> Some trainer_battle
   | "olive_roll" -> Some (no_args_action T.Action.Olive_roll)
   | "fly" -> Some fly
   | _ -> None

@@ -7,7 +7,7 @@
     "notes": "Starts at the center of Wild Area Station. Walks east past the benches and south-southwest out the station doors to the Meetup Spot, triggers Sonia's Pokemon Box Link scene, and saves."
   },
   "checkpoint": {
-    "id": "01.16-meetup-spot-box-link",
+    "id": "01.17-meetup-spot-box-link",
     "title": "Exit Wild Area Station to the Meetup Spot, get the Box Link from Sonia, and save",
     "events": [
       {

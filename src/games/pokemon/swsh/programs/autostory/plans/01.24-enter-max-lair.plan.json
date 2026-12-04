@@ -7,7 +7,7 @@
     "notes": "Starts at the post-cutscene anchor outside the Max Lair entrance. Walks north-west through the glowing cave doorway into the Max Lair, clears Peony and the Scientist's Dynamax Adventure intro cutscene, and saves inside the Max Lair."
   },
   "checkpoint": {
-    "id": "01.23-enter-max-lair",
+    "id": "01.24-enter-max-lair",
     "title": "Enter the Max Lair and clear the Dynamax Adventure intro",
     "events": [
       {
@@ -19,7 +19,7 @@
             [335, 2500],
             [0, 7100],
             [300, 1350],
-            [0, 15000]
+            [356, 20000]
           ],
           "end": "fade_black",
           "style": "free_camera"

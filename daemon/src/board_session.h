@@ -26,12 +26,14 @@
 // CoreLib's link only wakes it on an incoming ack, so a lost packet waits for
 // the next one.
 //
-// The board's controller mode is only read, never set: start() fails unless
-// the board already runs NS1 Wired Pro Controller, the mode the lab app keeps
-// it in. So none of the C++'s mode change is ported
-// (ControllerSession::set_controller(), and
-// PABotBase2_OemController::run_preconnect_configure(), which the C++ runs
-// only right before a mode change to write the controller's colours).
+// By default the board's controller mode is only read, never set: start()
+// fails unless the board already runs NS1 Wired Pro Controller, the mode the
+// lab app keeps it in. With `set_controller_mode` true (explicit opt-in via
+// `--set-controller-mode`), start() switches a supporting board to NS1 Wired
+// Pro Controller using DeviceHandle::try_set_controller_type() (as
+// PABotBase2::Connection::auto_select_controller_from_boot() does, without
+// PABotBase2_OemController::run_preconnect_configure(), which only writes
+// controller colours) and re-reads the mode.
 //
 // Where this differs from the C++: the port is opened by the caller
 // (SerialBoardPort); auto_select_controller_from_boot() is not run; the
@@ -150,9 +152,11 @@ class BoardSession {
   BoardSession& operator=(const BoardSession&) = delete;
 
   // Connects and checks the board runs NS1 Wired Pro Controller. Throws
-  // BackendError when the board does not answer, speaks another protocol or
-  // runs another mode (left as it is).
-  BoardInfo start();
+  // BackendError when the board does not answer, speaks another protocol or,
+  // unless `set_controller_mode` is true, runs another mode (left as it is).
+  // With `set_controller_mode` true, switches a supporting board to NS1 Wired
+  // Pro Controller and verifies the mode before starting the status thread.
+  BoardInfo start(bool set_controller_mode = false);
 
   // Holds `buttons` for `milliseconds` after the states sent before it.
   // Blocks while the board's command queue is full.

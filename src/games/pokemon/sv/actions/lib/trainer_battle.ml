@@ -3,11 +3,26 @@ module SB = Pokemon_battle.Scripted_battle
 
 let default_move_slots = [ 0; 2; 3; 1 ]
 let default_max_menus = 60
+let default_event_timeout_ms = 240_000
 let default_send_ins = List.init 5 (fun i -> { BS.slot = i + 1; then_ = None })
 
-let default_script : unit BS.t =
-  BS.make ~send_ins:default_send_ins ~max_menus:default_max_menus
+let make_script ?heal () : unit BS.t =
+  BS.make ~send_ins:default_send_ins ?heal ~max_menus:default_max_menus
+    ~event_timeout_ms:default_event_timeout_ms
     (Attack { slots = default_move_slots; target = Default; backups = [] })
+
+let default_script : unit BS.t = make_script ()
+
+let script_for ~heal_max_uses =
+  if heal_max_uses > 0 then
+    let heal : unit BS.heal =
+      {
+        item = { Pokemon_battle.Battle.pocket = (); row = 0; on_slot = Some 0 };
+        max_uses = heal_max_uses;
+      }
+    in
+    make_script ~heal ()
+  else default_script
 
 let finish ~log = function
   | SB.Over summary ->
@@ -18,7 +33,9 @@ let finish ~log = function
         (Printf.sprintf "SV trainer battle: %s"
            (SB.describe (SB.Failed { why; summary })))
 
-let run ~picture ~log () =
-  Effects.with_probes (Battle_steps.probes ~picture) (fun () ->
-      let steps = Battle_steps.make ~log () in
-      finish ~log (SB.run ~log steps default_script))
+let run ?(heal_max_uses = 0) ?(terastallize = false) ~picture ~log () =
+  let with_hp = heal_max_uses > 0 in
+  let script = script_for ~heal_max_uses in
+  Effects.with_probes (Battle_steps.probes ~with_hp ~picture ()) (fun () ->
+      let steps = Battle_steps.make ~terastallize ~log () in
+      finish ~log (SB.run ~log steps script))

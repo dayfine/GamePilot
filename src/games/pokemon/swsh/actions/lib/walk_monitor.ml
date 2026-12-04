@@ -11,6 +11,7 @@ let default_startup_grace_ms = 150.0
 let default_stall_window_ms = 300.0
 let default_max_angle_error_deg = 45.0
 let default_slide_window_ms = 400.0
+let max_progress_angle_error_deg = 90.0
 
 let default_config : config =
   {
@@ -43,7 +44,9 @@ type t = {
   heading_deg : float;
   r_min : float;
   mutable first_t_ms : float option;
+  mutable last_t_ms : float option;
   mutable last_elapsed_ms : int option;
+  mutable moved_ms : float;
   mutable stall : Stall.t;
   mutable wall_slide : (float * Wall_slide.t) option;
   mutable slide_logged : bool;
@@ -64,7 +67,9 @@ let create ~(config : config) ~detect_wall_slide ~leg_index ~heading_deg =
     heading_deg;
     r_min = config.stall.r_min;
     first_t_ms = None;
+    last_t_ms = None;
     last_elapsed_ms = None;
+    moved_ms = 0.0;
     stall = Stall.create config.stall;
     wall_slide;
     slide_logged = false;
@@ -105,22 +110,46 @@ let handle_slide_status monitor = function
 
 let step_wall_slide monitor frame =
   match monitor.wall_slide with
-  | None -> ()
+  | None -> None
   | Some (ws_r_min, ws) ->
       let reading = reading_of_frame ~r_min:ws_r_min frame in
       let ws', status = Wall_slide.step ws ~t_ms:frame.at_ms reading in
       monitor.wall_slide <- Some (ws_r_min, ws');
-      handle_slide_status monitor status
+      handle_slide_status monitor status;
+      Some status
+
+let is_forward_heading = function
+  | Some (Wall_slide.Drifting { angle_error_deg; _ })
+  | Some (Wall_slide.Sliding { angle_error_deg; _ }) ->
+      angle_error_deg <= max_progress_angle_error_deg
+  | None
+  | Some Wall_slide.Grace
+  | Some (Wall_slide.Aligned _)
+  | Some (Wall_slide.Paused _) ->
+      true
+
+let is_forward_progress ~stall_status ~slide_status =
+  match stall_status with
+  | Stall.Grace | Stall.Moving _ -> is_forward_heading slide_status
+  | Stall.Slow _ | Stall.Paused _ | Stall.Stalled _ -> false
 
 let step monitor frame =
   let first = Option.value monitor.first_t_ms ~default:frame.at_ms in
   if Option.is_none monitor.first_t_ms then monitor.first_t_ms <- Some first;
+  let dt_ms =
+    match monitor.last_t_ms with
+    | None -> 0.0
+    | Some prev -> Float.max 0.0 (frame.at_ms -. prev)
+  in
+  monitor.last_t_ms <- Some frame.at_ms;
   let elapsed_ms = Float.max 0.0 (frame.at_ms -. first) in
   monitor.last_elapsed_ms <- Some (Float.to_int elapsed_ms);
-  step_wall_slide monitor frame;
+  let slide_status = step_wall_slide monitor frame in
   let reading = reading_of_frame ~r_min:monitor.r_min frame in
   let stall', status = Stall.step monitor.stall ~t_ms:frame.at_ms reading in
   monitor.stall <- stall';
+  if is_forward_progress ~stall_status:status ~slide_status then
+    monitor.moved_ms <- monitor.moved_ms +. dt_ms;
   match status with
   | Stall.Stalled { sample; stalled_ms } ->
       monitor.stalled <- Some { sample; stalled_ms; elapsed_ms };
@@ -128,6 +157,10 @@ let step monitor frame =
   | Stall.Grace | Stall.Moving _ | Stall.Slow _ | Stall.Paused _ -> false
 
 let elapsed_ms monitor = monitor.last_elapsed_ms
+
+let progress_ms monitor =
+  Option.map (fun _ -> Float.to_int monitor.moved_ms) monitor.last_elapsed_ms
+
 let slide_heading_deg monitor = monitor.slide_heading_deg
 
 let flush_logs log monitor =

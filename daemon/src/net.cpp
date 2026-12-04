@@ -171,6 +171,44 @@ void init_sockets() {
 #endif
 }
 
+#ifndef _WIN32
+// On macOS/BSD, SO_REUSEADDR lets 0.0.0.0:P bind alongside an active
+// 127.0.0.1:P listener (and vice versa), silently shadowing loopback traffic.
+// Probe the counterpart address with SO_REUSEADDR: an active listener fails
+// bind() with EADDRINUSE, while TIME_WAIT does not.
+void reject_shadowed_bind(const std::string& address, std::uint16_t port) {
+  if (port == 0) {
+    return;
+  }
+  const char* other = nullptr;
+  if (address == "0.0.0.0") {
+    other = "127.0.0.1";
+  } else if (address == "127.0.0.1") {
+    other = "0.0.0.0";
+  } else {
+    return;
+  }
+  sockaddr_in probe_addr{};
+  probe_addr.sin_family = AF_INET;
+  probe_addr.sin_port = htons(port);
+  inet_pton(AF_INET, other, &probe_addr.sin_addr);
+  const NativeSocket probe = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+  if (probe == kNativeInvalid) {
+    return;
+  }
+  Socket guard(wrap(probe));
+  int one = 1;
+  setsockopt(probe, SOL_SOCKET, SO_REUSEADDR,
+             reinterpret_cast<const char*>(&one), sizeof(one));
+  if (::bind(probe, reinterpret_cast<const sockaddr*>(&probe_addr),
+             sizeof(probe_addr)) != 0) {
+    throw std::runtime_error("cannot bind " + address + ":" +
+                             std::to_string(port) + " (" + other + ":" +
+                             std::to_string(port) + " already in use)");
+  }
+}
+#endif
+
 Socket listen_tcp(const std::string& address, std::uint16_t port) {
   sockaddr_in bound{};
   bound.sin_family = AF_INET;
@@ -178,6 +216,9 @@ Socket listen_tcp(const std::string& address, std::uint16_t port) {
   if (inet_pton(AF_INET, address.c_str(), &bound.sin_addr) != 1) {
     throw std::runtime_error("not an IPv4 address: " + address);
   }
+#ifndef _WIN32
+  reject_shadowed_bind(address, port);
+#endif
   const NativeSocket socket = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
   if (socket == kNativeInvalid) {
     throw std::runtime_error("socket() failed");

@@ -7,7 +7,7 @@
     "notes": "Starts inside Professor Magnolia's house the morning after receiving the Dynamax Band. Exits to Route 2, walks back through Route 2 and Wedgehurst into Wedgehurst Station, boards the train to Wild Area Station, and saves."
   },
   "checkpoint": {
-    "id": "01.15-train-to-wild-area",
+    "id": "01.16-train-to-wild-area",
     "title": "Return to Wedgehurst Station, ride the train to Wild Area Station, and save",
     "events": [
       {

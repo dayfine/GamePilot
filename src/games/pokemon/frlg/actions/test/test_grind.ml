@@ -183,6 +183,7 @@ let fake_battle_game_steps (b : fake_battle) calls :
     use_item = (fun _ -> true);
     level_up = level_up_steps b.offered call;
     answer_use_next = (fun _ -> ());
+    active_hp_low = (fun () -> false);
   }
 
 (* The log lines a flow shows as calls: the ends' (capped, reached, skipped);

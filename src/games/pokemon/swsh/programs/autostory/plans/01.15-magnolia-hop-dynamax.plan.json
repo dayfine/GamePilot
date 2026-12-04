@@ -7,7 +7,7 @@
     "notes": "Starts inside Professor Magnolia's house. Exits to the yard, triggers Hop's battle on the court, clears the Wishing Star and Dynamax Band cutscene through the next morning, and saves."
   },
   "checkpoint": {
-    "id": "01.14-magnolia-hop-dynamax",
+    "id": "01.15-magnolia-hop-dynamax",
     "title": "Exit Magnolia's house, beat Hop, get the Dynamax Band, and save",
     "events": [
       {

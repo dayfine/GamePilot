@@ -6,6 +6,7 @@ type walk = {
   legs : Engine_rules.Stick_leg.t list;
   style : walk_style;
   endpoint : Engine_rules.Stick_endpoint.t option;
+  stop_on_wall : bool;
   wait_before_ms : int;
   earliest_end_ms : int;
 }
@@ -21,12 +22,13 @@ module Action = struct
     | Steer -> "walk"
     | Free_camera -> "free-camera-walk"
 
-  let walk_to_string { legs; style; endpoint; wait_before_ms; earliest_end_ms }
-      =
+  let walk_to_string
+      { legs; style; endpoint; stop_on_wall; wait_before_ms; earliest_end_ms } =
     let end_part =
-      match endpoint with
-      | Some e -> [ "until " ^ Engine_rules.Stick_endpoint.name e ]
-      | None -> [ "until done" ]
+      match (endpoint, stop_on_wall) with
+      | Some e, _ -> [ "until " ^ Engine_rules.Stick_endpoint.name e ]
+      | None, true -> [ "until wall" ]
+      | None, false -> [ "until done" ]
     in
     String.concat " "
       ((walk_prefix style :: List.map Engine_rules.Stick_leg.to_string legs)

@@ -45,6 +45,12 @@ let battle_menu_m slot = menu_m "sv.battle_menu" 4 slot
 let move_menu_m slot = menu_m "sv.battle_move_menu" 4 slot
 let party_menu_m slot = menu_m "sv.battle_party_menu" 6 slot
 let blank_m : Effects.measurements = { seq = 1; t_ms = 0.; probes = [] }
+let green_hp = stats (39.0, 215.0, 36.0) 2.0
+let yellow_hp = stats (247.0, 153.0, 11.0) 2.0
+let red_hp = stats (169.0, 74.0, 83.0) 2.0
+
+let with_hp hp (m : Effects.measurements) =
+  { m with probes = ("sv.battle_hp_left", hp) :: m.probes }
 
 let run_scripted ~on_submit ~current_frame f =
   let clock = ref 0. in
@@ -147,6 +153,255 @@ let test_forced_switch_in _ =
   assert_that res (equal_to (Ok ()));
   assert_that !confirmed_slot (equal_to ~printer:string_of_int 1)
 
+(* Simulates low HP triggering a Potion from Bag before attacking on the next
+   action menu: first A opens "Use this item", second A enters the party
+   column, third A applies the Potion. *)
+let test_heals_when_hp_low _ =
+  let state = ref `Battle_menu in
+  let menu_cursor = ref 0 in
+  let hp = ref yellow_hp in
+  let healed = ref false in
+  let attacked = ref false in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.Down -> menu_cursor := min 3 (!menu_cursor + 1)
+    | `Battle_menu, Some Wire.Up -> menu_cursor := max 0 (!menu_cursor - 1)
+    | `Battle_menu, Some Wire.A when !menu_cursor = 2 -> state := `Bag
+    | `Battle_menu, Some Wire.A when !menu_cursor = 0 -> state := `Move_menu
+    | `Bag, Some Wire.A -> state := `Bag_submenu
+    | `Bag_submenu, Some Wire.A -> state := `Party_menu
+    | `Party_menu, Some Wire.A ->
+        healed := true;
+        hp := green_hp;
+        menu_cursor := 0;
+        state := `Battle_menu
+    | `Move_menu, Some Wire.A ->
+        attacked := true;
+        state := `Overworld
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> with_hp !hp (battle_menu_m !menu_cursor)
+    | `Bag -> blank_m
+    | `Bag_submenu | `Party_menu -> party_menu_m 0
+    | `Move_menu -> move_menu_m 0
+    | `Overworld -> overworld_m
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~heal_max_uses:5 ~picture ~log:ignore ())
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that !healed (equal_to ~printer:string_of_bool true);
+  assert_that !attacked (equal_to ~printer:string_of_bool true)
+
+(* Simulates an arena intro pan falsely matching the overworld probe before
+   Turn 1 starts: next_event must ignore overworld until a battle or party
+   menu has been seen. *)
+let test_ignores_overworld_before_first_menu _ =
+  let state = ref `Intro_pan in
+  let intro_b = ref 0 in
+  let attacked = ref false in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Intro_pan, Some Wire.B ->
+        incr intro_b;
+        if !intro_b >= 2 then state := `Battle_menu
+    | `Battle_menu, Some Wire.A -> state := `Move_menu
+    | `Move_menu, Some Wire.A ->
+        attacked := true;
+        state := `Overworld
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Intro_pan | `Overworld -> overworld_m
+    | `Battle_menu -> battle_menu_m 0
+    | `Move_menu -> move_menu_m 0
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~picture ~log:ignore ())
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that !attacked (equal_to ~printer:string_of_bool true)
+
+(* Simulates empty Medicine pocket: pressing A in Bag never opens party menu,
+   so battle steps back out with B and fall through to attacking. *)
+let test_heal_unavailable_falls_through _ =
+  let state = ref `Battle_menu in
+  let menu_cursor = ref 0 in
+  let attacked = ref false in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.Down -> menu_cursor := min 3 (!menu_cursor + 1)
+    | `Battle_menu, Some Wire.Up -> menu_cursor := max 0 (!menu_cursor - 1)
+    | `Battle_menu, Some Wire.A when !menu_cursor = 2 -> state := `Bag
+    | `Battle_menu, Some Wire.A when !menu_cursor = 0 -> state := `Move_menu
+    | `Bag, Some Wire.B ->
+        menu_cursor := 2;
+        state := `Battle_menu
+    | `Move_menu, Some Wire.A ->
+        attacked := true;
+        state := `Overworld
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> with_hp red_hp (battle_menu_m !menu_cursor)
+    | `Bag -> blank_m
+    | `Move_menu -> move_menu_m 0
+    | `Overworld -> overworld_m
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~heal_max_uses:5 ~picture ~log:ignore ())
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that !attacked (equal_to ~printer:string_of_bool true)
+
+(* Simulates terastallize:true over two turns: presses R before A on turn 1
+   and does not press R again on turn 2. *)
+let test_terastallizes_once_on_turn_1 _ =
+  let state = ref `Battle_menu in
+  let attacks = ref 0 in
+  let anim_b = ref 0 in
+  let move_buttons = ref [] in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.A -> state := `Move_menu
+    | `Move_menu, Some Wire.R -> move_buttons := "R" :: !move_buttons
+    | `Move_menu, Some Wire.A ->
+        move_buttons := "A" :: !move_buttons;
+        incr attacks;
+        state := if !attacks = 1 then `Animating else `Overworld
+    | `Animating, Some Wire.B ->
+        incr anim_b;
+        if !anim_b >= 2 then state := `Battle_menu
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> battle_menu_m 0
+    | `Move_menu -> move_menu_m 0
+    | `Animating -> blank_m
+    | `Overworld -> overworld_m
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~terastallize:true ~picture ~log:ignore ())
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that (List.rev !move_buttons)
+    (equal_to ~printer:(String.concat ", ") [ "R"; "A"; "A" ])
+
+(* Simulates a single blank camera-cut/fade frame during step_cursor on the
+   move menu: step_cursor retries briefly instead of refusing slot 0. *)
+let test_move_cursor_survives_single_none_frame _ =
+  let state = ref `Battle_menu in
+  let move_reads = ref 0 in
+  let used_slots = ref [] in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.A -> state := `Move_menu
+    | `Move_menu, Some Wire.A ->
+        used_slots := 0 :: !used_slots;
+        state := `Overworld
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> battle_menu_m 0
+    | `Move_menu ->
+        incr move_reads;
+        if !move_reads = 2 then blank_m else move_menu_m 0
+    | `Overworld -> overworld_m
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~picture ~log:ignore ())
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that (List.rev !used_slots) (equal_to [ 0 ])
+
+(* Simulates a single-frame Battle_party_menu yellow flash during a Terastallize
+   animation: Switch_in debounce waits settle_ms, re-reads a blank frame, and
+   retries instead of switching the active Pokemon out. *)
+let test_switch_in_debounce_ignores_single_frame_flash _ =
+  let state = ref `Battle_menu in
+  let attacks = ref 0 in
+  let flash_reads = ref 0 in
+  let anim_b = ref 0 in
+  let switched = ref false in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.A -> state := `Move_menu
+    | `Move_menu, Some Wire.A ->
+        incr attacks;
+        state := if !attacks = 1 then `Tera_flash else `Overworld
+    | `Tera_flash, Some Wire.A -> switched := true
+    | `Tera_flash, Some Wire.B ->
+        incr anim_b;
+        if !anim_b >= 2 then state := `Battle_menu
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> battle_menu_m 0
+    | `Move_menu -> move_menu_m 0
+    | `Tera_flash ->
+        incr flash_reads;
+        if !flash_reads = 1 then party_menu_m 0 else blank_m
+    | `Overworld -> overworld_m
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~picture ~log:ignore ())
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that !switched (equal_to ~printer:string_of_bool false);
+  assert_that !attacks (equal_to ~printer:string_of_int 2)
+
+(* Simulates an A-only Gym Victory photo card after the battle: next_event
+   presses B for the first 65 s, then switches to A so the card advances to the
+   overworld. *)
+let test_post_battle_presses_a_after_65s _ =
+  let state = ref `Battle_menu in
+  let b_during_card = ref 0 in
+  let a_during_card = ref 0 in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.A -> state := `Move_menu
+    | `Move_menu, Some Wire.A -> state := `Victory_card
+    | `Victory_card, Some Wire.B -> incr b_during_card
+    | `Victory_card, Some Wire.A ->
+        incr a_during_card;
+        state := `Overworld
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> battle_menu_m 0
+    | `Move_menu -> move_menu_m 0
+    | `Victory_card -> blank_m
+    | `Overworld -> overworld_m
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~picture ~log:ignore ())
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that (!b_during_card >= 650) (equal_to ~printer:string_of_bool true);
+  assert_that !a_during_card (equal_to ~printer:string_of_int 1)
+
 let () =
   run_test_tt_main
     ("Sv_actions.Trainer_battle"
@@ -154,4 +409,17 @@ let () =
            "disabled move backing out to action menu rotates to slot 2"
            >:: test_disabled_move_backs_out_and_rotates;
            "forced switch-in selects party slot 1" >:: test_forced_switch_in;
+           "heals from Bag when active HP is low" >:: test_heals_when_hp_low;
+           "ignores overworld false positive before first menu"
+           >:: test_ignores_overworld_before_first_menu;
+           "backs out of empty Bag and attacks"
+           >:: test_heal_unavailable_falls_through;
+           "terastallizes once on turn 1 and not turn 2"
+           >:: test_terastallizes_once_on_turn_1;
+           "step_cursor survives a single None frame on move menu"
+           >:: test_move_cursor_survives_single_none_frame;
+           "switch_in debounce ignores single-frame party menu flash"
+           >:: test_switch_in_debounce_ignores_single_frame_flash;
+           "post-battle presses A after 65 s to clear A-only victory card"
+           >:: test_post_battle_presses_a_after_65s;
          ])

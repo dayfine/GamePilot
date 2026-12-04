@@ -224,4 +224,5 @@ let make ?read_move_name ?read_forget_list ?(is_switch_offer = never) ?log () :
     level_up =
       Battle_level_up_steps.make ?read_forget_list ~is_switch_offer ?log ();
     answer_use_next;
+    active_hp_low = (fun () -> false);
   }

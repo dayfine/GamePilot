@@ -331,14 +331,41 @@ void BoardSession::connect() {
   }
 }
 
-BoardInfo BoardSession::start() {
+BoardInfo BoardSession::start(bool set_controller_mode) {
   connect();
   if (info_.mode != kProControllerMode) {
-    throw BackendError(
-        "board: runs " + mode_name(info_.mode) + ", not " +
-        mode_name(kProControllerMode) +
-        "; GamePilot never changes the mode: pick that controller in the lab "
-        "app's panel");
+    if (!set_controller_mode) {
+      throw BackendError(
+          "board: runs " + mode_name(info_.mode) + ", not " +
+          mode_name(kProControllerMode) +
+          "; GamePilot never changes the mode by default: pass "
+          "--set-controller-mode, or pick that controller in Computer "
+          "Control");
+    }
+    const bool supported =
+        std::find(info_.controllers.begin(), info_.controllers.end(),
+                  kProControllerMode) != info_.controllers.end();
+    if (!supported) {
+      throw BackendError("board: does not support " +
+                         mode_name(kProControllerMode));
+    }
+    if (!device_->try_set_controller_type(kProControllerMode,
+                                          /*clear_settings=*/false)) {
+      throw BackendError("board: could not send mode change to " +
+                         mode_name(kProControllerMode));
+    }
+    try {
+      info_.mode = device_->refresh_controller_type();
+    } catch (const pa::Exception&) {
+      // A board that resets its serial link on a mode change needs a fresh
+      // handshake.
+      connect();
+    }
+    if (info_.mode != kProControllerMode) {
+      throw BackendError("board: still runs " + mode_name(info_.mode) +
+                         " after mode change to " +
+                         mode_name(kProControllerMode));
+    }
   }
   start_status_thread();
   return info_;
