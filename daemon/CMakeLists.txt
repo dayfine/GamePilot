@@ -184,7 +184,7 @@ foreach(test blob_find_test board_session_test contracts_test input_lease_test k
              lockstep_speed_test probes_test
              run_history_test stop_grace_test
              switch_backend_test
-             switch_geometry_test view_source_test watch_test
+             switch_geometry_test video_capture_test view_source_test watch_test
              watch_registry_test)
   add_executable(${test} tests/${test}.cpp)
   target_link_libraries(${test} PRIVATE gamepilot_core)
