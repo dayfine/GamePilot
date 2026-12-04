@@ -29,6 +29,8 @@
   cortondo_gym_reception.wire.jsonl
   olive_roll_trainer_1.wire.jsonl
   olive_roll_trainer_2.wire.jsonl
+  cortondo_gym_entry.wire.jsonl
+  cortondo_gym_battle.wire.jsonl
   ../../plans/00.01-opening-movie.plan.json
   ../../plans/00.00-new-game.plan.json
   ../../plans/01.01-options.plan.json
@@ -56,6 +58,8 @@
   ../../plans/02.04-cortondo-gym-reception.plan.json
   ../../plans/02.05-olive-roll-trainer-1.plan.json
   ../../plans/02.06-olive-roll-trainer-2.plan.json
+  ../../plans/02.08-cortondo-gym-entry.plan.json
+  ../../plans/02.09-cortondo-gym-battle.plan.json
   ../../../../assets/maps/poco_path.pgm
   ../../../../assets/maps/los_platos_mesagoza.pgm
   ../../../../assets/maps/mesagoza_cortondo.pgm)
@@ -284,3 +288,19 @@
   (with-stdout-to
    olive_roll_trainer_2.wire.jsonl
    (run gzip -dc olive_roll_trainer_2.wire.jsonl.gz))))
+
+(rule
+ (targets cortondo_gym_entry.wire.jsonl)
+ (deps cortondo_gym_entry.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   cortondo_gym_entry.wire.jsonl
+   (run gzip -dc cortondo_gym_entry.wire.jsonl.gz))))
+
+(rule
+ (targets cortondo_gym_battle.wire.jsonl)
+ (deps cortondo_gym_battle.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   cortondo_gym_battle.wire.jsonl
+   (run gzip -dc cortondo_gym_battle.wire.jsonl.gz))))

@@ -259,10 +259,11 @@ let wire_button : Sv_rules.Action.button -> Wire.button = function
   | Left -> Wire.Left
   | Right -> Wire.Right
 
-let mash_until_overworld steps ~name ~button ~b_after_a =
+let mash_until_overworld steps ~name ~button ~b_after_a ~stop_on_overworld =
+  let race = if stop_on_overworld then Some (race_story steps) else None in
   let* () =
     Story_walk.mash_until_overworld ~button:(wire_button button) ~b_after_a
-      (walk_steps steps ~name) ~limit_ms:mash_limit_ms
+      ?race (walk_steps steps ~name) ~limit_ms:mash_limit_ms
   in
   log steps ~name "back in the overworld.";
   Ok ()

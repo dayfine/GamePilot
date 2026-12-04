@@ -1,0 +1,71 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "verified",
+    "retries": 2,
+    "source": "PA 028, PokemonSV_AutoStory_Segment_12.cpp (checkpoint_28, part 2)",
+    "notes": "Starts inside the Cortondo Gym lobby facing the receptionist. Talks to the receptionist, accepts the Gym Leader challenge, defeats Katy for the Bug Badge (Badge #1), exits the Gym, and ends with the main menu open."
+  },
+  "checkpoint": {
+    "id": "02.09-cortondo-gym-battle",
+    "title": "Defeat Cortondo Gym Leader Katy (Bug Badge)",
+    "events": [
+      {
+        "id": "talk_receptionist",
+        "kind": "walk",
+        "why": "walk forward spamming A to speak with the Cortondo Gym receptionist to challenge Katy",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "accept_gym_challenge",
+        "kind": "press_button",
+        "why": "press A for 50 s through the receptionist prompt and Katy's pre-battle intro monologue",
+        "args": {
+          "button": "A",
+          "count": 100,
+          "wait_ms": 500
+        }
+      },
+      {
+        "id": "battle_katy",
+        "kind": "trainer_battle",
+        "why": "defeat Katy for the Bug Badge (Terastallizing on turn 1 and using Potions on low HP) and clear post-battle dialog back to the Gym lobby",
+        "args": {
+          "heal_max_uses": 1,
+          "terastallize": true
+        }
+      },
+      {
+        "id": "exit_cortondo_gym",
+        "kind": "walk",
+        "why": "walk backwards out of the Cortondo Gym doors",
+        "args": {
+          "sticks": [
+            [0, -1, 5200]
+          ]
+        }
+      },
+      {
+        "id": "wait_outside_gym",
+        "kind": "mash_until_overworld",
+        "why": "wait for the Gym exit loading fade back to Cortondo City overworld",
+        "args": {
+          "button": "B"
+        }
+      },
+      {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "X until the main menu, where the fork ends each checkpoint",
+        "args": {}
+      }
+    ]
+  }
+}

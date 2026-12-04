@@ -3,7 +3,7 @@ module SB = Pokemon_battle.Scripted_battle
 
 let default_move_slots = [ 0; 2; 3; 1 ]
 let default_max_menus = 60
-let default_event_timeout_ms = 120_000
+let default_event_timeout_ms = 240_000
 let default_send_ins = List.init 5 (fun i -> { BS.slot = i + 1; then_ = None })
 
 let make_script ?heal () : unit BS.t =

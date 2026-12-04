@@ -202,20 +202,36 @@ let run_series ~program ~options ~viewport plan_dir (f : unit Run_flags.flags) =
        (run_plans ~mode ~save_after_pass:f.save_after_pass
           ~retries_override:f.retries ~runs_dir:f.runs_dir ~policy inputs plans))
 
-(* The wire logs replayed so far were recorded before a passing end was saved
-   in the game, so a replay makes no end save. *)
-let replay_attempt ~save_end ~dir inputs checkpoint (backend : Wire.backend) =
+let replay_body ~reload ~save_end inputs checkpoint ~log
+    ~(backend : Wire.backend) report =
+  let run () =
+    run_checkpoint ~mode:Trials.Testing inputs ~save_end checkpoint ~log
+      ~backend report
+  in
+  if not reload then run ()
+  else
+    match
+      Switch_series.reload_game_save Sv_autostory.Live_enter_save.run ~log
+        ~picture:backend.viewport
+    with
+    | Ok () -> run ()
+    | Error reason -> failed ~repeats:true ~at:"reload" ~reason
+
+let replay_attempt ~reload ~save_end ~dir inputs checkpoint
+    (backend : Wire.backend) =
   let log = Watch_report.log print_endline in
   let report = Sv_engine.Plan_watch.create checkpoint in
+  let expectation =
+    if reload then Switch.Initial_screen.In_game_or_home
+    else start_screen checkpoint
+  in
   let result =
     match
-      Switch.Initial_screen.check ~log ~picture:backend.viewport
-        (start_screen checkpoint)
+      Switch.Initial_screen.check ~log ~picture:backend.viewport expectation
     with
     | Error reason -> failed ~repeats:true ~at:"start" ~reason
     | Ok () ->
-        run_checkpoint ~mode:Trials.Testing inputs ~save_end checkpoint ~log
-          ~backend report
+        replay_body ~reload ~save_end inputs checkpoint ~log ~backend report
   in
   match result with
   | Ok () -> Ok 0
@@ -230,7 +246,7 @@ let replay_decls =
   Sv_actions.New_game_choices.decls
   @ [ Sv_actions.Game_choice.decl; Sv_actions.Starter_choice.decl ]
 
-let replay ?(save_end = false) wirelog file args =
+let replay ?(reload = false) ?(save_end = false) wirelog file args =
   let* pairs =
     Engine_expand.Table_decode.all_ok (List.map Run_options.pair args)
   in
@@ -239,5 +255,5 @@ let replay ?(save_end = false) wirelog file args =
   let* log = Replay.log_of_file wirelog in
   let* inputs = Sv_inputs.read ~options [ plan ] in
   Replay.check_with_backend log
-    (replay_attempt ~save_end ~dir:(Filename.dirname wirelog) inputs
+    (replay_attempt ~reload ~save_end ~dir:(Filename.dirname wirelog) inputs
        plan.checkpoint)

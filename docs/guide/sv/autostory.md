@@ -41,7 +41,7 @@ A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.06-olive-roll-trainer-2 --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.09-cortondo-gym-battle --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -97,8 +97,10 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.04-cortondo-gym-reception | Register at Cortondo Gym reception and reach Cortondo (West) Pokecenter |
 | 02.05-olive-roll-trainer-1 | Ride to Olive Roll arena and defeat Trainer 1 |
 | 02.06-olive-roll-trainer-2 | Re-enter Olive Roll arena and defeat Trainer 2 |
+| 02.08-cortondo-gym-entry | Heal and enter Cortondo Gym lobby |
+| 02.09-cortondo-gym-battle | Defeat Cortondo Gym Leader Katy (Bug Badge) |
 
-<!-- plans: f0e83182db8a -->
+<!-- plans: dd6f23c92d5d -->
 <!-- /generated -->
 
 ## When it stops

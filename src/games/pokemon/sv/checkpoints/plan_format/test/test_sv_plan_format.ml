@@ -85,7 +85,11 @@ type action = Sv_rules.Action.t =
   | Walk of walk
   | Press_button of { button : button; count : int; wait_ms : int }
   | Mash_button of { button : button; duration_ms : int; wait_ms : int }
-  | Mash_until_overworld of { button : button; b_after_a : bool }
+  | Mash_until_overworld of {
+      button : button;
+      b_after_a : bool;
+      stop_on_overworld : bool;
+    }
   | Open_menu
   | Trainer_battle of { heal_max_uses : int; terastallize : bool }
   | Fly of { zoom : map_zoom; x : float; y : float; hold_ms : int }
@@ -288,13 +292,23 @@ let decode_cases =
           "unknown button \"Start\".";
     "the mash: A only by default"
     >:: decodes_to "mash_until_overworld" {|{}|}
-          (Mash_until_overworld { button = A; b_after_a = false });
+          (Mash_until_overworld
+             { button = A; b_after_a = false; stop_on_overworld = false });
     "the mash: B only"
     >:: decodes_to "mash_until_overworld" {|{"button": "B"}|}
-          (Mash_until_overworld { button = B; b_after_a = false });
+          (Mash_until_overworld
+             { button = B; b_after_a = false; stop_on_overworld = false });
     "the mash: B after A"
     >:: decodes_to "mash_until_overworld" {|{"b_after_a": true}|}
-          (Mash_until_overworld { button = A; b_after_a = true });
+          (Mash_until_overworld
+             { button = A; b_after_a = true; stop_on_overworld = false });
+    "the mash: stop_on_overworld"
+    >:: decodes_to "mash_until_overworld" {|{"stop_on_overworld": true}|}
+          (Mash_until_overworld
+             { button = A; b_after_a = false; stop_on_overworld = true });
+    "the mash: invalid stop_on_overworld refused"
+    >:: refused "mash_until_overworld" {|{"stop_on_overworld": "yes"}|}
+          "stop_on_overworld is not true or false.";
     "the mash: unknown button refused"
     >:: refused "mash_until_overworld" {|{"button": "Start"}|}
           "unknown button \"Start\".";
@@ -362,7 +376,9 @@ let catch_tutorial_plan _ =
                        ];
                    until = Some (Dialog Directional);
                  });
-            Own (Mash_until_overworld { button = A; b_after_a = true });
+            Own
+              (Mash_until_overworld
+                 { button = A; b_after_a = true; stop_on_overworld = false });
             Own Open_menu;
           ]))
 

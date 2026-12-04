@@ -1,7 +1,8 @@
 (** How SV's plans write {!Sv_rules}: zones
     ({!Engine_plan_format.Zone_pose_decode}), SV's own event kinds
     ([opening_movie], [walk] with {!Walk_decode}'s args, [mash_until_overworld]
-    with optional [button] (default ["A"]) and [b_after_a] (default false),
-    [open_menu]), and empty postconditions. *)
+    with optional [button] (default ["A"]), [b_after_a] (default false) and
+    [stop_on_overworld] (default false), [open_menu]), and empty postconditions.
+*)
 
 include Engine_plan_format.Plan_format.PLAN_FORMAT with module T = Sv_rules
