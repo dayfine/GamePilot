@@ -131,7 +131,8 @@ let run_trial ~mode ~options ~policy ~save_after_pass ~retries_override
       ~mode:(Trials.mode_to_string mode)
       ~n:trial.number ~attempt
       ~already_at_start:(Series_chain.trial_already_at_start trial ~attempt)
-      ~expectation:(initial_screen_of checkpoint) ?reload_save
+      ~expectation:(initial_screen_of checkpoint)
+      ?reload_save
       ~create_report:(fun () ->
         Swsh_engine.Plan_watch.create ~watch_run checkpoint)
       ~failed ~result_of
