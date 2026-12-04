@@ -13,12 +13,16 @@
       {
         "id": "leave_home",
         "kind": "walk",
-        "why": "Walk south out the front door of Postwick Home.",
+        "why": "Walk west from the kitchen into the entryway, then south out the front door of Postwick Home.",
         "args": {
           "legs": [
             [
+              270,
+              1800
+            ],
+            [
               180,
-              2500
+              2000
             ]
           ],
           "end": "fade_black",
