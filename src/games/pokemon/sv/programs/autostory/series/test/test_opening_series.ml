@@ -81,6 +81,7 @@
    background. In opening it clears after the first move. In still_seated it
    remains, and the final request saves the failure frame (path redacted). *)
 open OUnit2
+open Matchers
 module Runs = Sv_autostory_series.Runs
 
 let plan_dir = "../../plans"
@@ -164,16 +165,16 @@ let with_recorded_menu plan run =
   let plan = Yojson.Safe.from_file plan in
   let checkpoint = member "checkpoint" plan in
   let events = to_list (member "events" checkpoint) in
-  let recorded_events =
+  let ending, earlier =
     match List.rev events with
-    | last :: rest ->
-        assert_equal "ensure_overworld" (to_string (member "kind" last));
-        let menu =
-          `Assoc [ ("id", `String "open_menu"); ("kind", `String "open_menu") ]
-        in
-        List.rev (menu :: rest)
-    | [] -> assert_failure "expected a recorded menu at the end of the plan"
+    | last :: rest -> (Some (to_string (member "kind" last)), rest)
+    | [] -> (None, [])
   in
+  assert_that ending (is_some_and (equal_to ~printer:Fun.id "ensure_overworld"));
+  let menu =
+    `Assoc [ ("id", `String "open_menu"); ("kind", `String "open_menu") ]
+  in
+  let recorded_events = List.rev (menu :: earlier) in
   let patch record key value =
     `Assoc
       (List.map
@@ -191,9 +192,9 @@ let with_recorded_menu plan run =
 let replay ?(reload = false) ?(save_end = false) ?(plan = plan) ?(options = [])
     ?(recorded_menu = false) log code _ =
   let run path =
-    match Runs.replay ~reload ~save_end log path options with
-    | Ok actual -> assert_equal ~printer:string_of_int code actual
-    | Error message -> assert_failure message
+    assert_that
+      (Runs.replay ~reload ~save_end log path options)
+      (is_ok_and_holds (equal_to ~printer:string_of_int code))
   in
   if recorded_menu then with_recorded_menu plan run else run plan
 
