@@ -44,6 +44,130 @@ Putting the 9 species in `(Kitakami ∩ Blueberry) \ Galar` first counts each of
 
 The exact `end_index`, box counts, and resulting dex counts are recorded under `sections[2].milestones` in [`home-swsh-sv-dex-boxes.json`](home-swsh-sv-dex-boxes.json).
 
+## Fill the HOME boxes from spare Pokémon
+
+The living dex uses pairs of boxes. Boxes 1 and 2 cover National Dex 001–030,
+boxes 3 and 4 cover 031–060, and the pattern continues through boxes 69 and 70.
+The odd box in each pair holds the canonical copies. The even boxes hold
+duplicates and variants. An even-box slot can be empty or contain a different
+species, so read the Pokémon in each slot before assigning a move.
+
+Scan the even boxes and HOME boxes **251–260**, which supplied the Violet
+registrations in the appendix. A registration records what reached Violet.
+The current HOME slot inventory determines what can fill the new layout.
+
+### Plan the moves and generate the missing list
+
+Use [the planner](../../dev/home/plan_dex_boxes.py) with a snapshot of the source
+boxes and the 29 destination boxes. Choose a separate contiguous range. The
+first 9 boxes hold the shared section, the next 6 hold SwSh-only, and the last
+14 hold SV-only. For example, with a start of 261 the three ranges are 261–269,
+270–275, and 276–289. Slots follow the species order in the layout JSON, left
+to right across each row, then top to bottom. Each section starts in slot 1
+of its first box.
+
+The snapshot is a JSON object keyed by HOME box number as a string. Each
+required box has a 30-element array in slot order. Use `null` for a verified
+empty slot and a record such as
+`{"national_dex": 194, "form": "paldean", "games": ["sv"]}` for a Pokémon.
+List the games where that form can enter and cover the dex entry required by
+the layout. For a shared slot, check both games. For example, a Paldean
+Wooper cannot fill the shared Wooper slot.
+
+```sh
+python3 dev/home/plan_dex_boxes.py home-inventory.json --destination-start 261 > home-dex-plan.json
+jq '.missing[] | [.section, .national_dex, .destination.box, .destination.slot] | @tsv' -r home-dex-plan.json
+```
+
+The planner reports the eligible moves, preferring boxes 251–260 when two
+copies can do the same job. It preserves compatible Pokémon already in
+place. The `missing` list gives the National Dex number and destination for
+each Pokémon still needed after the available moves. `blocked` lists
+destination slots that hold the wrong Pokémon or form and shows the
+replacement source when one is available. Resolve those slots before
+moving replacements. `occupied_padding` lists Pokémon in unused slots at
+the end of each section. Review those before round-tripping whole boxes.
+
+For an unsaved trial, add `--limit 10`. A limited run accepts omitted boxes
+and the string `"unknown"` for unread slots. It proposes moves only from
+observed Pokémon into observed empty slots. A partial inventory produces
+`null` for the missing list because the unscanned boxes could contain those
+species.
+
+Take a fresh snapshot after the moves and pass `--verify-after after.json`
+with the same original snapshot, destination start, and limit. The command
+requires each source slot to be empty and each destination slot to show the
+expected National Dex number and form with the same game eligibility. A
+missing observation or mismatch fails verification. In the first console
+trial, leave the changes unsaved and discard them when exiting HOME.
+
+Apply the moves in Pokémon HOME, refresh the snapshot, and run the planner
+again to update the missing list. The planner reads a supplied snapshot and
+writes a report. Automated scanning and moves require a HOME reader that
+can verify the species and form at both ends of a transfer.
+
+### Ten-move console trial
+
+On Console A, the limited plan moved Charmander from box 251 slot 2 to box
+261 slot 1 and nine Pokémon from even box 32 into box 264 slots 13–21.
+The trial staged the transfers in an empty Violet Box 1 and verified all
+ten source vacancies and destination identities against screenshots.
+The other slots in the four HOME boxes matched their pre-trial contents,
+and Violet Box 1 was empty again. After exiting without saving, all four
+HOME boxes matched their pre-trial contents when reopened.
+
+### Move efficiency and runtime by milestone
+
+The ten-move trial took **3 min 34 sec** from the first selected Pokémon
+through the final screenshot. The wire log recorded **348 button presses**,
+including 40 pickups and drops. The batch staged each Pokémon in the
+matching Violet slot, then unloaded in destination-slot order.
+
+The planner now compares source-first and destination-first routing with
+batches of 15, 20, 25, or 30. It groups pickups and drops by box and can
+choose staging slots near the HOME pane, then order pickups and drops by
+cursor travel. The report's `routing.batches` gives the staging slots and
+the two visit orders. Empty the staging box between batches. Use
+`--milestone kitakami_150` or another milestone from `--help` to restrict
+moves and estimates to that target without changing the destination layout.
+For a milestone report, scan the source boxes and just the listed milestone
+destination boxes.
+
+For the same ten moves, the model reduces in-box cursor presses from 282
+to 220 (**22% fewer**) and keeps four box visits and 40 pickups and drops.
+The input savings are about **22 seconds** at the trial's scripted pace.
+The resulting move estimate is **2 min 11 sec to 2 min 35 sec** with
+8–14 seconds per box visit. The optimized route has been dry-run against
+the trial inventory.
+
+The table models an empty destination layout and one eligible extra for
+every target, in its National Dex slot in the even source box. The planner
+uses 0.36 seconds per cursor input, 0.50 seconds per pickup or drop, and
+8–14 seconds per HOME box visit. Box fill includes staging and navigation.
+Inventory scanning, resolving blocked slots, obtaining missing Pokémon,
+and manual species checks add time. Run the planner on the real inventory
+for its current move count and estimate.
+
+| Milestone | Target Pokémon | Fill the HOME boxes | Register in game and return to HOME |
+|---|---:|---:|---:|
+| SwSh Base Galar 400 | 400 | 87–98 min (1 h 27–38 min) | 5–7 min for 15 boxes in one range, projected |
+| SV Kitakami 150 | 289 | 63–71 min (1 h 03–11 min) | 6–9 min for 11 boxes in two ranges |
+| SV Kitakami 150 + Blueberry 200 | 404 | 89–101 min (1 h 29–41 min) | 7–10 min for 15 boxes in two ranges |
+| SV Full DLC | 494 | 111–127 min (1 h 51 min–2 h 07 min) | 8–11 min for 18 boxes in two ranges |
+| SV Full Standard | 661 | 149–170 min (2 h 29–50 min) | 9–12 min for 23 boxes in two ranges |
+| All SwSh and SV boxes | 817 | 184–210 min (3 h 04–30 min) | 14–20 min across both games, including the SwSh projection |
+
+Registration estimates use the December 2 Scarlet round trip of HOME boxes
+241–250. Ten boxes took **4 min 45 sec** end to end, with steady-state
+deposit and return at about **14 seconds per box** combined. The ranges above
+allow 2–3 minutes per contiguous run for launch, both saves, and closing,
+plus 13–17 seconds per box. At destination start 261, SwSh uses boxes
+261–275. SV uses 261–269 and the relevant prefix starting at 276.
+The current round-trip runner handles one contiguous range in SV at a time.
+Each row is a standalone estimate from an empty layout. For a later
+milestone on the same collection, reuse filled boxes and calculate only
+the outstanding moves.
+
 ## Notes
 
 ### Blueberry extras (entries 241–243)
