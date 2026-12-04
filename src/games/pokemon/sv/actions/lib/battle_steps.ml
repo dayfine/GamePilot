@@ -93,11 +93,14 @@ let poll_event ~seen_battle =
       if overworld_shown () then `Event B.Battle_over else `Retry
   | _ -> poll_menu ~seen_battle
 
-let advance_button ~seen_battle ~start now =
-  if !seen_battle && now - start >= post_battle_a_after_ms then Wire.A
-  else Wire.B
+let advance_button ~seen_battle ~confirm_intro ~start now =
+  let confirm =
+    if !seen_battle then now - start >= post_battle_a_after_ms
+    else confirm_intro
+  in
+  if confirm then Wire.A else Wire.B
 
-let next_event ~seen_battle ~timeout_ms =
+let next_event ~seen_battle ~confirm_intro ~timeout_ms =
   let start = now_ms () in
   let deadline = start + timeout_ms in
   let rec loop () =
@@ -107,7 +110,7 @@ let next_event ~seen_battle ~timeout_ms =
     | `Advance when now_ms () >= deadline -> B.Timed_out
     | `Advance ->
         press ~cooldown_ms:dialog_cooldown_ms
-          (advance_button ~seen_battle ~start (now_ms ()));
+          (advance_button ~seen_battle ~confirm_intro ~start (now_ms ()));
         loop ()
   in
   loop ()
@@ -166,10 +169,16 @@ let confirm_send_in ~log slot =
     press ~cooldown_ms:settle_ms Wire.B;
     false)
 
+let send_in_slot ~log slot =
+  step_cursor ~read:party_menu ~max_steps:party_slots slot
+  && confirm_send_in ~log slot
+
 let send_in ~log ~slot =
-  if step_cursor ~read:party_menu ~max_steps:party_slots slot then
-    confirm_send_in ~log slot
-  else false
+  let backups = List.init (party_slots - 1) (fun index -> index + 1) in
+  send_in_slot ~log slot
+  || List.exists
+       (fun backup -> backup <> slot && send_in_slot ~log backup)
+       backups
 
 let rec press_times n button =
   if n > 0 then (
@@ -220,11 +229,12 @@ let noop_level_up : L.game_steps =
     log = ignore;
   }
 
-let make ?(terastallize = false) ~log () : unit B.game_steps =
+let make ?(terastallize = false) ?(confirm_intro = false) ~log () :
+    unit B.game_steps =
   let seen_battle = ref false in
   let terastallized = ref false in
   {
-    next_event = next_event ~seen_battle;
+    next_event = next_event ~seen_battle ~confirm_intro;
     use_move = use_move ~log ~terastallize ~terastallized;
     switch_to = (fun ~slot:_ -> false);
     send_in = send_in ~log;

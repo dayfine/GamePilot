@@ -1,0 +1,127 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "DLC 1 (The Teal Mask) unlock",
+    "notes": "Starts at the Mossui Town entrance. Approaches the Community Center, battles Carmine, clears the welcome and overnight scenes, battles Kieran, and clears Director Clavell's Blueberry Academy call. Ends with free control in Mossui Town."
+  },
+  "checkpoint": {
+    "id": "02.12-mossui-town-intro",
+    "title": "Battle Carmine and Kieran in Mossui Town",
+    "events": [
+      {
+        "id": "approach_community_center",
+        "kind": "walk",
+        "why": "continue from the Mossui Town entrance toward the Community Center to trigger Kieran and Carmine",
+        "args": {
+          "map": "kitakami_road",
+          "by": "walk",
+          "route": [
+            {
+              "name": "community_center_approach",
+              "to": [248, 67],
+              "radius": 3
+            }
+          ],
+          "end": "dialog_race"
+        }
+      },
+      {
+        "id": "battle_carmine",
+        "kind": "trainer_battle",
+        "why": "clear Kieran and Carmine's intro cutscene, battle Carmine (win or loss advances the story), and return to the overworld outside the Community Center",
+        "args": {}
+      },
+      {
+        "id": "enter_community_center",
+        "kind": "walk",
+        "why": "walk through the Mossui Town Community Center sliding doors",
+        "args": {
+          "sticks": [
+            [0.18, 1.0, 2200]
+          ],
+          "end": "enter_door"
+        }
+      },
+      {
+        "id": "clear_community_center_intro",
+        "kind": "mash_until_overworld",
+        "why": "clear the Caretaker and Ms. Briar community center cutscene stopping immediately on overworld",
+        "args": {
+          "button": "A",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "enter_back_room",
+        "kind": "walk",
+        "why": "walk through the green double doors into the back room to rest",
+        "args": {
+          "sticks": [
+            [-0.18, 1.0, 2500]
+          ],
+          "end": "enter_door"
+        }
+      },
+      {
+        "id": "clear_rest_cutscene",
+        "kind": "mash_until_overworld",
+        "why": "advance the overnight and morning dialogue with B so the last press cannot start a new conversation",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "close_classmate_dialogue",
+        "kind": "mash_until_overworld",
+        "why": "dismiss a nearby classmate's dialogue if it opened when control returned",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "walk_to_carmine",
+        "kind": "walk",
+        "why": "walk forward between the classmates then left past Ms. Briar to stand in front of Carmine",
+        "args": {
+          "sticks": [
+            [0, 1, 1350],
+            [-1, 0, 1000]
+          ]
+        }
+      },
+      {
+        "id": "talk_to_carmine",
+        "kind": "walk",
+        "why": "face Carmine before pressing A so the walk opens her orienteering dialogue",
+        "args": {
+          "sticks": [
+            [0.55, 1, 180]
+          ],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0.55, 1]
+        }
+      },
+      {
+        "id": "battle_kieran",
+        "kind": "trainer_battle",
+        "why": "clear Carmine's orienteering kickoff, battle Kieran, and clear Director Clavell's Blueberry Academy Rotom Phone call",
+        "args": {
+          "confirm_intro": true
+        }
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control after Clavell\u2019s call",
+        "args": {}
+      }
+    ]
+  }
+}

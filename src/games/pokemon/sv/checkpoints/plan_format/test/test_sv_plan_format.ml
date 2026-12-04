@@ -92,7 +92,11 @@ type action = Sv_rules.Action.t =
     }
   | Open_menu
   | Ensure_overworld
-  | Trainer_battle of { heal_max_uses : int; terastallize : bool }
+  | Trainer_battle of {
+      heal_max_uses : int;
+      terastallize : bool;
+      confirm_intro : bool;
+    }
   | Olive_roll
   | Fly of { zoom : map_zoom; x : float; y : float; hold_ms : int }
 [@@deriving show]
@@ -319,17 +323,25 @@ let decode_cases =
     "olive_roll" >:: decodes_to "olive_roll" {|{}|} Olive_roll;
     "trainer_battle default heal_max_uses and terastallize"
     >:: decodes_to "trainer_battle" {|{}|}
-          (Trainer_battle { heal_max_uses = 0; terastallize = false });
+          (Trainer_battle
+             { heal_max_uses = 0; terastallize = false; confirm_intro = false });
     "trainer_battle with heal_max_uses"
     >:: decodes_to "trainer_battle" {|{"heal_max_uses": 5}|}
-          (Trainer_battle { heal_max_uses = 5; terastallize = false });
+          (Trainer_battle
+             { heal_max_uses = 5; terastallize = false; confirm_intro = false });
     "trainer_battle with terastallize"
     >:: decodes_to "trainer_battle" {|{"terastallize": true}|}
-          (Trainer_battle { heal_max_uses = 0; terastallize = true });
+          (Trainer_battle
+             { heal_max_uses = 0; terastallize = true; confirm_intro = false });
     "trainer_battle with heal_max_uses and terastallize"
     >:: decodes_to "trainer_battle"
           {|{"heal_max_uses": 5, "terastallize": true}|}
-          (Trainer_battle { heal_max_uses = 5; terastallize = true });
+          (Trainer_battle
+             { heal_max_uses = 5; terastallize = true; confirm_intro = false });
+    "trainer battle can accept a challenge in its intro"
+    >:: decodes_to "trainer_battle" {|{"confirm_intro": true}|}
+          (Trainer_battle
+             { heal_max_uses = 0; terastallize = false; confirm_intro = true });
     "trainer_battle negative heal_max_uses refused"
     >:: refused "trainer_battle" {|{"heal_max_uses": -1}|}
           "heal_max_uses must be non-negative.";
