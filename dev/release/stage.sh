@@ -83,6 +83,8 @@ done
 find src/games \( -name assets -o -name places -o -name fragments \) -type d | sort | while IFS= read -r dir; do
   copy_tree "$dir"
 done
+# SwSh waypoint maps, read by a plan's walk_route
+copy_tree "src/games/pokemon/swsh/maps"
 find "$OUT_DIR/data" -type d -name extract -exec rm -rf {} + 2>/dev/null || true
 find "$OUT_DIR/data" -type f \( -name '*.ml' -o -name '*.mli' -o -name 'dune' \) -delete 2>/dev/null || true
 

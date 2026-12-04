@@ -1,0 +1,23 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {},
+  "checkpoint": {
+    "id": "scripted-walk-route",
+    "title": "Walk the Wedgehurst map from the Route 1 bridge to the Lab door",
+    "events": [
+      {
+        "id": "walk_to_lab",
+        "kind": "walk_route",
+        "why": "Walk the mapped route from the bridge into Leon's cutscene at the Lab door.",
+        "args": {
+          "map": "wedgehurst",
+          "from": "route1_bridge",
+          "to": "lab_door",
+          "end": "dialog"
+        }
+      }
+    ]
+  }
+}

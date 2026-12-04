@@ -6,6 +6,7 @@ type game_steps = {
   mash_until_overworld :
     flee:bool -> b_after_a:bool -> (unit, Engine_run.Failure.cause) result;
   open_menu : unit -> (unit, Engine_run.Failure.cause) result;
+  load_map : string -> (Pokemon_waypoint.Waypoint_map.t, string) result;
   game_actions : (string * Swsh_engine.Game.game_action) list;
   read_position : unit -> Swsh_engine.Pose.observed option;
   run_builtin : Swsh_engine.Plan.event -> (unit, Failure.cause) result;
@@ -126,11 +127,56 @@ and recover_stall steps ~clear_battles remaining ~slide_heading_deg ~cause
       try_sidestep steps ~clear_battles remaining ~slide_heading_deg ~cause
         battles_left sidesteps_left
 
+module Route_compiler = Pokemon_waypoint.Route_compiler
+module Waypoint_map = Pokemon_waypoint.Waypoint_map
+
+let route_failure code detail = Error (Failure.cause ~repeats:true code detail)
+
+let map_stop : Swsh_rules.Route_stop.t -> Waypoint_map.stop_mode = function
+  | Wall -> Wall
+  | Dialog -> Dialog
+  | Door -> Door
+  | Trainer_pan -> Trainer_pan
+  | Time -> Time
+
+let with_last_stop last_stop legs =
+  match (last_stop, List.rev legs) with
+  | Some stop, (last : Route_compiler.leg) :: preceding ->
+      List.rev ({ last with stop = map_stop stop } :: preceding)
+  | _ -> legs
+
+let compiled_legs (route : Swsh_rules.walk_route) map =
+  match
+    Route_compiler.compile map ~from_node:route.from_node ~to_node:route.to_node
+  with
+  | Error reason -> route_failure "route_compile" reason
+  | Ok [] -> route_failure "route_empty" "walk_route needs two distinct nodes"
+  | Ok legs when List.exists (fun (leg : Route_compiler.leg) -> leg.grass) legs
+    ->
+      route_failure "route_grass" "walk_route does not clear wild battles"
+  | Ok legs -> Ok (with_last_stop route.last_stop legs)
+
+let route_legs steps (route : Swsh_rules.walk_route) =
+  match steps.load_map route.map with
+  | Error reason -> route_failure "route_map" reason
+  | Ok map -> compiled_legs route map
+
+let leg_line map (leg : Route_compiler.leg) =
+  Printf.sprintf "SwSh route %s: %s -> %s, %.0f deg, %d ms, until %s" map
+    leg.from_node leg.to_node leg.heading_deg leg.duration_ms
+    (Waypoint_map.stop_mode_to_string leg.stop)
+
+let walk_route steps (route : Swsh_rules.walk_route) =
+  let* legs = route_legs steps route in
+  List.iter (fun leg -> steps.log (leg_line route.map leg)) legs;
+  Screen_walk.run_waypoint_legs ~style:route.route_style steps.walk legs
+
 let run_own steps _ : Swsh_rules.Action.t -> _ = function
   | Walk walk -> run_walk steps ~clear_battles:false walk 0 max_stall_sidesteps
   | Walk_clearing_battles walk ->
       run_walk steps ~clear_battles:true walk max_cleared_battles
         max_stall_sidesteps
+  | Walk_route route -> walk_route steps route
   | Mash_until_overworld { b_after_a } ->
       steps.mash_until_overworld ~flee:false ~b_after_a
   | Open_menu -> steps.open_menu ()
