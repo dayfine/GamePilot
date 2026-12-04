@@ -75,10 +75,22 @@
       {
         "id": "walk_up_wedgehurst_road",
         "kind": "walk",
-        "why": "Walk straight east from the Wedgehurst plaza along Wedgehurst street into Sonia and Hop's cutscene in front of Magnolia's Lab.",
+        "why": "Walk straight east from the Wedgehurst plaza along Wedgehurst street until the fence posts in front of the Lab stop the player.",
         "args": {
           "legs": [
             [90, 15500]
+          ],
+          "end": "wall",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "walk_to_lab_door",
+        "kind": "walk",
+        "why": "Walk north up to the Lab door, where Leon stands, into Sonia and Hop's cutscene.",
+        "args": {
+          "legs": [
+            [0, 4000]
           ],
           "end": "dialog",
           "style": "steer"
