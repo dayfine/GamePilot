@@ -498,7 +498,7 @@ int run_capture_check(const Flags& flags) {
   const std::string& from =
       flags.replay.empty() ? flags.capture : flags.replay;
   cv::Mat frame;
-  if (!source->read(frame) || frame.empty()) {
+  if (!gamepilot::read_warmup_frame(*source, clock, frame)) {
     std::fprintf(stderr, "daemon: no frame from %s\n", from.c_str());
     return 1;
   }
