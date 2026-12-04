@@ -107,6 +107,9 @@ and recover_stall steps ~clear_battles remaining ~slide_heading_deg ~cause
       resume_after_clear steps ~clear_battles remaining (battles_left - 1)
         sidesteps_left
   | Error _ -> Error cause
+  | Ok () when remaining.stop_on_wall ->
+      steps.log "SwSh walk: wall reached.";
+      Ok ()
   | Ok () ->
       try_sidestep steps ~clear_battles remaining ~slide_heading_deg ~cause
         battles_left sidesteps_left
