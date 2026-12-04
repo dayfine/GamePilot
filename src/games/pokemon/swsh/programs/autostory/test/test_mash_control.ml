@@ -279,6 +279,43 @@ let test_flee_trainer_fallback _ =
          Wire.X;
        ])
 
+let test_talk_until_battle_stops_at_battle _ =
+  let screens = [ dialog_screen; dialog_screen; battle_screen 0 ] in
+  let steps, pressed, closed = fake_game_steps screens in
+  let result = Mash.talk ~until_battle:true steps ~timeout_ms:long_timeout_ms in
+  assert_that result is_ok_unit;
+  assert_that (closed ()) (equal_to ~printer:string_of_int 0);
+  (* A to talk, A through the dialog, nothing on the battle menu. *)
+  assert_that (pressed ())
+    (equal_to ~printer:button_list_printer [ Wire.A; Wire.A ])
+
+let test_talk_until_battle_without_battle _ =
+  let screens = [ dialog_screen; dialog_screen ] @ open_menu_probe in
+  let steps, pressed, closed = fake_game_steps screens in
+  let result = Mash.talk ~until_battle:true steps ~timeout_ms:long_timeout_ms in
+  assert_that result is_ok_unit;
+  assert_that (closed ()) (equal_to ~printer:string_of_int 1);
+  assert_that (pressed ())
+    (equal_to ~printer:button_list_printer [ Wire.A; Wire.A; Wire.X ])
+
+let test_talk_fights_battle_by_default _ =
+  let screens =
+    [ dialog_screen; battle_screen 3; battle_screen 0 ] @ open_menu_probe
+  in
+  let steps, pressed, _closed = fake_game_steps screens in
+  let result = Mash.talk steps ~timeout_ms:long_timeout_ms in
+  assert_that result is_ok_unit;
+  assert_that
+    (List.mem Wire.Down (pressed ()))
+    (equal_to ~printer:string_of_bool ~msg:"navigated the battle menu" true)
+
+let test_talk_no_text _ =
+  let steps, _pressed, _closed = fake_game_steps [] in
+  match Mash.talk ~until_battle:true steps ~timeout_ms:long_timeout_ms with
+  | Error (cause : Engine_run.Failure.cause) ->
+      assert_that cause.code (equal_to ~printer:Fun.id "talk_no_text")
+  | Ok () -> assert_failure "talk with no dialog returned Ok"
+
 let () =
   run_test_tt_main
     ("swsh_mash_control"
@@ -293,4 +330,11 @@ let () =
            >:: test_faint_switch_recovery_after_picked_move;
            "flee wild battle" >:: test_flee_wild_battle;
            "flee trainer fallback" >:: test_flee_trainer_fallback;
+           "talk until battle stops at battle"
+           >:: test_talk_until_battle_stops_at_battle;
+           "talk until battle without battle"
+           >:: test_talk_until_battle_without_battle;
+           "talk fights battle by default"
+           >:: test_talk_fights_battle_by_default;
+           "talk no text" >:: test_talk_no_text;
          ])
