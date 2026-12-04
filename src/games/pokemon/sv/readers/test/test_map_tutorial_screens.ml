@@ -115,8 +115,8 @@ let zh_hant_case (name, map) =
       assert_that (reading probes)
         (equal_to ~printer:show_reading { blank with map })
 
-let overworld_rejects_large_yellow_patch _ =
-  let ball_at fraction : Effects.measurements =
+let overworld_accepts_yellow_ball _ =
+  let ball_at ?(green = 210.) fraction : Effects.measurements =
     {
       seq = 1;
       t_ms = 0.;
@@ -124,13 +124,15 @@ let overworld_rejects_large_yellow_patch _ =
         [
           ( "sv.overworld_ball",
             Wire.Color_count
-              { fraction; mean = Some { r = 250.; g = 210.; b = 28. } } );
+              { fraction; mean = Some { r = 250.; g = green; b = 28. } } );
         ];
     }
   in
   assert_that (Overworld.shown (ball_at 0.21)) (equal_to true);
   assert_that (Overworld.shown (ball_at 0.31)) (equal_to true);
-  assert_that (Overworld.shown (ball_at 0.36)) (equal_to false)
+  assert_that (Overworld.shown (ball_at 0.36)) (equal_to false);
+  (* The Academy bench is within the ball's fraction but is more orange. *)
+  assert_that (Overworld.shown (ball_at ~green:163. 0.21)) (equal_to false)
 
 let () =
   run_test_tt_main
@@ -138,8 +140,8 @@ let () =
     >::: [
            "every frame has an expectation" >:: every_frame_expected;
            "every frame shifted 9 ways" >:: every_frame_shifted;
-           "overworld rejects large yellow patch"
-           >:: overworld_rejects_large_yellow_patch;
+           "overworld accepts the radar ball and rejects scenery"
+           >:: overworld_accepts_yellow_ball;
          ]
          @ List.map frame_case expected
          @ List.map shifted_case shifted
