@@ -74,7 +74,7 @@
         "why": "Cross east through the Route 1 tall grass to the bypass path, clearing any wild encounters.",
         "args": {
           "legs": [
-            [90, 5500]
+            [90, 6200]
           ],
           "end": "done",
           "style": "steer"
@@ -110,7 +110,7 @@
         "why": "Cross the Route 1 bridge into the Wedgehurst plaza.",
         "args": {
           "legs": [
-            [5, 10500]
+            [5, 4200]
           ],
           "end": "done",
           "style": "steer"
