@@ -15,8 +15,14 @@ let probes ~picture =
 
 let min_fraction = 0.05
 let max_fraction = 0.35
+let max_red_green_gap = 55.0
 
-let shown m =
-  match Switch.Color_share.read m ball_id with
-  | Some share -> share >= min_fraction && share <= max_fraction
-  | None -> false
+let is_yellow = function
+  | Some { Wire.r; g; _ } -> r -. g <= max_red_green_gap
+  | None -> true
+
+let shown (m : Effects.measurements) =
+  match List.assoc_opt ball_id m.probes with
+  | Some (Wire.Color_count { fraction; mean }) ->
+      fraction >= min_fraction && fraction <= max_fraction && is_yellow mean
+  | _ -> false

@@ -15,4 +15,6 @@ val shown : Effects.measurements -> bool
 (** The overworld: between 5% and 35% of the box yellow (the radar ball alone is
     13 to 25% of the box, rising to ~30% when an objective marker overlaps the
     ball on the minimap; larger solid yellow patches like Pokecenter ground pads
-    during cutscenes exceed 35%). *)
+    during cutscenes exceed 35%), and when the probe reports a mean RGB, its
+    red-minus-green gap is at most 55 (yellow radar ball is ~25 to 38; orange
+    scenery like Naranja Academy's Entrance Hall bench is ~87). *)

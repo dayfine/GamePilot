@@ -22,6 +22,8 @@ The tile is found by HOME's title in Traditional Chinese (朱 for Scarlet, 紫 f
 
 To run 00.01-opening-movie alone, start during the opening movie, or while the seated player’s left-stick prompt is visible. The program assumes you prepared that start. It can recognize Switch system screens, but cannot distinguish another in-game scene before it starts pressing A.
 
+02.10-teal-mask-unlock starts outside Cortondo Gym after Katy's Bug Badge. It flies to the Academy and joins Ms. Briar's field trip, then opens the main menu at the Kitakami bus stop so you can save.
+
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
@@ -41,7 +43,7 @@ A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.09-cortondo-gym-battle --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.10-teal-mask-unlock --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -99,8 +101,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.06-olive-roll-trainer-2 | Re-enter Olive Roll arena and defeat Trainer 2 |
 | 02.08-cortondo-gym-entry | Heal and enter Cortondo Gym lobby |
 | 02.09-cortondo-gym-battle | Defeat Cortondo Gym Leader Katy (Bug Badge) |
+| 02.10-teal-mask-unlock | Unlock The Teal Mask and reach the Kitakami bus stop |
 
-<!-- plans: dd6f23c92d5d -->
+<!-- plans: 4e3bba51decc -->
 <!-- /generated -->
 
 ## When it stops

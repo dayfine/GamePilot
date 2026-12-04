@@ -1,0 +1,157 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "DLC 1 (The Teal Mask) unlock",
+    "notes": "Starts outside Cortondo Gym after the Bug Badge. Flies to the Academy, talks to Ms. Briar, and travels to Kitakami. Ends when control returns at the bus stop and the main menu can open."
+  },
+  "checkpoint": {
+    "id": "02.10-teal-mask-unlock",
+    "title": "Unlock The Teal Mask and reach the Kitakami bus stop",
+    "events": [
+      {
+        "id": "open_menu_to_heal",
+        "kind": "open_menu",
+        "why": "open the main menu before flying so the lead Pokemon can Auto Heal after Katy's gym battle",
+        "args": {}
+      },
+      {
+        "id": "auto_heal_lead",
+        "kind": "press_button",
+        "why": "press Minus to Auto Heal the lead Pokemon before heading to Kitakami",
+        "args": {
+          "button": "Minus",
+          "count": 1,
+          "wait_ms": 2000
+        }
+      },
+      {
+        "id": "close_menu_after_heal",
+        "kind": "press_button",
+        "why": "close the main menu back to the overworld",
+        "args": {
+          "button": "B",
+          "count": 1,
+          "wait_ms": 1500
+        }
+      },
+      {
+        "id": "fly_to_academy",
+        "kind": "fly",
+        "why": "open the Paldea map and fly east-northeast from Cortondo Gym to Naranja/Uva Academy",
+        "args": {
+          "zoom": "keep",
+          "x": 0.98,
+          "y": 0.2,
+          "hold_ms": 1605
+        }
+      },
+      {
+        "id": "face_west",
+        "kind": "walk",
+        "why": "turn camera to 270 deg so minimap N is clear of the objective marker at 0 deg",
+        "args": {
+          "legs": [
+            [270.0, 0]
+          ]
+        }
+      },
+      {
+        "id": "mount_ride",
+        "kind": "press_button",
+        "why": "mount Koraidon or Miraidon at the Academy flypoint",
+        "args": {
+          "button": "Plus",
+          "count": 1,
+          "wait_ms": 1500
+        }
+      },
+      {
+        "id": "ride_to_doors",
+        "kind": "walk",
+        "why": "ride due north (right from camera 270 deg) up the stairs to the Academy front doors",
+        "args": {
+          "sticks": [
+            [1.0, 0.0, 3200]
+          ]
+        }
+      },
+      {
+        "id": "center_camera",
+        "kind": "press_button",
+        "why": "press L to snap the camera behind the player facing the Academy front doors",
+        "args": {
+          "button": "L",
+          "count": 1,
+          "wait_ms": 800
+        }
+      },
+      {
+        "id": "enter_academy",
+        "kind": "walk",
+        "why": "walk straight through the Academy front doors into the Entrance Hall",
+        "args": {
+          "sticks": [],
+          "end": "enter_door"
+        }
+      },
+      {
+        "id": "wait_academy_hall",
+        "kind": "mash_until_overworld",
+        "why": "wait for the Academy Entrance Hall to finish loading",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "talk_briar",
+        "kind": "walk",
+        "why": "walk slightly left of center into Ms. Briar spamming A until her dialog starts",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [-0.25, 1.0]
+        }
+      },
+      {
+        "id": "briar_intro",
+        "kind": "mash_until_overworld",
+        "why": "clear Ms. Briar's introduction in the Academy Entrance Hall until control returns in front of her",
+        "args": {
+          "button": "A",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "depart_for_kitakami",
+        "kind": "press_button",
+        "why": "talk to Ms. Briar again and confirm departure for Kitakami",
+        "args": {
+          "button": "A",
+          "count": 3,
+          "wait_ms": 500
+        }
+      },
+      {
+        "id": "travel_to_kitakami",
+        "kind": "mash_until_overworld",
+        "why": "accept the Kitakami field trip, clear the arrival cutscene and Kitakami Pokedex upgrade until at the Mossui Town bus stop",
+        "args": {
+          "button": "A",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "open_menu",
+        "kind": "open_menu",
+        "why": "X until the main menu, where the fork ends each checkpoint",
+        "args": {}
+      }
+    ]
+  }
+}
