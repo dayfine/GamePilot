@@ -6,7 +6,7 @@
     "phase": "verified",
     "retries": 2,
     "source": "PA 028, PokemonSV_AutoStory_Segment_12.cpp (checkpoint_28, part 1)",
-    "notes": "Starts at the Cortondo (East) Pokecenter after completing the Olive Roll gym test. Heals the party, steps onto Cortondo's main avenue, mounts Koraidon/Miraidon, rides west to Cortondo Gym and straight into the double doors via enter_door, and ends inside the Gym lobby with the main menu open."
+    "notes": "Starts at the Cortondo (East) Pokecenter after completing the Olive Roll gym test. Heals the party, steps onto Cortondo's main avenue, mounts Koraidon/Miraidon, rides west to Cortondo Gym and straight into the double doors via enter_door, and ends with free control inside the Gym lobby."
   },
   "checkpoint": {
     "id": "02.08-cortondo-gym-entry",
@@ -89,9 +89,9 @@
         }
       },
       {
-        "id": "open_menu",
-        "kind": "open_menu",
-        "why": "X until the main menu, where the fork ends each checkpoint",
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld",
         "args": {}
       }
     ]

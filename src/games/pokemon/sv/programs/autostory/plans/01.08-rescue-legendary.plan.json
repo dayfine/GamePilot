@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "source": "PA 008, PokemonSV_AutoStory_Segment_04.cpp (checkpoint_08)",
-    "notes": "Starts on Poco Path near the cliff where 01.07-mystery-cry ends. Walks one closed-loop minimap leg to the cliff lookout, falls to the beach, feeds Mom's Sandwich from Key Items, navigates Inlet Grotto past the Houndour wave and Houndoom cutscene, and ends with the main menu open outside the cave exit."
+    "notes": "Starts on Poco Path near the cliff where 01.07-mystery-cry ends. Walks one closed-loop minimap leg to the cliff lookout, falls to the beach, feeds Mom's Sandwich from Key Items, navigates Inlet Grotto past the Houndour wave and Houndoom cutscene, and ends with free control outside the cave exit."
   },
   "checkpoint": {
     "id": "01.08-rescue-legendary",
@@ -31,9 +31,9 @@
         "why": "fall to the beach, feed Mom's Sandwich, and navigate Inlet Grotto past the Houndour wave and Houndoom escape"
       },
       {
-        "id": "open_menu",
-        "kind": "open_menu",
-        "why": "X until the main menu, where the fork ends each checkpoint"
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld"
       }
     ]
   }

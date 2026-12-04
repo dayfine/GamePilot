@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "source": "PA 010, PokemonSV_AutoStory_Segment_05.cpp (checkpoint_10)",
-    "notes": "Starts outside the Poco Path Lighthouse base where 01.09-arven-battle ends. Walks into the Lighthouse door to climb to the roof, turns to 50.03 deg (5.41 rad) and walks forward pressing A until Nemona's dialog starts, mashes A through the Paldea overview cutscene until the overworld returns, and ends with the main menu open."
+    "notes": "Starts outside the Poco Path Lighthouse base where 01.09-arven-battle ends. Walks into the Lighthouse door to climb to the roof, turns to 50.03 deg (5.41 rad) and walks forward pressing A until Nemona's dialog starts, mashes A through the Paldea overview cutscene until the overworld returns, and ends in the overworld."
   },
   "checkpoint": {
     "id": "01.10-lighthouse-nemona",
@@ -36,9 +36,9 @@
         "args": {}
       },
       {
-        "id": "open_menu",
-        "kind": "open_menu",
-        "why": "X until the main menu, where the fork ends each checkpoint"
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld"
       }
     ]
   }

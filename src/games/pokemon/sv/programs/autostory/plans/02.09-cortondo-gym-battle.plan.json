@@ -6,7 +6,7 @@
     "phase": "verified",
     "retries": 2,
     "source": "PA 028, PokemonSV_AutoStory_Segment_12.cpp (checkpoint_28, part 2)",
-    "notes": "Starts inside the Cortondo Gym lobby facing the receptionist. Talks to the receptionist, accepts the Gym Leader challenge, defeats Katy for the Bug Badge (Badge #1), exits the Gym, and ends with the main menu open."
+    "notes": "Starts inside the Cortondo Gym lobby facing the receptionist. Talks to the receptionist, accepts the Gym Leader challenge, defeats Katy for the Bug Badge (Badge #1), exits the Gym, and ends in the overworld."
   },
   "checkpoint": {
     "id": "02.09-cortondo-gym-battle",
@@ -61,9 +61,9 @@
         }
       },
       {
-        "id": "open_menu",
-        "kind": "open_menu",
-        "why": "X until the main menu, where the fork ends each checkpoint",
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld",
         "args": {}
       }
     ]

@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "source": "PA 004, PokemonSV_AutoStory_Segment_02.cpp (checkpoint_04)",
-    "notes": "Starts on the lawn of Nemona's house with the starter in the party, where 01.03-pick-starter ends. Saves first, turns the camera by the minimap's N and walks to the beach, talks to Nemona, mashes A through the battle (losing it is fine: the story goes on), and ends with the main menu open. The legs' headings are the fork's 3.72, 4.55 and 5.27 rad from the N."
+    "notes": "Starts on the lawn of Nemona's house with the starter in the party, where 01.03-pick-starter ends. Saves first, turns the camera by the minimap's N and walks to the beach, talks to Nemona, mashes A through the battle (losing it is fine: the story goes on), and ends in the overworld. The legs' headings are the fork's 3.72, 4.55 and 5.27 rad from the N."
   },
   "checkpoint": {
     "id": "01.04-nemona-battle",
@@ -32,9 +32,9 @@
         "why": "A mashed through her talk and battle, which may be lost (the story goes on)"
       },
       {
-        "id": "open_menu",
-        "kind": "open_menu",
-        "why": "X until the main menu, where the fork ends each checkpoint"
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld"
       }
     ]
   }

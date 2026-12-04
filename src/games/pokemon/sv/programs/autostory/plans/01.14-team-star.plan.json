@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "source": "PA 014, PokemonSV_AutoStory_Segment_08.cpp (checkpoint_14)",
-    "notes": "Starts inside Mesagoza where 01.13-nemona-mesagoza ends. Follows unpacked closed-loop minimap legs over los_platos_mesagoza.pgm north through Mesagoza Plaza and up the grand staircase to Team Star until dialog starts, mashes A through Team Star Grunt 1, the Tera Orb tutorial, and Team Star Grunt 2 until the overworld returns, and ends with the main menu open."
+    "notes": "Starts inside Mesagoza where 01.13-nemona-mesagoza ends. Follows unpacked closed-loop minimap legs over los_platos_mesagoza.pgm north through Mesagoza Plaza and up the grand staircase to Team Star until dialog starts, mashes A through Team Star Grunt 1, the Tera Orb tutorial, and Team Star Grunt 2 until the overworld returns, and ends in the overworld."
   },
   "checkpoint": {
     "id": "01.14-team-star",
@@ -99,9 +99,9 @@
         "args": {}
       },
       {
-        "id": "open_menu",
-        "kind": "open_menu",
-        "why": "X until the main menu, where the fork ends each checkpoint"
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld"
       }
     ]
   }

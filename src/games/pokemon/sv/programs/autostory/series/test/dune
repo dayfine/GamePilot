@@ -68,6 +68,7 @@
   ../../../../assets/maps/mesagoza_cortondo.pgm)
  (libraries
   ounit2
+  yojson
   gamepilot.sv_autostory_series
   gamepilot.run_flags
   gamepilot.run_options))

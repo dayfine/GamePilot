@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "source": "PA 005, PokemonSV_AutoStory_Segment_03.cpp (checkpoint_05)",
-    "notes": "Starts on the beach with the main menu open, where 01.04-nemona-battle ends. Saves first, turns the camera by the minimap's N and walks up from the beach to the gate, talks to Mom, mashes A through her talk (she gives her sandwich), and ends with the main menu open. Where it differs: the fork's legs are 1.92 and 1.13 rad from the N (249.99 and 295.26 degrees here); its first passes just left of the rock by the stairs and from a reloaded save (a few metres east on the court) walked into it on 2 of 6 runs; 242.54 (2.05 rad) turns the walk a little further left of it."
+    "notes": "Starts on the beach with free control, where 01.04-nemona-battle ends. Saves first, turns the camera by the minimap's N and walks up from the beach to the gate, talks to Mom, mashes A through her talk (she gives her sandwich), and ends in the overworld. Where it differs: the fork's legs are 1.92 and 1.13 rad from the N (249.99 and 295.26 degrees here); its first passes just left of the rock by the stairs and from a reloaded save (a few metres east on the court) walked into it on 2 of 6 runs; 242.54 (2.05 rad) turns the walk a little further left of it."
   },
   "checkpoint": {
     "id": "01.05-mom-sandwich",
@@ -31,9 +31,9 @@
         "why": "A mashed through Mom's talk, which gives her sandwich"
       },
       {
-        "id": "open_menu",
-        "kind": "open_menu",
-        "why": "X until the main menu, where the fork ends each checkpoint"
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld"
       }
     ]
   }

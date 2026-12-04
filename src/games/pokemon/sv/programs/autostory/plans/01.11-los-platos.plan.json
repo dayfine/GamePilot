@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "source": "PA 011, PokemonSV_AutoStory_Segment_06.cpp (checkpoint_11)",
-    "notes": "Starts on the Poco Path Lighthouse roof where 01.10-lighthouse-nemona ends. Walks into the roof ladder door to return to ground level, follows unpacked closed-loop minimap legs over los_platos_mesagoza.pgm across the bridge and along the dirt road into Los Platos until Nemona's dialog starts, mashes A through her talk and the Let's Go tutorial until the overworld returns, and ends with the main menu open."
+    "notes": "Starts on the Poco Path Lighthouse roof where 01.10-lighthouse-nemona ends. Walks into the roof ladder door to return to ground level, follows unpacked closed-loop minimap legs over los_platos_mesagoza.pgm across the bridge and along the dirt road into Los Platos until Nemona's dialog starts, mashes A through her talk and the Let's Go tutorial until the overworld returns, and ends in the overworld."
   },
   "checkpoint": {
     "id": "01.11-los-platos",
@@ -75,9 +75,9 @@
         "args": {}
       },
       {
-        "id": "open_menu",
-        "kind": "open_menu",
-        "why": "X until the main menu, where the fork ends each checkpoint"
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld"
       }
     ]
   }

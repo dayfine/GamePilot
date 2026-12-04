@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "source": "PA 019, PokemonSV_AutoStory_Segment_09.cpp (checkpoint_19)",
-    "notes": "Starts in the Director's Office where 01.18-directors-office ends. Walks right and down to the door, mashes A through Nemona's talk into the dorm, walks forward and left to the bed, presses A, mashes A through the sleep and Treasure Hunt time-skip cutscene until waking up in the dorm, and ends with the main menu open."
+    "notes": "Starts in the Director's Office where 01.18-directors-office ends. Walks right and down to the door, mashes A through Nemona's talk into the dorm, walks forward and left to the bed, presses A, mashes A through the sleep and Treasure Hunt time-skip cutscene until waking up in the dorm, and ends in the overworld."
   },
   "checkpoint": {
     "id": "01.19-dorm",
@@ -56,9 +56,9 @@
         "args": {}
       },
       {
-        "id": "open_menu",
-        "kind": "open_menu",
-        "why": "X until the main menu, where the fork ends each checkpoint"
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld"
       }
     ]
   }
