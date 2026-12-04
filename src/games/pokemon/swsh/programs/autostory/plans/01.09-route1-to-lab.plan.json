@@ -16,14 +16,8 @@
         "why": "Walk west from the kitchen into the entryway, then south out the front door of Postwick Home.",
         "args": {
           "legs": [
-            [
-              270,
-              1000
-            ],
-            [
-              180,
-              2000
-            ]
+            [270, 1000],
+            [180, 2000]
           ],
           "end": "fade_black",
           "style": "steer"
@@ -43,26 +37,11 @@
         "why": "Walk down the front steps, across Postwick bridge north of the Wooloo and south of the NPC, then north onto Route 1 into Leon's catch tutorial.",
         "args": {
           "legs": [
-            [
-              180,
-              2000
-            ],
-            [
-              80,
-              4500
-            ],
-            [
-              72,
-              3600
-            ],
-            [
-              355,
-              2200
-            ],
-            [
-              345,
-              15000
-            ]
+            [180, 2000],
+            [80, 4500],
+            [72, 3600],
+            [355, 2200],
+            [345, 15000]
           ],
           "end": "dialog",
           "style": "steer"
@@ -82,14 +61,8 @@
         "why": "Align on Route 1's east stone wall and walk north to the tall-grass bypass opening.",
         "args": {
           "legs": [
-            [
-              90,
-              3000
-            ],
-            [
-              0,
-              5400
-            ]
+            [90, 1400],
+            [0, 3800]
           ],
           "end": "done",
           "style": "steer"
@@ -101,10 +74,7 @@
         "why": "Cross east through the Route 1 tall grass to the bypass path, clearing any wild encounters.",
         "args": {
           "legs": [
-            [
-              90,
-              5500
-            ]
+            [90, 5500]
           ],
           "end": "done",
           "style": "steer"
@@ -116,10 +86,7 @@
         "why": "Walk north around the east side of the Route 1 hill past the sleeping Wooloo.",
         "args": {
           "legs": [
-            [
-              0,
-              4500
-            ]
+            [0, 4500]
           ],
           "end": "done",
           "style": "steer"
@@ -131,10 +98,7 @@
         "why": "Walk west back onto the main Route 1 road north of the sleeping Wooloo.",
         "args": {
           "legs": [
-            [
-              270,
-              4800
-            ]
+            [270, 4800]
           ],
           "end": "done",
           "style": "steer"
@@ -146,10 +110,7 @@
         "why": "Cross the Route 1 bridge into the Wedgehurst plaza.",
         "args": {
           "legs": [
-            [
-              5,
-              10500
-            ]
+            [5, 10500]
           ],
           "end": "done",
           "style": "steer"
@@ -161,14 +122,8 @@
         "why": "Cross south of Charizard and walk straight east along Wedgehurst street into Sonia and Hop's cutscene in front of Magnolia's Lab.",
         "args": {
           "legs": [
-            [
-              180,
-              800
-            ],
-            [
-              90,
-              15500
-            ]
+            [180, 800],
+            [90, 15500]
           ],
           "end": "dialog",
           "style": "steer"
