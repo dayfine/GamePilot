@@ -28,6 +28,10 @@ val back_to_overworld :
 (** [gap_ms] first, then B every [gap_ms], at most 10, until the overworld;
     [overworld_failed] after the tenth. *)
 
+val ensure_overworld : game_steps -> (unit, Engine_run.Failure.cause) result
+(** Waits briefly for the overworld to be available, without controller input.
+*)
+
 val open_menu : game_steps -> (unit, Engine_run.Failure.cause) result
 (** X, then the menu open within 10 s. Else, as the fork's
     [enter_menu_from_overworld] (PokemonSV_MenuNavigation.cpp): for up to a

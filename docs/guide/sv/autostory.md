@@ -24,6 +24,8 @@ To run 00.01-opening-movie alone, start during the opening movie, or while the s
 
 02.10-teal-mask-unlock starts outside Cortondo Gym after Katy's Bug Badge. It flies to the Academy and joins Ms. Briar's field trip, then opens the main menu at the Kitakami bus stop so you can save.
 
+02.11-bus-stop-to-mossui starts from the Kitakami bus-stop save. It uses the minimap to get onto the center of the road, faces toward town, and follows the paved road through the bends. It checks that control is available at the Mossui Town entrance before the Community Center encounter. The runner opens the menu if saving after the checkpoint.
+
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
@@ -43,7 +45,7 @@ A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.10-teal-mask-unlock --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.11-bus-stop-to-mossui --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -102,8 +104,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.08-cortondo-gym-entry | Heal and enter Cortondo Gym lobby |
 | 02.09-cortondo-gym-battle | Defeat Cortondo Gym Leader Katy (Bug Badge) |
 | 02.10-teal-mask-unlock | Unlock The Teal Mask and reach the Kitakami bus stop |
+| 02.11-bus-stop-to-mossui | Walk from the Kitakami bus stop to Mossui Town |
 
-<!-- plans: 4e3bba51decc -->
+<!-- plans: 6400ad8bc063 -->
 <!-- /generated -->
 
 ## When it stops

@@ -53,6 +53,7 @@ module Action = struct
         stop_on_overworld : bool;
       }
     | Open_menu
+    | Ensure_overworld
     | Trainer_battle of { heal_max_uses : int; terastallize : bool }
     | Olive_roll
     | Fly of { zoom : map_zoom; x : float; y : float; hold_ms : int }
@@ -73,6 +74,7 @@ module Action = struct
           @ (if b_after_a then [ "b_after_a" ] else [])
           @ if stop_on_overworld then [ "stop_on_overworld" ] else [])
     | Open_menu -> "open_menu"
+    | Ensure_overworld -> "ensure_overworld"
     | Trainer_battle { heal_max_uses = 0; terastallize = false } ->
         "trainer_battle"
     | Trainer_battle { heal_max_uses = 0; terastallize = true } ->

@@ -1,0 +1,110 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "DLC 1 (The Teal Mask) unlock",
+    "notes": "Starts from the Kitakami bus stop. Uses a north-up Kitakami map stitched from console A captures at 0.35 minimap pixels per full-map pixel. Localizes onto the road center, aligns along the first straight, and follows centerline waypoints through the bends. Ends in the overworld at the Mossui Town entrance before the Community Center encounter."
+  },
+  "checkpoint": {
+    "id": "02.11-bus-stop-to-mossui",
+    "title": "Walk from the Kitakami bus stop to Mossui Town",
+    "events": [
+      {
+        "id": "localize_on_road",
+        "kind": "walk",
+        "why": "localize from the Kitakami minimap and walk onto the center of the road toward Mossui Town",
+        "args": {
+          "map": "kitakami_road",
+          "by": "walk",
+          "route": [
+            {
+              "name": "bus_stop_road_center",
+              "to": [119, 233],
+              "radius": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": "face_along_road",
+        "kind": "walk",
+        "why": "align the camera with the first straight section of the road toward Mossui Town",
+        "args": {
+          "legs": [
+            [68, 0]
+          ]
+        }
+      },
+      {
+        "id": "follow_road_to_mossui_town",
+        "kind": "walk",
+        "why": "follow the paved road center around its bends and stop before the Community Center encounter",
+        "args": {
+          "map": "kitakami_road",
+          "by": "walk",
+          "route": [
+            {
+              "name": "bus_stop_straight",
+              "to": [141, 224],
+              "radius": 2
+            },
+            {
+              "name": "lower_curve_entry",
+              "to": [167, 212],
+              "radius": 2
+            },
+            {
+              "name": "lower_curve",
+              "to": [182, 203],
+              "radius": 2
+            },
+            {
+              "name": "lower_bend",
+              "to": [198, 191],
+              "radius": 2
+            },
+            {
+              "name": "middle_curve_entry",
+              "to": [210, 181],
+              "radius": 2
+            },
+            {
+              "name": "middle_bend",
+              "to": [221, 166],
+              "radius": 2
+            },
+            {
+              "name": "upper_curve_entry",
+              "to": [230, 155],
+              "radius": 2
+            },
+            {
+              "name": "upper_bend",
+              "to": [243, 142],
+              "radius": 2
+            },
+            {
+              "name": "town_straight",
+              "to": [250, 125],
+              "radius": 2
+            },
+            {
+              "name": "mossui_town_entrance",
+              "to": [250, 91],
+              "radius": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control at the Mossui Town entrance before the runner can save",
+        "args": {}
+      }
+    ]
+  }
+}

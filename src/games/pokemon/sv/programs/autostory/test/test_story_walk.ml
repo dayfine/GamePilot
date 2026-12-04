@@ -183,10 +183,66 @@ let test_mash_race_timeout _ =
   assert_that res
     (is_error_and_holds (equal_to ~printer:Fun.id "overworld_failed"))
 
+module WT = Sv_autostory.Walk_and_talk
+
+let fake_overworld_game_steps read_screen : WT.game_steps =
+  let clock = ref 0. in
+  let submit = function
+    | [ Wire.Wait { wait_ms } ] -> clock := !clock +. float_of_int wait_ms
+    | _ -> assert_failure "ensure_overworld must only wait"
+  in
+  {
+    read_screen;
+    read_position = (fun ~map:_ -> assert_failure "unexpected position read");
+    read_battle_slot = (fun () -> assert_failure "unexpected battle read");
+    submit;
+    race = (fun _ ~stop:_ -> assert_failure "unexpected race");
+    now = (fun () -> !clock);
+    log = ignore;
+  }
+
+let test_ensure_overworld_waits_for_clear_screen _ =
+  let clear = { WT.nothing with overworld = true } in
+  let screens =
+    ref
+      [
+        WT.nothing;
+        { clear with dialog = Finished };
+        { clear with menu_open = true };
+        { clear with map = true };
+        clear;
+      ]
+  in
+  let read_screen () =
+    match !screens with
+    | screen :: rest ->
+        screens := rest;
+        screen
+    | [] -> assert_failure "unexpected screen read"
+  in
+  let steps = fake_overworld_game_steps read_screen in
+  assert_equal (Ok ()) (WT.ensure_overworld steps ~name:"arrival");
+  assert_equal [] !screens
+
+let test_ensure_overworld_times_out_in_dialog _ =
+  let read_screen () =
+    { WT.nothing with overworld = true; dialog = Finished }
+  in
+  let steps = fake_overworld_game_steps read_screen in
+  let result =
+    WT.ensure_overworld steps ~name:"arrival"
+    |> Result.map_error (fun (cause : Engine_run.Failure.cause) -> cause.code)
+  in
+  assert_equal (Error "overworld_failed") result
+
 let () =
   run_test_tt_main
     ("SV story_walk"
     >::: [
+           "ensure_overworld waits without controller input"
+           >:: test_ensure_overworld_waits_for_clear_screen;
+           "ensure_overworld fails when dialogue persists"
+           >:: test_ensure_overworld_times_out_in_dialog;
            "already in dialog skips race" >:: test_already_in_dialog;
            "directional sends one continuous hold and stops on dialog"
            >:: test_directional_stops_on_dialog;

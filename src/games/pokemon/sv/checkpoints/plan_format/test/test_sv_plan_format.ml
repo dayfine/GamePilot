@@ -91,6 +91,7 @@ type action = Sv_rules.Action.t =
       stop_on_overworld : bool;
     }
   | Open_menu
+  | Ensure_overworld
   | Trainer_battle of { heal_max_uses : int; terastallize : bool }
   | Olive_roll
   | Fly of { zoom : map_zoom; x : float; y : float; hold_ms : int }
@@ -314,6 +315,7 @@ let decode_cases =
     >:: refused "mash_until_overworld" {|{"button": "Start"}|}
           "unknown button \"Start\".";
     "open_menu" >:: decodes_to "open_menu" {|{}|} Open_menu;
+    "ensure_overworld" >:: decodes_to "ensure_overworld" {|{}|} Ensure_overworld;
     "olive_roll" >:: decodes_to "olive_roll" {|{}|} Olive_roll;
     "trainer_battle default heal_max_uses and terastallize"
     >:: decodes_to "trainer_battle" {|{}|}

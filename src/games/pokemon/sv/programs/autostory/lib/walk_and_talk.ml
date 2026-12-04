@@ -40,12 +40,15 @@ let failed ~name kind message =
 
 let log steps ~name line = steps.log ("SV " ^ name ^ ": " ^ line)
 
-let menu_steps steps ~name : Overworld_menu.game_steps =
+let menu_steps ?(no_dialog = false) steps ~name : Overworld_menu.game_steps =
   {
     read_screen =
       (fun () ->
         let s = steps.read_screen () in
-        { overworld = s.overworld; menu_open = s.menu_open; map = s.map });
+        let overworld =
+          s.overworld && ((not no_dialog) || s.dialog = No_dialog)
+        in
+        { overworld; menu_open = s.menu_open; map = s.map });
     submit = steps.submit;
     now = steps.now;
     failed = failed ~name;
@@ -273,6 +276,9 @@ let mash_button steps ~button ~duration_ms ~wait_ms =
   Input.mash steps.submit (wire_button button) duration_ms;
   if wait_ms > 0 then Input.wait steps.submit wait_ms;
   Ok ()
+
+let ensure_overworld steps ~name =
+  Overworld_menu.ensure_overworld (menu_steps ~no_dialog:true steps ~name)
 
 let open_menu steps ~name = Overworld_menu.open_menu (menu_steps steps ~name)
 
