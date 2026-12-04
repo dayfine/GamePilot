@@ -125,6 +125,7 @@ let test_stall_stops_early _ =
         ];
       style = Steer;
       endpoint = None;
+      stop_on_wall = false;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -160,6 +161,7 @@ let test_stall_persists_across_last_leg_slices _ =
       legs = [ { Leg.angle_deg = 0.0; walk_ms = 1000 } ];
       style = Steer;
       endpoint = Some Fade_black;
+      stop_on_wall = false;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -186,6 +188,7 @@ let test_fade_does_not_trigger_false_stall _ =
       legs = [ { Leg.angle_deg = 0.0; walk_ms = 250 } ];
       style = Steer;
       endpoint = Some Fade_black;
+      stop_on_wall = false;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -208,6 +211,7 @@ let test_free_walking_completes_normally _ =
       legs = [ { Leg.angle_deg = 90.0; walk_ms = 750 } ];
       style = Steer;
       endpoint = None;
+      stop_on_wall = false;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -233,6 +237,7 @@ let test_wall_slide_logs_on_steer_not_free_camera _ =
       legs = [ { Leg.angle_deg = 0.0; walk_ms = 800 } ];
       style = Steer;
       endpoint = None;
+      stop_on_wall = false;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -322,6 +327,7 @@ let test_stop_on_stall_advances_to_next_leg _ =
         ];
       style = Steer;
       endpoint = None;
+      stop_on_wall = false;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -415,6 +421,7 @@ let test_wall_slide_does_not_log_inside_stop _ =
       legs = [ { Leg.angle_deg = 0.0; walk_ms = 800 } ];
       style = Steer;
       endpoint = None;
+      stop_on_wall = false;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -451,6 +458,7 @@ let test_run_step_deducts_elapsed_and_drops_completed _ =
         ];
       style = Steer;
       endpoint = None;
+      stop_on_wall = false;
       wait_before_ms = 500;
       earliest_end_ms = 0;
     }
@@ -482,6 +490,7 @@ let test_run_step_records_slide_heading_before_stall _ =
       legs = [ { Leg.angle_deg = 0.0; walk_ms = 3000 } ];
       style = Steer;
       endpoint = None;
+      stop_on_wall = false;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }

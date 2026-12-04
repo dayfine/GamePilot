@@ -243,6 +243,135 @@ let test_use_potion () =
   assert (Story.run story_steps potion_plan = Ok ());
   assert (List.rev !dispatched = expected_potion_buttons)
 
+let wall_walk_plan ~clear_battles walk =
+  let action =
+    if clear_battles then Swsh_rules.Action.Walk_clearing_battles walk
+    else Swsh_rules.Action.Walk walk
+  in
+  let event : Plan.event =
+    {
+      id = "wall_walk";
+      kind = Plan.Game action;
+      way = None;
+      why = "walk to wall";
+      skip_if = [];
+      declared_after = None;
+      once_per_save = false;
+    }
+  in
+  {
+    plan with
+    checkpoint = { plan.checkpoint with start = None; events = [ event ] };
+    postconditions = None;
+  }
+
+let run_wall_walk ~clear_battles ~confirm_results ~race_batches walk =
+  let calls = ref []
+  and confirms = ref confirm_results
+  and batches = ref race_batches
+  and logs = ref []
+  and mashes = ref 0 in
+  let record call = calls := call :: !calls in
+  let next_confirm () =
+    match !confirms with
+    | ok :: rest ->
+        confirms := rest;
+        ok
+    | [] -> true
+  in
+  let unsupported action =
+    Error (Engine_run.Failure.cause ~repeats:true "unsupported" action)
+  in
+  let steps : Story.game_steps =
+    {
+      walk =
+        {
+          submit = (fun cmd -> record (Input cmd));
+          race =
+            (fun cmd ~stop ->
+              record (Input cmd);
+              match !batches with
+              | [] -> Finished
+              | frames :: rest ->
+                  batches := rest;
+                  feed_frames stop frames);
+          confirm_control =
+            (fun () ->
+              record Confirm;
+              if next_confirm () then Ok ()
+              else
+                Error
+                  (Engine_run.Failure.cause "walk_not_free"
+                     "control not confirmed"));
+          read_screen = (fun () -> { at_ms = 0.; observation = Overworld });
+          log = (fun line -> logs := line :: !logs);
+        };
+      mash_until_overworld =
+        (fun ~flee:_ ~b_after_a:_ ->
+          incr mashes;
+          Ok ());
+      open_menu = (fun () -> unsupported "open_menu");
+      game_actions = [];
+      read_position = (fun () -> None);
+      run_builtin = (fun _ -> unsupported "builtin");
+      save = (fun () -> unsupported "save");
+      log = (fun line -> logs := line :: !logs);
+    }
+  in
+  let result =
+    Story.run steps (wall_walk_plan ~clear_battles walk)
+    |> Result.map_error Story.failure_to_string
+  in
+  (result, List.rev !calls, !mashes, List.rev !logs)
+
+let test_wall_arrival () =
+  let leg ms = `List [ `List [ `Int 90; `Int ms ] ] in
+  (match Swsh_plan_format.action_of_plan ~game:"swsh" "walk" with
+  | None -> failwith "missing walk decoder"
+  | Some decode -> (
+      match
+        decode ~where:"args." [ ("legs", leg 8000); ("end", `String "wall") ]
+      with
+      | Ok (Swsh_rules.Action.Walk { endpoint = None; stop_on_wall = true; _ })
+        ->
+          ()
+      | Ok _ -> failwith "expected endpoint=None, stop_on_wall=true"
+      | Error reason -> failwith reason));
+  let walk : Swsh_rules.walk =
+    {
+      legs = [ { angle_deg = 90.0; walk_ms = 8000 } ];
+      style = Steer;
+      endpoint = None;
+      stop_on_wall = true;
+      wait_before_ms = 0;
+      earliest_end_ms = 0;
+    }
+  in
+  let east_8000 = expected_hold ~degrees:90. 8000 in
+  let stall_frames = stalled_frames ~start_ms:0.0 12 in
+  (* Stall + confirm_control Ok -> wall reached cleanly, no sidestep. *)
+  let result, calls, mashes, logs =
+    run_wall_walk ~clear_battles:false ~confirm_results:[ true; true ]
+      ~race_batches:[ stall_frames ] walk
+  in
+  assert (result = Ok ());
+  assert (calls = [ Confirm; east_8000; Confirm ]);
+  assert (mashes = 0);
+  assert (List.mem "SwSh walk: wall reached." logs);
+  (* Stall + confirm_control Error on clear_battles -> clears battle, resumes
+     walking remaining duration, then stops cleanly when wall is reached. *)
+  let east_7550 = expected_hold ~degrees:90. 7550 in
+  let result, calls, mashes, logs =
+    run_wall_walk ~clear_battles:true
+      ~confirm_results:[ true; false; true; true ]
+      ~race_batches:[ stall_frames; stall_frames ]
+      walk
+  in
+  assert (result = Ok ());
+  assert (calls = [ Confirm; east_8000; Confirm; Confirm; east_7550; Confirm ]);
+  assert (mashes = 1);
+  assert (List.mem "SwSh walk: wall reached." logs)
+
 let () =
   let right = expected_hold ~degrees:90. 100 in
   let up = expected_hold ~degrees:0. 250 in
@@ -299,4 +428,5 @@ let () =
       ~race_batches:[ []; stall_slice1; stall_slice2 ]
       [ Overworld; Overworld ]
     = (Ok (), [ Confirm; right; up; up; Confirm; Save ]));
-  test_use_potion ()
+  test_use_potion ();
+  test_wall_arrival ()

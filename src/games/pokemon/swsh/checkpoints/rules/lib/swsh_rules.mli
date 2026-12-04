@@ -20,6 +20,9 @@ type walk = {
       (** Whether the walk runs in a fixed-camera or free-camera zone. *)
   endpoint : Engine_rules.Stick_endpoint.t option;
       (** The event required on the last leg, or [None] to finish all legs. *)
+  stop_on_wall : bool;
+      (** Treat a stall with confirmed free control as wall arrival instead of
+          sidestepping. *)
   wait_before_ms : int;  (** Delay before confirming free control. *)
   earliest_end_ms : int;
       (** Ignore an endpoint before this much of the last leg. *)
