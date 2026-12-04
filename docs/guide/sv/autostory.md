@@ -26,6 +26,8 @@ To run 00.01-opening-movie alone, start during the opening movie, or while the s
 
 02.11-bus-stop-to-mossui starts from the Kitakami bus-stop save. It uses the minimap to get onto the center of the road, faces toward town, and follows the paved road through the bends. It checks that control is available at the Mossui Town entrance before the Community Center encounter. The runner opens the menu if saving after the checkpoint.
 
+02.12-mossui-town-intro starts at the town entrance and covers the Carmine and Kieran battles, the Community Center welcome and overnight scenes, and Clavell’s call. This checkpoint is still in testing.
+
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
@@ -45,7 +47,7 @@ A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.11-bus-stop-to-mossui --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.12-mossui-town-intro --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -105,8 +107,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.09-cortondo-gym-battle | Defeat Cortondo Gym Leader Katy (Bug Badge) |
 | 02.10-teal-mask-unlock | Unlock The Teal Mask and reach the Kitakami bus stop |
 | 02.11-bus-stop-to-mossui | Walk from the Kitakami bus stop to Mossui Town |
+| 02.12-mossui-town-intro | Battle Carmine and Kieran in Mossui Town |
 
-<!-- plans: 6400ad8bc063 -->
+<!-- plans: 509f0a5e1ec2 -->
 <!-- /generated -->
 
 ## When it stops

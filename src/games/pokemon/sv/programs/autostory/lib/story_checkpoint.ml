@@ -43,11 +43,11 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk
            ~stop_on_overworld)
   | Open_menu -> walk_and_talk (Walk_and_talk.open_menu ~name)
   | Ensure_overworld -> walk_and_talk (Walk_and_talk.ensure_overworld ~name)
-  | Trainer_battle { heal_max_uses; terastallize } ->
+  | Trainer_battle { heal_max_uses; terastallize; confirm_intro } ->
       Result.map_error
         (Engine_run.Failure.cause ~repeats:false "trainer_battle")
         (Sv_actions.Trainer_battle.run ~heal_max_uses ~terastallize
-           ~picture:backend.viewport ~log ())
+           ~confirm_intro ~picture:backend.viewport ~log ())
   | Olive_roll ->
       walk_and_talk (Walk_and_talk.olive_roll ~picture:backend.viewport ~name)
   | Fly { zoom; x; y; hold_ms } ->

@@ -54,7 +54,11 @@ module Action = struct
       }
     | Open_menu
     | Ensure_overworld
-    | Trainer_battle of { heal_max_uses : int; terastallize : bool }
+    | Trainer_battle of {
+        heal_max_uses : int;
+        terastallize : bool;
+        confirm_intro : bool;
+      }
     | Olive_roll
     | Fly of { zoom : map_zoom; x : float; y : float; hold_ms : int }
 
@@ -75,13 +79,13 @@ module Action = struct
           @ if stop_on_overworld then [ "stop_on_overworld" ] else [])
     | Open_menu -> "open_menu"
     | Ensure_overworld -> "ensure_overworld"
-    | Trainer_battle { heal_max_uses = 0; terastallize = false } ->
+    | Trainer_battle { heal_max_uses = 0; terastallize = false; _ } ->
         "trainer_battle"
-    | Trainer_battle { heal_max_uses = 0; terastallize = true } ->
+    | Trainer_battle { heal_max_uses = 0; terastallize = true; _ } ->
         "trainer_battle (tera)"
-    | Trainer_battle { heal_max_uses; terastallize = false } ->
+    | Trainer_battle { heal_max_uses; terastallize = false; _ } ->
         Printf.sprintf "trainer_battle (heal x%d)" heal_max_uses
-    | Trainer_battle { heal_max_uses; terastallize = true } ->
+    | Trainer_battle { heal_max_uses; terastallize = true; _ } ->
         Printf.sprintf "trainer_battle (heal x%d, tera)" heal_max_uses
     | Olive_roll -> "olive_roll"
     | Fly { zoom; x; y; hold_ms } ->
