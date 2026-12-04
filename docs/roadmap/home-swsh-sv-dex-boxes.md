@@ -52,9 +52,11 @@ The odd box in each pair holds the canonical copies. The even boxes hold
 duplicates and variants. An even-box slot can be empty or contain a different
 species, so read the Pokémon in each slot before assigning a move.
 
-Scan the even boxes and HOME boxes **251–260**, which supplied the Violet
-registrations in the appendix. A registration records what reached Violet.
-The current HOME slot inventory determines what can fill the new layout.
+Scan the even boxes and HOME boxes **241–260**. The first pass used
+251–260 and the even boxes. A separate audit of 241–250 found 299 Pokémon
+across 251 species. Of the 180 missing species found there, 115 had a
+standard copy that HOME showed as transferable to Violet. The current HOME
+slot inventory determines what can fill the new layout.
 
 ### Move the spares in small batches
 
@@ -81,7 +83,7 @@ opam exec -- dune exec pokemon/home/tools/plan_dex_boxes.exe -- home-inventory.j
 Move eligible spares from the boxes you already scanned. Skip unread slots,
 occupied destinations, and targets for which the scan found no eligible
 spare. Continue with the next available move. The planner prefers boxes
-251–260 for duplicate candidates and reports destination obstructions
+241–260 for duplicate candidates and reports destination obstructions
 separately. The default is **at most ten moves per batch**. `--limit 10`
 plans just the next batch. `--batch-size` controls the maximum per batch
 when planning several batches.
@@ -118,6 +120,18 @@ cd src
 opam exec -- dune exec pokemon/home/tools/plan_dex_boxes.exe -- final-destinations.json --destination-start 261 --audit-missing > missing.json
 jq -r '.missing[] | [.section, .national_dex, .destination.box, .destination.slot] | @tsv' missing.json
 ```
+
+### Resume from the latest verified save
+
+The [destination snapshot](home-swsh-sv-dex-destination.json) records HOME
+boxes 261–289. The [missing list](home-swsh-sv-dex-missing.tsv) gives the
+section, National Dex number, box, and slot for each outstanding entry.
+Update both files after a batch survives saving and reopening. Keep the
+previous snapshot if a batch fails or stays unsaved.
+
+To resume, combine fresh source observations with the destination snapshot
+and plan the next batch. The audit command above can regenerate the missing
+list from the destination snapshot alone.
 
 ### Ten-move console trial
 

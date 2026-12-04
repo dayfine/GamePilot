@@ -5,7 +5,7 @@ let capacity = 30
 let columns = 6
 let home_boxes = 300
 let paired_end = 70
-let transfer_start = 251
+let transfer_start = 241
 let transfer_end = 260
 
 type place = { box : int; slot : int }
@@ -107,7 +107,7 @@ let destination_range layout start =
   if start <= paired_end || start > home_boxes - total + 1 then
     Error "destination range must fit in HOME boxes 71–300"
   else if start <= transfer_end && last >= transfer_start then
-    Error "destination range overlaps HOME boxes 251–260"
+    Error "destination range overlaps HOME boxes 241–260"
   else Ok (start, last)
 
 let targets layout start =
