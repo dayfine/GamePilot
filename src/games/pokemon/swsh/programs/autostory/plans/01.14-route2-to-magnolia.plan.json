@@ -59,6 +59,12 @@
         }
       },
       {
+        "id": "heal_after_jake",
+        "kind": "game_action",
+        "action": "use_potion",
+        "why": "Heal Sobble with a Potion after Youngster Jake so Lass Lauren's Chewtle cannot make it faint."
+      },
+      {
         "id": "walk_to_magnolia_bridge",
         "kind": "walk_clearing_battles",
         "why": "Follow the Route 2 dirt road northeast past Lass Lauren to center on the stone bridge.",

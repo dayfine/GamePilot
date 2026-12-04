@@ -62,6 +62,33 @@ let walk ~where args =
 let walk_clearing_battles ~where args =
   Result.map (fun w -> T.Action.Walk_clearing_battles w) (walk_args ~where args)
 
+let last_stop ~where args =
+  let* name = F.string_opt ~where "end" args in
+  match name with
+  | None -> Ok None
+  | Some name -> (
+      let named stop = T.Route_stop.name stop = name in
+      match List.find_opt named T.Route_stop.all with
+      | Some stop -> Ok (Some stop)
+      | None ->
+          F.error "%send must be wall, dialog, door, trainer_pan or time." where
+      )
+
+let route_node ~where args name =
+  let* node = F.string ~where name args in
+  if node = "" then F.error "%s%s must name a map node." where name else Ok node
+
+let walk_route ~where args =
+  let* () =
+    known_fields_only ~where [ "map"; "from"; "to"; "end"; "style" ] args
+  in
+  let* map = route_node ~where args "map" in
+  let* from_node = route_node ~where args "from" in
+  let* to_node = route_node ~where args "to" in
+  let* route_style = walk_style ~where args in
+  let+ last_stop = last_stop ~where args in
+  T.Action.Walk_route { map; from_node; to_node; route_style; last_stop }
+
 let mash_until_overworld ~where args =
   let* () = known_fields_only ~where [ "b_after_a" ] args in
   let+ b_after_a = F.bool_or ~where ~default:false "b_after_a" args in
@@ -74,6 +101,7 @@ let open_menu ~where args =
 let action_of_plan ~game:_ = function
   | "walk" -> Some walk
   | "walk_clearing_battles" -> Some walk_clearing_battles
+  | "walk_route" -> Some walk_route
   | "mash_until_overworld" -> Some mash_until_overworld
   | "open_menu" -> Some open_menu
   | _ -> None

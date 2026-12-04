@@ -5,6 +5,8 @@
   gamepilot.effects
   gamepilot.engine_run
   gamepilot.pokemon_new_game
+  gamepilot.pokemon_waypoint
+  gamepilot.repo_io
   gamepilot.run_options
   gamepilot.switch
   gamepilot.swsh_actions

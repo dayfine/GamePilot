@@ -11,10 +11,32 @@ type walk = {
   earliest_end_ms : int;
 }
 
+module Route_stop = struct
+  type t = Wall | Dialog | Door | Trainer_pan | Time
+
+  let all = [ Wall; Dialog; Door; Trainer_pan; Time ]
+
+  let name = function
+    | Wall -> "wall"
+    | Dialog -> "dialog"
+    | Door -> "door"
+    | Trainer_pan -> "trainer_pan"
+    | Time -> "time"
+end
+
+type walk_route = {
+  map : string;
+  from_node : string;
+  to_node : string;
+  route_style : walk_style;
+  last_stop : Route_stop.t option;
+}
+
 module Action = struct
   type t =
     | Walk of walk
     | Walk_clearing_battles of walk
+    | Walk_route of walk_route
     | Mash_until_overworld of { b_after_a : bool }
     | Open_menu
 
@@ -41,9 +63,19 @@ module Action = struct
         [ Printf.sprintf "not before %d ms" earliest_end_ms ]
       else [])
 
+  let walk_route_to_string { map; from_node; to_node; route_style; last_stop } =
+    let last_part =
+      match last_stop with
+      | None -> ""
+      | Some stop -> " until " ^ Route_stop.name stop
+    in
+    Printf.sprintf "%s-route %s: %s -> %s%s" (walk_prefix route_style) map
+      from_node to_node last_part
+
   let to_string = function
     | Walk w -> walk_to_string w
     | Walk_clearing_battles w -> "battle-" ^ walk_to_string w
+    | Walk_route r -> walk_route_to_string r
     | Mash_until_overworld { b_after_a = true } -> "mash A/B until overworld"
     | Mash_until_overworld { b_after_a = false } -> "mash A until overworld"
     | Open_menu -> "open menu"

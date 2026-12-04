@@ -228,6 +228,7 @@ let test_plan_runs_through_overworld _ =
           Ok ());
       open_menu = (fun () -> unsupported "open_menu");
       game_actions = [ ("new_game", run_new_game) ];
+      load_map = (fun _ -> Error "no maps");
       read_position = (fun () -> None);
       run_builtin = (fun _ -> unsupported "builtin");
       save = (fun () -> Ok ());

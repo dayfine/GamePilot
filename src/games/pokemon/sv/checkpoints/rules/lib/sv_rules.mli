@@ -69,13 +69,18 @@ module Action : sig
     | Ensure_overworld
         (** A plan's [ensure_overworld]: wait for the overworld without
             controller input. *)
-    | Trainer_battle of { heal_max_uses : int; terastallize : bool }
+    | Trainer_battle of {
+        heal_max_uses : int;
+        terastallize : bool;
+        confirm_intro : bool;
+      }
         (** A plan's [trainer_battle]: play a trainer battle through
             {!Pokemon_battle.Scripted_battle}, rotating past refused moves
             (Disable / 0 PP) and sending in party backups on faint. When
             [heal_max_uses > 0], heals reactively from Medicine row 0 when
             active HP is low. When [terastallize] is [true], presses [R] before
-            the first move confirmation to Terastallize the active Pokémon. *)
+            the first move confirmation to Terastallize the active Pokémon.
+            [confirm_intro] advances the pre-battle dialogue with A. *)
     | Olive_roll
         (** A plan's [olive_roll]: run the Cortondo Olive Roll minigame course
             inside the arena until the finish line cutscene starts. *)

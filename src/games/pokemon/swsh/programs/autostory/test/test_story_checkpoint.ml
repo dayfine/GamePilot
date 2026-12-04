@@ -105,6 +105,7 @@ let run ?(start = route) ?(finish = entrance) ?(free = true)
         game_actions = [];
         run_builtin;
         save = (fun () -> unsupported "save");
+        load_map = (fun _ -> Error "no maps");
         read_position = (fun () -> Some !position);
         log = ignore;
       }
@@ -234,6 +235,7 @@ let test_use_potion () =
       mash_until_overworld = (fun ~flee:_ ~b_after_a:_ -> unsupported "mash");
       open_menu = (fun () -> unsupported "open_menu");
       game_actions = [ ("use_potion", fun _ _ -> Menu.use_potion menu_steps) ];
+      load_map = (fun _ -> Error "no maps");
       read_position = (fun () -> None);
       run_builtin = (fun _ -> unsupported "builtin");
       save = (fun () -> unsupported "save");
@@ -331,6 +333,7 @@ let test_walk_clearing_battles_endpoint_during_stall () =
             Ok ());
         open_menu = (fun () -> Ok ());
         game_actions = [];
+        load_map = (fun _ -> Error "no maps");
         read_position = (fun () -> None);
         run_builtin = (fun _ -> Ok ());
         save = (fun () -> Ok ());
@@ -421,6 +424,7 @@ let run_wall_walk ~clear_battles ~confirm_results ~race_batches walk =
           Ok ());
       open_menu = (fun () -> unsupported "open_menu");
       game_actions = [];
+      load_map = (fun _ -> Error "no maps");
       read_position = (fun () -> None);
       run_builtin = (fun _ -> unsupported "builtin");
       save = (fun () -> unsupported "save");
