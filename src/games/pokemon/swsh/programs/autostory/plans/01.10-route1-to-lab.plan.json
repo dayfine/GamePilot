@@ -60,28 +60,26 @@
         }
       },
       {
-        "id": "walk_into_wedgehurst",
+        "id": "localize_route1_corner",
         "kind": "walk_clearing_battles",
-        "why": "Step off the west wall and cross the Route 1 bridge into the Wedgehurst plaza.",
+        "why": "Localize: slide north along Route 1's west wall into the inside corner beside the bridge, the wedgehurst map's route1_west_corner, so the mapped route starts from one spot every run.",
         "args": {
           "legs": [
-            [90, 400],
-            [5, 4500]
+            [345, 5000]
           ],
-          "end": "done",
+          "end": "wall",
           "style": "steer"
         }
       },
       {
-        "id": "walk_up_wedgehurst_road",
-        "kind": "walk",
-        "why": "Walk straight east from the Wedgehurst plaza along Wedgehurst street into Sonia and Hop's cutscene in front of Magnolia's Lab.",
+        "id": "walk_route_to_lab_door",
+        "kind": "walk_route",
+        "why": "Walk the wedgehurst map from route1_west_corner across the bridge and up Wedgehurst street to the tile in front of the Lab door, into Leon's cutscene.",
         "args": {
-          "legs": [
-            [90, 15500]
-          ],
-          "end": "dialog",
-          "style": "steer"
+          "map": "wedgehurst",
+          "from": "route1_west_corner",
+          "to": "lab_door",
+          "end": "dialog"
         }
       },
       {

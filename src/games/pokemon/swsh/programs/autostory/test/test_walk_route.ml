@@ -179,6 +179,32 @@ let test_refuses_grass_legs _ =
       assert_that !(fake.inputs) (equal_to [])
   | Ok () -> assert_failure "grass route unexpectedly walked"
 
+let plan_routes file =
+  match Swsh_engine.Plan_decode.load file with
+  | Error reason -> assert_failure reason
+  | Ok (plan : Swsh_engine.Plan.t) ->
+      List.filter_map
+        (fun (event : Swsh_engine.Plan.event) ->
+          match event.kind with
+          | Game (Walk_route route) -> Some route
+          | _ -> None)
+        plan.checkpoint.events
+
+let test_route1_to_lab_compiles _ =
+  (* 01.10's mapped route starts where its corner anchor localizes. *)
+  match
+    (plan_routes "../plans/01.10-route1-to-lab.plan.json", wedgehurst ())
+  with
+  | [ route ], Ok map ->
+      assert_that route.from_node (equal_to "route1_west_corner");
+      assert_that
+        (Result.map List.length
+           (Route_compiler.compile map ~from_node:route.from_node
+              ~to_node:route.to_node))
+        (equal_to (Ok 4))
+  | _, Error reason -> assert_failure reason
+  | _ -> assert_failure "01.10 should have one walk_route"
+
 let suite =
   "walk_route"
   >::: [
@@ -188,6 +214,7 @@ let suite =
          "walks the compiled route" >:: test_walks_compiled_route;
          "fails without its map" >:: test_fails_without_map;
          "refuses grass legs" >:: test_refuses_grass_legs;
+         "01.10's route compiles" >:: test_route1_to_lab_compiles;
        ]
 
 let () = run_test_tt_main suite

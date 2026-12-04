@@ -78,7 +78,10 @@
 (test
  (name test_walk_route)
  (modules test_walk_route)
- (deps walk_route.plan.json ../../../maps/wedgehurst.json)
+ (deps
+  walk_route.plan.json
+  ../plans/01.10-route1-to-lab.plan.json
+  ../../../maps/wedgehurst.json)
  (libraries
   ounit2
   matchers

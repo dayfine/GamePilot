@@ -6,6 +6,14 @@
   "camera_yaw_deg": 0.0,
   "reference_source": "Wedgehurst official guidebook top-down map (936x947, north-up)",
   "nodes": {
+    "route1_west_corner": {
+      "pos": [225, 1000],
+      "kind": "corner"
+    },
+    "route1_bridge_south": {
+      "pos": [250, 1000],
+      "kind": "corner"
+    },
     "route1_bridge": {
       "pos": [250, 910],
       "kind": "door"
@@ -40,6 +48,16 @@
     }
   },
   "edges": [
+    {
+      "from": "route1_west_corner",
+      "to": "route1_bridge_south",
+      "stop": "time"
+    },
+    {
+      "from": "route1_bridge_south",
+      "to": "route1_bridge",
+      "stop": "time"
+    },
     {
       "from": "route1_bridge",
       "to": "main_street_south",

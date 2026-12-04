@@ -204,7 +204,27 @@ let test_wedgehurst_routes _ =
   assert_that l_lab.stop (equal_to W.Door);
   assert_that
     (List.exists (fun (l : Compiler.leg) -> l.grass) to_lab)
-    (equal_to false)
+    (equal_to false);
+  (* 01.10 localizes at Route 1's west-wall corner, then crosses the bridge. *)
+  let from_corner =
+    compile_route map ~from_node:"route1_west_corner" ~to_node:"lab_door"
+  in
+  assert_that
+    (List.map (fun (l : Compiler.leg) -> l.to_node) from_corner)
+    (equal_to
+       [
+         "route1_bridge_south"; "route1_bridge"; "main_street_south"; "lab_door";
+       ]);
+  let l_step =
+    find_leg from_corner ~from_node:"route1_west_corner"
+      ~to_node:"route1_bridge_south"
+  in
+  let l_bridge =
+    find_leg from_corner ~from_node:"route1_bridge_south"
+      ~to_node:"route1_bridge"
+  in
+  assert_that l_step.heading_deg is_east;
+  assert_that l_bridge.heading_deg is_north
 
 let test_slippery_slope_routes _ =
   let map = load_map "slippery_slope.json" in
