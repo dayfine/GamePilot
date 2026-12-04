@@ -22,6 +22,8 @@ The tile is found by HOME's title in Traditional Chinese (朱 for Scarlet, 紫 f
 
 To run 00.01-opening-movie alone, start during the opening movie, or while the seated player’s left-stick prompt is visible. The program assumes you prepared that start. It can recognize Switch system screens, but cannot distinguish another in-game scene before it starts pressing A.
 
+02.07-olive-roll starts in front of the Olive Roll attendant after the optional trainer battles. It enters the arena, rolls the olive into the finish basket, and clears the completion dialogue. This checkpoint is still in testing.
+
 02.10-teal-mask-unlock starts outside Cortondo Gym after Katy's Bug Badge. It flies to the Academy and joins Ms. Briar's field trip, then opens the main menu at the Kitakami bus stop so you can save.
 
 02.11-bus-stop-to-mossui starts from the Kitakami bus-stop save. It uses the minimap to get onto the center of the road, faces toward town, and follows the paved road through the bends. It checks that control is available at the Mossui Town entrance before the Community Center encounter. The runner opens the menu if saving after the checkpoint.
@@ -103,13 +105,14 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.04-cortondo-gym-reception | Register at Cortondo Gym reception and reach Cortondo (West) Pokecenter |
 | 02.05-olive-roll-trainer-1 | Ride to Olive Roll arena and defeat Trainer 1 |
 | 02.06-olive-roll-trainer-2 | Re-enter Olive Roll arena and defeat Trainer 2 |
+| 02.07-olive-roll | Complete the Cortondo Olive Roll gym test |
 | 02.08-cortondo-gym-entry | Heal and enter Cortondo Gym lobby |
 | 02.09-cortondo-gym-battle | Defeat Cortondo Gym Leader Katy (Bug Badge) |
 | 02.10-teal-mask-unlock | Unlock The Teal Mask and reach the Kitakami bus stop |
 | 02.11-bus-stop-to-mossui | Walk from the Kitakami bus stop to Mossui Town |
 | 02.12-mossui-town-intro | Battle Carmine and Kieran in Mossui Town |
 
-<!-- plans: 509f0a5e1ec2 -->
+<!-- plans: 86b61df37832 -->
 <!-- /generated -->
 
 ## When it stops
