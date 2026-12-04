@@ -7,7 +7,7 @@
     "notes": "Starts inside Crown Tundra Station at the turnstiles on first arrival. Walks east-south to trigger the Scientist's Crown Tundra Pokédex cutscene, clears the dialog, then walks south-east out the exit doorway into Slippery Slope and clears the arrival transition."
   },
   "checkpoint": {
-    "id": "01.20-exit-crown-tundra-station",
+    "id": "01.21-exit-crown-tundra-station",
     "title": "Exit Crown Tundra Station into Slippery Slope",
     "events": [
       {

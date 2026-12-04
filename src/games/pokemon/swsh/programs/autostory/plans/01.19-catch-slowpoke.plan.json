@@ -7,7 +7,7 @@
     "notes": "Catches the Galarian Slowpoke in Wedgehurst Station, clears Avery's post-catch cutscene, and saves."
   },
   "checkpoint": {
-    "id": "01.18-catch-slowpoke",
+    "id": "01.19-catch-slowpoke",
     "title": "Catch the Galarian Slowpoke in Wedgehurst Station",
     "events": [
       {

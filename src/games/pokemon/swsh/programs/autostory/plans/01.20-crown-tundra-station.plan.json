@@ -7,7 +7,7 @@
     "notes": "Starts inside Wedgehurst Station after catching Galarian Slowpoke. Walks east to the DLC attendant, selects Crown Tundra Station, rides the train, and saves upon regaining control inside Crown Tundra Station."
   },
   "checkpoint": {
-    "id": "01.19-crown-tundra-station",
+    "id": "01.20-crown-tundra-station",
     "title": "Board train to Crown Tundra Station",
     "events": [
       {

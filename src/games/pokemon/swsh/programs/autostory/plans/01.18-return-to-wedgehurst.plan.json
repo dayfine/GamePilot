@@ -7,7 +7,7 @@
     "notes": "Starts at the Meetup Spot after receiving the Pokemon Box Link. Walks south back into Wild Area Station, walks into the green-arrow turnstile to board the train back to Wedgehurst Station, clears Avery's Galarian Slowpoke arrival cutscene, and saves."
   },
   "checkpoint": {
-    "id": "01.17-return-to-wedgehurst",
+    "id": "01.18-return-to-wedgehurst",
     "title": "Return to Wedgehurst Station and clear Avery's Slowpoke cutscene",
     "events": [
       {

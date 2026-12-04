@@ -7,7 +7,7 @@
     "notes": "Walk Route 2 from Leon's 20 Poke Balls to Professor Magnolia's house using the top-down map geometry, clear the indoor scene, and save."
   },
   "checkpoint": {
-    "id": "01.13-route2-to-magnolia",
+    "id": "01.14-route2-to-magnolia",
     "title": "Walk Route 2 to Professor Magnolia's house and save",
     "events": [
       {
