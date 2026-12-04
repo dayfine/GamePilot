@@ -78,14 +78,30 @@ GamePilot automates games through three layers (design: `docs/design/Layered-Aut
   checkpoint is too long and should be split at a natural save boundary, and (2) whether a
   structural issue underneath (open-loop drift across battles, missing wall alignment, wrong
   detector or recovery handler) is causing the failures.
-- **Diagnose from frames before tweaking timings.** Before pushing a plan-timing or threshold
-  tweak, inspect `frames/index.jsonl` and read only the 1–2 frames immediately before the failing
-  step rather than guessing or dumping many screenshots into context.
-- **Wait on process exit, don't poll.** Launch long live runs as background commands with a
-  15-minute notification timeout rather than `nohup` + short-interval cron polling.
-- **Delegate self-contained PRs to subagents.** Keep the main coordinator session lean for
-  diagnosis and hardware decisions; delegate self-contained edit → format → test → lint → PR loops
-  to a fresh subagent.
+- **Pre-flight state check and late-tail probing.** Before run #1 of a checkpoint, verify party
+  HP/healing, ride-unlock state, and Autosave OFF; validate new late-checkpoint mechanics from a
+  temporary save/tail before running a 5+ minute end-to-end checkpoint.
+- **Triage with `run_diag.py` first and keep images out of the coordinator.** Before pushing a
+  plan-timing or threshold tweak or reading any `failure.png` or keyframe, run
+  `python3 dev/lib/run_diag.py <run-dir>` and inspect `frames/index.jsonl`. Read only the 1–2
+  frames immediately before the failing step, and delegate multi-frame or ROI image triage to a
+  short-lived subagent so full-res images do not accumulate in the main coordinator's context.
+- **Wait on process exit and CI, don't poll.** Launch long live runs as background commands with a
+  15-minute notification timeout rather than `nohup` + short-interval cron polling. For CI, use a
+  single `gh pr checks <N> --repo dayfine/GamePilot --watch` background command
+  (`NotificationTimeoutSeconds: 600`) or let the PR subagent own waiting. Never call
+  `manage_task status` in a loop unless a notification timeout actually fired or the user asks.
+- **Batch checkpoint-discovery tweaks until 1× hardware pass.** While bringing up a checkpoint,
+  keep reader/timeout tweaks on one working branch until the checkpoint passes once on hardware,
+  then split into clean PRs (code + plan) rather than opening a separate 1-line PR for each
+  mid-run threshold bump.
+- **Avoid repeated `dune exec` noise and manual reload sleeps.** Build once
+  (`dune build bin/main.exe`) and invoke `src/_build/default/bin/main.exe` directly for repeated
+  `ctl`/`run` calls when no `.ml` files changed.
+- **Delegate self-contained PRs to subagents; invoke `qc-structural` properly.** Keep the main
+  coordinator session lean for diagnosis and hardware decisions; delegate self-contained
+  edit → format → test → lint → PR loops to a fresh subagent. Always use
+  `TypeName: "qc-structural"` (never `self`) for PR structural reviews, and only after CI is green.
 - **Submodules are read-only.** `third_party/Arduino-Source` tracks the fork branch
   `gamepilot/base`, `third_party/Packages` tracks upstream, and `third_party/PokemonSimulation`
   tracks its `main`: never edit them here. Maps are read from PokemonSimulation
