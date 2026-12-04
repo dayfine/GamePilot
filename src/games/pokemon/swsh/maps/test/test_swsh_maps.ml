@@ -135,7 +135,7 @@ let test_wedgehurst_routes _ =
   let map = load_map "wedgehurst.json" in
   assert_that map.W.game (equal_to "swsh");
   assert_that map.W.area (equal_to "wedgehurst");
-  (* 01.15: Route 2 bridge -> Wedgehurst Station *)
+  (* 01.16: Route 2 bridge -> Wedgehurst Station *)
   let to_station =
     compile_route map ~from_node:"route2_bridge" ~to_node:"wedgehurst_station"
   in

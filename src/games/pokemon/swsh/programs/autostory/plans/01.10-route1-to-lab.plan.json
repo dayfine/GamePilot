@@ -7,7 +7,7 @@
     "notes": "Starts on Route 1 after Leon's catch tutorial. Bypasses the sleeping Wooloo via the east tall grass and hill, crosses into Wedgehurst, enters Magnolia's Lab, clears the Pokedex scene, and saves."
   },
   "checkpoint": {
-    "id": "01.09b-route1-to-lab",
+    "id": "01.10-route1-to-lab",
     "title": "Walk Route 1 to Wedgehurst Lab and receive Pokedex",
     "events": [
       {
@@ -26,12 +26,12 @@
       {
         "id": "walk_east_through_grass",
         "kind": "walk_clearing_battles",
-        "why": "Cross east through the Route 1 tall grass to the bypass path, clearing any wild encounters.",
+        "why": "Cross east through the Route 1 tall grass to the bypass path wall, clearing any wild encounters.",
         "args": {
           "legs": [
-            [90, 5500]
+            [90, 8000]
           ],
-          "end": "done",
+          "end": "wall",
           "style": "steer"
         }
       },
@@ -50,21 +50,22 @@
       {
         "id": "walk_west_to_road",
         "kind": "walk_clearing_battles",
-        "why": "Walk west-northwest back onto the main Route 1 road north of the sleeping Wooloo and align on the west wall.",
+        "why": "Walk west back onto the main Route 1 road north of the sleeping Wooloo until hitting the west wall.",
         "args": {
           "legs": [
-            [280, 5500]
+            [270, 8000]
           ],
-          "end": "done",
+          "end": "wall",
           "style": "steer"
         }
       },
       {
         "id": "walk_into_wedgehurst",
         "kind": "walk_clearing_battles",
-        "why": "Cross the Route 1 bridge into the Wedgehurst plaza.",
+        "why": "Step off the west wall and cross the Route 1 bridge into the Wedgehurst plaza.",
         "args": {
           "legs": [
+            [90, 400],
             [5, 4500]
           ],
           "end": "done",

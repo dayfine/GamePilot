@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 01.23-enter-max-lair --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 01.24-enter-max-lair --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -51,24 +51,24 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 01.06-enter-weald | Meet Hop at the broken gate and enter Slumbering Weald |
 | 01.07-slumbering-weald | Clear Slumbering Weald and the Zamazenta encounter |
 | 01.08-mom-goodbye | Visit Mom inside Postwick Home for her goodbye cutscene |
-| 01.09a-route1-catch-tutorial | Leave Postwick Home and clear Leon's Route 1 catch tutorial |
-| 01.09b-route1-to-lab | Walk Route 1 to Wedgehurst Lab and receive Pokedex |
-| 01.10-lab-to-pokecenter | Visit Wedgehurst Pokemon Center and save outside |
-| 01.11-route2-entry | Walk from Wedgehurst Pokemon Center to the Route 2 entrance cutscene |
-| 01.12-leon-pokeballs | Walk onto Route 2 and get Leon's 20 Poke Balls |
-| 01.13-route2-to-magnolia | Walk Route 2 to Professor Magnolia's house and save |
-| 01.14-magnolia-hop-dynamax | Exit Magnolia's house, beat Hop, get the Dynamax Band, and save |
-| 01.15-train-to-wild-area | Return to Wedgehurst Station, ride the train to Wild Area Station, and save |
-| 01.16-meetup-spot-box-link | Exit Wild Area Station to the Meetup Spot, get the Box Link from Sonia, and save |
-| 01.17-return-to-wedgehurst | Return to Wedgehurst Station and clear Avery's Slowpoke cutscene |
-| 01.18-catch-slowpoke | Catch the Galarian Slowpoke in Wedgehurst Station |
-| 01.19-crown-tundra-station | Board train to Crown Tundra Station |
-| 01.20-exit-crown-tundra-station | Exit Crown Tundra Station into Slippery Slope |
-| 01.21-peony-battle | Clear Peony intro cutscene and battle in Slippery Slope |
-| 01.22-max-lair-approach | Walk down Slippery Slope to the Max Lair entrance |
-| 01.23-enter-max-lair | Enter the Max Lair and clear the Dynamax Adventure intro |
+| 01.09-route1-catch-tutorial | Leave Postwick Home and clear Leon's Route 1 catch tutorial |
+| 01.10-route1-to-lab | Walk Route 1 to Wedgehurst Lab and receive Pokedex |
+| 01.11-lab-to-pokecenter | Visit Wedgehurst Pokemon Center and save outside |
+| 01.12-route2-entry | Walk from Wedgehurst Pokemon Center to the Route 2 entrance cutscene |
+| 01.13-leon-pokeballs | Walk onto Route 2 and get Leon's 20 Poke Balls |
+| 01.14-route2-to-magnolia | Walk Route 2 to Professor Magnolia's house and save |
+| 01.15-magnolia-hop-dynamax | Exit Magnolia's house, beat Hop, get the Dynamax Band, and save |
+| 01.16-train-to-wild-area | Return to Wedgehurst Station, ride the train to Wild Area Station, and save |
+| 01.17-meetup-spot-box-link | Exit Wild Area Station to the Meetup Spot, get the Box Link from Sonia, and save |
+| 01.18-return-to-wedgehurst | Return to Wedgehurst Station and clear Avery's Slowpoke cutscene |
+| 01.19-catch-slowpoke | Catch the Galarian Slowpoke in Wedgehurst Station |
+| 01.20-crown-tundra-station | Board train to Crown Tundra Station |
+| 01.21-exit-crown-tundra-station | Exit Crown Tundra Station into Slippery Slope |
+| 01.22-peony-battle | Clear Peony intro cutscene and battle in Slippery Slope |
+| 01.23-max-lair-approach | Walk down Slippery Slope to the Max Lair entrance |
+| 01.24-enter-max-lair | Enter the Max Lair and clear the Dynamax Adventure intro |
 
-<!-- plans: 00530ecefe75 -->
+<!-- plans: 7e8fa3b3f0fd -->
 <!-- /generated -->
 
 ## When it stops

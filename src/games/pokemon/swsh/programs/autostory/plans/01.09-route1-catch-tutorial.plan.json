@@ -7,7 +7,7 @@
     "notes": "Starts inside Postwick Home after Mom's goodbye cutscene. Exits Postwick Home, crosses Postwick to Route 1, clears Leon's catch tutorial, and saves on Route 1."
   },
   "checkpoint": {
-    "id": "01.09a-route1-catch-tutorial",
+    "id": "01.09-route1-catch-tutorial",
     "title": "Leave Postwick Home and clear Leon's Route 1 catch tutorial",
     "events": [
       {
