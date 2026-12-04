@@ -40,7 +40,9 @@ line with that id.
   log back in.
 - **Capture card (`INDEX`)**: run `v4l2-ctl --list-devices` (from `v4l-utils`) and pick the
   capture card's first `/dev/videoN` node (for example `/dev/video2`, or its numeric index `2`).
-  `--capture` accepts either a numeric index or a `/dev/videoN` path.
+  UVC capture cards typically list two `/dev/videoN` entries: the lower-numbered node is the video
+  stream and the second is metadata. `--capture` accepts either a numeric index or a `/dev/videoN`
+  path.
 
 Pick the card by its id or USB path, not its name: several cards can share a name such as "USB
 Video". With more than one console attached, check in step 4 that the frame shows FireRed.

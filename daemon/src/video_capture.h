@@ -42,9 +42,25 @@ struct CaptureCardConfig {
   int width = 1920;
   int height = 1080;
   double frame_rate = 60;
-  // Four characters, e.g. "MJPG"; empty leaves the card's default.
+  // Four characters, e.g. "MJPG"; empty leaves the card's default (or
+  // requests "MJPG" on Linux V4L2).
   std::string fourcc;
 };
+
+// Resolves the fourcc to request for a capture card. On Linux V4L2
+// (`prefer_mjpg = true`), an empty fourcc defaults to "MJPG" so USB 2.0 HDMI
+// capture cards (e.g. MacroSilicon MS2109) negotiate 1080p@60fps instead of
+// uncompressed YUYV at 10fps; explicit fourccs are preserved unchanged.
+std::string effective_capture_fourcc(const std::string& configured_fourcc,
+                                     bool prefer_mjpg);
+
+// Reads a frame from `source`, discarding initial all-black frames (such as
+// HDMI lock-in frames on USB capture cards) up to `max_frames` or `timeout_ms`,
+// whichever comes first. Keeps the last non-empty frame if every frame in the
+// window is black or the source ends early. Returns false only if no non-empty
+// frame could be read at all.
+bool read_warmup_frame(FrameSource& source, const Clock& clock, cv::Mat& frame,
+                       int max_frames = 15, double timeout_ms = 1000.0);
 
 // Opens the capture card. Throws BackendError if it does not open.
 std::unique_ptr<FrameSource> open_capture_card(const CaptureCardConfig& config);

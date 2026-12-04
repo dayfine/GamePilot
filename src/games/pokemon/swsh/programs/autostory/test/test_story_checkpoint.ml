@@ -359,8 +359,10 @@ let test_wall_arrival () =
   assert (mashes = 0);
   assert (List.mem "SwSh walk: wall reached." logs);
   (* Stall + confirm_control Error on clear_battles -> clears battle, resumes
-     walking remaining duration, then stops cleanly when wall is reached. *)
-  let east_7550 = expected_hold ~degrees:90. 7550 in
+     walking remaining duration (only the 100 ms grace frames before stall are
+     deducted, not the 300 ms stall window), then stops cleanly when wall is
+     reached. *)
+  let east_7900 = expected_hold ~degrees:90. 7900 in
   let result, calls, mashes, logs =
     run_wall_walk ~clear_battles:true
       ~confirm_results:[ true; false; true; true ]
@@ -368,7 +370,7 @@ let test_wall_arrival () =
       walk
   in
   assert (result = Ok ());
-  assert (calls = [ Confirm; east_8000; Confirm; Confirm; east_7550; Confirm ]);
+  assert (calls = [ Confirm; east_8000; Confirm; Confirm; east_7900; Confirm ]);
   assert (mashes = 1);
   assert (List.mem "SwSh walk: wall reached." logs)
 
