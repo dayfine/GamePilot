@@ -73,6 +73,19 @@ GamePilot automates games through three layers (design: `docs/design/Layered-Aut
   A game with no emulator (PLZA, Sword/Shield, Octopath 0) is tested instead by its reader and
   game tests, a scripted run (including a lost walk) and a wire-log replay of a console run in CI,
   then three console passes in a row.
+- **Re-examine the approach after 3 consecutive failed fix attempts on the same checkpoint.**
+  Stop micro-tuning leg durations or thresholds one by one and step back to check: (1) whether the
+  checkpoint is too long and should be split at a natural save boundary, and (2) whether a
+  structural issue underneath (open-loop drift across battles, missing wall alignment, wrong
+  detector or recovery handler) is causing the failures.
+- **Diagnose from frames before tweaking timings.** Before pushing a plan-timing or threshold
+  tweak, inspect `frames/index.jsonl` and read only the 1–2 frames immediately before the failing
+  step rather than guessing or dumping many screenshots into context.
+- **Wait on process exit, don't poll.** Launch long live runs as background commands with a
+  15-minute notification timeout rather than `nohup` + short-interval cron polling.
+- **Delegate self-contained PRs to subagents.** Keep the main coordinator session lean for
+  diagnosis and hardware decisions; delegate self-contained edit → format → test → lint → PR loops
+  to a fresh subagent.
 - **Submodules are read-only.** `third_party/Arduino-Source` tracks the fork branch
   `gamepilot/base`, `third_party/Packages` tracks upstream, and `third_party/PokemonSimulation`
   tracks its `main`: never edit them here. Maps are read from PokemonSimulation
