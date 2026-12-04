@@ -1,0 +1,63 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 2,
+    "source": "PA 026, PokemonSV_AutoStory_Segment_11.cpp (checkpoint_26)",
+    "notes": "Starts on foot in front of the Olive Roll NPC after both optional trainers. Enters the arena, completes the course, clears the completion dialogue, and checks for free control."
+  },
+  "checkpoint": {
+    "id": "02.07-olive-roll",
+    "title": "Complete the Cortondo Olive Roll gym test",
+    "events": [
+      {
+        "id": "return_to_overworld",
+        "kind": "mash_until_overworld",
+        "why": "return to the overworld if the menu is still open after Auto Heal",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "talk_olive_roll_npc",
+        "kind": "walk",
+        "why": "step forward spamming A to talk to the Olive Roll NPC",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 0.844]
+        }
+      },
+      {
+        "id": "enter_olive_roll",
+        "kind": "mash_until_overworld",
+        "why": "A mashed through the Olive Roll NPC dialog to start the challenge inside the arena",
+        "args": {}
+      },
+      {
+        "id": "roll_olive",
+        "kind": "olive_roll",
+        "why": "push the olive through sections 1 to 4.2 into the finish basket (PA checkpoint_26)",
+        "args": {}
+      },
+      {
+        "id": "finish_olive_roll",
+        "kind": "mash_until_overworld",
+        "why": "B mashed through the Olive Roll completion cutscene and Katy dialog back to the overworld",
+        "args": {
+          "button": "B"
+        }
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control after the Olive Roll gym test",
+        "args": {}
+      }
+    ]
+  }
+}
