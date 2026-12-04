@@ -42,6 +42,7 @@
   test_console_park
   test_initial_screen
   test_game_entry
+  test_reload_game
   test_screen_poll
   test_stick_tilt
   test_picture_box
@@ -55,6 +56,7 @@
   test_console_park
   test_initial_screen
   test_game_entry
+  test_reload_game
   test_screen_poll
   test_stick_tilt
   test_picture_box
@@ -79,7 +81,9 @@
   gamepilot.effects
   gamepilot.table_test
   gamepilot.switch
-  image_probe_fixtures))
+  image_probe_fixtures)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))
 
 (test
  (name test_no_signal)

@@ -10,6 +10,8 @@
    on its HOME menu and resume the lab console's game from it, [close-game]
    and [start-game] close the running game and start one from a HOME tile
    (the fork's NintendoSwitch_GameEntry steps) (Console_park_command),
+   [reload-game] closes, starts a tile, waits for boot, presses A, and waits
+   for the save to load in one session (Reload_game_command),
    [delete-save] goes to a game's red Delete Save Data button and
    [delete-save --confirm] presses it (Delete_save_command). Every press is
    in the daemon's wire log with its owner. *)
@@ -39,7 +41,8 @@ let usage =
   ^ ")\n\
     \      | close-game | start-game TILE  (the Switch, from HOME: close the\n\
     \        running game; start the game on TILE, 1 the first, 0 the cursor's)\n"
-  ^ Delete_save_command.usage_line ^ Home_boxes_command.usage_line
+  ^ Reload_game_command.usage_line ^ Delete_save_command.usage_line
+  ^ Home_boxes_command.usage_line
   ^ "  gamepilot ctl [--console ID] [--port N] [--owner LABEL] run FILE\n\
     \    readers:\n" ^ readers_usage ()
 
@@ -175,6 +178,8 @@ let dispatch f = function
   | [ "close-game" ] ->
       Ok (Console_park_command.on_port ~port:f.port ~owner:f.owner `Close_game)
   | [ "start-game"; tile ] -> start_game f tile
+  | "reload-game" :: args ->
+      Reload_game_command.main ~port:f.port ~owner:f.owner args
   | "delete-save" :: args ->
       Delete_save_command.main ~port:f.port ~owner:f.owner args
   | "home-boxes" :: args ->
