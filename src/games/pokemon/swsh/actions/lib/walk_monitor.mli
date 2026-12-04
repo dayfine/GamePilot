@@ -38,6 +38,11 @@ val elapsed_ms : t -> int option
 (** Elapsed milliseconds since the first frame seen by this monitor, or [None]
     if no frame has been observed yet. *)
 
+val progress_ms : t -> int option
+(** Elapsed milliseconds spent making forward progress (not stalled, paused, or
+    spinning > 90 deg off-axis as during a battle intro), or [None] if no frame
+    has been observed yet. *)
+
 val slide_heading_deg : t -> float option
 (** Observed movement heading from the most recent wall-slide event, if any. *)
 

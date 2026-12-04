@@ -90,7 +90,7 @@ let make_monitor ~motion ~style ~leg_index ~heading_deg =
 let sync_tracker tracker monitor =
   Option.iter
     (fun ms -> tracker.elapsed_ms <- ms)
-    (Walk_monitor.elapsed_ms monitor);
+    (Walk_monitor.progress_ms monitor);
   match Walk_monitor.slide_heading_deg monitor with
   | Some _ as heading -> tracker.slide_heading_deg <- heading
   | None -> ()

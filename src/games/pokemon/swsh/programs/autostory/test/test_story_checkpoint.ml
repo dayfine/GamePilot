@@ -288,9 +288,10 @@ let () =
   let sidestep = expected_hold ~degrees:60. 600 in
   assert (
     run
-      ~race_batches:[ []; stall_slice1; stall_slice2; []; [] ]
-      [ Overworld; Overworld; Overworld; fade ]
-    = (Ok (), [ Confirm; right; up; up; Confirm; Confirm; sidestep; up; Save ]));
+      ~race_batches:[ []; stall_slice1; stall_slice2; []; []; [] ]
+      [ Overworld; Overworld; Overworld; Overworld; fade ]
+    = ( Ok (),
+        [ Confirm; right; up; up; Confirm; Confirm; sidestep; up; up; Save ] ));
   (* Transition/cutscene completion: leg 1 stalls on slice 2 and confirm_control
      fails on a non-battle walk with an endpoint -> treated as endpoint reached. *)
   assert (
