@@ -110,6 +110,79 @@ let test_enter_door_side_step_and_fail _ =
   | Error (c : Engine_run.Failure.cause) ->
       assert_that c.code (equal_to "door_failed")
 
+let test_mash_race_stops_on_overworld _ =
+  let submits = ref 0 in
+  let races = ref 0 in
+  let seen = ref [] in
+  let steps : SW.game_steps =
+    {
+      read_screen = (fun () -> { dialog = true; overworld = false });
+      submit = (fun _ -> incr submits);
+      now = (fun () -> 0.);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+    }
+  in
+  let race cs ~stop =
+    incr races;
+    seen := cs;
+    assert_that (stop SW.{ dialog = true; overworld = false }) (equal_to false);
+    assert_that (stop SW.{ dialog = true; overworld = true }) (equal_to false);
+    assert_that (stop SW.{ dialog = false; overworld = false }) (equal_to false);
+    assert_that (stop SW.{ dialog = false; overworld = true }) (equal_to true);
+    true
+  in
+  let res = SW.mash_until_overworld ~race steps ~limit_ms:10_000 in
+  assert_that res (equal_to (Ok ()));
+  assert_that !submits (equal_to ~printer:string_of_int 0);
+  assert_that !races (equal_to ~printer:string_of_int 1);
+  assert_that (List.length !seen > 0) (equal_to true)
+
+let test_mash_race_skips_when_already_overworld _ =
+  let submits = ref 0 in
+  let races = ref 0 in
+  let steps : SW.game_steps =
+    {
+      read_screen = (fun () -> { dialog = false; overworld = true });
+      submit = (fun _ -> incr submits);
+      now = (fun () -> 0.);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+    }
+  in
+  let race _ ~stop:_ =
+    incr races;
+    true
+  in
+  let res = SW.mash_until_overworld ~race steps ~limit_ms:10_000 in
+  assert_that res (equal_to (Ok ()));
+  assert_that !submits (equal_to ~printer:string_of_int 0);
+  assert_that !races (equal_to ~printer:string_of_int 0)
+
+let test_mash_race_timeout _ =
+  let clock = ref 0. in
+  let submits = ref 0 in
+  let races = ref 0 in
+  let steps : SW.game_steps =
+    {
+      read_screen = (fun () -> { dialog = false; overworld = false });
+      submit = (fun _ -> incr submits);
+      now = (fun () -> !clock);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+    }
+  in
+  let race _ ~stop:_ =
+    incr races;
+    clock := !clock +. 5_000.;
+    false
+  in
+  let res =
+    SW.mash_until_overworld ~race steps ~limit_ms:10_000
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that !submits (equal_to ~printer:string_of_int 0);
+  assert_that !races (equal_to ~printer:string_of_int 2);
+  assert_that res
+    (is_error_and_holds (equal_to ~printer:Fun.id "overworld_failed"))
+
 let () =
   run_test_tt_main
     ("SV story_walk"
@@ -123,4 +196,10 @@ let () =
            >:: test_enter_door_first_push;
            "enter_door side-steps on retry and returns door_failed when blocked"
            >:: test_enter_door_side_step_and_fail;
+           "mash_until_overworld with race stops immediately on overworld"
+           >:: test_mash_race_stops_on_overworld;
+           "mash_until_overworld with race skips when already in overworld"
+           >:: test_mash_race_skips_when_already_overworld;
+           "mash_until_overworld with race returns overworld_failed on timeout"
+           >:: test_mash_race_timeout;
          ])

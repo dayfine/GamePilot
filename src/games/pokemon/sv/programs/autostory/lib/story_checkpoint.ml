@@ -36,9 +36,10 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk
       walk_and_talk (Walk_and_talk.press_button ~button ~count ~wait_ms)
   | Mash_button { button; duration_ms; wait_ms } ->
       walk_and_talk (Walk_and_talk.mash_button ~button ~duration_ms ~wait_ms)
-  | Mash_until_overworld { button; b_after_a } ->
+  | Mash_until_overworld { button; b_after_a; stop_on_overworld } ->
       walk_and_talk
-        (Walk_and_talk.mash_until_overworld ~name ~button ~b_after_a)
+        (Walk_and_talk.mash_until_overworld ~name ~button ~b_after_a
+           ~stop_on_overworld)
   | Open_menu -> walk_and_talk (Walk_and_talk.open_menu ~name)
   | Trainer_battle { heal_max_uses; terastallize } ->
       Result.map_error

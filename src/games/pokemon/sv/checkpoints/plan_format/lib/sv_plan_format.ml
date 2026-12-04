@@ -22,7 +22,9 @@ let button_field ~where args =
   button_of_name ~where name
 
 let mash_until_overworld ~where args =
-  let* () = known_fields_only ~where [ "button"; "b_after_a" ] args in
+  let* () =
+    known_fields_only ~where [ "button"; "b_after_a"; "stop_on_overworld" ] args
+  in
   let* button =
     match F.string_opt ~where "button" args with
     | Error _ as e -> e
@@ -30,7 +32,10 @@ let mash_until_overworld ~where args =
     | Ok (Some name) -> button_of_name ~where name
   in
   let* b_after_a = F.bool_or ~where ~default:false "b_after_a" args in
-  Ok (T.Action.Mash_until_overworld { button; b_after_a })
+  let* stop_on_overworld =
+    F.bool_or ~where ~default:false "stop_on_overworld" args
+  in
+  Ok (T.Action.Mash_until_overworld { button; b_after_a; stop_on_overworld })
 
 let int_or ~where ~default key args =
   match List.assoc_opt key args with

@@ -121,15 +121,44 @@ let enter_door ~race steps =
       (steps.failed "door_failed" "did not enter door (overworld still shown).")
 
 let mash_chunk_ms = 2000
+let race_mash_chunk_ms = 5000
+let is_overworld s = s.overworld && not s.dialog
 
-let mash_until_overworld ?(button = Wire.A) ?(b_after_a = false) steps ~limit_ms
+let race_mash_batch ~button ~b_after_a chunk_ms =
+  let tap b = Wire.press ~hold_ms:a_tap_ms ~cooldown_ms:a_tap_ms [ b ] in
+  let count = max 1 (chunk_ms / (2 * a_tap_ms)) in
+  if b_after_a then
+    List.concat
+      (List.init (max 1 (count / 2)) (fun _ -> [ tap button; tap Wire.B ]))
+  else List.init count (fun _ -> tap button)
+
+let race_mash_until_overworld ~race ~button ~b_after_a steps ~limit_ms ~message
     =
-  repeat_until steps ~limit_ms
-    ~done_:(fun s -> s.overworld && not s.dialog)
-    ~act:(fun () ->
-      Input.mash steps.submit button mash_chunk_ms;
-      if b_after_a then Input.mash steps.submit Wire.B mash_chunk_ms)
-    ~kind:"overworld_failed"
-    ~message:
-      (Printf.sprintf "no overworld within %d s of mashing A."
-         (seconds limit_ms))
+  let deadline = steps.now () +. float_of_int limit_ms in
+  let rec go () =
+    if is_overworld (steps.read_screen ()) then Ok ()
+    else
+      let remaining_ms = int_of_float (deadline -. steps.now ()) in
+      if remaining_ms <= 0 then Error (steps.failed "overworld_failed" message)
+      else
+        let chunk_ms = min race_mash_chunk_ms remaining_ms in
+        let batch = race_mash_batch ~button ~b_after_a chunk_ms in
+        if race batch ~stop:is_overworld then Ok () else go ()
+  in
+  go ()
+
+let mash_until_overworld ?(button = Wire.A) ?(b_after_a = false) ?race steps
+    ~limit_ms =
+  let message =
+    Printf.sprintf "no overworld within %d s of mashing A." (seconds limit_ms)
+  in
+  match race with
+  | Some race ->
+      race_mash_until_overworld ~race ~button ~b_after_a steps ~limit_ms
+        ~message
+  | None ->
+      repeat_until steps ~limit_ms ~done_:is_overworld
+        ~act:(fun () ->
+          Input.mash steps.submit button mash_chunk_ms;
+          if b_after_a then Input.mash steps.submit Wire.B mash_chunk_ms)
+        ~kind:"overworld_failed" ~message
