@@ -395,7 +395,7 @@ let catch_tutorial_plan _ =
             Own
               (Mash_until_overworld
                  { button = A; b_after_a = true; stop_on_overworld = false });
-            Own Open_menu;
+            Own Ensure_overworld;
           ]))
 
 let enter_door_case =
@@ -413,5 +413,6 @@ let () =
     >::: decode_cases
          @ [
              enter_door_case;
-             "01.06's plan: save, walk, mash, menu" >:: catch_tutorial_plan;
+             "01.06's plan: save, walk, mash, verify overworld"
+             >:: catch_tutorial_plan;
            ])

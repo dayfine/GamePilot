@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "source": "PA 016, PokemonSV_AutoStory_Segment_09.cpp (checkpoint_16)",
-    "notes": "Starts standing in the classroom where 01.15-jacq-classroom ends. Walks left and down to the classroom door, mashes A through the exit prompt and school navigation menu (Row 0 Cafeteria), walks forward and turns left to Arven, mashes A through Arven's dialog (receiving Path of Legends) until standing in the main hall overworld, and ends with the main menu open."
+    "notes": "Starts standing in the classroom where 01.15-jacq-classroom ends. Walks left and down to the classroom door, mashes A through the exit prompt and school navigation menu (Row 0 Cafeteria), walks forward and turns left to Arven, mashes A through Arven's dialog (receiving Path of Legends) until standing in the main hall overworld, and ends in the overworld."
   },
   "checkpoint": {
     "id": "01.16-arven-cafeteria",
@@ -60,9 +60,9 @@
         "args": {}
       },
       {
-        "id": "open_menu",
-        "kind": "open_menu",
-        "why": "X until the main menu, where the fork ends each checkpoint"
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld"
       }
     ]
   }

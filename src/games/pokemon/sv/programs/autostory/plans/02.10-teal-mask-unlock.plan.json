@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "DLC 1 (The Teal Mask) unlock",
-    "notes": "Starts outside Cortondo Gym after the Bug Badge. Flies to the Academy, talks to Ms. Briar, and travels to Kitakami. Ends when control returns at the bus stop and the main menu can open."
+    "notes": "Starts outside Cortondo Gym after the Bug Badge. Flies to the Academy, talks to Ms. Briar, and travels to Kitakami. Ends when control returns at the bus stop."
   },
   "checkpoint": {
     "id": "02.10-teal-mask-unlock",
@@ -147,9 +147,9 @@
         }
       },
       {
-        "id": "open_menu",
-        "kind": "open_menu",
-        "why": "X until the main menu, where the fork ends each checkpoint",
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld",
         "args": {}
       }
     ]

@@ -16,17 +16,17 @@ The tile is found by HOME's title in Traditional Chinese (朱 for Scarlet, 紫 f
 
 01.02-map-tutorial starts in the bedroom with free control, where 01.01-options ends, and saves first. It goes downstairs, where the Skwovet stops the player, then talks with Mom in the kitchen and Clavell at the front door. It dresses up upstairs, talks with Clavell in the living room, and takes the Rotom Phone outside. It ends after opening the map, clearing the map app's tutorial, setting the map to fixed view and closing the phone. If it fails, close the game from HOME and start it, which reloads the bedroom save.
 
-01.06-catch-tutorial starts at the gate with the main menu open, where 01.05-mom-sandwich ends, and saves first. It walks to Nemona in five legs, each a camera turn by the minimap's N and a timed walk: up the path past the rock, toward the path's bend, along the cliff by the path and round its corner, west past a bush, then north through the gap. The first walks end either at the bend or a few metres short of it by the cliff; sliding along the cliff brings both to the gap, and once Nemona's scene starts the legs left are skipped. The fork places two map markers instead and retries the checkpoint until it passes. It then presses A through Nemona's catch tutorial and its battle with a Lechonk until the overworld returns (with B after each A, so it does not talk to her again), and ends with the main menu open, pressing X again while the overworld shows, as the fork does. The battle may be lost; the story goes on.
+01.06-catch-tutorial starts at the gate with free control, where 01.05-mom-sandwich ends, and saves first. It walks to Nemona in five legs, each a camera turn by the minimap's N and a timed walk: up the path past the rock, toward the path's bend, along the cliff by the path and round its corner, west past a bush, then north through the gap. The first walks end either at the bend or a few metres short of it by the cliff; sliding along the cliff brings both to the gap, and once Nemona's scene starts the legs left are skipped. The fork places two map markers instead and retries the checkpoint until it passes. It then presses A through Nemona's catch tutorial and its battle with a Lechonk until the overworld returns (with B after each A, so it does not talk to her again), and checks that control has returned. The battle may be lost; the story goes on.
 
-01.04-nemona-battle, 01.05-mom-sandwich and 01.06-catch-tutorial are each four events in their plan: the save, the walk (its legs, each a compass heading in degrees and a time with the stick up, then forward until a dialog box), the talk mashed through, and opening the main menu. A run that stops names the event it stopped in.
+01.04-nemona-battle, 01.05-mom-sandwich and 01.06-catch-tutorial are each four events in their plan: the save, the walk (its legs, each a compass heading in degrees and a time with the stick up, then forward until a dialog box), the talk mashed through, and checking that control has returned. A run that stops names the event it stopped in.
 
 To run 00.01-opening-movie alone, start during the opening movie, or while the seated player’s left-stick prompt is visible. The program assumes you prepared that start. It can recognize Switch system screens, but cannot distinguish another in-game scene before it starts pressing A.
 
 02.07-olive-roll starts in front of the Olive Roll attendant after the optional trainer battles. It enters the arena, rolls the olive into the finish basket, and clears the completion dialogue. This checkpoint is still in testing.
 
-02.10-teal-mask-unlock starts outside Cortondo Gym after Katy's Bug Badge. It flies to the Academy and joins Ms. Briar's field trip, then opens the main menu at the Kitakami bus stop so you can save.
+02.10-teal-mask-unlock starts outside Cortondo Gym after Katy's Bug Badge. It flies to the Academy and joins Ms. Briar's field trip, then checks for free control at the Kitakami bus stop.
 
-02.11-bus-stop-to-mossui starts from the Kitakami bus-stop save. It uses the minimap to get onto the center of the road, faces toward town, and follows the paved road through the bends. It checks that control is available at the Mossui Town entrance before the Community Center encounter. The runner opens the menu if saving after the checkpoint.
+02.11-bus-stop-to-mossui starts from the Kitakami bus-stop save. It uses the minimap to get onto the center of the road, faces toward town, and follows the paved road through the bends. It checks that control is available at the Mossui Town entrance before the Community Center encounter.
 
 02.12-mossui-town-intro starts at the town entrance and covers the Carmine and Kieran battles, the Community Center welcome and overnight scenes, and Clavell’s call. This checkpoint is still in testing.
 
@@ -45,6 +45,8 @@ Give each as `--options KEY=VALUE`:
 A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
 
 ## Running it
+
+The runner opens the main menu when saving after a checkpoint. With saving disabled, a checkpoint that checks for free control leaves the game in the overworld.
 
 <!-- generated:commands -->
 ```sh
@@ -112,7 +114,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.11-bus-stop-to-mossui | Walk from the Kitakami bus stop to Mossui Town |
 | 02.12-mossui-town-intro | Battle Carmine and Kieran in Mossui Town |
 
-<!-- plans: 86b61df37832 -->
+<!-- plans: 9b6a6a15dbc7 -->
 <!-- /generated -->
 
 ## When it stops

@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "source": "PA 024, PokemonSV_AutoStory_Segment_11.cpp (checkpoint_24)",
-    "notes": "Starts on foot at the Cortondo (East) Pokecenter where 02.03-cortondo-east ends. Walks west along the Cortondo main avenue to the Cortondo Gym entrance, enters the Gym, clears Nemona's dialog, speaks to the Gym receptionist to register for the Olive Roll challenge, exits the Gym back onto the main avenue, walks west to the Cortondo (West) Pokecenter, and ends with the main menu open."
+    "notes": "Starts on foot at the Cortondo (East) Pokecenter where 02.03-cortondo-east ends. Walks west along the Cortondo main avenue to the Cortondo Gym entrance, enters the Gym, clears Nemona's dialog, speaks to the Gym receptionist to register for the Olive Roll challenge, exits the Gym back onto the main avenue, walks west to the Cortondo (West) Pokecenter, and ends in the overworld."
   },
   "checkpoint": {
     "id": "02.04-cortondo-gym-reception",
@@ -139,9 +139,9 @@
         }
       },
       {
-        "id": "open_menu",
-        "kind": "open_menu",
-        "why": "X until the main menu, where the fork ends each checkpoint",
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld",
         "args": {}
       }
     ]

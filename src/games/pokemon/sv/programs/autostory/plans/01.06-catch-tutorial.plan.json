@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "source": "PA 006, PokemonSV_AutoStory_Segment_03.cpp (checkpoint_06)",
-    "notes": "Starts at the gate with the main menu open, where 01.05-mom-sandwich ends. Saves first, walks to Nemona in legs, each a camera turn by the minimap and a timed walk (one slides along the cliff by the path, so both places the first walks end in lead to her), mashes A through her catch tutorial and its battle with a Lechonk (which may be lost: the story goes on), and ends with the main menu open. Where it differs: the fork places a map marker with the cursor at (-0.688, 0.359) for 480 ms, walks 6 s, places one at (-0.141, 0.922) and walks to Nemona, retrying from its save up to 100 times; on console A (Scarlet, 2026-11-30) that passed 1 of 4 runs, the cursor barely moving in 480 ms. Camera turns with the fork's two walks (295.26 then 6 s, 346.82) ended either on the path at its bend or a few metres short of it by the cliff, so the 337.08 leg uses the cliff as a rail: from the cliff it slides round its corner to the gap to Nemona, whence 282.65 steps west past the bush and 346.82 walks through the gap; from the bend it walks straight to Nemona, and the legs left are skipped once her scene starts. Passed 3 of 3 on Scarlet and 1 of 1 on Violet (2026-12-01). The fork also clears the dialog, presses A through the battle and clears the dialog again, each watching for its screen; here A is mashed throughout (no battle reader yet), with B after each 2 s of A: the tutorial ends facing Nemona, whom A talks to again (her offer to heal), so the overworld would never show."
+    "notes": "Starts at the gate with free control, where 01.05-mom-sandwich ends. Saves first, walks to Nemona in legs, each a camera turn by the minimap and a timed walk (one slides along the cliff by the path, so both places the first walks end in lead to her), mashes A through her catch tutorial and its battle with a Lechonk (which may be lost: the story goes on), and ends in the overworld. Where it differs: the fork places a map marker with the cursor at (-0.688, 0.359) for 480 ms, walks 6 s, places one at (-0.141, 0.922) and walks to Nemona, retrying from its save up to 100 times; on console A (Scarlet, 2026-11-30) that passed 1 of 4 runs, the cursor barely moving in 480 ms. Camera turns with the fork's two walks (295.26 then 6 s, 346.82) ended either on the path at its bend or a few metres short of it by the cliff, so the 337.08 leg uses the cliff as a rail: from the cliff it slides round its corner to the gap to Nemona, whence 282.65 steps west past the bush and 346.82 walks through the gap; from the bend it walks straight to Nemona, and the legs left are skipped once her scene starts. Passed 3 of 3 on Scarlet and 1 of 1 on Violet (2026-12-01). The fork also clears the dialog, presses A through the battle and clears the dialog again, each watching for its screen; here A is mashed throughout (no battle reader yet), with B after each 2 s of A: the tutorial ends facing Nemona, whom A talks to again (her offer to heal), so the overworld would never show."
   },
   "checkpoint": {
     "id": "01.06-catch-tutorial",
@@ -34,9 +34,9 @@
         }
       },
       {
-        "id": "open_menu",
-        "kind": "open_menu",
-        "why": "X until the main menu, where the fork ends each checkpoint"
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld"
       }
     ]
   }

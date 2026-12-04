@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "source": "PA 021, PokemonSV_AutoStory_Segment_10.cpp (checkpoint_21)",
-    "notes": "Starts in Mesagoza Plaza where 01.20-treasure-hunt ends. Follows unpacked closed-loop minimap legs over mesagoza_cortondo.pgm through Mesagoza West to the Mesagoza West Gate double doors, clears the first-time Rotom Phone call if triggered, exits through the West Gate to the Mesagoza West Gate flypoint, and ends with the main menu open."
+    "notes": "Starts in Mesagoza Plaza where 01.20-treasure-hunt ends. Follows unpacked closed-loop minimap legs over mesagoza_cortondo.pgm through Mesagoza West to the Mesagoza West Gate double doors, clears the first-time Rotom Phone call if triggered, exits through the West Gate to the Mesagoza West Gate flypoint, and ends in the overworld."
   },
   "checkpoint": {
     "id": "02.01-mesagoza-west-gate",
@@ -147,9 +147,9 @@
         "args": {}
       },
       {
-        "id": "open_menu",
-        "kind": "open_menu",
-        "why": "confirm the overworld at the Mesagoza West Gate flypoint",
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld",
         "args": {}
       }
     ]

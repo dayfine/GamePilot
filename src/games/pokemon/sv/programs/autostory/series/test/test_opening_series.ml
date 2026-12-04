@@ -81,6 +81,7 @@
    background. In opening it clears after the first move. In still_seated it
    remains, and the final request saves the failure frame (path redacted). *)
 open OUnit2
+open Matchers
 module Runs = Sv_autostory_series.Runs
 
 let plan_dir = "../../plans"
@@ -156,11 +157,48 @@ let bus_stop_to_mossui_plan =
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
 
+(* These recordings include opening the menu at checkpoint end. Replay that
+   ending against the original wire requests while keeping the route in sync
+   with the shipped plan. The Mossui recording exercises ensure_overworld. *)
+let with_recorded_menu plan run =
+  let open Yojson.Safe.Util in
+  let plan = Yojson.Safe.from_file plan in
+  let checkpoint = member "checkpoint" plan in
+  let events = to_list (member "events" checkpoint) in
+  let ending, earlier =
+    match List.rev events with
+    | last :: rest -> (Some (to_string (member "kind" last)), rest)
+    | [] -> (None, [])
+  in
+  assert_that ending (is_some_and (equal_to ~printer:Fun.id "ensure_overworld"));
+  let menu =
+    `Assoc [ ("id", `String "open_menu"); ("kind", `String "open_menu") ]
+  in
+  let recorded_events = List.rev (menu :: earlier) in
+  let patch record key value =
+    `Assoc
+      (List.map
+         (fun (field, old) -> (field, if field = key then value else old))
+         (to_assoc record))
+  in
+  let checkpoint = patch checkpoint "events" (`List recorded_events) in
+  let path = Filename.temp_file "sv-recorded-menu-" ".plan.json" in
+  Fun.protect
+    ~finally:(fun () -> Sys.remove path)
+    (fun () ->
+      Yojson.Safe.to_file path (patch plan "checkpoint" checkpoint);
+      run path)
+
 let replay ?(reload = false) ?(save_end = false) ?(plan = plan) ?(options = [])
-    log code _ =
-  match Runs.replay ~reload ~save_end log plan options with
-  | Ok actual -> assert_equal ~printer:string_of_int code actual
-  | Error message -> assert_failure message
+    ?(recorded_menu = false) log code _ =
+  let run path =
+    assert_that
+      (Runs.replay ~reload ~save_end log path options)
+      (is_ok_and_holds (equal_to ~printer:string_of_int code))
+  in
+  if recorded_menu then with_recorded_menu plan run else run plan
+
+let replay_at_menu = replay ~recorded_menu:true
 
 let no_repeat _ =
   let flags =
@@ -218,62 +256,64 @@ let () =
            "recorded pick starter"
            >:: replay ~plan:pick_starter_plan "pick_starter.wire.jsonl" 0;
            "recorded Nemona battle"
-           >:: replay ~plan:nemona_battle_plan "nemona_battle.wire.jsonl" 0;
+           >:: replay_at_menu ~plan:nemona_battle_plan
+                 "nemona_battle.wire.jsonl" 0;
            "recorded Mom's sandwich"
-           >:: replay ~plan:mom_sandwich_plan "mom_sandwich.wire.jsonl" 0;
+           >:: replay_at_menu ~plan:mom_sandwich_plan "mom_sandwich.wire.jsonl"
+                 0;
            "recorded mystery cry (with wild-battle flee)"
-           >:: replay ~save_end:true ~plan:mystery_cry_plan
+           >:: replay_at_menu ~save_end:true ~plan:mystery_cry_plan
                  ~options:[ "language=en" ] "mystery_cry.wire.jsonl" 0;
            "recorded rescue legendary"
-           >:: replay ~plan:rescue_legendary_plan "rescue_legendary.wire.jsonl"
-                 0;
+           >:: replay_at_menu ~plan:rescue_legendary_plan
+                 "rescue_legendary.wire.jsonl" 0;
            "recorded Arven battle"
-           >:: replay ~save_end:true ~plan:arven_battle_plan
+           >:: replay_at_menu ~save_end:true ~plan:arven_battle_plan
                  "arven_battle.wire.jsonl" 0;
            "recorded Lighthouse Nemona"
-           >:: replay ~plan:lighthouse_nemona_plan
+           >:: replay_at_menu ~plan:lighthouse_nemona_plan
                  "lighthouse_nemona.wire.jsonl" 0;
            "recorded Los Platos (with wild-battle flee)"
-           >:: replay ~save_end:true ~plan:los_platos_plan
+           >:: replay_at_menu ~save_end:true ~plan:los_platos_plan
                  "los_platos.wire.jsonl" 0;
            "recorded Mesagoza South (with wild-battle flee)"
-           >:: replay ~save_end:true ~plan:mesagoza_south_plan
+           >:: replay_at_menu ~save_end:true ~plan:mesagoza_south_plan
                  "mesagoza_south.wire.jsonl" 0;
            "recorded Nemona Mesagoza"
-           >:: replay ~save_end:true ~plan:nemona_mesagoza_plan
+           >:: replay_at_menu ~save_end:true ~plan:nemona_mesagoza_plan
                  "nemona_mesagoza.wire.jsonl" 0;
            "recorded Team Star"
-           >:: replay ~save_end:true ~plan:team_star_plan "team_star.wire.jsonl"
-                 0;
+           >:: replay_at_menu ~save_end:true ~plan:team_star_plan
+                 "team_star.wire.jsonl" 0;
            "recorded Jacq classroom"
-           >:: replay ~save_end:true ~plan:jacq_classroom_plan
+           >:: replay_at_menu ~save_end:true ~plan:jacq_classroom_plan
                  "jacq_classroom.wire.jsonl" 0;
            "recorded Arven cafeteria"
-           >:: replay ~save_end:true ~plan:arven_cafeteria_plan
+           >:: replay_at_menu ~save_end:true ~plan:arven_cafeteria_plan
                  "arven_cafeteria.wire.jsonl" 0;
            "recorded Staff room"
-           >:: replay ~save_end:true ~plan:staff_room_plan
+           >:: replay_at_menu ~save_end:true ~plan:staff_room_plan
                  "staff_room.wire.jsonl" 0;
            "recorded Director's office"
-           >:: replay ~save_end:true ~plan:directors_office_plan
+           >:: replay_at_menu ~save_end:true ~plan:directors_office_plan
                  "directors_office.wire.jsonl" 0;
            "recorded Dorm"
-           >:: replay ~save_end:true ~plan:dorm_plan "dorm.wire.jsonl" 0;
+           >:: replay_at_menu ~save_end:true ~plan:dorm_plan "dorm.wire.jsonl" 0;
            "recorded Treasure Hunt"
-           >:: replay ~save_end:true ~plan:treasure_hunt_plan
+           >:: replay_at_menu ~save_end:true ~plan:treasure_hunt_plan
                  "treasure_hunt.wire.jsonl" 0;
            "recorded Mesagoza West Gate"
-           >:: replay ~save_end:true ~plan:mesagoza_west_gate_plan
+           >:: replay_at_menu ~save_end:true ~plan:mesagoza_west_gate_plan
                  "mesagoza_west_gate.wire.jsonl" 0;
            "recorded South Province Area Two (ride with wild-battle flee)"
-           >:: replay ~save_end:true ~plan:south_province_area_two_plan
+           >:: replay_at_menu ~save_end:true ~plan:south_province_area_two_plan
                  "south_province_area_two.wire.jsonl" 0;
            "recorded Cortondo East (ride along olive-field road)"
-           >:: replay ~save_end:true ~plan:cortondo_east_plan
+           >:: replay_at_menu ~save_end:true ~plan:cortondo_east_plan
                  "cortondo_east.wire.jsonl" 0;
            "recorded Cortondo Gym reception (register and walk to West \
             Pokécenter)"
-           >:: replay ~save_end:true ~plan:cortondo_gym_reception_plan
+           >:: replay_at_menu ~save_end:true ~plan:cortondo_gym_reception_plan
                  "cortondo_gym_reception.wire.jsonl" 0;
            "recorded Olive Roll Trainer 1 (ride up hill, Trainer 1, Auto Heal)"
            >:: replay ~plan:olive_roll_trainer_1_plan ~options:[ "language=en" ]
@@ -284,10 +324,10 @@ let () =
                  ~options:[ "language=zh-Hant" ]
                  "olive_roll_trainer_2.wire.jsonl" 0;
            "recorded Cortondo Gym entry (Pokecenter heal, ride into Gym lobby)"
-           >:: replay ~reload:true ~save_end:true ~plan:cortondo_gym_entry_plan
-                 "cortondo_gym_entry.wire.jsonl" 0;
+           >:: replay_at_menu ~reload:true ~save_end:true
+                 ~plan:cortondo_gym_entry_plan "cortondo_gym_entry.wire.jsonl" 0;
            "recorded Cortondo Gym battle (defeat Katy for Bug Badge, exit Gym)"
-           >:: replay ~plan:cortondo_gym_battle_plan
+           >:: replay_at_menu ~plan:cortondo_gym_battle_plan
                  "cortondo_gym_battle.wire.jsonl" 0;
            "recorded Kitakami bus stop to Mossui Town"
            >:: replay ~plan:bus_stop_to_mossui_plan

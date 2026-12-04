@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "source": "PA 022, PokemonSV_AutoStory_Segment_10.cpp (checkpoint_22)",
-    "notes": "Starts on foot at the Mesagoza West Gate flypoint where 02.01-mesagoza-west-gate ends. Mounts Koraidon or Miraidon (+), follows unpacked closed-loop ride legs over mesagoza_cortondo.pgm along the South Province (Area Two) dirt road to the South Province (Area Two) Pokecenter (fleeing any wild battles along the way), dismounts (+), and ends with the main menu open."
+    "notes": "Starts on foot at the Mesagoza West Gate flypoint where 02.01-mesagoza-west-gate ends. Mounts Koraidon or Miraidon (+), follows unpacked closed-loop ride legs over mesagoza_cortondo.pgm along the South Province (Area Two) dirt road to the South Province (Area Two) Pokecenter (fleeing any wild battles along the way), dismounts (+), and ends in the overworld."
   },
   "checkpoint": {
     "id": "02.02-south-province-area-two",
@@ -110,9 +110,9 @@
         }
       },
       {
-        "id": "open_menu",
-        "kind": "open_menu",
-        "why": "X until the main menu, where the fork ends each checkpoint",
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld",
         "args": {}
       }
     ]

@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "source": "PA 007, PokemonSV_AutoStory_Segment_03.cpp (checkpoint_07)",
-    "notes": "Starts on Poco Path facing Nemona where 01.06-catch-tutorial ends. Follows Poco Path east and north to the cliff overlooking Inlet Grotto as five closed-loop minimap map-leg events (poco_path.pgm), mashes A through the mysterious cry dialog until the overworld returns, and ends with the main menu open; the runner owns saving at the end. Passed 3/3 on Scarlet (2026-12-01)."
+    "notes": "Starts on Poco Path facing Nemona where 01.06-catch-tutorial ends. Follows Poco Path east and north to the cliff overlooking Inlet Grotto as five closed-loop minimap map-leg events (poco_path.pgm), mashes A through the mysterious cry dialog until the overworld returns, and ends in the overworld; the runner owns saving at the end. Passed 3/3 on Scarlet (2026-12-01)."
   },
   "checkpoint": {
     "id": "01.07-mystery-cry",
@@ -79,9 +79,9 @@
         "args": {}
       },
       {
-        "id": "open_menu",
-        "kind": "open_menu",
-        "why": "X until the main menu, where the fork ends each checkpoint"
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld"
       }
     ]
   }

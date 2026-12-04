@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "source": "PA 015, PokemonSV_AutoStory_Segment_08.cpp (checkpoint_15)",
-    "notes": "Starts on the academy staircase where 01.14-team-star ends. Steps slightly right (21.5 deg for 800 ms) to center on the staircase, walks north up the grand staircase (0 deg for 14 s), jogs slightly left then right (340 deg 1.2 s, 15 deg 1.5 s) to skirt center-walking student NPCs in the courtyard, and walks straight north (0 deg 4 s plus until_dialog) into the academy doors until Nemona, Clavell, and Jacq's dialog starts, mashes A through the classroom introduction until standing in the classroom overworld, and ends with the main menu open."
+    "notes": "Starts on the academy staircase where 01.14-team-star ends. Steps slightly right (21.5 deg for 800 ms) to center on the staircase, walks north up the grand staircase (0 deg for 14 s), jogs slightly left then right (340 deg 1.2 s, 15 deg 1.5 s) to skirt center-walking student NPCs in the courtyard, and walks straight north (0 deg 4 s plus until_dialog) into the academy doors until Nemona, Clavell, and Jacq's dialog starts, mashes A through the classroom introduction until standing in the classroom overworld, and ends in the overworld."
   },
   "checkpoint": {
     "id": "01.15-jacq-classroom",
@@ -33,9 +33,9 @@
         "args": {}
       },
       {
-        "id": "open_menu",
-        "kind": "open_menu",
-        "why": "X until the main menu, where the fork ends each checkpoint"
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld"
       }
     ]
   }

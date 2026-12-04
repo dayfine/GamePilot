@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "source": "PA 013, PokemonSV_AutoStory_Segment_08.cpp (checkpoint_13)",
-    "notes": "Starts at the Mesagoza (South) Pok\u00e9center where 01.12-mesagoza-south ends. Follows unpacked closed-loop minimap legs over los_platos_mesagoza.pgm onto the south bridge and straight north to the Mesagoza gate until Nemona's dialog starts, mashes A through her battle (story continues win or lose) and the Mesagoza entrance cutscene until the overworld returns inside Mesagoza, and ends with the main menu open."
+    "notes": "Starts at the Mesagoza (South) Pok\u00e9center where 01.12-mesagoza-south ends. Follows unpacked closed-loop minimap legs over los_platos_mesagoza.pgm onto the south bridge and straight north to the Mesagoza gate until Nemona's dialog starts, mashes A through her battle (story continues win or lose) and the Mesagoza entrance cutscene until the overworld returns inside Mesagoza, and ends in the overworld."
   },
   "checkpoint": {
     "id": "01.13-nemona-mesagoza",
@@ -51,9 +51,9 @@
         "args": {}
       },
       {
-        "id": "open_menu",
-        "kind": "open_menu",
-        "why": "X until the main menu, where the fork ends each checkpoint"
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld"
       }
     ]
   }
