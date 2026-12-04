@@ -12,7 +12,8 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
   match event.kind with
   | Game
       ( Walk _ | Press_button _ | Mash_button _ | Mash_until_overworld _
-      | Open_menu | Trainer_battle _ | Olive_roll | Fly _ ) ->
+      | Open_menu | Ensure_overworld | Trainer_battle _ | Olive_roll | Fly _ )
+    ->
       true
   | Save | Talk | Answer _ | Scene | Named_action _ | Game Opening_movie ->
       false
@@ -41,6 +42,7 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk
         (Walk_and_talk.mash_until_overworld ~name ~button ~b_after_a
            ~stop_on_overworld)
   | Open_menu -> walk_and_talk (Walk_and_talk.open_menu ~name)
+  | Ensure_overworld -> walk_and_talk (Walk_and_talk.ensure_overworld ~name)
   | Trainer_battle { heal_max_uses; terastallize } ->
       Result.map_error
         (Engine_run.Failure.cause ~repeats:false "trainer_battle")

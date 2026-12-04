@@ -34,6 +34,15 @@ let back_to_overworld steps ~gap_ms =
   in
   go 0
 
+let overworld_wait_ms = 3000
+let clear_overworld s = s.overworld && (not s.menu_open) && not s.map
+
+let ensure_overworld steps =
+  match wait_for steps ~timeout_ms:overworld_wait_ms clear_overworld with
+  | Some _ -> Ok ()
+  | None ->
+      Error (steps.failed "overworld_failed" "the overworld did not return.")
+
 let menu_wait_ms = 10_000
 let menu_retry_ms = 60_000
 let menu_look_ms = 3000

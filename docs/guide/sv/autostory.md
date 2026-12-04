@@ -24,7 +24,7 @@ To run 00.01-opening-movie alone, start during the opening movie, or while the s
 
 02.10-teal-mask-unlock starts outside Cortondo Gym after Katy's Bug Badge. It flies to the Academy and joins Ms. Briar's field trip, then opens the main menu at the Kitakami bus stop so you can save.
 
-02.11-bus-stop-to-mossui starts from the Kitakami bus-stop save. It uses the minimap to get onto the center of the road, faces toward town, and follows the paved road through the bends. It opens the main menu at the Mossui Town entrance so you can save before the Community Center encounter.
+02.11-bus-stop-to-mossui starts from the Kitakami bus-stop save. It uses the minimap to get onto the center of the road, faces toward town, and follows the paved road through the bends. It checks that control is available at the Mossui Town entrance before the Community Center encounter. The runner opens the menu if saving after the checkpoint.
 
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
@@ -106,7 +106,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.10-teal-mask-unlock | Unlock The Teal Mask and reach the Kitakami bus stop |
 | 02.11-bus-stop-to-mossui | Walk from the Kitakami bus stop to Mossui Town |
 
-<!-- plans: 2d721d947578 -->
+<!-- plans: 6400ad8bc063 -->
 <!-- /generated -->
 
 ## When it stops

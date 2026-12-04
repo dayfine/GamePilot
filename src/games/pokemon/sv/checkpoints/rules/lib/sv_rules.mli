@@ -66,6 +66,9 @@ module Action : sig
             races the mash batch and cancels on the first overworld frame
             without dialog. *)
     | Open_menu  (** A plan's [open_menu]: X until the main menu. *)
+    | Ensure_overworld
+        (** A plan's [ensure_overworld]: wait for the overworld without
+            controller input. *)
     | Trainer_battle of { heal_max_uses : int; terastallize : bool }
         (** A plan's [trainer_battle]: play a trainer battle through
             {!Pokemon_battle.Scripted_battle}, rotating past refused moves

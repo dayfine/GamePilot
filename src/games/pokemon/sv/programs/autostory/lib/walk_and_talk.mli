@@ -81,6 +81,11 @@ val mash_button :
   (unit, Engine_run.Failure.cause) result
 (** Mash [button] for [duration_ms], then wait [wait_ms]. *)
 
+val ensure_overworld :
+  game_steps -> name:string -> (unit, Engine_run.Failure.cause) result
+(** Waits briefly for the overworld with no menu, map or dialogue, without
+    sending controller input. *)
+
 val open_menu :
   game_steps -> name:string -> (unit, Engine_run.Failure.cause) result
 (** {!Overworld_menu.open_menu}: X, and X again whenever the overworld shows,

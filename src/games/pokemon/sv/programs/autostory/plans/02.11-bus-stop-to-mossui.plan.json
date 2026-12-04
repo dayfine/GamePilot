@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "DLC 1 (The Teal Mask) unlock",
-    "notes": "Starts from the Kitakami bus stop. Uses a north-up Kitakami map stitched from console A captures at 0.35 minimap pixels per full-map pixel. Localizes onto the road center, aligns along the first straight, and follows centerline waypoints through the bends. Ends with the main menu open at the Mossui Town entrance before the Community Center encounter."
+    "notes": "Starts from the Kitakami bus stop. Uses a north-up Kitakami map stitched from console A captures at 0.35 minimap pixels per full-map pixel. Localizes onto the road center, aligns along the first straight, and follows centerline waypoints through the bends. Ends in the overworld at the Mossui Town entrance before the Community Center encounter."
   },
   "checkpoint": {
     "id": "02.11-bus-stop-to-mossui",
@@ -41,7 +41,7 @@
       {
         "id": "follow_road_to_mossui_town",
         "kind": "walk",
-        "why": "follow the paved road center around its bends and stop where the main menu can open before the Community Center encounter",
+        "why": "follow the paved road center around its bends and stop before the Community Center encounter",
         "args": {
           "map": "kitakami_road",
           "by": "walk",
@@ -100,9 +100,9 @@
         }
       },
       {
-        "id": "open_menu",
-        "kind": "open_menu",
-        "why": "X until the main menu, where the fork ends each checkpoint",
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control at the Mossui Town entrance before the runner can save",
         "args": {}
       }
     ]
