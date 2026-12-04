@@ -624,6 +624,28 @@ packages are test-only (`lint_dune.sh` refuses them in a `lib/dune`).
   new or reworked test files on `Table_test`: `git diff --name-only origin/main -- '*.ml' | xargs grep -l 'Table_test'`.
   Older tests migrate in their own PRs, not as a side effect of an unrelated change.
 
+## From the session of 2026-12-03 (overworld map waypoints)
+
+### R30 Pin overworld waypoints from the North-up map or closed-loop minimap templates
+
+Do not eyeball or trial-and-error blind compass headings or durations off a rotated minimap when
+building overworld routes. Prefer closed-loop minimap-template waypoints (`map_template`) whenever a
+map exists; where no map template exists yet, open the North-up in-game map, measure exact
+road-centerline `(dx, dy)` pixel segments (`atan2(dx, -dy)` and calibrated walking/riding speed),
+and monitor the live watch frame (`/frame`) while tuning so stuck walks are caught immediately.
+
+- Why: "make sure this way of working with minimap to pin reliable waypoints is how we will operate
+  in all future runs" (user, 2026-12-03, in session).
+- Bad: a multi-leg overworld `walk` event built by eyeballing compass headings off a rotated
+  minimap and tweaking durations by blind trial and error.
+- Good: closed-loop `map_template` waypoints where a map template exists, or multi-leg `walk`
+  headings and durations derived from measured North-up in-game map `(dx, dy)` road-centerline
+  segments (`atan2(dx, -dy)` and calibrated speed), monitored live on `/frame`.
+- Find: judgment; check new or modified overworld `walk` events in `*.plan.json` with multi-leg
+  `legs` (`git diff origin/main -- '**/*.plan.json'`) — confirm the PR description or plan notes
+  cite either `map_template` waypoints or measured North-up map coordinates rather than guessed
+  headings.
+
 ## AGENTS.md hard rules no lint checks yet
 
 Each is stated in `AGENTS.md` (the name below is its bold lead); the auditor runs the recipe and
