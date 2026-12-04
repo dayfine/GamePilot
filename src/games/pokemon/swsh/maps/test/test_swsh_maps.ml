@@ -180,7 +180,31 @@ let test_wedgehurst_routes _ =
   assert_that r_up.stop (equal_to W.Wall);
   assert_that r_bridge.heading_deg is_east;
   assert_that r_bridge.stop (equal_to W.Door);
-  assert_svg_valid ~route:to_route2 map
+  assert_svg_valid ~route:to_route2 map;
+  (* 01.10: Route 1 bridge -> Lab door (a [walk_route]) *)
+  let to_lab =
+    compile_route map ~from_node:"route1_bridge" ~to_node:"lab_door"
+  in
+  assert_that
+    (List.map (fun (l : Compiler.leg) -> (l.from_node, l.to_node)) to_lab)
+    (equal_to
+       [
+         ("route1_bridge", "main_street_south");
+         ("main_street_south", "lab_door");
+       ]);
+  let l_plaza =
+    find_leg to_lab ~from_node:"route1_bridge" ~to_node:"main_street_south"
+  in
+  let l_lab =
+    find_leg to_lab ~from_node:"main_street_south" ~to_node:"lab_door"
+  in
+  assert_that l_plaza.heading_deg is_north;
+  assert_that l_plaza.stop (equal_to W.Time);
+  assert_that l_lab.heading_deg is_east;
+  assert_that l_lab.stop (equal_to W.Door);
+  assert_that
+    (List.exists (fun (l : Compiler.leg) -> l.grass) to_lab)
+    (equal_to false)
 
 let test_slippery_slope_routes _ =
   let map = load_map "slippery_slope.json" in

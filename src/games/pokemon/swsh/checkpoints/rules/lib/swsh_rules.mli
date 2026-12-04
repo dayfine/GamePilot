@@ -29,6 +29,41 @@ type walk = {
 }
 (** A bounded SwSh walk. *)
 
+(** How a waypoint route's leg ends, by the waypoint map's stop names
+    ([Pokemon_waypoint.Waypoint_map.stop_mode], which this rules library may not
+    link). *)
+module Route_stop : sig
+  (** One leg's stop. *)
+  type t =
+    | Wall  (** A motion-flow stall at a wall or corner. *)
+    | Dialog  (** A dialog box opens. *)
+    | Door  (** A door or area-transition fade. *)
+    | Trainer_pan  (** A trainer-sight camera pan or dialog. *)
+    | Time  (** The compiled hold runs out. *)
+
+  val all : t list
+  (** Every stop, in declaration order. *)
+
+  val name : t -> string
+  (** The map's name for the stop (["wall"], ["trainer_pan"]...). *)
+end
+
+type walk_route = {
+  map : string;
+      (** The waypoint map's area, the base name of its file under
+          [src/games/pokemon/swsh/maps/] (e.g. ["wedgehurst"]). *)
+  from_node : string;
+      (** The node the route starts from. The plan must have just localized the
+          player there: an earlier event ends on that node by a closed-loop cue
+          (a wall corner, a door or a zone entry), never by timing alone. *)
+  to_node : string;  (** The node the route walks to. *)
+  route_style : walk_style;  (** Fixed-camera or free-camera zone. *)
+  last_stop : Route_stop.t option;
+      (** Replaces the last leg's map stop (e.g. [Dialog] where a first visit
+          starts a cutscene before the door), or [None] to keep the map's. *)
+}
+(** A route compiled from a waypoint map and walked leg by leg. *)
+
 (** SwSh's own checkpoint actions. *)
 module Action : sig
   (** A game-specific action in a checkpoint plan. *)
@@ -36,6 +71,9 @@ module Action : sig
     | Walk of walk  (** Steer along timed legs to an optional endpoint. *)
     | Walk_clearing_battles of walk
         (** Steer along timed legs, clearing wild battles until the endpoint. *)
+    | Walk_route of walk_route
+        (** Compile a route from a waypoint map and walk its legs, each to its
+            edge's stop. *)
     | Mash_until_overworld of { b_after_a : bool }
         (** Mash A (and B when [b_after_a]) until X confirms free control. *)
     | Open_menu  (** Press X until the main menu opens. *)
