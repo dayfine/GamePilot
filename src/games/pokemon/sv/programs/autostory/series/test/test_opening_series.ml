@@ -150,6 +150,9 @@ let cortondo_gym_entry_plan =
 let cortondo_gym_battle_plan =
   Filename.concat plan_dir "02.09-cortondo-gym-battle.plan.json"
 
+let bus_stop_to_mossui_plan =
+  Filename.concat plan_dir "02.11-bus-stop-to-mossui.plan.json"
+
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
 
@@ -286,6 +289,9 @@ let () =
            "recorded Cortondo Gym battle (defeat Katy for Bug Badge, exit Gym)"
            >:: replay ~plan:cortondo_gym_battle_plan
                  "cortondo_gym_battle.wire.jsonl" 0;
+           "recorded Kitakami bus stop to Mossui Town"
+           >:: replay ~plan:bus_stop_to_mossui_plan
+                 "bus_stop_to_mossui.wire.jsonl" 0;
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;

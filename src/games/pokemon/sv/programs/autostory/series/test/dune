@@ -31,6 +31,7 @@
   olive_roll_trainer_2.wire.jsonl
   cortondo_gym_entry.wire.jsonl
   cortondo_gym_battle.wire.jsonl
+  bus_stop_to_mossui.wire.jsonl
   ../../plans/00.01-opening-movie.plan.json
   ../../plans/00.00-new-game.plan.json
   ../../plans/01.01-options.plan.json
@@ -60,6 +61,8 @@
   ../../plans/02.06-olive-roll-trainer-2.plan.json
   ../../plans/02.08-cortondo-gym-entry.plan.json
   ../../plans/02.09-cortondo-gym-battle.plan.json
+  ../../plans/02.11-bus-stop-to-mossui.plan.json
+  ../../../../assets/maps/kitakami_road.pgm
   ../../../../assets/maps/poco_path.pgm
   ../../../../assets/maps/los_platos_mesagoza.pgm
   ../../../../assets/maps/mesagoza_cortondo.pgm)
@@ -304,3 +307,11 @@
   (with-stdout-to
    cortondo_gym_battle.wire.jsonl
    (run gzip -dc cortondo_gym_battle.wire.jsonl.gz))))
+
+(rule
+ (targets bus_stop_to_mossui.wire.jsonl)
+ (deps bus_stop_to_mossui.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   bus_stop_to_mossui.wire.jsonl
+   (run gzip -dc bus_stop_to_mossui.wire.jsonl.gz))))
