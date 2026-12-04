@@ -73,6 +73,9 @@ module Action : sig
             [heal_max_uses > 0], heals reactively from Medicine row 0 when
             active HP is low. When [terastallize] is [true], presses [R] before
             the first move confirmation to Terastallize the active Pokémon. *)
+    | Olive_roll
+        (** A plan's [olive_roll]: run the Cortondo Olive Roll minigame course
+            inside the arena until the finish line cutscene starts. *)
     | Fly of { zoom : map_zoom; x : float; y : float; hold_ms : int }
         (** A plan's [fly]: open the map, optionally zoom, move the cursor along
             [(x, y)] for [hold_ms], and confirm fast travel until back in the

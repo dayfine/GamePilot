@@ -54,6 +54,7 @@ module Action = struct
       }
     | Open_menu
     | Trainer_battle of { heal_max_uses : int; terastallize : bool }
+    | Olive_roll
     | Fly of { zoom : map_zoom; x : float; y : float; hold_ms : int }
 
   let to_string = function
@@ -80,6 +81,7 @@ module Action = struct
         Printf.sprintf "trainer_battle (heal x%d)" heal_max_uses
     | Trainer_battle { heal_max_uses; terastallize = true } ->
         Printf.sprintf "trainer_battle (heal x%d, tera)" heal_max_uses
+    | Olive_roll -> "olive_roll"
     | Fly { zoom; x; y; hold_ms } ->
         Printf.sprintf "fly %s (%.2f, %.2f) %dms" (zoom_name zoom) x y hold_ms
 end

@@ -73,8 +73,14 @@ let turn_steps steps ~name : Camera_turn.game_steps =
   }
 
 let walk_release_ms = 400
+let indoor_release_ms = 800
 let door_limit_ms = 20_000
 let mash_limit_ms = 360_000
+let press_hold_ms = 160
+let max_wild_flees = 3
+
+let face_heading steps ~name ~heading_deg =
+  Camera_turn.face (turn_steps steps ~name) ~heading_deg
 
 (* A leg's walk can reach the talk early (a cutscene or a dialog, the minimap
    gone): the legs left are skipped. *)
@@ -106,9 +112,7 @@ let map_walk_steps steps ~name ~map ~ride ~expect_talk : Map_walk.game_steps =
   {
     read_position = (fun () -> steps.read_position ~map);
     check_interrupt = check_interrupt steps ~name ~ride ~expect_talk;
-    face =
-      (fun ~heading_deg ->
-        Camera_turn.face (turn_steps steps ~name) ~heading_deg);
+    face = face_heading steps ~name;
     walk_forward = walk_forward steps;
     wait_ms = (fun ms -> Input.wait steps.submit ms);
     log = steps.log;
@@ -122,18 +126,14 @@ let to_stick_method : Walk.move_method -> Stick_walk.Move_method.t = function
   | Glide -> Glide
   | Fly -> Fly
 
-let to_stick_waypoint (w : Walk.waypoint) : Stick_walk.Map_leg.waypoint =
-  {
-    name = w.name;
-    pin = { x = w.pin.x; y = w.pin.y };
-    stop_radius = w.stop_radius;
-  }
-
-let indoor_release_ms = 800
+let to_stick_waypoint ({ name; pin = { x; y }; stop_radius } : Walk.waypoint) :
+    Stick_walk.Map_leg.waypoint =
+  { name; pin = { x; y }; stop_radius }
 
 let play_stick steps ({ x; y; hold_ms } : Walk.stick_move) =
   if hold_ms > 0 then
-    Input.stick_with steps.submit (x, y) ~hold_ms ~release_ms:indoor_release_ms
+    Input.stick_with steps.submit (x, y) ~hold_ms ~release_ms:indoor_release_ms;
+  Ok ()
 
 let rec play_rest ~stop ~on_stop step = function
   | [] -> Ok ()
@@ -155,16 +155,11 @@ let play_sticks steps ~name moves =
     ~stop:(fun () -> (steps.read_screen ()).dialog <> No_dialog)
     ~on_stop:(fun () ->
       log steps ~name "reached the talk; the sticks left are skipped.")
-    (fun m ->
-      play_stick steps m;
-      Ok ())
-    moves
+    (play_stick steps) moves
 
 let is_ride : Walk.move_method -> bool = function
   | Ride | Ride_dash -> true
   | Walk | Run | Glide | Fly -> false
-
-let max_wild_flees = 3
 
 let try_flee steps ~name =
   if (steps.read_screen ()).overworld then false
@@ -184,11 +179,9 @@ let rec retry_on_wild_battle steps ~name ~flees_left f =
 let play_leg steps ~name ({ angle_deg; walk_ms } : Walk.leg) =
   let* () =
     retry_on_wild_battle steps ~name ~flees_left:max_wild_flees (fun () ->
-        Camera_turn.face (turn_steps steps ~name) ~heading_deg:angle_deg)
+        face_heading steps ~name ~heading_deg:angle_deg)
   in
-  if walk_ms > 0 then
-    Input.stick_with steps.submit (0., 1.) ~hold_ms:walk_ms
-      ~release_ms:walk_release_ms;
+  walk_forward steps ~hold_ms:walk_ms;
   Ok ()
 
 let play_legs steps ~name legs =
@@ -268,20 +261,16 @@ let mash_until_overworld steps ~name ~button ~b_after_a ~stop_on_overworld =
   log steps ~name "back in the overworld.";
   Ok ()
 
-let press_hold_ms = 160
-
 let press_button steps ~button ~count ~wait_ms =
-  let b = wire_button button in
-  let cmds =
-    List.init count (fun _ ->
-        Wire.press ~hold_ms:press_hold_ms ~cooldown_ms:wait_ms [ b ])
+  let cmd =
+    Wire.press ~hold_ms:press_hold_ms ~cooldown_ms:wait_ms
+      [ wire_button button ]
   in
-  steps.submit cmds;
+  steps.submit (List.init count (fun _ -> cmd));
   Ok ()
 
 let mash_button steps ~button ~duration_ms ~wait_ms =
-  let b = wire_button button in
-  Input.mash steps.submit b duration_ms;
+  Input.mash steps.submit (wire_button button) duration_ms;
   if wait_ms > 0 then Input.wait steps.submit wait_ms;
   Ok ()
 
@@ -289,3 +278,17 @@ let open_menu steps ~name = Overworld_menu.open_menu (menu_steps steps ~name)
 
 let fly steps ~name ~zoom ~x ~y ~hold_ms =
   Overworld_menu.fly (menu_steps steps ~name) ~zoom ~x ~y ~hold_ms
+
+let olive_steps steps ~name : Olive_roll.game_steps =
+  {
+    read_olive =
+      (fun () -> Option.bind (Effects.read ()) Sv_readers.Olive_detector.read);
+    read_overworld = (fun () -> (steps.read_screen ()).overworld);
+    face = face_heading steps ~name;
+    submit = steps.submit;
+    log = steps.log;
+  }
+
+let olive_roll steps ~picture ~name =
+  Effects.with_probes (Sv_readers.Olive_detector.probes ~picture) (fun () ->
+      Olive_course.run (olive_steps steps ~name))

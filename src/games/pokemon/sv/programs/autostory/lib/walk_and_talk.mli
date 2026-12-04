@@ -97,3 +97,11 @@ val fly :
 (** {!Overworld_menu.fly}: open the map, optionally zoom, move cursor along
     [(x, y)] for [hold_ms], and confirm fast travel until back in the overworld.
 *)
+
+val olive_roll :
+  game_steps ->
+  picture:Wire.box ->
+  name:string ->
+  (unit, Engine_run.Failure.cause) result
+(** Subscribes {!Sv_readers.Olive_detector.probes} and runs {!Olive_course.run}
+    inside the Cortondo Olive Roll arena. *)
