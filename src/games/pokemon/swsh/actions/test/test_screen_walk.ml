@@ -529,6 +529,7 @@ let test_run_step_excludes_battle_intro_spin_and_stall _ =
       legs = [ { Leg.angle_deg = 90.0; walk_ms = 5500 } ];
       style = Steer;
       endpoint = None;
+      stop_on_wall = false;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
