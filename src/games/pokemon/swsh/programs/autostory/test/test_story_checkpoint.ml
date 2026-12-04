@@ -275,14 +275,12 @@ let test_walk_clearing_battles_endpoint_during_stall () =
   let run_case ~post_confirm_obs ~after_mash_obs =
     let mashed = ref 0 in
     let confirm_q = ref [ true; false; true ] in
-    let screen_q = ref ([ Walk.Overworld; post_confirm_obs ] @ after_mash_obs) in
+    let screen_q =
+      ref ([ Walk.Overworld; post_confirm_obs ] @ after_mash_obs)
+    in
     let race_q =
       ref
-        [
-          stalled_frames ~start_ms:0.0 5;
-          stalled_frames ~start_ms:250.0 6;
-          [];
-        ]
+        [ stalled_frames ~start_ms:0.0 5; stalled_frames ~start_ms:250.0 6; [] ]
     in
     let at_ms = ref 0. in
     let next_screen () =
