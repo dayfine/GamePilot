@@ -4,57 +4,12 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
-    "notes": "Starts inside Postwick Home after Mom's goodbye cutscene. Exits Postwick Home, crosses Postwick to Route 1, clears Leon's catch tutorial, walks Route 1 into Wedgehurst, enters Magnolia's Lab, clears the Pokedex scene, and saves."
+    "notes": "Starts on Route 1 after Leon's catch tutorial. Bypasses the sleeping Wooloo via the east tall grass and hill, crosses into Wedgehurst, enters Magnolia's Lab, clears the Pokedex scene, and saves."
   },
   "checkpoint": {
-    "id": "01.09-route1-to-lab",
-    "title": "Clear Route 1 catch tutorial, walk to Wedgehurst Lab, and receive Pokedex",
+    "id": "01.09b-route1-to-lab",
+    "title": "Walk Route 1 to Wedgehurst Lab and receive Pokedex",
     "events": [
-      {
-        "id": "leave_home",
-        "kind": "walk",
-        "why": "Walk west from the kitchen into the entryway, then south out the front door of Postwick Home.",
-        "args": {
-          "legs": [
-            [270, 1000],
-            [180, 2000]
-          ],
-          "end": "fade_black",
-          "style": "steer"
-        }
-      },
-      {
-        "id": "settle_outside_home",
-        "kind": "mash_until_overworld",
-        "why": "Wait for control outside Postwick Home.",
-        "args": {
-          "b_after_a": true
-        }
-      },
-      {
-        "id": "walk_to_route1_tutorial",
-        "kind": "walk",
-        "why": "Walk down the front steps, across Postwick bridge north of the Wooloo and south of the NPC, then north onto Route 1 into Leon's catch tutorial.",
-        "args": {
-          "legs": [
-            [180, 2000],
-            [80, 4500],
-            [72, 3600],
-            [355, 2200],
-            [345, 15000]
-          ],
-          "end": "dialog",
-          "style": "steer"
-        }
-      },
-      {
-        "id": "route1_catch_tutorial",
-        "kind": "mash_until_overworld",
-        "why": "Clear Leon's catch tutorial on Route 1.",
-        "args": {
-          "b_after_a": true
-        }
-      },
       {
         "id": "walk_to_route1_grass",
         "kind": "walk",
@@ -74,7 +29,7 @@
         "why": "Cross east through the Route 1 tall grass to the bypass path, clearing any wild encounters.",
         "args": {
           "legs": [
-            [90, 6200]
+            [90, 5500]
           ],
           "end": "done",
           "style": "steer"
@@ -95,10 +50,10 @@
       {
         "id": "walk_west_to_road",
         "kind": "walk_clearing_battles",
-        "why": "Walk west back onto the main Route 1 road north of the sleeping Wooloo.",
+        "why": "Walk west-northwest back onto the main Route 1 road north of the sleeping Wooloo and align on the west wall.",
         "args": {
           "legs": [
-            [270, 4800]
+            [280, 5500]
           ],
           "end": "done",
           "style": "steer"
@@ -110,7 +65,7 @@
         "why": "Cross the Route 1 bridge into the Wedgehurst plaza.",
         "args": {
           "legs": [
-            [5, 4200]
+            [5, 4500]
           ],
           "end": "done",
           "style": "steer"
