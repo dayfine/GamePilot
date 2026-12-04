@@ -10,13 +10,14 @@ let start_of_plan = pose_of_plan
 
 let end_event ~where args =
   let* name = F.string ~where "end" args in
-  if name = "done" then Ok None
-  else
-    match Engine_rules.Stick_endpoint.of_name name with
-    | Some event -> Ok (Some event)
-    | None ->
-        F.error "%send must be fade_white, fade_black, dialog, prompt or done."
-          where
+  match (name, Engine_rules.Stick_endpoint.of_name name) with
+  | "done", _ -> Ok (None, false)
+  | "wall", _ -> Ok (None, true)
+  | _, Some event -> Ok (Some event, false)
+  | _, None ->
+      F.error
+        "%send must be fade_white, fade_black, dialog, prompt, wall or done."
+        where
 
 let walk_style ~where args =
   match F.string_opt ~where "style" args with
@@ -48,11 +49,12 @@ let walk_args ~where args =
       args
   in
   let* style = walk_style ~where args in
-  let* endpoint = end_event ~where args in
+  let* endpoint, stop_on_wall = end_event ~where args in
   let* wait_before_ms = duration ~where args "wait_before_ms" in
   let* earliest_end_ms = duration ~where args "earliest_end_ms" in
   let+ legs = bounded_legs ~where args ~earliest_end_ms in
-  ({ legs; style; endpoint; wait_before_ms; earliest_end_ms } : T.walk)
+  ({ legs; style; endpoint; stop_on_wall; wait_before_ms; earliest_end_ms }
+    : T.walk)
 
 let walk ~where args =
   Result.map (fun w -> T.Action.Walk w) (walk_args ~where args)

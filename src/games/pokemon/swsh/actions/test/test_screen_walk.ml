@@ -125,6 +125,7 @@ let test_stall_stops_early _ =
         ];
       style = Steer;
       endpoint = None;
+      stop_on_wall = false;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -160,6 +161,7 @@ let test_stall_persists_across_last_leg_slices _ =
       legs = [ { Leg.angle_deg = 0.0; walk_ms = 1000 } ];
       style = Steer;
       endpoint = Some Fade_black;
+      stop_on_wall = false;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -186,6 +188,7 @@ let test_fade_does_not_trigger_false_stall _ =
       legs = [ { Leg.angle_deg = 0.0; walk_ms = 250 } ];
       style = Steer;
       endpoint = Some Fade_black;
+      stop_on_wall = false;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -208,6 +211,7 @@ let test_free_walking_completes_normally _ =
       legs = [ { Leg.angle_deg = 90.0; walk_ms = 750 } ];
       style = Steer;
       endpoint = None;
+      stop_on_wall = false;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -233,6 +237,7 @@ let test_wall_slide_logs_on_steer_not_free_camera _ =
       legs = [ { Leg.angle_deg = 0.0; walk_ms = 800 } ];
       style = Steer;
       endpoint = None;
+      stop_on_wall = false;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -322,6 +327,7 @@ let test_stop_on_stall_advances_to_next_leg _ =
         ];
       style = Steer;
       endpoint = None;
+      stop_on_wall = false;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -415,6 +421,7 @@ let test_wall_slide_does_not_log_inside_stop _ =
       legs = [ { Leg.angle_deg = 0.0; walk_ms = 800 } ];
       style = Steer;
       endpoint = None;
+      stop_on_wall = false;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -427,8 +434,9 @@ let test_wall_slide_does_not_log_inside_stop _ =
   assert_that line (has_substring "err 70.0 deg")
 
 let test_run_step_deducts_elapsed_and_drops_completed _ =
-  (* Leg 0 finishes cleanly; leg 1 stalls at t = 450 ms out of 2000 ms.
-     [run_step] must drop leg 0 and report 1550 ms remaining on leg 1. *)
+  (* Leg 0 finishes cleanly; leg 1 stalls after 100 ms grace + 350 ms slow/stall
+     window out of 2000 ms. [run_step] must drop leg 0 and only deduct the
+     100 ms of non-stalled time, leaving 1900 ms remaining on leg 1. *)
   let leg0_frames =
     make_frames ~start_ms:0.0 ~step_ms:50.0 10 (fun _ ->
         moving_flow ~heading_deg:90.0 ~speed_per_s:0.20 ())
@@ -450,6 +458,7 @@ let test_run_step_deducts_elapsed_and_drops_completed _ =
         ];
       style = Steer;
       endpoint = None;
+      stop_on_wall = false;
       wait_before_ms = 500;
       earliest_end_ms = 0;
     }
@@ -462,7 +471,7 @@ let test_run_step_deducts_elapsed_and_drops_completed _ =
       assert_that cause.code (equal_to "walk_stalled");
       assert_that remaining.wait_before_ms (equal_to ~printer:string_of_int 0);
       assert_that remaining.legs
-        (equal_to [ { Leg.angle_deg = 0.0; walk_ms = 1550 } ])
+        (equal_to [ { Leg.angle_deg = 0.0; walk_ms = 1900 } ])
 
 let test_run_step_records_slide_heading_before_stall _ =
   (* Leg slides along 70 deg for 600 ms then stalls: [run_step] should report
@@ -481,6 +490,7 @@ let test_run_step_records_slide_heading_before_stall _ =
       legs = [ { Leg.angle_deg = 0.0; walk_ms = 3000 } ];
       style = Steer;
       endpoint = None;
+      stop_on_wall = false;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -492,6 +502,43 @@ let test_run_step_records_slide_heading_before_stall _ =
       match slide_heading_deg with
       | None -> assert_failure "expected Some slide_heading_deg"
       | Some deg -> assert_that deg (float_equal ~epsilon:1e-3 70.0))
+
+let test_run_step_excludes_battle_intro_spin_and_stall _ =
+  (* Walk east (90 deg) for 1000 ms, then simulate a wild-battle intro:
+     1000 ms of camera zoom/spin at 240 deg (150 deg error > 90 deg) followed
+     by 350 ms of stalled frames. Only the 1000 ms of forward progress should
+     be deducted from the 5500 ms leg, leaving 4500 ms to resume. *)
+  let forward =
+    make_frames ~start_ms:0.0 ~step_ms:50.0 21 (fun _ ->
+        moving_flow ~heading_deg:90.0 ~speed_per_s:0.25 ())
+  in
+  let spin =
+    make_frames ~start_ms:1050.0 ~step_ms:50.0 20 (fun _ ->
+        moving_flow ~heading_deg:240.0 ~speed_per_s:0.15 ())
+  in
+  let stall =
+    make_frames ~start_ms:2050.0 ~step_ms:50.0 10 (fun _ -> stalled_flow ())
+  in
+  let steps, _, _, _ =
+    fake_game_steps
+      ~race_batches:[ forward @ spin @ stall ]
+      ~screens:[ Overworld ] ()
+  in
+  let walk : Rules.walk =
+    {
+      legs = [ { Leg.angle_deg = 90.0; walk_ms = 5500 } ];
+      style = Steer;
+      endpoint = None;
+      wait_before_ms = 0;
+      earliest_end_ms = 0;
+    }
+  in
+  match Walk.run_step steps walk with
+  | Walk.Done -> assert_failure "expected Interrupted on battle-intro stall"
+  | Walk.Interrupted { remaining; stalled; _ } ->
+      assert_that stalled (equal_to true);
+      assert_that remaining.legs
+        (equal_to [ { Leg.angle_deg = 90.0; walk_ms = 4500 } ])
 
 let suite =
   "Swsh_actions.Screen_walk"
@@ -518,6 +565,8 @@ let suite =
          >:: test_run_step_deducts_elapsed_and_drops_completed;
          "run_step records wall-slide heading before stall"
          >:: test_run_step_records_slide_heading_before_stall;
+         "run_step excludes battle-intro spin and stall from remaining"
+         >:: test_run_step_excludes_battle_intro_spin_and_stall;
        ]
 
 let () = run_test_tt_main suite
