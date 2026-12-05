@@ -201,12 +201,13 @@ Blueberry count on the Violet save was unavailable for this stocktake.
 
 ### December 5, 2026 Sword transfers
 
-Two saved batches moved **40 Sword/Shield-only species** from the even
-boxes into their assigned HOME slots. Each batch was verified after
-reopening HOME with Sword. The Sword/Shield-only section now holds
-**40 of 156 species**, with **116 missing**. The full HOME layout has
-**399 of 817 slots filled** and **418 missing**. The December 4 stocktake
-above records the state before these moves.
+The Sword pass moved **82 Sword/Shield-only species** from the
+even boxes into their assigned HOME slots, including 40 confirmed in the
+first pass. All batches were verified after reopening HOME with Sword.
+The Sword/Shield-only section now holds **82 of 156 species**,
+with **74 missing**. The full HOME layout has
+**441 of 817 slots filled** and **376 missing**.
+The December 4 stocktake above records the state before these moves.
 
 ### Ten-move console trial
 
