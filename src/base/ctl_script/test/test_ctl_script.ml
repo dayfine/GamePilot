@@ -7,6 +7,9 @@ let show = function
       Printf.sprintf "press %s hold %d wait %d x%d"
         (Wire.string_of_button button)
         hold_ms wait_ms times
+  | Ok (Some (Stick { stick; hold_ms; wait_ms })) ->
+      let x, y = (stick :> float * float) in
+      Printf.sprintf "stick %g %g hold %d wait %d" x y hold_ms wait_ms
   | Ok (Some (Wait ms)) -> Printf.sprintf "wait %d" ms
   | Ok (Some (Shot file)) -> "shot " ^ file
   | Ok (Some (Read reader)) -> "read " ^ reader
@@ -39,6 +42,16 @@ let () =
       line "the Switch's Minus" "press MINUS 80 200"
         "press Minus hold 80 wait 200 x1";
       line "GBA Start" "press start" "press Start hold 100 wait 500 x1";
+      line "stick: x, y, hold, wait" "stick 0 1 3000 200"
+        "stick 0 1 hold 3000 wait 200";
+      line "stick with the defaults" "stick -0.5 0.866"
+        "stick -0.5 0.866 hold 100 wait 500";
+      line "stick with flags" "stick 1 0 --hold 600"
+        "stick 1 0 hold 600 wait 500";
+      line "stick out of range" "stick 2 0"
+        "error: stick (2, 0): x and y must be in -1..1";
+      line "stick not a number" "stick up 0"
+        "error: stick: \"up\" is not a number";
       line "wait" "wait 1500" "wait 1500";
       line "shot adds .png" "shot title" "shot title.png";
       line "shot keeps a given extension" "shot /tmp/x.png" "shot /tmp/x.png";

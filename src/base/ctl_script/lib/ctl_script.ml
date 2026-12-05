@@ -1,5 +1,6 @@
 type step =
   | Press of { button : Wire.button; hold_ms : int; wait_ms : int; times : int }
+  | Stick of { stick : Wire.stick; hold_ms : int; wait_ms : int }
   | Wait of int
   | Shot of string
   | Read of string
@@ -67,7 +68,36 @@ let parse_press kind name words =
       Ok (press ~times:1 b (Some h) (Some w))
   | _ -> Error (kind_name kind ^ ": too many numbers")
 
+let float_word word =
+  match float_of_string_opt word with
+  | Some v -> Ok v
+  | None -> Error (Printf.sprintf "stick: %S is not a number" word)
+
+let parse_stick x y words =
+  let* x = float_word x in
+  let* y = float_word y in
+  let* stick = Wire.stick x y in
+  let* hold, wait, numbers = flags None None [] words in
+  let* hold, wait =
+    match List.map (ms "stick") numbers with
+    | [] -> Ok (hold, wait)
+    | [ h ] -> Result.map (fun h -> (Some h, wait)) h
+    | [ h; w ] ->
+        let* h = h in
+        let* w = w in
+        Ok (Some h, Some w)
+    | _ -> Error "stick: too many numbers"
+  in
+  Ok
+    (Stick
+       {
+         stick;
+         hold_ms = Option.value hold ~default:default_hold_ms;
+         wait_ms = Option.value wait ~default:default_wait_ms;
+       })
+
 let parse_words = function
+  | "stick" :: x :: y :: words -> parse_stick x y words
   | "press" :: name :: words -> parse_press `Press name words
   | "dpad" :: name :: words -> parse_press `Dpad name words
   | [ "wait"; v ] -> Result.map (fun n -> Wait n) (ms "wait" v)
@@ -92,13 +122,15 @@ let parse_line line =
   | words -> Result.map Option.some (parse_words words)
 
 let sends_input = function
-  | Press _ | Wait _ -> true
+  | Press _ | Stick _ | Wait _ -> true
   | Shot _ | Read _ | Status -> false
 
 let commands = function
   | Press { button; hold_ms; wait_ms; times } ->
       List.init times (fun _ ->
           Wire.press ~hold_ms ~cooldown_ms:wait_ms [ button ])
+  | Stick { stick; hold_ms; wait_ms } ->
+      [ Wire.press ~left_stick:stick ~hold_ms ~cooldown_ms:wait_ms [] ]
   | Wait wait_ms -> [ Wire.Wait { wait_ms } ]
   | Shot _ | Read _ | Status -> []
 
