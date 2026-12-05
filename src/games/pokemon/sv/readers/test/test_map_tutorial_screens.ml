@@ -3,7 +3,8 @@
    the checkpoint's screens (English, 2026-11-30, images/map-tutorial): walking
    the house, Mom's and Clavell's grey boxes finished and printing, the Rotom
    Phone's card, the overworld, the map's tutorial, its rotating and fixed
-   views and a place's menu. Each frame reads as everything it shows; and each
+   views and a place's menu; and Violet's "Switching between Maps" page,
+   which the first map opened with two regions unlocked shows (2026-12-05). Each frame reads as everything it shows; and each
    frame with its colors shifted as another capture card might show it
    (fixtures/map-tutorial.shifted.probes.jsonl, regen_fixture.sh), named
    <shift>/<frame>, reads as the frame itself. *)
@@ -65,6 +66,7 @@ let expected =
     ("map-fixed", { blank with map = Fixed });
     ("map-place-menu", blank);
     ("map-rotating", { blank with map = Rotating });
+    ("map-switch-tutorial", { blank with map = Tutorial });
     ("map-tutorial-page-1", { blank with map = Tutorial });
     ("map-tutorial-page-4", { blank with map = Tutorial });
     ("mom-finished", { blank with dialog = Finished });

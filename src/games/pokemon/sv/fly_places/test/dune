@@ -1,0 +1,9 @@
+(test
+ (name test_fly_places)
+ (deps ../fly_places.json)
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.sv_rules
+  gamepilot.sv_fly_places))

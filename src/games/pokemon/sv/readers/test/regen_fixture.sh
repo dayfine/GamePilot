@@ -37,7 +37,11 @@
 # dev/reader_fixtures/shift_frame.py (brightness times 0.9 and 1.1, one channel
 # plus or minus 12, 10% toward mid-grey), named <shift>/<image>. shift_frame.py
 # needs Pillow ($SHIFT_PYTHON, default python3; e.g. "uv run --with pillow
-# python3").
+# python3"). And fixtures/map-region.probes.jsonl and its .shifted.probes.jsonl:
+# images/map-region (console A's Violet map, English, 2026-12-05: right after R
+# into Paldea and into Kitakami, Blueberry's map, and Kitakami's map at Mossui
+# Town with a fly prompt) probed with Map_region's patches
+# (write_probe_spec.exe map-region), shifted the same way.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -146,3 +150,16 @@ cp "$here"/images/radar/*.jpg "$rd"
   "$rd/shifted" $(ls *.jpg))
 (cd "$rd/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/radar.shifted.probes.jsonl"
+
+mr="$work/map-region"
+mkdir -p "$mr/shifted"
+for dir in "$mr" "$mr/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" map-region > "$dir/spec.json"
+done
+cp "$here"/images/map-region/*.jpg "$mr"
+(cd "$mr" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/map-region.probes.jsonl"
+(cd "$here/images/map-region" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$mr/shifted" $(ls *.jpg))
+(cd "$mr/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/map-region.shifted.probes.jsonl"

@@ -4,7 +4,8 @@ type screen = {
   menu_open : bool;
   dialog : Sv_readers.Dialog_box.t;
   overworld : bool;
-  map : bool;
+  map : Sv_readers.Map_screen.t;
+  map_region : Sv_readers.Map_region.t option;
   north : float option;
 }
 
@@ -13,7 +14,8 @@ let nothing =
     menu_open = false;
     dialog = No_dialog;
     overworld = false;
-    map = false;
+    map = Not_shown;
+    map_region = None;
     north = None;
   }
 
@@ -40,15 +42,13 @@ let failed ~name kind message =
 
 let log steps ~name line = steps.log ("SV " ^ name ^ ": " ^ line)
 
+let menu_screen ~no_dialog (s : screen) : Overworld_menu.screen =
+  let overworld = s.overworld && ((not no_dialog) || s.dialog = No_dialog) in
+  { overworld; menu_open = s.menu_open; map = s.map; map_region = s.map_region }
+
 let menu_steps ?(no_dialog = false) steps ~name : Overworld_menu.game_steps =
   {
-    read_screen =
-      (fun () ->
-        let s = steps.read_screen () in
-        let overworld =
-          s.overworld && ((not no_dialog) || s.dialog = No_dialog)
-        in
-        { overworld; menu_open = s.menu_open; map = s.map });
+    read_screen = (fun () -> menu_screen ~no_dialog (steps.read_screen ()));
     submit = steps.submit;
     now = steps.now;
     failed = failed ~name;
@@ -282,8 +282,8 @@ let ensure_overworld steps ~name =
 
 let open_menu steps ~name = Overworld_menu.open_menu (menu_steps steps ~name)
 
-let fly steps ~name ~zoom ~x ~y ~hold_ms =
-  Overworld_menu.fly (menu_steps steps ~name) ~zoom ~x ~y ~hold_ms
+let fly steps ~name ~zoom ~route =
+  Overworld_menu.fly (menu_steps steps ~name) ~zoom ~route
 
 let olive_steps steps ~name : Olive_roll.game_steps =
   {

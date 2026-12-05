@@ -1,6 +1,8 @@
 (test
  (name test_sv_plan_format)
- (deps ../../../programs/autostory/plans/01.06-catch-tutorial.plan.json)
+ (deps
+  ../../../programs/autostory/plans/01.06-catch-tutorial.plan.json
+  ../../../fly_places/fly_places.json)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show))
  (libraries

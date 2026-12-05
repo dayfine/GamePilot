@@ -10,7 +10,8 @@
    Dialog_box, Overworld, White_a_button, Map_screen); given [starter],
    01.03-pick-starter's (Tutorial_card, Menu_highlight, Dialog_box); given
    [radar], the minimap's N
-   ({!Sv_readers.Radar_north}). Each template is named by its file, which the
+   ({!Sv_readers.Radar_north}); given [map-region], the map's region beside
+   the cursor ({!Sv_readers.Map_region}). Each template is named by its file, which the
    script copies beside the spec. *)
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
@@ -75,8 +76,10 @@ let () =
   | [| _; "map-tutorial" |] -> print (map_tutorial_probes ~language:"en")
   | [| _; "map-tutorial"; language |] -> print (map_tutorial_probes ~language)
   | [| _; "starter" |] -> print (starter_probes ())
+  | [| _; "map-region" |] ->
+      print (Sv_readers.Map_region.probes ~picture:native)
   | [| _; tag |] -> print (new_game_probes tag)
   | _ ->
       prerr_endline
         "usage: write_probe_spec TAG | settings [LANGUAGE] ROW VALUE | \
-         map-tutorial [LANGUAGE] | starter | radar"
+         map-tutorial [LANGUAGE] | starter | radar | map-region"

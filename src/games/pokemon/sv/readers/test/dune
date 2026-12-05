@@ -178,3 +178,18 @@
   gamepilot.wire
   gamepilot.switch
   gamepilot.sv_readers))
+
+(test
+ (name test_map_region)
+ (modules test_map_region)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  image_probe_fixtures))

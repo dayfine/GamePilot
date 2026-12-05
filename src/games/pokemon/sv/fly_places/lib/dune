@@ -1,0 +1,10 @@
+(library
+ (name sv_fly_places)
+ (public_name gamepilot.sv_fly_places)
+ (libraries
+  yojson
+  gamepilot.json_field
+  gamepilot.engine_plan_format
+  gamepilot.name_suggestion
+  gamepilot.repo_io
+  gamepilot.sv_rules))
