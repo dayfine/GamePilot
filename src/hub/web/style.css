@@ -106,6 +106,9 @@ section h2 {
 .pill.running { background: rgba(77, 163, 255, .18); color: var(--accent); }
 .pill.offline, .pill.failed, .pill.fail { background: rgba(255, 92, 119, .16); color: var(--err); }
 .pill.stopped { background: rgba(246, 183, 60, .16); color: var(--warn); }
+.pill.occupied { background: rgba(246, 183, 60, .16); color: var(--warn); }
+.occupied { color: var(--warn); margin-top: 6px; font-size: 13px; }
+.card-actions { margin-top: 8px; gap: 6px; }
 
 .history-table-wrap { overflow-x: auto; }
 
@@ -279,6 +282,11 @@ pre.run-log .log-line {
 .hidden { display: none; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
+
+/* View (view.js) */
+.view-screen { margin-top: 12px; background: #0d1118; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.view-screen img { display: block; width: 100%; height: auto; background: #000; }
+.view-screen img.hidden { display: none; }
 
 /* Drive by Hand (manual.js) */
 .manual-body { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 14px; margin-top: 12px; }

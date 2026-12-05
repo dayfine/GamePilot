@@ -689,6 +689,23 @@ test('A console toggled off says who did it and offers to turn it back on', asyn
   assert.match(els.consolesGrid.innerHTML, /setKeepAwake\('console-b', true\)">Keep Awake On/);
 });
 
+test('A console occupied outside GamePilot says by what, and offers View', async () => {
+  const f = sampleFixtures();
+  Object.assign(f['GET /api/consoles'].json.consoles[1], {
+    status: 'occupied',
+    occupant: { pid: 80238, command: 'SerialPrograms', app: 'Pokémon Automation',
+      text: 'Pokémon Automation (SerialPrograms, pid 80238)' },
+  });
+  const { sandbox, els } = createHubSandbox(f);
+  await sandbox.refreshAll();
+  assert.match(els.consolesGrid.innerHTML, /class="pill occupied">occupied/);
+  assert.match(els.consolesGrid.innerHTML,
+    /Occupied outside GamePilot: <strong>Pokémon Automation<\/strong> \(SerialPrograms, pid 80238\)/);
+  assert.match(els.consolesGrid.innerHTML, /viewStart\('console-b'\)"[^>]*>View</);
+  // Take Control needs manual control (manual.js), which this page does not load.
+  assert.doesNotMatch(els.consolesGrid.innerHTML, /Take Control/);
+});
+
 test('The keep-awake button posts the console toggle', async () => {
   const f = sampleFixtures();
   f['POST /api/consoles/console-b/keepawake?on=0'] = { json: { console: 'console-b' } };
@@ -778,14 +795,16 @@ async function waitFor(what, check, ms = 5000) {
 
 // The real hub over a temp runs folder with one mGBA console "b", its claim
 // held by a session whose daemon is the fake. [flags]: the hub's extra flags.
-async function startManualHub(flags) {
+async function startManualHub(flags, watchPort) {
   const { spawn } = await import('node:child_process');
   const os = await import('node:os');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-manual-'));
   const config = path.join(dir, 'consoles.json');
   fs.writeFileSync(config, JSON.stringify({ consoles: [{ id: 'b', name: 'B', backend: 'mgba', mgba_port: 47810 }] }));
   const daemon = await startFakeDaemon();
-  const holder = spawn(holdExe, [path.join(dir, '.consoles'), 'b', String(daemon.port)], { stdio: ['pipe', 'pipe', 'inherit'] });
+  const holdArgs = [path.join(dir, '.consoles'), 'b', String(daemon.port)];
+  if (watchPort) holdArgs.push(String(watchPort));
+  const holder = spawn(holdExe, holdArgs, { stdio: ['pipe', 'pipe', 'inherit'] });
   await waitFor('the claim', async () => fs.existsSync(path.join(dir, '.consoles', 'b', 'claim.json')));
   const port = await freePort();
   const hub = spawn(hubExe, ['ui', '--port', String(port), '--runs-dir', dir, '--config', config, ...flags], { stdio: 'ignore' });
@@ -813,6 +832,7 @@ async function startManualHub(flags) {
 function loadPageAgainst(base) {
   const { script } = loadWebAssets();
   const manualScript = fs.readFileSync(path.join(webDir, 'manual.js'), 'utf8');
+  const viewScript = fs.readFileSync(path.join(webDir, 'view.js'), 'utf8');
   const els = {};
   const handlers = {};
   const getEl = (id) => (els[id] ||= makeFakeElement(id));
@@ -834,6 +854,7 @@ function loadPageAgainst(base) {
     fetch: (url, init) => fetch(base + url, init),
     URLSearchParams,
     setInterval: () => 0,
+    clearInterval: () => {},
     setTimeout,
     encodeURIComponent,
     parseInt,
@@ -842,11 +863,15 @@ function loadPageAgainst(base) {
   vm.createContext(sandbox);
   vm.runInContext(script, sandbox);
   vm.runInContext(manualScript, sandbox);
+  vm.runInContext(viewScript, sandbox);
   const key = (code) =>
     handlers.keydown({ code, repeat: false, ctrlKey: false, altKey: false, metaKey: false,
       target: { tagName: 'BODY' }, preventDefault() {} });
   return { sandbox, els: getEl, key };
 }
+
+const takeControlOnCard = (page) =>
+  /manualStart\('b'\)"\s*>Take Control</.test(page.els('consolesGrid').innerHTML);
 
 const logLines = (page) => page.els('manualLog').innerHTML.match(/<li[^>]*>[^<]*<\/li>/g) || [];
 
@@ -856,9 +881,10 @@ test('Manual control: a keydown lights its cap, reaches the daemon as a tap, and
   try {
     const page = loadPageAgainst(hub.base);
     await page.sandbox.refreshAll();
-    await waitFor('the panel', async () => !page.els('manualSection').classList.contains('hidden'));
-    assert.match(page.els('manualState').textContent, /Target: .*\(b\)/);
-    await page.sandbox.manualStart();
+    await waitFor('the card\'s Take Control', async () => takeControlOnCard(page));
+    assert.equal(page.els('manualSection').classList.contains('hidden'), true);
+    await page.sandbox.manualStart('b');
+    assert.equal(page.els('manualSection').classList.contains('hidden'), false);
     assert.equal(page.els('manualState').textContent, 'b: driving');
     page.key('KeyX');
     assert.equal(page.els('manualKey-KeyX').classList.contains('down'), true);
@@ -885,8 +911,8 @@ test('Manual control: a tap the daemon refuses is logged with why',
   try {
     const page = loadPageAgainst(hub.base);
     await page.sandbox.refreshAll();
-    await waitFor('the panel', async () => !page.els('manualSection').classList.contains('hidden'));
-    await page.sandbox.manualStart();
+    await waitFor('the card\'s Take Control', async () => takeControlOnCard(page));
+    await page.sandbox.manualStart('b');
     page.key('KeyH');
     await waitFor('the log line', async () => logLines(page).length === 1);
     assert.match(logLines(page)[0], /class="refused">Home · daemon error -32602/);
@@ -918,8 +944,11 @@ test('Manual control is off without --manual-control: panel hidden, taps 403',
   const hub = await startManualHub([]);
   try {
     const page = loadPageAgainst(hub.base);
+    await page.sandbox.refreshAll();
     await sleep(300);
     assert.equal(page.els('manualSection').classList.contains('hidden'), true);
+    assert.doesNotMatch(page.els('consolesGrid').innerHTML, /Take Control/);
+    assert.match(page.els('consolesGrid').innerHTML, /viewStart\('b'\)"[^>]*>View</);
     const r = await fetch(hub.base + '/api/consoles/b/manual/start', {
       method: 'POST',
       headers: { 'X-GamePilot-Control': '1' },
@@ -970,8 +999,8 @@ test('Manual control: with the hub gone, a tap is logged as unreachable and the 
   try {
     const page = loadPageAgainst(hub.base);
     await page.sandbox.refreshAll();
-    await waitFor('the panel', async () => !page.els('manualSection').classList.contains('hidden'));
-    await page.sandbox.manualStart();
+    await waitFor('the card\'s Take Control', async () => takeControlOnCard(page));
+    await page.sandbox.manualStart('b');
     hub.killHub();
     await sleep(200);
     page.key('KeyX');
@@ -982,7 +1011,39 @@ test('Manual control: with the hub gone, a tap is logged as unreachable and the 
     await page.sandbox.loadManual();
     assert.equal(page.els('manualState').textContent, 'b: driving');
     await page.sandbox.manualLeave();
-    assert.match(page.els('manualState').textContent, /Target: .*\(b\)/);
+    assert.equal(page.els('manualSection').classList.contains('hidden'), true);
+  } finally {
+    await hub.stop();
+  }
+});
+
+test('View shows the picture of the daemon already on a console and sends it nothing',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub([], 47999);
+  try {
+    const page = loadPageAgainst(hub.base);
+    await page.sandbox.refreshAll();
+    await page.sandbox.viewStart('b');
+    assert.equal(page.els('viewSection').classList.contains('hidden'), false);
+    assert.equal(page.els('viewStream').src, 'http://127.0.0.1:47999/stream?w=960');
+    assert.match(page.els('viewState').textContent, /b: the GamePilot daemon's page \(port 47999\)/);
+    assert.match(page.els('consolesGrid').innerHTML, /viewStop\(\)">Stop View/);
+    await page.sandbox.viewStop();
+    assert.equal(page.els('viewSection').classList.contains('hidden'), true);
+    assert.equal(hub.daemon.received.length, 0);
+  } finally {
+    await hub.stop();
+  }
+});
+
+test('View refuses a held console whose daemon has no page yet, starting nothing',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub([]);
+  try {
+    const r = await fetch(hub.base + '/api/consoles/b/view/start', { method: 'POST' });
+    assert.equal(r.status, 404);
+    assert.match((await r.json()).error, /held/);
+    assert.equal(hub.daemon.received.length, 0);
   } finally {
     await hub.stop();
   }

@@ -4,7 +4,8 @@
    localhost TCP socket and dispatches HTTP requests to Ui_hub.Http_router.
    --manual-control turns on driving consoles by hand from the page
    (docs/design/Hub-Manual-Control.md): from this machine only, or [lan] from
-   any; off without it. *)
+   any; off without it. Viewing a console's picture (Console_view) is always
+   on: it sends nothing to the console. *)
 
 let usage =
   "  gamepilot ui [--port N] [--listen ADDR] [--config FILE] [--runs-dir DIR] \
@@ -84,14 +85,14 @@ let preflight_cors o =
      Vary: Origin\r\n"
     o Ui_hub.Manual_access.control_header
 
-let answer ?manual st peer raw (meth, path, req_body) =
+let answer ?manual ?views st peer raw (meth, path, req_body) =
   match (meth, manual_origin raw path) with
   | "OPTIONS", Some o ->
       (http_no_content, "text/plain; charset=utf-8", "", preflight_cors o)
   | _ ->
       let code, ctype, body =
-        Ui_hub.Http_router.route ?manual ~caller:(caller peer raw) st meth path
-          req_body
+        Ui_hub.Http_router.route ?manual ?views ~caller:(caller peer raw) st
+          meth path req_body
       in
       (code, ctype, body, cors_header raw path)
 
@@ -101,10 +102,10 @@ let malformed =
     "{\"error\":\"malformed HTTP request\"}",
     "" )
 
-let dispatch_raw ?manual st peer raw =
+let dispatch_raw ?manual ?views st peer raw =
   let code, ctype, body, cors =
     Option.fold ~none:malformed
-      ~some:(answer ?manual st peer raw)
+      ~some:(answer ?manual ?views st peer raw)
       (Ui_hub.Ui_api.split_http raw)
   in
   Printf.sprintf
@@ -122,19 +123,20 @@ let dispatch_raw ?manual st peer raw =
 let close_quietly fd =
   match Unix.close fd with () -> () | exception Unix.Unix_error _ -> ()
 
-let serve_client ?manual st (client, peer) =
+let serve_client ?manual ?views st (client, peer) =
   let ready, _, _ = Unix.select [ client ] [] [] client_read_timeout_s in
   if ready <> [] then
     let buf = Bytes.create read_buf_size in
     let n = Unix.read client buf 0 read_buf_size in
     if n > 0 then
-      write_all client (dispatch_raw ?manual st peer (Bytes.sub_string buf 0 n))
+      write_all client
+        (dispatch_raw ?manual ?views st peer (Bytes.sub_string buf 0 n))
 
-let handle_client ?manual st (client, peer) =
+let handle_client ?manual ?views st (client, peer) =
   Fun.protect
     ~finally:(fun () -> close_quietly client)
     (fun () ->
-      match serve_client ?manual st (client, peer) with
+      match serve_client ?manual ?views st (client, peer) with
       | () -> ()
       | exception Unix.Unix_error ((Unix.EPIPE | Unix.ECONNRESET), _, _) -> ())
 
@@ -156,8 +158,11 @@ let serve (f : flags) =
           (Ui_hub.Manual_session.hub_console_steps st))
       f.manual
   in
+  let views = Ui_hub.View_session.create st in
   let sock = Unix.socket Unix.PF_INET Unix.SOCK_STREAM 0 in
   Unix.setsockopt sock Unix.SO_REUSEADDR true;
+  (* The runs and view daemons the hub starts must not keep its port. *)
+  Unix.set_close_on_exec sock;
   let addr = Unix.inet_addr_of_string f.listen in
   Unix.bind sock (Unix.ADDR_INET (addr, f.port));
   Unix.listen sock backlog;
@@ -173,8 +178,9 @@ let serve (f : flags) =
     if !running then (
       Ui_hub.Run_manager.reap_all st;
       Option.iter Ui_hub.Manual_control.sweep manual;
+      Ui_hub.Console_view.sweep views;
       let ready, _, _ = Unix.select [ sock ] [] [] poll_timeout_s in
-      if ready <> [] then handle_client ?manual st (Unix.accept sock);
+      if ready <> [] then handle_client ?manual ~views st (Unix.accept sock);
       loop ())
     else 0
   in

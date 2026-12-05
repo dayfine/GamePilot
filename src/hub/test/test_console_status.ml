@@ -166,7 +166,9 @@ let path_case name path expected =
 
 let status_case name claim ~ready ~active expected =
   name >:: fun _ ->
-  assert_that (Console_status.status ~claim ~ready ~active) (equal_to expected)
+  assert_that
+    (Console_status.status ~claim ~ready ~active ())
+    (equal_to expected)
 
 let session : Claim.state =
   Held

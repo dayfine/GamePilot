@@ -13,3 +13,6 @@ val app_js : unit -> (string, string) result
 
 val manual_js : unit -> (string, string) result
 (** Contents of [src/hub/web/manual.js]: the Drive by Hand panel. *)
+
+val view_js : unit -> (string, string) result
+(** Contents of [src/hub/web/view.js]: the View panel. *)
