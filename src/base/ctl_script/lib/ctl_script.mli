@@ -9,8 +9,13 @@
 type step =
   | Press of { button : Wire.button; hold_ms : int; wait_ms : int; times : int }
       (** [times] presses, each held [hold_ms], then [wait_ms] released *)
-  | Stick of { stick : Wire.stick; hold_ms : int; wait_ms : int }
-      (** the left stick tilted for [hold_ms], then centred for [wait_ms] (the
+  | Stick of {
+      side : [ `Left | `Right ];
+      stick : Wire.stick;
+      hold_ms : int;
+      wait_ms : int;
+    }
+      (** the [side] stick tilted for [hold_ms], then centred for [wait_ms] (the
           Switch only) *)
   | Wait of int  (** ms *)
   | Shot of string  (** a PNG path ([.png] added when it has no extension) *)

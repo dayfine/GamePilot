@@ -1,6 +1,11 @@
 type step =
   | Press of { button : Wire.button; hold_ms : int; wait_ms : int; times : int }
-  | Stick of { stick : Wire.stick; hold_ms : int; wait_ms : int }
+  | Stick of {
+      side : [ `Left | `Right ];
+      stick : Wire.stick;
+      hold_ms : int;
+      wait_ms : int;
+    }
   | Wait of int
   | Shot of string
   | Read of string
@@ -73,7 +78,7 @@ let float_word word =
   | Some v -> Ok v
   | None -> Error (Printf.sprintf "stick: %S is not a number" word)
 
-let parse_stick x y words =
+let parse_stick side x y words =
   let* x = float_word x in
   let* y = float_word y in
   let* stick = Wire.stick x y in
@@ -91,13 +96,15 @@ let parse_stick x y words =
   Ok
     (Stick
        {
+         side;
          stick;
          hold_ms = Option.value hold ~default:default_hold_ms;
          wait_ms = Option.value wait ~default:default_wait_ms;
        })
 
 let parse_words = function
-  | "stick" :: x :: y :: words -> parse_stick x y words
+  | "stick" :: x :: y :: words -> parse_stick `Left x y words
+  | "rstick" :: x :: y :: words -> parse_stick `Right x y words
   | "press" :: name :: words -> parse_press `Press name words
   | "dpad" :: name :: words -> parse_press `Dpad name words
   | [ "wait"; v ] -> Result.map (fun n -> Wait n) (ms "wait" v)
@@ -129,8 +136,10 @@ let commands = function
   | Press { button; hold_ms; wait_ms; times } ->
       List.init times (fun _ ->
           Wire.press ~hold_ms ~cooldown_ms:wait_ms [ button ])
-  | Stick { stick; hold_ms; wait_ms } ->
+  | Stick { side = `Left; stick; hold_ms; wait_ms } ->
       [ Wire.press ~left_stick:stick ~hold_ms ~cooldown_ms:wait_ms [] ]
+  | Stick { side = `Right; stick; hold_ms; wait_ms } ->
+      [ Wire.press ~right_stick:stick ~hold_ms ~cooldown_ms:wait_ms [] ]
   | Wait wait_ms -> [ Wire.Wait { wait_ms } ]
   | Shot _ | Read _ | Status -> []
 

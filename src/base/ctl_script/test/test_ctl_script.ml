@@ -7,9 +7,11 @@ let show = function
       Printf.sprintf "press %s hold %d wait %d x%d"
         (Wire.string_of_button button)
         hold_ms wait_ms times
-  | Ok (Some (Stick { stick; hold_ms; wait_ms })) ->
+  | Ok (Some (Stick { side; stick; hold_ms; wait_ms })) ->
       let x, y = (stick :> float * float) in
-      Printf.sprintf "stick %g %g hold %d wait %d" x y hold_ms wait_ms
+      Printf.sprintf "%s %g %g hold %d wait %d"
+        (match side with `Left -> "stick" | `Right -> "rstick")
+        x y hold_ms wait_ms
   | Ok (Some (Wait ms)) -> Printf.sprintf "wait %d" ms
   | Ok (Some (Shot file)) -> "shot " ^ file
   | Ok (Some (Read reader)) -> "read " ^ reader
@@ -48,6 +50,8 @@ let () =
         "stick -0.5 0.866 hold 100 wait 500";
       line "stick with flags" "stick 1 0 --hold 600"
         "stick 1 0 hold 600 wait 500";
+      line "rstick: the right stick" "rstick 1 0 400 200"
+        "rstick 1 0 hold 400 wait 200";
       line "stick out of range" "stick 2 0"
         "error: stick (2, 0): x and y must be in -1..1";
       line "stick not a number" "stick up 0"

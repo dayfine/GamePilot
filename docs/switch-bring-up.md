@@ -221,6 +221,7 @@ person holds it.
     gamepilot ctl --port 47920 --owner me press A --hold 100 --wait 500
     gamepilot ctl --port 47920 dpad DOWN 2
     gamepilot ctl --port 47920 --owner me stick 0 1 --hold 3000   # walk forward 3 s (left stick)
+    gamepilot ctl --port 47920 --owner me rstick 1 0 --hold 300   # turn the camera right (right stick)
     gamepilot ctl --port 47920 --owner me run steps.txt
 
 `run` takes a file of lines (`press A 100 800`, `dpad DOWN 160 800`, `stick -0.34 0.94 3000 300`, `wait 1000`, `shot NAME`,
