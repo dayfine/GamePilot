@@ -72,8 +72,11 @@ List 30 slots per observed box, left to right and top to bottom. Use
 `null` for a verified empty slot, `"unknown"` for an unread slot, and a record
 such as `{"national_dex": 194, "form": "paldean", "games": ["sv"]}` for a Pokémon.
 List the games where that form can enter and cover the dex entry required by
-the layout. A shared slot requires both games. For example, Paldean Wooper
-cannot fill the shared Wooper slot.
+the layout. A shared slot requires both games. Check the actual copy in
+HOME when a species has multiple forms. A catalog entry for a battle-only
+form does not rule out the ordinary copy. For a regional form, confirm it
+can enter the required games and register the intended dex entry. For
+example, use Johtonian Wooper for the shared Wooper slot.
 
 ```sh
 cd src
