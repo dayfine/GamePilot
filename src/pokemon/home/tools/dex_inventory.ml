@@ -152,9 +152,33 @@ let read_pokemon place json =
   then Error (where ^ "expected a National Dex number, form, and verified games")
   else Ok { national; form; games = List.sort_uniq String.compare games }
 
+let reviewed_source place fields review =
+  let where = show_place place ^ ": " in
+  let* pokemon = read_pokemon place review in
+  let* national = Field.int ~where "national_dex" fields in
+  let* violet_blocked =
+    Field.bool_or ~where ~default:false "violet_blocked" fields
+  in
+  if national <> pokemon.national then
+    Error (where ^ "reviewed National Dex number differs from source audit")
+  else
+    let games =
+      if violet_blocked then List.filter (( <> ) "sv") pokemon.games
+      else pokemon.games
+    in
+    Ok (Occupied { pokemon with games })
+
+let read_source_audit place fields =
+  match Field.find "review" fields with
+  | None -> Ok Unknown
+  | Some review -> reviewed_source place fields review
+
 let read_slot place = function
   | `Null -> Ok Empty
   | `String "unknown" -> Ok Unknown
+  | `Assoc fields
+    when List.mem place.box sources && Field.has "violet_blocked" fields ->
+      read_source_audit place fields
   | json ->
       Result.map (fun pokemon -> Occupied pokemon) (read_pokemon place json)
 

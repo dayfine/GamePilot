@@ -78,6 +78,22 @@ form does not rule out the ordinary copy. For a regional form, confirm it
 can enter the required games and register the intended dex entry. For
 example, use Johtonian Wooper for the shared Wooper slot.
 
+When working from a captured source audit, add a `review` to the exact box
+and slot after checking the copy in HOME. For example, a standard Gengar
+can be reviewed as follows.
+
+```json
+{
+  "national_dex": 94,
+  "violet_blocked": false,
+  "multiple_forms": true,
+  "review": {"national_dex": 94, "form": "standard", "games": ["sv", "swsh"]}
+}
+```
+
+The planner skips unreviewed audit records and rejects a review whose species
+differs from the scan. A Violet block removes SV eligibility for that copy.
+
 ```sh
 cd src
 opam exec -- dune exec pokemon/home/tools/plan_dex_boxes.exe -- home-inventory.json --destination-start 261 --limit 10 > batch.json
