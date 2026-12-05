@@ -92,30 +92,11 @@ let read_walk_screen () : Walk.screen =
   | Some m -> { at_ms = m.t_ms; observation = classify_walk m }
 
 let default_mash_timeout_ms = 300_000
-let talk_release_ms = 400
-let talk_open_timeout_ms = 2_500
-
-let run_talk mash_steps =
-  let inp : Mash_control.screen Switch.Menu_input.game_steps =
-    { read_screen = read_mash_screen; submit = submit_cmds; now = Effects.now }
-  in
-  Switch.Menu_input.press inp Wire.A talk_release_ms;
-  let opened =
-    Switch.Menu_input.wait_for inp ~timeout_ms:talk_open_timeout_ms (fun s ->
-        s.dialog <> No_dialog || s.fade <> None)
-  in
-  if not opened then
-    Error
-      (Engine_run.Failure.cause "talk_no_text"
-         "A did not open a dialog or scene")
-  else
-    Mash_control.mash_until_overworld mash_steps ~b_after_a:false
-      ~timeout_ms:default_mash_timeout_ms
 
 let run_builtin menu_steps mash_steps (event : Swsh_engine.Plan.event) =
   match event.kind with
   | Save -> Menu_control.save_game menu_steps
-  | Talk -> run_talk mash_steps
+  | Talk -> Mash_control.talk mash_steps ~timeout_ms:default_mash_timeout_ms
   | _ -> Error (Engine_run.Failure.cause ~repeats:true "unsupported" event.id)
 
 let empty_new_game : New_game.screen =
@@ -214,6 +195,10 @@ let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
     ("set_options", fun _ _ -> Set_options.run options_steps);
     ("use_potion", fun _ _ -> Menu_control.use_potion menu_steps);
     ("catch_wild", run_catch_wild mash_steps);
+    ( "talk_until_battle",
+      fun _ _ ->
+        Mash_control.talk ~until_battle:true mash_steps
+          ~timeout_ms:default_mash_timeout_ms );
     ("verify_crown_tundra", run_verify_crown_tundra station_steps);
     ("board_crown_tundra", run_board_crown_tundra station_steps);
   ]

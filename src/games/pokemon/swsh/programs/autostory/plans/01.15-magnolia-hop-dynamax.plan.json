@@ -64,8 +64,9 @@
       },
       {
         "id": "talk_to_hop",
-        "kind": "talk",
-        "why": "Talk to Hop on the battle court to start the battle and Dynamax Band scene."
+        "kind": "game_action",
+        "action": "talk_until_battle",
+        "why": "Talk to Hop on the battle court and clear his dialog until his battle starts, so the battle and the Dynamax Band scene time as the next event."
       },
       {
         "id": "hop_battle_and_dynamax_scene",
