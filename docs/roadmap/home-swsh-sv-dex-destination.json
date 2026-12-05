@@ -67,25 +67,25 @@
     null, null, null, null, null, null,
     null, null, null, null, null, null,
     null, null, null, null, null, null,
-    null, null, null, null, null, null
+    null, null, null, null, null, {"national_dex":291,"form":"standard","games":["swsh"]}
   ],
   "271": [
-    null, null, null, null, null, null,
-    null, null, null, null, null, null,
-    null, null, null, null, null, null,
-    null, null, null, null, null, null,
-    null, null, null, null, null, null
+    null, null, null, {"national_dex":310,"form":"standard","games":["swsh"]}, null, {"national_dex":320,"form":"standard","games":["swsh"]},
+    null, {"national_dex":337,"form":"standard","games":["swsh"]}, {"national_dex":338,"form":"standard","games":["swsh"]}, null, {"national_dex":344,"form":"standard","games":["swsh"]}, {"national_dex":360,"form":"standard","games":["swsh"]},
+    null, null, null, {"national_dex":421,"form":"overcast","games":["swsh"]}, {"national_dex":439,"form":"standard","games":["swsh"]}, {"national_dex":451,"form":"standard","games":["swsh"]},
+    {"national_dex":452,"form":"standard","games":["swsh"]}, {"national_dex":458,"form":"standard","games":["swsh"]}, null, {"national_dex":509,"form":"standard","games":["swsh"]}, {"national_dex":510,"form":"standard","games":["swsh"]}, {"national_dex":517,"form":"standard","games":["swsh"]},
+    {"national_dex":518,"form":"standard","games":["swsh"]}, null, null, null, {"national_dex":524,"form":"standard","games":["swsh"]}, null
   ],
   "272": [
-    null, null, null, null, null, null,
-    null, null, null, null, null, null,
-    null, null, null, null, null, null,
-    null, null, null, null, null, null,
-    null, null, null, null, null, null
+    null, null, null, {"national_dex":535,"form":"standard","games":["swsh"]}, null, null,
+    {"national_dex":538,"form":"standard","games":["swsh"]}, {"national_dex":539,"form":"standard","games":["swsh"]}, {"national_dex":554,"form":"galarian","games":["swsh"]}, null, {"national_dex":556,"form":"standard","games":["swsh"]}, {"national_dex":557,"form":"standard","games":["swsh"]},
+    {"national_dex":558,"form":"standard","games":["swsh"]}, null, null, {"national_dex":563,"form":"standard","games":["swsh"]}, null, {"national_dex":569,"form":"standard","games":["swsh"]},
+    {"national_dex":582,"form":"standard","games":["swsh"]}, null, {"national_dex":584,"form":"standard","games":["swsh"]}, {"national_dex":588,"form":"standard","games":["swsh"]}, {"national_dex":589,"form":"standard","games":["swsh"]}, {"national_dex":592,"form":"female","games":["swsh"]},
+    {"national_dex":593,"form":"male","games":["swsh"]}, {"national_dex":597,"form":"standard","games":["swsh"]}, null, null, {"national_dex":600,"form":"standard","games":["swsh"]}, {"national_dex":601,"form":"standard","games":["swsh"]}
   ],
   "273": [
-    null, null, null, null, null, null,
-    null, null, null, null, null, null,
+    null, null, {"national_dex":616,"form":"standard","games":["swsh"]}, {"national_dex":617,"form":"standard","games":["swsh"]}, null, {"national_dex":631,"form":"standard","games":["swsh"]},
+    {"national_dex":632,"form":"standard","games":["swsh"]}, null, {"national_dex":660,"form":"standard","games":["swsh"]}, null, null, null,
     null, null, null, null, null, null,
     null, null, null, null, null, null,
     null, null, null, null, null, null
