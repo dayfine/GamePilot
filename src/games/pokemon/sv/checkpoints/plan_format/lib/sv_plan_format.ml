@@ -72,26 +72,27 @@ let zoom_of_name ~where = function
   | other ->
       F.error "%sunknown zoom %S (expected keep, in, or out)." where other
 
-let float_field ~where key args =
-  match List.assoc_opt key args with
-  | Some (`Float f) -> Ok f
-  | Some (`Int n) -> Ok (float_of_int n)
-  | Some _ -> F.error "%s%s must be a number." where key
-  | None -> F.error "%smissing %s." where key
+let fly_place ~where key args =
+  let* name = F.string ~where key args in
+  let* table = Sv_fly_places.Fly_place_table.load () in
+  match Sv_fly_places.Fly_place_table.find table name with
+  | Ok _ -> Ok name
+  | Error e -> F.error "%s%s: %s" where key e
 
 let fly ~where args =
-  let* () = known_fields_only ~where [ "zoom"; "x"; "y"; "hold_ms" ] args in
+  let* () = known_fields_only ~where [ "from"; "to"; "zoom" ] args in
+  let* from = fly_place ~where "from" args in
+  let* to_ = fly_place ~where "to" args in
   let* zoom_name = F.string_opt ~where "zoom" args in
   let* zoom =
     match zoom_name with
     | None -> Ok T.Action.Keep_zoom
     | Some s -> zoom_of_name ~where s
   in
-  let* x = float_field ~where "x" args in
-  let* y = float_field ~where "y" args in
-  let* hold_ms = int_or ~where ~default:0 "hold_ms" args in
-  if hold_ms < 0 then F.error "%shold_ms must be non-negative." where
-  else Ok (T.Action.Fly { zoom; x; y; hold_ms })
+  let* table = Sv_fly_places.Fly_place_table.load () in
+  match Sv_fly_places.Fly_place_table.route table ~from ~to_ with
+  | Ok route -> Ok (T.Action.Fly { from; to_; zoom; route })
+  | Error e -> F.error "%scannot fly from %s to %s: %s" where from to_ e
 
 let trainer_battle ~where args =
   let* () =

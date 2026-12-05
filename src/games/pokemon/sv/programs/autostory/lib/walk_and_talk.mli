@@ -15,7 +15,9 @@ type screen = {
       *)
   dialog : Sv_readers.Dialog_box.t;  (** {!Sv_readers.Dialog_box.read}. *)
   overworld : bool;  (** {!Sv_readers.Overworld.shown}. *)
-  map : bool;  (** {!Sv_readers.Map_screen.read} other than [Not_shown]. *)
+  map : Sv_readers.Map_screen.t;  (** {!Sv_readers.Map_screen.read}. *)
+  map_region : Sv_readers.Map_region.t option;
+      (** {!Sv_readers.Map_region.read}, while a fly holds its probes. *)
   north : float option;  (** {!Sv_readers.Radar_north.read}: the N's angle. *)
 }
 (** What the checkpoint reads on screen. *)
@@ -95,13 +97,12 @@ val fly :
   game_steps ->
   name:string ->
   zoom:Sv_rules.Action.map_zoom ->
-  x:float ->
-  y:float ->
-  hold_ms:int ->
+  route:Sv_rules.Fly_route.t ->
   (unit, Engine_run.Failure.cause) result
-(** {!Overworld_menu.fly}: open the map, optionally zoom, move cursor along
-    [(x, y)] for [hold_ms], and confirm fast travel until back in the overworld.
-*)
+(** {!Overworld_menu.fly}: open the map, switch to the route's region when it
+    names one, zoom, move the cursor along the route, and confirm fast travel
+    until back in the overworld. Subscribes {!Sv_readers.Map_region.probes} for
+    the fly alone. *)
 
 val olive_roll :
   game_steps ->

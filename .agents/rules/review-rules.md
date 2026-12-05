@@ -646,6 +646,35 @@ and monitor the live watch frame (`/frame`) while tuning so stuck walks are caug
   cite either `map_template` waypoints or measured North-up map coordinates rather than guessed
   headings.
 
+## From the review of #793 (SV 02.13–02.14, The Indigo Disk, 2026-12-05)
+
+### R31 A plan states intent, not mechanics
+
+A plan event says what it does in the game's terms: named places, directions and actions, not raw
+stick vectors, hold times or button counts where a named action can say it; and a plan ends
+without a check the previous event already guarantees.
+
+- Why: on a fly's `x`, `y` and `hold_ms`: "x, y -- can we codify those? to named locations?
+  hold_ms -- feels like an implementation details that should have been hide"
+  (https://github.com/dayfine/GamePilot/pull/793#discussion_r4813749348); on a separate
+  `mount_ride` press: "should this be packed into `walk` as a `mode`? in terms of encapuslation"
+  (https://github.com/dayfine/GamePilot/pull/793#discussion_r4813753106); on A pressed three
+  times to talk: "feels also very low-level"
+  (https://github.com/dayfine/GamePilot/pull/793#discussion_r4813759976); on `[0.0, 1.0, 2000]`:
+  "what are the 3 args form? like the 1.0?"
+  (https://github.com/dayfine/GamePilot/pull/793#discussion_r4813762131); on a trailing
+  `ensure_overworld` after `mash_until_overworld` with `stop_on_overworld`: "feels unnccessary"
+  (https://github.com/dayfine/GamePilot/pull/793#discussion_r4813758219) (user, 2026-12-05).
+- Bad: `{"kind": "fly", "args": {"switch_map": "R", "x": -0.16, "y": -0.99, "hold_ms": 1075}}`;
+  `{"kind": "press_button", "args": {"button": "A", "count": 3}}` to start a talk; a
+  `mash_until_overworld` with `stop_on_overworld` followed by `ensure_overworld`.
+- Good: `{"kind": "fly", "args": {"from": "mossui_town", "to": "naranja_uva_academy"}}`, the
+  stick and hold computed from SV's fly places table; a talk event that presses A until a dialog
+  shows; the plan ending on the event that proves the overworld.
+- Find: judgment, with candidates from `grep -rnE '"(x|y|hold_ms|count)":' --include='*.plan.json'
+  src/games` and from plans whose last two events are `mash_until_overworld` (with
+  `stop_on_overworld`) then `ensure_overworld`.
+
 ## AGENTS.md hard rules no lint checks yet
 
 Each is stated in `AGENTS.md` (the name below is its bold lead); the auditor runs the recipe and

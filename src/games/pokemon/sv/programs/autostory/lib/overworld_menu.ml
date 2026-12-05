@@ -1,6 +1,11 @@
 module Input = Story_input
 
-type screen = { overworld : bool; menu_open : bool; map : bool }
+type screen = {
+  overworld : bool;
+  menu_open : bool;
+  map : Sv_readers.Map_screen.t;
+  map_region : Sv_readers.Map_region.t option;
+}
 
 type game_steps = {
   read_screen : unit -> screen;
@@ -35,7 +40,7 @@ let back_to_overworld steps ~gap_ms =
   go 0
 
 let overworld_wait_ms = 3000
-let clear_overworld s = s.overworld && (not s.menu_open) && not s.map
+let clear_overworld s = s.overworld && (not s.menu_open) && s.map = Not_shown
 
 let ensure_overworld steps =
   match wait_for steps ~timeout_ms:overworld_wait_ms clear_overworld with
@@ -74,11 +79,20 @@ let map_wait_ms = 10_000
 let click = { Input.hold = 160; release = 160 }
 let unlock_gap_ms = 7000
 
+(* Right after a save loads, the first Y can be dropped: press it once more if
+   the map has not shown after half the wait. *)
+let map_shown steps =
+  Option.is_some
+    (wait_for steps ~timeout_ms:(map_wait_ms / 2) (fun s -> s.map <> Not_shown))
+
+let open_map_again steps =
+  press steps Wire.Y;
+  if map_shown steps then Ok ()
+  else Error (steps.failed "map_failed" "the map did not open after Y, twice.")
+
 let open_map steps =
   press steps Wire.Y;
-  match wait_for steps ~timeout_ms:map_wait_ms (fun s -> s.map) with
-  | Some _ -> Ok ()
-  | None -> Error (steps.failed "map_failed" "the map did not open after Y.")
+  if map_shown steps then Ok () else open_map_again steps
 
 let unlock_minimap steps =
   let* () = open_map steps in
@@ -131,12 +145,78 @@ let apply_zoom steps = function
   | Sv_rules.Action.Zoom_out ->
       Input.press_with fly_zoom_timing steps.submit Wire.ZL
 
-let fly steps ~zoom ~x ~y ~hold_ms =
-  let* () = open_map steps in
-  apply_zoom steps zoom;
+let fly_switch_timing = { Input.hold = 160; release = 2000 }
+let tutorial_watch_ms = 2500
+let tutorial_pages = 4
+
+(* The first map opened with two regions unlocked shows a "Switching between
+   Maps" page about 2 s after the map; a press then is dropped. Watching for
+   it also lets the map settle. *)
+let tutorial_shows steps =
+  Option.is_some
+    (wait_for steps ~timeout_ms:tutorial_watch_ms (fun s -> s.map = Tutorial))
+
+let clear_map_tutorial steps =
+  let rec go turned =
+    if not (tutorial_shows steps) then Ok ()
+    else if turned >= tutorial_pages then
+      Error
+        (steps.failed "map_failed"
+           "the map's tutorial still shows after 4 presses of A.")
+    else (
+      steps.log "SV fly: the map's tutorial: A.";
+      press steps Wire.A;
+      go (turned + 1))
+  in
+  go 0
+
+let region_read : Sv_rules.Fly_route.region -> Sv_readers.Map_region.t =
+  function
+  | Paldea -> Paldea
+  | Kitakami -> Kitakami
+  | Blueberry -> Blueberry
+
+let region_presses = 2
+let region_look_ms = 2000
+
+(* R cycles Blueberry, Paldea, Kitakami: twice reaches any region. *)
+let region_shows steps want =
+  Option.is_some
+    (wait_for steps ~timeout_ms:region_look_ms (fun s -> s.map_region = want))
+
+let region_failed steps name =
+  Error
+    (steps.failed "map_failed"
+       (Printf.sprintf "%s's map did not show after %d presses of R." name
+          region_presses))
+
+let switch_region steps region =
+  let want = Some (region_read region) in
+  let name = Sv_rules.Fly_route.region_name region in
+  let rec go pressed =
+    Input.press_with fly_switch_timing steps.submit Wire.R;
+    if region_shows steps want then
+      Ok (steps.log ("SV fly: on " ^ name ^ "'s map."))
+    else if pressed + 1 < region_presses then go (pressed + 1)
+    else region_failed steps name
+  in
+  go 0
+
+let switch_map steps = function
+  | None -> Ok ()
+  | Some region -> switch_region steps region
+
+let move_cursor steps ({ stick; hold_ms; _ } : Sv_rules.Fly_route.t) =
   if hold_ms > 0 then
-    Input.stick_with steps.submit (x, y) ~hold_ms
-      ~release_ms:fly_stick_release_ms;
+    Input.stick_with steps.submit stick ~hold_ms
+      ~release_ms:fly_stick_release_ms
+
+let fly steps ~zoom ~(route : Sv_rules.Fly_route.t) =
+  let* () = open_map steps in
+  let* () = clear_map_tutorial steps in
+  let* () = switch_map steps route.switch_to in
+  apply_zoom steps zoom;
+  move_cursor steps route;
   Input.press_with fly_confirm_timing steps.submit Wire.A;
   Input.press_with fly_confirm_timing steps.submit Wire.A;
   Input.press_with fly_confirm_timing steps.submit Wire.A;

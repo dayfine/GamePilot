@@ -9,7 +9,9 @@ type screen = {
   menu_open : bool;
       (** {!Sv_readers.Main_menu.cursor} or {!Sv_readers.Menu_highlight.shown}.
       *)
-  map : bool;  (** {!Sv_readers.Map_screen.read} other than [Not_shown]. *)
+  map : Sv_readers.Map_screen.t;  (** {!Sv_readers.Map_screen.read}. *)
+  map_region : Sv_readers.Map_region.t option;
+      (** {!Sv_readers.Map_region.read}: the region's map after a switch. *)
 }
 (** What the menu steps read. *)
 
@@ -53,13 +55,17 @@ val swap_moves : game_steps -> (unit, Engine_run.Failure.cause) result
 val fly :
   game_steps ->
   zoom:Sv_rules.Action.map_zoom ->
-  x:float ->
-  y:float ->
-  hold_ms:int ->
+  route:Sv_rules.Fly_route.t ->
   (unit, Engine_run.Failure.cause) result
 (** Map fast travel, adapted from PokemonSV_AutoStoryTools.cpp and
     PokemonSV_WorldNavigation.cpp in the fork. Deliberately simplified: opens
-    the map with Y, applies at most one ZR/ZL zoom press, moves the left stick
-    along [(x, y)] for [hold_ms] without a flypoint detector or cursor-snap
-    retry loop, confirms with three A presses (1.2 s apart), and waits up to 30
-    s for the overworld. *)
+    the map with Y, watches it 2.5 s for the "Switching between Maps" tutorial
+    page (the first map opened with two regions unlocked shows it about 2 s in,
+    and a press then is dropped) and presses A on each page (at most 4, else
+    [map_failed]). When the route switches region, presses R (2 s for the other
+    map to show) until {!Sv_readers.Map_region} reads the region, at most twice
+    as R cycles three maps (else [map_failed]). Then applies at most one ZR/ZL
+    zoom press, moves the left stick along the route's tilt for its hold without
+    a flypoint detector or cursor-snap retry loop, confirms with three A presses
+    (1.2 s apart), and waits up to 30 s for the overworld. The fork's fly stays
+    on one map. *)

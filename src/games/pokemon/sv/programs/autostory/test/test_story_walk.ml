@@ -209,7 +209,7 @@ let test_ensure_overworld_waits_for_clear_screen _ =
         WT.nothing;
         { clear with dialog = Finished };
         { clear with menu_open = true };
-        { clear with map = true };
+        { clear with map = Fixed };
         clear;
       ]
   in

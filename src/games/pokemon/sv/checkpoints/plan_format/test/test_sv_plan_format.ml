@@ -80,6 +80,16 @@ type button = Sv_rules.Action.button =
 type map_zoom = Sv_rules.Action.map_zoom = Keep_zoom | Zoom_in | Zoom_out
 [@@deriving show]
 
+type region = Sv_rules.Fly_route.region = Paldea | Kitakami | Blueberry
+[@@deriving show]
+
+type fly_route = Sv_rules.Fly_route.t = {
+  switch_to : region option;
+  stick : float * float;
+  hold_ms : int;
+}
+[@@deriving show]
+
 type action = Sv_rules.Action.t =
   | Opening_movie
   | Walk of walk
@@ -98,7 +108,7 @@ type action = Sv_rules.Action.t =
       confirm_intro : bool;
     }
   | Olive_roll
-  | Fly of { zoom : map_zoom; x : float; y : float; hold_ms : int }
+  | Fly of { from : string; to_ : string; zoom : map_zoom; route : fly_route }
 [@@deriving show]
 
 let where = "f: checkpoint.events[1].args."
@@ -118,6 +128,22 @@ let decodes_to kind args expected _ =
 let refused kind args message _ =
   assert_that (decode kind args)
     (is_error_and_holds (equal_to ~printer:Fun.id (where ^ message)))
+
+(* A fly's route within rounding of the stick and hold measured on the
+   console: the stick to 2 decimals, the hold to the ms. *)
+let fly_measured args ~switch_to ~stick:(x, y) ~hold_ms _ =
+  let round2 v = Float.round (v *. 100.) /. 100. in
+  let rounded = function
+    | Ok (Fly { route; _ }) ->
+        let sx, sy = route.stick in
+        Ok { route with stick = (round2 sx, round2 sy) }
+    | Ok _ -> Error "not a fly"
+    | Error e -> Error e
+  in
+  assert_that
+    (rounded (decode "fly" args))
+    (is_ok_and_holds
+       (equal_to ~printer:show_fly_route { switch_to; stick = (x, y); hold_ms }))
 
 let walk_of = function Walk walk -> Some walk | _ -> None
 
@@ -345,14 +371,38 @@ let decode_cases =
     "trainer_battle negative heal_max_uses refused"
     >:: refused "trainer_battle" {|{"heal_max_uses": -1}|}
           "heal_max_uses must be non-negative.";
-    "fly default zoom"
-    >:: decodes_to "fly" {|{"x": 0.9, "y": -0.43, "hold_ms": 270}|}
-          (Fly { zoom = Keep_zoom; x = 0.9; y = -0.43; hold_ms = 270 });
-    "fly zoom out"
-    >:: decodes_to "fly" {|{"zoom": "out", "x": 1, "y": 0, "hold_ms": 320}|}
-          (Fly { zoom = Zoom_out; x = 1.; y = 0.; hold_ms = 320 });
+    "fly within Paldea: from Cortondo Gym, as 02.10 measured it"
+    >:: fly_measured {|{"from": "cortondo_gym", "to": "naranja_uva_academy"}|}
+          ~switch_to:None ~stick:(0.98, 0.2) ~hold_ms:1605;
+    "fly from Kitakami: Paldea's map, from Area Zero, as 02.13 measured it"
+    >:: fly_measured {|{"from": "mossui_town", "to": "naranja_uva_academy"}|}
+          ~switch_to:(Some Paldea) ~stick:(-0.16, -0.99) ~hold_ms:1075;
+    "fly from Blueberry: Paldea's map, from Area Zero"
+    >:: fly_measured
+          {|{"from": "blueberry_academy", "to": "naranja_uva_academy"}|}
+          ~switch_to:(Some Paldea) ~stick:(-0.16, -0.99) ~hold_ms:1075;
+    ( "fly zoom out" >:: fun _ ->
+      assert_that
+        (decode "fly"
+           {|{"from": "cortondo_gym", "to": "naranja_uva_academy", "zoom": "out"}|})
+        (is_ok_and_holds
+           (matching
+              (function Fly { zoom; _ } -> Some zoom | _ -> None)
+              (equal_to ~printer:show_map_zoom Zoom_out))) );
+    "fly to an unknown place refused"
+    >:: refused "fly" {|{"from": "cortondo_gym", "to": "naranja_academy"}|}
+          "to: no fly place \"naranja_academy\"; did you mean \
+           naranja_uva_academy?";
+    "fly from a place with no point within its region refused"
+    >:: refused "fly" {|{"from": "mossui_town", "to": "crystal_pool"}|}
+          "cannot fly from mossui_town to crystal_pool: mossui_town has no \
+           measured map point.";
+    "fly with the old stick args refused"
+    >:: refused "fly" {|{"from": "cortondo_gym", "to": "area_zero", "x": 1}|}
+          "x is not a known field.";
     "fly unknown zoom refused"
-    >:: refused "fly" {|{"zoom": "far", "x": 0, "y": 0}|}
+    >:: refused "fly"
+          {|{"from": "cortondo_gym", "to": "area_zero", "zoom": "far"}|}
           "unknown zoom \"far\" (expected keep, in, or out).";
   ]
 

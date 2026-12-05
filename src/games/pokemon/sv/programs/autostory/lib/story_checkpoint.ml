@@ -50,8 +50,12 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk
            ~confirm_intro ~picture:backend.viewport ~log ())
   | Olive_roll ->
       walk_and_talk (Walk_and_talk.olive_roll ~picture:backend.viewport ~name)
-  | Fly { zoom; x; y; hold_ms } ->
-      walk_and_talk (Walk_and_talk.fly ~name ~zoom ~x ~y ~hold_ms)
+  | Fly { zoom; route; _ } ->
+      (* The region's probes only while flying: the walks' recorded wire logs
+         hold none. *)
+      Effects.with_probes
+        (Sv_readers.Map_region.probes ~picture:backend.viewport) (fun () ->
+          walk_and_talk (Walk_and_talk.fly ~name ~zoom ~route))
 
 let run_builtin ~save (event : Sv_engine.Plan.event) =
   match event.kind with

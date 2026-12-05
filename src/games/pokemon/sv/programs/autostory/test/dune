@@ -70,3 +70,15 @@
   gamepilot.wire
   gamepilot.sv_readers
   gamepilot.sv_autostory))
+
+(test
+ (name test_fly)
+ (modules test_fly)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_rules
+  gamepilot.sv_readers
+  gamepilot.sv_autostory
+  gamepilot.engine_run))

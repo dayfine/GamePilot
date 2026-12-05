@@ -41,12 +41,10 @@
       {
         "id": "fly_to_academy",
         "kind": "fly",
-        "why": "open the Paldea map and fly east-northeast from Cortondo Gym to Naranja/Uva Academy",
+        "why": "fly from Cortondo Gym to Naranja/Uva Academy on the Paldea map",
         "args": {
-          "zoom": "keep",
-          "x": 0.98,
-          "y": 0.2,
-          "hold_ms": 1605
+          "from": "cortondo_gym",
+          "to": "naranja_uva_academy"
         }
       },
       {
