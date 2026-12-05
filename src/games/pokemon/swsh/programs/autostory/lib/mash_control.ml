@@ -112,9 +112,19 @@ type step_outcome =
   | Done of (unit, Failure.cause) result
   | Continue of mash_state
 
-let probe_overworld steps inp ~btn state =
+let finish_at_overworld steps ~stop_at_battle =
+  match steps.close_menu () with
+  | Ok () when stop_at_battle ->
+      Error
+        (Failure.cause "battle_not_started"
+           "Overworld control returned before the battle menu appeared")
+  | result -> result
+
+let probe_overworld steps inp ~stop_at_battle ~btn state =
   Input.press inp Wire.X probe_x_release_ms;
-  if (steps.read_screen ()).main_menu then Done (steps.close_menu ())
+  let screen = steps.read_screen () in
+  if screen.main_menu then Done (finish_at_overworld steps ~stop_at_battle)
+  else if stop_at_battle && Option.is_some screen.battle_slot then Done (Ok ())
   else (
     (* Not free control yet (move-select, faint-switch party screen, or cutscene). *)
     nudge_after_failed_probe inp ~btn ~nudges:state.nudges
@@ -136,7 +146,7 @@ let step_screen steps inp ~flee ~stop_at_battle ~btn state (s : screen) =
       Input.press inp btn mash_release_ms;
       Continue { state with quiet = 0; nudges = 0 }
   | None when state.quiet >= quiet_before_x ->
-      probe_overworld steps inp ~btn state
+      probe_overworld steps inp ~stop_at_battle ~btn state
   | None ->
       Input.wait inp quiet_wait_ms;
       Continue { state with quiet = state.quiet + 1 }
@@ -147,7 +157,7 @@ let mash ~flee ~stop_at_battle steps ~b_after_a ~timeout_ms =
   let deadline = steps.now () +. float_of_int timeout_ms in
   let rec loop state =
     let s = steps.read_screen () in
-    if s.main_menu then steps.close_menu ()
+    if s.main_menu then finish_at_overworld steps ~stop_at_battle
     else if steps.now () >= deadline then
       Error
         (Failure.cause "mash_timeout"
