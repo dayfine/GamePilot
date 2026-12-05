@@ -134,7 +134,7 @@ eligibility. Moves and HOME saves are driven separately on the console.
 After the move pass, scan the destination boxes and run the audit. The
 audit reads only destination slots. It lists empty targets and targets
 holding the wrong Pokémon or form, including the National Dex number and
-exact slot for future runs or manual deposits. It requires readings of
+exact slot for future runs or manual deposits, in National Dex order. It requires readings of
 every selected target slot so an unread slot cannot be mistaken for a gap.
 
 ```sh
@@ -148,7 +148,8 @@ jq -r '.missing[] | [.section, .national_dex, .destination.box, .destination.slo
 The [destination snapshot](home-swsh-sv-dex-destination.json) records HOME
 boxes 261–289 in six-slot rows. The [missing tracker](home-swsh-sv-dex-missing.tsv)
 lists each missing species by English and Traditional Chinese name, National
-Dex number, and destination section, box, and slot. Names come from
+Dex number, and destination section, box, and slot, in National Dex order.
+Names come from
 [PokeAPI’s species names](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species_names.csv).
 
 The odd-box columns record the December 4, 2026 audit of HOME boxes 1, 3, …,

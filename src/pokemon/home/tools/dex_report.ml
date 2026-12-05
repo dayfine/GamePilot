@@ -158,7 +158,11 @@ let audit_slot boxes target =
 
 let audit selection inventory =
   let* boxes = read_inventory inventory selection.boxes in
-  let* statuses = map_result (audit_slot boxes) selection.targets in
+  let by_national (a : target) (b : target) =
+    Int.compare a.national b.national
+  in
+  let targets = List.stable_sort by_national selection.targets in
+  let* statuses = map_result (audit_slot boxes) targets in
   let missing = List.filter_map Fun.id statuses in
   Ok
     (`Assoc
