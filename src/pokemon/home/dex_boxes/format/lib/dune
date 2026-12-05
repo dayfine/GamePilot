@@ -1,0 +1,4 @@
+(library
+ (name home_dex_format)
+ (public_name gamepilot.home_dex_format)
+ (libraries gamepilot.home_dex_plan gamepilot.json_field yojson))

@@ -63,8 +63,9 @@ slot inventory determines what can fill the new layout.
 
 ### Move the spares in small batches
 
-Use the planner with observations from the source boxes and the destination
-boxes you want to work on. Choose a separate contiguous range. The first 9 boxes hold the shared section, the next 6 hold SwSh-only, and the last
+Use the planner, `gamepilot home-dex-boxes`, with observations from the
+source boxes and the destination boxes you want to work on. It reads the
+layout from this folder (`--layout` names another file) and prints JSON. Choose a separate contiguous range. The first 9 boxes hold the shared section, the next 6 hold SwSh-only, and the last
 14 hold SV-only. For example, with a start of 261 the three ranges are 261–269,
 270–275, and 276–289. Slots follow the species order in the layout JSON, left
 to right across each row, then top to bottom. Each section starts in slot 1
@@ -99,14 +100,16 @@ differs from the scan. A Violet block removes SV eligibility for that copy.
 
 ```sh
 cd src
-opam exec -- dune exec pokemon/home/tools/plan_dex_boxes.exe -- home-inventory.json --destination-start 261 --limit 10 > batch.json
+opam exec -- dune exec -- gamepilot home-dex-boxes home-inventory.json --destination-start 261 --limit 10 > batch.json
 ```
 
 Move eligible spares from the boxes you already scanned. Skip unread slots,
 occupied destinations, and targets for which the scan found no eligible
-spare. Continue with the next available move. The planner prefers boxes
-241–260 for duplicate candidates and reports destination obstructions
-separately. The default is **at most ten moves per batch**. `--limit 10`
+spare. Continue with the next available move. The planner takes spares
+from the boxes `--source-boxes` lists, in that order, and reports destination
+obstructions separately. The default, `241-260,2-70/2`, is this save's
+arrangement: boxes 241–260 first for duplicate candidates, then the even
+boxes 2–70. The destination range may not cover a source box. The default is **at most ten moves per batch**. `--limit 10`
 plans just the next batch. `--batch-size` controls the maximum per batch
 when planning several batches.
 
@@ -121,7 +124,7 @@ when planning several batches.
 
 ```sh
 cd src
-opam exec -- dune exec pokemon/home/tools/plan_dex_boxes.exe -- home-inventory.json --destination-start 261 --limit 10 --verify-after after.json
+opam exec -- dune exec -- gamepilot home-dex-boxes home-inventory.json --destination-start 261 --limit 10 --verify-after after.json
 ```
 
 For a multi-batch plan, keep its original input and flags and use
@@ -139,7 +142,7 @@ every selected target slot so an unread slot cannot be mistaken for a gap.
 
 ```sh
 cd src
-opam exec -- dune exec pokemon/home/tools/plan_dex_boxes.exe -- final-destinations.json --destination-start 261 --audit-missing > missing.json
+opam exec -- dune exec -- gamepilot home-dex-boxes final-destinations.json --destination-start 261 --audit-missing > missing.json
 jq -r '.missing[] | [.section, .national_dex, .destination.box, .destination.slot] | @tsv' missing.json
 ```
 

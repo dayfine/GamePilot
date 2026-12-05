@@ -1,3 +1,0 @@
-(executable
- (name plan_dex_boxes)
- (libraries gamepilot.json_field gamepilot.repo_io yojson))

@@ -1,0 +1,8 @@
+(test
+ (name test_home_dex_format)
+ (libraries
+  yojson
+  ounit2
+  matchers
+  gamepilot.home_dex_plan
+  gamepilot.home_dex_format))

@@ -1,4 +1,0 @@
-(test
- (name test_plan_dex_boxes)
- (libraries unix yojson ounit2 matchers)
- (deps ../plan_dex_boxes.exe))
