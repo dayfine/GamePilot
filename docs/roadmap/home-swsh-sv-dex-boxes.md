@@ -143,14 +143,25 @@ jq -r '.missing[] | [.section, .national_dex, .destination.box, .destination.slo
 ### Resume from the latest verified save
 
 The [destination snapshot](home-swsh-sv-dex-destination.json) records HOME
-boxes 261–289 in six-slot rows. The [missing list](home-swsh-sv-dex-missing.tsv) gives the
-section, National Dex number, box, and slot for each outstanding entry.
-Update both files after a batch survives saving and reopening. Keep the
-previous snapshot if a batch fails or stays unsaved.
+boxes 261–289 in six-slot rows. The [missing tracker](home-swsh-sv-dex-missing.tsv)
+lists each missing species by English and Traditional Chinese name, National
+Dex number, and destination section, box, and slot. Names come from
+[PokeAPI’s species names](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species_names.csv).
+
+The odd-box columns record the December 4, 2026 audit of HOME boxes 1, 3, …,
+69. The status is `eligible` when at least one copy can enter the required
+game or games, `blocked` when HOME blocks every observed copy for that
+destination, and `absent` when the scan found no copy. A shared slot requires
+the same copy to work in both Sword and Violet. Source locations are
+written as box/slot, with `-` for an empty list. The TSV lists every observed
+odd-box location and the subset eligible for that destination.
 
 To resume, combine fresh source observations with the destination snapshot
-and plan the next batch. The audit command above can regenerate the missing
-list from the destination snapshot alone.
+and plan the next batch. After a batch survives saving and reopening,
+refresh the destination snapshot and use the audit command above to
+regenerate the first four tracker columns. Carry forward names and
+odd-box results by National Dex number for species still missing, and
+update odd-box results when those source boxes are audited again.
 
 ### Ten-move console trial
 
