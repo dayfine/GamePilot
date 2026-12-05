@@ -34,6 +34,9 @@ Putting the 9 species in `(Kitakami ∩ Blueberry) \ Galar` first counts each of
 
 ## Transfer ranges by milestone
 
+Dex counts in this table assume every assigned slot is filled. The latest
+save and the odd-box projection are recorded below.
+
 | Target milestone | Sections / slices to transfer | Total boxes | Resulting dex counts |
 |---|---|---:|---|
 | SwSh Base Galar 400 | `swsh_sv_overlap` (9) + `swsh_only` (6) | 15 | Galar 400/400 |
@@ -162,6 +165,39 @@ refresh the destination snapshot and use the audit command above to
 regenerate the first four tracker columns. Carry forward names and
 odd-box results by National Dex number for species still missing, and
 update odd-box results when those source boxes are audited again.
+
+### December 4, 2026 stocktake
+
+The verified HOME save has **359 of 817 assigned slots filled** and
+**458 missing**. The odd-box audit found eligible copies for **293** of those
+missing species. HOME blocked the copies for 152 species in their required
+game or games, and 13 species were absent from the audited boxes. If all
+293 eligible copies went into their assigned slots in HOME boxes 261–289,
+the layout would have **652 filled and 165 missing**. The odd-box copies
+were left in place during the audit.
+
+| HOME packing milestone | Assigned slots | Verified filled | Verified missing | Eligible odd-box additions | Projected filled | Projected missing |
+|---|---:|---:|---:|---:|---:|---:|
+| SwSh Base Galar 400 | 400 | 147 | 253 | 169 | 316 | **84** |
+| SV Kitakami 150 | 289 | 179 | 110 | 74 | 253 | **36** |
+| SV Kitakami 150 + Blueberry 200 | 404 | 234 | 170 | 106 | 340 | **64** |
+| SV Full DLC | 494 | 277 | 217 | 139 | 416 | **78** |
+| SV Full Standard | 661 | 359 | 302 | 192 | 551 | **110** |
+| Both games | 817 | 359 | 458 | 293 | 652 | **165** |
+
+The 11-box Kitakami 150 route assigns slots to 150 Kitakami species and
+139 other species. After the projected moves, those slots would contain
+**131 Kitakami species**. The 36 gaps would be **19 Kitakami species and
+17 other species**. The rest of the designed layout would contain **50
+additional Kitakami species** in their own assigned slots. Violet can
+register all 181 from across the layout. Combining them with the 70 caught
+on the recorded Violet save gives a projection of **182 / 200**, assuming
+the transfers register. That clears Kitakami 150 while the 11-box route
+still has 19 of its assigned Kitakami species missing.
+
+The projected layout would also supply **187 of the 240 standard Blueberry
+species**, leaving up to 13 to reach 200 after those registrations. The
+Blueberry count on the Violet save was unavailable for this stocktake.
 
 ### Ten-move console trial
 
