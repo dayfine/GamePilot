@@ -17,7 +17,6 @@
         "why": "step around Nemona up Poco Path",
         "args": {
           "map": "poco_path",
-          "by": "walk",
           "route": [
             {"name": "past_nemona", "to": [256, 265], "radius": 6}
           ]
@@ -29,7 +28,6 @@
         "why": "reach the bend at the top of Poco Path",
         "args": {
           "map": "poco_path",
-          "by": "walk",
           "route": [
             {"name": "path_bend", "to": [254, 246], "radius": 6}
           ]
@@ -41,7 +39,6 @@
         "why": "follow the dirt road east past the grass",
         "args": {
           "map": "poco_path",
-          "by": "walk",
           "route": [
             {"name": "east_path", "to": [332, 244], "radius": 8}
           ]
@@ -53,7 +50,6 @@
         "why": "round the bend northeast toward the cliff path",
         "args": {
           "map": "poco_path",
-          "by": "walk",
           "route": [
             {"name": "cliff_turn", "to": [362, 224], "radius": 8}
           ]
@@ -65,7 +61,6 @@
         "why": "walk north along the cliff overlooking Inlet Grotto until the mysterious cry dialog",
         "args": {
           "map": "poco_path",
-          "by": "walk",
           "route": [
             {"name": "cliff_edge", "to": [368, 175], "radius": 8}
           ],

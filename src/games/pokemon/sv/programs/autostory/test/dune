@@ -43,6 +43,7 @@
   ounit2
   matchers
   gamepilot.wire
+  gamepilot.sv_rules
   gamepilot.sv_autostory
   gamepilot.engine_run))
 

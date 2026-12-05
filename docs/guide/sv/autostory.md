@@ -114,7 +114,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.11-bus-stop-to-mossui | Walk from the Kitakami bus stop to Mossui Town |
 | 02.12-mossui-town-intro | Battle Carmine and Kieran in Mossui Town |
 
-<!-- plans: 8d1997914723 -->
+<!-- plans: c8a48ef917ae -->
 <!-- /generated -->
 
 ## When it stops

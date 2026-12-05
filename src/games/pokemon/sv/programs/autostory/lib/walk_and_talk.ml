@@ -121,13 +121,9 @@ let map_walk_steps steps ~name ~map ~ride ~expect_talk : Map_walk.game_steps =
     log = steps.log;
   }
 
-let to_stick_method : Walk.move_method -> Stick_walk.Move_method.t = function
-  | Walk -> Walk
-  | Run -> Run
+let to_stick_method : Walk.travel -> Stick_walk.Move_method.t = function
+  | On_foot -> Walk
   | Ride -> Ride
-  | Ride_dash -> Ride_dash
-  | Glide -> Glide
-  | Fly -> Fly
 
 let to_stick_waypoint ({ name; pin = { x; y }; stop_radius } : Walk.waypoint) :
     Stick_walk.Map_leg.waypoint =
@@ -160,10 +156,6 @@ let play_sticks steps ~name moves =
       log steps ~name "reached the talk; the sticks left are skipped.")
     (play_stick steps) moves
 
-let is_ride : Walk.move_method -> bool = function
-  | Ride | Ride_dash -> true
-  | Walk | Run | Glide | Fly -> false
-
 let try_flee steps ~name =
   if (steps.read_screen ()).overworld then false
   else
@@ -194,10 +186,10 @@ let play_legs steps ~name legs =
       log steps ~name "reached the talk; the legs left are skipped.")
     (play_leg steps ~name) legs
 
-let play_path steps ~name ~has_until = function
+let play_path steps ~name ~by ~has_until = function
   | Walk.Legs legs -> play_legs steps ~name legs
-  | Walk.Route { map; by; waypoints } ->
-      let ride = is_ride by in
+  | Walk.Route { map; waypoints } ->
+      let ride = by = Walk.Ride in
       Map_walk.walk_route
         (map_walk_steps steps ~name ~map ~ride
            ~expect_talk:(has_until || not ride))
@@ -237,29 +229,28 @@ let finish_walk steps ~name = function
       log steps ~name "entered door (minimap gone).";
       Ok ()
 
-let walk steps ~name ({ path; until } : Walk.t) =
-  let* () = play_path steps ~name ~has_until:(Option.is_some until) path in
-  finish_walk steps ~name until
+let change_travel steps ~name ~(from : Walk.travel) ~(into : Walk.travel) =
+  if from <> into then (
+    log steps ~name ("by " ^ Walk.travel_name into ^ ": Plus.");
+    if into = Ride then Input.mount steps.submit
+    else Input.dismount steps.submit)
 
-let wire_button : Sv_rules.Action.button -> Wire.button = function
-  | A -> Wire.A
-  | B -> Wire.B
-  | X -> Wire.X
-  | Y -> Wire.Y
-  | L -> Wire.L
-  | R -> Wire.R
-  | Plus -> Wire.Plus
-  | Minus -> Wire.Minus
-  | Up -> Wire.Up
-  | Down -> Wire.Down
-  | Left -> Wire.Left
-  | Right -> Wire.Right
+let walk steps ~name ~from ~ends_on_foot ({ by; path; until } : Walk.t) =
+  change_travel steps ~name ~from ~into:by;
+  let* () = play_path steps ~name ~by ~has_until:(Option.is_some until) path in
+  let* () = finish_walk steps ~name until in
+  (* Through a door the game puts the player on foot: no ride indoors. *)
+  let after : Walk.travel = if until = Some Enter_door then On_foot else by in
+  if ends_on_foot then (
+    change_travel steps ~name ~from:after ~into:On_foot;
+    Ok Walk.On_foot)
+  else Ok after
 
 let mash_until_overworld steps ~name ~button ~b_after_a ~stop_on_overworld =
   let race = if stop_on_overworld then Some (race_story steps) else None in
   let* () =
-    Story_walk.mash_until_overworld ~button:(wire_button button) ~b_after_a
-      ?race (walk_steps steps ~name) ~limit_ms:mash_limit_ms
+    Story_walk.mash_until_overworld ~button:(Input.plan_button button)
+      ~b_after_a ?race (walk_steps steps ~name) ~limit_ms:mash_limit_ms
   in
   log steps ~name "back in the overworld.";
   Ok ()
@@ -267,13 +258,13 @@ let mash_until_overworld steps ~name ~button ~b_after_a ~stop_on_overworld =
 let press_button steps ~button ~count ~wait_ms =
   let cmd =
     Wire.press ~hold_ms:press_hold_ms ~cooldown_ms:wait_ms
-      [ wire_button button ]
+      [ Input.plan_button button ]
   in
   steps.submit (List.init count (fun _ -> cmd));
   Ok ()
 
 let mash_button steps ~button ~duration_ms ~wait_ms =
-  Input.mash steps.submit (wire_button button) duration_ms;
+  Input.mash steps.submit (Input.plan_button button) duration_ms;
   if wait_ms > 0 then Input.wait steps.submit wait_ms;
   Ok ()
 

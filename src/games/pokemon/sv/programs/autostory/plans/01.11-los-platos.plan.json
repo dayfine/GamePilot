@@ -25,7 +25,6 @@
         "why": "follow the dirt road northwest from the Lighthouse toward the wooden bridge",
         "args": {
           "map": "los_platos_mesagoza",
-          "by": "walk",
           "route": [
             {"name": "bridge_south", "to": [314, 1265], "radius": 8}
           ]
@@ -37,7 +36,6 @@
         "why": "cross the wooden bridge north over the river",
         "args": {
           "map": "los_platos_mesagoza",
-          "by": "walk",
           "route": [
             {"name": "bridge_north", "to": [288, 1210], "radius": 8}
           ]
@@ -49,7 +47,6 @@
         "why": "follow the dirt road north toward the bend into Los Platos",
         "args": {
           "map": "los_platos_mesagoza",
-          "by": "walk",
           "route": [
             {"name": "los_platos_curve", "to": [265, 1135], "radius": 8}
           ]
@@ -61,7 +58,6 @@
         "why": "walk west into Los Platos until Nemona's Let's Go tutorial dialog starts",
         "args": {
           "map": "los_platos_mesagoza",
-          "by": "walk",
           "route": [
             {"name": "los_platos_center", "to": [175, 1095], "radius": 8}
           ],

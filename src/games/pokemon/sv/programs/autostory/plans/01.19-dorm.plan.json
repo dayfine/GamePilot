@@ -17,8 +17,8 @@
         "why": "walk right and down to the Director's Office door",
         "args": {
           "sticks": [
-            [1, 0, 400],
-            [0, -1, 1600]
+            ["right", 400],
+            ["back", 1600]
           ]
         }
       },
@@ -34,8 +34,8 @@
         "why": "walk forward and left to the dorm bed",
         "args": {
           "sticks": [
-            [0, 1, 800],
-            [-1, 0, 800]
+            ["forward", 800],
+            ["left", 800]
           ]
         }
       },

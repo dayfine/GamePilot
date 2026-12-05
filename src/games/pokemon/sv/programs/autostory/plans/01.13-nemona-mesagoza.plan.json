@@ -17,7 +17,6 @@
         "why": "step west onto the Mesagoza entrance bridge centerline",
         "args": {
           "map": "los_platos_mesagoza",
-          "by": "walk",
           "route": [
             {
               "name": "south_bridge_entry",
@@ -33,7 +32,6 @@
         "why": "walk north across the bridge to the Mesagoza South Gate until Nemona's dialog starts",
         "args": {
           "map": "los_platos_mesagoza",
-          "by": "walk",
           "route": [
             {
               "name": "mesagoza_gate",

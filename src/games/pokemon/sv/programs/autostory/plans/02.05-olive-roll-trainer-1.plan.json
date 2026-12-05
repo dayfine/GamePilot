@@ -6,7 +6,7 @@
     "phase": "verified",
     "retries": 2,
     "source": "PA 025 (first half), PokemonSV_AutoStory_Segment_11.cpp (checkpoint_25)",
-    "notes": "Starts on foot at the Cortondo (West) Pokecenter where 02.04-cortondo-gym-reception ends. Mounts Koraidon or Miraidon (+), rides north up the hill to the Olive Roll NPC, enters the Olive Roll arena, defeats the first optional trainer (NPC 1), Auto Heals the lead Pokemon, backs out of the Olive Roll challenge (Y) so the player stands right in front of the Olive Roll NPC, and ends with the main menu open."
+    "notes": "Starts on foot at the Cortondo (West) Pokecenter where 02.04-cortondo-gym-reception ends. Mounts Koraidon or Miraidon (+), rides north up the hill to the Olive Roll NPC, enters the Olive Roll arena, defeats the first optional trainer (NPC 1), Auto Heals the lead Pokemon, backs out of the Olive Roll challenge (Y) so the player stands right in front of the Olive Roll NPC, and ends with the main menu open. It still mounts and dismounts with its own Plus presses, its walks on foot to the runner: with by ride the mount would come after the first L press, not before it as its recorded wire log holds; it moves to by ride when it is next run on the console."
   },
   "checkpoint": {
     "id": "02.05-olive-roll-trainer-1",
@@ -94,7 +94,7 @@
         "why": "walk forward into the Olive Roll arena (PA section 2)",
         "args": {
           "sticks": [
-            [0, 1, 10400]
+            ["forward", 10400]
           ]
         }
       },

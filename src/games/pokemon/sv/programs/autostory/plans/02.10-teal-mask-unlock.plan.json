@@ -58,22 +58,13 @@
         }
       },
       {
-        "id": "mount_ride",
-        "kind": "press_button",
-        "why": "mount Koraidon or Miraidon at the Academy flypoint",
-        "args": {
-          "button": "Plus",
-          "count": 1,
-          "wait_ms": 1500
-        }
-      },
-      {
         "id": "ride_to_doors",
         "kind": "walk",
         "why": "ride due north (right from camera 270 deg) up the stairs to the Academy front doors",
         "args": {
+          "by": "ride",
           "sticks": [
-            [1.0, 0.0, 3200]
+            ["right", 3200]
           ]
         }
       },
@@ -90,8 +81,9 @@
       {
         "id": "enter_academy",
         "kind": "walk",
-        "why": "walk straight through the Academy front doors into the Entrance Hall",
+        "why": "ride straight through the Academy front doors into the Entrance Hall",
         "args": {
+          "by": "ride",
           "sticks": [],
           "end": "enter_door"
         }

@@ -21,18 +21,45 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
 let walks_and_talks (checkpoint : Sv_engine.Plan.checkpoint) =
   List.exists is_walk_or_talk checkpoint.events
 
+(* The id of the checkpoint's last walk, which ends on foot. *)
+let last_walk (checkpoint : Sv_engine.Plan.checkpoint) =
+  List.fold_left
+    (fun last (event : Sv_engine.Plan.event) ->
+      match event.kind with Game (Walk _) -> Some event.id | _ -> last)
+    None checkpoint.events
+
+(* A walk from how the player travels now ([travel], on foot at the
+   checkpoint's start), which then holds how it ends. *)
+let tracked_walk ~walk_and_talk ~travel ~last ~name walk =
+  let ends_on_foot = last = Some name in
+  let play steps =
+    Walk_and_talk.walk steps ~name ~from:!travel ~ends_on_foot walk
+  in
+  let set after = travel := after in
+  walk_and_talk (fun steps -> Result.map set (play steps))
+
+(* A fly lands on foot. *)
+let tracked_fly ~(backend : Wire.backend) ~walk_and_talk ~travel ~name ~zoom
+    ~route =
+  let fly () = walk_and_talk (Walk_and_talk.fly ~name ~zoom ~route) in
+  (* The region's probes only while flying: the walks' recorded wire logs
+     hold none. *)
+  let probes = Sv_readers.Map_region.probes ~picture:backend.viewport in
+  let result = Effects.with_probes probes fly in
+  if Result.is_ok result then travel := Sv_rules.Walk_args.On_foot;
+  result
+
 (* The game's own actions; a {!Walk_and_talk} step's lines start with the
    event's id. *)
-let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk
-    (event : Sv_engine.Plan.event) : Sv_rules.Action.t -> _ =
+let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
+    ~last (event : Sv_engine.Plan.event) : Sv_rules.Action.t -> _ =
   let name = event.id in
   function
   | Opening_movie ->
       Result.map_error
         (Engine_run.Failure.cause ~repeats:true "opening_movie")
         (Opening_movie.run ~backend ~l_stick_png)
-  | Walk walk ->
-      walk_and_talk (fun steps -> Walk_and_talk.walk steps ~name walk)
+  | Walk walk -> tracked_walk ~walk_and_talk ~travel ~last ~name walk
   | Press_button { button; count; wait_ms } ->
       walk_and_talk (Walk_and_talk.press_button ~button ~count ~wait_ms)
   | Mash_button { button; duration_ms; wait_ms } ->
@@ -51,11 +78,7 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk
   | Olive_roll ->
       walk_and_talk (Walk_and_talk.olive_roll ~picture:backend.viewport ~name)
   | Fly { zoom; route; _ } ->
-      (* The region's probes only while flying: the walks' recorded wire logs
-         hold none. *)
-      Effects.with_probes
-        (Sv_readers.Map_region.probes ~picture:backend.viewport) (fun () ->
-          walk_and_talk (Walk_and_talk.fly ~name ~zoom ~route))
+      tracked_fly ~backend ~walk_and_talk ~travel ~name ~zoom ~route
 
 let run_builtin ~save (event : Sv_engine.Plan.event) =
   match event.kind with
@@ -86,7 +109,10 @@ let run ?on_event ?save_end ~log ~backend ~l_stick_png ~options ~new_game
     ~walk_and_talk ~save checkpoint =
   let game : Sv_engine.Game.t =
     {
-      run_own = run_own ~log ~backend ~l_stick_png ~walk_and_talk;
+      run_own =
+        run_own ~log ~backend ~l_stick_png ~walk_and_talk
+          ~travel:(ref Sv_rules.Walk_args.On_foot)
+          ~last:(last_walk checkpoint);
       log;
       run_builtin = run_builtin ~save;
       game_actions =

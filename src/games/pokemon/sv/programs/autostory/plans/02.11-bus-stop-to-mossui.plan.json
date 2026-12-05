@@ -18,7 +18,6 @@
         "why": "localize from the Kitakami minimap and walk onto the center of the road toward Mossui Town",
         "args": {
           "map": "kitakami_road",
-          "by": "walk",
           "route": [
             {
               "name": "bus_stop_road_center",
@@ -44,7 +43,6 @@
         "why": "follow the paved road center around its bends and stop before the Community Center encounter",
         "args": {
           "map": "kitakami_road",
-          "by": "walk",
           "route": [
             {
               "name": "bus_stop_straight",

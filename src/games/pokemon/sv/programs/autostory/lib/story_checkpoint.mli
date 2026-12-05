@@ -6,8 +6,16 @@
     ({!Map_tutorial}); the [pick_starter] game action plays checkpoint 003
     ({!Pick_starter}); SV's [walk], [mash_until_overworld] and [open_menu]
     events play {!Walk_and_talk}'s steps, as checkpoints 004 to 006 are written.
-    All input and reads use the current effect handler, including a scripted
-    offline run.
+
+    How the player travels (on foot or riding Koraidon or Miraidon) is tracked
+    from event to event, not read: a checkpoint starts on foot (unverified that
+    a save in SV always loads on foot; every checkpoint so far starts so), each
+    walk gets into its [by] and says how it ends, a fly lands on foot (seen
+    after flies started on foot; one started riding is unverified), and the
+    checkpoint's last walk ends on foot, so the next checkpoint starts so. The
+    fork reads it instead from the main menu ([is_ride_active] in
+    PokemonSV_AutoStoryTools.cpp), which costs a menu open per check. All input
+    and reads use the current effect handler, including a scripted offline run.
 
     The game's save is [save] ({!Live_tutorial_save} on the console): a plan's
     [save] event, which checkpoints 004 to 006 make first as the fork does, and

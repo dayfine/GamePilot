@@ -17,7 +17,7 @@
         "why": "walk right to the dorm door",
         "args": {
           "sticks": [
-            [1, 0, 1600]
+            ["right", 1600]
           ]
         }
       },

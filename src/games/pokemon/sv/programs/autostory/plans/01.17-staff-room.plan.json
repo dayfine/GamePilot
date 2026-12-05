@@ -43,7 +43,7 @@
         "why": "walk backwards toward the front desk",
         "args": {
           "sticks": [
-            [0, -1, 1600]
+            ["back", 1600]
           ]
         }
       },
@@ -63,7 +63,7 @@
         "why": "step right toward the school navigation kiosk",
         "args": {
           "sticks": [
-            [1, 0, 800]
+            ["right", 800]
           ]
         }
       },

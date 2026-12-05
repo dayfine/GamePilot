@@ -2,7 +2,9 @@
     the files it calls), over a checkpoint's [submit]: a button press (160 ms
     held, 840 ms after), a mash (80 ms held, 120 ms after, for the time given),
     a left-stick tilt (held, then 160 ms centred) and a wait; and a wait for a
-    screen read to hold. *)
+    screen read to hold. Not the fork's: the mount and dismount, one Plus with
+    the waits 02.02 and 02.03 first pressed it with (the fork's
+    [get_on_or_off_ride] presses Plus, then opens the main menu to check). *)
 
 type submit = Wire.command list -> unit
 (** Sends the commands and returns once they are done. *)
@@ -24,6 +26,15 @@ val press_with : press_timing -> submit -> Wire.button -> unit
 
 val press : submit -> Wire.button -> unit
 (** {!press_with} {!button}. *)
+
+val mount : submit -> unit
+(** Mount Koraidon or Miraidon: Plus held 160 ms, then 1.5 s. *)
+
+val dismount : submit -> unit
+(** Get off Koraidon or Miraidon: Plus held 160 ms, then 1.2 s. *)
+
+val plan_button : Sv_rules.Action.button -> Wire.button
+(** A plan's button, as the wire names it. *)
 
 val mash : submit -> Wire.button -> int -> unit
 (** [mash submit b ms]: [b] mashed for [ms]. *)

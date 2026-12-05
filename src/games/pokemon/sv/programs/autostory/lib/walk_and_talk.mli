@@ -48,11 +48,21 @@ type game_steps = {
 val walk :
   game_steps ->
   name:string ->
+  from:Sv_rules.Walk_args.travel ->
+  ends_on_foot:bool ->
   Sv_rules.Walk_args.t ->
-  (unit, Engine_run.Failure.cause) result
-(** Play the walk's legs, then its end. Each leg after the first is skipped when
-    the talk has already started (a dialog box, or no overworld); the walk to
-    the dialog is not ([walk_failed] after 20 s). *)
+  (Sv_rules.Walk_args.travel, Engine_run.Failure.cause) result
+(** Get from [from], how the player travels now, into the walk's [by] (Plus:
+    {!Story_input.mount} from on foot to a ride, {!Story_input.dismount} back;
+    nothing when already there), play the walk's legs, route or sticks, then its
+    end, and return how the player travels after it: on foot through a door (the
+    game allows no ride indoors), else the walk's [by]. With [ends_on_foot] (the
+    checkpoint's last walk), a ride is left at the end. Each leg after the first
+    is skipped when the talk has already started (a dialog box, or no
+    overworld); the walk to the dialog is not ([walk_failed] after 20 s). Not
+    the fork's, which reads whether the ride is on from the main menu
+    ([is_ride_active] in PokemonSV_AutoStoryTools.cpp): the checkpoint tracks it
+    ({!Story_checkpoint}). *)
 
 val mash_until_overworld :
   game_steps ->

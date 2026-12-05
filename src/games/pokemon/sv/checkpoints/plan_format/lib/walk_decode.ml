@@ -65,15 +65,20 @@ let until ~where args =
   let* stick = stick_opt ~where args in
   build_until ~where word mode stick
 
-let allowed_method ~where (by : Stick_walk.Move_method.t) =
-  match by with
-  | Walk -> Ok Walk
-  | Ride -> Ok Ride
-  | Run | Ride_dash | Glide | Fly ->
+let travel_of_word ~where name =
+  match (travel_of_name name, ability_of_name name) with
+  | Some travel, _ -> Ok travel
+  | None, Some ability ->
       F.error
-        "%sby must be \"walk\" or \"ride\": SV walks a map route by walk or \
-         ride alone."
-        where
+        "%sby %S needs Koraidon's or Miraidon's %s ability, which no \
+         checkpoint unlocks yet."
+        where name (ability_name ability)
+  | None, None ->
+      F.error "%sby must be \"on_foot\" (the default) or \"ride\"." where
+
+let travel ~where args =
+  let* name = F.string_opt ~where "by" args in
+  match name with None -> Ok On_foot | Some name -> travel_of_word ~where name
 
 let to_walk_waypoint (w : Stick_walk.Map_leg.waypoint) : waypoint =
   {
@@ -86,9 +91,11 @@ let route_path ~where args =
   let* map = F.string ~where "map" args in
   if String.trim map = "" then F.error "%smap must not be empty." where
   else
-    let* { by; waypoints } = Route_decode.route ~where args in
-    let+ by = allowed_method ~where by in
-    Route { map; by; waypoints = List.map to_walk_waypoint waypoints }
+    (* [by] is the walk's travel ({!travel}), not the engine's move method. *)
+    let+ { waypoints; _ } =
+      Route_decode.route ~where (List.remove_assoc "by" args)
+    in
+    Route { map; waypoints = List.map to_walk_waypoint waypoints }
 
 let has_field key args = List.mem_assoc key args
 
@@ -100,9 +107,23 @@ let check_stick_move ~where idx a b hold_ms =
       F.error "%ssticks[%d] must be [x, y, hold_ms] with x,y in [-1, 1]." where
         idx
 
+let named_stick_move ~where idx name hold_ms =
+  match stick_of_direction name with
+  | Some (x, y) when hold_ms >= 0 -> Ok { x; y; hold_ms }
+  | Some _ -> F.error "%ssticks[%d]'s hold_ms must be non-negative." where idx
+  | None ->
+      F.error
+        "%ssticks[%d]: unknown direction %S (expected forward, back, left or \
+         right)."
+        where idx name
+
 let decode_stick_move ~where idx = function
+  | `List [ `String name; `Int hold_ms ] ->
+      named_stick_move ~where idx name hold_ms
   | `List [ a; b; `Int hold_ms ] -> check_stick_move ~where idx a b hold_ms
-  | _ -> F.error "%ssticks[%d] must be [x, y, hold_ms]." where idx
+  | _ ->
+      F.error "%ssticks[%d] must be [direction, hold_ms] or [x, y, hold_ms]."
+        where idx
 
 let rec decode_stick_moves ~where idx acc = function
   | [] -> Ok (List.rev acc)
@@ -111,22 +132,25 @@ let rec decode_stick_moves ~where idx acc = function
       decode_stick_moves ~where (idx + 1) (m :: acc) rest
 
 let sticks_path ~where args =
-  if has_field "by" args || has_field "map" args then
-    F.error "%s\"by\" and \"map\" only belong with \"route\"." where
+  if has_field "map" args then
+    F.error "%s\"map\" only belongs with \"route\"." where
   else
     match List.assoc_opt "sticks" args with
     | Some (`List items) ->
         let+ moves = decode_stick_moves ~where 0 [] items in
         Sticks moves
-    | _ -> F.error "%ssticks must be a list of [x, y, hold_ms]." where
+    | _ ->
+        F.error
+          "%ssticks must be a list of [direction, hold_ms] or [x, y, hold_ms]."
+          where
 
 let path ~where args =
   match
     (has_field "legs" args, has_field "route" args, has_field "sticks" args)
   with
   | true, false, false ->
-      if has_field "by" args || has_field "map" args then
-        F.error "%s\"by\" and \"map\" only belong with \"route\"." where
+      if has_field "map" args then
+        F.error "%s\"map\" only belongs with \"route\"." where
       else
         let+ legs = Engine_plan_format.Stick_leg_decode.legs ~where args in
         Legs legs
@@ -142,6 +166,13 @@ let walk ~where args =
       [ "legs"; "route"; "sticks"; "by"; "map"; "end"; "mode"; "stick" ]
       args
   in
+  let* by = travel ~where args in
   let* path = path ~where args in
-  let+ until = until ~where args in
-  { path; until }
+  let* until = until ~where args in
+  match (by, until) with
+  | Ride, Some (Dialog _ | Dialog_race _) ->
+      F.error
+        "%sa ride does not end in a dialog: ride to the spot, then walk on \
+         foot to the talk."
+        where
+  | _ -> Ok { by; path; until }
