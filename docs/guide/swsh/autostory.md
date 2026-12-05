@@ -76,6 +76,10 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 
 Stops with the game saved inside the Max Lair after the Scientist explains Dynamax Adventures and Peony leaves. The objective is “Try a Dynamax Adventure.” You can talk to the Scientist to start one.
 
+After `01.25-max-lair-explanation`, the console B save was played by hand: a few Dynamax Adventures
+in the Max Lair, catching a few level 65 Pokémon. They form the team the rest of the story uses, so
+the next checkpoint starts from that save and party, not from 01.25's end.
+
 <!-- preflight: SwSh's plans state no pre-flight -->
 
 ## Known limits
