@@ -88,13 +88,35 @@ let push_once steps ~push ~n d =
   Story_input.right_stick steps.submit (x, 0.) ~hold_ms ~release_ms;
   push
 
-let rec turn steps target ~push ~n ~unlocked =
+(* The N hides under an objective marker that sits in the target's direction
+   (the Academy's, seen from its flypoint). A camera whose N vanishes right
+   after a push toward the target has arrived there; a camera whose N never
+   read is nudged once, clockwise, so the N comes out from under the marker. *)
+let nudge_ms = 400
+
+let hidden_north steps ~last ~nudged =
+  match last with
+  | Some _ ->
+      log steps "the N is hidden (an objective marker?) at the target; done.";
+      `Arrived
+  | None when not nudged ->
+      log steps "the N is hidden (an objective marker?); nudging the camera.";
+      Story_input.right_stick steps.submit (-1., 0.) ~hold_ms:nudge_ms
+        ~release_ms:probe_release_ms;
+      `Nudged
+  | _ -> `Unread
+
+let rec turn steps target ~push ~n ~unlocked ~last ~nudged =
   if n >= max_pushes then (
     log steps (Printf.sprintf "%d pushes; stopping where it is." max_pushes);
     Ok ())
   else
     match read_north_retry steps max_unread with
-    | None -> Error unread
+    | None -> (
+        match hidden_north steps ~last ~nudged with
+        | `Arrived -> Ok ()
+        | `Nudged -> turn steps target ~push ~n ~unlocked ~last ~nudged:true
+        | `Unread -> Error unread)
     | Some current when (not unlocked) && pointing_north current ->
         unlock_if_locked steps target ~push
     | Some current -> turn_from steps target ~push ~n current
@@ -109,7 +131,8 @@ and turn_from steps target ~push ~n current =
   if Float.abs d < close_enough then Ok ()
   else
     let push = push_once steps ~push ~n d in
-    turn steps target ~push ~n:(n + 1) ~unlocked:true
+    turn steps target ~push ~n:(n + 1) ~unlocked:true ~last:(Some current)
+      ~nudged:true
 
 and unlock_if_locked steps target ~push =
   log steps "pointing north: the minimap may be locked.";
@@ -119,12 +142,13 @@ and unlock_if_locked steps target ~push =
       steps.unlock_minimap ())
     else Ok ()
   in
-  Result.bind result (fun () -> turn steps target ~push ~n:0 ~unlocked:true)
+  Result.bind result (fun () ->
+      turn steps target ~push ~n:0 ~unlocked:true ~last:None ~nudged:false)
 
 let face steps ~heading_deg =
   turn steps
     (north_angle_of_heading heading_deg)
-    ~push:coarse ~n:0 ~unlocked:false
+    ~push:coarse ~n:0 ~unlocked:false ~last:None ~nudged:false
 
 let recenter_hold_ms = 160
 let recenter_release_ms = 800

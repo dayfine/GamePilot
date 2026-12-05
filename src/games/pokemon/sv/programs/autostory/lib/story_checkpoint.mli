@@ -5,7 +5,8 @@
     ({!Change_settings}); the [map_tutorial] game action plays checkpoint 002
     ({!Map_tutorial}); the [pick_starter] game action plays checkpoint 003
     ({!Pick_starter}); SV's [walk], [mash_until_overworld] and [open_menu]
-    events play {!Walk_and_talk}'s steps, as checkpoints 004 to 006 are written.
+    events, and the engine's [talk], play {!Walk_and_talk}'s steps, as
+    checkpoints 004 to 006 are written.
 
     How the player travels (on foot or riding Koraidon or Miraidon) is tracked
     from event to event, not read: a checkpoint starts on foot, each walk gets

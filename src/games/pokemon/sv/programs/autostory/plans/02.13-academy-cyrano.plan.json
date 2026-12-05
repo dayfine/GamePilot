@@ -1,0 +1,47 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "DLC 2 (The Indigo Disk) unlock",
+    "notes": "Starts in Mossui Town with free control after Director Clavell's Blueberry Academy call (02.12). Flies to Naranja/Uva Academy (the map switched to Paldea), rides north from the flypoint through the front doors, and clears Director Cyrano's Entrance Hall introduction. Ends with free control in the Entrance Hall, Cyrano in front of the player. R cycles the map Blueberry, Paldea, Kitakami: from Kitakami it shows Blueberry first, then Paldea, but here Blueberry is not unlocked yet and one R reached Paldea on console A (2026-12-05); the fly presses R until the region reader sees Paldea, at most twice, so it covers both."
+  },
+  "checkpoint": {
+    "id": "02.13-academy-cyrano",
+    "title": "Meet Director Cyrano at the Academy (The Indigo Disk)",
+    "events": [
+      {
+        "id": "fly_to_academy",
+        "kind": "fly",
+        "why": "fly from Mossui Town to Naranja/Uva Academy, switching the map from Kitakami to Paldea",
+        "args": {
+          "from": "mossui_town",
+          "to": "naranja_uva_academy"
+        }
+      },
+      {
+        "id": "ride_into_academy",
+        "kind": "walk",
+        "why": "face the camera north (the Academy front doors are due north of the flypoint), and ride (the walk mounts first) straight up the stairs and through the front doors into the Entrance Hall",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [0.0, 3000]
+          ],
+          "end": "enter_door"
+        }
+      },
+      {
+        "id": "meet_cyrano",
+        "kind": "mash_until_overworld",
+        "why": "clear Director Cyrano's Entrance Hall introduction with A (A picks the first answer to his question about the player's name), stopping the moment control returns in the Entrance Hall",
+        "args": {
+          "button": "A",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}

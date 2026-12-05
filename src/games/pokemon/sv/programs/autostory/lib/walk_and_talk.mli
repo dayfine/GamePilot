@@ -5,9 +5,9 @@
     for a time, 400 ms released, then forward until a dialog box (20 s at most,
     {!Story_walk.until_dialog}); A mashed until the overworld (360 s at most);
     the main menu opened, where the fork ends each checkpoint. A plan writes
-    them as a [walk], a [mash_until_overworld] and an [open_menu] event; each
-    event's [name] (its id) starts its log and failure lines (["SV <name>: "]).
-*)
+    them as a [walk], a [mash_until_overworld] (or the engine's [talk]) and an
+    [open_menu] event; each event's [name] (its id) starts its log and failure
+    lines (["SV <name>: "]). *)
 
 type screen = {
   menu_open : bool;
@@ -82,6 +82,12 @@ val mash_until_overworld :
     that ends facing someone A would talk to again. When [stop_on_overworld] is
     [true], races the mash batch and cancels on the first overworld frame
     without dialog. *)
+
+val talk : game_steps -> name:string -> (unit, Engine_run.Failure.cause) result
+(** A plan's built-in [talk] ({!Story_walk.talk}): A to whoever the player faces
+    until a dialog box shows ([talk_failed] after 5 presses), then A mashed
+    until the overworld, stopping on its first frame so a last A does not talk
+    again ([overworld_failed] after 360 s). *)
 
 val press_button :
   game_steps ->
