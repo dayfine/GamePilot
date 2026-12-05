@@ -34,6 +34,9 @@ Putting the 9 species in `(Kitakami ∩ Blueberry) \ Galar` first counts each of
 
 ## Transfer ranges by milestone
 
+Dex counts in this table assume every assigned slot is filled. The latest
+save and the odd-box projection are recorded below.
+
 | Target milestone | Sections / slices to transfer | Total boxes | Resulting dex counts |
 |---|---|---:|---|
 | SwSh Base Galar 400 | `swsh_sv_overlap` (9) + `swsh_only` (6) | 15 | Galar 400/400 |
@@ -43,6 +46,227 @@ Putting the 9 species in `(Kitakami ∩ Blueberry) \ Galar` first counts each of
 | SV Full Standard (Paldea 400 + Full DLC) | `swsh_sv_overlap` (9) + `sv_only[0:417]` (14) | 23 | Paldea 400/400, Kitakami 200/200, Blueberry 240/240 |
 
 The exact `end_index`, box counts, and resulting dex counts are recorded under `sections[2].milestones` in [`home-swsh-sv-dex-boxes.json`](home-swsh-sv-dex-boxes.json).
+
+## Fill the HOME boxes from spare Pokémon
+
+The living dex uses pairs of boxes. Boxes 1 and 2 cover National Dex 001–030,
+boxes 3 and 4 cover 031–060, and the pattern continues through boxes 69 and 70.
+The odd box in each pair holds the canonical copies. The even boxes hold
+duplicates and variants. An even-box slot can be empty or contain a different
+species, so read the Pokémon in each slot before assigning a move.
+
+Scan the even boxes and HOME boxes **241–260**. The first pass used
+251–260 and the even boxes. A separate audit of 241–250 found 299 Pokémon
+across 251 species. Of the 180 missing species found there, 115 had a
+standard copy that HOME showed as transferable to Violet. The current HOME
+slot inventory determines what can fill the new layout.
+
+### Move the spares in small batches
+
+Use the planner with observations from the source boxes and the destination
+boxes you want to work on. Choose a separate contiguous range. The first 9 boxes hold the shared section, the next 6 hold SwSh-only, and the last
+14 hold SV-only. For example, with a start of 261 the three ranges are 261–269,
+270–275, and 276–289. Slots follow the species order in the layout JSON, left
+to right across each row, then top to bottom. Each section starts in slot 1
+of its first box.
+
+The snapshot is a JSON object keyed by HOME box number as a string.
+List 30 slots per observed box, left to right and top to bottom. Use
+`null` for a verified empty slot, `"unknown"` for an unread slot, and a record
+such as `{"national_dex": 194, "form": "paldean", "games": ["sv"]}` for a Pokémon.
+List the games where that form can enter and cover the dex entry required by
+the layout. A shared slot requires both games. Check the actual copy in
+HOME when a species has multiple forms. A catalog entry for a battle-only
+form does not rule out the ordinary copy. For a regional form, confirm it
+can enter the required games and register the intended dex entry. For
+example, use Johtonian Wooper for the shared Wooper slot.
+
+When working from a captured source audit, add a `review` to the exact box
+and slot after checking the copy in HOME. For example, a standard Gengar
+can be reviewed as follows.
+
+```json
+{
+  "national_dex": 94,
+  "violet_blocked": false,
+  "multiple_forms": true,
+  "review": {"national_dex": 94, "form": "standard", "games": ["sv", "swsh"]}
+}
+```
+
+The planner skips unreviewed audit records and rejects a review whose species
+differs from the scan. A Violet block removes SV eligibility for that copy.
+
+```sh
+cd src
+opam exec -- dune exec pokemon/home/tools/plan_dex_boxes.exe -- home-inventory.json --destination-start 261 --limit 10 > batch.json
+```
+
+Move eligible spares from the boxes you already scanned. Skip unread slots,
+occupied destinations, and targets for which the scan found no eligible
+spare. Continue with the next available move. The planner prefers boxes
+241–260 for duplicate candidates and reports destination obstructions
+separately. The default is **at most ten moves per batch**. `--limit 10`
+plans just the next batch. `--batch-size` controls the maximum per batch
+when planning several batches.
+
+1. Check the source and destination slots and start with an empty staging box.
+2. Apply the selected batch in HOME. Capture its source and destination slots
+   again and check that the staging box is empty.
+3. Verify the batch using the original snapshot and the new observations.
+   Save HOME after verification passes. Exit without saving if the batch
+   fails, then restart from the last saved position.
+4. Reopen HOME, check the saved placements, refresh the inventory, and plan
+   the next batch. Positions already filled are skipped on the next run.
+
+```sh
+cd src
+opam exec -- dune exec pokemon/home/tools/plan_dex_boxes.exe -- home-inventory.json --destination-start 261 --limit 10 --verify-after after.json
+```
+
+For a multi-batch plan, keep its original input and flags and use
+`--verify-batch N` to verify an individual batch. The planner verifies
+the source vacancy and the destination's expected species, form, and game
+eligibility. Moves and HOME saves are driven separately on the console.
+
+### Audit what's still missing
+
+After the move pass, scan the destination boxes and run the audit. The
+audit reads only destination slots. It lists empty targets and targets
+holding the wrong Pokémon or form, including the National Dex number and
+exact slot for future runs or manual deposits. It requires readings of
+every selected target slot so an unread slot cannot be mistaken for a gap.
+
+```sh
+cd src
+opam exec -- dune exec pokemon/home/tools/plan_dex_boxes.exe -- final-destinations.json --destination-start 261 --audit-missing > missing.json
+jq -r '.missing[] | [.section, .national_dex, .destination.box, .destination.slot] | @tsv' missing.json
+```
+
+### Resume from the latest verified save
+
+The [destination snapshot](home-swsh-sv-dex-destination.json) records HOME
+boxes 261–289 in six-slot rows. The [missing tracker](home-swsh-sv-dex-missing.tsv)
+lists each missing species by English and Traditional Chinese name, National
+Dex number, and destination section, box, and slot. Names come from
+[PokeAPI’s species names](https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/pokemon_species_names.csv).
+
+The odd-box columns record the December 4, 2026 audit of HOME boxes 1, 3, …,
+69. The status is `eligible` when at least one copy can enter the required
+game or games, `blocked` when HOME blocks every observed copy for that
+destination, and `absent` when the scan found no copy. A shared slot requires
+the same copy to work in both Sword and Violet. Source locations are
+written as box/slot, with `-` for an empty list. The TSV lists every observed
+odd-box location and the subset eligible for that destination.
+
+To resume, combine fresh source observations with the destination snapshot
+and plan the next batch. After a batch survives saving and reopening,
+refresh the destination snapshot and use the audit command above to
+regenerate the first four tracker columns. Carry forward names and
+odd-box results by National Dex number for species still missing, and
+update odd-box results when those source boxes are audited again.
+
+### December 4, 2026 stocktake
+
+The verified HOME save has **359 of 817 assigned slots filled** and
+**458 missing**. The odd-box audit found eligible copies for **293** of those
+missing species. HOME blocked the copies for 152 species in their required
+game or games, and 13 species were absent from the audited boxes. If all
+293 eligible copies went into their assigned slots in HOME boxes 261–289,
+the layout would have **652 filled and 165 missing**. The odd-box copies
+were left in place during the audit.
+
+| HOME packing milestone | Assigned slots | Verified filled | Verified missing | Eligible odd-box additions | Projected filled | Projected missing |
+|---|---:|---:|---:|---:|---:|---:|
+| SwSh Base Galar 400 | 400 | 147 | 253 | 169 | 316 | **84** |
+| SV Kitakami 150 | 289 | 179 | 110 | 74 | 253 | **36** |
+| SV Kitakami 150 + Blueberry 200 | 404 | 234 | 170 | 106 | 340 | **64** |
+| SV Full DLC | 494 | 277 | 217 | 139 | 416 | **78** |
+| SV Full Standard | 661 | 359 | 302 | 192 | 551 | **110** |
+| Both games | 817 | 359 | 458 | 293 | 652 | **165** |
+
+The 11-box Kitakami 150 route assigns slots to 150 Kitakami species and
+139 other species. After the projected moves, those slots would contain
+**131 Kitakami species**. The 36 gaps would be **19 Kitakami species and
+17 other species**. The rest of the designed layout would contain **50
+additional Kitakami species** in their own assigned slots. Violet can
+register all 181 from across the layout. Combining them with the 70 caught
+on the recorded Violet save gives a projection of **182 / 200**, assuming
+the transfers register. That clears Kitakami 150 while the 11-box route
+still has 19 of its assigned Kitakami species missing.
+
+The projected layout would also supply **187 of the 240 standard Blueberry
+species**, leaving up to 13 to reach 200 after those registrations. The
+Blueberry count on the Violet save was unavailable for this stocktake.
+
+### Ten-move console trial
+
+On Console A, the limited plan moved Charmander from box 251 slot 2 to box
+261 slot 1 and nine Pokémon from even box 32 into box 264 slots 13–21.
+The trial staged the transfers in an empty Violet Box 1 and verified all
+ten source vacancies and destination identities against screenshots.
+The other slots in the four HOME boxes matched their pre-trial contents,
+and Violet Box 1 was empty again. After exiting without saving, all four
+HOME boxes matched their pre-trial contents when reopened.
+
+The first saved batch moved the same ten Pokémon in the optimized order.
+HOME confirmed the save. The separate destination audit scanned all 29
+boxes after reopening and found **10 of 817 slots filled**. The 807 unfilled
+slots are 234 shared, 156 SwSh-only, and 417 SV-only. The audit describes
+current placements so later spare passes can reduce that list.
+
+### Move efficiency and runtime by milestone
+
+The ten-move trial took **3 min 34 sec** from the first selected Pokémon
+through the final screenshot. The wire log recorded **348 button presses**,
+including 40 pickups and drops. The batch staged each Pokémon in the
+matching Violet slot, then unloaded in destination-slot order.
+
+The planner now compares source-first and destination-first routing with
+staging batches capped at ten by default. With a larger cap it also
+compares grouping at 15, 20, and 25 moves where they fit. It groups pickups and drops by box and can
+choose staging slots near the HOME pane, then order pickups and drops by
+cursor travel. The report's `routing.batches` gives the staging slots and
+the two visit orders. Empty the staging box between batches. Use
+`--milestone kitakami_150` or another milestone from `--help` to restrict
+moves and estimates to that target without changing the destination layout.
+For a milestone audit, scan just that milestone’s destination slots.
+
+For the same ten moves, the model reduces in-box cursor presses from 282
+to 220 (**22% fewer**) and keeps four box visits and 40 pickups and drops.
+The input savings are about **22 seconds** at the trial's scripted pace.
+The resulting move estimate is **2 min 11 sec to 2 min 35 sec** with
+8–14 seconds per box visit. The saved console run used exactly 220 in-box
+cursor presses and 40 pickups and drops.
+
+The table models an empty destination layout and one eligible extra for
+every target, in its National Dex slot in the even source box. The planner
+uses 0.36 seconds per cursor input, 0.50 seconds per pickup or drop, and
+8–14 seconds per HOME box visit. The fill column includes staging,
+navigation, and a 30–45 second save and reopen allowance per ten-move batch.
+Inventory scanning, manual verification, and acquiring missing Pokémon add
+time. Run the planner on the observed inventory for the available move count
+and a batch estimate.
+
+| Milestone | Target Pokémon | Fill and save in HOME | Register in game and return to HOME |
+|---|---:|---:|---:|
+| SwSh Base Galar 400 | 400 | 107–131 min | 5–7 min for 15 boxes in one range, projected |
+| SV Kitakami 150 | 289 | 78–95 min | 6–9 min for 11 boxes in two ranges |
+| SV Kitakami 150 + Blueberry 200 | 404 | 110–135 min | 7–10 min for 15 boxes in two ranges |
+| SV Full DLC | 494 | 136–168 min | 8–11 min for 18 boxes in two ranges |
+| SV Full Standard | 661 | 182–224 min | 9–12 min for 23 boxes in two ranges |
+| All SwSh and SV boxes | 817 | 222–272 min (3 h 42 min–4 h 32 min) | 14–20 min across both games, including the SwSh projection |
+
+Registration estimates use the December 2 Scarlet round trip of HOME boxes
+241–250. Ten boxes took **4 min 45 sec** end to end, with steady-state
+deposit and return at about **14 seconds per box** combined. The ranges above
+allow 2–3 minutes per contiguous run for launch, both saves, and closing,
+plus 13–17 seconds per box. At destination start 261, SwSh uses boxes
+261–275. SV uses 261–269 and the relevant prefix starting at 276.
+The current round-trip runner handles one contiguous range in SV at a time.
+Each row is a standalone estimate from an empty layout. For a later
+milestone on the same collection, reuse filled boxes and calculate only
+the outstanding moves.
 
 ## Notes
 
