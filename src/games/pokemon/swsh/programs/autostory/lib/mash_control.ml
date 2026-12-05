@@ -112,17 +112,28 @@ type step_outcome =
   | Done of (unit, Failure.cause) result
   | Continue of mash_state
 
-let probe_overworld steps inp ~btn state =
+let finish_at_overworld steps ~stop_at_battle =
+  match steps.close_menu () with
+  | Ok () when stop_at_battle ->
+      Error
+        (Failure.cause "battle_not_started"
+           "Overworld control returned before the battle menu appeared")
+  | result -> result
+
+let probe_overworld steps inp ~stop_at_battle ~btn state =
   Input.press inp Wire.X probe_x_release_ms;
-  if (steps.read_screen ()).main_menu then Done (steps.close_menu ())
+  let screen = steps.read_screen () in
+  if screen.main_menu then Done (finish_at_overworld steps ~stop_at_battle)
+  else if stop_at_battle && Option.is_some screen.battle_slot then Done (Ok ())
   else (
     (* Not free control yet (move-select, faint-switch party screen, or cutscene). *)
     nudge_after_failed_probe inp ~btn ~nudges:state.nudges
       ~picked_move:state.picked_move;
     Continue { state with quiet = 0; nudges = state.nudges + 1 })
 
-let step_screen steps inp ~flee ~btn state (s : screen) =
+let step_screen steps inp ~flee ~stop_at_battle ~btn state (s : screen) =
   match s.battle_slot with
+  | Some _ when stop_at_battle -> Done (Ok ())
   | Some slot ->
       let flee_tries, picked_move =
         handle_battle_slot inp ~flee ~slot ~flee_tries:state.flee_tries
@@ -135,25 +146,47 @@ let step_screen steps inp ~flee ~btn state (s : screen) =
       Input.press inp btn mash_release_ms;
       Continue { state with quiet = 0; nudges = 0 }
   | None when state.quiet >= quiet_before_x ->
-      probe_overworld steps inp ~btn state
+      probe_overworld steps inp ~stop_at_battle ~btn state
   | None ->
       Input.wait inp quiet_wait_ms;
       Continue { state with quiet = state.quiet + 1 }
 
-let mash_until_overworld ?(flee = false) steps ~b_after_a ~timeout_ms =
+let mash ~flee ~stop_at_battle steps ~b_after_a ~timeout_ms =
   let inp = input steps in
   let btn = mash_button ~b_after_a in
   let deadline = steps.now () +. float_of_int timeout_ms in
   let rec loop state =
     let s = steps.read_screen () in
-    if s.main_menu then steps.close_menu ()
+    if s.main_menu then finish_at_overworld steps ~stop_at_battle
     else if steps.now () >= deadline then
       Error
         (Failure.cause "mash_timeout"
            "SwSh did not reach free overworld control within timeout")
     else
-      match step_screen steps inp ~flee ~btn state s with
+      match step_screen steps inp ~flee ~stop_at_battle ~btn state s with
       | Done result -> result
       | Continue next -> loop next
   in
   loop { quiet = 0; nudges = 0; flee_tries = 0; picked_move = false }
+
+let mash_until_overworld ?(flee = false) steps ~b_after_a ~timeout_ms =
+  mash ~flee ~stop_at_battle:false steps ~b_after_a ~timeout_ms
+
+let mash_until_battle steps ~b_after_a ~timeout_ms =
+  mash ~flee:false ~stop_at_battle:true steps ~b_after_a ~timeout_ms
+
+type talk_timing = { release_ms : int; open_timeout_ms : int }
+
+let talk_timing = { release_ms = 400; open_timeout_ms = 2_500 }
+
+let talk ?(until_battle = false) steps ~timeout_ms =
+  let inp = input steps in
+  Input.press inp Wire.A talk_timing.release_ms;
+  let opened =
+    Input.wait_for inp ~timeout_ms:talk_timing.open_timeout_ms (fun s ->
+        s.dialog <> No_dialog || s.fade <> None)
+  in
+  if not opened then
+    Error (Failure.cause "talk_no_text" "A did not open a dialog or scene")
+  else if until_battle then mash_until_battle steps ~b_after_a:false ~timeout_ms
+  else mash_until_overworld steps ~b_after_a:false ~timeout_ms
