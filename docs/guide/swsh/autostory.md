@@ -1,6 +1,6 @@
 # AutoStory
 
-Plays Pokémon Sword and Shield through the early story to the Crown Tundra Max Lair.
+Plays Pokémon Sword and Shield through the early story and the Dynamax Adventure explanation in the Crown Tundra Max Lair.
 
 <!-- generated:backends -->
 Runs on: the Switch.
@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 01.24-enter-max-lair --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 01.25-max-lair-explanation --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -67,13 +67,14 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 01.22-peony-battle | Clear Peony intro cutscene and battle in Slippery Slope |
 | 01.23-max-lair-approach | Walk down Slippery Slope to the Max Lair entrance |
 | 01.24-enter-max-lair | Enter the Max Lair and clear the Dynamax Adventure intro |
+| 01.25-max-lair-explanation | Hear the Dynamax Adventure explanation and let Peony leave |
 
-<!-- plans: 960d8c3d9049 -->
+<!-- plans: 6e9a216f8084 -->
 <!-- /generated -->
 
 ## When it stops
 
-Stops inside the Crown Tundra Max Lair right in front of the Dynamax Adventure Scientist, with the game saved.
+Stops with the game saved inside the Max Lair after the Scientist explains Dynamax Adventures and Peony leaves. The objective is “Try a Dynamax Adventure.” You can talk to the Scientist to start one.
 
 <!-- preflight: SwSh's plans state no pre-flight -->
 

@@ -201,11 +201,8 @@ let run_catch_wild mash_steps _ _ =
   Catch_pokemon.run mash_steps ~max_balls:default_catch_balls
     ~timeout_ms:default_catch_timeout_ms
 
-let run_verify_crown_tundra station_steps _ _ =
-  Verify_crown_tundra.run station_steps ~timeout_ms:station_check_timeout_ms
-
-let run_board_crown_tundra station_steps _ _ =
-  Verify_crown_tundra.board station_steps ~timeout_ms:station_check_timeout_ms
+let crown_tundra_action run station_steps _ _ =
+  run station_steps ~timeout_ms:station_check_timeout_ms
 
 let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
     ~station_steps =
@@ -214,8 +211,12 @@ let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
     ("set_options", fun _ _ -> Set_options.run options_steps);
     ("use_potion", fun _ _ -> Menu_control.use_potion menu_steps);
     ("catch_wild", run_catch_wild mash_steps);
-    ("verify_crown_tundra", run_verify_crown_tundra station_steps);
-    ("board_crown_tundra", run_board_crown_tundra station_steps);
+    ( "verify_crown_tundra",
+      crown_tundra_action Verify_crown_tundra.run station_steps );
+    ( "board_crown_tundra",
+      crown_tundra_action Verify_crown_tundra.board station_steps );
+    ( "explain_dynamax_adventures",
+      fun _ _ -> Live_max_lair_explanation.run ~picture ~menu_steps );
   ]
 
 let mk_menu_steps ~log : Menu_control.game_steps =

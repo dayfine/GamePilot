@@ -92,3 +92,29 @@
   gamepilot.switch
   gamepilot.engine_run
   gamepilot.wire))
+
+(test
+ (name test_max_lair_explanation)
+ (modules test_max_lair_explanation)
+ (deps
+  max_lair_explanation.wire.jsonl
+  ../plans/01.25-max-lair-explanation.plan.json
+  ../../../assets/max-lair-adventure-objective.png
+  ../../../assets/max-lair-dialog-advance.png
+  ../../../assets/max-lair-explanation-question.png
+  ../../../assets/max-lair-explanation-yes.png)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.swsh_autostory
+  gamepilot.swsh_autostory_series
+  gamepilot.engine_run
+  gamepilot.wire))
+
+(rule
+ (targets max_lair_explanation.wire.jsonl)
+ (deps max_lair_explanation.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   max_lair_explanation.wire.jsonl
+   (run gzip -dc %{deps}))))
