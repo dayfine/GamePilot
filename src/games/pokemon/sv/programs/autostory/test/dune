@@ -76,6 +76,7 @@
  (modules test_fly)
  (libraries
   ounit2
+  matchers
   gamepilot.wire
   gamepilot.sv_rules
   gamepilot.sv_readers

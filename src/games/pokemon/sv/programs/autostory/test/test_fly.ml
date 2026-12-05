@@ -5,6 +5,7 @@
    unlocked maps), else map_failed; a route within one region presses no R. *)
 
 open OUnit2
+open Matchers
 module OM = Sv_autostory.Overworld_menu
 module Region = Sv_readers.Map_region
 
@@ -92,51 +93,51 @@ let test_tutorial_closed_before_switch _ =
   let steps, pressed =
     fake_game ~cycle:two_maps ~start:Kitakami ~tutorial_pages:1 ()
   in
-  assert_equal (Ok ()) (fly steps);
-  assert_equal ~printer:buttons [ Wire.Y; A; R; A; A; A ] (pressed ())
+  assert_that (fly steps) is_ok;
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; R; A; A; A ])
 
 let test_no_tutorial _ =
   let steps, pressed =
     fake_game ~cycle:two_maps ~start:Kitakami ~tutorial_pages:0 ()
   in
-  assert_equal (Ok ()) (fly steps);
-  assert_equal ~printer:buttons [ Wire.Y; R; A; A; A ] (pressed ())
+  assert_that (fly steps) is_ok;
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; R; A; A; A ])
 
 let test_tutorial_that_stays_fails _ =
   let steps, _ =
     fake_game ~cycle:two_maps ~start:Kitakami ~tutorial_pages:10 ()
   in
-  assert_equal (Error "map_failed") (fly steps)
+  assert_that (fly steps) (is_error_and_holds (equal_to "map_failed"))
 
 let test_one_r_from_blueberry _ =
   let steps, pressed =
     fake_game ~cycle:three_maps ~start:Blueberry ~tutorial_pages:0 ()
   in
-  assert_equal (Ok ()) (fly steps);
-  assert_equal ~printer:buttons [ Wire.Y; R; A; A; A ] (pressed ())
+  assert_that (fly steps) is_ok;
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; R; A; A; A ])
 
 let test_two_rs_from_kitakami _ =
   let steps, pressed =
     fake_game ~cycle:three_maps ~start:Kitakami ~tutorial_pages:0 ()
   in
-  assert_equal (Ok ()) (fly steps);
-  assert_equal ~printer:buttons [ Wire.Y; R; R; A; A; A ] (pressed ())
+  assert_that (fly steps) is_ok;
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; R; R; A; A; A ])
 
 let test_unread_region_fails _ =
   let steps, pressed =
     fake_game ~unreadable:true ~cycle:three_maps ~start:Kitakami
       ~tutorial_pages:0 ()
   in
-  assert_equal (Error "map_failed") (fly steps);
-  assert_equal ~printer:buttons [ Wire.Y; R; R ] (pressed ())
+  assert_that (fly steps) (is_error_and_holds (equal_to "map_failed"));
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; R; R ])
 
 let test_same_region_no_r _ =
   let steps, pressed =
     fake_game ~cycle:two_maps ~start:Paldea ~tutorial_pages:0 ()
   in
   let route = { to_paldea with switch_to = None } in
-  assert_equal (Ok ()) (fly ~route steps);
-  assert_equal ~printer:buttons [ Wire.Y; A; A; A ] (pressed ())
+  assert_that (fly ~route steps) is_ok;
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; A; A ])
 
 let () =
   run_test_tt_main

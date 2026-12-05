@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "retries": 0,
-    "source": "probe for the fly by place (not a story checkpoint; do not commit)",
+    "source": "replay fixture: console A's probe of the fly by place (not a story checkpoint)",
     "notes": "Starts on the Blueberry Academy bridge with free control. Flies from the bridge to Naranja/Uva Academy: one R from Blueberry's map, Map_region confirms Paldea, then the cursor moves from Area Zero to the Academy. Mounts, rides north up the stairs and pushes through the front doors. Ends inside the Entrance Hall."
   },
   "checkpoint": {

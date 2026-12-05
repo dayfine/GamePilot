@@ -43,9 +43,9 @@ let every_frame_shifted _ =
 
 let case (path, probes) =
   path >:: fun _ ->
-  match List.assoc_opt (frame_name path) expected with
-  | None -> assert_failure ("no expectation for " ^ path)
-  | Some want -> assert_that (read probes) (equal_to ~printer:show_read want)
+  assert_that
+    (List.assoc_opt (frame_name path) expected)
+    (is_some_and (equal_to ~printer:show_read (read probes)))
 
 let () =
   run_test_tt_main
