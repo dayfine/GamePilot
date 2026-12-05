@@ -335,16 +335,23 @@ void FakeSwitch::on_message(const std::uint8_t* message, std::size_t bytes) {
       reply.data = mode_;
       break;
     case PABB2_MESSAGE_OPCODE_REQUEST_STATUS:
+      if (!profile_.answers_status) {
+        return;
+      }
       // The mode, then the Pro Controller's status (OemController_Status).
       reply.opcode = PABB2_MESSAGE_OPCODE_RET_U32_DATA;
       reply.data = mode_;
       if (mode_ == kWiredProControllerMode) {
         pa::NintendoSwitch::OemController_Status status{};
-        status.status = profile_.console_sees_controller
+        const bool ready =
+            profile_.console_sees_controller && unready_status_replies_ == 0;
+        if (unready_status_replies_ > 0) {
+          unready_status_replies_--;
+        }
+        status.status = ready
                             ? (kStatusConnected | kStatusReady | kStatusPaired)
                             : kStatusPaired;
-        status.player_lights =
-            profile_.console_sees_controller ? kPlayer1Light : 0;
+        status.player_lights = ready ? kPlayer1Light : 0;
         data.resize(sizeof(status));
         std::memcpy(data.data(), &status, sizeof(status));
         reply.message_bytes =
@@ -362,6 +369,8 @@ void FakeSwitch::on_message(const std::uint8_t* message, std::size_t bytes) {
     case PABB2_MESSAGE_OPCODE_RESET_TO_CONTROLLER:
       if (bytes >= sizeof(PB2::Message_u32)) {
         mode_ = read_u32(message + sizeof(PB2::MessageHeader));
+        unready_status_replies_ =
+            profile_.unready_status_replies_after_mode_change;
       }
       return;
     case PABB2_MESSAGE_OPCODE_CQ_CANCEL:

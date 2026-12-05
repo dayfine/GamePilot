@@ -64,6 +64,8 @@ switch the board to `NS1: Wired Pro Controller` for you:
 
     daemon/build/gamepilot_daemon --backend switch --serial PORT --board-check --set-controller-mode
 
+After changing the mode, the board check waits up to five seconds for the Switch to see the
+controller. It reports the last status if the controller is still connecting when the wait ends.
 The board keeps that mode until it is power-cycled or changed again.
 
 ## 4. Check one frame

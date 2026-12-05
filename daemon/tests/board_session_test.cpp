@@ -83,6 +83,7 @@ void check_handshake() {
   CHECK(info.device_name == "PABotBase2-ESP32-S3");
   CHECK(info.controllers.size() == 7);
   CHECK(info.mode == ControllerType::NintendoSwitch_WiredProController);
+  CHECK(!info.mode_changed);
   CHECK(board.mode() == kWiredProController);
 
   const std::vector<std::pair<std::uint8_t, std::uint8_t>> expected = {
@@ -140,6 +141,7 @@ void check_set_controller_mode() {
   BoardSession session(board, log, quick_timings());
   const BoardInfo info = session.start(/*set_controller_mode=*/true);
   CHECK(info.mode == ControllerType::NintendoSwitch_WiredProController);
+  CHECK(info.mode_changed);
   CHECK(board.mode() == kWiredProController);
   bool sent_change = false;
   for (const BoardMessage& message : board.messages()) {
@@ -172,6 +174,63 @@ void check_set_controller_mode_unsupported() {
   for (const BoardMessage& message : board.messages()) {
     CHECK(message.opcode != PABB2_MESSAGE_OPCODE_CHANGE_CONTROLLER_MODE);
     CHECK(message.opcode != PABB2_MESSAGE_OPCODE_RESET_TO_CONTROLLER);
+  }
+}
+
+void check_mode_change_waits_for_console() {
+  const Clock clock;
+  FakeBoardProfile profile;
+  profile.mode = kNoController;
+  profile.unready_status_replies_after_mode_change = 2;
+  FakeSwitch board(clock, profile);
+  BoardLog log(/*quiet=*/true);
+  BoardTimings timings = quick_timings();
+  timings.status_period = pa::Milliseconds(100);
+  BoardSession session(board, log, timings);
+  const BoardInfo info = session.start(/*set_controller_mode=*/true);
+  CHECK(info.mode_changed);
+  const BoardStatus status =
+      session.wait_for_controller(pa::Milliseconds(2000));
+  CHECK(status.answered);
+  CHECK(status.connected);
+  CHECK(status.error.empty());
+}
+
+void check_board_already_in_pro_mode() {
+  const Clock clock;
+  FakeBoardProfile profile;
+  profile.console_sees_controller = false;
+  FakeSwitch board(clock, profile);
+  BoardLog log(/*quiet=*/true);
+  BoardSession session(board, log, quick_timings());
+  const BoardInfo info = session.start(/*set_controller_mode=*/true);
+  CHECK(!info.mode_changed);
+  const BoardStatus status = session.first_status(pa::Milliseconds(2000));
+  CHECK(status.answered);
+  CHECK(!status.connected);
+}
+
+void check_wait_for_controller_times_out() {
+  const Clock clock;
+  for (const bool answers_status : {true, false}) {
+    FakeBoardProfile profile;
+    profile.mode = kNoController;
+    profile.console_sees_controller = false;
+    profile.answers_status = answers_status;
+    FakeSwitch board(clock, profile);
+    BoardLog log(/*quiet=*/true);
+    BoardSession session(board, log, quick_timings());
+    session.start(/*set_controller_mode=*/true);
+    if (answers_status) {
+      CHECK(session.first_status(pa::Milliseconds(2000)).answered);
+    }
+    constexpr auto kTimeout = pa::Milliseconds(50);
+    const auto start = std::chrono::steady_clock::now();
+    const BoardStatus status = session.wait_for_controller(kTimeout);
+    CHECK(std::chrono::steady_clock::now() - start >= kTimeout);
+    CHECK(status.answered == answers_status);
+    CHECK(!status.connected);
+    CHECK(status.error.empty());
   }
 }
 
@@ -339,6 +398,9 @@ int main() {
   check_other_mode_fails();
   check_set_controller_mode();
   check_set_controller_mode_unsupported();
+  check_mode_change_waits_for_console();
+  check_board_already_in_pro_mode();
+  check_wait_for_controller_times_out();
   check_status();
   check_baud_scan();
   check_state_bytes();

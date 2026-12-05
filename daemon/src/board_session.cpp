@@ -120,7 +120,6 @@ void BoardSession::ask(std::uint8_t opcode, const char* what) {
 }
 
 void BoardSession::start_status_thread() {
-  stop_status_thread();
   {
     std::lock_guard<std::mutex> guard(status_lock_);
     status_stop_ = false;
@@ -136,6 +135,8 @@ void BoardSession::stop_status_thread() {
   }
   status_wake_.notify_all();
   if (status_thread_.joinable()) {
+    // A status request can still be waiting for a reply when the check ends.
+    device_->cancel(nullptr);
     status_thread_.join();
   }
 }
@@ -201,10 +202,20 @@ void BoardSession::status_loop() {
 }
 
 BoardStatus BoardSession::first_status(pa::WallDuration timeout) const {
+  return wait_for_status(timeout, /*require_connection=*/false);
+}
+
+BoardStatus BoardSession::wait_for_controller(pa::WallDuration timeout) const {
+  return wait_for_status(timeout, /*require_connection=*/true);
+}
+
+BoardStatus BoardSession::wait_for_status(pa::WallDuration timeout,
+                                          bool require_connection) const {
   const auto deadline = std::chrono::steady_clock::now() + timeout;
   while (std::chrono::steady_clock::now() < deadline) {
     const BoardStatus now = status();
-    if (now.answered || !now.error.empty()) {
+    if (!now.error.empty() ||
+        (now.answered && (!require_connection || now.connected))) {
       return now;
     }
     std::this_thread::sleep_for(std::chrono::milliseconds(10));
@@ -333,7 +344,8 @@ void BoardSession::connect() {
 
 BoardInfo BoardSession::start(bool set_controller_mode) {
   connect();
-  if (info_.mode != kProControllerMode) {
+  const bool mode_changed = info_.mode != kProControllerMode;
+  if (mode_changed) {
     if (!set_controller_mode) {
       throw BackendError(
           "board: runs " + mode_name(info_.mode) + ", not " +
@@ -367,6 +379,7 @@ BoardInfo BoardSession::start(bool set_controller_mode) {
                          mode_name(kProControllerMode));
     }
   }
+  info_.mode_changed = mode_changed;
   start_status_thread();
   return info_;
 }
