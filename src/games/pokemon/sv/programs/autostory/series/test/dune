@@ -32,6 +32,8 @@
   cortondo_gym_entry.wire.jsonl
   cortondo_gym_battle.wire.jsonl
   bus_stop_to_mossui.wire.jsonl
+  fly_blueberry_to_academy.wire.jsonl
+  fly_blueberry_to_academy.plan.json
   ../../plans/00.01-opening-movie.plan.json
   ../../plans/00.00-new-game.plan.json
   ../../plans/01.01-options.plan.json
@@ -317,3 +319,11 @@
   (with-stdout-to
    bus_stop_to_mossui.wire.jsonl
    (run gzip -dc bus_stop_to_mossui.wire.jsonl.gz))))
+
+(rule
+ (targets fly_blueberry_to_academy.wire.jsonl)
+ (deps fly_blueberry_to_academy.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   fly_blueberry_to_academy.wire.jsonl
+   (run gzip -dc fly_blueberry_to_academy.wire.jsonl.gz))))

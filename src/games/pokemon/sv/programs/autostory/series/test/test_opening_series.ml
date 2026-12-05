@@ -151,6 +151,14 @@ let cortondo_gym_entry_plan =
 let cortondo_gym_battle_plan =
   Filename.concat plan_dir "02.09-cortondo-gym-battle.plan.json"
 
+(* A fly between regions and a ride through a door, outside the story's
+   plans: console A's three passes in a row of this probe on Scarlet
+   (2026-12-05), from the Blueberry Academy bridge, flying to Naranja/Uva
+   Academy (one R, the region read as Paldea, the cursor from Area Zero),
+   mounting, riding north and pushing through the front doors; the first
+   pass's wire log, which started without a reload. *)
+let fly_blueberry_to_academy_plan = "fly_blueberry_to_academy.plan.json"
+
 let bus_stop_to_mossui_plan =
   Filename.concat plan_dir "02.11-bus-stop-to-mossui.plan.json"
 
@@ -332,6 +340,10 @@ let () =
            "recorded Kitakami bus stop to Mossui Town"
            >:: replay ~plan:bus_stop_to_mossui_plan
                  "bus_stop_to_mossui.wire.jsonl" 0;
+           "fly from Blueberry to the academy and in the doors"
+           >:: replay ~plan:fly_blueberry_to_academy_plan
+                 ~options:[ "language=zh-Hant" ]
+                 "fly_blueberry_to_academy.wire.jsonl" 0;
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;
