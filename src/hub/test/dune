@@ -36,3 +36,10 @@
  (name hold_session)
  (modules hold_session)
  (libraries gamepilot.console_claim unix))
+
+(test
+ (name test_console_view)
+ (modules test_console_view)
+ (libraries ounit2 matchers gamepilot.ui_hub gamepilot.console_config yojson)
+ (preprocess
+  (pps ppx_test_matcher ppx_deriving.show)))

@@ -7,6 +7,27 @@ the contract's "Drive by hand" row (`Console-Control.md`, "The contract"; `Contr
 over") and is built on the console's claim and sessions (`Console-Control.md`, "Sessions and manual
 work", order of PRs step 4), not on anything of its own.
 
+## On the console's card (2026-12-05)
+
+Take Control now sits on each console's card, beside **View**; the Drive by Hand panel shows only
+the console being driven. Take Control is greyed out on a console a run holds, or one an app
+outside GamePilot has (below).
+
+- **View** shows a console's live picture with nothing sent to it, no claim and no serial port
+  opened (`src/hub/lib/console_view.mli`). The picture is, in order: the watch page of a GamePilot
+  daemon already on the console; the window of the outside app driving it, read by a view-only
+  daemon (`gamepilot_daemon --backend view --window-pid`), so the capture card that app uses is
+  never opened a second time; or, on a free Switch, its capture card through a daemon with no
+  controller board, recording or keep-awake. A held console whose daemon is not up yet is refused,
+  so the run's capture card is not opened twice. A view daemon the hub starts lives while the page
+  renews it (30 s lease) and is stopped before Take Control or a launch on that console.
+- **Occupied outside GamePilot**: an app that is not GamePilot's with the console's serial port
+  open (the Pokémon Automation app, `SerialPrograms`) makes the console read `occupied`, on the
+  card and in `gamepilot console status`, and refuses launches and Take Control there. The hub
+  finds it with `lsof -F pcn` on the configured serial ports, which reads the kernel's open-file
+  table and opens no port (`src/hub/lib/console_occupant.mli`). A capture card cannot be seen this
+  way: macOS serves cameras through CoreMediaIO, not a device file.
+
 ## How the hub reaches the daemon
 
 The hub never opens a console's hardware: it drives the daemon of a session, found in the
@@ -138,8 +159,8 @@ The hub listens on 0.0.0.0 with no login, and a tap moves a real console, so:
 2. The hub's input route and manual session: `--manual-control`, the four routes, the peer and
    header checks, the session the hub starts and stops, the idle timeout, and each tap through
    the daemon's lease; OCaml tests with a fake tap and a fake session.
-3. The panel: a Drive by Hand section (pick a console, Take Control, Leave), the live picture, the
-   keymap over it, the keydown highlight, and the log of taps the daemon confirmed.
+3. The panel: a Drive by Hand section (Take Control on the console's card since 2026-12-05, Leave),
+   the live picture, the keymap over it, the keydown highlight, and the log of taps the daemon confirmed.
 4. A browser-level check in `src/hub/test/test_hub_ui.mjs`: the real hub with
    `--manual-control local`, a fake daemon speaking JSON-RPC and a session claim naming it; a
    keydown in the page reaches the fake daemon as a `submit` and comes back as a log line. Never a

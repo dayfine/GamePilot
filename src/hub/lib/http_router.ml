@@ -24,10 +24,14 @@ let handle_post_console st body =
   | Ok () -> json_resp http_ok (`Assoc [ ("ok", `Bool true) ])
   | Error (code, msg) -> err_resp code msg
 
-let handle_post_run st body =
+let release_view views console =
+  Option.iter (fun v -> Console_view.release v console) views
+
+let handle_post_run ?views st body =
   let run =
     let* json = map_err http_bad_request (Repo_io.Json_file.of_string body) in
     let* req = map_err http_bad_request (Ui_api.decode_launch json) in
+    if not req.preflight then release_view views req.console_id;
     Run_manager.spawn st req
   in
   match run with
@@ -38,7 +42,7 @@ let handle_get_consoles st =
   let ext = Run_manager.detect_external () in
   let path = Run_manager.config_path st in
   match
-    Ui_api.consoles_json ~path
+    Ui_api.consoles_json ~path ~occupants:Console_occupant.probe
       ~active_run:(Run_manager.active_for_console st ext)
       ~claim:(Run_manager.claim st)
       ~keepawake:(Keepawake_api.in_force ~root:(Run_manager.claims_root st))
@@ -101,22 +105,35 @@ let handle_keepawake_lookup st watch_port =
        ~root:(Run_manager.claims_root st)
        consoles ~watch_port)
 
-let handle_post st ?manual caller path body =
+(* POST /api/consoles/<id>/view/<action>: anyone who may open the hub, since
+   viewing sends nothing to the console. *)
+let handle_view views console action =
+  match views with
+  | Some v -> of_result (Console_view.handle v console action)
+  | None -> err_resp http_not_found "viewing is off"
+
+let handle_post st ?manual ?views caller path body =
   match
-    (Manual_control.action_of_path path, Keepawake_api.toggle_of_path path)
+    ( Manual_control.action_of_path path,
+      Console_view.action_of_path path,
+      Keepawake_api.toggle_of_path path )
   with
-  | Some (console, action), _ -> handle_manual manual caller console action body
-  | None, Some toggle -> handle_keepawake st toggle
-  | None, None -> handle_stop st path
+  | Some (console, action), _, _ ->
+      if action = Manual_control.Start then release_view views console;
+      handle_manual manual caller console action body
+  | None, Some (console, action), _ -> handle_view views console action
+  | None, None, Some toggle -> handle_keepawake st toggle
+  | None, None, None -> handle_stop st path
 
 let handle_get st path =
   match Keepawake_api.watch_port_of_path path with
   | Some port -> handle_keepawake_lookup st port
   | None -> err_resp http_not_found ("not found: GET " ^ path)
 
-let route ?manual ?(caller = Manual_access.nobody) st meth path body =
+let route ?manual ?views ?(caller = Manual_access.nobody) st meth path body =
   Run_manager.reap_all st;
   Option.iter Manual_control.sweep manual;
+  Option.iter Console_view.sweep views;
   match (meth, path) with
   | "GET", ("/" | "/index.html") ->
       serve_asset "text/html; charset=utf-8" Ui_page.index_html
@@ -126,15 +143,17 @@ let route ?manual ?(caller = Manual_access.nobody) st meth path body =
       serve_asset "application/javascript; charset=utf-8" Ui_page.app_js
   | "GET", "/manual.js" ->
       serve_asset "application/javascript; charset=utf-8" Ui_page.manual_js
+  | "GET", "/view.js" ->
+      serve_asset "application/javascript; charset=utf-8" Ui_page.view_js
   | "GET", "/api/programs" -> json_resp http_ok (Ui_api.programs_json ())
   | "GET", "/api/devices" -> json_resp http_ok (Ui_api.devices_json ())
   | "GET", "/api/consoles" -> handle_get_consoles st
   | "POST", "/api/consoles" -> handle_post_console st body
   | "GET", "/api/runs" -> json_resp http_ok (Run_manager.all_runs_json st)
   | "GET", "/api/history" -> handle_get_history st
-  | "POST", "/api/runs" -> handle_post_run st body
+  | "POST", "/api/runs" -> handle_post_run ?views st body
   | "GET", "/api/manual" ->
       json_resp http_ok (Manual_control.status_json manual caller)
-  | "POST", p -> handle_post st ?manual caller p body
+  | "POST", p -> handle_post st ?manual ?views caller p body
   | "GET", p -> handle_get st p
   | _ -> err_resp http_not_found ("not found: " ^ meth ^ " " ^ path)

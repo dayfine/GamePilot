@@ -31,6 +31,7 @@ val devices_json : unit -> Yojson.Safe.t
 
 val consoles_json :
   ?path:string ->
+  ?occupants:(Console_config.console list -> Console_occupant.holder list) ->
   active_run:(Console_config.console -> Yojson.Safe.t option) ->
   claim:(Console_config.console -> Console_claim.Claim.state) ->
   keepawake:
@@ -38,8 +39,10 @@ val consoles_json :
   unit ->
   (Yojson.Safe.t, string) result
 (** JSON payload for [GET /api/consoles], combining [consoles.json], serial
-    device presence, each console's claim and keep-awake toggle, and any active
-    (hub-launched or external) run per console ({!Console_status.json}). *)
+    device presence, each console's claim and keep-awake toggle, any active
+    (hub-launched or external) run per console, and any app outside GamePilot
+    holding one ([occupants], default none: {!Console_occupant.probe})
+    ({!Console_status.json}). *)
 
 val decode_console_upsert :
   Yojson.Safe.t -> (Console_config.console, string) result

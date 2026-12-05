@@ -1,8 +1,9 @@
 // Drive by Hand: the hub's manual control panel (docs/design/Hub-Manual-Control.md).
-// Shown only when the hub runs with --manual-control and this browser may drive.
-// Uses the console selected in the Consoles grid above. At most one tap is in
-// flight at a time: presses while a tap is already in flight are ignored so
-// rapid mashing never queues up taps after you stop pressing.
+// Take Control sits on each console's card when the hub runs with
+// --manual-control and this browser may drive; this panel shows the console
+// being driven. At most one tap is in flight at a time: presses while a tap is
+// already in flight are ignored so rapid mashing never queues up taps after
+// you stop pressing.
 
 const MANUAL_HEADERS = { 'Content-Type': 'application/json', 'X-GamePilot-Control': '1' };
 const MANUAL_LOG_MAX = 50;
@@ -47,12 +48,6 @@ function manualEntry(code) {
 
 function manualCap(code) {
   return manualEl('manualKey-' + code);
-}
-
-function selectedManualTarget() {
-  if (typeof selectedConsole === 'undefined' || !selectedConsole) return null;
-  const list = typeof consoles !== 'undefined' ? consoles : [];
-  return list.find((c) => c.id === selectedConsole) || { id: selectedConsole, name: selectedConsole };
 }
 
 function keyBtn(code, extraClass) {
@@ -113,13 +108,9 @@ function flashCap(code, cls) {
 
 function renderManualState() {
   const driving = manual.state === 'driving';
-  const target = selectedManualTarget();
-  manualEl('manualState').textContent = manual.console
-    ? `${manual.console}: ${manual.state}`
-    : target
-      ? `Target: ${target.name} (${target.id})`
-      : 'Select a console above';
-  manualEl('manualStart').disabled = !!manual.console || !target;
+  const shown = manual.allowed && (manual.console || manualEl('manualErr').textContent);
+  manualEl('manualSection').classList.toggle('hidden', !shown);
+  manualEl('manualState').textContent = manual.console ? `${manual.console}: ${manual.state}` : '';
   manualEl('manualLeave').disabled = !manual.console;
   manualEl('manualBody').classList.toggle('hidden', !manual.console);
   const watchLink = manualEl('manualWatchLink');
@@ -185,9 +176,13 @@ async function loadManual() {
   } catch (e) {
     return;
   }
+  const was = manual.allowed;
   manual.allowed = !!j.allowed;
-  manualEl('manualSection').classList.toggle('hidden', !manual.allowed);
-  if (!manual.allowed) return;
+  if (was !== manual.allowed) await manualRefreshCards();
+  if (!manual.allowed) {
+    renderManualState();
+    return;
+  }
   if (manual.console) {
     applyManualConsole((j.consoles || []).find((c) => c.console === manual.console));
   } else {
@@ -195,29 +190,42 @@ async function loadManual() {
   }
 }
 
-async function manualStart() {
-  const target = selectedManualTarget();
-  manualEl('manualErr').textContent = '';
-  if (!target) {
-    manualEl('manualErr').textContent = 'Select a console above first.';
-    return;
+// Redraws the console cards (their View / Take Control buttons); a hub that
+// does not answer leaves them until the next poll.
+async function manualRefreshCards() {
+  if (typeof loadConsoles !== 'function') return;
+  try {
+    await loadConsoles();
+  } catch (e) {
+    // the next poll redraws them
   }
-  const id = target.id;
+}
+
+// Take Control of console [id], from its card. A view of it from this page
+// ends first: the panel shows the driving daemon's picture, and the hub stops
+// a view daemon of its own before it takes the console.
+async function manualStart(id) {
+  manualEl('manualErr').textContent = '';
+  if (typeof view !== 'undefined' && view.console === id) viewForget();
   const r = await manualPost(manualPath(id, 'start'));
   if (!r.ok) {
     manualEl('manualErr').textContent = r.json.error || 'could not take ' + id;
+    renderManualState();
     return;
   }
   manual.console = id;
   applyManualConsole(r.json);
+  await manualRefreshCards();
 }
 
 async function manualLeave() {
   const id = manual.console;
   if (!id) return;
   await manualPost(manualPath(id, 'stop'));
+  manualEl('manualErr').textContent = '';
   manual.console = null;
   applyManualConsole(null);
+  await manualRefreshCards();
 }
 
 async function sendTap(tap) {

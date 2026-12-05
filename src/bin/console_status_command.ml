@@ -1,7 +1,9 @@
 (* gamepilot console status [--console ID] [--history N]: who holds each
    console (docs/design/Console-Control.md, "The console's claim"): every
    console in consoles.json, free or held, and any other console a claim
-   names, with its daemon and the last N lines of its history. *)
+   names, with its daemon and the last N lines of its history. A console with
+   a free claim whose serial port an app outside GamePilot has open (the
+   Pokémon Automation app) reads occupied (Ui_hub.Console_occupant). *)
 
 module Claim = Console_claim.Claim
 module R = Console_claim.Claim_record
@@ -74,8 +76,18 @@ let access_lines ~root key =
   @ line_of "console.json" keepawake_line
       (Console_claim.Keepawake_toggle.read ~root key)
 
-let print_console ~root ~history key =
-  Printf.printf "%s: %s\n" key (state_text (Claim.read ~root key));
+(* A free claim on a console whose board an app outside GamePilot has open
+   (Ui_hub.Console_occupant) is not free to use. *)
+let claim_text ~occupant key = function
+  | Claim.Free -> (
+      match occupant key with
+      | Some o ->
+          "occupied outside GamePilot by " ^ Ui_hub.Console_occupant.describe o
+      | None -> "free")
+  | state -> state_text state
+
+let print_console ~root ~history ~occupant key =
+  Printf.printf "%s: %s\n" key (claim_text ~occupant key (Claim.read ~root key));
   List.iter (fun l -> print_endline ("  " ^ l)) (access_lines ~root key);
   if history > 0 then
     match Claim.history ~root key with
@@ -106,5 +118,11 @@ let main args =
     | None -> Ok (keys ~root consoles)
   in
   if chosen = [] then print_endline "no consoles configured or claimed";
-  List.iter (print_console ~root ~history:f.history) chosen;
+  let holders = Ui_hub.Console_occupant.probe consoles in
+  let occupant id =
+    Option.bind
+      (Console_config.find consoles id)
+      (Ui_hub.Console_occupant.outside holders)
+  in
+  List.iter (print_console ~root ~history:f.history ~occupant) chosen;
   Ok 0
