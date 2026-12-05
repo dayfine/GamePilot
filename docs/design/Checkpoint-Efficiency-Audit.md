@@ -1,9 +1,10 @@
-# Checkpoint efficiency audit (draft 1, 2026-12-05)
+# Checkpoint efficiency audit (draft 2, 2026-12-05)
 
 Status: **design only, nothing built.** How to measure what a story checkpoint costs, on the console
 and in development, from the run records we already keep; what to look for in the plans of the 3D
 games (SV, SwSh, PLZA), where movement is not a solved grid; how to make an iteration cheaper; and
-how much of an eval system is worth building.
+how much of an eval system is worth building. The first stage is cheap: each plan carries its own
+measured timing, and a test holds every plan to time bounds (section 2, "First stage").
 
 It extends the dev loop in `.agents/skills/checkpoint-dev-loop/` (what to do after one miss) and
 `dev/lib/run_diag.py` (one failed run's bundle) with the view across runs. Movement itself is
@@ -19,15 +20,19 @@ It extends the dev loop in `.agents/skills/checkpoint-dev-loop/` (what to do aft
 2. **Movement is where the 3D games fail.** 67% of SV's failures and 86% of SwSh's are a walk, a
    heading or a position read. PLZA, whose walks are short and end on events, has 1 walk failure in
    218 runs.
-3. **A scorecard from the existing records is enough to start**, and it needs no console time. One
-   script over `$GAMEPILOT_RUNS` gives every number in this note. Three small gaps in the record
-   (section 2) keep it from being exact.
-4. **An eval system is worth it only in two thin layers:** offline checks in CI (replay fixtures,
-   reader checks on recorded frames, a plan lint), and the scorecard kept per commit from runs we
-   make anyway. No separate eval harness, no dedicated console eval runs beyond the three passes we
-   already require, until the scorecard shows where they would pay.
-5. **Smallest first step:** `dev/lib/checkpoint_scorecard.py` plus its test, run over the records
-   of today, and one audit of the three costliest checkpoints it names (section 7).
+3. **The existing records are enough to start**, and they need no console time. One pass over
+   `$GAMEPILOT_RUNS` gives every number in this note. Three small gaps in the record (section 2)
+   keep it from being exact.
+4. **An eval system is worth it only in two thin layers:** offline checks in CI (time bounds on
+   every plan, replay fixtures, reader checks on recorded frames, a plan lint), and a scorecard kept
+   per commit from runs we make anyway. No separate eval harness, no dedicated console eval runs
+   beyond the three passes we already require, until the scorecard shows where they would pay.
+5. **Smallest first step: timing in the plan, bounds in a test.** After a checkpoint's three
+   passes, a `gamepilot` command writes each event's and the checkpoint's measured times into the
+   plan's `metadata.timing`, committed with the plan. A test over every plan reports events that
+   are too short or too long for their kind and checkpoints whose retry cycle is over budget. SV
+   02.13's 5-minute retries for a 10 s tail would have been flagged before the first console retry.
+   The scorecard and the audit of the costliest checkpoints follow (section 7).
 
 ## 1. What the records say today
 
@@ -83,7 +88,8 @@ What stands out:
 ### One session, read from its records
 
 SV 02.13 (`02.13-indigo-disk-unlock`), 2026-12-05: 23 attempts in 50 minutes, 36 of them console
-time, 4 passes.
+time, 4 passes. It has since been split, on branch `sv/fly-map-region` (not yet a PR), into
+`02.13-academy-cyrano` and `02.14-blueberry-arrival`.
 
 - The fly cursor's `hold_ms` was found by trial: attempts 1, 2, 4 and 7 each waited out a 30 s
   timeout (40 s in the event) after a 57 to 59 s reload. About 100 s per try for one number.
@@ -130,15 +136,86 @@ state. `run.json` has the checkpoint, mode, result, `at` and reason.
 | Top failure classes and failing events | what to fix first |
 | Reload and prefix seconds per failure | what an iteration costs here; says where to split |
 
-**Per event, from the wire log** (second step, not computed yet): *dead time*, from the first frame
+**Per event, from the wire log** (a later step, not computed yet): *dead time*, from the first frame
 on which the condition the event waits for reads true to the event's next input or its end. It
 needs the probe values in `wire.jsonl` matched to the event's condition, so it is per action, and
 worth writing only for the actions the scorecard ranks high.
 
-### Sketch
+### First stage: timing in the plan, bounds in a test
 
+The per-event and pass times above are kept where a reviewer sees them: in the plan file.
+
+**What is kept.** Each plan's `metadata` gains a `timing` object. The engine reads `metadata` as
+raw JSON and only looks at the keys it knows, so the plan format does not change.
+
+```json
+"timing": {
+  "runs": 3,
+  "from": "2026-12-05", "to": "2026-12-05", "commit": "be5a19ec",
+  "reload_ms": { "p50": 57000 },
+  "pass_ms": { "p50": 182300, "p90": 190100 },
+  "events": {
+    "fly_to_academy": { "p50": 23100, "p90": 24800 },
+    "meet_cyrano": { "p50": 89200, "p90": 91000 }
+  }
+}
+```
+
+`runs` is the number of passing attempts used, `from` and `to` their dates, `commit` the tip the
+command ran at (exact per run once `run.json` records its commit, gap 1 below). Times are
+milliseconds rounded to 100 ms.
+
+**Who writes it.** A command, never a hand edit: `gamepilot runs --timing [--program ID]
+[--checkpoint ID] [--write]`, beside `gamepilot runs --backfill`. It reads `$GAMEPILOT_RUNS`, keeps
+the passing attempts whose `watch_plan.json` lists the same event ids as the plan (so runs of an
+older plan drop out), takes each event's `started_ms` to `ended_ms` and the reload from
+`watch_log.jsonl`, and prints the table with any bound below that it breaks. With `--attempts`
+it also counts the events that finished in failed attempts, so it can run during development,
+after any attempt. `--write` puts the table into the plan. It is run after a checkpoint's three
+passes, and the timing is committed in the checkpoint's PR with the plan. A
+later change to the plan reruns it after its own passes, so a reviewer sees the time an event or
+the checkpoint gained or lost in the plan's diff. A value that moved less than 10% is left alone,
+so reruns do not churn the diff. The guide's plan digest (`src/bin/guide_blocks.ml`) leaves out
+`metadata.timing`, or every refresh would make the program's guide page stale.
+
+**The check.** A dune test reads every plan under `src/games/*/programs/*/plans` and
+`src/games/pokemon/*/programs/*/plans` and holds its timing to bounds. The bounds come from
+section 1 and are starting values, to be tuned once the test has run over every plan:
+
+| Bound | Starting value | Why this number | A hit usually means |
+|---|---|---|---|
+| Event too short | p50 under 2 s | about one door push (`door_push_ms`, 1.6 s) | a fragment: fold it into its neighbour or a named action (checklist line 8) |
+| Walk or short action too long (`walk`, `fly`, `talk`, `press_button`, `open_menu`, `mash_button`) | p50 over 30 s | SV walks pass at 8 to 12 s p50; the fly, the longest working action seen, at 23 s | split the walk, or a fixed wait or timeout is being waited out (lines 6, 7) |
+| Scene or battle too long (`mash_until_overworld`, `scene`, `opening_movie`, `trainer_battle`, `walk_clearing_battles`, `game_action`, `olive_roll`) | p50 over 180 s; no lower bound | `travel_to_blueberry`, the longest scene seen, is 123 s | a scene with a gap, or two scenes in one event (line 12) |
+| Spread | p90 over twice p50 and over 20 s more | `walk_into_magnolia_yard`, 8 s p50 and 112 s p90 | a recovery in most passes (line 5) |
+| Scene and battle time ahead of a later event of another kind | over 90 s | rule 4 of `.agents/rules/self-correcting-dev-loop.md`: a tuning cycle under ~90 s; SV's prefix before a failing event is 110 s at p90 | split at the scene's end where a save exists (line 9, section 4 item 4) |
+| Retry cycle: reload p50 plus pass p50 | over 300 s | SV's median is 57 s plus 193 s | the checkpoint is too big to iterate on |
+
+`ensure_overworld` and `save` are checks, quick by design, and have no lower bound. The kind lists
+are a table at the top of the test; a kind not in either list is reported, so a new kind gets a
+class when it is added.
+
+At first the test reports and does not fail: a plan with no `timing` is listed, and so is every
+bound it breaks. Once the plans on `main` have timing, a breach fails the test unless the plan is
+waived in an exceptions file with a reason, as `dev/lint/ocaml_lint_exceptions.conf` does (for
+example, a long scene with no save after it to split at).
+
+**The case that motivated it.** SV's old 02.13 ran 57 s of reload and 250 s of events to test a
+tail of about 10 s after `travel_to_blueberry`; attempt 22 spent 309 s to fail in its last 3 s. The
+first attempt that reached the tail had already measured 212 s of scene ahead of
+`ensure_overworld` and a 307 s retry cycle. `gamepilot runs --timing --attempts` on it would have
+flagged both before the first console retry of the tail. The split on
+`sv/fly-map-region` shortens it, but `02.14-blueberry-arrival` still has its 123 s scene ahead of
+`leave_cyrano`. The test reports that too; if no save follows the scene, the plan is waived and its
+tail is tuned in a probe plan (section 4, item 1), not by rerunning the checkpoint.
+
+### Second stage: the scorecard
+
+The scorecard reads the same records across attempts, passing and failing, and ranks checkpoints by
+what they cost to develop. Its per-event reading is the timing command's. It is
 `dev/lib/checkpoint_scorecard.py`, beside `run_diag.py` and with a test like `test_run_diag.py`:
-stdlib only, reads folders, writes nothing by default.
+stdlib only, reads folders, writes nothing by default (or `gamepilot runs --scorecard`, open
+question 3).
 
 ```sh
 python3 dev/lib/checkpoint_scorecard.py --runs-dir "$GAMEPILOT_RUNS" \
@@ -243,7 +320,7 @@ Ordered by what it saves for what it costs.
    games autosave or save at different points, so the split is where a save exists; SV's rule that
    progress is saved at the next start applies.
 5. **Fail fast.** A timeout sits a little above the slowest pass seen, not at a round number; the
-   scorecard gives the p90 to set it from.
+   plan's `metadata.timing` gives the p90 to set it from.
 6. **Check the start first.** A start signature (PLZA's `Screen_signature`, SV's
    `ensure_overworld` plus a place read) turns the 12 s failed first event into an immediate
    "reload needed", and makes item 3 safe.
@@ -275,6 +352,7 @@ other reasons.
 
 | Check | What it catches | State |
 |---|---|---|
+| Time bounds over every plan's `metadata.timing` (section 2, "First stage") | fragments, long walks and waits, a scene ahead of a tail, a retry cycle too long to iterate | not built; the first stage. Reports first, then fails with waivers |
 | Replay fixtures: a recorded pass still passes | a reader, decision or plan-format change that breaks a known-good run | SV has 31; add one per SwSh and PLZA checkpoint as it reaches three passes |
 | Reader corpus: frames with the expected read, per reader, positives and negatives | thresholds; the "hidden N" class | per-reader fixtures exist; grow them from failures (section 4, item 7) |
 | Plan lint: checklist lines 1, 2, 6 and 8 as warnings in `gamepilot guide --check` or its own command | a new leg with no end, a new fixed wait, a copied sequence | not built; warnings first, as CI prints format-only changes |
@@ -316,24 +394,31 @@ its own past, at its own commit.
 
 - The dev-loop skill gains: numbers are found in a probe plan; every recovery logs `[Recover]`; a
   checkpoint's PR quotes its scorecard row (attempts to first pass, pass time, recoveries).
+- A checkpoint's PR carries its plan's `metadata.timing`, written by the command after its three
+  passes; a plan change that moves an event's time shows in the same diff.
 - `qc-structural` can check the plan-lint lines once they exist.
 - Nothing changes in the engine boundary: the scorecard reads records, and `[Recover]` is a log
   line through the existing effect.
 
 ## 7. Steps, smallest first
 
-1. **`dev/lib/checkpoint_scorecard.py` and its test**, reading today's records. No code under
-   `src/` changes. Run it; file one issue per program with its table.
-2. **Audit the three costliest checkpoints it names** with section 3 (today: SV 02.07 and 02.06,
+1. **Timing in the plan and the bounds test** (section 2, "First stage"): `gamepilot runs
+   --timing`, the guide digest leaving out `metadata.timing`, and the test in report mode. Then
+   `--write` the timing of every checkpoint with three passes in today's records, one PR per
+   program.
+2. **The scorecard and its test**, reading today's records. Run it; file one issue per program with
+   its table.
+3. **Audit the three costliest checkpoints it names** with section 3 (today: SV 02.07 and 02.06,
    SwSh 01.13b), one finding per change.
-3. Record gaps: the commit in `run.json`, `kind` in `watch_plan.json`, `[Recover]` lines (and one
+4. Record gaps: the commit in `run.json`, `kind` in `watch_plan.json`, `[Recover]` lines (and one
    for `door_probes`).
-4. Probe plans and console `--from-event` from the current screen (section 4, items 1 and 3).
-5. Plan lint as warnings; replay fixtures for SwSh and PLZA.
-6. `SCORECARD.tsv` and the hub's table; flags in the session brief.
-7. Dead time from the wire log, for the actions step 2 found slow.
+5. Probe plans and console `--from-event` from the current screen (section 4, items 1 and 3).
+6. The bounds test fails instead of reporting; plan lint as warnings; replay fixtures for SwSh and
+   PLZA.
+7. `SCORECARD.tsv` and the hub's table; flags in the session brief.
+8. Dead time from the wire log, for the actions step 3 found slow.
 
-Steps 1 and 2 need no review of structure and no console. Each later step is its own PR.
+Steps 1 to 3 need no console. Each step is one PR or more.
 
 ## Open questions
 
@@ -341,10 +426,19 @@ Steps 1 and 2 need no review of structure and no console. Each later step is its
    finished story (the unattended run) lead once a program is complete?
 2. Console `--from-event` from the current screen: acceptable for testing mode only, or never,
    given that every checkpoint is meant to run from its start state?
-3. Where the scorecard lives in the end: the Python script beside `run_diag.py`, or `gamepilot
-   runs --scorecard` in OCaml once the hub reads it.
+3. Where the scorecard lives: the Python script beside `run_diag.py`, or `gamepilot runs
+   --scorecard` in OCaml, sharing the run reading of `gamepilot runs --timing` (the first stage puts
+   that reading in OCaml already).
 4. Whether `[Recover]` should be a log convention or a counted effect the runner records per
    event (exact, but it touches `core/effects`).
 5. How long to keep records, and whether pruning keeps the small files (section 4, item 9).
 6. Whether idle-console soak runs of the worst checkpoints are wanted, given the one-program rule
    for the shared Switch.
+7. The first stage's bounds: are 2 s, 30 s, 180 s, 90 s of scene ahead of a tail and a 300 s retry
+   cycle the right starting values, and is a waiver file the right escape for a scene with no save
+   after it?
+8. Where the bounds test lives: a dune test in OCaml (which can share the plan reading of
+   `gamepilot runs --timing`), or a check in `dev/lint/`. The kind lists are Pokémon kinds, so a
+   test under `src/engine/` would have to take them from each family's rules.
+9. Whether `metadata.timing` counts as a format change for the PR gate. The plan decoder does not
+   read it, but it is a new key every plan will carry.
