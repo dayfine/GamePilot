@@ -59,6 +59,8 @@ struct FakeBoardProfile {
   std::uint32_t command_queue = 255;
   std::uint32_t mode = 0x1100;
   bool console_sees_controller = true;  // the status' ready bit
+  bool answers_status = true;
+  int unready_status_replies_after_mode_change = 0;
 };
 
 // One state command as the fake board ran it: its buttons and both sticks
@@ -132,6 +134,7 @@ class FakeSwitch : public BoardPort {
   int drop_sends_ = 0;
   int retransmits_ = 0;
   std::uint32_t mode_ = 0;
+  int unready_status_replies_ = 0;
   std::vector<BoardMessage> messages_;
   std::vector<BoardCommand> commands_;
   std::size_t finished_ = 0;  // commands_ reported finished

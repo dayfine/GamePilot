@@ -59,8 +59,8 @@
 // session started as the C++ app starts it, board_session.h, as a Pro
 // Controller: the board must already run NS1 Wired Pro Controller unless
 // --set-controller-mode is passed), else to FakeSwitch's board. --board-check
-// only starts the session (checking the mode), prints what the board said and
-// exits;
+// starts the session, waits briefly for the console after a mode change,
+// prints what the board said and exits;
 // --capture-check saves one captured frame and checks the game picture sits
 // where the viewport says (switch_geometry.h). Without --serial, and
 // with --replay in place of --capture, both check the fakes: a dry run
@@ -461,15 +461,17 @@ int run_mgba(const Flags& flags) {
 }
 
 // Starts the board's session on --serial: prints what it said, or throws.
-gamepilot::BoardInfo start_board(gamepilot::BoardSession& session,
-                                 bool set_controller_mode) {
-  const gamepilot::BoardInfo info = session.start(set_controller_mode);
+void start_board(gamepilot::BoardSession& session, const Flags& flags) {
+  constexpr auto kFirstStatusTimeout = gamepilot::pa::Milliseconds(2000);
+  constexpr auto kControllerReadyTimeout = gamepilot::pa::Milliseconds(5000);
+  const gamepilot::BoardInfo info = session.start(flags.set_controller_mode);
+  const gamepilot::BoardStatus status =
+      flags.board_check && info.mode_changed
+          ? session.wait_for_controller(kControllerReadyTimeout)
+          : session.first_status(kFirstStatusTimeout);
   std::fprintf(stderr, "daemon: board %s; %s\n",
                gamepilot::describe(info).c_str(),
-               gamepilot::describe(
-                   session.first_status(gamepilot::pa::Milliseconds(2000)))
-                   .c_str());
-  return info;
+               gamepilot::describe(status).c_str());
 }
 
 // With no --serial, FakeSwitch's board: a dry run of the check.
@@ -479,12 +481,12 @@ int run_board_check(const Flags& flags) {
     const gamepilot::Clock clock;
     gamepilot::FakeSwitch board(clock);
     gamepilot::BoardSession session(board, log);
-    start_board(session, flags.set_controller_mode);
+    start_board(session, flags);
     return 0;
   }
   gamepilot::SerialBoardPort port(flags.serial);
   gamepilot::BoardSession session(port, log);
-  start_board(session, flags.set_controller_mode);
+  start_board(session, flags);
   return 0;
 }
 
@@ -538,12 +540,12 @@ int run_switch(const Flags& flags) {
   if (flags.serial.empty()) {
     gamepilot::FakeSwitch board(clock);
     gamepilot::BoardSession session(board, log);
-    start_board(session, flags.set_controller_mode);
+    start_board(session, flags);
     return serve_switch(flags, clock, session, "a fake controller board");
   }
   gamepilot::SerialBoardPort port(flags.serial);
   gamepilot::BoardSession session(port, log);
-  start_board(session, flags.set_controller_mode);
+  start_board(session, flags);
   return serve_switch(flags, clock, session, flags.serial.c_str());
 }
 

@@ -117,6 +117,7 @@ struct BoardInfo {
   std::string device_name;
   std::vector<pa::ControllerType> controllers;
   pa::ControllerType mode = pa::ControllerType::None;
+  bool mode_changed = false;  // start() switched to Wired Pro Controller
 };
 
 std::string describe(const BoardInfo& info);
@@ -179,7 +180,13 @@ class BoardSession {
   // Waits up to `timeout` for the first status answer; returns the status.
   BoardStatus first_status(pa::WallDuration timeout) const;
 
+  // Waits until the console sees the controller, a status error or timeout.
+  // On timeout, returns the last status (which may have no answer).
+  BoardStatus wait_for_controller(pa::WallDuration timeout) const;
+
  private:
+  BoardStatus wait_for_status(pa::WallDuration timeout,
+                              bool require_connection) const;
   void connect_once();
   void connect();
   void ask(std::uint8_t opcode, const char* what);
