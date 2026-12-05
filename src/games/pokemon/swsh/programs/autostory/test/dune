@@ -109,6 +109,7 @@
   gamepilot.swsh_autostory
   gamepilot.swsh_autostory_series
   gamepilot.engine_run
+  gamepilot.engine_rules
   gamepilot.wire))
 
 (rule

@@ -69,7 +69,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 01.24-enter-max-lair | Enter the Max Lair and clear the Dynamax Adventure intro |
 | 01.25-max-lair-explanation | Hear the Dynamax Adventure explanation and let Peony leave |
 
-<!-- plans: 6e9a216f8084 -->
+<!-- plans: 559a7fc788a7 -->
 <!-- /generated -->
 
 ## When it stops

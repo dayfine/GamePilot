@@ -4,6 +4,9 @@
  (libraries
   gamepilot.effects
   gamepilot.engine_run
+  gamepilot.engine_plan_format
+  gamepilot.engine_rules
+  gamepilot.json_field
   gamepilot.pokemon_new_game
   gamepilot.pokemon_waypoint
   gamepilot.repo_io

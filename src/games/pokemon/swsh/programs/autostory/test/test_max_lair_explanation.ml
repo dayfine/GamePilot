@@ -1,17 +1,18 @@
 open OUnit2
 open Matchers
-module Scene = Swsh_autostory.Max_lair_explanation
+module Scene = Swsh_autostory.Dialogue_control
 
 let overworld : Scene.screen =
   {
-    explanation_question = false;
-    advance_arrow = false;
+    question_ready = false;
     yes_selected = false;
     dialog = false;
     main_menu = false;
-    adventure_objective = false;
+    objective_shown = false;
   }
 
+(* Each controller press advances the scripted observation. Reads and waits
+   leave it in place so a missing prompt reaches the timeout. *)
 let fake_game_steps screens =
   let clock = ref 0. in
   let remaining = ref screens in
@@ -35,8 +36,13 @@ let fake_game_steps screens =
   let steps : Scene.game_steps =
     { read_screen; submit; now = (fun () -> !clock); close_menu }
   in
-  let result = Scene.run steps in
-  (result, List.rev !presses)
+  (steps, fun () -> List.rev !presses)
+
+let explain steps ~retry_turn =
+  let ( let* ) = Result.bind in
+  let* () = Scene.talk_to_choice steps ~retry_turn in
+  let* () = Scene.answer_yes steps in
+  Scene.scene steps
 
 let assert_failed expected result =
   let code (cause : Engine_run.Failure.cause) = cause.code in
@@ -51,19 +57,10 @@ let assert_presses expected presses =
   assert_that presses (equal_to ~printer expected)
 
 let test_explanation _ =
-  let question =
-    {
-      overworld with
-      explanation_question = true;
-      advance_arrow = true;
-      dialog = true;
-    }
-  in
+  let question = { overworld with question_ready = true; dialog = true } in
   let dialog = { overworld with dialog = true } in
-  let finish =
-    { overworld with main_menu = true; adventure_objective = true }
-  in
-  let result, presses =
+  let finish = { overworld with main_menu = true; objective_shown = true } in
+  let steps, pressed =
     fake_game_steps
       [
         overworld;
@@ -76,38 +73,31 @@ let test_explanation _ =
         finish;
       ]
   in
+  let result = explain steps ~retry_turn:None in
   assert_that result (is_ok_and_holds (equal_to ~printer:(fun () -> "()") ()));
-  assert_presses Wire.[ A; A; A; B; B; B; X; B ] presses
+  assert_presses Wire.[ A; A; A; B; B; B; X; B ] (pressed ())
 
 let test_different_question _ =
-  let adventure_invitation =
-    { overworld with yes_selected = true; dialog = true }
+  let adventure_invitation = { overworld with dialog = true } in
+  let steps, pressed = fake_game_steps [ overworld; adventure_invitation ] in
+  let retry_turn =
+    Some Engine_rules.Stick_leg.{ angle_deg = 330.; walk_ms = 150 }
   in
-  let result, presses = fake_game_steps [ overworld; adventure_invitation ] in
-  assert_failed "explanation_question_missing" result;
-  assert_presses Wire.[ A ] presses
+  let result = Scene.talk_to_choice steps ~retry_turn in
+  assert_failed "expected_question_missing" result;
+  assert_presses Wire.[ A ] (pressed ())
 
 let test_question_still_printing _ =
-  let question =
-    { overworld with explanation_question = true; dialog = true }
-  in
-  let result, presses = fake_game_steps [ overworld; question ] in
-  assert_failed "explanation_question_missing" result;
-  assert_presses Wire.[ A ] presses
+  let question = { overworld with dialog = true } in
+  let steps, pressed = fake_game_steps [ overworld; question ] in
+  let result = Scene.talk_to_choice steps ~retry_turn:None in
+  assert_failed "expected_question_missing" result;
+  assert_presses Wire.[ A ] (pressed ())
 
 let test_missed_interaction _ =
-  let ready =
-    {
-      overworld with
-      explanation_question = true;
-      advance_arrow = true;
-      dialog = true;
-    }
-  in
-  let finish =
-    { overworld with main_menu = true; adventure_objective = true }
-  in
-  let result, presses =
+  let ready = { overworld with question_ready = true; dialog = true } in
+  let finish = { overworld with main_menu = true; objective_shown = true } in
+  let steps, pressed =
     fake_game_steps
       [
         overworld;
@@ -118,8 +108,26 @@ let test_missed_interaction _ =
         finish;
       ]
   in
+  let retry_turn =
+    Some Engine_rules.Stick_leg.{ angle_deg = 330.; walk_ms = 150 }
+  in
+  let result = explain steps ~retry_turn in
   assert_that result (is_ok_and_holds (equal_to ~printer:(fun () -> "()") ()));
-  assert_presses Wire.[ A; A; A; A; B ] presses
+  assert_presses Wire.[ A; A; A; A; B ] (pressed ())
+
+let test_answer_requires_selected_yes _ =
+  let steps, pressed =
+    fake_game_steps [ { overworld with question_ready = true; dialog = true } ]
+  in
+  assert_failed "expected_yes_missing" (Scene.answer_yes steps);
+  assert_presses [] (pressed ())
+
+let test_scene_requires_objective _ =
+  let steps, pressed =
+    fake_game_steps [ { overworld with main_menu = true } ]
+  in
+  assert_failed "expected_objective_missing" (Scene.scene steps);
+  assert_presses [] (pressed ())
 
 (* Console B, 2026-12-04: first verification trial on Shield after the
    advance-arrow fix, before the final verification trial saved. *)
@@ -136,6 +144,8 @@ let () =
     >::: [
            "explanation stops before starting an adventure" >:: test_explanation;
            "turn back when there is no dialogue" >:: test_missed_interaction;
+           "answer requires selected Yes" >:: test_answer_requires_selected_yes;
+           "scene requires the objective" >:: test_scene_requires_objective;
            "console wire replay" >:: test_console_replay;
            "wait for the advance arrow" >:: test_question_still_printing;
            "a different question is never confirmed" >:: test_different_question;
