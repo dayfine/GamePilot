@@ -163,3 +163,20 @@ let run ~picture ~log ~wild_battle t play =
     }
   in
   holding_probes ~picture t (fun () -> play steps)
+
+(* A failed end save may come from a wild battle that started after the last
+   walk: end it ({!Wild_battle.clear}) and save once more. A save that works
+   sends what it always did, so the recorded replays still match. *)
+let end_save ~picture ~log ~wild_battle t () =
+  let save = Sv_actions.Live_tutorial_save.run ~picture ~log in
+  let clear steps =
+    Wild_battle.clear
+      (Walk_and_talk.battle_steps steps ~name:"end save")
+      ~choice:steps.Walk_and_talk.wild_battle
+  in
+  match save () with
+  | Ok () -> Ok ()
+  | Error _ as failed -> (
+      match run ~picture ~log ~wild_battle t clear with
+      | Ok () -> save ()
+      | Error _ -> failed)

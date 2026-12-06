@@ -66,28 +66,6 @@ let holding_walk_probes (inputs : Sv_inputs.t) checkpoint
       play
   else play ()
 
-(* The end save; when it fails, a wild Pokémon may have started a battle
-   after the last walk ({!Sv_autostory.Wild_battle.clear}): end it and save
-   once more. A save that works sends what it always did, so the recorded
-   replays still match. *)
-let save_clear_of_battle (inputs : Sv_inputs.t) ~(backend : Wire.backend) ~log
-    () =
-  let save = Sv_actions.Live_tutorial_save.run ~picture:backend.viewport ~log in
-  let clear steps =
-    Sv_autostory.Wild_battle.clear
-      (Sv_autostory.Walk_and_talk.battle_steps steps ~name:"end save")
-      ~choice:steps.wild_battle
-  in
-  match save () with
-  | Ok () -> Ok ()
-  | Error _ as failed -> (
-      match
-        Live_walk_and_talk.run ~picture:backend.viewport ~log
-          ~wild_battle:inputs.wild_battle inputs.overworld clear
-      with
-      | Ok () -> save ()
-      | Error _ -> failed)
-
 let run_checkpoint ~mode (inputs : Sv_inputs.t) ~save_end checkpoint ~log
     ~backend report =
   let run ~on_event =
@@ -107,7 +85,9 @@ let run_checkpoint ~mode (inputs : Sv_inputs.t) ~save_end checkpoint ~log
       ~walk_and_talk:
         (Live_walk_and_talk.run ~picture:backend.viewport ~log
            ~wild_battle:inputs.wild_battle inputs.overworld)
-      ~save:(save_clear_of_battle inputs ~backend ~log)
+      ~save:
+        (Live_walk_and_talk.end_save ~picture:backend.viewport ~log
+           ~wild_battle:inputs.wild_battle inputs.overworld)
       checkpoint
   in
   match
