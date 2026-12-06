@@ -2,7 +2,8 @@
    with SV's measured walk physics (7.4 mm_px/s, arrive_within 4.0, 2
    corrections): multi-waypoint navigation with drift correction, early stop
    when a dialog/cutscene starts, restarting the leg after fleeing a wild
-   battle, unreadable minimap failure ([map_pin_not_read]), and off-target
+   battle, a far misread dropped, a missed read after a hold reckoned from
+   the hold, unreadable minimap failure ([map_pin_not_read]), and off-target
    failure ([leg_off_target]).
 
    Fakes: [fake_game_steps] replaces live minimap reads, interrupt checks,
@@ -147,6 +148,27 @@ let test_ride_uses_faster_physics _ =
   | [ w_ms ], [ r_ms ] -> assert_bool "ride hold shorter than walk" (r_ms < w_ms)
   | _ -> assert_failure "expected one hold each"
 
+let test_misread_far_away_is_dropped _ =
+  let far = Some (pt 900. 900.) in
+  let steps, turns, walks =
+    fake_game_steps [ Some (pt 100. 100.); far; far; far; far ]
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "goal" 100. 70. ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.rev !turns) (equal_to [ 0. ]);
+  assert_that (List.length !walks) (equal_to 1)
+
+let test_missed_read_reckons_hold _ =
+  let steps, _, walks =
+    fake_game_steps [ Some (pt 100. 100.); None; Some (pt 130. 70.) ]
+  in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Walk
+      [ wp "north" 100. 70.; wp "east" 130. 70. ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !walks) (equal_to 2)
+
 let test_unmeasured_method_fails _ =
   let steps, _, _ = fake_game_steps [] in
   let res = MW.walk_route steps ~name:"test" ~by:Glide [ wp "goal" 100. 70. ] in
@@ -170,6 +192,10 @@ let () =
            >:: test_off_target_after_corrections;
            "ride method uses faster measured physics"
            >:: test_ride_uses_faster_physics;
+           "a read farther than the hold could go is dropped"
+           >:: test_misread_far_away_is_dropped;
+           "a missed read after a hold takes the hold's end"
+           >:: test_missed_read_reckons_hold;
            "unmeasured move method fails with bad_args"
            >:: test_unmeasured_method_fails;
          ])
