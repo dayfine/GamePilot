@@ -9,6 +9,7 @@ let screen_of m : Walk_and_talk.screen =
     overworld = Overworld.shown m;
     map = Map_screen.read m;
     map_region = Map_region.read m;
+    place_menu = Map_place_menu.read m;
     north = Radar_north.read m;
   }
 

@@ -156,7 +156,10 @@ let cortondo_gym_battle_plan =
    (2026-12-05), from the Blueberry Academy bridge, flying to Naranja/Uva
    Academy (one R, the region read as Paldea, the cursor from Area Zero),
    mounting, riding north and pushing through the front doors; the first
-   pass's wire log, which started without a reload. *)
+   pass's wire log, which started without a reload. The fly now reads the menu
+   at the map's cursor (Sv_readers.Map_place_menu), whose probes these logs
+   predate: both replays diverge at the fly's subscribe until a console pass
+   records them again. *)
 let fly_blueberry_to_academy_plan = "fly_blueberry_to_academy.plan.json"
 
 (* One walk by ride that mounts itself: console A's pass of this probe on
@@ -287,6 +290,17 @@ let new_game_any_language _ =
   | Error message ->
       assert_bool message (String.starts_with ~prefix:"replay diverged" message)
 
+(* A log recorded before the fly read the menu at the map's cursor: the run
+   matches it up to the fly's subscribe (id 8), which now adds the menu's
+   probes. *)
+let diverges_at_fly ~plan log _ =
+  match Runs.replay log plan [ "language=zh-Hant" ] with
+  | Ok code ->
+      assert_failure (Printf.sprintf "replayed (%d), not diverged" code)
+  | Error message ->
+      assert_that message (contains_substring "replay diverged");
+      assert_that message (contains_substring "log has subscribe (id 8)")
+
 let () =
   run_test_tt_main
     ("SV opening series"
@@ -396,14 +410,12 @@ let () =
            "recorded Terarium (ticket gates, tunnel, Lacey's tour)"
            >:: replay ~save_end:true ~plan:terarium_plan
                  ~options:[ "language=zh-Hant" ] "terarium.wire.jsonl" 0;
-           "fly from Blueberry to the academy and in the doors"
-           >:: replay ~plan:fly_blueberry_to_academy_plan
-                 ~options:[ "language=zh-Hant" ]
-                 "fly_blueberry_to_academy.wire.jsonl" 0;
-           "a walk by ride mounts itself and rides in through the doors"
-           >:: replay ~plan:ride_into_academy_plan
-                 ~options:[ "language=zh-Hant" ] "ride_into_academy.wire.jsonl"
-                 0;
+           "fly from Blueberry to the academy: diverges at the menu's probes"
+           >:: diverges_at_fly ~plan:fly_blueberry_to_academy_plan
+                 "fly_blueberry_to_academy.wire.jsonl";
+           "a walk by ride after a fly: diverges at the menu's probes"
+           >:: diverges_at_fly ~plan:ride_into_academy_plan
+                 "ride_into_academy.wire.jsonl";
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;
