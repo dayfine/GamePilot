@@ -1,0 +1,93 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts upstairs in the Budew Drop Inn's lobby the morning after check-in, where 03.08 saves. Down the left staircase and out through the door, where a League staff member escorts the player to Motostoke Stadium's entrance; in, north to the front desk, where a first talk checks the player in and a second runs through the uniform, the opening ceremony and Leon, Rose and Hop's talk, which leave the player in the stadium's lobby with the objective \"Pass through Route 3\". A save made there before the ceremony reloads by the inn's statue with the ceremony still to come; after it, it reloads in the lobby. Played by hand on console B (2026-12-06).",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "03.09-opening-ceremony",
+    "title": "Escorted to Motostoke Stadium for the opening ceremony",
+    "events": [
+      {
+        "id": "down_to_stair_foot",
+        "kind": "walk",
+        "why": "South to the railing above the statue, west to the left staircase's top, then down it until the low wall south of its foot stops the player. 03.08 climbed it the other way.",
+        "args": {
+          "legs": [
+            [180, 4000],
+            [270, 900],
+            [180, 5000]
+          ],
+          "end": "wall",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "out_of_inn",
+        "kind": "walk",
+        "why": "East to the gap in the low wall where 03.07 came in, then south through the door to its black fade.",
+        "args": {
+          "legs": [
+            [90, 700],
+            [180, 6000]
+          ],
+          "end": "fade_black",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "escort_to_stadium",
+        "kind": "mash_until_overworld",
+        "why": "B closes the Town Map that shows the new objective, then A through the staff member's escort, which leaves the player at the stadium's door.",
+        "args": {
+          "b_after_a": true
+        }
+      },
+      {
+        "id": "enter_stadium",
+        "kind": "walk",
+        "why": "North through the stadium's door, to its black fade.",
+        "args": {
+          "legs": [
+            [0, 3000]
+          ],
+          "end": "fade_black",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "settle_stadium_lobby",
+        "kind": "mash_until_overworld",
+        "why": "Wait out the fade into the stadium's lobby.",
+        "args": {
+          "b_after_a": false
+        }
+      },
+      {
+        "id": "walk_to_desk",
+        "kind": "walk",
+        "why": "North along the carpet until the front desk stops the player, facing the receptionist.",
+        "args": {
+          "legs": [
+            [0, 5000]
+          ],
+          "end": "wall",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "check_in_at_desk",
+        "kind": "talk",
+        "why": "A on the receptionist, whose short check-in leaves the player at the desk."
+      },
+      {
+        "id": "opening_ceremony",
+        "kind": "talk",
+        "why": "A on the receptionist again, through the uniform, the opening ceremony and Leon, Rose and Hop's talk, which leave the player in the stadium's lobby. It is also the end check."
+      }
+    ]
+  }
+}
