@@ -6,6 +6,8 @@ val probes :
   ?with_hp:bool ->
   ?confirm_intro:bool ->
   ?double:bool ->
+  ?end_on_dialog:bool ->
+  ?wild:bool ->
   picture:Wire.box ->
   unit ->
   Wire.probe_spec list
@@ -16,12 +18,15 @@ val probes :
     is [true], default [false], and {!Sv_readers.Battle_party_health} when
     [double]: a send-in then goes straight to the first bench member with HP
     left. Without it, a send-in tries each slot and the game refuses a fainted
-    one. *)
+    one. [end_on_dialog] adds {!Battle_intro.probes}, [wild]
+    {!Sv_readers.Yes_no}'s. *)
 
 val make :
   ?terastallize:bool ->
   ?confirm_intro:bool ->
   ?double:bool ->
+  ?end_on_dialog:bool ->
+  ?wild:bool ->
   log:(string -> unit) ->
   unit ->
   unit Pokemon_battle.Battle.game_steps
@@ -34,4 +39,11 @@ val make :
     battle menu is seen (never blind: an A on the first action menu would pick
     Fight unread). When [double] (default [false]) is [true], each move is also
     confirmed on the double battle's target screen (the game's default target, a
-    foe). *)
+    foe). With [end_on_dialog] (default [false]; pass it to {!probes} too), the
+    battle is over, once a battle menu was seen, at a dialog box with its arrow
+    and no battle screen (the fork's [BattleStopCondition::STOP_DIALOG], a Titan
+    battle's talk), and nothing is pressed while such a box prints. With [wild]
+    (default [false]; to {!probes} too), a Yes/No with no battle screen after a
+    menu is "Use next Pokemon?" ({!Pokemon_battle.Battle.Use_next}); a Yes
+    answer moves the cursor to Yes and presses A, a No presses B (as every
+    answer did before). *)

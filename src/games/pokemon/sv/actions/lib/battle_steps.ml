@@ -28,9 +28,10 @@ let move_menu () = Option.bind (read_frame ()) Battle_move_menu.read
 let party_menu () = Option.bind (read_frame ()) Battle_party_menu.read
 
 let probes ?(with_hp = false) ?(confirm_intro = false) ?(double = false)
-    ~picture () =
+    ?(end_on_dialog = false) ?(wild = false) ~picture () =
   Overworld.probes ~picture
-  @ (if confirm_intro then Battle_intro.probes ~picture else [])
+  @ (if confirm_intro || end_on_dialog then Battle_intro.probes ~picture else [])
+  @ (if wild then Yes_no.probes ~picture else [])
   @ Battle_menu.probes ~picture
   @ Battle_move_menu.probes ~picture
   @ Battle_party_menu.probes ~picture
@@ -55,13 +56,32 @@ let poll_menu ~seen_battle =
       confirm_switch_in ~seen_battle
   | _ -> `Advance
 
-let poll_event ~seen_battle =
+(* A talk the battle ends at (the fork's AdvanceDialogWatcher): a dialog box
+   with its arrow and no battle screen. *)
+let closing_line m =
+  Dialog_box.read m = Dialog_box.Finished && not (Battle_intro.battle_screen m)
+
+(* A wild battle's "Use next Pokemon?" after a faint: a Yes/No with no battle
+   screen. *)
+let use_next_prompt m =
+  Yes_no.read m <> Yes_no.Not_shown && not (Battle_intro.battle_screen m)
+
+let confirm_closing_line () =
+  wait_ms settle_ms;
+  match read_frame () with
+  | Some m when closing_line m -> `Event B.Battle_over
+  | Some _ | None -> `Retry
+
+let poll_event ~seen_battle ~end_on_dialog ~wild =
   match read_frame () with
   | Some m when Option.is_some (Battle_menu.read m) ->
       seen_battle := true;
       `Event B.Action_menu
   | Some m when Option.is_some (Battle_party_menu.read m) ->
       confirm_switch_in ~seen_battle
+  | Some m when !seen_battle && end_on_dialog && closing_line m ->
+      confirm_closing_line ()
+  | Some m when !seen_battle && wild && use_next_prompt m -> `Event B.Use_next
   | Some m when !seen_battle && Overworld.shown m ->
       wait_ms settle_ms;
       if overworld_shown () then `Event B.Battle_over else `Retry
@@ -80,16 +100,28 @@ let intro_button () =
       | Some _ | None -> None)
   | Some _ | None -> None
 
-let advance_button ~seen_battle ~confirm_intro ~start now =
-  if !seen_battle then
+(* A dialog box still printing with no battle screen, in a battle that ends at
+   one: nothing pressed, so no press skips the line it ends at. *)
+let printing_line () =
+  match read_frame () with
+  | Some m ->
+      Dialog_box.read m <> Dialog_box.No_dialog
+      && not (Battle_intro.battle_screen m)
+  | None -> false
+
+let advance_button ~seen_battle ~confirm_intro ~end_on_dialog ~start now =
+  if !seen_battle && end_on_dialog && printing_line () then None
+  else if !seen_battle then
     Some
       (if now - start >= waits.post_battle_a_after_ms then Wire.A else Wire.B)
   else if confirm_intro then intro_button ()
   else Some Wire.B
 
 (* Presses the advance button if there is one; the time of the last press. *)
-let advance ~seen_battle ~confirm_intro ~start last_press =
-  match advance_button ~seen_battle ~confirm_intro ~start (now_ms ()) with
+let advance ~seen_battle ~confirm_intro ~end_on_dialog ~start last_press =
+  match
+    advance_button ~seen_battle ~confirm_intro ~end_on_dialog ~start (now_ms ())
+  with
   | Some button ->
       press ~cooldown_ms:dialog_cooldown_ms button;
       now_ms ()
@@ -104,11 +136,11 @@ let stall_reason () =
     "nothing to press for %d s: no intro line, battle menu or party list"
     (waits.idle_limit_ms / ms_per_s)
 
-let next_event ~seen_battle ~confirm_intro ~timeout_ms =
+let next_event ~seen_battle ~confirm_intro ~end_on_dialog ~wild ~timeout_ms =
   let start = now_ms () in
   let deadline = start + timeout_ms in
   let rec loop last_press =
-    match poll_event ~seen_battle with
+    match poll_event ~seen_battle ~end_on_dialog ~wild with
     | `Event ev -> ev
     | `Retry -> loop last_press
     | `Advance when now_ms () >= deadline -> B.Timed_out
@@ -117,7 +149,9 @@ let next_event ~seen_battle ~confirm_intro ~timeout_ms =
        menu). It fails quickly so the run's retry takes over. *)
     | `Advance when now_ms () - last_press >= waits.idle_limit_ms ->
         B.Stalled (stall_reason ())
-    | `Advance -> loop (advance ~seen_battle ~confirm_intro ~start last_press)
+    | `Advance ->
+        loop
+          (advance ~seen_battle ~confirm_intro ~end_on_dialog ~start last_press)
   in
   loop start
 
@@ -234,18 +268,27 @@ let noop_level_up : L.game_steps =
     log = ignore;
   }
 
-let make ?(terastallize = false) ?(confirm_intro = false) ?(double = false) ~log
-    () : unit B.game_steps =
+(* "Use next Pokemon?": Yes (Up first when No is highlighted), or No with B. *)
+let answer_use_next yes =
+  if yes then (
+    (match Option.map Yes_no.read (read_frame ()) with
+    | Some Yes_no.On_no -> press ~cooldown_ms:dialog_cooldown_ms Wire.Up
+    | Some (Yes_no.On_yes | Yes_no.Not_shown) | None -> ());
+    press ~cooldown_ms:dialog_cooldown_ms Wire.A)
+  else press ~cooldown_ms:dialog_cooldown_ms Wire.B
+
+let make ?(terastallize = false) ?(confirm_intro = false) ?(double = false)
+    ?(end_on_dialog = false) ?(wild = false) ~log () : unit B.game_steps =
   let seen_battle = ref false in
   let terastallized = ref false in
   {
-    next_event = next_event ~seen_battle ~confirm_intro;
+    next_event = next_event ~seen_battle ~confirm_intro ~end_on_dialog ~wild;
     use_move = use_move ~log ~double ~terastallize ~terastallized;
     switch_to = (fun ~slot:_ -> false);
     send_in = Battle_send_in.send_in ~log ~double;
     run = (fun () -> ());
     use_item = use_item ~log;
     level_up = noop_level_up;
-    answer_use_next = (fun _ -> press ~cooldown_ms:dialog_cooldown_ms Wire.B);
+    answer_use_next;
     active_hp_low;
   }
