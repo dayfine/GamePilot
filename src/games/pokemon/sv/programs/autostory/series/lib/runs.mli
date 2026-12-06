@@ -12,7 +12,10 @@ val run_series :
   unit Run_flags.flags ->
   (int, string) result
 (** Load the selected plans and prompt asset before claiming the console. The
-    pre-save opening can only be attempted once per prepared start. *)
+    pre-save opening can only be attempted once per prepared start. A first
+    attempt that does not follow a pass (00.00-new-game aside, which launches
+    the game itself) first checks on HOME that the run's game ([--options game],
+    Scarlet when not given) runs, and fails at ["start"] otherwise. *)
 
 val replay :
   ?reload:bool ->
@@ -27,4 +30,6 @@ val replay :
     [~reload:true] when the wire log was recorded after a save reload (e.g.
     verification run 2/3 or a retry), and [~save_end:true] when it was recorded
     with [--save-after-pass]. Returns the checkpoint outcome when the wire
-    requests agree. *)
+    requests agree. A live first attempt's check that the run's game runs
+    ({!Switch.Running_game}, on HOME) is not replayed: the logs so far were
+    recorded before it. *)

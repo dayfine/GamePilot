@@ -75,6 +75,15 @@ let resume start react () =
       | Ok r -> "ok, " ^ Console_park.resumed_to_string r
       | Error e -> "error: " ^ e)
 
+let resume_on_cursor start react () =
+  run start react (fun () ->
+      match
+        Console_park.resume_on_cursor ~log ~picture:Fire_red.nso_gba_picture
+          Fire_red.tile
+      with
+      | Ok r -> "ok, " ^ Console_park.resumed_to_string r
+      | Error e -> "error: " ^ e)
+
 let case name input expectation : Table_test.case = { name; input; expectation }
 
 let () =
@@ -95,6 +104,18 @@ let () =
       case "park: the user select, B back to HOME"
         (park S.User_select (console ()))
         "ok; B; ends on HOME (BDSP last)";
+      case "resume on the cursor: A on its tile resumes the game"
+        (resume_on_cursor S.Home_fire_red_last (console ()))
+        "ok, resumed the suspended game; A; ends on game";
+      case
+        "resume on the cursor: no Right to the tile its colour finds, A where \
+         the cursor is"
+        (resume_on_cursor S.Home_bdsp_last (console ()))
+        "error: the game did not show after A on HOME; A; ends on HOME (BDSP \
+         last)";
+      case "resume on the cursor: already in the game, nothing"
+        (resume_on_cursor S.Game (console ()))
+        "ok, already in the game; no press; ends on game";
       case "resume: FireRed suspended, A resumes it"
         (resume S.Home_fire_red_last (console ()))
         "ok, resumed the suspended game; A; ends on game";

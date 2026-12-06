@@ -353,6 +353,11 @@ let () =
            "recorded Olive Roll Trainer 1 (ride up hill, Trainer 1, Auto Heal)"
            >:: replay ~plan:olive_roll_trainer_1_plan ~options:[ "language=en" ]
                  "olive_roll_trainer_1.wire.jsonl" 0;
+           "a checkpoint past the new game takes the run's game (its check \
+            runs live, before a first attempt, not in a replay)"
+           >:: replay ~plan:olive_roll_trainer_1_plan
+                 ~options:[ "language=en"; "game=violet" ]
+                 "olive_roll_trainer_1.wire.jsonl" 0;
            "recorded Olive Roll Trainer 2 (Disable rotation, send-in, Auto \
             Heal)"
            >:: replay ~plan:olive_roll_trainer_2_plan

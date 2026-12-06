@@ -49,4 +49,13 @@ val resume :
 (** From HOME (or the user select) back to the game, as above. A dimmed HOME
     gets B first (nothing on HOME) to bring the light back. *)
 
+val resume_on_cursor :
+  log:(string -> unit) ->
+  picture:Wire.box ->
+  Home_screen.tile_color ->
+  (resumed, string) result
+(** {!resume}, but on a lit HOME A goes to the tile under the cursor, taken as
+    the game's (its title read first, {!Running_game}), not looked for by its
+    colour. *)
+
 val resumed_to_string : resumed -> string
