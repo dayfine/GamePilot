@@ -95,15 +95,26 @@ let to_walk_waypoint (w : Stick_walk.Map_leg.waypoint) : waypoint =
     stop_radius = w.stop_radius;
   }
 
+let start_opt ~where args =
+  match List.assoc_opt "start" args with
+  | None -> Ok None
+  | Some (`List [ a; b ]) -> (
+      match (num_of_json a, num_of_json b) with
+      | Some x, Some y -> Ok (Some { x; y })
+      | _ -> F.error "%sstart must be [x, y] numbers." where)
+  | Some _ -> F.error "%sstart must be [x, y] numbers." where
+
 let route_path ~where args =
   let* map = F.string ~where "map" args in
   if String.trim map = "" then F.error "%smap must not be empty." where
   else
     (* [by] is the walk's travel ({!travel}), not the engine's move method. *)
+    let* start = start_opt ~where args in
     let+ { waypoints; _ } =
-      Route_decode.route ~where (List.remove_assoc "by" args)
+      Route_decode.route ~where
+        (List.remove_assoc "start" (List.remove_assoc "by" args))
     in
-    Route { map; waypoints = List.map to_walk_waypoint waypoints }
+    Route { map; start; waypoints = List.map to_walk_waypoint waypoints }
 
 let has_field key args = List.mem_assoc key args
 
@@ -184,6 +195,7 @@ let walk ~where args =
         "by";
         "recenter";
         "map";
+        "start";
         "end";
         "mode";
         "stick";

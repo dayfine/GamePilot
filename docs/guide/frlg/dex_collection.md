@@ -183,7 +183,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_collection --from 01-ultra-balls --
 | 31-seafoam-articuno-front | From Seafoam Islands B4F where 30 dropped: in front of Articuno, the Spore Parasect leading, saved |
 | 32-articuno | In front of Articuno on Seafoam Islands B4F: hard reset timed for a shiny Articuno, caught, summary star checked, saved |
 
-<!-- plans: 11e83c430769 -->
+<!-- plans: 7299f56ae482 -->
 <!-- /generated -->
 
 

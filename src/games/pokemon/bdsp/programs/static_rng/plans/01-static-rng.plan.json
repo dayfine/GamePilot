@@ -3,6 +3,7 @@
   "game": "bdsp",
   "execution": {},
   "metadata": {
+    "notes": "static_rng's time_limit_s, 3 h: an RNG hunt whose wait follows the target advance; the longest recorded took 7629 s (2026-11-29-01-static-rng-testing-9, median 602 s over 20).",
     "phase": "testing",
     "source": "ours: BDSP Workflow A static legendary RNG manipulation loop (0PK pedestal player-blink seed recovery, slate insertion, in-chamber 1PK re-identification, timed trigger, visual shiny detection)",
     "postconditions": {}
@@ -13,6 +14,7 @@
     "events": [
       {
         "id": "static_rng",
+        "time_limit_s": 10800,
         "kind": "static_rng",
         "why": "recover the 128-bit seed from 0PK player blinks at the empty pedestal, insert the slate and enter the chamber, re-identify the 1PK advance anchor, trigger the earliest matching shiny advance, and stop parked on the shiny battle screen ready for capture"
       }

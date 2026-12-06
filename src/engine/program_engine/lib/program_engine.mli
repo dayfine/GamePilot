@@ -59,12 +59,16 @@ module Make
       ?on_event:(int -> string Engine_run.Event_progress.t -> unit) ->
       ?events:Engine_run.Event_range.t ->
       ?save_end:bool ->
+      ?time_limit:Engine_run.Event_time_limit.t ->
       Game.t ->
       Plan.checkpoint ->
       (unit, Failure.t) result
     (** {!Engine_run.Runner.Make.run}, each line it says printed
         ({!Engine_text.Run_text.Make.line}) to [game.log], and a failed event's
-        reason given to [on_event] as logged. *)
+        reason given to [on_event] as logged. Every event runs under its time
+        limit ({!Engine_run.Event_time_limit}), on the daemon clock
+        ([Effects.within_time]) unless [time_limit] (a test's fake clock) says
+        otherwise. *)
   end
 
   (** {!Engine_watch.Plan_watch.Make}: a plan's run on the watch page, its
@@ -93,12 +97,14 @@ module Make
     end
 
     val run :
+      ?time_limit:Engine_run.Event_time_limit.t ->
       limits ->
       goal:(unit -> (bool, Failure.cause) result) ->
       Game.t ->
       Plan.checkpoint ->
       (int, stop) result
-    (** {!Engine_run.Repeat_until.Make.run}, printed to [game.log]. *)
+    (** {!Engine_run.Repeat_until.Make.run}, printed to [game.log], each event
+        under its time limit as in {!Runner.run}. *)
 
     val stop_to_string : stop -> string
     (** {!Engine_text.Run_text.Make.stop}. *)

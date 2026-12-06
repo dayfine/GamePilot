@@ -40,8 +40,6 @@ To run 00.01-opening-movie alone, start during the opening movie, or while the s
 
 02.17-back-to-cortondo goes back to the Paldea main story: from the Terarium's overlook it flies to Cortondo West Pokécenter, switching the fly map from Blueberry to Paldea, and lands facing the Pokécenter's counter, where PA's next segment starts. It passed three times on Scarlet and once on Violet; it is still in testing.
 
-02.18-cortondo-west-switchback, 02.19-west-bank-road and 02.20-west-province-area-one-central take the West Province road from Cortondo West to the Area One Central Pokécenter in three rides of under a minute each, so a failure replays little and each part saves. They ride the road's centreline on a stitched map, `west_province_one`, fight the wild Pokémon that jump them, and end on foot; 02.20 ends against the Pokécenter's wall and flies to it, which registers its flypoint. All three passed three times on Scarlet and once on Violet; they are still in testing.
-
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
@@ -136,7 +134,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.19-west-bank-road | Ride the river's east bank road to the bridge |
 | 02.20-west-province-area-one-central | Ride over the bridge to West Province (Area One) Central |
 
-<!-- plans: 7711c491ea89 -->
+<!-- plans: 17e3d91babf3 -->
 <!-- /generated -->
 
 ## When it stops

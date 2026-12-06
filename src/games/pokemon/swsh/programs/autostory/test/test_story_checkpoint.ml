@@ -210,6 +210,7 @@ let test_use_potion () =
       skip_if = [];
       declared_after = None;
       once_per_save = false;
+      time_limit_s = None;
     }
   in
   let potion_plan =
@@ -270,6 +271,7 @@ let test_walk_clearing_battles_dialog_on_the_way () =
       skip_if = [];
       declared_after = None;
       once_per_save = false;
+      time_limit_s = None;
     }
   in
   let walk_plan : Swsh_engine.Plan.t =
@@ -340,6 +342,7 @@ let test_walk_clearing_battles_endpoint_during_stall () =
       skip_if = [];
       declared_after = None;
       once_per_save = false;
+      time_limit_s = None;
     }
   in
   let walk_plan : Swsh_engine.Plan.t =
@@ -448,6 +451,7 @@ let wall_walk_plan ~clear_battles walk =
       skip_if = [];
       declared_after = None;
       once_per_save = false;
+      time_limit_s = None;
     }
   in
   {

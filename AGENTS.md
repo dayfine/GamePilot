@@ -67,6 +67,10 @@ GamePilot automates games through three layers (design: `docs/design/Layered-Aut
   timings, and each module's doc comment names the C++ file(s) it comes from, so a reader can lay the
   two side by side. Improvements and reshaping come later, in their own PRs. Where we deliberately
   differ (a missing reader, a new strategy), say so in the doc comment.
+- **Comments say what the code does and why.** Not when, where or on which console a fact was
+  found, which checkpoint, PR or review asked for it, or the cases the code behind an interface
+  handles today: those go in the commit, the PR, the plan's `notes` or a test (R32 in
+  `.agents/rules/review-rules.md`; lint `comment_provenance`, its waivers only shrink).
 - **Every checkpoint goes through the checkpoint runner** (`engine/run`) and its dev loop: run
   from the checkpoint's start state, verify its end state, retry, record. Programs run in order
   (01-celadon-setup → 08-activate-and-verify), each tested on mGBA before it runs on the Switch.
