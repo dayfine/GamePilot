@@ -101,7 +101,7 @@ catch it, check the Summary star, and save manually.
 |---|---|
 | 01-static-rng | In front of a static overworld Pokemon: hard reset timed for a shiny Method 1 encounter, visual shiny check, catch, summary star check |
 
-<!-- plans: 28dfd6b6749e -->
+<!-- plans: c9559d533ae9 -->
 <!-- /generated -->
 
 1. **Target search:** Reads the seed table (`rng_seeds_mgba_sevii_save.json`), applies any

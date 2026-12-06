@@ -50,10 +50,9 @@ val probes : Wire.probe_spec list
 
 val shown : Effects.measurements -> bool
 (** The keyboard is open: most of its keys' area (x 0.10 to 0.80, y 0.50 to 0.85
-    of the frame) is the dark theme's grey keys (each channel 41 to 134, within
-    15 of each other) or the light theme's (200 to 250), and a cursor reads
-    ({!cursor}). The dark HOME menu passes too (its grey, its tile cursor's
-    cyan): look for the keyboard only where it opens. *)
+    of the frame) is either theme's grey keys ({!Keyboard_theme.keys_shown}),
+    and a cursor reads ({!cursor}). The dark HOME menu passes too (its grey, its
+    tile cursor's cyan): look for the keyboard only where it opens. *)
 
 val cursor : Effects.measurements -> key option
 (** The key under the cursor in the first four rows, from its border's cyan (red

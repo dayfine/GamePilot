@@ -61,7 +61,7 @@ The runner opens the main menu when saving after a checkpoint. With saving disab
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.17-back-to-cortondo --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.20-west-province-area-one-central --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -130,8 +130,11 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.15-academy-entrance | Blueberry Academy's entrance plaza and welcome |
 | 02.16-terarium | Blueberry Academy's Terarium |
 | 02.17-back-to-cortondo | Fly back from the Terarium to Cortondo West (Paldea) |
+| 02.18-cortondo-west-switchback | Ride from Cortondo West up the road's switchback |
+| 02.19-west-bank-road | Ride the river's east bank road to the bridge |
+| 02.20-west-province-area-one-central | Ride over the bridge to West Province (Area One) Central |
 
-<!-- plans: b04839e11d8f -->
+<!-- plans: 17e3d91babf3 -->
 <!-- /generated -->
 
 ## When it stops

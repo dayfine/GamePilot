@@ -56,7 +56,7 @@ cd src && opam exec -- dune exec -- gamepilot run bdsp.underground \
 |---|---|
 | 01-underground-farm | Farm Mysterious Shards and treasures in the Grand Underground |
 
-<!-- plans: 4248eb04131c -->
+<!-- plans: ed8da0d9b5dc -->
 <!-- /generated -->
 
 1. **Startup transit:** Checks `Underground_screen.in_underground` (the Diglett `XX/40` HUD). If

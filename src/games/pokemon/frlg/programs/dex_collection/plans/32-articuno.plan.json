@@ -20,6 +20,7 @@
       },
       {
         "id": "static_rng",
+        "time_limit_s": 1800,
         "kind": "game_action",
         "action": "static_rng",
         "args": {"species": "articuno", "advances": [900, 4000], "ball": "luxury-ball", "balls": 99, "catch_mode": "phase1", "visual_shiny_check": true, "cal_ball_row": 1, "attempts": 25},
@@ -31,6 +32,6 @@
   "metadata": {
     "phase": "testing",
     "preconditions": {"free_party_slots": 1},
-    "notes": "Starts where 31-seafoam-articuno-front saves, in front of Articuno with the Spore Parasect leading, Scyther (False Swipe) second and a free party slot. A static RNG resets the console, so it runs on the Switch: on mGBA only its plan is checked. Its catch is Articuno, which is no version exclusive: run it with --options target=specific-list --options species=articuno."
+    "notes": "Starts where 31-seafoam-articuno-front saves, in front of Articuno with the Spore Parasect leading, Scyther (False Swipe) second and a free party slot. A static RNG resets the console, so it runs on the Switch: on mGBA only its plan is checked. Its catch is Articuno, which is no version exclusive: run it with --options target=specific-list --options species=articuno. static_rng's time_limit_s, 30 min: an RNG wait that follows the target advance; the longest recorded took 641 s (2026-11-30-32-articuno-testing-6) and one that failed 1110 s."
   }
 }

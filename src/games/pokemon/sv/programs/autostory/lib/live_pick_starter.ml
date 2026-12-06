@@ -16,7 +16,7 @@ let read_screen () =
   Option.fold ~none:Pick_starter.nothing ~some:screen_of
     (Switch.Fresh_frame.read ())
 
-let probes ~picture (t : Live_overworld.templates) =
+let probes ~picture (t : Sv_walk.Live_overworld.templates) =
   Main_menu.probes ~picture @ Yes_no.probes ~picture
   @ Dialog_box.probes ~picture @ Overworld.probes ~picture
   @ Map_screen.probes ~picture

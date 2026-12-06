@@ -9,6 +9,9 @@ module Walk_args = Walk_args
 module Fly_route = Fly_route
 (** {!Fly_route}: a fly's map region and cursor move, from its places. *)
 
+module Barrage_step = Barrage_step
+(** {!Barrage_step}: one step of a Star Barrage's Let's Go script. *)
+
 (** Where the player stands: a zone ({!Engine_rules.Zone_pose}). *)
 module Pose :
   Engine_rules.POSE
@@ -128,6 +131,19 @@ module Action : sig
     | Olive_roll
         (** A plan's [olive_roll]: run the Cortondo Olive Roll minigame course
             inside the arena until the finish line cutscene starts. *)
+    | Star_barrage of {
+        steps : Barrage_step.t list;
+        lets_go_wait_ms : int;
+        end_wait_ms : int;
+      }
+        (** A plan's [star_barrage]: a Team Star base's Star Barrage, played as
+            the fork's script of walks, camera turns and Let's Go presses
+            (checkpoint 33 in PokemonSV_AutoStory_Segment_15.cpp), each Let's Go
+            followed by [lets_go_wait_ms] (a plan's ["lets_go_wait_ms"], default
+            6000), then [end_wait_ms] (default 20000). It ends when the minimap
+            goes (the barrage won, the boss's scene), as the fork's run under a
+            no-minimap watcher; a script played out with the minimap still up
+            fails. *)
     | Fly of {
         from : string;  (** The fly place the player stands at. *)
         to_ : string;  (** The fly place to fly to. *)
@@ -137,6 +153,12 @@ module Action : sig
         (** A plan's [fly]: open the map, switch to [to_]'s region when it is
             not [from]'s, optionally zoom, move the cursor to [to_] ([route]),
             and confirm fast travel until back in the overworld. *)
+    | Fly_to_overlapping_flypoint
+        (** A plan's [fly_to_overlapping_flypoint]: open the map, zoom out once
+            and fly to the flypoint under the cursor, the place the player
+            stands at (a Pokémon Center), until back in the overworld; fails
+            when the menu there has no "Fly here". The end proof of a walk that
+            ends at a Pokémon Center, as the fork's checkpoints end. *)
 
   include Engine_rules.ACTION with type t := t
 end

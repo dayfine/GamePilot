@@ -95,6 +95,13 @@ or val → **FAIL** naming it. Applies to `lib/` interfaces; a variant whose con
 all (`Mono | Stereo`) still needs one line on what the type is for. The lint `interface_docs`
 (R11) finds a missing doc; this row judges what it says, and new items in a file it still waives.
 
+A comment says what the code does and why, and nothing about how the fact was found (R32): a
+date, a console, a run, a checkpoint, a PR number, who asked, or the cases handled so far, in a
+new or changed comment of an `.ml` or `.mli` → **FAIL** naming the line and where the text
+belongs (the commit, the PR body, the plan's `notes`, a test). The lint `comment_provenance`
+finds dates and console names in files it does not waive; a PR that **adds** a
+`comment_provenance` line to the exceptions file → **FAIL**.
+
 ### S6 Readable tests
 
 - One expectation per fact: a long expected string that packs several facts (a whole trace, a

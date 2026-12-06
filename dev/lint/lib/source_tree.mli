@@ -17,5 +17,8 @@ val under_no_exceptions_root : Config.t -> string -> bool
 val under_interface_docs_root : Config.t -> string -> bool
 (** The path is inside an [interface_docs] tree. *)
 
+val under_comment_provenance_root : Config.t -> string -> bool
+(** The path is inside a [comment_provenance] tree. *)
+
 val read : string -> string
 (** The whole contents of a file. *)

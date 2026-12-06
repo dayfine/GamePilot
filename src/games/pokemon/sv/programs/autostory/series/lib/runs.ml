@@ -7,7 +7,7 @@ module Live_new_game = Sv_autostory.Live_new_game
 module Live_settings = Sv_autostory.Live_change_settings
 module Live_map_tutorial = Sv_autostory.Live_map_tutorial
 module Live_pick_starter = Sv_autostory.Live_pick_starter
-module Live_walk_and_talk = Sv_autostory.Live_walk_and_talk
+module Live_walk_and_talk = Sv_walk.Live_walk_and_talk
 
 let ( let* ) = Result.bind
 
@@ -57,7 +57,7 @@ let play_new_game (inputs : Sv_inputs.t) ~log ~(backend : Wire.backend) choices
         (Engine_run.Failure.cause ~repeats:true "bad_args"
            "new_game: its choices were not checked before the run")
 
-(* A checkpoint of {!Sv_autostory.Walk_and_talk}'s events holds their probes
+(* A checkpoint of {!Sv_walk.Walk_and_talk}'s events holds their probes
    from the first to the last. *)
 let holding_walk_probes (inputs : Sv_inputs.t) checkpoint
     ~(backend : Wire.backend) play =
@@ -68,6 +68,7 @@ let holding_walk_probes (inputs : Sv_inputs.t) checkpoint
 
 let run_checkpoint ~mode (inputs : Sv_inputs.t) ~save_end checkpoint ~log
     ~backend report =
+  let memory = Live_walk_and_talk.memory () in
   let run ~on_event =
     holding_walk_probes inputs checkpoint ~backend @@ fun () ->
     Story.run ~on_event ~save_end ~log ~backend ~l_stick_png:inputs.l_stick_png
@@ -83,7 +84,8 @@ let run_checkpoint ~mode (inputs : Sv_inputs.t) ~save_end checkpoint ~log
       ~rescue_legendary:
         (Sv_autostory.Live_rescue_legendary.run ~picture:backend.viewport ~log)
       ~walk_and_talk:
-        (Live_walk_and_talk.run ~picture:backend.viewport ~log inputs.overworld)
+        (Live_walk_and_talk.run ~memory ~picture:backend.viewport ~log
+           inputs.overworld)
       ~save:(Sv_actions.Live_tutorial_save.run ~picture:backend.viewport ~log)
       checkpoint
   in
@@ -107,9 +109,7 @@ let run_trial ~mode ~policy ~save_after_pass ~retries_override ~runs_dir daemons
   let checkpoint = plan.checkpoint in
   let retries = Option.value retries_override ~default:plan.retries in
   let save_end = Series_chain.should_save_end ~policy ~save_after_pass trial in
-  let reload =
-    Switch_series.reload_game_save Sv_autostory.Live_enter_save.run
-  in
+  let reload = Switch_series.reload_game_save Sv_actions.Live_enter_save.run in
   let watch_run = watch_run_of progress in
   (* 00.00-new-game launches the run's game by its title itself. *)
   let check_game =
@@ -219,7 +219,7 @@ let replay_body ~reload ~save_end inputs checkpoint ~log
   if not reload then run ()
   else
     match
-      Switch_series.reload_game_save Sv_autostory.Live_enter_save.run ~log
+      Switch_series.reload_game_save Sv_actions.Live_enter_save.run ~log
         ~picture:backend.viewport
     with
     | Ok () -> run ()
