@@ -26,5 +26,9 @@ val run : game_steps -> nudge list -> (unit, Engine_run.Failure.cause) result
 (** Opens the Town Map, nudges its cursor, calls the taxi to where it rests and
     waits for the landing. *)
 
+val nudges_to : string -> (nudge list, string) result
+(** The Town Map nudges to a named taxi place, from where the cursor starts
+    there; [Error] naming the known places for any other name. *)
+
 val nudges_of_args : Json_field.obj -> (nudge list, string) result
-(** An event's [cursor]: a list of [[heading, hold_ms]] pairs. *)
+(** An event's [to]: the taxi place's name, as {!nudges_to} knows it. *)

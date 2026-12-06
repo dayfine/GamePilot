@@ -36,12 +36,9 @@
         "id": "fly_to_west_center",
         "kind": "game_action",
         "action": "fly_taxi",
-        "why": "The Town Map's cursor starts on Motostoke's middle: left onto Route 3, then a tap right snaps it onto the west Pok\u00e9mon Center's taxi point.",
+        "why": "The Flying Taxi from the Town Map to Motostoke's west Pok\u00e9mon Center.",
         "args": {
-          "cursor": [
-            [270, 250],
-            [90, 90]
-          ]
+          "to": "motostoke_west_pokemon_center"
         }
       },
       {

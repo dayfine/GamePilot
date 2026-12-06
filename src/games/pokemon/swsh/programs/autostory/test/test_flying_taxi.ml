@@ -57,23 +57,24 @@ let test_bad_nudge_stops _ =
           (equal_to ~printer:Fun.id "taxi_cursor")));
   assert_that (seen ()) (lines [ "menu"; "Down"; "A" ])
 
+let show_nudges nudges =
+  String.concat "; "
+    (List.map
+       (fun (n : Taxi.nudge) -> Printf.sprintf "%.0f/%d" n.heading n.hold_ms)
+       nudges)
+
 let test_args _ =
   assert_that
-    (Result.map
-       (List.map (fun (n : Taxi.nudge) ->
-            Printf.sprintf "%.0f/%d" n.heading n.hold_ms))
-       (Taxi.nudges_of_args
+    (Taxi.nudges_of_args [ ("to", `String "motostoke_west_pokemon_center") ])
+    (is_ok_and_holds
+       (equal_to ~printer:show_nudges
           [
-            ( "cursor",
-              `List
-                [ `List [ `Int 270; `Int 250 ]; `List [ `Float 90.; `Int 90 ] ]
-            );
-          ]))
-    (is_ok_and_holds (lines [ "270/250"; "90/90" ]));
+            { Taxi.heading = 270.; hold_ms = 250 };
+            { heading = 90.; hold_ms = 90 };
+          ]));
   assert_that (Taxi.nudges_of_args []) is_error;
-  assert_that
-    (Taxi.nudges_of_args [ ("cursor", `List [ `List [ `Int 90; `Int 0 ] ]) ])
-    is_error
+  assert_that (Taxi.nudges_of_args [ ("to", `String "nowhere") ]) is_error;
+  assert_that (Taxi.nudges_of_args [ ("to", `Int 3) ]) is_error
 
 let () =
   run_test_tt_main
