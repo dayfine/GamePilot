@@ -12,13 +12,14 @@
     [stall_steps] chase steps without progress the herd stops chasing until the
     sweep's next goal ({!Wooloo_progress}).
 
-    {b The end.} A sweep that saw no wool in the pen (wool at the mat does not
-    count; nor does a target it then ignored as unmoving) ends the herd: the pen
-    is empty. A screen that is not the field (a trainer's challenge, a cutscene,
-    the bales falling) is cleared ([clear_screen], as a walk clears a battle)
-    and the herd sweeps again from where it stands, so a pen whose last Wooloo
-    landed ends on that sweep. [max_sweeps] sweeps in a row without progress
-    fail [herd_stalled]. *)
+    {b The end.} The pen is done when its bales have fallen ({!Wooloo_pen_end}):
+    once seen, they are missing with the mat near, or missing for many looks
+    north. Only a herd that never saw the bales ends on a sweep that saw no wool
+    in the pen (wool at the mat does not count; nor does a target it then
+    ignored as unmoving). A screen that is not the field (a trainer's challenge,
+    a cutscene, the bales falling) is cleared ([clear_screen], as a walk clears
+    a battle) and the herd sweeps again from where it stands. [max_sweeps]
+    sweeps in a row without progress fail [herd_stalled]. *)
 
 type look = {
   on_field : bool;
@@ -28,6 +29,13 @@ type look = {
       (** The wool in the pen: not at the mat. *)
   landed : int;  (** Wool blobs at the mat, for the log. *)
   player : Wooloo_push.point option;  (** The player's shirt, if found. *)
+  bales : bool;  (** The pen's bales are in view ({!Swsh_readers.Hay_bales}). *)
+  mat_near : bool;
+      (** A mat is beside or ahead of the player, near enough that standing
+          bales beyond it would show. *)
+  mat_behind : bool;
+      (** The last pen's mat is in view south of the player: the pen's south
+          edge. *)
 }
 (** One frame, as the herd reads it. *)
 
@@ -63,11 +71,13 @@ type summary = {
 
 val run :
   game_steps -> Swsh_rules.herd -> (summary, Engine_run.Failure.cause) result
-(** Herds until a sweep finds the pen empty. Fails [herd_no_field] if the field
-    does not show within 5 s (at the start, or after a cleared screen),
-    [herd_stalled] after [max_sweeps] sweeps without progress, and
-    [herd_out_of_steps] after [max_steps] steps; a failure to clear a screen is
-    its own. Logs every step (where the sweep is, the wool in the pen and at the
-    mat, which wool moved, the move, look and move times and how long the player
-    moved), a line per lane and per sweep with its time and the wool in the pen
-    at its start and end, and a closing line with the counts and time. *)
+(** Herds until the pen's bales fall (or, if it never saw them, until a sweep
+    finds the pen empty). Fails [herd_no_field] if the field does not show
+    within 5 s (at the start, or after a cleared screen), [herd_stalled] after
+    [max_sweeps] sweeps without progress, and [herd_out_of_steps] after
+    [max_steps] steps; a failure to clear a screen is its own. Logs every step
+    (where the sweep is, the wool in the pen and at the mat, which wool moved,
+    the move, look and move times and how long the player moved), a line per
+    goal with its time, a line per lane and sweep with its time and the wool in
+    the pen at its start and end, and a closing line with the counts and time.
+*)

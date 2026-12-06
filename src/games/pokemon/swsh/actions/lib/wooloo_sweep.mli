@@ -15,10 +15,14 @@
     Where the player is comes from the holds: how long each moved (not the time
     it stood against something) east and north, in ms of stick, from the west
     wall and the start row ({!position}). The west wall, and the south wall of a
-    closed pen, reset it.
+    closed pen, reset it; so does the start row, found by its landmark: the last
+    pen's mat in view south of the player. Time alone drifts (a push into a
+    Wooloo counts as moving), so a return south ends at the mat, or at the
+    latest where the herd's moves north are undone.
 
     A goal ends when two steps in a row do not move (a wall, or a hedge that
-    blocks a lane), when the position reaches it, or after 60 steps. *)
+    blocks a lane), when the position reaches it, or after 20 steps (a lane's)
+    or 60 (the corner's). *)
 
 type position = {
   east_ms : float;  (** East of the west wall. *)
@@ -37,7 +41,9 @@ val moved : position -> heading_deg:float -> moved_ms:float -> position
 type kind =
   | South_wall  (** South until a wall: the south wall of a closed pen. *)
   | West_wall  (** West until a wall. *)
-  | Start_row  (** South to the start row. *)
+  | Start_row
+      (** South to the start row: until the last pen's mat shows below the
+          player, and never further south than the herd has gone north. *)
   | Column  (** East or west to the lane's column. *)
   | Far_wall  (** North until a wall: the far end or a hedge. *)
 
@@ -58,8 +64,10 @@ val start :
   number:int -> south_wall:bool -> lanes:int -> lane_ms:int -> position -> t
 (** Sweep [number] from where the player is. *)
 
-val settle : t -> t
-(** Drop the goals the position has reached. *)
+val settle : t -> mat_behind:bool -> t
+(** Drop the goals the position has reached; [mat_behind] (the last pen's mat in
+    view south of the player) reaches the start row, which becomes the
+    position's row 0. *)
 
 type step = { heading_deg : float; hold_ms : int }
 (** One short hold. *)
@@ -70,7 +78,8 @@ val next_step : t -> step_ms:int -> step option
 
 val after_step : t -> step -> moved_ms:float -> stalled:bool -> t * goal option
 (** Count a sweep step that moved for [moved_ms] (and whether it stalled), and
-    the goal it ended, if it did. *)
+    the goal it ended, if it did: after 2 steps in a row that did not move, or
+    20 steps on a lane's goal (60 on the corner's). *)
 
 val chased : t -> heading_deg:float -> moved_ms:float -> t
 (** A chase hold moved the player: only the position changes. *)

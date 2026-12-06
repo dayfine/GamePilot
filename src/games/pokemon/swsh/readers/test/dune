@@ -40,11 +40,23 @@
  (name test_wooloo_mat)
  (modules test_wooloo_mat)
  (deps
-  (glob_files fixtures/wooloo*.jsonl))
+  (glob_files fixtures/*.jsonl))
  (libraries
   ounit2
   matchers
   gamepilot.effects
   gamepilot.wire
+  gamepilot.swsh_readers
+  image_probe_fixtures))
+
+(test
+ (name test_hay_bales)
+ (modules test_hay_bales)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
   gamepilot.swsh_readers
   image_probe_fixtures))

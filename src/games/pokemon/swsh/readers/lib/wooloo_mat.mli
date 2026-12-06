@@ -18,3 +18,19 @@ val read : Effects.measurements -> Wire.Blob_find.blob list
 val beyond : Wire.Blob_find.blob list -> Wooloo_flock.blob -> bool
 (** Whether a blob's centre is level with or north of a mat's bottom edge: on
     the mat, or beside it (the count board). *)
+
+val north_of :
+  player_y:float -> Wire.Blob_find.blob list -> Wire.Blob_find.blob list
+(** The mats wholly north of the player's row: the pen's own, where its Wooloo
+    land. A mat the player stands on is the last pen's. Here and below, the blue
+    inside a mat's pictures, a blob inside another, goes with its mat. *)
+
+val south_of :
+  player_y:float -> Wire.Blob_find.blob list -> Wire.Blob_find.blob list
+(** The mats wholly south of the player's row: the last pen's, at this pen's
+    south edge. *)
+
+val beside_or_ahead : player_y:float -> Wire.Blob_find.blob list -> bool
+(** Whether a mat's top edge is north of the player's row and far enough down
+    the frame that the bales beyond it, if standing, are clear of the top strip.
+*)

@@ -83,3 +83,6 @@ let describe m (target : Flock.blob) =
   Printf.sprintf "%s (%.0f, %.0f) r %.0f: %.0f deg %d ms, settle %d ms"
     (kind_name m.kind) target.x target.y target.radius m.heading_deg m.hold_ms
     m.settle_ms
+
+let ahead ~player (b : Flock.blob) =
+  Float.abs (b.x -. player.x) < b.radius +. clearance_px && b.y < player.y

@@ -81,10 +81,57 @@ let test_wool_at_the_mat _ =
          ("walk-through-4.jpg", (4, 1));
        ])
 
+(* Run frames of the herd (images/pens/, fixtures/pens.probes.jsonl), seen from
+   the player's row: the wool in the pen and at the pen's own mat (north of
+   the player), whether the last pen's mat is south of the player (the pen's
+   south edge), and whether a mat is beside or ahead of the player, near enough
+   that its bales would show. On the last pen's mat at the start, the wool
+   ahead is this pen's. *)
+let pens = fixture "fixtures/pens.probes.jsonl"
+let usual_player_y = 575.
+
+let from_player (image, probes) =
+  let m : Effects.measurements = { seq = 0; t_ms = 0.; probes } in
+  let player_y =
+    Option.fold ~none:usual_player_y ~some:snd (Wooloo_flock.player m)
+  in
+  let mats = Wooloo_mat.read m in
+  let at_mat, in_pen =
+    List.partition
+      (Wooloo_mat.beyond (Wooloo_mat.north_of ~player_y mats))
+      (Wooloo_flock.wool m)
+  in
+  ( image,
+    ( (List.length in_pen, List.length at_mat),
+      Wooloo_mat.south_of ~player_y mats <> [],
+      Wooloo_mat.beside_or_ahead ~player_y mats ) )
+
+let test_from_the_player _ =
+  assert_that
+    (List.map from_player pens)
+    (equal_to
+       ~printer:(fun l ->
+         String.concat "\n"
+           (List.map
+              (fun (i, ((a, b), s, n)) ->
+                Printf.sprintf "(%S, ((%d, %d), %b, %b));" i a b s n)
+              l))
+       [
+         ("bales-far.jpg", ((1, 3), false, false));
+         ("bales-near-mat.jpg", ((1, 2), false, true));
+         ("lane-bright-dirt.jpg", ((0, 0), false, false));
+         ("next-pen-dirt.jpg", ((2, 0), false, false));
+         ("pen-done-at-mat.jpg", ((1, 4), false, true));
+         ("pen-done-beside-mat.jpg", ((4, 0), false, true));
+         ("previous-mat-below.jpg", ((0, 0), true, false));
+         ("start-on-previous-mat.jpg", ((4, 0), false, true));
+       ])
+
 let () =
   run_test_tt_main
     ("wooloo_mat"
     >::: [
            "mat in view" >:: test_mat_in_view;
            "wool at the mat" >:: test_wool_at_the_mat;
+           "from the player" >:: test_from_the_player;
          ])

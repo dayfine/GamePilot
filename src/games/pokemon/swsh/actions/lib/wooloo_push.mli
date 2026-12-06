@@ -65,3 +65,7 @@ val move_toward : player:point -> Swsh_readers.Wooloo_flock.blob -> move
     {!Down} by {!hold_for} the gap; more than 45 px off its column, {!Align} by
     {!hold_for} the offset; otherwise {!Push} north for 1200 ms and settle 1200
     ms. Other moves settle 150 ms. *)
+
+val ahead : player:point -> Swsh_readers.Wooloo_flock.blob -> bool
+(** Whether a blob is north of the player and within {!clearance_px} of its
+    column: a walk north pushes it. *)

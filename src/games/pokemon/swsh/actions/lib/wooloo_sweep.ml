@@ -51,16 +51,24 @@ let column_ms t n =
 
 let to_column t n = column_ms t n -. t.position.east_ms
 
-let reached t goal =
+(* The start row is where the last pen's mat shows below the player, or, with
+   no mat in view, back as far south as the herd has gone north. *)
+let reached t ~mat_behind goal =
   match (goal.kind, goal.lane) with
-  | Start_row, _ -> t.position.north_ms <= reach_ms
+  | Start_row, _ -> mat_behind || t.position.north_ms <= reach_ms
   | Column, Some n -> Float.abs (to_column t n) <= reach_ms
   | _ -> false
 
-let rec settle t =
+let rec settle t ~mat_behind =
   match t.goals with
-  | goal :: rest when reached t goal ->
-      settle { t with goals = rest; stalls = 0; goal_steps = 0 }
+  | goal :: rest when reached t ~mat_behind goal ->
+      let position =
+        if goal.kind = Start_row then { t.position with north_ms = 0. }
+        else t.position
+      in
+      settle
+        { t with goals = rest; position; stalls = 0; goal_steps = 0 }
+        ~mat_behind
   | _ -> t
 
 type step = { heading_deg : float; hold_ms : int }
@@ -86,7 +94,14 @@ let next_step t ~step_ms =
 (* A step that moved less than this did not move. *)
 let still_ms = 100.
 let stalls_to_end = 2
-let max_goal_steps = 60
+
+(* A lane's goal gives up sooner than the corner's: the next lane covers what
+   it missed. *)
+let lane_goal_steps = 20
+let corner_goal_steps = 60
+
+let max_goal_steps goal =
+  match goal.lane with Some _ -> lane_goal_steps | None -> corner_goal_steps
 
 let anchored position = function
   | West_wall -> { position with east_ms = 0. }
@@ -99,7 +114,8 @@ let after_step t step ~moved_ms ~stalled =
   let stalls = if still then t.stalls + 1 else 0 in
   let goal_steps = t.goal_steps + 1 in
   match t.goals with
-  | goal :: rest when stalls >= stalls_to_end || goal_steps >= max_goal_steps ->
+  | goal :: rest
+    when stalls >= stalls_to_end || goal_steps >= max_goal_steps goal ->
       ( {
           t with
           goals = rest;

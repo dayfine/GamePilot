@@ -25,3 +25,30 @@ let read m = Switch.Find_probe.read m probe_id
 
 let beyond mats (b : Wooloo_flock.blob) =
   List.exists (fun (mat : Wire.Blob_find.blob) -> b.y <= mat.y +. mat.h) mats
+
+let inside (outer : Wire.Blob_find.blob) (b : Wire.Blob_find.blob) =
+  outer != b && b.x >= outer.x && b.y >= outer.y
+  && b.x +. b.w <= outer.x +. outer.w
+  && b.y +. b.h <= outer.y +. outer.h
+
+(* The blue inside a mat's white pictures reads as mats of its own: a blob
+   inside another goes with it. *)
+let outer mats =
+  List.filter (fun b -> not (List.exists (fun o -> inside o b) mats)) mats
+
+let north_of ~player_y mats =
+  List.filter
+    (fun (mat : Wire.Blob_find.blob) -> mat.y +. mat.h < player_y)
+    (outer mats)
+
+let south_of ~player_y mats =
+  List.filter (fun (mat : Wire.Blob_find.blob) -> mat.y > player_y) (outer mats)
+
+(* A mat whose top edge is this far down the frame has the bales beyond it
+   clear of the top strip. *)
+let near_top = 250.
+
+let beside_or_ahead ~player_y mats =
+  List.exists
+    (fun (mat : Wire.Blob_find.blob) -> mat.y >= near_top && mat.y < player_y)
+    (outer mats)

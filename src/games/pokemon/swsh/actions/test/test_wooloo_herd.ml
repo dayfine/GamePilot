@@ -1,8 +1,9 @@
-(* Unit tests for Swsh_actions.Wooloo_push, Wooloo_sweep, Wooloo_track,
-   Wooloo_progress and Wooloo_herd: which Wooloo is herded and the move toward
-   it, a sweep's goals and steps, blob tracking, progress and the blacklist,
-   and the herd's closed loop in a fake pen (walls, chases, cleared screens and
-   the end). *)
+(* Unit tests for Swsh_actions.Wooloo_push, Wooloo_sweep, Wooloo_timing,
+   Wooloo_pen_end, Wooloo_track, Wooloo_progress and Wooloo_herd: which Wooloo
+   is herded and the move toward it, a sweep's goals and steps, goal times,
+   the pen's end on its bales, blob tracking, progress and the blacklist, and
+   the herd's closed loop in a fake pen (walls, chases, cleared screens and the
+   end). *)
 
 open OUnit2
 open Matchers
@@ -12,6 +13,8 @@ module Sweep = Swsh_actions.Wooloo_sweep
 module Track = Swsh_actions.Wooloo_track
 module Progress = Swsh_actions.Wooloo_progress
 module Herd = Swsh_actions.Wooloo_herd
+module Timing = Swsh_actions.Wooloo_timing
+module Pen_end = Swsh_actions.Wooloo_pen_end
 
 let wool ?(cut = false) ?(r = 40.) x y : Flock.blob =
   { kind = Wool; x; y; area = 3000.; radius = r; cut }
@@ -108,7 +111,7 @@ let step =
     | None -> "none"
     | Some (s : Sweep.step) -> Printf.sprintf "%.0f/%d" s.heading_deg s.hold_ms)
 
-let next t = Sweep.next_step (Sweep.settle t) ~step_ms:500
+let next t = Sweep.next_step (Sweep.settle t ~mat_behind:false) ~step_ms:500
 
 let test_sweep_steps _ =
   let away = Sweep.{ east_ms = -800.; north_ms = 1200. } in
@@ -120,7 +123,9 @@ let test_sweep_steps _ =
   (* On the row: the west wall, ended by two steps that do not move, which
      sets the column to 0. *)
   let t =
-    Sweep.settle { t with position = { t.position with north_ms = 0. } }
+    Sweep.settle
+      { t with position = { t.position with north_ms = 0. } }
+      ~mat_behind:false
   in
   let s = { Sweep.heading_deg = 270.; hold_ms = 500 } in
   assert_that (next t) (step (Some s));
@@ -151,11 +156,92 @@ let test_goal_gives_up _ =
   in
   let s = { Sweep.heading_deg = 270.; hold_ms = 500 } in
   let rec walk t n =
-    match Sweep.after_step (Sweep.settle t) s ~moved_ms:500. ~stalled:false with
+    let t = Sweep.settle t ~mat_behind:false in
+    match Sweep.after_step t s ~moved_ms:500. ~stalled:false with
     | _, Some g -> (n, Sweep.goal_name g)
     | t, None -> walk t (n + 1)
   in
-  assert_that (walk t 1) (equal_to (60, "west wall"))
+  assert_that (walk t 1) (equal_to (60, "west wall"));
+  (* A lane's goal gives up after 20. *)
+  let t = { t with goals = List.tl (List.tl (List.tl t.goals)) } in
+  assert_that (goals t) (names [ "lane 1 far wall"; "lane 1 start row" ]);
+  assert_that (walk t 1) (equal_to (20, "lane 1 far wall"))
+
+let test_start_row_at_the_last_mat _ =
+  (* Far north by the count of time, the last pen's mat shows below the
+     player: the start row is reached and becomes row 0. *)
+  let t =
+    Sweep.start ~number:1 ~south_wall:false ~lanes:1 ~lane_ms:1000
+      Sweep.{ east_ms = 0.; north_ms = 9000. }
+  in
+  assert_that
+    (goals (Sweep.settle t ~mat_behind:false))
+    (names
+       [
+         "start row";
+         "west wall";
+         "lane 1 column";
+         "lane 1 far wall";
+         "lane 1 start row";
+       ]);
+  let t = Sweep.settle t ~mat_behind:true in
+  assert_that (goals t)
+    (names
+       [ "west wall"; "lane 1 column"; "lane 1 far wall"; "lane 1 start row" ]);
+  assert_that t.position.north_ms (equal_to ~printer:string_of_float 0.)
+
+let test_goal_lines _ =
+  let t =
+    Sweep.start ~number:1 ~south_wall:false ~lanes:1 ~lane_ms:1000 Sweep.origin
+  in
+  let timing, lines = Timing.follow Timing.start t ~now:0. ~wool:0 in
+  assert_that lines (names []);
+  let timing, lines = Timing.follow timing t ~now:500. ~wool:0 in
+  assert_that lines (names []);
+  let t = { t with goals = List.tl t.goals } in
+  let timing, lines = Timing.follow timing t ~now:2500. ~wool:0 in
+  assert_that lines (names [ "SwSh herd sweep 1, start row: 2.5 s." ]);
+  let _, lines =
+    Timing.follow timing { t with goals = [] } ~now:4000. ~wool:0
+  in
+  assert_that lines (names [ "SwSh herd sweep 1, west wall: 1.5 s." ])
+
+(* The pen's end. *)
+
+let reason = equal_to ~printer:(Option.value ~default:"none")
+
+let test_pen_end_on_the_bales _ =
+  let near t = Pen_end.note t ~bales:false ~mat_near:true in
+  (* Never seen: the mat near without bales is not the end (the last pen's
+     mat at the start). *)
+  assert_that (Pen_end.ended (near (near Pen_end.start))) (reason None);
+  let seen = Pen_end.note Pen_end.start ~bales:true ~mat_near:true in
+  assert_that (Pen_end.ended (near seen)) (reason None);
+  assert_that
+    (Pen_end.ended (near (near seen)))
+    (reason (Some "the bales are gone, the mat in view"));
+  (* A look with the bales in between starts the count again. *)
+  let again = Pen_end.note (near seen) ~bales:true ~mat_near:true in
+  assert_that (Pen_end.ended (near again)) (reason None)
+
+let test_pen_end_looking_north _ =
+  let seen = Pen_end.note Pen_end.start ~bales:true ~mat_near:false in
+  let rec look t n ~moved_ms =
+    if n = 0 then t
+    else
+      let t = Pen_end.moved t ~heading_deg:0. ~moved_ms in
+      look (Pen_end.note t ~bales:false ~mat_near:false) (n - 1) ~moved_ms
+  in
+  assert_that (Pen_end.ended (look seen 23 ~moved_ms:450.)) (reason None);
+  assert_that
+    (Pen_end.ended (look seen 24 ~moved_ms:450.))
+    (reason (Some "the bales have not shown in 24 looks north"));
+  (* Holds north that did not move, or other headings, do not count. *)
+  assert_that (Pen_end.ended (look seen 30 ~moved_ms:40.)) (reason None);
+  let east = Pen_end.moved seen ~heading_deg:90. ~moved_ms:450. in
+  assert_that
+    (Pen_end.ended (Pen_end.note east ~bales:false ~mat_near:false))
+    (reason None)
 
 let test_lane_lines _ =
   let t =
@@ -242,11 +328,27 @@ let test_progress_seen _ =
 
 type call = Hold of float * int | Clear [@@deriving show]
 
-let field ?player blobs : Herd.look =
-  { on_field = true; wool = blobs; landed = 0; player }
+let field ?player ?(bales = false) ?(mat_near = false) blobs : Herd.look =
+  {
+    on_field = true;
+    wool = blobs;
+    landed = 0;
+    player;
+    bales;
+    mat_near;
+    mat_behind = false;
+  }
 
 let off_field : Herd.look =
-  { on_field = false; wool = []; landed = 0; player = None }
+  {
+    on_field = false;
+    wool = [];
+    landed = 0;
+    player = None;
+    bales = false;
+    mat_near = false;
+    mat_behind = false;
+  }
 
 let far_ms = 1000.
 
@@ -462,6 +564,29 @@ let test_closed_pen_from_its_south_wall _ =
            Hold (180., 500); Hold (180., 500); Hold (180., 500); Hold (180., 500);
          ]))
 
+let test_ends_when_the_bales_fall _ =
+  (* The bales show on the first step (the first look is the wait for the
+     field); then the field shows the mat with no bales twice: the pen is done,
+     whatever wool is still in view. *)
+  let looks =
+    [
+      field [];
+      field ~bales:true [];
+      field ~mat_near:true [ wool 1300. 300. ];
+      field ~mat_near:true [ wool 1300. 300. ];
+    ]
+  in
+  let result, made, logs = herd looks in
+  assert_that (code result) (codes "ok");
+  assert_that (List.length made) (count 2);
+  has_line logs "SwSh herd: the bales are gone, the mat in view after 1 sweeps"
+
+let test_bales_standing_keep_the_pen_open _ =
+  (* Bales seen, then sweeps with no wool: not the end; the herd stalls. *)
+  let result, _, logs = herd [ field []; field ~bales:true [] ] in
+  assert_that (code result) (codes "herd_stalled");
+  has_line logs "SwSh herd: no progress in 3 sweeps"
+
 (* The reader's frame of the flock at the start: the nearest wool to the
    player's shirt is a Wooloo right ahead of it: push. *)
 let fixture =
@@ -504,6 +629,10 @@ let () =
            "offset sweep lanes" >:: test_offset_sweep_lanes;
            "goal gives up" >:: test_goal_gives_up;
            "lane lines" >:: test_lane_lines;
+           "start row at the last mat" >:: test_start_row_at_the_last_mat;
+           "goal lines" >:: test_goal_lines;
+           "pen end on the bales" >:: test_pen_end_on_the_bales;
+           "pen end looking north" >:: test_pen_end_looking_north;
            "track matches" >:: test_track_matches;
            "progress" >:: test_progress_rolled_and_fewer;
            "progress blacklist" >:: test_progress_blacklist;
@@ -520,5 +649,7 @@ let () =
            "stalled after max sweeps" >:: test_stalls_after_max_sweeps;
            "out of steps" >:: test_out_of_steps;
            "closed pen" >:: test_closed_pen_from_its_south_wall;
+           "bales fall" >:: test_ends_when_the_bales_fall;
+           "bales standing" >:: test_bales_standing_keep_the_pen_open;
            "flock start frame" >:: test_flock_start_frame;
          ])

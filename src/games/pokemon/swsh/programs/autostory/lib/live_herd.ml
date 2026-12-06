@@ -2,22 +2,39 @@ module Herd = Swsh_actions.Wooloo_herd
 module Monitor = Swsh_actions.Walk_monitor
 module Flock = Swsh_readers.Wooloo_flock
 module Mat = Swsh_readers.Wooloo_mat
+module Bales = Swsh_readers.Hay_bales
+module Push = Swsh_actions.Wooloo_push
 
 let not_field : Herd.look =
-  { on_field = false; wool = []; landed = 0; player = None }
+  {
+    on_field = false;
+    wool = [];
+    landed = 0;
+    player = None;
+    bales = false;
+    mat_near = false;
+    mat_behind = false;
+  }
 
-let player m =
-  Option.map (fun (x, y) -> Swsh_actions.Wooloo_push.{ x; y }) (Flock.player m)
+let player m = Option.map (fun (x, y) -> Push.{ x; y }) (Flock.player m)
 
+(* Seen from the player's row: wool lands on the pen's own mat, north of the
+   player; the last pen's mat, south of it, is the pen's south edge. *)
 let look_at m : Herd.look =
+  let player = player m in
+  let player_y = (Option.value player ~default:Push.usual_player).y in
+  let mats = Mat.read m in
   let at_mat, in_pen =
-    List.partition (Mat.beyond (Mat.read m)) (Flock.wool m)
+    List.partition (Mat.beyond (Mat.north_of ~player_y mats)) (Flock.wool m)
   in
   {
     on_field = Live_walk_screen.classify_walk m = Overworld;
     wool = in_pen;
     landed = List.length at_mat;
-    player = player m;
+    player;
+    bales = Bales.in_view m;
+    mat_near = Mat.beside_or_ahead ~player_y mats;
+    mat_behind = Mat.south_of ~player_y mats <> [];
   }
 
 let look () =
@@ -58,5 +75,5 @@ let run ~picture ~log ~clear_screen herd =
     { look; hold; wait; clear_screen; now = Effects.now; log }
   in
   Effects.with_probes
-    (Flock.probes ~picture @ Mat.probes ~picture)
+    (Flock.probes ~picture @ Mat.probes ~picture @ Bales.probes ~picture)
     (fun () -> Result.map ignore (Herd.run steps herd))

@@ -2,6 +2,9 @@ module Flock = Swsh_readers.Wooloo_flock
 module Push = Wooloo_push
 module Progress = Wooloo_progress
 module Sweep = Wooloo_sweep
+module Pen_end = Wooloo_pen_end
+module Timing = Wooloo_timing
+module Log = Wooloo_herd_log
 module Track = Wooloo_track
 module Failure = Engine_run.Failure
 
@@ -10,6 +13,9 @@ type look = {
   wool : Flock.blob list;
   landed : int;
   player : Push.point option;
+  bales : bool;
+  mat_near : bool;
+  mat_behind : bool;
 }
 
 type held = { moved_ms : float; stalled : bool }
@@ -40,7 +46,8 @@ type state = {
   walker : Sweep.t;
   previous : Flock.blob list;
   quiet_goals : int option;
-  lane : Sweep.lane_mark option;
+  timing : Timing.t;
+  pen_end : Pen_end.t;
   sweep_started_ms : float;
   sweep_wool : int;
   last_wool : int;
@@ -49,13 +56,10 @@ type state = {
 
 type next = Going of state | Ended of (summary, Failure.cause) result
 
-let ms_per_s = 1000.
-
 let tally steps st =
-  let s = (steps.now () -. st.started_ms) /. ms_per_s in
-  Printf.sprintf
-    "%d sweeps, %d steps (%d pushes), %d screens cleared, in %.1f s" st.sweeps
-    st.step st.pushes st.cleared s
+  Log.tally ~sweeps:st.sweeps ~steps:st.step ~pushes:st.pushes
+    ~cleared:st.cleared
+    ~elapsed_ms:(steps.now () -. st.started_ms)
 
 let finish steps st ~reason =
   steps.log (Printf.sprintf "SwSh herd: %s after %s." reason (tally steps st));
@@ -85,14 +89,14 @@ let log_step steps st look ~tracked ~what ~look_ms (held, took_ms) =
        tracked what look_ms took_ms held.moved_ms
        (if held.stalled then ", stalled" else ""))
 
-(* Lanes: a line each, from the first step toward a lane's goals to the last. *)
+(* Goals and lanes: a line each, from the first step toward one to the last. *)
 let follow_lanes steps st ~current =
   let walker = if current then st.walker else { st.walker with goals = [] } in
-  let lane, line =
-    Sweep.lane_change walker st.lane ~now:(steps.now ()) ~wool:st.last_wool
+  let timing, lines =
+    Timing.follow st.timing walker ~now:(steps.now ()) ~wool:st.last_wool
   in
-  Option.iter steps.log line;
-  { st with lane }
+  List.iter steps.log lines;
+  { st with timing }
 
 let lane_ended steps st = follow_lanes steps st ~current:false
 
@@ -123,7 +127,8 @@ let sweep_done steps herd st =
     (Sweep.sweep_line ~number:st.walker.number
        ~ms:(steps.now () -. st.sweep_started_ms)
        ~wool:(st.sweep_wool, st.last_wool));
-  if st.progress.seen = 0 then finish steps st ~reason:"the pen is empty"
+  if st.progress.seen = 0 && not st.pen_end.seen then
+    finish steps st ~reason:"the pen is empty"
   else start_sweep steps herd st
 
 let on_ok f = function Ok v -> f v | Error cause -> Ended (Error cause)
@@ -134,7 +139,11 @@ let walked steps st look ~tracked ~look_ms (s : Sweep.step) ((held, _) as moved)
     Sweep.after_step st.walker s ~moved_ms:held.moved_ms ~stalled:held.stalled
   in
   log_step steps st look ~tracked ~what:(Sweep.step_text s ended) ~look_ms moved;
-  Going { st with walker; progress = Progress.chase_started st.progress }
+  let pen_end =
+    Pen_end.moved st.pen_end ~heading_deg:s.heading_deg ~moved_ms:held.moved_ms
+  in
+  Going
+    { st with walker; pen_end; progress = Progress.chase_started st.progress }
 
 let sweep_step steps (herd : Swsh_rules.herd) st look ~tracked ~look_ms =
   match Sweep.next_step st.walker ~step_ms:herd.step_ms with
@@ -150,6 +159,7 @@ let chased st (target : Flock.blob) (move : Push.move) (held : held) =
   {
     st with
     walker = Sweep.chased st.walker ~heading_deg ~moved_ms;
+    pen_end = Pen_end.moved st.pen_end ~heading_deg ~moved_ms;
     progress = Progress.moved st.progress at ~pushing;
     pushes = (if pushing then st.pushes + 1 else st.pushes);
   }
@@ -164,11 +174,7 @@ let chase_move steps st look ~player ~tracked ~look_ms (target : Flock.blob) =
          Going (chased st target move held))
 
 let blacklist steps st (at : Push.point) =
-  steps.log
-    (Printf.sprintf
-       "SwSh herd %d: the target at (%.0f, %.0f) has not moved in %d steps; \
-        ignoring its spot for %d steps."
-       st.step at.x at.y st.progress.still Progress.blacklist_steps);
+  steps.log (Log.ignored ~step:st.step ~at ~still:st.progress.still);
   Going { st with progress = Progress.avoid st.progress ~step:st.step at }
 
 let aim steps st look ~player ~tracked ~look_ms (target : Flock.blob) =
@@ -178,26 +184,22 @@ let aim steps st look ~player ~tracked ~look_ms (target : Flock.blob) =
   if Progress.stuck progress then blacklist steps st at
   else chase_move steps st look ~player ~tracked ~look_ms target
 
-(* Wool in the player's column ahead, on the way to the far wall, is pushed by
-   the walk itself. *)
-let in_lane_ahead st ~(player : Push.point) (b : Flock.blob) =
+(* On the way to the far wall, the walk itself pushes the wool ahead. *)
+let in_lane_ahead st ~player b =
   match st.walker.goals with
-  | { kind = Far_wall; _ } :: _ ->
-      Float.abs (b.x -. player.x) < b.radius +. Push.clearance_px
-      && b.y < player.y
+  | { kind = Far_wall; _ } :: _ -> Push.ahead ~player b
   | _ -> false
 
 let quiet steps herd st look ~tracked ~look_ms =
   steps.log
-    (Printf.sprintf
-       "SwSh herd %d: no progress in %d chase steps; walking on to the %s."
-       st.step herd.Swsh_rules.stall_steps (Sweep.describe st.walker));
+    (Log.quiet ~step:st.step ~stall_steps:herd.Swsh_rules.stall_steps
+       ~where:(Sweep.describe st.walker));
   let st = { st with quiet_goals = Some (List.length st.walker.goals) } in
   sweep_step steps herd st look ~tracked ~look_ms
 
 let decide steps herd st look ~look_ms ~tracked =
   let step = st.step + 1 in
-  let walker = Sweep.settle st.walker in
+  let walker = Sweep.settle st.walker ~mat_behind:look.mat_behind in
   let progress = Progress.expire st.progress ~step in
   let st =
     follow_lanes steps { st with step; walker; progress } ~current:true
@@ -237,11 +239,7 @@ let rec await_field steps herd st ~since =
 (* A trainer's challenge, a cutscene or the bales falling: clear it, as a walk
    clears battles, and sweep again; a pen whose sweep finds no wool is done. *)
 let clear steps herd st =
-  steps.log
-    (Printf.sprintf
-       "SwSh herd %d: the screen left the field (a dialog, fade or battle); \
-        clearing it."
-       st.step);
+  steps.log (Log.left_field ~step:st.step);
   match steps.clear_screen () with
   | Error cause -> Ended (Error cause)
   | Ok () ->
@@ -252,8 +250,13 @@ let observe steps herd st look ~look_ms =
   let tracked = Track.describe ~before:st.previous ~after:look.wool in
   let progress = Progress.note_look st.progress look.wool in
   let last_wool = List.length look.wool in
-  let st = { st with progress; previous = look.wool; last_wool } in
-  decide steps herd st look ~look_ms ~tracked
+  let pen_end =
+    Pen_end.note st.pen_end ~bales:look.bales ~mat_near:look.mat_near
+  in
+  let st = { st with progress; previous = look.wool; last_wool; pen_end } in
+  match Pen_end.ended pen_end with
+  | Some reason -> finish steps (lane_ended steps st) ~reason
+  | None -> decide steps herd st look ~look_ms ~tracked
 
 let look_and_act steps herd st =
   let t0 = steps.now () in
@@ -285,7 +288,8 @@ let run steps (herd : Swsh_rules.herd) =
           ~lane_ms:herd.lane_ms Sweep.origin;
       previous = [];
       quiet_goals = None;
-      lane = None;
+      timing = Timing.start;
+      pen_end = Pen_end.start;
       sweep_started_ms = now;
       sweep_wool = 0;
       last_wool = 0;
