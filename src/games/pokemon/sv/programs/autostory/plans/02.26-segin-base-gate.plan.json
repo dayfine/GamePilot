@@ -37,39 +37,54 @@
               "radius": 8
             },
             {
-              "name": "lowland",
-              "to": [950, 285],
+              "name": "road_north_1",
+              "to": [925, 265],
               "radius": 8
             },
             {
-              "name": "lowland_1",
-              "to": [1000, 280],
+              "name": "road_north_2",
+              "to": [960, 225],
               "radius": 8
             },
             {
-              "name": "lowland_2",
-              "to": [1060, 250],
+              "name": "road_north_3",
+              "to": [1000, 185],
               "radius": 8
             },
             {
-              "name": "lowland_3",
-              "to": [1120, 230],
+              "name": "ridge_top",
+              "to": [1050, 150],
               "radius": 8
             },
             {
-              "name": "lowland_4",
-              "to": [1180, 215],
+              "name": "ridge_top_1",
+              "to": [1100, 132],
               "radius": 8
             },
             {
-              "name": "base_west",
-              "to": [1240, 205],
+              "name": "ridge_east",
+              "to": [1145, 155],
               "radius": 8
             },
             {
-              "name": "base_west_1",
-              "to": [1300, 210],
+              "name": "ridge_south",
+              "to": [1180, 195],
               "radius": 8
+            },
+            {
+              "name": "ridge_south_1",
+              "to": [1220, 240],
+              "radius": 8
+            },
+            {
+              "name": "gate_west",
+              "to": [1275, 268],
+              "radius": 8
+            },
+            {
+              "name": "gate_west_1",
+              "to": [1310, 262],
+              "radius": 6
             }
           ]
         }
@@ -85,8 +100,8 @@
           "route": [
             {
               "name": "base_gate",
-              "to": [1340, 228],
-              "radius": 8
+              "to": [1335, 245],
+              "radius": 4
             }
           ]
         }
