@@ -1,0 +1,42 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "DLC 2 (The Indigo Disk) unlock",
+    "notes": "Starts on the Blueberry Academy bridge with free control, where 02.14 ends. Walks along the bridge, through the gate and into the entrance plaza until the welcome scene starts, then presses A through the welcome (the uniform change, Cyrano and Lacey's talk) into its double battle, fights it (the next healthy member goes in when one faints), and presses A through the talk after, stopping the moment control returns: one more A would talk to a student on the battle court and start an optional battle. Ends with free control on the entrance plaza's battle court."
+  },
+  "checkpoint": {
+    "id": "02.15-academy-entrance",
+    "title": "Blueberry Academy's entrance plaza and welcome",
+    "events": [
+      {
+        "id": "to_entrance_plaza",
+        "kind": "walk",
+        "why": "along the bridge's wall, round the gate's pillar and into the entrance plaza, walking on until the welcome scene's first dialog",
+        "args": {
+          "legs": [[305.0, 2500], [250.0, 1800], [340.0, 6000]],
+          "end": "dialog_race",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "academy_welcome_battle",
+        "kind": "trainer_battle",
+        "why": "A through the welcome scene into its double battle on the court, then fight it, sending in the next healthy member when one faints",
+        "args": {
+          "confirm_intro": true,
+          "double": true
+        }
+      },
+      {
+        "id": "after_welcome_battle",
+        "kind": "mash_until_overworld",
+        "why": "A through the talk after the battle until control returns on the battle court",
+        "args": {}
+      }
+    ]
+  }
+}

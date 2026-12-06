@@ -34,9 +34,12 @@ let finish ~log = function
            (SB.describe (SB.Failed { why; summary })))
 
 let run ?(heal_max_uses = 0) ?(terastallize = false) ?(confirm_intro = false)
-    ~picture ~log () =
+    ?(double = false) ~picture ~log () =
   let with_hp = heal_max_uses > 0 in
   let script = script_for ~heal_max_uses in
-  Effects.with_probes (Battle_steps.probes ~with_hp ~picture ()) (fun () ->
-      let steps = Battle_steps.make ~terastallize ~confirm_intro ~log () in
+  Effects.with_probes
+    (Battle_steps.probes ~with_hp ~confirm_intro ~double ~picture ()) (fun () ->
+      let steps =
+        Battle_steps.make ~terastallize ~confirm_intro ~double ~log ()
+      in
       finish ~log (SB.run ~log steps script))

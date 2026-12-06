@@ -9,7 +9,13 @@ let bag_settle_ms = 1_200
 let bag_apply_wait_ms = 2_000
 let move_open_timeout_ms = 2_500
 let refuse_check_ms = 3_200
-let post_battle_a_after_ms = 65_000
+
+(* How long a battle's wait for its next event presses B before it presses A
+   (the talk after the battle), and how long it waits with nothing to press
+   before it calls the battle stalled. *)
+type waits = { post_battle_a_after_ms : int; idle_limit_ms : int }
+
+let waits = { post_battle_a_after_ms = 65_000; idle_limit_ms = 30_000 }
 let battle_menu_slots = 4
 let bag_slot = 2
 let bag_back_attempts = 3
@@ -21,11 +27,14 @@ let battle_menu () = Option.bind (read_frame ()) Battle_menu.read
 let move_menu () = Option.bind (read_frame ()) Battle_move_menu.read
 let party_menu () = Option.bind (read_frame ()) Battle_party_menu.read
 
-let probes ?(with_hp = false) ~picture () =
+let probes ?(with_hp = false) ?(confirm_intro = false) ?(double = false)
+    ~picture () =
   Overworld.probes ~picture
+  @ (if confirm_intro then Battle_intro.probes ~picture else [])
   @ Battle_menu.probes ~picture
   @ Battle_move_menu.probes ~picture
   @ Battle_party_menu.probes ~picture
+  @ (if double then Battle_party_health.probes ~picture else [])
   @ if with_hp then Battle_hp.probes ~picture else []
 
 let confirm_switch_in ~seen_battle =
@@ -58,27 +67,52 @@ let poll_event ~seen_battle =
       if overworld_shown () then `Event B.Battle_over else `Retry
   | _ -> poll_menu ~seen_battle
 
+(* An intro line is pressed only if it still shows, with no battle screen up,
+   a moment later: the action menu fades in (02.15 run 5, 2026-12-05). *)
+let pressable_line m = Battle_intro.line m && not (Battle_intro.battle_screen m)
+
+let intro_button () =
+  match read_frame () with
+  | Some m when pressable_line m -> (
+      wait_ms settle_ms;
+      match read_frame () with
+      | Some m when pressable_line m -> Some Wire.A
+      | Some _ | None -> None)
+  | Some _ | None -> None
+
 let advance_button ~seen_battle ~confirm_intro ~start now =
-  let confirm =
-    if !seen_battle then now - start >= post_battle_a_after_ms
-    else confirm_intro
-  in
-  if confirm then Wire.A else Wire.B
+  if !seen_battle then
+    Some
+      (if now - start >= waits.post_battle_a_after_ms then Wire.A else Wire.B)
+  else if confirm_intro then intro_button ()
+  else Some Wire.B
+
+(* Waiting with nothing to press is a stall, not a slow screen: a menu no
+   reader knows (02.15's runs sat for minutes on a double battle's move menu).
+   It fails quickly so the run's retry takes over. *)
+
+(* Presses the advance button if there is one; the time of the last press. *)
+let advance ~seen_battle ~confirm_intro ~start last_press =
+  match advance_button ~seen_battle ~confirm_intro ~start (now_ms ()) with
+  | Some button ->
+      press ~cooldown_ms:dialog_cooldown_ms button;
+      now_ms ()
+  | None ->
+      wait_ms poll_ms;
+      last_press
 
 let next_event ~seen_battle ~confirm_intro ~timeout_ms =
   let start = now_ms () in
   let deadline = start + timeout_ms in
-  let rec loop () =
+  let rec loop last_press =
     match poll_event ~seen_battle with
     | `Event ev -> ev
-    | `Retry -> loop ()
+    | `Retry -> loop last_press
     | `Advance when now_ms () >= deadline -> B.Timed_out
-    | `Advance ->
-        press ~cooldown_ms:dialog_cooldown_ms
-          (advance_button ~seen_battle ~confirm_intro ~start (now_ms ()));
-        loop ()
+    | `Advance when now_ms () - last_press >= waits.idle_limit_ms -> B.Timed_out
+    | `Advance -> loop (advance ~seen_battle ~confirm_intro ~start last_press)
   in
-  loop ()
+  loop start
 
 let back_to_battle_menu () =
   press ~cooldown_ms:settle_ms Wire.B;
@@ -89,19 +123,38 @@ let move_or_action_menu () =
   else if Option.is_some (battle_menu ()) then Some `Action
   else None
 
-let confirm_move ~log ~terastallize ~terastallized slot =
+(* A double battle's move opens the target screen (the foes' cards, no menu
+   rows) once the move menu has slid away; an A pressed before it shows is
+   lost. A then takes the default target. No B after: on the partner's action
+   menu B takes back the move just chosen (02.15, console A, 2026-12-05). A
+   move menu that stays up is a refusal, read by the caller. *)
+let confirm_target () =
+  let menu_gone () = if Option.is_none (move_menu ()) then Some () else None in
+  match wait_until ~timeout_ms:move_open_timeout_ms menu_gone with
+  | Some () ->
+      wait_ms settle_ms;
+      press ~cooldown_ms:settle_ms Wire.A
+  | None -> ()
+
+let confirm_move ~log ~double ~terastallize ~terastallized slot =
   if terastallize && not !terastallized then (
     log "SV battle: Terastallizing active Pokemon";
     press ~cooldown_ms:settle_ms Wire.R;
     terastallized := true);
+  (* The double battle's move menu slides in over the court and drops an A
+     pressed while it moves (02.15 run 10, 2026-12-05). *)
+  if double then wait_ms settle_ms;
   press ~cooldown_ms:settle_ms Wire.A;
-  press ~cooldown_ms:settle_ms Wire.B;
+  if double then confirm_target () else press ~cooldown_ms:settle_ms Wire.B;
   match wait_until ~timeout_ms:refuse_check_ms move_or_action_menu with
   | Some `Move ->
       log
         (Printf.sprintf "SV battle: move slot %d refused (disabled/0 PP)" slot);
       back_to_battle_menu ();
       B.Refused
+  (* In a double battle the next action menu is the partner's turn: the move
+     was taken. *)
+  | Some `Action when double -> B.Chosen
   | Some `Action ->
       log
         (Printf.sprintf
@@ -109,20 +162,21 @@ let confirm_move ~log ~terastallize ~terastallized slot =
       B.Refused
   | None -> B.Chosen
 
-let pick_move_slot ~log ~terastallize ~terastallized slot =
+let pick_move_slot ~log ~double ~terastallize ~terastallized slot =
   if step_cursor ~read:move_menu ~max_steps:4 slot then
-    confirm_move ~log ~terastallize ~terastallized slot
+    confirm_move ~log ~double ~terastallize ~terastallized slot
   else (
     log (Printf.sprintf "SV battle: move slot %d unavailable" slot);
     back_to_battle_menu ();
     B.Refused)
 
-let use_move ~log ~terastallize ~terastallized ~slot ~target:_ ~expect:_ =
+let use_move ~log ~double ~terastallize ~terastallized ~slot ~target:_ ~expect:_
+    =
   ignore (step_cursor ~read:battle_menu ~max_steps:4 0);
   press ~cooldown_ms:settle_ms Wire.A;
   match wait_until ~timeout_ms:move_open_timeout_ms move_menu with
   | None -> B.Not_done "SV move menu did not open"
-  | Some _ -> pick_move_slot ~log ~terastallize ~terastallized slot
+  | Some _ -> pick_move_slot ~log ~double ~terastallize ~terastallized slot
 
 let rec press_times n button =
   if n > 0 then (
@@ -173,15 +227,15 @@ let noop_level_up : L.game_steps =
     log = ignore;
   }
 
-let make ?(terastallize = false) ?(confirm_intro = false) ~log () :
-    unit B.game_steps =
+let make ?(terastallize = false) ?(confirm_intro = false) ?(double = false) ~log
+    () : unit B.game_steps =
   let seen_battle = ref false in
   let terastallized = ref false in
   {
     next_event = next_event ~seen_battle ~confirm_intro;
-    use_move = use_move ~log ~terastallize ~terastallized;
+    use_move = use_move ~log ~double ~terastallize ~terastallized;
     switch_to = (fun ~slot:_ -> false);
-    send_in = Battle_send_in.send_in ~log;
+    send_in = Battle_send_in.send_in ~log ~double;
     run = (fun () -> ());
     use_item = use_item ~log;
     level_up = noop_level_up;

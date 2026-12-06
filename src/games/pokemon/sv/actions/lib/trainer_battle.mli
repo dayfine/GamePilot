@@ -11,6 +11,7 @@ val run :
   ?heal_max_uses:int ->
   ?terastallize:bool ->
   ?confirm_intro:bool ->
+  ?double:bool ->
   picture:Wire.box ->
   log:(string -> unit) ->
   unit ->
@@ -21,4 +22,5 @@ val run :
     row 0 onto party slot 0 up to [heal_max_uses] times. When [terastallize]
     (default [false]) is [true], presses [R] before [A] on the first move
     confirmation to Terastallize the active Pokémon. [confirm_intro] uses [A]
-    until a battle menu is seen. *)
+    until a battle menu is seen. [double] (default [false]) plays a double
+    battle: A again on the target screen after each move. *)

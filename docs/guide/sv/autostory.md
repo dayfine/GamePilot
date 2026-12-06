@@ -34,6 +34,8 @@ To run 00.01-opening-movie alone, start during the opening movie, or while the s
 
 02.14-blueberry-arrival talks to Cyrano. A picks the default yes to leaving and clears the trip, until control returns on the Blueberry Academy bridge. Cyrano repeats his line about the sunset on his own while the player stands near him, which would block the save menu. The checkpoint closes his line, walks two seconds toward the gate, and closes it again. This checkpoint is still in testing.
 
+02.15-academy-entrance walks from the bridge through the gate into the entrance plaza, where Lacey's welcome starts. The welcome ends in a double battle against Lacey's Plusle and Minun at Lv. 70: the checkpoint fights it, picking each move's target and sending in the next healthy member when one faints, and moves on whether the party wins or loses. It ends when control returns on the battle court. This checkpoint is still in testing.
+
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
@@ -55,7 +57,7 @@ The runner opens the main menu when saving after a checkpoint. With saving disab
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.14-blueberry-arrival --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.15-academy-entrance --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -121,8 +123,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.12-mossui-town-intro | Battle Carmine and Kieran in Mossui Town |
 | 02.13-academy-cyrano | Meet Director Cyrano at the Academy (The Indigo Disk) |
 | 02.14-blueberry-arrival | Travel to Blueberry Academy (The Indigo Disk) |
+| 02.15-academy-entrance | Blueberry Academy's entrance plaza and welcome |
 
-<!-- plans: bdebdada469b -->
+<!-- plans: 2d2e3fa7c26b -->
 <!-- /generated -->
 
 ## When it stops

@@ -82,6 +82,7 @@ module Action : sig
         heal_max_uses : int;
         terastallize : bool;
         confirm_intro : bool;
+        double : bool;
       }
         (** A plan's [trainer_battle]: play a trainer battle through
             {!Pokemon_battle.Scripted_battle}, rotating past refused moves
@@ -89,7 +90,8 @@ module Action : sig
             [heal_max_uses > 0], heals reactively from Medicine row 0 when
             active HP is low. When [terastallize] is [true], presses [R] before
             the first move confirmation to Terastallize the active Pokémon.
-            [confirm_intro] advances the pre-battle dialogue with A. *)
+            [confirm_intro] advances the pre-battle dialogue with A. [double] is
+            a double battle: each move is confirmed on the target screen. *)
     | Olive_roll
         (** A plan's [olive_roll]: run the Cortondo Olive Roll minigame course
             inside the arena until the finish line cutscene starts. *)
