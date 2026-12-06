@@ -20,7 +20,7 @@
           "map": "west_province_one",
           "by": "ride",
           "start": [874, 342],
-          "end": "talk",
+          "end": "dialog",
           "route": [
             {
               "name": "pc_east",
