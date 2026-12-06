@@ -39,7 +39,7 @@ val reference_size : reference -> int * int
 (** [(width, height)] of the reference map, in minimap pixels. *)
 
 val reference_pgm : reference -> Gray_pgm.t
-(** The reference map's pixels, for {!Map_position}. *)
+(** The reference map as its 8-bit gray pixels. *)
 
 val min_score : float
 (** Minimum NCC score accepted by {!read} (0.28; clean overworld frames score
