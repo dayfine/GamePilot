@@ -35,10 +35,37 @@ let test_low_hp_colours _ =
     (List.map (Battle_party_health.able low) [ 0; 1 ])
     (equal_to [ true; true ])
 
+(* Two leads, then Fletchling fainted (olive) and two able members. *)
+let bench_rows =
+  bars
+    [
+      (34., 222., 31.);
+      (34., 222., 31.);
+      (83., 86., 51.);
+      (34., 222., 31.);
+      (250., 200., 0.);
+    ]
+
+let test_pick _ =
+  let pick = Battle_party_health.pick bench_rows ~bench:2 in
+  assert_that
+    (List.map (fun preferred -> pick ~preferred) [ 4; 2; 0 ])
+    (equal_to [ Some 4; Some 3; Some 3 ])
+
+let test_pick_none _ =
+  assert_that
+    ( Battle_party_health.pick welcome ~bench:3 ~preferred:3,
+      Battle_party_health.pick bench_rows ~bench:7 ~preferred:0 )
+    (equal_to (None, None))
+
 let () =
   run_test_tt_main
     ("Sv_readers.Battle_party_health"
     >::: [
            "fainted rows are not able, a green bar is" >:: test_fainted_and_able;
            "yellow and red fills are able" >:: test_low_hp_colours;
+           "pick: the preferred able bench row, else the first able one"
+           >:: test_pick;
+           "pick: none when no bench row is able or the bench is past the rows"
+           >:: test_pick_none;
          ])
