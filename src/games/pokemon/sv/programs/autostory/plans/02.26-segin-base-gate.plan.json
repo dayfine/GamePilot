@@ -22,13 +22,23 @@
           "start": [874, 342],
           "route": [
             {
-              "name": "pc_east",
-              "to": [905, 325],
+              "name": "pc_west",
+              "to": [858, 348],
+              "radius": 5
+            },
+            {
+              "name": "road_north",
+              "to": [876, 318],
+              "radius": 6
+            },
+            {
+              "name": "road_north_east",
+              "to": [905, 298],
               "radius": 8
             },
             {
               "name": "lowland",
-              "to": [950, 300],
+              "to": [950, 285],
               "radius": 8
             },
             {
