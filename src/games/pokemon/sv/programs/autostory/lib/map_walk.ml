@@ -153,6 +153,17 @@ let confirm_estimate steps ~pos ~reckoned =
   if reckoned = 0 then Ok ()
   else Result.map ignore (steps.read_position ~last:pos)
 
+(* A battle leaves the player in place: with no plausible read after one, go
+   on from before the hold (02.21, 2026-12-06: an unhinted read rode 50 px off). *)
+let after_battle steps ~name ~from read =
+  match (read, from) with
+  | None, Some p ->
+      log steps ~name
+        (Printf.sprintf "no read after the battle; going on from %s."
+           (point_text (Some p)));
+      Some p
+  | _ -> read
+
 let rec after_walk steps ~name physics (w : Leg.waypoint) leg ~from ~heading
     ~hold_ms ~reckoned =
   let* intr = steps.check_interrupt () in
@@ -166,7 +177,8 @@ let rec after_walk steps ~name physics (w : Leg.waypoint) leg ~from ~heading
   | Battle_over ->
       log steps ~name (Printf.sprintf "resuming %s after a wild battle." w.name);
       let fresh = Leg.start physics w.pin ~stop_radius:w.stop_radius in
-      let* next_pos = read_near steps ~name physics ~from ~hold_ms in
+      let* read = read_near steps ~name physics ~from ~hold_ms in
+      let next_pos = after_battle steps ~name ~from read in
       follow_leg steps ~name physics w fresh next_pos ~reckoned:0
   | Continue ->
       let* next_pos, reckoned =
@@ -206,12 +218,9 @@ and follow_leg steps ~name physics (w : Leg.waypoint) leg pos ~reckoned =
   | Continue ->
       follow_move steps ~name physics w pos ~reckoned (Leg.next leg pos)
 
-(* A walk's first read farther than [far_start_px] from its first waypoint is
-   a misread: plans start beside it (their legs are 90 px at most). Read again
-   with the waypoint as the hint, up to [implausible_reads] times. 02.21's
-   first console run (2026-12-06, Scarlet, day) read (1937, 496) at Area One
-   Central's Pokémon Center, (622, 914) the waypoint, and planned a 104 s
-   hold. *)
+(* A first read over [far_start_px] from the first waypoint is a misread
+   (plans start beside it): read again near it (02.21, 2026-12-06: (1937, 496)
+   at Area One Central planned a 104 s hold). *)
 let far_start_px = 200.0
 
 let log_far_start steps ~name (w : Leg.waypoint) (p : Leg.point) =
@@ -240,12 +249,9 @@ let walk_waypoint steps ~name physics (pos, stopped) (w : Leg.waypoint) =
     in
     follow_leg steps ~name physics w leg pos ~reckoned:0
 
-(* A walk whose plan says where it starts (its checkpoint's save spot) takes
-   a first read within [start_trust_px] of it, and the spot itself otherwise.
-   02.21's console runs (2026-12-06, Scarlet, day) at Area One Central's
-   Pokémon Center, where the Center's and fly icons cover the minimap's
-   middle: the first read took a whole-map peak (1937, 496), and read again
-   near the first waypoint it took (539, 892), 67 px from the player. *)
+(* A plan's start (its save spot) wins over a first read more than
+   [start_trust_px] from it (02.21, 2026-12-06: icons at Area One Central's
+   Pokémon Center made the first read (539, 892), 67 px off). *)
 let start_trust_px = 30.0
 
 let log_start steps ~name (start : Leg.point) pos =

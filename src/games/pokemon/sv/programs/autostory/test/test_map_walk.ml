@@ -117,6 +117,18 @@ let test_flee_restarts_leg _ =
   assert_that res (is_ok_and_holds (equal_to ()));
   assert_that (List.length !walks) (equal_to 3)
 
+let test_battle_with_no_plausible_read_goes_on_from_before _ =
+  let far = Some (pt 300. 300.) in
+  let lasts = ref [] in
+  let steps, _, walks =
+    fake_game_steps ~flee_on_step:1 ~lasts
+      [ Some (pt 100. 100.); far; far; far; far; Some (pt 100. 71.) ]
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "goal" 100. 70. ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !walks) (equal_to 2);
+  assert_that (List.hd !lasts) (equal_to (Some (pt 100. 100.)))
+
 let test_pin_not_read_fails _ =
   let steps, _, _ = fake_game_steps [ None; None ] in
   let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "goal" 100. 70. ] in
@@ -238,6 +250,8 @@ let () =
            "a battle started skips remaining route"
            >:: test_battle_stops_route_early;
            "wild battle flee restarts leg cleanly" >:: test_flee_restarts_leg;
+           "no plausible read after a battle goes on from before it"
+           >:: test_battle_with_no_plausible_read_goes_on_from_before;
            "unreadable minimap twice fails with map_pin_not_read"
            >:: test_pin_not_read_fails;
            "stuck after two corrections fails with leg_off_target"
