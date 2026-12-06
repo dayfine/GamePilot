@@ -47,12 +47,18 @@ let prepend_sidestep ~attempt ~slide_heading_deg (walk : Swsh_rules.walk) =
       in
       Some (angle_deg, { walk with legs = dodge :: walk.legs })
 
+(* A dialog the walk did not ask for (the Wild Area's "You found a note!",
+   2026-12-06) is cleared like a battle; a battle still ends a walk whose
+   endpoint is its white fade, since that walk is Done before this is asked. *)
 let is_battle_interrupt (walk : Swsh_rules.walk) (cause : Failure.cause) =
+  let wrong_end suffix =
+    cause.code = "walk_wrong_end" && String.ends_with ~suffix cause.detail
+  in
   cause.code = "battle_on_screen"
   || cause.code = "menu_not_open"
   || (walk.endpoint = None && cause.code = "walk_early_end")
-  || cause.code = "walk_wrong_end"
-     && String.ends_with ~suffix:"fade_white" cause.detail
+  || wrong_end "fade_white"
+  || (walk.endpoint <> Some Dialog && wrong_end "dialog")
 
 let log_sidestep steps turn_deg =
   steps.log
@@ -200,15 +206,8 @@ let walk_route steps (route : Swsh_rules.walk_route) =
   Screen_walk.run_waypoint_legs ~style:route.route_style steps.walk legs
 
 (* The camera keeps swinging a moment after the stick is let go. *)
-let camera_settle_ms = 300
-
 let turn_camera steps ~x ~hold_ms =
-  match Wire.stick x 0. with
-  | Error detail -> Error (Failure.cause "turn_camera" detail)
-  | Ok right_stick ->
-      steps.walk.submit
-        (Wire.press ~right_stick ~hold_ms ~cooldown_ms:camera_settle_ms []);
-      Ok ()
+  Result.map steps.walk.submit (Camera_turn.press ~x ~hold_ms)
 
 let run_own steps _ : Swsh_rules.Action.t -> _ = function
   | Walk walk -> run_walk steps ~clear_battles:false walk 0 max_stall_sidesteps

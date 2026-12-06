@@ -91,7 +91,7 @@ let fake_game_steps ~load_map screens =
     {
       submit = (fun cmd -> inputs := cmd :: !inputs);
       race =
-        (fun cmd ~stop:_ ->
+        (fun cmd ~stop:_ ~until_screen:_ ->
           inputs := cmd :: !inputs;
           Finished);
       confirm_control = (fun () -> Ok ());

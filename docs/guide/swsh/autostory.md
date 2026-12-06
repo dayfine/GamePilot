@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 03.01-deposit-team --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 03.03-lose-to-onix --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -71,8 +71,10 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 02.01-max-lair-to-crown-tundra-station | Walk from the Max Lair to Crown Tundra Station |
 | 02.02-train-to-wild-area-station | Take the train from Crown Tundra Station to the Wild Area Station |
 | 03.01-deposit-team | Put the level 65 team in Box 1 inside the Wild Area Station |
+| 03.02-pick-up-fence-note | Box Sobble and walk to the note by the Meetup Spot fence |
+| 03.03-lose-to-onix | Lose to the Onix, take the escort and climb into Motostoke |
 
-<!-- plans: 65c27c74cb58 -->
+<!-- plans: 622acd7c6fc0 -->
 <!-- /generated -->
 
 ## When it stops

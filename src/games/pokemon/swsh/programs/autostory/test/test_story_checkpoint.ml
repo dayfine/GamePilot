@@ -68,7 +68,7 @@ let run ?(start = route) ?(finish = entrance) ?(free = true)
       {
         submit = (fun cmd -> record (Input cmd));
         race =
-          (fun cmd ~stop ->
+          (fun cmd ~stop ~until_screen:_ ->
             record (Input cmd);
             match !batches with
             | [] -> Finished
@@ -228,7 +228,7 @@ let test_use_potion () =
       walk =
         {
           submit = ignore;
-          race = (fun _ ~stop:_ -> Finished);
+          race = (fun _ ~stop:_ ~until_screen:_ -> Finished);
           confirm_control = (fun () -> Ok ());
           read_screen = (fun () -> { at_ms = 0.; observation = Overworld });
           log = ignore;
@@ -246,6 +246,79 @@ let test_use_potion () =
   in
   assert (Story.run story_steps potion_plan = Ok ());
   assert (List.rev !dispatched = expected_potion_buttons)
+
+(* A walk into a wild battle (its endpoint the battle's white fade) clears a
+   dialog it did not ask for, such as "You found a note!", and walks on. *)
+let test_walk_clearing_battles_dialog_on_the_way () =
+  let leg ms = { Engine_rules.Stick_leg.angle_deg = 270.; walk_ms = ms } in
+  let battle_walk : Swsh_rules.walk =
+    {
+      legs = [ leg 1200 ];
+      wait_before_ms = 0;
+      earliest_end_ms = 0;
+      endpoint = Some Fade_white;
+      stop_on_wall = false;
+      style = Free_camera;
+    }
+  in
+  let walk_event : Plan.event =
+    {
+      id = "walk_into_onix";
+      kind = Plan.Game (Walk_clearing_battles battle_walk);
+      way = None;
+      why = "Walk into the Onix.";
+      skip_if = [];
+      declared_after = None;
+      once_per_save = false;
+    }
+  in
+  let walk_plan : Swsh_engine.Plan.t =
+    {
+      plan with
+      checkpoint =
+        { plan.checkpoint with start = None; events = [ walk_event ] };
+      postconditions = None;
+    }
+  in
+  let mashed = ref 0 in
+  (* The note prompt stays up through the walk's first read and its five
+     re-reads of an unexpected endpoint. *)
+  let screen_q = ref (List.init 6 (fun _ -> Walk.Endpoint Dialog)) in
+  let next_screen () =
+    match !screen_q with
+    | x :: rest ->
+        screen_q := rest;
+        { Walk.at_ms = 0.; observation = x }
+    | [] -> { Walk.at_ms = 0.; observation = Walk.Endpoint Fade_white }
+  in
+  let story_steps : Story.game_steps =
+    {
+      walk =
+        {
+          submit = ignore;
+          race = (fun _ ~stop:_ ~until_screen:_ -> Walk.Finished);
+          confirm_control = (fun () -> Ok ());
+          read_screen = next_screen;
+          log = ignore;
+        };
+      mash_until_overworld =
+        (fun ~flee:_ ~b_after_a:_ ->
+          incr mashed;
+          Ok ());
+      open_menu = (fun () -> Ok ());
+      align_camera = (fun _ -> Ok ());
+      game_actions = [];
+      load_map = (fun _ -> Error "no maps");
+      read_position = (fun () -> None);
+      run_builtin = (fun _ -> Ok ());
+      save = (fun () -> Ok ());
+      log = ignore;
+    }
+  in
+  (match Story.run story_steps walk_plan with
+  | Ok () -> ()
+  | Error f -> failwith (Story.failure_to_string f));
+  assert (!mashed = 1)
 
 let test_walk_clearing_battles_endpoint_during_stall () =
   let dialog_walk : Swsh_rules.walk =
@@ -287,8 +360,8 @@ let test_walk_clearing_battles_endpoint_during_stall () =
         @ (post_confirm_obs :: after_mash_obs))
     in
     let race_q =
-      ref
-        [ stalled_frames ~start_ms:0.0 5; stalled_frames ~start_ms:250.0 6; [] ]
+      (* The last leg is one held race: 11 stalled frames, 0 to 500 ms. *)
+      ref [ stalled_frames ~start_ms:0.0 11; [] ]
     in
     let at_ms = ref 0. in
     let next_screen () =
@@ -309,7 +382,7 @@ let test_walk_clearing_battles_endpoint_during_stall () =
           Error (Engine_run.Failure.cause "walk_not_free" "menu did not open")
       | [] -> Ok ()
     in
-    let race _cmd ~stop =
+    let race _cmd ~stop ~until_screen:_ =
       let batch =
         match !race_q with
         | b :: rest ->
@@ -406,7 +479,7 @@ let run_wall_walk ~clear_battles ~confirm_results ~race_batches walk =
         {
           submit = (fun cmd -> record (Input cmd));
           race =
-            (fun cmd ~stop ->
+            (fun cmd ~stop ~until_screen:_ ->
               record (Input cmd);
               match !batches with
               | [] -> Finished
@@ -600,4 +673,5 @@ let () =
     = (Ok (), [ Confirm; right; up; up ] @ grace @ [ Confirm; Save ]));
   test_use_potion ();
   test_walk_clearing_battles_endpoint_during_stall ();
+  test_walk_clearing_battles_dialog_on_the_way ();
   test_wall_arrival ()

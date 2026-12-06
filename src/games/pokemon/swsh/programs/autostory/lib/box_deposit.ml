@@ -13,11 +13,16 @@ let box_open_ms = 2_500
 let box_close_ms = 2_000
 let back_timeout_ms = 1_500
 let back_tries = 3
+
+(* The X menu's close fades out after it stops reading as open; a walk started
+   at once sees the fade as a stall (2026-12-06). *)
+let overworld_settle_ms = 1_500
 let box_rows = 5
+let box_columns = 6
 let step button release_ms = { button; release_ms }
 let repeat n button = List.init n (fun _ -> step button nav_ms)
 
-let check_rows rows =
+let check_rows ~first_column rows =
   let rec ascending = function
     | a :: (b :: _ as rest) -> a < b && ascending rest
     | _ -> true
@@ -27,6 +32,8 @@ let check_rows rows =
     Error "party_rows must be 0 to 4"
   else if not (ascending rows) then
     Error "party_rows must be ascending and distinct"
+  else if first_column < 0 || first_column + List.length rows > box_columns then
+    Error "first_column leaves too few of Box 1's 6 columns for party_rows"
   else Ok ()
 
 (* From box slot (column, row) to the party row [target], pick it up, carry it
@@ -40,30 +47,43 @@ let deposit_one ~column ~row ~k target =
   @ repeat (k + 1) Wire.Right
   @ [ step Wire.A drop_ms ]
 
-let presses ~party_rows =
-  let* () = check_rows party_rows in
+let presses ?(first_column = 0) ~party_rows () =
+  let* () = check_rows ~first_column party_rows in
   let _, _, moves =
     List.fold_left
       (fun ((column, row, acc), k) original ->
         let target = original - k in
-        ((k, target, acc @ deposit_one ~column ~row ~k target), k + 1))
+        let k_column = first_column + k in
+        ( (k_column, target, acc @ deposit_one ~column ~row ~k:k_column target),
+          k + 1 ))
       ((0, 0, []), 0)
       party_rows
     |> fst
   in
   Ok moves
 
-let party_rows_of_args args =
+type args = { party_rows : int list; first_column : int }
+
+let row_of_json where = function
+  | `Int r -> Ok r
+  | _ -> Json_field.error "%sparty_rows holds a non-integer." where
+
+let party_rows_of_json where = function
+  | `List items -> Json_field.map_list (row_of_json where) items
+  | _ -> Json_field.error "%sparty_rows is not a list." where
+
+let first_column_of_args where args =
+  match List.assoc_opt "first_column" args with
+  | None -> Ok 0
+  | Some (`Int c) -> Ok c
+  | Some _ -> Json_field.error "%sfirst_column is not an integer." where
+
+let args_of_json args =
   let where = "deposit_party args: " in
   let* rows = Json_field.field ~where "party_rows" args in
-  match rows with
-  | `List items ->
-      Json_field.map_list
-        (function
-          | `Int r -> Ok r
-          | _ -> Json_field.error "%sparty_rows holds a non-integer." where)
-        items
-  | _ -> Json_field.error "%sparty_rows is not a list." where
+  let* party_rows = party_rows_of_json where rows in
+  let* first_column = first_column_of_args where args in
+  Ok { party_rows; first_column }
 
 let input (steps : Menu_control.game_steps) :
     Menu_control.screen Input.game_steps =
@@ -88,8 +108,8 @@ let back_to_menu inp =
   in
   go back_tries
 
-let run (steps : Menu_control.game_steps) ~party_rows =
-  match presses ~party_rows with
+let run (steps : Menu_control.game_steps) ?first_column ~party_rows () =
+  match presses ?first_column ~party_rows () with
   | Error msg -> Error (Failure.cause ~repeats:true "bad_args" msg)
   | Ok moves ->
       let inp = input steps in
@@ -103,9 +123,11 @@ let run (steps : Menu_control.game_steps) ~party_rows =
       steps.log
         (Printf.sprintf "SwSh box: deposited party rows %s into Box 1."
            (String.concat ", " (List.map string_of_int party_rows)));
-      Menu_control.close_menu steps
+      let* () = Menu_control.close_menu steps in
+      steps.submit [ Wire.Wait { wait_ms = overworld_settle_ms } ];
+      Ok ()
 
 let action steps _ args =
-  match party_rows_of_args args with
+  match args_of_json args with
   | Error msg -> Error (Failure.cause ~repeats:true "bad_args" msg)
-  | Ok party_rows -> run steps ~party_rows
+  | Ok { party_rows; first_column } -> run steps ~first_column ~party_rows ()
