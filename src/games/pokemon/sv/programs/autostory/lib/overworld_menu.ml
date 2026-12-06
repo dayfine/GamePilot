@@ -271,3 +271,12 @@ let fly steps ~zoom ~(route : Sv_rules.Fly_route.t) =
   apply_zoom steps zoom;
   move_cursor steps route;
   fly_here steps
+
+(* The fork's ZL in attempt_fly_to_overlapping_flypoint. *)
+let overlap_zoom_out = { Input.hold = 320; release = 800 }
+
+let fly_to_overlapping_flypoint steps =
+  let* () = open_map steps in
+  let* () = clear_map_tutorial steps in
+  Input.press_with overlap_zoom_out steps.submit Wire.ZL;
+  fly_here steps
