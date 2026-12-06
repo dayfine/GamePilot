@@ -18,5 +18,8 @@
   },
   "execution": {
     "menu": "full"
+  },
+  "metadata": {
+    "notes": "frlg.living_dex runs a plan it writes for each batch, not this one; its move_pokemon sets time_limit_s to 45 s a move (Living_dex_command): the recorded 10-move batches took 220 to 267 s (2026-12-01-01-organize-testing-4)."
   }
 }

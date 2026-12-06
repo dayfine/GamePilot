@@ -3,6 +3,7 @@
   "game": "bdsp",
   "execution": {},
   "metadata": {
+    "notes": "underground_farm's time_limit_s, 300000 s (83 h): the farm runs --options cycles (up to 999) at about 276 s each (15 cycles took 4133 s, 2026-11-30-bdsp.underground-run-4), so its limit covers the largest option.",
     "phase": "testing",
     "source": "ours: BDSP Grand Underground Mysterious Shard farming loop. Starts outdoors or inside the Grand Underground",
     "postconditions": {}
@@ -13,6 +14,7 @@
     "events": [
       {
         "id": "underground_farm",
+        "time_limit_s": 300000,
         "kind": "underground_farm",
         "why": "transit to the Grand Underground if outdoors, refresh Hideaway doorways, route and lock onto sparkling walls, play the mining minigame until the slates or cycles goal is reached, auto-save, and leave the Underground"
       }

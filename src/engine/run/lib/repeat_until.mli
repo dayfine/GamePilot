@@ -41,12 +41,13 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Plan.RAW) : sig
   val run :
     limits ->
     goal:(unit -> (bool, Failure.cause) result) ->
+    time_limit:Event_time_limit.t ->
     say:(Log_line.Make(T).t -> unit) ->
     Game.Make(T)(Raw).t ->
     Plan.Make(T)(Raw).checkpoint ->
     (int, stop) result
   (** Rounds until [goal ()] holds; [Ok rounds] is how many ran. Each round's
-      lines, and the runner's, go to [say] ({!Runner.Make.run}). Raises
-      [Invalid_argument] when a limit is below 1. A stop is printed by
-      [Engine_text.Run_text.stop]. *)
+      lines, and the runner's, go to [say], and each event runs under
+      [time_limit] ({!Runner.Make.run}). Raises [Invalid_argument] when a limit
+      is below 1. A stop is printed by [Engine_text.Run_text.stop]. *)
 end

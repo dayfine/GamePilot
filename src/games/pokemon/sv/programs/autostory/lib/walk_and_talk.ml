@@ -25,6 +25,7 @@ type game_steps = {
   read_screen : unit -> screen;
   read_position :
     map:string ->
+    last:Stick_walk.Map_leg.point option ->
     (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
   read_north_by_map : unit -> float option;
   read_battle_slot : unit -> int option;
@@ -125,7 +126,7 @@ let walk_forward steps ~hold_ms =
 let map_walk_steps steps ~name ~map ~ride ~expect_talk ~until :
     Map_walk.game_steps =
   {
-    read_position = (fun () -> steps.read_position ~map);
+    read_position = steps.read_position ~map;
     check_interrupt =
       (* A walk that ends in a battle fights no wild one (Battle_start). *)
       (if until = Some Walk.Battle then
@@ -195,10 +196,11 @@ let play_legs steps ~name legs =
 
 let play_path steps ~name ~by ~until = function
   | Walk.Legs legs -> play_legs steps ~name legs
-  | Walk.Route { map; waypoints } ->
+  | Walk.Route { map; start; waypoints } ->
       let ride = by = Walk.Ride in
       let expect_talk = Option.is_some until || not ride in
       Map_walk.walk_route
+        ?start:(Option.map Map_walk.of_point start)
         (map_walk_steps steps ~name ~map ~ride ~expect_talk ~until)
         ~name ~by:(Map_walk.of_travel by)
         (List.map Map_walk.of_waypoint waypoints)
