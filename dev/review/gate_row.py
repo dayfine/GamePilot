@@ -22,7 +22,9 @@ design doc, structure.
 A qc-structural verdict is a COMMENT review (GitHub refuses self-approval, so the review state
 says nothing) whose body has a "## Structural QC" heading, a "Reviewed SHA: <sha>" line and a
 "## Verdict" heading followed by APPROVED or NEEDS_REWORK. Text inside ``` fences is ignored, so
-a review that quotes another one is not read as that one. Used by dev/review/pr_gate_status.sh."""
+a review that quotes another one is not read as that one. For a merged PR read with `mergedAt`,
+the reviews posted after the merge are left out, so the row is the gate as it stood at the merge
+(dev/review/ungated_merges.sh). Used by dev/review/pr_gate_status.sh and dev/review/merge_pr.sh."""
 import json
 import re
 import sys
@@ -211,8 +213,18 @@ def rest_files(lines):
             for r in rows]
 
 
+def reviews_at_merge(pr):
+    """The PR's reviews, without those posted after its merge (ISO times compare as text)."""
+    merged = pr.get("mergedAt")
+    reviews = pr.get("reviews") or []
+    if not merged:
+        return reviews
+    return [r for r in reviews if (r.get("submittedAt") or "") <= merged]
+
+
 def main():
     pr = json.load(sys.stdin)
+    pr["reviews"] = reviews_at_merge(pr)
     if len(sys.argv) > 1:
         with open(sys.argv[1]) as f:
             pr["files"] = rest_files(f)

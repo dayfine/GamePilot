@@ -1,0 +1,150 @@
+#!/bin/sh
+# Tests dev/review/merge_pr.sh and dev/review/ungated_merges.sh against a fake `gh` put first on
+# PATH: it serves each PR's `gh pr view` JSON and file list from a scratch folder and writes
+# every call that would change the PR (`pr ready`, the merge PUT) to a log, so each case checks
+# what was sent to GitHub. Nothing here reaches the network.
+#   sh dev/review/test_merge_pr.sh
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+fake=$(mktemp -d)
+trap 'rm -rf "$fake"' EXIT
+export FAKE_GH="$fake"
+cat >"$fake/gh" <<'GH'
+#!/bin/sh
+# view-N.json and files: what the reads print; log: the writes; refuse: the merge PUT fails.
+case "$1 $2" in
+"pr view") cat "$FAKE_GH/view-$3.json" ;;
+"pr list") cat "$FAKE_GH/list" ;;
+"pr ready") echo "ready $3" >>"$FAKE_GH/log" ;;
+"api --paginate") cat "$FAKE_GH/files" ;;
+"api -X")
+    echo "$*" >>"$FAKE_GH/log"
+    [ ! -e "$FAKE_GH/refuse" ] || { echo "Head branch was modified" >&2; exit 1; }
+    ;;
+*) echo "fake gh: unexpected call: $*" >&2; exit 1 ;;
+esac
+GH
+chmod +x "$fake/gh"
+PATH="$fake:$PATH"
+
+tip=aaaaaaaa11111111aaaaaaaa11111111aaaaaaaa
+old=bbbbbbbb22222222bbbbbbbb22222222bbbbbbbb
+green='{"__typename": "CheckRun", "status": "COMPLETED", "conclusion": "SUCCESS"}'
+running='{"__typename": "CheckRun", "status": "IN_PROGRESS", "conclusion": ""}'
+review() { # sha, verdict, submittedAt: a qc-structural review as JSON
+    python3 -I -c 'import json, sys
+print(json.dumps({"body": sys.argv[1], "submittedAt": sys.argv[2]}))' \
+        "Reviewed SHA: $1
+
+## Structural QC — a PR
+
+## Verdict
+
+$2" "${3:-2026-12-06T01:00:00Z}"
+}
+pr() { # number, checks, reviews, other fields (JSON, each ending in a comma): writes the PR's view
+    printf '{%s "number": %s, "title": "A change", "headRefOid": "%s", "statusCheckRollup": [%s], "reviews": [%s]}' \
+        "${4:-}" "$1" "$tip" "$2" "$3" >"$fake/view-$1.json"
+}
+open='"state": "OPEN", "isDraft": false,'
+draft='"state": "OPEN", "isDraft": true,'
+files() { # path, status: the PR's one file
+    printf '{"path": "%s", "status": "%s"}\n' "$1" "${2:-modified}" >"$fake/files"
+}
+merge() { # merge_pr.sh's arguments: its output, then "exit N", then the calls logged
+    rm -f "$fake/log"
+    status=0
+    out=$(sh "$here/merge_pr.sh" "$@" 2>&1) || status=$?
+    printf '%s\nexit %s\n' "$out" "$status"
+    [ ! -e "$fake/log" ] || cat "$fake/log"
+}
+
+failures=0
+has() { # name, wanted text, got
+    case $3 in *"$2"*) echo "ok   $1" ;; *)
+        echo "FAIL $1: wanted [$2] in [$3]"; failures=1 ;;
+    esac
+}
+lacks() { # name, unwanted text, got
+    case $3 in *"$2"*) echo "FAIL $1: [$2] in [$3]"; failures=1 ;; *) echo "ok   $1" ;; esac
+}
+
+files src/a.ml
+pr 7 "$green" "$(review "$tip" APPROVED)" "$open"
+got=$(merge 7 --message "The body.")
+has "an APPROVED PR merges" "exit 0" "$got"
+has "the merge is a squash" "merge_method=squash" "$got"
+has "the merge names the head judged" "sha=$tip" "$got"
+has "the title defaults to the PR's, numbered" "commit_title=A change (#7)" "$got"
+has "the message is passed" "commit_message=The body." "$got"
+lacks "a ready PR is not marked ready again" "ready 7" "$got"
+has "a given title is passed" "commit_title=Mine" "$(merge 7 --title Mine --message m)"
+
+got=$(merge 7 --message m --dry-run)
+has "a dry run passes the gate" "would squash-merge as \"A change (#7)\"" "$got"
+lacks "a dry run sends nothing" "api -X" "$got"
+
+pr 7 "$green" "$(review "$tip" APPROVED)" "$draft"
+got=$(merge 7 --message m)
+has "a draft the gate passed is marked ready" "ready 7" "$got"
+has "and then merged" "api -X PUT repos/dayfine/GamePilot/pulls/7/merge" "$got"
+lacks "a dry run leaves a draft a draft" "ready 7" "$(merge 7 --message m --dry-run)"
+
+refused() { # name, reason wanted: merge_pr.sh refuses the PR as written, and sends nothing
+    got=$(merge 7 --message m)
+    has "$1 is refused" "exit 1" "$got"
+    has "$1 says why" "$2" "$got"
+    lacks "$1 sends nothing" "ready 7" "$got"
+    lacks "$1 is not merged" "api -X" "$got"
+}
+pr 7 "$green" "" "$draft"
+refused "no verdict" "\"run qc-structural\" (CI pass, qc-structural none)"
+pr 7 "$green" "$(review "$old" APPROVED)" "$draft"
+refused "a verdict at an older commit" "qc-structural stale(bbbbbbbb)"
+pr 7 "$green" "$(review "$tip" NEEDS_REWORK)" "$open"
+refused "NEEDS_REWORK" "\"rework\""
+pr 7 "$green, $running" "$(review "$tip" APPROVED)" "$open"
+refused "CI still running" "\"wait for CI\""
+pr 7 "$green" "$(review "$tip" APPROVED)" "$open \"mergeable\": \"CONFLICTING\","
+refused "a conflict with main" "\"merge main\""
+pr 7 "$green" "$(review "$old" NEEDS_REWORK), $(review "$old" NEEDS_REWORK), $(review "$tip" APPROVED)" "$open"
+refused "a PR reworked twice" "\"user review (reworked twice)\""
+pr 7 "$green" "$(review "$tip" APPROVED)" '"state": "MERGED", "isDraft": false,'
+refused "a merged PR" "it is MERGED"
+files docs/design/a.md
+pr 7 "$green" "" "$open"
+refused "a design doc" "\"user review (design doc: docs/design/a.md)\""
+
+files docs/a.md
+has "a docs-only PR merges with no verdict" "exit 0" "$(merge 7 --message m)"
+files src/x/lib/a.ml added
+pr 7 "$green" "$(review "$tip" APPROVED)" "$open"
+has "an APPROVED structural PR merges" "merged at $tip (merge (structural: module added" \
+    "$(merge 7 --message m)"
+
+touch "$fake/refuse"
+got=$(merge 7 --message m)
+has "a merge GitHub refuses fails" "exit 1" "$got"
+has "and says the head may have moved" "GitHub refused the merge at $tip" "$got"
+rm -f "$fake/refuse"
+
+got=$(merge 7)
+has "no message is refused" "no --message" "$got"
+lacks "no message reads nothing" "api" "$got"
+has "no PR number is a usage error" "exit 2" "$(merge --message m)"
+
+# ungated_merges.sh: 1 approved before its merge, 2 approved only after, 3 never, 4 docs.
+merged='"mergedAt": "2026-12-06T03:00:00Z", "mergedBy": {"login": "someone"},'
+files src/a.ml
+pr 1 "$green" "$(review "$tip" APPROVED 2026-12-06T02:00:00Z)" "$merged"
+pr 2 "$green" "$(review "$old" APPROVED 2026-12-06T02:00:00Z), $(review "$tip" APPROVED 2026-12-06T04:00:00Z)" "$merged"
+pr 3 "$green" "" "$merged"
+printf '1\n2\n3\n' >"$fake/list"
+got=$(sh "$here/ungated_merges.sh")
+lacks "a merge approved at its head is not listed" "1	2026" "$got"
+has "a merge approved only afterwards is listed" "2	2026-12-06T03:00:00Z	someone	pass	stale(bbbbbbbb)	A change" "$got"
+has "a merge with no verdict is listed" "3	2026-12-06T03:00:00Z	someone	pass	none" "$got"
+files docs/a.md
+printf '3\n' >"$fake/list"
+lacks "a docs-only merge is not listed" "3	2026" "$(sh "$here/ungated_merges.sh")"
+exit $failures

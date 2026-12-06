@@ -157,7 +157,8 @@ The program never soft resets or goes back to the last save while a shiny target
 
 - Why: piled-up PRs go stale, conflict and hide progress (said in a working session, 2026-11-29).
 - Apply: when `sh dev/review/pr_gate_status.sh` shows green CI with no current verdict, start
-  qc-structural at once and merge on APPROVED, without waiting for the owning agent.
+  qc-structural at once and merge on APPROVED (`sh dev/review/merge_pr.sh`), without waiting for
+  the owning agent.
 
 ### Hold some structural PRs for the user, and read inline comments first
 
@@ -177,8 +178,9 @@ The program never soft resets or goes back to the last save while a shiny target
 
 - Why: GitHub's default squash message joins every commit on the branch, so main's log grew into
   pasted descriptions (said in a working session, 2026-11-25).
-- Apply: merging through `gh api -X PUT .../pulls/N/merge`, pass `-f commit_title="<PR title> (#N)"`
-  and `-f commit_message="<PR body prose and session trailer>"`.
+- Apply: merge with `sh dev/review/merge_pr.sh N --message "<PR body prose and session trailer>"`,
+  the only way an agent merges (AGENTS.md, "PR gate loop"). It refuses a merge with no message and
+  sets the title to `<PR title> (#N)` unless `--title` gives another.
 
 ### Start small follow-ups at once
 
