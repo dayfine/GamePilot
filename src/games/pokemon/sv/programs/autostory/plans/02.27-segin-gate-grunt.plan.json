@@ -6,29 +6,61 @@
     "phase": "testing",
     "retries": 1,
     "source": "PA 033, PokemonSV_AutoStory_Segment_15.cpp (checkpoint 33, section 5 and the Team Star grunt's battle)",
-    "notes": "Starts where 02.26 ends: on foot below the Segin Squad's gate, just after Cassiopeia's call (about (1010, 180)). Walks on north-east to the grunt at the gate, beats them and clears the talk after."
+    "notes": "Starts where 02.26 ends: on foot by the Segin Squad's north-west fence, after Cassiopeia's call (about (1077, 160), 02.27 testing-1). Rides south-east to the base's gate, walks on to the grunt, beats them and clears the talk after."
   },
   "checkpoint": {
     "id": "02.27-segin-gate-grunt",
     "title": "Beat the grunt at the Segin Squad's gate",
     "events": [
       {
+        "id": "ride_to_gate",
+        "kind": "walk",
+        "why": "ride south-east between the ridges toward the Segin Squad's base (its map icon (1414, 240)), as the fork's section 5 marker south-east",
+        "args": {
+          "map": "west_province_one",
+          "by": "ride",
+          "start": [1077, 160],
+          "route": [
+            {
+              "name": "ridge_east",
+              "to": [1145, 155],
+              "radius": 8
+            },
+            {
+              "name": "ridge_south",
+              "to": [1180, 195],
+              "radius": 8
+            },
+            {
+              "name": "ridge_south_1",
+              "to": [1220, 240],
+              "radius": 8
+            },
+            {
+              "name": "gate_west",
+              "to": [1275, 268],
+              "radius": 8
+            }
+          ]
+        }
+      },
+      {
         "id": "walk_to_grunt",
         "kind": "walk",
-        "why": "walk north-east to the gate until the grunt talks, as the fork's section 5",
+        "why": "walk on to the gate until the grunt talks, as the fork's section 5",
         "args": {
           "map": "west_province_one",
           "by": "on_foot",
           "end": "dialog",
           "route": [
             {
-              "name": "ridge_top",
-              "to": [1050, 150],
+              "name": "gate_west_1",
+              "to": [1310, 262],
               "radius": 6
             },
             {
-              "name": "gate",
-              "to": [1080, 125],
+              "name": "base_gate",
+              "to": [1335, 245],
               "radius": 4
             }
           ]
