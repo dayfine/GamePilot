@@ -130,7 +130,9 @@ GamePilot automates games through three layers (design: `docs/design/Layered-Aut
 ## PR gate loop
 
 Each PR goes through, in order: **CI green → qc-structural at the tip → squash merge**. A design
-doc, or a PR reworked twice, waits for the user's review instead. A PR that changes structure merges
+doc, or a PR reworked twice, waits for the user's review instead; once the user approves it (in chat
+or on GitHub), the main session adds the `user:approved` label and the gate merges it like any
+other at an APPROVED verdict. A PR that changes structure merges
 on its APPROVED verdict like any other (user, 2026-11-24); the main session holds one now and then
 for the user to spot check.
 
