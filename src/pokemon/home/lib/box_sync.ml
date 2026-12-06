@@ -6,6 +6,7 @@ let ( let* ) = Result.bind
 
 type config = { home_start : int; box_count : int; game_boxes : int }
 type box_step = Prev_box | Next_box
+type fill = Box_pane.fill = Empty | Holds_pokemon
 
 type game_steps = {
   ensure_multi_select : unit -> (unit, string) result;
@@ -13,6 +14,8 @@ type game_steps = {
   expect_home_box : int -> (unit, string) result;
   expect_pane_empty : B.pane -> string -> (unit, string) result;
   expect_pane_occupied : B.pane -> string -> (unit, string) result;
+  read_pane : B.pane -> (fill, string) result;
+  cursor_to_first : B.pane -> (unit, string) result;
   move_cursor_right_pane : unit -> unit;
   move_cursor_left_pane : unit -> unit;
   shift_box : box_step -> int -> unit;
@@ -49,34 +52,24 @@ let shortest_delta ~current ~target =
   let pos = if raw < 0 then raw + home_box_total else raw in
   if pos > half_ring then pos - home_box_total else pos
 
-let deposit_one steps cfg i =
+let unsaved = "; Pokémon HOME left open, unsaved"
+
+(* Pages to the [i]th box pair, reads the game's box then HOME's, and leaves
+   the cursor on HOME's pane. *)
+let deposit_fills steps cfg i =
+  if i = 0 then steps.move_cursor_right_pane ();
+  steps.shift_box Prev_box 1;
+  let* game = steps.read_pane Game_box in
+  steps.move_cursor_left_pane ();
+  if i > 0 then steps.shift_box Next_box 1;
+  let* () = steps.expect_home_box (cfg.home_start + i) in
+  let* home = steps.read_pane Home_box in
+  Ok (game, home)
+
+let move_into_game steps cfg i =
   let home_box = cfg.home_start + i in
   let game_box = cfg.game_boxes - i in
-  let* () =
-    if i = 0 then (
-      steps.move_cursor_right_pane ();
-      steps.shift_box Prev_box 1;
-      let* () =
-        steps.expect_pane_empty Game_box
-          (Printf.sprintf "game box %d is not empty before deposit" game_box)
-      in
-      steps.move_cursor_left_pane ();
-      Ok ())
-    else (
-      steps.shift_box Prev_box 1;
-      let* () =
-        steps.expect_pane_empty Game_box
-          (Printf.sprintf "game box %d is not empty before deposit" game_box)
-      in
-      steps.move_cursor_left_pane ();
-      steps.shift_box Next_box 1;
-      Ok ())
-  in
-  let* () = steps.expect_home_box home_box in
-  let* () =
-    steps.expect_pane_occupied Home_box
-      (Printf.sprintf "HOME box %d is empty before deposit" home_box)
-  in
+  let* () = steps.cursor_to_first Home_box in
   steps.pickup_full_box ();
   steps.move_cursor_right_pane ();
   steps.drop_box ();
@@ -93,6 +86,36 @@ let deposit_one steps cfg i =
        game_box (i + 1) cfg.box_count);
   Ok ()
 
+let already_deposited cfg i ~home_box ~game_box =
+  Printf.sprintf
+    "HOME %d is empty and game box %d holds Pokémon: already deposited (%d/%d)."
+    home_box game_box (i + 1) cfg.box_count
+
+let both_empty ~home_box ~game_box =
+  Printf.sprintf "HOME box %d and game box %d are both empty%s" home_box
+    game_box unsaved
+
+let both_hold ~home_box ~game_box =
+  Printf.sprintf
+    "game box %d is not empty before deposit and HOME box %d holds Pokémon \
+     too%s"
+    game_box home_box unsaved
+
+(* The number of boxes moved: 1, or 0 for a pair a run before deposited. *)
+let deposit_one steps cfg i =
+  let home_box = cfg.home_start + i in
+  let game_box = cfg.game_boxes - i in
+  let* fills = deposit_fills steps cfg i in
+  match fills with
+  | Empty, Holds_pokemon ->
+      Result.map (fun () -> 1) (move_into_game steps cfg i)
+  | Holds_pokemon, Empty ->
+      steps.move_cursor_right_pane ();
+      steps.log (already_deposited cfg i ~home_box ~game_box);
+      Ok 0
+  | Empty, Empty -> Error (both_empty ~home_box ~game_box)
+  | Holds_pokemon, Holds_pokemon -> Error (both_hold ~home_box ~game_box)
+
 let return_one steps cfg i =
   let home_last = cfg.home_start + cfg.box_count - 1 in
   let game_last = cfg.game_boxes - cfg.box_count + 1 in
@@ -107,6 +130,7 @@ let return_one steps cfg i =
     steps.expect_pane_occupied Game_box
       (Printf.sprintf "game box %d is empty before return" game_box)
   in
+  let* () = steps.cursor_to_first Game_box in
   steps.pickup_full_box ();
   steps.move_cursor_left_pane ();
   steps.drop_box ();
@@ -133,25 +157,44 @@ let rec repeat_index n f i =
     let* () = f i in
     repeat_index n f (i + 1)
 
+let rec sum_index n f i acc =
+  if i >= n then Ok acc
+  else
+    let* k = f i in
+    sum_index n f (i + 1) (acc + k)
+
 let deposit_pass steps cfg =
   let* () = steps.ensure_multi_select () in
   let* () = steps.goto_home_box cfg.home_start in
-  repeat_index cfg.box_count (deposit_one steps cfg) 0
+  sum_index cfg.box_count (deposit_one steps cfg) 0 0
 
-let return_pass steps cfg =
+(* After a reopen: HOME's last box, the game's box 1 paged back to its last. *)
+let return_from_menu steps cfg =
   let home_last = cfg.home_start + cfg.box_count - 1 in
   let* () = steps.ensure_multi_select () in
   let* () = steps.goto_home_box home_last in
   steps.move_cursor_right_pane ();
   steps.shift_box Prev_box cfg.box_count;
-  repeat_index cfg.box_count (return_one steps cfg) 0
+  Ok ()
+
+(* Nothing deposited leaves the boxes as the last pair's skip did: HOME's last
+   box, the cursor on the game's last box. *)
+let save_and_reopen steps cfg ~deposited =
+  if deposited = 0 then (
+    steps.log
+      "Nothing deposited: every game box holds its HOME box already; returning \
+       without saving first.";
+    Ok ())
+  else
+    let* () = steps.save () in
+    let* () = steps.reopen_game () in
+    return_from_menu steps cfg
 
 let run_sync steps cfg =
   let* () = validate_config cfg in
-  let* () = deposit_pass steps cfg in
-  let* () = steps.save () in
-  let* () = steps.reopen_game () in
-  let* () = return_pass steps cfg in
+  let* deposited = deposit_pass steps cfg in
+  let* () = save_and_reopen steps cfg ~deposited in
+  let* () = repeat_index cfg.box_count (return_one steps cfg) 0 in
   let* () = steps.save () in
   steps.close ()
 
@@ -198,28 +241,6 @@ let goto_home_box target =
   in
   go 0
 
-let current_box_text () =
-  match Option.bind (Effects.read ()) B.number with
-  | Some n -> string_of_int n
-  | None -> "unread"
-
-let expect_home_box target =
-  match
-    Effects.await ~timeout_ms:read_ms (fun m -> B.number m = Some target)
-  with
-  | Holds _ -> Ok ()
-  | Timeout ->
-      Error
-        (Printf.sprintf
-           "expected HOME box %d but read %s; Pokémon HOME left open, unsaved"
-           target (current_box_text ()))
-
-let expect_pane pred pane msg =
-  match Effects.await ~timeout_ms:read_ms (fun m -> pred m pane) with
-  | Holds _ -> Ok ()
-  | Timeout -> Error (msg ^ "; Pokémon HOME left open, unsaved")
-
-let dpad_col button : T.t = { button; hold_ms = 80; cooldown_ms = 150 }
 let select_step button : T.t = { button; hold_ms = 80; cooldown_ms = 140 }
 let select_start : T.t = { button = A; hold_ms = 100; cooldown_ms = 260 }
 let select_end : T.t = { button = A; hold_ms = 100; cooldown_ms = 350 }
@@ -234,13 +255,13 @@ let live_game_steps ~log ~picture : game_steps =
   {
     ensure_multi_select = ensure_multi_select ~log;
     goto_home_box;
-    expect_home_box;
-    expect_pane_empty = expect_pane B.pane_empty;
-    expect_pane_occupied = expect_pane B.pane_occupied;
-    move_cursor_right_pane =
-      (fun () -> T.press_all (T.times B.columns (dpad_col Right)));
-    move_cursor_left_pane =
-      (fun () -> T.press_all (T.times B.columns (dpad_col Left)));
+    expect_home_box = Box_pane.expect_home_box;
+    expect_pane_empty = Box_pane.expect B.pane_empty;
+    expect_pane_occupied = Box_pane.expect B.pane_occupied;
+    read_pane = Box_pane.read;
+    cursor_to_first = Box_pane.cursor_to_first ~log;
+    move_cursor_right_pane = Box_pane.to_game_pane;
+    move_cursor_left_pane = Box_pane.to_home_pane;
     shift_box = (fun dir n -> T.press_all (T.times n (box_switch_press dir)));
     pickup_full_box = (fun () -> T.press_all pickup_cmds);
     drop_box = (fun () -> T.press drop_press);
@@ -259,7 +280,9 @@ let launch_and_sync ~log ~picture (t : Home_bank.templates) box_templates cfg =
     Effects.with_probes (M.probes ~game_icon) (fun () ->
         run_sync (live_game_steps ~log ~picture) cfg)
   in
-  Effects.with_probes (B.probes box_templates) (fun () ->
+  Effects.with_probes
+    (B.probes box_templates @ Box_pane.cursor_probes)
+    (fun () ->
       let* () =
         Home_launch.to_boxes ~log ~picture ~home_art:t.home_art
           ~home_title:t.home_title ~game_icon

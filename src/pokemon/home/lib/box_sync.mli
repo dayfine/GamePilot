@@ -10,6 +10,17 @@
     those game boxes back into their exact original HOME boxes, saves again, and
     closes Pokémon HOME.
 
+    Each box pair is read before its deposit: HOME's box holding Pokémon and the
+    game's empty is deposited; HOME's empty and the game's holding Pokémon was
+    deposited by an earlier run (saved, then stopped) and is skipped; both empty
+    or both holding Pokémon (a box half returned among them) is an error. When
+    every pair was skipped, the first save and the reopen are skipped too and
+    the return starts at once: a stopped sync resumes by running it again.
+
+    Before selecting a whole box the cursor is brought to the box's first slot:
+    after a drop HOME leaves it on the dropped group's first Pokémon, and a
+    selection started there misses the columns (and rows) before it.
+
     Refuses to overwrite a non-empty game box on deposit or a non-empty HOME box
     on return; any failed check stops immediately with HOME left open, unsaved.
 *)
@@ -26,6 +37,11 @@ type box_step =
   | Prev_box  (** Press L to move to the previous box. *)
   | Next_box  (** Press R to move to the next box. *)
 
+(** What a box reads as. *)
+type fill =
+  | Empty  (** every slot reads empty *)
+  | Holds_pokemon  (** at least one slot holds a Pokémon *)
+
 type game_steps = {
   ensure_multi_select : unit -> (unit, string) result;
       (** Switch to Green Multi-Select mode if not already active. *)
@@ -37,6 +53,11 @@ type game_steps = {
       (** Confirm every slot of [pane] reads empty. *)
   expect_pane_occupied : Box_view.pane -> string -> (unit, string) result;
       (** Confirm at least one slot of [pane] reads occupied. *)
+  read_pane : Box_view.pane -> (fill, string) result;
+      (** Read whether [pane]'s box is empty, once its page turn settled. *)
+  cursor_to_first : Box_view.pane -> (unit, string) result;
+      (** Bring the cursor, on [pane], to its row 0 column 0 and confirm it
+          reads there. *)
   move_cursor_right_pane : unit -> unit;
       (** Move the cursor (or held 6x5 block) from left (0, 0) to right (0, 0).
       *)

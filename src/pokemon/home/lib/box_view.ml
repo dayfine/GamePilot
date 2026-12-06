@@ -156,6 +156,8 @@ let cursor_at m s =
       >= min_arrow
   | Some _ | None -> false
 
+let cursor_slot m pane = List.find_opt (cursor_at m) (all_slots pane)
+
 type order = Right_to_left | Left_to_right
 
 let scan = function

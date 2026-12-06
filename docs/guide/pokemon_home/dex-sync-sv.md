@@ -14,8 +14,9 @@ Runs on: the Switch.
   The console may be anywhere the HOME button reaches the HOME menu; any running game is closed.
 - Every Pokémon in the selected HOME boxes (`home_start` through `home_start + box_count - 1`) is
   transferable into Scarlet/Violet (no `🚫` incompatibility icon).
-- The target game boxes (`32` down to `33 - box_count`) are empty. The program checks each target
-  box before moving and refuses to overwrite a non-empty box.
+- The target game boxes (`32` down to `33 - box_count`) are empty, or hold exactly the Pokémon an
+  earlier, stopped run deposited there (see "When it stops"). The program reads each box pair
+  before moving and refuses to overwrite a non-empty box.
 - The Switch's capture is the whole 1920x1080 picture (the daemon's `--viewport native`).
 
 <!-- needs: SV's plans state no needs -->
@@ -54,9 +55,17 @@ cd src && opam exec -- dune exec -- gamepilot run pokemon_home.dex-sync-sv --fro
 
 <!-- preflight: SV's plans state no pre-flight -->
 
-- A target game box is not empty before deposit, a HOME box is empty before deposit, a box counter
-  is unread, or a drop does not land cleanly: `home_dex_sync_failed`. Pokémon HOME stays open and
-  unsaved so closing it from the Switch HOME menu discards partial moves.
+- A HOME box and its game box both hold Pokémon before deposit (a box half returned among them),
+  both are empty, a box counter or the cursor is unread, or a drop does not land cleanly:
+  `home_dex_sync_failed`. Pokémon HOME stays open and unsaved so closing it from the Switch HOME
+  menu discards partial moves.
+- To resume, close Pokémon HOME from the Switch HOME menu (discarding the unsaved moves) and run
+  the program again with the same `home_start` and `box_count`. A pair whose HOME box is empty and
+  whose game box holds Pokémon was deposited and saved by the stopped run: it is skipped, and the
+  rest are deposited as usual.
+- When every pair was skipped, the program does not save or reopen the game first and starts
+  returning the boxes at once. A run that stopped after its second save left everything back in
+  HOME and needs no resume.
 - The run folder keeps the log, the wire log, and `failure.png`, the last frame of a failed run.
 
 ## Known limits
@@ -75,3 +84,7 @@ Multi-Select mode (`Box_view.multi_select`), moves each 6x5 box into game boxes 
 saves (`Home_bank.save`), reopens the same game from HOME's main menu
 (`Home_launch.open_game_from_menu`), returns every box to its original HOME slot, saves again, and
 closes Pokémon HOME.
+
+Before selecting a whole box it brings the cursor back to the box's first slot
+(`Box_pane.cursor_to_first`): after a drop HOME leaves the cursor on the dropped group's first
+Pokémon, and a selection started there misses the columns before it.

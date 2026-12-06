@@ -42,6 +42,9 @@ val probes : templates -> Wire.probe_spec list
 val cursor_probes : slot -> Wire.probe_spec list
 (** The arrow's probe over the slot. *)
 
+val all_slots : pane -> slot list
+(** The pane's 30 slots, row by row from the top left. *)
+
 val shown : Effects.measurements -> bool
 (** {!Box_counter.shown}. *)
 
@@ -68,6 +71,13 @@ val multi_select : Effects.measurements -> bool
 
 val cursor_at : Effects.measurements -> slot -> bool
 (** The cursor's arrow shows over the slot. *)
+
+val cursor_slot : Effects.measurements -> pane -> slot option
+(** The first slot of the pane, row by row, that the cursor's arrow shows over
+    (its probes subscribed, {!cursor_probes}). The arrow's box over a row
+    overlaps the bottom of the row above, so a strongly green Pokémon can read
+    as the arrow one row below it; the first slot is the arrow's true place
+    whenever it is above that Pokémon. *)
 
 (** The scan orders over HOME's box: column by column, top to bottom in each. *)
 type order =
