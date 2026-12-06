@@ -1,0 +1,557 @@
+#!/usr/bin/env python3
+"""Plans an SV ride over a stitched colour map and writes its checkpoints.
+
+  python3 dev/maps/sv_route_plan.py COLOUR_PNG --from X,Y --to X,Y --map NAME
+      --id-prefix 02.18 [--slug ride] [--max-ride-s 50] [--step 25]
+      [--out-dir DIR] [--preview PREVIEW.png]
+  python3 dev/maps/sv_route_plan.py COLOUR_PNG --table PLACES.json
+
+COLOUR_PNG is a colour mosaic of the map tiles, on the same pixel grid as the
+gray reference map (one pixel = one minimap pixel). Each pixel is classed by its
+nearest palette colour (PALETTE) and given a ride cost (COST): the road (tan)
+is cheapest, and cheaper still on its centreline; open ground costs several
+times more, brown (cliffs and steep slopes) far more, and water and black
+(off the map) block. Bridges are grey over water and stay passable.
+
+Farm fields are tan too, but fenced: tan pixels deeper than FIELD_CORE px
+inside the tan (roads are at most about 12 px wide) are a field's core, and the
+tan that a disc of that radius sweeps from the cores (a morphological opening)
+is the whole field, which blocks. Thin roads that touch a field stay.
+
+The route is the least-cost 8-connected path (A*). It is cut into points along
+the path at most --step px apart (so each straight leg between them stays on
+the path), each nudged to the road's centre where it is on road, and split into
+parts of at most --max-ride-s of ride at RIDE_PX_PER_S, each ending on a road
+point. Each part is a checkpoint plan (gamepilot-checkpoint/1, one walk event
+by ride, as 02.18 to 02.20), numbered from --id-prefix up: 02.18, 02.19, ...
+With --out-dir they are written as <id>.plan.json, else printed. One summary
+line per part: points, px and seconds. --preview draws the route on the map.
+
+--table PLACES.json ({"name": [x, y], ...}) prints the road ride time in
+seconds between every pair of places, to choose which flypoints to unlock in
+what order.
+
+Needs numpy and OpenCV (cv2).
+"""
+
+import argparse
+import heapq
+import json
+import math
+import os
+import sys
+
+import cv2
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "lint"))
+
+import fmt_json  # noqa: E402
+
+# Map palette (RGB), measured on West Province (Area One)'s stitched map.
+PALETTE = {
+    "grass": (163, 210, 109),
+    "brown": (193, 155, 112),
+    "olive": (172, 159, 100),
+    "tan": (219, 180, 114),
+    "river": (85, 161, 173),
+    "black": (0, 0, 0),
+    "grey": (103, 119, 113),
+    "light": (178, 209, 209),
+}
+
+BLOCKED = math.inf
+
+# Cost per px of ride. The road is the unit; COST["tan"] is its centreline's,
+# and its edge pixels cost up to ROAD_EDGE_COST more.
+COST = {
+    "grass": 15.0,
+    "brown": 100.0,
+    "olive": 15.0,
+    "tan": 1.0,
+    "river": BLOCKED,
+    "black": BLOCKED,
+    "grey": 1.5,
+    "light": 15.0,
+}
+ROAD_EDGE_COST = 2.0
+ROAD_CLASSES = ("tan", "grey")
+
+# A tan pixel deeper than this inside the tan is a field's core.
+FIELD_CORE = 6
+# Fields' fences and borders: the field mask grows by this much.
+FIELD_FENCE = 2
+
+RIDE_PX_PER_S = 13.3
+DEFAULT_STEP = 25
+DEFAULT_MAX_RIDE_S = 50.0
+RADIUS = 8
+BRIDGE_RADIUS = 6
+# A road point moves at most this far to the road's centre.
+SNAP_RADIUS = 3
+# Search window around start and goal; the whole map if no path in it.
+SEARCH_MARGIN = 200
+
+STEPS = [(1, 0, 1.0), (-1, 0, 1.0), (0, 1, 1.0), (0, -1, 1.0)] + [
+    (dx, dy, math.sqrt(2)) for dx in (1, -1) for dy in (1, -1)
+]
+
+
+def parse_point(text):
+    x, y = (int(round(float(v))) for v in text.split(","))
+    return (x, y)
+
+
+def classify(bgr):
+    """Each pixel's palette class: an index into list(PALETTE)."""
+    rgb = bgr[:, :, ::-1].astype(np.float32)
+    centres = np.array(list(PALETTE.values()), np.float32)
+    best = np.zeros(rgb.shape[:2], np.int32)
+    best_d = np.full(rgb.shape[:2], np.inf, np.float32)
+    for index, centre in enumerate(centres):
+        d = ((rgb - centre) ** 2).sum(-1)
+        closer = d < best_d
+        best[closer] = index
+        best_d[closer] = d[closer]
+    return best
+
+
+def class_mask(labels, *names):
+    keys = list(PALETTE)
+    return np.isin(labels, [keys.index(n) for n in names])
+
+
+def field_mask(tan):
+    """The fenced fields: tan blobs wider than a road."""
+    size = 2 * FIELD_CORE + 1
+    disc = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size))
+    fields = cv2.morphologyEx(tan.astype(np.uint8), cv2.MORPH_OPEN, disc)
+    if FIELD_FENCE:
+        grow = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * FIELD_FENCE + 1,) * 2)
+        fields = cv2.dilate(fields, grow)
+    return fields.astype(bool)
+
+
+class Terrain:
+    """A colour map's classes, road, fields and per-pixel ride cost."""
+
+    def __init__(self, bgr):
+        self.bgr = bgr
+        self.labels = classify(bgr)
+        self.fields = field_mask(class_mask(self.labels, "tan"))
+        self.road = class_mask(self.labels, *ROAD_CLASSES) & ~self.fields
+        self.bridge = class_mask(self.labels, "grey")
+        cost = np.array([COST[n] for n in PALETTE], np.float64)[self.labels]
+        depth = cv2.distanceTransform(self.road.astype(np.uint8), cv2.DIST_L2, 3)
+        edge = ROAD_EDGE_COST / np.maximum(depth, 1.0)
+        cost[self.road] += edge[self.road]
+        cost[self.fields] = BLOCKED
+        self.cost = cost
+
+    def passable(self, x, y):
+        h, w = self.cost.shape
+        return 0 <= x < w and 0 <= y < h and math.isfinite(self.cost[y, x])
+
+    def nearest_passable(self, point, limit=30):
+        x0, y0 = point
+        if self.passable(x0, y0):
+            return point
+        for r in range(1, limit + 1):
+            square = [(dx, dy) for dx in range(-r, r + 1) for dy in range(-r, r + 1)]
+            ring = [(x0 + dx, y0 + dy) for dx, dy in square if max(abs(dx), abs(dy)) == r]
+            ring = [p for p in ring if self.passable(*p)]
+            if ring:
+                return min(ring, key=lambda p: math.dist(p, point))
+        return None
+
+    def on_road(self, point):
+        x, y = point
+        h, w = self.road.shape
+        return 0 <= x < w and 0 <= y < h and bool(self.road[y, x])
+
+    def snap(self, point):
+        """A road point moved to the centroid of the road around it."""
+        if not self.on_road(point):
+            return point
+        x, y = point
+        r = SNAP_RADIUS
+        y0, x0 = max(0, y - r), max(0, x - r)
+        window = self.road[y0 : y + r + 1, x0 : x + r + 1]
+        ys, xs = np.nonzero(window)
+        snapped = (int(round(x0 + xs.mean())), int(round(y0 + ys.mean())))
+        return snapped if self.on_road(snapped) else point
+
+
+def search(cost, start, goals, window=None):
+    """Least-cost 8-connected paths from start (A* toward one goal, Dijkstra for
+    several) inside window (x0, y0, x1, y1). Returns {goal: [(x, y), ...]}."""
+    h, w = cost.shape
+    x0, y0, x1, y1 = window or (0, 0, w, h)
+    sub = cost[y0:y1, x0:x1]
+    sw, sh = x1 - x0, y1 - y0
+    flat = sub.ravel().tolist()
+    todo = {(gx - x0) + (gy - y0) * sw for gx, gy in goals}
+    gx, gy = goals[0][0] - x0, goals[0][1] - y0
+    one = len(goals) == 1
+    least = float(np.min(sub)) if one else 0.0
+    s = (start[0] - x0) + (start[1] - y0) * sw
+    dist = {s: 0.0}
+    prev = {}
+    queue = [(0.0, 0.0, s)]
+    done = set()
+    while queue and todo:
+        _, d, u = heapq.heappop(queue)
+        if u in done:
+            continue
+        done.add(u)
+        todo.discard(u)
+        ux, uy = u % sw, u // sw
+        cu = flat[u]
+        for dx, dy, length in STEPS:
+            vx, vy = ux + dx, uy + dy
+            if not (0 <= vx < sw and 0 <= vy < sh):
+                continue
+            v = vx + vy * sw
+            cv = flat[v]
+            if cv == BLOCKED or v in done:
+                continue
+            nd = d + length * (cu + cv) / 2
+            if nd < dist.get(v, BLOCKED):
+                dist[v] = nd
+                prev[v] = u
+                f = nd + (least * math.hypot(vx - gx, vy - gy) if one else 0.0)
+                heapq.heappush(queue, (f, nd, v))
+    paths = {}
+    for px, py in goals:
+        t = (px - x0) + (py - y0) * sw
+        if t not in done:
+            continue
+        path = [t]
+        while path[-1] != s:
+            path.append(prev[path[-1]])
+        paths[(px, py)] = [(i % sw + x0, i // sw + y0) for i in reversed(path)]
+    return paths
+
+
+def window_around(points, shape, margin=SEARCH_MARGIN):
+    h, w = shape
+    xs = [p[0] for p in points]
+    ys = [p[1] for p in points]
+    return (max(0, min(xs) - margin), max(0, min(ys) - margin), min(w, max(xs) + margin + 1), min(h, max(ys) + margin + 1))
+
+
+def find_paths(terrain, start, goals):
+    """Paths from start to each goal, in a window around them, else on the
+    whole map. Start and goals move to the nearest passable pixel."""
+    s = terrain.nearest_passable(start)
+    moved = {g: terrain.nearest_passable(g) for g in goals}
+    if s is None:
+        return {}
+    wanted = [m for m in moved.values() if m is not None]
+    if not wanted:
+        return {}
+    paths = search(terrain.cost, s, wanted, window_around([s] + wanted, terrain.cost.shape))
+    if len(paths) < len(set(wanted)):
+        paths = search(terrain.cost, s, wanted)
+    return {g: paths[m] for g, m in moved.items() if m in paths}
+
+
+def path_length(points):
+    return sum(math.dist(a, b) for a, b in zip(points, points[1:]))
+
+
+def cut_points(path, step):
+    """Points along a pixel path, each at most step px of path from the last:
+    the corners of the path (approxPolyDP) and evenly spaced points between."""
+    curve = np.array(path, np.int32).reshape(-1, 1, 2)
+    corners = cv2.approxPolyDP(curve, 1.5, False).reshape(-1, 2).tolist()
+    index = {}
+    for i, p in enumerate(path):
+        index.setdefault(tuple(p), i)
+    keys = sorted({index[tuple(c)] for c in corners} | {0, len(path) - 1})
+    arc = [0.0]
+    for a, b in zip(path, path[1:]):
+        arc.append(arc[-1] + math.dist(a, b))
+    out = []
+    for i, j in zip(keys, keys[1:]):
+        pieces = max(1, math.ceil((arc[j] - arc[i]) / step))
+        k = i
+        for n in range(1, pieces + 1):
+            target = arc[i] + (arc[j] - arc[i]) * n / pieces
+            while k < j and arc[k + 1] <= target + 1e-9:
+                k += 1
+            out.append(tuple(path[k]))
+    return out
+
+
+def thin(points, start, step, min_gap):
+    """Drops points closer than min_gap to the last kept one where the leg over
+    them stays within step."""
+    kept = []
+    last = start
+    for i, p in enumerate(points):
+        final = i == len(points) - 1
+        nxt = points[i + 1] if not final else None
+        if not final and math.dist(last, p) < min_gap and math.dist(last, nxt) <= step:
+            continue
+        kept.append(p)
+        last = p
+    return kept
+
+
+def fill_gaps(points, start, step, terrain):
+    """Splits any leg longer than step (after snapping) at midpoints, snapped to
+    the road while that keeps every leg within step."""
+    for snap in (True, True, True, False):
+        out = []
+        last = start
+        for p in points:
+            gap = math.dist(last, p)
+            pieces = math.ceil(gap / step) if gap > step else 1
+            for n in range(1, pieces):
+                t = n / pieces
+                mid = (int(round(last[0] + (p[0] - last[0]) * t)), int(round(last[1] + (p[1] - last[1]) * t)))
+                out.append(terrain.snap(mid) if snap else mid)
+            out.append(p)
+            last = p
+        points = out
+        if longest_leg(start, points) <= step:
+            break
+    return points
+
+
+def longest_leg(start, points):
+    return max((math.dist(a, b) for a, b in zip([start] + points, points)), default=0.0)
+
+
+def route_points(terrain, path, step):
+    """The ride's points (start excluded), at most step px apart, on the road's
+    centre where on road."""
+    start = path[0]
+    goal = tuple(path[-1])
+    points = cut_points(path, step)
+    points = [terrain.snap(p) for p in points[:-1]] + [goal]
+    points = thin(points, start, step, min_gap=RADIUS)
+    return fill_gaps(points, start, step, terrain)
+
+
+def split_parts(terrain, start, points, max_len):
+    """Splits points into parts of at most max_len px of ride (from each part's
+    start), as even as the road allows, each part ending on a road point."""
+    cum = []
+    total = 0.0
+    last = start
+    for p in points:
+        total += math.dist(last, p)
+        cum.append(total)
+        last = p
+    count = max(1, math.ceil(total / max_len))
+    parts = []
+    begin = 0
+    base = 0.0
+    for k in range(1, count):
+        target = total * k / count
+        room = [i for i in range(begin, len(points) - 1) if cum[i] - base <= max_len]
+        if not room:
+            break
+        road = [i for i in room if terrain.on_road(points[i])] or room
+        cut = min(road, key=lambda i: abs(cum[i] - target))
+        parts.append(points[begin : cut + 1])
+        begin = cut + 1
+        base = cum[cut]
+    rest = points[begin:]
+    if rest:
+        parts.append(rest)
+    return parts
+
+
+def point_name(terrain, point, number, final):
+    if final:
+        return "goal"
+    x, y = point
+    if terrain.bridge[y, x]:
+        kind = "bridge"
+    elif terrain.on_road(point):
+        kind = "road"
+    else:
+        kind = "off_road"
+    return f"{kind}_{number:02d}"
+
+
+def part_ids(id_prefix, slug, count):
+    major, _, minor = id_prefix.rpartition(".")
+    width = len(minor)
+    ids = []
+    for k in range(count):
+        number = f"{major}.{int(minor) + k:0{width}d}" if major else f"{int(minor) + k:0{width}d}"
+        ids.append(f"{number}-{slug}-{k + 1}" if count > 1 else f"{number}-{slug}")
+    return ids
+
+
+def make_plan(plan_id, map_name, part, start, waypoints, count, seconds, px, step):
+    stops = [w["to"] for w in waypoints]
+    return {
+        "format": "gamepilot-checkpoint/1",
+        "game": "sv",
+        "execution": {},
+        "metadata": {
+            "phase": "testing",
+            "retries": 1,
+            "source": "dev/maps/sv_route_plan.py",
+            "notes": (
+                f"Generated by dev/maps/sv_route_plan.py on {map_name}: part {part} of {count}. "
+                f"Starts on foot at ({start[0]}, {start[1]}) and rides {len(stops)} road-centreline "
+                f"points at most {step} px apart to ({stops[-1][0]}, {stops[-1][1]}): "
+                f"{px:.0f} px, about {seconds:.1f} s at {RIDE_PX_PER_S} px/s."
+            ),
+        },
+        "checkpoint": {
+            "id": plan_id,
+            "title": f"Ride part {part} of {count} on {map_name}",
+            "events": [
+                {
+                    "id": "ride",
+                    "kind": "walk",
+                    "why": f"ride the road from ({start[0]}, {start[1]}) to ({stops[-1][0]}, {stops[-1][1]})",
+                    "args": {"map": map_name, "by": "ride", "route": waypoints},
+                }
+            ],
+        },
+    }
+
+
+def plan_route(terrain, start, goal, map_name, id_prefix, slug="ride", max_ride_s=DEFAULT_MAX_RIDE_S, step=DEFAULT_STEP):
+    """The ride's plans: [(plan, start, points, px, seconds)], or None if no path."""
+    paths = find_paths(terrain, start, [goal])
+    if goal not in paths:
+        return None
+    path = paths[goal]
+    points = route_points(terrain, path, step)
+    parts = split_parts(terrain, path[0], points, max_ride_s * RIDE_PX_PER_S)
+    ids = part_ids(id_prefix, slug, len(parts))
+    out = []
+    begin = path[0]
+    number = 1
+    for k, (plan_id, part) in enumerate(zip(ids, parts)):
+        px = path_length([begin] + part)
+        seconds = px / RIDE_PX_PER_S
+        waypoints = []
+        for i, p in enumerate(part):
+            final = k == len(parts) - 1 and i == len(part) - 1
+            radius = BRIDGE_RADIUS if terrain.bridge[p[1], p[0]] else RADIUS
+            waypoints.append({"name": point_name(terrain, p, number, final), "to": [int(p[0]), int(p[1])], "radius": radius})
+            number += 1
+        plan = make_plan(plan_id, map_name, k + 1, begin, waypoints, len(parts), seconds, px, step)
+        out.append((plan, begin, part, px, seconds))
+        begin = part[-1]
+    return out, path
+
+
+PART_COLOURS = [(0, 0, 255), (255, 0, 255), (255, 128, 0), (0, 160, 255), (128, 0, 128)]
+
+
+def draw_preview(terrain, path, results, out_path):
+    img = terrain.bgr.copy()
+    tint = img.copy()
+    tint[terrain.fields] = (0, 0, 200)
+    img = cv2.addWeighted(img, 0.7, tint, 0.3, 0)
+    cv2.polylines(img, [np.array(path, np.int32)], False, (60, 60, 60), 1)
+    for k, (_, begin, part, _, _) in enumerate(results):
+        colour = PART_COLOURS[k % len(PART_COLOURS)]
+        pts = [begin] + part
+        for a, b in zip(pts, pts[1:]):
+            cv2.line(img, tuple(map(int, a)), tuple(map(int, b)), colour, 2)
+        for p in part:
+            cv2.circle(img, tuple(map(int, p)), 3, colour, -1)
+    cv2.circle(img, tuple(map(int, path[0])), 5, (0, 200, 0), 2)
+    xs = [p[0] for p in path]
+    ys = [p[1] for p in path]
+    h, w = img.shape[:2]
+    x0, y0 = max(0, min(xs) - 60), max(0, min(ys) - 60)
+    x1, y1 = min(w, max(xs) + 60), min(h, max(ys) + 60)
+    crop = img[y0:y1, x0:x1]
+    scale = max(1.0, 1000 / crop.shape[1])
+    cv2.imwrite(out_path, cv2.resize(crop, None, fx=scale, fy=scale, interpolation=cv2.INTER_NEAREST))
+
+
+def ride_table(terrain, places):
+    """{(a, b): seconds or None} for every ordered pair of named places."""
+    names = list(places)
+    table = {}
+    for a in names:
+        others = [tuple(places[b]) for b in names if b != a]
+        paths = find_paths(terrain, tuple(places[a]), others) if others else {}
+        for b in names:
+            if b == a:
+                table[(a, b)] = 0.0
+                continue
+            path = paths.get(tuple(places[b]))
+            table[(a, b)] = path_length(path) / RIDE_PX_PER_S if path else None
+    return table
+
+
+def print_table(names, table, out=None):
+    out = out or sys.stdout
+    width = max(8, *(len(n) for n in names))
+    print(" " * width + "".join(f" {n:>{width}}" for n in names), file=out)
+    for a in names:
+        cells = []
+        for b in names:
+            s = table[(a, b)]
+            cells.append(f" {'-':>{width}}" if s is None else f" {s:>{width}.1f}")
+        print(f"{a:<{width}}" + "".join(cells), file=out)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("colour")
+    parser.add_argument("--from", dest="start", type=parse_point)
+    parser.add_argument("--to", dest="goal", type=parse_point)
+    parser.add_argument("--map", dest="map_name")
+    parser.add_argument("--id-prefix")
+    parser.add_argument("--slug", default="ride")
+    parser.add_argument("--max-ride-s", type=float, default=DEFAULT_MAX_RIDE_S)
+    parser.add_argument("--step", type=int, default=DEFAULT_STEP)
+    parser.add_argument("--out-dir")
+    parser.add_argument("--preview")
+    parser.add_argument("--table")
+    args = parser.parse_args(argv)
+    bgr = cv2.imread(args.colour, cv2.IMREAD_COLOR)
+    if bgr is None:
+        parser.error(f"cannot read {args.colour}")
+    terrain = Terrain(bgr)
+    if args.table:
+        with open(args.table) as f:
+            places = json.load(f)
+        print_table(list(places), ride_table(terrain, places))
+        return 0
+    if not (args.start and args.goal and args.map_name and args.id_prefix):
+        parser.error("--from, --to, --map and --id-prefix are required (or --table)")
+    planned = plan_route(terrain, args.start, args.goal, args.map_name, args.id_prefix, args.slug, args.max_ride_s, args.step)
+    if planned is None:
+        print(f"no path from {args.start} to {args.goal}", file=sys.stderr)
+        return 1
+    results, path = planned
+    for plan, _, part, px, seconds in results:
+        text = fmt_json.fmt(plan) + "\n"
+        plan_id = plan["checkpoint"]["id"]
+        if args.out_dir:
+            os.makedirs(args.out_dir, exist_ok=True)
+            with open(os.path.join(args.out_dir, f"{plan_id}.plan.json"), "w") as f:
+                f.write(text)
+        else:
+            sys.stdout.write(text)
+    for plan, begin, part, px, seconds in results:
+        gap = longest_leg(begin, part)
+        print(
+            f"{plan['checkpoint']['id']}: {len(part)} points, {px:.0f} px, {seconds:.1f} s, "
+            f"from {tuple(begin)} to {tuple(part[-1])}, longest leg {gap:.1f} px"
+        )
+    if args.preview:
+        draw_preview(terrain, path, results, args.preview)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

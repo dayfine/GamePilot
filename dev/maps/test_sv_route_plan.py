@@ -1,0 +1,167 @@
+"""sv_route_plan.py on a synthetic colour map: a road west of a river with a
+fenced field beside it, a bridge over the river, and a cliff east of it that
+one road crosses. The ride must keep off the field, the water (but for the
+bridge) and the cliff (but for its road), split into parts within the time
+limit at road points, and keep its points at most 25 px apart.
+
+  python3 -m unittest dev/maps/test_sv_route_plan.py   (needs numpy and cv2)
+"""
+
+import contextlib
+import io
+import json
+import math
+import os
+import sys
+import tempfile
+import unittest
+
+import cv2
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import sv_route_plan  # noqa: E402
+
+W, H = 420, 300
+START = (40, 260)
+GOAL = (380, 260)
+RIVER = (200, 216)  # x range
+BRIDGE = (192, 224, 49, 59)  # x0, x1, y0, y1
+FIELD = (46, 180, 60, 250)  # x0, x1, y0, y1: tan, between the roads at x 40 and y 54
+CLIFF = (240, 370, 90, 230)  # x0, x1, y0, y1: brown, crossed by the road at x 300
+ROAD_X_THROUGH_CLIFF = 300
+
+
+def bgr(name):
+    r, g, b = sv_route_plan.PALETTE[name]
+    return (b, g, r)
+
+
+def synthetic_map(seed=3):
+    img = np.zeros((H, W, 3), np.uint8)
+    img[:] = bgr("grass")
+    x0, x1, y0, y1 = CLIFF
+    img[y0:y1, x0:x1] = bgr("brown")
+    x0, x1, y0, y1 = FIELD
+    img[y0:y1, x0:x1] = bgr("tan")
+    road = bgr("tan")
+    # West road up past the field, a spur into the field, east over the bridge,
+    # then down through the cliff (and the long way round it) to the goal.
+    for a, b in [
+        (START, (40, 54)),
+        ((40, 180), (FIELD[0], 180)),
+        ((40, 54), (410, 54)),
+        ((410, 54), (410, 260)),
+        ((410, 260), GOAL),
+        ((ROAD_X_THROUGH_CLIFF, 54), (ROAD_X_THROUGH_CLIFF, 260)),
+        ((ROAD_X_THROUGH_CLIFF, 260), GOAL),
+    ]:
+        cv2.line(img, a, b, road, 5)
+    img[:, RIVER[0] : RIVER[1]] = bgr("river")
+    x0, x1, y0, y1 = BRIDGE
+    img[y0:y1, x0:x1] = bgr("grey")
+    noise = np.random.default_rng(seed).normal(0, 4, img.shape)
+    return np.clip(img + noise, 0, 255).astype(np.uint8)
+
+
+def inside(point, box):
+    x0, x1, y0, y1 = box
+    return x0 <= point[0] < x1 and y0 <= point[1] < y1
+
+
+class RoutePlanTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.terrain = sv_route_plan.Terrain(synthetic_map())
+
+    def plan(self, max_ride_s):
+        planned = sv_route_plan.plan_route(self.terrain, START, GOAL, "synthetic", "02.18", max_ride_s=max_ride_s)
+        self.assertIsNotNone(planned)
+        return planned
+
+    def test_field_is_blocked_and_road_kept(self):
+        self.assertTrue(self.terrain.fields[180, 100])
+        self.assertFalse(self.terrain.fields[150, 40])
+        self.assertTrue(self.terrain.on_road((40, 150)))
+        self.assertTrue(self.terrain.on_road((ROAD_X_THROUGH_CLIFF, 150)))
+
+    def test_route_keeps_off_field_water_and_cliff(self):
+        _, path = self.plan(80)
+        for p in path:
+            self.assertFalse(inside(p, FIELD), p)
+            if RIVER[0] <= p[0] < RIVER[1]:
+                self.assertTrue(inside(p, BRIDGE), p)
+            if inside(p, CLIFF):
+                self.assertLessEqual(abs(p[0] - ROAD_X_THROUGH_CLIFF), 2, p)
+        self.assertTrue(any(inside(p, BRIDGE) for p in path))
+        self.assertTrue(any(inside(p, CLIFF) for p in path))
+
+    def test_points_at_most_25_px_apart(self):
+        results, path = self.plan(80)
+        points = [path[0]] + [p for _, _, part, _, _ in results for p in part]
+        legs = [math.dist(a, b) for a, b in zip(points, points[1:])]
+        self.assertLessEqual(max(legs), 25.0)
+        self.assertEqual(points[-1], GOAL)
+
+    def test_splits_by_ride_time_at_road_points(self):
+        results, _ = self.plan(80)
+        self.assertEqual(len(results), 1)
+        total = results[0][3]
+        max_ride_s = 20
+        results, _ = self.plan(max_ride_s)
+        self.assertEqual(len(results), math.ceil(total / sv_route_plan.RIDE_PX_PER_S / max_ride_s))
+        self.assertAlmostEqual(sum(r[3] for r in results), total, delta=1.0)
+        for plan, begin, part, px, seconds in results[:-1]:
+            self.assertLessEqual(seconds, max_ride_s)
+            self.assertTrue(self.terrain.on_road(part[-1]))
+        for (_, _, part, _, _), (_, begin, _, _, _) in zip(results, results[1:]):
+            self.assertEqual(part[-1], begin)
+        ids = [plan["checkpoint"]["id"] for plan, *_ in results]
+        self.assertEqual(ids[:2], ["02.18-ride-1", "02.19-ride-2"])
+
+    def test_plan_shape(self):
+        results, _ = self.plan(80)
+        plan = results[0][0]
+        self.assertEqual(plan["format"], "gamepilot-checkpoint/1")
+        (event,) = plan["checkpoint"]["events"]
+        self.assertEqual(event["kind"], "walk")
+        self.assertEqual(event["args"]["by"], "ride")
+        self.assertEqual(event["args"]["map"], "synthetic")
+        route = event["args"]["route"]
+        self.assertEqual(route[-1], {"name": "goal", "to": list(GOAL), "radius": 8})
+        self.assertTrue(any(w["name"].startswith("bridge_") and w["radius"] == 6 for w in route))
+
+    def test_cli_writes_plans_preview_and_table(self):
+        with tempfile.TemporaryDirectory() as folder:
+            colour = os.path.join(folder, "map.png")
+            cv2.imwrite(colour, synthetic_map())
+            out_dir = os.path.join(folder, "plans")
+            preview = os.path.join(folder, "preview.png")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = sv_route_plan.main(
+                    [colour, "--from", "40,260", "--to", "380,260", "--map", "synthetic", "--id-prefix", "02.18"]
+                    + ["--max-ride-s", "20", "--out-dir", out_dir, "--preview", preview]
+                )
+            self.assertEqual(code, 0)
+            names = sorted(os.listdir(out_dir))
+            self.assertEqual(names[0], "02.18-ride-1.plan.json")
+            self.assertEqual(len(out.getvalue().splitlines()), len(names))
+            self.assertIsNotNone(cv2.imread(preview))
+            places = os.path.join(folder, "places.json")
+            with open(places, "w") as f:
+                json.dump({"start": list(START), "goal": list(GOAL), "bridge": [208, 54]}, f)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(sv_route_plan.main([colour, "--table", places]), 0)
+            rows = [line.split() for line in out.getvalue().splitlines()[1:]]
+            table = {row[0]: [float(v) for v in row[1:]] for row in rows}
+            self.assertEqual(table["start"][0], 0.0)
+            self.assertAlmostEqual(table["start"][1], table["goal"][0], delta=0.2)
+            self.assertLess(table["start"][2], table["start"][1])
+
+
+if __name__ == "__main__":
+    unittest.main()
