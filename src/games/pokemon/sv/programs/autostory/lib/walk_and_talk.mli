@@ -140,3 +140,10 @@ val olive_roll :
   (unit, Engine_run.Failure.cause) result
 (** Subscribes {!Sv_readers.Olive_detector.probes} and runs {!Olive_course.run}
     inside the Cortondo Olive Roll arena. *)
+
+val face_heading :
+  game_steps ->
+  name:string ->
+  heading_deg:float ->
+  (unit, Engine_run.Failure.cause) result
+(** {!Camera_turn.face}: turn the camera to a compass heading. *)

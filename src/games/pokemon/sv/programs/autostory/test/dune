@@ -95,3 +95,13 @@
   gamepilot.wire
   gamepilot.sv_autostory
   gamepilot.engine_run))
+
+(test
+ (name test_star_barrage)
+ (modules test_star_barrage)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_rules
+  gamepilot.sv_autostory
+  gamepilot.engine_run))
