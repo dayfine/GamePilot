@@ -10,7 +10,15 @@
    Dialog_box, Overworld, White_a_button, Map_screen); given [starter],
    01.03-pick-starter's (Tutorial_card, Menu_highlight, Dialog_box); given
    [radar], the minimap's N
-   ({!Sv_readers.Radar_north}). Each template is named by its file, which the
+   ({!Sv_readers.Radar_north}); given [map-region], the map's region beside
+   the cursor ({!Sv_readers.Map_region}); given [ride], the main menu's ride
+   row ({!Sv_readers.Ride_indicator}) and the dialog box
+   ({!Sv_readers.Dialog_box}); given [dex-rewards], the readers of the
+   Pokédex rewards and Exp. Candy program but the counts' grey pixels
+   ({!Sv_readers.Pokedex_screen}'s colours, {!Sv_readers.Menu_rows},
+   {!Sv_readers.Bag_screen}, {!Sv_readers.Dialog_box}, {!Sv_readers.Yes_no},
+   {!Sv_readers.Overworld}); given [dex-counts], the counts' grey pixels
+   alone. Each template is named by its file, which the
    script copies beside the spec. *)
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
@@ -62,6 +70,20 @@ let new_game_probes tag =
   @ New_game_screens.probes ~picture:native
   @ Switch.Keyboard_typing.probes
 
+let gray_kind = (Wire.gray_pixels_probe ~id:"" ~box:native ~delivery:Every).kind
+
+let dex_rewards_probes ~gray =
+  let open Sv_readers in
+  let screens =
+    Pokedex_screen.probes ~picture:native
+    @ Menu_rows.probes ~picture:native
+    @ Bag_screen.probes ~picture:native
+    @ Dialog_box.probes ~picture:native
+    @ Yes_no.probes ~picture:native
+    @ Overworld.probes ~picture:native
+  in
+  List.filter (fun (p : Wire.probe_spec) -> p.kind = gray_kind = gray) screens
+
 let () =
   match Sys.argv with
   | [| _; "radar" |] ->
@@ -75,8 +97,17 @@ let () =
   | [| _; "map-tutorial" |] -> print (map_tutorial_probes ~language:"en")
   | [| _; "map-tutorial"; language |] -> print (map_tutorial_probes ~language)
   | [| _; "starter" |] -> print (starter_probes ())
+  | [| _; "map-region" |] ->
+      print (Sv_readers.Map_region.probes ~picture:native)
+  | [| _; "ride" |] ->
+      print
+        (Sv_readers.Ride_indicator.probes ~picture:native
+        @ Sv_readers.Dialog_box.probes ~picture:native)
+  | [| _; "dex-rewards" |] -> print (dex_rewards_probes ~gray:false)
+  | [| _; "dex-counts" |] -> print (dex_rewards_probes ~gray:true)
   | [| _; tag |] -> print (new_game_probes tag)
   | _ ->
       prerr_endline
         "usage: write_probe_spec TAG | settings [LANGUAGE] ROW VALUE | \
-         map-tutorial [LANGUAGE] | starter | radar"
+         map-tutorial [LANGUAGE] | starter | radar | map-region | ride | \
+         dex-rewards | dex-counts"

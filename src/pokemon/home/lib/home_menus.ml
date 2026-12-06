@@ -17,6 +17,16 @@ let line1_id = "home.banner_line1"
 let line1 : F.t = { x = 288; y = 896; w = 864; h = 49 }
 let line2_id = "home.banner_line2"
 let line2 : F.t = { x = 288; y = 967; w = 864; h = 54 }
+let arrow_id = "home.message_arrow"
+let arrow_box : F.t = { x = 1750; y = 950; w = 90; h = 100 }
+
+let arrow_teal =
+  Wire.Line_shares.
+    [
+      { weights = (0, 1, 0); op = Greater; value = 150 };
+      { weights = (-1, 1, 0); op = Greater; value = 60 };
+      { weights = (-1, 0, 1); op = Greater; value = 40 };
+    ]
 
 type tile = { row : int; col : int }
 
@@ -88,6 +98,9 @@ let probes ~game_icon =
     F.stats_probe line2_id line2;
     F.stats_probe page_id page;
   ]
+  @ Result.to_list
+      (Wire.line_shares_probe ~id:arrow_id ~box:(F.box arrow_box)
+         ~delivery:Every ~test:arrow_teal)
   @ List.concat_map (tile_probes ~game_icon) tiles
 
 let min_menu_orange = 0.45
@@ -121,6 +134,36 @@ let banner_to_string = function
   | One_line -> "a one-line banner"
   | Two_lines -> "a two-line banner"
 
+(* The teal rows' run, from the first marked row to the last. *)
+let min_marked = 0.05
+let min_arrow_rows = 24
+let max_arrow_rows = 30
+let min_top_of_widest = 0.8
+let max_tip_of_widest = 0.3
+
+let rec drop_unmarked = function
+  | s :: rest when s < min_marked -> drop_unmarked rest
+  | rows -> rows
+
+let marked_run rows = List.rev (drop_unmarked (List.rev (drop_unmarked rows)))
+
+let tapers rows =
+  match marked_run rows with
+  | [] -> false
+  | top :: _ as run ->
+      let widest = List.fold_left Float.max 0. run in
+      let tip = List.nth run (List.length run - 1) in
+      let n = List.length run in
+      n >= min_arrow_rows && n <= max_arrow_rows
+      && top >= min_top_of_widest *. widest
+      && tip <= max_tip_of_widest *. widest
+
+let message_arrow m =
+  match Effects.probe m arrow_id with
+  | Some (Wire.Line_shares { rows; _ }) -> tapers rows
+  | Some _ | None -> false
+
+let message_box m = banner m <> No_banner && message_arrow m
 let min_frame = 0.5
 let min_page_sum = 400.
 let max_page_stddev = 30.

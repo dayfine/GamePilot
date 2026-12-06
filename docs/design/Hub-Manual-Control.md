@@ -7,6 +7,27 @@ the contract's "Drive by hand" row (`Console-Control.md`, "The contract"; `Contr
 over") and is built on the console's claim and sessions (`Console-Control.md`, "Sessions and manual
 work", order of PRs step 4), not on anything of its own.
 
+## On the console's card (2026-12-05)
+
+Take Control now sits on each console's card, beside **View**; the Drive by Hand panel shows only
+the console being driven. Take Control is greyed out on a console a run holds, or one an app
+outside GamePilot has (below).
+
+- **View** shows a console's live picture with nothing sent to it, no claim and no serial port
+  opened (`src/hub/lib/console_view.mli`). The picture is, in order: the watch page of a GamePilot
+  daemon already on the console; the window of the outside app driving it, read by a view-only
+  daemon (`gamepilot_daemon --backend view --window-pid`), so the capture card that app uses is
+  never opened a second time; or, on a free Switch, its capture card through a daemon with no
+  controller board, recording or keep-awake. A held console whose daemon is not up yet is refused,
+  so the run's capture card is not opened twice. A view daemon the hub starts lives while the page
+  renews it (30 s lease) and is stopped before Take Control or a launch on that console.
+- **Occupied outside GamePilot**: an app that is not GamePilot's with the console's serial port
+  open (the Pokémon Automation app, `SerialPrograms`) makes the console read `occupied`, on the
+  card and in `gamepilot console status`, and refuses launches and Take Control there. The hub
+  finds it with `lsof -F pcn` on the configured serial ports, which reads the kernel's open-file
+  table and opens no port (`src/hub/lib/console_occupant.mli`). A capture card cannot be seen this
+  way: macOS serves cameras through CoreMediaIO, not a device file.
+
 ## How the hub reaches the daemon
 
 The hub never opens a console's hardware: it drives the daemon of a session, found in the
@@ -55,18 +76,22 @@ The browser posts to the hub; the hub speaks JSON-RPC to the daemon.
 | `GET /api/manual` | whether control is on and from where, and each console's manual state (`off`, `starting`, `driving`, with the session's ID and watch port and the last tap's time) |
 | `POST /api/consoles/<id>/manual/start` | takes the console as above; `starting` or `driving` |
 | `POST /api/consoles/<id>/manual/press` | `{"button": "A"}`: one tap; answers when the daemon has pressed it |
+| `POST /api/consoles/<id>/manual/stick` | `{"stick": "left", "x": 0, "y": 1, "hold_ms": 100}`: one stick tilt (x, y in -1..1, +x right, +y up; `hold_ms` 20..1000); answers when the daemon has held it |
 | `POST /api/consoles/<id>/manual/stop` | leaves; stops the hub's session |
 
 Each tap is one connection to the daemon, as `gamepilot ctl press` makes: `hello`,
 `lease.acquire` (owner `hub-manual:<OS user>`), `submit` with one press
 `{"press": [button], "hold_ms": 100, "cooldown_ms": 50}`, its `batch_done`, and close, which ends
-the lease. The reply carries the batch's `seq` and `t_ms`. A lease held by someone else (-32004)
+the lease. A stick tilt is the same with `{"press": [], "left_stick": [x, y], "hold_ms": N,
+"cooldown_ms": 0}` (or `right_stick`), so back-to-back tilts walk without a stop. The reply
+carries the batch's `seq` and `t_ms`; a tap or a tilt restarts the idle time. A lease held by someone else (-32004)
 or a button the backend lacks (-32602, `Home` on mGBA) comes back as the refusal's text.
 
 What the protocol supports (`protocol/v1/README.md`): a tap with a duration (`hold_ms`,
 `cooldown_ms`), several buttons and both sticks in one press, `cancel` to drop queued presses and
 release every button. It has no hold start and stop: a hold is a press with its `hold_ms`, and
-ending one early is `cancel`, which releases everything. So the MVP sends taps only.
+ending one early is `cancel`, which releases everything. So the hub sends taps, and a held stick
+as a stream of short tilts (below).
 
 ## Keymap
 
@@ -80,11 +105,33 @@ key's auto-repeat is ignored.
 | `Z` | `B` | `Enter` | `Start` (Plus on the Switch) |
 | `S` | `X` (the Switch) | `Backspace` | `Select` (Minus on the Switch) |
 | `A` | `Y` (the Switch) | `H` | `Home` (the Switch) |
+| `I` `J` `K` `L` | left stick (walking) | `R` `D` `F` `G` | right stick (the camera) |
 
-`X` for A and `Z` for B is mGBA's own layout. The keys reach the console only while the panel is
+`X` for A and `Z` for B is mGBA's own layout. W A S D and the arrows already tap buttons, so the
+sticks sit on I J K L and R D F G (up, left, down, right). The keys reach the console only while the panel is
 open and the page has focus, never while typing in a field or with Ctrl, Alt or Cmd down, and the
 panel's keys keep the page from scrolling. The panel shows the keymap as key caps over the live
 picture (the daemon's `/stream?w=640` on its watch port, which needs no token).
+
+## Sticks and a gamepad (2026-12-05)
+
+A stick key held, or a gamepad's stick tilted, streams tilts: the page sends one 100 ms tilt, and
+the next as soon as the previous one answers, until the key is let go or the stick returns to the
+centre (or the page loses focus). The keys give 8
+directions at full tilt, diagonals scaled to length 1. With both sticks tilted, the requests take
+turns. The log gets one line per stream: the number of tilts and the last `seq`. Each tilt is a
+batch in the daemon's wire log with its `left_stick` or `right_stick` and `hold_ms`, which is what
+a plan's walk legs are made from. The watch page's Drive by Hand pad
+(`daemon/watch/page/watch_manual.js`) has the same stick keys and streaming.
+
+A gamepad (the browser's Gamepad API, polled every 50 ms) works too, on the hub's panel and the
+watch page, and the panel shows "Gamepad: <id>"; a browser shows a pad only after one of its
+buttons is pressed while the page has focus, so until then the panel says to press one. Its sticks
+stream with their real tilt past a 0.2 deadzone (the API's +y is down, so y is flipped). Its
+buttons tap, by the standard mapping's places: 0..3 (bottom, right, left, top) are B, A, Y, X, the
+labels on a Switch Pro Controller; 4..7 L, R, ZL, ZR; 8 and 9 Minus and Plus; 10 and 11 the stick
+clicks; 12..15 the D-pad; 16 Home. An Xbox pad's bottom button is therefore B. The indices have
+not been checked yet on a Pro Controller in each browser.
 
 ## The press confirmation
 
@@ -127,8 +174,8 @@ The hub listens on 0.0.0.0 with no login, and a tap moves a real console, so:
 
 - Holds: a button down for as long as the key is down, which needs a hold start and stop in the
   protocol (or a long press ended by `cancel`, which releases everything).
-- Sticks (`left_stick`, `right_stick` exist on the wire), chords and several keys at once.
-- A gamepad (the browser's Gamepad API), mobile and touch, and the watch page's pad.
+- Chords and several button keys at once; a stick and a button in one press.
+- Mobile and touch, and the watch page's pad.
 - A persistent connection holding the lease for the whole session.
 - The hub starting a session on a console a bare daemon already uses.
 
@@ -138,10 +185,11 @@ The hub listens on 0.0.0.0 with no login, and a tap moves a real console, so:
 2. The hub's input route and manual session: `--manual-control`, the four routes, the peer and
    header checks, the session the hub starts and stops, the idle timeout, and each tap through
    the daemon's lease; OCaml tests with a fake tap and a fake session.
-3. The panel: a Drive by Hand section (pick a console, Take Control, Leave), the live picture, the
-   keymap over it, the keydown highlight, and the log of taps the daemon confirmed.
+3. The panel: a Drive by Hand section (Take Control on the console's card since 2026-12-05, Leave),
+   the live picture, the keymap over it, the keydown highlight, and the log of taps the daemon confirmed.
 4. A browser-level check in `src/hub/test/test_hub_ui.mjs`: the real hub with
    `--manual-control local`, a fake daemon speaking JSON-RPC and a session claim naming it; a
    keydown in the page reaches the fake daemon as a `submit` and comes back as a log line. Never a
    real console.
-5. Later, each its own PR: one connection per session, holds, sticks, the watch page's pad.
+5. Sticks and a gamepad (done, above).
+6. Later, each its own PR: one connection per session, holds, the watch page's pad.

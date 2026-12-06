@@ -10,4 +10,6 @@
   gamepilot.sv_readers
   gamepilot.pokemon_new_game
   gamepilot.run_options
-  gamepilot.json_field))
+  gamepilot.json_field
+  gamepilot.sv_rules
+  gamepilot.engine_run))

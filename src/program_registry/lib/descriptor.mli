@@ -26,6 +26,9 @@ type rules =
   | Pokemon_home_dex_sync_sv
       (** Pokémon HOME round-trip box sync for Scarlet and Violet (Sv_engine,
           Sv_dex_sync_series). *)
+  | Sv_dex_rewards
+      (** SV's Pokédex rewards and Exp. Candies, run from the overworld
+          (Sv_engine, Sv_dex_rewards_series). *)
   | Plza_gifts
       (** PLZA's plans run from its main menu's Mystery Gift (Plza_engine,
           Plza_claim_gifts_series). *)

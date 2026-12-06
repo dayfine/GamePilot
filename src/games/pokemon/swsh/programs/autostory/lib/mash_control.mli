@@ -31,3 +31,23 @@ val mash_until_overworld :
     closes the menu with B. When [flee] is true, navigates to Run (slot 3) on
     the battle menu up to twice before falling back to Fight (slot 0) for
     un-fleeable trainer battles. *)
+
+val mash_until_battle :
+  game_steps ->
+  b_after_a:bool ->
+  timeout_ms:int ->
+  (unit, Engine_run.Failure.cause) result
+(** Like {!mash_until_overworld}, but stops as soon as the battle menu shows
+    ([battle_slot <> None]) without touching it, so the battle is left to the
+    next event. If control returns before the battle menu appears, closes the X
+    menu and fails with [battle_not_started]. *)
+
+val talk :
+  ?until_battle:bool ->
+  game_steps ->
+  timeout_ms:int ->
+  (unit, Engine_run.Failure.cause) result
+(** Presses A to talk to whoever the player faces, fails with [talk_no_text]
+    unless a dialog or fade opens within 2.5 s, then mashes A through the
+    dialog: until free overworld control ({!mash_until_overworld}), or, when
+    [until_battle], until the battle menu appears ({!mash_until_battle}). *)

@@ -1,0 +1,27 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "source": "Scarlet and Violet Pokédex rewards and Exp. Candies, console A captures of 2026-12-05"
+  },
+  "checkpoint": {
+    "id": "01-dex-rewards",
+    "title": "Every Pokédex book's rewards claimed and every Exp. Candy used",
+    "events": [
+      {
+        "id": "claim_dex_rewards",
+        "kind": "game_action",
+        "action": "claim_dex_rewards",
+        "why": "From the overworld on foot: the Pokédex's counts logged, each book's rewards claimed until R comes back to the first book, then back to the overworld"
+      },
+      {
+        "id": "use_exp_candies",
+        "kind": "game_action",
+        "action": "use_exp_candies",
+        "why": "Every Exp. Candy in Other Items used on the party slot the slot option names, evolutions let run, then back to the overworld"
+      }
+    ]
+  }
+}

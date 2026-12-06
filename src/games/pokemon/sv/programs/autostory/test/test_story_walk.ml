@@ -183,6 +183,58 @@ let test_mash_race_timeout _ =
   assert_that res
     (is_error_and_holds (equal_to ~printer:Fun.id "overworld_failed"))
 
+(* [talk]: A pressed one at a time until the dialog box shows (here after the
+   second), then the race mash, which stops on the overworld. *)
+let test_talk_presses_a_until_dialog_then_races _ =
+  let presses = ref [] in
+  let races = ref 0 in
+  let steps : SW.game_steps =
+    {
+      read_screen =
+        (fun () ->
+          let dialog = List.length !presses >= 2 in
+          { dialog; overworld = not dialog });
+      submit =
+        (fun cs ->
+          List.iter
+            (function
+              | Wire.Press { buttons; hold_ms; cooldown_ms; _ } ->
+                  presses := (buttons, hold_ms, cooldown_ms) :: !presses
+              | Wire.Wait _ -> assert_failure "talk must not wait")
+            cs);
+      now = (fun () -> 0.);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+    }
+  in
+  let race _ ~stop =
+    incr races;
+    assert_that (stop SW.{ dialog = true; overworld = true }) (equal_to false);
+    assert_that (stop SW.{ dialog = false; overworld = true }) (equal_to true);
+    true
+  in
+  assert_that (SW.talk ~race steps ~limit_ms:10_000) (equal_to (Ok ()));
+  assert_that !presses
+    (equal_to [ ([ Wire.A ], 160, 840); ([ Wire.A ], 160, 840) ]);
+  assert_that !races (equal_to ~printer:string_of_int 1)
+
+let test_talk_fails_without_a_dialog _ =
+  let presses = ref 0 in
+  let steps : SW.game_steps =
+    {
+      read_screen = (fun () -> { dialog = false; overworld = true });
+      submit = (fun _ -> incr presses);
+      now = (fun () -> 0.);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+    }
+  in
+  let race _ ~stop:_ = assert_failure "no mash without a dialog" in
+  let res =
+    SW.talk ~race steps ~limit_ms:10_000
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that res (is_error_and_holds (equal_to ~printer:Fun.id "talk_failed"));
+  assert_that !presses (equal_to ~printer:string_of_int 5)
+
 module WT = Sv_autostory.Walk_and_talk
 
 let fake_overworld_game_steps read_screen : WT.game_steps =
@@ -209,7 +261,7 @@ let test_ensure_overworld_waits_for_clear_screen _ =
         WT.nothing;
         { clear with dialog = Finished };
         { clear with menu_open = true };
-        { clear with map = true };
+        { clear with map = Fixed };
         clear;
       ]
   in
@@ -235,27 +287,201 @@ let test_ensure_overworld_times_out_in_dialog _ =
   in
   assert_equal (Error "overworld_failed") result
 
+(* What a walk sends, as the controller would see it: a Plus or L press with
+   its hold and release, a B press, a stick hold (a press of no button) and a
+   wait. *)
+type sent =
+  | Plus of { hold_ms : int; cooldown_ms : int }
+  | L of { hold_ms : int; cooldown_ms : int }
+  | B
+  | Stick of { hold_ms : int }
+  | Another_press
+  | Wait of { wait_ms : int }
+[@@deriving show { with_path = false }]
+
+let sent_of = function
+  | Wire.Press { buttons = [ Wire.Plus ]; hold_ms; cooldown_ms; _ } ->
+      Plus { hold_ms; cooldown_ms }
+  | Wire.Press { buttons = [ Wire.L ]; hold_ms; cooldown_ms; _ } ->
+      L { hold_ms; cooldown_ms }
+  | Wire.Press { buttons = [ Wire.B ]; _ } -> B
+  | Wire.Press { buttons = []; hold_ms; _ } -> Stick { hold_ms }
+  | Wire.Press _ -> Another_press
+  | Wire.Wait { wait_ms } -> Wait { wait_ms }
+
+let sent_printer = [%show: sent list]
+let mount = Plus { hold_ms = 160; cooldown_ms = 1500 }
+let get_off = Plus { hold_ms = 160; cooldown_ms = 1200 }
+
+(* A walk's travel: what it sends and how it says the player travels after it.
+   The screen is the overworld with no dialog; a door's race stops at once (the
+   minimap gone). *)
+let recording_game_steps () =
+  let sent = ref [] in
+  let record cs = sent := !sent @ List.map sent_of cs in
+  let steps : WT.game_steps =
+    {
+      read_screen = (fun () -> { WT.nothing with overworld = true });
+      read_position = (fun ~map:_ -> assert_failure "unexpected position read");
+      read_battle_slot = (fun () -> assert_failure "unexpected battle read");
+      submit = record;
+      race =
+        (fun cs ~stop:_ ->
+          record cs;
+          true);
+      now = (fun () -> 0.);
+      log = ignore;
+    }
+  in
+  (steps, sent)
+
+let forward ?until (by : Sv_rules.Walk_args.travel) : Sv_rules.Walk_args.t =
+  {
+    by;
+    recenter = false;
+    path = Sticks [ { x = 0.; y = 1.; hold_ms = 2000 } ];
+    until;
+  }
+
+let travel_printer = Sv_rules.Walk_args.travel_name
+
+let walks_to ?until ~from ?(ends_on_foot = false) by ~sends ~after _ =
+  let steps, sent = recording_game_steps () in
+  assert_that
+    (WT.walk steps ~name:"w" ~from ~ends_on_foot (forward ?until by))
+    (is_ok_and_holds (equal_to ~printer:travel_printer after));
+  assert_that !sent (equal_to ~printer:sent_printer sends)
+
+let travel_cases =
+  [
+    "on foot, a ride walk mounts first (Plus, 1.5 s)"
+    >:: walks_to ~from:On_foot Ride
+          ~sends:[ mount; Stick { hold_ms = 2000 } ]
+          ~after:Ride;
+    "riding already, a ride walk presses no Plus"
+    >:: walks_to ~from:Ride Ride ~sends:[ Stick { hold_ms = 2000 } ] ~after:Ride;
+    "riding, a walk on foot gets off first (Plus, 1.2 s)"
+    >:: walks_to ~from:Ride On_foot
+          ~sends:[ get_off; Stick { hold_ms = 2000 } ]
+          ~after:On_foot;
+    "on foot, a walk on foot presses no Plus"
+    >:: walks_to ~from:On_foot On_foot
+          ~sends:[ Stick { hold_ms = 2000 } ]
+          ~after:On_foot;
+    "the checkpoint's last walk, a ride, gets off at its end"
+    >:: walks_to ~from:On_foot ~ends_on_foot:true Ride
+          ~sends:[ mount; Stick { hold_ms = 2000 }; get_off ]
+          ~after:On_foot;
+    "a ride through a door ends on foot with no Plus after"
+    >:: walks_to ~until:Enter_door ~from:Ride ~ends_on_foot:true Ride
+          ~sends:[ Stick { hold_ms = 2000 }; Stick { hold_ms = 1600 } ]
+          ~after:On_foot;
+  ]
+
+(* A mount the game refuses: Plus brings up a dialog box ("no ride here"),
+   which B closes. The walk fails with [mount_refused], naming the walk, and
+   plays nothing of its path. *)
+let refusing_game_steps () =
+  let sent = ref [] and dialog = ref false in
+  let press c =
+    let s = sent_of c in
+    (match s with
+    | Plus _ -> dialog := true
+    | B -> dialog := false
+    | L _ | Stick _ | Another_press | Wait _ -> ());
+    s
+  in
+  let record cs = sent := !sent @ List.map press cs in
+  let steps : WT.game_steps =
+    {
+      read_screen =
+        (fun () ->
+          {
+            WT.nothing with
+            overworld = true;
+            dialog = (if !dialog then Finished else No_dialog);
+          });
+      read_position = (fun ~map:_ -> assert_failure "unexpected position read");
+      read_battle_slot = (fun () -> assert_failure "unexpected battle read");
+      submit = record;
+      race = (fun _ ~stop:_ -> assert_failure "unexpected race");
+      now = (fun () -> 0.);
+      log = ignore;
+    }
+  in
+  (steps, sent, dialog)
+
+let mount_refused _ =
+  let steps, sent, dialog = refusing_game_steps () in
+  let result =
+    WT.walk steps ~name:"ride_on_bridge" ~from:On_foot ~ends_on_foot:false
+      (forward Ride)
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) ->
+           (c.code, String.starts_with ~prefix:"SV ride_on_bridge: " c.detail))
+  in
+  assert_that result
+    (is_error_and_holds
+       (equal_to
+          ~printer:(fun (code, named) -> Printf.sprintf "%s %b" code named)
+          ("mount_refused", true)));
+  (* Plus, then B mashed until the dialog closed: no stick. *)
+  assert_that
+    (List.hd !sent, List.sort_uniq compare (List.tl !sent))
+    (equal_to
+       ~printer:(fun (first, rest) ->
+         show_sent first ^ " then " ^ sent_printer rest)
+       (mount, [ B ]));
+  assert_that !dialog (equal_to ~printer:string_of_bool false)
+
+let recentered _ =
+  let steps, sent = recording_game_steps () in
+  let walk = { (forward Ride) with recenter = true } in
+  assert_that
+    (WT.walk steps ~name:"w" ~from:On_foot ~ends_on_foot:false walk)
+    (is_ok_and_holds (equal_to ~printer:travel_printer Ride));
+  assert_that !sent
+    (equal_to ~printer:sent_printer
+       [
+         mount; L { hold_ms = 160; cooldown_ms = 800 }; Stick { hold_ms = 2000 };
+       ])
+
+let dismount_event _ =
+  let steps, sent = recording_game_steps () in
+  assert_that (WT.dismount steps ~name:"get_off_ride") (equal_to (Ok ()));
+  assert_that !sent (equal_to ~printer:sent_printer [ mount ])
+
 let () =
   run_test_tt_main
     ("SV story_walk"
-    >::: [
-           "ensure_overworld waits without controller input"
-           >:: test_ensure_overworld_waits_for_clear_screen;
-           "ensure_overworld fails when dialogue persists"
-           >:: test_ensure_overworld_times_out_in_dialog;
-           "already in dialog skips race" >:: test_already_in_dialog;
-           "directional sends one continuous hold and stops on dialog"
-           >:: test_directional_stops_on_dialog;
-           "spam_a sends continuous taps and returns walk_failed on timeout"
-           >:: test_spam_a_and_timeout;
-           "enter_door succeeds on first push without side-stepping"
-           >:: test_enter_door_first_push;
-           "enter_door side-steps on retry and returns door_failed when blocked"
-           >:: test_enter_door_side_step_and_fail;
-           "mash_until_overworld with race stops immediately on overworld"
-           >:: test_mash_race_stops_on_overworld;
-           "mash_until_overworld with race skips when already in overworld"
-           >:: test_mash_race_skips_when_already_overworld;
-           "mash_until_overworld with race returns overworld_failed on timeout"
-           >:: test_mash_race_timeout;
-         ])
+    >::: travel_cases
+         @ [
+             "a mount the game refuses fails the walk (mount_refused)"
+             >:: mount_refused;
+             "recenter: L after the mount, before the path" >:: recentered;
+             "a dismount event: Plus, then 1.5 s" >:: dismount_event;
+           ]
+         @ [
+             "talk presses A until a dialog, then mashes to the overworld"
+             >:: test_talk_presses_a_until_dialog_then_races;
+             "talk fails as talk_failed when no dialog shows"
+             >:: test_talk_fails_without_a_dialog;
+             "ensure_overworld waits without controller input"
+             >:: test_ensure_overworld_waits_for_clear_screen;
+             "ensure_overworld fails when dialogue persists"
+             >:: test_ensure_overworld_times_out_in_dialog;
+             "already in dialog skips race" >:: test_already_in_dialog;
+             "directional sends one continuous hold and stops on dialog"
+             >:: test_directional_stops_on_dialog;
+             "spam_a sends continuous taps and returns walk_failed on timeout"
+             >:: test_spam_a_and_timeout;
+             "enter_door succeeds on first push without side-stepping"
+             >:: test_enter_door_first_push;
+             "enter_door side-steps on retry and returns door_failed when \
+              blocked" >:: test_enter_door_side_step_and_fail;
+             "mash_until_overworld with race stops immediately on overworld"
+             >:: test_mash_race_stops_on_overworld;
+             "mash_until_overworld with race skips when already in overworld"
+             >:: test_mash_race_skips_when_already_overworld;
+             "mash_until_overworld with race returns overworld_failed on \
+              timeout" >:: test_mash_race_timeout;
+           ])

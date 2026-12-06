@@ -7,37 +7,15 @@ type slot = { pane : pane; row : int; col : int }
 let columns = 6
 let slot_rows = 5
 
-type templates = {
+type templates = Box_counter.templates = {
   slash : Effects.template_hash;
   digits : (int * Effects.template_hash) list;
 }
 
-let base = 10
-let all_digits = List.init base Fun.id
-let complete t = List.for_all (fun d -> List.mem_assoc d t.digits) all_digits
-
-(* The counter. *)
-type counter_geom = {
-  digits_left : int;
-  advance : int;
-  max_digits : int;
-  window_slack : int;
-  window_width : int;
-  ink_max : int;
-}
-
-let ctr =
-  {
-    digits_left = 153;
-    advance = 17;
-    max_digits = 3;
-    window_slack = 4;
-    window_width = 26;
-    ink_max = 170;
-  }
-
-let slash_id = "home.box.slash"
-let counter : F.t = { x = 150; y = 780; w = 150; h = 34 }
+let complete = Box_counter.complete
+let shown = Box_counter.shown
+let number = Box_counter.number
+let counter_to_string = Box_counter.counter_to_string
 
 type rgb_bounds = {
   min_r : int;
@@ -59,19 +37,6 @@ let multi_select_min =
 
 let multi_select_max =
   (multi_select_rgb.max_r, multi_select_rgb.max_g, multi_select_rgb.max_b)
-
-let digit_box k : F.t =
-  {
-    x = ctr.digits_left + (ctr.advance * k) - ctr.window_slack;
-    y = 780;
-    w = ctr.window_width;
-    h = 34;
-  }
-
-let digit_id k d = Printf.sprintf "home.box.digit%d.%d" k d
-
-let ink : Wire.color_range =
-  { min = (0, 0, 0); max = (ctr.ink_max, ctr.ink_max, ctr.ink_max) }
 
 (* Slots. *)
 type slot_geom = {
@@ -129,18 +94,12 @@ let all_slots pane =
       { pane; row = i / columns; col = i mod columns })
 
 let probes t =
-  F.template_probe ~ink slash_id counter t.slash
-  :: F.count_probe multi_select_id multi_select_box ~min:multi_select_min
-       ~max:multi_select_max
-  :: List.concat_map
-       (fun k ->
-         List.map
-           (fun (d, h) -> F.template_probe ~ink (digit_id k d) (digit_box k) h)
-           t.digits)
-       (List.init ctr.max_digits Fun.id)
-  @ List.map
-      (fun s -> F.stats_probe (slot_id s) (slot_box s))
-      (all_slots Home_box @ all_slots Game_box)
+  Box_counter.probes t
+  @ F.count_probe multi_select_id multi_select_box ~min:multi_select_min
+      ~max:multi_select_max
+    :: List.map
+         (fun s -> F.stats_probe (slot_id s) (slot_box s))
+         (all_slots Home_box @ all_slots Game_box)
 
 (* The arrow's box over a slot. *)
 let arrow_half = 25
@@ -170,63 +129,6 @@ let cursor_probes s =
        ~box:(F.box (arrow_box s))
        ~delivery:Every ~test:arrow_green)
 
-let max_slash_score = 0.1
-let max_digit_score = 0.08
-
-let shown m =
-  Option.fold ~none:false
-    ~some:(fun (score, _) -> score <= max_slash_score)
-    (F.score m slash_id)
-
-(* The best digit in window [k]: the lowest score, with it. *)
-let best_digit m k =
-  List.fold_left
-    (fun best d ->
-      match (F.score m (digit_id k d), best) with
-      | Some (score, _), Some (_, top) when score >= top -> best
-      | Some (score, _), _ -> Some (d, score)
-      | None, _ -> best)
-    None all_digits
-
-let digit_count m =
-  Option.map
-    (fun (_, x) ->
-      Float.to_int
-        (Float.round
-           ((x -. float_of_int ctr.digits_left) /. float_of_int ctr.advance)))
-    (F.score m slash_id)
-
-let read_digit m k =
-  match best_digit m k with
-  | Some (d, score) when score <= max_digit_score -> Some d
-  | Some _ | None -> None
-
-let digits_value digits =
-  if List.mem None digits then None
-  else
-    Some
-      (List.fold_left
-         (fun v d -> (v * base) + Option.value ~default:0 d)
-         0 digits)
-
-let number m =
-  match digit_count m with
-  | Some n when shown m && n >= 1 && n <= ctr.max_digits ->
-      digits_value (List.init n (read_digit m))
-  | Some _ | None -> None
-
-let counter_to_string m =
-  let window k =
-    Option.fold ~none:"-"
-      ~some:(fun (d, score) -> Printf.sprintf "%d (%.3f)" d score)
-      (best_digit m k)
-  in
-  Printf.sprintf "slash %s; digits %s"
-    (Option.fold ~none:"-"
-       ~some:(fun (score, x) -> Printf.sprintf "%.3f at x %.0f" score x)
-       (F.score m slash_id))
-    (String.concat ", " (List.map window (List.init ctr.max_digits Fun.id)))
-
 let max_empty_stddev = 25.
 let min_empty_sum = 550.
 
@@ -253,6 +155,8 @@ let cursor_at m s =
       List.fold_left ( +. ) 0. rows /. float_of_int (List.length rows)
       >= min_arrow
   | Some _ | None -> false
+
+let cursor_slot m pane = List.find_opt (cursor_at m) (all_slots pane)
 
 type order = Right_to_left | Left_to_right
 

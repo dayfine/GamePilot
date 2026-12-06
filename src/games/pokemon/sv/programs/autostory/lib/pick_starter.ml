@@ -1,5 +1,5 @@
 module Failure = Engine_run.Failure
-module Input = Story_input
+module Input = Sv_actions.Story_input
 
 type screen = {
   main_menu : int option;
@@ -7,7 +7,7 @@ type screen = {
   yes_no : Sv_readers.Yes_no.t;
   dialog : Sv_readers.Dialog_box.t;
   overworld : bool;
-  map : bool;
+  map : Sv_readers.Map_screen.t;
   north : float option;
   tutorial : bool;
 }
@@ -19,7 +19,7 @@ let nothing =
     yes_no = Not_shown;
     dialog = No_dialog;
     overworld = false;
-    map = false;
+    map = Not_shown;
     north = None;
     tutorial = false;
   }
@@ -48,14 +48,14 @@ let wait_for steps ~timeout_ms check =
   Input.wait_for ~submit:steps.submit ~now:steps.now ~read:steps.read_screen
     ~timeout_ms check
 
-let save_screen s : Tutorial_save.screen =
+let save_screen s : Sv_actions.Tutorial_save.screen =
   {
     menu_open = s.main_menu <> None || s.menu_lit;
     yes_no = s.yes_no;
     dialog = s.dialog;
   }
 
-let save_steps steps : Tutorial_save.game_steps =
+let save_steps steps : Sv_actions.Tutorial_save.game_steps =
   {
     read_screen = (fun () -> save_screen (steps.read_screen ()));
     submit = steps.submit;
@@ -63,16 +63,17 @@ let save_steps steps : Tutorial_save.game_steps =
     log = steps.log;
   }
 
+let menu_screen s : Overworld_menu.screen =
+  {
+    overworld = s.overworld;
+    menu_open = s.main_menu <> None || s.menu_lit;
+    map = s.map;
+    map_region = None;
+  }
+
 let menu_steps steps : Overworld_menu.game_steps =
   {
-    read_screen =
-      (fun () ->
-        let s = steps.read_screen () in
-        {
-          overworld = s.overworld;
-          menu_open = s.main_menu <> None || s.menu_lit;
-          map = s.map;
-        });
+    read_screen = (fun () -> menu_screen (steps.read_screen ()));
     submit = steps.submit;
     now = steps.now;
     failed;
@@ -235,7 +236,7 @@ let to_nemona steps =
   Story_walk.mash_until_overworld (walk_steps steps) ~limit_ms:mash_limit_ms
 
 let run steps starter =
-  let* () = Tutorial_save.run (save_steps steps) in
+  let* () = Sv_actions.Tutorial_save.run (save_steps steps) in
   let* () = to_nemona steps in
   let* () = choose steps starter in
   log steps "the auto-heal tutorial.";

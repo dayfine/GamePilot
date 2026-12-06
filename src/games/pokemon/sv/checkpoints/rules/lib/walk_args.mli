@@ -1,7 +1,8 @@
-(** An SV walk as a plan writes it: either timed legs (each a camera heading and
-    a time with the stick up) or a waypoint route on a north-up reference map,
-    then optionally forward until a dialog box. The timed legs and the walk to
-    the dialog are those of the fork's tutorial checkpoints
+(** An SV walk as a plan writes it: how the player travels ([by]: on foot or
+    riding), then timed legs (each a camera heading and a time with the stick
+    up), a waypoint route on a north-up reference map, or camera-relative stick
+    moves, then optionally forward until a dialog box. The timed legs and the
+    walk to the dialog are those of the fork's tutorial checkpoints
     (PokemonSV_AutoStoryTools.cpp, PokemonSV_WorldNavigation.cpp); waypoint
     routes extend that with closed-loop minimap positioning
     (docs/design/Waypoint-Movement.md). Pure: [Sv_plan_format]'s [Walk_decode]
@@ -24,21 +25,30 @@ type point = { x : float; y : float }
 type waypoint = { name : string; pin : point; stop_radius : float }
 (** One waypoint of a route: its label, map point, and optional stop radius. *)
 
-(** How a route is moved. *)
-type move_method =
-  | Walk  (** On foot, stick alone. *)
-  | Run  (** On foot, faster pace. *)
-  | Ride  (** Mounted on Koraidon or Miraidon. *)
-  | Ride_dash  (** Mounted dash. *)
-  | Glide  (** Gliding. *)
-  | Fly  (** Fast-travel on the fly map. *)
+(** How the player travels on a walk: a plan's [by], on every path form. The
+    walk gets into it before it moves (Koraidon or Miraidon mounted with Plus,
+    or left with Plus); a plan presses no Plus for it. 01.20-treasure-hunt's
+    first mount, the story's ride tutorial, is mashed through its prompt
+    instead, and its plan gets off with a [dismount] event. *)
+type travel =
+  | On_foot  (** A plan's ["on_foot"], the default. *)
+  | Ride  (** A plan's ["ride"]: on Koraidon or Miraidon. *)
+
+(** What Koraidon's or Miraidon's other abilities would add, each unlocked by a
+    Path of Legends titan: [Dash] and [Swim] travel modes, [High_jump], [Glide]
+    and [Climb] moves within a walk. A plan may name them ([by]: ["dash"],
+    ["swim"], ["high_jump"], ["glide"], ["climb"]) but is refused at decode,
+    since no checkpoint unlocks one yet. The gate is deferred to the first titan
+    checkpoint (user, 2026-12-05): each titan checkpoint will declare the
+    ability its end unlocks in an [unlocks] list, the decoder will accept an
+    ability from the first checkpoint after that unlock on, and the ability
+    joins {!travel} (or a walk's moves). *)
+type ability = Dash | Swim | High_jump | Glide | Climb
 
 type route = {
   map : string;
       (** Reference map name under [src/games/pokemon/sv/assets/maps/<map>.pgm]
           (for example ["poco_path"]). *)
-  by : move_method;
-      (** How the whole route is moved (currently [Walk] or [Ride]). *)
   waypoints : waypoint list;
       (** Map points walked in order, in minimap pixels of [map]. *)
 }
@@ -75,10 +85,32 @@ type until =
           retry if blocked by a door frame. *)
 
 type t = {
-  path : path;  (** Timed legs or a waypoint route. *)
+  by : travel;  (** How the whole walk travels. *)
+  recenter : bool;
+      (** A plan's ["recenter": true]: L pressed once after getting into [by]
+          and before the path (the camera swung behind the player), as
+          02.05-olive-roll-trainer-1 pressed it by hand. Default [false]. *)
+  path : path;  (** Timed legs, a waypoint route, or stick moves. *)
   until : until option;  (** [None]: the path alone. *)
 }
 (** A walk event's args. *)
+
+val travel_name : travel -> string
+(** ["on_foot"] or ["ride"], as a plan writes it. *)
+
+val travel_of_name : string -> travel option
+(** {!travel_name} read back. *)
+
+val ability_name : ability -> string
+(** ["dash"], ["swim"], ["high_jump"], ["glide"] or ["climb"], as a plan would
+    write it. *)
+
+val ability_of_name : string -> ability option
+(** {!ability_name} read back. *)
+
+val stick_of_direction : string -> (float * float) option
+(** A plan's named stick direction, camera-relative: ["forward"] [(0., 1.)],
+    ["back"] [(0., -1.)], ["left"] [(-1., 0.)], ["right"] [(1., 0.)]. *)
 
 val mode_name : mode -> string
 (** ["directional"] or ["directional_spam_a"], as a plan writes it. *)
@@ -87,5 +119,5 @@ val mode_of_name : string -> mode option
 (** {!mode_name} read back. *)
 
 val to_string : t -> string
-(** Human-readable summary of the walk's legs or route, plus its end and mode.
-*)
+(** Human-readable summary of the walk: ["by ride"] when it rides, ["recenter"]
+    when it recenters, its legs, route or sticks, then its end and mode. *)

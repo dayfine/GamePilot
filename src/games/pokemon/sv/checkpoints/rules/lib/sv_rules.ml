@@ -1,5 +1,6 @@
 module Pose = Engine_rules.Zone_pose
 module Walk_args = Walk_args
+module Fly_route = Fly_route
 
 module Action = struct
   type button =
@@ -54,13 +55,19 @@ module Action = struct
       }
     | Open_menu
     | Ensure_overworld
+    | Dismount
     | Trainer_battle of {
         heal_max_uses : int;
         terastallize : bool;
         confirm_intro : bool;
       }
     | Olive_roll
-    | Fly of { zoom : map_zoom; x : float; y : float; hold_ms : int }
+    | Fly of {
+        from : string;
+        to_ : string;
+        zoom : map_zoom;
+        route : Fly_route.t;
+      }
 
   let to_string = function
     | Opening_movie -> "opening_movie"
@@ -79,6 +86,7 @@ module Action = struct
           @ if stop_on_overworld then [ "stop_on_overworld" ] else [])
     | Open_menu -> "open_menu"
     | Ensure_overworld -> "ensure_overworld"
+    | Dismount -> "dismount"
     | Trainer_battle { heal_max_uses = 0; terastallize = false; _ } ->
         "trainer_battle"
     | Trainer_battle { heal_max_uses = 0; terastallize = true; _ } ->
@@ -88,8 +96,9 @@ module Action = struct
     | Trainer_battle { heal_max_uses; terastallize = true; _ } ->
         Printf.sprintf "trainer_battle (heal x%d, tera)" heal_max_uses
     | Olive_roll -> "olive_roll"
-    | Fly { zoom; x; y; hold_ms } ->
-        Printf.sprintf "fly %s (%.2f, %.2f) %dms" (zoom_name zoom) x y hold_ms
+    | Fly { from; to_; zoom; route } ->
+        Printf.sprintf "fly %s -> %s (zoom %s, %s)" from to_ (zoom_name zoom)
+          (Fly_route.to_string route)
 end
 
 module Postconditions = struct

@@ -186,6 +186,15 @@ let ended_unusable pid e =
   terminate pid;
   e
 
+(* A session's own folder under [log_dir]: the daemon's run folder is its
+   output file's folder, so two sessions sharing one folder would share one
+   watch log and frames, and the hub would show one console's screen for
+   both. *)
+let session_folder ~log_dir name =
+  let dir = Filename.concat log_dir ("gamepilot-" ^ name) in
+  Run_record.make_dirs dir;
+  dir
+
 (* The run folder always: the daemon keeps the run's notes there and, when
    recording, its frames (Watch-Page.md, Past runs). [flags] are the user's
    --record, --no-record and --keepawake, as given. *)

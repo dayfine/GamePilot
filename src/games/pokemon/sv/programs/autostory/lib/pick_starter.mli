@@ -25,7 +25,7 @@ type screen = {
   yes_no : Sv_readers.Yes_no.t;  (** {!Sv_readers.Yes_no.read}. *)
   dialog : Sv_readers.Dialog_box.t;  (** {!Sv_readers.Dialog_box.read}. *)
   overworld : bool;  (** {!Sv_readers.Overworld.shown}. *)
-  map : bool;  (** {!Sv_readers.Map_screen.read} other than [Not_shown]. *)
+  map : Sv_readers.Map_screen.t;  (** {!Sv_readers.Map_screen.read}. *)
   north : float option;  (** {!Sv_readers.Radar_north.read}: the N's angle. *)
   tutorial : bool;  (** {!Sv_readers.Tutorial_card.shown}. *)
 }

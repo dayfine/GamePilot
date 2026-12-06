@@ -13,12 +13,16 @@
     Where it differs: a heading is given in compass degrees, clockwise from
     north (90 east, 270 west), as PLZA's turns take theirs; the fork gives the
     N's angle in radians, which runs the other way (0.40 there is 337.08 here).
-    The pushes are the fork's, worked out from the N's angle. *)
+    The pushes are the fork's, worked out from the N's angle. The fork stops
+    when the N does not read; here an objective marker in the target's direction
+    may hide it (the Academy's, facing north from its flypoint): a turn whose N
+    vanishes right after a push toward the target has arrived, and a turn whose
+    N never read nudges the camera clockwise once (400 ms) and reads again. *)
 
 type game_steps = {
   read_north : unit -> float option;
       (** {!Sv_readers.Radar_north.read} on the latest frame: the N's angle. *)
-  submit : Story_input.submit;
+  submit : Sv_actions.Story_input.submit;
   unlock_minimap : unit -> (unit, Engine_run.Failure.cause) result;
       (** The fork's unlock: the map opened, the right stick's click twice, B,
           then B until the overworld. *)
@@ -33,3 +37,8 @@ val face :
 
 val gap : current:float -> target:float -> float
 (** The turn from [current] to [target], in (-pi, pi]. *)
+
+val recenter : game_steps -> unit
+(** L (160 ms, then 800 ms): the camera swung behind the player, for a walk's
+    [recenter]. Not the fork's turn: 02.05-olive-roll-trainer-1 pressed it by
+    hand before its rides. *)

@@ -37,7 +37,28 @@
 # dev/reader_fixtures/shift_frame.py (brightness times 0.9 and 1.1, one channel
 # plus or minus 12, 10% toward mid-grey), named <shift>/<image>. shift_frame.py
 # needs Pillow ($SHIFT_PYTHON, default python3; e.g. "uv run --with pillow
-# python3").
+# python3"). And fixtures/map-region.probes.jsonl and its .shifted.probes.jsonl:
+# images/map-region (console A's Violet map, English, 2026-12-05: right after R
+# into Paldea and into Kitakami, Blueberry's map, and Kitakami's map at Mossui
+# Town with a fly prompt) probed with Map_region's patches
+# (write_probe_spec.exe map-region), shifted the same way. And
+# fixtures/ride.probes.jsonl and its .shifted.probes.jsonl: images/ride
+# (console A's main menu on foot, right after a fly and riding, Scarlet in
+# Traditional Chinese and Violet in English, the Blueberry bridge's overworld
+# and its "no ride here" dialog, 2026-12-05; PNG, each redacted to the probed
+# boxes by redact_frame.py with KEEP 'sv\.(ride_indicator|dialog)') probed
+# with Ride_indicator's strip and Dialog_box (write_probe_spec.exe ride),
+# shifted the same way. And fixtures/dex-rewards.probes.jsonl and its
+# .shifted.probes.jsonl: images/dex-rewards (console A's Pokédex, main menu
+# and Bag as the Pokédex rewards and Exp. Candies are taken, Scarlet in
+# Traditional Chinese and Violet in English, 2026-12-05; one frame per screen
+# state and language, each redacted to the probed boxes by redact_frame.py
+# with KEEP 'sv\.' and saved as optimized JPEG quality 75) probed with that
+# program's colour readers (write_probe_spec.exe dex-rewards), each frame
+# shifted one way (shift_frame.py --one, into the work folder only). The counts'
+# grey pixels in fixtures/dex-counts are not remade here: they are the
+# daemon's core.gray_pixels@1 of the unredacted captures (write_probe_spec.exe
+# dex-counts), each written as a PGM.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -146,3 +167,42 @@ cp "$here"/images/radar/*.jpg "$rd"
   "$rd/shifted" $(ls *.jpg))
 (cd "$rd/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/radar.shifted.probes.jsonl"
+
+mr="$work/map-region"
+mkdir -p "$mr/shifted"
+for dir in "$mr" "$mr/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" map-region > "$dir/spec.json"
+done
+cp "$here"/images/map-region/*.jpg "$mr"
+(cd "$mr" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/map-region.probes.jsonl"
+(cd "$here/images/map-region" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$mr/shifted" $(ls *.jpg))
+(cd "$mr/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/map-region.shifted.probes.jsonl"
+
+rf="$work/ride"
+mkdir -p "$rf/shifted"
+for dir in "$rf" "$rf/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" ride > "$dir/spec.json"
+done
+cp "$here"/images/ride/*.png "$rf"
+(cd "$rf" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/ride.probes.jsonl"
+(cd "$here/images/ride" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$rf/shifted" $(ls *.png))
+(cd "$rf/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/ride.shifted.probes.jsonl"
+
+dr="$work/dex-rewards"
+mkdir -p "$dr/shifted"
+for dir in "$dr" "$dr/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" dex-rewards > "$dir/spec.json"
+done
+cp "$here"/images/dex-rewards/*.jpg "$dr"
+(cd "$dr" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/dex-rewards.probes.jsonl"
+(cd "$here/images/dex-rewards" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  --one "$dr/shifted" $(ls *.jpg))
+(cd "$dr/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/dex-rewards.shifted.probes.jsonl"

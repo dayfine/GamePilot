@@ -17,7 +17,6 @@
         "why": "walk northeast along the dirt road to Arven at the Lighthouse base until his dialog starts",
         "args": {
           "map": "poco_path",
-          "by": "walk",
           "route": [
             {"name": "lighthouse_base", "to": [485, 118], "radius": 6}
           ],

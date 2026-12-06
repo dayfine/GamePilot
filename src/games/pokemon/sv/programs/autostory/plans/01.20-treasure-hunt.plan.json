@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "source": "PA 020, PokemonSV_AutoStory_Segment_09.cpp (checkpoint_20)",
-    "notes": "Starts in the dorm on Treasure Hunt day where 01.19-dorm ends. Walks right to the dorm door, mashes A to enter the schoolyard, walks forward via dialog_race to Nemona, Arven, and Cassiopeia, mashes A for 150 s through the Treasure Hunt launch, Gym showcase, and ride tutorial until the + Mount prompt appears, presses + to mount Koraidon/Miraidon for the first time, mashes A until back in the overworld on ride, and ends in the overworld."
+    "notes": "Starts in the dorm on Treasure Hunt day where 01.19-dorm ends. Walks right to the dorm door, mashes A to enter the schoolyard, walks forward via dialog_race to Nemona, Arven, and Cassiopeia, mashes A for 150 s through the Treasure Hunt launch, Gym showcase, and ride tutorial until the + Mount prompt appears, presses + to mount Koraidon/Miraidon for the first time, mashes A until back in the overworld on ride, gets off, and ends on foot in the overworld."
   },
   "checkpoint": {
     "id": "01.20-treasure-hunt",
@@ -17,7 +17,7 @@
         "why": "walk right to the dorm door",
         "args": {
           "sticks": [
-            [1, 0, 1600]
+            ["right", 1600]
           ]
         }
       },
@@ -87,6 +87,11 @@
         "id": "ensure_overworld",
         "kind": "ensure_overworld",
         "why": "verify free control in the overworld"
+      },
+      {
+        "id": "get_off_ride",
+        "kind": "dismount",
+        "why": "get off Koraidon/Miraidon so the checkpoint ends, and its end save is made, on foot"
       }
     ]
   }

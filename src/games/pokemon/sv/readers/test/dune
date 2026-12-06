@@ -178,3 +178,58 @@
   gamepilot.wire
   gamepilot.switch
   gamepilot.sv_readers))
+
+(test
+ (name test_map_region)
+ (modules test_map_region)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
+ (name test_ride_indicator)
+ (modules test_ride_indicator)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
+ (name test_dex_rewards_screens)
+ (modules test_dex_rewards_screens)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
+ (name test_digit_shapes)
+ (modules test_digit_shapes)
+ (deps
+  (glob_files fixtures/dex-counts/*.pgm))
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries ounit2 matchers gamepilot.sv_readers))

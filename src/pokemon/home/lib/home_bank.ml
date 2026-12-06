@@ -56,34 +56,69 @@ let save_and_quit : T.t list =
     { button = A; hold_ms = 100; cooldown_ms = 500 };
   ]
 
-let saving_ms = 10_000
-let saved_ms = 60_000
+let save_ms = 90_000
+let warning_gap_ms = 3000.
 let dismiss : T.t = { button = A; hold_ms = 100; cooldown_ms = 3500 }
+let accept_press : T.t = { button = A; hold_ms = 100; cooldown_ms = 300 }
 
-let saved ~log =
-  log "Saving.";
-  match
-    Effects.await ~timeout_ms:saved_ms (fun m ->
-        M.banner m = M.One_line || M.main_menu m)
-  with
-  | Timeout ->
-      Error
-        "Pokémon HOME showed neither the saved banner nor its main menu in 60 \
-         s; left open"
-  | Holds m ->
-      if not (M.main_menu m) then T.press dismiss;
+(* While saving: what a frame shows that the save acts on. *)
+type save_screen = Menu | Saved_banner | Saving_banner | Warning
+
+type save_wait = {
+  deadline : float;  (** daemon clock, ms *)
+  next_a : float;  (** no A for a warning before this *)
+  saving : bool;  (** the saving banner showed *)
+}
+
+let save_screen w (m : Effects.measurements) =
+  if M.main_menu m then Some Menu
+  else if Home_message.shows_now m && M.banner m <> M.One_line then
+    if m.t_ms >= w.next_a then Some Warning else None
+  else
+    match M.banner m with
+    | M.One_line when w.saving -> Some Saved_banner
+    | M.Two_lines when not w.saving -> Some Saving_banner
+    | _ -> None
+
+let save_timeout w =
+  if w.saving then
+    "Pokémon HOME showed neither the saved banner nor its main menu in 90 s; \
+     left open, whether it saved is unknown"
+  else
+    "Pokémon HOME's saving banner did not show in 90 s; Pokémon HOME left \
+     open, unsaved"
+
+(* Until the saved banner or the main menu, 90 s at most; a warning gets one A
+   every 3 s at most. *)
+let await_screen w =
+  let remaining = int_of_float (w.deadline -. Effects.now ()) in
+  if remaining <= 0 then Effects.Timeout
+  else Effects.await ~timeout_ms:remaining (fun m -> save_screen w m <> None)
+
+let rec await_saved ~log w =
+  match await_screen w with
+  | Timeout -> Error (save_timeout w)
+  | Holds m -> on_screen ~log w m (save_screen w m)
+
+and on_screen ~log w m = function
+  | Some Menu -> Ok (log "Saved.")
+  | Some Saved_banner ->
+      T.press dismiss;
       Ok (log "Saved.")
+  | Some Saving_banner ->
+      log "Saving.";
+      await_saved ~log { w with saving = true }
+  | Some Warning ->
+      T.press accept_press;
+      log (Home_message.accepted ~what:"while saving");
+      await_saved ~log { w with next_a = m.t_ms +. warning_gap_ms }
+  | None -> await_saved ~log w
 
 let save ~log =
   T.press_all save_and_quit;
-  match
-    Effects.await ~timeout_ms:saving_ms (fun m -> M.banner m = M.Two_lines)
-  with
-  | Timeout ->
-      Error
-        "Pokémon HOME's saving banner did not show; Pokémon HOME left open, \
-         unsaved"
-  | Holds _ -> saved ~log
+  let now = Effects.now () in
+  await_saved ~log
+    { deadline = now +. float_of_int save_ms; next_a = now; saving = false }
 
 let close_with steps detail =
   let* () = steps.close () in

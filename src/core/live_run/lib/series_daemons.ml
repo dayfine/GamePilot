@@ -147,17 +147,21 @@ let close_game_action ~close_game ~backend ~passed =
   | false, _, _ | true, Daemon_process.Mgba _, _ -> No_close
 
 let run_ephemeral_session t ~checkpoint body =
-  let log_dir = Filename.get_temp_dir_name () in
-  let file ext = Filename.concat log_dir ("gamepilot-" ^ checkpoint ^ ext) in
+  let folder =
+    Daemon_process.session_folder
+      ~log_dir:(Filename.get_temp_dir_name ())
+      checkpoint
+  in
+  let file name = Filename.concat folder name in
   let failed ({ reason; _ } : Daemon_run.failed) = Error reason in
   let started =
     Daemon_process.start
       ~flags:(t.flags @ [ "--no-record" ])
-      ~daemon:t.daemon ~target:t.target ~port:0 ~wire_log:(file ".wire.jsonl")
-      ~out_file:(file ".daemon.out") ~checkpoint ()
+      ~daemon:t.daemon ~target:t.target ~port:0 ~wire_log:(file "wire.jsonl")
+      ~out_file:(file "daemon.out") ~checkpoint ()
   in
   Daemon_run.with_daemon ~failed started (fun daemon ->
-      Daemon_run.in_session ~failed ~dir:log_dir (fun () ->
+      Daemon_run.in_session ~failed ~dir:folder (fun () ->
           Live.run_with_backend ~port:daemon.port body))
 
 let close_game_now t ?tile () =

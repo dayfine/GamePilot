@@ -21,6 +21,7 @@ issue tracks the work, the page holds the plan. Slices S2-S4 are the ones in
 | E. SV isolated shiny hunts | [sv-isolated-shiny.md](sv-isolated-shiny.md) | [#20](https://github.com/dayfine/GamePilot/issues/20) | S3 | yes (research + prototype) |
 | F. SV Snacksworth legendaries | [sv-snacksworth-legendaries.md](sv-snacksworth-legendaries.md) | [#21](https://github.com/dayfine/GamePilot/issues/21) | S3 | yes (research: [plan](sv-snacksworth/plan.md), [routes](sv-snacksworth/routes.md)) |
 | G. PLZA story port | [plza-autostory-port.md](plza-autostory-port.md) | [#22](https://github.com/dayfine/GamePilot/issues/22) | new | yes (C++ code) |
+| H. SwSh: story from Wedgehurst to the eighth badge | [swsh-autostory-gyms.md](swsh-autostory-gyms.md) | none yet | new | no |
 
 The [SV AutoStory port plan](sv-autostory-port.md) covers the base game, both DLC stories and
 Perrin’s Paradox catches. Its SV readers and actions also serve items E and F.

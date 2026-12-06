@@ -1,4 +1,4 @@
-module Input = Story_input
+module Input = Sv_actions.Story_input
 module Failure = Engine_run.Failure
 
 type screen = {

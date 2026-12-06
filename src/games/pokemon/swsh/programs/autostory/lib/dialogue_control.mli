@@ -3,10 +3,15 @@
 
 type screen = {
   question_ready : bool;
+      (** The expected question is on screen with its advance arrow or a
+          selected Yes, so it is ready to be answered. *)
   yes_selected : bool;
-  dialog : bool;
-  main_menu : bool;
+      (** The expected question is on screen with Yes selected. *)
+  dialog : bool;  (** Any bottom dialog box is on screen. *)
+  main_menu : bool;  (** The red X menu is open. *)
   objective_shown : bool;
+      (** The X menu shows the scene's expected objective; always true when the
+          scene names no objective. *)
 }
 (** The observed dialogue state and the scene's optional objective. *)
 

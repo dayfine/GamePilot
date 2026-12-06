@@ -2,8 +2,9 @@ type leg = Engine_rules.Stick_leg.t = { angle_deg : float; walk_ms : int }
 type stick_move = { x : float; y : float; hold_ms : int }
 type point = { x : float; y : float }
 type waypoint = { name : string; pin : point; stop_radius : float }
-type move_method = Walk | Run | Ride | Ride_dash | Glide | Fly
-type route = { map : string; by : move_method; waypoints : waypoint list }
+type travel = On_foot | Ride
+type ability = Dash | Swim | High_jump | Glide | Climb
+type route = { map : string; waypoints : waypoint list }
 type path = Legs of leg list | Route of route | Sticks of stick_move list
 type mode = Directional | Directional_spam_a
 
@@ -12,7 +13,31 @@ type until =
   | Dialog_race of { mode : mode; stick : float * float }
   | Enter_door
 
-type t = { path : path; until : until option }
+type t = { by : travel; recenter : bool; path : path; until : until option }
+
+let travel_name = function On_foot -> "on_foot" | Ride -> "ride"
+
+let travel_of_name name =
+  List.find_opt (fun t -> travel_name t = name) [ On_foot; Ride ]
+
+let ability_name = function
+  | Dash -> "dash"
+  | Swim -> "swim"
+  | High_jump -> "high_jump"
+  | Glide -> "glide"
+  | Climb -> "climb"
+
+let ability_of_name name =
+  List.find_opt
+    (fun a -> ability_name a = name)
+    [ Dash; Swim; High_jump; Glide; Climb ]
+
+let stick_of_direction = function
+  | "forward" -> Some (0., 1.)
+  | "back" -> Some (0., -1.)
+  | "left" -> Some (-1., 0.)
+  | "right" -> Some (1., 0.)
+  | _ -> None
 
 let mode_name = function
   | Directional -> "directional"
@@ -30,14 +55,6 @@ let until_words = function
       [ Printf.sprintf "until dialog_race(%.1f,%.1f)" x y; mode_name mode ]
   | Some Enter_door -> [ "until enter_door" ]
 
-let method_name = function
-  | Walk -> "walk"
-  | Run -> "run"
-  | Ride -> "ride"
-  | Ride_dash -> "ride_dash"
-  | Glide -> "glide"
-  | Fly -> "fly"
-
 let waypoint_text (w : waypoint) =
   Printf.sprintf "%s(%.0f,%.0f)" w.name w.pin.x w.pin.y
 
@@ -46,10 +63,14 @@ let stick_text ({ x; y; hold_ms } : stick_move) =
 
 let path_words = function
   | Legs legs -> List.map Engine_rules.Stick_leg.to_string legs
-  | Route { map; by; waypoints } ->
-      Printf.sprintf "route(%s,%s)" map (method_name by)
-      :: List.map waypoint_text waypoints
+  | Route { map; waypoints } ->
+      Printf.sprintf "route(%s)" map :: List.map waypoint_text waypoints
   | Sticks moves -> List.map stick_text moves
 
-let to_string { path; until } =
-  String.concat " " (("walk" :: path_words path) @ until_words until)
+let travel_words = function On_foot -> [] | Ride -> [ "by ride" ]
+let recenter_words recenter = if recenter then [ "recenter" ] else []
+
+let to_string { by; recenter; path; until } =
+  String.concat " "
+    (("walk" :: travel_words by)
+    @ recenter_words recenter @ path_words path @ until_words until)

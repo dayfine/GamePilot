@@ -22,12 +22,13 @@ let claim_json : Claim.state -> Yojson.Safe.t = function
       `Assoc [ ("state", `String "unreadable"); ("error", `String e) ]
   | Held { holder; stop_asked_by; _ } -> held_json holder stop_asked_by
 
-let status ~(claim : Claim.state) ~ready ~active =
+let status ?(occupied = false) ~(claim : Claim.state) ~ready ~active () =
   match claim with
   | Held { holder = { kind = Run; _ }; _ } -> "running"
   | Held { holder = { kind = Session; _ }; _ } -> "session"
   | Held_unread _ -> "held"
   | Free when active -> "running"
+  | Free when occupied -> "occupied"
   | Free -> if ready then "ready" else "offline"
 
 let health (c : Console_config.console) =
@@ -53,18 +54,25 @@ let backend_fields (c : Console_config.console) =
       ]
   | Mgba { port } -> [ ("backend", `String "mgba"); ("mgba_port", `Int port) ]
 
-let json ~active_run ~claim ~keepawake (c : Console_config.console) =
+let json ~active_run ~claim ~keepawake ?(occupant = fun _ -> None)
+    (c : Console_config.console) =
   let ready, detail = health c and active = active_run c and held = claim c in
+  let outside = occupant c in
+  let status =
+    status ~occupied:(outside <> None) ~claim:held ~ready
+      ~active:(active <> None) ()
+  in
   `Assoc
     ([
        ("id", `String c.id);
        ("name", `String c.name);
        ("ready", `Bool ready);
-       ("status", `String (status ~claim:held ~ready ~active:(active <> None)));
+       ("status", `String status);
        ("detail", `String detail);
        ("watch_port", opt_json (fun p -> `Int p) c.watch_port);
        ("active_run", Option.value active ~default:`Null);
        ("claim", claim_json held);
+       ("occupant", opt_json Console_occupant.to_json outside);
        ("keepawake", Keepawake_api.toggled_json (keepawake c));
      ]
     @ backend_fields c)

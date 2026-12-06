@@ -1,0 +1,14 @@
+(library
+ (name sv_dex_rewards_series)
+ (public_name gamepilot.sv_dex_rewards_series)
+ (libraries
+  gamepilot.sv_dex_rewards
+  gamepilot.sv_engine
+  gamepilot.live_run
+  gamepilot.switch
+  gamepilot.engine_series
+  gamepilot.engine_run
+  gamepilot.run_flags
+  gamepilot.run_options
+  gamepilot.run_record
+  gamepilot.wire))

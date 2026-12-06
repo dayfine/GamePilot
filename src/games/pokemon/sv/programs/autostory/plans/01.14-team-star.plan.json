@@ -17,7 +17,6 @@
         "why": "walk north from the Mesagoza South Gate into the entrance plaza",
         "args": {
           "map": "los_platos_mesagoza",
-          "by": "walk",
           "route": [
             {
               "name": "plaza_south",
@@ -33,7 +32,6 @@
         "why": "cross the Mesagoza entrance plaza past the fountain",
         "args": {
           "map": "los_platos_mesagoza",
-          "by": "walk",
           "route": [
             {
               "name": "plaza_north",
@@ -49,7 +47,6 @@
         "why": "walk north along the Mesagoza grand avenue",
         "args": {
           "map": "los_platos_mesagoza",
-          "by": "walk",
           "route": [
             {
               "name": "avenue_mid",
@@ -65,7 +62,6 @@
         "why": "reach the base of the academy grand staircase",
         "args": {
           "map": "los_platos_mesagoza",
-          "by": "walk",
           "route": [
             {
               "name": "stairs_base",
@@ -81,7 +77,6 @@
         "why": "climb the grand staircase toward the academy until Team Star's dialog starts",
         "args": {
           "map": "los_platos_mesagoza",
-          "by": "walk",
           "route": [
             {
               "name": "top_of_stairs",

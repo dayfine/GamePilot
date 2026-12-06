@@ -29,11 +29,21 @@ let read_claim st console =
   | Ok key -> Claim.read ~root:(Run_manager.claims_root st) key
   | Error _ -> Claim.Free
 
+(* An app outside GamePilot holding the console's board (PA) refuses it:
+   GamePilot sees no claim there. *)
+let check_unoccupied st console =
+  match Console_config.load ~path:(Run_manager.config_path st) () with
+  | Error _ -> Ok ()
+  | Ok consoles ->
+      Option.fold ~none:(Ok ()) ~some:Console_occupant.check_free
+        (Console_config.find consoles console)
+
 let admit st console =
   let root = Run_manager.claims_root st in
   let owner = Console_claim.Owner.current () in
-  Result.bind (Claim.key_of_console console) (fun key ->
-      Console_claim.Console_access.admit ~root key ~owner ~override:false)
+  Result.bind (check_unoccupied st console) (fun () ->
+      Result.bind (Claim.key_of_console console) (fun key ->
+          Console_claim.Console_access.admit ~root key ~owner ~override:false))
 
 (* The session's output, where the person can read why it did not start. *)
 let out_file console =
@@ -68,5 +78,8 @@ let hub_console_steps st : Manual_control.console_steps =
     tap =
       (fun ~port button ->
         Daemon_tap.tap ~port ~owner:(owner ()) Daemon_tap.default_tap button);
+    tilt =
+      (fun ~port side stick ~hold_ms ->
+        Daemon_tap.tilt ~port ~owner:(owner ()) side stick ~hold_ms);
     now_ms;
   }

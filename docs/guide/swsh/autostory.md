@@ -1,6 +1,6 @@
 # AutoStory
 
-Plays Pokémon Sword and Shield through the early story and the Dynamax Adventure explanation in the Crown Tundra Max Lair.
+Plays Pokémon Sword and Shield's story from a new game, checkpoint by checkpoint.
 
 <!-- generated:backends -->
 Runs on: the Switch.
@@ -69,16 +69,15 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 01.24-enter-max-lair | Enter the Max Lair and clear the Dynamax Adventure intro |
 | 01.25-max-lair-explanation | Hear the Dynamax Adventure explanation and let Peony leave |
 
-<!-- plans: 559a7fc788a7 -->
+<!-- plans: d41075d4d69a -->
 <!-- /generated -->
 
 ## When it stops
 
 Stops with the game saved inside the Max Lair after the Scientist explains Dynamax Adventures and Peony leaves. The objective is “Try a Dynamax Adventure.” You can talk to the Scientist to start one.
 
-After `01.25-max-lair-explanation`, the console B save was played by hand: a few Dynamax Adventures
-in the Max Lair, catching a few level 65 Pokémon. They form the team the rest of the story uses, so
-the next checkpoint starts from that save and party, not from 01.25's end.
+The story after this checkpoint expects a team of level 65 Pokémon caught in Dynamax Adventures,
+which you play by hand.
 
 <!-- preflight: SwSh's plans state no pre-flight -->
 

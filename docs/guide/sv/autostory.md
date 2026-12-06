@@ -30,6 +30,10 @@ To run 00.01-opening-movie alone, start during the opening movie, or while the s
 
 02.12-mossui-town-intro starts at the town entrance and covers the Carmine and Kieran battles, the Community Center welcome and overnight scenes, and Clavell’s call. This checkpoint is still in testing.
 
+02.13-academy-cyrano starts in Mossui Town after Clavell’s call. It opens the map, switches it from Kitakami to Paldea with R, and flies to the Academy. It then mounts, faces north, and rides straight up the stairs and through the front doors. It presses A through Director Cyrano’s Entrance Hall introduction. A also picks the first answer to his question about the player’s name. It ends in the hall with control back and Cyrano in front of the player. This checkpoint is still in testing.
+
+02.14-blueberry-arrival talks to Cyrano. A picks the default yes to leaving and clears the trip, until control returns on the Blueberry Academy bridge. Cyrano repeats his line about the sunset on his own while the player stands near him, which would block the save menu. The checkpoint closes his line, walks two seconds toward the gate, and closes it again. This checkpoint is still in testing.
+
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
@@ -51,7 +55,7 @@ The runner opens the main menu when saving after a checkpoint. With saving disab
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.12-mossui-town-intro --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.14-blueberry-arrival --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -113,8 +117,10 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.10-teal-mask-unlock | Unlock The Teal Mask and reach the Kitakami bus stop |
 | 02.11-bus-stop-to-mossui | Walk from the Kitakami bus stop to Mossui Town |
 | 02.12-mossui-town-intro | Battle Carmine and Kieran in Mossui Town |
+| 02.13-academy-cyrano | Meet Director Cyrano at the Academy (The Indigo Disk) |
+| 02.14-blueberry-arrival | Travel to Blueberry Academy (The Indigo Disk) |
 
-<!-- plans: 9b6a6a15dbc7 -->
+<!-- plans: bdebdada469b -->
 <!-- /generated -->
 
 ## When it stops

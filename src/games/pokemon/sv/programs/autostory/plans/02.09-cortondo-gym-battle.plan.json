@@ -48,7 +48,7 @@
         "why": "walk backwards out of the Cortondo Gym doors",
         "args": {
           "sticks": [
-            [0, -1, 5200]
+            ["back", 5200]
           ]
         }
       },

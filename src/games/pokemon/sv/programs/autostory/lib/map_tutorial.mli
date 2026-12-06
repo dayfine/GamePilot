@@ -1,11 +1,11 @@
 (** SV AutoStory's checkpoint 002, as the fork's
-    PokemonSV_AutoStory_Segment_01.cpp plays it: save ({!Tutorial_save}); down
-    the stairs, where the Skwovet stops the player; to the kitchen, talk with
-    Mom; to the front door, talk with Clavell; upstairs to dress up (A mashed 20
-    s); to the living room, talk with Clavell; outside, take the Rotom Phone;
-    open the map, clear its tutorial and fix its view; close the phone. Each
-    walk is the fork's timed stick tilts, then a tilt held until a dialog box
-    shows (at most 60 s), then the dialog cleared
+    PokemonSV_AutoStory_Segment_01.cpp plays it: save
+    ({!Sv_actions.Tutorial_save}); down the stairs, where the Skwovet stops the
+    player; to the kitchen, talk with Mom; to the front door, talk with Clavell;
+    upstairs to dress up (A mashed 20 s); to the living room, talk with Clavell;
+    outside, take the Rotom Phone; open the map, clear its tutorial and fix its
+    view; close the phone. Each walk is the fork's timed stick tilts, then a
+    tilt held until a dialog box shows (at most 60 s), then the dialog cleared
     (PokemonSV_AutoStoryTools.cpp): A at each advance arrow until none comes for
     5 s (10 s in the living room), or outside until the overworld shows after a
     dialog, A also at the received item's white A button (60 s with neither:
@@ -37,7 +37,7 @@ val nothing : screen
 
 type game_steps = {
   read_screen : unit -> screen;
-  submit : Story_input.submit;
+  submit : Sv_actions.Story_input.submit;
   now : unit -> float;  (** The daemon's clock, ms. *)
   log : string -> unit;
 }

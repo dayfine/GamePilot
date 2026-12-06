@@ -17,7 +17,6 @@
         "why": "walk to the cliff lookout overlooking Inlet Grotto until the dialog starts",
         "args": {
           "map": "poco_path",
-          "by": "walk",
           "route": [
             {"name": "cliff_lookout", "to": [408, 165], "radius": 6}
           ],

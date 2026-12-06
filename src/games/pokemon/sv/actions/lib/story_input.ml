@@ -11,6 +11,27 @@ let press_with t submit b =
   submit [ Wire.press ~hold_ms:t.hold ~cooldown_ms:t.release [ b ] ]
 
 let press = press_with button
+let mount_timing = { hold = 160; release = 1500 }
+let dismount_timing = { hold = 160; release = 1200 }
+
+let plan_button : Sv_rules.Action.button -> Wire.button = function
+  | A -> Wire.A
+  | B -> Wire.B
+  | X -> Wire.X
+  | Y -> Wire.Y
+  | L -> Wire.L
+  | R -> Wire.R
+  | Plus -> Wire.Plus
+  | Minus -> Wire.Minus
+  | Up -> Wire.Up
+  | Down -> Wire.Down
+  | Left -> Wire.Left
+  | Right -> Wire.Right
+
+let mount submit = press_with mount_timing submit Wire.Plus
+
+let dismount ?(release_ms = dismount_timing.release) submit =
+  press_with { dismount_timing with release = release_ms } submit Wire.Plus
 
 let mash submit b ms =
   let n = ms / (mash_timing.hold + mash_timing.release) in

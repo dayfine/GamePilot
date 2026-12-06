@@ -1,0 +1,38 @@
+{
+  "format": "gamepilot-sv-fly-places/1",
+  "game": "sv",
+  "regions": {
+    "paldea": {"anchor": "area_zero"},
+    "kitakami": {"anchor": "crystal_pool"},
+    "blueberry": {}
+  },
+  "places": {
+    "naranja_uva_academy": {
+      "region": "paldea",
+      "at": [0, 0],
+      "note": "Naranja/Uva Academy's flypoint in Mesagoza: the table's origin"
+    },
+    "area_zero": {
+      "region": "paldea",
+      "at": [172, 1061],
+      "note": "the Great Crater of Paldea, where the cursor sits after a switch to Paldea's map; 02.13 flew from it to the Academy with the stick at (-0.16, -0.99) for 1075 ms (console A, Violet, 2026-12-05)"
+    },
+    "cortondo_gym": {
+      "region": "paldea",
+      "at": [-1573, -321],
+      "note": "Cortondo Gym's flypoint; 02.10 flew from it to the Academy with the stick at (0.98, 0.2) for 1605 ms (#777, 2026-12-03)"
+    },
+    "crystal_pool": {
+      "region": "kitakami",
+      "note": "where the cursor sits after a switch to Kitakami's map; no fly measured on Kitakami's map yet"
+    },
+    "mossui_town": {
+      "region": "kitakami",
+      "note": "Mossui Town's flypoint, where 02.12 ends; no fly measured on Kitakami's map yet"
+    },
+    "blueberry_academy": {
+      "region": "blueberry",
+      "note": "Blueberry Academy's bridge, where the player arrives from Paldea; no fly measured on Blueberry's map yet, and its anchor after a switch is not known"
+    }
+  }
+}

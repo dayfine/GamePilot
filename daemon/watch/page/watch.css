@@ -66,6 +66,7 @@
     display: grid; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 40px);
     gap: 3px; justify-content: center;
   }
+  #manual-pad .gp-sticks { display: flex; justify-content: space-between; gap: 12px; }
   #manual-pad .gp-center { background: var(--panel); border-radius: 4px; }
   #manual-pad .gp-sys { display: flex; align-items: center; justify-content: center; gap: 8px; }
   #manual-pad .gp-btn {

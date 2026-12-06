@@ -1,0 +1,22 @@
+(tests
+ (names test_claim_dex_rewards test_use_exp_candies test_dex_rewards_game)
+ (modules
+  fake_console
+  test_claim_dex_rewards
+  test_use_exp_candies
+  test_dex_rewards_game)
+ (deps
+  (glob_files ../plans/*.json))
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.run_options
+  gamepilot.engine_run
+  gamepilot.pokemon_battle
+  gamepilot.sv_readers
+  gamepilot.sv_actions
+  gamepilot.sv_engine
+  gamepilot.sv_dex_rewards))

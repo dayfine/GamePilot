@@ -84,6 +84,41 @@ function keepAwakeLine(c) {
     <button class="secondary" onclick="event.stopPropagation(); setKeepAwake('${esc(c.id)}', ${turnOn})">${label}</button></div>`;
 }
 
+// The line on a console's card when an app outside GamePilot has its
+// controller board (src/hub/lib/console_occupant.mli): GamePilot sees no claim.
+function occupantLine(c) {
+  const o = c.occupant;
+  if (!o) return '';
+  return `<div class="occupied">Occupied outside GamePilot: <strong>${esc(o.app)}</strong> (${esc(o.command)}, pid ${esc(o.pid)}) has its controller board</div>`;
+}
+
+// Why Take Control is refused on a console, or '' when it may be taken.
+function driveBlocked(c) {
+  if (c.occupant) return 'Occupied outside GamePilot: ' + c.occupant.text;
+  if (c.claim && c.claim.state === 'held' && c.claim.kind === 'run') return 'A run holds it: stop it to drive by hand';
+  if (c.claim && c.claim.state === 'unreadable') return 'Its claim cannot be read';
+  return '';
+}
+
+// A console card's actions: View (manual-free, nothing sent: view.js) and,
+// when this browser may drive, Take Control or Leave (manual.js).
+function cardActions(c) {
+  const id = esc(c.id);
+  const viewing = typeof view !== 'undefined' && view.console === c.id;
+  const viewBtn = viewing
+    ? `<button class="secondary" onclick="event.stopPropagation(); viewStop()">Stop View</button>`
+    : `<button class="secondary" onclick="event.stopPropagation(); viewStart('${id}')" title="Watch its live picture; nothing is sent to the console">View</button>`;
+  const canDrive = typeof manual !== 'undefined' && manual.allowed;
+  let drive = '';
+  if (canDrive && manual.console === c.id) {
+    drive = `<button class="secondary" onclick="event.stopPropagation(); manualLeave()">Leave</button>`;
+  } else if (canDrive) {
+    const why = driveBlocked(c) || (manual.console ? 'Leave ' + manual.console + ' first' : '');
+    drive = `<button onclick="event.stopPropagation(); manualStart('${id}')"${why ? ` disabled title="${esc(why)}"` : ''}>Take Control</button>`;
+  }
+  return `<div class="row card-actions">${viewBtn}${drive}</div>`;
+}
+
 async function setKeepAwake(id, on) {
   await fetch('/api/consoles/' + encodeURIComponent(id) + '/keepawake?on=' + (on ? '1' : '0'), { method: 'POST' });
   await refreshAll();
@@ -182,9 +217,11 @@ async function loadConsoles() {
           <span class="pill ${esc(c.status)}">${esc(c.status)}</span>
         </div>
         <div class="muted">${esc(c.backend.toUpperCase())} &mdash; ${esc(c.detail)}</div>
+        ${occupantLine(c)}
         ${claimLine(c)}
         ${c.backend === 'switch' ? keepAwakeLine(c) : ''}
         ${c.active_run && !(c.claim && c.claim.state === 'held') ? `<div class="muted" style="margin-top:6px">Running: <strong>${esc(c.active_run.program)}</strong>${c.active_run.external ? ` (external, pid ${esc(c.active_run.pid)})` : ''}${c.active_run.watch_url ? ` &middot; <a href="${esc(watchHref(c.active_run.watch_url))}" target="_blank" onclick="event.stopPropagation()">Open Watch Page</a>` : ''}</div>` : ''}
+        ${cardActions(c)}
       </div>`)
       .join('');
   }

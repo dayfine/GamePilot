@@ -1,7 +1,8 @@
 (** Walks of SV's AutoStory, as the fork's PokemonSV_WorldNavigation.cpp plays
-    them: forward until a dialog box, and a button mashed until the overworld.
-    The fork watches the screen while the inputs run; this reads it between
-    chunks of them (500 ms of walking, 480 ms with A tapped, 2 s of mashing). *)
+    them: forward until a dialog box, and a button mashed until the overworld;
+    and a talk (not the fork's), A until a dialog box, then that mash. The fork
+    watches the screen while the inputs run; this reads it between chunks of
+    them (500 ms of walking, 480 ms with A tapped, 2 s of mashing). *)
 
 type screen = {
   dialog : bool;  (** {!Sv_readers.Dialog_box.read} other than [No_dialog]. *)
@@ -64,3 +65,13 @@ val mash_until_overworld :
     [race] is given, submits continuous mash chunks through [race] and stops on
     the exact frame [overworld && not dialog] appears instead of finishing a 2 s
     burst. *)
+
+val talk :
+  race:(Wire.command list -> stop:(screen -> bool) -> bool) ->
+  game_steps ->
+  limit_ms:int ->
+  (unit, Engine_run.Failure.cause) result
+(** Talk to whoever the player faces: A, one press (160 ms held, 840 ms after)
+    at a time, until a dialog box shows ([talk_failed] after 5 presses); then
+    {!mash_until_overworld} through [race], which stops on the first overworld
+    frame so an extra A does not start the talk again. *)

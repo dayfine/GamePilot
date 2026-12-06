@@ -1,4 +1,4 @@
-module Input = Story_input
+module Input = Sv_actions.Story_input
 
 type screen = { dialog : bool; overworld : bool }
 
@@ -8,6 +8,8 @@ type game_steps = {
   now : unit -> float;
   failed : string -> string -> Engine_run.Failure.cause;
 }
+
+let ( let* ) = Result.bind
 
 type mode = Sv_rules.Walk_args.mode = Directional | Directional_spam_a
 
@@ -162,3 +164,20 @@ let mash_until_overworld ?(button = Wire.A) ?(b_after_a = false) ?race steps
           Input.mash steps.submit button mash_chunk_ms;
           if b_after_a then Input.mash steps.submit Wire.B mash_chunk_ms)
         ~kind:"overworld_failed" ~message
+
+let talk_presses = 5
+
+(* A, one press at a time, until the talk's dialog box shows. *)
+let rec start_talk steps ~left =
+  if (steps.read_screen ()).dialog then Ok ()
+  else if left = 0 then
+    Error
+      (steps.failed "talk_failed"
+         (Printf.sprintf "no dialog box after %d presses of A." talk_presses))
+  else (
+    Input.press steps.submit Wire.A;
+    start_talk steps ~left:(left - 1))
+
+let talk ~race steps ~limit_ms =
+  let* () = start_talk steps ~left:talk_presses in
+  mash_until_overworld ~race steps ~limit_ms

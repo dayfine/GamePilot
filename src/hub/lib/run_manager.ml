@@ -230,7 +230,8 @@ let check_console_free st console =
       (http_conflict, "console " ^ console.id ^ " already has a running program")
   else
     let* () = check_claim_free st console in
-    check_external_free console
+    let* () = check_external_free console in
+    map_err http_conflict (Console_occupant.check_free console)
 
 let spawn st (req : Ui_api.launch_request) =
   reap_all st;

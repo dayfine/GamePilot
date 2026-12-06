@@ -1,5 +1,6 @@
 #!/bin/sh
 # Prints each open PR's gates and its one next step (the loop in AGENTS.md, "PR gate loop"):
+# a PR given by number that is merged or closed prints "none (MERGED)" or "none (CLOSED)".
 #   PR  CI  STRUCT  NEXT  DRAFT  TITLE
 # CI is pass / fail / pending / none; STRUCT is the qc-structural verdict at the PR's tip: ok /
 # rework / stale(<sha>) / none / skip (docs-only). NEXT is fix CI / wait for CI /
@@ -28,6 +29,13 @@ files=$(mktemp)
 trap 'rm -f "$files"' EXIT
 printf 'PR\tCI\tSTRUCT\tNEXT\tDRAFT\tTITLE\n'
 for pr in "$@"; do
+    # A PR given by number may be merged or closed already: say so, and no next step.
+    state=$(gh api "repos/$repo/pulls/$pr" --jq 'if .merged_at then "MERGED" else .state | ascii_upcase end')
+    if [ "$state" != OPEN ]; then
+        title=$(gh api "repos/$repo/pulls/$pr" --jq .title)
+        printf '%s\t-\t-\tnone (%s)\t-\t%s\n' "$pr" "$state" "$title"
+        continue
+    fi
     gh api --paginate "repos/$repo/pulls/$pr/files?per_page=100" \
         --jq '.[] | {path: .filename, status: .status}' >"$files"
     row=$(gh pr view "$pr" --repo "$repo" \

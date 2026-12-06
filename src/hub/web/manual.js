@@ -1,8 +1,11 @@
 // Drive by Hand: the hub's manual control panel (docs/design/Hub-Manual-Control.md).
-// Shown only when the hub runs with --manual-control and this browser may drive.
-// Uses the console selected in the Consoles grid above. At most one tap is in
-// flight at a time: presses while a tap is already in flight are ignored so
-// rapid mashing never queues up taps after you stop pressing.
+// Take Control sits on each console's card when the hub runs with
+// --manual-control and this browser may drive; this panel shows the console
+// being driven. At most one tap is in flight at a time: presses while a tap is
+// already in flight are ignored so rapid mashing never queues up taps after
+// you stop pressing. Sticks stream: while a stick key is held or a gamepad's
+// stick is tilted, the page sends back-to-back 100 ms tilts, the next when the
+// previous one answers, and stops when it is let go.
 
 const MANUAL_HEADERS = { 'Content-Type': 'application/json', 'X-GamePilot-Control': '1' };
 const MANUAL_LOG_MAX = 50;
@@ -28,6 +31,30 @@ const MANUAL_KEYMAP = [
   { code: 'Enter', key: 'Enter', button: 'Start', label: '+', area: 'c-start' },
 ];
 
+// Stick keys: I J K L tilt the left stick (walking) and R D F G the right one
+// (the camera). W A S D and the arrows already tap buttons (mGBA's layout).
+const MANUAL_STICK_KEYS = [
+  { code: 'KeyI', key: 'I', stick: 'left', dx: 0, dy: 1, label: '▲' },
+  { code: 'KeyK', key: 'K', stick: 'left', dx: 0, dy: -1, label: '▼' },
+  { code: 'KeyJ', key: 'J', stick: 'left', dx: -1, dy: 0, label: '◀' },
+  { code: 'KeyL', key: 'L', stick: 'left', dx: 1, dy: 0, label: '▶' },
+  { code: 'KeyR', key: 'R', stick: 'right', dx: 0, dy: 1, label: '▲' },
+  { code: 'KeyF', key: 'F', stick: 'right', dx: 0, dy: -1, label: '▼' },
+  { code: 'KeyD', key: 'D', stick: 'right', dx: -1, dy: 0, label: '◀' },
+  { code: 'KeyG', key: 'G', stick: 'right', dx: 1, dy: 0, label: '▶' },
+];
+const MANUAL_STICK_HOLD_MS = 100;
+const MANUAL_DEADZONE = 0.2;
+const MANUAL_GAMEPAD_POLL_MS = 50;
+
+// Gamepad API standard-mapping button index to Switch button. Indices 0..3
+// are places (bottom, right, left, top), which on a Pro Controller are the
+// Switch's B, A, Y, X, so each maps to the button with that label.
+const MANUAL_GAMEPAD_BUTTONS = [
+  'B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', 'Select', 'Start',
+  'LStick', 'RStick', 'Up', 'Down', 'Left', 'Right', 'Home',
+];
+
 const manual = {
   allowed: false,
   console: null, // the console driven now, or null
@@ -35,6 +62,11 @@ const manual = {
   watchPort: null,
   sending: false,
   log: [],
+  stickKeys: new Set(), // codes of the stick keys held down
+  padTilt: { left: [0, 0], right: [0, 0] }, // the gamepad's sticks, past the deadzone
+  padButtons: [], // the gamepad's buttons down at the last poll
+  gamepad: undefined, // the connected gamepad's id, null for none, undefined before the first poll
+  streaming: false,
 };
 
 function manualEl(id) {
@@ -49,14 +81,14 @@ function manualCap(code) {
   return manualEl('manualKey-' + code);
 }
 
-function selectedManualTarget() {
-  if (typeof selectedConsole === 'undefined' || !selectedConsole) return null;
-  const list = typeof consoles !== 'undefined' ? consoles : [];
-  return list.find((c) => c.id === selectedConsole) || { id: selectedConsole, name: selectedConsole };
+function manualStickKey(code) {
+  return MANUAL_STICK_KEYS.find((k) => k.code === code) || null;
 }
 
 function keyBtn(code, extraClass) {
-  const k = manualEntry(code);
+  const tap = manualEntry(code);
+  const stick = manualStickKey(code);
+  const k = tap || { ...stick, button: stick.stick + ' stick ' + stick.label };
   return (
     `<button type="button" class="keycap ${extraClass || ''}" ` +
     `id="manualKey-${esc(k.code)}" data-code="${esc(k.code)}" ` +
@@ -89,7 +121,21 @@ function renderManualKeys() {
         `${keyBtn('KeyA', 'gp-round')}<span class="gp-empty"></span>${keyBtn('KeyX', 'gp-round')}` +
         `<span class="gp-empty"></span>${keyBtn('KeyZ', 'gp-round')}<span class="gp-empty"></span>` +
       `</div>` +
+    `</div>` +
+    `<div class="gp-sticks">` +
+      stickPad('Left stick', 'KeyI', 'KeyJ', 'KeyL', 'KeyK') +
+      stickPad('Right stick', 'KeyR', 'KeyD', 'KeyG', 'KeyF') +
     `</div>`;
+}
+
+function stickPad(title, up, left, right, down) {
+  return (
+    `<div class="gp-stick" title="${esc(title)}">` +
+      `<span class="gp-empty"></span>${keyBtn(up, 'gp-dir')}<span class="gp-empty"></span>` +
+      `${keyBtn(left, 'gp-dir')}<span class="gp-center"></span>${keyBtn(right, 'gp-dir')}` +
+      `<span class="gp-empty"></span>${keyBtn(down, 'gp-dir')}<span class="gp-empty"></span>` +
+    `</div>`
+  );
 }
 
 function renderManualLog() {
@@ -113,13 +159,9 @@ function flashCap(code, cls) {
 
 function renderManualState() {
   const driving = manual.state === 'driving';
-  const target = selectedManualTarget();
-  manualEl('manualState').textContent = manual.console
-    ? `${manual.console}: ${manual.state}`
-    : target
-      ? `Target: ${target.name} (${target.id})`
-      : 'Select a console above';
-  manualEl('manualStart').disabled = !!manual.console || !target;
+  const shown = manual.allowed && (manual.console || manualEl('manualErr').textContent);
+  manualEl('manualSection').classList.toggle('hidden', !shown);
+  manualEl('manualState').textContent = manual.console ? `${manual.console}: ${manual.state}` : '';
   manualEl('manualLeave').disabled = !manual.console;
   manualEl('manualBody').classList.toggle('hidden', !manual.console);
   const watchLink = manualEl('manualWatchLink');
@@ -185,9 +227,13 @@ async function loadManual() {
   } catch (e) {
     return;
   }
+  const was = manual.allowed;
   manual.allowed = !!j.allowed;
-  manualEl('manualSection').classList.toggle('hidden', !manual.allowed);
-  if (!manual.allowed) return;
+  if (was !== manual.allowed) await manualRefreshCards();
+  if (!manual.allowed) {
+    renderManualState();
+    return;
+  }
   if (manual.console) {
     applyManualConsole((j.consoles || []).find((c) => c.console === manual.console));
   } else {
@@ -195,29 +241,42 @@ async function loadManual() {
   }
 }
 
-async function manualStart() {
-  const target = selectedManualTarget();
-  manualEl('manualErr').textContent = '';
-  if (!target) {
-    manualEl('manualErr').textContent = 'Select a console above first.';
-    return;
+// Redraws the console cards (their View / Take Control buttons); a hub that
+// does not answer leaves them until the next poll.
+async function manualRefreshCards() {
+  if (typeof loadConsoles !== 'function') return;
+  try {
+    await loadConsoles();
+  } catch (e) {
+    // the next poll redraws them
   }
-  const id = target.id;
+}
+
+// Take Control of console [id], from its card. A view of it from this page
+// ends first: the panel shows the driving daemon's picture, and the hub stops
+// a view daemon of its own before it takes the console.
+async function manualStart(id) {
+  manualEl('manualErr').textContent = '';
+  if (typeof view !== 'undefined' && view.console === id) viewForget();
   const r = await manualPost(manualPath(id, 'start'));
   if (!r.ok) {
     manualEl('manualErr').textContent = r.json.error || 'could not take ' + id;
+    renderManualState();
     return;
   }
   manual.console = id;
   applyManualConsole(r.json);
+  await manualRefreshCards();
 }
 
 async function manualLeave() {
   const id = manual.console;
   if (!id) return;
   await manualPost(manualPath(id, 'stop'));
+  manualEl('manualErr').textContent = '';
   manual.console = null;
   applyManualConsole(null);
+  await manualRefreshCards();
 }
 
 async function sendTap(tap) {
@@ -246,6 +305,106 @@ async function triggerTap(k) {
   return true;
 }
 
+// A stick's tilt now: the gamepad's when it is tilted, else the stick keys
+// held (8 directions, full tilt, diagonals scaled to length 1).
+function stickTilt(stick) {
+  const pad = manual.padTilt[stick];
+  if (pad[0] || pad[1]) return pad;
+  let x = 0;
+  let y = 0;
+  for (const code of manual.stickKeys) {
+    const k = manualStickKey(code);
+    if (k && k.stick === stick) {
+      x += k.dx;
+      y += k.dy;
+    }
+  }
+  const len = Math.hypot(x, y);
+  return len > 1 ? [x / len, y / len] : [x, y];
+}
+
+function tilted(stick) {
+  const [x, y] = stickTilt(stick);
+  return x !== 0 || y !== 0;
+}
+
+// In -1..1, two decimals: the hub refuses a tilt past 1.
+function tiltValue(v) {
+  return Math.round(Math.max(-1, Math.min(1, v)) * 100) / 100;
+}
+
+// Sends 100 ms tilts back to back while a stick is tilted, the next once the
+// previous one answers; with both sticks tilted, they take turns. One log line
+// per stream: its holds and the last seq, or why the daemon refused.
+async function streamSticks() {
+  if (manual.streaming) return;
+  manual.streaming = true;
+  const sent = { left: 0, right: 0 };
+  let lastSeq = null;
+  let turn = 0;
+  try {
+    while (manual.state === 'driving' && manual.console) {
+      const sticks = ['left', 'right'].filter(tilted);
+      if (!sticks.length) break;
+      const stick = sticks[turn++ % sticks.length];
+      const [x, y] = stickTilt(stick);
+      const r = await manualPost(manualPath(manual.console, 'stick'), {
+        stick, x: tiltValue(x), y: tiltValue(y), hold_ms: MANUAL_STICK_HOLD_MS,
+      });
+      if (!r.ok) {
+        manualLogLine(false, `${stick} stick · ${r.json.error || 'refused (' + r.status + ')'}`);
+        manual.stickKeys.clear();
+        return;
+      }
+      sent[stick] += 1;
+      lastSeq = r.json.seq;
+    }
+  } finally {
+    manual.streaming = false;
+  }
+  const held = ['left', 'right'].filter((s) => sent[s]).map((s) => `${s} stick ×${sent[s]}`);
+  if (held.length) manualLogLine(true, `${held.join(', ')} · last seq ${lastSeq}`);
+}
+
+// The connected gamepad, polled: its sticks past the deadzone stream tilts
+// (the Gamepad API's +y is down, the protocol's up), and a button going down
+// taps its Switch button. A browser shows a pad only once one of its buttons
+// is pressed while the page has focus.
+function deadzone(x, y) {
+  return Math.hypot(x, y) < MANUAL_DEADZONE ? [0, 0] : [x, -y];
+}
+
+function pollGamepad() {
+  const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
+  const pad = pads.find((p) => p && p.connected) || null;
+  const id = pad ? pad.id : null;
+  if (id !== manual.gamepad) {
+    manual.gamepad = id;
+    manualEl('manualGamepad').textContent = id
+      ? 'Gamepad: ' + id
+      : 'No gamepad seen: press a button on the controller to connect it.';
+  }
+  if (!pad || manual.state !== 'driving') {
+    manual.padTilt = { left: [0, 0], right: [0, 0] };
+    manual.padButtons = [];
+    return;
+  }
+  const a = pad.axes;
+  manual.padTilt = {
+    left: a.length >= 2 ? deadzone(a[0], a[1]) : [0, 0],
+    right: a.length >= 4 ? deadzone(a[2], a[3]) : [0, 0],
+  };
+  if (tilted('left') || tilted('right')) streamSticks();
+  const down = pad.buttons.map((b) => b.pressed);
+  down.forEach((d, i) => {
+    const button = MANUAL_GAMEPAD_BUTTONS[i];
+    if (!d || manual.padButtons[i] || !button) return;
+    const k = MANUAL_KEYMAP.find((e) => e.button === button) || { code: 'pad-' + button, button };
+    triggerTap(k);
+  });
+  manual.padButtons = down;
+}
+
 function typingIn(target) {
   const tag = target && target.tagName ? target.tagName.toUpperCase() : '';
   return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
@@ -254,6 +413,14 @@ function typingIn(target) {
 function onManualKeydown(e) {
   if (manual.state !== 'driving') return;
   if (e.ctrlKey || e.altKey || e.metaKey || typingIn(e.target)) return;
+  if (manualStickKey(e.code)) {
+    e.preventDefault();
+    manual.stickKeys.add(e.code);
+    const cap = manualCap(e.code);
+    if (cap) cap.classList.toggle('down', true);
+    streamSticks();
+    return;
+  }
   const k = manualEntry(e.code);
   if (!k) return;
   e.preventDefault();
@@ -264,6 +431,7 @@ function onManualKeydown(e) {
 }
 
 function onManualKeyup(e) {
+  manual.stickKeys.delete(e.code);
   const cap = manualCap(e.code);
   if (cap) cap.classList.toggle('down', false);
 }
@@ -294,6 +462,17 @@ if (manualEl('manualKeys').addEventListener) {
 }
 document.addEventListener('keydown', onManualKeydown);
 document.addEventListener('keyup', onManualKeyup);
+// A key let go outside the page never sends its keyup: stop the sticks.
+window.addEventListener('blur', () => {
+  for (const code of manual.stickKeys) {
+    const cap = manualCap(code);
+    if (cap) cap.classList.toggle('down', false);
+  }
+  manual.stickKeys.clear();
+});
+if (typeof navigator !== 'undefined' && navigator.getGamepads) {
+  setInterval(pollGamepad, MANUAL_GAMEPAD_POLL_MS);
+}
 window.addEventListener('pagehide', onManualPagehide);
 loadManual();
 setInterval(loadManual, 2000);

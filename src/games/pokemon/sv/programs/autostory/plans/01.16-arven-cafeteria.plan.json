@@ -17,8 +17,8 @@
         "why": "walk left and down to the classroom exit",
         "args": {
           "sticks": [
-            [-1, 0, 3200],
-            [0, -1, 2400]
+            ["left", 3200],
+            ["back", 2400]
           ]
         }
       },
@@ -38,8 +38,8 @@
         "why": "walk forward in the Cafeteria and turn left toward Arven",
         "args": {
           "sticks": [
-            [0, 1, 4800],
-            [-1, 0, 160]
+            ["forward", 4800],
+            ["left", 160]
           ]
         }
       },

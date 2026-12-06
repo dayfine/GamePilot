@@ -46,10 +46,21 @@
     <div id="consolesGrid" class="grid"></div>
   </section>
 
+  <section id="viewSection" class="hidden">
+    <h2><span>View</span><span id="viewState" class="muted"></span></h2>
+    <div class="row">
+      <button id="viewStop" class="secondary" onclick="viewStop()">Stop View</button>
+      <a id="viewWatchLink" class="btn-link hidden" target="_blank">Open Watch Page</a>
+    </div>
+    <div id="viewErr" class="err-banner"></div>
+    <div class="view-screen">
+      <img id="viewStream" class="hidden" alt="The console's live picture, nothing sent to it">
+    </div>
+  </section>
+
   <section id="manualSection" class="hidden">
     <h2><span>Drive by Hand</span><span id="manualState" class="muted"></span></h2>
     <div class="row">
-      <button id="manualStart" onclick="manualStart()">Take Control</button>
       <button id="manualLeave" class="secondary" onclick="manualLeave()" disabled>Leave</button>
       <a id="manualWatchLink" class="btn-link hidden" target="_blank">Open Watch Page</a>
     </div>
@@ -60,7 +71,8 @@
         <div id="manualKeys" class="gamepad"></div>
       </div>
       <div class="manual-side">
-        <div class="muted">Each key or click is one tap (100 ms); presses while a tap is in flight are ignored.</div>
+        <div class="muted">Each key or click is one tap (100 ms); presses while a tap is in flight are ignored. I J K L walk (the left stick), R D F G turn the camera (the right stick): each streams 100 ms tilts while held. A gamepad's sticks and buttons work too.</div>
+        <div id="manualGamepad" class="muted"></div>
         <ol id="manualLog" class="manual-log"></ol>
       </div>
     </div>
@@ -151,5 +163,6 @@
 </main>
 <script src="/app.js"></script>
 <script src="/manual.js"></script>
+<script src="/view.js"></script>
 </body>
 </html>

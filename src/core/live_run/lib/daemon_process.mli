@@ -63,6 +63,12 @@ val viewport_args : backend -> string option -> string list
 (** The Switch daemon's --viewport, when there is one; mGBA's frame is the
     picture. *)
 
+val session_folder : log_dir:string -> string -> string
+(** [log_dir/gamepilot-NAME], made if missing: a session's own folder for its
+    wire log and daemon output, so its run folder (the output's folder) is its
+    own. Sessions that share a folder share the daemon's watch log and frames,
+    and the hub shows one console's screen for both. *)
+
 val start :
   ?watch:watch ->
   ?flags:string list ->

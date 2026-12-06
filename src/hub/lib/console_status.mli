@@ -11,18 +11,28 @@ val claim_json : Console_claim.Claim.state -> Yojson.Safe.t
     (or null); when unreadable, [error]. *)
 
 val status :
-  claim:Console_claim.Claim.state -> ready:bool -> active:bool -> string
+  ?occupied:bool ->
+  claim:Console_claim.Claim.state ->
+  ready:bool ->
+  active:bool ->
+  unit ->
+  string
 (** ["running"] for a run holding the claim or a run the hub knows of,
-    ["session"] for a session, ["held"] for a claim that cannot be read, else
-    ["ready"] or ["offline"] by the hardware. *)
+    ["session"] for a session, ["held"] for a claim that cannot be read,
+    ["occupied"] when an app outside GamePilot holds it ([occupied], default
+    false: {!Console_occupant}), else ["ready"] or ["offline"] by the hardware.
+*)
 
 val json :
   active_run:(Console_config.console -> Yojson.Safe.t option) ->
   claim:(Console_config.console -> Console_claim.Claim.state) ->
   keepawake:
     (Console_config.console -> Console_claim.Keepawake_toggle.toggled option) ->
+  ?occupant:(Console_config.console -> Console_occupant.t option) ->
   Console_config.console ->
   Yojson.Safe.t
 (** One console of [GET /api/consoles]: [id], [name], [ready], [status],
-    [detail], [watch_port], [active_run], [claim], [keepawake] (the toggle in
-    force, {!Keepawake_api.toggled_json}) and its backend's fields. *)
+    [detail], [watch_port], [active_run], [claim], [occupant] (an app outside
+    GamePilot holding it, {!Console_occupant.to_json}, or null), [keepawake]
+    (the toggle in force, {!Keepawake_api.toggled_json}) and its backend's
+    fields. *)

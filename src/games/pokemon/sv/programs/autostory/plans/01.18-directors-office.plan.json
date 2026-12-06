@@ -17,8 +17,8 @@
         "why": "walk down and left to the Staff Room door",
         "args": {
           "sticks": [
-            [0, -1, 1600],
-            [-1, 0, 800]
+            ["back", 1600],
+            ["left", 800]
           ]
         }
       },

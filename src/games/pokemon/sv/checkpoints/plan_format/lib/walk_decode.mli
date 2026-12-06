@@ -1,7 +1,12 @@
 (** A walk event's args, read from a plan, as PLZA's walks are
-    ([Plza_plan_format]'s [Walk_decode]): [legs] (required,
-    [[[heading degrees, walk ms], ...]], the heading a compass bearing, whole or
-    decimal), [end] (["dialog"], or left out for the legs alone) and [mode]
+    ([Plza_plan_format]'s [Walk_decode]): [by] (["on_foot"], the default, or
+    ["ride"]; an ability not unlocked yet, ["dash"], ["swim"], ["high_jump"],
+    ["glide"] or ["climb"], is refused), one path, [legs]
+    ([[[heading degrees, walk ms], ...]], the heading a compass bearing, whole
+    or decimal), a [route] on a [map], or [sticks] (each [[direction, ms]], the
+    direction ["forward"], ["back"], ["left"] or ["right"], or [[x, y, ms]] for
+    any other tilt); [end] (["dialog"], ["dialog_race"], ["enter_door"], or left
+    out for the path alone; a ride ends in no dialog) and [mode]
     (["directional"], the default, or ["directional_spam_a"]; only with an
     [end]). SV's own JSON shape. A malformed or unknown field is an [Error], as
     {!Json_field}'s readers return. *)

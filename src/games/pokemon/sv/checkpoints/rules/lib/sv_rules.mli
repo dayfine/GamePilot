@@ -6,6 +6,9 @@
 module Walk_args = Walk_args
 (** {!Walk_args}: a walk's legs and end. *)
 
+module Fly_route = Fly_route
+(** {!Fly_route}: a fly's map region and cursor move, from its places. *)
+
 (** Where the player stands: a zone ({!Engine_rules.Zone_pose}). *)
 module Pose :
   Engine_rules.POSE
@@ -69,6 +72,12 @@ module Action : sig
     | Ensure_overworld
         (** A plan's [ensure_overworld]: wait for the overworld without
             controller input. *)
+    | Dismount
+        (** A plan's [dismount]: get off Koraidon or Miraidon (Plus, then 1.5
+            s), for a ride no walk started (01.20-treasure-hunt's first mount,
+            the story's ride tutorial), so the checkpoint ends on foot. Plus
+            whatever the walks' tracked travel holds; a walk's own ride is left
+            by a later walk on foot or by the checkpoint's last walk. *)
     | Trainer_battle of {
         heal_max_uses : int;
         terastallize : bool;
@@ -84,10 +93,15 @@ module Action : sig
     | Olive_roll
         (** A plan's [olive_roll]: run the Cortondo Olive Roll minigame course
             inside the arena until the finish line cutscene starts. *)
-    | Fly of { zoom : map_zoom; x : float; y : float; hold_ms : int }
-        (** A plan's [fly]: open the map, optionally zoom, move the cursor along
-            [(x, y)] for [hold_ms], and confirm fast travel until back in the
-            overworld. *)
+    | Fly of {
+        from : string;  (** The fly place the player stands at. *)
+        to_ : string;  (** The fly place to fly to. *)
+        zoom : map_zoom;
+        route : Fly_route.t;  (** The two places' map and cursor move. *)
+      }
+        (** A plan's [fly]: open the map, switch to [to_]'s region when it is
+            not [from]'s, optionally zoom, move the cursor to [to_] ([route]),
+            and confirm fast travel until back in the overworld. *)
 
   include Engine_rules.ACTION with type t := t
 end

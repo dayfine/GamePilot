@@ -1,13 +1,14 @@
 (** SV AutoStory's events that walk to someone and talk, as the fork plays its
     tutorial checkpoints (PokemonSV_AutoStoryTools.cpp), after the tutorial save
-    ({!Tutorial_save}, the game's [save]): a walk ({!Sv_rules.Walk_args}), for
-    each leg the camera turned to a heading ({!Camera_turn}) and the stick up
-    for a time, 400 ms released, then forward until a dialog box (20 s at most,
-    {!Story_walk.until_dialog}); A mashed until the overworld (360 s at most);
-    the main menu opened, where the fork ends each checkpoint. A plan writes
-    them as a [walk], a [mash_until_overworld] and an [open_menu] event; each
-    event's [name] (its id) starts its log and failure lines (["SV <name>: "]).
-*)
+    ({!Sv_actions.Tutorial_save}, the game's [save]): a walk
+    ({!Sv_rules.Walk_args}), for each leg the camera turned to a heading
+    ({!Camera_turn}) and the stick up for a time, 400 ms released, then forward
+    until a dialog box (20 s at most, {!Story_walk.until_dialog}); A mashed
+    until the overworld (360 s at most); the main menu opened, where the fork
+    ends each checkpoint. A plan writes them as a [walk], a
+    [mash_until_overworld] (or the engine's [talk]) and an [open_menu] event;
+    each event's [name] (its id) starts its log and failure lines
+    (["SV <name>: "]). *)
 
 type screen = {
   menu_open : bool;
@@ -15,7 +16,9 @@ type screen = {
       *)
   dialog : Sv_readers.Dialog_box.t;  (** {!Sv_readers.Dialog_box.read}. *)
   overworld : bool;  (** {!Sv_readers.Overworld.shown}. *)
-  map : bool;  (** {!Sv_readers.Map_screen.read} other than [Not_shown]. *)
+  map : Sv_readers.Map_screen.t;  (** {!Sv_readers.Map_screen.read}. *)
+  map_region : Sv_readers.Map_region.t option;
+      (** {!Sv_readers.Map_region.read}, while a fly holds its probes. *)
   north : float option;  (** {!Sv_readers.Radar_north.read}: the N's angle. *)
 }
 (** What the checkpoint reads on screen. *)
@@ -46,11 +49,27 @@ type game_steps = {
 val walk :
   game_steps ->
   name:string ->
+  from:Sv_rules.Walk_args.travel ->
+  ends_on_foot:bool ->
   Sv_rules.Walk_args.t ->
-  (unit, Engine_run.Failure.cause) result
-(** Play the walk's legs, then its end. Each leg after the first is skipped when
-    the talk has already started (a dialog box, or no overworld); the walk to
-    the dialog is not ([walk_failed] after 20 s). *)
+  (Sv_rules.Walk_args.travel, Engine_run.Failure.cause) result
+(** Get from [from], how the player travels now, into the walk's [by]
+    ({!Travel_change.change}: Plus, or nothing when already there), press L once
+    when the walk [recenter]s ({!Camera_turn.recenter}), play the walk's legs,
+    route or sticks, then its end, and return how the player travels after it:
+    on foot through a door (the game allows no ride indoors), else the walk's
+    [by]. With [ends_on_foot] (the checkpoint's last walk), a ride is left at
+    the end. Each leg after the first is skipped when the talk has already
+    started (a dialog box, or no overworld); the walk to the dialog is not
+    ([walk_failed] after 20 s).
+
+    A mount the game refuses fails the walk with [mount_refused], the walk's
+    name in its message ({!Travel_change}). *)
+
+val dismount :
+  game_steps -> name:string -> (unit, Engine_run.Failure.cause) result
+(** {!Travel_change.dismount}: get off Koraidon or Miraidon, for a plan's
+    [dismount] event. *)
 
 val mash_until_overworld :
   game_steps ->
@@ -64,6 +83,12 @@ val mash_until_overworld :
     that ends facing someone A would talk to again. When [stop_on_overworld] is
     [true], races the mash batch and cancels on the first overworld frame
     without dialog. *)
+
+val talk : game_steps -> name:string -> (unit, Engine_run.Failure.cause) result
+(** A plan's built-in [talk] ({!Story_walk.talk}): A to whoever the player faces
+    until a dialog box shows ([talk_failed] after 5 presses), then A mashed
+    until the overworld, stopping on its first frame so a last A does not talk
+    again ([overworld_failed] after 360 s). *)
 
 val press_button :
   game_steps ->
@@ -95,13 +120,12 @@ val fly :
   game_steps ->
   name:string ->
   zoom:Sv_rules.Action.map_zoom ->
-  x:float ->
-  y:float ->
-  hold_ms:int ->
+  route:Sv_rules.Fly_route.t ->
   (unit, Engine_run.Failure.cause) result
-(** {!Overworld_menu.fly}: open the map, optionally zoom, move cursor along
-    [(x, y)] for [hold_ms], and confirm fast travel until back in the overworld.
-*)
+(** {!Overworld_menu.fly}: open the map, switch to the route's region when it
+    names one, zoom, move the cursor along the route, and confirm fast travel
+    until back in the overworld. Subscribes {!Sv_readers.Map_region.probes} for
+    the fly alone. *)
 
 val olive_roll :
   game_steps ->

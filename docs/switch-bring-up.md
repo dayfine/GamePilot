@@ -64,6 +64,8 @@ switch the board to `NS1: Wired Pro Controller` for you:
 
     daemon/build/gamepilot_daemon --backend switch --serial PORT --board-check --set-controller-mode
 
+After changing the mode, the board check waits up to five seconds for the Switch to see the
+controller. It reports the last status if the controller is still connecting when the wait ends.
 The board keeps that mode until it is power-cycled or changed again.
 
 ## 4. Check one frame
@@ -218,9 +220,11 @@ person holds it.
     gamepilot ctl --port 47920 read start_menu        # open, cursor row, the rows' names
     gamepilot ctl --port 47920 --owner me press A --hold 100 --wait 500
     gamepilot ctl --port 47920 dpad DOWN 2
+    gamepilot ctl --port 47920 --owner me stick 0 1 --hold 3000   # walk forward 3 s (left stick)
+    gamepilot ctl --port 47920 --owner me rstick 1 0 --hold 300   # turn the camera right (right stick)
     gamepilot ctl --port 47920 --owner me run steps.txt
 
-`run` takes a file of lines (`press A 100 800`, `dpad DOWN 160 800`, `wait 1000`, `shot NAME`,
+`run` takes a file of lines (`press A 100 800`, `dpad DOWN 160 800`, `stick -0.34 0.94 3000 300`, `wait 1000`, `shot NAME`,
 `read READER`, `# comment`). It holds the lease for the whole file, prints `ok N LINE` per line and
 stops at the first error. Every press is in the daemon's wire log with its owner.
 
