@@ -41,9 +41,11 @@ val check_interrupt :
     menu, then fights it or flees, as [choice] says, and returns [Battle_over]
     back in the overworld; or reports that expected dialog started. A dialog
     with no battle menu by the battle deadline is a Rotom Phone call: B until
-    the overworld is back, then [Battle_over] ([call_not_over] after 60 s).
-    [flee_failed] when a flee does not reach the overworld in 30 s;
-    [trapped_fight_failed] when a trapped fight does not in 90 s. *)
+    the overworld is back, then [Battle_over] ([call_not_over] after 60 s). A
+    dialog over the overworld when no talk is expected (an evolution after a
+    win) is gone through with B ({!After_wild_win.clear_dialog}), then
+    [Battle_over]. [flee_failed] when a flee does not reach the overworld in 30
+    s; [trapped_fight_failed] when a trapped fight does not in 90 s. *)
 
 val clear :
   game_steps ->
