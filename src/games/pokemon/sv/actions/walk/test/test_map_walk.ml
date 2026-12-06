@@ -23,7 +23,7 @@ let wp ?(radius = 0.) name x y : Leg.waypoint =
 
 let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
     ?(flee_on_step = -1) ?(always_over = false) ?(lasts = ref [])
-    ?(face_fails = 0) positions =
+    ?(interrupts = ref []) ?(face_fails = 0) positions =
   let face_fails = ref face_fails in
   let battle_shown = ref false in
   let queue = ref positions in
@@ -43,16 +43,21 @@ let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
               Ok p);
       check_interrupt =
         (fun () ->
-          if always_over then Ok MW.Battle_over
-          else if !battle_shown then (
-            battle_shown := false;
-            Ok MW.Battle_over)
-          else if !step_count >= talk_after then Ok MW.Talk_started
-          else if !step_count >= battle_after then Ok MW.Battle_started
-          else if !step_count = flee_on_step && not !fled_once then (
-            fled_once := true;
-            Ok MW.Battle_over)
-          else Ok MW.Continue);
+          match !interrupts with
+          | next :: rest ->
+              interrupts := rest;
+              Ok next
+          | [] ->
+              if always_over then Ok MW.Battle_over
+              else if !battle_shown then (
+                battle_shown := false;
+                Ok MW.Battle_over)
+              else if !step_count >= talk_after then Ok MW.Talk_started
+              else if !step_count >= battle_after then Ok MW.Battle_started
+              else if !step_count = flee_on_step && not !fled_once then (
+                fled_once := true;
+                Ok MW.Battle_over)
+              else Ok MW.Continue);
       face =
         (fun ~heading_deg ->
           turns := heading_deg :: !turns;
@@ -256,8 +261,9 @@ let test_estimates_carry_over_waypoints _ =
   let res =
     MW.walk_route steps ~name:"test" ~by:Walk
       [ wp "first" 100. 90.; wp "second" 100. 80.; wp "third" 100. 70. ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
   in
-  assert_that (Result.is_error res) (equal_to true);
+  assert_that res (is_error_and_holds (equal_to "map_pin_not_read"));
   assert_that (List.length !walks) (equal_to 3)
 
 let test_missed_read_reckons_hold _ =
@@ -355,12 +361,33 @@ let test_endless_interrupts_fail _ =
   in
   assert_that res (is_error_and_holds (equal_to "leg_interrupted"))
 
+(* Four battles at each of two waypoints: eight in the walk, four per
+   waypoint, so the cap of four is not met. *)
+let test_each_waypoint_counts_its_own_interrupts _ =
+  let over4 = List.init 4 (fun _ -> MW.Battle_over) in
+  let interrupts =
+    ref (over4 @ [ MW.Continue; MW.Continue; MW.Continue ] @ over4)
+  in
+  let steps, _, _ =
+    fake_game_steps ~interrupts
+      (List.init 5 (fun _ -> Some (pt 100. 100.))
+      @ List.init 5 (fun _ -> Some (pt 100. 71.))
+      @ [ Some (pt 100. 41.) ])
+  in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Walk
+      [ wp "north" 100. 70.; wp "further" 100. 40. ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()))
+
 let () =
   run_test_tt_main
     ("Sv_walk.Map_walk"
     >::: [
            "a leg interrupted again and again fails"
            >:: test_endless_interrupts_fail;
+           "each waypoint counts its own interrupts"
+           >:: test_each_waypoint_counts_its_own_interrupts;
            "a turn into a wild battle walks on after it"
            >:: test_turn_into_battle_walks_on;
            "a turn into a wild battle turns again"

@@ -1,0 +1,54 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 030, PokemonSV_AutoStory_Segment_14.cpp (checkpoint 30, section 12 and the battle)",
+    "notes": "Starts on foot on the shelf below the Flying Titan, (262, 552), where 02.23 ends. Walks north toward the Titan's quest marker (265, 517) until its battle starts, A through any talk on the way (Arven's, in the fork's section 4); fights Bombirdier's two phases with the scripted battle, never fleeing; then A through the talk that gives the ride's upgrade until the overworld."
+  },
+  "checkpoint": {
+    "id": "02.24-bombirdier-titan",
+    "title": "Battle Bombirdier, the Open Sky Titan",
+    "events": [
+      {
+        "id": "walk_to_titan",
+        "kind": "walk",
+        "why": "walk north to the Flying Titan until its battle starts, as the fork's section 12",
+        "args": {
+          "map": "west_province_one",
+          "by": "on_foot",
+          "start": [262, 552],
+          "route": [
+            {
+              "name": "titan_foot",
+              "to": [264, 536],
+              "radius": 6
+            }
+          ],
+          "end": "battle"
+        }
+      },
+      {
+        "id": "battle_bombirdier",
+        "kind": "titan_battle",
+        "why": "Bombirdier's two phases, the second (a partner beside the lead: a double battle) to the closing talk, as the fork",
+        "args": {
+          "phases": 2,
+          "double_phases": [2]
+        }
+      },
+      {
+        "id": "ride_upgrade_talk",
+        "kind": "mash_until_overworld",
+        "why": "A through the talk after the battle, which upgrades the ride (the fork's mash_button_till_overworld)"
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld"
+      }
+    ]
+  }
+}

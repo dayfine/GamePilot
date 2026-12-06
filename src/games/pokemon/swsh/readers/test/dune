@@ -1,7 +1,7 @@
 (executable
  (name write_probe_spec)
  (modules write_probe_spec)
- (libraries yojson gamepilot.wire gamepilot.swsh_readers))
+ (libraries yojson gamepilot.wire gamepilot.switch gamepilot.swsh_readers))
 
 (test
  (name test_menus)
@@ -10,8 +10,10 @@
   (glob_files fixtures/*.jsonl))
  (libraries
   ounit2
+  matchers
   gamepilot.effects
   gamepilot.wire
+  gamepilot.switch
   gamepilot.swsh_readers
   image_probe_fixtures))
 

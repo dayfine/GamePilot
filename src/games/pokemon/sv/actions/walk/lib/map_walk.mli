@@ -28,8 +28,8 @@ type interrupt =
       (** A battle the walk ends in (a walk's [end]: ["battle"]) showed its
           action menu; skip remaining waypoints. *)
   | Battle_over
-      (** A wild battle or a phone call interrupted the walk and is over;
-          re-read position and restart the current waypoint leg. *)
+      (** A wild battle (won or fled) or a call interrupted the walk and is
+          over; re-read position and restart the current waypoint leg. *)
 
 type game_steps = {
   read_position :
@@ -41,8 +41,8 @@ type game_steps = {
           unreadable. *)
   check_interrupt : unit -> (interrupt, Engine_run.Failure.cause) result;
       (** Check whether the overworld is still active, a story talk started, or
-          a wild battle or a phone call interrupted and is over, so the walk
-          resumes. *)
+          a wild battle (won or fled) or a call interrupted and is over, so the
+          walk resumes. *)
   face : heading_deg:float -> (unit, Engine_run.Failure.cause) result;
       (** Turn the camera to a compass heading in degrees clockwise from north.
       *)
@@ -70,9 +70,10 @@ val walk_route :
     and a battle with no plausible read after it goes on from where the walk
     stood before it. With [start] (where the plan says the walk starts), a first
     read more than 30 px from it gives way to [start] itself. A waypoint resumed
-    after more than four battles or calls fails with [leg_interrupted]. A camera
-    turn that fails over a wild battle turns again once the battle is over.
-    Returns [leg_off_target] or [map_pin_not_read] on failure. *)
+    after more than four battles or calls fails with [leg_interrupted]; the
+    count starts again at each waypoint. A camera turn that fails over a wild
+    battle turns again once the battle is over. Returns [leg_off_target] or
+    [map_pin_not_read] on failure. *)
 
 val of_travel : Sv_rules.Walk_args.travel -> Stick_walk.Move_method.t
 (** A plan walk's [by]: on foot walks, a ride rides. *)
