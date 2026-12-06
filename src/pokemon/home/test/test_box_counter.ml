@@ -46,10 +46,14 @@ let with_slash_at image x =
        (probes_of image))
 
 let test_one_digit _ =
-  assert_that (number_of "boxes-6-one-digit") (is_some_and (equal_to 6))
+  assert_that
+    (number_of "boxes-6-one-digit")
+    (is_some_and (equal_to ~printer:string_of_int 6))
 
 let test_two_digits _ =
-  assert_that (number_of "boxes-46-two-digits") (is_some_and (equal_to 46))
+  assert_that
+    (number_of "boxes-46-two-digits")
+    (is_some_and (equal_to ~printer:string_of_int 46))
 
 let test_three_digits _ =
   assert_that
@@ -63,7 +67,7 @@ let test_three_digits _ =
        ])
     (elements_are
        (List.map
-          (fun n -> is_some_and (equal_to n))
+          (fun n -> is_some_and (equal_to ~printer:string_of_int n))
           [ 152; 158; 159; 164; 167 ]))
 
 let test_unread_digit _ =
