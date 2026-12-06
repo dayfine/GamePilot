@@ -15,9 +15,9 @@
       reader goes once a console run records the frames.
     - The fork presses A on the action menu and mashes A on the move menu (the
       top move, the next after 3 refusals); this plays the trainer battle's
-      script ({!Trainer_battle.default_script}: moves 0, 2, 3, 1, rotating on a
-      refusal, members 1 to 5 sent in after a faint), and answers "Use next
-      Pokemon?" Yes. The fork fails when its lead faints.
+      script ({!Trainer_battle.script}: the plan's move slots, default 0, 2, 3,
+      1, the next on a refusal, members 1 to 5 sent in after a faint), and
+      answers "Use next Pokemon?" Yes. The fork fails when its lead faints.
     - The fork's phase after the talk also presses A on the battle's own text
       arrow; the battle steps press B on text, as in a trainer battle. *)
 
@@ -52,10 +52,12 @@ val clear_talk_wait_ms : int
 (** 30 s: the wait of the fork's dialog clearing for its next dialog box or the
     battle menu. *)
 
-val live_game_steps : picture:Wire.box -> log:(string -> unit) -> game_steps
+val live_game_steps :
+  moves:int list -> picture:Wire.box -> log:(string -> unit) -> game_steps
 (** The Switch's steps: each phase {!Pokemon_battle.Scripted_battle} on
     {!Battle_steps} ([wild], and [end_on_dialog] as asked) with its probes; the
     talk between phases read with {!Sv_readers.Dialog_box} and
     {!Sv_readers.Battle_menu}: A (160 ms held, 840 ms after) on a dialog box
     with its arrow, A blind after 25 s with none, failing after
-    {!clear_talk_wait_ms} with nothing seen or 5 min in all. *)
+    {!clear_talk_wait_ms} with nothing seen or 5 min in all. [moves] are the
+    move slots each phase tries in order. *)

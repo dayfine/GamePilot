@@ -64,6 +64,10 @@ module Action : sig
   val titan_end_of_name : string -> titan_end option
   (** {!titan_end_name} read back. *)
 
+  val default_move_slots : int list
+  (** [[0; 2; 3; 1]]: the move slots a battle tries, in order, when its plan
+      names none. *)
+
   (** An SV checkpoint action. *)
   type t =
     | Opening_movie
@@ -103,6 +107,7 @@ module Action : sig
         terastallize : bool;
         confirm_intro : bool;
         double : bool;
+        moves : int list;
       }
         (** A plan's [trainer_battle]: play a trainer battle through
             {!Pokemon_battle.Scripted_battle}, rotating past refused moves
@@ -111,12 +116,17 @@ module Action : sig
             active HP is low. When [terastallize] is [true], presses [R] before
             the first move confirmation to Terastallize the active Pokémon.
             [confirm_intro] advances the pre-battle dialogue with A. [double] is
-            a double battle: each move is confirmed on the target screen. *)
+            a double battle: each move is confirmed on the target screen.
+            [moves] (a plan's ["moves"], default {!default_move_slots}) are the
+            move slots (0 to 3) tried in order, the next once the game refuses
+            one; a slot left out is never used, so a plan keeps a resisted move
+            out of a fight. *)
     | Titan_battle of {
         phases : int;
         ends : titan_end;
         double_phases : int list;
         unlocks : Walk_args.ability list;
+        moves : int list;
       }
         (** A plan's [titan_battle]: one battle against a Titan, played as the
             fork's wild battle that presses A (PokemonSV_WorldNavigation.cpp) by
@@ -131,7 +141,7 @@ module Action : sig
             ride abilities the Titan's win gives (Klawf's ["dash"], Bombirdier's
             ["swim"]), on the last event of a Titan whose phases are separate
             battles. A Titan whose phases are separate battles is one event per
-            battle. *)
+            battle. [moves] as {!Trainer_battle}'s, for every phase. *)
     | Olive_roll
         (** A plan's [olive_roll]: run the Cortondo Olive Roll minigame course
             inside the arena until the finish line cutscene starts. *)
