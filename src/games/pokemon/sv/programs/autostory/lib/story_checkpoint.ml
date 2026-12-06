@@ -13,7 +13,7 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
   | Game
       ( Walk _ | Press_button _ | Mash_button _ | Mash_until_overworld _
       | Open_menu | Ensure_overworld | Dismount | Trainer_battle _
-      | Titan_battle _ | Olive_roll | Fly _ ) ->
+      | Titan_battle _ | Olive_roll | Fly _ | Fly_to_overlapping_flypoint ) ->
       true
   | Talk -> true
   | Save | Answer _ | Scene | Named_action _ | Game Opening_movie -> false
@@ -41,12 +41,16 @@ let tracked_walk ~walk_and_talk ~travel ~last ~name walk =
 (* A fly lands on foot: the main menu's ride row read dark right after a fly
    on console A, Scarlet (zh-Hant) and Violet (en), 2026-12-05
    (Sv_readers.Ride_indicator's frames). *)
-let tracked_fly ~(backend : Wire.backend) ~walk_and_talk ~travel ~name ~zoom
-    ~route =
-  let fly () = walk_and_talk (Walk_and_talk.fly ~name ~zoom ~route) in
-  (* The region's probes only while flying: the walks' recorded wire logs
-     hold none. *)
-  let probes = Sv_readers.Map_region.probes ~picture:backend.viewport in
+let tracked_fly ~(backend : Wire.backend) ~walk_and_talk ~travel ~name fly =
+  let fly () =
+    walk_and_talk (fun steps -> fly (Walk_and_talk.menu_steps steps ~name))
+  in
+  (* The region's and the place menu's probes only while flying: the walks'
+     recorded wire logs hold none. *)
+  let probes =
+    Sv_readers.Map_region.probes ~picture:backend.viewport
+    @ Sv_readers.Map_place_menu.probes ~picture:backend.viewport
+  in
   let result = Effects.with_probes probes fly in
   if Result.is_ok result then travel := Sv_rules.Walk_args.On_foot;
   result
@@ -94,7 +98,11 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
   | Olive_roll ->
       walk_and_talk (Walk_and_talk.olive_roll ~picture:backend.viewport ~name)
   | Fly { zoom; route; _ } ->
-      tracked_fly ~backend ~walk_and_talk ~travel ~name ~zoom ~route
+      tracked_fly ~backend ~walk_and_talk ~travel ~name (fun steps ->
+          Overworld_menu.fly steps ~zoom ~route)
+  | Fly_to_overlapping_flypoint ->
+      tracked_fly ~backend ~walk_and_talk ~travel ~name
+        Overworld_menu.fly_to_overlapping_flypoint
 
 let run_builtin ~save ~walk_and_talk (event : Sv_engine.Plan.event) =
   match event.kind with

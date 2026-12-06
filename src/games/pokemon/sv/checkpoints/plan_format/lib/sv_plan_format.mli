@@ -7,6 +7,7 @@
     default, ["in"] or ["out"]); an unknown place, or two places with no
     measured way between them, is an error), [titan_battle] with optional
     [phases] (default 1, at least 1) and [end] (["dialog"], the default, or
-    ["overworld"]), and empty postconditions. *)
+    ["overworld"]), [fly_to_overlapping_flypoint] with no args, and empty
+    postconditions. *)
 
 include Engine_plan_format.Plan_format.PLAN_FORMAT with module T = Sv_rules

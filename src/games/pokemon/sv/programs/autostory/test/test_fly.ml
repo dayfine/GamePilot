@@ -2,24 +2,36 @@
    closed with A before the region switch, as a press while it shows is
    dropped, and a page that never closes fails as map_failed; R is pressed
    until Map_region reads the route's region, at most twice (R cycles the
-   unlocked maps), else map_failed; a route within one region presses no R. *)
+   unlocked maps), else map_failed; a route within one region presses no R.
+   Then A opens the menu at the cursor: "Fly here" is chosen and confirmed; a
+   menu with no "Fly here" fails at once as fly_failed; a dropped A is pressed
+   again while the map shows, at most three times, else fly_failed.
+   Overworld_menu.fly_to_overlapping_flypoint: Y, ZL, then the same menu at the
+   cursor (the player's spot): "Fly here" flies back to the overworld, a menu
+   with no "Fly here" (no flypoint under the player) fails as fly_failed. *)
 
 open OUnit2
 open Matchers
 module OM = Sv_autostory.Overworld_menu
 module Region = Sv_readers.Map_region
+module Place_menu = Sv_readers.Map_place_menu
+
+type stage = Overworld | Map | Menu | Prompt
 
 (* A fake game: Y opens the map on [start] with the tutorial page over it (when
    [tutorial_pages] > 0); A turns a page while one shows; R moves to the next
    map of [cycle] (the unlocked maps in R's order), read as [Some region]
-   unless [unreadable]; once the pages are gone three As fly back to the
-   overworld. *)
-let fake_game ?(unreadable = false) ~cycle ~start ~tutorial_pages () =
+   unless [unreadable]; once the pages are gone A opens [menu] at the cursor
+   (the first [dropped] As do nothing), A on a fly menu shows the "Fly to this
+   spot?" prompt (on the other, back to the map), and A on the prompt flies
+   back to the overworld. *)
+let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
+    ~cycle ~start ~tutorial_pages () =
   let clock = ref 0. in
   let pressed = ref [] in
-  let map_open = ref false in
+  let stage = ref Overworld in
   let pages = ref 0 in
-  let confirms = ref 0 in
+  let drops = ref dropped in
   let region = ref start in
   let next r =
     let rec after = function
@@ -29,17 +41,23 @@ let fake_game ?(unreadable = false) ~cycle ~start ~tutorial_pages () =
     in
     after cycle
   in
+  let press_a () =
+    match !stage with
+    | Map when !pages > 0 -> decr pages
+    | Map when !drops > 0 -> decr drops
+    | Map -> stage := Menu
+    | Menu -> stage := if menu = Place_menu.Fly_menu then Prompt else Map
+    | Prompt -> stage := Overworld
+    | Overworld -> ()
+  in
   let press button =
     pressed := button :: !pressed;
     match button with
     | Wire.Y ->
-        map_open := true;
+        stage := Map;
         pages := tutorial_pages
-    | Wire.A when !map_open && !pages > 0 -> decr pages
-    | Wire.A when !map_open ->
-        incr confirms;
-        if !confirms = 3 then map_open := false
-    | Wire.R when !map_open -> region := next !region
+    | Wire.A -> press_a ()
+    | Wire.R when !stage = Map -> region := next !region
     | _ -> ()
   in
   let submit commands =
@@ -51,21 +69,26 @@ let fake_game ?(unreadable = false) ~cycle ~start ~tutorial_pages () =
             clock := !clock +. float_of_int (hold_ms + cooldown_ms))
       commands
   in
+  let on_map : OM.screen =
+    {
+      overworld = false;
+      menu_open = false;
+      map = Not_shown;
+      map_region = None;
+      place_menu = No_menu;
+    }
+  in
   let read_screen () : OM.screen =
-    if !map_open then
-      {
-        overworld = false;
-        menu_open = false;
-        map = (if !pages > 0 then Tutorial else Fixed);
-        map_region = (if unreadable then None else Some !region);
-      }
-    else
-      {
-        overworld = true;
-        menu_open = false;
-        map = Not_shown;
-        map_region = None;
-      }
+    match !stage with
+    | Map ->
+        {
+          on_map with
+          map = (if !pages > 0 then Tutorial else Fixed);
+          map_region = (if unreadable then None else Some !region);
+        }
+    | Menu -> { on_map with place_menu = menu }
+    | Prompt -> on_map
+    | Overworld -> { on_map with overworld = true }
   in
   let steps : OM.game_steps =
     {
@@ -139,6 +162,55 @@ let test_same_region_no_r _ =
   assert_that (fly ~route steps) is_ok;
   assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; A; A ])
 
+let test_no_fly_here_fails_at_once _ =
+  let steps, pressed =
+    fake_game ~menu:Destination_menu ~cycle:two_maps ~start:Kitakami
+      ~tutorial_pages:0 ()
+  in
+  assert_that (fly steps) (is_error_and_holds (equal_to "fly_failed"));
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; R; A ])
+
+let test_dropped_a_pressed_again _ =
+  let steps, pressed =
+    fake_game ~dropped:1 ~cycle:two_maps ~start:Kitakami ~tutorial_pages:0 ()
+  in
+  assert_that (fly steps) is_ok;
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; R; A; A; A; A ])
+
+let test_no_menu_fails_after_three_as _ =
+  let steps, pressed =
+    fake_game ~dropped:10 ~cycle:two_maps ~start:Kitakami ~tutorial_pages:0 ()
+  in
+  assert_that (fly steps) (is_error_and_holds (equal_to "fly_failed"));
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; R; A; A; A ])
+
+let fly_in_place steps =
+  OM.fly_to_overlapping_flypoint steps
+  |> Result.map_error (fun (cause : Engine_run.Failure.cause) -> cause.code)
+
+let test_overlapping_flypoint _ =
+  let steps, pressed =
+    fake_game ~cycle:two_maps ~start:Paldea ~tutorial_pages:0 ()
+  in
+  assert_that (fly_in_place steps) is_ok;
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; ZL; A; A; A ])
+
+let test_overlapping_after_tutorial _ =
+  let steps, pressed =
+    fake_game ~cycle:two_maps ~start:Paldea ~tutorial_pages:1 ()
+  in
+  assert_that (fly_in_place steps) is_ok;
+  assert_that (pressed ())
+    (equal_to ~printer:buttons [ Wire.Y; A; ZL; A; A; A ])
+
+let test_no_overlapping_flypoint_fails _ =
+  let steps, pressed =
+    fake_game ~menu:Destination_menu ~cycle:two_maps ~start:Paldea
+      ~tutorial_pages:0 ()
+  in
+  assert_that (fly_in_place steps) (is_error_and_holds (equal_to "fly_failed"));
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; ZL; A ])
+
 let () =
   run_test_tt_main
     ("SV fly"
@@ -153,4 +225,15 @@ let () =
            >:: test_two_rs_from_kitakami;
            "a region never read fails after two Rs" >:: test_unread_region_fails;
            "a fly within one region presses no R" >:: test_same_region_no_r;
+           "a menu with no Fly here fails at once"
+           >:: test_no_fly_here_fails_at_once;
+           "a dropped A on the map is pressed again"
+           >:: test_dropped_a_pressed_again;
+           "no menu after three As fails" >:: test_no_menu_fails_after_three_as;
+           "the overlapping flypoint: Y, ZL, Fly here"
+           >:: test_overlapping_flypoint;
+           "the overlapping flypoint after the map's tutorial page"
+           >:: test_overlapping_after_tutorial;
+           "no flypoint under the player fails"
+           >:: test_no_overlapping_flypoint_fails;
          ])
