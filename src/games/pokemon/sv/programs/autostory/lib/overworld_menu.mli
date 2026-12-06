@@ -12,6 +12,9 @@ type screen = {
   map : Sv_readers.Map_screen.t;  (** {!Sv_readers.Map_screen.read}. *)
   map_region : Sv_readers.Map_region.t option;
       (** {!Sv_readers.Map_region.read}: the region's map after a switch. *)
+  place_menu : Sv_readers.Map_place_menu.t;
+      (** {!Sv_readers.Map_place_menu.read}: the menu A opens at the map's
+          cursor. *)
 }
 (** What the menu steps read. *)
 
@@ -66,6 +69,17 @@ val fly :
     map to show) until {!Sv_readers.Map_region} reads the region, at most twice
     as R cycles three maps (else [map_failed]). Then applies at most one ZR/ZL
     zoom press, moves the left stick along the route's tilt for its hold without
-    a flypoint detector or cursor-snap retry loop, confirms with three A presses
-    (1.2 s apart), and waits up to 30 s for the overworld. The fork's fly stays
-    on one map. *)
+    a flypoint detector or cursor-snap retry loop, then flies from the menu at
+    the cursor as {!fly_here} does. The fork's fly stays on one map. *)
+
+val fly_here : game_steps -> (unit, Engine_run.Failure.cause) result
+(** On the map, flies to the flypoint under the cursor, as the fork's fly from
+    the map, with its check for the "Fly here" row
+    (PokemonSV_WorldNavigation.cpp): A (1.2 s after), then up to 2 s for a menu
+    at the cursor ({!Sv_readers.Map_place_menu}, read once the map's frame has
+    gone); while none opens and the map still shows, A again, at most 3 presses
+    (else [fly_failed]). A menu with no "Fly here" (the cursor is off a
+    flypoint) fails at once as [fly_failed], where the fork returns false to its
+    caller. On "Fly here", A on it and A on "Fly to this spot?" (1.2 s apart),
+    then up to 30 s for the overworld (else [fly_failed]). The fork presses each
+    A as it sees the menu and the prompt, and waits 2 minutes. *)
