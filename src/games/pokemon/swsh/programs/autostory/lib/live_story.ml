@@ -161,9 +161,12 @@ let face_tap_ms = 150
 let face_settle_ms = 300
 
 let face heading =
-  Result.iter submit_one
-    (Switch.Stick_tilt.tilt ~degrees:heading ~duration_ms:face_tap_ms
-       ~release_ms:face_settle_ms ())
+  match
+    Switch.Stick_tilt.tilt ~degrees:heading ~duration_ms:face_tap_ms
+      ~release_ms:face_settle_ms ()
+  with
+  | Ok cmd -> Ok (submit_one cmd)
+  | Error detail -> Error (Engine_run.Failure.cause "face" detail)
 
 let talk_until_battle ~log mash_steps _ args =
   match Talk_facing.faces_of_args args with

@@ -1,25 +1,22 @@
 module Failure = Engine_run.Failure
 
 type game_steps = {
-  face : float -> unit;
+  face : float -> (unit, Failure.cause) result;
   talk : unit -> (unit, Failure.cause) result;
   log : string -> unit;
 }
 
-let no_text_code = "talk_no_text"
-
 let none_faced faces =
-  Failure.cause no_text_code
+  Failure.cause Mash_control.no_text_code
     (Printf.sprintf "A opened no dialog facing any of %s"
        (String.concat ", " (List.map (Printf.sprintf "%.0f") faces)))
 
 let nobody_there = function
-  | Error (c : Failure.cause) -> String.equal c.code no_text_code
+  | Error (c : Failure.cause) -> String.equal c.code Mash_control.no_text_code
   | Ok () -> false
 
 let talk_facing steps heading =
-  steps.face heading;
-  let result = steps.talk () in
+  let result = Result.bind (steps.face heading) steps.talk in
   if nobody_there result then
     steps.log (Printf.sprintf "SwSh talk: nobody facing %.0f deg." heading);
   result
