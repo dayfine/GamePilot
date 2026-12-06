@@ -270,6 +270,7 @@ let make_steps ~options ~picture ~log ~menu_steps ~dialogue :
           ~timeout_ms:(Option.value ~default:default_mash_timeout_ms timeout_ms));
     open_menu = (fun () -> Menu_control.open_menu menu_steps);
     align_camera = Live_camera.align ~picture ~log;
+    herd_wooloo = Live_herd.run ~picture ~log menu_steps;
     load_map = Route_maps.load;
     game_actions =
       game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps

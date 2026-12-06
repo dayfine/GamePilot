@@ -71,6 +71,15 @@ type walk_route = {
 }
 (** A route compiled from a waypoint map and walked leg by leg. *)
 
+type herd = {
+  max_steps : int;
+      (** Most look-and-move steps before the herd fails [herd_out_of_steps]. *)
+  stall_steps : int;
+      (** Most steps in a row without progress before it fails [herd_stalled].
+      *)
+}
+(** Herding one pen of Turffield's Gym mission. *)
+
 (** SwSh's own checkpoint actions. *)
 module Action : sig
   (** A game-specific action in a checkpoint plan. *)
@@ -95,6 +104,9 @@ module Action : sig
         (** Tap the right stick until the far landmark the plan declares sits
             where the next leg needs it: the closed-loop aim before a leg too
             narrow for {!Turn_camera} alone. *)
+    | Herd_wooloo of herd
+        (** Push Wooloo north onto the mat of Turffield's Gym mission until the
+            field gives way to the cutscene of a full pen. *)
 
   include Engine_rules.ACTION with type t := t
 end

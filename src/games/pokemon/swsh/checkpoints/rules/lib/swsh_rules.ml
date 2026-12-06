@@ -33,6 +33,8 @@ type walk_route = {
   last_stop : Route_stop.t option;
 }
 
+type herd = { max_steps : int; stall_steps : int }
+
 module Action = struct
   type t =
     | Walk of walk
@@ -42,6 +44,7 @@ module Action = struct
     | Open_menu
     | Turn_camera of { x : float; hold_ms : int }
     | Align_camera of { landmark : Camera_aim.landmark }
+    | Herd_wooloo of herd
 
   let walk_prefix = function
     | Steer -> "walk"
@@ -97,6 +100,9 @@ module Action = struct
     | Align_camera { landmark } ->
         Printf.sprintf "aim camera at %s (x %d, within %d px)" landmark.template
           landmark.target_x landmark.tolerance_px
+    | Herd_wooloo { max_steps; stall_steps } ->
+        Printf.sprintf "herd Wooloo (at most %d steps, %d without progress)"
+          max_steps stall_steps
 end
 
 module Postconditions =

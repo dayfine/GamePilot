@@ -184,6 +184,27 @@ let align_camera ~where args =
   | Ok () -> Ok (T.Action.Align_camera { landmark })
   | Error detail -> F.error "%s%s" where detail
 
+(* The first pen took about 40 steps to reach 16 of its 20 Wooloo. *)
+let default_herd_max_steps = 150
+let default_herd_stall_steps = 30
+
+let positive_count ~where args name ~default =
+  let* value = optional ~where name args F.int in
+  match value with
+  | None -> Ok default
+  | Some n when n > 0 -> Ok n
+  | Some _ -> F.error "%s%s must be positive." where name
+
+let herd_wooloo ~where args =
+  let* () = known_fields_only ~where [ "max_steps"; "stall_steps" ] args in
+  let* max_steps =
+    positive_count ~where args "max_steps" ~default:default_herd_max_steps
+  in
+  let+ stall_steps =
+    positive_count ~where args "stall_steps" ~default:default_herd_stall_steps
+  in
+  T.Action.Herd_wooloo { max_steps; stall_steps }
+
 let action_of_plan ~game:_ = function
   | "walk" -> Some walk
   | "walk_clearing_battles" -> Some walk_clearing_battles
@@ -192,6 +213,7 @@ let action_of_plan ~game:_ = function
   | "open_menu" -> Some open_menu
   | "turn_camera" -> Some turn_camera
   | "align_camera" -> Some align_camera
+  | "herd_wooloo" -> Some herd_wooloo
   | _ -> None
 
 module End =
