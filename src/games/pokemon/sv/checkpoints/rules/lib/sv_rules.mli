@@ -109,14 +109,21 @@ module Action : sig
             the first move confirmation to Terastallize the active Pokémon.
             [confirm_intro] advances the pre-battle dialogue with A. [double] is
             a double battle: each move is confirmed on the target screen. *)
-    | Titan_battle of { phases : int; ends : titan_end }
+    | Titan_battle of {
+        phases : int;
+        ends : titan_end;
+        double_phases : int list;
+      }
         (** A plan's [titan_battle]: one battle against a Titan, played as the
             fork's wild battle that presses A (PokemonSV_WorldNavigation.cpp) by
             {!Pokemon_battle.Scripted_battle}, never fled. [phases] (a plan's
             ["phases"], default 1) parts split by a talk inside the battle
             (Bombirdier's 2: Arven's sandwich), each part to a dialog box, then
             A until the battle menu is back; the last part to [ends] (a plan's
-            ["end"]). A Titan whose phases are separate battles is one event per
+            ["end"]). [double_phases] (a plan's ["double_phases"], default none)
+            are the phases fought as a double battle, each move confirmed on the
+            target screen: Bombirdier's second, where a partner fights beside
+            the lead. A Titan whose phases are separate battles is one event per
             battle. *)
     | Olive_roll
         (** A plan's [olive_roll]: run the Cortondo Olive Roll minigame course
