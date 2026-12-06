@@ -14,7 +14,7 @@ let game =
 let autostory_options =
   Sv_actions.New_game_choices.decls
   @ Sv_actions.
-      [ Game_choice.decl; Starter_choice.decl; Wild_battle_choice.decl ]
+      [ Game_choice.decl; Starter_choice.decl; Walk_wild_battle_choice.decl ]
 
 let autostory =
   {

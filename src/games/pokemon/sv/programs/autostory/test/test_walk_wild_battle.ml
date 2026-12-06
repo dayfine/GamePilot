@@ -1,4 +1,4 @@
-(* Sv_autostory.Wild_battle: a wild battle that interrupts a walk is fought by
+(* Sv_autostory.Walk_wild_battle: a wild battle that interrupts a walk is fought by
    default (Fight, then the selected move), B on dialog, and fled after 3 turns
    not won; [Flee] runs at once.
 
@@ -8,7 +8,7 @@
 
 open OUnit2
 open Matchers
-module WB = Sv_autostory.Wild_battle
+module WB = Sv_autostory.Walk_wild_battle
 
 type frame = {
   overworld : bool;
@@ -61,7 +61,7 @@ let fake_game_steps frames =
   in
   (steps, (fun () -> List.rev !pressed), fun () -> List.rev !lines)
 
-let check ?(choice = Sv_actions.Wild_battle_choice.Fight) frames =
+let check ?(choice = Sv_actions.Walk_wild_battle_choice.Fight) frames =
   let steps, pressed, lines = fake_game_steps frames in
   let res =
     WB.check_interrupt steps ~choice ~ride:false ~expect_talk:false ()
@@ -83,14 +83,21 @@ let test_wins_in_one_turn _ =
 
 let attack_turn = [ menu 0; moves; dialog ]
 
+(* Fight, the first move, B on the dialog after it: one turn's presses. *)
+let turn_presses = [ "A"; "A"; "B" ]
+let turns n = List.concat (List.init n (fun _ -> turn_presses))
+let first n l = List.filteri (fun i _ -> i < n) l
+let after n l = List.filteri (fun i _ -> i >= n) l
+let three_turns = List.length (turns 3)
+
 let test_flees_after_three_turns _ =
   let res, pressed, lines =
     check
       (attack_turn @ attack_turn @ attack_turn @ [ menu 0; menu 3; overworld ])
   in
   assert_that res battle_over;
-  assert_that pressed
-    (buttons [ "A"; "A"; "B"; "A"; "A"; "B"; "A"; "A"; "B"; "Up"; "A" ]);
+  assert_that (first three_turns pressed) (buttons (turns 3));
+  assert_that (after three_turns pressed) (buttons [ "Up"; "A" ]);
   logged "wild battle not won in 3 turns; fleeing." lines
 
 let test_dialog_uses_b _ =
@@ -114,12 +121,30 @@ let test_flee_after_fight_backs_out_of_move_menu _ =
       @ [ menu 0; moves; menu 3; overworld ])
   in
   assert_that res battle_over;
-  assert_that pressed
-    (buttons [ "A"; "A"; "B"; "A"; "A"; "B"; "A"; "A"; "B"; "Up"; "B"; "A" ])
+  assert_that (first three_turns pressed) (buttons (turns 3));
+  (* Up to Run on the move menu does nothing: B backs out, then A runs. *)
+  assert_that (after three_turns pressed) (buttons [ "Up"; "B"; "A" ])
+
+let clear frames =
+  let steps, pressed, _ = fake_game_steps frames in
+  let res =
+    WB.clear steps ~choice:Sv_actions.Walk_wild_battle_choice.Flee
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  (res, pressed ())
+
+let test_clear_ends_a_battle_that_blocks_the_save _ =
+  let res, pressed = clear [ blank; menu 0; menu 3; overworld ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that pressed (buttons [ "B"; "Up"; "A" ])
+
+let test_clear_with_no_battle_fails _ =
+  let res, _ = clear [ overworld ] in
+  assert_that res (is_error_and_holds (equal_to "no_wild_battle"))
 
 let () =
   run_test_tt_main
-    ("Sv_autostory.Wild_battle"
+    ("Sv_autostory.Walk_wild_battle"
     >::: [
            "one attack wins the battle" >:: test_wins_in_one_turn;
            "three turns not won fall back to fleeing"
@@ -128,4 +153,7 @@ let () =
            "Flee runs at once" >:: test_flee_choice_runs_at_once;
            "a flee after a fight backs out of the move menu with B"
            >:: test_flee_after_fight_backs_out_of_move_menu;
+           "clear ends a battle that blocks the save"
+           >:: test_clear_ends_a_battle_that_blocks_the_save;
+           "clear with no battle fails" >:: test_clear_with_no_battle_fails;
          ])

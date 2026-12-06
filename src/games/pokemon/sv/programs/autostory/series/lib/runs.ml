@@ -280,7 +280,7 @@ let replay_decls =
   @ [
       Sv_actions.Game_choice.decl;
       Sv_actions.Starter_choice.decl;
-      Sv_actions.Wild_battle_choice.decl;
+      Sv_actions.Walk_wild_battle_choice.decl;
     ]
 
 let replay ?(reload = false) ?(save_end = false) ?(check_game = false) wirelog

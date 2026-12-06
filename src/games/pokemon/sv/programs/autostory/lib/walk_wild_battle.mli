@@ -1,6 +1,6 @@
 (** A wild battle that interrupted an overworld walk or ride: fought by default
     (our lead outlevels the early wilds, so one attack usually wins), fled when
-    the fight drags on ({!Sv_actions.Wild_battle_choice}: the run's [wild]
+    the fight drags on ({!Sv_actions.Walk_wild_battle_choice}: the run's [wild]
     option, [flee] to run at once).
 
     A fight moves the battle menu's cursor to Fight (slot 0) and presses A,
@@ -31,19 +31,19 @@ type game_steps = {
 
 val check_interrupt :
   game_steps ->
-  choice:Sv_actions.Wild_battle_choice.t ->
+  choice:Sv_actions.Walk_wild_battle_choice.t ->
   ride:bool ->
   expect_talk:bool ->
   unit ->
   (Map_walk.interrupt, Engine_run.Failure.cause) result
 (** Called when a walk or ride leaves the overworld: waits for a wild-battle
-    menu, then fights it or flees, as [choice] says,, and returns [Battle_over]
+    menu, then fights it or flees, as [choice] says, and returns [Battle_over]
     back in the overworld; or reports that expected dialog started.
     [flee_failed] when a flee does not reach the overworld in 30 s. *)
 
 val clear :
   game_steps ->
-  choice:Sv_actions.Wild_battle_choice.t ->
+  choice:Sv_actions.Walk_wild_battle_choice.t ->
   (unit, Engine_run.Failure.cause) result
 (** After a failed end save: presses B (closing the ball wheel the save's X
     opens in a battle), watches 2 s for a wild battle's menu and fights or flees

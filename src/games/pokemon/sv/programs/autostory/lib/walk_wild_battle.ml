@@ -2,7 +2,7 @@ module Input = Sv_actions.Story_input
 
 type screen = Story_walk.screen = { dialog : bool; overworld : bool }
 
-module Choice = Sv_actions.Wild_battle_choice
+module Choice = Sv_actions.Walk_wild_battle_choice
 
 type game_steps = {
   read_screen : unit -> screen;
@@ -23,6 +23,7 @@ let flee_limit_ms = 30_000
 (* 02.20's verification (2026-12-06, Scarlet): a Lv15 Psyduck took Ember (not
    very effective) for more than 45 s of turns; 3 turns is the real bound. *)
 let fight_limit_ms = 90_000
+let ms_per_s = 1000
 let fight_turn_limit = 3
 let step_wait_ms = 400
 
@@ -102,7 +103,9 @@ and fight_until_overworld steps f =
   let s = steps.read_screen () in
   if s.overworld then won steps f
   else if steps.now () >= f.deadline then
-    give_up steps "wild battle not won within 90 s"
+    give_up steps
+      (Printf.sprintf "wild battle not won within %d s"
+         (fight_limit_ms / ms_per_s))
   else
     match steps.read_battle_slot () with
     | Some slot -> fight_on_menu steps f slot

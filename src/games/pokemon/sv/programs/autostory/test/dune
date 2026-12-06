@@ -88,8 +88,8 @@
   gamepilot.engine_run))
 
 (test
- (name test_wild_battle)
- (modules test_wild_battle)
+ (name test_walk_wild_battle)
+ (modules test_walk_wild_battle)
  (libraries
   ounit2
   matchers
