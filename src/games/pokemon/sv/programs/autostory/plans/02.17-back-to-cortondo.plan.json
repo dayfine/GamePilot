@@ -1,0 +1,26 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "Return to the Paldea main story (PA 029 starts at Cortondo)",
+    "notes": "Starts with free control on the Terarium's entrance overlook, where 02.16 ends. Flies to Cortondo West Pokecenter's flypoint in Paldea, where PA 029 starts: R on the map goes from Blueberry's map to Paldea's, where the cursor sits on the Great Crater (Paldea's anchor), and the table's points give the stick from there. Ends with free control at Cortondo West Pokecenter, where the main story resumes after Katy (02.09 = PA 028)."
+  },
+  "checkpoint": {
+    "id": "02.17-back-to-cortondo",
+    "title": "Fly back from the Terarium to Cortondo West (Paldea)",
+    "events": [
+      {
+        "id": "fly_to_cortondo",
+        "kind": "fly",
+        "why": "fly from the Terarium's overlook to Cortondo West Pokecenter's flypoint, switching the map from Blueberry to Paldea",
+        "args": {
+          "from": "terarium_overlook",
+          "to": "cortondo_west_pokecenter"
+        }
+      }
+    ]
+  }
+}

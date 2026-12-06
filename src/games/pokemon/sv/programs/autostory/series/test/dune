@@ -38,6 +38,7 @@
   ride_into_academy.plan.json
   academy_entrance.wire.jsonl
   terarium.wire.jsonl
+  back_to_cortondo.wire.jsonl
   ../../plans/00.01-opening-movie.plan.json
   ../../plans/00.00-new-game.plan.json
   ../../plans/01.01-options.plan.json
@@ -70,6 +71,7 @@
   ../../plans/02.11-bus-stop-to-mossui.plan.json
   ../../plans/02.15-academy-entrance.plan.json
   ../../plans/02.16-terarium.plan.json
+  ../../plans/02.17-back-to-cortondo.plan.json
   ../../../../assets/maps/kitakami_road.pgm
   ../../../../assets/maps/poco_path.pgm
   ../../../../assets/maps/los_platos_mesagoza.pgm
@@ -357,3 +359,11 @@
   (with-stdout-to
    terarium.wire.jsonl
    (run gzip -dc terarium.wire.jsonl.gz))))
+
+(rule
+ (targets back_to_cortondo.wire.jsonl)
+ (deps back_to_cortondo.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   back_to_cortondo.wire.jsonl
+   (run gzip -dc back_to_cortondo.wire.jsonl.gz))))
