@@ -15,9 +15,9 @@
       reader goes once a console run records the frames.
     - The fork presses A on the action menu and mashes A on the move menu (the
       top move, the next after 3 refusals); this plays the trainer battle's
-      script ({!Trainer_battle.default_script}: moves 0, 2, 3, 1, rotating on a
-      refusal, members 1 to 5 sent in after a faint), and answers "Use next
-      Pokemon?" Yes. The fork fails when its lead faints.
+      script ({!Trainer_battle.script}: the plan's move slots, default 0, 2, 3,
+      1, the next on a refusal, members 1 to 5 sent in after a faint), and
+      answers "Use next Pokemon?" Yes. The fork fails when its lead faints.
     - The fork's phase after the talk also presses A on the battle's own text
       arrow; the battle steps press B on text, as in a trainer battle. *)
 

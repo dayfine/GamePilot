@@ -19,13 +19,13 @@ let check_mounted (steps : Story_walk.game_steps) ~log =
 
 let change (steps : Story_walk.game_steps) ~log ~(from : Walk.travel)
     ~(into : Walk.travel) =
-  match (from, into) with
-  | On_foot, On_foot | Ride, Ride -> Ok ()
-  | On_foot, Ride ->
-      log "by ride: Plus.";
+  match (Walk.mounted from, Walk.mounted into) with
+  | false, false | true, true -> Ok ()
+  | false, true ->
+      log ("by " ^ Walk.travel_name into ^ ": Plus.");
       Input.mount steps.submit;
       check_mounted steps ~log
-  | Ride, On_foot ->
+  | true, false ->
       log "by on_foot: Plus.";
       Input.dismount steps.submit;
       Ok ()

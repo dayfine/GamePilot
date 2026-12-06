@@ -21,6 +21,9 @@ let probes ~picture =
 
 let reference_size r = (r.width, r.height)
 
+let reference_pgm ({ width; height; pixels } : reference) : Gray_pgm.t =
+  { width; height; pixels }
+
 let of_pgm bytes =
   Result.map
     (fun ({ width; height; pixels } : Gray_pgm.t) -> { width; height; pixels })

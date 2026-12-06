@@ -116,12 +116,16 @@ let battle_start_steps steps ~name =
   Battle_start.story_game_steps (flee_steps steps ~name)
     ~race:(race_story steps)
 
-let walk_forward steps ~hold_ms =
-  if hold_ms > 0 then
+let walk_forward ?(by = Walk.On_foot) steps ~hold_ms =
+  if hold_ms <= 0 then ()
+  else if by = Walk.Ride_dash then
+    Input.dash_forward steps.submit ~hold_ms ~release_ms:walk_release_ms
+  else
     Input.stick_with steps.submit (0., 1.) ~hold_ms ~release_ms:walk_release_ms
 
-let map_walk_steps steps ~name ~map ~ride ~expect_talk ~until :
+let map_walk_steps steps ~name ~map ~by ~expect_talk ~until :
     Map_walk.game_steps =
+  let ride = Walk.mounted by in
   {
     read_position = steps.read_position ~map;
     check_interrupt =
@@ -130,7 +134,7 @@ let map_walk_steps steps ~name ~map ~ride ~expect_talk ~until :
          Battle_start.check_interrupt (battle_start_steps steps ~name)
        else check_interrupt steps ~name ~ride ~expect_talk);
     face = face_heading steps ~name;
-    walk_forward = walk_forward steps;
+    walk_forward = walk_forward ~by steps;
     wait_ms = (fun ms -> Input.wait steps.submit ms);
     log = steps.log;
   }
@@ -176,29 +180,28 @@ let rec retry_on_wild_battle steps ~name ~flees_left f =
         retry_on_wild_battle steps ~name ~flees_left:(flees_left - 1) f
       else err
 
-let play_leg steps ~name ({ angle_deg; walk_ms } : Walk.leg) =
+let play_leg steps ~name ~by ({ angle_deg; walk_ms } : Walk.leg) =
   let* () =
     retry_on_wild_battle steps ~name ~flees_left:max_wild_flees (fun () ->
         face_heading steps ~name ~heading_deg:angle_deg)
   in
-  walk_forward steps ~hold_ms:walk_ms;
+  walk_forward ~by steps ~hold_ms:walk_ms;
   Ok ()
 
-let play_legs steps ~name legs =
+let play_legs steps ~name ~by legs =
   play_sequence
     ~stop:(fun () -> talk_started steps)
     ~on_stop:(fun () ->
       log steps ~name "reached the talk; the legs left are skipped.")
-    (play_leg steps ~name) legs
+    (play_leg steps ~name ~by) legs
 
 let play_path steps ~name ~by ~until = function
-  | Walk.Legs legs -> play_legs steps ~name legs
+  | Walk.Legs legs -> play_legs steps ~name ~by legs
   | Walk.Route { map; start; waypoints } ->
-      let ride = by = Walk.Ride in
-      let expect_talk = Option.is_some until || not ride in
+      let expect_talk = Option.is_some until || not (Walk.mounted by) in
       Map_walk.walk_route
         ?start:(Option.map Map_walk.of_point start)
-        (map_walk_steps steps ~name ~map ~ride ~expect_talk ~until)
+        (map_walk_steps steps ~name ~map ~by ~expect_talk ~until)
         ~name ~by:(Map_walk.of_travel by)
         (List.map Map_walk.of_waypoint waypoints)
   | Walk.Sticks moves -> play_sticks steps ~name moves

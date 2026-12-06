@@ -96,6 +96,7 @@ module Action = struct
         phases : int;
         ends : titan_end;
         double_phases : int list;
+        unlocks : Walk_args.ability list;
         moves : int list;
       }
     | Olive_roll
@@ -111,6 +112,19 @@ module Action = struct
         route : Fly_route.t;
       }
     | Fly_to_overlapping_flypoint
+
+  let list_text label words =
+    match words with
+    | [] -> ""
+    | ws -> ", " ^ label ^ ": " ^ String.concat " " ws
+
+  let titan_text ~phases ~ends ~double_phases ~unlocks ~moves =
+    Printf.sprintf "titan_battle (%d phase%s, to the %s%s%s%s)" phases
+      (if phases = 1 then "" else "s")
+      (titan_end_name ends)
+      (list_text "doubles" (List.map string_of_int double_phases))
+      (list_text "unlocks" (List.map Walk_args.ability_name unlocks))
+      (String.concat "" (List.map (( ^ ) ", ") (moves_note moves)))
 
   let to_string = function
     | Opening_movie -> "opening_movie"
@@ -132,14 +146,8 @@ module Action = struct
     | Dismount -> "dismount"
     | Trainer_battle { heal_max_uses; terastallize; moves; _ } ->
         trainer_battle_name ~heal_max_uses ~terastallize ~moves
-    | Titan_battle { phases; ends; double_phases; moves } ->
-        Printf.sprintf "titan_battle (%d phase%s, to the %s%s%s)" phases
-          (if phases = 1 then "" else "s")
-          (titan_end_name ends)
-          (match double_phases with
-          | [] -> ""
-          | ps -> ", doubles: " ^ String.concat " " (List.map string_of_int ps))
-          (String.concat "" (List.map (( ^ ) ", ") (moves_note moves)))
+    | Titan_battle { phases; ends; double_phases; unlocks; moves } ->
+        titan_text ~phases ~ends ~double_phases ~unlocks ~moves
     | Olive_roll -> "olive_roll"
     | Star_barrage { steps; lets_go_wait_ms; end_wait_ms } ->
         Printf.sprintf "star_barrage (%s; wait %dms, end %dms)"

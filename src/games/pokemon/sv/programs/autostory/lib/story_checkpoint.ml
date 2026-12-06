@@ -114,7 +114,7 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
         (Engine_run.Failure.cause ~repeats:false "trainer_battle")
         (Sv_actions.Trainer_battle.run ~heal_max_uses ~terastallize
            ~confirm_intro ~double ~moves ~picture:backend.viewport ~log ())
-  | Titan_battle { phases; ends; double_phases; moves } ->
+  | Titan_battle { phases; ends; double_phases; moves; _ } ->
       titan_battle ~backend ~log ~phases ~ends ~double_phases ~moves
   | Olive_roll ->
       walk_and_talk (Walk_and_talk.olive_roll ~picture:backend.viewport ~name)

@@ -162,8 +162,13 @@ and [part 4](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sw
     number keypad (a 1, then +), out again to the League staff member pointing at the inn.
   - `03.07-walk-to-inn`: west along the stadium's tier (the inn is at its west end; the lift down
     is not the way) to the second staff scene, then in through the inn's door to the lobby.
-  - `03.08-budew-drop-inn`: statue scene, four grunts, the receptionist, the next morning.
-  - `03.09-opening-ceremony`: warp to the stadium, the desk, out again with the Flying Taxi.
+  - `03.08-budew-drop-inn`: Slowpoke into Box 1 so Starmie leads, up the left staircase onto the
+    carpet, into Team Yell's line, two grunts and the Multi Battle beside Hop, Marnie, then west
+    to the desk: check-in, the night, the next morning in the lobby.
+  - `03.09-opening-ceremony`: out of the inn, the staff member's escort to the stadium, the desk
+    (a check-in, then a second talk through the uniform, the ceremony and Leon, Rose and Hop),
+    which leaves the player in the stadium's lobby: a save there before the ceremony reloads by the
+    inn's statue.
   - `03.10-hop-at-route-3`: taxi to the west Pokémon Center, Hop, save on Route 3.
 
 ### 04. Turffield (Milo)

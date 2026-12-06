@@ -12,9 +12,6 @@ let make_script ?heal ~moves () : unit BS.t =
 
 let script ~moves = make_script ~moves ()
 
-let default_script : unit BS.t =
-  script ~moves:Sv_rules.Action.default_move_slots
-
 let script_for ~heal_max_uses ~moves =
   if heal_max_uses > 0 then
     let heal : unit BS.heal =

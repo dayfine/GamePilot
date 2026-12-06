@@ -156,17 +156,32 @@ let double_phases ~where ~phases args =
           phases
   | Some _ -> F.error "%sdouble_phases must be a list of phase numbers." where
 
+let ability_of_word ~where name =
+  match T.Walk_args.ability_of_name name with
+  | Some ability -> Ok ability
+  | None -> F.error "%sunlocks: unknown ability %S." where name
+
+let unlocks ~where args =
+  match List.assoc_opt "unlocks" args with
+  | None -> Ok []
+  | Some json ->
+      let* names = F.strings (where ^ "unlocks") json in
+      F.map_list (ability_of_word ~where) names
+
 let titan_battle ~where args =
   let* () =
-    known_fields_only ~where [ "phases"; "end"; "double_phases"; "moves" ] args
+    known_fields_only ~where
+      [ "phases"; "end"; "double_phases"; "unlocks"; "moves" ]
+      args
   in
   let* phases = int_or ~where ~default:1 "phases" args in
   let* ends = titan_end ~where args in
   if phases < 1 then F.error "%sphases must be at least 1." where
   else
     let* double_phases = double_phases ~where ~phases args in
+    let* unlocks = unlocks ~where args in
     let* moves = move_slots ~where args in
-    Ok (T.Action.Titan_battle { phases; ends; double_phases; moves })
+    Ok (T.Action.Titan_battle { phases; ends; double_phases; unlocks; moves })
 
 let action_of_plan ~game:_ = function
   | "opening_movie" -> Some (no_args_action T.Action.Opening_movie)

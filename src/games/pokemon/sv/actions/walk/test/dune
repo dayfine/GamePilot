@@ -62,3 +62,14 @@
   gamepilot.sv_readers
   gamepilot.sv_walk
   gamepilot.engine_run))
+
+(test
+ (name test_map_check)
+ (modules test_map_check)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_readers
+  gamepilot.sv_walk
+  gamepilot.engine_run))

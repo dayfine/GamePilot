@@ -100,7 +100,8 @@ let run ?(start = route) ?(finish = entrance) ?(free = true)
     Story.
       {
         walk;
-        mash_until_overworld = (fun ~flee:_ ~b_after_a:_ -> unsupported "mash");
+        mash_until_overworld =
+          (fun ~flee:_ ~b_after_a:_ ~timeout_ms:_ -> unsupported "mash");
         open_menu = (fun () -> unsupported "open_menu");
         align_camera = (fun _ -> unsupported "align_camera");
         game_actions = [];
@@ -234,7 +235,8 @@ let test_use_potion () =
           read_screen = (fun () -> { at_ms = 0.; observation = Overworld });
           log = ignore;
         };
-      mash_until_overworld = (fun ~flee:_ ~b_after_a:_ -> unsupported "mash");
+      mash_until_overworld =
+        (fun ~flee:_ ~b_after_a:_ ~timeout_ms:_ -> unsupported "mash");
       open_menu = (fun () -> unsupported "open_menu");
       align_camera = (fun _ -> unsupported "align_camera");
       game_actions = [ ("use_potion", fun _ _ -> Menu.use_potion menu_steps) ];
@@ -305,7 +307,7 @@ let test_walk_clearing_battles_dialog_on_the_way () =
           log = ignore;
         };
       mash_until_overworld =
-        (fun ~flee:_ ~b_after_a:_ ->
+        (fun ~flee:_ ~b_after_a:_ ~timeout_ms:_ ->
           incr mashed;
           Ok ());
       open_menu = (fun () -> Ok ());
@@ -410,7 +412,7 @@ let test_walk_clearing_battles_endpoint_during_stall () =
             log = ignore;
           };
         mash_until_overworld =
-          (fun ~flee ~b_after_a:_ ->
+          (fun ~flee ~b_after_a:_ ~timeout_ms:_ ->
             assert flee;
             incr mashed;
             Ok ());
@@ -504,7 +506,7 @@ let run_wall_walk ~clear_battles ~confirm_results ~race_batches walk =
           log = (fun line -> logs := line :: !logs);
         };
       mash_until_overworld =
-        (fun ~flee:_ ~b_after_a:_ ->
+        (fun ~flee:_ ~b_after_a:_ ~timeout_ms:_ ->
           incr mashes;
           Ok ());
       open_menu = (fun () -> unsupported "open_menu");
@@ -638,6 +640,24 @@ let () =
       with
       | Ok (Swsh_rules.Action.Walk { style = Free_camera; _ }) -> ()
       | Ok _ -> failwith "expected free_camera walk style"
+      | Error reason -> failwith reason));
+  (* mash_until_overworld: an optional timeout_ms, for long battle runs. *)
+  (match
+     Swsh_plan_format.action_of_plan ~game:"swsh" "mash_until_overworld"
+   with
+  | None -> failwith "missing mash decoder"
+  | Some decode -> (
+      (match decode ~where:"args." [ ("timeout_ms", `Int 900_000) ] with
+      | Ok
+          (Swsh_rules.Action.Mash_until_overworld
+             { b_after_a = false; timeout_ms = Some 900_000 }) ->
+          ()
+      | Ok _ -> failwith "expected a 900 s mash"
+      | Error reason -> failwith reason);
+      match decode ~where:"args." [] with
+      | Ok (Swsh_rules.Action.Mash_until_overworld { timeout_ms = None; _ }) ->
+          ()
+      | Ok _ -> failwith "expected the default mash timeout"
       | Error reason -> failwith reason));
   check_walk_args (("style", `String "face_then_walk") :: args) "args.style";
   check_walk_args (("earliest_end_ms", `Int 201) :: args) "args.earliest_end_ms";
