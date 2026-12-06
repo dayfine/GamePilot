@@ -91,35 +91,48 @@ let push_once steps ~push ~n d =
 (* The N hides under an objective marker that sits in the target's direction
    (the Academy's, seen from its flypoint). A camera whose N vanishes right
    after a push toward the target has arrived there; a camera whose N never
-   read is nudged once, clockwise, so the N comes out from under the marker. *)
-let nudge_ms = 400
+   read is nudged once, clockwise, so the N comes out from under the marker.
+   A wild Pokémon's icon at the ring's edge turns with the N, so a nudge
+   cannot uncover it, but wild Pokémon wander: an N still hidden after the
+   nudge is read again after [hidden_n.wait_ms], up to [hidden_n.waits] times.
+   02.21's third console run (2026-12-06, Scarlet, day) failed with a Skiddo's
+   icon on the N south-west of Area One Central's Pokémon Center. *)
+type hidden_n = { nudge_ms : int; waits : int; wait_ms : int }
 
-let hidden_north steps ~last ~nudged =
+let hidden_n = { nudge_ms = 400; waits = 3; wait_ms = 1000 }
+
+let hidden_north steps ~last ~hidden =
   match last with
   | Some _ ->
       log steps "the N is hidden (an objective marker?) at the target; done.";
       `Arrived
-  | None when not nudged ->
+  | None when hidden = 0 ->
       log steps "the N is hidden (an objective marker?); nudging the camera.";
       Sv_actions.Story_input.right_stick steps.submit (-1., 0.)
-        ~hold_ms:nudge_ms ~release_ms:probe_release_ms;
-      `Nudged
-  | _ -> `Unread
+        ~hold_ms:hidden_n.nudge_ms ~release_ms:probe_release_ms;
+      `Retry
+  | None when hidden <= hidden_n.waits ->
+      log steps "the N is still hidden (a wild Pokémon's icon?); waiting.";
+      Sv_actions.Story_input.wait steps.submit hidden_n.wait_ms;
+      `Retry
+  | None -> `Unread
 
-let rec turn steps target ~push ~n ~unlocked ~last ~nudged =
+let rec turn steps target ~push ~n ~unlocked ~last ~hidden =
   if n >= max_pushes then (
     log steps (Printf.sprintf "%d pushes; stopping where it is." max_pushes);
     Ok ())
   else
     match read_north_retry steps max_unread with
-    | None -> (
-        match hidden_north steps ~last ~nudged with
-        | `Arrived -> Ok ()
-        | `Nudged -> turn steps target ~push ~n ~unlocked ~last ~nudged:true
-        | `Unread -> Error unread)
+    | None -> unread_north steps target ~push ~n ~unlocked ~last ~hidden
     | Some current when (not unlocked) && pointing_north current ->
         unlock_if_locked steps target ~push
     | Some current -> turn_from steps target ~push ~n current
+
+and unread_north steps target ~push ~n ~unlocked ~last ~hidden =
+  match hidden_north steps ~last ~hidden with
+  | `Arrived -> Ok ()
+  | `Retry -> turn steps target ~push ~n ~unlocked ~last ~hidden:(hidden + 1)
+  | `Unread -> Error unread
 
 and turn_from steps target ~push ~n current =
   let d = gap ~current ~target in
@@ -132,7 +145,7 @@ and turn_from steps target ~push ~n current =
   else
     let push = push_once steps ~push ~n d in
     turn steps target ~push ~n:(n + 1) ~unlocked:true ~last:(Some current)
-      ~nudged:true
+      ~hidden:1
 
 and unlock_if_locked steps target ~push =
   log steps "pointing north: the minimap may be locked.";
@@ -143,12 +156,12 @@ and unlock_if_locked steps target ~push =
     else Ok ()
   in
   Result.bind result (fun () ->
-      turn steps target ~push ~n:0 ~unlocked:true ~last:None ~nudged:false)
+      turn steps target ~push ~n:0 ~unlocked:true ~last:None ~hidden:0)
 
 let face steps ~heading_deg =
   turn steps
     (north_angle_of_heading heading_deg)
-    ~push:coarse ~n:0 ~unlocked:false ~last:None ~nudged:false
+    ~push:coarse ~n:0 ~unlocked:false ~last:None ~hidden:0
 
 let recenter_hold_ms = 160
 let recenter_release_ms = 800
