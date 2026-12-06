@@ -2,6 +2,7 @@
    frames (fixtures/menus.probes.jsonl). *)
 
 open OUnit2
+open Matchers
 open Swsh_readers
 
 let frames =
@@ -59,8 +60,11 @@ let test_fades_and_dialogs _ =
       if not (String.starts_with ~prefix:"new_game_" name) then (
         if name <> "door-iris-wipe.jpg" then
           assert_equal ~msg:name Fade.None (Fade.read m);
-        if name <> "white-dialog.jpg" && not (List.mem name station_menus) then
-          assert_equal ~msg:name Dialog_box.No_dialog (Dialog_box.read m)))
+        if
+          (not
+             (List.mem name [ "white-dialog.jpg"; "uniform-number-dialog.jpg" ]))
+          && not (List.mem name station_menus)
+        then assert_equal ~msg:name Dialog_box.No_dialog (Dialog_box.read m)))
     frames
 
 let test_battle_menu _ =
@@ -107,6 +111,59 @@ let test_new_game_screen _ =
           (not (New_game_screen.confirm_yes m)))
     frames
 
+(* The sign-up desk's number keypad (2026-12-06): OK lit teal only once a digit
+   is typed; grey on the empty keypad, and no teal beside grey keys on the
+   dialog after it or on any other frame (the save screens' teal sits over the
+   same OK strip, but their keys strip is teal too).
+
+   Each frame is also read with its probes' means shifted as
+   dev/reader_fixtures/shift_frame.py shifts a frame (brightness x0.9 and x1.1,
+   each channel +-12, 10% toward grey), clamped to 0..255. Headroom on the lit
+   frame (threshold; worst shift): red <= 60; 12.8 (grey10). Green >= 200;
+   229.5 (bright90). Blue >= 160; 186.3 (bright90). Keys' channel gap <= 20;
+   14 (bminus12). Keys' mean 60..140; about 86 (bright90) and 105 (bright110). *)
+let clamp v = Float.min 255. (Float.max 0. v)
+
+let shifts : (string * (Wire.rgb -> Wire.rgb)) list =
+  let each f ({ r; g; b } : Wire.rgb) : Wire.rgb =
+    { r = clamp (f r); g = clamp (f g); b = clamp (f b) }
+  in
+  [
+    ("none", Fun.id);
+    ("bright90", each (fun v -> v *. 0.9));
+    ("bright110", each (fun v -> v *. 1.1));
+    ("rplus12", fun c -> { c with r = clamp (c.r +. 12.) });
+    ("rminus12", fun c -> { c with r = clamp (c.r -. 12.) });
+    ("gplus12", fun c -> { c with g = clamp (c.g +. 12.) });
+    ("gminus12", fun c -> { c with g = clamp (c.g -. 12.) });
+    ("bplus12", fun c -> { c with b = clamp (c.b +. 12.) });
+    ("bminus12", fun c -> { c with b = clamp (c.b -. 12.) });
+    ("grey10", each (fun v -> v +. ((128. -. v) *. 0.1)));
+  ]
+
+let shifted shift (m : Effects.measurements) : Effects.measurements =
+  let probe (id, result) =
+    match (result : Wire.probe_result) with
+    | Color_stats { mean; stddev } ->
+        (id, Wire.Color_stats { mean = shift mean; stddev })
+    | other -> (id, other)
+  in
+  { m with probes = List.map probe m.probes }
+
+let test_uniform_keypad _ =
+  List.iter
+    (fun (shift_name, shift) ->
+      List.iter
+        (fun (name, m) ->
+          assert_that
+            (Uniform_keypad.ok_lit (shifted shift m))
+            (equal_to ~printer:string_of_bool
+               ~msg:
+                 (Printf.sprintf "%s (%s) uniform keypad OK lit" name shift_name)
+               (name = "uniform-keypad-lit.jpg")))
+        frames)
+    shifts
+
 let () =
   run_test_tt_main
     ("SwSh menu readers"
@@ -117,5 +174,6 @@ let () =
            "fades and dialogs" >:: test_fades_and_dialogs;
            "battle menu" >:: test_battle_menu;
            "station menu" >:: test_station_menu;
+           "uniform keypad" >:: test_uniform_keypad;
            "new game screen" >:: test_new_game_screen;
          ])
