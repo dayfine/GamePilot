@@ -4,7 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
-    "notes": "Starts in the Budew Drop Inn's lobby, below the statue, where 03.07 saves, with Slowpoke, Starmie, Magneton and Combusken in the party and Box 1's (0, 0) empty. Slowpoke (level 12) goes back into the box so Starmie leads the inn's battles; up the left stairs to the desk, where Team Yell blocks check-in: two single battles against grunts, then a Multi Battle beside Hop, then Marnie. The receptionist checks the player in, and the day ends. Ends in the lobby the next morning. Played by hand on console B (2026-12-06).",
+    "notes": "Starts in the Budew Drop Inn's lobby, below the statue, where 03.07 saves, with Slowpoke, Starmie, Magneton and Combusken in the party and Box 1's (0, 0) empty. Slowpoke (level 12) goes back into the box so Starmie leads the inn's battles; up the left stairs to the desk, where Team Yell blocks check-in: two single battles against grunts, then a Multi Battle beside Hop, then Marnie. The battles event took 417 s against the 420 s default event limit, so it has 900 s. The receptionist checks the player in, and the day ends. Ends in the lobby the next morning. Played by hand on console B (2026-12-06).",
     "retries": 2
   },
   "checkpoint": {
@@ -58,8 +58,9 @@
       },
       {
         "id": "battles",
+        "time_limit_s": 900,
         "kind": "mash_until_overworld",
-        "why": "A through the two grunts' battles, Hop's arrival, the Multi Battle beside him (Starmie's first move wins each) and Marnie's scene, which leave the player on the carpet. The three battles run past the default five minutes.",
+        "why": "A through the two grunts' battles, Hop's arrival, the Multi Battle beside him (the lead is expected to sweep each with its first move) and Marnie's scene, which leave the player on the carpet. The three battles run past the default five minutes.",
         "args": {
           "b_after_a": false,
           "timeout_ms": 900000

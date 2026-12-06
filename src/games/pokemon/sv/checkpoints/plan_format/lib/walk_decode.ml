@@ -74,15 +74,13 @@ let travel_of_word ~where name =
   match (travel_of_name name, ability_of_name name) with
   | Some travel, _ -> Ok travel
   | None, Some ability ->
-      (* Refused until a titan checkpoint declares the ability in its
-         [unlocks] (Walk_args.ability). *)
       F.error
-        "%sby %S needs Koraidon's or Miraidon's %s ability, which no \
-         checkpoint unlocks yet (a titan checkpoint will declare it in its \
-         \"unlocks\")."
+        "%sby %S: Koraidon's or Miraidon's %s ability has no movement yet \
+         (\"dash\" is the one a walk travels by)."
         where name (ability_name ability)
   | None, None ->
-      F.error "%sby must be \"on_foot\" (the default) or \"ride\"." where
+      F.error "%sby must be \"on_foot\" (the default), \"ride\" or \"dash\"."
+        where
 
 let travel ~where args =
   let* name = F.string_opt ~where "by" args in
@@ -95,29 +93,40 @@ let to_walk_waypoint (w : Stick_walk.Map_leg.waypoint) : waypoint =
     stop_radius = w.stop_radius;
   }
 
+let start_opt ~where args =
+  match List.assoc_opt "start" args with
+  | None -> Ok None
+  | Some (`List [ a; b ]) -> (
+      match (num_of_json a, num_of_json b) with
+      | Some x, Some y -> Ok (Some { x; y })
+      | _ -> F.error "%sstart must be [x, y] numbers." where)
+  | Some _ -> F.error "%sstart must be [x, y] numbers." where
+
 let route_path ~where args =
   let* map = F.string ~where "map" args in
   if String.trim map = "" then F.error "%smap must not be empty." where
   else
     (* [by] is the walk's travel ({!travel}), not the engine's move method. *)
+    let* start = start_opt ~where args in
     let+ { waypoints; _ } =
-      Route_decode.route ~where (List.remove_assoc "by" args)
+      Route_decode.route ~where
+        (List.remove_assoc "start" (List.remove_assoc "by" args))
     in
-    Route { map; waypoints = List.map to_walk_waypoint waypoints }
+    Route { map; start; waypoints = List.map to_walk_waypoint waypoints }
 
 let has_field key args = List.mem_assoc key args
 
 let check_stick_move ~where idx a b hold_ms =
   match (num_of_json a, num_of_json b) with
   | Some x, Some y when in_unit x && in_unit y && hold_ms >= 0 ->
-      Ok { x; y; hold_ms }
+      Ok { x; y; hold_ms; jump = false }
   | _ ->
       F.error "%ssticks[%d] must be [x, y, hold_ms] with x,y in [-1, 1]." where
         idx
 
-let named_stick_move ~where idx name hold_ms =
+let named_stick_move ?(jump = false) ~where idx name hold_ms =
   match stick_of_direction name with
-  | Some (x, y) when hold_ms >= 0 -> Ok { x; y; hold_ms }
+  | Some (x, y) when hold_ms >= 0 -> Ok { x; y; hold_ms; jump }
   | Some _ -> F.error "%ssticks[%d]'s hold_ms must be non-negative." where idx
   | None ->
       F.error
@@ -128,9 +137,13 @@ let named_stick_move ~where idx name hold_ms =
 let decode_stick_move ~where idx = function
   | `List [ `String name; `Int hold_ms ] ->
       named_stick_move ~where idx name hold_ms
+  | `List [ `String name; `Int hold_ms; `String "jump" ] ->
+      named_stick_move ~jump:true ~where idx name hold_ms
   | `List [ a; b; `Int hold_ms ] -> check_stick_move ~where idx a b hold_ms
   | _ ->
-      F.error "%ssticks[%d] must be [direction, hold_ms] or [x, y, hold_ms]."
+      F.error
+        "%ssticks[%d] must be [direction, hold_ms], [direction, hold_ms, \
+         \"jump\"] or [x, y, hold_ms]."
         where idx
 
 let rec decode_stick_moves ~where idx acc = function
@@ -169,6 +182,7 @@ let path ~where args =
   | _ -> F.error "%sgive only one of \"legs\", \"route\", or \"sticks\"." where
 
 let is_route = function Route _ -> true | Legs _ | Sticks _ -> false
+let is_sticks = function Sticks _ -> true | Legs _ | Route _ -> false
 
 let walk ~where args =
   let* () =
@@ -180,6 +194,7 @@ let walk ~where args =
         "by";
         "recenter";
         "map";
+        "start";
         "end";
         "mode";
         "stick";
@@ -195,7 +210,7 @@ let walk ~where args =
      scene that starts by itself on arrival): the option then is an end kind
      for a trigger scene, not a ride that ends in a dialog (user,
      2026-12-05). *)
-  | Ride, Some (Dialog _ | Dialog_race _) ->
+  | (Ride | Ride_dash), Some (Dialog _ | Dialog_race _) ->
       F.error
         "%sa ride does not end in a dialog: ride to the spot, then walk on \
          foot to the talk."
@@ -205,4 +220,7 @@ let walk ~where args =
      it (Walk_args.Battle). *)
   | _, Some Battle when not (is_route path) ->
       F.error "%s\"end\": \"battle\" needs a \"route\"." where
+  (* Sticks are indoor moves, where the ride does not dash. *)
+  | Ride_dash, _ when is_sticks path ->
+      F.error "%sby \"dash\" needs \"legs\" or a \"route\"." where
   | _ -> Ok { by; recenter; path; until }

@@ -40,6 +40,7 @@ type stall_info = {
 }
 
 type t = {
+  stall_check : bool;
   leg_index : int;
   heading_deg : float;
   r_min : float;
@@ -55,7 +56,8 @@ type t = {
   mutable stalled : stall_info option;
 }
 
-let create ~(config : config) ~detect_wall_slide ~leg_index ~heading_deg =
+let create ~(config : config) ~stall_check ~detect_wall_slide ~leg_index
+    ~heading_deg =
   let wall_slide =
     match (detect_wall_slide, config.wall_slide) with
     | true, Some (cfg : Wall_slide.config) ->
@@ -63,6 +65,7 @@ let create ~(config : config) ~detect_wall_slide ~leg_index ~heading_deg =
     | false, _ | true, None -> None
   in
   {
+    stall_check;
     leg_index;
     heading_deg;
     r_min = config.stall.r_min;
@@ -153,13 +156,15 @@ let step monitor frame =
   match status with
   | Stall.Stalled { sample; stalled_ms } ->
       monitor.stalled <- Some { sample; stalled_ms; elapsed_ms };
-      true
+      monitor.stall_check
   | Stall.Grace | Stall.Moving _ | Stall.Slow _ | Stall.Paused _ -> false
 
 let elapsed_ms monitor = monitor.last_elapsed_ms
 
 let progress_ms monitor =
-  Option.map (fun _ -> Float.to_int monitor.moved_ms) monitor.last_elapsed_ms
+  if monitor.stall_check then
+    Option.map (fun _ -> Float.to_int monitor.moved_ms) monitor.last_elapsed_ms
+  else monitor.last_elapsed_ms
 
 let slide_heading_deg monitor = monitor.slide_heading_deg
 

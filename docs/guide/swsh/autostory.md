@@ -82,7 +82,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 03.10-hop-at-route-3 | The Flying Taxi to Motostoke's west Pokémon Center, then Hop's battle |
 | 04.01-route-3-sonia | Route 3 to Sonia |
 
-<!-- plans: 034e9880395a -->
+<!-- plans: bf8a643b4004 -->
 <!-- /generated -->
 
 ## When it stops

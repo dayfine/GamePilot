@@ -16,6 +16,10 @@ type stick_move = {
       (** Left stick X in [[-1., 1.]] (negative left, positive right). *)
   y : float;  (** Left stick Y in [[-1., 1.]] (negative down, positive up). *)
   hold_ms : int;  (** How long the stick is held, 800 ms released after. *)
+  jump : bool;
+      (** B held with the stick (a plan's ["jump"] after the time): a jump, as
+          the fork boards Cascarrafa's lift (PokemonSV_AutoStory_Segment_16.cpp,
+          checkpoint 35). *)
 }
 (** One camera-relative stick move, for indoor walks with no minimap compass. *)
 
@@ -33,22 +37,27 @@ type waypoint = { name : string; pin : point; stop_radius : float }
 type travel =
   | On_foot  (** A plan's ["on_foot"], the default. *)
   | Ride  (** A plan's ["ride"]: on Koraidon or Miraidon. *)
+  | Ride_dash
+      (** A plan's ["dash"]: riding, the left stick clicked at the start of each
+          hold so the ride dashes ({!ability} [Dash]). A ride and a dash are
+          both mounted: going from one to the other presses no Plus. *)
 
-(** What Koraidon's or Miraidon's other abilities would add, each unlocked by a
-    Path of Legends titan: [Dash] and [Swim] travel modes, [High_jump], [Glide]
-    and [Climb] moves within a walk. A plan may name them ([by]: ["dash"],
-    ["swim"], ["high_jump"], ["glide"], ["climb"]) but is refused at decode,
-    since no checkpoint unlocks one yet. The gate is deferred to the first titan
-    checkpoint (user, 2026-12-05): each titan checkpoint will declare the
-    ability its end unlocks in an [unlocks] list, the decoder will accept an
-    ability from the first checkpoint after that unlock on, and the ability
-    joins {!travel} (or a walk's moves). *)
+(** What Koraidon's or Miraidon's other abilities add, each unlocked by a Path
+    of Legends titan (a plan's [titan_battle] with ["unlocks"]): [Dash] (Klawf)
+    is a travel ({!Ride_dash}); [Swim] (Bombirdier), [High_jump], [Glide] and
+    [Climb] have no movement yet, and a walk that names one is refused at
+    decode. A program's plans may name [Dash] only from the checkpoint after the
+    one that unlocks it on, in run order ([Sv_autostory_series.Ability_gate]).
+*)
 type ability = Dash | Swim | High_jump | Glide | Climb
 
 type route = {
   map : string;
       (** Reference map name under [src/games/pokemon/sv/assets/maps/<map>.pgm]
           (for example ["poco_path"]). *)
+  start : point option;
+      (** A plan's ["start"]: where the walk starts on [map] (its checkpoint's
+          save spot), trusted over a first read more than 30 px from it. *)
   waypoints : waypoint list;
       (** Map points walked in order, in minimap pixels of [map]. *)
 }
@@ -104,10 +113,16 @@ type t = {
 (** A walk event's args. *)
 
 val travel_name : travel -> string
-(** ["on_foot"] or ["ride"], as a plan writes it. *)
+(** ["on_foot"], ["ride"] or ["dash"], as a plan writes it. *)
 
 val travel_of_name : string -> travel option
 (** {!travel_name} read back. *)
+
+val mounted : travel -> bool
+(** On Koraidon or Miraidon: {!Ride} or {!Ride_dash}. *)
+
+val travel_ability : travel -> ability option
+(** The ability a travel needs: [Some Dash] for {!Ride_dash}, else [None]. *)
 
 val ability_name : ability -> string
 (** ["dash"], ["swim"], ["high_jump"], ["glide"] or ["climb"], as a plan would
@@ -127,5 +142,6 @@ val mode_of_name : string -> mode option
 (** {!mode_name} read back. *)
 
 val to_string : t -> string
-(** Human-readable summary of the walk: ["by ride"] when it rides, ["recenter"]
-    when it recenters, its legs, route or sticks, then its end and mode. *)
+(** Human-readable summary of the walk: ["by ride"] or ["by dash"] when it
+    rides, ["recenter"] when it recenters, its legs, route or sticks, then its
+    end and mode. *)

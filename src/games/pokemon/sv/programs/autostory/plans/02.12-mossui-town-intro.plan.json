@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "DLC 1 (The Teal Mask) unlock",
-    "notes": "Starts at the Mossui Town entrance. Approaches the Community Center, battles Carmine, clears the welcome and overnight scenes, battles Kieran, and clears Director Clavell's Blueberry Academy call. Ends with free control in Mossui Town."
+    "notes": "Starts at the Mossui Town entrance. Approaches the Community Center, battles Carmine, clears the welcome and overnight scenes, battles Kieran, and clears Director Clavell's Blueberry Academy call. Ends with free control in Mossui Town. battle_carmine's time_limit_s, 12 min: the recorded battles took 494 s (2026-12-03-02.12-mossui-town-intro-testing-1) and 439 s."
   },
   "checkpoint": {
     "id": "02.12-mossui-town-intro",
@@ -30,6 +30,7 @@
       },
       {
         "id": "battle_carmine",
+        "time_limit_s": 720,
         "kind": "trainer_battle",
         "why": "clear Kieran and Carmine's intro cutscene, battle Carmine (win or loss advances the story), and return to the overworld outside the Community Center",
         "args": {}

@@ -675,6 +675,86 @@ without a check the previous event already guarantees.
   src/games` and from plans whose last two events are `mash_until_overworld` (with
   `stop_on_overworld`) then `ensure_overworld`.
 
+## From the review of #840 (SV walks fight wild battles, 2026-12-06)
+
+### R32 A comment says what the code does and why, not how we found out
+
+A comment (a doc comment or a plain one) says what the thing is or does, the conditions its value
+depends on (unit, language, resolution, game version) and a reason the code cannot show. It does
+not hold:
+
+1. the run that found a fact: a date, a console, a save, which checkpoint's run or capture showed
+   it, how many passes;
+2. history: a PR or issue number (an open TODO may link its issue), what the code did before, who
+   asked for it and when;
+3. the callers of today: the checkpoints or plans that use a shared thing, or the cases the code
+   behind an interface handles so far, a list that changes with every feature (as R1);
+4. the code again: its steps retold line by line, or the same paragraph in the `.mli` and the `.ml`;
+5. the fork's steps retold: a port names its source file and where it differs (R9), no more.
+
+A `val`'s doc is mostly one to three lines; a doc that needs twenty is doing a test's, a design
+doc's or a PR's work. What is cut has a home: a measurement, its date and its console go in the
+commit message and the PR body (and the run's record holds the frames); a fact about one route
+goes in that plan's `notes` or the event's `why`; an edge case becomes a test whose name says it,
+and a test may say which capture its fixture was cut from; reasoning that spans modules goes in
+`docs/design/`; open work is an issue.
+
+- Why: "updating all the comments suggesting we leak too much details in the comments" (user,
+  2026-12-06, in session, on #840, where a doc-only commit had to follow the code:
+  https://github.com/dayfine/GamePilot/pull/840/commits/294cb8ede68e705b426b80451017c1fbeec5a6af).
+- Bad (the run): `(** Measured on console A (Scarlet, 2026-12-01, 10 legs of 2000 ms back and
+  forth on Poco Path): median 7.43 minimap px/s (mean 7.30, range 6.96 to 7.62), ±1 px reader
+  repeatability. *)`
+- Good: `(** On foot: 7.43 minimap px/s, the median measured; the reader repeats to ±1 px. *)`
+- Bad (history, who asked): `The gate is deferred to the first titan checkpoint (user,
+  2026-12-05): each titan checkpoint will declare the ability its end unlocks in an [unlocks]
+  list, the decoder will accept ...`
+- Good: `A plan may name them, but decode refuses them: no checkpoint unlocks one yet.` The plan
+  for the gate is an issue.
+- Bad (cases so far): `(** Check whether the overworld is still active, a story talk started, or
+  a wild battle or a phone call interrupted and is over. *)`, edited with every new interruption.
+- Good: `(** What the screen shows between two moves of the walk. *)`; each case is documented on
+  its constructor.
+- Bad (a run retold above a constant): `(* 02.21's console run (2026-12-06, Scarlet, day) stood
+  on Area One Central's Pokémon Center with four wild Pokémon icons in the ring: the whole ring
+  matched (541, 896) at 0.34, the masked ring (601, 900) at 0.93. *)`
+- Good: `(* Wild Pokémon icons in the ring pull a whole-ring match off the player; the ring is
+  matched with them masked. *)`, the scores in a test over that frame.
+- Find: lint `comment_provenance` (`dev/lint/ocaml_lint.conf`): a calendar date or a
+  `provenance_phrase` (`console A`, `console B`, `(user,`) in a comment of a non-test `.ml` or
+  `.mli`; files with one on the day it landed are waived file by file in
+  `dev/lint/ocaml_lint_exceptions.conf`, a list that only shrinks. The same lint prints a doc
+  comment of more than 20 lines as advisory (`doc_comment_length`). The rest is judgment, with
+  candidates from:
+
+  ```sh
+  # checkpoint and plan ids, PR and issue numbers, run narration
+  grep -rnE --include='*.ml' --include='*.mli' --exclude-dir=test --exclude-dir=_build \
+    '[0-9]{2}\.[0-9]{2}-[a-z]|\(#[0-9]+\)|PR #?[0-9]+|[Mm]easured on|console run|[0-9]/[0-9] (runs|passes)' src
+  ```
+
+  and, on a PR, any hunk that changes only comments in a file whose code the PR does not touch:
+  the comment said more than its own level.
+
+## From the review of #861 (SwSh 03.10, 2026-12-06)
+
+### R33 A plan says what the run expects of its team, not which species or what a past run did
+
+A plan's `why` and `notes` say what the checkpoint expects of the lead or the team (it sweeps with
+its first move, it survives two hits), so the plan still reads true with another team. They do
+not name the species that happened to win, or retell what a past run saw (as R32 for comments).
+A species named because the game itself requires it (a story Pokémon, a party slot an action
+reads) stays.
+
+- Why: "(Starmie's first move wins each turn) -- this is a leak, it should just say the lead is
+  expected to just sweep hop with first move" (user, 2026-12-06, on
+  https://github.com/dayfine/GamePilot/pull/861, the 03.10 plan's `hop_battle` event).
+- Bad: `"why": "A through Hop's talk and battle (Starmie's first move wins each turn) ..."`
+- Good: `"why": "A through Hop's talk and battle (the lead is expected to sweep Hop with its first
+  move) ..."`
+- Find: judgment, with candidates from `grep -rnE '"(why|notes)":.*(wins|won|first move|Starmie|
+  Combusken|Magneton)' --include='*.plan.json' src/games`, widened to the program's team.
+
 ## AGENTS.md hard rules no lint checks yet
 
 Each is stated in `AGENTS.md` (the name below is its bold lead); the auditor runs the recipe and

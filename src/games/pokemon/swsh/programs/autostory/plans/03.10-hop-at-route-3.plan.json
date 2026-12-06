@@ -4,7 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
-    "notes": "Starts in Motostoke Stadium's lobby after the opening ceremony, where 03.09 saves. Out through the stadium's door, where a League staff member gives the player the Flying Taxi; the taxi to Motostoke's west Pok\u00e9mon Center; west until Hop stops the player, and his battle (Starmie's first move wins each turn). Ends on the street west of that Pok\u00e9mon Center. Played by hand on console B (2026-12-06).",
+    "notes": "Starts in Motostoke Stadium's lobby after the opening ceremony, where 03.09 saves. Out through the stadium's door, where a League staff member gives the player the Flying Taxi; the taxi to Motostoke's west Pok\u00e9mon Center; west until Hop stops the player, and his battle, which the lead is expected to sweep with its first move. Ends on the street west of that Pok\u00e9mon Center. Played by hand on console B (2026-12-06).",
     "retries": 2
   },
   "checkpoint": {
@@ -38,6 +38,7 @@
         "action": "fly_taxi",
         "why": "The Flying Taxi from the Town Map to Motostoke's west Pok\u00e9mon Center.",
         "args": {
+          "from": "motostoke",
           "to": "motostoke_west_pokemon_center"
         }
       },
@@ -56,7 +57,7 @@
       {
         "id": "hop_battle",
         "kind": "mash_until_overworld",
-        "why": "A through Hop's talk and battle (Starmie's first move wins each turn) and his goodbye, which leave the player on the street. It is also the end check.",
+        "why": "A through Hop's talk and battle (the lead is expected to sweep Hop with its first move) and his goodbye, which leave the player on the street. It is also the end check.",
         "args": {
           "b_after_a": false
         }

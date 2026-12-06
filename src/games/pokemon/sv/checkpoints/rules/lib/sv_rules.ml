@@ -1,6 +1,7 @@
 module Pose = Engine_rules.Zone_pose
 module Walk_args = Walk_args
 module Fly_route = Fly_route
+module Barrage_step = Barrage_step
 
 module Action = struct
   type button =
@@ -77,14 +78,33 @@ module Action = struct
         phases : int;
         ends : titan_end;
         double_phases : int list;
+        unlocks : Walk_args.ability list;
       }
     | Olive_roll
+    | Star_barrage of {
+        steps : Barrage_step.t list;
+        lets_go_wait_ms : int;
+        end_wait_ms : int;
+      }
     | Fly of {
         from : string;
         to_ : string;
         zoom : map_zoom;
         route : Fly_route.t;
       }
+    | Fly_to_overlapping_flypoint
+
+  let list_text label words =
+    match words with
+    | [] -> ""
+    | ws -> ", " ^ label ^ ": " ^ String.concat " " ws
+
+  let titan_text ~phases ~ends ~double_phases ~unlocks =
+    Printf.sprintf "titan_battle (%d phase%s, to the %s%s%s)" phases
+      (if phases = 1 then "" else "s")
+      (titan_end_name ends)
+      (list_text "doubles" (List.map string_of_int double_phases))
+      (list_text "unlocks" (List.map Walk_args.ability_name unlocks))
 
   let to_string = function
     | Opening_movie -> "opening_movie"
@@ -112,17 +132,17 @@ module Action = struct
         Printf.sprintf "trainer_battle (heal x%d)" heal_max_uses
     | Trainer_battle { heal_max_uses; terastallize = true; _ } ->
         Printf.sprintf "trainer_battle (heal x%d, tera)" heal_max_uses
-    | Titan_battle { phases; ends; double_phases } ->
-        Printf.sprintf "titan_battle (%d phase%s, to the %s%s)" phases
-          (if phases = 1 then "" else "s")
-          (titan_end_name ends)
-          (match double_phases with
-          | [] -> ""
-          | ps -> ", doubles: " ^ String.concat " " (List.map string_of_int ps))
+    | Titan_battle { phases; ends; double_phases; unlocks } ->
+        titan_text ~phases ~ends ~double_phases ~unlocks
     | Olive_roll -> "olive_roll"
+    | Star_barrage { steps; lets_go_wait_ms; end_wait_ms } ->
+        Printf.sprintf "star_barrage (%s; wait %dms, end %dms)"
+          (String.concat ", " (List.map Barrage_step.to_string steps))
+          lets_go_wait_ms end_wait_ms
     | Fly { from; to_; zoom; route } ->
         Printf.sprintf "fly %s -> %s (zoom %s, %s)" from to_ (zoom_name zoom)
           (Fly_route.to_string route)
+    | Fly_to_overlapping_flypoint -> "fly_to_overlapping_flypoint"
 end
 
 module Postconditions = struct

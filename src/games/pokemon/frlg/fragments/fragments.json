@@ -38,6 +38,7 @@
       ]
     },
     "wild_rng_grass_catch": {
+      "notes": "catch's time_limit_s, 1 h: a wild RNG wait that follows the target advance; the longest recorded grass catch took 2550 s (2026-11-30-13-shiny-meowth-testing-3), and one that failed 2639 s.",
       "params": {
         "town": "town",
         "spot": "place",
@@ -70,6 +71,7 @@
         },
         {
           "id": "catch",
+          "time_limit_s": 3600,
           "kind": "game_action",
           "action": "wild_rng",
           "args": {
@@ -121,6 +123,7 @@
       ]
     },
     "wild_rng_surf_catch": {
+      "notes": "catch's time_limit_s, 1 h: a wild RNG wait that follows the target advance; the longest recorded surf catch took 1040 s (2026-11-27-07-shiny-psyduck-testing-2), and the same handler's grass catches 2550 s.",
       "params": {
         "town": "town",
         "shore": "place",
@@ -161,6 +164,7 @@
         },
         {
           "id": "catch",
+          "time_limit_s": 3600,
           "kind": "game_action",
           "action": "wild_rng",
           "args": {
@@ -220,6 +224,7 @@
       ]
     },
     "wild_rng_power_plant_catch": {
+      "notes": "catch's time_limit_s, 1 h: a wild RNG wait that follows the target advance; the longest recorded Power Plant catch took 2060 s (2026-11-30-17-switch-pikachu-testing-2).",
       "params": {
         "town": "town",
         "species": "string"
@@ -279,6 +284,7 @@
         },
         {
           "id": "catch",
+          "time_limit_s": 3600,
           "kind": "game_action",
           "action": "wild_rng",
           "args": {
@@ -346,6 +352,7 @@
       ]
     },
     "wild_rng_fish_catch": {
+      "notes": "catch's time_limit_s, 1 h: a wild RNG wait that follows the target advance; the longest recorded fishing catch took 1006 s (2026-11-30-25-switch-horsea-testing-4), and one that failed 1604 s.",
       "params": {
         "town": "town",
         "shore": "place",
@@ -378,6 +385,7 @@
         },
         {
           "id": "catch",
+          "time_limit_s": 3600,
           "kind": "game_action",
           "action": "wild_rng",
           "args": {
@@ -430,6 +438,7 @@
       ]
     },
     "gift_rng_prize": {
+      "notes": "claim's time_limit_s, 30 min: a gift RNG wait that follows the target advance; the longest recorded claim took 1236 s (2026-11-30-23-switch-clefairy-testing-1).",
       "params": {
         "town": "town",
         "counter": "place",
@@ -463,6 +472,7 @@
         },
         {
           "id": "claim",
+          "time_limit_s": 1800,
           "kind": "game_action",
           "action": "gift_rng",
           "args": {

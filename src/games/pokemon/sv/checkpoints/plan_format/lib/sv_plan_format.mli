@@ -6,7 +6,10 @@
     places of [Sv_fly_places.Fly_place_table] and optional [zoom] (["keep"], the
     default, ["in"] or ["out"]); an unknown place, or two places with no
     measured way between them, is an error), [titan_battle] with optional
-    [phases] (default 1, at least 1) and [end] (["dialog"], the default, or
-    ["overworld"]), and empty postconditions. *)
+    [phases] (default 1, at least 1), [end] (["dialog"], the default, or
+    ["overworld"]), [double_phases] and [unlocks] (ability names, as
+    [Walk_args.ability_name] writes them), [fly_to_overlapping_flypoint] with no
+    args (fly to the flypoint the player stands at, as the fork's walks that end
+    at a Pokémon Center prove their end), and empty postconditions. *)
 
 include Engine_plan_format.Plan_format.PLAN_FORMAT with module T = Sv_rules
