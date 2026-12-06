@@ -1,102 +1,136 @@
-# Type-aware battles and team prep (draft, 2026-12-06)
+# SV battle preparation: boss fights planned like FRLG's (draft, 2026-12-06)
 
 Status: **design only**. Asked by the user for SV AutoStory: "we should also periodically take some
 times to revise our moves and get prepared for the battle ahead, e.g. again water type we should
-not use fire move". This page splits that into a move choice made in battle and a prepare step made
-before a big fight, and stages both from a plan-level hint up.
+not use fire move". Reviewed on #894: start from what FRLG AutoStory already does ("I want to make
+sure we are not rediscovering the same thing every single time"), then add an SV progression plan
+built on the 18 boss fights.
 
-## What exists today
+## 1. What FRLG already does, and what SV reuses
 
-- SV's trainer and Titan battles (`trainer_battle`, `titan_battle` in `Sv_rules.Action`) play
-  `Pokemon_battle.Scripted_battle` with `Sv_actions.Trainer_battle.default_script`: move slots
-  `[0; 2; 3; 1]`, the next one only after the game refuses the current (no PP, Disable), members 1
-  to 5 sent in after a faint, Potions reactively. Walks' wild battles (#840) fight with the selected
-  move. Nothing knows a type.
-- SV draws the answer on screen. With the move menu open, each damaging move's card shows a symbol
-  and a word under its name: double circle "Super effective", circle "Effective", triangle "Not
-  very effective", cross "No effect"; status moves show none (02.05 run frames, Fuecoco's Ember
-  "Super effective" and Tackle "Effective" against Kricketune). As in Sword/Shield, the label is
-  expected only for a foe the player has met before (to confirm on a first meeting).
-- The fork has no SV reader for these labels: `PokemonSV_NormalBattleMenus` finds the move menu
-  and its cursor only, and SV AutoStory mashes A on the top move. Its SV battlers
-  (`PokemonSV_SinglesMoveTable`, `PokemonSV_BattleMoveTable`) take a user-written per-turn move
-  table. Precedent elsewhere: PLZA's `PokemonLZA_MoveEffectivenessSymbol.cpp`, ported as
-  `Plza_readers.Move_symbols` (the same four symbols, matched to Packages templates) and used by
-  `PokemonLZA_TrainerBattle.cpp` (`Plza_story.Battle`: press the most effective move, the first of
-  equals); SwSh's `PokemonSwSh_TypeMatchup.cpp` (an 18x18 multiplier table, used by Max Lair's
-  `PkmnLib` battle AI with species and moves read by OCR).
-- `Sv_readers.Battle_move_menu` reads which of the four slots is selected, from 1080p probes. No
-  1080p move-menu frame is kept: run records hold 640x360 JPEGs.
+FRLG practice (the user's, and the authored plans in PokemonSimulation
+`data/story/frlg-authored/`): every strong boss is planned in advance with EXP and moves (Mega
+Kick from the Route 4 tutor for Lt. Surge, Blizzard for the Elite Four); bosses are reordered by
+matchup (Erika left until much later, once the water starter is strong: Pokeguy's route fights her
+after Koga and Blaine, PokemonSimulation `docs/progression/pokeguy-route.md`); each strong boss
+fight is its own checkpoint. SV is easier: any move once known can be relearned at any time from
+the party menu, so "moves for the next boss" costs a menu trip, not a tutor or a TM.
 
-## (a) In-battle move choice
+| Mechanism | FRLG today | Shared (moves to `src/pokemon`) | SV-only |
+|---|---|---|---|
+| Battle loop | `Pokemon_battle.Scripted_battle` on `Battle.game_steps` | already shared | `Sv_actions.Battle_steps` adapter |
+| Move order per battle | `Battle_script.Attack.slots` | already shared | plan's `moves` on `trainer_battle` / `titan_battle` (#899) |
+| Who attacks, with what | `Frlg_battle.Attack_choice` (damaging moves only, strongest first) + `Move_powers` (power, effect per move) | `Attack_choice` moves to `src/pokemon` (its doc says so once a second game uses it); a type field joins `Move_powers` | SV move data file (from Packages, as FRLG's `extract_frlg_move_powers.py`) |
+| Read the party's moves before a fight | `Party_summary.read` + `Trainer_attackers.read/plan` (summary pages, one pass, then back) | the pattern: read before, choose, then fight | SV summary reader (fork's `PokemonSV_PokemonMovesReader`, OCR, used by `confirm_lead_pokemon_moves`) |
+| Change a move before a boss | `teach` game action (tutor/TM, `forget`), `once_per_save` | the plan kind's shape (`move`, `slot`, `forget`) | relearn from the party menu (no item); `Overworld_menu.swap_moves` reorders |
+| Enough EXP for the boss | `grind` / `grind_check` (`beat`: trainer id, `chance`: 50, the sim decides whether to grind) | `grind_check`'s contract: a sim answers "wins >= chance at this level?" | SV grinding spot and sim adapter (section 5) |
+| Boss = own checkpoint | 00.14 Mega Kick, 00.14c Misty, 00.24 Surge after `grind_check` | engine already does it | split SV plans at each boss (02.09 Katy and 02.24 Bombirdier already are) |
+| In-battle effectiveness | none (FRLG draws no labels) | `Move_choice` (best label, plan order on ties) | SV's move cards show the label (02.05 frames: Ember "Super effective" on Kricketune); reader to write |
 
-**Read the labels, do not compute them.** The game already folds in both types, abilities known to
-it and Tera type; a type table plus a known foe would need the foe's species read (or written in the
-plan), its typing, our moves' types and Tera. A table is the fallback only for a first meeting,
-and there the plan's hint below covers story fights, whose foes are fixed.
+Nothing above needs a new idea. The SV work is the adapters (summary reader, label reader, move
+data, sim) and the plans.
 
-1. **Reader** `Sv_readers.Move_effectiveness`: the symbol beside each card's label, one box per
-   slot, matched like `Move_symbols` (white symbol pixels, a template per symbol). The symbol, not
-   the word, so it reads in every language. Returns `symbol option list` (four).
-2. **Choice, pure**: `Pokemon_battle.Move_choice` (a new shared module):
-   `choose : prefer:int list -> refused:int list -> symbol option list -> int option`. Best
-   symbol first; among equals, the plan's order; `No_effect` never while another damaging move is
-   unrefused, `Not_very_effective` only when nothing better is left; with no labels at all
-   (first meeting, read failed), the plan's order, as today.
-3. **Where it plugs in**: `Battle_script.fallback` gains `Best_of of { prefer : int list; ... }`
-   beside `Attack`, and `Battle.game_steps` gains
-   `read_move_labels : unit -> symbol option list` (FRLG and the fakes return `[]`, so `Best_of`
-   is `Attack` there). The loop opens FIGHT, reads, chooses, then `use_move`. This is the same
-   injected-policy shape as `Wild_policy` in `Wild-Battle-Interrupts.md`: the walk policy's
-   `move_slots` become a `prefer` and a wild fight gets the same choice for free.
+## 2. The 18 challenges
 
-Opening FIGHT to read and backing out costs a press pair a turn; SV's `use_move` already opens
-the move menu, so the read goes inside it (read, then move the cursor), not before it.
+Levels are each boss's highest. Matchups assume our saves' Fuecoco line (Fire, later
+Fire/Ghost Skeledirge) plus local catches; the plan names the lead and its `moves` per fight.
 
-## (b) A "prepare" step before big fights
+| Boss | Kind | Type | Lv | Unlocks | Plan |
+|---|---|---|---|---|---|
+| Katy | Gym | Bug | 15 | | Fire (done: 02.09, Tera + Potions) |
+| Klawf | Titan | Rock | 16 | Dash | Water/Grass/Fighting; not Fire |
+| Brassius | Gym | Grass | 17 | | Fire |
+| Bombirdier | Titan | Flying/Dark | 20 | Swim | Electric/Rock/Fairy (Pawmo) |
+| Giacomo | Star | Dark | 21 | | Fighting/Fairy/Bug |
+| Iono | Gym | Electric (Mismagius Ghost) | 24 | | Ground; Dark for Mismagius |
+| Mela | Star | Fire | 27 | | Water/Ground/Rock; not Fire |
+| Orthworm | Titan | Steel | 29 | High jump | Fire |
+| Kofu | Gym | Water | 30 | | Grass/Electric; not Fire |
+| Atticus | Star | Poison | 33 | | Ground/Psychic |
+| Larry | Gym | Normal (Staraptor) | 36 | | Fighting; Ghost lead is immune to Normal |
+| Ryme | Gym (double) | Ghost | 42 | | Dark/Ghost; doubles: `double` |
+| Tulip | Gym | Psychic | 45 | | Ghost/Dark (Skeledirge) |
+| Great Tusk / Iron Treads | Titan | Ground/Fighting / Ground/Steel | 45 | Glide | Water (both); Fire also for Treads |
+| Grusha | Gym | Ice (Altaria) | 48 | | Fire; Rock/Fairy for Altaria |
+| Ortega | Star | Fairy | 51 | | Steel/Poison/Fire |
+| Eri | Star | Fighting | 56 | | Psychic/Flying/Fairy; Ghost immune |
+| Dondozo + Tatsugiri | Titan | Water; Dragon/Water | 57 | Climb | Electric/Grass; Fairy/Dragon |
 
-Gyms, Titans, Team Star bases and rival fights are known in advance, so the plan can say what to
-change before them. A new SV event kind, `prepare_party`, run in the overworld before the fight's
-checkpoint:
+Each Titan unlocks its own ability, whatever the order (Serebii, Path of Legends; GameFAQs "Ride
+abilities are tied to specific titans"): our Bombirdier, beaten before Klawf, gave Swim. Swim is
+needed to reach Dondozo. Sources: [Serebii gyms](https://www.serebii.net/scarletviolet/gyms.shtml),
+[PokemonDB leaders](https://www.pokemondb.net/scarlet-violet/gymleaders-elitefour),
+[Serebii Path of Legends](https://serebii.net/scarletviolet/pathoflegends.shtml),
+[Serebii Titans](https://www.serebii.net/scarletviolet/titanpokemon.shtml),
+[Serebii Starfall Street](https://serebii.net/scarletviolet/starfallstreet.shtml),
+[GameFAQs](https://gamefaqs.gamespot.com/boards/359434-pokemon-violet/80248956). Unconfirmed: the
+second-phase levels of Orthworm and Great Tusk/Iron Treads, and Starmobile levels (sources differ
+by one).
 
-- **Lead**: `"lead": <party slot>` moves that member to the top of the X menu's party list. No
-  fork code reorders the party in AutoStory; the X menu path is the one `Overworld_menu` already
-  walks. Not readable yet: species or types, so the plan names the slot and the expected species
-  for the log.
-- **Moves**: the fork reorders moves once, `swap_starter_moves` (`PokemonSV_AutoStoryTools.cpp`,
-  Segment 01: summary screen, Y, swap moves 1 and 3, then checks the top move by OCR with
-  `PokemonSV_PokemonMovesReader`), ported blind as `Overworld_menu.swap_moves`; and checks the
-  lead's four moves before Segment 10 (`confirm_lead_pokemon_moves`). In battle the plan's
-  `moves` (stage 1) does the same job with no menu trip, so a prepare step reorders moves only if
-  a battle we do not script (a wild fight's selected move) needs it. Relearning moves (Move
-  Reminder) and TMs need menu work and an item budget; they come when a fight is lost for want of
-  a move.
-- **Heal**: the fight's checkpoint already starts from a save after a Pokémon Center where needed;
-  `prepare_party` does not heal.
+## 3. Map sequence: the flypoint graph, not PA's order
 
-What we hard-code per fight first: the lead slot and the move order, in the fight's plan, chosen
-by a person from the party the save has. What is read later: the labels (a), then the summary
-screen's moves (a port of `PokemonMovesReader`, OCR of the four move names) so a check can say
-"the lead's moves are not the ones the plan's `moves` was written for".
+The roadmap (`docs/roadmap/sv-autostory-route.md`) keeps PA's segment order to reuse its
+approaches. The progression layer instead picks the next boss from those **reachable** (flypoints
+registered in `sv/fly_places/fly_places.json`, abilities unlocked by `Ability_gate`) and **ready**
+(the party's level and matchup for it). Order of readiness by level is roughly the table's order;
+the hard gates are Swim before Dondozo and the eight badges before the League. A boss not ready
+yet is skipped for the next reachable one, as FRLG left Erika; the series records which are done.
 
-## (c) Stages
+## 4. Dex rewards and EXP
 
-1. **Plan hint `moves`** ([#895](https://github.com/dayfine/GamePilot/issues/895), [#899](https://github.com/dayfine/GamePilot/pull/899)) on `trainer_battle` and `titan_battle`: the move slots in order, default
-   `[0, 2, 3, 1]`; slots left out are not used. Fixes "fire against water" for every story fight
-   today, by hand, with no console reads. Plan format change; tests on the decoder and the script.
-2. **Effectiveness reader** ([#896](https://github.com/dayfine/GamePilot/issues/896)): record 1080p move-menu frames in a trainer battle (all four symbols
-   and a first meeting with none), cut templates, fixture and colour-shift tests as other SV
-   readers.
-3. **`Move_choice` and `Best_of`** ([#897](https://github.com/dayfine/GamePilot/issues/897)) in `src/pokemon/battle`, with `Battle_steps` reading labels;
-   trainer, Titan and wild battles use it, `moves` becoming the tie-break order. Three console
-   passes on a fight where the top move is resisted.
-4. **`prepare_party` with `lead`** ([#898](https://github.com/dayfine/GamePilot/issues/898)) before the gyms and Titans, plan by plan.
-5. Later: summary-screen moves reader, Move Reminder/TMs, Tera choice from the labels.
+| Source | What it gives | EXP |
+|---|---|---|
+| Jacq, Paldea dex caught 30/100/200/400 | False Swipe TM x5, Ultra Ball x20, Quick Ball x20, Shiny Charm | none |
+| Dex milestones (caught 50 to 350) | Exp. Candy S x5, M x11, L x11 (plus balls, stones, sellables) | 147,000 in all |
+| Catching | EXP as for a defeat, Exp. Share always on | scaled by level (Gen 5-style formula) |
+
+No Rare Candies in either list. 147,000 EXP is one starter (Medium Slow) from Lv 40 to about Lv
+59, or about 24,500 each over six. Catching gives far more: each catch is a defeat's EXP, scaled
+down for a low-level foe. No community estimate of team level after 400 catches was found; a rough
+one, story battles included, is the low to mid 60s for the battler and less for the rest. So **Lv
+50 is enough for 15 of the 18** (all up to Grusha's 48), not for Ortega 51, Eri 56 and Dondozo 57,
+which want about 55 to 60. Sources: [Serebii dex completion](https://serebii.net/scarletviolet/pokedexcompletion.shtml),
+[Bulbapedia Exp. Candy](https://bulbapedia.bulbagarden.net/wiki/Exp._Candy),
+[Bulbapedia Experience](https://bulbapedia.bulbagarden.net/wiki/Experience),
+[Game8 Exp. Share](https://game8.co/games/Pokemon-Scarlet-Violet/archives/386264). Unconfirmed: the
+Exp. Share fraction for members that did not battle.
+
+## 5. After the gyms, and whether we need a HOME team
+
+| Fight | Highest Lv |
+|---|---|
+| Elite Four Rika, Poppy, Larry, Hassel | 58, 59, 60, 61 |
+| Top Champion Geeta | 62 |
+| Nemona, final | 66 |
+| Area Zero stations; Zero Lab AI professor | 64; 67, then Koraidon/Miraidon 72 |
+| DLC: Blueberry Elite Four; Kieran (Indigo Disk) | 78-80; 80-82 |
+
+PA's AutoStory answers "yes" from checkpoint 021 on: a Lv 100 Gardevoir via HOME
+(`docs/roadmap/sv-autostory-port.md`). Our local team reaches the League in the low 60s at best,
+level with the Elite Four and under the Zero Lab's 72; the DLC is out of reach without a transfer
+or long grinding. Whether a local team at Lv L wins is a simulation question:
+
+- **What exists**: PokemonSimulation's `engines/frlg-showdown` (Showdown + Smogon calc fixed to Gen
+  3, FRLG story AI, EXP progression) answers FRLG's `grind_check`; nothing for SV.
+- **What an SV answer needs**: a Gen 9 adapter (Showdown has Gen 9 mechanics, Tera included); each
+  boss's party with moves, items, Tera type and AI (from the game data, as FRLG's from pret);
+  our party's species, level, stats and moves (the summary reader, or estimated from level); doubles
+  for Ryme and the Zero Lab; Exp. Share in the progression model.
+- **Its output**: win rate per boss at level L with team T, and the level where it passes 50% (the
+  `grind_check` contract), so the plan says "grind to L" or "HOME team" per fight with evidence.
+
+## 6. Stages
+
+1. **Plan `moves`** on `trainer_battle` and `titan_battle` ([#895](https://github.com/dayfine/GamePilot/issues/895), [#899](https://github.com/dayfine/GamePilot/pull/899)): hand-written per boss from the table.
+2. **Effectiveness label reader** ([#896](https://github.com/dayfine/GamePilot/issues/896)): needs 1080p move-menu frames.
+3. **`Attack_choice` to `src/pokemon` and `Move_choice`** ([#897](https://github.com/dayfine/GamePilot/issues/897)): labels first, plan order as tie-break, FRLG unchanged.
+4. **SV prepare event** ([#898](https://github.com/dayfine/GamePilot/issues/898)): `lead` and a `relearn` (FRLG's `teach` shape, no item), with an SV summary reader to check the lead's moves.
+5. **Progression layer**: the boss table as data, next boss = reachable and ready.
+6. **SV battle sim**: Gen 9 adapter in PokemonSimulation, then `grind_check` for SV.
 
 ## Open questions
 
-- Should `moves` omit a slot entirely (never Ember against Water), or only demote it so a long
-  fight that runs every listed move dry still has something? Stage 1 omits: the plan says.
-- Is a lead swap before every gym worth a console minute each, or only where the starter is weak?
-- Labels on a first meeting: do we accept the plan order there, or also carry a type table for
-  story foes (fixed species), as SwSh's `TypeMatchup` does?
+- Is the starter line the plan's anchor (Skeledirge here), or should each boss table row name a
+  catch to make for it (Pawmo for Bombirdier, a Water type for Klawf and Mela)?
+- A HOME team for the League and Zero Lab, or local only with grinding until the sim says 50%?
+- Should `moves` (#899) leave out a resisted slot, or demote it so a long fight keeps a move?
