@@ -1,10 +1,10 @@
-(* Sv_autostory.Olive_roll: unit tests with fake_game_steps covering PA radian
+(* Sv_walk.Olive_roll: unit tests with fake_game_steps covering PA radian
    conversion, alignment strafing, walk-up termination, stuck detection, and
    stop_on_no_minimap finish detection. *)
 
 open OUnit2
 open Matchers
-module Roll = Sv_autostory.Olive_roll
+module Roll = Sv_walk.Olive_roll
 
 let deg_eps = 0.1
 

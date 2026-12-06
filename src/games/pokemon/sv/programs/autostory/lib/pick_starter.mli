@@ -1,11 +1,11 @@
 (** SV AutoStory's checkpoint 003, as the fork's
     PokemonSV_AutoStory_Segment_01.cpp plays it: save; the camera turned to
-    95.29 degrees, the fork's 4.62 rad ({!Camera_turn}); up the road 28.8 s and
-    left 240 ms; the camera turned again; forward until Nemona's dialog (20 s);
-    A mashed until the overworld shows (360 s at most), before the three
-    starters; the stick tilted 640 ms toward the chosen one, A; the dialog
-    cleared to the "take it?" prompt, A; cleared to the nickname prompt, B
-    mashed 800 ms (no nickname); cleared to the overworld (20 s each), which
+    95.29 degrees, the fork's 4.62 rad ({!Sv_walk.Camera_turn}); up the road
+    28.8 s and left 240 ms; the camera turned again; forward until Nemona's
+    dialog (20 s); A mashed until the overworld shows (360 s at most), before
+    the three starters; the stick tilted 640 ms toward the chosen one, A; the
+    dialog cleared to the "take it?" prompt, A; cleared to the nickname prompt,
+    B mashed 800 ms (no nickname); cleared to the overworld (20 s each), which
     counts once it holds 2 s with no dialog (it shows for a moment between a
     scene's dialogs; the fork stops at the first). Then X every 2 s (at most 10)
     until the auto-heal tutorial card ({!Sv_readers.Tutorial_card}), A at each
