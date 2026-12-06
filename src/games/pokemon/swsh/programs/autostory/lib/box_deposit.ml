@@ -13,6 +13,10 @@ let box_open_ms = 2_500
 let box_close_ms = 2_000
 let back_timeout_ms = 1_500
 let back_tries = 3
+
+(* The X menu's close fades out after it stops reading as open; a walk started
+   at once sees the fade as a stall (2026-12-06). *)
+let overworld_settle_ms = 1_500
 let box_rows = 5
 let box_columns = 6
 let step button release_ms = { button; release_ms }
@@ -119,7 +123,9 @@ let run (steps : Menu_control.game_steps) ?first_column ~party_rows () =
       steps.log
         (Printf.sprintf "SwSh box: deposited party rows %s into Box 1."
            (String.concat ", " (List.map string_of_int party_rows)));
-      Menu_control.close_menu steps
+      let* () = Menu_control.close_menu steps in
+      steps.submit [ Wire.Wait { wait_ms = overworld_settle_ms } ];
+      Ok ()
 
 let action steps _ args =
   match args_of_json args with
