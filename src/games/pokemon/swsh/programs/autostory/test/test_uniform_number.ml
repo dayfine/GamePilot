@@ -5,6 +5,9 @@ open OUnit2
 open Matchers
 module Uniform = Swsh_autostory.Uniform_number
 
+(* A keypad whose OK key lights once [lit_after] buttons have been pressed, and
+   a clock that moves 600 ms per submit (an A and its wait). Returns the steps
+   and the buttons pressed, newest first. *)
 let fake ~lit_after =
   let pressed = ref [] in
   let clock = ref 0. in
@@ -32,9 +35,12 @@ let test_a_until_lit_then_plus _ =
 
 let test_never_lit _ =
   let steps, _ = fake ~lit_after:max_int in
-  match Uniform.run steps ~timeout_ms:3_000 with
-  | Error c -> assert_that c.code (equal_to ~printer:Fun.id "keypad_not_seen")
-  | Ok () -> assert_failure "expected keypad_not_seen"
+  assert_that
+    (Uniform.run steps ~timeout_ms:3_000)
+    (is_error_and_holds
+       (field
+          (fun (c : Engine_run.Failure.cause) -> c.code)
+          (equal_to ~printer:Fun.id "keypad_not_seen")))
 
 let () =
   run_test_tt_main
