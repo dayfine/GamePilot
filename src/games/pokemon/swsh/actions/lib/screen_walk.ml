@@ -55,17 +55,19 @@ let early_end =
   Failure.cause "walk_early_end" "screen event before the last leg"
 
 type walk_tracker = {
+  stall_check : bool;
   mutable completed : int;
   mutable elapsed_ms : int;
   mutable slide_heading_deg : float option;
 }
 
-let make_tracker () =
-  { completed = 0; elapsed_ms = 0; slide_heading_deg = None }
+let make_tracker ~stall_check =
+  { stall_check; completed = 0; elapsed_ms = 0; slide_heading_deg = None }
 
-let make_monitor ~motion ~style ~leg_index ~heading_deg =
+let make_monitor tracker ~motion ~style ~leg_index ~degrees =
   let detect_wall_slide = style = Swsh_rules.Steer in
-  Walk_monitor.create ~config:motion ~detect_wall_slide ~leg_index ~heading_deg
+  Walk_monitor.create ~config:motion ~stall_check:tracker.stall_check
+    ~detect_wall_slide ~leg_index ~heading_deg:degrees
 
 let sync_tracker tracker monitor =
   Option.iter
@@ -101,7 +103,7 @@ let race_hold ~stop_on_stall steps tracker monitor ~degrees duration_ms =
 
 let hold_before_last ~stop_on_stall steps ~tracker ~motion ~style leg_index
     ~degrees duration_ms =
-  let monitor = make_monitor ~motion ~style ~leg_index ~heading_deg:degrees in
+  let monitor = make_monitor tracker ~motion ~style ~leg_index ~degrees in
   let* () =
     race_hold ~stop_on_stall steps tracker monitor ~degrees duration_ms
   in
@@ -194,7 +196,7 @@ let run_held_last steps ~tracker monitor endpoint
 let run_last steps ~tracker ~motion ~style ~leg_index endpoint earliest_end_ms
     (leg : Engine_rules.Stick_leg.t) =
   let monitor =
-    make_monitor ~motion ~style ~leg_index ~heading_deg:leg.angle_deg
+    make_monitor tracker ~motion ~style ~leg_index ~degrees:leg.angle_deg
   in
   if earliest_end_ms <= 0 then run_held_last steps ~tracker monitor endpoint leg
   else
@@ -252,7 +254,7 @@ let run_step ?(motion = default_motion) ?(stop_on_stall = false) steps
   match List.rev walk.legs with
   | [] -> no_legs_interrupted walk
   | last :: preceding ->
-      let tracker = make_tracker () in
+      let tracker = make_tracker ~stall_check:walk.stall_check in
       let outcome =
         walk_legs ~stop_on_stall steps ~tracker ~motion walk last preceding
       in
@@ -293,5 +295,5 @@ let run_waypoint_legs ?(motion = default_motion) ?(style = Swsh_rules.Steer)
       if wait_before_ms > 0 then
         steps.submit (Wire.Wait { wait_ms = wait_before_ms });
       let* () = steps.confirm_control () in
-      let tracker = make_tracker () in
+      let tracker = make_tracker ~stall_check:true in
       run_waypoint_seq steps ~tracker ~motion ~style 0 legs

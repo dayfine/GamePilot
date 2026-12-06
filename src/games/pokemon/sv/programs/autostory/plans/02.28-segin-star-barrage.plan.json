@@ -1,0 +1,105 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 033, PokemonSV_AutoStory_Segment_15.cpp (checkpoint 33: entering the base, the Star Barrage, Team Star (Dark)'s boss)",
+    "notes": "Starts where 02.27 ends: outside the Segin Squad's gate after the grunt's battle and Cassiopeia's call. Walks to the gate pressing A until the talk, A through the start of the Star Barrage and its tutorial, plays the fork's Let's Go script (its radians as headings: 360 - rad x 180 / pi) until the boss's scene takes the minimap away, beats the boss and clears the talk after."
+  },
+  "checkpoint": {
+    "id": "02.28-segin-star-barrage",
+    "title": "The Segin Squad's Star Barrage and boss",
+    "events": [
+      {
+        "id": "walk_to_gate",
+        "kind": "walk",
+        "why": "walk to the base's gate, just south-east of where 02.27 ends (read at (1232, 293) standing at its bars by hand, 2026-12-06), pushing on into it pressing A until the talk, as the fork's \"enter the base\" (a marker to the south-east, directional, spamming A)",
+        "args": {
+          "map": "west_province_one",
+          "by": "on_foot",
+          "end": "dialog",
+          "mode": "directional_spam_a",
+          "route": [
+            {
+              "name": "base_gate",
+              "to": [1232, 293],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "start_barrage",
+        "kind": "mash_until_overworld",
+        "why": "A through the gate's talk, the barrage's yes and its tutorial, as the fork's clear_dialog to the overworld",
+        "args": {}
+      },
+      {
+        "id": "barrage",
+        "kind": "star_barrage",
+        "why": "the fork's Let's Go script under its no-minimap watcher",
+        "args": {
+          "steps": [
+            ["hold", 2000],
+            ["face", 188.1],
+            ["hold", 80],
+            ["lets_go"],
+            ["face", 125.1],
+            ["hold", 6000],
+            ["lets_go"],
+            ["face", 71.2],
+            ["hold", 2000],
+            ["lets_go"],
+            ["hold", 4000],
+            ["face", 51.2],
+            ["hold", 80],
+            ["lets_go"],
+            ["face", 69.2],
+            ["hold", 4000],
+            ["lets_go"],
+            ["hold", 2000],
+            ["face", 85.0],
+            ["hold", 2000],
+            ["lets_go"],
+            ["hold", 4000],
+            ["lets_go"],
+            ["face", 55.2],
+            ["hold", 2000],
+            ["lets_go"],
+            ["face", 7.1],
+            ["hold", 2000],
+            ["lets_go"],
+            ["face", 329.0],
+            ["hold", 4000],
+            ["lets_go"],
+            ["face", 279.2],
+            ["hold", 2800],
+            ["lets_go"],
+            ["face", 225.9],
+            ["hold", 2000],
+            ["lets_go"],
+            ["face", 270.8],
+            ["hold", 4000],
+            ["lets_go"]
+          ]
+        }
+      },
+      {
+        "id": "boss_battle",
+        "kind": "trainer_battle",
+        "why": "Team Star (Dark)'s boss, as the fork's clear_dialog to the battle and run_trainer_battle_press_A",
+        "args": {
+          "confirm_intro": true
+        }
+      },
+      {
+        "id": "after_boss",
+        "kind": "mash_until_overworld",
+        "why": "the talk after the boss, as the fork's mash of A to the overworld",
+        "args": {}
+      }
+    ]
+  }
+}

@@ -60,7 +60,7 @@ let until_words = function
 let waypoint_text (w : waypoint) =
   Printf.sprintf "%s(%.0f,%.0f)" w.name w.pin.x w.pin.y
 
-let start_text (p : point) = Printf.sprintf "from(%.0f,%.0f)" p.x p.y
+let start_text (p : point) = Printf.sprintf "start(%.0f,%.0f)" p.x p.y
 
 let stick_text ({ x; y; hold_ms; jump } : stick_move) =
   Printf.sprintf "stick(%.1f,%.1f,%dms%s)" x y hold_ms
