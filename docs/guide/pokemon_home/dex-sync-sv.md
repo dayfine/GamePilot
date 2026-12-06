@@ -14,8 +14,9 @@ Runs on: the Switch.
   The console may be anywhere the HOME button reaches the HOME menu; any running game is closed.
 - Every Pokémon in the selected HOME boxes (`home_start` through `home_start + box_count - 1`) is
   transferable into Scarlet/Violet (no `🚫` incompatibility icon).
-- The target game boxes (`32` down to `33 - box_count`) are empty. The program checks each target
-  box before moving and refuses to overwrite a non-empty box.
+- The target game boxes (`32` down to `33 - box_count`) are empty, or hold exactly the Pokémon an
+  earlier, stopped run deposited there (see "When it stops"). The program reads each box pair
+  before moving and refuses to overwrite a non-empty box.
 - The Switch's capture is the whole 1920x1080 picture (the daemon's `--viewport native`).
 
 <!-- needs: SV's plans state no needs -->
@@ -54,9 +55,24 @@ cd src && opam exec -- dune exec -- gamepilot run pokemon_home.dex-sync-sv --fro
 
 <!-- preflight: SV's plans state no pre-flight -->
 
-- A target game box is not empty before deposit, a HOME box is empty before deposit, a box counter
-  is unread, or a drop does not land cleanly: `home_dex_sync_failed`. Pokémon HOME stays open and
-  unsaved so closing it from the Switch HOME menu discards partial moves.
+- A HOME box and its game box both hold Pokémon before deposit (a box half returned among them),
+  both are empty, a box counter or the cursor is unread, or a drop does not land cleanly:
+  `home_dex_sync_failed`. Pokémon HOME stays open and unsaved so closing it from the Switch HOME
+  menu discards partial moves.
+- A box holding a Pokémon with HOME's "?" icon makes HOME warn, after the drop (or while saving),
+  that such Pokémon can be taken out to fewer games once saved. The program accepts the warning
+  with A, logs it ("HOME warns that '?' Pokémon will reach fewer games after saving ...;
+  accepted.") and carries on. If the message box is still there after 3 presses of A after a
+  drop, the run stops with HOME open and unsaved.
+- A save that shows neither the saved banner nor HOME's main menu within 90 s stops the run with
+  HOME open: unsaved if the saving banner never showed, otherwise whether it saved is unknown.
+- To resume, close Pokémon HOME from the Switch HOME menu (discarding the unsaved moves) and run
+  the program again with the same `home_start` and `box_count`. A pair whose HOME box is empty and
+  whose game box holds Pokémon was deposited and saved by the stopped run: it is skipped, and the
+  rest are deposited as usual.
+- When every pair was skipped, the program does not save or reopen the game first and starts
+  returning the boxes at once. A run that stopped after its second save left everything back in
+  HOME and needs no resume.
 - The run folder keeps the log, the wire log, and `failure.png`, the last frame of a failed run.
 
 ## Known limits
@@ -75,3 +91,24 @@ Multi-Select mode (`Box_view.multi_select`), moves each 6x5 box into game boxes 
 saves (`Home_bank.save`), reopens the same game from HOME's main menu
 (`Home_launch.open_game_from_menu`), returns every box to its original HOME slot, saves again, and
 closes Pokémon HOME.
+
+The cursor's columns form a ring: HOME's six, then the game's six, wrapping both ways, so from the
+game's first column one Left reaches HOME's last. After a drop HOME leaves the cursor on the
+dropped group's first Pokémon.
+
+The program reads the cursor there and pages the box it is on to the next pair (the game's on
+deposit, HOME's on return). It walks the fewest presses to the nearer top corner of the other box
+(`Cursor_route.plan`: usually one Left), pages that box and selects it whole from that corner (A,
+Right or Left 5 times, Down 4 times, A).
+
+The held box goes across with Right 6 times on deposit and Left 6 times on return. Each box takes
+21 presses where it took 26 or more.
+
+After each drop it waits for whichever comes first: the drop's end state (the box it came from
+empty, the other holding Pokémon) or HOME's message box (`Home_menus.message_box`: the white
+bottom banner with the teal ▼ at its right end, whatever the language). Only the message box gets
+an A (`Home_message.accept`), and then the program checks that the boxes moved.
+
+While saving, `Home_bank.save` waits up to 90 s for the saved banner or HOME's main menu, and
+answers a message box with one A every 3 s at most. On console A the "?" warning came up at the
+save as a dialog over the save prompt, and the save's own A answered it.

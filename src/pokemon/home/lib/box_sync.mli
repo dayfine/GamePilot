@@ -10,6 +10,26 @@
     those game boxes back into their exact original HOME boxes, saves again, and
     closes Pokémon HOME.
 
+    Each box pair is read before its deposit: HOME's box holding Pokémon and the
+    game's empty is deposited; HOME's empty and the game's holding Pokémon was
+    deposited by an earlier run (saved, then stopped) and is skipped; both empty
+    or both holding Pokémon (a box half returned among them) is an error. When
+    every pair was skipped, the first save and the reopen are skipped too and
+    the return starts at once: a stopped sync resumes by running it again.
+
+    After a drop HOME leaves the cursor on the dropped group's first Pokémon,
+    and a selection started there misses the columns (and rows) before it. So
+    the cursor is read there, the box it is on is paged to the next pair, and
+    the cursor walks the fewest presses to the nearer top corner of the box to
+    select next ({!Cursor_route}: one press from row 0 column 0, round the ring
+    of columns), where that box is paged and selected whole. The held box is
+    carried with Right 6 times on deposit and Left 6 times on return.
+
+    After each drop the sync waits for the drop's end state or HOME's message
+    box (the warning that Pokémon marked "?" reach fewer games once saved),
+    which it accepts with A ({!Home_message.accept}) and carries on; a box that
+    stays is an error.
+
     Refuses to overwrite a non-empty game box on deposit or a non-empty HOME box
     on return; any failed check stops immediately with HOME left open, unsaved.
 *)
@@ -26,6 +46,11 @@ type box_step =
   | Prev_box  (** Press L to move to the previous box. *)
   | Next_box  (** Press R to move to the next box. *)
 
+(** What a box reads as. *)
+type fill =
+  | Empty  (** every slot reads empty *)
+  | Holds_pokemon  (** at least one slot holds a Pokémon *)
+
 type game_steps = {
   ensure_multi_select : unit -> (unit, string) result;
       (** Switch to Green Multi-Select mode if not already active. *)
@@ -37,6 +62,14 @@ type game_steps = {
       (** Confirm every slot of [pane] reads empty. *)
   expect_pane_occupied : Box_view.pane -> string -> (unit, string) result;
       (** Confirm at least one slot of [pane] reads occupied. *)
+  read_pane : Box_view.pane -> (fill, string) result;
+      (** Read whether [pane]'s box is empty, once its page turn settled. *)
+  find_cursor : Box_view.pane -> (Box_view.slot, string) result;
+      (** Read the cursor's slot on [pane]. *)
+  walk : Wire.button list -> unit;
+      (** Press a route's D-pad presses ({!Cursor_route.plan}). *)
+  expect_cursor : Box_view.slot -> (unit, string) result;
+      (** Confirm the cursor reads on the slot. *)
   move_cursor_right_pane : unit -> unit;
       (** Move the cursor (or held 6x5 block) from left (0, 0) to right (0, 0).
       *)
@@ -46,9 +79,16 @@ type game_steps = {
   shift_box : box_step -> int -> unit;
       (** Press L ([Prev_box]) or R ([Next_box]) [n] times on the active pane.
       *)
-  pickup_full_box : unit -> unit;
-      (** From (0, 0) in Green Multi-Select mode, pick up the full 6x5 box. *)
+  select_full_box : Cursor_route.corner -> unit;
+      (** From the corner in Green Multi-Select mode, select the whole 6x5 box;
+          the held group sits at the box's row 0 column 0. *)
   drop_box : unit -> unit;  (** Press A to drop the held 6x5 box at (0, 0). *)
+  await_drop : Box_view.pane -> bool;
+      (** After a drop from [pane], wait for either that pane empty and the
+          other holding Pokémon, or HOME's message box ({!Home_message});
+          whether the message box showed. *)
+  dismiss_message : unit -> bool;
+      (** Press A on the message box; whether it is gone after it. *)
   save : unit -> (unit, string) result;
       (** Save and exit HOME's boxes to the main menu. *)
   reopen_game : unit -> (unit, string) result;

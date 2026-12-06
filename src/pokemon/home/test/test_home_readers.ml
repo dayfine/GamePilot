@@ -1,12 +1,14 @@
 (* Pokémon HOME's readers (Home_menus, Home_tile, Box_view) on console B's
    captures (images/, 2026-11-24; and of 2026-11-25: the Switch's HOME after
    PLZA's gifts, boxes 158, 159, 164 and 167 for the digits; the whole frame;
-   and console A's boxes 6 and 46 of 2026-12-05, one and two digits),
+   and console A's boxes 6 and 46 of 2026-12-05, one and two digits, and its
+   "?" warning over the boxes),
    redacted to what the readers probe (images/README.md), and on each capture
    with its colors shifted as another capture card might show them
    (fixtures/home.shifted.probes.jsonl, regen_fixture.sh), named
    <shift>/<image>: each must read as the capture itself does. One case per
-   reader and capture. *)
+   reader and capture; and the message box's arrow test on the loading ball's
+   rows, from 640x360 frames. *)
 
 open Pokemon_home
 module B = Box_view
@@ -23,6 +25,9 @@ let banner m =
   match Home_menus.banner m with
   | No_banner -> "no banner"
   | b -> Home_menus.banner_to_string b
+
+let message_box m =
+  if Home_menus.message_box m then "a message box" else "no message box"
 
 let game_list m =
   match (Home_menus.cursor_tile m, Home_menus.game_tile m) with
@@ -67,6 +72,7 @@ let readers =
   [
     ("main menu", main_menu);
     ("banner", banner);
+    ("message box", message_box);
     ("game list", game_list);
     ("HOME tile", home_tile);
     ("boxes", boxes);
@@ -83,6 +89,7 @@ let nothing reader =
   match reader with
   | "main menu" -> "no main menu"
   | "banner" -> "no banner"
+  | "message box" -> "no message box"
   | "game list" -> "no game list"
   | "HOME tile" -> "no HOME tile"
   | _ -> "no boxes"
@@ -194,6 +201,27 @@ let captures =
       reads = [ ("banner", "a two-line banner"); ("boxes", box_152_after) ];
     };
     {
+      image = "boxes-question-mark-warning";
+      what = "the \"?\" warning after a drop, the boxes dimmed";
+      reads =
+        [ ("banner", "a two-line banner"); ("message box", "a message box") ];
+    };
+    {
+      image = "saving-spinner";
+      what = "saving, the spinner as run 7's false warnings read it";
+      reads = [ ("banner", "a two-line banner") ];
+    };
+    {
+      image = "saving-frame-176";
+      what = "saving, run 7's frame 176 (640x360, scaled up)";
+      reads = [ ("banner", "a two-line banner") ];
+    };
+    {
+      image = "saving-frame-187";
+      what = "saving, run 7's frame 187 (640x360, scaled up)";
+      reads = [ ("banner", "a two-line banner") ];
+    };
+    {
       image = "switch-home-cursor-on-pokemon-home";
       what = "the Switch's HOME, cursor on Pokémon HOME";
       reads = [ ("HOME tile", "HOME's tile 0, the cursor on it") ];
@@ -246,4 +274,69 @@ let shifted_cases =
         readers)
     shifted
 
-let () = Table_test.run "home_readers" (capture_cases @ shifted_cases)
+(* The loading ball where the arrow shows, logging in and saving (console A,
+   2026-12-05-01-dex-sync-testing-4's frames 26, 28 and 166, 640x360): each
+   row of its run three times, as on the whole frame, under the white strip
+   of the warning's capture. *)
+let ball_runs =
+  [
+    ( "tall, first row 0.75 of the widest",
+      [ 0.4; 0.4; 0.47; 0.47; 0.53; 0.53; 0.53; 0.53 ]
+      @ [ 0.53; 0.53; 0.53; 0.5; 0.4; 0.4; 0.2; 0.2 ] );
+    ("squashed", [ 0.47; 0.47; 0.73; 0.73; 0.4; 0.4 ]);
+    ( "rising",
+      [ 0.07; 0.13; 0.13; 0.13; 0.43; 0.47; 0.47; 0.5; 0.4; 0.4; 0.37; 0.3 ] );
+  ]
+
+let with_arrow_rows_exact rows =
+  List.map
+    (fun (id, r) ->
+      if id = "home.message_arrow" then
+        (id, Wire.Line_shares { rows; columns = [] })
+      else (id, r))
+    (probes_of "boxes-question-mark-warning")
+
+let with_arrow_rows rows =
+  let thrice = List.concat_map (fun s -> [ s; s; s ]) rows in
+  let pad = List.init 10 (fun _ -> 0.) in
+  with_arrow_rows_exact (pad @ thrice @ pad)
+
+let ball_cases =
+  List.map
+    (fun (what, rows) : Table_test.case ->
+      {
+        name = "the loading ball, " ^ what ^ ": message box";
+        input = (fun () -> message_box (frame (with_arrow_rows rows)));
+        expectation = "no message box";
+      })
+    ball_runs
+
+(* Every distinct result of the arrow's probe on console A's run
+   2026-12-05-01-dex-sync-testing-7 under the white banner
+   (fixtures/run7.arrow_rows.jsonl, cut from its wire log): logging in
+   (25.7-47.6 s) and saving (from 170.2 s) show the loading ball, never the
+   arrow; the "?" warning after HOME 284's drop (129.6-129.8 s, until its A)
+   shows the arrow. *)
+let run7_cases =
+  let read line =
+    let j = Yojson.Safe.from_string line in
+    let open Yojson.Safe.Util in
+    ( to_string (member "what" j),
+      to_number (member "t_ms" j),
+      List.map to_number (to_list (member "rows" j)) )
+  in
+  In_channel.with_open_text "run7.arrow_rows.jsonl" In_channel.input_lines
+  |> List.map (fun line ->
+         let what, t_ms, rows = read line in
+         ({
+            name = Printf.sprintf "run 7, %s at %.1f ms: message box" what t_ms;
+            input = (fun () -> message_box (frame (with_arrow_rows_exact rows)));
+            expectation =
+              (if what = "the ? warning" then "a message box"
+               else "no message box");
+          }
+           : Table_test.case))
+
+let () =
+  Table_test.run "home_readers"
+    (capture_cases @ shifted_cases @ ball_cases @ run7_cases)
