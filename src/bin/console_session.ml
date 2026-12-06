@@ -51,14 +51,16 @@ let announce (c : Console_config.console) watch (d : Daemon_process.t) =
       Watch_urls.print ~listen:w.listen ~token:w.token ~port
   | _ -> ()
 
-let start_for_console (o : options) ~checkpoint (c : Console_config.console)
-    target =
+(* The daemon in a folder of its own ([folder], under [log_dir]), its run
+   folder: the hub shows each console's screen from its own run folder. *)
+let start_for_console (o : options) ~checkpoint ~folder
+    (c : Console_config.console) target =
   let watch = watch_for_console o c in
-  let file ext = Filename.concat o.log_dir ("gamepilot-" ^ checkpoint ^ ext) in
+  let dir = Daemon_process.session_folder ~log_dir:o.log_dir folder in
+  let file name = Filename.concat dir name in
   let* d =
     Daemon_process.start ?watch ~daemon:o.daemon ~target ~port:o.port
-      ~wire_log:(file ".wire.jsonl") ~out_file:(file ".daemon.out") ~checkpoint
-      ()
+      ~wire_log:(file "wire.jsonl") ~out_file:(file "daemon.out") ~checkpoint ()
   in
   announce c watch d;
   Ok d
@@ -73,16 +75,22 @@ let on_console (o : options) ~console_id ~kind ~id body =
        ~busy:(fun e -> Ok (Console_hold.busy_exit e))
        (body c))
 
+(* The folder is the checkpoint's on this console: park on console A and on
+   console B at once keep apart. *)
 let with_console (o : options) ~console_id ~checkpoint body =
+  let run (c : Console_config.console) target =
+    let folder = checkpoint ^ "-" ^ c.id in
+    let* d = start_for_console o ~checkpoint ~folder c target in
+    Fun.protect ~finally:(fun () -> Daemon_process.stop d) (fun () -> body d)
+  in
   on_console o ~console_id ~kind:Console_claim.Claim_record.Run ~id:checkpoint
-    (fun c target ->
-      let* d = start_for_console o ~checkpoint c target in
-      Fun.protect ~finally:(fun () -> Daemon_process.stop d) (fun () -> body d))
+    run
 
 let watch_console (o : options) ~console_id =
   on_console o ~console_id ~kind:Console_claim.Claim_record.Session ~id:"manual"
     (fun c target ->
-      let* d = start_for_console o ~checkpoint:("manual-" ^ c.id) c target in
+      let checkpoint = "manual-" ^ c.id in
+      let* d = start_for_console o ~checkpoint ~folder:checkpoint c target in
       Printf.printf "[Console] control with: gamepilot ctl%s COMMAND\n%!"
         (if d.port = Live.default_port then ""
          else Printf.sprintf " --port %d" d.port);

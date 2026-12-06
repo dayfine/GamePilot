@@ -101,3 +101,10 @@
   yojson)
  (preprocess
   (pps ppx_deriving.show ppx_test_matcher)))
+
+(test
+ (name test_session_folder)
+ (modules test_session_folder)
+ (flags
+  (:standard -open Live_run))
+ (libraries ounit2 matchers gamepilot.live_run))
