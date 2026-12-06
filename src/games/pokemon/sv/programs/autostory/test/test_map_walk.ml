@@ -22,7 +22,7 @@ let wp ?(radius = 0.) name x y : Leg.waypoint =
   { name; pin = pt x y; stop_radius = radius }
 
 let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
-    ?(flee_on_step = -1) ?(lasts = ref []) positions =
+    ?(flee_on_step = -1) ?(always_over = false) ?(lasts = ref []) positions =
   let queue = ref positions in
   let walks = ref [] in
   let turns = ref [] in
@@ -40,7 +40,8 @@ let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
               Ok p);
       check_interrupt =
         (fun () ->
-          if !step_count >= talk_after then Ok MW.Talk_started
+          if always_over then Ok MW.Fled
+          else if !step_count >= talk_after then Ok MW.Talk_started
           else if !step_count >= battle_after then Ok MW.Battle_started
           else if !step_count = flee_on_step && not !fled_once then (
             fled_once := true;
@@ -118,11 +119,17 @@ let test_flee_restarts_leg _ =
   assert_that (List.length !walks) (equal_to 3)
 
 let test_battle_with_no_plausible_read_goes_on_from_before _ =
-  let far = Some (pt 300. 300.) in
   let lasts = ref [] in
   let steps, _, walks =
     fake_game_steps ~flee_on_step:1 ~lasts
-      [ Some (pt 100. 100.); far; far; far; far; Some (pt 100. 71.) ]
+      [
+        Some (pt 100. 100.);
+        Some (pt 300. 300.);
+        Some (pt 500. 300.);
+        Some (pt 300. 500.);
+        Some (pt 500. 500.);
+        Some (pt 100. 71.);
+      ]
   in
   let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "goal" 100. 70. ] in
   assert_that res (is_ok_and_holds (equal_to ()));
@@ -143,9 +150,9 @@ let test_off_target_after_corrections _ =
     fake_game_steps
       [
         Some (pt 100. 100.);
-        Some (pt 100. 95.);
-        Some (pt 100. 92.);
-        Some (pt 100. 90.);
+        Some (pt 100. 85.);
+        Some (pt 100. 75.);
+        Some (pt 100. 68.);
       ]
   in
   let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "goal" 100. 50. ] in
@@ -154,7 +161,37 @@ let test_off_target_after_corrections _ =
        (matching
           (fun (c : Engine_run.Failure.cause) -> Some c.code)
           (equal_to "leg_off_target")));
+  (* Each hold goes over a quarter of its length: no sidestep. *)
   assert_that (List.length !walks) (equal_to 3)
+
+(* A hold that went 2 px of 45 steps aside 50 degrees left, then corrects. *)
+let test_stuck_hold_steps_aside _ =
+  let steps, turns, walks =
+    fake_game_steps
+      [
+        Some (pt 100. 100.);
+        Some (pt 100. 98.);
+        Some (pt 95. 96.);
+        Some (pt 100. 55.);
+      ]
+  in
+  let _ =
+    MW.walk_route steps ~name:"test" ~by:Walk [ wp ~radius:6. "goal" 100. 55. ]
+  in
+  assert_that (List.nth (List.rev !turns) 1) (equal_to 310.);
+  assert_that
+    (List.nth (List.rev !walks) 1)
+    (equal_to Sv_autostory.Sidestep.hold_ms)
+
+let test_moving_hold_does_not_step_aside _ =
+  let steps, _, walks =
+    fake_game_steps
+      [ Some (pt 100. 100.); Some (pt 100. 60.); Some (pt 100. 55.) ]
+  in
+  let _ =
+    MW.walk_route steps ~name:"test" ~by:Walk [ wp ~radius:6. "goal" 100. 55. ]
+  in
+  assert_that (List.mem Sv_autostory.Sidestep.hold_ms !walks) (equal_to false)
 
 let test_ride_uses_faster_physics _ =
   let walk_steps, _, walk_holds =
@@ -175,14 +212,45 @@ let test_ride_uses_faster_physics _ =
   | _ -> assert_failure "expected one hold each"
 
 let test_misread_far_away_is_dropped _ =
-  let far = Some (pt 900. 900.) in
   let steps, turns, walks =
-    fake_game_steps [ Some (pt 100. 100.); far; far; far; far ]
+    fake_game_steps
+      [
+        Some (pt 100. 100.);
+        Some (pt 900. 900.);
+        Some (pt 300. 700.);
+        Some (pt 900. 300.);
+        Some (pt 600. 900.);
+      ]
   in
   let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "goal" 100. 70. ] in
   assert_that res (is_ok_and_holds (equal_to ()));
   assert_that (List.rev !turns) (equal_to [ 0. ]);
   assert_that (List.length !walks) (equal_to 1)
+
+let test_far_read_that_repeats_is_taken _ =
+  let steps, _, walks =
+    fake_game_steps
+      [
+        Some (pt 100. 100.);
+        Some (pt 300. 300.);
+        Some (pt 303. 298.);
+        Some (pt 300. 271.);
+      ]
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "goal" 300. 270. ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !walks) (equal_to 2)
+
+let test_estimates_carry_over_waypoints _ =
+  let steps, _, walks =
+    fake_game_steps [ Some (pt 100. 100.); None; None; None; None; None ]
+  in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Walk
+      [ wp "first" 100. 90.; wp "second" 100. 80.; wp "third" 100. 70. ]
+  in
+  assert_that (Result.is_error res) (equal_to true);
+  assert_that (List.length !walks) (equal_to 3)
 
 let test_missed_read_reckons_hold _ =
   let steps, _, walks =
@@ -240,10 +308,24 @@ let test_unmeasured_method_fails _ =
           (fun (c : Engine_run.Failure.cause) -> Some c.code)
           (equal_to "bad_args")))
 
+(* An interrupt every time the leg walks on: the waypoint fails. *)
+let test_endless_interrupts_fail _ =
+  let steps, _, _ =
+    fake_game_steps ~always_over:true
+      (List.init 20 (fun _ -> Some (pt 100. 100.)))
+  in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Walk [ wp "north" 100. 70. ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that res (is_error_and_holds (equal_to "leg_interrupted"))
+
 let () =
   run_test_tt_main
     ("Sv_autostory.Map_walk"
     >::: [
+           "a leg interrupted again and again fails"
+           >:: test_endless_interrupts_fail;
            "two waypoints with drift correction"
            >:: test_two_waypoints_and_correction;
            "talk started skips remaining route" >:: test_talk_stops_route_early;
@@ -256,10 +338,17 @@ let () =
            >:: test_pin_not_read_fails;
            "stuck after two corrections fails with leg_off_target"
            >:: test_off_target_after_corrections;
+           "a stuck hold steps aside" >:: test_stuck_hold_steps_aside;
+           "a moving hold does not step aside"
+           >:: test_moving_hold_does_not_step_aside;
            "ride method uses faster measured physics"
            >:: test_ride_uses_faster_physics;
            "a read farther than the hold could go is dropped"
            >:: test_misread_far_away_is_dropped;
+           "a far read that comes back at the same spot is where the player is"
+           >:: test_far_read_that_repeats_is_taken;
+           "estimates in a row carry over to the next waypoint"
+           >:: test_estimates_carry_over_waypoints;
            "a missed read after a hold takes the hold's end"
            >:: test_missed_read_reckons_hold;
            "an arrival on an estimate reads once more near it"
