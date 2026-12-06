@@ -38,7 +38,7 @@ type game_steps = {
           map; [Ok None] when the minimap is temporarily unreadable. *)
   check_interrupt : unit -> (interrupt, Engine_run.Failure.cause) result;
       (** Check whether the overworld is still active, a story talk started, or
-          a wild battle interrupted and was fled. *)
+          a wild battle or a phone call interrupted and is over. *)
   face : heading_deg:float -> (unit, Engine_run.Failure.cause) result;
       (** Turn the camera to a compass heading in degrees clockwise from north.
       *)

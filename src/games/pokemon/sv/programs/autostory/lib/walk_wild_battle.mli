@@ -1,7 +1,8 @@
 (** A wild battle that interrupted an overworld walk or ride: fought by default
     (our lead outlevels the early wilds, so one attack usually wins), fled when
     the fight drags on ({!Sv_actions.Walk_wild_battle_choice}: the run's [wild]
-    option, [flee] to run at once).
+    option, [flee] to run at once). A Rotom Phone call that interrupts a ride is
+    gone through with B.
 
     A fight moves the battle menu's cursor to Fight (slot 0) and presses A,
     presses A on the move menu (the selected move), B on dialog (B advances the
