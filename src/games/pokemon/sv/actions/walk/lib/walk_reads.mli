@@ -17,6 +17,9 @@ type game_steps = {
 val implausible_reads : int
 (** Reads again after a misread before taking no position (3). *)
 
+val retry_wait_ms : int
+(** The pause before reading an unreadable minimap again (250 ms). *)
+
 val agree_px : float
 (** Two reads this close (10 px) are the same spot. *)
 

@@ -157,6 +157,19 @@ let run_catch_wild mash_steps _ _ =
   Catch_pokemon.run mash_steps ~max_balls:default_catch_balls
     ~timeout_ms:default_catch_timeout_ms
 
+let uniform_timeout_ms = 120_000
+
+let run_uniform_number ~picture ~log _ _ =
+  let ok_lit () =
+    Option.fold ~none:false ~some:Switch.Number_keyboard.ok_lit
+      (Switch.Fresh_frame.read ())
+  in
+  let steps : Uniform_number.game_steps =
+    { ok_lit; submit = submit_cmds; now = Effects.now; log }
+  in
+  Effects.with_probes (Switch.Number_keyboard.probes ~picture) (fun () ->
+      Uniform_number.run steps ~timeout_ms:uniform_timeout_ms)
+
 let crown_tundra_action run station_steps _ _ =
   run station_steps ~timeout_ms:station_check_timeout_ms
 
@@ -173,6 +186,7 @@ let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
     ("withdraw_party", Box_withdraw.action menu_steps);
     ("walk_at_onix", Live_onix.run_walk_at_onix ~picture ~log);
     ("choose_move", Live_onix.choose_move mash_steps);
+    ("enter_uniform_number", run_uniform_number ~picture ~log);
     ("catch_wild", run_catch_wild mash_steps);
     ( "talk_until_battle",
       fun _ _ ->

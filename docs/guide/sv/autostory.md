@@ -40,6 +40,8 @@ To run 00.01-opening-movie alone, start during the opening movie, or while the s
 
 02.17-back-to-cortondo goes back to the Paldea main story: from the Terarium's overlook it flies to Cortondo West Pokécenter, switching the fly map from Blueberry to Paldea, and lands facing the Pokécenter's counter, where PA's next segment starts. It passed three times on Scarlet and once on Violet; it is still in testing.
 
+02.21 to 02.24 ride from Area One Central south along the road, north by the lake and up the valley to the Open Sky Titan, and battle Bombirdier (its second phase a double battle). 02.25 to 02.28 go on to West Province (Area One) North, ride north to Cassiopeia's call at the Segin Squad's base, beat the grunt at its gate, and play the Star Barrage and the boss. 02.29 rides through the desert to Cascarrafa (West)'s Pokécenter and 02.30 rides up Cascarrafa's two lifts to the Gym, where Kofu runs off. They ride waypoints on `west_province_one` and two more stitched maps, `cascarrafa_south` and `cascarrafa`. 02.21 to 02.29 passed three times on Scarlet and once on Violet; 02.30 passed two of three on Scarlet so far. All are still in testing.
+
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
@@ -61,7 +63,7 @@ The runner opens the main menu when saving after a checkpoint. With saving disab
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.20-west-province-area-one-central --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.30-cascarrafa-elevator --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -133,8 +135,18 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.18-cortondo-west-switchback | Ride from Cortondo West up the road's switchback |
 | 02.19-west-bank-road | Ride the river's east bank road to the bridge |
 | 02.20-west-province-area-one-central | Ride over the bridge to West Province (Area One) Central |
+| 02.21-area-one-south-road | Ride the road south and west from Area One Central |
+| 02.22-lake-shore-to-bombirdier | Ride north along the lake to the cliff below the Flying Titan |
+| 02.23-valley-to-bombirdier | Ride up the valley west of the ridge toward the Flying Titan |
+| 02.24-bombirdier-titan | Battle Bombirdier, the Open Sky Titan |
+| 02.25-west-province-area-one-north | Reach West Province (Area One) North |
+| 02.26-cassiopeia-call | Ride north to Cassiopeia's call |
+| 02.27-segin-gate-grunt | Beat the grunt at the Segin Squad's gate |
+| 02.28-segin-star-barrage | The Segin Squad's Star Barrage and boss |
+| 02.29-cascarrafa-west | Ride to Cascarrafa (West)'s Pokecenter |
+| 02.30-cascarrafa-elevator | Up Cascarrafa's lifts to the Gym, where Kofu runs off |
 
-<!-- plans: df4a47e65434 -->
+<!-- plans: 02b4c2a86d60 -->
 <!-- /generated -->
 
 ## When it stops

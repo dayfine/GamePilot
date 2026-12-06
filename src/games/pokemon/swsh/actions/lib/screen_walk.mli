@@ -91,8 +91,10 @@ val run :
     wall-slides on [Steer] legs). Slice the last leg until the specified
     endpoint or a failure. When [stop_on_stall] is [true] (default [false]), a
     motion-flow stall on a timed leg counts as normal arrival instead of failing
-    with [walk_stalled]. Battle, unknown screens and unexpected endpoints still
-    stop the walk. *)
+    with [walk_stalled]. A walk whose [stall_check] is [false] never stops a leg
+    on motion flow: each leg holds its full time and the last one holds until
+    its endpoint or its time runs out. Battle, unknown screens and unexpected
+    endpoints still stop the walk. *)
 
 val run_waypoint_legs :
   ?motion:motion_config ->

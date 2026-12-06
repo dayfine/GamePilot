@@ -1,0 +1,109 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 031, PokemonSV_AutoStory_Segment_14.cpp (checkpoint 31)",
+    "notes": "Starts at the Flying Titan's summit, where 02.24 leaves the player (254, 502), north of the battle's spot (testing-1, 2026-12-06), on the ride its upgrade gave. Rides east off the summit onto the grass at (320, 486) (a rock wall stands south of it, testing-1), east along it to the road (500, 468), east along it, then north-east up it to West Province (Area One) North's Pokecenter (icon (878, 337)), as the fork's four sections; then flies to the flypoint it stands at, which registers it and proves the arrival."
+  },
+  "checkpoint": {
+    "id": "02.25-west-province-area-one-north",
+    "title": "Reach West Province (Area One) North",
+    "events": [
+      {
+        "id": "ride_to_north",
+        "kind": "walk",
+        "why": "ride east down the mountain and along the road to the North Pokecenter, as the fork's sections 1 to 4",
+        "args": {
+          "map": "west_province_one",
+          "by": "ride",
+          "start": [254, 502],
+          "route": [
+            {
+              "name": "summit_east",
+              "to": [320, 486],
+              "radius": 8
+            },
+            {
+              "name": "grass_east",
+              "to": [365, 483],
+              "radius": 8
+            },
+            {
+              "name": "grass_east_1",
+              "to": [410, 481],
+              "radius": 8
+            },
+            {
+              "name": "grass_east_2",
+              "to": [472, 474],
+              "radius": 10
+            },
+            {
+              "name": "road_join",
+              "to": [500, 468],
+              "radius": 8
+            },
+            {
+              "name": "road_east",
+              "to": [560, 463],
+              "radius": 8
+            },
+            {
+              "name": "road_east_1",
+              "to": [630, 462],
+              "radius": 8
+            },
+            {
+              "name": "road_bend",
+              "to": [680, 450],
+              "radius": 8
+            },
+            {
+              "name": "road_north_east",
+              "to": [743, 448],
+              "radius": 8
+            },
+            {
+              "name": "road_north_east_1",
+              "to": [767, 430],
+              "radius": 8
+            },
+            {
+              "name": "road_north_east_2",
+              "to": [790, 410],
+              "radius": 8
+            },
+            {
+              "name": "road_north",
+              "to": [794, 385],
+              "radius": 8
+            },
+            {
+              "name": "road_north_1",
+              "to": [795, 355],
+              "radius": 8
+            },
+            {
+              "name": "pc_approach",
+              "to": [835, 338],
+              "radius": 8
+            },
+            {
+              "name": "north_door",
+              "to": [874, 342],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "fly_here",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "fly to the North Pokecenter the player stands at: proves the arrival and registers the flypoint"
+      }
+    ]
+  }
+}

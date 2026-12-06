@@ -1,0 +1,257 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 034, PokemonSV_AutoStory_Segment_15.cpp (checkpoint 34)",
+    "notes": "Starts at West Province (Area One) North's Pokecenter counter (873, 341), where the game puts the player after 02.28's boss. Rides up 02.26's road north, then on cascarrafa_south (its (0, 0) at (563, -602) on west_province_one, stitched 2026-12-06 on console A, Scarlet) up into the desert and across it to Cascarrafa (West)'s Pokecenter (the road north is shut by the Segin Squad's fence), a least-cost path on the colour mosaic with the desert open and the fence blocked, and flies to it there, as the fork's sections 1 to 4 and fly_to_overlapping_flypoint."
+  },
+  "checkpoint": {
+    "id": "02.29-cascarrafa-west",
+    "title": "Ride to Cascarrafa (West)'s Pokecenter",
+    "events": [
+      {
+        "id": "ride_north",
+        "kind": "walk",
+        "why": "ride up 02.26's road north from the North Pokecenter, as the fork's sections 1 and 2",
+        "args": {
+          "map": "west_province_one",
+          "by": "ride",
+          "start": [873, 341],
+          "route": [
+            {
+              "name": "pc_west",
+              "to": [858, 348],
+              "radius": 5
+            },
+            {
+              "name": "road_north",
+              "to": [876, 318],
+              "radius": 6
+            },
+            {
+              "name": "road_north_east",
+              "to": [905, 298],
+              "radius": 8
+            },
+            {
+              "name": "road_north_1",
+              "to": [925, 265],
+              "radius": 8
+            },
+            {
+              "name": "road_north_2",
+              "to": [960, 225],
+              "radius": 8
+            },
+            {
+              "name": "road_north_3",
+              "to": [1000, 185],
+              "radius": 8
+            }
+          ]
+        }
+      },
+      {
+        "id": "ride_to_cascarrafa",
+        "kind": "walk",
+        "why": "ride up the slope into the desert west of the Segin Squad's fence (its grunt keeps the road shut: \"this way is closed\", testing-2) and across it to Cascarrafa's west gate and its Pokecenter, as the fork's sections 1 to 4 (markers to the north-west, then east)",
+        "args": {
+          "map": "cascarrafa_south",
+          "by": "ride",
+          "start": [437, 787],
+          "route": [
+            {
+              "name": "slope_01",
+              "to": [436, 772],
+              "radius": 6
+            },
+            {
+              "name": "slope_02",
+              "to": [448, 760],
+              "radius": 6
+            },
+            {
+              "name": "slope_03",
+              "to": [460, 748],
+              "radius": 6
+            },
+            {
+              "name": "slope_04",
+              "to": [472, 736],
+              "radius": 6
+            },
+            {
+              "name": "slope_05",
+              "to": [476, 726],
+              "radius": 6
+            },
+            {
+              "name": "slope_06",
+              "to": [474, 710],
+              "radius": 6
+            },
+            {
+              "name": "slope_07",
+              "to": [466, 702],
+              "radius": 6
+            },
+            {
+              "name": "slope_08",
+              "to": [466, 688],
+              "radius": 6
+            },
+            {
+              "name": "desert_edge",
+              "to": [462, 652],
+              "radius": 8
+            },
+            {
+              "name": "desert_12",
+              "to": [490, 642],
+              "radius": 6
+            },
+            {
+              "name": "desert_13",
+              "to": [504, 628],
+              "radius": 6
+            },
+            {
+              "name": "desert_14",
+              "to": [517, 615],
+              "radius": 6
+            },
+            {
+              "name": "desert_15",
+              "to": [531, 601],
+              "radius": 6
+            },
+            {
+              "name": "desert_16",
+              "to": [545, 587],
+              "radius": 6
+            },
+            {
+              "name": "desert_17",
+              "to": [559, 573],
+              "radius": 6
+            },
+            {
+              "name": "desert_18",
+              "to": [573, 559],
+              "radius": 6
+            },
+            {
+              "name": "desert_19",
+              "to": [586, 546],
+              "radius": 6
+            },
+            {
+              "name": "desert_20",
+              "to": [600, 532],
+              "radius": 6
+            },
+            {
+              "name": "desert_21",
+              "to": [614, 518],
+              "radius": 6
+            },
+            {
+              "name": "desert_22",
+              "to": [618, 504],
+              "radius": 6
+            },
+            {
+              "name": "desert_23",
+              "to": [631, 490],
+              "radius": 6
+            },
+            {
+              "name": "desert_24",
+              "to": [644, 477],
+              "radius": 6
+            },
+            {
+              "name": "desert_25",
+              "to": [658, 464],
+              "radius": 6
+            },
+            {
+              "name": "desert_26",
+              "to": [671, 450],
+              "radius": 6
+            },
+            {
+              "name": "desert_27",
+              "to": [684, 436],
+              "radius": 6
+            },
+            {
+              "name": "desert_28",
+              "to": [698, 423],
+              "radius": 6
+            },
+            {
+              "name": "desert_29",
+              "to": [711, 410],
+              "radius": 6
+            },
+            {
+              "name": "desert_30",
+              "to": [724, 396],
+              "radius": 6
+            },
+            {
+              "name": "town_31",
+              "to": [738, 390],
+              "radius": 6
+            },
+            {
+              "name": "town_32",
+              "to": [752, 384],
+              "radius": 6
+            },
+            {
+              "name": "town_33",
+              "to": [764, 384],
+              "radius": 6
+            },
+            {
+              "name": "town_34",
+              "to": [774, 375],
+              "radius": 6
+            },
+            {
+              "name": "town_35",
+              "to": [784, 365],
+              "radius": 6
+            },
+            {
+              "name": "town_36",
+              "to": [794, 356],
+              "radius": 6
+            },
+            {
+              "name": "town_37",
+              "to": [794, 338],
+              "radius": 6
+            },
+            {
+              "name": "pc_west_door",
+              "to": [790, 334],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "fly_here",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "register Cascarrafa (West)'s flypoint and prove the place, as the fork's fly_to_overlapping_flypoint",
+        "args": {}
+      }
+    ]
+  }
+}
