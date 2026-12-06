@@ -42,7 +42,7 @@ Give each as `--options KEY=VALUE`:
 | `language` | en \| es-ES \| fr \| de \| it \| ja \| ko \| zh-Hans \| zh-Hant | optional | the game's language, by tag: picked on the new game's list, and the text every later checkpoint reads (en or zh-Hant) |
 | `look` | 1 to 8 | optional | the look: 1 to 4 along the picker's top row, 5 to 8 the bottom |
 | `name` | text | optional | the player's name, typed on the Switch keyboard |
-| `game` | scarlet \| violet | optional | the game 00.00-new-game launches (scarlet when not given) |
+| `game` | scarlet \| violet | optional | the game played (scarlet when not given): 00.00-new-game launches it, and any other checkpoint's first attempt checks it runs |
 | `starter` | sprigatito \| fuecoco \| quaxly | optional | the starter 01.03-pick-starter picks (fuecoco when not given, the fork's default) |
 <!-- /generated -->
 
@@ -61,6 +61,8 @@ cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-
 <!-- /generated -->
 
 Use the full program ID `sv.autostory`. The opening precedes the first save. To repeat it, start again from 00.00-new-game, which closes the game and makes a new one.
+
+Console A holds both Scarlet and Violet. Before the first attempt of any checkpoint but 00.00-new-game, the run presses HOME, reads the running game's title over its tile (in Traditional Chinese, as for the new game), and goes back to the game. If the game is not the run's (`--options game=violet` for Violet, Scarlet when not given), the run stops there and names the game it found, leaving the console in that game. Start the run's game from its save, then run again. A reload within the run restarts the game it checked. Attempts chained from a pass are not checked again.
 
 A checkpoint that passes saves the game where it ends, after its end checks, so the game can be closed between checkpoints and the next one starts from that save. 00.00-new-game is the exception: it ends in the opening movie, before the game can save. `--no-save-after-pass` skips the end save. Replaying a recorded attempt (below) makes no end save, because the attempts recorded so far had none.
 

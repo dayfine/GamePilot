@@ -162,7 +162,9 @@ let from_home ~log =
   press Wire.A;
   until_game ~log ~launched:false
 
-let rec resume_from ~log = function
+(* [on_home] from a lit HOME: the game's tile found by its colour
+   ([from_home]), or the cursor's tile taken as it ([on_cursor]). *)
+let rec resume_from ~on_home ~log = function
   | H.Elsewhere -> Ok Already_in_game
   | Home_dimmed ->
       log "[Resume] HOME dimmed: B to light it";
@@ -170,18 +172,27 @@ let rec resume_from ~log = function
       let* () = await_home () in
       let screen = screen () in
       log ("[Resume] " ^ H.to_string screen);
-      resume_from ~log screen
+      resume_from ~on_home ~log screen
   | User_select ->
       press Wire.A;
       until_game ~log ~launched:true
-  | Home _ -> from_home ~log
+  | Home _ -> on_home ~log
 
-let resume ~log ~picture color =
+let resume_with ~on_home ~log ~picture color =
   Effects.with_probes (probes ~picture color) (fun () ->
       let* () = check_signal () in
       let screen = screen () in
       log ("[Resume] " ^ H.to_string screen);
-      resume_from ~log screen)
+      resume_from ~on_home ~log screen)
+
+let resume = resume_with ~on_home:from_home
+
+let on_cursor ~log =
+  log "[Resume] A on the cursor's tile";
+  press Wire.A;
+  until_game ~log ~launched:false
+
+let resume_on_cursor = resume_with ~on_home:on_cursor
 
 let resumed_to_string = function
   | Already_in_game -> "already in the game"

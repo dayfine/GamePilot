@@ -13,6 +13,8 @@ type t = {
   map_tutorial : Live_map_tutorial.templates;
   overworld : Sv_autostory.Live_overworld.templates;
   starter : Sv_actions.Starter_choice.t;
+  game : Sv_actions.Game_choice.t;
+  home_titles : (Sv_readers.Home_tile.game * string) list;
 }
 
 let read_prompt () =
@@ -62,12 +64,14 @@ let text_language options plans =
          (String.concat " and " text_languages)
          language)
 
-let run_wide = [ language_key; Sv_actions.Starter_choice.key ]
+let run_wide =
+  [ language_key; Sv_actions.Starter_choice.key; Sv_actions.Game_choice.key ]
 
 let refused_new_game_options =
-  "--options game, look and name are 00.00-new-game's choices, and this series \
-   has no new game: start it at 00.00-new-game, or drop them (language is \
-   given to every checkpoint, the game's text language)"
+  "--options look and name are 00.00-new-game's choices, and this series has \
+   no new game: start it at 00.00-new-game, or drop them (language is given to \
+   every checkpoint, the game's text language, and game is the game every \
+   checkpoint checks runs)"
 
 let check_refused ~options ~choices plans =
   let new_game_keys =
@@ -103,6 +107,7 @@ let read ~options (plans : Sv_engine.Plan.t list) =
   let* settings = Live_settings.read_templates ~language in
   let* map_tutorial = Live_map_tutorial.read_templates ~language in
   let* overworld = Sv_autostory.Live_overworld.read_templates ~language in
+  let* home_titles = Running_game_check.read_titles () in
   Ok
     {
       l_stick_png;
@@ -112,4 +117,6 @@ let read ~options (plans : Sv_engine.Plan.t list) =
       map_tutorial;
       overworld;
       starter;
+      game;
+      home_titles;
     }

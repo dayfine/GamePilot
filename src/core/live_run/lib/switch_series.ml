@@ -36,6 +36,9 @@ let reload_game_save ?(tile = default_tile) ?(game_slot = 0) ?(user_slot = 0)
       enter_save = (fun () -> enter_save ~log ~picture);
     }
 
+type check_game =
+  log:(string -> unit) -> picture:Wire.box -> (unit, string) result
+
 let ending_of ~result_of name outcome =
   Series_daemons.format_ending ~name (result_of outcome)
 
@@ -53,17 +56,25 @@ let fail_report ~failed report ~repeats ~at ~reason =
   Watch_report.end_run report ~passed:false;
   failed ~repeats ~at ~reason
 
-let run_with_reload ~failed ~reload_save ~log ~picture report body =
-  match reload_save with
-  | None -> body ()
-  | Some reload -> (
-      match reload ~log ~picture with
-      | Ok () -> body ()
-      | Error reason ->
-          fail_report ~failed report ~repeats:true ~at:"reload" ~reason)
+(* The step before the body: a reload when given, else the running game's
+   check on an attempt that does not follow a pass. *)
+let step_before ~already_at_start ~check_game ~reload_save =
+  match (reload_save, check_game) with
+  | Some reload, _ -> Some ("reload", reload)
+  | None, Some check when not already_at_start -> Some ("start", check)
+  | None, _ -> None
 
-let run_guarded ~failed ~already_at_start ~log ~picture ~expectation
+let run_with_step ~failed ~step ~log ~picture report body =
+  match step with
+  | None -> body ()
+  | Some (at, run) -> (
+      match run ~log ~picture with
+      | Ok () -> body ()
+      | Error reason -> fail_report ~failed report ~repeats:true ~at ~reason)
+
+let run_guarded ~failed ~already_at_start ~log ~picture ~expectation ?check_game
     ?reload_save report body =
+  let step = step_before ~already_at_start ~check_game ~reload_save in
   let fail = fail_report ~failed report in
   match
     check_initial_screen ~already_at_start ~reload_save ~log ~picture
@@ -75,16 +86,16 @@ let run_guarded ~failed ~already_at_start ~log ~picture ~expectation
         ~on_stop:(fun reason -> fail ~repeats:true ~at:"stopped" ~reason)
         ~on_raised:(fun e ->
           fail ~repeats:false ~at:"raised" ~reason:(Printexc.to_string e))
-        (fun () ->
-          run_with_reload ~failed ~reload_save ~log ~picture report body)
+        (fun () -> run_with_step ~failed ~step ~log ~picture report body)
 
-let in_session ~already_at_start ~expectation ?reload_save ~create_report
-    ~failed ~result_of body ~log record (backend : Wire.backend) =
+let in_session ~already_at_start ~expectation ?check_game ?reload_save
+    ~create_report ~failed ~result_of body ~log record (backend : Wire.backend)
+    =
   let picture = backend.viewport in
   let log = Watch_report.log log in
   let report = create_report () in
   let outcome =
-    run_guarded ~failed ~already_at_start ~log ~picture ~expectation
+    run_guarded ~failed ~already_at_start ~log ~picture ~expectation ?check_game
       ?reload_save report (fun () -> body ~log ~backend report)
   in
   if Result.is_error (result_of outcome) then
@@ -92,8 +103,8 @@ let in_session ~already_at_start ~expectation ?reload_save ~create_report
   outcome
 
 let run_attempt ~daemons ~runs_dir ~checkpoint_id ?(mode = "testing") ~n
-    ~attempt ?(banner_suffix = "") ~already_at_start ~expectation ?reload_save
-    ~create_report ~failed ~result_of body =
+    ~attempt ?(banner_suffix = "") ~already_at_start ~expectation ?check_game
+    ?reload_save ~create_report ~failed ~result_of body =
   let name = Series_daemons.run_name ~id:checkpoint_id ~n ~attempt () in
   let suffix =
     if banner_suffix <> "" then banner_suffix
@@ -109,8 +120,8 @@ let run_attempt ~daemons ~runs_dir ~checkpoint_id ?(mode = "testing") ~n
       ~mode ~n ~failed:of_runner
       ~ending:(ending_of ~result_of name)
       ~banner
-      (in_session ~already_at_start ~expectation ?reload_save ~create_report
-         ~failed ~result_of body)
+      (in_session ~already_at_start ~expectation ?check_game ?reload_save
+         ~create_report ~failed ~result_of body)
   with
   | Error reason -> failed ~repeats:true ~at:"run folder" ~reason
   | Ok (_, outcome) -> outcome

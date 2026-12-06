@@ -111,6 +111,14 @@ let run_trial ~mode ~policy ~save_after_pass ~retries_override ~runs_dir daemons
     Switch_series.reload_game_save Sv_autostory.Live_enter_save.run
   in
   let watch_run = watch_run_of progress in
+  (* 00.00-new-game launches the run's game by its title itself. *)
+  let check_game =
+    if New_game_event.starts_from_home checkpoint then None
+    else
+      Some
+        (Running_game_check.check ~game:inputs.Sv_inputs.game
+           ~home_titles:inputs.home_titles)
+  in
   let one attempt =
     let reload_save =
       if Series_chain.needs_reload trial ~attempt then Some reload else None
@@ -120,7 +128,7 @@ let run_trial ~mode ~policy ~save_after_pass ~retries_override ~runs_dir daemons
       ~mode:(Trials.mode_to_string mode)
       ~n:trial.number ~attempt
       ~already_at_start:(Series_chain.trial_already_at_start trial ~attempt)
-      ~expectation:(start_screen checkpoint) ?reload_save
+      ~expectation:(start_screen checkpoint) ?check_game ?reload_save
       ~create_report:(fun () ->
         Sv_engine.Plan_watch.create ~watch_run checkpoint)
       ~failed ~result_of

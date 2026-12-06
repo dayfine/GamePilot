@@ -25,6 +25,11 @@ val run_reload_steps :
 (** Runs {!reload_game_steps} in order ([park_and_close], [start_game],
     [enter_save]), stopping at the first error. *)
 
+type check_game =
+  log:(string -> unit) -> picture:Wire.box -> (unit, string) result
+(** Checks that the console runs the game the run is for
+    ({!Switch.Running_game}), leaving it in the game. *)
+
 val reload_game_save :
   ?tile:Switch.Home_screen.tile_color ->
   ?game_slot:int ->
@@ -52,6 +57,7 @@ val run_guarded :
   log:(string -> unit) ->
   picture:Wire.box ->
   expectation:Switch.Initial_screen.expectation ->
+  ?check_game:check_game ->
   ?reload_save:reload_save ->
   Watch_report.t ->
   (unit -> 'o) ->
@@ -59,9 +65,11 @@ val run_guarded :
 (** Checks the console's initial screen
     ({!Switch.Initial_screen.In_game_or_home} when [reload_save] is given, else
     {!Switch.Initial_screen.check_unless_chained}), runs [reload_save] if given,
-    then runs [body ()] inside {!Daemon_run.guard_session}. Ends [report] as
-    failed on initial-screen mismatch, reload error, stop request, or raised
-    exception. *)
+    else [check_game] if given and not [already_at_start] (a reload relaunches
+    the game just closed, which a first attempt checked), then runs [body ()]
+    inside {!Daemon_run.guard_session}. Ends [report] as failed (at ["start"]
+    for [check_game]) on initial-screen mismatch, the wrong game, reload error,
+    stop request, or raised exception. *)
 
 val run_attempt :
   daemons:Series_daemons.t ->
@@ -73,6 +81,7 @@ val run_attempt :
   ?banner_suffix:string ->
   already_at_start:bool ->
   expectation:Switch.Initial_screen.expectation ->
+  ?check_game:check_game ->
   ?reload_save:reload_save ->
   create_report:(unit -> Watch_report.t) ->
   failed:(repeats:bool -> at:string -> reason:string -> 'o) ->
@@ -81,11 +90,11 @@ val run_attempt :
   'o
 (** Starts a run folder and daemon via {!Series_daemons.start_and_run} ([mode]
     defaults to ["testing"]), runs [body] guarded by {!run_guarded} (with
-    optional [reload_save] before the attempt) using the daemon's [hello]
-    backend (the picture's place in the frame is its [viewport]; readers that
-    scale to game pixels use its sizes), captures a failure frame on error
-    ({!Daemon_run.save_failure} with [~save_states:false]), and formats the
-    run's ending via {!ending_of}. *)
+    optional [check_game] or [reload_save] before the attempt) using the
+    daemon's [hello] backend (the picture's place in the frame is its
+    [viewport]; readers that scale to game pixels use its sizes), captures a
+    failure frame on error ({!Daemon_run.save_failure} with
+    [~save_states:false]), and formats the run's ending via {!ending_of}. *)
 
 val run_series :
   daemon:string ->
