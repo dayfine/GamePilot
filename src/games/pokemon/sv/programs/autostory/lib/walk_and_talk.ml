@@ -25,6 +25,7 @@ type game_steps = {
     map:string ->
     last:Stick_walk.Map_leg.point option ->
     (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
+  read_north_by_map : unit -> float option;
   read_battle_slot : unit -> int option;
   read_move_slot : unit -> int option;
   wild_battle : Sv_actions.Walk_wild_battle_choice.t;
@@ -75,6 +76,7 @@ let walk_steps steps ~name : Story_walk.game_steps =
 let turn_steps steps ~name : Camera_turn.game_steps =
   {
     read_north = (fun () -> (steps.read_screen ()).north);
+    read_north_by_map = steps.read_north_by_map;
     submit = steps.submit;
     unlock_minimap =
       (fun () -> Overworld_menu.unlock_minimap (menu_steps steps ~name));

@@ -97,6 +97,7 @@ let mash_limit_ms = 360_000
 let turn_steps steps : Camera_turn.game_steps =
   {
     read_north = (fun () -> (steps.read_screen ()).north);
+    read_north_by_map = (fun () -> None);
     submit = steps.submit;
     unlock_minimap =
       (fun () -> Overworld_menu.unlock_minimap (menu_steps steps));
