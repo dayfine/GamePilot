@@ -108,6 +108,7 @@ let scripted (backend : Wire.backend) timeline after_stand body =
                 answer (fun () ->
                     note (Move commands);
                     done_)
+            | Effects.Now -> answer (fun () -> 0.)
             | _ -> None);
       }
   in

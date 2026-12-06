@@ -22,8 +22,9 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
   let ( let* ) = Result.bind
 
   (* Round [round] until it passes, reloading the last save before each retry. *)
-  let rec attempt limits ~say (game : Game.t) checkpoint ~log round tries =
-    match Runner.run ~say game checkpoint with
+  let rec attempt limits ~time_limit ~say (game : Game.t) checkpoint ~log round
+      tries =
+    match Runner.run ~time_limit ~say game checkpoint with
     | Ok () -> Ok ()
     | Error failure
       when Failure.repeats failure || tries >= limits.attempts_per_round ->
@@ -33,9 +34,10 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
           (Printf.sprintf "round %d failed; reloading for attempt %d" round
              (tries + 1));
         let* () = chore round Reload (game.reload ()) in
-        attempt limits ~say game checkpoint ~log round (tries + 1)
+        attempt limits ~time_limit ~say game checkpoint ~log round (tries + 1)
 
-  let run limits ~goal ~say (game : Game.t) (checkpoint : Plan.checkpoint) =
+  let run limits ~goal ~time_limit ~say (game : Game.t)
+      (checkpoint : Plan.checkpoint) =
     if limits.max_rounds < 1 || limits.attempts_per_round < 1 then
       invalid_arg "Repeat_until.run: limits below 1";
     let log text =
@@ -51,7 +53,9 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
         Error (Limit_reached { rounds = limits.max_rounds })
       else (
         log (Printf.sprintf "round %d of at most %d" number limits.max_rounds);
-        let* () = attempt limits ~say game checkpoint ~log number 1 in
+        let* () =
+          attempt limits ~time_limit ~say game checkpoint ~log number 1
+        in
         let* () = chore number Between_rounds (game.between_rounds ()) in
         let* () = chore number Save (game.save ()) in
         log (Printf.sprintf "round %d saved" number);

@@ -7,6 +7,7 @@
     "events": [
       {
         "id": "evolve",
+        "time_limit_s": 1200,
         "kind": "game_action",
         "action": "evolve_member",
         "args": {},
@@ -17,6 +18,6 @@
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "Starts anywhere in the overworld with the target Pokemon in --options slot (default 1) and either Rare Candies or the chosen evolution stone in the bag. With rare-candy, candies are fed until the Pokemon evolves --options evolutions times (default 1), declining any newly offered moves."
+    "notes": "Starts anywhere in the overworld with the target Pokemon in --options slot (default 1) and either Rare Candies or the chosen evolution stone in the bag. With rare-candy, candies are fed until the Pokemon evolves --options evolutions times (default 1), declining any newly offered moves. evolve's time_limit_s, 20 min: it evolves every member the run names; the recorded run took 608 s (2026-12-01-01-evolve-testing-1)."
   }
 }

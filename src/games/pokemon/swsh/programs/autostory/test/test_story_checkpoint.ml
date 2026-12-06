@@ -271,6 +271,7 @@ let test_walk_clearing_battles_dialog_on_the_way () =
       skip_if = [];
       declared_after = None;
       once_per_save = false;
+      time_limit_s = None;
     }
   in
   let walk_plan : Swsh_engine.Plan.t =

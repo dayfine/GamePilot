@@ -26,6 +26,7 @@
       },
       {
         "id": "gift_rng",
+        "time_limit_s": 1800,
         "kind": "game_action",
         "action": "gift_rng",
         "args": {
@@ -40,6 +41,6 @@
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "Save facing the gift: the Game Corner prize clerk (the Pokemon one, on the right) with enough coins for the prize, or the Hitmonchan or Hitmonlee ball in the Saffron Dojo (after beating the Karate Master); for a fossil, on the mat inside the Cinnabar Lab experiment room's door with the fossil in the bag (or facing the doctor with it revived already). At least one free party slot, sound Mono, button mode Help. On Switch, frame_model defaults to switch and the console's calibration for the gift's dialog is applied."
+    "notes": "Save facing the gift: the Game Corner prize clerk (the Pokemon one, on the right) with enough coins for the prize, or the Hitmonchan or Hitmonlee ball in the Saffron Dojo (after beating the Karate Master); for a fossil, on the mat inside the Cinnabar Lab experiment room's door with the fossil in the bag (or facing the doctor with it revived already). At least one free party slot, sound Mono, button mode Help. On Switch, frame_model defaults to switch and the console's calibration for the gift's dialog is applied. gift_rng's time_limit_s, 30 min: an RNG wait that follows the target advance; the longest recorded took 520 s (2026-12-01-01-gift-rng-testing-7), and the same handler's prize claims 1236 s."
   }
 }

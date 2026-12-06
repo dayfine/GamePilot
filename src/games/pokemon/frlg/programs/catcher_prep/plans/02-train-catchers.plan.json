@@ -8,6 +8,7 @@
     "events": [
       {
         "id": "level_paras_spore",
+        "time_limit_s": 1200,
         "kind": "game_action",
         "action": "candy_level",
         "args": {
@@ -25,7 +26,7 @@
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "Starts outside Route 4's Pokemon Center with Paras and Rare Candies from frlg.team_training in the bag. Evolves Paras to Parasect with Spore (Lv 27). Pair with Scyther from 10-shiny-scyther (arrives at Lv 25 already knowing False Swipe). Use frlg.team_training to stock Rare Candies and optionally level both higher (Lv 70-100) before running frlg.dex_collection.",
+    "notes": "Starts outside Route 4's Pokemon Center with Paras and Rare Candies from frlg.team_training in the bag. Evolves Paras to Parasect with Spore (Lv 27). Pair with Scyther from 10-shiny-scyther (arrives at Lv 25 already knowing False Swipe). Use frlg.team_training to stock Rare Candies and optionally level both higher (Lv 70-100) before running frlg.dex_collection. level_paras_spore's time_limit_s, 20 min: candies level by level; the recorded run took 488 s (2026-11-29-02-train-catchers-testing-1).",
     "postconditions": {
       "party_includes": ["parasect"],
       "knows": [
