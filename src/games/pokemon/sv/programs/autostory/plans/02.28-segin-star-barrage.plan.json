@@ -15,7 +15,7 @@
       {
         "id": "walk_to_gate",
         "kind": "walk",
-        "why": "walk round the cliff to where 02.27's grunts saw the player, then to the closed gate (testing-3: a 113.6 deg hold from (1223, 244) stopped at (1235, 260)), pushing on into it pressing A until the talk, as the fork's \"enter the base\" (directional, spamming A)",
+        "why": "walk to the base's gate, just south-east of where 02.27 ends (read at (1232, 293) standing at its bars by hand, 2026-12-06), pushing on into it pressing A until the talk, as the fork's \"enter the base\" (a marker to the south-east, directional, spamming A)",
         "args": {
           "map": "west_province_one",
           "by": "on_foot",
@@ -23,19 +23,9 @@
           "mode": "directional_spam_a",
           "route": [
             {
-              "name": "cliff_west",
-              "to": [1215, 262],
-              "radius": 4
-            },
-            {
-              "name": "gate_front",
-              "to": [1222, 244],
-              "radius": 4
-            },
-            {
               "name": "base_gate",
-              "to": [1237, 261],
-              "radius": 5
+              "to": [1232, 293],
+              "radius": 3
             }
           ]
         }
