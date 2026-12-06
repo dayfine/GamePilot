@@ -1,0 +1,53 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 033, PokemonSV_AutoStory_Segment_15.cpp (checkpoint 33, section 5 and the Team Star grunt's battle)",
+    "notes": "Starts where 02.26 ends: on foot below the Segin Squad's gate, just after Cassiopeia's call (about (1010, 180)). Walks on north-east to the grunt at the gate, beats them and clears the talk after."
+  },
+  "checkpoint": {
+    "id": "02.27-segin-gate-grunt",
+    "title": "Beat the grunt at the Segin Squad's gate",
+    "events": [
+      {
+        "id": "walk_to_grunt",
+        "kind": "walk",
+        "why": "walk north-east to the gate until the grunt talks, as the fork's section 5",
+        "args": {
+          "map": "west_province_one",
+          "by": "on_foot",
+          "end": "dialog",
+          "route": [
+            {
+              "name": "ridge_top",
+              "to": [1050, 150],
+              "radius": 6
+            },
+            {
+              "name": "gate",
+              "to": [1080, 125],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "grunt_battle",
+        "kind": "trainer_battle",
+        "why": "the grunt's battle, as the fork's run_trainer_battle_press_A",
+        "args": {
+          "confirm_intro": true
+        }
+      },
+      {
+        "id": "after_grunt",
+        "kind": "mash_until_overworld",
+        "why": "the talk after the battle, as the fork's clear_dialog to the overworld",
+        "args": {}
+      }
+    ]
+  }
+}
