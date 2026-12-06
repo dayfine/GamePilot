@@ -271,7 +271,7 @@ let walk_in_time =
   {|{"id": "into_forest", "kind": "walk", "args": {"toward": "north", "until": "forest_sign"},
      "declared_after": {"place": "Forest"}, "time_limit_s": 600}|}
 
-(* The time limit as printed; Test_time_limit decodes it. *)
+(* The time limit as printed; Test_time_limit runs it. *)
 let time_limit_cases =
   [
     case "an event's own time limit: printed with it"
