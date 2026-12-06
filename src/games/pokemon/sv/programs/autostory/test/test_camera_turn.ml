@@ -27,9 +27,10 @@ let fake_game_steps readings =
               queue := rest;
               r);
       submit =
-        (fun _ ->
-          incr pushes;
-          ());
+        (fun cs ->
+          (* A wait alone pushes nothing. *)
+          if List.exists (function Wire.Wait _ -> false | _ -> true) cs then
+            incr pushes);
       unlock_minimap = (fun () -> Ok ());
       log = (fun _ -> ());
     }
@@ -48,6 +49,18 @@ let test_retries_transient_unread _ =
   in
   let res = CT.face steps ~heading_deg:270. in
   assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that !pushes (equal_to 1)
+
+(* A wild Pokémon's icon on the N: the nudge does not uncover it, a wait
+   does. Each unread attempt reads 5 times. *)
+let test_hidden_north_waits_for_an_icon_to_move _ =
+  let unread n = List.init n (fun _ -> None) in
+  let steps, pushes =
+    fake_game_steps (unread 10 @ unread 5 @ [ Some (north_angle_of_deg 270.) ])
+  in
+  let res = CT.face steps ~heading_deg:270. in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  (* One nudge (a push), then waits, which push nothing. *)
   assert_that !pushes (equal_to 1)
 
 let test_fails_when_persistently_unread _ =
@@ -93,4 +106,6 @@ let () =
            >:: test_hidden_north_after_push_arrives;
            "a north hidden from the start is nudged into view"
            >:: test_hidden_north_at_start_nudges;
+           "a north still hidden after the nudge is waited for"
+           >:: test_hidden_north_waits_for_an_icon_to_move;
          ])

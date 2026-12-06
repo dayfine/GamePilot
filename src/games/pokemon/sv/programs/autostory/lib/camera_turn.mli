@@ -17,7 +17,9 @@
     when the N does not read; here an objective marker in the target's direction
     may hide it (the Academy's, facing north from its flypoint): a turn whose N
     vanishes right after a push toward the target has arrived, and a turn whose
-    N never read nudges the camera clockwise once (400 ms) and reads again. *)
+    N never read nudges the camera clockwise once (400 ms) and reads again. A
+    wild Pokémon's icon on the N turns with it, so an N still hidden after the
+    nudge is read again after 1 s, up to 3 times, before the turn fails. *)
 
 type game_steps = {
   read_north : unit -> float option;
