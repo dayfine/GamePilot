@@ -55,5 +55,8 @@ val walk_route :
   (unit, Engine_run.Failure.cause) result
 (** Walk [waypoints] in order using [by]'s physics. Stops early if
     [steps.check_interrupt ()] reports [Talk_started], and restarts the current
-    leg from a fresh position read after [Battle_over]. Returns [leg_off_target]
-    or [map_pin_not_read] on failure. *)
+    leg from a fresh position read after [Battle_over]. A read farther from the
+    last one than the hold could reach is a misread and is read again (3 times
+    at most); a missed read after a whole hold goes on from the spot the hold
+    aimed at, at most twice in a row. Returns [leg_off_target] or
+    [map_pin_not_read] on failure. *)
