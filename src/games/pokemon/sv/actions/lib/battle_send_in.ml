@@ -11,16 +11,32 @@ let confirm_send_in ~log slot =
   wait_ms settle_ms;
   if Option.is_none (party_menu ()) then true
   else (
-    press ~cooldown_ms:settle_ms Wire.B;
+    (* A fainted member's refusal: one B finishes its line, one closes it. *)
+    List.iter (press ~cooldown_ms:settle_ms) [ Wire.B; Wire.B ];
     false)
 
 let send_in_slot ~log slot =
   step_cursor ~read:party_menu ~max_steps:party_slots slot
   && confirm_send_in ~log slot
 
-let send_in ~log ~slot =
+(* Each slot in turn; the game refuses a fainted one. *)
+let send_in_any ~log slot =
   let backups = List.init (party_slots - 1) (fun index -> index + 1) in
   send_in_slot ~log slot
   || List.exists
        (fun backup -> backup <> slot && send_in_slot ~log backup)
        backups
+
+(* A double reads the bars (two on the field); a single tries slots in turn. *)
+let send_in ~log ~double ~slot =
+  let screen () =
+    Option.bind (read_frame ()) (fun m ->
+        Option.map (fun _ -> m) (Battle_party_menu.read m))
+  in
+  let pick m = Battle_party_health.pick m ~bench:2 ~preferred:slot in
+  match
+    if double then Option.bind (wait_until ~timeout_ms:settle_ms screen) pick
+    else None
+  with
+  | Some able -> send_in_slot ~log able
+  | None -> send_in_any ~log slot

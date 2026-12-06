@@ -60,6 +60,7 @@ module Action = struct
         heal_max_uses : int;
         terastallize : bool;
         confirm_intro : bool;
+        double : bool;
       }
     | Olive_roll
     | Fly of {

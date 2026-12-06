@@ -76,11 +76,11 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
       let result = walk_and_talk (Walk_and_talk.dismount ~name) in
       if Result.is_ok result then travel := Sv_rules.Walk_args.On_foot;
       result
-  | Trainer_battle { heal_max_uses; terastallize; confirm_intro } ->
+  | Trainer_battle { heal_max_uses; terastallize; confirm_intro; double } ->
       Result.map_error
         (Engine_run.Failure.cause ~repeats:false "trainer_battle")
         (Sv_actions.Trainer_battle.run ~heal_max_uses ~terastallize
-           ~confirm_intro ~picture:backend.viewport ~log ())
+           ~confirm_intro ~double ~picture:backend.viewport ~log ())
   | Olive_roll ->
       walk_and_talk (Walk_and_talk.olive_roll ~picture:backend.viewport ~name)
   | Fly { zoom; route; _ } ->

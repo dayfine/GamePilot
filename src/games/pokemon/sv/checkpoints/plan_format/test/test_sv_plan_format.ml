@@ -104,6 +104,7 @@ type action = Sv_rules.Action.t =
       heal_max_uses : int;
       terastallize : bool;
       confirm_intro : bool;
+      double : bool;
     }
   | Olive_roll
   | Fly of { from : string; to_ : string; zoom : map_zoom; route : fly_route }
@@ -454,24 +455,58 @@ let decode_cases =
     "trainer_battle default heal_max_uses and terastallize"
     >:: decodes_to "trainer_battle" {|{}|}
           (Trainer_battle
-             { heal_max_uses = 0; terastallize = false; confirm_intro = false });
+             {
+               heal_max_uses = 0;
+               terastallize = false;
+               confirm_intro = false;
+               double = false;
+             });
     "trainer_battle with heal_max_uses"
     >:: decodes_to "trainer_battle" {|{"heal_max_uses": 5}|}
           (Trainer_battle
-             { heal_max_uses = 5; terastallize = false; confirm_intro = false });
+             {
+               heal_max_uses = 5;
+               terastallize = false;
+               confirm_intro = false;
+               double = false;
+             });
     "trainer_battle with terastallize"
     >:: decodes_to "trainer_battle" {|{"terastallize": true}|}
           (Trainer_battle
-             { heal_max_uses = 0; terastallize = true; confirm_intro = false });
+             {
+               heal_max_uses = 0;
+               terastallize = true;
+               confirm_intro = false;
+               double = false;
+             });
     "trainer_battle with heal_max_uses and terastallize"
     >:: decodes_to "trainer_battle"
           {|{"heal_max_uses": 5, "terastallize": true}|}
           (Trainer_battle
-             { heal_max_uses = 5; terastallize = true; confirm_intro = false });
+             {
+               heal_max_uses = 5;
+               terastallize = true;
+               confirm_intro = false;
+               double = false;
+             });
     "trainer battle can accept a challenge in its intro"
     >:: decodes_to "trainer_battle" {|{"confirm_intro": true}|}
           (Trainer_battle
-             { heal_max_uses = 0; terastallize = false; confirm_intro = true });
+             {
+               heal_max_uses = 0;
+               terastallize = false;
+               confirm_intro = true;
+               double = false;
+             });
+    "trainer battle in a double battle"
+    >:: decodes_to "trainer_battle" {|{"confirm_intro": true, "double": true}|}
+          (Trainer_battle
+             {
+               heal_max_uses = 0;
+               terastallize = false;
+               confirm_intro = true;
+               double = true;
+             });
     "trainer_battle negative heal_max_uses refused"
     >:: refused "trainer_battle" {|{"heal_max_uses": -1}|}
           "heal_max_uses must be non-negative.";
