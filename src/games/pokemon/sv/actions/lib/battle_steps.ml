@@ -1,30 +1,18 @@
 open Sv_readers
 module B = Pokemon_battle.Battle
 module L = Pokemon_battle.Level_up
+open Battle_press
 
-let press_hold_ms = 80
 let dialog_cooldown_ms = 250
-let nav_cooldown_ms = 200
-let settle_ms = 450
 let bag_open_timeout_ms = 1_200
 let bag_settle_ms = 1_200
 let bag_apply_wait_ms = 2_000
 let move_open_timeout_ms = 2_500
 let refuse_check_ms = 3_200
 let post_battle_a_after_ms = 65_000
-let poll_ms = 120
 let battle_menu_slots = 4
-let party_slots = 6
 let bag_slot = 2
 let bag_back_attempts = 3
-let submit cs = ignore (Effects.submit cs : Wire.batch_done)
-
-let press ?(cooldown_ms = nav_cooldown_ms) b =
-  submit [ Wire.press ~hold_ms:press_hold_ms ~cooldown_ms [ b ] ]
-
-let wait_ms ms = submit [ Wire.press ~hold_ms:0 ~cooldown_ms:ms [] ]
-let now_ms () = int_of_float (Effects.now ())
-let read_frame () = Switch.Fresh_frame.read ()
 
 let overworld_shown () =
   Option.fold ~none:false ~some:Overworld.shown (read_frame ())
@@ -39,29 +27,6 @@ let probes ?(with_hp = false) ~picture () =
   @ Battle_move_menu.probes ~picture
   @ Battle_party_menu.probes ~picture
   @ if with_hp then Battle_hp.probes ~picture else []
-
-let wait_until ~timeout_ms pred =
-  let deadline = now_ms () + timeout_ms in
-  let rec loop () =
-    match pred () with
-    | Some v -> Some v
-    | None when now_ms () >= deadline -> None
-    | None ->
-        wait_ms poll_ms;
-        loop ()
-  in
-  loop ()
-
-let step_cursor ~read ~max_steps target =
-  let rec loop steps =
-    match wait_until ~timeout_ms:settle_ms read with
-    | Some cur when cur = target -> true
-    | Some cur when steps < max_steps ->
-        press (if target > cur then Wire.Down else Wire.Up);
-        loop (steps + 1)
-    | _ -> false
-  in
-  loop 0
 
 let confirm_switch_in ~seen_battle =
   match read_frame () with
@@ -159,27 +124,6 @@ let use_move ~log ~terastallize ~terastallized ~slot ~target:_ ~expect:_ =
   | None -> B.Not_done "SV move menu did not open"
   | Some _ -> pick_move_slot ~log ~terastallize ~terastallized slot
 
-let confirm_send_in ~log slot =
-  log (Printf.sprintf "SV battle: sending in party slot %d" slot);
-  press ~cooldown_ms:settle_ms Wire.A;
-  press ~cooldown_ms:settle_ms Wire.A;
-  wait_ms settle_ms;
-  if Option.is_none (party_menu ()) then true
-  else (
-    press ~cooldown_ms:settle_ms Wire.B;
-    false)
-
-let send_in_slot ~log slot =
-  step_cursor ~read:party_menu ~max_steps:party_slots slot
-  && confirm_send_in ~log slot
-
-let send_in ~log ~slot =
-  let backups = List.init (party_slots - 1) (fun index -> index + 1) in
-  send_in_slot ~log slot
-  || List.exists
-       (fun backup -> backup <> slot && send_in_slot ~log backup)
-       backups
-
 let rec press_times n button =
   if n > 0 then (
     press button;
@@ -237,7 +181,7 @@ let make ?(terastallize = false) ?(confirm_intro = false) ~log () :
     next_event = next_event ~seen_battle ~confirm_intro;
     use_move = use_move ~log ~terastallize ~terastallized;
     switch_to = (fun ~slot:_ -> false);
-    send_in = send_in ~log;
+    send_in = Battle_send_in.send_in ~log;
     run = (fun () -> ());
     use_item = use_item ~log;
     level_up = noop_level_up;
