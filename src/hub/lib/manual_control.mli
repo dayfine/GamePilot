@@ -21,6 +21,14 @@ type console_steps = {
       (** asks whatever holds the console to stop (gamepilot stop) *)
   tap : port:int -> Wire.button -> (Wire.batch_done, string) result;
       (** one tap on the daemon at that RPC port ({!Daemon_tap.tap}) *)
+  tilt :
+    port:int ->
+    Daemon_tap.side ->
+    Wire.stick ->
+    hold_ms:int ->
+    (Wire.batch_done, string) result;
+      (** one stick tilted for [hold_ms] on the daemon at that RPC port
+          ({!Daemon_tap.tilt}) *)
   now_ms : unit -> int;  (** Unix time in ms *)
 }
 (** What manual control reads and does on the consoles. *)
@@ -54,20 +62,25 @@ val access : t -> Manual_access.access
 type action =
   | Start  (** take it: drive its session, or start one *)
   | Press  (** one tap, the body naming the button *)
+  | Stick  (** one stick tilt, the body naming the stick, tilt and hold *)
   | Leave  (** stop driving it *)
 
 val action_of_path : string -> (string * action) option
-(** The console ID and action of [/api/consoles/<id>/manual/start], [.../press]
-    or [.../stop]; [None] for any other path. *)
+(** The console ID and action of [/api/consoles/<id>/manual/start], [.../press],
+    [.../stick] or [.../stop]; [None] for any other path. *)
 
 val handle :
   t -> string -> action -> body:string -> (Yojson.Safe.t, int * string) result
 (** Does the action on the console: its state as {!status_json} gives one
     console, or for a tap [console], [button], [batch_id], [seq] and [t_ms] once
-    the daemon has pressed it. [Error (code, why)]: 400 for an unknown button,
-    409 when a run holds the console, Off or a reservation refuses it, its
-    session cannot be started, it is not driven, or the daemon refused the tap,
-    503 while its session starts. *)
+    the daemon has pressed it. A tilt's body is
+    [{"stick": "left"|"right", "x": X, "y": Y, "hold_ms": N}] (x and y in -1..1,
+    +x right, +y up; N in 20..1000); its answer has [console], [stick], [x],
+    [y], [hold_ms], [batch_id], [seq] and [t_ms]. A tap or a tilt restarts the
+    idle time. [Error (code, why)]: 400 for an unknown button or a bad tilt, 409
+    when a run holds the console, Off or a reservation refuses it, its session
+    cannot be started, it is not driven, or the daemon refused the input, 503
+    while its session starts. *)
 
 val sweep : t -> unit
 (** Leaves each console idle past [idle_ms], and forgets one whose session is
