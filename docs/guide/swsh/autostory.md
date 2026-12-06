@@ -1,6 +1,6 @@
 # AutoStory
 
-Plays Pokémon Sword and Shield through the early story and the Dynamax Adventure explanation in the Crown Tundra Max Lair.
+Plays Pokémon Sword and Shield's story from a new game, checkpoint by checkpoint.
 
 <!-- generated:backends -->
 Runs on: the Switch.
@@ -70,7 +70,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 01.25-max-lair-explanation | Hear the Dynamax Adventure explanation and let Peony leave |
 | 02.01-max-lair-to-crown-tundra-station | Walk from the Max Lair to Crown Tundra Station |
 
-<!-- plans: 804a957e2975 -->
+<!-- plans: ec06ef87f6e6 -->
 <!-- /generated -->
 
 ## When it stops
