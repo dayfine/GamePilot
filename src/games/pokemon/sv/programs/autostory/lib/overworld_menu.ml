@@ -272,7 +272,7 @@ let fly steps ~zoom ~(route : Sv_rules.Fly_route.t) =
   move_cursor steps route;
   fly_here steps
 
-(* The fork's ZL in attempt_fly_to_overlapping_flypoint. *)
+(* The fork's ZL before its fly to the flypoint the player stands on. *)
 let overlap_zoom_out = { Input.hold = 320; release = 800 }
 
 let fly_to_overlapping_flypoint steps =

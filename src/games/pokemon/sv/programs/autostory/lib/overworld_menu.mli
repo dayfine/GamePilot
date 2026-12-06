@@ -86,13 +86,13 @@ val fly_here : game_steps -> (unit, Engine_run.Failure.cause) result
 
 val fly_to_overlapping_flypoint :
   game_steps -> (unit, Engine_run.Failure.cause) result
-(** The fork's [fly_to_overlapping_flypoint] (PokemonSV_WorldNavigation.cpp),
-    which its AutoStory segments call to prove a walk ended at a Pokémon Center:
-    opens the map with Y (the cursor on the player), clears its "Switching
-    between Maps" page as {!fly} does, zooms out once with ZL (320 ms, 800 ms
-    after), then {!fly_here}. A menu with no "Fly here" (no flypoint under the
-    player) fails as [fly_failed], where the fork fails with "Failed to reset to
-    overlapping Pokecenter.". The fork's map opening also waits for the
-    overworld and fixes a rotating map, and a wild battle that starts is played
-    out and the fly tried again; here the event before it ends in the overworld,
-    and a battle fails the fly. *)
+(** As the fork's fly to the flypoint the player stands on
+    (PokemonSV_WorldNavigation.cpp), which its AutoStory segments use to prove a
+    walk ended at a Pokémon Center: opens the map with Y (the cursor on the
+    player), clears its "Switching between Maps" page as {!fly} does, zooms out
+    once with ZL (320 ms, 800 ms after), then {!fly_here}. A menu with no "Fly
+    here" (no flypoint under the player) fails as [fly_failed], where the fork
+    fails with "Failed to reset to overlapping Pokecenter.". The fork's map
+    opening also waits for the overworld and fixes a rotating map, and a wild
+    battle that starts is played out and the fly tried again; here the event
+    before it ends in the overworld, and a battle fails the fly. *)
