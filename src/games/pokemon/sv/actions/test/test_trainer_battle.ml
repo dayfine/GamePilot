@@ -432,7 +432,7 @@ let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 
 let titan_phase () =
   (Titan_battle.live_game_steps ~picture ~log:ignore).play_phase
-    ~end_on_dialog:true
+    ~end_on_dialog:true ~double:false
 
 (* A Titan phase to its talk: a move, then the talk prints (nothing pressed)
    and ends the phase once its arrow shows, the talk left for the next step. *)

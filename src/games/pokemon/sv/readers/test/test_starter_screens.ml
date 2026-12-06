@@ -119,6 +119,26 @@ let test_blueberry_party_card _ =
     (Menu_highlight.shown (party { r = 209.; g = 194.; b = 42. } 24.))
     (equal_to false)
 
+(* Skeledirge's long name and icon over the lead card's strip (02.25
+   testing-10, 2026-12-06, Scarlet, zh-Hant): uneven, but no blue. *)
+let test_long_name_party_card _ =
+  let m : Effects.measurements =
+    {
+      seq = 1;
+      t_ms = 0.;
+      probes =
+        [
+          ( "sv.menu_party",
+            Wire.Color_stats
+              {
+                mean = { r = 203.; g = 156.; b = 14. };
+                stddev = { r = 60.; g = 60.; b = 50. };
+              } );
+        ];
+    }
+  in
+  assert_that (Menu_highlight.shown m) (equal_to true)
+
 let () =
   run_test_tt_main
     ("SV starter screens"
@@ -128,6 +148,8 @@ let () =
            "a white stair is no grey box" >:: white_stair;
            "Blueberry's lit party card is the menu"
            >:: test_blueberry_party_card;
+           "a long name over the lit party card is the menu"
+           >:: test_long_name_party_card;
          ]
          @ List.map frame_case expected
          @ List.map shifted_case shifted)

@@ -120,12 +120,31 @@ let titan_end ~where args =
       | Some ends -> Ok ends
       | None -> F.error "%send must be \"dialog\" or \"overworld\"." where)
 
+let double_phases ~where ~phases args =
+  match List.assoc_opt "double_phases" args with
+  | None -> Ok []
+  | Some (`List items) ->
+      let in_range = function
+        | `Int p when p >= 1 && p <= phases -> Some p
+        | _ -> None
+      in
+      let ps = List.filter_map in_range items in
+      if List.length ps = List.length items then Ok ps
+      else
+        F.error "%sdouble_phases must be phase numbers from 1 to %d." where
+          phases
+  | Some _ -> F.error "%sdouble_phases must be a list of phase numbers." where
+
 let titan_battle ~where args =
-  let* () = known_fields_only ~where [ "phases"; "end" ] args in
+  let* () =
+    known_fields_only ~where [ "phases"; "end"; "double_phases" ] args
+  in
   let* phases = int_or ~where ~default:1 "phases" args in
   let* ends = titan_end ~where args in
   if phases < 1 then F.error "%sphases must be at least 1." where
-  else Ok (T.Action.Titan_battle { phases; ends })
+  else
+    let* double_phases = double_phases ~where ~phases args in
+    Ok (T.Action.Titan_battle { phases; ends; double_phases })
 
 let action_of_plan ~game:_ = function
   | "opening_movie" -> Some (no_args_action T.Action.Opening_movie)
@@ -139,7 +158,10 @@ let action_of_plan ~game:_ = function
   | "trainer_battle" -> Some trainer_battle
   | "titan_battle" -> Some titan_battle
   | "olive_roll" -> Some (no_args_action T.Action.Olive_roll)
+  | "star_barrage" -> Some Barrage_decode.star_barrage
   | "fly" -> Some fly
+  | "fly_to_overlapping_flypoint" ->
+      Some (no_args_action T.Action.Fly_to_overlapping_flypoint)
   | _ -> None
 
 let postconditions_of_plan ~where obj = known_fields_only ~where [] obj

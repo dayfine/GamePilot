@@ -19,6 +19,8 @@ type screen = {
   map : Sv_readers.Map_screen.t;  (** {!Sv_readers.Map_screen.read}. *)
   map_region : Sv_readers.Map_region.t option;
       (** {!Sv_readers.Map_region.read}, while a fly holds its probes. *)
+  place_menu : Sv_readers.Map_place_menu.t;
+      (** {!Sv_readers.Map_place_menu.read}, while a fly holds its probes. *)
   north : float option;  (** {!Sv_readers.Radar_north.read}: the N's angle. *)
 }
 (** What the checkpoint reads on screen. *)
@@ -125,16 +127,12 @@ val open_menu :
 (** {!Overworld_menu.open_menu}: X, and X again whenever the overworld shows,
     until the main menu. *)
 
-val fly :
-  game_steps ->
-  name:string ->
-  zoom:Sv_rules.Action.map_zoom ->
-  route:Sv_rules.Fly_route.t ->
-  (unit, Engine_run.Failure.cause) result
-(** {!Overworld_menu.fly}: open the map, switch to the route's region when it
-    names one, zoom, move the cursor along the route, and confirm fast travel
-    until back in the overworld. Subscribes {!Sv_readers.Map_region.probes} for
-    the fly alone. *)
+val menu_steps :
+  ?no_dialog:bool -> game_steps -> name:string -> Overworld_menu.game_steps
+(** The menu steps of an event named [name] ({!Overworld_menu}), as its
+    [open_menu] and [ensure_overworld] use them and a fly
+    ({!Overworld_menu.fly}) does: the overworld read only with no dialog box
+    when [no_dialog] (default false). *)
 
 val olive_roll :
   game_steps ->
@@ -147,3 +145,10 @@ val olive_roll :
 val battle_steps : game_steps -> name:string -> Walk_wild_battle.game_steps
 (** The reads and presses {!Walk_wild_battle} needs, from a walk's [game_steps];
     its failures and log lines are named [name]. *)
+
+val face_heading :
+  game_steps ->
+  name:string ->
+  heading_deg:float ->
+  (unit, Engine_run.Failure.cause) result
+(** {!Camera_turn.face}: turn the camera to a compass heading. *)

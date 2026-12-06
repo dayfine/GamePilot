@@ -6,6 +6,7 @@ type screen = {
   overworld : bool;
   map : Sv_readers.Map_screen.t;
   map_region : Sv_readers.Map_region.t option;
+  place_menu : Sv_readers.Map_place_menu.t;
   north : float option;
 }
 
@@ -16,6 +17,7 @@ let nothing =
     overworld = false;
     map = Not_shown;
     map_region = None;
+    place_menu = No_menu;
     north = None;
   }
 
@@ -46,7 +48,8 @@ let log steps ~name line = steps.log ("SV " ^ name ^ ": " ^ line)
 
 let menu_screen ~no_dialog (s : screen) : Overworld_menu.screen =
   let overworld = s.overworld && ((not no_dialog) || s.dialog = No_dialog) in
-  { overworld; menu_open = s.menu_open; map = s.map; map_region = s.map_region }
+  let { menu_open; map; map_region; place_menu; _ } = s in
+  { overworld; menu_open; map; map_region; place_menu }
 
 let menu_steps ?(no_dialog = false) steps ~name : Overworld_menu.game_steps =
   {
@@ -134,9 +137,8 @@ let map_walk_steps steps ~name ~map ~ride ~expect_talk ~until :
     log = steps.log;
   }
 
-let play_stick steps ({ x; y; hold_ms } : Walk.stick_move) =
-  if hold_ms > 0 then
-    Input.stick_with steps.submit (x, y) ~hold_ms ~release_ms:indoor_release_ms;
+let play_stick steps move =
+  Input.stick_move steps.submit move ~release_ms:indoor_release_ms;
   Ok ()
 
 let rec play_rest ~stop ~on_stop step = function
@@ -276,9 +278,6 @@ let ensure_overworld steps ~name =
   Overworld_menu.ensure_overworld (menu_steps ~no_dialog:true steps ~name)
 
 let open_menu steps ~name = Overworld_menu.open_menu (menu_steps steps ~name)
-
-let fly steps ~name ~zoom ~route =
-  Overworld_menu.fly (menu_steps steps ~name) ~zoom ~route
 
 let olive_steps steps ~name : Olive_roll.game_steps =
   {
