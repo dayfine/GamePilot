@@ -12,7 +12,6 @@ val legs :
     remainder under 250 ms is dropped, except on a last leg that ends on an
     endpoint, which keeps at least 250 ms to look for it. *)
 
-val walk :
-  Swsh_rules.walk -> completed:int -> elapsed_ms:int -> Swsh_rules.walk
+val walk : Swsh_rules.walk -> completed:int -> elapsed_ms:int -> Swsh_rules.walk
 (** The walk with its {!legs} left, no wait before it, and its earliest end
     moved up by [elapsed_ms]. *)
