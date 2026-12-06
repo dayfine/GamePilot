@@ -28,9 +28,10 @@ let fake_game_steps ?(by_map = []) readings =
               queue := rest;
               r);
       submit =
-        (fun _ ->
-          incr pushes;
-          ());
+        (fun cs ->
+          (* A wait alone pushes nothing. *)
+          if List.exists (function Wire.Wait _ -> false | _ -> true) cs then
+            incr pushes);
       read_north_by_map =
         (fun () ->
           match !map_queue with
@@ -62,11 +63,13 @@ let test_retries_transient_unread _ =
    does. Each unread attempt reads 5 times. *)
 let test_hidden_north_waits_for_an_icon_to_move _ =
   let unread n = List.init n (fun _ -> None) in
-  let steps, _ =
+  let steps, pushes =
     fake_game_steps (unread 10 @ unread 5 @ [ Some (north_angle_of_deg 270.) ])
   in
   let res = CT.face steps ~heading_deg:270. in
-  assert_that res (is_ok_and_holds (equal_to ()))
+  assert_that res (is_ok_and_holds (equal_to ()));
+  (* One nudge (a push), then waits, which push nothing. *)
+  assert_that !pushes (equal_to 1)
 
 (* The N stays hidden: the nudge and the waits fail, the map gives 260 deg,
    one push, then 270 deg from the map again. *)
