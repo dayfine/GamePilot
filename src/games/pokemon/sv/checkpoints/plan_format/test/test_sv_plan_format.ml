@@ -33,6 +33,7 @@ type stick_move = Sv_rules.Walk_args.stick_move = {
   x : float;
   y : float;
   hold_ms : int;
+  jump : bool;
 }
 [@@deriving show]
 
@@ -91,6 +92,12 @@ type fly_route = Sv_rules.Fly_route.t = {
 type titan_end = Sv_rules.Action.titan_end = Closing_dialog | Overworld
 [@@deriving show]
 
+type barrage_step = Sv_rules.Barrage_step.t =
+  | Hold of int
+  | Face of float
+  | Lets_go
+[@@deriving show]
+
 type action = Sv_rules.Action.t =
   | Opening_movie
   | Walk of walk
@@ -112,7 +119,13 @@ type action = Sv_rules.Action.t =
     }
   | Titan_battle of { phases : int; ends : titan_end; double_phases : int list }
   | Olive_roll
+  | Star_barrage of {
+      steps : barrage_step list;
+      lets_go_wait_ms : int;
+      end_wait_ms : int;
+    }
   | Fly of { from : string; to_ : string; zoom : map_zoom; route : fly_route }
+  | Fly_to_overlapping_flypoint
 [@@deriving show]
 
 let where = "f: checkpoint.events[1].args."
@@ -307,7 +320,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               path = Sticks [ { x = 0.; y = 1.; hold_ms = 500 } ];
+               path = Sticks [ { x = 0.; y = 1.; hold_ms = 500; jump = false } ];
                until = None;
              });
     "by ride, recentered with L first"
@@ -391,8 +404,8 @@ let decode_cases =
                path =
                  Sticks
                    [
-                     { x = -1.; y = 0.; hold_ms = 3200 };
-                     { x = 0.; y = -1.; hold_ms = 2400 };
+                     { x = -1.; y = 0.; hold_ms = 3200; jump = false };
+                     { x = 0.; y = -1.; hold_ms = 2400; jump = false };
                    ];
                until = None;
              });
@@ -407,12 +420,22 @@ let decode_cases =
                path =
                  Sticks
                    [
-                     { x = 0.; y = 1.; hold_ms = 2000 };
-                     { x = 0.; y = -1.; hold_ms = 0 };
-                     { x = -1.; y = 0.; hold_ms = 300 };
-                     { x = 1.; y = 0.; hold_ms = 400 };
-                     { x = 0.5; y = 0.5; hold_ms = 600 };
+                     { x = 0.; y = 1.; hold_ms = 2000; jump = false };
+                     { x = 0.; y = -1.; hold_ms = 0; jump = false };
+                     { x = -1.; y = 0.; hold_ms = 300; jump = false };
+                     { x = 1.; y = 0.; hold_ms = 400; jump = false };
+                     { x = 0.5; y = 0.5; hold_ms = 600; jump = false };
                    ];
+               until = None;
+             });
+    "a stick move with a jump (Cascarrafa's lift, the fork's checkpoint 35)"
+    >:: decodes_to "walk"
+          {|{"by": "ride", "sticks": [["forward", 1600, "jump"]]}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               path = Sticks [ { x = 0.; y = 1.; hold_ms = 1600; jump = true } ];
                until = None;
              });
     "an unknown stick direction refused"
@@ -549,6 +572,12 @@ let decode_cases =
     >:: refused "fly"
           {|{"from": "cortondo_gym", "to": "area_zero", "zoom": "far"}|}
           "unknown zoom \"far\" (expected keep, in, or out).";
+    "fly_to_overlapping_flypoint"
+    >:: decodes_to "fly_to_overlapping_flypoint" {|{}|}
+          Fly_to_overlapping_flypoint;
+    "fly_to_overlapping_flypoint takes no args"
+    >:: refused "fly_to_overlapping_flypoint" {|{"to": "area_zero"}|}
+          "to is not a known field.";
   ]
 
 (* What an event of a decoded plan does, for comparing a plan's events whole. *)
@@ -674,10 +703,39 @@ let titan_cases =
           "double is not a known field.";
   ]
 
+let barrage_cases =
+  [
+    "a barrage's steps with the fork's waits"
+    >:: decodes_to "star_barrage"
+          {|{"steps": [["hold", 2000], ["face", 188.2], ["face", 90],
+                       ["lets_go"]]}|}
+          (Star_barrage
+             {
+               steps = [ Hold 2000; Face 188.2; Face 90.; Lets_go ];
+               lets_go_wait_ms = 6000;
+               end_wait_ms = 20000;
+             });
+    "a barrage's own waits"
+    >:: decodes_to "star_barrage"
+          {|{"steps": [["lets_go"]], "lets_go_wait_ms": 5000,
+             "end_wait_ms": 0}|}
+          (Star_barrage
+             { steps = [ Lets_go ]; lets_go_wait_ms = 5000; end_wait_ms = 0 });
+    "no steps refused"
+    >:: refused "star_barrage" {|{"steps": []}|}
+          "steps must be a list of at least one step.";
+    "an unknown step refused"
+    >:: refused "star_barrage" {|{"steps": [["run", 1000]]}|}
+          "steps must be [\"hold\", ms], [\"face\", degrees] or [\"lets_go\"].";
+    "a negative wait refused"
+    >:: refused "star_barrage" {|{"steps": [["lets_go"]], "end_wait_ms": -1}|}
+          "end_wait_ms must be a non-negative integer.";
+  ]
+
 let () =
   run_test_tt_main
     ("SV plan format"
-    >::: decode_cases @ battle_cases @ titan_cases
+    >::: decode_cases @ battle_cases @ titan_cases @ barrage_cases
          @ [
              enter_door_case;
              "01.06's plan: save, walk, mash, verify overworld"
