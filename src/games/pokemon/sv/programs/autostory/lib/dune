@@ -7,7 +7,7 @@
   gamepilot.sv_rules
   gamepilot.sv_readers
   gamepilot.sv_actions
-  gamepilot.stick_walk
+  gamepilot.sv_walk
   gamepilot.engine_run
   gamepilot.effects
   gamepilot.wire

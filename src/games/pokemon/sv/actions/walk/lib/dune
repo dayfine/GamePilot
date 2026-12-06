@@ -1,0 +1,13 @@
+(library
+ (name sv_walk)
+ (public_name gamepilot.sv_walk)
+ (libraries
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.stick_walk
+  gamepilot.engine_run
+  gamepilot.repo_io
+  gamepilot.sv_rules
+  gamepilot.sv_readers
+  gamepilot.sv_actions))

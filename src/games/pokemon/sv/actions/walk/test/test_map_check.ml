@@ -7,8 +7,8 @@
 
 open OUnit2
 open Matchers
-module MC = Sv_autostory.Map_check
-module OM = Sv_autostory.Overworld_menu
+module MC = Sv_walk.Map_check
+module OM = Sv_walk.Overworld_menu
 module Position = Sv_readers.Minimap_position
 
 type stage = Overworld | Map

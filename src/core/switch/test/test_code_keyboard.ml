@@ -4,7 +4,7 @@
    Japanese capture and the fork's German one, images/keyboard) and on the
    code keyboard itself (dark theme, empty, cursor on "1": console B's
    Mystery Gift code entry, 2026-11-25), with their
-   colors shifted as well (fixtures/code_keyboard.shifted.probes.jsonl). The
+   colors shifted as well (fixtures/keyboard.shifted.probes.jsonl). The
    dark HOME menu and the user select pass the dark-grey test and
    show a cyan cursor of their own, so they read as the keyboard: the steps
    look for it only right after Mystery Gift's code entry, where neither
@@ -28,12 +28,10 @@ let typed ?(from = K.first_key) code () =
   | Error e -> "error: " ^ e
 
 let case name input expectation : Table_test.case = { name; input; expectation }
-
-let fixtures =
-  Image_probe_fixtures.read_image_probes "code_keyboard.probes.jsonl"
+let fixtures = Image_probe_fixtures.read_image_probes "keyboard.probes.jsonl"
 
 let shifted =
-  Image_probe_fixtures.read_image_probes "code_keyboard.shifted.probes.jsonl"
+  Image_probe_fixtures.read_image_probes "keyboard.shifted.probes.jsonl"
 
 let text probes =
   let m : Wire.frame = { seq = 1; t_ms = 0.; probes } in
