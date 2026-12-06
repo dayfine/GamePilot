@@ -36,6 +36,8 @@
   fly_blueberry_to_academy.plan.json
   ride_into_academy.wire.jsonl
   ride_into_academy.plan.json
+  academy_entrance.wire.jsonl
+  terarium.wire.jsonl
   ../../plans/00.01-opening-movie.plan.json
   ../../plans/00.00-new-game.plan.json
   ../../plans/01.01-options.plan.json
@@ -66,6 +68,8 @@
   ../../plans/02.08-cortondo-gym-entry.plan.json
   ../../plans/02.09-cortondo-gym-battle.plan.json
   ../../plans/02.11-bus-stop-to-mossui.plan.json
+  ../../plans/02.15-academy-entrance.plan.json
+  ../../plans/02.16-terarium.plan.json
   ../../../../assets/maps/kitakami_road.pgm
   ../../../../assets/maps/poco_path.pgm
   ../../../../assets/maps/los_platos_mesagoza.pgm
@@ -337,3 +341,19 @@
   (with-stdout-to
    ride_into_academy.wire.jsonl
    (run gzip -dc ride_into_academy.wire.jsonl.gz))))
+
+(rule
+ (targets academy_entrance.wire.jsonl)
+ (deps academy_entrance.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   academy_entrance.wire.jsonl
+   (run gzip -dc academy_entrance.wire.jsonl.gz))))
+
+(rule
+ (targets terarium.wire.jsonl)
+ (deps terarium.wire.jsonl.gz)
+ (action
+  (with-stdout-to
+   terarium.wire.jsonl
+   (run gzip -dc terarium.wire.jsonl.gz))))
