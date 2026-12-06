@@ -36,6 +36,8 @@ To run 00.01-opening-movie alone, start during the opening movie, or while the s
 
 02.15-academy-entrance walks from the bridge through the gate into the entrance plaza, where Lacey's welcome starts. The welcome ends in a double battle against Lacey's Plusle and Minun at Lv. 70: the checkpoint fights it, picking each move's target and sending in the next healthy member when one faints, and moves on whether the party wins or loses. It ends when control returns on the battle court. This checkpoint is still in testing.
 
+02.16-terarium walks from the battle court into the ticket gates, takes the first destination (the Terarium) and walks down the tunnel until the Terarium's scene starts. Lacey's tour adds the Terarium's map and the Blueberry Pokédex, and the checkpoint ends when control returns on the Terarium's entrance overlook. It passed three times on Scarlet and once on Violet; it is still in testing.
+
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
@@ -57,7 +59,7 @@ The runner opens the main menu when saving after a checkpoint. With saving disab
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.15-academy-entrance --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.16-terarium --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -124,8 +126,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.13-academy-cyrano | Meet Director Cyrano at the Academy (The Indigo Disk) |
 | 02.14-blueberry-arrival | Travel to Blueberry Academy (The Indigo Disk) |
 | 02.15-academy-entrance | Blueberry Academy's entrance plaza and welcome |
+| 02.16-terarium | Blueberry Academy's Terarium |
 
-<!-- plans: 2d2e3fa7c26b -->
+<!-- plans: 0ecdd10ce233 -->
 <!-- /generated -->
 
 ## When it stops

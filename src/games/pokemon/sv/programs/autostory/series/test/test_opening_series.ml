@@ -169,6 +169,20 @@ let ride_into_academy_plan = "ride_into_academy.plan.json"
 let bus_stop_to_mossui_plan =
   Filename.concat plan_dir "02.11-bus-stop-to-mossui.plan.json"
 
+(* academy_entrance: 02.15-academy-entrance's Violet pass (en, 2026-12-05,
+   testing-27: along the bridge into the entrance plaza, the welcome double
+   battle with a refused move and a send-in by the party's HP bars, the talk
+   after it). Its save then failed (the menu cursor had been left on Options by
+   hand), so the log is cut where that save began and ends with a synthetic
+   unsubscribe and shutdown. Scarlet's passes were recorded before the HP-bar
+   send-in, whose probes the battle now subscribes. terarium: 02.16-terarium's
+   Scarlet pass (zh-Hant, 2026-12-05, testing-8: through the ticket gates, the
+   destination panel, down the tunnel, Lacey's tour, the end saved). *)
+let academy_entrance_plan =
+  Filename.concat plan_dir "02.15-academy-entrance.plan.json"
+
+let terarium_plan = Filename.concat plan_dir "02.16-terarium.plan.json"
+
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
 
@@ -375,6 +389,13 @@ let () =
            "recorded Kitakami bus stop to Mossui Town"
            >:: replay ~plan:bus_stop_to_mossui_plan
                  "bus_stop_to_mossui.wire.jsonl" 0;
+           "recorded Blueberry Academy entrance (welcome double battle, \
+            send-in by HP bars, up to its save)"
+           >:: replay ~plan:academy_entrance_plan "academy_entrance.wire.jsonl"
+                 0;
+           "recorded Terarium (ticket gates, tunnel, Lacey's tour)"
+           >:: replay ~save_end:true ~plan:terarium_plan
+                 ~options:[ "language=zh-Hant" ] "terarium.wire.jsonl" 0;
            "fly from Blueberry to the academy and in the doors"
            >:: replay ~plan:fly_blueberry_to_academy_plan
                  ~options:[ "language=zh-Hant" ]
