@@ -30,9 +30,10 @@ type game_steps = {
   read_screen : unit -> screen;
   read_position :
     map:string ->
+    last:Stick_walk.Map_leg.point option ->
     (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
-      (** Read the player's north-up minimap position on [map], for waypoint
-          routes. *)
+      (** Read the player's north-up minimap position on [map] near [last]
+          ({!Map_walk.game_steps}), for waypoint routes. *)
   read_battle_slot : unit -> int option;
       (** {!Sv_readers.Battle_menu.read} when resolving a non-overworld
           interrupt during a waypoint route. *)

@@ -21,7 +21,8 @@ let pt x y : Leg.point = { x; y }
 let wp ?(radius = 0.) name x y : Leg.waypoint =
   { name; pin = pt x y; stop_radius = radius }
 
-let fake_game_steps ?(talk_after = max_int) ?(flee_on_step = -1) positions =
+let fake_game_steps ?(talk_after = max_int) ?(flee_on_step = -1)
+    ?(lasts = ref []) positions =
   let queue = ref positions in
   let walks = ref [] in
   let turns = ref [] in
@@ -30,7 +31,8 @@ let fake_game_steps ?(talk_after = max_int) ?(flee_on_step = -1) positions =
   let steps : MW.game_steps =
     {
       read_position =
-        (fun () ->
+        (fun ~last ->
+          lasts := last :: !lasts;
           match !queue with
           | [] -> Ok None
           | p :: rest ->
@@ -169,6 +171,16 @@ let test_missed_read_reckons_hold _ =
   assert_that res (is_ok_and_holds (equal_to ()));
   assert_that (List.length !walks) (equal_to 2)
 
+let test_arrival_on_estimate_reads_near_it _ =
+  let lasts = ref [] in
+  let steps, _, _ = fake_game_steps ~lasts [ Some (pt 100. 100.); None ] in
+  let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "north" 100. 70. ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  let near_estimate (p : Leg.point) = Float.abs (p.y -. 70.) < 4. in
+  assert_that
+    (Option.map near_estimate (Option.join (List.nth_opt !lasts 0)))
+    (equal_to (Some true))
+
 let test_unmeasured_method_fails _ =
   let steps, _, _ = fake_game_steps [] in
   let res = MW.walk_route steps ~name:"test" ~by:Glide [ wp "goal" 100. 70. ] in
@@ -196,6 +208,8 @@ let () =
            >:: test_misread_far_away_is_dropped;
            "a missed read after a hold takes the hold's end"
            >:: test_missed_read_reckons_hold;
+           "an arrival on an estimate reads once more near it"
+           >:: test_arrival_on_estimate_reads_near_it;
            "unmeasured move method fails with bad_args"
            >:: test_unmeasured_method_fails;
          ])
