@@ -253,7 +253,7 @@ let test_walk_clearing_battles_dialog_on_the_way () =
   let leg ms = { Engine_rules.Stick_leg.angle_deg = 270.; walk_ms = ms } in
   let battle_walk : Swsh_rules.walk =
     {
-      legs = [ leg 600; leg 600 ];
+      legs = [ leg 1200 ];
       wait_before_ms = 0;
       earliest_end_ms = 0;
       endpoint = Some Fade_white;
@@ -313,7 +313,9 @@ let test_walk_clearing_battles_dialog_on_the_way () =
       log = ignore;
     }
   in
-  assert (Story.run story_steps walk_plan = Ok ());
+  (match Story.run story_steps walk_plan with
+  | Ok () -> ()
+  | Error f -> failwith (Story.failure_to_string f));
   assert (!mashed = 1)
 
 let test_walk_clearing_battles_endpoint_during_stall () =
