@@ -38,8 +38,8 @@
             },
             {
               "name": "grass_east_2",
-              "to": [460, 478],
-              "radius": 8
+              "to": [472, 474],
+              "radius": 10
             },
             {
               "name": "road_join",
