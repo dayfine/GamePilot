@@ -65,7 +65,7 @@ const manual = {
   stickKeys: new Set(), // codes of the stick keys held down
   padTilt: { left: [0, 0], right: [0, 0] }, // the gamepad's sticks, past the deadzone
   padButtons: [], // the gamepad's buttons down at the last poll
-  gamepad: undefined, // the connected gamepad's id, null for none, undefined before the first poll
+  gamepad: undefined, // the gamepad line shown, undefined before the first poll
   streaming: false,
 };
 
@@ -369,24 +369,36 @@ async function streamSticks() {
 // The connected gamepad, polled: its sticks past the deadzone stream tilts
 // (the Gamepad API's +y is down, the protocol's up), and a button going down
 // taps its Switch button. A browser shows a pad only once one of its buttons
-// is pressed while the page has focus.
+// is pressed while the page has focus. Every open page sees the same pad, so
+// it drives only while this page has focus: with two consoles driven in two
+// tabs, a press reaches only the one in front.
 function deadzone(x, y) {
   return Math.hypot(x, y) < MANUAL_DEADZONE ? [0, 0] : [x, -y];
+}
+
+// The gamepad line: the pad, and the console it drives now, if any.
+function gamepadLine(id, drives) {
+  if (!id) return 'No gamepad seen: press a button on the controller to connect it.';
+  if (!drives) return 'Gamepad: ' + id;
+  return document.hasFocus()
+    ? `Gamepad: ${id} → ${drives}`
+    : `Gamepad: ${id} (drives ${drives} while this page has focus)`;
 }
 
 function pollGamepad() {
   const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
   const pad = pads.find((p) => p && p.connected) || null;
   const id = pad ? pad.id : null;
-  if (id !== manual.gamepad) {
-    manual.gamepad = id;
-    manualEl('manualGamepad').textContent = id
-      ? 'Gamepad: ' + id
-      : 'No gamepad seen: press a button on the controller to connect it.';
+  const drives = manual.state === 'driving' ? manual.console : null;
+  const line = gamepadLine(id, drives);
+  if (line !== manual.gamepad) {
+    manual.gamepad = line;
+    manualEl('manualGamepad').textContent = line;
   }
-  if (!pad || manual.state !== 'driving') {
+  if (!pad || !drives || !document.hasFocus()) {
     manual.padTilt = { left: [0, 0], right: [0, 0] };
-    manual.padButtons = [];
+    // Buttons already down count as seen, so focus coming back taps nothing.
+    manual.padButtons = pad ? pad.buttons.map((b) => b.pressed) : [];
     return;
   }
   const a = pad.axes;
