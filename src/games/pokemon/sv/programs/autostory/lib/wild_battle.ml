@@ -19,7 +19,10 @@ let run_slot = 3
 let walk_battle_detect_ms = 12_000
 let ride_battle_detect_ms = 20_000
 let flee_limit_ms = 30_000
-let fight_limit_ms = 45_000
+
+(* 02.20's verification (2026-12-06, Scarlet): a Lv15 Psyduck took Ember (not
+   very effective) for more than 45 s of turns; 3 turns is the real bound. *)
+let fight_limit_ms = 90_000
 let fight_turn_limit = 3
 let step_wait_ms = 400
 
@@ -28,16 +31,23 @@ let step_toward_run steps slot =
   else if slot = 0 then Input.press steps.submit Wire.Up
   else Input.press steps.submit Wire.Down
 
-(* [dialog_button]: A when fleeing at once, as the walks always fled; B after a
-   fight, where A on a yes/no ("learn a new move?") could say yes. *)
-let flee_step steps ~dialog_button s =
+(* [after_fight]: fleeing at once presses A on dialog, as the walks always
+   fled; after a fight, B, where A on a yes/no ("learn a new move?") could say
+   yes, and B backs out of the move menu: 02.20's verification (2026-12-06,
+   Scarlet) gave up a fight on its time limit there and waited out the flee's
+   30 s. Fleeing at once never reads the move menu, so the recorded flee
+   replays still match. *)
+let flee_step steps ~after_fight s =
   match steps.read_battle_slot () with
   | Some slot -> step_toward_run steps slot
   | None ->
-      if s.dialog then Input.press steps.submit dialog_button
+      if after_fight && Option.is_some (steps.read_move_slot ()) then
+        Input.press steps.submit Wire.B
+      else if s.dialog then
+        Input.press steps.submit (if after_fight then Wire.B else Wire.A)
       else Input.wait steps.submit step_wait_ms
 
-let rec flee_until_overworld steps ~dialog_button ~deadline =
+let rec flee_until_overworld steps ~after_fight ~deadline =
   let s = steps.read_screen () in
   if s.overworld then (
     steps.log "fled wild battle; back in the overworld.";
@@ -47,11 +57,11 @@ let rec flee_until_overworld steps ~dialog_button ~deadline =
       (steps.failed "flee_failed"
          "could not flee wild battle back to the overworld within 30 s.")
   else (
-    flee_step steps ~dialog_button s;
-    flee_until_overworld steps ~dialog_button ~deadline)
+    flee_step steps ~after_fight s;
+    flee_until_overworld steps ~after_fight ~deadline)
 
-let flee steps ~dialog_button =
-  flee_until_overworld steps ~dialog_button
+let flee steps ~after_fight =
+  flee_until_overworld steps ~after_fight
     ~deadline:(steps.now () +. float_of_int flee_limit_ms)
 
 let step_toward_fight steps slot =
@@ -70,7 +80,7 @@ type fight = { turns : int; on_menu : bool; deadline : float }
 
 let give_up steps reason =
   steps.log (reason ^ "; fleeing.");
-  flee steps ~dialog_button:Wire.B
+  flee steps ~after_fight:true
 
 let won steps f =
   steps.log
@@ -92,7 +102,7 @@ and fight_until_overworld steps f =
   let s = steps.read_screen () in
   if s.overworld then won steps f
   else if steps.now () >= f.deadline then
-    give_up steps "wild battle not won within 45 s"
+    give_up steps "wild battle not won within 90 s"
   else
     match steps.read_battle_slot () with
     | Some slot -> fight_on_menu steps f slot
@@ -115,7 +125,7 @@ let battle steps ~(choice : Choice.t) =
       fight steps
   | Flee ->
       steps.log "wild battle interrupted the walk; fleeing.";
-      flee steps ~dialog_button:Wire.A
+      flee steps ~after_fight:false
 
 let rec resolve_non_overworld steps ~choice ~expect_talk ~deadline =
   let s = steps.read_screen () in

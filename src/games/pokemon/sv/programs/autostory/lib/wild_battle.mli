@@ -7,9 +7,10 @@
     presses A on the move menu (the selected move), B on dialog (B advances the
     text and answers No to "learn a new move?" or an evolution; never A once the
     battle has started), and otherwise waits 400 ms. Each time the battle menu
-    comes back is a turn; on the 4th (3 turns not won) or after 45 s, it flees:
-    Run (slot 3) and A, B on dialog, until the overworld (30 s at most). Fleeing
-    at once presses A on dialog instead, as the walks always fled. *)
+    comes back is a turn; on the 4th (3 turns not won) or after 90 s, it flees:
+    B off the move menu, Run (slot 3) and A, B on dialog, until the overworld
+    (30 s at most). Fleeing at once presses A on dialog instead, as the walks
+    always fled. *)
 
 type screen = Story_walk.screen = { dialog : bool; overworld : bool }
 (** The screen facts needed to tell a wild battle from overworld dialog. *)

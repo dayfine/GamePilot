@@ -107,6 +107,16 @@ let test_flee_choice_runs_at_once _ =
   assert_that res battle_over;
   assert_that pressed (buttons [ "Up"; "A" ])
 
+let test_flee_after_fight_backs_out_of_move_menu _ =
+  let res, pressed, _ =
+    check
+      (attack_turn @ attack_turn @ attack_turn
+      @ [ menu 0; moves; menu 3; overworld ])
+  in
+  assert_that res battle_over;
+  assert_that pressed
+    (buttons [ "A"; "A"; "B"; "A"; "A"; "B"; "A"; "A"; "B"; "Up"; "B"; "A" ])
+
 let () =
   run_test_tt_main
     ("Sv_autostory.Wild_battle"
@@ -116,4 +126,6 @@ let () =
            >:: test_flees_after_three_turns;
            "dialog after the attack gets B, never A" >:: test_dialog_uses_b;
            "Flee runs at once" >:: test_flee_choice_runs_at_once;
+           "a flee after a fight backs out of the move menu with B"
+           >:: test_flee_after_fight_backs_out_of_move_menu;
          ])
