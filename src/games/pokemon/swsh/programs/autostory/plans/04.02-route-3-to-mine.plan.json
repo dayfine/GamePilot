@@ -1,0 +1,74 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts on Route 3 just past Sonia, where 04.01 saves. The rope fence ahead blocks the way to the headframe; the route goes west instead, through the grass to a camper's tent, a little south of it and on west past a schoolboy to the clearing below the Galar Mine's entrance, then north in. Played by hand on console B (2026-12-06).",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.02-route-3-to-mine",
+    "title": "Route 3 north to the Galar Mine",
+    "events": [
+      {
+        "id": "west_to_tent",
+        "kind": "walk_clearing_battles",
+        "why": "West along the rope fence and through the grass to the clearing with a camper's tent.",
+        "args": {
+          "legs": [
+            [270, 11000]
+          ],
+          "end": "done",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "south_of_tent",
+        "kind": "walk_clearing_battles",
+        "why": "A step south out of the tent's pocket. It ends on time: the pocket's edge stalls the step, which a wall end would take for arrival.",
+        "args": {
+          "legs": [
+            [180, 1500]
+          ],
+          "end": "done",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "west_below_mine",
+        "kind": "walk_clearing_battles",
+        "why": "West past the schoolboy (his battle is cleared) into the grass below the mine's entrance, where a rock stops the player.",
+        "args": {
+          "legs": [
+            [270, 12000]
+          ],
+          "end": "wall",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "into_mine",
+        "kind": "walk_clearing_battles",
+        "why": "North up the path to the entrance's arch, a step west in line with it, then north through it to the black fade. It clears battles: a wild Pok\u00e9mon in the grass can start one right after the rock's stall.",
+        "args": {
+          "legs": [
+            [0, 4500],
+            [270, 1200],
+            [0, 6000]
+          ],
+          "end": "fade_black",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "settle_mine",
+        "kind": "mash_until_overworld",
+        "why": "Wait out the fade into the mine. It is also the end check.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}
