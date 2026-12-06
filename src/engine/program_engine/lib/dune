@@ -2,6 +2,7 @@
  (name program_engine)
  (public_name gamepilot.program_engine)
  (libraries
+  gamepilot.effects
   gamepilot.engine_rules
   gamepilot.engine_plan
   gamepilot.engine_plan_format

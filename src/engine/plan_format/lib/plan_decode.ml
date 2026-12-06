@@ -68,6 +68,7 @@ struct
       "skip_if";
       "declared_after";
       "once_per_save";
+      "time_limit_s";
     ]
 
   let event_id ~where obj =
@@ -78,8 +79,16 @@ struct
     let+ named = F.string_opt ~where "action" obj in
     match named with Some "" -> None | named -> named
 
+  let time_limit_s ~where obj =
+    let* limit = optional ~where "time_limit_s" obj F.int in
+    match limit with
+    | Some n when n < 1 ->
+        F.error "%stime_limit_s is %d, not 1 or more." where n
+    | limit -> Ok limit
+
   let event ~game ~where obj : (Plan.event, string) result =
     let* () = known_fields_only ~where event_fields obj in
+    let* time_limit_s = time_limit_s ~where obj in
     let* id = event_id ~where obj in
     let* way = event_way ~where obj in
     let* once_per_save = F.bool_or ~where ~default:false "once_per_save" obj in
@@ -103,6 +112,7 @@ struct
       skip_if;
       declared_after;
       once_per_save;
+      time_limit_s;
     }
 
   (* The first event whose id an earlier one has: its index, id and the

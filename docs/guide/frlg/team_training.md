@@ -60,7 +60,7 @@ sh run/run_checkpoints_on_switch.sh frlg.team_training --from tt-01 --to tt-01
 |---|---|
 | tt-01 | Rare Candy farm: pick up Route 6's hidden Rare Candy, duplicate it to 99 |
 
-<!-- plans: 3deec6df24b0 -->
+<!-- plans: 86aabc6a6203 -->
 <!-- /generated -->
 
 ## When it stops

@@ -168,27 +168,34 @@ let face heading =
   | Ok cmd -> Ok (submit_one cmd)
   | Error detail -> Error (Engine_run.Failure.cause "face" detail)
 
+let talk_to_battle mash_steps () : (Swsh_actions.Talk_facing.talk, _) result =
+  match
+    Mash_control.talk ~until_battle:true mash_steps
+      ~timeout_ms:default_mash_timeout_ms
+  with
+  | Ok () -> Ok Talked
+  | Error { code; _ } when code = Mash_control.no_text_code -> Ok Nobody_there
+  | Error _ as e -> e
+
 let talk_until_battle ~log mash_steps _ args =
-  match Talk_facing.faces_of_args args with
+  match Swsh_actions.Talk_facing.faces_of_args args with
   | Error msg -> Error (Engine_run.Failure.cause ~repeats:true "bad_args" msg)
   | Ok faces ->
-      let talk () =
-        Mash_control.talk ~until_battle:true mash_steps
-          ~timeout_ms:default_mash_timeout_ms
-      in
-      Talk_facing.run { face; talk; log } ~faces
+      Swsh_actions.Talk_facing.run
+        { face; talk = talk_to_battle mash_steps; log }
+        ~faces
 
 let uniform_timeout_ms = 120_000
 
 let run_uniform_number ~picture ~log _ _ =
   let ok_lit () =
-    Option.fold ~none:false ~some:Uniform_keypad.ok_lit
+    Option.fold ~none:false ~some:Switch.Number_keyboard.ok_lit
       (Switch.Fresh_frame.read ())
   in
   let steps : Uniform_number.game_steps =
     { ok_lit; submit = submit_cmds; now = Effects.now; log }
   in
-  Effects.with_probes (Uniform_keypad.probes ~picture) (fun () ->
+  Effects.with_probes (Switch.Number_keyboard.probes ~picture) (fun () ->
       Uniform_number.run steps ~timeout_ms:uniform_timeout_ms)
 
 let crown_tundra_action run station_steps _ _ =

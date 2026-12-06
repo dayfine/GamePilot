@@ -80,7 +80,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 03.08-budew-drop-inn | Clear Team Yell from the Budew Drop Inn's desk and check in |
 | 03.09-opening-ceremony | Escorted to Motostoke Stadium for the opening ceremony |
 
-<!-- plans: 7b7b29416c16 -->
+<!-- plans: 3a424090457c -->
 <!-- /generated -->
 
 ## When it stops

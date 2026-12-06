@@ -19,6 +19,7 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : RAW) = struct
     skip_if : string list;
     declared_after : T.Pose.t option;
     once_per_save : bool;
+    time_limit_s : int option;
   }
 
   type checkpoint = {

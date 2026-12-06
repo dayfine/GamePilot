@@ -95,29 +95,40 @@ let to_walk_waypoint (w : Stick_walk.Map_leg.waypoint) : waypoint =
     stop_radius = w.stop_radius;
   }
 
+let start_opt ~where args =
+  match List.assoc_opt "start" args with
+  | None -> Ok None
+  | Some (`List [ a; b ]) -> (
+      match (num_of_json a, num_of_json b) with
+      | Some x, Some y -> Ok (Some { x; y })
+      | _ -> F.error "%sstart must be [x, y] numbers." where)
+  | Some _ -> F.error "%sstart must be [x, y] numbers." where
+
 let route_path ~where args =
   let* map = F.string ~where "map" args in
   if String.trim map = "" then F.error "%smap must not be empty." where
   else
     (* [by] is the walk's travel ({!travel}), not the engine's move method. *)
+    let* start = start_opt ~where args in
     let+ { waypoints; _ } =
-      Route_decode.route ~where (List.remove_assoc "by" args)
+      Route_decode.route ~where
+        (List.remove_assoc "start" (List.remove_assoc "by" args))
     in
-    Route { map; waypoints = List.map to_walk_waypoint waypoints }
+    Route { map; start; waypoints = List.map to_walk_waypoint waypoints }
 
 let has_field key args = List.mem_assoc key args
 
 let check_stick_move ~where idx a b hold_ms =
   match (num_of_json a, num_of_json b) with
   | Some x, Some y when in_unit x && in_unit y && hold_ms >= 0 ->
-      Ok { x; y; hold_ms }
+      Ok { x; y; hold_ms; jump = false }
   | _ ->
       F.error "%ssticks[%d] must be [x, y, hold_ms] with x,y in [-1, 1]." where
         idx
 
-let named_stick_move ~where idx name hold_ms =
+let named_stick_move ?(jump = false) ~where idx name hold_ms =
   match stick_of_direction name with
-  | Some (x, y) when hold_ms >= 0 -> Ok { x; y; hold_ms }
+  | Some (x, y) when hold_ms >= 0 -> Ok { x; y; hold_ms; jump }
   | Some _ -> F.error "%ssticks[%d]'s hold_ms must be non-negative." where idx
   | None ->
       F.error
@@ -128,9 +139,13 @@ let named_stick_move ~where idx name hold_ms =
 let decode_stick_move ~where idx = function
   | `List [ `String name; `Int hold_ms ] ->
       named_stick_move ~where idx name hold_ms
+  | `List [ `String name; `Int hold_ms; `String "jump" ] ->
+      named_stick_move ~jump:true ~where idx name hold_ms
   | `List [ a; b; `Int hold_ms ] -> check_stick_move ~where idx a b hold_ms
   | _ ->
-      F.error "%ssticks[%d] must be [direction, hold_ms] or [x, y, hold_ms]."
+      F.error
+        "%ssticks[%d] must be [direction, hold_ms], [direction, hold_ms, \
+         \"jump\"] or [x, y, hold_ms]."
         where idx
 
 let rec decode_stick_moves ~where idx acc = function
@@ -180,6 +195,7 @@ let walk ~where args =
         "by";
         "recenter";
         "map";
+        "start";
         "end";
         "mode";
         "stick";
