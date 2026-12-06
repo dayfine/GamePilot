@@ -2,9 +2,11 @@
     a level-up may offer a move, in a dialog box over the overworld whose
     minimap stays on, so a walk takes it for the overworld (02.25 testing-4,
     console A, 2026-12-06, Scarlet: Crocalor began to evolve after a wild win
-    and the ride held into the dialog five times). B goes through it, which
-    cancels the evolution and declines the move, so the party stays the one the
-    plans fight with (Tackle in move slot 2, {!Walk_wild_battle}). *)
+    and the ride held into the dialog five times). B goes through it and
+    declines a new move; it cancels an evolution only when pressed during the
+    animation, and one that plays out under a camera turn finishes (02.25
+    testing-10: Skeledirge). Either way the starter keeps Tackle in move slot 2,
+    which {!Walk_wild_battle}'s trapped fight uses. *)
 
 type game_steps = {
   read_screen : unit -> Story_walk.screen;  (** Dialog box and overworld. *)
