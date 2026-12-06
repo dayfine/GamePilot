@@ -27,6 +27,11 @@ let all (h : Swsh_rules.herd) =
 let test_defaults _ =
   assert_that (all (herd_of [])) (counts (150, 30, 4, 1000, 3))
 
+let test_south_wall _ =
+  assert_that (herd_of []).south_wall (equal_to false);
+  assert_that (herd_of [ ("south_wall", `Bool true) ]).south_wall
+    (equal_to true)
+
 let test_counts _ =
   assert_that
     (all
@@ -55,6 +60,7 @@ let test_rejects _ =
   rejected [ ("lanes", `Int 0) ] "args.lanes must be positive";
   rejected [ ("lane_ms", `Int (-1)) ] "args.lane_ms must be positive";
   rejected [ ("max_sweeps", `Int 0) ] "args.max_sweeps must be positive";
+  rejected [ ("south_wall", `Int 1) ] "south_wall";
   rejected [ ("pens", `Int 2) ] "pens"
 
 let test_prints _ =
@@ -67,10 +73,11 @@ let test_prints _ =
             lanes = 4;
             lane_ms = 1000;
             max_sweeps = 3;
+            south_wall = false;
           }))
     (equal_to ~printer:Fun.id
-       "herd Wooloo (4 lanes 1000 ms apart; at most 150 steps, 30 without \
-        progress, 3 sweeps without progress)")
+       "herd Wooloo (4 lanes 1000 ms apart from the start row; at most 150 \
+        steps, 30 without progress, 3 sweeps without progress)")
 
 let () =
   run_test_tt_main
@@ -78,6 +85,7 @@ let () =
     >::: [
            "defaults" >:: test_defaults;
            "counts" >:: test_counts;
+           "south wall" >:: test_south_wall;
            "rejects" >:: test_rejects;
            "prints" >:: test_prints;
          ])

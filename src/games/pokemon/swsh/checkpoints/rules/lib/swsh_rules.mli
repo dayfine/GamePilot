@@ -84,6 +84,9 @@ type herd = {
   max_sweeps : int;
       (** Sweeps in a row without progress before the herd fails [herd_stalled].
       *)
+  south_wall : bool;
+      (** The pen is closed to the south: sweeps start from its south wall.
+          Otherwise from the row the herd starts on, the pen's south edge. *)
 }
 (** Herding one pen of Turffield's Gym mission. *)
 

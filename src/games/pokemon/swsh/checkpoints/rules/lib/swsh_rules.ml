@@ -39,6 +39,7 @@ type herd = {
   lanes : int;
   lane_ms : int;
   max_sweeps : int;
+  south_wall : bool;
 }
 
 module Action = struct
@@ -106,11 +107,14 @@ module Action = struct
     | Align_camera { landmark } ->
         Printf.sprintf "aim camera at %s (x %d, within %d px)" landmark.template
           landmark.target_x landmark.tolerance_px
-    | Herd_wooloo { max_steps; stall_steps; lanes; lane_ms; max_sweeps } ->
+    | Herd_wooloo
+        { max_steps; stall_steps; lanes; lane_ms; max_sweeps; south_wall } ->
         Printf.sprintf
-          "herd Wooloo (%d lanes %d ms apart; at most %d steps, %d without \
-           progress, %d sweeps without progress)"
-          lanes lane_ms max_steps stall_steps max_sweeps
+          "herd Wooloo (%d lanes %d ms apart from the %s; at most %d steps, %d \
+           without progress, %d sweeps without progress)"
+          lanes lane_ms
+          (if south_wall then "south wall" else "start row")
+          max_steps stall_steps max_sweeps
 end
 
 module Postconditions =

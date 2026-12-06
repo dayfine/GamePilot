@@ -3,8 +3,10 @@
     control away; that ends the herd. New code, no fork counterpart.
 
     {b Sweep first.} A Wooloo rolls ahead of the player, so the herd first walks
-    the pen's lanes ({!Wooloo_sweep}): south and west to the corner by the
-    walls, then up and back down each lane, west to east.
+    the pen's lanes ({!Wooloo_sweep}) from the row it starts on, the pen's south
+    edge: west to the wall, then up each lane until a wall and back down for as
+    long as that took, west to east ([south_wall]: from the pen's south wall
+    instead, for a pen closed to the south).
 
     {b Then chase.} Each step looks at a frame, picks the Wooloo nearest the
     player and makes {!Wooloo_push.move_toward}'s move, ignoring targets that do
@@ -12,10 +14,11 @@
 
     {b Go back for the missed ones.} When no Wooloo is in view, or after
     [stall_steps] chase steps without progress, the herd sweeps again, every
-    other sweep half a lane east. A sweep after the first looks from the south
-    wall before its lanes (the camera faces north, so most of the pen is in
-    view) and chases what it sees, once in a row. [max_sweeps] sweeps without
-    progress fail [herd_stalled].
+    other sweep half a lane east. A sweep after the first finds the start row
+    again (north by the west wall, then back south as far as the first lane
+    went), looks from there before its lanes (the camera faces north, so most of
+    the pen is in view) and chases what it sees, once in a row. [max_sweeps]
+    sweeps without progress fail [herd_stalled].
 
     {b The end.} A frame that is not the field (a dialog, a fade, a battle) ends
     the herd at once: any dialog while herding counts. So does a failed control
@@ -64,6 +67,6 @@ val run :
     show within 5 s (the X menu's fade from the save's control check),
     [herd_stalled] after [max_sweeps] sweeps without progress, and
     [herd_out_of_steps] after [max_steps] chase steps. Logs every chase step's
-    frame, target, move and look and move times, a line per lane and per sweep
-    with its time and the wool in view at its start and end, and a closing line
-    with the counts and time. *)
+    frame, target, move and look and move times, a line per sweep leg with how
+    long it took, a line per lane and per sweep with its time and the wool in
+    view at its start and end, and a closing line with the counts and time. *)

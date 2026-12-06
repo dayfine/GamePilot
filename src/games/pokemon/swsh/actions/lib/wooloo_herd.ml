@@ -32,6 +32,7 @@ type state = {
   sweeps : int;
   progress : Progress.t;
   looked_from_south : bool;
+  start_row_ms : int option;
   started_ms : float;
 }
 
@@ -72,8 +73,6 @@ let noted st look =
 
 let targets st look =
   Push.targets ~avoid:(Progress.avoids st.progress) look.wool
-
-(* The chase: one look and one move toward the nearest Wooloo. *)
 
 let log_move steps st look ~player (target : Flock.blob) (move : Push.move)
     ~look_ms ~move_ms =
@@ -155,8 +154,6 @@ let chase steps (herd : Swsh_rules.herd) st =
     let look = steps.look () in
     judge steps herd st look ~look_ms:(steps.now () -. t0)
 
-(* The sweep: walk the pen's lanes, looking at each lane's start and end. *)
-
 let chase_again st = { st with progress = Progress.chase_started st.progress }
 
 type leg_result = Going of Sweep.tally * state | Stopped of next
@@ -180,62 +177,77 @@ let lane_ended steps sw st lane =
       steps.log line;
       Going (sw, st))
 
-(* A sweep after the first looks from the south wall first: the camera faces
+(* A sweep after the first looks from the start row first: the camera faces
    north, so most of the pen is in view. Wool there is chased before the
    lanes, once in a row. *)
-let chase_from_south steps sw st seen =
+let chase_from_start_row steps sw st seen =
   steps.log
     (Printf.sprintf
-       "SwSh herd %s: %d wool to herd from the south wall; chasing them."
+       "SwSh herd %s: %d wool to herd from the start row; chasing them."
        (Sweep.name sw) seen);
   Stopped (Chasing (chase_again { st with looked_from_south = true }))
 
-let seen_from_south steps sw look st =
+let seen_from_start_row steps sw look st =
   match List.length (targets st look) with
   | 0 -> Going (sw, st)
-  | seen -> chase_from_south steps sw st seen
-
-let from_south_wall steps (sw : Sweep.tally) st =
-  sweep_look steps st (seen_from_south steps sw)
+  | seen -> chase_from_start_row steps sw st seen
 
 let before_leg steps sw st (leg : Sweep.leg) =
   match leg.purpose with
   | Lane_north _ -> lane_started steps sw st
   | _ -> Going (sw, st)
 
-let after_leg steps (sw : Sweep.tally) st (leg : Sweep.leg) =
+(* The first sweep's first lane goes north from the start row by the west
+   wall: how long it took finds that row again on later sweeps. *)
+let after_leg steps (sw : Sweep.tally) st (leg : Sweep.leg) ~took_ms =
   match leg.purpose with
   | Lane_south n -> lane_ended steps sw st n
-  | South_wall when sw.number > 1 && not st.looked_from_south ->
-      from_south_wall steps sw st
+  | Lane_north 0 when sw.number = 1 && Option.is_none st.start_row_ms ->
+      Going
+        (sw, { st with start_row_ms = Some (Sweep.back_ms ~walked_ms:took_ms) })
+  | p when Sweep.at_start_row p && sw.number > 1 && not st.looked_from_south ->
+      sweep_look steps st (seen_from_start_row steps sw)
   | _ -> Going (sw, st)
 
-let walk_leg steps (leg : Sweep.leg) =
+let hold_for (leg : Sweep.leg) ~walked_ms =
   match leg.stop with
-  | Wall -> steps.walk_to_wall ~heading_deg:leg.heading_deg ~max_ms:leg.hold_ms
-  | Timed ->
-      Result.map ignore
-        (perform steps ~heading_deg:leg.heading_deg ~hold_ms:leg.hold_ms
-           ~settle_ms)
+  | Mirror -> min leg.hold_ms (Sweep.back_ms ~walked_ms)
+  | Wall | Timed -> leg.hold_ms
+
+let walk_leg steps (leg : Sweep.leg) ~hold_ms =
+  let t0 = steps.now () in
+  let walked =
+    match leg.stop with
+    | Wall -> steps.walk_to_wall ~heading_deg:leg.heading_deg ~max_ms:hold_ms
+    | (Timed | Mirror) when hold_ms <= 0 -> Ok ()
+    | Timed | Mirror ->
+        Result.map ignore
+          (perform steps ~heading_deg:leg.heading_deg ~hold_ms ~settle_ms)
+  in
+  Result.map (fun () -> steps.now () -. t0) walked
 
 let end_sweep steps sw st =
   steps.log (Sweep.sweep_line sw ~now:(steps.now ()));
   Chasing (chase_again { st with looked_from_south = false })
 
-let rec run_legs steps sw st = function
+(* [walked_ms]: how long the last wall leg took, for a mirror leg after it. *)
+let rec run_legs steps sw st ~walked_ms = function
   | [] -> end_sweep steps sw st
   | leg :: rest -> (
       match before_leg steps sw st leg with
       | Stopped next -> next
-      | Going (sw, st) -> walk_then steps sw st leg rest)
+      | Going (sw, st) -> walk_then steps sw st ~walked_ms leg rest)
 
-and walk_then steps sw st leg rest =
-  match walk_leg steps leg with
+and walk_then steps sw st ~walked_ms (leg : Sweep.leg) rest =
+  let hold_ms = hold_for leg ~walked_ms in
+  match walk_leg steps leg ~hold_ms with
   | Error cause -> Ended (Error cause)
-  | Ok () -> (
-      match after_leg steps sw st leg with
+  | Ok took_ms -> (
+      steps.log (Sweep.leg_line sw leg ~hold_ms ~took_ms);
+      let walked_ms = if leg.stop = Wall then took_ms else walked_ms in
+      match after_leg steps sw st leg ~took_ms with
       | Stopped next -> next
-      | Going (sw, st) -> run_legs steps sw st rest)
+      | Going (sw, st) -> run_legs steps sw st ~walked_ms rest)
 
 let sweep steps (herd : Swsh_rules.herd) st =
   if st.progress.sweeps_since_progress >= herd.max_sweeps then
@@ -248,8 +260,10 @@ let sweep steps (herd : Swsh_rules.herd) st =
       { st with sweeps = number; progress = Progress.sweep_started st.progress }
     in
     let sw = Sweep.start_tally ~number ~now:(steps.now ()) in
-    run_legs steps sw st
-      (Sweep.legs ~lanes:herd.lanes ~lane_ms:herd.lane_ms ~offset)
+    let start_row_ms = if number > 1 then st.start_row_ms else None in
+    run_legs steps sw st ~walked_ms:0.
+      (Sweep.legs ~south_wall:herd.south_wall ~start_row_ms ~lanes:herd.lanes
+         ~lane_ms:herd.lane_ms ~offset)
 
 (* The X menu the save's control check opens fades out over the first frames,
    and a frame of its pastel fade is not the field: the herd waits that long
@@ -277,6 +291,7 @@ let run steps herd =
       sweeps = 0;
       progress = Progress.start;
       looked_from_south = false;
+      start_row_ms = None;
       started_ms = steps.now ();
     }
   in

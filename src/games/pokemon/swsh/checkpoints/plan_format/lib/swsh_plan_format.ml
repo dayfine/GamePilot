@@ -199,7 +199,7 @@ let positive_count ~where args name ~default =
   | Some _ -> F.error "%s%s must be positive." where name
 
 let herd_fields =
-  [ "max_steps"; "stall_steps"; "lanes"; "lane_ms"; "max_sweeps" ]
+  [ "max_steps"; "stall_steps"; "lanes"; "lane_ms"; "max_sweeps"; "south_wall" ]
 
 let herd_wooloo ~where args =
   let* () = known_fields_only ~where herd_fields args in
@@ -208,8 +208,10 @@ let herd_wooloo ~where args =
   let* stall_steps = count "stall_steps" ~default:default_herd_stall_steps in
   let* lanes = count "lanes" ~default:default_herd_lanes in
   let* lane_ms = count "lane_ms" ~default:default_herd_lane_ms in
-  let+ max_sweeps = count "max_sweeps" ~default:default_herd_max_sweeps in
-  T.Action.Herd_wooloo { max_steps; stall_steps; lanes; lane_ms; max_sweeps }
+  let* max_sweeps = count "max_sweeps" ~default:default_herd_max_sweeps in
+  let+ south_wall = F.bool_or ~where ~default:false "south_wall" args in
+  T.Action.Herd_wooloo
+    { max_steps; stall_steps; lanes; lane_ms; max_sweeps; south_wall }
 
 let action_of_plan ~game:_ = function
   | "walk" -> Some walk
