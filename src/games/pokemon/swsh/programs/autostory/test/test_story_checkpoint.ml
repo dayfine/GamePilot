@@ -571,10 +571,47 @@ let test_wall_arrival () =
       ~race_batches:[ stall_frames; stall_frames ]
       walk
   in
+  let settle = Input (Wire.Wait { wait_ms = 1500 }) in
   assert (result = Ok ());
-  assert (calls = [ Confirm; east_8000; Confirm; Confirm; east_7900; Confirm ]);
+  assert (
+    calls
+    = [
+        Confirm;
+        east_8000;
+        Confirm;
+        Confirm;
+        east_7900;
+        Confirm;
+        settle;
+        Confirm;
+      ]);
   assert (mashes = 1);
-  assert (List.mem "SwSh walk: wall reached." logs)
+  assert (List.mem "SwSh walk: wall reached." logs);
+  (* Stall with control still free, but a trainer's "!" takes control during
+     the settle: the stall was the trainer, not the wall, so the battle is
+     cleared and the walk resumes to the real wall. *)
+  let result, calls, mashes, _ =
+    run_wall_walk ~clear_battles:true
+      ~confirm_results:[ true; true; false; true; true; true ]
+      ~race_batches:[ stall_frames; stall_frames ]
+      walk
+  in
+  assert (result = Ok ());
+  assert (
+    calls
+    = [
+        Confirm;
+        east_8000;
+        Confirm;
+        settle;
+        Confirm;
+        Confirm;
+        east_7900;
+        Confirm;
+        settle;
+        Confirm;
+      ]);
+  assert (mashes = 1)
 
 let test_stall_check_args () =
   let leg = `List [ `List [ `Int 0; `Int 200 ] ] in
