@@ -78,5 +78,8 @@ let hub_console_steps st : Manual_control.console_steps =
     tap =
       (fun ~port button ->
         Daemon_tap.tap ~port ~owner:(owner ()) Daemon_tap.default_tap button);
+    tilt =
+      (fun ~port side stick ~hold_ms ->
+        Daemon_tap.tilt ~port ~owner:(owner ()) side stick ~hold_ms);
     now_ms;
   }

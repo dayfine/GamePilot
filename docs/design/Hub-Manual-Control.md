@@ -76,18 +76,22 @@ The browser posts to the hub; the hub speaks JSON-RPC to the daemon.
 | `GET /api/manual` | whether control is on and from where, and each console's manual state (`off`, `starting`, `driving`, with the session's ID and watch port and the last tap's time) |
 | `POST /api/consoles/<id>/manual/start` | takes the console as above; `starting` or `driving` |
 | `POST /api/consoles/<id>/manual/press` | `{"button": "A"}`: one tap; answers when the daemon has pressed it |
+| `POST /api/consoles/<id>/manual/stick` | `{"stick": "left", "x": 0, "y": 1, "hold_ms": 100}`: one stick tilt (x, y in -1..1, +x right, +y up; `hold_ms` 20..1000); answers when the daemon has held it |
 | `POST /api/consoles/<id>/manual/stop` | leaves; stops the hub's session |
 
 Each tap is one connection to the daemon, as `gamepilot ctl press` makes: `hello`,
 `lease.acquire` (owner `hub-manual:<OS user>`), `submit` with one press
 `{"press": [button], "hold_ms": 100, "cooldown_ms": 50}`, its `batch_done`, and close, which ends
-the lease. The reply carries the batch's `seq` and `t_ms`. A lease held by someone else (-32004)
+the lease. A stick tilt is the same with `{"press": [], "left_stick": [x, y], "hold_ms": N,
+"cooldown_ms": 0}` (or `right_stick`), so back-to-back tilts walk without a stop. The reply
+carries the batch's `seq` and `t_ms`; a tap or a tilt restarts the idle time. A lease held by someone else (-32004)
 or a button the backend lacks (-32602, `Home` on mGBA) comes back as the refusal's text.
 
 What the protocol supports (`protocol/v1/README.md`): a tap with a duration (`hold_ms`,
 `cooldown_ms`), several buttons and both sticks in one press, `cancel` to drop queued presses and
 release every button. It has no hold start and stop: a hold is a press with its `hold_ms`, and
-ending one early is `cancel`, which releases everything. So the MVP sends taps only.
+ending one early is `cancel`, which releases everything. So the hub sends taps, and a held stick
+as a stream of short tilts.
 
 ## Keymap
 
@@ -148,7 +152,7 @@ The hub listens on 0.0.0.0 with no login, and a tap moves a real console, so:
 
 - Holds: a button down for as long as the key is down, which needs a hold start and stop in the
   protocol (or a long press ended by `cancel`, which releases everything).
-- Sticks (`left_stick`, `right_stick` exist on the wire), chords and several keys at once.
+- Stick keys in the panel (the hub's stick route is above), chords and several keys at once.
 - A gamepad (the browser's Gamepad API), mobile and touch, and the watch page's pad.
 - A persistent connection holding the lease for the whole session.
 - The hub starting a session on a console a bare daemon already uses.
@@ -165,4 +169,6 @@ The hub listens on 0.0.0.0 with no login, and a tap moves a real console, so:
    `--manual-control local`, a fake daemon speaking JSON-RPC and a session claim naming it; a
    keydown in the page reaches the fake daemon as a `submit` and comes back as a log line. Never a
    real console.
-5. Later, each its own PR: one connection per session, holds, sticks, the watch page's pad.
+5. The hub's stick route (done, above).
+6. Later, each its own PR: the panel's stick keys, a gamepad, one connection per session, holds,
+   the watch page's pad.
