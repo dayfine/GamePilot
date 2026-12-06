@@ -97,6 +97,13 @@ let advance ~seen_battle ~confirm_intro ~start last_press =
       wait_ms poll_ms;
       last_press
 
+let ms_per_s = 1_000
+
+let stall_reason () =
+  Printf.sprintf
+    "nothing to press for %d s: no intro line, battle menu or party list"
+    (waits.idle_limit_ms / ms_per_s)
+
 let next_event ~seen_battle ~confirm_intro ~timeout_ms =
   let start = now_ms () in
   let deadline = start + timeout_ms in
@@ -108,7 +115,8 @@ let next_event ~seen_battle ~confirm_intro ~timeout_ms =
     (* Waiting with nothing to press is a stall, not a slow screen: a menu no
        reader knows (02.15's runs sat for minutes on a double battle's move
        menu). It fails quickly so the run's retry takes over. *)
-    | `Advance when now_ms () - last_press >= waits.idle_limit_ms -> B.Timed_out
+    | `Advance when now_ms () - last_press >= waits.idle_limit_ms ->
+        B.Stalled (stall_reason ())
     | `Advance -> loop (advance ~seen_battle ~confirm_intro ~start last_press)
   in
   loop start

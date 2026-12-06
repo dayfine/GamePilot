@@ -179,6 +179,7 @@ let answer ~log (game_steps : 'pocket Battle.game_steps)
   match (event : Battle.event) with
   | Battle_over -> Stop (Over p.summary)
   | Timed_out -> fail p "no battle event within %d ms" script.event_timeout_ms
+  | Stalled why -> fail p "stalled: %s" why
   | Action_menu -> action_menu ~log game_steps script p
   | Switch_in -> switch_in game_steps p
   | Level_up | Move_learn | Evolution -> run_level_up (prompted p)

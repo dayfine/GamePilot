@@ -72,6 +72,11 @@ let () =
          5 RUNs pressed";
       case "no action menu ever: reported, nothing pressed" (fled [])
         "not fled: timed out after 0 RUNs\n0 RUNs pressed";
+      case "the steps stalled: reported with their reason"
+        (fled [ Action_menu; Stalled "nothing to press for 30 s" ])
+        "not fled: stalled after 1 RUNs: nothing to press for 30 s\n\
+         Wild battle: RUN.\n\
+         1 RUNs pressed";
       case "a party list where the menu should be: reported"
         (fled [ Action_menu; Switch_in ])
         "not fled: switch-in after 1 RUNs\nWild battle: RUN.\n1 RUNs pressed";

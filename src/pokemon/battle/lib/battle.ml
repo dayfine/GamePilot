@@ -10,6 +10,7 @@ type event =
   | Switch_offer
   | Battle_over
   | Timed_out
+  | Stalled of string
 
 type move_result =
   | Chosen
@@ -47,3 +48,4 @@ let event_name = function
   | Switch_offer -> "switch offer"
   | Battle_over -> "battle over"
   | Timed_out -> "timed out"
+  | Stalled _ -> "stalled"
