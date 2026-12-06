@@ -867,7 +867,8 @@ function loadPageAgainst(base) {
   const key = (code) =>
     handlers.keydown({ code, repeat: false, ctrlKey: false, altKey: false, metaKey: false,
       target: { tagName: 'BODY' }, preventDefault() {} });
-  return { sandbox, els: getEl, key };
+  const keyup = (code) => handlers.keyup({ code });
+  return { sandbox, els: getEl, key, keyup };
 }
 
 const takeControlOnCard = (page) =>
@@ -900,6 +901,32 @@ test('Manual control: a keydown lights its cap, reaches the daemon as a tap, and
     assert.deepEqual(submits[0].params.commands, [{ press: ['A'], hold_ms: 100, cooldown_ms: 50 }]);
     const lease = hub.daemon.received.find((m) => m.method === 'lease.acquire');
     assert.match(lease.params.owner, /^hub-manual:/);
+  } finally {
+    await hub.stop();
+  }
+});
+
+test('Manual control: held stick keys stream 100 ms tilts until let go, diagonals scaled',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub(['--manual-control', 'local']);
+  try {
+    const page = loadPageAgainst(hub.base);
+    await page.sandbox.refreshAll();
+    await waitFor('the card\'s Take Control', async () => takeControlOnCard(page));
+    await page.sandbox.manualStart('b');
+    page.key('KeyI');
+    page.key('KeyL');
+    const submits = () => hub.daemon.received.filter((m) => m.method === 'submit');
+    await waitFor('three tilts', async () => submits().length >= 3);
+    page.keyup('KeyI');
+    page.keyup('KeyL');
+    await waitFor('the stream to end', async () => logLines(page).length === 1);
+    const n = submits().length;
+    await sleep(200);
+    assert.equal(submits().length, n);
+    assert.match(logLines(page)[0], new RegExp(`class="ok">left stick ×${n} · last seq 42`));
+    assert.deepEqual(submits()[1].params.commands,
+      [{ press: [], left_stick: [0.71, 0.71], hold_ms: 100, cooldown_ms: 0 }]);
   } finally {
     await hub.stop();
   }

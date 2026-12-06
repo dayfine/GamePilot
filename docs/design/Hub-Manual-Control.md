@@ -91,7 +91,7 @@ What the protocol supports (`protocol/v1/README.md`): a tap with a duration (`ho
 `cooldown_ms`), several buttons and both sticks in one press, `cancel` to drop queued presses and
 release every button. It has no hold start and stop: a hold is a press with its `hold_ms`, and
 ending one early is `cancel`, which releases everything. So the hub sends taps, and a held stick
-as a stream of short tilts.
+as a stream of short tilts (below).
 
 ## Keymap
 
@@ -105,11 +105,22 @@ key's auto-repeat is ignored.
 | `Z` | `B` | `Enter` | `Start` (Plus on the Switch) |
 | `S` | `X` (the Switch) | `Backspace` | `Select` (Minus on the Switch) |
 | `A` | `Y` (the Switch) | `H` | `Home` (the Switch) |
+| `I` `J` `K` `L` | left stick (walking) | `R` `D` `F` `G` | right stick (the camera) |
 
-`X` for A and `Z` for B is mGBA's own layout. The keys reach the console only while the panel is
+`X` for A and `Z` for B is mGBA's own layout. W A S D and the arrows already tap buttons, so the
+sticks sit on I J K L and R D F G (up, left, down, right). The keys reach the console only while the panel is
 open and the page has focus, never while typing in a field or with Ctrl, Alt or Cmd down, and the
 panel's keys keep the page from scrolling. The panel shows the keymap as key caps over the live
 picture (the daemon's `/stream?w=640` on its watch port, which needs no token).
+
+## Sticks (2026-12-05)
+
+A stick key held streams tilts: the page sends one 100 ms tilt, and the next as soon as the
+previous one answers, until the key is let go (or the page loses focus). The keys give 8
+directions at full tilt, diagonals scaled to length 1. With both sticks tilted, the requests take
+turns. The log gets one line per stream: the number of tilts and the last `seq`. Each tilt is a
+batch in the daemon's wire log with its `left_stick` or `right_stick` and `hold_ms`, which is what
+a plan's walk legs are made from.
 
 ## The press confirmation
 
@@ -152,7 +163,7 @@ The hub listens on 0.0.0.0 with no login, and a tap moves a real console, so:
 
 - Holds: a button down for as long as the key is down, which needs a hold start and stop in the
   protocol (or a long press ended by `cancel`, which releases everything).
-- Stick keys in the panel (the hub's stick route is above), chords and several keys at once.
+- Chords and several button keys at once; a stick and a button in one press.
 - A gamepad (the browser's Gamepad API), mobile and touch, and the watch page's pad.
 - A persistent connection holding the lease for the whole session.
 - The hub starting a session on a console a bare daemon already uses.
@@ -169,6 +180,6 @@ The hub listens on 0.0.0.0 with no login, and a tap moves a real console, so:
    `--manual-control local`, a fake daemon speaking JSON-RPC and a session claim naming it; a
    keydown in the page reaches the fake daemon as a `submit` and comes back as a log line. Never a
    real console.
-5. The hub's stick route (done, above).
-6. Later, each its own PR: the panel's stick keys, a gamepad, one connection per session, holds,
-   the watch page's pad.
+5. The hub's stick route and the panel's stick keys (done, above).
+6. Later, each its own PR: the watch page's stick keys, a gamepad, one connection per session,
+   holds, the watch page's pad.
