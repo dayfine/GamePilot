@@ -187,6 +187,9 @@ let align_camera ~where args =
 (* The first pen took about 40 steps to reach 16 of its 20 Wooloo. *)
 let default_herd_max_steps = 150
 let default_herd_stall_steps = 30
+let default_herd_lanes = 4
+let default_herd_lane_ms = 1000
+let default_herd_max_sweeps = 3
 
 let positive_count ~where args name ~default =
   let* value = optional ~where name args F.int in
@@ -195,15 +198,18 @@ let positive_count ~where args name ~default =
   | Some n when n > 0 -> Ok n
   | Some _ -> F.error "%s%s must be positive." where name
 
+let herd_fields =
+  [ "max_steps"; "stall_steps"; "lanes"; "lane_ms"; "max_sweeps" ]
+
 let herd_wooloo ~where args =
-  let* () = known_fields_only ~where [ "max_steps"; "stall_steps" ] args in
-  let* max_steps =
-    positive_count ~where args "max_steps" ~default:default_herd_max_steps
-  in
-  let+ stall_steps =
-    positive_count ~where args "stall_steps" ~default:default_herd_stall_steps
-  in
-  T.Action.Herd_wooloo { max_steps; stall_steps }
+  let* () = known_fields_only ~where herd_fields args in
+  let count = positive_count ~where args in
+  let* max_steps = count "max_steps" ~default:default_herd_max_steps in
+  let* stall_steps = count "stall_steps" ~default:default_herd_stall_steps in
+  let* lanes = count "lanes" ~default:default_herd_lanes in
+  let* lane_ms = count "lane_ms" ~default:default_herd_lane_ms in
+  let+ max_sweeps = count "max_sweeps" ~default:default_herd_max_sweeps in
+  T.Action.Herd_wooloo { max_steps; stall_steps; lanes; lane_ms; max_sweeps }
 
 let action_of_plan ~game:_ = function
   | "walk" -> Some walk

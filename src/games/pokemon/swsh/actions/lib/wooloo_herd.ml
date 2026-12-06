@@ -1,5 +1,7 @@
 module Flock = Swsh_readers.Wooloo_flock
 module Push = Wooloo_push
+module Progress = Wooloo_progress
+module Sweep = Wooloo_sweep
 module Failure = Engine_run.Failure
 
 type look = {
@@ -11,83 +13,46 @@ type look = {
 type game_steps = {
   look : unit -> look;
   hold : heading_deg:float -> hold_ms:int -> (unit, Failure.cause) result;
+  walk_to_wall :
+    heading_deg:float -> max_ms:int -> (unit, Failure.cause) result;
   wait : int -> unit;
   in_control : unit -> bool;
   now : unit -> float;
   log : string -> unit;
 }
 
-type summary = { steps : int; pushes : int; elapsed_ms : float }
+type summary = { steps : int; pushes : int; sweeps : int; elapsed_ms : float }
 
-(* A target within this of the last step's target is the same one, unmoved. *)
-let still_px = 40.
-
-(* A blacklisted spot hides the blobs within this of it. *)
-let avoid_px = 120.
-let blacklist_after = 4
-let blacklist_steps = 15
 let ms_per_s = 1000.
-
-type spot = { at : Push.point; until_step : int }
+let settle_ms = 150
 
 type state = {
   step : int;
   pushes : int;
-  since_progress : int;
-  fewest_wool : int option;
-  last_target : Push.point option;
-  still : int;
-  pushed : Push.point option;
-  avoided : spot list;
-  empty_looks : int;
+  sweeps : int;
+  progress : Progress.t;
+  looked_from_south : bool;
   started_ms : float;
 }
 
-type next = Continue of state | Ended of (summary, Failure.cause) result
+type next =
+  | Chasing of state
+  | Sweeping of state
+  | Ended of (summary, Failure.cause) result
 
-let within px (a : Push.point) (b : Push.point) =
-  Float.abs (a.x -. b.x) <= px && Float.abs (a.y -. b.y) <= px
-
-let centre (b : Flock.blob) : Push.point = { x = b.x; y = b.y }
-
-let rolled_away st look =
-  match st.pushed with
-  | None -> false
-  | Some spot ->
-      not (List.exists (fun b -> within still_px spot (centre b)) look.wool)
-
-let fewer_than_ever st count =
-  match st.fewest_wool with Some f -> count > 0 && count < f | None -> false
-
-let note_look st look =
-  let count = List.length look.wool in
-  let progress = rolled_away st look || fewer_than_ever st count in
-  let fewest_wool =
-    match st.fewest_wool with
-    | _ when count = 0 -> st.fewest_wool
-    | Some f -> Some (min f count)
-    | None -> Some count
-  in
-  let since_progress = if progress then 0 else st.since_progress + 1 in
-  { st with fewest_wool; since_progress; pushed = None }
-
-let elapsed_s steps st = (steps.now () -. st.started_ms) /. ms_per_s
+let elapsed_s steps since = (steps.now () -. since) /. ms_per_s
 
 let tally steps st =
-  let s = elapsed_s steps st in
+  let s = elapsed_s steps st.started_ms in
   let per_step = if st.step > 0 then s /. float_of_int st.step else 0. in
-  Printf.sprintf "%d steps (%d pushes) in %.1f s, %.2f s a step" st.step
-    st.pushes s per_step
+  Printf.sprintf "%d sweeps, %d steps (%d pushes) in %.1f s, %.2f s a step"
+    st.sweeps st.step st.pushes s per_step
 
 let finish steps st ~reason =
   steps.log (Printf.sprintf "SwSh herd: %s after %s." reason (tally steps st));
+  let elapsed_ms = steps.now () -. st.started_ms in
   Ended
-    (Ok
-       {
-         steps = st.step;
-         pushes = st.pushes;
-         elapsed_ms = steps.now () -. st.started_ms;
-       })
+    (Ok { steps = st.step; pushes = st.pushes; sweeps = st.sweeps; elapsed_ms })
 
 let fail steps st code what =
   let detail = Printf.sprintf "%s; %s" what (tally steps st) in
@@ -102,66 +67,13 @@ let perform steps ~heading_deg ~hold_ms ~settle_ms =
       steps.now () -. t0)
     (steps.hold ~heading_deg ~hold_ms)
 
-(* With nothing to herd in view: check control and back off south, then sweep
-   west, then east. *)
-type search_move = { name : string; heading : float; ms : int }
+let noted st look =
+  { st with progress = Progress.note_look st.progress look.wool }
 
-let back_off = { name = "back off"; heading = 180.; ms = 2500 }
-let sweep_west = { name = "sweep west"; heading = 270.; ms = 1500 }
-let sweep_east = { name = "sweep east"; heading = 90.; ms = 3000 }
-let search_settle_ms = 150
-let search_rounds = 3
+let targets st look =
+  Push.targets ~avoid:(Progress.avoids st.progress) look.wool
 
-let search_move n =
-  match n mod search_rounds with
-  | 0 -> back_off
-  | 1 -> sweep_west
-  | _ -> sweep_east
-
-let log_search steps st look (s : search_move) ~look_ms ~move_ms =
-  steps.log
-    (Printf.sprintf
-       "SwSh herd %d: %d wool, none to herd -> %s %.0f deg %d ms; look %.0f \
-        ms, move %.0f ms."
-       st.step (List.length look.wool) s.name s.heading s.ms look_ms move_ms)
-
-let searched st =
-  Continue
-    { st with empty_looks = st.empty_looks + 1; last_target = None; still = 0 }
-
-let sweep steps st look ~look_ms (s : search_move) =
-  let moved =
-    perform steps ~heading_deg:s.heading ~hold_ms:s.ms
-      ~settle_ms:search_settle_ms
-  in
-  match moved with
-  | Error cause -> Ended (Error cause)
-  | Ok move_ms ->
-      log_search steps st look s ~look_ms ~move_ms;
-      searched st
-
-let search steps st look ~look_ms =
-  let first = st.empty_looks mod search_rounds = 0 in
-  if first && not (steps.in_control ()) then
-    finish steps st ~reason:"control lost"
-  else sweep steps st look ~look_ms (search_move st.empty_looks)
-
-let blacklist steps st (at : Push.point) =
-  steps.log
-    (Printf.sprintf
-       "SwSh herd %d: the target at (%.0f, %.0f) has not moved in %d steps; \
-        ignoring its spot for %d steps."
-       st.step at.x at.y st.still blacklist_steps);
-  let st =
-    {
-      st with
-      avoided = { at; until_step = st.step + blacklist_steps } :: st.avoided;
-      still = 0;
-      last_target = None;
-    }
-  in
-  if steps.in_control () then Continue st
-  else finish steps st ~reason:"control lost"
+(* The chase: one look and one move toward the nearest Wooloo. *)
 
 let log_move steps st look ~player (target : Flock.blob) (move : Push.move)
     ~look_ms ~move_ms =
@@ -172,19 +84,9 @@ let log_move steps st look ~player (target : Flock.blob) (move : Push.move)
         progress for %d."
        st.step (List.length look.wool) player.Push.x player.y target.x target.y
        target.radius (Push.kind_name move.kind) move.heading_deg move.hold_ms
-       move.settle_ms look_ms move_ms st.since_progress)
+       move.settle_ms look_ms move_ms st.progress.since_progress)
 
-let moved st target (move : Push.move) =
-  let pushing = move.kind = Push.Push in
-  {
-    st with
-    last_target = Some (centre target);
-    pushed = (if pushing then Some (centre target) else None);
-    pushes = (if pushing then st.pushes + 1 else st.pushes);
-    empty_looks = 0;
-  }
-
-let push_target steps st look ~player ~look_ms target =
+let push_target steps st look ~player ~look_ms (target : Flock.blob) =
   let move = Push.move_toward ~player target in
   match
     perform steps ~heading_deg:move.heading_deg ~hold_ms:move.hold_ms
@@ -193,59 +95,59 @@ let push_target steps st look ~player ~look_ms target =
   | Error cause -> Ended (Error cause)
   | Ok move_ms ->
       log_move steps st look ~player target move ~look_ms ~move_ms;
-      Continue (moved st target move)
+      let pushing = move.kind = Push.Push in
+      let at : Push.point = { x = target.x; y = target.y } in
+      Chasing
+        {
+          st with
+          progress = Progress.moved st.progress at ~pushing;
+          pushes = (if pushing then st.pushes + 1 else st.pushes);
+        }
+
+let in_control_or_end steps st next =
+  if steps.in_control () then next else finish steps st ~reason:"control lost"
+
+let blacklist steps st (at : Push.point) =
+  steps.log
+    (Printf.sprintf
+       "SwSh herd %d: the target at (%.0f, %.0f) has not moved in %d steps; \
+        ignoring its spot for %d steps."
+       st.step at.x at.y st.progress.still Progress.blacklist_steps);
+  let st = { st with progress = Progress.avoid st.progress ~step:st.step at } in
+  in_control_or_end steps st (Chasing st)
 
 let aim steps st look ~player ~look_ms (target : Flock.blob) =
-  let at = centre target in
-  let still =
-    match st.last_target with
-    | Some last when within still_px last at -> st.still + 1
-    | _ -> 0
-  in
-  let st = { st with still } in
-  if still >= blacklist_after then blacklist steps st at
+  let at : Push.point = { x = target.x; y = target.y } in
+  let st = { st with progress = Progress.sighting st.progress at } in
+  if Progress.stuck st.progress then blacklist steps st at
   else push_target steps st look ~player ~look_ms target
 
+let nothing_in_view steps st look =
+  steps.log
+    (Printf.sprintf "SwSh herd %d: %d wool, none to herd; sweeping again."
+       st.step (List.length look.wool));
+  let st = { st with progress = Progress.lost_sight st.progress } in
+  in_control_or_end steps st (Sweeping st)
+
 let act steps st look ~look_ms =
-  let st =
-    {
-      st with
-      step = st.step + 1;
-      avoided = List.filter (fun s -> s.until_step > st.step) st.avoided;
-    }
-  in
-  let avoid b =
-    List.exists (fun s -> within avoid_px s.at (centre b)) st.avoided
-  in
+  let step = st.step + 1 in
+  let st = { st with step; progress = Progress.expire st.progress ~step } in
   let player = Option.value look.player ~default:Push.usual_player in
-  match Push.nearest ~player (Push.targets ~avoid look.wool) with
-  | None -> search steps st look ~look_ms
+  match Push.nearest ~player (targets st look) with
+  | None -> nothing_in_view steps st look
   | Some target -> aim steps st look ~player ~look_ms target
 
-(* The X menu the save's control check opens fades out over the first frames,
-   and a frame of its pastel fade is not the field: the first step waits that
-   long for the field before failing. *)
-let field_wait_ms = 5000.
-let field_poll_ms = 250
-
 let judge steps (herd : Swsh_rules.herd) st look ~look_ms =
-  if
-    (not look.on_field) && st.step = 0
-    && steps.now () -. st.started_ms < field_wait_ms
-  then (
-    steps.wait field_poll_ms;
-    Continue st)
-  else
-    let st = note_look st look in
-    if (not look.on_field) && st.step = 0 then
-      fail steps st "herd_no_field" "the first frame was not the field"
-    else if not look.on_field then finish steps st ~reason:"the field gave way"
-    else if st.since_progress > herd.stall_steps then
-      fail steps st "herd_stalled"
-        (Printf.sprintf "no progress in %d steps" herd.stall_steps)
-    else act steps st look ~look_ms
+  let st = noted st look in
+  if not look.on_field then finish steps st ~reason:"the field gave way"
+  else if st.progress.since_progress > herd.stall_steps then (
+    steps.log
+      (Printf.sprintf "SwSh herd %d: no progress in %d steps; sweeping again."
+         st.step herd.stall_steps);
+    Sweeping st)
+  else act steps st look ~look_ms
 
-let step steps (herd : Swsh_rules.herd) st =
+let chase steps (herd : Swsh_rules.herd) st =
   if st.step >= herd.max_steps then
     fail steps st "herd_out_of_steps" "the field did not give way"
   else
@@ -253,22 +155,129 @@ let step steps (herd : Swsh_rules.herd) st =
     let look = steps.look () in
     judge steps herd st look ~look_ms:(steps.now () -. t0)
 
-let rec loop steps herd st =
-  match step steps herd st with
-  | Continue st -> loop steps herd st
+(* The sweep: walk the pen's lanes, looking at each lane's start and end. *)
+
+let chase_again st = { st with progress = Progress.chase_started st.progress }
+
+type leg_result = Going of Sweep.tally * state | Stopped of next
+
+(* A look during a sweep: counted for progress; off the field, the end. *)
+let sweep_look steps st on_look =
+  let look = steps.look () in
+  let st = noted st look in
+  if look.on_field then on_look look st
+  else Stopped (finish steps st ~reason:"the field gave way")
+
+let lane_started steps sw st =
+  sweep_look steps st (fun look st ->
+      let wool = List.length look.wool in
+      Going (Sweep.lane_started sw ~now:(steps.now ()) ~wool, st))
+
+let lane_ended steps sw st lane =
+  sweep_look steps st (fun look st ->
+      let wool = List.length look.wool in
+      let sw, line = Sweep.lane_ended sw ~now:(steps.now ()) ~lane ~wool in
+      steps.log line;
+      Going (sw, st))
+
+(* A sweep after the first looks from the south wall first: the camera faces
+   north, so most of the pen is in view. Wool there is chased before the
+   lanes, once in a row. *)
+let chase_from_south steps sw st seen =
+  steps.log
+    (Printf.sprintf
+       "SwSh herd %s: %d wool to herd from the south wall; chasing them."
+       (Sweep.name sw) seen);
+  Stopped (Chasing (chase_again { st with looked_from_south = true }))
+
+let seen_from_south steps sw look st =
+  match List.length (targets st look) with
+  | 0 -> Going (sw, st)
+  | seen -> chase_from_south steps sw st seen
+
+let from_south_wall steps (sw : Sweep.tally) st =
+  sweep_look steps st (seen_from_south steps sw)
+
+let before_leg steps sw st (leg : Sweep.leg) =
+  match leg.purpose with
+  | Lane_north _ -> lane_started steps sw st
+  | _ -> Going (sw, st)
+
+let after_leg steps (sw : Sweep.tally) st (leg : Sweep.leg) =
+  match leg.purpose with
+  | Lane_south n -> lane_ended steps sw st n
+  | South_wall when sw.number > 1 && not st.looked_from_south ->
+      from_south_wall steps sw st
+  | _ -> Going (sw, st)
+
+let walk_leg steps (leg : Sweep.leg) =
+  match leg.stop with
+  | Wall -> steps.walk_to_wall ~heading_deg:leg.heading_deg ~max_ms:leg.hold_ms
+  | Timed ->
+      Result.map ignore
+        (perform steps ~heading_deg:leg.heading_deg ~hold_ms:leg.hold_ms
+           ~settle_ms)
+
+let end_sweep steps sw st =
+  steps.log (Sweep.sweep_line sw ~now:(steps.now ()));
+  Chasing (chase_again { st with looked_from_south = false })
+
+let rec run_legs steps sw st = function
+  | [] -> end_sweep steps sw st
+  | leg :: rest -> (
+      match before_leg steps sw st leg with
+      | Stopped next -> next
+      | Going (sw, st) -> walk_then steps sw st leg rest)
+
+and walk_then steps sw st leg rest =
+  match walk_leg steps leg with
+  | Error cause -> Ended (Error cause)
+  | Ok () -> (
+      match after_leg steps sw st leg with
+      | Stopped next -> next
+      | Going (sw, st) -> run_legs steps sw st rest)
+
+let sweep steps (herd : Swsh_rules.herd) st =
+  if st.progress.sweeps_since_progress >= herd.max_sweeps then
+    fail steps st "herd_stalled"
+      (Printf.sprintf "no progress in %d sweeps" herd.max_sweeps)
+  else
+    let number = st.sweeps + 1 in
+    let offset = Sweep.offset ~sweep:number in
+    let st =
+      { st with sweeps = number; progress = Progress.sweep_started st.progress }
+    in
+    let sw = Sweep.start_tally ~number ~now:(steps.now ()) in
+    run_legs steps sw st
+      (Sweep.legs ~lanes:herd.lanes ~lane_ms:herd.lane_ms ~offset)
+
+(* The X menu the save's control check opens fades out over the first frames,
+   and a frame of its pastel fade is not the field: the herd waits that long
+   for the field before failing. *)
+let field_wait_ms = 5000.
+let field_poll_ms = 250
+
+let rec await_field steps st =
+  if (steps.look ()).on_field then Sweeping st
+  else if steps.now () -. st.started_ms < field_wait_ms then (
+    steps.wait field_poll_ms;
+    await_field steps st)
+  else fail steps st "herd_no_field" "the field did not show"
+
+let rec loop steps herd = function
+  | Chasing st -> loop steps herd (chase steps herd st)
+  | Sweeping st -> loop steps herd (sweep steps herd st)
   | Ended result -> result
 
 let run steps herd =
-  loop steps herd
+  let st =
     {
       step = 0;
       pushes = 0;
-      since_progress = 0;
-      fewest_wool = None;
-      last_target = None;
-      still = 0;
-      pushed = None;
-      avoided = [];
-      empty_looks = 0;
+      sweeps = 0;
+      progress = Progress.start;
+      looked_from_south = false;
       started_ms = steps.now ();
     }
+  in
+  loop steps herd (await_field steps st)

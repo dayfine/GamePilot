@@ -1,11 +1,15 @@
-(* Unit tests for Swsh_actions.Wooloo_push and Wooloo_herd: which Wooloo is
-   herded, the move toward it, and the herd's loop over a fake frame sequence
-   (search, blacklist, the end on a lost field, stall and step limits). *)
+(* Unit tests for Swsh_actions.Wooloo_push, Wooloo_sweep, Wooloo_progress and
+   Wooloo_herd: which Wooloo is herded and the move toward it, the order of a
+   sweep's legs, progress and the blacklist, and the herd's loop over fake
+   frames and walls (sweeps, the chase, sweeping again, the end on a lost
+   field, stall and step limits). *)
 
 open OUnit2
 open Matchers
 module Flock = Swsh_readers.Wooloo_flock
 module Push = Swsh_actions.Wooloo_push
+module Sweep = Swsh_actions.Wooloo_sweep
+module Progress = Swsh_actions.Wooloo_progress
 module Herd = Swsh_actions.Wooloo_herd
 
 let wool ?(cut = false) ?(r = 40.) x y : Flock.blob =
@@ -13,42 +17,55 @@ let wool ?(cut = false) ?(r = 40.) x y : Flock.blob =
 
 let player = Push.usual_player
 
-type call = Hold of float * int | Control [@@deriving show]
+type call = Hold of float * int | Wall of float | Control [@@deriving show]
 
 let field ?player blobs : Herd.look = { on_field = true; wool = blobs; player }
 let off_field : Herd.look = { on_field = false; wool = []; player = None }
 
-(* Plays [looks] in turn; [control n] answers the n-th control check. *)
-let herd ?(control = fun _ -> true) ?(max_steps = 50) ?(stall_steps = 20) looks
-    =
+(* How long a fake wall walk takes. *)
+let wall_walk_ms = 1000.
+
+(* Plays [looks] in turn, then [after] for ever; [control n] answers the n-th
+   control check. Walls are where every wall walk ends. *)
+let herd ?(control = fun _ -> true) ?(max_steps = 50) ?(stall_steps = 20)
+    ?(lanes = 1) ?(max_sweeps = 3) ?after looks =
   let looks = ref looks and calls = ref [] and clock = ref 0. in
-  let checks = ref 0 in
+  let checks = ref 0 and logs = ref [] in
+  let record c = calls := c :: !calls in
   let steps : Herd.game_steps =
     {
       look =
         (fun () ->
-          match !looks with
-          | l :: rest ->
+          match (!looks, after) with
+          | l :: rest, _ ->
               looks := rest;
               l
-          | [] -> failwith "no more frames");
+          | [], Some l -> l
+          | [], None -> failwith "no more frames");
       hold =
         (fun ~heading_deg ~hold_ms ->
-          calls := Hold (heading_deg, hold_ms) :: !calls;
+          record (Hold (heading_deg, hold_ms));
           clock := !clock +. float_of_int hold_ms;
+          Ok ());
+      walk_to_wall =
+        (fun ~heading_deg ~max_ms:_ ->
+          record (Wall heading_deg);
+          clock := !clock +. wall_walk_ms;
           Ok ());
       wait = (fun ms -> clock := !clock +. float_of_int ms);
       in_control =
         (fun () ->
           incr checks;
-          calls := Control :: !calls;
+          record Control;
           control !checks);
       now = (fun () -> !clock);
-      log = ignore;
+      log = (fun line -> logs := line :: !logs);
     }
   in
-  let result = Herd.run steps { max_steps; stall_steps } in
-  (result, List.rev !calls)
+  let result =
+    Herd.run steps { max_steps; stall_steps; lanes; lane_ms = 1000; max_sweeps }
+  in
+  (result, List.rev !calls, List.rev !logs)
 
 let calls =
   equal_to ~printer:(fun l -> String.concat "; " (List.map show_call l))
@@ -58,6 +75,12 @@ let code = function
   | Error (c : Engine_run.Failure.cause) -> c.code
 
 let codes = equal_to ~printer:Fun.id
+let count = equal_to ~printer:string_of_int
+
+(* The first look finds the field; a one-lane sweep looks at its lane's start
+   and end. *)
+let opening blobs = [ field blobs; field blobs; field blobs ]
+let first_sweep = [ Wall 180.; Wall 270.; Wall 0.; Wall 180. ]
 
 let move_of target =
   let m = Push.move_toward ~player target in
@@ -108,126 +131,271 @@ let test_hold_is_clamped _ =
   assert_that (Push.hold_for 10.) (equal_to ~printer:string_of_int 250);
   assert_that (Push.hold_for 2000.) (equal_to ~printer:string_of_int 1200)
 
-let test_ends_when_the_field_gives_way _ =
-  let result, made = herd [ field [ wool 980. 300. ]; off_field ] in
-  assert_that made (calls [ Hold (0., 1200) ]);
+let names legs =
+  List.map (fun (l : Sweep.leg) -> Sweep.purpose_name l.purpose) legs
+
+let test_sweep_order _ =
+  assert_that
+    (names (Sweep.legs ~lanes:3 ~lane_ms:1000 ~offset:false))
+    (equal_to ~printer:(String.concat ", ")
+       [
+         "south wall";
+         "west wall";
+         "lane 1 north";
+         "lane 1 south";
+         "lane 1 east";
+         "lane 2 north";
+         "lane 2 south";
+         "lane 2 east";
+         "lane 3 north";
+         "lane 3 south";
+       ])
+
+let test_offset_sweep_starts_half_a_lane_east _ =
+  assert_that (Sweep.offset ~sweep:1) (equal_to false);
+  assert_that (Sweep.offset ~sweep:2) (equal_to true);
+  match Sweep.legs ~lanes:2 ~lane_ms:1000 ~offset:true with
+  | _ :: _ :: half :: _ ->
+      assert_that
+        (Sweep.purpose_name half.purpose)
+        (equal_to ~printer:Fun.id "half a lane east");
+      assert_that
+        (half.heading_deg, half.hold_ms, half.stop = Sweep.Timed)
+        (equal_to (90., 500, true))
+  | _ -> assert_failure "too few legs"
+
+let test_walls_and_lanes_end_on_walls _ =
+  let legs = Sweep.legs ~lanes:2 ~lane_ms:1000 ~offset:false in
+  let walls =
+    List.filter_map
+      (fun (l : Sweep.leg) ->
+        if l.stop = Sweep.Wall then Some (l.heading_deg, l.hold_ms) else None)
+      legs
+  in
+  assert_that walls
+    (equal_to
+       (List.map
+          (fun h -> (h, Sweep.wall_ms))
+          [ 180.; 270.; 0.; 180.; 0.; 180. ]))
+
+let test_sweep_tally_lines _ =
+  let t = Sweep.start_tally ~number:2 ~now:1000. in
+  let t = Sweep.lane_started t ~now:1500. ~wool:6 in
+  let t, line = Sweep.lane_ended t ~now:9000. ~lane:0 ~wool:4 in
+  assert_that line
+    (equal_to ~printer:Fun.id
+       "SwSh herd sweep 2 (half a lane east), lane 1: 7.5 s, wool 6 -> 4.");
+  let t = Sweep.lane_started t ~now:9500. ~wool:4 in
+  let t, _ = Sweep.lane_ended t ~now:15000. ~lane:1 ~wool:1 in
+  assert_that
+    (Sweep.sweep_line t ~now:16000.)
+    (equal_to ~printer:Fun.id
+       "SwSh herd sweep 2 (half a lane east): 15.0 s, wool 6 -> 1.")
+
+let test_progress_rolled_and_fewer _ =
+  let at : Push.point = { x = 980.; y = 300. } in
+  let t = Progress.note_look Progress.start [ wool 980. 300.; wool 1. 1. ] in
+  assert_that t.since_progress (count 1);
+  let pushed = Progress.moved t at ~pushing:true in
+  (* Still there: no progress. *)
+  let t = Progress.note_look pushed [ wool 985. 305.; wool 1. 1. ] in
+  assert_that t.since_progress (count 2);
+  (* Gone from its spot: progress. *)
+  let t = Progress.note_look pushed [ wool 980. 100.; wool 1. 1. ] in
+  assert_that t.since_progress (count 0);
+  (* Fewer than ever: progress, sweeps without progress back to 0. *)
+  let t = Progress.sweep_started t in
+  assert_that t.sweeps_since_progress (count 1);
+  let t = Progress.note_look t [ wool 1. 1. ] in
+  assert_that (t.since_progress, t.sweeps_since_progress) (equal_to (0, 0))
+
+let test_progress_blacklist _ =
+  let at : Push.point = { x = 1000.; y = 700. } in
+  let rec sight t n =
+    if n = 0 then t else sight (Progress.sighting t at) (n - 1)
+  in
+  let t = sight (Progress.moved Progress.start at ~pushing:false) 3 in
+  assert_that (Progress.stuck t) (equal_to false);
+  let t = Progress.sighting t at in
+  assert_that (Progress.stuck t) (equal_to true);
+  let t = Progress.avoid t ~step:5 at in
+  assert_that (Progress.avoids t (wool 1080. 650.)) (equal_to true);
+  assert_that (Progress.avoids t (wool 500. 300.)) (equal_to false);
+  let t = Progress.expire t ~step:(5 + Progress.blacklist_steps) in
+  assert_that (Progress.avoids t (wool 1000. 700.)) (equal_to false)
+
+let has_line logs prefix =
+  assert_that
+    (List.exists (fun l -> String.starts_with ~prefix l) logs)
+    (equal_to ~msg:prefix true)
+
+let test_sweeps_then_chases_until_the_field_gives_way _ =
+  let t = wool 980. 300. in
+  let result, made, logs = herd (opening [ t ] @ [ field [ t ]; off_field ]) in
+  assert_that made (calls (first_sweep @ [ Hold (0., 1200) ]));
+  has_line logs "SwSh herd sweep 1, lane 1: 2.0 s, wool 1 -> 1.";
+  has_line logs "SwSh herd sweep 1: 4.0 s, wool 1 -> 1.";
   match result with
   | Ok summary ->
-      assert_that summary.steps (equal_to ~printer:string_of_int 1);
-      assert_that summary.pushes (equal_to ~printer:string_of_int 1);
-      assert_that summary.elapsed_ms (equal_to ~printer:string_of_float 2400.)
+      assert_that
+        (summary.steps, summary.pushes, summary.sweeps)
+        (equal_to (1, 1, 1));
+      assert_that summary.elapsed_ms (equal_to ~printer:string_of_float 6400.)
   | Error c -> assert_failure c.detail
 
-let test_first_frame_off_field_fails _ =
-  (* Polled every 250 ms for 5 s: 20 waits, then the 21st look fails. *)
-  let result, made = herd (List.init 21 (fun _ -> off_field)) in
-  assert_that (code result) (codes "herd_no_field");
-  assert_that made (calls [])
-
-let test_waits_out_the_menu_fade _ =
-  let result, made =
-    herd [ off_field; off_field; field [ wool 980. 300. ]; off_field ]
+let test_lanes_west_to_east _ =
+  let result, made, logs =
+    herd ~lanes:2 (opening [] @ [ field []; field []; off_field ])
   in
-  assert_that (code result) (codes "ok");
-  assert_that made (calls [ Hold (0., 1200) ])
-
-let test_searches_when_nothing_to_herd _ =
-  (* Nothing, nothing, nothing, then only a blob cut at the edge: check
-     control and back off, sweep west, sweep east, and start over. *)
-  let looks =
-    [
-      field []; field []; field []; field [ wool ~cut:true 5. 400. ]; off_field;
-    ]
-  in
-  let result, made = herd looks in
   assert_that (code result) (codes "ok");
   assert_that made
     (calls
        [
-         Control;
-         Hold (180., 2500);
-         Hold (270., 1500);
-         Hold (90., 3000);
-         Control;
-         Hold (180., 2500);
-       ])
+         Wall 180.;
+         Wall 270.;
+         Wall 0.;
+         Wall 180.;
+         Hold (90., 1000);
+         Wall 0.;
+         Wall 180.;
+       ]);
+  has_line logs "SwSh herd sweep 1, lane 2:"
+
+let test_field_gives_way_mid_sweep _ =
+  let result, made, _ = herd [ field []; off_field ] in
+  assert_that (code result) (codes "ok");
+  assert_that made (calls [ Wall 180.; Wall 270. ])
+
+let test_first_frame_off_field_fails _ =
+  (* Polled every 250 ms for 5 s: 20 waits, then the 21st look fails. *)
+  let result, made, _ = herd (List.init 21 (fun _ -> off_field)) in
+  assert_that (code result) (codes "herd_no_field");
+  assert_that made (calls [])
+
+let test_waits_out_the_menu_fade _ =
+  let t = wool 980. 300. in
+  let result, made, _ =
+    herd ([ off_field; off_field ] @ opening [ t ] @ [ field [ t ]; off_field ])
+  in
+  assert_that (code result) (codes "ok");
+  assert_that made (calls (first_sweep @ [ Hold (0., 1200) ]))
+
+let test_nothing_in_view_sweeps_again_from_the_south_wall _ =
+  (* Nothing after the first sweep: check control and sweep again; from the
+     south wall a Wooloo is in view, so it is chased before the lanes. *)
+  let t = wool 980. 300. in
+  let looks = opening [] @ [ field []; field [ t ]; field [ t ]; off_field ] in
+  let result, made, _ = herd looks in
+  assert_that (code result) (codes "ok");
+  assert_that made
+    (calls (first_sweep @ [ Control; Wall 180.; Hold (0., 1200) ]))
+
+let test_second_sweep_is_offset _ =
+  (* Nothing from the south wall either: the lanes again, half a lane east. *)
+  let looks = opening [] @ [ field []; field []; field []; field [] ] in
+  let result, made, _ = herd ~after:off_field looks in
+  assert_that (code result) (codes "ok");
+  assert_that made
+    (calls
+       (first_sweep
+       @ [ Control; Wall 180.; Wall 270.; Hold (90., 500); Wall 0.; Wall 180. ]
+       ))
 
 let test_empty_field_without_control_ends _ =
-  let result, made = herd ~control:(fun _ -> false) [ field [] ] in
+  let result, made, _ =
+    herd ~control:(fun _ -> false) (opening [] @ [ field [] ])
+  in
   assert_that (code result) (codes "ok");
-  assert_that made (calls [ Control ])
+  assert_that made (calls (first_sweep @ [ Control ]))
+
+let test_stalls_after_max_sweeps _ =
+  (* Nothing anywhere: two sweeps, each followed by a control check, then the
+     herd gives up. *)
+  let result, made, _ = herd ~max_sweeps:2 ~after:(field []) [] in
+  assert_that (code result) (codes "herd_stalled");
+  assert_that (List.length (List.filter (fun c -> c = Control) made)) (count 2)
 
 let test_blacklists_a_target_that_does_not_move _ =
   (* The bucket below the player at the south wall: four sidesteps leave it
      where it was, so its spot is ignored and the far sheep is herded. *)
   let bucket = wool ~r:30. 1000. 700. and sheep = wool 500. 300. in
   let looks =
-    List.init 5 (fun _ -> field [ bucket ])
+    opening [ bucket ]
+    @ List.init 5 (fun _ -> field [ bucket ])
     @ [ field [ bucket; sheep ]; off_field ]
   in
-  let result, made = herd looks in
+  let result, made, _ = herd looks in
   assert_that (code result) (codes "ok");
   assert_that made
     (calls
-       (List.init 4 (fun _ -> Hold (270., 500)) @ [ Control; Hold (270., 1150) ]))
+       (first_sweep
+       @ List.init 4 (fun _ -> Hold (270., 500))
+       @ [ Control; Hold (270., 1150) ]))
 
 let test_blacklist_without_control_ends _ =
   let bucket = wool ~r:30. 1000. 700. in
-  let control n = n < 1 in
-  let result, made = herd ~control (List.init 5 (fun _ -> field [ bucket ])) in
+  let control _ = false in
+  let result, made, _ =
+    herd ~control (opening [ bucket ] @ List.init 5 (fun _ -> field [ bucket ]))
+  in
   assert_that (code result) (codes "ok");
   assert_that made
-    (calls (List.init 4 (fun _ -> Hold (270., 500)) @ [ Control ]))
+    (calls
+       (first_sweep @ List.init 4 (fun _ -> Hold (270., 500)) @ [ Control ]))
 
 (* A sheep that hops between two spots and never gets fewer or pushed. *)
-let restless n =
-  List.init n (fun i ->
-      field [ (if i mod 2 = 0 then wool 1200. 560. else wool 1250. 560.) ])
+let a = wool 1200. 560.
+let c = wool 1250. 560.
+let restless n = List.init n (fun i -> field [ (if i mod 2 = 0 then a else c) ])
 
-let test_stalls_without_progress _ =
-  let result, made = herd ~stall_steps:3 (restless 4) in
-  assert_that (code result) (codes "herd_stalled");
-  assert_that (List.length made) (equal_to ~printer:string_of_int 3)
+let test_chase_without_progress_sweeps_again _ =
+  let looks = opening [ a ] @ restless 3 @ [ field [ c ]; off_field ] in
+  let result, made, _ = herd ~stall_steps:2 looks in
+  assert_that (code result) (codes "ok");
+  assert_that made
+    (calls (first_sweep @ [ Hold (180., 287); Hold (180., 287); Wall 180. ]))
 
 let test_a_push_that_rolls_its_target_is_progress _ =
   (* The second push leaves its sheep where it was, the third finds it gone:
      the stall count starts over, so a limit of 2 is never passed. *)
+  let t = wool 980. 300. in
   let looks =
-    [
-      field [ wool 980. 300. ];
-      field [ wool 960. 310.; wool 400. 100. ];
-      field [ wool 950. 200.; wool 300. 100. ];
-      off_field;
-    ]
+    opening [ t ]
+    @ [
+        field [ t ];
+        field [ wool 960. 310.; wool 400. 100. ];
+        field [ wool 950. 200.; wool 300. 100. ];
+        off_field;
+      ]
   in
-  let result, made = herd ~stall_steps:2 looks in
+  let result, made, _ = herd ~stall_steps:2 looks in
   assert_that (code result) (codes "ok");
-  assert_that made (calls (List.init 3 (fun _ -> Hold (0., 1200))))
+  assert_that made
+    (calls (first_sweep @ List.init 3 (fun _ -> Hold (0., 1200))))
 
 let test_fewer_wool_is_progress _ =
   (* A sheep hopping between two spots below the player, two far ones: a frame
-     with fewer wool than any before is progress; without it the herd stalls. *)
-  let a = wool 1200. 560. and c = wool 1250. 560. in
+     with fewer wool than any before is progress; without it the herd sweeps
+     again. *)
   let b = wool 300. 100. and d = wool 200. 100. in
   let looks third =
-    [
-      field [ a; b; d ];
-      field [ c; b; d ];
-      field third;
-      field [ c; b ];
-      field [ a; b ];
-      off_field;
-    ]
+    opening [ a; b; d ]
+    @ [ field [ a; b; d ]; field [ c; b; d ]; field third; field [ c; b ] ]
   in
-  let result, _ = herd ~stall_steps:2 (looks [ a; b ]) in
-  assert_that (code result) (codes "ok");
-  let result, _ = herd ~stall_steps:2 (looks [ a; b; d ]) in
-  assert_that (code result) (codes "herd_stalled")
+  let swept made =
+    List.mem (Wall 180.) (List.filteri (fun i _ -> i >= 4) made)
+  in
+  let result, made, _ = herd ~stall_steps:2 ~after:off_field (looks [ a; b ]) in
+  assert_that (code result, swept made) (equal_to ("ok", false));
+  let result, made, _ =
+    herd ~stall_steps:2 ~after:off_field (looks [ a; b; d ])
+  in
+  assert_that (code result, swept made) (equal_to ("ok", true))
 
 let test_out_of_steps _ =
-  let result, made = herd ~max_steps:2 (restless 3) in
+  let result, made, _ = herd ~max_steps:2 (opening [ a ] @ restless 3) in
   assert_that (code result) (codes "herd_out_of_steps");
-  assert_that (List.length made) (equal_to ~printer:string_of_int 2)
+  assert_that (List.length made) (count 6)
 
 (* The reader's frame of the flock at the start: the nearest wool to the
    player's shirt is a Wooloo right ahead of it: push. *)
@@ -266,14 +434,27 @@ let () =
            "down" >:: test_down_below_the_target;
            "align then push" >:: test_align_then_push;
            "hold clamped" >:: test_hold_is_clamped;
-           "ends off field" >:: test_ends_when_the_field_gives_way;
+           "sweep order" >:: test_sweep_order;
+           "offset sweep" >:: test_offset_sweep_starts_half_a_lane_east;
+           "walls" >:: test_walls_and_lanes_end_on_walls;
+           "sweep tally lines" >:: test_sweep_tally_lines;
+           "progress" >:: test_progress_rolled_and_fewer;
+           "progress blacklist" >:: test_progress_blacklist;
+           "sweep then chase"
+           >:: test_sweeps_then_chases_until_the_field_gives_way;
+           "lanes west to east" >:: test_lanes_west_to_east;
+           "field gives way mid sweep" >:: test_field_gives_way_mid_sweep;
            "first frame off field" >:: test_first_frame_off_field_fails;
            "waits out the menu fade" >:: test_waits_out_the_menu_fade;
-           "search" >:: test_searches_when_nothing_to_herd;
+           "nothing in view sweeps again"
+           >:: test_nothing_in_view_sweeps_again_from_the_south_wall;
+           "second sweep offset" >:: test_second_sweep_is_offset;
            "empty without control" >:: test_empty_field_without_control_ends;
+           "stalled after max sweeps" >:: test_stalls_after_max_sweeps;
            "blacklist" >:: test_blacklists_a_target_that_does_not_move;
            "blacklist without control" >:: test_blacklist_without_control_ends;
-           "stall" >:: test_stalls_without_progress;
+           "chase stall sweeps again"
+           >:: test_chase_without_progress_sweeps_again;
            "rolled push is progress"
            >:: test_a_push_that_rolls_its_target_is_progress;
            "fewer wool is progress" >:: test_fewer_wool_is_progress;

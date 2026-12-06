@@ -73,9 +73,16 @@ type walk_route = {
 
 type herd = {
   max_steps : int;
-      (** Most look-and-move steps before the herd fails [herd_out_of_steps]. *)
+      (** Most chase steps (one look and one move toward a Wooloo) before the
+          herd fails [herd_out_of_steps]. *)
   stall_steps : int;
-      (** Most steps in a row without progress before it fails [herd_stalled].
+      (** Chase steps in a row without progress before the herd sweeps the pen
+          again. *)
+  lanes : int;  (** Lanes a sweep walks north, west to east. *)
+  lane_ms : int;
+      (** How long the stick is held east from one lane to the next. *)
+  max_sweeps : int;
+      (** Sweeps in a row without progress before the herd fails [herd_stalled].
       *)
 }
 (** Herding one pen of Turffield's Gym mission. *)

@@ -1,4 +1,4 @@
-(* The herd_wooloo plan event: its defaults, its two counts, what it rejects,
+(* The herd_wooloo plan event: its defaults, its counts, what it rejects,
    and how the plan prints it. *)
 
 open OUnit2
@@ -15,15 +15,33 @@ let herd_of args =
   | Ok _ -> failwith "expected herd_wooloo"
   | Error reason -> failwith reason
 
-let counts = equal_to ~printer:(fun (a, b) -> Printf.sprintf "%d %d" a b)
-let pair (h : Swsh_rules.herd) = (h.max_steps, h.stall_steps)
-let test_defaults _ = assert_that (pair (herd_of [])) (counts (150, 30))
+type counts = int * int * int * int * int
+
+let counts : counts -> counts -> unit =
+  equal_to ~printer:(fun (a, b, c, d, e) ->
+      Printf.sprintf "%d %d %d %d %d" a b c d e)
+
+let all (h : Swsh_rules.herd) =
+  (h.max_steps, h.stall_steps, h.lanes, h.lane_ms, h.max_sweeps)
+
+let test_defaults _ =
+  assert_that (all (herd_of [])) (counts (150, 30, 4, 1000, 3))
 
 let test_counts _ =
   assert_that
-    (pair (herd_of [ ("max_steps", `Int 80); ("stall_steps", `Int 12) ]))
-    (counts (80, 12));
-  assert_that (pair (herd_of [ ("stall_steps", `Int 5) ])) (counts (150, 5))
+    (all
+       (herd_of
+          [
+            ("max_steps", `Int 80);
+            ("stall_steps", `Int 12);
+            ("lanes", `Int 3);
+            ("lane_ms", `Int 1400);
+            ("max_sweeps", `Int 2);
+          ]))
+    (counts (80, 12, 3, 1400, 2));
+  assert_that
+    (all (herd_of [ ("lanes", `Int 5) ]))
+    (counts (150, 30, 5, 1000, 3))
 
 let rejected args expected =
   match decode args with
@@ -34,14 +52,25 @@ let test_rejects _ =
   rejected [ ("max_steps", `Int 0) ] "args.max_steps must be positive";
   rejected [ ("stall_steps", `Int (-3)) ] "args.stall_steps must be positive";
   rejected [ ("max_steps", `String "many") ] "max_steps";
+  rejected [ ("lanes", `Int 0) ] "args.lanes must be positive";
+  rejected [ ("lane_ms", `Int (-1)) ] "args.lane_ms must be positive";
+  rejected [ ("max_sweeps", `Int 0) ] "args.max_sweeps must be positive";
   rejected [ ("pens", `Int 2) ] "pens"
 
 let test_prints _ =
   assert_that
     (Swsh_rules.Action.to_string
-       (Herd_wooloo { max_steps = 150; stall_steps = 30 }))
+       (Herd_wooloo
+          {
+            max_steps = 150;
+            stall_steps = 30;
+            lanes = 4;
+            lane_ms = 1000;
+            max_sweeps = 3;
+          }))
     (equal_to ~printer:Fun.id
-       "herd Wooloo (at most 150 steps, 30 without progress)")
+       "herd Wooloo (4 lanes 1000 ms apart; at most 150 steps, 30 without \
+        progress, 3 sweeps without progress)")
 
 let () =
   run_test_tt_main
