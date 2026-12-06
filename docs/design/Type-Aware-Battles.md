@@ -81,16 +81,16 @@ screen's moves (a port of `PokemonMovesReader`, OCR of the four move names) so a
 
 ## (c) Stages
 
-1. **Plan hint `moves`** on `trainer_battle` and `titan_battle`: the move slots in order, default
+1. **Plan hint `moves`** ([#895](https://github.com/dayfine/GamePilot/issues/895), [#899](https://github.com/dayfine/GamePilot/pull/899)) on `trainer_battle` and `titan_battle`: the move slots in order, default
    `[0, 2, 3, 1]`; slots left out are not used. Fixes "fire against water" for every story fight
    today, by hand, with no console reads. Plan format change; tests on the decoder and the script.
-2. **Effectiveness reader**: record 1080p move-menu frames in a trainer battle (all four symbols
+2. **Effectiveness reader** ([#896](https://github.com/dayfine/GamePilot/issues/896)): record 1080p move-menu frames in a trainer battle (all four symbols
    and a first meeting with none), cut templates, fixture and colour-shift tests as other SV
    readers.
-3. **`Move_choice` and `Best_of`** in `src/pokemon/battle`, with `Battle_steps` reading labels;
+3. **`Move_choice` and `Best_of`** ([#897](https://github.com/dayfine/GamePilot/issues/897)) in `src/pokemon/battle`, with `Battle_steps` reading labels;
    trainer, Titan and wild battles use it, `moves` becoming the tie-break order. Three console
    passes on a fight where the top move is resisted.
-4. **`prepare_party` with `lead`** before the gyms and Titans, plan by plan.
+4. **`prepare_party` with `lead`** ([#898](https://github.com/dayfine/GamePilot/issues/898)) before the gyms and Titans, plan by plan.
 5. Later: summary-screen moves reader, Move Reminder/TMs, Tera choice from the labels.
 
 ## Open questions
