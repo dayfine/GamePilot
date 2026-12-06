@@ -94,22 +94,43 @@ let fly ~where args =
   | Ok route -> Ok (T.Action.Fly { from; to_; zoom; route })
   | Error e -> F.error "%scannot fly from %s to %s: %s" where from to_ e
 
+let move_slot_count = 4
+
+let move_slots ~where args =
+  match List.assoc_opt "moves" args with
+  | None -> Ok T.Action.default_move_slots
+  | Some (`List (_ :: _ as items)) ->
+      let slot = function
+        | `Int s when s >= 0 && s < move_slot_count -> Some s
+        | _ -> None
+      in
+      let slots = List.filter_map slot items in
+      if
+        List.length slots = List.length items
+        && List.length (List.sort_uniq compare slots) = List.length slots
+      then Ok slots
+      else
+        F.error "%smoves must be distinct move slots from 0 to %d." where
+          (move_slot_count - 1)
+  | Some _ -> F.error "%smoves must be a non-empty list of move slots." where
+
 let trainer_battle ~where args =
   let* () =
     known_fields_only ~where
-      [ "heal_max_uses"; "terastallize"; "confirm_intro"; "double" ]
+      [ "heal_max_uses"; "terastallize"; "confirm_intro"; "double"; "moves" ]
       args
   in
   let* heal_max_uses = int_or ~where ~default:0 "heal_max_uses" args in
   let* terastallize = F.bool_or ~where ~default:false "terastallize" args in
   let* confirm_intro = F.bool_or ~where ~default:false "confirm_intro" args in
   let* double = F.bool_or ~where ~default:false "double" args in
+  let* moves = move_slots ~where args in
   if heal_max_uses < 0 then
     F.error "%sheal_max_uses must be non-negative." where
   else
     Ok
       (T.Action.Trainer_battle
-         { heal_max_uses; terastallize; confirm_intro; double })
+         { heal_max_uses; terastallize; confirm_intro; double; moves })
 
 let titan_end ~where args =
   let* name = F.string_opt ~where "end" args in
@@ -137,14 +158,15 @@ let double_phases ~where ~phases args =
 
 let titan_battle ~where args =
   let* () =
-    known_fields_only ~where [ "phases"; "end"; "double_phases" ] args
+    known_fields_only ~where [ "phases"; "end"; "double_phases"; "moves" ] args
   in
   let* phases = int_or ~where ~default:1 "phases" args in
   let* ends = titan_end ~where args in
   if phases < 1 then F.error "%sphases must be at least 1." where
   else
     let* double_phases = double_phases ~where ~phases args in
-    Ok (T.Action.Titan_battle { phases; ends; double_phases })
+    let* moves = move_slots ~where args in
+    Ok (T.Action.Titan_battle { phases; ends; double_phases; moves })
 
 let action_of_plan ~game:_ = function
   | "opening_movie" -> Some (no_args_action T.Action.Opening_movie)

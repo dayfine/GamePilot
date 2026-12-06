@@ -72,7 +72,7 @@ let resume_after_talk ~picture ~log () =
       clear_talk ~start ~last_seen:start ~last_a:start)
 
 (* "Use next Pokemon?" Yes: a Titan cannot be fled. *)
-let script = { Trainer_battle.default_script with use_next = true }
+let script ~moves = { (Trainer_battle.script ~moves) with use_next = true }
 
 let finish ~log = function
   | SB.Over _ as over ->
@@ -80,13 +80,13 @@ let finish ~log = function
       Ok ()
   | SB.Failed _ as failed -> Error ("SV titan battle: " ^ SB.describe failed)
 
-let play_phase ~picture ~log ~end_on_dialog ~double =
+let play_phase ~picture ~log ~moves ~end_on_dialog ~double =
   let probes =
     Battle_steps.probes ~end_on_dialog ~wild:true ~double ~picture ()
   in
   Effects.with_probes probes (fun () ->
       let steps = Battle_steps.make ~end_on_dialog ~wild:true ~double ~log () in
-      finish ~log (SB.run ~log steps script))
+      finish ~log (SB.run ~log steps (script ~moves)))
 
 let confirm_titan ~log () =
   log
@@ -94,10 +94,10 @@ let confirm_titan ~log () =
      fork's check of the Titan's HP bar).";
   Ok ()
 
-let live_game_steps ~picture ~log =
+let live_game_steps ~moves ~picture ~log =
   {
     confirm_titan = confirm_titan ~log;
-    play_phase = play_phase ~picture ~log;
+    play_phase = play_phase ~picture ~log ~moves;
     resume_after_talk = resume_after_talk ~picture ~log;
     log;
   }

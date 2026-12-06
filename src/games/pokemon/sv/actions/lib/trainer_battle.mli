@@ -3,15 +3,19 @@
     sends in healthy party members if the lead faints, until the overworld
     returns. *)
 
+val script : moves:int list -> unit Pokemon_battle.Battle_script.t
+(** Attacks with the move slots [moves] in order (the next on a refusal) and
+    sends in party slots 1..5 if the lead faints. *)
+
 val default_script : unit Pokemon_battle.Battle_script.t
-(** Attacks with move slots [[0; 2; 3; 1]] (rotating on refusal) and sends in
-    party slots 1..5 if the lead faints. *)
+(** {!script} with {!Sv_rules.Action.default_move_slots}. *)
 
 val run :
   ?heal_max_uses:int ->
   ?terastallize:bool ->
   ?confirm_intro:bool ->
   ?double:bool ->
+  ?moves:int list ->
   picture:Wire.box ->
   log:(string -> unit) ->
   unit ->
@@ -25,4 +29,5 @@ val run :
     only on an intro line (a dialog box or the boxless intro arrow) while no
     battle screen shows, until a battle menu is seen ({!Battle_intro}). [double]
     (default [false]) plays a double battle: A again on the target screen after
-    each move. *)
+    each move. [moves] (default {!Sv_rules.Action.default_move_slots}) are the
+    move slots tried in order. *)
