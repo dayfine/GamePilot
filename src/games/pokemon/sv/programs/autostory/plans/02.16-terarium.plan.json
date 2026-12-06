@@ -1,0 +1,63 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "DLC 2 (The Indigo Disk) unlock",
+    "notes": "Starts with free control on the entrance plaza's battle court, where 02.15 ends. Walks into the ticket gates, which open the hall's destination panel; A takes its first row, the Terarium, and the load ends at the head of the tunnel. Walks down the tunnel until the Terarium's scene starts (the dialog check fires falsely in the tunnel, so the walk ends on the scene taking the minimap), then presses A through Lacey's tour, in which the map app gains the Terarium's map and the Pokédex the Blueberry Pokédex. Ends with free control on the Terarium's entrance overlook."
+  },
+  "checkpoint": {
+    "id": "02.16-terarium",
+    "title": "Blueberry Academy's Terarium",
+    "events": [
+      {
+        "id": "to_terarium_gates",
+        "kind": "walk",
+        "why": "from the court into the ticket gates, which open the hall's destination panel (the minimap goes)",
+        "args": {
+          "legs": [
+            [
+              305.0,
+              5000
+            ]
+          ],
+          "end": "enter_door"
+        }
+      },
+      {
+        "id": "to_terarium",
+        "kind": "mash_until_overworld",
+        "why": "A on the panel's first row, the Terarium (the objective's row), then wait through the load into the tunnel to the Terarium",
+        "args": {
+          "button": "A",
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "through_tunnel",
+        "kind": "walk",
+        "why": "down the tunnel (the camera faces it at 313.5 deg on arrival, 02.16 testing-3) until the Terarium's scene takes the minimap",
+        "args": {
+          "legs": [
+            [
+              313.5,
+              25000
+            ]
+          ],
+          "end": "enter_door"
+        }
+      },
+      {
+        "id": "terarium_tour",
+        "kind": "mash_until_overworld",
+        "why": "A through Lacey's tour of the Terarium (the map app and the Blueberry Pokédex are added) until control returns on the entrance overlook",
+        "args": {
+          "button": "A",
+          "stop_on_overworld": true
+        }
+      }
+    ]
+  }
+}
