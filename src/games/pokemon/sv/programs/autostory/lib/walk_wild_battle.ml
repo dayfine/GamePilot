@@ -32,38 +32,100 @@ let step_toward_run steps slot =
   else if slot = 0 then Input.press steps.submit Wire.Up
   else Input.press steps.submit Wire.Down
 
+(* A flee whose Run brings the battle menu back [trapped_runs] times is
+   trapped, and fights on with [trapped_move] until the battle ends. 02.21's
+   verification (2026-12-06, Scarlet): a wild Charcadet's Flash Fire took
+   Ember for 3 turns, then "Can't escape!" (its Fire Spin) answered every Run,
+   which takes no turn, for the flee's 30 s. The starter's moves after 01.03's
+   swap are Ember, Leer, Tackle. *)
+let trapped_runs = 3
+let trapped_move = 2
+
+let step_toward_move steps slot =
+  if slot = trapped_move then Input.press steps.submit Wire.A
+  else if slot < trapped_move then Input.press steps.submit Wire.Down
+  else Input.press steps.submit Wire.Up
+
 (* [after_fight]: fleeing at once presses A on dialog, as the walks always
    fled; after a fight, B, where A on a yes/no ("learn a new move?") could say
    yes, and B backs out of the move menu: 02.20's verification (2026-12-06,
    Scarlet) gave up a fight on its time limit there and waited out the flee's
    30 s. Fleeing at once never reads the move menu, so the recorded flee
    replays still match. *)
-let flee_step steps ~after_fight s =
-  match steps.read_battle_slot () with
-  | Some slot -> step_toward_run steps slot
-  | None ->
-      if after_fight && Option.is_some (steps.read_move_slot ()) then
-        Input.press steps.submit Wire.B
-      else if s.dialog then
-        Input.press steps.submit (if after_fight then Wire.B else Wire.A)
+(* One step of the flee off the battle menu. *)
+let flee_off_menu steps ~after_fight s =
+  if after_fight && Option.is_some (steps.read_move_slot ()) then
+    Input.press steps.submit Wire.B
+  else if s.dialog then
+    Input.press steps.submit (if after_fight then Wire.B else Wire.A)
+  else Input.wait steps.submit step_wait_ms
+
+(* One step of a trapped fight: Fight on the battle menu, [trapped_move] on
+   the move menu, B through the turn's lines. *)
+let trapped_step steps s =
+  match (steps.read_battle_slot (), steps.read_move_slot ()) with
+  | Some 0, _ -> Input.press steps.submit Wire.A
+  | Some _, _ -> Input.press steps.submit Wire.Up
+  | None, Some slot -> step_toward_move steps slot
+  | None, None ->
+      if s.dialog then Input.press steps.submit Wire.B
       else Input.wait steps.submit step_wait_ms
 
-let rec flee_until_overworld steps ~after_fight ~deadline =
+let flee_timeout steps =
+  Error
+    (steps.failed "flee_failed"
+       "could not flee wild battle back to the overworld within 30 s.")
+
+let rec fight_trapped steps ~deadline =
+  let s = steps.read_screen () in
+  if s.overworld then (
+    steps.log "trapped wild battle over; back in the overworld.";
+    Ok Map_walk.Battle_over)
+  else if steps.now () >= deadline then flee_timeout steps
+  else (
+    trapped_step steps s;
+    fight_trapped steps ~deadline)
+
+let trapped steps =
+  steps.log "Run did not work 3 times (trapped?); fighting on with Tackle.";
+  fight_trapped steps ~deadline:(steps.now () +. float_of_int fight_limit_ms)
+
+(* [runs]: times the battle menu came back after a Run; [ran]: Run was
+   pressed and the menu has not come back yet; [left]: the menu has gone since
+   that Run, so a menu still on screen right after the press is not a return. *)
+type flee = { runs : int; ran : bool; left : bool; deadline : float }
+
+let returned f = f.ran && f.left
+
+let rec flee_until_overworld steps ~after_fight f =
   let s = steps.read_screen () in
   if s.overworld then (
     steps.log "fled wild battle; back in the overworld.";
     Ok Map_walk.Battle_over)
-  else if steps.now () >= deadline then
-    Error
-      (steps.failed "flee_failed"
-         "could not flee wild battle back to the overworld within 30 s.")
+  else if steps.now () >= f.deadline then flee_timeout steps
+  else
+    match steps.read_battle_slot () with
+    | Some slot -> flee_on_menu steps ~after_fight f slot
+    | None ->
+        flee_off_menu steps ~after_fight s;
+        flee_until_overworld steps ~after_fight { f with left = f.ran }
+
+and flee_on_menu steps ~after_fight f slot =
+  let runs = if returned f then f.runs + 1 else f.runs in
+  if runs >= trapped_runs then trapped steps
   else (
-    flee_step steps ~after_fight s;
-    flee_until_overworld steps ~after_fight ~deadline)
+    step_toward_run steps slot;
+    let ran = slot = run_slot || (f.ran && not f.left) in
+    flee_until_overworld steps ~after_fight { f with runs; ran; left = false })
 
 let flee steps ~after_fight =
   flee_until_overworld steps ~after_fight
-    ~deadline:(steps.now () +. float_of_int flee_limit_ms)
+    {
+      runs = 0;
+      ran = false;
+      left = false;
+      deadline = steps.now () +. float_of_int flee_limit_ms;
+    }
 
 let step_toward_fight steps slot =
   if slot = fight_slot then Input.press steps.submit Wire.A

@@ -10,7 +10,8 @@
     comes back is a turn; on the 4th (3 turns not won) or after 90 s, it flees:
     B off the move menu, Run (slot 3) and A, B on dialog, until the overworld
     (30 s at most). Fleeing at once presses A on dialog instead, as the walks
-    always fled. *)
+    always fled. A flee whose Run brings the menu back 3 times is trapped and
+    fights on with move 2 (Tackle) until the battle ends (90 s at most). *)
 
 type screen = Story_walk.screen = { dialog : bool; overworld : bool }
 (** The screen facts needed to tell a wild battle from overworld dialog. *)
