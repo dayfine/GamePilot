@@ -13,7 +13,8 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
   | Game
       ( Walk _ | Press_button _ | Mash_button _ | Mash_until_overworld _
       | Open_menu | Ensure_overworld | Dismount | Trainer_battle _
-      | Titan_battle _ | Olive_roll | Star_barrage _ | Fly _ ) ->
+      | Titan_battle _ | Olive_roll | Star_barrage _ | Fly _
+      | Fly_to_overlapping_flypoint ) ->
       true
   | Talk -> true
   | Save | Answer _ | Scene | Named_action _ | Game Opening_movie -> false
@@ -41,11 +42,9 @@ let tracked_walk ~walk_and_talk ~travel ~last ~name walk =
 (* A fly lands on foot: the main menu's ride row read dark right after a fly
    on console A, Scarlet (zh-Hant) and Violet (en), 2026-12-05
    (Sv_readers.Ride_indicator's frames). *)
-let tracked_fly ~(backend : Wire.backend) ~walk_and_talk ~travel ~name ~zoom
-    ~route =
+let tracked_fly ~(backend : Wire.backend) ~walk_and_talk ~travel ~name fly =
   let fly () =
-    walk_and_talk (fun steps ->
-        Overworld_menu.fly (Walk_and_talk.menu_steps steps ~name) ~zoom ~route)
+    walk_and_talk (fun steps -> fly (Walk_and_talk.menu_steps steps ~name))
   in
   (* The region's and the place menu's probes only while flying: the walks'
      recorded wire logs hold none. *)
@@ -114,7 +113,11 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
   | Star_barrage { steps; lets_go_wait_ms; end_wait_ms } ->
       walk_and_talk (star_barrage ~name ~steps ~lets_go_wait_ms ~end_wait_ms)
   | Fly { zoom; route; _ } ->
-      tracked_fly ~backend ~walk_and_talk ~travel ~name ~zoom ~route
+      tracked_fly ~backend ~walk_and_talk ~travel ~name (fun steps ->
+          Overworld_menu.fly steps ~zoom ~route)
+  | Fly_to_overlapping_flypoint ->
+      tracked_fly ~backend ~walk_and_talk ~travel ~name
+        Overworld_menu.fly_to_overlapping_flypoint
 
 let run_builtin ~save ~walk_and_talk (event : Sv_engine.Plan.event) =
   match event.kind with

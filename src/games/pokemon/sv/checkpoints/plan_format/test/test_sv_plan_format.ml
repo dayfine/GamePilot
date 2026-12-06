@@ -125,6 +125,7 @@ type action = Sv_rules.Action.t =
       end_wait_ms : int;
     }
   | Fly of { from : string; to_ : string; zoom : map_zoom; route : fly_route }
+  | Fly_to_overlapping_flypoint
 [@@deriving show]
 
 let where = "f: checkpoint.events[1].args."
@@ -571,6 +572,12 @@ let decode_cases =
     >:: refused "fly"
           {|{"from": "cortondo_gym", "to": "area_zero", "zoom": "far"}|}
           "unknown zoom \"far\" (expected keep, in, or out).";
+    "fly_to_overlapping_flypoint"
+    >:: decodes_to "fly_to_overlapping_flypoint" {|{}|}
+          Fly_to_overlapping_flypoint;
+    "fly_to_overlapping_flypoint takes no args"
+    >:: refused "fly_to_overlapping_flypoint" {|{"to": "area_zero"}|}
+          "to is not a known field.";
   ]
 
 (* What an event of a decoded plan does, for comparing a plan's events whole. *)

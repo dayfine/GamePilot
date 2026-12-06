@@ -91,6 +91,7 @@ module Action = struct
         zoom : map_zoom;
         route : Fly_route.t;
       }
+    | Fly_to_overlapping_flypoint
 
   let to_string = function
     | Opening_movie -> "opening_movie"
@@ -133,6 +134,7 @@ module Action = struct
     | Fly { from; to_; zoom; route } ->
         Printf.sprintf "fly %s -> %s (zoom %s, %s)" from to_ (zoom_name zoom)
           (Fly_route.to_string route)
+    | Fly_to_overlapping_flypoint -> "fly_to_overlapping_flypoint"
 end
 
 module Postconditions = struct
