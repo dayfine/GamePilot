@@ -108,24 +108,28 @@ let back_to_menu inp =
   in
   go back_tries
 
+let in_box (steps : Menu_control.game_steps) moves ~done_line =
+  let inp = input steps in
+  let* () = Menu_control.open_menu steps in
+  Input.press inp Wire.Right nav_ms;
+  Input.press inp Wire.A party_screen_ms;
+  Input.press inp Wire.R box_open_ms;
+  List.iter (fun m -> Input.press inp m.button m.release_ms) moves;
+  let* () = back_to_menu inp in
+  Input.press inp Wire.Left nav_ms;
+  steps.log done_line;
+  let* () = Menu_control.close_menu steps in
+  steps.submit [ Wire.Wait { wait_ms = overworld_settle_ms } ];
+  Ok ()
+
 let run (steps : Menu_control.game_steps) ?first_column ~party_rows () =
   match presses ?first_column ~party_rows () with
   | Error msg -> Error (Failure.cause ~repeats:true "bad_args" msg)
   | Ok moves ->
-      let inp = input steps in
-      let* () = Menu_control.open_menu steps in
-      Input.press inp Wire.Right nav_ms;
-      Input.press inp Wire.A party_screen_ms;
-      Input.press inp Wire.R box_open_ms;
-      List.iter (fun m -> Input.press inp m.button m.release_ms) moves;
-      let* () = back_to_menu inp in
-      Input.press inp Wire.Left nav_ms;
-      steps.log
-        (Printf.sprintf "SwSh box: deposited party rows %s into Box 1."
-           (String.concat ", " (List.map string_of_int party_rows)));
-      let* () = Menu_control.close_menu steps in
-      steps.submit [ Wire.Wait { wait_ms = overworld_settle_ms } ];
-      Ok ()
+      in_box steps moves
+        ~done_line:
+          (Printf.sprintf "SwSh box: deposited party rows %s into Box 1."
+             (String.concat ", " (List.map string_of_int party_rows)))
 
 let action steps _ args =
   match args_of_json args with

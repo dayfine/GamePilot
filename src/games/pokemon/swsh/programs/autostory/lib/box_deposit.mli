@@ -40,6 +40,16 @@ val run :
 (** Opens the X menu, the Pokémon screen and the box, deposits, then backs out
     to the overworld with the X menu's cursor on Pokédex again. *)
 
+val in_box :
+  Menu_control.game_steps ->
+  move list ->
+  done_line:string ->
+  (unit, Engine_run.Failure.cause) result
+(** Opens the X menu, the Pokémon screen and the box (its cursor on Box 1's
+    top-left slot), presses the moves, logs [done_line], then backs out to the
+    overworld with the X menu's cursor on Pokédex again. {!run} and
+    {!Box_withdraw.run} share it. *)
+
 val action :
   Menu_control.game_steps ->
   'context ->

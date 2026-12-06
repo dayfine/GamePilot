@@ -170,6 +170,7 @@ let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
     ("set_options", fun _ _ -> Set_options.run options_steps);
     ("use_potion", fun _ _ -> Menu_control.use_potion menu_steps);
     ("deposit_party", Box_deposit.action menu_steps);
+    ("withdraw_party", Box_withdraw.action menu_steps);
     ("walk_at_onix", Live_onix.run_walk_at_onix ~picture ~log);
     ("choose_move", Live_onix.choose_move mash_steps);
     ("catch_wild", run_catch_wild mash_steps);
