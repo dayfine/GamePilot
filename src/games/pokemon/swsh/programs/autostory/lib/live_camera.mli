@@ -1,10 +1,10 @@
-(** The live camera aim: a plan's [align_camera] on the Switch, its landmark's
-    template uploaded and matched while {!Swsh_actions.Camera_align} taps the
-    right stick. *)
+(** The live camera aim: a plan's [align_camera] on the Switch, its template
+    read from SwSh's assets and aimed with {!Switch.Landmark_aim} at SwSh's
+    {!Swsh_rules.camera_tap_rate}. *)
 
 val align :
   picture:Wire.box ->
   log:(string -> unit) ->
-  string ->
+  Camera_aim.landmark ->
   (unit, Engine_run.Failure.cause) result
-(** Aim the camera at the named landmark ({!Swsh_readers.Camera_landmark}). *)
+(** Aim the camera at the plan's landmark. *)

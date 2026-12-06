@@ -2,6 +2,7 @@
  (name swsh_autostory)
  (public_name gamepilot.swsh_autostory)
  (libraries
+  gamepilot.camera_aim
   gamepilot.effects
   gamepilot.engine_run
   gamepilot.engine_plan_format

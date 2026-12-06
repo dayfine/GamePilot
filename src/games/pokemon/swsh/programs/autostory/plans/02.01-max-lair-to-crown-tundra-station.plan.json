@@ -76,9 +76,17 @@
       {
         "id": "aim_at_door",
         "kind": "align_camera",
-        "why": "Tap the camera until the station's lit clock, above the door, sits where the door lines up over the left end of the fence opening: the open-loop turns land one of two ways, too far apart for this leg.",
+        "why": "Tap the camera until the station's lit clock, above the door, sits where the door lines up over the left end of the fence opening: the open-loop turns land one of two ways, too far apart for this leg. Runs aimed 844-882 went in at the door, 943 hit the fence.",
         "args": {
-          "landmark": "crown_tundra_station_clock"
+          "template": "crown-tundra-station-clock.png",
+          "area": {
+            "x": 400,
+            "y": 40,
+            "w": 1100,
+            "h": 360
+          },
+          "target_x": 882,
+          "tolerance_px": 30
         }
       },
       {

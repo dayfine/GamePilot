@@ -1,5 +1,5 @@
 (tests
- (names test_screen_walk test_camera_align)
+ (names test_screen_walk)
  (libraries
   ounit2
   matchers

@@ -6,7 +6,7 @@ type game_steps = {
   mash_until_overworld :
     flee:bool -> b_after_a:bool -> (unit, Engine_run.Failure.cause) result;
   open_menu : unit -> (unit, Engine_run.Failure.cause) result;
-  align_camera : string -> (unit, Engine_run.Failure.cause) result;
+  align_camera : Camera_aim.landmark -> (unit, Engine_run.Failure.cause) result;
   load_map : string -> (Pokemon_waypoint.Waypoint_map.t, string) result;
   game_actions : (string * Swsh_engine.Game.game_action) list;
   read_position : unit -> Swsh_engine.Pose.observed option;

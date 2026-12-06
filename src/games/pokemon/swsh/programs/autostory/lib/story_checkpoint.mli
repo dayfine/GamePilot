@@ -7,8 +7,8 @@ type game_steps = {
       (** Clear dialog/cutscenes until free control. *)
   open_menu : unit -> (unit, Engine_run.Failure.cause) result;
       (** Open the X main menu. *)
-  align_camera : string -> (unit, Engine_run.Failure.cause) result;
-      (** Aim the free camera at the named landmark. *)
+  align_camera : Camera_aim.landmark -> (unit, Engine_run.Failure.cause) result;
+      (** Aim the free camera at the plan's landmark. *)
   load_map : string -> (Pokemon_waypoint.Waypoint_map.t, string) result;
       (** The SwSh waypoint map of that area, for [walk_route]. *)
   game_actions : (string * Swsh_engine.Game.game_action) list;
