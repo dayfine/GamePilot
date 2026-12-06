@@ -1,5 +1,6 @@
 (* Prints the [subscribe] params of SwSh's readers' probes on the native
-   viewport for the daemon's offline [probe_images] tool (regen_fixture.sh). *)
+   viewport for the daemon's offline [probe_images] tool (regen_fixture.sh):
+   the menu readers', or with [wooloo] the Wooloo reader's. *)
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 
@@ -10,7 +11,7 @@ let print probes =
   print_endline
     (Yojson.Safe.pretty_to_string (Yojson.Safe.Util.member "params" request))
 
-let () =
+let menus () =
   let open Swsh_readers in
   print
     (Main_menu.probes ~picture:native
@@ -22,3 +23,9 @@ let () =
     @ Station_menu.probes ~picture:native
     @ New_game_screen.probes ~picture:native
     @ Switch.Number_keyboard.probes ~picture:native)
+
+let () =
+  match Sys.argv with
+  | [| _; "wooloo" |] ->
+      print (Swsh_readers.Wooloo_flock.probes ~picture:native)
+  | _ -> menus ()
