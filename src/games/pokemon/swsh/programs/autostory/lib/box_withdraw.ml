@@ -73,14 +73,15 @@ let args_of_json obj =
   let* party_size = Json_field.int ~where "party_size" obj in
   Ok { box_slots; party_size }
 
+let withdrew_line box_slots =
+  Printf.sprintf "SwSh box: withdrew %d Pokémon from Box 1."
+    (List.length box_slots)
+
 let run steps ~box_slots ~party_size =
   match presses ~box_slots ~party_size with
   | Error msg -> Error (Failure.cause ~repeats:true "bad_args" msg)
   | Ok moves ->
-      Box_deposit.in_box steps moves
-        ~done_line:
-          (Printf.sprintf "SwSh box: withdrew %d Pokémon from Box 1."
-             (List.length box_slots))
+      Box_deposit.in_box steps moves ~done_line:(withdrew_line box_slots)
 
 let action steps _ obj =
   match args_of_json obj with

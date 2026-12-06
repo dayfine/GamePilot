@@ -122,14 +122,14 @@ let in_box (steps : Menu_control.game_steps) moves ~done_line =
   steps.submit [ Wire.Wait { wait_ms = overworld_settle_ms } ];
   Ok ()
 
+let deposited_line party_rows =
+  Printf.sprintf "SwSh box: deposited party rows %s into Box 1."
+    (String.concat ", " (List.map string_of_int party_rows))
+
 let run (steps : Menu_control.game_steps) ?first_column ~party_rows () =
   match presses ?first_column ~party_rows () with
   | Error msg -> Error (Failure.cause ~repeats:true "bad_args" msg)
-  | Ok moves ->
-      in_box steps moves
-        ~done_line:
-          (Printf.sprintf "SwSh box: deposited party rows %s into Box 1."
-             (String.concat ", " (List.map string_of_int party_rows)))
+  | Ok moves -> in_box steps moves ~done_line:(deposited_line party_rows)
 
 let action steps _ args =
   match args_of_json args with
