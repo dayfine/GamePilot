@@ -43,9 +43,6 @@ type game_steps = {
   read_move_slot : unit -> int option;
       (** {!Sv_readers.Battle_move_menu.read}, while fighting a wild battle
           ({!Walk_wild_battle}). *)
-  wild_battle : Sv_actions.Walk_wild_battle_choice.t;
-      (** Fight or flee a wild battle that interrupts a walk: the run's [wild]
-          option. *)
   submit : Wire.command list -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
       (** Run a batch of commands via {!Effects.race}, stopping on the first

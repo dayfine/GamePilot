@@ -1,6 +1,5 @@
-(* Sv_autostory.Walk_wild_battle: a wild battle that interrupts a walk is fought by
-   default (Fight, then the selected move), B on dialog, and fled after 3 turns
-   not won; [Flee] runs at once.
+(* Sv_autostory.Walk_wild_battle: a wild battle that interrupts a walk is fought
+   (Fight, then the selected move), B on dialog, and fled after 3 turns not won.
 
    Fakes: [fake_game_steps] plays a scripted list of screens, one per command
    batch submitted (the last one stays), recording each button pressed ("wait"
@@ -61,11 +60,10 @@ let fake_game_steps frames =
   in
   (steps, (fun () -> List.rev !pressed), fun () -> List.rev !lines)
 
-let check ?(choice = Sv_actions.Walk_wild_battle_choice.Fight) ?(ride = false)
-    frames =
+let check ?(ride = false) frames =
   let steps, pressed, lines = fake_game_steps frames in
   let res =
-    WB.check_interrupt steps ~choice ~ride ~expect_talk:false ()
+    WB.check_interrupt steps ~ride ~expect_talk:false ()
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
   in
   (res, pressed (), lines ())
@@ -110,12 +108,7 @@ let test_dialog_uses_b _ =
   assert_that res battle_over;
   assert_that pressed (buttons [ "A"; "A"; "B"; "B"; "B"; "B" ])
 
-let test_flee_choice_runs_at_once _ =
-  let res, pressed, _ = check ~choice:Flee [ menu 0; menu 3; overworld ] in
-  assert_that res battle_over;
-  assert_that pressed (buttons [ "Up"; "A" ])
-
-let test_flee_after_fight_backs_out_of_move_menu _ =
+let test_flee_backs_out_of_move_menu _ =
   let res, pressed, _ =
     check
       (attack_turn @ attack_turn @ attack_turn
@@ -136,44 +129,45 @@ let test_call_is_gone_through_with_b _ =
     (equal_to true);
   logged "a call interrupted the walk; going through it with B." lines
 
-(* Charcadet's Fire Spin (02.21, 2026-12-06): every Run says "Can't escape!"
-   and brings the menu back. The third return fights on with Tackle (move 2). *)
+(* After 3 turns not won, every Run says "Can't escape!" and brings the menu
+   back; the third return fights on with Tackle (move 2). *)
 let trapped_flee =
   let move n = { blank with move = Some n } in
-  [ menu 3; dialog; menu 3; dialog; menu 3; dialog; menu 3 ]
+  attack_turn @ attack_turn @ attack_turn
+  @ [ menu 3; dialog; menu 3; dialog; menu 3; dialog; menu 3 ]
   @ [ menu 0; move 0; move 1; move 2; dialog; overworld ]
 
-let flee frames = check ~choice:Sv_actions.Walk_wild_battle_choice.Flee frames
-
 let test_trapped_flee_ends_the_battle _ =
-  let res, _, _ = flee trapped_flee in
+  let res, _, _ = check trapped_flee in
   assert_that res battle_over
 
-(* Three Runs (A on Run, A on "Can't escape!"), then the fight. *)
+(* Three Runs (A on Run, B on "Can't escape!"), then the fight. *)
+let three_runs = 6
+
 let test_trapped_flee_runs_three_times _ =
-  let _, pressed, _ = flee trapped_flee in
+  let _, pressed, _ = check trapped_flee in
   assert_that
-    (List.filteri (fun i _ -> i < 6) pressed)
-    (buttons [ "A"; "A"; "A"; "A"; "A"; "A" ])
+    (first three_runs (after three_turns pressed))
+    (buttons [ "A"; "B"; "A"; "B"; "A"; "B" ])
 
 let test_trapped_flee_fights_with_tackle _ =
-  let _, pressed, _ = flee trapped_flee in
+  let _, pressed, _ = check trapped_flee in
   assert_that
-    (List.filteri (fun i _ -> i >= 6) pressed)
+    (after (three_turns + three_runs) pressed)
     (buttons [ "Up"; "A"; "Down"; "Down"; "A"; "B" ])
 
 let clear frames =
   let steps, pressed, _ = fake_game_steps frames in
   let res =
-    WB.clear steps ~choice:Sv_actions.Walk_wild_battle_choice.Flee
+    WB.clear steps
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
   in
   (res, pressed ())
 
 let test_clear_ends_a_battle_that_blocks_the_save _ =
-  let res, pressed = clear [ blank; menu 0; menu 3; overworld ] in
+  let res, pressed = clear [ blank; menu 0; moves; dialog; overworld ] in
   assert_that res (is_ok_and_holds (equal_to ()));
-  assert_that pressed (buttons [ "B"; "Up"; "A" ])
+  assert_that pressed (buttons [ "B"; "A"; "A"; "B" ])
 
 let test_clear_with_no_battle_fails _ =
   let res, _ = clear [ overworld ] in
@@ -187,9 +181,8 @@ let () =
            "three turns not won fall back to fleeing"
            >:: test_flees_after_three_turns;
            "dialog after the attack gets B, never A" >:: test_dialog_uses_b;
-           "Flee runs at once" >:: test_flee_choice_runs_at_once;
-           "a flee after a fight backs out of the move menu with B"
-           >:: test_flee_after_fight_backs_out_of_move_menu;
+           "a flee backs out of the move menu with B"
+           >:: test_flee_backs_out_of_move_menu;
            "clear ends a battle that blocks the save"
            >:: test_clear_ends_a_battle_that_blocks_the_save;
            "clear with no battle fails" >:: test_clear_with_no_battle_fails;

@@ -14,7 +14,6 @@ type t = {
   overworld : Sv_autostory.Live_overworld.templates;
   starter : Sv_actions.Starter_choice.t;
   game : Sv_actions.Game_choice.t;
-  wild_battle : Sv_actions.Walk_wild_battle_choice.t;
   home_titles : (Sv_readers.Home_tile.game * string) list;
 }
 
@@ -66,12 +65,7 @@ let text_language options plans =
          language)
 
 let run_wide =
-  [
-    language_key;
-    Sv_actions.Starter_choice.key;
-    Sv_actions.Game_choice.key;
-    Sv_actions.Walk_wild_battle_choice.key;
-  ]
+  [ language_key; Sv_actions.Starter_choice.key; Sv_actions.Game_choice.key ]
 
 let refused_new_game_options =
   "--options look and name are 00.00-new-game's choices, and this series has \
@@ -105,7 +99,6 @@ let read ~options (plans : Sv_engine.Plan.t list) =
   let* () = check_refused ~options ~choices plans in
   let* starter = Sv_actions.Starter_choice.of_options options in
   let* game = Sv_actions.Game_choice.of_options options in
-  let* wild_battle = Sv_actions.Walk_wild_battle_choice.of_options options in
   let* new_game =
     Engine_expand.Table_decode.all_ok
       (List.map (new_game_templates ~game) choices)
@@ -125,6 +118,5 @@ let read ~options (plans : Sv_engine.Plan.t list) =
       overworld;
       starter;
       game;
-      wild_battle;
       home_titles;
     }

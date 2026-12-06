@@ -56,7 +56,6 @@
   ounit2
   matchers
   gamepilot.wire
-  gamepilot.sv_actions
   gamepilot.sv_autostory
   gamepilot.engine_run))
 
@@ -94,7 +93,6 @@
   ounit2
   matchers
   gamepilot.wire
-  gamepilot.sv_actions
   gamepilot.sv_autostory
   gamepilot.engine_run))
 

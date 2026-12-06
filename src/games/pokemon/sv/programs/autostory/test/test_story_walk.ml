@@ -249,7 +249,6 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     read_battle_slot = (fun () -> assert_failure "unexpected battle read");
     read_north_by_map = (fun () -> None);
     read_move_slot = (fun () -> assert_failure "unexpected move read");
-    wild_battle = Fight;
     submit;
     race = (fun _ ~stop:_ -> assert_failure "unexpected race");
     now = (fun () -> !clock);
@@ -329,7 +328,6 @@ let recording_game_steps () =
       read_battle_slot = (fun () -> assert_failure "unexpected battle read");
       read_north_by_map = (fun () -> None);
       read_move_slot = (fun () -> assert_failure "unexpected move read");
-      wild_battle = Fight;
       submit = record;
       race =
         (fun cs ~stop:_ ->
@@ -411,7 +409,6 @@ let refusing_game_steps () =
       read_battle_slot = (fun () -> assert_failure "unexpected battle read");
       read_north_by_map = (fun () -> None);
       read_move_slot = (fun () -> assert_failure "unexpected move read");
-      wild_battle = Fight;
       submit = record;
       race = (fun _ ~stop:_ -> assert_failure "unexpected race");
       now = (fun () -> 0.);

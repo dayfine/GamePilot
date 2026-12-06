@@ -27,7 +27,6 @@ type game_steps = {
   read_north_by_map : unit -> float option;
   read_battle_slot : unit -> int option;
   read_move_slot : unit -> int option;
-  wild_battle : Sv_actions.Walk_wild_battle_choice.t;
   submit : Wire.command list -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
   now : unit -> float;
@@ -109,8 +108,8 @@ let battle_steps steps ~name : Walk_wild_battle.game_steps =
   }
 
 let check_interrupt steps ~name ~ride ~expect_talk () =
-  Walk_wild_battle.check_interrupt (battle_steps steps ~name)
-    ~choice:steps.wild_battle ~ride ~expect_talk ()
+  Walk_wild_battle.check_interrupt (battle_steps steps ~name) ~ride ~expect_talk
+    ()
 
 let battle_start_steps steps ~name =
   Battle_start.story_game_steps (battle_steps steps ~name)

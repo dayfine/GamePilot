@@ -61,8 +61,7 @@
    (2026-12-02: mount Koraidon, unpacked ride legs over mesagoza_cortondo.pgm
    with mid-ride wild-battle flee recovery along the South Province Area Two
    dirt road to the Pokécenter plaza, dismount, main menu opened and saved).
-   The four runs with a wild-battle flee were recorded before walks fought
-   wild battles: they replay with [wild=flee].
+   The four runs with a wild-battle flee replay up to that battle.
    cortondo_east: 02.03-cortondo-east's Violet pass (2026-12-02: mount
    Miraidon, eight unpacked ride legs over mesagoza_cortondo.pgm north and
    west along the olive-field road to Cortondo East Pokécenter, dismount,
@@ -255,6 +254,29 @@ let replay ?(reload = false) ?(save_end = false) ?(check_game = false)
 
 let replay_at_menu = replay ~recorded_menu:true
 
+(* A recording from before walks fought wild battles, when they fled at once:
+   it replays up to that battle, and stops where the recorded flee pressed Up
+   at wire log line [line]. *)
+let replay_to_wild_battle ?(options = []) ~plan log ~line _ =
+  let contains part text =
+    let n = String.length part in
+    let rec at i =
+      i + n <= String.length text && (String.sub text i n = part || at (i + 1))
+    in
+    at 0
+  in
+  with_recorded_menu plan (fun path ->
+      match Runs.replay ~save_end:true log path options with
+      | Ok code ->
+          assert_failure (Printf.sprintf "replayed to the end (%d)" code)
+      | Error message ->
+          let at_battle =
+            contains (Printf.sprintf "wire log line %d:" line) message
+            && contains "log has submit" message
+            && contains "[press Up hold 160 cooldown 840]" message
+          in
+          assert_bool message at_battle)
+
 let no_repeat _ =
   let flags =
     match Run_flags.parse_no_game_flags [ "--runs"; "2" ] with
@@ -316,10 +338,9 @@ let () =
            "recorded Mom's sandwich"
            >:: replay_at_menu ~plan:mom_sandwich_plan "mom_sandwich.wire.jsonl"
                  0;
-           "recorded mystery cry (with wild-battle flee)"
-           >:: replay_at_menu ~save_end:true ~plan:mystery_cry_plan
-                 ~options:[ "language=en"; "wild=flee" ]
-                 "mystery_cry.wire.jsonl" 0;
+           "recorded mystery cry (up to its wild-battle flee)"
+           >:: replay_to_wild_battle ~plan:mystery_cry_plan
+                 ~options:[ "language=en" ] "mystery_cry.wire.jsonl" ~line:38;
            "recorded rescue legendary"
            >:: replay_at_menu ~plan:rescue_legendary_plan
                  "rescue_legendary.wire.jsonl" 0;
@@ -332,12 +353,12 @@ let () =
            "recorded Lighthouse Nemona"
            >:: replay_at_menu ~plan:lighthouse_nemona_plan
                  "lighthouse_nemona.wire.jsonl" 0;
-           "recorded Los Platos (with wild-battle flee)"
-           >:: replay_at_menu ~save_end:true ~plan:los_platos_plan
-                 ~options:[ "wild=flee" ] "los_platos.wire.jsonl" 0;
-           "recorded Mesagoza South (with wild-battle flee)"
-           >:: replay_at_menu ~save_end:true ~plan:mesagoza_south_plan
-                 ~options:[ "wild=flee" ] "mesagoza_south.wire.jsonl" 0;
+           "recorded Los Platos (up to its wild-battle flee)"
+           >:: replay_to_wild_battle ~plan:los_platos_plan
+                 "los_platos.wire.jsonl" ~line:1546;
+           "recorded Mesagoza South (up to its wild-battle flee)"
+           >:: replay_to_wild_battle ~plan:mesagoza_south_plan
+                 "mesagoza_south.wire.jsonl" ~line:1713;
            "recorded Nemona Mesagoza"
            >:: replay_at_menu ~save_end:true ~plan:nemona_mesagoza_plan
                  "nemona_mesagoza.wire.jsonl" 0;
@@ -367,9 +388,9 @@ let () =
            "recorded Mesagoza West Gate"
            >:: replay_at_menu ~save_end:true ~plan:mesagoza_west_gate_plan
                  "mesagoza_west_gate.wire.jsonl" 0;
-           "recorded South Province Area Two (ride with wild-battle flee)"
-           >:: replay_at_menu ~save_end:true ~plan:south_province_area_two_plan
-                 ~options:[ "wild=flee" ] "south_province_area_two.wire.jsonl" 0;
+           "recorded South Province Area Two (ride, up to its wild-battle flee)"
+           >:: replay_to_wild_battle ~plan:south_province_area_two_plan
+                 "south_province_area_two.wire.jsonl" ~line:596;
            "recorded Cortondo East (ride along olive-field road)"
            >:: replay_at_menu ~save_end:true ~plan:cortondo_east_plan
                  "cortondo_east.wire.jsonl" 0;
