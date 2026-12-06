@@ -135,14 +135,6 @@ let map_walk_steps steps ~name ~map ~ride ~expect_talk ~until :
     log = steps.log;
   }
 
-let to_stick_method : Walk.travel -> Stick_walk.Move_method.t = function
-  | On_foot -> Walk
-  | Ride -> Ride
-
-let to_stick_waypoint ({ name; pin = { x; y }; stop_radius } : Walk.waypoint) :
-    Stick_walk.Map_leg.waypoint =
-  { name; pin = { x; y }; stop_radius }
-
 let play_stick steps move =
   Input.stick_move steps.submit move ~release_ms:indoor_release_ms;
   Ok ()
@@ -201,13 +193,14 @@ let play_legs steps ~name legs =
 
 let play_path steps ~name ~by ~until = function
   | Walk.Legs legs -> play_legs steps ~name legs
-  | Walk.Route { map; waypoints } ->
+  | Walk.Route { map; start; waypoints } ->
       let ride = by = Walk.Ride in
       let expect_talk = Option.is_some until || not ride in
       Map_walk.walk_route
+        ?start:(Option.map Map_walk.of_point start)
         (map_walk_steps steps ~name ~map ~ride ~expect_talk ~until)
-        ~name ~by:(to_stick_method by)
-        (List.map to_stick_waypoint waypoints)
+        ~name ~by:(Map_walk.of_travel by)
+        (List.map Map_walk.of_waypoint waypoints)
   | Walk.Sticks moves -> play_sticks steps ~name moves
 
 (* [result], with [line] logged when it is [Ok]. *)
