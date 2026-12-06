@@ -190,7 +190,10 @@ let clear_call steps =
   let rec go () =
     if (steps.read_screen ()).overworld then Ok Map_walk.Battle_over
     else if steps.now () >= deadline then
-      Error (steps.failed "call_not_over" "the call did not end in 60 s.")
+      Error
+        (steps.failed "call_not_over"
+           (Printf.sprintf "the call did not end in %d s."
+              (call_limit_ms / ms_per_s)))
     else (
       Input.press steps.submit Wire.B;
       go ())

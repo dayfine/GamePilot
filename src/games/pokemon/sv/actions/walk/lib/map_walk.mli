@@ -28,8 +28,8 @@ type interrupt =
       (** A battle the walk ends in (a walk's [end]: ["battle"]) showed its
           action menu; skip remaining waypoints. *)
   | Battle_over
-      (** A wild battle interrupted the walk and is over (won or fled); re-read
-          position and restart the current waypoint leg. *)
+      (** A wild battle or a phone call interrupted the walk and is over;
+          re-read position and restart the current waypoint leg. *)
 
 type game_steps = {
   read_position :
@@ -41,7 +41,8 @@ type game_steps = {
           unreadable. *)
   check_interrupt : unit -> (interrupt, Engine_run.Failure.cause) result;
       (** Check whether the overworld is still active, a story talk started, or
-          a wild battle or a phone call interrupted and is over. *)
+          a wild battle or a phone call interrupted and is over, so the walk
+          resumes. *)
   face : heading_deg:float -> (unit, Engine_run.Failure.cause) result;
       (** Turn the camera to a compass heading in degrees clockwise from north.
       *)
