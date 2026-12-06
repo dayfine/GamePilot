@@ -120,7 +120,8 @@ previous one answers, until the key is let go (or the page loses focus). The key
 directions at full tilt, diagonals scaled to length 1. With both sticks tilted, the requests take
 turns. The log gets one line per stream: the number of tilts and the last `seq`. Each tilt is a
 batch in the daemon's wire log with its `left_stick` or `right_stick` and `hold_ms`, which is what
-a plan's walk legs are made from.
+a plan's walk legs are made from. The watch page's Drive by Hand pad
+(`daemon/watch/page/watch_manual.js`) has the same stick keys and streaming.
 
 ## The press confirmation
 
@@ -180,6 +181,5 @@ The hub listens on 0.0.0.0 with no login, and a tap moves a real console, so:
    `--manual-control local`, a fake daemon speaking JSON-RPC and a session claim naming it; a
    keydown in the page reaches the fake daemon as a `submit` and comes back as a log line. Never a
    real console.
-5. The hub's stick route and the panel's stick keys (done, above).
-6. Later, each its own PR: the watch page's stick keys, a gamepad, one connection per session,
-   holds, the watch page's pad.
+5. The hub's stick route and the stick keys, in the panel and the watch page (done, above).
+6. Later, each its own PR: a gamepad, one connection per session, holds, the watch page's pad.
