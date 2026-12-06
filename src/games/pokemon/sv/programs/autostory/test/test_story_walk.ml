@@ -341,7 +341,7 @@ let forward ?until (by : Sv_rules.Walk_args.travel) : Sv_rules.Walk_args.t =
   {
     by;
     recenter = false;
-    path = Sticks [ { x = 0.; y = 1.; hold_ms = 2000 } ];
+    path = Sticks [ { x = 0.; y = 1.; hold_ms = 2000; jump = false } ];
     until;
   }
 

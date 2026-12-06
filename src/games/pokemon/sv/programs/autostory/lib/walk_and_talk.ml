@@ -139,9 +139,8 @@ let to_stick_waypoint ({ name; pin = { x; y }; stop_radius } : Walk.waypoint) :
     Stick_walk.Map_leg.waypoint =
   { name; pin = { x; y }; stop_radius }
 
-let play_stick steps ({ x; y; hold_ms } : Walk.stick_move) =
-  if hold_ms > 0 then
-    Input.stick_with steps.submit (x, y) ~hold_ms ~release_ms:indoor_release_ms;
+let play_stick steps move =
+  Input.stick_move steps.submit move ~release_ms:indoor_release_ms;
   Ok ()
 
 let rec play_rest ~stop ~on_stop step = function

@@ -33,6 +33,7 @@ type stick_move = Sv_rules.Walk_args.stick_move = {
   x : float;
   y : float;
   hold_ms : int;
+  jump : bool;
 }
 [@@deriving show]
 
@@ -318,7 +319,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               path = Sticks [ { x = 0.; y = 1.; hold_ms = 500 } ];
+               path = Sticks [ { x = 0.; y = 1.; hold_ms = 500; jump = false } ];
                until = None;
              });
     "by ride, recentered with L first"
@@ -402,8 +403,8 @@ let decode_cases =
                path =
                  Sticks
                    [
-                     { x = -1.; y = 0.; hold_ms = 3200 };
-                     { x = 0.; y = -1.; hold_ms = 2400 };
+                     { x = -1.; y = 0.; hold_ms = 3200; jump = false };
+                     { x = 0.; y = -1.; hold_ms = 2400; jump = false };
                    ];
                until = None;
              });
@@ -418,12 +419,22 @@ let decode_cases =
                path =
                  Sticks
                    [
-                     { x = 0.; y = 1.; hold_ms = 2000 };
-                     { x = 0.; y = -1.; hold_ms = 0 };
-                     { x = -1.; y = 0.; hold_ms = 300 };
-                     { x = 1.; y = 0.; hold_ms = 400 };
-                     { x = 0.5; y = 0.5; hold_ms = 600 };
+                     { x = 0.; y = 1.; hold_ms = 2000; jump = false };
+                     { x = 0.; y = -1.; hold_ms = 0; jump = false };
+                     { x = -1.; y = 0.; hold_ms = 300; jump = false };
+                     { x = 1.; y = 0.; hold_ms = 400; jump = false };
+                     { x = 0.5; y = 0.5; hold_ms = 600; jump = false };
                    ];
+               until = None;
+             });
+    "a stick move with a jump (Cascarrafa's lift, the fork's checkpoint 35)"
+    >:: decodes_to "walk"
+          {|{"by": "ride", "sticks": [["forward", 1600, "jump"]]}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               path = Sticks [ { x = 0.; y = 1.; hold_ms = 1600; jump = true } ];
                until = None;
              });
     "an unknown stick direction refused"
