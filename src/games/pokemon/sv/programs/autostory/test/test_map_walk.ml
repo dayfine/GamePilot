@@ -143,9 +143,9 @@ let test_off_target_after_corrections _ =
     fake_game_steps
       [
         Some (pt 100. 100.);
-        Some (pt 100. 95.);
-        Some (pt 100. 92.);
-        Some (pt 100. 90.);
+        Some (pt 100. 85.);
+        Some (pt 100. 75.);
+        Some (pt 100. 68.);
       ]
   in
   let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "goal" 100. 50. ] in
@@ -154,7 +154,37 @@ let test_off_target_after_corrections _ =
        (matching
           (fun (c : Engine_run.Failure.cause) -> Some c.code)
           (equal_to "leg_off_target")));
+  (* Each hold goes over a quarter of its length: no sidestep. *)
   assert_that (List.length !walks) (equal_to 3)
+
+(* A hold that went 2 px of 45 steps aside 50 degrees left, then corrects. *)
+let test_stuck_hold_steps_aside _ =
+  let steps, turns, walks =
+    fake_game_steps
+      [
+        Some (pt 100. 100.);
+        Some (pt 100. 98.);
+        Some (pt 95. 96.);
+        Some (pt 100. 55.);
+      ]
+  in
+  let _ =
+    MW.walk_route steps ~name:"test" ~by:Walk [ wp ~radius:6. "goal" 100. 55. ]
+  in
+  assert_that (List.nth (List.rev !turns) 1) (equal_to 310.);
+  assert_that
+    (List.nth (List.rev !walks) 1)
+    (equal_to Sv_autostory.Sidestep.hold_ms)
+
+let test_moving_hold_does_not_step_aside _ =
+  let steps, _, walks =
+    fake_game_steps
+      [ Some (pt 100. 100.); Some (pt 100. 60.); Some (pt 100. 55.) ]
+  in
+  let _ =
+    MW.walk_route steps ~name:"test" ~by:Walk [ wp ~radius:6. "goal" 100. 55. ]
+  in
+  assert_that (List.mem Sv_autostory.Sidestep.hold_ms !walks) (equal_to false)
 
 let test_ride_uses_faster_physics _ =
   let walk_steps, _, walk_holds =
@@ -256,6 +286,9 @@ let () =
            >:: test_pin_not_read_fails;
            "stuck after two corrections fails with leg_off_target"
            >:: test_off_target_after_corrections;
+           "a stuck hold steps aside" >:: test_stuck_hold_steps_aside;
+           "a moving hold does not step aside"
+           >:: test_moving_hold_does_not_step_aside;
            "ride method uses faster measured physics"
            >:: test_ride_uses_faster_physics;
            "a read farther than the hold could go is dropped"
