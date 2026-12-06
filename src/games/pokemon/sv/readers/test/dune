@@ -270,3 +270,10 @@
   gamepilot.wire
   gamepilot.switch
   gamepilot.sv_readers))
+
+(test
+ (name test_map_position)
+ (modules test_map_position)
+ (deps
+  (glob_files fixtures/map_position/*.pgm))
+ (libraries ounit2 gamepilot.effects gamepilot.wire gamepilot.sv_readers))

@@ -38,6 +38,9 @@ val of_pgm : string -> (reference, string) result
 val reference_size : reference -> int * int
 (** [(width, height)] of the reference map, in minimap pixels. *)
 
+val reference_pgm : reference -> Gray_pgm.t
+(** The reference map's pixels, for {!Map_position}. *)
+
 val min_score : float
 (** Minimum NCC score accepted by {!read} (0.28; clean overworld frames score
     0.55 to 0.87, frames with a Tera Raid crystal and flypoint icon inside the
