@@ -21,6 +21,8 @@ val run :
     also subscribes {!Sv_readers.Battle_hp} and heals reactively from Medicine
     row 0 onto party slot 0 up to [heal_max_uses] times. When [terastallize]
     (default [false]) is [true], presses [R] before [A] on the first move
-    confirmation to Terastallize the active Pokémon. [confirm_intro] uses [A]
-    until a battle menu is seen. [double] (default [false]) plays a double
-    battle: A again on the target screen after each move. *)
+    confirmation to Terastallize the active Pokémon. [confirm_intro] presses [A]
+    only on an intro line (a dialog box or the boxless intro arrow) while no
+    battle screen shows, until a battle menu is seen ({!Battle_intro}). [double]
+    (default [false]) plays a double battle: A again on the target screen after
+    each move. *)

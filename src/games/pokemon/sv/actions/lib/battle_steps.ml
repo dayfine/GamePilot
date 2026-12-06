@@ -87,10 +87,6 @@ let advance_button ~seen_battle ~confirm_intro ~start now =
   else if confirm_intro then intro_button ()
   else Some Wire.B
 
-(* Waiting with nothing to press is a stall, not a slow screen: a menu no
-   reader knows (02.15's runs sat for minutes on a double battle's move menu).
-   It fails quickly so the run's retry takes over. *)
-
 (* Presses the advance button if there is one; the time of the last press. *)
 let advance ~seen_battle ~confirm_intro ~start last_press =
   match advance_button ~seen_battle ~confirm_intro ~start (now_ms ()) with
@@ -109,6 +105,9 @@ let next_event ~seen_battle ~confirm_intro ~timeout_ms =
     | `Event ev -> ev
     | `Retry -> loop last_press
     | `Advance when now_ms () >= deadline -> B.Timed_out
+    (* Waiting with nothing to press is a stall, not a slow screen: a menu no
+       reader knows (02.15's runs sat for minutes on a double battle's move
+       menu). It fails quickly so the run's retry takes over. *)
     | `Advance when now_ms () - last_press >= waits.idle_limit_ms -> B.Timed_out
     | `Advance -> loop (advance ~seen_battle ~confirm_intro ~start last_press)
   in
