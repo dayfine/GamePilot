@@ -20,12 +20,15 @@ val read : Box_view.pane -> (fill, string) result
 (** The pane's box, 500 ms after a page turn and read again 300 ms later: an
     error when either read fails or they differ. *)
 
-val cursor_to_first :
-  log:(string -> unit) -> Box_view.pane -> (unit, string) result
-(** Read the cursor's slot on the pane ({!Box_view.cursor_slot}, its probes
-    subscribed), press Up and Left (80 ms, released 150) back to row 0 column 0,
-    and confirm the cursor reads there. After a drop HOME leaves the cursor on
-    the dropped group's first Pokémon, not on the box's first slot. *)
+val find_cursor : Box_view.pane -> (Box_view.slot, string) result
+(** The cursor's slot on the pane ({!Box_view.cursor_slot}, its probes
+    subscribed), read within 2 s. *)
+
+val expect_cursor : Box_view.slot -> (unit, string) result
+(** The cursor reads on the slot within 2 s. *)
+
+val walk : Wire.button list -> unit
+(** Each D-pad press of a route (80 ms, released 150). *)
 
 val to_game_pane : unit -> unit
 (** Right 6 times (80 ms, released 150): from HOME's box to the same row and
@@ -38,13 +41,33 @@ val ensure_multi_select : log:(string -> unit) -> unit -> (unit, string) result
 (** Green Multi-Select mode's icon shows within 2 s, or press ZR (100 ms,
     released 400) and read again, 3 presses at most. *)
 
-val pickup_full_box : unit -> unit
-(** From row 0 column 0 in Green Multi-Select mode, select the whole 6x5 box: A
-    (100 ms, released 260), Right 5 and Down 4 times (80 ms, released 140), A
-    (released 350). *)
+val select_full_box : Cursor_route.corner -> unit
+(** From the corner in Green Multi-Select mode, select the whole 6x5 box
+    ({!Cursor_route.selection}): A (100 ms, released 260), the D-pad presses (80
+    ms, released 140), A (released 350). *)
 
 val drop_box : unit -> unit
 (** A (100 ms, released 480): drop the held group. *)
+
+val await_drop : Box_view.pane -> bool
+(** After a drop from the pane: within 2 s, either the pane reads empty and the
+    other box holds Pokémon, or HOME's message box shows
+    ({!Home_menus.message_box}); whether the message box showed. *)
+
+val home_boxes : int
+(** 300: HOME's boxes, a ring. *)
+
+val shortest_delta : current:int -> target:int -> int
+(** Shortest signed step count from [current] to [target] on HOME's ring of
+    boxes (in [-149 .. 150]). *)
+
+val page : Wire.button -> int -> unit
+(** Press L or R (100 ms, released 350) [n] times: page the box the cursor is
+    on. *)
+
+val goto_home_box : int -> (unit, string) result
+(** Page HOME's box (the cursor on it) to the target, 10 pages at most between
+    reads of its counter (500 ms after), 30 rounds at most. *)
 
 val cursor_probes : Wire.probe_spec list
 (** The cursor's probes over every slot of both boxes. *)

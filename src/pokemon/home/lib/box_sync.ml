@@ -15,13 +15,15 @@ type game_steps = {
   expect_pane_empty : B.pane -> string -> (unit, string) result;
   expect_pane_occupied : B.pane -> string -> (unit, string) result;
   read_pane : B.pane -> (fill, string) result;
-  cursor_to_first : B.pane -> (unit, string) result;
+  find_cursor : B.pane -> (B.slot, string) result;
+  walk : Wire.button list -> unit;
+  expect_cursor : B.slot -> (unit, string) result;
   move_cursor_right_pane : unit -> unit;
   move_cursor_left_pane : unit -> unit;
   shift_box : box_step -> int -> unit;
-  pickup_full_box : unit -> unit;
+  select_full_box : Cursor_route.corner -> unit;
   drop_box : unit -> unit;
-  await_message : unit -> bool;
+  await_drop : B.pane -> bool;
   dismiss_message : unit -> bool;
   save : unit -> (unit, string) result;
   reopen_game : unit -> (unit, string) result;
@@ -29,8 +31,7 @@ type game_steps = {
   log : string -> unit;
 }
 
-let home_box_total = 300
-let half_ring = home_box_total / 2
+let home_box_total = Box_pane.home_boxes
 
 let validate_config cfg =
   if cfg.game_boxes < 1 then Error "game_boxes must be at least 1"
@@ -49,42 +50,46 @@ let validate_config cfg =
          home_box_total)
   else Ok ()
 
-let shortest_delta ~current ~target =
-  let raw = (target - current) mod home_box_total in
-  let pos = if raw < 0 then raw + home_box_total else raw in
-  if pos > half_ring then pos - home_box_total else pos
-
+let shortest_delta = Box_pane.shortest_delta
 let unsaved = "; Pokémon HOME left open, unsaved"
 
-(* HOME's "?" warning after a drop dims the boxes until A answers it. *)
-let accept_warning steps what =
-  if steps.await_message () then
+(* After a drop from [from]: HOME's "?" warning dims the boxes until A answers
+   it. *)
+let settle_drop steps ~from what =
+  if steps.await_drop from then
     Home_message.accept
       { dismiss = steps.dismiss_message; log = steps.log }
       ~what
   else Ok ()
 
-(* Pages to the [i]th box pair, reads the game's box then HOME's, and leaves
-   the cursor on HOME's pane. *)
+(* From the cursor's slot on [from] to [pane]'s nearer top corner. *)
+let walk_to_corner steps ~from ~pane =
+  let* at = steps.find_cursor from in
+  let route = Cursor_route.plan ~from:at ~pane in
+  steps.walk route.route;
+  let* () = steps.expect_cursor (Cursor_route.corner_slot pane route.corner) in
+  Ok route.corner
+
+(* Pages the game's box while the cursor is on it, reads it, walks to a corner
+   of HOME's box, pages that and reads it. *)
 let deposit_fills steps cfg i =
   if i = 0 then steps.move_cursor_right_pane ();
   steps.shift_box Prev_box 1;
   let* game = steps.read_pane Game_box in
-  steps.move_cursor_left_pane ();
+  let* corner = walk_to_corner steps ~from:Game_box ~pane:Home_box in
   if i > 0 then steps.shift_box Next_box 1;
   let* () = steps.expect_home_box (cfg.home_start + i) in
   let* home = steps.read_pane Home_box in
-  Ok (game, home)
+  Ok (game, home, corner)
 
-let move_into_game steps cfg i =
+let move_into_game steps cfg i corner =
   let home_box = cfg.home_start + i in
   let game_box = cfg.game_boxes - i in
-  let* () = steps.cursor_to_first Home_box in
-  steps.pickup_full_box ();
+  steps.select_full_box corner;
   steps.move_cursor_right_pane ();
   steps.drop_box ();
   let* () =
-    accept_warning steps
+    settle_drop steps ~from:Home_box
       (Printf.sprintf "the deposit of HOME %d into game box %d" home_box
          game_box)
   in
@@ -120,22 +125,34 @@ let both_hold ~home_box ~game_box =
 let deposit_one steps cfg i =
   let home_box = cfg.home_start + i in
   let game_box = cfg.game_boxes - i in
-  let* fills = deposit_fills steps cfg i in
-  match fills with
+  let* game, home, corner = deposit_fills steps cfg i in
+  match (game, home) with
   | Empty, Holds_pokemon ->
-      Result.map (fun () -> 1) (move_into_game steps cfg i)
+      Result.map (fun () -> 1) (move_into_game steps cfg i corner)
   | Holds_pokemon, Empty ->
-      steps.move_cursor_right_pane ();
+      let* _ = walk_to_corner steps ~from:Home_box ~pane:Game_box in
       steps.log (already_deposited cfg i ~home_box ~game_box);
       Ok 0
   | Empty, Empty -> Error (both_empty ~home_box ~game_box)
   | Holds_pokemon, Holds_pokemon -> Error (both_hold ~home_box ~game_box)
+
+(* The first return starts on the game's box; a later one pages HOME's box
+   while the cursor is on it after the drop, walks to a corner of the game's
+   box and pages that. *)
+let to_return_pair steps i =
+  if i = 0 then walk_to_corner steps ~from:Game_box ~pane:Game_box
+  else (
+    steps.shift_box Prev_box 1;
+    let* corner = walk_to_corner steps ~from:Home_box ~pane:Game_box in
+    steps.shift_box Next_box 1;
+    Ok corner)
 
 let return_one steps cfg i =
   let home_last = cfg.home_start + cfg.box_count - 1 in
   let game_last = cfg.game_boxes - cfg.box_count + 1 in
   let home_box = home_last - i in
   let game_box = game_last + i in
+  let* corner = to_return_pair steps i in
   let* () = steps.expect_home_box home_box in
   let* () =
     steps.expect_pane_empty Home_box
@@ -145,12 +162,11 @@ let return_one steps cfg i =
     steps.expect_pane_occupied Game_box
       (Printf.sprintf "game box %d is empty before return" game_box)
   in
-  let* () = steps.cursor_to_first Game_box in
-  steps.pickup_full_box ();
+  steps.select_full_box corner;
   steps.move_cursor_left_pane ();
   steps.drop_box ();
   let* () =
-    accept_warning steps
+    settle_drop steps ~from:Game_box
       (Printf.sprintf "the return of game box %d into HOME %d" game_box home_box)
   in
   let* () =
@@ -164,10 +180,6 @@ let return_one steps cfg i =
   steps.log
     (Printf.sprintf "Returned game box %d -> HOME %d (%d/%d)." game_box home_box
        (i + 1) cfg.box_count);
-  if i + 1 < cfg.box_count then (
-    steps.shift_box Prev_box 1;
-    steps.move_cursor_right_pane ();
-    steps.shift_box Next_box 1);
   Ok ()
 
 let rec repeat_index n f i =
@@ -218,44 +230,25 @@ let run_sync steps cfg =
   steps.close ()
 
 (* Live console steps. *)
-let max_switches = 10
-let settle_ms = 500
-let box_rounds = 30
-let box_step_button = function Prev_box -> Wire.L | Next_box -> Wire.R
-
-let box_switch_press dir : T.t =
-  { button = box_step_button dir; hold_ms = 100; cooldown_ms = 350 }
-
-let goto_home_box target =
-  let rec go n =
-    let* current = Box_moves.read_home_number () in
-    let d = shortest_delta ~current ~target in
-    if d = 0 then Ok ()
-    else if n >= box_rounds then
-      Error (Printf.sprintf "HOME box %d not reached (on %d)" target current)
-    else
-      let dir = if d > 0 then Next_box else Prev_box in
-      T.press_all (T.times (min (abs d) max_switches) (box_switch_press dir));
-      Switch.Switch_presses.wait settle_ms;
-      go (n + 1)
-  in
-  go 0
+let page_button = function Prev_box -> Wire.L | Next_box -> Wire.R
 
 let live_game_steps ~log ~picture : game_steps =
   {
     ensure_multi_select = Box_pane.ensure_multi_select ~log;
-    goto_home_box;
+    goto_home_box = Box_pane.goto_home_box;
     expect_home_box = Box_pane.expect_home_box;
     expect_pane_empty = Box_pane.expect B.pane_empty;
     expect_pane_occupied = Box_pane.expect B.pane_occupied;
     read_pane = Box_pane.read;
-    cursor_to_first = Box_pane.cursor_to_first ~log;
+    find_cursor = Box_pane.find_cursor;
+    walk = Box_pane.walk;
+    expect_cursor = Box_pane.expect_cursor;
     move_cursor_right_pane = Box_pane.to_game_pane;
     move_cursor_left_pane = Box_pane.to_home_pane;
-    shift_box = (fun dir n -> T.press_all (T.times n (box_switch_press dir)));
-    pickup_full_box = Box_pane.pickup_full_box;
+    shift_box = (fun dir n -> Box_pane.page (page_button dir) n);
+    select_full_box = Box_pane.select_full_box;
     drop_box = Box_pane.drop_box;
-    await_message = Home_message.shows;
+    await_drop = Box_pane.await_drop;
     dismiss_message = (Home_message.live_game_steps ~log).dismiss;
     save = (fun () -> Home_bank.save ~log);
     reopen_game = (fun () -> Home_launch.open_game_from_menu ~log);

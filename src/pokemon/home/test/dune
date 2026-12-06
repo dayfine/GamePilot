@@ -30,6 +30,11 @@
 (test
  (name test_box_sync)
  (modules test_box_sync)
- (libraries ounit2 matchers gamepilot.pokemon_home)
+ (libraries ounit2 matchers gamepilot.wire gamepilot.pokemon_home)
  (preprocess
   (pps ppx_test_matcher)))
+
+(test
+ (name test_cursor_route)
+ (modules test_cursor_route)
+ (libraries ounit2 matchers gamepilot.wire gamepilot.pokemon_home))

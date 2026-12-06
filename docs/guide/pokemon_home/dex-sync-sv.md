@@ -90,12 +90,22 @@ saves (`Home_bank.save`), reopens the same game from HOME's main menu
 (`Home_launch.open_game_from_menu`), returns every box to its original HOME slot, saves again, and
 closes Pokémon HOME.
 
-Before selecting a whole box it brings the cursor back to the box's first slot
-(`Box_pane.cursor_to_first`): after a drop HOME leaves the cursor on the dropped group's first
-Pokémon, and a selection started there misses the columns before it.
+The cursor's columns form a ring: HOME's six, then the game's six, wrapping both ways, so from the
+game's first column one Left reaches HOME's last. After a drop HOME leaves the cursor on the
+dropped group's first Pokémon.
 
-After each drop it waits up to 1 s for HOME's message box (`Home_menus.message_box`: the white
-bottom banner with the teal ▼ at its right end, whatever the language) and answers it with A
-(`Home_message.accept`) before checking that the boxes moved; `Home_bank.save` does the same if
-the box shows while saving. So far the only such message is the "?" warning, which the program
-accepts.
+The program reads the cursor there and pages the box it is on to the next pair (the game's on
+deposit, HOME's on return). It walks the fewest presses to the nearer top corner of the other box
+(`Cursor_route.plan`: usually one Left), pages that box and selects it whole from that corner (A,
+Right or Left 5 times, Down 4 times, A).
+
+The held box goes across with Right 6 times on deposit and Left 6 times on return. Each box takes
+21 presses where it took 26 or more.
+
+After each drop it waits for whichever comes first: the drop's end state (the box it came from
+empty, the other holding Pokémon) or HOME's message box (`Home_menus.message_box`: the white
+bottom banner with the teal ▼ at its right end, whatever the language). Only the message box gets
+an A (`Home_message.accept`), and then the program checks that the boxes moved.
+
+`Home_bank.save` also accepts the message box if it shows while saving. So far the only such
+message is the "?" warning, which the program accepts.

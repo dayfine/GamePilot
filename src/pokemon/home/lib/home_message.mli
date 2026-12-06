@@ -21,9 +21,6 @@ val accept : game_steps -> what:string -> (unit, string) result
     into game box 24"); an error ending "; Pokémon HOME left open, unsaved" when
     it stays. *)
 
-val shows : unit -> bool
-(** The message box shows within 1 s. *)
-
 val shows_now : Effects.measurements -> bool
 (** {!Home_menus.message_box}. *)
 

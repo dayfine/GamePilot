@@ -25,14 +25,7 @@ let accept steps ~what =
   in
   go 0
 
-let appear_ms = 1000
 let shows_now = M.message_box
-
-let shows () =
-  match Effects.await ~timeout_ms:appear_ms shows_now with
-  | Holds _ -> true
-  | Timeout -> false
-
 let accept_press : T.t = { button = A; hold_ms = 100; cooldown_ms = 300 }
 let close_ms = 1200
 let confirm_ms = 300

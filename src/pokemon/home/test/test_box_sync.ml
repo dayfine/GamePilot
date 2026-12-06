@@ -1,13 +1,14 @@
 (* Unit tests for Pokemon_home.Box_sync: ring-distance math, config validation,
-   the full deposit -> save -> reopen -> return -> save -> close round-trip,
-   console run 2026-12-05-01-dex-sync-testing-3's failure (a selection started
-   on the dropped group's first Pokémon), run -5's (HOME's "?" warning after a
-   drop), resuming a stopped sync, and the refusals. *)
+   the full deposit -> save -> reopen -> return -> save -> close round-trip and
+   its presses, console run 2026-12-05-01-dex-sync-testing-3's boxes (a drop
+   that leaves the cursor off row 0 column 0), run -5's (HOME's "?" warning
+   after a drop), resuming a stopped sync, and the refusals. *)
 
 open OUnit2
 open Matchers
 module S = Pokemon_home.Box_sync
 module B = Pokemon_home.Box_view
+module R = Pokemon_home.Cursor_route
 
 let home_total = 300
 let game_total = 32
@@ -17,11 +18,13 @@ type box = string option array
 
 (* In-memory stand-in for Pokémon HOME's box screen in Green Multi-Select mode:
    HOME's 300 boxes and the game's 32, slot by slot; the cursor's pane and
-   slot; the held group, each Pokémon at its offset from the cursor. A drop
-   leaves the cursor on the dropped group's first Pokémon, row by row (frame
-   201 of that run: HOME 269's group in columns 1-2 left the cursor on
-   column 1). [homes_cursor] false stands for a [cursor_to_first] that does
-   nothing, the code before the fix. Dropping a Pokémon named in [warn_on]
+   slot, its columns a ring of 12 (HOME's 0-5, the game's 0-5); the held
+   group, each Pokémon at its offset from the selection's top left, where the
+   cursor goes once it is held. A selection is the rectangle between its two
+   A presses. A drop leaves the cursor on the dropped group's first Pokémon,
+   row by row (frame 201 of that run: HOME 269's group in columns 1-2 left the
+   cursor on column 1). Every press is counted, and each walk's route kept;
+   [walks] false loses a walk's presses. Dropping a Pokémon named in [warn_on]
    raises HOME's message box, which dims the boxes (no read passes) until A
    answers it, or never with [message_sticks]. Protocol breaks (a pane move
    off the screen, a drop onto a Pokémon, a press under the message box) are
@@ -40,7 +43,9 @@ type state = {
   mutable reopens : int;
   mutable closed : bool;
   mutable violations : string list;
-  homes_cursor : bool;
+  walks : bool;
+  mutable presses : int;
+  mutable routes : Wire.button list list;
   warn_on : string list;
   message_sticks : bool;
   mutable message : bool;
@@ -48,8 +53,7 @@ type state = {
   mutable logs : string list;
 }
 
-let make_state ?(homes_cursor = true) ?(warn_on = []) ?(message_sticks = false)
-    () =
+let make_state ?(walks = true) ?(warn_on = []) ?(message_sticks = false) () =
   {
     home = Array.init home_total (fun _ -> Array.make slots None);
     game = Array.init game_total (fun _ -> Array.make slots None);
@@ -64,7 +68,9 @@ let make_state ?(homes_cursor = true) ?(warn_on = []) ?(message_sticks = false)
     reopens = 0;
     closed = false;
     violations = [];
-    homes_cursor;
+    walks;
+    presses = 0;
+    routes = [];
     warn_on;
     message_sticks;
     message = false;
@@ -94,21 +100,71 @@ let active st = function
   | B.Game_box -> st.game.(st.game_box - 1)
 
 let box_empty box = Array.for_all Option.is_none box
+let ring = 2 * B.columns
 
-let pickup st =
+let ring_step st delta =
+  let place =
+    (match st.pane with Home_box -> 0 | Game_box -> B.columns) + st.col
+  in
+  let p = (((place + delta) mod ring) + ring) mod ring in
+  st.pane <- (if p < B.columns then Home_box else Game_box);
+  st.col <- p mod B.columns
+
+let row_step st delta =
+  let row = st.row + delta in
+  if row < 0 || row >= B.slot_rows then violate st "moved off the rows"
+  else st.row <- row
+
+let move st (button : Wire.button) =
+  if st.message then violate st "moved under the message box"
+  else
+    match button with
+    | Left -> ring_step st (-1)
+    | Right -> ring_step st 1
+    | Up -> row_step st (-1)
+    | Down -> row_step st 1
+    | _ -> violate st "not a D-pad press"
+
+let walk st route =
+  st.presses <- st.presses + List.length route;
+  st.routes <- route :: st.routes;
+  if st.walks then List.iter (move st) route
+
+(* Inside the box during a selection: a press off its edge is a break. *)
+let select_move st (button : Wire.button) =
+  let col =
+    match button with Left -> st.col - 1 | Right -> st.col + 1 | _ -> st.col
+  in
+  let row = match button with Down -> st.row + 1 | _ -> st.row in
+  if col < 0 || col >= B.columns || row >= B.slot_rows then
+    violate st "selection left the box"
+  else (
+    st.row <- row;
+    st.col <- col)
+
+let select st corner =
+  let presses = R.selection corner in
+  st.presses <- st.presses + List.length presses;
+  let r0 = st.row and c0 = st.col in
+  List.iter (select_move st) (List.filter (fun b -> b <> Wire.A) presses);
+  let top = min r0 st.row and bottom = max r0 st.row in
+  let left = min c0 st.col and right = max c0 st.col in
   let box = active st st.pane in
   let held =
     List.filter_map
       (fun (row, col) ->
         match box.(idx row col) with
-        | Some p when row >= st.row && col >= st.col ->
+        | Some p when row >= top && row <= bottom && col >= left && col <= right
+          ->
             box.(idx row col) <- None;
-            Some (row - st.row, col - st.col, p)
+            Some (row - top, col - left, p)
         | Some _ | None -> None)
       every_slot
   in
   if st.holding <> None then violate st "picked up while holding";
-  st.holding <- Some held
+  st.holding <- Some held;
+  st.row <- top;
+  st.col <- left
 
 let place st box (dr, dc, p) =
   let row = st.row + dr and col = st.col + dc in
@@ -117,6 +173,7 @@ let place st box (dr, dc, p) =
   else box.(idx row col) <- Some p
 
 let drop st =
+  st.presses <- st.presses + 1;
   match st.holding with
   | None -> violate st "dropped with nothing held"
   | Some held ->
@@ -130,12 +187,15 @@ let drop st =
       | [] -> ());
       st.holding <- None
 
-let move_pane st ~from ~to_ =
-  if st.message then violate st "moved under the message box"
-  else if st.pane <> from then violate st "moved off the screen"
-  else st.pane <- to_
+(* Carrying: 6 presses round the ring, from [from] to the other box. *)
+let carry st ~from (button : Wire.button) =
+  if st.pane <> from then violate st "carried from the other box"
+  else (
+    st.presses <- st.presses + B.columns;
+    List.iter (move st) (List.init B.columns (fun _ -> button)))
 
 let shift st dir n =
+  st.presses <- st.presses + n;
   let step = match dir with S.Prev_box -> -n | Next_box -> n in
   match st.pane with
   | Home_box -> st.home_box <- wrap (st.home_box + step) home_total
@@ -144,18 +204,19 @@ let shift st dir n =
 let fill_of st pane =
   if box_empty (active st pane) then S.Empty else Holds_pokemon
 
-let cursor_to_first st pane =
+let find_cursor st pane : (B.slot, string) result =
   if st.pane <> pane then Error "the cursor is on the other pane"
-  else (
-    if st.homes_cursor then (
-      st.row <- 0;
-      st.col <- 0);
-    Ok ())
+  else Ok { pane; row = st.row; col = st.col }
+
+let expect_cursor st (slot : B.slot) =
+  if st.pane = slot.pane && st.row = slot.row && st.col = slot.col then Ok ()
+  else Error ("the cursor did not reach " ^ B.slot_to_string slot)
 
 let expect st want pane msg =
   if (not st.message) && fill_of st pane = want then Ok () else Error msg
 
 let dismiss_message st () =
+  st.presses <- st.presses + 1;
   if st.message_sticks then false
   else (
     st.message <- false;
@@ -180,15 +241,15 @@ let fake_game_steps st : S.game_steps =
     expect_pane_empty = expect st Empty;
     expect_pane_occupied = expect st Holds_pokemon;
     read_pane = (fun pane -> Ok (fill_of st pane));
-    cursor_to_first = cursor_to_first st;
-    move_cursor_right_pane =
-      (fun () -> move_pane st ~from:Home_box ~to_:Game_box);
-    move_cursor_left_pane =
-      (fun () -> move_pane st ~from:Game_box ~to_:Home_box);
+    find_cursor = find_cursor st;
+    walk = walk st;
+    expect_cursor = expect_cursor st;
+    move_cursor_right_pane = (fun () -> carry st ~from:Home_box Right);
+    move_cursor_left_pane = (fun () -> carry st ~from:Game_box Left);
     shift_box = shift st;
-    pickup_full_box = (fun () -> pickup st);
+    select_full_box = select st;
     drop_box = (fun () -> drop st);
-    await_message = (fun () -> st.message);
+    await_drop = (fun _ -> st.message);
     dismiss_message = dismiss_message st;
     save =
       (fun () ->
@@ -285,26 +346,77 @@ let test_full_sync _ =
   assert_that st.multi_select (equal_to true);
   assert_that (st.saves, st.reopens) (pair (equal_to 2) (equal_to 1))
 
-let test_run_failure_without_homing _ =
-  let st = make_state ~homes_cursor:false () in
+let show_route r = String.concat " " (List.map Wire.string_of_button r)
+
+let route_printer routes =
+  String.concat "; " (List.map (fun r -> "[" ^ show_route r ^ "]") routes)
+
+(* Two full boxes, HOME 1 and 2 into game boxes 32 and 31. Each deposit: L
+   (the game's box, the cursor on it), Left once to HOME's row 0 column 5, R
+   (none for the first), the selection (11), Right 6 times, A: 21, and Right 6
+   times first to reach the game's box. Reopened, Right 6 times and L twice;
+   the first return selects where the cursor is (18), the second pages HOME's
+   box, walks Left once to the game's row 0 column 5 and pages that (21). The
+   code before walked Left or Right 6 times plus the way back to row 0 column
+   0 between the panes instead: 109 presses. *)
+let test_presses _ =
+  let st = make_state () in
+  fill st 1 every_slot;
+  fill st 2 every_slot;
+  let cfg : S.config = { home_start = 1; box_count = 2; game_boxes = 32 } in
+  let before = copy st in
+  assert_that (S.run_sync (fake_game_steps st) cfg) is_ok;
+  restored before st cfg;
+  assert_that st.presses (equal_to ~printer:string_of_int 94);
+  assert_that (List.rev st.routes)
+    (equal_to ~printer:route_printer [ [ Left ]; [ Left ]; []; [ Left ] ])
+
+(* The run's boxes: HOME 269's two Pokémon in row 0's columns 1 and 2 leave
+   the cursor on HOME's column 1 after their return; the walk to the game's
+   box then takes Left twice, to its row 0 column 5. *)
+let test_run_boxes_routes _ =
+  let st = make_state () in
   run_boxes st;
+  assert_that (S.run_sync (fake_game_steps st) run_cfg) is_ok;
+  let lefts = List.init 7 (fun _ -> [ Wire.Left ]) in
+  assert_that (List.rev st.routes)
+    (equal_to ~printer:route_printer
+       (List.init 9 (fun _ -> [ Wire.Left ])
+       @ [ []; [ Wire.Left; Left ] ]
+       @ lefts))
+
+(* HOME 100's first Pokémon in row 2 column 3: after its deposit the cursor is
+   on the game's row 2 column 3, and the nearer corner of HOME's box is row 0
+   column 0, Up twice and Right 3 times round the ring. *)
+let test_cursor_off_corner _ =
+  let st = make_state () in
+  fill st 100 [ (2, 3); (2, 4); (4, 5) ];
+  fill st 101 every_slot;
+  let cfg : S.config = { home_start = 100; box_count = 2; game_boxes = 32 } in
+  let before = copy st in
+  assert_that (S.run_sync (fake_game_steps st) cfg) is_ok;
+  restored before st cfg;
+  assert_that
+    (List.nth (List.rev st.routes) 1)
+    (equal_to ~printer:show_route [ Up; Up; Right; Right; Right ])
+
+let test_walk_lost _ =
+  let st = make_state ~walks:false () in
+  run_boxes st;
+  let before = copy st in
   assert_that
     (S.run_sync (fake_game_steps st) run_cfg)
     (is_error_and_holds
-       (contains_substring "game box 25 did not empty after return"));
+       (equal_to ~printer:Fun.id
+          "the cursor did not reach HOME's box row 1 column 6"));
   assert_that
-    (Array.to_list st.game.(25 - 1))
-    (equal_to
-       (List.map
-          (fun place ->
-            if List.mem place [ (0, 0); (1, 0); (3, 0); (4, 0) ] then
-              Some (name 268 (fst place) (snd place))
-            else None)
-          every_slot));
-  assert_that
-    (List.filter_map Fun.id (Array.to_list st.home.(268 - 1)))
-    (size_is 11);
-  assert_that st.saves (equal_to 1)
+    (st.home, st.saves, st.holding)
+    (all_of
+       [
+         (fun (h, _, _) -> assert_that h (equal_to before));
+         (fun (_, saves, _) -> assert_that saves (equal_to 0));
+         (fun (_, _, holding) -> assert_that holding is_none);
+       ])
 
 (* Run -5: HOME 284's group held a "?" Drowzee; here HOME 268's row 2 column
    1, dropped on deposit and again on return. *)
@@ -408,8 +520,12 @@ let () =
            "shortest delta" >:: test_shortest_delta;
            "validate config" >:: test_validate_config;
            "full sync" >:: test_full_sync;
-           "the run's failure: no homing before a selection"
-           >:: test_run_failure_without_homing;
+           "presses: two full boxes" >:: test_presses;
+           "the run's boxes: a walk off row 0 column 0"
+           >:: test_run_boxes_routes;
+           "a cursor off the corners after a drop" >:: test_cursor_off_corner;
+           "a walk that does not land: stops before selecting"
+           >:: test_walk_lost;
            "run -5: the '?' warning accepted" >:: test_warning_accepted;
            "the '?' warning stays: an error, unsaved" >:: test_warning_stays;
            "resume after every deposit" >:: test_resume_after_deposits;
