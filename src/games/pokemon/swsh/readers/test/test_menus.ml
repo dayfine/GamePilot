@@ -2,6 +2,7 @@
    frames (fixtures/menus.probes.jsonl). *)
 
 open OUnit2
+open Matchers
 open Swsh_readers
 
 let frames =
@@ -59,8 +60,11 @@ let test_fades_and_dialogs _ =
       if not (String.starts_with ~prefix:"new_game_" name) then (
         if name <> "door-iris-wipe.jpg" then
           assert_equal ~msg:name Fade.None (Fade.read m);
-        if name <> "white-dialog.jpg" && not (List.mem name station_menus) then
-          assert_equal ~msg:name Dialog_box.No_dialog (Dialog_box.read m)))
+        if
+          (not
+             (List.mem name [ "white-dialog.jpg"; "uniform-number-dialog.jpg" ]))
+          && not (List.mem name station_menus)
+        then assert_equal ~msg:name Dialog_box.No_dialog (Dialog_box.read m)))
     frames
 
 let test_battle_menu _ =
@@ -107,6 +111,20 @@ let test_new_game_screen _ =
           (not (New_game_screen.confirm_yes m)))
     frames
 
+(* The Switch's number keyboard (Switch.Number_keyboard, tested on its own
+   captures in core/switch): no SwSh frame here reads as it with OK lit, not
+   the uniform number dialog that opens it nor the save screens, whose teal sits
+   over the OK key's place. *)
+let test_number_keyboard_ok_unlit _ =
+  List.iter
+    (fun (name, m) ->
+      assert_that
+        (Switch.Number_keyboard.ok_lit m)
+        (equal_to ~printer:string_of_bool
+           ~msg:(name ^ ": number keyboard OK lit")
+           false))
+    frames
+
 let () =
   run_test_tt_main
     ("SwSh menu readers"
@@ -117,5 +135,6 @@ let () =
            "fades and dialogs" >:: test_fades_and_dialogs;
            "battle menu" >:: test_battle_menu;
            "station menu" >:: test_station_menu;
+           "number keyboard OK unlit" >:: test_number_keyboard_ok_unlit;
            "new game screen" >:: test_new_game_screen;
          ])
