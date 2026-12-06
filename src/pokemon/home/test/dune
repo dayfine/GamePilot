@@ -9,11 +9,15 @@
 (rule
  (copy fixtures/home.shifted.probes.jsonl home.shifted.probes.jsonl))
 
+(rule
+ (copy fixtures/run7.arrow_rows.jsonl run7.arrow_rows.jsonl))
+
 (tests
  (names test_home_readers test_box_moves test_home_bank)
  (modules test_home_readers test_box_moves test_home_bank scripted_boxes)
- (deps home.probes.jsonl home.shifted.probes.jsonl)
+ (deps home.probes.jsonl home.shifted.probes.jsonl run7.arrow_rows.jsonl)
  (libraries
+  yojson
   gamepilot.wire
   gamepilot.table_test
   gamepilot.pokemon_home
@@ -38,3 +42,15 @@
  (name test_cursor_route)
  (modules test_cursor_route)
  (libraries ounit2 matchers gamepilot.wire gamepilot.pokemon_home))
+
+(test
+ (name test_home_save)
+ (modules test_home_save)
+ (deps home.probes.jsonl)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.pokemon_home
+  image_probe_fixtures))

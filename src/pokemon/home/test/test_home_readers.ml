@@ -207,6 +207,21 @@ let captures =
         [ ("banner", "a two-line banner"); ("message box", "a message box") ];
     };
     {
+      image = "saving-spinner";
+      what = "saving, the spinner as run 7's false warnings read it";
+      reads = [ ("banner", "a two-line banner") ];
+    };
+    {
+      image = "saving-frame-176";
+      what = "saving, run 7's frame 176 (640x360, scaled up)";
+      reads = [ ("banner", "a two-line banner") ];
+    };
+    {
+      image = "saving-frame-187";
+      what = "saving, run 7's frame 187 (640x360, scaled up)";
+      reads = [ ("banner", "a two-line banner") ];
+    };
+    {
       image = "switch-home-cursor-on-pokemon-home";
       what = "the Switch's HOME, cursor on Pokémon HOME";
       reads = [ ("HOME tile", "HOME's tile 0, the cursor on it") ];
@@ -273,15 +288,18 @@ let ball_runs =
       [ 0.07; 0.13; 0.13; 0.13; 0.43; 0.47; 0.47; 0.5; 0.4; 0.4; 0.37; 0.3 ] );
   ]
 
-let with_arrow_rows rows =
-  let thrice = List.concat_map (fun s -> [ s; s; s ]) rows in
-  let pad = List.init 10 (fun _ -> 0.) in
+let with_arrow_rows_exact rows =
   List.map
     (fun (id, r) ->
       if id = "home.message_arrow" then
-        (id, Wire.Line_shares { rows = pad @ thrice @ pad; columns = [] })
+        (id, Wire.Line_shares { rows; columns = [] })
       else (id, r))
     (probes_of "boxes-question-mark-warning")
+
+let with_arrow_rows rows =
+  let thrice = List.concat_map (fun s -> [ s; s; s ]) rows in
+  let pad = List.init 10 (fun _ -> 0.) in
+  with_arrow_rows_exact (pad @ thrice @ pad)
 
 let ball_cases =
   List.map
@@ -293,5 +311,32 @@ let ball_cases =
       })
     ball_runs
 
+(* Every distinct result of the arrow's probe on console A's run
+   2026-12-05-01-dex-sync-testing-7 under the white banner
+   (fixtures/run7.arrow_rows.jsonl, cut from its wire log): logging in
+   (25.7-47.6 s) and saving (from 170.2 s) show the loading ball, never the
+   arrow; the "?" warning after HOME 284's drop (129.6-129.8 s, until its A)
+   shows the arrow. *)
+let run7_cases =
+  let read line =
+    let j = Yojson.Safe.from_string line in
+    let open Yojson.Safe.Util in
+    ( to_string (member "what" j),
+      to_number (member "t_ms" j),
+      List.map to_number (to_list (member "rows" j)) )
+  in
+  In_channel.with_open_text "run7.arrow_rows.jsonl" In_channel.input_lines
+  |> List.map (fun line ->
+         let what, t_ms, rows = read line in
+         ({
+            name = Printf.sprintf "run 7, %s at %.1f ms: message box" what t_ms;
+            input = (fun () -> message_box (frame (with_arrow_rows_exact rows)));
+            expectation =
+              (if what = "the ? warning" then "a message box"
+               else "no message box");
+          }
+           : Table_test.case))
+
 let () =
-  Table_test.run "home_readers" (capture_cases @ shifted_cases @ ball_cases)
+  Table_test.run "home_readers"
+    (capture_cases @ shifted_cases @ ball_cases @ run7_cases)

@@ -62,8 +62,10 @@ cd src && opam exec -- dune exec -- gamepilot run pokemon_home.dex-sync-sv --fro
 - A box holding a Pokémon with HOME's "?" icon makes HOME warn, after the drop (or while saving),
   that such Pokémon can be taken out to fewer games once saved. The program accepts the warning
   with A, logs it ("HOME warns that '?' Pokémon will reach fewer games after saving ...;
-  accepted.") and carries on. If the message box is still there after 3 presses of A, the run
-  stops with HOME open and unsaved.
+  accepted.") and carries on. If the message box is still there after 3 presses of A after a
+  drop, the run stops with HOME open and unsaved.
+- A save that shows neither the saved banner nor HOME's main menu within 90 s stops the run with
+  HOME open: unsaved if the saving banner never showed, otherwise whether it saved is unknown.
 - To resume, close Pokémon HOME from the Switch HOME menu (discarding the unsaved moves) and run
   the program again with the same `home_start` and `box_count`. A pair whose HOME box is empty and
   whose game box holds Pokémon was deposited and saved by the stopped run: it is skipped, and the
@@ -107,5 +109,6 @@ empty, the other holding Pokémon) or HOME's message box (`Home_menus.message_bo
 bottom banner with the teal ▼ at its right end, whatever the language). Only the message box gets
 an A (`Home_message.accept`), and then the program checks that the boxes moved.
 
-`Home_bank.save` also accepts the message box if it shows while saving. So far the only such
-message is the "?" warning, which the program accepts.
+While saving, `Home_bank.save` waits up to 90 s for the saved banner or HOME's main menu, and
+answers a message box with one A every 3 s at most. On console A the "?" warning came up at the
+save as a dialog over the save prompt, and the save's own A answered it.

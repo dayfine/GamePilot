@@ -67,10 +67,15 @@ val no_digits : string
 (** Error message when a box-number digit template is missing. *)
 
 val save : log:(string -> unit) -> (unit, string) result
-(** Press + and A on the box screen, wait for the saving banner and then the
-    saved banner or main menu, and dismiss the saved banner. HOME's message box
-    in place of either banner is accepted ({!Home_message.accept}) and the wait
-    goes on, 3 times at most. Requires {!Home_menus.probes} to be subscribed. *)
+(** Press + and A on the box screen (+ 100 ms, released 1500; A released 500),
+    then wait, 90 s at most, for the saving banner and then the saved banner
+    (dismissed with A, released 3500) or the main menu. HOME's message box other
+    than the saved banner gets one A (100 ms, released 300) every 3 s at most
+    and the wait goes on. On console A's run 2026-12-05-01-dex-sync-testing-7
+    the "?" warning showed at the save as a dialog over the save prompt,
+    answered by the save's own A. The error says "unsaved" when the saving
+    banner never showed, "whether it saved is unknown" after it. Requires
+    {!Home_menus.probes} to be subscribed. *)
 
 val run_deposit : game_steps -> deposit -> (unit, string) result
 (** Run [deposit] through [game_steps], enforcing [deposit.on_failure]. *)

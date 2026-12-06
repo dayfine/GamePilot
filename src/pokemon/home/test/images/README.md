@@ -1,7 +1,7 @@
 # Pokémon HOME captures, redacted
 
-Console B's captures (2026-11-24/25) and console A's boxes 6 and 46 and its "?" warning
-(2026-12-05), each redacted by
+Console B's captures (2026-11-24/25) and console A's boxes 6 and 46, its "?" warning and its
+saving banner (2026-12-05), each redacted by
 `dev/reader_fixtures/redact_frame.py` to the boxes its readers probe; everything
 else is flat mid-grey. The spec is `write_probe_spec.exe`'s (run from `src/`),
 each command in place (IN and OUT the same file). What each capture keeps:
@@ -41,6 +41,13 @@ each command in place (IN and OUT the same file). What each capture keeps:
   HOME 284 dropped into the game's box 24, a "?" Drowzee among them): the bottom banner strip and
   its two text lines (HOME's warning that Pokémon marked "?" reach fewer games once saved), and in
   the message arrow's box only its teal ▼ (the pixels the probe counts). The dimmed boxes are grey.
+
+      redact_frame.py SPEC '^home\.(banner|message_arrow)' --line-test '^home\.message_arrow' IN IN
+
+- saving-spinner (console A, run 2026-12-05-01-dex-sync-testing-7's failure.png, the full frame),
+  saving-frame-176 and saving-frame-187 (that run's 640x360 frames 176 and 187, scaled up to
+  1920x1080 with lanczos): the saving banner, its two lines, and in the message arrow's box only
+  the teal of its loading ball (the spinner's shape the run took for the warning's arrow).
 
       redact_frame.py SPEC '^home\.(banner|message_arrow)' --line-test '^home\.message_arrow' IN IN
 

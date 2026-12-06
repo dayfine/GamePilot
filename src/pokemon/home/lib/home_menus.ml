@@ -136,9 +136,10 @@ let banner_to_string = function
 
 (* The teal rows' run, from the first marked row to the last. *)
 let min_marked = 0.05
-let max_arrow_rows = 32
-let min_top_of_widest = 0.5
-let max_tip_of_widest = 0.35
+let min_arrow_rows = 24
+let max_arrow_rows = 30
+let min_top_of_widest = 0.8
+let max_tip_of_widest = 0.3
 
 let rec drop_unmarked = function
   | s :: rest when s < min_marked -> drop_unmarked rest
@@ -152,7 +153,8 @@ let tapers rows =
   | top :: _ as run ->
       let widest = List.fold_left Float.max 0. run in
       let tip = List.nth run (List.length run - 1) in
-      List.length run <= max_arrow_rows
+      let n = List.length run in
+      n >= min_arrow_rows && n <= max_arrow_rows
       && top >= min_top_of_widest *. widest
       && tip <= max_tip_of_widest *. widest
 

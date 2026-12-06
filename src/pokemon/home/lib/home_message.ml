@@ -11,7 +11,7 @@ let stayed what =
      open, unsaved"
     max_presses what
 
-let accepted what =
+let accepted ~what =
   Printf.sprintf
     "HOME warns that '?' Pokémon will reach fewer games after saving (%s); \
      accepted."
@@ -20,7 +20,7 @@ let accepted what =
 let accept steps ~what =
   let rec go n =
     if n >= max_presses then Error (stayed what)
-    else if steps.dismiss () then Ok (steps.log (accepted what))
+    else if steps.dismiss () then Ok (steps.log (accepted ~what))
     else go (n + 1)
   in
   go 0

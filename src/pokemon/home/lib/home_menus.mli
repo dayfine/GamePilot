@@ -25,12 +25,14 @@
       blue over red by 40; the arrow is (95, 219, 199)) row by row. The arrow's
       marked rows (0.05 or more) run 26 px (1005 to 1030, 999 to 1032 as it
       bobs), widest near the top (0.50; its first row 0.93 of that) down to 0.13
-      of it at the tip. An arrow: a run of 32 rows at most, its first row 0.5 of
-      the widest or more and its last 0.35 or less (on 640x360 frames of the
-      same run, blurred: 24 to 27 rows, the first 0.57 at least, the last 0.29
-      at most). The loading ball that logging in and saving show in the same
-      place (22 such frames of console A's runs of 2026-12-05) runs 36 to 60 px,
-      or squashes to 18 px with its last row 0.55 of the widest. *)
+      of it at the tip. Live on console A's run 2026-12-05-01-dex-sync-testing-7
+      it read 25 or 26 rows, its first 0.93 to 0.96 of the widest and its last
+      0.11 to 0.16. An arrow: a run of 24 to 30 rows, its first row 0.8 of the
+      widest or more and its last 0.3 or less. The loading ball that logging in
+      and saving show in the same place spins through 160 shapes on that run (19
+      to 62 rows), its first row 0.54 of the widest at most; a looser test
+      (first row 0.5, 32 rows at most) took three of them for the arrow while
+      saving. *)
 
 val probes : game_icon:Effects.template_hash -> Wire.probe_spec list
 (** Every probe, with the game's icon template for the game list. *)

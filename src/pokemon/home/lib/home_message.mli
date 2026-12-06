@@ -21,6 +21,10 @@ val accept : game_steps -> what:string -> (unit, string) result
     into game box 24"); an error ending "; Pokémon HOME left open, unsaved" when
     it stays. *)
 
+val accepted : what:string -> string
+(** The log line of an accepted warning: "HOME warns that '?' Pokémon will reach
+    fewer games after saving ([what]); accepted." *)
+
 val shows_now : Effects.measurements -> bool
 (** {!Home_menus.message_box}. *)
 
