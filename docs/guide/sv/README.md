@@ -4,4 +4,5 @@
 | Program | Id | Runs on | What it does |
 |---|---|---|---|
 | [AutoStory](autostory.md) | `sv.autostory` | the Switch | Plays the Scarlet and Violet story checkpoint by checkpoint on the same save. |
+| [Pokédex Rewards and Exp. Candies](dex_rewards.md) | `sv.dex_rewards` | the Switch | Claims every Pokédex book's rewards, then uses every Exp. Candy on one party member, from the overworld on foot. |
 <!-- /generated -->
