@@ -31,6 +31,10 @@
       "at": [-1629, -216],
       "note": "Cortondo West Pokecenter's flypoint, where PA 029 starts: a fly to cortondo_gym's point left the cursor (-17, -32) px off this icon in a 640-wide frame, (-51, -96) at 1080p, 0.91 px per ms (02.17 testing-2, console A, Scarlet, 2026-12-05)"
     },
+    "west_province_area_one_central_pokecenter": {
+      "region": "paldea",
+      "note": "West Province (Area One)'s central Pokecenter, where 02.20 ends (west_province_one map (600, 907)); no fly measured to it yet"
+    },
     "crystal_pool": {
       "region": "kitakami",
       "note": "where the cursor sits after a switch to Kitakami's map; no fly measured on Kitakami's map yet"
