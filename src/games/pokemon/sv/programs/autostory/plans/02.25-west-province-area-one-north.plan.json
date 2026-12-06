@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "PA 031, PokemonSV_AutoStory_Segment_14.cpp (checkpoint 31)",
-    "notes": "Starts at the Flying Titan's summit, where 02.24 ends (264, 538), on the ride its upgrade gave. Rides east down the mountain to the road (500, 468), east along it, then north-east up it to West Province (Area One) North's Pokecenter (icon (878, 337)), as the fork's four sections; then flies to the flypoint it stands at, which registers it and proves the arrival."
+    "notes": "Starts at the Flying Titan's summit, where 02.24 leaves the player (254, 502), north of the battle's spot (testing-1, 2026-12-06), on the ride its upgrade gave. Rides east off the summit onto the grass at (320, 486) (a rock wall stands south of it, testing-1), east along it to the road (500, 468), east along it, then north-east up it to West Province (Area One) North's Pokecenter (icon (878, 337)), as the fork's four sections; then flies to the flypoint it stands at, which registers it and proves the arrival."
   },
   "checkpoint": {
     "id": "02.25-west-province-area-one-north",
@@ -19,21 +19,26 @@
         "args": {
           "map": "west_province_one",
           "by": "ride",
-          "start": [264, 538],
+          "start": [254, 502],
           "route": [
             {
               "name": "summit_east",
-              "to": [330, 520],
+              "to": [320, 486],
               "radius": 8
             },
             {
-              "name": "slope_east",
-              "to": [400, 505],
+              "name": "grass_east",
+              "to": [365, 483],
               "radius": 8
             },
             {
-              "name": "slope_east_1",
-              "to": [460, 488],
+              "name": "grass_east_1",
+              "to": [410, 481],
+              "radius": 8
+            },
+            {
+              "name": "grass_east_2",
+              "to": [460, 478],
               "radius": 8
             },
             {
