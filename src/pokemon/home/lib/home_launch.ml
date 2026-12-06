@@ -38,12 +38,25 @@ let find_tile ~log ~picture ~home_art ~home_title =
 let title_a : T.t = { button = A; hold_ms = 100; cooldown_ms = 3000 }
 let menu_rounds = 30
 
+(* Where HOME stops after its title: the main menu, or, when HOME resumes a
+   session that was in the boxes, the game list straight away. A press of A on
+   the game list would pick its first game, so neither screen gets one. *)
+type landing = Main_menu | Game_list
+
+let landing m =
+  if M.main_menu m then Some Main_menu
+  else if M.cursor_tile m <> None then Some Game_list
+  else None
+
 let to_main_menu ~log =
   let rec go n =
-    match Effects.await ~timeout_ms:read_ms M.main_menu with
+    match Effects.await ~timeout_ms:read_ms (fun m -> landing m <> None) with
+    | Holds m when landing m = Some Game_list ->
+        log "Pokémon HOME opened on its game list.";
+        Ok Game_list
     | Holds _ ->
         log "Pokémon HOME's main menu.";
-        Ok ()
+        Ok Main_menu
     | Timeout when n >= menu_rounds ->
         Error "Pokémon HOME's main menu did not show in 90 s"
     | Timeout ->
@@ -105,6 +118,13 @@ let connect : T.t list =
 let boxes_ms = 30_000
 let menu_wait_ms = 10_000
 
+let connect_game ~log =
+  let* () = to_game ~log in
+  T.press_all connect;
+  match Effects.await ~timeout_ms:boxes_ms Box_view.shown with
+  | Holds _ -> Ok (log "The boxes.")
+  | Timeout -> Error "the box screen did not show after connecting the game"
+
 let open_game_from_menu ~log =
   let* () =
     match Effects.await ~timeout_ms:menu_wait_ms M.main_menu with
@@ -112,11 +132,7 @@ let open_game_from_menu ~log =
     | Timeout -> Error "Pokémon HOME's main menu did not show"
   in
   T.press open_list;
-  let* () = to_game ~log in
-  T.press_all connect;
-  match Effects.await ~timeout_ms:boxes_ms Box_view.shown with
-  | Holds _ -> Ok (log "The boxes.")
-  | Timeout -> Error "the box screen did not show after connecting the game"
+  connect_game ~log
 
 let to_boxes ~log ~picture ~home_art ~home_title ~game_icon =
   let* () = G.close_game ~log ~picture Home_tile.tile_color in
@@ -126,5 +142,7 @@ let to_boxes ~log ~picture ~home_art ~home_title ~game_icon =
     G.start_game ~log ~picture ~game_slot:0 ~user_slot:0 Home_tile.tile_color
   in
   Effects.with_probes (M.probes ~game_icon) (fun () ->
-      let* () = to_main_menu ~log in
-      open_game_from_menu ~log)
+      let* landed = to_main_menu ~log in
+      match landed with
+      | Main_menu -> open_game_from_menu ~log
+      | Game_list -> connect_game ~log)
