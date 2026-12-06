@@ -4,7 +4,10 @@ module Screen_walk = Swsh_actions.Screen_walk
 type game_steps = {
   walk : Screen_walk.game_steps;
   mash_until_overworld :
-    flee:bool -> b_after_a:bool -> (unit, Engine_run.Failure.cause) result;
+    flee:bool ->
+    b_after_a:bool ->
+    timeout_ms:int option ->
+    (unit, Engine_run.Failure.cause) result;
   open_menu : unit -> (unit, Engine_run.Failure.cause) result;
   align_camera : Camera_aim.landmark -> (unit, Engine_run.Failure.cause) result;
   load_map : string -> (Pokemon_waypoint.Waypoint_map.t, string) result;
@@ -99,7 +102,9 @@ let rec run_walk steps ~clear_battles walk battles_left sidesteps_left =
   | Screen_walk.Interrupted { remaining; stalled = false; cause; _ }
     when clear_battles && battles_left > 0 && is_battle_interrupt walk cause ->
       steps.log "SwSh walk: battle interrupted; clearing and resuming.";
-      let* () = steps.mash_until_overworld ~flee:true ~b_after_a:false in
+      let* () =
+        steps.mash_until_overworld ~flee:true ~b_after_a:false ~timeout_ms:None
+      in
       resume_after_clear steps ~clear_battles remaining (battles_left - 1)
         sidesteps_left
   | Screen_walk.Interrupted
@@ -150,7 +155,9 @@ and recover_stall_in_control steps ~clear_battles remaining ~slide_heading_deg
   | Error _ when clear_battles && battles_left > 0 ->
       steps.log
         "SwSh walk: cutscene or trainer interrupted; clearing and resuming.";
-      let* () = steps.mash_until_overworld ~flee:true ~b_after_a:false in
+      let* () =
+        steps.mash_until_overworld ~flee:true ~b_after_a:false ~timeout_ms:None
+      in
       resume_after_clear steps ~clear_battles remaining (battles_left - 1)
         sidesteps_left
   | Error _ -> Error cause
@@ -215,8 +222,8 @@ let run_own steps _ : Swsh_rules.Action.t -> _ = function
       run_walk steps ~clear_battles:true walk max_cleared_battles
         max_stall_sidesteps
   | Walk_route route -> walk_route steps route
-  | Mash_until_overworld { b_after_a } ->
-      steps.mash_until_overworld ~flee:false ~b_after_a
+  | Mash_until_overworld { b_after_a; timeout_ms } ->
+      steps.mash_until_overworld ~flee:false ~b_after_a ~timeout_ms
   | Open_menu -> steps.open_menu ()
   | Turn_camera { x; hold_ms } -> turn_camera steps ~x ~hold_ms
   | Align_camera { landmark } -> steps.align_camera landmark

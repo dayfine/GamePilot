@@ -1,5 +1,19 @@
 (test
+ (name test_ability_gate)
+ (modules test_ability_gate)
+ (deps
+  (glob_files ../../plans/*.plan.json))
+ (libraries
+  ounit2
+  matchers
+  yojson
+  gamepilot.sv_engine
+  gamepilot.engine_series
+  gamepilot.sv_autostory_series))
+
+(test
  (name test_opening_series)
+ (modules test_opening_series)
  (deps
   opening.wire.jsonl
   still_seated.wire.jsonl
