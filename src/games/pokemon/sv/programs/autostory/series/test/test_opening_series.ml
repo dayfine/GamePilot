@@ -177,11 +177,17 @@ let bus_stop_to_mossui_plan =
    unsubscribe and shutdown. Scarlet's passes were recorded before the HP-bar
    send-in, whose probes the battle now subscribes. terarium: 02.16-terarium's
    Scarlet pass (zh-Hant, 2026-12-05, testing-8: through the ticket gates, the
-   destination panel, down the tunnel, Lacey's tour, the end saved). *)
+   destination panel, down the tunnel, Lacey's tour, the end saved). back_to_cortondo: 02.17-back-to-cortondo's
+   Violet pass (English, 2026-12-06, testing-2: the fly from the Terarium's
+   overlook to Cortondo West Pokécenter across the Blueberry-to-Paldea map
+   switch, the end saved). *)
 let academy_entrance_plan =
   Filename.concat plan_dir "02.15-academy-entrance.plan.json"
 
 let terarium_plan = Filename.concat plan_dir "02.16-terarium.plan.json"
+
+let back_to_cortondo_plan =
+  Filename.concat plan_dir "02.17-back-to-cortondo.plan.json"
 
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
@@ -235,11 +241,12 @@ let with_recorded_menu ?before_event plan run =
       Yojson.Safe.to_file path (patch plan "checkpoint" checkpoint);
       run path)
 
-let replay ?(reload = false) ?(save_end = false) ?(plan = plan) ?(options = [])
-    ?(recorded_menu = false) ?before_event log code _ =
+let replay ?(reload = false) ?(save_end = false) ?(check_game = false)
+    ?(plan = plan) ?(options = []) ?(recorded_menu = false) ?before_event log
+    code _ =
   let run path =
     assert_that
-      (Runs.replay ~reload ~save_end log path options)
+      (Runs.replay ~reload ~save_end ~check_game log path options)
       (is_ok_and_holds (equal_to ~printer:string_of_int code))
   in
   if recorded_menu then with_recorded_menu ?before_event plan run else run plan
@@ -396,6 +403,11 @@ let () =
            "recorded Terarium (ticket gates, tunnel, Lacey's tour)"
            >:: replay ~save_end:true ~plan:terarium_plan
                  ~options:[ "language=zh-Hant" ] "terarium.wire.jsonl" 0;
+           "recorded fly back to Cortondo West (Blueberry to Paldea)"
+           >:: replay ~save_end:true ~check_game:true
+                 ~plan:back_to_cortondo_plan
+                 ~options:[ "language=en"; "game=violet" ]
+                 "back_to_cortondo.wire.jsonl" 0;
            "fly from Blueberry to the academy and in the doors"
            >:: replay ~plan:fly_blueberry_to_academy_plan
                  ~options:[ "language=zh-Hant" ]
