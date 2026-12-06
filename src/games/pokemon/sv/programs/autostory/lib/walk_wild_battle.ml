@@ -155,7 +155,16 @@ let won steps f =
   steps.log
     (Printf.sprintf "won wild battle in %d turn(s); back in the overworld."
        f.turns);
-  Ok Map_walk.Battle_over
+  let after : After_wild_win.game_steps =
+    {
+      read_screen = steps.read_screen;
+      submit = steps.submit;
+      now = steps.now;
+      failed = steps.failed;
+      log = steps.log;
+    }
+  in
+  Result.map (fun () -> Map_walk.Battle_over) (After_wild_win.clear after)
 
 (* The battle menu: a new turn when it has just come back. *)
 let rec fight_on_menu steps f slot =

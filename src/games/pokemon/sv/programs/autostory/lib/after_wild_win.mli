@@ -1,0 +1,33 @@
+(** What follows a won wild battle on the walk's screen: the lead may evolve, or
+    a level-up may offer a move, in a dialog box over the overworld whose
+    minimap stays on, so a walk takes it for the overworld (02.25 testing-4,
+    console A, 2026-12-06, Scarlet: Crocalor began to evolve after a wild win
+    and the ride held into the dialog five times). B goes through it, which
+    cancels the evolution and declines the move, so the party stays the one the
+    plans fight with (Tackle in move slot 2, {!Walk_wild_battle}). *)
+
+type game_steps = {
+  read_screen : unit -> Story_walk.screen;  (** Dialog box and overworld. *)
+  submit : Wire.command list -> unit;  (** Send presses and waits. *)
+  now : unit -> float;  (** The clock, in ms. *)
+  failed : string -> string -> Engine_run.Failure.cause;
+      (** A failure with its code and message. *)
+  log : string -> unit;  (** Log a progress line. *)
+}
+(** What clearing after a win reads and does in the game. *)
+
+type timing = {
+  watch_ms : int;  (** How long a dialog is looked for after the win (4 s). *)
+  quiet_ms : int;
+      (** How long the overworld must show with no dialog to be done (3 s). *)
+  limit_ms : int;  (** The most the clearing may take (60 s). *)
+}
+(** How long the clearing after a win looks and waits. *)
+
+val timing : timing
+(** The timings above. *)
+
+val clear : game_steps -> (unit, Engine_run.Failure.cause) result
+(** Watches for a dialog for [timing.watch_ms] after the win; one is gone
+    through with B until the overworld shows with no dialog for
+    [timing.quiet_ms]. [after_win_dialog_not_over] past [timing.limit_ms]. *)
