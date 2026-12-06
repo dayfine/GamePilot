@@ -10,11 +10,11 @@
     be empty and the X menu's cursor on Pokédex, where every other SwSh menu
     flow leaves it. *)
 
-type move = { button : Wire.button; release_ms : int }
-(** One press: the button, then how long to wait after its release. *)
-
 val presses :
-  ?first_column:int -> party_rows:int list -> unit -> (move list, string) result
+  ?first_column:int ->
+  party_rows:int list ->
+  unit ->
+  (Box_screen.move list, string) result
 (** The presses inside the box screen that deposit the Pokémon at those party
     rows (0-based, as the party reads before the first deposit) into Box 1 from
     column [first_column] (default 0) rightwards, starting from the box's

@@ -135,3 +135,8 @@
  (name test_move_choice)
  (modules test_move_choice)
  (libraries ounit2 matchers gamepilot.swsh_autostory gamepilot.wire))
+
+(test
+ (name test_box_withdraw)
+ (modules test_box_withdraw)
+ (libraries ounit2 matchers gamepilot.swsh_autostory gamepilot.wire))

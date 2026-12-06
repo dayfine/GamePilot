@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 03.03-lose-to-onix --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 03.04-withdraw-team --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -73,8 +73,9 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 03.01-deposit-team | Put the level 65 team in Box 1 inside the Wild Area Station |
 | 03.02-pick-up-fence-note | Box Sobble and walk to the note by the Meetup Spot fence |
 | 03.03-lose-to-onix | Lose to the Onix, take the escort and climb into Motostoke |
+| 03.04-withdraw-team | Take the level 65 team back out of Box 1 in Motostoke |
 
-<!-- plans: 622acd7c6fc0 -->
+<!-- plans: 7f026a14dcfe -->
 <!-- /generated -->
 
 ## When it stops

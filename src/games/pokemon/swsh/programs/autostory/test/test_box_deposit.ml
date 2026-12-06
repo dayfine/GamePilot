@@ -18,7 +18,7 @@ let buttons_printer bs = String.concat " " (List.map show_button bs)
 
 let buttons party_rows =
   Result.map
-    (List.map (fun (m : Box.move) -> m.button))
+    (List.map (fun (m : Swsh_autostory.Box_screen.move) -> m.button))
     (Box.presses ~party_rows ())
 
 let holds_buttons expected =
@@ -71,7 +71,7 @@ let test_first_column _ =
      Left onto the party, Down, Move, Right four times to column 3. *)
   assert_that
     (Result.map
-       (List.map (fun (m : Box.move) -> m.button))
+       (List.map (fun (m : Swsh_autostory.Box_screen.move) -> m.button))
        (Box.presses ~first_column:3 ~party_rows:[ 1 ] ()))
     (holds_buttons [ Left; Down; A; A; Right; Right; Right; Right; A ])
 
