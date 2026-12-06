@@ -64,13 +64,14 @@ val walk_route :
     [steps.check_interrupt ()] reports [Talk_started] or [Battle_started], and
     restarts the current leg from a fresh position read after [Battle_over]. A
     read farther from the last one than the hold could reach is a misread and is
-    read again (3 times at most); a missed read after a whole hold goes on from
-    the spot the hold aimed at, at most twice in a row. A first read more than
-    200 px from the first waypoint is read again near it, and a battle with no
-    plausible read after it goes on from where the walk stood before it. With
-    [start] (where the plan says the walk starts), a first read more than 30 px
-    from it gives way to [start] itself. Returns [leg_off_target] or
-    [map_pin_not_read] on failure. *)
+    read again (3 times at most) unless it comes back at the same spot
+    ({!Walk_reads.read_near}); a missed read after a whole hold goes on from the
+    spot the hold aimed at, at most twice in a row, waypoints included. A first
+    read more than 200 px from the first waypoint is read again near it, and a
+    battle with no plausible read after it goes on from where the walk stood
+    before it. With [start] (where the plan says the walk starts), a first read
+    more than 30 px from it gives way to [start] itself. Returns
+    [leg_off_target] or [map_pin_not_read] on failure. *)
 
 val of_travel : Sv_rules.Walk_args.travel -> Stick_walk.Move_method.t
 (** A plan walk's [by]: on foot walks, a ride rides. *)
