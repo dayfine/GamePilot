@@ -111,6 +111,22 @@ let trainer_battle ~where args =
       (T.Action.Trainer_battle
          { heal_max_uses; terastallize; confirm_intro; double })
 
+let titan_end ~where args =
+  let* name = F.string_opt ~where "end" args in
+  match name with
+  | None -> Ok T.Action.Closing_dialog
+  | Some name -> (
+      match T.Action.titan_end_of_name name with
+      | Some ends -> Ok ends
+      | None -> F.error "%send must be \"dialog\" or \"overworld\"." where)
+
+let titan_battle ~where args =
+  let* () = known_fields_only ~where [ "phases"; "end" ] args in
+  let* phases = int_or ~where ~default:1 "phases" args in
+  let* ends = titan_end ~where args in
+  if phases < 1 then F.error "%sphases must be at least 1." where
+  else Ok (T.Action.Titan_battle { phases; ends })
+
 let action_of_plan ~game:_ = function
   | "opening_movie" -> Some (no_args_action T.Action.Opening_movie)
   | "walk" -> Some walk
@@ -121,6 +137,7 @@ let action_of_plan ~game:_ = function
   | "ensure_overworld" -> Some (no_args_action T.Action.Ensure_overworld)
   | "dismount" -> Some (no_args_action T.Action.Dismount)
   | "trainer_battle" -> Some trainer_battle
+  | "titan_battle" -> Some titan_battle
   | "olive_roll" -> Some (no_args_action T.Action.Olive_roll)
   | "fly" -> Some fly
   | _ -> None

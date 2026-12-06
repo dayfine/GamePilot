@@ -151,6 +151,73 @@ let test_near_edge_localization _ =
                d m.point.x m.point.y a.x expected_y)
             (d <= 2.5))
 
+(* 02.21's first frame (console A, Scarlet, 2026-12-06, day): standing on
+   Area One Central's Pokémon Center, four wild Pokémon icons in the ring;
+   area_one_center_ref is west_province_one.pgm's (400, 700) to (800, 1100). The
+   whole ring matched (141, 196) here, (541, 896) on the map, at 0.34. *)
+let test_icons_left_out_of_a_weak_match _ =
+  let ref_map =
+    match
+      Minimap_position.of_pgm
+        (read_file "fixtures/minimap/area_one_center_ref.pgm")
+    with
+    | Ok r -> r
+    | Error e -> assert_failure e
+  in
+  let m =
+    measurements_of_patch
+      (load_pgm_pixels "fixtures/minimap/area_one_center.pgm")
+  in
+  match
+    Minimap_position.read_match
+      ~around:({ x = 206.; y = 208. }, 80.)
+      ref_map ~north_rad:(deg_to_rad 348.18) m
+  with
+  | Some { point; score } ->
+      let off = Float.hypot (point.x -. 201.) (point.y -. 200.) in
+      assert_bool
+        (Printf.sprintf "expected (201, 200) at > 0.8, got (%.0f, %.0f) at %.2f"
+           point.x point.y score)
+        (off < 6. && score > 0.8)
+  | None -> assert_failure "expected a match"
+
+let area_one_ref () =
+  match
+    Minimap_position.of_pgm
+      (read_file "fixtures/minimap/area_one_center_ref.pgm")
+  with
+  | Ok r -> r
+  | Error e -> assert_failure e
+
+let heading_deg fixture ~around =
+  let m = measurements_of_patch (load_pgm_pixels fixture) in
+  Option.map
+    (fun r -> r *. 180. /. Float.pi)
+    (Minimap_heading.read (area_one_ref ()) ~around m)
+
+let within ~deg ~of_ got =
+  let d = Float.abs (Float.rem (got -. of_ +. 540.) 360. -. 180.) in
+  assert_bool (Printf.sprintf "expected %.0f deg, got %.1f" of_ got) (d <= deg)
+
+(* The radar read the N at 348.18 degrees on this frame. *)
+let test_heading_by_map_matches_the_radar _ =
+  match
+    heading_deg "fixtures/minimap/area_one_center.pgm"
+      ~around:{ x = 201.; y = 200. }
+  with
+  | Some got -> within ~deg:5. ~of_:348.18 got
+  | None -> assert_failure "expected a heading"
+
+(* 02.21 (2026-12-06): wild Pokémon icons hid the N, which showed at about 30
+   degrees; (170, 275) is (570, 975) on west_province_one. *)
+let test_heading_by_map_with_the_n_hidden _ =
+  match
+    heading_deg "fixtures/minimap/area_one_south_hidden_n.pgm"
+      ~around:{ x = 170.; y = 275. }
+  with
+  | Some got -> within ~deg:8. ~of_:30. got
+  | None -> assert_failure "expected a heading"
+
 let test_flat_frame_rejected _ =
   let ref_map = load_poco_ref () in
   let flat = String.make (230 * 230) '\000' in
@@ -162,6 +229,12 @@ let suite =
   "Sv_readers.Minimap_position"
   >::: [
          "pgm parsing and errors" >:: test_pgm_errors;
+         "the heading by map matches the radar's N"
+         >:: test_heading_by_map_matches_the_radar;
+         "the heading by map with the N hidden"
+         >:: test_heading_by_map_with_the_n_hidden;
+         "icons are left out of a weak match"
+         >:: test_icons_left_out_of_a_weak_match;
          "rotation invariance across 53 deg camera turn"
          >:: test_rotation_invariance;
          "walk displacement and bounded search" >:: test_walk_displacement;

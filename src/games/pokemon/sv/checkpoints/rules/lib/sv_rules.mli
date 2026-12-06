@@ -44,6 +44,23 @@ module Action : sig
     | Zoom_in  (** Press ZR once to zoom in. *)
     | Zoom_out  (** Press ZL once to zoom out. *)
 
+  (** Where a Titan battle's last phase ends. *)
+  type titan_end =
+    | Closing_dialog
+        (** A plan's ["dialog"], the default: a dialog box with no battle
+            screen, the talk after the battle (a plan's [mash_until_overworld]
+            follows), as the fork's battle that stops at a dialog box. *)
+    | Overworld
+        (** A plan's ["overworld"]: the battle leaves the screen, as the fork's
+            battle that stops at the overworld (Klawf's, Great Tusk's or
+            Orthworm's first phase, a battle of its own). *)
+
+  val titan_end_name : titan_end -> string
+  (** ["dialog"] or ["overworld"], as a plan writes it. *)
+
+  val titan_end_of_name : string -> titan_end option
+  (** {!titan_end_name} read back. *)
+
   (** An SV checkpoint action. *)
   type t =
     | Opening_movie
@@ -92,6 +109,15 @@ module Action : sig
             the first move confirmation to Terastallize the active Pokémon.
             [confirm_intro] advances the pre-battle dialogue with A. [double] is
             a double battle: each move is confirmed on the target screen. *)
+    | Titan_battle of { phases : int; ends : titan_end }
+        (** A plan's [titan_battle]: one battle against a Titan, played as the
+            fork's wild battle that presses A (PokemonSV_WorldNavigation.cpp) by
+            {!Pokemon_battle.Scripted_battle}, never fled. [phases] (a plan's
+            ["phases"], default 1) parts split by a talk inside the battle
+            (Bombirdier's 2: Arven's sandwich), each part to a dialog box, then
+            A until the battle menu is back; the last part to [ends] (a plan's
+            ["end"]). A Titan whose phases are separate battles is one event per
+            battle. *)
     | Olive_roll
         (** A plan's [olive_roll]: run the Cortondo Olive Roll minigame course
             inside the arena until the finish line cutscene starts. *)

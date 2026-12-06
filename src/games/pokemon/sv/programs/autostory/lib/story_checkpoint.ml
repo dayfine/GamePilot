@@ -12,8 +12,8 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
   match event.kind with
   | Game
       ( Walk _ | Press_button _ | Mash_button _ | Mash_until_overworld _
-      | Open_menu | Ensure_overworld | Dismount | Trainer_battle _ | Olive_roll
-      | Fly _ ) ->
+      | Open_menu | Ensure_overworld | Dismount | Trainer_battle _
+      | Titan_battle _ | Olive_roll | Fly _ ) ->
       true
   | Talk -> true
   | Save | Answer _ | Scene | Named_action _ | Game Opening_movie -> false
@@ -51,6 +51,14 @@ let tracked_fly ~(backend : Wire.backend) ~walk_and_talk ~travel ~name ~zoom
   if Result.is_ok result then travel := Sv_rules.Walk_args.On_foot;
   result
 
+let titan_battle ~(backend : Wire.backend) ~log ~phases ~ends =
+  let steps =
+    Sv_actions.Titan_battle.live_game_steps ~picture:backend.viewport ~log
+  in
+  Result.map_error
+    (Engine_run.Failure.cause ~repeats:false "titan_battle")
+    (Sv_actions.Titan_battle.run steps ~phases ~ends)
+
 (* The game's own actions; a {!Walk_and_talk} step's lines start with the
    event's id. *)
 let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
@@ -81,6 +89,7 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
         (Engine_run.Failure.cause ~repeats:false "trainer_battle")
         (Sv_actions.Trainer_battle.run ~heal_max_uses ~terastallize
            ~confirm_intro ~double ~picture:backend.viewport ~log ())
+  | Titan_battle { phases; ends } -> titan_battle ~backend ~log ~phases ~ends
   | Olive_roll ->
       walk_and_talk (Walk_and_talk.olive_roll ~picture:backend.viewport ~name)
   | Fly { zoom; route; _ } ->
