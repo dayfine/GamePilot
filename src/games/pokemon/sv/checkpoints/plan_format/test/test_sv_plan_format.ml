@@ -25,6 +25,7 @@ type travel = Sv_rules.Walk_args.travel = On_foot | Ride [@@deriving show]
 
 type route = Sv_rules.Walk_args.route = {
   map : string;
+  start : point option;
   waypoints : waypoint list;
 }
 [@@deriving show]
@@ -216,6 +217,7 @@ let decode_cases =
                  Route
                    {
                      map = "poco_path";
+                     start = None;
                      waypoints =
                        [
                          {
@@ -252,6 +254,7 @@ let decode_cases =
                  Route
                    {
                      map = "mesagoza_cortondo";
+                     start = None;
                      waypoints =
                        [
                          {
@@ -616,6 +619,7 @@ let battle_cases =
                  Route
                    {
                      map = "west_province_one";
+                     start = None;
                      waypoints =
                        [
                          {
@@ -627,6 +631,34 @@ let battle_cases =
                    };
                until = Some Battle;
              });
+    "a ride route from its start spot"
+    >:: decodes_to "walk"
+          {|{"map": "west_province_one", "by": "ride", "from": [606, 908],
+             "route": [{"name": "road", "to": [622, 914]}]}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               path =
+                 Route
+                   {
+                     map = "west_province_one";
+                     start = Some { x = 606.; y = 908. };
+                     waypoints =
+                       [
+                         {
+                           name = "road";
+                           pin = { x = 622.; y = 914. };
+                           stop_radius = 0.;
+                         };
+                       ];
+                   };
+               until = None;
+             });
+    "a from that is not a point refused"
+    >:: refused "walk"
+          {|{"map": "m", "from": [1], "route": [{"name": "a", "to": [1, 2]}]}|}
+          "from must be [x, y] numbers.";
     "legs into a battle refused"
     >:: refused "walk" {|{"legs": [[0, 500]], "end": "battle"}|}
           "\"end\": \"battle\" needs a \"route\".";
