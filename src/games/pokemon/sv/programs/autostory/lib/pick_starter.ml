@@ -69,6 +69,7 @@ let menu_screen s : Overworld_menu.screen =
     menu_open = s.main_menu <> None || s.menu_lit;
     map = s.map;
     map_region = None;
+    place_menu = No_menu;
   }
 
 let menu_steps steps : Overworld_menu.game_steps =
@@ -97,6 +98,7 @@ let mash_limit_ms = 360_000
 let turn_steps steps : Camera_turn.game_steps =
   {
     read_north = (fun () -> (steps.read_screen ()).north);
+    read_north_by_map = (fun () -> None);
     submit = steps.submit;
     unlock_minimap =
       (fun () -> Overworld_menu.unlock_minimap (menu_steps steps));

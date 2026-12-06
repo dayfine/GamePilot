@@ -156,7 +156,10 @@ let cortondo_gym_battle_plan =
    (2026-12-05), from the Blueberry Academy bridge, flying to Naranja/Uva
    Academy (one R, the region read as Paldea, the cursor from Area Zero),
    mounting, riding north and pushing through the front doors; the first
-   pass's wire log, which started without a reload. *)
+   pass's wire log, which started without a reload. The fly now reads the menu
+   at the map's cursor (Sv_readers.Map_place_menu), whose probes these logs
+   predate: both replays diverge at the fly's subscribe until a console pass
+   records them again. *)
 let fly_blueberry_to_academy_plan = "fly_blueberry_to_academy.plan.json"
 
 (* One walk by ride that mounts itself: console A's pass of this probe on
@@ -177,11 +180,17 @@ let bus_stop_to_mossui_plan =
    unsubscribe and shutdown. Scarlet's passes were recorded before the HP-bar
    send-in, whose probes the battle now subscribes. terarium: 02.16-terarium's
    Scarlet pass (zh-Hant, 2026-12-05, testing-8: through the ticket gates, the
-   destination panel, down the tunnel, Lacey's tour, the end saved). *)
+   destination panel, down the tunnel, Lacey's tour, the end saved). back_to_cortondo: 02.17-back-to-cortondo's
+   Violet pass (English, 2026-12-06, testing-2: the fly from the Terarium's
+   overlook to Cortondo West Pokécenter across the Blueberry-to-Paldea map
+   switch, the end saved). *)
 let academy_entrance_plan =
   Filename.concat plan_dir "02.15-academy-entrance.plan.json"
 
 let terarium_plan = Filename.concat plan_dir "02.16-terarium.plan.json"
+
+let back_to_cortondo_plan =
+  Filename.concat plan_dir "02.17-back-to-cortondo.plan.json"
 
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
@@ -235,11 +244,12 @@ let with_recorded_menu ?before_event plan run =
       Yojson.Safe.to_file path (patch plan "checkpoint" checkpoint);
       run path)
 
-let replay ?(reload = false) ?(save_end = false) ?(plan = plan) ?(options = [])
-    ?(recorded_menu = false) ?before_event log code _ =
+let replay ?(reload = false) ?(save_end = false) ?(check_game = false)
+    ?(plan = plan) ?(options = []) ?(recorded_menu = false) ?before_event log
+    code _ =
   let run path =
     assert_that
-      (Runs.replay ~reload ~save_end log path options)
+      (Runs.replay ~reload ~save_end ~check_game log path options)
       (is_ok_and_holds (equal_to ~printer:string_of_int code))
   in
   if recorded_menu then with_recorded_menu ?before_event plan run else run plan
@@ -286,6 +296,21 @@ let new_game_any_language _ =
       assert_failure (Printf.sprintf "replayed (%d), not diverged" code)
   | Error message ->
       assert_bool message (String.starts_with ~prefix:"replay diverged" message)
+
+(* A log recorded before the fly read the menu at the map's cursor: the run
+   matches it up to the fly's subscribe (id 8), which now adds the menu's
+   probes. *)
+let diverges_at_fly ?(options = [ "language=zh-Hant" ]) ?(check_game = false)
+    ?(subscribe_id = 8) ~plan log _ =
+  assert_that
+    (Runs.replay ~check_game log plan options)
+    (is_error_and_holds
+       (all_of
+          [
+            contains_substring "replay diverged";
+            contains_substring
+              (Printf.sprintf "log has subscribe (id %d)" subscribe_id);
+          ]))
 
 let () =
   run_test_tt_main
@@ -396,14 +421,16 @@ let () =
            "recorded Terarium (ticket gates, tunnel, Lacey's tour)"
            >:: replay ~save_end:true ~plan:terarium_plan
                  ~options:[ "language=zh-Hant" ] "terarium.wire.jsonl" 0;
-           "fly from Blueberry to the academy and in the doors"
-           >:: replay ~plan:fly_blueberry_to_academy_plan
-                 ~options:[ "language=zh-Hant" ]
-                 "fly_blueberry_to_academy.wire.jsonl" 0;
-           "a walk by ride mounts itself and rides in through the doors"
-           >:: replay ~plan:ride_into_academy_plan
-                 ~options:[ "language=zh-Hant" ] "ride_into_academy.wire.jsonl"
-                 0;
+           "fly from Blueberry to the academy: diverges at the menu's probes"
+           >:: diverges_at_fly ~plan:fly_blueberry_to_academy_plan
+                 "fly_blueberry_to_academy.wire.jsonl";
+           "a walk by ride after a fly: diverges at the menu's probes"
+           >:: diverges_at_fly ~plan:ride_into_academy_plan
+                 "ride_into_academy.wire.jsonl";
+           "fly back to Cortondo West: diverges at the menu's probes"
+           >:: diverges_at_fly ~plan:back_to_cortondo_plan ~check_game:true
+                 ~options:[ "language=en"; "game=violet" ]
+                 ~subscribe_id:18 "back_to_cortondo.wire.jsonl";
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;

@@ -1,6 +1,6 @@
 module Input = Sv_actions.Story_input
 
-type screen = { dialog : bool; overworld : bool }
+type screen = Story_walk.screen = { dialog : bool; overworld : bool }
 
 type game_steps = {
   read_screen : unit -> screen;

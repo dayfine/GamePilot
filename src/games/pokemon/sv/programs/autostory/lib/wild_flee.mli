@@ -1,6 +1,6 @@
 (** Fleeing a wild battle that interrupted an overworld walk or ride. *)
 
-type screen = { dialog : bool; overworld : bool }
+type screen = Story_walk.screen = { dialog : bool; overworld : bool }
 (** The screen facts needed to tell a wild battle from overworld dialog. *)
 
 type game_steps = {

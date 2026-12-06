@@ -51,8 +51,13 @@ let build_until ~where word mode stick =
   | Some "enter_door", _, _ ->
       F.error "%smode and stick do not belong with \"end\": \"enter_door\"."
         where
+  | Some "battle", None, None -> Ok (Some Battle)
+  | Some "battle", _, _ ->
+      F.error "%smode and stick do not belong with \"end\": \"battle\"." where
   | Some _, _, _ ->
-      F.error "%send must be \"dialog\", \"dialog_race\", or \"enter_door\"."
+      F.error
+        "%send must be \"dialog\", \"dialog_race\", \"enter_door\", or \
+         \"battle\"."
         where
   | None, Some _, _ -> F.error "%smode needs an \"end\"." where
   | None, None, Some _ ->
@@ -105,14 +110,14 @@ let has_field key args = List.mem_assoc key args
 let check_stick_move ~where idx a b hold_ms =
   match (num_of_json a, num_of_json b) with
   | Some x, Some y when in_unit x && in_unit y && hold_ms >= 0 ->
-      Ok { x; y; hold_ms }
+      Ok { x; y; hold_ms; jump = false }
   | _ ->
       F.error "%ssticks[%d] must be [x, y, hold_ms] with x,y in [-1, 1]." where
         idx
 
-let named_stick_move ~where idx name hold_ms =
+let named_stick_move ?(jump = false) ~where idx name hold_ms =
   match stick_of_direction name with
-  | Some (x, y) when hold_ms >= 0 -> Ok { x; y; hold_ms }
+  | Some (x, y) when hold_ms >= 0 -> Ok { x; y; hold_ms; jump }
   | Some _ -> F.error "%ssticks[%d]'s hold_ms must be non-negative." where idx
   | None ->
       F.error
@@ -123,9 +128,13 @@ let named_stick_move ~where idx name hold_ms =
 let decode_stick_move ~where idx = function
   | `List [ `String name; `Int hold_ms ] ->
       named_stick_move ~where idx name hold_ms
+  | `List [ `String name; `Int hold_ms; `String "jump" ] ->
+      named_stick_move ~jump:true ~where idx name hold_ms
   | `List [ a; b; `Int hold_ms ] -> check_stick_move ~where idx a b hold_ms
   | _ ->
-      F.error "%ssticks[%d] must be [direction, hold_ms] or [x, y, hold_ms]."
+      F.error
+        "%ssticks[%d] must be [direction, hold_ms], [direction, hold_ms, \
+         \"jump\"] or [x, y, hold_ms]."
         where idx
 
 let rec decode_stick_moves ~where idx acc = function
@@ -163,6 +172,8 @@ let path ~where args =
       F.error "%sneeds \"legs\", \"route\", or \"sticks\"." where
   | _ -> F.error "%sgive only one of \"legs\", \"route\", or \"sticks\"." where
 
+let is_route = function Route _ -> true | Legs _ | Sticks _ -> false
+
 let walk ~where args =
   let* () =
     known_fields_only ~where
@@ -193,4 +204,9 @@ let walk ~where args =
         "%sa ride does not end in a dialog: ride to the spot, then walk on \
          foot to the talk."
         where
+  (* A battle that cannot be fled is walked into on a route alone: its
+     closed-loop checks hold the flee back; timed legs and sticks would flee
+     it (Walk_args.Battle). *)
+  | _, Some Battle when not (is_route path) ->
+      F.error "%s\"end\": \"battle\" needs a \"route\"." where
   | _ -> Ok { by; recenter; path; until }

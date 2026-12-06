@@ -19,6 +19,8 @@ type screen = {
   map : Sv_readers.Map_screen.t;  (** {!Sv_readers.Map_screen.read}. *)
   map_region : Sv_readers.Map_region.t option;
       (** {!Sv_readers.Map_region.read}, while a fly holds its probes. *)
+  place_menu : Sv_readers.Map_place_menu.t;
+      (** {!Sv_readers.Map_place_menu.read}, while a fly holds its probes. *)
   north : float option;  (** {!Sv_readers.Radar_north.read}: the N's angle. *)
 }
 (** What the checkpoint reads on screen. *)
@@ -33,6 +35,10 @@ type game_steps = {
     (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
       (** Read the player's north-up minimap position on [map], for waypoint
           routes. *)
+  read_north_by_map : unit -> float option;
+      (** The N's angle for a camera turn whose N is hidden: the radar's if it
+          reads now, else the minimap matched against the last route's map near
+          its last position. *)
   read_battle_slot : unit -> int option;
       (** {!Sv_readers.Battle_menu.read} when resolving a non-overworld
           interrupt during a waypoint route. *)
@@ -59,7 +65,9 @@ val walk :
     route or sticks, then its end, and return how the player travels after it:
     on foot through a door (the game allows no ride indoors), else the walk's
     [by]. With [ends_on_foot] (the checkpoint's last walk), a ride is left at
-    the end. Each leg after the first is skipped when the talk has already
+    the end. A walk that ends in a battle ({!Battle_start}) presses nothing
+    after it, [ends_on_foot] or not, returns its [by], and flees no battle on
+    its route. Each leg after the first is skipped when the talk has already
     started (a dialog box, or no overworld); the walk to the dialog is not
     ([walk_failed] after 20 s).
 
@@ -116,16 +124,12 @@ val open_menu :
 (** {!Overworld_menu.open_menu}: X, and X again whenever the overworld shows,
     until the main menu. *)
 
-val fly :
-  game_steps ->
-  name:string ->
-  zoom:Sv_rules.Action.map_zoom ->
-  route:Sv_rules.Fly_route.t ->
-  (unit, Engine_run.Failure.cause) result
-(** {!Overworld_menu.fly}: open the map, switch to the route's region when it
-    names one, zoom, move the cursor along the route, and confirm fast travel
-    until back in the overworld. Subscribes {!Sv_readers.Map_region.probes} for
-    the fly alone. *)
+val menu_steps :
+  ?no_dialog:bool -> game_steps -> name:string -> Overworld_menu.game_steps
+(** The menu steps of an event named [name] ({!Overworld_menu}), as its
+    [open_menu] and [ensure_overworld] use them and a fly
+    ({!Overworld_menu.fly}) does: the overworld read only with no dialog box
+    when [no_dialog] (default false). *)
 
 val olive_roll :
   game_steps ->
@@ -134,3 +138,10 @@ val olive_roll :
   (unit, Engine_run.Failure.cause) result
 (** Subscribes {!Sv_readers.Olive_detector.probes} and runs {!Olive_course.run}
     inside the Cortondo Olive Roll arena. *)
+
+val face_heading :
+  game_steps ->
+  name:string ->
+  heading_deg:float ->
+  (unit, Engine_run.Failure.cause) result
+(** {!Camera_turn.face}: turn the camera to a compass heading. *)

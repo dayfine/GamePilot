@@ -51,8 +51,19 @@ val right_stick :
     out-of-range tilt sends nothing. *)
 
 val stick_with :
-  submit -> float * float -> hold_ms:int -> release_ms:int -> unit
-(** {!stick} with its release given. *)
+  ?buttons:Wire.button list ->
+  submit ->
+  float * float ->
+  hold_ms:int ->
+  release_ms:int ->
+  unit
+(** {!stick} with its release given, and [buttons] (none by default) held with
+    it. *)
+
+val stick_move :
+  submit -> release_ms:int -> Sv_rules.Walk_args.stick_move -> unit
+(** A plan's stick move: its tilt for its time, with B held when it jumps; a
+    move of 0 ms sends nothing. *)
 
 val wait_for :
   submit:submit ->

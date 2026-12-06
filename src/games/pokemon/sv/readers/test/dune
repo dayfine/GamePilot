@@ -195,6 +195,21 @@
   image_probe_fixtures))
 
 (test
+ (name test_map_place_menu)
+ (modules test_map_place_menu)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  image_probe_fixtures))
+
+(test
  (name test_ride_indicator)
  (modules test_ride_indicator)
  (deps

@@ -46,11 +46,14 @@ let navy_b_max = 120.
    (114, 133, 143) as the menu fades in and the camera moves, too bright for
    the dark navy range. What stays is the order of the channels: plainly blue,
    blue over green over red. The grey-red floor behind Katy's Gym battle
-   ((82, 61, 63), (76, 68, 77)) stays out. *)
+   ((82, 61, 63), (76, 68, 77)) stays out. Over the Asado Desert's sand
+   (02.29's verification, 2026-12-06, Scarlet, a wild Rufflet) the rows read
+   (78, 86, 94) to (77, 85, 92): warmer, the margins narrower (blue over red by
+   16, green over red by 8), the order the same. *)
 let lit_r_max = 140.
 let lit_b_max = 200.
-let lit_b_over_r = 20.
-let lit_g_over_r = 15.
+let lit_b_over_r = 12.
+let lit_g_over_r = 5.
 let lit_b_over_g = 5.
 
 let is_navy (c : Wire.rgb) =

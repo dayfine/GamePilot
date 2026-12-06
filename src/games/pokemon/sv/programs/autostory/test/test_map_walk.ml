@@ -2,7 +2,8 @@
    with SV's measured walk physics (7.4 mm_px/s, arrive_within 4.0, 2
    corrections): multi-waypoint navigation with drift correction, early stop
    when a dialog/cutscene starts, restarting the leg after fleeing a wild
-   battle, unreadable minimap failure ([map_pin_not_read]), and off-target
+   battle, a far misread dropped, a missed read after a hold reckoned from
+   the hold, unreadable minimap failure ([map_pin_not_read]), and off-target
    failure ([leg_off_target]).
 
    Fakes: [fake_game_steps] replaces live minimap reads, interrupt checks,
@@ -20,7 +21,8 @@ let pt x y : Leg.point = { x; y }
 let wp ?(radius = 0.) name x y : Leg.waypoint =
   { name; pin = pt x y; stop_radius = radius }
 
-let fake_game_steps ?(talk_after = max_int) ?(flee_on_step = -1) positions =
+let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
+    ?(flee_on_step = -1) positions =
   let queue = ref positions in
   let walks = ref [] in
   let turns = ref [] in
@@ -38,6 +40,7 @@ let fake_game_steps ?(talk_after = max_int) ?(flee_on_step = -1) positions =
       check_interrupt =
         (fun () ->
           if !step_count >= talk_after then Ok MW.Talk_started
+          else if !step_count >= battle_after then Ok MW.Battle_started
           else if !step_count = flee_on_step && not !fled_once then (
             fled_once := true;
             Ok MW.Fled)
@@ -80,6 +83,17 @@ let test_talk_stops_route_early _ =
   in
   let res =
     MW.walk_route steps ~name:"test" ~by:Walk
+      [ wp "first" 100. 70.; wp "second" 140. 70. ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !walks) (equal_to 1)
+
+let test_battle_stops_route_early _ =
+  let steps, _, walks =
+    fake_game_steps ~battle_after:1 [ Some (pt 100. 100.); Some (pt 100. 70.) ]
+  in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Ride
       [ wp "first" 100. 70.; wp "second" 140. 70. ]
   in
   assert_that res (is_ok_and_holds (equal_to ()));
@@ -147,6 +161,27 @@ let test_ride_uses_faster_physics _ =
   | [ w_ms ], [ r_ms ] -> assert_bool "ride hold shorter than walk" (r_ms < w_ms)
   | _ -> assert_failure "expected one hold each"
 
+let test_misread_far_away_is_dropped _ =
+  let far = Some (pt 900. 900.) in
+  let steps, turns, walks =
+    fake_game_steps [ Some (pt 100. 100.); far; far; far; far ]
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "goal" 100. 70. ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.rev !turns) (equal_to [ 0. ]);
+  assert_that (List.length !walks) (equal_to 1)
+
+let test_missed_read_reckons_hold _ =
+  let steps, _, walks =
+    fake_game_steps [ Some (pt 100. 100.); None; Some (pt 130. 70.) ]
+  in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Walk
+      [ wp "north" 100. 70.; wp "east" 130. 70. ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !walks) (equal_to 2)
+
 let test_unmeasured_method_fails _ =
   let steps, _, _ = fake_game_steps [] in
   let res = MW.walk_route steps ~name:"test" ~by:Glide [ wp "goal" 100. 70. ] in
@@ -163,6 +198,8 @@ let () =
            "two waypoints with drift correction"
            >:: test_two_waypoints_and_correction;
            "talk started skips remaining route" >:: test_talk_stops_route_early;
+           "a battle started skips remaining route"
+           >:: test_battle_stops_route_early;
            "wild battle flee restarts leg cleanly" >:: test_flee_restarts_leg;
            "unreadable minimap twice fails with map_pin_not_read"
            >:: test_pin_not_read_fails;
@@ -170,6 +207,10 @@ let () =
            >:: test_off_target_after_corrections;
            "ride method uses faster measured physics"
            >:: test_ride_uses_faster_physics;
+           "a read farther than the hold could go is dropped"
+           >:: test_misread_far_away_is_dropped;
+           "a missed read after a hold takes the hold's end"
+           >:: test_missed_read_reckons_hold;
            "unmeasured move method fails with bad_args"
            >:: test_unmeasured_method_fails;
          ])
