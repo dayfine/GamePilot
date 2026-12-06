@@ -32,9 +32,10 @@ type game_steps = {
   read_screen : unit -> screen;
   read_position :
     map:string ->
+    last:Stick_walk.Map_leg.point option ->
     (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
-      (** Read the player's north-up minimap position on [map], for waypoint
-          routes. *)
+      (** Read the player's north-up minimap position on [map] near [last]
+          ({!Map_walk.game_steps}), for waypoint routes. *)
   read_north_by_map : unit -> float option;
       (** The N's angle for a camera turn whose N is hidden: the radar's if it
           reads now, else the minimap matched against the last route's map near
@@ -69,8 +70,8 @@ val walk :
     on foot through a door (the game allows no ride indoors), else the walk's
     [by]. With [ends_on_foot] (the checkpoint's last walk), a ride is left at
     the end. A walk that ends in a battle ({!Battle_start}) presses nothing
-    after it, [ends_on_foot] or not, returns its [by], and flees no battle on
-    its route. Each leg after the first is skipped when the talk has already
+    after it, [ends_on_foot] or not, returns its [by], and fights no wild battle
+    on its route. Each leg after the first is skipped when the talk has already
     started (a dialog box, or no overworld); the walk to the dialog is not
     ([walk_failed] after 20 s).
 

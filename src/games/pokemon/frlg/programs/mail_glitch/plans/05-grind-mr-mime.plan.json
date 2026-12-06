@@ -8,6 +8,7 @@
     "events": [
       {
         "id": "grind_mimien_round",
+        "time_limit_s": 1200,
         "kind": "game_action",
         "action": "grind",
         "args": {
@@ -29,7 +30,7 @@
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "A repeating checkpoint: each passing round is saved at the nurse, so a failure reloads the last round's save and only that round runs again. The rounds end once MIMIEN is at least Lv 33 and knows Recycle (read after each round); a run resumed from any round's save starts at the nurse. A round's checks hold on any save: the party, nothing spent, back at the nurse. The level never drops in the game and HP has no reader, so neither is checked.",
+    "notes": "A repeating checkpoint: each passing round is saved at the nurse, so a failure reloads the last round's save and only that round runs again. The rounds end once MIMIEN is at least Lv 33 and knows Recycle (read after each round); a run resumed from any round's save starts at the nurse. A round's checks hold on any save: the party, nothing spent, back at the nurse. The level never drops in the game and HP has no reader, so neither is checked. grind_mimien_round's time_limit_s, 20 min: a round of battles; the longest recorded took 690 s (2026-11-24-mg-04b-testing-7, 15 rounds over 600 s).",
     "retries": 2,
     "repeat": {
       "until": {

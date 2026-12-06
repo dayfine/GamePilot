@@ -8,6 +8,7 @@
     "events": [
       {
         "id": "shiny_ekans",
+        "time_limit_s": 3600,
         "kind": "game_action",
         "action": "wild_rng",
         "args": {
@@ -28,7 +29,7 @@
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "mGBA only: the Sevii table plus 8 holds the seeds of 01-route10-grass's end save after backend.reset; a save made another number of saves later can shift them. A miss fails the checkpoint (wild_rng_not_shiny), the catch unsaved.",
+    "notes": "mGBA only: the Sevii table plus 8 holds the seeds of 01-route10-grass's end save after backend.reset; a save made another number of saves later can shift them. A miss fails the checkpoint (wild_rng_not_shiny), the catch unsaved. shiny_ekans's time_limit_s, 1 h: a wild RNG wait, the same handler whose Switch catches took up to 2550 s (2026-11-30-13-shiny-meowth-testing-3).",
     "postconditions": {"party_includes": ["ekans"]}
   }
 }
