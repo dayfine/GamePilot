@@ -111,7 +111,7 @@ calibrated a continuous offset of your own.
 |---|---|
 | 01-static-rng | Hunt a shiny static legendary with eye-blink RNG |
 
-<!-- plans: 0cab37d3f7ce -->
+<!-- plans: df5ebec55205 -->
 <!-- /generated -->
 
 1. **Eye template (once per run):** Opens the Bike dialog (`+` → `Right`) to freeze idle head

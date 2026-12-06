@@ -1,19 +1,15 @@
-(** The Switch's own keyboard in number mode, as a game opens it for a number
-    (SwSh's uniform number at Motostoke Stadium): the bottom half of the system
+(** The Switch's own keyboard in number mode: the bottom half of the system
     keyboard, digits 1 to 9 in a 3x3 grid over 0, with a backspace key and a
     tall OK key on the right. OK is grey while nothing is typed and solid teal
     once a digit is.
 
     Its background follows the console's system theme, black or white
     ({!Keyboard_theme}): the keys are dark grey on the dark theme, light grey on
-    the light one, and either counts. Measured on console B's dark theme only
-    (2026-12-06, images/keyboard/swsh-number-dark-*.png): the digit keys read
-    (86, 86, 84) and their gaps (75, 75, 75); the OK key's strip below "OK" (99,
-    101, 98) empty and (0, 255, 207) with a digit typed. The light theme's
-    number pad is not captured: its keys are taken to be the light greys of
-    console B's light name keyboards (236 and 245, gaps 221), and its lit OK key
-    the same teal as the dark theme's, an assumption until a light capture shows
-    it. *)
+    the light one, and either counts. On the dark theme the digit keys read (86,
+    86, 84) and their gaps (75, 75, 75); the OK key's strip below "OK" (99, 101,
+    98) empty and (0, 255, 207) with a digit typed. The light theme's pad is
+    taken to have the light keyboard's greys ({!Keyboard_theme}) and the same
+    teal OK key as the dark theme's: the light teal is assumed, not measured. *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** The pad's probes on [picture]: its digit keys' area (x 540 to 1360, y 580 to

@@ -17,6 +17,7 @@
       },
       {
         "id": "grind_chding_knock_off",
+        "time_limit_s": 1200,
         "kind": "game_action",
         "action": "grind",
         "args": {
@@ -63,7 +64,7 @@
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "Ends at the Indigo Plateau nurse, healed: 05-grind-mr-mime's start, where every grind round is saved. CH'DING knows Knock Off; one Escape Rope used; the nurse heals for free.",
+    "notes": "Ends at the Indigo Plateau nurse, healed: 05-grind-mr-mime's start, where every grind round is saved. CH'DING knows Knock Off; one Escape Rope used; the nurse heals for free. grind_chding_knock_off's time_limit_s, 20 min, as 05-grind-mr-mime's grind round: up to 60 battles until Knock Off is learnt; the recorded runs took 45 s at most (2026-11-24-mg-04a-testing-4), and 05's grind round 690 s (2026-11-24-mg-04b-testing-7).",
     "postconditions": {
       "party_includes": ["blastoise", "mr-mime", "farfetchd"],
       "money": {"spent": 0},

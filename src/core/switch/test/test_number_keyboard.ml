@@ -1,5 +1,5 @@
 (* The number keyboard (Number_keyboard) on images/keyboard: SwSh's uniform
-   number pad on console B (dark theme, 2026-12-06), empty and with a 1 typed,
+   number pad (dark theme), empty and with a 1 typed,
    and the light and dark full keyboards and the HOME captures, which show the
    same keys' area in one theme's grey and so read as the pad (never with OK
    lit); with their colors shifted as well (fixtures/keyboard.shifted.probes.jsonl).
