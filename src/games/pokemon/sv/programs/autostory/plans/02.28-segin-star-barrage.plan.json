@@ -15,7 +15,7 @@
       {
         "id": "walk_to_gate",
         "kind": "walk",
-        "why": "walk to the gate pressing A until the talk, as the fork's \"enter the base\" (directional, spamming A)",
+        "why": "walk to the gate in the base's west fence (about (1252, 256): 02.27's grunts stood in it, ahead on 117 deg from (1221, 241)) pressing A until the talk, as the fork's \"enter the base\" (directional, spamming A)",
         "args": {
           "map": "west_province_one",
           "by": "on_foot",
@@ -23,8 +23,13 @@
           "mode": "directional_spam_a",
           "route": [
             {
+              "name": "gate_front",
+              "to": [1236, 249],
+              "radius": 4
+            },
+            {
               "name": "base_gate",
-              "to": [1310, 262],
+              "to": [1252, 256],
               "radius": 3
             }
           ]
