@@ -37,7 +37,7 @@ val run :
     still up, or the camera turn's failure while it is up. *)
 
 val story_game_steps :
-  submit:Sv_actions.Story_input.submit ->
+  submit:Story_input.submit ->
   minimap_shown:(unit -> bool) ->
   face:(heading_deg:float -> (unit, Engine_run.Failure.cause) result) ->
   log:(string -> unit) ->

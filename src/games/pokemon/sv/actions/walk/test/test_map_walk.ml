@@ -1,4 +1,4 @@
-(* Sv_autostory.Map_walk: closed-loop waypoint walking over [Stick_walk.Map_leg]
+(* Sv_walk.Map_walk: closed-loop waypoint walking over [Stick_walk.Map_leg]
    with SV's measured walk physics (7.4 mm_px/s, arrive_within 4.0, 2
    corrections): multi-waypoint navigation with drift correction, early stop
    when a dialog/cutscene starts, restarting the leg after fleeing a wild
@@ -14,7 +14,7 @@
 open OUnit2
 open Matchers
 module Leg = Stick_walk.Map_leg
-module MW = Sv_autostory.Map_walk
+module MW = Sv_walk.Map_walk
 
 let pt x y : Leg.point = { x; y }
 
@@ -179,9 +179,7 @@ let test_stuck_hold_steps_aside _ =
     MW.walk_route steps ~name:"test" ~by:Walk [ wp ~radius:6. "goal" 100. 55. ]
   in
   assert_that (List.nth (List.rev !turns) 1) (equal_to 310.);
-  assert_that
-    (List.nth (List.rev !walks) 1)
-    (equal_to Sv_autostory.Sidestep.hold_ms)
+  assert_that (List.nth (List.rev !walks) 1) (equal_to Sv_walk.Sidestep.hold_ms)
 
 let test_moving_hold_does_not_step_aside _ =
   let steps, _, walks =
@@ -191,7 +189,7 @@ let test_moving_hold_does_not_step_aside _ =
   let _ =
     MW.walk_route steps ~name:"test" ~by:Walk [ wp ~radius:6. "goal" 100. 55. ]
   in
-  assert_that (List.mem Sv_autostory.Sidestep.hold_ms !walks) (equal_to false)
+  assert_that (List.mem Sv_walk.Sidestep.hold_ms !walks) (equal_to false)
 
 let test_ride_uses_faster_physics _ =
   let walk_steps, _, walk_holds =
@@ -322,7 +320,7 @@ let test_endless_interrupts_fail _ =
 
 let () =
   run_test_tt_main
-    ("Sv_autostory.Map_walk"
+    ("Sv_walk.Map_walk"
     >::: [
            "a leg interrupted again and again fails"
            >:: test_endless_interrupts_fail;

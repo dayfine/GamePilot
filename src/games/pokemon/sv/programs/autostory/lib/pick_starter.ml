@@ -1,5 +1,8 @@
 module Failure = Engine_run.Failure
 module Input = Sv_actions.Story_input
+module Overworld_menu = Sv_walk.Overworld_menu
+module Story_walk = Sv_walk.Story_walk
+module Camera_turn = Sv_walk.Camera_turn
 
 type screen = {
   main_menu : int option;

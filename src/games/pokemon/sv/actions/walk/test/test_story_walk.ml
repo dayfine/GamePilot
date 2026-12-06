@@ -1,4 +1,4 @@
-(* Sv_autostory.Story_walk: continuous [Effects.race]-based [race_until_dialog]
+(* Sv_walk.Story_walk: continuous [Effects.race]-based [race_until_dialog]
    walks (forward default, custom stick direction, [Directional_spam_a], early
    exit when dialog is already shown, and timeout [walk_failed]).
 
@@ -7,7 +7,7 @@
 
 open OUnit2
 open Matchers
-module SW = Sv_autostory.Story_walk
+module SW = Sv_walk.Story_walk
 
 let fake_game_steps ~initial_dialog =
   let steps : SW.game_steps =
@@ -235,7 +235,7 @@ let test_talk_fails_without_a_dialog _ =
   assert_that res (is_error_and_holds (equal_to ~printer:Fun.id "talk_failed"));
   assert_that !presses (equal_to ~printer:string_of_int 5)
 
-module WT = Sv_autostory.Walk_and_talk
+module WT = Sv_walk.Walk_and_talk
 
 let fake_overworld_game_steps read_screen : WT.game_steps =
   let clock = ref 0. in

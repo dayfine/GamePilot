@@ -12,7 +12,7 @@
 
 open OUnit2
 open Matchers
-module OM = Sv_autostory.Overworld_menu
+module OM = Sv_walk.Overworld_menu
 module Region = Sv_readers.Map_region
 module Place_menu = Sv_readers.Map_place_menu
 

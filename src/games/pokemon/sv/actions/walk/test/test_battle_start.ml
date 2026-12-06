@@ -1,4 +1,4 @@
-(* Sv_autostory.Battle_start: a walk's "end": "battle" (the fork's
+(* Sv_walk.Battle_start: a walk's "end": "battle" (the fork's
    overworld walk that stops at a battle): the route's interrupt check waits
    for the battle menu instead of fleeing, A on a dialog box on the way, and
    the walk after the route goes forward until the battle.
@@ -9,8 +9,8 @@
 
 open OUnit2
 open Matchers
-module BS = Sv_autostory.Battle_start
-module MW = Sv_autostory.Map_walk
+module BS = Sv_walk.Battle_start
+module MW = Sv_walk.Map_walk
 
 type frame = Overworld | Cutscene | Dialog | Battle_menu
 type sent = { mutable inputs : int; mutable walks : int list }
@@ -113,7 +113,7 @@ let overworld_stays _ =
 
 let () =
   run_test_tt_main
-    ("Sv_autostory.Battle_start"
+    ("Sv_walk.Battle_start"
     >::: [
            "the overworld: the route goes on" >:: overworld_continues;
            "a cutscene and a dialog, then the battle: the route stops"

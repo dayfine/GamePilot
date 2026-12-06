@@ -5,7 +5,7 @@
     (PokemonSV_AutoStoryTools.cpp), which presses Plus and then opens the main
     menu to read whether the ride is on (that read is ported as
     {!Sv_readers.Ride_indicator} but not used here): the checkpoint tracks the
-    travel instead ({!Story_checkpoint}).
+    travel instead ({!Sv_autostory.Story_checkpoint}).
 
     A mount the game refuses shows a dialog box right after Plus instead (the
     Blueberry Academy bridge, "在這裡無法騎上故勒頓！", console A, Scarlet, 2026-12-05): it

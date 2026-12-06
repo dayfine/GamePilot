@@ -11,7 +11,7 @@ type t = {
   new_game : (Sv_actions.New_game_choices.t * Live_new_game.templates) list;
   settings : Live_settings.templates;
   map_tutorial : Live_map_tutorial.templates;
-  overworld : Sv_autostory.Live_overworld.templates;
+  overworld : Sv_walk.Live_overworld.templates;
   starter : Sv_actions.Starter_choice.t;
   game : Sv_actions.Game_choice.t;
   home_titles : (Sv_readers.Home_tile.game * string) list;
@@ -106,7 +106,7 @@ let read ~options (plans : Sv_engine.Plan.t list) =
   let* language = text_language options plans in
   let* settings = Live_settings.read_templates ~language in
   let* map_tutorial = Live_map_tutorial.read_templates ~language in
-  let* overworld = Sv_autostory.Live_overworld.read_templates ~language in
+  let* overworld = Sv_walk.Live_overworld.read_templates ~language in
   let* home_titles = Running_game_check.read_titles () in
   Ok
     {
