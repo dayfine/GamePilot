@@ -14,7 +14,6 @@ let box_close_ms = 2_000
 let back_timeout_ms = 1_500
 let back_tries = 3
 let box_rows = 5
-let party_size = 6
 let step button release_ms = { button; release_ms }
 let repeat n button = List.init n (fun _ -> step button nav_ms)
 
@@ -28,19 +27,15 @@ let check_rows rows =
     Error "party_rows must be 0 to 4"
   else if not (ascending rows) then
     Error "party_rows must be ascending and distinct"
-  else if List.length rows >= party_size then
-    Error "party_rows must leave a Pokémon in the party"
   else Ok ()
 
 (* From box slot (column, row) to the party row [target], pick it up, carry it
-   to box column [k] on its own row and drop it. *)
+   to box column [k] on its own row and drop it. The cursor only ever goes
+   down: after a drop it rests on that row, and the next target is never above
+   it, since the rows ascend and the party closes each gap by one. *)
 let deposit_one ~column ~row ~k target =
-  let vertical =
-    if target >= row then repeat (target - row) Wire.Down
-    else repeat (row - target) Wire.Up
-  in
   repeat (column + 1) Wire.Left
-  @ vertical
+  @ repeat (target - row) Wire.Down
   @ [ step Wire.A menu_ms; step Wire.A pick_ms ]
   @ repeat (k + 1) Wire.Right
   @ [ step Wire.A drop_ms ]
