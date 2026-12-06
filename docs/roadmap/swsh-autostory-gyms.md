@@ -28,22 +28,87 @@ guessed plan and is revised from where it fails (`swsh-dlc-access.md`, "Driven b
 - **Cameras.** Towns, routes, mines and gyms use a fixed camera: `walk` with `steer` legs, or
   `walk_route` on a waypoint map where the path is long. Only the Wild Area has a free camera
   (`style: free_camera`, `turn_camera`, `align_camera`), as Slippery Slope did in `02.01`.
+- **Neither Wild Area crossing is walked.** A blackout in the Wild Area ends with an offer of a
+  warp to Motostoke's or Hammerlocke's entrance ([Shortcuts](#shortcuts)). The walks stay in the
+  plan as the fallback.
+
+## Shortcuts
+
+What the game gives to avoid walking, and what the plan takes of it. Sources:
+[Meetup Spot](https://bulbapedia.bulbagarden.net/wiki/Meetup_Spot),
+[Wild Area](https://bulbapedia.bulbagarden.net/wiki/Wild_Area),
+[Wedgehurst](https://bulbapedia.bulbagarden.net/wiki/Wedgehurst),
+[Slippery Slope](https://bulbapedia.bulbagarden.net/wiki/Slippery_Slope),
+[Black out](https://bulbapedia.bulbagarden.net/wiki/Black_out),
+[Flying Taxi](https://bulbapedia.bulbagarden.net/wiki/Flying_Taxi), and the Any% speedrun notes
+linked from [speedrun.com](https://www.speedrun.com/pkmnswordshield/guides/xcy6f)
+([document](https://docs.google.com/document/d/132xsc5Ql84SnvQlN74FDoxs3B5EdVV-1L25m5wWWdqY), last
+updated April 2020, so written for version 1.1).
+
+- **Blackout warp in the Wild Area (taken, 02 and 06).** When the whole party faints in the Wild
+  Area, the player wakes at the Meetup Spot, healed by the NPC there, wherever they last healed.
+  She then offers an escort to the entrance of Motostoke (at any time) or of Hammerlocke (once the
+  player has the Fire Badge), and warps the player to the foot of that city's stairs, facing south.
+  Neither city has to have been visited: the speedrun reaches Motostoke for the first time this
+  way (losing to the Onix left of the Meetup Spot), and Hammerlocke too ("Select Hammerlocke after
+  dying"). This replaces both crossings.
+  - *Cost.* Money: the highest level in the party times a base that grows with badges (8 with
+    none, 36 with three, on Bulbapedia's table, which it marks as not confirmed for Sword and
+    Shield). A party of one level 10 Pokémon loses a few hundred at most.
+  - *How, with a level 65 team.* The team cannot lose to anything there. Through the Box Link, put
+    one low-level Pokémon alone in the party (the save has the starter and the Slowpoke), lose to
+    a wild Pokémon near the Meetup Spot, take the escort, then put the team back through the Box
+    Link. Before the second use, the taxi flies to the Meetup Spot.
+  - *On 1.3.2.* Bulbapedia's page describes it with the DLC stations in the same section, and
+    gives no version limit; **uncertain** until seen on the console. Also **uncertain**: whether
+    the NPC makes the same offer when simply talked to, with no blackout. If she does, the party
+    swap and the lost battle are not needed: test that first.
+  - *For automation.* A short free-camera walk to a wild Pokémon, a battle that is meant to be
+    lost, one choice. More steps than a walk, but none depends on weather, light or a landmark.
+- **Blackouts elsewhere (not taken).** Anywhere else the player goes back to the last Pokémon
+  Center visited, which is behind, never ahead. Whiting out is a way back, and the taxi does that
+  for free.
+- **Flying Taxi (taken where it cuts a walk back).** It lands only where the player has been: every
+  Pokémon Center of a visited town, the NPC camp of each route from Route 3 on, and four Wild Area
+  spots: the Wild Area Station (Meetup Spot), outside Motostoke's entrance (East Lake Axewell),
+  the Bridge Field nursery, and outside Hammerlocke's entrance (Hammerlocke Hills). It cannot be
+  called indoors or in a cave. So it never replaces a first visit, but the speedrun uses it for
+  every return, and the plan follows: to Motostoke's west Pokémon Center after the ceremony (02)
+  and from just past Galar Mine No. 2, which skips most of Motostoke Outskirts (05); to Hammerlocke
+  from the Route 9 Tunnel's exit, which skips the east half of Route 7 (10); and from a stadium's
+  door to the town's Pokémon Center after each badge.
+- **Flying Taxi in the DLC areas (not needed).** The Isle of Armor and the Crown Tundra have their
+  own destinations, unlocked as each is visited (five on the Isle of Armor by the end of its
+  story). This save has seen only Crown Tundra Station, Slippery Slope and the Max Lair. The Town
+  Map scrolls between Galar and a visited DLC area; **uncertain** whether the taxi flies between
+  them, and which Crown Tundra spots this save already has.
+- **Trains (one taken).** Each station's menu lists the stations already opened by the story:
+  Motostoke once the player has reached the front of the Budew Drop Inn, Hulbury after the Rose
+  scene there, Hammerlocke after Hop's scene outside its station (the end of 07). None opens
+  before the town is reached on foot. But Crown Tundra Station offers the Wild Area Station
+  directly (seen on the console), so `02.02` can pick it in place of Wedgehurst and `02.03` is not
+  needed.
+- **Offered warps (taken).** A League staff member outside the inn, to the stadium (02); Opal's
+  ride from Ballonlea to Hammerlocke (07).
+- **Nothing else found.** The speedrun notes use no glitch, no camp, den or bike trick and no
+  menu trick to travel: only the two blackouts and the taxi. The Escape Rope goes back to a
+  cave's entrance, not forward.
 
 ## Milestones
 
 | | Milestone | Starts | Ends (saved) | Badge |
 |---|---|---|---|---|
-| 02 | Wild Area, Motostoke, opening ceremony, **Flying Taxi** | Wedgehurst Station | Route 3, after Hop | none |
+| 02 | Blackout warp to Motostoke, opening ceremony, **Flying Taxi** | Wedgehurst Station | Route 3, after Hop | none |
 | 03 | Turffield (Milo, Grass) | Route 3 | outside Turffield Stadium | 1 |
 | 04 | Hulbury (Nessa, Water) | Turffield | Hulbury, after The Captain's Table | 2 |
 | 05 | Motostoke (Kabu, Fire) | Hulbury | Motostoke's Wild Area gate | 3 |
-| 06 | Stow-on-Side (Allister, Ghost) | Wild Area | Stow-on-Side, after the mural | 4 |
+| 06 | Blackout warp to Hammerlocke, Stow-on-Side (Allister, Ghost) | Motostoke's Wild Area gate | Stow-on-Side, after the mural | 4 |
 | 07 | Ballonlea (Opal, Fairy) | Stow-on-Side | Hammerlocke, east side | 5 |
 | 08 | Circhester (Melony, Ice) | Hammerlocke | Circhester, after the Hero's Bath | 6 |
 | 09 | Spikemuth (Piers, Dark) | Circhester | Route 9, outside Spikemuth | 7 |
 | 10 | Hammerlocke (Raihan, Dragon) | Route 9 | outside Hammerlocke Stadium | 8 |
 
-### 02. Wild Area to Motostoke, the opening ceremony, the Flying Taxi
+### 02. To Motostoke by blackout, the opening ceremony, the Flying Taxi
 
 Sources: walkthrough [part 3](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sword_and_Shield/Part_3)
 and [part 4](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sword_and_Shield/Part_4),
@@ -52,12 +117,17 @@ and [part 4](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sw
 [Flying Taxi](https://bulbapedia.bulbagarden.net/wiki/Flying_Taxi).
 
 - **Walks.** Train to the Wild Area Station (the board-train `game_action` and `station_menu` of
-  `01.16`; the Wooloo still block the line to Motostoke). Then the first Wild Area crossing, on
-  foot, free camera: north out of the Meetup Spot, east then north through Rolling Fields and East
-  Lake Axewell, up the stairs of the big gate into Motostoke. From the station the camera starts
-  facing north. Motostoke is fixed camera: the main road north, a lift to the upper tier, the
-  stadium in the north-east corner, the Budew Drop Inn in the middle of the north side, the Route 3
-  exit in the north-west.
+  `01.16`; the Wooloo still block the line to Motostoke), or straight there from Crown Tundra
+  Station if `02.02` picks it. At the Meetup Spot, the blackout warp ([Shortcuts](#shortcuts)):
+  swap the party for one weak Pokémon, walk north out of the Meetup Spot to a wild Pokémon (a
+  short free-camera leg; from the station the camera starts facing north), lose, accept the escort
+  to Motostoke, put the team back. The player then stands at the foot of the gate's stairs facing
+  south: turn and climb. Motostoke is fixed camera: the main road north, a lift to the upper
+  tier, the stadium in the north-east corner, the Budew Drop Inn in the middle of the north side,
+  the Route 3 exit in the north-west. After the ceremony the taxi flies to the west Pokémon
+  Center, the one nearer that exit.
+- **Fallback walk.** The first Wild Area crossing on foot: east then north through Rolling Fields
+  and East Lake Axewell to the gate.
 - **Forced scenes.** Sonia at the first Pokémon Center (Rotomi) and again outside; Leon at the lift
   (a held item); the sign-up desk in the stadium, with the first sight of Bede and Rose and a
   **uniform number** to pick; two short League staff scenes pointing at the inn; Sonia at the
@@ -67,27 +137,28 @@ and [part 4](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sw
 - **Battles.** Four Team Yell grunts in the inn lobby: two singles, then a Multi Battle beside Hop
   against the last two. Each starts by talking to a grunt and accepting. Then Hop, near the Route 3
   exit.
-- **Flying Taxi (milestone item).** Used from the Town Map: it lands at the Pokémon Center of any
-  town already visited and at visited Wild Area spots, and not from indoors or caves. It does not
-  shorten the story's first visit to anywhere, since every next town is new. What it changes for
-  every later checkpoint: a retry or a pre-gym heal can start with "taxi to the town's Pokémon
-  Center", a known pose, in place of a walk back.
-- **Risks.** The Wild Area crossing is several times longer than `02.01` and the area follows the
-  console clock and a daily weather (fog, sandstorm, snow hide landmarks; a template cut by day
-  may not match at night). Holding the stick sideways there also turns the camera, so legs go
-  straight ahead between `turn_camera` holds, as in `02.01`. Wandering Pokémon give chase and
-  berry trees and dens sit on the way; the first pass near some spots opens a "You found a note!"
-  prompt in the middle of a walk. The gate's wall is the natural `align_camera` landmark. The
-  uniform number screen is new (**uncertain**: whether accepting its default with A is enough).
+- **Flying Taxi (milestone item).** Used from the Town Map. From here on a retry or a pre-gym heal
+  can start with "taxi to the town's Pokémon Center", a known pose, in place of a walk back, and
+  the plan flies wherever [Shortcuts](#shortcuts) says a return can be flown.
+- **Risks.** The blackout warp is unproven on this version, and it needs three new things: the
+  party swap through the Box Link, a battle lost on purpose (the weak Pokémon must not win: pick
+  the wild Pokémon by level, or give it a move that does nothing), and the Meetup Spot NPC's
+  choice. Which wild Pokémon stand near the Meetup Spot changes with the weather. If the fallback
+  walk is needed: it is several times longer than `02.01`, the area follows the console clock and
+  a daily weather (fog, sandstorm and snow hide landmarks; a template cut by day may not match at
+  night), holding the stick sideways turns the camera, wanderers give chase, and the first pass
+  near some spots opens a "You found a note!" prompt. The uniform number screen is new
+  (**uncertain**: whether accepting its default with A is enough).
 - **Checkpoints.**
   - `02.03-train-to-wild-area`: Wedgehurst gate, train, out of the station to the Meetup Spot.
-  - `02.04-rolling-fields`: the first half of the crossing; save in the open.
-  - `02.05-motostoke-gate`: East Lake Axewell, the stairs, into Motostoke.
-  - `02.06-motostoke-sonia`: Pokémon Center scene, back outside, north to the lift, Leon.
-  - `02.07-gym-challenge-sign-up`: stadium desk, uniform number, out to the inn's door.
-  - `02.08-budew-drop-inn`: statue scene, four grunts, the receptionist, the next morning.
-  - `02.09-opening-ceremony`: warp to the stadium, the desk, out again with the Flying Taxi.
-  - `02.10-hop-at-route-3`: west along the upper tier, Hop, save on Route 3.
+    Dropped if `02.02` goes to the Wild Area Station.
+  - `02.04-blackout-to-motostoke`: party swap, lose, escort, team back, up the stairs into
+    Motostoke.
+  - `02.05-motostoke-sonia`: Pokémon Center scene, back outside, north to the lift, Leon.
+  - `02.06-gym-challenge-sign-up`: stadium desk, uniform number, out to the inn's door.
+  - `02.07-budew-drop-inn`: statue scene, four grunts, the receptionist, the next morning.
+  - `02.08-opening-ceremony`: warp to the stadium, the desk, out again with the Flying Taxi.
+  - `02.09-hop-at-route-3`: taxi to the west Pokémon Center, Hop, save on Route 3.
 
 ### 03. Turffield (Milo)
 
@@ -147,8 +218,11 @@ and [part 8](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sw
 [Galar Mine No. 2](https://bulbapedia.bulbagarden.net/wiki/Galar_Mine_No._2),
 [Motostoke Stadium](https://bulbapedia.bulbagarden.net/wiki/Motostoke_Stadium).
 
-- **Walks.** East out of Hulbury into Galar Mine No. 2, through it to Motostoke Outskirts (night),
-  and west into Motostoke's upper tier. Fixed camera.
+- **Walks.** East out of Hulbury into Galar Mine No. 2 and through it. Once out on Motostoke
+  Outskirts the taxi flies to Motostoke's west Pokémon Center, the one nearer the inn. The
+  speedrun walks a little of the Outskirts first ("branch right and go down after rotating
+  trainer"); **uncertain** whether it has to. Fixed camera. Fallback: walk the Outskirts (night)
+  west into the upper tier.
 - **Forced scenes and battles.** Hop at the mine's mouth; Bede inside; at the far end a Multi
   Battle beside Hop against two Team Yell grunts, then Kabu. At the Budew Drop Inn, Marnie battles
   the player, then the night passes. After the badge, Milo, Nessa and Kabu see the player off, and
@@ -161,12 +235,12 @@ and [part 8](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sw
   Double Battles), and a loop over the patches until the mission's end scene. A score reader is
   optional: the end scene is the signal.
 - **Risks.** The mine's Stunfisk look like item balls and start a battle when stepped on (cleared
-  like any other). The Outskirts at night and the purple mine need dark fixtures. The taxi could
-  fly from Hulbury to Motostoke, but Kabu is first met in the mine and the gym may stay closed
-  without it (**uncertain**): the plan walks.
+  like any other). The purple mine needs dark fixtures, and so does the Town Map opened at night
+  on the Outskirts. The taxi could also fly from Hulbury itself, but Kabu is first met at the end
+  of the mine and the gym may stay closed without it (**uncertain**): the plan walks the mine.
 - **Checkpoints.** `05.01-mine-no-2-bede`, `05.02-mine-no-2-team-yell` (Kabu, the exit),
-  `05.03-motostoke-outskirts`, `05.04-inn-marnie`, `05.05-kabu-mission`, `05.06-kabu`,
-  `05.07-send-off` (down to the Wild Area gate, Bede and Hop).
+  `05.03-inn-marnie` (the taxi from the Outskirts, Marnie, the night), `05.04-kabu-mission`,
+  `05.05-kabu`, `05.06-send-off` (down to the Wild Area gate, Bede and Hop).
 
 ### 06. Stow-on-Side (Allister)
 
@@ -175,12 +249,17 @@ and [part 10](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_S
 [Wild Area](https://bulbapedia.bulbagarden.net/wiki/Wild_Area),
 [Stow-on-Side Stadium](https://bulbapedia.bulbagarden.net/wiki/Stow-on-Side_Stadium).
 
-- **Walks.** The second Wild Area crossing, free camera, on the bike: over the bridge north of
-  North Lake Miloch, then Bridge Field, Stony Wilderness and Hammerlocke Hills to the dragon-head
-  stairs of Hammerlocke. Entering from Motostoke the camera starts facing south. With the Fire
-  Badge an NPC offers to warp the player to just south of the bridge; take it, it is a known pose
-  (**uncertain** where he stands). Then Hammerlocke (stadium straight ahead, the vault in the far
-  west), Route 6 with its ladders, Stow-on-Side.
+- **Walks.** The blackout warp again ([Shortcuts](#shortcuts)), now to Hammerlocke, which the Fire
+  Badge opens: from Motostoke's gate (where 05 ends, after Bede and Hop's scene) taxi to the
+  Meetup Spot, swap the party, lose, accept the escort to Hammerlocke, put the team back. The
+  speedrun loses right below Motostoke's gate instead, to a Garbodor or a Mudsdale; the Meetup
+  Spot keeps one place and one walk for both uses. The player lands at the foot of the dragon-head
+  stairs facing south. Then Hammerlocke (stadium straight ahead, the vault in the far west),
+  Route 6 with its ladders, Stow-on-Side.
+- **Fallback walk.** The second crossing, free camera, on the bike: over the bridge north of North
+  Lake Miloch, then Bridge Field, Stony Wilderness and Hammerlocke Hills. Entering from Motostoke
+  the camera starts facing south. With the Fire Badge an NPC offers to warp the player to just
+  south of the bridge (**uncertain** where he stands).
 - **Forced scenes and battles.** Bede at the stairs. Rose at the city entrance, then inside the
   stadium (the power plant). Leon on the way west. Raihan at the vault door, Sonia on its top
   floor, Raihan's League Card on the way out. On Route 6 two Team Yell grunts (two singles), Hop,
@@ -193,14 +272,16 @@ and [part 10](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_S
 - **Needs.** A `game_action` for the cup: rotate the stick clockwise or anticlockwise for a time.
   Open loop may do, since nothing in a course punishes a bad line; closed loop would need the
   cup's position. Ladders: **uncertain** whether pushing into one is enough.
-- **Risks.** The second crossing is the longest free-camera walk of the whole plan, in an area
-  with stronger wanderers than the south and the same clock and weather. Allister's team is all Ghost: a lead
+- **Risks.** The blackout warp as in 02; **uncertain** whether the scene with Bede at the stairs
+  still plays when the player arrives by warp (the speedrun notes say "after the cutscene, head to
+  the castle", so it should). The fallback crossing would be the longest free-camera walk of the
+  whole plan, among stronger wanderers than the south. Allister's team is all Ghost: a lead
   whose first move is Normal or Fighting does nothing. If his Cursola has Perish Body, a contact
   move faints the lead three turns later, so the switch prompt has to be handled.
-- **Checkpoints.** `06.01-wild-area-bridge`, `06.02-stony-wilderness`, `06.03-hammerlocke-stairs`
-  (Bede, Rose), `06.04-hammerlocke-stadium-rose` (and Leon), `06.05-vault-sonia`,
-  `06.06-route-6-team-yell` (Hop, Opal), `06.07-route-6-to-stow-on-side`, `06.08-stow-on-side-hop`,
-  `06.09-teacups`, `06.10-allister`, `06.11-mural-bede`.
+- **Checkpoints.** `06.01-blackout-to-hammerlocke` (to the top of the stairs: Bede, Rose),
+  `06.02-hammerlocke-stadium-rose` (and Leon), `06.03-vault-sonia`, `06.04-route-6-team-yell`
+  (Hop, Opal), `06.05-route-6-to-stow-on-side`, `06.06-stow-on-side-hop`, `06.07-teacups`,
+  `06.08-allister`, `06.09-mural-bede`.
 
 ### 07. Ballonlea (Opal)
 
@@ -286,8 +367,10 @@ Sources: walkthrough [part 14](https://bulbapedia.bulbagarden.net/wiki/Walkthrou
 [Hammerlocke Stadium](https://bulbapedia.bulbagarden.net/wiki/Hammerlocke_Stadium),
 [Hammerlocke](https://bulbapedia.bulbagarden.net/wiki/Hammerlocke).
 
-- **Walks.** The Route 9 Tunnel (short, empty, open only now) back to the east half of Route 7,
-  west over the bridge into Hammerlocke, to the front of the stadium. Fixed camera.
+- **Walks.** The Route 9 Tunnel (short, empty, open only now) to the east half of Route 7. After
+  Hop's scene at its exit the taxi flies to Hammerlocke's central Pokémon Center (the speedrun
+  does this), then a short walk to the front of the stadium. Fixed camera. Fallback: Route 7 west
+  over the bridge.
 - **Forced scenes and battles.** Hop at the tunnel's exit. Hop, Sonia, Leon and then Professor
   Magnolia in front of the stadium. After the badge Hop arrives in the stadium, and Sonia and
   Magnolia wait outside. The station scene with Hop and Raihan and the train to Route 10 belong to
@@ -301,9 +384,9 @@ Sources: walkthrough [part 14](https://bulbapedia.bulbagarden.net/wiki/Walkthrou
   slot comes from the party, so the order of the team matters.
 - **Risks.** Whether the attendant takes the player to the vault and back or the player walks
   there (**uncertain**). Weather animations and their end-of-turn messages lengthen each turn.
-  Flygon has Levitate. Could the taxi replace the tunnel walk? Hop's scene at the tunnel's exit
-  may be needed (**uncertain**): the plan walks.
-- **Checkpoints.** `10.01-route-9-tunnel` (Hop), `10.02-route-7-to-hammerlocke` (the scene at the
+  Flygon has Levitate. The taxi could also fly from Route 9 and skip the tunnel, but Hop's scene
+  at its exit may be needed (**uncertain**): the plan walks the tunnel.
+- **Checkpoints.** `10.01-route-9-tunnel` (Hop), `10.02-taxi-to-hammerlocke` (the scene at the
   stadium), `10.03-vault-double-battles`, `10.04-raihan`, `10.05-eighth-badge` (Hop, Sonia and
   Magnolia; save outside the stadium).
 
@@ -331,16 +414,17 @@ Ranked by how many of the nine milestones need it.
 | 2 | Heal at a Pokémon Center (walk in, nurse, walk out) | new `game_action`, or a shared list of events | all nine |
 | 3 | Walks past trainers' lines of sight on long fixed-camera routes, with waypoint maps where the path is a maze (Galar Mine, Route 6, Glimwood Tangle, Route 8) | `walk_route` maps; trainer battles inside `walk_clearing_battles` | all nine |
 | 4 | The gym frame: desk, uniform change, mission start, corridor, leader, badge scene | shared `talk` / `scene` events | 03-10 |
-| 5 | Flying Taxi: open the Town Map, pick a visited town, confirm | new `game_action`, Town Map reader | 03-10 (retries and heals) |
+| 5 | Flying Taxi: open the Town Map, pick a visited place, confirm | new `game_action`, Town Map reader | 02-10 (on the route in 02, 05, 06, 10; retries and heals everywhere) |
 | 6 | Readers under dark or obscured screens: mines, night, Glimwood Tangle, hail | fixtures and tolerance work on `fade_black`, `dialog`, overworld | 03, 05, 07, 08 |
 | 7 | Rotom Bike: mount, bike-speed legs, riding on water | new `game_action`; leg timings | from 04; required in 09 |
 | 8 | Ladders | **uncertain**: maybe plain `walk` | 06, 08 |
-| 9 | Long free-camera crossings that hold under weather and time of day | more `align_camera` landmarks; maybe a heading read from the minimap | 02, 06 |
+| 9 | Blackout warp: swap the party through the Box Link, lose a battle on purpose, read the blackout, take the Meetup Spot escort | new `game_action`s (party swap, lost battle), a box reader, `answer` | 02, 06 |
 | 10 | Battle beside an ally with points (Kabu's mission) | loop over patches, built on 1 | 05 |
 | 11 | Wooloo herding | sweeps with `walk`, else a new `game_action` with a Wooloo reader | 03 |
 | 12 | Teacup steering | new `game_action` (stick rotation) | 06 |
 | 13 | Pitfall mazes | fixed `walk` legs, else a Trap Detector reader | 08 |
 | 14 | Uniform number entry | **uncertain**: maybe A only | 02 |
+| 15 | Only if the blackout warp fails: long free-camera crossings that hold under weather and time of day | more `align_camera` landmarks; maybe a heading read from the minimap | 02, 06 |
 
 The water switches (04), Opal's questions (07, with `answer`), the Spikemuth gauntlet (09) and the
 vault battles (10, once 1 is done) need no kind of their own.
@@ -349,6 +433,8 @@ vault battles (10, once 1 is done) need no kind of their own.
 
 - Which Pokémon leads, and with which first move? One strong neutral move with high PP would
   remove most of the battle risks; Ghost (06) and Fairy (07) decide what "neutral" must cover.
-- Should the Wild Area crossings run at a fixed time of day, or carry day and night templates?
+- Does the Meetup Spot NPC offer the escort without a blackout, and does the blackout warp work on
+  1.3.2? One hand test at the Meetup Spot answers both, before `02.04` is written.
+- Should `02.02` go to the Wild Area Station, so that `02.03` is dropped?
 - Is the taxi worth using as the start of every checkpoint's retry, or only for heals?
 - This page has no issue yet; #17 covers only the story up to the DLC.
