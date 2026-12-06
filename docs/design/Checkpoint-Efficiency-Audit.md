@@ -1,10 +1,10 @@
-# Checkpoint efficiency audit (draft 4, 2026-12-05)
+# Checkpoint efficiency audit (draft 5, 2026-12-05)
 
 Status: **design only, nothing built.** Draft 1 proposed a scorecard over the run records; draft 2
 added timing written into each plan with time bounds in a test; draft 3 reviewed both against the
 run records and put a retry cost line first. This draft widens that line into an **attempt
 report**, after the user's question on the PR: should the checkpoint runner say more than passed
-or failed?
+or failed? Draft 5 records the user's answers to its open questions (section 8).
 
 The plan in one paragraph: the cost of console checkpoints is in failed and repeated attempts, and
 a pass says too little. On SV 02.13 a pass hid a five-minute retry cycle, recoveries that fired, an
@@ -137,14 +137,13 @@ recoveries are the likely ones; the record cannot confirm them):
 
 **The verdict** has three values. A *clean pass*: no recoveries, the end held, the start matched.
 A *weak pass*: it reached the end, with a recovery, an unchecked end or an unchecked start. A
-*fail*. Whether a weak pass counts toward three in a row is open question 2; either way the agent
-and the PR see which kind each pass was.
+*fail*. A weak pass counts toward three in a row for now (decision 2); the agent and the PR see
+which kind each pass was.
 
 **1. Cost.** Reload time, plus the events replayed before the event that failed (the last one on a
 pass), plus the longest events. Over the budget it says so. The dev-loop skill's answer, in order:
 split at the last point with free control where the game can save (02.13: after `meet_cyrano`);
-else tune from where the run stopped, in an uncommitted one-checkpoint probe plan (`99.NN-probe`;
-the first attempt of a testing run does not reload, so a try costs seconds), and rerun the whole
+else tune from where the run stopped, in a one-checkpoint probe plan run with `gamepilot run --plan FILE` (decision 7; the first attempt of a testing run does not reload, so a try costs seconds), and rerun the whole
 checkpoint only to verify; else stop and ask. *Case: attempt 15 is the first with 128 s before
 `travel_to_blueberry`; the six full reruns after it cost 32 minutes.*
 
@@ -163,7 +162,7 @@ few seconds with no input, and once more just before the save. The report gives 
 saving off it says so, and the pass is weak: nothing showed the end can be saved. *Case: attempts
 21, 23 and 24 passed with saving off while Cyrano repeated his line; attempt 26, the first to
 save, failed at 366 s. A second read fails them at once if his line comes back within the wait
-(open question 3).*
+(decision 3: the wait is measured on 02.15).*
 
 **4. Start.** Before the first event the runner takes a frame and compares it with the start frame
 kept from an earlier pass of the same checkpoint on the same save. How alike they are is one
@@ -263,7 +262,7 @@ What the records and the code did not support, and what was cut.
   The rest need new console passes just to have timing.
 - **Three thresholds for one idea**: the checklist split at 90 s of prefix, the bounds table at
   300 s of cycle and 90 s of scene, rule 4 at a 90 s cycle. Now one: 90 s of events before the
-  event under work, reload apart (open question 1).
+  event under work, reload apart (decision 1).
 - **Two readers of the same records**: the timing command in OCaml and the scorecard in Python.
   Now one, the script.
 - **Console `--from-event` from the current screen** was proposed as new work. The SV and SwSh
@@ -293,35 +292,32 @@ What the records and the code did not support, and what was cut.
 - The user-level `console-iteration` skill: the same, by reference.
 - `.agents/rules/review-rules.md`: a recovery path calls `show_recovery`; a silent fallback is a
   review finding, which qc-structural then checks on new actions.
-- `.agents/rules/operating-rules.md`: a console run on a save with autosave on is told so
-  (depends on open question 5).
+- `.agents/rules/operating-rules.md`: a console run on a save with autosave on is told so, and
+  checkpoint development happens on a save with autosave off (decision 5).
 - `.agents/agents/rule-audit.md`: the checklist of section 5 as an input of the periodic audit;
   older plans ending in a redundant `ensure_overworld` are its first batch (promised on PR 793).
 - A checkpoint's PR body quotes its attempts to the first pass and its last three verdicts.
 
-## Open questions
+## 8. Decisions
 
-1. **The budget.** 90 s of events before the event under work, reload not counted, marks about
-   one checkpoint in five today; 180 s marks 3 of 58. Which one, and should rule 4 be reworded to
-   match?
-2. **Weak passes.** Do three weak passes land a checkpoint, or must they be clean? Clean is the
-   honest bar, but SwSh logs a stall in a quarter of its passes today, so it would hold work up
-   until those are fixed. Proposed: weak passes count for now and the PR says how many were weak.
-3. **The end reads**: how many seconds between them? Cyrano's interval is not measured yet. And
-   should testing mode save on every pass, not only the last trial, so each pass proves the end?
-   That moves the save, so the next attempt cannot reload to the start.
-4. **The start compare**: is one similarity number on a game-given region good enough in a
-   free-camera game, or should the first version only show the two frames side by side on the
-   watch page and leave the judgement to the agent?
-5. **Autosave.** Violet's is on by choice. Should runs on it get an option that skips the
-   reload-to-start assumption, or should checkpoint development happen only on saves with autosave
-   off?
-6. **The report's strength**: advisory as proposed, or should a testing run refuse a second
-   over-budget attempt of the same checkpoint without a flag? Advisory is how rule 4 failed, but
-   the report is in the agent's face where the rule was not.
-7. **Probe plans**: stay uncommitted `99.NN-probe` files in the plans folder, or get a flag
-   (`gamepilot run --plan FILE`) so nothing stray sits beside real plans?
-8. **Where the scorecard lives**: the Python script beside `run_diag.py` (proposed), or
-   `gamepilot runs --scorecard` in OCaml.
-9. **Timing in the plan**: dropped for now. Wanted later for review, and if so in the plan's
-   `metadata` or in a file beside it?
+The user's answers to draft 4's open questions (on the PR, 2026-12-05).
+
+1. **The budget is 90 s** of events before the event under work, reload not counted. Rule 4 is
+   reworded to count the same thing. 180 s would have marked 3 of 58 checkpoints; 02.13 (about
+   5 minutes replayed to tune its last 10 s) shows why the tighter bound is wanted.
+2. **Weak passes count** toward three in a row for now, and the PR says how many were weak. Clean
+   passes as the bar would hold SwSh up until its stalls are fixed; revisit when they are.
+3. **The end reads**: their interval is measured on 02.15, where Cyrano's repeat can be timed.
+   Testing mode does not save on every pass: the next attempt relies on reloading the start save.
+4. **The start compare** first shows the start frame and the reference side by side on the watch
+   page, with no similarity number. A number comes later, tuned on the frames that collects.
+5. **Autosave**: checkpoints are developed on a save with autosave off. A game with autosave on
+   (Violet) gets only the final one-pass run, and a run on it is told so. (Probing on Violet
+   on 2026-12-05 meant turning autosave off by hand, unsaved, to keep its start.)
+6. **The report is advisory**, with a warning line when the same checkpoint is over budget a
+   second time. A refusal without a flag comes only if advisory fails again.
+7. **Probe plans** run with `gamepilot run --plan FILE` from outside the plans folder, so nothing
+   stray sits beside real plans (on 2026-12-05 a `99.03` probe had to be dropped in and deleted).
+8. **The scorecard** is a Python script beside `run_diag.py`, stdlib only; it moves to OCaml if it
+   sticks.
+9. **Timing in the plan** stays out, as section 6 says.
