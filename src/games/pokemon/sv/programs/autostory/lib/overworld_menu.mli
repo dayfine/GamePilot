@@ -48,6 +48,10 @@ val open_map : game_steps -> (unit, Engine_run.Failure.cause) result
 (** Y, and Y again if the map has not shown within 5 s; [map_failed] when it has
     not shown 5 s after the second. *)
 
+val clear_map_tutorial : game_steps -> (unit, Engine_run.Failure.cause) result
+(** A on each page of the map's tutorial while one shows, at most 4; then
+    [map_failed]. *)
+
 val unlock_minimap : game_steps -> (unit, Engine_run.Failure.cause) result
 (** Y, the map within 10 s (else [map_failed]), the right stick clicked twice
     (160 ms each, 160 ms after), B (800 ms after), then back to the overworld

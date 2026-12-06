@@ -1,16 +1,15 @@
 (** The map check (docs/design/SV-Walk-Compass-And-Map-Check.md): the player's
     position read from the map screen, for a walk whose minimap read is lost. Y
     opens the map with its cursor on the player ({!Overworld_menu.open_map}, as
-    the fork's [open_map_from_overworld],
-    Programs/PokemonSV_MenuNavigation.cpp); a rotating view is clicked to the
-    fixed one, as the map tutorial does; one ZR (160 ms, 840 ms after) gives the
-    closest zoom, as the fork's [realign_player] with [REALIGN_NEW_MARKER]
-    (Programs/AutoStory/PokemonSV_AutoStoryTools.cpp) zooms before it moves the
-    cursor. Then up to three reads of the map window
-    ({!Sv_readers.Map_position}), 250 ms apart, and B (160 ms, 800 ms after)
-    back to the overworld, B again every 2 s until it shows
-    ({!Overworld_menu.back_to_overworld}, as the fork's
-    [leave_phone_to_overworld]).
+    the fork opens it, Programs/PokemonSV_MenuNavigation.cpp); its tutorial's
+    pages are turned ({!Overworld_menu.clear_map_tutorial}); a rotating view is
+    clicked to the fixed one, as the map tutorial does; one ZR (160 ms, 840 ms
+    after) gives the closest zoom, as the fork zooms in before it moves the
+    cursor to set a marker (Programs/AutoStory/PokemonSV_AutoStoryTools.cpp).
+    Then up to three reads of the map window ({!Sv_readers.Map_position}), 250
+    ms apart, and B (160 ms, 800 ms after) back to the overworld, B again every
+    2 s until it shows ({!Overworld_menu.back_to_overworld}, as the fork leaves
+    the phone).
 
     Not in the fork, which never reads the player's place on the map. *)
 

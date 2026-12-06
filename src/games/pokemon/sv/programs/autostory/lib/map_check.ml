@@ -14,8 +14,7 @@ let click = { Input.hold = 160; release = 800 }
 let close_gap_ms = 2000
 let log steps line = steps.menu.log ("SV map check: " ^ line)
 
-(* The fixed view, clicked to from the rotating one; a tutorial page is turned
-   with A. *)
+(* The fixed view, clicked to from the rotating one. *)
 let rec fixed_view steps ~tries =
   let m = steps.menu in
   match (m.read_screen ()).map with
@@ -26,10 +25,7 @@ let rec fixed_view steps ~tries =
       log steps "rotating view: right stick click.";
       Input.press_with click m.submit Wire.RStick;
       fixed_view steps ~tries:(tries - 1)
-  | Tutorial ->
-      Input.press m.submit Wire.A;
-      fixed_view steps ~tries:(tries - 1)
-  | Not_shown ->
+  | Tutorial | Not_shown ->
       Input.wait m.submit Input.poll_ms;
       fixed_view steps ~tries:(tries - 1)
 
@@ -54,6 +50,7 @@ let not_read steps =
     (Printf.sprintf "SV map check: the map did not read in %d tries." reads)
 
 let on_map steps ~around =
+  let* () = Overworld_menu.clear_map_tutorial steps.menu in
   let* () = fixed_view steps ~tries:view_tries in
   Input.press_with zoom steps.menu.submit Wire.ZR;
   Option.to_result ~none:(not_read steps)

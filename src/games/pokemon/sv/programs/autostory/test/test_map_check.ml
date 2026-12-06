@@ -1,4 +1,4 @@
-(* Map_check.read: Y opens the map, a rotating view is clicked fixed, ZR, the
+(* Map_check.read: Y opens the map, a tutorial page is turned, a rotating view is clicked fixed, ZR, the
    window read up to three times until a read reaches Map_position.min_score,
    then B back to the overworld; the map is closed whatever the read. A map
    that never opens fails as map_failed, one that stays rotating as
@@ -14,7 +14,8 @@ module Position = Sv_readers.Minimap_position
 type stage = Overworld | Map
 
 (* A fake game: Y opens the map (unless [opens] is false) in [view]; the right
-   stick's click turns a rotating view fixed unless [stuck]; B closes the map.
+   stick's click turns a rotating view fixed unless [stuck]; A turns the
+   tutorial's one page; B closes the map.
    Each read of the window returns the next of [scores] at (100, 200). *)
 let fake_game ?(opens = true) ?(view = Sv_readers.Map_screen.Fixed)
     ?(stuck = false) ~scores () =
@@ -25,6 +26,7 @@ let fake_game ?(opens = true) ?(view = Sv_readers.Map_screen.Fixed)
     match button with
     | Wire.Y when opens -> stage := Map
     | Wire.RStick when not stuck -> shown := Fixed
+    | Wire.A when !shown = Tutorial -> shown := Fixed
     | Wire.B -> stage := Overworld
     | _ -> ()
   in
@@ -82,6 +84,11 @@ let test_rotating_view_clicked_fixed _ =
   assert_that (read steps) is_ok;
   assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; RStick; ZR; B ])
 
+let test_tutorial_page_turned _ =
+  let steps, pressed, _ = fake_game ~view:Tutorial ~scores:[ 0.94 ] () in
+  assert_that (read steps) is_ok;
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; ZR; B ])
+
 let test_weak_reads_read_again _ =
   let steps, _, _ = fake_game ~scores:[ 0.4; 0.5; 0.8 ] () in
   assert_that (read steps) is_ok
@@ -110,6 +117,7 @@ let () =
     >::: [
            "reads and closes" >:: test_reads_and_closes;
            "rotating view clicked fixed" >:: test_rotating_view_clicked_fixed;
+           "tutorial page turned" >:: test_tutorial_page_turned;
            "weak reads read again" >:: test_weak_reads_read_again;
            "no read fails after closing" >:: test_no_read_fails_after_closing;
            "stuck rotating fails after closing"
