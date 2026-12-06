@@ -3,7 +3,9 @@ fenced field beside it, a bridge over the river, and a cliff east of it that
 one road crosses. The ride must keep off the field, the water (but for the
 bridge) and the cliff (but for its road), split into parts within the time
 limit at road points, and keep its points at most 25 px apart. On a town of
-one street turning round a block, every leg keeps to the street.
+one street turning round a block, every leg keeps to the street. A tan bridge
+wider than a road is no field. With swim, an island across a lake is reached
+by swimming, timed at the swim's speed, and by its bridge where it has one.
 
   python3 -m unittest dev/maps/test_sv_route_plan.py   (needs numpy and cv2)
 """
@@ -223,6 +225,86 @@ class TownRouteTest(unittest.TestCase):
         for a, b in legs:
             self.assertTrue(all(self.terrain.on_road(tuple(p)) for p in sv_route_plan.segment_pixels(a, b)), (a, b))
         self.assertLessEqual(min(math.dist(p, CORNER) for p in points), 4.0)
+
+
+class WideBridgeTest(unittest.TestCase):
+    def test_a_wide_tan_bridge_is_road_and_a_field_still_blocks(self):
+        img = np.zeros((120, 200, 3), np.uint8)
+        img[:] = bgr("river")
+        img[:, :40] = bgr("grass")
+        img[:, 160:] = bgr("grass")
+        img[52:67, 30:170] = bgr("tan")  # 15 px wide, wider than a road
+        img[10:40, 165:195] = bgr("tan")  # a field on the far shore
+        terrain = sv_route_plan.Terrain(img)
+        self.assertFalse(terrain.fields[59, 100])
+        self.assertFalse(terrain.fields[59, 35])
+        self.assertTrue(terrain.on_road((100, 59)))
+        self.assertTrue(terrain.fields[25, 180])
+        self.assertIsNotNone(sv_route_plan.plan_route(terrain, (20, 59), (180, 59), "bridge", "01.01"))
+# A lake from the shore (x < SHORE_X) to an island, wider than two shore bands,
+# so its middle is open water.
+SHORE_X = 40
+ISLAND = (150, 190, 80, 120)  # x0, x1, y0, y1
+LAKE_START = (20, 100)
+LAKE_GOAL = (170, 100)
+LAKE_BRIDGE = (SHORE_X, ISLAND[0], 72, 80)  # x0, x1, y0, y1
+
+
+def lake_map(bridge=False, seed=7):
+    img = np.zeros((200, 200, 3), np.uint8)
+    img[:] = bgr("river")
+    img[:, :SHORE_X] = bgr("grass")
+    cv2.line(img, (20, 0), (20, 199), bgr("tan"), 7)
+    x0, x1, y0, y1 = ISLAND
+    img[y0:y1, x0:x1] = bgr("grass")
+    if bridge:
+        x0, x1, y0, y1 = LAKE_BRIDGE
+        img[y0:y1, x0:x1] = bgr("grey")
+    noise = np.random.default_rng(seed).normal(0, 3, img.shape)
+    return np.clip(img + noise, 0, 255).astype(np.uint8)
+
+
+class SwimTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.dry = sv_route_plan.Terrain(lake_map())
+        cls.wet = sv_route_plan.Terrain(lake_map(), swim=True)
+
+    def test_water_blocks_until_swim(self):
+        self.assertIsNone(sv_route_plan.plan_route(self.dry, LAKE_START, LAKE_GOAL, "lake", "02.25"))
+        self.assertFalse(self.dry.water.any())
+        self.assertTrue(math.isinf(self.dry.cost[100, 60]))
+
+    def test_open_water_costs_more_than_the_shore(self):
+        cost = self.wet.cost
+        self.assertEqual(cost[100, 60], sv_route_plan.SWIM_COST)
+        self.assertEqual(cost[100, 95], sv_route_plan.OPEN_WATER_COST)
+        self.assertGreater(sv_route_plan.SWIM_COST, sv_route_plan.COST["grass"])
+
+    def test_island_is_reached_by_swimming_at_swim_speed(self):
+        planned = sv_route_plan.plan_route(self.wet, LAKE_START, LAKE_GOAL, "lake", "02.25", max_ride_s=5)
+        self.assertIsNotNone(planned)
+        results, path = planned
+        route = [w for plan, *_ in results for w in plan["checkpoint"]["events"][0]["args"]["route"]]
+        self.assertTrue(any(w["name"].startswith("water_") for w in route))
+        self.assertEqual(route[-1]["to"], list(LAKE_GOAL))
+        self.assertGreater(len(results), 1)
+        for plan, begin, part, px, seconds in results:
+            if plan is not results[-1][0]:
+                self.assertLessEqual(seconds, 5.0 + 1e-9)
+            self.assertGreaterEqual(seconds, px / sv_route_plan.RIDE_PX_PER_S - 1e-9)
+        swum = sv_route_plan.water_px(self.wet, path)
+        self.assertGreaterEqual(swum, ISLAND[0] - SHORE_X - 2)
+        self.assertIn("swum", results[0][0]["metadata"]["notes"])
+        total = sum(r[4] for r in results)
+        dry_s = (sv_route_plan.path_length(path) - swum) / sv_route_plan.RIDE_PX_PER_S
+        self.assertAlmostEqual(total, dry_s + swum / sv_route_plan.SWIM_PX_PER_S, delta=1.0)
+
+    def test_a_near_bridge_beats_swimming(self):
+        terrain = sv_route_plan.Terrain(lake_map(bridge=True), swim=True)
+        _, path = sv_route_plan.plan_route(terrain, LAKE_START, LAKE_GOAL, "lake", "02.25")
+        self.assertEqual(sv_route_plan.water_px(terrain, path), 0.0)
+        self.assertTrue(any(inside(p, LAKE_BRIDGE) for p in path))
 
 
 if __name__ == "__main__":

@@ -83,6 +83,15 @@ def structural_reason(files):
 USER_REASONS = ("design doc", "reworked twice")
 
 
+# The label the main session sets when the user approves a held PR in chat: the user owns the
+# repo and authors its PRs, so GitHub refuses their own approving review.
+USER_APPROVED_LABEL = "user:approved"
+
+
+def user_approved(pr):
+    return any(l.get("name") == USER_APPROVED_LABEL for l in pr.get("labels") or [])
+
+
 def owner_reason(pr):
     """Why the PR needs the user's review, or None."""
     files = pr.get("files") or []
@@ -230,7 +239,10 @@ def main():
             pr["files"] = rest_files(f)
     ci, struct = ci_state(pr), struct_state(pr)
     conflicting = pr.get("mergeable") == "CONFLICTING"
-    step = next_action(ci, struct, owner_reason(pr), conflicting)
+    owner = owner_reason(pr)
+    if owner and owner.startswith(USER_REASONS) and user_approved(pr):
+        owner = "user approved"
+    step = next_action(ci, struct, owner, conflicting)
     row = [str(pr["number"]), ci, struct, step, draft_flag(step), pr.get("title", "")]
     print("\t".join(row))
 

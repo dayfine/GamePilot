@@ -60,7 +60,7 @@
         "id": "battles",
         "time_limit_s": 900,
         "kind": "mash_until_overworld",
-        "why": "A through the two grunts' battles, Hop's arrival, the Multi Battle beside him (Starmie's first move wins each) and Marnie's scene, which leave the player on the carpet. The three battles run past the default five minutes.",
+        "why": "A through the two grunts' battles, Hop's arrival, the Multi Battle beside him (the lead is expected to sweep each with its first move) and Marnie's scene, which leave the player on the carpet. The three battles run past the default five minutes.",
         "args": {
           "b_after_a": false,
           "timeout_ms": 900000

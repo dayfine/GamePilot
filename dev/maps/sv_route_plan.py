@@ -3,8 +3,8 @@
 
   python3 dev/maps/sv_route_plan.py COLOUR_PNG --from X,Y --to X,Y --map NAME
       --id-prefix 02.18 [--slug ride] [--max-ride-s 50] [--step 25]
-      [--out-dir DIR] [--preview PREVIEW.png]
-  python3 dev/maps/sv_route_plan.py COLOUR_PNG --table PLACES.json
+      [--out-dir DIR] [--preview PREVIEW.png] [--swim]
+  python3 dev/maps/sv_route_plan.py COLOUR_PNG --table PLACES.json [--swim]
 
 COLOUR_PNG is a colour mosaic of the map tiles, on the same pixel grid as the
 gray reference map (one pixel = one minimap pixel). Each pixel is classed by its
@@ -16,10 +16,22 @@ times more, brown (cliffs and steep slopes) far more, and water and black
 Farm fields are tan too, but fenced: tan pixels deeper than FIELD_CORE px
 inside the tan (roads are at most about 12 px wide) are a field's core, and the
 tan that a disc of that radius sweeps from the cores (a morphological opening)
-is the whole field, which blocks. Thin roads that touch a field stay.
+is the whole field, which blocks. Thin roads that touch a field stay. A wide
+tan that spans water (water on both sides within BRIDGE_SPAN px, across or
+along) is a bridge, and the tan blob it belongs to (with the plazas at its
+ends) is road, not a field.
 
 In towns the streets (Porto Marinada's light teal, the lavender paving of
 plazas and Cascarrafa) ride like the road; roofs, buildings and canals block.
+
+--swim (once a Titan's win has unlocked it: Bombirdier's, 02.24) makes water
+passable: the ride swims where it meets water, with no button, at
+SWIM_PX_PER_S. A water pixel costs SWIM_COST, open ground's cost scaled by how
+much slower the swim is; one farther than SHORE_PX from land costs
+OPEN_WATER_COST, since there the minimap's ring sees little but water and its
+reads may miss or go wrong. So the route swims only where the way round by
+land is much longer, and keeps near the shore. Its points on water are named
+water_NN, and every time counts swum px at the swim's speed.
 
 The route is the least-cost 8-connected path (A*). It is cut into points along
 the path at most --step px apart, each nudged to the road's centre where it is
@@ -30,7 +42,8 @@ parts of at most --max-ride-s of ride at RIDE_PX_PER_S, each ending on a road
 point. Each part is a checkpoint plan (gamepilot-checkpoint/1, one walk event
 by ride, as 02.18 to 02.20), numbered from --id-prefix up: 02.18, 02.19, ...
 With --out-dir they are written as <id>.plan.json, else printed. One summary
-line per part: points, px and seconds. --preview draws the route on the map.
+line per part: points, px and seconds. --preview draws the route on the map,
+fields tinted red and, with --swim, open water dark blue.
 
 --table PLACES.json ({"name": [x, y], ...}) prints the road ride time in
 seconds between every pair of places, to choose which flypoints to unlock in
@@ -109,8 +122,22 @@ ROAD_CLASSES = ("tan", "grey", "street", "paving")
 FIELD_CORE = 6
 # Fields' fences and borders: the field mask grows by this much.
 FIELD_FENCE = 2
+# Tan with water on both sides within this many px is a bridge: Mesagoza's
+# east bridge is about 15 px wide.
+BRIDGE_SPAN = 13
+WATER_CLASSES = ("river", "canal")
 
 RIDE_PX_PER_S = 13.3
+# Not measured: a guess, about 0.7 times the ride's. Measure it as the ride
+# was (one-hold legs, read before and after) and replace it.
+SWIM_PX_PER_S = 9.3
+# Open ground's cost, scaled by how much slower the swim is than the ride.
+SWIM_COST = COST["grass"] * RIDE_PX_PER_S / SWIM_PX_PER_S
+# Water farther than SHORE_PX from land: the minimap's ring (about 115 px in
+# radius) is then mostly water, with little for its match to hold on to.
+SHORE_PX = 40
+OPEN_WATER_COST = 3 * SWIM_COST
+
 DEFAULT_STEP = 25
 DEFAULT_MAX_RIDE_S = 50.0
 RADIUS = 8
@@ -155,28 +182,51 @@ def class_mask(labels, *names):
     return np.isin(labels, [keys.index(n) for n in names])
 
 
-def field_mask(tan):
-    """The fenced fields: tan blobs wider than a road."""
+def spans_water(water):
+    """The pixels with water on both sides within BRIDGE_SPAN px, north and
+    south or east and west: what a bridge crosses."""
+    wet = water.astype(np.uint8)
+    out = np.zeros(water.shape, bool)
+    for shape in ((1, 2 * BRIDGE_SPAN + 1), (2 * BRIDGE_SPAN + 1, 1)):
+        kernel = cv2.getStructuringElement(cv2.MORPH_RECT, shape)
+        out |= cv2.morphologyEx(wet, cv2.MORPH_CLOSE, kernel).astype(bool)
+    return out & ~water
+
+
+def field_mask(tan, water=None):
+    """The fenced fields: tan blobs wider than a road, but for any that spans
+    water (a bridge, with its plazas)."""
     size = 2 * FIELD_CORE + 1
     disc = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size))
     fields = cv2.morphologyEx(tan.astype(np.uint8), cv2.MORPH_OPEN, disc)
     if FIELD_FENCE:
         grow = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * FIELD_FENCE + 1,) * 2)
         fields = cv2.dilate(fields, grow)
-    return fields.astype(bool)
+    fields = fields.astype(bool)
+    if water is not None:
+        _, blobs = cv2.connectedComponents(fields.astype(np.uint8), connectivity=8)
+        bridges = np.unique(blobs[fields & tan & spans_water(water)])
+        fields &= ~np.isin(blobs, bridges[bridges > 0])
+    return fields
 
 
 class Terrain:
-    """A colour map's classes, road, fields and per-pixel ride cost."""
+    """A colour map's classes, road, fields and per-pixel ride cost; with swim,
+    water is passable (SWIM_COST, OPEN_WATER_COST off the shore)."""
 
-    def __init__(self, bgr):
+    def __init__(self, bgr, swim=False):
         self.bgr = bgr
         self.labels = classify(bgr)
-        self.fields = field_mask(class_mask(self.labels, "tan"))
+        self.fields = field_mask(class_mask(self.labels, "tan"), class_mask(self.labels, *WATER_CLASSES))
         self.road = class_mask(self.labels, *ROAD_CLASSES) & ~self.fields
         self.bridge = class_mask(self.labels, "grey")
+        self.water = class_mask(self.labels, *WATER_CLASSES) if swim else np.zeros(self.labels.shape, bool)
         cost = np.array([COST[n] for n in PALETTE], np.float64)[self.labels]
         cost[self.fields] = BLOCKED
+        shore = cv2.distanceTransform(self.water.astype(np.uint8), cv2.DIST_L2, 3)
+        self.open_water = shore > SHORE_PX
+        cost[self.water] = SWIM_COST
+        cost[self.open_water] = OPEN_WATER_COST
         self.ground = cost.copy()
         self.depth = cv2.distanceTransform(self.road.astype(np.uint8), cv2.DIST_L2, 3)
         edge = ROAD_EDGE_COST / np.maximum(self.depth, 1.0)
@@ -198,6 +248,13 @@ class Terrain:
             if ring:
                 return min(ring, key=lambda p: math.dist(p, point))
         return None
+
+    def seconds(self, a, b):
+        """The ride's time from a to b in a straight line, swum where it
+        crosses water."""
+        samples = segment_pixels(a, b)
+        wet = float(self.water[samples[:, 1], samples[:, 0]].mean())
+        return math.dist(a, b) * ((1 - wet) / RIDE_PX_PER_S + wet / SWIM_PX_PER_S)
 
     def on_road(self, point):
         x, y = point
@@ -315,6 +372,19 @@ def find_paths(terrain, start, goals):
 
 def path_length(points):
     return sum(math.dist(a, b) for a, b in zip(points, points[1:]))
+
+
+def path_seconds(terrain, points):
+    return sum(terrain.seconds(a, b) for a, b in zip(points, points[1:]))
+
+
+def water_px(terrain, points):
+    """The px of a path's legs that cross water."""
+    total = 0.0
+    for a, b in zip(points, points[1:]):
+        samples = segment_pixels(a, b)
+        total += math.dist(a, b) * float(terrain.water[samples[:, 1], samples[:, 0]].mean())
+    return total
 
 
 def cut_points(path, step):
@@ -438,23 +508,24 @@ def route_points(terrain, path, step):
     return keep_legs_on_road(terrain, path, points)
 
 
-def split_parts(terrain, start, points, max_len):
-    """Splits points into parts of at most max_len px of ride (from each part's
-    start), as even as the road allows, each part ending on a road point."""
+def split_parts(terrain, start, points, max_s):
+    """Splits points into parts of at most max_s seconds of ride (from each
+    part's start), as even as the road allows, each part ending on a road
+    point."""
     cum = []
     total = 0.0
     last = start
     for p in points:
-        total += math.dist(last, p)
+        total += terrain.seconds(last, p)
         cum.append(total)
         last = p
-    count = max(1, math.ceil(total / max_len))
+    count = max(1, math.ceil(total / max_s))
     parts = []
     begin = 0
     base = 0.0
     for k in range(1, count):
         target = total * k / count
-        room = [i for i in range(begin, len(points) - 1) if cum[i] - base <= max_len]
+        room = [i for i in range(begin, len(points) - 1) if cum[i] - base <= max_s]
         if not room:
             break
         road = [i for i in room if terrain.on_road(points[i])] or room
@@ -474,6 +545,8 @@ def point_name(terrain, point, number, final):
     x, y = point
     if terrain.bridge[y, x]:
         kind = "bridge"
+    elif terrain.water[y, x]:
+        kind = "water"
     elif terrain.on_road(point):
         kind = "road"
     else:
@@ -491,8 +564,9 @@ def part_ids(id_prefix, slug, count):
     return ids
 
 
-def make_plan(plan_id, map_name, part, start, waypoints, count, seconds, px, step):
+def make_plan(plan_id, map_name, part, start, waypoints, count, seconds, px, step, swum=0.0):
     stops = [w["to"] for w in waypoints]
+    swim = f", {swum:.0f} px of it swum at {SWIM_PX_PER_S} px/s" if swum >= 0.5 else ""
     return {
         "format": "gamepilot-checkpoint/1",
         "game": "sv",
@@ -505,7 +579,7 @@ def make_plan(plan_id, map_name, part, start, waypoints, count, seconds, px, ste
                 f"Generated by dev/maps/sv_route_plan.py on {map_name}: part {part} of {count}. "
                 f"Starts on foot at ({start[0]}, {start[1]}) and rides {len(stops)} road-centreline "
                 f"points at most {step} px apart to ({stops[-1][0]}, {stops[-1][1]}): "
-                f"{px:.0f} px, about {seconds:.1f} s at {RIDE_PX_PER_S} px/s."
+                f"{px:.0f} px, about {seconds:.1f} s at {RIDE_PX_PER_S} px/s{swim}."
             ),
         },
         "checkpoint": {
@@ -530,21 +604,22 @@ def plan_route(terrain, start, goal, map_name, id_prefix, slug="ride", max_ride_
         return None
     path = paths[goal]
     points = route_points(terrain, path, step)
-    parts = split_parts(terrain, path[0], points, max_ride_s * RIDE_PX_PER_S)
+    parts = split_parts(terrain, path[0], points, max_ride_s)
     ids = part_ids(id_prefix, slug, len(parts))
     out = []
     begin = path[0]
     number = 1
     for k, (plan_id, part) in enumerate(zip(ids, parts)):
         px = path_length([begin] + part)
-        seconds = px / RIDE_PX_PER_S
+        seconds = path_seconds(terrain, [begin] + part)
+        swum = water_px(terrain, [begin] + part)
         waypoints = []
         for i, p in enumerate(part):
             final = k == len(parts) - 1 and i == len(part) - 1
             radius = BRIDGE_RADIUS if terrain.bridge[p[1], p[0]] else RADIUS
             waypoints.append({"name": point_name(terrain, p, number, final), "to": [int(p[0]), int(p[1])], "radius": radius})
             number += 1
-        plan = make_plan(plan_id, map_name, k + 1, begin, waypoints, len(parts), seconds, px, step)
+        plan = make_plan(plan_id, map_name, k + 1, begin, waypoints, len(parts), seconds, px, step, swum)
         out.append((plan, begin, part, px, seconds))
         begin = part[-1]
     return out, path
@@ -557,6 +632,7 @@ def draw_preview(terrain, path, results, out_path):
     img = terrain.bgr.copy()
     tint = img.copy()
     tint[terrain.fields] = (0, 0, 200)
+    tint[terrain.open_water] = (90, 40, 0)
     img = cv2.addWeighted(img, 0.7, tint, 0.3, 0)
     cv2.polylines(img, [np.array(path, np.int32)], False, (60, 60, 60), 1)
     for k, (_, begin, part, _, _) in enumerate(results):
@@ -589,7 +665,7 @@ def ride_table(terrain, places):
                 table[(a, b)] = 0.0
                 continue
             path = paths.get(tuple(places[b]))
-            table[(a, b)] = path_length(path) / RIDE_PX_PER_S if path else None
+            table[(a, b)] = path_seconds(terrain, path) if path else None
     return table
 
 
@@ -618,11 +694,12 @@ def main(argv=None):
     parser.add_argument("--out-dir")
     parser.add_argument("--preview")
     parser.add_argument("--table")
+    parser.add_argument("--swim", action="store_true", help="water is passable (after Bombirdier, 02.24)")
     args = parser.parse_args(argv)
     bgr = cv2.imread(args.colour, cv2.IMREAD_COLOR)
     if bgr is None:
         parser.error(f"cannot read {args.colour}")
-    terrain = Terrain(bgr)
+    terrain = Terrain(bgr, swim=args.swim)
     if args.table:
         with open(args.table) as f:
             places = json.load(f)
@@ -646,9 +723,11 @@ def main(argv=None):
             sys.stdout.write(text)
     for plan, begin, part, px, seconds in results:
         gap = longest_leg(begin, part)
+        swum = water_px(terrain, [begin] + part)
         print(
             f"{plan['checkpoint']['id']}: {len(part)} points, {px:.0f} px, {seconds:.1f} s, "
             f"from {tuple(begin)} to {tuple(part[-1])}, longest leg {gap:.1f} px"
+            + (f", {swum:.0f} px swum" if swum >= 0.5 else "")
         )
     if args.preview:
         draw_preview(terrain, path, results, args.preview)

@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 03.09-opening-ceremony --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.01-route-3-sonia --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -79,13 +79,15 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 03.07-walk-to-inn | Walk west along the stadium's tier into the Budew Drop Inn |
 | 03.08-budew-drop-inn | Clear Team Yell from the Budew Drop Inn's desk and check in |
 | 03.09-opening-ceremony | Escorted to Motostoke Stadium for the opening ceremony |
+| 03.10-hop-at-route-3 | The Flying Taxi to Motostoke's west Pokémon Center, then Hop's battle |
+| 04.01-route-3-sonia | Route 3 to Sonia |
 
-<!-- plans: 3a424090457c -->
+<!-- plans: bf8a643b4004 -->
 <!-- /generated -->
 
 ## When it stops
 
-Stops in Motostoke Stadium's lobby after the opening ceremony, with the level 65 team in the party and Slowpoke back in Box 1. On the way the level 65 team waits in Box 1 while 03.02 and 03.03 lose to the Onix on purpose, the quickest way to Motostoke, and 03.04 takes it back out.
+Stops on Route 3 just past Sonia, who gave an Escape Rope and healed the team, with the level 65 team in the party and Slowpoke back in Box 1. On the way the level 65 team waits in Box 1 while 03.02 and 03.03 lose to the Onix on purpose, the quickest way to Motostoke, and 03.04 takes it back out.
 
 Between `01.25-max-lair-explanation` and `02.01-max-lair-to-crown-tundra-station` the game is
 played by hand. Run a few Dynamax Adventures and catch a few level 65 Pokémon: they are the team the
