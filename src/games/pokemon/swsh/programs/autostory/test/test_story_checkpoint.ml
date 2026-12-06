@@ -261,6 +261,7 @@ let test_walk_clearing_battles_dialog_on_the_way () =
       earliest_end_ms = 0;
       endpoint = Some Fade_white;
       stop_on_wall = false;
+      stall_check = true;
       style = Free_camera;
     }
   in
@@ -332,6 +333,7 @@ let test_walk_clearing_battles_endpoint_during_stall () =
       earliest_end_ms = 0;
       endpoint = Some Dialog;
       stop_on_wall = false;
+      stall_check = true;
       style = Steer;
     }
   in
@@ -542,6 +544,7 @@ let test_wall_arrival () =
       style = Steer;
       endpoint = None;
       stop_on_wall = true;
+      stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -572,6 +575,38 @@ let test_wall_arrival () =
   assert (calls = [ Confirm; east_8000; Confirm; Confirm; east_7900; Confirm ]);
   assert (mashes = 1);
   assert (List.mem "SwSh walk: wall reached." logs)
+
+let test_stall_check_args () =
+  let leg = `List [ `List [ `Int 0; `Int 200 ] ] in
+  let args = [ ("legs", leg); ("end", `String "dialog") ] in
+  let decode name fields =
+    match Swsh_plan_format.action_of_plan ~game:"swsh" name with
+    | None -> failwith ("missing decoder " ^ name)
+    | Some decode -> decode ~where:"args." fields
+  in
+  (match decode "walk" args with
+  | Ok (Swsh_rules.Action.Walk { stall_check = true; _ }) -> ()
+  | Ok _ -> failwith "expected the stall check on by default"
+  | Error reason -> failwith reason);
+  (match decode "walk" (("stall_check", `Bool false) :: args) with
+  | Ok (Swsh_rules.Action.Walk ({ stall_check = false; _ } as walk)) ->
+      assert (
+        String.ends_with ~suffix:"without stall check"
+          (Swsh_rules.Action.to_string (Walk walk)))
+  | Ok _ -> failwith "expected stall_check false"
+  | Error reason -> failwith reason);
+  (match
+     decode "walk_clearing_battles"
+       [ ("legs", leg); ("end", `String "done"); ("stall_check", `Bool false) ]
+   with
+  | Ok (Swsh_rules.Action.Walk_clearing_battles { stall_check = false; _ }) ->
+      ()
+  | Ok _ -> failwith "expected walk_clearing_battles with stall_check false"
+  | Error reason -> failwith reason);
+  check_walk_args
+    [ ("legs", leg); ("end", `String "wall"); ("stall_check", `Bool false) ]
+    "args.stall_check cannot be false with end wall";
+  check_walk_args (("stall_check", `String "no") :: args) "args.stall_check"
 
 let () =
   let right = expected_hold ~degrees:90. 100 in
@@ -698,4 +733,5 @@ let () =
   test_use_potion ();
   test_walk_clearing_battles_endpoint_during_stall ();
   test_walk_clearing_battles_dialog_on_the_way ();
-  test_wall_arrival ()
+  test_wall_arrival ();
+  test_stall_check_args ()

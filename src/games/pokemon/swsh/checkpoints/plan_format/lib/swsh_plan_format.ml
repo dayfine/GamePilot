@@ -42,18 +42,41 @@ let bounded_legs ~where args ~earliest_end_ms =
       F.error "%searliest_end_ms exceeds the last leg." where
   | _ -> Ok legs
 
+(* Only the stall check sees a wall, so a walk to a wall keeps it. *)
+let stall_check ~where args ~stop_on_wall =
+  let* check = F.bool_or ~where ~default:true "stall_check" args in
+  if stop_on_wall && not check then
+    F.error "%sstall_check cannot be false with end wall." where
+  else Ok check
+
 let walk_args ~where args =
   let* () =
     known_fields_only ~where
-      [ "legs"; "end"; "style"; "wait_before_ms"; "earliest_end_ms" ]
+      [
+        "legs";
+        "end";
+        "style";
+        "wait_before_ms";
+        "earliest_end_ms";
+        "stall_check";
+      ]
       args
   in
   let* style = walk_style ~where args in
   let* endpoint, stop_on_wall = end_event ~where args in
+  let* stall_check = stall_check ~where args ~stop_on_wall in
   let* wait_before_ms = duration ~where args "wait_before_ms" in
   let* earliest_end_ms = duration ~where args "earliest_end_ms" in
   let+ legs = bounded_legs ~where args ~earliest_end_ms in
-  ({ legs; style; endpoint; stop_on_wall; wait_before_ms; earliest_end_ms }
+  ({
+     legs;
+     style;
+     endpoint;
+     stop_on_wall;
+     stall_check;
+     wait_before_ms;
+     earliest_end_ms;
+   }
     : T.walk)
 
 let walk ~where args =

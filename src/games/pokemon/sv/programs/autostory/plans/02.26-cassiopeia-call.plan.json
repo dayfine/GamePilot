@@ -1,0 +1,82 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 033, PokemonSV_AutoStory_Segment_15.cpp (checkpoint 33, sections 1 to 4 and the mash after them)",
+    "notes": "Starts at West Province (Area One) North's Pokecenter counter (874, 342), where 02.25 ends. Rides up the road north and walks on until Cassiopeia calls (about (1010, 180), testing-3, 2026-12-06), then A through the call."
+  },
+  "checkpoint": {
+    "id": "02.26-cassiopeia-call",
+    "title": "Ride north to Cassiopeia's call",
+    "events": [
+      {
+        "id": "ride_to_base",
+        "kind": "walk",
+        "why": "ride from the North Pokecenter up the road north, as the fork's sections 1 to 3",
+        "args": {
+          "map": "west_province_one",
+          "by": "ride",
+          "start": [874, 342],
+          "route": [
+            {
+              "name": "pc_west",
+              "to": [858, 348],
+              "radius": 5
+            },
+            {
+              "name": "road_north",
+              "to": [876, 318],
+              "radius": 6
+            },
+            {
+              "name": "road_north_east",
+              "to": [905, 298],
+              "radius": 8
+            },
+            {
+              "name": "road_north_1",
+              "to": [925, 265],
+              "radius": 8
+            },
+            {
+              "name": "road_north_2",
+              "to": [960, 225],
+              "radius": 8
+            },
+            {
+              "name": "road_north_3",
+              "to": [1000, 185],
+              "radius": 8
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_to_call",
+        "kind": "walk",
+        "why": "walk on north-east until Cassiopeia calls (testing-3: the call came on the leg from (1000, 185) to (1050, 150))",
+        "args": {
+          "map": "west_province_one",
+          "by": "on_foot",
+          "end": "dialog",
+          "route": [
+            {
+              "name": "ridge_top",
+              "to": [1050, 150],
+              "radius": 6
+            }
+          ]
+        }
+      },
+      {
+        "id": "call",
+        "kind": "mash_until_overworld",
+        "why": "Cassiopeia's call: A through it and its yes, as the fork's mash after section 4",
+        "args": {}
+      }
+    ]
+  }
+}
