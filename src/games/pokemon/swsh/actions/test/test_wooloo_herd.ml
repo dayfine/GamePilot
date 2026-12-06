@@ -119,9 +119,17 @@ let test_ends_when_the_field_gives_way _ =
   | Error c -> assert_failure c.detail
 
 let test_first_frame_off_field_fails _ =
-  let result, made = herd [ off_field ] in
+  (* Polled every 250 ms for 5 s: 20 waits, then the 21st look fails. *)
+  let result, made = herd (List.init 21 (fun _ -> off_field)) in
   assert_that (code result) (codes "herd_no_field");
   assert_that made (calls [])
+
+let test_waits_out_the_menu_fade _ =
+  let result, made =
+    herd [ off_field; off_field; field [ wool 980. 300. ]; off_field ]
+  in
+  assert_that (code result) (codes "ok");
+  assert_that made (calls [ Hold (0., 1200) ])
 
 let test_searches_when_nothing_to_herd _ =
   (* Nothing, nothing, nothing, then only a blob cut at the edge: check
@@ -260,6 +268,7 @@ let () =
            "hold clamped" >:: test_hold_is_clamped;
            "ends off field" >:: test_ends_when_the_field_gives_way;
            "first frame off field" >:: test_first_frame_off_field_fails;
+           "waits out the menu fade" >:: test_waits_out_the_menu_fade;
            "search" >:: test_searches_when_nothing_to_herd;
            "empty without control" >:: test_empty_field_without_control_ends;
            "blacklist" >:: test_blacklists_a_target_that_does_not_move;

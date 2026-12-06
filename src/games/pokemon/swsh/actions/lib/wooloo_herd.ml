@@ -222,15 +222,28 @@ let act steps st look ~look_ms =
   | None -> search steps st look ~look_ms
   | Some target -> aim steps st look ~player ~look_ms target
 
+(* The X menu the save's control check opens fades out over the first frames,
+   and a frame of its pastel fade is not the field: the first step waits that
+   long for the field before failing. *)
+let field_wait_ms = 5000.
+let field_poll_ms = 250
+
 let judge steps (herd : Swsh_rules.herd) st look ~look_ms =
-  let st = note_look st look in
-  if (not look.on_field) && st.step = 0 then
-    fail steps st "herd_no_field" "the first frame was not the field"
-  else if not look.on_field then finish steps st ~reason:"the field gave way"
-  else if st.since_progress > herd.stall_steps then
-    fail steps st "herd_stalled"
-      (Printf.sprintf "no progress in %d steps" herd.stall_steps)
-  else act steps st look ~look_ms
+  if
+    (not look.on_field) && st.step = 0
+    && steps.now () -. st.started_ms < field_wait_ms
+  then (
+    steps.wait field_poll_ms;
+    Continue st)
+  else
+    let st = note_look st look in
+    if (not look.on_field) && st.step = 0 then
+      fail steps st "herd_no_field" "the first frame was not the field"
+    else if not look.on_field then finish steps st ~reason:"the field gave way"
+    else if st.since_progress > herd.stall_steps then
+      fail steps st "herd_stalled"
+        (Printf.sprintf "no progress in %d steps" herd.stall_steps)
+    else act steps st look ~look_ms
 
 let step steps (herd : Swsh_rules.herd) st =
   if st.step >= herd.max_steps then
