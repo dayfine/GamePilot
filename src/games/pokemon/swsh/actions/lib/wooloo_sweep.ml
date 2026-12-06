@@ -1,120 +1,169 @@
-type purpose =
-  | South_wall
-  | West_wall
-  | Anchor_north
-  | Start_row
-  | Half_lane
-  | Lane_north of int
-  | Lane_south of int
-  | Next_lane of int
+type position = { east_ms : float; north_ms : float }
 
-type stop = Wall | Timed | Mirror
-
-type leg = {
-  purpose : purpose;
-  heading_deg : float;
-  hold_ms : int;
-  stop : stop;
-}
-
-let wall_ms = 8000
+let origin = { east_ms = 0.; north_ms = 0. }
 let north = 0.
 let east = 90.
 let south = 180.
 let west = 270.
+
+let moved p ~heading_deg ~moved_ms =
+  match heading_deg with
+  | h when h = north -> { p with north_ms = p.north_ms +. moved_ms }
+  | h when h = south -> { p with north_ms = p.north_ms -. moved_ms }
+  | h when h = east -> { p with east_ms = p.east_ms +. moved_ms }
+  | h when h = west -> { p with east_ms = p.east_ms -. moved_ms }
+  | _ -> p
+
+type kind = South_wall | West_wall | Start_row | Column | Far_wall
+type goal = { kind : kind; lane : int option }
+
+type t = {
+  number : int;
+  lane_ms : int;
+  goals : goal list;
+  position : position;
+  stalls : int;
+  goal_steps : int;
+}
+
 let half = 2
-let offset ~sweep = sweep mod half = 0
+let offset number = number mod half = 0
 
-let leg purpose heading_deg hold_ms stop =
-  { purpose; heading_deg; hold_ms; stop }
+let lane_goals ~south_wall n =
+  let back = if south_wall then South_wall else Start_row in
+  List.map (fun kind -> { kind; lane = Some n }) [ Column; Far_wall; back ]
 
-let to_wall purpose heading_deg = leg purpose heading_deg wall_ms Wall
-
-let lane ~south_wall ~lanes ~lane_ms n =
-  let back = if south_wall then Wall else Mirror in
-  let up_and_back =
-    [ to_wall (Lane_north n) north; leg (Lane_south n) south wall_ms back ]
+let start ~number ~south_wall ~lanes ~lane_ms position =
+  let corner =
+    List.map
+      (fun kind -> { kind; lane = None })
+      [ (if south_wall then South_wall else Start_row); West_wall ]
   in
-  if n + 1 < lanes then up_and_back @ [ leg (Next_lane n) east lane_ms Timed ]
-  else up_and_back
+  let goals = corner @ List.concat (List.init lanes (lane_goals ~south_wall)) in
+  { number; lane_ms; goals; position; stalls = 0; goal_steps = 0 }
 
-let corner ~south_wall ~start_row_ms =
-  match (south_wall, start_row_ms) with
-  | true, _ -> [ to_wall South_wall south; to_wall West_wall west ]
-  | false, None -> [ to_wall West_wall west ]
-  | false, Some ms ->
-      [
-        to_wall West_wall west;
-        to_wall Anchor_north north;
-        leg Start_row south ms Timed;
-      ]
+(* Within this of a row or column counts as there. *)
+let reach_ms = 100.
 
-let legs ~south_wall ~start_row_ms ~lanes ~lane_ms ~offset =
-  let shift =
-    if offset then [ leg Half_lane east (lane_ms / half) Timed ] else []
-  in
-  corner ~south_wall ~start_row_ms
-  @ shift
-  @ List.concat (List.init lanes (lane ~south_wall ~lanes ~lane_ms))
+let column_ms t n =
+  float_of_int
+    ((n * t.lane_ms) + if offset t.number then t.lane_ms / half else 0)
 
-(* The stall detector's window (Walk_monitor's default): the player stands at
-   the wall this long before the walk ends. *)
-let wall_stop_lag_ms = 300.
-let back_ms ~walked_ms = max 0 (int_of_float (walked_ms -. wall_stop_lag_ms))
-let at_start_row = function South_wall | Start_row -> true | _ -> false
+let to_column t n = column_ms t n -. t.position.east_ms
 
-let purpose_name = function
+let reached t goal =
+  match (goal.kind, goal.lane) with
+  | Start_row, _ -> t.position.north_ms <= reach_ms
+  | Column, Some n -> Float.abs (to_column t n) <= reach_ms
+  | _ -> false
+
+let rec settle t =
+  match t.goals with
+  | goal :: rest when reached t goal ->
+      settle { t with goals = rest; stalls = 0; goal_steps = 0 }
+  | _ -> t
+
+type step = { heading_deg : float; hold_ms : int }
+
+let toward heading_deg ms ~step_ms =
+  Some { heading_deg; hold_ms = min step_ms (int_of_float (Float.abs ms)) }
+
+let goal_step t ~step_ms goal =
+  let full = float_of_int step_ms in
+  match (goal.kind, goal.lane) with
+  | Start_row, _ -> toward south t.position.north_ms ~step_ms
+  | South_wall, _ -> toward south full ~step_ms
+  | West_wall, _ -> toward west full ~step_ms
+  | Far_wall, _ -> toward north full ~step_ms
+  | Column, Some n ->
+      let d = to_column t n in
+      toward (if d > 0. then east else west) d ~step_ms
+  | Column, None -> None
+
+let next_step t ~step_ms =
+  match t.goals with [] -> None | goal :: _ -> goal_step t ~step_ms goal
+
+(* A step that moved less than this did not move. *)
+let still_ms = 100.
+let stalls_to_end = 2
+let max_goal_steps = 60
+
+let anchored position = function
+  | West_wall -> { position with east_ms = 0. }
+  | South_wall -> { position with north_ms = 0. }
+  | _ -> position
+
+let after_step t step ~moved_ms ~stalled =
+  let position = moved t.position ~heading_deg:step.heading_deg ~moved_ms in
+  let still = stalled || moved_ms < still_ms in
+  let stalls = if still then t.stalls + 1 else 0 in
+  let goal_steps = t.goal_steps + 1 in
+  match t.goals with
+  | goal :: rest when stalls >= stalls_to_end || goal_steps >= max_goal_steps ->
+      ( {
+          t with
+          goals = rest;
+          position = anchored position goal.kind;
+          stalls = 0;
+          goal_steps = 0;
+        },
+        Some goal )
+  | _ -> ({ t with position; stalls; goal_steps }, None)
+
+let chased t ~heading_deg ~moved_ms =
+  { t with position = moved t.position ~heading_deg ~moved_ms }
+
+let kind_name = function
   | South_wall -> "south wall"
   | West_wall -> "west wall"
-  | Anchor_north -> "north by the west wall"
-  | Start_row -> "back to the start row"
-  | Half_lane -> "half a lane east"
-  | Lane_north n -> Printf.sprintf "lane %d north" (n + 1)
-  | Lane_south n -> Printf.sprintf "lane %d south" (n + 1)
-  | Next_lane n -> Printf.sprintf "lane %d east" (n + 1)
+  | Start_row -> "start row"
+  | Column -> "column"
+  | Far_wall -> "far wall"
 
-type tally = {
-  number : int;
-  started_ms : float;
-  first_wool : int option;
-  last_wool : int;
-  lane_started_ms : float;
-  lane_wool : int;
-}
+let goal_name goal =
+  match goal.lane with
+  | Some n -> Printf.sprintf "lane %d %s" (n + 1) (kind_name goal.kind)
+  | None -> kind_name goal.kind
 
 let ms_per_s = 1000.
 
-let start_tally ~number ~now =
-  {
-    number;
-    started_ms = now;
-    first_wool = None;
-    last_wool = 0;
-    lane_started_ms = now;
-    lane_wool = 0;
-  }
+let step_text s ended =
+  Printf.sprintf "walk %.0f deg %d ms%s" s.heading_deg s.hold_ms
+    (Option.fold ~none:""
+       ~some:(fun g -> ", " ^ goal_name g ^ " reached")
+       ended)
 
-let name t =
-  Printf.sprintf "sweep %d%s" t.number
-    (if offset ~sweep:t.number then " (half a lane east)" else "")
+let describe t =
+  let goal = match t.goals with g :: _ -> goal_name g | [] -> "sweep done" in
+  Printf.sprintf "sweep %d, %s, %.1f s E %.1f s N" t.number goal
+    (t.position.east_ms /. ms_per_s)
+    (t.position.north_ms /. ms_per_s)
 
-let lane_started t ~now ~wool =
-  let first_wool = Some (Option.value t.first_wool ~default:wool) in
-  { t with first_wool; lane_started_ms = now; lane_wool = wool }
+type lane_mark = { lane : int; started_ms : float; wool : int }
 
-let lane_ended t ~now ~lane ~wool =
-  ( { t with last_wool = wool },
-    Printf.sprintf "SwSh herd %s, lane %d: %.1f s, wool %d -> %d." (name t)
-      (lane + 1)
-      ((now -. t.lane_started_ms) /. ms_per_s)
-      t.lane_wool wool )
+let sweep_name number =
+  Printf.sprintf "sweep %d%s" number
+    (if offset number then " (half a lane east)" else "")
 
-let sweep_line t ~now =
-  Printf.sprintf "SwSh herd %s: %.1f s, wool %d -> %d." (name t)
-    ((now -. t.started_ms) /. ms_per_s)
-    (Option.value t.first_wool ~default:0)
-    t.last_wool
+let lane_line ~number ~lane ~ms ~wool:(first, last) =
+  Printf.sprintf "SwSh herd %s, lane %d: %.1f s, wool in the pen %d -> %d."
+    (sweep_name number) (lane + 1) (ms /. ms_per_s) first last
 
-let leg_line t leg ~hold_ms ~took_ms =
-  Printf.sprintf "SwSh herd %s: %s, %.0f deg, %d ms asked, %.1f s." (name t)
-    (purpose_name leg.purpose) leg.heading_deg hold_ms (took_ms /. ms_per_s)
+let current_lane t = match t.goals with g :: _ -> g.lane | [] -> None
+
+let lane_change t mark ~now ~wool =
+  let ended =
+    Option.map
+      (fun m ->
+        lane_line ~number:t.number ~lane:m.lane ~ms:(now -. m.started_ms)
+          ~wool:(m.wool, wool))
+      mark
+  in
+  match (mark, current_lane t) with
+  | Some m, Some n when m.lane = n -> (mark, None)
+  | _, None -> (None, ended)
+  | _, Some lane -> (Some { lane; started_ms = now; wool }, ended)
+
+let sweep_line ~number ~ms ~wool:(first, last) =
+  Printf.sprintf "SwSh herd %s: %.1f s, wool in the pen %d -> %d."
+    (sweep_name number) (ms /. ms_per_s) first last

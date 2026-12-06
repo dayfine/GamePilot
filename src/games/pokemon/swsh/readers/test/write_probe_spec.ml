@@ -1,6 +1,7 @@
 (* Prints the [subscribe] params of SwSh's readers' probes on the native
    viewport for the daemon's offline [probe_images] tool (regen_fixture.sh):
-   the menu readers', or with [wooloo] the Wooloo reader's. *)
+   the menu readers', with [wooloo] the Wooloo reader's, or with [wooloo_mat]
+   the mat's. *)
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 
@@ -28,4 +29,6 @@ let () =
   match Sys.argv with
   | [| _; "wooloo" |] ->
       print (Swsh_readers.Wooloo_flock.probes ~picture:native)
+  | [| _; "wooloo_mat" |] ->
+      print (Swsh_readers.Wooloo_mat.probes ~picture:native)
   | _ -> menus ()

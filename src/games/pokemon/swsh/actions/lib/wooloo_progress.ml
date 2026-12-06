@@ -11,6 +11,8 @@ type t = {
   last_target : Push.point option;
   still : int;
   avoided : spot list;
+  seen : int;
+  on_target : int;
 }
 
 let start =
@@ -22,6 +24,8 @@ let start =
     last_target = None;
     still = 0;
     avoided = [];
+    seen = 0;
+    on_target = 0;
   }
 
 (* A target within this of the last step's target is the same one, unmoved. *)
@@ -59,13 +63,14 @@ let note_look t wool =
   if progress then { t with since_progress = 0; sweeps_since_progress = 0 }
   else { t with since_progress = t.since_progress + 1 }
 
-let lost_sight t = { t with last_target = None; still = 0 }
+let lost_sight t = { t with last_target = None; still = 0; on_target = 0 }
 
 let sweep_started t =
   {
     (lost_sight t) with
     sweeps_since_progress = t.sweeps_since_progress + 1;
     pushed = None;
+    seen = 0;
   }
 
 let chase_started t = { t with since_progress = 0 }
@@ -75,6 +80,11 @@ let sighting t at =
   | Some last when within still_px last at -> { t with still = t.still + 1 }
   | _ -> { t with still = 0 }
 
+let chasing t =
+  let on_target = if t.still > 0 then t.on_target + 1 else 1 in
+  { t with seen = t.seen + 1; on_target }
+
+let saw_wool t = { t with seen = t.seen + 1 }
 let stuck t = t.still >= blacklist_after
 
 let avoid t ~step at =
@@ -82,6 +92,7 @@ let avoid t ~step at =
     {
       t with
       avoided = { at; until_step = step + blacklist_steps } :: t.avoided;
+      seen = max 0 (t.seen - t.on_target);
     }
 
 let expire t ~step =

@@ -1,15 +1,22 @@
 module Herd = Swsh_actions.Wooloo_herd
+module Monitor = Swsh_actions.Walk_monitor
 module Flock = Swsh_readers.Wooloo_flock
+module Mat = Swsh_readers.Wooloo_mat
 
-let not_field : Herd.look = { on_field = false; wool = []; player = None }
+let not_field : Herd.look =
+  { on_field = false; wool = []; landed = 0; player = None }
 
 let player m =
   Option.map (fun (x, y) -> Swsh_actions.Wooloo_push.{ x; y }) (Flock.player m)
 
 let look_at m : Herd.look =
+  let at_mat, in_pen =
+    List.partition (Mat.beyond (Mat.read m)) (Flock.wool m)
+  in
   {
     on_field = Live_walk_screen.classify_walk m = Overworld;
-    wool = Flock.wool m;
+    wool = in_pen;
+    landed = List.length at_mat;
     player = player m;
   }
 
@@ -18,73 +25,38 @@ let look () =
 
 let wait wait_ms = ignore (Effects.submit [ Wire.Wait { wait_ms } ])
 
+(* The walk's stall check: a hold that stops moving ends early as stalled, and
+   the time it moved is the monitor's forward progress. *)
+let race_held cmd ~heading_deg ~hold_ms : Herd.held =
+  let monitor =
+    Monitor.create ~config:Monitor.default_config ~detect_wall_slide:false
+      ~leg_index:0 ~heading_deg
+  in
+  let stalled = ref false in
+  let stop frame =
+    let stop = Monitor.step monitor frame in
+    if stop then stalled := true;
+    stop
+  in
+  ignore (Live_walk_screen.race_one cmd ~stop ~until_screen:true);
+  let moved_ms =
+    Option.fold ~none:(float_of_int hold_ms) ~some:float_of_int
+      (Monitor.progress_ms monitor)
+  in
+  { moved_ms; stalled = !stalled }
+
 let hold ~heading_deg ~hold_ms =
   match
     Switch.Stick_tilt.tilt ~degrees:heading_deg ~duration_ms:hold_ms
       ~release_ms:0 ()
   with
   | Error detail -> Error (Engine_run.Failure.cause "herd_stick" detail)
-  | Ok cmd ->
-      ignore
-        (Live_walk_screen.race_one cmd
-           ~stop:(fun _ -> false)
-           ~until_screen:true);
-      Ok ()
+  | Ok cmd -> Ok (race_held cmd ~heading_deg ~hold_ms)
 
-(* A walk to a wall is the plans' [end: wall] walk: one leg that a motion-flow
-   stall ends as arrival. Control was checked before the herd, so the walk
-   does not check it again; a screen off the field stops it, and the next look
-   ends the herd. *)
-let wall_steps ~log : Swsh_actions.Screen_walk.game_steps =
-  {
-    submit = (fun cmd -> ignore (Effects.submit [ cmd ]));
-    race = Live_walk_screen.race_one;
-    confirm_control = (fun () -> Ok ());
-    read_screen = Live_walk_screen.read_walk_screen;
-    log;
-  }
-
-let walk_to_wall ~log ~heading_deg ~max_ms =
-  let walk : Swsh_rules.walk =
-    {
-      legs = [ { angle_deg = heading_deg; walk_ms = max_ms } ];
-      style = Steer;
-      endpoint = None;
-      stop_on_wall = true;
-      wait_before_ms = 0;
-      earliest_end_ms = 0;
-    }
-  in
-  match
-    Swsh_actions.Screen_walk.run_step ~stop_on_stall:true (wall_steps ~log) walk
-  with
-  | Done -> Ok ()
-  | Interrupted { cause = { code = "walk_stick"; _ } as cause; _ } ->
-      Error cause
-  | Interrupted { cause; _ } ->
-      log ("SwSh herd: wall walk stopped: " ^ cause.detail);
-      Ok ()
-
-(* The X menu's bright fade-out reads as a white fade for a moment after it
-   closes; the next look waits it out. *)
-let menu_fade_out_ms = 600
-
-let in_control menu_steps () =
-  let free = Result.is_ok (Menu_control.confirm_control menu_steps) in
-  if free then wait menu_fade_out_ms;
-  free
-
-let run ~picture ~log menu_steps herd =
+let run ~picture ~log ~clear_screen herd =
   let steps : Herd.game_steps =
-    {
-      look;
-      hold;
-      walk_to_wall = walk_to_wall ~log;
-      wait;
-      in_control = in_control menu_steps;
-      now = Effects.now;
-      log;
-    }
+    { look; hold; wait; clear_screen; now = Effects.now; log }
   in
-  Effects.with_probes (Flock.probes ~picture) (fun () ->
-      Result.map ignore (Herd.run steps herd))
+  Effects.with_probes
+    (Flock.probes ~picture @ Mat.probes ~picture)
+    (fun () -> Result.map ignore (Herd.run steps herd))

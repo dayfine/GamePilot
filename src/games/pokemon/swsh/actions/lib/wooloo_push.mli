@@ -54,6 +54,10 @@ val hold_for : float -> int
 (** The hold that covers this many pixels: 2.5 ms a pixel, kept to 250..1200 ms.
 *)
 
+val describe : move -> Swsh_readers.Wooloo_flock.blob -> string
+(** A move toward a target for the log:
+    ["push (980, 300) r 40: 0 deg 1200 ms, settle 1200 ms"]. *)
+
 val move_toward : player:point -> Swsh_readers.Wooloo_flock.blob -> move
 (** The next move for this target. In order: in its column (within its radius
     and {!clearance_px} sideways) and not below it, a 500 ms {!Sidestep} away

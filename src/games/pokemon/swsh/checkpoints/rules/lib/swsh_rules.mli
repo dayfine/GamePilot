@@ -73,12 +73,13 @@ type walk_route = {
 
 type herd = {
   max_steps : int;
-      (** Most chase steps (one look and one move toward a Wooloo) before the
-          herd fails [herd_out_of_steps]. *)
+      (** Most steps (one look and one hold) before the herd fails
+          [herd_out_of_steps]. *)
   stall_steps : int;
-      (** Chase steps in a row without progress before the herd sweeps the pen
-          again. *)
+      (** Chase steps in a row without progress before the herd stops chasing
+          until the sweep's next goal. *)
   lanes : int;  (** Lanes a sweep walks north, west to east. *)
+  step_ms : int;  (** The longest hold of one sweep step, with a look after. *)
   lane_ms : int;
       (** How long the stick is held east from one lane to the next. *)
   max_sweeps : int;

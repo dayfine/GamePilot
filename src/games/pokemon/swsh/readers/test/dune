@@ -35,3 +35,16 @@
   gamepilot.switch
   gamepilot.swsh_readers
   image_probe_fixtures))
+
+(test
+ (name test_wooloo_mat)
+ (modules test_wooloo_mat)
+ (deps
+  (glob_files fixtures/wooloo*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.swsh_readers
+  image_probe_fixtures))

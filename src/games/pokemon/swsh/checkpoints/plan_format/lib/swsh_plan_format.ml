@@ -184,10 +184,12 @@ let align_camera ~where args =
   | Ok () -> Ok (T.Action.Align_camera { landmark })
   | Error detail -> F.error "%s%s" where detail
 
-(* The first pen took about 40 steps to reach 16 of its 20 Wooloo. *)
-let default_herd_max_steps = 150
-let default_herd_stall_steps = 30
+(* A step is a look and a hold of up to about 2.5 s, most of them half a
+   second: 600 steps outlast the engine's default event limit. *)
+let default_herd_max_steps = 600
+let default_herd_stall_steps = 15
 let default_herd_lanes = 4
+let default_herd_step_ms = 500
 let default_herd_lane_ms = 1000
 let default_herd_max_sweeps = 3
 
@@ -199,7 +201,15 @@ let positive_count ~where args name ~default =
   | Some _ -> F.error "%s%s must be positive." where name
 
 let herd_fields =
-  [ "max_steps"; "stall_steps"; "lanes"; "lane_ms"; "max_sweeps"; "south_wall" ]
+  [
+    "max_steps";
+    "stall_steps";
+    "lanes";
+    "step_ms";
+    "lane_ms";
+    "max_sweeps";
+    "south_wall";
+  ]
 
 let herd_wooloo ~where args =
   let* () = known_fields_only ~where herd_fields args in
@@ -207,11 +217,12 @@ let herd_wooloo ~where args =
   let* max_steps = count "max_steps" ~default:default_herd_max_steps in
   let* stall_steps = count "stall_steps" ~default:default_herd_stall_steps in
   let* lanes = count "lanes" ~default:default_herd_lanes in
+  let* step_ms = count "step_ms" ~default:default_herd_step_ms in
   let* lane_ms = count "lane_ms" ~default:default_herd_lane_ms in
   let* max_sweeps = count "max_sweeps" ~default:default_herd_max_sweeps in
   let+ south_wall = F.bool_or ~where ~default:false "south_wall" args in
   T.Action.Herd_wooloo
-    { max_steps; stall_steps; lanes; lane_ms; max_sweeps; south_wall }
+    { max_steps; stall_steps; lanes; step_ms; lane_ms; max_sweeps; south_wall }
 
 let action_of_plan ~game:_ = function
   | "walk" -> Some walk

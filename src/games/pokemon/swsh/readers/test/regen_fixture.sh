@@ -5,6 +5,7 @@
 #   captures, JPEG quality 80 at 1080p);
 # - fixtures/wooloo.probes.jsonl from images/wooloo/*.jpg (Turffield's Gym
 #   mission: 1080p captures at JPEG quality 80 and 640x360 run frames), and
+#   fixtures/wooloo_mat.probes.jsonl, the mat's probe on the same frames, and
 #   fixtures/wooloo.shifted.probes.jsonl from the same frames with their
 #   colours shifted by dev/reader_fixtures/shift_frame.py, which needs Pillow
 #   ($SHIFT_PYTHON, default python3; e.g. "uv run --with pillow python3").
@@ -27,6 +28,9 @@ cp "$here"/images/wooloo/*.jpg "$work/wooloo"
 "_build/default/$here/write_probe_spec.exe" wooloo > "$work/wooloo.json"
 (cd "$work/wooloo" && "$tool" --spec ../wooloo.json --viewport native $(ls *.jpg)) \
   > "$here/fixtures/wooloo.probes.jsonl"
+"_build/default/$here/write_probe_spec.exe" wooloo_mat > "$work/wooloo_mat.json"
+(cd "$work/wooloo" && "$tool" --spec ../wooloo_mat.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/wooloo_mat.probes.jsonl"
 frames=$(cd "$work/wooloo" && ls *.jpg)
 # shellcheck disable=SC2086
 (cd "$work/wooloo" && $shift_python "$repo/dev/reader_fixtures/shift_frame.py" ../shifted $frames)

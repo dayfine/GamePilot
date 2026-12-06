@@ -1,104 +1,108 @@
-(** Sword and Shield, Turffield's Gym mission: the legs of one sweep of a pen. A
-    Wooloo rolls ahead of the player, so walking north up a lane pushes what is
-    in it toward the mat. New code, no fork counterpart.
+(** Sword and Shield, Turffield's Gym mission: where a sweep of a pen walks, in
+    short steps with a look after each. A Wooloo rolls ahead of the player, so
+    walking north up a lane pushes what is in it toward the mat; the herd leaves
+    the lane to chase wool it sees elsewhere, and the sweep carries on toward
+    the same goal afterwards. New code, no fork counterpart.
 
     The herd starts on the pen's south edge (the plan's walk puts the player
     there), its start row: a pen that opens south into the last one has no south
-    wall, and a walk south would run back into the last pen. A sweep goes west
-    to the wall, then walks lanes west to east: north until a wall (the far end,
-    or a hedge), back south for as long as that took, and a timed step east to
-    the next lane. Every other sweep starts half a lane east, to cover the
-    strips between the last sweep's lanes. A sweep after the first finds the
-    start row again by its west wall: north to the wall there, then south for as
-    long as the first sweep's first lane took to go north.
+    wall. A sweep goes back to the start row, west to the wall, then walks lanes
+    west to east: to the lane's column, north to the far wall, and back to the
+    start row. Every other sweep's lanes are half a lane east. A pen closed to
+    the south ([south_wall]) is swept from its south wall instead: each return
+    south is to the wall.
 
-    A pen closed to the south ([south_wall]) is swept from its south wall
-    instead: south and west to the corner, and each lane back down to the wall.
-*)
+    Where the player is comes from the holds: how long each moved (not the time
+    it stood against something) east and north, in ms of stick, from the west
+    wall and the start row ({!position}). The west wall, and the south wall of a
+    closed pen, reset it.
 
-(** What a leg is for. *)
-type purpose =
-  | South_wall  (** South to the pen's south wall. *)
-  | West_wall  (** West to its west wall. *)
-  | Anchor_north  (** North by the west wall, to find the start row again. *)
-  | Start_row  (** South from there, back to the start row. *)
-  | Half_lane  (** A half-lane step east, on an offset sweep. *)
-  | Lane_north of int  (** Up lane [n] (from 0, west to east). *)
-  | Lane_south of int  (** Back down lane [n]. *)
-  | Next_lane of int  (** East from lane [n] to lane [n + 1]. *)
+    A goal ends when two steps in a row do not move (a wall, or a hedge that
+    blocks a lane), when the position reaches it, or after 60 steps. *)
 
-(** How a leg ends. *)
-type stop =
-  | Wall  (** At a wall (a motion-flow stall), or after [hold_ms] at most. *)
-  | Timed  (** After [hold_ms]. *)
-  | Mirror
-      (** After as long as the wall leg before it walked: back to where that leg
-          started. *)
-
-type leg = {
-  purpose : purpose;
-  heading_deg : float;  (** Stick heading, clockwise from screen up. *)
-  hold_ms : int;  (** The hold, a wall leg's longest, or a mirror's longest. *)
-  stop : stop;
+type position = {
+  east_ms : float;  (** East of the west wall. *)
+  north_ms : float;  (** North of the start row. *)
 }
-(** One stick hold of a sweep. *)
+(** Where the player is, in ms of stick. *)
 
-val wall_ms : int
-(** The longest a wall leg holds before it counts as there: 8 s, as the plans'
-    walks to a wall. *)
+val origin : position
+(** On the start row, at the west wall. *)
 
-val offset : sweep:int -> bool
-(** Whether sweep [n] (from 1) starts half a lane east: the even ones. *)
+val moved : position -> heading_deg:float -> moved_ms:float -> position
+(** After a hold toward a heading (0, 90, 180 or 270; others move nothing) that
+    moved for [moved_ms]. *)
 
-val legs :
-  south_wall:bool ->
-  start_row_ms:int option ->
-  lanes:int ->
-  lane_ms:int ->
-  offset:bool ->
-  leg list
-(** The legs of one sweep, in order. [start_row_ms] is how far south of the wall
-    the start row is by the west wall, for a sweep after the first; with [None]
-    (the first sweep) the player is on the start row already. *)
+(** What a goal walks to. *)
+type kind =
+  | South_wall  (** South until a wall: the south wall of a closed pen. *)
+  | West_wall  (** West until a wall. *)
+  | Start_row  (** South to the start row. *)
+  | Column  (** East or west to the lane's column. *)
+  | Far_wall  (** North until a wall: the far end or a hedge. *)
 
-val back_ms : walked_ms:float -> int
-(** How long to walk back over a wall leg that took [walked_ms]: that, less the
-    300 ms the player stands at the wall before the motion-flow stall calls it
-    one, so the way back stops short rather than past where it started. *)
+type goal = { kind : kind; lane : int option  (** From 0, west to east. *) }
+(** One goal of a sweep. *)
 
-val at_start_row : purpose -> bool
-(** Whether this leg ends on the start row before the lanes, where a sweep after
-    the first looks for Wooloo: {!South_wall} or {!Start_row}. *)
-
-val purpose_name : purpose -> string
-(** ["west wall"], ["lane 2 north"] and the like, lanes counted from 1. *)
-
-type tally = {
+type t = {
   number : int;  (** The sweep's number, from 1. *)
-  started_ms : float;  (** When it started. *)
-  first_wool : int option;  (** Wool in view at its first lane's start. *)
-  last_wool : int;  (** Wool in view at its last lane's end so far. *)
-  lane_started_ms : float;  (** When the current lane started. *)
-  lane_wool : int;  (** Wool in view at the current lane's start. *)
+  lane_ms : int;  (** Stick ms between lanes. *)
+  goals : goal list;  (** What is left, the current goal first. *)
+  position : position;
+  stalls : int;  (** Steps in a row on the current goal that did not move. *)
+  goal_steps : int;  (** Steps on the current goal. *)
 }
-(** One sweep's record, for its lane and sweep lines. *)
+(** A sweep under way. *)
 
-val start_tally : number:int -> now:float -> tally
-(** Sweep [number] starts at [now]. *)
+val start :
+  number:int -> south_wall:bool -> lanes:int -> lane_ms:int -> position -> t
+(** Sweep [number] from where the player is. *)
 
-val name : tally -> string
-(** ["sweep 2 (half a lane east)"]. *)
+val settle : t -> t
+(** Drop the goals the position has reached. *)
 
-val lane_started : tally -> now:float -> wool:int -> tally
-(** A lane starts with this much wool in view. *)
+type step = { heading_deg : float; hold_ms : int }
+(** One short hold. *)
 
-val lane_ended : tally -> now:float -> lane:int -> wool:int -> tally * string
-(** Lane [lane] (from 0) ends with this much wool in view, and its log line: its
-    time and the wool at its start and end. *)
+val next_step : t -> step_ms:int -> step option
+(** The current goal's next hold, at most [step_ms] (less to stop on a row or
+    column); [None] when the sweep is done. Call after {!settle}. *)
 
-val sweep_line : tally -> now:float -> string
-(** The sweep's log line: its time and the wool at its start and end. *)
+val after_step : t -> step -> moved_ms:float -> stalled:bool -> t * goal option
+(** Count a sweep step that moved for [moved_ms] (and whether it stalled), and
+    the goal it ended, if it did. *)
 
-val leg_line : tally -> leg -> hold_ms:int -> took_ms:float -> string
-(** A leg's log line: what it was for, its heading, the hold asked (a wall leg's
-    longest, a mirror's measured way back) and how long it took. *)
+val chased : t -> heading_deg:float -> moved_ms:float -> t
+(** A chase hold moved the player: only the position changes. *)
+
+val step_text : step -> goal option -> string
+(** A sweep step for the log: ["walk 0 deg 500 ms, lane 1 far wall reached"]. *)
+
+val goal_name : goal -> string
+(** ["west wall"], ["lane 2 far wall"] and the like, lanes counted from 1. *)
+
+val describe : t -> string
+(** ["sweep 1, lane 2 far wall, 1.2 s E 3.4 s N"]: the sweep, its current goal
+    and the position. *)
+
+type lane_mark = {
+  lane : int;  (** From 0. *)
+  started_ms : float;  (** When its first goal started. *)
+  wool : int;  (** Wool in the pen then. *)
+}
+(** The lane under way, for its log line. *)
+
+val lane_change :
+  t ->
+  lane_mark option ->
+  now:float ->
+  wool:int ->
+  lane_mark option * string option
+(** Follow the lanes as the current goal changes: a new lane starts a mark, and
+    a lane left behind (or the sweep's end) gives its {!lane_line}. *)
+
+val lane_line : number:int -> lane:int -> ms:float -> wool:int * int -> string
+(** A lane's log line: its time and the wool in the pen at its start and end. *)
+
+val sweep_line : number:int -> ms:float -> wool:int * int -> string
+(** A sweep's log line, the same for the whole sweep. *)

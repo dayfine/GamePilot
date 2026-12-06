@@ -248,6 +248,11 @@ let mk_mash_steps ~menu_steps ~log : Mash_control.game_steps =
     log;
   }
 
+(* What a walk does about a battle: mash through it, fighting a trainer. *)
+let clear_for_herd mash_steps () =
+  Mash_control.mash_until_overworld ~flee:true mash_steps ~b_after_a:false
+    ~timeout_ms:default_mash_timeout_ms
+
 let make_steps ~options ~picture ~log ~menu_steps ~dialogue :
     Story_checkpoint.game_steps =
   let options_steps = mk_options_steps ~log in
@@ -270,7 +275,8 @@ let make_steps ~options ~picture ~log ~menu_steps ~dialogue :
           ~timeout_ms:(Option.value ~default:default_mash_timeout_ms timeout_ms));
     open_menu = (fun () -> Menu_control.open_menu menu_steps);
     align_camera = Live_camera.align ~picture ~log;
-    herd_wooloo = Live_herd.run ~picture ~log menu_steps;
+    herd_wooloo =
+      Live_herd.run ~picture ~log ~clear_screen:(clear_for_herd mash_steps);
     load_map = Route_maps.load;
     game_actions =
       game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
