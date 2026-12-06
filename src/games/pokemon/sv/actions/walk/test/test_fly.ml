@@ -1,4 +1,4 @@
-(* Overworld_menu.fly: the map's "Switching between Maps" tutorial page is
+(* Overworld_menu.fly: the cursor moved in the route's pulses; the map's "Switching between Maps" tutorial page is
    closed with A before the region switch, as a press while it shows is
    dropped, and a page that never closes fails as map_failed; R is pressed
    until Map_region reads the route's region, at most twice (R cycles the
@@ -26,7 +26,7 @@ type stage = Overworld | Map | Menu | Prompt
    spot?" prompt (on the other, back to the map), and A on the prompt flies
    back to the overworld. *)
 let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
-    ~cycle ~start ~tutorial_pages () =
+    ?(sticks = ref []) ~cycle ~start ~tutorial_pages () =
   let clock = ref 0. in
   let pressed = ref [] in
   let stage = ref Overworld in
@@ -64,7 +64,9 @@ let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
     List.iter
       (function
         | Wire.Wait { wait_ms } -> clock := !clock +. float_of_int wait_ms
-        | Wire.Press { buttons; hold_ms; cooldown_ms; _ } ->
+        | Wire.Press { buttons; hold_ms; cooldown_ms; left_stick; _ } ->
+            if Option.is_some left_stick then
+              sticks := (hold_ms, cooldown_ms) :: !sticks;
             List.iter press buttons;
             clock := !clock +. float_of_int (hold_ms + cooldown_ms))
       commands
@@ -101,8 +103,16 @@ let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
   in
   (steps, fun () -> List.rev !pressed)
 
+let south_pulse : Sv_rules.Fly_route.pulse =
+  { stick = (0., -1.); hold_ms = 140 }
+
 let to_paldea : Sv_rules.Fly_route.t =
-  { switch_to = Some Paldea; stick = (0., -1.); hold_ms = 1000 }
+  {
+    switch_to = Some Paldea;
+    east_px = 0.;
+    north_px = -135.;
+    pulses = [ south_pulse; south_pulse; south_pulse ];
+  }
 
 let fly ?(route = to_paldea) steps =
   OM.fly steps ~zoom:Keep_zoom ~route
@@ -138,6 +148,17 @@ let test_one_r_from_blueberry _ =
   in
   assert_that (fly steps) is_ok;
   assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; R; A; A; A ])
+
+(* Each pulse is held and released 250 ms before the next; the last 800 ms
+   before A. *)
+let test_pulses_released_between _ =
+  let sticks = ref [] in
+  let steps, _ =
+    fake_game ~sticks ~cycle:two_maps ~start:Paldea ~tutorial_pages:0 ()
+  in
+  assert_that (fly ~route:{ to_paldea with switch_to = None } steps) is_ok;
+  assert_that (List.rev !sticks)
+    (equal_to [ (140, 250); (140, 250); (140, 800) ])
 
 let test_two_rs_from_kitakami _ =
   let steps, pressed =
@@ -225,6 +246,8 @@ let () =
            >:: test_two_rs_from_kitakami;
            "a region never read fails after two Rs" >:: test_unread_region_fails;
            "a fly within one region presses no R" >:: test_same_region_no_r;
+           "the cursor moves in pulses, released between"
+           >:: test_pulses_released_between;
            "a menu with no Fly here fails at once"
            >:: test_no_fly_here_fails_at_once;
            "a dropped A on the map is pressed again"

@@ -92,10 +92,17 @@ type map_zoom = Sv_rules.Action.map_zoom = Keep_zoom | Zoom_in | Zoom_out
 type region = Sv_rules.Fly_route.region = Paldea | Kitakami | Blueberry
 [@@deriving show]
 
-type fly_route = Sv_rules.Fly_route.t = {
-  switch_to : region option;
+type fly_pulse = Sv_rules.Fly_route.pulse = {
   stick : float * float;
   hold_ms : int;
+}
+[@@deriving show]
+
+type fly_route = Sv_rules.Fly_route.t = {
+  switch_to : region option;
+  east_px : float;
+  north_px : float;
+  pulses : fly_pulse list;
 }
 [@@deriving show]
 
@@ -161,21 +168,24 @@ let refused kind args message _ =
   assert_that (decode kind args)
     (is_error_and_holds (equal_to ~printer:Fun.id (where ^ message)))
 
-(* A fly's route within rounding of the stick and hold measured on the
-   console: the stick to 2 decimals, the hold to the ms. *)
-let fly_measured args ~switch_to ~stick:(x, y) ~hold_ms _ =
-  let round2 v = Float.round (v *. 100.) /. 100. in
-  let rounded = function
+(* A fly's route: its map and the cursor's move in px, which the pulses
+   follow (Sv_rules.Fly_route). *)
+let fly_measured args ~switch_to ~east_px ~north_px _ =
+  let moved = function
     | Ok (Fly { route; _ }) ->
-        let sx, sy = route.stick in
-        Ok { route with stick = (round2 sx, round2 sy) }
+        Ok (route.switch_to, route.east_px, route.north_px)
     | Ok _ -> Error "not a fly"
     | Error e -> Error e
   in
   assert_that
-    (rounded (decode "fly" args))
+    (moved (decode "fly" args))
     (is_ok_and_holds
-       (equal_to ~printer:show_fly_route { switch_to; stick = (x, y); hold_ms }))
+       (equal_to
+          ~printer:(fun (r, e, n) ->
+            Printf.sprintf "%s %.0f %.0f"
+              (Option.fold ~none:"same map" ~some:show_region r)
+              e n)
+          (switch_to, east_px, north_px)))
 
 let walk_of = function Walk walk -> Some walk | _ -> None
 
@@ -590,14 +600,14 @@ let decode_cases =
           "heal_max_uses must be non-negative.";
     "fly within Paldea: from Cortondo Gym, as 02.10 measured it"
     >:: fly_measured {|{"from": "cortondo_gym", "to": "naranja_uva_academy"}|}
-          ~switch_to:None ~stick:(0.98, 0.2) ~hold_ms:1605;
+          ~switch_to:None ~east_px:477. ~north_px:97.;
     "fly from Kitakami: Paldea's map, from Area Zero, as 02.13 measured it"
     >:: fly_measured {|{"from": "mossui_town", "to": "naranja_uva_academy"}|}
-          ~switch_to:(Some Paldea) ~stick:(-0.16, -0.99) ~hold_ms:1075;
+          ~switch_to:(Some Paldea) ~east_px:(-52.) ~north_px:(-321.);
     "fly from Blueberry: Paldea's map, from Area Zero"
     >:: fly_measured
           {|{"from": "blueberry_academy", "to": "naranja_uva_academy"}|}
-          ~switch_to:(Some Paldea) ~stick:(-0.16, -0.99) ~hold_ms:1075;
+          ~switch_to:(Some Paldea) ~east_px:(-52.) ~north_px:(-321.);
     ( "fly zoom out" >:: fun _ ->
       assert_that
         (decode "fly"

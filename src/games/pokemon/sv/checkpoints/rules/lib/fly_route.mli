@@ -1,15 +1,23 @@
 (** Where a plan's [fly] moves the map's cursor, from the places it names: the
-    map of the region to fly to, and a straight stick tilt from where the cursor
-    starts to the place. Pure: the places come from SV's fly places table
-    ([Sv_fly_places.Fly_place_table]).
+    map of the region to fly to, and the cursor's move from where it starts to
+    the place, as short stick pulses. Pure: the places come from SV's fly places
+    table ([Sv_fly_places.Fly_place_table]).
 
-    A place's point is in "ms of full stick tilt at the map's default zoom": the
-    map's own coordinates are not known, and the cursor's speed was measured
-    only as stick time (about 0.91 px per ms at that zoom on console A). The map
-    opens on the player's region with the cursor on the player, so a fly within
-    one region starts at the plan's [from] place; after a switch to another
-    region's map the cursor sits on that region's anchor (Paldea's Great
-    Crater), so the fly starts there instead. *)
+    A place's point is in pixels of the map at its default zoom in a 640-wide
+    frame (a third of 1080p's), where the map is centred on the cursor: the
+    map's own coordinates are not known. The map opens on the player's region
+    with the cursor on the player, so a fly within one region starts at the
+    plan's [from] place; after a switch to another region's map the cursor sits
+    on that region's anchor (Paldea's Great Crater), so the fly starts there
+    instead.
+
+    The cursor speeds up on a long hold, so one long hold misses a far place.
+    The move is cut instead into pulses along x then y, each held at most 150 ms
+    and released before the next, so each starts from rest. One hold of [ms]
+    moved the map [7 + 0.27 * ms] px: 48, 89 and 131 px for 152, 302 and 460 ms
+    (from the Academy toward Mesagoza East's Pokémon Center). An axis's pulses
+    are equal, as many as keep each under 150 ms; an axis under 3 px gets none.
+*)
 
 (** One of SV's three maps; R on the map cycles Blueberry, Paldea, Kitakami. *)
 type region =
@@ -24,8 +32,8 @@ val region_of_name : string -> region option
 (** {!region_name} read back. *)
 
 type point = { x : float; y : float }
-(** A point on a region's map in ms of full stick tilt at default zoom; [x]
-    grows east, [y] north. *)
+(** A point on a region's map in px at default zoom (640-wide frame); [x] grows
+    east, [y] north. *)
 
 type place = {
   name : string;  (** The table's name for it (["naranja_uva_academy"]). *)
@@ -34,24 +42,31 @@ type place = {
 }
 (** A fly place as the table holds it. *)
 
+type pulse = {
+  stick : float * float;
+      (** The left stick's unit tilt along one axis ([x] right, [y] up). *)
+  hold_ms : int;  (** How long the stick is held. *)
+}
+(** One stick pulse on the map. *)
+
 type t = {
   switch_to : region option;
       (** The region's map to switch to before moving; [None] to stay on the map
           the app opens on. *)
-  stick : float * float;
-      (** The left stick's unit tilt ([x] right, [y] up), [(0., 0.)] when the
-          cursor already sits on the place. *)
-  hold_ms : int;  (** How long the stick is held. *)
+  east_px : float;  (** The cursor's move east, in map px (west below 0). *)
+  north_px : float;  (** The cursor's move north, in map px. *)
+  pulses : pulse list;
+      (** The move's pulses: east or west, then north or south. *)
 }
 (** The map's region and the cursor's move for one fly. *)
 
 val plan : from:place -> to_:place -> anchor:place option -> (t, string) result
 (** The fly from [from] to [to_]. Within one region the cursor starts on [from];
     across regions it starts on [anchor], the target region's anchor, and the
-    map is switched to [to_]'s region. The stick points from the start to
-    [to_]'s point, held for their distance rounded to the ms. An [Error] names
-    the place (or the missing anchor) with no measured point. *)
+    map is switched to [to_]'s region. The move is [to_]'s point less the
+    start's, in pulses. An [Error] names the place (or the missing anchor) with
+    no measured point. *)
 
 val to_string : t -> string
-(** ["map paldea, stick (-0.16, -0.99) 1075ms"], the map left out when it stays.
-*)
+(** ["map paldea, cursor -52 px east, -321 px north (2 x 149 ms west, 7 x 144 ms
+     south)"], the map left out when it stays. *)
