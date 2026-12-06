@@ -6,6 +6,7 @@ type game_steps = {
   mash_until_overworld :
     flee:bool -> b_after_a:bool -> (unit, Engine_run.Failure.cause) result;
   open_menu : unit -> (unit, Engine_run.Failure.cause) result;
+  align_camera : Camera_aim.landmark -> (unit, Engine_run.Failure.cause) result;
   load_map : string -> (Pokemon_waypoint.Waypoint_map.t, string) result;
   game_actions : (string * Swsh_engine.Game.game_action) list;
   read_position : unit -> Swsh_engine.Pose.observed option;
@@ -69,6 +70,23 @@ let endpoint_reached steps (remaining : Swsh_rules.walk) =
       | Screen_walk.Overworld | Screen_walk.Battle | Screen_walk.Unknown ->
           false)
 
+(* A door holds the player still a moment before its fade, which the motion
+   check reads as a stall: 02.01's station door stalled on the threshold and the
+   sidestep that followed walked on inside (2026-12-05). A walk that ends on an
+   endpoint looks for it a little before checking control. *)
+let endpoint_grace_polls = 5
+let endpoint_poll_ms = 200
+
+let endpoint_follows steps (remaining : Swsh_rules.walk) =
+  let rec poll n =
+    if endpoint_reached steps remaining then true
+    else if n <= 0 then false
+    else (
+      steps.walk.submit (Wire.Wait { wait_ms = endpoint_poll_ms });
+      poll (n - 1))
+  in
+  Option.is_some remaining.endpoint && poll endpoint_grace_polls
+
 let rec run_walk steps ~clear_battles walk battles_left sidesteps_left =
   match Screen_walk.run_step steps.walk walk with
   | Screen_walk.Done -> Ok ()
@@ -105,6 +123,16 @@ and try_sidestep steps ~clear_battles (remaining : Swsh_rules.walk)
 
 and recover_stall steps ~clear_battles remaining ~slide_heading_deg ~cause
     battles_left sidesteps_left =
+  if endpoint_follows steps remaining then (
+    steps.log
+      "SwSh walk: endpoint appeared right after the stall; stopping walk.";
+    Ok ())
+  else
+    recover_stall_in_control steps ~clear_battles remaining ~slide_heading_deg
+      ~cause battles_left sidesteps_left
+
+and recover_stall_in_control steps ~clear_battles remaining ~slide_heading_deg
+    ~cause battles_left sidesteps_left =
   match steps.walk.confirm_control () with
   | Error _ when (not clear_battles) && Option.is_some remaining.endpoint ->
       steps.log
@@ -171,6 +199,17 @@ let walk_route steps (route : Swsh_rules.walk_route) =
   List.iter (fun leg -> steps.log (leg_line route.map leg)) legs;
   Screen_walk.run_waypoint_legs ~style:route.route_style steps.walk legs
 
+(* The camera keeps swinging a moment after the stick is let go. *)
+let camera_settle_ms = 300
+
+let turn_camera steps ~x ~hold_ms =
+  match Wire.stick x 0. with
+  | Error detail -> Error (Failure.cause "turn_camera" detail)
+  | Ok right_stick ->
+      steps.walk.submit
+        (Wire.press ~right_stick ~hold_ms ~cooldown_ms:camera_settle_ms []);
+      Ok ()
+
 let run_own steps _ : Swsh_rules.Action.t -> _ = function
   | Walk walk -> run_walk steps ~clear_battles:false walk 0 max_stall_sidesteps
   | Walk_clearing_battles walk ->
@@ -180,6 +219,8 @@ let run_own steps _ : Swsh_rules.Action.t -> _ = function
   | Mash_until_overworld { b_after_a } ->
       steps.mash_until_overworld ~flee:false ~b_after_a
   | Open_menu -> steps.open_menu ()
+  | Turn_camera { x; hold_ms } -> turn_camera steps ~x ~hold_ms
+  | Align_camera { landmark } -> steps.align_camera landmark
 
 let checkpoint_game_steps steps : Swsh_engine.Game.t =
   {

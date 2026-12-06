@@ -1,4 +1,7 @@
 (library
  (name swsh_rules)
  (public_name gamepilot.swsh_rules)
- (libraries gamepilot.engine_rules gamepilot.engine_postcondition))
+ (libraries
+  gamepilot.camera_aim
+  gamepilot.engine_rules
+  gamepilot.engine_postcondition))

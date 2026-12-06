@@ -107,6 +107,7 @@ let fake_game_steps ~load_map screens =
       walk;
       mash_until_overworld = (fun ~flee:_ ~b_after_a:_ -> unsupported ());
       open_menu = unsupported;
+      align_camera = (fun _ -> unsupported ());
       load_map;
       game_actions = [];
       read_position = (fun () -> None);

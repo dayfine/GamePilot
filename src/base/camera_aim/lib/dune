@@ -1,0 +1,3 @@
+(library
+ (name camera_aim)
+ (public_name gamepilot.camera_aim))

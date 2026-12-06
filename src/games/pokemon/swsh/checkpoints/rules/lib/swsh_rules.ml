@@ -39,6 +39,8 @@ module Action = struct
     | Walk_route of walk_route
     | Mash_until_overworld of { b_after_a : bool }
     | Open_menu
+    | Turn_camera of { x : float; hold_ms : int }
+    | Align_camera of { landmark : Camera_aim.landmark }
 
   let walk_prefix = function
     | Steer -> "walk"
@@ -79,6 +81,13 @@ module Action = struct
     | Mash_until_overworld { b_after_a = true } -> "mash A/B until overworld"
     | Mash_until_overworld { b_after_a = false } -> "mash A until overworld"
     | Open_menu -> "open menu"
+    | Turn_camera { x; hold_ms } ->
+        Printf.sprintf "turn camera %s for %d ms"
+          (if x > 0. then "right" else "left")
+          hold_ms
+    | Align_camera { landmark } ->
+        Printf.sprintf "aim camera at %s (x %d, within %d px)" landmark.template
+          landmark.target_x landmark.tolerance_px
 end
 
 module Postconditions =
@@ -96,3 +105,15 @@ let ends_at _ = None
 let position = Postconditions.position
 let end_place _ = None
 let can_change _ _ = true
+
+(* Measured on 02.01 (2026-12-05): 50 ms of full tilt moved the station clock
+   122 px and the shortest tap (30 ms) about 60 px. Aim a little short so a tap
+   does not overshoot; the next tap closes the rest. *)
+let camera_tap_rate : Camera_aim.tap_rate =
+  {
+    ms_per_hundred_px = 35;
+    min_tap_ms = 30;
+    max_tap_ms = 250;
+    min_tap_px = 60;
+    right_moves_scene_left = true;
+  }

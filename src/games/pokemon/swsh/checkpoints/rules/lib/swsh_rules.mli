@@ -77,6 +77,16 @@ module Action : sig
     | Mash_until_overworld of { b_after_a : bool }
         (** Mash A (and B when [b_after_a]) until X confirms free control. *)
     | Open_menu  (** Press X until the main menu opens. *)
+    | Turn_camera of { x : float; hold_ms : int }
+        (** Hold the right stick at [x] (-1 left .. 1 right) for [hold_ms]: in a
+            free-camera zone this turns the camera around the player, so the
+            next leg's heading 0 points somewhere new. One continuous hold turns
+            the same amount each time; the same total split into taps does not.
+        *)
+    | Align_camera of { landmark : Camera_aim.landmark }
+        (** Tap the right stick until the far landmark the plan declares sits
+            where the next leg needs it: the closed-loop aim before a leg too
+            narrow for {!Turn_camera} alone. *)
 
   include Engine_rules.ACTION with type t := t
 end
@@ -101,3 +111,8 @@ val can_change :
   Engine_postcondition.Postcondition.result ->
   bool
 (** Treat any event as potentially changing the promised facts. *)
+
+val camera_tap_rate : Camera_aim.tap_rate
+(** How SwSh's free camera answers right-stick taps, for {!Action.Align_camera}:
+    about 35 ms per 100 px, taps of 30 to 250 ms, the shortest moving about 60
+    px, a right turn moving the scene left. *)

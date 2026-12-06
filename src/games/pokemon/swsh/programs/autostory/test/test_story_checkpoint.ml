@@ -102,6 +102,7 @@ let run ?(start = route) ?(finish = entrance) ?(free = true)
         walk;
         mash_until_overworld = (fun ~flee:_ ~b_after_a:_ -> unsupported "mash");
         open_menu = (fun () -> unsupported "open_menu");
+        align_camera = (fun _ -> unsupported "align_camera");
         game_actions = [];
         run_builtin;
         save = (fun () -> unsupported "save");
@@ -234,6 +235,7 @@ let test_use_potion () =
         };
       mash_until_overworld = (fun ~flee:_ ~b_after_a:_ -> unsupported "mash");
       open_menu = (fun () -> unsupported "open_menu");
+      align_camera = (fun _ -> unsupported "align_camera");
       game_actions = [ ("use_potion", fun _ _ -> Menu.use_potion menu_steps) ];
       load_map = (fun _ -> Error "no maps");
       read_position = (fun () -> None);
@@ -279,7 +281,10 @@ let test_walk_clearing_battles_endpoint_during_stall () =
     let mashed = ref 0 in
     let confirm_q = ref [ true; false; true ] in
     let screen_q =
-      ref ([ Walk.Overworld; post_confirm_obs ] @ after_mash_obs)
+      (* The walk's endpoint grace polls read six frames before recovery. *)
+      ref
+        ((Walk.Overworld :: List.init 6 (fun _ -> Walk.Overworld))
+        @ (post_confirm_obs :: after_mash_obs))
     in
     let race_q =
       ref
@@ -332,6 +337,7 @@ let test_walk_clearing_battles_endpoint_during_stall () =
             incr mashed;
             Ok ());
         open_menu = (fun () -> Ok ());
+        align_camera = (fun _ -> Ok ());
         game_actions = [];
         load_map = (fun _ -> Error "no maps");
         read_position = (fun () -> None);
@@ -423,6 +429,7 @@ let run_wall_walk ~clear_battles ~confirm_results ~race_batches walk =
           incr mashes;
           Ok ());
       open_menu = (fun () -> unsupported "open_menu");
+      align_camera = (fun _ -> unsupported "align_camera");
       game_actions = [];
       load_map = (fun _ -> Error "no maps");
       read_position = (fun () -> None);
@@ -524,25 +531,73 @@ let () =
   check_walk_args (("earliest_end_ms", `Int 201) :: args) "args.earliest_end_ms";
   check_walk_args [ ("legs", leg 0); ("end", `String "fade_black") ] "args.legs";
   check_walk_args [ ("legs", leg 200) ] "args.end";
+  (* align_camera: the plan declares its landmark; a tolerance under half the
+     shortest tap's movement, or a template outside the assets folder, is
+     refused. *)
+  let landmark ?(template = "clock.png") ?(tolerance = 30) () =
+    [
+      ("template", `String template);
+      ( "area",
+        `Assoc
+          [ ("x", `Int 400); ("y", `Int 40); ("w", `Int 1100); ("h", `Int 360) ]
+      );
+      ("target_x", `Int 882);
+      ("tolerance_px", `Int tolerance);
+    ]
+  in
+  let align_camera args =
+    match Swsh_plan_format.action_of_plan ~game:"swsh" "align_camera" with
+    | None -> failwith "missing align_camera decoder"
+    | Some decode -> decode ~where:"args." args
+  in
+  (match align_camera (landmark ()) with
+  | Ok (Swsh_rules.Action.Align_camera { landmark }) ->
+      assert (landmark.target_x = 882 && landmark.max_score = 0.012)
+  | Ok _ -> failwith "expected align_camera"
+  | Error reason -> failwith reason);
+  List.iter
+    (fun args ->
+      match align_camera args with
+      | Ok _ -> failwith "bad align_camera args accepted"
+      | Error _ -> ())
+    [
+      landmark ~tolerance:12 ();
+      landmark ~template:"../clock.png" ();
+      landmark ~template:"clock.jpg" ();
+      ("extra", `Int 1) :: landmark ();
+    ];
   (* Obstacle stall recovery: leg 1 stalls on slice 2, confirm_control succeeds,
      Story_checkpoint prepends a 600 ms +60 deg sidestep and resumes the
      remaining leg until Fade_black. *)
   let stall_slice1 = stalled_frames ~start_ms:0.0 5 in
   let stall_slice2 = stalled_frames ~start_ms:250.0 6 in
   let sidestep = expected_hold ~degrees:60. 600 in
+  (* Before checking control, a walk with an endpoint looks for it 6 times,
+     200 ms apart: a door holds the player still before its fade. *)
+  let grace_reads = List.init 6 (fun _ -> Walk.Overworld) in
+  let grace = List.init 5 (fun _ -> Input (Wire.Wait { wait_ms = 200 })) in
   assert (
     run
       ~race_batches:[ []; stall_slice1; stall_slice2; []; []; [] ]
-      [ Overworld; Overworld; Overworld; Overworld; fade ]
+      (grace_reads @ [ Overworld; Overworld; Overworld; Overworld; fade ])
     = ( Ok (),
-        [ Confirm; right; up; up; Confirm; Confirm; sidestep; up; up; Save ] ));
+        [ Confirm; right; up; up ] @ grace
+        @ [ Confirm; Confirm; sidestep; up; up; Save ] ));
+  (* The door's fade shows during the grace polls: the walk ends there, no
+     sidestep. *)
+  assert (
+    run
+      ~race_batches:[ []; stall_slice1; stall_slice2 ]
+      [ Overworld; Overworld; Overworld; fade ]
+    = ( Ok (),
+        [ Confirm; right; up; up; Input (Wire.Wait { wait_ms = 200 }); Save ] ));
   (* Transition/cutscene completion: leg 1 stalls on slice 2 and confirm_control
      fails on a non-battle walk with an endpoint -> treated as endpoint reached. *)
   assert (
     run ~confirm_results:[ true; false ]
       ~race_batches:[ []; stall_slice1; stall_slice2 ]
-      [ Overworld; Overworld ]
-    = (Ok (), [ Confirm; right; up; up; Confirm; Save ]));
+      (grace_reads @ [ Overworld; Overworld ])
+    = (Ok (), [ Confirm; right; up; up ] @ grace @ [ Confirm; Save ]));
   test_use_potion ();
   test_walk_clearing_battles_endpoint_during_stall ();
   test_wall_arrival ()
