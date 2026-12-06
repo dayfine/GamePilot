@@ -2,7 +2,10 @@
    of Area One Central's Pokémon Center hid the N, and the turn failed. On
    those frames the best angle scored 0.61 to 0.65 at 30 degrees, where the N
    showed under the icons, and the best angle over 30 degrees away 0.31; where
-   the N read (132 degrees), the match's best was 130 at 0.52, the next 0.24. *)
+   the N read (132 degrees), the match's best was 130 at 0.52, the next 0.24.
+   Over 32 frames of three runs there where the radar read the N, the best
+   angle was within 6 degrees of it every time, the weakest at 0.39 with a
+   0.06 margin (a flat stretch south of the Center): hence the low bars. *)
 
 type search = {
   reach_px : float;
@@ -18,8 +21,8 @@ let search =
     reach_px = 32.;
     coarse_deg = 10;
     fine_deg = 5;
-    min_score = 0.5;
-    margin = 0.15;
+    min_score = 0.35;
+    margin = 0.05;
     apart_deg = 30;
   }
 
