@@ -45,3 +45,8 @@ let rec watch steps ~start =
     watch steps ~start)
 
 let clear steps = watch steps ~start:(steps.now ())
+
+let clear_dialog steps =
+  steps.log
+    "a dialog over the overworld (a late evolution?); going through it with B.";
+  go_through steps ~start:(steps.now ()) ~quiet_since:None

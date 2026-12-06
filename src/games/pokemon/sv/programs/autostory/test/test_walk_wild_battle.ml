@@ -114,6 +114,16 @@ let test_flees_after_three_turns _ =
   assert_that (after three_turns pressed) (buttons [ "Up"; "A" ]);
   logged "wild battle not won in 3 turns; fleeing." lines
 
+let test_late_evolution_on_the_walk_gets_b _ =
+  let evolving =
+    { overworld = true; dialog = true; battle = None; move = None }
+  in
+  let res, pressed, _ = check [ evolving; evolving; overworld ] in
+  assert_that res battle_over;
+  assert_that
+    (List.filter (fun b -> b <> "wait") pressed)
+    (buttons [ "B"; "B" ])
+
 let test_dialog_uses_b _ =
   (* After the attack: the faint text, the exp text, "learn a new move?" and
      its yes/no: B to each, never A. *)
@@ -203,6 +213,8 @@ let () =
            "three turns not won fall back to fleeing"
            >:: test_flees_after_three_turns;
            "dialog after the attack gets B, never A" >:: test_dialog_uses_b;
+           "a dialog over the overworld on the walk gets B"
+           >:: test_late_evolution_on_the_walk_gets_b;
            "Flee runs at once" >:: test_flee_choice_runs_at_once;
            "a flee after a fight backs out of the move menu with B"
            >:: test_flee_after_fight_backs_out_of_move_menu;

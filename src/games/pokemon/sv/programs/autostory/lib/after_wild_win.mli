@@ -31,3 +31,9 @@ val clear : game_steps -> (unit, Engine_run.Failure.cause) result
 (** Watches for a dialog for [timing.watch_ms] after the win; one is gone
     through with B until the overworld shows with no dialog for
     [timing.quiet_ms]. [after_win_dialog_not_over] past [timing.limit_ms]. *)
+
+val clear_dialog : game_steps -> (unit, Engine_run.Failure.cause) result
+(** A dialog box over the overworld seen during a walk that expects no talk: B
+    until the overworld shows with no dialog for [timing.quiet_ms]. An evolution
+    can start after {!clear}'s watch has ended (02.25 testing-5, 2026-12-06,
+    Scarlet: after a 2-turn win and a leg's turn). *)
