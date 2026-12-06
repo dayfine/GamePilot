@@ -73,3 +73,13 @@
   gamepilot.sv_readers
   gamepilot.sv_walk
   gamepilot.engine_run))
+
+(test
+ (name test_walk_wild_battle)
+ (modules test_walk_wild_battle)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_walk
+  gamepilot.engine_run))

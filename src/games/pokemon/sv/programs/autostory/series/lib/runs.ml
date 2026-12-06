@@ -86,7 +86,9 @@ let run_checkpoint ~mode (inputs : Sv_inputs.t) ~save_end checkpoint ~log
       ~walk_and_talk:
         (Live_walk_and_talk.run ~memory ~picture:backend.viewport ~log
            inputs.overworld)
-      ~save:(Sv_actions.Live_tutorial_save.run ~picture:backend.viewport ~log)
+      ~save:
+        (Live_walk_and_talk.end_save ~picture:backend.viewport ~log
+           inputs.overworld)
       checkpoint
   in
   match
