@@ -74,7 +74,10 @@ let test_run_verifies_and_cancels _ =
 let test_board_selects_crown_tundra _ =
   let screens = [ overworld_screen; dialog_screen; station_menu_screen ] in
   let steps, pressed = fake_game_steps screens in
-  let result = Verify.board steps ~timeout_ms:long_timeout_ms in
+  let result =
+    Verify.board ~destination:"Crown Tundra Station" steps
+      ~timeout_ms:long_timeout_ms
+  in
   assert_that result is_ok_unit;
   assert_that (pressed ())
     (equal_to ~printer:button_list_printer
@@ -82,23 +85,32 @@ let test_board_selects_crown_tundra _ =
 
 let test_board_already_at_station_menu _ =
   let steps, pressed = fake_game_steps [ station_menu_screen ] in
-  let result = Verify.board steps ~timeout_ms:long_timeout_ms in
+  let result =
+    Verify.board ~destination:"Crown Tundra Station" steps
+      ~timeout_ms:long_timeout_ms
+  in
   assert_that result is_ok_unit;
   assert_that (pressed ())
     (equal_to ~printer:button_list_printer [ Wire.Down; Wire.A ])
 
 let test_attendant_no_dialog _ =
   let steps, pressed = fake_game_steps [] in
-  let result = Verify.board steps ~timeout_ms:long_timeout_ms in
+  let result =
+    Verify.board ~destination:"Crown Tundra Station" steps
+      ~timeout_ms:long_timeout_ms
+  in
   assert_that (error_code result)
     (is_error_and_holds (equal_to ~printer:Fun.id "attendant_no_dialog"));
   assert_that (pressed ()) (equal_to ~printer:button_list_printer [ Wire.A ])
 
 let test_timeout_waiting_for_menu _ =
   let steps, _pressed = fake_game_steps ~fallback:dialog_screen [] in
-  let result = Verify.board steps ~timeout_ms:short_timeout_ms in
+  let result =
+    Verify.board ~destination:"Crown Tundra Station" steps
+      ~timeout_ms:short_timeout_ms
+  in
   assert_that (error_code result)
-    (is_error_and_holds (equal_to ~printer:Fun.id "crown_tundra_not_shown"))
+    (is_error_and_holds (equal_to ~printer:Fun.id "station_menu_not_shown"))
 
 let test_station_menu_stuck _ =
   let steps, _pressed = fake_game_steps ~fallback:station_menu_screen [] in

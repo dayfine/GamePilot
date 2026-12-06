@@ -38,6 +38,8 @@ To run 00.01-opening-movie alone, start during the opening movie, or while the s
 
 02.16-terarium walks from the battle court into the ticket gates, takes the first destination (the Terarium) and walks down the tunnel until the Terarium's scene starts. Lacey's tour adds the Terarium's map and the Blueberry Pokédex, and the checkpoint ends when control returns on the Terarium's entrance overlook. It passed three times on Scarlet and once on Violet; it is still in testing.
 
+02.17-back-to-cortondo goes back to the Paldea main story: from the Terarium's overlook it flies to Cortondo West Pokécenter, switching the fly map from Blueberry to Paldea, and lands facing the Pokécenter's counter, where PA's next segment starts. It passed three times on Scarlet and once on Violet; it is still in testing.
+
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
@@ -59,7 +61,7 @@ The runner opens the main menu when saving after a checkpoint. With saving disab
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.16-terarium --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.17-back-to-cortondo --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -127,8 +129,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.14-blueberry-arrival | Travel to Blueberry Academy (The Indigo Disk) |
 | 02.15-academy-entrance | Blueberry Academy's entrance plaza and welcome |
 | 02.16-terarium | Blueberry Academy's Terarium |
+| 02.17-back-to-cortondo | Fly back from the Terarium to Cortondo West (Paldea) |
 
-<!-- plans: 0ecdd10ce233 -->
+<!-- plans: b04839e11d8f -->
 <!-- /generated -->
 
 ## When it stops

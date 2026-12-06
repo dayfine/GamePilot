@@ -44,8 +44,8 @@ let wait_for_menu steps ~timeout_ms =
     if s.station_menu then Ok ()
     else if steps.now () >= deadline then
       Error
-        (Failure.cause "crown_tundra_not_shown"
-           "Crown Tundra Station destination menu did not appear")
+        (Failure.cause "station_menu_not_shown"
+           "The station's destination menu did not appear")
     else if s.dialog <> No_dialog then (
       Input.press inp Wire.A talk_release_ms;
       loop ~talked:true ~idle:0)
@@ -55,7 +55,7 @@ let wait_for_menu steps ~timeout_ms =
     else if idle >= max_idle_ticks then
       Error
         (Failure.cause "attendant_no_dialog"
-           "Wedgehurst Station attendant did not open a dialog")
+           "The station staff did not open a dialog")
     else (
       Input.wait inp idle_wait_ms;
       loop ~talked ~idle:(idle + 1))
@@ -70,14 +70,14 @@ let run steps ~timeout_ms =
         "SwSh DLC check: observed Crown Tundra Station in destination menu.";
       cancel_to_overworld steps
 
-let board steps ~timeout_ms =
+let board ~destination steps ~timeout_ms =
   match wait_for_menu steps ~timeout_ms with
   | Error _ as err -> err
   | Ok () ->
       let inp = input steps in
       steps.log
-        "SwSh DLC: observed Crown Tundra Station; boarding train to Crown \
-         Tundra.";
+        (Printf.sprintf "SwSh station menu shown; boarding the train to %s."
+           destination);
       Input.press inp Wire.Down cancel_release_ms;
       Input.press inp Wire.A talk_release_ms;
       Ok ()

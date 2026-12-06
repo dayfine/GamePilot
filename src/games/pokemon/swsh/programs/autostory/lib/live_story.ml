@@ -191,6 +191,9 @@ let crown_tundra_action run station_steps _ _ =
 
 let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
     ~station_steps ~dialogue =
+  let board destination =
+    crown_tundra_action (Verify_crown_tundra.board ~destination) station_steps
+  in
   [
     ("new_game", run_new_game ~options ~picture ~log);
     ("set_options", fun _ _ -> Set_options.run options_steps);
@@ -202,8 +205,8 @@ let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
           ~timeout_ms:default_mash_timeout_ms );
     ( "verify_crown_tundra",
       crown_tundra_action Verify_crown_tundra.run station_steps );
-    ( "board_crown_tundra",
-      crown_tundra_action Verify_crown_tundra.board station_steps );
+    ("board_crown_tundra", board "Crown Tundra Station");
+    ("board_wild_area_station", board "Wild Area Station");
     (Live_dialogue.talk_action, Live_dialogue.talk_to_choice dialogue);
   ]
 
