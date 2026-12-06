@@ -73,8 +73,8 @@ val fly :
     the cursor as {!fly_here} does. The fork's fly stays on one map. *)
 
 val fly_here : game_steps -> (unit, Engine_run.Failure.cause) result
-(** On the map, flies to the flypoint under the cursor, as the fork's
-    [fly_to_overworld_from_map] with [check_fly_menuitem]
+(** On the map, flies to the flypoint under the cursor, as the fork's fly from
+    the map, with its check for the "Fly here" row
     (PokemonSV_WorldNavigation.cpp): A (1.2 s after), then up to 2 s for a menu
     at the cursor ({!Sv_readers.Map_place_menu}, read once the map's frame has
     gone); while none opens and the map still shows, A again, at most 3 presses
