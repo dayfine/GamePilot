@@ -3,7 +3,8 @@
 // --manual-control and this browser may drive; this panel shows the console
 // being driven. At most one tap is in flight at a time: presses while a tap is
 // already in flight are ignored so rapid mashing never queues up taps after
-// you stop pressing. Sticks stream: while a stick key is held, the page sends back-to-back 100 ms tilts, the next when the
+// you stop pressing. Sticks stream: while a stick key is held or a gamepad's
+// stick is tilted, the page sends back-to-back 100 ms tilts, the next when the
 // previous one answers, and stops when it is let go.
 
 const MANUAL_HEADERS = { 'Content-Type': 'application/json', 'X-GamePilot-Control': '1' };
@@ -43,6 +44,16 @@ const MANUAL_STICK_KEYS = [
   { code: 'KeyG', key: 'G', stick: 'right', dx: 1, dy: 0, label: '▶' },
 ];
 const MANUAL_STICK_HOLD_MS = 100;
+const MANUAL_DEADZONE = 0.2;
+const MANUAL_GAMEPAD_POLL_MS = 50;
+
+// Gamepad API standard-mapping button index to Switch button. Indices 0..3
+// are places (bottom, right, left, top), which on a Pro Controller are the
+// Switch's B, A, Y, X, so each maps to the button with that label.
+const MANUAL_GAMEPAD_BUTTONS = [
+  'B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', 'Select', 'Start',
+  'LStick', 'RStick', 'Up', 'Down', 'Left', 'Right', 'Home',
+];
 
 const manual = {
   allowed: false,
@@ -52,6 +63,9 @@ const manual = {
   sending: false,
   log: [],
   stickKeys: new Set(), // codes of the stick keys held down
+  padTilt: { left: [0, 0], right: [0, 0] }, // the gamepad's sticks, past the deadzone
+  padButtons: [], // the gamepad's buttons down at the last poll
+  gamepad: undefined, // the connected gamepad's id, null for none, undefined before the first poll
   streaming: false,
 };
 
@@ -291,9 +305,11 @@ async function triggerTap(k) {
   return true;
 }
 
-// A stick's tilt now from the stick keys held (8 directions, full tilt,
-// diagonals scaled to length 1).
+// A stick's tilt now: the gamepad's when it is tilted, else the stick keys
+// held (8 directions, full tilt, diagonals scaled to length 1).
 function stickTilt(stick) {
+  const pad = manual.padTilt[stick];
+  if (pad[0] || pad[1]) return pad;
   let x = 0;
   let y = 0;
   for (const code of manual.stickKeys) {
@@ -348,6 +364,45 @@ async function streamSticks() {
   }
   const held = ['left', 'right'].filter((s) => sent[s]).map((s) => `${s} stick ×${sent[s]}`);
   if (held.length) manualLogLine(true, `${held.join(', ')} · last seq ${lastSeq}`);
+}
+
+// The connected gamepad, polled: its sticks past the deadzone stream tilts
+// (the Gamepad API's +y is down, the protocol's up), and a button going down
+// taps its Switch button. A browser shows a pad only once one of its buttons
+// is pressed while the page has focus.
+function deadzone(x, y) {
+  return Math.hypot(x, y) < MANUAL_DEADZONE ? [0, 0] : [x, -y];
+}
+
+function pollGamepad() {
+  const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()) : [];
+  const pad = pads.find((p) => p && p.connected) || null;
+  const id = pad ? pad.id : null;
+  if (id !== manual.gamepad) {
+    manual.gamepad = id;
+    manualEl('manualGamepad').textContent = id
+      ? 'Gamepad: ' + id
+      : 'No gamepad seen: press a button on the controller to connect it.';
+  }
+  if (!pad || manual.state !== 'driving') {
+    manual.padTilt = { left: [0, 0], right: [0, 0] };
+    manual.padButtons = [];
+    return;
+  }
+  const a = pad.axes;
+  manual.padTilt = {
+    left: a.length >= 2 ? deadzone(a[0], a[1]) : [0, 0],
+    right: a.length >= 4 ? deadzone(a[2], a[3]) : [0, 0],
+  };
+  if (tilted('left') || tilted('right')) streamSticks();
+  const down = pad.buttons.map((b) => b.pressed);
+  down.forEach((d, i) => {
+    const button = MANUAL_GAMEPAD_BUTTONS[i];
+    if (!d || manual.padButtons[i] || !button) return;
+    const k = MANUAL_KEYMAP.find((e) => e.button === button) || { code: 'pad-' + button, button };
+    triggerTap(k);
+  });
+  manual.padButtons = down;
 }
 
 function typingIn(target) {
@@ -415,6 +470,9 @@ window.addEventListener('blur', () => {
   }
   manual.stickKeys.clear();
 });
+if (typeof navigator !== 'undefined' && navigator.getGamepads) {
+  setInterval(pollGamepad, MANUAL_GAMEPAD_POLL_MS);
+}
 window.addEventListener('pagehide', onManualPagehide);
 loadManual();
 setInterval(loadManual, 2000);
