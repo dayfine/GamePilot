@@ -1,0 +1,69 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 030, PokemonSV_AutoStory_Segment_14.cpp; route by hand from west_province_one",
+    "notes": "Starts on foot at the cliff below the Flying Titan's ridge, (348, 684), where 02.22 ends. Rides west-north-west under the ridge, round a rock slab (slab_west) onto the shelf west of the cliff, then north to (262, 552), about 35 px short of the Flying Titan's quest marker (265, 517), so the Titan's scene starts in the next checkpoint; ends on foot. Points by hand from west_province_one's contours and six console runs (2026-12-06, Scarlet): the ridge (the darker band) is a cliff from this side, a ledge at (313, 667) needs a sidestep, and the shelf's way north keeps to x 259-266."
+  },
+  "checkpoint": {
+    "id": "02.23-valley-to-bombirdier",
+    "title": "Ride up the valley west of the ridge toward the Flying Titan",
+    "events": [
+      {
+        "id": "ride_titan_valley",
+        "kind": "walk",
+        "why": "ride west of the ridge and north up the valley, stopping short of the Flying Titan",
+        "args": {
+          "map": "west_province_one",
+          "by": "ride",
+          "start": [348, 684],
+          "route": [
+            {
+              "name": "valley_01",
+              "to": [330, 676],
+              "radius": 6
+            },
+            {
+              "name": "valley_02",
+              "to": [310, 664],
+              "radius": 6
+            },
+            {
+              "name": "valley_03",
+              "to": [294, 648],
+              "radius": 6
+            },
+            {
+              "name": "valley_04",
+              "to": [284, 626],
+              "radius": 6
+            },
+            {
+              "name": "slab_west",
+              "to": [270, 624],
+              "radius": 4
+            },
+            {
+              "name": "valley_05",
+              "to": [266, 598],
+              "radius": 6
+            },
+            {
+              "name": "valley_06",
+              "to": [260, 578],
+              "radius": 6
+            },
+            {
+              "name": "valley_07",
+              "to": [262, 552],
+              "radius": 6
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
