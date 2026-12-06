@@ -10,9 +10,10 @@ let walk_physics : Stick_walk.Move_physics.t =
 
 (* Measured on console A (Scarlet, 2026-12-02, 4 x 1500 ms ride legs west of
    Mesagoza West Gate on mesagoza_cortondo.pgm): median 13.3 mm_px/s (range
-   12.65..13.50); +/- 1 px reader precision. *)
+   12.65..13.50); +/- 1 px. Four corrections: two ran out short on rocky
+   trails. *)
 let ride_physics : Stick_walk.Move_physics.t =
-  { speed = 13.3; arrive_within = 5.0; corrections = 2 }
+  { speed = 13.3; arrive_within = 5.0; corrections = 4 }
 
 let physics_of = function
   | Method.Walk -> Ok walk_physics
@@ -23,7 +24,8 @@ let physics_of = function
 type interrupt = Continue | Talk_started | Battle_started | Battle_over
 
 type game_steps = {
-  read_position : unit -> (Leg.point option, Engine_run.Failure.cause) result;
+  read_position :
+    last:Leg.point option -> (Leg.point option, Engine_run.Failure.cause) result;
   check_interrupt : unit -> (interrupt, Engine_run.Failure.cause) result;
   face : heading_deg:float -> (unit, Engine_run.Failure.cause) result;
   walk_forward : hold_ms:int -> unit;
@@ -32,11 +34,7 @@ type game_steps = {
 }
 
 let retry_wait_ms = 250
-
-let point_text = function
-  | Some (p : Leg.point) -> Printf.sprintf "(%.1f, %.1f)" p.x p.y
-  | None -> "none"
-
+let point_text = Walk_reads.point_text
 let log steps ~name line = steps.log ("SV " ^ name ^ ": " ^ line)
 
 let off_target ~name (w : Leg.waypoint) pos =
@@ -71,67 +69,27 @@ let move_step steps ~name (w : Leg.waypoint) pos ~heading ~hold_ms ~correction =
   Ok ()
 
 (* A read farther from the last one than the move could have gone is a
-   misread: 02.18's first console run (2026-12-06, Scarlet, night) read
-   (1963, 718) right after a flee from (1202, 1274), and the 73 s correction
-   it planned rode into the river. Read again, up to [implausible_reads]
-   times, before taking no position. *)
-let implausible_reads = 3
+   misread ({!Walk_reads.read_near}), not a reason for a long correction. *)
 let slack_px = 25.0
 let reach_factor = 1.5
-let ms_per_s = 1000.0
-
-let hold_px (physics : Stick_walk.Move_physics.t) ~hold_ms =
-  physics.speed *. float_of_int hold_ms /. ms_per_s
+let hold_px = Dead_reckoning.hold_px
 
 let reach_px physics ~hold_ms =
   (hold_px physics ~hold_ms *. reach_factor) +. slack_px
 
-let distance (a : Leg.point) (b : Leg.point) =
-  Float.hypot (a.x -. b.x) (a.y -. b.y)
+let distance = Walk_reads.distance
 
-let implausible ~reach ~from pos =
-  match (pos, from) with Some p, Some f -> distance p f > reach | _ -> false
+let reads steps ~name : Walk_reads.game_steps =
+  {
+    read_position = steps.read_position;
+    wait_ms = steps.wait_ms;
+    log = log steps ~name;
+  }
 
-let log_misread steps ~name ~from ~hold_ms ~reach (p : Leg.point option) =
-  let d =
-    match (p, from) with Some p, Some f -> distance p f | _ -> Float.nan
-  in
-  log steps ~name
-    (Printf.sprintf
-       "read %s is %.0f px from %s after a %d ms hold (at most %.0f): a \
-        misread, reading again."
-       (point_text p) d (point_text from) hold_ms reach)
-
-let read_near steps ~name physics ~(from : Leg.point option) ~hold_ms =
-  let reach = reach_px physics ~hold_ms in
-  let rec go left =
-    let* pos = steps.read_position () in
-    if not (implausible ~reach ~from pos) then Ok pos
-    else (
-      log_misread steps ~name ~from ~hold_ms ~reach pos;
-      if left = 0 then Ok None
-      else (
-        steps.wait_ms retry_wait_ms;
-        go (left - 1)))
-  in
-  go implausible_reads
-
-(* A read missed after a whole hold (no battle) takes the spot the hold should
-   have reached: [speed] x [hold_ms] along [heading], at most
-   [dead_reckon_limit] times in a row. 02.18's third console run (2026-12-06,
-   Scarlet, night) lost the pin 40 px west of Cortondo West's Pokémon Center:
-   the Center and fly icons on the ring and the town's icons on the stitched
-   reference held the match under the reader's bar for two reads, though the
-   minimap showed the spot the hold aimed at. *)
-let dead_reckon_limit = 2
-let half_turn_deg = 180.0
-let degrees_to_radians = Float.pi /. half_turn_deg
-
-let reckon (physics : Stick_walk.Move_physics.t) (from : Leg.point) ~heading
-    ~hold_ms =
-  let d = hold_px physics ~hold_ms in
-  let h = heading *. degrees_to_radians in
-  { Leg.x = from.x +. (d *. Float.sin h); y = from.y -. (d *. Float.cos h) }
+let read_near steps ~name physics ~from ~hold_ms =
+  Walk_reads.read_near (reads steps ~name)
+    ~reach:(reach_px physics ~hold_ms)
+    ~from ~hold_ms
 
 let log_reckon steps ~name ~from ~heading ~hold_ms ~reckoned est =
   log steps ~name
@@ -139,12 +97,12 @@ let log_reckon steps ~name ~from ~heading ~hold_ms ~reckoned est =
        "no read after the hold; going on from %s, %.0f deg x %d ms from %s \
         (estimate %d of %d)."
        (point_text (Some est)) heading hold_ms (point_text (Some from))
-       (reckoned + 1) dead_reckon_limit)
+       (reckoned + 1) Dead_reckoning.limit)
 
 let reckoned_pos steps ~name physics ~from ~heading ~hold_ms ~reckoned =
   match from with
-  | Some f when reckoned < dead_reckon_limit ->
-      let est = reckon physics f ~heading ~hold_ms in
+  | Some f when reckoned < Dead_reckoning.limit ->
+      let est = Dead_reckoning.reckon physics f ~heading ~hold_ms in
       log_reckon steps ~name ~from:f ~heading ~hold_ms ~reckoned est;
       (Some est, reckoned + 1)
   | _ -> (None, reckoned)
@@ -156,83 +114,157 @@ let read_or_reckon steps ~name physics ~from ~heading ~hold_ms ~reckoned =
   | None ->
       Ok (reckoned_pos steps ~name physics ~from ~heading ~hold_ms ~reckoned)
 
+(* An arrival on a dead-reckoned spot reads once more, so the read's hint
+   (and the next walk's start, {!game_steps.read_position}) is the estimate.
+   The estimates in a row carry on to the next waypoint until a read. *)
+let confirm_estimate steps ~pos ~reckoned =
+  if reckoned = 0 then Ok 0
+  else
+    let* read = steps.read_position ~last:pos in
+    Ok (if Option.is_some read then 0 else reckoned)
+
+(* A battle leaves the player in place: with no plausible read after one, go
+   on from before the hold rather than trust an unhinted read. *)
+let after_battle steps ~name ~from read =
+  match (read, from) with
+  | None, Some p ->
+      log steps ~name
+        (Printf.sprintf "no read after the battle; going on from %s."
+           (point_text (Some p)));
+      Some p
+  | _ -> read
+
+let side_steps steps ~name : Sidestep.game_steps =
+  {
+    face = steps.face;
+    walk_forward = steps.walk_forward;
+    log = log steps ~name;
+  }
+
+let unstick steps ~name physics ~from ~heading ~hold_ms ~correction next_pos =
+  match (from, next_pos) with
+  | Some f, Some p
+    when Sidestep.stuck ~moved_px:(distance f p)
+           ~hold_px:(hold_px physics ~hold_ms) ->
+      let* () = Sidestep.step (side_steps steps ~name) ~heading ~correction in
+      read_near steps ~name physics ~from:next_pos ~hold_ms:Sidestep.hold_ms
+  | _ -> Ok next_pos
+
+(* Each interrupt restarts the leg; a waypoint that something interrupts
+   again and again fails after [max_resumes] restarts instead of looping. *)
+let max_resumes = 4
+
+let interrupted ~name (w : Leg.waypoint) ~resumes =
+  Engine_run.Failure.cause "leg_interrupted"
+    (Printf.sprintf
+       "SV %s: %s interrupted %d times; something stops the walk there." name
+       w.name resumes)
+
+let resume ~name w ~resumes =
+  if resumes >= max_resumes then Error (interrupted ~name w ~resumes)
+  else Ok (resumes + 1)
+
 let rec after_walk steps ~name physics (w : Leg.waypoint) leg ~from ~heading
-    ~hold_ms ~reckoned =
+    ~hold_ms ~correction ~reckoned ~resumes =
   let* intr = steps.check_interrupt () in
   match intr with
   | Talk_started ->
       log steps ~name "reached the talk; the route left is skipped.";
-      Ok (None, true)
+      Ok (None, true, reckoned)
   | Battle_started ->
       log steps ~name "a battle started; the route left is skipped.";
-      Ok (None, true)
+      Ok (None, true, reckoned)
   | Battle_over ->
+      let* resumes = resume ~name w ~resumes in
       log steps ~name (Printf.sprintf "resuming %s after a wild battle." w.name);
       let fresh = Leg.start physics w.pin ~stop_radius:w.stop_radius in
-      let* next_pos = read_near steps ~name physics ~from ~hold_ms in
-      follow_leg steps ~name physics w fresh next_pos ~reckoned:0
+      let* read = read_near steps ~name physics ~from ~hold_ms in
+      let next_pos = after_battle steps ~name ~from read in
+      follow_leg steps ~name physics w fresh next_pos ~reckoned:0 ~resumes
   | Continue ->
       let* next_pos, reckoned =
         read_or_reckon steps ~name physics ~from ~heading ~hold_ms ~reckoned
       in
-      follow_leg steps ~name physics w leg next_pos ~reckoned
+      let* next_pos =
+        unstick steps ~name physics ~from ~heading ~hold_ms ~correction next_pos
+      in
+      follow_leg steps ~name physics w leg next_pos ~reckoned ~resumes
 
-and follow_move steps ~name physics (w : Leg.waypoint) pos ~reckoned = function
+and follow_move steps ~name physics (w : Leg.waypoint) pos ~reckoned ~resumes =
+  function
   | _, Leg.Arrived ->
       log steps ~name
         (Printf.sprintf "arrived at %s %s." w.name (point_text pos));
-      Ok (Some pos, false)
+      let* reckoned = confirm_estimate steps ~pos ~reckoned in
+      Ok (Some pos, false, reckoned)
   | _, Off_target -> Error (off_target ~name w pos)
   | _, Pin_not_read -> Error (pin_lost ~name w)
   | leg, Read_again ->
       steps.wait_ms retry_wait_ms;
-      let* next_pos = steps.read_position () in
-      follow_leg steps ~name physics w leg next_pos ~reckoned
+      let* next_pos = steps.read_position ~last:pos in
+      follow_leg steps ~name physics w leg next_pos ~reckoned ~resumes
   | leg, Walk { heading; hold_ms; correction } ->
       let* () = move_step steps ~name w pos ~heading ~hold_ms ~correction in
-      after_walk steps ~name physics w leg ~from:pos ~heading ~hold_ms ~reckoned
+      after_walk steps ~name physics w leg ~from:pos ~heading ~hold_ms
+        ~correction ~reckoned ~resumes
 
-and follow_leg steps ~name physics (w : Leg.waypoint) leg pos ~reckoned =
+and follow_leg steps ~name physics (w : Leg.waypoint) leg pos ~reckoned ~resumes
+    =
   let* intr = steps.check_interrupt () in
   match intr with
   | Talk_started ->
       log steps ~name "reached the talk; the route left is skipped.";
-      Ok (Some pos, true)
+      Ok (Some pos, true, reckoned)
   | Battle_started ->
       log steps ~name "a battle started; the route left is skipped.";
-      Ok (Some pos, true)
+      Ok (Some pos, true, reckoned)
   | Battle_over ->
+      let* resumes = resume ~name w ~resumes in
       let fresh = Leg.start physics w.pin ~stop_radius:w.stop_radius in
-      let* next_pos = steps.read_position () in
-      follow_leg steps ~name physics w fresh next_pos ~reckoned:0
+      let* next_pos = steps.read_position ~last:pos in
+      follow_leg steps ~name physics w fresh next_pos ~reckoned:0 ~resumes
   | Continue ->
-      follow_move steps ~name physics w pos ~reckoned (Leg.next leg pos)
+      follow_move steps ~name physics w pos ~reckoned ~resumes
+        (Leg.next leg pos)
 
-let walk_waypoint steps ~name physics (pos, stopped) (w : Leg.waypoint) =
-  if stopped then Ok (pos, true)
+let walk_waypoint steps ~name physics (pos, stopped, reckoned)
+    (w : Leg.waypoint) =
+  if stopped then Ok (pos, true, reckoned)
   else
     let leg = Leg.start physics w.pin ~stop_radius:w.stop_radius in
     let* pos =
-      match pos with Some p -> Ok p | None -> steps.read_position ()
+      match pos with
+      | Some p -> Ok p
+      | None -> Walk_reads.start_read (reads steps ~name) w ~last:None
     in
-    follow_leg steps ~name physics w leg pos ~reckoned:0
+    follow_leg steps ~name physics w leg pos ~reckoned ~resumes:0
 
-let fold_waypoints steps ~name physics waypoints =
+let fold_waypoints steps ~name physics ~first waypoints =
   let step acc w =
     let* state = acc in
     walk_waypoint steps ~name physics state w
   in
-  let* _ = List.fold_left step (Ok (None, false)) waypoints in
+  let* _ = List.fold_left step (Ok (first, false, 0)) waypoints in
   Ok ()
 
-let walk_route steps ~name ~by waypoints =
+(* [Some p]: the walk starts from [p] (a plan start's read, or the start); [None]:
+   the first waypoint's walk reads where it starts. *)
+let first_position steps ~name = function
+  | None -> Ok None
+  | Some s -> Result.map Option.some (Walk_reads.start_at (reads steps ~name) s)
+
+let walk_route ?start steps ~name ~by waypoints =
   match physics_of by with
   | Error e -> Error (Engine_run.Failure.cause ~repeats:true "bad_args" e)
-  | Ok physics -> fold_waypoints steps ~name physics waypoints
+  | Ok physics ->
+      let* first = first_position steps ~name start in
+      fold_waypoints steps ~name physics ~first waypoints
 
 let of_travel : Sv_rules.Walk_args.travel -> Method.t = function
   | On_foot -> Walk
   | Ride -> Ride
+
+let of_point ({ x; y } : Sv_rules.Walk_args.point) : Leg.point = { x; y }
 
 let of_waypoint
     ({ name; pin = { x; y }; stop_radius } : Sv_rules.Walk_args.waypoint) :

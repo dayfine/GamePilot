@@ -142,11 +142,58 @@ let read_north_by_map_live ~picture cache last_map last_pos () =
         (minimap_frame ~picture ())
         (north_of_frame reference ~last_pos))
 
-let read_position_live ~log ~picture cache last_map last_pos ~map =
+(* Where a checkpoint's walks last believed the player was (a read or a
+   dead-reckoned spot), on which map and when. An event's first read searches
+   near it, and when that read fails takes it once, if it is on the same map
+   and under [memory_ms] old: wild Pokémon icons can hide a standing player's
+   minimap. *)
+type memory = {
+  mutable last : (string * Stick_walk.Map_leg.point * float) option;
+}
+
+let memory () = { last = None }
+let memory_ms = 20_000.
+
+let recalled memory ~map =
+  match memory.last with
+  | Some (m, p, t) when m = map && Effects.now () -. t < memory_ms -> Some p
+  | _ -> None
+
+let to_minimap_point ({ x; y } : Stick_walk.Map_leg.point) :
+    Minimap_position.point =
+  { x; y }
+
+let remember memory ~map = function
+  | Some p -> memory.last <- Some (map, p, Effects.now ())
+  | None -> ()
+
+let log_fall_back ~log (q : Stick_walk.Map_leg.point) =
+  log
+    (Printf.sprintf
+       "SV minimap: no read at the walk's start; going on from the last walk's \
+        end (%.0f, %.0f)."
+       q.x q.y)
+
+let fall_back ~log memory ~map =
+  let p = recalled memory ~map in
+  Option.iter (log_fall_back ~log) p;
+  memory.last <- None;
+  p
+
+let read_position_live ~log ~picture ~memory cache last_map last_pos ~map ~last
+    =
   let* reference = load_reference cache ~map in
   last_map := Some map;
+  let start = Option.is_none last in
+  let hint = if start then recalled memory ~map else last in
+  Option.iter (fun p -> last_pos := Some (to_minimap_point p)) hint;
   let frame = minimap_frame ~picture () in
-  Ok (Option.bind frame (locate_in_frame ~log reference ~last_pos))
+  let hit = Option.bind frame (locate_in_frame ~log reference ~last_pos) in
+  let pos =
+    match hit with None when start -> fall_back ~log memory ~map | _ -> hit
+  in
+  remember memory ~map (if Option.is_some pos then pos else last);
+  Ok pos
 
 let read_battle_slot_live ~picture () =
   let frame =
@@ -162,13 +209,14 @@ let read_move_slot_live ~picture () =
   in
   Option.bind frame Battle_move_menu.read
 
-let run ~picture ~log t play =
+let run ?(memory = memory ()) ~picture ~log t play =
   let cache = Hashtbl.create 4 in
   let last_pos = ref None and last_map = ref None in
   let steps : Walk_and_talk.game_steps =
     {
       read_screen;
-      read_position = read_position_live ~log ~picture cache last_map last_pos;
+      read_position =
+        read_position_live ~log ~picture ~memory cache last_map last_pos;
       read_north_by_map =
         read_north_by_map_live ~picture cache last_map last_pos;
       read_battle_slot = read_battle_slot_live ~picture;

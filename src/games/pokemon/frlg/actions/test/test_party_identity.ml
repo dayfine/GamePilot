@@ -40,6 +40,7 @@ let event : Pokemon_engine.Plan.event =
     skip_if = [];
     declared_after = None;
     once_per_save = false;
+    time_limit_s = None;
   }
 
 let args json =

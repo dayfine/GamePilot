@@ -36,6 +36,7 @@
       },
       {
         "id": "catch_spearow",
+        "time_limit_s": 1200,
         "kind": "game_action",
         "action": "capture",
         "args": {
@@ -144,6 +145,7 @@
     "menu": "full"
   },
   "metadata": {
+    "notes": "catch_spearow's time_limit_s, 20 min: it walks the grass until a Spearow appears and is caught; the longest recorded took 254 s (2026-11-24-mg-02-testing-7), and wild catches of this kind took up to 633 s (2026-11-25-08-victory-road-rest-verification-8).",
     "phase": "testing",
     "postconditions": {
       "party_includes": ["blastoise", "abra", "farfetchd"],

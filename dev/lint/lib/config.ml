@@ -22,6 +22,9 @@ type t = {
   families : family list;
   never_links : (string list * string list) list;
   doc_listing : string list;
+  comment_provenance_roots : string list;
+  provenance_phrases : string list;
+  doc_comment_lines_advisory : int;
 }
 
 let default =
@@ -46,6 +49,9 @@ let default =
     families = [];
     never_links = [];
     doc_listing = [];
+    comment_provenance_roots = [];
+    provenance_phrases = [];
+    doc_comment_lines_advisory = 20;
   }
 
 let words line =
@@ -90,6 +96,9 @@ let set_threshold c key v =
   | "flat_constants_max" ->
       let* n = int_value key v in
       Ok { c with flat_constants_max = n }
+  | "doc_comment_lines_advisory" ->
+      let* n = int_value key v in
+      Ok { c with doc_comment_lines_advisory = n }
   | _ -> Error (Printf.sprintf "unknown key '%s'" key)
 
 let apply_line c = function
@@ -114,6 +123,12 @@ let apply_line c = function
       Ok { c with never_links = c.never_links @ [ rule ] }
   | "doc_listing" :: (_ :: _ as values) ->
       Ok { c with doc_listing = c.doc_listing @ values }
+  | [ "comment_provenance"; dir ] ->
+      let roots = c.comment_provenance_roots @ [ dir ] in
+      Ok { c with comment_provenance_roots = roots }
+  | "provenance_phrase" :: (_ :: _ as phrase) ->
+      let phrases = c.provenance_phrases @ [ String.concat " " phrase ] in
+      Ok { c with provenance_phrases = phrases }
   | [ key; v ] -> set_threshold c key v
   | key :: _ -> Error (Printf.sprintf "malformed '%s' line" key)
   | [] -> Ok c

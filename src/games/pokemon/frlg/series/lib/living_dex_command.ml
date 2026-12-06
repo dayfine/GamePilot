@@ -7,6 +7,15 @@ let batch_option = "batch"
 let default_batch = 10
 let say line = print_endline ("[LivingDex] " ^ line)
 
+(* A batch's time limit grows with its moves (--options batch sets how many):
+   the recorded 10-move batches took 220 to 267 s, at most 27 s a move, so
+   45 s a move, and never under the engine's default. *)
+let seconds_per_move = 45
+
+let time_limit_s moves =
+  max Engine_run.Event_time_limit.default_s
+    (seconds_per_move * List.length moves)
+
 let move_event ~intake_box moves =
   let intake =
     Option.fold ~none:[] ~some:(fun b -> [ ("intake_box", `Int b) ]) intake_box
@@ -15,6 +24,7 @@ let move_event ~intake_box moves =
   `Assoc
     [
       ("id", `String "move_pokemon");
+      ("time_limit_s", `Int (time_limit_s moves));
       ("kind", `String "game_action");
       ("action", `String "move_pokemon");
       ("args", `Assoc args);

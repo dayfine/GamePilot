@@ -33,9 +33,12 @@ type interrupt =
 
 type game_steps = {
   read_position :
-    unit -> (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
+    last:Stick_walk.Map_leg.point option ->
+    (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
       (** Read the player's current north-up position on the route's reference
-          map; [Ok None] when the minimap is temporarily unreadable. *)
+          map, near [last], where the walk believes it is (a read or a
+          dead-reckoned spot); [Ok None] when the minimap is temporarily
+          unreadable. *)
   check_interrupt : unit -> (interrupt, Engine_run.Failure.cause) result;
       (** Check whether the overworld is still active, a story talk started, or
           a wild battle or a phone call interrupted and is over. *)
@@ -51,6 +54,7 @@ type game_steps = {
 (** What waypoint walking reads and does in the game. *)
 
 val walk_route :
+  ?start:Stick_walk.Map_leg.point ->
   game_steps ->
   name:string ->
   by:Stick_walk.Move_method.t ->
@@ -59,14 +63,21 @@ val walk_route :
 (** Walk [waypoints] in order using [by]'s physics. Stops early if
     [steps.check_interrupt ()] reports [Talk_started] or [Battle_started], and
     restarts the current leg from a fresh position read after [Battle_over]. A
-    read farther from the last one than the hold could reach is a misread and is
-    read again (3 times at most); a missed read after a whole hold goes on from
-    the spot the hold aimed at, at most twice in a row. A camera turn that fails
-    over a wild battle turns again once the battle is over. Returns
-    [leg_off_target] or [map_pin_not_read] on failure. *)
+    far read that comes back at the same spot is where the player is
+    ({!Walk_reads.read_near}), and estimates in a row carry over waypoints. A
+    first read more than 200 px from the first waypoint is read again near it,
+    and a battle with no plausible read after it goes on from where the walk
+    stood before it. With [start] (where the plan says the walk starts), a first
+    read more than 30 px from it gives way to [start] itself. A waypoint resumed
+    after more than four battles or calls fails with [leg_interrupted]. A camera
+    turn that fails over a wild battle turns again once the battle is over.
+    Returns [leg_off_target] or [map_pin_not_read] on failure. *)
 
 val of_travel : Sv_rules.Walk_args.travel -> Stick_walk.Move_method.t
 (** A plan walk's [by]: on foot walks, a ride rides. *)
+
+val of_point : Sv_rules.Walk_args.point -> Stick_walk.Map_leg.point
+(** A plan walk's map point. *)
 
 val of_waypoint : Sv_rules.Walk_args.waypoint -> Stick_walk.Map_leg.waypoint
 (** A plan walk's waypoint, for {!walk_route}. *)
