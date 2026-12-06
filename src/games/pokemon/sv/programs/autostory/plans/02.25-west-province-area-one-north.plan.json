@@ -63,17 +63,27 @@
             },
             {
               "name": "road_north_east",
-              "to": [720, 425],
+              "to": [743, 448],
               "radius": 8
             },
             {
               "name": "road_north_east_1",
-              "to": [760, 385],
+              "to": [767, 430],
+              "radius": 8
+            },
+            {
+              "name": "road_north_east_2",
+              "to": [790, 410],
               "radius": 8
             },
             {
               "name": "road_north",
-              "to": [790, 350],
+              "to": [794, 385],
+              "radius": 8
+            },
+            {
+              "name": "road_north_1",
+              "to": [795, 355],
               "radius": 8
             },
             {
