@@ -7,7 +7,7 @@ module Taxi = Swsh_actions.Flying_taxi
 module Failure = Engine_run.Failure
 
 let show (b : Wire.button) =
-  match b with A -> "A" | Down -> "Down" | _ -> "other"
+  match b with A -> "A" | Down -> "Down" | X -> "X" | _ -> "other"
 
 let lines = equal_to ~printer:(String.concat " ")
 
@@ -45,7 +45,7 @@ let test_run _ =
        [ { heading = 270.; hold_ms = 250 }; { heading = 90.; hold_ms = 90 } ])
     is_ok;
   assert_that (seen ())
-    (lines [ "menu"; "Down"; "A"; "270/250"; "90/90"; "A"; "A"; "land" ])
+    (lines [ "menu"; "Down"; "A"; "X"; "270/250"; "90/90"; "A"; "A"; "land" ])
 
 let test_bad_nudge_stops _ =
   let steps, seen = fake ~bad_heading:90. () in
@@ -55,7 +55,7 @@ let test_bad_nudge_stops _ =
        (field
           (fun (c : Failure.cause) -> c.code)
           (equal_to ~printer:Fun.id "taxi_cursor")));
-  assert_that (seen ()) (lines [ "menu"; "Down"; "A" ])
+  assert_that (seen ()) (lines [ "menu"; "Down"; "A"; "X" ])
 
 let show_nudges nudges =
   String.concat "; "
@@ -63,18 +63,60 @@ let show_nudges nudges =
        (fun (n : Taxi.nudge) -> Printf.sprintf "%.0f/%d" n.heading n.hold_ms)
        nudges)
 
+(* Compared as printed, so headings match to the whole degree. *)
+let nudges expected =
+  field show_nudges (equal_to ~printer:Fun.id (show_nudges expected))
+
+(* 160 px at 1.6 px per ms is a 100 ms hold. *)
+let test_offsets _ =
+  let o : Taxi.point = { x = 500; y = 500 } in
+  let at x y : Taxi.point = { x; y } in
+  assert_that
+    (Taxi.nudges_between o (at 500 340))
+    (nudges [ { Taxi.heading = 0.; hold_ms = 100 } ]);
+  assert_that
+    (Taxi.nudges_between o (at 660 500))
+    (nudges [ { Taxi.heading = 90.; hold_ms = 100 } ]);
+  assert_that
+    (Taxi.nudges_between o (at 500 660))
+    (nudges [ { Taxi.heading = 180.; hold_ms = 100 } ]);
+  assert_that
+    (Taxi.nudges_between o (at 340 500))
+    (nudges [ { Taxi.heading = 270.; hold_ms = 100 } ]);
+  (* A 3-4-5 triangle: 96 right and 128 down is 160 px, south of east. *)
+  assert_that
+    (Taxi.nudges_between o (at 596 628))
+    (nudges [ { Taxi.heading = 143.; hold_ms = 100 } ]);
+  assert_that
+    (Taxi.nudges_between o (at 404 372))
+    (nudges [ { Taxi.heading = 323.; hold_ms = 100 } ]);
+  assert_that (Taxi.nudges_between o o) (nudges [])
+
+let test_named_places _ =
+  assert_that
+    (Taxi.nudges ~from:"motostoke" ~destination:"motostoke_west_pokemon_center")
+    (is_ok_and_holds (nudges [ { Taxi.heading = 270.; hold_ms = 160 } ]));
+  assert_that
+    (Taxi.nudges ~from:"turffield" ~destination:"turffield")
+    (is_ok_and_holds (nudges []));
+  assert_that
+    (Taxi.nudges ~from:"nowhere" ~destination:"turffield")
+    (is_error_and_holds (contains_substring "known: turffield"));
+  assert_that (Taxi.nudges ~from:"turffield" ~destination:"nowhere") is_error
+
 let test_args _ =
   assert_that
-    (Taxi.nudges_of_args [ ("to", `String "motostoke_west_pokemon_center") ])
-    (is_ok_and_holds
-       (equal_to ~printer:show_nudges
-          [
-            { Taxi.heading = 270.; hold_ms = 250 };
-            { heading = 90.; hold_ms = 90 };
-          ]));
-  assert_that (Taxi.nudges_of_args []) is_error;
-  assert_that (Taxi.nudges_of_args [ ("to", `String "nowhere") ]) is_error;
-  assert_that (Taxi.nudges_of_args [ ("to", `Int 3) ]) is_error
+    (Taxi.nudges_of_args
+       [
+         ("from", `String "motostoke");
+         ("to", `String "motostoke_west_pokemon_center");
+       ])
+    (is_ok_and_holds (nudges [ { Taxi.heading = 270.; hold_ms = 160 } ]));
+  assert_that (Taxi.nudges_of_args [ ("to", `String "motostoke") ]) is_error;
+  assert_that (Taxi.nudges_of_args [ ("from", `String "motostoke") ]) is_error;
+  assert_that
+    (Taxi.nudges_of_args [ ("from", `String "motostoke"); ("to", `Int 3) ])
+    is_error
 
 let () =
   run_test_tt_main
@@ -82,5 +124,7 @@ let () =
     >::: [
            "run" >:: test_run;
            "bad nudge stops" >:: test_bad_nudge_stops;
+           "offsets" >:: test_offsets;
+           "named places" >:: test_named_places;
            "args" >:: test_args;
          ])
