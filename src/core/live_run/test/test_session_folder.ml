@@ -21,7 +21,7 @@ let tests =
       let log_dir = log_dir () in
       let a = Daemon_process.session_folder ~log_dir "manual-console-a" in
       let b = Daemon_process.session_folder ~log_dir "manual-console-b" in
-      assert_that (a = b) (equal_to ~printer:string_of_bool false) );
+      assert_that b (not_ (equal_to ~printer:Fun.id a)) );
     ( "an existing folder is kept" >:: fun _ ->
       let log_dir = log_dir () in
       let first = Daemon_process.session_folder ~log_dir "park" in
