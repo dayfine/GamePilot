@@ -62,6 +62,27 @@ Each page ends with "How it works", for developers: the ported files, the mechan
 The Mail Glitch has a second page for its last checkpoint:
 [item duplication](frlg/mail_glitch.item_duplication.md).
 
+## Playing with a game controller
+
+You can play a console yourself from the Mac with a game controller, between program runs or to
+set a save up by hand.
+
+1. Plug a Switch Pro Controller into the Mac by USB. No macOS setting needs changing.
+2. Start driving by hand: on the hub, the console card's Take Control (its Drive by Hand panel
+   opens); on the console's watch page, Drive by Hand. The hub must run with `--manual-control`.
+3. With that page focused, press any button on the controller: the browser shows a pad only after
+   that. Until then the page says "No gamepad seen"; then "Gamepad: <name> → <console>".
+
+- The controller drives only the console of the page that is focused and driving, so with two
+  consoles open in two tabs, it moves the one you are looking at.
+- Each button press is one tap (100 ms); a held button does not stay held. The sticks stream
+  their tilt for as long as you hold them.
+- The controller's HOME button opens the Mac's Games app instead: use the page's HOME button.
+
+For real holds, several buttons at once or recording a route played by hand, use
+[padbridge](../../dev/padbridge/README.md), a small Mac program that drives the console's daemon
+straight from the controller.
+
 ## For contributors
 
 Guides are organized by game under `<game>/`, with an index at `<game>/README.md`. Each registered
