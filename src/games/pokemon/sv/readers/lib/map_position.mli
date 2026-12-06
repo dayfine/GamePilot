@@ -13,10 +13,6 @@
     cross-correlation, coarse then fine, near a hint. The player is the cursor's
     centre, (959, 539) of the frame.
 
-    On the map-capture tiles, a tile's own map (the Asado Desert) scores 0.94
-    and another capture's map of the same place (West Province, Area One) 0.98;
-    another place's map 0.21.
-
     Not in the fork, which never reads the player's place on the map: its
     nearest is a check that the cursor sits on a Pokémon Center
     (Programs/AutoStory/PokemonSV_AutoStoryTools.cpp), with its box centred on

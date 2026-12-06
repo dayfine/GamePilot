@@ -276,4 +276,9 @@
  (modules test_map_position)
  (deps
   (glob_files fixtures/map_position/*.pgm))
- (libraries ounit2 gamepilot.effects gamepilot.wire gamepilot.sv_readers))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers))

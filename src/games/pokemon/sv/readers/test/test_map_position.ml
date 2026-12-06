@@ -15,6 +15,7 @@
    plus the cursor's offset (258.26, 105.80). *)
 
 open OUnit2
+open Matchers
 open Sv_readers
 
 let read_file path = In_channel.with_open_bin path In_channel.input_all
@@ -22,14 +23,14 @@ let read_file path = In_channel.with_open_bin path In_channel.input_all
 let pgm name =
   match Gray_pgm.decode (read_file ("fixtures/map_position/" ^ name)) with
   | Ok p -> p
-  | Error e -> assert_failure (name ^ ": " ^ e)
+  | Error e -> failwith (name ^ ": " ^ e)
 
 let reference name =
   match
     Minimap_position.of_pgm (read_file ("fixtures/map_position/" ^ name))
   with
   | Ok r -> r
-  | Error e -> assert_failure (name ^ ": " ^ e)
+  | Error e -> failwith (name ^ ": " ^ e)
 
 let expected : Minimap_position.point = { x = 298.26; y = 145.80 }
 
@@ -37,18 +38,23 @@ let expected : Minimap_position.point = { x = 298.26; y = 145.80 }
 let around : Minimap_position.point * float =
   ({ x = expected.x +. 25.; y = expected.y -. 20. }, 40.)
 
-let gap (a : Minimap_position.point) (b : Minimap_position.point) =
-  Float.hypot (a.x -. b.x) (a.y -. b.y)
+(* Within 2 px of the expected spot, each axis. *)
+let at_expected : Minimap_position.point matcher =
+ fun p ->
+  assert_that p.x (float_equal ~epsilon:2. expected.x);
+  assert_that p.y (float_equal ~epsilon:2. expected.y)
+
+(* The headroom report: each read's score against the threshold. *)
+let report ~label ({ point; score } : Minimap_position.match_result) =
+  Printf.printf "map_position %s: (%.1f, %.1f) at %.3f (min %.2f)\n" label
+    point.x point.y score Map_position.min_score
 
 let assert_at ~label (m : Minimap_position.match_result option) =
-  match m with
-  | None -> assert_failure (label ^ ": no match")
-  | Some { point; score } ->
-      Printf.printf "map_position %s: (%.1f, %.1f) at %.3f (min %.2f)\n" label
-        point.x point.y score Map_position.min_score;
-      assert_bool
-        (Printf.sprintf "%s: (%.1f, %.1f) at %.3f" label point.x point.y score)
-        (gap point expected <= 2. && score >= Map_position.min_score)
+  Option.iter (report ~label) m;
+  assert_that m
+    (is_some_and (fun (r : Minimap_position.match_result) ->
+         assert_that r.point at_expected;
+         assert_that r.score (ge (module Float_ord) Map_position.min_score)))
 
 let test_own_map _ =
   assert_at ~label:"asado"
@@ -68,12 +74,9 @@ let test_another_place_does_not_read _ =
       (reference "asado_ref.pgm")
       (pgm "west_one_c3_r3.pgm")
   with
-  | Some { score; _ } ->
-      Printf.printf "map_position wrong place: %.3f (min %.2f)\n" score
-        Map_position.min_score;
-      assert_bool
-        (Printf.sprintf "score %.3f" score)
-        (score < Map_position.min_score)
+  | Some m ->
+      report ~label:"wrong place" m;
+      assert_that m.score (lt (module Float_ord) Map_position.min_score)
   | None -> ()
 
 (* Each pixel through [f], clipped to a byte. *)
@@ -138,10 +141,9 @@ let measurements pixels : Effects.measurements =
 
 let test_read_from_probe _ =
   let m = measurements (native_of (pgm "asado_c3_r3.pgm")) in
-  match Map_position.read ~around (reference "asado_ref.pgm") m with
-  | Some p ->
-      assert_bool (Printf.sprintf "(%.1f, %.1f)" p.x p.y) (gap p expected <= 2.)
-  | None -> assert_failure "no read from the probe"
+  assert_that
+    (Map_position.read ~around (reference "asado_ref.pgm") m)
+    (is_some_and at_expected)
 
 let test_wrong_size_does_not_read _ =
   let m : Effects.measurements =
@@ -155,15 +157,15 @@ let test_wrong_size_does_not_read _ =
         ];
     }
   in
-  assert_equal None (Map_position.read ~around (reference "asado_ref.pgm") m)
+  assert_that (Map_position.read ~around (reference "asado_ref.pgm") m) is_none
 
 let test_shrink_sizes_and_means _ =
   let flat : Gray_pgm.t =
     { width = 1230; height = 480; pixels = String.make (1230 * 480) 'd' }
   in
   let s = Map_position.shrink flat in
-  assert_equal (568, 222) (s.width, s.height);
-  assert_bool "flat stays flat" (String.for_all (fun c -> c = 'd') s.pixels)
+  assert_that (s.width, s.height) (equal_to (568, 222));
+  assert_that s.pixels (equal_to (String.make (568 * 222) 'd'))
 
 let () =
   run_test_tt_main
