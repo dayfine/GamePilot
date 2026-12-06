@@ -36,6 +36,12 @@ type game_steps = {
   read_battle_slot : unit -> int option;
       (** {!Sv_readers.Battle_menu.read} when resolving a non-overworld
           interrupt during a waypoint route. *)
+  read_move_slot : unit -> int option;
+      (** {!Sv_readers.Battle_move_menu.read}, while fighting a wild battle
+          ({!Wild_battle}). *)
+  wild_battle : Sv_actions.Wild_battle_choice.t;
+      (** Fight or flee a wild battle that interrupts a walk: the run's [wild]
+          option. *)
   submit : Wire.command list -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
       (** Run a batch of commands via {!Effects.race}, stopping on the first

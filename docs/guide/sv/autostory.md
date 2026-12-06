@@ -48,6 +48,7 @@ Give each as `--options KEY=VALUE`:
 | `name` | text | optional | the player's name, typed on the Switch keyboard |
 | `game` | scarlet \| violet | optional | the game played (scarlet when not given): 00.00-new-game launches it, and any other checkpoint's first attempt checks it runs |
 | `starter` | sprigatito \| fuecoco \| quaxly | optional | the starter 01.03-pick-starter picks (fuecoco when not given, the fork's default) |
+| `wild` | fight \| flee | optional | what walks do with a wild battle (fight when not given): fight it, fleeing after 3 turns not won, or flee at once |
 <!-- /generated -->
 
 A key not given keeps 00.00-new-game's plan's arg (English, look 1, "Kosmos").
@@ -128,7 +129,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.15-academy-entrance | Blueberry Academy's entrance plaza and welcome |
 | 02.16-terarium | Blueberry Academy's Terarium |
 
-<!-- plans: 0ecdd10ce233 -->
+<!-- plans: 84de08aecca9 -->
 <!-- /generated -->
 
 ## When it stops

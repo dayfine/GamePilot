@@ -60,7 +60,9 @@
    south_province_area_two: 02.02-south-province-area-two's Scarlet pass
    (2026-12-02: mount Koraidon, unpacked ride legs over mesagoza_cortondo.pgm
    with mid-ride wild-battle flee recovery along the South Province Area Two
-   dirt road to the Pokécenter plaza, dismount, main menu opened and saved);
+   dirt road to the Pokécenter plaza, dismount, main menu opened and saved).
+   The four runs with a wild-battle flee were recorded before walks fought
+   wild battles: they replay with [wild=flee].
    cortondo_east: 02.03-cortondo-east's Violet pass (2026-12-02: mount
    Miraidon, eight unpacked ride legs over mesagoza_cortondo.pgm north and
    west along the olive-field road to Cortondo East Pokécenter, dismount,
@@ -309,7 +311,8 @@ let () =
                  0;
            "recorded mystery cry (with wild-battle flee)"
            >:: replay_at_menu ~save_end:true ~plan:mystery_cry_plan
-                 ~options:[ "language=en" ] "mystery_cry.wire.jsonl" 0;
+                 ~options:[ "language=en"; "wild=flee" ]
+                 "mystery_cry.wire.jsonl" 0;
            "recorded rescue legendary"
            >:: replay_at_menu ~plan:rescue_legendary_plan
                  "rescue_legendary.wire.jsonl" 0;
@@ -324,10 +327,10 @@ let () =
                  "lighthouse_nemona.wire.jsonl" 0;
            "recorded Los Platos (with wild-battle flee)"
            >:: replay_at_menu ~save_end:true ~plan:los_platos_plan
-                 "los_platos.wire.jsonl" 0;
+                 ~options:[ "wild=flee" ] "los_platos.wire.jsonl" 0;
            "recorded Mesagoza South (with wild-battle flee)"
            >:: replay_at_menu ~save_end:true ~plan:mesagoza_south_plan
-                 "mesagoza_south.wire.jsonl" 0;
+                 ~options:[ "wild=flee" ] "mesagoza_south.wire.jsonl" 0;
            "recorded Nemona Mesagoza"
            >:: replay_at_menu ~save_end:true ~plan:nemona_mesagoza_plan
                  "nemona_mesagoza.wire.jsonl" 0;
@@ -359,7 +362,7 @@ let () =
                  "mesagoza_west_gate.wire.jsonl" 0;
            "recorded South Province Area Two (ride with wild-battle flee)"
            >:: replay_at_menu ~save_end:true ~plan:south_province_area_two_plan
-                 "south_province_area_two.wire.jsonl" 0;
+                 ~options:[ "wild=flee" ] "south_province_area_two.wire.jsonl" 0;
            "recorded Cortondo East (ride along olive-field road)"
            >:: replay_at_menu ~save_end:true ~plan:cortondo_east_plan
                  "cortondo_east.wire.jsonl" 0;

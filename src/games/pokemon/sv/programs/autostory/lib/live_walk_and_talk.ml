@@ -92,7 +92,14 @@ let read_battle_slot_live ~picture () =
   in
   Option.bind frame Battle_menu.read
 
-let run ~picture ~log t play =
+let read_move_slot_live ~picture () =
+  let frame =
+    Effects.with_probes (Battle_move_menu.probes ~picture) (fun () ->
+        Switch.Fresh_frame.read ())
+  in
+  Option.bind frame Battle_move_menu.read
+
+let run ~picture ~log ~wild_battle t play =
   let cache = Hashtbl.create 4 in
   let last_pos = ref None in
   let steps : Walk_and_talk.game_steps =
@@ -100,6 +107,8 @@ let run ~picture ~log t play =
       read_screen;
       read_position = read_position_live ~picture cache last_pos;
       read_battle_slot = read_battle_slot_live ~picture;
+      read_move_slot = read_move_slot_live ~picture;
+      wild_battle;
       submit = (fun cs -> ignore (Effects.submit cs : Wire.batch_done));
       race =
         (fun cs ~stop ->

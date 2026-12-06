@@ -56,6 +56,7 @@
   ounit2
   matchers
   gamepilot.wire
+  gamepilot.sv_actions
   gamepilot.sv_autostory
   gamepilot.engine_run))
 
@@ -83,5 +84,16 @@
   gamepilot.wire
   gamepilot.sv_rules
   gamepilot.sv_readers
+  gamepilot.sv_autostory
+  gamepilot.engine_run))
+
+(test
+ (name test_wild_battle)
+ (modules test_wild_battle)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_actions
   gamepilot.sv_autostory
   gamepilot.engine_run))

@@ -1,0 +1,139 @@
+module Input = Sv_actions.Story_input
+
+type screen = Story_walk.screen = { dialog : bool; overworld : bool }
+
+module Choice = Sv_actions.Wild_battle_choice
+
+type game_steps = {
+  read_screen : unit -> screen;
+  read_battle_slot : unit -> int option;
+  read_move_slot : unit -> int option;
+  submit : Wire.command list -> unit;
+  now : unit -> float;
+  failed : string -> string -> Engine_run.Failure.cause;
+  log : string -> unit;
+}
+
+let fight_slot = 0
+let run_slot = 3
+let walk_battle_detect_ms = 12_000
+let ride_battle_detect_ms = 20_000
+let flee_limit_ms = 30_000
+let fight_limit_ms = 45_000
+let fight_turn_limit = 3
+let step_wait_ms = 400
+
+let step_toward_run steps slot =
+  if slot = run_slot then Input.press steps.submit Wire.A
+  else if slot = 0 then Input.press steps.submit Wire.Up
+  else Input.press steps.submit Wire.Down
+
+(* [dialog_button]: A when fleeing at once, as the walks always fled; B after a
+   fight, where A on a yes/no ("learn a new move?") could say yes. *)
+let flee_step steps ~dialog_button s =
+  match steps.read_battle_slot () with
+  | Some slot -> step_toward_run steps slot
+  | None ->
+      if s.dialog then Input.press steps.submit dialog_button
+      else Input.wait steps.submit step_wait_ms
+
+let rec flee_until_overworld steps ~dialog_button ~deadline =
+  let s = steps.read_screen () in
+  if s.overworld then (
+    steps.log "fled wild battle; back in the overworld.";
+    Ok Map_walk.Battle_over)
+  else if steps.now () >= deadline then
+    Error
+      (steps.failed "flee_failed"
+         "could not flee wild battle back to the overworld within 30 s.")
+  else (
+    flee_step steps ~dialog_button s;
+    flee_until_overworld steps ~dialog_button ~deadline)
+
+let flee steps ~dialog_button =
+  flee_until_overworld steps ~dialog_button
+    ~deadline:(steps.now () +. float_of_int flee_limit_ms)
+
+let step_toward_fight steps slot =
+  if slot = fight_slot then Input.press steps.submit Wire.A
+  else if slot = run_slot then Input.press steps.submit Wire.Down
+  else Input.press steps.submit Wire.Up
+
+(* One step of the fight that is not on the battle menu. *)
+let fight_off_menu steps s =
+  if Option.is_some (steps.read_move_slot ()) then
+    Input.press steps.submit Wire.A
+  else if s.dialog then Input.press steps.submit Wire.B
+  else Input.wait steps.submit step_wait_ms
+
+type fight = { turns : int; on_menu : bool; deadline : float }
+
+let give_up steps reason =
+  steps.log (reason ^ "; fleeing.");
+  flee steps ~dialog_button:Wire.B
+
+let won steps f =
+  steps.log
+    (Printf.sprintf "won wild battle in %d turn(s); back in the overworld."
+       f.turns);
+  Ok Map_walk.Battle_over
+
+(* The battle menu: a new turn when it has just come back. *)
+let rec fight_on_menu steps f slot =
+  let turns = if f.on_menu then f.turns else f.turns + 1 in
+  if turns > fight_turn_limit then
+    give_up steps
+      (Printf.sprintf "wild battle not won in %d turns" fight_turn_limit)
+  else (
+    step_toward_fight steps slot;
+    fight_until_overworld steps { f with turns; on_menu = true })
+
+and fight_until_overworld steps f =
+  let s = steps.read_screen () in
+  if s.overworld then won steps f
+  else if steps.now () >= f.deadline then
+    give_up steps "wild battle not won within 45 s"
+  else
+    match steps.read_battle_slot () with
+    | Some slot -> fight_on_menu steps f slot
+    | None ->
+        fight_off_menu steps s;
+        fight_until_overworld steps { f with on_menu = false }
+
+let fight steps =
+  fight_until_overworld steps
+    {
+      turns = 0;
+      on_menu = false;
+      deadline = steps.now () +. float_of_int fight_limit_ms;
+    }
+
+let battle steps ~(choice : Choice.t) =
+  match choice with
+  | Fight ->
+      steps.log "wild battle interrupted the walk; fighting.";
+      fight steps
+  | Flee ->
+      steps.log "wild battle interrupted the walk; fleeing.";
+      flee steps ~dialog_button:Wire.A
+
+let rec resolve_non_overworld steps ~choice ~expect_talk ~deadline =
+  let s = steps.read_screen () in
+  if s.overworld then Ok Map_walk.Continue
+  else if expect_talk && s.dialog then Ok Map_walk.Talk_started
+  else if Option.is_some (steps.read_battle_slot ()) then battle steps ~choice
+  else if steps.now () >= deadline && expect_talk then Ok Map_walk.Talk_started
+  else if steps.now () >= deadline then
+    Error (steps.failed "flee_failed" "no battle menu after ride interrupt.")
+  else (
+    Input.wait steps.submit step_wait_ms;
+    resolve_non_overworld steps ~choice ~expect_talk ~deadline)
+
+let check_interrupt steps ~choice ~ride ~expect_talk () =
+  let s = steps.read_screen () in
+  if expect_talk && s.dialog then Ok Map_walk.Talk_started
+  else if s.overworld then Ok Map_walk.Continue
+  else
+    let ms = if ride then ride_battle_detect_ms else walk_battle_detect_ms in
+    resolve_non_overworld steps ~choice ~expect_talk
+      ~deadline:(steps.now () +. float_of_int ms)

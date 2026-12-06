@@ -13,8 +13,11 @@ val holding_probes :
 val run :
   picture:Wire.box ->
   log:(string -> unit) ->
+  wild_battle:Sv_actions.Wild_battle_choice.t ->
   Live_overworld.templates ->
   (Walk_and_talk.game_steps -> (unit, Engine_run.Failure.cause) result) ->
   (unit, Engine_run.Failure.cause) result
-(** [run ~picture ~log t play] plays one event's step with the game picture at
-    [picture], its probes subscribed unless held already ({!holding_probes}). *)
+(** [run ~picture ~log ~wild_battle t play] plays one event's step with the game
+    picture at [picture], its probes subscribed unless held already
+    ({!holding_probes}), and wild battles fought or fled as [wild_battle] says.
+*)
