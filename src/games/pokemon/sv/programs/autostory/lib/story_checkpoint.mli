@@ -24,9 +24,9 @@
     mode, wired in when a run first fails from one. All input and reads use the
     current effect handler, including a scripted offline run.
 
-    The game's save is [save] ({!Live_tutorial_save} on the console): a plan's
-    [save] event, which checkpoints 004 to 006 make first as the fork does, and
-    the save the runner makes at a passing end with [save_end]; after
+    The game's save is [save] ({!Sv_actions.Live_tutorial_save} on the console):
+    a plan's [save] event, which checkpoints 004 to 006 make first as the fork
+    does, and the save the runner makes at a passing end with [save_end]; after
     00.00-new-game, which ends in the opening movie, it saves nothing at the
     end. The end save is not in the fork, whose next checkpoint saves first
     (PokemonSV_AutoStoryTools.cpp; each one here still does): an end saved by

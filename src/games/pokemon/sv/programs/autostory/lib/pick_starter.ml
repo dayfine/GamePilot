@@ -1,5 +1,5 @@
 module Failure = Engine_run.Failure
-module Input = Story_input
+module Input = Sv_actions.Story_input
 
 type screen = {
   main_menu : int option;
@@ -48,14 +48,14 @@ let wait_for steps ~timeout_ms check =
   Input.wait_for ~submit:steps.submit ~now:steps.now ~read:steps.read_screen
     ~timeout_ms check
 
-let save_screen s : Tutorial_save.screen =
+let save_screen s : Sv_actions.Tutorial_save.screen =
   {
     menu_open = s.main_menu <> None || s.menu_lit;
     yes_no = s.yes_no;
     dialog = s.dialog;
   }
 
-let save_steps steps : Tutorial_save.game_steps =
+let save_steps steps : Sv_actions.Tutorial_save.game_steps =
   {
     read_screen = (fun () -> save_screen (steps.read_screen ()));
     submit = steps.submit;
@@ -236,7 +236,7 @@ let to_nemona steps =
   Story_walk.mash_until_overworld (walk_steps steps) ~limit_ms:mash_limit_ms
 
 let run steps starter =
-  let* () = Tutorial_save.run (save_steps steps) in
+  let* () = Sv_actions.Tutorial_save.run (save_steps steps) in
   let* () = to_nemona steps in
   let* () = choose steps starter in
   log steps "the auto-heal tutorial.";

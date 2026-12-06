@@ -2,7 +2,7 @@ module Failure = Engine_run.Failure
 
 type game_steps = {
   read_north : unit -> float option;
-  submit : Story_input.submit;
+  submit : Sv_actions.Story_input.submit;
   unlock_minimap : unit -> (unit, Failure.cause) result;
   log : string -> unit;
 }
@@ -66,8 +66,8 @@ let rec read_north_retry steps left =
   | None -> None
 
 let definitely_locked steps =
-  Story_input.right_stick steps.submit (-1., 0.) ~hold_ms:probe_push_ms
-    ~release_ms:probe_release_ms;
+  Sv_actions.Story_input.right_stick steps.submit (-1., 0.)
+    ~hold_ms:probe_push_ms ~release_ms:probe_release_ms;
   match read_north_retry steps max_unread with
   | Some d -> pointing_north d
   | None -> false
@@ -85,7 +85,7 @@ let push_once steps ~push ~n d =
     Float.max (push.magnitude /. float_of_int (n + 1)) min_magnitude
   in
   let x = if d > 0. then -.magnitude else magnitude in
-  Story_input.right_stick steps.submit (x, 0.) ~hold_ms ~release_ms;
+  Sv_actions.Story_input.right_stick steps.submit (x, 0.) ~hold_ms ~release_ms;
   push
 
 (* The N hides under an objective marker that sits in the target's direction
@@ -101,8 +101,8 @@ let hidden_north steps ~last ~nudged =
       `Arrived
   | None when not nudged ->
       log steps "the N is hidden (an objective marker?); nudging the camera.";
-      Story_input.right_stick steps.submit (-1., 0.) ~hold_ms:nudge_ms
-        ~release_ms:probe_release_ms;
+      Sv_actions.Story_input.right_stick steps.submit (-1., 0.)
+        ~hold_ms:nudge_ms ~release_ms:probe_release_ms;
       `Nudged
   | _ -> `Unread
 

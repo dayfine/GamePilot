@@ -1,4 +1,4 @@
-module Input = Story_input
+module Input = Sv_actions.Story_input
 
 type fail_reason =
   | No_olive_detected
