@@ -1,0 +1,198 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 029, PokemonSV_AutoStory_Segment_13.cpp (checkpoint_29)",
+    "notes": "Starts on foot facing Cortondo West Pokecenter's counter, where 02.17 ends. Rides the road north out of Cortondo West, over the ridge by its switchback and down to its foot by the river (west_province_one.pgm, stitched 2026-12-06 with dev/maps); the checkpoint ends on foot (its last walk dismounts). The route follows the road's centreline in points at most 25 px apart, snapped to the road's colour on the stitched map: a straight cut west crossed a fenced field, and a 13 s hold ran off the road."
+  },
+  "checkpoint": {
+    "id": "02.18-cortondo-west-switchback",
+    "title": "Ride from Cortondo West up the road's switchback",
+    "events": [
+      {
+        "id": "pc_exit_west",
+        "kind": "walk",
+        "why": "step off the West Pokecenter's counter to the west, on foot",
+        "args": {
+          "map": "west_province_one",
+          "route": [
+            {
+              "name": "pc_exit_west",
+              "to": [1198, 1268],
+              "radius": 10
+            }
+          ]
+        }
+      },
+      {
+        "id": "ride_switchback",
+        "kind": "walk",
+        "why": "ride the road north out of Cortondo West, over the ridge by its switchback and down to its foot",
+        "args": {
+          "map": "west_province_one",
+          "by": "ride",
+          "route": [
+            {
+              "name": "pc_road",
+              "to": [1223, 1246],
+              "radius": 8
+            },
+            {
+              "name": "pc_road_1",
+              "to": [1210, 1231],
+              "radius": 8
+            },
+            {
+              "name": "pc_road_2",
+              "to": [1202, 1209],
+              "radius": 8
+            },
+            {
+              "name": "road_north_a",
+              "to": [1199, 1190],
+              "radius": 8
+            },
+            {
+              "name": "road_north_a_1",
+              "to": [1193, 1170],
+              "radius": 8
+            },
+            {
+              "name": "road_north_a_2",
+              "to": [1185, 1151],
+              "radius": 8
+            },
+            {
+              "name": "road_north_b",
+              "to": [1175, 1131],
+              "radius": 8
+            },
+            {
+              "name": "road_north_b_1",
+              "to": [1168, 1114],
+              "radius": 8
+            },
+            {
+              "name": "road_north_c",
+              "to": [1164, 1097],
+              "radius": 8
+            },
+            {
+              "name": "road_north_c_1",
+              "to": [1161, 1078],
+              "radius": 8
+            },
+            {
+              "name": "road_north_d",
+              "to": [1161, 1060],
+              "radius": 8
+            },
+            {
+              "name": "road_north_d_1",
+              "to": [1163, 1043],
+              "radius": 8
+            },
+            {
+              "name": "road_north_e",
+              "to": [1167, 1026],
+              "radius": 8
+            },
+            {
+              "name": "road_north_e_1",
+              "to": [1170, 1005],
+              "radius": 8
+            },
+            {
+              "name": "road_north_e_2",
+              "to": [1167, 984],
+              "radius": 8
+            },
+            {
+              "name": "loop_east",
+              "to": [1160, 964],
+              "radius": 8
+            },
+            {
+              "name": "loop_top",
+              "to": [1146, 947],
+              "radius": 8
+            },
+            {
+              "name": "loop_top_west",
+              "to": [1131, 949],
+              "radius": 8
+            },
+            {
+              "name": "loop_west",
+              "to": [1120, 961],
+              "radius": 8
+            },
+            {
+              "name": "loop_west_1",
+              "to": [1116, 976],
+              "radius": 8
+            },
+            {
+              "name": "road_down_a",
+              "to": [1115, 990],
+              "radius": 8
+            },
+            {
+              "name": "road_down_a_1",
+              "to": [1111, 1009],
+              "radius": 8
+            },
+            {
+              "name": "road_down_b",
+              "to": [1104, 1028],
+              "radius": 8
+            },
+            {
+              "name": "road_down_b_1",
+              "to": [1096, 1052],
+              "radius": 8
+            },
+            {
+              "name": "road_down_b_2",
+              "to": [1093, 1077],
+              "radius": 8
+            },
+            {
+              "name": "road_down_c",
+              "to": [1091, 1100],
+              "radius": 8
+            },
+            {
+              "name": "road_down_c_1",
+              "to": [1087, 1119],
+              "radius": 8
+            },
+            {
+              "name": "road_down_c_2",
+              "to": [1083, 1138],
+              "radius": 8
+            },
+            {
+              "name": "road_down_d",
+              "to": [1076, 1157],
+              "radius": 8
+            },
+            {
+              "name": "road_foot",
+              "to": [1062, 1175],
+              "radius": 8
+            },
+            {
+              "name": "road_bottom",
+              "to": [1048, 1184],
+              "radius": 8
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

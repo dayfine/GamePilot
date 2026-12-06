@@ -85,7 +85,8 @@ overworld frames).
 `sv_route_plan.py` turns a colour mosaic of the map tiles, on the same pixel grid as the gray
 reference (the stitch itself writes gray only), into ride checkpoints: a least-cost path between two
 map points, cut into road-centreline points at
-most 25 px apart and split into plans of at most `--max-ride-s` (50 s) of ride at 13.3 px/s,
+most 25 px apart (a leg that would leave the road, cutting a corner or a curve, is split where it
+leaves it, so each straight leg stays at least 3 px inside a road that wide) and split into plans of at most `--max-ride-s` (50 s) of ride at 13.3 px/s,
 each ending on a road point and numbered up from `--id-prefix`.
 
 ```sh
@@ -98,7 +99,11 @@ Each pixel is classed by its nearest palette colour (`PALETTE`), measured on Wes
 One): the tan road is cheapest (cheaper on its centreline), grass and town ground cost 15 times
 more, brown (cliffs and steep slopes) 100 times, and water and black block. Bridges are grey over
 water and stay open. Farm fields are tan too but fenced: tan wider than a road (a disc of radius
-6 px fits) blocks, while thin roads that touch a field stay. A new area may need its palette
+6 px fits) blocks, while thin roads that touch a field stay. In towns the streets ride like the road: Porto
+Marinada's light teal (lighter and greener than any water) and the lavender paving of plazas,
+docks and Cascarrafa; roofs, buildings and canals block, and trees and the dark walls along
+streets cost as much as cliffs. Desert sand and town yards are yellower than the road and cost
+as much as grass. A new area may need its palette
 checked: look at the preview (fields tinted red, one colour per part) before using the plans.
 
 The plans are drafts, as 02.18 to 02.20 were made by hand: one `walk` event `by: ride`, points

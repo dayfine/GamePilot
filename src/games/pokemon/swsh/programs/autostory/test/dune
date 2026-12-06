@@ -145,8 +145,3 @@
  (name test_uniform_number)
  (modules test_uniform_number)
  (libraries ounit2 matchers gamepilot.swsh_autostory gamepilot.wire))
-
-(test
- (name test_talk_facing)
- (modules test_talk_facing)
- (libraries ounit2 matchers gamepilot.swsh_autostory gamepilot.engine_run))

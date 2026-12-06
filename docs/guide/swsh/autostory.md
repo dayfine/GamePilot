@@ -81,7 +81,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 03.09-opening-ceremony | Escorted to Motostoke Stadium for the opening ceremony |
 | 03.10-hop-at-route-3 | The Flying Taxi to Motostoke's west Pokémon Center, then Hop's battle |
 
-<!-- plans: ddd9d77c2780 -->
+<!-- plans: 1ca071e8bba2 -->
 <!-- /generated -->
 
 ## When it stops

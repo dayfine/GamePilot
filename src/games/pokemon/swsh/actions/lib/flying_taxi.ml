@@ -35,12 +35,8 @@ let run steps nudges =
   steps.log "SwSh taxi: called a Flying Taxi from the Town Map.";
   steps.wait_for_landing ()
 
-(* Measured: Turffield's cursor spot and the taxi point near Motostoke's
-   stadium, read off the map opened in Turffield. Taken as Motostoke's cursor
-   spot: that stadium point, where the player stands after the opening
-   ceremony. Derived: Motostoke's west Pokémon Center, the hold that lands on
-   it from Motostoke's spot (250 ms left then 90 ms right, 160 ms left in all)
-   times the cursor's speed. *)
+(* A town's spot is where the Town Map's cursor starts when it is opened there;
+   Motostoke's is the taxi point by its stadium. *)
 let known_places =
   [
     { name = "turffield"; coordinates = { x = 435; y = 540 } };
@@ -51,8 +47,6 @@ let known_places =
     };
   ]
 
-(* Measured holds on the map: right 300 ms, down 300 ms and up 150 ms each
-   moved the cursor about 1.6 native pixels per ms. *)
 let cursor_px_per_ms = 1.6
 let half_turn = 180.
 let degrees_per_radian = half_turn /. Float.pi

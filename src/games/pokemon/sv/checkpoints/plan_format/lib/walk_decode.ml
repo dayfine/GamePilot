@@ -74,15 +74,13 @@ let travel_of_word ~where name =
   match (travel_of_name name, ability_of_name name) with
   | Some travel, _ -> Ok travel
   | None, Some ability ->
-      (* Refused until a titan checkpoint declares the ability in its
-         [unlocks] (Walk_args.ability). *)
       F.error
-        "%sby %S needs Koraidon's or Miraidon's %s ability, which no \
-         checkpoint unlocks yet (a titan checkpoint will declare it in its \
-         \"unlocks\")."
+        "%sby %S: Koraidon's or Miraidon's %s ability has no movement yet \
+         (\"dash\" is the one a walk travels by)."
         where name (ability_name ability)
   | None, None ->
-      F.error "%sby must be \"on_foot\" (the default) or \"ride\"." where
+      F.error "%sby must be \"on_foot\" (the default), \"ride\" or \"dash\"."
+        where
 
 let travel ~where args =
   let* name = F.string_opt ~where "by" args in
@@ -184,6 +182,7 @@ let path ~where args =
   | _ -> F.error "%sgive only one of \"legs\", \"route\", or \"sticks\"." where
 
 let is_route = function Route _ -> true | Legs _ | Sticks _ -> false
+let is_sticks = function Sticks _ -> true | Legs _ | Route _ -> false
 
 let walk ~where args =
   let* () =
@@ -211,7 +210,7 @@ let walk ~where args =
      scene that starts by itself on arrival): the option then is an end kind
      for a trigger scene, not a ride that ends in a dialog (user,
      2026-12-05). *)
-  | Ride, Some (Dialog _ | Dialog_race _) ->
+  | (Ride | Ride_dash), Some (Dialog _ | Dialog_race _) ->
       F.error
         "%sa ride does not end in a dialog: ride to the spot, then walk on \
          foot to the talk."
@@ -221,4 +220,7 @@ let walk ~where args =
      it (Walk_args.Battle). *)
   | _, Some Battle when not (is_route path) ->
       F.error "%s\"end\": \"battle\" needs a \"route\"." where
+  (* Sticks are indoor moves, where the ride does not dash. *)
+  | Ride_dash, _ when is_sticks path ->
+      F.error "%sby \"dash\" needs \"legs\" or a \"route\"." where
   | _ -> Ok { by; recenter; path; until }

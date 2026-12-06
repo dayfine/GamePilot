@@ -8,9 +8,8 @@ let default_batch = 10
 let say line = print_endline ("[LivingDex] " ^ line)
 
 (* A batch's time limit grows with its moves (--options batch sets how many):
-   the recorded 10-move batches took 220 to 267 s, at most 27 s a move
-   (2026-12-01-01-organize-testing-4), so 45 s a move, and never under the
-   engine's default. *)
+   the recorded 10-move batches took 220 to 267 s, at most 27 s a move, so
+   45 s a move, and never under the engine's default. *)
 let seconds_per_move = 45
 
 let time_limit_s moves =

@@ -2,7 +2,7 @@ type leg = Engine_rules.Stick_leg.t = { angle_deg : float; walk_ms : int }
 type stick_move = { x : float; y : float; hold_ms : int; jump : bool }
 type point = { x : float; y : float }
 type waypoint = { name : string; pin : point; stop_radius : float }
-type travel = On_foot | Ride
+type travel = On_foot | Ride | Ride_dash
 type ability = Dash | Swim | High_jump | Glide | Climb
 type route = { map : string; start : point option; waypoints : waypoint list }
 type path = Legs of leg list | Route of route | Sticks of stick_move list
@@ -16,10 +16,16 @@ type until =
 
 type t = { by : travel; recenter : bool; path : path; until : until option }
 
-let travel_name = function On_foot -> "on_foot" | Ride -> "ride"
+let travel_name = function
+  | On_foot -> "on_foot"
+  | Ride -> "ride"
+  | Ride_dash -> "dash"
 
 let travel_of_name name =
-  List.find_opt (fun t -> travel_name t = name) [ On_foot; Ride ]
+  List.find_opt (fun t -> travel_name t = name) [ On_foot; Ride; Ride_dash ]
+
+let mounted = function On_foot -> false | Ride | Ride_dash -> true
+let travel_ability = function On_foot | Ride -> None | Ride_dash -> Some Dash
 
 let ability_name = function
   | Dash -> "dash"
@@ -60,7 +66,7 @@ let until_words = function
 let waypoint_text (w : waypoint) =
   Printf.sprintf "%s(%.0f,%.0f)" w.name w.pin.x w.pin.y
 
-let start_text (p : point) = Printf.sprintf "from(%.0f,%.0f)" p.x p.y
+let start_text (p : point) = Printf.sprintf "start(%.0f,%.0f)" p.x p.y
 
 let stick_text ({ x; y; hold_ms; jump } : stick_move) =
   Printf.sprintf "stick(%.1f,%.1f,%dms%s)" x y hold_ms
@@ -74,7 +80,10 @@ let path_words = function
          @ List.map waypoint_text waypoints)
   | Sticks moves -> List.map stick_text moves
 
-let travel_words = function On_foot -> [] | Ride -> [ "by ride" ]
+let travel_words = function
+  | On_foot -> []
+  | (Ride | Ride_dash) as by -> [ "by " ^ travel_name by ]
+
 let recenter_words recenter = if recenter then [ "recenter" ] else []
 
 let to_string { by; recenter; path; until } =
