@@ -31,3 +31,16 @@
   gamepilot.pokemon_battle
   gamepilot.sv_readers
   gamepilot.sv_actions))
+
+(test
+ (name test_titan_battle)
+ (modules test_titan_battle)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_rules
+  gamepilot.sv_actions)
+ (preprocess
+  (pps ppx_deriving.show)))

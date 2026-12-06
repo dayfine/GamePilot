@@ -302,14 +302,15 @@ let new_game_any_language _ =
    probes. *)
 let diverges_at_fly ?(options = [ "language=zh-Hant" ]) ?(check_game = false)
     ?(subscribe_id = 8) ~plan log _ =
-  match Runs.replay ~check_game log plan options with
-  | Ok code ->
-      assert_failure (Printf.sprintf "replayed (%d), not diverged" code)
-  | Error message ->
-      assert_that message (contains_substring "replay diverged");
-      assert_that message
-        (contains_substring
-           (Printf.sprintf "log has subscribe (id %d)" subscribe_id))
+  assert_that
+    (Runs.replay ~check_game log plan options)
+    (is_error_and_holds
+       (all_of
+          [
+            contains_substring "replay diverged";
+            contains_substring
+              (Printf.sprintf "log has subscribe (id %d)" subscribe_id);
+          ]))
 
 let () =
   run_test_tt_main

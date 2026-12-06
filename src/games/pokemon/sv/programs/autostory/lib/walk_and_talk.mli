@@ -35,6 +35,10 @@ type game_steps = {
     (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
       (** Read the player's north-up minimap position on [map], for waypoint
           routes. *)
+  read_north_by_map : unit -> float option;
+      (** The N's angle for a camera turn whose N is hidden: the radar's if it
+          reads now, else the minimap matched against the last route's map near
+          its last position. *)
   read_battle_slot : unit -> int option;
       (** {!Sv_readers.Battle_menu.read} when resolving a non-overworld
           interrupt during a waypoint route. *)
@@ -61,7 +65,9 @@ val walk :
     route or sticks, then its end, and return how the player travels after it:
     on foot through a door (the game allows no ride indoors), else the walk's
     [by]. With [ends_on_foot] (the checkpoint's last walk), a ride is left at
-    the end. Each leg after the first is skipped when the talk has already
+    the end. A walk that ends in a battle ({!Battle_start}) presses nothing
+    after it, [ends_on_foot] or not, returns its [by], and flees no battle on
+    its route. Each leg after the first is skipped when the talk has already
     started (a dialog box, or no overworld); the walk to the dialog is not
     ([walk_failed] after 20 s).
 
@@ -132,3 +138,10 @@ val olive_roll :
   (unit, Engine_run.Failure.cause) result
 (** Subscribes {!Sv_readers.Olive_detector.probes} and runs {!Olive_course.run}
     inside the Cortondo Olive Roll arena. *)
+
+val face_heading :
+  game_steps ->
+  name:string ->
+  heading_deg:float ->
+  (unit, Engine_run.Failure.cause) result
+(** {!Camera_turn.face}: turn the camera to a compass heading. *)

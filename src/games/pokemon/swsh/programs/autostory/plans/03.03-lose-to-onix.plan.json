@@ -1,0 +1,69 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts where 03.02 saves, just past the Meetup Spot's fence where the note lay, with Slowpoke alone in the party and the Onix up and to the right, about 45\u00b0 from the camera. Turns the camera that way, finds the Onix on screen and walks at it. Pressing A loses (the Onix is far above Slowpoke's level), wakes at the Meetup Spot, and accepts the healer's escort to Motostoke, which ends at the foot of Motostoke's stairs facing south; climbing them into the city is the end check.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "03.03-lose-to-onix",
+    "title": "Lose to the Onix, take the escort and climb into Motostoke",
+    "events": [
+      {
+        "id": "face_onix",
+        "kind": "turn_camera",
+        "why": "Turn the camera right, about 45\u00b0, toward the patch where the Onix stands.",
+        "args": {
+          "x": 1,
+          "hold_ms": 600
+        }
+      },
+      {
+        "id": "walk_at_onix",
+        "kind": "game_action",
+        "action": "walk_at_onix",
+        "why": "Find the Onix on screen, turn the camera to it and walk at it until its battle's white fade.",
+        "args": {}
+      },
+      {
+        "id": "choose_growl",
+        "kind": "game_action",
+        "action": "choose_move",
+        "why": "The move cursor starts on Yawn, the move Slowpoke used last, whose sleep turns slow the loss; go up two to Growl. Later turns' A keep it.",
+        "args": {
+          "up": 2
+        }
+      },
+      {
+        "id": "lose_and_take_escort",
+        "kind": "mash_until_overworld",
+        "why": "A on Growl until Slowpoke faints, then A through the blackout and the healer's offer accepts her escort to the foot of Motostoke's stairs.",
+        "args": {
+          "b_after_a": false
+        }
+      },
+      {
+        "id": "climb_motostoke_stairs",
+        "kind": "walk",
+        "why": "Up Motostoke's stairs from where the escort leaves the player, to the white fade into the city. It is also the checkpoint's end check: a battle Slowpoke won (a weak wild Pok\u00e9mon instead of the Onix) leaves the player in the Wild Area, where this walk finds no fade, and the attempt is retried from the save.",
+        "args": {
+          "legs": [
+            [180, 5000]
+          ],
+          "end": "fade_white",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "settle_motostoke",
+        "kind": "mash_until_overworld",
+        "why": "Close the Town Map's card that entering Motostoke shows.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}

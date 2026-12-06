@@ -24,6 +24,9 @@ type interrupt =
   | Continue  (** Normal overworld; keep walking. *)
   | Talk_started
       (** A story dialog or cutscene started; skip remaining waypoints. *)
+  | Battle_started
+      (** A battle the walk ends in (a walk's [end]: ["battle"]) showed its
+          action menu; skip remaining waypoints. *)
   | Fled
       (** A wild battle interrupted the walk and was fled; re-read position and
           restart the current waypoint leg. *)
@@ -54,6 +57,6 @@ val walk_route :
   Stick_walk.Map_leg.waypoint list ->
   (unit, Engine_run.Failure.cause) result
 (** Walk [waypoints] in order using [by]'s physics. Stops early if
-    [steps.check_interrupt ()] reports [Talk_started], and restarts the current
-    leg from a fresh position read after [Fled]. Returns [leg_off_target] or
-    [map_pin_not_read] on failure. *)
+    [steps.check_interrupt ()] reports [Talk_started] or [Battle_started], and
+    restarts the current leg from a fresh position read after [Fled]. Returns
+    [leg_off_target] or [map_pin_not_read] on failure. *)

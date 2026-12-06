@@ -79,3 +79,32 @@ dropped and named. The preview leaves unseen pixels black.
 offset and the overlap's NCC: above 0.9 means the scale and gray match. On console, the reader
 on a live minimap over the new map should score as on the others (0.55 to 0.87 on clean
 overworld frames).
+
+## Ride routes from the colour map
+
+`sv_route_plan.py` turns a colour mosaic of the map tiles, on the same pixel grid as the gray
+reference (the stitch itself writes gray only), into ride checkpoints: a least-cost path between two
+map points, cut into road-centreline points at
+most 25 px apart and split into plans of at most `--max-ride-s` (50 s) of ride at 13.3 px/s,
+each ending on a road point and numbered up from `--id-prefix`.
+
+```sh
+python3 dev/maps/sv_route_plan.py <area>-colour.png --from 1197,1268 --to 612,930 \
+    --map west_province_one --id-prefix 02.18 --slug ride \
+    --out-dir /tmp/plans --preview /tmp/route.png
+```
+
+Each pixel is classed by its nearest palette colour (`PALETTE`), measured on West Province (Area
+One): the tan road is cheapest (cheaper on its centreline), grass and town ground cost 15 times
+more, brown (cliffs and steep slopes) 100 times, and water and black block. Bridges are grey over
+water and stay open. Farm fields are tan too but fenced: tan wider than a road (a disc of radius
+6 px fits) blocks, while thin roads that touch a field stay. A new area may need its palette
+checked: look at the preview (fields tinted red, one colour per part) before using the plans.
+
+The plans are drafts, as 02.18 to 02.20 were made by hand: one `walk` event `by: ride`, points
+named `road_NN`, `bridge_NN` (radius 6) or `off_road_NN`, and the last one `goal`. Rename them,
+write the `why` and `notes`, and choose split points that make good checkpoint ends (the tool
+only evens the parts out in time). `--table PLACES.json` (`{"name": [x, y], ...}`) prints the
+ride time in seconds between every pair of places, to choose which flypoints to unlock in what
+order. `python3 -m unittest dev/maps/test_sv_route_plan.py` plans on a synthetic map with a
+fenced field, a river with a bridge and a cliff crossed by a road.

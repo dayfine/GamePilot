@@ -13,17 +13,6 @@ let probes ~picture =
 let submit_cmds cmds = ignore (Effects.submit cmds)
 let submit_one cmd = submit_cmds [ cmd ]
 
-let motion_frame_of_measurements (m : Effects.measurements) : Walk.motion_frame
-    =
-  { at_ms = m.t_ms; flow = Overworld_flow.raw m }
-
-let race_one cmd ~stop =
-  match
-    Effects.race [ cmd ] ~stop:(fun m -> stop (motion_frame_of_measurements m))
-  with
-  | Effects.Finished _ -> Walk.Finished
-  | Effects.Stopped m -> Walk.Stopped (motion_frame_of_measurements m)
-
 let empty_options : Set_options.screen =
   {
     main_menu = false;
@@ -72,24 +61,6 @@ let read_mash_screen () : Mash_control.screen =
   match Switch.Fresh_frame.read () with
   | None -> empty_mash
   | Some m -> mash_of_measurements m
-
-let classify_dialog m : Walk.observation =
-  match Dialog_box.read m with
-  | White_dialog | Black_dialog -> Endpoint Dialog
-  | No_dialog -> Overworld
-
-let classify_walk m : Walk.observation =
-  if Battle_menu.shown m then Battle
-  else
-    match Fade.read m with
-    | Black -> Endpoint Fade_black
-    | White -> Endpoint Fade_white
-    | None -> classify_dialog m
-
-let read_walk_screen () : Walk.screen =
-  match Switch.Fresh_frame.read () with
-  | None -> { at_ms = Effects.now (); observation = Unknown }
-  | Some m -> { at_ms = m.t_ms; observation = classify_walk m }
 
 let default_mash_timeout_ms = 300_000
 
@@ -198,6 +169,10 @@ let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
     ("new_game", run_new_game ~options ~picture ~log);
     ("set_options", fun _ _ -> Set_options.run options_steps);
     ("use_potion", fun _ _ -> Menu_control.use_potion menu_steps);
+    ("deposit_party", Box_deposit.action menu_steps);
+    ("withdraw_party", Box_withdraw.action menu_steps);
+    ("walk_at_onix", Live_onix.run_walk_at_onix ~picture ~log);
+    ("choose_move", Live_onix.choose_move mash_steps);
     ("catch_wild", run_catch_wild mash_steps);
     ( "talk_until_battle",
       fun _ _ ->
@@ -243,9 +218,9 @@ let make_steps ~options ~picture ~log ~menu_steps ~dialogue :
   let walk : Walk.game_steps =
     {
       submit = submit_one;
-      race = race_one;
+      race = Live_walk_screen.race_one;
       confirm_control = (fun () -> Menu_control.confirm_control menu_steps);
-      read_screen = read_walk_screen;
+      read_screen = Live_walk_screen.read_walk_screen;
       log;
     }
   in

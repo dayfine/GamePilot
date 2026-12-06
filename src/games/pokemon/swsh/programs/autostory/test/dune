@@ -120,3 +120,23 @@
   (with-stdout-to
    max_lair_explanation.wire.jsonl
    (run gzip -dc %{deps}))))
+
+(test
+ (name test_box_deposit)
+ (modules test_box_deposit)
+ (libraries ounit2 matchers gamepilot.swsh_autostory gamepilot.wire))
+
+(test
+ (name test_walk_at_onix)
+ (modules test_walk_at_onix)
+ (libraries ounit2 matchers gamepilot.swsh_autostory gamepilot.engine_run))
+
+(test
+ (name test_move_choice)
+ (modules test_move_choice)
+ (libraries ounit2 matchers gamepilot.swsh_autostory gamepilot.wire))
+
+(test
+ (name test_box_withdraw)
+ (modules test_box_withdraw)
+ (libraries ounit2 matchers gamepilot.swsh_autostory gamepilot.wire))

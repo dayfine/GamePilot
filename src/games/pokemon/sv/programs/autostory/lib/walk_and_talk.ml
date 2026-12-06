@@ -26,6 +26,7 @@ type game_steps = {
   read_position :
     map:string ->
     (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
+  read_north_by_map : unit -> float option;
   read_battle_slot : unit -> int option;
   submit : Wire.command list -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
@@ -58,12 +59,15 @@ let menu_steps ?(no_dialog = false) steps ~name : Overworld_menu.game_steps =
     log = log steps ~name;
   }
 
+let story_screen (s : screen) : Story_walk.screen =
+  { dialog = s.dialog <> No_dialog; overworld = s.overworld }
+
+let race_story steps cs ~stop =
+  steps.race cs ~stop:(fun s -> stop (story_screen s))
+
 let walk_steps steps ~name : Story_walk.game_steps =
   {
-    read_screen =
-      (fun () ->
-        let s = steps.read_screen () in
-        { dialog = s.dialog <> No_dialog; overworld = s.overworld });
+    read_screen = (fun () -> story_screen (steps.read_screen ()));
     submit = steps.submit;
     now = steps.now;
     failed = failed ~name;
@@ -72,6 +76,7 @@ let walk_steps steps ~name : Story_walk.game_steps =
 let turn_steps steps ~name : Camera_turn.game_steps =
   {
     read_north = (fun () -> (steps.read_screen ()).north);
+    read_north_by_map = steps.read_north_by_map;
     submit = steps.submit;
     unlock_minimap =
       (fun () -> Overworld_menu.unlock_minimap (menu_steps steps ~name));
@@ -88,18 +93,14 @@ let max_wild_flees = 3
 let face_heading steps ~name ~heading_deg =
   Camera_turn.face (turn_steps steps ~name) ~heading_deg
 
-(* A leg's walk can reach the talk early (a cutscene or a dialog, the minimap
-   gone): the legs left are skipped. *)
+(* A leg's walk may reach the talk early: the legs left are skipped. *)
 let talk_started steps =
   let s = steps.read_screen () in
   s.dialog <> No_dialog || not s.overworld
 
 let flee_steps steps ~name : Wild_flee.game_steps =
   {
-    read_screen =
-      (fun () ->
-        let s = steps.read_screen () in
-        { dialog = s.dialog <> No_dialog; overworld = s.overworld });
+    read_screen = (fun () -> story_screen (steps.read_screen ()));
     read_battle_slot = steps.read_battle_slot;
     submit = steps.submit;
     now = steps.now;
@@ -110,14 +111,23 @@ let flee_steps steps ~name : Wild_flee.game_steps =
 let check_interrupt steps ~name ~ride ~expect_talk () =
   Wild_flee.check_interrupt (flee_steps steps ~name) ~ride ~expect_talk ()
 
+let battle_start_steps steps ~name =
+  Battle_start.story_game_steps (flee_steps steps ~name)
+    ~race:(race_story steps)
+
 let walk_forward steps ~hold_ms =
   if hold_ms > 0 then
     Input.stick_with steps.submit (0., 1.) ~hold_ms ~release_ms:walk_release_ms
 
-let map_walk_steps steps ~name ~map ~ride ~expect_talk : Map_walk.game_steps =
+let map_walk_steps steps ~name ~map ~ride ~expect_talk ~until :
+    Map_walk.game_steps =
   {
     read_position = (fun () -> steps.read_position ~map);
-    check_interrupt = check_interrupt steps ~name ~ride ~expect_talk;
+    check_interrupt =
+      (* A walk that ends in a battle flees none (Battle_start). *)
+      (if until = Some Walk.Battle then
+         Battle_start.check_interrupt (battle_start_steps steps ~name)
+       else check_interrupt steps ~name ~ride ~expect_talk);
     face = face_heading steps ~name;
     walk_forward = walk_forward steps;
     wait_ms = (fun ms -> Input.wait steps.submit ms);
@@ -132,9 +142,8 @@ let to_stick_waypoint ({ name; pin = { x; y }; stop_radius } : Walk.waypoint) :
     Stick_walk.Map_leg.waypoint =
   { name; pin = { x; y }; stop_radius }
 
-let play_stick steps ({ x; y; hold_ms } : Walk.stick_move) =
-  if hold_ms > 0 then
-    Input.stick_with steps.submit (x, y) ~hold_ms ~release_ms:indoor_release_ms;
+let play_stick steps move =
+  Input.stick_move steps.submit move ~release_ms:indoor_release_ms;
   Ok ()
 
 let rec play_rest ~stop ~on_stop step = function
@@ -189,48 +198,42 @@ let play_legs steps ~name legs =
       log steps ~name "reached the talk; the legs left are skipped.")
     (play_leg steps ~name) legs
 
-let play_path steps ~name ~by ~has_until = function
+let play_path steps ~name ~by ~until = function
   | Walk.Legs legs -> play_legs steps ~name legs
   | Walk.Route { map; waypoints } ->
       let ride = by = Walk.Ride in
+      let expect_talk = Option.is_some until || not ride in
       Map_walk.walk_route
-        (map_walk_steps steps ~name ~map ~ride
-           ~expect_talk:(has_until || not ride))
+        (map_walk_steps steps ~name ~map ~ride ~expect_talk ~until)
         ~name ~by:(to_stick_method by)
         (List.map to_stick_waypoint waypoints)
   | Walk.Sticks moves -> play_sticks steps ~name moves
 
-let race_story steps cs ~stop =
-  steps.race cs ~stop:(fun (s : screen) ->
-      stop
-        Story_walk.{ dialog = s.dialog <> No_dialog; overworld = s.overworld })
+(* [result], with [line] logged when it is [Ok]. *)
+let then_log steps ~name line result =
+  Result.map (fun () -> log steps ~name line) result
 
 let finish_dialog_race steps ~name ~mode ~stick =
   let step () =
     Story_walk.race_until_dialog ~stick ~race:(race_story steps)
       (walk_steps steps ~name) mode ~limit_ms:door_limit_ms
   in
-  let* () = retry_on_wild_battle steps ~name ~flees_left:max_wild_flees step in
-  log steps ~name "a dialog box: the talk starts.";
-  Ok ()
+  then_log steps ~name "a dialog box: the talk starts."
+    (retry_on_wild_battle steps ~name ~flees_left:max_wild_flees step)
 
 let finish_walk steps ~name = function
   | None -> Ok ()
   | Some (Walk.Dialog mode) ->
-      let* () =
-        Story_walk.until_dialog (walk_steps steps ~name) mode
-          ~limit_ms:door_limit_ms
-      in
-      log steps ~name "a dialog box: the talk starts.";
-      Ok ()
+      then_log steps ~name "a dialog box: the talk starts."
+        (Story_walk.until_dialog (walk_steps steps ~name) mode
+           ~limit_ms:door_limit_ms)
   | Some (Walk.Dialog_race { mode; stick }) ->
       finish_dialog_race steps ~name ~mode ~stick
   | Some Walk.Enter_door ->
-      let* () =
-        Story_walk.enter_door ~race:(race_story steps) (walk_steps steps ~name)
-      in
-      log steps ~name "entered door (minimap gone).";
-      Ok ()
+      then_log steps ~name "entered door (minimap gone)."
+        (Story_walk.enter_door ~race:(race_story steps) (walk_steps steps ~name))
+  | Some Walk.Battle ->
+      Battle_start.until_battle (battle_start_steps steps ~name)
 
 let walk steps ~name ~from ~ends_on_foot
     ({ by; recenter; path; until } : Walk.t) =
@@ -239,11 +242,13 @@ let walk steps ~name ~from ~ends_on_foot
   in
   let* () = travel ~from ~into:by in
   if recenter then Camera_turn.recenter (turn_steps steps ~name);
-  let* () = play_path steps ~name ~by ~has_until:(Option.is_some until) path in
+  let* () = play_path steps ~name ~by ~until path in
   let* () = finish_walk steps ~name until in
-  (* Through a door the game puts the player on foot: no ride indoors. *)
+  (* Through a door the game puts the player on foot: no ride indoors. In a
+     battle, no Plus. *)
   let after : Walk.travel = if until = Some Enter_door then On_foot else by in
-  let last : Walk.travel = if ends_on_foot then On_foot else after in
+  let off = ends_on_foot && until <> Some Battle in
+  let last : Walk.travel = if off then On_foot else after in
   Result.map (fun () -> last) (travel ~from:after ~into:last)
 
 let dismount steps ~name =
@@ -252,20 +257,14 @@ let dismount steps ~name =
 
 let mash_until_overworld steps ~name ~button ~b_after_a ~stop_on_overworld =
   let race = if stop_on_overworld then Some (race_story steps) else None in
-  let* () =
-    Story_walk.mash_until_overworld ~button:(Input.plan_button button)
-      ~b_after_a ?race (walk_steps steps ~name) ~limit_ms:mash_limit_ms
-  in
-  log steps ~name "back in the overworld.";
-  Ok ()
+  then_log steps ~name "back in the overworld."
+    (Story_walk.mash_until_overworld ~button:(Input.plan_button button)
+       ~b_after_a ?race (walk_steps steps ~name) ~limit_ms:mash_limit_ms)
 
 let talk steps ~name =
-  let* () =
-    Story_walk.talk ~race:(race_story steps) (walk_steps steps ~name)
-      ~limit_ms:mash_limit_ms
-  in
-  log steps ~name "the talk is over: back in the overworld.";
-  Ok ()
+  then_log steps ~name "the talk is over: back in the overworld."
+    (Story_walk.talk ~race:(race_story steps) (walk_steps steps ~name)
+       ~limit_ms:mash_limit_ms)
 
 let press_button steps ~button ~count ~wait_ms =
   let cmd =

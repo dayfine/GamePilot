@@ -42,9 +42,14 @@ val default_motion : motion_config
 
 type game_steps = {
   submit : Wire.command -> unit;  (** Complete one non-monitored command. *)
-  race : Wire.command -> stop:(motion_frame -> bool) -> race_outcome;
+  race :
+    Wire.command ->
+    stop:(motion_frame -> bool) ->
+    until_screen:bool ->
+    race_outcome;
       (** Run one stick-hold command while checking each incoming frame; cancel
-          early when [stop] returns [true]. *)
+          early when [stop] returns [true] or, when [until_screen], on the first
+          frame that is not the overworld (a fade, a dialog, a battle). *)
   confirm_control : unit -> (unit, Engine_run.Failure.cause) result;
       (** Verify free control with the game's own cue before moving. *)
   read_screen : unit -> screen;  (** Classify the screen after a hold. *)

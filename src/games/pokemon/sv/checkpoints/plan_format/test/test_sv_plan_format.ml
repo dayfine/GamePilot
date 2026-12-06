@@ -33,6 +33,7 @@ type stick_move = Sv_rules.Walk_args.stick_move = {
   x : float;
   y : float;
   hold_ms : int;
+  jump : bool;
 }
 [@@deriving show]
 
@@ -49,6 +50,7 @@ type until = Sv_rules.Walk_args.until =
   | Dialog of mode
   | Dialog_race of { mode : mode; stick : float * float }
   | Enter_door
+  | Battle
 [@@deriving show]
 
 type walk = Sv_rules.Walk_args.t = {
@@ -87,6 +89,15 @@ type fly_route = Sv_rules.Fly_route.t = {
 }
 [@@deriving show]
 
+type titan_end = Sv_rules.Action.titan_end = Closing_dialog | Overworld
+[@@deriving show]
+
+type barrage_step = Sv_rules.Barrage_step.t =
+  | Hold of int
+  | Face of float
+  | Lets_go
+[@@deriving show]
+
 type action = Sv_rules.Action.t =
   | Opening_movie
   | Walk of walk
@@ -106,7 +117,13 @@ type action = Sv_rules.Action.t =
       confirm_intro : bool;
       double : bool;
     }
+  | Titan_battle of { phases : int; ends : titan_end; double_phases : int list }
   | Olive_roll
+  | Star_barrage of {
+      steps : barrage_step list;
+      lets_go_wait_ms : int;
+      end_wait_ms : int;
+    }
   | Fly of { from : string; to_ : string; zoom : map_zoom; route : fly_route }
   | Fly_to_overlapping_flypoint
 [@@deriving show]
@@ -303,7 +320,7 @@ let decode_cases =
              {
                by = Ride;
                recenter = false;
-               path = Sticks [ { x = 0.; y = 1.; hold_ms = 500 } ];
+               path = Sticks [ { x = 0.; y = 1.; hold_ms = 500; jump = false } ];
                until = None;
              });
     "by ride, recentered with L first"
@@ -340,7 +357,8 @@ let decode_cases =
           "mode needs an \"end\".";
     "an end other than a dialog"
     >:: refused "walk" {|{"legs": [[0, 0]], "end": "fade_white"}|}
-          "end must be \"dialog\", \"dialog_race\", or \"enter_door\".";
+          "end must be \"dialog\", \"dialog_race\", \"enter_door\", or \
+           \"battle\".";
     "dialog_race with default stick"
     >:: decodes_to "walk" {|{"legs": [], "end": "dialog_race"}|}
           (Walk
@@ -386,8 +404,8 @@ let decode_cases =
                path =
                  Sticks
                    [
-                     { x = -1.; y = 0.; hold_ms = 3200 };
-                     { x = 0.; y = -1.; hold_ms = 2400 };
+                     { x = -1.; y = 0.; hold_ms = 3200; jump = false };
+                     { x = 0.; y = -1.; hold_ms = 2400; jump = false };
                    ];
                until = None;
              });
@@ -402,12 +420,22 @@ let decode_cases =
                path =
                  Sticks
                    [
-                     { x = 0.; y = 1.; hold_ms = 2000 };
-                     { x = 0.; y = -1.; hold_ms = 0 };
-                     { x = -1.; y = 0.; hold_ms = 300 };
-                     { x = 1.; y = 0.; hold_ms = 400 };
-                     { x = 0.5; y = 0.5; hold_ms = 600 };
+                     { x = 0.; y = 1.; hold_ms = 2000; jump = false };
+                     { x = 0.; y = -1.; hold_ms = 0; jump = false };
+                     { x = -1.; y = 0.; hold_ms = 300; jump = false };
+                     { x = 1.; y = 0.; hold_ms = 400; jump = false };
+                     { x = 0.5; y = 0.5; hold_ms = 600; jump = false };
                    ];
+               until = None;
+             });
+    "a stick move with a jump (Cascarrafa's lift, the fork's checkpoint 35)"
+    >:: decodes_to "walk"
+          {|{"by": "ride", "sticks": [["forward", 1600, "jump"]]}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               path = Sticks [ { x = 0.; y = 1.; hold_ms = 1600; jump = true } ];
                until = None;
              });
     "an unknown stick direction refused"
@@ -607,10 +635,107 @@ let enter_door_case =
              until = Some Enter_door;
            })
 
+let battle_cases =
+  [
+    "a ride route into a battle"
+    >:: decodes_to "walk"
+          {|{"map": "west_province_one", "by": "ride", "end": "battle",
+             "route": [{"name": "summit", "to": [10, 20]}]}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               path =
+                 Route
+                   {
+                     map = "west_province_one";
+                     waypoints =
+                       [
+                         {
+                           name = "summit";
+                           pin = { x = 10.; y = 20. };
+                           stop_radius = 0.;
+                         };
+                       ];
+                   };
+               until = Some Battle;
+             });
+    "legs into a battle refused"
+    >:: refused "walk" {|{"legs": [[0, 500]], "end": "battle"}|}
+          "\"end\": \"battle\" needs a \"route\".";
+    "sticks into a battle refused"
+    >:: refused "walk" {|{"sticks": [["forward", 500]], "end": "battle"}|}
+          "\"end\": \"battle\" needs a \"route\".";
+    "a mode with a battle refused"
+    >:: refused "walk"
+          {|{"map": "m", "route": [{"name": "a", "to": [1, 2]}],
+             "end": "battle", "mode": "directional"}|}
+          "mode and stick do not belong with \"end\": \"battle\".";
+  ]
+
+let titan_cases =
+  [
+    "a titan battle with defaults"
+    >:: decodes_to "titan_battle" {|{}|}
+          (Titan_battle
+             { phases = 1; ends = Closing_dialog; double_phases = [] });
+    "Bombirdier's two phases"
+    >:: decodes_to "titan_battle" {|{"phases": 2}|}
+          (Titan_battle
+             { phases = 2; ends = Closing_dialog; double_phases = [] });
+    "a first phase that ends in the overworld"
+    >:: decodes_to "titan_battle" {|{"end": "overworld"}|}
+          (Titan_battle { phases = 1; ends = Overworld; double_phases = [] });
+    "Bombirdier's second phase a double battle"
+    >:: decodes_to "titan_battle" {|{"phases": 2, "double_phases": [2]}|}
+          (Titan_battle
+             { phases = 2; ends = Closing_dialog; double_phases = [ 2 ] });
+    "a double phase past the last refused"
+    >:: refused "titan_battle" {|{"phases": 2, "double_phases": [3]}|}
+          "double_phases must be phase numbers from 1 to 2.";
+    "no phases refused"
+    >:: refused "titan_battle" {|{"phases": 0}|} "phases must be at least 1.";
+    "an unknown end refused"
+    >:: refused "titan_battle" {|{"end": "battle"}|}
+          "end must be \"dialog\" or \"overworld\".";
+    "an unknown field refused"
+    >:: refused "titan_battle" {|{"double": true}|}
+          "double is not a known field.";
+  ]
+
+let barrage_cases =
+  [
+    "a barrage's steps with the fork's waits"
+    >:: decodes_to "star_barrage"
+          {|{"steps": [["hold", 2000], ["face", 188.2], ["face", 90],
+                       ["lets_go"]]}|}
+          (Star_barrage
+             {
+               steps = [ Hold 2000; Face 188.2; Face 90.; Lets_go ];
+               lets_go_wait_ms = 6000;
+               end_wait_ms = 20000;
+             });
+    "a barrage's own waits"
+    >:: decodes_to "star_barrage"
+          {|{"steps": [["lets_go"]], "lets_go_wait_ms": 5000,
+             "end_wait_ms": 0}|}
+          (Star_barrage
+             { steps = [ Lets_go ]; lets_go_wait_ms = 5000; end_wait_ms = 0 });
+    "no steps refused"
+    >:: refused "star_barrage" {|{"steps": []}|}
+          "steps must be a list of at least one step.";
+    "an unknown step refused"
+    >:: refused "star_barrage" {|{"steps": [["run", 1000]]}|}
+          "steps must be [\"hold\", ms], [\"face\", degrees] or [\"lets_go\"].";
+    "a negative wait refused"
+    >:: refused "star_barrage" {|{"steps": [["lets_go"]], "end_wait_ms": -1}|}
+          "end_wait_ms must be a non-negative integer.";
+  ]
+
 let () =
   run_test_tt_main
     ("SV plan format"
-    >::: decode_cases
+    >::: decode_cases @ battle_cases @ titan_cases @ barrage_cases
          @ [
              enter_door_case;
              "01.06's plan: save, walk, mash, verify overworld"
