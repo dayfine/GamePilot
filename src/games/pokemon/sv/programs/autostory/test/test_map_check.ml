@@ -1,0 +1,118 @@
+(* Map_check.read: Y opens the map, a rotating view is clicked fixed, ZR, the
+   window read up to three times until a read reaches Map_position.min_score,
+   then B back to the overworld; the map is closed whatever the read. A map
+   that never opens fails as map_failed, one that stays rotating as
+   map_failed after closing, and reads all under the threshold as
+   map_position_not_read. *)
+
+open OUnit2
+open Matchers
+module MC = Sv_autostory.Map_check
+module OM = Sv_autostory.Overworld_menu
+module Position = Sv_readers.Minimap_position
+
+type stage = Overworld | Map
+
+(* A fake game: Y opens the map (unless [opens] is false) in [view]; the right
+   stick's click turns a rotating view fixed unless [stuck]; B closes the map.
+   Each read of the window returns the next of [scores] at (100, 200). *)
+let fake_game ?(opens = true) ?(view = Sv_readers.Map_screen.Fixed)
+    ?(stuck = false) ~scores () =
+  let clock = ref 0. and pressed = ref [] and stage = ref Overworld in
+  let shown = ref view and left = ref scores in
+  let press button =
+    pressed := button :: !pressed;
+    match button with
+    | Wire.Y when opens -> stage := Map
+    | Wire.RStick when not stuck -> shown := Fixed
+    | Wire.B -> stage := Overworld
+    | _ -> ()
+  in
+  let submit =
+    List.iter (function
+      | Wire.Wait { wait_ms } -> clock := !clock +. float_of_int wait_ms
+      | Wire.Press { buttons; hold_ms; cooldown_ms; _ } ->
+          List.iter press buttons;
+          clock := !clock +. float_of_int (hold_ms + cooldown_ms))
+  in
+  let read_screen () : OM.screen =
+    {
+      overworld = !stage = Overworld;
+      menu_open = false;
+      map = (if !stage = Map then !shown else Not_shown);
+      map_region = None;
+      place_menu = No_menu;
+    }
+  in
+  let read_position ~around:_ : Position.match_result option =
+    match !left with
+    | [] -> None
+    | score :: rest ->
+        left := rest;
+        Some { point = { x = 100.; y = 200. }; score }
+  in
+  let menu : OM.game_steps =
+    {
+      read_screen;
+      submit;
+      now = (fun () -> !clock);
+      failed = (fun code detail -> Engine_run.Failure.cause code detail);
+      log = ignore;
+    }
+  in
+  ({ MC.menu; read_position }, (fun () -> List.rev !pressed), stage)
+
+let around : Position.point * float = ({ x = 90.; y = 210. }, 150.)
+
+let read steps =
+  MC.read steps ~around
+  |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+
+let buttons bs = String.concat " " (List.map Wire.string_of_button bs)
+
+let test_reads_and_closes _ =
+  let steps, pressed, stage = fake_game ~scores:[ 0.94 ] () in
+  assert_that (read steps)
+    (is_ok_and_holds (equal_to Position.{ x = 100.; y = 200. }));
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; ZR; B ]);
+  assert_bool "back in the overworld" (!stage = Overworld)
+
+let test_rotating_view_clicked_fixed _ =
+  let steps, pressed, _ = fake_game ~view:Rotating ~scores:[ 0.94 ] () in
+  assert_that (read steps) is_ok;
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; RStick; ZR; B ])
+
+let test_weak_reads_read_again _ =
+  let steps, _, _ = fake_game ~scores:[ 0.4; 0.5; 0.8 ] () in
+  assert_that (read steps) is_ok
+
+let test_no_read_fails_after_closing _ =
+  let steps, _, stage = fake_game ~scores:[ 0.4; 0.5; 0.6; 0.9 ] () in
+  assert_that (read steps)
+    (is_error_and_holds (equal_to "map_position_not_read"));
+  assert_bool "back in the overworld" (!stage = Overworld)
+
+let test_stuck_rotating_fails_after_closing _ =
+  let steps, _, stage =
+    fake_game ~view:Rotating ~stuck:true ~scores:[ 0.94 ] ()
+  in
+  assert_that (read steps) (is_error_and_holds (equal_to "map_failed"));
+  assert_bool "back in the overworld" (!stage = Overworld)
+
+let test_map_that_never_opens _ =
+  let steps, pressed, _ = fake_game ~opens:false ~scores:[ 0.94 ] () in
+  assert_that (read steps) (is_error_and_holds (equal_to "map_failed"));
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; Y ])
+
+let () =
+  run_test_tt_main
+    ("map_check"
+    >::: [
+           "reads and closes" >:: test_reads_and_closes;
+           "rotating view clicked fixed" >:: test_rotating_view_clicked_fixed;
+           "weak reads read again" >:: test_weak_reads_read_again;
+           "no read fails after closing" >:: test_no_read_fails_after_closing;
+           "stuck rotating fails after closing"
+           >:: test_stuck_rotating_fails_after_closing;
+           "map that never opens" >:: test_map_that_never_opens;
+         ])

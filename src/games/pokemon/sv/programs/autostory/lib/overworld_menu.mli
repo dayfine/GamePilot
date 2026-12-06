@@ -44,6 +44,10 @@ val open_menu : game_steps -> (unit, Engine_run.Failure.cause) result
     the menu; else [menu_failed]. The fork loops this way from the start; here
     the first X keeps its 10 s wait, so a run where it works is unchanged. *)
 
+val open_map : game_steps -> (unit, Engine_run.Failure.cause) result
+(** Y, and Y again if the map has not shown within 5 s; [map_failed] when it has
+    not shown 5 s after the second. *)
+
 val unlock_minimap : game_steps -> (unit, Engine_run.Failure.cause) result
 (** Y, the map within 10 s (else [map_failed]), the right stick clicked twice
     (160 ms each, 160 ms after), B (800 ms after), then back to the overworld
