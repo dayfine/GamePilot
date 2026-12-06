@@ -13,3 +13,6 @@ _build/
 daemon/build/
 *.install
 .DS_Store
+
+# padbridge, built by hand (dev/padbridge/README.md)
+dev/padbridge/padbridge
