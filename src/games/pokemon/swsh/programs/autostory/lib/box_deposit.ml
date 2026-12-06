@@ -10,7 +10,9 @@ let pick_ms = 600
 let drop_ms = 800
 let party_screen_ms = 1_800
 let box_open_ms = 2_500
-let back_timeout_ms = 3_000
+let box_close_ms = 2_000
+let back_timeout_ms = 1_500
+let back_tries = 3
 let box_rows = 5
 let party_size = 6
 let step button release_ms = { button; release_ms }
@@ -72,17 +74,24 @@ let input (steps : Menu_control.game_steps) :
     Menu_control.screen Input.game_steps =
   { read_screen = steps.read_screen; submit = steps.submit; now = steps.now }
 
+(* B closes the box, whose animation swallows a second B pressed too soon;
+   then B from the party screen until the X menu shows. *)
 let back_to_menu inp =
-  Input.press inp Wire.B nav_ms;
-  Input.press inp Wire.B nav_ms;
-  if
+  Input.press inp Wire.B box_close_ms;
+  let at_menu () =
     Input.wait_for inp ~timeout_ms:back_timeout_ms
       (fun (s : Menu_control.screen) -> s.main_menu)
-  then Ok ()
-  else
-    Error
-      (Failure.cause "box_not_closed"
-         "B twice did not return from the box to the SwSh X menu")
+  in
+  let rec go tries =
+    if tries = 0 then
+      Error
+        (Failure.cause "box_not_closed"
+           "B did not return from the box to the SwSh X menu")
+    else (
+      Input.press inp Wire.B nav_ms;
+      if at_menu () then Ok () else go (tries - 1))
+  in
+  go back_tries
 
 let run (steps : Menu_control.game_steps) ~party_rows =
   match presses ~party_rows with
