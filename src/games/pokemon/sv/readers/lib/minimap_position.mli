@@ -28,10 +28,6 @@ val box : Switch.Native_box.t
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** Subscribe [core.gray_pixels@1] over {!box}. *)
 
-val poco_path_reference : string
-(** Repository-relative path to the Cabo Poco / Poco Path / Lighthouse reference
-    PGM. *)
-
 val of_pgm : string -> (reference, string) result
 (** [of_pgm bytes] decodes a binary PGM ([P5], maxval 255) reference map. *)
 
@@ -55,6 +51,15 @@ val read_match :
     or minus [radius] pixels. Returns [None] when the probe is absent, its pixel
     buffer has the wrong size, or the reference is smaller than the minimap
     ring. *)
+
+val read_masked_match :
+  around:point * float ->
+  reference ->
+  north_rad:float ->
+  Effects.measurements ->
+  match_result option
+(** Like {!read_match} near [around], always leaving the icons
+    ({!Minimap_icons.mask}) out of the match. *)
 
 val read :
   ?around:point * float ->

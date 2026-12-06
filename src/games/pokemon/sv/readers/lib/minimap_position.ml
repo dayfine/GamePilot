@@ -11,7 +11,6 @@ let centre_y = 899
 let box : Switch.Native_box.t =
   { x = centre_x - radius; y = centre_y - radius; w = side; h = side }
 
-let poco_path_reference = "src/games/pokemon/sv/assets/maps/poco_path.pgm"
 let min_score = 0.28
 
 let probes ~picture =
@@ -21,62 +20,10 @@ let probes ~picture =
 
 let reference_size r = (r.width, r.height)
 
-(* Binary PGM (P5) parser: magic, width, height, maxval (255), single whitespace
-   byte, then width * height raw 8-bit pixels. *)
-let is_ws = function ' ' | '\t' | '\r' | '\n' -> true | _ -> false
-
-let rec skip_ws_and_comments s len i =
-  if i >= len then i
-  else if is_ws s.[i] then skip_ws_and_comments s len (i + 1)
-  else if s.[i] = '#' then
-    let rec to_eol j =
-      if j >= len then len else if s.[j] = '\n' then j + 1 else to_eol (j + 1)
-    in
-    skip_ws_and_comments s len (to_eol (i + 1))
-  else i
-
-let read_token s len i =
-  let start = skip_ws_and_comments s len i in
-  let rec stop j =
-    if j >= len || is_ws s.[j] || s.[j] = '#' then j else stop (j + 1)
-  in
-  let end_ = stop start in
-  if end_ = start then None else Some (String.sub s start (end_ - start), end_)
-
-let ( let* ) = Result.bind
-
-let read_int_token s len i label =
-  match read_token s len i with
-  | None -> Error ("PGM missing " ^ label)
-  | Some (tok, next) -> (
-      match int_of_string_opt tok with
-      | Some n when n > 0 -> Ok (n, next)
-      | _ -> Error ("PGM invalid " ^ label ^ ": " ^ tok))
-
-let pgm_maxval = 255
-
 let of_pgm bytes =
-  let len = String.length bytes in
-  let* magic, i1 =
-    match read_token bytes len 0 with
-    | Some ("P5", next) -> Ok ("P5", next)
-    | _ -> Error "PGM header must start with P5"
-  in
-  ignore magic;
-  let* width, i2 = read_int_token bytes len i1 "width" in
-  let* height, i3 = read_int_token bytes len i2 "height" in
-  let* maxval, i4 = read_int_token bytes len i3 "maxval" in
-  if maxval <> pgm_maxval then Error "PGM maxval must be 255"
-  else if i4 >= len || not (is_ws bytes.[i4]) then
-    Error "PGM missing separator before pixel data"
-  else
-    let data_start = i4 + 1 in
-    let expected = width * height in
-    if len - data_start <> expected then
-      Error
-        (Printf.sprintf "PGM pixel length %d does not match %dx%d"
-           (len - data_start) width height)
-    else Ok { width; height; pixels = String.sub bytes data_start expected }
+  Result.map
+    (fun ({ width; height; pixels } : Gray_pgm.t) -> { width; height; pixels })
+    (Gray_pgm.decode bytes)
 
 type sample = { ux : int; uy : int; dp : float }
 type ring_samples = { samples : sample array; norm : float }
@@ -286,13 +233,23 @@ let localize r ~around ~patch_w ~patch_h ~pixels ~north_rad =
       in
       if corrects ~whole masked then masked else whole
 
-let read_match ?around reference ~north_rad m =
+let with_patch m f =
   match Effects.probe m id with
   | Some (Wire.Gray_pixels { width; height; pixels })
     when width > 0 && height > 0 && String.length pixels = width * height ->
-      localize reference ~around ~patch_w:width ~patch_h:height ~pixels
-        ~north_rad
+      f ~patch_w:width ~patch_h:height ~pixels
   | _ -> None
+
+let read_match ?around reference ~north_rad m =
+  with_patch m (localize reference ~around ~north_rad)
+
+let read_masked_match ~around reference ~north_rad m =
+  with_patch m (fun ~patch_w ~patch_h ~pixels ->
+      let icons =
+        Some (Minimap_icons.mask ~width:patch_w ~height:patch_h pixels)
+      in
+      localize_with reference ~around:(Some around) ~patch_w ~patch_h ~pixels
+        ~icons ~north_rad)
 
 let read ?around reference ~north_rad m =
   match read_match ?around reference ~north_rad m with

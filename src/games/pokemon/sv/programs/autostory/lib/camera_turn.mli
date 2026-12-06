@@ -22,6 +22,10 @@
 type game_steps = {
   read_north : unit -> float option;
       (** {!Sv_readers.Radar_north.read} on the latest frame: the N's angle. *)
+  read_north_by_map : unit -> float option;
+      (** The N's angle from the minimap matched against the map near the player
+          ({!Sv_readers.Minimap_heading.read}), for an N the nudge and the waits
+          did not uncover; [None] where no map is known. *)
   submit : Sv_actions.Story_input.submit;
   unlock_minimap : unit -> (unit, Engine_run.Failure.cause) result;
       (** The fork's unlock: the map opened, the right stick's click twice, B,
