@@ -3,18 +3,31 @@
     B's captures of 2026-11-24 (the BDSP banking run, [test/images]).
 
     - The box number: the counter under HOME's box ("152/300", dark grey on
-      white, left-aligned from x 157, about 17 px a character, y 785 to 808).
-      Its "/300" is found by a [core.template_match@1] probe with ink (the
-      pixels each channel 170 or under) along (150, 780, 150, 34); a score of
-      0.1 or less means the box screen shows (0.018 at most on the boxes,
-      shifted too; 0.273 at least elsewhere). The digits before it (as many as
-      fit from x 153 to the slash, 17 px each) are each read by one probe per
-      digit template in a 26 px window, the lowest score, 0.08 or less (the
-      right digit 0.038 at most, the next best 0.102 at least, an 8 against a 3;
-      boxes 152, 158, 159, 164 and 167, shifted too). The digits are cut from
-      those captures: the ink's columns (170 or under) and 2 px each side, y 783
-      to 810. There is no OCR: every digit needs a template, and the steps
-      refuse to move anything until all ten are there ({!complete}).
+      white, about 17 px a character, y 785 to 808). Its "/300" is found by a
+      [core.template_match@1] probe with ink (the pixels each channel 170 or
+      under) along (150, 780, 150, 34); a score of 0.1 or less means the box
+      screen shows (0.020 at most on the boxes, shifted too; 0.273 at least
+      elsewhere). The digits are right-aligned against the slash: three windows
+      26 px wide at x 149, 166 and 183 (17 px apart) hold a 3-digit number's
+      digits, a 2-digit number's in the last two (box 46: "4" in the middle
+      window, "6" in the last, the slash at x 200 against 204 for 152..167,
+      which the windows' 4 px slack absorbs). Each window is read by one probe
+      per digit template, the lowest score winning. A window reads a digit at
+      0.08 or less (the right digit 0.038 at most, the next best 0.102 at least,
+      an 8 against a 3; boxes 152, 158, 159, 164, 167 and 46, shifted too),
+      blank paper at 0.15 or more (box 46's first window: 0.182 under every
+      shift), and is unread in between. The number is the digits after the
+      leading blank windows: a blank after a digit, an unread window or no digit
+      at all reads no number, so a 3-digit box whose first digit reads poorly is
+      never taken for a 2-digit one (a wrong box would move the wrong Pokémon).
+      A 1-digit box should follow the same rule (its digit in the last window),
+      but none has been captured: its middle window, which may catch the digit's
+      left edge, is unverified. Measured on console B's captures of
+      2026-11-24/25 (3 digits) and console A's of 2026-12-05 (box 46). The
+      digits are cut from those captures: the ink's columns (170 or under) and 2
+      px each side, y 783 to 810. There is no OCR: every digit needs a template,
+      and the steps refuse to move anything until all ten are there
+      ({!complete}).
     - A slot: 56 px round (1920 × (0.073 + 0.0725 col), 1080 × (0.228 + 0.112
       row)) on the left, from 1920 × 0.5635 on the right. Empty is flat and
       light: its stddevs summing to 25 or less and its mean to 550 or more.
@@ -58,7 +71,8 @@ val shown : Effects.measurements -> bool
 (** The counter's "/300" shows: the box screen. *)
 
 val number : Effects.measurements -> int option
-(** HOME's box number; [None] when a digit reads no template. *)
+(** HOME's box number; [None] when the slash does not show, a window is unread,
+    a blank window follows a digit, or no window reads a digit. *)
 
 val counter_to_string : Effects.measurements -> string
 (** Each digit window's best digit and score, for a log line. *)

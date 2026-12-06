@@ -172,6 +172,7 @@ let cursor_probes s =
 
 let max_slash_score = 0.1
 let max_digit_score = 0.08
+let min_blank_score = 0.15
 
 let shown m =
   Option.fold ~none:false
@@ -188,32 +189,34 @@ let best_digit m k =
       | None, _ -> best)
     None all_digits
 
-let digit_count m =
-  Option.map
-    (fun (_, x) ->
-      Float.to_int
-        (Float.round
-           ((x -. float_of_int ctr.digits_left) /. float_of_int ctr.advance)))
-    (F.score m slash_id)
+(* What a digit window shows: a digit, nothing (blank paper, left of a
+   shorter number), or neither for sure. *)
+type window = Digit of int | Blank | Unread
 
-let read_digit m k =
+let window m k =
   match best_digit m k with
-  | Some (d, score) when score <= max_digit_score -> Some d
-  | Some _ | None -> None
+  | Some (d, score) when score <= max_digit_score -> Digit d
+  | Some (_, score) when score >= min_blank_score -> Blank
+  | Some _ | None -> Unread
 
-let digits_value digits =
-  if List.mem None digits then None
-  else
-    Some
-      (List.fold_left
-         (fun v d -> (v * base) + Option.value ~default:0 d)
-         0 digits)
+let rec drop_leading_blanks = function
+  | Blank :: rest -> drop_leading_blanks rest
+  | windows -> windows
+
+let digits_value windows =
+  List.fold_left
+    (fun value w ->
+      match (value, w) with
+      | Some v, Digit d -> Some ((v * base) + d)
+      | Some _, (Blank | Unread) | None, _ -> None)
+    (Some 0) windows
 
 let number m =
-  match digit_count m with
-  | Some n when shown m && n >= 1 && n <= ctr.max_digits ->
-      digits_value (List.init n (read_digit m))
-  | Some _ | None -> None
+  if not (shown m) then None
+  else
+    match drop_leading_blanks (List.init ctr.max_digits (window m)) with
+    | [] -> None
+    | windows -> digits_value windows
 
 let counter_to_string m =
   let window k =
