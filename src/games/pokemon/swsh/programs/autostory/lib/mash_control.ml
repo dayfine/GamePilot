@@ -177,6 +177,7 @@ let mash_until_battle steps ~b_after_a ~timeout_ms =
 
 type talk_timing = { release_ms : int; open_timeout_ms : int }
 
+let no_text_code = "talk_no_text"
 let talk_timing = { release_ms = 400; open_timeout_ms = 2_500 }
 
 let talk ?(until_battle = false) steps ~timeout_ms =
@@ -187,6 +188,6 @@ let talk ?(until_battle = false) steps ~timeout_ms =
         s.dialog <> No_dialog || s.fade <> None)
   in
   if not opened then
-    Error (Failure.cause "talk_no_text" "A did not open a dialog or scene")
+    Error (Failure.cause no_text_code "A did not open a dialog or scene")
   else if until_battle then mash_until_battle steps ~b_after_a:false ~timeout_ms
   else mash_until_overworld steps ~b_after_a:false ~timeout_ms

@@ -21,7 +21,16 @@ type waypoint = Sv_rules.Walk_args.waypoint = {
 }
 [@@deriving show]
 
-type travel = Sv_rules.Walk_args.travel = On_foot | Ride [@@deriving show]
+type travel = Sv_rules.Walk_args.travel = On_foot | Ride | Ride_dash
+[@@deriving show]
+
+type ability = Sv_rules.Walk_args.ability =
+  | Dash
+  | Swim
+  | High_jump
+  | Glide
+  | Climb
+[@@deriving show]
 
 type route = Sv_rules.Walk_args.route = {
   map : string;
@@ -117,8 +126,15 @@ type action = Sv_rules.Action.t =
       terastallize : bool;
       confirm_intro : bool;
       double : bool;
+      moves : int list;
     }
-  | Titan_battle of { phases : int; ends : titan_end; double_phases : int list }
+  | Titan_battle of {
+      phases : int;
+      ends : titan_end;
+      double_phases : int list;
+      unlocks : ability list;
+      moves : int list;
+    }
   | Olive_roll
   | Star_barrage of {
       steps : barrage_step list;
@@ -283,14 +299,47 @@ let decode_cases =
                    };
                until = None;
              });
-    "an ability no checkpoint unlocks yet refused"
-    >:: refused "walk"
-          {|{"map": "poco_path", "by": "glide",
+    "a route by dash decodes"
+    >:: decodes_to "walk"
+          {|{"map": "poco_path", "by": "dash",
              "route": [{"name": "a", "to": [1, 2]}]}|}
-          "by \"glide\" needs Koraidon's or Miraidon's glide ability, which no \
-           checkpoint unlocks yet (a titan checkpoint will declare it in its \
-           \"unlocks\").";
-    ( "every locked ability refused, on any path" >:: fun _ ->
+          (Walk
+             {
+               by = Ride_dash;
+               recenter = false;
+               path =
+                 Route
+                   {
+                     map = "poco_path";
+                     start = None;
+                     waypoints =
+                       [
+                         {
+                           name = "a";
+                           pin = { x = 1.; y = 2. };
+                           stop_radius = 0.;
+                         };
+                       ];
+                   };
+               until = None;
+             });
+    "legs by dash decode"
+    >:: decodes_to "walk" {|{"by": "dash", "legs": [[90, 3000]]}|}
+          (Walk
+             {
+               by = Ride_dash;
+               recenter = false;
+               path = Legs [ { angle_deg = 90.; walk_ms = 3000 } ];
+               until = None;
+             });
+    "sticks by dash refused"
+    >:: refused "walk" {|{"by": "dash", "sticks": [["forward", 500]]}|}
+          "by \"dash\" needs \"legs\" or a \"route\".";
+    "a dash into a dialog refused"
+    >:: refused "walk" {|{"by": "dash", "legs": [[0, 500]], "end": "dialog"}|}
+          "a ride does not end in a dialog: ride to the spot, then walk on \
+           foot to the talk.";
+    ( "every ability with no movement refused, on any path" >:: fun _ ->
       List.iter
         (fun ability ->
           assert_that
@@ -299,14 +348,13 @@ let decode_cases =
             (is_error_and_holds
                (equal_to ~printer:Fun.id
                   (Printf.sprintf
-                     "%sby %S needs Koraidon's or Miraidon's %s ability, which \
-                      no checkpoint unlocks yet (a titan checkpoint will \
-                      declare it in its \"unlocks\")."
+                     "%sby %S: Koraidon's or Miraidon's %s ability has no \
+                      movement yet (\"dash\" is the one a walk travels by)."
                      where ability ability))))
-        [ "dash"; "swim"; "high_jump"; "glide"; "climb" ] );
-    "a by other than on_foot or ride refused"
+        [ "swim"; "high_jump"; "glide"; "climb" ] );
+    "a by other than on_foot, ride or dash refused"
     >:: refused "walk" {|{"by": "walk", "legs": [[0, 500]]}|}
-          "by must be \"on_foot\" (the default) or \"ride\".";
+          "by must be \"on_foot\" (the default), \"ride\" or \"dash\".";
     "legs by ride: mounts, then to a door"
     >:: decodes_to "walk"
           {|{"by": "ride", "legs": [[0.0, 3000]], "end": "enter_door"}|}
@@ -492,6 +540,7 @@ let decode_cases =
                terastallize = false;
                confirm_intro = false;
                double = false;
+               moves = [ 0; 2; 3; 1 ];
              });
     "trainer_battle with heal_max_uses"
     >:: decodes_to "trainer_battle" {|{"heal_max_uses": 5}|}
@@ -501,6 +550,7 @@ let decode_cases =
                terastallize = false;
                confirm_intro = false;
                double = false;
+               moves = [ 0; 2; 3; 1 ];
              });
     "trainer_battle with terastallize"
     >:: decodes_to "trainer_battle" {|{"terastallize": true}|}
@@ -510,6 +560,7 @@ let decode_cases =
                terastallize = true;
                confirm_intro = false;
                double = false;
+               moves = [ 0; 2; 3; 1 ];
              });
     "trainer_battle with heal_max_uses and terastallize"
     >:: decodes_to "trainer_battle"
@@ -520,6 +571,7 @@ let decode_cases =
                terastallize = true;
                confirm_intro = false;
                double = false;
+               moves = [ 0; 2; 3; 1 ];
              });
     "trainer battle can accept a challenge in its intro"
     >:: decodes_to "trainer_battle" {|{"confirm_intro": true}|}
@@ -529,6 +581,7 @@ let decode_cases =
                terastallize = false;
                confirm_intro = true;
                double = false;
+               moves = [ 0; 2; 3; 1 ];
              });
     "trainer battle in a double battle"
     >:: decodes_to "trainer_battle" {|{"confirm_intro": true, "double": true}|}
@@ -538,7 +591,27 @@ let decode_cases =
                terastallize = false;
                confirm_intro = true;
                double = true;
+               moves = [ 0; 2; 3; 1 ];
              });
+    "trainer_battle with a plan's move order"
+    >:: decodes_to "trainer_battle" {|{"moves": [1, 0]}|}
+          (Trainer_battle
+             {
+               heal_max_uses = 0;
+               terastallize = false;
+               confirm_intro = false;
+               double = false;
+               moves = [ 1; 0 ];
+             });
+    "trainer_battle moves past slot 3 refused"
+    >:: refused "trainer_battle" {|{"moves": [0, 4]}|}
+          "moves must be distinct move slots from 0 to 3.";
+    "trainer_battle repeated move refused"
+    >:: refused "trainer_battle" {|{"moves": [1, 1]}|}
+          "moves must be distinct move slots from 0 to 3.";
+    "trainer_battle no moves refused"
+    >:: refused "trainer_battle" {|{"moves": []}|}
+          "moves must be a non-empty list of move slots.";
     "trainer_battle negative heal_max_uses refused"
     >:: refused "trainer_battle" {|{"heal_max_uses": -1}|}
           "heal_max_uses must be non-negative.";
@@ -710,18 +783,69 @@ let titan_cases =
     "a titan battle with defaults"
     >:: decodes_to "titan_battle" {|{}|}
           (Titan_battle
-             { phases = 1; ends = Closing_dialog; double_phases = [] });
+             {
+               phases = 1;
+               ends = Closing_dialog;
+               double_phases = [];
+               unlocks = [];
+               moves = [ 0; 2; 3; 1 ];
+             });
     "Bombirdier's two phases"
     >:: decodes_to "titan_battle" {|{"phases": 2}|}
           (Titan_battle
-             { phases = 2; ends = Closing_dialog; double_phases = [] });
+             {
+               phases = 2;
+               ends = Closing_dialog;
+               double_phases = [];
+               unlocks = [];
+               moves = [ 0; 2; 3; 1 ];
+             });
     "a first phase that ends in the overworld"
     >:: decodes_to "titan_battle" {|{"end": "overworld"}|}
-          (Titan_battle { phases = 1; ends = Overworld; double_phases = [] });
+          (Titan_battle
+             {
+               phases = 1;
+               ends = Overworld;
+               double_phases = [];
+               unlocks = [];
+               moves = [ 0; 2; 3; 1 ];
+             });
     "Bombirdier's second phase a double battle"
     >:: decodes_to "titan_battle" {|{"phases": 2, "double_phases": [2]}|}
           (Titan_battle
-             { phases = 2; ends = Closing_dialog; double_phases = [ 2 ] });
+             {
+               phases = 2;
+               ends = Closing_dialog;
+               double_phases = [ 2 ];
+               unlocks = [];
+               moves = [ 0; 2; 3; 1 ];
+             });
+    "a titan battle with a plan's move order"
+    >:: decodes_to "titan_battle" {|{"moves": [2]}|}
+          (Titan_battle
+             {
+               phases = 1;
+               ends = Closing_dialog;
+               double_phases = [];
+               unlocks = [];
+               moves = [ 2 ];
+             });
+    "Klawf's win unlocks dash"
+    >:: decodes_to "titan_battle" {|{"unlocks": ["dash"]}|}
+          (Titan_battle
+             {
+               phases = 1;
+               ends = Closing_dialog;
+               double_phases = [];
+               unlocks = [ Dash ];
+               moves = [ 0; 2; 3; 1 ];
+             });
+    "an unknown ability unlocked refused"
+    >:: refused "titan_battle" {|{"unlocks": ["fly"]}|}
+          "unlocks: unknown ability \"fly\".";
+    "unlocks that are not a list refused"
+    >:: refused "titan_battle" {|{"unlocks": "dash"}|}
+          "unlocks is not a list of strings.";
     "a double phase past the last refused"
     >:: refused "titan_battle" {|{"phases": 2, "double_phases": [3]}|}
           "double_phases must be phase numbers from 1 to 2.";

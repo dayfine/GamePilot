@@ -165,7 +165,7 @@ let clear_map_tutorial steps =
         (steps.failed "map_failed"
            "the map's tutorial still shows after 4 presses of A.")
     else (
-      steps.log "SV fly: the map's tutorial: A.";
+      steps.log "SV map: the tutorial's page: A.";
       press steps Wire.A;
       go (turned + 1))
   in

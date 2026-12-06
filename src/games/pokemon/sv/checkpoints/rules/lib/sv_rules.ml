@@ -55,6 +55,23 @@ module Action = struct
       (fun e -> titan_end_name e = name)
       [ Closing_dialog; Overworld ]
 
+  let default_move_slots = [ 0; 2; 3; 1 ]
+
+  let moves_note moves =
+    if moves = default_move_slots then []
+    else [ "moves " ^ String.concat " " (List.map string_of_int moves) ]
+
+  let trainer_battle_name ~heal_max_uses ~terastallize ~moves =
+    let notes =
+      (if heal_max_uses > 0 then [ Printf.sprintf "heal x%d" heal_max_uses ]
+       else [])
+      @ (if terastallize then [ "tera" ] else [])
+      @ moves_note moves
+    in
+    match notes with
+    | [] -> "trainer_battle"
+    | notes -> Printf.sprintf "trainer_battle (%s)" (String.concat ", " notes)
+
   type t =
     | Opening_movie
     | Walk of Walk_args.t
@@ -73,11 +90,14 @@ module Action = struct
         terastallize : bool;
         confirm_intro : bool;
         double : bool;
+        moves : int list;
       }
     | Titan_battle of {
         phases : int;
         ends : titan_end;
         double_phases : int list;
+        unlocks : Walk_args.ability list;
+        moves : int list;
       }
     | Olive_roll
     | Star_barrage of {
@@ -92,6 +112,19 @@ module Action = struct
         route : Fly_route.t;
       }
     | Fly_to_overlapping_flypoint
+
+  let list_text label words =
+    match words with
+    | [] -> ""
+    | ws -> ", " ^ label ^ ": " ^ String.concat " " ws
+
+  let titan_text ~phases ~ends ~double_phases ~unlocks ~moves =
+    Printf.sprintf "titan_battle (%d phase%s, to the %s%s%s%s)" phases
+      (if phases = 1 then "" else "s")
+      (titan_end_name ends)
+      (list_text "doubles" (List.map string_of_int double_phases))
+      (list_text "unlocks" (List.map Walk_args.ability_name unlocks))
+      (String.concat "" (List.map (( ^ ) ", ") (moves_note moves)))
 
   let to_string = function
     | Opening_movie -> "opening_movie"
@@ -111,21 +144,10 @@ module Action = struct
     | Open_menu -> "open_menu"
     | Ensure_overworld -> "ensure_overworld"
     | Dismount -> "dismount"
-    | Trainer_battle { heal_max_uses = 0; terastallize = false; _ } ->
-        "trainer_battle"
-    | Trainer_battle { heal_max_uses = 0; terastallize = true; _ } ->
-        "trainer_battle (tera)"
-    | Trainer_battle { heal_max_uses; terastallize = false; _ } ->
-        Printf.sprintf "trainer_battle (heal x%d)" heal_max_uses
-    | Trainer_battle { heal_max_uses; terastallize = true; _ } ->
-        Printf.sprintf "trainer_battle (heal x%d, tera)" heal_max_uses
-    | Titan_battle { phases; ends; double_phases } ->
-        Printf.sprintf "titan_battle (%d phase%s, to the %s%s)" phases
-          (if phases = 1 then "" else "s")
-          (titan_end_name ends)
-          (match double_phases with
-          | [] -> ""
-          | ps -> ", doubles: " ^ String.concat " " (List.map string_of_int ps))
+    | Trainer_battle { heal_max_uses; terastallize; moves; _ } ->
+        trainer_battle_name ~heal_max_uses ~terastallize ~moves
+    | Titan_battle { phases; ends; double_phases; unlocks; moves } ->
+        titan_text ~phases ~ends ~double_phases ~unlocks ~moves
     | Olive_roll -> "olive_roll"
     | Star_barrage { steps; lets_go_wait_ms; end_wait_ms } ->
         Printf.sprintf "star_barrage (%s; wait %dms, end %dms)"
