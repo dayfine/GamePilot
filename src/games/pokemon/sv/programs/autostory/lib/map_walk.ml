@@ -249,22 +249,49 @@ let walk_waypoint steps ~name physics (pos, stopped) (w : Leg.waypoint) =
     in
     follow_leg steps ~name physics w leg pos ~reckoned:0
 
-let fold_waypoints steps ~name physics waypoints =
+(* A plan's start (its save spot) wins over a first read more than
+   [start_trust_px] from it (02.21, 2026-12-06: icons at Area One Central's
+   Pokémon Center made the first read (539, 892), 67 px off). *)
+let start_trust_px = 30.0
+
+let log_start steps ~name (start : Leg.point) pos =
+  log steps ~name
+    (Printf.sprintf
+       "first read %s is not by the plan's start %s; starting there."
+       (point_text pos) (point_text (Some start)))
+
+let start_at steps ~name (start : Leg.point) =
+  let* pos = steps.read_position ~last:(Some start) in
+  match pos with
+  | Some p when distance p start <= start_trust_px -> Ok (Some p)
+  | _ ->
+      log_start steps ~name start pos;
+      Ok (Some start)
+
+let fold_waypoints steps ~name physics ~first waypoints =
   let step acc w =
     let* state = acc in
     walk_waypoint steps ~name physics state w
   in
-  let* _ = List.fold_left step (Ok (None, false)) waypoints in
+  let* _ = List.fold_left step (Ok (first, false)) waypoints in
   Ok ()
 
-let walk_route steps ~name ~by waypoints =
+let walk_route ?start steps ~name ~by waypoints =
   match physics_of by with
   | Error e -> Error (Engine_run.Failure.cause ~repeats:true "bad_args" e)
-  | Ok physics -> fold_waypoints steps ~name physics waypoints
+  | Ok physics ->
+      let* first =
+        match start with
+        | None -> Ok None
+        | Some s -> Result.map Option.some (start_at steps ~name s)
+      in
+      fold_waypoints steps ~name physics ~first waypoints
 
 let of_travel : Sv_rules.Walk_args.travel -> Method.t = function
   | On_foot -> Walk
   | Ride -> Ride
+
+let of_point ({ x; y } : Sv_rules.Walk_args.point) : Leg.point = { x; y }
 
 let of_waypoint
     ({ name; pin = { x; y }; stop_radius } : Sv_rules.Walk_args.waypoint) :
