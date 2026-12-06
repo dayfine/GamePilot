@@ -24,12 +24,10 @@
   no_signal.shifted.probes.jsonl))
 
 (rule
- (copy fixtures/code_keyboard.probes.jsonl code_keyboard.probes.jsonl))
+ (copy fixtures/keyboard.probes.jsonl keyboard.probes.jsonl))
 
 (rule
- (copy
-  fixtures/code_keyboard.shifted.probes.jsonl
-  code_keyboard.shifted.probes.jsonl))
+ (copy fixtures/keyboard.shifted.probes.jsonl keyboard.shifted.probes.jsonl))
 
 (rule
  (copy
@@ -49,6 +47,7 @@
   test_delete_save_screen
   test_delete_save
   test_code_keyboard
+  test_number_keyboard
   test_keyboard_typing
   test_home_title
   test_running_game)
@@ -64,6 +63,7 @@
   test_delete_save_screen
   test_delete_save
   test_code_keyboard
+  test_number_keyboard
   test_keyboard_typing
   test_home_title
   test_running_game
@@ -74,8 +74,8 @@
   switch.shifted.probes.jsonl
   delete_save.probes.jsonl
   delete_save.shifted.probes.jsonl
-  code_keyboard.probes.jsonl
-  code_keyboard.shifted.probes.jsonl)
+  keyboard.probes.jsonl
+  keyboard.shifted.probes.jsonl)
  (libraries
   ounit2
   matchers
