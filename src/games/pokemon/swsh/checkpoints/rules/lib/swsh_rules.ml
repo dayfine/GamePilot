@@ -7,6 +7,7 @@ type walk = {
   style : walk_style;
   endpoint : Engine_rules.Stick_endpoint.t option;
   stop_on_wall : bool;
+  stall_check : bool;
   wait_before_ms : int;
   earliest_end_ms : int;
 }
@@ -47,7 +48,15 @@ module Action = struct
     | Free_camera -> "free-camera-walk"
 
   let walk_to_string
-      { legs; style; endpoint; stop_on_wall; wait_before_ms; earliest_end_ms } =
+      {
+        legs;
+        style;
+        endpoint;
+        stop_on_wall;
+        stall_check;
+        wait_before_ms;
+        earliest_end_ms;
+      } =
     let end_part =
       match (endpoint, stop_on_wall) with
       | Some e, _ -> [ "until " ^ Engine_rules.Stick_endpoint.name e ]
@@ -60,10 +69,10 @@ module Action = struct
            [ Printf.sprintf "after %d ms" wait_before_ms ]
          else [])
       @ end_part
-      @
-      if earliest_end_ms > 0 then
-        [ Printf.sprintf "not before %d ms" earliest_end_ms ]
-      else [])
+      @ (if earliest_end_ms > 0 then
+           [ Printf.sprintf "not before %d ms" earliest_end_ms ]
+         else [])
+      @ if stall_check then [] else [ "without stall check" ])
 
   let walk_route_to_string { map; from_node; to_node; route_style; last_stop } =
     let last_part =

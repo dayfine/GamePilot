@@ -23,6 +23,12 @@ SwSh-specific traps that cost the most test runs in 03.xx–04.xx.
 | `fade_black` | Doors, warps | Release the stick when the fade starts: the player spawns facing the way they came, and a held stick walks straight back out. |
 | `done` (time) | Short steps between fixed points | Fails if the player stalls before the time is up, so don't time a leg into a fence: end it on `wall`. |
 
+Every end above but `wall` fails fast when motion flow reads a stall. In a room with a fixed wide
+shot (a stadium lobby), only the small player sprite moves and the flow reads a stall while the
+player walks. There, give the walk `"stall_check": false`: each leg holds its full time, and
+`dialog`, `fade_black` and `done` still end it as usual. Battles and unknown screens still stop it.
+It can't be combined with `end: wall`, since only the stall check sees a wall.
+
 ## Trainers and NPCs
 
 - Trainers met from the side don't engage, and timed legs drift a body-length in crowded rooms.

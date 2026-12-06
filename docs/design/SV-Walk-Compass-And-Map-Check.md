@@ -1,9 +1,10 @@
 # SV walks: destination compass and map check
 
-Status: design, waiting for the user's review. Two safeguards for SV AutoStory's closed-loop
-waypoint walks (`Map_walk`, [Waypoint-Movement.md](Waypoint-Movement.md)), from the user's
-direction: set a destination and use it as the high-level direction (the walk's heading stays
-within 90 degrees of it), and open the map to check the player's position.
+Status: accepted (#880); the map reader (#881) and the map check (#884) in review. Two safeguards
+for SV AutoStory's closed-loop waypoint walks (`Map_walk`,
+[Waypoint-Movement.md](Waypoint-Movement.md)), from the user's direction: set a destination and use
+it as the high-level direction (the walk's heading stays within 90 degrees of it), and open the map
+to check the player's position.
 
 ## Why
 

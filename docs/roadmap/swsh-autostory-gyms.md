@@ -158,10 +158,13 @@ and [part 4](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sw
     accept the healer's escort to the foot of Motostoke's stairs, and climb them into the city.
   - `03.04-withdraw-team`: the team back out of Box 1.
   - `03.05-motostoke-sonia`: Pokémon Center scene, back outside, north to the lift, Leon.
-  - `03.06-gym-challenge-sign-up`: stadium desk, uniform number, out to the inn's door.
-  - `03.07-budew-drop-inn`: statue scene, four grunts, the receptionist, the next morning.
-  - `03.08-opening-ceremony`: warp to the stadium, the desk, out again with the Flying Taxi.
-  - `03.09-hop-at-route-3`: taxi to the west Pokémon Center, Hop, save on Route 3.
+  - `03.06-gym-challenge-sign-up`: the lift up, Hop at the stadium's door, the desk and its uniform
+    number keypad (a 1, then +), out again to the League staff member pointing at the inn.
+  - `03.07-walk-to-inn`: west along the stadium's tier (the inn is at its west end; the lift down
+    is not the way) to the second staff scene, then in through the inn's door to the lobby.
+  - `03.08-budew-drop-inn`: statue scene, four grunts, the receptionist, the next morning.
+  - `03.09-opening-ceremony`: warp to the stadium, the desk, out again with the Flying Taxi.
+  - `03.10-hop-at-route-3`: taxi to the west Pokémon Center, Hop, save on Route 3.
 
 ### 04. Turffield (Milo)
 

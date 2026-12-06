@@ -126,6 +126,7 @@ let test_stall_stops_early _ =
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
+      stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -163,6 +164,7 @@ let test_stall_persists_across_last_leg_slices _ =
       style = Steer;
       endpoint = Some Fade_black;
       stop_on_wall = false;
+      stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 1;
     }
@@ -187,6 +189,7 @@ let test_last_leg_is_one_hold _ =
       style = Steer;
       endpoint = Some Fade_black;
       stop_on_wall = false;
+      stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -214,6 +217,7 @@ let test_fade_does_not_trigger_false_stall _ =
       style = Steer;
       endpoint = Some Fade_black;
       stop_on_wall = false;
+      stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -237,6 +241,7 @@ let test_free_walking_completes_normally _ =
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
+      stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -263,6 +268,7 @@ let test_wall_slide_logs_on_steer_not_free_camera _ =
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
+      stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -353,6 +359,7 @@ let test_stop_on_stall_advances_to_next_leg _ =
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
+      stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -447,6 +454,7 @@ let test_wall_slide_does_not_log_inside_stop _ =
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
+      stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -484,6 +492,7 @@ let test_run_step_deducts_elapsed_and_drops_completed _ =
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
+      stall_check = true;
       wait_before_ms = 500;
       earliest_end_ms = 0;
     }
@@ -516,6 +525,7 @@ let test_run_step_records_slide_heading_before_stall _ =
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
+      stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -555,6 +565,7 @@ let test_run_step_excludes_battle_intro_spin_and_stall _ =
       style = Steer;
       endpoint = None;
       stop_on_wall = false;
+      stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
     }
@@ -565,6 +576,61 @@ let test_run_step_excludes_battle_intro_spin_and_stall _ =
       assert_that stalled (equal_to true);
       assert_that remaining.legs
         (equal_to [ { Leg.angle_deg = 90.0; walk_ms = 4500 } ])
+
+(* A fixed-camera room where only the player sprite moves: motion flow reads
+   every frame as a stall while the player walks. *)
+let lobby_walk ~stall_check : Rules.walk =
+  {
+    legs =
+      [
+        { Leg.angle_deg = 0.0; walk_ms = 1000 };
+        { Leg.angle_deg = 90.0; walk_ms = 1000 };
+      ];
+    style = Steer;
+    endpoint = Some Dialog;
+    stop_on_wall = false;
+    stall_check;
+    wait_before_ms = 0;
+    earliest_end_ms = 0;
+  }
+
+let lobby_frames () =
+  make_frames ~start_ms:0.0 ~step_ms:50.0 20 (fun _ -> stalled_flow ())
+
+let test_stall_check_off_holds_full_time _ =
+  let steps, race_calls, frames_seen, _logs =
+    fake_game_steps
+      ~race_batches:[ lobby_frames (); lobby_frames () ]
+      ~screens:[ Overworld; Endpoint Dialog ]
+      ()
+  in
+  assert_that (Walk.run steps (lobby_walk ~stall_check:false)) is_ok;
+  assert_that !race_calls (equal_to ~printer:string_of_int 2);
+  assert_that !frames_seen (equal_to ~printer:string_of_int 40);
+  (* The same frames with the check on stop the first leg as a stall. *)
+  let steps, race_calls, _, _ =
+    fake_game_steps
+      ~race_batches:[ lobby_frames (); lobby_frames () ]
+      ~screens:[ Overworld; Endpoint Dialog ]
+      ()
+  in
+  assert_that
+    (Walk.run steps (lobby_walk ~stall_check:true))
+    (is_error_code "walk_stalled");
+  assert_that !race_calls (equal_to ~printer:string_of_int 1)
+
+let test_stall_check_off_still_stops_on_screens _ =
+  let run_with screens =
+    let steps, _, _, _ =
+      fake_game_steps
+        ~race_batches:[ lobby_frames (); lobby_frames () ]
+        ~screens ()
+    in
+    Walk.run steps (lobby_walk ~stall_check:false)
+  in
+  assert_that (run_with [ Battle ]) (is_error_code "battle_on_screen");
+  assert_that (run_with [ Unknown ]) (is_error_code "walk_unknown_screen");
+  assert_that (run_with [ Overworld; Overworld ]) (is_error_code "walk_no_end")
 
 let suite =
   "Swsh_actions.Screen_walk"
@@ -594,6 +660,10 @@ let suite =
          >:: test_run_step_records_slide_heading_before_stall;
          "run_step excludes battle-intro spin and stall from remaining"
          >:: test_run_step_excludes_battle_intro_spin_and_stall;
+         "stall_check off holds every leg its full time"
+         >:: test_stall_check_off_holds_full_time;
+         "stall_check off still stops on battle, unknown, no end"
+         >:: test_stall_check_off_still_stops_on_screens;
        ]
 
 let () = run_test_tt_main suite

@@ -33,7 +33,6 @@ type game_steps = {
   log : string -> unit;
 }
 
-let retry_wait_ms = 250
 let point_text = Walk_reads.point_text
 let log steps ~name line = steps.log ("SV " ^ name ^ ": " ^ line)
 
@@ -140,8 +139,10 @@ let unstick steps ~name physics ~from ~heading ~hold_ms ~correction next_pos =
       read_near steps ~name physics ~from:next_pos ~hold_ms:Sidestep.hold_ms
   | _ -> Ok next_pos
 
-(* Each interrupt restarts the leg; a waypoint that something interrupts
-   again and again fails after [max_resumes] restarts instead of looping. *)
+(* Each battle or call restarts the leg; a waypoint that they interrupt again
+   and again fails after [max_resumes] restarts instead of looping. The next
+   waypoint counts afresh, so a long route that meets a few battles on each
+   leg still walks. *)
 let max_resumes = 4
 
 let interrupted ~name (w : Leg.waypoint) ~resumes =
@@ -190,7 +191,7 @@ and follow_move steps ~name physics (w : Leg.waypoint) pos ~reckoned ~resumes =
   | _, Off_target -> Error (off_target ~name w pos)
   | _, Pin_not_read -> Error (pin_lost ~name w)
   | leg, Read_again ->
-      steps.wait_ms retry_wait_ms;
+      steps.wait_ms Walk_reads.retry_wait_ms;
       let* next_pos = steps.read_position ~last:pos in
       follow_leg steps ~name physics w leg next_pos ~reckoned ~resumes
   | leg, Walk { heading; hold_ms; correction } ->
