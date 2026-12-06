@@ -98,7 +98,8 @@ python3 dev/maps/sv_route_plan.py <area>-colour.png --from 1197,1268 --to 612,93
 Each pixel is classed by its nearest palette colour (`PALETTE`), measured on West Province (Area
 One): the tan road is cheapest (cheaper on its centreline), grass and town ground cost 15 times
 more, brown (cliffs and steep slopes) 100 times, and water and black block. Bridges are grey over
-water and stay open. Farm fields are tan too but fenced: tan wider than a road (a disc of radius
+water and stay open, and so does a tan bridge wider than a road (tan with water on both sides
+within 13 px), with the plazas at its ends. Farm fields are tan too but fenced: tan wider than a road (a disc of radius
 6 px fits) blocks, while thin roads that touch a field stay. In towns the streets ride like the road: Porto
 Marinada's light teal (lighter and greener than any water) and the lavender paving of plazas,
 docks and Cascarrafa; roofs, buildings and canals block, and trees and the dark walls along
@@ -106,10 +107,18 @@ streets cost as much as cliffs. Desert sand and town yards are yellower than the
 as much as grass. A new area may need its palette
 checked: look at the preview (fields tinted red, one colour per part) before using the plans.
 
+From 02.25 on (Bombirdier's win unlocks swim) `--swim` makes water passable: the ride swims where
+it meets water, at a guessed 9.3 px/s until measured. Water within 40 px of land costs grass's
+cost scaled by the slower swim; open water beyond that (tinted dark blue in the preview), where the
+minimap's ring sees little but water and its reads may go wrong, costs three times as much. Times,
+part splits and `--table` count swum px at the swim's speed, and points on water are named
+`water_NN`. On the stitched maps so far it saves next to nothing once Mesagoza's bridges ride:
+keep it for places only water reaches.
+
 The plans are drafts, as 02.18 to 02.20 were made by hand: one `walk` event `by: ride`, points
-named `road_NN`, `bridge_NN` (radius 6) or `off_road_NN`, and the last one `goal`. Rename them,
+named `road_NN`, `bridge_NN` (radius 6), `water_NN` or `off_road_NN`, and the last one `goal`. Rename them,
 write the `why` and `notes`, and choose split points that make good checkpoint ends (the tool
 only evens the parts out in time). `--table PLACES.json` (`{"name": [x, y], ...}`) prints the
 ride time in seconds between every pair of places, to choose which flypoints to unlock in what
 order. `python3 -m unittest dev/maps/test_sv_route_plan.py` plans on a synthetic map with a
-fenced field, a river with a bridge and a cliff crossed by a road.
+fenced field, a river with a bridge and a cliff crossed by a road, and swims to an island.

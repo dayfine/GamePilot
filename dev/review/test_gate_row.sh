@@ -111,6 +111,12 @@ check "a conflict with main comes first" "merge main" \
     "$(pr "$code" "$red" "" | sed 's/^{/{"mergeable": "CONFLICTING", /' | column 4)"
 check "two reworks go to the user" "user review (reworked twice)" \
     "$(pr "$code" "$green" "$(review "$old" NEEDS_REWORK), $(review "$old" NEEDS_REWORK), $(review "$tip" APPROVED)" | column 4)"
+approved='{"name": "user:approved"}'
+check "the user:approved label merges a reworked PR" "merge (structural: user approved)" \
+    "$(pr "$code" "$green" "$(review "$old" NEEDS_REWORK), $(review "$old" NEEDS_REWORK), $(review "$tip" APPROVED)" |
+        sed "s/^{/{\"labels\": [$approved], /" | column 4)"
+check "the label still needs an APPROVED verdict at the tip" "run qc-structural" \
+    "$(pr '{"path": "docs/design/a.md"}, '"$code" "$green" "" | sed "s/^{/{\"labels\": [$approved], /" | column 4)"
 rest=$(mktemp)
 printf '%s\n' '{"path": "src/a.ml", "status": "modified"}' \
     '{"path": "src/x/lib/dune", "status": "removed"}' >"$rest"

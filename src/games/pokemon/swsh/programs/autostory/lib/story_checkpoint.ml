@@ -113,10 +113,12 @@ let rec run_walk steps ~clear_battles walk battles_left sidesteps_left =
         battles_left sidesteps_left
   | Screen_walk.Interrupted { cause; _ } -> Error cause
 
+(* A cleared battle leaves the player somewhere new, so the sidesteps spent
+   before it no longer say anything about the obstacles ahead. *)
 and resume_after_clear steps ~clear_battles remaining battles_left
-    sidesteps_left =
+    _sidesteps_left =
   if remaining.legs = [] then Ok ()
-  else run_walk steps ~clear_battles remaining battles_left sidesteps_left
+  else run_walk steps ~clear_battles remaining battles_left max_stall_sidesteps
 
 and try_sidestep steps ~clear_battles (remaining : Swsh_rules.walk)
     ~slide_heading_deg ~cause battles_left sidesteps_left =
