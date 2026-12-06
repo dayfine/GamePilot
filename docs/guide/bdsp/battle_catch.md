@@ -165,7 +165,7 @@ cd src && opam exec -- dune exec -- gamepilot run bdsp.battle_catch \
 |---|---|
 | 01-battle-catch | Catch the active BDSP wild encounter |
 
-<!-- plans: 6ef8376e118a -->
+<!-- plans: 30e2122fbd31 -->
 <!-- /generated -->
 
 Each turn the catcher reads two facts about the foe, apart from each other: its HP (high, above

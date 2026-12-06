@@ -128,7 +128,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.15-academy-entrance | Blueberry Academy's entrance plaza and welcome |
 | 02.16-terarium | Blueberry Academy's Terarium |
 
-<!-- plans: 0ecdd10ce233 -->
+<!-- plans: f84f3900ffd0 -->
 <!-- /generated -->
 
 ## When it stops

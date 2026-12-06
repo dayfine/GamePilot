@@ -3,6 +3,7 @@
   "game": "bdsp",
   "execution": {},
   "metadata": {
+    "notes": "battle_catch's time_limit_s, 15 min: it throws balls until the catch; the longest recorded took 514 s (2026-11-30-01-battle-catch-testing-8).",
     "phase": "testing",
     "source": "ours: standalone BDSP wild-battle catcher (sleep or paralysis, optional tank heavy-chipper, False Swipe, and Poké Ball loop)",
     "postconditions": {}
@@ -13,6 +14,7 @@
     "events": [
       {
         "id": "battle_catch",
+        "time_limit_s": 900,
         "kind": "battle_catch",
         "why": "put the foe to sleep or paralyse it, optionally heavy-chip to 20-30%, False Swipe to 1 HP, and throw Poké Balls until caught without ever fleeing; paralysis lasts, so the status move only comes again when the foe shows no status"
       }
