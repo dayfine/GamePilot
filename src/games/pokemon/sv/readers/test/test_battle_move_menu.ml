@@ -16,6 +16,16 @@ let yellow = stats (245.0, 205.0, 10.0) 5.0
 let navy = stats (40.0, 62.0, 82.0) 2.0
 let grass = stats (95.0, 170.0, 65.0) 18.0
 
+(* An unselected row over the bright Blueberry court (double battle, console
+   A, 2026-12-05): the translucent navy lets the floor through. *)
+let court_navy = stats (69.0, 101.0, 119.0) 6.5
+
+(* The brighter grey-red floor behind Katy's Gym battle: not a row. *)
+let gym_grey = stats (82.0, 61.0, 63.0) 1.5
+
+(* The court's rows at their brightest, as the menu fades in. *)
+let court_bright = stats (114.0, 133.0, 143.0) 1.0
+
 let measurements_of_slots rows : Effects.measurements =
   {
     seq = 1;
@@ -31,6 +41,22 @@ let test_each_slot _ =
       (Battle_move_menu.read (measurements_of_slots rows))
       (is_some_and (equal_to ~printer:string_of_int expected))
   done
+
+let test_bright_court _ =
+  assert_that
+    (Battle_move_menu.read
+       (measurements_of_slots [ yellow; court_navy; court_navy; court_navy ]))
+    (is_some_and (equal_to ~printer:string_of_int 0));
+  assert_that
+    (Battle_move_menu.read
+       (measurements_of_slots [ court_bright; yellow; court_bright; navy ]))
+    (is_some_and (equal_to ~printer:string_of_int 1))
+
+let test_gym_grey_rejected _ =
+  assert_that
+    (Battle_move_menu.read
+       (measurements_of_slots [ yellow; gym_grey; gym_grey; gym_grey ]))
+    is_none
 
 let test_partial_moveset _ =
   assert_that
@@ -63,6 +89,8 @@ let () =
     ("Sv_readers.Battle_move_menu"
     >::: [
            "detects slots 0 to 3" >:: test_each_slot;
+           "reads translucent rows over the bright court" >:: test_bright_court;
+           "rejects the Gym's grey-red floor as rows" >:: test_gym_grey_rejected;
            "accepts 2-move partial list" >:: test_partial_moveset;
            "rejects non-move combinations" >:: test_non_move_rejected;
          ])

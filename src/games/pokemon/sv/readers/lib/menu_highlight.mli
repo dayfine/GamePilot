@@ -10,4 +10,5 @@ val probes : picture:Wire.box -> Wire.probe_spec list
 (** The four strips' colours. *)
 
 val shown : Effects.measurements -> bool
-(** One strip solid yellow ({!Menu_colors.yellow}). *)
+(** One strip solid yellow ({!Menu_colors.yellow}, its channels' spreads summing
+    to 16 at most). *)

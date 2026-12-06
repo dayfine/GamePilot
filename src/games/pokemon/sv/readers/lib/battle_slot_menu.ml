@@ -41,9 +41,30 @@ let navy_g_max = 95.
 let navy_b_min = 50.
 let navy_b_max = 120.
 
+(* The rows are translucent: over the bright Blueberry battle court (a double
+   battle, console A, 2026-12-05) they read anywhere from (44, 80, 104) to
+   (114, 133, 143) as the menu fades in and the camera moves, too bright for
+   the dark navy range. What stays is the order of the channels: plainly blue,
+   blue over green over red. The grey-red floor behind Katy's Gym battle
+   ((82, 61, 63), (76, 68, 77)) stays out. *)
+let lit_r_max = 140.
+let lit_b_max = 200.
+let lit_b_over_r = 20.
+let lit_g_over_r = 15.
+let lit_b_over_g = 5.
+
+let is_navy (c : Wire.rgb) =
+  c.r <= navy_r_max && c.g <= navy_g_max && c.b >= navy_b_min
+  && c.b <= navy_b_max
+
+let is_lit_navy (c : Wire.rgb) =
+  c.r <= lit_r_max && c.b <= lit_b_max
+  && c.b -. c.r >= lit_b_over_r
+  && c.g -. c.r >= lit_g_over_r
+  && c.b -. c.g >= lit_b_over_g
+
 let is_unselected layout (s : Switch.Solid_color.stats) =
-  s.mean.r <= navy_r_max && s.mean.g <= navy_g_max && s.mean.b >= navy_b_min
-  && s.mean.b <= navy_b_max
+  (is_navy s.mean || is_lit_navy s.mean)
   && Switch.Solid_color.sum s.stddev <= layout.navy_stddev_max
 
 let is_row layout = function

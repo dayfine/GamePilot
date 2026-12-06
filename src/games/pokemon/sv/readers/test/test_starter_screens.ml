@@ -96,6 +96,29 @@ let white_stair _ =
   in
   assert_that (reading probes) (equal_to ~printer:show_reading blank)
 
+(* The lead party card lit at Blueberry Academy (02.15's end, console A,
+   2026-12-05): solid yellow with a spread of 10 to 11; the menu fading in reads
+   a spread of 53 and stays shut. *)
+let test_blueberry_party_card _ =
+  let party mean sd : Effects.measurements =
+    {
+      seq = 1;
+      t_ms = 0.;
+      probes =
+        [
+          ( "sv.menu_party",
+            Wire.Color_stats { mean; stddev = { r = sd; g = sd; b = sd /. 4. } }
+          );
+        ];
+    }
+  in
+  assert_that
+    (Menu_highlight.shown (party { r = 248.; g = 206.; b = 0. } 4.9))
+    (equal_to true);
+  assert_that
+    (Menu_highlight.shown (party { r = 209.; g = 194.; b = 42. } 24.))
+    (equal_to false)
+
 let () =
   run_test_tt_main
     ("SV starter screens"
@@ -103,6 +126,8 @@ let () =
            "every frame has an expectation" >:: every_frame_expected;
            "every frame shifted 9 ways" >:: every_frame_shifted;
            "a white stair is no grey box" >:: white_stair;
+           "Blueberry's lit party card is the menu"
+           >:: test_blueberry_party_card;
          ]
          @ List.map frame_case expected
          @ List.map shifted_case shifted)
