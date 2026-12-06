@@ -45,6 +45,10 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : RAW) : sig
     once_per_save : bool;
         (** The event spends something the save keeps (money, a TM): the game
             runs it once per save. *)
+    time_limit_s : int option;
+        (** The plan's [time_limit_s]: the event fails once it has run this many
+            seconds ([Engine_run.Event_time_limit]); [None] for the engine's
+            default. At least 1. *)
   }
   (** One step of the story. *)
 

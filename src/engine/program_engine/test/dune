@@ -31,9 +31,9 @@
   toy_rules
   toy_game))
 
-(test
- (name test_end_save)
- (modules test_end_save)
+(tests
+ (names test_end_save test_time_limit)
+ (modules test_end_save test_time_limit)
  (libraries ounit2 matchers yojson gamepilot.engine_run toy_rules toy_game)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
