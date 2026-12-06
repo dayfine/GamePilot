@@ -38,6 +38,7 @@
         "action": "fly_taxi",
         "why": "The Flying Taxi from the Town Map to Motostoke's west Pok\u00e9mon Center.",
         "args": {
+          "from": "motostoke",
           "to": "motostoke_west_pokemon_center"
         }
       },
