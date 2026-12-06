@@ -1,5 +1,6 @@
 module Input = Sv_actions.Story_input
 module Failure = Engine_run.Failure
+module Story_walk = Sv_walk.Story_walk
 
 type screen = {
   dialog : Sv_readers.Dialog_box.t;

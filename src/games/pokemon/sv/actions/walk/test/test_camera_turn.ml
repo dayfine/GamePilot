@@ -1,4 +1,4 @@
-(* Sv_autostory.Camera_turn: closed-loop camera turns toward a compass heading
+(* Sv_walk.Camera_turn: closed-loop camera turns toward a compass heading
    via minimap N readings, including retry on transient single-frame unread
    flickers and failing with [direction_unread] when N stays unreadable.
 
@@ -7,7 +7,7 @@
 
 open OUnit2
 open Matchers
-module CT = Sv_autostory.Camera_turn
+module CT = Sv_walk.Camera_turn
 
 let north_angle_of_deg heading_deg =
   let d = Float.rem (360. -. heading_deg) 360. in
@@ -116,7 +116,7 @@ let test_hidden_north_at_start_nudges _ =
 
 let () =
   run_test_tt_main
-    ("Sv_autostory.Camera_turn"
+    ("Sv_walk.Camera_turn"
     >::: [
            "retries transient unreadable frames"
            >:: test_retries_transient_unread;

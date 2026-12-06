@@ -11,7 +11,7 @@ type t = {
       (** Templates for [change_settings]. *)
   map_tutorial : Sv_autostory.Live_map_tutorial.templates;
       (** Templates for [map_tutorial]. *)
-  overworld : Sv_autostory.Live_overworld.templates;
+  overworld : Sv_walk.Live_overworld.templates;
       (** Templates for overworld walks and menus. *)
   starter : Sv_actions.Starter_choice.t;  (** Starter choice for the run. *)
   game : Sv_actions.Game_choice.t;
