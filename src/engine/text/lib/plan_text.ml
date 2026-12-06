@@ -20,7 +20,13 @@ module Make (T : Engine_rules.GAME_RULES) = struct
       if e.skip_if = [] then "" else " skip_if " ^ String.concat "," e.skip_if
     in
     let once = if e.once_per_save then " once_per_save" else "" in
-    Printf.sprintf "%s: %s%s%s%s%s" e.id way (kind e.kind) after skip once
+    let limit =
+      Option.fold ~none:""
+        ~some:(Printf.sprintf " time_limit_s %d")
+        e.time_limit_s
+    in
+    Printf.sprintf "%s: %s%s%s%s%s%s" e.id way (kind e.kind) after skip once
+      limit
 
   let event_named (plan : Plan.t) id =
     match
