@@ -54,37 +54,80 @@ let to_leg_point ({ x; y } : Minimap_position.point) : Stick_walk.Map_leg.point
     =
   { x; y }
 
-let search_with_hint reference ~north_rad m prev_opt =
-  let local =
-    Option.bind prev_opt (fun prev ->
-        Minimap_position.read
-          ~around:(prev, local_search_radius)
-          reference ~north_rad m)
-  in
-  match local with
-  | Some _ -> local
-  | None -> Minimap_position.read reference ~north_rad m
+(* A whole-map search after a local miss takes a match only at
+   [lost_min_score]. 02.18's console runs (2026-12-06, Scarlet, night) read
+   (1963, 713) after a flee beside Cortondo West's Pokémon Center: the Center
+   and fly icons inside the ring sank the local match under
+   [Minimap_position.min_score], and the whole-map search took a false peak
+   944 px east. Every later local search then locked on to it. Clean frames
+   score 0.55 to 0.87 ({!Minimap_position.min_score}). An event's first read
+   has no last position and keeps [Minimap_position.min_score]: the third run
+   (same spot, mounted) found nothing at 0.45 there. *)
+let lost_min_score = 0.45
 
-let locate_with_hint reference ~last_pos ~north_rad m =
-  let hit = search_with_hint reference ~north_rad m !last_pos in
+let global_bar prev_opt =
+  match prev_opt with
+  | Some (prev : Minimap_position.point) ->
+      ( lost_min_score,
+        Printf.sprintf "no match within %.0f px of (%.1f, %.1f)"
+          local_search_radius prev.x prev.y )
+  | None -> (Minimap_position.min_score, "no last position")
+
+let take_global ~log prev_opt ({ point; score } : Minimap_position.match_result)
+    =
+  let bar, from = global_bar prev_opt in
+  let taken = score >= bar in
+  log
+    (Printf.sprintf
+       "SV minimap: %s; whole map best (%.1f, %.1f) scores %.2f (%s, needs \
+        %.2f)."
+       from point.x point.y score
+       (if taken then "taken" else "dropped")
+       bar);
+  if taken then Some point else None
+
+let global_search ~log reference ~north_rad m prev_opt =
+  Option.bind
+    (Minimap_position.read_match reference ~north_rad m)
+    (take_global ~log prev_opt)
+
+(* A match within [local_search_radius] of the last position is taken from
+   [local_min_score], under {!Minimap_position.min_score}: a false peak there
+   is at most that far off. 02.18's fourth console run (2026-12-06, Scarlet,
+   night) found the true spot, (1179, 1264) beside Cortondo West's Pokémon
+   Center, at 0.26 after a flee. *)
+let local_min_score = 0.20
+
+let local_search reference ~north_rad m prev =
+  match
+    Minimap_position.read_match
+      ~around:(prev, local_search_radius)
+      reference ~north_rad m
+  with
+  | Some { point; score } when score >= local_min_score -> Some point
+  | _ -> None
+
+let search_with_hint ~log reference ~north_rad m prev_opt =
+  match Option.bind prev_opt (local_search reference ~north_rad m) with
+  | Some _ as local -> local
+  | None -> global_search ~log reference ~north_rad m prev_opt
+
+let locate_with_hint ~log reference ~last_pos ~north_rad m =
+  let hit = search_with_hint ~log reference ~north_rad m !last_pos in
   Option.iter (fun p -> last_pos := Some p) hit;
   Option.map to_leg_point hit
 
-let read_position_live ~picture cache last_pos ~map =
+let locate_in_frame ~log reference ~last_pos m =
+  Option.bind (Radar_north.read m) (fun north_rad ->
+      locate_with_hint ~log reference ~last_pos ~north_rad m)
+
+let read_position_live ~log ~picture cache last_pos ~map =
   let* reference = load_reference cache ~map in
   let frame =
     Effects.with_probes (Minimap_position.probes ~picture) (fun () ->
         Switch.Fresh_frame.read ())
   in
-  let pos =
-    match frame with
-    | None -> None
-    | Some m -> (
-        match Radar_north.read m with
-        | None -> None
-        | Some north_rad -> locate_with_hint reference ~last_pos ~north_rad m)
-  in
-  Ok pos
+  Ok (Option.bind frame (locate_in_frame ~log reference ~last_pos))
 
 let read_battle_slot_live ~picture () =
   let frame =
@@ -99,7 +142,7 @@ let run ~picture ~log t play =
   let steps : Walk_and_talk.game_steps =
     {
       read_screen;
-      read_position = read_position_live ~picture cache last_pos;
+      read_position = read_position_live ~log ~picture cache last_pos;
       read_battle_slot = read_battle_slot_live ~picture;
       submit = (fun cs -> ignore (Effects.submit cs : Wire.batch_done));
       race =
