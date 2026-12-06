@@ -1,34 +1,42 @@
 module Failure = Engine_run.Failure
 
+type talk = Talked | Nobody_there
+
 type game_steps = {
   face : float -> (unit, Failure.cause) result;
-  talk : unit -> (unit, Failure.cause) result;
+  talk : unit -> (talk, Failure.cause) result;
   log : string -> unit;
 }
 
+let no_text_code = "talk_no_text"
+
 let none_faced faces =
-  Failure.cause Mash_control.no_text_code
+  Failure.cause no_text_code
     (Printf.sprintf "A opened no dialog facing any of %s"
        (String.concat ", " (List.map (Printf.sprintf "%.0f") faces)))
 
-let nobody_there = function
-  | Error (c : Failure.cause) -> String.equal c.code Mash_control.no_text_code
-  | Ok () -> false
-
 let talk_facing steps heading =
   let result = Result.bind (steps.face heading) steps.talk in
-  if nobody_there result then
+  if result = Ok Nobody_there then
     steps.log (Printf.sprintf "SwSh talk: nobody facing %.0f deg." heading);
   result
 
 let run steps ~faces =
   let rec go = function
     | [] -> Error (none_faced faces)
-    | heading :: rest ->
-        let result = talk_facing steps heading in
-        if nobody_there result then go rest else result
+    | heading :: rest -> (
+        match talk_facing steps heading with
+        | Ok Talked -> Ok ()
+        | Ok Nobody_there -> go rest
+        | Error _ as e -> e)
   in
-  if faces = [] then steps.talk () else go faces
+  match faces with
+  | [] -> (
+      match steps.talk () with
+      | Ok Talked -> Ok ()
+      | Ok Nobody_there -> Error (none_faced [])
+      | Error _ as e -> e)
+  | _ -> go faces
 
 let heading_of_json = function
   | `Int d -> Ok (float_of_int d)

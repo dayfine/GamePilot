@@ -1,14 +1,10 @@
-(* Unit tests for Swsh_autostory.Talk_facing: a tap toward each heading, then A,
+(* Unit tests for Swsh_actions.Talk_facing: a tap toward each heading, then A,
    until a dialog opens. *)
 
 open OUnit2
 open Matchers
-module Talk = Swsh_autostory.Talk_facing
+module Talk = Swsh_actions.Talk_facing
 module Failure = Engine_run.Failure
-
-let no_text =
-  Failure.cause Swsh_autostory.Mash_control.no_text_code
-    "A did not open a dialog"
 
 let headings =
   equal_to ~printer:(fun l -> String.concat "; " (List.map string_of_float l))
@@ -31,9 +27,9 @@ let fake ~answers_at =
       talk =
         (fun () ->
           match !faced with
-          | h :: _ when h = answers_at -> Ok ()
-          | [] when Float.is_nan answers_at -> Ok ()
-          | _ -> Error no_text);
+          | h :: _ when h = answers_at -> Ok Talk.Talked
+          | [] when Float.is_nan answers_at -> Ok Talk.Talked
+          | _ -> Ok Talk.Nobody_there);
       log = ignore;
     }
   in
@@ -53,7 +49,7 @@ let test_nobody _ =
   let steps, _ = fake ~answers_at:90. in
   assert_that
     (Talk.run steps ~faces:[ 270.; 180. ])
-    (fails_with Swsh_autostory.Mash_control.no_text_code)
+    (fails_with Talk.no_text_code)
 
 let test_other_failure_stops _ =
   let faced = ref 0 in
@@ -78,7 +74,7 @@ let test_face_failure_stops _ =
       talk =
         (fun () ->
           talked := true;
-          Ok ());
+          Ok Talk.Talked);
       log = ignore;
     }
   in

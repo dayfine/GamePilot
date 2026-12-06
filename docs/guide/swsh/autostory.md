@@ -79,7 +79,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 03.07-walk-to-inn | Walk west along the stadium's tier into the Budew Drop Inn |
 | 03.08-budew-drop-inn | Clear Team Yell from the Budew Drop Inn's desk and check in |
 
-<!-- plans: 0f9a2610c84f -->
+<!-- plans: 6b50caada8b4 -->
 <!-- /generated -->
 
 ## When it stops
