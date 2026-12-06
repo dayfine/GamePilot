@@ -1,6 +1,7 @@
 (* Pokémon HOME's readers (Home_menus, Home_tile, Box_view) on console B's
    captures (images/, 2026-11-24; and of 2026-11-25: the Switch's HOME after
-   PLZA's gifts, boxes 158, 159, 164 and 167 for the digits; the whole frame),
+   PLZA's gifts, boxes 158, 159, 164 and 167 for the digits; the whole frame;
+   and console A's boxes 6 and 46 of 2026-12-05, one and two digits),
    redacted to what the readers probe (images/README.md), and on each capture
    with its colors shifted as another capture card might show them
    (fixtures/home.shifted.probes.jsonl, regen_fixture.sh), named
@@ -160,6 +161,26 @@ let captures =
           ( "boxes",
             "box 167; home xx.xxx/xx.xxx/xx..xx/xx..xx/xx..xx; game row 1 \
              xx....; cursor HOME's box row 1 column 1" );
+        ];
+    };
+    {
+      image = "boxes-6-one-digit";
+      what = "box 6 on console A: one digit";
+      reads =
+        [
+          ( "boxes",
+            "box 6; home ..xxxx/x.x.x./.x...x/xxxxx./.x.xxx; game row 1 \
+             ......; cursor HOME's box row 1 column 1" );
+        ];
+    };
+    {
+      image = "boxes-46-two-digits";
+      what = "box 46 on console A: two digits";
+      reads =
+        [
+          ( "boxes",
+            "box 46; home x.xxxx/xxxxxx/..xx.x/.x..../..xxxx; game row 1 \
+             ......; cursor HOME's box row 1 column 1" );
         ];
     };
     {

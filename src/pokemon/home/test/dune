@@ -23,3 +23,11 @@
   gamepilot.table_test
   gamepilot.pokemon_home
   image_probe_fixtures))
+
+(test
+ (name test_box_counter)
+ (modules test_box_counter)
+ (deps home.probes.jsonl)
+ (libraries ounit2 matchers gamepilot.wire gamepilot.pokemon_home)
+ (preprocess
+  (pps ppx_test_matcher)))

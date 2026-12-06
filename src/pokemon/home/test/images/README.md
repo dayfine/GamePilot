@@ -1,6 +1,6 @@
 # Pokémon HOME captures, redacted
 
-Console B's captures (2026-11-24/25), each redacted by
+Console B's captures (2026-11-24/25) and console A's boxes 6 and 46 (2026-12-05), each redacted by
 `dev/reader_fixtures/redact_frame.py` to the boxes its readers probe; everything
 else is flat mid-grey. The spec is `write_probe_spec.exe`'s (run from `src/`),
 each command in place (IN and OUT the same file). What each capture keeps:
@@ -23,7 +23,9 @@ each command in place (IN and OUT the same file). What each capture keeps:
       redact_frame.py SPEC '^home\.(game_list_page|game_frame|game_icon\.1\.1$)' IN IN
 
 - boxes-152-before-bank-cursor-0-0, boxes-152-after-bank, boxes-158-left-paged,
-  boxes-159-left-paged, boxes-164-left-paged, boxes-167-left-paged, and
+  boxes-159-left-paged, boxes-164-left-paged, boxes-167-left-paged,
+  boxes-6-one-digit and boxes-46-two-digits (console A, a one- and a
+  two-digit box; their box titles and box 46's tooltip greyed) and
   boxes-saving: the box counter ("152/300" and so on), each slot's box (an
   empty slot as it is; a slot holding a Pokémon a checkerboard in the slot's
   own mean colour, which a reader still reads as occupied but which shows no
