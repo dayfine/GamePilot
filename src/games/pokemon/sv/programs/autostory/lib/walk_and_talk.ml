@@ -127,7 +127,7 @@ let map_walk_steps steps ~name ~map ~ride ~expect_talk ~until :
   {
     read_position = (fun () -> steps.read_position ~map);
     check_interrupt =
-      (* A walk that ends in a battle flees none (Battle_start). *)
+      (* A walk that ends in a battle fights no wild one (Battle_start). *)
       (if until = Some Walk.Battle then
          Battle_start.check_interrupt (battle_start_steps steps ~name)
        else check_interrupt steps ~name ~ride ~expect_talk);

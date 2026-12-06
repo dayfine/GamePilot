@@ -261,24 +261,16 @@ let replay_at_menu = replay ~recorded_menu:true
    it replays up to that battle, and stops where the recorded flee pressed Up
    at wire log line [line]. *)
 let replay_to_wild_battle ?(options = []) ~plan log ~line _ =
-  let contains part text =
-    let n = String.length part in
-    let rec at i =
-      i + n <= String.length text && (String.sub text i n = part || at (i + 1))
-    in
-    at 0
-  in
   with_recorded_menu plan (fun path ->
-      match Runs.replay ~save_end:true log path options with
-      | Ok code ->
-          assert_failure (Printf.sprintf "replayed to the end (%d)" code)
-      | Error message ->
-          let at_battle =
-            contains (Printf.sprintf "wire log line %d:" line) message
-            && contains "log has submit" message
-            && contains "[press Up hold 160 cooldown 840]" message
-          in
-          assert_bool message at_battle)
+      assert_that
+        (Runs.replay ~save_end:true log path options)
+        (is_error_and_holds
+           (all_of
+              [
+                contains_substring (Printf.sprintf "wire log line %d:" line);
+                contains_substring "log has submit";
+                contains_substring "[press Up hold 160 cooldown 840]";
+              ])))
 
 let no_repeat _ =
   let flags =

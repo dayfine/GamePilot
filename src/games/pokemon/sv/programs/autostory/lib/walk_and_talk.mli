@@ -69,8 +69,8 @@ val walk :
     on foot through a door (the game allows no ride indoors), else the walk's
     [by]. With [ends_on_foot] (the checkpoint's last walk), a ride is left at
     the end. A walk that ends in a battle ({!Battle_start}) presses nothing
-    after it, [ends_on_foot] or not, returns its [by], and flees no battle on
-    its route. Each leg after the first is skipped when the talk has already
+    after it, [ends_on_foot] or not, returns its [by], and fights no wild battle
+    on its route. Each leg after the first is skipped when the talk has already
     started (a dialog box, or no overworld); the walk to the dialog is not
     ([walk_failed] after 20 s).
 
