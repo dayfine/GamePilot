@@ -7,7 +7,7 @@ Companion reference for [SKILL.md](SKILL.md): per-game navigation/signal matrix,
 | Game family | Camera & movement | Top-down ground truth | Primary closed-loop signals | Fast-loop isolation |
 | --- | --- | --- | --- | --- |
 | **FRLG / BDSP** | 2D tile grid | `third_party/PokemonSimulation` (`data/games/<game>/maps`) | Tile position, warp fades, dialog/menu readers, battle state | mGBA: `--from ID --to ID --from-event N --speed S` (FRLG); Switch: split at room warps / saves (BDSP) |
-| **SwSh / Octopath 0** | 3D fixed-camera / HD-2D | Top-down schematics, room layouts, guidebooks | `wall_slide` + `stop: wall`, motion-flow stall detection (~250–300 ms), fades, dialog/HUD probes | `--from ID --to ID`; split behind long cutscenes at doorway/warp or save-point landmarks |
+| **SwSh / Octopath 0** | 3D fixed-camera / HD-2D | SwSh: waypoint maps traced from guidebook maps ([`src/games/pokemon/swsh/maps/README.md`](../../../src/games/pokemon/swsh/maps/README.md)); Octopath: schematics, room layouts | `wall_slide` + `stop: wall`, motion-flow stall detection (~250–300 ms), fades, dialog/HUD probes; SwSh plan rules in [SWSH.md](SWSH.md) | `--from ID --to ID`; split behind long cutscenes at doorway/warp or save-point landmarks |
 | **PLZA / SV** | 3D free-camera | Reference map & minimap geometry | Minimap / compass heading, optical-flow progress & stall abort, UI/dialog/fade probes | `--from ID --to ID`; anchor start pose on fast-travel, doorway, or hard wall corner |
 
 ## Miss #1 Keyframe & `wire.jsonl` Extraction Recipe
@@ -31,6 +31,8 @@ grep -nE "FAIL|ERROR|stall|wall_slide|Event|Leg" "$RUN_DIR/story.log" | tail -n 
 2. **`last_moving`** — last frame showing normal forward progress before drift or obstruction.
 3. **`stall_onset`** — first frame where motion flow / progress drops or `wall_slide` triggers (~250–300 ms window).
 4. **`failure`** — final frame (`failure.png` or last `frames/` entry) when the event aborts.
+
+`failure.png` can mislead: in SwSh it is usually the X menu that the control check opens and closes, and a pastel or white frame is that menu fading, not a battle. Before reading the failing event closely, tile each event's last real frame into one image. Often the failing event is fine and an earlier one ended in the wrong place.
 
 Inspect the index around the failing event window:
 
@@ -101,19 +103,7 @@ Source run: `<run-dir>`
 | 3 | `75.0` | `0` (until dialog) | — | Direct line ENE to Trainer 2. | None along `75.0°`. | Walks ~2 steps ENE directly into Trainer 2 across open ground. |
 ```
 
-If the same walk step fails twice on full-checkpoint console runs, stop re-running from the start and step interactively with `gamepilot ctl` from the last good waypoint to measure headings and durations directly.
-
-## SwSh Lessons (AutoStory 03.xx-04.xx)
-
-- **Map first.** Blind timed legs plus hand probes cost 04.03 24 test runs and 04.05 17 with no pass. Build the area's waypoint map from a top-down reference, then probe only the spots the map cannot settle.
-- **Exploration runs: `--mode testing --no-save-after-pass --retries 0`.** A deterministic stall otherwise repeats three times (~6 min).
-- **Probe from the program's stop.** After the first unexplained failure, truncate the plan to the event before the doubt, run it, and probe by hand from where it stops. A hand run that reached the spot another way (e.g. engaged a trainer from the other side) leaves a different pose, and legs copied from it fail.
-- **`end: wall` stops at the first stall on any leg**, including the leftover time after a cleared battle. Ending on walls, write one leg per event; a short step that rubs a ledge or pocket edge gets `end: done` in its own event. A wild battle can start after both control checks, so the walk after a wall end should clear battles too.
-- **No `dialog` ends near grass.** A wild battle's text ("Go! Starmie!") ends the walk as readily as the story's. In grass, let `walk_clearing_battles` take story scenes as interrupts and end on a wall or on time.
-- **Pastel or white failure frames are the X menu** from `confirm_control` fading in or out, not battles; `failure.png` is usually that menu. Tile each event's last real frame into one grid before guessing: the failing event is often fine and an earlier one ended in the wrong place.
-- **Trainers and NPCs met from the side don't engage, and timed legs drift a body-length in crowded rooms.** Approach from open floor alongside, walk into the target with `end: wall`, then `talk_until_battle` turning to face it (stick taps of 150 ms; 80 ms does not turn).
-- **Release the stick when a fade starts.** The player spawns facing the way they came, so a held stick walks straight back through the door; end such legs on `fade_black`.
-- **Free-camera return routes:** reverse the leg order and mirror each heading (h -> 360-h). Take durations from run frames, not the outbound plan: a `fade_black` leg often overshoots its walking time, and cutscenes can move the player.
+If the same walk step fails twice on full-checkpoint console runs, stop re-running from the start. Truncate the plan to the event before the doubt, run it (`--mode testing --no-save-after-pass --retries 0`: retries would repeat a stall that happens every time), and probe with `gamepilot ctl` from where the program stopped. Don't probe from a pose you reached by hand some other way: a different approach (a trainer engaged from the other side, a different path up a hill) leaves the player in a different spot, and legs copied from it fail.
 
 ## Regression Test Lock-In Patterns
 
