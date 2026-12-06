@@ -308,6 +308,8 @@ a:hover { text-decoration: underline; }
   display: grid; grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 42px);
   gap: 3px; justify-content: center;
 }
+.gp-sticks { display: flex; justify-content: space-between; gap: 12px; }
+.gp-stick { display: grid; grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 42px); gap: 4px; }
 .gp-center { background: #1c2331; border-radius: 4px; }
 .gp-sys { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .gamepad .keycap {

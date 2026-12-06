@@ -14,6 +14,7 @@ type fake = {
   mutable started : string list;
   mutable stopped : string list;
   mutable taps : (int * string) list;  (** port, button *)
+  mutable tilts : (int * string * int) list;  (** port, stick, hold_ms *)
   mutable now : int;
   mutable refusal : string option;  (** what [admit] says, if it refuses *)
 }
@@ -24,6 +25,7 @@ let new_fake () =
     started = [];
     stopped = [];
     taps = [];
+    tilts = [];
     now = 1_000;
     refusal = None;
   }
@@ -48,6 +50,10 @@ let fake_console_steps f : Manual_control.console_steps =
     tap =
       (fun ~port button ->
         f.taps <- (port, Wire.string_of_button button) :: f.taps;
+        Ok tap_done);
+    tilt =
+      (fun ~port side _ ~hold_ms ->
+        f.tilts <- (port, Daemon_tap.string_of_side side, hold_ms) :: f.tilts;
         Ok tap_done);
     now_ms = (fun () -> f.now);
   }
@@ -215,6 +221,62 @@ let left_session_stopped_once_up _ =
   Manual_control.sweep m;
   assert_that f.stopped (equal_to ~printer:strings [ "b" ])
 
+let walk_up = {|{"stick":"left","x":0,"y":1,"hold_ms":100}|}
+
+let driven f =
+  let m = manual f in
+  session_up f "b";
+  ignore (Manual_control.handle m "b" Start ~body:"");
+  m
+
+let stick_reaches_daemon _ =
+  let f = new_fake () in
+  ignore (Manual_control.handle (driven f) "b" Stick ~body:walk_up);
+  assert_that f.tilts (elements_are [ equal_to (5000, "left", 100) ])
+
+let right_stick_reaches_daemon _ =
+  let f = new_fake () in
+  ignore
+    (Manual_control.handle (driven f) "b" Stick
+       ~body:{|{"stick":"right","x":-0.5,"y":0.25,"hold_ms":100}|});
+  assert_that f.tilts (elements_are [ equal_to (5000, "right", 100) ])
+
+let stick_confirms_seq _ =
+  let f = new_fake () in
+  assert_that
+    (Result.map (member "seq")
+       (Manual_control.handle (driven f) "b" Stick ~body:walk_up))
+    (is_ok_and_holds (is_some_and (equal_to (`Int 1230))))
+
+let bad_stick_is_400 body _ =
+  let f = new_fake () in
+  assert_that
+    (code (Manual_control.handle (driven f) "b" Stick ~body))
+    (is_error_and_holds (equal_to ~printer:int_printer 400))
+
+let stick_not_started _ =
+  let f = new_fake () in
+  hold f "b" (holder R.Session "manual-20261129");
+  assert_that
+    (code (Manual_control.handle (manual f) "b" Stick ~body:walk_up))
+    (is_error_and_holds (equal_to ~printer:int_printer 409))
+
+let stick_keeps_awake _ =
+  let f = new_fake () in
+  let m = manual f in
+  ignore (Manual_control.handle m "b" Start ~body:"");
+  session_up f "b";
+  f.now <- f.now + Manual_control.default_timing.idle_ms;
+  ignore (Manual_control.handle m "b" Stick ~body:walk_up);
+  f.now <- f.now + 2;
+  Manual_control.sweep m;
+  assert_that f.stopped is_empty
+
+let action_of_stick_path _ =
+  assert_that
+    (Manual_control.action_of_path "/api/consoles/b/manual/stick")
+    (is_some_and (equal_to ("b", Manual_control.Stick)))
+
 let consoles_of json =
   match member "consoles" json with Some (`List l) -> l | _ -> []
 
@@ -368,6 +430,19 @@ let () =
            "an earlier hub's session is adopted" >:: adopts_earlier_hub_session;
            "a gone session is forgotten" >:: gone_session_forgotten;
            "the press path" >:: action_of_press_path;
+           "a tilt reaches the session's daemon" >:: stick_reaches_daemon;
+           "a right-stick tilt reaches the daemon"
+           >:: right_stick_reaches_daemon;
+           "a tilt confirms the daemon's seq" >:: stick_confirms_seq;
+           "a tilt past 1 is 400"
+           >:: bad_stick_is_400 {|{"stick":"left","x":1.5,"y":0,"hold_ms":100}|};
+           "a hold past 1000 ms is 400"
+           >:: bad_stick_is_400 {|{"stick":"left","x":0,"y":1,"hold_ms":5000}|};
+           "an unknown stick is 400"
+           >:: bad_stick_is_400 {|{"stick":"middle","x":0,"y":1,"hold_ms":100}|};
+           "a tilt before start is 409" >:: stick_not_started;
+           "a tilt restarts the idle time" >:: stick_keeps_awake;
+           "the stick path" >:: action_of_stick_path;
            "off refuses" >:: access_off;
            "no header refuses" >:: access_needs_header;
            "local refuses another machine" >:: local_refuses_remote;

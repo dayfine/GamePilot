@@ -10,6 +10,12 @@ type console_steps = {
   start_session : string -> (string, string) result;
   stop_session : string -> unit;
   tap : port:int -> Wire.button -> (Wire.batch_done, string) result;
+  tilt :
+    port:int ->
+    Daemon_tap.side ->
+    Wire.stick ->
+    hold_ms:int ->
+    (Wire.batch_done, string) result;
   now_ms : unit -> int;
 }
 
@@ -36,7 +42,7 @@ type t = {
   entries : (string, entry) Hashtbl.t;
 }
 
-type action = Start | Press | Leave
+type action = Start | Press | Stick | Leave
 
 let http_bad_request = 400
 let http_conflict = 409
@@ -74,6 +80,7 @@ let action_of_path path =
       match verb with
       | "start" -> Some (id, Start)
       | "press" -> Some (id, Press)
+      | "stick" -> Some (id, Stick)
       | "stop" -> Some (id, Leave)
       | _ -> None)
   | _ -> None
@@ -191,8 +198,8 @@ let tap_json console button (d : Wire.batch_done) =
       ("t_ms", `Float d.t_ms);
     ]
 
-let press t console body =
-  let* button = button_of_body body in
+(* The RPC port of the daemon driving the console, for a tap or a tilt. *)
+let driven_port t console =
   let* e =
     Option.to_result
       (Hashtbl.find_opt t.entries console)
@@ -204,19 +211,39 @@ let press t console body =
   | Gone ->
       Hashtbl.remove t.entries console;
       conflict ("console " ^ console ^ "'s session has ended")
-  | Driving d ->
-      let* done_ =
-        Result.map_error
-          (fun e -> (http_conflict, e))
-          (t.steps.tap ~port:d.port button)
-      in
-      e.last_press_ms <- Some (t.steps.now_ms ());
-      Ok (tap_json console button done_)
+  | Driving d -> Ok (e, d.port)
+
+(* Sends one input to the console's daemon and marks the console pressed. *)
+let send t console send_to_port =
+  let* e, port = driven_port t console in
+  let* done_ =
+    Result.map_error (fun e -> (http_conflict, e)) (send_to_port port)
+  in
+  e.last_press_ms <- Some (t.steps.now_ms ());
+  Ok done_
+
+let press t console body =
+  let* button = button_of_body body in
+  let* done_ = send t console (fun port -> t.steps.tap ~port button) in
+  Ok (tap_json console button done_)
+
+let stick t console body =
+  let* r =
+    Result.map_error
+      (fun e -> (http_bad_request, e))
+      (Stick_request.of_body body)
+  in
+  let* done_ =
+    send t console (fun port ->
+        t.steps.tilt ~port r.side r.tilt ~hold_ms:r.hold_ms)
+  in
+  Ok (Stick_request.done_json ~console r done_)
 
 let handle t console action ~body =
   match action with
   | Start -> start t console
   | Press -> press t console body
+  | Stick -> stick t console body
   | Leave -> leave t console
 
 let idle t e =
