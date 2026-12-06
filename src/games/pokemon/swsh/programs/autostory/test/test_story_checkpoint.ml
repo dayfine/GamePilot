@@ -68,7 +68,7 @@ let run ?(start = route) ?(finish = entrance) ?(free = true)
       {
         submit = (fun cmd -> record (Input cmd));
         race =
-          (fun cmd ~stop ->
+          (fun cmd ~stop ~until_screen:_ ->
             record (Input cmd);
             match !batches with
             | [] -> Finished
@@ -228,7 +228,7 @@ let test_use_potion () =
       walk =
         {
           submit = ignore;
-          race = (fun _ ~stop:_ -> Finished);
+          race = (fun _ ~stop:_ ~until_screen:_ -> Finished);
           confirm_control = (fun () -> Ok ());
           read_screen = (fun () -> { at_ms = 0.; observation = Overworld });
           log = ignore;
@@ -294,7 +294,7 @@ let test_walk_clearing_battles_dialog_on_the_way () =
       walk =
         {
           submit = ignore;
-          race = (fun _ ~stop:_ -> Walk.Finished);
+          race = (fun _ ~stop:_ ~until_screen:_ -> Walk.Finished);
           confirm_control = (fun () -> Ok ());
           read_screen = next_screen;
           log = ignore;
@@ -380,7 +380,7 @@ let test_walk_clearing_battles_endpoint_during_stall () =
           Error (Engine_run.Failure.cause "walk_not_free" "menu did not open")
       | [] -> Ok ()
     in
-    let race _cmd ~stop =
+    let race _cmd ~stop ~until_screen:_ =
       let batch =
         match !race_q with
         | b :: rest ->
@@ -477,7 +477,7 @@ let run_wall_walk ~clear_battles ~confirm_results ~race_batches walk =
         {
           submit = (fun cmd -> record (Input cmd));
           race =
-            (fun cmd ~stop ->
+            (fun cmd ~stop ~until_screen:_ ->
               record (Input cmd);
               match !batches with
               | [] -> Finished
