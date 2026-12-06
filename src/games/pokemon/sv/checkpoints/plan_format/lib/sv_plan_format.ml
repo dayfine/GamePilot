@@ -123,6 +123,8 @@ let action_of_plan ~game:_ = function
   | "trainer_battle" -> Some trainer_battle
   | "olive_roll" -> Some (no_args_action T.Action.Olive_roll)
   | "fly" -> Some fly
+  | "fly_to_overlapping_flypoint" ->
+      Some (no_args_action T.Action.Fly_to_overlapping_flypoint)
   | _ -> None
 
 let postconditions_of_plan ~where obj = known_fields_only ~where [] obj

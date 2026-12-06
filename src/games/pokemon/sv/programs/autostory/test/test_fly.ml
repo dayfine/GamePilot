@@ -5,7 +5,10 @@
    unlocked maps), else map_failed; a route within one region presses no R.
    Then A opens the menu at the cursor: "Fly here" is chosen and confirmed; a
    menu with no "Fly here" fails at once as fly_failed; a dropped A is pressed
-   again while the map shows, at most three times, else fly_failed. *)
+   again while the map shows, at most three times, else fly_failed.
+   Overworld_menu.fly_to_overlapping_flypoint: Y, ZL, then the same menu at the
+   cursor (the player's spot): "Fly here" flies back to the overworld, a menu
+   with no "Fly here" (no flypoint under the player) fails as fly_failed. *)
 
 open OUnit2
 open Matchers
@@ -181,6 +184,33 @@ let test_no_menu_fails_after_three_as _ =
   assert_that (fly steps) (is_error_and_holds (equal_to "fly_failed"));
   assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; R; A; A; A ])
 
+let fly_in_place steps =
+  OM.fly_to_overlapping_flypoint steps
+  |> Result.map_error (fun (cause : Engine_run.Failure.cause) -> cause.code)
+
+let test_overlapping_flypoint _ =
+  let steps, pressed =
+    fake_game ~cycle:two_maps ~start:Paldea ~tutorial_pages:0 ()
+  in
+  assert_that (fly_in_place steps) is_ok;
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; ZL; A; A; A ])
+
+let test_overlapping_after_tutorial _ =
+  let steps, pressed =
+    fake_game ~cycle:two_maps ~start:Paldea ~tutorial_pages:1 ()
+  in
+  assert_that (fly_in_place steps) is_ok;
+  assert_that (pressed ())
+    (equal_to ~printer:buttons [ Wire.Y; A; ZL; A; A; A ])
+
+let test_no_overlapping_flypoint_fails _ =
+  let steps, pressed =
+    fake_game ~menu:Destination_menu ~cycle:two_maps ~start:Paldea
+      ~tutorial_pages:0 ()
+  in
+  assert_that (fly_in_place steps) (is_error_and_holds (equal_to "fly_failed"));
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; ZL; A ])
+
 let () =
   run_test_tt_main
     ("SV fly"
@@ -200,4 +230,10 @@ let () =
            "a dropped A on the map is pressed again"
            >:: test_dropped_a_pressed_again;
            "no menu after three As fails" >:: test_no_menu_fails_after_three_as;
+           "the overlapping flypoint: Y, ZL, Fly here"
+           >:: test_overlapping_flypoint;
+           "the overlapping flypoint after the map's tutorial page"
+           >:: test_overlapping_after_tutorial;
+           "no flypoint under the player fails"
+           >:: test_no_overlapping_flypoint_fails;
          ])

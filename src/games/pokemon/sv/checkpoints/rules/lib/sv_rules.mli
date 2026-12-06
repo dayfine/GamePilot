@@ -104,6 +104,12 @@ module Action : sig
         (** A plan's [fly]: open the map, switch to [to_]'s region when it is
             not [from]'s, optionally zoom, move the cursor to [to_] ([route]),
             and confirm fast travel until back in the overworld. *)
+    | Fly_to_overlapping_flypoint
+        (** A plan's [fly_to_overlapping_flypoint]: open the map, zoom out once
+            and fly to the flypoint under the cursor, the place the player
+            stands at (a Pokémon Center), until back in the overworld; fails
+            when the menu there has no "Fly here". The end proof of a walk that
+            ends at a Pokémon Center, as the fork's checkpoints end. *)
 
   include Engine_rules.ACTION with type t := t
 end
