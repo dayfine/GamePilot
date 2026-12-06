@@ -256,6 +256,14 @@ let mash_until_overworld steps ~name ~button ~b_after_a ~stop_on_overworld =
   log steps ~name "back in the overworld.";
   Ok ()
 
+let talk steps ~name =
+  let* () =
+    Story_walk.talk ~race:(race_story steps) (walk_steps steps ~name)
+      ~limit_ms:mash_limit_ms
+  in
+  log steps ~name "the talk is over: back in the overworld.";
+  Ok ()
+
 let press_button steps ~button ~count ~wait_ms =
   let cmd =
     Wire.press ~hold_ms:press_hold_ms ~cooldown_ms:wait_ms

@@ -183,6 +183,58 @@ let test_mash_race_timeout _ =
   assert_that res
     (is_error_and_holds (equal_to ~printer:Fun.id "overworld_failed"))
 
+(* [talk]: A pressed one at a time until the dialog box shows (here after the
+   second), then the race mash, which stops on the overworld. *)
+let test_talk_presses_a_until_dialog_then_races _ =
+  let presses = ref [] in
+  let races = ref 0 in
+  let steps : SW.game_steps =
+    {
+      read_screen =
+        (fun () ->
+          let dialog = List.length !presses >= 2 in
+          { dialog; overworld = not dialog });
+      submit =
+        (fun cs ->
+          List.iter
+            (function
+              | Wire.Press { buttons; hold_ms; cooldown_ms; _ } ->
+                  presses := (buttons, hold_ms, cooldown_ms) :: !presses
+              | Wire.Wait _ -> assert_failure "talk must not wait")
+            cs);
+      now = (fun () -> 0.);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+    }
+  in
+  let race _ ~stop =
+    incr races;
+    assert_that (stop SW.{ dialog = true; overworld = true }) (equal_to false);
+    assert_that (stop SW.{ dialog = false; overworld = true }) (equal_to true);
+    true
+  in
+  assert_that (SW.talk ~race steps ~limit_ms:10_000) (equal_to (Ok ()));
+  assert_that !presses
+    (equal_to [ ([ Wire.A ], 160, 840); ([ Wire.A ], 160, 840) ]);
+  assert_that !races (equal_to ~printer:string_of_int 1)
+
+let test_talk_fails_without_a_dialog _ =
+  let presses = ref 0 in
+  let steps : SW.game_steps =
+    {
+      read_screen = (fun () -> { dialog = false; overworld = true });
+      submit = (fun _ -> incr presses);
+      now = (fun () -> 0.);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+    }
+  in
+  let race _ ~stop:_ = assert_failure "no mash without a dialog" in
+  let res =
+    SW.talk ~race steps ~limit_ms:10_000
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that res (is_error_and_holds (equal_to ~printer:Fun.id "talk_failed"));
+  assert_that !presses (equal_to ~printer:string_of_int 5)
+
 module WT = Sv_autostory.Walk_and_talk
 
 let fake_overworld_game_steps read_screen : WT.game_steps =
@@ -409,6 +461,10 @@ let () =
              "a dismount event: Plus, then 1.5 s" >:: dismount_event;
            ]
          @ [
+             "talk presses A until a dialog, then mashes to the overworld"
+             >:: test_talk_presses_a_until_dialog_then_races;
+             "talk fails as talk_failed when no dialog shows"
+             >:: test_talk_fails_without_a_dialog;
              "ensure_overworld waits without controller input"
              >:: test_ensure_overworld_waits_for_clear_screen;
              "ensure_overworld fails when dialogue persists"

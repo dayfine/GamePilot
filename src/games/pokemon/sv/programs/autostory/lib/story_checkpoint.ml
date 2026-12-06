@@ -15,8 +15,8 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
       | Open_menu | Ensure_overworld | Dismount | Trainer_battle _ | Olive_roll
       | Fly _ ) ->
       true
-  | Save | Talk | Answer _ | Scene | Named_action _ | Game Opening_movie ->
-      false
+  | Talk -> true
+  | Save | Answer _ | Scene | Named_action _ | Game Opening_movie -> false
 
 let walks_and_talks (checkpoint : Sv_engine.Plan.checkpoint) =
   List.exists is_walk_or_talk checkpoint.events
@@ -86,10 +86,11 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
   | Fly { zoom; route; _ } ->
       tracked_fly ~backend ~walk_and_talk ~travel ~name ~zoom ~route
 
-let run_builtin ~save (event : Sv_engine.Plan.event) =
+let run_builtin ~save ~walk_and_talk (event : Sv_engine.Plan.event) =
   match event.kind with
   | Save -> save ()
-  | Talk | Answer _ | Scene | Named_action _ | Game _ -> unsupported event.id
+  | Talk -> walk_and_talk (Walk_and_talk.talk ~name:event.id)
+  | Answer _ | Scene | Named_action _ | Game _ -> unsupported event.id
 
 let game_actions ~options ~new_game ~change_settings ~map_tutorial ~pick_starter
     ~rescue_legendary =
@@ -120,7 +121,7 @@ let run ?on_event ?save_end ~log ~backend ~l_stick_png ~options ~new_game
           ~travel:(ref Sv_rules.Walk_args.On_foot)
           ~last:(last_walk checkpoint);
       log;
-      run_builtin = run_builtin ~save;
+      run_builtin = run_builtin ~save ~walk_and_talk;
       game_actions =
         game_actions ~options ~new_game ~change_settings ~map_tutorial
           ~pick_starter ~rescue_legendary;

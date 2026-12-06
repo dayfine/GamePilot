@@ -1,0 +1,48 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "DLC 2 (The Indigo Disk) unlock",
+    "notes": "Starts in the Naranja/Uva Academy Entrance Hall with free control, Director Cyrano in front of the player (02.13). Talks to him, confirms leaving, clears the trip and the bridge welcome, then walks away from Cyrano, who repeats his bridge line on his own while the player stands near him. Ends with free control on the Blueberry Academy bridge."
+  },
+  "checkpoint": {
+    "id": "02.14-blueberry-arrival",
+    "title": "Travel to Blueberry Academy (The Indigo Disk)",
+    "events": [
+      {
+        "id": "travel_to_blueberry",
+        "kind": "talk",
+        "why": "talk to Director Cyrano, who stands in front of the player; A picks the default yes to leaving, then clears the trip and the Blueberry Academy bridge welcome, stopping the moment control returns (one more A talks to Cyrano again)"
+      },
+      {
+        "id": "close_cyrano_repeat",
+        "kind": "mash_until_overworld",
+        "why": "close Director Cyrano's repeated bridge line with B if the trip's last A press talked to him again as control returned",
+        "args": {
+          "button": "B"
+        }
+      },
+      {
+        "id": "leave_cyrano",
+        "kind": "walk",
+        "why": "walk 2 s straight ahead toward the Blueberry Academy gate, out of the spot where Director Cyrano repeats his bridge line on his own",
+        "args": {
+          "sticks": [
+            ["forward", 2000]
+          ]
+        }
+      },
+      {
+        "id": "close_cyrano_line",
+        "kind": "mash_until_overworld",
+        "why": "close Director Cyrano's bridge line with B if it started again before the walk, ending with free control on the Blueberry Academy bridge",
+        "args": {
+          "button": "B"
+        }
+      }
+    ]
+  }
+}

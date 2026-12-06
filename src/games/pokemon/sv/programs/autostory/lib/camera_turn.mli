@@ -13,7 +13,11 @@
     Where it differs: a heading is given in compass degrees, clockwise from
     north (90 east, 270 west), as PLZA's turns take theirs; the fork gives the
     N's angle in radians, which runs the other way (0.40 there is 337.08 here).
-    The pushes are the fork's, worked out from the N's angle. *)
+    The pushes are the fork's, worked out from the N's angle. The fork stops
+    when the N does not read; here an objective marker in the target's direction
+    may hide it (the Academy's, facing north from its flypoint): a turn whose N
+    vanishes right after a push toward the target has arrived, and a turn whose
+    N never read nudges the camera clockwise once (400 ms) and reads again. *)
 
 type game_steps = {
   read_north : unit -> float option;
