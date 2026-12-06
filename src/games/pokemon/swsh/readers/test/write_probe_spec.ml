@@ -21,4 +21,4 @@ let () =
     @ Battle_menu.probes ~picture:native
     @ Station_menu.probes ~picture:native
     @ New_game_screen.probes ~picture:native
-    @ Uniform_keypad.probes ~picture:native)
+    @ Switch.Number_keyboard.probes ~picture:native)

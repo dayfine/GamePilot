@@ -91,8 +91,7 @@ let geom =
     cursor_bottom = 0.8145;
   }
 
-let keys_id = "code_keyboard.keys_dark"
-let light_keys_id = "code_keyboard.keys_light"
+let keys_prefix = "code_keyboard"
 let cursor_id = "code_keyboard.cursor"
 let keys_box : Wire.box = { x = 0.10; y = 0.50; w = 0.70; h = 0.35 }
 
@@ -113,39 +112,6 @@ let cursor_box : Wire.box =
     h = geom.cursor_bottom -. geom.cursor_top;
   }
 
-type luma_bounds = {
-  neutral_within : int;
-  dark_low : int;
-  dark_high : int;
-  light_low : int;
-  light_high : int;
-}
-
-let luma =
-  {
-    neutral_within = 15;
-    dark_low = 40;
-    dark_high = 135;
-    light_low = 200;
-    light_high = 250;
-  }
-
-let neutral =
-  L.
-    [
-      { weights = (1, -1, 0); op = Less; value = luma.neutral_within };
-      { weights = (-1, 1, 0); op = Less; value = luma.neutral_within };
-      { weights = (0, 1, -1); op = Less; value = luma.neutral_within };
-      { weights = (0, -1, 1); op = Less; value = luma.neutral_within };
-    ]
-
-let between low high =
-  L.
-    [
-      { weights = (1, 0, 0); op = Greater; value = low };
-      { weights = (1, 0, 0); op = Less; value = high };
-    ]
-
 (* is_cursor_pixel. *)
 let cursor_test =
   L.
@@ -157,32 +123,17 @@ let cursor_test =
     ]
 
 let probes =
-  List.filter_map Result.to_option
-    [
-      Wire.line_shares_probe ~id:keys_id ~box:keys_box ~delivery:Every
-        ~test:(neutral @ between luma.dark_low luma.dark_high);
-      Wire.line_shares_probe ~id:light_keys_id ~box:keys_box ~delivery:Every
-        ~test:(neutral @ between luma.light_low luma.light_high);
-      Wire.line_shares_probe ~id:cursor_id ~box:cursor_box ~delivery:Every
-        ~test:cursor_test;
-    ]
+  Keyboard_theme.probes ~prefix:keys_prefix ~box:keys_box
+  @ List.filter_map Result.to_option
+      [
+        Wire.line_shares_probe ~id:cursor_id ~box:cursor_box ~delivery:Every
+          ~test:cursor_test;
+      ]
 
 let lines m id =
   match Effects.probe m id with
   | Some (Wire.Line_shares t) -> Some t
   | _ -> None
-
-let mean = function
-  | [] -> 0.
-  | xs -> List.fold_left ( +. ) 0. xs /. float_of_int (List.length xs)
-
-let share m id =
-  Option.fold ~none:0. ~some:(fun (t : L.t) -> mean t.rows) (lines m id)
-
-let min_keys_share = 0.55
-
-let grey_keys m =
-  share m keys_id > min_keys_share || share m light_keys_id > min_keys_share
 
 (* The weighted mean position of the lines' shares, 0..1 along the box. *)
 let centroid shares =
@@ -224,7 +175,9 @@ let cursor_key (t : L.t) =
   | _ -> None
 
 let cursor m = Option.bind (lines m cursor_id) cursor_key
-let shown m = grey_keys m && cursor m <> None
+
+let shown m =
+  Keyboard_theme.keys_shown ~prefix:keys_prefix m && cursor m <> None
 
 (* The presses: D-pad 80 ms then 140, A 80 then 180. *)
 let move_hold_ms = 80
