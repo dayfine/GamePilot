@@ -17,10 +17,12 @@ val change :
   from:Sv_rules.Walk_args.travel ->
   into:Sv_rules.Walk_args.travel ->
   (unit, Engine_run.Failure.cause) result
-(** Nothing when [from] is [into]; else Plus: {!Sv_actions.Story_input.mount}
-    (then a dialog box ({!Sv_readers.Dialog_box.read}, as the [talk] built-in
-    reads it) is the game refusing the ride: closed with B mashed until the
-    overworld, 10 s at most, and [mount_refused], named by [steps]' [failed]) or
+(** Nothing when [from] and [into] are both on foot or both mounted (a ride and
+    a dash, {!Sv_rules.Walk_args.mounted}); else Plus:
+    {!Sv_actions.Story_input.mount} (then a dialog box
+    ({!Sv_readers.Dialog_box.read}, as the [talk] built-in reads it) is the game
+    refusing the ride: closed with B mashed until the overworld, 10 s at most,
+    and [mount_refused], named by [steps]' [failed]) or
     {!Sv_actions.Story_input.dismount} (1.2 s, the wait 02.02's and 02.03's
     recorded wire logs hold). *)
 

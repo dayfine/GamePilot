@@ -135,16 +135,33 @@ let double_phases ~where ~phases args =
           phases
   | Some _ -> F.error "%sdouble_phases must be a list of phase numbers." where
 
+let rec decode_unlocks ~where acc = function
+  | [] -> Ok (List.rev acc)
+  | `String name :: rest -> (
+      match T.Walk_args.ability_of_name name with
+      | Some ability -> decode_unlocks ~where (ability :: acc) rest
+      | None -> F.error "%sunlocks: unknown ability %S." where name)
+  | _ :: _ -> F.error "%sunlocks must be a list of ability names." where
+
+let unlocks ~where args =
+  match List.assoc_opt "unlocks" args with
+  | None -> Ok []
+  | Some (`List items) -> decode_unlocks ~where [] items
+  | Some _ -> F.error "%sunlocks must be a list of ability names." where
+
 let titan_battle ~where args =
   let* () =
-    known_fields_only ~where [ "phases"; "end"; "double_phases" ] args
+    known_fields_only ~where
+      [ "phases"; "end"; "double_phases"; "unlocks" ]
+      args
   in
   let* phases = int_or ~where ~default:1 "phases" args in
   let* ends = titan_end ~where args in
   if phases < 1 then F.error "%sphases must be at least 1." where
   else
     let* double_phases = double_phases ~where ~phases args in
-    Ok (T.Action.Titan_battle { phases; ends; double_phases })
+    let* unlocks = unlocks ~where args in
+    Ok (T.Action.Titan_battle { phases; ends; double_phases; unlocks })
 
 let action_of_plan ~game:_ = function
   | "opening_movie" -> Some (no_args_action T.Action.Opening_movie)

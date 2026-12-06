@@ -15,11 +15,18 @@ let walk_physics : Stick_walk.Move_physics.t =
 let ride_physics : Stick_walk.Move_physics.t =
   { speed = 13.3; arrive_within = 5.0; corrections = 4 }
 
+(* Not measured yet: a guess, about 1.5 times the ride's. Measure it as the
+   ride was (legs of one hold, by dash, read before and after) and replace it;
+   until then the corrections take up the error. *)
+let dash_physics : Stick_walk.Move_physics.t =
+  { speed = 20.0; arrive_within = 6.0; corrections = 4 }
+
 let physics_of = function
   | Method.Walk -> Ok walk_physics
   | Method.Ride -> Ok ride_physics
-  | Method.Run | Method.Ride_dash | Method.Glide | Method.Fly ->
-      Error "SV has measured map physics for walk and ride alone."
+  | Method.Ride_dash -> Ok dash_physics
+  | Method.Run | Method.Glide | Method.Fly ->
+      Error "SV has map physics for walk, ride and dash alone."
 
 type interrupt = Continue | Talk_started | Battle_started | Fled
 
@@ -254,6 +261,7 @@ let walk_route ?start steps ~name ~by waypoints =
 let of_travel : Sv_rules.Walk_args.travel -> Method.t = function
   | On_foot -> Walk
   | Ride -> Ride
+  | Ride_dash -> Ride_dash
 
 let of_point ({ x; y } : Sv_rules.Walk_args.point) : Leg.point = { x; y }
 

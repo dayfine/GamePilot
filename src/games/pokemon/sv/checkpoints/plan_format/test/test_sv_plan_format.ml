@@ -21,7 +21,16 @@ type waypoint = Sv_rules.Walk_args.waypoint = {
 }
 [@@deriving show]
 
-type travel = Sv_rules.Walk_args.travel = On_foot | Ride [@@deriving show]
+type travel = Sv_rules.Walk_args.travel = On_foot | Ride | Ride_dash
+[@@deriving show]
+
+type ability = Sv_rules.Walk_args.ability =
+  | Dash
+  | Swim
+  | High_jump
+  | Glide
+  | Climb
+[@@deriving show]
 
 type route = Sv_rules.Walk_args.route = {
   map : string;
@@ -118,7 +127,12 @@ type action = Sv_rules.Action.t =
       confirm_intro : bool;
       double : bool;
     }
-  | Titan_battle of { phases : int; ends : titan_end; double_phases : int list }
+  | Titan_battle of {
+      phases : int;
+      ends : titan_end;
+      double_phases : int list;
+      unlocks : ability list;
+    }
   | Olive_roll
   | Star_barrage of {
       steps : barrage_step list;
@@ -283,14 +297,47 @@ let decode_cases =
                    };
                until = None;
              });
-    "an ability no checkpoint unlocks yet refused"
-    >:: refused "walk"
-          {|{"map": "poco_path", "by": "glide",
+    "a route by dash decodes"
+    >:: decodes_to "walk"
+          {|{"map": "poco_path", "by": "dash",
              "route": [{"name": "a", "to": [1, 2]}]}|}
-          "by \"glide\" needs Koraidon's or Miraidon's glide ability, which no \
-           checkpoint unlocks yet (a titan checkpoint will declare it in its \
-           \"unlocks\").";
-    ( "every locked ability refused, on any path" >:: fun _ ->
+          (Walk
+             {
+               by = Ride_dash;
+               recenter = false;
+               path =
+                 Route
+                   {
+                     map = "poco_path";
+                     start = None;
+                     waypoints =
+                       [
+                         {
+                           name = "a";
+                           pin = { x = 1.; y = 2. };
+                           stop_radius = 0.;
+                         };
+                       ];
+                   };
+               until = None;
+             });
+    "legs by dash decode"
+    >:: decodes_to "walk" {|{"by": "dash", "legs": [[90, 3000]]}|}
+          (Walk
+             {
+               by = Ride_dash;
+               recenter = false;
+               path = Legs [ { angle_deg = 90.; walk_ms = 3000 } ];
+               until = None;
+             });
+    "sticks by dash refused"
+    >:: refused "walk" {|{"by": "dash", "sticks": [["forward", 500]]}|}
+          "by \"dash\" needs \"legs\" or a \"route\".";
+    "a dash into a dialog refused"
+    >:: refused "walk" {|{"by": "dash", "legs": [[0, 500]], "end": "dialog"}|}
+          "a ride does not end in a dialog: ride to the spot, then walk on \
+           foot to the talk.";
+    ( "every ability with no movement refused, on any path" >:: fun _ ->
       List.iter
         (fun ability ->
           assert_that
@@ -299,14 +346,13 @@ let decode_cases =
             (is_error_and_holds
                (equal_to ~printer:Fun.id
                   (Printf.sprintf
-                     "%sby %S needs Koraidon's or Miraidon's %s ability, which \
-                      no checkpoint unlocks yet (a titan checkpoint will \
-                      declare it in its \"unlocks\")."
+                     "%sby %S: Koraidon's or Miraidon's %s ability has no \
+                      movement yet (\"dash\" is the one a walk travels by)."
                      where ability ability))))
-        [ "dash"; "swim"; "high_jump"; "glide"; "climb" ] );
-    "a by other than on_foot or ride refused"
+        [ "swim"; "high_jump"; "glide"; "climb" ] );
+    "a by other than on_foot, ride or dash refused"
     >:: refused "walk" {|{"by": "walk", "legs": [[0, 500]]}|}
-          "by must be \"on_foot\" (the default) or \"ride\".";
+          "by must be \"on_foot\" (the default), \"ride\" or \"dash\".";
     "legs by ride: mounts, then to a door"
     >:: decodes_to "walk"
           {|{"by": "ride", "legs": [[0.0, 3000]], "end": "enter_door"}|}
@@ -710,18 +756,49 @@ let titan_cases =
     "a titan battle with defaults"
     >:: decodes_to "titan_battle" {|{}|}
           (Titan_battle
-             { phases = 1; ends = Closing_dialog; double_phases = [] });
+             {
+               phases = 1;
+               ends = Closing_dialog;
+               double_phases = [];
+               unlocks = [];
+             });
     "Bombirdier's two phases"
     >:: decodes_to "titan_battle" {|{"phases": 2}|}
           (Titan_battle
-             { phases = 2; ends = Closing_dialog; double_phases = [] });
+             {
+               phases = 2;
+               ends = Closing_dialog;
+               double_phases = [];
+               unlocks = [];
+             });
     "a first phase that ends in the overworld"
     >:: decodes_to "titan_battle" {|{"end": "overworld"}|}
-          (Titan_battle { phases = 1; ends = Overworld; double_phases = [] });
+          (Titan_battle
+             { phases = 1; ends = Overworld; double_phases = []; unlocks = [] });
     "Bombirdier's second phase a double battle"
     >:: decodes_to "titan_battle" {|{"phases": 2, "double_phases": [2]}|}
           (Titan_battle
-             { phases = 2; ends = Closing_dialog; double_phases = [ 2 ] });
+             {
+               phases = 2;
+               ends = Closing_dialog;
+               double_phases = [ 2 ];
+               unlocks = [];
+             });
+    "Klawf's win unlocks dash"
+    >:: decodes_to "titan_battle" {|{"unlocks": ["dash"]}|}
+          (Titan_battle
+             {
+               phases = 1;
+               ends = Closing_dialog;
+               double_phases = [];
+               unlocks = [ Dash ];
+             });
+    "an unknown ability unlocked refused"
+    >:: refused "titan_battle" {|{"unlocks": ["fly"]}|}
+          "unlocks: unknown ability \"fly\".";
+    "unlocks that are not a list refused"
+    >:: refused "titan_battle" {|{"unlocks": "dash"}|}
+          "unlocks must be a list of ability names.";
     "a double phase past the last refused"
     >:: refused "titan_battle" {|{"phases": 2, "double_phases": [3]}|}
           "double_phases must be phase numbers from 1 to 2.";
