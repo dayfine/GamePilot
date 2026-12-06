@@ -13,8 +13,12 @@ let read_title g =
     (Repo_io.Repo_files.read_bytes (Home_tile.title_template g))
 
 let read_titles () =
-  Engine_expand.Table_decode.all_ok
-    (List.map (fun g -> read_title (tile_of g)) games)
+  List.fold_right
+    (fun g acc ->
+      Result.bind
+        (read_title (tile_of g))
+        (fun t -> Result.map (List.cons t) acc))
+    games (Ok [])
 
 let title_name choice = "Pokémon " ^ Game_choice.name choice
 

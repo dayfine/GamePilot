@@ -6,10 +6,16 @@
    failed HOME reads nothing. *)
 
 open Switch
+open OUnit2
+open Matchers
 
-type outcome = { result : string; steps : string; logged : string }
+type outcome = {
+  result : (unit, string) result;
+  steps : string list;
+  logged : string list;
+}
 
-let checked ?(home = Ok ()) ?(back = Ok ()) running part () =
+let checked ?(home = Ok ()) ?(back = Ok ()) running =
   let steps = ref [] and lines = ref [] in
   let step s = steps := s :: !steps in
   let game_steps : Running_game.game_steps =
@@ -29,22 +35,14 @@ let checked ?(home = Ok ()) ?(back = Ok ()) running part () =
       log = (fun l -> lines := l :: !lines);
     }
   in
-  let result =
-    match Running_game.check game_steps ~name:"Pokémon Violet" with
-    | Ok () -> "ok"
-    | Error e -> e
-  in
-  part
-    {
-      result;
-      steps = String.concat " " (List.rev !steps);
-      logged = String.concat " | " (List.rev !lines);
-    }
+  let result = Running_game.check game_steps ~name:"Pokémon Violet" in
+  { result; steps = List.rev !steps; logged = List.rev !lines }
 
-let result o = o.result
-let steps o = o.steps
-let logged o = o.logged
-let case name input expectation : Table_test.case = { name; input; expectation }
+let is_result =
+  equal_to ~printer:(function Ok () -> "Ok ()" | Error e -> "Error " ^ e)
+
+let is_strings = equal_to ~printer:(String.concat "; ")
+let all_steps = [ "home"; "read"; "back" ]
 
 let scarlet_runs =
   "the console runs Pokémon Scarlet, not Pokémon Violet: start Pokémon Violet \
@@ -54,39 +52,42 @@ let none_known =
   "no known game's title shows over the running game's tile on HOME: cannot \
    tell that the console runs Pokémon Violet"
 
+let not_back = "the game did not show after A on HOME"
+
+let test_runs_game _ =
+  let o = checked (Some "Pokémon Violet") in
+  assert_that o.result (is_result (Ok ()));
+  assert_that o.steps (is_strings all_steps);
+  assert_that o.logged (is_strings [ "[Game] Pokémon Violet runs." ])
+
+let test_other_game _ =
+  let o = checked (Some "Pokémon Scarlet") in
+  assert_that o.result (is_result (Error scarlet_runs));
+  assert_that o.steps (is_strings all_steps);
+  assert_that o.logged (is_strings [ "[Game] " ^ scarlet_runs ])
+
+let test_no_known_title _ =
+  assert_that (checked None).result (is_result (Error none_known))
+
+let test_home_not_reached _ =
+  let o = checked ~home:(Error "the HOME menu did not show") None in
+  assert_that o.result (is_result (Error "the HOME menu did not show"));
+  assert_that o.steps (is_strings [ "home" ])
+
+let test_not_back _ =
+  assert_that (checked ~back:(Error not_back) (Some "Pokémon Violet")).result
+    (is_result (Error not_back));
+  assert_that (checked ~back:(Error not_back) (Some "Pokémon Scarlet")).result
+    (is_result (Error (scarlet_runs ^ "; back to the game: " ^ not_back)))
+
 let () =
-  Table_test.run "running_game"
-    [
-      case "the run's game: ok" (checked (Some "Pokémon Violet") result) "ok";
-      case "the run's game: HOME, read, back"
-        (checked (Some "Pokémon Violet") steps)
-        "home read back";
-      case "the run's game: logged"
-        (checked (Some "Pokémon Violet") logged)
-        "[Game] Pokémon Violet runs.";
-      case "another game: refused, naming it"
-        (checked (Some "Pokémon Scarlet") result)
-        scarlet_runs;
-      case "another game: back to it all the same"
-        (checked (Some "Pokémon Scarlet") steps)
-        "home read back";
-      case "another game: logged"
-        (checked (Some "Pokémon Scarlet") logged)
-        ("[Game] " ^ scarlet_runs);
-      case "no known title: refused" (checked None result) none_known;
-      case "HOME not reached: its error, nothing read"
-        (checked ~home:(Error "the HOME menu did not show") None result)
-        "the HOME menu did not show";
-      case "HOME not reached: no read, no way back"
-        (checked ~home:(Error "the HOME menu did not show") None steps)
-        "home";
-      case "the run's game, not back in it: the resume's error"
-        (checked ~back:(Error "the game did not show after A on HOME")
-           (Some "Pokémon Violet") result)
-        "the game did not show after A on HOME";
-      case "another game, not back in it: both errors"
-        (checked ~back:(Error "the game did not show after A on HOME")
-           (Some "Pokémon Scarlet") result)
-        (scarlet_runs
-       ^ "; back to the game: the game did not show after A on HOME");
-    ]
+  run_test_tt_main
+    ("Switch.Running_game"
+    >::: [
+           "the run's game: ok, HOME, read, back, logged" >:: test_runs_game;
+           "another game: refused naming it, back all the same"
+           >:: test_other_game;
+           "no known title: refused" >:: test_no_known_title;
+           "HOME not reached: its error, nothing read" >:: test_home_not_reached;
+           "not back in the game: the resume's error" >:: test_not_back;
+         ])
