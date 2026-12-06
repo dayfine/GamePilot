@@ -83,6 +83,14 @@ type until =
       (** A plan's ["end": "enter_door"]: push straight forward until the
           overworld minimap disappears, sweeping alternately left and right on
           retry if blocked by a door frame. *)
+  | Battle
+      (** A plan's ["end": "battle"], after a [route] alone: the walk ends when
+          a battle's action menu shows, and no battle is fled (a Titan cannot
+          be). As the fork's overworld walk that stops at a battle
+          (PokemonSV_AutoStoryTools.cpp): the stick held forward (40 s at most)
+          until the minimap goes, then up to 60 s for the battle menu, A on each
+          dialog box on the way. The walk leaves the player in the battle, so no
+          Plus is pressed after it. *)
 
 type t = {
   by : travel;  (** How the whole walk travels. *)
