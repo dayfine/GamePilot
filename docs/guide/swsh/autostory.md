@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.05-turffield-geoglyph --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.06-turffield-gym-entry --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -85,13 +85,14 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.03-galar-mine-bede | Galar Mine to Bede |
 | 04.04-route-4-to-turffield | Route 4 to Turffield |
 | 04.05-turffield-geoglyph | Turffield's geoglyph, Sonia and Hop, into the stadium |
+| 04.06-turffield-gym-entry | Register for Turffield's Gym mission and enter its field |
 
-<!-- plans: 0a9a1798463d -->
+<!-- plans: 9c8a636689c1 -->
 <!-- /generated -->
 
 ## When it stops
 
-Stops in Turffield Stadium's lobby after Sonia's scene at the geoglyph's lookout and Hop at the stadium's doors, with the level 65 team in the party and Slowpoke back in Box 1. On the way the level 65 team waits in Box 1 while 03.02 and 03.03 lose to the Onix on purpose, the quickest way to Motostoke, and 03.04 takes it back out.
+Stops at the entrance of the first Wooloo pen of Turffield's Gym mission, registered and in the gym uniform, with the level 65 team in the party and Slowpoke back in Box 1. On the way the level 65 team waits in Box 1 while 03.02 and 03.03 lose to the Onix on purpose, the quickest way to Motostoke, and 03.04 takes it back out.
 
 Between `01.25-max-lair-explanation` and `02.01-max-lair-to-crown-tundra-station` the game is
 played by hand. Run a few Dynamax Adventures and catch a few level 65 Pokémon: they are the team the
