@@ -110,7 +110,7 @@ let test_timeout_waiting_for_menu _ =
       ~timeout_ms:short_timeout_ms
   in
   assert_that (error_code result)
-    (is_error_and_holds (equal_to ~printer:Fun.id "crown_tundra_not_shown"))
+    (is_error_and_holds (equal_to ~printer:Fun.id "station_menu_not_shown"))
 
 let test_station_menu_stuck _ =
   let steps, _pressed = fake_game_steps ~fallback:station_menu_screen [] in

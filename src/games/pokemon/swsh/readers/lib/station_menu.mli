@@ -9,7 +9,7 @@
     locale-specific span. *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
-(** Probes for the Wedgehurst Station destination choice card on [picture]. *)
+(** Probes for a station's destination menu on [picture]. *)
 
 val shown : Effects.measurements -> bool
 (** [shown m] is [true] when a 3-row destination menu is on screen, row 0
