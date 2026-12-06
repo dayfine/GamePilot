@@ -1,0 +1,133 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 029, PokemonSV_AutoStory_Segment_13.cpp (checkpoint_29)",
+    "notes": "Starts on foot at the bridge's east end, where 02.19 ends. Rides over the bridge and west to the West Province (Area One) Central Pokecenter, then flies to it as the end proof. Road-centreline points at most 25 px apart on west_province_one.pgm; the bridge (x 808-828, 9 px wide) in points 8 px apart, after a ride resumed from a wild battle cut a diagonal into the river (verification, Scarlet, 2026-12-06). The walk ends against the Pokecenter's wall (5 px from its map icon): at the pad's edge, 14 px away, the flypoint does not register and the map offers no Fly there."
+  },
+  "checkpoint": {
+    "id": "02.20-west-province-area-one-central",
+    "title": "Ride over the bridge to West Province (Area One) Central",
+    "events": [
+      {
+        "id": "ride_to_central",
+        "kind": "walk",
+        "why": "ride over the bridge and west to the West Province (Area One) Central Pokecenter",
+        "args": {
+          "map": "west_province_one",
+          "by": "ride",
+          "route": [
+            {
+              "name": "bridge_east_1",
+              "to": [833, 794],
+              "radius": 8
+            },
+            {
+              "name": "bridge_deck_1",
+              "to": [825, 795],
+              "radius": 5
+            },
+            {
+              "name": "bridge_deck_2",
+              "to": [817, 795],
+              "radius": 5
+            },
+            {
+              "name": "bridge_deck_3",
+              "to": [809, 795],
+              "radius": 5
+            },
+            {
+              "name": "bridge_east_2",
+              "to": [804, 794],
+              "radius": 8
+            },
+            {
+              "name": "bridge_mid",
+              "to": [790, 794],
+              "radius": 6
+            },
+            {
+              "name": "bridge_west",
+              "to": [778, 800],
+              "radius": 6
+            },
+            {
+              "name": "bridge_west_1",
+              "to": [767, 810],
+              "radius": 8
+            },
+            {
+              "name": "road_south_bend",
+              "to": [758, 824],
+              "radius": 8
+            },
+            {
+              "name": "road_south_bend_1",
+              "to": [756, 842],
+              "radius": 8
+            },
+            {
+              "name": "road_south",
+              "to": [754, 860],
+              "radius": 8
+            },
+            {
+              "name": "road_bend_west",
+              "to": [738, 876],
+              "radius": 8
+            },
+            {
+              "name": "road_bend_west_1",
+              "to": [719, 878],
+              "radius": 8
+            },
+            {
+              "name": "road_bend_west_2",
+              "to": [700, 872],
+              "radius": 8
+            },
+            {
+              "name": "road_bend_west_3",
+              "to": [681, 869],
+              "radius": 8
+            },
+            {
+              "name": "road_west",
+              "to": [662, 870],
+              "radius": 8
+            },
+            {
+              "name": "road_west_1",
+              "to": [648, 880],
+              "radius": 8
+            },
+            {
+              "name": "central_bend",
+              "to": [636, 892],
+              "radius": 8
+            },
+            {
+              "name": "central_bend_1",
+              "to": [628, 905],
+              "radius": 8
+            },
+            {
+              "name": "central_door",
+              "to": [605, 908],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "fly_here",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "fly to the Central Pokecenter the player stands at: proves the arrival and registers the flypoint"
+      }
+    ]
+  }
+}
