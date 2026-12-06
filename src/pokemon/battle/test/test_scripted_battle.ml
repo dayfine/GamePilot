@@ -263,6 +263,11 @@ let other_cases =
       (Battle_script.make ~event_timeout_ms:5000 Flee)
       "no calls => failed: no battle event within 5000 ms (0 menus, 0 \
        send-ins, 0 refused, 0 prompts)";
+    case "a stall fails with the steps' reason"
+      (fake [ Stalled "nothing to press for 30 s" ])
+      (Battle_script.make ~event_timeout_ms:5000 Flee)
+      "no calls => failed: stalled: nothing to press for 30 s (0 menus, 0 \
+       send-ins, 0 refused, 0 prompts)";
     case "more menus than allowed fail"
       (fake (menus 3))
       (Battle_script.make ~max_menus:2 Flee)

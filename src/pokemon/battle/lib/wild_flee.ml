@@ -29,6 +29,8 @@ let run (game_steps : 'pocket Battle.game_steps) ~log =
     | ( Switch_in | Level_up | Move_learn | Evolution | Use_next | Switch_offer
       | Timed_out ) as event ->
         unanswered event runs
+    | Stalled why ->
+        Not_fled (Printf.sprintf "stalled after %d RUNs: %s" runs why)
   in
   from 0
 

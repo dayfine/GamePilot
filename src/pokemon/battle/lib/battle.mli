@@ -45,6 +45,9 @@ type event =
       (** no battle on screen for a while after one showed, or at once a YES/NO
           with both HP boxes gone: a caught Pokémon's nickname question *)
   | Timed_out  (** none of these within the time given *)
+  | Stalled of string
+      (** The steps gave up before the time given: nothing showed to press or
+          answer for too long. The string says what they waited for. *)
 
 (** What came of a move chosen. *)
 type move_result =
@@ -67,7 +70,8 @@ type 'pocket item = {
 type 'pocket game_steps = {
   next_event : timeout_ms:int -> event;
       (** Plays the battle on (text) until it asks for something, enters a
-          level-up or evolution, ends, or [timeout_ms] passes. *)
+          level-up or evolution, ends, or [timeout_ms] passes ({!Timed_out}).
+          Steps that also watch for a stall return {!Stalled} sooner. *)
   use_move : slot:int -> target:target -> expect:string option -> move_result;
       (** From the action menu: FIGHT, the move in [slot], its target. With
           [expect], the move's name is checked first where the steps can read

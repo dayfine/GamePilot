@@ -66,8 +66,7 @@ let default_phase2_slots : phase2_slots =
 type tracker = {
   mutable subscribed : bool;
   mutable active_slot : int;
-  (* Live 0-based battle party order: switching swaps index 0 (active) with the
-     chosen bench index, so logical slot numbers move as switches happen. *)
+  (* Live battle order, index 0 active: a switch swaps it with the chosen one. *)
   party_order : int array;
   mutable turns : int;
   mutable balls_thrown : int;
@@ -117,7 +116,8 @@ let rec next_live_event ~log (battle : _ B.game_steps) cfg tr =
   | (B.Battle_over | B.Move_learn) when tr.last_action_was_throw ->
       Ok (tr.catch_end ~balls_thrown:tr.balls_thrown)
   | B.Battle_over -> Ok CR.Foe_ended
-  | B.Timed_out -> Ok (CR.Unexpected "timed out waiting for FRLG battle event")
+  | (B.Timed_out | B.Stalled _) as ev ->
+      Ok (CR.Unexpected (B.event_name ev ^ " waiting for FRLG battle event"))
   | (B.Level_up | B.Move_learn | B.Evolution | B.Switch_offer) as ev ->
       Ok (CR.Unexpected ("unexpected battle prompt: " ^ B.event_name ev))
 
