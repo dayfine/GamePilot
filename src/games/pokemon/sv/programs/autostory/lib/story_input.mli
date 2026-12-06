@@ -3,8 +3,9 @@
     held, 840 ms after), a mash (80 ms held, 120 ms after, for the time given),
     a left-stick tilt (held, then 160 ms centred) and a wait; and a wait for a
     screen read to hold. Not the fork's: the mount and dismount, one Plus with
-    the waits 02.02 and 02.03 first pressed it with (the fork's
-    [get_on_or_off_ride] presses Plus, then opens the main menu to check). *)
+    the waits 02.02 and 02.03 first pressed it with (the fork,
+    PokemonSV_AutoStoryTools.cpp, presses Plus, then opens the main menu to
+    check). *)
 
 type submit = Wire.command list -> unit
 (** Sends the commands and returns once they are done. *)

@@ -18,11 +18,10 @@
     {!Sv_readers.Ride_indicator}); flies started riding were not tried. That a
     save made while riding loads on foot is not verified, and no checkpoint
     saves while mounted. The fork reads the travel instead from the main menu
-    ([is_ride_active] in PokemonSV_AutoStoryTools.cpp), which costs a menu open
-    per check; its reader is ported ({!Sv_readers.Ride_indicator}) for a
-    recovery from a wrong mode, wired in when a run first fails from one. All
-    input and reads use the current effect handler, including a scripted offline
-    run.
+    (PokemonSV_AutoStoryTools.cpp), which costs a menu open per check; its
+    reader is ported ({!Sv_readers.Ride_indicator}) for a recovery from a wrong
+    mode, wired in when a run first fails from one. All input and reads use the
+    current effect handler, including a scripted offline run.
 
     The game's save is [save] ({!Live_tutorial_save} on the console): a plan's
     [save] event, which checkpoints 004 to 006 make first as the fork does, and

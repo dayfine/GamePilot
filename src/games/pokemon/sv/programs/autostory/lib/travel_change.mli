@@ -1,10 +1,10 @@
 (** How SV AutoStory gets the player from one travel to another
     ({!Sv_rules.Walk_args.travel}): Plus mounts Koraidon or Miraidon
     ({!Story_input.mount}) or gets off ({!Story_input.dismount}). Not the fork's
-    [get_on_or_off_ride] (PokemonSV_AutoStoryTools.cpp), which presses Plus and
-    then opens the main menu to read whether the ride is on ([is_ride_active],
-    ported as {!Sv_readers.Ride_indicator} but not read here): the checkpoint
-    tracks the travel instead ({!Story_checkpoint}).
+    (PokemonSV_AutoStoryTools.cpp), which presses Plus and then opens the main
+    menu to read whether the ride is on (that read is ported as
+    {!Sv_readers.Ride_indicator} but not used here): the checkpoint tracks the
+    travel instead ({!Story_checkpoint}).
 
     A mount the game refuses shows a dialog box right after Plus instead (the
     Blueberry Academy bridge, "在這裡無法騎上故勒頓！", console A, Scarlet, 2026-12-05): it

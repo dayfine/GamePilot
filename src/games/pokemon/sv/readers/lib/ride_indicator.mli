@@ -1,8 +1,8 @@
 (** Reader: whether the player rides Koraidon or Miraidon, from the main menu
-    (X), as the fork's [is_ride_active] reads it
-    (Programs/AutoStory/PokemonSV_AutoStoryTools.cpp): the strip along the
-    bottom of the menu's ride row, ImageFloatBox(0.05, 0.995, 0.25, 0.003) (x 96
-    to 576, y 1075 to 1078 at 1080p), is dark on foot and lit when riding.
+    (X), as the fork reads it (Programs/AutoStory/PokemonSV_AutoStoryTools.cpp):
+    the strip along the bottom of the menu's ride row, x 0.05 to 0.30 and y
+    0.995 to 0.998 of the frame (x 96 to 576, y 1075 to 1078 at 1080p), is dark
+    on foot and lit when riding.
 
     Console A, 2026-12-05, Scarlet (Traditional Chinese) and Violet (English),
     1080p (images/ride): on foot, and right after a fly, the strip reads (20,
@@ -17,7 +17,8 @@
     229)) reads nothing; a dark overworld would read [On_foot], so read it only
     with the menu open.
 
-    Where it differs: the fork's [is_black] (channels summing to 100 at most)
+    Where it differs: the fork's dark test
+    (CommonTools/Images/SolidColorTest.cpp, channels summing to 100 at most)
     would not hold on console A's (20, 40, 45), which sums to 105; this reads
     dark up to 250 and also tells the ride's yellow from anything else. Not
     wired into the walks yet: SV AutoStory tracks how the player travels (its

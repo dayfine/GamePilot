@@ -235,23 +235,38 @@ let test_ensure_overworld_times_out_in_dialog _ =
   in
   assert_equal (Error "overworld_failed") result
 
-(* A walk's travel: what it sends, recorded as words ("Plus 160/1500" for a
-   button press, "stick 2000" for a stick hold), and how it says the player
-   travels after it. The screen is the overworld with no dialog; a door's race
-   stops at once (the minimap gone). *)
+(* What a walk sends, as the controller would see it: a Plus or L press with
+   its hold and release, a B press, a stick hold (a press of no button) and a
+   wait. *)
+type sent =
+  | Plus of { hold_ms : int; cooldown_ms : int }
+  | L of { hold_ms : int; cooldown_ms : int }
+  | B
+  | Stick of { hold_ms : int }
+  | Another_press
+  | Wait of { wait_ms : int }
+[@@deriving show { with_path = false }]
+
+let sent_of = function
+  | Wire.Press { buttons = [ Wire.Plus ]; hold_ms; cooldown_ms; _ } ->
+      Plus { hold_ms; cooldown_ms }
+  | Wire.Press { buttons = [ Wire.L ]; hold_ms; cooldown_ms; _ } ->
+      L { hold_ms; cooldown_ms }
+  | Wire.Press { buttons = [ Wire.B ]; _ } -> B
+  | Wire.Press { buttons = []; hold_ms; _ } -> Stick { hold_ms }
+  | Wire.Press _ -> Another_press
+  | Wire.Wait { wait_ms } -> Wait { wait_ms }
+
+let sent_printer = [%show: sent list]
+let mount = Plus { hold_ms = 160; cooldown_ms = 1500 }
+let get_off = Plus { hold_ms = 160; cooldown_ms = 1200 }
+
+(* A walk's travel: what it sends and how it says the player travels after it.
+   The screen is the overworld with no dialog; a door's race stops at once (the
+   minimap gone). *)
 let recording_game_steps () =
   let sent = ref [] in
-  let words = function
-    | Wire.Press { buttons = [ Wire.Plus ]; hold_ms; cooldown_ms; _ } ->
-        Printf.sprintf "Plus %d/%d" hold_ms cooldown_ms
-    | Wire.Press { buttons = [ Wire.L ]; hold_ms; cooldown_ms; _ } ->
-        Printf.sprintf "L %d/%d" hold_ms cooldown_ms
-    | Wire.Press { buttons = []; hold_ms; _ } ->
-        Printf.sprintf "stick %d" hold_ms
-    | Wire.Press _ -> "another press"
-    | Wire.Wait { wait_ms } -> Printf.sprintf "wait %d" wait_ms
-  in
-  let record cs = sent := !sent @ List.map words cs in
+  let record cs = sent := !sent @ List.map sent_of cs in
   let steps : WT.game_steps =
     {
       read_screen = (fun () -> { WT.nothing with overworld = true });
@@ -283,29 +298,31 @@ let walks_to ?until ~from ?(ends_on_foot = false) by ~sends ~after _ =
   assert_that
     (WT.walk steps ~name:"w" ~from ~ends_on_foot (forward ?until by))
     (is_ok_and_holds (equal_to ~printer:travel_printer after));
-  assert_that !sent (equal_to ~printer:(String.concat "; ") sends)
+  assert_that !sent (equal_to ~printer:sent_printer sends)
 
 let travel_cases =
   [
     "on foot, a ride walk mounts first (Plus, 1.5 s)"
     >:: walks_to ~from:On_foot Ride
-          ~sends:[ "Plus 160/1500"; "stick 2000" ]
+          ~sends:[ mount; Stick { hold_ms = 2000 } ]
           ~after:Ride;
     "riding already, a ride walk presses no Plus"
-    >:: walks_to ~from:Ride Ride ~sends:[ "stick 2000" ] ~after:Ride;
+    >:: walks_to ~from:Ride Ride ~sends:[ Stick { hold_ms = 2000 } ] ~after:Ride;
     "riding, a walk on foot gets off first (Plus, 1.2 s)"
     >:: walks_to ~from:Ride On_foot
-          ~sends:[ "Plus 160/1200"; "stick 2000" ]
+          ~sends:[ get_off; Stick { hold_ms = 2000 } ]
           ~after:On_foot;
     "on foot, a walk on foot presses no Plus"
-    >:: walks_to ~from:On_foot On_foot ~sends:[ "stick 2000" ] ~after:On_foot;
+    >:: walks_to ~from:On_foot On_foot
+          ~sends:[ Stick { hold_ms = 2000 } ]
+          ~after:On_foot;
     "the checkpoint's last walk, a ride, gets off at its end"
     >:: walks_to ~from:On_foot ~ends_on_foot:true Ride
-          ~sends:[ "Plus 160/1500"; "stick 2000"; "Plus 160/1200" ]
+          ~sends:[ mount; Stick { hold_ms = 2000 }; get_off ]
           ~after:On_foot;
     "a ride through a door ends on foot with no Plus after"
     >:: walks_to ~until:Enter_door ~from:Ride ~ends_on_foot:true Ride
-          ~sends:[ "stick 2000"; "stick 1600" ]
+          ~sends:[ Stick { hold_ms = 2000 }; Stick { hold_ms = 1600 } ]
           ~after:On_foot;
   ]
 
@@ -314,15 +331,13 @@ let travel_cases =
    plays nothing of its path. *)
 let refusing_game_steps () =
   let sent = ref [] and dialog = ref false in
-  let press = function
-    | Wire.Press { buttons = [ Wire.Plus ]; _ } ->
-        dialog := true;
-        "Plus"
-    | Wire.Press { buttons = [ Wire.B ]; _ } ->
-        dialog := false;
-        "B"
-    | Wire.Press _ -> "another press"
-    | Wire.Wait _ -> "wait"
+  let press c =
+    let s = sent_of c in
+    (match s with
+    | Plus _ -> dialog := true
+    | B -> dialog := false
+    | L _ | Stick _ | Another_press | Wait _ -> ());
+    s
   in
   let record cs = sent := !sent @ List.map press cs in
   let steps : WT.game_steps =
@@ -362,8 +377,8 @@ let mount_refused _ =
     (List.hd !sent, List.sort_uniq compare (List.tl !sent))
     (equal_to
        ~printer:(fun (first, rest) ->
-         first ^ " then " ^ String.concat ", " rest)
-       ("Plus", [ "B" ]));
+         show_sent first ^ " then " ^ sent_printer rest)
+       (mount, [ B ]));
   assert_that !dialog (equal_to ~printer:string_of_bool false)
 
 let recentered _ =
@@ -373,13 +388,15 @@ let recentered _ =
     (WT.walk steps ~name:"w" ~from:On_foot ~ends_on_foot:false walk)
     (is_ok_and_holds (equal_to ~printer:travel_printer Ride));
   assert_that !sent
-    (equal_to ~printer:(String.concat "; ")
-       [ "Plus 160/1500"; "L 160/800"; "stick 2000" ])
+    (equal_to ~printer:sent_printer
+       [
+         mount; L { hold_ms = 160; cooldown_ms = 800 }; Stick { hold_ms = 2000 };
+       ])
 
 let dismount_event _ =
   let steps, sent = recording_game_steps () in
   assert_that (WT.dismount steps ~name:"get_off_ride") (equal_to (Ok ()));
-  assert_that !sent (equal_to ~printer:(String.concat "; ") [ "Plus 160/1500" ])
+  assert_that !sent (equal_to ~printer:sent_printer [ mount ])
 
 let () =
   run_test_tt_main
