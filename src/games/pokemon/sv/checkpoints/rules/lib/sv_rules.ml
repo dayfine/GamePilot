@@ -73,7 +73,11 @@ module Action = struct
         confirm_intro : bool;
         double : bool;
       }
-    | Titan_battle of { phases : int; ends : titan_end }
+    | Titan_battle of {
+        phases : int;
+        ends : titan_end;
+        double_phases : int list;
+      }
     | Olive_roll
     | Fly of {
         from : string;
@@ -108,10 +112,13 @@ module Action = struct
         Printf.sprintf "trainer_battle (heal x%d)" heal_max_uses
     | Trainer_battle { heal_max_uses; terastallize = true; _ } ->
         Printf.sprintf "trainer_battle (heal x%d, tera)" heal_max_uses
-    | Titan_battle { phases; ends } ->
-        Printf.sprintf "titan_battle (%d phase%s, to the %s)" phases
+    | Titan_battle { phases; ends; double_phases } ->
+        Printf.sprintf "titan_battle (%d phase%s, to the %s%s)" phases
           (if phases = 1 then "" else "s")
           (titan_end_name ends)
+          (match double_phases with
+          | [] -> ""
+          | ps -> ", doubles: " ^ String.concat " " (List.map string_of_int ps))
     | Olive_roll -> "olive_roll"
     | Fly { from; to_; zoom; route } ->
         Printf.sprintf "fly %s -> %s (zoom %s, %s)" from to_ (zoom_name zoom)

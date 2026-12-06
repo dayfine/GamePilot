@@ -24,9 +24,11 @@
 type game_steps = {
   confirm_titan : unit -> (unit, string) result;
       (** The Titan's HP bar shows: the battle is the Titan's. *)
-  play_phase : end_on_dialog:bool -> (unit, string) result;
+  play_phase : end_on_dialog:bool -> double:bool -> (unit, string) result;
       (** One phase, to a dialog box with no battle screen when [end_on_dialog],
-          else until the battle leaves the screen. *)
+          else until the battle leaves the screen; [double] when a partner
+          fights beside the lead, so each move is confirmed on the target
+          screen. *)
   resume_after_talk : unit -> (unit, string) result;
       (** A on each dialog box until the battle menu is back. *)
   log : string -> unit;
@@ -34,12 +36,16 @@ type game_steps = {
 (** What a Titan battle reads and does in the game. *)
 
 val run :
+  ?double_phases:int list ->
   game_steps ->
   phases:int ->
   ends:Sv_rules.Action.titan_end ->
   (unit, string) result
 (** [confirm_titan], then [phases] phases (at least 1), each but the last to a
-    dialog box and then [resume_after_talk], the last to [ends]. The first error
+    dialog box and then [resume_after_talk], the last to [ends]; the phases in
+    [double_phases] (default none) as double battles. Bombirdier's second phase
+    on console A (02.24, 2026-12-06, Scarlet) put a partner beside the lead, and
+    its target screen read as a refused move on every slot. The first error
     stops the battle. *)
 
 val clear_talk_wait_ms : int

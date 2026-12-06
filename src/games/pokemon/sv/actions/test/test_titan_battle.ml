@@ -19,19 +19,20 @@ let fake_game_steps ?(fail_at = "") () =
     {
       confirm_titan = (fun () -> step "confirm");
       play_phase =
-        (fun ~end_on_dialog ->
+        (fun ~end_on_dialog ~double ->
           step
-            (if end_on_dialog then "phase to dialog" else "phase to overworld"));
+            ((if end_on_dialog then "phase to dialog" else "phase to overworld")
+            ^ if double then " (double)" else ""));
       resume_after_talk = (fun () -> step "resume");
       log = ignore;
     }
   in
   (steps, calls)
 
-let plays ?fail_at ~phases ~ends ~result expected _ =
+let plays ?fail_at ?double_phases ~phases ~ends ~result expected _ =
   let steps, calls = fake_game_steps ?fail_at () in
   assert_that
-    (TB.run steps ~phases ~ends)
+    (TB.run ?double_phases steps ~phases ~ends)
     (equal_to ~printer:[%show: (unit, string) result] result);
   assert_that (List.rev !calls)
     (equal_to ~printer:[%show: string list] expected)
@@ -51,6 +52,15 @@ let () =
            >:: plays ~phases:2 ~ends:Overworld ~result:(Ok ())
                  [
                    "confirm"; "phase to dialog"; "resume"; "phase to overworld";
+                 ];
+           "Bombirdier's second phase as a double battle"
+           >:: plays ~double_phases:[ 2 ] ~phases:2 ~ends:Closing_dialog
+                 ~result:(Ok ())
+                 [
+                   "confirm";
+                   "phase to dialog";
+                   "resume";
+                   "phase to dialog (double)";
                  ];
            "no Titan: no phase played"
            >:: plays ~fail_at:"confirm" ~phases:2 ~ends:Closing_dialog

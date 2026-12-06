@@ -3,28 +3,31 @@ open Battle_press
 
 type game_steps = {
   confirm_titan : unit -> (unit, string) result;
-  play_phase : end_on_dialog:bool -> (unit, string) result;
+  play_phase : end_on_dialog:bool -> double:bool -> (unit, string) result;
   resume_after_talk : unit -> (unit, string) result;
   log : string -> unit;
 }
 
 let ( let* ) = Result.bind
 
-let rec play_phases steps ~phase ~phases ~ends =
+let rec play_phases steps ~phase ~phases ~ends ~double_phases =
   let last = phase = phases in
-  steps.log (Printf.sprintf "SV titan battle: phase %d of %d." phase phases);
+  let double = List.mem phase double_phases in
+  steps.log
+    (Printf.sprintf "SV titan battle: phase %d of %d%s." phase phases
+       (if double then " (a double battle)" else ""));
   let end_on_dialog = (not last) || ends = Sv_rules.Action.Closing_dialog in
-  let* () = steps.play_phase ~end_on_dialog in
+  let* () = steps.play_phase ~end_on_dialog ~double in
   if last then Ok ()
   else
     let* () = steps.resume_after_talk () in
-    play_phases steps ~phase:(phase + 1) ~phases ~ends
+    play_phases steps ~phase:(phase + 1) ~phases ~ends ~double_phases
 
-let run steps ~phases ~ends =
+let run ?(double_phases = []) steps ~phases ~ends =
   if phases < 1 then Error "SV titan battle: phases must be at least 1."
   else
     let* () = steps.confirm_titan () in
-    play_phases steps ~phase:1 ~phases ~ends
+    play_phases steps ~phase:1 ~phases ~ends ~double_phases
 
 (* The fork's dialog clearing, stopping at the battle menu: its wait for the
    next dialog box or the battle menu, A every 25 s while it waits, and 5 min
@@ -77,10 +80,12 @@ let finish ~log = function
       Ok ()
   | SB.Failed _ as failed -> Error ("SV titan battle: " ^ SB.describe failed)
 
-let play_phase ~picture ~log ~end_on_dialog =
-  let probes = Battle_steps.probes ~end_on_dialog ~wild:true ~picture () in
+let play_phase ~picture ~log ~end_on_dialog ~double =
+  let probes =
+    Battle_steps.probes ~end_on_dialog ~wild:true ~double ~picture ()
+  in
   Effects.with_probes probes (fun () ->
-      let steps = Battle_steps.make ~end_on_dialog ~wild:true ~log () in
+      let steps = Battle_steps.make ~end_on_dialog ~wild:true ~double ~log () in
       finish ~log (SB.run ~log steps script))
 
 let confirm_titan ~log () =
