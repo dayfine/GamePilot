@@ -1,11 +1,11 @@
 (** A walk into a battle that is not fled (a Titan cannot be), a walk's
-    ["end": "battle"] ({!Sv_rules.Walk_args.Battle}), as the fork's
-    [overworld_navigation] plays [NavigationStopCondition::STOP_BATTLE]
-    (PokemonSV_AutoStoryTools.cpp), which checkpoint_30 walks into Bombirdier
-    with (PokemonSV_AutoStory_Segment_14.cpp): the stick held forward for 40 s
-    at most; when the minimap goes (a cutscene or the battle's start), the stick
-    let go and up to 60 s for the battle's action menu; A (160 ms held, 160 ms
-    after) on a dialog box, then the walk forward again.
+    ["end": "battle"] ({!Sv_rules.Walk_args.Battle}), as the fork's overworld
+    walk that stops at a battle (PokemonSV_AutoStoryTools.cpp), which Segment 14
+    walks into Bombirdier with (PokemonSV_AutoStory_Segment_14.cpp): the stick
+    held forward for 40 s at most; when the minimap goes (a cutscene or the
+    battle's start), the stick let go and up to 60 s for the battle's action
+    menu; A (160 ms held, 160 ms after) on a dialog box, then the walk forward
+    again.
 
     Where it differs: the fork realigns to its marker every 5 s of the walk, and
     when that fails in the cutscene waits 30 s more with the stick centred. Here
