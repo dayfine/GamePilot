@@ -5,7 +5,7 @@
     ({!Change_settings}); the [map_tutorial] game action plays checkpoint 002
     ({!Map_tutorial}); the [pick_starter] game action plays checkpoint 003
     ({!Pick_starter}); SV's [walk], [mash_until_overworld] and [open_menu]
-    events, and the engine's [talk], play {!Walk_and_talk}'s steps, as
+    events, and the engine's [talk], play {!Sv_walk.Walk_and_talk}'s steps, as
     checkpoints 004 to 006 are written.
 
     How the player travels (on foot or riding Koraidon or Miraidon) is tracked
@@ -34,10 +34,11 @@
     checkpoint. There is no reload yet. *)
 
 val walks_and_talks : Sv_engine.Plan.checkpoint -> bool
-(** Whether any of the checkpoint's events plays a {!Walk_and_talk} step, whose
-    probes (the save's among them) a live run then holds for the whole
-    checkpoint ({!Live_walk_and_talk.holding_probes}). A [save] alone does not:
-    a checkpoint of a save and other steps keeps no walk probes held. *)
+(** Whether any of the checkpoint's events plays a {!Sv_walk.Walk_and_talk}
+    step, whose probes (the save's among them) a live run then holds for the
+    whole checkpoint ({!Sv_walk.Live_walk_and_talk.holding_probes}). A [save]
+    alone does not: a checkpoint of a save and other steps keeps no walk probes
+    held. *)
 
 val run :
   ?on_event:(int -> string Engine_run.Event_progress.t -> unit) ->
@@ -53,7 +54,8 @@ val run :
   pick_starter:(unit -> (unit, Engine_run.Failure.cause) result) ->
   ?rescue_legendary:(unit -> (unit, Engine_run.Failure.cause) result) ->
   walk_and_talk:
-    ((Walk_and_talk.game_steps -> (unit, Engine_run.Failure.cause) result) ->
+    ((Sv_walk.Walk_and_talk.game_steps ->
+     (unit, Engine_run.Failure.cause) result) ->
     (unit, Engine_run.Failure.cause) result) ->
   save:(unit -> (unit, Engine_run.Failure.cause) result) ->
   Sv_engine.Plan.checkpoint ->

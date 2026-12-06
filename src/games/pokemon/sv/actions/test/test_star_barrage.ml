@@ -1,4 +1,4 @@
-(* Sv_autostory.Star_barrage: the plan's script played step by step, a wait
+(* Sv_actions.Star_barrage: the plan's script played step by step, a wait
    after each Let's Go, until the minimap goes; a camera turn that fails with
    the minimap gone ends it; a script played out with the minimap up fails.
 
@@ -7,7 +7,7 @@
 
 open OUnit2
 open Matchers
-module SB = Sv_autostory.Star_barrage
+module SB = Sv_actions.Star_barrage
 module Step = Sv_rules.Barrage_step
 
 let fake_game_steps ?(face_fails = false) ~shown_reads () =
@@ -113,7 +113,7 @@ let test_not_won_fails _ =
 
 let () =
   run_test_tt_main
-    ("Sv_autostory.Star_barrage"
+    ("Sv_actions.Star_barrage"
     >::: [
            "a script played out is won when the minimap goes"
            >:: test_won_after_the_script;
