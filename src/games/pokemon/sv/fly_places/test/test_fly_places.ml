@@ -2,7 +2,7 @@
    each region's anchor is one of its places, the flights measured on the
    console come back as their pulses (Area Zero to the Academy after a switch
    to Paldea, Cortondo Gym to the Academy, the Academy to Mesagoza East), the
-   pulse math on made-up points, and the errors for a malformed table or an
+   pulse math on made-up points, a route's text, and the errors for a malformed table or an
    unmeasured place. *)
 
 open OUnit2
@@ -14,8 +14,8 @@ let table = Result.get_ok (Table.load ())
 
 let route_is ~from ~to_ want _ =
   assert_that
-    (Result.map Route.to_string (Table.route table ~from ~to_))
-    (is_ok_and_holds (equal_to ~printer:Fun.id want))
+    (Table.route table ~from ~to_)
+    (is_ok_and_holds (equal_to ~printer:Route.to_string want))
 
 let refused ~from ~to_ message _ =
   assert_that
@@ -24,6 +24,16 @@ let refused ~from ~to_ message _ =
 
 let place name region at : Route.place = { name; region; at }
 let pulse (x, y) hold_ms : Route.pulse = { stick = (x, y); hold_ms }
+
+(* [count] equal pulses at [stick] for [hold_ms] each. *)
+let pulses count stick hold_ms = List.init count (fun _ -> pulse stick hold_ms)
+
+let route ?switch_to east_px north_px pulses : Route.t =
+  { switch_to; east_px; north_px; pulses }
+
+let to_area_zero_academy =
+  route ~switch_to:Paldea (-52.) (-321.)
+    (pulses 2 (-1., 0.) 70 @ pulses 7 (0., -1.) 144)
 
 let pulses_of ~from ~to_ ~anchor =
   Result.map (fun (r : Route.t) -> r.pulses) (Route.plan ~from ~to_ ~anchor)
@@ -61,11 +71,17 @@ let switch_starts_at_anchor _ =
   let anchor = place "anchor" Paldea (Some { x = 10.; y = 10. }) in
   let b = place "b" Paldea (Some { x = 10.; y = 30. }) in
   assert_that
-    (Result.map Route.to_string
-       (Route.plan ~from:far ~to_:b ~anchor:(Some anchor)))
+    (Route.plan ~from:far ~to_:b ~anchor:(Some anchor))
     (is_ok_and_holds
-       (equal_to ~printer:Fun.id
-          "map paldea, cursor 0 px east, 20 px north (1 x 48 ms north)"))
+       (equal_to ~printer:Route.to_string
+          (route ~switch_to:Paldea 0. 20. [ pulse (0., 1.) 48 ])))
+
+let text _ =
+  assert_that
+    (Route.to_string to_area_zero_academy)
+    (equal_to ~printer:Fun.id
+       "map paldea, cursor -52 px east, -321 px north (2 x 70 ms west, 7 x 144 \
+        ms south)")
 
 let to_the_anchor_holds_nothing _ =
   let far = place "far" Blueberry None in
@@ -97,22 +113,21 @@ let () =
            "each region's anchor is a place" >:: anchors_are_places;
            "Cortondo Gym to the Academy, as 02.10 measured it"
            >:: route_is ~from:"cortondo_gym" ~to_:"naranja_uva_academy"
-                 "cursor 477 px east, 97 px north (11 x 135 ms east, 3 x 94 ms \
-                  north)";
+                 (route 477. 97.
+                    (pulses 11 (1., 0.) 135 @ pulses 3 (0., 1.) 94));
            "Mossui Town to the Academy: Paldea's map from Area Zero, as 02.13 \
             measured it"
            >:: route_is ~from:"mossui_town" ~to_:"naranja_uva_academy"
-                 "map paldea, cursor -52 px east, -321 px north (2 x 70 ms \
-                  west, 7 x 144 ms south)";
+                 to_area_zero_academy;
            "the Blueberry bridge to the Academy: one switch to Paldea"
            >:: route_is ~from:"blueberry_academy" ~to_:"naranja_uva_academy"
-                 "map paldea, cursor -52 px east, -321 px north (2 x 70 ms \
-                  west, 7 x 144 ms south)";
+                 to_area_zero_academy;
            "the Academy to Mesagoza East, its icon's offset on the map"
            >:: route_is ~from:"naranja_uva_academy"
                  ~to_:"mesagoza_east_pokecenter"
-                 "cursor 137 px east, -16 px north (3 x 143 ms east, 1 x 33 ms \
-                  south)";
+                 (route 137. (-16.)
+                    (pulses 3 (1., 0.) 143 @ [ pulse (0., -1.) 33 ]));
+           "a route's text: its map, move and pulses" >:: text;
            "equal pulses of at most 150 ms, x then y" >:: pulse_math;
            "a short move: none under 3 px, 10 ms at least" >:: short_moves;
            "after a switch the fly starts at the anchor"

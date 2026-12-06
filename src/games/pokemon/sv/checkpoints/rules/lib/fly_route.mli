@@ -13,11 +13,9 @@
 
     The cursor speeds up on a long hold, so one long hold misses a far place.
     The move is cut instead into pulses along x then y, each held at most 150 ms
-    and released before the next, so each starts from rest. One hold of [ms]
-    moved the map [7 + 0.27 * ms] px: 48, 89 and 131 px for 152, 302 and 460 ms
-    (from the Academy toward Mesagoza East's Pokémon Center). An axis's pulses
-    are equal, as many as keep each under 150 ms; an axis under 3 px gets none.
-*)
+    and released before the next, so each starts from rest; a short hold of [ms]
+    moves the map [7 + 0.27 * ms] px. An axis's pulses are equal, as many as
+    keep each under 150 ms; an axis under 3 px gets none. *)
 
 (** One of SV's three maps; R on the map cycles Blueberry, Paldea, Kitakami. *)
 type region =
@@ -68,5 +66,5 @@ val plan : from:place -> to_:place -> anchor:place option -> (t, string) result
     no measured point. *)
 
 val to_string : t -> string
-(** ["map paldea, cursor -52 px east, -321 px north (2 x 149 ms west, 7 x 144 ms
+(** ["map paldea, cursor -52 px east, -321 px north (2 x 70 ms west, 7 x 144 ms
      south)"], the map left out when it stays. *)

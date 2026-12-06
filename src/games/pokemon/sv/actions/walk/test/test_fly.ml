@@ -24,7 +24,8 @@ type stage = Overworld | Map | Menu | Prompt
    unless [unreadable]; once the pages are gone A opens [menu] at the cursor
    (the first [dropped] As do nothing), A on a fly menu shows the "Fly to this
    spot?" prompt (on the other, back to the map), and A on the prompt flies
-   back to the overworld. *)
+   back to the overworld. [sticks] records each stick press's hold and
+   release. *)
 let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
     ?(sticks = ref []) ~cycle ~start ~tutorial_pages () =
   let clock = ref 0. in

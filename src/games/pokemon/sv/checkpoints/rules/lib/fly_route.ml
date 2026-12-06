@@ -40,8 +40,8 @@ let start ~from ~to_ ~anchor =
   | None -> no_anchor to_.region
   | Some anchor -> tagged (Some to_.region) anchor
 
-(* One hold of [ms] moves the cursor [start_px + px_per_ms * ms]: holds of
-   152, 302 and 460 ms moved it 48, 89 and 131 px. *)
+(* A short hold of [ms] moves the map [start_px + px_per_ms * ms] px at the
+   default zoom. *)
 type hold_model = { start_px : float; px_per_ms : float }
 
 let hold_model = { start_px = 7.; px_per_ms = 0.27 }
