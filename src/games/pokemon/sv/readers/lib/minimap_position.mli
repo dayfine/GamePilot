@@ -37,7 +37,8 @@ val reference_size : reference -> int * int
 val min_score : float
 (** Minimum NCC score accepted by {!read} (0.28; clean overworld frames score
     0.55 to 0.87, frames with a Tera Raid crystal and flypoint icon inside the
-    ring score 0.30 to 0.38, and false peaks stay below 0.25). *)
+    ring scored 0.30 to 0.38 before icons were left out of weak matches, and
+    false peaks stay below 0.25). *)
 
 val read_match :
   ?around:point * float ->
@@ -46,11 +47,12 @@ val read_match :
   Effects.measurements ->
   match_result option
 (** [read_match ?around reference ~north_rad m] localizes the minimap in [m] on
-    [reference], returning the best match regardless of {!min_score}. When
-    [around] is [(centre, radius)], restricts the coarse search to [centre] plus
-    or minus [radius] pixels. Returns [None] when the probe is absent, its pixel
-    buffer has the wrong size, or the reference is smaller than the minimap
-    ring. *)
+    [reference], returning the best match regardless of {!min_score}. A whole
+    ring's match under 0.5 is tried again without the icons ({!Minimap_icons}),
+    and that match is returned when it wins. When [around] is
+    [(centre, radius)], restricts the coarse search to [centre] plus or minus
+    [radius] pixels. Returns [None] when the probe is absent, its pixel buffer
+    has the wrong size, or the reference is smaller than the minimap ring. *)
 
 val read_masked_match :
   around:point * float ->
