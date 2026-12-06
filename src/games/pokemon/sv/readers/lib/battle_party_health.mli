@@ -17,4 +17,4 @@ val able : Effects.measurements -> int -> bool
 val pick : Effects.measurements -> bench:int -> preferred:int -> int option
 (** The member to send in: [preferred] when it is on the bench (row [bench] or
     later) and {!able}, else the first able bench row; [None] when no bench row
-    reads able. *)
+    reads able, a bench past the last row included. *)

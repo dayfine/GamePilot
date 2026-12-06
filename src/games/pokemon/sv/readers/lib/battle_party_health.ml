@@ -31,4 +31,7 @@ let able m slot =
 
 let pick m ~bench ~preferred =
   if preferred >= bench && able m preferred then Some preferred
-  else List.find_opt (able m) (List.init (rows - bench) (( + ) bench))
+  else
+    List.find_opt
+      (fun slot -> slot >= bench && able m slot)
+      (List.init rows Fun.id)
