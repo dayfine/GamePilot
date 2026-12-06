@@ -2,6 +2,7 @@
    frames (fixtures/menus.probes.jsonl). *)
 
 open OUnit2
+open Matchers
 open Swsh_readers
 
 let frames =
@@ -154,11 +155,12 @@ let test_uniform_keypad _ =
     (fun (shift_name, shift) ->
       List.iter
         (fun (name, m) ->
-          assert_equal ~printer:string_of_bool
-            ~msg:
-              (Printf.sprintf "%s (%s) uniform keypad OK lit" name shift_name)
-            (name = "uniform-keypad-lit.jpg")
-            (Uniform_keypad.ok_lit (shifted shift m)))
+          assert_that
+            (Uniform_keypad.ok_lit (shifted shift m))
+            (equal_to ~printer:string_of_bool
+               ~msg:
+                 (Printf.sprintf "%s (%s) uniform keypad OK lit" name shift_name)
+               (name = "uniform-keypad-lit.jpg")))
         frames)
     shifts
 
