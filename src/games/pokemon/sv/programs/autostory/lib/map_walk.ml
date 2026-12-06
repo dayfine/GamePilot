@@ -20,7 +20,7 @@ let physics_of = function
   | Method.Run | Method.Ride_dash | Method.Glide | Method.Fly ->
       Error "SV has measured map physics for walk and ride alone."
 
-type interrupt = Continue | Talk_started | Fled
+type interrupt = Continue | Talk_started | Battle_started | Fled
 
 type game_steps = {
   read_position : unit -> (Leg.point option, Engine_run.Failure.cause) result;
@@ -66,6 +66,9 @@ let rec after_walk steps ~name physics (w : Leg.waypoint) leg =
   | Talk_started ->
       log steps ~name "reached the talk; the route left is skipped.";
       Ok (None, true)
+  | Battle_started ->
+      log steps ~name "a battle started; the route left is skipped.";
+      Ok (None, true)
   | Fled ->
       log steps ~name
         (Printf.sprintf "resuming %s after fleeing wild battle." w.name);
@@ -96,6 +99,9 @@ and follow_leg steps ~name physics (w : Leg.waypoint) leg pos =
   match intr with
   | Talk_started ->
       log steps ~name "reached the talk; the route left is skipped.";
+      Ok (Some pos, true)
+  | Battle_started ->
+      log steps ~name "a battle started; the route left is skipped.";
       Ok (Some pos, true)
   | Fled ->
       let fresh = Leg.start physics w.pin ~stop_radius:w.stop_radius in
