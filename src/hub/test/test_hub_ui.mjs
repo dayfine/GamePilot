@@ -829,7 +829,9 @@ async function startManualHub(flags, watchPort) {
 
 // The page's scripts in a vm: fetch goes to the hub, any element id exists,
 // and the document's key handlers are kept so the test can press keys.
-function loadPageAgainst(base) {
+// [opts.pad]: the gamepad navigator.getGamepads() gives (a test changes its
+// buttons and axes); [opts.focus]: { focused } that document.hasFocus() reads.
+function loadPageAgainst(base, opts = {}) {
   const { script } = loadWebAssets();
   const manualScript = fs.readFileSync(path.join(webDir, 'manual.js'), 'utf8');
   const viewScript = fs.readFileSync(path.join(webDir, 'view.js'), 'utf8');
@@ -842,9 +844,11 @@ function loadPageAgainst(base) {
     createTextNode: (text) => ({ nodeType: 3, textContent: String(text), parentNode: null }),
     querySelectorAll: () => [],
     addEventListener: (type, fn) => (handlers[type] = fn),
+    hasFocus: () => (opts.focus ? opts.focus.focused : true),
   };
   const sandbox = {
     document,
+    navigator: { getGamepads: () => (opts.pad ? [opts.pad] : []) },
     window: {
       location: { hostname: '127.0.0.1', pathname: '/', search: '' },
       history: { replaceState() {} },
@@ -943,6 +947,56 @@ test('Manual control: a tap the daemon refuses is logged with why',
     page.key('KeyH');
     await waitFor('the log line', async () => logLines(page).length === 1);
     assert.match(logLines(page)[0], /class="refused">Home · daemon error -32602/);
+  } finally {
+    await hub.stop();
+  }
+});
+
+// A standard-mapping pad: 17 buttons (1 is the right face button, A), 4 axes.
+function fakePad(id) {
+  return {
+    id,
+    connected: true,
+    axes: [0, 0, 0, 0],
+    buttons: Array.from({ length: 17 }, () => ({ pressed: false })),
+  };
+}
+
+test('Manual control: the gamepad drives only while the page has focus, and names the console',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub(['--manual-control', 'local']);
+  try {
+    const pad = fakePad('Pro Controller');
+    const focus = { focused: false };
+    const page = loadPageAgainst(hub.base, { pad, focus });
+    const line = () => page.els('manualGamepad').textContent;
+    const submits = () => hub.daemon.received.filter((m) => m.method === 'submit');
+    await page.sandbox.refreshAll();
+    await waitFor('the card\'s Take Control', async () => takeControlOnCard(page));
+    page.sandbox.pollGamepad();
+    assert.equal(line(), 'Gamepad: Pro Controller');
+    await page.sandbox.manualStart('b');
+    page.sandbox.pollGamepad();
+    assert.equal(line(), 'Gamepad: Pro Controller (drives b while this page has focus)');
+    // Unfocused: a press and a tilt reach nothing.
+    pad.buttons[1].pressed = true;
+    pad.axes = [0, -1, 0, 0];
+    page.sandbox.pollGamepad();
+    await sleep(200);
+    assert.equal(submits().length, 0);
+    // Focus back with A still down: no tap for it; let go and press again: a tap.
+    pad.axes = [0, 0, 0, 0];
+    focus.focused = true;
+    page.sandbox.pollGamepad();
+    assert.equal(line(), 'Gamepad: Pro Controller → b');
+    await sleep(200);
+    assert.equal(submits().length, 0);
+    pad.buttons[1].pressed = false;
+    page.sandbox.pollGamepad();
+    pad.buttons[1].pressed = true;
+    page.sandbox.pollGamepad();
+    await waitFor('the tap', async () => submits().length === 1);
+    assert.deepEqual(submits()[0].params.commands, [{ press: ['A'], hold_ms: 100, cooldown_ms: 50 }]);
   } finally {
     await hub.stop();
   }
