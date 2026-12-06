@@ -15,7 +15,7 @@
       {
         "id": "walk_to_gate",
         "kind": "walk",
-        "why": "walk round the cliff to where 02.27's grunts saw the player, then into the gate in the base's fence (the map's dashed line; about (1262, 261), ahead on 117 deg from (1221, 241)) pressing A until the talk, as the fork's \"enter the base\" (directional, spamming A)",
+        "why": "walk round the cliff to where 02.27's grunts saw the player, then to the closed gate (testing-3: a 113.6 deg hold from (1223, 244) stopped at (1235, 260)), pushing on into it pressing A until the talk, as the fork's \"enter the base\" (directional, spamming A)",
         "args": {
           "map": "west_province_one",
           "by": "on_foot",
@@ -34,8 +34,8 @@
             },
             {
               "name": "base_gate",
-              "to": [1262, 261],
-              "radius": 3
+              "to": [1237, 261],
+              "radius": 5
             }
           ]
         }
