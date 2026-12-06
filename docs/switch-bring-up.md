@@ -220,9 +220,11 @@ person holds it.
     gamepilot ctl --port 47920 read start_menu        # open, cursor row, the rows' names
     gamepilot ctl --port 47920 --owner me press A --hold 100 --wait 500
     gamepilot ctl --port 47920 dpad DOWN 2
+    gamepilot ctl --port 47920 --owner me stick 0 1 --hold 3000   # walk forward 3 s (left stick)
+    gamepilot ctl --port 47920 --owner me rstick 1 0 --hold 300   # turn the camera right (right stick)
     gamepilot ctl --port 47920 --owner me run steps.txt
 
-`run` takes a file of lines (`press A 100 800`, `dpad DOWN 160 800`, `wait 1000`, `shot NAME`,
+`run` takes a file of lines (`press A 100 800`, `dpad DOWN 160 800`, `stick -0.34 0.94 3000 300`, `wait 1000`, `shot NAME`,
 `read READER`, `# comment`). It holds the lease for the whole file, prints `ok N LINE` per line and
 stops at the first error. Every press is in the daemon's wire log with its owner.
 

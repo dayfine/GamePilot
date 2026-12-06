@@ -36,6 +36,8 @@ let client = "gamepilot-ctl/0.1"
 let usage =
   "  gamepilot ctl [--console ID] [--port N] [--owner LABEL] press A [--hold \
    100] [--wait 500] | dpad UP [N]\n\
+  \      | stick|rstick X Y [--hold MS] [--wait MS]  (the Switch: left/right\n\
+  \        stick, -1..1)\n\
   \      | wait MS | shot FILE.png | read READER | status\n\
   \      | park | resume  (the Switch: HOME menu and back to " ^ lab_title ()
   ^ ")\n\
@@ -107,7 +109,7 @@ let print_fields =
 (* Runs one step on the connection; [Error] stops the script. *)
 let exec port (step : Ctl_script.step) =
   match step with
-  | Press _ | Wait _ ->
+  | Press _ | Stick _ | Wait _ ->
       ignore (Effects.submit (Ctl_script.commands step) : Wire.batch_done);
       Ok ()
   | Shot file ->

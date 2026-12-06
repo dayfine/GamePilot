@@ -9,6 +9,14 @@
 type step =
   | Press of { button : Wire.button; hold_ms : int; wait_ms : int; times : int }
       (** [times] presses, each held [hold_ms], then [wait_ms] released *)
+  | Stick of {
+      side : [ `Left | `Right ];
+      stick : Wire.stick;
+      hold_ms : int;
+      wait_ms : int;
+    }
+      (** the [side] stick tilted for [hold_ms], then centred for [wait_ms] (the
+          Switch only) *)
   | Wait of int  (** ms *)
   | Shot of string  (** a PNG path ([.png] added when it has no extension) *)
   | Read of string  (** a reader's name *)
@@ -25,17 +33,20 @@ val parse_words : string list -> (step, string) result
     - [press BUTTON [HOLD [WAIT]]]
     - [dpad DIRECTION [N]]: [N] taps (default 1); [dpad DIRECTION HOLD WAIT]:
       one tap
-    - either also with [--hold MS] and [--wait MS]
+    - [stick X Y [HOLD [WAIT]]]: the left stick tilted to (X, Y), each in -1..1,
+      +x right, +y up
+    - any of these also with [--hold MS] and [--wait MS]
     - [wait MS], [shot FILE], [read READER], [status]. *)
 
 val parse_line : string -> (step option, string) result
 (** One script line: [None] for a blank or comment line. *)
 
 val sends_input : step -> bool
-(** Presses and waits need the input lease; shots, reads and status do not. *)
+(** Presses, stick tilts and waits need the input lease; shots, reads and status
+    do not. *)
 
 val commands : step -> Wire.command list
-(** The batch a press or a wait submits; [[]] for the others. *)
+(** The batch a press, a stick tilt or a wait submits; [[]] for the others. *)
 
 type reader = {
   name : string;
