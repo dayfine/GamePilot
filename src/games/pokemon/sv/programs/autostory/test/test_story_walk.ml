@@ -244,6 +244,8 @@ let recording_game_steps () =
   let words = function
     | Wire.Press { buttons = [ Wire.Plus ]; hold_ms; cooldown_ms; _ } ->
         Printf.sprintf "Plus %d/%d" hold_ms cooldown_ms
+    | Wire.Press { buttons = [ Wire.L ]; hold_ms; cooldown_ms; _ } ->
+        Printf.sprintf "L %d/%d" hold_ms cooldown_ms
     | Wire.Press { buttons = []; hold_ms; _ } ->
         Printf.sprintf "stick %d" hold_ms
     | Wire.Press _ -> "another press"
@@ -267,7 +269,12 @@ let recording_game_steps () =
   (steps, sent)
 
 let forward ?until (by : Sv_rules.Walk_args.travel) : Sv_rules.Walk_args.t =
-  { by; path = Sticks [ { x = 0.; y = 1.; hold_ms = 2000 } ]; until }
+  {
+    by;
+    recenter = false;
+    path = Sticks [ { x = 0.; y = 1.; hold_ms = 2000 } ];
+    until;
+  }
 
 let travel_printer = Sv_rules.Walk_args.travel_name
 
@@ -302,10 +309,88 @@ let travel_cases =
           ~after:On_foot;
   ]
 
+(* A mount the game refuses: Plus brings up a dialog box ("no ride here"),
+   which B closes. The walk fails with [mount_refused], naming the walk, and
+   plays nothing of its path. *)
+let refusing_game_steps () =
+  let sent = ref [] and dialog = ref false in
+  let press = function
+    | Wire.Press { buttons = [ Wire.Plus ]; _ } ->
+        dialog := true;
+        "Plus"
+    | Wire.Press { buttons = [ Wire.B ]; _ } ->
+        dialog := false;
+        "B"
+    | Wire.Press _ -> "another press"
+    | Wire.Wait _ -> "wait"
+  in
+  let record cs = sent := !sent @ List.map press cs in
+  let steps : WT.game_steps =
+    {
+      read_screen =
+        (fun () ->
+          {
+            WT.nothing with
+            overworld = true;
+            dialog = (if !dialog then Finished else No_dialog);
+          });
+      read_position = (fun ~map:_ -> assert_failure "unexpected position read");
+      read_battle_slot = (fun () -> assert_failure "unexpected battle read");
+      submit = record;
+      race = (fun _ ~stop:_ -> assert_failure "unexpected race");
+      now = (fun () -> 0.);
+      log = ignore;
+    }
+  in
+  (steps, sent, dialog)
+
+let mount_refused _ =
+  let steps, sent, dialog = refusing_game_steps () in
+  let result =
+    WT.walk steps ~name:"ride_on_bridge" ~from:On_foot ~ends_on_foot:false
+      (forward Ride)
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) ->
+           (c.code, String.starts_with ~prefix:"SV ride_on_bridge: " c.detail))
+  in
+  assert_that result
+    (is_error_and_holds
+       (equal_to
+          ~printer:(fun (code, named) -> Printf.sprintf "%s %b" code named)
+          ("mount_refused", true)));
+  (* Plus, then B mashed until the dialog closed: no stick. *)
+  assert_that
+    (List.hd !sent, List.sort_uniq compare (List.tl !sent))
+    (equal_to
+       ~printer:(fun (first, rest) ->
+         first ^ " then " ^ String.concat ", " rest)
+       ("Plus", [ "B" ]));
+  assert_that !dialog (equal_to ~printer:string_of_bool false)
+
+let recentered _ =
+  let steps, sent = recording_game_steps () in
+  let walk = { (forward Ride) with recenter = true } in
+  assert_that
+    (WT.walk steps ~name:"w" ~from:On_foot ~ends_on_foot:false walk)
+    (is_ok_and_holds (equal_to ~printer:travel_printer Ride));
+  assert_that !sent
+    (equal_to ~printer:(String.concat "; ")
+       [ "Plus 160/1500"; "L 160/800"; "stick 2000" ])
+
+let dismount_event _ =
+  let steps, sent = recording_game_steps () in
+  assert_that (WT.dismount steps ~name:"get_off_ride") (equal_to (Ok ()));
+  assert_that !sent (equal_to ~printer:(String.concat "; ") [ "Plus 160/1500" ])
+
 let () =
   run_test_tt_main
     ("SV story_walk"
     >::: travel_cases
+         @ [
+             "a mount the game refuses fails the walk (mount_refused)"
+             >:: mount_refused;
+             "recenter: L after the mount, before the path" >:: recentered;
+             "a dismount event: Plus, then 1.5 s" >:: dismount_event;
+           ]
          @ [
              "ensure_overworld waits without controller input"
              >:: test_ensure_overworld_waits_for_clear_screen;

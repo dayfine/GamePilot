@@ -12,8 +12,8 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
   match event.kind with
   | Game
       ( Walk _ | Press_button _ | Mash_button _ | Mash_until_overworld _
-      | Open_menu | Ensure_overworld | Trainer_battle _ | Olive_roll | Fly _ )
-    ->
+      | Open_menu | Ensure_overworld | Dismount | Trainer_battle _ | Olive_roll
+      | Fly _ ) ->
       true
   | Save | Talk | Answer _ | Scene | Named_action _ | Game Opening_movie ->
       false
@@ -38,7 +38,9 @@ let tracked_walk ~walk_and_talk ~travel ~last ~name walk =
   let set after = travel := after in
   walk_and_talk (fun steps -> Result.map set (play steps))
 
-(* A fly lands on foot. *)
+(* A fly lands on foot: the main menu's ride row read dark right after a fly
+   on console A, Scarlet (zh-Hant) and Violet (en), 2026-12-05
+   (Sv_readers.Ride_indicator's frames). *)
 let tracked_fly ~(backend : Wire.backend) ~walk_and_talk ~travel ~name ~zoom
     ~route =
   let fly () = walk_and_talk (Walk_and_talk.fly ~name ~zoom ~route) in
@@ -70,6 +72,10 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
            ~stop_on_overworld)
   | Open_menu -> walk_and_talk (Walk_and_talk.open_menu ~name)
   | Ensure_overworld -> walk_and_talk (Walk_and_talk.ensure_overworld ~name)
+  | Dismount ->
+      let result = walk_and_talk (Walk_and_talk.dismount ~name) in
+      if Result.is_ok result then travel := Sv_rules.Walk_args.On_foot;
+      result
   | Trainer_battle { heal_max_uses; terastallize; confirm_intro } ->
       Result.map_error
         (Engine_run.Failure.cause ~repeats:false "trainer_battle")

@@ -8,14 +8,21 @@
     events play {!Walk_and_talk}'s steps, as checkpoints 004 to 006 are written.
 
     How the player travels (on foot or riding Koraidon or Miraidon) is tracked
-    from event to event, not read: a checkpoint starts on foot (unverified that
-    a save in SV always loads on foot; every checkpoint so far starts so), each
-    walk gets into its [by] and says how it ends, a fly lands on foot (seen
-    after flies started on foot; one started riding is unverified), and the
-    checkpoint's last walk ends on foot, so the next checkpoint starts so. The
-    fork reads it instead from the main menu ([is_ride_active] in
-    PokemonSV_AutoStoryTools.cpp), which costs a menu open per check. All input
-    and reads use the current effect handler, including a scripted offline run.
+    from event to event, not read: a checkpoint starts on foot, each walk gets
+    into its [by] and says how it ends, a fly lands on foot, a [dismount] event
+    gets off a ride no walk started (01.20-treasure-hunt's first mount), and the
+    checkpoint's last walk ends on foot. So every checkpoint ends, and its end
+    save is made, on foot (user, 2026-12-05), and the next one starts so.
+    Console A, 2026-12-05, Scarlet (zh-Hant) and Violet (en): a fly lands on
+    foot (the main menu's ride row read dark right after a fly, in both games,
+    {!Sv_readers.Ride_indicator}); flies started riding were not tried. That a
+    save made while riding loads on foot is not verified, and no checkpoint
+    saves while mounted. The fork reads the travel instead from the main menu
+    ([is_ride_active] in PokemonSV_AutoStoryTools.cpp), which costs a menu open
+    per check; its reader is ported ({!Sv_readers.Ride_indicator}) for a
+    recovery from a wrong mode, wired in when a run first fails from one. All
+    input and reads use the current effect handler, including a scripted offline
+    run.
 
     The game's save is [save] ({!Live_tutorial_save} on the console): a plan's
     [save] event, which checkpoints 004 to 006 make first as the fork does, and

@@ -30,8 +30,9 @@ val press : submit -> Wire.button -> unit
 val mount : submit -> unit
 (** Mount Koraidon or Miraidon: Plus held 160 ms, then 1.5 s. *)
 
-val dismount : submit -> unit
-(** Get off Koraidon or Miraidon: Plus held 160 ms, then 1.2 s. *)
+val dismount : ?release_ms:int -> submit -> unit
+(** Get off Koraidon or Miraidon: Plus held 160 ms, then [release_ms] (default
+    1.2 s, the wait 02.02's and 02.03's recorded wire logs hold). *)
 
 val plan_button : Sv_rules.Action.button -> Wire.button
 (** A plan's button, as the wire names it. *)

@@ -13,7 +13,7 @@ type until =
   | Dialog_race of { mode : mode; stick : float * float }
   | Enter_door
 
-type t = { by : travel; path : path; until : until option }
+type t = { by : travel; recenter : bool; path : path; until : until option }
 
 let travel_name = function On_foot -> "on_foot" | Ride -> "ride"
 
@@ -68,7 +68,9 @@ let path_words = function
   | Sticks moves -> List.map stick_text moves
 
 let travel_words = function On_foot -> [] | Ride -> [ "by ride" ]
+let recenter_words recenter = if recenter then [ "recenter" ] else []
 
-let to_string { by; path; until } =
+let to_string { by; recenter; path; until } =
   String.concat " "
-    (("walk" :: travel_words by) @ path_words path @ until_words until)
+    (("walk" :: travel_words by)
+    @ recenter_words recenter @ path_words path @ until_words until)

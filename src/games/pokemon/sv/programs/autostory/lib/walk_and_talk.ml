@@ -229,22 +229,23 @@ let finish_walk steps ~name = function
       log steps ~name "entered door (minimap gone).";
       Ok ()
 
-let change_travel steps ~name ~(from : Walk.travel) ~(into : Walk.travel) =
-  if from <> into then (
-    log steps ~name ("by " ^ Walk.travel_name into ^ ": Plus.");
-    if into = Ride then Input.mount steps.submit
-    else Input.dismount steps.submit)
-
-let walk steps ~name ~from ~ends_on_foot ({ by; path; until } : Walk.t) =
-  change_travel steps ~name ~from ~into:by;
+let walk steps ~name ~from ~ends_on_foot
+    ({ by; recenter; path; until } : Walk.t) =
+  let travel =
+    Travel_change.change (walk_steps steps ~name) ~log:(log steps ~name)
+  in
+  let* () = travel ~from ~into:by in
+  if recenter then Camera_turn.recenter (turn_steps steps ~name);
   let* () = play_path steps ~name ~by ~has_until:(Option.is_some until) path in
   let* () = finish_walk steps ~name until in
   (* Through a door the game puts the player on foot: no ride indoors. *)
   let after : Walk.travel = if until = Some Enter_door then On_foot else by in
-  if ends_on_foot then (
-    change_travel steps ~name ~from:after ~into:On_foot;
-    Ok Walk.On_foot)
-  else Ok after
+  let last : Walk.travel = if ends_on_foot then On_foot else after in
+  Result.map (fun () -> last) (travel ~from:after ~into:last)
+
+let dismount steps ~name =
+  Travel_change.dismount (walk_steps steps ~name) ~log:(log steps ~name);
+  Ok ()
 
 let mash_until_overworld steps ~name ~button ~b_after_a ~stop_on_overworld =
   let race = if stop_on_overworld then Some (race_story steps) else None in

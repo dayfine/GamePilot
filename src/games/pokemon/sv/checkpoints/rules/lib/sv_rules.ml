@@ -55,6 +55,7 @@ module Action = struct
       }
     | Open_menu
     | Ensure_overworld
+    | Dismount
     | Trainer_battle of {
         heal_max_uses : int;
         terastallize : bool;
@@ -85,6 +86,7 @@ module Action = struct
           @ if stop_on_overworld then [ "stop_on_overworld" ] else [])
     | Open_menu -> "open_menu"
     | Ensure_overworld -> "ensure_overworld"
+    | Dismount -> "dismount"
     | Trainer_battle { heal_max_uses = 0; terastallize = false; _ } ->
         "trainer_battle"
     | Trainer_battle { heal_max_uses = 0; terastallize = true; _ } ->

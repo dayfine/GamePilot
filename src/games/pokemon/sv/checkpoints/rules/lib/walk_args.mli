@@ -27,7 +27,9 @@ type waypoint = { name : string; pin : point; stop_radius : float }
 
 (** How the player travels on a walk: a plan's [by], on every path form. The
     walk gets into it before it moves (Koraidon or Miraidon mounted with Plus,
-    or left with Plus); a plan presses no Plus. *)
+    or left with Plus); a plan presses no Plus for it. 01.20-treasure-hunt's
+    first mount, the story's ride tutorial, is mashed through its prompt
+    instead, and its plan gets off with a [dismount] event. *)
 type travel =
   | On_foot  (** A plan's ["on_foot"], the default. *)
   | Ride  (** A plan's ["ride"]: on Koraidon or Miraidon. *)
@@ -36,10 +38,11 @@ type travel =
     Path of Legends titan: [Dash] and [Swim] travel modes, [High_jump], [Glide]
     and [Climb] moves within a walk. A plan may name them ([by]: ["dash"],
     ["swim"], ["high_jump"], ["glide"], ["climb"]) but is refused at decode,
-    since no checkpoint unlocks one yet. When the titan checkpoints come, each
-    declares the ability its end unlocks, the decoder accepts an ability from
-    the first checkpoint after its unlock on, and the ability joins {!travel}
-    (or a walk's moves). *)
+    since no checkpoint unlocks one yet. The gate is deferred to the first titan
+    checkpoint (user, 2026-12-05): each titan checkpoint will declare the
+    ability its end unlocks in an [unlocks] list, the decoder will accept an
+    ability from the first checkpoint after that unlock on, and the ability
+    joins {!travel} (or a walk's moves). *)
 type ability = Dash | Swim | High_jump | Glide | Climb
 
 type route = {
@@ -83,6 +86,10 @@ type until =
 
 type t = {
   by : travel;  (** How the whole walk travels. *)
+  recenter : bool;
+      (** A plan's ["recenter": true]: L pressed once after getting into [by]
+          and before the path (the camera swung behind the player), as
+          02.05-olive-roll-trainer-1 pressed it by hand. Default [false]. *)
   path : path;  (** Timed legs, a waypoint route, or stick moves. *)
   until : until option;  (** [None]: the path alone. *)
 }
@@ -112,5 +119,5 @@ val mode_of_name : string -> mode option
 (** {!mode_name} read back. *)
 
 val to_string : t -> string
-(** Human-readable summary of the walk: ["by ride"] when it rides, its legs,
-    route or sticks, then its end and mode. *)
+(** Human-readable summary of the walk: ["by ride"] when it rides, ["recenter"]
+    when it recenters, its legs, route or sticks, then its end and mode. *)

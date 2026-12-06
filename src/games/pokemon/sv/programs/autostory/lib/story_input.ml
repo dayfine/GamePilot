@@ -29,7 +29,9 @@ let plan_button : Sv_rules.Action.button -> Wire.button = function
   | Right -> Wire.Right
 
 let mount submit = press_with mount_timing submit Wire.Plus
-let dismount submit = press_with dismount_timing submit Wire.Plus
+
+let dismount ?(release_ms = dismount_timing.release) submit =
+  press_with { dismount_timing with release = release_ms } submit Wire.Plus
 
 let mash submit b ms =
   let n = ms / (mash_timing.hold + mash_timing.release) in
