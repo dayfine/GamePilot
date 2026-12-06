@@ -1,8 +1,8 @@
 (* Unit tests for Pokemon_home.Box_sync: ring-distance math, config validation,
    the full deposit -> save -> reopen -> return -> save -> close round-trip,
    console run 2026-12-05-01-dex-sync-testing-3's failure (a selection started
-   on the dropped group's first Pokémon), resuming a stopped sync, and the
-   refusals. *)
+   on the dropped group's first Pokémon), run -5's (HOME's "?" warning after a
+   drop), resuming a stopped sync, and the refusals. *)
 
 open OUnit2
 open Matchers
@@ -21,8 +21,11 @@ type box = string option array
    leaves the cursor on the dropped group's first Pokémon, row by row (frame
    201 of that run: HOME 269's group in columns 1-2 left the cursor on
    column 1). [homes_cursor] false stands for a [cursor_to_first] that does
-   nothing, the code before the fix. Protocol breaks (a pane move off the
-   screen, a drop onto a Pokémon) are kept in [violations]. *)
+   nothing, the code before the fix. Dropping a Pokémon named in [warn_on]
+   raises HOME's message box, which dims the boxes (no read passes) until A
+   answers it, or never with [message_sticks]. Protocol breaks (a pane move
+   off the screen, a drop onto a Pokémon, a press under the message box) are
+   kept in [violations]. *)
 type state = {
   home : box array;
   game : box array;
@@ -38,9 +41,15 @@ type state = {
   mutable closed : bool;
   mutable violations : string list;
   homes_cursor : bool;
+  warn_on : string list;
+  message_sticks : bool;
+  mutable message : bool;
+  mutable accepted : int;
+  mutable logs : string list;
 }
 
-let make_state ?(homes_cursor = true) () =
+let make_state ?(homes_cursor = true) ?(warn_on = []) ?(message_sticks = false)
+    () =
   {
     home = Array.init home_total (fun _ -> Array.make slots None);
     game = Array.init game_total (fun _ -> Array.make slots None);
@@ -56,6 +65,11 @@ let make_state ?(homes_cursor = true) () =
     closed = false;
     violations = [];
     homes_cursor;
+    warn_on;
+    message_sticks;
+    message = false;
+    accepted = 0;
+    logs = [];
   }
 
 let violate st v = st.violations <- v :: st.violations
@@ -107,6 +121,8 @@ let drop st =
   | None -> violate st "dropped with nothing held"
   | Some held ->
       List.iter (place st (active st st.pane)) held;
+      if List.exists (fun (_, _, p) -> List.mem p st.warn_on) held then
+        st.message <- true;
       (match List.sort compare (List.map (fun (r, c, _) -> (r, c)) held) with
       | (dr, dc) :: _ ->
           st.row <- st.row + dr;
@@ -115,7 +131,9 @@ let drop st =
       st.holding <- None
 
 let move_pane st ~from ~to_ =
-  if st.pane <> from then violate st "moved off the screen" else st.pane <- to_
+  if st.message then violate st "moved under the message box"
+  else if st.pane <> from then violate st "moved off the screen"
+  else st.pane <- to_
 
 let shift st dir n =
   let step = match dir with S.Prev_box -> -n | Next_box -> n in
@@ -135,7 +153,14 @@ let cursor_to_first st pane =
     Ok ())
 
 let expect st want pane msg =
-  if fill_of st pane = want then Ok () else Error msg
+  if (not st.message) && fill_of st pane = want then Ok () else Error msg
+
+let dismiss_message st () =
+  if st.message_sticks then false
+  else (
+    st.message <- false;
+    st.accepted <- st.accepted + 1;
+    true)
 
 (* Box_sync.game_steps backed by [state]. *)
 let fake_game_steps st : S.game_steps =
@@ -163,6 +188,8 @@ let fake_game_steps st : S.game_steps =
     shift_box = shift st;
     pickup_full_box = (fun () -> pickup st);
     drop_box = (fun () -> drop st);
+    await_message = (fun () -> st.message);
+    dismiss_message = dismiss_message st;
     save =
       (fun () ->
         st.saves <- st.saves + 1;
@@ -179,7 +206,7 @@ let fake_game_steps st : S.game_steps =
       (fun () ->
         st.closed <- true;
         Ok ());
-    log = ignore;
+    log = (fun line -> st.logs <- line :: st.logs);
   }
 
 (* The run's boxes: HOME 261..267 full; 268 with column 0's rows 1, 2, 4 and 5
@@ -279,6 +306,41 @@ let test_run_failure_without_homing _ =
     (size_is 11);
   assert_that st.saves (equal_to 1)
 
+(* Run -5: HOME 284's group held a "?" Drowzee; here HOME 268's row 2 column
+   1, dropped on deposit and again on return. *)
+let question_mark = name 268 1 0
+
+let test_warning_accepted _ =
+  let st = make_state ~warn_on:[ question_mark ] () in
+  run_boxes st;
+  let before = copy st in
+  assert_that (S.run_sync (fake_game_steps st) run_cfg) is_ok;
+  restored before st run_cfg;
+  assert_that st.accepted (equal_to 2 ~printer:string_of_int);
+  assert_that
+    (List.filter (String.starts_with ~prefix:"HOME warns") (List.rev st.logs))
+    (elements_are
+       [
+         equal_to ~printer:Fun.id
+           "HOME warns that '?' Pokémon will reach fewer games after saving \
+            (the deposit of HOME 268 into game box 25); accepted.";
+         equal_to ~printer:Fun.id
+           "HOME warns that '?' Pokémon will reach fewer games after saving \
+            (the return of game box 25 into HOME 268); accepted.";
+       ])
+
+let test_warning_stays _ =
+  let st = make_state ~warn_on:[ question_mark ] ~message_sticks:true () in
+  run_boxes st;
+  assert_that
+    (S.run_sync (fake_game_steps st) run_cfg)
+    (is_error_and_holds
+       (equal_to ~printer:Fun.id
+          "HOME's message box stayed after 3 presses of A (the deposit of HOME \
+           268 into game box 25); Pokémon HOME left open, unsaved"));
+  assert_that (st.saves, st.violations)
+    (pair (equal_to ~printer:string_of_int 0) is_empty)
+
 let test_resume_after_deposits _ =
   let st = make_state () in
   run_boxes st;
@@ -348,6 +410,8 @@ let () =
            "full sync" >:: test_full_sync;
            "the run's failure: no homing before a selection"
            >:: test_run_failure_without_homing;
+           "run -5: the '?' warning accepted" >:: test_warning_accepted;
+           "the '?' warning stays: an error, unsaved" >:: test_warning_stays;
            "resume after every deposit" >:: test_resume_after_deposits;
            "resume after some deposits" >:: test_resume_after_some_deposits;
            "a half-returned box" >:: test_half_returned_box;

@@ -21,6 +21,8 @@ type game_steps = {
   shift_box : box_step -> int -> unit;
   pickup_full_box : unit -> unit;
   drop_box : unit -> unit;
+  await_message : unit -> bool;
+  dismiss_message : unit -> bool;
   save : unit -> (unit, string) result;
   reopen_game : unit -> (unit, string) result;
   close : unit -> (unit, string) result;
@@ -54,6 +56,14 @@ let shortest_delta ~current ~target =
 
 let unsaved = "; Pokémon HOME left open, unsaved"
 
+(* HOME's "?" warning after a drop dims the boxes until A answers it. *)
+let accept_warning steps what =
+  if steps.await_message () then
+    Home_message.accept
+      { dismiss = steps.dismiss_message; log = steps.log }
+      ~what
+  else Ok ()
+
 (* Pages to the [i]th box pair, reads the game's box then HOME's, and leaves
    the cursor on HOME's pane. *)
 let deposit_fills steps cfg i =
@@ -73,6 +83,11 @@ let move_into_game steps cfg i =
   steps.pickup_full_box ();
   steps.move_cursor_right_pane ();
   steps.drop_box ();
+  let* () =
+    accept_warning steps
+      (Printf.sprintf "the deposit of HOME %d into game box %d" home_box
+         game_box)
+  in
   let* () =
     steps.expect_pane_empty Home_box
       (Printf.sprintf "HOME box %d did not empty after deposit" home_box)
@@ -134,6 +149,10 @@ let return_one steps cfg i =
   steps.pickup_full_box ();
   steps.move_cursor_left_pane ();
   steps.drop_box ();
+  let* () =
+    accept_warning steps
+      (Printf.sprintf "the return of game box %d into HOME %d" game_box home_box)
+  in
   let* () =
     steps.expect_pane_occupied Home_box
       (Printf.sprintf "HOME box %d did not receive returned Pokémon" home_box)
@@ -199,25 +218,6 @@ let run_sync steps cfg =
   steps.close ()
 
 (* Live console steps. *)
-let read_ms = 2000
-let mode_press : T.t = { button = ZR; hold_ms = 100; cooldown_ms = 400 }
-let max_mode_switches = 3
-
-let ensure_multi_select ~log () =
-  let rec go n =
-    match Effects.await ~timeout_ms:read_ms B.multi_select with
-    | Holds _ -> Ok ()
-    | Timeout when n >= max_mode_switches ->
-        Error
-          "could not activate Green Multi-Select mode; Pokémon HOME left open, \
-           unsaved"
-    | Timeout ->
-        log "Switching cursor to Green Multi-Select mode.";
-        T.press mode_press;
-        go (n + 1)
-  in
-  go 0
-
 let max_switches = 10
 let settle_ms = 500
 let box_rounds = 30
@@ -241,19 +241,9 @@ let goto_home_box target =
   in
   go 0
 
-let select_step button : T.t = { button; hold_ms = 80; cooldown_ms = 140 }
-let select_start : T.t = { button = A; hold_ms = 100; cooldown_ms = 260 }
-let select_end : T.t = { button = A; hold_ms = 100; cooldown_ms = 350 }
-let drop_press : T.t = { button = A; hold_ms = 100; cooldown_ms = 480 }
-
-let pickup_cmds =
-  (select_start :: T.times (B.columns - 1) (select_step Right))
-  @ T.times (B.slot_rows - 1) (select_step Down)
-  @ [ select_end ]
-
 let live_game_steps ~log ~picture : game_steps =
   {
-    ensure_multi_select = ensure_multi_select ~log;
+    ensure_multi_select = Box_pane.ensure_multi_select ~log;
     goto_home_box;
     expect_home_box = Box_pane.expect_home_box;
     expect_pane_empty = Box_pane.expect B.pane_empty;
@@ -263,8 +253,10 @@ let live_game_steps ~log ~picture : game_steps =
     move_cursor_right_pane = Box_pane.to_game_pane;
     move_cursor_left_pane = Box_pane.to_home_pane;
     shift_box = (fun dir n -> T.press_all (T.times n (box_switch_press dir)));
-    pickup_full_box = (fun () -> T.press_all pickup_cmds);
-    drop_box = (fun () -> T.press drop_press);
+    pickup_full_box = Box_pane.pickup_full_box;
+    drop_box = Box_pane.drop_box;
+    await_message = Home_message.shows;
+    dismiss_message = (Home_message.live_game_steps ~log).dismiss;
     save = (fun () -> Home_bank.save ~log);
     reopen_game = (fun () -> Home_launch.open_game_from_menu ~log);
     close =

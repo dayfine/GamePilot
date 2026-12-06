@@ -1,4 +1,4 @@
-(** The box screen's live reads and cursor moves on one pane, for {!Box_sync}'s
+(** The box screen's live reads, cursor moves and presses, for {!Box_sync}'s
     game steps. Every error ends "; Pokémon HOME left open, unsaved". *)
 
 (** What a box reads as. *)
@@ -33,6 +33,18 @@ val to_game_pane : unit -> unit
 
 val to_home_pane : unit -> unit
 (** Left 6 times: from the game's box to the same row and column of HOME's. *)
+
+val ensure_multi_select : log:(string -> unit) -> unit -> (unit, string) result
+(** Green Multi-Select mode's icon shows within 2 s, or press ZR (100 ms,
+    released 400) and read again, 3 presses at most. *)
+
+val pickup_full_box : unit -> unit
+(** From row 0 column 0 in Green Multi-Select mode, select the whole 6x5 box: A
+    (100 ms, released 260), Right 5 and Down 4 times (80 ms, released 140), A
+    (released 350). *)
+
+val drop_box : unit -> unit
+(** A (100 ms, released 480): drop the held group. *)
 
 val cursor_probes : Wire.probe_spec list
 (** The cursor's probes over every slot of both boxes. *)

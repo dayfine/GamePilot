@@ -68,8 +68,9 @@ val no_digits : string
 
 val save : log:(string -> unit) -> (unit, string) result
 (** Press + and A on the box screen, wait for the saving banner and then the
-    saved banner or main menu, and dismiss the saved banner. Requires
-    {!Home_menus.probes} to be subscribed. *)
+    saved banner or main menu, and dismiss the saved banner. HOME's message box
+    in place of either banner is accepted ({!Home_message.accept}) and the wait
+    goes on, 3 times at most. Requires {!Home_menus.probes} to be subscribed. *)
 
 val run_deposit : game_steps -> deposit -> (unit, string) result
 (** Run [deposit] through [game_steps], enforcing [deposit.on_failure]. *)

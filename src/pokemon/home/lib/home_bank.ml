@@ -59,23 +59,35 @@ let save_and_quit : T.t list =
 let saving_ms = 10_000
 let saved_ms = 60_000
 let dismiss : T.t = { button = A; hold_ms = 100; cooldown_ms = 3500 }
+let max_messages = 3
 
-let saved ~log =
-  log "Saving.";
+(* HOME's message box in place of a banner the save waits for: accepted, and
+   the wait goes on. *)
+let accept_message ~log ~messages =
+  if messages >= max_messages then
+    Error
+      "Pokémon HOME's message box came back 3 times while saving; Pokémon HOME \
+       left open"
+  else
+    Home_message.accept (Home_message.live_game_steps ~log) ~what:"while saving"
+
+let rec saved ~log ~messages =
   match
     Effects.await ~timeout_ms:saved_ms (fun m ->
-        M.banner m = M.One_line || M.main_menu m)
+        M.banner m = M.One_line || M.main_menu m || Home_message.shows_now m)
   with
   | Timeout ->
       Error
         "Pokémon HOME showed neither the saved banner nor its main menu in 60 \
          s; left open"
+  | Holds m when M.banner m <> M.One_line && Home_message.shows_now m ->
+      let* () = accept_message ~log ~messages in
+      saved ~log ~messages:(messages + 1)
   | Holds m ->
       if not (M.main_menu m) then T.press dismiss;
       Ok (log "Saved.")
 
-let save ~log =
-  T.press_all save_and_quit;
+let rec saving ~log ~messages =
   match
     Effects.await ~timeout_ms:saving_ms (fun m -> M.banner m = M.Two_lines)
   with
@@ -83,7 +95,16 @@ let save ~log =
       Error
         "Pokémon HOME's saving banner did not show; Pokémon HOME left open, \
          unsaved"
-  | Holds _ -> saved ~log
+  | Holds m when Home_message.shows_now m ->
+      let* () = accept_message ~log ~messages in
+      saving ~log ~messages:(messages + 1)
+  | Holds _ ->
+      log "Saving.";
+      saved ~log ~messages
+
+let save ~log =
+  T.press_all save_and_quit;
+  saving ~log ~messages:0
 
 let close_with steps detail =
   let* () = steps.close () in

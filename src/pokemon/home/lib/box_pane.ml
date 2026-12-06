@@ -97,3 +97,34 @@ let to_home_pane () = T.press_all (T.times B.columns (dpad_col Left))
 
 let cursor_probes =
   List.concat_map B.cursor_probes (B.all_slots Home_box @ B.all_slots Game_box)
+
+let mode_press : T.t = { button = ZR; hold_ms = 100; cooldown_ms = 400 }
+let max_mode_switches = 3
+
+let ensure_multi_select ~log () =
+  let rec go n =
+    match Effects.await ~timeout_ms:read_ms B.multi_select with
+    | Holds _ -> Ok ()
+    | Timeout when n >= max_mode_switches ->
+        Error
+          "could not activate Green Multi-Select mode; Pokémon HOME left open, \
+           unsaved"
+    | Timeout ->
+        log "Switching cursor to Green Multi-Select mode.";
+        T.press mode_press;
+        go (n + 1)
+  in
+  go 0
+
+let select_step button : T.t = { button; hold_ms = 80; cooldown_ms = 140 }
+let select_start : T.t = { button = A; hold_ms = 100; cooldown_ms = 260 }
+let select_end : T.t = { button = A; hold_ms = 100; cooldown_ms = 350 }
+let drop_press : T.t = { button = A; hold_ms = 100; cooldown_ms = 480 }
+
+let pickup_cmds =
+  (select_start :: T.times (B.columns - 1) (select_step Right))
+  @ T.times (B.slot_rows - 1) (select_step Down)
+  @ [ select_end ]
+
+let pickup_full_box () = T.press_all pickup_cmds
+let drop_box () = T.press drop_press

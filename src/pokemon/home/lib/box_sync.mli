@@ -21,6 +21,10 @@
     after a drop HOME leaves it on the dropped group's first Pokémon, and a
     selection started there misses the columns (and rows) before it.
 
+    After each drop, HOME's message box (the warning that Pokémon marked "?"
+    reach fewer games once saved) is accepted with A ({!Home_message.accept})
+    and the sync carries on; a box that stays is an error.
+
     Refuses to overwrite a non-empty game box on deposit or a non-empty HOME box
     on return; any failed check stops immediately with HOME left open, unsaved.
 *)
@@ -70,6 +74,11 @@ type game_steps = {
   pickup_full_box : unit -> unit;
       (** From (0, 0) in Green Multi-Select mode, pick up the full 6x5 box. *)
   drop_box : unit -> unit;  (** Press A to drop the held 6x5 box at (0, 0). *)
+  await_message : unit -> bool;
+      (** Wait up to 1 s for HOME's message box ({!Home_message}); whether it
+          showed. *)
+  dismiss_message : unit -> bool;
+      (** Press A on the message box; whether it is gone after it. *)
   save : unit -> (unit, string) result;
       (** Save and exit HOME's boxes to the main menu. *)
   reopen_game : unit -> (unit, string) result;

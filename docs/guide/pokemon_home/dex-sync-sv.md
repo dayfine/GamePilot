@@ -59,6 +59,11 @@ cd src && opam exec -- dune exec -- gamepilot run pokemon_home.dex-sync-sv --fro
   both are empty, a box counter or the cursor is unread, or a drop does not land cleanly:
   `home_dex_sync_failed`. Pokémon HOME stays open and unsaved so closing it from the Switch HOME
   menu discards partial moves.
+- A box holding a Pokémon with HOME's "?" icon makes HOME warn, after the drop (or while saving),
+  that such Pokémon can be taken out to fewer games once saved. The program accepts the warning
+  with A, logs it ("HOME warns that '?' Pokémon will reach fewer games after saving ...;
+  accepted.") and carries on. If the message box is still there after 3 presses of A, the run
+  stops with HOME open and unsaved.
 - To resume, close Pokémon HOME from the Switch HOME menu (discarding the unsaved moves) and run
   the program again with the same `home_start` and `box_count`. A pair whose HOME box is empty and
   whose game box holds Pokémon was deposited and saved by the stopped run: it is skipped, and the
@@ -88,3 +93,9 @@ closes Pokémon HOME.
 Before selecting a whole box it brings the cursor back to the box's first slot
 (`Box_pane.cursor_to_first`): after a drop HOME leaves the cursor on the dropped group's first
 Pokémon, and a selection started there misses the columns before it.
+
+After each drop it waits up to 1 s for HOME's message box (`Home_menus.message_box`: the white
+bottom banner with the teal ▼ at its right end, whatever the language) and answers it with A
+(`Home_message.accept`) before checking that the boxes moved; `Home_bank.save` does the same if
+the box shows while saving. So far the only such message is the "?" warning, which the program
+accepts.
