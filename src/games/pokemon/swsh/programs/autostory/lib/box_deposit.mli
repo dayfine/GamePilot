@@ -16,8 +16,9 @@ type move = { button : Wire.button; release_ms : int }
 val presses : party_rows:int list -> (move list, string) result
 (** The presses inside the box screen that deposit the Pokémon at those party
     rows (0-based, as the party reads before the first deposit), from the box's
-    top-left slot. [Error] unless the rows are 0 to 4, ascending, distinct, and
-    leave at least one Pokémon in a six-slot party. *)
+    top-left slot. [Error] unless the rows are 0 to 4, ascending and distinct.
+    Nothing here reads the party, so the plan must leave someone in it: rows 0
+    to 4 of a five-Pokémon party would box them all. *)
 
 val party_rows_of_args : Json_field.obj -> (int list, string) result
 (** A [deposit_party] event's args: [party_rows], a list of integers. *)

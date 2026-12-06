@@ -59,7 +59,7 @@ let test_level_65s _ =
          A;
        ])
 
-let test_moving_up _ =
+let test_same_row_after_a_deposit _ =
   (* Rows 1 then 1 (originally 2): after dropping at box (0, 1) the next party
      target is row 1 again, so no vertical press. *)
   assert_that
@@ -96,7 +96,7 @@ let () =
     >::: [
            "first row" >:: test_first_row;
            "level 65s" >:: test_level_65s;
-           "moving up" >:: test_moving_up;
+           "same row after a deposit" >:: test_same_row_after_a_deposit;
            "bad rows" >:: test_bad_rows;
            "args" >:: test_args;
          ])
