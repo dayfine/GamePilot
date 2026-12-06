@@ -38,7 +38,11 @@ let screen g : C.screen =
   let book i = g.books.(i) in
   match g.place with
   | Overworld -> { C.nothing with overworld = true }
-  | Home -> { C.nothing with dex = Home (counts (book 0)) }
+  | Home ->
+      {
+        C.nothing with
+        dex = Home { counts = counts (book 0); books = Array.length g.books };
+      }
   | Stray -> C.nothing
   | Book i ->
       let b = book i in
@@ -93,7 +97,7 @@ let game ?(slow = 0) ?stray_after books =
     taken = 0;
   }
 
-let fake_game_steps g =
+let fake_game_steps ?(log = ignore) g =
   let console = Fake_console.make () in
   let steps : C.game_steps =
     {
@@ -101,7 +105,7 @@ let fake_game_steps g =
       submit = Fake_console.submit console ~on_press:(press g);
       now = Fake_console.now console;
       keep_frame = ignore;
-      log = ignore;
+      log;
     }
   in
   (steps, console)
@@ -122,6 +126,26 @@ let claims_every_book _ =
   assert_that
     (messages (C.run steps))
     (equal_to ~printer:show_messages (Ok [ 3; 0; 2 ]))
+
+(* The home's shelf as logged, and the book count R went round. *)
+let logged_shelf books =
+  let lines = ref [] in
+  let steps, _ =
+    fake_game_steps ~log:(fun l -> lines := l :: !lines) (game books)
+  in
+  ignore (C.run steps : (C.book_claim list, Engine_run.Failure.cause) result);
+  List.filter
+    (fun l -> String.starts_with ~prefix:"Pokédex" l)
+    (List.rev !lines)
+
+let logs_the_shelf _ =
+  assert_that
+    (logged_shelf [ paldea; kitakami; blueberry ])
+    (equal_to ~printer:[%show: string list]
+       [
+         "Pokédex: 238 caught, 242 battled, 3 books on the shelf.";
+         "Pokédex rewards: 3 book(s), 5 reward message(s).";
+       ])
 
 let slow_text_gets_one_a_per_message _ =
   let g = game ~slow:6 [ paldea; kitakami ] in
@@ -169,6 +193,7 @@ let () =
     ("SV Pokédex rewards claim"
     >::: [
            "claims every book once round" >:: claims_every_book;
+           "logs the shelf's books" >:: logs_the_shelf;
            "slow text: one A per message" >:: slow_text_gets_one_a_per_message;
            "slow text: no A on a printing message"
            >:: slow_text_presses_no_blind_a;

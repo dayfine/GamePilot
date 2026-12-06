@@ -1,14 +1,14 @@
 (** Claims the Pokédex's rewards in every book (Scarlet and Violet, no fork
     counterpart: the fork has no Pokédex rewards program). From the overworld:
-    Minus opens the Pokédex on its home, whose caught and battled counts are
-    logged; A opens the first book. In each book, when the trophy's red dot
-    shows, X opens the rewards panel and every reward's message is pressed
-    through with A, one A per message read finished (Violet's text speed is
-    Slow, so nothing is pressed on a count), keeping each message's frame; the
-    panel is done when no message shows and the dot is gone for a quiet while. B
-    goes back to the book, R to the next. The run stops when R comes back to the
-    first book, told by reading it (its counts and title), never by a count of
-    books; then B leaves to the overworld.
+    Minus opens the Pokédex on its home, whose caught and battled counts and
+    shelf of books (two or three) are logged; A opens the first book. In each
+    book, when the trophy's red dot shows, X opens the rewards panel and every
+    reward's message is pressed through with A, one A per message read finished
+    (Violet's text speed is Slow, so nothing is pressed on a count), keeping
+    each message's frame; the panel is done when no message shows and the dot is
+    gone for a quiet while. B goes back to the book, R to the next. The run
+    stops when R comes back to the first book, told by reading it (its counts
+    and title), never by a count of books; then B leaves to the overworld.
 
     Every press waits for the screen it is meant for: a screen none of these
     reads gets no A, and the run fails when it stays. *)

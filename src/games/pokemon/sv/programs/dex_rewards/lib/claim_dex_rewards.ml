@@ -93,9 +93,14 @@ let open_dex steps =
     | Some s -> Ok s
     | None -> failed "Minus did not open the Pokédex")
 
+let home_line (counts : Dex.counts) books =
+  Printf.sprintf "Pokédex: %s, %d books on the shelf."
+    (Dex.counts_to_string counts)
+    books
+
 let log_home steps = function
-  | { dex = Dex.Home counts; _ } ->
-      steps.log ("Pokédex: " ^ Dex.counts_to_string counts ^ ".")
+  | { dex = Dex.Home { counts; books }; _ } ->
+      steps.log (home_line counts books)
   | _ -> steps.log "Pokédex: opened on a book, its home not read."
 
 let first_book steps s =
