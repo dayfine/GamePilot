@@ -49,6 +49,7 @@ type until = Sv_rules.Walk_args.until =
   | Dialog of mode
   | Dialog_race of { mode : mode; stick : float * float }
   | Enter_door
+  | Battle
 [@@deriving show]
 
 type walk = Sv_rules.Walk_args.t = {
@@ -339,7 +340,8 @@ let decode_cases =
           "mode needs an \"end\".";
     "an end other than a dialog"
     >:: refused "walk" {|{"legs": [[0, 0]], "end": "fade_white"}|}
-          "end must be \"dialog\", \"dialog_race\", or \"enter_door\".";
+          "end must be \"dialog\", \"dialog_race\", \"enter_door\", or \
+           \"battle\".";
     "dialog_race with default stick"
     >:: decodes_to "walk" {|{"legs": [], "end": "dialog_race"}|}
           (Walk
@@ -600,10 +602,48 @@ let enter_door_case =
              until = Some Enter_door;
            })
 
+let battle_cases =
+  [
+    "a ride route into a battle"
+    >:: decodes_to "walk"
+          {|{"map": "west_province_one", "by": "ride", "end": "battle",
+             "route": [{"name": "summit", "to": [10, 20]}]}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               path =
+                 Route
+                   {
+                     map = "west_province_one";
+                     waypoints =
+                       [
+                         {
+                           name = "summit";
+                           pin = { x = 10.; y = 20. };
+                           stop_radius = 0.;
+                         };
+                       ];
+                   };
+               until = Some Battle;
+             });
+    "legs into a battle refused"
+    >:: refused "walk" {|{"legs": [[0, 500]], "end": "battle"}|}
+          "\"end\": \"battle\" needs a \"route\".";
+    "sticks into a battle refused"
+    >:: refused "walk" {|{"sticks": [["forward", 500]], "end": "battle"}|}
+          "\"end\": \"battle\" needs a \"route\".";
+    "a mode with a battle refused"
+    >:: refused "walk"
+          {|{"map": "m", "route": [{"name": "a", "to": [1, 2]}],
+             "end": "battle", "mode": "directional"}|}
+          "mode and stick do not belong with \"end\": \"battle\".";
+  ]
+
 let () =
   run_test_tt_main
     ("SV plan format"
-    >::: decode_cases
+    >::: decode_cases @ battle_cases
          @ [
              enter_door_case;
              "01.06's plan: save, walk, mash, verify overworld"

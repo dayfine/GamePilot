@@ -97,3 +97,13 @@
   gamepilot.sv_actions
   gamepilot.sv_autostory
   gamepilot.engine_run))
+
+(test
+ (name test_battle_start)
+ (modules test_battle_start)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_autostory
+  gamepilot.engine_run))
