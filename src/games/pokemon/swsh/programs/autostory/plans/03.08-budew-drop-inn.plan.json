@@ -1,0 +1,87 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts in the Budew Drop Inn's lobby, below the statue, where 03.07 saves, with Slowpoke, Starmie, Magneton and Combusken in the party and Box 1's (0, 0) empty. Slowpoke (level 12) goes back into the box so Starmie leads the inn's battles; up the left stairs to the desk, where Team Yell blocks check-in: two single battles against grunts, then a Multi Battle beside Hop, then Marnie. The receptionist checks the player in, and the day ends. Ends in the lobby the next morning. Played by hand on console B (2026-12-06).",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "03.08-budew-drop-inn",
+    "title": "Clear Team Yell from the Budew Drop Inn's desk and check in",
+    "events": [
+      {
+        "id": "box_slowpoke",
+        "kind": "game_action",
+        "action": "deposit_party",
+        "why": "Slowpoke (party row 0, level 12) into Box 1's empty top-left slot, so the level 65 Starmie leads; a fainted lead leaves the party screen's cursor on it, where A does nothing.",
+        "args": {
+          "party_rows": [0]
+        }
+      },
+      {
+        "id": "climb_to_carpet",
+        "kind": "walk",
+        "why": "West to the left staircase's foot, up it, then east onto the carpet beside Team Yell's line at the desk and a little north, level with its middle. The grunts shuffle, so a walk straight up the stairs meets the last grunt one time and walks past the line to the elevator the next.",
+        "args": {
+          "legs": [
+            [270, 700],
+            [0, 3000],
+            [90, 600],
+            [0, 200]
+          ],
+          "end": "done",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "walk_into_grunts",
+        "kind": "walk",
+        "why": "West across the carpet until a grunt in the line blocks the way, facing it.",
+        "args": {
+          "legs": [
+            [270, 2500]
+          ],
+          "end": "wall",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "talk_to_grunt",
+        "kind": "game_action",
+        "action": "talk_until_battle",
+        "why": "A on a grunt until its battle starts: facing west into the line, else south (the walk ended at the line's head) or north (at its foot).",
+        "args": {
+          "face": [270, 180, 0]
+        }
+      },
+      {
+        "id": "battles",
+        "kind": "mash_until_overworld",
+        "why": "A through the two grunts' battles, Hop's arrival, the Multi Battle beside him (Starmie's first move wins each) and Marnie's scene, which leave the player on the carpet. The three battles run past the default five minutes.",
+        "args": {
+          "b_after_a": false,
+          "timeout_ms": 900000
+        }
+      },
+      {
+        "id": "walk_to_desk",
+        "kind": "walk",
+        "why": "West across the carpet until the front desk blocks the way, facing the receptionist.",
+        "args": {
+          "legs": [
+            [270, 3000]
+          ],
+          "end": "wall",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "check_in",
+        "kind": "talk",
+        "why": "A on the receptionist through check-in, the night and \"The next morning...\", which leave the player in the lobby."
+      }
+    ]
+  }
+}

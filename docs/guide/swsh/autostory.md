@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 03.07-walk-to-inn --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 03.08-budew-drop-inn --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -77,13 +77,14 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 03.05-motostoke-sonia | Sonia at Motostoke's Pokémon Center, then Leon at the lift |
 | 03.06-gym-challenge-sign-up | Sign up for the Gym Challenge at Motostoke Stadium |
 | 03.07-walk-to-inn | Walk west along the stadium's tier into the Budew Drop Inn |
+| 03.08-budew-drop-inn | Clear Team Yell from the Budew Drop Inn's desk and check in |
 
-<!-- plans: f80f8be6023c -->
+<!-- plans: 0f9a2610c84f -->
 <!-- /generated -->
 
 ## When it stops
 
-Stops inside the Wild Area Station with only the two story Pokémon (Slowpoke and Sobble) in the party: the level 65 team waits in Box 1 while the next checkpoints lose to a wild Pokémon on purpose, which is the quickest way to Motostoke.
+Stops in the Budew Drop Inn's lobby in Motostoke, the morning after checking in, with the level 65 team in the party and Slowpoke back in Box 1. On the way the level 65 team waits in Box 1 while 03.02 and 03.03 lose to the Onix on purpose, the quickest way to Motostoke, and 03.04 takes it back out.
 
 Between `01.25-max-lair-explanation` and `02.01-max-lair-to-crown-tundra-station` the game is
 played by hand. Run a few Dynamax Adventures and catch a few level 65 Pokémon: they are the team the

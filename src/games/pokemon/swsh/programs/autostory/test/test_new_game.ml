@@ -223,7 +223,7 @@ let test_plan_runs_through_overworld _ =
     {
       walk;
       mash_until_overworld =
-        (fun ~flee:_ ~b_after_a:_ ->
+        (fun ~flee:_ ~b_after_a:_ ~timeout_ms:_ ->
           events_done := "overworld" :: !events_done;
           Ok ());
       open_menu = (fun () -> unsupported "open_menu");
