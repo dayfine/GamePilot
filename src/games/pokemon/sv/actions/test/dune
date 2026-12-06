@@ -44,3 +44,18 @@
   gamepilot.sv_actions)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_enter_save)
+ (modules test_enter_save)
+ (libraries ounit2 matchers gamepilot.sv_actions))
+
+(test
+ (name test_star_barrage)
+ (modules test_star_barrage)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.sv_rules
+  gamepilot.sv_actions
+  gamepilot.engine_run))

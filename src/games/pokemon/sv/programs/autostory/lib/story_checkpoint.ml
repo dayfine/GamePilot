@@ -1,3 +1,8 @@
+module Walk_and_talk = Sv_walk.Walk_and_talk
+module Live_walk_and_talk = Sv_walk.Live_walk_and_talk
+module Overworld_menu = Sv_walk.Overworld_menu
+module Star_barrage = Sv_actions.Star_barrage
+
 let unsupported what =
   Error (Engine_run.Failure.cause ~repeats:true "unsupported" what)
 
