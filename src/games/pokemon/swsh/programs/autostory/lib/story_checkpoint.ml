@@ -84,6 +84,7 @@ let endpoint_reached steps (remaining : Swsh_rules.walk) =
    sidestep that followed walked on inside (2026-12-05). A walk that ends on an
    endpoint looks for it a little before checking control. *)
 let endpoint_grace_polls = 5
+let wall_settle_ms = 1500
 let endpoint_poll_ms = 200
 
 let endpoint_follows steps (remaining : Swsh_rules.walk) =
@@ -106,7 +107,6 @@ let rec run_walk steps ~clear_battles walk battles_left sidesteps_left =
         steps.mash_until_overworld ~flee:true ~b_after_a:false ~timeout_ms:None
       in
       resume_after_clear steps ~clear_battles remaining (battles_left - 1)
-        sidesteps_left
   | Screen_walk.Interrupted
       { remaining; stalled = true; slide_heading_deg; cause } ->
       recover_stall steps ~clear_battles remaining ~slide_heading_deg ~cause
@@ -115,8 +115,7 @@ let rec run_walk steps ~clear_battles walk battles_left sidesteps_left =
 
 (* A cleared battle leaves the player somewhere new, so the sidesteps spent
    before it no longer say anything about the obstacles ahead. *)
-and resume_after_clear steps ~clear_battles remaining battles_left
-    _sidesteps_left =
+and resume_after_clear steps ~clear_battles remaining battles_left =
   if remaining.legs = [] then Ok ()
   else run_walk steps ~clear_battles remaining battles_left max_stall_sidesteps
 
@@ -155,20 +154,36 @@ and recover_stall_in_control steps ~clear_battles remaining ~slide_heading_deg
       steps.log "SwSh walk: endpoint appeared during stall; stopping walk.";
       Ok ()
   | Error _ when clear_battles && battles_left > 0 ->
-      steps.log
-        "SwSh walk: cutscene or trainer interrupted; clearing and resuming.";
-      let* () =
-        steps.mash_until_overworld ~flee:true ~b_after_a:false ~timeout_ms:None
-      in
-      resume_after_clear steps ~clear_battles remaining (battles_left - 1)
-        sidesteps_left
+      clear_and_resume steps ~clear_battles remaining battles_left
   | Error _ -> Error cause
   | Ok () when remaining.stop_on_wall ->
-      steps.log "SwSh walk: wall reached.";
-      Ok ()
+      confirm_wall steps ~clear_battles remaining battles_left
   | Ok () ->
       try_sidestep steps ~clear_battles remaining ~slide_heading_deg ~cause
         battles_left sidesteps_left
+
+and clear_and_resume steps ~clear_battles remaining battles_left =
+  steps.log "SwSh walk: cutscene or trainer interrupted; clearing and resuming.";
+  let* () =
+    steps.mash_until_overworld ~flee:true ~b_after_a:false ~timeout_ms:None
+  in
+  resume_after_clear steps ~clear_battles remaining (battles_left - 1)
+
+(* A trainer who spots the player stops them a moment before the "!" and the
+   battle take control, and a wild battle's flash follows its stall the same
+   way, so control can still be free when a stall is checked. A walk that
+   clears battles checks control once more after [wall_settle_ms] before
+   calling a stall its wall. *)
+and confirm_wall steps ~clear_battles remaining battles_left =
+  let settled () =
+    steps.walk.submit (Wire.Wait { wait_ms = wall_settle_ms });
+    steps.walk.confirm_control ()
+  in
+  if clear_battles && battles_left > 0 && Result.is_error (settled ()) then
+    clear_and_resume steps ~clear_battles remaining battles_left
+  else (
+    steps.log "SwSh walk: wall reached.";
+    Ok ())
 
 module Route_compiler = Pokemon_waypoint.Route_compiler
 module Waypoint_map = Pokemon_waypoint.Waypoint_map
