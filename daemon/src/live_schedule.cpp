@@ -15,9 +15,16 @@ double LiveSchedule::submit(std::string batch_id,
   }
   double t = start;
   std::optional<std::string> batch_start = batch_id;
+  // A zero-length segment is skipped: sent to the board it is a state of its
+  // own, so a press with cooldown_ms 0 would put a neutral between itself and
+  // the next press and a chained walk would stop each time. The batch's start
+  // goes on its first segment that holds for some time.
   const auto add = [&](KeyMask keys, const Sticks& sticks, double ms) {
-    segments_.push_back(
-        KeySegment{t, ms, keys, sticks, std::exchange(batch_start, std::nullopt)});
+    if (ms <= 0) {
+      return;
+    }
+    segments_.push_back(KeySegment{t, ms, keys, sticks,
+                                   std::exchange(batch_start, std::nullopt)});
     t += ms;
   };
   for (const InputCommand& command : commands) {

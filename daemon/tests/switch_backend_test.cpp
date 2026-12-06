@@ -140,6 +140,7 @@ void check_live_schedule() {
   tilt.buttons = kA;
   tilt.left_stick = StickPosition{0, 1};
   tilt.hold_ms = 100;
+  tilt.cooldown_ms = 50;
   const auto segments = [&] {
     schedule.submit("b3", {tilt}, 2000);
     return schedule.take_due(2100);
@@ -148,7 +149,7 @@ void check_live_schedule() {
   if (segments.size() == 2) {
     CHECK(segments[0].keys == kA && segments[0].sticks.left.y == 1 &&
           segments[0].sticks.right.x == 0 && segments[0].sticks.right.y == 0);
-    CHECK(segments[1].keys == 0 && segments[1].ms == 0 &&
+    CHECK(segments[1].keys == 0 && segments[1].ms == 50 &&
           segments[1].sticks.left.y == 0);
   }
   schedule.clear();
@@ -166,6 +167,58 @@ void check_live_schedule() {
   // Idle with a past start_at_t_ms starts at now_ms.
   schedule.clear();
   CHECK(schedule.submit("t3", {press}, 4000, 3900.0) == 4000.0);
+}
+
+// A zero-length hold, cooldown or wait makes no segment: chained presses with
+// cooldown_ms 0 follow one another with no neutral between, as a stick
+// streamed in 50 ms holds does. The batch's start goes on its first real
+// segment, and a batch with no time in it ends when it starts.
+void check_live_schedule_zero_lengths() {
+  LiveSchedule schedule;
+  InputCommand walk;
+  walk.left_stick = StickPosition{0, 1};
+  walk.hold_ms = 50;
+  walk.cooldown_ms = 0;
+  CHECK(schedule.submit("w1", {walk, walk}, 1000) == 1000);
+  CHECK(schedule.submit("w2", {walk}, 1000) == 1100);
+  const auto walked = schedule.take_due(1150);
+  CHECK(walked.size() == 3);
+  for (const KeySegment& segment : walked) {
+    CHECK(segment.ms == 50 && segment.sticks.left.y == 1);
+  }
+  if (walked.size() == 3) {
+    CHECK(walked[0].start_ms == 1000 && walked[0].batch_start == "w1");
+    CHECK(walked[1].start_ms == 1050 && !walked[1].batch_start);
+    CHECK(walked[2].start_ms == 1100 && walked[2].batch_start == "w2");
+  }
+  const auto walk_ends = schedule.take_finished(1150);
+  CHECK(walk_ends.size() == 2 && walk_ends[1].end_ms == 1150);
+  schedule.clear();
+
+  // A press held 0 ms leaves only its cooldown, which carries the start; a
+  // wait of 0 is skipped.
+  InputCommand nothing_held;
+  nothing_held.buttons = kA;
+  nothing_held.hold_ms = 0;
+  nothing_held.cooldown_ms = 30;
+  InputCommand no_wait;
+  no_wait.is_wait = true;
+  no_wait.wait_ms = 0;
+  schedule.submit("z1", {no_wait, nothing_held}, 2000);
+  const auto cooled = schedule.take_due(2000);
+  CHECK(cooled.size() == 1);
+  if (cooled.size() == 1) {
+    CHECK(cooled[0].keys == 0 && cooled[0].ms == 30 &&
+          cooled[0].batch_start == "z1");
+  }
+  schedule.clear();
+
+  // Nothing at all: no segment, and the batch ends at its start.
+  nothing_held.cooldown_ms = 0;
+  CHECK(schedule.submit("z2", {nothing_held}, 3000) == 3000);
+  CHECK(schedule.take_due(3000).empty());
+  const auto empty_end = schedule.take_finished(3000);
+  CHECK(empty_end.size() == 1 && empty_end[0].batch_id == "z2");
 }
 
 // Frame 1 at once, then frames 2..`total` as fast as they go once `open()` is
@@ -1010,6 +1063,7 @@ int main() {
   check_key_mapping();
   check_stick_encoding();
   check_live_schedule();
+  check_live_schedule_zero_lengths();
   check_gaps_and_stalled_capture();
   check_video_replay();
   check_latency_harness();

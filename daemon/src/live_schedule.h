@@ -2,7 +2,9 @@
 // wait becomes a timed key and stick segment that the server hands to the
 // controller when its start time comes. Batches run one after another, as in
 // InputSchedule (schedule.h), but nothing is rounded to frames: the device
-// times each segment itself.
+// times each segment itself. A zero-length hold, cooldown or wait makes no
+// segment, so presses with cooldown_ms 0 follow one another with no neutral
+// between.
 
 #pragma once
 
@@ -21,7 +23,9 @@ struct KeySegment {
   double ms = 0;        // how long `keys` and `sticks` are held
   KeyMask keys = 0;
   Sticks sticks;
-  std::optional<std::string> batch_start;  // set on the first segment only
+  // Set on the batch's first segment only. A batch with no time in it (every
+  // hold, cooldown and wait 0) has no segments and ends when it starts.
+  std::optional<std::string> batch_start;
 };
 
 struct EndedBatch {
