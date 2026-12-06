@@ -1,4 +1,4 @@
-(* Sv_autostory.Walk_wild_battle: a wild battle that interrupts a walk is fought
+(* Sv_walk.Walk_wild_battle: a wild battle that interrupts a walk is fought
    (Fight, then the selected move), B on dialog, and fled after 3 turns not won.
 
    Fakes: [fake_game_steps] plays a scripted list of screens, one per command
@@ -7,7 +7,7 @@
 
 open OUnit2
 open Matchers
-module WB = Sv_autostory.Walk_wild_battle
+module WB = Sv_walk.Walk_wild_battle
 
 type frame = {
   overworld : bool;
@@ -68,7 +68,7 @@ let check ?(ride = false) frames =
   in
   (res, pressed (), lines ())
 
-let battle_over = is_ok_and_holds (equal_to Sv_autostory.Map_walk.Battle_over)
+let battle_over = is_ok_and_holds (equal_to Sv_walk.Map_walk.Battle_over)
 let buttons = equal_to ~printer:(String.concat " ")
 let logged line lines = assert_that (List.mem line lines) (equal_to true)
 
@@ -175,7 +175,7 @@ let test_clear_with_no_battle_fails _ =
 
 let () =
   run_test_tt_main
-    ("Sv_autostory.Walk_wild_battle"
+    ("Sv_walk.Walk_wild_battle"
     >::: [
            "one attack wins the battle" >:: test_wins_in_one_turn;
            "three turns not won fall back to fleeing"

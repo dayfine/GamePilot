@@ -1,4 +1,4 @@
-(* Unit tests for Sv_autostory.Enter_save: verifying boot wait, A pulses until
+(* Unit tests for Sv_actions.Enter_save: verifying boot wait, A pulses until
    the overworld minimap appears, and timeout when the save never loads.
 
    The fake [game_steps] below stands in for the live Switch session:
@@ -10,7 +10,7 @@
 
 open OUnit2
 open Matchers
-module E = Sv_autostory.Enter_save
+module E = Sv_actions.Enter_save
 
 let run_with ~overworld_at =
   let clock = ref 0 in

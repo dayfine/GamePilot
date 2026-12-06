@@ -78,7 +78,7 @@ let run steps ~steps:script ~lets_go_wait_ms ~end_wait_ms =
   | Won -> Ok ()
   | Playing -> last_wait steps ~left_ms:end_wait_ms
 
-module Input = Sv_actions.Story_input
+module Input = Story_input
 
 (* The fork's barrage timings (checkpoint 33,
    PokemonSV_AutoStory_Segment_15.cpp). *)
