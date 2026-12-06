@@ -130,12 +130,33 @@ let battle steps ~(choice : Choice.t) =
       steps.log "wild battle interrupted the walk; fleeing.";
       flee steps ~after_fight:false
 
+(* A dialog box with no battle menu by the deadline is a call, not a battle:
+   02.21's console run (2026-12-06, Scarlet) rode into a Rotom Phone call
+   ("Rotom Rotom Rotom...") south-west of Area One Central's Pokémon Center.
+   B goes through it (never A: no answer is taken) until the overworld is
+   back, for [call_limit_ms] at most, and the leg goes on. *)
+let call_limit_ms = 60_000
+
+let clear_call steps =
+  steps.log "a call interrupted the walk; going through it with B.";
+  let deadline = steps.now () +. float_of_int call_limit_ms in
+  let rec go () =
+    if (steps.read_screen ()).overworld then Ok Map_walk.Battle_over
+    else if steps.now () >= deadline then
+      Error (steps.failed "call_not_over" "the call did not end in 60 s.")
+    else (
+      Input.press steps.submit Wire.B;
+      go ())
+  in
+  go ()
+
 let rec resolve_non_overworld steps ~choice ~expect_talk ~deadline =
   let s = steps.read_screen () in
   if s.overworld then Ok Map_walk.Continue
   else if expect_talk && s.dialog then Ok Map_walk.Talk_started
   else if Option.is_some (steps.read_battle_slot ()) then battle steps ~choice
   else if steps.now () >= deadline && expect_talk then Ok Map_walk.Talk_started
+  else if steps.now () >= deadline && s.dialog then clear_call steps
   else if steps.now () >= deadline then
     Error (steps.failed "flee_failed" "no battle menu after ride interrupt.")
   else (
