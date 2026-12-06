@@ -1,5 +1,5 @@
 (* Sv_autostory.Battle_start: a walk's "end": "battle" (the fork's
-   overworld_navigation with STOP_BATTLE): the route's interrupt check waits
+   overworld walk that stops at a battle): the route's interrupt check waits
    for the battle menu instead of fleeing, A on a dialog box on the way, and
    the walk after the route goes forward until the battle.
 
