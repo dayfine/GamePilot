@@ -124,7 +124,9 @@ number of tilts and the last `seq`. Each tilt is a batch in the daemon's wire lo
 `left_stick` or `right_stick` and `hold_ms`, which is what a plan's walk legs are made from.
 
 A gamepad (the browser's Gamepad API, polled every 50 ms) works too, and the panel shows
-"Gamepad: <id>". Its sticks stream with their real tilt past a 0.2 deadzone (the API's +y is down,
+"Gamepad: <id>"; a browser shows a pad only after one of its buttons is pressed while the page
+has focus, so until then the panel says to press one. The watch page's Drive by Hand pad
+(`daemon/watch/page/watch_manual.js`) has the same stick keys, streaming and gamepad. Its sticks stream with their real tilt past a 0.2 deadzone (the API's +y is down,
 so y is flipped). Its buttons tap, by the standard mapping's places: 0..3 (bottom, right, left,
 top) are B, A, Y, X, the labels on a Switch Pro Controller; 4..7 L, R, ZL, ZR; 8 and 9 Minus and
 Plus; 10 and 11 the stick clicks; 12..15 the D-pad; 16 Home. An Xbox pad's bottom button is

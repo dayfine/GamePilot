@@ -65,7 +65,7 @@ const manual = {
   stickKeys: new Set(), // codes of the stick keys held down
   padTilt: { left: [0, 0], right: [0, 0] }, // the gamepad's sticks, past the deadzone
   padButtons: [], // the gamepad's buttons down at the last poll
-  gamepad: null, // the connected gamepad's id
+  gamepad: undefined, // the connected gamepad's id, null for none, undefined before the first poll
   streaming: false,
 };
 
@@ -368,7 +368,8 @@ async function streamSticks() {
 
 // The connected gamepad, polled: its sticks past the deadzone stream tilts
 // (the Gamepad API's +y is down, the protocol's up), and a button going down
-// taps its Switch button.
+// taps its Switch button. A browser shows a pad only once one of its buttons
+// is pressed while the page has focus.
 function deadzone(x, y) {
   return Math.hypot(x, y) < MANUAL_DEADZONE ? [0, 0] : [x, -y];
 }
@@ -379,7 +380,9 @@ function pollGamepad() {
   const id = pad ? pad.id : null;
   if (id !== manual.gamepad) {
     manual.gamepad = id;
-    manualEl('manualGamepad').textContent = id ? 'Gamepad: ' + id : '';
+    manualEl('manualGamepad').textContent = id
+      ? 'Gamepad: ' + id
+      : 'No gamepad seen: press a button on the controller to connect it.';
   }
   if (!pad || manual.state !== 'driving') {
     manual.padTilt = { left: [0, 0], right: [0, 0] };
