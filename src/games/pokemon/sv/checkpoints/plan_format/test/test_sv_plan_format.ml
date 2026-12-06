@@ -633,7 +633,7 @@ let battle_cases =
              });
     "a ride route from its start spot"
     >:: decodes_to "walk"
-          {|{"map": "west_province_one", "by": "ride", "from": [606, 908],
+          {|{"map": "west_province_one", "by": "ride", "start": [606, 908],
              "route": [{"name": "road", "to": [622, 914]}]}|}
           (Walk
              {
@@ -655,10 +655,10 @@ let battle_cases =
                    };
                until = None;
              });
-    "a from that is not a point refused"
+    "a start that is not a point refused"
     >:: refused "walk"
-          {|{"map": "m", "from": [1], "route": [{"name": "a", "to": [1, 2]}]}|}
-          "from must be [x, y] numbers.";
+          {|{"map": "m", "start": [1], "route": [{"name": "a", "to": [1, 2]}]}|}
+          "start must be [x, y] numbers.";
     "legs into a battle refused"
     >:: refused "walk" {|{"legs": [[0, 500]], "end": "battle"}|}
           "\"end\": \"battle\" needs a \"route\".";

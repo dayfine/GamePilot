@@ -50,7 +50,7 @@ type route = {
       (** Reference map name under [src/games/pokemon/sv/assets/maps/<map>.pgm]
           (for example ["poco_path"]). *)
   start : point option;
-      (** A plan's ["from"]: where the walk starts on [map] (its checkpoint's
+      (** A plan's ["start"]: where the walk starts on [map] (its checkpoint's
           save spot), trusted over a first read more than 30 px from it. *)
   waypoints : waypoint list;
       (** Map points walked in order, in minimap pixels of [map]. *)
