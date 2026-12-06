@@ -61,10 +61,11 @@ let fake_game_steps frames =
   in
   (steps, (fun () -> List.rev !pressed), fun () -> List.rev !lines)
 
-let check ?(choice = Sv_actions.Walk_wild_battle_choice.Fight) frames =
+let check ?(choice = Sv_actions.Walk_wild_battle_choice.Fight) ?(ride = false)
+    frames =
   let steps, pressed, lines = fake_game_steps frames in
   let res =
-    WB.check_interrupt steps ~choice ~ride:false ~expect_talk:false ()
+    WB.check_interrupt steps ~choice ~ride ~expect_talk:false ()
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
   in
   (res, pressed (), lines ())
@@ -125,6 +126,16 @@ let test_flee_after_fight_backs_out_of_move_menu _ =
   (* Up to Run on the move menu does nothing: B backs out, then A runs. *)
   assert_that (after three_turns pressed) (buttons [ "Up"; "B"; "A" ])
 
+let test_call_is_gone_through_with_b _ =
+  let res, pressed, lines =
+    check ~ride:true (List.init 80 (fun _ -> dialog) @ [ overworld ])
+  in
+  assert_that res battle_over;
+  assert_that
+    (List.for_all (fun b -> b = "B" || b = "wait") pressed)
+    (equal_to true);
+  logged "a call interrupted the walk; going through it with B." lines
+
 let clear frames =
   let steps, pressed, _ = fake_game_steps frames in
   let res =
@@ -156,4 +167,6 @@ let () =
            "clear ends a battle that blocks the save"
            >:: test_clear_ends_a_battle_that_blocks_the_save;
            "clear with no battle fails" >:: test_clear_with_no_battle_fails;
+           "a call on a ride is gone through with B"
+           >:: test_call_is_gone_through_with_b;
          ])
