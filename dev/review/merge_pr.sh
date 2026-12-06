@@ -50,7 +50,7 @@ field() { # name: one top-level field of the PR as read
 # The PR first, then its files: the head judged is the one this read names, and the merge below
 # names it too, so files of a later push cannot be merged under this head's verdict.
 gh pr view "$pr" --repo "$repo" \
-    --json number,title,state,isDraft,headRefOid,reviews,statusCheckRollup,mergeable >"$view"
+    --json number,title,state,isDraft,headRefOid,reviews,statusCheckRollup,mergeable,labels >"$view"
 gh api --paginate "repos/$repo/pulls/$pr/files?per_page=100" \
     --jq '.[] | {path: .filename, status: .status}' >"$files"
 state=$(field state)

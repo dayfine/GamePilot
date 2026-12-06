@@ -39,7 +39,7 @@ for pr in "$@"; do
     gh api --paginate "repos/$repo/pulls/$pr/files?per_page=100" \
         --jq '.[] | {path: .filename, status: .status}' >"$files"
     row=$(gh pr view "$pr" --repo "$repo" \
-        --json number,title,headRefOid,reviews,statusCheckRollup,mergeable |
+        --json number,title,headRefOid,reviews,statusCheckRollup,mergeable,labels |
         python3 -I "$here/gate_row.py" "$files")
     printf '%s\n' "$row"
     [ "$sync" -eq 1 ] || continue
