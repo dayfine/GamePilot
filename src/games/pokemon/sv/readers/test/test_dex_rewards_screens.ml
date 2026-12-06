@@ -2,7 +2,8 @@
    (Pokedex_screen without its counts, Menu_rows, Bag_screen, Dialog_box,
    Yes_no, Overworld) on console A's frames of 2026-12-05 (images/dex-rewards: Scarlet
    in Traditional Chinese and Violet in English, each redacted to the probed
-   boxes and saved as JPEG): the overworld, the Pokédex's home, its books with
+   boxes and saved as JPEG): the overworld, the Pokédex's home (two books on
+   its shelf, and Violet's with three once Blueberry's opened), its books with
    rewards waiting and claimed, the rewards panel before its first message,
    with a message printing and finished, and once they are done, the main
    menu, the Bag on Medicines and Other Items, the item's submenu, the party
@@ -22,7 +23,7 @@ type yes_no = Yes_no.t = On_yes | On_no | Not_shown [@@deriving show]
 
 type dex =
   | Not_shown
-  | Home
+  | Home of { books : int }
   | Book of { waiting : bool }
   | Rewards of { waiting : bool }
 [@@deriving show]
@@ -54,7 +55,7 @@ let measurements probes : Effects.measurements = { seq = 1; t_ms = 0.; probes }
 
 let dex_of = function
   | Pokedex_screen.Not_shown -> Not_shown
-  | Home _ -> Home
+  | Home { books; _ } -> Home { books }
   | Book b -> Book { waiting = b.rewards_waiting }
   | Rewards { rewards_waiting } -> Rewards { waiting = rewards_waiting }
 
@@ -109,8 +110,9 @@ let pp_up_top = { other_items with top_candy = false }
 let expected =
   [
     ("scarlet-00-overworld", { nothing with overworld = true });
-    ("scarlet-01-dex-home", dex Home);
-    ("violet-01-dex-home", dex Home);
+    ("scarlet-01-dex-home", dex (Home { books = 2 }));
+    ("violet-01-dex-home", dex (Home { books = 2 }));
+    ("violet-01-dex-home-3-books", dex (Home { books = 3 }));
     ("scarlet-02-dex-paldea", dex (Book { waiting = true }));
     ("violet-02-dex-paldea", dex (Book { waiting = true }));
     ( "scarlet-03-rewards-1",
@@ -220,7 +222,14 @@ let colour_lines () =
     colours "sv.dex.book_bar" (fun r -> waiting_book r <> None)
     @ colours "sv.dex.rewards_panel" (fun r -> waiting_panel r <> None)
   in
-  let pill = colours "sv.dex.home_pill" (fun r -> r.dex = Home) in
+  let pill =
+    colours "sv.dex.home2.pill" (fun r -> r.dex = Home { books = 2 })
+    @ colours "sv.dex.home3.pill" (fun r -> r.dex = Home { books = 3 })
+  in
+  (* The two-book box on a three-book home: the pill's corner over wood. *)
+  let corner =
+    colours "sv.dex.home2.pill" (fun r -> r.dex = Home { books = 3 })
+  in
   let min_channel s = Float.min s.mean.r (Float.min s.mean.g s.mean.b) in
   Printf.printf
     "pokedex header: least channel >= %.1f (limit 205), stddevs <= %.1f (limit \
@@ -237,11 +246,17 @@ let colour_lines () =
     (high (List.map (fun s -> s.mean.b) navy))
     (high (List.map (fun s -> sum s.stddev) navy));
   Printf.printf
-    "home pill: red %.1f to %.1f (90 to 145), blue %.1f to %.1f (58 to 100)\n"
+    "home pill: red %.1f to %.1f (90 to 145), green %.1f to %.1f (70 to 120), \
+     blue %.1f to %.1f (58 to 100), stddevs <= %.1f (limit 45); two-book box \
+     on three books: stddevs >= %.1f\n"
     (low (List.map (fun s -> s.mean.r) pill))
     (high (List.map (fun s -> s.mean.r) pill))
+    (low (List.map (fun s -> s.mean.g) pill))
+    (high (List.map (fun s -> s.mean.g) pill))
     (low (List.map (fun s -> s.mean.b) pill))
     (high (List.map (fun s -> s.mean.b) pill))
+    (high (List.map (fun s -> sum s.stddev) pill))
+    (low (List.map (fun s -> sum s.stddev) corner))
 
 let bag_lines () =
   share_line "book dot" "sv.dex.book_dot" ~limit:0.35

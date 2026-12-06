@@ -1,8 +1,8 @@
 (* Digit_shapes on the Pokédex counts' grey pixels as the daemon's
    [core.gray_pixels@1] gave them from console A's frames of 2026-12-05
    (fixtures/dex-counts/<frame>.<count>.pgm: Scarlet in Traditional Chinese's
-   thin digits, Violet in English's bold ones, on the home, the Paldea book
-   and the Kitakami book). Each
+   thin digits, Violet in English's bold ones, on the home with two books
+   and, Violet's, with three, the Paldea book and the Kitakami book). Each
    box also reads the same with its greys scaled by 0.9 and 1.1, moved by 12
    either way, taken 10% toward mid-grey, and moved a pixel left or right. *)
 
@@ -31,6 +31,8 @@ let expected =
     ("scarlet-05-kitakami.battled", 126);
     ("violet-01-dex-home.caught", 238);
     ("violet-01-dex-home.battled", 241);
+    ("violet-01-dex-home-3-books.caught", 239);
+    ("violet-01-dex-home-3-books.battled", 242);
     ("violet-02-dex-paldea.caught", 238);
     ("violet-02-dex-paldea.battled", 241);
     ("violet-05-kitakami.caught", 125);

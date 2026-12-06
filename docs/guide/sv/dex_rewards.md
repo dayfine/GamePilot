@@ -51,7 +51,9 @@ Add `--no-save-after-pass` for a test pass that should not save.
 <!-- plans: cdafc71acda7 -->
 <!-- /generated -->
 
-1. Minus opens the Pokédex, and its caught and battled counts are logged. A opens the first book.
+1. Minus opens the Pokédex, and its caught and battled counts and the number of books on its
+   shelf are logged. The shelf may hold two books (Paldea and Kitakami) or three (Blueberry too);
+   a save with only the Paldea book is not read yet. A opens the first book.
    In each book that shows the red dot on the trophy, X opens the rewards panel.
 
    Each reward's message gets one A, pressed only after the message has finished printing, so
@@ -71,7 +73,7 @@ Add `--no-save-after-pass` for a test pass that should not save.
 <!-- preflight: SV's plans state no pre-flight -->
 
 - `dex_rewards_failed`: a screen the program was waiting for did not come. This happens if Minus
-  opens no Pokédex, X opens no rewards panel, the red dot stays with no message, an unknown screen
+  opens no Pokédex (or a Pokédex whose home shows only one book), X opens no rewards panel, the red dot stays with no message, an unknown screen
   stays for 12 s, or 12 books go by without the first coming back.
 - `exp_candies_failed`: the main menu, the Bag, the submenu, the party column or the quantity box
   did not come, a move-learning question appeared, or candies were still on top after 10 uses.

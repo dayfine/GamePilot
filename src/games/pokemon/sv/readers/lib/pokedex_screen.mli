@@ -29,11 +29,18 @@
     to 1210, y 345 to 355: (116, 94, 78), stddevs summing to 22; read as red 90
     to 145, green 70 to 120, blue 58 to 100, stddevs summing to 45 at most),
     where the book shows spines (stddevs 100 up) and the panel wood (blue 50 at
-    most).
+    most). The pills sit right of the shelf's last book, so they move with the
+    number of books: those boxes are for two books (Paldea and Kitakami), and
+    224 px right for three (Blueberry too, Violet 2026-12-05: (114, 90, 72),
+    stddevs summing to 20). Three are tried first: there the two-book box is the
+    pill's rounded corner over wood ((121, 97, 79), stddevs summing to 46, just
+    past the limit), while on two books the three-book box is bare wood (red 180
+    up). A one-book shelf (no DLC) is not read: no frame of it.
 
-    The counts: on the home, right-aligned in two dark pills (caught x 1185 to
-    1287, y 352 to 390; battled 70 lower); on the book, left-aligned in its bar
-    (caught x 312 to 410, battled x 492 to 600, y 222 to 260). *)
+    The counts: on the home, right-aligned in two dark pills (two books: caught
+    x 1185 to 1287, y 352 to 390; battled 70 lower; moved with the pill); on the
+    book, left-aligned in its bar (caught x 312 to 410, battled x 492 to 600, y
+    222 to 260). *)
 
 type counts = {
   caught : int option;  (** Pokémon caught, [None] when unread *)
@@ -54,19 +61,22 @@ type book = {
 (** Which Pokédex screen shows. *)
 type t =
   | Not_shown  (** none of the three, or one not yet settled *)
-  | Home of counts  (** the home, with its counts *)
+  | Home of { counts : counts; books : int }
+      (** the home, with its counts and how many books its shelf holds (2 or 3)
+      *)
   | Book of book  (** a book's spines *)
   | Rewards of { rewards_waiting : bool }
       (** a book's rewards panel; [rewards_waiting], the trophy's red dot *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
-(** The header, bar and panel colours, the two dots and the title's white, and
-    the four counts' grey pixels. *)
+(** The header, bar and panel colours, the home's pill for each shelf, the two
+    dots and the title's white, and the counts' grey pixels (the book's, and the
+    home's for each shelf). *)
 
 val read : Effects.measurements -> t
 (** The screen: [Book] when the header and the bar read, [Rewards] when the
-    header and the panel read but not the bar, [Home] when the header and the
-    pill read; else [Not_shown]. *)
+    header and the panel read but not the bar, [Home] when the header and a
+    shelf's pill read (three books tried first); else [Not_shown]. *)
 
 val same_book : book -> book -> bool
 (** The same book read twice: equal counts and title shares within 0.01. Two

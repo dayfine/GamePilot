@@ -3,7 +3,7 @@ type book = { counts : counts; title_ink : float; rewards_waiting : bool }
 
 type t =
   | Not_shown
-  | Home of counts
+  | Home of { counts : counts; books : int }
   | Book of book
   | Rewards of { rewards_waiting : bool }
 
@@ -13,11 +13,19 @@ let panel_id = "sv.dex.rewards_panel"
 let book_dot_id = "sv.dex.book_dot"
 let panel_dot_id = "sv.dex.panel_dot"
 let title_id = "sv.dex.title"
-let home_caught_id = "sv.dex.home_caught"
-let home_battled_id = "sv.dex.home_battled"
 let book_caught_id = "sv.dex.book_caught"
 let book_battled_id = "sv.dex.book_battled"
-let pill_id = "sv.dex.home_pill"
+
+type shelf = { books : int; shift : int }
+
+(* Three books first: on a two-book home their pill box is wood (red 180 up),
+   while on a three-book home the two-book pill box is the pill's corner over
+   wood, its stddevs summing to 46, just past the limit. *)
+let shelves = [ { books = 3; shift = 224 }; { books = 2; shift = 0 } ]
+let shelf_id shelf part = Printf.sprintf "sv.dex.home%d.%s" shelf.books part
+let pill_id shelf = shelf_id shelf "pill"
+let home_caught_id shelf = shelf_id shelf "caught"
+let home_battled_id shelf = shelf_id shelf "battled"
 let pill_box : Switch.Native_box.t = { x = 1180; y = 345; w = 30; h = 10 }
 let header_box : Switch.Native_box.t = { x = 700; y = 125; w = 200; h = 15 }
 let bar_box : Switch.Native_box.t = { x = 640; y = 225; w = 160; h = 25 }
@@ -55,21 +63,30 @@ let count_probe ~picture id area (range : Wire.color_range) =
            ~max:range.max)
        (Switch.Native_box.probe_box ~picture area))
 
+let shelf_probes ~picture shelf =
+  let at box = Switch.Native_box.shifted ~dx:shelf.shift box in
+  List.concat
+    [
+      Switch.Box_color.probe ~picture ~id:(pill_id shelf) (at pill_box);
+      Digit_shapes.probe ~picture ~id:(home_caught_id shelf)
+        (at home_caught_box);
+      Digit_shapes.probe ~picture ~id:(home_battled_id shelf)
+        (at home_battled_box);
+    ]
+
 let probes ~picture =
   List.concat
     [
       Switch.Box_color.probe ~picture ~id:header_id header_box;
       Switch.Box_color.probe ~picture ~id:bar_id bar_box;
       Switch.Box_color.probe ~picture ~id:panel_id panel_box;
-      Switch.Box_color.probe ~picture ~id:pill_id pill_box;
       count_probe ~picture book_dot_id book_dot_box red;
       count_probe ~picture panel_dot_id panel_dot_box red;
       count_probe ~picture title_id title_box white;
-      Digit_shapes.probe ~picture ~id:home_caught_id home_caught_box;
-      Digit_shapes.probe ~picture ~id:home_battled_id home_battled_box;
       Digit_shapes.probe ~picture ~id:book_caught_id book_caught_box;
       Digit_shapes.probe ~picture ~id:book_battled_id book_battled_box;
     ]
+  @ List.concat_map (shelf_probes ~picture) shelves
 
 type colour_limits = {
   header_min : float;
@@ -151,14 +168,21 @@ let book m =
     rewards_waiting = dot m book_dot_id;
   }
 
+let shelf_home m shelf =
+  let caught = home_caught_id shelf and battled = home_battled_id shelf in
+  Home { counts = counts m ~caught ~battled; books = shelf.books }
+
+let home m =
+  match List.find_opt (fun shelf -> holds m (pill_id shelf) pill) shelves with
+  | Some shelf -> shelf_home m shelf
+  | None -> Not_shown
+
 let read m =
   if not (holds m header_id header) then Not_shown
   else if holds m bar_id navy then Book (book m)
   else if holds m panel_id navy then
     Rewards { rewards_waiting = dot m panel_dot_id }
-  else if holds m pill_id pill then
-    Home (counts m ~caught:home_caught_id ~battled:home_battled_id)
-  else Not_shown
+  else home m
 
 let same_book a b =
   a.counts = b.counts
