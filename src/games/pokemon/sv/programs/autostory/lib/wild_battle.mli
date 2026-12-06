@@ -39,3 +39,12 @@ val check_interrupt :
     menu, then fights it or flees, as [choice] says,, and returns [Battle_over]
     back in the overworld; or reports that expected dialog started.
     [flee_failed] when a flee does not reach the overworld in 30 s. *)
+
+val clear :
+  game_steps ->
+  choice:Sv_actions.Wild_battle_choice.t ->
+  (unit, Engine_run.Failure.cause) result
+(** After a failed end save: presses B (closing the ball wheel the save's X
+    opens in a battle), watches 2 s for a wild battle's menu and fights or flees
+    it back to the overworld, as [choice] says. [no_wild_battle] when no battle
+    menu shows, so the save's own failure stands. *)

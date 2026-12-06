@@ -140,3 +140,7 @@ val olive_roll :
   (unit, Engine_run.Failure.cause) result
 (** Subscribes {!Sv_readers.Olive_detector.probes} and runs {!Olive_course.run}
     inside the Cortondo Olive Roll arena. *)
+
+val battle_steps : game_steps -> name:string -> Wild_battle.game_steps
+(** The reads and presses {!Wild_battle} needs, from a walk's [game_steps]; its
+    failures and log lines are named [name]. *)

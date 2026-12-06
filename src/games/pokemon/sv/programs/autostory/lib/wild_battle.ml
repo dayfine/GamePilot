@@ -137,3 +137,24 @@ let check_interrupt steps ~choice ~ride ~expect_talk () =
     let ms = if ride then ride_battle_detect_ms else walk_battle_detect_ms in
     resolve_non_overworld steps ~choice ~expect_talk
       ~deadline:(steps.now () +. float_of_int ms)
+
+(* 02.19's saving pass (2026-12-06, Scarlet, night): a wild Pokémon started a
+   battle after the last walk's dismount, and the end save's X presses opened
+   the battle's ball wheel instead of the main menu. *)
+let clear_watch_ms = 2_000
+let clear_poll_ms = 250
+
+let clear steps ~choice =
+  Input.press steps.submit Wire.B;
+  let deadline = steps.now () +. float_of_int clear_watch_ms in
+  let rec watch () =
+    if Option.is_some (steps.read_battle_slot ()) then
+      Result.map ignore
+        (check_interrupt steps ~choice ~ride:false ~expect_talk:false ())
+    else if steps.now () >= deadline then
+      Error (steps.failed "no_wild_battle" "no wild battle's menu in 2 s.")
+    else (
+      Input.wait steps.submit clear_poll_ms;
+      watch ())
+  in
+  watch ()
