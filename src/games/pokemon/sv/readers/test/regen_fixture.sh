@@ -51,10 +51,11 @@
 # shifted the same way. And fixtures/dex-rewards.probes.jsonl and its
 # .shifted.probes.jsonl: images/dex-rewards (console A's Pokédex, main menu
 # and Bag as the Pokédex rewards and Exp. Candies are taken, Scarlet in
-# Traditional Chinese and Violet in English, 2026-12-05; each redacted to the
-# probed boxes by redact_frame.py with KEEP 'sv\.' and saved as JPEG quality
-# 75) probed with that program's colour readers (write_probe_spec.exe
-# dex-rewards), each frame shifted one way (shift_frame.py --one). The counts'
+# Traditional Chinese and Violet in English, 2026-12-05; one frame per screen
+# state and language, each redacted to the probed boxes by redact_frame.py
+# with KEEP 'sv\.' and saved as optimized JPEG quality 75) probed with that
+# program's colour readers (write_probe_spec.exe dex-rewards), each frame
+# shifted one way (shift_frame.py --one, into the work folder only). The counts'
 # grey pixels in fixtures/dex-counts are not remade here: they are the
 # daemon's core.gray_pixels@1 of the unredacted captures (write_probe_spec.exe
 # dex-counts), each written as a PGM.

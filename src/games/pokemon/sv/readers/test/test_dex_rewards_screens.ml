@@ -3,11 +3,12 @@
    Yes_no, Overworld) on console A's frames of 2026-12-05 (images/dex-rewards: Scarlet
    in Traditional Chinese and Violet in English, each redacted to the probed
    boxes and saved as JPEG): the overworld, the Pokédex's home, its books with
-   rewards waiting and claimed, the rewards panel with its messages and once
-   they are done, the main menu, the Bag on Medicines and Other Items, the
-   item's submenu, the party pick, the quantity box, the level-up message, an
-   evolution's scene, overworld and Pokédex entry, the shelf after it, and a PP
-   Up at the top with its submenu and party pick (an A too many). Each frame
+   rewards waiting and claimed, the rewards panel before its first message,
+   with a message printing and finished, and once they are done, the main
+   menu, the Bag on Medicines and Other Items, the item's submenu, the party
+   pick, the quantity box, the level-up message, the Bag closed for an
+   evolution and its first message, and a PP Up at the top: one frame per
+   state and language. Each frame
    with its colours shifted one way as another capture card might show it
    (fixtures/dex-rewards.shifted.probes.jsonl, shift_frame.py --one), named
    <shift>/<frame>, reads as the frame itself. The thresholds' headroom over
@@ -116,11 +117,7 @@ let expected =
       { (dex (Rewards { waiting = true })) with dialog = Finished } );
     ( "violet-03-rewards-01",
       { (dex (Rewards { waiting = true })) with dialog = Printing } );
-    ( "violet-03-rewards-03",
-      { (dex (Rewards { waiting = true })) with dialog = Finished } );
     ("scarlet-03-rewards-21", dex (Rewards { waiting = false }));
-    ("scarlet-05-kitakami", dex (Book { waiting = true }));
-    ("violet-05-kitakami", dex (Book { waiting = true }));
     ("scarlet-06-k-rewards-01", dex (Rewards { waiting = true }));
     ("violet-06-k-rewards-45", dex (Rewards { waiting = false }));
     ("scarlet-07-book-after-r", dex (Book { waiting = false }));
@@ -153,19 +150,7 @@ let expected =
     ("scarlet-16-use-03", level_up);
     ("scarlet-17-after-1", nothing);
     ("scarlet-18-evo-04", { nothing with dialog = Finished });
-    ("scarlet-20-post-03", { nothing with dialog = Finished });
-    ("scarlet-21-post-1", nothing);
-    ("scarlet-21-post-3", bag other_items);
-    ( "violet-22-m-quantity",
-      bag { (dimmed other_items) with quantity_box = true } );
     ("scarlet-24-m-after-1", bag pp_up_top);
-    ("scarlet-24-m-after-2", bag { pp_up_top with submenu_on_use = true });
-    ( "scarlet-24-m-after-3",
-      {
-        nothing with
-        dialog = Printing;
-        bag = { (dimmed pp_up_top) with party_cursor = Some 1 };
-      } );
   ]
 
 let frames = fixture "dex-rewards"

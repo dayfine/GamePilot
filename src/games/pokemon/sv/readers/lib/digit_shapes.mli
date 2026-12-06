@@ -31,9 +31,11 @@
 
     The shapes were checked on every real count (Scarlet 238, 242, 125, 126;
     Violet 238, 241, 125, 127: no 0 or 9 in either font, 6 only in the thin one
-    and 7 only in the bold) and on 0 to 9 drawn in fourteen system sans fonts at
-    28 and 40 px (DIN Alternate Bold, Arial, Helvetica, Avenir Next, Verdana,
-    Tahoma, Hiragino Sans, Trebuchet MS, Helvetica Neue), each read right. *)
+    and 7 only in the bold), which the tests keep, and, while the shapes were
+    written, on 0 to 9 drawn in system sans fonts at 28 and 40 px (DIN Alternate
+    Bold, Arial, Helvetica, Avenir Next, Verdana, Tahoma, Hiragino Sans,
+    Trebuchet MS, Helvetica Neue), each read right; those are not kept, so 0 and
+    9 have no test from a capture. *)
 
 type gray = { width : int; height : int; pixels : string }
 (** A box's grey pixels, row by row ([width * height] bytes), as
