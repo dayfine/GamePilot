@@ -312,6 +312,42 @@ let diverges_at_fly ?(options = [ "language=zh-Hant" ]) ?(check_game = false)
               (Printf.sprintf "log has subscribe (id %d)" subscribe_id);
           ]))
 
+(* [f ()] with what it prints to stdout kept, and that text. *)
+let printed f =
+  let path = Filename.temp_file "sv-replay-" ".log" in
+  let saved = Unix.dup Unix.stdout in
+  let file = Unix.openfile path [ Unix.O_WRONLY; Unix.O_TRUNC ] 0o600 in
+  flush stdout;
+  Unix.dup2 file Unix.stdout;
+  let result =
+    Fun.protect f ~finally:(fun () ->
+        flush stdout;
+        Unix.dup2 saved Unix.stdout;
+        Unix.close saved;
+        Unix.close file)
+  in
+  let text = In_channel.with_open_bin path In_channel.input_all in
+  Sys.remove path;
+  (result, text)
+
+(* A log recorded before a mounted walk read the ride after a flee: the run
+   matches it up to the flee, then opens the main menu (X) to read the ride
+   row (Sv_walk.Travel_change.remount) where the log reads the minimap. The
+   event fails there (its log line names the X), and the replay then diverges
+   at the probes the failed run lets go. *)
+let diverges_at_remount ~plan log _ =
+  let result, text =
+    with_recorded_menu plan (fun path ->
+        printed (fun () -> Runs.replay ~save_end:true log path []))
+  in
+  assert_that result (is_error_and_holds (contains_substring "replay diverged"));
+  assert_that text
+    (all_of
+       [
+         contains_substring "resuming road_west_1 after fleeing wild battle.";
+         contains_substring "program sent submit (id 64) [press X";
+       ])
+
 let () =
   run_test_tt_main
     ("SV opening series"
@@ -382,9 +418,10 @@ let () =
            "recorded Mesagoza West Gate"
            >:: replay_at_menu ~save_end:true ~plan:mesagoza_west_gate_plan
                  "mesagoza_west_gate.wire.jsonl" 0;
-           "recorded South Province Area Two (ride with wild-battle flee)"
-           >:: replay_at_menu ~save_end:true ~plan:south_province_area_two_plan
-                 "south_province_area_two.wire.jsonl" 0;
+           "South Province Area Two (ride with wild-battle flee): diverges at \
+            the remount's menu"
+           >:: diverges_at_remount ~plan:south_province_area_two_plan
+                 "south_province_area_two.wire.jsonl";
            "recorded Cortondo East (ride along olive-field road)"
            >:: replay_at_menu ~save_end:true ~plan:cortondo_east_plan
                  "cortondo_east.wire.jsonl" 0;

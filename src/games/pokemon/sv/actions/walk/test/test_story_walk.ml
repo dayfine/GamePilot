@@ -8,6 +8,7 @@
 open OUnit2
 open Matchers
 module SW = Sv_walk.Story_walk
+module TC = Sv_walk.Travel_change
 
 let fake_game_steps ~initial_dialog =
   let steps : SW.game_steps =
@@ -248,6 +249,7 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     read_position =
       (fun ~map:_ ~last:_ -> assert_failure "unexpected position read");
     read_battle_slot = (fun () -> assert_failure "unexpected battle read");
+    read_ride = (fun () -> None);
     read_north_by_map = (fun () -> None);
     submit;
     race = (fun _ ~stop:_ -> assert_failure "unexpected race");
@@ -334,6 +336,7 @@ let recording_game_steps () =
       read_position =
         (fun ~map:_ ~last:_ -> assert_failure "unexpected position read");
       read_battle_slot = (fun () -> assert_failure "unexpected battle read");
+      read_ride = (fun () -> None);
       read_north_by_map = (fun () -> None);
       submit = record;
       race =
@@ -482,6 +485,7 @@ let refusing_game_steps () =
       read_position =
         (fun ~map:_ ~last:_ -> assert_failure "unexpected position read");
       read_battle_slot = (fun () -> assert_failure "unexpected battle read");
+      read_ride = (fun () -> None);
       read_north_by_map = (fun () -> None);
       submit = record;
       race = (fun _ ~stop:_ -> assert_failure "unexpected race");
@@ -530,10 +534,149 @@ let dismount_event _ =
   assert_that (WT.dismount steps ~name:"get_off_ride") (equal_to (Ok ()));
   assert_that !sent (equal_to ~printer:sent_printer [ mount ])
 
+(* After an interrupt a mounted walk reads the ride row in the main menu and
+   presses Plus only when it shows the player on foot. Fakes: the menu opens
+   and closes at once ([opened], [closed] count them), the row reads [ride],
+   and a Plus the game refuses ([refuse]) shows a dialog box. *)
+let remount_game_steps ?(refuse = false) ride =
+  let sent = ref [] and dialog = ref false in
+  let opened = ref 0 and closed = ref 0 and reads = ref 0 in
+  let record cs =
+    let press c =
+      let s = sent_of c in
+      (match s with
+      | Plus _ -> dialog := refuse
+      | B -> dialog := false
+      | L _ | Jump _ | Dash_click _ | Stick _ | Another_press | Wait _ -> ());
+      s
+    in
+    sent := !sent @ List.map press cs
+  in
+  let walk : Sv_walk.Story_walk.game_steps =
+    {
+      read_screen = (fun () -> { dialog = !dialog; overworld = true });
+      submit = record;
+      now = (fun () -> 0.);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+    }
+  in
+  let steps : TC.game_steps =
+    {
+      walk;
+      open_menu =
+        (fun () ->
+          incr opened;
+          Ok ());
+      read_ride =
+        (fun () ->
+          incr reads;
+          ride);
+      back_to_overworld =
+        (fun () ->
+          incr closed;
+          Ok ());
+    }
+  in
+  (steps, sent, (opened, closed, reads))
+
+let remount_on_foot _ =
+  let steps, sent, (opened, closed, _) =
+    remount_game_steps (Some Sv_readers.Ride_indicator.On_foot)
+  in
+  assert_that (TC.remount steps ~log:ignore) (equal_to (Ok ()));
+  assert_that (!opened, !closed) (equal_to (1, 1));
+  assert_that !sent (equal_to ~printer:sent_printer [ mount ])
+
+let remount_riding _ =
+  let steps, sent, (opened, closed, reads) =
+    remount_game_steps (Some Sv_readers.Ride_indicator.Riding)
+  in
+  assert_that (TC.remount steps ~log:ignore) (equal_to (Ok ()));
+  assert_that (!opened, !closed, !reads) (equal_to (1, 1, 1));
+  assert_that !sent (equal_to ~printer:sent_printer [])
+
+let remount_unread _ =
+  let steps, sent, (_, closed, reads) = remount_game_steps None in
+  assert_that (TC.remount steps ~log:ignore) (equal_to (Ok ()));
+  assert_that (!closed, !reads) (equal_to (1, 3));
+  assert_that !sent
+    (equal_to ~printer:sent_printer
+       [ Wait { wait_ms = 300 }; Wait { wait_ms = 300 } ])
+
+let remount_refused _ =
+  let steps, sent, _ =
+    remount_game_steps ~refuse:true (Some Sv_readers.Ride_indicator.On_foot)
+  in
+  assert_that
+    (TC.remount steps ~log:ignore)
+    (is_error_and_holds
+       (matching
+          (fun (c : Engine_run.Failure.cause) -> Some c.code)
+          (equal_to "mount_refused")));
+  assert_that (List.hd !sent) (equal_to ~printer:[%show: sent] mount)
+
+(* A camera turn a wild battle cuts short: the battle is fled (the battle menu
+   on its Run row, A), [after_flee] runs, and the turn is tried again. Fakes:
+   the screen leaves the overworld while [in_battle], and A ends the battle. *)
+let flee_game_steps () =
+  let in_battle = ref true in
+  let steps : Sv_walk.Wild_flee.game_steps =
+    {
+      read_screen = (fun () -> { dialog = false; overworld = not !in_battle });
+      read_battle_slot = (fun () -> if !in_battle then Some 3 else None);
+      submit = (fun _ -> in_battle := false);
+      now = (fun () -> 0.);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+      log = ignore;
+    }
+  in
+  steps
+
+let retry_after_flee _ =
+  let tries = ref 0 and after = ref 0 in
+  let turn () =
+    incr tries;
+    if !tries = 1 then Error (Engine_run.Failure.cause "turn_failed" "no N")
+    else Ok ()
+  in
+  let after_flee () =
+    incr after;
+    Ok ()
+  in
+  assert_that
+    (Sv_walk.Wild_flee.retry (flee_game_steps ()) ~flees_left:3 ~after_flee turn)
+    (equal_to (Ok ()));
+  assert_that (!tries, !after) (equal_to (2, 1))
+
+let retry_stops_on_failed_after_flee _ =
+  let refused = Engine_run.Failure.cause "mount_refused" "no ride here" in
+  let tries = ref 0 in
+  let turn () =
+    incr tries;
+    Error (Engine_run.Failure.cause "turn_failed" "no N")
+  in
+  assert_that
+    (Sv_walk.Wild_flee.retry (flee_game_steps ()) ~flees_left:3
+       ~after_flee:(fun () -> Error refused)
+       turn)
+    (equal_to (Error refused));
+  assert_that !tries (equal_to 1)
+
+let remount_cases =
+  [
+    "a turn a wild battle cut short: fled, after_flee, turned again"
+    >:: retry_after_flee;
+    "a failed after_flee ends the retries" >:: retry_stops_on_failed_after_flee;
+    "remount: on foot after an interrupt, Plus once" >:: remount_on_foot;
+    "remount: still riding, nothing pressed" >:: remount_riding;
+    "remount: the row unread three times, nothing pressed" >:: remount_unread;
+    "remount: a refused mount fails as mount_refused" >:: remount_refused;
+  ]
+
 let () =
   run_test_tt_main
     ("SV story_walk"
-    >::: travel_cases @ dash_cases
+    >::: travel_cases @ dash_cases @ remount_cases
          @ [
              "a mount the game refuses fails the walk (mount_refused)"
              >:: mount_refused;

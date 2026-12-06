@@ -23,7 +23,7 @@ let wp ?(radius = 0.) name x y : Leg.waypoint =
 
 let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
     ?(flee_on_step = -1) ?(always_over = false) ?(lasts = ref [])
-    ?(interrupts = ref []) positions =
+    ?(interrupts = ref []) ?(restores = ref 0) ?(restore = Ok ()) positions =
   let queue = ref positions in
   let walks = ref [] in
   let turns = ref [] in
@@ -62,6 +62,10 @@ let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
           incr step_count;
           walks := hold_ms :: !walks);
       wait_ms = (fun _ -> ());
+      restore_travel =
+        (fun () ->
+          incr restores;
+          restore);
       log = (fun _ -> ());
     }
   in
@@ -123,6 +127,47 @@ let test_flee_restarts_leg _ =
   let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "goal" 100. 70. ] in
   assert_that res (is_ok_and_holds (equal_to ()));
   assert_that (List.length !walks) (equal_to 3)
+
+(* Each flee restores the walk's travel (a ride mounted again) before the
+   leg restarts; a restore that fails ends the walk with its failure. *)
+let test_flee_restores_travel _ =
+  let restores = ref 0 in
+  let steps, _, _ =
+    fake_game_steps ~flee_on_step:1 ~restores
+      [
+        Some (pt 100. 100.);
+        Some (pt 100. 88.);
+        Some (pt 100. 78.);
+        Some (pt 100. 71.);
+      ]
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Ride [ wp "goal" 100. 70. ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that !restores (equal_to 1)
+
+let test_flee_before_a_move_restores_travel _ =
+  let restores = ref 0 in
+  let steps, _, _ =
+    fake_game_steps ~restores ~interrupts:(ref [ MW.Fled ])
+      [ Some (pt 100. 100.); Some (pt 100. 100.); Some (pt 100. 71.) ]
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Ride [ wp "goal" 100. 70. ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that !restores (equal_to 1)
+
+let test_failed_restore_ends_the_walk _ =
+  let refused = Engine_run.Failure.cause "mount_refused" "no ride here" in
+  let steps, _, walks =
+    fake_game_steps ~flee_on_step:1 ~restore:(Error refused)
+      [ Some (pt 100. 100.); Some (pt 100. 88.) ]
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Ride [ wp "goal" 100. 70. ] in
+  assert_that res
+    (is_error_and_holds
+       (matching
+          (fun (c : Engine_run.Failure.cause) -> Some c.code)
+          (equal_to "mount_refused")));
+  assert_that (List.length !walks) (equal_to 1)
 
 let test_battle_with_no_plausible_read_goes_on_from_before _ =
   let lasts = ref [] in
@@ -358,6 +403,12 @@ let () =
            "a battle started skips remaining route"
            >:: test_battle_stops_route_early;
            "wild battle flee restarts leg cleanly" >:: test_flee_restarts_leg;
+           "a flee after a move restores the travel"
+           >:: test_flee_restores_travel;
+           "a flee before a move restores the travel"
+           >:: test_flee_before_a_move_restores_travel;
+           "a restore that fails ends the walk"
+           >:: test_failed_restore_ends_the_walk;
            "no plausible read after a battle goes on from before it"
            >:: test_battle_with_no_plausible_read_goes_on_from_before;
            "unreadable minimap twice fails with map_pin_not_read"

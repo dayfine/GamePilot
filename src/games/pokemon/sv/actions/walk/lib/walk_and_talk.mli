@@ -43,6 +43,9 @@ type game_steps = {
   read_battle_slot : unit -> int option;
       (** {!Sv_readers.Battle_menu.read} when resolving a non-overworld
           interrupt during a waypoint route. *)
+  read_ride : unit -> Sv_readers.Ride_indicator.t option;
+      (** {!Sv_readers.Ride_indicator.read} with the main menu open, its probe
+          held only for the read, to mount again after an interrupt. *)
   submit : Wire.command list -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
       (** Run a batch of commands via {!Effects.race}, stopping on the first
@@ -68,9 +71,11 @@ val walk :
     [by]. With [ends_on_foot] (the checkpoint's last walk), a ride is left at
     the end. A walk that ends in a battle ({!Battle_start}) presses nothing
     after it, [ends_on_foot] or not, returns its [by], and flees no battle on
-    its route. Each leg after the first is skipped when the talk has already
-    started (a dialog box, or no overworld); the walk to the dialog is not
-    ([walk_failed] after 20 s).
+    its route. A mounted walk that fled a wild battle on its way mounts again if
+    the battle left the player on foot ({!Travel_change.remount}): on a route,
+    before a leg's camera turn, or on its walk into a dialog. Each leg after the
+    first is skipped when the talk has already started (a dialog box, or no
+    overworld); the walk to the dialog is not ([walk_failed] after 20 s).
 
     A mount the game refuses fails the walk with [mount_refused], the walk's
     name in its message ({!Travel_change}). *)

@@ -22,3 +22,13 @@ val check_interrupt :
 (** Called when a walk or ride leaves the overworld: waits for a wild-battle
     menu, flees back to the overworld, or reports that expected dialog started.
 *)
+
+val retry :
+  game_steps ->
+  flees_left:int ->
+  after_flee:(unit -> (unit, Engine_run.Failure.cause) result) ->
+  (unit -> (unit, Engine_run.Failure.cause) result) ->
+  (unit, Engine_run.Failure.cause) result
+(** [f ()]; when it fails off the overworld and a wild battle is fled
+    ({!check_interrupt}), [after_flee ()] (a ride mounted again) and [f] again,
+    at most [flees_left] times; else [f]'s failure. *)

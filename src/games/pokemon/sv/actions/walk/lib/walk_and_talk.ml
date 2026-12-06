@@ -29,6 +29,7 @@ type game_steps = {
     (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
   read_north_by_map : unit -> float option;
   read_battle_slot : unit -> int option;
+  read_ride : unit -> Sv_readers.Ride_indicator.t option;
   submit : Wire.command list -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
   now : unit -> float;
@@ -123,6 +124,11 @@ let walk_forward ?(by = Walk.On_foot) steps ~hold_ms =
   else
     Input.stick_with steps.submit (0., 1.) ~hold_ms ~release_ms:walk_release_ms
 
+let restore_travel steps ~name ~by () =
+  Travel_change.restore ~by ~log:(log steps ~name)
+    (Travel_change.menu_game_steps ~walk:(walk_steps steps ~name)
+       ~menu:(menu_steps steps ~name) ~read_ride:steps.read_ride)
+
 let map_walk_steps steps ~name ~map ~by ~expect_talk ~until :
     Map_walk.game_steps =
   let ride = Walk.mounted by in
@@ -136,6 +142,7 @@ let map_walk_steps steps ~name ~map ~by ~expect_talk ~until :
     face = face_heading steps ~name;
     walk_forward = walk_forward ~by steps;
     wait_ms = (fun ms -> Input.wait steps.submit ms);
+    restore_travel = restore_travel steps ~name ~by;
     log = steps.log;
   }
 
@@ -165,24 +172,14 @@ let play_sticks steps ~name moves =
       log steps ~name "reached the talk; the sticks left are skipped.")
     (play_stick steps) moves
 
-let try_flee steps ~name =
-  if (steps.read_screen ()).overworld then false
-  else
-    match check_interrupt steps ~name ~ride:true ~expect_talk:false () with
-    | Ok Map_walk.Fled -> true
-    | _ -> false
-
-let rec retry_on_wild_battle steps ~name ~flees_left f =
-  match f () with
-  | Ok () -> Ok ()
-  | Error _ as err ->
-      if flees_left > 0 && try_flee steps ~name then
-        retry_on_wild_battle steps ~name ~flees_left:(flees_left - 1) f
-      else err
+let retry_on_wild_battle steps ~name ~by ~flees_left f =
+  Wild_flee.retry (flee_steps steps ~name) ~flees_left
+    ~after_flee:(restore_travel steps ~name ~by)
+    f
 
 let play_leg steps ~name ~by ({ angle_deg; walk_ms } : Walk.leg) =
   let* () =
-    retry_on_wild_battle steps ~name ~flees_left:max_wild_flees (fun () ->
+    retry_on_wild_battle steps ~name ~by ~flees_left:max_wild_flees (fun () ->
         face_heading steps ~name ~heading_deg:angle_deg)
   in
   walk_forward ~by steps ~hold_ms:walk_ms;
@@ -210,22 +207,22 @@ let play_path steps ~name ~by ~until = function
 let then_log steps ~name line result =
   Result.map (fun () -> log steps ~name line) result
 
-let finish_dialog_race steps ~name ~mode ~stick =
+let finish_dialog_race steps ~name ~by ~mode ~stick =
   let step () =
     Story_walk.race_until_dialog ~stick ~race:(race_story steps)
       (walk_steps steps ~name) mode ~limit_ms:door_limit_ms
   in
   then_log steps ~name "a dialog box: the talk starts."
-    (retry_on_wild_battle steps ~name ~flees_left:max_wild_flees step)
+    (retry_on_wild_battle steps ~name ~by ~flees_left:max_wild_flees step)
 
-let finish_walk steps ~name = function
+let finish_walk steps ~name ~by = function
   | None -> Ok ()
   | Some (Walk.Dialog mode) ->
       then_log steps ~name "a dialog box: the talk starts."
         (Story_walk.until_dialog (walk_steps steps ~name) mode
            ~limit_ms:door_limit_ms)
   | Some (Walk.Dialog_race { mode; stick }) ->
-      finish_dialog_race steps ~name ~mode ~stick
+      finish_dialog_race steps ~name ~by ~mode ~stick
   | Some Walk.Enter_door ->
       then_log steps ~name "entered door (minimap gone)."
         (Story_walk.enter_door ~race:(race_story steps) (walk_steps steps ~name))
@@ -240,7 +237,7 @@ let walk steps ~name ~from ~ends_on_foot
   let* () = travel ~from ~into:by in
   if recenter then Camera_turn.recenter (turn_steps steps ~name);
   let* () = play_path steps ~name ~by ~until path in
-  let* () = finish_walk steps ~name until in
+  let* () = finish_walk steps ~name ~by until in
   (* Through a door the game puts the player on foot: no ride indoors. In a
      battle, no Plus. *)
   let after : Walk.travel = if until = Some Enter_door then On_foot else by in

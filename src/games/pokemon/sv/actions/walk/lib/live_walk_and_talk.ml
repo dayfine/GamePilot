@@ -202,6 +202,15 @@ let read_battle_slot_live ~picture () =
   in
   Option.bind frame Battle_menu.read
 
+(* The ride row's probe only for this read: the walks' recorded wire logs
+   hold none. *)
+let read_ride_live ~picture () =
+  let frame =
+    Effects.with_probes (Ride_indicator.probes ~picture) (fun () ->
+        Switch.Fresh_frame.read ())
+  in
+  Option.bind frame Ride_indicator.read
+
 let run ?(memory = memory ()) ~picture ~log t play =
   let cache = Hashtbl.create 4 in
   let last_pos = ref None and last_map = ref None in
@@ -213,6 +222,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
       read_north_by_map =
         read_north_by_map_live ~picture cache last_map last_pos;
       read_battle_slot = read_battle_slot_live ~picture;
+      read_ride = read_ride_live ~picture;
       submit = (fun cs -> ignore (Effects.submit cs : Wire.batch_done));
       race =
         (fun cs ~stop ->

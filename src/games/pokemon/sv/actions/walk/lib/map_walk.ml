@@ -37,6 +37,7 @@ type game_steps = {
   face : heading_deg:float -> (unit, Engine_run.Failure.cause) result;
   walk_forward : hold_ms:int -> unit;
   wait_ms : int -> unit;
+  restore_travel : unit -> (unit, Engine_run.Failure.cause) result;
   log : string -> unit;
 }
 
@@ -176,6 +177,7 @@ let rec after_walk steps ~name physics (w : Leg.waypoint) leg ~from ~heading
       let* resumes = resume ~name w ~resumes in
       log steps ~name
         (Printf.sprintf "resuming %s after fleeing wild battle." w.name);
+      let* () = steps.restore_travel () in
       let fresh = Leg.start physics w.pin ~stop_radius:w.stop_radius in
       let* read = read_near steps ~name physics ~from ~hold_ms in
       let next_pos = after_battle steps ~name ~from read in
@@ -219,6 +221,7 @@ and follow_leg steps ~name physics (w : Leg.waypoint) leg pos ~reckoned ~resumes
       Ok (Some pos, true, reckoned)
   | Fled ->
       let* resumes = resume ~name w ~resumes in
+      let* () = steps.restore_travel () in
       let fresh = Leg.start physics w.pin ~stop_radius:w.stop_radius in
       let* next_pos = steps.read_position ~last:pos in
       follow_leg steps ~name physics w fresh next_pos ~reckoned:0 ~resumes

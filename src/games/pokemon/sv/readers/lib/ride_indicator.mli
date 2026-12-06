@@ -20,10 +20,10 @@
     Where it differs: the fork's dark test
     (CommonTools/Images/SolidColorTest.cpp, channels summing to 100 at most)
     would not hold on console A's (20, 40, 45), which sums to 105; this reads
-    dark up to 250 and also tells the ride's yellow from anything else. Not
-    wired into the walks yet: SV AutoStory tracks how the player travels (its
-    Story_checkpoint); this is for recovering from a wrong mode, wired in when a
-    run first fails from one (user, 2026-12-05). *)
+    dark up to 250 and also tells the ride's yellow from anything else. SV
+    AutoStory tracks how the player travels (its Story_checkpoint); a mounted
+    walk reads this only after an interrupt, to mount again when it left the
+    player on foot (Sv_walk.Travel_change.remount). *)
 
 (** How the player travels, as the main menu's ride row shows it. *)
 type t =

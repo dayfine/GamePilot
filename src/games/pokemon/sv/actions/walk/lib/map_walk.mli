@@ -54,6 +54,10 @@ type game_steps = {
       (** Hold the left stick forward for [hold_ms] and release. *)
   wait_ms : int -> unit;
       (** Pause [ms] milliseconds before re-reading an unreadable minimap. *)
+  restore_travel : unit -> (unit, Engine_run.Failure.cause) result;
+      (** After an interrupt, before the leg restarts: get back into the walk's
+          travel ({!Travel_change.remount} for a mounted walk, nothing on foot).
+      *)
   log : string -> unit;  (** Log progress lines. *)
 }
 (** What waypoint walking reads and does in the game. *)
@@ -67,16 +71,16 @@ val walk_route :
   (unit, Engine_run.Failure.cause) result
 (** Walk [waypoints] in order using [by]'s physics. Stops early if
     [steps.check_interrupt ()] reports [Talk_started] or [Battle_started], and
-    restarts the current leg from a fresh position read after [Fled]. A far read
-    that comes back at the same spot is where the player is
-    ({!Walk_reads.read_near}), and estimates in a row carry over waypoints. A
-    first read more than 200 px from the first waypoint is read again near it,
-    and a battle with no plausible read after it goes on from where the walk
-    stood before it. With [start] (where the plan says the walk starts), a first
-    read more than 30 px from it gives way to [start] itself. A waypoint resumed
-    after more than four battles fails with [leg_interrupted]; the count starts
-    again at each waypoint. Returns [leg_off_target] or [map_pin_not_read] on
-    failure. *)
+    restarts the current leg after [Fled] ([steps.restore_travel] first) from a
+    fresh position read. A far read that comes back at the same spot is where
+    the player is ({!Walk_reads.read_near}), and estimates in a row carry over
+    waypoints. A first read more than 200 px from the first waypoint is read
+    again near it, and a battle with no plausible read after it goes on from
+    where the walk stood before it. With [start] (where the plan says the walk
+    starts), a first read more than 30 px from it gives way to [start] itself. A
+    waypoint resumed after more than four battles fails with [leg_interrupted];
+    the count starts again at each waypoint. Returns [leg_off_target] or
+    [map_pin_not_read] on failure. *)
 
 val of_travel : Sv_rules.Walk_args.travel -> Stick_walk.Move_method.t
 (** A plan walk's [by]: on foot walks, a ride rides, a dash dashes. *)

@@ -20,9 +20,9 @@
     save made while riding loads on foot is not verified, and no checkpoint
     saves while mounted. The fork reads the travel instead from the main menu
     (PokemonSV_AutoStoryTools.cpp), which costs a menu open per check; its
-    reader is ported ({!Sv_readers.Ride_indicator}) for a recovery from a wrong
-    mode, wired in when a run first fails from one. All input and reads use the
-    current effect handler, including a scripted offline run.
+    reader ({!Sv_readers.Ride_indicator}) is read only after an interrupt of a
+    mounted walk, to mount again ({!Sv_walk.Travel_change.remount}). All input
+    and reads use the current effect handler, including a scripted offline run.
 
     The game's save is [save] ({!Sv_actions.Live_tutorial_save} on the console):
     a plan's [save] event, which checkpoints 004 to 006 make first as the fork

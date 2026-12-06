@@ -1,5 +1,7 @@
 module Input = Sv_actions.Story_input
 
+let ( let* ) = Result.bind
+
 type screen = Story_walk.screen = { dialog : bool; overworld : bool }
 
 type game_steps = {
@@ -65,3 +67,18 @@ let check_interrupt steps ~ride ~expect_talk () =
     let ms = if ride then ride_battle_detect_ms else walk_battle_detect_ms in
     resolve_non_overworld steps ~expect_talk
       ~deadline:(steps.now () +. float_of_int ms)
+
+let fled steps =
+  if (steps.read_screen ()).overworld then false
+  else
+    match check_interrupt steps ~ride:true ~expect_talk:false () with
+    | Ok Map_walk.Fled -> true
+    | _ -> false
+
+let rec retry steps ~flees_left ~after_flee f =
+  match f () with
+  | Ok () -> Ok ()
+  | Error _ as err when flees_left <= 0 || not (fled steps) -> err
+  | Error _ ->
+      let* () = after_flee () in
+      retry steps ~flees_left:(flees_left - 1) ~after_flee f

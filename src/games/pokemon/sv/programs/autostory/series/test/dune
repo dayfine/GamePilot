@@ -91,6 +91,7 @@
   ../../../../assets/maps/los_platos_mesagoza.pgm
   ../../../../assets/maps/mesagoza_cortondo.pgm)
  (libraries
+  unix
   ounit2
   matchers
   yojson
