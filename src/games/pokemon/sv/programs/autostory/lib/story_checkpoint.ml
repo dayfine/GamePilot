@@ -43,10 +43,16 @@ let tracked_walk ~walk_and_talk ~travel ~last ~name walk =
    (Sv_readers.Ride_indicator's frames). *)
 let tracked_fly ~(backend : Wire.backend) ~walk_and_talk ~travel ~name ~zoom
     ~route =
-  let fly () = walk_and_talk (Walk_and_talk.fly ~name ~zoom ~route) in
-  (* The region's probes only while flying: the walks' recorded wire logs
-     hold none. *)
-  let probes = Sv_readers.Map_region.probes ~picture:backend.viewport in
+  let fly () =
+    walk_and_talk (fun steps ->
+        Overworld_menu.fly (Walk_and_talk.menu_steps steps ~name) ~zoom ~route)
+  in
+  (* The region's and the place menu's probes only while flying: the walks'
+     recorded wire logs hold none. *)
+  let probes =
+    Sv_readers.Map_region.probes ~picture:backend.viewport
+    @ Sv_readers.Map_place_menu.probes ~picture:backend.viewport
+  in
   let result = Effects.with_probes probes fly in
   if Result.is_ok result then travel := Sv_rules.Walk_args.On_foot;
   result
