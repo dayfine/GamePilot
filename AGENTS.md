@@ -146,6 +146,16 @@ for the user to spot check.
   qc-structural at its tip and merge it on APPROVED, whoever opened it. Don't leave it waiting
   for its author to get back to it. When several are ready, review and merge them in order,
   checking after each merge that the next one still merges cleanly.
+- **An agent merges only with `sh dev/review/merge_pr.sh N --message "<body>"`**, never with
+  `gh pr merge`, the merge API or the web page. It reads the gate at the PR's head and merges only
+  on `merge` or `merge (structural: <reason>)`, marking a draft ready itself; it passes that head's
+  SHA to GitHub, so a push in between fails the merge, and it sets the squash title
+  (`<PR title> (#N)`, or `--title`) and message. Anything else it refuses with the reason;
+  `--dry-run` only reports. Don't mark a PR ready in order to merge it. The user's own merges on
+  GitHub do not go through it and nothing blocks them: there is no required check or branch
+  protection. `sh dev/review/ungated_merges.sh [COUNT]` lists the recent merges that had no
+  APPROVED verdict at their head when they merged (on 2026-12-06, #801 and #807 merged that way
+  seconds after being marked ready).
 - Docs-only PRs (every file `.md` or under `docs/`) skip qc-structural. CI is still required, but
   a PR of prose only (every file a `.md` added or changed in place, outside `docs/guide/` and
   `.agents/`) needs only the `review-tools` check: no build reads such a file's text (user,

@@ -24,6 +24,7 @@ jobs:
         run: |
           sh dev/review/test_format_only_changes.sh
           sh dev/review/test_gate_row.sh
+          sh dev/review/test_merge_pr.sh
           python3 -m unittest dev/lib/test_run_diag.py
           python3 -m unittest dev/lib/test_probe_frame.py
       - name: Report formatting-only changes

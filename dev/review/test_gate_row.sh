@@ -126,5 +126,11 @@ check "a stale verdict is a draft" draft \
     "$(pr "$code" "$green" "$(review "$old" APPROVED)" | column 5)"
 check "a PR to rework is a draft" draft \
     "$(pr "$code" "$green" "$(review "$tip" NEEDS_REWORK)" | column 5)"
+late() { # merged at 03:00, with an APPROVED verdict at the tip posted at the time given
+    pr "$code" "$green" "$(review "$tip" APPROVED | sed "s/^{/{\"submittedAt\": \"$1\", /")" |
+        sed 's/^{/{"mergedAt": "2026-12-06T03:00:00Z", /'
+}
+check "a verdict posted before the merge counts" ok "$(late 2026-12-06T02:59:00Z | column 3)"
+check "a verdict posted after the merge does not" none "$(late 2026-12-06T04:00:00Z | column 3)"
 check "the title is the last column" t "$(pr "$code" "$green" "" | column 6)"
 exit $failures
