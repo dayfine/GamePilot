@@ -61,8 +61,9 @@ val walk_route :
     restarts the current leg from a fresh position read after [Battle_over]. A
     read farther from the last one than the hold could reach is a misread and is
     read again (3 times at most); a missed read after a whole hold goes on from
-    the spot the hold aimed at, at most twice in a row. Returns [leg_off_target]
-    or [map_pin_not_read] on failure. *)
+    the spot the hold aimed at, at most twice in a row. A camera turn that fails
+    over a wild battle turns again once the battle is over. Returns
+    [leg_off_target] or [map_pin_not_read] on failure. *)
 
 val of_travel : Sv_rules.Walk_args.travel -> Stick_walk.Move_method.t
 (** A plan walk's [by]: on foot walks, a ride rides. *)

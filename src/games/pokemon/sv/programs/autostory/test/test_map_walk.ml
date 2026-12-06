@@ -22,7 +22,9 @@ let wp ?(radius = 0.) name x y : Leg.waypoint =
   { name; pin = pt x y; stop_radius = radius }
 
 let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
-    ?(flee_on_step = -1) positions =
+    ?(flee_on_step = -1) ?(face_fails = 0) positions =
+  let face_fails = ref face_fails in
+  let battle_shown = ref false in
   let queue = ref positions in
   let walks = ref [] in
   let turns = ref [] in
@@ -39,7 +41,10 @@ let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
               Ok p);
       check_interrupt =
         (fun () ->
-          if !step_count >= talk_after then Ok MW.Talk_started
+          if !battle_shown then (
+            battle_shown := false;
+            Ok MW.Battle_over)
+          else if !step_count >= talk_after then Ok MW.Talk_started
           else if !step_count >= battle_after then Ok MW.Battle_started
           else if !step_count = flee_on_step && not !fled_once then (
             fled_once := true;
@@ -48,7 +53,11 @@ let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
       face =
         (fun ~heading_deg ->
           turns := heading_deg :: !turns;
-          Ok ());
+          if !face_fails > 0 then (
+            decr face_fails;
+            battle_shown := true;
+            Error (Engine_run.Failure.cause "direction_unread" "no N"))
+          else Ok ());
       walk_forward =
         (fun ~hold_ms ->
           incr step_count;
@@ -191,10 +200,43 @@ let test_unmeasured_method_fails _ =
           (fun (c : Engine_run.Failure.cause) -> Some c.code)
           (equal_to "bad_args")))
 
+(* A wild battle began during the camera turn; the battle is
+   fought (check_interrupt), then the turn is made again. *)
+let turn_into_battle () =
+  let steps, turns, walks =
+    fake_game_steps ~face_fails:1 [ Some (pt 100. 100.); Some (pt 100. 71.) ]
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Walk [ wp "north" 100. 70. ] in
+  (res, List.rev !turns, !walks)
+
+let test_turn_into_battle_walks_on _ =
+  let res, _, _ = turn_into_battle () in
+  assert_that res (is_ok_and_holds (equal_to ()))
+
+let test_turn_into_battle_turns_again _ =
+  let _, turns, _ = turn_into_battle () in
+  assert_that turns (equal_to [ 0.; 0. ])
+
+let test_turn_failing_again_fails _ =
+  let steps, _, _ =
+    fake_game_steps ~face_fails:2 [ Some (pt 100. 100.); Some (pt 100. 71.) ]
+  in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Walk [ wp "north" 100. 70. ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that res (is_error_and_holds (equal_to "direction_unread"))
+
 let () =
   run_test_tt_main
     ("Sv_autostory.Map_walk"
     >::: [
+           "a turn into a wild battle walks on after it"
+           >:: test_turn_into_battle_walks_on;
+           "a turn into a wild battle turns again"
+           >:: test_turn_into_battle_turns_again;
+           "a turn that fails again after the battle fails"
+           >:: test_turn_failing_again_fails;
            "two waypoints with drift correction"
            >:: test_two_waypoints_and_correction;
            "talk started skips remaining route" >:: test_talk_stops_route_early;
