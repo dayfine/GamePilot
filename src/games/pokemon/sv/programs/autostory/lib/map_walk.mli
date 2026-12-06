@@ -54,6 +54,7 @@ type game_steps = {
 (** What waypoint walking reads and does in the game. *)
 
 val walk_route :
+  ?start:Stick_walk.Map_leg.point ->
   game_steps ->
   name:string ->
   by:Stick_walk.Move_method.t ->
@@ -61,7 +62,21 @@ val walk_route :
   (unit, Engine_run.Failure.cause) result
 (** Walk [waypoints] in order using [by]'s physics. Stops early if
     [steps.check_interrupt ()] reports [Talk_started] or [Battle_started], and
-    restarts the current leg from a fresh position read after [Fled]. A first
-    read more than 200 px from the first waypoint is read again near it, and a
-    battle with no plausible read after it goes on from where the walk stood
-    before it. Returns [leg_off_target] or [map_pin_not_read] on failure. *)
+    restarts the current leg from a fresh position read after [Fled]. A far read
+    that comes back at the same spot is where the player is
+    ({!Walk_reads.read_near}), and estimates in a row carry over waypoints. A
+    first read more than 200 px from the first waypoint is read again near it,
+    and a battle with no plausible read after it goes on from where the walk
+    stood before it. With [start] (where the plan says the walk starts), a first
+    read more than 30 px from it gives way to [start] itself. A waypoint resumed
+    after more than four battles fails with [leg_interrupted]. Returns
+    [leg_off_target] or [map_pin_not_read] on failure. *)
+
+val of_travel : Sv_rules.Walk_args.travel -> Stick_walk.Move_method.t
+(** A plan walk's [by]: on foot walks, a ride rides. *)
+
+val of_point : Sv_rules.Walk_args.point -> Stick_walk.Map_leg.point
+(** A plan walk's map point. *)
+
+val of_waypoint : Sv_rules.Walk_args.waypoint -> Stick_walk.Map_leg.waypoint
+(** A plan walk's waypoint, for {!walk_route}. *)
