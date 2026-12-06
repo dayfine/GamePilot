@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 02.02-train-to-wild-area-station --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 03.05-motostoke-sonia --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -70,13 +70,18 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 01.25-max-lair-explanation | Hear the Dynamax Adventure explanation and let Peony leave |
 | 02.01-max-lair-to-crown-tundra-station | Walk from the Max Lair to Crown Tundra Station |
 | 02.02-train-to-wild-area-station | Take the train from Crown Tundra Station to the Wild Area Station |
+| 03.01-deposit-team | Put the level 65 team in Box 1 inside the Wild Area Station |
+| 03.02-pick-up-fence-note | Box Sobble and walk to the note by the Meetup Spot fence |
+| 03.03-lose-to-onix | Lose to the Onix, take the escort and climb into Motostoke |
+| 03.04-withdraw-team | Take the level 65 team back out of Box 1 in Motostoke |
+| 03.05-motostoke-sonia | Sonia at Motostoke's Pokémon Center, then Leon at the lift |
 
-<!-- plans: 589b38691362 -->
+<!-- plans: a935b5cb5638 -->
 <!-- /generated -->
 
 ## When it stops
 
-Stops inside Crown Tundra Station, after walking back from the Max Lair.
+Stops inside the Wild Area Station with only the two story Pokémon (Slowpoke and Sobble) in the party: the level 65 team waits in Box 1 while the next checkpoints lose to a wild Pokémon on purpose, which is the quickest way to Motostoke.
 
 Between `01.25-max-lair-explanation` and `02.01-max-lair-to-crown-tundra-station` the game is
 played by hand. Run a few Dynamax Adventures and catch a few level 65 Pokémon: they are the team the
@@ -86,6 +91,9 @@ you there. 02.01 starts from that save.
 
 `02.01` aims the camera at the station's lit clock before its last leg, so the station must be in
 view at that point: it fails with `landmark_not_seen` if fog or a wild Pokémon hides the clock.
+
+`03.01` expects the party as the Max Lair left it (Starmie, Slowpoke, Magneton, Sobble, Combusken)
+and Box 1's first three columns empty; its plan names the party rows it boxes.
 
 <!-- preflight: SwSh's plans state no pre-flight -->
 

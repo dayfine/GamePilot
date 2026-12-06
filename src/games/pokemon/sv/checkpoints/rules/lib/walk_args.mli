@@ -16,6 +16,10 @@ type stick_move = {
       (** Left stick X in [[-1., 1.]] (negative left, positive right). *)
   y : float;  (** Left stick Y in [[-1., 1.]] (negative down, positive up). *)
   hold_ms : int;  (** How long the stick is held, 800 ms released after. *)
+  jump : bool;
+      (** B held with the stick (a plan's ["jump"] after the time): a jump, as
+          the fork boards Cascarrafa's lift (PokemonSV_AutoStory_Segment_16.cpp,
+          checkpoint 35). *)
 }
 (** One camera-relative stick move, for indoor walks with no minimap compass. *)
 
@@ -83,6 +87,14 @@ type until =
       (** A plan's ["end": "enter_door"]: push straight forward until the
           overworld minimap disappears, sweeping alternately left and right on
           retry if blocked by a door frame. *)
+  | Battle
+      (** A plan's ["end": "battle"], after a [route] alone: the walk ends when
+          a battle's action menu shows, and no battle is fled (a Titan cannot
+          be). As the fork's overworld walk that stops at a battle
+          (PokemonSV_AutoStoryTools.cpp): the stick held forward (40 s at most)
+          until the minimap goes, then up to 60 s for the battle menu, A on each
+          dialog box on the way. The walk leaves the player in the battle, so no
+          Plus is pressed after it. *)
 
 type t = {
   by : travel;  (** How the whole walk travels. *)

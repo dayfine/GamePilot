@@ -1,5 +1,5 @@
 type leg = Engine_rules.Stick_leg.t = { angle_deg : float; walk_ms : int }
-type stick_move = { x : float; y : float; hold_ms : int }
+type stick_move = { x : float; y : float; hold_ms : int; jump : bool }
 type point = { x : float; y : float }
 type waypoint = { name : string; pin : point; stop_radius : float }
 type travel = On_foot | Ride
@@ -12,6 +12,7 @@ type until =
   | Dialog of mode
   | Dialog_race of { mode : mode; stick : float * float }
   | Enter_door
+  | Battle
 
 type t = { by : travel; recenter : bool; path : path; until : until option }
 
@@ -54,12 +55,14 @@ let until_words = function
   | Some (Dialog_race { mode; stick = x, y }) ->
       [ Printf.sprintf "until dialog_race(%.1f,%.1f)" x y; mode_name mode ]
   | Some Enter_door -> [ "until enter_door" ]
+  | Some Battle -> [ "until battle" ]
 
 let waypoint_text (w : waypoint) =
   Printf.sprintf "%s(%.0f,%.0f)" w.name w.pin.x w.pin.y
 
-let stick_text ({ x; y; hold_ms } : stick_move) =
-  Printf.sprintf "stick(%.1f,%.1f,%dms)" x y hold_ms
+let stick_text ({ x; y; hold_ms; jump } : stick_move) =
+  Printf.sprintf "stick(%.1f,%.1f,%dms%s)" x y hold_ms
+    (if jump then ", jump" else "")
 
 let path_words = function
   | Legs legs -> List.map Engine_rules.Stick_leg.to_string legs

@@ -1,0 +1,24 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts inside the Wild Area Station where 02.02 saves, with the party Starmie 65, Slowpoke 12, Magneton 65, Sobble 11, Combusken 65 and Box 1 empty. Boxes the three level 65s so the next checkpoint can lose to the Wild Area's Onix and take the Meetup Spot's escort to Motostoke."
+  },
+  "checkpoint": {
+    "id": "03.01-deposit-team",
+    "title": "Put the level 65 team in Box 1 inside the Wild Area Station",
+    "events": [
+      {
+        "id": "deposit_level_65s",
+        "kind": "game_action",
+        "action": "deposit_party",
+        "why": "X menu, Pokémon, R for the box: Starmie, Magneton and Combusken (party rows 0, 2, 4) go into Box 1, leaving Slowpoke and Sobble to black out against the Onix.",
+        "args": {
+          "party_rows": [0, 2, 4]
+        }
+      }
+    ]
+  }
+}

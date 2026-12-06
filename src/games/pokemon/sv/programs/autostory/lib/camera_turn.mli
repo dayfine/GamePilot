@@ -17,11 +17,17 @@
     when the N does not read; here an objective marker in the target's direction
     may hide it (the Academy's, facing north from its flypoint): a turn whose N
     vanishes right after a push toward the target has arrived, and a turn whose
-    N never read nudges the camera clockwise once (400 ms) and reads again. *)
+    N never read nudges the camera clockwise once (400 ms) and reads again. A
+    wild Pokémon's icon on the N turns with it, so an N still hidden after the
+    nudge is read again after 1 s, up to 3 times, before the turn fails. *)
 
 type game_steps = {
   read_north : unit -> float option;
       (** {!Sv_readers.Radar_north.read} on the latest frame: the N's angle. *)
+  read_north_by_map : unit -> float option;
+      (** The N's angle from the minimap matched against the map near the player
+          ({!Sv_readers.Minimap_heading.read}), for an N the nudge and the waits
+          did not uncover; [None] where no map is known. *)
   submit : Sv_actions.Story_input.submit;
   unlock_minimap : unit -> (unit, Engine_run.Failure.cause) result;
       (** The fork's unlock: the map opened, the right stick's click twice, B,

@@ -26,7 +26,11 @@ let default_motion : motion_config = Walk_monitor.default_config
 
 type game_steps = {
   submit : Wire.command -> unit;
-  race : Wire.command -> stop:(motion_frame -> bool) -> race_outcome;
+  race :
+    Wire.command ->
+    stop:(motion_frame -> bool) ->
+    until_screen:bool ->
+    race_outcome;
   confirm_control : unit -> (unit, Failure.cause) result;
   read_screen : unit -> screen;
   log : string -> unit;
@@ -59,30 +63,6 @@ type walk_tracker = {
 let make_tracker () =
   { completed = 0; elapsed_ms = 0; slide_heading_deg = None }
 
-let min_resume_ms = 250
-
-let rec drop n xs =
-  if n <= 0 then xs else match xs with [] -> [] | _ :: tl -> drop (n - 1) tl
-
-let remaining_legs ~has_endpoint legs ~completed ~elapsed_ms =
-  match drop completed legs with
-  | [] -> []
-  | leg :: rest ->
-      let rem_ms = leg.Engine_rules.Stick_leg.walk_ms - elapsed_ms in
-      if rest = [] && has_endpoint then
-        [ { leg with walk_ms = max min_resume_ms rem_ms } ]
-      else if rem_ms >= min_resume_ms then { leg with walk_ms = rem_ms } :: rest
-      else rest
-
-let remaining_walk (walk : Swsh_rules.walk) tracker =
-  let has_endpoint = Option.is_some walk.endpoint in
-  let legs =
-    remaining_legs ~has_endpoint walk.legs ~completed:tracker.completed
-      ~elapsed_ms:tracker.elapsed_ms
-  in
-  let earliest_end_ms = max 0 (walk.earliest_end_ms - tracker.elapsed_ms) in
-  { walk with legs; wait_before_ms = 0; earliest_end_ms }
-
 let make_monitor ~motion ~style ~leg_index ~heading_deg =
   let detect_wall_slide = style = Swsh_rules.Steer in
   Walk_monitor.create ~config:motion ~detect_wall_slide ~leg_index ~heading_deg
@@ -112,7 +92,9 @@ let race_hold ~stop_on_stall steps tracker monitor ~degrees duration_ms =
     Switch.Stick_tilt.tilt ~degrees ~duration_ms ~release_ms:0 ()
     |> Result.map_error (Failure.cause ~repeats:true "walk_stick")
   in
-  let outcome = steps.race cmd ~stop:(Walk_monitor.step monitor) in
+  let outcome =
+    steps.race cmd ~stop:(Walk_monitor.step monitor) ~until_screen:false
+  in
   Walk_monitor.flush_logs steps.log monitor;
   sync_tracker tracker monitor;
   finish_race ~stop_on_stall steps monitor outcome
@@ -163,19 +145,67 @@ let last_leg_steps steps tracker monitor degrees =
       read_at_ms = (fun screen -> screen.at_ms);
     }
 
+(* A transition's first frames can read as another endpoint: the white fade
+   into Motostoke rises from the bottom of the screen and first reads as a
+   white dialog box (03.03, 2026-12-06). An unexpected endpoint is read again a
+   few times before it counts. *)
+let settle_polls = 5
+let settle_poll_ms = 200
+
+let settled_check steps tracker endpoint ~held_ms =
+  let rec poll n =
+    let verdict = check tracker endpoint 0 (steps.read_screen ()) ~held_ms in
+    match verdict with
+    | Some (Error { Failure.code = "walk_wrong_end"; _ }) when n > 0 ->
+        steps.submit (Wire.Wait { wait_ms = settle_poll_ms });
+        poll (n - 1)
+    | _ -> verdict
+  in
+  poll settle_polls
+
+(* The last leg is one hold that the race ends on the first frame off the
+   overworld, so the stick never lets go before its endpoint. Holding it in
+   250 ms slices with a screen read between them let the stick fall back to
+   neutral each slice: the player stuttered across the Wild Area and covered
+   less ground, so 03.02's walk to the fence note fell short on 2 of 5
+   attempts (2026-12-06). *)
+let run_held_last steps ~tracker monitor endpoint
+    (leg : Engine_rules.Stick_leg.t) =
+  let* cmd =
+    Switch.Stick_tilt.tilt ~degrees:leg.angle_deg ~duration_ms:leg.walk_ms
+      ~release_ms:0 ()
+    |> Result.map_error (Failure.cause ~repeats:true "walk_stick")
+  in
+  let outcome =
+    steps.race cmd ~stop:(Walk_monitor.step monitor) ~until_screen:true
+  in
+  Walk_monitor.flush_logs steps.log monitor;
+  sync_tracker tracker monitor;
+  let held_ms =
+    match outcome with
+    | Finished -> leg.walk_ms
+    | Stopped _ -> tracker.elapsed_ms
+  in
+  match (settled_check steps tracker endpoint ~held_ms, outcome) with
+  | Some result, _ -> result
+  | None, Finished -> Error (timed_out endpoint leg.walk_ms)
+  | None, Stopped frame -> stall_error steps monitor frame
+
 let run_last steps ~tracker ~motion ~style ~leg_index endpoint earliest_end_ms
     (leg : Engine_rules.Stick_leg.t) =
   let monitor =
     make_monitor ~motion ~style ~leg_index ~heading_deg:leg.angle_deg
   in
-  let game_steps = last_leg_steps steps tracker monitor leg.angle_deg in
-  match
-    Last_leg.play game_steps ~budget:Command_time ~duration_ms:leg.walk_ms
-      ~check:(check tracker endpoint earliest_end_ms)
-  with
-  | Error cause -> Error cause
-  | Ok (Ended outcome) -> outcome
-  | Ok (Spent _) -> Error (timed_out endpoint leg.walk_ms)
+  if earliest_end_ms <= 0 then run_held_last steps ~tracker monitor endpoint leg
+  else
+    let game_steps = last_leg_steps steps tracker monitor leg.angle_deg in
+    match
+      Last_leg.play game_steps ~budget:Command_time ~duration_ms:leg.walk_ms
+        ~check:(check tracker endpoint earliest_end_ms)
+    with
+    | Error cause -> Error cause
+    | Ok (Ended outcome) -> outcome
+    | Ok (Spent _) -> Error (timed_out endpoint leg.walk_ms)
 
 let preceding_steps ~stop_on_stall steps ~tracker ~motion ~style current_leg =
   let before_leg index _ = current_leg := index in
@@ -204,7 +234,9 @@ let walk_legs ~stop_on_stall steps ~tracker ~motion (walk : Swsh_rules.walk)
 let interrupted_walk walk tracker cause =
   Interrupted
     {
-      remaining = remaining_walk walk tracker;
+      remaining =
+        Walk_remaining.walk walk ~completed:tracker.completed
+          ~elapsed_ms:tracker.elapsed_ms;
       stalled = cause.Failure.code = "walk_stalled";
       slide_heading_deg = tracker.slide_heading_deg;
       cause;
