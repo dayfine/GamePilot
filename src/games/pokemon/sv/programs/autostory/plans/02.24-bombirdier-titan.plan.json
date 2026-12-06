@@ -33,9 +33,10 @@
       {
         "id": "battle_bombirdier",
         "kind": "titan_battle",
-        "why": "Bombirdier's two phases, the second to the closing talk, as the fork",
+        "why": "Bombirdier's two phases, the second (a partner beside the lead: a double battle) to the closing talk, as the fork",
         "args": {
-          "phases": 2
+          "phases": 2,
+          "double_phases": [2]
         }
       },
       {
