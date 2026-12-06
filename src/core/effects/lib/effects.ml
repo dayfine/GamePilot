@@ -151,3 +151,41 @@ let with_probes probes f =
   | exception e ->
       release ();
       raise e
+
+(* A wait on the game, where a program over its time is stopped. Replace is
+   not: it ends a race the program already started. *)
+let waits_on_game : type a. a Effect.t -> bool = function
+  | Submit _ | Submit_at _ | Await _ | Race _ | Race_held _ -> true
+  | _ -> false
+
+let within_time ~limit_ms f =
+  (* The cut: raised at [f]'s wait past the limit, and caught by this call
+     alone, so a [within_time] nested in [f] cannot take it for its own. *)
+  let exception Past_time_limit in
+  (* The clock starts at [f]'s first wait on the game, so a handler that never
+     waits reads no clock. *)
+  let deadline = ref None and cut = ref false in
+  let past_deadline () =
+    let t = now () in
+    match !deadline with
+    | Some d -> t >= d
+    | None ->
+        deadline := Some (t +. float_of_int limit_ms);
+        false
+  in
+  let effc : type b. b Effect.t -> ((b, _) Effect.Deep.continuation -> _) option
+      =
+   fun eff ->
+    if (not !cut) && waits_on_game eff && past_deadline () then
+      Some
+        (fun k ->
+          cut := true;
+          Effect.Deep.discontinue k Past_time_limit)
+    else None
+  in
+  Effect.Deep.match_with f ()
+    {
+      retc = Option.some;
+      exnc = (function Past_time_limit -> None | e -> raise e);
+      effc;
+    }

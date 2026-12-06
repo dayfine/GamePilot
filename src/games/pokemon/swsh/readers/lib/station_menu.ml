@@ -1,10 +1,13 @@
-(* Wedgehurst Station DLC destination menu (measured on Shield console B,
-   2026-12-02, station-crown-tundra.jpg at 1920x1080 native):
-   3-row white rounded card on the right above the white dialog box:
-   - Row 0: "Armor Station" (selected black pill, right quiet region black)
-   - Row 1: "Crown Tundra Station" (text extends into x=1410..1535, lowering
-     mean / raising stddev compared to blank white)
-   - Row 2: "Never mind" (right region x=1410..1535 is blank pure white) *)
+(* The trains' 3-row destination card (measured on Shield console B at 1920x1080
+   native): a white rounded card on the right above the white dialog box.
+   - Wedgehurst Station's DLC staff (2026-12-02, station-crown-tundra.jpg):
+     "Armor Station" / "Crown Tundra Station" / "Never mind".
+   - Crown Tundra Station's ticket gate (2026-12-05,
+     station-crown-tundra-gate.jpg): "Wedgehurst Station" / "Wild Area Station"
+     / "Quit".
+   Row 0 is selected (a black pill whose right end, x=1545..1565, is black past
+   either label); row 1's label reaches into x=1410..1535 (text on white); row 2
+   is blank white there. *)
 
 let top_id = "swsh.station_card_top"
 let bottom_id = "swsh.station_card_bottom"
@@ -13,7 +16,7 @@ let row1_right_id = "swsh.station_row1_right"
 let row2_right_id = "swsh.station_row2_right"
 let top_box : Switch.Native_box.t = { x = 1180; y = 622; w = 360; h = 12 }
 let bottom_box : Switch.Native_box.t = { x = 1180; y = 824; w = 360; h = 14 }
-let row0_pill_box : Switch.Native_box.t = { x = 1440; y = 658; w = 95; h = 22 }
+let row0_pill_box : Switch.Native_box.t = { x = 1545; y = 660; w = 20; h = 20 }
 
 let row1_right_box : Switch.Native_box.t =
   { x = 1410; y = 715; w = 125; h = 38 }

@@ -20,6 +20,7 @@ val run_series :
 val replay :
   ?reload:bool ->
   ?save_end:bool ->
+  ?check_game:bool ->
   string ->
   string ->
   string list ->
@@ -30,6 +31,7 @@ val replay :
     [~reload:true] when the wire log was recorded after a save reload (e.g.
     verification run 2/3 or a retry), and [~save_end:true] when it was recorded
     with [--save-after-pass]. Returns the checkpoint outcome when the wire
-    requests agree. A live first attempt's check that the run's game runs
-    ({!Switch.Running_game}, on HOME) is not replayed: the logs so far were
-    recorded before it. *)
+    requests agree. Pass [~check_game:true] when the log was recorded with a
+    live first attempt's check that the run's game runs ({!Switch.Running_game},
+    on HOME), which a checkpoint past 00.00-new-game makes when it does not
+    reload; logs recorded before that check leave it out. *)
