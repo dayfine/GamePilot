@@ -6,56 +6,31 @@
     "phase": "verified",
     "retries": 2,
     "source": "PA 025 (first half), PokemonSV_AutoStory_Segment_11.cpp (checkpoint_25)",
-    "notes": "Starts on foot at the Cortondo (West) Pokecenter where 02.04-cortondo-gym-reception ends. Mounts Koraidon or Miraidon (+), rides north up the hill to the Olive Roll NPC, enters the Olive Roll arena, defeats the first optional trainer (NPC 1), Auto Heals the lead Pokemon, backs out of the Olive Roll challenge (Y) so the player stands right in front of the Olive Roll NPC, and ends with the main menu open. It still mounts and dismounts with its own Plus presses, its walks on foot to the runner: with by ride the mount would come after the first L press, not before it as its recorded wire log holds; it moves to by ride when it is next run on the console."
+    "notes": "Starts on foot at the Cortondo (West) Pokecenter where 02.04-cortondo-gym-reception ends. Rides Koraidon or Miraidon (the walks mount, each recentering the camera with L first, and a dismount gets off at the NPC) north up the hill to the Olive Roll NPC, enters the Olive Roll arena, defeats the first optional trainer (NPC 1), Auto Heals the lead Pokemon, backs out of the Olive Roll challenge (Y) so the player stands right in front of the Olive Roll NPC, and ends with the main menu open."
   },
   "checkpoint": {
     "id": "02.05-olive-roll-trainer-1",
     "title": "Ride to Olive Roll arena and defeat Trainer 1",
     "events": [
       {
-        "id": "mount_ride",
-        "kind": "press_button",
-        "why": "mount Koraidon or Miraidon before riding up the hill to the Olive Roll NPC",
-        "args": {
-          "button": "Plus",
-          "wait_ms": 1500
-        }
-      },
-      {
-        "id": "center_camera_start",
-        "kind": "press_button",
-        "why": "press L to snap the camera behind the player facing west away from Cortondo (West) Pokecenter",
-        "args": {
-          "button": "L",
-          "count": 1,
-          "wait_ms": 800
-        }
-      },
-      {
-        "id": "face_north_path",
+        "id": "ride_onto_road",
         "kind": "walk",
-        "why": "ride northwest onto the wide dirt road west of Cortondo (West) Pokecenter (avoids the telephone pole and Jigglypuff grass to the east)",
+        "why": "ride northwest onto the wide dirt road west of Cortondo (West) Pokecenter, the camera recentered behind the player first (avoids the telephone pole and Jigglypuff grass to the east)",
         "args": {
+          "by": "ride",
+          "recenter": true,
           "sticks": [
             [0.40, 0.92, 900]
           ]
         }
       },
       {
-        "id": "center_camera_north",
-        "kind": "press_button",
-        "why": "press L to swing the camera behind the player so minimap N is clear of the quest marker",
-        "args": {
-          "button": "L",
-          "count": 1,
-          "wait_ms": 800
-        }
-      },
-      {
         "id": "ride_to_olive_roll_npc",
         "kind": "walk",
-        "why": "ride northwest (310 deg, 2200 ms) onto the dirt road, then ride 48.0 deg NE up to ~2 m in front of the Olive Roll NPC",
+        "why": "with the camera recentered so minimap N is clear of the quest marker, ride northwest (310 deg, 2200 ms) onto the dirt road, then 48.0 deg NE up to ~2 m in front of the Olive Roll NPC",
         "args": {
+          "by": "ride",
+          "recenter": true,
           "legs": [
             [310.0, 2200],
             [48.0, 2700]
@@ -64,12 +39,8 @@
       },
       {
         "id": "dismount_at_npc",
-        "kind": "press_button",
-        "why": "dismount Koraidon or Miraidon right in front of the Olive Roll NPC before walking into her on foot",
-        "args": {
-          "button": "Plus",
-          "wait_ms": 1500
-        }
+        "kind": "dismount",
+        "why": "get off Koraidon or Miraidon right in front of the Olive Roll NPC before walking into her on foot"
       },
       {
         "id": "walk_to_olive_roll_npc",

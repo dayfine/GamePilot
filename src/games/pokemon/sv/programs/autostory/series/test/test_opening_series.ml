@@ -159,20 +159,44 @@ let cortondo_gym_battle_plan =
    pass's wire log, which started without a reload. *)
 let fly_blueberry_to_academy_plan = "fly_blueberry_to_academy.plan.json"
 
+(* One walk by ride that mounts itself: console A's pass of this probe on
+   Scarlet (zh-Hant, 2026-12-05) from the Blueberry Academy bridge on foot,
+   flying to Naranja/Uva Academy, then a single walk by ride (Plus, 1.5 s, the
+   camera to north, the stairs, the front doors), ending on foot in the
+   Entrance Hall with no Plus after the door. *)
+let ride_into_academy_plan = "ride_into_academy.plan.json"
+
 let bus_stop_to_mossui_plan =
   Filename.concat plan_dir "02.11-bus-stop-to-mossui.plan.json"
 
 let nemona_battle_plan =
   Filename.concat plan_dir "01.04-nemona-battle.plan.json"
 
+(* The events before the one named [before_event] (all with none): a plan's
+   events added after its wire log was recorded, which the next fresh
+   playthrough covers. *)
+let up_to_event before_event events =
+  let open Yojson.Safe.Util in
+  match before_event with
+  | None -> events
+  | Some id ->
+      let rec take = function
+        | [] -> assert_failure ("no event " ^ id ^ " in the plan")
+        | event :: _ when to_string (member "id" event) = id -> []
+        | event :: rest -> event :: take rest
+      in
+      take events
+
 (* These recordings include opening the menu at checkpoint end. Replay that
    ending against the original wire requests while keeping the route in sync
    with the shipped plan. The Mossui recording exercises ensure_overworld. *)
-let with_recorded_menu plan run =
+let with_recorded_menu ?before_event plan run =
   let open Yojson.Safe.Util in
   let plan = Yojson.Safe.from_file plan in
   let checkpoint = member "checkpoint" plan in
-  let events = to_list (member "events" checkpoint) in
+  let events =
+    up_to_event before_event (to_list (member "events" checkpoint))
+  in
   let ending, earlier =
     match List.rev events with
     | last :: rest -> (Some (to_string (member "kind" last)), rest)
@@ -198,13 +222,13 @@ let with_recorded_menu plan run =
       run path)
 
 let replay ?(reload = false) ?(save_end = false) ?(plan = plan) ?(options = [])
-    ?(recorded_menu = false) log code _ =
+    ?(recorded_menu = false) ?before_event log code _ =
   let run path =
     assert_that
       (Runs.replay ~reload ~save_end log path options)
       (is_ok_and_holds (equal_to ~printer:string_of_int code))
   in
-  if recorded_menu then with_recorded_menu plan run else run plan
+  if recorded_menu then with_recorded_menu ?before_event plan run else run plan
 
 let replay_at_menu = replay ~recorded_menu:true
 
@@ -307,9 +331,12 @@ let () =
                  "directors_office.wire.jsonl" 0;
            "recorded Dorm"
            >:: replay_at_menu ~save_end:true ~plan:dorm_plan "dorm.wire.jsonl" 0;
-           "recorded Treasure Hunt"
+           (* Recorded before get_off_ride: its log ends riding, and the saves
+              are past it, so the dismount is covered at the next fresh
+              playthrough. *)
+           "recorded Treasure Hunt (up to its dismount)"
            >:: replay_at_menu ~save_end:true ~plan:treasure_hunt_plan
-                 "treasure_hunt.wire.jsonl" 0;
+                 ~before_event:"get_off_ride" "treasure_hunt.wire.jsonl" 0;
            "recorded Mesagoza West Gate"
            >:: replay_at_menu ~save_end:true ~plan:mesagoza_west_gate_plan
                  "mesagoza_west_gate.wire.jsonl" 0;
@@ -344,6 +371,10 @@ let () =
            >:: replay ~plan:fly_blueberry_to_academy_plan
                  ~options:[ "language=zh-Hant" ]
                  "fly_blueberry_to_academy.wire.jsonl" 0;
+           "a walk by ride mounts itself and rides in through the doors"
+           >:: replay ~plan:ride_into_academy_plan
+                 ~options:[ "language=zh-Hant" ] "ride_into_academy.wire.jsonl"
+                 0;
            "recorded pass" >:: replay "opening.wire.jsonl" 0;
            "recorded lost stand" >:: replay "still_seated.wire.jsonl" 1;
            "pre-save repeat refused before backend setup" >:: no_repeat;
