@@ -217,20 +217,6 @@ let test_far_first_read_is_read_again_near_the_waypoint _ =
     (equal_to [ None; Some (pt 100. 70.); Some (pt 100. 100.) ]);
   assert_that (List.length !walks) (equal_to 1)
 
-let test_far_first_read_gives_way_to_the_plan_start _ =
-  let lasts = ref [] in
-  let steps, _, walks =
-    fake_game_steps ~lasts [ Some (pt 539. 892.); Some (pt 100. 71.) ]
-  in
-  let res =
-    MW.walk_route ~start:(pt 100. 100.) steps ~name:"test" ~by:Walk
-      [ wp "north" 100. 70. ]
-  in
-  assert_that res (is_ok_and_holds (equal_to ()));
-  assert_that (List.rev !lasts)
-    (equal_to [ Some (pt 100. 100.); Some (pt 100. 100.) ]);
-  assert_that (List.length !walks) (equal_to 1)
-
 let test_unmeasured_method_fails _ =
   let steps, _, _ = fake_game_steps [] in
   let res = MW.walk_route steps ~name:"test" ~by:Glide [ wp "goal" 100. 70. ] in
@@ -266,8 +252,6 @@ let () =
            >:: test_arrival_on_estimate_reads_near_it;
            "a first read far from the first waypoint is read again near it"
            >:: test_far_first_read_is_read_again_near_the_waypoint;
-           "a first read far from the plan's start gives way to the start"
-           >:: test_far_first_read_gives_way_to_the_plan_start;
            "unmeasured move method fails with bad_args"
            >:: test_unmeasured_method_fails;
          ])

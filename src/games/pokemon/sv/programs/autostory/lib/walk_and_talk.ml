@@ -193,11 +193,10 @@ let play_legs steps ~name legs =
 
 let play_path steps ~name ~by ~until = function
   | Walk.Legs legs -> play_legs steps ~name legs
-  | Walk.Route { map; start; waypoints } ->
+  | Walk.Route { map; waypoints } ->
       let ride = by = Walk.Ride in
       let expect_talk = Option.is_some until || not ride in
       Map_walk.walk_route
-        ?start:(Option.map Map_walk.of_point start)
         (map_walk_steps steps ~name ~map ~ride ~expect_talk ~until)
         ~name ~by:(Map_walk.of_travel by)
         (List.map Map_walk.of_waypoint waypoints)
