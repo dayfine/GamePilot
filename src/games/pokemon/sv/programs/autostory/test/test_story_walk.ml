@@ -289,12 +289,13 @@ let test_ensure_overworld_times_out_in_dialog _ =
   assert_equal (Error "overworld_failed") result
 
 (* What a walk sends, as the controller would see it: a Plus or L press with
-   its hold and release, a B press, a stick hold (a press of no button) and a
+   its hold and release, a B press, B held with the stick (a jump), a stick hold (a press of no button) and a
    wait. *)
 type sent =
   | Plus of { hold_ms : int; cooldown_ms : int }
   | L of { hold_ms : int; cooldown_ms : int }
   | B
+  | Jump of { hold_ms : int }
   | Stick of { hold_ms : int }
   | Another_press
   | Wait of { wait_ms : int }
@@ -305,6 +306,8 @@ let sent_of = function
       Plus { hold_ms; cooldown_ms }
   | Wire.Press { buttons = [ Wire.L ]; hold_ms; cooldown_ms; _ } ->
       L { hold_ms; cooldown_ms }
+  | Wire.Press { buttons = [ Wire.B ]; left_stick = Some _; hold_ms; _ } ->
+      Jump { hold_ms }
   | Wire.Press { buttons = [ Wire.B ]; _ } -> B
   | Wire.Press { buttons = []; hold_ms; _ } -> Stick { hold_ms }
   | Wire.Press _ -> Another_press
@@ -354,8 +357,24 @@ let walks_to ?until ~from ?(ends_on_foot = false) by ~sends ~after _ =
     (is_ok_and_holds (equal_to ~printer:travel_printer after));
   assert_that !sent (equal_to ~printer:sent_printer sends)
 
+(* A stick move with "jump" holds B with the stick, as the fork boards
+   Cascarrafa's lift (checkpoint 35). *)
+let test_jump_holds_b _ =
+  let steps, sent = recording_game_steps () in
+  let walk : Sv_rules.Walk_args.t =
+    {
+      by = Ride;
+      recenter = false;
+      path = Sticks [ { x = 0.; y = 1.; hold_ms = 1600; jump = true } ];
+      until = None;
+    }
+  in
+  ignore (WT.walk steps ~name:"w" ~from:Ride ~ends_on_foot:false walk);
+  assert_that !sent (equal_to ~printer:sent_printer [ Jump { hold_ms = 1600 } ])
+
 let travel_cases =
   [
+    "a jump stick move holds B with the stick" >:: test_jump_holds_b;
     "on foot, a ride walk mounts first (Plus, 1.5 s)"
     >:: walks_to ~from:On_foot Ride
           ~sends:[ mount; Stick { hold_ms = 2000 } ]
@@ -390,7 +409,7 @@ let refusing_game_steps () =
     (match s with
     | Plus _ -> dialog := true
     | B -> dialog := false
-    | L _ | Stick _ | Another_press | Wait _ -> ());
+    | L _ | Jump _ | Stick _ | Another_press | Wait _ -> ());
     s
   in
   let record cs = sent := !sent @ List.map press cs in

@@ -18,9 +18,8 @@ type stick_move = {
   hold_ms : int;  (** How long the stick is held, 800 ms released after. *)
   jump : bool;
       (** B held with the stick (a plan's ["jump"] after the time): a jump, as
-          the fork's [pbf_controller_state] with B and the stick up that boards
-          Cascarrafa's lift (PokemonSV_AutoStory_Segment_16.cpp, checkpoint 35).
-      *)
+          the fork boards Cascarrafa's lift (PokemonSV_AutoStory_Segment_16.cpp,
+          checkpoint 35). *)
 }
 (** One camera-relative stick move, for indoor walks with no minimap compass. *)
 
