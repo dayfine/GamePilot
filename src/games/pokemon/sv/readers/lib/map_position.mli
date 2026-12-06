@@ -18,11 +18,10 @@
     another place's map 0.21.
 
     Not in the fork, which never reads the player's place on the map: its
-    nearest is the check that the cursor sits on a Pokémon Center
-    (Programs/AutoStory/PokemonSV_AutoStoryTools.cpp's
-    [confirm_cursor_centered_on_pokecenter], whose box is centred on the same
-    spot). The correlation is {!Minimap_position}'s, written again over a
-    rectangle instead of a de-rotated ring. *)
+    nearest is a check that the cursor sits on a Pokémon Center
+    (Programs/AutoStory/PokemonSV_AutoStoryTools.cpp), with its box centred on
+    the same spot. The correlation is {!Minimap_position}'s, written again over
+    a rectangle instead of a de-rotated ring. *)
 
 val id : string
 (** Probe id (["sv.map_window_pixels"]). *)
