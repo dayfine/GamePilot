@@ -110,7 +110,7 @@ type action = Sv_rules.Action.t =
       confirm_intro : bool;
       double : bool;
     }
-  | Titan_battle of { phases : int; ends : titan_end }
+  | Titan_battle of { phases : int; ends : titan_end; double_phases : int list }
   | Olive_roll
   | Fly of { from : string; to_ : string; zoom : map_zoom; route : fly_route }
 [@@deriving show]
@@ -648,13 +648,22 @@ let titan_cases =
   [
     "a titan battle with defaults"
     >:: decodes_to "titan_battle" {|{}|}
-          (Titan_battle { phases = 1; ends = Closing_dialog });
+          (Titan_battle
+             { phases = 1; ends = Closing_dialog; double_phases = [] });
     "Bombirdier's two phases"
     >:: decodes_to "titan_battle" {|{"phases": 2}|}
-          (Titan_battle { phases = 2; ends = Closing_dialog });
+          (Titan_battle
+             { phases = 2; ends = Closing_dialog; double_phases = [] });
     "a first phase that ends in the overworld"
     >:: decodes_to "titan_battle" {|{"end": "overworld"}|}
-          (Titan_battle { phases = 1; ends = Overworld });
+          (Titan_battle { phases = 1; ends = Overworld; double_phases = [] });
+    "Bombirdier's second phase a double battle"
+    >:: decodes_to "titan_battle" {|{"phases": 2, "double_phases": [2]}|}
+          (Titan_battle
+             { phases = 2; ends = Closing_dialog; double_phases = [ 2 ] });
+    "a double phase past the last refused"
+    >:: refused "titan_battle" {|{"phases": 2, "double_phases": [3]}|}
+          "double_phases must be phase numbers from 1 to 2.";
     "no phases refused"
     >:: refused "titan_battle" {|{"phases": 0}|} "phases must be at least 1.";
     "an unknown end refused"
