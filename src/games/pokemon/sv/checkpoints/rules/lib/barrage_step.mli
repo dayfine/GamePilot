@@ -5,12 +5,12 @@
 (** A barrage step. *)
 type t =
   | Hold of int
-      (** A plan's [["hold", ms]]: the left stick forward for [ms], as the
-          fork's [pbf_move_left_joystick(context, {0, +1}, ms, 800ms)]. *)
+      (** A plan's [["hold", ms]]: the left stick forward for [ms], then 800 ms
+          centred, as the fork's barrage walks. *)
   | Face of float
       (** A plan's [["face", deg]]: turn the camera to a compass heading
-          (degrees clockwise from north), as the fork's
-          [direction.change_direction] (counter-clockwise radians). *)
+          (degrees clockwise from north; the fork gives its turns as
+          counter-clockwise radians). *)
   | Lets_go
       (** A plan's [["lets_go"]]: R, which sends the lead out to fight the
           Pokémon ahead, then the barrage's wait. *)

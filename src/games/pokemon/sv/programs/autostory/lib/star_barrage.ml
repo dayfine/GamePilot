@@ -12,7 +12,8 @@ type game_steps = {
 let ( let* ) = Result.bind
 let log steps line = steps.log ("SV star barrage: " ^ line)
 
-(* The fork's NoMinimapWatcher holds 250 ms; three reads 250 ms apart. *)
+(* The fork's watch for the minimap gone holds 250 ms; three reads 250 ms
+   apart. *)
 let gone_reads = 3
 let gone_gap_ms = 250
 

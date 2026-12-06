@@ -44,22 +44,31 @@ let run ?face_fails ~shown_reads ?(end_wait_ms = 2000) () =
   (res, did ())
 
 let strings = equal_to ~printer:(String.concat "; ")
+let first n l = List.filteri (fun i _ -> i < n) l
+let after n l = List.filteri (fun i _ -> i >= n) l
 
-let test_plays_the_script_then_waits _ =
-  (* Up for the three steps' checks and one last-wait check, then gone. *)
-  let res, did = run ~shown_reads:4 () in
-  assert_that res (is_ok_and_holds (equal_to ()));
-  assert_that did
-    (strings
-       [
-         "hold 2000";
-         "face 90";
-         "R";
-         "wait 6000";
-         "wait 1000";
-         "wait 250";
-         "wait 250";
-       ])
+(* Up for the three steps' checks and one last-wait check, then gone. *)
+let played () = run ~shown_reads:4 ()
+
+let test_won_after_the_script _ =
+  let res, _ = played () in
+  assert_that res (is_ok_and_holds (equal_to ()))
+
+let test_plays_each_step_in_order _ =
+  let _, did = played () in
+  assert_that (first 3 did) (strings [ "hold 2000"; "face 90"; "R" ])
+
+let test_waits_after_lets_go _ =
+  let _, did = played () in
+  assert_that (List.nth did 3) (equal_to "wait 6000")
+
+let test_last_wait_reads_every_second _ =
+  let _, did = played () in
+  assert_that (List.nth did 4) (equal_to "wait 1000")
+
+let test_gone_takes_three_reads _ =
+  let _, did = played () in
+  assert_that (after 5 did) (strings [ "wait 250"; "wait 250" ])
 
 let test_stops_when_the_minimap_goes _ =
   let res, did = run ~shown_reads:1 () in
@@ -106,8 +115,13 @@ let () =
   run_test_tt_main
     ("Sv_autostory.Star_barrage"
     >::: [
-           "plays the script, then waits for the minimap to go"
-           >:: test_plays_the_script_then_waits;
+           "a script played out is won when the minimap goes"
+           >:: test_won_after_the_script;
+           "plays each step in order" >:: test_plays_each_step_in_order;
+           "waits after a Let's Go" >:: test_waits_after_lets_go;
+           "the last wait reads every second"
+           >:: test_last_wait_reads_every_second;
+           "the minimap gone takes three reads" >:: test_gone_takes_three_reads;
            "stops as soon as the minimap goes"
            >:: test_stops_when_the_minimap_goes;
            "a failed camera turn with the minimap gone is the win"
