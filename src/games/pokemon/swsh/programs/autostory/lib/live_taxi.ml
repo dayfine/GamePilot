@@ -1,3 +1,5 @@
+module Flying_taxi = Swsh_actions.Flying_taxi
+
 let cursor_settle_ms = 800
 let land_timeout_ms = 60_000
 let button_hold_ms = 100

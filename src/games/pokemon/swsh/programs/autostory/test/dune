@@ -150,13 +150,3 @@
  (name test_talk_facing)
  (modules test_talk_facing)
  (libraries ounit2 matchers gamepilot.swsh_autostory gamepilot.engine_run))
-
-(test
- (name test_flying_taxi)
- (modules test_flying_taxi)
- (libraries
-  ounit2
-  matchers
-  gamepilot.wire
-  gamepilot.swsh_autostory
-  gamepilot.engine_run))

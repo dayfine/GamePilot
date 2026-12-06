@@ -1,9 +1,9 @@
-(* Unit tests for Swsh_autostory.Flying_taxi: the presses from the overworld to
+(* Unit tests for Swsh_actions.Flying_taxi: the presses from the overworld to
    a taxi's landing, and the named places they are read from. *)
 
 open OUnit2
 open Matchers
-module Taxi = Swsh_autostory.Flying_taxi
+module Taxi = Swsh_actions.Flying_taxi
 module Failure = Engine_run.Failure
 
 let show (b : Wire.button) =
