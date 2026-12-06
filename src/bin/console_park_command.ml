@@ -117,10 +117,11 @@ let on_port ~port ~owner which = exit_code (on_port_result ~port ~owner which)
    holding the console's claim (Console_hold); the step's error. *)
 let with_daemon ~daemon ~target ~log_dir which =
   let name = name which in
-  let file ext = Filename.concat log_dir ("gamepilot-" ^ name ^ ext) in
+  let folder = Daemon_process.session_folder ~log_dir name in
+  let file f = Filename.concat folder f in
   match
-    Daemon_process.start ~daemon ~target ~port:0 ~wire_log:(file ".wire.jsonl")
-      ~out_file:(file ".daemon.out") ~checkpoint:name ()
+    Daemon_process.start ~daemon ~target ~port:0 ~wire_log:(file "wire.jsonl")
+      ~out_file:(file "daemon.out") ~checkpoint:name ()
   with
   | Error e ->
       log ("[Console] no daemon: " ^ e);
