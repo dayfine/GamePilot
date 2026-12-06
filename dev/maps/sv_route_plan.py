@@ -16,11 +16,19 @@ times more, brown (cliffs and steep slopes) far more, and water and black
 Farm fields are tan too, but fenced: tan pixels deeper than FIELD_CORE px
 inside the tan (roads are at most about 12 px wide) are a field's core, and the
 tan that a disc of that radius sweeps from the cores (a morphological opening)
-is the whole field, which blocks. Thin roads that touch a field stay.
+is the whole field, which blocks. Thin roads that touch a field stay. A wide
+tan that spans water (water on both sides within BRIDGE_SPAN px, across or
+along) is a bridge, and the tan blob it belongs to (with the plazas at its
+ends) is road, not a field.
+
+In towns the streets (Porto Marinada's light teal, the lavender paving of
+plazas and Cascarrafa) ride like the road; roofs, buildings and canals block.
 
 The route is the least-cost 8-connected path (A*). It is cut into points along
-the path at most --step px apart (so each straight leg between them stays on
-the path), each nudged to the road's centre where it is on road, and split into
+the path at most --step px apart, each nudged to the road's centre where it is
+on road (the middle of a crossing at a corner); a straight leg that leaves the
+ground of its piece of path (off the road, or within LEG_MARGIN px of its edge
+where the road is wider) is split there. The points are split into
 parts of at most --max-ride-s of ride at RIDE_PX_PER_S, each ending on a road
 point. Each part is a checkpoint plan (gamepilot-checkpoint/1, one walk event
 by ride, as 02.18 to 02.20), numbered from --id-prefix up: 02.18, 02.19, ...
@@ -49,7 +57,8 @@ sys.path.insert(0, os.path.join(HERE, "..", "lint"))
 
 import fmt_json  # noqa: E402
 
-# Map palette (RGB), measured on West Province (Area One)'s stitched map.
+# Map palette (RGB), measured on West Province (Area One)'s stitched map; the
+# town colours (street to roof) on Porto Marinada's and Cascarrafa's.
 PALETTE = {
     "grass": (163, 210, 109),
     "brown": (193, 155, 112),
@@ -59,6 +68,19 @@ PALETTE = {
     "black": (0, 0, 0),
     "grey": (103, 119, 113),
     "light": (178, 209, 209),
+    "tree": (104, 152, 80),
+    # Desert and town yards: yellower than the road.
+    "sand": (226, 176, 94),
+    # Porto Marinada's streets: lighter and greener than any water.
+    "street": (112, 210, 193),
+    # Plazas, docks and Cascarrafa's streets.
+    "paving": (152, 160, 184),
+    # Walls and railings along town streets, and raised blocks.
+    "slate": (128, 144, 160),
+    # Cascarrafa's canals and West Province's rivers.
+    "canal": (104, 168, 176),
+    "roof": (240, 168, 72),
+    "building": (72, 144, 240),
 }
 
 BLOCKED = math.inf
@@ -74,14 +96,26 @@ COST = {
     "black": BLOCKED,
     "grey": 1.5,
     "light": 15.0,
+    "tree": 100.0,
+    "sand": 15.0,
+    "street": 1.0,
+    "paving": 1.0,
+    "slate": 100.0,
+    "canal": BLOCKED,
+    "roof": BLOCKED,
+    "building": BLOCKED,
 }
 ROAD_EDGE_COST = 2.0
-ROAD_CLASSES = ("tan", "grey")
+ROAD_CLASSES = ("tan", "grey", "street", "paving")
 
 # A tan pixel deeper than this inside the tan is a field's core.
 FIELD_CORE = 6
 # Fields' fences and borders: the field mask grows by this much.
 FIELD_FENCE = 2
+# Tan with water on both sides within this many px is a bridge: Mesagoza's
+# east bridge is about 15 px wide.
+BRIDGE_SPAN = 13
+WATER_CLASSES = ("river", "canal")
 
 RIDE_PX_PER_S = 13.3
 DEFAULT_STEP = 25
@@ -90,6 +124,12 @@ RADIUS = 8
 BRIDGE_RADIUS = 6
 # A road point moves at most this far to the road's centre.
 SNAP_RADIUS = 3
+# A leg on road keeps this far inside it, where the road is that wide.
+LEG_MARGIN = 3
+# A leg may run this much nearer the road's edge than its path piece does.
+LEG_SLACK = 1.0
+# A leg leaving its road is split at most this many times.
+MAX_SPLITS = 200
 # Search window around start and goal; the whole map if no path in it.
 SEARCH_MARGIN = 200
 
@@ -122,15 +162,32 @@ def class_mask(labels, *names):
     return np.isin(labels, [keys.index(n) for n in names])
 
 
-def field_mask(tan):
-    """The fenced fields: tan blobs wider than a road."""
+def spans_water(water):
+    """The pixels with water on both sides within BRIDGE_SPAN px, north and
+    south or east and west: what a bridge crosses."""
+    wet = water.astype(np.uint8)
+    out = np.zeros(water.shape, bool)
+    for shape in ((1, 2 * BRIDGE_SPAN + 1), (2 * BRIDGE_SPAN + 1, 1)):
+        kernel = cv2.getStructuringElement(cv2.MORPH_RECT, shape)
+        out |= cv2.morphologyEx(wet, cv2.MORPH_CLOSE, kernel).astype(bool)
+    return out & ~water
+
+
+def field_mask(tan, water=None):
+    """The fenced fields: tan blobs wider than a road, but for any that spans
+    water (a bridge, with its plazas)."""
     size = 2 * FIELD_CORE + 1
     disc = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size))
     fields = cv2.morphologyEx(tan.astype(np.uint8), cv2.MORPH_OPEN, disc)
     if FIELD_FENCE:
         grow = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * FIELD_FENCE + 1,) * 2)
         fields = cv2.dilate(fields, grow)
-    return fields.astype(bool)
+    fields = fields.astype(bool)
+    if water is not None:
+        _, blobs = cv2.connectedComponents(fields.astype(np.uint8), connectivity=8)
+        bridges = np.unique(blobs[fields & tan & spans_water(water)])
+        fields &= ~np.isin(blobs, bridges[bridges > 0])
+    return fields
 
 
 class Terrain:
@@ -139,14 +196,15 @@ class Terrain:
     def __init__(self, bgr):
         self.bgr = bgr
         self.labels = classify(bgr)
-        self.fields = field_mask(class_mask(self.labels, "tan"))
+        self.fields = field_mask(class_mask(self.labels, "tan"), class_mask(self.labels, *WATER_CLASSES))
         self.road = class_mask(self.labels, *ROAD_CLASSES) & ~self.fields
         self.bridge = class_mask(self.labels, "grey")
         cost = np.array([COST[n] for n in PALETTE], np.float64)[self.labels]
-        depth = cv2.distanceTransform(self.road.astype(np.uint8), cv2.DIST_L2, 3)
-        edge = ROAD_EDGE_COST / np.maximum(depth, 1.0)
-        cost[self.road] += edge[self.road]
         cost[self.fields] = BLOCKED
+        self.ground = cost.copy()
+        self.depth = cv2.distanceTransform(self.road.astype(np.uint8), cv2.DIST_L2, 3)
+        edge = ROAD_EDGE_COST / np.maximum(self.depth, 1.0)
+        cost[self.road] += edge[self.road]
         self.cost = cost
 
     def passable(self, x, y):
@@ -171,16 +229,38 @@ class Terrain:
         return 0 <= x < w and 0 <= y < h and bool(self.road[y, x])
 
     def snap(self, point):
-        """A road point moved to the centroid of the road around it."""
+        """A road point moved to the road's centre: the deepest road pixel
+        around it (the middle of a crossing at a corner), the nearest of ties."""
         if not self.on_road(point):
             return point
         x, y = point
         r = SNAP_RADIUS
         y0, x0 = max(0, y - r), max(0, x - r)
-        window = self.road[y0 : y + r + 1, x0 : x + r + 1]
-        ys, xs = np.nonzero(window)
-        snapped = (int(round(x0 + xs.mean())), int(round(y0 + ys.mean())))
-        return snapped if self.on_road(snapped) else point
+        window = np.round(self.depth[y0 : y + r + 1, x0 : x + r + 1] * 2)
+        ys, xs = np.nonzero(window == window.max())
+        near = np.argmin(np.hypot(x0 + xs - x, y0 + ys - y))
+        return (int(x0 + xs[near]), int(y0 + ys[near]))
+
+    def leg_stays(self, a, b, piece):
+        """Whether the straight leg a-b keeps to the ground of the path piece it
+        stands for: on road, LEG_MARGIN px inside it (or as deep as the piece
+        gets, less LEG_SLACK) where the piece is all road; else on ground no
+        costlier than the piece's."""
+        samples = segment_pixels(a, b)
+        xs, ys = samples[:, 0], samples[:, 1]
+        px, py = piece[:, 0], piece[:, 1]
+        if self.road[py, px].all():
+            need = min(LEG_MARGIN, float(self.depth[py, px].min())) - LEG_SLACK
+            return bool(self.road[ys, xs].all() and self.depth[ys, xs].min() >= need)
+        return bool(self.ground[ys, xs].max() <= self.ground[py, px].max())
+
+
+def segment_pixels(a, b):
+    """The pixels a straight line from a to b passes, sampled every half px."""
+    n = max(1, math.ceil(2 * math.dist(a, b)))
+    t = np.linspace(0.0, 1.0, n + 1)[:, None]
+    points = np.round(np.array(a, np.float64) * (1 - t) + np.array(b, np.float64) * t).astype(np.int64)
+    return np.unique(points, axis=0)
 
 
 def search(cost, start, goals, window=None):
@@ -325,15 +405,61 @@ def longest_leg(start, points):
     return max((math.dist(a, b) for a, b in zip([start] + points, points)), default=0.0)
 
 
+def path_indices(path, points):
+    """For each point, the index of the nearest pixel of path, in order."""
+    arr = np.array(path)
+    out = []
+    begin = 0
+    for p in points:
+        d = np.hypot(arr[begin:, 0] - p[0], arr[begin:, 1] - p[1])
+        begin += int(np.argmin(d))
+        out.append(begin)
+    return out
+
+
+def keep_legs_on_road(terrain, path, points):
+    """Splits each leg that leaves the ground of the path piece it stands for
+    (terrain.leg_stays) at the piece's pixel farthest from the leg, moved to
+    the road's centre, until every leg stays or is shorter than two waypoint
+    radii (the walker turns within a radius of each point anyway)."""
+    arr = np.array(path)
+    points = [tuple(path[0])] + list(points)
+    index = path_indices(path, points)
+    for _ in range(MAX_SPLITS):
+        for k in range(len(points) - 1):
+            a, b = points[k], points[k + 1]
+            i, j = index[k], index[k + 1]
+            short = math.dist(a, b) < 2 * RADIUS
+            if short or j - i < 2 or terrain.leg_stays(a, b, arr[i : j + 1]):
+                continue
+            mid = farthest_from_leg(arr, i, j, a, b)
+            points.insert(k + 1, terrain.snap(tuple(path[mid])))
+            index.insert(k + 1, mid)
+            break
+        else:
+            break
+    return points[1:]
+
+
+def farthest_from_leg(arr, i, j, a, b):
+    """The index in (i, j) of the path pixel farthest from the line a-b."""
+    inner = arr[i + 1 : j].astype(np.float64)
+    (ax, ay), (bx, by) = a, b
+    length = max(math.dist(a, b), 1e-9)
+    dist = np.abs((bx - ax) * (inner[:, 1] - ay) - (by - ay) * (inner[:, 0] - ax)) / length
+    return i + 1 + int(np.argmax(dist))
+
+
 def route_points(terrain, path, step):
     """The ride's points (start excluded), at most step px apart, on the road's
-    centre where on road."""
+    centre where on road, each leg on the road where its path piece is."""
     start = path[0]
     goal = tuple(path[-1])
     points = cut_points(path, step)
     points = [terrain.snap(p) for p in points[:-1]] + [goal]
     points = thin(points, start, step, min_gap=RADIUS)
-    return fill_gaps(points, start, step, terrain)
+    points = fill_gaps(points, start, step, terrain)
+    return keep_legs_on_road(terrain, path, points)
 
 
 def split_parts(terrain, start, points, max_len):
