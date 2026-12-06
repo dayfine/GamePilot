@@ -16,7 +16,10 @@ times more, brown (cliffs and steep slopes) far more, and water and black
 Farm fields are tan too, but fenced: tan pixels deeper than FIELD_CORE px
 inside the tan (roads are at most about 12 px wide) are a field's core, and the
 tan that a disc of that radius sweeps from the cores (a morphological opening)
-is the whole field, which blocks. Thin roads that touch a field stay.
+is the whole field, which blocks. Thin roads that touch a field stay. A wide
+tan that spans water (water on both sides within BRIDGE_SPAN px, across or
+along) is a bridge, and the tan blob it belongs to (with the plazas at its
+ends) is road, not a field.
 
 In towns the streets (Porto Marinada's light teal, the lavender paving of
 plazas and Cascarrafa) ride like the road; roofs, buildings and canals block.
@@ -109,6 +112,10 @@ ROAD_CLASSES = ("tan", "grey", "street", "paving")
 FIELD_CORE = 6
 # Fields' fences and borders: the field mask grows by this much.
 FIELD_FENCE = 2
+# Tan with water on both sides within this many px is a bridge: Mesagoza's
+# east bridge is about 15 px wide.
+BRIDGE_SPAN = 13
+WATER_CLASSES = ("river", "canal")
 
 RIDE_PX_PER_S = 13.3
 DEFAULT_STEP = 25
@@ -155,15 +162,32 @@ def class_mask(labels, *names):
     return np.isin(labels, [keys.index(n) for n in names])
 
 
-def field_mask(tan):
-    """The fenced fields: tan blobs wider than a road."""
+def spans_water(water):
+    """The pixels with water on both sides within BRIDGE_SPAN px, north and
+    south or east and west: what a bridge crosses."""
+    wet = water.astype(np.uint8)
+    out = np.zeros(water.shape, bool)
+    for shape in ((1, 2 * BRIDGE_SPAN + 1), (2 * BRIDGE_SPAN + 1, 1)):
+        kernel = cv2.getStructuringElement(cv2.MORPH_RECT, shape)
+        out |= cv2.morphologyEx(wet, cv2.MORPH_CLOSE, kernel).astype(bool)
+    return out & ~water
+
+
+def field_mask(tan, water=None):
+    """The fenced fields: tan blobs wider than a road, but for any that spans
+    water (a bridge, with its plazas)."""
     size = 2 * FIELD_CORE + 1
     disc = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size))
     fields = cv2.morphologyEx(tan.astype(np.uint8), cv2.MORPH_OPEN, disc)
     if FIELD_FENCE:
         grow = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * FIELD_FENCE + 1,) * 2)
         fields = cv2.dilate(fields, grow)
-    return fields.astype(bool)
+    fields = fields.astype(bool)
+    if water is not None:
+        _, blobs = cv2.connectedComponents(fields.astype(np.uint8), connectivity=8)
+        bridges = np.unique(blobs[fields & tan & spans_water(water)])
+        fields &= ~np.isin(blobs, bridges[bridges > 0])
+    return fields
 
 
 class Terrain:
@@ -172,7 +196,7 @@ class Terrain:
     def __init__(self, bgr):
         self.bgr = bgr
         self.labels = classify(bgr)
-        self.fields = field_mask(class_mask(self.labels, "tan"))
+        self.fields = field_mask(class_mask(self.labels, "tan"), class_mask(self.labels, *WATER_CLASSES))
         self.road = class_mask(self.labels, *ROAD_CLASSES) & ~self.fields
         self.bridge = class_mask(self.labels, "grey")
         cost = np.array([COST[n] for n in PALETTE], np.float64)[self.labels]

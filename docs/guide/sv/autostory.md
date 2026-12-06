@@ -146,7 +146,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.29-cascarrafa-west | Ride to Cascarrafa (West)'s Pokecenter |
 | 02.30-cascarrafa-elevator | Up Cascarrafa's lifts to the Gym, where Kofu runs off |
 
-<!-- plans: 466d264272ff -->
+<!-- plans: 266064534bb4 -->
 <!-- /generated -->
 
 ## When it stops
