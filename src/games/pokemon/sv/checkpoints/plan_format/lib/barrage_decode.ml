@@ -5,7 +5,7 @@ module Step = Sv_rules.Barrage_step
 let ( let* ) = F.( let* )
 
 (* The fork's waits after each Let's Go and after the script
-   (checkpoint_33 in PokemonSV_AutoStory_Segment_15.cpp). *)
+   (checkpoint 33 in PokemonSV_AutoStory_Segment_15.cpp). *)
 let default_lets_go_wait_ms = 6000
 let default_end_wait_ms = 20_000
 

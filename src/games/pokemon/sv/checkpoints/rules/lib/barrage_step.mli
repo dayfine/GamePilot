@@ -1,5 +1,5 @@
 (** One step of a Team Star base's Star Barrage, as the fork's scripted Let's Go
-    loop (checkpoint_33 in PokemonSV_AutoStory_Segment_15.cpp) writes it: walk
+    loop (checkpoint 33 in PokemonSV_AutoStory_Segment_15.cpp) writes it: walk
     forward, turn the camera, or send the lead out with Let's Go. *)
 
 (** A barrage step. *)

@@ -138,7 +138,7 @@ module Action : sig
       }
         (** A plan's [star_barrage]: a Team Star base's Star Barrage, played as
             the fork's script of walks, camera turns and Let's Go presses
-            (checkpoint_33 in PokemonSV_AutoStory_Segment_15.cpp), each Let's Go
+            (checkpoint 33 in PokemonSV_AutoStory_Segment_15.cpp), each Let's Go
             followed by [lets_go_wait_ms] (a plan's ["lets_go_wait_ms"], default
             6000), then [end_wait_ms] (default 20000). It ends when the minimap
             goes (the barrage won, the boss's scene), as the fork's run under a
