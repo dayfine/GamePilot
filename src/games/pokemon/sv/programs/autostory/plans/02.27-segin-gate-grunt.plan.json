@@ -35,11 +35,6 @@
               "name": "ridge_south_1",
               "to": [1220, 240],
               "radius": 8
-            },
-            {
-              "name": "gate_west",
-              "to": [1275, 268],
-              "radius": 8
             }
           ]
         }
@@ -47,20 +42,20 @@
       {
         "id": "walk_to_grunt",
         "kind": "walk",
-        "why": "walk on to the gate until the grunt talks, as the fork's section 5",
+        "why": "walk on toward the gate until the grunts talk (testing-2, 2026-12-06: on the leg from (1221, 241) toward (1275, 268)), as the fork's section 5",
         "args": {
           "map": "west_province_one",
           "by": "on_foot",
           "end": "dialog",
           "route": [
             {
-              "name": "gate_west_1",
-              "to": [1310, 262],
+              "name": "gate_west",
+              "to": [1275, 268],
               "radius": 6
             },
             {
               "name": "base_gate",
-              "to": [1335, 245],
+              "to": [1310, 262],
               "radius": 4
             }
           ]
