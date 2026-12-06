@@ -1,5 +1,5 @@
 (** The body of the hub's stick request, [POST /api/consoles/<id>/manual/stick]
-    (docs/design/Hub-Manual-Control.md, "Sticks and a gamepad"):
+    (docs/design/Hub-Manual-Control.md, "Input route and wire messages"):
     [{"stick": "left"|"right", "x": X, "y": Y, "hold_ms": N}], and its answer.
 *)
 
