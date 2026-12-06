@@ -1,6 +1,7 @@
 module Pose = Engine_rules.Zone_pose
 module Walk_args = Walk_args
 module Fly_route = Fly_route
+module Barrage_step = Barrage_step
 
 module Action = struct
   type button =
@@ -79,6 +80,11 @@ module Action = struct
         double_phases : int list;
       }
     | Olive_roll
+    | Star_barrage of {
+        steps : Barrage_step.t list;
+        lets_go_wait_ms : int;
+        end_wait_ms : int;
+      }
     | Fly of {
         from : string;
         to_ : string;
@@ -121,6 +127,10 @@ module Action = struct
           | [] -> ""
           | ps -> ", doubles: " ^ String.concat " " (List.map string_of_int ps))
     | Olive_roll -> "olive_roll"
+    | Star_barrage { steps; lets_go_wait_ms; end_wait_ms } ->
+        Printf.sprintf "star_barrage (%s; wait %dms, end %dms)"
+          (String.concat ", " (List.map Barrage_step.to_string steps))
+          lets_go_wait_ms end_wait_ms
     | Fly { from; to_; zoom; route } ->
         Printf.sprintf "fly %s -> %s (zoom %s, %s)" from to_ (zoom_name zoom)
           (Fly_route.to_string route)

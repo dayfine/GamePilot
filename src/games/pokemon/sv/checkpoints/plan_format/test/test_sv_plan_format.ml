@@ -92,6 +92,12 @@ type fly_route = Sv_rules.Fly_route.t = {
 type titan_end = Sv_rules.Action.titan_end = Closing_dialog | Overworld
 [@@deriving show]
 
+type barrage_step = Sv_rules.Barrage_step.t =
+  | Hold of int
+  | Face of float
+  | Lets_go
+[@@deriving show]
+
 type action = Sv_rules.Action.t =
   | Opening_movie
   | Walk of walk
@@ -113,6 +119,11 @@ type action = Sv_rules.Action.t =
     }
   | Titan_battle of { phases : int; ends : titan_end; double_phases : int list }
   | Olive_roll
+  | Star_barrage of {
+      steps : barrage_step list;
+      lets_go_wait_ms : int;
+      end_wait_ms : int;
+    }
   | Fly of { from : string; to_ : string; zoom : map_zoom; route : fly_route }
   | Fly_to_overlapping_flypoint
 [@@deriving show]
@@ -713,10 +724,39 @@ let titan_cases =
           "double is not a known field.";
   ]
 
+let barrage_cases =
+  [
+    "a barrage's steps with the fork's waits"
+    >:: decodes_to "star_barrage"
+          {|{"steps": [["hold", 2000], ["face", 188.2], ["face", 90],
+                       ["lets_go"]]}|}
+          (Star_barrage
+             {
+               steps = [ Hold 2000; Face 188.2; Face 90.; Lets_go ];
+               lets_go_wait_ms = 6000;
+               end_wait_ms = 20000;
+             });
+    "a barrage's own waits"
+    >:: decodes_to "star_barrage"
+          {|{"steps": [["lets_go"]], "lets_go_wait_ms": 5000,
+             "end_wait_ms": 0}|}
+          (Star_barrage
+             { steps = [ Lets_go ]; lets_go_wait_ms = 5000; end_wait_ms = 0 });
+    "no steps refused"
+    >:: refused "star_barrage" {|{"steps": []}|}
+          "steps must be a list of at least one step.";
+    "an unknown step refused"
+    >:: refused "star_barrage" {|{"steps": [["run", 1000]]}|}
+          "steps must be [\"hold\", ms], [\"face\", degrees] or [\"lets_go\"].";
+    "a negative wait refused"
+    >:: refused "star_barrage" {|{"steps": [["lets_go"]], "end_wait_ms": -1}|}
+          "end_wait_ms must be a non-negative integer.";
+  ]
+
 let () =
   run_test_tt_main
     ("SV plan format"
-    >::: decode_cases @ battle_cases @ titan_cases
+    >::: decode_cases @ battle_cases @ titan_cases @ barrage_cases
          @ [
              enter_door_case;
              "01.06's plan: save, walk, mash, verify overworld"

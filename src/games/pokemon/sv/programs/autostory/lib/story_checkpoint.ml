@@ -13,7 +13,8 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
   | Game
       ( Walk _ | Press_button _ | Mash_button _ | Mash_until_overworld _
       | Open_menu | Ensure_overworld | Dismount | Trainer_battle _
-      | Titan_battle _ | Olive_roll | Fly _ | Fly_to_overlapping_flypoint ) ->
+      | Titan_battle _ | Olive_roll | Star_barrage _ | Fly _
+      | Fly_to_overlapping_flypoint ) ->
       true
   | Talk -> true
   | Save | Answer _ | Scene | Named_action _ | Game Opening_movie -> false
@@ -63,6 +64,18 @@ let titan_battle ~(backend : Wire.backend) ~log ~phases ~ends ~double_phases =
     (Engine_run.Failure.cause ~repeats:false "titan_battle")
     (Sv_actions.Titan_battle.run ~double_phases steps ~phases ~ends)
 
+(* The barrage reads the minimap from the overworld's ball. *)
+let barrage_steps (steps : Walk_and_talk.game_steps) ~name =
+  Star_barrage.story_game_steps ~submit:steps.submit
+    ~minimap_shown:(fun () -> (steps.read_screen ()).overworld)
+    ~face:(Walk_and_talk.face_heading steps ~name)
+    ~log:steps.log
+
+let star_barrage ~name ~steps:script ~lets_go_wait_ms ~end_wait_ms steps =
+  Star_barrage.run
+    (barrage_steps steps ~name)
+    ~steps:script ~lets_go_wait_ms ~end_wait_ms
+
 (* The game's own actions; a {!Walk_and_talk} step's lines start with the
    event's id. *)
 let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
@@ -97,6 +110,8 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
       titan_battle ~backend ~log ~phases ~ends ~double_phases
   | Olive_roll ->
       walk_and_talk (Walk_and_talk.olive_roll ~picture:backend.viewport ~name)
+  | Star_barrage { steps; lets_go_wait_ms; end_wait_ms } ->
+      walk_and_talk (star_barrage ~name ~steps ~lets_go_wait_ms ~end_wait_ms)
   | Fly { zoom; route; _ } ->
       tracked_fly ~backend ~walk_and_talk ~travel ~name (fun steps ->
           Overworld_menu.fly steps ~zoom ~route)

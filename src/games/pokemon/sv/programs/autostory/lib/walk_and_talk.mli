@@ -149,3 +149,10 @@ val olive_roll :
 val battle_steps : game_steps -> name:string -> Walk_wild_battle.game_steps
 (** The reads and presses {!Walk_wild_battle} needs, from a walk's [game_steps];
     its failures and log lines are named [name]. *)
+
+val face_heading :
+  game_steps ->
+  name:string ->
+  heading_deg:float ->
+  (unit, Engine_run.Failure.cause) result
+(** {!Camera_turn.face}: turn the camera to a compass heading. *)
