@@ -2,8 +2,12 @@
   "format": "gamepilot-sv-fly-places/1",
   "game": "sv",
   "regions": {
-    "paldea": {"anchor": "area_zero"},
-    "kitakami": {"anchor": "crystal_pool"},
+    "paldea": {
+      "anchor": "area_zero"
+    },
+    "kitakami": {
+      "anchor": "crystal_pool"
+    },
     "blueberry": {}
   },
   "places": {
@@ -22,6 +26,11 @@
       "at": [-1573, -321],
       "note": "Cortondo Gym's flypoint; 02.10 flew from it to the Academy with the stick at (0.98, 0.2) for 1605 ms (#777, 2026-12-03)"
     },
+    "cortondo_west_pokecenter": {
+      "region": "paldea",
+      "at": [-1629, -216],
+      "note": "Cortondo West Pokecenter's flypoint, where PA 029 starts: a fly to cortondo_gym's point left the cursor (-17, -32) px off this icon in a 640-wide frame, (-51, -96) at 1080p, 0.91 px per ms (02.17 testing-2, console A, Scarlet, 2026-12-05)"
+    },
     "crystal_pool": {
       "region": "kitakami",
       "note": "where the cursor sits after a switch to Kitakami's map; no fly measured on Kitakami's map yet"
@@ -29,6 +38,10 @@
     "mossui_town": {
       "region": "kitakami",
       "note": "Mossui Town's flypoint, where 02.12 ends; no fly measured on Kitakami's map yet"
+    },
+    "terarium_overlook": {
+      "region": "blueberry",
+      "note": "the Terarium's entrance overlook, where 02.16 ends; a fly from it to Paldea starts at Paldea's anchor after the switch"
     },
     "blueberry_academy": {
       "region": "blueberry",
