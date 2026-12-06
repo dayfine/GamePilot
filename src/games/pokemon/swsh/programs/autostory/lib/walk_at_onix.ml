@@ -49,21 +49,26 @@ let rec step steps ~searches ~left =
   else
     let seen = steps.find () in
     match move_of seen with
-    | Look when searches >= max_search_taps ->
-        Error (Failure.cause "target_not_seen" "the Onix is not on screen")
-    | Look ->
-        steps.log "SwSh walk at Onix: not seen, looking right.";
-        let* () = steps.turn_camera ~x:1. ~hold_ms:search_tap_ms in
-        step steps ~searches:(searches + 1) ~left:(left - 1)
-    | Turn off_center ->
-        Option.iter (fun x -> log_seen steps x "turning") seen;
-        let* () =
-          steps.turn_camera
-            ~x:(Float.copy_sign 1. off_center)
-            ~hold_ms:(camera_tap_ms ~off_center)
-        in
-        step steps ~searches ~left:(left - 1)
+    | Look -> look_step steps ~searches ~left
+    | Turn off_center -> turn_step steps seen off_center ~searches ~left
     | Ahead -> walk_step steps seen ~searches ~left
+
+and look_step steps ~searches ~left =
+  if searches >= max_search_taps then
+    Error (Failure.cause "target_not_seen" "the Onix is not on screen")
+  else (
+    steps.log "SwSh walk at Onix: not seen, looking right.";
+    let* () = steps.turn_camera ~x:1. ~hold_ms:search_tap_ms in
+    step steps ~searches:(searches + 1) ~left:(left - 1))
+
+and turn_step steps seen off_center ~searches ~left =
+  Option.iter (fun x -> log_seen steps x "turning") seen;
+  let* () =
+    steps.turn_camera
+      ~x:(Float.copy_sign 1. off_center)
+      ~hold_ms:(camera_tap_ms ~off_center)
+  in
+  step steps ~searches ~left:(left - 1)
 
 and walk_step steps seen ~searches ~left =
   Option.iter (fun x -> log_seen steps x "walking") seen;
