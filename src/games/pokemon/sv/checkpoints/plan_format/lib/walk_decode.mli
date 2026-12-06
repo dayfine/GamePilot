@@ -3,14 +3,16 @@
     ["ride"]; an ability not unlocked yet, ["dash"], ["swim"], ["high_jump"],
     ["glide"] or ["climb"], is refused), one path, [legs]
     ([[[heading degrees, walk ms], ...]], the heading a compass bearing, whole
-    or decimal), a [route] on a [map], or [sticks] (each [[direction, ms]], the
+    or decimal), a [route] on a [map] (with an optional [start], [[x, y]] where
+    the walk begins on that map), or [sticks] (each [[direction, ms]], the
     direction ["forward"], ["back"], ["left"] or ["right"],
     [[direction, ms, "jump"]] with B held, or [[x, y, ms]] for any other tilt);
     [end] (["dialog"], ["dialog_race"], ["enter_door"], ["battle"] after a
     [route] alone, or left out for the path alone; a ride ends in no dialog) and
     [mode] (["directional"], the default, or ["directional_spam_a"]; only with
-    an [end]). SV's own JSON shape. A malformed or unknown field is an [Error],
-    as {!Json_field}'s readers return. *)
+    an [end]); [recenter] ([true]: L pressed once after getting into [by];
+    default [false]). SV's own JSON shape. A malformed or unknown field is an
+    [Error], as {!Json_field}'s readers return. *)
 
 val walk :
   where:string -> Json_field.obj -> (Sv_rules.Walk_args.t, string) result
