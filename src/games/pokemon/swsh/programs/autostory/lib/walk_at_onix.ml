@@ -2,8 +2,8 @@ module Failure = Engine_run.Failure
 
 type game_steps = {
   find : unit -> float option;
-  turn_camera : x:float -> hold_ms:int -> unit;
-  walk_ahead : int -> bool;
+  turn_camera : x:float -> hold_ms:int -> (unit, Failure.cause) result;
+  walk_ahead : int -> (bool, Failure.cause) result;
   battle_started : unit -> bool;
   log : string -> unit;
 }
@@ -39,6 +39,8 @@ let not_reached () =
     (Failure.cause "target_not_reached"
        (Printf.sprintf "no battle after %d steps" max_steps))
 
+let ( let* ) = Result.bind
+
 let rec step steps ~searches ~left =
   if steps.battle_started () then (
     steps.log "SwSh walk at Onix: battle started.";
@@ -51,19 +53,22 @@ let rec step steps ~searches ~left =
         Error (Failure.cause "target_not_seen" "the Onix is not on screen")
     | Look ->
         steps.log "SwSh walk at Onix: not seen, looking right.";
-        steps.turn_camera ~x:1. ~hold_ms:search_tap_ms;
+        let* () = steps.turn_camera ~x:1. ~hold_ms:search_tap_ms in
         step steps ~searches:(searches + 1) ~left:(left - 1)
     | Turn off_center ->
         Option.iter (fun x -> log_seen steps x "turning") seen;
-        steps.turn_camera
-          ~x:(Float.copy_sign 1. off_center)
-          ~hold_ms:(camera_tap_ms ~off_center);
+        let* () =
+          steps.turn_camera
+            ~x:(Float.copy_sign 1. off_center)
+            ~hold_ms:(camera_tap_ms ~off_center)
+        in
         step steps ~searches ~left:(left - 1)
     | Ahead -> walk_step steps seen ~searches ~left
 
 and walk_step steps seen ~searches ~left =
   Option.iter (fun x -> log_seen steps x "walking") seen;
-  if steps.walk_ahead walk_step_ms then (
+  let* left_overworld = steps.walk_ahead walk_step_ms in
+  if left_overworld then (
     steps.log "SwSh walk at Onix: the screen left the overworld.";
     Ok ())
   else step steps ~searches ~left:(left - 1)

@@ -12,9 +12,10 @@
 type game_steps = {
   find : unit -> float option;
       (** Where the target stands, as a fraction of the screen's width. *)
-  turn_camera : x:float -> hold_ms:int -> unit;
+  turn_camera :
+    x:float -> hold_ms:int -> (unit, Engine_run.Failure.cause) result;
       (** Tilt the right stick sideways ([x] from -1 to 1) for [hold_ms]. *)
-  walk_ahead : int -> bool;
+  walk_ahead : int -> (bool, Engine_run.Failure.cause) result;
       (** Hold the left stick straight up for that many ms, stopping early, with
           [true], if the screen leaves the overworld: the battle's white flash,
           after which its intro reads as neither fade nor menu. *)

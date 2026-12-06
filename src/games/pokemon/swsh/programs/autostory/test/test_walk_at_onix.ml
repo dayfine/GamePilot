@@ -22,12 +22,15 @@ let walk_at ?(battle_after_finds = max_int) ?left ~seen () =
               seen := rest;
               x
           | [] -> None);
-      turn_camera = (fun ~x ~hold_ms -> calls := Turn (x, hold_ms) :: !calls);
+      turn_camera =
+        (fun ~x ~hold_ms ->
+          calls := Turn (x, hold_ms) :: !calls;
+          Ok ());
       walk_ahead =
         (fun _ ->
           incr walks;
           calls := Walk :: !calls;
-          Some !walks = left);
+          Ok (Some !walks = left));
       battle_started = (fun () -> !finds >= battle_after_finds);
       log = ignore;
     }

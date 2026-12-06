@@ -6,26 +6,20 @@ let submit_one cmd = ignore (Effects.submit [ cmd ])
 let read_onix_x () =
   Option.bind (Switch.Fresh_frame.read ()) Onix_finder.center_x
 
-let camera_settle_ms = 300
-
 let turn_camera_by ~x ~hold_ms =
-  Result.iter
-    (fun right_stick ->
-      submit_one
-        (Wire.press ~right_stick ~hold_ms ~cooldown_ms:camera_settle_ms []))
-    (Wire.stick x 0.)
+  Result.map submit_one (Camera_turn.press ~x ~hold_ms)
 
 let walk_ahead ms =
   match Switch.Stick_tilt.tilt ~degrees:0. ~duration_ms:ms ~release_ms:0 () with
-  | Error _ -> false
+  | Error detail -> Error (Engine_run.Failure.cause "walk_ahead" detail)
   | Ok cmd -> (
       match
         Live_walk_screen.race_with_grace ~grace_ms:0. cmd
           ~stop:(fun _ -> false)
           ~until_screen:true
       with
-      | Walk.Stopped _ -> true
-      | Walk.Finished -> false)
+      | Walk.Stopped _ -> Ok true
+      | Walk.Finished -> Ok false)
 
 let battle_started () =
   match Switch.Fresh_frame.read () with

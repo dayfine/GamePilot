@@ -206,15 +206,8 @@ let walk_route steps (route : Swsh_rules.walk_route) =
   Screen_walk.run_waypoint_legs ~style:route.route_style steps.walk legs
 
 (* The camera keeps swinging a moment after the stick is let go. *)
-let camera_settle_ms = 300
-
 let turn_camera steps ~x ~hold_ms =
-  match Wire.stick x 0. with
-  | Error detail -> Error (Failure.cause "turn_camera" detail)
-  | Ok right_stick ->
-      steps.walk.submit
-        (Wire.press ~right_stick ~hold_ms ~cooldown_ms:camera_settle_ms []);
-      Ok ()
+  Result.map steps.walk.submit (Camera_turn.press ~x ~hold_ms)
 
 let run_own steps _ : Swsh_rules.Action.t -> _ = function
   | Walk walk -> run_walk steps ~clear_battles:false walk 0 max_stall_sidesteps
