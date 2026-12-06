@@ -55,14 +55,18 @@ When a run ends, start the next one at once, from the PR branch if the PR is not
   working session, 2026-11-29).
 - Apply: if the console did sit idle, reset or reload the save before the next run.
 
-### Guard against console sleep
+### Park an idle console at HOME, with keep-awake on
 
-Before leaving a console idle, keep a daemon with keep-awake on, or send it to HOME.
+Whenever a console will sit idle (coding, waiting on CI, an agent or the user), park it at HOME
+(`gamepilot ctl --port N park` or `gamepilot console park`) **and** keep a daemon with keep-awake
+on. Both, every time: a game left in the overworld is not parked, and HOME alone still sleeps.
 
 - Why: an idle Switch went to sleep, the capture showed colour bars, and the wired controller board
-  cannot wake it; a person had to press power (said in a working session, 2026-11-30).
-- Apply: keep-awake presses only where idle presses are safe (overworld or HOME, not new-game
-  menus, where B backs out). Before every run, take a shot and check the capture is not colour bars.
+  cannot wake it; a person had to press power (said in a working session, 2026-11-30). HOME alone
+  still slept after about an hour (2026-12-01). The user asked for parking at HOME as the standing
+  habit when a console was left idle in the overworld with only keep-awake (2026-12-05).
+- Apply: park first, then turn keep-awake on (its presses are safe on HOME). Resume or reload the
+  save before the next run. Before every run, take a shot and check the capture is not colour bars.
 
 ### Near the usage limit, park and schedule a wake-up
 
