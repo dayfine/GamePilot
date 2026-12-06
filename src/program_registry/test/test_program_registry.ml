@@ -63,7 +63,7 @@ let bad_plans () =
             | Plza_story | Pokemon_home | Plza_gifts -> plza_plan_error
             | Bdsp_underground | Bdsp_static_rng | Bdsp_battle_catch ->
                 bdsp_plan_error
-            | Sv_story | Pokemon_home_dex_sync_sv -> (
+            | Sv_story | Pokemon_home_dex_sync_sv | Sv_dex_rewards -> (
                 fun file ->
                   match Sv_engine.Plan_decode.load file with
                   | Ok _ -> None
