@@ -70,14 +70,14 @@ let run steps ~timeout_ms =
         "SwSh DLC check: observed Crown Tundra Station in destination menu.";
       cancel_to_overworld steps
 
-let board steps ~timeout_ms =
+let board ~destination steps ~timeout_ms =
   match wait_for_menu steps ~timeout_ms with
   | Error _ as err -> err
   | Ok () ->
       let inp = input steps in
       steps.log
-        "SwSh DLC: observed Crown Tundra Station; boarding train to Crown \
-         Tundra.";
+        (Printf.sprintf "SwSh station menu shown; boarding the train to %s."
+           destination);
       Input.press inp Wire.Down cancel_release_ms;
       Input.press inp Wire.A talk_release_ms;
       Ok ()

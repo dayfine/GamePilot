@@ -1,18 +1,16 @@
-(** Wedgehurst Station DLC destination choice menu ("Armor Station" / "Crown
-    Tundra Station" / "Never mind").
+(** A train station's 3-row destination menu, row 0 selected: Wedgehurst
+    Station's DLC staff ("Armor Station" / "Crown Tundra Station" / "Never
+    mind") or Crown Tundra Station's ticket gate ("Wedgehurst Station" / "Wild
+    Area Station" / "Quit").
 
-    Used as the acceptance check for SwSh DLC unlock: confirms the 3-row
-    destination card is shown with "Crown Tundra Station" present on row 1.
-
-    Language note: row 1 is distinguished from the 2-row "Armor Station" /
-    "Never mind" card by sampling ink inside the right-hand text span
-    ([x=1410..1535] at 1920x1080) where the English label "Crown Tundra Station"
-    extends past "Never mind". Shorter translations of "Crown Tundra Station" in
-    non-English UIs may need a wider or locale-specific span. *)
+    Row 1 is told from a 2-row card by ink inside the right-hand text span
+    ([x=1410..1535] at 1920x1080), where both row-1 labels extend past the
+    shorter labels. Shorter translations in non-English UIs may need a wider or
+    locale-specific span. *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** Probes for the Wedgehurst Station destination choice card on [picture]. *)
 
 val shown : Effects.measurements -> bool
-(** [shown m] is [true] when the 3-row DLC destination menu containing "Crown
-    Tundra Station" is visible on screen. *)
+(** [shown m] is [true] when a 3-row destination menu is on screen, row 0
+    selected. *)

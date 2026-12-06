@@ -42,6 +42,9 @@ let test_save_screen _ =
     (Save_screen.read (frame "saving.jpg"));
   assert_equal Save_screen.Saving_or_done (Save_screen.read (frame "saved.jpg"))
 
+let station_menus =
+  [ "station-crown-tundra.jpg"; "station-crown-tundra-gate.jpg" ]
+
 let test_fades_and_dialogs _ =
   assert_equal Fade.Black (Fade.read (frame "door-iris-wipe.jpg"));
   assert_equal Dialog_box.No_dialog
@@ -56,7 +59,7 @@ let test_fades_and_dialogs _ =
       if not (String.starts_with ~prefix:"new_game_" name) then (
         if name <> "door-iris-wipe.jpg" then
           assert_equal ~msg:name Fade.None (Fade.read m);
-        if name <> "white-dialog.jpg" && name <> "station-crown-tundra.jpg" then
+        if name <> "white-dialog.jpg" && not (List.mem name station_menus) then
           assert_equal ~msg:name Dialog_box.No_dialog (Dialog_box.read m)))
     frames
 
@@ -70,13 +73,19 @@ let test_battle_menu _ =
     frames
 
 let test_station_menu _ =
-  assert_bool "station crown tundra menu shown"
-    (Station_menu.shown (frame "station-crown-tundra.jpg"));
-  assert_equal Dialog_box.White_dialog
-    (Dialog_box.read (frame "station-crown-tundra.jpg"));
+  List.iter
+    (fun name ->
+      assert_bool
+        (name ^ " station menu shown")
+        (Station_menu.shown (frame name));
+      (* The gate staff's question sits in the dark box, the DLC staff's in the
+         white one. *)
+      assert_bool (name ^ " dialog shown")
+        (Dialog_box.read (frame name) <> Dialog_box.No_dialog))
+    station_menus;
   List.iter
     (fun (name, m) ->
-      if name <> "station-crown-tundra.jpg" then
+      if not (List.mem name station_menus) then
         assert_bool (name ^ " not station menu") (not (Station_menu.shown m)))
     frames
 

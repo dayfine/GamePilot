@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 02.01-max-lair-to-crown-tundra-station --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 02.02-train-to-wild-area-station --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -69,8 +69,9 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 01.24-enter-max-lair | Enter the Max Lair and clear the Dynamax Adventure intro |
 | 01.25-max-lair-explanation | Hear the Dynamax Adventure explanation and let Peony leave |
 | 02.01-max-lair-to-crown-tundra-station | Walk from the Max Lair to Crown Tundra Station |
+| 02.02-train-to-wild-area-station | Take the train from Crown Tundra Station to the Wild Area Station |
 
-<!-- plans: ec06ef87f6e6 -->
+<!-- plans: 589b38691362 -->
 <!-- /generated -->
 
 ## When it stops
