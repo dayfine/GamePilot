@@ -422,7 +422,7 @@ def make_plan(plan_id, map_name, part, start, waypoints, count, seconds, px, ste
 
 
 def plan_route(terrain, start, goal, map_name, id_prefix, slug="ride", max_ride_s=DEFAULT_MAX_RIDE_S, step=DEFAULT_STEP):
-    """The ride's plans: [(plan, start, points, px, seconds)], or None if no path."""
+    """The ride's plans and the whole path: ([(plan, start, points, px, seconds)], path), or None if no path."""
     paths = find_paths(terrain, start, [goal])
     if goal not in paths:
         return None

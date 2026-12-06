@@ -83,7 +83,8 @@ overworld frames).
 ## Ride routes from the colour map
 
 `sv_route_plan.py` turns a colour mosaic of the map tiles, on the same pixel grid as the gray
-reference (the stitch itself writes gray only), into ride checkpoints: a least-cost path between two map points, cut into road-centreline points at
+reference (the stitch itself writes gray only), into ride checkpoints: a least-cost path between two
+map points, cut into road-centreline points at
 most 25 px apart and split into plans of at most `--max-ride-s` (50 s) of ride at 13.3 px/s,
 each ending on a road point and numbered up from `--id-prefix`.
 
