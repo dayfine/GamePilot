@@ -80,7 +80,7 @@ let run steps ~steps:script ~lets_go_wait_ms ~end_wait_ms =
 
 module Input = Sv_actions.Story_input
 
-(* The fork's barrage timings (checkpoint_33,
+(* The fork's barrage timings (checkpoint 33,
    PokemonSV_AutoStory_Segment_15.cpp). *)
 let walk_release_ms = 800
 let lets_go_press : Input.press_timing = { hold = 160; release = 160 }

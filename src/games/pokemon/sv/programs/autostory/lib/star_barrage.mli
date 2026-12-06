@@ -1,4 +1,4 @@
-(** A Team Star base's Star Barrage, ported from checkpoint_33 in
+(** A Team Star base's Star Barrage, ported from checkpoint 33 in
     [VideoGames/PokemonSV/Programs/AutoStory/PokemonSV_AutoStory_Segment_15.cpp]
     in the fork: the plan's script of forward walks, camera turns and Let's Go
     presses (R, then a wait while the lead fights the Pokémon ahead), played
