@@ -5,6 +5,8 @@
     [stop_on_overworld] (default false), [open_menu], [fly] with [from] and [to]
     places of [Sv_fly_places.Fly_place_table] and optional [zoom] (["keep"], the
     default, ["in"] or ["out"]); an unknown place, or two places with no
-    measured way between them, is an error), and empty postconditions. *)
+    measured way between them, is an error), [titan_battle] with optional
+    [phases] (default 1, at least 1) and [end] (["dialog"], the default, or
+    ["overworld"]), and empty postconditions. *)
 
 include Engine_plan_format.Plan_format.PLAN_FORMAT with module T = Sv_rules

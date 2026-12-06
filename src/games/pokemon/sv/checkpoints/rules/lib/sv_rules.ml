@@ -43,6 +43,17 @@ module Action = struct
     | Zoom_in -> "in"
     | Zoom_out -> "out"
 
+  type titan_end = Closing_dialog | Overworld
+
+  let titan_end_name = function
+    | Closing_dialog -> "dialog"
+    | Overworld -> "overworld"
+
+  let titan_end_of_name name =
+    List.find_opt
+      (fun e -> titan_end_name e = name)
+      [ Closing_dialog; Overworld ]
+
   type t =
     | Opening_movie
     | Walk of Walk_args.t
@@ -62,6 +73,7 @@ module Action = struct
         confirm_intro : bool;
         double : bool;
       }
+    | Titan_battle of { phases : int; ends : titan_end }
     | Olive_roll
     | Fly of {
         from : string;
@@ -96,6 +108,10 @@ module Action = struct
         Printf.sprintf "trainer_battle (heal x%d)" heal_max_uses
     | Trainer_battle { heal_max_uses; terastallize = true; _ } ->
         Printf.sprintf "trainer_battle (heal x%d, tera)" heal_max_uses
+    | Titan_battle { phases; ends } ->
+        Printf.sprintf "titan_battle (%d phase%s, to the %s)" phases
+          (if phases = 1 then "" else "s")
+          (titan_end_name ends)
     | Olive_roll -> "olive_roll"
     | Fly { from; to_; zoom; route } ->
         Printf.sprintf "fly %s -> %s (zoom %s, %s)" from to_ (zoom_name zoom)

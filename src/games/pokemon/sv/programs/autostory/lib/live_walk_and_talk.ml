@@ -116,9 +116,30 @@ let locate_with_hint ~log reference ~last_pos ~north_rad m =
   Option.iter (fun p -> last_pos := Some p) hit;
   Option.map to_leg_point hit
 
+(* The N's angle: the radar's, or, when icons hide it, the minimap matched
+   against the map near the last position ({!Minimap_heading}). *)
+let north_of_frame reference ~last_pos m =
+  match Radar_north.read m with
+  | Some _ as n -> n
+  | None ->
+      Option.bind !last_pos (fun around ->
+          Minimap_heading.read reference ~around m)
+
 let locate_in_frame ~log reference ~last_pos m =
-  Option.bind (Radar_north.read m) (fun north_rad ->
+  Option.bind (north_of_frame reference ~last_pos m) (fun north_rad ->
       locate_with_hint ~log reference ~last_pos ~north_rad m)
+
+let minimap_frame ~picture () =
+  Effects.with_probes (Minimap_position.probes ~picture) (fun () ->
+      Switch.Fresh_frame.read ())
+
+let read_north_by_map_live ~picture cache last_map last_pos () =
+  Option.bind
+    (Option.bind !last_map (Hashtbl.find_opt cache))
+    (fun reference ->
+      Option.bind
+        (minimap_frame ~picture ())
+        (north_of_frame reference ~last_pos))
 
 (* Where a checkpoint's walks last believed the player was (a read or a
    dead-reckoned spot), on which map and when. An event's first read searches
@@ -160,15 +181,14 @@ let fall_back ~log memory ~map =
   memory.last <- None;
   p
 
-let read_position_live ~log ~picture ~memory cache last_pos ~map ~last =
+let read_position_live ~log ~picture ~memory cache last_map last_pos ~map ~last
+    =
   let* reference = load_reference cache ~map in
+  last_map := Some map;
   let start = Option.is_none last in
   let hint = if start then recalled memory ~map else last in
   Option.iter (fun p -> last_pos := Some (to_minimap_point p)) hint;
-  let frame =
-    Effects.with_probes (Minimap_position.probes ~picture) (fun () ->
-        Switch.Fresh_frame.read ())
-  in
+  let frame = minimap_frame ~picture () in
   let hit = Option.bind frame (locate_in_frame ~log reference ~last_pos) in
   let pos =
     match hit with None when start -> fall_back ~log memory ~map | _ -> hit
@@ -192,11 +212,14 @@ let read_move_slot_live ~picture () =
 
 let run ?(memory = memory ()) ~picture ~log ~wild_battle t play =
   let cache = Hashtbl.create 4 in
-  let last_pos = ref None in
+  let last_pos = ref None and last_map = ref None in
   let steps : Walk_and_talk.game_steps =
     {
       read_screen;
-      read_position = read_position_live ~log ~picture ~memory cache last_pos;
+      read_position =
+        read_position_live ~log ~picture ~memory cache last_map last_pos;
+      read_north_by_map =
+        read_north_by_map_live ~picture cache last_map last_pos;
       read_battle_slot = read_battle_slot_live ~picture;
       read_move_slot = read_move_slot_live ~picture;
       wild_battle;
