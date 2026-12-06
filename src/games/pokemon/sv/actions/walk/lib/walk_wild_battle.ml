@@ -195,13 +195,17 @@ let battle steps =
    through it (A could take an answer) until the overworld is back. *)
 let call_limit_ms = 60_000
 
+let call_timeout steps =
+  Error
+    (steps.failed "call_not_over"
+       (Printf.sprintf "the call did not end in %d s." (call_limit_ms / ms_per_s)))
+
 let clear_call steps =
   steps.log "a call interrupted the walk; going through it with B.";
   let deadline = steps.now () +. float_of_int call_limit_ms in
   let rec go () =
     if (steps.read_screen ()).overworld then Ok Map_walk.Battle_over
-    else if steps.now () >= deadline then
-      Error (steps.failed "call_not_over" "the call did not end in 60 s.")
+    else if steps.now () >= deadline then call_timeout steps
     else (
       Input.press steps.submit Wire.B;
       go ())
