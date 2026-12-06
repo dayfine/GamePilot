@@ -89,19 +89,21 @@ let outer_r2 = outer_radius * outer_radius
 let cone_slope = 0.85
 let in_view_cone sx sy = sy < 0. && Float.abs sx < -.sy *. cone_slope
 
-let patch_byte ~patch_w ~patch_h ~pixels sx sy =
+let patch_byte ~patch_w ~patch_h ~pixels ~icons sx sy =
   let px = (patch_w / 2) + int_of_float (Float.round sx) in
   let py = (patch_h / 2) + int_of_float (Float.round sy) in
   if px < 0 || px >= patch_w || py < 0 || py >= patch_h then None
+  else if match icons with Some m -> m.((py * patch_w) + px) | None -> false
+  then None
   else Some (float_of_int (Char.code pixels.[(py * patch_w) + px]))
 
-let sample_pixel ~patch_w ~patch_h ~pixels ~cos_t ~sin_t ux uy =
+let sample_pixel ~patch_w ~patch_h ~pixels ~icons ~cos_t ~sin_t ux uy =
   let r2 = (ux * ux) + (uy * uy) in
   let fux = float_of_int ux and fuy = float_of_int uy in
   let sx = (fux *. cos_t) -. (fuy *. sin_t) in
   let sy = (fux *. sin_t) +. (fuy *. cos_t) in
   if r2 < inner_r2 || r2 > outer_r2 || in_view_cone sx sy then None
-  else patch_byte ~patch_w ~patch_h ~pixels sx sy
+  else patch_byte ~patch_w ~patch_h ~pixels ~icons sx sy
 
 let centered_samples raw count =
   let mean =
@@ -117,14 +119,16 @@ let centered_samples raw count =
 let normalize_samples raw =
   match List.length raw with 0 -> None | count -> centered_samples raw count
 
-let build_samples ~patch_w ~patch_h ~pixels ~north_rad ~step =
+let build_samples ~patch_w ~patch_h ~pixels ~icons ~north_rad ~step =
   let cos_t = Float.cos north_rad and sin_t = Float.sin north_rad in
   let raw = ref [] in
   let uy = ref (-outer_radius) in
   while !uy <= outer_radius do
     let ux = ref (-outer_radius) in
     while !ux <= outer_radius do
-      (match sample_pixel ~patch_w ~patch_h ~pixels ~cos_t ~sin_t !ux !uy with
+      (match
+         sample_pixel ~patch_w ~patch_h ~pixels ~icons ~cos_t ~sin_t !ux !uy
+       with
       | Some v -> raw := (!ux, !uy, v) :: !raw
       | None -> ());
       ux := !ux + step
@@ -246,19 +250,41 @@ let fine_bounds_around r cx cy =
 
 let ( let*? ) = Option.bind
 
-let localize r ~around ~patch_w ~patch_h ~pixels ~north_rad =
+let localize_with r ~around ~patch_w ~patch_h ~pixels ~icons ~north_rad =
   let*? coarse_bounds = search_bounds r ~around in
   let*? coarse_rs =
-    build_samples ~patch_w ~patch_h ~pixels ~north_rad ~step:coarse_step
+    build_samples ~patch_w ~patch_h ~pixels ~icons ~north_rad ~step:coarse_step
   in
   let cx, cy, _ = search_grid r coarse_rs coarse_bounds ~stride:coarse_stride in
   let*? fine_rs =
-    build_samples ~patch_w ~patch_h ~pixels ~north_rad ~step:fine_step
+    build_samples ~patch_w ~patch_h ~pixels ~icons ~north_rad ~step:fine_step
   in
   let fx, fy, score =
     search_grid r fine_rs (fine_bounds_around r cx cy) ~stride:1
   in
   Some { point = { x = float_of_int fx; y = float_of_int fy }; score }
+
+let gap a b = Float.hypot (a.x -. b.x) (a.y -. b.y)
+
+let corrects ~whole masked =
+  Option.fold ~none:false masked ~some:(fun m ->
+      Minimap_icons.masked_wins ~masked_score:m.score
+        ~moved:(Option.map (fun w -> gap m.point w.point) whole))
+
+let localize r ~around ~patch_w ~patch_h ~pixels ~north_rad =
+  let whole =
+    localize_with r ~around ~patch_w ~patch_h ~pixels ~icons:None ~north_rad
+  in
+  match whole with
+  | Some m when m.score >= Minimap_icons.weak_score -> whole
+  | _ ->
+      let icons =
+        Some (Minimap_icons.mask ~width:patch_w ~height:patch_h pixels)
+      in
+      let masked =
+        localize_with r ~around ~patch_w ~patch_h ~pixels ~icons ~north_rad
+      in
+      if corrects ~whole masked then masked else whole
 
 let read_match ?around reference ~north_rad m =
   match Effects.probe m id with
