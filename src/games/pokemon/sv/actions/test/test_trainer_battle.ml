@@ -4,7 +4,10 @@
    - normal move selection and battle completion;
    - disabled move that backs out to the action menu returning [Refused] and
      rotating to the next fallback move slot (regression for Venonat Disable);
-   - forced switch-in on faint selecting party slot 1.
+   - forced switch-in on faint selecting party slot 1;
+   - Titan_battle's live steps: a phase that ends at the talk inside the
+     battle, "Use next Pokemon?" answered Yes, and the talk cleared with A
+     until the battle menu.
 
    Fakes: [run_scripted] handles [Effects] ([Submit], [Read], [Now],
    [Add_probes], [Clear_probes]) with an in-memory screen state machine,
@@ -402,6 +405,116 @@ let test_post_battle_presses_a_after_65s _ =
   assert_that (!b_during_card >= 650) (equal_to ~printer:string_of_bool true);
   assert_that !a_during_card (equal_to ~printer:string_of_int 1)
 
+(* A Titan's talk: a teal dialog box, printing, then with its arrow. *)
+let talk_m ~arrow : Effects.measurements =
+  {
+    seq = 1;
+    t_ms = 0.;
+    probes =
+      [
+        ("sv.dialog_band", stats (20.0, 40.0, 45.0) 0.5);
+        ( "sv.dialog_arrow",
+          Wire.Color_count
+            { fraction = (if arrow then 0.17 else 0.); mean = None } );
+      ];
+  }
+
+(* "Use next Pokemon?" with Yes highlighted. *)
+let use_next_m : Effects.measurements =
+  {
+    seq = 1;
+    t_ms = 0.;
+    probes =
+      [ ("sv.yes_row", yellow); ("sv.no_row", stats (242.0, 242.0, 242.0) 1.0) ];
+  }
+
+let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
+
+let titan_phase () =
+  (Titan_battle.live_game_steps ~picture ~log:ignore).play_phase
+    ~end_on_dialog:true
+
+(* A Titan phase to its talk: a move, then the talk prints (nothing pressed)
+   and ends the phase once its arrow shows, the talk left for the next step. *)
+let test_titan_phase_ends_at_talk _ =
+  let state = ref `Battle_menu in
+  let presses_during_talk = ref 0 in
+  let printing_reads = ref 0 in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.A -> state := `Move_menu
+    | `Move_menu, Some Wire.A -> state := `Turn
+    (* The B after a move's A (a refusal's message closed). *)
+    | `Turn, Some Wire.B -> state := `Printing
+    | (`Printing | `Talk), Some _ -> incr presses_during_talk
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> battle_menu_m 0
+    | `Move_menu -> move_menu_m 0
+    | `Turn -> blank_m
+    | `Printing ->
+        incr printing_reads;
+        if !printing_reads > 3 then state := `Talk;
+        talk_m ~arrow:false
+    | `Talk -> talk_m ~arrow:true
+  in
+  let res = run_scripted ~on_submit ~current_frame titan_phase in
+  assert_that res (equal_to (Ok ()));
+  assert_that !presses_during_talk (equal_to ~printer:string_of_int 0)
+
+(* The lead faints: "Use next Pokemon?" is answered Yes (A), the party list
+   sends in slot 1, and the phase goes on to the talk. *)
+let test_titan_faint_sends_in_next _ =
+  let state = ref `Battle_menu in
+  let party_cursor = ref 0 in
+  let party_a = ref 0 in
+  let sent_in = ref (-1) in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.A -> state := `Move_menu
+    | `Move_menu, Some Wire.A -> state := `Use_next
+    | `Use_next, Some Wire.A -> state := `Party_menu
+    | `Party_menu, Some Wire.Down -> party_cursor := min 5 (!party_cursor + 1)
+    | `Party_menu, Some Wire.A ->
+        incr party_a;
+        if !party_a >= 2 then (
+          sent_in := !party_cursor;
+          state := `Talk)
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> battle_menu_m 0
+    | `Move_menu -> move_menu_m 0
+    | `Use_next -> use_next_m
+    | `Party_menu -> party_menu_m !party_cursor
+    | `Talk -> talk_m ~arrow:true
+  in
+  let res = run_scripted ~on_submit ~current_frame titan_phase in
+  assert_that res (equal_to (Ok ()));
+  assert_that !sent_in (equal_to ~printer:string_of_int 1)
+
+(* Between two phases: A on each line of the talk until the battle menu is
+   back. *)
+let test_titan_talk_cleared_to_battle_menu _ =
+  let lines = ref 3 in
+  let on_submit cmds =
+    match first_button cmds with
+    | Some Wire.A when !lines > 0 -> decr lines
+    | _ -> ()
+  in
+  let current_frame () =
+    if !lines > 0 then talk_m ~arrow:true else battle_menu_m 0
+  in
+  let res =
+    run_scripted ~on_submit ~current_frame
+      (Titan_battle.live_game_steps ~picture ~log:ignore).resume_after_talk
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that !lines (equal_to ~printer:string_of_int 0)
+
 let () =
   run_test_tt_main
     ("Sv_actions.Trainer_battle"
@@ -422,4 +535,10 @@ let () =
            >:: test_switch_in_debounce_ignores_single_frame_flash;
            "post-battle presses A after 65 s to clear A-only victory card"
            >:: test_post_battle_presses_a_after_65s;
+           "a Titan phase ends at its talk, pressing nothing on it"
+           >:: test_titan_phase_ends_at_talk;
+           "a Titan battle's faint: Use next Yes, then slot 1 sent in"
+           >:: test_titan_faint_sends_in_next;
+           "a Titan's talk between phases: A until the battle menu"
+           >:: test_titan_talk_cleared_to_battle_menu;
          ])

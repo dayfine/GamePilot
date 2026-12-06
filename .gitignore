@@ -16,3 +16,4 @@ daemon/build/
 
 # padbridge, built by hand (dev/padbridge/README.md)
 dev/padbridge/padbridge
+__pycache__/

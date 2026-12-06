@@ -247,6 +247,7 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     read_screen;
     read_position = (fun ~map:_ -> assert_failure "unexpected position read");
     read_battle_slot = (fun () -> assert_failure "unexpected battle read");
+    read_north_by_map = (fun () -> None);
     read_move_slot = (fun () -> assert_failure "unexpected move read");
     wild_battle = Fight;
     submit;
@@ -326,6 +327,7 @@ let recording_game_steps () =
       read_screen = (fun () -> { WT.nothing with overworld = true });
       read_position = (fun ~map:_ -> assert_failure "unexpected position read");
       read_battle_slot = (fun () -> assert_failure "unexpected battle read");
+      read_north_by_map = (fun () -> None);
       read_move_slot = (fun () -> assert_failure "unexpected move read");
       wild_battle = Fight;
       submit = record;
@@ -407,6 +409,7 @@ let refusing_game_steps () =
           });
       read_position = (fun ~map:_ -> assert_failure "unexpected position read");
       read_battle_slot = (fun () -> assert_failure "unexpected battle read");
+      read_north_by_map = (fun () -> None);
       read_move_slot = (fun () -> assert_failure "unexpected move read");
       wild_battle = Fight;
       submit = record;

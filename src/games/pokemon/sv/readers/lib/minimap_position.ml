@@ -21,62 +21,10 @@ let probes ~picture =
 
 let reference_size r = (r.width, r.height)
 
-(* Binary PGM (P5) parser: magic, width, height, maxval (255), single whitespace
-   byte, then width * height raw 8-bit pixels. *)
-let is_ws = function ' ' | '\t' | '\r' | '\n' -> true | _ -> false
-
-let rec skip_ws_and_comments s len i =
-  if i >= len then i
-  else if is_ws s.[i] then skip_ws_and_comments s len (i + 1)
-  else if s.[i] = '#' then
-    let rec to_eol j =
-      if j >= len then len else if s.[j] = '\n' then j + 1 else to_eol (j + 1)
-    in
-    skip_ws_and_comments s len (to_eol (i + 1))
-  else i
-
-let read_token s len i =
-  let start = skip_ws_and_comments s len i in
-  let rec stop j =
-    if j >= len || is_ws s.[j] || s.[j] = '#' then j else stop (j + 1)
-  in
-  let end_ = stop start in
-  if end_ = start then None else Some (String.sub s start (end_ - start), end_)
-
-let ( let* ) = Result.bind
-
-let read_int_token s len i label =
-  match read_token s len i with
-  | None -> Error ("PGM missing " ^ label)
-  | Some (tok, next) -> (
-      match int_of_string_opt tok with
-      | Some n when n > 0 -> Ok (n, next)
-      | _ -> Error ("PGM invalid " ^ label ^ ": " ^ tok))
-
-let pgm_maxval = 255
-
 let of_pgm bytes =
-  let len = String.length bytes in
-  let* magic, i1 =
-    match read_token bytes len 0 with
-    | Some ("P5", next) -> Ok ("P5", next)
-    | _ -> Error "PGM header must start with P5"
-  in
-  ignore magic;
-  let* width, i2 = read_int_token bytes len i1 "width" in
-  let* height, i3 = read_int_token bytes len i2 "height" in
-  let* maxval, i4 = read_int_token bytes len i3 "maxval" in
-  if maxval <> pgm_maxval then Error "PGM maxval must be 255"
-  else if i4 >= len || not (is_ws bytes.[i4]) then
-    Error "PGM missing separator before pixel data"
-  else
-    let data_start = i4 + 1 in
-    let expected = width * height in
-    if len - data_start <> expected then
-      Error
-        (Printf.sprintf "PGM pixel length %d does not match %dx%d"
-           (len - data_start) width height)
-    else Ok { width; height; pixels = String.sub bytes data_start expected }
+  Result.map
+    (fun ({ width; height; pixels } : Gray_pgm.t) -> { width; height; pixels })
+    (Gray_pgm.decode bytes)
 
 type sample = { ux : int; uy : int; dp : float }
 type ring_samples = { samples : sample array; norm : float }
@@ -89,19 +37,21 @@ let outer_r2 = outer_radius * outer_radius
 let cone_slope = 0.85
 let in_view_cone sx sy = sy < 0. && Float.abs sx < -.sy *. cone_slope
 
-let patch_byte ~patch_w ~patch_h ~pixels sx sy =
+let patch_byte ~patch_w ~patch_h ~pixels ~icons sx sy =
   let px = (patch_w / 2) + int_of_float (Float.round sx) in
   let py = (patch_h / 2) + int_of_float (Float.round sy) in
   if px < 0 || px >= patch_w || py < 0 || py >= patch_h then None
+  else if match icons with Some m -> m.((py * patch_w) + px) | None -> false
+  then None
   else Some (float_of_int (Char.code pixels.[(py * patch_w) + px]))
 
-let sample_pixel ~patch_w ~patch_h ~pixels ~cos_t ~sin_t ux uy =
+let sample_pixel ~patch_w ~patch_h ~pixels ~icons ~cos_t ~sin_t ux uy =
   let r2 = (ux * ux) + (uy * uy) in
   let fux = float_of_int ux and fuy = float_of_int uy in
   let sx = (fux *. cos_t) -. (fuy *. sin_t) in
   let sy = (fux *. sin_t) +. (fuy *. cos_t) in
   if r2 < inner_r2 || r2 > outer_r2 || in_view_cone sx sy then None
-  else patch_byte ~patch_w ~patch_h ~pixels sx sy
+  else patch_byte ~patch_w ~patch_h ~pixels ~icons sx sy
 
 let centered_samples raw count =
   let mean =
@@ -117,14 +67,16 @@ let centered_samples raw count =
 let normalize_samples raw =
   match List.length raw with 0 -> None | count -> centered_samples raw count
 
-let build_samples ~patch_w ~patch_h ~pixels ~north_rad ~step =
+let build_samples ~patch_w ~patch_h ~pixels ~icons ~north_rad ~step =
   let cos_t = Float.cos north_rad and sin_t = Float.sin north_rad in
   let raw = ref [] in
   let uy = ref (-outer_radius) in
   while !uy <= outer_radius do
     let ux = ref (-outer_radius) in
     while !ux <= outer_radius do
-      (match sample_pixel ~patch_w ~patch_h ~pixels ~cos_t ~sin_t !ux !uy with
+      (match
+         sample_pixel ~patch_w ~patch_h ~pixels ~icons ~cos_t ~sin_t !ux !uy
+       with
       | Some v -> raw := (!ux, !uy, v) :: !raw
       | None -> ());
       ux := !ux + step
@@ -246,27 +198,59 @@ let fine_bounds_around r cx cy =
 
 let ( let*? ) = Option.bind
 
-let localize r ~around ~patch_w ~patch_h ~pixels ~north_rad =
+let localize_with r ~around ~patch_w ~patch_h ~pixels ~icons ~north_rad =
   let*? coarse_bounds = search_bounds r ~around in
   let*? coarse_rs =
-    build_samples ~patch_w ~patch_h ~pixels ~north_rad ~step:coarse_step
+    build_samples ~patch_w ~patch_h ~pixels ~icons ~north_rad ~step:coarse_step
   in
   let cx, cy, _ = search_grid r coarse_rs coarse_bounds ~stride:coarse_stride in
   let*? fine_rs =
-    build_samples ~patch_w ~patch_h ~pixels ~north_rad ~step:fine_step
+    build_samples ~patch_w ~patch_h ~pixels ~icons ~north_rad ~step:fine_step
   in
   let fx, fy, score =
     search_grid r fine_rs (fine_bounds_around r cx cy) ~stride:1
   in
   Some { point = { x = float_of_int fx; y = float_of_int fy }; score }
 
-let read_match ?around reference ~north_rad m =
+let gap a b = Float.hypot (a.x -. b.x) (a.y -. b.y)
+
+let corrects ~whole masked =
+  Option.fold ~none:false masked ~some:(fun m ->
+      Minimap_icons.masked_wins ~masked_score:m.score
+        ~moved:(Option.map (fun w -> gap m.point w.point) whole))
+
+let localize r ~around ~patch_w ~patch_h ~pixels ~north_rad =
+  let whole =
+    localize_with r ~around ~patch_w ~patch_h ~pixels ~icons:None ~north_rad
+  in
+  match whole with
+  | Some m when m.score >= Minimap_icons.weak_score -> whole
+  | _ ->
+      let icons =
+        Some (Minimap_icons.mask ~width:patch_w ~height:patch_h pixels)
+      in
+      let masked =
+        localize_with r ~around ~patch_w ~patch_h ~pixels ~icons ~north_rad
+      in
+      if corrects ~whole masked then masked else whole
+
+let with_patch m f =
   match Effects.probe m id with
   | Some (Wire.Gray_pixels { width; height; pixels })
     when width > 0 && height > 0 && String.length pixels = width * height ->
-      localize reference ~around ~patch_w:width ~patch_h:height ~pixels
-        ~north_rad
+      f ~patch_w:width ~patch_h:height ~pixels
   | _ -> None
+
+let read_match ?around reference ~north_rad m =
+  with_patch m (localize reference ~around ~north_rad)
+
+let read_masked_match ~around reference ~north_rad m =
+  with_patch m (fun ~patch_w ~patch_h ~pixels ->
+      let icons =
+        Some (Minimap_icons.mask ~width:patch_w ~height:patch_h pixels)
+      in
+      localize_with reference ~around:(Some around) ~patch_w ~patch_h ~pixels
+        ~icons ~north_rad)
 
 let read ?around reference ~north_rad m =
   match read_match ?around reference ~north_rad m with
