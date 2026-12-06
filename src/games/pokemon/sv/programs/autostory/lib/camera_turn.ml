@@ -120,6 +120,13 @@ let hidden_north steps ~last ~hidden =
 
 (* An N the waits do not uncover is read from the map ({!game_steps}), and
    while the radar's stays hidden the turn goes on reading it there. *)
+(* The map's N is good to a few degrees (32 frames south of Area One Central's
+   Pokémon Center, 2026-12-06: within 6 of the radar's), so a turn by it stops
+   within 5 degrees: 02.21's sixth console run turned on toward 0.7 degrees
+   and took a wrong map read (33 for 253). *)
+let map_close_enough_deg = 5.
+let map_close_enough = map_close_enough_deg /. degrees_per_turn *. full_turn
+
 let north_by_map steps =
   let n = steps.read_north_by_map () in
   if Option.is_some n then log steps "the N is hidden; read from the map.";
@@ -157,7 +164,7 @@ and turn_from steps target ~push ~n ~by_map current =
        (heading_of_north_angle current)
        (heading_of_north_angle target)
        (-.d /. full_turn *. degrees_per_turn));
-  if Float.abs d < close_enough then Ok ()
+  if Float.abs d < if by_map then map_close_enough else close_enough then Ok ()
   else
     let push = push_once steps ~push ~n d in
     turn steps target ~push ~n:(n + 1) ~unlocked:true ~last:(Some current)
