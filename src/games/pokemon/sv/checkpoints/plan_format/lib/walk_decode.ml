@@ -51,8 +51,13 @@ let build_until ~where word mode stick =
   | Some "enter_door", _, _ ->
       F.error "%smode and stick do not belong with \"end\": \"enter_door\"."
         where
+  | Some "battle", None, None -> Ok (Some Battle)
+  | Some "battle", _, _ ->
+      F.error "%smode and stick do not belong with \"end\": \"battle\"." where
   | Some _, _, _ ->
-      F.error "%send must be \"dialog\", \"dialog_race\", or \"enter_door\"."
+      F.error
+        "%send must be \"dialog\", \"dialog_race\", \"enter_door\", or \
+         \"battle\"."
         where
   | None, Some _, _ -> F.error "%smode needs an \"end\"." where
   | None, None, Some _ ->
@@ -163,6 +168,8 @@ let path ~where args =
       F.error "%sneeds \"legs\", \"route\", or \"sticks\"." where
   | _ -> F.error "%sgive only one of \"legs\", \"route\", or \"sticks\"." where
 
+let is_route = function Route _ -> true | Legs _ | Sticks _ -> false
+
 let walk ~where args =
   let* () =
     known_fields_only ~where
@@ -193,4 +200,9 @@ let walk ~where args =
         "%sa ride does not end in a dialog: ride to the spot, then walk on \
          foot to the talk."
         where
+  (* A battle that cannot be fled is walked into on a route alone: its
+     closed-loop checks hold the flee back; timed legs and sticks would flee
+     it (Walk_args.Battle). *)
+  | _, Some Battle when not (is_route path) ->
+      F.error "%s\"end\": \"battle\" needs a \"route\"." where
   | _ -> Ok { by; recenter; path; until }

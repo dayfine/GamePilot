@@ -21,7 +21,8 @@ let pt x y : Leg.point = { x; y }
 let wp ?(radius = 0.) name x y : Leg.waypoint =
   { name; pin = pt x y; stop_radius = radius }
 
-let fake_game_steps ?(talk_after = max_int) ?(flee_on_step = -1) positions =
+let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
+    ?(flee_on_step = -1) positions =
   let queue = ref positions in
   let walks = ref [] in
   let turns = ref [] in
@@ -39,6 +40,7 @@ let fake_game_steps ?(talk_after = max_int) ?(flee_on_step = -1) positions =
       check_interrupt =
         (fun () ->
           if !step_count >= talk_after then Ok MW.Talk_started
+          else if !step_count >= battle_after then Ok MW.Battle_started
           else if !step_count = flee_on_step && not !fled_once then (
             fled_once := true;
             Ok MW.Fled)
@@ -81,6 +83,17 @@ let test_talk_stops_route_early _ =
   in
   let res =
     MW.walk_route steps ~name:"test" ~by:Walk
+      [ wp "first" 100. 70.; wp "second" 140. 70. ]
+  in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !walks) (equal_to 1)
+
+let test_battle_stops_route_early _ =
+  let steps, _, walks =
+    fake_game_steps ~battle_after:1 [ Some (pt 100. 100.); Some (pt 100. 70.) ]
+  in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Ride
       [ wp "first" 100. 70.; wp "second" 140. 70. ]
   in
   assert_that res (is_ok_and_holds (equal_to ()));
@@ -185,6 +198,8 @@ let () =
            "two waypoints with drift correction"
            >:: test_two_waypoints_and_correction;
            "talk started skips remaining route" >:: test_talk_stops_route_early;
+           "a battle started skips remaining route"
+           >:: test_battle_stops_route_early;
            "wild battle flee restarts leg cleanly" >:: test_flee_restarts_leg;
            "unreadable minimap twice fails with map_pin_not_read"
            >:: test_pin_not_read_fails;
