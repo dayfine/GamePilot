@@ -2,6 +2,7 @@ module Failure = Engine_run.Failure
 
 type game_steps = {
   read_north : unit -> float option;
+  read_north_by_map : unit -> float option;
   submit : Sv_actions.Story_input.submit;
   unlock_minimap : unit -> (unit, Failure.cause) result;
   log : string -> unit;
@@ -117,35 +118,57 @@ let hidden_north steps ~last ~hidden =
       `Retry
   | None -> `Unread
 
-let rec turn steps target ~push ~n ~unlocked ~last ~hidden =
+(* An N the waits do not uncover is read from the map ({!game_steps}), and
+   while the radar's stays hidden the turn goes on reading it there. *)
+(* The map's N is good to a few degrees (32 frames south of Area One Central's
+   Pokémon Center, 2026-12-06: within 6 of the radar's), so a turn by it stops
+   within 5 degrees: 02.21's sixth console run turned on toward 0.7 degrees
+   and took a wrong map read (33 for 253). *)
+let map_close_enough_deg = 5.
+let map_close_enough = map_close_enough_deg /. degrees_per_turn *. full_turn
+
+let north_by_map steps =
+  let n = steps.read_north_by_map () in
+  if Option.is_some n then log steps "the N is hidden; read from the map.";
+  n
+
+let rec turn steps target ~push ~n ~unlocked ~last ~hidden ~by_map =
   if n >= max_pushes then (
     log steps (Printf.sprintf "%d pushes; stopping where it is." max_pushes);
     Ok ())
   else
     match read_north_retry steps max_unread with
+    | None when by_map -> map_north steps target ~push ~n
     | None -> unread_north steps target ~push ~n ~unlocked ~last ~hidden
     | Some current when (not unlocked) && pointing_north current ->
         unlock_if_locked steps target ~push
-    | Some current -> turn_from steps target ~push ~n current
+    | Some current -> turn_from steps target ~push ~n ~by_map:false current
+
+and map_north steps target ~push ~n =
+  match north_by_map steps with
+  | Some current -> turn_from steps target ~push ~n ~by_map:true current
+  | None -> Error unread
 
 and unread_north steps target ~push ~n ~unlocked ~last ~hidden =
   match hidden_north steps ~last ~hidden with
   | `Arrived -> Ok ()
-  | `Retry -> turn steps target ~push ~n ~unlocked ~last ~hidden:(hidden + 1)
-  | `Unread -> Error unread
+  | `Retry ->
+      turn steps target ~push ~n ~unlocked ~last ~hidden:(hidden + 1)
+        ~by_map:false
+  | `Unread -> map_north steps target ~push ~n
 
-and turn_from steps target ~push ~n current =
+and turn_from steps target ~push ~n ~by_map current =
   let d = gap ~current ~target in
   log steps
     (Printf.sprintf "at %.1f deg, target %.1f deg, gap %.1f deg."
        (heading_of_north_angle current)
        (heading_of_north_angle target)
        (-.d /. full_turn *. degrees_per_turn));
-  if Float.abs d < close_enough then Ok ()
+  if Float.abs d < if by_map then map_close_enough else close_enough then Ok ()
   else
     let push = push_once steps ~push ~n d in
     turn steps target ~push ~n:(n + 1) ~unlocked:true ~last:(Some current)
-      ~hidden:1
+      ~hidden:1 ~by_map
 
 and unlock_if_locked steps target ~push =
   log steps "pointing north: the minimap may be locked.";
@@ -156,12 +179,13 @@ and unlock_if_locked steps target ~push =
     else Ok ()
   in
   Result.bind result (fun () ->
-      turn steps target ~push ~n:0 ~unlocked:true ~last:None ~hidden:0)
+      turn steps target ~push ~n:0 ~unlocked:true ~last:None ~hidden:0
+        ~by_map:false)
 
 let face steps ~heading_deg =
   turn steps
     (north_angle_of_heading heading_deg)
-    ~push:coarse ~n:0 ~unlocked:false ~last:None ~hidden:0
+    ~push:coarse ~n:0 ~unlocked:false ~last:None ~hidden:0 ~by_map:false
 
 let recenter_hold_ms = 160
 let recenter_release_ms = 800

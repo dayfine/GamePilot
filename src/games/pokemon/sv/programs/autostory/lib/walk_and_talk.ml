@@ -24,6 +24,7 @@ type game_steps = {
   read_position :
     map:string ->
     (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
+  read_north_by_map : unit -> float option;
   read_battle_slot : unit -> int option;
   submit : Wire.command list -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
@@ -72,6 +73,7 @@ let walk_steps steps ~name : Story_walk.game_steps =
 let turn_steps steps ~name : Camera_turn.game_steps =
   {
     read_north = (fun () -> (steps.read_screen ()).north);
+    read_north_by_map = steps.read_north_by_map;
     submit = steps.submit;
     unlock_minimap =
       (fun () -> Overworld_menu.unlock_minimap (menu_steps steps ~name));
@@ -88,8 +90,7 @@ let max_wild_flees = 3
 let face_heading steps ~name ~heading_deg =
   Camera_turn.face (turn_steps steps ~name) ~heading_deg
 
-(* A leg's walk can reach the talk early (a cutscene or a dialog, the minimap
-   gone): the legs left are skipped. *)
+(* A leg's walk may reach the talk early: the legs left are skipped. *)
 let talk_started steps =
   let s = steps.read_screen () in
   s.dialog <> No_dialog || not s.overworld
