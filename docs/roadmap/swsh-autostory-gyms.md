@@ -169,7 +169,9 @@ and [part 4](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sw
     (a check-in, then a second talk through the uniform, the ceremony and Leon, Rose and Hop),
     which leaves the player in the stadium's lobby: a save there before the ceremony reloads by the
     inn's statue.
-  - `03.10-hop-at-route-3`: taxi to the west Pokémon Center, Hop, save on Route 3.
+  - `03.10-hop-at-route-3`: out of the stadium, where staff give the Flying Taxi; the taxi to
+    Motostoke's west Pokémon Center (a `fly_taxi` action holds the Town Map's cursor toward it),
+    west to Hop and his battle.
 
 ### 04. Turffield (Milo)
 
