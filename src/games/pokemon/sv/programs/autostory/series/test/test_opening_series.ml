@@ -300,8 +300,11 @@ let () =
            >:: replay_at_menu ~plan:rescue_legendary_plan
                  "rescue_legendary.wire.jsonl" 0;
            "recorded Arven battle"
-           >:: replay_at_menu ~save_end:true ~plan:arven_battle_plan
-                 "arven_battle.wire.jsonl" 0;
+           (* Its log ends where its save began: that save waited 22 s for a
+              menu the reader now sees at once (Menu_highlight's spread), so
+              the rest no longer matched. The other recordings keep the save. *)
+           >:: replay_at_menu ~plan:arven_battle_plan "arven_battle.wire.jsonl"
+                 0;
            "recorded Lighthouse Nemona"
            >:: replay_at_menu ~plan:lighthouse_nemona_plan
                  "lighthouse_nemona.wire.jsonl" 0;
