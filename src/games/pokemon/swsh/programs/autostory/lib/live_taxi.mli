@@ -8,4 +8,5 @@ val action :
   'context ->
   Json_field.obj ->
   (unit, Engine_run.Failure.cause) result
-(** Reads the event's [cursor] nudges and calls the taxi. *)
+(** Reads the event's [to], a taxi place {!Flying_taxi.nudges_to} knows, and
+    calls the taxi there. *)

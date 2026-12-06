@@ -1,5 +1,5 @@
 (* Unit tests for Swsh_autostory.Flying_taxi: the presses from the overworld to
-   a taxi's landing, and the cursor args they are read from. *)
+   a taxi's landing, and the named places they are read from. *)
 
 open OUnit2
 open Matchers
