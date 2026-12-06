@@ -22,7 +22,7 @@ let wp ?(radius = 0.) name x y : Leg.waypoint =
   { name; pin = pt x y; stop_radius = radius }
 
 let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
-    ?(flee_on_step = -1) ?(lasts = ref []) positions =
+    ?(flee_on_step = -1) ?(always_over = false) ?(lasts = ref []) positions =
   let queue = ref positions in
   let walks = ref [] in
   let turns = ref [] in
@@ -40,7 +40,8 @@ let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
               Ok p);
       check_interrupt =
         (fun () ->
-          if !step_count >= talk_after then Ok MW.Talk_started
+          if always_over then Ok MW.Fled
+          else if !step_count >= talk_after then Ok MW.Talk_started
           else if !step_count >= battle_after then Ok MW.Battle_started
           else if !step_count = flee_on_step && not !fled_once then (
             fled_once := true;
@@ -307,10 +308,24 @@ let test_unmeasured_method_fails _ =
           (fun (c : Engine_run.Failure.cause) -> Some c.code)
           (equal_to "bad_args")))
 
+(* An interrupt every time the leg walks on: the waypoint fails. *)
+let test_endless_interrupts_fail _ =
+  let steps, _, _ =
+    fake_game_steps ~always_over:true
+      (List.init 20 (fun _ -> Some (pt 100. 100.)))
+  in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Walk [ wp "north" 100. 70. ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that res (is_error_and_holds (equal_to "leg_interrupted"))
+
 let () =
   run_test_tt_main
     ("Sv_autostory.Map_walk"
     >::: [
+           "a leg interrupted again and again fails"
+           >:: test_endless_interrupts_fail;
            "two waypoints with drift correction"
            >:: test_two_waypoints_and_correction;
            "talk started skips remaining route" >:: test_talk_stops_route_early;
