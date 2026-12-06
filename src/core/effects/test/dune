@@ -1,3 +1,9 @@
 (test
  (name test_effects)
+ (modules test_effects)
  (libraries gamepilot.effects))
+
+(test
+ (name test_within_time)
+ (modules test_within_time)
+ (libraries ounit2 matchers gamepilot.wire gamepilot.effects))

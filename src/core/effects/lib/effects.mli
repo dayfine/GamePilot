@@ -204,6 +204,17 @@ val with_probes : Wire.probe_spec list -> (unit -> 'a) -> 'a
     those, so each phase of a program names every probe its readers need and
     pays for them only while it runs. *)
 
+val within_time : limit_ms:int -> (unit -> 'a) -> 'a option
+(** [within_time ~limit_ms f] runs [f] and returns [Some] its result, or [None]
+    when [f] was still running [limit_ms] after its first wait on the game, on
+    the daemon clock ({!now}); [f] that never waits on the game reads no clock.
+    [f] is cut short at its first wait on the game ({!submit}, {!submit_at},
+    {!await}, {!race}, {!race_then}'s start) past the limit: that wait is not
+    sent, and [f] unwinds from it as from a raise, so its {!with_probes}
+    unsubscribe. A press already queued ({!queue}) runs out and releases its
+    buttons; a {!race_then}'s replacement is always sent. A wait started before
+    the limit runs to its own end. The engine's per-event time limit. *)
+
 (** {1 Watch page}
 
     What the program shows on the watch page beside the video. Neither waits for
