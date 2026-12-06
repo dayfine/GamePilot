@@ -1,0 +1,55 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts in front of the Scientist after the Max Lair arrival scene. Hear her explanation and save when Peony has left and the objective is Try a Dynamax Adventure."
+  },
+  "checkpoint": {
+    "id": "01.25-max-lair-explanation",
+    "title": "Hear the Dynamax Adventure explanation and let Peony leave",
+    "events": [
+      {
+        "id": "face_scientist",
+        "kind": "walk",
+        "why": "Step northeast to face the Scientist from the previous scene's ending position.",
+        "args": {
+          "legs": [
+            [45, 225]
+          ],
+          "end": "done",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "talk_to_scientist",
+        "kind": "game_action",
+        "action": "talk_to_choice",
+        "why": "Ask the Scientist about Dynamax Adventures and stop on her offer to explain.",
+        "args": {
+          "prompt": "max_lair_explanation",
+          "retry_turn": {
+            "heading_deg": 330,
+            "duration_ms": 150
+          }
+        }
+      },
+      {
+        "id": "accept_explanation",
+        "kind": "answer",
+        "action": "max_lair_explanation",
+        "why": "Answer Yes to the offer to explain Dynamax Adventures.",
+        "args": {
+          "yes": true
+        }
+      },
+      {
+        "id": "hear_explanation",
+        "kind": "scene",
+        "action": "try_dynamax_adventure",
+        "why": "Hear the explanation and see Peony leave, then verify the new objective before saving."
+      }
+    ]
+  }
+}

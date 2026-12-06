@@ -93,11 +93,15 @@ let read_walk_screen () : Walk.screen =
 
 let default_mash_timeout_ms = 300_000
 
-let run_builtin menu_steps mash_steps (event : Swsh_engine.Plan.event) =
+let run_builtin menu_steps mash_steps dialogue (event : Swsh_engine.Plan.event)
+    =
   match event.kind with
   | Save -> Menu_control.save_game menu_steps
   | Talk -> Mash_control.talk mash_steps ~timeout_ms:default_mash_timeout_ms
-  | _ -> Error (Engine_run.Failure.cause ~repeats:true "unsupported" event.id)
+  | Answer yes -> Live_dialogue.answer dialogue ~prompt_name:event.way ~yes
+  | Scene -> Live_dialogue.scene dialogue ~objective_name:event.way
+  | Named_action _ | Game _ ->
+      Error (Engine_run.Failure.cause ~repeats:true "unsupported" event.id)
 
 let empty_new_game : New_game.screen =
   {
@@ -182,14 +186,11 @@ let run_catch_wild mash_steps _ _ =
   Catch_pokemon.run mash_steps ~max_balls:default_catch_balls
     ~timeout_ms:default_catch_timeout_ms
 
-let run_verify_crown_tundra station_steps _ _ =
-  Verify_crown_tundra.run station_steps ~timeout_ms:station_check_timeout_ms
-
-let run_board_crown_tundra station_steps _ _ =
-  Verify_crown_tundra.board station_steps ~timeout_ms:station_check_timeout_ms
+let crown_tundra_action run station_steps _ _ =
+  run station_steps ~timeout_ms:station_check_timeout_ms
 
 let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
-    ~station_steps =
+    ~station_steps ~dialogue =
   [
     ("new_game", run_new_game ~options ~picture ~log);
     ("set_options", fun _ _ -> Set_options.run options_steps);
@@ -199,8 +200,11 @@ let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
       fun _ _ ->
         Mash_control.talk ~until_battle:true mash_steps
           ~timeout_ms:default_mash_timeout_ms );
-    ("verify_crown_tundra", run_verify_crown_tundra station_steps);
-    ("board_crown_tundra", run_board_crown_tundra station_steps);
+    ( "verify_crown_tundra",
+      crown_tundra_action Verify_crown_tundra.run station_steps );
+    ( "board_crown_tundra",
+      crown_tundra_action Verify_crown_tundra.board station_steps );
+    (Live_dialogue.talk_action, Live_dialogue.talk_to_choice dialogue);
   ]
 
 let mk_menu_steps ~log : Menu_control.game_steps =
@@ -228,8 +232,8 @@ let mk_mash_steps ~menu_steps ~log : Mash_control.game_steps =
     log;
   }
 
-let make_steps ~options ~picture ~log : Story_checkpoint.game_steps =
-  let menu_steps = mk_menu_steps ~log in
+let make_steps ~options ~picture ~log ~menu_steps ~dialogue :
+    Story_checkpoint.game_steps =
   let options_steps = mk_options_steps ~log in
   let mash_steps = mk_mash_steps ~menu_steps ~log in
   let station_steps = mk_station_steps ~log in
@@ -252,33 +256,26 @@ let make_steps ~options ~picture ~log : Story_checkpoint.game_steps =
     load_map = Route_maps.load;
     game_actions =
       game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
-        ~station_steps;
+        ~station_steps ~dialogue;
     read_position = (fun () -> None);
-    run_builtin = run_builtin menu_steps mash_steps;
+    run_builtin = run_builtin menu_steps mash_steps dialogue;
     save = (fun () -> Menu_control.save_game menu_steps);
     log;
   }
 
-let run ?on_event ?save_end ?(options = Run_options.none) ~picture ~log plan =
+let run ?on_event ?save_end ?(options = Run_options.none) ~picture ~log
+    (plan : Swsh_engine.Plan.t) =
+  let menu_steps = mk_menu_steps ~log in
+  let close_menu () = Menu_control.close_menu menu_steps in
+  let play dialogue =
+    let steps = make_steps ~options ~picture ~log ~menu_steps ~dialogue in
+    Story_checkpoint.run ?on_event ?save_end steps plan
+  in
   Effects.with_probes (probes ~picture) (fun () ->
-      Story_checkpoint.run ?on_event ?save_end
-        (make_steps ~options ~picture ~log)
-        plan)
-
-let read_main_menu_only () : Menu_control.screen =
-  match Switch.Fresh_frame.read () with
-  | None -> { main_menu = false; save_screen = Not_shown }
-  | Some m -> { main_menu = Main_menu.shown m; save_screen = Not_shown }
+      Live_dialogue.with_dialogue ~picture ~events:plan.checkpoint.events
+        ~close_menu play)
 
 let enter_save ~log ~picture =
-  let steps : Menu_control.game_steps =
-    {
-      read_screen = read_main_menu_only;
-      submit = submit_cmds;
-      now = Effects.now;
-      log;
-    }
-  in
   Effects.with_probes (Main_menu.probes ~picture) (fun () ->
-      Menu_control.enter_save steps)
+      Menu_control.enter_save (mk_menu_steps ~log))
   |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.detail)
