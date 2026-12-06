@@ -198,6 +198,7 @@ let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
     ("new_game", run_new_game ~options ~picture ~log);
     ("set_options", fun _ _ -> Set_options.run options_steps);
     ("use_potion", fun _ _ -> Menu_control.use_potion menu_steps);
+    ("deposit_party", Box_deposit.action menu_steps);
     ("catch_wild", run_catch_wild mash_steps);
     ( "talk_until_battle",
       fun _ _ ->
