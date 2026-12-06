@@ -281,7 +281,9 @@ let test_walk_clearing_battles_dialog_on_the_way () =
     }
   in
   let mashed = ref 0 in
-  let screen_q = ref [ Walk.Endpoint Dialog ] in
+  (* The note prompt stays up through the walk's first read and its five
+     re-reads of an unexpected endpoint. *)
+  let screen_q = ref (List.init 6 (fun _ -> Walk.Endpoint Dialog)) in
   let next_screen () =
     match !screen_q with
     | x :: rest ->
@@ -358,8 +360,8 @@ let test_walk_clearing_battles_endpoint_during_stall () =
         @ (post_confirm_obs :: after_mash_obs))
     in
     let race_q =
-      ref
-        [ stalled_frames ~start_ms:0.0 5; stalled_frames ~start_ms:250.0 6; [] ]
+      (* The last leg is one held race: 11 stalled frames, 0 to 500 ms. *)
+      ref [ stalled_frames ~start_ms:0.0 11; [] ]
     in
     let at_ms = ref 0. in
     let next_screen () =
