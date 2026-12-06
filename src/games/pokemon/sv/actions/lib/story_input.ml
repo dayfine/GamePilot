@@ -55,11 +55,17 @@ let right_stick submit (x, y) ~hold_ms ~release_ms =
       submit [ Wire.press ~right_stick:s ~hold_ms ~cooldown_ms:release_ms [] ]
   | Error _ -> ()
 
-let stick_with submit (x, y) ~hold_ms ~release_ms =
+let stick_with ?(buttons = []) submit (x, y) ~hold_ms ~release_ms =
   match Wire.stick x y with
   | Ok s ->
-      submit [ Wire.press ~left_stick:s ~hold_ms ~cooldown_ms:release_ms [] ]
+      submit
+        [ Wire.press ~left_stick:s ~hold_ms ~cooldown_ms:release_ms buttons ]
   | Error _ -> ()
+
+let stick_move submit ~release_ms
+    ({ x; y; hold_ms; jump } : Sv_rules.Walk_args.stick_move) =
+  let buttons = if jump then [ Wire.B ] else [] in
+  if hold_ms > 0 then stick_with ~buttons submit (x, y) ~hold_ms ~release_ms
 
 let wait_for ~submit ~now ~read ~timeout_ms check =
   let deadline = now () +. float_of_int timeout_ms in

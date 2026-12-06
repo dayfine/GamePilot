@@ -182,13 +182,13 @@ let uniform_timeout_ms = 120_000
 
 let run_uniform_number ~picture ~log _ _ =
   let ok_lit () =
-    Option.fold ~none:false ~some:Uniform_keypad.ok_lit
+    Option.fold ~none:false ~some:Switch.Number_keyboard.ok_lit
       (Switch.Fresh_frame.read ())
   in
   let steps : Uniform_number.game_steps =
     { ok_lit; submit = submit_cmds; now = Effects.now; log }
   in
-  Effects.with_probes (Uniform_keypad.probes ~picture) (fun () ->
+  Effects.with_probes (Switch.Number_keyboard.probes ~picture) (fun () ->
       Uniform_number.run steps ~timeout_ms:uniform_timeout_ms)
 
 let crown_tundra_action run station_steps _ _ =

@@ -1,0 +1,29 @@
+(** {!Walk_and_talk} on the live effect handler: its screens read on the frame
+    with the minimap's N and the map's templates uploaded. *)
+
+val holding_probes :
+  picture:Wire.box -> Live_overworld.templates -> (unit -> 'a) -> 'a
+(** [holding_probes ~picture t f] runs [f] with {!Walk_and_talk}'s probes and
+    the tutorial save's ({!Sv_actions.Live_tutorial_save}: the Yes/No box too)
+    subscribed ({!Effects.with_probes}), so the events [f] runs subscribe none
+    of their own: a checkpoint of these events holds them from its first event
+    to its last, as one step did before they were events, and waits for no new
+    subscription between them. *)
+
+type memory
+(** Where a checkpoint's events last read the player on the minimap. *)
+
+val memory : unit -> memory
+(** An empty one, for one checkpoint. *)
+
+val run :
+  ?memory:memory ->
+  picture:Wire.box ->
+  log:(string -> unit) ->
+  Live_overworld.templates ->
+  (Walk_and_talk.game_steps -> (unit, Engine_run.Failure.cause) result) ->
+  (unit, Engine_run.Failure.cause) result
+(** [run ~picture ~log t play] plays one event's step with the game picture at
+    [picture], its probes subscribed unless held already ({!holding_probes}).
+    With [memory], the event's first minimap read searches near the last read of
+    an earlier event on the same map, if under 20 s old. *)

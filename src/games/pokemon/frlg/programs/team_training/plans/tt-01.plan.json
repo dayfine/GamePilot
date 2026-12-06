@@ -6,7 +6,7 @@
   },
   "metadata": {
     "phase": "testing",
-    "notes": "Starts anywhere outdoors in Kanto with frlg.supplies su-01's stock: Retro Mail >= candies + 1 (default 99 for 98 rounds + 1 kept on the row) and a Super Repel; the pre-flight checks the default stock. The glitched-mail holder (e.g. MIMIEN) in slot 1, mail on slots 2-6, a member knows Fly (its slot passed as --options fly_slot=N). Rare Candy: 1 picked up, held by slot 1, plus --options candies=N (default 98) duplicated into the bag and verified by Item_duplication."
+    "notes": "Starts anywhere outdoors in Kanto with frlg.supplies su-01's stock: Retro Mail >= candies + 1 (default 99 for 98 rounds + 1 kept on the row) and a Super Repel; the pre-flight checks the default stock. The glitched-mail holder (e.g. MIMIEN) in slot 1, mail on slots 2-6, a member knows Fly (its slot passed as --options fly_slot=N). Rare Candy: 1 picked up, held by slot 1, plus --options candies=N (default 98) duplicated into the bag and verified by Item_duplication. duplicate_rare_candy's time_limit_s, 20 min: a copy loop as long as its count; the longest recorded took 672 s (2026-11-24-tt-01-testing-7)."
   },
   "checkpoint": {
     "id": "tt-01",
@@ -127,6 +127,7 @@
       },
       {
         "id": "duplicate_rare_candy",
+        "time_limit_s": 1200,
         "kind": "game_action",
         "action": "duplicate_item",
         "args": {

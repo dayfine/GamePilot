@@ -8,10 +8,10 @@
 # Likewise fixtures/delete_save.probes.jsonl and delete_save.shifted.probes.jsonl
 # from images/delete-save/ with the native viewport (System Settings, the whole
 # frame) and the games' delete-save icons (the delete-save-icon*.png under src/games).
-# Likewise fixtures/code_keyboard.probes.jsonl and
-# code_keyboard.shifted.probes.jsonl from images/keyboard/ and the HOME captures
-# in images/ (no keyboard there) with the native viewport, the keyboards alone
-# shifted.
+# Likewise fixtures/keyboard.probes.jsonl and keyboard.shifted.probes.jsonl
+# (the code and number keyboards' probes) from images/keyboard/ and the HOME
+# captures in images/ (no keyboard there) with the native viewport, the
+# keyboards alone shifted.
 # Likewise fixtures/no_signal.probes.jsonl with the native viewport from
 # images/no-signal-bars.png (console A's card with no HDMI signal, 2026-11-29)
 # and every full-screen frame kept here and in the PLZA and BDSP reader tests
@@ -49,15 +49,15 @@ cp "$SRC/games/pokemon/frlg/assets/delete-save-icon-firered.png" "$work/delete_s
 (cd "$HERE/images/delete-save" && $SHIFT_PYTHON "$SHIFT_FRAME" "$work/shifted_delete_save" ./*.png)
 (cd "$work/shifted_delete_save" && "$PROBE_IMAGES" --spec "$ds_spec" --viewport native ./*/*.png) \
     >"$HERE/fixtures/delete_save.shifted.probes.jsonl"
-kb_spec=$work/code_keyboard.json
+kb_spec=$work/keyboard.json
 mkdir "$work/kb" "$work/shifted_kb"
-(cd "$SRC" && dune exec core/switch/test/write_probe_spec.exe code-keyboard) >"$kb_spec"
+(cd "$SRC" && dune exec core/switch/test/write_probe_spec.exe keyboard) >"$kb_spec"
 cp "$HERE"/images/keyboard/*.png "$HERE"/images/home-cursor-on-last-played.png "$HERE"/images/user-select.png "$work/kb/"
 (cd "$work/kb" && "$PROBE_IMAGES" --spec "$kb_spec" --viewport native ./*.png) \
-    >"$HERE/fixtures/code_keyboard.probes.jsonl"
-(cd "$work/kb" && $SHIFT_PYTHON "$SHIFT_FRAME" "$work/shifted_kb" ./*-cursor-on-1.png)
+    >"$HERE/fixtures/keyboard.probes.jsonl"
+(cd "$work/kb" && $SHIFT_PYTHON "$SHIFT_FRAME" "$work/shifted_kb" ./*-cursor-on-1.png ./swsh-number-*.png)
 (cd "$work/shifted_kb" && "$PROBE_IMAGES" --spec "$kb_spec" --viewport native ./*/*.png) \
-    >"$HERE/fixtures/code_keyboard.shifted.probes.jsonl"
+    >"$HERE/fixtures/keyboard.shifted.probes.jsonl"
 ns_spec=$work/no_signal.json
 mkdir "$work/shifted_ns"
 (cd "$SRC" && dune exec core/switch/test/write_probe_spec.exe no-signal) >"$ns_spec"

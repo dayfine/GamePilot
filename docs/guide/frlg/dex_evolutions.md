@@ -46,7 +46,7 @@ sh run/run_checkpoints_on_switch.sh frlg.dex_evolutions --from 01-evolve --to 01
 |---|---|
 | 01-evolve | From anywhere in the overworld: evolve the chosen party slot with Rare Candies (until evolution) or an evolution stone |
 
-<!-- plans: 05f1e18cf078 -->
+<!-- plans: 2d0df0a1ba2f -->
 <!-- /generated -->
 
 ## When it stops

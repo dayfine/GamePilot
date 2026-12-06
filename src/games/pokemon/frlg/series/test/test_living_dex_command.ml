@@ -69,6 +69,24 @@ let show_slots xs =
       (List.map (fun (b, p) -> Printf.sprintf "(%d,%d)" b p) xs)
   ^ "]"
 
+(* The time_limit_s of a batch plan's one event, of [n] moves. *)
+let batch_time_limit n =
+  let move i : Frlg_actions.Living_dex_plan.move =
+    { from = { box = 14; pos = i }; to_ = { box = 8; pos = i }; species = "x" }
+  in
+  let open Yojson.Safe.Util in
+  Living_dex_command.plan ~intake_box:None (List.init n move)
+  |> member "checkpoint" |> member "events" |> index 0 |> member "time_limit_s"
+  |> to_int
+
+let limit_cases =
+  [
+    ( "a 10-move batch's limit: 45 s a move" >:: fun _ ->
+      assert_that (batch_time_limit 10) (equal_to ~printer:string_of_int 450) );
+    ( "a 2-move batch's limit: the engine's default" >:: fun _ ->
+      assert_that (batch_time_limit 2) (equal_to ~printer:string_of_int 420) );
+  ]
+
 let cases =
   [
     ( "runs 3 moves in 2 batches of 2 and updates kept census" >:: fun _ ->
@@ -130,4 +148,4 @@ let cases =
         (equal_to ~printer:string_of_bool false) );
   ]
 
-let () = run_test_tt_main ("living dex command" >::: cases)
+let () = run_test_tt_main ("living dex command" >::: limit_cases @ cases)
