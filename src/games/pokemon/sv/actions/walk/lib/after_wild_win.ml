@@ -12,13 +12,15 @@ type timing = { watch_ms : int; quiet_ms : int; limit_ms : int }
 
 let timing = { watch_ms = 4_000; quiet_ms = 3_000; limit_ms = 60_000 }
 let poll_ms = 400
+let ms_per_s = 1000
 let quiet (s : Story_walk.screen) = s.overworld && not s.dialog
 let elapsed_since steps t ms = steps.now () -. t >= float_of_int ms
 
 let not_over steps =
   Error
     (steps.failed "after_win_dialog_not_over"
-       "the dialog after a wild win did not end in 60 s.")
+       (Printf.sprintf "the dialog after a wild win did not end in %d s."
+          (timing.limit_ms / ms_per_s)))
 
 let rec go_through steps ~start ~quiet_since =
   let s = steps.read_screen () in
