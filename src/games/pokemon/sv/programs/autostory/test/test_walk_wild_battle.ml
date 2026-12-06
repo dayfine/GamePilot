@@ -149,11 +149,18 @@ let test_trapped_flee_ends_the_battle _ =
   let res, _, _ = flee trapped_flee in
   assert_that res battle_over
 
+(* Three Runs (A on Run, A on "Can't escape!"), then the fight. *)
+let test_trapped_flee_runs_three_times _ =
+  let _, pressed, _ = flee trapped_flee in
+  assert_that
+    (List.filteri (fun i _ -> i < 6) pressed)
+    (buttons [ "A"; "A"; "A"; "A"; "A"; "A" ])
+
 let test_trapped_flee_fights_with_tackle _ =
   let _, pressed, _ = flee trapped_flee in
-  assert_that pressed
-    (buttons
-       [ "A"; "A"; "A"; "A"; "A"; "A"; "Up"; "A"; "Down"; "Down"; "A"; "B" ])
+  assert_that
+    (List.filteri (fun i _ -> i >= 6) pressed)
+    (buttons [ "Up"; "A"; "Down"; "Down"; "A"; "B" ])
 
 let clear frames =
   let steps, pressed, _ = fake_game_steps frames in
@@ -190,6 +197,8 @@ let () =
            >:: test_call_is_gone_through_with_b;
            "a trapped flee ends the battle"
            >:: test_trapped_flee_ends_the_battle;
+           "a trapped flee runs three times"
+           >:: test_trapped_flee_runs_three_times;
            "a trapped flee fights on with Tackle"
            >:: test_trapped_flee_fights_with_tackle;
          ])

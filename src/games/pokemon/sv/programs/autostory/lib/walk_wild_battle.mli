@@ -39,8 +39,11 @@ val check_interrupt :
   (Map_walk.interrupt, Engine_run.Failure.cause) result
 (** Called when a walk or ride leaves the overworld: waits for a wild-battle
     menu, then fights it or flees, as [choice] says, and returns [Battle_over]
-    back in the overworld; or reports that expected dialog started.
-    [flee_failed] when a flee does not reach the overworld in 30 s. *)
+    back in the overworld; or reports that expected dialog started. A dialog
+    with no battle menu by the battle deadline is a Rotom Phone call: B until
+    the overworld is back, then [Battle_over] ([call_not_over] after 60 s).
+    [flee_failed] when a flee does not reach the overworld in 30 s;
+    [trapped_fight_failed] when a trapped fight does not in 90 s. *)
 
 val clear :
   game_steps ->

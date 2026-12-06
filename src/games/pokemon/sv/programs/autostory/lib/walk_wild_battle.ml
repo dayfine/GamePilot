@@ -76,12 +76,18 @@ let flee_timeout steps =
     (steps.failed "flee_failed"
        "could not flee wild battle back to the overworld within 30 s.")
 
+let trapped_timeout steps =
+  Error
+    (steps.failed "trapped_fight_failed"
+       (Printf.sprintf "a trapped wild battle did not end within %d s."
+          (fight_limit_ms / ms_per_s)))
+
 let rec fight_trapped steps ~deadline =
   let s = steps.read_screen () in
   if s.overworld then (
     steps.log "trapped wild battle over; back in the overworld.";
     Ok Map_walk.Battle_over)
-  else if steps.now () >= deadline then flee_timeout steps
+  else if steps.now () >= deadline then trapped_timeout steps
   else (
     trapped_step steps s;
     fight_trapped steps ~deadline)
