@@ -1,0 +1,81 @@
+# SV reference maps
+
+`Sv_readers.Minimap_position` (PR #648) finds the player by matching the overworld minimap
+against a north-up reference map, a binary PGM in `src/games/pokemon/sv/assets/maps/`. These two
+scripts make one from the in-game map:
+
+- `sv_map_capture.py` drives the console through `gamepilot ctl` and shoots a grid of
+  overlapping map tiles;
+- `sv_map_stitch.py` registers the tiles and writes the PGM.
+
+Both need Python 3; the stitch also needs numpy and OpenCV (`cv2`). `test_sv_map_stitch.py`
+stitches synthetic tiles cut from `mesagoza_cortondo.pgm` (`python3 -m unittest
+dev/maps/test_sv_map_stitch.py`).
+
+## Scale and gray
+
+- The minimap shows the closest-zoom map's artwork at **0.462x** (one `ZR` press from the
+  map's opening zoom; the zoom pill full). A reference map is that map at 0.462x of a 1080p
+  capture: one reference pixel is one minimap pixel. The stitch's `--scale` defaults to it.
+- Gray is OpenCV's `BGR2GRAY` (BT.601), as the daemon's `core.gray_pixels@1` probe computes it.
+- The map must be in the fixed view (north up). The rotating view's footer shows "Rotate Map";
+  the right stick's click toggles it.
+- A tile is the map's window in the shot, `x 290..1630, y 240..835` of 1080p (inset from the
+  panel, where markers for off-screen places sit on the edge). The zoom pill, the left icon
+  column, the area name at the top, the centre cursor and the view's toast are left out
+  (`MASKS` in the stitch; `--mask X,Y,W,H` adds more). Each mosaic pixel is the median of the
+  tiles that see it, so moving Pokémon icons mostly vanish; the player's own marker stays.
+  Pixels no tile sees are filled with the mosaic's mean.
+
+## On the console
+
+Only one program drives a console at a time: stop any run and take the console first.
+
+1. In the overworld, `Y` opens the map. If its footer shows "Rotate Map", click the right
+   stick (`ctl press RSTICK`) for the fixed view.
+2. `ZR` until the zoom pill is full (closest zoom).
+3. Move the cursor (left stick) to the **south-west corner** of the area, one screen beyond it
+   west and south: the left column and the zoom pill hide the first tile's west edge.
+4. Calibrate the pan once per session (the pan speed is per hold, not per pixel):
+
+   ```sh
+   python3 dev/maps/sv_map_capture.py --port PORT --cols 2 --rows 2 --pan-ms 300 \
+       --out "$TILES/calib"
+   python3 dev/maps/sv_map_stitch.py "$TILES/calib" --out "$TILES/calib.pgm"
+   ```
+
+   The `pair 0-1` line's shift is the east pan of 300 ms in native px, `pair 1-2` the north
+   one. Pick `--pan-ms` for about 600 px east (45% of the window's 1340) and `--row-pan-ms`
+   for about 280 px north (half the window's 595). Then pan back to the corner.
+5. Capture the grid (cols east, rows north):
+
+   ```sh
+   GAMEPILOT_CMD=src/_build/default/bin/gamepilot.exe \
+   python3 dev/maps/sv_map_capture.py --port PORT --cols C --rows R \
+       --pan-ms MS --row-pan-ms MS --out "$TILES/<area>"
+   ```
+
+   It writes `capture.ctl` and `grid.json` into the folder and runs
+   `gamepilot ctl --port PORT --owner sv-map-capture run capture.ctl`; `--dry-run` only writes
+   them. Each tile takes the pan plus `--settle-ms` (800). Look at a tile or two (640x360) to
+   check the map stayed open and north up.
+
+The map's cursor snaps to fly points and places it passes near, so a pan can come up short or
+long; the stitch measures every pan, and stops naming the pair when one does not register.
+
+## Stitch and check
+
+```sh
+python3 dev/maps/sv_map_stitch.py "$TILES/<area>" --out src/games/pokemon/sv/assets/maps/<area>.pgm \
+    --preview "$TILES/<area>-preview.png" --compare src/games/pokemon/sv/assets/maps/<neighbour>.pgm
+```
+
+It prints every neighbour pair's shift, NCC (0.9 and up on real overlaps) and least-squares
+residual, each grid square's loop closure (the sum of its four shifts, ideally under 2 px), the
+size and the share of pixels seen. Pairs with residuals over `--max-residual` (4 px) are
+dropped and named. The preview leaves unseen pixels black.
+
+`--compare REF.pgm` finds the new map on an existing reference that overlaps it and prints the
+offset and the overlap's NCC: above 0.9 means the scale and gray match. On console, the reader
+on a live minimap over the new map should score as on the others (0.55 to 0.87 on clean
+overworld frames).
