@@ -68,7 +68,8 @@ val walk_route :
     first read more than 200 px from the first waypoint is read again near it,
     and a battle with no plausible read after it goes on from where the walk
     stood before it. With [start] (where the plan says the walk starts), a first
-    read more than 30 px from it gives way to [start] itself. Returns
+    read more than 30 px from it gives way to [start] itself. A waypoint resumed
+    after more than four battles fails with [leg_interrupted]. Returns
     [leg_off_target] or [map_pin_not_read] on failure. *)
 
 val of_travel : Sv_rules.Walk_args.travel -> Stick_walk.Move_method.t

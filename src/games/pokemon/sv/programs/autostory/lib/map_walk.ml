@@ -140,8 +140,22 @@ let unstick steps ~name physics ~from ~heading ~hold_ms ~correction next_pos =
       read_near steps ~name physics ~from:next_pos ~hold_ms:Sidestep.hold_ms
   | _ -> Ok next_pos
 
+(* Each interrupt restarts the leg; a waypoint that something interrupts
+   again and again fails after [max_resumes] restarts instead of looping. *)
+let max_resumes = 4
+
+let interrupted ~name (w : Leg.waypoint) ~resumes =
+  Engine_run.Failure.cause "leg_interrupted"
+    (Printf.sprintf
+       "SV %s: %s interrupted %d times; something stops the walk there." name
+       w.name resumes)
+
+let resume ~name w ~resumes =
+  if resumes >= max_resumes then Error (interrupted ~name w ~resumes)
+  else Ok (resumes + 1)
+
 let rec after_walk steps ~name physics (w : Leg.waypoint) leg ~from ~heading
-    ~hold_ms ~correction ~reckoned =
+    ~hold_ms ~correction ~reckoned ~resumes =
   let* intr = steps.check_interrupt () in
   match intr with
   | Talk_started ->
@@ -151,12 +165,13 @@ let rec after_walk steps ~name physics (w : Leg.waypoint) leg ~from ~heading
       log steps ~name "a battle started; the route left is skipped.";
       Ok (None, true, reckoned)
   | Fled ->
+      let* resumes = resume ~name w ~resumes in
       log steps ~name
         (Printf.sprintf "resuming %s after fleeing wild battle." w.name);
       let fresh = Leg.start physics w.pin ~stop_radius:w.stop_radius in
       let* read = read_near steps ~name physics ~from ~hold_ms in
       let next_pos = after_battle steps ~name ~from read in
-      follow_leg steps ~name physics w fresh next_pos ~reckoned:0
+      follow_leg steps ~name physics w fresh next_pos ~reckoned:0 ~resumes
   | Continue ->
       let* next_pos, reckoned =
         read_or_reckon steps ~name physics ~from ~heading ~hold_ms ~reckoned
@@ -164,9 +179,10 @@ let rec after_walk steps ~name physics (w : Leg.waypoint) leg ~from ~heading
       let* next_pos =
         unstick steps ~name physics ~from ~heading ~hold_ms ~correction next_pos
       in
-      follow_leg steps ~name physics w leg next_pos ~reckoned
+      follow_leg steps ~name physics w leg next_pos ~reckoned ~resumes
 
-and follow_move steps ~name physics (w : Leg.waypoint) pos ~reckoned = function
+and follow_move steps ~name physics (w : Leg.waypoint) pos ~reckoned ~resumes =
+  function
   | _, Leg.Arrived ->
       log steps ~name
         (Printf.sprintf "arrived at %s %s." w.name (point_text pos));
@@ -177,13 +193,14 @@ and follow_move steps ~name physics (w : Leg.waypoint) pos ~reckoned = function
   | leg, Read_again ->
       steps.wait_ms retry_wait_ms;
       let* next_pos = steps.read_position ~last:pos in
-      follow_leg steps ~name physics w leg next_pos ~reckoned
+      follow_leg steps ~name physics w leg next_pos ~reckoned ~resumes
   | leg, Walk { heading; hold_ms; correction } ->
       let* () = move_step steps ~name w pos ~heading ~hold_ms ~correction in
       after_walk steps ~name physics w leg ~from:pos ~heading ~hold_ms
-        ~correction ~reckoned
+        ~correction ~reckoned ~resumes
 
-and follow_leg steps ~name physics (w : Leg.waypoint) leg pos ~reckoned =
+and follow_leg steps ~name physics (w : Leg.waypoint) leg pos ~reckoned ~resumes
+    =
   let* intr = steps.check_interrupt () in
   match intr with
   | Talk_started ->
@@ -193,11 +210,13 @@ and follow_leg steps ~name physics (w : Leg.waypoint) leg pos ~reckoned =
       log steps ~name "a battle started; the route left is skipped.";
       Ok (Some pos, true, reckoned)
   | Fled ->
+      let* resumes = resume ~name w ~resumes in
       let fresh = Leg.start physics w.pin ~stop_radius:w.stop_radius in
       let* next_pos = steps.read_position ~last:pos in
-      follow_leg steps ~name physics w fresh next_pos ~reckoned:0
+      follow_leg steps ~name physics w fresh next_pos ~reckoned:0 ~resumes
   | Continue ->
-      follow_move steps ~name physics w pos ~reckoned (Leg.next leg pos)
+      follow_move steps ~name physics w pos ~reckoned ~resumes
+        (Leg.next leg pos)
 
 let walk_waypoint steps ~name physics (pos, stopped, reckoned)
     (w : Leg.waypoint) =
@@ -209,7 +228,7 @@ let walk_waypoint steps ~name physics (pos, stopped, reckoned)
       | Some p -> Ok p
       | None -> Walk_reads.start_read (reads steps ~name) w ~last:None
     in
-    follow_leg steps ~name physics w leg pos ~reckoned
+    follow_leg steps ~name physics w leg pos ~reckoned ~resumes:0
 
 let fold_waypoints steps ~name physics ~first waypoints =
   let step acc w =
