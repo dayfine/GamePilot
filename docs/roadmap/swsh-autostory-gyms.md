@@ -158,8 +158,11 @@ and [part 4](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sw
     accept the healer's escort to the foot of Motostoke's stairs, and climb them into the city.
   - `03.04-withdraw-team`: the team back out of Box 1.
   - `03.05-motostoke-sonia`: Pokémon Center scene, back outside, north to the lift, Leon.
-  - `03.06-gym-challenge-sign-up`: stadium desk, uniform number, out to the inn's door.
-  - `03.07-budew-drop-inn`: statue scene, four grunts, the receptionist, the next morning.
+  - `03.06-gym-challenge-sign-up`: the lift up, Hop at the stadium's door, the desk and its uniform
+    number keypad (a 1, then +), out again to the League staff member pointing at the inn.
+  - `03.07-budew-drop-inn`: from the stadium's door to the inn, statue scene, four grunts, the
+    receptionist, the next morning. The lift does not rise again when stepped on from below, so
+    the way to the inn is still to find.
   - `03.08-opening-ceremony`: warp to the stadium, the desk, out again with the Flying Taxi.
   - `03.09-hop-at-route-3`: taxi to the west Pokémon Center, Hop, save on Route 3.
 
