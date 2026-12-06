@@ -138,11 +138,22 @@ let give_up steps reason =
   steps.log (reason ^ "; fleeing.");
   flee steps
 
+let after_steps steps : After_wild_win.game_steps =
+  {
+    read_screen = steps.read_screen;
+    submit = steps.submit;
+    now = steps.now;
+    failed = steps.failed;
+    log = steps.log;
+  }
+
 let won steps f =
   steps.log
     (Printf.sprintf "won wild battle in %d turn(s); back in the overworld."
        f.turns);
-  Ok Map_walk.Battle_over
+  Result.map
+    (fun () -> Map_walk.Battle_over)
+    (After_wild_win.clear (after_steps steps))
 
 (* The battle menu: a new turn when it has just come back. *)
 let rec fight_on_menu steps f slot =
@@ -217,6 +228,10 @@ let rec resolve_non_overworld steps ~expect_talk ~deadline =
 let check_interrupt steps ~ride ~expect_talk () =
   let s = steps.read_screen () in
   if expect_talk && s.dialog then Ok Map_walk.Talk_started
+  else if s.overworld && s.dialog then
+    Result.map
+      (fun () -> Map_walk.Battle_over)
+      (After_wild_win.clear_dialog (after_steps steps))
   else if s.overworld then Ok Map_walk.Continue
   else
     let ms = if ride then ride_battle_detect_ms else walk_battle_detect_ms in

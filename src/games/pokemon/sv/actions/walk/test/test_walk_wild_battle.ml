@@ -70,6 +70,8 @@ let check ?(ride = false) frames =
 
 let battle_over = is_ok_and_holds (equal_to Sv_walk.Map_walk.Battle_over)
 let buttons = equal_to ~printer:(String.concat " ")
+let first n l = List.filteri (fun i _ -> i < n) l
+let after n l = List.filteri (fun i _ -> i >= n) l
 let logged line lines = assert_that (List.mem line lines) (equal_to true)
 
 let test_wins_in_one_turn _ =
@@ -77,16 +79,27 @@ let test_wins_in_one_turn _ =
     check [ menu 1; menu 0; moves; blank; dialog; overworld ]
   in
   assert_that res battle_over;
-  assert_that pressed (buttons [ "Up"; "A"; "A"; "wait"; "B" ]);
+  assert_that (first 5 pressed) (buttons [ "Up"; "A"; "A"; "wait"; "B" ]);
   logged "won wild battle in 1 turn(s); back in the overworld." lines
+
+let test_evolution_after_win_gets_b _ =
+  let evolving =
+    { overworld = true; dialog = true; battle = None; move = None }
+  in
+  let res, pressed, _ =
+    check
+      [ menu 0; moves; dialog; overworld; evolving; blank; evolving; overworld ]
+  in
+  assert_that res battle_over;
+  assert_that
+    (List.filter (fun b -> b <> "wait") pressed)
+    (buttons [ "A"; "A"; "B"; "B"; "B"; "B" ])
 
 let attack_turn = [ menu 0; moves; dialog ]
 
 (* Fight, the first move, B on the dialog after it: one turn's presses. *)
 let turn_presses = [ "A"; "A"; "B" ]
 let turns n = List.concat (List.init n (fun _ -> turn_presses))
-let first n l = List.filteri (fun i _ -> i < n) l
-let after n l = List.filteri (fun i _ -> i >= n) l
 let three_turns = List.length (turns 3)
 
 let test_flees_after_three_turns _ =
@@ -99,6 +112,16 @@ let test_flees_after_three_turns _ =
   assert_that (after three_turns pressed) (buttons [ "Up"; "A" ]);
   logged "wild battle not won in 3 turns; fleeing." lines
 
+let test_late_evolution_on_the_walk_gets_b _ =
+  let evolving =
+    { overworld = true; dialog = true; battle = None; move = None }
+  in
+  let res, pressed, _ = check [ evolving; evolving; overworld ] in
+  assert_that res battle_over;
+  assert_that
+    (List.filter (fun b -> b <> "wait") pressed)
+    (buttons [ "B"; "B" ])
+
 let test_dialog_uses_b _ =
   (* After the attack: the faint text, the exp text, "learn a new move?" and
      its yes/no: B to each, never A. *)
@@ -106,7 +129,8 @@ let test_dialog_uses_b _ =
     check [ menu 0; moves; dialog; dialog; dialog; dialog; overworld ]
   in
   assert_that res battle_over;
-  assert_that pressed (buttons [ "A"; "A"; "B"; "B"; "B"; "B" ])
+  assert_that (first 6 pressed) (buttons [ "A"; "A"; "B"; "B"; "B"; "B" ]);
+  assert_that (List.mem "A" (after 2 pressed)) (equal_to false)
 
 let test_flee_backs_out_of_move_menu _ =
   let res, pressed, _ =
@@ -167,7 +191,7 @@ let clear frames =
 let test_clear_ends_a_battle_that_blocks_the_save _ =
   let res, pressed = clear [ blank; menu 0; moves; dialog; overworld ] in
   assert_that res (is_ok_and_holds (equal_to ()));
-  assert_that pressed (buttons [ "B"; "A"; "A"; "B" ])
+  assert_that (first 4 pressed) (buttons [ "B"; "A"; "A"; "B" ])
 
 let test_clear_with_no_battle_fails _ =
   let res, _ = clear [ overworld ] in
@@ -178,9 +202,13 @@ let () =
     ("Sv_walk.Walk_wild_battle"
     >::: [
            "one attack wins the battle" >:: test_wins_in_one_turn;
+           "a dialog after the win (an evolution) gets B until quiet"
+           >:: test_evolution_after_win_gets_b;
            "three turns not won fall back to fleeing"
            >:: test_flees_after_three_turns;
            "dialog after the attack gets B, never A" >:: test_dialog_uses_b;
+           "a dialog over the overworld on the walk gets B"
+           >:: test_late_evolution_on_the_walk_gets_b;
            "a flee backs out of the move menu with B"
            >:: test_flee_backs_out_of_move_menu;
            "clear ends a battle that blocks the save"
