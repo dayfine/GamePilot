@@ -1,13 +1,14 @@
 (** SV AutoStory's events that walk to someone and talk, as the fork plays its
     tutorial checkpoints (PokemonSV_AutoStoryTools.cpp), after the tutorial save
-    ({!Tutorial_save}, the game's [save]): a walk ({!Sv_rules.Walk_args}), for
-    each leg the camera turned to a heading ({!Camera_turn}) and the stick up
-    for a time, 400 ms released, then forward until a dialog box (20 s at most,
-    {!Story_walk.until_dialog}); A mashed until the overworld (360 s at most);
-    the main menu opened, where the fork ends each checkpoint. A plan writes
-    them as a [walk], a [mash_until_overworld] (or the engine's [talk]) and an
-    [open_menu] event; each event's [name] (its id) starts its log and failure
-    lines (["SV <name>: "]). *)
+    ({!Sv_actions.Tutorial_save}, the game's [save]): a walk
+    ({!Sv_rules.Walk_args}), for each leg the camera turned to a heading
+    ({!Camera_turn}) and the stick up for a time, 400 ms released, then forward
+    until a dialog box (20 s at most, {!Story_walk.until_dialog}); A mashed
+    until the overworld (360 s at most); the main menu opened, where the fork
+    ends each checkpoint. A plan writes them as a [walk], a
+    [mash_until_overworld] (or the engine's [talk]) and an [open_menu] event;
+    each event's [name] (its id) starts its log and failure lines
+    (["SV <name>: "]). *)
 
 type screen = {
   menu_open : bool;

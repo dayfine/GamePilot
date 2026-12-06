@@ -1,5 +1,5 @@
 module Failure = Engine_run.Failure
-module Input = Story_input
+module Input = Sv_actions.Story_input
 module Dialog = Sv_readers.Dialog_box
 module Map = Sv_readers.Map_screen
 
@@ -49,14 +49,14 @@ type tilt = { x : float; y : float; ms : int }
 
 let sticks steps = List.iter (fun t -> Input.stick steps.submit (t.x, t.y) t.ms)
 
-let save_screen s : Tutorial_save.screen =
+let save_screen s : Sv_actions.Tutorial_save.screen =
   {
     menu_open = Option.is_some s.main_menu;
     yes_no = s.yes_no;
     dialog = s.dialog;
   }
 
-let save_steps steps : Tutorial_save.game_steps =
+let save_steps steps : Sv_actions.Tutorial_save.game_steps =
   {
     read_screen = (fun () -> save_screen (steps.read_screen ()));
     submit = steps.submit;
@@ -264,7 +264,7 @@ let outside steps =
   leave_phone steps 0
 
 let run steps =
-  let* () = Tutorial_save.run (save_steps steps) in
+  let* () = Sv_actions.Tutorial_save.run (save_steps steps) in
   let* () = downstairs steps in
   let* () = dress_up steps in
   outside steps

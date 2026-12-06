@@ -22,7 +22,7 @@
 type game_steps = {
   read_north : unit -> float option;
       (** {!Sv_readers.Radar_north.read} on the latest frame: the N's angle. *)
-  submit : Story_input.submit;
+  submit : Sv_actions.Story_input.submit;
   unlock_minimap : unit -> (unit, Engine_run.Failure.cause) result;
       (** The fork's unlock: the map opened, the right stick's click twice, B,
           then B until the overworld. *)

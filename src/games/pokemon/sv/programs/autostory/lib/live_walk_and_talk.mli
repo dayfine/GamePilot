@@ -4,10 +4,10 @@
 val holding_probes :
   picture:Wire.box -> Live_overworld.templates -> (unit -> 'a) -> 'a
 (** [holding_probes ~picture t f] runs [f] with {!Walk_and_talk}'s probes and
-    the tutorial save's ({!Live_tutorial_save}: the Yes/No box too) subscribed
-    ({!Effects.with_probes}), so the events [f] runs subscribe none of their
-    own: a checkpoint of these events holds them from its first event to its
-    last, as one step did before they were events, and waits for no new
+    the tutorial save's ({!Sv_actions.Live_tutorial_save}: the Yes/No box too)
+    subscribed ({!Effects.with_probes}), so the events [f] runs subscribe none
+    of their own: a checkpoint of these events holds them from its first event
+    to its last, as one step did before they were events, and waits for no new
     subscription between them. *)
 
 val run :

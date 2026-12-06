@@ -1,4 +1,4 @@
-module Input = Story_input
+module Input = Sv_actions.Story_input
 module Walk = Sv_rules.Walk_args
 
 let ( let* ) = Result.bind

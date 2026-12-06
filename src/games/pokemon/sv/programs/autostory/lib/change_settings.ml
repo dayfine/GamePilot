@@ -66,7 +66,7 @@ let failed message =
 
 let log steps line = steps.log ("SV settings: " ^ line)
 
-module Input = Story_input
+module Input = Sv_actions.Story_input
 
 (* The fork's taps on an Options row: 104 ms down. *)
 let tap_timing : Input.press_timing = { hold = 104; release = 400 }
@@ -80,14 +80,14 @@ let wait_for steps ~timeout_ms check =
   Input.wait_for ~submit:steps.submit ~now:steps.now ~read:steps.read_screen
     ~timeout_ms check
 
-let save_screen s : Tutorial_save.screen =
+let save_screen s : Sv_actions.Tutorial_save.screen =
   {
     menu_open = Option.is_some s.main_menu;
     yes_no = s.yes_no;
     dialog = s.dialog;
   }
 
-let save_steps steps : Tutorial_save.game_steps =
+let save_steps steps : Sv_actions.Tutorial_save.game_steps =
   {
     read_screen = (fun () -> save_screen (steps.read_screen ()));
     submit = steps.submit;
@@ -115,7 +115,7 @@ let rec cursor_to_options steps tries =
 
 let open_options steps =
   log steps "opening Options.";
-  let* () = Tutorial_save.open_menu (save_steps steps) in
+  let* () = Sv_actions.Tutorial_save.open_menu (save_steps steps) in
   cursor_to_options steps 0
 
 (* A row: Right until the value, then Down. *)
@@ -203,7 +203,7 @@ let confirm steps =
   else Ok ()
 
 let run steps =
-  let* () = Tutorial_save.run (save_steps steps) in
+  let* () = Sv_actions.Tutorial_save.run (save_steps steps) in
   let* () = open_options steps in
   let* () = apply_all steps settings in
   confirm steps
