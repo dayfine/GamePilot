@@ -1,6 +1,6 @@
 # AutoStory
 
-Plays Pokémon Sword and Shield's story from a new game, checkpoint by checkpoint.
+Plays Pokémon Sword and Shield through the early story and the Dynamax Adventure explanation in the Crown Tundra Max Lair.
 
 <!-- generated:backends -->
 Runs on: the Switch.
@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 01.25-max-lair-explanation --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 02.01-max-lair-to-crown-tundra-station --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -68,21 +68,28 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 01.23-max-lair-approach | Walk down Slippery Slope to the Max Lair entrance |
 | 01.24-enter-max-lair | Enter the Max Lair and clear the Dynamax Adventure intro |
 | 01.25-max-lair-explanation | Hear the Dynamax Adventure explanation and let Peony leave |
+| 02.01-max-lair-to-crown-tundra-station | Walk from the Max Lair to Crown Tundra Station |
 
-<!-- plans: d41075d4d69a -->
+<!-- plans: f909f65bf632 -->
 <!-- /generated -->
 
 ## When it stops
 
-Stops with the game saved inside the Max Lair after the Scientist explains Dynamax Adventures and Peony leaves. The objective is “Try a Dynamax Adventure.” You can talk to the Scientist to start one.
+Stops inside Crown Tundra Station, after walking back from the Max Lair.
 
-The story after this checkpoint expects a team of level 65 Pokémon caught in Dynamax Adventures,
-which you play by hand.
+Between `01.25-max-lair-explanation` and `02.01-max-lair-to-crown-tundra-station` the game is
+played by hand. Run a few Dynamax Adventures and catch a few level 65 Pokémon: they are the team the
+rest of the story uses. Then walk out of the Max Lair and save on Slippery Slope just outside it, with
+the camera behind you and facing away from the cave. Walking out and stopping as the area loads puts
+you there. 02.01 starts from that save.
+
+`02.01` aims the camera at the station's lit clock before its last leg, so the station must be in
+view at that point: it fails with `landmark_not_seen` if fog or a wild Pokémon hides the clock.
 
 <!-- preflight: SwSh's plans state no pre-flight -->
 
 ## Known limits
 
 - English UI at 1080p (`native` viewport); tested on Pokémon Shield (Avery's Wedgehurst Station scene and Zamazenta in Slumbering Weald).
-- Uses screen-observed endpoints (`dialog`, `fade_black`, `fade_white`, `battle_menu`, `station_menu`) and deterministic anchors (post-cutscene, doorway iris-wipe, station arrival) rather than an in-game minimap or grid reader.
+- Uses screen-observed endpoints (`dialog`, `fade_black`, `fade_white`, `battle_menu`, `station_menu`) and deterministic anchors (post-cutscene, doorway iris-wipe, station arrival) rather than an in-game minimap or grid reader. Free-camera walks turn the camera with timed right-stick holds (`turn_camera`); where a leg is too narrow for that, the camera is aimed at a far landmark first (`align_camera`).
 - Supports `--mode testing` (once per checkpoint) and `--mode verification` (3 trials by default, reloading the in-game save from HOME between trials); each checkpoint saves at its end on the final passing trial unless `--no-save-after-pass` is passed.

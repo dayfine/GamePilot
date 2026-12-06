@@ -253,6 +253,7 @@ let make_steps ~options ~picture ~log ~menu_steps ~dialogue :
         Mash_control.mash_until_overworld ~flee mash_steps ~b_after_a
           ~timeout_ms:default_mash_timeout_ms);
     open_menu = (fun () -> Menu_control.open_menu menu_steps);
+    align_camera = Live_camera.align ~picture ~log;
     load_map = Route_maps.load;
     game_actions =
       game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps

@@ -39,6 +39,8 @@ module Action = struct
     | Walk_route of walk_route
     | Mash_until_overworld of { b_after_a : bool }
     | Open_menu
+    | Turn_camera of { x : float; hold_ms : int }
+    | Align_camera of { landmark : string }
 
   let walk_prefix = function
     | Steer -> "walk"
@@ -79,6 +81,11 @@ module Action = struct
     | Mash_until_overworld { b_after_a = true } -> "mash A/B until overworld"
     | Mash_until_overworld { b_after_a = false } -> "mash A until overworld"
     | Open_menu -> "open menu"
+    | Turn_camera { x; hold_ms } ->
+        Printf.sprintf "turn camera %s for %d ms"
+          (if x > 0. then "right" else "left")
+          hold_ms
+    | Align_camera { landmark } -> "aim camera at " ^ landmark
 end
 
 module Postconditions =

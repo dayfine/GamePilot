@@ -77,6 +77,16 @@ module Action : sig
     | Mash_until_overworld of { b_after_a : bool }
         (** Mash A (and B when [b_after_a]) until X confirms free control. *)
     | Open_menu  (** Press X until the main menu opens. *)
+    | Turn_camera of { x : float; hold_ms : int }
+        (** Hold the right stick at [x] (-1 left .. 1 right) for [hold_ms]: in a
+            free-camera zone this turns the camera around the player, so the
+            next leg's heading 0 points somewhere new. One continuous hold turns
+            the same amount each time; the same total split into taps does not.
+        *)
+    | Align_camera of { landmark : string }
+        (** Tap the right stick until the named far landmark (the SwSh readers'
+            [Camera_landmark]) sits where the next leg needs it: the closed-loop
+            aim before a leg too narrow for {!Turn_camera} alone. *)
 
   include Engine_rules.ACTION with type t := t
 end

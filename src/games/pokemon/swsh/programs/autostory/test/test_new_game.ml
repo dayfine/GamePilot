@@ -227,6 +227,7 @@ let test_plan_runs_through_overworld _ =
           events_done := "overworld" :: !events_done;
           Ok ());
       open_menu = (fun () -> unsupported "open_menu");
+      align_camera = (fun _ -> unsupported "align_camera");
       game_actions = [ ("new_game", run_new_game) ];
       load_map = (fun _ -> Error "no maps");
       read_position = (fun () -> None);

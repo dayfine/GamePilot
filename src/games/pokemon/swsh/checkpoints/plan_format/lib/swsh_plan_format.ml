@@ -98,12 +98,33 @@ let open_menu ~where args =
   let+ () = known_fields_only ~where [] args in
   T.Action.Open_menu
 
+let turn_camera ~where args =
+  let* () = known_fields_only ~where [ "x"; "hold_ms" ] args in
+  let* x =
+    match F.find "x" args with
+    | Some (`Float x) -> Ok x
+    | Some (`Int x) -> Ok (float_of_int x)
+    | _ -> F.error "%sx must be a number." where
+  in
+  let* hold_ms = F.int ~where "hold_ms" args in
+  if x = 0. || x < -1. || x > 1. then
+    F.error "%sx must be in -1..1 and not 0." where
+  else if hold_ms <= 0 then F.error "%shold_ms must be positive." where
+  else Ok (T.Action.Turn_camera { x; hold_ms })
+
+let align_camera ~where args =
+  let* () = known_fields_only ~where [ "landmark" ] args in
+  let+ landmark = F.string ~where "landmark" args in
+  T.Action.Align_camera { landmark }
+
 let action_of_plan ~game:_ = function
   | "walk" -> Some walk
   | "walk_clearing_battles" -> Some walk_clearing_battles
   | "walk_route" -> Some walk_route
   | "mash_until_overworld" -> Some mash_until_overworld
   | "open_menu" -> Some open_menu
+  | "turn_camera" -> Some turn_camera
+  | "align_camera" -> Some align_camera
   | _ -> None
 
 module End =
