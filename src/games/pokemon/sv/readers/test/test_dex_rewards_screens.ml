@@ -183,10 +183,9 @@ let every_frame_shifted _ =
 
 let case (path, probes) =
   path >:: fun _ ->
-  match List.assoc_opt (frame_name path) expected with
-  | Some want ->
-      assert_that (reading probes) (equal_to ~printer:show_reading want)
-  | None -> assert_failure (path ^ ": no expectation")
+  assert_that
+    (List.assoc_opt (frame_name path) expected)
+    (is_some_and (equal_to ~printer:show_reading (reading probes)))
 
 (* Each frame, plain and shifted, with what it should read. *)
 let all_frames =
