@@ -267,9 +267,24 @@ let repeat_rounds () =
         (List.length (List.filter (( = ) "between rounds") (lines ())))
   | Error stop -> Repeat_until.stop_to_string stop
 
+let walk_in_time =
+  {|{"id": "into_forest", "kind": "walk", "args": {"toward": "north", "until": "forest_sign"},
+     "declared_after": {"place": "Forest"}, "time_limit_s": 600}|}
+
+(* The time limit as printed; Test_time_limit decodes it. *)
+let time_limit_cases =
+  [
+    case "an event's own time limit: printed with it"
+      (fun () ->
+        decoded
+          (fun plan -> Plan_text.event_named plan "into_forest")
+          (toy_plan [ walk_in_time ]))
+      "into_forest: walk north until forest_sign => Forest time_limit_s 600";
+  ]
+
 let () =
   Table_test.run "toy_game"
-    (decode_cases @ run_cases @ kept_cases
+    (decode_cases @ run_cases @ kept_cases @ time_limit_cases
     @ [
         case "a repeat: between rounds after each" repeat_rounds
           "2 rounds, 2 between";

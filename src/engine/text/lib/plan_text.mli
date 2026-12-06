@@ -18,8 +18,8 @@ module Make (T : Engine_rules.GAME_RULES) : sig
 
   val event :
     Engine_plan.Plan.Make(T)(Engine_plan_format.Raw_json).event -> string
-  (** ["id: [action] kind => declared_after skip_if a,b once_per_save"], each
-      part only when the event has it. *)
+  (** ["id: [action] kind => declared_after skip_if a,b once_per_save
+       time_limit_s n"], each part only when the event has it. *)
 
   val event_named :
     Engine_plan.Plan.Make(T)(Engine_plan_format.Raw_json).t -> string -> string

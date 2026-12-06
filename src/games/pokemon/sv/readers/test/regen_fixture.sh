@@ -58,7 +58,13 @@
 # shifted one way (shift_frame.py --one, into the work folder only). The counts'
 # grey pixels in fixtures/dex-counts are not remade here: they are the
 # daemon's core.gray_pixels@1 of the unredacted captures (write_probe_spec.exe
-# dex-counts), each written as a PGM.
+# dex-counts), each written as a PGM. And fixtures/map-place-menu.probes.jsonl
+# and its .shifted.probes.jsonl: images/map-place-menu (console A's Scarlet in
+# Traditional Chinese, 2026-12-05: the two-row "Clear destination" menu a wrong
+# aim opened, full size, and the three-row fly menu, a 640-wide run frame) with
+# map-tutorial's place menu, fixed map and overworld and map-region's Crystal
+# Pool and fly prompt, probed with Map_place_menu's strips
+# (write_probe_spec.exe map-place-menu), shifted as the radar's.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -206,3 +212,20 @@ cp "$here"/images/dex-rewards/*.jpg "$dr"
   --one "$dr/shifted" $(ls *.jpg))
 (cd "$dr/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/dex-rewards.shifted.probes.jsonl"
+
+mp="$work/map-place-menu"
+mkdir -p "$mp/shifted"
+for dir in "$mp" "$mp/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" map-place-menu > "$dir/spec.json"
+done
+cp "$here"/images/map-place-menu/*.jpg "$here"/images/map-tutorial/map-place-menu.jpg \
+  "$here"/images/map-tutorial/map-fixed.jpg \
+  "$here"/images/map-tutorial/overworld-path.jpg \
+  "$here"/images/map-region/kitakami-anchor.jpg \
+  "$here"/images/map-region/kitakami-fly-prompt-mossui.jpg "$mp"
+(cd "$mp" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/map-place-menu.probes.jsonl"
+(cd "$mp" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$mp/shifted" $(ls *.jpg))
+(cd "$mp/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/map-place-menu.shifted.probes.jsonl"
