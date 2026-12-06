@@ -15,12 +15,11 @@
       {
         "id": "ride_to_base",
         "kind": "walk",
-        "why": "ride east from the North Pokecenter to the Segin Squad's base gate until a talk starts, as the fork's sections 1 to 4",
+        "why": "ride east from the North Pokecenter to just west of the Segin Squad's base gate, as the fork's sections 1 to 3",
         "args": {
           "map": "west_province_one",
           "by": "ride",
           "start": [874, 342],
-          "end": "dialog",
           "route": [
             {
               "name": "pc_east",
@@ -61,7 +60,19 @@
               "name": "base_west_1",
               "to": [1300, 210],
               "radius": 8
-            },
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_to_gate",
+        "kind": "walk",
+        "why": "walk on foot to the base gate until a talk starts, as the fork's section 4",
+        "args": {
+          "map": "west_province_one",
+          "by": "on_foot",
+          "end": "dialog",
+          "route": [
             {
               "name": "base_gate",
               "to": [1340, 228],
