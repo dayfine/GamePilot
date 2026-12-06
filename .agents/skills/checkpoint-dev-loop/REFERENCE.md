@@ -103,6 +103,18 @@ Source run: `<run-dir>`
 
 If the same walk step fails twice on full-checkpoint console runs, stop re-running from the start and step interactively with `gamepilot ctl` from the last good waypoint to measure headings and durations directly.
 
+## SwSh Lessons (AutoStory 03.xx-04.xx)
+
+- **Map first.** Blind timed legs plus hand probes cost 04.03 24 test runs and 04.05 17 with no pass. Build the area's waypoint map from a top-down reference, then probe only the spots the map cannot settle.
+- **Exploration runs: `--mode testing --no-save-after-pass --retries 0`.** A deterministic stall otherwise repeats three times (~6 min).
+- **Probe from the program's stop.** After the first unexplained failure, truncate the plan to the event before the doubt, run it, and probe by hand from where it stops. A hand run that reached the spot another way (e.g. engaged a trainer from the other side) leaves a different pose, and legs copied from it fail.
+- **`end: wall` stops at the first stall on any leg**, including the leftover time after a cleared battle. Ending on walls, write one leg per event; a short step that rubs a ledge or pocket edge gets `end: done` in its own event. A wild battle can start after both control checks, so the walk after a wall end should clear battles too.
+- **No `dialog` ends near grass.** A wild battle's text ("Go! Starmie!") ends the walk as readily as the story's. In grass, let `walk_clearing_battles` take story scenes as interrupts and end on a wall or on time.
+- **Pastel or white failure frames are the X menu** from `confirm_control` fading in or out, not battles; `failure.png` is usually that menu. Tile each event's last real frame into one grid before guessing: the failing event is often fine and an earlier one ended in the wrong place.
+- **Trainers and NPCs met from the side don't engage, and timed legs drift a body-length in crowded rooms.** Approach from open floor alongside, walk into the target with `end: wall`, then `talk_until_battle` turning to face it (stick taps of 150 ms; 80 ms does not turn).
+- **Release the stick when a fade starts.** The player spawns facing the way they came, so a held stick walks straight back through the door; end such legs on `fade_black`.
+- **Free-camera return routes:** reverse the leg order and mirror each heading (h -> 360-h). Take durations from run frames, not the outbound plan: a `fade_black` leg often overshoots its walking time, and cutscenes can move the player.
+
 ## Regression Test Lock-In Patterns
 
 Lock every diagnosed bug into an automated offline test before running the 3× console verification gate.
