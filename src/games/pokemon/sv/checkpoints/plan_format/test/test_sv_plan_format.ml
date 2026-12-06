@@ -88,6 +88,9 @@ type fly_route = Sv_rules.Fly_route.t = {
 }
 [@@deriving show]
 
+type titan_end = Sv_rules.Action.titan_end = Closing_dialog | Overworld
+[@@deriving show]
+
 type action = Sv_rules.Action.t =
   | Opening_movie
   | Walk of walk
@@ -107,6 +110,7 @@ type action = Sv_rules.Action.t =
       confirm_intro : bool;
       double : bool;
     }
+  | Titan_battle of { phases : int; ends : titan_end }
   | Olive_roll
   | Fly of { from : string; to_ : string; zoom : map_zoom; route : fly_route }
 [@@deriving show]
@@ -640,10 +644,31 @@ let battle_cases =
           "mode and stick do not belong with \"end\": \"battle\".";
   ]
 
+let titan_cases =
+  [
+    "a titan battle with defaults"
+    >:: decodes_to "titan_battle" {|{}|}
+          (Titan_battle { phases = 1; ends = Closing_dialog });
+    "Bombirdier's two phases"
+    >:: decodes_to "titan_battle" {|{"phases": 2}|}
+          (Titan_battle { phases = 2; ends = Closing_dialog });
+    "a first phase that ends in the overworld"
+    >:: decodes_to "titan_battle" {|{"end": "overworld"}|}
+          (Titan_battle { phases = 1; ends = Overworld });
+    "no phases refused"
+    >:: refused "titan_battle" {|{"phases": 0}|} "phases must be at least 1.";
+    "an unknown end refused"
+    >:: refused "titan_battle" {|{"end": "battle"}|}
+          "end must be \"dialog\" or \"overworld\".";
+    "an unknown field refused"
+    >:: refused "titan_battle" {|{"double": true}|}
+          "double is not a known field.";
+  ]
+
 let () =
   run_test_tt_main
     ("SV plan format"
-    >::: decode_cases @ battle_cases
+    >::: decode_cases @ battle_cases @ titan_cases
          @ [
              enter_door_case;
              "01.06's plan: save, walk, mash, verify overworld"
