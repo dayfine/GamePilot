@@ -33,9 +33,12 @@ type interrupt =
 
 type game_steps = {
   read_position :
-    unit -> (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
+    last:Stick_walk.Map_leg.point option ->
+    (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
       (** Read the player's current north-up position on the route's reference
-          map; [Ok None] when the minimap is temporarily unreadable. *)
+          map, near [last], where the walk believes it is (a read or a
+          dead-reckoned spot); [Ok None] when the minimap is temporarily
+          unreadable. *)
   check_interrupt : unit -> (interrupt, Engine_run.Failure.cause) result;
       (** Check whether the overworld is still active, a story talk started, or
           a wild battle interrupted and was fled. *)
@@ -61,8 +64,10 @@ val walk_route :
     restarts the current leg from a fresh position read after [Battle_over]. A
     read farther from the last one than the hold could reach is a misread and is
     read again (3 times at most); a missed read after a whole hold goes on from
-    the spot the hold aimed at, at most twice in a row. Returns [leg_off_target]
-    or [map_pin_not_read] on failure. *)
+    the spot the hold aimed at, at most twice in a row. A first read more than
+    200 px from the first waypoint is read again near it, and a battle with no
+    plausible read after it goes on from where the walk stood before it. Returns
+    [leg_off_target] or [map_pin_not_read] on failure. *)
 
 val of_travel : Sv_rules.Walk_args.travel -> Stick_walk.Move_method.t
 (** A plan walk's [by]: on foot walks, a ride rides. *)

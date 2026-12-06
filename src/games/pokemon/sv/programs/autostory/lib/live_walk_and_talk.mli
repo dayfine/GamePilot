@@ -10,7 +10,14 @@ val holding_probes :
     to its last, as one step did before they were events, and waits for no new
     subscription between them. *)
 
+type memory
+(** Where a checkpoint's events last read the player on the minimap. *)
+
+val memory : unit -> memory
+(** An empty one, for one checkpoint. *)
+
 val run :
+  ?memory:memory ->
   picture:Wire.box ->
   log:(string -> unit) ->
   wild_battle:Sv_actions.Walk_wild_battle_choice.t ->
@@ -20,7 +27,8 @@ val run :
 (** [run ~picture ~log ~wild_battle t play] plays one event's step with the game
     picture at [picture], its probes subscribed unless held already
     ({!holding_probes}), and wild battles fought or fled as [wild_battle] says.
-*)
+    With [memory], the event's first minimap read searches near the last read of
+    an earlier event on the same map, if under 20 s old. *)
 
 val end_save :
   picture:Wire.box ->
