@@ -1,0 +1,71 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts inside the Wild Area Station where 03.01 saves, by the ticket gates, with Slowpoke and Sobble in the party and the level 65 team in Box 1's first three columns. Boxes Sobble too, so Slowpoke (whose first move is Growl) loses alone with no switch screen. Walks round the benches and out of the station, north along 01.17's line past Sonia at the Meetup Spot's mouth and about 4 s on into the Wild Area, then left at the Onix that wanders beside the path (any wild battle there will do). Pressing A loses, wakes at the Meetup Spot, and accepts the healer's escort to Motostoke, which ends at the foot of Motostoke's stairs facing south."
+  },
+  "checkpoint": {
+    "id": "03.02-lose-to-onix",
+    "title": "Box Sobble, lose to the Onix, and take the escort to Motostoke",
+    "events": [
+      {
+        "id": "deposit_sobble",
+        "kind": "game_action",
+        "action": "deposit_party",
+        "why": "Box Sobble (party row 1) into Box 1's column 3, beside the level 65 team, leaving Slowpoke alone.",
+        "args": {
+          "party_rows": [1],
+          "first_column": 3
+        }
+      },
+      {
+        "id": "exit_wild_area_station",
+        "kind": "walk",
+        "why": "From the ticket gates east past the benches and the counter, then south out of the station doors.",
+        "args": {
+          "legs": [[90, 3800], [180, 800], [270, 500], [180, 3000]],
+          "end": "fade_black",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "settle_meetup_spot",
+        "kind": "mash_until_overworld",
+        "why": "Close the Town Map's objective card that leaving the station shows.",
+        "args": {
+          "b_after_a": false
+        }
+      },
+      {
+        "id": "walk_past_sonia",
+        "kind": "walk",
+        "why": "North along 01.17's line to where Sonia stands at the Meetup Spot's mouth (8 s), and about 4 s past her into the Wild Area.",
+        "args": {
+          "legs": [[348, 12000]],
+          "end": "done",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "walk_into_onix",
+        "kind": "walk",
+        "why": "Left at the Onix beside the path; the battle starts with a white fade.",
+        "args": {
+          "legs": [[270, 6000]],
+          "end": "fade_white",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "lose_and_take_escort",
+        "kind": "mash_until_overworld",
+        "why": "Slowpoke's Growl never hurts, so A loses; A again through the blackout and the healer's offer accepts her escort to the foot of Motostoke's stairs.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}
