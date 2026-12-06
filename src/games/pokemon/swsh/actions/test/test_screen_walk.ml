@@ -75,7 +75,7 @@ let fake_game_steps ~race_batches ?(screens = [ Walk.Overworld ]) () =
         in_stop := false;
         if stopped then Walk.Stopped f else feed stop rest
   in
-  let race _cmd ~stop =
+  let race _cmd ~stop ~until_screen:_ =
     incr race_calls;
     match !batches with
     | [] -> Walk.Finished
@@ -142,9 +142,10 @@ let test_stall_stops_early _ =
   assert_that log_line (has_substring "elapsed 450 ms")
 
 let test_stall_persists_across_last_leg_slices _ =
-  (* Last leg of 1000 ms sliced into 250 ms chunks: stalled frames span
-     slice 1 (0..200 ms) and slice 2 (250..500 ms), tripping at 450 ms
-     without ever starting slice 3 or 4. *)
+  (* A last leg that must ignore an early endpoint (earliest_end_ms) is still
+     sliced into 250 ms chunks: stalled frames span slice 1 (0..200 ms) and
+     slice 2 (250..500 ms), tripping at 450 ms without ever starting slice 3
+     or 4. *)
   let slice1 =
     make_frames ~start_ms:0.0 ~step_ms:50.0 5 (fun _ -> stalled_flow ())
   in
@@ -163,12 +164,36 @@ let test_stall_persists_across_last_leg_slices _ =
       endpoint = Some Fade_black;
       stop_on_wall = false;
       wait_before_ms = 0;
-      earliest_end_ms = 0;
+      earliest_end_ms = 1;
     }
   in
   let result = Walk.run steps walk in
   assert_that result (is_error_code "walk_stalled");
   assert_that !race_calls (equal_to ~printer:string_of_int 2);
+  assert_that !frames_seen (equal_to ~printer:string_of_int 10)
+
+let test_last_leg_is_one_hold _ =
+  (* A last leg with no earliest end is one race: its stalled frames trip at
+     450 ms inside that one hold. *)
+  let frames =
+    make_frames ~start_ms:0.0 ~step_ms:50.0 20 (fun _ -> stalled_flow ())
+  in
+  let steps, race_calls, frames_seen, _logs =
+    fake_game_steps ~race_batches:[ frames ] ~screens:[ Overworld ] ()
+  in
+  let walk : Rules.walk =
+    {
+      legs = [ { Leg.angle_deg = 0.0; walk_ms = 1000 } ];
+      style = Steer;
+      endpoint = Some Fade_black;
+      stop_on_wall = false;
+      wait_before_ms = 0;
+      earliest_end_ms = 0;
+    }
+  in
+  let result = Walk.run steps walk in
+  assert_that result (is_error_code "walk_stalled");
+  assert_that !race_calls (equal_to ~printer:string_of_int 1);
   assert_that !frames_seen (equal_to ~printer:string_of_int 10)
 
 let test_fade_does_not_trigger_false_stall _ =
@@ -547,6 +572,7 @@ let suite =
          "stall stops early" >:: test_stall_stops_early;
          "stall persists across last-leg slices"
          >:: test_stall_persists_across_last_leg_slices;
+         "last leg is one hold" >:: test_last_leg_is_one_hold;
          "fade pauses stall detector" >:: test_fade_does_not_trigger_false_stall;
          "free walking completes normally"
          >:: test_free_walking_completes_normally;

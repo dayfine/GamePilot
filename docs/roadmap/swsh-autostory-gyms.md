@@ -152,11 +152,11 @@ and [part 4](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Sw
   saved:
   - `03.01-deposit-team`: in the Wild Area Station, the level 65 team (party rows 0, 2, 4) into
     Box 1 through the Box Link, leaving Slowpoke and Sobble.
-  - `03.02-lose-to-onix`: out to the Meetup Spot, west through the fence gap into Rolling Fields,
-    lose to the level 26 Onix that wanders there in every weather.
-  - `03.03-escort-to-motostoke`: wake at the Meetup Spot, the healer in its north-east corner,
-    accept her escort to the foot of Motostoke's stairs.
-  - `03.04-withdraw-team`: the team back out of Box 1, then up the stairs into Motostoke.
+  - `03.02-pick-up-fence-note`: Sobble into Box 1 too, out to the Meetup Spot, north past Sonia to
+    the note by the fence (the route played by hand with padbridge, straightened).
+  - `03.03-lose-to-onix`: up-right into the level 26 Onix that wanders there in every weather, lose,
+    accept the healer's escort to the foot of Motostoke's stairs, and climb them into the city.
+  - `03.04-withdraw-team`: the team back out of Box 1.
   - `03.05-motostoke-sonia`: Pokémon Center scene, back outside, north to the lift, Leon.
   - `03.06-gym-challenge-sign-up`: stadium desk, uniform number, out to the inn's door.
   - `03.07-budew-drop-inn`: statue scene, four grunts, the receptionist, the next morning.

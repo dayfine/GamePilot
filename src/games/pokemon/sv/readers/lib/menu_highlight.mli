@@ -11,4 +11,5 @@ val probes : picture:Wire.box -> Wire.probe_spec list
 
 val shown : Effects.measurements -> bool
 (** One strip solid yellow ({!Menu_colors.yellow}, its channels' spreads summing
-    to 16 at most). *)
+    to 16 at most), or the lead party card's strip yellow with a name or icon
+    over it (any spread, its blue 30 at most). *)
