@@ -1,0 +1,69 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts in Motostoke Stadium's lobby after the opening ceremony, where 03.09 saves. Out through the stadium's door, where a League staff member gives the player the Flying Taxi; the taxi to Motostoke's west Pok\u00e9mon Center; west until Hop stops the player, and his battle (Starmie's first move wins each turn). Ends on the street west of that Pok\u00e9mon Center. Played by hand on console B (2026-12-06).",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "03.10-hop-at-route-3",
+    "title": "The Flying Taxi to Motostoke's west Pok\u00e9mon Center, then Hop's battle",
+    "events": [
+      {
+        "id": "out_of_stadium",
+        "kind": "walk",
+        "why": "West past the front desk's end (the lobby's sofas block the way south from the ceremony's end), then south through the stadium's door to its black fade.",
+        "args": {
+          "legs": [
+            [270, 1500],
+            [180, 6000]
+          ],
+          "end": "fade_black",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "taxi_gift",
+        "kind": "mash_until_overworld",
+        "why": "B closes the Town Map that shows the new objective, then A through the staff member's gift of the Flying Taxi.",
+        "args": {
+          "b_after_a": true
+        }
+      },
+      {
+        "id": "fly_to_west_center",
+        "kind": "game_action",
+        "action": "fly_taxi",
+        "why": "The Town Map's cursor starts on Motostoke's middle: left onto Route 3, then a tap right snaps it onto the west Pok\u00e9mon Center's taxi point.",
+        "args": {
+          "cursor": [
+            [270, 250],
+            [90, 90]
+          ]
+        }
+      },
+      {
+        "id": "walk_to_hop",
+        "kind": "walk",
+        "why": "West from the Pok\u00e9mon Center's door until Hop's \"There you are! I've been waiting!\".",
+        "args": {
+          "legs": [
+            [270, 8000]
+          ],
+          "end": "dialog",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "hop_battle",
+        "kind": "mash_until_overworld",
+        "why": "A through Hop's talk and battle (Starmie's first move wins each turn) and his goodbye, which leave the player on the street. It is also the end check.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}
