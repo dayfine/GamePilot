@@ -46,8 +46,8 @@ let wait wait_ms = ignore (Effects.submit [ Wire.Wait { wait_ms } ])
    the time it moved is the monitor's forward progress. *)
 let race_held cmd ~heading_deg ~hold_ms : Herd.held =
   let monitor =
-    Monitor.create ~config:Monitor.default_config ~detect_wall_slide:false
-      ~leg_index:0 ~heading_deg
+    Monitor.create ~config:Monitor.default_config ~stall_check:true
+      ~detect_wall_slide:false ~leg_index:0 ~heading_deg
   in
   let stalled = ref false in
   let stop frame =
@@ -70,7 +70,16 @@ let hold ~heading_deg ~hold_ms =
   | Error detail -> Error (Engine_run.Failure.cause "herd_stick" detail)
   | Ok cmd -> Ok (race_held cmd ~heading_deg ~hold_ms)
 
-let run ~picture ~log ~clear_screen herd =
+(* What a walk does about a battle: mash through it, fighting a trainer, for
+   at most the story's mash time. *)
+let clear_timeout_ms = 300_000
+
+let clear_screen mash_steps () =
+  Mash_control.mash_until_overworld ~flee:true mash_steps ~b_after_a:false
+    ~timeout_ms:clear_timeout_ms
+
+let run ~picture ~log ~mash_steps herd =
+  let clear_screen = clear_screen mash_steps in
   let steps : Herd.game_steps =
     { look; hold; wait; clear_screen; now = Effects.now; log }
   in

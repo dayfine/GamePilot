@@ -8,7 +8,8 @@
 val run :
   picture:Wire.box ->
   log:(string -> unit) ->
-  clear_screen:(unit -> (unit, Engine_run.Failure.cause) result) ->
+  mash_steps:Mash_control.game_steps ->
   Swsh_rules.herd ->
   (unit, Engine_run.Failure.cause) result
-(** Herd one pen; [clear_screen] clears a dialog, cutscene or battle. *)
+(** Herd one pen, clearing a dialog, cutscene or battle on the way as a walk
+    does: mashing through it (fighting a trainer) for at most 300 s. *)
