@@ -48,7 +48,16 @@
 # and its "no ride here" dialog, 2026-12-05; PNG, each redacted to the probed
 # boxes by redact_frame.py with KEEP 'sv\.(ride_indicator|dialog)') probed
 # with Ride_indicator's strip and Dialog_box (write_probe_spec.exe ride),
-# shifted the same way.
+# shifted the same way. And fixtures/dex-rewards.probes.jsonl and its
+# .shifted.probes.jsonl: images/dex-rewards (console A's Pokédex, main menu
+# and Bag as the Pokédex rewards and Exp. Candies are taken, Scarlet in
+# Traditional Chinese and Violet in English, 2026-12-05; each redacted to the
+# probed boxes by redact_frame.py with KEEP 'sv\.' and saved as JPEG quality
+# 75) probed with that program's colour readers (write_probe_spec.exe
+# dex-rewards), each frame shifted one way (shift_frame.py --one). The counts'
+# grey pixels in fixtures/dex-counts are not remade here: they are the
+# daemon's core.gray_pixels@1 of the unredacted captures (write_probe_spec.exe
+# dex-counts), each written as a PGM.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -183,3 +192,16 @@ cp "$here"/images/ride/*.png "$rf"
   "$rf/shifted" $(ls *.png))
 (cd "$rf/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/ride.shifted.probes.jsonl"
+
+dr="$work/dex-rewards"
+mkdir -p "$dr/shifted"
+for dir in "$dr" "$dr/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" dex-rewards > "$dir/spec.json"
+done
+cp "$here"/images/dex-rewards/*.jpg "$dr"
+(cd "$dr" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/dex-rewards.probes.jsonl"
+(cd "$here/images/dex-rewards" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  --one "$dr/shifted" $(ls *.jpg))
+(cd "$dr/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/dex-rewards.shifted.probes.jsonl"
