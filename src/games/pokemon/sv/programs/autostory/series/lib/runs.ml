@@ -182,6 +182,14 @@ let check_opening_reloads ~mode ~policy ~retries_override
        retries require a saved checkpoint"
   else Ok ()
 
+(* The whole folder, for Ability_gate's run order; the selected ones kept. *)
+let load_selected ~plan_dir (range : Plan_folder.selection) =
+  let* all = Plan_folder.load_all ~load:load_plan ~plan_dir range.all in
+  let selected (p : Sv_engine.Plan.t) =
+    List.mem p.checkpoint.checkpoint_id range.selected
+  in
+  Result.map (fun () -> List.filter selected all) (Ability_gate.check all)
+
 let run_series ~program ~options ~viewport plan_dir (f : unit Run_flags.flags) =
   let* mode = Run_flags.require_whole_checkpoint ~game:"SV" f in
   let* policy = Trials.policy ?runs:f.runs mode in
@@ -190,7 +198,7 @@ let run_series ~program ~options ~viewport plan_dir (f : unit Run_flags.flags) =
     Plan_folder.select_optional_range ~plan_dir ~from_id:f.from_id
       ~to_id:f.to_id
   in
-  let* plans = Plan_folder.load_all ~load:load_plan ~plan_dir range.selected in
+  let* plans = load_selected ~plan_dir range in
   let* () =
     check_opening_reloads ~mode ~policy ~retries_override:f.retries plans
   in

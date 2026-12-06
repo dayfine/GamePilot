@@ -116,6 +116,7 @@ module Action : sig
         phases : int;
         ends : titan_end;
         double_phases : int list;
+        unlocks : Walk_args.ability list;
       }
         (** A plan's [titan_battle]: one battle against a Titan, played as the
             fork's wild battle that presses A (PokemonSV_WorldNavigation.cpp) by
@@ -126,7 +127,10 @@ module Action : sig
             ["end"]). [double_phases] (a plan's ["double_phases"], default none)
             are the phases fought as a double battle, each move confirmed on the
             target screen: Bombirdier's second, where a partner fights beside
-            the lead. A Titan whose phases are separate battles is one event per
+            the lead. [unlocks] (a plan's ["unlocks"], default none) are the
+            ride abilities the Titan's win gives (Klawf's ["dash"], Bombirdier's
+            ["swim"]), on the last event of a Titan whose phases are separate
+            battles. A Titan whose phases are separate battles is one event per
             battle. *)
     | Olive_roll
         (** A plan's [olive_roll]: run the Cortondo Olive Roll minigame course
