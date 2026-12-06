@@ -1,5 +1,5 @@
 (tests
- (names test_screen_walk test_talk_facing)
+ (names test_screen_walk test_flying_taxi test_talk_facing)
  (libraries
   ounit2
   matchers
