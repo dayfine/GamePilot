@@ -206,12 +206,37 @@ and follow_leg steps ~name physics (w : Leg.waypoint) leg pos ~reckoned =
   | Continue ->
       follow_move steps ~name physics w pos ~reckoned (Leg.next leg pos)
 
+(* A walk's first read farther than [far_start_px] from its first waypoint is
+   a misread: plans start beside it (their legs are 90 px at most). Read again
+   with the waypoint as the hint, up to [implausible_reads] times. 02.21's
+   first console run (2026-12-06, Scarlet, day) read (1937, 496) at Area One
+   Central's Pokémon Center, (622, 914) the waypoint, and planned a 104 s
+   hold. *)
+let far_start_px = 200.0
+
+let log_far_start steps ~name (w : Leg.waypoint) (p : Leg.point) =
+  log steps ~name
+    (Printf.sprintf
+       "first read %s is %.0f px from %s: a misread, reading again near it."
+       (point_text (Some p)) (distance p w.pin) w.name)
+
+let rec start_read steps ~name (w : Leg.waypoint) ~left ~last =
+  let* pos = steps.read_position ~last in
+  match pos with
+  | Some p when distance p w.pin > far_start_px ->
+      log_far_start steps ~name w p;
+      if left = 0 then Ok None
+      else start_read steps ~name w ~left:(left - 1) ~last:(Some w.pin)
+  | _ -> Ok pos
+
 let walk_waypoint steps ~name physics (pos, stopped) (w : Leg.waypoint) =
   if stopped then Ok (pos, true)
   else
     let leg = Leg.start physics w.pin ~stop_radius:w.stop_radius in
     let* pos =
-      match pos with Some p -> Ok p | None -> steps.read_position ~last:None
+      match pos with
+      | Some p -> Ok p
+      | None -> start_read steps ~name w ~left:implausible_reads ~last:None
     in
     follow_leg steps ~name physics w leg pos ~reckoned:0
 
