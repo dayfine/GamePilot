@@ -136,6 +136,25 @@ let test_call_is_gone_through_with_b _ =
     (equal_to true);
   logged "a call interrupted the walk; going through it with B." lines
 
+(* Charcadet's Fire Spin (02.21, 2026-12-06): every Run says "Can't escape!"
+   and brings the menu back. The third return fights on with Tackle (move 2). *)
+let trapped_flee =
+  let move n = { blank with move = Some n } in
+  [ menu 3; dialog; menu 3; dialog; menu 3; dialog; menu 3 ]
+  @ [ menu 0; move 0; move 1; move 2; dialog; overworld ]
+
+let flee frames = check ~choice:Sv_actions.Walk_wild_battle_choice.Flee frames
+
+let test_trapped_flee_ends_the_battle _ =
+  let res, _, _ = flee trapped_flee in
+  assert_that res battle_over
+
+let test_trapped_flee_fights_with_tackle _ =
+  let _, pressed, _ = flee trapped_flee in
+  assert_that pressed
+    (buttons
+       [ "A"; "A"; "A"; "A"; "A"; "A"; "Up"; "A"; "Down"; "Down"; "A"; "B" ])
+
 let clear frames =
   let steps, pressed, _ = fake_game_steps frames in
   let res =
@@ -169,4 +188,8 @@ let () =
            "clear with no battle fails" >:: test_clear_with_no_battle_fails;
            "a call on a ride is gone through with B"
            >:: test_call_is_gone_through_with_b;
+           "a trapped flee ends the battle"
+           >:: test_trapped_flee_ends_the_battle;
+           "a trapped flee fights on with Tackle"
+           >:: test_trapped_flee_fights_with_tackle;
          ])
