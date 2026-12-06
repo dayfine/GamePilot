@@ -1,0 +1,133 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 029, PokemonSV_AutoStory_Segment_13.cpp (checkpoint_29)",
+    "notes": "Starts on foot at the switchback's foot, where 02.18 ends. Rides the road north along the river's east bank to the bridge's east end; the checkpoint ends on foot (its last walk dismounts). Road-centreline points at most 25 px apart on west_province_one.pgm."
+  },
+  "checkpoint": {
+    "id": "02.19-west-bank-road",
+    "title": "Ride the river's east bank road to the bridge",
+    "events": [
+      {
+        "id": "ride_bank_road",
+        "kind": "walk",
+        "why": "ride the road north along the river's east bank to the bridge's east end",
+        "args": {
+          "map": "west_province_one",
+          "by": "ride",
+          "route": [
+            {
+              "name": "bank_bend",
+              "to": [1034, 1182],
+              "radius": 8
+            },
+            {
+              "name": "bank_foot",
+              "to": [1018, 1164],
+              "radius": 8
+            },
+            {
+              "name": "bank_foot_1",
+              "to": [1015, 1139],
+              "radius": 8
+            },
+            {
+              "name": "bank_foot_2",
+              "to": [1016, 1115],
+              "radius": 8
+            },
+            {
+              "name": "bank_foot_3",
+              "to": [1018, 1090],
+              "radius": 8
+            },
+            {
+              "name": "bank_foot_4",
+              "to": [1019, 1066],
+              "radius": 8
+            },
+            {
+              "name": "bank_foot_5",
+              "to": [1018, 1041],
+              "radius": 8
+            },
+            {
+              "name": "bank_foot_6",
+              "to": [1015, 1017],
+              "radius": 8
+            },
+            {
+              "name": "bank_north",
+              "to": [1016, 992],
+              "radius": 8
+            },
+            {
+              "name": "bank_north_1",
+              "to": [1009, 976],
+              "radius": 8
+            },
+            {
+              "name": "bank_bend_north",
+              "to": [1006, 960],
+              "radius": 8
+            },
+            {
+              "name": "bank_bend_north_1",
+              "to": [993, 943],
+              "radius": 8
+            },
+            {
+              "name": "bank_bend_north_2",
+              "to": [983, 927],
+              "radius": 8
+            },
+            {
+              "name": "bank_northwest",
+              "to": [974, 910],
+              "radius": 8
+            },
+            {
+              "name": "bank_northwest_1",
+              "to": [958, 893],
+              "radius": 8
+            },
+            {
+              "name": "bank_northwest_2",
+              "to": [941, 876],
+              "radius": 8
+            },
+            {
+              "name": "bank_northwest_3",
+              "to": [922, 860],
+              "radius": 8
+            },
+            {
+              "name": "bank_northwest_4",
+              "to": [904, 845],
+              "radius": 8
+            },
+            {
+              "name": "bank_northwest_5",
+              "to": [887, 828],
+              "radius": 8
+            },
+            {
+              "name": "bank_northwest_6",
+              "to": [870, 811],
+              "radius": 8
+            },
+            {
+              "name": "bridge_east",
+              "to": [850, 798],
+              "radius": 6
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
