@@ -73,7 +73,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 03.01-deposit-team | Put the level 65 team in Box 1 inside the Wild Area Station |
 | 03.02-lose-to-onix | Box Sobble, lose to the Onix, and take the escort to Motostoke |
 
-<!-- plans: c027718bb780 -->
+<!-- plans: 0ee333656240 -->
 <!-- /generated -->
 
 ## When it stops

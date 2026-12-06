@@ -47,12 +47,18 @@ let prepend_sidestep ~attempt ~slide_heading_deg (walk : Swsh_rules.walk) =
       in
       Some (angle_deg, { walk with legs = dodge :: walk.legs })
 
+(* A dialog the walk did not ask for (the Wild Area's "You found a note!",
+   2026-12-06) is cleared like a battle; a battle still ends a walk whose
+   endpoint is its white fade, since that walk is Done before this is asked. *)
 let is_battle_interrupt (walk : Swsh_rules.walk) (cause : Failure.cause) =
+  let wrong_end suffix =
+    cause.code = "walk_wrong_end" && String.ends_with ~suffix cause.detail
+  in
   cause.code = "battle_on_screen"
   || cause.code = "menu_not_open"
   || (walk.endpoint = None && cause.code = "walk_early_end")
-  || cause.code = "walk_wrong_end"
-     && String.ends_with ~suffix:"fade_white" cause.detail
+  || wrong_end "fade_white"
+  || (walk.endpoint <> Some Dialog && wrong_end "dialog")
 
 let log_sidestep steps turn_deg =
   steps.log
