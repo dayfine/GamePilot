@@ -14,10 +14,15 @@ val ride_physics : Stick_walk.Move_physics.t
     Mesagoza West Gate on mesagoza_cortondo.pgm): median 13.3 minimap px/s
     (range 12.65 to 13.50), ±1 px reader repeatability. *)
 
+val dash_physics : Stick_walk.Move_physics.t
+(** Not measured: 20 minimap px/s, about 1.5 times {!ride_physics}, with four
+    corrections and 6 px to arrive. To be measured as {!ride_physics} was, then
+    replaced. *)
+
 val physics_of :
   Stick_walk.Move_method.t -> (Stick_walk.Move_physics.t, string) result
-(** Physics for an SV move method; currently {!Stick_walk.Move_method.Walk} and
-    {!Stick_walk.Move_method.Ride} are measured. *)
+(** Physics for an SV move method: {!Stick_walk.Move_method.Walk}, [Ride] and
+    [Ride_dash] (not measured yet). *)
 
 (** Result of checking the screen between walk moves. *)
 type interrupt =
@@ -76,7 +81,7 @@ val walk_route :
     [map_pin_not_read] on failure. *)
 
 val of_travel : Sv_rules.Walk_args.travel -> Stick_walk.Move_method.t
-(** A plan walk's [by]: on foot walks, a ride rides. *)
+(** A plan walk's [by]: on foot walks, a ride rides, a dash dashes. *)
 
 val of_point : Sv_rules.Walk_args.point -> Stick_walk.Map_leg.point
 (** A plan walk's map point. *)

@@ -91,9 +91,10 @@ let first_button = function
   | [ Wire.Press { buttons = b :: _; _ } ] -> Some b
   | _ -> None
 
-(* Simulates Venonat disabling slot 0: pressing A on slot 0 + B backs out to
-   the action menu; slot 2 succeeds and ends the battle. *)
-let test_disabled_move_backs_out_and_rotates _ =
+(* A move menu whose [refused] slot is turned down (A, then B back to the
+   action menu) and any other slot ends the battle; the slots pressed, in order.
+*)
+let slots_used ?moves ~refused () =
   let state = ref `Battle_menu in
   let move_cursor = ref 0 in
   let used_slots = ref [] in
@@ -106,7 +107,8 @@ let test_disabled_move_backs_out_and_rotates _ =
     | `Move_menu, Some Wire.Up -> move_cursor := max 0 (!move_cursor - 1)
     | `Move_menu, Some Wire.A ->
         used_slots := !move_cursor :: !used_slots;
-        if !move_cursor = 0 then state := `Disabled_msg else state := `Overworld
+        if !move_cursor = refused then state := `Disabled_msg
+        else state := `Overworld
     | `Disabled_msg, Some Wire.B -> state := `Battle_menu
     | _ -> ()
   in
@@ -120,10 +122,18 @@ let test_disabled_move_backs_out_and_rotates _ =
   let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
   let res =
     run_scripted ~on_submit ~current_frame (fun () ->
-        Trainer_battle.run ~picture ~log:ignore ())
+        Trainer_battle.run ?moves ~picture ~log:ignore ())
   in
   assert_that res (equal_to (Ok ()));
-  assert_that (List.rev !used_slots) (equal_to [ 0; 2 ])
+  List.rev !used_slots
+
+(* Simulates Venonat disabling slot 0: slot 2 is next and ends the battle. *)
+let test_disabled_move_backs_out_and_rotates _ =
+  assert_that (slots_used ~refused:0 ()) (equal_to [ 0; 2 ])
+
+(* A plan's moves [3; 1]: slot 3 first, slot 1 once it is refused. *)
+let test_plan_moves_in_order _ =
+  assert_that (slots_used ~moves:[ 3; 1 ] ~refused:3 ()) (equal_to [ 3; 1 ])
 
 (* Simulates forced switch-in on faint: party menu appears at slot 0, steps to
    slot 1, confirms, then battle finishes in overworld. *)
@@ -431,7 +441,9 @@ let use_next_m : Effects.measurements =
 let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 
 let titan_phase () =
-  (Titan_battle.live_game_steps ~picture ~log:ignore).play_phase
+  (Titan_battle.live_game_steps ~moves:Sv_rules.Action.default_move_slots
+     ~picture ~log:ignore)
+    .play_phase
     ~end_on_dialog:true ~double:false
 
 (* A Titan phase to its talk: a move, then the talk prints (nothing pressed)
@@ -510,7 +522,9 @@ let test_titan_talk_cleared_to_battle_menu _ =
   in
   let res =
     run_scripted ~on_submit ~current_frame
-      (Titan_battle.live_game_steps ~picture ~log:ignore).resume_after_talk
+      (Titan_battle.live_game_steps ~moves:Sv_rules.Action.default_move_slots
+         ~picture ~log:ignore)
+        .resume_after_talk
   in
   assert_that res (equal_to (Ok ()));
   assert_that !lines (equal_to ~printer:string_of_int 0)
@@ -521,6 +535,7 @@ let () =
     >::: [
            "disabled move backing out to action menu rotates to slot 2"
            >:: test_disabled_move_backs_out_and_rotates;
+           "a plan's moves are tried in its order" >:: test_plan_moves_in_order;
            "forced switch-in selects party slot 1" >:: test_forced_switch_in;
            "heals from Bag when active HP is low" >:: test_heals_when_hp_low;
            "ignores overworld false positive before first menu"

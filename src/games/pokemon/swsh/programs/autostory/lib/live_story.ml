@@ -157,6 +157,32 @@ let run_catch_wild mash_steps _ _ =
   Catch_pokemon.run mash_steps ~max_balls:default_catch_balls
     ~timeout_ms:default_catch_timeout_ms
 
+let face_tap_ms = 150
+let face_settle_ms = 300
+
+let face heading =
+  Switch.Stick_tilt.tilt ~degrees:heading ~duration_ms:face_tap_ms
+    ~release_ms:face_settle_ms ()
+  |> Result.map submit_one
+  |> Result.map_error (Engine_run.Failure.cause "face")
+
+let talk_to_battle mash_steps () : (Swsh_actions.Talk_facing.talk, _) result =
+  match
+    Mash_control.talk ~until_battle:true mash_steps
+      ~timeout_ms:default_mash_timeout_ms
+  with
+  | Ok () -> Ok Talked
+  | Error { code; _ } when code = Mash_control.no_text_code -> Ok Nobody_there
+  | Error _ as e -> e
+
+let talk_until_battle ~log mash_steps _ args =
+  match Swsh_actions.Talk_facing.faces_of_args args with
+  | Error msg -> Error (Engine_run.Failure.cause ~repeats:true "bad_args" msg)
+  | Ok faces ->
+      Swsh_actions.Talk_facing.run
+        { face; talk = talk_to_battle mash_steps; log }
+        ~faces
+
 let uniform_timeout_ms = 120_000
 
 let run_uniform_number ~picture ~log _ _ =
@@ -188,10 +214,8 @@ let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
     ("choose_move", Live_onix.choose_move mash_steps);
     ("enter_uniform_number", run_uniform_number ~picture ~log);
     ("catch_wild", run_catch_wild mash_steps);
-    ( "talk_until_battle",
-      fun _ _ ->
-        Mash_control.talk ~until_battle:true mash_steps
-          ~timeout_ms:default_mash_timeout_ms );
+    ("talk_until_battle", talk_until_battle ~log mash_steps);
+    ("fly_taxi", Live_taxi.action ~log menu_steps mash_steps);
     ( "verify_crown_tundra",
       crown_tundra_action Verify_crown_tundra.run station_steps );
     ("board_crown_tundra", board "Crown Tundra Station");
@@ -241,9 +265,9 @@ let make_steps ~options ~picture ~log ~menu_steps ~dialogue :
   {
     walk;
     mash_until_overworld =
-      (fun ~flee ~b_after_a ->
+      (fun ~flee ~b_after_a ~timeout_ms ->
         Mash_control.mash_until_overworld ~flee mash_steps ~b_after_a
-          ~timeout_ms:default_mash_timeout_ms);
+          ~timeout_ms:(Option.value ~default:default_mash_timeout_ms timeout_ms));
     open_menu = (fun () -> Menu_control.open_menu menu_steps);
     align_camera = Live_camera.align ~picture ~log;
     load_map = Route_maps.load;

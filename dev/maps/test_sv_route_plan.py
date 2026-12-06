@@ -2,7 +2,8 @@
 fenced field beside it, a bridge over the river, and a cliff east of it that
 one road crosses. The ride must keep off the field, the water (but for the
 bridge) and the cliff (but for its road), split into parts within the time
-limit at road points, and keep its points at most 25 px apart.
+limit at road points, and keep its points at most 25 px apart. On a town of
+one street turning round a block, every leg keeps to the street. A tan bridge wider than a road is no field.
 
   python3 -m unittest dev/maps/test_sv_route_plan.py   (needs numpy and cv2)
 """
@@ -161,6 +162,83 @@ class RoutePlanTest(unittest.TestCase):
             self.assertEqual(table["start"][0], 0.0)
             self.assertAlmostEqual(table["start"][1], table["goal"][0], delta=0.2)
             self.assertLess(table["start"][2], table["start"][1])
+
+
+# A town: an L of street (Porto Marinada's teal) round a block of roofs, a
+# canal beside it, and a tree in the yard.
+STREET_W = 10
+TOWN_START = (30, 45)
+TOWN_GOAL = (195, 190)
+CORNER = (195, 45)
+
+
+def town_map(seed=5):
+    img = np.zeros((220, 240, 3), np.uint8)
+    img[:] = bgr("grass")
+    img[40:50, 20:200] = bgr("street")
+    img[40:200, 190:200] = bgr("street")
+    img[56:200, 20:184] = bgr("roof")
+    img[20:34, 20:180] = bgr("canal")
+    img[5:15, 210:220] = bgr("tree")
+    noise = np.random.default_rng(seed).normal(0, 3, img.shape)
+    return np.clip(img + noise, 0, 255).astype(np.uint8)
+
+
+class TownRouteTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.terrain = sv_route_plan.Terrain(town_map())
+
+    def test_town_classes(self):
+        t = self.terrain
+        self.assertTrue(t.on_road((100, 45)))
+        self.assertTrue(math.isinf(t.cost[27, 100]))
+        self.assertTrue(math.isinf(t.cost[100, 100]))
+        self.assertFalse(t.bridge[10, 215])
+        self.assertGreater(t.cost[10, 215], t.cost[10, 230])
+
+    def test_legs_stay_on_the_street_and_turn_at_its_centre(self):
+        planned = sv_route_plan.plan_route(self.terrain, TOWN_START, TOWN_GOAL, "town", "01.01")
+        self.assertIsNotNone(planned)
+        results, path = planned
+        points = [path[0]] + [p for _, _, part, _, _ in results for p in part]
+        for a, b in zip(points, points[1:]):
+            for x, y in sv_route_plan.segment_pixels(a, b):
+                self.assertTrue(self.terrain.on_road((x, y)), (a, b, (x, y)))
+                self.assertGreaterEqual(self.terrain.depth[y, x], 2.0, (a, b, (x, y)))
+        self.assertLessEqual(min(math.dist(p, CORNER) for p in points), 4.0)
+
+    def test_leg_across_the_block_does_not_stay(self):
+        path = sv_route_plan.find_paths(self.terrain, TOWN_START, [TOWN_GOAL])[TOWN_GOAL]
+        piece = np.array(path)
+        self.assertFalse(self.terrain.leg_stays(TOWN_START, TOWN_GOAL, piece))
+        self.assertTrue(self.terrain.leg_stays(TOWN_START, CORNER, piece[: len(piece) // 2]))
+
+    def test_leg_across_the_block_is_split_at_the_corner(self):
+        path = sv_route_plan.find_paths(self.terrain, TOWN_START, [TOWN_GOAL])[TOWN_GOAL]
+        points = sv_route_plan.keep_legs_on_road(self.terrain, path, [TOWN_GOAL])
+        self.assertEqual(points[-1], TOWN_GOAL)
+        self.assertLessEqual(len(points), 3)
+        legs = zip([TOWN_START] + points, points)
+        for a, b in legs:
+            self.assertTrue(all(self.terrain.on_road(tuple(p)) for p in sv_route_plan.segment_pixels(a, b)), (a, b))
+        self.assertLessEqual(min(math.dist(p, CORNER) for p in points), 4.0)
+
+
+class WideBridgeTest(unittest.TestCase):
+    def test_a_wide_tan_bridge_is_road_and_a_field_still_blocks(self):
+        img = np.zeros((120, 200, 3), np.uint8)
+        img[:] = bgr("river")
+        img[:, :40] = bgr("grass")
+        img[:, 160:] = bgr("grass")
+        img[52:67, 30:170] = bgr("tan")  # 15 px wide, wider than a road
+        img[10:40, 165:195] = bgr("tan")  # a field on the far shore
+        terrain = sv_route_plan.Terrain(img)
+        self.assertFalse(terrain.fields[59, 100])
+        self.assertFalse(terrain.fields[59, 35])
+        self.assertTrue(terrain.on_road((100, 59)))
+        self.assertTrue(terrain.fields[25, 180])
+        self.assertIsNotNone(sv_route_plan.plan_route(terrain, (20, 59), (180, 59), "bridge", "01.01"))
 
 
 if __name__ == "__main__":

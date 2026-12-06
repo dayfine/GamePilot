@@ -291,13 +291,15 @@ let test_ensure_overworld_times_out_in_dialog _ =
   assert_equal (Error "overworld_failed") result
 
 (* What a walk sends, as the controller would see it: a Plus or L press with
-   its hold and release, a B press, B held with the stick (a jump), a stick hold (a press of no button) and a
-   wait. *)
+   its hold and release, a B press, B held with the stick (a jump), the left
+   stick clicked with the stick (a dash), a stick hold (a press of no button)
+   and a wait. *)
 type sent =
   | Plus of { hold_ms : int; cooldown_ms : int }
   | L of { hold_ms : int; cooldown_ms : int }
   | B
   | Jump of { hold_ms : int }
+  | Dash_click of { hold_ms : int }
   | Stick of { hold_ms : int }
   | Another_press
   | Wait of { wait_ms : int }
@@ -311,6 +313,8 @@ let sent_of = function
   | Wire.Press { buttons = [ Wire.B ]; left_stick = Some _; hold_ms; _ } ->
       Jump { hold_ms }
   | Wire.Press { buttons = [ Wire.B ]; _ } -> B
+  | Wire.Press { buttons = [ Wire.LStick ]; left_stick = Some _; hold_ms; _ } ->
+      Dash_click { hold_ms }
   | Wire.Press { buttons = []; hold_ms; _ } -> Stick { hold_ms }
   | Wire.Press _ -> Another_press
   | Wire.Wait { wait_ms } -> Wait { wait_ms }
@@ -376,6 +380,57 @@ let test_jump_holds_b _ =
   ignore (WT.walk steps ~name:"w" ~from:Ride ~ends_on_foot:false walk);
   assert_that !sent (equal_to ~printer:sent_printer [ Jump { hold_ms = 1600 } ])
 
+(* A dash leg south: the minimap's N reads pi, so the camera faces south
+   with no push. *)
+let dash_south ?(ends_on_foot = false) ~from ~walk_ms ~sends ~after _ =
+  let steps, sent = recording_game_steps () in
+  let steps =
+    {
+      steps with
+      read_screen =
+        (fun () -> { WT.nothing with overworld = true; north = Some Float.pi });
+    }
+  in
+  let walk : Sv_rules.Walk_args.t =
+    {
+      by = Ride_dash;
+      recenter = false;
+      path = Legs [ { angle_deg = 180.; walk_ms } ];
+      until = None;
+    }
+  in
+  assert_that
+    (WT.walk steps ~name:"w" ~from ~ends_on_foot walk)
+    (is_ok_and_holds (equal_to ~printer:travel_printer after));
+  assert_that !sent (equal_to ~printer:sent_printer sends)
+
+let dash_hold =
+  [
+    Stick { hold_ms = 408 };
+    Dash_click { hold_ms = 102 };
+    Stick { hold_ms = 1490 };
+  ]
+
+let dash_cases =
+  [
+    "riding, a dash leg clicks the left stick 408 ms in, no Plus"
+    >:: dash_south ~from:Ride ~walk_ms:2000 ~sends:dash_hold ~after:Ride_dash;
+    "on foot, a dash walk mounts first"
+    >:: dash_south ~from:On_foot ~walk_ms:2000 ~sends:(mount :: dash_hold)
+          ~after:Ride_dash;
+    "a dash hold of 510 ms or less is the stick alone"
+    >:: dash_south ~from:Ride_dash ~walk_ms:510
+          ~sends:[ Stick { hold_ms = 510 } ]
+          ~after:Ride_dash;
+    "the checkpoint's last walk, a dash, gets off at its end"
+    >:: dash_south ~from:Ride_dash ~ends_on_foot:true ~walk_ms:2000
+          ~sends:(dash_hold @ [ get_off ]) ~after:On_foot;
+    "dashing, a ride walk presses no Plus"
+    >:: walks_to ~from:Ride_dash Ride
+          ~sends:[ Stick { hold_ms = 2000 } ]
+          ~after:Ride;
+  ]
+
 let travel_cases =
   [
     "a jump stick move holds B with the stick" >:: test_jump_holds_b;
@@ -413,7 +468,7 @@ let refusing_game_steps () =
     (match s with
     | Plus _ -> dialog := true
     | B -> dialog := false
-    | L _ | Jump _ | Stick _ | Another_press | Wait _ -> ());
+    | L _ | Jump _ | Dash_click _ | Stick _ | Another_press | Wait _ -> ());
     s
   in
   let record cs = sent := !sent @ List.map press cs in
@@ -481,7 +536,7 @@ let dismount_event _ =
 let () =
   run_test_tt_main
     ("SV story_walk"
-    >::: travel_cases
+    >::: travel_cases @ dash_cases
          @ [
              "a mount the game refuses fails the walk (mount_refused)"
              >:: mount_refused;
