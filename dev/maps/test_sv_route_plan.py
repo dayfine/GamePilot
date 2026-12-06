@@ -3,7 +3,7 @@ fenced field beside it, a bridge over the river, and a cliff east of it that
 one road crosses. The ride must keep off the field, the water (but for the
 bridge) and the cliff (but for its road), split into parts within the time
 limit at road points, and keep its points at most 25 px apart. On a town of
-one street turning round a block, every leg keeps to the street.
+one street turning round a block, every leg keeps to the street. A tan bridge wider than a road is no field.
 
   python3 -m unittest dev/maps/test_sv_route_plan.py   (needs numpy and cv2)
 """
@@ -223,6 +223,22 @@ class TownRouteTest(unittest.TestCase):
         for a, b in legs:
             self.assertTrue(all(self.terrain.on_road(tuple(p)) for p in sv_route_plan.segment_pixels(a, b)), (a, b))
         self.assertLessEqual(min(math.dist(p, CORNER) for p in points), 4.0)
+
+
+class WideBridgeTest(unittest.TestCase):
+    def test_a_wide_tan_bridge_is_road_and_a_field_still_blocks(self):
+        img = np.zeros((120, 200, 3), np.uint8)
+        img[:] = bgr("river")
+        img[:, :40] = bgr("grass")
+        img[:, 160:] = bgr("grass")
+        img[52:67, 30:170] = bgr("tan")  # 15 px wide, wider than a road
+        img[10:40, 165:195] = bgr("tan")  # a field on the far shore
+        terrain = sv_route_plan.Terrain(img)
+        self.assertFalse(terrain.fields[59, 100])
+        self.assertFalse(terrain.fields[59, 35])
+        self.assertTrue(terrain.on_road((100, 59)))
+        self.assertTrue(terrain.fields[25, 180])
+        self.assertIsNotNone(sv_route_plan.plan_route(terrain, (20, 59), (180, 59), "bridge", "01.01"))
 
 
 if __name__ == "__main__":
