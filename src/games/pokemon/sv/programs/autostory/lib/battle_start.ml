@@ -66,7 +66,7 @@ let until_battle steps =
     else
       match await_battle steps with
       | Ok Map_walk.Battle_started -> Ok ()
-      | Ok (Map_walk.Continue | Talk_started | Fled) -> go ()
+      | Ok (Map_walk.Continue | Talk_started | Battle_over) -> go ()
       | Error _ as e -> e
   in
   go ()
@@ -79,7 +79,7 @@ let forward_until_overworld_gone ~race ~limit_ms =
         [ Wire.press ~left_stick:s ~hold_ms:limit_ms ~cooldown_ms:0 [] ]
         ~stop:(fun s -> not s.overworld)
 
-let story_game_steps (flee : Wild_flee.game_steps) ~race =
+let story_game_steps (flee : Walk_wild_battle.game_steps) ~race =
   {
     read_screen = flee.read_screen;
     read_battle_slot = flee.read_battle_slot;

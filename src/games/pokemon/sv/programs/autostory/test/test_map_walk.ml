@@ -43,7 +43,7 @@ let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
           else if !step_count >= battle_after then Ok MW.Battle_started
           else if !step_count = flee_on_step && not !fled_once then (
             fled_once := true;
-            Ok MW.Fled)
+            Ok MW.Battle_over)
           else Ok MW.Continue);
       face =
         (fun ~heading_deg ->

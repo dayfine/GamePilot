@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "source": "PA 023, PokemonSV_AutoStory_Segment_10.cpp (checkpoint_23)",
-    "notes": "Starts on foot at the South Province (Area Two) Pokecenter plaza where 02.02-south-province-area-two ends. Rides Koraidon or Miraidon along unpacked closed-loop ride legs over mesagoza_cortondo.pgm north and west along the olive-field dirt road to the Cortondo (East) Pokecenter (fleeing any wild battles along the way), and ends on foot in the overworld (the last walk gets off)."
+    "notes": "Starts on foot at the South Province (Area Two) Pokecenter plaza where 02.02-south-province-area-two ends. Rides Koraidon or Miraidon along unpacked closed-loop ride legs over mesagoza_cortondo.pgm north and west along the olive-field dirt road to the Cortondo (East) Pokecenter (fighting any wild battles along the way), and ends on foot in the overworld (the last walk gets off)."
   },
   "checkpoint": {
     "id": "02.03-cortondo-east",

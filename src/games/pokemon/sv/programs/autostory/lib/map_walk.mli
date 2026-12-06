@@ -27,9 +27,9 @@ type interrupt =
   | Battle_started
       (** A battle the walk ends in (a walk's [end]: ["battle"]) showed its
           action menu; skip remaining waypoints. *)
-  | Fled
-      (** A wild battle interrupted the walk and was fled; re-read position and
-          restart the current waypoint leg. *)
+  | Battle_over
+      (** A wild battle interrupted the walk and is over (won or fled); re-read
+          position and restart the current waypoint leg. *)
 
 type game_steps = {
   read_position :
@@ -38,7 +38,7 @@ type game_steps = {
           map; [Ok None] when the minimap is temporarily unreadable. *)
   check_interrupt : unit -> (interrupt, Engine_run.Failure.cause) result;
       (** Check whether the overworld is still active, a story talk started, or
-          a wild battle interrupted and was fled. *)
+          a wild battle or a phone call interrupted and is over. *)
   face : heading_deg:float -> (unit, Engine_run.Failure.cause) result;
       (** Turn the camera to a compass heading in degrees clockwise from north.
       *)
@@ -58,5 +58,14 @@ val walk_route :
   (unit, Engine_run.Failure.cause) result
 (** Walk [waypoints] in order using [by]'s physics. Stops early if
     [steps.check_interrupt ()] reports [Talk_started] or [Battle_started], and
-    restarts the current leg from a fresh position read after [Fled]. Returns
-    [leg_off_target] or [map_pin_not_read] on failure. *)
+    restarts the current leg from a fresh position read after [Battle_over]. A
+    read farther from the last one than the hold could reach is a misread and is
+    read again (3 times at most); a missed read after a whole hold goes on from
+    the spot the hold aimed at, at most twice in a row. Returns [leg_off_target]
+    or [map_pin_not_read] on failure. *)
+
+val of_travel : Sv_rules.Walk_args.travel -> Stick_walk.Move_method.t
+(** A plan walk's [by]: on foot walks, a ride rides. *)
+
+val of_waypoint : Sv_rules.Walk_args.waypoint -> Stick_walk.Map_leg.waypoint
+(** A plan walk's waypoint, for {!walk_route}. *)

@@ -58,7 +58,7 @@ val until_battle : game_steps -> (unit, Engine_run.Failure.cause) result
     when the battle menu already shows. *)
 
 val story_game_steps :
-  Wild_flee.game_steps ->
+  Walk_wild_battle.game_steps ->
   race:(Wire.command list -> stop:(screen -> bool) -> bool) ->
   game_steps
 (** A walk's steps: the flee's reads, presses, clock and failures (the walk

@@ -40,6 +40,12 @@ type game_steps = {
   read_battle_slot : unit -> int option;
       (** {!Sv_readers.Battle_menu.read} when resolving a non-overworld
           interrupt during a waypoint route. *)
+  read_move_slot : unit -> int option;
+      (** {!Sv_readers.Battle_move_menu.read}, while fighting a wild battle
+          ({!Walk_wild_battle}). *)
+  wild_battle : Sv_actions.Walk_wild_battle_choice.t;
+      (** Fight or flee a wild battle that interrupts a walk: the run's [wild]
+          option. *)
   submit : Wire.command list -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
       (** Run a batch of commands via {!Effects.race}, stopping on the first
@@ -140,3 +146,7 @@ val olive_roll :
   (unit, Engine_run.Failure.cause) result
 (** Subscribes {!Sv_readers.Olive_detector.probes} and runs {!Olive_course.run}
     inside the Cortondo Olive Roll arena. *)
+
+val battle_steps : game_steps -> name:string -> Walk_wild_battle.game_steps
+(** The reads and presses {!Walk_wild_battle} needs, from a walk's [game_steps];
+    its failures and log lines are named [name]. *)

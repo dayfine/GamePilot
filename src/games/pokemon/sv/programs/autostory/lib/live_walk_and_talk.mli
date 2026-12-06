@@ -13,8 +13,25 @@ val holding_probes :
 val run :
   picture:Wire.box ->
   log:(string -> unit) ->
+  wild_battle:Sv_actions.Walk_wild_battle_choice.t ->
   Live_overworld.templates ->
   (Walk_and_talk.game_steps -> (unit, Engine_run.Failure.cause) result) ->
   (unit, Engine_run.Failure.cause) result
-(** [run ~picture ~log t play] plays one event's step with the game picture at
-    [picture], its probes subscribed unless held already ({!holding_probes}). *)
+(** [run ~picture ~log ~wild_battle t play] plays one event's step with the game
+    picture at [picture], its probes subscribed unless held already
+    ({!holding_probes}), and wild battles fought or fled as [wild_battle] says.
+*)
+
+val end_save :
+  picture:Wire.box ->
+  log:(string -> unit) ->
+  wild_battle:Sv_actions.Walk_wild_battle_choice.t ->
+  Live_overworld.templates ->
+  unit ->
+  (unit, Engine_run.Failure.cause) result
+(** The checkpoint's end save ({!Sv_actions.Live_tutorial_save}); when it fails,
+    a wild battle that started after the last walk is ended as [wild_battle]
+    says ({!Walk_wild_battle.clear}) and the save tried once more. 02.19's
+    saving pass (console A, Scarlet, 2026-12-06) failed when a wild Pokémon
+    started a battle after the last dismount and the save's X opened the ball
+    wheel. *)

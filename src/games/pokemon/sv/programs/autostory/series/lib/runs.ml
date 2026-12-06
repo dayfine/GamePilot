@@ -83,8 +83,11 @@ let run_checkpoint ~mode (inputs : Sv_inputs.t) ~save_end checkpoint ~log
       ~rescue_legendary:
         (Sv_autostory.Live_rescue_legendary.run ~picture:backend.viewport ~log)
       ~walk_and_talk:
-        (Live_walk_and_talk.run ~picture:backend.viewport ~log inputs.overworld)
-      ~save:(Sv_actions.Live_tutorial_save.run ~picture:backend.viewport ~log)
+        (Live_walk_and_talk.run ~picture:backend.viewport ~log
+           ~wild_battle:inputs.wild_battle inputs.overworld)
+      ~save:
+        (Live_walk_and_talk.end_save ~picture:backend.viewport ~log
+           ~wild_battle:inputs.wild_battle inputs.overworld)
       checkpoint
   in
   match
@@ -274,7 +277,11 @@ let replay_attempt ~reload ~save_end ~check_game ~dir inputs checkpoint
 
 let replay_decls =
   Sv_actions.New_game_choices.decls
-  @ [ Sv_actions.Game_choice.decl; Sv_actions.Starter_choice.decl ]
+  @ [
+      Sv_actions.Game_choice.decl;
+      Sv_actions.Starter_choice.decl;
+      Sv_actions.Walk_wild_battle_choice.decl;
+    ]
 
 let replay ?(reload = false) ?(save_end = false) ?(check_game = false) wirelog
     file args =

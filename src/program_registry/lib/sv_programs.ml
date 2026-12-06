@@ -11,6 +11,11 @@ let game =
     switch = None;
   }
 
+let autostory_options =
+  Sv_actions.New_game_choices.decls
+  @ Sv_actions.
+      [ Game_choice.decl; Starter_choice.decl; Walk_wild_battle_choice.decl ]
+
 let autostory =
   {
     id = "sv.autostory";
@@ -25,9 +30,7 @@ let autostory =
     backends = [ Switch ];
     viewport = Native;
     rules = Sv_story;
-    options =
-      Sv_actions.New_game_choices.decls
-      @ [ Sv_actions.Game_choice.decl; Sv_actions.Starter_choice.decl ];
+    options = autostory_options;
   }
 
 let dex_rewards =

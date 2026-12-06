@@ -45,7 +45,7 @@
       {
         "id": "walk_to_olive_roll_npc",
         "kind": "walk",
-        "why": "walk straight on foot into the Olive Roll NPC spamming A until dialog starts (flees wild battles automatically)",
+        "why": "walk straight on foot into the Olive Roll NPC spamming A until dialog starts (wild battles fought or fled automatically)",
         "args": {
           "sticks": [],
           "end": "dialog_race",
