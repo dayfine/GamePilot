@@ -144,10 +144,7 @@ let read_north_by_map_live ~picture cache last_map last_pos () =
 let read_position_live ~log ~picture cache last_map last_pos ~map =
   let* reference = load_reference cache ~map in
   last_map := Some map;
-  let frame =
-    Effects.with_probes (Minimap_position.probes ~picture) (fun () ->
-        Switch.Fresh_frame.read ())
-  in
+  let frame = minimap_frame ~picture () in
   Ok (Option.bind frame (locate_in_frame ~log reference ~last_pos))
 
 let read_battle_slot_live ~picture () =

@@ -34,8 +34,9 @@ type game_steps = {
       (** Read the player's north-up minimap position on [map], for waypoint
           routes. *)
   read_north_by_map : unit -> float option;
-      (** The N's angle from the minimap matched against the last route's map
-          near its last position, for a camera turn whose N is hidden. *)
+      (** The N's angle for a camera turn whose N is hidden: the radar's if it
+          reads now, else the minimap matched against the last route's map near
+          its last position. *)
   read_battle_slot : unit -> int option;
       (** {!Sv_readers.Battle_menu.read} when resolving a non-overworld
           interrupt during a waypoint route. *)

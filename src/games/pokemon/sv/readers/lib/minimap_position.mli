@@ -28,6 +28,10 @@ val box : Switch.Native_box.t
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** Subscribe [core.gray_pixels@1] over {!box}. *)
 
+val poco_path_reference : string
+(** Repository-relative path to the Cabo Poco / Poco Path / Lighthouse reference
+    PGM. *)
+
 val of_pgm : string -> (reference, string) result
 (** [of_pgm bytes] decodes a binary PGM ([P5], maxval 255) reference map. *)
 
