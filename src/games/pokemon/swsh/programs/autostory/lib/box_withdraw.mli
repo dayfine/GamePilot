@@ -10,7 +10,7 @@
 val presses :
   box_slots:(int * int) list ->
   party_size:int ->
-  (Box_deposit.move list, string) result
+  (Box_screen.move list, string) result
 (** The presses inside the box screen, from Box 1's top-left slot, that move the
     Pokémon at those box slots ((column, row), 0-based) into the party, in
     order, onto a party of [party_size]. [Error] unless each slot is in Box 1's
@@ -29,7 +29,7 @@ val run :
   box_slots:(int * int) list ->
   party_size:int ->
   (unit, Engine_run.Failure.cause) result
-(** {!Box_deposit.in_box} with {!presses}. *)
+(** {!Box_screen.run} with {!presses}. *)
 
 val action :
   Menu_control.game_steps ->

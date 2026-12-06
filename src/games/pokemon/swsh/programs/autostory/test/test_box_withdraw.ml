@@ -16,7 +16,7 @@ let show (b : Wire.button) =
 
 let buttons ~box_slots ~party_size =
   Result.map
-    (List.map (fun (m : Swsh_autostory.Box_deposit.move) -> show m.button))
+    (List.map (fun (m : Swsh_autostory.Box_screen.move) -> show m.button))
     (Withdraw.presses ~box_slots ~party_size)
 
 let holds expected =

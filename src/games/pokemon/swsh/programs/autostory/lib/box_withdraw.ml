@@ -1,15 +1,9 @@
 module Failure = Engine_run.Failure
+module Screen = Box_screen
 
 let ( let* ) = Result.bind
-let nav_ms = 400
-let menu_ms = 800
-let pick_ms = 600
-let drop_ms = 800
-let box_rows = 5
-let box_columns = 6
 let party_max = 6
-let step button release_ms : Box_deposit.move = { button; release_ms }
-let repeat n button = List.init (abs n) (fun _ -> step button nav_ms)
+let repeat n button = Screen.navigate (abs n) button
 let vertical n = if n >= 0 then repeat n Wire.Down else repeat n Wire.Up
 let horizontal n = if n >= 0 then repeat n Wire.Right else repeat n Wire.Left
 
@@ -20,24 +14,24 @@ let to_slot cursor (column, row) =
   match cursor with
   | Box (c, r) -> horizontal (column - c) @ vertical (row - r)
   | Party p ->
-      let landing = min p (box_rows - 1) in
+      let landing = min p (Screen.rows - 1) in
       repeat (column + 1) Wire.Right @ vertical (row - landing)
 
 (* Pick the Pokémon at the slot up, carry it Left onto the party row level
    with it, then to the first empty row, and drop it. *)
 let withdraw_one cursor (column, row) ~target =
   to_slot cursor (column, row)
-  @ [ step Wire.A menu_ms; step Wire.A pick_ms ]
+  @ Screen.pick_up
   @ repeat (column + 1) Wire.Left
   @ vertical (target - row)
-  @ [ step Wire.A drop_ms ]
+  @ [ Screen.drop ]
 
-let in_box (column, row) =
-  column >= 0 && column < box_columns && row >= 0 && row < box_rows
+let in_box_1 (column, row) =
+  column >= 0 && column < Screen.columns && row >= 0 && row < Screen.rows
 
 let check ~box_slots ~party_size =
   if box_slots = [] then Error "box_slots is empty"
-  else if not (List.for_all in_box box_slots) then
+  else if not (List.for_all in_box_1 box_slots) then
     Error "box_slots must be in Box 1's 6 columns and 5 rows"
   else if party_size < 1 || party_size + List.length box_slots > party_max then
     Error "the party has no room for box_slots"
@@ -80,8 +74,7 @@ let withdrew_line box_slots =
 let run steps ~box_slots ~party_size =
   match presses ~box_slots ~party_size with
   | Error msg -> Error (Failure.cause ~repeats:true "bad_args" msg)
-  | Ok moves ->
-      Box_deposit.in_box steps moves ~done_line:(withdrew_line box_slots)
+  | Ok moves -> Screen.run steps moves ~done_line:(withdrew_line box_slots)
 
 let action steps _ obj =
   match args_of_json obj with
