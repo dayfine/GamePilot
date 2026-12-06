@@ -33,7 +33,7 @@ let run steps nudges =
 
 (* From Motostoke's middle, where the Town Map's cursor starts after 03.09:
    left onto Route 3, then a tap right snaps onto the west Pokémon Center's
-   taxi point (console B, 2026-12-06). *)
+   taxi point. *)
 let places =
   [
     ( "motostoke_west_pokemon_center",

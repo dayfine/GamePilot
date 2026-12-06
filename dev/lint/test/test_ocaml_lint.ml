@@ -387,6 +387,78 @@ let () =
     | Ok c -> c.doc_listing
     | Error e -> [ e ])
 
+(* --- comment_provenance --- *)
+
+let provenance_config =
+  {
+    config with
+    comment_provenance_roots = [ "src" ];
+    provenance_phrases = [ "console A"; "(user," ];
+    doc_comment_lines_advisory = 3;
+  }
+
+let provenance ?(path = "src/lib/m.ml") text =
+  Comment_provenance.check provenance_config ~path text
+
+let () =
+  case "comment_provenance: a dated measurement in a doc comment is caught"
+    ~expect:[ "comment_provenance" ]
+    (checks
+       (provenance ~path:"src/lib/m.mli"
+          "val speed : float\n(** Measured 2026-12-01 on Poco Path. *)\n"));
+  case "comment_provenance: a date in a plain comment of an .ml is caught"
+    ~expect:[ "comment_provenance" ]
+    (checks (provenance "(* seen 2026-12-01 *)\nlet x = 1\n"));
+  case "comment_provenance: a phrase split over two lines is caught"
+    ~expect:[ "comment_provenance" ]
+    (checks (provenance "(* as read on console\n   A's frames *)\nlet x = 1\n"));
+  case "comment_provenance: one finding per comment, at its first line"
+    ~expect:[ "2" ]
+    (List.map
+       (fun (f : Finding.t) -> string_of_int f.line)
+       (provenance "let x = 1\n(* console A,\n   2026-12-01 (user, said) *)\n"));
+  case "comment_provenance: a quoted example date passes" ~expect:[]
+    (checks (provenance "(* Today, local: [\"2026-11-23\"]. *)\nlet x = 1\n"));
+  case "comment_provenance: a longer word is not the phrase" ~expect:[]
+    (checks
+       (provenance "(* the console API and a subconsole A *)\nlet x = 1\n"));
+  case "comment_provenance: dates and phrases in code and strings pass"
+    ~expect:[]
+    (checks (provenance "let day = \"2026-12-01 on console A\"\n"));
+  case "comment_provenance: a file outside the trees passes" ~expect:[]
+    (checks (provenance ~path:"tools/lib/m.ml" "(* 2026-12-01 *)\n"));
+  case "doc_comment_length: a long doc comment is advisory"
+    ~expect:[ "advisory doc_comment_length" ]
+    (List.map
+       (fun (f : Finding.t) ->
+         (if f.severity = Advisory then "advisory " else "") ^ f.check)
+       (provenance "(** one\n    two\n\n    three\n    four *)\nlet x = 1\n"));
+  case "doc_comment_length: a long plain comment and a short doc pass"
+    ~expect:[]
+    (checks
+       (provenance
+          "(* one\n\
+          \   two\n\
+          \   three\n\
+          \   four *)\n\
+           (** one\n\
+          \    two *)\n\
+           let x = 1\n"));
+  case "config: comment_provenance trees, phrases and the advisory are read"
+    ~expect:[ "src"; "console A"; "(user,"; "12" ]
+    (match
+       Config.parse
+         "root .\n\
+          comment_provenance src\n\
+          provenance_phrase console A\n\
+          provenance_phrase (user,\n\
+          doc_comment_lines_advisory 12\n"
+     with
+    | Ok c ->
+        c.comment_provenance_roots @ c.provenance_phrases
+        @ [ string_of_int c.doc_comment_lines_advisory ]
+    | Error e -> [ e ])
+
 (* --- interface_docs --- *)
 
 let docs text = Interface_docs.check ~path:"lib/m.mli" text

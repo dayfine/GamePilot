@@ -41,6 +41,7 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Plan.RAW) : sig
     ?on_event:(int -> Log_line.Make(T).t Event_progress.t -> unit) ->
     ?events:Event_range.t ->
     ?save_end:bool ->
+    time_limit:Event_time_limit.t ->
     say:(Log_line.Make(T).t -> unit) ->
     Game.Make(T)(Raw).t ->
     Plan.Make(T)(Raw).checkpoint ->
@@ -80,5 +81,9 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Plan.RAW) : sig
       (not a range from a later event or to an earlier one) has passed, its end
       checks included, or passed already at its end, the game saves
       ({!End_save.Make.run}). A save that fails fails the run. A run that failed
-      saves nothing. *)
+      saves nothing.
+
+      An event that runs past its limit (its plan's [time_limit_s], else
+      {!Event_time_limit.default_s}) is cut short by [time_limit] and fails with
+      {!Event_time_limit.code}. *)
 end

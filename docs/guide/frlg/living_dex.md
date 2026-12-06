@@ -52,7 +52,7 @@ sh run/run_checkpoints_on_switch.sh frlg.living_dex --from 01-organize --to 01-o
 |---|---|
 | 01-organize | Organize shiny living dex boxes (8-12) and holding boxes (1-2) facing a PC |
 
-<!-- plans: 4a7ecb2b2b28 -->
+<!-- plans: c857f9db813f -->
 <!-- /generated -->
 
 ## When it stops

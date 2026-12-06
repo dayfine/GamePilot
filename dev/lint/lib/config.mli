@@ -35,7 +35,13 @@
       library of the scanned tree it links (see {!Never_links}).
     - [doc_listing VALUE...] (repeatable): registration values (such as
       [handlers]) that an [.mli] doc comment may not list from several modules
-      (see {!Doc_listing}). *)
+      (see {!Doc_listing}).
+    - [comment_provenance DIR] (repeatable): a tree whose non-test comments hold
+      no calendar date and no [provenance_phrase] (see {!Comment_provenance}).
+    - [provenance_phrase WORD...] (repeatable): words a comment in those trees
+      may not hold, such as the name of a test machine.
+    - [doc_comment_lines_advisory N]: a longer doc comment in those trees is
+      reported as advisory. *)
 
 type layer = { name : string; pattern : string list }
 (** A [layer] line: the layer's name and its directory pattern, split on [/]. *)
@@ -66,6 +72,12 @@ type t = {
       (** Each rule's directory pattern and the libraries it never links. *)
   doc_listing : string list;
       (** Registration values a doc comment may not list ({!Doc_listing}). *)
+  comment_provenance_roots : string list;
+      (** Trees {!Comment_provenance} checks. *)
+  provenance_phrases : string list;
+      (** Words a comment in those trees may not hold. *)
+  doc_comment_lines_advisory : int;
+      (** A doc comment in those trees with more lines is advisory. *)
 }
 (** Every setting of a config file, each key as described above. *)
 

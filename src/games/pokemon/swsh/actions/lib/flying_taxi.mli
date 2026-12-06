@@ -2,8 +2,8 @@
     cursor on Pokédex, where every SwSh menu flow leaves it) opens the Town Map
     one row down, with its cursor on the player's town; stick nudges move the
     cursor, which snaps onto the nearest taxi point, A asks "Would you like to
-    call a Flying Taxi?" with Yes first, and A again flies. Played on console B
-    (2026-12-06). New code, no fork counterpart. *)
+    call a Flying Taxi?" with Yes first, and A again flies. New code, no fork
+    counterpart. *)
 
 type game_steps = {
   open_menu : unit -> (unit, Engine_run.Failure.cause) result;

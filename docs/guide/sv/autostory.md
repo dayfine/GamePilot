@@ -131,7 +131,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.16-terarium | Blueberry Academy's Terarium |
 | 02.17-back-to-cortondo | Fly back from the Terarium to Cortondo West (Paldea) |
 
-<!-- plans: b04839e11d8f -->
+<!-- plans: 0b587bf86464 -->
 <!-- /generated -->
 
 ## When it stops
