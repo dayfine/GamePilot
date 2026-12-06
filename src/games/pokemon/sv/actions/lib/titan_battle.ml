@@ -26,8 +26,9 @@ let run steps ~phases ~ends =
     let* () = steps.confirm_titan () in
     play_phases steps ~phase:1 ~phases ~ends
 
-(* The fork's clear_dialog: its wait for the next dialog box or the battle
-   menu, A every 25 s while it waits, and 5 min in all. *)
+(* The fork's dialog clearing, stopping at the battle menu: its wait for the
+   next dialog box or the battle menu, A every 25 s while it waits, and 5 min
+   in all. *)
 let clear_talk_wait_ms = 30_000
 let blind_a_every_ms = 25_000
 let clear_talk_limit_ms = 300_000
@@ -85,7 +86,7 @@ let play_phase ~picture ~log ~end_on_dialog =
 let confirm_titan ~log () =
   log
     "SV titan battle: the Titan's HP bar is not checked (no reader yet; the \
-     fork's confirm_titan_battle).";
+     fork's check of the Titan's HP bar).";
   Ok ()
 
 let live_game_steps ~picture ~log =

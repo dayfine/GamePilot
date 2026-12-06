@@ -1,11 +1,11 @@
-(** A battle against a Titan, as the fork's Titan checkpoints play it
-    (checkpoint_30's Bombirdier, PokemonSV_AutoStory_Segment_14.cpp; Klawf,
-    Great Tusk or Iron Treads, Orthworm and Dondozo in Segments 19, 18, 24 and
-    27): [confirm_titan_battle] (PokemonSV_AutoStoryTools.cpp), then each phase
-    by [run_wild_battle_press_A] (PokemonSV_WorldNavigation.cpp) to a dialog box
-    ([STOP_DIALOG]) or the overworld ([STOP_OVERWORLD]), and between two phases
-    of one battle [clear_dialog] with [STOP_BATTLE]: A on each dialog box until
-    the battle menu is back. A Titan is never fled.
+(** A battle against a Titan, as the fork's Titan checkpoints play it (Segment
+    14's Bombirdier, PokemonSV_AutoStory_Segment_14.cpp; Klawf, Great Tusk or
+    Iron Treads, Orthworm and Dondozo in Segments 19, 18, 24 and 27): the fork's
+    check of the Titan's HP bar (PokemonSV_AutoStoryTools.cpp), then each phase
+    by the fork's wild battle that presses A (PokemonSV_WorldNavigation.cpp),
+    stopping at a dialog box or at the overworld, and between two phases of one
+    battle the fork's dialog clearing, stopping at the battle menu: A on each
+    dialog box until the battle menu is back. A Titan is never fled.
 
     Where it differs:
     - The fork checks the Titan's green HP bar (box (0.3948, 0.0890, 0.2208,
@@ -19,8 +19,7 @@
       refusal, members 1 to 5 sent in after a faint), and answers "Use next
       Pokemon?" Yes. The fork fails when its lead faints.
     - The fork's phase after the talk also presses A on the battle's own text
-      arrow ([DIALOG_ARROW]); the battle steps press B on text, as in a trainer
-      battle. *)
+      arrow; the battle steps press B on text, as in a trainer battle. *)
 
 type game_steps = {
   confirm_titan : unit -> (unit, string) result;
@@ -44,8 +43,8 @@ val run :
     stops the battle. *)
 
 val clear_talk_wait_ms : int
-(** 30 s: the fork's [clear_dialog] wait for its next dialog box or the battle
-    menu. *)
+(** 30 s: the wait of the fork's dialog clearing for its next dialog box or the
+    battle menu. *)
 
 val live_game_steps : picture:Wire.box -> log:(string -> unit) -> game_steps
 (** The Switch's steps: each phase {!Pokemon_battle.Scripted_battle} on

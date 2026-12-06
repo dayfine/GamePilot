@@ -41,9 +41,9 @@ val make :
     confirmed on the double battle's target screen (the game's default target, a
     foe). With [end_on_dialog] (default [false]; pass it to {!probes} too), the
     battle is over, once a battle menu was seen, at a dialog box with its arrow
-    and no battle screen (the fork's [BattleStopCondition::STOP_DIALOG], a Titan
-    battle's talk), and nothing is pressed while such a box prints. With [wild]
-    (default [false]; to {!probes} too), a Yes/No with no battle screen after a
-    menu is "Use next Pokemon?" ({!Pokemon_battle.Battle.Use_next}); a Yes
-    answer moves the cursor to Yes and presses A, a No presses B (as every
+    and no battle screen (as the fork's battle that stops at a dialog box, a
+    Titan battle's talk), and nothing is pressed while such a box prints. With
+    [wild] (default [false]; to {!probes} too), a Yes/No with no battle screen
+    after a menu is "Use next Pokemon?" ({!Pokemon_battle.Battle.Use_next}); a
+    Yes answer moves the cursor to Yes and presses A, a No presses B (as every
     answer did before). *)

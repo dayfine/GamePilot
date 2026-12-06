@@ -56,7 +56,7 @@ let poll_menu ~seen_battle =
       confirm_switch_in ~seen_battle
   | _ -> `Advance
 
-(* A talk the battle ends at (the fork's AdvanceDialogWatcher): a dialog box
+(* A talk the battle ends at (the fork's dialog-advance check): a dialog box
    with its arrow and no battle screen. *)
 let closing_line m =
   Dialog_box.read m = Dialog_box.Finished && not (Battle_intro.battle_screen m)

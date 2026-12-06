@@ -49,11 +49,11 @@ module Action : sig
     | Closing_dialog
         (** A plan's ["dialog"], the default: a dialog box with no battle
             screen, the talk after the battle (a plan's [mash_until_overworld]
-            follows), as the fork's [BattleStopCondition::STOP_DIALOG]. *)
+            follows), as the fork's battle that stops at a dialog box. *)
     | Overworld
         (** A plan's ["overworld"]: the battle leaves the screen, as the fork's
-            [STOP_OVERWORLD] (Klawf's, Great Tusk's or Orthworm's first phase, a
-            battle of its own). *)
+            battle that stops at the overworld (Klawf's, Great Tusk's or
+            Orthworm's first phase, a battle of its own). *)
 
   val titan_end_name : titan_end -> string
   (** ["dialog"] or ["overworld"], as a plan writes it. *)
@@ -111,7 +111,7 @@ module Action : sig
             a double battle: each move is confirmed on the target screen. *)
     | Titan_battle of { phases : int; ends : titan_end }
         (** A plan's [titan_battle]: one battle against a Titan, played as the
-            fork's [run_wild_battle_press_A] (PokemonSV_WorldNavigation.cpp) by
+            fork's wild battle that presses A (PokemonSV_WorldNavigation.cpp) by
             {!Pokemon_battle.Scripted_battle}, never fled. [phases] (a plan's
             ["phases"], default 1) parts split by a talk inside the battle
             (Bombirdier's 2: Arven's sandwich), each part to a dialog box, then
