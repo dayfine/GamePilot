@@ -42,6 +42,9 @@ val mash_until_battle :
     next event. If control returns before the battle menu appears, closes the X
     menu and fails with [battle_not_started]. *)
 
+val no_text_code : string
+(** The failure code of {!talk} when A opens no dialog: [talk_no_text]. *)
+
 val talk :
   ?until_battle:bool ->
   game_steps ->

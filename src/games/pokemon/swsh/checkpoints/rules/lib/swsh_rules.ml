@@ -37,7 +37,7 @@ module Action = struct
     | Walk of walk
     | Walk_clearing_battles of walk
     | Walk_route of walk_route
-    | Mash_until_overworld of { b_after_a : bool }
+    | Mash_until_overworld of { b_after_a : bool; timeout_ms : int option }
     | Open_menu
     | Turn_camera of { x : float; hold_ms : int }
     | Align_camera of { landmark : Camera_aim.landmark }
@@ -78,8 +78,8 @@ module Action = struct
     | Walk w -> walk_to_string w
     | Walk_clearing_battles w -> "battle-" ^ walk_to_string w
     | Walk_route r -> walk_route_to_string r
-    | Mash_until_overworld { b_after_a = true } -> "mash A/B until overworld"
-    | Mash_until_overworld { b_after_a = false } -> "mash A until overworld"
+    | Mash_until_overworld { b_after_a = true; _ } -> "mash A/B until overworld"
+    | Mash_until_overworld { b_after_a = false; _ } -> "mash A until overworld"
     | Open_menu -> "open menu"
     | Turn_camera { x; hold_ms } ->
         Printf.sprintf "turn camera %s for %d ms"

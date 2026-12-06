@@ -105,7 +105,8 @@ let fake_game_steps ~load_map screens =
   let steps : Story.game_steps =
     {
       walk;
-      mash_until_overworld = (fun ~flee:_ ~b_after_a:_ -> unsupported ());
+      mash_until_overworld =
+        (fun ~flee:_ ~b_after_a:_ ~timeout_ms:_ -> unsupported ());
       open_menu = unsupported;
       align_camera = (fun _ -> unsupported ());
       load_map;

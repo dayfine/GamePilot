@@ -90,9 +90,10 @@ let walk_route ~where args =
   T.Action.Walk_route { map; from_node; to_node; route_style; last_stop }
 
 let mash_until_overworld ~where args =
-  let* () = known_fields_only ~where [ "b_after_a" ] args in
-  let+ b_after_a = F.bool_or ~where ~default:false "b_after_a" args in
-  T.Action.Mash_until_overworld { b_after_a }
+  let* () = known_fields_only ~where [ "b_after_a"; "timeout_ms" ] args in
+  let* b_after_a = F.bool_or ~where ~default:false "b_after_a" args in
+  let+ timeout_ms = optional ~where "timeout_ms" args F.int in
+  T.Action.Mash_until_overworld { b_after_a; timeout_ms }
 
 let open_menu ~where args =
   let+ () = known_fields_only ~where [] args in

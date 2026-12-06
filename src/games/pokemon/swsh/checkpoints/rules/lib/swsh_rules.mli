@@ -74,8 +74,9 @@ module Action : sig
     | Walk_route of walk_route
         (** Compile a route from a waypoint map and walk its legs, each to its
             edge's stop. *)
-    | Mash_until_overworld of { b_after_a : bool }
-        (** Mash A (and B when [b_after_a]) until X confirms free control. *)
+    | Mash_until_overworld of { b_after_a : bool; timeout_ms : int option }
+        (** Mash A (and B when [b_after_a]) until X confirms free control,
+            giving up after [timeout_ms] (the step's default when [None]). *)
     | Open_menu  (** Press X until the main menu opens. *)
     | Turn_camera of { x : float; hold_ms : int }
         (** Hold the right stick at [x] (-1 left .. 1 right) for [hold_ms]: in a
