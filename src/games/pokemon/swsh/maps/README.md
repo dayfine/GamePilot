@@ -16,8 +16,8 @@ and dead ends are, and saves rounds of probing on the console.
 
 1. **Bulbapedia's official-guidebook maps (best).** Most areas have a north-up
    guidebook map, `File:<Area>_SwSh.png` (e.g. `Turffield_SwSh.png`,
-   `Route_4_SwSh.png`). Bulbapedia and `archives.bulbagarden.net` answer scripts
-   with a Cloudflare 403. The Wayback Machine serves the same file:
+   `Galar_Route_4_SwSh.png`; routes carry the `Galar_` prefix). Bulbapedia and `archives.bulbagarden.net` answer scripts
+   with a Cloudflare 403. The Wayback Machine serves the same file (it rate-limits with 429 after a few calls; back off and retry; if the full file was never archived, a `thumb/.../<N>px-<file>` copy may be):
 
    ```sh
    F=Turffield_SwSh.png
