@@ -4,8 +4,8 @@
 // --manual-control and allows this browser. At most one tap is in flight at a
 // time: presses while a tap is in flight are ignored so rapid mashing never
 // queues up taps after you stop pressing. Sticks stream, as on the hub's panel
-// (src/hub/web/manual.js): while a stick key is held, back-to-back 100 ms
-// tilts, the next when the previous one answers.
+// (src/hub/web/manual.js): while a stick key is held or a gamepad's stick is
+// tilted, back-to-back 100 ms tilts, the next when the previous one answers.
 
 const MANUAL_HEADERS = {
   "Content-Type": "application/json",
@@ -44,10 +44,23 @@ const MANUAL_STICK_KEYS = [
   { code: "KeyG", key: "G", stick: "right", dx: 1, dy: 0, label: "▶" },
 ];
 const MANUAL_STICK_HOLD_MS = 100;
+const MANUAL_DEADZONE = 0.2;
+const MANUAL_GAMEPAD_POLL_MS = 50;
+
+// Gamepad API standard-mapping button index to Switch button. Indices 0..3
+// are places (bottom, right, left, top), which on a Pro Controller are the
+// Switch's B, A, Y, X, so each maps to the button with that label.
+const MANUAL_GAMEPAD_BUTTONS = [
+  "B", "A", "Y", "X", "L", "R", "ZL", "ZR", "Select", "Start",
+  "LStick", "RStick", "Up", "Down", "Left", "Right", "Home",
+];
 
 let manualAllowed = false;
 let manualStreaming = false;
 const manualStickKeys = new Set(); // codes of the stick keys held down
+let manualPadTilt = { left: [0, 0], right: [0, 0] }; // past the deadzone
+let manualPadButtons = []; // the gamepad's buttons down at the last poll
+let manualGamepad; // the connected gamepad's id, null for none, undefined before the first poll
 let manualDriving = false;
 let manualSending = false;
 let manualWantAutoStart = new URLSearchParams(location.search).get("drive") === "1";
@@ -138,7 +151,11 @@ function buildManualPad() {
     manualStickPad("Left stick", "KeyI", "KeyJ", "KeyL", "KeyK"),
     manualStickPad("Right stick", "KeyR", "KeyD", "KeyG", "KeyF")
   );
-  pad.append(bar, shoulders, body, sticks);
+
+  const gamepad = document.createElement("div");
+  gamepad.className = "gp-bar";
+  gamepad.id = "manual-gamepad";
+  pad.append(bar, shoulders, body, sticks, gamepad);
 }
 
 function manualStickPad(title, up, left, right, down) {
@@ -270,9 +287,11 @@ async function pollWatchManual() {
   }
 }
 
-// A stick's tilt now from the stick keys held (8 directions, full tilt,
-// diagonals scaled to length 1).
+// A stick's tilt now: the gamepad's when it is tilted, else the stick keys
+// held (8 directions, full tilt, diagonals scaled to length 1).
 function watchStickTilt(stick) {
+  const pad = manualPadTilt[stick];
+  if (pad[0] || pad[1]) return pad;
   let x = 0;
   let y = 0;
   for (const code of manualStickKeys) {
@@ -337,6 +356,45 @@ async function streamWatchSticks() {
   if (held.length) addLog(`[Drive] ${held.join(", ")} · last seq ${lastSeq}`);
 }
 
+// The connected gamepad, polled: its sticks past the deadzone stream tilts
+// (the Gamepad API's +y is down, the protocol's up), and a button going down
+// taps its Switch button. A browser shows a pad only once one of its buttons
+// is pressed while the page has focus.
+function watchDeadzone(x, y) {
+  return Math.hypot(x, y) < MANUAL_DEADZONE ? [0, 0] : [x, -y];
+}
+
+function pollWatchGamepad() {
+  const pads = Array.from(navigator.getGamepads());
+  const pad = pads.find((p) => p && p.connected) || null;
+  const id = pad ? pad.id : null;
+  if (id !== manualGamepad) {
+    manualGamepad = id;
+    $("manual-gamepad").textContent = id
+      ? "Gamepad: " + id
+      : "No gamepad seen: press a button on the controller to connect it.";
+  }
+  if (!pad || !manualDriving) {
+    manualPadTilt = { left: [0, 0], right: [0, 0] };
+    manualPadButtons = [];
+    return;
+  }
+  const a = pad.axes;
+  manualPadTilt = {
+    left: a.length >= 2 ? watchDeadzone(a[0], a[1]) : [0, 0],
+    right: a.length >= 4 ? watchDeadzone(a[2], a[3]) : [0, 0],
+  };
+  if (watchStickTilted("left") || watchStickTilted("right")) streamWatchSticks();
+  const down = pad.buttons.map((b) => b.pressed);
+  down.forEach((d, i) => {
+    const button = MANUAL_GAMEPAD_BUTTONS[i];
+    if (!d || manualPadButtons[i] || !button) return;
+    const k = MANUAL_KEYMAP.find((e) => e.button === button) || { code: "pad-" + button, button };
+    sendWatchTap(k);
+  });
+  manualPadButtons = down;
+}
+
 function typingInField(target) {
   const tag = target && target.tagName ? target.tagName.toUpperCase() : "";
   return tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA";
@@ -386,6 +444,7 @@ document.addEventListener("keyup", (e) => {
 
 // A key let go outside the page never sends its keyup: stop the sticks.
 window.addEventListener("blur", releaseWatchStickKeys);
+if (navigator.getGamepads) setInterval(pollWatchGamepad, MANUAL_GAMEPAD_POLL_MS);
 
 setTimeout(pollWatchManual, 500);
 setInterval(pollWatchManual, 5000);
