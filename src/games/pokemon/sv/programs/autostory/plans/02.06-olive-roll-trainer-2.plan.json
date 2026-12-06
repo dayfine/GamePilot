@@ -35,7 +35,7 @@
         "why": "walk forward into the Olive Roll arena (PA section 2)",
         "args": {
           "sticks": [
-            [0, 1, 10400]
+            ["forward", 10400]
           ]
         }
       },

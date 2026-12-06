@@ -21,18 +21,10 @@ type waypoint = Sv_rules.Walk_args.waypoint = {
 }
 [@@deriving show]
 
-type move_method = Sv_rules.Walk_args.move_method =
-  | Walk
-  | Run
-  | Ride
-  | Ride_dash
-  | Glide
-  | Fly
-[@@deriving show]
+type travel = Sv_rules.Walk_args.travel = On_foot | Ride [@@deriving show]
 
 type route = Sv_rules.Walk_args.route = {
   map : string;
-  by : move_method;
   waypoints : waypoint list;
 }
 [@@deriving show]
@@ -59,7 +51,12 @@ type until = Sv_rules.Walk_args.until =
   | Enter_door
 [@@deriving show]
 
-type walk = Sv_rules.Walk_args.t = { path : path; until : until option }
+type walk = Sv_rules.Walk_args.t = {
+  by : travel;
+  recenter : bool;
+  path : path;
+  until : until option;
+}
 [@@deriving test_matcher, show]
 
 type button = Sv_rules.Action.button =
@@ -102,6 +99,7 @@ type action = Sv_rules.Action.t =
     }
   | Open_menu
   | Ensure_overworld
+  | Dismount
   | Trainer_battle of {
       heal_max_uses : int;
       terastallize : bool;
@@ -155,6 +153,8 @@ let nemona_walk _ =
     (is_ok_and_holds
        (matching walk_of
           (match_walk
+             ~by:(equal_to ~printer:show_travel On_foot)
+             ~recenter:(equal_to ~printer:string_of_bool false)
              ~path:
                (equal_to ~printer:show_path
                   (Legs
@@ -174,6 +174,8 @@ let decode_cases =
     >:: decodes_to "walk" {|{"legs": [[90, 500]]}|}
           (Walk
              {
+               by = On_foot;
+               recenter = false;
                path = Legs [ { angle_deg = 90.; walk_ms = 500 } ];
                until = None;
              });
@@ -181,6 +183,8 @@ let decode_cases =
     >:: decodes_to "walk" {|{"legs": [[242.54, 7000]], "end": "dialog"}|}
           (Walk
              {
+               by = On_foot;
+               recenter = false;
                path = Legs [ { angle_deg = 242.54; walk_ms = 7000 } ];
                until = Some (Dialog Directional);
              });
@@ -189,6 +193,8 @@ let decode_cases =
           {|{"legs": [[0, 0]], "end": "dialog", "mode": "directional"}|}
           (Walk
              {
+               by = On_foot;
+               recenter = false;
                path = Legs [ { angle_deg = 0.; walk_ms = 0 } ];
                until = Some (Dialog Directional);
              });
@@ -202,11 +208,12 @@ let decode_cases =
              "end": "dialog"}|}
           (Walk
              {
+               by = On_foot;
+               recenter = false;
                path =
                  Route
                    {
                      map = "poco_path";
-                     by = Walk;
                      waypoints =
                        [
                          {
@@ -237,11 +244,12 @@ let decode_cases =
              "route": [{"name": "west_gate", "to": [1228, 175]}]}|}
           (Walk
              {
+               by = Ride;
+               recenter = false;
                path =
                  Route
                    {
                      map = "mesagoza_cortondo";
-                     by = Ride;
                      waypoints =
                        [
                          {
@@ -253,15 +261,78 @@ let decode_cases =
                    };
                until = None;
              });
-    "route with unmeasured method refused"
+    "an ability no checkpoint unlocks yet refused"
     >:: refused "walk"
           {|{"map": "poco_path", "by": "glide",
              "route": [{"name": "a", "to": [1, 2]}]}|}
-          "by must be \"walk\" or \"ride\": SV walks a map route by walk or \
-           ride alone.";
+          "by \"glide\" needs Koraidon's or Miraidon's glide ability, which no \
+           checkpoint unlocks yet (a titan checkpoint will declare it in its \
+           \"unlocks\").";
+    ( "every locked ability refused, on any path" >:: fun _ ->
+      List.iter
+        (fun ability ->
+          assert_that
+            (decode "walk"
+               (Printf.sprintf {|{"by": %S, "legs": [[0, 500]]}|} ability))
+            (is_error_and_holds
+               (equal_to ~printer:Fun.id
+                  (Printf.sprintf
+                     "%sby %S needs Koraidon's or Miraidon's %s ability, which \
+                      no checkpoint unlocks yet (a titan checkpoint will \
+                      declare it in its \"unlocks\")."
+                     where ability ability))))
+        [ "dash"; "swim"; "high_jump"; "glide"; "climb" ] );
+    "a by other than on_foot or ride refused"
+    >:: refused "walk" {|{"by": "walk", "legs": [[0, 500]]}|}
+          "by must be \"on_foot\" (the default) or \"ride\".";
+    "legs by ride: mounts, then to a door"
+    >:: decodes_to "walk"
+          {|{"by": "ride", "legs": [[0.0, 3000]], "end": "enter_door"}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               path = Legs [ { angle_deg = 0.; walk_ms = 3000 } ];
+               until = Some Enter_door;
+             });
+    "sticks by ride"
+    >:: decodes_to "walk" {|{"by": "ride", "sticks": [["forward", 500]]}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = false;
+               path = Sticks [ { x = 0.; y = 1.; hold_ms = 500 } ];
+               until = None;
+             });
+    "by ride, recentered with L first"
+    >:: decodes_to "walk"
+          {|{"by": "ride", "recenter": true, "legs": [[48.0, 2700]]}|}
+          (Walk
+             {
+               by = Ride;
+               recenter = true;
+               path = Legs [ { angle_deg = 48.; walk_ms = 2700 } ];
+               until = None;
+             });
+    "a recenter that is not a bool refused"
+    >:: refused "walk" {|{"recenter": "yes", "legs": [[0, 500]]}|}
+          "recenter is not true or false.";
+    "on_foot named"
+    >:: decodes_to "walk" {|{"by": "on_foot", "legs": [[0, 500]]}|}
+          (Walk
+             {
+               by = On_foot;
+               recenter = false;
+               path = Legs [ { angle_deg = 0.; walk_ms = 500 } ];
+               until = None;
+             });
+    "a ride to a dialog refused"
+    >:: refused "walk" {|{"by": "ride", "legs": [[0, 500]], "end": "dialog"}|}
+          "a ride does not end in a dialog: ride to the spot, then walk on \
+           foot to the talk.";
     "legs with map refused"
     >:: refused "walk" {|{"legs": [[0, 500]], "map": "poco_path"}|}
-          "\"by\" and \"map\" only belong with \"route\".";
+          "\"map\" only belongs with \"route\".";
     "a mode with no end"
     >:: refused "walk" {|{"legs": [[0, 0]], "mode": "directional"}|}
           "mode needs an \"end\".";
@@ -272,6 +343,8 @@ let decode_cases =
     >:: decodes_to "walk" {|{"legs": [], "end": "dialog_race"}|}
           (Walk
              {
+               by = On_foot;
+               recenter = false;
                path = Legs [];
                until =
                  Some (Dialog_race { mode = Directional; stick = (0., 1.) });
@@ -281,6 +354,8 @@ let decode_cases =
           {|{"legs": [], "end": "dialog_race", "stick": [0, -1]}|}
           (Walk
              {
+               by = On_foot;
+               recenter = false;
                path = Legs [];
                until =
                  Some (Dialog_race { mode = Directional; stick = (0., -1.) });
@@ -304,6 +379,8 @@ let decode_cases =
     >:: decodes_to "walk" {|{"sticks": [[-1, 0, 3200], [0, -1, 2400]]}|}
           (Walk
              {
+               by = On_foot;
+               recenter = false;
                path =
                  Sticks
                    [
@@ -312,6 +389,32 @@ let decode_cases =
                    ];
                until = None;
              });
+    "sticks by named direction, beside a diagonal"
+    >:: decodes_to "walk"
+          {|{"sticks": [["forward", 2000], ["back", 0], ["left", 300],
+                        ["right", 400], [0.5, 0.5, 600]]}|}
+          (Walk
+             {
+               by = On_foot;
+               recenter = false;
+               path =
+                 Sticks
+                   [
+                     { x = 0.; y = 1.; hold_ms = 2000 };
+                     { x = 0.; y = -1.; hold_ms = 0 };
+                     { x = -1.; y = 0.; hold_ms = 300 };
+                     { x = 1.; y = 0.; hold_ms = 400 };
+                     { x = 0.5; y = 0.5; hold_ms = 600 };
+                   ];
+               until = None;
+             });
+    "an unknown stick direction refused"
+    >:: refused "walk" {|{"sticks": [["up", 2000]]}|}
+          "sticks[0]: unknown direction \"up\" (expected forward, back, left \
+           or right).";
+    "a named stick with a negative hold refused"
+    >:: refused "walk" {|{"sticks": [["forward", -1]]}|}
+          "sticks[0]'s hold_ms must be non-negative.";
     "press_button with defaults"
     >:: decodes_to "press_button" {|{"button": "L"}|}
           (Press_button { button = L; count = 1; wait_ms = 800 });
@@ -346,6 +449,7 @@ let decode_cases =
           "unknown button \"Start\".";
     "open_menu" >:: decodes_to "open_menu" {|{}|} Open_menu;
     "ensure_overworld" >:: decodes_to "ensure_overworld" {|{}|} Ensure_overworld;
+    "dismount" >:: decodes_to "dismount" {|{}|} Dismount;
     "olive_roll" >:: decodes_to "olive_roll" {|{}|} Olive_roll;
     "trainer_battle default heal_max_uses and terastallize"
     >:: decodes_to "trainer_battle" {|{}|}
@@ -431,6 +535,8 @@ let catch_tutorial_plan _ =
             Own
               (Walk
                  {
+                   by = On_foot;
+                   recenter = false;
                    path =
                      Legs
                        [
@@ -453,6 +559,8 @@ let enter_door_case =
   >:: decodes_to "walk" {|{"legs": [[195.0, 0]], "end": "enter_door"}|}
         (Walk
            {
+             by = On_foot;
+             recenter = false;
              path = Legs [ { angle_deg = 195.0; walk_ms = 0 } ];
              until = Some Enter_door;
            })

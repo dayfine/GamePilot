@@ -59,20 +59,11 @@
         }
       },
       {
-        "id": "mount_ride",
-        "kind": "press_button",
-        "why": "mount Koraidon/Miraidon for faster travel along Cortondo's main avenue",
-        "args": {
-          "button": "Plus",
-          "count": 1,
-          "wait_ms": 1500
-        }
-      },
-      {
         "id": "ride_into_cortondo_gym",
         "kind": "walk",
         "why": "ride west along Cortondo's main avenue, turn south into the Cortondo Gym double doors, and enter via enter_door",
         "args": {
+          "by": "ride",
           "legs": [
             [288.4, 8900],
             [195.0, 800]

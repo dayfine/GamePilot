@@ -72,6 +72,12 @@ module Action : sig
     | Ensure_overworld
         (** A plan's [ensure_overworld]: wait for the overworld without
             controller input. *)
+    | Dismount
+        (** A plan's [dismount]: get off Koraidon or Miraidon (Plus, then 1.5
+            s), for a ride no walk started (01.20-treasure-hunt's first mount,
+            the story's ride tutorial), so the checkpoint ends on foot. Plus
+            whatever the walks' tracked travel holds; a walk's own ride is left
+            by a later walk on foot or by the checkpoint's last walk. *)
     | Trainer_battle of {
         heal_max_uses : int;
         terastallize : bool;

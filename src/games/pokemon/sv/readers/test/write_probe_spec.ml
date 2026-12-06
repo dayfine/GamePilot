@@ -11,7 +11,9 @@
    01.03-pick-starter's (Tutorial_card, Menu_highlight, Dialog_box); given
    [radar], the minimap's N
    ({!Sv_readers.Radar_north}); given [map-region], the map's region beside
-   the cursor ({!Sv_readers.Map_region}). Each template is named by its file, which the
+   the cursor ({!Sv_readers.Map_region}); given [ride], the main menu's ride
+   row ({!Sv_readers.Ride_indicator}) and the dialog box
+   ({!Sv_readers.Dialog_box}). Each template is named by its file, which the
    script copies beside the spec. *)
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
@@ -78,8 +80,12 @@ let () =
   | [| _; "starter" |] -> print (starter_probes ())
   | [| _; "map-region" |] ->
       print (Sv_readers.Map_region.probes ~picture:native)
+  | [| _; "ride" |] ->
+      print
+        (Sv_readers.Ride_indicator.probes ~picture:native
+        @ Sv_readers.Dialog_box.probes ~picture:native)
   | [| _; tag |] -> print (new_game_probes tag)
   | _ ->
       prerr_endline
         "usage: write_probe_spec TAG | settings [LANGUAGE] ROW VALUE | \
-         map-tutorial [LANGUAGE] | starter | radar | map-region"
+         map-tutorial [LANGUAGE] | starter | radar | map-region | ride"

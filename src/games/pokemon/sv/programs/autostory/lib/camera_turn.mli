@@ -33,3 +33,8 @@ val face :
 
 val gap : current:float -> target:float -> float
 (** The turn from [current] to [target], in (-pi, pi]. *)
+
+val recenter : game_steps -> unit
+(** L (160 ms, then 800 ms): the camera swung behind the player, for a walk's
+    [recenter]. Not the fork's turn: 02.05-olive-roll-trainer-1 pressed it by
+    hand before its rides. *)

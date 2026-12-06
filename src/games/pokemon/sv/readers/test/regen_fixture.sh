@@ -41,7 +41,14 @@
 # images/map-region (console A's Violet map, English, 2026-12-05: right after R
 # into Paldea and into Kitakami, Blueberry's map, and Kitakami's map at Mossui
 # Town with a fly prompt) probed with Map_region's patches
-# (write_probe_spec.exe map-region), shifted the same way.
+# (write_probe_spec.exe map-region), shifted the same way. And
+# fixtures/ride.probes.jsonl and its .shifted.probes.jsonl: images/ride
+# (console A's main menu on foot, right after a fly and riding, Scarlet in
+# Traditional Chinese and Violet in English, the Blueberry bridge's overworld
+# and its "no ride here" dialog, 2026-12-05; PNG, each redacted to the probed
+# boxes by redact_frame.py with KEEP 'sv\.(ride_indicator|dialog)') probed
+# with Ride_indicator's strip and Dialog_box (write_probe_spec.exe ride),
+# shifted the same way.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -163,3 +170,16 @@ cp "$here"/images/map-region/*.jpg "$mr"
   "$mr/shifted" $(ls *.jpg))
 (cd "$mr/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/map-region.shifted.probes.jsonl"
+
+rf="$work/ride"
+mkdir -p "$rf/shifted"
+for dir in "$rf" "$rf/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" ride > "$dir/spec.json"
+done
+cp "$here"/images/ride/*.png "$rf"
+(cd "$rf" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/ride.probes.jsonl"
+(cd "$here/images/ride" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$rf/shifted" $(ls *.png))
+(cd "$rf/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/ride.shifted.probes.jsonl"

@@ -48,11 +48,27 @@ type game_steps = {
 val walk :
   game_steps ->
   name:string ->
+  from:Sv_rules.Walk_args.travel ->
+  ends_on_foot:bool ->
   Sv_rules.Walk_args.t ->
-  (unit, Engine_run.Failure.cause) result
-(** Play the walk's legs, then its end. Each leg after the first is skipped when
-    the talk has already started (a dialog box, or no overworld); the walk to
-    the dialog is not ([walk_failed] after 20 s). *)
+  (Sv_rules.Walk_args.travel, Engine_run.Failure.cause) result
+(** Get from [from], how the player travels now, into the walk's [by]
+    ({!Travel_change.change}: Plus, or nothing when already there), press L once
+    when the walk [recenter]s ({!Camera_turn.recenter}), play the walk's legs,
+    route or sticks, then its end, and return how the player travels after it:
+    on foot through a door (the game allows no ride indoors), else the walk's
+    [by]. With [ends_on_foot] (the checkpoint's last walk), a ride is left at
+    the end. Each leg after the first is skipped when the talk has already
+    started (a dialog box, or no overworld); the walk to the dialog is not
+    ([walk_failed] after 20 s).
+
+    A mount the game refuses fails the walk with [mount_refused], the walk's
+    name in its message ({!Travel_change}). *)
+
+val dismount :
+  game_steps -> name:string -> (unit, Engine_run.Failure.cause) result
+(** {!Travel_change.dismount}: get off Koraidon or Miraidon, for a plan's
+    [dismount] event. *)
 
 val mash_until_overworld :
   game_steps ->

@@ -125,3 +125,14 @@ let face steps ~heading_deg =
   turn steps
     (north_angle_of_heading heading_deg)
     ~push:coarse ~n:0 ~unlocked:false
+
+let recenter_hold_ms = 160
+let recenter_release_ms = 800
+
+let recenter steps =
+  steps.log "recenter: L.";
+  steps.submit
+    [
+      Wire.press ~hold_ms:recenter_hold_ms ~cooldown_ms:recenter_release_ms
+        [ Wire.L ];
+    ]

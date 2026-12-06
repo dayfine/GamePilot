@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 0,
     "source": "replay fixture: console A's probe of the fly by place (not a story checkpoint)",
-    "notes": "Starts on the Blueberry Academy bridge with free control. Flies from the bridge to Naranja/Uva Academy: one R from Blueberry's map, Map_region confirms Paldea, then the cursor moves from Area Zero to the Academy. Mounts, rides north up the stairs and pushes through the front doors. Ends inside the Entrance Hall."
+    "notes": "Starts on the Blueberry Academy bridge with free control. Flies from the bridge to Naranja/Uva Academy: one R from Blueberry's map, Map_region confirms Paldea, then the cursor moves from Area Zero to the Academy. Rides north (the walk mounts first) up the stairs and pushes through the front doors. Ends inside the Entrance Hall."
   },
   "checkpoint": {
     "id": "99.01-probe-fly-blueberry",
@@ -22,20 +22,11 @@
         }
       },
       {
-        "id": "mount_ride",
-        "kind": "press_button",
-        "why": "mount Koraidon or Miraidon at the Academy flypoint",
-        "args": {
-          "button": "Plus",
-          "count": 1,
-          "wait_ms": 1500
-        }
-      },
-      {
         "id": "ride_to_doors",
         "kind": "walk",
         "why": "face north on the minimap and ride straight up the stairs to the front doors",
         "args": {
+          "by": "ride",
           "legs": [
             [0.0, 3000]
           ]
@@ -46,6 +37,7 @@
         "kind": "walk",
         "why": "push straight north through the front doors into the Entrance Hall",
         "args": {
+          "by": "ride",
           "sticks": [],
           "end": "enter_door"
         }
