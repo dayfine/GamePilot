@@ -1,0 +1,75 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 033, PokemonSV_AutoStory_Segment_15.cpp (checkpoint 33, sections 1 to 4)",
+    "notes": "Starts at West Province (Area One) North's Pokecenter counter (874, 342), where 02.25 ends. Rides east to the Segin Squad's base (its map icon (1414, 240)) until the first talk by its gate, as the fork's sections 1 to 4 (which stop at a dialog and mash A)."
+  },
+  "checkpoint": {
+    "id": "02.26-segin-base-gate",
+    "title": "Ride to the Segin Squad's base",
+    "events": [
+      {
+        "id": "ride_to_base",
+        "kind": "walk",
+        "why": "ride east from the North Pokecenter to the Segin Squad's base gate until a talk starts, as the fork's sections 1 to 4",
+        "args": {
+          "map": "west_province_one",
+          "by": "ride",
+          "start": [874, 342],
+          "end": "talk",
+          "route": [
+            {
+              "name": "pc_east",
+              "to": [905, 325],
+              "radius": 8
+            },
+            {
+              "name": "lowland",
+              "to": [950, 300],
+              "radius": 8
+            },
+            {
+              "name": "lowland_1",
+              "to": [1000, 280],
+              "radius": 8
+            },
+            {
+              "name": "lowland_2",
+              "to": [1060, 250],
+              "radius": 8
+            },
+            {
+              "name": "lowland_3",
+              "to": [1120, 230],
+              "radius": 8
+            },
+            {
+              "name": "lowland_4",
+              "to": [1180, 215],
+              "radius": 8
+            },
+            {
+              "name": "base_west",
+              "to": [1240, 205],
+              "radius": 8
+            },
+            {
+              "name": "base_west_1",
+              "to": [1300, 210],
+              "radius": 8
+            },
+            {
+              "name": "base_gate",
+              "to": [1340, 228],
+              "radius": 8
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
