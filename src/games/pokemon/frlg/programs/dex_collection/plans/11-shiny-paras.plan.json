@@ -30,6 +30,7 @@
       },
       {
         "id": "catch",
+        "time_limit_s": 3600,
         "kind": "game_action",
         "action": "wild_rng",
         "args": {
@@ -80,7 +81,7 @@
   "execution": {"menu": "full"},
   "metadata": {
     "phase": "testing",
-    "notes": "The Switch's timing (no frame_model or seeds named): the Switch frame model, rng_seeds_switch_fr_eng.json and the console's switch_rng_calibration.json entry. Not measured on mGBA.",
+    "notes": "The Switch's timing (no frame_model or seeds named): the Switch frame model, rng_seeds_switch_fr_eng.json and the console's switch_rng_calibration.json entry. Not measured on mGBA. catch's time_limit_s, 1 h: a wild RNG wait; the Paras catch took 631 s (2026-11-29-10b-shiny-paras-from-b1f-testing-2) and the same handler's catches up to 2550 s (2026-11-30-13-shiny-meowth-testing-3).",
     "postconditions": {"party_includes": ["paras"]}
   }
 }

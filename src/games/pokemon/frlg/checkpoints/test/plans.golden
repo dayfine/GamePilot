@@ -46,7 +46,7 @@ no repeat
 frlg 01-catch-paras from anywhere outdoors: 3 game_action, 3 route, 1 heal
 fly_route4: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south
 to_mt_moon_b1f_paras: [run] route to MtMoon_B1F (42, 22) east
-catch_paras: [capture] game_action {"species":"paras","catches":1,"encounters":20,"balls":10,"ball":"ultra-ball","pace":"east"} skip_if party_has_species:paras
+catch_paras: [capture] game_action {"species":"paras","catches":1,"encounters":20,"balls":10,"ball":"ultra-ball","pace":"east"} skip_if party_has_species:paras time_limit_s 1200
 save_after_catch: [save_game] game_action {}
 heal_route4.walk: [run] route to Route4_PokemonCenter_1F (7, 4) north
 heal_route4: heal
@@ -57,7 +57,7 @@ party includes paras
 no repeat
 == catcher_prep/plans/02-train-catchers.plan.json
 frlg 02-train-catchers from Route4 (12, 6) south: 1 game_action
-level_paras_spore: [candy_level] game_action {"species":"paras","target_level":27,"evolve":true,"learn":[{"move":"spore","replacing":"scratch"}],"expect_species":"parasect","expect_moves":["spore"]}
+level_paras_spore: [candy_level] game_action {"species":"paras","target_level":27,"evolve":true,"learn":[{"move":"spore","replacing":"scratch"}],"expect_species":"parasect","expect_moves":["spore"]} time_limit_s 1200
 retries 0
 postconditions:
 party includes parasect
@@ -84,7 +84,7 @@ to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
 make_room: [pc_deposit] game_action {"member":"holding_no_mail"}
 to_grass: [run] route to Route10 (12, 8) east
 save_in_grass: [save_game] game_action {}
-shiny_voltorb: [wild_rng] game_action {"species":"voltorb","location":"route_10","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":8,"ingame_offset":-1,"frame_model":"mgba","advances":[1000,4000],"ball":"ultra-ball","balls":5,"attempts":1}
+shiny_voltorb: [wild_rng] game_action {"species":"voltorb","location":"route_10","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":8,"ingame_offset":-1,"frame_model":"mgba","advances":[1000,4000],"ball":"ultra-ball","balls":5,"attempts":1} time_limit_s 3600
 save_catch: [save_game] game_action {}
 back_to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
 deposit_catch: [pc_deposit] game_action {"species":["voltorb"]}
@@ -100,7 +100,7 @@ frlg 03-shiny-drowzee from anywhere outdoors: 6 game_action, 4 route, 1 heal
 fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
 to_grass: [run] route to Route11 (15, 13) east
 save_in_grass: [save_game] game_action {}
-shiny_drowzee: [wild_rng] game_action {"species":"drowzee","location":"route_11","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":4,"ingame_offset":-3,"frame_model":"mgba","advances":[1000,4000],"ball":"ultra-ball","balls":5,"attempts":1}
+shiny_drowzee: [wild_rng] game_action {"species":"drowzee","location":"route_11","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":4,"ingame_offset":-3,"frame_model":"mgba","advances":[1000,4000],"ball":"ultra-ball","balls":5,"attempts":1} time_limit_s 3600
 save_catch: [save_game] game_action {}
 fly_vermilion_back: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
 back_to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
@@ -117,7 +117,7 @@ frlg 04-shiny-ekans from anywhere outdoors: 5 game_action, 4 route, 1 heal
 fly_route10: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south
 to_grass: [run] route to Route10 (12, 8) east
 save_in_grass: [save_game] game_action {}
-shiny_ekans: [wild_rng] game_action {"species":"ekans","location":"route_10","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":4,"ingame_offset":1,"frame_model":"mgba","advances":[1000,4000],"ball":"ultra-ball","balls":5,"attempts":1}
+shiny_ekans: [wild_rng] game_action {"species":"ekans","location":"route_10","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":4,"ingame_offset":1,"frame_model":"mgba","advances":[1000,4000],"ball":"ultra-ball","balls":5,"attempts":1} time_limit_s 3600
 save_catch: [save_game] game_action {}
 back_to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
 deposit_catch: [pc_deposit] game_action {"species":["ekans"]}
@@ -133,7 +133,7 @@ frlg 05-shiny-growlithe from anywhere outdoors: 5 game_action, 4 route, 1 heal
 growlithe.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 growlithe.to_spot: [run] route to Route7 (11, 6) north
 growlithe.save_before: [save_game] game_action {}
-growlithe.catch: [wild_rng] game_action {"method":"grass","species":"growlithe","location":"route_7"}
+growlithe.catch: [wild_rng] game_action {"method":"grass","species":"growlithe","location":"route_7"} time_limit_s 3600
 growlithe.save_catch: [save_game] game_action {}
 growlithe.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
 growlithe.deposit: [pc_deposit] game_action {"species":["growlithe"]}
@@ -149,7 +149,7 @@ frlg 06-shiny-oddish from anywhere outdoors: 5 game_action, 4 route, 1 heal
 oddish.fly: [fly] game_action {"town":"SaffronCity"} => SaffronCity (24, 39) south skip_if on_map:SaffronCity
 oddish.to_spot: [run] route to Route7 (11, 6) north
 oddish.save_before: [save_game] game_action {}
-oddish.catch: [wild_rng] game_action {"method":"grass","species":"oddish","location":"route_7"}
+oddish.catch: [wild_rng] game_action {"method":"grass","species":"oddish","location":"route_7"} time_limit_s 3600
 oddish.save_catch: [save_game] game_action {}
 oddish.to_pc: [run] route to SaffronCity_PokemonCenter_1F (11, 2) north
 oddish.deposit: [pc_deposit] game_action {"species":["oddish"]}
@@ -166,7 +166,7 @@ psyduck.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) 
 psyduck.to_shore: [run] route to ViridianCity (17, 27) west
 psyduck.surf: [surf] game_action {}
 psyduck.save_before: [save_game] game_action {}
-psyduck.catch: [wild_rng] game_action {"method":"surf","species":"psyduck","location":"viridian_city"}
+psyduck.catch: [wild_rng] game_action {"method":"surf","species":"psyduck","location":"viridian_city"} time_limit_s 3600
 psyduck.save_catch: [save_game] game_action {}
 psyduck.step_off: [surf_off] game_action {"direction":"east"} => ViridianCity (17, 27) west
 psyduck.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
@@ -198,7 +198,7 @@ frlg 09-shiny-shellder from anywhere outdoors: 5 game_action, 4 route, 1 heal
 shellder.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 shellder.to_shore: [run] route to VermilionCity (15, 11) south
 shellder.save_before: [save_game] game_action {}
-shellder.catch: [wild_rng] game_action {"method":"super_rod","species":"shellder","location":"vermilion_city","advances":[1400,4000]}
+shellder.catch: [wild_rng] game_action {"method":"super_rod","species":"shellder","location":"vermilion_city","advances":[1400,4000]} time_limit_s 3600
 shellder.save_catch: [save_game] game_action {}
 shellder.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
 shellder.deposit: [pc_deposit] game_action {"species":["shellder"]}
@@ -214,7 +214,7 @@ frlg 10-shiny-scyther from anywhere outdoors: 5 game_action, 3 route
 scyther.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 scyther.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
 scyther.save_before: [save_game] game_action {}
-scyther.claim: [gift_rng] game_action {"species":"scyther","prize_row":"3"}
+scyther.claim: [gift_rng] game_action {"species":"scyther","prize_row":"3"} time_limit_s 1800
 scyther.save_claim: [save_game] game_action {}
 scyther.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
 scyther.deposit: [pc_deposit] game_action {"species":["scyther"]}
@@ -228,7 +228,7 @@ frlg 11-shiny-paras from anywhere outdoors: 5 game_action, 3 route, 1 heal
 fly_route4: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south
 to_spot: [run] route to MtMoon_B1F (42, 22) east
 save_before: [save_game] game_action {}
-catch: [wild_rng] game_action {"method":"grass","species":"paras","location":"mt_moon_b1f","ball":"luxury-ball","balls":30,"catch_mode":"throw_only","visual_shiny_check":true,"cal_ball_row":1,"attempts":25,"min_seed_ms":31000}
+catch: [wild_rng] game_action {"method":"grass","species":"paras","location":"mt_moon_b1f","ball":"luxury-ball","balls":30,"catch_mode":"throw_only","visual_shiny_check":true,"cal_ball_row":1,"attempts":25,"min_seed_ms":31000} time_limit_s 3600
 save_catch: [save_game] game_action {}
 repel_out: [use_item] game_action {"item":"super-repel"}
 heal_route4.walk: [run] route to Route4_PokemonCenter_1F (7, 4) north
@@ -258,7 +258,7 @@ frlg 13-shiny-meowth from anywhere outdoors: 5 game_action, 4 route, 1 heal
 meowth.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 meowth.to_spot: [run] route to Route7 (11, 6) north
 meowth.save_before: [save_game] game_action {}
-meowth.catch: [wild_rng] game_action {"method":"grass","species":"meowth","location":"route_7"}
+meowth.catch: [wild_rng] game_action {"method":"grass","species":"meowth","location":"route_7"} time_limit_s 3600
 meowth.save_catch: [save_game] game_action {}
 meowth.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
 meowth.deposit: [pc_deposit] game_action {"species":["meowth"]}
@@ -274,7 +274,7 @@ frlg 14-switch-voltorb from anywhere outdoors: 5 game_action, 4 route, 1 heal
 voltorb.fly: [fly] game_action {"town":"Route10"} => Route10 (13, 21) south skip_if on_map:Route10
 voltorb.to_spot: [run] route to Route10 (12, 8) east
 voltorb.save_before: [save_game] game_action {}
-voltorb.catch: [wild_rng] game_action {"method":"grass","species":"voltorb","location":"route_10"}
+voltorb.catch: [wild_rng] game_action {"method":"grass","species":"voltorb","location":"route_10"} time_limit_s 3600
 voltorb.save_catch: [save_game] game_action {}
 voltorb.to_pc: [run] route to Route10_PokemonCenter_1F (11, 2) north
 voltorb.deposit: [pc_deposit] game_action {"species":["voltorb"]}
@@ -290,7 +290,7 @@ frlg 15-switch-drowzee from anywhere outdoors: 5 game_action, 4 route, 1 heal
 drowzee.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 drowzee.to_spot: [run] route to Route11 (15, 13) east
 drowzee.save_before: [save_game] game_action {}
-drowzee.catch: [wild_rng] game_action {"method":"grass","species":"drowzee","location":"route_11"}
+drowzee.catch: [wild_rng] game_action {"method":"grass","species":"drowzee","location":"route_11"} time_limit_s 3600
 drowzee.save_catch: [save_game] game_action {}
 drowzee.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
 drowzee.deposit: [pc_deposit] game_action {"species":["drowzee"]}
@@ -309,7 +309,7 @@ magnemite.surf: [surf] game_action {}
 magnemite.cross: [surf_legs] game_action {"legs":[{"direction":"south","tiles":45},{"direction":"west","tiles":17},{"direction":"north","tiles":8},{"direction":"north","tiles":5}]} => Route10 (2, 41) north
 magnemite.to_spot: [run] route to PowerPlant (5, 37) north
 magnemite.save_before: [save_game] game_action {}
-magnemite.catch: [wild_rng] game_action {"method":"grass","species":"magnemite","location":"power_plant"}
+magnemite.catch: [wild_rng] game_action {"method":"grass","species":"magnemite","location":"power_plant"} time_limit_s 3600
 magnemite.save_catch: [save_game] game_action {}
 magnemite.out: [run] route to Route10 (7, 41) south
 magnemite.fly_out: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
@@ -330,7 +330,7 @@ pikachu.surf: [surf] game_action {}
 pikachu.cross: [surf_legs] game_action {"legs":[{"direction":"south","tiles":45},{"direction":"west","tiles":17},{"direction":"north","tiles":8},{"direction":"north","tiles":5}]} => Route10 (2, 41) north
 pikachu.to_spot: [run] route to PowerPlant (5, 37) north
 pikachu.save_before: [save_game] game_action {}
-pikachu.catch: [wild_rng] game_action {"method":"grass","species":"pikachu","location":"power_plant"}
+pikachu.catch: [wild_rng] game_action {"method":"grass","species":"pikachu","location":"power_plant"} time_limit_s 3600
 pikachu.save_catch: [save_game] game_action {}
 pikachu.out: [run] route to Route10 (7, 41) south
 pikachu.fly_out: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
@@ -351,7 +351,7 @@ magneton.surf: [surf] game_action {}
 magneton.cross: [surf_legs] game_action {"legs":[{"direction":"south","tiles":45},{"direction":"west","tiles":17},{"direction":"north","tiles":8},{"direction":"north","tiles":5}]} => Route10 (2, 41) north
 magneton.to_spot: [run] route to PowerPlant (5, 37) north
 magneton.save_before: [save_game] game_action {}
-magneton.catch: [wild_rng] game_action {"method":"grass","species":"magneton","location":"power_plant"}
+magneton.catch: [wild_rng] game_action {"method":"grass","species":"magneton","location":"power_plant"} time_limit_s 3600
 magneton.save_catch: [save_game] game_action {}
 magneton.out: [run] route to Route10 (7, 41) south
 magneton.fly_out: [fly] game_action {"town":"LavenderTown"} => LavenderTown (6, 6) south skip_if on_map:LavenderTown
@@ -370,7 +370,7 @@ tentacool.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 
 tentacool.to_shore: [run] route to VermilionCity (15, 11) south
 tentacool.surf: [surf] game_action {}
 tentacool.save_before: [save_game] game_action {}
-tentacool.catch: [wild_rng] game_action {"method":"surf","species":"tentacool","location":"vermilion_city"}
+tentacool.catch: [wild_rng] game_action {"method":"surf","species":"tentacool","location":"vermilion_city"} time_limit_s 3600
 tentacool.save_catch: [save_game] game_action {}
 tentacool.step_off: [surf_off] game_action {"direction":"north"} => VermilionCity (15, 11) south
 tentacool.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
@@ -411,7 +411,7 @@ frlg 22-switch-dratini from anywhere outdoors: 5 game_action, 3 route
 dratini.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 dratini.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
 dratini.save_before: [save_game] game_action {}
-dratini.claim: [gift_rng] game_action {"species":"dratini","prize_row":"2"}
+dratini.claim: [gift_rng] game_action {"species":"dratini","prize_row":"2"} time_limit_s 1800
 dratini.save_claim: [save_game] game_action {}
 dratini.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
 dratini.deposit: [pc_deposit] game_action {"species":["dratini"]}
@@ -425,7 +425,7 @@ frlg 23-switch-clefairy from anywhere outdoors: 5 game_action, 3 route
 clefairy.fly: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) south skip_if on_map:CeladonCity
 clefairy.to_counter: [run] route to CeladonCity_GameCorner_PrizeRoom (4, 4) north
 clefairy.save_before: [save_game] game_action {}
-clefairy.claim: [gift_rng] game_action {"species":"clefairy","prize_row":"1"}
+clefairy.claim: [gift_rng] game_action {"species":"clefairy","prize_row":"1"} time_limit_s 1800
 clefairy.save_claim: [save_game] game_action {}
 clefairy.to_pc: [run] route to CeladonCity_PokemonCenter_1F (11, 2) north
 clefairy.deposit: [pc_deposit] game_action {"species":["clefairy"]}
@@ -439,7 +439,7 @@ frlg 24-switch-jigglypuff from anywhere outdoors: 5 game_action, 4 route, 1 heal
 jigglypuff.fly: [fly] game_action {"town":"Route4"} => Route4 (12, 6) south skip_if on_map:Route4
 jigglypuff.to_spot: [run] route to Route3 (73, 10) east
 jigglypuff.save_before: [save_game] game_action {}
-jigglypuff.catch: [wild_rng] game_action {"method":"grass","species":"jigglypuff","location":"route_3"}
+jigglypuff.catch: [wild_rng] game_action {"method":"grass","species":"jigglypuff","location":"route_3"} time_limit_s 3600
 jigglypuff.save_catch: [save_game] game_action {}
 jigglypuff.to_pc: [run] route to Route4_PokemonCenter_1F (11, 2) north
 jigglypuff.deposit: [pc_deposit] game_action {"species":["jigglypuff"]}
@@ -455,7 +455,7 @@ frlg 25-switch-horsea from anywhere outdoors: 5 game_action, 4 route, 1 heal
 horsea.fly: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south skip_if on_map:VermilionCity
 horsea.to_shore: [run] route to VermilionCity (15, 11) south
 horsea.save_before: [save_game] game_action {}
-horsea.catch: [wild_rng] game_action {"method":"super_rod","species":"horsea","location":"vermilion_city","advances":[1400,4000]}
+horsea.catch: [wild_rng] game_action {"method":"super_rod","species":"horsea","location":"vermilion_city","advances":[1400,4000]} time_limit_s 3600
 horsea.save_catch: [save_game] game_action {}
 horsea.to_pc: [run] route to VermilionCity_PokemonCenter_1F (11, 2) north
 horsea.deposit: [pc_deposit] game_action {"species":["horsea"]}
@@ -560,14 +560,14 @@ frlg 32-articuno from SeafoamIslands_B4F (9, 3) north: 4 game_action
 cure.catcher: [use_item] game_action {"item":"full-heal","target_slot":1}
 cure.swiper: [use_item] game_action {"item":"full-heal","target_slot":2}
 save_cured: [save_game] game_action {}
-static_rng: [static_rng] game_action {"species":"articuno","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1,"attempts":25}
+static_rng: [static_rng] game_action {"species":"articuno","advances":[900,4000],"ball":"luxury-ball","balls":99,"catch_mode":"phase1","visual_shiny_check":true,"cal_ball_row":1,"attempts":25} time_limit_s 1800
 retries 0
 postconditions:
 none
 no repeat
 == dex_evolutions/plans/01-evolve.plan.json
 frlg 01-evolve from (no start): 1 game_action
-evolve: [evolve_member] game_action {}
+evolve: [evolve_member] game_action {} time_limit_s 1200
 retries 0
 postconditions:
 none
@@ -576,7 +576,7 @@ no repeat
 frlg 01-gift-rng from (no start): 3 game_action
 revive_fossil: [revive_fossil] game_action {"species":"hitmonchan","species_option":"target"} skip_if target_not_fossil
 save_revived: [save_game] game_action {} skip_if target_not_fossil
-gift_rng: [gift_rng] game_action {"species":"hitmonchan","species_option":"target","attempts":25}
+gift_rng: [gift_rng] game_action {"species":"hitmonchan","species_option":"target","attempts":25} time_limit_s 1800
 retries 0
 postconditions:
 none
@@ -616,7 +616,7 @@ frlg 02-trade-farfetchd from CeladonCity (39, 21) south: 7 route, 6 game_action,
 to_route16_cut_tree: [run] route to Route16 (41, 12) north
 cut_route16_tree: [cut_tree] game_action {"direction":"north"} => Route16 (41, 11) north
 to_route16_grass: [run] route to Route16 (35, 6) east
-catch_spearow: [capture] game_action {"species":"spearow","catches":1,"encounters":50,"balls":10,"pace":"east"} skip_if party_has_species:spearow,party_has_species:farfetchd
+catch_spearow: [capture] game_action {"species":"spearow","catches":1,"encounters":50,"balls":10,"pace":"east"} skip_if party_has_species:spearow,party_has_species:farfetchd time_limit_s 1200
 fly_vermilion: [fly] game_action {"town":"VermilionCity"} => VermilionCity (15, 7) south
 to_route6_pond_wall: [run] route to Route6 (10, 38) north
 to_route6_sitrus_berry: [run] route to Route6 (5, 6) north
@@ -655,7 +655,7 @@ no repeat
 == mail_glitch/plans/04-grind-farfetchd.plan.json
 frlg 04-grind-farfetchd from LavenderTown_PokemonCenter_1F (7, 4) north: 2 route, 3 game_action, 1 heal
 to_tower_5f_patch: [run] route to PokemonTower_5F (8, 9) east
-grind_chding_knock_off: [grind] game_action {"species":"farfetchd","target_level":21,"learn_move":"knock-off","learn_slot":1,"sweeper":"blastoise","sweeper_moves":[1,2],"strategy":"pokemon_tower_5f","max_battles":60} => PokemonTower_5F (8, 9)
+grind_chding_knock_off: [grind] game_action {"species":"farfetchd","target_level":21,"learn_move":"knock-off","learn_slot":1,"sweeper":"blastoise","sweeper_moves":[1,2],"strategy":"pokemon_tower_5f","max_battles":60} => PokemonTower_5F (8, 9) time_limit_s 1200
 escape_rope_tower: [use_item] game_action {"item":"escape-rope"} => LavenderTown (18, 7) south
 fly_indigo_plateau: [fly] game_action {"town":"IndigoPlateau"} => IndigoPlateau_Exterior (11, 7)
 heal_indigo.walk: [run] route to IndigoPlateau_PokemonCenter_1F (13, 12) north
@@ -670,7 +670,7 @@ farfetchd knows knock-off
 no repeat
 == mail_glitch/plans/05-grind-mr-mime.plan.json
 frlg 05-grind-mr-mime from IndigoPlateau_PokemonCenter_1F (13, 12) north: 1 game_action
-grind_mimien_round: [grind] game_action {"species":"mr-mime","target_level":33,"learn_move":"recycle","learn_slot":1,"sweeper":"blastoise","sweeper_moves":[1,2],"strategy":"victory_road_2f","max_battles":150,"round":true} => IndigoPlateau_PokemonCenter_1F (13, 12) north
+grind_mimien_round: [grind] game_action {"species":"mr-mime","target_level":33,"learn_move":"recycle","learn_slot":1,"sweeper":"blastoise","sweeper_moves":[1,2],"strategy":"victory_road_2f","max_battles":150,"round":true} => IndigoPlateau_PokemonCenter_1F (13, 12) north time_limit_s 1200
 retries 2
 postconditions:
 position IndigoPlateau_PokemonCenter_1F (13, 12) north
@@ -843,7 +843,7 @@ frlg 01-static-rng from (no start): 4 game_action
 cure.catcher: [use_item] game_action {"item":"full-heal","target_slot":1}
 cure.swiper: [use_item] game_action {"item":"full-heal","target_slot":2}
 save_cured: [save_game] game_action {}
-static_rng: [static_rng] game_action {"species":"zapdos","species_option":"target","seeds":"rng_seeds_mgba_sevii_save.json","advances":[900,4000],"ball":"luxury-ball","balls":99,"attempts":25,"catch_mode":"phase1","visual_shiny_check":true}
+static_rng: [static_rng] game_action {"species":"zapdos","species_option":"target","seeds":"rng_seeds_mgba_sevii_save.json","advances":[900,4000],"ball":"luxury-ball","balls":99,"attempts":25,"catch_mode":"phase1","visual_shiny_check":true} time_limit_s 1800
 retries 0
 postconditions:
 none
@@ -878,7 +878,7 @@ fly_celadon: [fly] game_action {"town":"CeladonCity"} => CeladonCity (48, 12) so
 to_save_spot: [run] route to CeladonCity_DepartmentStore_1F (6, 2) south
 give_rare_candy: [give_bag_item] game_action {"item":"rare-candy","target_slot":1}
 retro_mail_to_top: [move_item_to_top] game_action {"item":"retro-mail"}
-duplicate_rare_candy: [duplicate_item] game_action {"target_slot":1,"item":"rare-candy","count":98,"word":"ABRA"}
+duplicate_rare_candy: [duplicate_item] game_action {"target_slot":1,"item":"rare-candy","count":98,"word":"ABRA"} time_limit_s 1200
 check_marks_after: [check_party_marks] game_action {"marks":["held_item","mail","mail","mail","mail","mail"]}
 out_of_dept_store: [run] route to CeladonCity (11, 15) south
 retries 0
@@ -897,7 +897,7 @@ none
 no repeat
 == wild_rng/plans/02-shiny-ekans.plan.json
 frlg 02-shiny-ekans from Route10 (12, 8) east: 1 game_action
-shiny_ekans: [wild_rng] game_action {"species":"ekans","location":"route_10","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":8,"frame_model":"mgba","advances":[900,4000],"ball":"poke-ball","balls":8,"attempts":1}
+shiny_ekans: [wild_rng] game_action {"species":"ekans","location":"route_10","seeds":"rng_seeds_mgba_sevii_save.json","seed_shift":8,"frame_model":"mgba","advances":[900,4000],"ball":"poke-ball","balls":8,"attempts":1} time_limit_s 3600
 retries 0
 postconditions:
 party includes ekans

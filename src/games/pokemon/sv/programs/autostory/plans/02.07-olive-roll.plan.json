@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 2,
     "source": "PA 026, PokemonSV_AutoStory_Segment_11.cpp (checkpoint_26)",
-    "notes": "Starts on foot in front of the Olive Roll NPC after both optional trainers. Enters the arena, completes the course, clears the completion dialogue, and checks for free control."
+    "notes": "Starts on foot in front of the Olive Roll NPC after both optional trainers. Enters the arena, completes the course, clears the completion dialogue, and checks for free control. roll_olive's time_limit_s, 10 min: the recorded passes took 352 to 468 s (median 384 s over 8, 2026-12-03-02.07-olive-roll-testing-9 the longest) and a failed one 518 s; that is too slow, and a follow-up speeds the roll up, then drops this limit to the default."
   },
   "checkpoint": {
     "id": "02.07-olive-roll",
@@ -40,6 +40,7 @@
       },
       {
         "id": "roll_olive",
+        "time_limit_s": 600,
         "kind": "olive_roll",
         "why": "push the olive through sections 1 to 4.2 into the finish basket (PA checkpoint_26)",
         "args": {}
