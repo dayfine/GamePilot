@@ -798,7 +798,7 @@ let titan_cases =
           "unlocks: unknown ability \"fly\".";
     "unlocks that are not a list refused"
     >:: refused "titan_battle" {|{"unlocks": "dash"}|}
-          "unlocks must be a list of ability names.";
+          "unlocks is not a list of strings.";
     "a double phase past the last refused"
     >:: refused "titan_battle" {|{"phases": 2, "double_phases": [3]}|}
           "double_phases must be phase numbers from 1 to 2.";

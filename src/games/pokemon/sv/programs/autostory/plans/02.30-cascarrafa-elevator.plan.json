@@ -1,0 +1,105 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 035, PokemonSV_AutoStory_Segment_16.cpp (checkpoint 35)",
+    "notes": "Starts at Cascarrafa (West)'s Pokecenter, (444, 263) on the cascarrafa map, where 02.29 ends. Where it differs from the fork: the fork's timed legs (and its jump onto the lift) land in a different place from one run to the next (02.30 testing, console A, Scarlet, 2026-12-06), so this rides waypoints on the cascarrafa map, measured on the console the same day: east off the Pokecenter's pad, up through the garden into the battle-court plaza, onto the lift at the tall wall (riding onto it takes it up; its top is (512, 364)), round the middle plaza's fountain by its east side to the second lift by the waterwheel, (546, 437), whose top is near (551, 449). Then on foot toward the quest marker by the Gym, (566, 456), until the receptionist calls after Kofu, and A through it."
+  },
+  "checkpoint": {
+    "id": "02.30-cascarrafa-elevator",
+    "title": "Up Cascarrafa's lifts to the Gym, where Kofu runs off",
+    "events": [
+      {
+        "id": "ride_to_lifts",
+        "kind": "walk",
+        "why": "ride from the Pokecenter up both of Cascarrafa's lifts to the Gym's level",
+        "args": {
+          "map": "cascarrafa",
+          "by": "ride",
+          "route": [
+            {
+              "name": "pad_east",
+              "to": [457, 266],
+              "radius": 3
+            },
+            {
+              "name": "garden_west",
+              "to": [482, 273],
+              "radius": 4
+            },
+            {
+              "name": "garden_ne",
+              "to": [500, 295],
+              "radius": 4
+            },
+            {
+              "name": "court",
+              "to": [497, 318],
+              "radius": 4
+            },
+            {
+              "name": "lift_stairs",
+              "to": [505, 340],
+              "radius": 3
+            },
+            {
+              "name": "lift_top",
+              "to": [512, 364],
+              "radius": 4
+            },
+            {
+              "name": "plaza_north",
+              "to": [524, 374],
+              "radius": 4
+            },
+            {
+              "name": "plaza_ne",
+              "to": [554, 378],
+              "radius": 5
+            },
+            {
+              "name": "plaza_se",
+              "to": [565, 421],
+              "radius": 5
+            },
+            {
+              "name": "waterwheel_lift",
+              "to": [546, 437],
+              "radius": 3
+            },
+            {
+              "name": "gym_level",
+              "to": [551, 449],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_to_gym",
+        "kind": "walk",
+        "why": "on foot toward the quest marker by the Gym until the receptionist's talk",
+        "args": {
+          "map": "cascarrafa",
+          "route": [
+            {
+              "name": "marker",
+              "to": [566, 456],
+              "radius": 3
+            }
+          ],
+          "end": "dialog"
+        }
+      },
+      {
+        "id": "talk",
+        "kind": "mash_until_overworld",
+        "why": "A through the receptionist calling after Kofu",
+        "args": {}
+      }
+    ]
+  }
+}

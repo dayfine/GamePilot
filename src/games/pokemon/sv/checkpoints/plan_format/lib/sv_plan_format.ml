@@ -135,19 +135,17 @@ let double_phases ~where ~phases args =
           phases
   | Some _ -> F.error "%sdouble_phases must be a list of phase numbers." where
 
-let rec decode_unlocks ~where acc = function
-  | [] -> Ok (List.rev acc)
-  | `String name :: rest -> (
-      match T.Walk_args.ability_of_name name with
-      | Some ability -> decode_unlocks ~where (ability :: acc) rest
-      | None -> F.error "%sunlocks: unknown ability %S." where name)
-  | _ :: _ -> F.error "%sunlocks must be a list of ability names." where
+let ability_of_word ~where name =
+  match T.Walk_args.ability_of_name name with
+  | Some ability -> Ok ability
+  | None -> F.error "%sunlocks: unknown ability %S." where name
 
 let unlocks ~where args =
   match List.assoc_opt "unlocks" args with
   | None -> Ok []
-  | Some (`List items) -> decode_unlocks ~where [] items
-  | Some _ -> F.error "%sunlocks must be a list of ability names." where
+  | Some json ->
+      let* names = F.strings (where ^ "unlocks") json in
+      F.map_list (ability_of_word ~where) names
 
 let titan_battle ~where args =
   let* () =
