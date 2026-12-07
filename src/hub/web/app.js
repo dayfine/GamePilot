@@ -100,14 +100,26 @@ function driveBlocked(c) {
   return '';
 }
 
-// A console card's actions: View (manual-free, nothing sent: view.js) and,
-// when this browser may drive, Take Control or Leave (manual.js).
+// The watch page of the daemon on a console now, or '' when it has none.
+function consoleWatchPage(c) {
+  if (c.claim && c.claim.state === 'held' && c.claim.watch_port) {
+    return watchHref('http://127.0.0.1:' + c.claim.watch_port + '/');
+  }
+  return c.active_run && c.active_run.watch_url ? watchHref(c.active_run.watch_url) : '';
+}
+
+// A console card's actions: View (nothing sent: the watch page of the daemon
+// on it, else view.js) and, when this browser may drive, Take Control or
+// Leave (manual.js).
 function cardActions(c) {
   const id = esc(c.id);
   const viewing = typeof view !== 'undefined' && view.console === c.id;
+  const page = consoleWatchPage(c);
   const viewBtn = viewing
     ? `<button class="secondary" onclick="event.stopPropagation(); viewStop()">Stop View</button>`
-    : `<button class="secondary" onclick="event.stopPropagation(); viewStart('${id}')" title="Watch its live picture; nothing is sent to the console">View</button>`;
+    : page
+      ? `<a class="btn-link" href="${esc(page)}" target="_blank" onclick="event.stopPropagation()" title="Its watch page; nothing is sent to the console">View</a>`
+      : `<button class="secondary" onclick="event.stopPropagation(); viewStart('${id}')" title="Watch its live picture; nothing is sent to the console">View</button>`;
   const canDrive = typeof manual !== 'undefined' && manual.allowed;
   let drive = '';
   if (canDrive && manual.console === c.id) {

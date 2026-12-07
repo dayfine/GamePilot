@@ -3,9 +3,8 @@
     each was last tapped. The console's claim is the truth: a console is driven
     while the session named here holds its claim with a daemon up. The hub
     starts a session on a Free console (once more if it ends before its daemon
-    is up) and stops it when the person leaves or stops tapping; a session
-    someone else started is driven and left running. A console a run holds is
-    refused. *)
+    is up); when the person leaves or stops tapping, it stays while its watch
+    page is open. Someone else's session is left running. A run's is refused. *)
 
 module Claim = Console_claim.Claim
 
@@ -48,11 +47,13 @@ type t
 type timing = {
   idle_ms : int;  (** a console with no tap this long is left *)
   start_ms : int;  (** a session the hub started gets this long to come up *)
+  watch_ms : int;
+      (** a left session no watch page renews this long is stopped *)
 }
 (** Manual control's timeouts. *)
 
 val default_timing : timing
-(** Left after 5 minutes without a tap; 20 s for a session to start. *)
+(** Left after 5 minutes without a tap; 20 s for a session to start; 30 s. *)
 
 val hub_session_prefix : string
 (** ["hub-manual-"]: the start of the session ID of every session the hub starts
@@ -72,10 +73,11 @@ type action =
   | Press  (** one tap, the body naming the button *)
   | Stick  (** one stick tilt, the body naming the stick, tilt and hold *)
   | Leave  (** stop driving it *)
+  | Watch  (** its watch page is open: keeps a left session of the hub's up *)
 
 val action_of_path : string -> (string * action) option
 (** The console ID and action of [/api/consoles/<id>/manual/start], [.../press],
-    [.../stick] or [.../stop]; [None] for any other path. *)
+    [.../stick], [.../stop] or [.../watch]; [None] for any other path. *)
 
 val handle :
   t -> string -> action -> body:string -> (Yojson.Safe.t, int * string) result
@@ -85,11 +87,12 @@ val handle :
     20..1000 ms). [Error]: 400 bad input, 409 refused, 503 while starting. *)
 
 val sweep : t -> unit
-(** Leaves each console idle past [idle_ms], and forgets one whose session is
-    gone, never came up, or failed [idle_ms] ago. *)
+(** Leaves each console idle past [idle_ms], stops the hub's left session no
+    watch page renewed for [watch_ms], and forgets one whose session is gone,
+    never came up, or failed [idle_ms] ago. *)
 
 val status_json : t option -> Manual_access.caller -> Yojson.Safe.t
 (** [GET /api/manual]: [access] (["off"], ["local"], ["lan"]), [allowed], and
-    per console [console], [state] (["starting"], ["driving"], ["leaving"],
-    ["failed"]), [session], [ours], [watch_port], [last_press_ms] and [error]
-    (why it failed), each null when unknown. *)
+    per console [console], [state] (["starting"], ["driving"], ["watching"],
+    ["leaving"], ["failed"]), [session], [ours], [watch_port], [last_press_ms]
+    and [error] (why it failed), each null when unknown. *)
