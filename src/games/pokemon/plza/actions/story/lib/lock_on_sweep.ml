@@ -7,8 +7,8 @@ let zl_hold_ms = 500
 let recenter_hold_ms = 160
 let recenter_release_ms = 160
 
-(* The mash's taps over the stick's second, D-pad up held through the first
-   160 ms. *)
+(* The mash's taps over the stick's second (ZL 40 ms on, 40 ms off, as
+   {!Battle}'s camera turn), D-pad up held through the first 160 ms. *)
 let tap right_stick i =
   let up = i * mash_ms < dpad_ms in
   let buttons =
@@ -16,7 +16,7 @@ let tap right_stick i =
   in
   Wire.press ?right_stick ~hold_ms:mash_ms ~cooldown_ms:0 buttons
 
-(* One round's inputs. *)
+(* One round's inputs: the stick for 1 s under the mash, then ZL 500 ms. *)
 let round_inputs ~camera_x =
   let right_stick = Result.to_option (Wire.stick camera_x 0.) in
   List.init (stick_ms / mash_ms) (tap right_stick)

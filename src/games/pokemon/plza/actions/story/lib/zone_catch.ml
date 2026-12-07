@@ -66,6 +66,8 @@ let no_route key =
 
 let route key = Option.to_result ~none:(no_route key)
 
+(* The fourth's route starts at Taunie's rocks: the map's pin must be near
+   them, then L and the left stick left 900 ms take the player off. *)
 let walk_from_the_rocks steps to_spot =
   let walk = S.walk_game_steps steps in
   let r = W.rocks in
@@ -120,6 +122,7 @@ let catch_fourth steps ~slots ~max_throws routes =
   catch_there steps ~slots ~party:(full_party - 1) ~spot:(spot_name to_spot)
     ~max_throws
 
+(* 5 or more species, nothing to catch; 4, the fifth; else the fourth. *)
 let run steps ~max_throws routes =
   let slots = read_party_slots steps in
   match slots with

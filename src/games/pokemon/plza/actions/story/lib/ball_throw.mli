@@ -1,13 +1,10 @@
 (** One Poke Ball throw, presses only: ported from PokemonLZA_BallThrow.cpp. ZL
-    alone for [lock_on_ms] (to lock on first), then ZL and ZR held for [aim_ms]
-    and every scroll (D-pad right, or left for a negative count,
-    [scroll_hold_ms] then [scroll_release_ms] each, ZL and ZR still held), all
-    released (the throw), then [after_throw_ms] with nothing held. The caller
-    checks what the throw did.
+    alone for [lock_on_ms], then ZL and ZR held for [aim_ms] and every scroll
+    (D-pad right, or left for a negative count), all released (the throw), then
+    [after_throw_ms] with nothing held. The caller checks what the throw did.
 
     Where it differs: the fork queues the D-pad presses over the ZL + ZR hold;
-    here each scroll is a step of the hold with the D-pad added, the same
-    timings. *)
+    here each scroll is a step of the hold with the D-pad added. *)
 
 type options = {
   lock_on_ms : int;  (** 0: ZL and ZR together from the start *)

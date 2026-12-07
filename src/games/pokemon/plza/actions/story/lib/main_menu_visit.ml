@@ -29,6 +29,8 @@ let on_watched steps ~log (look : L.t) =
     S.press steps Wire.X ~hold_ms:x_hold_ms ~release_ms:x_release_ms;
     false)
 
+(* 100 ms after each watch, the overworld gets an X and is watched again;
+   the menu ends it, 120 s in all. *)
 let enter steps ~log =
   let until = S.(steps.now) () +. menu_limit_ms in
   let rec go () =
@@ -55,6 +57,7 @@ let menu_not_closed =
   Failure.cause "menu_not_closed"
     "no party bar or talk after 60 B presses out of the menu"
 
+(* B until the party bar or a text box shows, 60 at most. *)
 let rec press_b_out steps pressed =
   match out_of_menu steps with
   | Home -> Error S.game_not_running

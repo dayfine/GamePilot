@@ -2,6 +2,8 @@ module S = Steps
 module L = Look
 module Failure = Engine_run.Failure
 
+(* 8 s for the ball: the new member joins the party bar 6 to 7 s after a
+   catch. *)
 let story_throw =
   {
     Ball_throw.default with
@@ -41,6 +43,9 @@ let after_misses steps ~sends =
     sends + 1)
   else sends
 
+(* Up to 12 attacks until 3 land. Sending the partner after two misses keeps
+   the story battle's camera turn (after three misses) from coming: it can
+   lose the attacker for 2 s. *)
 let weaken_target steps =
   let rec go ~tries ~landed ~misses ~sends =
     if tries >= max_attacks || landed >= landed_enough then landed

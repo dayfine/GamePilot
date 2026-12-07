@@ -113,7 +113,8 @@ let recover steps =
          tap (if i mod 2 = 0 then [ Wire.ZL ] else [])))
 
 (* One attack: ZL held up to 1 s for the symbols, the move replacing that
-   hold as they show; whether a move went. *)
+   hold as they show with no release between ([cancel] with [then]), as the
+   fork dispatches it over the running hold; whether a move went. *)
 let attempt_one_attack steps misses =
   match
     S.(steps.race_then)
@@ -133,6 +134,10 @@ let no_dialogue =
   Failure.cause "battle_failed"
     "fight_story_battle(): no dialogue after the battle within the timeout."
 
+(* The fork reads no loss: its fight runs on through the black fade, the heal
+   and the rematch until its 120 s run out. After a loss Urbain heals the lead
+   (before any Pokémon Center) or the player is sent to a Pokémon Center;
+   neither is followed here. *)
 let lost =
   Failure.cause "battle_lost"
     "a black fade with the lead's HP near empty: the lead fainted (before any \
@@ -164,6 +169,13 @@ let log_cutscene steps hp =
    read was a black fade. *)
 type seen = { hp : float option; faded : bool }
 
+(* Each round reads the screen; a dialogue box after an attack ends the
+   battle. A black fade with the lead near empty is a loss; with it healthy or
+   unread it is a cutscene, fought on as the fork does (a won battle can fade
+   into the trainer's line). A win that fades with the lead at 10% or less is
+   taken for a loss; a loss whose fade or HP the reads miss takes the heal's
+   line for a win, and the next scene fails. Until the first attack, a dialogue
+   box or a missed attack gets an A. *)
 let fight steps =
   let misses = ref 0 in
   let rec go ~deadline ~attacked before =
