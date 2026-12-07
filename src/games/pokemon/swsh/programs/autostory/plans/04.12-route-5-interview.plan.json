@@ -4,7 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
-    "notes": "Starts in Turffield Stadium's lobby after Milo's battle, where 04.11 saves. South out of the lobby, where the map shows the next goal (cross Route 5 to Hulbury); south from the doors down to the town's road, east along its south fence past the Pokémon Center and out onto Route 5, where an interviewer and her cameraman stop the player for a battle. Ends in control on Route 5 after that battle.",
+    "notes": "Starts in Turffield Stadium's lobby after Milo's battle, where 04.11 saves. South out of the lobby, where the map shows the next goal (cross Route 5 to Hulbury); south from the doors down to the town's road, east along its south fence past the Pok\u00e9mon Center and out onto Route 5, where an interviewer and her cameraman stop the player for a battle. Ends in control on Route 5 after that battle.",
     "retries": 2
   },
   "checkpoint": {
@@ -34,7 +34,7 @@
       {
         "id": "to_road",
         "kind": "walk",
-        "why": "South from the doors down the path to the town's road, then east along the road's south fence past the Pokémon Center, south of the hiker who wanders by the flower cart. It ends on time.",
+        "why": "South from the doors down the path to the town's road, then east along the road's south fence past the Pok\u00e9mon Center, south of the hiker who wanders by the flower cart. It ends on time.",
         "args": {
           "legs": [
             [180, 6000],
