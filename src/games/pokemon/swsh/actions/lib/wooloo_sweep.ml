@@ -21,7 +21,7 @@ let moved p ~heading_deg ~moved_ms =
         north_ms = p.north_ms +. (moved_ms *. Float.cos r);
       }
 
-type kind = South_wall | West_wall | East_wall | Start_row | Column | Far_wall
+type kind = West_wall | East_wall | Start_row | Column | Far_wall
 type goal = { kind : kind; lane : int option }
 
 type t = {
@@ -38,22 +38,19 @@ type t = {
 let half = 2
 let offset number = number mod half = 0
 
-let lane_goals ~south_wall n =
-  let back = if south_wall then South_wall else Start_row in
-  List.map (fun kind -> { kind; lane = Some n }) [ Column; Far_wall; back ]
+let lane_goals n =
+  List.map (fun kind -> { kind; lane = Some n }) [ Column; Far_wall; Start_row ]
 
 let side_wall = function Some Swsh_rules.East -> East_wall | _ -> West_wall
 
 (* East of the corner's wall for the west side, west of it for the east. *)
 let away_from_wall = function Some Swsh_rules.East -> -1. | _ -> 1.
 
-let start ~number ~side ~south_wall ~lanes ~lane_ms position =
+let start ~number ~side ~lanes ~lane_ms position =
   let corner =
-    List.map
-      (fun kind -> { kind; lane = None })
-      [ (if south_wall then South_wall else Start_row); side_wall side ]
+    List.map (fun kind -> { kind; lane = None }) [ Start_row; side_wall side ]
   in
-  let goals = corner @ List.concat (List.init lanes (lane_goals ~south_wall)) in
+  let goals = corner @ List.concat (List.init lanes lane_goals) in
   let band_ms = float_of_int (lanes * lane_ms) in
   {
     number;
@@ -106,7 +103,6 @@ let goal_step t ~step_ms goal =
   let full = float_of_int step_ms in
   match (goal.kind, goal.lane) with
   | Start_row, _ -> toward south t.position.north_ms ~step_ms
-  | South_wall, _ -> toward south full ~step_ms
   | West_wall, _ -> toward west full ~step_ms
   | East_wall, _ -> toward east full ~step_ms
   | Far_wall, _ -> toward north full ~step_ms
@@ -132,7 +128,6 @@ let max_goal_steps goal =
 
 let anchored position = function
   | West_wall | East_wall -> { position with east_ms = 0.; walled = true }
-  | South_wall -> { position with north_ms = 0. }
   | _ -> position
 
 let after_step t step ~moved_ms ~stalled =
@@ -157,7 +152,6 @@ let chased t ~heading_deg ~moved_ms =
   { t with position = moved t.position ~heading_deg ~moved_ms }
 
 let kind_name = function
-  | South_wall -> "south wall"
   | West_wall -> "west wall"
   | East_wall -> "east wall"
   | Start_row -> "start row"
@@ -188,30 +182,10 @@ let describe t =
     (t.position.east_ms /. ms_per_s)
     (t.position.north_ms /. ms_per_s)
 
-type lane_mark = { lane : int; started_ms : float; wool : int }
-
 let sweep_name t =
   let inward = if t.side = Some Swsh_rules.East then "west" else "east" in
   Printf.sprintf "sweep %d%s%s" t.number (side_text t)
     (if offset t.number then " (half a lane " ^ inward ^ ")" else "")
-
-let lane_line t ~lane ~ms ~wool:(first, last) =
-  Printf.sprintf "SwSh herd %s, lane %d: %.1f s, wool in the pen %d -> %d."
-    (sweep_name t) (lane + 1) (ms /. ms_per_s) first last
-
-let current_lane t = match t.goals with g :: _ -> g.lane | [] -> None
-
-let lane_change t mark ~now ~wool =
-  let ended =
-    Option.map
-      (fun m ->
-        lane_line t ~lane:m.lane ~ms:(now -. m.started_ms) ~wool:(m.wool, wool))
-      mark
-  in
-  match (mark, current_lane t) with
-  | Some m, Some n when m.lane = n -> (mark, None)
-  | _, None -> (None, ended)
-  | _, Some lane -> (Some { lane; started_ms = now; wool }, ended)
 
 let sweep_line t ~ms ~wool:(first, last) =
   Printf.sprintf "SwSh herd %s: %.1f s, wool in the pen %d -> %d."

@@ -27,7 +27,6 @@ val step :
   in_pen:int ->
   landed:int ->
   nearest_px:float option ->
-  tracked:string ->
   what:string ->
   look_ms:float ->
   took_ms:float ->
@@ -35,5 +34,5 @@ val step :
   stalled:bool ->
   string
 (** A step's line: where the sweep is, the wool in the pen and at the mat, the
-    player's distance to the nearest wool in the pen, which wool moved, the
-    move, its times and how long the player moved. *)
+    player's distance to the nearest wool in the pen, the move, its times and
+    how long the player moved. *)

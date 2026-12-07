@@ -8,11 +8,8 @@ type t = {
   cleared : int;  (** Screens cleared. *)
   progress : Wooloo_progress.t;  (** Progress, sightings and the blacklist. *)
   walker : Wooloo_sweep.t;  (** The sweep under way. *)
-  previous : Swsh_readers.Wooloo_flock.blob list;
-      (** The wool of the last look, for tracking. *)
   quiet_goals : int option;
       (** The goals left when chasing stopped for want of progress. *)
-  timing : Wooloo_timing.t;  (** Goal and lane times. *)
   pen_end : Wooloo_pen_end.t;  (** What the bales showed. *)
   search : Wooloo_search.t;  (** The count board and the search. *)
   sweep_started_ms : float;  (** When the sweep started. *)
@@ -22,7 +19,7 @@ type t = {
 }
 (** A herd between steps. *)
 
-val start : Swsh_rules.herd -> now:float -> t
+val start : side:Swsh_rules.side option -> lane_ms:int -> now:float -> t
 (** Before the first look: no sweep yet, the player at {!Wooloo_sweep.origin}.
 *)
 

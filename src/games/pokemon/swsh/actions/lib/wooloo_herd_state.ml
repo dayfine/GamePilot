@@ -8,9 +8,7 @@ type t = {
   cleared : int;
   progress : Wooloo_progress.t;
   walker : Sweep.t;
-  previous : Swsh_readers.Wooloo_flock.blob list;
   quiet_goals : int option;
-  timing : Wooloo_timing.t;
   pen_end : Wooloo_pen_end.t;
   search : Wooloo_search.t;
   sweep_started_ms : float;
@@ -19,19 +17,15 @@ type t = {
   started_ms : float;
 }
 
-let start (herd : Swsh_rules.herd) ~now =
+let start ~side ~lane_ms ~now =
   {
     step = 0;
     pushes = 0;
     sweeps = 0;
     cleared = 0;
     progress = Wooloo_progress.start;
-    walker =
-      Sweep.start ~number:0 ~side:herd.side ~south_wall:herd.south_wall ~lanes:0
-        ~lane_ms:herd.lane_ms Sweep.origin;
-    previous = [];
+    walker = Sweep.start ~number:0 ~side ~lanes:0 ~lane_ms Sweep.origin;
     quiet_goals = None;
-    timing = Wooloo_timing.start;
     pen_end = Wooloo_pen_end.start;
     search = Wooloo_search.start;
     sweep_started_ms = now;

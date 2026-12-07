@@ -80,27 +80,11 @@ val side_name : side -> string
 (** ["west"] or ["east"]. *)
 
 type herd = {
-  max_steps : int;
-      (** Most steps (one look and one hold) before the herd fails
-          [herd_out_of_steps]. *)
-  stall_steps : int;
-      (** Chase steps in a row without progress before the herd stops chasing
-          until the sweep's next goal. *)
-  lanes : int;  (** Lanes a sweep walks north, west to east. *)
-  step_ms : int;  (** The longest hold of one sweep step, with a look after. *)
-  lane_ms : int;
-      (** How long the stick is held east from one lane to the next. *)
-  max_sweeps : int;
-      (** Sweeps in a row without progress before the herd fails [herd_stalled].
-      *)
-  south_wall : bool;
-      (** The pen is closed to the south: sweeps start from its south wall.
-          Otherwise from the row the herd starts on, the pen's south edge. *)
   side : side option;
-      (** Keep to one half of the pen: sweep only the [lanes] lanes from that
-          side's wall, and push wool in the other half (or the middle) toward
-          the side before pushing it north. [None] sweeps from the west wall and
-          pushes all wool north. *)
+      (** Keep to one half of the pen: sweep only that side's lanes, and push
+          wool in the other half (or the middle) toward the side before pushing
+          it north. [None] sweeps from the west wall and pushes all wool north.
+      *)
 }
 (** Herding one pen of Turffield's Gym mission. *)
 

@@ -1,14 +1,10 @@
-(** Sword and Shield, Turffield's Gym mission: when a pen is done. The stack of
-    hay bales beyond a pen's mat falls when its last Wooloo lands, in a cutscene
-    that shows them close up ({!Swsh_readers.Hay_bales}). A look at that
-    cutscene ends the pen at once. Otherwise, once the herd has seen the bales
-    below the top strip, the pen is done when they are missing from two looks in
-    a row with the mat beside or ahead of the player (near enough that standing
-    bales would show); and once it has seen them anywhere, the top strip
-    included, when they are missing everywhere from 24 looks taken facing north
-    since they last showed. While the count board says Wooloo are left, only the
-    cutscene ends the pen: missing bales do not. New code, no fork counterpart.
-*)
+(** Sword and Shield, Turffield's Gym mission: when the bales say a pen is done.
+    The stack of hay bales beyond a pen's mat falls when its last Wooloo lands,
+    in a cutscene that shows them close up ({!Swsh_readers.Hay_bales}); that
+    cutscene ends the pen at once. Bales once seen and then missing, with the
+    mat near or over many looks north, end it too, unless the count board says
+    Wooloo are left: a pen whose board does not read still ends. New code, no
+    fork counterpart. *)
 
 type sight = {
   bales : bool;  (** The bales below the top strip. *)

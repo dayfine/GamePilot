@@ -22,12 +22,12 @@ let left_field ~step =
      clearing it."
     step
 
-let step ~step ~where ~in_pen ~landed ~nearest_px ~tracked ~what ~look_ms
-    ~took_ms ~moved_ms ~stalled =
+let step ~step ~where ~in_pen ~landed ~nearest_px ~what ~look_ms ~took_ms
+    ~moved_ms ~stalled =
   Printf.sprintf
-    "SwSh herd %d (%s): %d in the pen, %d landed, nearest %s; tracked %s -> \
-     %s; look %.0f ms, move %.0f ms, moved %.0f ms%s."
+    "SwSh herd %d (%s): %d in the pen, %d landed, nearest %s; %s; look %.0f \
+     ms, move %.0f ms, moved %.0f ms%s."
     step where in_pen landed
     (Option.fold ~none:"none" ~some:(Printf.sprintf "%.0f px") nearest_px)
-    tracked what look_ms took_ms moved_ms
+    what look_ms took_ms moved_ms
     (if stalled then ", stalled" else "")

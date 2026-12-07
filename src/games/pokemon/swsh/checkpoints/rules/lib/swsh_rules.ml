@@ -39,18 +39,9 @@ let side_name = function West -> "west" | East -> "east"
 
 let side_text =
   Option.fold ~none:"" ~some:(fun s ->
-      Printf.sprintf "; the %s side" (side_name s))
+      Printf.sprintf " (the %s side)" (side_name s))
 
-type herd = {
-  max_steps : int;
-  stall_steps : int;
-  lanes : int;
-  step_ms : int;
-  lane_ms : int;
-  max_sweeps : int;
-  south_wall : bool;
-  side : side option;
-}
+type herd = { side : side option }
 
 module Action = struct
   type t =
@@ -117,23 +108,7 @@ module Action = struct
     | Align_camera { landmark } ->
         Printf.sprintf "aim camera at %s (x %d, within %d px)" landmark.template
           landmark.target_x landmark.tolerance_px
-    | Herd_wooloo
-        {
-          max_steps;
-          stall_steps;
-          lanes;
-          step_ms;
-          lane_ms;
-          max_sweeps;
-          south_wall;
-          side;
-        } ->
-        Printf.sprintf
-          "herd Wooloo (%d lanes %d ms apart from the %s, in %d ms steps; at \
-           most %d steps, %d without progress, %d sweeps without progress%s)"
-          lanes lane_ms
-          (if south_wall then "south wall" else "start row")
-          step_ms max_steps stall_steps max_sweeps (side_text side)
+    | Herd_wooloo { side } -> "herd Wooloo" ^ side_text side
 end
 
 module Postconditions =

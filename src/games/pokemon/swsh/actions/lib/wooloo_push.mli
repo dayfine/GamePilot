@@ -2,8 +2,7 @@
     one stick move that brings the player to its south side or pushes it north,
     from where the blobs of {!Swsh_readers.Wooloo_flock} and the player stand on
     one frame. Screen up is north, toward the mat; the camera follows the
-    player, so a frame's positions are relative to the player. Ported from the
-    hand prototype that herded the first pen on the console; new code, no fork
+    player, so a frame's positions are relative to the player. New code, no fork
     counterpart. *)
 
 type point = { x : float; y : float }
@@ -67,14 +66,10 @@ val describe : move -> Swsh_readers.Wooloo_flock.blob -> string
     ["push (980, 300) r 40: 0 deg 1200 ms, settle 1200 ms"]. *)
 
 val move_toward : player:point -> Swsh_readers.Wooloo_flock.blob -> move
-(** The next move for this target. Below it and more than 250 px from the spot
-    {!clearance_px} below its edge, {!Approach} that spot. Otherwise, in order:
-    in its column (within its radius and {!clearance_px} sideways) and not below
-    it, a 500 ms {!Sidestep} away from it (right when dead centre); short of
-    {!clearance_px} below its edge, {!Down} by {!hold_for} the gap; more than 45
-    px off its column, {!Align} by {!hold_for} the offset; otherwise {!Push}
-    north for 1200 ms and settle a short 300 ms, so the next look finds the
-    player still behind the Wooloo. Other moves settle 150 ms. *)
+(** The next move for this target: {!Approach} the spot {!clearance_px} below it
+    when far, {!Sidestep} out of its column when level with or north of it, then
+    {!Down} and {!Align} to that spot, and {!Push} north. A push settles only
+    briefly, so the next look finds the player still behind the Wooloo. *)
 
 val ms_per_px : float
 (** Stick ms per frame pixel of distance, as {!hold_for} counts it. *)
