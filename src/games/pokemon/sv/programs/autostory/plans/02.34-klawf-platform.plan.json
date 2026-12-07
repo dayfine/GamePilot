@@ -1,0 +1,140 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "own route: the user's hand run to Klawf (2026-12-06), probed on the program",
+    "notes": "Starts on the road below Klawf's cliff, (1525, 520) on mesagoza_artazon, where 02.33 ends. Walks the road north; Klawf, on the far wall, starts its climb to the platform when the walk stops. Then follows the canyon road east of the cliff, along the centre of the light path on the map, and stops on the Titan's platform (1593, 401), short of the Titan."
+  },
+  "checkpoint": {
+    "id": "02.34-klawf-platform",
+    "title": "Up the canyon to Klawf's platform",
+    "events": [
+      {
+        "id": "walk_under_cliff",
+        "kind": "walk",
+        "why": "the road north toward the cliff; Klawf starts its climb to the platform when the walk stops below it",
+        "args": {
+          "map": "mesagoza_artazon",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "path_ne",
+              "to": [
+                1545,
+                505
+              ],
+              "radius": 5
+            },
+            {
+              "name": "path_n",
+              "to": [
+                1553,
+                470
+              ],
+              "radius": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "canyon_to_platform",
+        "kind": "walk",
+        "why": "the canyon road east of the cliff, up to the Titan's platform",
+        "args": {
+          "map": "mesagoza_artazon",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "canyon_mouth",
+              "to": [
+                1580,
+                457
+              ],
+              "radius": 3
+            },
+            {
+              "name": "round_rock",
+              "to": [
+                1593,
+                461
+              ],
+              "radius": 3
+            },
+            {
+              "name": "canyon_1",
+              "to": [
+                1605,
+                451
+              ],
+              "radius": 3
+            },
+            {
+              "name": "canyon_bend",
+              "to": [
+                1609,
+                443
+              ],
+              "radius": 3
+            },
+            {
+              "name": "canyon_2",
+              "to": [
+                1610,
+                434
+              ],
+              "radius": 3
+            },
+            {
+              "name": "canyon_3",
+              "to": [
+                1607,
+                425
+              ],
+              "radius": 3
+            },
+            {
+              "name": "canyon_4",
+              "to": [
+                1603,
+                414
+              ],
+              "radius": 3
+            },
+            {
+              "name": "canyon_top",
+              "to": [
+                1599,
+                408
+              ],
+              "radius": 3
+            },
+            {
+              "name": "canyon_exit",
+              "to": [
+                1601,
+                404
+              ],
+              "radius": 3
+            },
+            {
+              "name": "platform",
+              "to": [
+                1593,
+                401
+              ],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld"
+      }
+    ]
+  }
+}
