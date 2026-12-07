@@ -60,18 +60,3 @@ and hold_from steps ~send ~hold_ms ~resumes =
       (after_cut steps ~send ~left ~resumes)
 
 let hold steps ~send ~hold_ms = hold_from steps ~send ~hold_ms ~resumes:0
-
-let rec rest_in_turn ~stop ~on_stop play = function
-  | [] -> Ok ()
-  | _ :: _ when stop () ->
-      on_stop ();
-      Ok ()
-  | x :: xs ->
-      let* () = play x in
-      rest_in_turn ~stop ~on_stop play xs
-
-let in_turn ~stop ~on_stop play = function
-  | [] -> Ok ()
-  | first :: rest ->
-      let* () = play first in
-      rest_in_turn ~stop ~on_stop play rest

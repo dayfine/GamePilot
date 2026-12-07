@@ -13,6 +13,7 @@ type game_steps = {
       (** Turn back to the hold's heading after a battle. *)
   now : unit -> float;  (** The daemon's clock, ms. *)
   failed : string -> string -> Engine_run.Failure.cause;
+      (** A failure of that kind with that text, as the walk words it. *)
   log : string -> unit;
 }
 (** What a timed hold reads and does in the game. *)
@@ -26,12 +27,3 @@ val hold :
     the overworld for the time left. [Ok] also when a talk or the battle the
     walk ends in starts: the walk's next leg sees it. [leg_interrupted] after 3
     resumes. *)
-
-val in_turn :
-  stop:(unit -> bool) ->
-  on_stop:(unit -> unit) ->
-  ('a -> (unit, 'e) result) ->
-  'a list ->
-  (unit, 'e) result
-(** A walk's legs or stick moves played in turn; before each after the first,
-    [stop] skips the rest, after [on_stop]. *)
