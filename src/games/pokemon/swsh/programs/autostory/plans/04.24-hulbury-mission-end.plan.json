@@ -1,0 +1,94 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts beside the blue switch on the Hulbury Gym mission's third platform, where 04.23 saves. Back west along the red grate's row and south onto Lynn's walkway beside her, east along the walkway and down onto the lower east walkway, then north up the stairs over the cleared yellow grate and the big stairs to the exit door. A on the door opens it; \"Gym mission cleared!\" plays and the scene cuts to the tunnel before Nessa's pitch, where control returns.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.24-hulbury-mission-end",
+    "title": "Leave the Hulbury Gym mission for the tunnel before Nessa's pitch",
+    "events": [
+      {
+        "id": "to_row_west_end",
+        "kind": "walk",
+        "why": "West along the red grate's row until the strip at its west end stops the player. The gym's camera turns as the player walks, so legs hold their time without the stall check.",
+        "args": {
+          "legs": [
+            [270, 2500]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "to_lynn",
+        "kind": "walk",
+        "why": "South down the strip onto Lynn's walkway, until Lynn, standing on it, stops the player.",
+        "args": {
+          "legs": [
+            [180, 2500]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "to_lower_east_walkway",
+        "kind": "walk",
+        "why": "East along Lynn's walkway and down onto the lower east walkway, until the stairs' east rail stops the player.",
+        "args": {
+          "legs": [
+            [90, 4000]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "into_stairs_lane",
+        "kind": "walk",
+        "why": "A step west off the rail into the stairs' lane. Its own event: a step in the same event as other legs covers less ground.",
+        "args": {
+          "legs": [
+            [270, 250]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "up_to_door",
+        "kind": "walk",
+        "why": "North up the stairs over the yellow grate, the big stairs and the narrow stairs to the exit door, which stops the player.",
+        "args": {
+          "legs": [
+            [0, 8000]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "open_door",
+        "kind": "talk",
+        "why": "A on the door opens it; walking into it does not. The door's opening runs longer than talk's wait for a dialog or scene, so this event fails although the door opens."
+      },
+      {
+        "id": "to_tunnel",
+        "kind": "mash_until_overworld",
+        "why": "A through \"Gym mission cleared!\" until control returns in the tunnel before Nessa's pitch.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}

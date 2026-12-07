@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.23-hulbury-gym-third-switches --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.24-hulbury-mission-end --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -103,8 +103,9 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.21-hulbury-gym-second-switches | Press the Hulbury Gym mission's second switches |
 | 04.22-hulbury-gym-lynn | Beat Lynn on the Hulbury Gym mission's third platform |
 | 04.23-hulbury-gym-third-switches | Press the Hulbury Gym mission's third switches |
+| 04.24-hulbury-mission-end | Leave the Hulbury Gym mission for the tunnel before Nessa's pitch |
 
-<!-- plans: c51ffe4a68fe -->
+<!-- plans: fce568885195 -->
 <!-- /generated -->
 
 ## When it stops
