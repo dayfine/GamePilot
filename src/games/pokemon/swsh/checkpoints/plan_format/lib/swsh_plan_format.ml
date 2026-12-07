@@ -209,7 +209,16 @@ let herd_fields =
     "lane_ms";
     "max_sweeps";
     "south_wall";
+    "side";
   ]
+
+let herd_side ~where args =
+  let* name = F.string_opt ~where "side" args in
+  match name with
+  | None -> Ok None
+  | Some "west" -> Ok (Some T.West)
+  | Some "east" -> Ok (Some T.East)
+  | Some _ -> F.error "%sside must be west or east." where
 
 let herd_wooloo ~where args =
   let* () = known_fields_only ~where herd_fields args in
@@ -220,9 +229,19 @@ let herd_wooloo ~where args =
   let* step_ms = count "step_ms" ~default:default_herd_step_ms in
   let* lane_ms = count "lane_ms" ~default:default_herd_lane_ms in
   let* max_sweeps = count "max_sweeps" ~default:default_herd_max_sweeps in
-  let+ south_wall = F.bool_or ~where ~default:false "south_wall" args in
+  let* south_wall = F.bool_or ~where ~default:false "south_wall" args in
+  let+ side = herd_side ~where args in
   T.Action.Herd_wooloo
-    { max_steps; stall_steps; lanes; step_ms; lane_ms; max_sweeps; south_wall }
+    {
+      max_steps;
+      stall_steps;
+      lanes;
+      step_ms;
+      lane_ms;
+      max_sweeps;
+      south_wall;
+      side;
+    }
 
 let action_of_plan ~game:_ = function
   | "walk" -> Some walk

@@ -33,6 +33,14 @@ type walk_route = {
   last_stop : Route_stop.t option;
 }
 
+type side = West | East
+
+let side_name = function West -> "west" | East -> "east"
+
+let side_text =
+  Option.fold ~none:"" ~some:(fun s ->
+      Printf.sprintf "; the %s side" (side_name s))
+
 type herd = {
   max_steps : int;
   stall_steps : int;
@@ -41,6 +49,7 @@ type herd = {
   lane_ms : int;
   max_sweeps : int;
   south_wall : bool;
+  side : side option;
 }
 
 module Action = struct
@@ -117,13 +126,14 @@ module Action = struct
           lane_ms;
           max_sweeps;
           south_wall;
+          side;
         } ->
         Printf.sprintf
           "herd Wooloo (%d lanes %d ms apart from the %s, in %d ms steps; at \
-           most %d steps, %d without progress, %d sweeps without progress)"
+           most %d steps, %d without progress, %d sweeps without progress%s)"
           lanes lane_ms
           (if south_wall then "south wall" else "start row")
-          step_ms max_steps stall_steps max_sweeps
+          step_ms max_steps stall_steps max_sweeps (side_text side)
 end
 
 module Postconditions =

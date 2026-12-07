@@ -66,6 +66,16 @@ val move_toward : player:point -> Swsh_readers.Wooloo_flock.blob -> move
     {!hold_for} the offset; otherwise {!Push} north for 1200 ms and settle 1200
     ms. Other moves settle 150 ms. *)
 
+val ms_per_px : float
+(** Stick ms per frame pixel of distance, as {!hold_for} counts it. *)
+
+val move_aside :
+  player:point -> toward_west:bool -> Swsh_readers.Wooloo_flock.blob -> move
+(** The next move to push a Wooloo sideways, west or east, as {!move_toward}
+    pushes north: from its row, the player gets to its far side ({!clearance_px}
+    beyond its edge; out of its row first, south, if on the near side), lines up
+    with its row, then a 500 ms {!Push} toward the side with a 500 ms settle. *)
+
 val ahead : player:point -> Swsh_readers.Wooloo_flock.blob -> bool
 (** Whether a blob is north of the player and within {!clearance_px} of its
     column: a walk north pushes it. *)

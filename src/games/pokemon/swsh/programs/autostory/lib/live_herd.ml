@@ -11,8 +11,7 @@ let not_field : Herd.look =
     wool = [];
     landed = 0;
     player = None;
-    bales = false;
-    mat_near = false;
+    pen = Swsh_actions.Wooloo_pen_end.nothing;
     mat_behind = false;
   }
 
@@ -32,8 +31,13 @@ let look_at m : Herd.look =
     wool = in_pen;
     landed = List.length at_mat;
     player;
-    bales = Bales.in_view m;
-    mat_near = Mat.beside_or_ahead ~player_y mats;
+    pen =
+      {
+        bales = Bales.in_view m;
+        bales_far = Bales.far_in_view m;
+        falling = Bales.falling m;
+        mat_near = Mat.beside_or_ahead ~player_y mats;
+      };
     mat_behind = Mat.south_of ~player_y mats <> [];
   }
 

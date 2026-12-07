@@ -71,6 +71,14 @@ type walk_route = {
 }
 (** A route compiled from a waypoint map and walked leg by leg. *)
 
+(** The half of a pen a herd keeps to. *)
+type side =
+  | West  (** The west half, swept from the west wall. *)
+  | East  (** The east half, swept from the east wall. *)
+
+val side_name : side -> string
+(** ["west"] or ["east"]. *)
+
 type herd = {
   max_steps : int;
       (** Most steps (one look and one hold) before the herd fails
@@ -88,6 +96,11 @@ type herd = {
   south_wall : bool;
       (** The pen is closed to the south: sweeps start from its south wall.
           Otherwise from the row the herd starts on, the pen's south edge. *)
+  side : side option;
+      (** Keep to one half of the pen: sweep only the [lanes] lanes from that
+          side's wall, and push wool in the other half (or the middle) toward
+          the side before pushing it north. [None] sweeps from the west wall and
+          pushes all wool north. *)
 }
 (** Herding one pen of Turffield's Gym mission. *)
 

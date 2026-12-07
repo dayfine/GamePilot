@@ -79,7 +79,8 @@ let names = equal_to ~printer:(String.concat ", ")
 
 let test_sweep_goals _ =
   let t =
-    Sweep.start ~number:1 ~south_wall:false ~lanes:2 ~lane_ms:1000 Sweep.origin
+    Sweep.start ~number:1 ~side:None ~south_wall:false ~lanes:2 ~lane_ms:1000
+      Sweep.origin
   in
   assert_that (goals t)
     (names
@@ -94,7 +95,8 @@ let test_sweep_goals _ =
          "lane 2 start row";
        ]);
   let t =
-    Sweep.start ~number:1 ~south_wall:true ~lanes:1 ~lane_ms:1000 Sweep.origin
+    Sweep.start ~number:1 ~side:None ~south_wall:true ~lanes:1 ~lane_ms:1000
+      Sweep.origin
   in
   assert_that (goals t)
     (names
@@ -114,8 +116,11 @@ let step =
 let next t = Sweep.next_step (Sweep.settle t ~mat_behind:false) ~step_ms:500
 
 let test_sweep_steps _ =
-  let away = Sweep.{ east_ms = -800.; north_ms = 1200. } in
-  let t = Sweep.start ~number:1 ~south_wall:false ~lanes:2 ~lane_ms:1000 away in
+  let away = Sweep.{ east_ms = -800.; north_ms = 1200.; walled = false } in
+  let t =
+    Sweep.start ~number:1 ~side:None ~south_wall:false ~lanes:2 ~lane_ms:1000
+      away
+  in
   (* Back to the start row in short steps, the last one shorter. *)
   assert_that (next t) (step (Some { heading_deg = 180.; hold_ms = 500 }));
   let t = { t with position = { t.position with north_ms = 150. } } in
@@ -145,14 +150,16 @@ let test_sweep_steps _ =
 
 let test_offset_sweep_lanes _ =
   let t =
-    Sweep.start ~number:2 ~south_wall:false ~lanes:1 ~lane_ms:1000 Sweep.origin
+    Sweep.start ~number:2 ~side:None ~south_wall:false ~lanes:1 ~lane_ms:1000
+      Sweep.origin
   in
   let t = { t with goals = List.tl (List.tl t.goals) } in
   assert_that (next t) (step (Some { heading_deg = 90.; hold_ms = 500 }))
 
 let test_goal_gives_up _ =
   let t =
-    Sweep.start ~number:1 ~south_wall:false ~lanes:1 ~lane_ms:1000 Sweep.origin
+    Sweep.start ~number:1 ~side:None ~south_wall:false ~lanes:1 ~lane_ms:1000
+      Sweep.origin
   in
   let s = { Sweep.heading_deg = 270.; hold_ms = 500 } in
   let rec walk t n =
@@ -171,8 +178,8 @@ let test_start_row_at_the_last_mat _ =
   (* Far north by the count of time, the last pen's mat shows below the
      player: the start row is reached and becomes row 0. *)
   let t =
-    Sweep.start ~number:1 ~south_wall:false ~lanes:1 ~lane_ms:1000
-      Sweep.{ east_ms = 0.; north_ms = 9000. }
+    Sweep.start ~number:1 ~side:None ~south_wall:false ~lanes:1 ~lane_ms:1000
+      Sweep.{ east_ms = 0.; north_ms = 9000.; walled = false }
   in
   assert_that
     (goals (Sweep.settle t ~mat_behind:false))
@@ -192,7 +199,8 @@ let test_start_row_at_the_last_mat _ =
 
 let test_goal_lines _ =
   let t =
-    Sweep.start ~number:1 ~south_wall:false ~lanes:1 ~lane_ms:1000 Sweep.origin
+    Sweep.start ~number:1 ~side:None ~south_wall:false ~lanes:1 ~lane_ms:1000
+      Sweep.origin
   in
   let timing, lines = Timing.follow Timing.start t ~now:0. ~wool:0 in
   assert_that lines (names []);
@@ -210,42 +218,59 @@ let test_goal_lines _ =
 
 let reason = equal_to ~printer:(Option.value ~default:"none")
 
+let sight ?(bales = false) ?(bales_far = false) ?(falling = false)
+    ?(mat_near = false) () : Pen_end.sight =
+  { bales; bales_far; falling; mat_near }
+
 let test_pen_end_on_the_bales _ =
-  let near t = Pen_end.note t ~bales:false ~mat_near:true in
+  let near t = Pen_end.note t (sight ~mat_near:true ()) in
   (* Never seen: the mat near without bales is not the end (the last pen's
-     mat at the start). *)
+     mat at the start); nor once seen only in the top strip. *)
   assert_that (Pen_end.ended (near (near Pen_end.start))) (reason None);
-  let seen = Pen_end.note Pen_end.start ~bales:true ~mat_near:true in
+  let far = Pen_end.note Pen_end.start (sight ~bales_far:true ()) in
+  assert_that (Pen_end.ended (near (near far))) (reason None);
+  let seen = Pen_end.note Pen_end.start (sight ~bales:true ~mat_near:true ()) in
   assert_that (Pen_end.ended (near seen)) (reason None);
   assert_that
     (Pen_end.ended (near (near seen)))
     (reason (Some "the bales are gone, the mat in view"));
   (* A look with the bales in between starts the count again. *)
-  let again = Pen_end.note (near seen) ~bales:true ~mat_near:true in
+  let again = Pen_end.note (near seen) (sight ~bales:true ~mat_near:true ()) in
   assert_that (Pen_end.ended (near again)) (reason None)
 
+let test_pen_end_on_the_cutscene _ =
+  (* The bales falling end the pen at once, seen before or not. *)
+  assert_that
+    (Pen_end.ended (Pen_end.note Pen_end.start (sight ~falling:true ())))
+    (reason (Some "the bales fell (their cutscene)"))
+
 let test_pen_end_looking_north _ =
-  let seen = Pen_end.note Pen_end.start ~bales:true ~mat_near:false in
-  let rec look t n ~moved_ms =
+  let rec look t n ~moved_ms ~bales_far =
     if n = 0 then t
     else
       let t = Pen_end.moved t ~heading_deg:0. ~moved_ms in
-      look (Pen_end.note t ~bales:false ~mat_near:false) (n - 1) ~moved_ms
+      look (Pen_end.note t (sight ~bales_far ())) (n - 1) ~moved_ms ~bales_far
   in
-  assert_that (Pen_end.ended (look seen 23 ~moved_ms:450.)) (reason None);
+  let check from n ~moved_ms ~bales_far =
+    Pen_end.ended (look from n ~moved_ms ~bales_far)
+  in
+  (* Seen in the top strip only, as from the pen's south half. *)
+  let seen = Pen_end.note Pen_end.start (sight ~bales_far:true ()) in
+  assert_that (check seen 23 ~moved_ms:450. ~bales_far:false) (reason None);
   assert_that
-    (Pen_end.ended (look seen 24 ~moved_ms:450.))
+    (check seen 24 ~moved_ms:450. ~bales_far:false)
     (reason (Some "the bales have not shown in 24 looks north"));
-  (* Holds north that did not move, or other headings, do not count. *)
-  assert_that (Pen_end.ended (look seen 30 ~moved_ms:40.)) (reason None);
+  (* Bales in the strip still count as shown; holds north that did not move,
+     or other headings, do not count. *)
+  assert_that (check seen 30 ~moved_ms:450. ~bales_far:true) (reason None);
+  assert_that (check seen 30 ~moved_ms:40. ~bales_far:false) (reason None);
   let east = Pen_end.moved seen ~heading_deg:90. ~moved_ms:450. in
-  assert_that
-    (Pen_end.ended (Pen_end.note east ~bales:false ~mat_near:false))
-    (reason None)
+  assert_that (Pen_end.ended (Pen_end.note east (sight ()))) (reason None)
 
 let test_lane_lines _ =
   let t =
-    Sweep.start ~number:2 ~south_wall:false ~lanes:2 ~lane_ms:1000 Sweep.origin
+    Sweep.start ~number:2 ~side:None ~south_wall:false ~lanes:2 ~lane_ms:1000
+      Sweep.origin
   in
   let at_lane = { t with goals = List.tl (List.tl t.goals) } in
   let mark, line = Sweep.lane_change at_lane None ~now:1000. ~wool:6 in
@@ -334,8 +359,7 @@ let field ?player ?(bales = false) ?(mat_near = false) blobs : Herd.look =
     wool = blobs;
     landed = 0;
     player;
-    bales;
-    mat_near;
+    pen = sight ~bales ~mat_near ();
     mat_behind = false;
   }
 
@@ -345,15 +369,15 @@ let off_field : Herd.look =
     wool = [];
     landed = 0;
     player = None;
-    bales = false;
-    mat_near = false;
+    pen = Pen_end.nothing;
     mat_behind = false;
   }
 
 let far_ms = 1000.
 
 let herd ?(max_steps = 200) ?(stall_steps = 15) ?(lanes = 1) ?(max_sweeps = 3)
-    ?(south_wall = false) ?(clear = fun () -> Ok ()) ?(after = field []) looks =
+    ?(south_wall = false) ?side ?(east_wall = Float.infinity)
+    ?(clear = fun () -> Ok ()) ?(after = field []) looks =
   let looks = ref looks and calls = ref [] and clock = ref 0. in
   let x = ref 0. and y = ref 0. and logs = ref [] in
   let move heading ms =
@@ -367,8 +391,8 @@ let herd ?(max_steps = 200) ?(stall_steps = 15) ?(lanes = 1) ?(max_sweeps = 3)
     match heading with
     | 0. -> go y Float.neg_infinity far_ms ms
     | 180. -> go y (if south_wall then 0. else Float.neg_infinity) far_ms (-.ms)
-    | 90. -> go x 0. Float.infinity ms
-    | _ -> go x 0. Float.infinity (-.ms)
+    | 90. -> go x 0. east_wall ms
+    | _ -> go x 0. east_wall (-.ms)
   in
   let steps : Herd.game_steps =
     {
@@ -404,6 +428,7 @@ let herd ?(max_steps = 200) ?(stall_steps = 15) ?(lanes = 1) ?(max_sweeps = 3)
         lane_ms = 1000;
         max_sweeps;
         south_wall;
+        side;
       }
   in
   (result, List.rev !calls, List.rev !logs)
@@ -564,6 +589,74 @@ let test_closed_pen_from_its_south_wall _ =
            Hold (180., 500); Hold (180., 500); Hold (180., 500); Hold (180., 500);
          ]))
 
+let first n made = List.filteri (fun i _ -> i < n) made
+
+let test_west_side_pushes_east_wool_west _ =
+  (* One lane by the west wall. Before the wall is reached, wool is not
+     chased. Then wool far east of the lane: the player goes to its east side
+     in two aligns, pushes it west, and once it is within the lane chases it
+     north as usual. *)
+  let looks =
+    [
+      field [];
+      field [ wool 1500. 300. ];
+      field [];
+      field [ wool 1500. 300. ];
+      field [ wool 1050. 300. ];
+      field [ wool 800. 575. ];
+      field [ wool 700. 300. ];
+    ]
+  in
+  let result, made, logs = herd ~side:Swsh_rules.West looks in
+  assert_that (code result) (codes "ok");
+  assert_that (first 6 made)
+    (calls
+       [
+         Hold (270., 500);
+         Hold (270., 500);
+         Hold (90., 1200);
+         Hold (90., 550);
+         Hold (270., 500);
+         Hold (270., 650);
+       ]);
+  has_line logs "SwSh herd 3 (sweep 1 (west side), lane 1 far wall"
+
+let test_west_side_lanes_stay_west _ =
+  let result, made, _ = herd ~side:Swsh_rules.West [] in
+  assert_that (code result) (codes "ok");
+  assert_that made (calls empty_lane)
+
+let test_east_side_from_the_east_wall _ =
+  (* The corner is the east wall, 1 s east; the lane is by it. *)
+  let result, made, logs = herd ~side:Swsh_rules.East ~east_wall:1000. [] in
+  assert_that (code result) (codes "ok");
+  assert_that made
+    (calls
+       (List.init 4 (fun _ -> Hold (90., 500))
+       @ List.filteri (fun i _ -> i >= 2) empty_lane));
+  has_line logs "SwSh herd sweep 1 (east side): "
+
+let test_east_side_pushes_west_wool_east _ =
+  (* At the east wall, wool far west of the lane: the player heads west to
+     get past it, to push it east. *)
+  let looks =
+    [
+      field []; field []; field []; field []; field []; field [ wool 400. 300. ];
+    ]
+  in
+  let _, made, _ = herd ~side:Swsh_rules.East ~east_wall:1000. looks in
+  assert_that (first 5 made)
+    (calls (List.init 4 (fun _ -> Hold (90., 500)) @ [ Hold (270., 1200) ]))
+
+let test_ends_on_the_bales_cutscene _ =
+  (* The cutscene's close-up is not the field, and ends the herd at once with
+     no more moves. *)
+  let falling = { off_field with pen = sight ~falling:true () } in
+  let result, made, logs = herd [ field []; field []; falling ] in
+  assert_that (code result) (codes "ok");
+  assert_that made (calls [ Hold (270., 500) ]);
+  has_line logs "SwSh herd: the bales fell (their cutscene) after 1 sweeps"
+
 let test_ends_when_the_bales_fall _ =
   (* The bales show on the first step (the first look is the wait for the
      field); then the field shows the mat with no bales twice: the pen is done,
@@ -633,6 +726,7 @@ let () =
            "goal lines" >:: test_goal_lines;
            "pen end on the bales" >:: test_pen_end_on_the_bales;
            "pen end looking north" >:: test_pen_end_looking_north;
+           "pen end on the cutscene" >:: test_pen_end_on_the_cutscene;
            "track matches" >:: test_track_matches;
            "progress" >:: test_progress_rolled_and_fewer;
            "progress blacklist" >:: test_progress_blacklist;
@@ -650,6 +744,11 @@ let () =
            "out of steps" >:: test_out_of_steps;
            "closed pen" >:: test_closed_pen_from_its_south_wall;
            "bales fall" >:: test_ends_when_the_bales_fall;
+           "bales cutscene" >:: test_ends_on_the_bales_cutscene;
+           "west side pushes west" >:: test_west_side_pushes_east_wool_west;
+           "west side lanes" >:: test_west_side_lanes_stay_west;
+           "east side corner" >:: test_east_side_from_the_east_wall;
+           "east side pushes east" >:: test_east_side_pushes_west_wool_east;
            "bales standing" >:: test_bales_standing_keep_the_pen_open;
            "flock start frame" >:: test_flock_start_frame;
          ])

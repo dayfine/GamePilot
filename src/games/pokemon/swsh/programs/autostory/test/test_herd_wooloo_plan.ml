@@ -1,5 +1,5 @@
-(* The herd_wooloo plan event: its defaults, its counts, what it rejects,
-   and how the plan prints it. *)
+(* The herd_wooloo plan event: its defaults, its counts, its side, what it
+   rejects, and how the plan prints it. *)
 
 open OUnit2
 open Matchers
@@ -30,6 +30,17 @@ let test_south_wall _ =
   assert_that (herd_of []).south_wall (equal_to false);
   assert_that (herd_of [ ("south_wall", `Bool true) ]).south_wall
     (equal_to true)
+
+let side =
+  equal_to ~printer:(fun s ->
+      Option.fold ~none:"whole pen" ~some:Swsh_rules.side_name s)
+
+let test_side _ =
+  assert_that (herd_of []).side (side None);
+  assert_that (herd_of [ ("side", `String "west") ]).side
+    (side (Some Swsh_rules.West));
+  assert_that (herd_of [ ("side", `String "east") ]).side
+    (side (Some Swsh_rules.East))
 
 let test_counts _ =
   assert_that
@@ -62,25 +73,36 @@ let test_rejects _ =
   rejected [ ("step_ms", `Int 0) ] "args.step_ms must be positive";
   rejected [ ("max_sweeps", `Int 0) ] "args.max_sweeps must be positive";
   rejected [ ("south_wall", `Int 1) ] "south_wall";
+  rejected [ ("side", `String "left") ] "args.side must be west or east";
+  rejected [ ("side", `Int 1) ] "side";
   rejected [ ("pens", `Int 2) ] "pens"
 
+let printed side =
+  Swsh_rules.Action.to_string
+    (Herd_wooloo
+       {
+         max_steps = 600;
+         stall_steps = 15;
+         lanes = 4;
+         step_ms = 500;
+         lane_ms = 1000;
+         max_sweeps = 3;
+         south_wall = false;
+         side;
+       })
+
 let test_prints _ =
-  assert_that
-    (Swsh_rules.Action.to_string
-       (Herd_wooloo
-          {
-            max_steps = 600;
-            stall_steps = 15;
-            lanes = 4;
-            step_ms = 500;
-            lane_ms = 1000;
-            max_sweeps = 3;
-            south_wall = false;
-          }))
+  assert_that (printed None)
     (equal_to ~printer:Fun.id
        "herd Wooloo (4 lanes 1000 ms apart from the start row, in 500 ms \
         steps; at most 600 steps, 15 without progress, 3 sweeps without \
-        progress)")
+        progress)");
+  assert_that
+    (printed (Some Swsh_rules.East))
+    (equal_to ~printer:Fun.id
+       "herd Wooloo (4 lanes 1000 ms apart from the start row, in 500 ms \
+        steps; at most 600 steps, 15 without progress, 3 sweeps without \
+        progress; the east side)")
 
 let () =
   run_test_tt_main
@@ -89,6 +111,7 @@ let () =
            "defaults" >:: test_defaults;
            "counts" >:: test_counts;
            "south wall" >:: test_south_wall;
+           "side" >:: test_side;
            "rejects" >:: test_rejects;
            "prints" >:: test_prints;
          ])

@@ -84,5 +84,28 @@ let describe m (target : Flock.blob) =
     (kind_name m.kind) target.x target.y target.radius m.heading_deg m.hold_ms
     m.settle_ms
 
+let move_aside ~player ~toward_west (target : Flock.blob) =
+  let s = if toward_west then 1. else -1. in
+  let reach = target.radius +. clearance_px in
+  let behind_x = target.x +. (s *. reach) in
+  let dy = target.y -. player.y in
+  let near_side = s *. (player.x -. target.x) < reach -. below_slack_px in
+  if near_side && Float.abs dy < target.radius +. level_px then
+    hold Sidestep south sidestep_ms
+  else if near_side then
+    hold Align
+      (sideways ~toward_east:toward_west)
+      (hold_for (Float.abs (behind_x -. player.x)))
+  else if Float.abs dy > aligned_px then
+    hold Align (if dy < 0. then north else south) (hold_for (Float.abs dy))
+  else
+    {
+      kind = Push;
+      heading_deg = sideways ~toward_east:(not toward_west);
+      (* A short push, as long as a sidestep, then the herd looks again. *)
+      hold_ms = sidestep_ms;
+      settle_ms = sidestep_ms;
+    }
+
 let ahead ~player (b : Flock.blob) =
   Float.abs (b.x -. player.x) < b.radius +. clearance_px && b.y < player.y

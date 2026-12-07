@@ -11,8 +11,8 @@
 #   colours shifted by dev/reader_fixtures/shift_frame.py, which needs Pillow
 #   ($SHIFT_PYTHON, default python3; e.g. "uv run --with pillow python3");
 # - fixtures/pens.probes.jsonl from images/pens/*.jpg (640x360 run frames of
-#   the herd: the last pen's mat, a pen done, bright dirt), with the Wooloo,
-#   mat and bales probes.
+#   the herd: the last pen's mat, a pen done, bright dirt, the bales'
+#   cutscene), with the Wooloo, mat and bales probes.
 #
 #   sh games/pokemon/swsh/readers/test/regen_fixture.sh   (from src/)
 set -eu

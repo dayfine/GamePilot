@@ -13,8 +13,7 @@ type look = {
   wool : Flock.blob list;
   landed : int;
   player : Push.point option;
-  bales : bool;
-  mat_near : bool;
+  pen : Pen_end.sight;
   mat_behind : bool;
 }
 
@@ -107,8 +106,8 @@ let start_sweep steps (herd : Swsh_rules.herd) st =
   else
     let number = st.sweeps + 1 in
     let walker =
-      Sweep.start ~number ~south_wall:herd.south_wall ~lanes:herd.lanes
-        ~lane_ms:herd.lane_ms st.walker.position
+      Sweep.start ~number ~side:herd.side ~south_wall:herd.south_wall
+        ~lanes:herd.lanes ~lane_ms:herd.lane_ms st.walker.position
     in
     Going
       {
@@ -124,7 +123,7 @@ let start_sweep steps (herd : Swsh_rules.herd) st =
 let sweep_done steps herd st =
   let st = lane_ended steps st in
   steps.log
-    (Sweep.sweep_line ~number:st.walker.number
+    (Sweep.sweep_line st.walker
        ~ms:(steps.now () -. st.sweep_started_ms)
        ~wool:(st.sweep_wool, st.last_wool));
   if st.progress.seen = 0 && not st.pen_end.seen then
@@ -165,7 +164,7 @@ let chased st (target : Flock.blob) (move : Push.move) (held : held) =
   }
 
 let chase_move steps st look ~player ~tracked ~look_ms (target : Flock.blob) =
-  let move = Push.move_toward ~player target in
+  let move = Wooloo_side.move st.walker ~player target in
   perform steps ~heading_deg:move.heading_deg ~hold_ms:move.hold_ms
     ~settle_ms:move.settle_ms
   |> on_ok (fun ((held, _) as moved) ->
@@ -184,10 +183,12 @@ let aim steps st look ~player ~tracked ~look_ms (target : Flock.blob) =
   if Progress.stuck progress then blacklist steps st at
   else chase_move steps st look ~player ~tracked ~look_ms target
 
-(* On the way to the far wall, the walk itself pushes the wool ahead. *)
+(* On the way to the far wall, the walk itself pushes the wool ahead, if it is
+   within the side's lanes. *)
 let in_lane_ahead st ~player b =
   match st.walker.goals with
-  | { kind = Far_wall; _ } :: _ -> Push.ahead ~player b
+  | { kind = Far_wall; _ } :: _ ->
+      Push.ahead ~player b && not (Wooloo_side.outside st.walker ~player b)
   | _ -> false
 
 let quiet steps herd st look ~tracked ~look_ms =
@@ -205,7 +206,8 @@ let decide steps herd st look ~look_ms ~tracked =
     follow_lanes steps { st with step; walker; progress } ~current:true
   in
   let player = Option.value look.player ~default:Push.usual_player in
-  let targets = Push.targets ~avoid:(Progress.avoids progress) look.wool in
+  let avoid = Progress.avoids progress in
+  let targets = Wooloo_side.targets walker (Push.targets ~avoid look.wool) in
   let quiet_now = st.quiet_goals = Some (List.length walker.goals) in
   let off_lane =
     List.filter (fun b -> not (in_lane_ahead st ~player b)) targets
@@ -250,9 +252,7 @@ let observe steps herd st look ~look_ms =
   let tracked = Track.describe ~before:st.previous ~after:look.wool in
   let progress = Progress.note_look st.progress look.wool in
   let last_wool = List.length look.wool in
-  let pen_end =
-    Pen_end.note st.pen_end ~bales:look.bales ~mat_near:look.mat_near
-  in
+  let pen_end = Pen_end.note st.pen_end look.pen in
   let st = { st with progress; previous = look.wool; last_wool; pen_end } in
   match Pen_end.ended pen_end with
   | Some reason -> finish steps (lane_ended steps st) ~reason
@@ -262,7 +262,7 @@ let look_and_act steps herd st =
   let t0 = steps.now () in
   let look = steps.look () in
   let look_ms = steps.now () -. t0 in
-  if look.on_field then observe steps herd st look ~look_ms
+  if look.on_field || look.pen.falling then observe steps herd st look ~look_ms
   else clear steps herd st
 
 let step steps (herd : Swsh_rules.herd) st =
@@ -284,8 +284,8 @@ let run steps (herd : Swsh_rules.herd) =
       cleared = 0;
       progress = Progress.start;
       walker =
-        Sweep.start ~number:0 ~south_wall:herd.south_wall ~lanes:0
-          ~lane_ms:herd.lane_ms Sweep.origin;
+        Sweep.start ~number:0 ~side:herd.side ~south_wall:herd.south_wall
+          ~lanes:0 ~lane_ms:herd.lane_ms Sweep.origin;
       previous = [];
       quiet_goals = None;
       timing = Timing.start;

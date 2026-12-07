@@ -117,14 +117,21 @@ let test_from_the_player _ =
                 Printf.sprintf "(%S, ((%d, %d), %b, %b));" i a b s n)
               l))
        [
+         ("bales-far-from-west-wall.jpg", ((0, 1), false, false));
          ("bales-far.jpg", ((1, 3), false, false));
+         ("bales-in-top-strip.jpg", ((3, 0), false, false));
          ("bales-near-mat.jpg", ((1, 2), false, true));
+         ("cutscene-arrow-board.jpg", ((1, 0), false, true));
+         ("cutscene-bales-low-angle.jpg", ((0, 3), false, true));
+         ("cutscene-bales-over-mat.jpg", ((1, 0), false, true));
          ("lane-bright-dirt.jpg", ((0, 0), false, false));
          ("next-pen-dirt.jpg", ((2, 0), false, false));
          ("pen-done-at-mat.jpg", ((1, 4), false, true));
          ("pen-done-beside-mat.jpg", ((4, 0), false, true));
          ("previous-mat-below.jpg", ((0, 0), true, false));
          ("start-on-previous-mat.jpg", ((4, 0), false, true));
+         ("walking-north-near-mat.jpg", ((1, 0), false, false));
+         ("walking-north-to-mat.jpg", ((1, 1), false, false));
        ])
 
 let () =

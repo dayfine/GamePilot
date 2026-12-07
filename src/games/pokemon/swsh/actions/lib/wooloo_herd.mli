@@ -6,18 +6,21 @@
     wool in the pen is in view, the step chases the nearest
     ({!Wooloo_push.move_toward}: approach from below, push north, settle),
     unless it is in the player's lane ahead on the way north, which the walk
-    pushes itself. With nothing to chase, the step walks the sweep
-    ({!Wooloo_sweep}) a short way toward its goal, from where the chase left the
-    player. Targets that do not move are ignored for a while, and after
-    [stall_steps] chase steps without progress the herd stops chasing until the
-    sweep's next goal ({!Wooloo_progress}).
+    pushes itself. A herd that keeps to one side ([side]) first walks to its
+    wall, and pushes wool beyond its lanes sideways toward it ({!Wooloo_side}).
+    With nothing to chase, the step walks the sweep ({!Wooloo_sweep}) a short
+    way toward its goal, from where the chase left the player. Targets that do
+    not move are ignored for a while, and after [stall_steps] chase steps
+    without progress the herd stops chasing until the sweep's next goal
+    ({!Wooloo_progress}).
 
     {b The end.} The pen is done when its bales have fallen ({!Wooloo_pen_end}):
-    once seen, they are missing with the mat near, or missing for many looks
-    north. Only a herd that never saw the bales ends on a sweep that saw no wool
-    in the pen (wool at the mat does not count; nor does a target it then
-    ignored as unmoving). A screen that is not the field (a trainer's challenge,
-    a cutscene, the bales falling) is cleared ([clear_screen], as a walk clears
+    a look at the cutscene of their fall (even off the field) ends it at once;
+    otherwise, once seen, they are missing with the mat near, or missing for
+    many looks north. Only a herd that never saw the bales ends on a sweep that
+    saw no wool in the pen (wool at the mat does not count; nor does a target it
+    then ignored as unmoving). Any other screen that is not the field (a
+    trainer's challenge, a dialog) is cleared ([clear_screen], as a walk clears
     a battle) and the herd sweeps again from where it stands. [max_sweeps]
     sweeps in a row without progress fail [herd_stalled]. *)
 
@@ -29,10 +32,8 @@ type look = {
       (** The wool in the pen: not at the mat. *)
   landed : int;  (** Wool blobs at the mat, for the log. *)
   player : Wooloo_push.point option;  (** The player's shirt, if found. *)
-  bales : bool;  (** The pen's bales are in view ({!Swsh_readers.Hay_bales}). *)
-  mat_near : bool;
-      (** A mat is beside or ahead of the player, near enough that standing
-          bales beyond it would show. *)
+  pen : Wooloo_pen_end.sight;
+      (** The bales ({!Swsh_readers.Hay_bales}) and whether the mat is near. *)
   mat_behind : bool;
       (** The last pen's mat is in view south of the player: the pen's south
           edge. *)
