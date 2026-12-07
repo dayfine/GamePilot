@@ -1,0 +1,64 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts at the top of the Hulbury Gym mission's first stairs, beside the red switch there, where 04.19 saves. Round that switch to the platform's east edge, north to its north edge and west along it to Heather, who stops the player and battles. Ends beside Heather after the battle, before the yellow switch behind her.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.20-hulbury-gym-heather",
+    "title": "Beat Heather on the Hulbury Gym mission's second platform",
+    "events": [
+      {
+        "id": "to_east_edge",
+        "kind": "walk",
+        "why": "South past the red switch beside the stairs (don't press it) and east until the platform's east edge stops the player. The gym's camera turns as the player walks, so legs hold their time without the stall check.",
+        "args": {
+          "legs": [
+            [180, 300],
+            [90, 1500]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "to_north_edge",
+        "kind": "walk",
+        "why": "North past the red and yellow grates until the platform's north edge stops the player.",
+        "args": {
+          "legs": [
+            [0, 1500]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "to_heather",
+        "kind": "walk",
+        "why": "West along the north edge until Heather sees the player and walks up; no dialog box shows until A.",
+        "args": {
+          "legs": [
+            [270, 2500]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "heather_battle",
+        "kind": "mash_until_overworld",
+        "why": "A starts Heather's talk and battle; mash until control returns. B, not A, after the battle: the player still faces Heather, and A would talk to her again.",
+        "args": {
+          "b_after_a": true
+        }
+      }
+    ]
+  }
+}
