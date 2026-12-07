@@ -237,6 +237,8 @@ let clear_call steps =
   in
   go ()
 
+(* No battle menu by the deadline (a target choice left open as the battle
+   began): the fight's B on a screen no reader knows backs out to it. *)
 let rec resolve_non_overworld steps ~expect_talk ~deadline =
   let s = steps.read_screen () in
   if s.overworld then Ok Map_walk.Continue
@@ -244,8 +246,7 @@ let rec resolve_non_overworld steps ~expect_talk ~deadline =
   else if Option.is_some (steps.read_battle_slot ()) then battle steps
   else if steps.now () >= deadline && expect_talk then Ok Map_walk.Talk_started
   else if steps.now () >= deadline && s.dialog then clear_call steps
-  else if steps.now () >= deadline then
-    Error (steps.failed "flee_failed" "no battle menu after ride interrupt.")
+  else if steps.now () >= deadline then battle steps
   else (
     Input.wait steps.submit step_wait_ms;
     resolve_non_overworld steps ~expect_talk ~deadline)
