@@ -1,10 +1,9 @@
 (** Reader: the Pokémon Center icons on the map app (Y), each a red square with
     a white Poké Ball and, once the Center is a flypoint, a blue feather badge
-    at its corner; ported from the fork's MapPokeCenterIconDetector
-    (Inference/Map/PokemonSV_MapPokeCenterIconDetector.cpp), which its
-    detect_closest_flypoint_and_move_map_cursor_there
-    (Programs/PokemonSV_WorldNavigation.cpp) uses to put the cursor on the
-    nearest Center.
+    at its corner; ported from the fork's
+    Inference/Map/PokemonSV_MapPokeCenterIconDetector.cpp, which the fork's fly
+    to a Center (Programs/PokemonSV_WorldNavigation.cpp) uses to put the cursor
+    on the nearest Center.
 
     In the fork's readable part of the map ({!box}), the blobs of red (red 100
     to 255, green and blue 0 to 100) of {!min_area} pixels or more that the
@@ -37,7 +36,8 @@ val id : string
 (** Probe id (["sv.map_pokecenter_icons"]). *)
 
 val box : Switch.Native_box.t
-(** The fork's MAP_READABLE_AREA, (0.197, 0.182, 0.678, 0.632) of the frame. *)
+(** The fork's readable part of the map, (0.197, 0.182, 0.678, 0.632) of the
+    frame. *)
 
 val min_area : float
 (** 200 pixels. *)
