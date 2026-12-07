@@ -140,22 +140,38 @@ let () =
 
 (* --- complexity --- *)
 
-let branches =
-  lines 11 (fun i -> Printf.sprintf "  if x = %d then print_int %d;" i i)
+let branches n =
+  lines n (fun i -> Printf.sprintf "  if x = %d then print_int %d;" i i)
+
+let complexity_severities ?(changed = Changed_lines.all) n =
+  Complexity.check config ~changed
+    (parse ("let f x =\n" ^ branches n ^ "  ()\n"))
+  |> List.map (fun (f : Finding.t) ->
+         f.check ^ if f.severity = Advisory then " advisory" else " error")
+
+let changed_at text =
+  match Changed_lines.parse text with Ok c -> c | Error e -> failwith e
 
 let () =
-  let findings =
-    Complexity.check config (parse ("let f x =\n" ^ branches ^ "  ()\n"))
-  in
-  case "complexity: a branchy function is advisory, never an error"
+  case "complexity: whole-tree mode keeps 11..max as advisory"
     ~expect:[ "complexity advisory" ]
-    (List.map
-       (fun (f : Finding.t) ->
-         f.check ^ if f.severity = Advisory then " advisory" else " error")
-       findings);
+    (complexity_severities ~changed:Changed_lines.all 11);
+  case "complexity: whole-tree mode errors above max_complexity"
+    ~expect:[ "complexity error" ]
+    (complexity_severities ~changed:Changed_lines.all 20);
+  case "complexity: untouched function in 11..max stays advisory"
+    ~expect:[ "complexity advisory" ]
+    (complexity_severities ~changed:(changed_at "lib/other.ml 1\n") 11);
+  case "complexity: touched function above complexity_advisory is an error"
+    ~expect:[ "complexity error" ]
+    (complexity_severities ~changed:(changed_at "lib/m.ml 5\n") 11);
+  case "complexity: untouched function above max_complexity is an error"
+    ~expect:[ "complexity error" ]
+    (complexity_severities ~changed:(changed_at "lib/other.ml 1\n") 20);
   case "complexity: a flat enum-to-string match adds nothing" ~expect:[]
     (checks
        (Complexity.check config
+          ~changed:(changed_at "lib/m.ml 2\n")
           (parse
              ("let name = function\n"
              ^ lines 15 (fun i -> Printf.sprintf "  | C%d -> \"c%d\"" i i)))))
@@ -351,6 +367,10 @@ let () =
     | Error _ -> [ "error" ])
 
 let () =
+  case "config: max_complexity is read" ~expect:[ "25" ]
+    (match Config.parse "root .\nmax_complexity 25\n" with
+    | Ok c -> [ string_of_int c.max_complexity ]
+    | Error e -> [ e ]);
   case "config: no_exceptions roots are read" ~expect:[ "src"; "tools" ]
     (match Config.parse "root .\nno_exceptions src\nno_exceptions tools\n" with
     | Ok c -> c.no_exceptions_roots
