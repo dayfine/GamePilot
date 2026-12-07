@@ -13,7 +13,9 @@
     step walks the sweep ({!Wooloo_sweep}) a short way toward its goal, from
     where the chase left the player. Targets that do not move are ignored for a
     while, and after [stall_steps] chase steps without progress the herd stops
-    chasing until the sweep's next goal ({!Wooloo_progress}).
+    chasing until the sweep's next goal ({!Wooloo_progress}). When the count
+    board says Wooloo are left but none shows, the herd starts a sweep from the
+    pen's south end ({!Wooloo_search}).
 
     {b The end.} The pen is done when its bales have fallen ({!Wooloo_pen_end}):
     a look at the cutscene of their fall (even off the field) ends it at once;
@@ -59,6 +61,8 @@ type game_steps = {
       (** Clear a dialog, cutscene or battle back to free control. *)
   now : unit -> float;  (** The clock, in ms. *)
   log : string -> unit;  (** Log progress lines. *)
+  read_board : unit -> Swsh_readers.Wooloo_board.count option;
+      (** Read the pen's count board, when it is in view and reads. *)
 }
 (** What herding reads and does in the game. *)
 

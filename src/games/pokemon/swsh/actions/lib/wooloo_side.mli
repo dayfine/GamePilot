@@ -29,3 +29,11 @@ val move :
   Wooloo_push.move
 (** The next move for a target: sideways toward the side if it is {!outside},
     otherwise north. *)
+
+val in_lane_ahead :
+  Wooloo_sweep.t ->
+  player:Wooloo_push.point ->
+  Swsh_readers.Wooloo_flock.blob ->
+  bool
+(** Whether a blob is close ahead in the player's lane, within the side's lanes,
+    on the way to the far wall: the walk itself pushes it. *)

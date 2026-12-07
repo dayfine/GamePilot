@@ -21,3 +21,9 @@ let move (w : Sweep.t) ~player b =
   | Some side when outside w ~player b ->
       Push.move_aside ~player ~toward_west:(side = Swsh_rules.West) b
   | _ -> Push.move_toward ~player b
+
+let in_lane_ahead (walker : Wooloo_sweep.t) ~player b =
+  match walker.goals with
+  | { kind = Far_wall; _ } :: _ ->
+      Wooloo_push.ahead ~player b && not (outside walker ~player b)
+  | _ -> false

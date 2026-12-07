@@ -4,6 +4,7 @@ module Flock = Swsh_readers.Wooloo_flock
 module Mat = Swsh_readers.Wooloo_mat
 module Bales = Swsh_readers.Hay_bales
 module Push = Swsh_actions.Wooloo_push
+module Board = Swsh_readers.Wooloo_board
 
 let not_field : Herd.look =
   {
@@ -82,11 +83,37 @@ let clear_screen mash_steps () =
   Mash_control.mash_until_overworld ~flee:true mash_steps ~b_after_a:false
     ~timeout_ms:clear_timeout_ms
 
+(* The board's grey pixels are read over the candidates of the latest frame,
+   from the first frame that carries them: the player stands still between a
+   look and its hold, so the board is where the candidates found it. *)
+let board_wait_ms = 500
+
+let read_board ~picture () =
+  let with_pixels m = Effects.probe m (Board.gray_id 0) <> None in
+  let read cs =
+    Effects.with_probes (Board.gray_probes ~picture cs) (fun () ->
+        match Effects.await ~timeout_ms:board_wait_ms with_pixels with
+        | Holds m -> Board.read m cs
+        | Timeout -> None)
+  in
+  match Option.map Board.candidates (Switch.Fresh_frame.read ()) with
+  | Some (_ :: _ as cs) -> read cs
+  | _ -> None
+
 let run ~picture ~log ~mash_steps herd =
   let clear_screen = clear_screen mash_steps in
   let steps : Herd.game_steps =
-    { look; hold; wait; clear_screen; now = Effects.now; log }
+    {
+      look;
+      hold;
+      wait;
+      clear_screen;
+      now = Effects.now;
+      log;
+      read_board = read_board ~picture;
+    }
   in
   Effects.with_probes
-    (Flock.probes ~picture @ Mat.probes ~picture @ Bales.probes ~picture)
+    (Flock.probes ~picture @ Mat.probes ~picture @ Bales.probes ~picture
+   @ Board.probes ~picture)
     (fun () -> Result.map ignore (Herd.run steps herd))

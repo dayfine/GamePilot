@@ -395,7 +395,7 @@ let far_ms = 1000.
 
 let herd ?(max_steps = 200) ?(stall_steps = 15) ?(lanes = 1) ?(max_sweeps = 3)
     ?(south_wall = false) ?side ?(east_wall = Float.infinity)
-    ?(clear = fun () -> Ok ()) ?(after = field []) looks =
+    ?(clear = fun () -> Ok ()) ?(after = field []) ?board ?south_wool looks =
   let looks = ref looks and calls = ref [] and clock = ref 0. in
   let x = ref 0. and y = ref 0. and logs = ref [] in
   let move heading ms =
@@ -420,7 +420,10 @@ let herd ?(max_steps = 200) ?(stall_steps = 15) ?(lanes = 1) ?(max_sweeps = 3)
           | l :: rest ->
               looks := rest;
               l
-          | [] -> after);
+          | [] -> (
+              match south_wool with
+              | Some blobs -> field (if !y <= 200. then blobs else [])
+              | None -> after));
       hold =
         (fun ~heading_deg ~hold_ms ->
           calls := Hold (heading_deg, hold_ms) :: !calls;
@@ -434,6 +437,7 @@ let herd ?(max_steps = 200) ?(stall_steps = 15) ?(lanes = 1) ?(max_sweeps = 3)
           clear ());
       now = (fun () -> !clock);
       log = (fun line -> logs := line :: !logs);
+      read_board = (fun () -> board);
     }
   in
   let result =
@@ -712,6 +716,56 @@ let test_east_side_pushes_west_wool_east _ =
   assert_that (first 5 made)
     (calls (List.init 4 (fun _ -> Hold (90., 500)) @ [ Hold (270., 1200) ]))
 
+(* Wool in the lane ahead on the way north, then none: three looks without
+   wool, with the board saying 3 are left, send the herd back south at once
+   (a new sweep), where the wool out of view sits; it shows there. *)
+let north_then_empty =
+  [ field []; field []; field []; field [ wool 970. 400. ]; field []; field [] ]
+
+let seventeen = { Swsh_readers.Wooloo_board.herded = 17; total = 20 }
+
+let test_board_says_left_search_south _ =
+  let _, made, logs =
+    herd ~lanes:2 ~board:seventeen
+      ~south_wool:[ wool 960. 300. ]
+      north_then_empty
+  in
+  assert_that
+    (List.filteri (fun i _ -> i < 7) made)
+    (calls
+       [
+         Hold (270., 500);
+         Hold (270., 500);
+         Hold (0., 500);
+         Hold (0., 500);
+         Hold (0., 500);
+         Hold (180., 500);
+         Hold (180., 500);
+       ]);
+  has_line logs "SwSh herd: board 17/20, 3 left.";
+  has_line logs
+    "SwSh herd: search, 3 left and no wool in view: back to the south end.";
+  has_line logs "SwSh herd: wool in view, herding (3 left)."
+
+let test_board_unread_herds_as_before _ =
+  (* No board: the lane goes on north into its far wall first, as before. *)
+  let _, made, logs =
+    herd ~lanes:2 ~south_wool:[ wool 960. 300. ] north_then_empty
+  in
+  assert_that
+    (List.filteri (fun i _ -> i < 7) made)
+    (calls
+       [
+         Hold (270., 500);
+         Hold (270., 500);
+         Hold (0., 500);
+         Hold (0., 500);
+         Hold (0., 500);
+         Hold (0., 500);
+         Hold (180., 500);
+       ]);
+  assert_that (List.exists (fun l -> contains "search" l) logs) (equal_to false)
+
 let test_ends_on_the_bales_cutscene _ =
   (* The cutscene's close-up is not the field, and ends the herd at once with
      no more moves. *)
@@ -812,6 +866,8 @@ let () =
            "closed pen" >:: test_closed_pen_from_its_south_wall;
            "bales fall" >:: test_ends_when_the_bales_fall;
            "bales cutscene" >:: test_ends_on_the_bales_cutscene;
+           "board says left: search south" >:: test_board_says_left_search_south;
+           "board unread: herds as before" >:: test_board_unread_herds_as_before;
            "west side pushes west" >:: test_west_side_pushes_east_wool_west;
            "west side lanes" >:: test_west_side_lanes_stay_west;
            "east side corner" >:: test_east_side_from_the_east_wall;
