@@ -157,7 +157,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 05.02-fire-base-barrage-mela | Fire base: Star Barrage and Mela |
 | 05.03-ride-to-area-two | Ride to East Province (Area Two) Pokecenter |
 
-<!-- plans: e7e96588884b -->
+<!-- plans: 1d226d88154a -->
 <!-- /generated -->
 
 ## When it stops
