@@ -34,7 +34,7 @@ let framed m =
   | None -> false
 
 (* The fork's text box top strip reaches the first line's accents: the é of
-   "Use next POKéMON?" (console B, 2026-11-30) breaks its flat teal. The text
+   "Use next POKéMON?" breaks its flat teal. The text
    box's own top edge, higher up, stands for it when subscribed. *)
 let teal_top m =
   Battle_screen.teal_box m box_top_id

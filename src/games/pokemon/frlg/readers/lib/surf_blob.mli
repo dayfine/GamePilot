@@ -1,14 +1,12 @@
 (** Reader: Surf's mount under the player, the dark blue-purple shape a surfing
     player rides on, at the middle of the screen where FireRed keeps the player.
     GamePilot's own (the fork walks no water): after a walk steps off the water,
-    it tells whether the step off happened. Measured on console B
-    (2026-11-30-26-seafoam-west-entrance-testing-5) and on mGBA (testing-6):
-    surfing, the box reads a channel sum of 243 to 304, blue over red; the
-    player on sand, a path or a Center's floor 361 to 504, blue under red.
-    Seafoam Islands' icy floor reads like the mount in that box (B3F's shore
-    (21, 10) on mGBA, 2026-11-30: 307, blue 1 over red), so a second, narrower
-    band across the player's legs must read dark too: surfing at most 264 there,
-    standing on Seafoam's floor at least 321. *)
+    it tells whether the step off happened. Surfing, the box reads a channel sum
+    of 243 to 304, blue over red; the player on sand, a path or a Center's floor
+    361 to 504, blue under red. Seafoam Islands' icy floor reads like the mount
+    in that box (307, blue just over red), so a second, narrower band across the
+    player's legs must read dark too: surfing at most 264 there, standing on
+    Seafoam's floor at least 321. *)
 
 val probe_id : string
 (** ["surf.blob"]: the probe's id. *)

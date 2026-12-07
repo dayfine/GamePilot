@@ -35,5 +35,4 @@ val move_learn : Effects.measurements -> bool
     ({!Battle_screen.player_box_left}): a move to learn ("Delete a move ...?",
     "Stop learning ...?"), where "Use next POKéMON?" has the fainted battler's
     box gone. The box covers the HP box's right end, so the whole HP box never
-    reads with it (Victory Road, mGBA, 2026-11-23: a move learn taken for "Use
-    next" was answered NO and asked again for ever). *)
+    reads with it. *)

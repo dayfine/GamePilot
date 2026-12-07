@@ -16,9 +16,8 @@ val change : t -> t -> float
     for the same frame. *)
 
 val min_scene_change : float
-(** 40: above it, another scene. From the mGBA save-state shots of 2026-11-21 to
-    23 (240 by 160): one place twice differs by 2, two towns or a town and a
-    tower by 70 to 165. *)
+(** 40: above it, another scene. One place twice differs by about 2, two places
+    by 70 or more. *)
 
 val left : before:t -> Effects.measurements -> bool
 (** The frame shows another scene than [before]: its change is above

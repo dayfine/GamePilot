@@ -9,19 +9,14 @@
     name (Snow's peaks, Desert's sun, Sky's clouds), where the white text read
     wrong on 6 of the 16 wallpapers and the outline on none.
 
-    Measured on mGBA (2026-11-25) on all 16 wallpapers with the bag-prep code's
-    names (docs/design/FRLG-ACE-Execution.md), the hand on the title or on the
-    first slot, and on five of them with their colours shifted
-    (dev/reader_fixtures/shift_frame.py: brightness x0.9 and x1.1, each channel
-    +-12, grey 10): every right name scores 0; the nearest wrong one (G……o
-    against Q……o, one letter apart) 0.011. Each candidate's template keeps
+    On all 16 wallpapers, colours shifted too, every right name scores 0 and the
+    nearest wrong one (one letter apart) 0.011. Each candidate's template keeps
     {!margin} blank pixels either side (one more on the left to start on an even
     x, below), so a short name ([A]) does not match inside a longer one that
     holds it (["”‘' A a."]). The hand over a slot of the top row's middle covers
     the name: read with the hand on the title or on the first slot.
 
-    On the Switch (console B, 2026-11-25: Boxes 1-14 named BOX1-BOX14, the hand
-    on the title) the GBA picture is scaled 6.5 times, so the template is
+    On the Switch the GBA picture is scaled 6.5 times, so the template is
     compared on its whole pixels only ([skip_seams]) and starts on an even game
     x and y, where the capture's game pixels start on a whole frame pixel: every
     right name scores at most 0.0007, and at most 0.0032 with the colour shifts

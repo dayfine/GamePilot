@@ -37,6 +37,6 @@ let on_warp ~from_map ~to_map =
 
 let watch_ms = 3500
 
-(* mGBA, 2026-11-23, into Pokemon Tower 1F: white 8 frames after the picture,
-   black 22 frames after the white came up, the map 12 frames later. *)
+(* White about 8 frames after the picture, black 22 frames after the white
+   came up, the map 12 frames later. *)
 let fade_gap_ms = 1000

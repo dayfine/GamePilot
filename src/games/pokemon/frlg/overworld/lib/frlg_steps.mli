@@ -53,15 +53,9 @@ type world = {
   edge_stalls : bool;
       (** Whether the game holds the player up a tile on each step onto a
           connected map while it loads the map (the fork's
-          [RouteStep::connection_steps], measured on console B, 2026-11-03). On
-          mGBA it does not (2026-11-23, frame by frame from save states, the
-          player's tile read from RAM): every step over Celadon City / Route 16
-          (west and east), Lavender Town / Route 8 (west and east), Lavender
-          Town / Route 10 (north and south) and Indigo Plateau / Route 23 (north
-          and south) took its normal 8 frames running or 16 walking, plus at
-          most one frame, the same as a step inside a map. The Indigo Plateau
-          walk that ended short was the rock stairs ({!rock_stairs}), not the
-          edge. *)
+          [RouteStep::connection_steps]). On mGBA it does not: a step over a map
+          edge takes its normal 8 frames running or 16 walking, plus at most one
+          frame, the same as a step inside a map. *)
   rock_stairs : Rock_stairs.t;
       (** The tiles a step north off or south onto is slow ({!slow_step}). *)
   cut : Gate_state.t;

@@ -1,7 +1,6 @@
 (** Reader: what shows during a PC deposit, from one frame. Ported from the
     fork's Inference/Box/PokemonFRLG_PcScreenReader ([read_pc_screen()],
-    [frlg/lean]), made from captures of FireRed on console B (2026-11-02, Route
-    4's Pokémon Center), in GBA pixels, the same patches and thresholds:
+    [frlg/lean]), in GBA pixels, the same patches and thresholds:
 
     - the PC list ("Which PC should be accessed?") and the storage menu
       (WITHDRAW ... SEE YA!) are windows at the top left, their arrow at x 9 and
@@ -60,9 +59,9 @@ val screen_name : screen -> string
 
 val withdraw_shift : int
 (** 8: how far left of STORE's a box Pokémon's menu under WITHDRAW sits, its
-    arrow at x 153 and its text from x 160 (mGBA, 2026-11-25), because WITHDRAW
-    is wider than STORE. Measured on the English game: another language's labels
-    have other widths, and its menu needs its own measure. Also
+    arrow at x 153 and its text from x 160, because WITHDRAW is wider than
+    STORE. Measured on the English game: another language's labels have other
+    widths, and its menu needs its own measure. Also
     {!Frlg_text.Text_lines.pc_withdraw_menu_row}'s shift. *)
 
 val storage_menu_rows : int

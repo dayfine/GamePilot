@@ -13,8 +13,8 @@
       [abs advance_delta > max_advance_delta]) are rejected so a Summary OCR
       misread cannot poison the rolling window, but only once the window holds a
       sample: the fork rejects none, and a fresh run's first miss may rightly be
-      large (console B's first Dratini miss, 2026-11-30, was +108 advances), so
-      rejecting it would stall the run on stale offsets.
+      large (a hundred advances), so rejecting it would stall the run on stale
+      offsets.
     - [ingame_offset] is averaged as a single combined advance offset, rounded
       to a whole advance (it is persisted as one); the fork's CSF offset is
       ported as {!estimate}[.csf_offset] (its half-frame bump after a miss by

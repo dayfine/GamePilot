@@ -23,7 +23,7 @@ let solid ratio = Solid_color.is_solid ~ratio ~max_distance ~max_stddev_sum
 (* The current mark differs from the tan one before it by at least this much
    (channel differences summed): a flat pale floor (Victory Road's cave floor,
    (206, 181, 156)) passes as tan and as white at once, so all three marks read
-   page 3 on the overworld (mg-04b on mGBA, 2026-11-24). Not in the fork. *)
+   page 3 on the overworld. Not in the fork. *)
 let min_mark_difference = 60.
 
 let differs (a : Wire.rgb) (b : Wire.rgb) =

@@ -6,9 +6,8 @@
     src/games/pokemon/frlg/assets/extract/extract_frlg_rock_stairs.py writes
     from the decomp's layouts, as the PokemonSimulation maps do not mark them.
 
-    Measured on mGBA (2026-11-23, Indigo Plateau's stairs at rows 14, 16 and 18
-    and Route 23's row 0): a slow step takes 11 frames running (8 otherwise) and
-    23 walking (16), and the steps between them take their normal time. *)
+    A slow step takes 11 frames running (8 otherwise) and 23 walking (16), and
+    the steps between them take their normal time. *)
 
 type t
 

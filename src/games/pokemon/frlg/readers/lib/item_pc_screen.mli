@@ -1,7 +1,7 @@
 (** Reader: the PC's item storage (PLAYER'S PC, ITEM STORAGE, WITHDRAW ITEM),
     from one frame. New, not in the fork, which never opens it. Placed from
     pokefirered item_pc.c ([sWindowTemplates], [ItemPc_BuildListMenuTemplate],
-    [ItemPc_WithdrawMultipleInitWindow]) and measured on mGBA (2026-11-25):
+    [ItemPc_WithdrawMultipleInitWindow]):
 
     - the orange "WITHDRAW ITEM" label (window 2 at tile (1, 1)) shows on every
       screen of it: the list, the item's menu, the quantity box, its messages;

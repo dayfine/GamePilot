@@ -14,18 +14,14 @@
     ["-----"]; its arrow at x 21, the caught mark (a Poké Ball, 12 by 12) at x
     56 of a caught species' row, and nothing right of the type icons.
 
-    Measured on mGBA frames of the Mail Glitch save's Pokédex (pokedex-list/,
-    2026-11-25) and their shifted versions. Headroom (worst reading on the
-    thing; worst off it): the bars' hue 0.022 from tan against
-    {!max_tan_distance} 0.04, stddev 0; the list's right panel, lowest channel
-    220 (times 0.9) against {!min_panel_channel} 190, stddev sum 15 against
-    {!max_panel_stddev_sum} 40, where the table of contents shows 106 at the
-    least; the contents' arrow 0.28 of its box against {!min_arrow_share} 0.12,
-    0 on the list; the list's arrow 0.26 against the column's 0.10; the caught
-    mark 0.35 of its box against {!min_caught_share} 0.15, 0 on a row without
-    it. Every frame reads the same with its brightness times 0.9 or 1.1, any one
-    channel 12 up or down, or every channel pulled 10% toward mid-grey (the dex
-    tests' shifted fixtures). No Switch frame yet. *)
+    Headroom, shifted frames included (worst reading on the thing; worst off
+    it): the bars' hue 0.022 from tan against {!max_tan_distance} 0.04, stddev
+    0; the list's right panel, lowest channel 220 (times 0.9) against
+    {!min_panel_channel} 190, stddev sum 15 against {!max_panel_stddev_sum} 40,
+    where the table of contents shows 106 at the least; the contents' arrow 0.28
+    of its box against {!min_arrow_share} 0.12, 0 on the list; the list's arrow
+    0.26 against the column's 0.10; the caught mark 0.35 of its box against
+    {!min_caught_share} 0.15, 0 on a row without it. *)
 
 val probes : Wire.probe_spec list
 (** Every probe the readers below need. *)

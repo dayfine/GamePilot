@@ -5,9 +5,8 @@
     with each field move the member knows (pokefirered party_menu.c,
     [SetPartyMonFieldSelectionActions]), so its rows are counted up from its
     bottom row, CANCEL. Where we differ: the fork measured the rows on a Switch
-    capture (CANCEL's text from y 140); these are measured on mGBA (a MIMIEN's
-    SUMMARY, SURF, STRENGTH, SWITCH, ITEM, CANCEL, 2026-11-23: the names from x
-    160, CANCEL's capitals from y 141, rows 16 apart), and read with
+    capture (CANCEL's text from y 140); these are measured on mGBA (the names
+    from x 160, CANCEL's capitals from y 141, rows 16 apart), and read with
     {!Line_reading} instead of the fork's OCR. *)
 
 val max_rows : int

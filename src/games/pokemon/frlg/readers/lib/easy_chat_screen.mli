@@ -1,7 +1,6 @@
 (** Reader: where the cursor is in the Easy Chat editor's lower panel (the mail
     editor, pokefirered easy_chat_2.c and easy_chat_3.c). Not in the fork, which
-    never writes a message. Made from mGBA frames of the ? Mail (Route 4 Pokémon
-    Center, 2026-11-25), in GBA pixels:
+    never writes a message. In GBA pixels:
 
     - the group grid (A on a field): two columns of group names, four rows shown
       16 apart; the selected group sits in a red rectangle (x 17-98 or 101-182,

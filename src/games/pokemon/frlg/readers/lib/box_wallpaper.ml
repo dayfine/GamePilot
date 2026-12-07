@@ -9,8 +9,7 @@ let probes =
     Pc_box_screen.title_ground_probe;
   ]
 
-(* Midpoint of mGBA Stars (polkadot_p1_box13.png) and Switch console B Stars
-   (2026-11-30-01-box-census-testing-6 kept-box-3-1.png). *)
+(* Midpoint of Stars on mGBA and on the Switch. *)
 let stars_border : Wire.rgb = { r = 219.; g = 102.; b = 191. }
 let stars_sky : Wire.rgb = { r = 100.; g = 130.; b = 189. }
 let stars_ground : Wire.rgb = { r = 111.; g = 131.; b = 184. }

@@ -130,7 +130,7 @@ let is_white m id = holds m id (fun s -> Solid_color.is_white s)
 
 (* A popup's white (the Pokémon's menu, YES/NO) over the box: pure white
    (sum 765) where the light lavender of the pink-stars wallpaper, which
-   [is_white] also takes, sums 605 (console B, 2026-11-30): halfway. *)
+   [is_white] also takes, sums 605: halfway. *)
 let popup_min_sum = 685.
 
 let is_popup_white m id =

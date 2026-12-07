@@ -14,10 +14,8 @@
     save gets before the Hall of Fame but the last.
 
     Thresholds come from renders of pret's graphics (palettes as mGBA shows
-    them), which match the lab's mGBA frame of the card with no badge and no
-    star to the pixel; real mGBA frames of a post-League save (8 badges, 1 star)
-    read as such, and so do real Switch frames of the same save (console B's
-    capture card).
+    them), which match an mGBA frame of the card to the pixel; real mGBA and
+    Switch frames of a post-League save (8 badges, 1 star) read as such.
 
     Another capture card may show the colors a little off. Every real frame
     reads the same with its brightness times 0.9 or 1.1, any one channel 12 up

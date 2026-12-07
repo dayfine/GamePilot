@@ -5,9 +5,9 @@ exception Message_stuck
 
 let late_wild_battle_delay_ms = 3700
 
-(* mGBA, 2026-11-23, run 4 of mg-04: the flash watcher fired 13 frames after
-   the step that set the battle off. 15 frames places the step within half a
-   tile either way, walking (16 frames a tile) or running (8). *)
+(* The flash watcher fires about 13 frames after the step that set the battle
+   off. 15 frames places the step within half a tile either way, walking (16
+   frames a tile) or running (8). *)
 let wild_flash_delay_ms = 250
 
 (* A hold's release can leave a step to finish (16 frames), and the flash

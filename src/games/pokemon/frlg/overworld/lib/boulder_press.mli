@@ -37,8 +37,7 @@ val wall_tap_moved_rmsd : float
 
 val boulder_moved_rmsd : float
 (** 30: how much the two tiles ahead must change for a boulder to have moved
-    (76.5 for a boulder pushed on Victory Road 1F against 11.3 between two of
-    the cave's floor tiles, console B, 2026-11-16). *)
+    (about 76 for a pushed boulder against 11 between two cave floor tiles). *)
 
 val still_rmsd : float
 (** 6: how much two shots of a still screen may differ. *)

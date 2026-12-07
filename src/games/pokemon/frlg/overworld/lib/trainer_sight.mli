@@ -59,10 +59,8 @@ val walk_up_tile_ms : int
 
 val text_after_walk_up_ms : int
 (** 300: from the end of the walk up to their text read on the screen (the turn
-    to the player, the script's start, the box drawn, the capture's lag).
-    Measured on console B: Swimmer Shirley's walk up of 4 tiles ended about
-    300ms before her text read (2026-11-30-26-seafoam-west-entrance-testing-5,
-    frames 507-508). *)
+    to the player, the script's start, the box drawn, the capture's lag), as
+    measured on a 4-tile walk up. *)
 
 val text_shows_ms : distance:int -> int
 (** From the moment a trainer [distance] tiles away sees the player to their

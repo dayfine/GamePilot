@@ -51,7 +51,7 @@ let edges_white m = white m right_id && white m top_id && white m bottom_id
    every capture, below white. Testing it for "not flat white" let a fade to
    white through: Pokemon Tower 5F's purified zone whitens the bright floor
    until the box's edges are white and the frame line near white but not flat
-   (sums 738 to 763; mGBA, 2026-11-23, run 3 of the mg-04 flee fix). *)
+   (sums 738 to 763). *)
 let frame_below_white (s : Solid_color.stats) =
   Solid_color.sum s.mean < frame_min_white_sum
 

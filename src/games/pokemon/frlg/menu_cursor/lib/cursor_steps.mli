@@ -17,9 +17,8 @@ val read_timeout_ms : int
 val tap_timeout_ms : int
 (** How long a tap may take to move the read row before it counts as lost and is
     tapped again: 400 ms, after the tap's own 320 ms. Only a different row read
-    ends it, so it must cover the press-to-frame latency: on mGBA one frame, on
-    console B's capture about 160 or 335 ms (p99 336, 2026-11-23), here 720 ms
-    from the press. *)
+    ends it, so it must cover the press-to-frame latency: on mGBA one frame,
+    through a capture card up to about 335 ms; here 720 ms from the press. *)
 
 val max_taps : int
 (** Taps toward one row before giving up: 16. *)

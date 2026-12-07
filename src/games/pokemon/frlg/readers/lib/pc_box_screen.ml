@@ -138,8 +138,7 @@ let wallpaper_name = function
   | Desert -> "Desert"
   | Savanna -> "Savanna"
 
-(* The title bar's sky and ground, the mean of the mGBA and Switch frames
-   (box-titles fixtures, 2026-11-25). *)
+(* The title bar's sky and ground, the mean of the mGBA and Switch frames. *)
 let forest_sky : Wire.rgb = { r = 205.; g = 252.; b = 176. }
 let forest_ground : Wire.rgb = { r = 169.; g = 168.; b = 114. }
 let city_sky : Wire.rgb = { r = 87.; g = 136.; b = 207. }

@@ -12,9 +12,8 @@
 
     A frame reads as Stars when the farthest Euclidean RGB distance across the
     three strips from Stars' reference colours is at most {!max_stars_distance}.
-    Measured on mGBA (all 16 wallpapers) and Switch console B (all 13 settled
-    kept title frames from [2026-11-30-01-box-census-testing-6]), each shifted
-    by [dev/reader_fixtures/shift_frame.py]. *)
+    Measured on mGBA (all 16 wallpapers) and the Switch, each shifted by
+    [dev/reader_fixtures/shift_frame.py]. *)
 
 val border_probe : Wire.probe_spec
 (** The title bar's top-border strip probe ([x 162-193, y 17-18]). Callers that

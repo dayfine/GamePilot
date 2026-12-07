@@ -6,15 +6,9 @@
     pixels in range average more than 20 redder than blue. A box with no pixel
     in range reads not shiny, as the C++'s zero average does.
 
-    Measured on mGBA frames of the summary (rng-route10-2026-11-25/: a shiny
-    Ekans, 23 star pixels of 100 averaging (255, 214, 82); Oddish and Rattata,
-    none in range) and the Switch frames of the menu tests (9 with the star,
-    pages 1 and 2: the fork's Magikarp and StatsReader images, our own
-    Squirtle). Headroom: the star's red stands at least 125 above its blue
-    (Switch), 155 on mGBA with its colors shifted, against {!min_red_over_blue};
-    a frame without the star has no pixel in range. Every mGBA frame reads the
-    same with its brightness times 0.9 or 1.1, any one channel 12 up or down, or
-    every channel pulled 10% toward mid-grey. *)
+    Headroom: the star's red stands at least 125 above its blue, colors shifted
+    included, against {!min_red_over_blue}; a frame without the star has no
+    pixel in range. *)
 
 val probes : Wire.probe_spec list
 

@@ -203,8 +203,8 @@ let box t : Wire.box =
     h = float (template_height + (2 * slack)) /. game_height;
   }
 
-(* The PC (pokefirered pokemon_storage_system_*.c, pc.inc's menus), measured
-   on console B's captures and mGBA frames: the PC list and the storage menu
+(* The PC (pokefirered pokemon_storage_system_*.c, pc.inc's menus): the PC
+   list and the storage menu
    from x 16, rows 16 apart, the capitals from y 13; a Pokémon's menu from x
    168, the capitals from y 45; PKMN DATA's window 0 at (0, 88) prints
    "/<species>" at (6, 14); the box screen's message window 1 at (88, 136)

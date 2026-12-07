@@ -8,8 +8,7 @@
     back and kept in that run's folder as census.json. It saves nothing: the
     chain's first run goes back to the save. With [--options census=reuse] the
     save's kept census is used instead while nothing passed on that save since
-    it was taken. Replaces dex_progress.json, which missed Pokémon caught by
-    hand or before tracking (console B, 2026-11-30). *)
+    it was taken. A census counts Pokémon caught by hand too. *)
 
 val id : string
 (** ["00-box-census"]. *)

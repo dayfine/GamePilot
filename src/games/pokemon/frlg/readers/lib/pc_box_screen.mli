@@ -1,6 +1,5 @@
 (** Reader: the box screen of MOVE POKéMON, for the one slot a check looks at.
-    Made from mGBA frames of the Route 4 Pokémon Center's PC (2026-11-25), in
-    GBA pixels. Parts ported from the fork's
+    In GBA pixels. Parts ported from the fork's
     Inference/Box/PokemonFRLG_BoxCellOccupiedDetector.cpp/.h: the PKMN DATA
     panel's lower part (the fork's box (0.007, 0.556, 0.296, 0.253) of the game)
     is flat grey with the hand on an empty slot and has text (name, gender,
@@ -25,9 +24,8 @@ val probes : Wire.probe_spec list
 val title_menu_row : Effects.measurements -> int option
 (** The arrow's row (0 JUMP, 1 WALLPAPER, 2 NAME, 3 CANCEL) on the menu A opens
     on the box title in MOVE POKéMON ({!Cursor_column} over x 143-151 of each
-    row, rows 16 apart from y 59); [None] with no menu. GamePilot's own,
-    measured on mGBA (2026-11-25): the arrow at x 145-149, the window from x
-    140. *)
+    row, rows 16 apart from y 59); [None] with no menu. GamePilot's own: the
+    arrow at x 145-149, the window from x 140. *)
 
 val hand_quick : Effects.measurements -> bool option
 (** The hand over the box's first slot is the quick hand SELECT turns on: at
@@ -109,11 +107,10 @@ val title_wallpaper : Effects.measurements -> wallpaper option
     twelve wallpapers a player can pick) or a frame without the box screen.
     GamePilot's own: the bar's sky (y 20-22) and ground (y 34-35) at x 162-193,
     right of the hand that points at the title and of most names, each within
-    {!max_wallpaper_distance} (Euclidean, RGB) of the wallpaper's colours,
-    measured on mGBA and the Switch (2026-11-25): Forest sky (205, 252, 176) and
-    ground (169, 168, 114), City (87, 136, 207) and (173, 191, 194), Desert
-    (175, 168, 173) and (69, 70, 69), Savanna (189, 209, 225) and (160, 169,
-    34). *)
+    {!max_wallpaper_distance} (Euclidean, RGB) of the wallpaper's colours:
+    Forest sky (205, 252, 176) and ground (169, 168, 114), City (87, 136, 207)
+    and (173, 191, 194), Desert (175, 168, 173) and (69, 70, 69), Savanna (189,
+    209, 225) and (160, 169, 34). *)
 
 val title_sky_id : string
 (** Probe id for the title bar's sky strip ([x 162-193, y 20-22]). *)

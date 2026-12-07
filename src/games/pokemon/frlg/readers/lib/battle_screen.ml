@@ -108,8 +108,8 @@ let holds = Solid_color.holds
 
 (* The teal is dark, a channel sum near 230. Its hue test alone takes near
    white too (shares within 0.21 of the teal's): Pokemon Tower 5F's purified
-   zone fades the overworld to white, and a frame of that fade read as the
-   action menu (mGBA, 2026-11-23, run 1 of the mg-04 flee fix). *)
+   zone fades the overworld to white, and a frame of that fade would read as
+   the action menu. *)
 let teal_max_sum = 400.
 
 let teal m id =
