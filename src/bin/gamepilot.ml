@@ -60,6 +60,16 @@ let args =
     Unix.putenv Console_claim.Console_access.override_env "1";
   List.filter (( <> ) "--override") all
 
+(* --runs-dir DIR, for any command: DIR is $GAMEPILOT_RUNS for this process
+   and its children, so consoles' claims ($GAMEPILOT_RUNS/.consoles) are
+   taken and read where the hub started with that folder reads them. *)
+let rec runs_dir_flag = function
+  | "--runs-dir" :: dir :: _ -> Some dir
+  | _ :: rest -> runs_dir_flag rest
+  | [] -> None
+
+let () = Option.iter (Unix.putenv "GAMEPILOT_RUNS") (runs_dir_flag args)
+
 let () =
   match args with
   | [ "--version" ] ->
