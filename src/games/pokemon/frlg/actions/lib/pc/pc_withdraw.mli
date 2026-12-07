@@ -7,8 +7,7 @@
 
 val withdraw_all :
   log:(string -> unit) -> Pc_withdraw_steps.pick list -> string list
-(** Moves one Pokémon for each pick (a pick twice is two of it) from the box the
-    PC opens on, or else the box before or after it, into the party, in one PC
-    session and one walk of those boxes, and is back on the overworld; the
-    species withdrawn, in the box's order. Fails as [pc_withdraw] naming the
-    screen and why, also when the three boxes run out before all were found. *)
+(** Moves one Pokémon for each pick (a pick twice is two of it) from the boxes,
+    nearest the PC's first ({!Pc_withdraw_steps}), into the party, in one PC
+    session, and is back on the overworld; the species withdrawn, in the boxes'
+    order. Fails as [pc_withdraw] naming the screen and why. *)

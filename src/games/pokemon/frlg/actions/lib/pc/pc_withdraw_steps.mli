@@ -1,40 +1,10 @@
 (** What a PC withdraw presses on each screen it reads, from the overworld
     facing a Pokémon Center's PC to the overworld again with one Pokémon or
-    several from the box moved into the party, in one PC session. Pure, so it
-    runs in tests against looks made up by hand. New: the fork has no withdraw.
-    It reads the screens as {!Pc_deposit_steps} does and keeps its bounds.
-
-    The opening and the walk of the boxes are {!Pc_box_walk}'s. On a slot where
-    PKMN DATA names a species the walk takes: A there, A on WITHDRAW (a
-    Pokémon's menu's first row, once read), and the game moves it into the
-    party's first free slot (pokefirered [Task_WithdrawMon]). Once PKMN DATA is
-    blank again (the hand is over the emptied slot), with more to take a wait
-    (the party panel slides away first) and the walk on from that slot; with
-    nothing left, B through "Continue BOX operations?" (B is NO), the storage
-    menu and the PC list to the overworld, seen twice.
-
-    All 14 boxes are searched (pokefirered [TOTAL_BOXES_COUNT]), the nearest
-    first: the one the PC opens on, then the one before it (LEFT once on the box
-    title), then the one after it (RIGHT twice from there), then RIGHT once for
-    each of the other 11, each walked from its first slot. A Pokémon deposited
-    when its box was full lands in the next box with room, possibly two boxes
-    on. Searching beyond the PC's box is new. Box names are not read: a failure
-    names the boxes by where they sit.
-
-    Which Pokémon: the first the hand finds holding nothing, of any species
-    ({!start}) or of the one asked for ({!start_for_species}); for several
-    ({!start_for_all}), each one the hand finds that a pick still open takes, so
-    they join the party in the box's order, not the order asked. A box Pokémon
-    holds no Mail (the PC takes none that does), and once withdrawn its mail
-    index is 0xFF (pokefirered [BoxMonToMon], src/pokemon.c, sets
-    [MON_DATA_MAIL] to [MAIL_NONE]). One holding an item (PKMN DATA prints its
-    name) is passed: Retro Mail given to it would ask to switch items; a pick
-    holding {!Anything} takes it too. A slot whose panel shows something but no
-    species (an egg) is passed, and so is one whose item line did not read. A
-    Pokémon's menu gets three looks to read its cursor and first row (its first
-    frame may not read). Fails when no box Pokémon holding nothing (of a species
-    still to be taken) is found in the 14 boxes, after any already withdrawn,
-    when a message comes after WITHDRAW ("Your party's full!"), or as
+    several from the boxes moved into the party, in one PC session. Pure. New:
+    the fork has no withdraw. It walks the boxes with {!Pc_box_walk}, all 14,
+    nearest the PC's first, taking each Pokémon holding nothing that a pick
+    still open takes, so they join the party in the boxes' order. Fails when
+    none is found, when a message follows WITHDRAW ("Your party's full!"), or as
     {!Pc_deposit_steps} on a screen that does not settle. *)
 
 type look = Pc_box_walk.look = {

@@ -16,11 +16,10 @@ val resolve :
   Room_policy.member list option ->
   Action_requests.identity list ->
   (Pc_deposit_steps.target list, Pokemon_engine.Failure.cause) result
-(** Each member's target, in order, on the party as read ([None]: not read, when
-    {!needs_read} is false). A slot is that member, checked against the species
-    when given; a species and moves are the last member of that species whose
-    moves read all of them. Fails as [no_member] naming the member when none is,
-    or when a slot is not in the party as read. *)
+(** Each member's target, in order, on the party as read ([None] when
+    {!needs_read} is false): a slot is that member, checked against the species
+    when given; a species and moves are the last member of it whose moves read
+    all of them. Fails as [no_member] when none is. *)
 
 val stored_slots : Pc_deposit_steps.target list -> int list
 (** The slots the targets name, as read before the deposit. *)

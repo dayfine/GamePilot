@@ -65,8 +65,10 @@ let withdrawn t = List.rev t.taken
 let go t phase (press : D.press) = ({ t with phase }, press)
 let walk t (w, p) = go t (Walking w) p
 
-(* The Pokémon PKMN DATA shows, holding an item or not, is what this pick
-   asks for. *)
+(* The Pokémon PKMN DATA shows, holding an item or not, is what this pick asks
+   for. One holding an item is passed unless the pick takes [Anything]: Retro
+   Mail given to it would ask to switch items. A box Pokémon holds no Mail
+   ([BoxMonToMon] sets [MON_DATA_MAIL] to [MAIL_NONE] once withdrawn). *)
 let takes species ~holds (p : pick) =
   (match p.species with None -> true | Some w -> w = species)
   && match p.holding with Nothing -> not holds | Anything -> true
@@ -103,7 +105,8 @@ let none_found t =
 
 (* The hand on the box's last slot of its walk: on to the next box (LEFT
    once from the first, RIGHT twice from the one before it, RIGHT once from
-   each after it), or out of boxes once all 14 were walked. *)
+   each after it), or out of boxes once all 14 were walked: one deposited when
+   its box was full lands in a later box. *)
 let scrolls = function
   | 0 -> Some [ D.Box_left ]
   | 1 -> Some [ D.Box_right; D.Box_right ]
@@ -150,6 +153,8 @@ let withdrawn_from t { species; pick; box; slot } : t * D.press =
   if t.remaining = [] then go t (Leaving { overworld_seen = false }) B
   else walk t (W.Browsing { box; slot; blank_looks = 0 }, Wait)
 
+(* WITHDRAW moves it into the party's first free slot ([Task_WithdrawMon]);
+   PKMN DATA blank again is the emptied slot. *)
 let withdrawing t taking (l : look) : t * D.press =
   match l.view.screen with
   | Text -> (t, Fail "a message after WITHDRAW (the party is full?)")
