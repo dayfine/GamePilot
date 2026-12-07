@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.08-turffield-pen-2 --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.09-turffield-pen-3 --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -88,13 +88,14 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.06-turffield-gym-entry | Register for Turffield's Gym mission and enter its field |
 | 04.07-turffield-pen-1 | Herd the first pen's Wooloo onto the mat |
 | 04.08-turffield-pen-2 | Herd the second pen's Wooloo onto the mat |
+| 04.09-turffield-pen-3 | Beat Gym Trainer Leah, then herd the third pen's Wooloo up its east side onto the mat |
 
-<!-- plans: 58acb050074e -->
+<!-- plans: 1a5b9b21d015 -->
 <!-- /generated -->
 
 ## When it stops
 
-Stops in Turffield's Gym mission just after its second pen, its bales down, with the level 65 team in the party and Slowpoke back in Box 1. On the way the level 65 team waits in Box 1 while 03.02 and 03.03 lose to the Onix on purpose, the quickest way to Motostoke, and 03.04 takes it back out.
+Stops in Turffield's Gym mission just after its third pen, its bales down, with the level 65 team in the party and Slowpoke back in Box 1. On the way the level 65 team waits in Box 1 while 03.02 and 03.03 lose to the Onix on purpose, the quickest way to Motostoke, and 03.04 takes it back out.
 
 Between `01.25-max-lair-explanation` and `02.01-max-lair-to-crown-tundra-station` the game is
 played by hand. Run a few Dynamax Adventures and catch a few level 65 Pokémon: they are the team the
