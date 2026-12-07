@@ -6,6 +6,7 @@ type screen = {
   map : Sv_readers.Map_screen.t;
   map_region : Sv_readers.Map_region.t option;
   place_menu : Sv_readers.Map_place_menu.t;
+  dialog : Sv_readers.Dialog_box.t;
 }
 
 type game_steps = {
@@ -54,29 +55,44 @@ let menu_wait_ms = 10_000
 let menu_retry_ms = 60_000
 let menu_look_ms = 3000
 
+type opened = Menu_opened | Dialog_shown
+
+(* What a wait for the menu stops on: the menu, or a dialog box when
+   [on_dialog]. *)
+let opened_by ~on_dialog s =
+  if s.menu_open then Some Menu_opened
+  else if on_dialog && s.dialog <> No_dialog then Some Dialog_shown
+  else None
+
 (* The fork's loop: X again whenever the overworld shows, until the menu. *)
-let rec retry_menu steps ~until =
+let rec retry_menu steps ~on_dialog ~until =
+  let seen s = Option.is_some (opened_by ~on_dialog s) || s.overworld in
+  let look () = wait_for steps ~timeout_ms:menu_look_ms seen in
   if steps.now () > until then
     Error
       (steps.failed "menu_failed" "the main menu did not open within 1 minute.")
   else
-    match
-      wait_for steps ~timeout_ms:menu_look_ms (fun s ->
-          s.menu_open || s.overworld)
-    with
-    | Some s when s.menu_open -> Ok ()
-    | Some _ ->
+    match Option.map (opened_by ~on_dialog) (look ()) with
+    | Some (Some opened) -> Ok opened
+    | Some None ->
         steps.log "SV menu: the overworld again: X.";
         press steps Wire.X;
-        retry_menu steps ~until
-    | None -> retry_menu steps ~until
+        retry_menu steps ~on_dialog ~until
+    | None -> retry_menu steps ~on_dialog ~until
+
+let open_menu_watching steps ~on_dialog =
+  press steps Wire.X;
+  let shown s = Option.is_some (opened_by ~on_dialog s) in
+  match wait_for steps ~timeout_ms:menu_wait_ms shown with
+  | Some s -> Ok (if s.menu_open then Menu_opened else Dialog_shown)
+  | None ->
+      retry_menu steps ~on_dialog
+        ~until:(steps.now () +. float_of_int menu_retry_ms)
 
 let open_menu steps =
-  press steps Wire.X;
-  match wait_for steps ~timeout_ms:menu_wait_ms (fun s -> s.menu_open) with
-  | Some _ -> Ok ()
-  | None -> retry_menu steps ~until:(steps.now () +. float_of_int menu_retry_ms)
+  Result.map ignore (open_menu_watching steps ~on_dialog:false)
 
+let open_menu_unless_dialog steps = open_menu_watching steps ~on_dialog:true
 let map_wait_ms = 10_000
 let click = { Input.hold = 160; release = 160 }
 let unlock_gap_ms = 7000
