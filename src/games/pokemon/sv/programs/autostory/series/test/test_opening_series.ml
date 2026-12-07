@@ -61,7 +61,10 @@
    (2026-12-02: mount Koraidon, unpacked ride legs over mesagoza_cortondo.pgm
    with mid-ride wild-battle flee recovery along the South Province Area Two
    dirt road to the Pokécenter plaza, dismount, main menu opened and saved).
-   The four runs with a wild-battle flee replay up to that battle.
+   The three on foot with a wild-battle flee replay up to that battle; the
+   logs that mount (South Province Area Two, Cortondo East, Olive Roll
+   Trainer 1, Cortondo Gym entry) replay up to their first Plus, where a
+   travel change now reads the main menu first.
    cortondo_east: 02.03-cortondo-east's Violet pass (2026-12-02: mount
    Miraidon, eight unpacked ride legs over mesagoza_cortondo.pgm north and
    west along the olive-field road to Cortondo East Pokécenter, dismount,
@@ -272,6 +275,24 @@ let replay_to_wild_battle ?(options = []) ~plan log ~line _ =
                 contains_substring "[press Up hold 160 cooldown 840]";
               ])))
 
+(* A recording from before a travel change read the main menu's ride row: it
+   replays up to the first Plus, at wire log line [line], where X now opens
+   the menu instead. *)
+let replay_to_ride_read ?(reload = false) ?(recorded_menu = false)
+    ?(options = []) ~plan log ~line _ =
+  let run path =
+    assert_that
+      (Runs.replay ~reload log path options)
+      (is_error_and_holds
+         (all_of
+            [
+              contains_substring (Printf.sprintf "wire log line %d:" line);
+              contains_substring "log has submit";
+              contains_substring "[press Plus hold 160 cooldown 1500]";
+            ]))
+  in
+  if recorded_menu then with_recorded_menu plan run else run plan
+
 let no_repeat _ =
   let flags =
     match Run_flags.parse_no_game_flags [ "--runs"; "2" ] with
@@ -398,32 +419,35 @@ let () =
            "recorded Mesagoza West Gate"
            >:: replay_at_menu ~save_end:true ~plan:mesagoza_west_gate_plan
                  "mesagoza_west_gate.wire.jsonl" 0;
-           "recorded South Province Area Two (ride, up to its wild-battle flee)"
-           >:: replay_to_wild_battle ~plan:south_province_area_two_plan
-                 "south_province_area_two.wire.jsonl" ~line:596;
-           "recorded Cortondo East (ride along olive-field road)"
-           >:: replay_at_menu ~save_end:true ~plan:cortondo_east_plan
-                 "cortondo_east.wire.jsonl" 0;
+           "recorded South Province Area Two (up to its mount)"
+           >:: replay_to_ride_read ~recorded_menu:true
+                 ~plan:south_province_area_two_plan
+                 "south_province_area_two.wire.jsonl" ~line:17;
+           "recorded Cortondo East (up to its mount)"
+           >:: replay_to_ride_read ~recorded_menu:true ~plan:cortondo_east_plan
+                 "cortondo_east.wire.jsonl" ~line:17;
            "recorded Cortondo Gym reception (register and walk to West \
             Pokécenter)"
            >:: replay_at_menu ~save_end:true ~plan:cortondo_gym_reception_plan
                  "cortondo_gym_reception.wire.jsonl" 0;
-           "recorded Olive Roll Trainer 1 (ride up hill, Trainer 1, Auto Heal)"
-           >:: replay ~plan:olive_roll_trainer_1_plan ~options:[ "language=en" ]
-                 "olive_roll_trainer_1.wire.jsonl" 0;
+           "recorded Olive Roll Trainer 1 (up to its mount)"
+           >:: replay_to_ride_read ~plan:olive_roll_trainer_1_plan
+                 ~options:[ "language=en" ] "olive_roll_trainer_1.wire.jsonl"
+                 ~line:17;
            "a checkpoint past the new game takes the run's game (its check \
             runs live, before a first attempt, not in a replay)"
-           >:: replay ~plan:olive_roll_trainer_1_plan
+           >:: replay_to_ride_read ~plan:olive_roll_trainer_1_plan
                  ~options:[ "language=en"; "game=violet" ]
-                 "olive_roll_trainer_1.wire.jsonl" 0;
+                 "olive_roll_trainer_1.wire.jsonl" ~line:17;
            "recorded Olive Roll Trainer 2 (Disable rotation, send-in, Auto \
             Heal)"
            >:: replay ~plan:olive_roll_trainer_2_plan
                  ~options:[ "language=zh-Hant" ]
                  "olive_roll_trainer_2.wire.jsonl" 0;
-           "recorded Cortondo Gym entry (Pokecenter heal, ride into Gym lobby)"
-           >:: replay_at_menu ~reload:true ~save_end:true
-                 ~plan:cortondo_gym_entry_plan "cortondo_gym_entry.wire.jsonl" 0;
+           "recorded Cortondo Gym entry (Pokecenter heal, up to its mount)"
+           >:: replay_to_ride_read ~reload:true ~recorded_menu:true
+                 ~plan:cortondo_gym_entry_plan "cortondo_gym_entry.wire.jsonl"
+                 ~line:2784;
            "recorded Cortondo Gym battle (defeat Katy for Bug Badge, exit Gym)"
            >:: replay_at_menu ~plan:cortondo_gym_battle_plan
                  "cortondo_gym_battle.wire.jsonl" 0;

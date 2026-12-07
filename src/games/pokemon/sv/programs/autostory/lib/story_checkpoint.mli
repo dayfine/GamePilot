@@ -1,33 +1,11 @@
-(** The SV AutoStory checkpoint runner. The opening action comes from
-    PokemonSV_AutoStory_Segment_00.cpp; the [new_game] game action plays
-    {!New_game}'s choices, its args with the run's options over them; the
-    [change_settings] game action saves and sets the options as checkpoint 001
-    ({!Change_settings}); the [map_tutorial] game action plays checkpoint 002
-    ({!Map_tutorial}); the [pick_starter] game action plays checkpoint 003
-    ({!Pick_starter}); SV's [walk], [mash_until_overworld] and [open_menu]
-    events, and the engine's [talk], play {!Sv_walk.Walk_and_talk}'s steps, as
-    checkpoints 004 to 006 are written.
-
-    How the player travels (on foot or riding Koraidon or Miraidon) is tracked
-    from event to event, not read: a checkpoint starts on foot, each walk gets
-    into its [by] and says how it ends, a fly lands on foot, a [dismount] event
-    gets off a ride no walk started (the story's ride tutorial), and the
-    checkpoint's last walk ends on foot. So every checkpoint ends, and its end
-    save is made, on foot, and the next one starts so; no checkpoint saves while
-    mounted. The fork reads the travel instead from the main menu
-    (PokemonSV_AutoStoryTools.cpp), which costs a menu open per check; its
-    reader ({!Sv_readers.Ride_indicator}) is for recovering from a wrong mode.
-    All input and reads use the current effect handler, including a scripted
-    offline run.
-
-    The game's save is [save] ({!Sv_actions.Live_tutorial_save} on the console):
-    a plan's [save] event, which checkpoints 004 to 006 make first as the fork
-    does, and the save the runner makes at a passing end with [save_end]; after
-    00.00-new-game, which ends in the opening movie, it saves nothing at the
-    end. The end save is not in the fork, whose next checkpoint saves first
-    (PokemonSV_AutoStoryTools.cpp; each one here still does): an end saved by
-    the run that reached it is kept even when the game is closed before the next
-    checkpoint. There is no reload yet. *)
+(** The SV AutoStory checkpoint runner: a checkpoint's events as the fork's
+    PokemonSV_AutoStory segments play them ({!New_game}, {!Change_settings},
+    {!Map_tutorial}, {!Pick_starter}, and walks, talks and menus through
+    {!Sv_walk.Walk_and_talk}). How the player travels is tracked from event to
+    event and read on the main menu before a Plus ({!Sv_walk.Travel_change});
+    each checkpoint starts and ends on foot. The game's save
+    ({!Sv_actions.Live_tutorial_save}) is a plan's [save] event, and the end of
+    a passing run with [save_end]. *)
 
 val walks_and_talks : Sv_engine.Plan.checkpoint -> bool
 (** Whether any of the checkpoint's events plays a {!Sv_walk.Walk_and_talk}

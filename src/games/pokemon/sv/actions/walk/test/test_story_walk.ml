@@ -7,6 +7,7 @@
 
 open OUnit2
 open Matchers
+module Ride_indicator = Sv_readers.Ride_indicator
 module SW = Sv_walk.Story_walk
 
 let fake_game_steps ~initial_dialog =
@@ -261,6 +262,7 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     read_move_slot = (fun () -> assert_failure "unexpected move read");
     level_up = unexpected_level_up;
     read_pokecenter_icons = (fun () -> assert_failure "unexpected icon read");
+    read_ride = (fun () -> assert_failure "unexpected ride read");
     submit;
     race = (fun _ ~stop:_ -> assert_failure "unexpected race");
     now = (fun () -> !clock);
@@ -302,13 +304,14 @@ let test_ensure_overworld_times_out_in_dialog _ =
   assert_equal (Error "overworld_failed") result
 
 (* What a walk sends, as the controller would see it: a Plus or L press with
-   its hold and release, a B press, B held with the stick (a jump), the left
+   its hold and release, a B or X press, B held with the stick (a jump), the left
    stick clicked with the stick (a dash), a stick hold (a press of no button)
    and a wait. *)
 type sent =
   | Plus of { hold_ms : int; cooldown_ms : int }
   | L of { hold_ms : int; cooldown_ms : int }
   | B
+  | X
   | Jump of { hold_ms : int }
   | Dash_click of { hold_ms : int }
   | Stick of { hold_ms : int }
@@ -324,6 +327,7 @@ let sent_of = function
   | Wire.Press { buttons = [ Wire.B ]; left_stick = Some _; hold_ms; _ } ->
       Jump { hold_ms }
   | Wire.Press { buttons = [ Wire.B ]; _ } -> B
+  | Wire.Press { buttons = [ Wire.X ]; _ } -> X
   | Wire.Press { buttons = [ Wire.LStick ]; left_stick = Some _; hold_ms; _ } ->
       Dash_click { hold_ms }
   | Wire.Press { buttons = []; hold_ms; _ } -> Stick { hold_ms }
@@ -334,15 +338,46 @@ let sent_printer = [%show: sent list]
 let mount = Plus { hold_ms = 160; cooldown_ms = 1500 }
 let get_off = Plus { hold_ms = 160; cooldown_ms = 1200 }
 
-(* A walk's travel: what it sends and how it says the player travels after it.
-   The screen is the overworld with no dialog; a race sees the minimap gone at
-   once, which stops a door's push but not a hold that never saw it. *)
-let recording_game_steps () =
-  let sent = ref [] in
-  let record cs = sent := !sent @ List.map sent_of cs in
+(* The game a walk's travel meets: the overworld with no dialog until X opens
+   the main menu, whose ride row reads [ride] (by default how the player
+   travels: [riding], which Plus flips) and which B closes. Where [refuse],
+   Plus brings up a dialog box ("no ride here") instead, which B closes. A race
+   sees the minimap gone at once, which stops a door's push but not a hold
+   that never saw it. [sent] holds every press, waits left out. *)
+let recording_game_steps ?(riding = false) ?(refuse = false) ?ride () =
+  let sent = ref [] and riding = ref riding and clock = ref 0. in
+  let menu = ref false and dialog = ref false in
+  let press c =
+    match sent_of c with
+    | Wait { wait_ms } -> clock := !clock +. float_of_int wait_ms
+    | s ->
+        clock := !clock +. 1000.;
+        (match s with
+        | X -> menu := true
+        | B when !dialog -> dialog := false
+        | B -> menu := false
+        | Plus _ when refuse -> dialog := true
+        | Plus _ -> riding := not !riding
+        | _ -> ());
+        sent := !sent @ [ s ]
+  in
+  let record = List.iter press in
+  let read_ride () =
+    match ride with
+    | _ when not !menu -> None
+    | Some r -> r
+    | None -> Some (if !riding then Ride_indicator.Riding else On_foot)
+  in
   let steps : WT.game_steps =
     {
-      read_screen = (fun () -> { WT.nothing with overworld = true });
+      read_screen =
+        (fun () ->
+          {
+            WT.nothing with
+            overworld = not !menu;
+            menu_open = !menu;
+            dialog = (if !dialog then Finished else No_dialog);
+          });
       read_position =
         (fun ~map:_ ~last:_ -> assert_failure "unexpected position read");
       read_battle_slot = (fun () -> assert_failure "unexpected battle read");
@@ -351,16 +386,26 @@ let recording_game_steps () =
       read_move_slot = (fun () -> assert_failure "unexpected move read");
       level_up = unexpected_level_up;
       read_pokecenter_icons = (fun () -> assert_failure "unexpected icon read");
+      read_ride;
       submit = record;
       race =
         (fun cs ~stop ->
           record cs;
           stop WT.nothing);
-      now = (fun () -> 0.);
+      now = (fun () -> !clock);
       log = ignore;
     }
   in
   (steps, sent)
+
+(* The main menu opened and closed to read the ride row. *)
+let menu_read = [ X; B ]
+
+(* [sent] with each run of one press (a mash) as one. *)
+let rec squash = function
+  | a :: (b :: _ as rest) when a = b -> squash rest
+  | a :: rest -> a :: squash rest
+  | [] -> []
 
 let forward ?until (by : Sv_rules.Walk_args.travel) : Sv_rules.Walk_args.t =
   {
@@ -372,8 +417,9 @@ let forward ?until (by : Sv_rules.Walk_args.travel) : Sv_rules.Walk_args.t =
 
 let travel_printer = Sv_rules.Walk_args.travel_name
 
-let walks_to ?until ~from ?(ends_on_foot = false) by ~sends ~after _ =
-  let steps, sent = recording_game_steps () in
+let walks_to ?until ~from ?riding ?(ends_on_foot = false) by ~sends ~after _ =
+  let riding = Option.value riding ~default:(Sv_rules.Walk_args.mounted from) in
+  let steps, sent = recording_game_steps ~riding () in
   assert_that
     (WT.walk steps ~name:"w" ~from ~ends_on_foot (forward ?until by))
     (is_ok_and_holds (equal_to ~printer:travel_printer after));
@@ -382,7 +428,7 @@ let walks_to ?until ~from ?(ends_on_foot = false) by ~sends ~after _ =
 (* A stick move with "jump" holds B with the stick, as the fork boards
    Cascarrafa's lift (checkpoint 35). *)
 let test_jump_holds_b _ =
-  let steps, sent = recording_game_steps () in
+  let steps, sent = recording_game_steps ~riding:true () in
   let walk : Sv_rules.Walk_args.t =
     {
       by = Ride;
@@ -397,12 +443,13 @@ let test_jump_holds_b _ =
 (* A dash leg south: the minimap's N reads pi, so the camera faces south
    with no push. *)
 let dash_south ?(ends_on_foot = false) ~from ~walk_ms ~sends ~after _ =
-  let steps, sent = recording_game_steps () in
+  let riding = Sv_rules.Walk_args.mounted from in
+  let steps, sent = recording_game_steps ~riding () in
   let steps =
     {
       steps with
       read_screen =
-        (fun () -> { WT.nothing with overworld = true; north = Some Float.pi });
+        (fun () -> { (steps.read_screen ()) with north = Some Float.pi });
     }
   in
   let walk : Sv_rules.Walk_args.t =
@@ -430,7 +477,8 @@ let dash_cases =
     "riding, a dash leg clicks the left stick 408 ms in, no Plus"
     >:: dash_south ~from:Ride ~walk_ms:2000 ~sends:dash_hold ~after:Ride_dash;
     "on foot, a dash walk mounts first"
-    >:: dash_south ~from:On_foot ~walk_ms:2000 ~sends:(mount :: dash_hold)
+    >:: dash_south ~from:On_foot ~walk_ms:2000
+          ~sends:(menu_read @ (mount :: dash_hold))
           ~after:Ride_dash;
     "a dash hold of 510 ms or less is the stick alone"
     >:: dash_south ~from:Ride_dash ~walk_ms:510
@@ -438,7 +486,8 @@ let dash_cases =
           ~after:Ride_dash;
     "the checkpoint's last walk, a dash, gets off at its end"
     >:: dash_south ~from:Ride_dash ~ends_on_foot:true ~walk_ms:2000
-          ~sends:(dash_hold @ [ get_off ]) ~after:On_foot;
+          ~sends:(dash_hold @ menu_read @ [ get_off ])
+          ~after:On_foot;
     "dashing, a ride walk presses no Plus"
     >:: walks_to ~from:Ride_dash Ride
           ~sends:[ Stick { hold_ms = 2000 } ]
@@ -448,15 +497,23 @@ let dash_cases =
 let travel_cases =
   [
     "a jump stick move holds B with the stick" >:: test_jump_holds_b;
-    "on foot, a ride walk mounts first (Plus, 1.5 s)"
+    "on foot, a ride walk mounts first (the menu read, Plus, 1.5 s)"
     >:: walks_to ~from:On_foot Ride
-          ~sends:[ mount; Stick { hold_ms = 2000 } ]
+          ~sends:(menu_read @ [ mount; Stick { hold_ms = 2000 } ])
+          ~after:Ride;
+    "riding where on foot was tracked, a ride walk presses no Plus"
+    >:: walks_to ~from:On_foot ~riding:true Ride
+          ~sends:(menu_read @ [ Stick { hold_ms = 2000 } ])
           ~after:Ride;
     "riding already, a ride walk presses no Plus"
     >:: walks_to ~from:Ride Ride ~sends:[ Stick { hold_ms = 2000 } ] ~after:Ride;
-    "riding, a walk on foot gets off first (Plus, 1.2 s)"
+    "riding, a walk on foot gets off first (the menu read, Plus, 1.2 s)"
     >:: walks_to ~from:Ride On_foot
-          ~sends:[ get_off; Stick { hold_ms = 2000 } ]
+          ~sends:(menu_read @ [ get_off; Stick { hold_ms = 2000 } ])
+          ~after:On_foot;
+    "on foot where a ride was tracked (it ended), no Plus"
+    >:: walks_to ~from:Ride ~riding:false On_foot
+          ~sends:(menu_read @ [ Stick { hold_ms = 2000 } ])
           ~after:On_foot;
     "on foot, a walk on foot presses no Plus"
     >:: walks_to ~from:On_foot On_foot
@@ -464,7 +521,10 @@ let travel_cases =
           ~after:On_foot;
     "the checkpoint's last walk, a ride, gets off at its end"
     >:: walks_to ~from:On_foot ~ends_on_foot:true Ride
-          ~sends:[ mount; Stick { hold_ms = 2000 }; get_off ]
+          ~sends:
+            (menu_read
+            @ [ mount; Stick { hold_ms = 2000 } ]
+            @ menu_read @ [ get_off ])
           ~after:On_foot;
     "a ride through a door ends on foot with no Plus after"
     >:: walks_to ~until:Enter_door ~from:Ride ~ends_on_foot:true Ride
@@ -475,44 +535,8 @@ let travel_cases =
 (* A mount the game refuses: Plus brings up a dialog box ("no ride here"),
    which B closes. The walk fails with [mount_refused], naming the walk, and
    plays nothing of its path. *)
-let refusing_game_steps () =
-  let sent = ref [] and dialog = ref false in
-  let press c =
-    let s = sent_of c in
-    (match s with
-    | Plus _ -> dialog := true
-    | B -> dialog := false
-    | L _ | Jump _ | Dash_click _ | Stick _ | Another_press | Wait _ -> ());
-    s
-  in
-  let record cs = sent := !sent @ List.map press cs in
-  let steps : WT.game_steps =
-    {
-      read_screen =
-        (fun () ->
-          {
-            WT.nothing with
-            overworld = true;
-            dialog = (if !dialog then Finished else No_dialog);
-          });
-      read_position =
-        (fun ~map:_ ~last:_ -> assert_failure "unexpected position read");
-      read_battle_slot = (fun () -> assert_failure "unexpected battle read");
-      read_map_position = (fun ~map:_ ~around:_ -> None);
-      read_north_by_map = (fun () -> None);
-      read_move_slot = (fun () -> assert_failure "unexpected move read");
-      level_up = unexpected_level_up;
-      read_pokecenter_icons = (fun () -> assert_failure "unexpected icon read");
-      submit = record;
-      race = (fun _ ~stop:_ -> assert_failure "unexpected race");
-      now = (fun () -> 0.);
-      log = ignore;
-    }
-  in
-  (steps, sent, dialog)
-
 let mount_refused _ =
-  let steps, sent, dialog = refusing_game_steps () in
+  let steps, sent = recording_game_steps ~refuse:true () in
   let result =
     WT.walk steps ~name:"ride_on_bridge" ~from:On_foot ~ends_on_foot:false
       (forward Ride)
@@ -524,14 +548,20 @@ let mount_refused _ =
        (equal_to
           ~printer:(fun (code, named) -> Printf.sprintf "%s %b" code named)
           ("mount_refused", true)));
-  (* Plus, then B mashed until the dialog closed: no stick. *)
+  assert_that (squash !sent)
+    (equal_to ~printer:sent_printer (menu_read @ [ mount; B ]))
+
+(* A ride row that reads neither: Plus to get off, as tracked. On foot after
+   all, where no ride is allowed, the dialog it brings up is closed and the
+   walk goes on, on foot. *)
+let get_off_refused _ =
+  let steps, sent = recording_game_steps ~refuse:true ~ride:None () in
   assert_that
-    (List.hd !sent, List.sort_uniq compare (List.tl !sent))
-    (equal_to
-       ~printer:(fun (first, rest) ->
-         show_sent first ^ " then " ^ sent_printer rest)
-       (mount, [ B ]));
-  assert_that !dialog (equal_to ~printer:string_of_bool false)
+    (WT.walk steps ~name:"w" ~from:Ride ~ends_on_foot:false (forward On_foot))
+    (is_ok_and_holds (equal_to ~printer:travel_printer On_foot));
+  assert_that (squash !sent)
+    (equal_to ~printer:sent_printer
+       (menu_read @ [ get_off; B; Stick { hold_ms = 2000 } ]))
 
 let recentered _ =
   let steps, sent = recording_game_steps () in
@@ -541,14 +571,17 @@ let recentered _ =
     (is_ok_and_holds (equal_to ~printer:travel_printer Ride));
   assert_that !sent
     (equal_to ~printer:sent_printer
-       [
-         mount; L { hold_ms = 160; cooldown_ms = 800 }; Stick { hold_ms = 2000 };
-       ])
+       (menu_read
+       @ [
+           mount;
+           L { hold_ms = 160; cooldown_ms = 800 };
+           Stick { hold_ms = 2000 };
+         ]))
 
-let dismount_event _ =
-  let steps, sent = recording_game_steps () in
+let dismount_event ~riding ~sends _ =
+  let steps, sent = recording_game_steps ~riding () in
   assert_that (WT.dismount steps ~name:"get_off_ride") (equal_to (Ok ()));
-  assert_that !sent (equal_to ~printer:sent_printer [ mount ])
+  assert_that !sent (equal_to ~printer:sent_printer sends)
 
 (* A ride leg south of 10 s cut into after [cut_ms] by what [after_cut]
    scripts: each race sees the overworld, then (while [cuts] lasts) the
@@ -721,7 +754,12 @@ let () =
              "a mount the game refuses fails the walk (mount_refused)"
              >:: mount_refused;
              "recenter: L after the mount, before the path" >:: recentered;
-             "a dismount event: Plus, then 1.5 s" >:: dismount_event;
+             "a ride row that reads neither: Plus, a refusal closed"
+             >:: get_off_refused;
+             "a dismount event: the menu read, Plus, then 1.5 s"
+             >:: dismount_event ~riding:true ~sends:(menu_read @ [ mount ]);
+             "a dismount event on foot already: no Plus"
+             >:: dismount_event ~riding:false ~sends:menu_read;
            ]
          @ [
              "talk presses A until a dialog, then mashes to the overworld"
