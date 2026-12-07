@@ -132,21 +132,41 @@ or modes (its board does not move by itself, so it needs them less).
 
 ```ocaml
 module type MINIGAME = sig
-  type observation          (* what one look gives: cells, entities, landmarks *)
-  type memory               (* what the minigame keeps between looks: tracks, scenery, pose *)
+  type look                 (* one frame's readings *)
+  type observation          (* what the minigame makes of it, with its memory *)
+  type memory               (* kept between looks: cursor, tool, tracks, scenery, pose, goal *)
   type action               (* one move: strike (col, row, tool); hold (heading, ms) *)
-  val observe : look -> observation option        (* None: not the minigame's screen *)
-  val progress : observation -> memory -> progress (* done of total, budget left *)
-  val decide : memory -> observation -> mode * action  (* pure *)
+  type press                (* one console input *)
+  val observe : memory -> step:int -> look -> observation sighting  (* Playing obs | Ended why *)
+  val progress : memory -> observation -> progress                 (* done of total, budget left *)
+  val decide : memory -> stalled:bool -> observation -> action decision
+                            (* pure: Move (mode, action) | Done *)
+  val inputs : memory -> action -> press input list                 (* Press p | Wait_ms n *)
+  val notes : memory -> observation -> action -> string list        (* the move's log lines *)
   val remember : memory -> observation -> action -> memory
 end
 
 type progress = { done_ : int; total : int; budget_left : int option }
-type mode = Act | Search | Recover | Done
+type mode = Act | Search | Recover
 ```
 
-The loop (`Minigame_loop.Make (M)`) owns: look → observe → score (progress before and after) →
-decide → act through `game_steps` → log, stall counting (N misses → `Recover`), the time per stage,
+Learned from porting mining (#919):
+
+- Reading a frame needs the memory and the step: mining's observation joins the new grid
+  with its cursor, last grid, hit counts and integrity count, and ends the wall when the tool
+  panel is gone only after a few moves. A look the minigame cannot play is `Ended why`, not
+  `None`.
+- Done is a decision, not a mode with an action beside it.
+- Which presses a move takes depends on the memory (where the cursor is, which tool is
+  selected), so the minigame turns an action into `inputs`; the simulator then checks the exact
+  presses, not only the moves.
+- A stall: the loop counts moves without progress and, past `stall_after`, passes
+  `~stalled:true` to `decide`; the minigame picks the recover move. Mining sets no limit.
+- The loop logs the minigame's own `notes` and the end; step times go into the outcome
+  (elapsed, slowest step), so a port keeps its log lines.
+
+The loop (`Minigame_loop.Make (M)`, `src/engine/minigame_loop`) owns: look → observe → score
+(progress before and after) → decide → act through `game_steps` (look, act, wait, now, log) → log, stall counting (N misses → `Recover`), the time per stage,
 and the failures. It names no game. A minigame's simulator implements the same `game_steps` over
 a model of the board or pen, so `decide` is tested offline the way mining's solver is today.
 
