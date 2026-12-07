@@ -1,0 +1,12 @@
+(test
+ (name test_ctl_readers)
+ (deps
+  (glob_files ../../readers/test/fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.effects
+  gamepilot.ctl_script
+  gamepilot.swsh_ctl_readers
+  image_probe_fixtures))

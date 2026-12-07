@@ -47,8 +47,20 @@ val commands : step -> Wire.command list
 type reader = {
   name : string;
   doc : string;
-  read : unit -> (string * string) list;
+  read : picture:Wire.box -> (string * string) list;
 }
-(** A reader [read NAME] runs once on the current frame (a game's, picked by its
-    rules): its name, a line saying what it reads, and the reading as
-    [field: value] pairs, in the effect context. *)
+(** A reader [read NAME] runs once on the current frame: its name, a line saying
+    what it reads, and the reading as [field: value] pairs, in the effect
+    context, given where the game picture sits in the frame ([hello]'s
+    viewport). *)
+
+val game_readers : game:string -> reader list -> reader list
+(** A game's readers named [<game>_<name>] ([frlg_battle], [swsh_battle_menu]),
+    so readers of different games never share a name in the one table
+    [gamepilot ctl read] looks in, and a reader read on the console names the
+    game it is for. *)
+
+val find_reader : reader list -> string -> (reader, string) result
+(** The reader of that exact name; [Error "unknown reader NAME"] when there is
+    none, which also names the readers that are [NAME] behind a game's prefix
+    ([battle]: [frlg_battle]). Never another game's reader by a shorter name. *)

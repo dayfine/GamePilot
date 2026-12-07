@@ -47,10 +47,12 @@ done
 ctl() { "$gamepilot" ctl --port "$port" "$@" 2>&1 || true; }
 
 check "status: the lease is free" "input lease: free" "$(ctl status)"
-read_out=$(ctl read start_menu)
+read_out=$(ctl read frlg_start_menu)
 check "read start_menu: open" "open: yes" "$read_out"
 check "read start_menu: the rows' names" "rows: .*BAG.*SAVE" "$read_out"
 check "an unknown reader" "error 1 read nothing: unknown reader nothing" "$(ctl read nothing)"
+check "a reader without its game" "unknown reader start_menu; each reader names its game: frlg_start_menu" \
+    "$(ctl read start_menu)"
 check "press takes the lease and ends" "ok 1 press A" "$(ctl --owner tester press A --hold 50 --wait 100)"
 check "shot" "ok 1 shot" "$(ctl shot "$tmp/menu.png")"
 [ -s "$tmp/menu.png" ] && echo "ok   shot wrote a PNG" || { echo "FAIL no PNG"; failures=$((failures + 1)); }
@@ -64,7 +66,7 @@ check "another press is refused, naming the holder" \
     "refused: input lease held by holder (gamepilot-ctl/0.1), held [0-9]* s" \
     "$(ctl --owner other press A)"
 check "status names the holder" "input lease: holder" "$(ctl status)"
-check "reads need no lease" "open: yes" "$(ctl read start_menu)"
+check "reads need no lease" "open: yes" "$(ctl read frlg_start_menu)"
 wait "$holder"
 check "the script ran every line" "ok 2 press B 50 50.*ok 3 wait 3000.*ok 4 dpad DOWN 2" \
     "$(tr '\n' ' ' <"$tmp/hold.out")"

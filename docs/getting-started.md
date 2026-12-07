@@ -98,7 +98,7 @@ bridge (47801: the port the bridge printed) and read the Start menu with `gamepi
 
 ```sh
 daemon/build/gamepilot_daemon --backend mgba --mgba-port 47801
-cd src && opam exec -- dune exec -- gamepilot ctl read start_menu
+cd src && opam exec -- dune exec -- gamepilot ctl read frlg_start_menu
 ```
 
 ## What you see

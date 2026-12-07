@@ -7,7 +7,7 @@
 type reader = Ctl_script.reader = {
   name : string;
   doc : string;
-  read : unit -> (string * string) list;
+  read : picture:Wire.box -> (string * string) list;
 }
 (** A reader [read NAME] runs (Ctl_script.reader), re-exported so the table's
     records can be written here. *)
