@@ -124,6 +124,7 @@ add_library(gamepilot_core STATIC
   src/rpc.cpp
   src/run_history.cpp
   src/run_journal.cpp
+  src/run_scope.cpp
   src/schedule.cpp
   src/sent_results.cpp
   src/server.cpp
@@ -189,7 +190,7 @@ enable_testing()
 foreach(test blob_find_test board_session_test contracts_test holder_watch_test
              input_lease_test input_record_test keep_awake_test
              lockstep_speed_test probes_test
-             run_history_test stop_grace_test
+             run_history_test run_scope_test stop_grace_test
              switch_backend_test
              switch_geometry_test video_capture_test view_source_test watch_test
              watch_registry_test)

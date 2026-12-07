@@ -398,6 +398,35 @@ let () =
     | Effects.Holds m -> m.seq = 502
     | Effects.Timeout -> false)
 
+(* v1.29: a run's log as a console session's daemon routes it, hours into the
+   daemon's life: the run's connection is not the first, its t_ms and seq are
+   far from 0, the holder set the viewport on a connection of its own, and the
+   daemon's keep-awake line sits between the run's. The replay follows the run,
+   and a wait times out on the log's own clock, 1 s after the frame before it. *)
+let () =
+  let routed =
+    [
+      {|{"conn":36,"dir":"in","t_ms":36000000,"msg":{"jsonrpc":"2.0","id":1,"method":"viewport.set","params":{"viewport":"native"}}}|};
+      {|{"conn":37,"dir":"in","t_ms":36000001,"msg":{"jsonrpc":"2.0","id":1,"method":"hello","params":{"protocol":1,"client":"gamepilot run","run":{"folder":"/runs/r","checkpoint":"01","record":"frames"}}}}|};
+      {|{"conn":37,"dir":"out","t_ms":36000001,"msg":{"jsonrpc":"2.0","id":1,"result":{"protocol":1,"daemon":"gamepilot-daemon/0.1","backend":{"kind":"mgba","game_code":"BPRE","frame_rate":59.7275,"width":240,"height":160,"viewport":{"x":0,"y":0,"w":1,"h":1},"game_size":{"width":240,"height":160}},"probe_kinds":["core.color_stats@1"]}}}|};
+      {|{"conn":37,"dir":"in","t_ms":36000002,"msg":{"jsonrpc":"2.0","id":2,"method":"backend.load_state","params":{"path":"state.ss"}}}|};
+      {|{"conn":37,"dir":"out","t_ms":36000003,"msg":{"jsonrpc":"2.0","id":2,"result":{"seq":2000000,"load":2}}}|};
+      {|{"dir":"daemon","t_ms":36000005,"msg":{"jsonrpc":"2.0","method":"keepawake","params":{"key":"B","idle_ms":180000}}}|};
+      {|{"conn":37,"dir":"out","t_ms":36000010,"msg":{"jsonrpc":"2.0","method":"frame","params":{"seq":2000001,"load":2,"t_ms":36000010,"probes":{}}}}|};
+      {|{"conn":37,"dir":"out","t_ms":36000600,"msg":{"jsonrpc":"2.0","method":"frame","params":{"seq":2000037,"load":2,"t_ms":36000600,"probes":{}}}}|};
+      {|{"conn":37,"dir":"out","t_ms":36001200,"msg":{"jsonrpc":"2.0","method":"frame","params":{"seq":2000073,"load":2,"t_ms":36001200,"probes":{}}}}|};
+    ]
+  in
+  let waited () =
+    ignore (Effects.load_state "state.ss" : int);
+    let first = Effects.await ~timeout_ms:1000 (fun _ -> true) in
+    (first, Effects.await ~timeout_ms:1000 (fun _ -> false))
+  in
+  expect "a routed run log far from 0 replays on its own clock"
+    (match Replay.run (log_of_lines routed) waited with
+    | Effects.Holds m, Effects.Timeout -> m.seq = 2_000_001
+    | _ -> false)
+
 (* v1.12: a press with sticks shows them when it diverges from the log. *)
 let () =
   let log = log_of_lines (hello @ submit_b1) in

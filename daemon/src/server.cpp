@@ -23,8 +23,6 @@ constexpr double kMaxLagMs = 250;
 // Longest wait between two network polls while pacing.
 constexpr double kMaxPollMs = 50;
 // Recorded frames: one a second, 640 wide (Watch-Page.md, Recording).
-constexpr double kRecordEveryMs = 1000;
-constexpr int kRecordWidth = 640;
 // Longest wait for a captured frame before the live loop polls the network
 // and the input schedule again.
 constexpr double kLivePollMs = 5;
@@ -59,33 +57,23 @@ Server::Server(Backend& backend, ServerOptions options, const Clock& clock)
     }
   }
   rebase_pacing();
-  const double clock_zero_unix_ms =
-      static_cast<double>(unix_now_ms()) - clock_.now_ms();
+  clock_zero_unix_ms_ = static_cast<double>(unix_now_ms()) - clock_.now_ms();
   const bool record =
       options_.record != RecordMode::kOff && !options_.run_folder.empty();
   if (!options_.run_folder.empty()) {
     journal_.emplace(options_.run_folder,
-                     DaemonRecord{backend_.info().kind, clock_zero_unix_ms,
+                     DaemonRecord{backend_.info().kind, clock_zero_unix_ms_,
                                   record, options_.keepawake.idle_ms / 1000},
                      options_.checkpoint);
     if (options_.record == RecordMode::kOnInput) {
-      input_record_.emplace(options_.run_folder, clock_zero_unix_ms);
+      input_record_.emplace(options_.run_folder, clock_zero_unix_ms_);
     }
   }
   if (options_.watch) {
     start_watch();
-  } else if (record) {
-    record_stream_ = std::make_unique<FrameStream>(options_.stream);
   }
   if (record) {
-    stream()->record_to(
-        RecordOptions{options_.run_folder + "/frames", kRecordEveryMs,
-                      kRecordWidth, clock_zero_unix_ms,
-                      options_.record_max_bytes,
-                      options_.record == RecordMode::kAlways});
-    std::fprintf(stderr, "daemon: recording frames to %s/frames%s\n",
-                 options_.run_folder.c_str(),
-                 options_.record == RecordMode::kOnInput ? " (on input)" : "");
+    record_frames(options_.run_folder, options_.record);
   }
   if (keep_awake_.on()) {
     std::fprintf(stderr,
@@ -103,7 +91,7 @@ FrameStream* Server::stream() {
 }
 
 void Server::update_recording_active() {
-  if (options_.record != RecordMode::kOnInput) {
+  if (record_mode() != RecordMode::kOnInput) {
     return;
   }
   FrameStream* frames = stream();
@@ -187,10 +175,10 @@ void Server::run(const std::atomic<bool>& stop) {
   } else {
     run_lockstep(stop);
   }
-  if (input_record_) {
+  if (InputRecord* record = inputs()) {
     const double now =
         backend_.info().timing == Timing::kLive ? clock_.now_ms() : game_ms();
-    input_record_->release(now);
+    record->release(now);
   }
 }
 
@@ -201,14 +189,15 @@ void Server::run_live(const std::atomic<bool>& stop) {
     for (const KeySegment& segment : live_schedule_.take_due(now)) {
       const double dispatch_ms = clock_.now_ms();
       backend_.queue_keys(segment.keys, segment.sticks, segment.ms);
-      if (!segment.keep_awake && input_record_) {
+      InputRecord* record = inputs();
+      if (!segment.keep_awake && record != nullptr) {
         if (segment.ms > 0) {
-          input_record_->record(dispatch_ms, segment.keys, segment.sticks);
+          record->record(dispatch_ms, segment.keys, segment.sticks);
         } else if (!live_schedule_.next_event_ms().has_value()) {
           // A 0 ms cooldown segment (e.g. Drive by Hand stick taps) may pop
           // one pass after take_finished() already popped its batch; write
           // the return to neutral once no further event is queued.
-          input_record_->release(dispatch_ms);
+          record->release(dispatch_ms);
         }
       }
       if (segment.batch_start && wire_log_.is_open()) {
@@ -229,8 +218,8 @@ void Server::run_live(const std::atomic<bool>& stop) {
       send_batch_done(done.batch_id, backend_.seq(), now);
     }
     if (!finished.empty() && !live_schedule_.next_event_ms().has_value() &&
-        input_record_) {
-      input_record_->release(now);
+        inputs() != nullptr) {
+      inputs()->release(now);
     }
     keep_awake();
   }
@@ -319,8 +308,9 @@ void Server::step_frame() {
   if (sent_mask_ != mask) {
     backend_.set_keys(mask);
     sent_mask_ = mask;
-    if (input_record_ && (!batch_owners_.empty() || input_record_->held())) {
-      input_record_->record(game_ms(), mask, Sticks{});
+    InputRecord* record = inputs();
+    if (record != nullptr && (!batch_owners_.empty() || record->held())) {
+      record->record(game_ms(), mask, Sticks{});
     }
   }
   const std::int64_t seq = backend_.step();
@@ -479,10 +469,10 @@ void Server::clear_input() {
   }
   try_backend("releasing every button", [this] { backend_.set_keys(0); });
   sent_mask_ = KeyMask{0};
-  if (input_record_) {
+  if (InputRecord* record = inputs()) {
     const double now =
         backend_.info().timing == Timing::kLive ? clock_.now_ms() : game_ms();
-    input_record_->release(now);
+    record->release(now);
   }
 }
 
@@ -502,6 +492,9 @@ void Server::replace_input() {
 // The connection's probes and templates go with it; its queued batches too
 // when it held the lease (only the holder submits).
 void Server::drop_client(ClientConnection& client, const char* reason) {
+  if (run_ && run_->conn == client.number) {
+    end_run();
+  }
   const bool held = lease_.release(client.number);
   std::fprintf(stderr, "daemon: client %d disconnected (%s)%s\n", client.number,
                reason, held ? "; lease released, batches dropped" : "");
@@ -613,6 +606,7 @@ void Server::handle_line(ClientConnection& client, const std::string& line) {
       request.emplace(decode_request(message));
       id = request->id.clone();
       owner = take_lease(client, request->method);
+      attach_run(client, *request);
     } catch (const RpcError&) {
       log("in", message, client.number);
       throw;
@@ -696,6 +690,11 @@ pa::JsonObject Server::dispatch(ClientConnection& client,
     std::fprintf(stderr, "daemon: keep-awake set by client %d: %s\n",
                  client.number, setting.c_str());
     return keepawake_set_result(set.seconds, set.key);
+  }
+  // The run slot's holder says where the game picture sits (v1.29): for the
+  // hellos and subscribes that follow. It needs no lease, as keepawake.set.
+  if (method == "viewport.set") {
+    return set_viewport(request.params);
   }
   if (method == "backend.save_state") {
     const SaveParams save = decode_save(request.params);
@@ -875,16 +874,46 @@ void Server::send(ClientConnection& client, const pa::JsonValue& message) {
   }
 }
 
+namespace {
+
+bool is_frame(const pa::JsonValue& message) {
+  const pa::JsonObject* object = message.to_object();
+  const std::string* method =
+      object == nullptr ? nullptr : object->get_string("method");
+  return method != nullptr && *method == "frame";
+}
+
+void write_line(pa::FileIO& file, const std::string& line) {
+  file.write(line);
+  file.flush();
+}
+
+}  // namespace
+
+// An attached run's lines, and the daemon's own while it is attached, go to
+// its log; a session's log takes neither the run's lines nor any frame.
 void Server::log(const char* dir, const pa::JsonValue& message,
                  std::optional<int> conn,
                  const std::optional<std::string>& owner) {
-  if (!wire_log_.is_open()) {
+  const bool to_run = run_ && run_->log.is_open() &&
+                      (!conn.has_value() || *conn == run_->conn);
+  const bool run_line = run_ && conn.has_value() && *conn == run_->conn;
+  const bool to_main =
+      wire_log_.is_open() &&
+      !(options_.session_log && (run_line || is_frame(message)));
+  if (!to_run && !to_main) {
     return;
   }
-  wire_log_.write(to_line(wire_log_line(dir, clock_.now_ms(), message.clone(),
-                                        conn, owner)) +
-                  "\n");
-  wire_log_.flush();
+  const std::string line =
+      to_line(wire_log_line(dir, clock_.now_ms(), message.clone(), conn,
+                            owner)) +
+      "\n";
+  if (to_run) {
+    write_line(run_->log, line);
+  }
+  if (to_main) {
+    write_line(wire_log_, line);
+  }
 }
 
 }  // namespace gamepilot

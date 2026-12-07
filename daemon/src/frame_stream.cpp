@@ -136,7 +136,15 @@ bool FrameStream::add_viewer(Socket socket, int width) {
 
 void FrameStream::record_to(RecordOptions options) {
   record_active_ = options.active;
-  record_ = std::move(options);
+  record_ = std::make_shared<const RecordOptions>(std::move(options));
+  recorded_ms_ = -1e9;
+  mark_.clear();
+  record_capped_.store(false);
+}
+
+void FrameStream::stop_recording() {
+  record_ = nullptr;
+  mark_.clear();
 }
 
 std::string_view saved_frame_mark(std::string_view path) {
@@ -172,7 +180,7 @@ void FrameStream::offer(const cv::Mat& frame, std::int64_t seq,
       (!mark_.empty() ||
        (record_active_ && now_ms - recorded_ms_ >= record_->every_ms))) {
     job = RecordJob{true, now_ms, step_,
-                    mark_.empty() ? std::string(kRecordTick) : mark_};
+                    mark_.empty() ? std::string(kRecordTick) : mark_, record_};
     recorded_ms_ = now_ms;
     mark_.clear();
   }
@@ -242,38 +250,59 @@ int FrameStream::part_key(int width) const {
 
 // On the worker: the frame as a 640-wide JPEG in frames/, and its line in the
 // index. A frame that cannot be written is reported once and skipped.
+// On the worker: a new folder's counts and cap start again, its numbering
+// after the frames its index already lists.
+void FrameStream::start_recording_into(
+    std::shared_ptr<const RecordOptions> to) {
+  recording_into_ = std::move(to);
+  std::string index;
+  recorded_n_ = pa::file_to_string(
+                    recording_into_->dir + "/" + std::string(kRecordIndex),
+                    index)
+                    ? static_cast<std::int64_t>(
+                          std::count(index.begin(), index.end(), '\n'))
+                    : 0;
+  record_dir_ready_ = false;
+  record_warned_ = false;
+  total_recorded_bytes_ = 0;
+}
+
 void FrameStream::record(const cv::Mat& frame, std::int64_t seq,
                          const RecordJob& job) {
+  if (job.to != recording_into_) {
+    start_recording_into(job.to);
+  }
   if (record_capped_.load()) {
     return;
   }
+  const RecordOptions& record = *recording_into_;
   if (!record_dir_ready_) {
-    pa::Filesystem::create_directories(record_->dir);
+    pa::Filesystem::create_directories(record.dir);
     record_dir_ready_ = true;
   }
   const double start = clock_.now_ms();
-  const std::string jpeg = encode_stream_frame(frame, record_->width);
+  const std::string jpeg = encode_stream_frame(frame, record.width);
   RecordedFrame line{++recorded_n_,
                      seq,
                      job.t_ms,
-                     record_->clock_zero_unix_ms + job.t_ms,
+                     record.clock_zero_unix_ms + job.t_ms,
                      job.step,
                      job.why,
                      static_cast<std::int64_t>(jpeg.size())};
   pa::FileIO image;
   pa::FileIO index;
   const bool written =
-      image.open(record_->dir + "/" + recorded_frame_file(line.n),
+      image.open(record.dir + "/" + recorded_frame_file(line.n),
                  pa::FileMode::WRITE | pa::FileMode::BINARY) &&
       image.write(jpeg) == jpeg.size() &&
-      index.open(record_->dir + "/" + std::string(kRecordIndex),
+      index.open(record.dir + "/" + std::string(kRecordIndex),
                  pa::FileMode::APPEND | pa::FileMode::BINARY) &&
       index.write(recorded_frame_json(line) + "\n") > 0;
   if (!written) {
     if (!record_warned_) {
       record_warned_ = true;
       std::fprintf(stderr, "daemon: record: cannot write frame %lld in %s\n",
-                   static_cast<long long>(line.n), record_->dir.c_str());
+                   static_cast<long long>(line.n), record.dir.c_str());
     }
     recorded_n_--;
     return;
@@ -282,13 +311,13 @@ void FrameStream::record(const cv::Mat& frame, std::int64_t seq,
   record_encode_ms_ += clock_.now_ms() - start;
   recorded_bytes_ += line.bytes;
   total_recorded_bytes_ += line.bytes;
-  if (record_->max_bytes > 0 && total_recorded_bytes_ >= record_->max_bytes) {
+  if (record.max_bytes > 0 && total_recorded_bytes_ >= record.max_bytes) {
     record_capped_.store(true);
     std::fprintf(stderr,
                  "daemon: record: cap reached (%lld bytes, limit %lld bytes); "
                  "stopping frame recording\n",
                  static_cast<long long>(total_recorded_bytes_),
-                 static_cast<long long>(record_->max_bytes));
+                 static_cast<long long>(record.max_bytes));
   }
 }
 
@@ -297,7 +326,7 @@ void FrameStream::report_record(double now_ms) {
   constexpr double kRecordReportMs = 60000;
   constexpr double kMsPerHour = 3600000;
   constexpr double kBytesPerMb = 1e6;
-  if (!record_ || now_ms - record_report_ms_ < kRecordReportMs) {
+  if (!recording_into_ || now_ms - record_report_ms_ < kRecordReportMs) {
     return;
   }
   const double span = now_ms - record_report_ms_;

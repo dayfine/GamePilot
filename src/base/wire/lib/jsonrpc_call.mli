@@ -7,9 +7,10 @@ type json = Yojson.Safe.t
 
 (** A request's method and its params: what a client asks the daemon to do. *)
 type call =
-  | Hello of { protocol : int; client : string }
+  | Hello of { protocol : int; client : string; run : Hello_run.t option }
       (** [hello]: the protocol version the client speaks and its name, which
-          the daemon shows in [status] and the lease *)
+          the daemon shows in [status] and the lease; with [run] (v1.29), the
+          folder its records go to *)
   | Load_state of { path : string }
       (** [backend.load_state]: load the emulator save state at [path] *)
   | Reset
@@ -51,6 +52,9 @@ type call =
       (** [keepawake.set] (v1.26): the console's holder says which keep-awake is
           in force: after [seconds] with no input (0 = off), press [key] (a
           button, or ["RStickNudge"]) *)
+  | Viewport_set of { viewport : string }
+      (** [viewport.set] (v1.29): where the game picture sits from now on, as
+          the daemon's [--viewport] takes it *)
 
 val method_name : call -> string
 (** The call's method on the wire, e.g. ["backend.load_state"]. *)

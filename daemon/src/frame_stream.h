@@ -107,14 +107,18 @@ class FrameStream {
   bool add_viewer(Socket socket, int width);
   int viewers() const { return viewer_count_.load(); }
 
-  // On the frame loop's thread, before any frame: records from now on.
+  // On the frame loop's thread: records into `options.dir` from now on, in
+  // place of any recording before (a run attached to a console's session,
+  // v1.29); a folder recorded into before goes on from its last frame.
   void record_to(RecordOptions options);
-  bool recording() const { return record_.has_value(); }
+  // On the frame loop's thread: records nothing from now on.
+  void stop_recording();
+  bool recording() const { return record_ != nullptr; }
   // On the frame loop's thread: pause or resume periodic tick recording
   // (used by --record-on-input so idle sessions write no frames).
   void set_recording_active(bool active) { record_active_ = active; }
   bool recording_active() const {
-    return record_.has_value() && record_active_ && !record_capped_.load();
+    return record_ != nullptr && record_active_ && !record_capped_.load();
   }
   bool record_capped() const { return record_capped_.load(); }
   // On the frame loop's thread: the step the next recorded frames belong to,
@@ -149,10 +153,12 @@ class FrameStream {
     double t_ms = 0;
     std::string step;
     std::string why;
+    std::shared_ptr<const RecordOptions> to;  // where it goes
   };
 
   void work();
   void record(const cv::Mat& frame, std::int64_t seq, const RecordJob& job);
+  void start_recording_into(std::shared_ptr<const RecordOptions> to);
   void report_record(double now_ms);
   int part_key(int width) const;
   void encode(const cv::Mat& frame, std::int64_t seq);
@@ -166,7 +172,7 @@ class FrameStream {
   // The frame loop's.
   double offered_ms_ = -1e9;
   std::int64_t offered_seq_ = -1;
-  std::optional<RecordOptions> record_;  // set before the first frame
+  std::shared_ptr<const RecordOptions> record_;  // none: not recording
   bool record_active_ = true;
   double recorded_ms_ = -1e9;
   std::string step_;
@@ -200,6 +206,7 @@ class FrameStream {
   std::int64_t recorded_bytes_ = 0;
   std::int64_t total_recorded_bytes_ = 0;
   bool record_dir_ready_ = false;
+  std::shared_ptr<const RecordOptions> recording_into_;  // the worker's
 
   std::thread worker_;
 };

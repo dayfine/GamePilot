@@ -55,6 +55,10 @@ class SwitchBackend : public Backend {
   void drop_queued_keys() override;
   void replace_queued_keys() override;
   BackendHealth health() const override;
+  // On the server's thread, as info() is read.
+  void set_viewport(const Viewport& viewport) override {
+    info_.viewport = viewport;
+  }
 
  private:
   void capture_loop();

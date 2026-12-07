@@ -462,6 +462,21 @@ HelloParams decode_hello(const pa::JsonObject& params) {
   }
   hello.protocol = protocol.to_integer_default();
   hello.client = require_string(params, "client");
+  if (const pa::JsonValue* run = params.get_value("run")) {
+    const pa::JsonObject* object = run->to_object();
+    if (object == nullptr) {
+      throw RpcError(kInvalidParams, "param must be an object: run");
+    }
+    HelloRun scope{require_string(*object, "folder"),
+                   require_string(*object, "checkpoint"),
+                   require_string(*object, "record")};
+    if (scope.record != "frames" && scope.record != "none" &&
+        scope.record != "on_input") {
+      throw RpcError(kInvalidParams,
+                     "run.record must be frames, none or on_input");
+    }
+    hello.run = std::move(scope);
+  }
   return hello;
 }
 
@@ -717,6 +732,10 @@ KeepAwakeSetParams decode_keepawake_set(const pa::JsonObject& params) {
   return set;
 }
 
+ViewportSetParams decode_viewport_set(const pa::JsonObject& params) {
+  return ViewportSetParams{require_string(params, "viewport")};
+}
+
 pa::JsonValue result_message(const pa::JsonValue& id, pa::JsonObject result) {
   pa::JsonObject message;
   message["jsonrpc"] = "2.0";
@@ -739,6 +758,37 @@ pa::JsonValue error_message(const pa::JsonValue& id, const RpcError& error) {
   return message;
 }
 
+namespace {
+
+// `viewport` and `game_size`, as hello's backend and viewport.set give them.
+void add_picture(pa::JsonObject& object, const Viewport& picture_in_frame) {
+  const Box& picture = picture_in_frame.picture;
+  pa::JsonObject viewport;
+  viewport["x"] = picture.x;
+  viewport["y"] = picture.y;
+  viewport["w"] = picture.w;
+  viewport["h"] = picture.h;
+  object["viewport"] = std::move(viewport);
+  pa::JsonObject game_size;
+  game_size["width"] = static_cast<std::int64_t>(picture_in_frame.game_width);
+  game_size["height"] =
+      static_cast<std::int64_t>(picture_in_frame.game_height);
+  object["game_size"] = std::move(game_size);
+}
+
+}  // namespace
+
+pa::JsonObject viewport_set_result(const Viewport& viewport) {
+  pa::JsonObject result;
+  add_picture(result, viewport);
+  return result;
+}
+
+RpcError run_attached_refusal(int conn) {
+  return RpcError(kInvalidParams,
+                  "a run is attached on connection " + std::to_string(conn));
+}
+
 pa::JsonObject hello_result(const BackendInfo& backend) {
   pa::JsonObject info;
   info["kind"] = backend.kind;
@@ -746,17 +796,7 @@ pa::JsonObject hello_result(const BackendInfo& backend) {
   info["frame_rate"] = backend.frame_rate;
   info["width"] = static_cast<std::int64_t>(backend.width);
   info["height"] = static_cast<std::int64_t>(backend.height);
-  const Box& picture = backend.viewport.picture;
-  pa::JsonObject viewport;
-  viewport["x"] = picture.x;
-  viewport["y"] = picture.y;
-  viewport["w"] = picture.w;
-  viewport["h"] = picture.h;
-  info["viewport"] = std::move(viewport);
-  pa::JsonObject game_size;
-  game_size["width"] = static_cast<std::int64_t>(backend.viewport.game_width);
-  game_size["height"] = static_cast<std::int64_t>(backend.viewport.game_height);
-  info["game_size"] = std::move(game_size);
+  add_picture(info, backend.viewport);
   pa::JsonArray kinds;
   for (const std::string& kind : probe_kinds()) {
     kinds.push_back(kind);

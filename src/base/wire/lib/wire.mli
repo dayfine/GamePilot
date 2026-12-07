@@ -296,7 +296,7 @@ type error = Jsonrpc.error = {
 (** A request's method and its params: what a client asks the daemon to do
     ({!Jsonrpc_call.call}). *)
 type call = Jsonrpc_call.call =
-  | Hello of { protocol : int; client : string }
+  | Hello of { protocol : int; client : string; run : Hello_run.t option }
   | Load_state of { path : string }
   | Reset
       (** (v1.19) Resets the machine as its power switch would ([backend.reset],
@@ -332,6 +332,7 @@ type call = Jsonrpc_call.call =
       (** (v1.23) every button released and the daemon ended: its holder's way
           to stop it on every platform *)
   | Keepawake_set of { seconds : int; key : string }
+  | Viewport_set of { viewport : string }
       (** (v1.26) the keep-awake in force from now: [key] after [seconds] with
           no input, 0 = off; its holder's, on a connection of its own *)
 
@@ -479,6 +480,12 @@ module Shutdown = Shutdown
 
 module Keepawake = Keepawake
 (** The [keepawake.set] method's result (v1.26). *)
+
+module Hello_run = Hello_run
+(** The run a [hello] names: its folder for the connection's records (v1.29). *)
+
+module Viewport_setting = Viewport_setting
+(** The [viewport.set] method's result (v1.29). *)
 
 (** {1 Wire log} *)
 

@@ -68,6 +68,9 @@ struct ServerOptions {
   // `fast`); frame and batch_done t_ms stay game time (server.cpp).
   double speed = 1;
   std::string log_path;               // wire log; empty = none
+  // The log is a session's (--session-log, v1.29): no frame notifications, no
+  // attached run's lines (they go to its own folder).
+  bool session_log = false;
   std::optional<WatchOptions> watch;  // the watch page; none = off
   StreamOptions stream;               // its live frame
   // With a watch page: the registry folder its entry goes to (empty = none),
@@ -107,6 +110,18 @@ struct ClientConnection {
   // to emit a `gap` notification when seq skips.
   std::optional<FrameStamp> last_every_frame;
   TemplateStore templates;
+};
+
+// A run attached to the daemon by its connection's hello (v1.29, protocol/v1
+// "Run records"): its wire log lines, notes and frames go to its folder until
+// that connection closes.
+struct RunScope {
+  int conn = 0;
+  std::string folder;
+  RecordMode record = RecordMode::kOff;
+  pa::FileIO log;
+  std::optional<RunJournal> journal;
+  std::optional<InputRecord> inputs;
 };
 
 // What the watch page costs the frame loop, reported with the frame rate.
@@ -178,6 +193,20 @@ class Server {
   void step_frame();
   void rebase_pacing();
 
+  // Runs attached by hello (run_scope.cpp).
+  void attach_run(ClientConnection& client, const Request& request);
+  void start_run(int conn, const HelloRun& run);
+  void end_run();
+  // Frames into `folder`/frames by `mode`, or none: the daemon's own
+  // recording, or an attached run's in its place.
+  void record_frames(const std::string& folder, RecordMode mode);
+  RecordMode record_mode() const;
+  // Where inputs.tsv and the watch notes go: the attached run's, else the
+  // daemon's own; null for none.
+  InputRecord* inputs();
+  RunJournal* notes();
+  pa::JsonObject set_viewport(const pa::JsonObject& params);
+
   // The watch page (server_watch.cpp).
   void start_watch();
   bool take_watch_note(const pa::JsonValue& message);
@@ -244,6 +273,8 @@ class Server {
   std::optional<LogTail> log_tail_;
   double log_polled_ms_ = -1e9;
 
+  double clock_zero_unix_ms_ = 0;  // Unix ms at the daemon clock's 0
+  std::unique_ptr<RunScope> run_;    // the attached run, if any
   std::optional<RunJournal> journal_;  // with a run folder
   std::optional<InputRecord> input_record_;  // with a run folder
   double last_client_input_ms_ = -1e9;

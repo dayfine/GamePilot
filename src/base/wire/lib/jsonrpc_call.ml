@@ -3,7 +3,7 @@ open Json_fields
 type json = Yojson.Safe.t
 
 type call =
-  | Hello of { protocol : int; client : string }
+  | Hello of { protocol : int; client : string; run : Hello_run.t option }
   | Load_state of { path : string }
   | Reset
   | Save_state of { path : string }
@@ -23,6 +23,7 @@ type call =
   | Lease_release
   | Shutdown
   | Keepawake_set of { seconds : int; key : string }
+  | Viewport_set of { viewport : string }
 
 let method_name = function
   | Hello _ -> "hello"
@@ -40,11 +41,15 @@ let method_name = function
   | Lease_release -> "lease.release"
   | Shutdown -> "shutdown"
   | Keepawake_set _ -> "keepawake.set"
+  | Viewport_set _ -> "viewport.set"
 
 let hello_of_params what params =
   let* client = string_field what "client" params in
+  let* run =
+    optional_field (fun _ j -> Hello_run.of_json j) what "run" params
+  in
   let+ protocol = int_field what "protocol" params in
-  Hello { protocol; client }
+  Hello { protocol; client; run }
 
 let upload_template_of_params what params =
   let* png = string_field what "png" params in
@@ -107,6 +112,10 @@ let call_of_params what params =
       let* seconds = int_field what "seconds" params in
       let+ key = string_field what "key" params in
       Keepawake_set { seconds; key }
+  | "viewport.set" ->
+      Result.map
+        (fun viewport -> Viewport_set { viewport })
+        (string_field what "viewport" params)
   | m -> error "unknown method %S" m
 
 let call_of_json name params = call_of_params (name ^ ".params") params name
@@ -127,9 +136,16 @@ let lease_acquire_params owner ttl_ms take_over =
   let take = if take_over then [ ("take_over", `Bool true) ] else [] in
   `Assoc ((("owner", `String owner) :: ttl ttl_ms) @ take)
 
+(* [run] only when given, so a tool's hello reads as it always did. *)
+let hello_params protocol client run =
+  let field =
+    Option.fold ~none:[] ~some:(fun r -> [ ("run", Hello_run.to_json r) ])
+  in
+  `Assoc
+    ([ ("protocol", `Int protocol); ("client", `String client) ] @ field run)
+
 let params_of_call = function
-  | Hello { protocol; client } ->
-      `Assoc [ ("protocol", `Int protocol); ("client", `String client) ]
+  | Hello { protocol; client; run } -> hello_params protocol client run
   | Load_state { path } | Save_state { path } | Save_frame { path } ->
       `Assoc [ ("path", `String path) ]
   | Upload_template { png } -> `Assoc [ ("png", `String (Base64.encode png)) ]
@@ -144,4 +160,5 @@ let params_of_call = function
       lease_acquire_params owner ttl_ms take_over
   | Keepawake_set { seconds; key } ->
       `Assoc [ ("seconds", `Int seconds); ("key", `String key) ]
+  | Viewport_set { viewport } -> `Assoc [ ("viewport", `String viewport) ]
   | Reset | Cancel | Status | Lease_release | Shutdown -> `Assoc []

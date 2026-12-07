@@ -755,18 +755,50 @@ void check_errors() {
   CHECK(threw);
 }
 
+// Run records (v1.29): hello's run decodes; an unknown record is refused;
+// viewport.set decodes and its result reproduces the golden for the native
+// viewport; the run-attached refusal reproduces its golden error.
+void check_run_records(const std::map<std::string, pa::JsonValue>& files) {
+  const Request hello = decode_request(files.at("71-hello.run.request.json"));
+  const HelloParams params = decode_hello(hello.params);
+  CHECK(params.run.has_value() && params.run->checkpoint == "02.31" &&
+        params.run->record == "frames" &&
+        params.run->folder == "/runs/2026-12-07-console-a-02.31-1");
+  CHECK(!decode_hello(decode_request(files.at("01-hello.request.json")).params)
+             .run.has_value());
+  bool threw = false;
+  try {
+    decode_hello(parse_message(R"({"protocol":1,"client":"c","run":)"
+                               R"({"folder":"/r","checkpoint":"1",)"
+                               R"("record":"all"}})")
+                     .to_object_throw());
+  } catch (const RpcError& error) {
+    threw = error.code() == kInvalidParams;
+  }
+  CHECK(threw);
+  const Request set = decode_request(files.at("72-viewport_set.request.json"));
+  CHECK(set.method == "viewport.set" &&
+        decode_viewport_set(set.params).viewport == "native");
+  CHECK(viewport_set_result(native_switch_viewport()) ==
+        result_of(files.at("73-viewport_set.response.json")));
+  CHECK(error_message(pa::JsonValue(std::int64_t{71}),
+                      run_attached_refusal(3)) ==
+        files.at("74-error.run_attached.response.json"));
+}
+
 }  // namespace
 
 int main() {
   const auto files = load_contracts();
   // One per protocol/v1 golden file. The checks below index files by name,
   // so they run only when every one is there.
-  constexpr std::size_t kGoldenFiles = 70;
+  constexpr std::size_t kGoldenFiles = 74;
   CHECK(files.size() == kGoldenFiles);
   if (files.size() == kGoldenFiles) {
     check_requests(files);
     check_lease(files);
     check_keepawake_set(files);
+    check_run_records(files);
     check_upload(files);
     check_encoders(files);
     check_changed_results(files);

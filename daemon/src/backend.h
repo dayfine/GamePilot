@@ -130,6 +130,11 @@ class Backend {
   // replace_on_next_command()). Defaults to drop_queued_keys().
   virtual void replace_queued_keys() { drop_queued_keys(); }
 
+  // Where the game picture sits from now on (viewport.set, v1.29): for the
+  // hellos and subscribes that follow. Only a capture card's frame has a
+  // picture that moves (the Switch); elsewhere throws BackendError.
+  virtual void set_viewport(const Viewport& viewport);
+
   virtual BackendHealth health() const { return {}; }
 
   // A view-only source's picture: live, stale or covered (view_source.h);
@@ -148,6 +153,10 @@ inline std::optional<FrameStamp> Backend::next_frame(double) {
 
 inline void Backend::queue_keys(KeyMask, const Sticks&, double) {
   throw BackendError(info().kind + " is not a live backend");
+}
+
+inline void Backend::set_viewport(const Viewport&) {
+  throw BackendError(info().kind + "'s picture is its whole frame");
 }
 
 inline std::int64_t Backend::reset() {

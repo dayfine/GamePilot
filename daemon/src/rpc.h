@@ -62,9 +62,24 @@ struct Request {
   pa::JsonObject params;
 };
 
+// hello's run (v1.29): the folder this connection's records go to until it
+// disconnects, its label, and which frames to record ("frames", "none" or
+// "on_input").
+struct HelloRun {
+  std::string folder;
+  std::string checkpoint;
+  std::string record;
+};
+
 struct HelloParams {
   std::int64_t protocol = 0;
   std::string client;
+  std::optional<HelloRun> run;
+};
+
+// viewport.set (v1.29): a --viewport value.
+struct ViewportSetParams {
+  std::string viewport;
 };
 
 struct LoadStateParams {
@@ -172,6 +187,7 @@ LeaseAcquireParams decode_lease_acquire(const pa::JsonObject& params);
 // Also refuses a key that is no keep-awake key (keep_awake.h) and seconds
 // outside 0..kMaxKeepAwakeS.
 KeepAwakeSetParams decode_keepawake_set(const pa::JsonObject& params);
+ViewportSetParams decode_viewport_set(const pa::JsonObject& params);
 
 // Button name ("A", "Start", ..., "Home") to its KeyMask bit; 0 if unknown.
 KeyMask button_mask(const std::string& name);
@@ -240,6 +256,11 @@ pa::JsonValue stop_notification(const std::string& reason);
 pa::JsonObject shutdown_result();
 // keepawake.set's result (v1.26): the setting in force now.
 pa::JsonObject keepawake_set_result(long seconds, const std::string& key);
+// viewport.set's result (v1.29): the picture in force now, as hello gives it.
+pa::JsonObject viewport_set_result(const Viewport& viewport);
+// A second run's hello while one is attached (v1.29): -32602 naming its
+// connection.
+RpcError run_attached_refusal(int conn);
 // The daemon's keep-awake press (keep_awake.h), for the wire log's `daemon`
 // line: the key and how long the console was idle.
 pa::JsonValue keepawake_notification(const std::string& key, double idle_ms);

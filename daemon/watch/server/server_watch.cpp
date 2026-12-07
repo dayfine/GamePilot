@@ -103,15 +103,15 @@ bool Server::take_watch_note(const pa::JsonValue& message) {
     return true;
   }
   std::string json = to_line(pa::JsonValue(params->clone()));
-  if (journal_) {
+  if (RunJournal* journal = notes()) {
     if (*method == "watch.plan") {
-      journal_->plan(json);
+      journal->plan(json);
     } else if (*method == "watch.run") {
-      journal_->chain(json);
+      journal->chain(json);
     } else if (*method == "watch.counters") {
-      journal_->counters(json);
+      journal->counters(json);
     } else {
-      journal_->log_line(*params, static_cast<double>(unix_now_ms()));
+      journal->log_line(*params, static_cast<double>(unix_now_ms()));
     }
   }
   if (*method == "watch.plan") {

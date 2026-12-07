@@ -1,0 +1,16 @@
+{
+  "jsonrpc": "2.0",
+  "id": 72,
+  "result": {
+    "viewport": {
+      "x": 0.0,
+      "y": 0.0,
+      "w": 1.0,
+      "h": 1.0
+    },
+    "game_size": {
+      "width": 1920,
+      "height": 1080
+    }
+  }
+}
