@@ -5,7 +5,7 @@
     player, so a frame's positions are relative to the player. New code, no fork
     counterpart. *)
 
-type point = { x : float; y : float }
+type point = Screen_push.Screen_point.t = { x : float; y : float }
 (** A spot on a 1920x1080 frame, [y] down the screen. *)
 
 val usual_player : point
@@ -26,27 +26,22 @@ val nearest :
   Swsh_readers.Wooloo_flock.blob option
 (** The blob whose centre is nearest the player, or [None] for none. *)
 
-(** What a move is for. *)
-type kind =
+(** What a move is for ({!Screen_push.Push_plan.kind}). *)
+type kind = Screen_push.Push_plan.kind =
   | Approach
-      (** Far (more than 250 px) from the spot behind the target: straight
-          toward it, from below it or its far side, by {!hold_for} the distance.
-      *)
   | Sidestep
-      (** The player is level with or north of the target, in its column: step
-          sideways out of its way. *)
-  | Down  (** Walk south until the player is below the target. *)
-  | Align  (** Walk sideways into the target's column. *)
-  | Push  (** Below and in line: run north into it. *)
+  | Behind
+  | Align
+  | Push
 
 val kind_name : kind -> string
-(** ["approach"], ["sidestep"], ["down"], ["align"] or ["push"]. *)
+(** ["approach"], ["sidestep"], ["behind"], ["align"] or ["push"]. *)
 
-type move = {
+type move = Screen_push.Push_plan.move = {
   kind : kind;
-  heading_deg : float;  (** Stick heading, clockwise from screen up. *)
-  hold_ms : int;  (** How long the stick is held. *)
-  settle_ms : int;  (** How long to wait after it, for the flock to settle. *)
+  heading_deg : float;
+  hold_ms : int;
+  settle_ms : int;
 }
 (** One stick hold. *)
 
@@ -66,19 +61,15 @@ val describe : move -> Swsh_readers.Wooloo_flock.blob -> string
     ["push (980, 300) r 40: 0 deg 1200 ms, settle 1200 ms"]. *)
 
 val move_toward : player:point -> Swsh_readers.Wooloo_flock.blob -> move
-(** The next move for this target: {!Approach} the spot {!clearance_px} below it
-    when far, {!Sidestep} out of its column when level with or north of it, then
-    {!Down} and {!Align} to that spot, and {!Push} north. A push settles only
-    briefly, so the next look finds the player still behind the Wooloo. *)
+(** The next move to push this Wooloo north ({!Screen_push.Push_plan.next}). *)
 
 val ms_per_px : float
 (** Stick ms per frame pixel of distance, as {!hold_for} counts it. *)
 
 val move_aside :
   player:point -> toward_west:bool -> Swsh_readers.Wooloo_flock.blob -> move
-(** The next move to push a Wooloo sideways, west or east, as {!move_toward}
-    pushes north: to its far side, level with it, then a {!Push} toward the
-    side. *)
+(** The next move to push a Wooloo west or east: from its far side, stepping
+    south out of its row first. *)
 
 val ahead : player:point -> Swsh_readers.Wooloo_flock.blob -> bool
 (** Whether a blob is north of the player, within {!clearance_px} of its column

@@ -1,0 +1,3 @@
+(library
+ (name screen_push)
+ (public_name gamepilot.screen_push))

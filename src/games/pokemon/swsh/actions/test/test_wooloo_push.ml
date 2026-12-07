@@ -66,7 +66,7 @@ let test_down_below_the_target _ =
      312 ms south. *)
   assert_that
     (move_of (wool ~r:50. 1200. 560.))
-    (moves ("down", 180., 312, 150))
+    (moves ("behind", 180., 312, 150))
 
 let test_align_then_push _ =
   (* Below it and 200 px east of it: 500 ms west into its column. *)
@@ -91,7 +91,7 @@ let test_approach_far_wool _ =
     (moves ("approach", 303., 1200, 150));
   assert_that
     (aside ~toward_west:false (wool 300. 100.))
-    (moves ("align", 270., 1200, 150))
+    (moves ("behind", 270., 1200, 150))
 
 let test_hold_is_clamped _ =
   assert_that (Push.hold_for 10.) (equal_to ~printer:string_of_int 250);
@@ -231,6 +231,192 @@ let test_flock_start_frame _ =
         (near target.x 966., near target.y 340., Push.kind_name m.kind)
         (equal_to (true, true, "push"))
 
+(* The moves as planned before Push_plan, kept to check it plans the same. *)
+module Old = struct
+  module Wool = Swsh_readers.Wooloo_flock
+
+  type point = { x : float; y : float }
+  type kind = Approach | Sidestep | Down | Align | Push
+
+  let kind_name = function
+    | Approach -> "approach"
+    | Sidestep -> "sidestep"
+    | Down -> "down"
+    | Align -> "align"
+    | Push -> "push"
+
+  type move = {
+    kind : kind;
+    heading_deg : float;
+    hold_ms : int;
+    settle_ms : int;
+  }
+
+  let clearance_px = 90.
+  let level_px = 30.
+  let below_slack_px = 40.
+  let aligned_px = 45.
+  let ms_per_px = 2.5
+  let far_px = 250.
+
+  type times = {
+    shortest : int;
+    longest : int;
+    sidestep : int;
+    push : int;
+    after_push : int;
+    after_move : int;
+  }
+
+  let ms =
+    {
+      shortest = 250;
+      longest = 1200;
+      sidestep = 500;
+      push = 1200;
+      after_push = 300;
+      after_move = 150;
+    }
+
+  let north = 0.
+  let east = 90.
+  let south = 180.
+  let west = 270.
+
+  let hold_for px =
+    let held = int_of_float (px *. ms_per_px) in
+    max ms.shortest (min ms.longest held)
+
+  let sideways ~toward_east = if toward_east then east else west
+
+  let hold kind heading_deg hold_ms =
+    { kind; heading_deg; hold_ms; settle_ms = ms.after_move }
+
+  let degrees_per_half_turn = 180.
+  let full_turn = 360.
+
+  let approach ~player (spot : point) =
+    let dx = spot.x -. player.x and dy = spot.y -. player.y in
+    let d = Float.hypot dx dy in
+    if d <= far_px then None
+    else
+      let deg = Float.atan2 dx (-.dy) *. degrees_per_half_turn /. Float.pi in
+      let deg = Float.round (if deg < 0. then deg +. full_turn else deg) in
+      Some (hold Approach deg (hold_for d))
+
+  let or_else f = function Some m -> m | None -> f ()
+
+  let near_move ~player (target : Wool.blob) =
+    let dx = target.x -. player.x in
+    let behind = target.y +. target.radius +. clearance_px in
+    let in_column = Float.abs dx < target.radius +. clearance_px in
+    if player.y < target.y +. target.radius +. level_px && in_column then
+      hold Sidestep (sideways ~toward_east:(dx <= 0.)) ms.sidestep
+    else if player.y < behind -. below_slack_px then
+      hold Down south (hold_for (behind -. player.y))
+    else if Float.abs dx > aligned_px then
+      hold Align (sideways ~toward_east:(dx > 0.)) (hold_for (Float.abs dx))
+    else
+      {
+        kind = Push;
+        heading_deg = north;
+        hold_ms = ms.push;
+        settle_ms = ms.after_push;
+      }
+
+  let move_toward ~player (target : Wool.blob) =
+    let below = player.y > target.y +. target.radius +. level_px in
+    let spot =
+      { x = target.x; y = target.y +. target.radius +. clearance_px }
+    in
+    let far = if below then approach ~player spot else None in
+    or_else (fun () -> near_move ~player target) far
+
+  let near_aside ~player ~toward_west (target : Wool.blob) ~near_side ~behind_x
+      =
+    let dy = target.y -. player.y in
+    if near_side && Float.abs dy < target.radius +. level_px then
+      hold Sidestep south ms.sidestep
+    else if near_side then
+      hold Align
+        (sideways ~toward_east:toward_west)
+        (hold_for (Float.abs (behind_x -. player.x)))
+    else if Float.abs dy > aligned_px then
+      hold Align (if dy < 0. then north else south) (hold_for (Float.abs dy))
+    else
+      {
+        kind = Push;
+        heading_deg = sideways ~toward_east:(not toward_west);
+        hold_ms = ms.sidestep;
+        settle_ms = ms.after_push;
+      }
+
+  let move_aside ~player ~toward_west (target : Wool.blob) =
+    let s = if toward_west then 1. else -1. in
+    let reach = target.radius +. clearance_px in
+    let behind_x = target.x +. (s *. reach) in
+    let near_side = s *. (player.x -. target.x) < reach -. below_slack_px in
+    let spot = { x = behind_x; y = target.y } in
+    let far = if near_side then None else approach ~player spot in
+    or_else
+      (fun () -> near_aside ~player ~toward_west target ~near_side ~behind_x)
+      far
+end
+
+(* Every move of the old planner, over a grid of player spots, targets and
+   radii: Push_plan plans the same. Its two backward moves were "down" north
+   of a Wooloo and "align" beside one; both are "behind" now. *)
+let old_kind (m : Old.move) ~goal =
+  match m.kind with
+  | Old.Down -> "behind"
+  | Old.Align when m.heading_deg = Float.rem (goal +. 180.) 360. -> "behind"
+  | k -> Old.kind_name k
+
+let same_moves _ =
+  let range a b step =
+    List.init (((b - a) / step) + 1) (fun i -> a + (i * step))
+  in
+  let player = { Push.x = 960.; y = 575. }
+  and old_player = { Old.x = 960.; y = 575. } in
+  let checked = ref 0 in
+  List.iter
+    (fun r ->
+      List.iter
+        (fun x ->
+          List.iter
+            (fun y ->
+              let b =
+                wool ~r:(float_of_int r)
+                  (float_of_int x +. 0.5)
+                  (float_of_int y)
+              in
+              let check name goal (o : Old.move) (n : Push.move) =
+                incr checked;
+                assert_that
+                  (Push.kind_name n.kind, n.heading_deg, n.hold_ms, n.settle_ms)
+                  (equal_to
+                     ~msg:
+                       (Printf.sprintf "%s at (%.1f, %.0f) r %d" name b.x b.y r)
+                     ~printer:(fun (k, h, ms, s) ->
+                       Printf.sprintf "%s %.0f %d %d" k h ms s)
+                     (old_kind o ~goal, o.heading_deg, o.hold_ms, o.settle_ms))
+              in
+              check "north" 0.
+                (Old.move_toward ~player:old_player b)
+                (Push.move_toward ~player b);
+              List.iter
+                (fun toward_west ->
+                  check
+                    (if toward_west then "west" else "east")
+                    (if toward_west then 270. else 90.)
+                    (Old.move_aside ~player:old_player ~toward_west b)
+                    (Push.move_aside ~player ~toward_west b))
+                [ true; false ])
+            (range 0 1080 15))
+        (range 300 1620 15))
+    [ 20; 40; 75; 150 ];
+  assert_that !checked (equal_to ~printer:string_of_int (4 * 89 * 73 * 3))
+
 let () =
   run_test_tt_main
     ("wooloo_push"
@@ -244,6 +430,7 @@ let () =
            "down" >:: test_down_below_the_target;
            "align then push" >:: test_align_then_push;
            "approach far wool" >:: test_approach_far_wool;
+           "same moves as before" >:: same_moves;
            "hold clamped" >:: test_hold_is_clamped;
            "sweep goals" >:: test_sweep_goals;
            "sweep steps" >:: test_sweep_steps;
