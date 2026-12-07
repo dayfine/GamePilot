@@ -53,15 +53,15 @@ let keep_event_state setup cp log =
 
 let run_checkpoint setup ?picture cp watch log () =
   match
-    Frlg_checkpoints.Checkpoint_run.run ?end_at:cp.end_at
+    Frlg_checkpoints.Checkpoint_run.run ?at:cp.at ?end_at:cp.end_at
       ~on_event:(Frlg_checkpoints.Plan_watch.on_event watch)
       ?from_event:cp.partial
       ?keep_event_state:(keep_event_state setup cp log)
       (options setup ?picture cp log)
       setup.world cp.plan
-    |> Result.map (fun () -> goal_after cp log)
+    |> Result.map (fun at -> (goal_after cp log, at))
   with
-  | Ok goal -> (Passed { goal }, Console_runs.Passed)
+  | Ok (goal, at) -> (Passed { goal; at }, Console_runs.Passed)
   | Error failure ->
       (of_failure failure, Console_runs.outcome_of_failure failure.reason)
 
@@ -198,7 +198,7 @@ let ending_of setup cp name outcome =
   let name = name ^ partial_note cp in
   let cap = capped_note setup cp in
   match outcome with
-  | Passed { goal } ->
+  | Passed { goal; _ } ->
       Series_daemons.format_ending ~name
         ~suffix:(Run_line.goal_note goal ^ cap)
         (Ok ())

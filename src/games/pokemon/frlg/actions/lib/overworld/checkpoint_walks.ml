@@ -76,6 +76,23 @@ let walk_to ?watch_trainers ?avoid_holes t (target : Pokemon_engine.Pose.grid) =
   | None -> Error no_position
   | Some at -> walk_from ?watch_trainers ?avoid_holes t at target
 
+let route_outdoors w (at : Pokemon_engine.Pose.observed) =
+  Result.bind (Route_target.place_of w at) (fun from ->
+      Route_target.plan_outdoors w ~from ~facing:at.faces
+      |> Result.map (fun legs -> (from, legs)))
+
+let walk_outdoors_from t at =
+  match route_outdoors t.world at with
+  | Error e -> Error (Failure.cause ~repeats:true "no_route" e)
+  | Ok route ->
+      Result.map (arrived t)
+        (walk_legs ~watch_trainers:false ~world_of:Fun.id t at route)
+
+let walk_outdoors t =
+  match t.at with
+  | None -> Error no_position
+  | Some at -> walk_outdoors_from t at
+
 (* The plan's [step] (Route_step.step). *)
 let step_from t (at : Pokemon_engine.Pose.observed) direction =
   match Route_target.place_of t.world at with

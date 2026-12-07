@@ -95,6 +95,7 @@ let make_game setup ~log ~picture : B.Game.t =
     game_actions = [];
     flag_holds = (fun _ -> false);
     position = (fun () -> None);
+    pose_matches = None;
     move_to_start = None;
     between_rounds = (fun () -> Ok ());
     save = own_saves ~log;

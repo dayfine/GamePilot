@@ -81,6 +81,7 @@ let make ~log ~picture ~moves t : Game.t =
     game_actions = [ (action, bank ~log ~picture ~moves t) ];
     flag_holds = (fun _ -> false);
     position = (fun () -> None);
+    pose_matches = None;
     move_to_start = None;
     between_rounds = (fun () -> Ok ());
     save = no_handler ("save (Pokémon HOME saves inside " ^ action ^ ")");

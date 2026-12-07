@@ -29,3 +29,13 @@ val plan :
   (Connected_maps.place Grid_planning.Leg.t list, string) result
 (** The cheapest legs to the target, ending facing its way when it names one; an
     error names the target when its map is not loaded or no walk reaches it. *)
+
+val is_outdoors : Frlg_steps.world -> string -> bool
+(** Whether the named map is loaded and outdoors where Fly works. *)
+
+val plan_outdoors :
+  Frlg_steps.world ->
+  from:Connected_maps.place ->
+  facing:Direction.t option ->
+  (Connected_maps.place Grid_planning.Leg.t list, string) result
+(** The cheapest legs from [from] to any outdoor map where Fly works. *)

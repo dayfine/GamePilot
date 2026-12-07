@@ -45,8 +45,8 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
   (* The event's declared_after against where the game reads the player. *)
   let check_declared (game : Game.t) (event : Plan.event) =
     match (event.declared_after, game.position ()) with
-    | Some declared, Some observed when not (T.Pose.matches declared observed)
-      ->
+    | Some declared, Some observed
+      when not (Game.pose_matches game declared observed) ->
         Error (Failure.Not_at_declared { declared; observed })
     | _ -> Ok ()
 
@@ -105,7 +105,7 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
   (* The end check's verdict: [Ok] or the failure reason. *)
   let end_verdict (game : Game.t) declared =
     match game.position () with
-    | Some observed when T.Pose.matches declared observed -> Ok ()
+    | Some observed when Game.pose_matches game declared observed -> Ok ()
     | observed -> Error (Failure.Not_at_end { declared; observed })
 
   (* After the last event: the player stands at [declared], and a game that

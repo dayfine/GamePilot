@@ -23,7 +23,7 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
   let verify_after_move ~say (game : Game.t) (checkpoint : Plan.checkpoint)
       declared =
     match game.position () with
-    | Some observed when T.Pose.matches declared observed ->
+    | Some observed when Game.pose_matches game declared observed ->
         log_start ~say checkpoint.checkpoint_id declared [ Text ": holds" ];
         Ok ()
     | observed ->
@@ -48,7 +48,7 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
   let check_declared ~require_known ~say (game : Game.t)
       (checkpoint : Plan.checkpoint) declared =
     match game.position () with
-    | Some observed when T.Pose.matches declared observed ->
+    | Some observed when Game.pose_matches game declared observed ->
         log_start ~say checkpoint.checkpoint_id declared [ Text ": holds" ];
         Ok ()
     | None when not require_known -> Ok ()

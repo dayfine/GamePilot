@@ -87,10 +87,11 @@ val run :
   options ->
   Frlg_overworld.Frlg_steps.world ->
   Pokemon_engine.Plan.t ->
-  (unit, Pokemon_engine.Failure.t) result
+  (Pokemon_engine.Pose.observed option, Pokemon_engine.Failure.t) result
 (** Runs the checkpoint (or [from_event]'s events) and checks its
-    postconditions. [at] sets the known position before the start check;
-    [end_at] is the required end pose; [actions] precede FireRed's. *)
+    postconditions, returning the reckoned ending position on success. [at] sets
+    the known position before the start check; [end_at] is the required end
+    pose; [actions] precede FireRed's. *)
 
 val goal_holds :
   log:(string -> unit) -> id:string -> Pokemon_engine.Postconditions.t -> bool

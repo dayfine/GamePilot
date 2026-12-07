@@ -38,7 +38,7 @@ let start_and_partial (setup : Run.setup) id (plan : Plan.t) =
            plan.checkpoint events)
 
 (* The checkpoint [id], its end declared by [next]'s plan. *)
-let checkpoint ~plan_dir ~first (setup : Run.setup) id ~next =
+let checkpoint ~plan_dir ~first ~at (setup : Run.setup) id ~next =
   let* plan = load_plan ~plan_dir id in
   let apply =
     Option.map
@@ -60,6 +60,7 @@ let checkpoint ~plan_dir ~first (setup : Run.setup) id ~next =
     {
       Run.id;
       plan;
+      at;
       start_state;
       before;
       next_id;
@@ -163,8 +164,10 @@ let last_pass runs =
     (fun (record, o) -> match o with Run.Passed _ -> Some record | _ -> None)
     (List.rev runs)
 
-let on_pass ?passed (setup : Run.setup) (cp : Run.checkpoint) ~next runs =
+let on_pass ?passed ~last_at (setup : Run.setup) (cp : Run.checkpoint) ~next
+    runs =
   Option.iter (fun f -> Option.iter f (last_pass runs)) passed;
+  last_at := Run.carried_position setup cp runs;
   if cp.id <> Census_command.id then census_stale setup;
   if Event_range.keeps_end (Run.partial_range cp) setup.policy then
     keep_uncapped_end setup cp.id ~next runs
@@ -176,18 +179,19 @@ let on_pass ?passed (setup : Run.setup) (cp : Run.checkpoint) ~next runs =
    (Engine_series.Round_trials). *)
 
 let round_of : Run.outcome -> Round_trials.round = function
-  | Passed { goal } -> Round_passed { goal_met = goal = Some true }
+  | Passed { goal; _ } -> Round_passed { goal_met = goal = Some true }
   | Failed { at; reason; _ } -> Round_failed (at ^ ": " ^ reason)
 
 (* The round after a passing one starts from its end: on mGBA its end.ss. *)
 let after_round (setup : Run.setup) (cp : Run.checkpoint) (record, outcome) =
   match (setup.backend, outcome) with
-  | Daemon_process.Mgba _, Run.Passed _ ->
-      { cp with start_state = Run_record.path record "end.ss" }
+  | Daemon_process.Mgba _, Run.Passed { at; _ } ->
+      { cp with start_state = Run_record.path record "end.ss"; at }
+  | Switch _, Run.Passed { at; _ } -> { cp with at }
   | _ -> cp
 
-let rounds_ended (setup : Run.setup) (cp : Run.checkpoint) chain ~next runs
-    decision =
+let rounds_ended ~last_at (setup : Run.setup) (cp : Run.checkpoint) chain ~next
+    runs decision =
   let passed =
     match decision with
     | Round_trials.Goal_met _ | Capped _ -> true
@@ -199,12 +203,14 @@ let rounds_ended (setup : Run.setup) (cp : Run.checkpoint) chain ~next runs
     (Run.capped_note setup cp);
   chain :=
     Chain_progress.end_rounds !chain ~passed ~now_ms:(Run_record.now_ms ());
-  if passed then census_stale setup;
+  if passed then (
+    last_at := Run.carried_position setup cp runs;
+    census_stale setup);
   if passed && setup.policy.keeps_end then
     keep_uncapped_end setup cp.id ~next runs;
   passed
 
-let repeat ~chain ~run_trial (setup : Run.setup) (cp : Run.checkpoint)
+let repeat ~last_at ~chain ~run_trial (setup : Run.setup) (cp : Run.checkpoint)
     ~from_pass ~next (r : Plan.repeat) =
   let max_rounds = Option.value setup.max_rounds ~default:r.max_rounds in
   let capped = setup.common.grind_cap <> None in
@@ -235,19 +241,20 @@ let repeat ~chain ~run_trial (setup : Run.setup) (cp : Run.checkpoint)
     | Error e -> (Round_trials.Stopped e, runs)
   in
   let decision, runs = go cp ~from_pass [] in
-  rounds_ended setup cp chain ~next runs decision
+  rounds_ended ~last_at setup cp chain ~next runs decision
 
-let repeat_if_needed setup ~chain ~run_trial ((cp : Run.checkpoint), _)
+let repeat_if_needed ~last_at setup ~chain ~run_trial ((cp : Run.checkpoint), _)
     ~continuing_from_pass ~next =
   Option.map
-    (repeat ~chain ~run_trial setup cp ~from_pass:continuing_from_pass ~next)
+    (repeat ~last_at ~chain ~run_trial setup cp ~from_pass:continuing_from_pass
+       ~next)
     cp.plan.repeat
 
 let run_trial_of setup (cp, round) (trial_ctx : Series_chain.trial) ~progress =
   let n = Option.value round ~default:trial_ctx.number in
   attempts setup cp n ~trial_ctx ~progress
 
-let hooks_of ?passed ~plan_dir ~first (setup : Run.setup) :
+let hooks_of ?passed ~last_at ~plan_dir ~first (setup : Run.setup) :
     ( string,
       Run.checkpoint * int option,
       Run_record.t * Run.outcome )
@@ -258,23 +265,26 @@ let hooks_of ?passed ~plan_dir ~first (setup : Run.setup) :
       (fun id ~next ->
         Result.map
           (fun cp -> (cp, None))
-          (checkpoint ~plan_dir ~first setup id ~next));
+          (checkpoint ~plan_dir ~first ~at:!last_at setup id ~next));
     run_trial = run_trial_of setup;
     trial_of = (fun (_, o) -> Run.trial o);
     verdict_note = (fun (cp, _) -> Run.capped_note setup cp);
-    on_pass = (fun (cp, _) ~next runs -> on_pass ?passed setup cp ~next runs);
+    on_pass =
+      (fun (cp, _) ~next runs -> on_pass ?passed ~last_at setup cp ~next runs);
   }
 
 let run ?passed ~plan_dir (setup : Run.setup) ids ~after =
+  let last_at = ref None in
   let hooks =
-    hooks_of ?passed ~plan_dir
+    hooks_of ?passed ~last_at ~plan_dir
       ~first:(Option.value (List.nth_opt ids 0) ~default:"")
       setup
   in
   let passed =
     Series_runner.run ~mode:setup.mode ~policy:setup.policy
       ~now_ms:Run_record.now_ms ~log:print_endline ?after
-      ~override:(repeat_if_needed setup) hooks ids
+      ~override:(repeat_if_needed ~last_at setup)
+      hooks ids
   in
   Series_daemons.finish_series setup.daemons ~close_game:setup.close_game
     ?tile:setup.home_tile ~passed ()

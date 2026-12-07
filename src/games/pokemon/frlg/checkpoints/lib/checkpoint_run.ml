@@ -277,7 +277,8 @@ let run_with_center ?at ?end_at ?on_event ~actions ?from_event ?keep_event_state
           (Pokemon_engine.Postconditions.at_end checked)
       in
       Pokemon_engine.Runner.run ?end_at ?end_state ~on_event ?events game
-        checkpoint)
+        checkpoint
+      |> Result.map (fun () -> game.position ()))
 
 let run ?at ?end_at ?on_event ?(actions = []) ?from_event ?keep_event_state
     options world (plan : Pokemon_engine.Plan.t) =
