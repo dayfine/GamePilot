@@ -19,6 +19,9 @@ let channels = 3.
 (* Not the fork's 225: a card a tenth dimmer averages 216; other panels
    185 at most. *)
 let panel_min = 200.
+
+(* The edges average 100 a channel at most with a stddev of 12 at most: 61-76
+   with a spread under 7 on the fork's cards. *)
 let edge_max = 100.
 let edge_max_stddev = 12.
 

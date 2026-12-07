@@ -7,6 +7,8 @@ let upper =
   Switch.Native_box.of_fractions
     { left = 0.; top = 0.; width = 1.; height = upper_share }
 
+(* The bar's green, about (45, 198, 115); bright grass round the plate, about
+   (68, 160, 80), stays out. *)
 let green = [ Switch.Find_probe.filter { min = 0xff00af5a; max = 0xff5aff91 } ]
 let min_area = 150.
 
@@ -14,6 +16,7 @@ let probes ~picture =
   Switch.Find_probe.probe ~picture ~id upper
     (Wire.Blob_find.params ~filters:green ~min_area ())
 
+(* The player's own HP bar is about 63 wide; plates 105 to 115. *)
 let min_width = 80.
 let max_height = 24.
 let min_aspect = 4.
@@ -42,7 +45,10 @@ let half = 0.5
 let centre b =
   ((b.x +. (b.w *. half)) /. frame_width, (b.y +. (b.h *. half)) /. frame_height)
 
-(* The mark's box, as the fork truncates its pixel bounds. *)
+(* The mark's box, 0.6 to 1.5 bar widths right of the bar's left edge and 0.85
+   to 0.45 above its top, as the fork truncates its pixel bounds. The box
+   follows the bar, and a probe's box is fixed when it is subscribed: the mark
+   is read a frame after the bar. *)
 type mark_bounds = { left : float; right : float; top : float; bottom : float }
 
 let mark = { left = 0.6; right = 1.5; top = 0.85; bottom = 0.45 }

@@ -12,13 +12,18 @@ let box_width = side_px /. base_width
 let box_height = side_px /. base_height
 
 (* The ring of cells compared: centres 22 to 62 of the box's 66 px half
-   width. *)
+   width (148 cells, outside the player's arrow, inside the rim's icons). *)
 let half_width = 66.
 let inner_px = 22.
 let outer_px = 62.
 let ring_inner = inner_px /. half_width
 let ring_outer = outer_px /. half_width
+
+(* The fork's limit: a start darkened or brightened 20% scores under 22, the
+   same moved one cell 37, other frames 47.5 up. *)
 let match_max = 30.0
+
+(* Each channel of the ring is scaled to the reference's mean by 0.5 to 2. *)
 let max_gain = 2.0
 let centre i = ((float_of_int i +. 0.5) /. float_of_int cells *. 2.) -. 1.
 

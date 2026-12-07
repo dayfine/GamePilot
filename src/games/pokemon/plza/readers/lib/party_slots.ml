@@ -61,6 +61,10 @@ let red =
     { weights = (0, 0, 1); op = Less; value = 110 };
   ]
 
+(* A bar shows when half its pixels or more are HP colours or the trough,
+   darker than 0.65 times the card (a darkened card is about 0.46 times the
+   scene); 0.72 once 5% are HP colours, for a weakened bar over dark asphalt.
+   Bars read 0.74 and up, slots without one 0.16 at most. *)
 (* The trough: (r + g + b) / 3 under [ratio] times the card, in hundredths:
    100 (r + g + b) under 300 [ratio] times the card, the right side rounded
    up, which keeps the test exact for whole sums. *)
@@ -78,7 +82,8 @@ let dark ratio card =
     };
   ]
 
-(* The HP colours, with green and yellow's overlap to take off once. *)
+(* The HP colours, with green and yellow's overlap to take off once, as the
+   fork's loop counts a pixel once. *)
 let hp_tests =
   [ ("g", green); ("y", yellow); ("r", red); ("gy", green @ yellow) ]
 

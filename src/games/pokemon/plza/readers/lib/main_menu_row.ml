@@ -16,6 +16,8 @@ let band r : Switch.Native_box.fractions =
   }
 
 let band_id r = Printf.sprintf "main_menu_row.band%d" r
+
+(* Every channel over 220, one [core.color_count@1] probe a band. *)
 let white_min = 221
 let white = Color_count.white white_min
 
@@ -28,6 +30,8 @@ let bar k : Switch.Native_box.t =
 
 let bar_id k = Printf.sprintf "main_menu_row.card%d" k
 
+(* Green over 140 and over red and blue by 60, as {!Party_slots} reads the
+   overworld bar's; a full card reads 1.00, an empty one 0.00. *)
 let green =
   Wire.Line_shares.
     [
@@ -119,6 +123,9 @@ let link_play_step m =
       Some ((left_in -. left_out +. (right_in -. right_out)) /. 2.)
   | _ -> None
 
+(* The button's edges step about 20 unhighlighted, 180 highlighted; the bare
+   panel's faint edges stay under 7.5, on the five-row and four-row menus and
+   a six-row one still sliding in. *)
 let min_link_play_step = 13.
 
 let link_play_shown m =
