@@ -63,7 +63,7 @@ The runner opens the main menu when saving after a checkpoint. With saving disab
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 04.02-artazon-nemona --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 04.06-ride-to-east-province --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -152,8 +152,9 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 03.05-klawf-titan | Klawf, the Stony Cliff Titan |
 | 04.01-ride-to-artazon | Ride to Artazon |
 | 04.02-artazon-nemona | Walk into Artazon Gym (Nemona's talk) |
+| 04.06-ride-to-east-province | Ride to East Province (Area One) Pokecenter |
 
-<!-- plans: c435bffd231b -->
+<!-- plans: 79ca2e72a978 -->
 <!-- /generated -->
 
 ## When it stops
