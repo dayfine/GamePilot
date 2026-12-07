@@ -3,8 +3,9 @@
 
   python3 dev/maps/sv_route_plan.py COLOUR_PNG --from X,Y --to X,Y --map NAME
       --id-prefix 02.18 [--slug ride] [--max-ride-s 50] [--step 25]
-      [--out-dir DIR] [--preview PREVIEW.png] [--swim]
+      [--out-dir DIR] [--preview PREVIEW.png] [--swim] [--avoid X,Y,RX[,RY] ...]
   python3 dev/maps/sv_route_plan.py COLOUR_PNG --table PLACES.json [--swim]
+      [--avoid X,Y,RX[,RY] ...]
 
 COLOUR_PNG is a colour mosaic of the map tiles, on the same pixel grid as the
 gray reference map (one pixel = one minimap pixel). Each pixel is classed by its
@@ -39,6 +40,12 @@ reads may miss or go wrong. So the route swims only where the way round by
 land is much longer, and keeps near the shore. Its points on water are named
 water_NN, and every time counts swum px at the swim's speed.
 
+--avoid X,Y,RX[,RY] (repeatable) blocks an ellipse centred on (X, Y) with
+radii RX and RY in the map's px (a circle of radius RX without RY): a town
+whose levels, walls, terraces and stairs the colour map cannot show, which
+the ride goes round. The start and the goal must lie outside every one. The
+preview hatches them dark grey, and each plan's metadata.source lists them.
+
 The route is the least-cost 8-connected path (A*). It is cut into points along
 the path at most --step px apart, each nudged to the road's centre where it is
 on road (the middle of a crossing at a corner); a straight leg that leaves the
@@ -49,7 +56,8 @@ point. Each part is a checkpoint plan (gamepilot-checkpoint/1, one walk event
 by ride, as 02.18 to 02.20), numbered from --id-prefix up: 02.18, 02.19, ...
 With --out-dir they are written as <id>.plan.json, else printed. One summary
 line per part: points, px and seconds. --preview draws the route on the map,
-fields tinted red and, with --swim, open water dark blue.
+fields tinted red, avoided areas hatched dark grey and, with --swim, open
+water dark blue.
 
 --table PLACES.json ({"name": [x, y], ...}) prints the road ride time in
 seconds between every pair of places, to choose which flypoints to unlock in
@@ -180,6 +188,40 @@ def parse_point(text):
     return (x, y)
 
 
+def parse_avoid(text):
+    """An --avoid area X,Y,RX[,RY]: (x, y, rx, ry), a circle when RY is
+    omitted."""
+    values = [float(v) for v in text.split(",")]
+    if len(values) not in (3, 4):
+        raise argparse.ArgumentTypeError(f"--avoid wants X,Y,RX[,RY], got {text!r}")
+    x, y, rx = values[:3]
+    ry = values[3] if len(values) == 4 else rx
+    if rx <= 0 or ry <= 0:
+        raise argparse.ArgumentTypeError(f"--avoid radii must be positive, got {text!r}")
+    return (x, y, rx, ry)
+
+
+def in_avoid(point, area):
+    x, y, rx, ry = area
+    return ((point[0] - x) / rx) ** 2 + ((point[1] - y) / ry) ** 2 <= 1.0
+
+
+def avoid_text(area):
+    """An --avoid area as the flag's own text: X,Y,RX, then RY if not a circle."""
+    values = area if area[3] != area[2] else area[:3]
+    return ",".join(f"{v:g}" for v in values)
+
+
+def avoid_mask(shape, avoid):
+    """The pixels inside any of the avoided ellipses."""
+    h, w = shape
+    ys, xs = np.mgrid[0:h, 0:w]
+    mask = np.zeros(shape, bool)
+    for area in avoid:
+        mask |= in_avoid((xs, ys), area)
+    return mask
+
+
 def classify(bgr):
     """Each pixel's palette class: an index into list(PALETTE), the nearest
     colour among the classes whose TOLERANCE it is within."""
@@ -231,16 +273,19 @@ def field_mask(tan, water=None):
 
 class Terrain:
     """A colour map's classes, road, fields and per-pixel ride cost; with swim,
-    water is passable (SWIM_COST, OPEN_WATER_COST off the shore)."""
+    water is passable (SWIM_COST, OPEN_WATER_COST off the shore); the avoid
+    ellipses (x, y, rx, ry) block."""
 
-    def __init__(self, bgr, swim=False):
+    def __init__(self, bgr, swim=False, avoid=()):
         self.bgr = bgr
+        self.avoid = list(avoid)
+        self.avoided = avoid_mask(bgr.shape[:2], self.avoid)
         self.labels = classify(bgr)
         rivers = class_mask(self.labels, *WATER_CLASSES)
         pale = class_mask(self.labels, "pale_road")
         self.fields = field_mask(class_mask(self.labels, "tan"), rivers) & ~pale
         self.pale_ground = field_mask(pale, rivers) & pale
-        self.road = class_mask(self.labels, *ROAD_CLASSES) & ~self.fields & ~self.pale_ground
+        self.road = class_mask(self.labels, *ROAD_CLASSES) & ~self.fields & ~self.pale_ground & ~self.avoided
         self.bridge = class_mask(self.labels, "grey")
         self.water = class_mask(self.labels, *WATER_CLASSES) if swim else np.zeros(self.labels.shape, bool)
         cost = np.array([COST[n] for n in PALETTE], np.float64)[self.labels]
@@ -250,6 +295,7 @@ class Terrain:
         self.open_water = shore > SHORE_PX
         cost[self.water] = SWIM_COST
         cost[self.open_water] = OPEN_WATER_COST
+        cost[self.avoided] = BLOCKED
         self.ground = cost.copy()
         self.depth = cv2.distanceTransform(self.road.astype(np.uint8), cv2.DIST_L2, 3)
         edge = ROAD_EDGE_COST / np.maximum(self.depth, 1.0)
@@ -587,7 +633,8 @@ def part_ids(id_prefix, slug, count):
     return ids
 
 
-def make_plan(plan_id, map_name, part, start, waypoints, count, seconds, px, step, swum=0.0):
+def make_plan(plan_id, map_name, part, start, waypoints, count, seconds, px, step, swum=0.0, avoid=()):
+    source = " ".join(["dev/maps/sv_route_plan.py"] + [f"--avoid {avoid_text(a)}" for a in avoid])
     stops = [w["to"] for w in waypoints]
     swim = f", {swum:.0f} px of it swum at {SWIM_PX_PER_S} px/s" if swum >= 0.5 else ""
     return {
@@ -597,7 +644,7 @@ def make_plan(plan_id, map_name, part, start, waypoints, count, seconds, px, ste
         "metadata": {
             "phase": "testing",
             "retries": 1,
-            "source": "dev/maps/sv_route_plan.py",
+            "source": source,
             "notes": (
                 f"Generated by dev/maps/sv_route_plan.py on {map_name}: part {part} of {count}. "
                 f"Starts on foot at ({start[0]}, {start[1]}) and rides {len(stops)} road-centreline "
@@ -642,7 +689,7 @@ def plan_route(terrain, start, goal, map_name, id_prefix, slug="ride", max_ride_
             radius = BRIDGE_RADIUS if terrain.bridge[p[1], p[0]] else RADIUS
             waypoints.append({"name": point_name(terrain, p, number, final), "to": [int(p[0]), int(p[1])], "radius": radius})
             number += 1
-        plan = make_plan(plan_id, map_name, k + 1, begin, waypoints, len(parts), seconds, px, step, swum)
+        plan = make_plan(plan_id, map_name, k + 1, begin, waypoints, len(parts), seconds, px, step, swum, terrain.avoid)
         out.append((plan, begin, part, px, seconds))
         begin = part[-1]
     return out, path
@@ -656,7 +703,13 @@ def draw_preview(terrain, path, results, out_path):
     tint = img.copy()
     tint[terrain.fields] = (0, 0, 200)
     tint[terrain.open_water] = (90, 40, 0)
+    tint[terrain.avoided] = (60, 60, 60)
     img = cv2.addWeighted(img, 0.7, tint, 0.3, 0)
+    ys, xs = np.mgrid[0 : img.shape[0], 0 : img.shape[1]]
+    img[terrain.avoided & ((xs + ys) % 6 < 2)] = (40, 40, 40)
+    for x, y, rx, ry in terrain.avoid:
+        centre, axes = (int(round(x)), int(round(y))), (int(round(rx)), int(round(ry)))
+        cv2.ellipse(img, centre, axes, 0, 0, 360, (40, 40, 40), 1)
     cv2.polylines(img, [np.array(path, np.int32)], False, (60, 60, 60), 1)
     for k, (_, begin, part, _, _) in enumerate(results):
         colour = PART_COLOURS[k % len(PART_COLOURS)]
@@ -704,6 +757,14 @@ def print_table(names, table, out=None):
         print(f"{a:<{width}}" + "".join(cells), file=out)
 
 
+def check_outside_avoid(parser, avoid, named_points):
+    """Stops with a usage error if any (name, point) lies in an --avoid area."""
+    for name, point in named_points:
+        for area in avoid:
+            if in_avoid(point, area):
+                parser.error(f"{name} {tuple(point)} lies inside --avoid {avoid_text(area)}: the route cannot start or end there")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("colour")
@@ -718,18 +779,28 @@ def main(argv=None):
     parser.add_argument("--preview")
     parser.add_argument("--table")
     parser.add_argument("--swim", action="store_true", help="water is passable (after Bombirdier, 02.24)")
+    parser.add_argument(
+        "--avoid",
+        type=parse_avoid,
+        action="append",
+        default=[],
+        metavar="X,Y,RX[,RY]",
+        help="block an ellipse (a circle without RY) in map px, e.g. a town the map cannot see into; repeatable",
+    )
     args = parser.parse_args(argv)
     bgr = cv2.imread(args.colour, cv2.IMREAD_COLOR)
     if bgr is None:
         parser.error(f"cannot read {args.colour}")
-    terrain = Terrain(bgr, swim=args.swim)
+    terrain = Terrain(bgr, swim=args.swim, avoid=args.avoid)
     if args.table:
         with open(args.table) as f:
             places = json.load(f)
+        check_outside_avoid(parser, args.avoid, places.items())
         print_table(list(places), ride_table(terrain, places))
         return 0
     if not (args.start and args.goal and args.map_name and args.id_prefix):
         parser.error("--from, --to, --map and --id-prefix are required (or --table)")
+    check_outside_avoid(parser, args.avoid, [("--from", args.start), ("--to", args.goal)])
     planned = plan_route(terrain, args.start, args.goal, args.map_name, args.id_prefix, args.slug, args.max_ride_s, args.step)
     if planned is None:
         print(f"no path from {args.start} to {args.goal}", file=sys.stderr)
