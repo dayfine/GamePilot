@@ -2,7 +2,8 @@
     berry's row found by its number, the ["06"] of ["No06 LEPPA BERRY"], which
     every language prints the same. Ported from the fork's Mail Glitch give step
     (Programs/MailGlitch/PokemonFRLG_MailGlitchActions: [run_give_bag_item()]'s
-    berry branch and [find_berry_row_in_pouch()]), with its presses and waits.
+    berry branch and [find_berry_row_in_pouch()], its Route 16 version), with
+    its presses and waits.
 
     Where it differs: the pouch's numbers are read with the small font's glyphs
     ({!Frlg_text.Text_lines.berry_pouch_number_digit}), not the fork's digit

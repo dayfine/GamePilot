@@ -2,9 +2,10 @@
     so that a Leppa Berry held later restores the move's PP at the end of a
     battle's first turn (mg-05a, Blastoise's Blizzard). Ported from the fork's
     Programs/MailGlitch/PokemonFRLG_MailGlitchBattle.cpp, its step that drains
-    the move's PP in wild battles: the lead must be [species]; each wild battle
-    is found by turning in place ({!Spin_for_encounter}) and fought with [move]
-    while it has PP, then with [backup_move].
+    the move's PP in wild battles (its Route 16 version): the lead must be
+    [species]; each wild battle is found by turning in place
+    ({!Spin_for_encounter}) and fought with [move] while it has PP, then with
+    [backup_move].
 
     Where it differs, for want of readers:
     - The fork finds each battle by turning in place, reading the player's

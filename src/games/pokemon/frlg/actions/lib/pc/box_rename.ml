@@ -85,7 +85,7 @@ let run steps ~log r =
            (quoted r.to_)));
   steps.close ()
 
-(* The game's steps, with measured presses and waits. *)
+(* The game's steps. Presses and waits measured on mGBA. *)
 let hold_ms = 100
 let menu_ms = 500
 let screen_ms = 1500

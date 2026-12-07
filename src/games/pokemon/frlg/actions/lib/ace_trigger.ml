@@ -184,7 +184,8 @@ let run steps ~log t =
   log "PC: the box screen still answers.";
   steps.close ()
 
-(* The game's steps. A box scroll takes about 50 frames, a shift about 40. *)
+(* The game's steps, measured on mGBA: a box scroll takes about 50 frames, a
+   shift about 40. *)
 let hold_ms = 100
 let hand_ms = 500
 let scroll_ms = 1200

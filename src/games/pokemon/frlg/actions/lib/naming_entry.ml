@@ -134,7 +134,7 @@ let type_text steps ~log ~max_chars text =
   steps.press Wire.A;
   log (Printf.sprintf "Naming screen: typed \"%s\" and OK." text)
 
-(* Pacing measured on BOX NAME?. *)
+(* Pacing measured on mGBA (BOX NAME?). *)
 let hold_ms = 80
 let tap_ms = 240
 let key_ms = 400

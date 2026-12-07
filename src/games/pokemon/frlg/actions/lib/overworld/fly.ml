@@ -97,7 +97,7 @@ let fail code detail = Error (Pokemon_engine.Failure.cause code detail)
 
 (* A on the town, the fade watched from the press on: the fly map's fade is
    over in half a second, so a look that starts after it misses it (the
-   settle's looks are 1.4 s apart). *)
+   settle's looks can be 1.4 s apart). *)
 let take_off () =
   match Effects.race [ press Wire.A ] ~stop:faded with
   | Stopped _ -> true

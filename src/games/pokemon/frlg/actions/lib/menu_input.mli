@@ -114,9 +114,9 @@ val answer_yes :
     with ["<what> did not show"] when no page, question or [taken] screen comes.
 
     The A on a page races the question: red text (a woman's) reads as the arrow
-    while it prints, and a capture can show the game 160-335 ms late, so the
-    last page's A can land on the Yes/No box as it draws. YES is the box's
-    default, so the [taken] screen means YES. The moves are
+    while it prints, and the Switch's capture can show the game 160-335 ms late,
+    so the last page's A can land on the Yes/No box as it draws. YES is the
+    box's default, so the [taken] screen means YES. The moves are
     {!Screen_state.Choice_talk}'s. *)
 
 val answer_yes_if_asked : timeout_ms:int -> bool
