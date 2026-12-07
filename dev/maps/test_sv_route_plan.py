@@ -7,7 +7,8 @@ one street turning round a block, every leg keeps to the street. A tan bridge
 wider than a road is no field. With swim, an island across a lake is reached
 by swimming, timed at the swim's speed, and by its bridge where it has one.
 On a crop of the Mesagoza east to Artazon map, the ride keeps to the pale road
-the console rode (issue 903).
+the console rode (issue 903). An --avoid circle across a straight road makes
+the ride go round it, and a start inside one is an error.
 
   python3 -m unittest dev/maps/test_sv_route_plan.py   (needs numpy and cv2)
 """
@@ -355,6 +356,68 @@ class SwimTest(unittest.TestCase):
         _, path = sv_route_plan.plan_route(terrain, LAKE_START, LAKE_GOAL, "lake", "02.25")
         self.assertEqual(sv_route_plan.water_px(terrain, path), 0.0)
         self.assertTrue(any(inside(p, LAKE_BRIDGE) for p in path))
+
+
+# A straight road across grass, and a circle to avoid across its middle.
+AVOID_START = (20, 100)
+AVOID_GOAL = (180, 100)
+AVOID = (100, 100, 30, 30)
+
+
+def straight_road_map(seed=11):
+    img = np.zeros((200, 200, 3), np.uint8)
+    img[:] = bgr("grass")
+    cv2.line(img, AVOID_START, AVOID_GOAL, bgr("tan"), 7)
+    noise = np.random.default_rng(seed).normal(0, 3, img.shape)
+    return np.clip(img + noise, 0, 255).astype(np.uint8)
+
+
+class AvoidTest(unittest.TestCase):
+    def test_parse_avoid(self):
+        self.assertEqual(sv_route_plan.parse_avoid("100,100,30"), AVOID)
+        self.assertEqual(sv_route_plan.parse_avoid("1,2,3,4"), (1, 2, 3, 4))
+        self.assertEqual(sv_route_plan.avoid_text((1.0, 2.0, 3.0, 4.0)), "1,2,3,4")
+        self.assertEqual(sv_route_plan.avoid_text(AVOID), "100,100,30")
+
+    def test_the_ride_goes_round_an_avoided_circle(self):
+        plain = sv_route_plan.Terrain(straight_road_map())
+        straight = sv_route_plan.plan_route(plain, AVOID_START, AVOID_GOAL, "road", "01.01")
+        self.assertTrue(any(sv_route_plan.in_avoid(p, AVOID) for p in straight[1]))
+        terrain = sv_route_plan.Terrain(straight_road_map(), avoid=[AVOID])
+        planned = sv_route_plan.plan_route(terrain, AVOID_START, AVOID_GOAL, "road", "01.01")
+        self.assertIsNotNone(planned)
+        results, path = planned
+        self.assertEqual(tuple(path[-1]), AVOID_GOAL)
+        for p in path:
+            self.assertFalse(sv_route_plan.in_avoid(p, AVOID), p)
+        points = [path[0]] + [p for _, _, part, _, _ in results for p in part]
+        # A leg shorter than two radii is never split, so it may graze the edge.
+        for a, b in zip(points, points[1:]):
+            for p in sv_route_plan.segment_pixels(a, b):
+                self.assertGreaterEqual(math.dist(p, AVOID[:2]), AVOID[2] - 2, (a, b, p))
+        self.assertEqual(results[0][0]["metadata"]["source"], "dev/maps/sv_route_plan.py --avoid 100,100,30")
+
+    def test_cli_rejects_a_start_inside_an_avoided_area(self):
+        with tempfile.TemporaryDirectory() as folder:
+            colour = os.path.join(folder, "map.png")
+            cv2.imwrite(colour, straight_road_map())
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as stop:
+                sv_route_plan.main(
+                    [colour, "--from", "100,110", "--to", "180,100", "--map", "road", "--id-prefix", "01.01"]
+                    + ["--avoid", "100,100,30,20"]
+                )
+            self.assertEqual(stop.exception.code, 2)
+            self.assertIn("--from (100, 110) lies inside --avoid 100,100,30,20", err.getvalue())
+            preview = os.path.join(folder, "preview.png")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = sv_route_plan.main(
+                    [colour, "--from", "20,100", "--to", "180,100", "--map", "road", "--id-prefix", "01.01"]
+                    + ["--avoid", "100,100,30", "--preview", preview]
+                )
+            self.assertEqual(code, 0)
+            self.assertIsNotNone(cv2.imread(preview))
 
 
 if __name__ == "__main__":

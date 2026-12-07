@@ -118,12 +118,20 @@ part splits and `--table` count swum px at the swim's speed, and points on water
 `water_NN`. On the stitched maps so far it saves next to nothing once Mesagoza's bridges ride:
 keep it for places only water reaches.
 
+Towns (Artazon, for one) have levels, walls, terraces and stairs the colour map cannot show, so a
+route through one stops at a wall on the console. `--avoid X,Y,RX[,RY]` (repeatable, in the map's
+px; a circle when `RY` is left out) blocks an ellipse over such a town, and the ride goes round
+it: the start and goal must lie outside, the preview hatches it dark grey, and each plan's
+`metadata.source` lists the `--avoid` flags it was planned with. Use it to ride past a town; for a
+way inside one, prefer the fork's legs or a recorded hand route.
+
 The plans are drafts, as 02.18 to 02.20 were made by hand: one `walk` event `by: ride`, points
 named `road_NN`, `bridge_NN` (radius 6), `water_NN` or `off_road_NN`, and the last one `goal`. Rename them,
 write the `why` and `notes`, and choose split points that make good checkpoint ends (the tool
 only evens the parts out in time). `--table PLACES.json` (`{"name": [x, y], ...}`) prints the
 ride time in seconds between every pair of places, to choose which flypoints to unlock in what
 order. `python3 -m unittest dev/maps/test_sv_route_plan.py` plans on a synthetic map with a
-fenced field, a river with a bridge and a cliff crossed by a road, and swims to an island; on a
+fenced field, a river with a bridge and a cliff crossed by a road, swims to an island and rides
+round an `--avoid` circle; on a
 crop of the Mesagoza east to Artazon map (`testdata/sv_artazon_road.png`) it rides the pale road
 the console rode to South Province (Area Three)'s Pokecenter.
