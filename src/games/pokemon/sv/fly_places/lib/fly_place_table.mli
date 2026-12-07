@@ -3,15 +3,16 @@
     its point there when measured, and each region's anchor, where the map's
     cursor sits after a switch to it ({!Sv_rules.Fly_route}).
 
-    A point is in ms of full stick tilt at the map's default zoom, from the
-    table's origin (Naranja/Uva Academy): the map's own coordinates are not
-    known. A place's [note] says where its point was measured. *)
+    A point is in px of the map at its default zoom in a 640-wide frame, from
+    the table's origin (Naranja/Uva Academy): the map's own coordinates are not
+    known. A place's [note] says where its point was measured. Version 1's
+    points were ms of one full stick tilt. *)
 
 type t
 (** The loaded table: its places by name and each region's anchor. *)
 
 val format : string
-(** ["gamepilot-sv-fly-places/1"]. *)
+(** ["gamepilot-sv-fly-places/2"]. *)
 
 val asset : string
 (** The table's path from the repo root. *)

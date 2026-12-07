@@ -1,8 +1,9 @@
 (* SV's fly places table and the routes between its places: the table loads,
-   each region's anchor is one of its places, the two flights measured on the
-   console come back within rounding (Area Zero to the Academy after a switch
-   to Paldea, Cortondo Gym to the Academy), the vector math on made-up points,
-   and the errors for a malformed table or an unmeasured place. *)
+   each region's anchor is one of its places, the flights measured on the
+   console come back as their pulses (Area Zero to the Academy after a switch
+   to Paldea, Cortondo Gym to the Academy, the Academy to Mesagoza East), the
+   pulse math on made-up points, a route's text, and the errors for a malformed table or an
+   unmeasured place. *)
 
 open OUnit2
 open Matchers
@@ -10,21 +11,11 @@ module Table = Sv_fly_places.Fly_place_table
 module Route = Sv_rules.Fly_route
 
 let table = Result.get_ok (Table.load ())
-let round2 v = Float.round (v *. 100.) /. 100.
-
-let rounded (r : Route.t) =
-  let x, y = r.stick in
-  (r.switch_to, (round2 x, round2 y), r.hold_ms)
-
-let show (switch_to, (x, y), hold_ms) =
-  Printf.sprintf "%s (%.2f, %.2f) %dms"
-    (Option.fold ~none:"same map" ~some:Route.region_name switch_to)
-    x y hold_ms
 
 let route_is ~from ~to_ want _ =
   assert_that
-    (Result.map rounded (Table.route table ~from ~to_))
-    (is_ok_and_holds (equal_to ~printer:show want))
+    (Table.route table ~from ~to_)
+    (is_ok_and_holds (equal_to ~printer:Route.to_string want))
 
 let refused ~from ~to_ message _ =
   assert_that
@@ -32,29 +23,70 @@ let refused ~from ~to_ message _ =
     (is_error_and_holds (equal_to ~printer:Fun.id message))
 
 let place name region at : Route.place = { name; region; at }
+let pulse (x, y) hold_ms : Route.pulse = { stick = (x, y); hold_ms }
 
-let vector_math _ =
+(* [count] equal pulses at [stick] for [hold_ms] each. *)
+let pulses count stick hold_ms = List.init count (fun _ -> pulse stick hold_ms)
+
+let route ?switch_to east_px north_px pulses : Route.t =
+  { switch_to; east_px; north_px; pulses }
+
+let to_area_zero_academy =
+  route ~switch_to:Paldea (-52.) (-321.)
+    (pulses 2 (-1., 0.) 70 @ pulses 7 (0., -1.) 144)
+
+let pulses_of ~from ~to_ ~anchor =
+  Result.map (fun (r : Route.t) -> r.pulses) (Route.plan ~from ~to_ ~anchor)
+
+let pulses_are want got =
+  assert_that got
+    (is_ok_and_holds
+       (equal_to
+          ~printer:(fun ps ->
+            String.concat "; "
+              (List.map
+                 (fun ({ stick = x, y; hold_ms } : Route.pulse) ->
+                   Printf.sprintf "(%.0f, %.0f) %d" x y hold_ms)
+                 ps))
+          want))
+
+(* 300 px east: 7 pulses of 42.9 px, 133 ms each; 40 px south: one of 122
+   ms. *)
+let pulse_math _ =
   let a = place "a" Paldea (Some { x = 0.; y = 0. }) in
-  let b = place "b" Paldea (Some { x = 300.; y = -400. }) in
-  assert_that
-    (Result.map rounded (Route.plan ~from:a ~to_:b ~anchor:None))
-    (is_ok_and_holds (equal_to ~printer:show (None, (0.6, -0.8), 500)))
+  let b = place "b" Paldea (Some { x = 300.; y = -40. }) in
+  pulses_are
+    (List.init 7 (fun _ -> pulse (1., 0.) 133) @ [ pulse (0., -1.) 122 ])
+    (pulses_of ~from:a ~to_:b ~anchor:None)
+
+(* A move under 3 px on an axis holds nothing on it; a short one holds at
+   least 10 ms. *)
+let short_moves _ =
+  let a = place "a" Paldea (Some { x = 0.; y = 0. }) in
+  let b = place "b" Paldea (Some { x = -2.; y = 5. }) in
+  pulses_are [ pulse (0., 1.) 10 ] (pulses_of ~from:a ~to_:b ~anchor:None)
 
 let switch_starts_at_anchor _ =
   let far = place "far" Kitakami None in
   let anchor = place "anchor" Paldea (Some { x = 10.; y = 10. }) in
   let b = place "b" Paldea (Some { x = 10.; y = 30. }) in
   assert_that
-    (Result.map rounded (Route.plan ~from:far ~to_:b ~anchor:(Some anchor)))
-    (is_ok_and_holds (equal_to ~printer:show (Some Route.Paldea, (0., 1.), 20)))
+    (Route.plan ~from:far ~to_:b ~anchor:(Some anchor))
+    (is_ok_and_holds
+       (equal_to ~printer:Route.to_string
+          (route ~switch_to:Paldea 0. 20. [ pulse (0., 1.) 48 ])))
+
+let text _ =
+  assert_that
+    (Route.to_string to_area_zero_academy)
+    (equal_to ~printer:Fun.id
+       "map paldea, cursor -52 px east, -321 px north (2 x 70 ms west, 7 x 144 \
+        ms south)")
 
 let to_the_anchor_holds_nothing _ =
   let far = place "far" Blueberry None in
   let anchor = place "anchor" Paldea (Some { x = 10.; y = 10. }) in
-  assert_that
-    (Result.map rounded
-       (Route.plan ~from:far ~to_:anchor ~anchor:(Some anchor)))
-    (is_ok_and_holds (equal_to ~printer:show (Some Route.Paldea, (0., 0.), 0)))
+  pulses_are [] (pulses_of ~from:far ~to_:anchor ~anchor:(Some anchor))
 
 let anchors_are_places _ =
   List.iter
@@ -69,7 +101,7 @@ let parse_refused text message _ =
     (Result.map ignore (parse text))
     (is_error_and_holds (equal_to ~printer:Fun.id message))
 
-let header = {|"format": "gamepilot-sv-fly-places/1", "game": "sv"|}
+let header = {|"format": "gamepilot-sv-fly-places/2", "game": "sv"|}
 
 let () =
   run_test_tt_main
@@ -81,15 +113,23 @@ let () =
            "each region's anchor is a place" >:: anchors_are_places;
            "Cortondo Gym to the Academy, as 02.10 measured it"
            >:: route_is ~from:"cortondo_gym" ~to_:"naranja_uva_academy"
-                 (None, (0.98, 0.2), 1605);
+                 (route 477. 97.
+                    (pulses 11 (1., 0.) 135 @ pulses 3 (0., 1.) 94));
            "Mossui Town to the Academy: Paldea's map from Area Zero, as 02.13 \
             measured it"
            >:: route_is ~from:"mossui_town" ~to_:"naranja_uva_academy"
-                 (Some Paldea, (-0.16, -0.99), 1075);
+                 to_area_zero_academy;
            "the Blueberry bridge to the Academy: one switch to Paldea"
            >:: route_is ~from:"blueberry_academy" ~to_:"naranja_uva_academy"
-                 (Some Paldea, (-0.16, -0.99), 1075);
-           "the unit stick and the distance" >:: vector_math;
+                 to_area_zero_academy;
+           "the Academy to Mesagoza East, its icon's offset on the map"
+           >:: route_is ~from:"naranja_uva_academy"
+                 ~to_:"mesagoza_east_pokecenter"
+                 (route 137. (-16.)
+                    (pulses 3 (1., 0.) 143 @ [ pulse (0., -1.) 33 ]));
+           "a route's text: its map, move and pulses" >:: text;
+           "equal pulses of at most 150 ms, x then y" >:: pulse_math;
+           "a short move: none under 3 px, 10 ms at least" >:: short_moves;
            "after a switch the fly starts at the anchor"
            >:: switch_starts_at_anchor;
            "a fly to the anchor itself holds the stick for nothing"
@@ -115,5 +155,5 @@ let () =
                  "t.json: regions.paldea.anchor \"y\" is not a place.";
            "another format"
            >:: parse_refused {|{"format": "x/1"}|}
-                 "t.json: format is \"x/1\", not \"gamepilot-sv-fly-places/1\".";
+                 "t.json: format is \"x/1\", not \"gamepilot-sv-fly-places/2\".";
          ])

@@ -5,7 +5,7 @@
   "metadata": {
     "phase": "testing",
     "source": "PA 012, PokemonSV_AutoStory_Segment_07.cpp (checkpoint_12)",
-    "notes": "Starts at the Los Platos Pokécenter where 01.11-los-platos ends. Follows unpacked closed-loop minimap legs over los_platos_mesagoza.pgm east off the Pokécenter pad, north up the open hillside onto the South Province (Area One) dirt road, and north to the Mesagoza (South) Pokécenter, fleeing any wild battles along the way, and ends in the overworld."
+    "notes": "Starts at the Los Platos Pokécenter where 01.11-los-platos ends. Follows unpacked closed-loop minimap legs over los_platos_mesagoza.pgm east off the Pokécenter pad, north up the open hillside onto the South Province (Area One) dirt road, and north to the Mesagoza (South) Pokécenter, fighting any wild battles along the way, and ends in the overworld."
   },
   "checkpoint": {
     "id": "01.12-mesagoza-south",

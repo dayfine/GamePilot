@@ -207,10 +207,19 @@ let switch_map steps = function
   | None -> Ok ()
   | Some region -> switch_region steps region
 
-let move_cursor steps ({ stick; hold_ms; _ } : Sv_rules.Fly_route.t) =
-  if hold_ms > 0 then
-    Input.stick_with steps.submit stick ~hold_ms
-      ~release_ms:fly_stick_release_ms
+(* Released between pulses so the next starts from rest; longer after the
+   last, for the map to settle before A. *)
+let pulse_release_ms = 250
+
+let move_cursor steps ({ pulses; _ } : Sv_rules.Fly_route.t) =
+  let last = List.length pulses - 1 in
+  List.iteri
+    (fun i ({ stick; hold_ms } : Sv_rules.Fly_route.pulse) ->
+      let release_ms =
+        if i = last then fly_stick_release_ms else pulse_release_ms
+      in
+      Input.stick_with steps.submit stick ~hold_ms ~release_ms)
+    pulses
 
 (* How long A's menu at the cursor is looked for, and how many As open it. *)
 type place_menu_limits = { look_ms : int; presses : int }

@@ -76,9 +76,11 @@ val fly :
     [map_failed]). When the route switches region, presses R (2 s for the other
     map to show) until {!Sv_readers.Map_region} reads the region, at most twice
     as R cycles three maps (else [map_failed]). Then applies at most one ZR/ZL
-    zoom press, moves the left stick along the route's tilt for its hold without
-    a flypoint detector or cursor-snap retry loop, then flies from the menu at
-    the cursor as {!fly_here} does. The fork's fly stays on one map. *)
+    zoom press, moves the cursor in the route's stick pulses
+    ({!Sv_rules.Fly_route}; 250 ms released between pulses, 800 ms after the
+    last) without a flypoint detector or cursor-snap retry loop, then flies from
+    the menu at the cursor as {!fly_here} does. The fork's fly stays on one map.
+*)
 
 val fly_here : game_steps -> (unit, Engine_run.Failure.cause) result
 (** On the map, flies to the flypoint under the cursor, as the fork's fly from

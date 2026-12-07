@@ -1,0 +1,40 @@
+(** A wild battle that interrupted an overworld walk or ride is fought with the
+    selected move: our lead outlevels the early wilds, and fleeing in a dense
+    area is slow and pulls the player back in. After 3 turns not won, or 90 s,
+    it flees instead; a flee that cannot run fights on with Tackle. A Rotom
+    Phone call that interrupts a ride is gone through with B. *)
+
+type screen = Story_walk.screen = { dialog : bool; overworld : bool }
+(** The screen facts needed to tell a wild battle from overworld dialog. *)
+
+type game_steps = {
+  read_screen : unit -> screen;
+  read_battle_slot : unit -> int option;
+      (** {!Sv_readers.Battle_menu.read}: the selected slot, 0 Fight .. 3 Run.
+      *)
+  read_move_slot : unit -> int option;
+      (** {!Sv_readers.Battle_move_menu.read}: the selected move, 0..3. *)
+  submit : Wire.command list -> unit;
+  now : unit -> float;
+  failed : string -> string -> Engine_run.Failure.cause;
+  log : string -> unit;
+}
+(** What {!check_interrupt} reads and does in the game. *)
+
+val check_interrupt :
+  game_steps ->
+  ride:bool ->
+  expect_talk:bool ->
+  unit ->
+  (Map_walk.interrupt, Engine_run.Failure.cause) result
+(** Called when a walk or ride leaves the overworld: waits for a wild battle's
+    menu, ends the battle and returns [Battle_over] back in the overworld, or
+    reports that the expected dialog started. A dialog over the overworld when
+    no talk is expected (an evolution after a win) is gone through with B
+    ({!After_wild_win.clear_dialog}). [Error] when the battle or a call does not
+    end in time. *)
+
+val clear : game_steps -> (unit, Engine_run.Failure.cause) result
+(** After a failed end save: presses B (closing the ball wheel the save's X
+    opens in a battle) and ends a wild battle whose menu shows within 2 s.
+    [no_wild_battle] when none shows, so the save's own failure stands. *)

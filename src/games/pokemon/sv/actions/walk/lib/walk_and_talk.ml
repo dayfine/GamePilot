@@ -29,6 +29,7 @@ type game_steps = {
     (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
   read_north_by_map : unit -> float option;
   read_battle_slot : unit -> int option;
+  read_move_slot : unit -> int option;
   submit : Wire.command list -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
   now : unit -> float;
@@ -89,20 +90,21 @@ let indoor_release_ms = 800
 let door_limit_ms = 20_000
 let mash_limit_ms = 360_000
 let press_hold_ms = 160
-let max_wild_flees = 3
+let max_wild_battles = 3
 
 let face_heading steps ~name ~heading_deg =
   Camera_turn.face (turn_steps steps ~name) ~heading_deg
 
-(* A leg's walk may reach the talk early: the legs left are skipped. *)
+(* A walk reached the talk early (a dialog, or a cutscene: no minimap). *)
 let talk_started steps =
   let s = steps.read_screen () in
   s.dialog <> No_dialog || not s.overworld
 
-let flee_steps steps ~name : Wild_flee.game_steps =
+let battle_steps steps ~name : Walk_wild_battle.game_steps =
   {
     read_screen = (fun () -> story_screen (steps.read_screen ()));
     read_battle_slot = steps.read_battle_slot;
+    read_move_slot = steps.read_move_slot;
     submit = steps.submit;
     now = steps.now;
     failed = failed ~name;
@@ -110,10 +112,11 @@ let flee_steps steps ~name : Wild_flee.game_steps =
   }
 
 let check_interrupt steps ~name ~ride ~expect_talk () =
-  Wild_flee.check_interrupt (flee_steps steps ~name) ~ride ~expect_talk ()
+  Walk_wild_battle.check_interrupt (battle_steps steps ~name) ~ride ~expect_talk
+    ()
 
 let battle_start_steps steps ~name =
-  Battle_start.story_game_steps (flee_steps steps ~name)
+  Battle_start.story_game_steps (battle_steps steps ~name)
     ~race:(race_story steps)
 
 let walk_forward ?(by = Walk.On_foot) steps ~hold_ms =
@@ -129,7 +132,7 @@ let map_walk_steps steps ~name ~map ~by ~expect_talk ~until :
   {
     read_position = steps.read_position ~map;
     check_interrupt =
-      (* A walk that ends in a battle flees none (Battle_start). *)
+      (* A walk that ends in a battle fights no wild one (Battle_start). *)
       (if until = Some Walk.Battle then
          Battle_start.check_interrupt (battle_start_steps steps ~name)
        else check_interrupt steps ~name ~ride ~expect_talk);
@@ -165,24 +168,24 @@ let play_sticks steps ~name moves =
       log steps ~name "reached the talk; the sticks left are skipped.")
     (play_stick steps) moves
 
-let try_flee steps ~name =
+let try_end_battle steps ~name =
   if (steps.read_screen ()).overworld then false
   else
     match check_interrupt steps ~name ~ride:true ~expect_talk:false () with
-    | Ok Map_walk.Fled -> true
+    | Ok Map_walk.Battle_over -> true
     | _ -> false
 
-let rec retry_on_wild_battle steps ~name ~flees_left f =
+let rec retry_on_wild_battle steps ~name ~battles_left f =
   match f () with
   | Ok () -> Ok ()
   | Error _ as err ->
-      if flees_left > 0 && try_flee steps ~name then
-        retry_on_wild_battle steps ~name ~flees_left:(flees_left - 1) f
+      if battles_left > 0 && try_end_battle steps ~name then
+        retry_on_wild_battle steps ~name ~battles_left:(battles_left - 1) f
       else err
 
 let play_leg steps ~name ~by ({ angle_deg; walk_ms } : Walk.leg) =
   let* () =
-    retry_on_wild_battle steps ~name ~flees_left:max_wild_flees (fun () ->
+    retry_on_wild_battle steps ~name ~battles_left:max_wild_battles (fun () ->
         face_heading steps ~name ~heading_deg:angle_deg)
   in
   walk_forward ~by steps ~hold_ms:walk_ms;
@@ -216,7 +219,7 @@ let finish_dialog_race steps ~name ~mode ~stick =
       (walk_steps steps ~name) mode ~limit_ms:door_limit_ms
   in
   then_log steps ~name "a dialog box: the talk starts."
-    (retry_on_wild_battle steps ~name ~flees_left:max_wild_flees step)
+    (retry_on_wild_battle steps ~name ~battles_left:max_wild_battles step)
 
 let finish_walk steps ~name = function
   | None -> Ok ()

@@ -27,3 +27,13 @@ val run :
     [picture], its probes subscribed unless held already ({!holding_probes}).
     With [memory], the event's first minimap read searches near the last read of
     an earlier event on the same map, if under 20 s old. *)
+
+val end_save :
+  picture:Wire.box ->
+  log:(string -> unit) ->
+  Live_overworld.templates ->
+  unit ->
+  (unit, Engine_run.Failure.cause) result
+(** The checkpoint's end save ({!Sv_actions.Live_tutorial_save}); when it fails,
+    a wild battle that started after the last walk is ended
+    ({!Walk_wild_battle.clear}) and the save tried once more. *)
