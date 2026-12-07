@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.17-hulbury-gym-entry --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.18-hulbury-gym-julia --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -97,13 +97,14 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.15-hulbury-oleana | Route 5 into Hulbury and Oleana's greeting |
 | 04.16-hulbury-lighthouse-nessa | Find Nessa by Hulbury's lighthouse |
 | 04.17-hulbury-gym-entry | Register for Hulbury's Gym mission and enter it |
+| 04.18-hulbury-gym-julia | Beat Julia on the Hulbury Gym mission's first platform |
 
-<!-- plans: 963354a2c52d -->
+<!-- plans: 72c38cc0d1b6 -->
 <!-- /generated -->
 
 ## When it stops
 
-Stops on the first platform of Nessa's Gym mission in Hulbury Stadium, in the gym uniform, before any switch, with the Rotom Bike, the Grass Badge and TM10 Magical Leaf, the level 65 team in the party and Slowpoke back in Box 1. On the way the level 65 team waits in Box 1 while 03.02 and 03.03 lose to the Onix on purpose, the quickest way to Motostoke, and 03.04 takes it back out.
+Stops beside Julia on the first switch platform of Nessa's Gym mission in Hulbury Stadium, in the gym uniform, after her battle and before any switch, with the Rotom Bike, the Grass Badge and TM10 Magical Leaf, the level 65 team in the party and Slowpoke back in Box 1. On the way the level 65 team waits in Box 1 while 03.02 and 03.03 lose to the Onix on purpose, the quickest way to Motostoke, and 03.04 takes it back out.
 
 Between `01.25-max-lair-explanation` and `02.01-max-lair-to-crown-tundra-station` the game is
 played by hand. Run a few Dynamax Adventures and catch a few level 65 Pokémon: they are the team the
