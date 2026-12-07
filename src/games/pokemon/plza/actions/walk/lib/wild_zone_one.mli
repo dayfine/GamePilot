@@ -18,11 +18,8 @@ val near_rocks : Map_leg.point -> bool
 (** The pin within {!rocks_radius} of {!rocks}. *)
 
 val pin_in_zone : Map_leg.point -> bool
-(** Inside the zone's outline (traced from map frames, every pin read in the
-    zone so far inside it; even-odd rule), and not at the map's centre: out of
-    every wild zone the map opens on the player at its centre, (401, 224) within
-    3 (on the street outside the far gate the pin read (401, 223) to (401, 225);
-    tight, so Weedle caught at (402, 230) stays in). *)
+(** Inside the zone's outline (traced from map frames), and not at the map's
+    centre: out of every wild zone the map opens on the player at its centre. *)
 
 val exit_legs : Map_leg.point -> Map_leg.point list
 (** The points from [start] to the far gate (361, 252), between its pillars,

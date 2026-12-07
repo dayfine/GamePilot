@@ -1,6 +1,6 @@
 (** A walk's timed legs played on the left stick, as
-    [PokemonLZA_AutoStoryWalks.cpp] plays them: the presses, order and timings
-    {!Walk} describes. *)
+    [PokemonLZA_AutoStoryWalks.cpp] plays them: the same presses, order and
+    timings. *)
 
 type game_steps = {
   submit : Wire.command -> unit;

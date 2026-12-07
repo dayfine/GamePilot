@@ -6,6 +6,8 @@ type pace = Walk | Run
 let run_speedup = 1.65
 let run = { Switch.Stick_tilt.button = Wire.B; speedup = run_speedup }
 
+(* [walk_only] is the fork's: it walks every checkpoint before 03.04, though
+   dash unlocks at 03.01. *)
 let tilt ~walk_only pace ~degrees ~duration_ms ~release_ms =
   let run = match pace with Run when not walk_only -> Some run | _ -> None in
   Switch.Stick_tilt.tilt ?run ~degrees ~duration_ms ~release_ms ()

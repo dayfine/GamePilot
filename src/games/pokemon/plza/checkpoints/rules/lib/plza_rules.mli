@@ -2,11 +2,9 @@
     moves in 3D with a camera that follows the player, so there is no tile grid:
     a plan's pose is a zone (a place, and maybe a spot in it), its actions are
     timed walks ({!Walk_args}), and a checkpoint promises what the screen shows
-    where it ends. They are over the engine alone, not the Pokémon rules
-    ([src/pokemon/checkpoints], [docs/roadmap/plza-autostory-port.md]). Pure,
-    and each part prints itself: how a plan writes them is [Plza_plan_format],
-    and what a run keeps [Plza_event_snapshot]; [Plza_engine] applies the engine
-    to the three. *)
+    where it ends. Over the engine alone, not the Pokémon rules. Pure; how a
+    plan writes them is [Plza_plan_format], what a run keeps
+    [Plza_event_snapshot]; [Plza_engine] applies the engine to the three. *)
 
 module Walk_args = Walk_args
 (** {!Walk_args}: a walk's legs and end. *)
@@ -40,9 +38,8 @@ type readable_flag =
 val readable_flags : (string * readable_flag) list
 (** The story flags a PLZA checkpoint can promise at its end, by the name a plan
     gives them, each one the game reads there ([Story_flag_read] in the
-    autostory): ["mystery_gift"]. The one list of them: a plan naming another
-    does not decode. The story flags of [docs/design/Story-Flags.md] as the end
-    reads them. *)
+    autostory). The one list of them: a plan naming another does not decode
+    ([docs/design/Story-Flags.md]). *)
 
 (** What a PLZA checkpoint promises: its [place], what the screen shows where it
     ends (unset, the series takes the next checkpoint's start signature, as a

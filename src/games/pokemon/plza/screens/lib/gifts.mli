@@ -1,13 +1,10 @@
 (** PLZA's Mystery Gift menu tree as a {!Screen_graph.Graph.t} (design:
-    [docs/design/Screen-Graph.md]).
-
-    Covers the main menu's six rows, the Mystery Gift menu, the Internet gift
-    list, a received gift's card, the "stop receiving?" and "disconnect?" Yes/No
-    questions, message boxes (such as "disconnected"), and the code keyboard.
-    Link Play and the connecting screen have no reader yet: the graph declares
-    [when_unread = Press B] (safe here because B opens at worst a question whose
-    highlighted answer the walk then reads) and uses the five-press Link Play
-    sequence on the edge from [Main_menu 5] to [Gift_menu]. *)
+    [docs/design/Screen-Graph.md]): the main menu, the Mystery Gift menu and its
+    screens, Yes/No questions, message boxes and the code keyboard. Link Play
+    and the connecting screen have no reader yet: the graph declares
+    [when_unread = Press B] (at worst B opens a question whose highlighted
+    answer the walk then reads) and uses the five-press Link Play sequence on
+    the edge from [Main_menu 5] to [Gift_menu]. *)
 
 type answer = Plza_readers.Mystery_gift_screen.answer
 (** A Yes/No question's highlighted answer. *)

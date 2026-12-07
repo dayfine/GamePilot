@@ -18,20 +18,16 @@ val walk_legs :
   Map_leg.waypoint list ->
   (unit, Engine_run.Failure.cause) result
 (** Each waypoint in turn by {!Map_leg}, from one pin read: face the heading
-    ({!Face_heading}), walk the hold (released 300 ms), read the pin again. No
-    pin: a short step ahead (300 ms, released 300) and the map again, as the
-    map's cursor can snap onto a badge by the player (the zone's "1" at the 60
-    spot); no pin twice: [map_pin_not_read]. Still off after two corrections:
-    [leg_off_target]. *)
+    ({!Face_heading}), walk the hold, read the pin again. [map_pin_not_read]
+    when no pin reads even after a short step; [leg_off_target] when still off
+    after two corrections. *)
 
 val run_out_of_zone_one :
   Walk.game_steps -> timeout_ms:int -> (unit, Engine_run.Failure.cause) result
-(** Up to 3 runs, each planned on one pin read ({!Wild_zone_one.exit_legs}):
-    each leg but the last faced and run (B held, released 300 ms), then the last
-    faced and run until the gate's A prompt ({!Gate_run}); a run with no prompt
-    (a pillar) reads the pin again and plans from there. No pin:
-    [map_pin_not_read]; no prompt after 3 runs: [gate_not_reached]. A wild
-    battle does not stop it: leaving the zone ends the battle. *)
+(** Up to 3 runs, each planned on one pin read ({!Wild_zone_one.exit_legs}) and
+    ending in a run to the gate's A prompt ({!Gate_run}); a wild battle does not
+    stop it, as leaving the zone ends it. [map_pin_not_read] with no pin;
+    [gate_not_reached] with no prompt after 3 runs. *)
 
 val check_out_of_zone_one :
   Walk.game_steps -> (unit, Engine_run.Failure.cause) result
