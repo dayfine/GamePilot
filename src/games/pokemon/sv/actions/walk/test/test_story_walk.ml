@@ -251,6 +251,7 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     read_map_position = (fun ~map:_ ~around:_ -> None);
     read_north_by_map = (fun () -> None);
     read_move_slot = (fun () -> assert_failure "unexpected move read");
+    read_pokecenter_icons = (fun () -> assert_failure "unexpected icon read");
     submit;
     race = (fun _ ~stop:_ -> assert_failure "unexpected race");
     now = (fun () -> !clock);
@@ -339,6 +340,7 @@ let recording_game_steps () =
       read_map_position = (fun ~map:_ ~around:_ -> None);
       read_north_by_map = (fun () -> None);
       read_move_slot = (fun () -> assert_failure "unexpected move read");
+      read_pokecenter_icons = (fun () -> assert_failure "unexpected icon read");
       submit = record;
       race =
         (fun cs ~stop:_ ->
@@ -489,6 +491,7 @@ let refusing_game_steps () =
       read_map_position = (fun ~map:_ ~around:_ -> None);
       read_north_by_map = (fun () -> None);
       read_move_slot = (fun () -> assert_failure "unexpected move read");
+      read_pokecenter_icons = (fun () -> assert_failure "unexpected icon read");
       submit = record;
       race = (fun _ ~stop:_ -> assert_failure "unexpected race");
       now = (fun () -> 0.);

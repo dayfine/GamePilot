@@ -20,6 +20,9 @@ type screen = {
 
 type game_steps = {
   read_screen : unit -> screen;
+  read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
+      (** {!Sv_readers.Map_pokecenter_icons.read} on a fresh frame of the map.
+      *)
   submit : Wire.command list -> unit;
   now : unit -> float;  (** The daemon's clock, ms. *)
   failed : string -> string -> Engine_run.Failure.cause;
@@ -78,21 +81,18 @@ val fly :
     as R cycles three maps (else [map_failed]). Then applies at most one ZR/ZL
     zoom press, moves the cursor in the route's stick pulses
     ({!Sv_rules.Fly_route}; 250 ms released between pulses, 800 ms after the
-    last) without a flypoint detector or cursor-snap retry loop, then flies from
-    the menu at the cursor as {!fly_here} does. The fork's fly stays on one map.
-*)
+    last), then puts it on the nearest Pokémon Center icon
+    ({!Pokecenter_snap.run}, as the fork's fly to a Center in
+    PokemonSV_WorldNavigation.cpp), then flies from the menu at the cursor
+    ({!Fly_from_map.fly}): a menu with no "Fly here" is closed with B, the
+    cursor snapped again and the menu opened once more before [fly_failed]. Only
+    Pokémon Center icons are read, as the fork's fly to a Center: a flypoint
+    shown as a blue feather alone is not, so a fly aimed at one with a Center
+    within reach is pulled onto the Center. The fork's fly stays on one map. *)
 
 val fly_here : game_steps -> (unit, Engine_run.Failure.cause) result
-(** On the map, flies to the flypoint under the cursor, as the fork's fly from
-    the map, with its check for the "Fly here" row
-    (PokemonSV_WorldNavigation.cpp): A (1.2 s after), then up to 2 s for a menu
-    at the cursor ({!Sv_readers.Map_place_menu}, read once the map's frame has
-    gone); while none opens and the map still shows, A again, at most 3 presses
-    (else [fly_failed]). A menu with no "Fly here" (the cursor is off a
-    flypoint) fails at once as [fly_failed], where the fork returns false to its
-    caller. On "Fly here", A on it and A on "Fly to this spot?" (1.2 s apart),
-    then up to 30 s for the overworld (else [fly_failed]). The fork presses each
-    A as it sees the menu and the prompt, and waits 2 minutes. *)
+(** On the map, flies to the flypoint under the cursor ({!Fly_from_map.fly}): a
+    menu with no "Fly here" fails at once, with no B and no snap. *)
 
 val fly_to_overlapping_flypoint :
   game_steps -> (unit, Engine_run.Failure.cause) result

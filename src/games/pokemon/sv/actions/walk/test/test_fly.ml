@@ -3,12 +3,17 @@
    dropped, and a page that never closes fails as map_failed; R is pressed
    until Map_region reads the route's region, at most twice (R cycles the
    unlocked maps), else map_failed; a route within one region presses no R.
-   Then A opens the menu at the cursor: "Fly here" is chosen and confirmed; a
-   menu with no "Fly here" fails at once as fly_failed; a dropped A is pressed
-   again while the map shows, at most three times, else fly_failed.
+   After the pulses the cursor is moved onto the nearest Pokémon Center icon
+   within reach, read again after each move, at most five moves; an icon out of
+   reach, or none, leaves it. Then A opens the menu at the cursor: "Fly here" is
+   chosen and confirmed; a menu with no "Fly here" is closed with B, the cursor
+   moved onto the icon again and A pressed once more, then fly_failed; a
+   dropped A is pressed again while the map shows, at most three times, else
+   fly_failed.
    Overworld_menu.fly_to_overlapping_flypoint: Y, ZL, then the same menu at the
    cursor (the player's spot): "Fly here" flies back to the overworld, a menu
-   with no "Fly here" (no flypoint under the player) fails as fly_failed. *)
+   with no "Fly here" (no flypoint under the player) fails as fly_failed, with
+   no B and no move. *)
 
 open OUnit2
 open Matchers
@@ -24,11 +29,34 @@ type stage = Overworld | Map | Menu | Prompt
    unless [unreadable]; once the pages are gone A opens [menu] at the cursor
    (the first [dropped] As do nothing), A on a fly menu shows the "Fly to this
    spot?" prompt (on the other, back to the map), and A on the prompt flies
-   back to the overworld. [sticks] records each stick press's hold and
-   release. *)
+   back to the overworld; B on a menu closes it. [sticks] records each stick
+   press's hold and release.
+
+   With [icon] set, a Pokémon Center's offset from the cursor in map px (east,
+   north): each stick pulse moves the map as Fly_route's hold model says, times
+   [speed]; the icon reads at its spot of the 1080p frame (the cursor at its
+   centre) while the map shows, but for the first [missed] reads; A's menu
+   offers "Fly here" when the cursor is within 6 px of it (half the icon), and
+   [menu] is not used. *)
 let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
-    ?(sticks = ref []) ~cycle ~start ~tutorial_pages () =
+    ?(sticks = ref []) ?(icon = ref None) ?(speed = 1.) ?(missed = 0) ~cycle
+    ~start ~tutorial_pages () =
   let clock = ref 0. in
+  let misses = ref missed in
+  let on_icon () =
+    match !icon with
+    | Some (e, n) -> Float.abs e <= 6. && Float.abs n <= 6.
+    | None -> false
+  in
+  let menu () =
+    match !icon with
+    | None -> menu
+    | Some _ -> if on_icon () then Place_menu.Fly_menu else Destination_menu
+  in
+  let move_map (sx, sy) hold_ms =
+    let px = speed *. (7. +. (0.27 *. float_of_int hold_ms)) in
+    icon := Option.map (fun (e, n) -> (e -. (sx *. px), n -. (sy *. px))) !icon
+  in
   let pressed = ref [] in
   let stage = ref Overworld in
   let pages = ref 0 in
@@ -47,7 +75,7 @@ let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
     | Map when !pages > 0 -> decr pages
     | Map when !drops > 0 -> decr drops
     | Map -> stage := Menu
-    | Menu -> stage := if menu = Place_menu.Fly_menu then Prompt else Map
+    | Menu -> stage := if menu () = Place_menu.Fly_menu then Prompt else Map
     | Prompt -> stage := Overworld
     | Overworld -> ()
   in
@@ -59,6 +87,7 @@ let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
         pages := tutorial_pages
     | Wire.A -> press_a ()
     | Wire.R when !stage = Map -> region := next !region
+    | Wire.B when !stage = Menu -> stage := Map
     | _ -> ()
   in
   let submit commands =
@@ -66,8 +95,11 @@ let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
       (function
         | Wire.Wait { wait_ms } -> clock := !clock +. float_of_int wait_ms
         | Wire.Press { buttons; hold_ms; cooldown_ms; left_stick; _ } ->
-            if Option.is_some left_stick then
-              sticks := (hold_ms, cooldown_ms) :: !sticks;
+            Option.iter
+              (fun stick ->
+                sticks := (hold_ms, cooldown_ms) :: !sticks;
+                move_map (stick : Wire.stick :> float * float) hold_ms)
+              left_stick;
             List.iter press buttons;
             clock := !clock +. float_of_int (hold_ms + cooldown_ms))
       commands
@@ -89,13 +121,23 @@ let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
           map = (if !pages > 0 then Tutorial else Fixed);
           map_region = (if unreadable then None else Some !region);
         }
-    | Menu -> { on_map with place_menu = menu }
+    | Menu -> { on_map with place_menu = menu () }
     | Prompt -> on_map
     | Overworld -> { on_map with overworld = true }
+  in
+  let read_pokecenter_icons () : Sv_readers.Map_pokecenter_icons.icon list =
+    match !icon with
+    | _ when !stage <> Map -> []
+    | _ when !misses > 0 ->
+        decr misses;
+        []
+    | None -> []
+    | Some (e, n) -> [ { x = 960. +. (3. *. e); y = 540. -. (3. *. n) } ]
   in
   let steps : OM.game_steps =
     {
       read_screen;
+      read_pokecenter_icons;
       submit;
       now = (fun () -> !clock);
       failed = (fun code detail -> Engine_run.Failure.cause code detail);
@@ -184,13 +226,81 @@ let test_same_region_no_r _ =
   assert_that (fly ~route steps) is_ok;
   assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; A; A ])
 
-let test_no_fly_here_fails_at_once _ =
+let test_no_fly_here_fails_on_the_second _ =
   let steps, pressed =
     fake_game ~menu:Destination_menu ~cycle:two_maps ~start:Kitakami
       ~tutorial_pages:0 ()
   in
   assert_that (fly steps) (is_error_and_holds (equal_to "fly_failed"));
-  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; R; A ])
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; R; A; B; A ])
+
+(* A route of no pulses within Paldea: the cursor stays where the map opens. *)
+let in_place : Sv_rules.Fly_route.t =
+  { switch_to = None; east_px = 0.; north_px = 0.; pulses = [] }
+
+let snap_game ?speed ?missed ?(sticks = ref []) start =
+  let icon = ref (Some start) in
+  let steps, pressed =
+    fake_game ~sticks ~icon ?speed ?missed ~cycle:[ Region.Paldea ]
+      ~start:Paldea ~tutorial_pages:0 ()
+  in
+  (steps, pressed, icon)
+
+let within_icon = function
+  | Some (e, n) -> Float.abs e <= 5. && Float.abs n <= 5.
+  | None -> false
+
+(* A long fly's miss: the target Center 29 px east and 27 px north. *)
+let test_snap_onto_icon _ =
+  let sticks = ref [] in
+  let steps, pressed, icon = snap_game ~sticks (29., 27.) in
+  assert_that (fly ~route:in_place steps) is_ok;
+  assert_bool "on the icon" (within_icon !icon);
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; A; A ]);
+  assert_that (List.length !sticks) (equal_to ~printer:string_of_int 2)
+
+(* The stick moves the map a quarter more than the model: the reads after
+   each move bring the cursor back within 5 moves. *)
+let test_snap_converges_when_fast _ =
+  let sticks = ref [] in
+  let steps, _, icon = snap_game ~speed:1.25 ~sticks (14., -57.) in
+  assert_that (fly ~route:in_place steps) is_ok;
+  assert_bool "on the icon" (within_icon !icon);
+  assert_bool "at most 5 moves" (List.length !sticks <= 5 * 2)
+
+let test_on_icon_no_move _ =
+  let sticks = ref [] in
+  let steps, pressed, _ = snap_game ~sticks (2., -3.) in
+  assert_that (fly ~route:in_place steps) is_ok;
+  assert_that !sticks (equal_to []);
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; A; A ])
+
+let test_icon_out_of_reach_left _ =
+  let sticks = ref [] in
+  let steps, pressed, _ = snap_game ~sticks (120., 0.) in
+  assert_that
+    (fly ~route:in_place steps)
+    (is_error_and_holds (equal_to "fly_failed"));
+  assert_that !sticks (equal_to []);
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; B; A ])
+
+(* The stick does not move the map: the snap gives up after 5 moves, and
+   again after B. *)
+let test_snap_gives_up_after_five _ =
+  let sticks = ref [] in
+  let steps, _, _ = snap_game ~speed:0. ~sticks (40., 0.) in
+  assert_that
+    (fly ~route:in_place steps)
+    (is_error_and_holds (equal_to "fly_failed"));
+  assert_that (List.length !sticks) (equal_to ~printer:string_of_int 10)
+
+(* The first read misses the icon: A opens a menu with no Fly here, B closes
+   it, the icon reads and the cursor moves onto it. *)
+let test_icon_found_after_b _ =
+  let steps, pressed, icon = snap_game ~missed:1 (29., 27.) in
+  assert_that (fly ~route:in_place steps) is_ok;
+  assert_bool "on the icon" (within_icon !icon);
+  assert_that (pressed ()) (equal_to ~printer:buttons [ Wire.Y; A; B; A; A; A ])
 
 let test_dropped_a_pressed_again _ =
   let steps, pressed =
@@ -249,8 +359,16 @@ let () =
            "a fly within one region presses no R" >:: test_same_region_no_r;
            "the cursor moves in pulses, released between"
            >:: test_pulses_released_between;
-           "a menu with no Fly here fails at once"
-           >:: test_no_fly_here_fails_at_once;
+           "a menu with no Fly here: B, A again, then fails"
+           >:: test_no_fly_here_fails_on_the_second;
+           "the cursor is moved onto the nearest Center" >:: test_snap_onto_icon;
+           "a fast stick still ends on the Center"
+           >:: test_snap_converges_when_fast;
+           "a cursor on the Center is not moved" >:: test_on_icon_no_move;
+           "a Center out of reach is left" >:: test_icon_out_of_reach_left;
+           "the snap gives up after 5 moves" >:: test_snap_gives_up_after_five;
+           "a Center missed before A is found after B"
+           >:: test_icon_found_after_b;
            "a dropped A on the map is pressed again"
            >:: test_dropped_a_pressed_again;
            "no menu after three As fails" >:: test_no_menu_fails_after_three_as;

@@ -52,6 +52,9 @@ type game_steps = {
   read_move_slot : unit -> int option;
       (** {!Sv_readers.Battle_move_menu.read}, while fighting a wild battle
           ({!Walk_wild_battle}). *)
+  read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
+      (** {!Sv_readers.Map_pokecenter_icons.read} on a fresh frame, while a fly
+          puts the map's cursor on a Pokémon Center ({!Overworld_menu.fly}). *)
   submit : Wire.command list -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
       (** Run a batch of commands via {!Effects.race}, stopping on the first

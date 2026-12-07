@@ -58,6 +58,10 @@ type t = {
 }
 (** The map's region and the cursor's move for one fly. *)
 
+val pulses : east_px:float -> north_px:float -> pulse list
+(** The pulses that move the cursor [east_px] east and [north_px] north, in map
+    px: east or west, then north or south, as {!plan} cuts a move. *)
+
 val plan : from:place -> to_:place -> anchor:place option -> (t, string) result
 (** The fly from [from] to [to_]. Within one region the cursor starts on [from];
     across regions it starts on [anchor], the target region's anchor, and the

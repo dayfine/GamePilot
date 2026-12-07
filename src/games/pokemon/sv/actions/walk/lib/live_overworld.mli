@@ -5,6 +5,8 @@ type templates = {
   north : string;  (** The minimap's N ({!Sv_readers.Radar_north.template}). *)
   exit : string;  (** The map's exit hint ({!Sv_readers.Map_screen}). *)
   rotate : string;  (** The map's rotate hint ({!Sv_readers.Map_screen}). *)
+  pokecenter : string;
+      (** The map's Pokémon Center icon ({!Sv_readers.Map_pokecenter_icons}). *)
 }
 (** The template PNGs. *)
 
