@@ -1,79 +1,11 @@
-// gamepilot_daemon: serves the v1 wire protocol (protocol/v1) over one
-// backend.
+// gamepilot_daemon: serves the v1 wire protocol (protocol/v1) over one backend
+// (mgba, switch, or view) or runs the standalone watch hub (--hub).
 //
-//   gamepilot_daemon --backend mgba --mgba-port 47810 [--port 47900] [--log f]
-//   [--fast | --speed S]
-//
-// --speed S steps mGBA S times its frame rate (0.25 to 16; the emulator must
-// not throttle itself: audio and video sync off). Presses, waits and the t_ms
-// of frames and batch_done stay in game time (protocol/v1/README.md, Clock
-// and frames), so a program runs the same at any speed.
-//   gamepilot_daemon --backend switch (--replay VIDEO | --capture DEVICE)
-//   [--serial PORT] [--set-controller-mode] [--viewport nso-gba|native|x,y,w,h]
-//   [--port 47900] [--log f]
-//   gamepilot_daemon --backend switch --serial PORT --board-check
-//   [--set-controller-mode]
-//   gamepilot_daemon --backend switch --capture DEVICE --capture-check PNG
-//
-// --viewport says where the game picture sits in the frame (viewport.h):
-// nso-gba, the default, is the GBA picture in the Switch's GBA app (FRLG);
-// native is a full-screen Switch game, the whole frame in 1920x1080 game
-// pixels; x,y,w,h moves the picture box and keeps the game size.
-//
-// Either takes [--watch-port 47901] [--listen ADDR] [--watch-token T] for the
-// watch page (watch_server.h): on 127.0.0.1 unless --listen opens it to the
-// network; port 0 (here and for --port) picks a free one, which the daemon
-// prints. With [--registry DIR] [--checkpoint ID] [--run-folder DIR] the page
-// is listed in the watch registry (watch_registry.h) while it is up.
-// [--record | --record-on-input | --no-record] [--record-max-mb N] records the
-// run's frames into DIR/frames (on by default for the switch backend with a run
-// folder, off for mgba; --record-on-input records only while a client drives,
-// capped at 500 MB unless --record-max-mb overrides it);
-// [--keepawake SECONDS] [--keepawake-key B] presses that key (or RStickNudge, a
-// right-stick nudge: keep_awake.h) after SECONDS
-// with no input, never during a client's batch (keep_awake.h; default 180 on
-// the switch backend, 0 = off, off for mgba).
-// --session-log FILE in place of --log is a console session's log: no frame
-// lines, and no lines of a run a hello attached (protocol/v1, "Run records");
-// those go to the run's own folder.
-// [--holder-pid PID] ends the daemon (as SIGTERM does) within a few seconds of
-// that process ending (holder_watch.h): the run or console session that started
-// it, so a holder killed hard leaves no daemon on the board.
-// [--stream-fps 30] [--stream-width 1280] set the page's live frame
-// (frame_stream.h): at most that many frames a second, a capture card's frame
-// scaled to that width unless the viewer asks for another (`/stream?w=`).
-//
-//   gamepilot_daemon --backend view (--window-pid PID | --window-app PATH)
-//   [--window-title T] [--crop x,y,w,h | --crop auto] [--stale-s 10]
-//   [--name NAME] [--source LABEL] [--tail-log FILE]
-//   gamepilot_daemon --backend view --replay VIDEO ...
-//
-// is view-only (view_backend.h): it shows another program's picture (an
-// app's window through ScreenCaptureKit on macOS, window_capture.h; or a
-// recorded video) on the watch page, cropped to the video, with no input, no
-// lease and no keep-awake: input methods answer an error. --name lists it in
-// the hub as /runs/NAME/ and --source says what it is (default "window");
-// the hub puts it under Watching and /live skips it. --tail-log follows
-// another program's log (read only) into the page's log.
-//
-//   gamepilot_daemon --hub --registry DIR [--watch-port 47901] [--listen ADDR]
-//
-// serves the hub (watch_hub.h), the list of live runs and each run's page
-// under /runs/NAME/ (recent finished ones from DIR/../RESULTS.tsv), in its own
-// session so the terminal that started it can close; exits 0 at once when its port is
-// taken (a hub already runs).
-//
-// The switch backend's inputs go to the controller board on --serial (its
-// session started as the C++ app starts it, board_session.h, as a Pro
-// Controller: the board must already run NS1 Wired Pro Controller unless
-// --set-controller-mode is passed), else to FakeSwitch's board. --board-check
-// starts the session, waits briefly for the console after a mode change,
-// prints what the board said and exits;
-// --capture-check saves one captured frame and checks the game picture sits
-// where the viewport says (switch_geometry.h). Without --serial, and
-// with --replay in place of --capture, both check the fakes: a dry run
-// (run/run_checkpoints_on_switch.sh --dry-run). Bring-up:
-// docs/switch-bring-up.md.
+// Handles live/lockstep frame capture, input scheduling, optional frame
+// recording, keep-awake presses, and the HTTP watch page / hub registry.
+// Run `gamepilot_daemon --help` for the full CLI reference and backend modes;
+// see docs/switch-bring-up.md for console bring-up and protocol/v1/README.md
+// for the wire protocol.
 
 #include <atomic>
 #include <csignal>

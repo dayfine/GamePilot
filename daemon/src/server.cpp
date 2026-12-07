@@ -450,10 +450,9 @@ void Server::try_backend(const char* what, const std::function<void()>& call) {
   }
 }
 
-// Drops queued commands and releases every button. A live backend's device
-// also drops what it was handed already: on console B a cancelled batch's
-// 1000 ms cooldown, already on the board, delayed the next taps by 800 ms
-// (2026-11-23).
+// Drops queued commands and releases every button. On a live backend, also
+// clears commands already buffered on the device so a cancelled batch cannot
+// delay subsequent inputs.
 void Server::clear_input() {
   held_for_input_ = false;
   schedule_.clear();
