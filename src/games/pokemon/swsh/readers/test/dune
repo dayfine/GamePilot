@@ -63,6 +63,7 @@
   ounit2
   matchers
   gamepilot.effects
+  gamepilot.switch
   gamepilot.swsh_readers
   image_probe_fixtures))
 
@@ -89,6 +90,19 @@
   matchers
   gamepilot.effects
   gamepilot.wire
+  gamepilot.switch
+  gamepilot.swsh_readers
+  image_probe_fixtures))
+
+(test
+ (name test_area_banner)
+ (modules test_area_banner)
+ (deps
+  (glob_files fixtures/area_banner*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
   gamepilot.switch
   gamepilot.swsh_readers
   image_probe_fixtures))
