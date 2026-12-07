@@ -349,6 +349,85 @@ void test_server_always_record_skips_inputs_tsv() {
   CHECK(!fs::exists(dir + "/inputs.tsv"));
 }
 
+std::int64_t parse_t_ms(const std::string& line) {
+  const std::size_t tab = line.find('\t');
+  CHECK(tab != std::string::npos);
+  return std::stoll(line.substr(0, tab));
+}
+
+// Drive by Hand sends 100 ms stick taps with cooldown_ms: 0. Each tap must
+// emit its neutral release row at the end of the 100 ms hold, not wait until
+// the next input arrives after a long gap.
+void test_server_stick_tap_followed_by_gap() {
+  const std::string dir = temp_dir("stick_tap");
+  const Clock clock;
+  StubLiveBackend backend(clock);
+
+  ServerOptions opts;
+  opts.port = 0;
+  opts.run_folder = dir;
+  opts.checkpoint = "manual-test";
+  opts.record = RecordMode::kOnInput;
+  opts.record_max_bytes = 50LL * 1024 * 1024;
+
+  {
+    Server server(backend, opts, clock);
+    std::atomic<bool> stop{false};
+    std::thread loop([&] { server.run(stop); });
+
+    Socket client = connect_local(server.port());
+    LineBuffer buf;
+    send_line(client,
+              R"({"jsonrpc":"2.0","id":1,"method":"hello","params":{"protocol":1,"client":"hub-manual"}})");
+    (void)read_until(client, buf, "\"id\":1");
+    send_line(client,
+              R"({"jsonrpc":"2.0","id":2,"method":"lease.acquire","params":{"owner":"hub-manual:test","ttl_ms":30000,"take_over":true}})");
+    (void)read_until(client, buf, "\"id\":2");
+
+    // First 100 ms left-stick tap with cooldown_ms: 0.
+    send_line(client,
+              R"({"jsonrpc":"2.0","id":3,"method":"submit","params":{"batch_id":"s1","commands":[{"press":[],"left_stick":[-1,0],"hold_ms":100,"cooldown_ms":0}]}})");
+    (void)read_until(client, buf, "\"batch_id\":\"s1\"");
+    (void)read_until(client, buf, "\"method\":\"batch_done\"");
+
+    // Long gap with no input.
+    std::this_thread::sleep_for(std::chrono::milliseconds(400));
+
+    // Second 100 ms right-stick tap with cooldown_ms: 0.
+    send_line(client,
+              R"({"jsonrpc":"2.0","id":4,"method":"submit","params":{"batch_id":"s2","commands":[{"press":[],"right_stick":[0,-1],"hold_ms":100,"cooldown_ms":0}]}})");
+    (void)read_until(client, buf, "\"batch_id\":\"s2\"");
+    (void)read_until(client, buf, "\"method\":\"batch_done\"");
+    std::this_thread::sleep_for(std::chrono::milliseconds(30));
+    client.close();
+
+    stop.store(true);
+    loop.join();
+  }
+
+  const auto lines = split_lines(read_file(dir + "/inputs.tsv"));
+  CHECK(lines.size() == 5);
+  if (lines.size() == 5) {
+    CHECK(lines[1].ends_with("\t-1.0\t0.0\t0.0\t0.0\t"));
+    CHECK(lines[2].ends_with("\t0.0\t0.0\t0.0\t0.0\t"));
+    CHECK(lines[3].ends_with("\t0.0\t0.0\t0.0\t-1.0\t"));
+    CHECK(lines[4].ends_with("\t0.0\t0.0\t0.0\t0.0\t"));
+
+    const std::int64_t t1 = parse_t_ms(lines[1]);
+    const std::int64_t t2 = parse_t_ms(lines[2]);
+    const std::int64_t t3 = parse_t_ms(lines[3]);
+    const std::int64_t t4 = parse_t_ms(lines[4]);
+    CHECK(t2 - t1 >= 80 && t2 - t1 <= 250);
+    CHECK(t3 - t2 >= 300);
+    CHECK(t4 - t3 >= 80 && t4 - t3 <= 250);
+  } else {
+    for (std::size_t i = 0; i < lines.size(); i++) {
+      std::fprintf(stderr, "stick_tap inputs.tsv[%zu]: %s\n", i,
+                   lines[i].c_str());
+    }
+  }
+}
+
 void test_servable_inputs_tsv() {
   CHECK(servable_run_file("inputs.tsv"));
   CHECK(run_file_type("inputs.tsv") ==
@@ -364,6 +443,7 @@ int main() {
   test_frame_stream_gating_and_cap();
   test_server_on_input_recording_and_keepawake();
   test_server_always_record_skips_inputs_tsv();
+  test_server_stick_tap_followed_by_gap();
   test_servable_inputs_tsv();
   return TEST_RESULT();
 }

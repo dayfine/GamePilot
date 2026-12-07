@@ -201,8 +201,15 @@ void Server::run_live(const std::atomic<bool>& stop) {
     for (const KeySegment& segment : live_schedule_.take_due(now)) {
       const double dispatch_ms = clock_.now_ms();
       backend_.queue_keys(segment.keys, segment.sticks, segment.ms);
-      if (!segment.keep_awake && segment.ms > 0 && input_record_) {
-        input_record_->record(dispatch_ms, segment.keys, segment.sticks);
+      if (!segment.keep_awake && input_record_) {
+        if (segment.ms > 0) {
+          input_record_->record(dispatch_ms, segment.keys, segment.sticks);
+        } else if (!live_schedule_.next_event_ms().has_value()) {
+          // A 0 ms cooldown segment (e.g. Drive by Hand stick taps) may pop
+          // one pass after take_finished() already popped its batch; write
+          // the return to neutral once no further event is queued.
+          input_record_->release(dispatch_ms);
+        }
       }
       if (segment.batch_start && wire_log_.is_open()) {
         log_batch_dispatch(segment, dispatch_ms);
