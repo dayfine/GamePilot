@@ -1,9 +1,7 @@
-(** Pokémon HOME's message box ({!Home_menus.message_box}), accepted with A. The
-    one seen so far is the warning that Pokémon marked "?" reach fewer games
-    once saved: on console A (2026-12-05) it showed 0.4 s after the A that
-    dropped HOME 284's group, holding a "?" Drowzee, into the game's box 24, and
-    dimmed the boxes behind it until answered. GamePilot's own: the sync accepts
-    it and carries on. *)
+(** Pokémon HOME's message box ({!Home_menus.message_box}), accepted with A,
+    such as the warning that Pokémon marked "?" reach fewer games once saved,
+    which shows after a drop into the game's box and dims the boxes behind it
+    until answered. GamePilot's own: the sync accepts it and carries on. *)
 
 type game_steps = {
   dismiss : unit -> bool;

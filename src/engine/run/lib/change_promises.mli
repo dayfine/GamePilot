@@ -3,8 +3,7 @@
     make a promise ({!Engine_rules.GAME_RULES.can_change}). A promise of a
     change passes when an event able to make it was skipped and none that can
     ran: the flags that skipped it say the save already holds it. A walk or a
-    Fly that always runs does not count (dex_evolutions 07, console B
-    2026-11-30); an evolution that ran does. *)
+    Fly that always runs does not count; an evolution that ran does. *)
 
 module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) : sig
   module Plan : module type of Engine_plan.Plan.Make (T) (Raw)

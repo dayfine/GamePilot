@@ -1,12 +1,11 @@
 (** The cursor's way to a whole-box selection on Pokémon HOME's box screen
-    (Green Multi-Select), planned from where the cursor reads. GamePilot's own,
-    from console A's box screen (2026-12-05, Scarlet connected): the cursor's
-    columns are a ring of 12, HOME's columns 0 to 5 then the game's 0 to 5,
-    wrapping both ways (HOME's column 5 Right is the game's column 0, HOME's
-    column 0 Left the game's column 5), the row kept; rows do not wrap. A whole
-    box is selected from either top corner: A on row 0 column 0, Right 5 times,
-    Down 4 times, A; or A on row 0 column 5, Left 5 times, Down 4 times, A.
-    Either way the held group sits at the box's row 0 column 0. *)
+    (Green Multi-Select), planned from where the cursor reads. GamePilot's own:
+    the cursor's columns are a ring of 12, HOME's columns 0 to 5 then the game's
+    0 to 5, wrapping both ways (HOME's column 5 Right is the game's column 0,
+    HOME's column 0 Left the game's column 5), the row kept; rows do not wrap. A
+    whole box is selected from either top corner: A on row 0 column 0, Right 5
+    times, Down 4 times, A; or A on row 0 column 5, Left 5 times, Down 4 times,
+    A. Either way the held group sits at the box's row 0 column 0. *)
 
 (** The top corner a whole-box selection starts from. *)
 type corner =

@@ -1,6 +1,6 @@
 open Descriptor
 
-(* plza's icon is cut from console B's capture of that page
+(* plza's icon is cut from a capture of that page
    (core/switch/test/images/delete-save/za-page-delete-save-data-for-user.png). *)
 let game =
   {

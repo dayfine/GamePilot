@@ -4,29 +4,19 @@
     under) along (150, 780, 150, 34); a score of 0.1 or less means the box
     screen shows (0.020 at most on the boxes, shifted too; 0.273 at least
     elsewhere). The text is neither left- nor right-aligned: each digit fewer
-    moves the slash 4 px left and the digits 13 px right. The slash's place
-    gives the number's length: x 204 for 3 digits (boxes 152..167), 200 for 2
-    (box 46), 196 for 1 (box 6), within 1.5 px (every capture and shift lands on
-    the pixel). The digits' 15 px cells start at x 155, 172, 189 for 3 digits,
-    168, 185 for 2 and 181 for 1. Each length has its own windows, from 6 px
-    left of a cell, 26 px wide, and, for 1 and 2 digits, a guard window on the
-    cell left of the first digit. Each window is read by one probe per digit
-    template, the lowest score winning: a digit at 0.08 or less (the right digit
-    0.038 at most, the next best 0.102 at least, an 8 against a 3; boxes 6, 46,
-    152, 158, 159, 164 and 167, shifted too), blank paper at 0.15 or more (0.182
-    in box 6's and 46's guards under every shift), unread in between. The number
-    reads when the slash's length's guard is blank and each of its digit windows
-    reads a digit, and not otherwise: a 3-digit box read with a shorter number's
-    slash reads nothing (as 2 digits its first digit fills the guard, 0.009 at
-    most; as 1 digit the window reads no digit, 0.212 at least), never a wrong
-    box (which would move the wrong Pokémon). Box 6 and 46 are console A's
-    captures of 2026-12-05; the other digits were checked only on frames made
-    from them (every digit alone, 10 to 20 and a few others pasted from the
-    templates: each read right, the guards 0.182). The digits are cut from
-    console B's captures of 2026-11-24/25: the ink's columns (170 or under) and
-    2 px each side, y 783 to 810. There is no OCR: every digit needs a template,
-    and the steps refuse to move anything until all ten are there ({!complete}).
-*)
+    moves the slash 4 px left and the digits 13 px right, so the slash's place
+    gives the number's length (x 204 for 3 digits, 200 for 2, 196 for 1).
+
+    Each length has its own digit windows and, for 1 and 2 digits, a guard
+    window on the cell left of the first digit. Each window is read by one probe
+    per digit template, the lowest score winning: a digit at 0.08 or less (the
+    right digit 0.038 at most, the next best 0.102 at least), blank paper at
+    0.15 or more, unread in between. The number reads when the slash's length's
+    guard is blank and each of its digit windows reads a digit, and not
+    otherwise: a box read with the wrong length reads nothing, never a wrong box
+    (which would move the wrong Pokémon). There is no OCR: every digit needs a
+    template, and the steps refuse to move anything until all ten are there
+    ({!complete}). *)
 
 type templates = {
   slash : Effects.template_hash;  (** "/300" *)

@@ -17,9 +17,8 @@
     - low, no status: status, heals, switches, balls;
     - low, statused: heals, switches, balls.
 
-    A move the policy has no role for (Electrode's Discharge) is never allowed.
-    Console A, 2026-11-29: a paralysed Latios at 1 HP was knocked out by a
-    Discharge. *)
+    A move the policy has no role for (Electrode's Discharge) is never allowed:
+    it can knock out a foe at 1 HP. *)
 
 (** The foe's HP against the policy's threshold. *)
 type foe_hp =

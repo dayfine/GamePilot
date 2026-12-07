@@ -42,10 +42,8 @@ let probes ~picture =
 
 type margins = { weakest_on : float; strongest_off : float; noisiest : float }
 
-(* Headroom on console A's capture of the bars (test/images/no-signal-bars.png,
-   with its shifted versions): on channels read 228 at least (253 unshifted)
-   against 160, off channels 22 at most (10 unshifted) against 96, every
-   strip's stddev 0 against 10. *)
+(* Headroom, shifted too: on channels read 228 at least against 160, off
+   channels 22 at most against 96, every strip's stddev 0 against 10. *)
 let on_min = 160.
 let off_max = 96.
 let max_stddev_sum = solid_max_stddev

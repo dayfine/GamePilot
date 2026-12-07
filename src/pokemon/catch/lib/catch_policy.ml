@@ -228,7 +228,7 @@ let chip_command policy state =
       else Option.bind policy.false_swiper (chip_for_swiper policy state)
 
 (* At low foe HP a status move that just missed gives way to balls: its user
-   may be frozen (console B, 2026-11-30: a shiny Articuno lost). *)
+   may be frozen. *)
 let status_gives_way policy state =
   (Foe_condition.of_state policy state).hp = Low
   && (state.status_misses > 0 || state.fallback_status_misses > 0)

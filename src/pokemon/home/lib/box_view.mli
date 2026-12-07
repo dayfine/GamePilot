@@ -1,6 +1,5 @@
 (** Reader: Pokémon HOME's box screen, a game connected: HOME's box on the left,
-    the game's on the right, each six columns by five rows. Measured on console
-    B's captures of 2026-11-24 (the BDSP banking run, [test/images]).
+    the game's on the right, each six columns by five rows.
 
     - The box number: the counter under HOME's box, read by {!Box_counter}.
     - A slot: 56 px round (1920 × (0.073 + 0.0725 col), 1080 × (0.228 + 0.112

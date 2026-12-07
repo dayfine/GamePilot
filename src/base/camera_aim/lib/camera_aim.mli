@@ -1,12 +1,11 @@
 (** Turn a free camera until a far landmark sits where the next leg needs it.
 
     An open-loop camera turn (one timed right-stick hold) lands the camera one
-    of two frames apart from run to run (SwSh 02.01's door, 2026-12-05). Where
-    the next leg is too narrow for that spread, a plan names a landmark: a
-    template of something far away and where its left edge sits when the camera
-    points the right way. This loop taps the stick toward it until it is close
-    enough. It only turns the camera left and right; it does not move the player
-    or tilt the camera.
+    of two frames apart from run to run. Where the next leg is too narrow for
+    that spread, a plan names a landmark: a template of something far away and
+    where its left edge sits when the camera points the right way. This loop
+    taps the stick toward it until it is close enough. It only turns the camera
+    left and right; it does not move the player or tilt the camera.
 
     Pure: the game is read and driven through {!game_steps}; the landmark's
     probe and the stick live with the backend ([Switch.Landmark_aim]), and how

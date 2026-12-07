@@ -8,9 +8,9 @@
 
     Where it differs: the screen the pick leads to ({!reading.past_choice}) also
     ends the talk once one of our presses has gone in, since that press can land
-    on the box as it draws and take its default (on console B a frame shows the
-    game 160-335 ms late). The fork's machine sees the choice before pressing
-    on, so it has no such rule. *)
+    on the box as it draws and take its default (a capture can show the game
+    160-335 ms late). The fork's machine sees the choice before pressing on, so
+    it has no such rule. *)
 
 type reading = {
   choice : bool;  (** the choice box shows, its cursor read *)

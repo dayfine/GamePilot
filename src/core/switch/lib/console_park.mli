@@ -1,7 +1,7 @@
 (** Parking the Switch on its HOME menu while no program drives it, and resuming
-    the game from there: the steps done by hand on console B (2026-11-24). New
-    here, no fork code: the fork's own HOME steps (NintendoSwitch_GameEntry)
-    close and restart the game, which would lose a run's place.
+    the game from there. New here, no fork code: the fork's own HOME steps
+    (NintendoSwitch_GameEntry) close and restart the game, which would lose a
+    run's place.
 
     HOME's A resumes the suspended game when it still runs (the leftmost tile,
     the one played last) and launches it otherwise, through the user select (A

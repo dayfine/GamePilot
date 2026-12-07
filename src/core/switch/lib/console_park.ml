@@ -5,7 +5,7 @@ type resumed = Already_in_game | Resumed | Launched
 let tap_hold_ms = 100
 let tap_release_ms = 400
 
-(* HOME's zoom out and in each take under a second on console B. *)
+(* HOME's zoom out and in each take under a second. *)
 let home_hold_ms = 100
 let home_settle_ms = 1000
 let home_wait_ms = 5000
@@ -85,8 +85,8 @@ let move_cursor ~log ~cursor k =
 
 (* After A: the user select gets A (the highlighted user), until a picture
    that is neither HOME, the user select nor black, for [steady_ms]: HOME's
-   zoom after A passes such frames before the user select shows (console B,
-   2026-11-24, FireRed closed: read as resumed). The card's colour bars are
+   zoom after A passes such frames before the user select shows, which would
+   read as resumed. The card's colour bars are
    not the game either. *)
 let in_game m =
   H.read m = H.Elsewhere && (not (H.black m)) && not (No_signal.shown m)

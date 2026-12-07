@@ -1,8 +1,7 @@
 (** Reader: the Switch's HOME menu and the user select a launch shows, told from
     a game's picture. Ported from the fork's NintendoSwitch_HomeMenuDetector.cpp
     and NintendoSwitch_StartGameUserSelectDetector.cpp
-    (StartGameUserSelectDetector_Switch1, console B's), with their boxes and
-    thresholds.
+    (StartGameUserSelectDetector_Switch1), with their boxes and thresholds.
 
     The fork's boxes are in the whole frame; the daemon's probe boxes are
     relative to the game picture its [hello] reports ({!Picture_box}). On the
@@ -15,8 +14,7 @@
     (its grey at about a sixth). The row scrolls a whole tile at a time, so the
     four tiles sit at the same places scrolled or not; a part tile at either
     edge of a scrolled row is outside the picture and not read. Unscrolled, the
-    leftmost tile is the game played last. Measured on console B's captures in
-    [test/images] (2026-11-24 and 25).
+    leftmost tile is the game played last.
 
     Another capture card may show the colors a little off. Every capture reads
     the same with its brightness times 0.9 or 1.1, any one channel 12 up or
