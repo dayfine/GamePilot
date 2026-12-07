@@ -1,23 +1,9 @@
 (** The ["use_evolution_stone"] game action: one evolution stone from the bag on
     a party member, its evolution let run, back to the overworld. New: the fork
     has no stone use; the bag and party steps are the Rare Candy's
-    ({!Rare_candy}), whose evolution scene is the same.
-
-    What a stone shows (pokefirered src/party_menu.c, [ItemUseCB_EvolutionStone]
-    and [CB2_UseEvolutionStone]; src/evolution_scene.c):
-    + On a member the stone does not evolve, "It won't have any effect." over
-      the party, and nothing else.
-    + Else the item-use animation over the party, then the evolution scene
-      ([BeginEvolutionScene] with [canStopEvo] FALSE: B does not stop it). Its
-      messages print on their own, without A: "What? <MON> is evolving!", the
-      sprites, "Congratulations! Your <MON> evolved into <NEW>!".
-    + Then the evolved species' moves at its level, asked as after a Rare
-      Candy's evolution (battle-style, B is NO); none is learned here, every one
-      offered is declined.
-    + Then back to the bag ([gCB2_AfterEvolution], the party menu's exit
-      callback), the stone gone from it.
-
-    The decisions run on {!game_steps}, so they run on a fake in tests;
+    ({!Rare_candy}), whose evolution scene is the same (pokefirered
+    src/party_menu.c [ItemUseCB_EvolutionStone], src/evolution_scene.c). The
+    decisions run on {!game_steps}, so they run on a fake in tests;
     {!Evolution_stone_steps} is the game's. *)
 
 val stones : string list
@@ -61,13 +47,10 @@ val run :
   stone:string ->
   member:Pokemon_battle.Level_up.member ->
   (int, Pokemon_engine.Failure.cause) result
-(** The stone on the member, from the overworld back to it: the moves the
-    evolved species offered, each declined. The screens after USE are answered
-    one by one, not by {!Pokemon_battle.Level_up.run}, which gives an evolution
-    scene only to a member that levelled. Fails as [not_a_stone] (the item is
-    not in {!stones}), [not_in_bag], [stone_failed] (with why the screens after
-    it did not go as above) or [no_evolution] (the member came back unevolved),
-    or as a game step's cause. *)
+(** The stone on the member, from the overworld back to it: the count of moves
+    the evolved species offered, each declined. Fails as [not_a_stone] (not in
+    {!stones}), [not_in_bag], [stone_failed], [no_evolution] (the member came
+    back unevolved), or a game step's cause. *)
 
 val max_looks : int
 (** 20: the screens answered after USE before it fails. *)

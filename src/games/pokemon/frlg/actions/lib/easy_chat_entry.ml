@@ -95,6 +95,8 @@ let group_of words (w : word) =
         (Printf.sprintf "%s is not in the group %s" w.word w.group)
   | None -> M.fail ~repeats:true "bad_args" ("no Easy Chat group " ^ w.group)
 
+(* A on a field opens the group grid, A on a group its word list, A on a word
+   puts it in the field and goes back to the fields (easy_chat_2.c). *)
 let choose ~log words (w : word) =
   let g = group_of words w in
   press open_ms Wire.A;

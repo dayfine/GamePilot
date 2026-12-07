@@ -68,22 +68,14 @@ val bought : before:int -> coins:int -> after:int -> bool
 (** Whether the Coin Case's count rose by at least the coins bought. *)
 
 val buy_coins : log:(string -> unit) -> purchase -> unit
-(** Facing the coins clerk: the Coin Case read ({!Coin_case.read}) and the coins
-    to buy worked out ({!to_buy}; none, nothing more). Then the money read
-    ({!Trainer_card_money.read}), failing as [coins_no_money] when it does not
-    pay for all of them rather than buying fewer; per batch A, the welcome page
-    turned, the batch chosen, the talk settle; then the Coin Case read again.
-    The fork reads neither count; GamePilot's own checks, since the clerk's "not
-    enough money" otherwise passes unnoticed. Fails as [coins_no_clerk],
-    [coins_unread], [money_unread], [coins_no_money], [coins_not_bought], or as
-    the readers fail. *)
+(** Facing the coins clerk: the coins {!to_buy} bought in batches, the Coin Case
+    and the money read before and the Coin Case after. The fork reads neither
+    count. Fails as [coins_no_clerk], [coins_unread], [money_unread],
+    [coins_no_money] (rather than buy fewer) or [coins_not_bought]. *)
 
 val redeem_prize_mon : log:(string -> unit) -> int -> unit
-(** Facing the Pokémon prize clerk: A, the page turned after {!choice_wait_ms}
-    (his blue arrow has no reader; the fork turns it by time too), the prize's
-    row, A and {!prize_question_wait_ms} (the list lingers under the question),
-    YES, then the talk settle (whose B declines a nickname). Fails as
-    [prize_no_clerk] or [prize_no_question]. *)
+(** Facing the Pokémon prize clerk: the prize on this row taken, YES, the
+    nickname declined. Fails as [prize_no_clerk] or [prize_no_question]. *)
 
 val prize_question_wait_ms : int
 (** 1200, the fork's wait after A on the prize: the prize list stays up until

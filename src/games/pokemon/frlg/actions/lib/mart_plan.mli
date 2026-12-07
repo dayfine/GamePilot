@@ -1,7 +1,6 @@
-(** A ["mart"] action's plan, and the presses it takes, worked out before the
-    clerk is talked to. Each Mart's stock is read from
-    [src/games/pokemon/frlg/assets/kanto_mart_stocks.json] (made from
-    pokefirered, as its ["source"] says). Ported from the fork's AutoStory Mart
+(** A ["mart"] action's plan and presses, worked out before the clerk is talked
+    to. Stocks come from [src/games/pokemon/frlg/assets/kanto_mart_stocks.json]
+    (made from pokefirered). Ported from the fork's AutoStory Mart
     (Programs/AutoStory/PokemonFRLG_AutoStoryMart), with a budget in place of
     its affordability check.
 

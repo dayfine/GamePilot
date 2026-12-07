@@ -2,16 +2,9 @@
     member on the party, then A through the trade until the trader's white text
     box is back, and the talk settle. Ported from the fork's
     [run_ingame_trade()] (Programs/MailGlitch/PokemonFRLG_MailGlitchActions).
-    The trade's own battle-style text box is not the white one, so it is pressed
-    through.
-
     Where it differs: the trader's white box must show for {!text_hold_ms}, not
-    on one frame as the fork's WhiteDialogWatcher: the scene's fade into its
-    blue box passes through colours that read as the white box for a frame or
-    two, and the settle would then meet the blue box, which reads as a battle.
-    The party showing before the question was seen is YES taken by the last
-    page's A ({!Menu_input.answer_yes}): the slot is chosen as after the
-    question. *)
+    on one frame as the fork's WhiteDialogWatcher, and the party showing before
+    the question was seen counts as YES taken. *)
 
 val trade_presses : int
 (** A presses through the trade before failing: 45, as the fork. *)

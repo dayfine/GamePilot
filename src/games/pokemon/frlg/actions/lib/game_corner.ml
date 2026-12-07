@@ -107,6 +107,8 @@ let check_money ~log coins =
            (coins * yen_per_coin) money)
   | Some _ -> ()
 
+(* Both counts checked: the clerk's "not enough money" otherwise passes
+   unnoticed. *)
 let buy_counted ~log ~before coins =
   check_money ~log coins;
   log

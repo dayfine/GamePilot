@@ -67,57 +67,38 @@ val fade_in_timeout_ms : int
 
 val await_fade_in : code:string -> string -> unit
 (** After a press that closes a menu through a black fade (the bag, the Trainer
-    Card): every frame watched ({!Frlg_overworld.Warp_fade_in.watch}) until the
-    fade has shown and its fade-in is over, so that the next B lands on a screen
-    that takes it. A look alone reads the dim spell as the overworld (no fade)
-    and the steps up as a screen that moves. Fails as [code] with
-    ["<what> did not show"] after {!fade_in_timeout_ms}. *)
+    Card): waits until the fade-in is over
+    ({!Frlg_overworld.Warp_fade_in.watch}), so the next B lands on a screen that
+    takes it. Fails as [code] after {!fade_in_timeout_ms}. *)
 
 val close_to_overworld : label:string -> log:(string -> unit) -> unit
-(** From the party, a member's menu or a summary, as the settle's [Menu_closed]
-    rule closes it ({!Screen_state.Settle.rule}): B until the overworld shows
-    with none of these menus, still for 0.5 s; not the talk's 5 s quiet, as no
-    text comes after a menu. No B and no quiet while a menu's fade-in is still
-    coming up ([await_fade_in] of {!Scene_readings.settle}). Fails as its cause.
-*)
+(** From the party, a member's menu or a summary: B until the overworld shows
+    with none of them, as the settle's [Menu_closed] rule closes it
+    ({!Screen_state.Settle.rule}), waiting out a fade-in. Fails as its cause. *)
 
 val max_pages : int
 (** A presses {!answer_yes} gives the pages before the question must show: 8. *)
 
 val page_press_ms : int
 (** The wait after an A on a page, before the next look: 600 ms, the fork's
-    [answer_yes_no] (its 300 ms after the press, then its 300 ms poll). As
-    there, a page whose arrow still shows gets another A: an A the game takes
-    while it prints only hurries the text (mg-02 testing run 10: Elyssa's "Do
-    you have a SPEAROW?" kept its arrow after an A 90 ms after it showed). *)
+    [answer_yes_no] (300 ms after the press, then its 300 ms poll). A page whose
+    arrow still shows gets another A: an A while it prints only hurries the
+    text. *)
 
 val question_input_ms : int
-(** How long the Yes/No box shows before {!answer_yes} presses: 300 ms. The
-    fork's [answer_yes_no] (AutoStory/PokemonFRLG_AutoStoryActions) polls the
-    screen every 300 ms, so its press comes up to that long after the box shows;
-    GamePilot sees the box within a frame, and the game drops an A that comes
-    that early (mGBA, Route 16's Cut, mg-02 testing run 4: an A 3 ms after the
-    box was lost and the settle's B then answered NO; run 5's A, 118 ms after,
-    was taken). *)
+(** How long the Yes/No box shows before {!answer_yes} presses: 300 ms, the poll
+    of the fork's [answer_yes_no] (AutoStory/PokemonFRLG_AutoStoryActions). The
+    game drops an A that comes within a few ms of the box. *)
 
 val answer_cooldown_ms : int
 (** The fork's wait after its answer: 800 ms. *)
 
 val answer_yes :
   code:string -> taken:(Effects.measurements -> bool) -> string -> unit
-(** After a talk, one look at a time, by what the screen shows: the Yes/No box
-    with its arrow ({!Dialog.yes_no_cursor}) gets YES as the fork's
-    [answer_yes_no] answers it (UP if the arrow is on NO, A {!question_input_ms}
-    after the box showed, then {!answer_cooldown_ms}); a page with the advance
-    arrow gets an A; once one of those A presses has gone in, the screen [taken]
-    reads (what YES leads to) ends it too, as that A took YES. Fails as [code]
-    with ["<what> did not show"] when no page, question or [taken] screen comes.
-
-    The A on a page races the question: red text (a woman's) reads as the arrow
-    while it prints, and the Switch's capture can show the game 160-335 ms late,
-    so the last page's A can land on the Yes/No box as it draws. YES is the
-    box's default, so the [taken] screen means YES. The moves are
-    {!Screen_state.Choice_talk}'s. *)
+(** After a talk: A through its pages, then YES to the Yes/No box as the fork's
+    [answer_yes_no] answers it; the screen [taken] (what YES leads to) also ends
+    it once an A went in. The moves are {!Screen_state.Choice_talk}'s. Fails as
+    [code] when no page, question or [taken] screen comes. *)
 
 val answer_yes_if_asked : timeout_ms:int -> bool
 (** YES to a Yes/No box that shows within [timeout_ms], answered as
@@ -157,17 +138,7 @@ val fade_start_ms : int
     hold as it began: 1 s. *)
 
 val close_through_fades : string -> (Effects.measurements -> bool) -> unit
-(** A bag or a party that closes through a black fade ({!await_fade_in}): B
-    until the reader no longer holds ({!close}), then every frame watched until
-    the fade-in after it is over; again while the reader holds then, as a party
-    opened from the bag closes to the bag through a fade of its own. When the
-    reader did not hold and no fade shows within {!fade_start_ms}, nothing is
-    waited for and the caller's settle goes on: the party's message after a held
-    item is switched ("The LEPPA BERRY was taken and replaced with the
-    ANTIDOTE.") hides the party's prompt, which {!Frlg_readers.Party_menu}
-    reads, so that close is still the talk settle's B. No B goes in while a fade
-    or its fade-in is still coming up, where it would be lost. We deliberately
-    differ from the fork, which mashes B through them. Fails as [not_closed]:
-    after {!max_faded_closes} closes, or with
-    ["the screen after <what> did not show"] when no fade-in is over within
-    {!fade_in_timeout_ms}. *)
+(** A bag or a party that closes through a black fade: {!close}, then waits for
+    the fade-in, again while the reader still holds (a party opened from the bag
+    fades back to the bag). Unlike the fork, which mashes B through fades, no B
+    goes in during one. Fails as [not_closed]. *)

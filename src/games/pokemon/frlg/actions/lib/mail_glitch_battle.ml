@@ -75,10 +75,16 @@ let sweep s =
       if i mod 2 = 0 then move s.surf Default "surf"
       else move s.recycle Default "recycle")
 
+(* One command per action menu, as the fork. Turn 0: the Leppa Berry restores
+   the depleted move at the turn's end. *)
 let script s =
   let berry_turn =
     [ move s.sand_attack Foe_left "sand-attack"; move s.bite Foe_left "bite" ]
   in
+  (* Turn 1: Knock Off on the ally while the sweeper switches out for MIMIEN,
+     so it takes MIMIEN's Retro Mail; Knock Off's target is RIGHT where the
+     fork presses DOWN (pokefirered's cursor takes both). Turn 2: the sweeper
+     back in, Recycle brings back the Berry over the mail. *)
   let setup =
     [
       move s.knock_off Ally "knock-off";

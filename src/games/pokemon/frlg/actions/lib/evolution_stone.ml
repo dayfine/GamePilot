@@ -62,6 +62,10 @@ let max_looks = 20
 
 type seen = { evolved : bool; declined : int }
 
+(* The scene cannot be stopped ([canStopEvo] FALSE) and prints on its own; the
+   evolved species' moves are asked as after a Rare Candy, each declined; then
+   back to the bag, the stone gone. A stone with no effect shows only "It won't
+   have any effect.". *)
 let rec answer game_steps seen looks =
   let (steps : Level_up.game_steps) = game_steps.level_up in
   if looks = 0 then Error "too many screens"

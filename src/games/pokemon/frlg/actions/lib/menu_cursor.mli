@@ -1,13 +1,9 @@
 (** Moves a menu's cursor by reading where it is, never by counting presses:
     FireRed keeps the Start menu's row and the party's slot from the last time
-    they were open (a save state keeps them too), and a tap the game is not yet
-    taking (a menu still sliding or fading in) is lost. So each step reads the
-    row, taps once toward the target, and waits for the read row to change; a
-    tap that changed nothing is tapped again. A is pressed only when the target
-    reads selected, and again while the screen it opens does not show. Menus
-    with no cursor reader (a bag item's own menu, a Mart's list, the Game
-    Corner's choices, the fly map) still count their presses where they are
-    pressed. *)
+    they were open, and a tap the game is not yet taking (a menu still sliding
+    or fading in) is lost. A is pressed only when the target reads selected.
+    Menus with no cursor reader (a Mart's list, the fly map) still count their
+    presses where they are pressed. *)
 
 type column
 (** A menu's rows and the reader of the selected one; DOWN moves to a higher
