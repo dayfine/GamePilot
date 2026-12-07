@@ -91,3 +91,13 @@
  (name test_pokecenter_snap)
  (modules test_pokecenter_snap)
  (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))
+
+(test
+ (name test_olive_push_plan)
+ (modules test_olive_push_plan)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.screen_push
+  gamepilot.sv_readers
+  gamepilot.sv_walk))

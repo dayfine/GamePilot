@@ -63,6 +63,7 @@ let north_push : Plan.t =
     settle_ms = 150;
     push_settle_ms = 300;
     sidestep_to = Away;
+    approach = Straight;
   }
 
 (* Sideways, the player steps south out of a Wooloo's row, and a push is

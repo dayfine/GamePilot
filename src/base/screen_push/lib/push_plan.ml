@@ -10,6 +10,7 @@ let kind_name = function
 
 type move = { kind : kind; heading_deg : float; hold_ms : int; settle_ms : int }
 type sidestep_to = Away | Heading of float
+type approach = Straight | In_line
 
 type t = {
   clearance_px : float;
@@ -27,6 +28,7 @@ type t = {
   settle_ms : int;
   push_settle_ms : int;
   sidestep_to : sidestep_to;
+  approach : approach;
 }
 
 let hold_for t px =
@@ -105,6 +107,12 @@ let clear_to_approach t (target : target) fr =
   let edge = target.radius +. t.sidestep_back_px in
   if t.approach_inclusive then fr.back >= edge else fr.back > edge
 
+(* Once in line, straight along the goal while the spot behind is far. *)
+let in_line t ~heading_deg (target : target) fr =
+  let short = fr.back -. (target.radius +. t.clearance_px) in
+  if Float.abs fr.side > t.aligned_px || short <= t.far_px then None
+  else Some (hold t Approach heading_deg (hold_for t short))
+
 let near t ~heading_deg (target : target) fr =
   let reach = target.radius +. t.clearance_px in
   if fr.back < reach -. t.behind_slack_px then
@@ -128,7 +136,10 @@ let next t ~heading_deg ~player target =
     && Float.abs fr.side < target.radius +. t.sidestep_side_px
   in
   let far =
-    if clear_to_approach t target fr then approach t ~player fr.spot else None
+    match t.approach with
+    | _ when not (clear_to_approach t target fr) -> None
+    | Straight -> approach t ~player fr.spot
+    | In_line -> in_line t ~heading_deg target fr
   in
   match far with
   | _ when in_way -> sidestep t ~heading_deg fr

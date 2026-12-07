@@ -32,6 +32,7 @@ let plan : Plan.t =
     settle_ms = 150;
     push_settle_ms = 300;
     sidestep_to = Away;
+    approach = Straight;
   }
 
 let move heading_deg (player : P.t) (centre : P.t) =

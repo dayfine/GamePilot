@@ -8,7 +8,7 @@ type target = { centre : Screen_point.t; radius : float }
 
 (** What a move does. *)
 type kind =
-  | Approach  (** Straight toward the spot behind the target, from afar. *)
+  | Approach  (** Toward the spot behind the target, from afar ({!approach}). *)
   | Sidestep  (** Out of the target's way, before getting behind it. *)
   | Behind  (** Back, away from the goal, until behind the target. *)
   | Align  (** Sideways into line with the target. *)
@@ -24,6 +24,13 @@ type move = { kind : kind; heading_deg : float; hold_ms : int; settle_ms : int }
 type sidestep_to =
   | Away  (** Away from the target, to the right of the goal when level. *)
   | Heading of float  (** Always this heading. *)
+
+(** How an {!Approach} goes. *)
+type approach =
+  | Straight  (** Straight at the spot behind, before lining up. *)
+  | In_line
+      (** Line up first, then along the goal heading while more than [far_px]
+          short of the spot behind. *)
 
 type t = {
   clearance_px : float;  (** How far behind the target's edge to push from. *)
@@ -46,11 +53,13 @@ type t = {
   settle_ms : int;  (** The wait after any move but a push. *)
   push_settle_ms : int;  (** The wait after a push. *)
   sidestep_to : sidestep_to;  (** Which way a {!Sidestep} goes. *)
+  approach : approach;  (** How an {!Approach} goes. *)
 }
-(** How a push is planned. *)
+(** How a push is planned. Distances are in the frame's units: pixels, or
+    fractions of the frame for a normalised reader. *)
 
 val hold_for : t -> float -> int
-(** The hold for a distance in pixels, clamped. *)
+(** The hold for a distance in the frame's units, clamped. *)
 
 val next : t -> heading_deg:float -> player:Screen_point.t -> target -> move
 (** The next move to push the target along the heading. *)
