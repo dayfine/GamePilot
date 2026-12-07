@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.11-turffield-milo --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.12-route-5-interview --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -91,13 +91,14 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.09-turffield-pen-3 | Beat Gym Trainer Leah, then herd the third pen's Wooloo up its east side onto the mat |
 | 04.10-turffield-mission-end | Climb out of Turffield's Gym mission into the tunnel before Milo's pitch |
 | 04.11-turffield-milo | Beat Gym Leader Milo for the Grass Badge |
+| 04.12-route-5-interview | Leave Turffield for Route 5 and battle the interviewer |
 
-<!-- plans: 453cbd92e6d9 -->
+<!-- plans: 3d3b65abe970 -->
 <!-- /generated -->
 
 ## When it stops
 
-Stops in Turffield Stadium's lobby after Milo's gym battle, with the Grass Badge and TM10 Magical Leaf, the level 65 team in the party and Slowpoke back in Box 1. On the way the level 65 team waits in Box 1 while 03.02 and 03.03 lose to the Onix on purpose, the quickest way to Motostoke, and 03.04 takes it back out.
+Stops on Route 5 just past Turffield, after the interviewer's battle, with the Grass Badge and TM10 Magical Leaf, the level 65 team in the party and Slowpoke back in Box 1. On the way the level 65 team waits in Box 1 while 03.02 and 03.03 lose to the Onix on purpose, the quickest way to Motostoke, and 03.04 takes it back out.
 
 Between `01.25-max-lair-explanation` and `02.01-max-lair-to-crown-tundra-station` the game is
 played by hand. Run a few Dynamax Adventures and catch a few level 65 Pokémon: they are the team the
