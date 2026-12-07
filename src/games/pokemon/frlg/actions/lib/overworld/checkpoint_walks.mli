@@ -14,6 +14,12 @@ val walk_to :
     trainer is fought with {!Trainer_battles.damage_script} ([no_damaging_move]
     when no member can deal damage); with [avoid_holes] (default) no hole. *)
 
+val walk_outdoors :
+  Checkpoint_state.t -> (unit, Pokemon_engine.Failure.cause) result
+(** Walks from the reckoned indoor pose to the nearest outdoor tile where Fly
+    works; fails as [position_unknown] with none, [no_route] (repeats) when no
+    walk reaches outdoors. *)
+
 val step :
   Checkpoint_state.t ->
   Pokemon_engine.Plan.event ->

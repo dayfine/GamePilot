@@ -269,6 +269,7 @@ let make ?(options = New_game_options.none) ?(starter = Starter.default)
         (game_actions ~options ~new_game ~reload ~jump steps);
     flag_holds = Resume_flags.holds steps;
     position = (fun () -> None);
+    pose_matches = None;
     move_to_start = None;
     between_rounds = (fun () -> Ok ());
     save = autosave_only steps;

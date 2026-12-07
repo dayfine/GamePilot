@@ -9,7 +9,8 @@
   files/watch_plan.json (each event with its times), files/watch_log.jsonl
   (each story line with its time; files/story.log for older runs, no times),
   files/daemon.json (when the daemon clock read 0, to put the probe timeline
-  on the same Unix time as the rest), files/frames/index.jsonl and the
+  on the same Unix time as the rest), files/inputs.tsv (controller state
+  changes in padbridge's TSV shape), files/frames/index.jsonl and the
   recorded frames, files/failure.png, files/run.json's kept_frames (the
   frames the run kept for good, such as a shiny's: files/kept-*.png), and
   probes.json: the probe values over
@@ -36,6 +37,7 @@
     <div id="result"><span id="verdict" class="muted">loading…</span>
       <span id="where"></span><div id="reason" class="muted"></div></div>
     <div class="facts" id="facts"></div>
+    <div class="facts" id="recording-links" hidden></div>
     <div id="failure-box" hidden><h2>Failure frame</h2>
       <a id="failure-link" href="files/failure.png"><img id="failure" alt="the frame at the failure"></a></div>
     <div id="kept-box" hidden><h2>Kept frames</h2><div id="kept"></div></div>

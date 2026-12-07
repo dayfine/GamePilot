@@ -77,6 +77,15 @@ type side =
 val side_name : side -> string
 (** ["west"] or ["east"]. *)
 
+type herd = {
+  side : side option;
+      (** Keep to one half of the pen: sweep only that side's lanes, and push
+          wool in the other half (or the middle) toward the side before pushing
+          it north. [None] sweeps from the west wall and pushes all wool north.
+      *)
+}
+(** Herding one pen of Turffield's Gym mission. *)
+
 (** SwSh's own checkpoint actions. *)
 module Action : sig
   (** A game-specific action in a checkpoint plan. *)
@@ -101,6 +110,9 @@ module Action : sig
         (** Tap the right stick until the far landmark the plan declares sits
             where the next leg needs it: the closed-loop aim before a leg too
             narrow for {!Turn_camera} alone. *)
+    | Herd_wooloo of herd
+        (** Push Wooloo north onto the mat of Turffield's Gym mission until the
+            pen is full ({!Swsh_actions.Wooloo_herd}). *)
 
   include Engine_rules.ACTION with type t := t
 end

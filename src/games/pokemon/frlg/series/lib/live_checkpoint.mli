@@ -46,6 +46,9 @@ type setup = {
 type checkpoint = {
   id : string;  (** The plan file's name, e.g. ["mg-04"]. *)
   plan : Plan.t;
+  at : Pose.observed option;
+      (** Known position before this checkpoint starts, carried from the
+          previous passing checkpoint when chained. *)
   end_at : Pose.grid option;
   start_state : string;
       (** The save state it starts from on mGBA; on the Switch, the save the
@@ -60,9 +63,10 @@ type checkpoint = {
 }
 
 type outcome =
-  | Passed of { goal : bool option }
+  | Passed of { goal : bool option; at : Pose.observed option }
       (** [goal]: whether a repeating checkpoint's goal holds after the run;
-          [None] for a checkpoint that does not repeat. *)
+          [None] for a checkpoint that does not repeat. [at]: reckoned ending
+          position, carried into the next checkpoint when chained. *)
   | Failed of { at : string; reason : string; repeats : bool }
 
 val failed : Daemon_run.failed -> outcome
@@ -79,3 +83,8 @@ val partial_range : checkpoint -> Event_range.t option
 
 val events : checkpoint -> (string * string) option
 (** A partial run's first and last event, as run.json gives them. *)
+
+val carried_position :
+  setup -> checkpoint -> ('a * outcome) list -> Pose.observed option
+(** Ending position carried into the next checkpoint: the last passing run's
+    position on the Switch, or on mGBA when uncapped and [keeps_end]. *)

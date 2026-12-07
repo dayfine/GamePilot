@@ -121,6 +121,7 @@ let toy_game ?(after = []) ?(flags = []) () =
       game_actions = [ ("beg", fun event _ -> handled "action beg" event) ];
       flag_holds = (fun flag -> List.mem flag flags);
       position = (fun () -> Some !here);
+      pose_matches = None;
       move_to_start = None;
       between_rounds =
         (fun () ->

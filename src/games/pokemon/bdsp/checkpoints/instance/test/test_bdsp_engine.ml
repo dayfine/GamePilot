@@ -76,6 +76,7 @@ let test_runner_dispatches_save_game () =
       game_actions = [];
       flag_holds = (fun _ -> false);
       position = (fun () -> None);
+      pose_matches = None;
       move_to_start = None;
       between_rounds = (fun () -> Ok ());
       save = (fun () -> Ok ());

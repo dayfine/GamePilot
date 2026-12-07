@@ -9,7 +9,7 @@ let ( let* ) = Result.bind
 type options = {
   daemon : string;
   runs_dir : string;
-  log_dir : string;
+  log_dir : string option;
   config : string option;
   port : int;
   watch_port : int option;
@@ -20,7 +20,7 @@ let defaults ?(port = 0) () =
   {
     daemon = Repo_io.Repo_files.default_daemon ();
     runs_dir = Run_record.default_runs_dir ();
-    log_dir = Filename.get_temp_dir_name ();
+    log_dir = None;
     config = None;
     port;
     watch_port = None;
@@ -51,15 +51,14 @@ let announce (c : Console_config.console) watch (d : Daemon_process.t) =
       Watch_urls.print ~listen:w.listen ~token:w.token ~port
   | _ -> ()
 
-(* The daemon in a folder of its own ([folder], under [log_dir]), its run
-   folder: the hub shows each console's screen from its own run folder. *)
-let start_for_console (o : options) ~checkpoint ~folder
+(* The daemon in its run folder [dir]: the hub shows each console's screen and
+   past session record from its own run folder. *)
+let start_for_console (o : options) ?(flags = []) ~checkpoint ~dir
     (c : Console_config.console) target =
   let watch = watch_for_console o c in
-  let dir = Daemon_process.session_folder ~log_dir:o.log_dir folder in
   let file name = Filename.concat dir name in
   let* d =
-    Daemon_process.start ?watch ~daemon:o.daemon ~target ~port:o.port
+    Daemon_process.start ?watch ~flags ~daemon:o.daemon ~target ~port:o.port
       ~wire_log:(file "wire.jsonl") ~out_file:(file "daemon.out") ~checkpoint ()
   in
   announce c watch d;
@@ -75,24 +74,49 @@ let on_console (o : options) ~console_id ~kind ~id body =
        ~busy:(fun e -> Ok (Console_hold.busy_exit e))
        (body c))
 
+let temp_log_dir (o : options) =
+  Option.value o.log_dir ~default:(Filename.get_temp_dir_name ())
+
 (* The folder is the checkpoint's on this console: parks on two consoles at
    once keep apart. *)
 let with_console (o : options) ~console_id ~checkpoint body =
   let run (c : Console_config.console) target =
-    let folder = checkpoint ^ "-" ^ c.id in
-    let* d = start_for_console o ~checkpoint ~folder c target in
+    let dir =
+      Daemon_process.session_folder ~log_dir:(temp_log_dir o)
+        (checkpoint ^ "-" ^ c.id)
+    in
+    let* d = start_for_console o ~checkpoint ~dir c target in
     Fun.protect ~finally:(fun () -> Daemon_process.stop d) (fun () -> body d)
   in
   on_console o ~console_id ~kind:Console_claim.Claim_record.Run ~id:checkpoint
     run
 
+(* A hand session gets its own run folder under [runs_dir] (unless --log-dir
+   overrides it) so the hub's past-run page links its inputs.tsv and recorded
+   frames once it ends, and records frames only while a client drives. *)
+let watch_folder (o : options) (c : Console_config.console) =
+  match o.log_dir with
+  | Some log_dir ->
+      Ok (Daemon_process.session_folder ~log_dir ("manual-" ^ c.id))
+  | None ->
+      Result.map
+        (fun (r : Run_record.t) -> r.dir)
+        (Run_record.create ~runs_dir:o.runs_dir ~checkpoint:c.id ~mode:"manual")
+
+let run_watch (o : options) (c : Console_config.console) target =
+  let checkpoint = "manual-" ^ c.id in
+  let* dir = watch_folder o c in
+  let* d =
+    start_for_console o ~flags:[ "--record-on-input" ] ~checkpoint ~dir c target
+  in
+  let port_flag =
+    if d.port = Live.default_port then ""
+    else Printf.sprintf " --port %d" d.port
+  in
+  Printf.printf "[Console] control with: gamepilot ctl%s COMMAND\n%!" port_flag;
+  Daemon_process.wait d;
+  Ok 0
+
 let watch_console (o : options) ~console_id =
   on_console o ~console_id ~kind:Console_claim.Claim_record.Session ~id:"manual"
-    (fun c target ->
-      let checkpoint = "manual-" ^ c.id in
-      let* d = start_for_console o ~checkpoint ~folder:checkpoint c target in
-      Printf.printf "[Console] control with: gamepilot ctl%s COMMAND\n%!"
-        (if d.port = Live.default_port then ""
-         else Printf.sprintf " --port %d" d.port);
-      Daemon_process.wait d;
-      Ok 0)
+    (run_watch o)

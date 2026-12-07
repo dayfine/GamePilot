@@ -1,6 +1,8 @@
 module CR = Pokemon_catch.Catch_runner
 module Dialog = Frlg_readers.Dialog
 module Battle_yes_no = Frlg_readers.Battle_yes_no
+module WG = Screen_graph.Watch_graph
+module SW = Screen_graph.Screen_watch
 
 type timing = {
   poll_ms : int;
@@ -68,16 +70,10 @@ let live_game_steps () =
     overworld_shows = Pacing_steps.overworld_shows;
   }
 
-(* Since when the question, and the black screen, have read. *)
-type seen = { question_since : float option; black_since : float option }
-
-let nothing_seen = { question_since = None; black_since = None }
-
-let caught ~log ~balls_thrown : CR.event =
-  if balls_thrown > 0 then (
-    log "FRLG catch: the nickname question: caught";
-    CR.Caught)
-  else CR.Unexpected "nickname question before any ball was thrown"
+let caught_outcome ~balls_thrown : string option * CR.event =
+  if balls_thrown > 0 then
+    (Some "FRLG catch: the nickname question: caught", CR.Caught)
+  else (None, CR.Unexpected "nickname question before any ball was thrown")
 
 let foe_fainted ~log : CR.event =
   log "FRLG catch: the overworld with no nickname question: the foe fainted";
@@ -91,54 +87,68 @@ let other_question =
 let timed_out =
   CR.Unexpected "timed out before the battle's end (no nickname question)"
 
-(* The question read: since when, and whether it has held; no B until it has
-   (the fork takes one frame). *)
-let on_question ~log ~balls_thrown ~now seen ~again =
-  match seen.question_since with
-  | Some since when now -. since >= caught_hold_ms -> caught ~log ~balls_thrown
-  | Some _ -> again seen hold_poll_ms
-  | None -> again { question_since = Some now; black_since = None } hold_poll_ms
-
-(* A black screen that holds pauses the step, where the fork presses on. *)
-let on_black t ~now seen ~again =
-  match seen.black_since with
-  | Some since when now -. since >= t.black_timeout_ms -> stuck_black
-  | Some _ -> again seen t.poll_ms
-  | None -> again { question_since = None; black_since = Some now } t.poll_ms
+type state = Watching
 
 (* After the overworld check (START, about 1.4 s on the Switch), a fresh look
    before B: the question may have come up meanwhile, and B would answer it. *)
-let press_unless_changed t steps ~again =
-  match steps.look () with
-  | Other ->
-      steps.press_b ();
-      again nothing_seen t.poll_ms
-  | Other_yes_no -> other_question
-  | Nickname_question | Black -> again nothing_seen 0
+let advance_other ~log t steps ~poll =
+  if poll mod t.presses_per_check <> 0 then WG.Continue
+  else if steps.overworld_shows () then WG.Stop (foe_fainted ~log)
+  else
+    match steps.look () with
+    | Other ->
+        steps.press_b ();
+        WG.Continue
+    | Other_yes_no -> WG.Stop other_question
+    | Nickname_question | Black -> WG.Immediate_recheck
 
-let rec look ~log t steps ~balls_thrown ~deadline seen polls =
-  let now = steps.now () in
-  (* The next look [ms] after this one: a B press or an overworld check in
-     between counts toward it, as the fork's looks are 500 ms apart. *)
-  let again ?(polls = polls) seen ms =
-    steps.wait (max 0 (ms - int_of_float (steps.now () -. now)));
-    look ~log t steps ~balls_thrown ~deadline seen polls
+let watching_node ~log t steps ~balls_thrown =
+  let caught_log, caught_event = caught_outcome ~balls_thrown in
+  let caught_hold =
+    WG.Hold_ms { duration_ms = caught_hold_ms; poll_ms = hold_poll_ms }
   in
-  match steps.look () with
-  | _ when now >= deadline -> timed_out
-  | Nickname_question ->
-      on_question ~log ~balls_thrown ~now seen ~again:(fun s ms -> again s ms)
-  | Black -> on_black t ~now seen ~again:(fun s ms -> again s ms)
-  | Other_yes_no -> other_question
-  | Other when polls mod t.presses_per_check <> 0 ->
-      again ~polls:(polls + 1) nothing_seen t.poll_ms
-  | Other when steps.overworld_shows () -> foe_fainted ~log
-  | Other -> press_unless_changed t steps ~again:(again ~polls:(polls + 1))
+  let black_hold =
+    WG.Hold_ms { duration_ms = t.black_timeout_ms; poll_ms = t.poll_ms }
+  in
+  let edges =
+    [
+      WG.edge ?log:caught_log ~hold:caught_hold (( = ) Nickname_question)
+        (WG.Finish caught_event);
+      WG.edge (( = ) Other_yes_no) (WG.Finish other_question);
+      WG.edge ~hold:black_hold (( = ) Black) (WG.Finish stuck_black);
+    ]
+  in
+  {
+    WG.edges;
+    advance = WG.Step (advance_other ~log t steps);
+    poll_ms = t.poll_ms;
+  }
+
+let watch_graph ~log t steps ~balls_thrown : (state, sight, CR.event) WG.t =
+  let node_val = watching_node ~log t steps ~balls_thrown in
+  {
+    name = "frlg_catch_end";
+    probes;
+    classify = (fun m -> sight_of (Some m));
+    initial = Watching;
+    states = [ Watching ];
+    node = (fun Watching -> node_val);
+    timeout_ms = t.timeout_ms;
+    on_timeout = (fun Watching -> timed_out);
+    show = (fun Watching -> "Watching");
+  }
+
+let watch_steps ~log steps : sight SW.game_steps =
+  {
+    read_sight = (fun ~timeout_ms:_ -> Some (steps.look (), steps.now ()));
+    now = steps.now;
+    wait = steps.wait;
+    send = (fun _ -> ());
+    log;
+  }
 
 let finish ~log t steps ~balls_thrown =
-  look ~log t steps ~balls_thrown
-    ~deadline:(steps.now () +. t.timeout_ms)
-    nothing_seen 1
+  SW.run (watch_graph ~log t steps ~balls_thrown) (watch_steps ~log steps)
 
 let on_console ~log ~balls_thrown =
   Effects.with_probes probes (fun () ->

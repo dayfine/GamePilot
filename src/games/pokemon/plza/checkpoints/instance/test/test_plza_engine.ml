@@ -162,6 +162,7 @@ let plza_game ?(after = []) ?(reads_zone = true) () =
           [ "wait_for_platform"; "set_text_speed_fast"; "plus_skip" ];
       flag_holds = (fun _ -> false);
       position = (fun () -> if reads_zone then Some !here else None);
+      pose_matches = None;
       move_to_start = None;
       between_rounds = (fun () -> Ok ());
       save = (fun () -> Ok (log "save"));

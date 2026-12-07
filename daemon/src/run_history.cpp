@@ -24,7 +24,8 @@ namespace {
 namespace fs = pa::Filesystem;
 
 constexpr std::string_view kModes[] = {"testing", "verification", "preflight",
-                                       "single",  "run",          "bring-up"};
+                                       "single",  "run",          "bring-up",
+                                       "manual"};
 // The date at the start of a run folder's name: "2026-11-23-".
 constexpr std::size_t kDatePrefix = 11;
 // How much of a file's end is read for its last line.
@@ -593,7 +594,7 @@ bool servable_run_file(std::string_view path) {
   for (const std::string_view name :
        {"run.json", "daemon.json", "watch_plan.json", "watch_run.json",
         "watch_counters.json", "watch_log.jsonl", "story.log", "summary.txt",
-        "failure.png", "frames/index.jsonl"}) {
+        "failure.png", "inputs.tsv", "frames/index.jsonl"}) {
     if (path == name) {
       return true;
     }
@@ -624,6 +625,9 @@ std::string_view run_file_type(std::string_view path) {
   }
   if (path.ends_with(".json")) {
     return "application/json";
+  }
+  if (path.ends_with(".tsv")) {
+    return "text/tab-separated-values; charset=utf-8";
   }
   return "text/plain; charset=utf-8";
 }

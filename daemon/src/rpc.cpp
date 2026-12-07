@@ -597,6 +597,19 @@ KeyMask button_mask(const std::string& name) {
   return 0;
 }
 
+std::string button_names(KeyMask mask) {
+  std::string out;
+  for (std::size_t bit = 0; bit < kButtons.size(); bit++) {
+    if ((mask & (1u << bit)) != 0) {
+      if (!out.empty()) {
+        out += ',';
+      }
+      out += kButtons[bit];
+    }
+  }
+  return out;
+}
+
 RpcError switch_button_refusal(const std::string& backend, KeyMask mask) {
   std::string button;
   for (std::size_t bit = 0; bit < kButtons.size(); bit++) {

@@ -69,7 +69,7 @@ let replayed_walk () =
         (Result.get_ok (Replay.log_of_file wire_log))
         (fun () -> Checkpoint_run.run options world (walk_plan ()))
     with
-    | Ok () -> "PASSED"
+    | Ok _ -> "PASSED"
     | Error failure -> "FAILED " ^ Pokemon_engine.Failure.to_string failure
     | exception Replay.Divergence e -> "DIVERGED " ^ e
   in

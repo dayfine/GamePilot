@@ -1,0 +1,154 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "own route: easy fights before Kofu (Klawf, Brassius); battle prep from design #894",
+    "notes": "Starts at South Province (Area Three) Pokecenter, (1110, 702) on mesagoza_artazon, where 02.32 ends. Remembers the lead's moves (Crocalor knew only Ember, Leer and Tackle at Lv 36, 2026-12-06): Snarl into the free slot, then Flamethrower over Ember in slot 1, the slot the battle scripts use first. Rows measured on Scarlet 2026-12-06 (Remember list: Flamethrower, Roar, Snarl, Incinerate, Yawn, Bite, Round, Lick). Then steps off the Pokecenter (no ride under its roof) and rides the planner's road route (dev/maps/sv_route_plan.py after #916) to the road below Klawf's cliff."
+  },
+  "checkpoint": {
+    "id": "02.33-road-below-klawf",
+    "title": "Battle prep, then the road below Klawf",
+    "events": [
+      {
+        "id": "remember_lead_moves",
+        "kind": "remember_moves",
+        "why": "Snarl into the free slot, then Flamethrower over Ember in slot 1",
+        "args": {
+          "member": 1,
+          "moves": [
+            {
+              "row": 2,
+              "type": "dark"
+            },
+            {
+              "row": 0,
+              "type": "fire",
+              "forget_slot": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "off_pokecenter",
+        "kind": "walk",
+        "why": "step off the Pokecenter's floor, where the ride is refused",
+        "args": {
+          "map": "mesagoza_artazon",
+          "by": "on_foot",
+          "start": [1110, 702],
+          "route": [
+            {
+              "name": "off_steps",
+              "to": [1104, 688],
+              "radius": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "ride_to_below_klawf",
+        "kind": "walk",
+        "why": "ride the main road north-east to below Klawf's cliff",
+        "args": {
+          "map": "mesagoza_artazon",
+          "by": "ride",
+          "route": [
+            {
+              "name": "pc_corner",
+              "to": [1116, 689],
+              "radius": 8
+            },
+            {
+              "name": "road_north_end",
+              "to": [1118, 676],
+              "radius": 8
+            },
+            {
+              "name": "diagonal_ne_end",
+              "to": [1175, 629],
+              "radius": 8
+            },
+            {
+              "name": "east_stretch_end",
+              "to": [1207, 619],
+              "radius": 8
+            },
+            {
+              "name": "climb_start",
+              "to": [1224, 602],
+              "radius": 8
+            },
+            {
+              "name": "climb_bend",
+              "to": [1220, 581],
+              "radius": 8
+            },
+            {
+              "name": "ridge_top",
+              "to": [1238, 556],
+              "radius": 8
+            },
+            {
+              "name": "ridge_east",
+              "to": [1246, 554],
+              "radius": 8
+            },
+            {
+              "name": "ridge_dip",
+              "to": [1258, 563],
+              "radius": 8
+            },
+            {
+              "name": "dip_east_end",
+              "to": [1285, 569],
+              "radius": 8
+            },
+            {
+              "name": "rise_ne_end",
+              "to": [1327, 538],
+              "radius": 8
+            },
+            {
+              "name": "long_east_start",
+              "to": [1345, 535],
+              "radius": 8
+            },
+            {
+              "name": "long_east_end",
+              "to": [1410, 544],
+              "radius": 8
+            },
+            {
+              "name": "slope_se_end",
+              "to": [1449, 571],
+              "radius": 8
+            },
+            {
+              "name": "valley_floor",
+              "to": [1468, 573],
+              "radius": 8
+            },
+            {
+              "name": "cliff_road_ne",
+              "to": [1488, 561],
+              "radius": 8
+            },
+            {
+              "name": "cliff_road_top",
+              "to": [1511, 532],
+              "radius": 8
+            },
+            {
+              "name": "below_klawf",
+              "to": [1524, 533],
+              "radius": 8
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

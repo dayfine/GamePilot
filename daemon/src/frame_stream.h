@@ -55,11 +55,15 @@ constexpr int kStreamMaxViewers = 8;
 std::string encode_stream_frame(const cv::Mat& frame, int width);
 
 struct RecordOptions {
-  std::string dir;  // the run's frames/ folder; created when missing
+  std::string dir;  // the run's frames/ folder; created on the first frame
   double every_ms = 1000;
   int width = 640;
   // Unix ms at the daemon clock's 0, for the index's `unix_ms`.
   double clock_zero_unix_ms = 0;
+  // Hard byte cap on recorded JPEGs (0 = unlimited).
+  std::int64_t max_bytes = 0;
+  // Whether periodic tick recording starts active (false for --record-on-input).
+  bool active = true;
 };
 
 // Why a recorded frame was taken.
@@ -106,6 +110,13 @@ class FrameStream {
   // On the frame loop's thread, before any frame: records from now on.
   void record_to(RecordOptions options);
   bool recording() const { return record_.has_value(); }
+  // On the frame loop's thread: pause or resume periodic tick recording
+  // (used by --record-on-input so idle sessions write no frames).
+  void set_recording_active(bool active) { record_active_ = active; }
+  bool recording_active() const {
+    return record_.has_value() && record_active_ && !record_capped_.load();
+  }
+  bool record_capped() const { return record_capped_.load(); }
   // On the frame loop's thread: the step the next recorded frames belong to,
   // and a mark that records the next frame offered (`why`: kRecordStep,
   // kRecordFailure). Nothing without recording.
@@ -156,9 +167,11 @@ class FrameStream {
   double offered_ms_ = -1e9;
   std::int64_t offered_seq_ = -1;
   std::optional<RecordOptions> record_;  // set before the first frame
+  bool record_active_ = true;
   double recorded_ms_ = -1e9;
   std::string step_;
   std::string mark_;  // a pending mark's why
+  std::atomic<bool> record_capped_{false};
 
   std::mutex mutex_;
   std::condition_variable wake_;
@@ -185,6 +198,8 @@ class FrameStream {
   std::int64_t recorded_ = 0;  // since record_report_ms_
   double record_encode_ms_ = 0;
   std::int64_t recorded_bytes_ = 0;
+  std::int64_t total_recorded_bytes_ = 0;
+  bool record_dir_ready_ = false;
 
   std::thread worker_;
 };
