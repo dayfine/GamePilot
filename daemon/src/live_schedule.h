@@ -22,6 +22,7 @@ struct KeySegment {
   KeyMask keys = 0;
   Sticks sticks;
   std::optional<std::string> batch_start;  // set on the first segment only
+  bool keep_awake = false;  // daemon's own keep-awake press, not a client's
 };
 
 struct EndedBatch {
@@ -35,7 +36,8 @@ class LiveSchedule {
   // earlier than `start_at_t_ms` when given; returns its start time.
   double submit(std::string batch_id, const std::vector<InputCommand>& commands,
                 double now_ms,
-                std::optional<double> start_at_t_ms = std::nullopt);
+                std::optional<double> start_at_t_ms = std::nullopt,
+                bool keep_awake = false);
 
   // Removes and returns, in order, the segments that start at or before
   // `now_ms`.

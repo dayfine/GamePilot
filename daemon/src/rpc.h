@@ -175,6 +175,9 @@ KeepAwakeSetParams decode_keepawake_set(const pa::JsonObject& params);
 
 // Button name ("A", "Start", ..., "Home") to its KeyMask bit; 0 if unknown.
 KeyMask button_mask(const std::string& name);
+// Comma-separated protocol button names for the bits set in `mask` (empty when
+// none), in KeyMask bit order.
+std::string button_names(KeyMask mask);
 
 // The refusal of a press of a Switch-only button (kSwitchOnlyKeys, named by
 // the first one in `mask`) by a backend that is not the Switch

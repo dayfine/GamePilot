@@ -112,6 +112,7 @@ add_library(gamepilot_core STATIC
   src/gzip_reader.cpp
   src/http.cpp
   src/input_lease.cpp
+  src/input_record.cpp
   src/keep_awake.cpp
   src/live_schedule.cpp
   src/log_tail.cpp
@@ -184,7 +185,8 @@ target_link_libraries(press_latency PRIVATE gamepilot_core)
 gamepilot_warnings(press_latency)
 
 enable_testing()
-foreach(test blob_find_test board_session_test contracts_test input_lease_test keep_awake_test
+foreach(test blob_find_test board_session_test contracts_test input_lease_test
+             input_record_test keep_awake_test
              lockstep_speed_test probes_test
              run_history_test stop_grace_test
              switch_backend_test

@@ -77,6 +77,30 @@ function renderRecord(r) {
   }
 }
 
+// Links to the session's recorded inputs TSV and frames index when present.
+function renderRecordingLinks(inputsText, frameCount) {
+  const box = $("recording-links");
+  box.replaceChildren();
+  const addLink = (label, href, name, detail) => {
+    const span = el("span", "", label + " ");
+    const a = el("a", "", name);
+    a.href = href;
+    span.append(a);
+    if (detail) span.append(" " + detail);
+    box.append(span);
+  };
+  if (inputsText) {
+    const rows = inputsText.split("\n").filter((l) => l.trim() && !l.startsWith("#")).length;
+    addLink("inputs", "files/inputs.tsv", "inputs.tsv",
+      "(" + rows + (rows === 1 ? " change" : " changes") + ")");
+  }
+  if (frameCount > 0) {
+    addLink("frames", "files/frames/index.jsonl", "frames/index.jsonl",
+      "(" + frameCount + (frameCount === 1 ? " frame" : " frames") + ")");
+  }
+  box.hidden = !box.childNodes.length;
+}
+
 // The frames the run kept for good (run.json's kept_frames: a shiny's at its
 // verdict and on its Summary), each a thumbnail linking to the full frame.
 function renderKept(names) {

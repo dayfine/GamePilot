@@ -25,8 +25,10 @@
 // network; port 0 (here and for --port) picks a free one, which the daemon
 // prints. With [--registry DIR] [--checkpoint ID] [--run-folder DIR] the page
 // is listed in the watch registry (watch_registry.h) while it is up.
-// [--record | --no-record] records the run's frames into DIR/frames (on by
-// default for the switch backend with a run folder, off for mgba);
+// [--record | --record-on-input | --no-record] [--record-max-mb N] records the
+// run's frames into DIR/frames (on by default for the switch backend with a run
+// folder, off for mgba; --record-on-input records only while a client drives,
+// capped at 500 MB unless --record-max-mb overrides it);
 // [--keepawake SECONDS] [--keepawake-key B] presses that key (or RStickNudge, a
 // right-stick nudge: keep_awake.h) after SECONDS
 // with no input, never during a client's batch (keep_awake.h; default 180 on
@@ -134,8 +136,9 @@ int usage() {
       "         [--registry DIR] [--checkpoint ID] [--run-folder DIR] "
       "[--stream-fps 30]\n"
       "         [--stream-width 1280] for the watch page\n"
-      "       either with [--record | --no-record] [--keepawake SECONDS] "
-      "[--keepawake-key B]\n"
+      "       either with [--record | --record-on-input | --no-record] "
+      "[--record-max-mb N]\n"
+      "         [--keepawake SECONDS] [--keepawake-key B]\n"
       "       gamepilot_daemon --backend view (--window-pid PID | "
       "--window-app PATH | --replay VIDEO) [--window-title T]\n"
       "         [--crop x,y,w,h | --crop auto] [--stale-s 10] [--name NAME] "
@@ -192,8 +195,9 @@ struct Flags {
   gamepilot::ServerOptions server;
   bool hub = false;
   bool version = false;
-  std::optional<bool> record;           // default: by backend
-  std::optional<double> keepawake_s;    // default: by backend
+  std::optional<gamepilot::RecordMode> record;  // default: by backend
+  std::optional<std::int64_t> record_max_mb;    // default: 500 for on-input
+  std::optional<double> keepawake_s;            // default: by backend
   gamepilot::WindowCaptureConfig window;
   gamepilot::ViewOptions view;
 };
@@ -201,10 +205,19 @@ struct Flags {
 // Recording and keep-awake are on by default on the Switch only: mGBA's runs
 // are short and its frames come back from save states.
 constexpr double kSwitchKeepAwakeS = 180;
+constexpr std::int64_t kDefaultOnInputMaxMb = 500;
+constexpr std::int64_t kBytesPerMb = 1024LL * 1024LL;
 
 void backend_defaults(Flags& flags) {
   const bool console = flags.backend == "switch";
-  flags.server.record = flags.record.value_or(console);
+  flags.server.record = flags.record.value_or(
+      console ? gamepilot::RecordMode::kAlways : gamepilot::RecordMode::kOff);
+  const std::int64_t default_max_mb =
+      flags.server.record == gamepilot::RecordMode::kOnInput
+          ? kDefaultOnInputMaxMb
+          : 0;
+  flags.server.record_max_bytes =
+      flags.record_max_mb.value_or(default_max_mb) * kBytesPerMb;
   flags.server.keepawake.idle_ms =
       flags.keepawake_s.value_or(console ? kSwitchKeepAwakeS : 0) * 1000;
 }
@@ -295,9 +308,18 @@ bool parse_flags(int argc, char** argv, Flags& flags) {
     } else if (arg == "--run-folder" && has_value) {
       flags.server.run_folder = argv[++i];
     } else if (arg == "--record") {
-      flags.record = true;
+      flags.record = gamepilot::RecordMode::kAlways;
+    } else if (arg == "--record-on-input") {
+      flags.record = gamepilot::RecordMode::kOnInput;
     } else if (arg == "--no-record") {
-      flags.record = false;
+      flags.record = gamepilot::RecordMode::kOff;
+    } else if (arg == "--record-max-mb" && has_value) {
+      constexpr long kMaxRecordMb = 100000;
+      long mb = 0;
+      if (!parse_in_range(argv[++i], 0, kMaxRecordMb, mb)) {
+        return false;
+      }
+      flags.record_max_mb = static_cast<std::int64_t>(mb);
     } else if (arg == "--keepawake" && has_value) {
       long seconds = 0;
       if (!parse_in_range(argv[++i], 0, gamepilot::kMaxKeepAwakeS, seconds)) {

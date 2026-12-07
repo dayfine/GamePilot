@@ -295,10 +295,12 @@ duration; a "frames" tag on a recorded run.
 `/runs/NAME/` for a run that is not live is its record (`daemon/watch/page/run.html`, from the hub's build):
 the result, where and why it failed, game, program, range, backend, mode, start and duration;
 `failure.png`; the plan with each event's time; the full story log; the recorded frames with a
-scrubber; and the probe values over the run. Everything is read from the run folder through the
-hub (`record.json`, `probes.json`, `files/PATH`); the hub serves only the folder's notes, log,
-failure frame, kept frames (`kept-*.png`, run.json's `kept_frames`: a shiny's, shown beside the
-failure frame) and recorded frames, never `wire.jsonl` as it is.
+scrubber (linked to `files/frames/index.jsonl`); the recorded controller inputs (`files/inputs.tsv`,
+when the session received client input); and the probe values over the run. Everything is read from
+the run folder through the hub (`record.json`, `probes.json`, `files/PATH`); the hub serves only the
+folder's notes, log, `inputs.tsv`, failure frame, kept frames (`kept-*.png`, run.json's
+`kept_frames`: a shiny's, shown beside the failure frame) and recorded frames, never `wire.jsonl` as
+it is.
 
 - **What the daemon keeps.** The program's notes never reach the wire log, so the daemon keeps
   them in the run folder itself (`--run-folder`, which the runner now always passes;
@@ -357,6 +359,32 @@ lists as `kept_frames`) and `wire.jsonl` is gzipped once
 it is older than a day; `frames/index.jsonl` and `watch_log.jsonl` stay plain, since the past-run
 page reads them as they are. The probe timeline reads the gzipped wire
 log. `projects-gc` does not look at the runs folder.
+
+### Hand-session recording
+
+When someone drives a console by hand (Drive by Hand on the watch page or hub, `padbridge`, or
+`gamepilot ctl`), the daemon records the session itself in its run folder so no separate frame loop
+or `--record` tool is needed:
+
+- **Inputs TSV (`inputs.tsv`, `daemon/src/input_record.*`)**: written lazily on the first client
+  input in padbridge's TSV shape (`# t_ms	left_x	left_y	right_x	right_y	buttons (unix start <unix_ms>)`,
+  one row per controller state change, daemon clock `t_ms` matching `wire.jsonl` and
+  `frames/index.jsonl`). Consecutive identical states (padbridge's 5 s hold renewals, Drive by
+  Hand's back-to-back stick tilts with `cooldown_ms = 0`) collapse into one hold row and one
+  neutral release row; keep-awake presses are never recorded.
+- **Active-only frame recording (`--record-on-input`, `--record-max-mb N`)**: `gamepilot console
+  watch` starts its daemon in a fresh `$GAMEPILOT_RUNS/<date>-<console>-manual-<n>/` folder (unless
+  `--log-dir` overrides it) with `--record-on-input`. It uses the same 1 fps, 640-wide JPEG
+  `frames/` + `frames/index.jsonl` pipeline as `--record`, but pauses when nobody is driving:
+  frames are written only while a client holds the input lease (up to 5 minutes idle), has a client
+  batch running, or within a 5 s post-input tail (so the screen after the final press is captured).
+  Idle sessions and keep-awake presses write zero frames and do not create `frames/` or
+  `inputs.tsv`. A hard disk cap (`--record-max-mb`, default 500 MB ≈ 3+ hours of continuous driving
+  for `--record-on-input`, 0 = unlimited) stops frame recording if hit so a stuck client cannot
+  fill the disk.
+- **Run page**: once the session ends, its run folder lives in `$GAMEPILOT_RUNS` (pruned by the
+  same 14-day age rule as other runs) and `/runs/<name>/` links both `files/inputs.tsv` and
+  `files/frames/index.jsonl` beside the recorded-frames scrubber.
 
 ## Keep-awake
 

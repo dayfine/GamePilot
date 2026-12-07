@@ -8,7 +8,8 @@ namespace gamepilot {
 double LiveSchedule::submit(std::string batch_id,
                             const std::vector<InputCommand>& commands,
                             double now_ms,
-                            std::optional<double> start_at_t_ms) {
+                            std::optional<double> start_at_t_ms,
+                            bool keep_awake) {
   double start = batches_.empty() ? now_ms : std::max(now_ms, end_ms_);
   if (start_at_t_ms) {
     start = std::max(start, *start_at_t_ms);
@@ -16,8 +17,9 @@ double LiveSchedule::submit(std::string batch_id,
   double t = start;
   std::optional<std::string> batch_start = batch_id;
   const auto add = [&](KeyMask keys, const Sticks& sticks, double ms) {
-    segments_.push_back(
-        KeySegment{t, ms, keys, sticks, std::exchange(batch_start, std::nullopt)});
+    segments_.push_back(KeySegment{t, ms, keys, sticks,
+                                   std::exchange(batch_start, std::nullopt),
+                                   keep_awake});
     t += ms;
   };
   for (const InputCommand& command : commands) {

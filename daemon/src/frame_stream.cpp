@@ -135,7 +135,7 @@ bool FrameStream::add_viewer(Socket socket, int width) {
 }
 
 void FrameStream::record_to(RecordOptions options) {
-  pa::Filesystem::create_directories(options.dir);
+  record_active_ = options.active;
   record_ = std::move(options);
 }
 
@@ -155,7 +155,9 @@ void FrameStream::mark(std::string_view why) {
 
 bool FrameStream::wants_frame(std::int64_t seq, double now_ms) const {
   const bool record_due =
-      record_ && (!mark_.empty() || now_ms - recorded_ms_ >= record_->every_ms);
+      record_ && !record_capped_.load() &&
+      (!mark_.empty() ||
+       (record_active_ && now_ms - recorded_ms_ >= record_->every_ms));
   return record_due ||
          (viewer_count_.load() > 0 && seq != offered_seq_ &&
           now_ms - offered_ms_ >= 1000.0 / options_.fps - kOfferSlackMs);
@@ -166,8 +168,9 @@ void FrameStream::offer(const cv::Mat& frame, std::int64_t seq,
   offered_ms_ = now_ms;
   offered_seq_ = seq;
   RecordJob job;
-  if (record_ &&
-      (!mark_.empty() || now_ms - recorded_ms_ >= record_->every_ms)) {
+  if (record_ && !record_capped_.load() &&
+      (!mark_.empty() ||
+       (record_active_ && now_ms - recorded_ms_ >= record_->every_ms))) {
     job = RecordJob{true, now_ms, step_,
                     mark_.empty() ? std::string(kRecordTick) : mark_};
     recorded_ms_ = now_ms;
@@ -241,6 +244,13 @@ int FrameStream::part_key(int width) const {
 // index. A frame that cannot be written is reported once and skipped.
 void FrameStream::record(const cv::Mat& frame, std::int64_t seq,
                          const RecordJob& job) {
+  if (record_capped_.load()) {
+    return;
+  }
+  if (!record_dir_ready_) {
+    pa::Filesystem::create_directories(record_->dir);
+    record_dir_ready_ = true;
+  }
   const double start = clock_.now_ms();
   const std::string jpeg = encode_stream_frame(frame, record_->width);
   RecordedFrame line{++recorded_n_,
@@ -271,6 +281,15 @@ void FrameStream::record(const cv::Mat& frame, std::int64_t seq,
   recorded_++;
   record_encode_ms_ += clock_.now_ms() - start;
   recorded_bytes_ += line.bytes;
+  total_recorded_bytes_ += line.bytes;
+  if (record_->max_bytes > 0 && total_recorded_bytes_ >= record_->max_bytes) {
+    record_capped_.store(true);
+    std::fprintf(stderr,
+                 "daemon: record: cap reached (%lld bytes, limit %lld bytes); "
+                 "stopping frame recording\n",
+                 static_cast<long long>(total_recorded_bytes_),
+                 static_cast<long long>(record_->max_bytes));
+  }
 }
 
 // Every minute while recording: what it costs and how fast it fills the disk.
