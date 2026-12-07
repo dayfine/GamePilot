@@ -1,0 +1,213 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "the fork's checkpoint 46 (AutoStory Segment 20), as a route by dev/maps/sv_route_plan.py on artazon_east_province",
+    "notes": "Starts in Artazon Gym's lobby, where 04.02 ends (the gym test, 04.03 to 04.05, is not ported yet). Flies to Artazon (East) Pokecenter, whose flypoint is already registered, as the fork's checkpoint 46 does from the gym, then rides the route planner's road on artazon_east_province north-east across open ground to the East Province (Area One) Pokecenter and registers its flypoint. The town's levels and walls are not on the colour map, so no route goes through the town."
+  },
+  "checkpoint": {
+    "id": "04.06-ride-to-east-province",
+    "title": "Ride to East Province (Area One) Pokecenter",
+    "events": [
+      {
+        "id": "leave_gym",
+        "kind": "walk",
+        "why": "back out of the gym building (2.4 s) and a 3 s wait, as the fork's checkpoint 46: the map in the lobby offers Fly here but the fly does not start indoors",
+        "args": {
+          "sticks": [
+            ["back", 2400],
+            [0, 0, 3000]
+          ]
+        }
+      },
+      {
+        "id": "outside_gym",
+        "kind": "mash_until_overworld",
+        "why": "the fork's wait for the overworld after leaving the gym",
+        "args": {
+          "button": "B"
+        }
+      },
+      {
+        "id": "fly_to_artazon_east",
+        "kind": "fly",
+        "why": "fly from the gym to Artazon (East) Pokecenter, as the fork's checkpoint 46 does",
+        "args": {
+          "from": "artazon_gym",
+          "to": "artazon_east_pokecenter"
+        }
+      },
+      {
+        "id": "off_pokecenter",
+        "kind": "walk",
+        "why": "step off the Pokecenter's floor, where the ride is refused",
+        "args": {
+          "map": "artazon_east_province",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "pokecenter_steps",
+              "to": [519, 615],
+              "radius": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "ride_to_east_province",
+        "kind": "walk",
+        "why": "north-east across open ground to the East Province (Area One) Pokecenter",
+        "args": {
+          "map": "artazon_east_province",
+          "by": "ride",
+          "route": [
+            {
+              "name": "east_field_02",
+              "to": [527, 607],
+              "radius": 8
+            },
+            {
+              "name": "east_field_03",
+              "to": [547, 606],
+              "radius": 8
+            },
+            {
+              "name": "east_field_04",
+              "to": [563, 594],
+              "radius": 8
+            },
+            {
+              "name": "east_field_05",
+              "to": [572, 582],
+              "radius": 8
+            },
+            {
+              "name": "east_field_06",
+              "to": [579, 577],
+              "radius": 8
+            },
+            {
+              "name": "east_field_07",
+              "to": [590, 566],
+              "radius": 8
+            },
+            {
+              "name": "east_field_08",
+              "to": [602, 559],
+              "radius": 8
+            },
+            {
+              "name": "east_field_09",
+              "to": [617, 546],
+              "radius": 8
+            },
+            {
+              "name": "east_field_10",
+              "to": [623, 530],
+              "radius": 8
+            },
+            {
+              "name": "east_field_11",
+              "to": [628, 517],
+              "radius": 8
+            },
+            {
+              "name": "east_field_12",
+              "to": [637, 499],
+              "radius": 8
+            },
+            {
+              "name": "east_field_13",
+              "to": [643, 486],
+              "radius": 8
+            },
+            {
+              "name": "east_field_14",
+              "to": [647, 470],
+              "radius": 8
+            },
+            {
+              "name": "east_field_15",
+              "to": [649, 460],
+              "radius": 8
+            },
+            {
+              "name": "east_field_16",
+              "to": [651, 451],
+              "radius": 8
+            },
+            {
+              "name": "east_field_17",
+              "to": [650, 440],
+              "radius": 8
+            },
+            {
+              "name": "east_field_18",
+              "to": [651, 424],
+              "radius": 8
+            },
+            {
+              "name": "east_field_19",
+              "to": [651, 404],
+              "radius": 8
+            },
+            {
+              "name": "east_field_20",
+              "to": [648, 389],
+              "radius": 8
+            },
+            {
+              "name": "east_field_21",
+              "to": [648, 371],
+              "radius": 8
+            },
+            {
+              "name": "east_field_22",
+              "to": [645, 350],
+              "radius": 8
+            },
+            {
+              "name": "east_field_23",
+              "to": [638, 338],
+              "radius": 8
+            },
+            {
+              "name": "east_field_24",
+              "to": [647, 326],
+              "radius": 8
+            },
+            {
+              "name": "east_field_25",
+              "to": [647, 316],
+              "radius": 8
+            },
+            {
+              "name": "east_field_26",
+              "to": [657, 316],
+              "radius": 8
+            },
+            {
+              "name": "east_province_pokecenter",
+              "to": [657, 319],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "register_flypoint",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "fly to the flypoint the player stands on, as the fork's checkpoint 46 ends: it registers East Province (Area One)",
+        "args": {}
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld"
+      }
+    ]
+  }
+}

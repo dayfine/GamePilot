@@ -39,3 +39,9 @@ val read : layout -> Effects.measurements -> int option
     other slots are dark navy (or dark and even, with [dark_even_rows]),
     [slot 0] is yellow or navy when [require_slot_0], and any other slot is let
     through as [unread_rows_need_steady] says. *)
+
+val without_cursor : layout -> Effects.measurements -> bool
+(** [true] when every slot reads as an unselected row (navy, or dark and even
+    with [dark_even_rows]), none yellow, and [slot 0] navy when
+    [require_slot_0]: the menu is up with no yellow row, as when the cursor sits
+    on a greyed (0 PP) move. *)

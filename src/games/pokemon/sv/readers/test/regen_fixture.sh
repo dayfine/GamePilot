@@ -81,9 +81,10 @@
 # no menu over Katy's floor and the sand, and two 1080p failure frames of
 # 2026-12-07: Scarlet's move menu over the sand (04.01 testing-5) and
 # Violet's action menu by Klawf's road whose Run row lies over the Pokémon's
-# outline (03.03 testing-3); PNG, each redacted to the probed
+# outline (03.03 testing-3), and Scarlet's move menu in Clive's battle with
+# the cursor on a move with 0 PP (05.01 testing-3); PNG, each redacted to the probed
 # boxes by redact_frame.py with KEEP 'sv\.battle_') probed with Battle_menu's
-# and Battle_move_menu's rows (write_probe_spec.exe battle-menu), shifted as
+# and Battle_move_menu's rows and PP pills (write_probe_spec.exe battle-menu), shifted as
 # the radar's. And fixtures/evolution.probes.jsonl and its
 # .shifted.probes.jsonl: images/evolution (console A's captures of the Exp.
 # Candy evolutions of 2026-12-05, Scarlet in Traditional Chinese and Violet in

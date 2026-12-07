@@ -30,12 +30,10 @@ val check_interrupt :
   expect_talk:bool ->
   unit ->
   (Map_walk.interrupt, Engine_run.Failure.cause) result
-(** Called when a walk or ride leaves the overworld: waits for a wild battle's
-    menu, ends the battle and returns [Battle_over] back in the overworld, or
-    reports that the expected dialog started. A dialog over the overworld when
-    no talk is expected (an evolution after a win) is gone through
-    ({!After_wild_win.clear_dialog}: an evolution let run, a dialog with B).
-    [Error] when the battle or a call does not end in time. *)
+(** When a walk or ride leaves the overworld: a wild battle ended
+    ([Battle_over]), the expected dialog ([Talk_started]), or a dialog over the
+    overworld with no talk expected gone through
+    ({!After_wild_win.clear_dialog}). [Error] when one does not end in time. *)
 
 val clear : game_steps -> (unit, Engine_run.Failure.cause) result
 (** After a failed end save: presses B (closing the ball wheel the save's X
