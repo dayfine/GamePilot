@@ -1,16 +1,11 @@
 (** What the ["wild_rng"] action does in the game: the hard reset and the blind
     presses that pick the seed and reach the advance, then the catch's summary.
 
-    Ported from the reset and blind sequence for the Sweet Scent target in
-    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_BlindNavigation.cpp]
-    (https://github.com/PokemonAutomation/Arduino-Source; the seed set with A
-    and no button held, the save loaded, Sweet Scent used) and for its fishing
-    target (PokemonFRLG_BlindNavigation.cpp's registered rod; the no-battle
-    reset of PokemonFRLG_WildRng.cpp), the same presses and waits, as one batch
-    from the reset. The fork's hard reset closes and relaunches the game; here
-    it is {!Effects.reset} (mGBA's power switch). The fork's shiny check is the
-    shiny sound in battle; GamePilot has no audio, so the catch's summary is
-    read instead ({!Frlg_readers.Shiny_star}). *)
+    Ported from the Sweet Scent and registered-rod blind sequences of
+    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_BlindNavigation.cpp] and
+    the no-battle reset of [PokemonFRLG_WildRng.cpp], as one batch from the
+    reset. GamePilot has no audio, so the catch's summary
+    ({!Frlg_readers.Shiny_star}) replaces the fork's shiny sound. *)
 
 val title_presses : Frlg_rng.Rng_timings.t -> Wire.command list
 (** From the reset: the title screen's wait, A held 3 s (the seed), the continue
@@ -26,17 +21,12 @@ val blind_presses : Frlg_rng.Rng_timings.t -> Wire.command list
 val super_rod_presses :
   ?rng_wait_ms:int -> Frlg_rng.Rng_timings.t -> Wire.command list
 (** From the reset, as the fork's registered rod use: {!title_presses},
-    [rng_wait_ms] (default 0), Select held 200 ms to cast the registered Super
-    Rod facing water (Minus on the fork's controller), then A held 200 ms and
-    800 ms after, on "A POKeMON's on the hook!", at [t.ingame_delay_ms] from the
-    Continue A (the rest of the wait less the 4200 ms
-    {!Frlg_rng.Rng_timings.super_rod_fixed_duration_ms}). *)
+    [rng_wait_ms] (default 0), the cast facing water, and A on "on the hook!" at
+    [t.ingame_delay_ms] from the Continue A. *)
 
 val fishing_rng_wait_ms : reset:int -> int
-(** The wait before the [reset]-th cast (from 0): 50 ms times [reset mod 21].
-    The fork draws 50 ms times a random 0 to 20 so the bite roll varies ("helps
-    avoid always hitting Not even a nibble"); GamePilot has no RNG boundary, so
-    it cycles the same 21 waits, one per reset, deterministic and replayable. *)
+(** The wait before the [reset]-th cast (from 0): 50 ms times [reset mod 21], so
+    the bite roll varies from reset to reset. *)
 
 val blind_presses_for :
   Wild_rng_plan.encounter_method -> Frlg_rng.Rng_timings.t -> Wire.command list
@@ -53,14 +43,8 @@ val find_encounter :
   bool
 (** The reset ({!Rng_reset.reset_and_submit}, default {!Rng_reset.Mgba}),
     {!blind_presses_for} [encounter_method] (default [Grass]), and the wild
-    battle's screen within {!battle_timeout_ms}. For [Super_rod], the presses
-    are {!super_rod_presses} with {!fishing_rng_wait_ms} of the resets counted
-    in [fishing_resets] (default a fresh [ref 0]); with no battle (no nibble) it
-    logs "No battle triggered. Resetting..." and resets with the next wait, as
-    PokemonFRLG_WildRng.cpp's loop does. Deliberate difference: the fork goes
-    round its attempt loop, a reset counted against its reset limit; here the
-    resets stay inside one attempt, up to 21 (one of each wait), and no battle
-    in all of them is [false]. Neither gives a calibration sample. *)
+    battle's screen within {!battle_timeout_ms}. A [Super_rod] cast with no bite
+    resets with the next wait (counted in [fishing_resets]), up to 21 times. *)
 
 val battle_timeout_ms : int
 (** 20 s: how long after the last press the wild battle's screen may take to
@@ -124,11 +108,9 @@ val check_summary :
   slot:int ->
   read_miss:bool ->
   [ `Shiny | `Not_shiny of Rng_miss_calibration.summary_miss option ]
-(** From the overworld: opens [slot]'s Summary Page 1 and checks the shiny star
-    (a shown star's frame kept for good, named for [species]:
-    {!Rng_calibrated_steps.keep_shiny_frame}). When not shiny and [read_miss] is
-    [true], reads Page 1 (level, species, nature, gender), turns to Page 2 to
-    read the 6 stats ({!Frlg_text.Summary_stats}), and closes back to the
+(** From the overworld: checks [slot]'s Summary star (a shown star's frame is
+    kept, {!Rng_calibrated_steps.keep_shiny_frame}); when not shiny and
+    [read_miss], also reads the miss from Pages 1 and 2. Closes back to the
     overworld. *)
 
 val shiny_at : log:(string -> unit) -> species:string -> int -> bool

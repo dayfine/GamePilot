@@ -117,7 +117,8 @@ let remaining_ms deadline = max 0 (int_of_float (deadline -. Effects.now ()))
 let warp_window_ms = 10000
 
 (* After the take-off's fade: the departure town back, then the warp's fade
-   into the destination, both within [warp_window_ms]. *)
+   into the destination, both within [warp_window_ms]. A take-off that saw the
+   warp's fade itself finds none, and lands by the changed screen alone. *)
 let await_warp_fade () =
   let deadline = Effects.now () +. float_of_int warp_window_ms in
   let clear m = not (faded m) in

@@ -8,6 +8,8 @@ type watch = { since_ms : float; last : showing; seen_at : float option }
 
 let start ~t_ms = { since_ms = t_ms; last = nothing; seen_at = None }
 
+(* The quiet is the time since what shows last changed, from the wait's
+   start. A choice box reads as the dialog box under it. *)
 let see w ~t_ms s =
   let since_ms = if s = w.last then w.since_ms else Float.max w.since_ms t_ms in
   { since_ms; last = s; seen_at = Some t_ms }

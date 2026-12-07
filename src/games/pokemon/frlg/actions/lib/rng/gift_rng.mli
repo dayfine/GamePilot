@@ -3,17 +3,10 @@
     Hitmons, Cinnabar Lab's revived fossils, Lapras, Eevee) with Summary
     {!Frlg_readers.Shiny_star} confirmation.
 
-    Reuses {!Frlg_rng.Gift_target} for shiny target search,
-    {!Frlg_rng.Switch_rng_calibration} for Switch console offsets,
-    {!Wild_rng_steps.title_presses} for the reset/title/continue sequence,
-    {!Wild_rng_steps.shiny_at} to confirm the shiny star in party slot 6, and
-    {!Gift_calibration} (the rolling calibrator wild RNG uses) to move the
-    offsets after each miss.
-
-    The claim's blind presses after the title are its {!Gift_dialog}'s, ported
-    from the fork's Programs/RngManipulation/PokemonFRLG_BlindNavigation.cpp
-    gift collections, with GamePilot's recap lead and 2 s floor before the timed
-    A ({!Frlg_rng.Rng_timings.gift_min_wait_ms}). *)
+    Searches targets with {!Frlg_rng.Gift_target}, presses the claim's
+    {!Gift_dialog} (ported from the fork's
+    [Programs/RngManipulation/PokemonFRLG_BlindNavigation.cpp]) and moves the
+    Switch offsets after each miss with {!Gift_calibration}. *)
 
 type plan = {
   species : string;  (** The gift species to claim shiny, e.g. ["scyther"]. *)
@@ -71,23 +64,15 @@ val decode :
   ?default_frame_model:string ->
   Json_field.obj ->
   (plan, Pokemon_engine.Failure.cause) result
-(** Decodes ["species"], the dialog, optional ["tid"], ["sid"], ["seeds"],
-    ["seed_shift"], ["ingame_offset"], ["frame_model"] (defaults to
-    [default_frame_model], itself ["mgba"]), ["advances"], and ["attempts"].
-
-    The dialog: with ["species_option"] (a run option's key, ["target"] in the
-    [frlg.gift_rng] plan), the species is that option's value when the run gives
-    one, else ["species"], and must be one of {!Gift_targets}, whose dialog and
-    prize row it takes ([bad_args] for an unknown species, naming the gifts).
-    Without it, ["dialog"] ({!Gift_dialog.to_string}'s words, default
-    ["prize_counter"]), and for the prize counter ["prize_row"] (int or decimal
-    string 0..4). *)
+(** Decodes a ["gift_rng"] action. With ["species_option"] (a run option's key),
+    the species is that option's value or ["species"], and its dialog and prize
+    row come from {!Gift_targets}; without it, from ["dialog"] (default
+    ["prize_counter"]) and ["prize_row"]. *)
 
 val apply_calibration : Frlg_rng.Switch_rng_calibration.entry -> plan -> plan
 (** Applies a persisted per-console Switch calibration entry to [plan]: its boot
-    offset and seed shift, and the in-game offset of the plan's dialog
-    ({!Gift_dialog.press_sequence}; a dialog that has learned none takes the
-    prize counter's, and 0 when that has none too). *)
+    offset, seed shift and the in-game offset of the plan's dialog (else the
+    prize counter's, else 0). *)
 
 val target :
   ?csf_offset:float -> plan -> (Frlg_rng.Gift_target.t, string) result
@@ -105,13 +90,8 @@ val dialog_presses :
     for [dialog]. *)
 
 val blind_presses : prize_row:int -> Frlg_rng.Rng_timings.t -> Wire.command list
-(** From the reset: {!Wild_rng_steps.title_presses}, up to 5 s for the save's
-    recap to end (taken from the wait before the claim, so the claim's frame
-    does not move, but never from its last 2 s, which the YES/NO needs to show),
-    then talking to the prize clerk, opening the prize list, scrolling
-    [prize_row] rows down, selecting the prize, waiting the remaining in-game
-    delay, and pressing A on YES to claim the gift at the target advance:
-    {!dialog_presses} for {!Gift_dialog.Prize_counter}. *)
+(** {!dialog_presses} for {!Gift_dialog.Prize_counter}: from the reset to the A
+    on YES that claims the prize in row [prize_row] at the target advance. *)
 
 val live_game_steps :
   log:(string -> unit) ->
@@ -121,11 +101,9 @@ val live_game_steps :
   Frlg_rng.Gift_target.t ->
   game_steps
 (** Live {!game_steps} that recompute {!target} before each attempt and, on
-    Switch ([plan.frame_model = "switch"]), read Summary Page 1 & Page 2 on
-    misses, report the miss distance via {!Rng_miss_calibration}, set the next
-    attempt's offsets with {!Gift_calibration} (the rolling mean wild RNG uses,
-    as the fork's gift program), and persist the change to [persistence] (the
-    run's console's entry; none: not persisted). *)
+    Switch, read each miss ({!Rng_miss_calibration}), move the next attempt's
+    offsets with {!Gift_calibration} and persist them to [persistence] (none:
+    not persisted). *)
 
 val run : game_steps -> attempts:int -> party:int -> outcome
 (** Runs up to [attempts] timed gift claims, stopping as soon as the newly

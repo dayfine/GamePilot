@@ -2,36 +2,10 @@
     Strength used if the event says so, and pushed [tiles] tiles with the player
     behind it, every tap read off the screen ({!Boulder_push}). As the fork's
     event does it (Programs/AutoStory/PokemonFRLG_AutoStoryEvents.cpp, its
-    Strength and taps in
-    Programs/AutoStory/PokemonFRLG_AutoStoryBoulderPresses.cpp).
-
-    With no reckoned pose the event fails at once ([no_pose]), as the fork's
-    does. Strength's A (160 ms held, 800 ms released) is followed by a quiet
-    watch ({!Quiet_overworld}: 1 s quiet within 3 s): a quiet overworld means no
-    boulder, and the event fails ([boulder_push], as every failure of Strength
-    or the push does in the fork). A tap that was stopped is cleared as the fork
-    clears it: the quiet overworld (1 s within 10 s, as after a battle); a
-    battle showing is run from with the run's flee and the quiet waited out
-    twice, a box is closed and the quiet waited for again; the tap is tried
-    again only on a quiet overworld.
-
-    Where we differ: when the reckoned pose faces elsewhere, one blind turn tap
-    ({!Frlg_overworld.Route_legs.turn_tap}) turns the player to the boulder; the
-    fork reads the player's sprite and taps until it faces that way
-    (Overworld/PokemonFRLG_OverworldFacing.cpp), and there is no reader for the
-    player's facing here yet. After the watch saw something, the question is
-    answered as {!Cut_tree} answers its own ({!Menu_input.answer_yes}: A on each
-    page, the arrow read on the Yes/No box), where the fork presses B on the
-    pages and gives up after 60 s; its message and a box that stopped a tap are
-    closed with the talk settle ({!Menu_input.settle_back}, its own cap), where
-    the fork mashes until the overworld with 300 s and 20 s caps. The no-boulder
-    failure names the direction, not the fork's map position.
-
-    The player's pose after the push is reckoned here, as the fork's run state
-    does after the event, and after a whole push the boulder where it stands
-    now, or gone through a hole, for the walks after it
-    ({!Frlg_overworld.Frlg_steps.with_boulder_pushed}, as the fork records a
-    push in Programs/AutoStory/PokemonFRLG_AutoStoryBoulders.cpp). *)
+    Strength and taps in PokemonFRLG_AutoStoryBoulderPresses.cpp). Unlike the
+    fork, one blind turn tap faces the boulder (no facing reader), and the
+    question and boxes close with the talk settle. The pose after the push and
+    the boulder's new place are reckoned for the walks after it. *)
 
 type args = {
   direction : Grid_geometry.Direction.t;

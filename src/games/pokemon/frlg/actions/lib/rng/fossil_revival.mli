@@ -1,15 +1,13 @@
-(** Cinnabar Lab's fossil revival, before a fossil's gift RNG (the
-    ["revive_fossil"] game action): the fossil handed to the doctor in the
-    experiment room, out of the room's door and back in (the lab's hall readies
-    the revived Pokémon), and the doctor faced again, ready for the save the
-    gift RNG boots.
+(** Cinnabar Lab's fossil revival before a fossil's gift RNG (the
+    ["revive_fossil"] game action): the fossil handed to the doctor, out of the
+    door and back in (the hall readies the revived Pokémon), and the doctor
+    faced again, ready for the save the gift RNG boots.
 
     GamePilot's own, from pret's scripts (pokefirered
-    [data/maps/CinnabarIsland_PokemonLab_ExperimentRoom/scripts.inc]: the
-    doctor's fossil choice and YES; [CinnabarIsland_PokemonLab_Entrance]: its
-    [OnTransition] sets the revive state to 2). The doctor wanders a tile round
-    his desk ([MOVEMENT_TYPE_WANDER_AROUND]) and is back at it, (12, 3), each
-    time the room loads, so each approach starts from the door. *)
+    [CinnabarIsland_PokemonLab_ExperimentRoom/scripts.inc] and
+    [CinnabarIsland_PokemonLab_Entrance]'s [OnTransition]). The doctor is back
+    at his desk each time the room loads, so each approach starts from the door.
+*)
 
 val fossil_of : string -> string option
 (** The bag item a fossil gift is revived from: ["helix-fossil"] for

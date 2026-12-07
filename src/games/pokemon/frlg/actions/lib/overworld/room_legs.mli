@@ -1,13 +1,11 @@
 (** A walk through a room with no map in the map set, by counted steps: each leg
     turns to its direction, steps its tiles one tap a tile (a wall or a person
     in the way takes a tap and no step), and a warp on its last step is waited
-    out. Moved from {!Lift_ride} (its failure code and log now name no lift),
-    ported from the fork's room legs
-    (Programs/AutoStory/PokemonFRLG_AutoStoryRooms: [walk_room_legs()]).
-
-    Where it differs from the fork: a black fade is the fade reader's, and a dim
-    warp's end is the middle of the screen changing from before the step and
-    then holding still ({!dim_warp_change}). *)
+    out. Ported from the fork's room legs
+    (Programs/AutoStory/PokemonFRLG_AutoStoryRooms: [walk_room_legs()]). Unlike
+    the fork, a black fade is the fade reader's, and a dim warp's end is the
+    middle of the screen changing and then holding still ({!dim_warp_change}).
+*)
 
 (** How the leg's last step's warp shows. *)
 type warp =

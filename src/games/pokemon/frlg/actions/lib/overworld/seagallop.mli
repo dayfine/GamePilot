@@ -1,16 +1,10 @@
 (** The Seagallop from a Sevii Islands harbor: the sailor's list of islands and
     the crossing. The story's ["ferry"] game action. Not in the fork (its story
-    turns Bill down and never sails); from pokefirered
-    data/scripts/seagallop.inc and src/seagallop.c.
-
-    Only the list the Tri-Pass gives before Bill's trip back to Cinnabar is
-    read: the two other islands of One, Two and Three, then EXIT
-    (EventScript_ChooseDestFromOneIsland and ...FromTwoIsland,
-    MULTICHOICE_ISLAND_23 and _13), which share one window
-    ({!Frlg_readers.Script_menu.seagallop_islands}, measured on One Island's).
-    Three Island's list (_12) is narrower, and the lists with VERMILION (once
-    VAR_MAP_SCENE_CINNABAR_ISLAND reaches 4) and the Rainbow Pass's pages are
-    other windows, not read yet. *)
+    never sails); from pokefirered data/scripts/seagallop.inc and
+    src/seagallop.c. Only the list of the two other islands of One, Two and
+    Three, then EXIT (MULTICHOICE_ISLAND_23 and _13), is read: they share one
+    window ({!Frlg_readers.Script_menu.seagallop_islands}); the other lists are
+    other windows. *)
 
 type island = {
   name : string;  (** The island as a plan names it: ["TwoIsland"]. *)

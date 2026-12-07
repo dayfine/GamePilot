@@ -3,11 +3,7 @@
     ({!Frlg_overworld.Water_legs}). The plan writes the legs and declares where
     the last one leaves the player ([declared_after], required). Holding to
     walls makes each leg end on a known tile, however often a wild battle stops
-    it; a route from water plans and counts its tiles instead
-    ({!Frlg_overworld.Frlg_steps}).
-
-    GamePilot's own: the fork has no Surf crossing, so there is no C++ to lay
-    beside it. *)
+    it. GamePilot's own: the fork has no Surf crossing. *)
 
 type leg = Frlg_overworld.Water_legs.leg
 (** One hold to a wall: its way and the most tiles it crosses. *)

@@ -1,13 +1,9 @@
 (** Live RNG miss-distance reporting and Switch timing auto-calibration shared
     by {!Gift_rng} and {!Wild_rng}.
 
-    On a non-shiny Summary observation, looks up the species in
-    {!Frlg_rng.Base_stats}, searches nearby seeds and advances with
-    {!Frlg_rng.Rng_miss_search.search_method1} (gifts) or
-    {!Frlg_rng.Rng_miss_search.search_wild} (wild encounters), logs the observed
-    Pokémon and miss report, and optionally persists the
-    [(boot_delta_ms, ingame_delta)] correction via
-    {!Frlg_rng.Switch_rng_calibration.record_timing_miss}. *)
+    A non-shiny Summary reading is searched for among nearby seeds and advances
+    ({!Frlg_rng.Rng_miss_search}); the miss is logged and its correction may be
+    persisted ({!Frlg_rng.Switch_rng_calibration.record_timing_miss}). *)
 
 type summary_miss = {
   species : string option;

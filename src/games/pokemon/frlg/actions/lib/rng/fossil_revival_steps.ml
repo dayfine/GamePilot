@@ -2,10 +2,14 @@ module D = Grid_geometry.Direction
 module L = Room_legs
 module M = Menu_input
 
+(* pret's layout: the mat at (7, 9), the desk at (12, 3), column 10 open from
+   row 2 to row 9, row 9 open end to end. *)
 let to_doctor_legs = [ L.leg D.East 3; L.leg D.North 6; L.leg D.East 1 ]
 
-(* Enough taps to reach the wall from the farthest start: west from x = 11 to
-   x = 1, south from row 3 to row 9, each with a tap to spare. *)
+(* A step into a wall takes a tap and no step, so wherever along row 3 the
+   player stands, the walls line it up. Enough taps to reach the wall from the
+   farthest start: west from x = 11 to x = 1, south from row 3 to row 9, each
+   with a tap to spare. *)
 let to_west_wall = 11
 
 let back_to_mat_legs =

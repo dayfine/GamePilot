@@ -1,11 +1,8 @@
 (** The ["surf_off"] game action: from the water, one step onto the land the
-    given way. A wild RNG Surf catch ({!Surf}, then the catch) leaves the player
-    on the water tile its shore faces; this steps back onto the shore so the
-    walk back starts on land. Unlike {!Surf_legs}, it moves exactly one tile:
-    holding on would walk the player on, e.g. into a Pokémon Center's door.
-
-    GamePilot's own: the fork has no Surf catch, so there is no C++ to lay
-    beside it. *)
+    given way, so the walk back after a wild RNG Surf catch ({!Surf}) starts on
+    land. Unlike {!Surf_legs}, it moves exactly one tile: holding on would walk
+    the player on, e.g. into a door. GamePilot's own: the fork has no Surf
+    catch. *)
 
 type game_steps = {
   turn : Grid_geometry.Direction.t -> unit;

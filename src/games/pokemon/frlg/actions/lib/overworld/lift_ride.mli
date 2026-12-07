@@ -3,17 +3,9 @@
     from below a floor's lift door to a tile south of another floor's. The
     story's ["lift_floor"] game action. Ported from the fork's
     Programs/AutoStory/PokemonFRLG_AutoStoryHideoutLift and
-    PokemonFRLG_AutoStoryHideout ([lift_menu()], [lift_exits()],
-    [parse_lift_floor_step()], [lift_menu_presses()], [pick_lift_floor()],
-    [ride_lift()]), its room legs (PokemonFRLG_AutoStoryRooms: [lift_in_legs()],
-    [lift_out_legs()], [walk_room_legs()]) and exits
-    (Overworld/PokemonFRLG_CodedRooms).
-
-    Where it differs: the fork confirms a warp by comparing whole frames
-    ([warp_left_scene()]); here a black fade is the fade reader's, and the
-    lift's way out, whose fade only dims, is the middle of the screen changing
-    from before the step and then holding still ({!Room_legs.dim_warp_change}).
-*)
+    PokemonFRLG_AutoStoryHideout, its room legs (PokemonFRLG_AutoStoryRooms) and
+    exits (Overworld/PokemonFRLG_CodedRooms). Unlike the fork, a warp is read as
+    {!Room_legs} reads it, not by comparing whole frames. *)
 
 type lift = Rocket_hideout | Dept_store
 
