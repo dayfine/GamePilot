@@ -1,9 +1,9 @@
 (** The SV AutoStory checkpoint runner: a checkpoint's events as the fork's
     PokemonSV_AutoStory segments play them ({!New_game}, {!Change_settings},
     {!Map_tutorial}, {!Pick_starter}, and walks, talks and menus through
-    {!Sv_walk.Walk_and_talk}). How the player travels is tracked from event to
-    event and read on the main menu before a Plus ({!Sv_walk.Travel_change});
-    each checkpoint starts and ends on foot. The game's save
+    {!Sv_walk.Walk_and_talk}). How the player travels is tracked and read on the
+    main menu before a Plus, or after a ride and another event
+    ({!Sv_walk.Travel_change}); a checkpoint starts and ends on foot. The save
     ({!Sv_actions.Live_tutorial_save}) is a plan's [save] event, and the end of
     a passing run with [save_end]. *)
 

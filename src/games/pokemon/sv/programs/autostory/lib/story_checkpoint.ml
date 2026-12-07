@@ -2,6 +2,7 @@ module Walk_and_talk = Sv_walk.Walk_and_talk
 module Live_walk_and_talk = Sv_walk.Live_walk_and_talk
 module Overworld_menu = Sv_walk.Overworld_menu
 module Star_barrage = Sv_actions.Star_barrage
+module Travel_change = Sv_walk.Travel_change
 
 let unsupported what =
   Error (Engine_run.Failure.cause ~repeats:true "unsupported" what)
@@ -58,7 +59,7 @@ let tracked_fly ~(backend : Wire.backend) ~walk_and_talk ~travel ~name fly =
     @ Sv_readers.Map_place_menu.probes ~picture:backend.viewport
   in
   let result = Effects.with_probes probes fly in
-  if Result.is_ok result then travel := Sv_rules.Walk_args.On_foot;
+  if Result.is_ok result then travel := Travel_change.Known On_foot;
   result
 
 let titan_battle ~(backend : Wire.backend) ~log ~phases ~ends ~double_phases
@@ -90,11 +91,19 @@ let star_barrage ~name ~steps:script ~lets_go_wait_ms ~end_wait_ms steps =
     (barrage_steps steps ~name)
     ~steps:script ~lets_go_wait_ms ~end_wait_ms
 
+(* Any event but a walk may end a ride (a battle, a scene, a load): the next
+   walk reads the main menu's ride row first. *)
+let after_other_event ~travel (event : Sv_engine.Plan.event) =
+  match event.kind with
+  | Game (Walk _) -> ()
+  | _ -> travel := Travel_change.after_other_event !travel
+
 (* The game's own actions; a {!Walk_and_talk} step's lines start with the
    event's id. *)
 let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
     ~last (event : Sv_engine.Plan.event) : Sv_rules.Action.t -> _ =
   let name = event.id in
+  after_other_event ~travel event;
   function
   | Opening_movie ->
       Result.map_error
@@ -113,7 +122,7 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
   | Ensure_overworld -> walk_and_talk (Walk_and_talk.ensure_overworld ~name)
   | Dismount ->
       let result = walk_and_talk (Walk_and_talk.dismount ~name) in
-      if Result.is_ok result then travel := Sv_rules.Walk_args.On_foot;
+      if Result.is_ok result then travel := Travel_change.Known On_foot;
       result
   | Trainer_battle { heal_max_uses; terastallize; confirm_intro; double; moves }
     ->
@@ -137,7 +146,8 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
   | Remember_moves { member; moves } ->
       remember_moves ~backend ~log ~member ~moves
 
-let run_builtin ~save ~walk_and_talk (event : Sv_engine.Plan.event) =
+let run_builtin ~save ~walk_and_talk ~travel (event : Sv_engine.Plan.event) =
+  after_other_event ~travel event;
   match event.kind with
   | Save -> save ()
   | Talk -> walk_and_talk (Walk_and_talk.talk ~name:event.id)
@@ -167,14 +177,13 @@ let run ?on_event ?save_end ~log ~backend ~l_stick_png ~options ~new_game
     ~change_settings ~map_tutorial ~pick_starter
     ?(rescue_legendary = fun () -> unsupported "rescue_legendary")
     ~walk_and_talk ~save checkpoint =
+  let travel = ref (Travel_change.Known On_foot) in
+  let last = last_walk checkpoint in
   let game : Sv_engine.Game.t =
     {
-      run_own =
-        run_own ~log ~backend ~l_stick_png ~walk_and_talk
-          ~travel:(ref Sv_rules.Walk_args.On_foot)
-          ~last:(last_walk checkpoint);
+      run_own = run_own ~log ~backend ~l_stick_png ~walk_and_talk ~travel ~last;
       log;
-      run_builtin = run_builtin ~save ~walk_and_talk;
+      run_builtin = run_builtin ~save ~walk_and_talk ~travel;
       game_actions =
         game_actions ~options ~new_game ~change_settings ~map_tutorial
           ~pick_starter ~rescue_legendary;
