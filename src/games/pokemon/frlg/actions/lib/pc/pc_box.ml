@@ -28,8 +28,8 @@ let max_looks = 40
 (* B on a message only when the look before, a wait earlier, read a message
    too: a message still printing can have a menu right behind it ("Which PC
    should be accessed?", pokefirered pc.inc: message, waitmessage, then the
-   list), and a B that lands as the list opens cancels it and turns the PC off
-   (console B, 2026-11-25). As {!Pc_deposit} gives an overworld frame a second
+   list), and a B that lands as the list opens cancels it and turns the PC
+   off. As {!Pc_deposit} gives an overworld frame a second
    look. *)
 let on_message o =
   if o.message_seen then Press (B, { o with message_seen = false })

@@ -96,8 +96,8 @@ let faded m =
 let fail code detail = Error (Pokemon_engine.Failure.cause code detail)
 
 (* A on the town, the fade watched from the press on: the fly map's fade is
-   over in half a second, so a look that starts after it misses it (mg-01
-   run 1, 2026-11-23: the settle's looks, 1.4 s apart, saw neither black). *)
+   over in half a second, so a look that starts after it misses it (the
+   settle's looks can be 1.4 s apart). *)
 let take_off () =
   match Effects.race [ press Wire.A ] ~stop:faded with
   | Stopped _ -> true

@@ -19,7 +19,7 @@ type game_steps = {
 let name_row = 2
 
 (* The title menu's rows: window at (140, 49), text from x 152, rows 16
-   apart (mGBA, 2026-11-25). *)
+   apart. *)
 let menu_left = 152
 let menu_first_top = 58
 let menu_pitch = 16
@@ -85,7 +85,7 @@ let run steps ~log r =
            (quoted r.to_)));
   steps.close ()
 
-(* The game's steps. Presses and waits measured on mGBA (2026-11-25). *)
+(* The game's steps. Presses and waits measured on mGBA. *)
 let hold_ms = 100
 let menu_ms = 500
 let screen_ms = 1500

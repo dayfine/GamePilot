@@ -210,8 +210,7 @@ let box_chooser t (look : look) =
 (* B on a message only at the second look in a row: one still printing can
    have a menu right behind it ("Which PC should be accessed?", pokefirered
    pc.inc: message, waitmessage, then the list), and a B that lands as the
-   list opens cancels it and turns the PC off (#244, console B,
-   2026-11-25). *)
+   list opens cancels it and turns the PC off. *)
 let on_message t =
   let t = { t with boot_looks = boot_reads } in
   if t.message_seen then ({ t with message_seen = false }, B)

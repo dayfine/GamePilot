@@ -77,9 +77,7 @@ val dismiss_use_message : log:(string -> unit) -> unit
 (** After the A on the member an item is used on: once the member's message ("It
     won't have any effect.", or what the item did) has replaced the party's
     prompt, B until the bag shows again; nothing when the prompt stays for 3 s.
-    Fails as [use_message_stuck] when the bag never comes back (console B,
-    2026-11-30-32-articuno-testing-1: the message stayed up and the bag's close
-    waited for a fade). *)
+    Fails as [use_message_stuck] when the bag never comes back. *)
 
 val party_settle_ms : int
 (** After the party opens, before its marks are read: 800, the fork's wait. *)

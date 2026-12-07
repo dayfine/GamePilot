@@ -10,11 +10,11 @@
     for every language but French), their presses, waits and fixed durations.
 
     GamePilot's own: before a dialog's first A, up to 5 s for the save's recap
-    to end, taken from the wait before the timed A (a long recap ate the talk's
-    A on the console, 22-switch-dratini, 2026-11-30); and a dialog that ends on
-    printed text keeps {!Frlg_rng.Rng_timings.gift_min_wait_ms} (2 s) before the
-    timed A where the C++ keeps 300 ms, as the Game Corner's lost A taught.
-    Eevee's has no text before its A and keeps the C++'s 0. *)
+    to end, taken from the wait before the timed A (a long recap can eat the
+    talk's A); and a dialog that ends on printed text keeps
+    {!Frlg_rng.Rng_timings.gift_min_wait_ms} (2 s) before the timed A where the
+    C++ keeps 300 ms, so an A is not lost to printing text. Eevee's has no text
+    before its A and keeps the C++'s 0. *)
 
 (** How the gift is received, as pret's scripts give it. *)
 type t =

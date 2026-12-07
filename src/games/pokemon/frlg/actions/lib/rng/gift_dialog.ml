@@ -31,9 +31,9 @@ let nav_hold_ms = 100
 let nav_release_ms = 300
 let nav_slot_ms = 400
 
-(* GamePilot's own: a long "Previously on your quest" recap ate the talk's A
-   right after the recap's B (console B, 22-switch-dratini, 2026-11-30), so the
-   talk waits this long, taken from the wait before the claim's A. *)
+(* GamePilot's own: a long "Previously on your quest" recap can eat the talk's
+   A right after the recap's B, so the talk waits this long, taken from the
+   wait before the claim's A. *)
 let recap_lead_ms = 5000
 
 (* One gift's presses as PokemonFRLG_BlindNavigation.cpp has them: the A

@@ -129,7 +129,7 @@ let departure () =
   | Timeout -> None
 
 (* The settle from the item's USE on, its frames watched from that press: the
-   warp may be over before a look (mg-04a testing run 1 on console B). Another
+   warp may be over before a look. Another
    scene than the departure's on the overworld proves it as a fade does. *)
 let settle_warp ~log ~item before =
   let use_a = Bag_items.item_action_press item 0 in

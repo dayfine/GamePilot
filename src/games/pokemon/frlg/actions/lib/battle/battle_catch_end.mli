@@ -8,7 +8,7 @@
     question is the catch, and every fourth look with nothing read checks the
     overworld (START opens the Start menu only there), else presses B through
     the messages, 500 ms between looks, for 60 s. The verdicts follow
-    GamePilot's BDSP fix (bdsp/actions/lib/battle_catch_end.ml, PR 512).
+    GamePilot's BDSP catch end (bdsp/actions/lib/battle_catch_end.ml).
 
     Where we deliberately differ from the fork: the fork counts the overworld
     after the throw as a catch; here it is
@@ -21,9 +21,9 @@
     step with no verdict ({!Pokemon_catch.Catch_runner.Unexpected}, a pause),
     where the fork presses on. After an overworld check that fails, the frame is
     read again before B (the fork presses at once): the check takes about 1.4 s
-    on the Switch, and the question that came up during it was answered No by
-    that B (console B, 2026-11-30). A Pokédex page for a new species comes
-    before the question: B moves it on, as the fork's. *)
+    on the Switch, and a question that came up during it would be answered No by
+    that B. A Pokédex page for a new species comes before the question: B moves
+    it on, as the fork's. *)
 
 type timing = {
   poll_ms : int;

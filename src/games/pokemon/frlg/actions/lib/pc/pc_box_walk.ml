@@ -40,16 +40,15 @@ let box_change_presses = 6
    hand moves on: the panel may still be drawing. *)
 let blank_reads = 2
 
-(* Looks at a Pokémon's menu before its cursor and first row read: the first
-   frame of the menu did not on mGBA (2026-11-25). *)
+(* Looks at a Pokémon's menu before its cursor and first row read: its first
+   frame may not. *)
 let menu_reads = 3
 let start = Opening { booted = false; boot_looks = 0; message_seen = false }
 
 (* B on a message only at the second look in a row: one still printing can
    have a menu right behind it ("Which PC should be accessed?", pokefirered
    pc.inc: message, waitmessage, then the list), and a B that lands as the
-   list opens cancels it and turns the PC off (#244, console B,
-   2026-11-25). *)
+   list opens cancels it and turns the PC off. *)
 let on_message ~message_seen =
   let open_state seen =
     Opening { booted = true; boot_looks = D.boot_reads; message_seen = seen }

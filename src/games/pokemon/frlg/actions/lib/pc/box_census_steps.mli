@@ -10,22 +10,22 @@
     box to the first). A slot whose species [check] holds, or whose panel shows
     a Pokémon but no species on a box screen that reads (an egg), gets its
     summary; one whose panel leaves no box screen read at all (a glitch
-    Pokémon's "?" and garbled name, console B 2026-11-30) is kept unread and not
-    opened. The summary: A, DOWN to SUMMARY (a box Pokémon's menu in WITHDRAW:
-    WITHDRAW, SUMMARY, MARK, RELEASE, CANCEL; pokefirered
-    pokemon_storage_system_data.c, [SetMenuTextsForMon]), A, the info page read
-    until two looks agree on the species, then B. The summary opens on the
-    hand's slot and B puts the hand back on the slot last viewed
-    ([InitSummaryScreenData], [SetSelectionAfterSummaryScreen]); the census
-    never pages the summary, so that is the same slot and the walk goes on from
-    it. Paging with DOWN would reach the box's next Pokémon directly
-    (pokemon_summary_screen.c, [PokeSum_SeekToNextMon], through
-    pokemon_storage_system.c [SeekToNextMonInBox], which skips empty slots), but
-    the walk visits every slot anyway, to read the others by PKMN DATA, so the
-    census does not use it. Last, B through "Continue BOX operations?" (NO), the
-    storage menu and the PC list to the overworld, seen twice. Fails as
-    {!Pc_deposit_steps} on a screen that does not settle, or when a Pokémon's
-    menu does not show in 20 looks, does not read or is not on SUMMARY. *)
+    Pokémon's "?" and garbled name) is kept unread and not opened. The summary:
+    A, DOWN to SUMMARY (a box Pokémon's menu in WITHDRAW: WITHDRAW, SUMMARY,
+    MARK, RELEASE, CANCEL; pokefirered pokemon_storage_system_data.c,
+    [SetMenuTextsForMon]), A, the info page read until two looks agree on the
+    species, then B. The summary opens on the hand's slot and B puts the hand
+    back on the slot last viewed ([InitSummaryScreenData],
+    [SetSelectionAfterSummaryScreen]); the census never pages the summary, so
+    that is the same slot and the walk goes on from it. Paging with DOWN would
+    reach the box's next Pokémon directly (pokemon_summary_screen.c,
+    [PokeSum_SeekToNextMon], through pokemon_storage_system.c
+    [SeekToNextMonInBox], which skips empty slots), but the walk visits every
+    slot anyway, to read the others by PKMN DATA, so the census does not use it.
+    Last, B through "Continue BOX operations?" (NO), the storage menu and the PC
+    list to the overworld, seen twice. Fails as {!Pc_deposit_steps} on a screen
+    that does not settle, or when a Pokémon's menu does not show in 20 looks,
+    does not read or is not on SUMMARY. *)
 
 type summary = {
   species : string option;  (** The info page's species, when read. *)

@@ -74,9 +74,9 @@ val buy_coins : log:(string -> unit) -> purchase -> unit
     pay for all of them rather than buying fewer; per batch A, the welcome page
     turned, the batch chosen, the talk settle; then the Coin Case read again.
     The fork reads neither count; GamePilot's own checks, since the clerk's "not
-    enough money" otherwise passed unnoticed (console B, 2026-11-30). Fails as
-    [coins_no_clerk], [coins_unread], [money_unread], [coins_no_money],
-    [coins_not_bought], or as the readers fail. *)
+    enough money" otherwise passes unnoticed. Fails as [coins_no_clerk],
+    [coins_unread], [money_unread], [coins_no_money], [coins_not_bought], or as
+    the readers fail. *)
 
 val redeem_prize_mon : log:(string -> unit) -> int -> unit
 (** Facing the Pokémon prize clerk: A, the page turned after {!choice_wait_ms}

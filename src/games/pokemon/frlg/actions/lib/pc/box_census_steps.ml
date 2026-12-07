@@ -96,8 +96,8 @@ let shows t ~box ~slot species =
 
 (* Passed: an occupied slot PKMN DATA named no species for gets its summary
    when the box screen read as such (an egg). One whose panel turns the screen
-   into no box screen at all (a glitch Pokémon's "?" and garbled name, console
-   B 2026-11-30) is kept unread and not opened: its summary is no safe place. *)
+   into no box screen at all (a glitch Pokémon's "?" and garbled name) is kept
+   unread and not opened: its summary is no safe place. *)
 let passed t ~box ~slot (l : W.look) =
   match (l.panel_empty, l.view.screen) with
   | Some false, Box_grid -> open_summary t { box; slot; panel = l.species }

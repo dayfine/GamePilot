@@ -70,13 +70,12 @@ let battle_found steps ~pace spot c : stepped -> bool = function
       false
 
 (* The game looks for a wild battle at the end of a walk and at the end of a
-   turn on the spot, and holds the player still from then on (mGBA,
-   2026-11-25, Route 3: a flash 14 frames after a turn tap, the step tap after
-   it walking nowhere). So a battle the step's turn started leaves the player
+   turn on the spot, and holds the player still from then on (a step tap after
+   the flash walks nowhere). So a battle the step's turn started leaves the player
    on the tile, facing the step's way; one whose flash the step did not see
    (its wipe, or its screen after the step) was started before the step, which
    did not move the player. A trainer who saw the player pace in his sight
-   walks up and speaks (console B, 2026-11-03, Route 24). *)
+   walks up and speaks. *)
 let rec search steps ~pace spot ~max_steps c =
   if c >= max_steps then false
   else

@@ -5,8 +5,8 @@
     member that knows Fly and remembers it across runs
     (Programs/AutoStory/PokemonFRLG_AutoStoryFieldMoveUsers.cpp); here the slot
     is given for the run and checked at each Fly ({!Fly.fly_row}), and a Fly
-    fails at once when it is not given or its member's menu lists no FLY (the
-    user's call, 2026-11-30: no memory to invalidate). *)
+    fails at once when it is not given or its member's menu lists no FLY: no
+    memory to invalidate. *)
 
 type request = {
   town : Fly_towns.town;

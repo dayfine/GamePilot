@@ -128,8 +128,7 @@ let buy_coins ~log purchase =
   | coins -> buy_counted ~log ~before coins
 
 (* The prize clerk talks in blue, so his page's arrow is blue, and the arrow
-   reader knows only the red one (mg-01 run 3, 2026-11-23: "We exchange your
-   COINS for prizes." done, no arrow read). As the fork: A and its wait, the
+   reader knows only the red one. As the fork: A and its wait, the
    page turned by time; here the text box is checked between. *)
 let page_wait_ms = choice_wait_ms
 
@@ -142,10 +141,8 @@ let to_prize_choices () =
 
 (* After A on the prize, as the fork (pbf_press_button(A, 160ms, 1200ms)):
    the prize list, itself a selection box, stays up until "So, you want the
-   ABRA?" has printed, and the Yes/No wait would take it for the question
-   (mg-01 verification, 2026-11-23: the A meant for YES went to the list's
-   last frames, the B after it answered NO, and all three runs passed with
-   no Abra). *)
+   ABRA?" has printed, and the Yes/No wait would take it for the question:
+   the A meant for YES would go to the list's last frames. *)
 let prize_question_wait_ms = 1200
 
 (* After YES the prize comes with "<player> obtained <mon>!" and the nickname

@@ -6,9 +6,8 @@
     tap into a boulder pushes it while the player walks in place
     ({!Frlg_overworld.Boulder_press}), so each tile takes two taps: one that
     pushes it (the map stays, the boulder moves) and one onto the tile it left
-    (the map scrolls). A tap a tile left the player a tile short of where the
-    plan had them (fork, console B, 2026-11-16, 19.04b push_south). Pure, so it
-    runs in tests against reads made up by hand.
+    (the map scrolls); one tap a tile leaves the player a tile short. Pure, so
+    it runs in tests against reads made up by hand.
 
     Where we differ: after a whole push the fork also turns on a floor switch
     whose button the boulder ends on; no FireRed map we walk has one yet. *)

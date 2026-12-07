@@ -10,9 +10,9 @@ let step_tap d =
 
 (* How long after a step's first press its walk ends: the turn tap and its
    settle (Route_legs.turn_tap), then the tile. A battle the walk starts
-   flashes after that; one the turn starts, before. On mGBA (2026-11-25, Route
-   3) a walk's flash was seen 51 frames after a turn and step's first press,
-   whose walk takes 36, and a turn's 23 frames after it. *)
+   flashes after that; one the turn starts, before. On mGBA a walk's flash was
+   seen 51 frames after a turn and step's first press, whose walk takes 36,
+   and a turn's 23 frames after it. *)
 let walk_ms ~turned =
   let turn = if turned then Ow.Route_legs.turn_ms else 0 in
   float (turn + mechanics.walk.tile.across_ms)

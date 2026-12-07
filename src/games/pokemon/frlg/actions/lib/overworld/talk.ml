@@ -10,8 +10,7 @@ let talk ~log () =
   ignore (Effects.submit [ press_a () ]);
   Scene_readings.settle Talk ~label:"talk" ~battle_ends:true ~log
 
-(* How long a found item's text box takes to show after the A: well under
-   this on console B and mGBA. *)
+(* How long a found item's text box takes to show after the A, with room. *)
 let item_text_ms = 2000
 
 let pick_up ~log () =

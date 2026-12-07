@@ -13,10 +13,9 @@ val max_digits : int
 val close : log:(string -> unit) -> unit
 (** From the open card back to the overworld: B, which fades the card out and
     the overworld in with the Start menu open; once that fade-in is over
-    ({!Menu_input.await_fade_in}), the menu closed and the talk settle. On mGBA
-    (2026-11-24, 04-grind-farfetchd testing run 2) the Start menu read 45 frames
-    after the black, in the fade-in's steps, and the B that closes it came then
-    and was lost. Fails as [not_closed]. *)
+    ({!Menu_input.await_fade_in}), the menu closed and the talk settle: the
+    Start menu reads during the fade-in, and a B then is lost. Fails as
+    [not_closed]. *)
 
 val read : log:(string -> unit) -> int option
 (** From the overworld: the card opened, its money read until it shows (the card
