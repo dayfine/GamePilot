@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.41-motostoke-kabu --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.42-motostoke-stairs-bede --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -121,8 +121,9 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.39-motostoke-gym-mission-west | Motostoke Stadium: catch the west patch's Vulpix in Kabu's gym mission |
 | 04.40-motostoke-gym-mission-north | Motostoke Stadium: catch the north patch's Litwick and clear Kabu's gym mission |
 | 04.41-motostoke-kabu | Beat Gym Leader Kabu for the Fire Badge |
+| 04.42-motostoke-stairs-bede | Out of Motostoke Stadium: Hop and Bede at the foot of Motostoke's stairs |
 
-<!-- plans: 46a673a3509a -->
+<!-- plans: d333ba214730 -->
 <!-- /generated -->
 
 ## When it stops
