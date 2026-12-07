@@ -226,8 +226,8 @@ let test_unknown_screen_gets_b _ =
   assert_that res battle_over;
   assert_that (first 2 (no_waits pressed)) (buttons [ "A"; "B" ]);
   assert_that
-    (List.length (List.filter (fun b -> b = "wait") pressed) >= 12)
-    (equal_to true)
+    (List.length (List.filter (fun b -> b = "wait") pressed))
+    (ge (module Int_ord) 12)
 
 let test_flee_backs_out_of_unknown_screen _ =
   let res, pressed, _ =

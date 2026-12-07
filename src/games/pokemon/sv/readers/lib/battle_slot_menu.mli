@@ -12,9 +12,10 @@ type layout = {
   navy_stddev_max : float;
   min_navy : int;
   unread_rows_need_steady : bool;
-      (** A slot that reads neither yellow nor a row is let through only when
-          the selected row is a steady yellow (not fading in or flashing out).
-          Without it, such slots are always let through (a 2-move list). *)
+      (** A slot that reads neither yellow nor a row is let through only when it
+          is dim (no channel over 125) and the selected row is a steady yellow
+          (not fading in or flashing out). Without it, such slots are always let
+          through (a 2-move list). *)
   require_slot_0 : bool;
       (** Slot 0 must read yellow or navy (never a dark, even row): the move
           menu's probe 0 sits on the floor above the action menu. *)
