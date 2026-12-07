@@ -1,22 +1,10 @@
 (** A checkpoint's postconditions ({!Postconditions.t}) checked against what the
-    game read once its events were done. Ported from the fork's
-    [check_postconditions()] and [postcondition_log_lines()]
-    ([Pokemon/AutoStory/Pokemon_StoryPostconditionCheck.{h,cpp}], [frlg/lean]):
-    one result per postcondition, passed, failed or not checked, with what was
-    expected and read; a postcondition the game cannot read is not checked,
-    never passed. The game-agnostic half (verdicts, counts, money, the log) is
-    {!Engine_postcondition.Postcondition}; this module keeps the Pokémon
-    promises and the plan's types.
-
-    Where it differs: money is promised as a range or as what the checkpoint
-    spent from the money read at its start ({!Engine_postcondition.Money}), and
-    coins and items as a count, a floor or what the checkpoint gained from the
-    count read at its start ({!Engine_postcondition.Count}), so the promise
-    holds on any save, not only on the one the plan was made on; and the
-    position stays the runner's end check (the runner's [end_at]), as before;
-    party, coins and money are checked too ({!Postconditions.t} says why); and
-    the runner fails a run on a postcondition not checked as well as a failed
-    one (the C++'s [all_passed()]), so a promise nobody read never passes. *)
+    game read once its events were done: one result per postcondition, passed,
+    failed or not checked (unreadable, never passed). Ported from
+    [Pokemon/AutoStory/Pokemon_StoryPostconditionCheck.{h,cpp}]; the
+    game-agnostic half is {!Engine_postcondition.Postcondition}. Where it
+    differs: money, coins and items may be promised relative to the start, so a
+    plan holds on any save, and the position stays the runner's end check. *)
 
 type start = {
   start_money : int option;
@@ -84,11 +72,9 @@ type result = Engine_postcondition.Postcondition.result = {
 *)
 
 val check : Postconditions.t -> observed -> result list
-(** The party, then each item, the coins, the caught count, the money, each
-    flag, each member's moves, each member's level and the party's marks, in
-    that order; a postcondition the plan leaves out gives no result. A promise
-    of moves or a level passes when any member of the species read keeps it
-    (each member's read shown, separated by [" / "]). *)
+(** One result per postcondition the plan states, in {!Postconditions.t}'s
+    order. A promise of moves or a level passes when any member of the species
+    keeps it (each member's read shown, separated by [" / "]). *)
 
 val unmet : result list -> result list
 (** {!Engine_postcondition.Postcondition.unmet}. *)

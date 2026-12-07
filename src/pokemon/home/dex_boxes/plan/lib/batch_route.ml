@@ -24,6 +24,8 @@ let fastest_save_seconds = 30.
 let slowest_save_seconds = 45.
 let columns = Home_box.columns
 
+(* The cursor walks a grid of HOME's box (columns 0-5) beside the game's box
+   (columns 6-11), one press per step. *)
 let position ?(game = false) slot =
   let i = slot - 1 in
   (i / columns, (i mod columns) + if game then columns else 0)
@@ -111,6 +113,8 @@ let rec order_visit ~optimized ~pickup box cursor steps visited = function
         (item.move.target.national :: visited)
         remaining
 
+(* Each box visit starts and ends on HOME's first slot; optimized, it goes to
+   the nearest slot next, else in the given order. *)
 let visit ~optimized ~pickup box group =
   order_visit ~optimized ~pickup box home_first 0 [] group
 
@@ -156,6 +160,10 @@ let route_seconds route =
   (Float.of_int (count_inputs visits) *. cursor_seconds)
   +. (Float.of_int (List.length visits) *. midpoint_visit_seconds)
 
+(* The plain route keeps source order and stages each move in the game's slot
+   matching its source slot. The planner also tries source or target box
+   order, in each candidate batch size, and keeps the quickest of all by
+   [cursor_seconds] per press and [midpoint_visit_seconds] per box visit. *)
 let route ~limit moves =
   let order key =
     List.stable_sort (fun a b -> Int.compare (key a) (key b)) moves

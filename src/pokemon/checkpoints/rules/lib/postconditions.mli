@@ -47,13 +47,9 @@ type t = {
           ["mail"] or ["none"] (a slot left out is not checked). *)
 }
 (** What must hold once the checkpoint is done, from the plan's
-    [metadata.postconditions]. [position], [items] and [flags] are
-    PokemonSimulation's ([read_metadata] in
-    [src/pokesim/story/checkpoint_wire.py]) and the C++'s ([StoryPostconditions]
-    in [Pokemon/AutoStory/Types/Pokemon_StoryPostconditions.h], fork
-    [frlg/lean]); [party], [coins], [caught], [money], [knows], [levels] and
-    [marks] are GamePilot's additions: the state a Mail Glitch checkpoint exists
-    to change. *)
+    [metadata.postconditions]. [position], [items] and [flags] are the C++'s
+    ([Pokemon/AutoStory/Types/Pokemon_StoryPostconditions.h]); the rest are
+    GamePilot's: the state a Mail Glitch checkpoint exists to change. *)
 
 val none : t
 (** Nothing promised: what a plan that states no postconditions promises. *)

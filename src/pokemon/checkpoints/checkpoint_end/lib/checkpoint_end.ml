@@ -1,5 +1,7 @@
 open Pokemon_engine
 
+(* The last checkpoint's end: its last event's grid [declared_after], else
+   that event's route or ready target. *)
 let of_last_event (event : Plan.event) =
   match (event.declared_after, event.kind) with
   | Some (Grid pose), _ -> Some pose

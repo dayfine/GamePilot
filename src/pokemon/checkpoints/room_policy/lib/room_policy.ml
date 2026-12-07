@@ -39,6 +39,8 @@ let only_one_knowing party (m : member) move =
 let only_knower rules party m =
   List.find_opt (only_one_knowing party m) rules.needed_moves
 
+(* Why a member stays, if it does. The lead stays when the plans need it:
+   battles send it out first. A member whose moves were not read stays. *)
 let keeps rules party (m : member) =
   if List.mem m.species rules.used then Some "the plans use it"
   else if rules.lead_stays && m.slot = 1 then Some "it leads"
@@ -49,6 +51,7 @@ let keeps rules party (m : member) =
     | Some moves, None ->
         Option.map (fun f -> "it knows " ^ f) (field_move rules moves)
 
+(* The lowest level first (an unread level last), then the earlier slot. *)
 let level_order (a : member) (b : member) =
   compare
     (Option.value a.level ~default:max_int, a.slot)

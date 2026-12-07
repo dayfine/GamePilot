@@ -82,6 +82,9 @@ let reviewed_source place fields review =
     in
     Ok (Home_box.Occupied { pokemon with games })
 
+(* A source audit record: [national_dex] and [violet_blocked] as a scan saw
+   them and, once the copy was checked in HOME, a [review] (a Pokémon). An
+   unreviewed record is unread. *)
 let read_source_audit place fields =
   match Field.find "review" fields with
   | None -> Ok Home_box.Unknown

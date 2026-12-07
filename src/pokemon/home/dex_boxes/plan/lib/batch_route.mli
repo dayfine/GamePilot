@@ -1,16 +1,7 @@
 (** How to carry a list of moves through a game's box (the staging box) in
     batches, with the fewest cursor presses: each batch picks every spare up
     into a staging slot, box by box, then drops each into its target, box by
-    box, and is saved before the next.
-
-    The cursor walks a grid of HOME's box (columns 0–5) beside the game's box
-    (columns 6–11), one press per step, starting and ending each box visit on
-    HOME's first slot. The plain route keeps the moves in source order, stages
-    each in the game's slot matching its source slot and walks each box in that
-    order. The planner also tries the moves ordered by source or by target box,
-    in batches of 15, 20, 25 or the limit, staging each where the walk is
-    shortest and visiting the nearest slot next, and keeps the quickest of all
-    by {!cursor_seconds} per press and 11 s per box visit. *)
+    box, and is saved before the next. *)
 
 type staged = { move : Spare_moves.move; slot : int  (** The staging slot. *) }
 (** A move with the game's slot it waits in between pickup and drop. *)

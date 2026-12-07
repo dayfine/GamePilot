@@ -1,38 +1,10 @@
 (** Round-trip syncing a contiguous range of Pokémon HOME boxes into a game's
-    boxes and back to register them in the game's Pokédex.
-
-    From the Switch's HOME menu: opens Pokémon HOME on the game
-    ({!Home_launch}), switches to Green Multi-Select mode
-    ({!Box_view.multi_select}), moves [box_count] consecutive HOME boxes
-    starting at [home_start] into the game's boxes backwards from [game_boxes]
-    down to [game_boxes - box_count + 1], saves ({!Home_bank.save}), reopens the
-    same game from HOME's main menu ({!Home_launch.open_game_from_menu}), moves
-    those game boxes back into their exact original HOME boxes, saves again, and
-    closes Pokémon HOME.
-
-    Each box pair is read before its deposit: HOME's box holding Pokémon and the
-    game's empty is deposited; HOME's empty and the game's holding Pokémon was
-    deposited by an earlier run (saved, then stopped) and is skipped; both empty
-    or both holding Pokémon (a box half returned among them) is an error. When
-    every pair was skipped, the first save and the reopen are skipped too and
-    the return starts at once: a stopped sync resumes by running it again.
-
-    After a drop HOME leaves the cursor on the dropped group's first Pokémon,
-    and a selection started there misses the columns (and rows) before it. So
-    the cursor is read there, the box it is on is paged to the next pair, and
-    the cursor walks the fewest presses to the nearer top corner of the box to
-    select next ({!Cursor_route}: one press from row 0 column 0, round the ring
-    of columns), where that box is paged and selected whole. The held box is
-    carried with Right 6 times on deposit and Left 6 times on return.
-
-    After each drop the sync waits for the drop's end state or HOME's message
-    box (the warning that Pokémon marked "?" reach fewer games once saved),
-    which it accepts with A ({!Home_message.accept}) and carries on; a box that
-    stays is an error.
-
-    Refuses to overwrite a non-empty game box on deposit or a non-empty HOME box
-    on return; any failed check stops immediately with HOME left open, unsaved.
-*)
+    boxes and back, to register them in the game's Pokédex: the HOME boxes go
+    into the game's last boxes, backwards, HOME saves, the game is reopened
+    ({!Home_launch.open_game_from_menu}), and each box returns to its own HOME
+    box. A pair a stopped run already deposited is skipped, so a stopped sync
+    resumes by running it again. No box is overwritten; a failed check stops at
+    once with HOME left open, unsaved. *)
 
 type config = {
   home_start : int;  (** First HOME box (1..300), e.g. 241. *)

@@ -1,15 +1,7 @@
 (** Reader: Pokémon HOME's box screen, a game connected: HOME's box on the left,
-    the game's on the right, each six columns by five rows.
-
-    - The box number: the counter under HOME's box, read by {!Box_counter}.
-    - A slot: 56 px round (1920 × (0.073 + 0.0725 col), 1080 × (0.228 + 0.112
-      row)) on the left, from 1920 × 0.5635 on the right. Empty is flat and
-      light: its stddevs summing to 25 or less and its mean to 550 or more.
-      Empty slots read 20 at most, shifted too; the palest Pokémon, Mew, 42
-      (29.5 brightened by 1.1, its whites clipped).
-    - The cursor: the green arrow (green over 150 and over red and blue by 60)
-      over a slot, which bobs: (cx - 25, cy - 112, 50, 54), 0.15 of it green.
-      The tooltip's green underline over a neighbour reads 0.08 at most. *)
+    the game's on the right, each six columns by five rows: the box number
+    ({!Box_counter}), which slots are empty, and the slot under the cursor's
+    green arrow. *)
 
 (** The two boxes on the screen. *)
 type pane =
@@ -73,10 +65,8 @@ val cursor_at : Effects.measurements -> slot -> bool
 
 val cursor_slot : Effects.measurements -> pane -> slot option
 (** The first slot of the pane, row by row, that the cursor's arrow shows over
-    (its probes subscribed, {!cursor_probes}). The arrow's box over a row
-    overlaps the bottom of the row above, so a strongly green Pokémon can read
-    as the arrow one row below it; the first slot is the arrow's true place
-    whenever it is above that Pokémon. *)
+    (its probes subscribed, {!cursor_probes}). A strongly green Pokémon can read
+    as the arrow on the row below it, so the first match is taken. *)
 
 (** The scan orders over HOME's box: column by column, top to bottom in each. *)
 type order =

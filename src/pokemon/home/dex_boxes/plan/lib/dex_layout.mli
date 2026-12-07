@@ -55,8 +55,7 @@ val select :
   start:int ->
   milestone:string ->
   (selection, string) result
-(** The layout placed from HOME box [start], narrowed to [milestone]. An error
-    when the layout does not fit in HOME from [start], when it would cover one
-    of [source_boxes], or for an unknown milestone. The milestones are ["all"]
-    (every target), ["galar_400"] (the two sections SwSh needs) and the layout's
-    SV ones. *)
+(** The layout placed from HOME box [start], narrowed to [milestone] (["all"],
+    ["galar_400"]: the sections SwSh needs, or one of the layout's SV ones). An
+    error when the layout does not fit from [start], would cover one of
+    [source_boxes], or the milestone is unknown. *)

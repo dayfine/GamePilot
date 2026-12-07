@@ -1,21 +1,10 @@
 (** Room in the party before a chain of checkpoints runs, for any Pokémon game:
     the precondition a program declares ("at least N free party slots"), and,
-    when the party is too full, which members go to the PC. The rule:
-
-    - never a member the plans use (a species an action names or a promised
-      party lists);
-    - never one that knows a field move (the game's list, {!rules.field_moves});
-    - never the only member that knows a move the plans need
-      ({!rules.needed_moves}), whatever the game's list;
-    - never the lead, when the plans need it ({!rules.lead_stays}): battles send
-      it out first;
-    - never one whose moves were not read;
-    - of the rest, the lowest level first (an unread level last), then the
-      earlier slot.
-
-    Nothing is ever released: the plan only deposits. GamePilot's own: the
-    fork's AutoStory deposits by the PC steps its plans name
-    (PokemonFRLG_AutoStoryPcStorage, [frlg/lean]). *)
+    when the party is too full, which members go to the PC: never one the plans
+    use or need (a species, a field move, the only knower of a needed move, the
+    lead), the lowest level first. Nothing is ever released. GamePilot's own:
+    the fork's AutoStory deposits by the PC steps its plans name
+    (PokemonFRLG_AutoStoryPcStorage). *)
 
 type precondition = { free_slots : int }
 (** At least this many free party slots before the chain's first event. *)

@@ -46,6 +46,8 @@ let read_number () =
     (fun message -> { message; holding = false })
     (read_home_number ())
 
+(* Read the box number ({!Box_view.number}) and press R or L towards it, up to
+   [max_switches] a round, for at most [box_rounds] rounds. *)
 let goto_box target =
   let rec go n =
     let* current = read_number () in
@@ -150,6 +152,8 @@ let drop_on ~log move (box, (slot : B.slot)) =
   T.press_all (steps slot.row Up @ steps slot.col Left);
   cursor_on home_first
 
+(* Down and Right to the game's slot, Y; then Down/Up and Left to the empty
+   HOME slot, Y; then Up and Left back to HOME's first slot. *)
 let run ~log move =
   let* () = check_source move in
   let source = game_slot move in

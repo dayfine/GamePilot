@@ -62,7 +62,9 @@ let settle_drop steps ~from what =
       ~what
   else Ok ()
 
-(* From the cursor's slot on [from] to [pane]'s nearer top corner. *)
+(* From the cursor's slot on [from] to [pane]'s nearer top corner: after a drop
+   HOME leaves the cursor on the group's first Pokémon, and a selection started
+   there misses the columns and rows before it. *)
 let walk_to_corner steps ~from ~pane =
   let* at = steps.find_cursor from in
   let route = Cursor_route.plan ~from:at ~pane in
@@ -121,7 +123,9 @@ let both_hold ~home_box ~game_box =
      too%s"
     game_box home_box unsaved
 
-(* The number of boxes moved: 1, or 0 for a pair a run before deposited. *)
+(* The number of boxes moved: 1, or 0 for a pair a run before deposited (HOME's
+   box empty, the game's holding). Both empty or both holding (a box half
+   returned among them) is an error. *)
 let deposit_one steps cfg i =
   let home_box = cfg.home_start + i in
   let game_box = cfg.game_boxes - i in

@@ -49,7 +49,9 @@ let spot_of json =
         }
   | _ -> None
 
-(* Where the player stands after the event, as the runner reckons it. *)
+(* Where the player stands after the event, as the runner reckons it: the
+   route's one-tile target, else the event's one-tile [declared_after] (which
+   may itself name a place). The checkpoint's [start] begins the reckoning. *)
 let reckon at event =
   let target = List.assoc_opt "target" (J.object_field "args" event) in
   let routed =
@@ -91,6 +93,9 @@ let ride_event id event (r : ride) =
     @ skip
     @ [ ("why", `String r.why) ])
 
+(* A walk that needs a ride: the route (same id) to where the ride starts, the
+   ride ([ID.<suffix>]), and [ID.walk] on to the place, left out when the ride
+   lets the player out on the place itself. *)
 let with_ride ~id ~name event target (r : ride) =
   let why = Printf.sprintf "to where the ride starts, for %s" name in
   let to_start =
