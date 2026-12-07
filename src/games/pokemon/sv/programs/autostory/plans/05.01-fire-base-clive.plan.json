@@ -13,9 +13,38 @@
     "title": "Ride to the Schedar Squad's base (Clive and Cassiopeia)",
     "events": [
       {
+        "id": "to_nurse",
+        "kind": "walk",
+        "why": "back from the flypoint to the Pokecenter's counter, pressing A until the nurse talks: the counter is right behind where the fly lands",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, -1]
+        }
+      },
+      {
+        "id": "heal",
+        "kind": "mash_button",
+        "why": "A through the nurse's talk, its first choice (rest the Pokemon) and the heal: the party comes here worn down from Klawf and the Artazon rides, and wild battles on the way to the base go unwon",
+        "args": {
+          "button": "A",
+          "duration_ms": 14000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "after_heal",
+        "kind": "mash_until_overworld",
+        "why": "A through the nurse's closing lines (and a one-time tip window on the field's functions, which B does not close) to the overworld, stopping on its first frame so A does not talk again",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
         "id": "off_pokecenter",
         "kind": "walk",
-        "why": "step off the Pokecenter's floor, where the ride is refused",
+        "why": "step off the Pokecenter's floor, where the ride is refused: west of the landing spot (659, 323), clear of the building's corner to the north-west",
         "args": {
           "map": "artazon_east_province",
           "by": "on_foot",
@@ -23,7 +52,7 @@
           "route": [
             {
               "name": "pokecenter_steps",
-              "to": [647, 316],
+              "to": [645, 326],
               "radius": 4
             }
           ]
@@ -141,6 +170,22 @@
         }
       },
       {
+        "id": "walk_toward_clive",
+        "kind": "walk",
+        "why": "on foot to the first point of the road toward the base, with no end race: a wild battle's closing text here once ended a walk that raced for Clive's talk",
+        "args": {
+          "map": "artazon_east_province",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "base_road_west",
+              "to": [361, 299],
+              "radius": 6
+            }
+          ]
+        }
+      },
+      {
         "id": "walk_to_clive",
         "kind": "walk",
         "why": "on foot along the road toward the base until Clive's talk, as the fork's walk to its marker until the dialog",
@@ -149,11 +194,6 @@
           "by": "on_foot",
           "end": "dialog",
           "route": [
-            {
-              "name": "base_road_west",
-              "to": [361, 299],
-              "radius": 6
-            },
             {
               "name": "base_road_bend",
               "to": [353, 304],
@@ -173,9 +213,17 @@
         }
       },
       {
-        "id": "clive_talk",
+        "id": "clive_battle",
+        "kind": "trainer_battle",
+        "why": "Clive's talk leads into a battle with him (Clive's team sent out its Pokemon after the talk; mashing A through it stalled on the send-in party list)",
+        "args": {
+          "confirm_intro": true
+        }
+      },
+      {
+        "id": "after_clive",
         "kind": "mash_until_overworld",
-        "why": "Clive's and Cassiopeia's talk, as the fork's mash of A to the overworld",
+        "why": "the talk after Clive's battle, to the overworld",
         "args": {}
       },
       {
