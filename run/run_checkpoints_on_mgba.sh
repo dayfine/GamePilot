@@ -29,8 +29,8 @@
 # waits and timeouts stay in game time (protocol/v1/README.md, Clock and frames).
 #
 # The run's watch page is served (`--watch` is passed unless an argument already sets the page or
-# `--no-watch` turns it off). GAMEPILOT_WATCH_LISTEN=0.0.0.0 in the env file opens the watch
-# pages to the LAN.
+# `--no-watch` turns it off). The pages listen on the LAN;
+# GAMEPILOT_WATCH_LISTEN=127.0.0.1 in the env file keeps them on this machine.
 #
 # Settings come from the environment. A machine can keep them in an env file (sh syntax, one
 # `export NAME=value` per line), read first if it exists; variables already set win over it.

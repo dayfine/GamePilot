@@ -5,14 +5,14 @@
 
 let hub_port = 47901
 let local = "127.0.0.1"
+let lan = "0.0.0.0"
 let listen_env = "GAMEPILOT_WATCH_LISTEN"
 
-(* --listen's default: $GAMEPILOT_WATCH_LISTEN (the runner's env file may set
-   it to 0.0.0.0), else this machine only. *)
+(* --listen's default: $GAMEPILOT_WATCH_LISTEN, else the LAN. *)
 let default_listen () =
   match Sys.getenv_opt listen_env with
   | Some address when address <> "" -> address
-  | _ -> local
+  | _ -> lan
 
 let token_bytes = 16
 let byte_values = 256
@@ -58,7 +58,7 @@ let print ~listen ~token ~port =
     (url local port) (url local hub_port) (live_url local);
   if listen <> local then (
     let host =
-      if listen = "0.0.0.0" then
+      if listen = lan then
         Option.value (lan_address ()) ~default:"<this machine's address>"
       else listen
     in

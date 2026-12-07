@@ -122,9 +122,10 @@ live run on this machine and links to each page. More in `docs/design/Watch-Page
 
 ## Watch from another device
 
-To watch from a phone or another computer, put `export GAMEPILOT_WATCH_LISTEN=0.0.0.0` in
-`~/.config/gamepilot/env` (or pass `--listen 0.0.0.0`). The runner then also prints the run's LAN
-address with `?token=...`: open that one to get Stop. The hub and a page without the token are
+Pages listen on the LAN by default, so a phone or another computer can watch. The runner also
+prints the run's LAN address with `?token=...`: open that one to get Stop. To keep pages on this
+machine, put `export GAMEPILOT_WATCH_LISTEN=127.0.0.1` in `~/.config/gamepilot/env` (or pass
+`--listen 127.0.0.1`). The hub and a page without the token are
 read-only.
 
 On macOS with the firewall on, the first run asks "Do you want the application gamepilot_daemon
