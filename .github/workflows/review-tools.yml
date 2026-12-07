@@ -12,6 +12,7 @@ on:
       - "dev/lib/test_run_diag.py"
       - "dev/lib/probe_frame.py"
       - "dev/lib/test_probe_frame.py"
+      - "dev/maps/**"
       - ".github/workflows/review-tools.yml"
 jobs:
   review-tools:
@@ -27,6 +28,10 @@ jobs:
           sh dev/review/test_merge_pr.sh
           python3 -m unittest dev/lib/test_run_diag.py
           python3 -m unittest dev/lib/test_probe_frame.py
+      - name: Test the SV map tools (dev/maps/)
+        run: |
+          python3 -m pip install --quiet numpy opencv-python-headless
+          python3 -m unittest dev/maps/test_sv_route_plan.py dev/maps/test_sv_map_stitch.py
       - name: Report formatting-only changes
         if: github.event_name == 'pull_request'
         run: |
