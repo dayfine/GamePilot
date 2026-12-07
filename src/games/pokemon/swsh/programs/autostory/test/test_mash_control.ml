@@ -1,4 +1,4 @@
-(* Unit tests for Swsh_autostory.Mash_control.
+(* Unit tests for Swsh_autostory.Mash_control and Gym_switch.
    [fake_game_steps] stands in for the Switch daemon and screen readers:
    [read_screen] replays a scripted sequence of [Mash_control.screen] values
    (falling back to a default screen once exhausted), [submit] records pressed
@@ -343,6 +343,8 @@ let test_talk_no_text _ =
   let result = Mash.talk ~until_battle:true steps ~timeout_ms:long_timeout_ms in
   assert_failure_code "talk_no_text" result
 
+(* Gym_switch's steps over [fake_game_steps]: [tilt] stands in for the stick and
+   records each (heading, ms) tilt instead of moving the player. *)
 let switch_steps mash =
   let tilts = ref [] in
   let tilt heading ms =
