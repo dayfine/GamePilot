@@ -1,0 +1,63 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 043, PokemonSV_AutoStory_Segment_20.cpp (checkpoint_043)",
+    "notes": "Starts at Artazon (West) Pokecenter, where 04.01 ends. First flies to the flypoint the player stands on, the fork's last step of checkpoint 42 that 04.01 leaves out, so the walk starts where the fork's does. Then the fork's timed walk on foot to the gym building (no ride: its timings are on foot), into it until Nemona's talk, her battle and the talk after. The fork's turns are its radians as headings (360 - rad x 180 / pi); a diagonal push after a turn is a leg 45 degrees left or right of it, the same way on the ground; a jump is B held with the stick ([\"forward\", ms, \"jump\"]); a pbf_wait is a centred stick ([0, 0, ms]). Legs release the stick 400 ms where the fork waits 800. Not ported: the fork's map marker placed to the west first (for its stationary detector, which GamePilot does not use), its fly away and back on a retry (a retry here reloads the save), its watch for wild battles on the first two legs (legs on foot are not watched), and its step up-left when the walk into the gym stalls."
+  },
+  "checkpoint": {
+    "id": "04.02-artazon-nemona",
+    "title": "Walk into Artazon Gym (Nemona's talk)",
+    "events": [
+      {
+        "id": "land_at_pokecenter",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "fly to Artazon (West) Pokecenter's flypoint, where the player stands: the fork's checkpoint 42 ends with this fly, and its checkpoint 43 starts where it lands",
+        "args": {}
+      },
+      {
+        "id": "walk_to_gym",
+        "kind": "walk",
+        "why": "the fork's walk to the gym building: two legs, the right set of stairs, the lamp-post to realign on (a push up-right, as a leg 45 degrees right), then toward the gym",
+        "args": {
+          "legs": [
+            [4.9, 3200],
+            [91.1, 8000],
+            [115.0, 5600],
+            [225.9, 1600],
+            [301.3, 4800],
+            [115.9, 7200],
+            [185.2, 1600]
+          ]
+        }
+      },
+      {
+        "id": "into_gym",
+        "kind": "walk",
+        "why": "the fork's 7 s wait, a push up-left onto the door (no push stopped on the glass right of the door, 2026-12-07 testing-1; 800 ms passed it to the pillar on the left, testing-2: 400 ms splits them), then forward into the gym until Nemona's talk (20 s)",
+        "args": {
+          "sticks": [
+            [0, 0, 7000],
+            [-45, 400]
+          ],
+          "end": "dialog_race",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "after_nemona",
+        "kind": "mash_until_overworld",
+        "why": "Nemona's talk in the gym's lobby, to the overworld: on this save she talks and leaves with no battle (2026-12-07 testing-3, where the fork battles her)",
+        "args": {}
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the gym's lobby"
+      }
+    ]
+  }
+}
