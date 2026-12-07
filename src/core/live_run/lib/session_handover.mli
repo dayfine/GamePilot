@@ -31,9 +31,9 @@ val idle : steps -> Console_claim.Claim.view -> session option
 (** The holder as a session a run may stop, when it is an idle one. *)
 
 val restart_flags : session -> string list
-(** The session's [console watch] flags: the ones it was started with, then
-    [--port] and [--watch-port] for the ports it had (the last of a flag wins),
-    so a session started on port 0 comes back on the same port. *)
+(** The session's [console watch] flags: the ones it was started with, its
+    [--port] and [--watch-port] replaced by the ports it had, so a session
+    started on port 0 comes back on the same port. *)
 
 val take :
   steps ->

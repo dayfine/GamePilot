@@ -169,7 +169,26 @@ let test_restart_flags _ =
     (Session_handover.restart_flags the_session)
     (elements_are
        (List.map equal_to
-          (session_flags @ [ "--port"; "47950"; "--watch-port"; "47911" ])))
+          [
+            "--daemon";
+            "/opt/gp/gamepilot_daemon";
+            "--runs-dir";
+            "/data/runs";
+            "--listen";
+            "0.0.0.0";
+            "--port";
+            "47950";
+            "--watch-port";
+            "47911";
+          ]))
+
+(* A session restarted with its restart flags comes back with the same ones:
+   the ports do not pile up. *)
+let test_restart_twice _ =
+  let once = Session_handover.restart_flags the_session in
+  assert_that
+    (Session_handover.restart_flags { the_session with args = once })
+    (elements_are (List.map equal_to once))
 
 (* What the session process's arguments give back as its own flags is what it
    was started with. *)
@@ -220,6 +239,8 @@ let () =
            >:: test_restart_flags;
            "a session's own flags survive its process's arguments"
            >:: test_own_flags_round_trip;
+           "a session restarted again keeps one pair of ports"
+           >:: test_restart_twice;
            "the session process holds the console in the foreground"
            >:: test_session_argv;
          ])

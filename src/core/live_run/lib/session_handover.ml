@@ -26,8 +26,15 @@ let idle steps (v : Claim.view) =
       Some { console = v.key; port = d.port; watch_port = d.watch_port; args }
   | _ -> None
 
+(* The ports it had replace the ones in its flags: a session restarted many
+   times keeps one pair. *)
+let rec without_ports = function
+  | ("--port" | "--watch-port") :: _ :: rest -> without_ports rest
+  | a :: rest -> a :: without_ports rest
+  | [] -> []
+
 let restart_flags s =
-  s.args
+  without_ports s.args
   @ [ "--port"; string_of_int s.port ]
   @ Option.fold ~none:[]
       ~some:(fun p -> [ "--watch-port"; string_of_int p ])
