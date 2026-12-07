@@ -118,7 +118,9 @@ all runs: http://127.0.0.1:47901/
 
 `gamepilot runs wait RUN_DIR` (or `--console ID`, for the run holding that console) blocks until the
 run ends and prints its result line, `PASS <checkpoint> <run folder>` or `FAIL <checkpoint> at
-<event>: <reason> <run folder>`, exiting 0 on a pass; `--timeout S` gives up after S seconds.
+<event>: <reason> <run folder>`, exiting 0 on a pass; a run that died with no result (no daemon
+serves its folder and its wire log is quiet) prints `UNKNOWN (no result, no daemon) <run folder>`.
+`--timeout S` gives up after S seconds.
 
 Checkpoint runs start their own daemons: `gamepilot run ... --watch` gives each run a page on a
 free port and prints its address, with the hub's, `http://127.0.0.1:47901/`, which lists every
