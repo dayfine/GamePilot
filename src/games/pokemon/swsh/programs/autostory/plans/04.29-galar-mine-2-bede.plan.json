@@ -1,0 +1,46 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts just inside Galar Mine No. 2's mouth from Hulbury, where 04.28 saves. South-east down into the cave, clear of the wild Pokémon wandering by the carts to the north, then east along the pool's south shore until Bede spots the player and starts his scene and battle. Ends in control by the pool after Bede leaves.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.29-galar-mine-2-bede",
+    "title": "Galar Mine No. 2: Bede's battle",
+    "events": [
+      {
+        "id": "to_bede",
+        "kind": "walk",
+        "why": "South-east down from the mouth, then east along the pool's south shore into Bede's sight, which starts his scene. His \"!\" shows with no text box until A, and the scene takes the camera mid-walk, so the walk holds its time without the stall check and the mash that follows opens his lines.",
+        "args": {
+          "legs": [
+            [
+              135,
+              3000
+            ],
+            [
+              90,
+              2500
+            ]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "beat_bede",
+        "kind": "mash_until_overworld",
+        "time_limit_s": 900,
+        "why": "A through Bede's scene, his battle against Solosis, Gothita, Hatenna and Galarian Ponyta, and his League Card, until control returns by the pool. The battle gets fifteen minutes, past the default seven. It is also the end check.",
+        "args": {
+          "b_after_a": false,
+          "timeout_ms": 900000
+        }
+      }
+    ]
+  }
+}

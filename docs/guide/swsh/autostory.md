@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.25-hulbury-nessa --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.29-galar-mine-2-bede --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -105,8 +105,12 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.23-hulbury-gym-third-switches | Press the Hulbury Gym mission's third switches |
 | 04.24-hulbury-mission-end | Leave the Hulbury Gym mission for the tunnel before Nessa's pitch |
 | 04.25-hulbury-nessa | Beat Gym Leader Nessa for the Water Badge |
+| 04.26-hulbury-stadium-exit | Leave Hulbury Stadium and get Rose's League Card from Oleana |
+| 04.27-hulbury-captains-table | Dinner with Chairman Rose at Hulbury's seafood restaurant |
+| 04.28-galar-mine-2-entrance | From the Captain's Table to Galar Mine No. 2 |
+| 04.29-galar-mine-2-bede | Galar Mine No. 2: Bede's battle |
 
-<!-- plans: aef89c2b60c8 -->
+<!-- plans: 054f58309dca -->
 <!-- /generated -->
 
 ## When it stops
