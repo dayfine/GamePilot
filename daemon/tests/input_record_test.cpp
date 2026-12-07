@@ -325,6 +325,7 @@ void test_servable_inputs_tsv() {
 }  // namespace
 
 int main() {
+  init_sockets();
   test_tsv_formatting();
   test_input_record_lazy_and_dedup();
   test_frame_stream_gating_and_cap();
