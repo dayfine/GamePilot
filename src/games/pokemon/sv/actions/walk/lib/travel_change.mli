@@ -24,16 +24,29 @@ type outcome =
           game started): nothing pressed after it, the box left on screen. A
           walk ends there, done. *)
 
+(** How the player travels before a change, as the checkpoint tracks it. *)
+type tracked =
+  | Known of Sv_rules.Walk_args.travel
+      (** As the event just before left the player: a walk, a fly, a dismount,
+          or the checkpoint's start (on foot). *)
+  | Maybe_mounted
+      (** A walk left the player mounted and other events ran since: a battle, a
+          scene or a load may have ended the ride. *)
+
+val after_other_event : tracked -> tracked
+(** [Maybe_mounted] for a mounted [Known], else unchanged: what any event but a
+    walk leaves tracked. *)
+
 val change :
   game_steps ->
   log:(string -> unit) ->
-  from:Sv_rules.Walk_args.travel ->
+  from:tracked ->
   into:Sv_rules.Walk_args.travel ->
   (outcome, Engine_run.Failure.cause) result
-(** Nothing when [from] and [into] are both on foot or both mounted (a ride and
-    a dash, {!Sv_rules.Walk_args.mounted}); else Plus unless the menu shows the
-    player already travels as [into]. A mount the game refuses (a dialog box) is
-    closed and fails with [mount_refused]. *)
+(** Nothing when [from] is known and it and [into] are both on foot or both
+    mounted (a ride and a dash, {!Sv_rules.Walk_args.mounted}); else Plus unless
+    the menu shows the player already travels as [into]. A mount the game
+    refuses (a dialog box) is closed and fails with [mount_refused]. *)
 
 val dismount :
   game_steps -> log:(string -> unit) -> (unit, Engine_run.Failure.cause) result
@@ -47,3 +60,13 @@ val unless_talk :
   (unit -> ('a, Engine_run.Failure.cause) result) ->
   ('a, Engine_run.Failure.cause) result
 (** [next ()] after a [Ready] change; [kept] after [Talk_started]. *)
+
+val after_walk :
+  (from:tracked ->
+  into:Sv_rules.Walk_args.travel ->
+  (outcome, Engine_run.Failure.cause) result) ->
+  walked:Sv_rules.Walk_args.travel ->
+  into:Sv_rules.Walk_args.travel ->
+  (tracked, Engine_run.Failure.cause) result
+(** A walk's end: [change] from how it [walked] into [into]; [Known into], or
+    [Known walked] after [Talk_started]. *)
