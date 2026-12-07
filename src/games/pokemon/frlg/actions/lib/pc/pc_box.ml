@@ -38,6 +38,8 @@ let on_message o =
 let pc_top (l : Steps.look) =
   List.exists (fun t -> l.label = Some t) Steps.pc_list_tops
 
+(* Once MOVE POKéMON was chosen, a settled frame read as the overworld is the
+   box screen with a Pokémon's data shown. *)
 let move_next o (l : Steps.look) =
   let on = { o with booted = true; message_seen = false } in
   match (l.view.screen, l.view.cursor) with

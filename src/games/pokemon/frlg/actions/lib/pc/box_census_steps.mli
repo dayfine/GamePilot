@@ -1,31 +1,12 @@
 (** What a box census presses on each screen it reads, from the overworld facing
     a Pokémon Center's PC to the overworld again, having read every slot of all
-    14 boxes, withdrawing nothing. Pure, so it runs in tests against looks made
-    up by hand. New: the fork has no census.
+    14 boxes, withdrawing nothing. Pure. New: the fork has no census.
 
-    It opens the PC and walks each box's 30 slots with {!Pc_box_walk}, as the
-    withdraw does, reading PKMN DATA's species. From the box the PC opens on it
-    goes RIGHT through the box title to the next box, 13 times, so all 14 are
-    walked once (pokefirered [TOTAL_BOXES_COUNT]; the title wraps from the last
-    box to the first). A slot whose species [check] holds, or whose panel shows
-    a Pokémon but no species on a box screen that reads (an egg), gets its
-    summary; one whose panel leaves no box screen read at all (a glitch
-    Pokémon's "?" and garbled name) is kept unread and not opened. The summary:
-    A, DOWN to SUMMARY (a box Pokémon's menu in WITHDRAW: WITHDRAW, SUMMARY,
-    MARK, RELEASE, CANCEL; pokefirered pokemon_storage_system_data.c,
-    [SetMenuTextsForMon]), A, the info page read until two looks agree on the
-    species, then B. The summary opens on the hand's slot and B puts the hand
-    back on the slot last viewed ([InitSummaryScreenData],
-    [SetSelectionAfterSummaryScreen]); the census never pages the summary, so
-    that is the same slot and the walk goes on from it. Paging with DOWN would
-    reach the box's next Pokémon directly (pokemon_summary_screen.c,
-    [PokeSum_SeekToNextMon], through pokemon_storage_system.c
-    [SeekToNextMonInBox], which skips empty slots), but the walk visits every
-    slot anyway, to read the others by PKMN DATA, so the census does not use it.
-    Last, B through "Continue BOX operations?" (NO), the storage menu and the PC
-    list to the overworld, seen twice. Fails as {!Pc_deposit_steps} on a screen
-    that does not settle, or when a Pokémon's menu does not show in 20 looks,
-    does not read or is not on SUMMARY. *)
+    It walks each box's 30 slots with {!Pc_box_walk}, as the withdraw does,
+    reading PKMN DATA's species; a slot whose species [check] holds, or an egg,
+    gets its summary read. Fails as {!Pc_deposit_steps} on a screen that does
+    not settle, or when a Pokémon's menu does not show, read or reach SUMMARY.
+*)
 
 type summary = {
   species : string option;  (** The info page's species, when read. *)

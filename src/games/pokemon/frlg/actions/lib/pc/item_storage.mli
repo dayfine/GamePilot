@@ -1,25 +1,10 @@
 (** The PC's item storage: from the overworld facing a Pokémon Center's PC,
     PLAYER'S PC, ITEM STORAGE, WITHDRAW ITEM ({!Pc_box.open_menu}); its list
     read to CANCEL, and an item withdrawn by a count set in the quantity box
-    ({!Quantity_box}). New, not in the fork, which never opens it: for frlg.ace
-    (docs/design/FRLG-ACE-Execution.md), whose code writes its item into slot 30
-    of this storage, so the storage must hold fewer than 30 items first, and the
-    item's stack must read x999 after.
-
-    From pret pokefirered ([ce6406d]): item_pc.c lists the stored items then
-    CANCEL ([ItemPc_CountPcItems]: [nItems], the list [nItems + 1] rows), six
-    rows at most, scrolled by list_menu.c as the bag is
-    ({!Bag_items.taps_to_reveal}); A on an item opens WITHDRAW, GIVE, CANCEL
-    with the cursor on WITHDRAW ([sItemPcSubmenuOptions], [Menu_InitCursor] at
-    0); WITHDRAW of a stack of one takes it at once, of more opens the quantity
-    box at x001 ([Task_ItemPcWithdraw]), which UP and DOWN move by one, wrapping
-    between 1 and the stack, and RIGHT and LEFT by ten, stopping there
-    ({!Quantity_box}); A withdraws and prints "Withdrew ..." or "There is no
-    more room in the BAG." until A or B.
-
-    The menus' labels (ITEM STORAGE, WITHDRAW ITEM), the list's CANCEL and the
-    item names are matched in English, at English widths
-    ({!Frlg_text.Item_pc_lines}): another language's game needs its own. *)
+    ({!Quantity_box}). For frlg.ace (docs/design/FRLG-ACE-Execution.md), whose
+    code writes its item into slot 30 of this storage. From pret pokefirered
+    item_pc.c ([ce6406d]); labels and item names are matched in English
+    ({!Frlg_text.Item_pc_lines}). New, not in the fork, which never opens it. *)
 
 (** What one list row shows. *)
 type row =
@@ -64,28 +49,19 @@ val max_quantity_presses : int
 *)
 
 val withdraw : game_steps -> log:(string -> unit) -> string -> int -> unit
-(** {!scan}, then the first stack of the item holding at least [count]: the
-    cursor up to it (its row read again), A, A on WITHDRAW, the quantity set to
-    [count] (each press read back), A, A past the message. Fails as {!scan}, or
-    [item_storage_missing] (no stack that big), [item_storage_cursor] (the
-    cursor is not on the stack), [item_storage_no_quantity] or
-    [item_storage_quantity] (the box does not come or does not reach the count).
-*)
+(** {!scan}, then the first stack of the item holding at least [count]
+    withdrawn, the quantity set to [count]. Fails as {!scan}, or
+    [item_storage_missing], [item_storage_cursor], [item_storage_no_quantity] or
+    [item_storage_quantity]. *)
 
 val check : game_steps -> log:(string -> unit) -> string -> int option -> unit
 (** {!scan}; fails as [item_storage_full] with {!slots} items or more, and, for
     [Some n], as [item_storage_missing] unless a stack of the item reads [n]. *)
 
 val screen_game_steps : log:(string -> unit) -> game_steps
-(** The item storage's steps on mGBA's timings: [open_withdraw] is
-    {!Pc_box.open_menu} to [Withdraw_item] on {!Frlg_readers.Pc_screen}'s and
-    {!Frlg_readers.Item_pc_screen}'s probes; presses held 100 ms, then a wait (A
-    and B 1500 ms, others 500 ms); [read_row] reads the row's name against the
-    item and CANCEL ({!Frlg_text.Item_pc_lines.row}) and its count in the small
-    font, [read_quantity] the quantity box's three digits (their own probes);
-    [cursor_row] and [await_quantity] (up to 4 s) read
-    {!Frlg_readers.Item_pc_screen}; [close] presses B four times and waits for
-    the overworld to settle. *)
+(** The item storage's steps on mGBA's timings, on {!Frlg_readers.Pc_screen}'s
+    and {!Frlg_readers.Item_pc_screen}'s probes: rows read against the item and
+    CANCEL ({!Frlg_text.Item_pc_lines.row}), with their counts. *)
 
 val item_name : string -> string option
 (** The name the list shows for a slug (["master-ball"]: ["MASTER BALL"]), from

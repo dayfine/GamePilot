@@ -1,16 +1,10 @@
 (** From the overworld facing a Pokémon Center's PC to one of its menus, and
     back out: BILL'S PC (or SOMEONE'S PC), MOVE POKéMON, to the box screen; or
     the player's PC, ITEM STORAGE, WITHDRAW ITEM, to the stored items' list.
-    GamePilot's own (the fork has no MOVE POKéMON walk and never opens item
-    storage); it reads the screens as {!Pc_deposit} does.
-
-    Not an ordered list of presses: each step looks at the screen and decides
-    the next press from what it shows ({!open_next}, {!leave_next}), so a
-    message, a fade or a cursor left on another row is handled wherever it
-    comes. Both walks stop after {!max_looks} looks.
-
-    The player's PC's menus are read by their top row's label in English (ITEM
-    STORAGE, WITHDRAW ITEM): another language's game needs its own labels. *)
+    Each step decides the next press from what the screen shows ({!open_next},
+    {!leave_next}), so a message, a fade or a cursor on another row is handled
+    wherever it comes. Menus are read in English. GamePilot's own (the fork has
+    no MOVE POKéMON walk and never opens item storage). *)
 
 (** Where {!open_menu} goes. *)
 type target =
@@ -24,11 +18,8 @@ type look = {
   pc : Pc_deposit_steps.look;  (** The PC screen, the cursor's row and label. *)
   menu_top : string option;
       (** For [Withdraw_item] on a [Text] screen: the top row's label of the
-          player's PC's menu (["ITEM STORAGE"]) or ITEM STORAGE's
-          (["WITHDRAW ITEM"]), when it reads as one. Those menus have no cursor
-          {!Frlg_readers.Pc_screen} reads, and open on their top row
-          (pokefirered player_pc.c [Task_DrawPlayerPcTopMenu],
-          [Task_CreateItemStorageSubmenu]). *)
+          player's PC's menu or ITEM STORAGE's, when it reads as one; those
+          menus have no cursor reader and open on their top row. *)
   item_list : bool;  (** For [Withdraw_item]: WITHDRAW ITEM's list shows. *)
 }
 (** One look at the PC, as {!open_next} needs it for a target. *)
@@ -70,19 +61,10 @@ type next =
       (** The press, and where the walk is once it went in. *)
 
 val open_next : target -> opening -> look -> next
-(** [Move_pokemon]: the box screen ([Box_grid], or once MOVE POKéMON was chosen
-    a settled frame that reads as the overworld: the box screen with a Pokémon's
-    data shown does) is the end. Else A at the PC, B on a message (a wait first,
-    B at the second look in a row: a message still printing can have a menu
-    right behind it, which a B would cancel), A on the PC list's top row once
-    read, UP on another row, A on MOVE POKéMON once read, DOWN or UP toward it
-    on the storage menu, and a wait on anything else.
-
-    [Withdraw_item]: the item list is the end. Else A at the PC; on the PC list
-    A on the second row, DOWN or UP toward it; A on a menu whose top row reads
-    ITEM STORAGE or WITHDRAW ITEM; B on any other message (as above, at the
-    second look) until WITHDRAW ITEM was chosen; and a wait on anything else
-    (the fade into the list). *)
+(** The next press toward the target, or [Opened] once it shows: A at the PC and
+    on the menu rows that lead to it, DOWN or UP toward such a row, B on a
+    message at its second look (a B on a message still printing could cancel the
+    menu behind it), and a wait on anything else. *)
 
 val leave_next : Pc_deposit_steps.look -> Pc_deposit_steps.press option
 (** [None] on the overworld; a wait on a fade; B on any other screen. *)

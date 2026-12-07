@@ -90,9 +90,10 @@ let move_from k : D.press =
 let on_box_screen (l : look) =
   match l.view.screen with Box_grid | Overworld -> true | _ -> false
 
-(* From the walk's last slot to the next box's first: START to the box title,
-   LEFT or RIGHT there for each box over, DOWN back into the box (pokefirered
-   puts the hand on slot 2), LEFT twice to slot 0. *)
+(* From the walk's last slot to the next box's first: START to the box title
+   (from a slot or the buttons alike, [HandleInput_InBox_Normal]), LEFT or
+   RIGHT there for each box over ([HandleInput_BoxTitle]: L and R scroll only
+   in Button Mode LR), DOWN back into the box (slot 2), LEFT twice to slot 0. *)
 let box_change scrolls : D.press list =
   (D.Box_title :: scrolls) @ [ D.Down; D.Left; D.Left ]
 

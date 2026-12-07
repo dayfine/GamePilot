@@ -20,7 +20,8 @@ let slots = 30
 let last_shown = Bag_items.shown_rows - 1
 
 (* Row [k] of the list, from the top, once [taps] DOWNs went in: the taps it
-   needs pressed, then the shown row it is on. *)
+   needs pressed, then the shown row it is on. The list is the stored items
+   then CANCEL ([ItemPc_CountPcItems]), six rows shown, scrolled as the bag. *)
 let reveal steps ~taps k =
   let need = Bag_items.taps_to_reveal k in
   for _ = taps + 1 to need do
@@ -76,6 +77,9 @@ let to_stack steps name ~cursor (k, count) =
       M.fail "item_storage_cursor"
         (Printf.sprintf "the cursor is not on %s x%d" name count)
 
+(* A opens WITHDRAW, GIVE, CANCEL on WITHDRAW ([sItemPcSubmenuOptions]); a stack
+   of one is taken at once, a bigger one opens the quantity box at x001
+   ([Task_ItemPcWithdraw]). The last A passes "Withdrew ...". *)
 let withdraw steps ~log name count =
   steps.open_withdraw ();
   let stock = scan steps name in

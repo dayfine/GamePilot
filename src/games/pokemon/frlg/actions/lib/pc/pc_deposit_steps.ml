@@ -170,6 +170,8 @@ let slot_step t (target : target) slot cursor species =
         )
     | None -> (t, Wait)
 
+(* The last matching occupied slot without Mail: a new catch is appended to
+   the party, so it is stored rather than an earlier one of its species. *)
 let species_step t target cursor species =
   match t.panel with
   | Rewind when cursor > 0 -> (t, Up)
@@ -194,11 +196,14 @@ let party_panel t (look : look) =
   | target :: _, None ->
       (t, Fail ("no " ^ target.species ^ " in the party panel"))
 
+(* A only on STORE: RELEASE, three rows below, is never reached. *)
 let mon_menu t (look : look) =
   if finished t then (t, B)
   else if look.view.cursor = Some 0 && label_is store_row look then (t, A)
   else (t, Fail "the Pokemon's menu is not on STORE")
 
+(* The first box with room from the one the chooser opens on: RIGHT after "The
+   BOX is full." ([Task_DepositMenu] waits for a key); the fork names a box. *)
 let box_chooser t (look : look) =
   if look.box_full then ({ t with storing = false; next_box = true }, B)
   else if t.storing then (t, Wait)
@@ -210,7 +215,8 @@ let box_chooser t (look : look) =
 (* B on a message only at the second look in a row: one still printing can
    have a menu right behind it ("Which PC should be accessed?", pokefirered
    pc.inc: message, waitmessage, then the list), and a B that lands as the
-   list opens cancels it and turns the PC off. *)
+   list opens cancels it and turns the PC off. The fork presses B on any
+   message. *)
 let on_message t =
   let t = { t with boot_looks = boot_reads } in
   if t.message_seen then ({ t with message_seen = false }, B)

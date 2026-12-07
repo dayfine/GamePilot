@@ -70,7 +70,8 @@ let go t phase (press : D.press) = ({ t with phase }, press)
 let walk t (w, p) = go t (Walking w) p
 let record t entry = { t with entries = entry :: t.entries }
 
-(* RIGHT once on the title from each box to the next, 13 times. *)
+(* RIGHT once on the title from each box to the next, 13 times, so all 14 are
+   walked once (pokefirered [TOTAL_BOXES_COUNT]; the title wraps around). *)
 let scrolls box = if box + 1 < total_boxes then Some [ D.Box_right ] else None
 
 let next_slot t ~box slot =
@@ -114,6 +115,8 @@ let browsing t ~box ~slot ~blank_looks (l : look) =
   | Look_again w -> walk t (w, Wait)
   | Passed -> passed t ~box ~slot l.box
 
+(* DOWN to SUMMARY: a box Pokémon's menu in WITHDRAW is WITHDRAW, SUMMARY,
+   MARK, RELEASE, CANCEL (pokemon_storage_system_data.c, [SetMenuTextsForMon]). *)
 let choosing t ~at ~menu_looks ~waits (l : look) =
   let b = l.box in
   match (b.view.screen, b.view.cursor, b.label) with
@@ -148,12 +151,17 @@ let reading t ~(at : at) ~looks ~last (l : look) =
   | None when looks + 1 >= max_summary_looks -> done_ None None
   | None -> go t (Reading { at; looks = looks + 1; last }) Wait
 
+(* B puts the hand back on the slot last viewed
+   ([SetSelectionAfterSummaryScreen]); the census never pages the summary, so
+   the walk goes on from the slot it opened. *)
 let returning t ~box ~slot ~looks (l : look) =
   if l.summary = None && W.on_box_screen l.box then next_slot t ~box slot
   else if looks + 1 >= max_return_looks then
     (t, D.Fail "the box screen did not come back after the summary")
   else go t (Returning { box; slot; looks = looks + 1 }) Wait
 
+(* B through "Continue BOX operations?" (NO), the storage menu and the PC list,
+   until the overworld is seen twice. *)
 let leaving t ~overworld_seen (l : look) =
   match l.box.view.screen with
   | Overworld when overworld_seen -> (t, D.Done)

@@ -69,6 +69,9 @@ let name_on_title steps ~log ~others to_ =
   | Some t -> M.fail "box_name_wrong" ("the title still reads " ^ quoted t)
   | None -> M.fail "box_name_wrong" ("the title does not read " ^ quoted to_)
 
+(* The box screen opens on the box last viewed, the hand in its grid: UP onto
+   the title. The menu's rows and arrow are read before A on NAME, so A never
+   lands on a Pokémon's menu or on JUMP. *)
 let rename_shown steps ~log r =
   steps.press Wire.Up;
   name_on_title steps ~log ~others:[ r.from ] r.to_
@@ -142,6 +145,7 @@ let await_naming_screen () =
   await_screen ~probes:Naming_screen.probes (fun m ->
       Naming_screen.page m = Some Upper)
 
+(* By the PKMN DATA panel: a Savanna grid reads as the box chooser. *)
 let await_box_screen () =
   await_screen ~probes:Pc_screen.probes Pc_screen.box_screen_shown
 

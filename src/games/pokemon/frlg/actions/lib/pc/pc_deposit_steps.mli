@@ -1,27 +1,11 @@
 (** What a PC deposit presses on each screen it reads, from the overworld facing
     the PC to the overworld again with every member stored: the fork's PC dialog
     (Programs/AutoStory/PokemonFRLG_AutoStoryPcStorage.cpp, [frlg/lean]) for a
-    DEPOSIT, pure so it runs in tests against looks made up by hand. Its bounds
-    are the fork's (PokemonFRLG_AutoStoryPcRun.h: how many looks at a changing
-    screen in a row, how many at the overworld after A).
-
-    Where we differ: members are found by the species PKMN DATA shows under the
-    hand, not by slot, picking the last matching occupied slot without Mail (new
-    catches always append to the end of the party, so this stores the new catch
-    rather than an earlier member of the same species, and skips any duplicate
-    that holds Mail), or by its slot when the plan names it ({!in_slot}: the
-    cursor to that slot, A once PKMN DATA there shows its species, a failure
-    when it shows another); several in one visit; A is pressed only on a row
-    whose label was read: the PC list's top row ("BILL'S PC" or "SOMEONE'S PC"),
-    DEPOSIT POKéMON, and STORE on a Pokémon's menu, whose RELEASE is three rows
-    below and never reached (the cursor is never moved there); the box is the
-    first with room from the one the chooser opens on, RIGHT after "The BOX is
-    full." (pokefirered's [Task_DepositMenu] prints it and waits for a key),
-    where the fork names a box; on a message a wait first, B only when the next
-    settled look reads a message too (the fork presses B on any message): "Which
-    PC should be accessed?" is printed with no button wait and the PC list opens
-    right behind it (pokefirered pc.inc: message, waitmessage, then the list),
-    so a B on it can land as the list opens, cancel it and turn the PC off. *)
+    DEPOSIT, with its bounds (PokemonFRLG_AutoStoryPcRun.h). Pure. Unlike the
+    fork: a member is found by PKMN DATA's species or by its slot ({!in_slot});
+    several go in one visit; A goes only on a row whose label was read, so
+    RELEASE is never reached; the box is the first with room; and B on a message
+    waits for a second look. *)
 
 type look = {
   view : Frlg_readers.Pc_screen.view;
