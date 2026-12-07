@@ -11,7 +11,8 @@
   gamepilot.bdsp_engine
   gamepilot.run_options
   gamepilot.program_registry
-  gamepilot.repo_io))
+  gamepilot.repo_io
+  unix))
 
 (test
  (name test_fly_slot_option)

@@ -123,6 +123,9 @@ let test_unread_row _ =
   assert_that
     (Battle_menu.read
        (measurements_of_slots [ yellow; navy; outline_row; outline_row ]))
+    is_none;
+  assert_that
+    (Battle_menu.read (measurements_of_slots [ yellow; navy; navy; grass ]))
     is_none
 
 let test_gym_floor_rejected _ =
@@ -178,7 +181,7 @@ let frame_case ~move_menu (path, probes) =
 
 (* The probes [id_prefix.slot] for [slots] of every frame, raw and shifted,
    whose name starts with [frame]. *)
-let probe_stats ~frame ~id_prefix slots =
+let rows_of frame id_prefix slots =
   List.concat_map
     (fun (path, probes) ->
       if String.starts_with ~prefix:frame (frame_name path) then
@@ -219,9 +222,6 @@ let print_steady label rows =
     label
     (most (fun s -> s.mean.b) rows)
     (most stddev_sum rows)
-
-let rows_of frames_name id_prefix slots =
-  probe_stats ~frame:frames_name ~id_prefix slots
 
 (* The sand frames' action menus, raw and shifted (ten each). *)
 let headroom _ =
