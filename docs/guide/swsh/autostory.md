@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.20-hulbury-gym-heather --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.25-hulbury-nessa --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -100,13 +100,18 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.18-hulbury-gym-julia | Beat Julia on the Hulbury Gym mission's first platform |
 | 04.19-hulbury-gym-first-switches | Press the Hulbury Gym mission's first switches |
 | 04.20-hulbury-gym-heather | Beat Heather on the Hulbury Gym mission's second platform |
+| 04.21-hulbury-gym-second-switches | Press the Hulbury Gym mission's second switches |
+| 04.22-hulbury-gym-lynn | Beat Lynn on the Hulbury Gym mission's third platform |
+| 04.23-hulbury-gym-third-switches | Press the Hulbury Gym mission's third switches |
+| 04.24-hulbury-mission-end | Leave the Hulbury Gym mission for the tunnel before Nessa's pitch |
+| 04.25-hulbury-nessa | Beat Gym Leader Nessa for the Water Badge |
 
-<!-- plans: 6c905fb59012 -->
+<!-- plans: aef89c2b60c8 -->
 <!-- /generated -->
 
 ## When it stops
 
-Stops beside Julia on the first switch platform of Nessa's Gym mission in Hulbury Stadium, in the gym uniform, after her battle and before any switch, with the Rotom Bike, the Grass Badge and TM10 Magical Leaf, the level 65 team in the party and Slowpoke back in Box 1. On the way the level 65 team waits in Box 1 while 03.02 and 03.03 lose to the Onix on purpose, the quickest way to Motostoke, and 03.04 takes it back out.
+Stops in Hulbury Stadium's lobby after Nessa's battle, with the Rotom Bike, the Grass and Water Badges, TM10 Magical Leaf, TM36 Whirlpool and the Water Uniform, the level 65 team in the party and Slowpoke back in Box 1. On the way the level 65 team waits in Box 1 while 03.02 and 03.03 lose to the Onix on purpose, the quickest way to Motostoke, and 03.04 takes it back out.
 
 Between `01.25-max-lair-explanation` and `02.01-max-lair-to-crown-tundra-station` the game is
 played by hand. Run a few Dynamax Adventures and catch a few level 65 Pokémon: they are the team the

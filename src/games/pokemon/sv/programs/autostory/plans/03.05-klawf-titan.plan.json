@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "own route: the user's hand run to Klawf (2026-12-06); battle as 02.24 (PA 030's titan battle)",
-    "notes": "Starts on Klawf's platform, (1593, 401) on mesagoza_artazon, where 03.04 ends. Rides forward 1 s, then left 3 s, at the Titan on the wall; its battle starts, and the first phase is won. Klawf jumps down behind the low rock; riding 25 deg right of the camera, off the ledge between the rock and the pillar, starts the second scene. The second phase is a double battle beside Arven; the talk after it gives the ride its dash. One checkpoint: there is no point to save between the phases (the scene runs into the double battle)."
+    "notes": "Starts on Klawf's platform, (1593, 401) on mesagoza_artazon, where 03.04 ends. Rides west-north-west 1 s, then a little west of south 3 s (compass bearings), at the Titan on the wall; its battle starts, and the first phase is won. Klawf jumps down behind the low rock; riding 25 deg right of the camera, off the ledge between the rock and the pillar, starts the second scene. The second phase is a double battle beside Arven; the talk after it gives the ride its dash. One checkpoint: there is no point to save between the phases (the scene runs into the double battle)."
   },
   "checkpoint": {
     "id": "03.05-klawf-titan",
@@ -15,12 +15,12 @@
       {
         "id": "walk_to_titan",
         "kind": "walk",
-        "why": "from the platform, forward then left at the Titan on the wall; its battle starts",
+        "why": "from the platform, west-north-west 1 s, then a little west of south 3 s at the Titan on the wall, as compass bearings so the camera's start angle does not matter; its battle starts",
         "args": {
           "by": "ride",
-          "sticks": [
-            [0, 1000],
-            [-90, 3000]
+          "legs": [
+            [282, 1000],
+            [192, 3000]
           ]
         }
       },

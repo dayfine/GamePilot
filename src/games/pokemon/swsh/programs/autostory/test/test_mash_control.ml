@@ -343,6 +343,26 @@ let test_talk_no_text _ =
   let result = Mash.talk ~until_battle:true steps ~timeout_ms:long_timeout_ms in
   assert_failure_code "talk_no_text" result
 
+(* A dialog that opens 4 s after A: past talk's default wait. *)
+let slow_open_screens = List.init 16 (fun _ -> quiet_screen) @ [ dialog_screen ]
+let slow_open_timeout_ms = 10_000
+
+let test_talk_default_wait_misses_slow_open _ =
+  let steps, _pressed, _closed = fake_game_steps slow_open_screens in
+  let result = Mash.talk steps ~timeout_ms:long_timeout_ms in
+  assert_failure_code "talk_no_text" result
+
+let test_talk_longer_wait_catches_slow_open _ =
+  let steps, _pressed, closed =
+    fake_game_steps (slow_open_screens @ open_menu_probe)
+  in
+  let result =
+    Mash.talk ~open_timeout_ms:slow_open_timeout_ms steps
+      ~timeout_ms:long_timeout_ms
+  in
+  assert_that result is_ok_unit;
+  assert_that (closed ()) (equal_to ~printer:string_of_int 1)
+
 (* Gym_switch's steps over [fake_game_steps]: [tilt] stands in for the stick and
    records each (heading, ms) tilt instead of moving the player. *)
 let switch_steps mash =
@@ -436,6 +456,10 @@ let () =
            "talk fights battle by default"
            >:: test_talk_fights_battle_by_default;
            "talk no text" >:: test_talk_no_text;
+           "talk default wait misses slow open"
+           >:: test_talk_default_wait_misses_slow_open;
+           "talk longer wait catches slow open"
+           >:: test_talk_longer_wait_catches_slow_open;
            "switch missed" >:: test_switch_missed;
            "switch pressed waits out pan" >:: test_switch_pressed_waits_out_pan;
            "switch sweeps after miss" >:: test_switch_sweeps_after_miss;

@@ -45,6 +45,18 @@ let read_json path = Result.bind (require path) Json_file.read
 let daemon_basename =
   if Sys.win32 then "gamepilot_daemon.exe" else "gamepilot_daemon"
 
+let dev_daemon = "daemon/build/gamepilot_daemon"
+
+(* The dev build's daemon in a folder above [dir]: a [gamepilot] built in the
+   repo (src/_build/...) finds the repo's daemon wherever it runs from. *)
+let rec dev_daemon_above dir =
+  let candidate = Filename.concat dir dev_daemon in
+  let parent = Filename.dirname dir in
+  match (Sys.file_exists candidate, parent = dir) with
+  | true, _ -> Some candidate
+  | false, true -> None
+  | false, false -> dev_daemon_above parent
+
 let default_daemon () =
   match Sys.getenv_opt "GAMEPILOT_DAEMON" with
   | Some path when path <> "" -> path
@@ -58,7 +70,7 @@ let default_daemon () =
       in
       match List.find_opt Sys.file_exists candidates with
       | Some found -> found
-      | None -> "daemon/build/gamepilot_daemon")
+      | None -> Option.value (dev_daemon_above exe_dir) ~default:dev_daemon)
 
 let home_dir () =
   match Sys.getenv_opt "HOME" with

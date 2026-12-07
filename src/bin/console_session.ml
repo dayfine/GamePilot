@@ -71,10 +71,10 @@ let start_for_console (o : options) ?(flags = []) ~checkpoint ~dir
 
 (* The body on the configured console, its claim held meanwhile: the key is
    the console's ID (Console_hold); exit code 1 when it is busy. *)
-let on_console (o : options) ~console_id ~kind ~id body =
+let on_console ?args (o : options) ~console_id ~kind ~id body =
   let* c = Console_config.resolve ?path:o.config console_id in
   Result.join
-    (Console_hold.with_target ~consoles:[ c ] (backend_of_console c) ~kind
+    (Console_hold.with_target ~consoles:[ c ] ?args (backend_of_console c) ~kind
        ~id:(Console_hold.run_id id)
        ~busy:(fun e -> Ok (Console_hold.busy_exit e))
        (body c))
@@ -124,10 +124,14 @@ let run_watch (o : options) (c : Console_config.console) target =
 
 (* The session process: the claim and its daemon held until the daemon ends,
    the process is told to stop, or anyone asks the claim to stop (a run taking
-   over the idle console, Live_run.Session_handover). *)
-let watch_console (o : options) ~console_id =
-  on_console o ~console_id ~kind:Console_claim.Claim_record.Session
-    ~id:Live_run.Session_start.id_label (run_watch o)
+   over the idle console, Live_run.Session_handover). [flags] are its own
+   arguments: its claim records them, so such a run starts it again with the
+   same daemon, runs folder, listen address and config. *)
+let watch_console (o : options) ~console_id ~flags =
+  on_console o ~console_id
+    ~args:(Live_run.Session_start.own_flags flags)
+    ~kind:Console_claim.Claim_record.Session ~id:Live_run.Session_start.id_label
+    (run_watch o)
 
 let session_start_s = 15.
 
@@ -148,11 +152,6 @@ let print_session (o : options) (c : Console_config.console) (h : R.holder) =
   | None -> print_endline "[Console] its daemon is starting"
   | Some d -> print_page o d
 
-let rec without_console = function
-  | "--console" :: _ :: rest -> without_console rest
-  | a :: rest -> a :: without_console rest
-  | [] -> []
-
 let held_by key (h : R.holder) =
   Console_hold.busy_exit
     (Printf.sprintf "console %s is held by %s %s (%s)" key (R.kind_name h.kind)
@@ -161,7 +160,8 @@ let held_by key (h : R.holder) =
 let start_session (o : options) ~root ~key c flags =
   let* id, log =
     Live_run.Session_start.detached ~exe:Sys.executable_name
-      ~runs_dir:o.runs_dir ~console:c.Console_config.id (without_console flags)
+      ~runs_dir:o.runs_dir ~console:c.Console_config.id
+      (Live_run.Session_start.own_flags flags)
   in
   match
     Live_run.Session_start.wait_for_daemon ~root key ~timeout_s:session_start_s

@@ -10,6 +10,7 @@ type session = {
   console : string;  (** its claim key: a configured console's ID *)
   port : int;  (** its daemon's RPC port *)
   watch_port : int option;  (** its watch page's *)
+  args : string list;  (** the flags it was started with (its claim's) *)
 }
 (** A session a run stopped: what it starts again with. *)
 
@@ -18,7 +19,8 @@ type steps = {
       (** whether the daemon on [port] answers and holds no input lease *)
   stop : string -> (unit, string) result;
       (** stops the console's holder and waits until it let go *)
-  start : session -> (unit, string) result;  (** starts a session, detached *)
+  start : session -> (unit, string) result;
+      (** starts a session, detached; [Error] when it has no daemon soon *)
 }
 (** What a handover reads and does on the console. *)
 
@@ -29,10 +31,13 @@ val idle : steps -> Console_claim.Claim.view -> session option
 (** The holder as a session a run may stop, when it is an idle one. *)
 
 val restart_flags : session -> string list
-(** [console watch]'s [--port] and [--watch-port] for the session. *)
+(** The session's [console watch] flags: the ones it was started with, its
+    [--port] and [--watch-port] replaced by the ports it had, so a session
+    started on port 0 comes back on the same port. *)
 
 val take :
   steps ->
+  ?args:string list ->
   root:string ->
   string ->
   kind:Console_claim.Claim_record.kind ->
@@ -42,11 +47,13 @@ val take :
 (** {!Console_claim.Claim.take}, and for a run whose console an idle session
     holds, the session stopped first: the claim, and the session to start again
     after it is released ({!give_back}). A session stopped for a take that then
-    fails is started again at once. *)
+    fails is started again at once. [args]: as {!Console_claim.Claim.take}'s. *)
 
 val give_back : steps -> session option -> unit
 (** Starts the stopped session again, if any, saying so. *)
 
 val console_steps : root:string -> steps
 (** The real ones: the daemon's [status], {!Console_stop.stop} as this run's
-    owner, and {!Session_start.detached} of this executable. *)
+    owner, and {!Session_start.detached} of this executable, waiting until the
+    session's claim names a daemon ([Error] with the session's output file when
+    none does within 15 s). *)
