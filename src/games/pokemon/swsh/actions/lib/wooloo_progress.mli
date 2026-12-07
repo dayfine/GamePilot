@@ -1,0 +1,75 @@
+(** Sword and Shield, Turffield's Gym mission: what the herd has done so far,
+    for its stall checks and its blacklist. A look makes progress when the last
+    push's target left its spot or fewer wool blobs are in view than ever. A
+    target that stays at one spot on screen has not moved (the bucket, the count
+    board) and is ignored for a while. A sweep that chased only such targets
+    found the pen empty. New code, no fork counterpart. *)
+
+type spot = {
+  at : Wooloo_push.point;  (** Where it was on screen. *)
+  until_step : int;  (** The step from which it counts again. *)
+}
+(** A blacklisted spot. *)
+
+type t = {
+  since_progress : int;  (** Looks since the last progress. *)
+  sweeps_since_progress : int;  (** Sweeps started since the last progress. *)
+  fewest_wool : int option;
+      (** The fewest wool blobs on a look that showed some. *)
+  pushed : Wooloo_push.point option;
+      (** The spot the last step pushed at, until the next look. *)
+  last_target : Wooloo_push.point option;  (** The last step's target. *)
+  still : int;  (** Steps in a row the target has stayed at its spot. *)
+  avoided : spot list;  (** Blacklisted spots. *)
+  seen : int;  (** This sweep's steps that chased wool not since blacklisted. *)
+  on_target : int;  (** Steps on the current target. *)
+}
+(** The herd's record. *)
+
+val start : t
+(** Nothing seen yet. *)
+
+val note_look : t -> Swsh_readers.Wooloo_flock.blob list -> t
+(** Count a look's wool: progress resets both counts, otherwise [since_progress]
+    goes up by one. *)
+
+val sweep_started : t -> t
+(** A sweep begins: one more sweep without progress, nothing seen yet, and the
+    target is forgotten. *)
+
+val chase_started : t -> t
+(** The chase starts (again) after a sweep: its count of looks without progress
+    starts over. *)
+
+val lost_sight : t -> t
+(** No target this step. *)
+
+val sighting : t -> Wooloo_push.point -> t
+(** The step's target is here: [still] goes up if it is where the last one was,
+    else back to 0. *)
+
+val chasing : t -> t
+(** This step chases the target {!sighting} saw: counted as wool seen. *)
+
+val saw_wool : t -> t
+(** This sweep step saw wool in the pen without chasing it (it is in the lane
+    ahead, or the chase is off for now): counted as wool seen. *)
+
+val stuck : t -> bool
+(** The target has stayed at its spot long enough to blacklist. *)
+
+val avoid : t -> step:int -> Wooloo_push.point -> t
+(** Blacklist this spot from [step] for {!blacklist_steps}, take the steps spent
+    on it off the wool seen, and forget the target. *)
+
+val blacklist_steps : int
+(** How many steps a spot stays blacklisted. *)
+
+val expire : t -> step:int -> t
+(** Drop the spots whose time is up at [step]. *)
+
+val avoids : t -> Swsh_readers.Wooloo_flock.blob -> bool
+(** Whether a blob is near a blacklisted spot. *)
+
+val moved : t -> Wooloo_push.point -> pushing:bool -> t
+(** The step moved toward a target at this spot, pushing it or not. *)
