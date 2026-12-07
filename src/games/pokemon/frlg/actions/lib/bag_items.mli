@@ -3,15 +3,8 @@
     ({!Frlg_text.Line_reading}, the open pocket's names as candidates). The
     fork's open_bag_pocket_top and find_item_row_in_open_pocket
     (Programs/MailGlitch/PokemonFRLG_MailGlitchActions), driven by the bag's
-    readers instead of counted presses.
-
-    The bag's list scrolls as pokefirered's list_menu.c scrolls it: going down,
-    the cursor stops on the window's fourth row and the list moves under it, so
-    with the cursor on the list's top row the six rows shown are the list's
-    first six, and each further tap shows one more on the bottom row.
-
-    Language: item names and CANCEL are matched as English text; non-English
-    ROMs need localized candidate strings. *)
+    readers instead of counted presses. Item names and CANCEL are matched as
+    English text. *)
 
 val bag_row : int
 (** BAG on the full Start menu: 2. *)
@@ -47,11 +40,8 @@ val to_top : unit -> unit
 
 val open_pocket_top : Frlg_readers.Bag_screen.pocket -> unit
 (** From the overworld: the bag open on the pocket (turned to by LEFT or RIGHT
-    as its arrows read) with the cursor on the list's top row. The bag is looked
-    at only 1300 ms after the Start menu takes A on BAG, as the fork's
-    PokemonFRLG_Navigation.cpp waits when it opens the bag from the overworld:
-    the pocket reads while the bag still fades in, and the bag drops input until
-    the fade is over. Fails as [no_bag] or [no_pocket]. *)
+    as its arrows read) with the cursor on the list's top row. Fails as [no_bag]
+    or [no_pocket]. *)
 
 val choose_in_item_menu : string -> int -> unit
 (** Once the item's menu shows ({!Frlg_readers.Bag_screen.item_menu}) and 500 ms
@@ -64,18 +54,14 @@ val open_to_item : string -> unit
     {!select} do. *)
 
 val use_selected : string -> int -> unit
-(** In an open bag with the cursor on the item: confirms the cursor's row still
-    reads the item's name (failing as [not_in_bag] if it no longer does, e.g.
-    after the last one was used), opens its item menu with A, and chooses the
-    action on this row (from 0) with A. Fails as [no_bag], [not_in_bag] or
-    [no_item_menu]. *)
+(** In an open bag with the cursor on the item: the action on this row (from 0)
+    of its item menu. Fails as [no_bag], [not_in_bag] (the cursor's row no
+    longer reads the item: the last one was used) or [no_item_menu]. *)
 
 val item_action : string -> int -> unit
-(** From the overworld: the item's pocket opened ({!open_pocket_top}), the item
-    selected ({!select}), A, and once its menu shows (USE or CHECK or OPEN,
-    GIVE, TOSS, CANCEL: the pocket arrows hide), the action on this row (from 0)
-    chosen with A. Fails as {!open_pocket_top} and {!select} do, or as
-    [no_item_menu]. *)
+(** From the overworld: the item selected in its pocket ({!open_to_item}) and
+    the action on this row (from 0) of its menu (USE or CHECK or OPEN, GIVE,
+    TOSS, CANCEL) chosen. Fails as {!open_to_item}, or as [no_item_menu]. *)
 
 val item_action_press : string -> int -> Wire.command
 (** As {!item_action} up to the action's A, which it returns unpressed: for a
@@ -83,12 +69,10 @@ val item_action_press : string -> int -> Wire.command
     USE starts its warp). *)
 
 val count_on_row : int -> int option
-(** The count on shown list row [row] (0..5; the Berry Pouch's 0..6, the same
-    column), read digit by digit in the small font
-    ({!Frlg_text.Text_lines.bag_count_digit}); [None] where no count shows (a
-    key item, CANCEL, an empty row). Not in the fork, whose bag reader
-    (Menus/PokemonFRLG_ItemListReader) reads counts with its own digit
-    templates. Read right on mGBA (1 to 9) and on Switch captures (up to 21). *)
+(** The count on shown list row [row] (0..5; the Berry Pouch's 0..6), read in
+    the small font; [None] where no count shows (a key item, CANCEL, an empty
+    row). Not in the fork, whose bag reader (Menus/PokemonFRLG_ItemListReader)
+    has its own digit templates. *)
 
 val select : string -> unit
 (** In the open pocket, from the list's top: the item the slug names found by
@@ -103,15 +87,10 @@ val found_count :
     reads. *)
 
 val count : log:(string -> unit) -> string -> int option
-(** From the overworld: the item's pocket opened ({!open_pocket_top}), its rows
-    read down to the item as {!select} reads them, the count on its row
-    ({!count_on_row}; 1 for a key item, {!found_count}), then the bag closed,
-    its fade-in over ({!Menu_input.await_fade_in}) and the talk settle. [Some 0]
-    when the list reaches CANCEL first; [None] when a row or the count did not
-    read. New for the end checks: the fork's end check
-    (Pokemon_StoryPostconditionCheck.cpp) reads counts with its own bag reader
-    (Menus/PokemonFRLG_ItemListReader). Fails as {!open_pocket_top}, or as
-    [unknown_item] for a slug no item is named. *)
+(** From the overworld to the overworld: the item's count in the bag
+    ({!found_count}); [Some 0] when the pocket lacks it, [None] when a row or
+    the count did not read. Not in the fork, whose end check reads counts with
+    its own bag reader. Fails as {!open_pocket_top}, or as [unknown_item]. *)
 
 val list_row : string -> int option
 (** In the item's open pocket, from the list's top: its row in the list (from

@@ -22,28 +22,47 @@ type deposit =
       (** The first member, slot 1 first, whose party mark is not Mail: the one
           member the PC takes when the others hold Mail. *)
 
+(** Each action with the args a plan gives it. *)
 type t =
-  | Mart of Mart_plan.t
+  | Mart of Mart_plan.t  (** [mart]: see {!Mart_plan.t}. *)
   | Use_item of { item : string; on : Action_args.member option }
+      (** [use_item]: ["item"], and ["species"] or ["target_slot"] for an item
+          used on a member. *)
   | Give_bag_item of { item : string; to_ : Action_args.member }
+      (** [give_bag_item]: ["item"], and ["species"] or ["target_slot"]. *)
   | Party_swap of swap
+      (** [party_swap]: ["species"] and ["target_slot"], or ["slot_a"] and
+          ["slot_b"]. *)
   | Mart_sell of Mart_sell.t
-  | Buy_coins of Game_corner.purchase
-  | Redeem_prize_mon of int
+  | Buy_coins of Game_corner.purchase  (** [buy_coins]: ["coins"]. *)
+  | Redeem_prize_mon of int  (** [redeem_prize_mon]: ["slot"] from 0. *)
   | Ingame_trade of { offer : string; receive : string option }
+      (** [ingame_trade]: ["species"] offered, optional ["receive"]. *)
   | Spin_for_encounter of { max_batches : int }
-  | Cut_tree of Grid_geometry.Direction.t
-  | Surf  (** Start surfing on the water tile the player faces. *)
+      (** [spin_for_encounter]: optional ["max_batches"]. *)
+  | Cut_tree of Grid_geometry.Direction.t  (** [cut_tree]: ["direction"]. *)
+  | Surf
+      (** [surf], no args: start surfing on the water tile the player faces
+          ({!Surf}). *)
   | Verify_mail_glitch of Action_args.member
+      (** [verify_mail_glitch]: ["species"] or ["target_slot"]. *)
   | Pc_deposit of deposit
+      (** [pc_deposit], facing a Pokémon Center's PC ({!Pc_deposit}):
+          ["species"], a list; or ["members"], each by ["target_slot"] or by
+          ["species"] and ["knows"]; or ["member"]: ["holding_no_mail"]. *)
   | Pc_withdraw of Pc_withdraw_steps.pick list
-      (** One Pokémon for each pick (not empty), each the first in the box the
-          PC opens on that its pick takes, in one PC session. *)
+      (** [pc_withdraw] ({!Pc_withdraw}): optional ["species"], one or a list,
+          each the first of its kind in the box the PC opens on, in one session;
+          optional ["holding"]: ["nothing"] (default) or ["anything"]. *)
   | Pick_up_item of string
+      (** [pick_up_item]: ["item"], the hidden item or item ball the player
+          faces: a talk that names what it gains, so a pre-flight counts it. *)
   | Read_caught of { at_least : int option }
+      (** [read_caught]: optional ["at_least"]: the count of species caught,
+          read off the Trainer Card ({!Trainer_card_caught}); fails below it. *)
   | Register_item of string
-      (** A key item registered on SELECT ({!Register_item}): a toggle, so it
-          unregisters an item already registered. *)
+      (** [register_item]: ["item"], a key item registered on SELECT
+          ({!Register_item}): a toggle, so it unregisters one registered. *)
 
 val names : string list
 (** The action names {!decode} accepts, used to validate plan action names and
@@ -58,41 +77,8 @@ val decode :
   string ->
   Json_field.obj ->
   (t, Pokemon_engine.Failure.cause) result
-(** The action of that name with its args; [bad_args] naming the field, or
-    [unknown_action]. The args:
-    - [mart]: see {!Mart_plan.t}.
-    - [use_item]: ["item"], and ["species"] or ["target_slot"] for an item used
-      on a member.
-    - [give_bag_item]: ["item"], and ["species"] or ["target_slot"].
-    - [party_swap]: ["species"] and ["target_slot"], or ["slot_a"] and
-      ["slot_b"].
-    - [buy_coins]: ["coins"]. [redeem_prize_mon]: ["slot"] from 0.
-    - [ingame_trade]: ["species"] offered, optional ["receive"].
-    - [spin_for_encounter]: optional ["max_batches"].
-    - [cut_tree]: ["direction"].
-    - [surf]: no args: start surfing on the water tile the player faces
-      ({!Surf}).
-    - [verify_mail_glitch]: ["species"] or ["target_slot"].
-    - [pc_deposit]: ["species"], a list of the members to store, or ["members"],
-      a list of members each named by ["target_slot"] (and ["species"], checked
-      on the PC) or by ["species"] and ["knows"] ({!Identified}), or ["member"]:
-      ["holding_no_mail"] ({!Holding_no_mail}), facing a Pokémon Center's PC
-      ({!Pc_deposit}).
-    - [pc_withdraw]: optional ["species"]: the first Pokémon (of that species,
-      when given) in the box the PC opens on moved into the party, facing a
-      Pokémon Center's PC ({!Pc_withdraw}); a list of species withdraws one of
-      each in the one PC session ({!Pc_withdraw.withdraw_all}). Optional
-      ["holding"]: ["nothing"] (the default: one holding an item is passed) or
-      ["anything"] (one holding an item is taken too, for an evolution).
-    - [pick_up_item]: ["item"], the item the player faces (a hidden item, an
-      item ball): a talk, as the plan's [talk] event, that names what it gains
-      so a pre-flight counts it ({!Frlg_checkpoints.Plan_needs}).
-    - [read_caught]: optional ["at_least"]: the count of species caught, read
-      off the Trainer Card ({!Trainer_card_caught}) and logged; below [at_least]
-      it fails.
-    - [register_item]: ["item"], a key item (["super-rod"]) registered on SELECT
-      ({!Register_item}). Not idempotent: on a save where it is registered
-      already, it unregisters it. *)
+(** The action of that name with its args (see {!t}); [bad_args] naming the
+    field, or [unknown_action]. *)
 
 val deposit_species : deposit -> string list
 (** The species a deposit names, in order; none for {!Holding_no_mail}. *)

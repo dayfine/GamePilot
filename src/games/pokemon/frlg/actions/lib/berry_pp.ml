@@ -55,7 +55,10 @@ let slot_of known species move =
       M.fail "berry_pp_missing_move"
         (Printf.sprintf "%s knows no %s" species move)
 
-(* One wild battle: [true] once the game refused the move in it. *)
+(* One wild battle: [true] once the game refused the move in it. The fork turns
+   in place, reading the facing; with no facing reader, turning stepped off the
+   grass, so the battles are paced for ({!Pacing}). The fork's shiny check,
+   Super Potion and poison stop are left out: no reader for them. *)
 let fight game_steps script n =
   game_steps.find_battle ();
   match game_steps.battle script with
@@ -67,6 +70,10 @@ let fight game_steps script n =
            (S.describe (S.Over summary)));
       summary.refusals > 0
 
+(* The fork counts the move's PP down off the summary; with no PP reader, the
+   move is used until the game refuses it, one battle more than the fork when
+   the last PP went on a battle's last turn. The fork's closing turn to the
+   event's facing is left out (no facing reader). *)
 let rec battles game_steps plan script n =
   if n > max_battles then
     M.fail "berry_pp_out_of_battles"

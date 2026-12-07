@@ -13,6 +13,9 @@ let await_editor () =
     (Effects.submit
        [ Wire.Wait { wait_ms = Party_actions.mail_editor_wait_ms } ])
 
+(* The ? Mail is the save's mail record 0xFF, which lies on Box 3 slot 1: its
+   first four words are that slot's personality and OT ID. The member holds
+   nothing, so giving asks no switch question. *)
 let write_glitched_mail ~log ~slot words =
   log (Printf.sprintf "ACE: Retro Mail to slot %d, the ? Mail's words." slot);
   Bag_items.item_action mail (Party_actions.give_row mail);
@@ -109,6 +112,9 @@ type box_view = {
 
 type verdict = As_asked | Wrong of string | Unread of string
 
+(* Empty: PKMN DATA flat, the hand's shadow on the first slot. Occupied: PKMN
+   DATA shows text. The species is not read: the ACE Pokémon (0x0351) shows a ?
+   picture and a garbled name. *)
 let box_view m =
   {
     panel_occupied = Pc_box_screen.panel_occupied m;

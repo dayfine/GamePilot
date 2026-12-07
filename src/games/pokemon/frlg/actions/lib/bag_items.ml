@@ -44,6 +44,9 @@ let pocket_of_item slug : Bag_screen.pocket =
   else if is_key_item slug then Key_items
   else Items
 
+(* The list scrolls as pokefirered's list_menu.c does: going down, the cursor
+   stops on the window's fourth row and the list moves under it, so each tap
+   past the first six rows shows one more on the bottom row. *)
 let taps_to_reveal k =
   if k < shown_rows then 0 else k - (shown_rows - 1) + scroll_row
 

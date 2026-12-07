@@ -1,36 +1,12 @@
-(** FireRed's story {!Pokemon_engine.Game.t}: [route] and [ready] events planned
-    and walked ({!Frlg_overworld}), a [step] onto a scene's tile
-    ({!Frlg_overworld.Route_step.step}), [talk], [answer] and [scene] settled
-    ({!Talk}), [train]'s trainer battles in a row ({!Trainer_battles}), a
-    [battle] a talk or scene started ({!Scene_battle}), [heal] and [save] events
-    ({!Heal_and_save}), the ["fly"] game action ({!Fly}), ["lift_floor"]
-    ({!Lift_ride}), ["ferry"] ({!Seagallop}), the ["grind"] one ({!Grind}, its
-    walks and heals this game's), ["capture"] ({!Capture} on {!Capture_steps};
-    its catches join the reckoned party), ["wild_rng"] ({!Wild_rng}),
-    ["save_game"] (save from the Start menu, what a hard reset boots from),
-    mg-05's ["prepare_berry_pp"] ({!Berry_pp}) and ["mail_glitch_double_battle"]
-    ({!Mail_glitch_battle}) and the shared ones ({!Game_actions}). The other
-    built-in kinds fail as [not_implemented] (repeats): they come from their own
-    libraries. A trainer who sees the player on a walk is fought with
-    {!Trainer_battles} too ({!Frlg_overworld.Route_walk}).
-
-    Between loop rounds, heal walks to the configured Center's nurse and talks
-    to her, save saves from the Start menu, and reload is the program's (an
-    emulator loads a state; a console would soft reset).
+(** FireRed's story {!Pokemon_engine.Game.t}: the plan's events and game actions
+    by name, each to its handler (in [overworld/], [battle/] and [rng/], on the
+    state they share, {!Checkpoint_state}). Built-in kinds no handler here takes
+    fail as [not_implemented]: they come from their own libraries.
 
     FireRed can't show where the player stands, so the position is reckoned: a
-    walk ends on its plan's tile, a Fly on the town's landing tile, a lift ride
-    below the floor's lift door, the Seagallop above the island harbor's sailor,
-    a step on the tile it presses onto, and after any other event that passes,
-    game actions included, the player is taken to be where its [declared_after]
-    says when that names one tile (the fork's StoryStepRunner). The party is
-    reckoned too ({!Party_roster}), from the config's or, when the config states
-    none, from the members' summaries read before the first action that finds a
-    member by its species ({!Party_reading}).
-
-    The handlers sit by job in [overworld/], [battle/] and [rng/], on the state
-    they share ({!Checkpoint_state}); this module holds the name to handler
-    table. *)
+    walk, Fly, lift or ferry ends where it lands, and any other event that
+    passes leaves the player on its [declared_after] tile (the fork's
+    StoryStepRunner). The party is reckoned too ({!Party_roster}). *)
 
 type config = Checkpoint_state.config = {
   world : Frlg_overworld.Frlg_steps.world;
@@ -61,9 +37,7 @@ type config = Checkpoint_state.config = {
           attempts ({!Rng_reset.Mgba} on mGBA, {!Rng_reset.Switch} on Switch).
       *)
   console_id : string option;
-      (** The console the run drives (its [consoles.json] id, from
-          [gamepilot run --console] or the controller board its [--serial]
-          names), whose Switch RNG calibration
+      (** The console's [consoles.json] id, whose Switch RNG calibration
           ({!Frlg_rng.Switch_rng_calibration}) the RNG actions load and update;
           [None] on mGBA, where an RNG action on the ["switch"] frame model
           fails as [no_console]. *)

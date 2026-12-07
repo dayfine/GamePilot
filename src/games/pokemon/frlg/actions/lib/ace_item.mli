@@ -3,13 +3,7 @@
     the code runs, the item x999 in the PC's item storage after, and the run's
     [withdraw] count moved to the bag. The item and the count are the run's
     options ([item], [withdraw]); each action starts and ends in the overworld
-    facing a Pokémon Center's PC. New, not in the fork, which has no ACE.
-
-    The bag's room is its count of the item plus [withdraw], at most
-    {!bag_most}. The pocket's free slot is not checked: the presets are all
-    balls, and the Poké Balls pocket (13 slots, pokefirered
-    [BAG_POKEBALLS_COUNT]) holds every one of the 12 kinds; a preset outside it
-    needs that check first. *)
+    facing a Pokémon Center's PC. New, not in the fork, which has no ACE. *)
 
 type game_steps = {
   storage : Item_storage.game_steps;  (** The PC's item storage. *)

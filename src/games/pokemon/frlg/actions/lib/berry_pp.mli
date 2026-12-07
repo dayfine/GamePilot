@@ -1,29 +1,10 @@
 (** The ["prepare_berry_pp"] game action: use up a lead's move in wild battles,
     so that a Leppa Berry held later restores the move's PP at the end of a
-    battle's first turn (mg-05a, Blastoise's Blizzard). Ported from the fork's
+    battle's first turn. Ported from the fork's
     Programs/MailGlitch/PokemonFRLG_MailGlitchBattle.cpp, its step that drains
-    the move's PP in wild battles (its Route 16 version): the lead must be
-    [species]; each wild battle is found by turning in place
-    ({!Spin_for_encounter}) and fought with [move] while it has PP, then with
-    [backup_move].
-
-    Where it differs, for want of readers:
-    - The fork finds each battle by turning in place, reading the player's
-      facing before each batch so no turn tap is a step. With no facing reader,
-      turning here can step the player off the grass. The battles are paced for
-      instead, one step [pace] and back on grass tiles ({!Pacing}, the fork's
-      capture method).
-    - The fork reads the move's PP off the summary and counts it down, stopping
-      after the battle its last PP goes in. With no PP digit reader here the
-      move is used until the game refuses it ("There's no PP left for this
-      move!", {!Pokemon_battle.Battle.Refused}) and the loop stops after that
-      battle: one battle more than the fork when the last PP went on a battle's
-      last turn.
-    - The fork checks each foe for a shiny, uses a Super Potion when the lead's
-      HP bar is under 80% and stops when the lead is poisoned. There is no
-      shiny, HP or status reader here, so none of the three is done.
-    - The fork's closing turn to the event's declared facing is left out (no
-      facing reader): mg-05a's next event is a Fly. *)
+    the move's PP: the lead must be [species]; each wild battle is fought with
+    [move] while it has PP, then with [backup_move]. Where it differs, for want
+    of facing, PP, HP, status and shiny readers: see the steps in the [.ml]. *)
 
 type plan = {
   species : string;

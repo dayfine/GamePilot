@@ -2,13 +2,7 @@
     from [src/games/pokemon/frlg/assets/ace_presets.json]
     (docs/design/FRLG-ACE-Execution.md, "Codes and the vetted table, as data").
     The names are the literal text typed on the naming screen, so what is typed
-    is what was reviewed. New, not in the fork, which has no ACE.
-
-    A code names the boxes every item shares and the boxes each item fills; the
-    table is refused when an item's boxes and its code's do not name Boxes 1 to
-    {!boxes} once each, or a name is empty, longer than
-    {!Naming_entry.box_name_chars}, only spaces, or holds a character the
-    keyboard does not type ({!Frlg_text.Naming_keyboard.chars}). *)
+    is what was reviewed. New, not in the fork, which has no ACE. *)
 
 type item = {
   slug : string;  (** ["master-ball"]: the run option's value. *)
