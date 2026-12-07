@@ -75,20 +75,10 @@ val walk :
   ends_on_foot:bool ->
   Sv_rules.Walk_args.t ->
   (Sv_rules.Walk_args.travel, Engine_run.Failure.cause) result
-(** Get from [from], how the player travels now, into the walk's [by]
-    ({!Travel_change.change}: Plus, or nothing when already there), press L once
-    when the walk [recenter]s ({!Camera_turn.recenter}), play the walk's legs,
-    route or sticks, then its end, and return how the player travels after it:
-    on foot through a door (the game allows no ride indoors), else the walk's
-    [by]. With [ends_on_foot] (the checkpoint's last walk), a ride is left at
-    the end. A walk that ends in a battle ({!Battle_start}) presses nothing
-    after it, [ends_on_foot] or not, returns its [by], and fights no wild battle
-    on its route. Each leg after the first is skipped when the talk has already
-    started (a dialog box, or no overworld); the walk to the dialog is not
-    ([walk_failed] after 20 s).
-
-    A mount the game refuses fails the walk with [mount_refused], the walk's
-    name in its message ({!Travel_change}). *)
+(** The walk from [from], how the player travels now: its [by]
+    ({!Travel_change}), [recenter], path and end. Returns how the player travels
+    after it: on foot through a door, or at the end with [ends_on_foot] unless
+    it ends in a battle. A route and a ride's leg fight wild battles. *)
 
 val dismount :
   game_steps -> name:string -> (unit, Engine_run.Failure.cause) result
