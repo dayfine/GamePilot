@@ -17,9 +17,8 @@
       probe of its icon's middle, 22x26 (assets/medicine-icon-*.png, cut from a
       1080p capture), in each row's window (858, 218 + 81 k, 66, 76). The icon's
       own row scores 0.0172 at most, every other row 0.0296 at least, shifts and
-      scaled-up 640x360 run frames included; the limit is 0.020. Templates cut
-      from scaled-up frames would miss on 1080p ones. Icons do not depend on the
-      game language.
+      scaled-up 640x360 run frames included; the limit is 0.020. The templates
+      are cut at 1080p. Icons do not depend on the game language.
 
     The description pane below the list names the item too, but in the game's
     language and font, so it is not read. *)

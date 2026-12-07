@@ -133,7 +133,7 @@ let emit_waiting ~wall_now_ms ~(on_phase : phase_cb) ?reanchor_at_ms
    locks a tight anchor or until [reanchor_margin_ms] before the open, whichever
    comes first; at that deadline it keeps the tightest anchor seen so far. The
    margin leaves the final plan its prep advances, the clock drift the
-   re-anchor removes (up to about 10 s) and the hand-off guard: a re-anchor
+   re-anchor removes (about 10 s in one measurement) and the hand-off guard: a re-anchor
    that watches past the open locks past the timeline start, where no model
    reaches the target. *)
 let reanchor_budget_seconds (p : Bdsp_blink_rng.Static_rng_trigger.plan) =

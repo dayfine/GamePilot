@@ -13,8 +13,9 @@ type target = {
 (* Colours of the panel (test/images/catch/exp-panel-latios.png), as channel
    shares (each over r + g + b). Headroom, as share distance, shifts
    included: the panel reads 0.033 or less off its card and strip, other
-   screens 0.109 or more; a white dialog near the floor's colour is ruled out
-   by its stddev (176 or more against the panel's 22, limit 60). *)
+   screens 0.109 or more (the limits under half that); off the floor 0.017
+   against a white dialog's 0.045 (limit 0.035), which its stddev (176 or
+   more, the panel's 22 or less, limit 60) also rules out. *)
 let card : target =
   {
     id = "bdsp_exp_card";

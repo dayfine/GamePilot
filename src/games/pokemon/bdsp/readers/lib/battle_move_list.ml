@@ -30,9 +30,9 @@ let rows = [ 0; 1; 2; 3 ]
 let band_id row = Printf.sprintf "bdsp_move_cell_%d" row
 let number_id row = Printf.sprintf "bdsp_move_pp_%d" row
 
-(* The PP number's red at none left, (206..241, 56..113, 58..95) at its core
-   red far over green, green and blue close. Yellow (red near
-   green) and orange (green far over blue) do not pass. *)
+(* The PP number's red at none left, (206..241, 56..113, 58..95) at its core:
+   red far over green, green and blue close. Yellow (red near green) and
+   orange (green far over blue) do not pass. *)
 let pp_red : Wire.Line_shares.test =
   [
     { weights = (1, -1, 0); op = Greater; value = 80 };
