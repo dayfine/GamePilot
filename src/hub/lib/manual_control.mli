@@ -1,10 +1,9 @@
 (** Driving a console by hand from the hub (docs/design/Hub-Manual-Control.md):
-    which consoles a person drives now, through which session's daemon, and when
-    each was last tapped. The console's claim is the truth: a console is driven
-    while the session named here holds its claim with a daemon up. The hub
-    starts a session on a Free console and stops it when the person leaves or
-    stops tapping; a session someone else started is driven and left running. A
-    console a run holds is refused. *)
+    which consoles a person drives, through which session's daemon. The claim is
+    the truth. The hub starts a session on a Free console (once more if it ends
+    before its daemon is up); when the person leaves or stops tapping, it is
+    kept while its watch page is open, then stopped. A session someone else
+    started is driven and left running. A console a run holds is refused. *)
 
 module Claim = Console_claim.Claim
 
@@ -17,6 +16,10 @@ type console_steps = {
   start_session : string -> (string, string) result;
       (** starts a session on the console, detached; its session ID, which
           starts with {!hub_session_prefix} *)
+  session_running : string -> bool;
+      (** whether the session last started on the console still runs *)
+  start_error : string -> string;
+      (** why the session last started on the console ended, from its output *)
   stop_session : string -> unit;
       (** asks whatever holds the console to stop (gamepilot stop) *)
   tap : port:int -> Wire.button -> (Wire.batch_done, string) result;
@@ -43,11 +46,13 @@ type t
 type timing = {
   idle_ms : int;  (** a console with no tap this long is left *)
   start_ms : int;  (** a session the hub started gets this long to come up *)
+  watch_ms : int;
+      (** a left session no watch page renews this long is stopped *)
 }
 (** Manual control's timeouts. *)
 
 val default_timing : timing
-(** Left after 5 minutes without a tap; 20 s for a session to start. *)
+(** Left after 5 minutes without a tap; 20 s for a session to start; 30 s. *)
 
 val hub_session_prefix : string
 (** ["hub-manual-"]: the start of the session ID of every session the hub starts
@@ -67,10 +72,11 @@ type action =
   | Press  (** one tap, the body naming the button *)
   | Stick  (** one stick tilt, the body naming the stick, tilt and hold *)
   | Leave  (** stop driving it *)
+  | Watch  (** its watch page is open: keeps a left session of the hub's up *)
 
 val action_of_path : string -> (string * action) option
 (** The console ID and action of [/api/consoles/<id>/manual/start], [.../press],
-    [.../stick] or [.../stop]; [None] for any other path. *)
+    [.../stick], [.../stop] or [.../watch]; [None] for any other path. *)
 
 val handle :
   t -> string -> action -> body:string -> (Yojson.Safe.t, int * string) result
@@ -80,11 +86,12 @@ val handle :
     20..1000 ms). [Error]: 400 bad input, 409 refused, 503 while starting. *)
 
 val sweep : t -> unit
-(** Leaves each console idle past [idle_ms], and forgets one whose session is
-    gone or never came up. *)
+(** Leaves each console idle past [idle_ms], stops the hub's left session no
+    watch page renewed for [watch_ms], and forgets one whose session is gone,
+    never came up, or failed [idle_ms] ago. *)
 
 val status_json : t option -> Manual_access.caller -> Yojson.Safe.t
-(** [GET /api/manual]: [access] (["off"], ["local"] or ["lan"]), [allowed]
-    (whether this caller may drive), and [consoles], each with [console],
-    [state] (["starting"], ["driving"] or ["leaving"]), [session], [ours],
-    [watch_port] and [last_press_ms] (null until known). *)
+(** [GET /api/manual]: [access] (["off"], ["local"], ["lan"]), [allowed], and
+    per console [console], [state] (["starting"], ["driving"], ["watching"],
+    ["leaving"], ["failed"]), [session], [ours], [watch_port], [last_press_ms]
+    and [error] (why it failed), each null when unknown. *)

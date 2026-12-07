@@ -79,3 +79,18 @@ let check_free (console : Console_config.console) =
       Error
         (Printf.sprintf "console %s is occupied outside GamePilot by %s"
            console.id (describe o))
+
+let on_port holders console =
+  Option.bind (serial_of console) (fun serial ->
+      List.find_opt (fun (h : holder) -> h.device = serial) holders)
+
+let unclaimed_board id (h : holder) =
+  Printf.sprintf
+    "console %s's controller board is already open by %s (pid %d), which holds \
+     no claim the hub can see: stop it, or start it with the hub's --runs-dir"
+    id h.command h.pid
+
+let check_unheld (console : Console_config.console) =
+  match on_port (probe [ console ]) console with
+  | None -> Ok ()
+  | Some h -> Error (unclaimed_board console.id h)

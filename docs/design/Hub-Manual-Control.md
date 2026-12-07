@@ -13,9 +13,15 @@ Take Control now sits on each console's card, beside **View**; the Drive by Hand
 the console being driven. Take Control is greyed out on a console a run holds, or one an app
 outside GamePilot has (below).
 
+Both open the console's watch page in the right state (2026-12-06): **View** on a console with a
+daemon (a session's or a run's) opens its watch page, watching; **Take Control** takes the console
+as below and opens its watch page in a new tab once the daemon is up, with `?drive=1` so the page
+drives (and `?ui=` when the hub is not on 47902). The watch page finds its console from the hub
+with or without the run's token, so its Drive by Hand pad and the gamepad work there.
+
 - **View** shows a console's live picture with nothing sent to it, no claim and no serial port
   opened (`src/hub/lib/console_view.mli`). The picture is, in order: the watch page of a GamePilot
-  daemon already on the console; the window of the outside app driving it, read by a view-only
+  daemon already on the console (opened in its own tab); the window of the outside app driving it, read by a view-only
   daemon (`gamepilot_daemon --backend view --window-pid`), so the capture card that app uses is
   never opened a second time; or, on a free Switch, its capture card through a daemon with no
   controller board, recording or keep-awake. A held console whose daemon is not up yet is refused,
@@ -39,8 +45,15 @@ console's claim (`claim.json`: the daemon's RPC port on 127.0.0.1, its watch por
 - **The console is Free**: the hub starts a session for the person, detached, as Launch starts a
   run: `gamepilot console watch --console ID` (with the hub's `--listen` and runs folder), with
   `GAMEPILOT_RUN_ID=hub-manual-<console>-<time>` so its claim names it as the hub's manual session.
-  The hub waits for the claim to name a daemon (the page shows "starting"), then drives it. When the
-  person leaves, the hub stops that session (`gamepilot stop --console ID`).
+  The session takes any free RPC port (`--port 0`; the claim names it). The hub waits for the claim
+  to name a daemon (the page shows "starting"), then drives it. A session that ends before its
+  daemon is up is started once more; if that one ends too, the console reads `failed` with the
+  daemon's last line, on the hub's panel and the watch page. When the person leaves, the session is
+  kept while its watch page is open (below), then stopped (`gamepilot stop --console ID`).
+- **A process already has the board open while the claim reads Free** (a daemon whose claim is in
+  another runs folder): refused, naming the process, so no second daemon is started on a busy
+  serial port. `--runs-dir` sets `$GAMEPILOT_RUNS` for every `gamepilot` command, so a session
+  started with the hub's runs folder holds its claim where the hub reads it.
 - **A run holds the console**: refused, naming the run. Taking over a running program is a Stop
   (`Console-Control.md`, "Who holds the input lease"); the person stops the run first.
 - **Off, or reserved for someone else**: refused with the note (`Console_access.admit`, as the hub's
@@ -60,10 +73,14 @@ refuse it as they refuse any holder:
   the same and exits 1.
 - A session the hub did not start already holds the claim. When step 4's borrowing lands, the
   session refuses to yield while a person holds its daemon's input lease or the hub drives it.
-- **Idle timeout**: a hub session with no tap for 5 minutes is stopped, as if the person had left.
+- **Idle timeout**: a console with no tap for 5 minutes is left, as if the person had left.
   The daemon's input lease also lapses (its `ttl_ms`), so keep-awake can press again.
-- **Leaving**: the panel's Leave button, closing the panel or the tab (a `keepalive` request), or
-  the console's Stop.
+- **Leaving**: the panel's Leave button, the watch page's Leave Control, closing the panel or the
+  tab (a `keepalive` request), or the console's Stop. Leaving gives the lease back. The hub's own
+  session then reads `watching` and stays up while a watch page of it is open: the page posts
+  `manual/watch` at each 5 s poll, and the hub stops the session once 30 s pass without one. While
+  it stays, the console is still held, so a launch there waits until the page closes or is
+  refused with the session named. Take Control again drives it.
 - **The hub restarts** (it updates itself from main): a hub session keeps running, as runs do; the
   new hub finds it by its claim's ID and times it out from its own start.
 
@@ -73,11 +90,12 @@ The browser posts to the hub; the hub speaks JSON-RPC to the daemon.
 
 | Hub route | Does |
 |---|---|
-| `GET /api/manual` | whether control is on and from where, and each console's manual state (`off`, `starting`, `driving`, with the session's ID and watch port and the last tap's time) |
+| `GET /api/manual` | whether control is on and from where, and each console's manual state (`starting`, `driving`, `watching`, `leaving`, `failed`, with the session's ID and watch port, the last tap's time and why it failed) |
 | `POST /api/consoles/<id>/manual/start` | takes the console as above; `starting` or `driving` |
 | `POST /api/consoles/<id>/manual/press` | `{"button": "A"}`: one tap; answers when the daemon has pressed it |
 | `POST /api/consoles/<id>/manual/stick` | `{"stick": "left", "x": 0, "y": 1, "hold_ms": 100}`: one stick tilt (x, y in -1..1, +x right, +y up; `hold_ms` 20..1000); answers when the daemon has held it |
-| `POST /api/consoles/<id>/manual/stop` | leaves; stops the hub's session |
+| `POST /api/consoles/<id>/manual/stop` | leaves; the hub's session is kept while watched |
+| `POST /api/consoles/<id>/manual/watch` | the console's watch page is open: keeps the hub's left session up |
 
 A person driving a daemon gets one connection to it, opened at the first tap and kept until they
 leave (2026-12-06; `src/hub/lib/daemon_tap.mli`): `hello`, then `lease.acquire` (owner
@@ -178,9 +196,9 @@ The hub listens on 0.0.0.0 with no login, and a tap moves a real console, so:
 - **Off by default**: `gamepilot ui --manual-control local|lan` turns it on. Without it, the panel
   is hidden and the routes answer 403 "manual control is off". The production hub's login item does
   not pass it, so merging this changes nothing on the shared consoles until someone turns it on.
-- **Localhost only** with `local`: start, press and stop are refused (403) unless the request comes
+- **Localhost only** with `local`: the manual POSTs are refused (403) unless the request comes
   from 127.0.0.1 or ::1. `lan` accepts any peer, for driving from another machine at home.
-- **No cross-site posts**: the three POSTs need the header `X-GamePilot-Control: 1`. A page on
+- **No cross-site posts**: the manual POSTs need the header `X-GamePilot-Control: 1`. A page on
   another site cannot send it without a CORS preflight, which the hub never answers.
 - The hub never shows a watch token: the stream needs none, and the hub drives the daemon over RPC.
 - Every tap is in the daemon's wire log with its owner (`hub-manual:<OS user>`), and the session's

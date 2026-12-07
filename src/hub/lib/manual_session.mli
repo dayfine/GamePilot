@@ -17,8 +17,13 @@ val session_argv :
   listen:string option ->
   string list
 (** The [gamepilot] arguments of a session on the console: [console watch] with
-    the hub's runs folder and [consoles.json], and [--listen] when the hub
-    listens beyond 127.0.0.1. *)
+    the hub's runs folder and [consoles.json], its RPC port any free one (the
+    claim names it), and [--listen] when the hub listens beyond 127.0.0.1. *)
+
+val start_error_of_output : string -> string
+(** Why a session's output says it ended before its daemon was up: the daemon's
+    last own line (["daemon: cannot bind ..."]), else the last line that is not
+    the board's or the session's own, ignoring the usage text after it. *)
 
 val hub_console_steps : Run_manager.t -> Manual_control.console_steps
 (** {!Manual_control.console_steps} on the consoles in the hub's

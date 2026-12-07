@@ -18,6 +18,7 @@ type fake = {
   mutable released : int list;  (** the ports whose lease was given back *)
   mutable now : int;
   mutable refusal : string option;  (** what [admit] says, if it refuses *)
+  mutable running : bool;  (** whether the session started last still runs *)
 }
 
 let new_fake () =
@@ -30,6 +31,7 @@ let new_fake () =
     released = [];
     now = 1_000;
     refusal = None;
+    running = true;
   }
 
 let claim_of f console =
@@ -48,6 +50,8 @@ let fake_console_steps f : Manual_control.console_steps =
       (fun console ->
         f.started <- console :: f.started;
         Ok ("hub-manual-" ^ console ^ "-1"));
+    session_running = (fun _ -> f.running);
+    start_error = (fun console -> console ^ ": daemon: cannot bind");
     stop_session = (fun console -> f.stopped <- console :: f.stopped);
     tap =
       (fun ~port button ->
@@ -97,6 +101,16 @@ let strings = [%show: string list]
 let member key = function
   | `Assoc fields -> List.assoc_opt key fields
   | _ -> None
+
+let consoles_of json =
+  match member "consoles" json with Some (`List l) -> l | _ -> []
+
+let state_of m =
+  match
+    consoles_of (Manual_control.status_json (Some m) Manual_access.nobody)
+  with
+  | [ c ] -> (member "state" c, member "error" c)
+  | _ -> (None, None)
 
 let start_free_starts_session _ =
   let f = new_fake () in
@@ -224,13 +238,54 @@ let gone_session_releases_lease _ =
   Manual_control.sweep m;
   assert_that f.released (equal_to ~printer:ints [ 5000 ])
 
-let leave_stops_ours _ =
-  let f = new_fake () in
+let watch_ms = Manual_control.default_timing.watch_ms
+
+(* The hub's session driven, then left: kept for its watch page. *)
+let left_ours f =
   let m = manual f in
   ignore (Manual_control.handle m "b" Start ~body:"");
   session_up f "b";
+  ignore (Manual_control.handle m "b" Press ~body:press_a);
   ignore (Manual_control.handle m "b" Leave ~body:"");
+  m
+
+let leave_keeps_ours_watching _ =
+  let f = new_fake () in
+  let m = left_ours f in
+  Manual_control.sweep m;
+  assert_that
+    (f.stopped, f.released, fst (state_of m))
+    (equal_to ([], [ 5000 ], Some (`String "watching")))
+
+let unwatched_ours_stopped _ =
+  let f = new_fake () in
+  let m = left_ours f in
+  f.now <- f.now + watch_ms + 1;
+  Manual_control.sweep m;
   assert_that f.stopped (equal_to ~printer:strings [ "b" ])
+
+let watch_keeps_ours_up _ =
+  let f = new_fake () in
+  let m = left_ours f in
+  f.now <- f.now + watch_ms;
+  ignore (Manual_control.handle m "b" Watch ~body:"");
+  f.now <- f.now + watch_ms;
+  Manual_control.sweep m;
+  assert_that f.stopped is_empty
+
+let tap_after_leave_refused _ =
+  let f = new_fake () in
+  let m = left_ours f in
+  assert_that
+    (code (Manual_control.handle m "b" Press ~body:press_a))
+    (is_error_and_holds (equal_to ~printer:int_printer 409))
+
+let start_after_leave_drives_again _ =
+  let f = new_fake () in
+  let m = left_ours f in
+  ignore (Manual_control.handle m "b" Start ~body:"");
+  ignore (Manual_control.handle m "b" Press ~body:press_a);
+  assert_that (List.length f.taps, f.started) (equal_to (2, [ "b" ]))
 
 let idle_stops_ours _ =
   let f = new_fake () in
@@ -238,6 +293,9 @@ let idle_stops_ours _ =
   ignore (Manual_control.handle m "b" Start ~body:"");
   session_up f "b";
   f.now <- f.now + Manual_control.default_timing.idle_ms + 1;
+  Manual_control.sweep m;
+  assert_that (fst (state_of m)) (is_some_and (equal_to (`String "watching")));
+  f.now <- f.now + watch_ms + 1;
   Manual_control.sweep m;
   assert_that f.stopped (equal_to ~printer:strings [ "b" ])
 
@@ -324,9 +382,6 @@ let action_of_stick_path _ =
     (Manual_control.action_of_path "/api/consoles/b/manual/stick")
     (is_some_and (equal_to ("b", Manual_control.Stick)))
 
-let consoles_of json =
-  match member "consoles" json with Some (`List l) -> l | _ -> []
-
 let adopts_earlier_hub_session _ =
   let f = new_fake () in
   session_up f "b";
@@ -347,6 +402,81 @@ let gone_session_forgotten _ =
   assert_that
     (consoles_of (Manual_control.status_json (Some m) Manual_access.nobody))
     is_empty
+
+(* The hub's session ended before its daemon was up (the board busy, its port
+   taken): started once more, then the console reads failed with why. *)
+let ended_session_started_again _ =
+  let f = new_fake () in
+  let m = manual f in
+  ignore (Manual_control.handle m "b" Start ~body:"");
+  f.running <- false;
+  assert_that (fst (state_of m)) (is_some_and (equal_to (`String "starting")));
+  assert_that f.started (equal_to ~printer:strings [ "b"; "b" ])
+
+let ended_twice_fails_with_why _ =
+  let f = new_fake () in
+  let m = manual f in
+  ignore (Manual_control.handle m "b" Start ~body:"");
+  f.running <- false;
+  ignore (state_of m);
+  assert_that (state_of m)
+    (equal_to
+       (Some (`String "failed"), Some (`String "b: daemon: cannot bind")));
+  assert_that
+    (Manual_control.handle m "b" Press ~body:press_a)
+    (is_error_and_holds (equal_to (409, "b: daemon: cannot bind")))
+
+let start_after_failure_starts_anew _ =
+  let f = new_fake () in
+  let m = manual f in
+  ignore (Manual_control.handle m "b" Start ~body:"");
+  f.running <- false;
+  ignore (state_of m);
+  ignore (state_of m);
+  f.running <- true;
+  ignore (Manual_control.handle m "b" Start ~body:"");
+  assert_that (state_of m) (equal_to (Some (`String "starting"), Some `Null));
+  assert_that (List.length f.started) (equal_to ~printer:int_printer 3)
+
+let session_output =
+  String.concat "\n"
+    [
+      "[Console] console-a: session hub-manual-console-a-1";
+      "the daemon exited: board: DTR = 1, RTS = 1";
+      "board: [RSC]: CHECKSUM MISMATCH: Received bad data from device: bytes = \
+       29";
+      "daemon: switch, capture 0, 1920x1080 at 60.00 fps";
+      "daemon: cannot bind 127.0.0.1:47900";
+      "board: [RSC]: CHECKSUM MISMATCH: Received bad data from device: bytes = \
+       12";
+      "usage:";
+      "daemon: not this one";
+    ]
+
+let start_error_names_daemon_line _ =
+  assert_that
+    (Manual_session.start_error_of_output session_output)
+    (equal_to "daemon: cannot bind 127.0.0.1:47900")
+
+let session_takes_any_port _ =
+  let argv =
+    Manual_session.session_argv ~console:"console-a" ~runs_dir:"/r"
+      ~config_path:"/c.json" ~listen:None
+  in
+  assert_that argv
+    (equal_to ~printer:strings
+       [
+         "console";
+         "watch";
+         "--console";
+         "console-a";
+         "--runs-dir";
+         "/r";
+         "--config";
+         "/c.json";
+         "--port";
+         "0";
+       ])
 
 let action_of_press_path _ =
   assert_that
@@ -468,7 +598,13 @@ let () =
            "a run's console starts no session" >:: run_starts_no_session;
            "Off or a reservation refuses" >:: start_refused_by_admit;
            "leaving keeps someone else's session" >:: others_session_not_stopped;
-           "leaving stops the hub's session" >:: leave_stops_ours;
+           "leaving keeps the hub's session for its watch page"
+           >:: leave_keeps_ours_watching;
+           "a left session no page watches is stopped"
+           >:: unwatched_ours_stopped;
+           "a watch page keeps a left session up" >:: watch_keeps_ours_up;
+           "a tap after leaving is 409" >:: tap_after_leave_refused;
+           "start after leaving drives again" >:: start_after_leave_drives_again;
            "leaving someone else's session gives its lease back"
            >:: leave_releases_others_session;
            "leaving before any input gives nothing back"
@@ -476,13 +612,21 @@ let () =
            "an idle console's lease is given back" >:: idle_releases_lease;
            "a gone session's lease is given back"
            >:: gone_session_releases_lease;
-           "an idle console is left" >:: idle_stops_ours;
+           "an idle console is left, then stopped unwatched" >:: idle_stops_ours;
            "a tap restarts the idle time" >:: tap_keeps_awake;
            "leaving while starting stops nothing yet"
            >:: leave_while_starting_waits;
            "a left session is stopped once up" >:: left_session_stopped_once_up;
            "an earlier hub's session is adopted" >:: adopts_earlier_hub_session;
            "a gone session is forgotten" >:: gone_session_forgotten;
+           "an ended session is started once more"
+           >:: ended_session_started_again;
+           "ending twice reads failed with why" >:: ended_twice_fails_with_why;
+           "start after a failure starts anew"
+           >:: start_after_failure_starts_anew;
+           "a session's error is its daemon's line"
+           >:: start_error_names_daemon_line;
+           "a session takes any free port" >:: session_takes_any_port;
            "the press path" >:: action_of_press_path;
            "a tilt reaches the session's daemon" >:: stick_reaches_daemon;
            "a right-stick tilt reaches the daemon"
