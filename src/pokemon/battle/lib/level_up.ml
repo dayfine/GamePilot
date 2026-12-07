@@ -159,9 +159,8 @@ let prompt r =
   else if r.game_steps.open_list () then on_list r
   else Error "the list to forget from did not show"
 
-(* The next member in slot order that levelled, after the last scene's. In a
-   context that shows no stats window, no member is known to have
-   levelled: the next member after the last scene's, whoever it is. *)
+(* The next member in slot order after the last scene's that levelled, or
+   simply the next one when none is known to have (no stats window). *)
 let next_levelled r =
   let after = Option.value r.last_scene ~default:(-1) in
   let n = Array.length r.members in
