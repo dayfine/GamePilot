@@ -29,6 +29,9 @@ type console_steps = {
     (Wire.batch_done, string) result;
       (** one stick tilted for [hold_ms] on the daemon at that RPC port
           ({!Daemon_tap.tilt}) *)
+  release : port:int -> unit;
+      (** the person left the daemon at that RPC port: its input lease is given
+          back ({!Daemon_tap.close}) *)
   now_ms : unit -> int;  (** Unix time in ms *)
 }
 (** What manual control reads and does on the consoles. *)

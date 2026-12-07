@@ -681,6 +681,12 @@ LeaseAcquireParams decode_lease_acquire(const pa::JsonObject& params) {
       throw RpcError(kInvalidParams, "ttl_ms must be positive");
     }
   }
+  if (const pa::JsonValue* take = params.get_value("take_over")) {
+    if (!take->is_boolean()) {
+      throw RpcError(kInvalidParams, "take_over must be a boolean");
+    }
+    lease.take_over = take->to_boolean_default();
+  }
   return lease;
 }
 

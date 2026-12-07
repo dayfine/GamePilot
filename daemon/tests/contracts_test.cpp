@@ -282,7 +282,13 @@ void check_requests(const std::map<std::string, pa::JsonValue>& files) {
       decode_request(files.at("35-lease_acquire.request.json"));
   CHECK(acquire.method == "lease.acquire");
   const LeaseAcquireParams lease = decode_lease_acquire(acquire.params);
-  CHECK(lease.owner == "ctl:bring-up" && lease.ttl_ms == 30000);
+  CHECK(lease.owner == "ctl:bring-up" && lease.ttl_ms == 30000 &&
+        !lease.take_over);
+  const LeaseAcquireParams take = decode_lease_acquire(
+      decode_request(files.at("70-lease_acquire.take_over.request.json"))
+          .params);
+  CHECK(take.owner == "hub-manual:difan" && take.ttl_ms == 300000 &&
+        take.take_over);
   const Request release =
       decode_request(files.at("37-lease_release.request.json"));
   CHECK(release.method == "lease.release");
@@ -755,7 +761,7 @@ int main() {
   const auto files = load_contracts();
   // One per protocol/v1 golden file. The checks below index files by name,
   // so they run only when every one is there.
-  constexpr std::size_t kGoldenFiles = 69;
+  constexpr std::size_t kGoldenFiles = 70;
   CHECK(files.size() == kGoldenFiles);
   if (files.size() == kGoldenFiles) {
     check_requests(files);

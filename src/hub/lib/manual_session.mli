@@ -3,7 +3,8 @@
     claims read under the hub's runs folder, a session started as
     [gamepilot console watch --console ID] in the background with a session ID
     of its own, stopped with [gamepilot stop --console ID], and each tap through
-    {!Daemon_tap} as the hub's owner. *)
+    one {!Daemon_tap.link} per driven daemon as the hub's owner, kept until the
+    person leaves. *)
 
 val owner : unit -> string
 (** ["hub-manual:"] and the OS user ({!Console_claim.Owner.current}): the input

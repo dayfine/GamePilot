@@ -20,6 +20,19 @@ std::optional<LeaseHolder> InputLease::acquire(int connection,
   return std::nullopt;
 }
 
+std::optional<LeaseHolder> InputLease::take_over(int connection,
+                                                 const std::string& owner,
+                                                 const std::string& client,
+                                                 double ttl_ms, double now_ms) {
+  std::optional<LeaseHolder> taken;
+  if (holder_ && holder_->connection != connection) {
+    taken = holder_;
+    holder_.reset();
+  }
+  acquire(connection, owner, client, ttl_ms, now_ms);
+  return taken;
+}
+
 std::optional<LeaseHolder> InputLease::input(int connection,
                                              const std::string& client,
                                              double now_ms) {

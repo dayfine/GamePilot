@@ -15,6 +15,7 @@ type fake = {
   mutable stopped : string list;
   mutable taps : (int * string) list;  (** port, button *)
   mutable tilts : (int * string * int) list;  (** port, stick, hold_ms *)
+  mutable released : int list;  (** the ports whose lease was given back *)
   mutable now : int;
   mutable refusal : string option;  (** what [admit] says, if it refuses *)
 }
@@ -26,6 +27,7 @@ let new_fake () =
     stopped = [];
     taps = [];
     tilts = [];
+    released = [];
     now = 1_000;
     refusal = None;
   }
@@ -55,6 +57,7 @@ let fake_console_steps f : Manual_control.console_steps =
       (fun ~port side _ ~hold_ms ->
         f.tilts <- (port, Daemon_tap.string_of_side side, hold_ms) :: f.tilts;
         Ok tap_done);
+    release = (fun ~port -> f.released <- port :: f.released);
     now_ms = (fun () -> f.now);
   }
 
@@ -176,6 +179,50 @@ let others_session_not_stopped _ =
   ignore (Manual_control.handle m "b" Start ~body:"");
   ignore (Manual_control.handle m "b" Leave ~body:"");
   assert_that f.stopped is_empty
+
+let ints = [%show: int list]
+
+(* Take Control of a session someone else started (a manual watch session):
+   it is driven in place, nothing stopped, and leaving gives its daemon's
+   lease back so keep-awake and other tools get the console again. *)
+let leave_releases_others_session _ =
+  let f = new_fake () in
+  let m = manual f in
+  hold f "b" (holder R.Session "manual-20261206-101500");
+  ignore (Manual_control.handle m "b" Start ~body:"");
+  ignore (Manual_control.handle m "b" Press ~body:press_a);
+  ignore (Manual_control.handle m "b" Press ~body:press_a);
+  assert_that f.released is_empty;
+  ignore (Manual_control.handle m "b" Leave ~body:"");
+  assert_that (f.released, f.stopped) (equal_to ([ 5000 ], []))
+
+let leave_before_input_releases_nothing _ =
+  let f = new_fake () in
+  let m = manual f in
+  hold f "b" (holder R.Session "manual-20261206-101500");
+  ignore (Manual_control.handle m "b" Start ~body:"");
+  ignore (Manual_control.handle m "b" Leave ~body:"");
+  assert_that f.released (equal_to ~printer:ints [])
+
+let idle_releases_lease _ =
+  let f = new_fake () in
+  let m = manual f in
+  hold f "b" (holder R.Session "manual-20261206-101500");
+  ignore (Manual_control.handle m "b" Start ~body:"");
+  ignore (Manual_control.handle m "b" Press ~body:press_a);
+  f.now <- f.now + Manual_control.default_timing.idle_ms + 1;
+  Manual_control.sweep m;
+  assert_that f.released (equal_to ~printer:ints [ 5000 ])
+
+let gone_session_releases_lease _ =
+  let f = new_fake () in
+  let m = manual f in
+  hold f "b" (holder R.Session "manual-20261206-101500");
+  ignore (Manual_control.handle m "b" Start ~body:"");
+  ignore (Manual_control.handle m "b" Press ~body:press_a);
+  Hashtbl.remove f.claims "b";
+  Manual_control.sweep m;
+  assert_that f.released (equal_to ~printer:ints [ 5000 ])
 
 let leave_stops_ours _ =
   let f = new_fake () in
@@ -422,6 +469,13 @@ let () =
            "Off or a reservation refuses" >:: start_refused_by_admit;
            "leaving keeps someone else's session" >:: others_session_not_stopped;
            "leaving stops the hub's session" >:: leave_stops_ours;
+           "leaving someone else's session gives its lease back"
+           >:: leave_releases_others_session;
+           "leaving before any input gives nothing back"
+           >:: leave_before_input_releases_nothing;
+           "an idle console's lease is given back" >:: idle_releases_lease;
+           "a gone session's lease is given back"
+           >:: gone_session_releases_lease;
            "an idle console is left" >:: idle_stops_ours;
            "a tap restarts the idle time" >:: tap_keeps_awake;
            "leaving while starting stops nothing yet"

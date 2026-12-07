@@ -330,9 +330,11 @@ type call = Jsonrpc_call.call =
           release and starts this batch in their place, the buttons both hold
           staying held (the fork's command dispatched over a running one) *)
   | Status  (** the daemon's health; served to every client *)
-  | Lease_acquire of { owner : string; ttl_ms : int option }
+  | Lease_acquire of { owner : string; ttl_ms : int option; take_over : bool }
       (** takes the input lease for this connection, or renews it; [ttl_ms]
-          defaults to the daemon's (60 s) *)
+          defaults to the daemon's (60 s); [take_over] (v1.28) takes it from
+          another connection holding it (a person's Take Control over a tool),
+          sent only when [true] *)
   | Lease_release
   | Shutdown
       (** (v1.23) every button released and the daemon ended: its holder's way

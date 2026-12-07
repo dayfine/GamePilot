@@ -1,4 +1,4 @@
-# Wire protocol v1.27
+# Wire protocol v1.28
 
 JSON-RPC 2.0 between the OCaml programs (client) and the daemon (server). The golden files in this
 folder are the spec: the daemon's tests parse every file and the OCaml tests decode and re-encode
@@ -39,6 +39,10 @@ the share of a box's pixels passing a test of linear channel comparisons per row
 and `core.find@1`, blobs found by the fork's fixed pipeline (colour filter, waterfill, size filter,
 scores) (`46-subscribe.line_shares_find.request.json`, `47-frame.line_shares_find.notification.json`).
 `hello` lists both. A v1.12 program never subscribes them.
+v1.28 adds `take_over` to `lease.acquire` (see Input lease,
+`70-lease_acquire.take_over.request.json`): optional, default `false`; with `true` the lease is taken
+from another connection that holds it rather than refused, for a person's Take Control over a tool
+(padbridge, `gamepilot ctl`). A v1.27 client never sends it.
 v1.27 adds `core.motion_flow@1` (see Probe kinds, `68-subscribe.motion_flow.request.json`,
 `69-frame.motion_flow.notification.json`): grid phase-correlation optical flow between consecutive
 evaluated frames, returning picture-normalized displacement (`dx`, `dy`), median cell `speed`,
@@ -148,7 +152,7 @@ size) every v1.1 message means the same in v1.2.
 | `submit` | `batch_id`, optional `start_at_t_ms` (>= 0, absolute time on the daemon clock), `commands`: list of {`press`: buttons, optional `left_stick` and `right_stick`, `hold_ms`, `cooldown_ms`} or {`wait_ms`} | `batch_id`, `start_seq` |
 | `cancel` | {} or {`then`: {`batch_id`, `commands`}} | `released_seq`: drops queued commands and releases all buttons; with `then` (v1.15), releases none and runs that batch in their place, its `batch_done` as a submit's |
 | `status` | {} | `t_ms`, `backend` (its `kind`), `client` (the lease holder's `hello` name, else the oldest connection's, or `null`), `clients` (connections now), `lease` (below, or `null`), `fidelity`, `threads`, `ring`, `gaps` (below) |
-| `lease.acquire` | `owner` (a label for people), optional `ttl_ms` (default 60000) | `lease` {`owner`, `client`, `held_ms`, `ttl_ms`} |
+| `lease.acquire` | `owner` (a label for people), optional `ttl_ms` (default 60000), optional `take_over` (v1.28) | `lease` {`owner`, `client`, `held_ms`, `ttl_ms`} |
 | `lease.release` | {} | `released`: whether this connection held it |
 | `shutdown` | {} | `shutting_down`: `true`; then every button is released and the daemon ends (v1.23) |
 | `keepawake.set` | `seconds` (0..86400; 0 = off), `key` (a button, or `RStickNudge`) | `seconds`, `key`: the setting in force from now; the idle window starts again (v1.26) |
@@ -222,6 +226,9 @@ drives (`daemon/src/input_lease.h`).
 - Input or an acquire from anyone else gets error -32004 `input lease held by OWNER`, whose `data`
   is the lease: `owner`, `client` (the holder's `hello` name), `held_ms` (since it took it),
   `ttl_ms` (`39-error.lease_held.response.json`).
+- An acquire with `take_over: true` (v1.28, `70`) is never refused: it takes the lease from its
+  holder, whose queued commands are dropped and buttons released, and whose next input gets -32004
+  naming the new owner. The hub's Drive by Hand sends it; programs never do.
 - The lease ends when its connection disconnects (its queued commands are dropped and buttons
   released), sends `lease.release` (`37`, `38`; queued commands run on), or sends no input for
   `ttl_ms`. Batches still queued or running count as input, so a program's long batch keeps it.

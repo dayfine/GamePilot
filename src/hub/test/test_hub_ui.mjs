@@ -733,10 +733,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // The fake daemon: answers hello, lease.acquire and submit, sends each
 // submit's batch_done at seq 42, and refuses a press of Home as mGBA does.
+// [connections]: how many were opened and how many have closed. With
+// [state.refuseNextSubmit], the next submit is refused as a lease another
+// client took (the hub's lease lapsed and padbridge took it).
 async function startFakeDaemon() {
   const net = await import('node:net');
   const received = [];
+  const connections = { opened: 0, closed: 0 };
+  const state = { refuseNextSubmit: false };
   const server = net.createServer((sock) => {
+    connections.opened += 1;
+    sock.on('close', () => { connections.closed += 1; });
     let buf = '';
     const reply = (m) => sock.write(JSON.stringify(m) + '\n');
     sock.on('data', (chunk) => {
@@ -755,6 +762,10 @@ async function startFakeDaemon() {
               viewport: { x: 0, y: 0, w: 1, h: 1 }, game_size: { width: 240, height: 160 } } } });
         } else if (msg.method === 'lease.acquire') {
           reply({ jsonrpc: '2.0', id: msg.id, result: { lease: { owner: p.owner, client: 'x', held_ms: 0, ttl_ms: 60000 } } });
+        } else if (msg.method === 'submit' && state.refuseNextSubmit) {
+          state.refuseNextSubmit = false;
+          reply({ jsonrpc: '2.0', id: msg.id, error: { code: -32004, message: 'input lease held by padbridge:me',
+            data: { owner: 'padbridge:me', client: 'padbridge', held_ms: 10, ttl_ms: 30000 } } });
         } else if (msg.method === 'submit' && p.commands[0].press.includes('Home')) {
           reply({ jsonrpc: '2.0', id: msg.id, error: { code: -32602, message: 'backend mgba has no button Home',
             data: { backend: 'mgba', button: 'Home' } } });
@@ -771,7 +782,7 @@ async function startFakeDaemon() {
     sock.on('error', () => {});
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  return { port: server.address().port, received, close: () => server.close() };
+  return { port: server.address().port, received, connections, state, close: () => server.close() };
 }
 
 async function freePort() {
@@ -905,6 +916,54 @@ test('Manual control: a keydown lights its cap, reaches the daemon as a tap, and
     assert.deepEqual(submits[0].params.commands, [{ press: ['A'], hold_ms: 100, cooldown_ms: 50 }]);
     const lease = hub.daemon.received.find((m) => m.method === 'lease.acquire');
     assert.match(lease.params.owner, /^hub-manual:/);
+  } finally {
+    await hub.stop();
+  }
+});
+
+test('Manual control: Take Control of a manual session holds one connection and takes the lease over until Leave',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub(['--manual-control', 'local']);
+  try {
+    const page = loadPageAgainst(hub.base);
+    await page.sandbox.refreshAll();
+    await waitFor('the card\'s Take Control', async () => takeControlOnCard(page));
+    await page.sandbox.manualStart('b');
+    for (const code of ['KeyX', 'KeyZ', 'ArrowUp']) {
+      const before = logLines(page).length;
+      page.key(code);
+      await waitFor('the log line', async () => logLines(page).length === before + 1);
+    }
+    const daemon = hub.daemon;
+    assert.equal(daemon.received.filter((m) => m.method === 'submit').length, 3);
+    assert.equal(daemon.received.filter((m) => m.method === 'hello').length, 1);
+    const leases = daemon.received.filter((m) => m.method === 'lease.acquire');
+    assert.equal(leases.length, 1);
+    assert.equal(leases[0].params.take_over, true);
+    assert.equal(daemon.connections.opened, 1);
+    assert.equal(daemon.connections.closed, 0);
+    await page.sandbox.manualLeave();
+    await waitFor('the connection to close', async () => daemon.connections.closed === 1);
+  } finally {
+    await hub.stop();
+  }
+});
+
+test('Manual control: a lease another client took while it lapsed is taken back and the tap still lands',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub(['--manual-control', 'local']);
+  try {
+    const page = loadPageAgainst(hub.base);
+    await page.sandbox.refreshAll();
+    await waitFor('the card\'s Take Control', async () => takeControlOnCard(page));
+    await page.sandbox.manualStart('b');
+    hub.daemon.state.refuseNextSubmit = true;
+    page.key('KeyX');
+    await waitFor('the log line', async () => logLines(page).length === 1);
+    assert.match(logLines(page)[0], /class="ok">A · seq 42/);
+    const leases = hub.daemon.received.filter((m) => m.method === 'lease.acquire');
+    assert.equal(leases.length, 2);
+    assert.ok(leases.every((m) => m.params.take_over === true));
   } finally {
     await hub.stop();
   }

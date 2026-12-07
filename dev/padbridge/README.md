@@ -36,7 +36,9 @@ broken. Letting everything go sends a plain `cancel`, which releases all, and af
 nothing held it sends `lease.release` so other tools can drive.
 
 If someone else holds the input lease (error -32004, e.g. a program run on the console), padbridge
-prints who and stops: stop that first, then start it again.
+prints who and stops: stop that first, then start it again. A person's Take Control (Drive by Hand)
+on the hub or the watch page takes the lease from padbridge (protocol v1.28 `take_over`), so it
+stops then too.
 
 ## HOME
 

@@ -33,23 +33,27 @@ val client_name : string
 val run :
   ?client:string ->
   ?lease:string * int option ->
+  ?take_over:bool ->
   transport ->
   (unit -> 'a) ->
   'a
 (** Sends [hello] (as [client], default {!client_name}), takes the input lease
     when [lease] gives its owner and ttl (contracts v1.9: else the first input
     takes it, owned by [client]; a refusal raises [Effects.Rpc_error] before the
-    program starts), then runs the program with the effects handled. Raises
-    [Effects.Rpc_error], [Effects.Disconnected] or [Protocol_error]. After the
-    daemon's [stop], every wait on the game ([submit], [race], [await], and the
-    first results of a [subscribe]) raises [Effects.Stop_requested] into the
-    program; plain requests (saves, [unsubscribe]) still run, so the program's
-    failure path works. [show_plan], [show_log] and [show_run] go out as
-    [watch.plan], [watch.log] and [watch.run] notifications. *)
+    program starts; with [take_over], default [false], it and every
+    [Effects.renew_lease] take the lease from another holder instead, v1.28),
+    then runs the program with the effects handled. Raises [Effects.Rpc_error],
+    [Effects.Disconnected] or [Protocol_error]. After the daemon's [stop], every
+    wait on the game ([submit], [race], [await], and the first results of a
+    [subscribe]) raises [Effects.Stop_requested] into the program; plain
+    requests (saves, [unsubscribe]) still run, so the program's failure path
+    works. [show_plan], [show_log] and [show_run] go out as [watch.plan],
+    [watch.log] and [watch.run] notifications. *)
 
 val run_with_backend :
   ?client:string ->
   ?lease:string * int option ->
+  ?take_over:bool ->
   transport ->
   (Wire.backend -> 'a) ->
   'a

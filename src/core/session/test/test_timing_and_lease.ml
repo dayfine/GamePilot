@@ -35,7 +35,7 @@ let fake_daemon script =
                (Wire.Notification (Wire.Batch_done { batch_id; seq = 10; t_ms })))
             queue;
           Printf.sprintf {|{"batch_id":%S,"start_seq":1}|} batch_id
-      | Wire.Lease_acquire { owner; ttl_ms } ->
+      | Wire.Lease_acquire { owner; ttl_ms; _ } ->
           lease_result owner (Option.value ttl_ms ~default:60000)
       | _ -> "{}")
   in
@@ -96,7 +96,7 @@ let () =
   let acquires =
     List.rev !sent
     |> List.filter_map (function
-         | Wire.Request { call = Wire.Lease_acquire { owner; ttl_ms }; _ } ->
+         | Wire.Request { call = Wire.Lease_acquire { owner; ttl_ms; _ }; _ } ->
              Some (owner, ttl_ms)
          | _ -> None)
   in
@@ -107,3 +107,20 @@ let () =
         ("bdsp-rng", Some 45000);
         ("bdsp-rng", Some 90000);
       ])
+
+let () =
+  (* 4. take_over (v1.28) goes on the first lease.acquire and every renewal,
+     and only when asked. *)
+  let take_overs ?take_over () =
+    let transport, sent = fake_daemon [] in
+    Session.run ~lease:("hub-manual:me", None) ?take_over transport (fun () ->
+        Effects.renew_lease ());
+    List.rev !sent
+    |> List.filter_map (function
+         | Wire.Request { call = Wire.Lease_acquire { take_over; _ }; _ } ->
+             Some take_over
+         | _ -> None)
+  in
+  expect "take_over on every acquire when asked"
+    (take_overs ~take_over:true () = [ true; true ]);
+  expect "no take_over by default" (take_overs () = [ false; false ])

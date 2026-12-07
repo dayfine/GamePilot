@@ -26,6 +26,7 @@
 #include <atomic>
 #include <cstdint>
 #include <deque>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -144,6 +145,8 @@ class Server {
                                         const std::string& method);
   void clear_input();
   void replace_input();
+  // Runs a board call whose failure must not end the daemon: logs it.
+  static void try_backend(const char* what, const std::function<void()>& call);
   // Throws switch_button_refusal() when a press names a Switch-only button,
   // or switch_stick_refusal() when it tilts a stick, and the backend is not
   // the Switch.

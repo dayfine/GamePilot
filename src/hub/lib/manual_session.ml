@@ -67,6 +67,29 @@ let start_session st console =
        ~env:[ "GAMEPILOT_RUN_ID=" ^ session ]
        ~out:(out_file console))
 
+(* One link per daemon a person drives, kept between inputs so the hub holds
+   the console's input lease until they leave ({!Daemon_tap}); a link whose
+   daemon went is replaced at the next input. *)
+let links : (int, Daemon_tap.link) Hashtbl.t = Hashtbl.create 2
+
+let link ~port =
+  match Hashtbl.find_opt links port with
+  | Some l when Daemon_tap.alive l -> l
+  | Some _ | None ->
+      let l =
+        Daemon_tap.connect ~port ~owner:(owner ())
+          ~ttl_ms:Manual_control.default_timing.idle_ms
+      in
+      Hashtbl.replace links port l;
+      l
+
+let release ~port =
+  Option.iter
+    (fun l ->
+      Hashtbl.remove links port;
+      Daemon_tap.close l)
+    (Hashtbl.find_opt links port)
+
 let hub_console_steps st : Manual_control.console_steps =
   {
     read_claim = read_claim st;
@@ -77,9 +100,10 @@ let hub_console_steps st : Manual_control.console_steps =
       (fun console -> ignore (Run_manager.stop_console st console ~force:false));
     tap =
       (fun ~port button ->
-        Daemon_tap.tap ~port ~owner:(owner ()) Daemon_tap.default_tap button);
+        Daemon_tap.tap (link ~port) Daemon_tap.default_tap button);
     tilt =
       (fun ~port side stick ~hold_ms ->
-        Daemon_tap.tilt ~port ~owner:(owner ()) side stick ~hold_ms);
+        Daemon_tap.tilt (link ~port) side stick ~hold_ms);
+    release;
     now_ms;
   }

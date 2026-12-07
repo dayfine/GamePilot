@@ -16,6 +16,7 @@ type console_steps = {
     Wire.stick ->
     hold_ms:int ->
     (Wire.batch_done, string) result;
+  release : port:int -> unit;
   now_ms : unit -> int;
 }
 
@@ -33,6 +34,7 @@ type entry = {
   mutable seen_up : bool;  (** its session has been seen with a daemon up *)
   mutable leaving : bool;
       (** left while its session was starting: stopped once it is up *)
+  mutable driven_port : int option;  (** its lease is held until the end *)
 }
 
 type t = {
@@ -58,6 +60,7 @@ let new_entry ?(seen_up = false) t ~session ~ours =
     last_press_ms = None;
     seen_up;
     leaving = false;
+    driven_port = None;
   }
 
 let adopt t (console, (state : Claim.state)) =
@@ -151,12 +154,19 @@ let take t console =
       in
       Ok (new_entry t ~session ~ours:true)
 
+(* Forgets a console, giving back the lease its inputs held. *)
+let forget t console e =
+  Option.iter (fun port -> t.steps.release ~port) e.driven_port;
+  e.driven_port <- None;
+  Hashtbl.remove t.entries console
+
 let start t console =
   match Hashtbl.find_opt t.entries console with
   | Some e when phase t console e <> Gone ->
       e.leaving <- false;
       Ok (console_json t console e)
-  | _ ->
+  | stale ->
+      Option.iter (forget t console) stale;
       let* e = take t console in
       Hashtbl.replace t.entries console e;
       Ok (console_json t console e)
@@ -167,9 +177,9 @@ let end_entry t console e =
   match phase t console e with
   | Starting when e.ours -> e.leaving <- true
   | Driving _ when e.ours ->
-      t.steps.stop_session console;
-      Hashtbl.remove t.entries console
-  | Driving _ | Starting | Gone -> Hashtbl.remove t.entries console
+      forget t console e;
+      t.steps.stop_session console
+  | Driving _ | Starting | Gone -> forget t console e
 
 let leave t console =
   let found = Hashtbl.find_opt t.entries console in
@@ -209,13 +219,18 @@ let driven_port t console =
   | Starting ->
       Error (http_unavailable, "console " ^ console ^ "'s session is starting")
   | Gone ->
-      Hashtbl.remove t.entries console;
+      forget t console e;
       conflict ("console " ^ console ^ "'s session has ended")
   | Driving d -> Ok (e, d.port)
 
 (* Sends one input to the console's daemon and marks the console pressed. *)
 let send t console send_to_port =
   let* e, port = driven_port t console in
+  (* A new daemon on the console: the old one's lease is given back. *)
+  (match e.driven_port with
+  | Some old when old <> port -> t.steps.release ~port:old
+  | Some _ | None -> ());
+  e.driven_port <- Some port;
   let* done_ =
     Result.map_error (fun e -> (http_conflict, e)) (send_to_port port)
   in
