@@ -35,8 +35,7 @@ let tiles = 4
 
 (* Tile k's left edge and the tiles' pitch, in the frame; the cursor's frame
    runs along the tile's top, its art fills the middle. The row scrolls a whole
-   tile at a time, so these four slots stay put whatever the scroll (console B,
-   2026-11-25: the same edges unscrolled and scrolled). A part tile at either
+   tile at a time, so these four slots stay put whatever the scroll. A part tile at either
    edge of a scrolled row lies outside the picture and is not read; the cursor
    never rests on one (the row scrolls to keep its tile whole). The edge and
    pitch are in thousandths of the frame width (see [tile_x]). *)
@@ -65,11 +64,8 @@ let cursor_id k = Printf.sprintf "home.cursor%d" k
 let art_id k = Printf.sprintf "home.tile%d" k
 
 (* The cursor frame's cyan. It pulses: dim, its pixels read about
-   (20, 165, 220); at its brightest about (120 to 130, 255, 255), so a red
-   limit of 120 lost it (console B, 2026-11-25: [cursor on tile none] on
-   HOME). The limits sit clear of both ends of the pulse: with every limit
-   12 tighter or looser, console B's captures read the same
-   (0.34 at least above the cursor's tile, 0.00 above the others). *)
+   (20, 165, 220); at its brightest about (120 to 130, 255, 255). The limits
+   sit clear of both ends of the pulse: 12 tighter or looser reads the same. *)
 type rgb_bounds = {
   r_min : int;
   g_min : int;
@@ -210,16 +206,13 @@ let is_home ~icons g =
   | None -> false
   | Some white -> home_detail ~scale:1. ~icons g && home_flat g white
 
-(* Dimmed, the dark theme's grey (51 a channel lit) reads 8 on console B: a
-   flat band between black and the lit grey, the detail limits scaled by it.
-   The band's floor does not tell black from dimmed: console B's black (the
-   capture card's, a launch or a fade) reads 21 (14 to 57 shifted, test/images'
-   black-between-game-screens), inside the band with the dimmed HOME's 24
-   (16 to 60 shifted). The detail tells them apart: black's boxes are flat
-   (stddev 0), the dimmed HOME's 31 at least against scaled limits of 20 at
-   most. The floor only keeps those limits above 0, which an all-black picture
-   would otherwise meet; 8, half the dimmed HOME's lowest, leaves it clear of
-   both. *)
+(* Dimmed, the dark theme's grey (51 a channel lit) reads 8: a flat band
+   between black and the lit grey, the detail limits scaled by it. The band's
+   floor does not tell black from dimmed (both read about 20); the detail does:
+   black's boxes are flat (stddev 0), the dimmed HOME's 31 at least against
+   scaled limits of 20 at most. The floor only keeps those limits above 0,
+   which an all-black picture would otherwise meet; 8, half the dimmed HOME's
+   lowest, leaves it clear of both. *)
 let is_home_dimmed ~icons g =
   let total = sum (g "home.bottom_row").mean in
   total >= dimmed.min_sum && total < dimmed.max_sum && home_flat g false
@@ -273,13 +266,9 @@ let lit m =
   | Home _ -> true
   | Home_dimmed | User_select | Elsewhere -> false
 
-(* Black is dark and flat. Console B's black (test/images'
-   black-between-game-screens) reads 21 on the whole picture, 14 to 57 with its
-   colors shifted (10% toward grey the highest), its stddev 0; the darkest
-   pictures after it, the dimmed HOME 41 at least but with a stddev of 47 at
-   least (46 and 41 on test/images' copy, redacted to the probed boxes over
-   its own mean colour), the launch's Game Freak intro 104 at least. Each limit
-   sits midway. *)
+(* Black is dark and flat: 57 at most, shifted, its stddev 0; the dimmed HOME
+   is as dark but its stddev 41 at least, and the launch's intro reads 104 at
+   least. Each limit sits midway. *)
 let black m =
   match stats m picture_id with
   | Some s ->

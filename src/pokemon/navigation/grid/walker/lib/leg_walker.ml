@@ -12,10 +12,8 @@ exception Interrupted_too_often of string
 let default_max_interruptions = 5
 
 (* How soon after a hold starts a sign's message shows, at the latest, when the
-   hold bumps into it: about two walking tiles, however fast the player moves.
-   Running, 3 tiles were 399ms, and the Pallet Town sign spoke 353 to 726ms
-   into each hold south, which was held into it 6 times (Switch,
-   2026-11-13 18:29, 12.03 pallet_shore). *)
+   hold bumps into it: about two walking tiles, however fast the player moves
+   (running, a sign spoke up to 726 ms into a hold of 3 tiles' 399 ms). *)
 let blocked_message_window_ms = 800
 
 (* A message on the way lags the step that set it off by about two tiles, so
@@ -58,8 +56,7 @@ let hold walker ~hold_watchers (leg : Leg_spec.t) hold_ms =
 
 (* Whether [leg], held again after an interrupt, was interrupted again soon:
    something on the way that speaks, like a sign, stops every hold. A wild
-   battle is luck, however soon it comes (two in a row on Route 8's grass,
-   Switch, 2026-11-24): it never says the way is blocked. *)
+   battle is luck, however soon it comes: it never says the way is blocked. *)
 let blocked (leg : Leg_spec.t) ~interruptions held =
   let window =
     max (leg.tile_ms * blocked_window_tiles) blocked_message_window_ms

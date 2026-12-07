@@ -75,8 +75,8 @@ let on_console (o : options) ~console_id ~kind ~id body =
        ~busy:(fun e -> Ok (Console_hold.busy_exit e))
        (body c))
 
-(* The folder is the checkpoint's on this console: park on console A and on
-   console B at once keep apart. *)
+(* The folder is the checkpoint's on this console: parks on two consoles at
+   once keep apart. *)
 let with_console (o : options) ~console_id ~checkpoint body =
   let run (c : Console_config.console) target =
     let folder = checkpoint ^ "-" ^ c.id in

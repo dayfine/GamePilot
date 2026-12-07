@@ -48,8 +48,8 @@ type game_steps = {
       (** answers a look, then waits [wait_ms]; a game that only watches just
           waits. Returns the first frame of the wait that showed a warp
           ({!Facts.shows_warp}), if one did: a whole warp (fade out, black, fade
-          in) is over in under a second, so the next look alone can miss it
-          (mg-04a testing run 1 on console B, 2026-11-24: the Escape Rope's). *)
+          in, as an Escape Rope's) is over in under a second, so the next look
+          alone can miss it. *)
   flee_battle : unit -> bool;
       (** a battle started: flees a wild one and returns true, or returns false
           for one that ends the settle (a trainer's after their talk) *)

@@ -53,18 +53,11 @@ let colour_probes =
       (message_id, message);
     ]
 
-(* Headroom on console B's captures (test/images/delete-save, with their
-   shifted versions): the three blue frame edges read blue minus red 184 at
-   least (166 shifted) against 100, green minus red 130 (117) against 60, and
-   stddevs 25 (28) against 50; every other box's blue minus red is 29 at most.
-   The red button reads red minus green 197 (177 shifted) against 120, red
-   minus blue 255 (229) against 150, stddev 0 against 30; every other box's red
-   minus green is 12 at most. Inside the OK button sums 114 (102 to 141
-   shifted) against 200, stddev 1 against 20; the message row's stddev is 198
-   (178) against 100. Z-A's icon scores 0.0021 at most on its pages, shifted,
-   against 0.02, and 0.043 at least on every other capture. FireRed's icon,
-   made from the game list's (no FireRed page was captured), is untested on
-   its own page: Z-A's icon made the same way scores 0.0054 on Z-A's page. *)
+(* Headroom, shifted captures included: the blue frame edges' blue over red
+   166 against 100, the red button's red over green 177 against 120, the OK
+   button's sum 141 against 200; every other box's blue over red is 29 at most
+   and red over green 12 at most. Z-A's icon scores 0.0021 at most on its pages against 0.02. FireRed's
+   icon is cut from the game list's, so it has no capture of its own page. *)
 let blue_min_over_red = 100.
 let green_min_over_red = 60.
 let edge_max_stddev = 50.

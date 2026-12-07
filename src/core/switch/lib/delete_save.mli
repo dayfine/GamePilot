@@ -1,8 +1,8 @@
-(** Deleting one game's save data from System Settings (console B,
-    2026-11-15/25, on a firmware whose Data Management lists Delete Save Data
-    last): fixed presses, holds and waits, in two steps so that a person looks
-    before anything is deleted. The screens are read by {!Delete_save_screen},
-    on the whole frame (the daemon's [native] viewport).
+(** Deleting one game's save data from System Settings (on a firmware whose Data
+    Management lists Delete Save Data last): fixed presses, holds and waits, in
+    two steps so that a person looks before anything is deleted. The screens are
+    read by {!Delete_save_screen}, on the whole frame (the daemon's [native]
+    viewport).
 
     The game is told by its icon; each game page, the Caution screen and the
     success popup are read before going on, and the steps stop with an error,

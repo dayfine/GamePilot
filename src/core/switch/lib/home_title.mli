@@ -9,8 +9,7 @@
 
     The title is read on the whole frame (the daemon's [native] viewport):
     left-aligned from x 125 while the row has not scrolled, over the selected
-    tile once it has (console B, 2026-11-25: "Pokémon: Let's Go, Pikachu!" at x
-    1230 to 1815). *)
+    tile once it has. *)
 
 val window : Wire.box
 (** The title row: the whole width, y 206 to 278 of the 1920x1080 frame, so a

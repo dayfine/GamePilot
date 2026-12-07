@@ -2,10 +2,9 @@
     ({!Home_title}): HOME from a game leaves the cursor on the running game's
     tile, whose title HOME writes over the row. A runner's check, before an
     attempt that does not follow a pass, that the console runs the game the run
-    is for (console A holds two games of one family, 2026-12-05: a run for one
-    played the other's save). New here, no fork code: the fork's programs trust
-    the operator to have started the right game. The console is left in the game
-    it was found in, matching or not. *)
+    is for (a console may hold two games of one family). New here, no fork code:
+    the fork's programs trust the operator to have started the right game. The
+    console is left in the game it was found in, matching or not. *)
 
 type title = {
   name : string;  (** The game, for the log and errors. *)

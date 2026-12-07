@@ -188,7 +188,7 @@ type policy = {
       (** Whether the Bag holds a configured heal for {!Heal_active}. [false]:
           {!Heal_active} is never chosen, and a member below its HP floor keeps
           to the other steps (FRLG names no heal row: its Items pocket's first
-          row may be anything, a Rare Candy on console B, 2026-11-30). *)
+          row may be anything). *)
   medicines : string list;
       (** HP medicines by name in the order preferred (e.g. Full Restore, then
           Max Potion): once the active member is at half HP or below, the first
