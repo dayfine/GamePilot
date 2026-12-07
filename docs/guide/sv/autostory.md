@@ -152,7 +152,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 03.05-klawf-titan | Klawf, the Stony Cliff Titan |
 | 04.01-ride-to-artazon | Ride to Artazon |
 
-<!-- plans: 77f745fb4d4c -->
+<!-- plans: 00b05bf1985c -->
 <!-- /generated -->
 
 ## When it stops

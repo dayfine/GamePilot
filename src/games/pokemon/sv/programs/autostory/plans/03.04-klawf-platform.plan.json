@@ -18,7 +18,7 @@
         "why": "the road north toward the cliff; Klawf starts its climb to the platform when the walk stops below it",
         "args": {
           "map": "mesagoza_artazon",
-          "by": "on_foot",
+          "by": "ride",
           "route": [
             {
               "name": "path_ne",
@@ -39,7 +39,7 @@
         "why": "the canyon road east of the cliff, up to the Titan's platform",
         "args": {
           "map": "mesagoza_artazon",
-          "by": "on_foot",
+          "by": "ride",
           "route": [
             {
               "name": "canyon_mouth",
