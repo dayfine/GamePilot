@@ -151,7 +151,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 03.04-klawf-platform | Up the canyon to Klawf's platform |
 | 03.05-klawf-titan | Klawf, the Stony Cliff Titan |
 
-<!-- plans: b74c88b98b98 -->
+<!-- plans: 93f83021fa1f -->
 <!-- /generated -->
 
 ## When it stops
