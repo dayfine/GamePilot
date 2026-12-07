@@ -4,7 +4,8 @@
   test_flying_taxi
   test_talk_facing
   test_wooloo_push
-  test_wooloo_progress)
+  test_wooloo_progress
+  test_wooloo_herd)
  (deps ../../readers/test/fixtures/wooloo.probes.jsonl)
  (libraries
   ounit2
