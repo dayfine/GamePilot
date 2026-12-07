@@ -1,0 +1,29 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts in control on the centre circle of Kabu's gym mission field, where 04.37 saves. Each of the three patches of tall grass has a gym trainer by a wild Fire Pokémon; walking up to the trainer starts a battle against the wild one, the trainer's Pokémon on the player's side. A catch scores 2 points, a knock-out by the player's Pokémon 1, one by the trainer's none; five end the mission. The mission can be saved between battles, so each patch is its own checkpoint, this one the east patch.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.38-motostoke-gym-mission",
+    "title": "Motostoke Stadium: catch the east patch's Sizzlipede in Kabu's gym mission",
+    "events": [
+      {
+        "id": "east_patch",
+        "kind": "game_action",
+        "action": "grass_battles",
+        "time_limit_s": 240,
+        "why": "East from the centre circle through the cones' gap into the east patch, where the gym trainer starts the battle at once. X then A throws a Poké Ball at the wild Sizzlipede; a catch scores 2 points, and one that breaks free is knocked out with the lead's first move for 1. Control returns after the commentator's box.",
+        "args": {
+          "enter": [90, 2200],
+          "battles": 1,
+          "max_legs": 4,
+          "catch": true
+        }
+      }
+    ]
+  }
+}
