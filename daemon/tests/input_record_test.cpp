@@ -120,6 +120,18 @@ std::string read_line(Socket& socket, LineBuffer& buffer) {
   return {};
 }
 
+std::string read_until(Socket& socket, LineBuffer& buffer,
+                       std::string_view needle) {
+  for (int i = 0; i < 400; i++) {
+    const std::string line = read_line(socket, buffer);
+    if (line.find(needle) != std::string::npos) {
+      return line;
+    }
+  }
+  CHECK(false);
+  return {};
+}
+
 void test_tsv_formatting() {
   CHECK(input_record_header(1796526549309LL) ==
         "# t_ms\tleft_x\tleft_y\tright_x\tright_y\tbuttons "
@@ -140,39 +152,43 @@ void test_tsv_formatting() {
 
 void test_input_record_lazy_and_dedup() {
   const std::string dir = temp_dir("unit");
-  InputRecord rec(dir, 1700000000000.0);
+  {
+    InputRecord rec(dir, 1700000000000.0);
 
-  // Neutral before any input creates no file.
-  rec.record(10, 0, Sticks{});
-  rec.release(20);
-  CHECK(!fs::exists(dir + "/inputs.tsv"));
-  CHECK(!rec.held());
-  CHECK(rec.count() == 0);
+    // Neutral before any input creates no file.
+    rec.record(10, 0, Sticks{});
+    rec.release(20);
+    CHECK(!fs::exists(dir + "/inputs.tsv"));
+    CHECK(!rec.held());
+    CHECK(rec.count() == 0);
 
-  // Press A, then renew A (deduped), then tilt left stick, then release.
-  const KeyMask a = button_mask("A");
-  rec.record(100, a, Sticks{});
-  rec.record(5100, a, Sticks{});  // padbridge 5 s renewal: unchanged
-  CHECK(rec.held());
-  CHECK(rec.count() == 1);
+    // Press A, then renew A (deduped), then tilt left stick, then release.
+    const KeyMask a = button_mask("A");
+    rec.record(100, a, Sticks{});
+    rec.record(5100, a, Sticks{});  // padbridge 5 s renewal: unchanged
+    CHECK(rec.held());
+    CHECK(rec.count() == 1);
 
-  Sticks up;
-  up.left = {0.0, 1.0};
-  rec.record(5200, a, up);
-  rec.record(5300, a, up);  // repeated stick tilt: unchanged
-  rec.release(5500);
-  rec.release(5600);  // already neutral: unchanged
-  CHECK(!rec.held());
-  CHECK(rec.count() == 3);
+    Sticks up;
+    up.left = {0.0, 1.0};
+    rec.record(5200, a, up);
+    rec.record(5300, a, up);  // repeated stick tilt: unchanged
+    rec.release(5500);
+    rec.release(5600);  // already neutral: unchanged
+    CHECK(!rec.held());
+    CHECK(rec.count() == 3);
+  }
 
   const auto lines = split_lines(read_file(dir + "/inputs.tsv"));
   CHECK(lines.size() == 4);
-  CHECK(lines[0] ==
-        "# t_ms\tleft_x\tleft_y\tright_x\tright_y\tbuttons "
-        "(unix start 1700000000000)");
-  CHECK(lines[1] == "100\t0.0\t0.0\t0.0\t0.0\tA");
-  CHECK(lines[2] == "5200\t0.0\t1.0\t0.0\t0.0\tA");
-  CHECK(lines[3] == "5500\t0.0\t0.0\t0.0\t0.0\t");
+  if (lines.size() == 4) {
+    CHECK(lines[0] ==
+          "# t_ms\tleft_x\tleft_y\tright_x\tright_y\tbuttons "
+          "(unix start 1700000000000)");
+    CHECK(lines[1] == "100\t0.0\t0.0\t0.0\t0.0\tA");
+    CHECK(lines[2] == "5200\t0.0\t1.0\t0.0\t0.0\tA");
+    CHECK(lines[3] == "5500\t0.0\t0.0\t0.0\t0.0\t");
+  }
 }
 
 void test_frame_stream_gating_and_cap() {
@@ -198,12 +214,12 @@ void test_frame_stream_gating_and_cap() {
     // Activate: frames are recorded until the cap is hit.
     stream.set_recording_active(true);
     CHECK(stream.recording_active());
-    for (int i = 0; i < 20; i++) {
+    for (int i = 0; i < 100; i++) {
       const double t = 1000.0 + i * 200.0;
       if (stream.wants_frame(i + 10, t)) {
         stream.offer(img, i + 10, t);
       }
-      std::this_thread::sleep_for(std::chrono::milliseconds(15));
+      std::this_thread::sleep_for(std::chrono::milliseconds(20));
       if (stream.record_capped()) {
         break;
       }
@@ -230,50 +246,53 @@ void test_server_on_input_recording_and_keepawake() {
   opts.record_input_tail_ms = 80;
   opts.keepawake = KeepAwakeOptions{/*idle_ms=*/40, /*key=*/"B"};
 
-  Server server(backend, opts, clock);
-  std::atomic<bool> stop{false};
-  std::thread loop([&] { server.run(stop); });
+  {
+    Server server(backend, opts, clock);
+    std::atomic<bool> stop{false};
+    std::thread loop([&] { server.run(stop); });
 
-  // Wait long enough for keep-awake to fire while idle: no inputs.tsv and no
-  // frames/ should be written.
-  std::this_thread::sleep_for(std::chrono::milliseconds(120));
-  CHECK(!fs::exists(dir + "/inputs.tsv"));
-  CHECK(!fs::exists(dir + "/frames/index.jsonl"));
+    // Wait long enough for keep-awake to fire while idle: no inputs.tsv and no
+    // frames/ should be written.
+    std::this_thread::sleep_for(std::chrono::milliseconds(120));
+    CHECK(!fs::exists(dir + "/inputs.tsv"));
+    CHECK(!fs::exists(dir + "/frames/index.jsonl"));
 
-  // Connect as a hand-driving client: acquire lease, tap A, hold left stick
-  // with cancel+then + renewal, then plain cancel.
-  Socket client = connect_local(server.port());
-  LineBuffer buf;
-  send_line(client,
-            R"({"jsonrpc":"2.0","id":1,"method":"hello","params":{"protocol":1,"client":"padbridge"}})");
-  (void)read_line(client, buf);
-  send_line(client,
-            R"({"jsonrpc":"2.0","id":2,"method":"lease.acquire","params":{"owner":"padbridge:test","ttl_ms":30000}})");
-  (void)read_line(client, buf);
-  send_line(client,
-            R"({"jsonrpc":"2.0","id":3,"method":"submit","params":{"batch_id":"b1","commands":[{"press":["A"],"hold_ms":30,"cooldown_ms":20}]}})");
-  (void)read_line(client, buf);
-  std::this_thread::sleep_for(std::chrono::milliseconds(80));
+    // Connect as a hand-driving client: acquire lease, tap A (waiting for
+    // batch_done so it finishes even if a keep-awake press was ahead of it),
+    // hold left stick with cancel+then + renewal, then plain cancel.
+    Socket client = connect_local(server.port());
+    LineBuffer buf;
+    send_line(client,
+              R"({"jsonrpc":"2.0","id":1,"method":"hello","params":{"protocol":1,"client":"padbridge"}})");
+    (void)read_until(client, buf, "\"id\":1");
+    send_line(client,
+              R"({"jsonrpc":"2.0","id":2,"method":"lease.acquire","params":{"owner":"padbridge:test","ttl_ms":30000}})");
+    (void)read_until(client, buf, "\"id\":2");
+    send_line(client,
+              R"({"jsonrpc":"2.0","id":3,"method":"submit","params":{"batch_id":"b1","commands":[{"press":["A"],"hold_ms":40,"cooldown_ms":30}]}})");
+    (void)read_until(client, buf, "\"batch_id\":\"b1\"");
+    (void)read_until(client, buf, "\"method\":\"batch_done\"");
 
-  // padbridge-style hold + renewal of the same state + release.
-  send_line(client,
-            R"({"jsonrpc":"2.0","id":4,"method":"cancel","params":{"then":{"batch_id":"p1","commands":[{"press":["B"],"left_stick":[0,1],"hold_ms":5000,"cooldown_ms":0}]}}})");
-  (void)read_line(client, buf);
-  std::this_thread::sleep_for(std::chrono::milliseconds(40));
-  send_line(client,
-            R"({"jsonrpc":"2.0","id":5,"method":"cancel","params":{"then":{"batch_id":"p2","commands":[{"press":["B"],"left_stick":[0,1],"hold_ms":5000,"cooldown_ms":0}]}}})");
-  (void)read_line(client, buf);
-  std::this_thread::sleep_for(std::chrono::milliseconds(40));
-  send_line(client, R"({"jsonrpc":"2.0","id":6,"method":"cancel","params":{}})");
-  (void)read_line(client, buf);
-  send_line(client,
-            R"({"jsonrpc":"2.0","id":7,"method":"lease.release","params":{}})");
-  (void)read_line(client, buf);
-  client.close();
+    // padbridge-style hold + renewal of the same state + release.
+    send_line(client,
+              R"({"jsonrpc":"2.0","id":4,"method":"cancel","params":{"then":{"batch_id":"p1","commands":[{"press":["B"],"left_stick":[0,1],"hold_ms":5000,"cooldown_ms":0}]}}})");
+    (void)read_until(client, buf, "\"id\":4");
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    send_line(client,
+              R"({"jsonrpc":"2.0","id":5,"method":"cancel","params":{"then":{"batch_id":"p2","commands":[{"press":["B"],"left_stick":[0,1],"hold_ms":5000,"cooldown_ms":0}]}}})");
+    (void)read_until(client, buf, "\"id\":5");
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    send_line(client, R"({"jsonrpc":"2.0","id":6,"method":"cancel","params":{}})");
+    (void)read_until(client, buf, "\"id\":6");
+    send_line(client,
+              R"({"jsonrpc":"2.0","id":7,"method":"lease.release","params":{}})");
+    (void)read_until(client, buf, "\"id\":7");
+    client.close();
 
-  std::this_thread::sleep_for(std::chrono::milliseconds(100));
-  stop.store(true);
-  loop.join();
+    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    stop.store(true);
+    loop.join();
+  }
 
   // Frames were recorded while driving.
   CHECK(fs::exists(dir + "/frames/index.jsonl"));
@@ -283,12 +302,18 @@ void test_server_on_input_recording_and_keepawake() {
   // collapsed), release. No keep-awake B press before client connected.
   const auto lines = split_lines(read_file(dir + "/inputs.tsv"));
   CHECK(lines.size() == 5);
-  CHECK(lines[0].starts_with(
-      "# t_ms\tleft_x\tleft_y\tright_x\tright_y\tbuttons (unix start "));
-  CHECK(lines[1].ends_with("\t0.0\t0.0\t0.0\t0.0\tA"));
-  CHECK(lines[2].ends_with("\t0.0\t0.0\t0.0\t0.0\t"));
-  CHECK(lines[3].ends_with("\t0.0\t1.0\t0.0\t0.0\tB"));
-  CHECK(lines[4].ends_with("\t0.0\t0.0\t0.0\t0.0\t"));
+  if (lines.size() == 5) {
+    CHECK(lines[0].starts_with(
+        "# t_ms\tleft_x\tleft_y\tright_x\tright_y\tbuttons (unix start "));
+    CHECK(lines[1].ends_with("\t0.0\t0.0\t0.0\t0.0\tA"));
+    CHECK(lines[2].ends_with("\t0.0\t0.0\t0.0\t0.0\t"));
+    CHECK(lines[3].ends_with("\t0.0\t1.0\t0.0\t0.0\tB"));
+    CHECK(lines[4].ends_with("\t0.0\t0.0\t0.0\t0.0\t"));
+  } else {
+    for (std::size_t i = 0; i < lines.size(); i++) {
+      std::fprintf(stderr, "inputs.tsv[%zu]: %s\n", i, lines[i].c_str());
+    }
+  }
 }
 
 void test_servable_inputs_tsv() {
@@ -305,5 +330,5 @@ int main() {
   test_frame_stream_gating_and_cap();
   test_server_on_input_recording_and_keepawake();
   test_servable_inputs_tsv();
-  return 0;
+  return TEST_RESULT();
 }
