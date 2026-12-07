@@ -1,8 +1,5 @@
 (** Which processes have a file or port open, from [lsof -F pcn], which reads
-    the kernel's open-file table and never opens anything itself: the hub's
-    check that no app outside GamePilot holds a console's serial port
-    (Console_occupant), the process on a port a daemon could not bind, and the
-    name of a daemon a dead holder left behind. *)
+    the kernel's open-file table and never opens anything itself. *)
 
 type t = {
   pid : int;
