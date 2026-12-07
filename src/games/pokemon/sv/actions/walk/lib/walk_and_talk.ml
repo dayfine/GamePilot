@@ -167,7 +167,7 @@ let play_stick steps move =
   Ok ()
 
 let play_sticks steps ~name moves =
-  Timed_hold.in_turn
+  Move_sequence.play
     ~stop:(fun () -> (steps.read_screen ()).dialog <> No_dialog)
     ~on_stop:(fun () ->
       log steps ~name "reached the talk; the sticks left are skipped.")
@@ -203,7 +203,7 @@ let play_leg steps ~name ~by ~until ({ angle_deg; walk_ms } : Walk.leg) =
   else Ok (send_forward ~by steps.submit ~hold_ms:walk_ms)
 
 let play_legs steps ~name ~by ~until legs =
-  Timed_hold.in_turn
+  Move_sequence.play
     ~stop:(fun () -> talk_started steps)
     ~on_stop:(fun () ->
       log steps ~name "reached the talk; the legs left are skipped.")

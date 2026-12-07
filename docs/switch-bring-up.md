@@ -5,8 +5,8 @@ loaded, a capture card and a PABotBase2 controller board ([Getting started](gett
 sets up the hardware).
 
 Run one step at a time, from the repo root after a daemon build, and stop at the first step that
-fails. Steps 2 to 6 use `PORT` (the board's serial port) and `INDEX` (the capture card), found in
-step 1.
+fails. Steps 3 to 6 use `PORT` (the board's serial port) and `INDEX` (the capture card), found in
+step 2.
 
 ## 1. Free the console
 
@@ -22,27 +22,53 @@ Nothing may hold the serial port afterwards:
 Find `PORT` (the board's serial device) and `INDEX` (the capture card's index or device path).
 Neither step opens a device.
 
-### macOS (with a Computer Control profile)
+### macOS
+
+With a Computer Control profile:
 
     GAMEPILOT_LAB_PROFILE=".../SerialPrograms/Profiles/PROFILE" gamepilot switch-devices
     swift daemon/tools/list_capture_devices.swift
 
-`switch-devices` reads the port and the card's id from a Computer Control profile. The Swift tool
-is macOS-only (AVFoundation) and lists every capture device with its index and id: `INDEX` is the
-line with that id.
+`switch-devices` reads `PORT` and the card's id from the profile. Without a profile, `PORT` is the
+board's `/dev/cu.usbmodem*` or `/dev/cu.usbserial*` device. The Swift tool is macOS-only
+(AVFoundation) and lists every capture device with its index and id: `INDEX` is the numeric index on
+the matching line.
 
 ### Linux
 
-- **Serial port (`PORT`)**: plug in the PABotBase2 board and list `/dev/serial/by-id/` (stable
-  across reboots) or compare `ls /dev/ttyACM* /dev/ttyUSB*` before and after plugging it in.
-  Use the full `/dev/...` path (for example `/dev/ttyACM0`, not a USB `VID:PID` from `lsusb`).
-  If opening the port fails with a permission error, add your user to the `dialout` group and
-  log back in.
-- **Capture card (`INDEX`)**: run `v4l2-ctl --list-devices` (from `v4l-utils`) and pick the
-  capture card's first `/dev/videoN` node (for example `/dev/video2`, or its numeric index `2`).
-  UVC capture cards typically list two `/dev/videoN` entries: the lower-numbered node is the video
-  stream and the second is metadata. `--capture` accepts either a numeric index or a `/dev/videoN`
-  path.
+`daemon/tools/list_capture_devices.swift` is macOS-only (Apple Swift / AVFoundation — do not install
+the unrelated `python3-swiftclient` package). Find the devices with standard Linux tools instead:
+
+- **Serial port (`PORT`)**: list `/dev/serial/by-id/` (stable across reboots) or compare
+  `ls /dev/ttyACM* /dev/ttyUSB*` before and after plugging in the PABotBase2 board:
+
+      ls -l /dev/serial/by-id/
+      ls /dev/ttyACM* /dev/ttyUSB*
+
+  Pass the full `/dev/...` path to `--serial` (for example `/dev/ttyACM0` or
+  `/dev/serial/by-id/usb-...`), not a USB `VID:PID` or bus/device number from `lsusb` (which fails
+  with `Error = 2`). If opening the port fails with `Error = 13 (permission denied)`, add your user
+  to the `dialout` group (`sudo usermod -aG dialout "$USER"`, or `uucp` on Arch) and log out and
+  back in (or add a udev rule) rather than running the daemon with `sudo`.
+
+- **Capture card (`INDEX`)**: install `v4l-utils` if needed and list V4L2 devices:
+
+      v4l2-ctl --list-devices
+
+  A UVC capture card typically lists two `/dev/videoN` entries (and a `/dev/mediaM` entry): pick the
+  lower-numbered `/dev/videoN` node (the video stream; the higher-numbered one is metadata, and
+  `/dev/media*` is not a video stream). `--capture` accepts either the `/dev/videoN` path (for
+  example `/dev/video2`) or its numeric index (`2`). On Linux the daemon opens capture devices
+  through V4L2 and requests `MJPG` by default so USB 2.0 cards negotiate 1080p at 60 fps instead of
+  uncompressed `YUYV` at 10 fps (cards that only support `YUYV` ignore it). If opening `/dev/videoN`
+  fails with a permission error, add your user to the `video` group and log back in.
+
+### Windows
+
+- **Serial port (`PORT`)**: open Device Manager → *Ports (COM & LPT)* and note the board's `COM`
+  port (for example `COM3`).
+- **Capture card (`INDEX`)**: OpenCV numbers capture devices starting at `0` (`0`, `1`, ...). Pass a
+  numeric index to `--capture` and verify in step 4 that `frame.png` shows the Switch.
 
 Pick the card by its id or USB path, not its name: several cards can share a name such as "USB
 Video". With more than one console attached, check in step 4 that the frame shows FireRed.
@@ -65,8 +91,10 @@ switch the board to `NS1: Wired Pro Controller` for you:
     daemon/build/gamepilot_daemon --backend switch --serial PORT --board-check --set-controller-mode
 
 After changing the mode, the board check waits up to five seconds for the Switch to see the
-controller. It reports the last status if the controller is still connecting when the wait ends.
-The board keeps that mode until it is power-cycled or changed again.
+controller. It reports the last status if the controller is still connecting when the wait ends; if
+it still reports `the console does NOT see the controller`, wait a few seconds and rerun
+`--board-check`, or open *Controllers → Change Grip/Order* on the Switch. The board keeps that mode
+until it is power-cycled or changed again.
 
 ## 4. Check one frame
 
@@ -84,6 +112,11 @@ A full-screen game (Legends Z-A) has no bars. Its registry descriptor says `view
 (`docs/guide/README.md`, "Adding a program"), which `run/run_checkpoints_on_switch.sh PROGRAM`
 passes to every daemon as `--viewport native`. By hand, use `gamepilot bring-up --program ID` or
 the daemon's own `--viewport native`. The check then only asks that the frame is not mostly dark.
+
+`--capture-check` discards initial all-black frames while HDMI locks in. If `frame.png` is still all
+black (`lit nothing`), confirm the Switch is docked, awake and outputting HDMI on a non-black
+screen; on Linux you can also check the card's supported formats with
+`v4l2-ctl -d /dev/videoN --list-formats-ext`.
 
 A capture card with no HDMI signal shows its own colour bars (console A's: eight equal bands,
 white, yellow, cyan, green, magenta, red, blue, black), which are not dark. `gamepilot bring-up`

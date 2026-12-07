@@ -1,7 +1,7 @@
 type t = Not_shown | Prompt | Saving_or_done
 
-(* Measured on Shield console B (2026-12-02): top-right cyan is (39, 205, 203),
-   sd 0; the black "Save your progress" pill is (34, 34, 34). *)
+(* At 1080p, the top-right cyan is near (39, 205, 203), sd 0; the black "Save
+   your progress" pill is near (34, 34, 34). *)
 let cyan_band : Switch.Native_box.t = { x = 1350; y = 50; w = 450; h = 120 }
 let save_pill : Switch.Native_box.t = { x = 1060; y = 770; w = 620; h = 40 }
 let cyan_id = "swsh.save_cyan"

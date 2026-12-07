@@ -1,9 +1,9 @@
 type t = No_dialog | White_dialog | Black_dialog
 
-(* Measured on Shield console B (2026-12-02): the quiet lower margin of the
-   white dialog box at y = 1030..1046 is (253, 253, 253), sd 1.5, completely
-   below the second line of text. Dark dialog boxes are dark grey (mean >= 20),
-   distinct from pure-black (0..15) iris wipes. *)
+(* At 1080p, the quiet lower margin of the white dialog box at y = 1030..1046
+   is solid white (mean ~253, sd ~1.5), completely below the second line of
+   text. Dark dialog boxes are dark grey (mean >= 20), distinct from
+   pure-black (0..15) iris wipes. *)
 let lower_band : Switch.Native_box.t = { x = 500; y = 1030; w = 900; h = 16 }
 let band_id = "swsh.dialog_band"
 let min_white = 225.
