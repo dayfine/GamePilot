@@ -10,8 +10,8 @@ val local : string
 (** ["127.0.0.1"]. *)
 
 val default_listen : unit -> string
-(** --listen's default: $GAMEPILOT_WATCH_LISTEN (the runner's env file may set
-    it to 0.0.0.0), else this machine only. *)
+(** --listen's default: $GAMEPILOT_WATCH_LISTEN, else ["0.0.0.0"] (the LAN:
+    anyone there can watch, Stop needs the run's token). *)
 
 val new_token : unit -> string
 (** Stop's token for a series: 32 random hex digits. *)

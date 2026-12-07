@@ -132,8 +132,8 @@ let valued f name v =
   | "--options" -> Some (options_flag f v)
   | _ -> None
 
-(* The page by default: on a free port, $GAMEPILOT_WATCH_LISTEN or this machine
-   only, a new token, the registry beside the runs. *)
+(* The page by default: on a free port, $GAMEPILOT_WATCH_LISTEN or the LAN, a new
+   token, the registry beside the runs. *)
 let default_watch runs_dir =
   {
     Daemon_process.listen = Watch_urls.default_listen ();

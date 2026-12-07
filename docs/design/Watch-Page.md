@@ -110,9 +110,10 @@ failed, skipped), the story log, the daemon's health, and a Stop button. It is s
 - The wire log and replay stay as they are: the program's watch notes are never logged, and the
   replay handler drops them when the program sends them. Only `stop` is logged (it changes what
   the program does), so a stopped run replays to the same stop.
-- Localhost by default. `--listen 0.0.0.0` (or `GAMEPILOT_WATCH_LISTEN=0.0.0.0`, which the mGBA
-  script reads from `~/.config/gamepilot/env`) opens the page and the hub to the LAN. Watching is
-  then open to anyone on the network, Stop is not: see Stop's token below.
+- Open to the LAN by default (`0.0.0.0`), so a run started from a script can be watched from
+  another computer. `--listen 127.0.0.1` (or `GAMEPILOT_WATCH_LISTEN=127.0.0.1`, which the mGBA
+  script reads from `~/.config/gamepilot/env`) keeps the page and the hub on this machine.
+  Watching is open to anyone on the network, Stop is not: see Stop's token below.
 
 ## One page per run, and the hub
 
