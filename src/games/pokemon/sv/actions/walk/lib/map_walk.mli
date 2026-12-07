@@ -76,7 +76,8 @@ val walk_route :
     stood before it. With [start] (where the plan says the walk starts), a first
     read more than 30 px from it gives way to [start] itself. A waypoint resumed
     after more than four battles or calls fails with [leg_interrupted]; the
-    count starts again at each waypoint. Returns [leg_off_target] or
+    count starts again at each waypoint. A camera turn that fails over a wild
+    battle turns again once the battle is over. Returns [leg_off_target] or
     [map_pin_not_read] on failure. *)
 
 val of_travel : Sv_rules.Walk_args.travel -> Stick_walk.Move_method.t

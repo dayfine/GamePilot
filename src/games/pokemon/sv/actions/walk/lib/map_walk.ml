@@ -53,6 +53,16 @@ let pin_lost ~name (w : Leg.waypoint) =
     (Printf.sprintf "SV %s: minimap position not read on the way to %s." name
        w.name)
 
+(* A wild battle that starts while the camera turns hides the minimap's N: a
+   failed turn checks the screen and, after a battle, turns once more. *)
+let face steps ~heading_deg =
+  match steps.face ~heading_deg with
+  | Ok () -> Ok ()
+  | Error e -> (
+      match steps.check_interrupt () with
+      | Ok Battle_over -> steps.face ~heading_deg
+      | Ok (Continue | Talk_started | Battle_started) | Error _ -> Error e)
+
 let move_step steps ~name (w : Leg.waypoint) pos ~heading ~hold_ms ~correction =
   let label =
     if correction = 0 then "walk" else Printf.sprintf "correction %d" correction
@@ -60,7 +70,7 @@ let move_step steps ~name (w : Leg.waypoint) pos ~heading ~hold_ms ~correction =
   log steps ~name
     (Printf.sprintf "%s %s from %s -> %s, heading %.1f, hold %d ms." w.name
        label (point_text pos) (point_text (Some w.pin)) heading hold_ms);
-  let* () = steps.face ~heading_deg:heading in
+  let* () = face steps ~heading_deg:heading in
   steps.walk_forward ~hold_ms;
   Ok ()
 
