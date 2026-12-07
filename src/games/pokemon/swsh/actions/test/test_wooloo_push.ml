@@ -1,5 +1,6 @@
-(* Unit tests for Swsh_actions.Wooloo_push and Wooloo_sweep: which Wooloo is
-   herded and the move toward it, and a sweep's goals and steps. *)
+(* Unit tests for Swsh_actions.Wooloo_push, Wooloo_sweep and Wooloo_side:
+   which Wooloo is herded and the move toward it, a sweep's goals and steps,
+   and the lanes of a sweep that keeps to one side. *)
 
 open OUnit2
 open Matchers
@@ -231,8 +232,40 @@ let test_flock_start_frame _ =
         (near target.x 966., near target.y 340., Push.kind_name m.kind)
         (equal_to (true, true, "push"))
 
-(* The moves as planned before Push_plan, kept to check it plans the same. *)
-module Old = struct
+(* A one-lane sweep keeping to a side, at its wall: lanes reach 1 s of stick
+   (400 px at 2.5 ms a pixel) from the wall. *)
+let side_sweep side ~walled =
+  let t =
+    Sweep.start ~number:1 ~side:(Some side) ~lanes:1 ~lane_ms:1000 Sweep.origin
+  in
+  { t with position = { t.position with walled } }
+
+let test_side_keeps_wool_within_its_lanes _ =
+  let module Side = Swsh_actions.Wooloo_side in
+  let west = side_sweep Swsh_rules.West ~walled:true in
+  let east = side_sweep Swsh_rules.East ~walled:true in
+  let far_east = wool 1460. 300. and near = wool 1060. 300. in
+  let far_west = wool 460. 300. in
+  assert_that (Side.outside west ~player far_east) (equal_to true);
+  assert_that (Side.outside west ~player near) (equal_to false);
+  assert_that (Side.outside east ~player far_west) (equal_to true);
+  assert_that (Side.outside east ~player far_east) (equal_to false);
+  (* Beyond the lanes, pushed toward the side; within them, north. *)
+  assert_that
+    (Side.move west ~player far_east)
+    (equal_to (Push.move_aside ~player ~toward_west:true far_east));
+  assert_that
+    (Side.move west ~player near)
+    (equal_to (Push.move_toward ~player near));
+  (* Before the sweep reaches its wall, nothing is chased. *)
+  assert_that
+    (Side.targets (side_sweep Swsh_rules.West ~walled:false) [ near ])
+    (equal_to []);
+  assert_that (Side.targets west [ near ]) (equal_to [ near ])
+
+(* A reference planner written directly for the Wooloo, north and sideways:
+   Push_plan must plan the same moves. *)
+module Reference = struct
   module Wool = Swsh_readers.Wooloo_flock
 
   type point = { x : float; y : float }
@@ -363,21 +396,22 @@ module Old = struct
       far
 end
 
-(* Every move of the old planner, over a grid of player spots, targets and
-   radii: Push_plan plans the same. Its two backward moves were "down" north
-   of a Wooloo and "align" beside one; both are "behind" now. *)
-let old_kind (m : Old.move) ~goal =
+(* Every move of the reference planner, over a grid of player spots, targets
+   and radii, is Push_plan's. The reference names its backward moves "down"
+   (pushing north) and "align" (sideways); Push_plan calls both "behind". *)
+let reference_kind (m : Reference.move) ~goal =
   match m.kind with
-  | Old.Down -> "behind"
-  | Old.Align when m.heading_deg = Float.rem (goal +. 180.) 360. -> "behind"
-  | k -> Old.kind_name k
+  | Reference.Down -> "behind"
+  | Reference.Align when m.heading_deg = Float.rem (goal +. 180.) 360. ->
+      "behind"
+  | k -> Reference.kind_name k
 
 let same_moves _ =
   let range a b step =
     List.init (((b - a) / step) + 1) (fun i -> a + (i * step))
   in
   let player = { Push.x = 960.; y = 575. }
-  and old_player = { Old.x = 960.; y = 575. } in
+  and reference_player = { Reference.x = 960.; y = 575. } in
   let checked = ref 0 in
   List.iter
     (fun r ->
@@ -390,7 +424,7 @@ let same_moves _ =
                   (float_of_int x +. 0.5)
                   (float_of_int y)
               in
-              let check name goal (o : Old.move) (n : Push.move) =
+              let check name goal (o : Reference.move) (n : Push.move) =
                 incr checked;
                 assert_that
                   (Push.kind_name n.kind, n.heading_deg, n.hold_ms, n.settle_ms)
@@ -399,17 +433,21 @@ let same_moves _ =
                        (Printf.sprintf "%s at (%.1f, %.0f) r %d" name b.x b.y r)
                      ~printer:(fun (k, h, ms, s) ->
                        Printf.sprintf "%s %.0f %d %d" k h ms s)
-                     (old_kind o ~goal, o.heading_deg, o.hold_ms, o.settle_ms))
+                     ( reference_kind o ~goal,
+                       o.heading_deg,
+                       o.hold_ms,
+                       o.settle_ms ))
               in
               check "north" 0.
-                (Old.move_toward ~player:old_player b)
+                (Reference.move_toward ~player:reference_player b)
                 (Push.move_toward ~player b);
               List.iter
                 (fun toward_west ->
                   check
                     (if toward_west then "west" else "east")
                     (if toward_west then 270. else 90.)
-                    (Old.move_aside ~player:old_player ~toward_west b)
+                    (Reference.move_aside ~player:reference_player ~toward_west
+                       b)
                     (Push.move_aside ~player ~toward_west b))
                 [ true; false ])
             (range 0 1080 15))
@@ -430,7 +468,9 @@ let () =
            "down" >:: test_down_below_the_target;
            "align then push" >:: test_align_then_push;
            "approach far wool" >:: test_approach_far_wool;
-           "same moves as before" >:: same_moves;
+           "same moves as the reference" >:: same_moves;
+           "side keeps wool within its lanes"
+           >:: test_side_keeps_wool_within_its_lanes;
            "hold clamped" >:: test_hold_is_clamped;
            "sweep goals" >:: test_sweep_goals;
            "sweep steps" >:: test_sweep_steps;

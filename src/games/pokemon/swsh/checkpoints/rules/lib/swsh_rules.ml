@@ -37,8 +37,6 @@ type side = West | East
 
 let side_name = function West -> "west" | East -> "east"
 
-type herd = { side : side option }
-
 module Action = struct
   type t =
     | Walk of walk

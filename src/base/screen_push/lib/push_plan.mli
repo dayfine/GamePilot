@@ -39,13 +39,13 @@ type t = {
   aligned_px : float;  (** Close enough in line to push. *)
   far_px : float;  (** Beyond this from the spot behind, {!Approach} it. *)
   ms_per_px : float;  (** Stick ms per pixel of distance. *)
-  shortest_ms : int;
-  longest_ms : int;  (** The clamp of a hold sized by distance. *)
-  sidestep_ms : int;
-  push_ms : int;
-  settle_ms : int;  (** After any move but a push. *)
-  push_settle_ms : int;
-  sidestep_to : sidestep_to;
+  shortest_ms : int;  (** The shortest hold sized by distance. *)
+  longest_ms : int;  (** The longest hold sized by distance. *)
+  sidestep_ms : int;  (** How long a {!Sidestep} holds. *)
+  push_ms : int;  (** How long a {!Push} holds. *)
+  settle_ms : int;  (** The wait after any move but a push. *)
+  push_settle_ms : int;  (** The wait after a push. *)
+  sidestep_to : sidestep_to;  (** Which way a {!Sidestep} goes. *)
 }
 (** How a push is planned. *)
 
