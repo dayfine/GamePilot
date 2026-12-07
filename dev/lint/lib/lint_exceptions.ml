@@ -32,8 +32,34 @@ let stale_finding ~file e =
   in
   Finding.error ~check:"exceptions" ~path:file ~line:e.line message
 
-let apply ~file entries findings =
-  let waived f = List.exists (fun e -> covers e f) entries in
+let touched_interface_doc changed (f : Finding.t) =
+  f.check = "interface_docs"
+  && (not (Changed_lines.is_all changed))
+  && Changed_lines.touches changed ~path:f.path ~first:f.line ~last:f.line
+
+let count_check check entries =
+  List.length (List.filter (fun e -> e.check = check) entries)
+
+let cap_finding ~file active (check, cap) =
+  let count = count_check check active in
+  if count <= cap then None
+  else
+    let message =
+      Printf.sprintf "'%s' has %d active waivers (max_waivers %d)" check count
+        cap
+    in
+    Some (Finding.error ~check:"exceptions" ~path:file ~line:0 message)
+
+let apply ?(changed = Changed_lines.all) ?(max_waivers = []) ~file entries
+    findings =
+  let waived f =
+    (not (touched_interface_doc changed f))
+    && List.exists (fun e -> covers e f) entries
+  in
   let waives_nothing e = not (List.exists (covers e) findings) in
+  let active, stale =
+    List.partition (fun e -> not (waives_nothing e)) entries
+  in
   let kept = List.filter (fun f -> not (waived f)) findings in
-  kept @ List.map (stale_finding ~file) (List.filter waives_nothing entries)
+  let cap_findings = List.filter_map (cap_finding ~file active) max_waivers in
+  kept @ List.map (stale_finding ~file) stale @ cap_findings

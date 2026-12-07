@@ -1,6 +1,7 @@
 type t = All | Lines of (string, int list) Hashtbl.t
 
 let all = All
+let is_all = function All -> true | Lines _ -> false
 let expected_files = 64
 
 let add table line =
