@@ -1,17 +1,10 @@
 (** Reader: the screens of System Settings > Data Management > Delete Save Data
-    that the delete-save route stops on, read on the whole 1920x1080 frame (the
-    daemon's [native] viewport). The game is told by its icon, a
-    [core.template_match@1] probe per game.
+    on the full 1920x1080 frame (the daemon's [native] viewport).
 
-    - The game's page: "<game title>" over "Delete Save Data for <user>", that
-      row selected (its blue frame's top edge). Manage Software's page for the
-      same game has the same header and icon, but its selected row sits lower,
-      under the version line, so it is not this page.
-    - The Caution screen ("Deleted data cannot be recovered."): its red Delete
-      Save Data button, and whether its blue selection frame is round it. The
-      button is greyed for about 3 s after the screen opens; no capture of that
-      state was taken, so a greyed button reads as no red button.
-    - "Successfully deleted save data." with its OK button selected. *)
+    Detects the game's Delete Save Data page (distinguished from Manage
+    Software), the Caution screen's red Delete Save Data button and selection
+    state, and the "Successfully deleted save data." confirmation. The game is
+    identified by matching its icon template. *)
 
 type game = { key : string; icon : Effects.template_hash }
 (** A game as the page reader knows it: a short key (its probe's id) and its
