@@ -182,6 +182,7 @@ let session : Claim.state =
           pid = 1;
           since_ms = 0;
           daemon = None;
+          args = [];
         };
       stop_asked_by = None;
     }

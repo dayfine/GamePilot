@@ -35,8 +35,23 @@ let daemon : R.daemon =
   }
 
 (* The console held by a session with [id], its daemon [daemon]. *)
+let session_flags =
+  [
+    "--daemon";
+    "/opt/gp/gamepilot_daemon";
+    "--runs-dir";
+    "/data/runs";
+    "--listen";
+    "0.0.0.0";
+    "--port";
+    "0";
+  ]
+
 let session_holds ?(id = "manual-1") ?(daemon = Some daemon) root =
-  match Claim.take ~root "console-a" ~kind:R.Session ~id ~owner:"bob" with
+  match
+    Claim.take ~args:session_flags ~root "console-a" ~kind:R.Session ~id
+      ~owner:"bob"
+  with
   | Ok held ->
       ignore (Claim.set_daemon held daemon);
       held
@@ -75,7 +90,12 @@ let holder_id root =
   | _ -> Error "not held"
 
 let the_session : Session_handover.session =
-  { console = "console-a"; port = 47950; watch_port = Some 47911 }
+  {
+    console = "console-a";
+    port = 47950;
+    watch_port = Some 47911;
+    args = session_flags;
+  }
 
 let test_run_takes_idle_console _ =
   let root = temp_root () in
@@ -148,12 +168,38 @@ let test_restart_flags _ =
   assert_that
     (Session_handover.restart_flags the_session)
     (elements_are
-       [
-         equal_to "--port";
-         equal_to "47950";
-         equal_to "--watch-port";
-         equal_to "47911";
-       ])
+       (List.map equal_to
+          [
+            "--daemon";
+            "/opt/gp/gamepilot_daemon";
+            "--runs-dir";
+            "/data/runs";
+            "--listen";
+            "0.0.0.0";
+            "--port";
+            "47950";
+            "--watch-port";
+            "47911";
+          ]))
+
+(* A session restarted with its restart flags comes back with the same ones:
+   the ports do not pile up. *)
+let test_restart_twice _ =
+  let once = Session_handover.restart_flags the_session in
+  assert_that
+    (Session_handover.restart_flags { the_session with args = once })
+    (elements_are (List.map equal_to once))
+
+(* What the session process's arguments give back as its own flags is what it
+   was started with. *)
+let test_own_flags_round_trip _ =
+  let flags = Session_handover.restart_flags the_session in
+  match Session_start.argv ~console:"console-a" flags with
+  | "console" :: "watch" :: rest ->
+      assert_that
+        (Session_start.own_flags rest)
+        (elements_are (List.map equal_to flags))
+  | _ -> assert_failure "not console watch"
 
 let test_session_argv _ =
   assert_that
@@ -189,7 +235,12 @@ let () =
            >:: test_session_never_hands_over;
            "a session that will not stop leaves the run busy"
            >:: test_failed_stop_is_busy;
-           "the session starts again on its ports" >:: test_restart_flags;
+           "the session starts again with its flags, on its ports"
+           >:: test_restart_flags;
+           "a session's own flags survive its process's arguments"
+           >:: test_own_flags_round_trip;
+           "a session restarted again keeps one pair of ports"
+           >:: test_restart_twice;
            "the session process holds the console in the foreground"
            >:: test_session_argv;
          ])

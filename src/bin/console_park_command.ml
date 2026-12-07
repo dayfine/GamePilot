@@ -225,7 +225,7 @@ let main args =
        ^ usage)
   | _, Error e -> Error e
   | Some `Watch, Ok f when f.foreground ->
-      Console_session.watch_console f.session ~console_id:f.console
+      Console_session.watch_console f.session ~console_id:f.console ~flags
   | Some `Watch, Ok f ->
       Console_session.watch_detached f.session ~console_id:f.console ~flags
   | Some ((`Park | `Resume) as w), Ok f -> run_park_or_resume w f

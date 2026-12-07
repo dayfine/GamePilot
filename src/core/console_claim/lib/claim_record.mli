@@ -24,6 +24,10 @@ type holder = {
   pid : int;  (** the holder process *)
   since_ms : int;  (** Unix time in ms *)
   daemon : daemon option;  (** none between checkpoints *)
+  args : string list;
+      (** a session's [console watch] flags, which it starts again with after a
+          run stopped it (Live_run.Session_handover); [[]] for a run, and in a
+          claim written before the field *)
 }
 (** Who holds the console: [claim.json]. *)
 
