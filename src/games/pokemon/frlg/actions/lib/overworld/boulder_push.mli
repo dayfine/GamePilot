@@ -1,16 +1,10 @@
 (** A Strength boulder pushed [tiles] tiles, tap by tap, and where the push
     leaves the player, as the fork pushes one
-    (Programs/AutoStory/PokemonFRLG_AutoStoryBoulders.cpp), with the shot taken
-    once the screen is still after each tap
-    (Programs/AutoStory/PokemonFRLG_AutoStoryBoulderPresses.cpp). In FireRed a
-    tap into a boulder pushes it while the player walks in place
-    ({!Frlg_overworld.Boulder_press}), so each tile takes two taps: one that
-    pushes it (the map stays, the boulder moves) and one onto the tile it left
-    (the map scrolls); one tap a tile leaves the player a tile short. Pure, so
-    it runs in tests against reads made up by hand.
-
-    Where we differ: after a whole push the fork also turns on a floor switch
-    whose button the boulder ends on; no FireRed map we walk has one yet. *)
+    (Programs/AutoStory/PokemonFRLG_AutoStoryBoulders.cpp; the shot once the
+    screen is still from PokemonFRLG_AutoStoryBoulderPresses.cpp). Each tile
+    takes two taps: one pushes the boulder while the player walks in place
+    ({!Frlg_overworld.Boulder_press}), one walks onto the tile it left. Pure.
+    Unlike the fork, no floor switch is turned on after a push. *)
 
 type game_steps = {
   press : Grid_geometry.Direction.t -> Frlg_overworld.Boulder_press.read;
@@ -45,11 +39,10 @@ val still_shot :
   shot:(unit -> Frlg_overworld.Boulder_press.image option) ->
   pause:(unit -> unit) ->
   Frlg_overworld.Boulder_press.image option
-(** The screen once it is still after a tap: a shot, then one {!still_poll_ms}
-    [pause] apart until two in a row are alike
-    ({!Frlg_overworld.Boulder_press.still}) or {!still_polls} more were taken;
-    the last shot. As the fork: no first shot is [None] with no polling, and a
-    missing shot later stops the polling and keeps the last good one. *)
+(** The screen once it is still after a tap: shots {!still_poll_ms} apart until
+    two in a row are alike ({!Frlg_overworld.Boulder_press.still}) or
+    {!still_polls} more were taken; the last good shot, [None] when the first is
+    missing (as the fork). *)
 
 val walked_to :
   Pokemon_engine.Pose.observed ->

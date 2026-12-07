@@ -1,18 +1,11 @@
 (** Waiting until FireRed's overworld is at rest: nothing showing (no box, fade
-    or battle) for a while, with no press sent, as the fork waits for it
+    or battle, {!Frlg_readers.Screen_facts}) for a while, with no press sent, as
+    the fork waits for it
     (Programs/AutoStory/PokemonFRLG_AutoStoryQuietOverworld.h and
-    PokemonFRLG_AutoStoryStepInterrupts.cpp), judging and describing how the
-    screen settled as Pokemon/AutoStory/Pokemon_StoryInterrupts.cpp does. After
-    a battle or a box the next tap waits for this: one sent in the half second
-    after the battle's black ends is lost.
-
-    What shows is {!Frlg_readers.Screen_facts} on each frame, as the fork's
-    screen events (a choice box reads as the dialog box under it). The quiet is
-    the time since what shows last changed, from the wait's start.
-
-    Where we differ: the fork looks in 400 ms looks until one ends quiet or the
-    timeout has passed; we watch every frame ({!Effects.await}) and end on the
-    first quiet one, so the wait ends up to a look sooner. *)
+    PokemonFRLG_AutoStoryStepInterrupts.cpp, described as
+    Pokemon/AutoStory/Pokemon_StoryInterrupts.cpp does). A tap sent in the half
+    second after a battle's black ends is lost. Unlike the fork's 400 ms looks,
+    every frame is watched, so the wait ends up to a look sooner. *)
 
 type showing = {
   fade : Screen_state.Fade.t;

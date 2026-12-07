@@ -1,20 +1,12 @@
 (** The dialog a Method 1 gift is received through, and its blind presses after
-    the save loads: from the first A to the timed A that the gift's Pokémon is
-    made on ([givemon] in pret's map scripts), with each dialog's own fixed
-    duration and in-game timing.
+    the save loads, up to the timed A the gift's Pokémon is made on ([givemon]
+    in pret's map scripts).
 
     Ported from the gift collections of
-    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_BlindNavigation.cpp]
-    (https://github.com/PokemonAutomation/Arduino-Source): the Game Corner's,
-    the Saffron Dojo's, the fossils', Eevee's and Lapras's (its count of pages
-    for every language but French), their presses, waits and fixed durations.
-
-    GamePilot's own: before a dialog's first A, up to 5 s for the save's recap
-    to end, taken from the wait before the timed A (a long recap can eat the
-    talk's A); and a dialog that ends on printed text keeps
-    {!Frlg_rng.Rng_timings.gift_min_wait_ms} (2 s) before the timed A where the
-    C++ keeps 300 ms, so an A is not lost to printing text. Eevee's has no text
-    before its A and keeps the C++'s 0. *)
+    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_BlindNavigation.cpp].
+    GamePilot's own: up to 5 s for the save's recap before the first A, and
+    {!Frlg_rng.Rng_timings.gift_min_wait_ms} before a timed A that follows
+    printed text (the C++ keeps 300 ms), so neither A is lost. *)
 
 (** How the gift is received, as pret's scripts give it. *)
 type t =

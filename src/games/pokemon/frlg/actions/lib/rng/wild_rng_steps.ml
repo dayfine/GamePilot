@@ -14,7 +14,9 @@ let party_open_ms = 1000
 let sweet_scent_release_ms = 800
 let battle_timeout_ms = 20000
 
-(* The fork's fishing wait: 50 ms times 0 to 20 before the cast. *)
+(* The fork's fishing wait: 50 ms times 0 to 20 before the cast. The fork
+   draws it at random; GamePilot has no RNG boundary, so it cycles the 21 waits,
+   one per reset, deterministic and replayable. *)
 let fishing_rng_wait_step_ms = 50
 let fishing_rng_waits = 21
 let fishing_hook_release_ms = 800
@@ -81,7 +83,9 @@ let battle_shows () =
   | Holds _ -> true
   | Timeout -> false
 
-(* The fork's fishing loop: no battle (no nibble) resets with the next wait. *)
+(* The fork's fishing loop: no battle (no nibble) resets with the next wait.
+   Unlike the fork, whose resets count against its attempt limit, the resets
+   stay inside one attempt, one per wait; none gives a calibration sample. *)
 let rec fish ~log reset_mode t ~resets n =
   let rng_wait_ms = fishing_rng_wait_ms ~reset:!resets in
   incr resets;

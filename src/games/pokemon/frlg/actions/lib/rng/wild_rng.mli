@@ -1,20 +1,10 @@
-(** The ["wild_rng"] game action's decisions: with a party slot free, either the
-    legacy throw-only capture on the blind RNG steps ({!Wild_rng_steps}) or an
-    optional pre-turn-1 visual shiny check
-    ({!Frlg_readers.Shiny_encounter_detector}) followed by
-    {!Pokemon_catch.Catch_runner} ({!Battle_catch_steps}), then the catch's
-    summary, which must show the shiny star. Ported from the program loop in
-    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_WildRng.cpp]
-    (https://github.com/PokemonAutomation/Arduino-Source; reset and blind
-    sequence, shiny check, catch).
-
-    Where it differs: the fork checks for the shiny sound before catching;
-    GamePilot has no audio probe, so it either checks visual battle-intro timing
-    ({!Frlg_readers.Shiny_encounter_detector}) to skip catch turns and Luxury or
-    Ultra Balls on misses (with an optional miss-calibration hook) or catches
-    first on mGBA, and always confirms {!Frlg_readers.Shiny_star} on Summary
-    before succeeding. The catch goes to the party, where its summary can be
-    read: a full party fails before the first press. *)
+(** The ["wild_rng"] game action's decisions: the throw-only capture
+    ({!Wild_rng_steps}) or a visual shiny check then
+    {!Pokemon_catch.Catch_runner}, and the catch's summary, which must show the
+    shiny star. Ported from
+    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_WildRng.cpp]. Where it
+    differs: no audio probe, so a visual check or a catch first replaces the
+    shiny sound. The catch goes to the party, so a full party fails at once. *)
 
 type policy_catch_steps = {
   find_encounter : unit -> bool;

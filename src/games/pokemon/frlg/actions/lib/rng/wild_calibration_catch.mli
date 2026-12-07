@@ -2,11 +2,9 @@
     nature and stats feed {!Rng_miss_calibration}). GamePilot's own: the fork
     throws balls only.
 
-    Spore first, then up to 10 balls of the plan's kind, so the foe neither
-    shrugs off the balls nor poisons the hook with Effect Spore; the Spore user
-    never heals, since the bag's first item need not be a potion. A foe with
-    catch rate under 100 (a Super Rod Gyarados, 45) is left uncaught: too many
-    balls for one sample. *)
+    Spore first, then up to 10 balls of the plan's kind; the Spore user never
+    heals. A foe with catch rate under 100 is left uncaught: one sample would
+    cost too many balls. *)
 
 val spore : string
 (** The move the catch uses first: ["spore"]. *)

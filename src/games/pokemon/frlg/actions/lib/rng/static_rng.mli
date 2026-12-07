@@ -1,31 +1,12 @@
 (** The ["static_rng"] game action: timed Method 1 static overworld encounters
-    (Zapdos, Articuno, Moltres, Electrode, and similar single-interaction static
-    Pokémon), with optional visual battle-intro shiny detection
-    ({!Frlg_readers.Shiny_encounter_detector}), Switch rolling auto-calibration
-    ({!Rng_calibrated_steps.make}), and Summary {!Frlg_readers.Shiny_star}
-    confirmation.
+    (single-interaction static Pokémon such as the legendary birds), with Switch
+    auto-calibration and Summary {!Frlg_readers.Shiny_star} confirmation.
 
-    Ported from the static encounter blind-press sequence in
+    Ported from the static and Poké Flute Snorlax presses of
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_BlindNavigation.cpp] and
-    the reset loop in
-    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_StaticRng.cpp]
-    (https://github.com/PokemonAutomation/Arduino-Source): reset, set seed on
-    the title screen, load the save, hold the Start menu open for the in-game
-    wait so overworld boulders do not add extra RNG advances, close the menu,
-    and press A to start the encounter.
-
-    Where it differs: the fork checks for the shiny sound in battle; GamePilot
-    has no audio probe, so it either checks visual battle-intro timing
-    ({!Frlg_readers.Shiny_encounter_detector}) to skip catching (or run a fast
-    throw-only calibration catch on Switch) and reset on a visual miss, or
-    catches directly and confirms {!Frlg_readers.Shiny_star} on Summary before
-    succeeding.
-
-    The ["poke_flute"] trigger ports the Poké Flute Snorlax encounter of
-    [PokemonFRLG_BlindNavigation.cpp], its presses and its in-game timing: the
-    same reset, title and continue presses, then the Snorlax presses of
-    {!Static_encounter_presses.blind_presses}, timed with
-    {!Frlg_rng.Rng_timings.snorlax}. *)
+    the reset loop of [PokemonFRLG_StaticRng.cpp]. Where it differs: the fork
+    listens for the shiny sound; GamePilot has no audio probe, so it checks the
+    battle intro's timing or catches first, and always confirms the star. *)
 
 (** What starts the encounter: {!Static_encounter_presses.trigger}. *)
 type trigger = Static_encounter_presses.trigger = Talk | Poke_flute
@@ -81,18 +62,10 @@ val decode :
   ?default_frame_model:string ->
   Json_field.obj ->
   (plan, Pokemon_engine.Failure.cause) result
-(** Decodes ["species"], optional ["tid"], ["sid"], ["seeds"], ["frame_model"]
-    (defaults to [default_frame_model], itself ["mgba"]), ["advances"],
-    ["boot_offset_ms"], ["seed_shift"], ["ingame_offset"], ["attempts"],
-    ["ball"], ["balls"], ["catch_mode"] (["throw_only"] | ["phase1"] |
-    ["phase2"] | ["spore_ball"]), ["visual_shiny_check"], ["cal_ball_row"], and
-    ["park_on_shiny"] and ["trigger"] (["talk"] | ["poke_flute"]).
-
-    With ["species_option"] (a run option's key, ["target"] in the
-    [frlg.static_rng] plans), the species is that option's value when the run
-    gives one, else ["species"], and must be one of {!Static_targets}, whose
-    trigger it takes in place of ["trigger"] ([bad_args] for an unknown species,
-    naming the targets). *)
+(** Decodes a ["static_rng"] action ([frame_model] defaults to
+    [default_frame_model], itself ["mgba"]). With ["species_option"] (a run
+    option's key), the species is that option's value or ["species"], and its
+    trigger comes from {!Static_targets} in place of ["trigger"]. *)
 
 val press_sequence : trigger -> Frlg_rng.Switch_rng_calibration.press_sequence
 (** The calibration's press sequence for [trigger]: [Talk] learns
@@ -109,12 +82,10 @@ val target :
   ?csf_offset:float ->
   plan ->
   (Frlg_rng.Gift_target.t, string) result
-(** Reads the seed table and searches for the soonest shiny Method 1 static
-    encounter target in [plan.min_advance .. plan.max_advance], timed with
-    {!Frlg_rng.Rng_timings.static} for [Talk] or {!Frlg_rng.Rng_timings.snorlax}
-    for [Poke_flute], with {!Wild_rng_plan.calibrated_model} ([csf_offset]
-    passed on). Any [(seed, advance)] pair in [exclude_targets] (default [[]])
-    is skipped. *)
+(** Searches the seed table for the soonest shiny Method 1 static target in
+    [plan.min_advance .. plan.max_advance], timed for [plan.trigger] with
+    {!Wild_rng_plan.calibrated_model}, skipping the [(seed, advance)] pairs in
+    [exclude_targets] (default [[]]). *)
 
 val find_encounter :
   log:(string -> unit) ->
@@ -146,13 +117,10 @@ val live_calibrated_game_steps :
   plan ->
   Frlg_rng.Gift_target.t ->
   Wild_rng.game_steps
-(** Live {!Wild_rng.game_steps} built via {!Rng_calibrated_steps.make} for
-    static Method 1 encounters: recomputes {!target} on subsequent attempts and,
-    on Switch ([plan.frame_model = "switch"]), runs fast throw-only catch with
-    [cal_ball_row] on visual misses, reads Summary Page 1 & Page 2, calibrates
-    via {!Rng_miss_calibration.report_and_calibrate}, persists deltas to
-    [persistence] (the run's console's {!Frlg_rng.Switch_rng_calibration} entry;
-    none: not persisted), and skips parity-locked targets. *)
+(** Live {!Wild_rng.game_steps} built via {!Rng_calibrated_steps.make}: on
+    Switch, each visual miss is caught for a calibration sample, the offsets
+    move and are persisted to [persistence] (none: not persisted), and
+    parity-locked targets are skipped. *)
 
 val run :
   Wild_rng.game_steps -> attempts:int -> Capture_plan.t -> party:int -> outcome

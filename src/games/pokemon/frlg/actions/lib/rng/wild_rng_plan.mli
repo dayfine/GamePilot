@@ -1,13 +1,9 @@
 (** The ["wild_rng"] game action's plan: the shiny wild Pokémon to aim at, the
     trainer's IDs, the seed table and frame model to time it with, and the
-    catch. The options of
-    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_WildRng.cpp]
-    (https://github.com/PokemonAutomation/Arduino-Source; the target, location,
-    species, trainer IDs, seed table and advances) as plan args; the seed and
-    advance are searched for ({!Frlg_rng.Wild_target}) instead of given.
-    Supports ["grass"] (Sweet Scent in grass), ["surf"] (Sweet Scent on water),
-    and ["super_rod"] (registered Super Rod on shore) encounter methods, with
-    the game's sound on Mono and its button mode on Help (the seed column
+    catch: the options of
+    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_WildRng.cpp] as plan args,
+    except that the seed and advance are searched for ({!Frlg_rng.Wild_target}).
+    The game's sound is on Mono and its button mode on Help (the seed column
     ["Mono / Help / A"]). *)
 
 (** How {!Wild_rng} triggers a wild encounter after the RNG reset. *)
@@ -51,21 +47,18 @@ type t = {
           0 by default). *)
   seed_shift : int;
       (** What the save the reset boots from adds to every seed of [seeds]
-          (16-bit, wrapping), measured: on mGBA a FireRed save boots a few timer
-          counts later or sooner by where its last save left the flash sectors
-          (0, 4, 8 or 12 on the Sevii saves), so one table serves every save
-          with its offset. 0 when not given. *)
+          (16-bit, wrapping): where its last save left the flash sectors moves
+          the boot by a few timer counts on mGBA. 0 when not given. *)
   ingame_offset : int;
-      (** Advances added to the in-game wait (the fork's in-game calibration),
-          measured: on mGBA a target can land one advance late, by how its waits
-          round to frames. 0 when not given. *)
+      (** Advances added to the in-game wait (the fork's in-game calibration):
+          on mGBA a target can land one advance late, by frame rounding. 0 when
+          not given. *)
   frame_model : string;  (** ["mgba"] or ["switch"] (Frlg_rng.Rng_timings). *)
   min_seed_ms : int;
-      (** The earliest seed-table row the search tries, by its delay in ms
-          (["min_seed_ms"], [0] when not given: every row). New, not in the
-          fork, whose user picks the seed: the press for the table's first rows
-          (30537 ms) can come before FireRed's title takes input, and the blind
-          presses after it then open New Game. *)
+      (** The earliest seed-table row the search tries, by its delay in ms (0:
+          every row). Not in the fork: on a Switch the first rows' press can
+          come before the title takes input, and the blind presses then open New
+          Game. *)
   min_advance : int;
       (** The first RNG advance the search tries: fewer cannot be reached in
           time after the continue screen. *)
@@ -253,17 +246,10 @@ val decode :
   ?default_frame_model:string ->
   Json_field.obj ->
   (t, Pokemon_engine.Failure.cause) result
-(** ["method"] (["grass"] | ["surf"] | ["super_rod"], default ["grass"]),
-    ["species"], ["location"] (["route_10"]), ["tid"], ["sid"] (0..65535, from
-    [--options], else the plan, else [fallback]), ["seeds"], ["seed_shift"]
-    (0..65535, default 0), ["ingame_offset"] (-99..99, default 0),
-    ["frame_model"] (defaults to [default_frame_model], itself ["mgba"]),
-    ["advances"] ([[min, max]], default [[900, 4000]]), ["ball"]
-    (["poke-ball"]), ["balls"] (5), ["attempts"] (1), ["catch_mode"]
-    (["throw_only"] | ["phase1"] | ["phase2"] | ["spore_ball"], default
-    ["throw_only"]), ["visual_shiny_check"] (defaults to [true] on ["switch"],
-    [false] otherwise), ["cal_ball_row"] (0..20, default [0], overridable via
-    [--options cal_ball_row=N]). *)
+(** Decodes a ["wild_rng"] action. ["tid"] and ["sid"] come from [--options],
+    else the plan, else [fallback]; ["frame_model"] defaults to
+    [default_frame_model], itself ["mgba"]; ["visual_shiny_check"] defaults to
+    [true] on ["switch"]. *)
 
 val encounter_slots : string
 (** The file the encounter slots are read from, FireRed's:

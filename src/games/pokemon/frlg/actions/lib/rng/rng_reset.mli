@@ -6,12 +6,8 @@
     On Switch ({!Switch}), ports [rng_reset_and_return_home] and the opening
     resume press of [perform_blind_sequence] from
     [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_HardReset.cpp] and
-    [PokemonFRLG_BlindNavigation.cpp]
-    (https://github.com/PokemonAutomation/Arduino-Source): closes FireRed from
-    HOME, launches it past user select and the online license check until the
-    startup black screen shows, presses HOME to pause the cold-booted game on
-    HOME, and then submits [A 80 ms / 0 ms] followed by the blind sequence as
-    one timed batch. *)
+    [PokemonFRLG_BlindNavigation.cpp]: a cold launch paused on HOME, then the
+    resume press and the blind sequence as one timed batch. *)
 
 (** How an RNG attempt resets the game before submitting its timed blind
     presses. *)
@@ -31,11 +27,9 @@ val switch_resume_press : Wire.command
 
 val hand_over : log:(string -> unit) -> mode -> string -> unit
 (** [hand_over ~log mode reason]: a possible shiny is in battle and the program
-    cannot catch it. Logs loudly that a person must take over, keeps the frame
-    now in the run folder ({!Effects.keep_run_frame}, ["takeover"]; its path
-    names the folder), then on the Switch parks on HOME
-    ({!Switch.Console_park.park}: the game stays suspended, nothing reset or
-    closed); on mGBA presses nothing. *)
+    cannot catch it. Logs that a person must take over, keeps the frame
+    ({!Effects.keep_run_frame}), and on the Switch parks the suspended game on
+    HOME ({!Switch.Console_park.park}); on mGBA presses nothing. *)
 
 val reset_and_submit : log:(string -> unit) -> mode -> Wire.command list -> unit
 (** Resets the game according to [mode] and submits the timed blind [presses].

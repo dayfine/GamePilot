@@ -34,6 +34,8 @@ let scene ~log () =
    is taken only by our deliberate A. *)
 let never_past_question (_ : Effects.measurements) = false
 
+(* In a scene the speaker's text is up already, and the A turns its page. The
+   settle runs through whatever the answer starts, a battle included. *)
 let answer_yes ~log () =
   ignore (Effects.submit [ press_a () ]);
   Menu_input.answer_yes ~code:"no_question" ~taken:never_past_question

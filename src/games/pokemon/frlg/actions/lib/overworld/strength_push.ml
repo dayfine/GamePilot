@@ -30,8 +30,9 @@ let nothing_look_timeout_ms = 3000
 (* The fork's A for Strength: 160 ms held, 800 ms released. *)
 let strength_release_ms = 800
 
-(* A, then the quiet watch: nothing showing means no boulder; else YES
-   to "Would you like to use STRENGTH?" and its message closed. *)
+(* A, then the quiet watch: nothing showing means no boulder; else YES to
+   "Would you like to use STRENGTH?" (the arrow read, where the fork presses B
+   and gives up after 60 s) and its message closed with the talk settle. *)
 let use_strength ~log direction =
   M.press ~cooldown_ms:strength_release_ms Wire.A;
   let s =

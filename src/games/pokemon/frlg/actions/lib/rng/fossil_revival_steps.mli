@@ -1,13 +1,8 @@
 (** The live {!Fossil_revival.game_steps} and the ["revive_fossil"] game action.
 
-    GamePilot's own. The experiment room is in no map of the map set yet
-    (PokemonSimulation's FRLG maps leave the Cinnabar Lab out), so its walks are
-    counted room legs ({!Room_legs}, as the lift's), laid on pret's layout
-    (pokefirered [data/layouts/CinnabarIsland_PokemonLab_ExperimentRoom]: 15x11,
-    the door's south arrow mat at (7, 9), the doctor's desk at (12, 3), column
-    10 open from row 2 to row 9, row 9 open end to end). A step into a wall
-    takes a tap and no step, so the way back to the mat runs into the west wall
-    and the bottom wall first, wherever along row 3 the player stands. *)
+    GamePilot's own. PokemonSimulation's FRLG maps leave the experiment room
+    out, so its walks are counted room legs ({!Room_legs}) laid on pret's layout
+    (pokefirered [data/layouts/CinnabarIsland_PokemonLab_ExperimentRoom]). *)
 
 val to_doctor_legs : Room_legs.leg list
 (** From the mat (7, 9): east 3, north 6, east 1 to (11, 3), west of the desk,
