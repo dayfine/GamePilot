@@ -14,6 +14,7 @@
     "events": [
       {
         "id": "ride_to_area_two",
+        "time_limit_s": 900,
         "kind": "walk",
         "why": "north-west along the road, over the bridge and east to the East Province (Area Two) Pokecenter",
         "args": {
