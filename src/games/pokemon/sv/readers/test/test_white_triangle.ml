@@ -1,18 +1,19 @@
-(* White_triangle on made-up frames (draw_white_triangle_frames.py; no capture
-   of the Levincia gym's hide-and-seek has been read here yet): the template
-   laid in the box over a dark scene and over a sky shows; the scene alone and
-   a filled white square of the triangle's size do not. Each frame with its
+(* White_triangle on console A's Violet frames at the Levincia gym
+   (images/white-triangle, 2026-12-07): Clavell's hide-and-seek portrait shows
+   the triangle; Iono's stream logo and dialog, Clavell's dialog, the loading
+   black, the street and the two GYM TEST cards do not. Each frame with its
    colours shifted as another capture card might show it
    (fixtures/white-triangle.shifted.probes.jsonl, regen_fixture.sh) reads the
    same.
 
-   Headroom on these frames, shifts included: the triangle scores 3.9 to 7.8
-   (limit 50), its fill is 0.94 to 0.98 of the template's (bounds 0.8 to 1.4)
-   and its aspect 1.0 to 1.07 of the template's (bounds 0.8 to 1.2); the
-   square's fill is 1.71 of the template's. A real frame will score higher
-   than a pasted template: measure it before trusting the margin.
+   Headroom, shifts included: the triangle scores 9.9 to 36.5 (limit 50), its
+   fill is 0.89 to 0.99 of the template's (bounds 0.8 to 1.4) and its aspect
+   0.94 to 1.07 (bounds 0.8 to 1.2). No negative gives a blob at all: nothing
+   in the box is 190 bright on every channel. The console's five portrait
+   frames are the same pixels in the box, so one is kept.
 
-   Also the watcher's 250 ms hold, on frames made up from those reads. *)
+   Also a white square of the triangle's size (fill 1.71 of the template's) and
+   the watcher's 250 ms hold, on frames made up from those reads. *)
 
 open OUnit2
 open Matchers
@@ -26,10 +27,14 @@ let measurements ?(t_ms = 0.) probes : Effects.measurements =
 
 let expected =
   [
-    ("triangle-dark", true);
-    ("triangle-sky", true);
-    ("no-triangle", false);
-    ("white-square", false);
+    ("clavell-portrait", true);
+    ("clavell-dialog", false);
+    ("gym-test-card", false);
+    ("gym-test-find-walksabout", false);
+    ("iono-dialog", false);
+    ("iono-stream-logo", false);
+    ("levincia-street", false);
+    ("loading-black", false);
   ]
 
 let frames = fixture "fixtures/white-triangle.probes.jsonl"
@@ -64,6 +69,26 @@ let shifted_every_frame _ =
     (List.length (fixture "fixtures/white-triangle.shifted.probes.jsonl"))
     (equal_to ~printer:string_of_int (9 * List.length expected))
 
+let white_square _ =
+  let square : Wire.Blob_find.blob =
+    {
+      filter = 0;
+      x = 1824.;
+      y = 38.;
+      w = 15.;
+      h = 16.;
+      fill = 1.0;
+      stray = None;
+      score = Some 10.;
+      overlap = None;
+    }
+  in
+  assert_that
+    (White_triangle.shown
+       (measurements
+          [ ("sv.white_triangle", Wire.Find { blobs = [ square ] }) ]))
+    (equal_to false)
+
 let missing_probe _ =
   assert_that (White_triangle.shown (measurements [])) (equal_to false)
 
@@ -81,20 +106,25 @@ let bools =
 let holds_after_250_ms _ =
   assert_that
     (watched ~step_ms:100.
-       [ "triangle-dark"; "triangle-dark"; "triangle-dark"; "triangle-dark" ])
+       [
+         "clavell-portrait";
+         "clavell-portrait";
+         "clavell-portrait";
+         "clavell-portrait";
+       ])
     (bools [ false; false; false; true ])
 
 let a_gap_restarts_the_hold _ =
   assert_that
     (watched ~step_ms:100.
        [
-         "triangle-dark";
-         "triangle-dark";
-         "no-triangle";
-         "triangle-dark";
-         "triangle-dark";
-         "triangle-dark";
-         "triangle-dark";
+         "clavell-portrait";
+         "clavell-portrait";
+         "levincia-street";
+         "clavell-portrait";
+         "clavell-portrait";
+         "clavell-portrait";
+         "clavell-portrait";
        ])
     (bools [ false; false; false; false; false; false; true ])
 
@@ -111,6 +141,7 @@ let () =
            "every frame has an expectation" >:: every_frame_expected;
            "every shifted frame is there" >:: shifted_every_frame;
            "a missing probe shows nothing" >:: missing_probe;
+           "a white square is not the triangle" >:: white_square;
            "held 250 ms" >:: holds_after_250_ms;
            "a gap restarts the hold" >:: a_gap_restarts_the_hold;
            "one probe" >:: probes_one;

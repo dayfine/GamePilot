@@ -92,10 +92,14 @@
 # redacted to the probed boxes by redact_frame.py with KEEP 'sv\.' and saved as
 # optimized JPEG quality 75) probed with the evolution scene's readers
 # (write_probe_spec.exe evolution), shifted as the radar's. And
-# fixtures/white-triangle.probes.jsonl and its .shifted.probes.jsonl: the
-# made-up frames of draw_white_triangle_frames.py (no hide-and-seek capture
-# yet) probed with White_triangle's box (write_probe_spec.exe white-triangle),
-# its template copied beside the spec, shifted as the radar's.
+# fixtures/white-triangle.probes.jsonl and its .shifted.probes.jsonl:
+# images/white-triangle (console A's Violet at the Levincia gym, 2026-12-07:
+# Clavell's hide-and-seek portrait with the triangle, and the screens before
+# it: Iono's stream logo and dialog, Clavell's dialog, the loading black, the
+# street, the GYM TEST cards; PNG, each redacted to the probed box by
+# redact_frame.py with KEEP 'sv\.white_triangle') probed with
+# White_triangle's box (write_probe_spec.exe white-triangle), its template
+# beside the spec, shifted as the radar's.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -315,17 +319,16 @@ cp "$here"/images/evolution/*.jpg "$ev"
   > "$here/fixtures/evolution.shifted.probes.jsonl"
 
 wt="$work/white-triangle"
-mkdir -p "$wt/frames" "$wt/shifted"
-$shift_python "$here/draw_white_triangle_frames.py" \
-  games/pokemon/sv/assets/templates/white_triangle.png "$wt/frames"
-for dir in "$wt/frames" "$wt/shifted"; do
+mkdir -p "$wt/shifted"
+for dir in "$wt" "$wt/shifted"; do
   cp games/pokemon/sv/assets/templates/white_triangle.png "$dir"
   "_build/default/$here/write_probe_spec.exe" white-triangle > "$dir/spec.json"
 done
-(cd "$wt/frames" && "$tool" --spec spec.json --viewport native \
+cp "$here"/images/white-triangle/*.png "$wt"
+(cd "$wt" && "$tool" --spec spec.json --viewport native \
   $(ls *.png | grep -v '^white_triangle.png$')) \
   > "$here/fixtures/white-triangle.probes.jsonl"
-(cd "$wt/frames" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
-  "$wt/shifted" $(ls *.png | grep -v '^white_triangle.png$'))
+(cd "$here/images/white-triangle" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$wt/shifted" $(ls *.png))
 (cd "$wt/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/white-triangle.shifted.probes.jsonl"

@@ -1,16 +1,11 @@
-(** Reader: the white triangle at the top right of the screen during the
-    Levincia gym's hide-and-seek (Clavell's challenge), ported from
-    PokemonSV_WhiteTriangleDetector.cpp and its WhiteTriangleWatcher, with the
-    box PokemonSV_AutoStory_Segment_22.cpp's checkpoint 52 gives it (0.946,
-    0.029, 0.013874, 0.024668 of the frame). In that box, the blobs of each of
-    the fork's four grey bands (every channel 240 to 255, 220 to 240, 200 to
-    220, 190 to 210) of 100 pixels or more; it shows when one is the fork's
-    triangle matcher's shape (PokemonSV/WhiteTriangleIcon-Template.png cut as
-    {!template}: aspect within 0.8 to 1.2 and fill within 0.8 to 1.4 of the
-    template's, a score under 50).
+(** Reader: the white triangle on Clavell's portrait at the top right during the
+    Levincia gym's hide-and-seek, ported from
+    PokemonSV_WhiteTriangleDetector.cpp (its WhiteTriangleWatcher, the box of
+    PokemonSV_AutoStory_Segment_22.cpp's checkpoint 52): blobs of the fork's
+    grey bands matched to the fork's triangle template.
 
-    Its thresholds are the fork's, not yet measured on our capture: no frame of
-    the hide-and-seek has been read here. *)
+    Where it differs: one more colour range, 200 to 255, since our capture's
+    triangle is too small in the fork's bands (the .ml gives the numbers). *)
 
 val template : string
 (** ["src/games/pokemon/sv/assets/templates/white_triangle.png"] from the repo
