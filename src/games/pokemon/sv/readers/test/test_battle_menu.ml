@@ -152,11 +152,17 @@ let expected =
     ("scarlet-sand-overworld", None);
     ("scarlet-sand-moves", None);
     ("violet-klawf-road-menu", Some 0);
+    ("scarlet-clive-zero-pp", None);
   ]
 
 (* The move menu over orange sand (04.01 testing-5's failure frame, Scarlet,
-   2026-12-07): rows (86, 76, 72), grey as the action menu's there. *)
-let expected_move = [ ("scarlet-sand-moves", Some 0) ]
+   2026-12-07): rows (86, 76, 72), grey as the action menu's there. And the
+   move menu in Clive's battle (05.01 testing-3's failure frame, Scarlet,
+   2026-12-07), the cursor on a move with 0 PP: no yellow row, slot 0 greyed
+   and its PP pill red. *)
+let expected_move =
+  [ ("scarlet-sand-moves", Some 0); ("scarlet-clive-zero-pp", Some 0) ]
+
 let frames = fixture "battle-menu"
 let shifted = fixture "battle-menu.shifted"
 let measurements probes : Effects.measurements = { seq = 1; t_ms = 0.; probes }
@@ -249,6 +255,29 @@ let headroom_moves_and_unread_row _ =
        (rows_of "violet-klawf-road-menu" "sv.battle_menu" [ 3 ]));
   assert_that (List.length moves) (equal_to ~printer:string_of_int (3 * 10))
 
+(* The 0-PP pill in Clive's battle, raw and shifted, against the red pill's
+   limits: red over green and blue (at least 45), green and blue apart (at
+   most 20), red's stddev (at least 25), green's and blue's (at most 30). *)
+let headroom_zero_pp_pill _ =
+  let pills = rows_of "scarlet-clive-zero-pp" "sv.battle_move_menu.pp" [ 0 ] in
+  let least f = List.fold_left (fun a s -> Float.min a (f s)) Float.infinity in
+  Printf.printf
+    "0-PP pill: red over green and blue >= %.1f (limit 45), green and blue \
+     apart <= %.1f (limit 20), red stddev >= %.1f (limit 25), green and blue \
+     stddev <= %.1f (limit 30)\n"
+    (least
+       (fun (s : Switch.Solid_color.stats) ->
+         s.mean.r -. Float.max s.mean.g s.mean.b)
+       pills)
+    (most
+       (fun (s : Switch.Solid_color.stats) -> Float.abs (s.mean.g -. s.mean.b))
+       pills)
+    (least (fun (s : Switch.Solid_color.stats) -> s.stddev.r) pills)
+    (most
+       (fun (s : Switch.Solid_color.stats) -> Float.max s.stddev.g s.stddev.b)
+       pills);
+  assert_that (List.length pills) (equal_to ~printer:string_of_int 10)
+
 let () =
   run_test_tt_main
     ("Sv_readers.Battle_menu"
@@ -267,6 +296,7 @@ let () =
            "headroom of the move menu and an unread row"
            >:: headroom_moves_and_unread_row;
            "one dim unread row under a steady yellow" >:: test_unread_row;
+           "headroom of the 0-PP pill" >:: headroom_zero_pp_pill;
          ]
          @ List.map (frame_case ~move_menu:true) frames
          @ List.map (frame_case ~move_menu:false) shifted)
