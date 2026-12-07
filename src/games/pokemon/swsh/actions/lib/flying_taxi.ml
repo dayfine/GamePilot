@@ -49,6 +49,9 @@ let known_places =
       coordinates = { x = 680; y = 846 };
     };
     { name = "hulbury"; coordinates = { x = 1359; y = 540 } };
+    (* Opened on the Motostoke Outskirts, the map shows Motostoke's taxi point
+       300 px west of the cursor, level with it. *)
+    { name = "motostoke_outskirts"; coordinates = { x = 1236; y = 846 } };
   ]
 
 let cursor_px_per_ms = 1.6
