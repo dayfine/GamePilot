@@ -9,6 +9,8 @@ let areas =
       { left = 0.464; top = 0.142; width = 0.071; height = 0.074 };
   ]
 
+(* The fork's five bright ranges, 0x808080 to white up to 0xc0c0c0 to white;
+   blobs of 300 pixels at least (1080p), scored under 60. *)
 let ranges =
   List.map Switch.Find_probe.filter
     Switch.Find_probe.
@@ -26,8 +28,9 @@ let min_area = 300.
 let min_side = 1.
 let max_score = 60.
 
-(* The crop's size and fill as templates.json gives them, with the
-   bounds of the eye's matcher in PokemonLZA_AlertEyeDetector.cpp. *)
+(* The crop's size and fill as templates.json gives them (its shape: the
+   pixels from (200, 100, 100) to white), with the bounds of the eye's matcher
+   in PokemonLZA_AlertEyeDetector.cpp. *)
 let eye : Switch.Blob_template.t =
   {
     width = 40;

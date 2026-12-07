@@ -12,6 +12,9 @@ let around : (string * Switch.Native_box.t) list =
   ]
 
 let id name = "controls_hint." ^ name
+
+(* More rows of hints raise the card: it is looked for from 60 pixels above
+   to 20 below, two at a time. *)
 let highest = -60
 let lowest = 20
 let step = 2

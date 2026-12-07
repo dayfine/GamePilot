@@ -45,8 +45,13 @@ let right_strip_x = px.strip_x /. width
 let right_strip_w = px.strip_w /. width
 let text_gap = px.gap /. width
 
-(* Our own: the farthest left the highlight is followed. *)
+(* Our own: the farthest left the highlight is followed (the choice arrow's
+   box). Panels measured in the fork start at x 1198-1408. *)
 let scan_limit = 960
+
+(* A row's strip right of any text is highlighted when flat and every channel
+   averages 200 up, a plain row when flat panel blue, else the rows have
+   ended. *)
 let max_stddev_sum = 30.
 let highlight_min = 200.
 let panel_max_red = 70.
@@ -208,6 +213,7 @@ let first_highlighted slots =
   in
   find 0 slots
 
+(* One white strip alone is light pavement: two rows at least. *)
 let read m =
   let slots = slots m in
   Option.bind (first_highlighted slots) (fun first ->

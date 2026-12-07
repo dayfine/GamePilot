@@ -9,11 +9,16 @@ let around : (string * Switch.Native_box.t) list =
     ("below", { x = 1603; y = 108; w = 27; h = 14 });
   ]
 
+(* Text shorter than Chinese moves the right-aligned icon right: it is looked
+   for up to 240 pixels right, four at a time. *)
 let farthest = 240
 let step = 4
 let icon_min_white = 0.08
 let icon_max_white = 0.40
 let icon_min_dim_cyan = 0.25
+
+(* A cutscene flash is bright left of the icon too, and glowing scenery glows
+   on above and below: each strip is under 5% white and under 5% cyan. *)
 let around_max = 0.05
 let id box test = Printf.sprintf "autosave.%s.%s" box test
 
