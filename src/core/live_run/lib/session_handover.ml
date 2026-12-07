@@ -3,7 +3,12 @@ module R = Console_claim.Claim_record
 
 let ( let* ) = Result.bind
 
-type session = { console : string; port : int; watch_port : int option }
+type session = {
+  console : string;
+  port : int;
+  watch_port : int option;
+  args : string list;
+}
 
 type steps = {
   lease_free : port:int -> bool;
@@ -15,14 +20,15 @@ let hub_session_prefix = "hub-manual-"
 
 let idle steps (v : Claim.view) =
   match v.holder with
-  | { kind = R.Session; id; daemon = Some d; _ }
+  | { kind = R.Session; id; daemon = Some d; args; _ }
     when (not (String.starts_with ~prefix:hub_session_prefix id))
          && steps.lease_free ~port:d.port ->
-      Some { console = v.key; port = d.port; watch_port = d.watch_port }
+      Some { console = v.key; port = d.port; watch_port = d.watch_port; args }
   | _ -> None
 
 let restart_flags s =
-  [ "--port"; string_of_int s.port ]
+  s.args
+  @ [ "--port"; string_of_int s.port ]
   @ Option.fold ~none:[]
       ~some:(fun p -> [ "--watch-port"; string_of_int p ])
       s.watch_port
@@ -36,23 +42,23 @@ let give_back steps = function
       | Ok () -> say (s.console ^ ": its session starts again")
       | Error e -> say (s.console ^ ": its session did not start again: " ^ e))
 
-let hand_over steps ~root key ~kind ~id ~owner s =
+let hand_over steps ?args ~root key ~kind ~id ~owner s =
   say (key ^ ": stopping its idle session for this run");
   let* () = steps.stop key in
-  match Claim.take ~root key ~kind ~id ~owner with
+  match Claim.take ?args ~root key ~kind ~id ~owner with
   | Ok held -> Ok (held, Some s)
   | Error e ->
       give_back steps (Some s);
       Error e
 
-let take steps ~root key ~kind ~id ~owner =
-  match Claim.take ~root key ~kind ~id ~owner with
+let take steps ?args ~root key ~kind ~id ~owner =
+  match Claim.take ?args ~root key ~kind ~id ~owner with
   | Ok held -> Ok (held, None)
   | Error e -> (
       match (kind, Claim.read ~root key) with
       | R.Run, Claim.Held v -> (
           match idle steps v with
-          | Some s -> hand_over steps ~root key ~kind ~id ~owner s
+          | Some s -> hand_over steps ?args ~root key ~kind ~id ~owner s
           | None -> Error e)
       | _ -> Error e)
 
@@ -84,10 +90,24 @@ let stop ~root key =
   Result.map ignore
     (Console_stop.stop ~root key ~owner ~force:false ~log:print_endline)
 
-let start s =
-  Result.map ignore
-    (Session_start.detached ~exe:Sys.executable_name
-       ~runs_dir:(Run_record.default_runs_dir ())
-       ~console:s.console (restart_flags s))
+(* As long as [console watch] waits for its session's daemon: a session that
+   ends at once (a daemon it cannot start) shows as no daemon by then. *)
+let restart_timeout_s = 15.
 
-let console_steps ~root = { lease_free; stop = stop ~root; start }
+let start ~root s =
+  let* _id, log =
+    Session_start.detached ~exe:Sys.executable_name
+      ~runs_dir:(Run_record.default_runs_dir ())
+      ~console:s.console (restart_flags s)
+  in
+  match
+    Session_start.wait_for_daemon ~root s.console ~timeout_s:restart_timeout_s
+  with
+  | Up _ -> Ok ()
+  | Taken h -> Error ("run " ^ h.id ^ " took the console first")
+  | Timed_out ->
+      Error
+        (Printf.sprintf "no daemon within %.0f s; its output: %s"
+           restart_timeout_s log)
+
+let console_steps ~root = { lease_free; stop = stop ~root; start = start ~root }

@@ -15,6 +15,7 @@ type holder = {
   pid : int;
   since_ms : int;
   daemon : daemon option;
+  args : string list;
 }
 
 type event =
@@ -61,6 +62,7 @@ let holder_json h =
       ("pid", `Int h.pid);
       ("since_ms", `Int h.since_ms);
       ("daemon", opt daemon_json h.daemon);
+      ("args", `List (List.map str h.args));
     ]
 
 let field fields key =
@@ -110,7 +112,13 @@ let holder_of_json json =
     | None | Some `Null -> Ok None
     | Some d -> Result.map Option.some (daemon_of_json d)
   in
-  Ok { kind; id; owner; pid; since_ms; daemon }
+  let args =
+    match List.assoc_opt "args" f with
+    | Some (`List l) ->
+        List.filter_map (function `String a -> Some a | _ -> None) l
+    | _ -> []
+  in
+  Ok { kind; id; owner; pid; since_ms; daemon; args }
 
 let by_owner name ~id ~owner =
   [ ("event", `String name); ("id", `String id); ("owner", `String owner) ]

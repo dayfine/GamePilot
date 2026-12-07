@@ -83,6 +83,7 @@ let holder ?(daemon_port = Some 5000) kind id : R.holder =
             log_dir = "/tmp";
           })
         daemon_port;
+    args = [];
   }
 
 let hold f console h =

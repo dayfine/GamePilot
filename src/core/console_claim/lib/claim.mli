@@ -35,6 +35,7 @@ val default_root : unit -> string
 (** [$GAMEPILOT_RUNS/.consoles]. *)
 
 val take :
+  ?args:string list ->
   root:string ->
   string ->
   kind:Claim_record.kind ->
@@ -43,7 +44,8 @@ val take :
   (held, string) result
 (** Takes the console's claim, or [Error] naming who holds it (also when this
     process already holds it). Clears an old stop request and records the change
-    in the history. *)
+    in the history. [args] (default none): a session's own flags, recorded in
+    the holder. *)
 
 val holder : held -> Claim_record.holder
 (** Who holds it: this process, as {!take} recorded. *)

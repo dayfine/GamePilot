@@ -15,6 +15,12 @@ val argv : console:string -> string list -> string list
 (** The session process's arguments: [console watch], the given flags, then
     [--console] and {!foreground_flag}. *)
 
+val own_flags : string list -> string list
+(** A session's own flags from its [console watch] arguments: all but
+    [--console] and {!foreground_flag}, which {!argv} adds. The session records
+    them in its claim so it starts again the same way
+    ({!Session_handover.restart_flags}). *)
+
 val detached :
   exe:string ->
   runs_dir:string ->

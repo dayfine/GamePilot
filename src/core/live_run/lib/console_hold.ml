@@ -89,12 +89,12 @@ let end_toggle ~root k (kind : Console_claim.Claim_record.kind) =
 
 (* Off and a reservation for someone else refuse the console as a holder
    does: [busy], with who and why. *)
-let on_console ~root ~handover k backend ~kind ~id ~busy body =
+let on_console ?args ~root ~handover k backend ~kind ~id ~busy body =
   let owner = Console_claim.Owner.current () in
   let override = Console_claim.Console_access.override_requested () in
   match
     Result.bind (Console_claim.Console_access.admit ~root k ~owner ~override)
-      (fun () -> Session_handover.take handover ~root k ~kind ~id ~owner)
+      (fun () -> Session_handover.take handover ?args ~root k ~kind ~id ~owner)
   with
   | Ok (held, stopped) ->
       announce k kind id;
@@ -105,7 +105,7 @@ let on_console ~root ~handover k backend ~kind ~id ~busy body =
         (fun () -> held_body held ~owner backend body)
   | Error e -> busy e
 
-let with_target ?root ?consoles ?handover backend ~kind ~id ~busy body =
+let with_target ?root ?consoles ?handover ?args backend ~kind ~id ~busy body =
   let root = Option.value root ~default:(Claim.default_root ()) in
   let handover =
     Option.value handover ~default:(Session_handover.console_steps ~root)
@@ -115,4 +115,5 @@ let with_target ?root ?consoles ?handover backend ~kind ~id ~busy body =
   in
   match place consoles backend with
   | Dry_run frames -> Ok (body (Daemon_process.dry_run frames))
-  | Console k -> Ok (on_console ~root ~handover k backend ~kind ~id ~busy body)
+  | Console k ->
+      Ok (on_console ?args ~root ~handover k backend ~kind ~id ~busy body)

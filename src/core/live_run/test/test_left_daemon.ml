@@ -23,6 +23,7 @@ let left ?(daemon = Some daemon) () : R.holder option =
       pid = 4000;
       since_ms = 0;
       daemon;
+      args = [];
     }
 
 let runs command pid = if pid = 4242 then command else None

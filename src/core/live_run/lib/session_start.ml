@@ -8,6 +8,12 @@ let id_label = "manual"
 let argv ~console flags =
   [ "console"; "watch" ] @ flags @ [ "--console"; console; foreground_flag ]
 
+let rec own_flags = function
+  | "--console" :: _ :: rest -> own_flags rest
+  | a :: rest when a = foreground_flag -> own_flags rest
+  | a :: rest -> a :: own_flags rest
+  | [] -> []
+
 let log_file ~runs_dir id =
   let dir = Filename.concat runs_dir ".detached" in
   Run_record.make_dirs dir;

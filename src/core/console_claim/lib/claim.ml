@@ -104,8 +104,16 @@ let already_here key (h : held) =
     (Printf.sprintf "console %s is already held by this process (%s)" key
        h.holder.id)
 
-let new_holder ~kind ~id ~owner : R.holder =
-  { kind; id; owner; pid = Unix.getpid (); since_ms = now_ms (); daemon = None }
+let new_holder ~kind ~id ~owner ~args : R.holder =
+  {
+    kind;
+    id;
+    owner;
+    pid = Unix.getpid ();
+    since_ms = now_ms ();
+    daemon = None;
+    args;
+  }
 
 let take_free ~key d holder =
   let* () = make_dirs d in
@@ -113,11 +121,11 @@ let take_free ~key d holder =
   let* () = lock_or_explain key d fd in
   start_holding d fd holder
 
-let take ~root key ~kind ~id ~owner =
+let take ?(args = []) ~root key ~kind ~id ~owner =
   let d = dir ~root key in
   match Hashtbl.find_opt held_here d with
   | Some h -> already_here key h
-  | None -> take_free ~key d (new_holder ~kind ~id ~owner)
+  | None -> take_free ~key d (new_holder ~kind ~id ~owner ~args)
 
 let holder (h : held) = h.holder
 let left_behind (h : held) = h.left_behind

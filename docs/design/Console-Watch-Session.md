@@ -220,7 +220,8 @@ Each is one PR unless said. Console A first; B after three days without surprise
 
 1. **No more dance (stopgap, OCaml only).** `run` on a console whose session is idle (slot-less
    today: no lease held, the hub not driving) stops that session, runs as now on the console's
-   `watch_port`, and starts a session again as it ends, pass or fail. `console watch` detaches.
+   `watch_port`, and starts a session again as it ends, pass or fail, with the flags the session
+   was started with (its claim records them). `console watch` detaches.
    The URL is stable and the page comes back live a few seconds after the run. It still blinks
    between checkpoints.
 2. **`--holder-pid`.** Orphans end themselves. Stale-claim cleanup at session start.

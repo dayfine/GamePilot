@@ -26,6 +26,7 @@ type holder = R.holder = {
   pid : int;
   since_ms : int;
   daemon : R.daemon option;
+  args : string list;
 }
 [@@deriving test_matcher]
 
@@ -60,7 +61,7 @@ let held_by ?(stop_asked_by = is_none) ~id ~owner : Claim.state matcher =
     (match_view ~key:(equal_to "A")
        ~holder:
          (match_holder ~kind:(equal_to R.Run) ~id:(equal_to id)
-            ~owner:(equal_to owner) ~pid:__ ~since_ms:__ ~daemon:__)
+            ~owner:(equal_to owner) ~pid:__ ~since_ms:__ ~daemon:__ ~args:__)
        ~stop_asked_by)
 
 let is_free : Claim.state matcher = equal_to Claim.Free
@@ -68,6 +69,39 @@ let is_free : Claim.state matcher = equal_to Claim.Free
 let test_take_read _ =
   holding (fun root _ ->
       assert_that (Claim.read ~root "A") (held_by ~id:"run-1" ~owner:"tester"))
+
+let session_flags =
+  [ "--daemon"; "/opt/gp/gamepilot_daemon"; "--listen"; "0.0.0.0" ]
+
+let read_args root =
+  match Claim.read ~root "A" with
+  | Claim.Held v -> Some v.holder.args
+  | _ -> None
+
+let test_session_args_read_back _ =
+  let root = temp_root () in
+  match
+    Claim.take ~args:session_flags ~root "A" ~kind:R.Session ~id:"manual-1"
+      ~owner:"tester"
+  with
+  | Error e -> assert_failure e
+  | Ok held ->
+      let args = read_args root in
+      Claim.release held;
+      assert_that args (is_some_and (equal_to session_flags))
+
+let test_claim_without_args _ =
+  assert_that
+    (R.holder_of_json
+       (`Assoc
+          [
+            ("kind", `String "session");
+            ("id", `String "manual-1");
+            ("owner", `String "tester");
+            ("pid", `Int 1);
+            ("since_ms", `Int 0);
+          ]))
+    (is_ok_and_holds (field (fun (h : R.holder) -> h.args) (elements_are [])))
 
 let test_release_frees _ =
   let root = temp_root () in
@@ -323,6 +357,10 @@ let () =
     ("console_claim"
     >::: [
            "take, then read the holder" >:: test_take_read;
+           "a session's flags are read back from its claim"
+           >:: test_session_args_read_back;
+           "a claim written without flags reads as none"
+           >:: test_claim_without_args;
            "release frees the console" >:: test_release_frees;
            "a second take in the same process is refused"
            >:: test_second_take_refused;
