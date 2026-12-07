@@ -1,15 +1,10 @@
-(** A PLZA program's checkpoints on the Switch, each run its own daemon (the
-    program's viewport, native; Live_run.Series_daemons, so the watch page keeps
-    its URL across runs) and run folder (Live_run.Daemon_run), as FireRed's, but
-    without save states or an in-game save: PLZA saves by autosave (the runner's
-    save of a passing end does nothing). Within a run ({!Run_attempts}), an
-    attempt found off its start reloads once and checks again, and a plan's
-    [retries] reload and try again; each attempt is its own run folder. A
-    passing checkpoint hands the console to the next one as it ends. The watch
-    page shows each run's plan, its events moving with the runner, and the run.
-    What each attempt does on the console is the program's ({!program}), after
-    the screen is woken when it asks ({!woken}). Moved from plza.autostory's
-    series (Plza_autostory_series.Runs) when pokemon_home.bank-plza came. *)
+(** A PLZA program's checkpoints on the Switch, each run its own daemon
+    (Live_run.Series_daemons, so the watch page keeps its URL across runs) and
+    run folder, as FireRed's but without save states or an in-game save: PLZA
+    saves by autosave. Within a run ({!Run_attempts}), an attempt found off its
+    start reloads once and checks again, and a plan's [retries] reload and try
+    again. A passing checkpoint hands the console to the next one as it ends.
+    What each attempt does on the console is the program's ({!program}). *)
 
 type attempt =
   log:(string -> unit) ->
@@ -19,11 +14,10 @@ type attempt =
   Watch_report.t ->
   Plza_engine.Plan.t ->
   Run_attempts.outcome
-(** One attempt of a plan, in its daemon's session: [picture] is the hello's
-    game picture, [reload] that it goes back to the latest autosave first,
-    [save_end] that a passing end is saved ([--save-after-pass]), the report the
-    watch page's run of the plan, whose run the attempt ends. An exception it
-    lets out fails the attempt here, the watch run ended. *)
+(** One attempt of a plan, in its daemon's session: [picture] is the game
+    picture, [reload] that it goes back to the latest autosave first, [save_end]
+    that a passing end is saved ([--save-after-pass]); it ends the report's
+    watch run. An exception it lets out fails the attempt. *)
 
 type program = {
   check_plans : Plza_engine.Plan.t list -> (unit, string) result;
@@ -53,24 +47,16 @@ type program = {
 (** What a program's runs do. *)
 
 val woken : attempt -> attempt
-(** The attempt after the screen is woken ({!Switch.Stick_wake}: the right stick
-    up, then down, then 500 ms). A console idle between runs dims its screen,
-    and a dimmed frame reads as nothing. {!run_series} runs the attempts of a
-    program with [wake_screen] woken, after {!Switch.Initial_screen.check}
-    (which presses nothing on a read-only start) and before the attempt uploads
-    or reads anything (plza.autostory's reload included), so no program wakes
-    the screen itself. Ours: the fork runs its programs with the console awake.
-*)
+(** The attempt after the screen is woken ({!Switch.Stick_wake}): an idle
+    console dims its screen, and a dimmed frame reads as nothing. {!run_series}
+    wakes it after {!Switch.Initial_screen.check} and before the attempt reads
+    anything, so no program wakes the screen itself. *)
 
 val keepawake_stick : string list
-(** The daemon flags that keep PLZA's console awake with the right stick:
-    [--keepawake-key RStickNudge]. The daemon's keep-awake presses B after 180 s
-    idle on the Switch, and B backs out of PLZA's new-game menus; the right
-    stick only turns the camera in the field and does nothing in a dialogue, a
-    menu or a battle (up then down, so the camera's heading never moves: walk
-    legs are aimed from it). Off, an idle console dims its screen, which reads
-    as nothing. A [--keepawake-key] given on the command line comes after, and
-    the daemon takes the last. *)
+(** [--keepawake-key RStickNudge]: the daemon keeps PLZA's console awake with
+    the right stick, as its default B backs out of PLZA's new-game menus. A
+    [--keepawake-key] given on the command line comes after, and the daemon
+    takes the last. *)
 
 val each_plan :
   (Plza_engine.Plan.t -> (unit, string) result) ->
@@ -108,15 +94,7 @@ val run_series :
   string ->
   unit Run_flags.flags ->
   (int, string) result
-(** [run_series program ~program_fields ~options ~viewport plan_dir flags]: the
-    checkpoints --from to --to of the plan folder, in order, each run until the
-    policy decides; every plan loaded, then checked ([program.check_plans]),
-    then given its end place ([program.with_end_place]), before the console
-    moves. A checkpoint's first run starts where the console is (the series'
-    start, or where the checkpoint before it ended) unless its plan's execution
-    says [reload_when_chained]; every later run first reloads. [program_fields]
-    is run.json's program fields, [options] the program's options, checked
-    (Program_registry.check_options), for run.json, [viewport] the Switch
-    daemons' (the registry's check of --viewport). [flags] are gamepilot run's,
-    parsed once by the caller. [Ok 0] when every one passed, [Ok 1] when one
-    stopped; the Switch only, testing ({!Run_flags}). *)
+(** The checkpoints --from to --to of [plan_dir], each run until the policy
+    decides, every plan loaded, checked and given its end place first. A
+    checkpoint's first run starts where the console is unless its plan says
+    [reload_when_chained]; later runs reload. [Ok 1] when one stopped. *)

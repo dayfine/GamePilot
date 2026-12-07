@@ -1,6 +1,8 @@
 module S = Plza_story.Steps
 module L = Plza_story.Look
 
+(* A flag is read 5 times 250 ms apart, on a woken screen (a dimmed one reads
+   as nothing). *)
 let reads = 5
 let poll_ms = 250
 
@@ -12,7 +14,8 @@ let talk_or_battle (l : L.t) =
    battle HUD (the battle keeps the bar up). *)
 let party_bar_free (l : L.t) = l.party_bar && L.overworld_free l && not l.battle
 
-(* How a flag reads: on any of the reads, or on every one. *)
+(* How a flag reads: on any of the reads, or on every one (a battle HUD missed
+   once must not skip the battle). *)
 type reading = Any | Every
 
 let flags =

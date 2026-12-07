@@ -35,6 +35,10 @@ type setup = {
   attempt : attempt;
 }
 
+(* The daemon's keep-awake presses B after 180 s idle. The right stick only
+   turns the camera in the field, up then down so its heading (walk legs are
+   aimed from it) never moves, and does nothing in a dialogue, a menu or a
+   battle. *)
 let keepawake_stick = [ "--keepawake-key"; "RStickNudge" ]
 
 let each_plan check plans =
@@ -61,7 +65,8 @@ let result_of = function
 
 (* A console idle before the attempt dims its screen, and a dimmed frame reads
    as nothing: a program's attempt wakes it first ([wake_screen]), after the
-   initial-screen check. *)
+   initial-screen check. Ours: the fork runs its programs with the console
+   awake. *)
 let woken (attempt : attempt) : attempt =
  fun ~log ~picture ~reload ~save_end report plan ->
   Switch.Stick_wake.run ();

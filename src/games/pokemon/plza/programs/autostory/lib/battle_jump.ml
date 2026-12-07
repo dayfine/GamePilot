@@ -28,6 +28,8 @@ let rec to_battle skipped = function
       if is_battle e then Some (List.rev skipped, e)
       else to_battle (e :: skipped) rest
 
+(* The fork's log line: "[Event] 01.04: battle on screen during
+   approach_starter: jumping to andi_battle, skipping andi_battle_start". *)
 let jump_line t (event : Plan.event) (to_ : Plan.event) skipped =
   Printf.sprintf "[Event] %s: battle on screen during %s: jumping to %s%s"
     t.checkpoint.checkpoint_id event.id to_.id
