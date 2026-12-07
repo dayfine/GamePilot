@@ -30,7 +30,8 @@ type game_steps = {
   open_remember_list : unit -> (unit, string) result;
       (** From the moves page to the remember list, its cursor on row 0. *)
   point_at_row : row:int -> (Wire.rgb option, string) result;
-      (** Down [row] times: the type icon colour of the cursor's row. *)
+      (** Down [row] times from the cursor's row: the type icon colour of the
+          row it lands on. *)
   remember : unit -> (after_yes, string) result;
       (** A on the row, Yes, then A through the game's messages. *)
   point_at_slot : slot:int -> (Wire.rgb option, string) result;
@@ -50,9 +51,9 @@ val run :
   moves:Sv_rules.Remember_move.t list ->
   (unit, string) result
 (** Remembers [moves] in order for party slot [member], then leaves. Fails,
-    after leaving, when a move's [forget_slot] does not fit the member's moves
-    (four moves and no slot named, or a free slot and one named), a row's or a
-    learned slot's icon is not the move's type, or a step fails. *)
+    after leaving, on four moves and no [forget_slot], an icon not of the move's
+    type, no row of the type in 40, or a failed step. A [forget_slot] named on a
+    free slot goes unused. *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** What {!live_game_steps} reads: {!Sv_readers.Overworld},

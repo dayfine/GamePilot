@@ -16,8 +16,10 @@ let member ~where args =
       limits.party_size
 
 let row ~where args =
-  let* row = F.int ~where "row" args in
-  if row >= 0 then Ok row else F.error "%srow must be 0 or more." where
+  match List.assoc_opt "row" args with
+  | None | Some `Null -> Ok None
+  | Some (`Int row) when row >= 0 -> Ok (Some row)
+  | Some _ -> F.error "%srow must be 0 or more, or null." where
 
 let move_type ~where args =
   let* name = F.string ~where "type" args in
