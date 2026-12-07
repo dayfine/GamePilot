@@ -34,7 +34,7 @@ val press :
   sweep ->
   timeout_ms:int ->
   (unit, Engine_run.Failure.cause) result
-(** A, then X once the pan has begun; X opening the menu is a miss, so the
-    menu is closed and the press retried after a side step, [Error]
+(** A, then X once the pan has begun; X opening the menu is a miss, so the menu
+    is closed and the press retried after a side step, [Error]
     ([switch_not_pressed]) after the last try. After a pan, waits for control
     ({!Mash_control.mash_until_overworld}). *)
