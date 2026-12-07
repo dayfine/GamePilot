@@ -12,11 +12,9 @@ val probes : Wire.probe_spec list
 (** {1 Thresholds} *)
 
 val min_red_excess : float
-(** The text box's pixels in the arrow's range ((164, 0, 0) to (255, 114, 87),
-    the fork's) have a mean red more than this above both green and blue (the
-    fork's 180). Measured: 212-234 with the arrow on Switch, 255 on mGBA; a
-    battle text box without one has no pixel in range, and the reddest non-arrow
-    in the captures (a party list's) is 134. *)
+(** The text box's pixels in the arrow's range (the fork's) have a mean red more
+    than this above both green and blue (the fork's 180). The arrow reads 212 at
+    least, the reddest non-arrow 134. *)
 
 (** {1 Reader} *)
 
