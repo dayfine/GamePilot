@@ -4,7 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
-    "notes": "Starts beside Julia on the Hulbury Gym mission's first switch platform after her battle, where 04.18 saves. Presses red, yellow, then red again, each from right in front of its plate: a straight leg ends on a fixed point (an edge or the pillar itself), short straight legs line the player up below the plate, and a last leg north runs into it. Then east across the red grate, north across the yellow one and up the stairs. Ends at the top of those stairs, before Heather.",
+    "notes": "Starts beside Julia on the Hulbury Gym mission's first switch platform after her battle, where 04.18 saves. Presses red, yellow, then red again, each from right in front of its plate. Every approach starts from a fixed point (an edge, a waterfall or the switch's pillar) and walks straight legs; the gym's camera turns as the player walks, so legs are timed without the stall check. After the presses: east, north and west to the platform's edges, then up the stairs. Ends at the top of those stairs, before Heather.",
     "retries": 2
   },
   "checkpoint": {
