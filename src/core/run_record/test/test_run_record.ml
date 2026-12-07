@@ -361,7 +361,28 @@ let failure_saves =
       "failure.png";
   ]
 
+(* A finished run's outcome from its run.json; none while it runs. *)
+let outcomes =
+  let outcome run ending =
+    match R.outcome_of_run_json (R.run_json run ~ended_ms:2000 ending) with
+    | None -> "none"
+    | Some (checkpoint, e) ->
+        String.concat " | " [ checkpoint; e.result; e.at; e.reason ]
+  in
+  let run =
+    run_of
+      (info Checkpoints ~program:mail_glitch ~from_id:"01" ~to_id:"02"
+         ~backend:"switch")
+      ~name:"2026-12-01-02-x-testing-1" ~checkpoint:"02" ~mode:"testing"
+  in
+  [
+    case "outcome: still running" (fun () -> outcome run None) "none";
+    case "outcome: a failure"
+      (fun () -> outcome run fail)
+      "02 | fail | #2 talk | no_text";
+  ]
+
 let () =
   Table_test.run "run_record"
     (paths @ names @ files @ folders @ facts @ shared_facts @ verdicts
-   @ failure_saves)
+   @ failure_saves @ outcomes)

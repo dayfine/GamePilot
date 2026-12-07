@@ -147,6 +147,19 @@ type info = {
 
 type ending = { result : string; at : string; reason : string }
 
+let outcome_of_fields fields =
+  let str k =
+    match List.assoc_opt k fields with Some (`String s) -> s | _ -> ""
+  in
+  let ending =
+    { result = str "result"; at = str "at"; reason = str "reason" }
+  in
+  if ending.result = "" then None else Some (str "checkpoint", ending)
+
+let outcome_of_run_json = function
+  | `Assoc fields -> outcome_of_fields fields
+  | _ -> None
+
 let now_ms () = int_of_float (Unix.gettimeofday () *. ms_per_s)
 let default_runs_dir () = Repo_io.Repo_files.data_dir "GAMEPILOT_RUNS" "runs"
 
