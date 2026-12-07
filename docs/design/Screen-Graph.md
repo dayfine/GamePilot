@@ -238,10 +238,35 @@ Each step its own PR; the first two change no behaviour.
 6. FRLG PC (`Pc_box.open_next`, `leave_next`): the look-alike rule replaces `opening`.
 
 Stays hand-written: ported fork code, which keeps the C++'s steps (`Switch.Game_entry`, the
-talk and scene rules in `screen_state`, battles); anything timed rather than read (RNG presses,
-ACE); walking (the navigation grid is its own graph); typing (`Code_keyboard`); work inside one
-screen (the Y, move, Y of `Gift_boxes`); and menus with no cursor reader (a bag item's menu, a
-Mart's list), which count presses until they have one.
+talk and scene rules in `screen_state`, active battle turn decisions); anything timed rather than
+read (RNG presses, ACE); walking (the navigation grid is its own graph); typing (`Code_keyboard`);
+work inside one screen (the Y, move, Y of `Gift_boxes`); and menus with no cursor reader (a bag
+item's menu, a Mart's list), which count presses until they have one.
+
+## Watch graphs (screens we wait on)
+
+`Graph` and `Screen_walk` cover menus we actively navigate (`go_to` a target by pressing). Screens
+where the game drives the transitions and we watch, hold, and optionally advance (battle ends,
+fades, Fly landings, talks) use a **watch graph** in the same library (`Watch_graph`,
+`Screen_watch`, `Screen_watch_steps`):
+
+- **States and sights.** A watch graph separates `'state` (phase of the sequence, e.g. `Watching`,
+  `Saw_exp`, `Received`, `In_black`) from `'sight` (what one frame reads as) and `'verdict` (the
+  terminal outcome).
+- **Edges.** Each state declares outgoing edges checked in order: a sight predicate (`when_sight`),
+  a hold requirement (`Immediate` or `Hold_ms { duration_ms; poll_ms }`), a target (`Goto state` or
+  `Finish verdict`), an optional settle wait (`after_ms`), and an optional log line. No advance
+  input is sent while an edge is holding, so a press never dismisses a prompt before it settles.
+- **Advancing.** When no edge matches, the state's `advance` policy runs: `Wait` (passive),
+  `Press cmds` (advance dialog or prompts), or `Step` (a game-specific check such as FireRed's
+  periodic START overworld check).
+- **Runner and checks.** `Screen_watch.run` follows the graph from `initial` until a `Finish` edge
+  fires, a `Step` returns `Stop`, or `timeout_ms` elapses (`on_timeout state`), logging each state
+  transition. `Watch_graph.check` verifies structural invariants (`timeout_ms > 0`, `initial` and
+  all `Goto` targets in `states`, non-negative holds/polls, and every state able to reach a
+  `Finish` verdict).
+- **First users.** Both FRLG and BDSP `Battle_catch_end` declare their post-ball state machines as
+  `Watch_graph.t` values and run them through `Screen_watch.run`.
 
 ## Settled questions
 

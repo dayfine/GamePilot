@@ -1,3 +1,11 @@
-(tests
- (names test_screen_graph)
+(test
+ (name test_screen_graph)
+ (modules test_screen_graph)
  (libraries gamepilot.wire gamepilot.table_test gamepilot.screen_graph))
+
+(test
+ (name test_watch_graph)
+ (modules test_watch_graph)
+ (libraries ounit2 matchers gamepilot.wire gamepilot.screen_graph)
+ (preprocess
+  (pps ppx_deriving.show)))
