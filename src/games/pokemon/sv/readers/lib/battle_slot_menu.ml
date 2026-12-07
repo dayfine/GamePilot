@@ -74,21 +74,62 @@ let is_lit_navy (c : Wire.rgb) =
    floor ((82, 61, 63), (76, 68, 77)) is as dark and as neutral but textured,
    its stddevs summing to 21.5 or more, so the stddev keeps it out where the
    hue cannot. *)
-let dark_max = 125.
-let dark_spread_max = 32.
-let dark_stddev_max = 15.
+type dark_limits = {
+  channel_max : float;
+  spread_max : float;
+  stddev_max : float;
+}
+
+let dark = { channel_max = 125.; spread_max = 32.; stddev_max = 15. }
 
 let is_dark_even (s : Switch.Solid_color.stats) =
   let hi = Float.max s.mean.r (Float.max s.mean.g s.mean.b)
   and lo = Float.min s.mean.r (Float.min s.mean.g s.mean.b) in
-  hi <= dark_max
-  && hi -. lo <= dark_spread_max
-  && Switch.Solid_color.sum s.stddev <= dark_stddev_max
+  hi <= dark.channel_max
+  && hi -. lo <= dark.spread_max
+  && Switch.Solid_color.sum s.stddev <= dark.stddev_max
 
-let is_unselected layout (s : Switch.Solid_color.stats) =
+let is_navy_row layout (s : Switch.Solid_color.stats) =
   (is_navy s.mean || is_lit_navy s.mean)
   && Switch.Solid_color.sum s.stddev <= layout.navy_stddev_max
-  || (layout.dark_even_rows && is_dark_even s)
+
+let is_unselected layout s =
+  is_navy_row layout s || (layout.dark_even_rows && is_dark_even s)
+
+(* As a menu fades in or flashes out over a grey-red gym floor, its rows are
+   dark and even too, but tinted: green under red and blue, red plus blue
+   minus twice green 16 or more, where the sand's rows reach 9. The selected
+   row then is not yet (or no longer) a steady yellow: it is mid-fade (its
+   stddevs summing to 31 or more against about 24) or flashing white (blue 46
+   or more against under 10). A menu read by dark rows is refused when both
+   hold; either alone keeps the read, so a colour shift of the capture moving
+   one of them does not lose the menu. *)
+type fade_limits = {
+  steady_b_max : float;
+  steady_stddev_max : float;
+  tint_max : float;
+}
+
+let fade = { steady_b_max = 30.; steady_stddev_max = 29.5; tint_max = 13. }
+
+let is_steady (s : Switch.Solid_color.stats) =
+  s.mean.b <= fade.steady_b_max
+  && Switch.Solid_color.sum s.stddev <= fade.steady_stddev_max
+
+let is_tinted_dark_row layout = function
+  | Some (s : Switch.Solid_color.stats) ->
+      (not (is_selected s))
+      && (not (is_navy_row layout s))
+      && s.mean.r +. s.mean.b -. (2. *. s.mean.g) > fade.tint_max
+  | None -> false
+
+let is_fading_over_floor layout slots slot =
+  match slots.(slot) with
+  | Some s ->
+      layout.dark_even_rows
+      && (not (is_steady s))
+      && Array.exists (is_tinted_dark_row layout) slots
+  | None -> false
 
 let is_row layout = function
   | Some s -> is_selected s || is_unselected layout s
@@ -116,4 +157,7 @@ let read layout m =
         Switch.Solid_color.stats m (id_of layout slot))
   in
   if layout.require_slot_0 && not (is_row layout slots.(0)) then None
-  else scan layout slots
+  else
+    match scan layout slots with
+    | Some slot when is_fading_over_floor layout slots slot -> None
+    | read -> read

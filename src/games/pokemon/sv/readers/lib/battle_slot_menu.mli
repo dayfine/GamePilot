@@ -16,9 +16,11 @@ type layout = {
   dark_even_rows : bool;
       (** Also take any dark, even row (low channels, close together, little
           texture) as unselected, whatever its hue: the translucent rows over
-          orange sand turn grey. Only for a menu whose other checks are strict
-          enough to keep a dark floor out (all four rows, one yellow); the move
-          menu's probe 0 sits on the floor above the action menu. *)
+          orange sand turn grey. A menu still fading in or flashing out over a
+          tinted floor is not read this way. Only for a menu whose other checks
+          are strict enough to keep a dark floor out (all four rows, one
+          yellow); the move menu's probe 0 sits on the floor above the action
+          menu. *)
 }
 (** Geometry and acceptance rules for one stacked yellow-on-navy menu. *)
 
