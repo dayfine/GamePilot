@@ -782,4 +782,47 @@ let () =
   case "library checks do not reach a sibling test directory" ~expect:[]
     (classify "src/games/pokemon/frlg/actions/test/rng/test_static_rng.ml")
 
+let () =
+  let check before after =
+    [ string_of_bool (Comment_only.equal_code before after) ]
+  in
+  case "comment_only: single-line comment edit is equal" ~expect:[ "true" ]
+    (check "(* old *)\nlet x = 1\n" "(* new *)\nlet x = 1\n");
+  case "comment_only: multi-line comment shifting string lines is equal"
+    ~expect:[ "true" ]
+    (check "let s = \"hello\"\n"
+       "(* line 1\n   line 2\n   line 3 *)\nlet s = \"hello\"\n");
+  case "comment_only: nested comment edit is equal" ~expect:[ "true" ]
+    (check "(* outer (* inner *) *)\nlet x = 1\n" "let x = 1\n");
+  case "comment_only: doc comment edit is equal" ~expect:[ "true" ]
+    (check "(** old doc *)\nlet x = 1\n" "(** new doc *)\nlet x = 1\n");
+  case "comment_only: comment edit beside string containing comment delimiters"
+    ~expect:[ "true" ]
+    (check "(* a *)\nlet s = \"(* not a comment *)\"\n"
+       "(* b *)\nlet s = \"(* not a comment *)\"\n");
+  case "comment_only: editing inside string containing comment delimiters"
+    ~expect:[ "false" ]
+    (check "let s = \"(* old *)\"\n" "let s = \"(* new *)\"\n");
+  case "comment_only: comment edit beside raw string containing delimiters"
+    ~expect:[ "true" ]
+    (check "(* a *)\nlet s = {|(* raw *)|}\nlet t = {id|(* raw2 *)|id}\n"
+       "(* b *)\nlet s = {|(* raw *)|}\nlet t = {id|(* raw2 *)|id}\n");
+  case "comment_only: editing inside raw string" ~expect:[ "false" ]
+    (check "let s = {|(* old *)|}\n" "let s = {|(* new *)|}\n");
+  case "comment_only: comment edit beside quote char literal" ~expect:[ "true" ]
+    (check "(* a *)\nlet c = '\"'\nlet d = '\\\\'\n"
+       "(* b *)\nlet c = '\"'\nlet d = '\\\\'\n");
+  case "comment_only: attribute change is not comment-only" ~expect:[ "false" ]
+    (check "let x = 1 [@@warning \"-32\"]\n" "let x = 1\n");
+  case "comment_only: expression attribute change is not comment-only"
+    ~expect:[ "false" ]
+    (check "let f x = (x [@warning \"-32\"])\n" "let f x = (x)\n");
+  case "comment_only: code and comment change is not comment-only"
+    ~expect:[ "false" ]
+    (check "(* old *)\nlet x = 1\n" "(* new *)\nlet x = 2\n");
+  case "comment_only: lex error in before returns false" ~expect:[ "false" ]
+    (check "(* unclosed\nlet x = 1\n" "(* unclosed\nlet x = 1\n");
+  case "comment_only: lex error in after returns false" ~expect:[ "false" ]
+    (check "let s = \"ok\"\n" "let s = \"unclosed\n")
+
 let () = if !failures > 0 then exit 1

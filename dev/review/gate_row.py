@@ -1,23 +1,26 @@
 #!/usr/bin/env python3
 """Reads one PR as `gh pr view N --json number,title,headRefOid,reviews,statusCheckRollup,mergeable`
 prints on stdin and prints its gate row: NUMBER CI STRUCT NEXT DRAFT, tab-separated, then the title. An
-optional argument names a file of the PR's changed files, one REST `{path, status}` object per line
-(pr_gate_status.sh pages them, since `--json files` stops at 100); it replaces any `files` on stdin.
+optional argument names a file of the PR's changed files, one REST `{path, status, additions,
+deletions, commentOnly}` object per line (pr_gate_status.sh pages them, since `--json files` stops at
+100); it replaces any `files` on stdin.
 
 CI is pass / fail / pending / none, over the checks at the PR's tip; for a PR of prose only (every
 file a .md added or modified outside docs/guide/ and .agents/), over the review-tools check alone
-when it ran. STRUCT is the qc-structural
-verdict at the tip: ok (APPROVED), rework (NEEDS_REWORK), stale(<sha>) when the latest verdict was
-given at an older commit, none, or skip for a docs-only PR (every file is a .md or under docs/).
+when it ran. STRUCT is the qc-structural verdict at the tip: ok (APPROVED), rework (NEEDS_REWORK),
+stale(<sha>) when the latest verdict was given at an older commit, none, or skip for a Tier 0 PR
+(docs-only, .ml comment-only within <= 20 files / <= 400 lines, or waiver-shrink-only).
 NEXT is the one next step: "merge main" first when the PR conflicts with main; once CI is green and
-the verdict is ok, "merge", or "merge (structural: <reason>)" when the PR changes structure, or
-"user review (<reason>)" for a design doc or a PR reworked twice
-(AGENTS.md, "PR gate loop"). DRAFT is what the PR's draft flag should be: ready when NEXT is a merge
-or the user's review (the gate is through, or only the user is left), else draft. Structure, read off the file list: a library module or dune file added,
-deleted or renamed under src/; a changed .mli of a library shared across games (src/base, src/core,
-src/pokemon); a changed format (protocol/, a *_decode.ml); a design doc (docs/design/); or two
-NEEDS_REWORK verdicts. The reason printed is the first that holds, in the order: reworked twice,
-design doc, structure.
+the verdict is ok (or skip), "merge" (Tier 1 or docs-only), "merge (tier 0: <reason>)" (non-docs
+Tier 0), "merge (structural: <reason>)" (Tier 2), or "user review (<reason>)" (Tier 3: reworked
+twice, design doc, gate/policy, or review:user label; AGENTS.md, "PR gate loop", and
+.agents/rules/autosubmission-policy.md). DRAFT is what the PR's draft flag should be: ready when NEXT
+is a merge or the user's review (the gate is through, or only the user is left), else draft.
+Structure, read off the file list: a library module or dune file added, deleted or renamed under
+src/; a changed .mli of a library shared across games (src/base, src/core, src/engine, src/pokemon);
+a changed format (protocol/, a *_decode.ml); or a large diff (> 15 files or > 400 changed lines).
+The reason printed is the first that holds, in the order: reworked twice, design doc, gate/policy,
+review:user label, structure.
 
 A qc-structural verdict is a COMMENT review (GitHub refuses self-approval, so the review state
 says nothing) whose body has a "## Structural QC" heading, a "Reviewed SHA: <sha>" line and a
@@ -58,12 +61,78 @@ def verdict(review):
     return sha, found[-1].upper()
 
 
-SHARED = ("src/base/", "src/core/", "src/pokemon/")
+SHARED = ("src/base/", "src/core/", "src/engine/", "src/pokemon/")
 MOVED = {"ADDED", "DELETED", "RENAMED"}
+
+TIER0_MAX_FILES = 20
+TIER0_MAX_LINES = 400
+TIER1_MAX_FILES = 15
+TIER1_MAX_LINES = 400
+
+WAIVER_FILE = "dev/lint/ocaml_lint_exceptions.conf"
+
+GATE_POLICY_FILES = (
+    "AGENTS.md",
+    ".agents/rules/autosubmission-policy.md",
+    ".agents/rules/qc-structural-authority.md",
+    ".agents/rules/operating-rules.md",
+    ".agents/agents/qc-structural.md",
+    "dev/lint/lib/comment_only.ml",
+    "dev/lint/lib/comment_only.mli",
+)
+GATE_POLICY_PREFIXES = (
+    "dev/review/",
+    ".agents/checks/",
+    ".github/workflows/",
+)
+
+
+def total_changed_lines(files):
+    return sum((f.get("additions") or 0) + (f.get("deletions") or 0) for f in files)
+
+
+def comment_only(files):
+    """True when every file is a modified .ml annotated commentOnly within Tier 0 bounds."""
+    if not files or len(files) > TIER0_MAX_FILES:
+        return False
+    if total_changed_lines(files) > TIER0_MAX_LINES:
+        return False
+    return all(
+        f["path"].endswith(".ml")
+        and f.get("changeType", "MODIFIED") == "MODIFIED"
+        and f.get("commentOnly") is True
+        for f in files
+    )
+
+
+def waiver_shrink_only(files):
+    """True when the PR only deletes lines from the OCaml lint waiver file."""
+    if len(files) != 1:
+        return False
+    f = files[0]
+    return (
+        f["path"] == WAIVER_FILE
+        and f.get("changeType", "MODIFIED") == "MODIFIED"
+        and f.get("additions") == 0
+        and (f.get("deletions") or 0) > 0
+    )
+
+
+def tier0_reason(files):
+    """Why a non-docs PR qualifies for Tier 0 (skips qc-structural), or None."""
+    if comment_only(files):
+        return "comment-only"
+    if waiver_shrink_only(files):
+        return "waiver-shrink"
+    return None
+
+
+def is_gate_policy(path):
+    return path in GATE_POLICY_FILES or path.startswith(GATE_POLICY_PREFIXES)
 
 
 def structural_reason(files):
-    """Why the file list changes structure, or None."""
+    """Why the file list changes structure (Tier 2), or None."""
     for f in files:
         path, change = f["path"], f.get("changeType", "MODIFIED")
         name = path.rsplit("/", 1)[-1]
@@ -75,25 +144,34 @@ def structural_reason(files):
             return "shared interface: " + path
         if path.startswith("protocol/") or name.endswith("_decode.ml"):
             return "format: " + path
+    if not docs_only(files) and not tier0_reason(files):
+        lines = total_changed_lines(files)
+        if len(files) > TIER1_MAX_FILES or lines > TIER1_MAX_LINES:
+            return f"large diff: {len(files)} files, {lines} lines"
     return None
 
 
-# What still goes to the user; other structural changes merge on an APPROVED verdict (user,
-# 2026-11-24), the main session holding one now and then for the user's spot check.
-USER_REASONS = ("design doc", "reworked twice")
+# Tier 3 reasons that wait for the user's review; other structural changes (Tier 2) merge on an
+# APPROVED verdict (user, 2026-11-24), the main session holding one now and then to spot check.
+USER_REASONS = ("design doc", "reworked twice", "gate/policy", "review:user")
 
 
 # The label the main session sets when the user approves a held PR in chat: the user owns the
 # repo and authors its PRs, so GitHub refuses their own approving review.
 USER_APPROVED_LABEL = "user:approved"
+REVIEW_USER_LABEL = "review:user"
+
+
+def has_label(pr, name):
+    return any(l.get("name") == name for l in pr.get("labels") or [])
 
 
 def user_approved(pr):
-    return any(l.get("name") == USER_APPROVED_LABEL for l in pr.get("labels") or [])
+    return has_label(pr, USER_APPROVED_LABEL)
 
 
 def owner_reason(pr):
-    """Why the PR needs the user's review, or None."""
+    """Why the PR needs the user's review (Tier 3) or is marked structural (Tier 2), or None."""
     files = pr.get("files") or []
     reworks = [v for v in map(verdict, pr.get("reviews") or []) if v and v[1] == "NEEDS_REWORK"]
     if len(reworks) >= 2:
@@ -101,6 +179,11 @@ def owner_reason(pr):
     design = [f["path"] for f in files if f["path"].startswith("docs/design/")]
     if design:
         return "design doc: " + design[0]
+    policy = [f["path"] for f in files if is_gate_policy(f["path"])]
+    if policy:
+        return "gate/policy: " + policy[0]
+    if has_label(pr, REVIEW_USER_LABEL):
+        return "review:user label"
     return structural_reason(files)
 
 
@@ -110,7 +193,8 @@ def docs_only(files):
 
 
 def struct_state(pr):
-    if docs_only(pr.get("files") or []):
+    files = pr.get("files") or []
+    if docs_only(files) or tier0_reason(files):
         return "skip"
     tip = pr["headRefOid"]
     verdicts = [v for v in map(verdict, pr.get("reviews") or []) if v]
@@ -187,7 +271,7 @@ def ci_state(pr):
     return "none"
 
 
-def next_action(ci, struct, owner=None, conflicting=False):
+def next_action(ci, struct, owner=None, conflicting=False, tier0=None):
     if conflicting:
         return "merge main"
     if ci == "fail":
@@ -198,7 +282,7 @@ def next_action(ci, struct, owner=None, conflicting=False):
         return "rework"
     if struct in ("ok", "skip"):
         if not owner:
-            return "merge"
+            return "merge (tier 0: " + tier0 + ")" if tier0 else "merge"
         if owner.startswith(USER_REASONS):
             return "user review (" + owner + ")"
         return "merge (structural: " + owner + ")"
@@ -216,10 +300,16 @@ REST_CHANGE = {"added": "ADDED", "removed": "DELETED", "renamed": "RENAMED"}
 
 
 def rest_files(lines):
-    """The PR's files from REST lines ({path, status} per line), in the `gh pr view` shape."""
+    """The PR's files from REST lines ({path, status, ...} per line), in the `gh pr view` shape."""
     rows = [json.loads(line) for line in lines if line.strip()]
-    return [{"path": r["path"], "changeType": REST_CHANGE.get(r["status"], "MODIFIED")}
-            for r in rows]
+    out = []
+    for r in rows:
+        item = {"path": r["path"], "changeType": REST_CHANGE.get(r["status"], "MODIFIED")}
+        for key in ("additions", "deletions", "commentOnly"):
+            if key in r:
+                item[key] = r[key]
+        out.append(item)
+    return out
 
 
 def reviews_at_merge(pr):
@@ -239,10 +329,11 @@ def main():
             pr["files"] = rest_files(f)
     ci, struct = ci_state(pr), struct_state(pr)
     conflicting = pr.get("mergeable") == "CONFLICTING"
+    tier0 = tier0_reason(pr.get("files") or [])
     owner = owner_reason(pr)
     if owner and owner.startswith(USER_REASONS) and user_approved(pr):
         owner = "user approved"
-    step = next_action(ci, struct, owner, conflicting)
+    step = next_action(ci, struct, owner, conflicting, tier0=tier0)
     row = [str(pr["number"]), ci, struct, step, draft_flag(step), pr.get("title", "")]
     print("\t".join(row))
 
