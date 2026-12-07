@@ -78,3 +78,17 @@
   gamepilot.wire
   gamepilot.swsh_readers
   image_probe_fixtures))
+
+(test
+ (name test_y_comm_icon)
+ (modules test_y_comm_icon)
+ (deps
+  (glob_files fixtures/y_comm*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.swsh_readers
+  image_probe_fixtures))

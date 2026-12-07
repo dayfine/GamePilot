@@ -1,7 +1,11 @@
 module Failure = Engine_run.Failure
 module Input = Switch.Menu_input
 
-type screen = { main_menu : bool; save_screen : Swsh_readers.Save_screen.t }
+type screen = {
+  main_menu : bool;
+  save_screen : Swsh_readers.Save_screen.t;
+  y_comm_icon : bool;
+}
 
 type game_steps = {
   read_screen : unit -> screen;
@@ -45,8 +49,10 @@ let close_menu steps =
   else press_close (input steps)
 
 let confirm_control steps =
-  let* () = open_menu steps in
-  close_menu steps
+  if (steps.read_screen ()).y_comm_icon then Ok ()
+  else
+    let* () = open_menu steps in
+    close_menu steps
 
 let wait_save_prompt steps =
   let inp = input steps in

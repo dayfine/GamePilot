@@ -23,6 +23,9 @@
 #   fixtures/board.gray.probes.jsonl, the grey probes of each frame's
 #   candidates; and fixtures/board.shifted.probes.jsonl, the dark blobs with
 #   the frames' colours shifted.
+# - fixtures/y_comm.probes.jsonl from images/y_comm/*.jpg (640x360 run frames,
+#   free-* with the Y-Comm icon, not-* without free control), and
+#   fixtures/y_comm.shifted.probes.jsonl from the same frames colour-shifted.
 #
 #   sh games/pokemon/swsh/readers/test/regen_fixture.sh   (from src/)
 set -eu
@@ -78,3 +81,15 @@ images=$(cd "$work/board-shifted" && for s in *; do for f in $board_images; do e
 # shellcheck disable=SC2086
 (cd "$work/board-shifted" && "$tool" --spec ../board.json --viewport native $images) \
   > "$here/fixtures/board.shifted.probes.jsonl"
+mkdir -p "$work/y_comm"
+cp "$here"/images/y_comm/*.jpg "$work/y_comm"
+"_build/default/$here/write_probe_spec.exe" y_comm > "$work/y_comm.json"
+(cd "$work/y_comm" && "$tool" --spec ../y_comm.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/y_comm.probes.jsonl"
+y_comm_frames=$(cd "$work/y_comm" && ls *.jpg)
+# shellcheck disable=SC2086
+(cd "$work/y_comm" && $shift_python "$repo/dev/reader_fixtures/shift_frame.py" ../y_comm_shifted $y_comm_frames)
+images=$(cd "$work/y_comm_shifted" && for s in *; do for f in $y_comm_frames; do echo "$s/$f"; done; done)
+# shellcheck disable=SC2086
+(cd "$work/y_comm_shifted" && "$tool" --spec ../y_comm.json --viewport native $images) \
+  > "$here/fixtures/y_comm.shifted.probes.jsonl"
