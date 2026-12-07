@@ -15,11 +15,14 @@ let readers_usage () =
          Printf.sprintf "    %-11s %s\n" r.name r.doc)
        Checkpoint_families.ctl_readers)
 
-(* The game park and resume go back to, as the usage names it. *)
+(* The game resume goes back to, as the usage names it. *)
 let lab_title () =
-  match Program_registry.lab_game_of_env () with
-  | Ok (_, home) -> home.title
-  | Error _ -> "the lab console's game"
+  match
+    (Program_registry.lab_game_named (), Program_registry.lab_game_of_env ())
+  with
+  | Some _, Ok (_, home) -> home.title
+  | None, _ -> "the game on the cursor's tile"
+  | Some _, Error _ -> "the lab console's game"
 
 let default_owner = "ctl"
 let client = "gamepilot-ctl/0.1"

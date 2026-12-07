@@ -3,7 +3,8 @@
    gamepilot ctl [--port N] [--owner LABEL] park|resume
 
    Parks the Switch on its HOME menu, or resumes the lab console's game from
-   there (Switch.Console_park). [console] starts a daemon of its own;
+   there (Switch.Console_park): the tile of $GAMEPILOT_LAB_GAME's colour when
+   it is set, else the cursor's, where HOME from a game leaves it. [console] starts a daemon of its own;
    [ctl park] and [ctl resume] use a running one under the input lease. Exit 1
    when the console did not end where asked. *)
 
@@ -29,8 +30,9 @@ let park ~tile ~picture =
       log ("[Park] failed: " ^ e);
       Error e
 
-let resume ~tile ~picture =
-  match P.resume ~log ~picture tile with
+let resume ~tile ~picture ~on_cursor =
+  let resume = if on_cursor then P.resume_on_cursor else P.resume in
+  match resume ~log ~picture tile with
   | Ok r ->
       log ("[Resume] " ^ P.resumed_to_string r);
       Ok ()
@@ -65,6 +67,13 @@ let delete_save ~tile ~picture game =
 let delete_save_confirm ~picture =
   entry_step "Delete save, confirm" (Switch.Delete_save.confirm ~log ~picture)
 
+(* Resume looks for a game's tile only when told which game: the one game
+   with HOME data may not be the one running. *)
+let resume_on_cursor () =
+  let unset = Option.is_none (Program_registry.lab_game_named ()) in
+  if unset then log "[Resume] GAMEPILOT_LAB_GAME unset: A on the cursor's tile";
+  unset
+
 (* Park, resume, close, start or delete a save in the effect context, over the
    game picture the daemon's hello reports; its error when it did not end where
    asked. *)
@@ -72,7 +81,7 @@ let act ~tile which (backend : Wire.backend) =
   let picture = backend.viewport in
   match which with
   | `Park -> park ~tile ~picture
-  | `Resume -> resume ~tile ~picture
+  | `Resume -> resume ~tile ~picture ~on_cursor:(resume_on_cursor ())
   | `Close_game -> close_game ~tile ~picture
   | `Start_game slot -> start_game ~tile ~picture slot
   | `Delete_save game -> delete_save ~tile ~picture game
