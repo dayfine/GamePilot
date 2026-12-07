@@ -38,17 +38,11 @@
         "args": {
           "map": "mesagoza_artazon",
           "by": "on_foot",
-          "start": [
-            1110,
-            702
-          ],
+          "start": [1110, 702],
           "route": [
             {
               "name": "off_steps",
-              "to": [
-                1104,
-                688
-              ],
+              "to": [1104, 688],
               "radius": 5
             }
           ]
@@ -63,275 +57,93 @@
           "by": "ride",
           "route": [
             {
-              "name": "road_01",
-              "to": [
-                1116,
-                689
-              ],
+              "name": "pc_corner",
+              "to": [1116, 689],
               "radius": 8
             },
             {
-              "name": "road_02",
-              "to": [
-                1118,
-                676
-              ],
+              "name": "road_north_end",
+              "to": [1118, 676],
               "radius": 8
             },
             {
-              "name": "road_03",
-              "to": [
-                1136,
-                661
-              ],
+              "name": "diagonal_ne_end",
+              "to": [1175, 629],
               "radius": 8
             },
             {
-              "name": "road_04",
-              "to": [
-                1142,
-                653
-              ],
+              "name": "east_stretch_end",
+              "to": [1207, 619],
               "radius": 8
             },
             {
-              "name": "road_05",
-              "to": [
-                1151,
-                646
-              ],
+              "name": "climb_start",
+              "to": [1224, 602],
               "radius": 8
             },
             {
-              "name": "road_06",
-              "to": [
-                1166,
-                639
-              ],
+              "name": "climb_bend",
+              "to": [1220, 581],
               "radius": 8
             },
             {
-              "name": "road_07",
-              "to": [
-                1175,
-                629
-              ],
+              "name": "ridge_top",
+              "to": [1238, 556],
               "radius": 8
             },
             {
-              "name": "road_08",
-              "to": [
-                1193,
-                623
-              ],
+              "name": "ridge_east",
+              "to": [1246, 554],
               "radius": 8
             },
             {
-              "name": "road_09",
-              "to": [
-                1207,
-                619
-              ],
+              "name": "ridge_dip",
+              "to": [1258, 563],
               "radius": 8
             },
             {
-              "name": "road_10",
-              "to": [
-                1224,
-                602
-              ],
+              "name": "dip_east_end",
+              "to": [1285, 569],
               "radius": 8
             },
             {
-              "name": "road_11",
-              "to": [
-                1220,
-                581
-              ],
+              "name": "rise_ne_end",
+              "to": [1327, 538],
               "radius": 8
             },
             {
-              "name": "road_12",
-              "to": [
-                1228,
-                566
-              ],
+              "name": "long_east_start",
+              "to": [1345, 535],
               "radius": 8
             },
             {
-              "name": "road_13",
-              "to": [
-                1238,
-                556
-              ],
+              "name": "long_east_end",
+              "to": [1410, 544],
               "radius": 8
             },
             {
-              "name": "road_14",
-              "to": [
-                1246,
-                554
-              ],
+              "name": "slope_se_end",
+              "to": [1449, 571],
               "radius": 8
             },
             {
-              "name": "road_15",
-              "to": [
-                1258,
-                563
-              ],
+              "name": "valley_floor",
+              "to": [1468, 573],
               "radius": 8
             },
             {
-              "name": "road_16",
-              "to": [
-                1268,
-                566
-              ],
+              "name": "cliff_road_ne",
+              "to": [1488, 561],
               "radius": 8
             },
             {
-              "name": "road_17",
-              "to": [
-                1285,
-                569
-              ],
-              "radius": 8
-            },
-            {
-              "name": "road_18",
-              "to": [
-                1300,
-                558
-              ],
-              "radius": 8
-            },
-            {
-              "name": "road_19",
-              "to": [
-                1313,
-                547
-              ],
-              "radius": 8
-            },
-            {
-              "name": "road_20",
-              "to": [
-                1327,
-                538
-              ],
-              "radius": 8
-            },
-            {
-              "name": "road_21",
-              "to": [
-                1345,
-                535
-              ],
-              "radius": 8
-            },
-            {
-              "name": "road_22",
-              "to": [
-                1360,
-                537
-              ],
-              "radius": 8
-            },
-            {
-              "name": "road_23",
-              "to": [
-                1369,
-                540
-              ],
-              "radius": 8
-            },
-            {
-              "name": "road_24",
-              "to": [
-                1387,
-                541
-              ],
-              "radius": 8
-            },
-            {
-              "name": "road_25",
-              "to": [
-                1410,
-                544
-              ],
-              "radius": 8
-            },
-            {
-              "name": "road_26",
-              "to": [
-                1416,
-                546
-              ],
-              "radius": 8
-            },
-            {
-              "name": "road_27",
-              "to": [
-                1430,
-                560
-              ],
-              "radius": 8
-            },
-            {
-              "name": "road_28",
-              "to": [
-                1440,
-                564
-              ],
-              "radius": 8
-            },
-            {
-              "name": "road_29",
-              "to": [
-                1449,
-                571
-              ],
-              "radius": 8
-            },
-            {
-              "name": "road_30",
-              "to": [
-                1468,
-                573
-              ],
-              "radius": 8
-            },
-            {
-              "name": "road_31",
-              "to": [
-                1488,
-                561
-              ],
-              "radius": 8
-            },
-            {
-              "name": "road_32",
-              "to": [
-                1499,
-                549
-              ],
-              "radius": 8
-            },
-            {
-              "name": "road_33",
-              "to": [
-                1511,
-                532
-              ],
+              "name": "cliff_road_top",
+              "to": [1511, 532],
               "radius": 8
             },
             {
               "name": "below_klawf",
-              "to": [
-                1524,
-                533
-              ],
+              "to": [1524, 533],
               "radius": 8
             }
           ]

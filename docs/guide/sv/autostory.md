@@ -150,7 +150,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.33-road-below-klawf | Battle prep, then the road below Klawf |
 | 02.34-klawf-platform | Up the canyon to Klawf's platform |
 
-<!-- plans: 0f52e4e92231 -->
+<!-- plans: 875cc7865ec2 -->
 <!-- /generated -->
 
 ## When it stops

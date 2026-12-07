@@ -22,18 +22,12 @@
           "route": [
             {
               "name": "path_ne",
-              "to": [
-                1545,
-                505
-              ],
+              "to": [1545, 505],
               "radius": 5
             },
             {
               "name": "path_n",
-              "to": [
-                1553,
-                470
-              ],
+              "to": [1553, 470],
               "radius": 5
             }
           ]
@@ -49,82 +43,52 @@
           "route": [
             {
               "name": "canyon_mouth",
-              "to": [
-                1580,
-                457
-              ],
+              "to": [1580, 457],
               "radius": 3
             },
             {
               "name": "round_rock",
-              "to": [
-                1593,
-                461
-              ],
+              "to": [1593, 461],
               "radius": 3
             },
             {
               "name": "canyon_1",
-              "to": [
-                1605,
-                451
-              ],
+              "to": [1605, 451],
               "radius": 3
             },
             {
               "name": "canyon_bend",
-              "to": [
-                1609,
-                443
-              ],
+              "to": [1609, 443],
               "radius": 3
             },
             {
               "name": "canyon_2",
-              "to": [
-                1610,
-                434
-              ],
+              "to": [1610, 434],
               "radius": 3
             },
             {
               "name": "canyon_3",
-              "to": [
-                1607,
-                425
-              ],
+              "to": [1607, 425],
               "radius": 3
             },
             {
               "name": "canyon_4",
-              "to": [
-                1603,
-                414
-              ],
+              "to": [1603, 414],
               "radius": 3
             },
             {
               "name": "canyon_top",
-              "to": [
-                1599,
-                408
-              ],
+              "to": [1599, 408],
               "radius": 3
             },
             {
               "name": "canyon_exit",
-              "to": [
-                1601,
-                404
-              ],
+              "to": [1601, 404],
               "radius": 3
             },
             {
               "name": "platform",
-              "to": [
-                1593,
-                401
-              ],
+              "to": [1593, 401],
               "radius": 4
             }
           ]
