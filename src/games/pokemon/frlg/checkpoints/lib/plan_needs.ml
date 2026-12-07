@@ -1,5 +1,4 @@
 module P = Pokemon_engine.Plan
-module Postconditions = Pokemon_engine.Postconditions
 module A = Frlg_actions
 open Need
 
@@ -233,14 +232,7 @@ let event ~options stocks acc (e : P.event) =
   | _ -> Ok acc
 
 let party_needs before acc =
-  let promised =
-    match (before : Postconditions.t option) with
-    | Some { party = Some (Party_in_order l); _ } -> [ Party_in_order l ]
-    | Some { party = Some (Party_includes { members; slots }); _ } ->
-        [ Party_includes { members; slots } ]
-    | _ -> []
-  in
-  promised
+  Promised_needs.party before
   @ List.rev_map (fun (species, for_) -> Member { species; for_ }) acc.members
   @ List.rev_map (fun (species, for_) -> No_mail { species; for_ }) acc.deposits
   @ Option.fold ~none:[]
@@ -251,15 +243,9 @@ let party_needs before acc =
   @ List.rev_map (fun (badge, for_) -> Badge { badge; for_ }) acc.badges
 
 let money_needs before acc =
-  let promised =
-    match (before : Postconditions.t option) with
-    | Some { money = Some (Range { min; max }); _ } ->
-        [ Money_between { min; max } ]
-    | _ -> []
-  in
   let total = List.fold_left (fun s (n, _) -> s + n) 0 acc.money in
   let for_ = String.concat ", " (List.rev_map snd acc.money) in
-  promised
+  Promised_needs.money before
   @ if total > 0 then [ Money_at_least { amount = total; for_ } ] else []
 
 (* One more use of the item, the first use's action kept. *)
@@ -268,25 +254,9 @@ let count_use l (item, for_) =
   | Some (n, f) -> (item, (n + 1, f)) :: List.remove_assoc item l
   | None -> (item, (1, for_)) :: l
 
-(* A count promised before: an exact count or a floor carries over; a gain
-   says nothing of the save's count. *)
-let promised_count ({ bag_item = item; count } : Postconditions.bag_count) =
-  match count with
-  | Engine_postcondition.Count.Exactly count ->
-      Some (Item_exactly { item; count })
-  | Engine_postcondition.Count.At_least count ->
-      Some (Item_at_least { item; count; for_ = "promised before" })
-  | Engine_postcondition.Count.Gained _ -> None
-
 let item_needs before acc =
-  let promised =
-    Option.fold ~none:[]
-      ~some:(fun (p : Postconditions.t) ->
-        List.filter_map promised_count p.items)
-      before
-  in
   let counted = List.fold_left count_use [] (List.rev acc.items) in
-  promised
+  Promised_needs.items before
   @ List.rev_map
       (fun (item, (count, for_)) -> Item_at_least { item; count; for_ })
       counted
