@@ -1,0 +1,8 @@
+{
+  "jsonrpc": "2.0",
+  "id": 71,
+  "error": {
+    "code": -32602,
+    "message": "a run is attached on connection 3"
+  }
+}

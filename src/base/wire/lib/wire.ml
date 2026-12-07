@@ -135,7 +135,7 @@ type error = Jsonrpc.error = {
 }
 
 type call = Jsonrpc_call.call =
-  | Hello of { protocol : int; client : string }
+  | Hello of { protocol : int; client : string; run : Hello_run.t option }
   | Load_state of { path : string }
   | Reset
   | Save_state of { path : string }
@@ -155,6 +155,7 @@ type call = Jsonrpc_call.call =
   | Lease_release
   | Shutdown
   | Keepawake_set of { seconds : int; key : string }
+  | Viewport_set of { viewport : string }
 
 type request = Jsonrpc.request = { id : int; call : call }
 type response = Jsonrpc.response = { id : int; outcome : (json, error) result }
@@ -214,6 +215,8 @@ module Daemon_status = Daemon_status
 module Lease = Lease
 module Shutdown = Shutdown
 module Keepawake = Keepawake
+module Hello_run = Hello_run
+module Viewport_setting = Viewport_setting
 
 type direction = Wire_log.direction = In | Out | Daemon
 

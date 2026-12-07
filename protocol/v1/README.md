@@ -1,4 +1,4 @@
-# Wire protocol v1.28
+# Wire protocol v1.29
 
 JSON-RPC 2.0 between the OCaml programs (client) and the daemon (server). The golden files in this
 folder are the spec: the daemon's tests parse every file and the OCaml tests decode and re-encode
@@ -39,6 +39,13 @@ the share of a box's pixels passing a test of linear channel comparisons per row
 and `core.find@1`, blobs found by the fork's fixed pipeline (colour filter, waterfill, size filter,
 scores) (`46-subscribe.line_shares_find.request.json`, `47-frame.line_shares_find.notification.json`).
 `hello` lists both. A v1.12 program never subscribes them.
+v1.29 adds run-scoped records for a daemon that outlives its runs (a console's session,
+`docs/design/Console-Watch-Session.md`): `hello`'s optional `run` (`71-hello.run.request.json`) names
+the run folder this connection's records go to until it disconnects (see Run records), a second one
+while a run is attached is -32602 (`74-error.run_attached.response.json`); `viewport.set`
+(`72-viewport_set.request.json`, `73-viewport_set.response.json`) moves the game picture for the
+`hello`s and `subscribe`s that follow; and the daemon's `--session-log`, a wire log with no `frame`
+lines and no run's lines. A v1.28 program sends neither.
 v1.28 adds `take_over` to `lease.acquire` (see Input lease,
 `70-lease_acquire.take_over.request.json`): optional, default `false`; with `true` the lease is taken
 from another connection that holds it rather than refused, for a person's Take Control over a tool
@@ -143,7 +150,7 @@ size) every v1.1 message means the same in v1.2.
 
 | Method | Params | Result |
 |---|---|---|
-| `hello` | `protocol` (must be 1), `client` | `protocol`, `daemon`, `backend` {`kind`, `game_code`, `frame_rate`, `width`, `height`, `viewport`, `game_size`}, `probe_kinds` |
+| `hello` | `protocol` (must be 1), `client`, optional `run` {`folder`, `checkpoint`, `record`} (v1.29, see Run records) | `protocol`, `daemon`, `backend` {`kind`, `game_code`, `frame_rate`, `width`, `height`, `viewport`, `game_size`}, `probe_kinds` |
 | `backend.load_state` | `path` (a save state file; the daemon passes it to the backend unread) | `seq` after loading, the new `load` |
 | `backend.reset` | {} | `seq` after the reset, the new `load`: the machine restarts as from its power switch and boots from its cartridge save, held at its first frame until the next `submit` (or `cancel`), so that batch starts on the reset's frame (mGBA: the core's reset) |
 | `probe.upload_template` | `png`: a PNG file, base64 | `template`: the lowercase hex SHA-256 of the PNG bytes |
@@ -156,6 +163,7 @@ size) every v1.1 message means the same in v1.2.
 | `lease.release` | {} | `released`: whether this connection held it |
 | `shutdown` | {} | `shutting_down`: `true`; then every button is released and the daemon ends (v1.23) |
 | `keepawake.set` | `seconds` (0..86400; 0 = off), `key` (a button, or `RStickNudge`) | `seconds`, `key`: the setting in force from now; the idle window starts again (v1.26) |
+| `viewport.set` | `viewport`: `nso-gba`, `native` or `x,y,w,h` (as the daemon's `--viewport`) | `viewport`, `game_size`: the picture from now, for the `hello`s and `subscribe`s that follow; probes already subscribed keep theirs. No lease; only the Switch takes it (v1.29) |
 
 - `width`, `height`: the frame's size in pixels. `viewport` {`x`, `y`, `w`, `h`}: where the game
   picture sits in the frame, normalized to the frame. `game_size` {`width`, `height`}: the picture's
@@ -458,6 +466,25 @@ filter order, so a reader filters by size to keep the list short.
 There is no black-screen kind: `core.color_stats@1` gives the mean and stddev over a box, and a
 reader decides "black" from those numbers (low mean, low stddev) in OCaml.
 
+## Run records
+
+A daemon that serves many runs (a console's session) keeps each run's records in the run's own folder
+(v1.29). `hello`'s `run` names it: `folder` (an absolute path), `checkpoint` (its label) and `record`:
+`frames` (the run's frames, as `--record`), `none`, or `on_input` (frames and `inputs.tsv` only while
+the connection drives, as `--record-on-input`). From that `hello` until the connection closes:
+
+- the connection's wire log lines, and the daemon's own lines (keep-awake), go to `folder/wire.jsonl`
+  (opened for append) as well as to the daemon's own log, which with `--session-log` leaves out the
+  run's lines; `t_ms` and `seq` go on from the daemon's, so a run's log does not start near 0, and
+  replay takes its clock from the log;
+- the watch notes go to `folder` (`daemon.json`, `watch_plan.json`, `watch_run.json`,
+  `watch_log.jsonl`), as with `--run-folder`;
+- frames are recorded to `folder/frames` by `record`, in place of the daemon's own recording.
+
+One run at a time: a `hello` with `run` while another connection has one is refused with -32602
+naming that connection. A `hello` with no `run` (a tool: `gamepilot ctl`, `status`, the hub) changes
+nothing.
+
 ## Errors
 
 | Code | Meaning |
@@ -477,6 +504,9 @@ an input line also has `owner`, the lease's owner
 (`40-wire_log.input_owner.line.json`). Replay reads this file and follows the program's
 connection: the one of the log's first `in` line that is not a `keepawake.set` (the holder's, on a
 connection of its own, may come before the program's first message). A log from before v1.9 has no `conn`.
+`--session-log FILE` (v1.29) in place of `--log` writes the same lines except `frame` notifications
+and a run's lines (see Run records), so a daemon that stays up for days logs tools, leases and
+keep-awake, not its frames.
 A `daemon` line is the daemon's own act, sent to no one: its keep-awake press, a `keepawake`
 notification with the key and how long the console was idle (`34-keepawake.line.json`). Replay
 skips it.

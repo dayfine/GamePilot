@@ -33,6 +33,9 @@
 // right-stick nudge: keep_awake.h) after SECONDS
 // with no input, never during a client's batch (keep_awake.h; default 180 on
 // the switch backend, 0 = off, off for mgba).
+// --session-log FILE in place of --log is a console session's log: no frame
+// lines, and no lines of a run a hello attached (protocol/v1, "Run records");
+// those go to the run's own folder.
 // [--holder-pid PID] ends the daemon (as SIGTERM does) within a few seconds of
 // that process ending (holder_watch.h): the run or console session that started
 // it, so a holder killed hard leaves no daemon on the board.
@@ -131,7 +134,7 @@ int usage() {
       "       gamepilot_daemon --backend switch (--replay VIDEO | --capture "
       "DEVICE) [--serial PORT] [--set-controller-mode]\n"
       "         [--viewport nso-gba|native|x,y,w,h] [--port 47900] "
-      "[--log FILE]\n"
+      "[--log FILE | --session-log FILE]\n"
       "       gamepilot_daemon --backend switch [--serial PORT] --board-check "
       "[--set-controller-mode]\n"
       "       gamepilot_daemon --backend switch (--capture DEVICE | --replay "
@@ -280,6 +283,9 @@ bool parse_flags(int argc, char** argv, Flags& flags) {
       if (!parse_port(argv[++i], flags.server.port)) {
         return false;
       }
+    } else if (arg == "--session-log" && has_value) {
+      flags.server.log_path = argv[++i];
+      flags.server.session_log = true;
     } else if (arg == "--log" && has_value) {
       flags.server.log_path = argv[++i];
     } else if (arg == "--watch-port" && has_value) {

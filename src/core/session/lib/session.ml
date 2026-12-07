@@ -7,7 +7,7 @@ let protocol_version = 1
 let hello ~client t =
   let r =
     decoded_call t Wire.hello_result_of_json
-      (Wire.Hello { protocol = protocol_version; client })
+      (Wire.Hello { protocol = protocol_version; client; run = None })
   in
   if r.protocol <> protocol_version then
     protocol_error "daemon speaks protocol %d, we speak %d" r.protocol

@@ -1,0 +1,14 @@
+{
+  "jsonrpc": "2.0",
+  "id": 71,
+  "method": "hello",
+  "params": {
+    "protocol": 1,
+    "client": "gamepilot run",
+    "run": {
+      "folder": "/runs/2026-12-07-console-a-02.31-1",
+      "checkpoint": "02.31",
+      "record": "frames"
+    }
+  }
+}

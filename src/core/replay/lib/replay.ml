@@ -24,11 +24,11 @@ let rec parse_lines acc = function
       | Error e -> Error e)
 
 (* A client line the program could have sent: not the holder's keep-awake
-   setting (v1.26), which may come on a connection of its own before the
-   program's first message. *)
+   setting (v1.26) or viewport (v1.29), which may come on a connection of its
+   own before the program's first message. *)
 let program_message (l : Wire.log_line) =
   match l.msg with
-  | Request { call = Keepawake_set _; _ } -> false
+  | Request { call = Keepawake_set _ | Viewport_set _; _ } -> false
   | _ -> l.dir = In
 
 (* The program's connection: the one of the log's first client line the
