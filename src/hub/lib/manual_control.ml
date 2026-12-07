@@ -27,7 +27,7 @@ type console_steps = {
 type timing = { idle_ms : int; start_ms : int; watch_ms : int }
 
 let default_timing = { idle_ms = 300_000; start_ms = 20_000; watch_ms = 30_000 }
-let hub_session_prefix = "hub-manual-"
+let hub_session_prefix = Live_run.Session_handover.hub_session_prefix
 
 type t = {
   access : Manual_access.access;

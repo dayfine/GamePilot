@@ -9,6 +9,9 @@ val run_id_env : string
 (** ["GAMEPILOT_RUN_ID"]: the run ID the detached command takes its claim under,
     chosen by the one that started it (Console_hold.run_id). *)
 
+val stamped : string -> string
+(** An ID from a label and the local time, ["<label>-YYYYMMDD-HHMMSS"]. *)
+
 val spawn :
   exe:string -> args:string list -> log:string -> (unit, string) result
 (** Starts [exe args] detached, its output appended to [log]; [Error] when it

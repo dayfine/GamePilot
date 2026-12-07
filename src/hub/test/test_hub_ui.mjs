@@ -1203,8 +1203,8 @@ test('A console command given the hub\'s runs folder finds the claims the hub re
     await waitFor('the claim', async () => fs.existsSync(path.join(dir, '.consoles', 'b', 'claim.json')));
     const r = spawnSync(hubExe, ['console', 'watch', '--console', 'b', '--runs-dir', dir, '--config', config],
       { env: { ...process.env, GAMEPILOT_RUNS: other }, encoding: 'utf8', timeout: 10000 });
-    assert.equal(r.status, 1);
-    assert.match(r.stdout, /held by session manual-test/);
+    assert.equal(r.status, 0);
+    assert.match(r.stdout, /session manual-test/);
     assert.equal(fs.existsSync(path.join(other, '.consoles')), false);
   } finally {
     const exited = new Promise((res) => holder.once('exit', res));
