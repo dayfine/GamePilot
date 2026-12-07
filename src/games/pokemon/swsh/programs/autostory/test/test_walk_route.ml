@@ -96,6 +96,7 @@ let fake_game_steps ~load_map screens =
           Finished);
       confirm_control = (fun () -> Ok ());
       read_screen;
+      watch_area_banner = (fun walk -> walk ());
       log = (fun line -> logs := line :: !logs);
     }
   in

@@ -16,7 +16,8 @@ let make_flow ?(dx = 0.0) ?(dy = 0.0) ?speed ?(div = 0.0) ?(response = 0.85)
   let speed = match speed with Some s -> s | None -> Float.hypot dx dy in
   { dx; dy; speed; div; response; coherence; dt_ms; cells = None }
 
-let frame ~t_ms flow : Walk.motion_frame = { at_ms = t_ms; flow = Some flow }
+let frame ~t_ms flow : Walk.motion_frame =
+  { at_ms = t_ms; flow = Some flow; area = None }
 
 (* Image flow for walking along [heading_deg] (0 = north/up -> dy > 0,
    90 = east/right -> dx < 0) at [speed_per_s] picture units/sec. *)
@@ -98,6 +99,7 @@ let fake_game_steps ~race_batches ?(screens = [ Walk.Overworld ]) () =
       race;
       confirm_control = (fun () -> Ok ());
       read_screen;
+      watch_area_banner = (fun walk -> walk ());
       log =
         (fun line ->
           assert_that !in_stop (equal_to ~printer:string_of_bool false);
@@ -129,6 +131,7 @@ let test_stall_stops_early _ =
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
+      area = None;
     }
   in
   let result = Walk.run steps walk in
@@ -167,6 +170,7 @@ let test_stall_persists_across_last_leg_slices _ =
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 1;
+      area = None;
     }
   in
   let result = Walk.run steps walk in
@@ -192,6 +196,7 @@ let test_last_leg_is_one_hold _ =
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
+      area = None;
     }
   in
   let result = Walk.run steps walk in
@@ -220,6 +225,7 @@ let test_fade_does_not_trigger_false_stall _ =
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
+      area = None;
     }
   in
   let result = Walk.run steps walk in
@@ -244,6 +250,7 @@ let test_free_walking_completes_normally _ =
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
+      area = None;
     }
   in
   let result = Walk.run steps walk in
@@ -271,6 +278,7 @@ let test_wall_slide_logs_on_steer_not_free_camera _ =
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
+      area = None;
     }
   in
   assert_that (Walk.run steps_steer steer_walk) is_ok;
@@ -362,6 +370,7 @@ let test_stop_on_stall_advances_to_next_leg _ =
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
+      area = None;
     }
   in
   let result = Walk.run ~stop_on_stall:true steps walk in
@@ -457,6 +466,7 @@ let test_wall_slide_does_not_log_inside_stop _ =
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
+      area = None;
     }
   in
   assert_that (Walk.run steps walk) is_ok;
@@ -495,6 +505,7 @@ let test_run_step_deducts_elapsed_and_drops_completed _ =
       stall_check = true;
       wait_before_ms = 500;
       earliest_end_ms = 0;
+      area = None;
     }
   in
   match Walk.run_step steps walk with
@@ -528,6 +539,7 @@ let test_run_step_records_slide_heading_before_stall _ =
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
+      area = None;
     }
   in
   match Walk.run_step steps walk with
@@ -568,6 +580,7 @@ let test_run_step_excludes_battle_intro_spin_and_stall _ =
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
+      area = None;
     }
   in
   match Walk.run_step steps walk with
@@ -592,6 +605,7 @@ let lobby_walk ~stall_check : Rules.walk =
     stall_check;
     wait_before_ms = 0;
     earliest_end_ms = 0;
+    area = None;
   }
 
 let lobby_frames () =
@@ -632,10 +646,110 @@ let test_stall_check_off_still_stops_on_screens _ =
   assert_that (run_with [ Unknown ]) (is_error_code "walk_unknown_screen");
   assert_that (run_with [ Overworld; Overworld ]) (is_error_code "walk_no_end")
 
+(* Area check: a one-leg walk whose frames may carry the banner's area. The
+   fake counts the walks run with the banner watched; a second race batch is
+   the wait for a late banner. *)
+let area_walk area : Rules.walk =
+  {
+    legs = [ { Leg.angle_deg = 0.0; walk_ms = 500 } ];
+    style = Free_camera;
+    endpoint = None;
+    stop_on_wall = false;
+    stall_check = true;
+    wait_before_ms = 0;
+    earliest_end_ms = 0;
+    area;
+  }
+
+let banner_frames ?area ~start_ms count =
+  List.map
+    (fun (f : Walk.motion_frame) -> { f with area })
+    (make_frames ~start_ms ~step_ms:50.0 count (fun _ ->
+         moving_flow ~heading_deg:0.0 ~speed_per_s:0.20 ()))
+
+let run_area_walk ?(after = []) area frames =
+  let steps, race_calls, _, _ =
+    fake_game_steps ~race_batches:[ frames; after ] ()
+  in
+  let watched = ref 0 in
+  let steps =
+    {
+      steps with
+      watch_area_banner =
+        (fun walk ->
+          incr watched;
+          walk ());
+    }
+  in
+  let result = Walk.run steps (area_walk area) in
+  (result, !race_calls, !watched)
+
+let int = equal_to ~printer:string_of_int
+
+let test_area_banner_seen_passes _ =
+  let frames =
+    banner_frames ~start_ms:0.0 6
+    @ banner_frames ~area:"Bridge Field" ~start_ms:300.0 4
+  in
+  let result, races, watched = run_area_walk (Some "Bridge Field") frames in
+  assert_that result is_ok;
+  assert_that races (int 1);
+  assert_that watched (int 1)
+
+let test_area_banner_late_passes _ =
+  let after = banner_frames ~area:"Bridge Field" ~start_ms:600.0 2 in
+  let result, races, _ =
+    run_area_walk ~after (Some "Bridge Field") (banner_frames ~start_ms:0.0 10)
+  in
+  assert_that result is_ok;
+  assert_that races (int 2)
+
+let test_other_area_fails _ =
+  let frames = banner_frames ~area:"Wedgehurst" ~start_ms:0.0 10 in
+  let result, races, _ = run_area_walk (Some "Bridge Field") frames in
+  assert_that result (is_error_code "wrong_area");
+  assert_that races (int 2);
+  match result with
+  | Error cause ->
+      assert_that cause.detail
+        (equal_to "banner named Wedgehurst, expected Bridge Field")
+  | Ok () -> ()
+
+let test_no_area_banner_fails _ =
+  let result, _, _ =
+    run_area_walk (Some "Bridge Field") (banner_frames ~start_ms:0.0 10)
+  in
+  assert_that result (is_error_code "no_area_banner")
+
+let test_no_area_field_ignores_banner _ =
+  let frames = banner_frames ~area:"Wedgehurst" ~start_ms:0.0 10 in
+  let result, races, watched = run_area_walk None frames in
+  assert_that result is_ok;
+  assert_that races (int 1);
+  assert_that watched (int 0)
+
+let test_resume_after_banner_drops_area _ =
+  let frames =
+    banner_frames ~area:"Bridge Field" ~start_ms:0.0 4
+    @ make_frames ~start_ms:200.0 ~step_ms:50.0 10 (fun _ -> stalled_flow ())
+  in
+  let steps, _, _, _ = fake_game_steps ~race_batches:[ frames ] () in
+  match Walk.run_step steps (area_walk (Some "Bridge Field")) with
+  | Interrupted { remaining; stalled = true; _ } ->
+      assert_that remaining.area (equal_to None)
+  | Interrupted _ | Done -> assert_failure "expected a stall"
+
 let suite =
   "Swsh_actions.Screen_walk"
   >::: [
          "stall stops early" >:: test_stall_stops_early;
+         "area banner seen passes" >:: test_area_banner_seen_passes;
+         "area banner after the walk passes" >:: test_area_banner_late_passes;
+         "other area fails" >:: test_other_area_fails;
+         "no area banner fails" >:: test_no_area_banner_fails;
+         "no area field ignores banner" >:: test_no_area_field_ignores_banner;
+         "resume after banner drops area"
+         >:: test_resume_after_banner_drops_area;
          "stall persists across last-leg slices"
          >:: test_stall_persists_across_last_leg_slices;
          "last leg is one hold" >:: test_last_leg_is_one_hold;

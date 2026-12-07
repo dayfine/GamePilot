@@ -31,6 +31,9 @@ type walk = {
   wait_before_ms : int;  (** Delay before confirming free control. *)
   earliest_end_ms : int;
       (** Ignore an endpoint before this much of the last leg. *)
+  area : string option;
+      (** The area whose name banner the walk must see, by its name as the game
+          writes it (["Bridge Field"]), or [None] for no check. *)
 }
 (** A bounded SwSh walk. *)
 

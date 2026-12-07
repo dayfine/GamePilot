@@ -10,6 +10,7 @@ type walk = {
   stall_check : bool;
   wait_before_ms : int;
   earliest_end_ms : int;
+  area : string option;
 }
 
 module Route_stop = struct
@@ -67,6 +68,7 @@ module Action = struct
         stall_check;
         wait_before_ms;
         earliest_end_ms;
+        area;
       } =
     let end_part =
       match (endpoint, stop_on_wall) with
@@ -83,7 +85,8 @@ module Action = struct
       @ (if earliest_end_ms > 0 then
            [ Printf.sprintf "not before %d ms" earliest_end_ms ]
          else [])
-      @ if stall_check then [] else [ "without stall check" ])
+      @ (if stall_check then [] else [ "without stall check" ])
+      @ match area with None -> [] | Some name -> [ "in " ^ name ])
 
   let walk_route_to_string { map; from_node; to_node; route_style; last_stop } =
     let last_part =

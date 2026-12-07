@@ -2,7 +2,12 @@ module MF_reader = Motion_flow.Reader
 module Stall = Motion_flow.Stall_detector
 module Wall_slide = Motion_flow.Wall_slide_detector
 
-type motion_frame = { at_ms : float; flow : Wire.Motion_flow.t option }
+type motion_frame = {
+  at_ms : float;
+  flow : Wire.Motion_flow.t option;
+  area : string option;
+}
+
 type config = { stall : Stall.config; wall_slide : Wall_slide.config option }
 
 let default_r_min = 0.25

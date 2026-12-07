@@ -4,6 +4,8 @@ type motion_frame = {
   at_ms : float;  (** Daemon timestamp of the frame, in milliseconds. *)
   flow : Wire.Motion_flow.t option;
       (** Raw [core.motion_flow@1] reading on this frame, if present. *)
+  area : string option;
+      (** The area the settled name banner names on this frame, if any. *)
 }
 (** One frame observed while holding a stick direction. *)
 

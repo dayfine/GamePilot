@@ -4,4 +4,5 @@
  (libraries
   gamepilot.camera_aim
   gamepilot.engine_plan_format
+  gamepilot.swsh_readers
   gamepilot.swsh_rules))

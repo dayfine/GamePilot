@@ -32,7 +32,7 @@ let stalled_frames ~start_ms count =
   in
   List.init count (fun i ->
       let at_ms = start_ms +. (Float.of_int i *. 50.0) in
-      Walk.{ at_ms; flow = Some flow })
+      Walk.{ at_ms; flow = Some flow; area = None })
 
 let rec feed_frames stop = function
   | [] -> Walk.Finished
@@ -84,6 +84,7 @@ let run ?(start = route) ?(finish = entrance) ?(free = true)
                 (Engine_run.Failure.cause "walk_not_free"
                    "control not confirmed"));
         read_screen;
+        watch_area_banner = (fun walk -> walk ());
         log = ignore;
       }
   in
@@ -236,6 +237,7 @@ let test_use_potion () =
           race = (fun _ ~stop:_ ~until_screen:_ -> Finished);
           confirm_control = (fun () -> Ok ());
           read_screen = (fun () -> { at_ms = 0.; observation = Overworld });
+          watch_area_banner = (fun walk -> walk ());
           log = ignore;
         };
       mash_until_overworld =
@@ -263,6 +265,7 @@ let test_walk_clearing_battles_dialog_on_the_way () =
       legs = [ leg 1200 ];
       wait_before_ms = 0;
       earliest_end_ms = 0;
+      area = None;
       endpoint = Some Fade_white;
       stop_on_wall = false;
       stall_check = true;
@@ -308,6 +311,7 @@ let test_walk_clearing_battles_dialog_on_the_way () =
           race = (fun _ ~stop:_ ~until_screen:_ -> Walk.Finished);
           confirm_control = (fun () -> Ok ());
           read_screen = next_screen;
+          watch_area_banner = (fun walk -> walk ());
           log = ignore;
         };
       mash_until_overworld =
@@ -336,6 +340,7 @@ let test_walk_clearing_battles_endpoint_during_stall () =
       legs = [ { Engine_rules.Stick_leg.angle_deg = 338.; walk_ms = 600 } ];
       wait_before_ms = 0;
       earliest_end_ms = 0;
+      area = None;
       endpoint = Some Dialog;
       stop_on_wall = false;
       stall_check = true;
@@ -414,6 +419,7 @@ let test_walk_clearing_battles_endpoint_during_stall () =
             race;
             confirm_control = next_confirm;
             read_screen = next_screen;
+            watch_area_banner = (fun walk -> walk ());
             log = ignore;
           };
         mash_until_overworld =
@@ -509,6 +515,7 @@ let run_wall_walk ?confirm ~clear_battles ~confirm_results ~race_batches walk =
                     (Engine_run.Failure.cause "walk_not_free"
                        "control not confirmed"));
           read_screen = (fun () -> { at_ms = 0.; observation = Overworld });
+          watch_area_banner = (fun walk -> walk ());
           log = (fun line -> logs := line :: !logs);
         };
       mash_until_overworld =
@@ -554,6 +561,7 @@ let test_wall_arrival () =
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
+      area = None;
     }
   in
   let east_8000 = expected_hold ~degrees:90. 8000 in
@@ -633,6 +641,7 @@ let test_wall_walk_reads_y_comm_icon () =
       stall_check = true;
       wait_before_ms = 0;
       earliest_end_ms = 0;
+      area = None;
     }
   in
   let presses_with ~y_comm_icon =
@@ -735,6 +744,17 @@ let () =
           ()
       | Ok _ -> failwith "expected the default mash timeout"
       | Error reason -> failwith reason));
+  (* area: a measured banner's name; any other is refused at load. *)
+  (match Swsh_plan_format.action_of_plan ~game:"swsh" "walk" with
+  | None -> failwith "missing walk decoder"
+  | Some decode -> (
+      match
+        decode ~where:"args." (("area", `String "Bridge Field") :: args)
+      with
+      | Ok (Swsh_rules.Action.Walk { area = Some "Bridge Field"; _ }) -> ()
+      | Ok _ -> failwith "expected a Bridge Field walk"
+      | Error reason -> failwith reason));
+  check_walk_args (("area", `String "Hammerlocke") :: args) "args.area";
   check_walk_args (("style", `String "face_then_walk") :: args) "args.style";
   check_walk_args (("earliest_end_ms", `Int 201) :: args) "args.earliest_end_ms";
   check_walk_args [ ("legs", leg 0); ("end", `String "fade_black") ] "args.legs";

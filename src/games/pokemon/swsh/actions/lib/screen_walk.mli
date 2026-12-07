@@ -18,6 +18,8 @@ type motion_frame = Walk_monitor.motion_frame = {
   at_ms : float;  (** Daemon timestamp of the frame, in milliseconds. *)
   flow : Wire.Motion_flow.t option;
       (** Raw [core.motion_flow@1] reading on this frame, if present. *)
+  area : string option;
+      (** The area the settled name banner names on this frame, if any. *)
 }
 (** One frame observed while holding a stick direction. *)
 
@@ -53,6 +55,8 @@ type game_steps = {
   confirm_control : unit -> (unit, Engine_run.Failure.cause) result;
       (** Verify free control with the game's own cue before moving. *)
   read_screen : unit -> screen;  (** Classify the screen after a hold. *)
+  watch_area_banner : Area_watch.watch_banner;
+      (** Run a walk with the area banner read on every frame. *)
   log : string -> unit;  (** Record stall and wall-slide diagnostics. *)
 }
 (** What the walk reads and does in the game. *)
@@ -79,7 +83,7 @@ val run_step :
   Swsh_rules.walk ->
   progress
 (** Run [walk] once, returning {!Done} or {!Interrupted} with the remaining legs
-    and elapsed-time deduction. *)
+    and elapsed-time deduction, after the [area] check ({!Area_watch.guard}). *)
 
 val run :
   ?motion:motion_config ->
