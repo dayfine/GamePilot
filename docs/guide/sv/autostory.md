@@ -156,7 +156,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 04.04-sunflora-6-to-10 | Artazon Gym test: Sunflora 6 to 10 |
 | 04.05-brassius | Beat Brassius, the Artazon Gym Leader |
 
-<!-- plans: 37e2bab38c3a -->
+<!-- plans: 6e7be66b6c11 -->
 <!-- /generated -->
 
 ## When it stops
