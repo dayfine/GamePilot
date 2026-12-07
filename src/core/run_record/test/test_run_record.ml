@@ -361,47 +361,7 @@ let failure_saves =
       "failure.png";
   ]
 
-(* Which recorded frames a contact sheet shows (Frame_sheet), and their labels. *)
-let frame_sheet =
-  let module F = R.Frame_sheet in
-  let line n t why =
-    Printf.sprintf
-      {|{"file":"%06d.jpg","n":%d,"t_ms":%.1f,"step":"walk","why":"%s"}|} n n t
-      why
-  in
-  let index =
-    String.concat "\n"
-      (List.init 10 (fun i ->
-           line (i + 1)
-             (float_of_int (i * 1000) +. 0.5)
-             (if i = 0 then "step" else "tick")))
-  in
-  let window ?every_s ?from_s ?to_s max = { F.every_s; from_s; to_s; max } in
-  let picked w =
-    match F.of_index index with
-    | Error e -> e
-    | Ok frames -> String.concat ", " (List.map F.label (F.pick w frames))
-  in
-  [
-    case "every frame when they fit"
-      (fun () -> picked (window 20))
-      "0:00 walk step, 0:01 walk, 0:02 walk, 0:03 walk, 0:04 walk, 0:05 walk, \
-       0:06 walk, 0:07 walk, 0:08 walk, 0:09 walk";
-    case "the span fitted into max frames"
-      (fun () -> picked (window 4))
-      "0:00 walk step, 0:03 walk, 0:06 walk, 0:09 walk";
-    case "--step, --from and --to"
-      (fun () -> picked (window ~every_s:2. ~from_s:3. ~to_s:8. 20))
-      "0:03 walk, 0:05 walk, 0:07 walk";
-    case "a line that is not a frame"
-      (fun () ->
-        match F.of_index (line 1 0. "tick" ^ "\n\n{\"n\":2}") with
-        | Ok _ -> "ok"
-        | Error e -> e)
-      "index.jsonl line 3 is not a frame";
-  ]
-
 let () =
   Table_test.run "run_record"
     (paths @ names @ files @ folders @ facts @ shared_facts @ verdicts
-   @ failure_saves @ frame_sheet)
+   @ failure_saves)

@@ -272,7 +272,7 @@ and at a failure, into the run folder's `frames/`. `index.jsonl` lists them with
 and `--no-record` turns it off. At about 41 KB a frame, that is about 150 MB an hour of console time.
 The hub's page of a finished run scrubs through them (`docs/design/Watch-Page.md`, Past runs).
 `gamepilot runs frames RUN_DIR [--step S] [--from S] [--to S] [--out FILE]` puts them in one image,
-a grid of 320x180 frames labelled with their time and event: at most 48 spread over the run, or one
+a grid of 320x180 frames labelled with their time and event: at most 48, spread over the run or one
 every `--step` seconds, between `--from` and `--to` seconds (`daemon/build/contact_sheet` draws it).
 
 ### Frames to capture for reader fixtures

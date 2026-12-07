@@ -75,6 +75,7 @@ let pick w frames =
       else (picked, next_ms))
     ([], Float.neg_infinity) frames
   |> fst |> List.rev
+  |> List.filteri (fun i _ -> i < w.max)
 
 let label f =
   let s = int_of_float (f.t_ms /. ms_per_s) in

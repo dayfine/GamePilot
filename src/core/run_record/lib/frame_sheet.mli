@@ -16,18 +16,19 @@ val of_index : string -> (frame list, string) result
     [Error] names the first line that is not a frame. *)
 
 type window = {
-  every_s : float option;  (** At least this far apart; none: fit [max]. *)
+  every_s : float option;
+      (** At least this far apart; none: spread over the window. *)
   from_s : float option;  (** No frame before this time, in seconds. *)
   to_s : float option;  (** No frame after this time, in seconds. *)
-  max : int;  (** The most frames shown when [every_s] is none. *)
+  max : int;  (** The most frames shown. *)
 }
 (** Which frames a sheet shows. *)
 
 val pick : window -> frame list -> frame list
-(** The frames in the window, the first one each, then each next one at least
-    [every_s] after the last picked (by default the window's span over [max]).
-*)
+(** The frames in the window: its first frame, then each frame at least
+    [every_s] after the last one picked (by default the window's span over
+    [max]), stopping at [max] frames. *)
 
 val label : frame -> string
-(** ["1:39 oleana"]: its time as minutes and seconds, its event and, unless it
-    is a tick, why it was taken (["2:29 oleana step"]). *)
+(** ["1:39 walk"]: its time as minutes and seconds, its event and, unless it is
+    a tick, why it was taken (["2:29 walk step"]). *)
