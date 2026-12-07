@@ -96,12 +96,20 @@
       {
         "id": "out_of_restaurant",
         "kind": "walk",
-        "why": "South-west along the wall, which slides the player west to the entrance's gap and out through it, until the screen fades outside.",
+        "why": "South-west along the wall until its end at the entrance's east side snags the player, a short step west into the entrance's gap, then south out through it until the screen fades outside. Hand passes found the gap's middle 350 ms west of the snag.",
         "args": {
           "legs": [
             [
               225,
-              4000
+              2500
+            ],
+            [
+              270,
+              350
+            ],
+            [
+              180,
+              2500
             ]
           ],
           "end": "fade_black",
