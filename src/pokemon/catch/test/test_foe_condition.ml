@@ -28,7 +28,6 @@ let latios_policy =
     wall = Some { slot = 2; heal_move_slot = Some 1; hp_floor = 0.55 };
     ball_name = "Luxury Ball";
     fallback_ball = None;
-    first_ball_on_other_status = None;
     max_balls = 60;
     foe_hp_target = 0.15;
     foe_hp_rechip = 0.35;

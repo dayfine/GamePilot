@@ -226,22 +226,6 @@ let count_in_pocket slug =
   | Absent -> Some 0
   | Unread -> None
 
-let rec read_pocket_from candidates acc k =
-  let taps = taps_to_reveal k in
-  M.taps Wire.Down (taps - taps_to_reveal (k - 1));
-  let row = if taps > 0 then shown_rows - 1 else k in
-  match read_row candidates row with
-  | Some text when text = cancel -> List.rev acc
-  | Some text when k < max_list_rows ->
-      read_pocket_from candidates (text :: acc) (k + 1)
-  | _ -> List.rev acc
-
-let list_open_pocket pocket =
-  let in_pocket =
-    Text.Item_names.in_pocket (Text_data.item_names ()) (text_pocket pocket)
-  in
-  read_pocket_from (cancel :: in_pocket) [] 0
-
 (* After the item's menu shows, before its presses: an A sooner is dropped
    (mGBA, mg-04 testing run 7: USE 165 ms after it showed). Coin_case's wait,
    measured the same way. *)
