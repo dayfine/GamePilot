@@ -1,15 +1,10 @@
 (** {!Pokedex_entry}'s steps in the game: the Start menu's POKéDEX row found by
     its name ({!Start_menu_names}), the table of contents and the list told
     apart by {!Frlg_readers.Pokedex_list}, the list's numbers and names read
-    with the game's font ({!Frlg_text.Text_lines.pokedex_list_number_digit},
-    {!Frlg_text.Text_lines.pokedex_list_name}), and the way out as the Trainer
-    Card's: B to the contents, B through the fade to the Start menu, the menu
-    closed and the talk settled.
+    with the game's font, and the way out as the Trainer Card's.
 
-    English only: the Start menu's POKéDEX row, the species' names
-    (species_names_eng) and the dashes of a species not seen are matched as the
-    English game prints them, at positions measured on the English game. Another
-    language needs its own names and a check of the positions. *)
+    English only: the POKéDEX row, the species' names and the dashes are matched
+    as the English game prints them, at positions measured on it. *)
 
 val open_timeout_ms : int
 (** How long the contents may take to fade in after POKéDEX's A: 5 s. *)

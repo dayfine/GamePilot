@@ -1,21 +1,11 @@
 (** Back to the last save without a save state: FireRed's soft reset (A + B +
     SELECT + START; A + B + Minus + Plus on the Switch's Pro Controller), past
-    the intro and the title to the load menu, CONTINUE, past the "Previously on
-    your quest" recap, to the overworld in control. What the checkpoint runner
-    does on the Switch where mGBA loads a save state: before each run and after
-    a failure.
-
-    Ported from the fork's soft reset (PokemonFRLG_Navigation.cpp, [frlg/lean])
-    with its timings (PokemonFRLG_Settings.cpp's defaults: SELECT mashed 5 s, 3
-    s for the game to enter and 3 s mashing into it), then the overworld settle
-    of the fork's save launch (AutoStory/PokemonFRLG_AutoStoryLaunch.cpp: A
-    mashed until the overworld).
-
-    Where it differs: no random waits (0 to 5 s, twice: they spread an RNG
-    program's frames; the story needs none); the fork's A mash stops at a white
-    screen ending or the load menu, this one at the load menu alone (no
-    white-screen-over reader yet); and an attempt that fails also fails when the
-    settle after the recap does not reach a quiet overworld. *)
+    the title to the load menu, CONTINUE, past the recap, to the overworld in
+    control: what the checkpoint runner does on the Switch where mGBA loads a
+    save state. Ported from the fork's soft reset (PokemonFRLG_Navigation.cpp)
+    with its timings (PokemonFRLG_Settings.cpp), then the settle of its save
+    launch (AutoStory/PokemonFRLG_AutoStoryLaunch.cpp), without its random waits
+    (they spread an RNG program's frames; the story needs none). *)
 
 val combo_hold_ms : int
 (** A + B + SELECT + START held 360 ms... *)
@@ -42,13 +32,10 @@ val recap_mash_ms : int
 (** B mashed 3 s over the recap. *)
 
 val attempt : log:(string -> unit) -> unit -> unit
-(** One reset, raising {!Menu_input.Action_failed} with [soft_reset_no_menu] (no
-    load menu), [soft_reset_not_taken] (the Start menu, a YES/NO or a text box
-    showed where the title should: the reset was not taken and START opened the
-    menu, which may sit on SAVE; closed with B, never A), [soft_reset_no_game]
-    (no black screen after CONTINUE) or the settle's cause. No A is pressed on a
-    screen not just read as the title or the load menu. Needs {!probes}
-    subscribed. *)
+(** One reset, raising {!Menu_input.Action_failed} with [soft_reset_no_menu],
+    [soft_reset_not_taken] (a menu or box showed where the title should),
+    [soft_reset_no_game] or the settle's cause. No A is pressed on a screen not
+    just read as the title or the load menu. Needs {!probes} subscribed. *)
 
 val probes : Wire.probe_spec list
 (** The load menu's, the screen facts', the Start menu's and the YES/NO's. *)

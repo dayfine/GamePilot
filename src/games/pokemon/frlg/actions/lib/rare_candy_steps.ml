@@ -16,10 +16,11 @@ let question_ms = 8000
 let evolution_hold_ms = 12_000
 let evolution_timeout_ms = 30_000
 
-(* The bag back, its pocket's arrows shown: the item-use animation that runs
-   before a level-up (pokefirered src/party_menu.c) fades in through a frame
-   of one dim colour, where the bag's boxes pass by their hue alone (mGBA,
-   dex collection 04, Pidgey's first candy). *)
+(* The bag back, its pocket's arrows shown, which the C++ does not read: the
+   item-use animation that runs before a level-up (pokefirered
+   src/party_menu.c) fades in through a frame of one dim colour, where the
+   bag's boxes pass by their hue alone (mGBA, dex collection 04, Pidgey's first
+   candy). *)
 let in_bag m =
   Bag_screen.bag_open m
   && Bag_screen.pocket m <> None
@@ -220,6 +221,8 @@ let not_evolving m = not (Evolution_screen.evolution_shows m)
    shows; anything else (its fade out, the bag) ends it. *)
 let scene_goes_on m = question m || forget_list m || arrow m
 
+(* The game stops an evolution while B alone is held as the sprites cycle
+   ([gMain.heldKeys == B_BUTTON]): held from the scene's first look. *)
 let evolution ~cancel : Level_up.scene =
   if cancel then
     ignore
@@ -229,6 +232,7 @@ let evolution ~cancel : Level_up.scene =
   | Holds m when scene_goes_on m -> Continues
   | Holds _ | Timeout -> Ended
 
+(* Through its fade: no B while the overworld's fade-in is still coming up. *)
 let close_bag ~log () =
   Menu_step.result (fun () ->
       M.close_through_fades "the bag" Bag_screen.bag_open;
