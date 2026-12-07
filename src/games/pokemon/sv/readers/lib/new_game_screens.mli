@@ -1,5 +1,4 @@
-(** Reader: SV's new-game screens after the language list (console A,
-    2026-11-30, 1080p):
+(** Reader: SV's new-game screens after the language list (1080p):
 
     - the look picker, "Choose a look for yourself.": eight circles of radius
       110 centred at x 480, 800, 1120 and 1440 and y 390 and 670 (looks 1 to 4
@@ -11,10 +10,10 @@
       lights one, and each tilt after it moves one look (left, right, up, down:
       a diagonal does nothing);
     - "Are you ready to start the game with these settings?": its red warning
-      line (x 55 to 900, y 125 to 170, 11% red on console A's English frame; no
-      other new-game screen has red there) and three rows, Ready!, Change
-      hairstyle and Change look, 80 apart from y 230, the highlighted one yellow
-      (a strip x 470 to 540, 15 to 65 into the row). *)
+      line (x 55 to 900, y 125 to 170, 11% red; no other new-game screen has red
+      there) and three rows, Ready!, Change hairstyle and Change look, 80 apart
+      from y 230, the highlighted one yellow (a strip x 470 to 540, 15 to 65
+      into the row). *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** The look picker's and the ready screen's probes. *)
