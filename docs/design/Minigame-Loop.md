@@ -1,9 +1,10 @@
 # Minigame loop: goal, progress, world model, modes (2026-12-06)
 
 Status: **design only**. Proposes one shared loop for playing minigames on the console (look →
-score → decide → act → log), with each minigame supplying only its readers and moves. The first
-user is SwSh's Turffield Wooloo herding, whose action (`wooloo_herd`, #900) grew one rule per
-failure and still got lost in the third pen.
+score → decide → act → log), with each minigame supplying only what it sees, how it decides and a
+simulator. The shape is drawn from BDSP's Underground mining, which already splits seeing from a
+pure, simulator-tested solver, and SwSh's Turffield Wooloo herding (#900), which grew one rule
+per failure and still got lost in the third pen. Mining is ported first, then herding.
 
 ## 1. Problem
 
@@ -102,55 +103,90 @@ new top-level rules.
 - **Hazards that move** (Yamper running anti-clockwise) are avoided or used: push with their run,
   not against it.
 
-## 4. What a minigame supplies
+## 4. Two minigames, one shape
+
+The shape is drawn from two minigames that differ as much as minigames do: BDSP's Underground
+mining (#327, #328: a still board, turn by turn) and SwSh's Wooloo herding (#900: things that move
+on their own, in real time).
+
+### 4.1 BDSP mining already has it
+
+| Part | Mining (on main) |
+|---|---|
+| See | `Mining_grid` reader → `Mining_wall.observation` (dirt layers, iron, exposed items per cell) |
+| Decide | `Mining_solver.decide : goal -> tally -> observation -> action`, pure |
+| Act | `Mining_play`: move the cursor, pick the tool, strike |
+| Progress | items uncovered of the number announced (`Mining_announce_reader`); `Mining_counters` and the slate goal across walls |
+| Budget | wall integrity, 49 points, read from the crack gauge and counted locally |
+| Done | wall finished, or the solver bails (collapse) when no wanted shard can be left |
+| Test | `Mining_wall`, a pure simulator: the solver plays thousands of walls offline |
+| Search (overworld) | minimap sparkles are the targets; the Hideaway doorway bounce respawns them |
+
+The split of seeing, choosing (pure) and doing, with a simulator for the choosing, is what herding
+lacks: every herd fix costs a five-minute console run.
+
+What mining lacks: `game_steps` (its acts return `unit`, results are strings), and step scoring
+or modes (its board does not move by itself, so it needs them less).
+
+### 4.2 The shared shape
 
 ```ocaml
 module type MINIGAME = sig
-  type entity_kind
-  val progress : look -> (int * int) option     (* done, total *)
-  val entities : look -> (entity_kind * point) list
-  val landmarks : look -> landmark list          (* fixes the pose *)
-  val area : area                                (* coarse grid to search *)
-  val approach : pose -> target:point -> goal:point -> move list
-  val proxy : before:world -> after:world -> target -> float
-  val clear_screen : unit -> (unit, failure) result
+  type observation          (* what one look gives: cells, entities, landmarks *)
+  type memory               (* what the minigame keeps between looks: tracks, scenery, pose *)
+  type action               (* one move: strike (col, row, tool); hold (heading, ms) *)
+  val observe : look -> observation option        (* None: not the minigame's screen *)
+  val progress : observation -> memory -> progress (* done of total, budget left *)
+  val decide : memory -> observation -> mode * action  (* pure *)
+  val remember : memory -> observation -> action -> memory
 end
+
+type progress = { done_ : int; total : int; budget_left : int option }
+type mode = Act | Search | Recover | Done
 ```
 
-The loop (`Minigame_loop.Make (M)`) owns look, track, score, mode, search, log and the
-`game_steps` record (look, hold, wait, now, log). It names no game. Engine-wise it is an action
-like any other: a plan event `herd_wooloo` calls it with the pen's args.
+The loop (`Minigame_loop.Make (M)`) owns: look → observe → score (progress before and after) →
+decide → act through `game_steps` → log, stall counting (N misses → `Recover`), the time per stage,
+and the failures. It names no game. A minigame's simulator implements the same `game_steps` over
+a model of the board or pen, so `decide` is tested offline the way mining's solver is today.
 
-## 5. Herding mapped onto it
+Moving scenes add a shared **tracker** to `memory` (entities across looks, scenery marked once,
+pose from landmarks, a seen-area grid, 3.3); a still board like mining's does not use it.
 
-| Part | Today (#900) | In the loop |
+### 4.3 Each one mapped
+
+| Part | Mining | Herding |
 |---|---|---|
-| Progress | none | **new** `Wooloo_board` reader: digits on the board |
-| Entities | `Wooloo_flock` (wool blobs), player's shirt | same, plus Yamper later |
-| Scenery | ignore a still target for 15 steps | marked once, for the run |
-| Landmarks | `Wooloo_mat`, `Hay_bales`, wall stalls | same, feeding the pose |
-| Search | lane sweeps from the start row | least seen area first, driven by remaining |
-| Done | bales cutscene, 4 guess rules | board `20/20` or the cutscene |
-| Act | `Wooloo_push.move_toward` | same |
+| observation | 13×10 cells | wool blobs, player, mat, bales, board |
+| progress | items uncovered / announced; integrity left | board `done/20` (new `Wooloo_board`) |
+| Act | dig out a wanted shard | approach behind the nearest wool, push north |
+| Search | hammer scan, 3 tiles apart | remaining > 0, no wool in view: the least seen end of the pen |
+| Recover | (none needed) | battle or dialog cleared; stall → re-anchor at a landmark |
+| Done | wall finished or bail | bales' cutscene (the pen's count reached) |
+| simulator | `Mining_wall` (exists) | new: top-down pen, wool that flees the player, walls |
 
-Most of the herd code stays; the guess end rules and the extra branches go.
+## 5. Other minigames that fit
 
-## 6. Other minigames that fit
-
-- BDSP Underground digging: progress = items uncovered, entities = item outlines, hazard = wall
-  cracks.
-- SV sandwich: progress = ingredients placed, entities = ingredients on the bread.
+- SV sandwich: progress = ingredients placed, act = drop over the bread.
 - Contests, Octopath 0's minigames, PLZA side games.
 
-Each needs only the readers and moves; none needs a new loop.
+Each needs only its observation, decide and simulator; none needs a new loop.
 
-## 7. Plan
+## 6. Plan
 
 1. This doc (review).
-2. `Wooloo_board` reader with frames from the pen runs (17/20 crops read cleanly at 640×360 from
-   mid-pen), perturbation tests as for every colour reader.
-3. `Minigame_loop` with modes, scoring, scenery and the seen-area grid; herding moved onto it.
-4. Pen 3 to 3/3, then pens 1 and 2 again on the new loop.
+2. In parallel, so the console keeps working: a narrow pen 3 fix in today's herd: the
+   `Wooloo_board` reader (built, branch `swsh/wooloo-board`) gives remaining; remaining > 0 with no
+   wool in view searches from the pen's south end.
+3. `Minigame_loop` with mining ported onto it first, behaviour unchanged, checked against
+   `Mining_wall` offline and one live smoke run on console A.
+4. A herd simulator, and herding moved onto the loop: its `decide` tested offline, then pens 1 to
+   3 at 3/3 on the console.
+
+## 7. What changes for a reader of the code
+
+- One place to read how any minigame plays: the loop, then the minigame's `decide`.
+- A herd or mining fix is a change to `decide` with a simulator test, not a new top-level rule.
 
 ## 8. Open questions
 
@@ -158,3 +194,5 @@ Each needs only the readers and moves; none needs a new loop.
   home (`src/engine/minigame_loop`) seems right over `src/pokemon/`.
 - Is the seen-area grid worth it for herding, or does "go to the far end from where we have
   been" cover it?
+- Does mining's overworld loop (sparkle search, doorway refresh) go on the loop too, as a second
+  minigame of the same program, or stay as it is?
