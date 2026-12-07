@@ -170,7 +170,7 @@ let at_start ~log (promised : Pokemon_engine.Postconditions.t) =
     else None
   in
   let start_coins =
-    (* No Coin Case yet (mg-01 gets it): no coins. *)
+    (* No Coin Case yet: no coins. *)
     if coins then
       read ~absent:0 ~log "coins at the start" (fun () -> A.Coin_case.read ~log)
     else None

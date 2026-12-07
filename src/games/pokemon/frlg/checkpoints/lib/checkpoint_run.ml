@@ -233,6 +233,9 @@ let keeping_states ?on_event ~keep ~first
     | _ -> ());
     Option.iter (fun f -> f index progress) on_event
 
+(* The overworld's probes stay subscribed through the run; a walk, a menu
+   action and a battle add their own. [end_at] is where the walks reckon the
+   player: FireRed reads no position. *)
 let run_with_center ?end_at ?on_event ~actions ?from_event ?keep_event_state
     options ~center world (plan : Pokemon_engine.Plan.t) =
   Option.iter (fun s -> ignore (Effects.load_state s)) options.state;

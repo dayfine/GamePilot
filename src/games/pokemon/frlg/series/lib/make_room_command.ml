@@ -1,16 +1,10 @@
 (* gamepilot run PROGRAM|DIR/PLANS --from ID --to ID ... --make-room MAP
 
-   Room in the party before the chain (Frlg_checkpoints.Make_room): back to the save
-   (mGBA: 00-make-room's start state, else the first checkpoint's, kept as 00-make-room's;
-   Switch: the soft reset), each member's summary read (species, level,
-   moves), and the room policy's deposits for the chain from ID on
-   (Frlg_checkpoints.Party_room). None needed: the chain runs as it is. Else the
-   generated checkpoint 00-make-room (Fly to the Center nearest MAP, the save's map,
-   the deposit, out to the Fly landing) is written with the chain's plans from ID
-   on (linked) into "<runs>/<ID>-make-room/plans", and the series runs from 00-make-room
-   there: it is judged, retried and saved like any checkpoint. The party read
-   runs as a shadow plan (Frlg_checkpoints.Shadow_plan: soft_reset, read_party,
-   plan_deposit), so the watch page shows it as a checkpoint run. *)
+   Room in the party before the chain (Frlg_checkpoints.Make_room): the party
+   read as a shadow plan, then, when the room policy deposits anyone, the
+   generated checkpoint 00-make-room (Fly to the Center nearest MAP, deposit)
+   written with the chain's plans into "<runs>/<ID>-make-room/plans" and the
+   series run from it, like any checkpoint. *)
 
 module Pf = Preflight_command
 module M = Frlg_checkpoints.Make_room

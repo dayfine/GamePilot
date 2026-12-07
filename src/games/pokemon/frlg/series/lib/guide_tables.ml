@@ -1,13 +1,8 @@
 (* FRLG's blocks of a program's user guide page (bin/guide_blocks.ml): each
    checkpoint's row, what the save must hold for a chain, and what the
-   pre-flight checks before each checkpoint.
-
-   The needs of a chain are its free party slots (Frlg_checkpoints.Party_room)
-   and the pre-flight's needs (Frlg_checkpoints.Preflight.needs, the
-   checkpoint before's promises included) of the chain's events taken as one
-   plan: the members and field moves no earlier event brings, the money all
-   its purchases cost, the items no earlier purchase or pickup brings, and the
-   start. *)
+   pre-flight checks before each checkpoint. A chain's needs are its free
+   party slots (Frlg_checkpoints.Party_room) and the pre-flight's needs of its
+   events taken as one plan. *)
 
 let ( let* ) = Result.bind
 let cell = Guide_page.cell

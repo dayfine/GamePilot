@@ -1,22 +1,7 @@
 (** The pre-flight of a save: before the first checkpoint of a run on the
-    console, does the loaded save hold what that checkpoint's plan needs? The
-    needs come from the plan's args: each party member an action names (Fly's
-    user, a grind's member and sweeper, a swap's member, ...) unless an earlier
-    event of the plan brings it (a capture, a trade), and Cut's user knowing
-    Cut; no Mail on a member a [pc_deposit] stores (each member's held-item mark
-    on the party menu); the money its purchases cost (a Mart's prices from the
-    stock table, ¥1000 for each 50 Game Corner coins); each bag item an action
-    gives or uses that no earlier purchase or pickup ([pick_up_item]) brought.
-    When the checkpoint before it promises a state (its postconditions: the
-    members it names and the slots it pins, the money as a range (not what it
-    spent), item counts and floors (not what it gained or used)), that is needed
-    too, as promised. The plan's declared preconditions ({!Plan_preconditions}:
-    the badges, the Hall of Fame), read off the Trainer Card. And the place: the
-    frame kept at the checkpoint's start ({!Start_check}).
-
-    The needs are {!Need}s, collected by {!Plan_needs} and
-    {!Plan_preconditions}; {!Need_check} judges each on what was read, and
-    {!Need_reads} says what to read. This module joins them into the table.
+    console, does the loaded save hold what that checkpoint's plan needs? It
+    joins into one table the needs {!Plan_needs} and {!Plan_preconditions}
+    collect, what {!Need_reads} reads, and {!Need_check}'s verdict on each.
 
     GamePilot's own: the fork checks the save's place on the save card and its
     StoryPreflight only the program's settings. *)
@@ -31,10 +16,8 @@ val needs :
   Pokemon_engine.Plan.t ->
   (need list, string) result
 (** What the save must hold for the plan's first event, in the table's order:
-    the plan's declared preconditions ({!Plan_preconditions.needs}), then the
-    party, the money, the items, the place. [options] (default
-    {!Run_options.none}) is forwarded to {!Plan_needs.needs}. [Error] for
-    declared preconditions or plan args that do not decode. *)
+    the declared preconditions, then the party, the money, the items, the place.
+    [Error] for declared preconditions or plan args that do not decode. *)
 
 type read = Need_check.read = {
   observed : Pokemon_engine.Postcondition_check.observed;

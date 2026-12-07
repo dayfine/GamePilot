@@ -46,6 +46,11 @@ let yes_no_event (facts : Battle_look.facts) =
   else if facts.foe_box then Pokemon_battle.Battle.Use_next
   else Pokemon_battle.Battle.Battle_over
 
+(* Text with its arrow gets a B at most once per [arrow_press_gap_ms]: an early
+   B skips nothing, and one on a double battle's second action menu takes back
+   the first command. Text with no arrow (a trainer's lines) runs on; it gets a
+   B only once stuck for [stuck_text_ms]. An evolution after a level-up is
+   reported, not pressed through. *)
 let next state (facts : Battle_look.facts) ~at_ms =
   let screen = Battle_look.classify facts in
   let seen = { state with seen_battle = true; no_battle_since_ms = None } in

@@ -19,6 +19,7 @@ let all_ok results =
       Ok (x :: rest))
     results (Ok [])
 
+(* At least that many badges, or these by name, read off the Trainer Card. *)
 let badges : Yojson.Safe.t -> (Need.t, string) result = function
   | `Int n when n >= 0 && n <= List.length Card.badge_names ->
       Ok (Need.Badges_at_least n)
@@ -35,12 +36,14 @@ let hall_of_fame : Yojson.Safe.t -> (Need.t, string) result = function
 (* At most the National Pokédex's 386 (pokefirered include/constants/species.h). *)
 let max_caught = 386
 
+(* Species caught, read off the Trainer Card (pokefirered src/trainer_card.c). *)
 let caught : Yojson.Safe.t -> (Need.t, string) result = function
   | `Int n when n >= 0 && n <= max_caught -> Ok (Need.Caught_at_least n)
   | `Int n ->
       Error (Printf.sprintf "%s.caught: %d is not 0 to %d" where n max_caught)
   | _ -> Error (where ^ ".caught: a count of species caught")
 
+(* Room for a catch that must not stop on a full party (a static encounter). *)
 let free_party_slots : Yojson.Safe.t -> (Need.t, string) result = function
   | `Int n when n >= 1 && n <= Party_room.party_size ->
       Ok (Need.Free_party_slots n)

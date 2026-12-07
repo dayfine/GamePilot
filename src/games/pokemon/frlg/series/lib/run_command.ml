@@ -1,15 +1,8 @@
 (* gamepilot run PROGRAM|DIR/PLANS --from ID --to ID --mode testing|verification
 
-   The checkpoint dev loop (docs/design/Engine-Boundary.md, Watch-Page.md,
-   docs/switch-bring-up.md). Each checkpoint runs from its start state in its
-   own daemon and run folder (Run_record), verifying Checkpoint_end and
-   Pokemon_engine.Postcondition_check. Supports --runs, --end-check-only,
-   --grind-battles, --watch/--listen, repeating plans (metadata.repeat,
-   --max-rounds), --options KEY=VALUE (Program_registry.check_options),
-   --record/--no-record, --keepawake, --speed, --backend mgba|switch,
-   --make-room MAP (Make_room_command), --from-event/--to-event
-   (Event_snapshot), and --preflight (Preflight_command).
-
+   The checkpoint dev loop (docs/design/Engine-Boundary.md): each checkpoint
+   runs from its start state in its own daemon and run folder (Run_record),
+   verifying Checkpoint_end and its postconditions.
    Mirrors, on the fork's frlg/lean (SerialPrograms/Source/Pokemon/AutoStory/):
    Options/Pokemon_StoryRangeOptions.h, Engine/Pokemon_StoryEngine.cpp,
    Engine/Pokemon_StoryVerifyRuns.cpp, and PokemonFRLG_AutoStory.cpp. *)

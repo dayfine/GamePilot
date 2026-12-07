@@ -24,15 +24,10 @@ val before :
   steps:Checkpoints_series.Console_runs.step list ->
   Postconditions.party option ->
   (unit, string) result
-(** When [steps] includes [Return_to_save] (cold start, retry, or later trial),
-    checks the initial screen ({!Switch.Initial_screen.check}, failing fast on a
-    black screen and resuming from HOME when [home_tile] is known) and returns
-    to the last save; when [steps] is empty (continuing directly from a passing
-    checkpoint or round), skips both the initial-screen check and soft reset.
-    Always runs the start check against the party and the frame kept under the
-    checkpoint's id ([frame_path]) or at its start ([start_path]), keeping the
-    frame read where none was kept. With neither (a checkpoint that starts
-    anywhere outdoors has no one frame), the party only. *)
+(** With [Return_to_save] in [steps], checks the initial screen
+    ({!Switch.Initial_screen.check}) and returns to the last save; with none
+    (chained from a pass), neither. Always runs the start check against the
+    party and the frame kept at [frame_path] or [start_path]. *)
 
 val after :
   log:(string -> unit) ->

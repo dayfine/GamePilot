@@ -35,11 +35,9 @@ val nearest_center :
   maps:Grid_maps.Connected_maps.t ->
   string ->
   (center, string) result
-(** The Fly town with a standard Center ({!Frlg_overworld.Standard_center}) in
-    [places] and [maps] whose fly-map cell is nearest (by squared distance; the
-    table's order breaks ties) to the town of the save's map: Viridian City from
-    Pallet Town, which has no Center. The Indigo Plateau's Center has its own
-    layout, with no PC at {!pc_front}, so it is never chosen. *)
+(** The Fly town with a standard Center ({!Frlg_overworld.Standard_center})
+    nearest on the fly map to the town of the save's map (Viridian City from
+    Pallet Town). Never the Indigo Plateau's, which has no PC at {!pc_front}. *)
 
 type room = {
   center : center;

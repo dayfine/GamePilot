@@ -26,11 +26,10 @@ val run :
   Frlg_overworld.Frlg_steps.world ->
   Pokemon_engine.Plan.t ->
   (unit, Pokemon_engine.Failure.t) result
-(** In the effect context: the plan through {!Checkpoint_run.run}, shown with
-    its run in [mode] (["single"], ["preflight"]) from start to end, failed when
-    the run raises (re-raised). Every story line goes to the options' log and to
-    the page. [actions], made for that log, are the caller's own game actions: a
-    shadow plan's. *)
+(** In the effect context: the plan through {!Checkpoint_run.run}, shown on the
+    watch page with its run in [mode] (["single"], ["preflight"]), its story
+    lines too. [actions], made for that log, are a shadow plan's game actions.
+*)
 
 val run_shadow :
   mode:string ->

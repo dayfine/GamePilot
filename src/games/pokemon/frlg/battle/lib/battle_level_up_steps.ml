@@ -61,6 +61,8 @@ let elapsed_at_least ms = function
   | Some since -> Effects.now () -. since >= ms
   | None -> false
 
+(* [Back] is a returning battle screen (the action menu, a forced switch-in, a
+   trainer's switch offer) or no battle screen for [over_after_ms]. *)
 let classify_look is_switch_offer = function
   | Pokemon_battle.Level_up.Move_prompt when is_switch_offer () ->
       Pokemon_battle.Level_up.Back

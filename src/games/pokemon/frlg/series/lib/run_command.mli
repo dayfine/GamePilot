@@ -11,12 +11,9 @@ type program = {
   options : Run_options.t;
 }
 (** What the registry says of the program: run.json's program fields for a plan
-    folder ([] for none), the Switch daemons' --viewport, the program's, which a
-    --viewport given must match (Program_registry.check_viewport), the game's
-    Switch HOME tile colour when known (for {!Switch.Initial_screen.check}), and
-    the --options given, checked against its declaration
-    (Program_registry.check_options): in each run's run.json and for its game
-    actions. *)
+    folder, the Switch daemons' --viewport, the game's HOME tile colour when
+    known, and the --options given, checked against its declaration
+    (Program_registry.check_options). *)
 
 val console_id :
   ?consoles:Console_config.t ->
@@ -25,13 +22,10 @@ val console_id :
   to_id:string ->
   Daemon_process.backend ->
   (string option, string) result
-(** On the Switch, the configured console the series from [from_id] to [to_id]
-    drives: the one on its controller board (as its claim, Console_hold), so
-    from [--console ID] (which names that board) or a [--serial] a console in
-    [consoles] (default [consoles.json]) has. Its RNG actions' calibration is
-    that console's. [Error] (the run refused before any button) when no
-    configured console has the board and a checkpoint in the range runs an RNG
-    action; [Ok None] on mGBA. *)
+(** On the Switch, the configured console (from [consoles], default
+    [consoles.json]) whose controller board the series drives, by [--console] or
+    [--serial]: its RNG calibration is used. [Error] when none has the board and
+    the range runs an RNG action; [Ok None] on mGBA. *)
 
 val run_grid :
   program:program -> string -> Pokemon_flags.flags -> (int, string) result

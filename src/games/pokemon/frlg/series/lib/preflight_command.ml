@@ -1,17 +1,9 @@
 (* gamepilot run PROGRAM|DIR/PLANS --preflight --from ID [--backend ...]
 
-   The pre-flight of a save (Frlg_checkpoints.Preflight): back to the last save (on
-   the Switch the soft reset; on mGBA the checkpoint's start state), then the
-   party, money, bag items and badges the first checkpoint's plan needs and the
-   place (against the start frame kept there), read with the existing readers and
-   printed as a table. Exit 1 on a mismatch or a need not read. Its daemon's
-   wire log and the story log go to a run folder ("<ID>-preflight"), with
-   run.json (mode preflight), the table and the verdict in summary.txt, the
-   RESULTS.tsv row and, on a mismatch or a failed reload, failure.png
-   (Run_record). It runs as a shadow plan (Frlg_checkpoints.Shadow_plan: soft_reset,
-   check_start, read_party, read_trainer_card, verdict) through the checkpoint
-   runner, so with --watch its daemon's page shows its steps, story lines and
-   run as a checkpoint run's (Frlg_checkpoints.Plan_watch). *)
+   The pre-flight of a save (Frlg_checkpoints.Preflight): back to the last save,
+   then what the first checkpoint's plan needs read and printed as a table; exit
+   1 on a mismatch or a need not read. It runs as a shadow plan
+   (Frlg_checkpoints.Shadow_plan) in its own run folder ("<ID>-preflight"). *)
 
 open Pokemon_engine
 module Pf = Frlg_checkpoints.Preflight

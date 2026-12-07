@@ -1,12 +1,9 @@
 (* The selected checkpoints in order, each run until its policy decides
    (Engine_run.Checkpoint_trials), stopping at the first that does not pass; the
-   exit code. In verification mode a passing checkpoint's last passing end
-   becomes the next checkpoint's start state, the one before kept beside it.
+   exit code. In verification mode a pass's end is the next start state. A
+   repeating checkpoint (Pokemon_engine.Plan.repeat) runs a round per run.
    StoryEngine::run_checkpoints() and verify_checkpoint() on the fork's
-   frlg/lean; see Run_command. The chain's progress (Chain_progress)
-   goes to the watch page from each run. A repeating checkpoint (05-grind-mr-mime's grind
-   round, Pokemon_engine.Plan.repeat) runs round by round instead, each round one run
-   whatever the mode's policy. *)
+   frlg/lean. *)
 
 open Engine_run
 open Engine_series
