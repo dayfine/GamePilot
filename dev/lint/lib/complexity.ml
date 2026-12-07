@@ -37,16 +37,35 @@ and case_decisions cases =
   in
   if inside = 0 then 0 else List.length cases - 1 + inside
 
-let finding (c : Config.t) (src : Parsed_source.t)
+let is_touched changed (src : Parsed_source.t)
+    (fb : Parsed_source.function_binding) =
+  (not (Changed_lines.is_all changed))
+  && Changed_lines.touches changed ~path:src.path ~first:fb.start_line
+       ~last:fb.end_line
+
+let finding (c : Config.t) ~changed (src : Parsed_source.t)
     (fb : Parsed_source.function_binding) =
   let cc = 1 + decisions fb.body in
-  let message =
-    Printf.sprintf "'%s' has complexity %d (advisory above %d)" fb.name cc
-      c.complexity_advisory
-  in
   let line = fb.start_line in
-  if cc <= c.complexity_advisory then None
-  else Some (Finding.advisory ~check:"complexity" ~path:src.path ~line message)
+  if cc > c.max_complexity then
+    let message =
+      Printf.sprintf "'%s' has complexity %d (limit %d)" fb.name cc
+        c.max_complexity
+    in
+    Some (Finding.error ~check:"complexity" ~path:src.path ~line message)
+  else if cc <= c.complexity_advisory then None
+  else if is_touched changed src fb then
+    let message =
+      Printf.sprintf "'%s' has complexity %d (limit %d on changed functions)"
+        fb.name cc c.complexity_advisory
+    in
+    Some (Finding.error ~check:"complexity" ~path:src.path ~line message)
+  else
+    let message =
+      Printf.sprintf "'%s' has complexity %d (advisory above %d)" fb.name cc
+        c.complexity_advisory
+    in
+    Some (Finding.advisory ~check:"complexity" ~path:src.path ~line message)
 
-let check c src =
-  List.filter_map (finding c src) (Parsed_source.function_bindings src)
+let check c ~changed src =
+  List.filter_map (finding c ~changed src) (Parsed_source.function_bindings src)

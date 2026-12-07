@@ -5,12 +5,13 @@ let library_code_checks c path src =
     @ Variant_with_suffix.check_implementation src
     @ if Direct_io.in_scope path then Direct_io.check src else []
 
-let code_checks c path text =
+let code_checks c ~changed path text =
   match Parsed_source.parse ~path text with
   | Error f -> [ f ]
   | Ok src ->
       Function_length.check c src
-      @ Nesting.check c src @ Complexity.check c src
+      @ Nesting.check c src
+      @ Complexity.check c ~changed src
       @ library_code_checks c path src
       @
       if Source_tree.under_no_exceptions_root c path then
@@ -45,7 +46,7 @@ let file_findings (c : Config.t) changed path =
     File_length.check c ~path text
     @ Comment_provenance.check c ~path text
     @ Comment_length.check c ~changed ~path text
-    @ code_checks c path text
+    @ code_checks c ~changed path text
   else if Filename.check_suffix path ".mli" then
     let text = Source_tree.read path in
     File_length.check c ~path text

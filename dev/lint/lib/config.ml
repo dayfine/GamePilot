@@ -17,6 +17,7 @@ type t = {
   max_file_lines : int;
   max_interface_lines : int;
   complexity_advisory : int;
+  max_complexity : int;
   flat_constants_max : int;
   layers : layer list;
   allowed : (string * string list) list;
@@ -48,6 +49,7 @@ let default =
     max_file_lines = 300;
     max_interface_lines = 300;
     complexity_advisory = 10;
+    max_complexity = 20;
     flat_constants_max = 15;
     layers = [];
     allowed = [];
@@ -101,6 +103,9 @@ let set_threshold c key v =
   | "complexity_advisory" ->
       let* n = int_value key v in
       Ok { c with complexity_advisory = n }
+  | "max_complexity" ->
+      let* n = int_value key v in
+      Ok { c with max_complexity = n }
   | "flat_constants_max" ->
       let* n = int_value key v in
       Ok { c with flat_constants_max = n }

@@ -36,7 +36,10 @@ type t = {
   max_file_avg_depth : float;  (** Threshold of {!Nesting}. *)
   max_file_lines : int;  (** Threshold of {!File_length} for an [.ml]. *)
   max_interface_lines : int;  (** Threshold of {!File_length} for an [.mli]. *)
-  complexity_advisory : int;  (** {!Complexity} above it is advisory. *)
+  complexity_advisory : int;
+      (** {!Complexity} above it is advisory, or an error when touched. *)
+  max_complexity : int;
+      (** Hard ceiling of {!Complexity}: always an error above it. *)
   flat_constants_max : int;  (** Threshold of {!Flat_constants}. *)
   layers : layer list;  (** The [layer] lines, in order. *)
   allowed : (string * string list) list;
