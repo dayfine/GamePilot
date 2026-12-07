@@ -39,6 +39,8 @@ let all_greys g =
 let inside a (x, y) = x >= a.left && x <= a.right && y >= a.top && y <= a.bottom
 
 (* The dark component with the most pixels in the blob's area. *)
+(* The panel: the 4-connected component of pixels at most 30 grey above the
+   box's 5th percentile with the most pixels in the blob's box. *)
 let panel g ~blob =
   let cut =
     percentile (all_greys g) limits.dark_percentile + limits.dark_above
@@ -91,6 +93,9 @@ let mask g within cut =
   in
   { w = g.width; h = g.height; on }
 
+(* Ink: pixels the panel encloses in their row and column, at least halfway
+   from the panel's median grey to the inside's 99th percentile; nothing when
+   the inside is within 50 grey of the panel. *)
 let panel_ink g pts =
   let within = enclosed g pts in
   let inner = inner_greys g within in

@@ -163,6 +163,10 @@ let span s g =
   let min_x = List.fold_left Float.min Float.infinity xs in
   (min_x, List.fold_left Float.max Float.neg_infinity xs -. min_x +. 1.)
 
+(* Sheared upright, a 1 is much narrower than the other digits (a stem with a
+   short flag); any other digit reads by its lit segments, and a segment neither
+   clearly lit nor dark reads none. The face's 7 lights the upper left segment
+   (a short stroke down from its top left), and its 9 may lack its bottom. *)
 let digit s ~widest g =
   let min_x, width = span s g in
   if
@@ -183,6 +187,8 @@ let both_numbers s digits =
   | [ Some a; Some b; Some c; Some d ] -> Some ((a * base) + b, (c * base) + d)
   | _ -> None
 
+(* The glyphs are the five tallest blobs; the middle one is the slash when it
+   leans clearly more than the four digits around it. *)
 let read_glyphs = function
   | [ a; b; slash; c; d ] ->
       let s = median (List.map slant [ a; b; c; d ]) in
@@ -190,6 +196,8 @@ let read_glyphs = function
       else both_numbers s [ a; b; c; d ]
   | _ -> None
 
+(* Up close the face's dots stand apart: close the ink with a growing square
+   until it reads. *)
 let numbers ink =
   List.init (limits.max_close + 1) Fun.id
   |> List.find_map (fun r ->

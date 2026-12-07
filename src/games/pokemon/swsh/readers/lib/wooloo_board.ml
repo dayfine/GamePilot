@@ -32,6 +32,10 @@ type limits = {
   grow_px : int;
 }
 
+(* The four largest dark blobs at least 0.8 as wide as tall (the panel beside
+   the player, seen end on, is about square), at most 700 px each way (shadows
+   are larger) and filling 0.2 of their box; each grown by 15% and 4 px for its
+   grey probe. *)
 let limits =
   {
     most = 4;
@@ -94,6 +98,8 @@ let gray m i : Wooloo_board_ink.gray option =
       Some { width; height; pixels }
   | _ -> None
 
+(* The candidates that read must agree, on a total of 20 and a count of at
+   most 20. *)
 let read m cs =
   let counts =
     List.concat
