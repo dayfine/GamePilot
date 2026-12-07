@@ -1,15 +1,9 @@
 (** Pure stall detector over [core.motion_flow@1] frames.
 
-    Ignores an initial [startup_grace_ms] window while the stick command reaches
-    the controller and the character accelerates, then accumulates elapsed
-    frame-clock time ([frame.t_ms -. prev_t_ms]) across consecutive valid frames
-    whose normalized speed is below [v_min].
-
-    Using the frame timestamp rather than summing [reading.dt_ms] handles both
-    [min_dt_ms]-skipped frames and [SentResults]-deduplicated frozen frames
-    where the client carries forward the last held reading while [frame.t_ms]
-    advances. Any valid moving frame resets the stall timer; invalid frames
-    (warm-up, fades, cuts, missing probe) pause it without tripping it. *)
+    After a [startup_grace_ms] window (the stick reaches the controller, the
+    character accelerates), adds up frame-clock time over consecutive valid
+    frames slower than [v_min]. A moving frame resets the timer; invalid frames
+    (warm-up, fades, cuts, missing probe) pause it. *)
 
 type config = {
   r_min : float;

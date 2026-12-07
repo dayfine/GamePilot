@@ -110,9 +110,7 @@ module Make (M : MINIGAME) : sig
     M.memory ->
     (outcome, string) result
   (** Plays from [memory] until the game ends the minigame, [decide] says
-      [Done], or [max_steps] moves are made. A move scores a miss when the
-      progress read after it is no higher than before; [stall_after] misses in a
-      row pass [stalled] to the next [decide], then the count starts again. With
-      no [stall_after], [stalled] is always [false]. [Error] is the first failed
-      look's. *)
+      [Done], or [max_steps] moves are made. After [stall_after] moves in a row
+      that raise no progress, the next [decide] gets [stalled] (and the count
+      restarts). [Error] is the first failed look's. *)
 end

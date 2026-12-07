@@ -2,13 +2,10 @@
     is loaded, before a game's own rewriters (Pokémon's place routes) and the
     decoder: logs, event states and the watch page see plain events.
 
-    A call is an event that names a fragment instead of a kind:
-    [{"id": "heal_lavender", "fragment": "heal_at", "args": {"town":
-     "lavender"}, "why": "..."}]. It takes exactly the fragment's params, each a
-    string. Each of the fragment's events gets the call's id (its own id a
-    suffix: [heal_lavender.walk]), its own [why] or else the call's, and its own
-    [skip_if] flags followed by the call's: it is skipped when any of them
-    holds. *)
+    A call is an event that names a [fragment] and its [args] (exactly the
+    fragment's params, each a string) instead of a kind. Each of the fragment's
+    events takes the call's id as a prefix, the call's [why] when it has none,
+    and the call's [skip_if] flags after its own. *)
 
 type resolve =
   kind:string -> string -> field:string option -> (string, string) result

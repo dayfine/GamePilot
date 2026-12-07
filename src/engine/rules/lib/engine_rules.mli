@@ -74,14 +74,10 @@ module type GAME_RULES = sig
       end. *)
 
   val end_place : Postconditions.t -> Postconditions.t option
-  (** The promises that say where the checkpoint ends, read from the world
-      (PLZA: what the screen shows there), with no promise of a change from its
-      start: what the runner reads before the first event, to pass a checkpoint
-      the console is already at the end of ({!Engine_run.Runner}). [None] when
-      the promises name no such place. A [position] is not one: a game may
-      reckon it from the plan (FireRed: the start's tile until a walk moves it),
-      and a checkpoint that does not move ends where it starts (FireRed's ACE
-      01-enter-code). *)
+  (** The promises, read from the world, of where the checkpoint ends (no change
+      from its start; [None] when none): the runner reads them first to pass a
+      checkpoint already at its end. Not a [position], which may only be
+      reckoned from the plan. *)
 
   val can_change :
     Action.t Event_action.t -> Engine_postcondition.Postcondition.result -> bool

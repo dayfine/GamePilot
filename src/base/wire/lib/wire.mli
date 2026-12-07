@@ -46,12 +46,10 @@ val button_of_string : string -> button option
 (** The button a wire name stands for; [None] for an unknown name. *)
 
 val switch_only : button -> bool
-(** [Home], [X], [Y] (v1.11), [ZL] (v1.14), [ZR] (v1.16), [Plus] and [Minus]
-    (v1.17): buttons only the Switch backend takes. [Plus] and [Minus] are the
-    Switch's names; [Start] and [Select] are the GBA's, which the Switch backend
-    presses as Plus and Minus (the Switch's GBA app maps them so). [LStick]
-    (v1.18) is the left stick's click: the Switch keyboard's Shift; [RStick]
-    (v1.25) the right stick's: SV's map view toggle. *)
+(** Buttons only the Switch backend takes: [Home], [X], [Y], [ZL], [ZR], [Plus],
+    [Minus] and the stick clicks [LStick], [RStick]. The GBA's [Start] and
+    [Select] are pressed on the Switch as Plus and Minus, as its GBA app maps
+    them. *)
 
 type stick = Command.stick
 (** A stick's tilt (x, y) in -1..1: +x right, +y up (v1.12). *)
@@ -134,16 +132,10 @@ val template_match_probe :
   template:string ->
   unit ->
   probe_spec
-(** [core.template_match@1]: the best placement of an uploaded template inside
-    [box]. [template] is the hash from {!upload_template_result_of_json}; the
-    PNG is in game pixels and the daemon scales it to the frame. With [ink] the
-    daemon compares the masks of the template's and the box's pixels inside that
-    range (the score is then the fraction of differing pixels), so text matches
-    whatever its color and shading. With [skip_seams] (default [false], ignored
-    without [ink]) the score counts only the scaled template mask's whole
-    pixels: at a fractional scale (6.5 on the Switch's GBA picture) a seam pixel
-    of the mask holds a blend that a binary box mask can only half agree with,
-    which costs about 1/4 of a pixel whatever the frame shows. *)
+(** [core.template_match@1]: the best placement in [box] of an uploaded PNG in
+    game pixels ({!upload_template_result_of_json}'s hash). [ink] compares
+    in-range masks (score: the share that differ), so text matches whatever its
+    colour; [skip_seams] (needs [ink]) only the scaled mask's whole pixels. *)
 
 val template_ncc_probe :
   id:string -> box:box -> delivery:delivery -> template:string -> probe_spec

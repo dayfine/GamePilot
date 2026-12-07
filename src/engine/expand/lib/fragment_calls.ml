@@ -79,6 +79,8 @@ let rec substitute resolve given :
       Result.map (fun f -> `Assoc f) (all_ok (List.map field f))
   | other -> Ok other
 
+(* A fragment event's id is a suffix: [""] is the call's own id, ["walk"]
+   is [CALL.walk]. *)
 let event_id call_id suffix =
   if suffix = "" then call_id else call_id ^ "." ^ suffix
 

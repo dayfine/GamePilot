@@ -1,17 +1,12 @@
-(** The save states a checkpoint run on mGBA keeps at each event's start, so a
-    fix can be tested from just before the changed event
-    ({!Engine_run.Event_range}): [<states>/<checkpoint>.events/<n>-<event>.ss],
-    [n] the event's number from 1 (two digits), one per event, the newest run's.
-    A run keeps an event's state only when it reached that event cleanly: every
-    event it ran before it passed or was skipped.
+(** The save states a checkpoint run on mGBA keeps at each event's start (the
+    newest run's), so a fix can be tested from just before the changed event
+    ({!Engine_run.Event_range}): [<states>/<checkpoint>.events/<n>-<event>.ss]
+    ([n] from 1, two digits), and only when every event before it passed or was
+    skipped.
 
-    Beside each state, [<n>-<event>.json] keeps what the run read at the
-    checkpoint's start (what a promise of a change needs: the money, coins and
-    items in Pokémon) and where the player was reckoned to stand, as the game's
-    {!SNAPSHOT} writes them: a postcondition that depends on the start (money
-    spent, an item gained or used) is checked against the checkpoint's start,
-    never re-read at the event, so a partial run checks the same promise a whole
-    run does. Not in the fork. *)
+    Beside each, [<n>-<event>.json] keeps the checkpoint start's reads and the
+    player's reckoned place ({!SNAPSHOT}), so a run from an event checks a
+    promise of change against the checkpoint's start. Not in the fork. *)
 
 (** What a game keeps beside an event's state, and its JSON. The names are those
     [ppx_deriving_yojson] derives. *)

@@ -2,12 +2,10 @@
     the game does between rounds (Pokémon: heal) and save after each round,
     until the goal holds.
 
-    The checkpoint starts and ends at the same place (its save point), so every
-    round can save there. A round that fails reloads the last save and runs
-    again, losing less than one round of progress; the goal is checked before
-    each round against the world itself, so a run started from any of the loop's
-    saves (after a crash or a later reload) picks up where that save stands, and
-    one whose goal already holds runs no round. *)
+    The checkpoint starts and ends at its save point, so every round can save
+    there; a failed round reloads and loses less than a round. The goal is read
+    from the world before each round, so a run from any of the loop's saves
+    picks up where it stands. *)
 
 open Engine_plan
 

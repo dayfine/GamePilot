@@ -68,6 +68,9 @@ let bare ~id ~kind ~box ~delivery =
 let color_stats_probe ~id ~box ~delivery =
   bare ~id ~kind:color_stats_kind ~box ~delivery
 
+(* [skip_seams]: at a fractional scale (6.5 on the Switch's GBA picture) a
+   seam pixel of the scaled mask is a blend a binary box mask only half agrees
+   with, a cost of about 1/4 pixel whatever the frame shows. *)
 let template_match_probe ?ink ?skip_seams ~id ~box ~delivery ~template () =
   {
     (bare ~id ~kind:template_match_kind ~box ~delivery) with

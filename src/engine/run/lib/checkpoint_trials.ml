@@ -11,7 +11,9 @@ let mode_to_string = function
 
 type policy = { runs : int; passes_needed : int; keeps_end : bool }
 
-(* VerifyModePolicy{runs = 3, passes_needed = 2}. *)
+(* VerifyModePolicy{runs = 3, passes_needed = 2}. Unlike the C++, which saves
+   the end only when every run passed, a verified checkpoint keeps its last
+   passing run's end. *)
 let verification_runs = 3
 let verification_passes = 2
 let testing = { runs = 1; passes_needed = 1; keeps_end = false }
@@ -44,6 +46,8 @@ type verdict =
 
 let passes runs = List.length (List.filter (( = ) Passed) runs)
 
+(* The hard stop (the same step failing twice in a row) is ours: the C++ does
+   not enforce it. *)
 let early_stop = function
   | Failed { at; _ } :: Failed { at = before; _ } :: _ when at = before ->
       Some ("hard stop: failed twice in a row at " ^ at)

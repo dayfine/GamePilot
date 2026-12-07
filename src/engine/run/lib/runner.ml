@@ -62,6 +62,7 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
       Event_time_limit.run time_limit ~event_s:event.time_limit_s (fun () ->
           dispatch game event)
     with
+    (* A handler that raises is logged as failed; the exception passes on. *)
     | exception error ->
         let reason = text (Printexc.to_string error) in
         say (line (Text "failed: " :: reason));
@@ -106,7 +107,9 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
     | Some observed when T.Pose.matches declared observed -> Ok ()
     | observed -> Error (Failure.Not_at_end { declared; observed })
 
-  (* After the last event: the player stands at [declared]. *)
+  (* After the last event: the player stands at [declared], and a game that
+     cannot tell fails it. The C++ end check (map and tile) is in
+     [Pokemon/AutoStory/Pokemon_StoryPostconditionCheck.cpp] on [frlg/lean]. *)
   let check_end ~say (game : Game.t) (checkpoint : Plan.checkpoint) index
       declared =
     let id = checkpoint.checkpoint_id in
@@ -136,9 +139,9 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
       reason = Unmet_postconditions unmet;
     }
 
-  (* After the end position: the plan's postconditions, read and checked. A
-     promise of a change that no event able to make it ran passes
-     ({!Change_promises}). *)
+  (* After the end position: the plan's postconditions, read and checked; one
+     failed or not read fails the run. A promise of a change that no event able
+     to make it ran passes ({!Change_promises}). *)
   let check_postconditions ~say ~progress (checkpoint : Plan.checkpoint) index
       (promised, observe) =
     let results =
@@ -257,6 +260,8 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
   let whole (range : Event_range.t) (checkpoint : Plan.checkpoint) =
     range.first = 0 && Event_range.reaches_end range checkpoint.events
 
+  (* Only a whole run that passed (its end checks too, or already at its end)
+     saves; a failed save fails the run. *)
   let run_started ?end_at ?end_state ~on_event ~time_limit ~save_end ~say game
       checkpoint range =
     let passed =

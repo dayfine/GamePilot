@@ -29,14 +29,10 @@ val default_wait_ms : int
 (** 500 *)
 
 val parse_words : string list -> (step, string) result
-(** One command as words:
-    - [press BUTTON [HOLD [WAIT]]]
-    - [dpad DIRECTION [N]]: [N] taps (default 1); [dpad DIRECTION HOLD WAIT]:
-      one tap
-    - [stick X Y [HOLD [WAIT]]]: the left stick tilted to (X, Y), each in -1..1,
-      +x right, +y up
-    - any of these also with [--hold MS] and [--wait MS]
-    - [wait MS], [shot FILE], [read READER], [status]. *)
+(** One command as words: [press BUTTON [HOLD [WAIT]]], [dpad DIRECTION [N]]
+    ([N] taps) or [dpad DIRECTION HOLD WAIT], [stick X Y [HOLD [WAIT]]] (each in
+    -1..1, +x right, +y up), each also with [--hold MS] and [--wait MS];
+    [wait MS], [shot FILE], [read READER], [status]. *)
 
 val parse_line : string -> (step option, string) result
 (** One script line: [None] for a blank or comment line. *)

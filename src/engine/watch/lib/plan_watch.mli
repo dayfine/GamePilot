@@ -22,9 +22,8 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) : sig
     (on_event:(int -> string Engine_run.Event_progress.t -> unit) ->
     ('a, 'e) result) ->
     ('a, 'e) result
-  (** [run ~mode report f]: the run in [mode] (["testing"], ["single"]) is
-      current, [f] runs the checkpoint with [on_event] moving the steps, then
-      the run is passed or failed by [f]'s result. A caller that catches an
-      effects-boundary exception from [f] ends the run itself
-      ({!Watch_report.end_run}). *)
+  (** [run ~mode report f]: [f] runs the checkpoint as the current run, its
+      [on_event] moving the steps, and its result passes or fails the run. A
+      caller that catches an effects-boundary exception from [f] ends the run
+      itself ({!Watch_report.end_run}). *)
 end

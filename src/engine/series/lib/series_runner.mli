@@ -1,14 +1,11 @@
-(** Game-agnostic checkpoint series runner: runs a list of checkpoint entries in
-    order ({!Series_chain.run_chain}), tracking watch-page chain progress
-    ({!Chain_progress}), running each checkpoint's trials until the policy
-    decides ({!Series_chain.run_trials}), logging the verdict summary
-    ({!Series_chain.verdict_outcome}), and invoking the game's hooks.
+(** Game-agnostic checkpoint series runner: runs checkpoint entries in order,
+    each's trials until the policy decides, with the watch page's chain progress
+    and the verdicts logged.
 
-    Games plug in a small {!hooks} record supplying only what varies per game:
-    how an entry is prepared into a runnable checkpoint, how one trial runs
-    (including any game-specific retries or reloads), how a run maps to
-    {!Engine_run.Checkpoint_trials.run}, and what runs after a checkpoint
-    passes. *)
+    A game gives only what varies in {!hooks}: how an entry becomes a runnable
+    checkpoint, how one trial runs (with the game's retries or reloads), how a
+    run maps to {!Engine_run.Checkpoint_trials.run}, and what runs after a pass.
+*)
 
 type progress = Engine_run.Checkpoint_trials.run option -> Wire.Watch_run.t
 (** Snapshot of the chain's watch progress before a trial ([None]) or after it
@@ -54,12 +51,10 @@ val run :
   ('entry, 'plan, 'run) hooks ->
   'entry list ->
   bool
-(** [run ~mode ~policy ~now_ms ~log ?after ?override hooks entries] runs
-    [entries] in order until all pass or one fails, returning [true] when every
-    entry passed. [after] is the entry following the last element of [entries]
-    (passed as [~next] for the last checkpoint). When [override] is provided and
-    returns [Some passed] for a prepared checkpoint, it runs in place of the
-    standard trial policy loop (used by repeating checkpoints). *)
+(** Runs [entries] in order until one fails; [true] when all passed. [after] is
+    the last entry's [next]. An [override] that returns [Some passed] for a
+    prepared checkpoint stands in for the trial loop (a repeating checkpoint).
+*)
 
 val run_plans :
   mode:Engine_run.Checkpoint_trials.mode ->

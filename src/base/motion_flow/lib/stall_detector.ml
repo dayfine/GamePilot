@@ -60,6 +60,8 @@ let eval_reading t ~dt_ms = function
         (next, Stalled { sample; stalled_ms })
       else (next, Slow { sample; stalled_ms })
 
+(* Time is the frame clock, not the sum of [reading.dt_ms]: it also counts
+   frames skipped by [min_dt_ms] and frozen frames the client deduplicated. *)
 let step t ~t_ms reading =
   let start_t = Option.value t.start_t_ms ~default:t_ms in
   let prev_t = Option.value t.prev_t_ms ~default:t_ms in

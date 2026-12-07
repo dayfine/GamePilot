@@ -1,9 +1,7 @@
 (** What a checkpoint promises, checked: one result per promise, passed, failed
     or not checked, with what was expected and read, and the log lines over
-    them. The game-agnostic half, which a game's own checks build on (Pokémon's
-    party, moves, levels and marks, in its [Postcondition_check]). Ported with
-    those from the fork's [check_postconditions()] and
-    [postcondition_log_lines()]
+    them; the game-agnostic half a game's own checks build on. Ported from the
+    fork's [check_postconditions()] and [postcondition_log_lines()]
     ([Pokemon/AutoStory/Pokemon_StoryPostconditionCheck.{h,cpp}], [frlg/lean]).
 
     A promise the game cannot read is not checked, never passed. Counts (items,
@@ -43,13 +41,11 @@ val not_read : string -> result
 (** Not checked: ["the game can't read it"]. *)
 
 val count : string -> Count.t -> start:int option -> read:int -> result
-(** [count what promised ~start ~read]: ["coins: passed: 20"],
-    ["coins: failed: expected 20, read 200"],
-    ["item rope: failed: expected at least 2, read 1"]. A {!Count.Gained}
-    promise holds when the count went from [start] to [read] by exactly the
-    promised change, which is negative for a count used:
-    ["gained 20 (50 to 70)"], ["expected used 1, read gained 3 (2 to 5)"]; it is
-    not checked when the start was not read ([None]). *)
+(** [count what promised ~start ~read]:
+    ["coins: failed: expected 20, read 200"]. A {!Count.Gained} promise holds
+    when the count went from [start] to [read] by exactly the change (negative
+    for a count used); it is not checked when the start was not read ([None]).
+*)
 
 val money : Money.t -> start:int option -> read:int -> result
 (** What is ["money"]. A {!Money.Range}: ["$25014"] when [min = max],
@@ -71,11 +67,6 @@ val result_to_string : result -> string
 
 val log_lines : tag:string -> string -> result list -> string list
 (** [log_lines ~tag checkpoint results]: one line per result and a summary, each
-    ["[<tag>] <checkpoint>"] first:
-    {v
-    [Postcondition] 01-celadon-setup party: passed: pidgey, abra
-    [Postcondition] 01-celadon-setup coins: failed: expected 20, read 200
-    [Postcondition] 01-celadon-setup: 1 passed, 1 failed, 0 not checked: failed
-    v}
-    The summary is ["passed"] only when every one passed, ["incomplete"] when
-    none failed and some were not checked, ["nothing to check"] for none. *)
+    starting ["[<tag>] <checkpoint>"]. The summary ends ["passed"] only when all
+    passed, ["incomplete"] when none failed but some were not checked,
+    ["nothing to check"] for none. *)

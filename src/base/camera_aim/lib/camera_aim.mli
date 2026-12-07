@@ -1,11 +1,9 @@
 (** Turn a free camera until a far landmark sits where the next leg needs it.
 
-    An open-loop camera turn (one timed right-stick hold) lands the camera one
-    of two frames apart from run to run. Where the next leg is too narrow for
-    that spread, a plan names a landmark: a template of something far away and
-    where its left edge sits when the camera points the right way. This loop
-    taps the stick toward it until it is close enough. It only turns the camera
-    left and right; it does not move the player or tilt the camera.
+    A timed camera turn lands a frame or two apart from run to run; where the
+    next leg is too narrow for that, a plan names a far landmark and where its
+    left edge sits, and this loop taps the stick (left and right only) until it
+    is close enough.
 
     Pure: the game is read and driven through {!game_steps}; the landmark's
     probe and the stick live with the backend ([Switch.Landmark_aim]), and how
