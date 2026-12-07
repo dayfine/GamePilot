@@ -1,0 +1,68 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts on the steps of Hulbury's seafood restaurant after Hop's talk, where 04.27 saves. Down the steps and east along the harbour road, south past the market and down the slope, east along the road below it past a worker with her Pokémon, and through the arch into Galar Mine No. 2. Ends in control inside the mine's mouth.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.28-galar-mine-2-entrance",
+    "title": "From the Captain's Table to Galar Mine No. 2",
+    "events": [
+      {
+        "id": "to_mine",
+        "kind": "walk",
+        "why": "Down the restaurant's steps, east along the harbour road, south past the market, down the slope and east along the road below it, then a step north round the worker and east through the arch until the screen fades into the mine. The town's camera pans as the player walks, so the walk holds its time without the stall check.",
+        "args": {
+          "legs": [
+            [
+              180,
+              400
+            ],
+            [
+              90,
+              4000
+            ],
+            [
+              135,
+              3000
+            ],
+            [
+              180,
+              3000
+            ],
+            [
+              135,
+              2000
+            ],
+            [
+              90,
+              2500
+            ],
+            [
+              0,
+              500
+            ],
+            [
+              90,
+              3000
+            ]
+          ],
+          "end": "fade_black",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "mine_mouth",
+        "kind": "mash_until_overworld",
+        "why": "Through the location banner until control returns inside the mine's mouth. It is also the end check.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}
