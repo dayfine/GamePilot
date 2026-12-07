@@ -35,7 +35,7 @@ let run ~mode ?(actions = fun _ -> []) (options : Checkpoint_run.options) world
   with
   | result ->
       Watch_report.end_run report ~passed:(Result.is_ok result);
-      result
+      Result.map ignore result
   | exception e ->
       Watch_report.end_run report ~passed:false;
       raise e

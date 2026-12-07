@@ -319,3 +319,16 @@
   matchers
   gamepilot.pokemon_engine
   gamepilot.frlg_checkpoints))
+
+(test
+ (name test_start_handoff)
+ (modules test_start_handoff)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.run_options
+  gamepilot.pokemon_engine
+  gamepilot.frlg_actions
+  gamepilot.frlg_checkpoints
+  frlg_overworld_fixtures))

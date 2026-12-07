@@ -30,3 +30,26 @@ let plan w ~from ~facing (target : Pose.grid) =
       with
       | Some legs -> Ok legs
       | None -> Error ("no walk reaches " ^ Pose.grid_to_string target))
+
+(* Outdoor maps where Fly works that have no map-edge connections of their own. *)
+let isolated_outdoor_maps =
+  [ "FourIsland"; "MtEmber_Exterior"; "MtEmber_Summit" ]
+
+let map_is_outdoors (map : Map_data.t) =
+  map.connections <> [] || List.mem map.name isolated_outdoor_maps
+
+let is_outdoors (w : Frlg_steps.world) name =
+  match Connected_maps.find w.maps name with
+  | Some i -> map_is_outdoors (Connected_maps.map w.maps i)
+  | None -> false
+
+let plan_outdoors (w : Frlg_steps.world) ~from ~facing =
+  let at_goal (place : Connected_maps.place) =
+    map_is_outdoors (Connected_maps.map w.maps place.map)
+  in
+  match
+    Grid_planning.Leg_planner.plan (Frlg_steps.model w) ~start:from
+      ~start_facing:facing ~at_goal ~goal_facing:None
+  with
+  | Some legs -> Ok legs
+  | None -> Error "no walk reaches outdoors"

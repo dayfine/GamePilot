@@ -180,6 +180,7 @@ let run ?on_event ?save_end ~log ~backend ~l_stick_png ~options ~new_game
           ~pick_starter ~rescue_legendary;
       flag_holds = (fun _ -> false);
       position = (fun () -> None);
+      pose_matches = None;
       move_to_start = None;
       between_rounds = (fun () -> unsupported "repeat");
       save = end_save ~log ~save checkpoint;

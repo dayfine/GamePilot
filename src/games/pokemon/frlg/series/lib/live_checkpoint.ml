@@ -42,6 +42,7 @@ type setup = {
 type checkpoint = {
   id : string;  (** The plan file's name, e.g. ["mg-04"]. *)
   plan : Plan.t;
+  at : Pose.observed option;
   end_at : Pose.grid option;
   start_state : string;
       (** The save state it starts from on mGBA; on the Switch, the save the
@@ -56,7 +57,7 @@ type checkpoint = {
 }
 
 type outcome =
-  | Passed of { goal : bool option }
+  | Passed of { goal : bool option; at : Pose.observed option }
       (** [goal]: whether a repeating checkpoint's goal holds after the run;
           [None] for a checkpoint that does not repeat. *)
   | Failed of { at : string; reason : string; repeats : bool }
@@ -90,3 +91,17 @@ let events cp =
       Engine_run.Event_range.describe range
         (List.map (fun (e : Plan.event) -> e.id) cp.plan.checkpoint.events))
     (partial_range cp)
+
+let carries_position setup cp =
+  match setup.backend with
+  | Daemon_process.Switch _ -> true
+  | Mgba _ ->
+      setup.common.grind_cap = None
+      && Event_range.keeps_end (partial_range cp) setup.policy
+
+let carried_position setup cp runs =
+  if not (carries_position setup cp) then None
+  else
+    List.find_map
+      (fun (_, o) -> match o with Passed { at; _ } -> at | Failed _ -> None)
+      (List.rev runs)

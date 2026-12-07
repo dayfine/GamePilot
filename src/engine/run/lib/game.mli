@@ -28,6 +28,10 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Plan.RAW) : sig
         (** Where the player is, or [None] when the game cannot tell; checked
             against a checkpoint's [start], an event's [declared_after] and the
             run's [end_at]. *)
+    pose_matches : (T.Pose.t -> T.Pose.observed -> bool) option;
+        (** Game-specific pose match when the family's {!T.Pose.matches} cannot
+            decide alone (e.g. whether a map is outdoors); [None] uses
+            {!T.Pose.matches}. *)
     move_to_start : (T.Pose.t -> outcome) option;
         (** Moves the player to the checkpoint's declared start when they are
             read elsewhere before the first event; [None] when the game cannot
@@ -40,4 +44,8 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Plan.RAW) : sig
     log : string -> unit;
   }
   (** The game's handlers. *)
+
+  val pose_matches : t -> T.Pose.t -> T.Pose.observed -> bool
+  (** Whether [observed] satisfies [declared], using [game.pose_matches] when
+      set and {!T.Pose.matches} otherwise. *)
 end

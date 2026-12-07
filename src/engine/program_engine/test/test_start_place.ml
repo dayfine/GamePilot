@@ -51,7 +51,7 @@ let forest = at "Forest" None
 
 type fake = { game : Game.t; calls : unit -> call list }
 
-let fake ~initial ?move_to_start () =
+let fake ~initial ?pose_matches ?move_to_start () =
   let calls = ref [] and here = ref initial in
   let ran (event : Plan.event) =
     calls := Ran event.id :: !calls;
@@ -71,6 +71,7 @@ let fake ~initial ?move_to_start () =
       game_actions = [];
       flag_holds = (fun _ -> false);
       position = (fun () -> !here);
+      pose_matches;
       move_to_start = move;
       between_rounds = (fun () -> Ok ());
       save = (fun () -> Ok ());
@@ -202,6 +203,17 @@ let test_already_at_end_skips_start_check _ =
   assert_that (Runner.run ~end_state f.game p.checkpoint) is_ok;
   assert_that (f.calls ()) (is_calls [])
 
+let test_custom_pose_matches_triggers_move _ =
+  let pose_matches _ obs = obs = forest in
+  let move_out here _ =
+    here := Some forest;
+    Ok ()
+  in
+  let f = fake ~initial:(Some inn) ~pose_matches ~move_to_start:move_out () in
+  assert_that (Runner.run f.game (plan ()).checkpoint) is_ok;
+  assert_that (f.calls ())
+    (is_calls [ Moved "Village/inn"; Ran "greet"; Ran "sleep" ])
+
 let () =
   run_test_tt_main
     ("start_place"
@@ -228,4 +240,6 @@ let () =
            >:: test_no_start_passes_even_when_required;
            "already at end skips the start check"
            >:: test_already_at_end_skips_start_check;
+           "custom pose_matches triggers move_to_start"
+           >:: test_custom_pose_matches_triggers_move;
          ])
