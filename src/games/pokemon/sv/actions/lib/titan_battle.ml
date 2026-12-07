@@ -85,7 +85,9 @@ let play_phase ~picture ~log ~moves ~end_on_dialog ~double =
     Battle_steps.probes ~end_on_dialog ~wild:true ~double ~picture ()
   in
   Effects.with_probes probes (fun () ->
-      let steps = Battle_steps.make ~end_on_dialog ~wild:true ~double ~log () in
+      let steps =
+        Battle_steps.make ~end_on_dialog ~wild:true ~double ~picture ~log ()
+      in
       finish ~log (SB.run ~log steps (script ~moves)))
 
 let confirm_titan ~log () =

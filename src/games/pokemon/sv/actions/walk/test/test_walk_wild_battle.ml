@@ -1,5 +1,7 @@
 (* Sv_walk.Walk_wild_battle: a wild battle that interrupts a walk is fought
-   (Fight, then the selected move), B on dialog, and fled after 3 turns not won.
+   (Fight, then the selected move), B on dialog, and fled after 3 turns not won;
+   after a win, an evolution runs with A (never B) and a move's Yes/No is
+   declined, by the shared Level_up's decisions on SV's level-up steps.
 
    Fakes: [fake_game_steps] plays a scripted list of screens, one per command
    batch submitted (the last one stays), recording each button pressed ("wait"
@@ -14,9 +16,20 @@ type frame = {
   dialog : bool;
   battle : int option;
   move : int option;
+  scene : Sv_readers.Evolution_scene.t;
+  yes_no : bool;
 }
 
-let blank = { overworld = false; dialog = false; battle = None; move = None }
+let blank =
+  {
+    overworld = false;
+    dialog = false;
+    battle = None;
+    move = None;
+    scene = Not_shown;
+    yes_no = false;
+  }
+
 let menu slot = { blank with battle = Some slot }
 let moves = { blank with move = Some 0 }
 let dialog = { blank with dialog = true }
@@ -41,6 +54,19 @@ let fake_game_steps frames =
           buttons;
         clock := !clock +. float_of_int (hold_ms + cooldown_ms)
   in
+  let submit cs =
+    List.iter run cs;
+    advance ()
+  in
+  let log l = lines := l :: !lines in
+  let level_screen () : Sv_actions.Battle_level_up_steps.screen =
+    let f = current () in
+    {
+      scene = f.scene;
+      dialog = (if f.dialog then Finished else No_dialog);
+      yes_no = f.yes_no;
+    }
+  in
   let steps : WB.game_steps =
     {
       read_screen =
@@ -49,13 +75,14 @@ let fake_game_steps frames =
           { dialog = f.dialog; overworld = f.overworld });
       read_battle_slot = (fun () -> (current ()).battle);
       read_move_slot = (fun () -> (current ()).move);
-      submit =
-        (fun cs ->
-          List.iter run cs;
-          advance ());
+      level_up =
+        Sv_actions.Battle_level_up_steps.make ~read_screen:level_screen ~submit
+          ~now:(fun () -> !clock)
+          ~log;
+      submit;
       now = (fun () -> !clock);
       failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
-      log = (fun l -> lines := l :: !lines);
+      log;
     }
   in
   (steps, (fun () -> List.rev !pressed), fun () -> List.rev !lines)
@@ -82,18 +109,66 @@ let test_wins_in_one_turn _ =
   assert_that (first 5 pressed) (buttons [ "Up"; "A"; "A"; "wait"; "B" ]);
   logged "won wild battle in 1 turn(s); back in the overworld." lines
 
-let test_evolution_after_win_gets_b _ =
-  let evolving =
-    { overworld = true; dialog = true; battle = None; move = None }
-  in
+(* A dialog over the overworld after the win: B on it, a wait on the blank
+   frame between (not B: it could be an evolution's start). *)
+let test_dialog_after_win_gets_b _ =
+  let over_overworld = { overworld with dialog = true } in
   let res, pressed, _ =
     check
-      [ menu 0; moves; dialog; overworld; evolving; blank; evolving; overworld ]
+      [
+        menu 0;
+        moves;
+        dialog;
+        overworld;
+        over_overworld;
+        blank;
+        over_overworld;
+        overworld;
+      ]
   in
   assert_that res battle_over;
   assert_that
     (List.filter (fun b -> b <> "wait") pressed)
-    (buttons [ "A"; "A"; "B"; "B"; "B"; "B" ])
+    (buttons [ "A"; "A"; "B"; "B"; "B" ])
+
+let before = { blank with scene = Before }
+let lit = { blank with scene = Lit }
+
+(* The evolution's scene after the win: A on "What? ... is evolving!" and
+   through the scene, never B, and Level_up logs it let run. *)
+let test_evolution_after_win_runs _ =
+  let res, pressed, lines =
+    check
+      [
+        menu 0;
+        moves;
+        dialog;
+        overworld;
+        { before with dialog = true };
+        before;
+        before;
+        { lit with dialog = true };
+        overworld;
+      ]
+  in
+  assert_that res battle_over;
+  assert_that
+    (List.filter (fun b -> b <> "wait") pressed)
+    (buttons [ "A"; "A"; "B"; "A"; "A"; "A"; "A" ]);
+  logged "Level up: slot 1: evolving, let it run." lines
+
+(* A move to learn after the win (Skip Move Learning off): No (B), and
+   nothing else pressed on it. *)
+let test_learn_prompt_after_win_declined _ =
+  let prompt = { overworld with dialog = true; yes_no = true } in
+  let res, pressed, lines =
+    check [ menu 0; moves; dialog; overworld; prompt; overworld ]
+  in
+  assert_that res battle_over;
+  assert_that
+    (List.filter (fun b -> b <> "wait") pressed)
+    (buttons [ "A"; "A"; "B"; "B" ]);
+  logged "Level up: slot 1: declined an unread move." lines
 
 let attack_turn = [ menu 0; moves; dialog ]
 
@@ -112,11 +187,9 @@ let test_flees_after_three_turns _ =
   assert_that (after three_turns pressed) (buttons [ "Up"; "A" ]);
   logged "wild battle not won in 3 turns; fleeing." lines
 
-let test_late_evolution_on_the_walk_gets_b _ =
-  let evolving =
-    { overworld = true; dialog = true; battle = None; move = None }
-  in
-  let res, pressed, _ = check [ evolving; evolving; overworld ] in
+let test_dialog_on_the_walk_gets_b _ =
+  let over_overworld = { overworld with dialog = true } in
+  let res, pressed, _ = check [ over_overworld; over_overworld; overworld ] in
   assert_that res battle_over;
   assert_that
     (List.filter (fun b -> b <> "wait") pressed)
@@ -202,13 +275,17 @@ let () =
     ("Sv_walk.Walk_wild_battle"
     >::: [
            "one attack wins the battle" >:: test_wins_in_one_turn;
-           "a dialog after the win (an evolution) gets B until quiet"
-           >:: test_evolution_after_win_gets_b;
+           "a dialog after the win gets B until quiet"
+           >:: test_dialog_after_win_gets_b;
+           "an evolution after the win runs with A, never B"
+           >:: test_evolution_after_win_runs;
+           "a move to learn after the win is declined"
+           >:: test_learn_prompt_after_win_declined;
            "three turns not won fall back to fleeing"
            >:: test_flees_after_three_turns;
            "dialog after the attack gets B, never A" >:: test_dialog_uses_b;
            "a dialog over the overworld on the walk gets B"
-           >:: test_late_evolution_on_the_walk_gets_b;
+           >:: test_dialog_on_the_walk_gets_b;
            "a flee backs out of the move menu with B"
            >:: test_flee_backs_out_of_move_menu;
            "clear ends a battle that blocks the save"

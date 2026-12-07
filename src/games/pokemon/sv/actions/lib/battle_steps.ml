@@ -1,6 +1,5 @@
 open Sv_readers
 module B = Pokemon_battle.Battle
-module L = Pokemon_battle.Level_up
 open Battle_press
 
 let dialog_cooldown_ms = 250
@@ -72,8 +71,12 @@ let confirm_closing_line () =
   | Some m when closing_line m -> `Event B.Battle_over
   | Some _ | None -> `Retry
 
+(* An evolution after the battle is {!Battle_level_up_steps}' to answer: the
+   B pressed below would cancel it. *)
 let poll_event ~seen_battle ~end_on_dialog ~wild =
   match read_frame () with
+  | Some m when !seen_battle && Evolution_scene.read m = Before ->
+      `Event B.Evolution
   | Some m when Option.is_some (Battle_menu.read m) ->
       seen_battle := true;
       `Event B.Action_menu
@@ -256,18 +259,6 @@ let use_item ~log (item : unit B.item) =
 let active_hp_low () =
   Option.fold ~none:false ~some:Battle_hp.is_low (read_frame ())
 
-let noop_level_up : L.game_steps =
-  {
-    next = (fun () -> L.Back);
-    open_list = (fun () -> false);
-    read_list = (fun () -> { L.offered = None; known = [] });
-    forget = (fun _ -> false);
-    leave_list = (fun () -> false);
-    decline = (fun () -> false);
-    evolution = (fun ~cancel:_ -> L.Ended);
-    log = ignore;
-  }
-
 (* "Use next Pokemon?": Yes (Up first when No is highlighted), or No with B. *)
 let answer_use_next yes =
   if yes then (
@@ -278,7 +269,8 @@ let answer_use_next yes =
   else press ~cooldown_ms:dialog_cooldown_ms Wire.B
 
 let make ?(terastallize = false) ?(confirm_intro = false) ?(double = false)
-    ?(end_on_dialog = false) ?(wild = false) ~log () : unit B.game_steps =
+    ?(end_on_dialog = false) ?(wild = false) ~picture ~log () :
+    unit B.game_steps =
   let seen_battle = ref false in
   let terastallized = ref false in
   {
@@ -288,7 +280,7 @@ let make ?(terastallize = false) ?(confirm_intro = false) ?(double = false)
     send_in = Battle_send_in.send_in ~log ~double;
     run = (fun () -> ());
     use_item = use_item ~log;
-    level_up = noop_level_up;
+    level_up = Live_battle_level_up.game_steps ~picture ~log;
     answer_use_next;
     active_hp_low;
   }

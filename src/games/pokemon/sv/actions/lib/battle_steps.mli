@@ -27,6 +27,7 @@ val make :
   ?double:bool ->
   ?end_on_dialog:bool ->
   ?wild:bool ->
+  picture:Wire.box ->
   log:(string -> unit) ->
   unit ->
   unit Pokemon_battle.Battle.game_steps

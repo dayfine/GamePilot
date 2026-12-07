@@ -14,6 +14,8 @@ type game_steps = {
       *)
   read_move_slot : unit -> int option;
       (** {!Sv_readers.Battle_move_menu.read}: the selected move, 0..3. *)
+  level_up : Pokemon_battle.Level_up.game_steps;
+      (** What comes after a win ({!After_wild_win}): evolutions and moves. *)
   submit : Wire.command list -> unit;
   now : unit -> float;
   failed : string -> string -> Engine_run.Failure.cause;
@@ -30,9 +32,9 @@ val check_interrupt :
 (** Called when a walk or ride leaves the overworld: waits for a wild battle's
     menu, ends the battle and returns [Battle_over] back in the overworld, or
     reports that the expected dialog started. A dialog over the overworld when
-    no talk is expected (an evolution after a win) is gone through with B
-    ({!After_wild_win.clear_dialog}). [Error] when the battle or a call does not
-    end in time. *)
+    no talk is expected (an evolution after a win) is gone through
+    ({!After_wild_win.clear_dialog}: an evolution let run, a dialog with B).
+    [Error] when the battle or a call does not end in time. *)
 
 val clear : game_steps -> (unit, Engine_run.Failure.cause) result
 (** After a failed end save: presses B (closing the ball wheel the save's X

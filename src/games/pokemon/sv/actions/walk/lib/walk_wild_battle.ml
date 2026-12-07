@@ -6,6 +6,7 @@ type game_steps = {
   read_screen : unit -> screen;
   read_battle_slot : unit -> int option;
   read_move_slot : unit -> int option;
+  level_up : Pokemon_battle.Level_up.game_steps;
   submit : Wire.command list -> unit;
   now : unit -> float;
   failed : string -> string -> Engine_run.Failure.cause;
@@ -141,6 +142,7 @@ let give_up steps reason =
 let after_steps steps : After_wild_win.game_steps =
   {
     read_screen = steps.read_screen;
+    level_up = steps.level_up;
     submit = steps.submit;
     now = steps.now;
     failed = steps.failed;
