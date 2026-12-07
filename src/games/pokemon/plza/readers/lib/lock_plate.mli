@@ -20,13 +20,10 @@
     190, over green by 70 and blue by 50, blue no more than 15 under green) and
     white ones (every channel over 215), at least 15 each at 720p. The female
     mark is a pinkish red disc round a white sign, which those counts take for
-    the ball: at 1080p on console B (2026-11-25) a female Weedle or Scatterbug
-    with no ball counted 49 to 101 red and 23 to 82 white against the bound 34,
-    so 03.10 and 03.11 read most plates as caught and threw at none; a caught
-    Bunnelby counted 121 red and 223 to 262 white. Here the ball is told by its
-    shape instead: the disc is not flat, and its sign sits inside its red, not
-    under it. The ranges are wider than the fork's so that a 640x360 frame's
-    blurred ball still reads.
+    the ball, so a female Pokémon with no ball reads as caught. Here the ball is
+    told by its shape instead: the disc is not flat, and its sign sits inside
+    its red, not under it. The ranges are wider than the fork's so that a
+    640x360 frame's blurred ball still reads.
 
     The mark's box follows the bar, and a probe's box is fixed when it is
     subscribed. So the mark takes two frames: the bar on one ({!probes}), then

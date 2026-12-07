@@ -6,9 +6,8 @@
 
 val title_template : string
 (** ["src/games/pokemon/plza/assets/switch-home-title-legends-za.png"], from the
-    repo root: "Legends: Z-A", 282x50 at (337, 218) of console B's HOME with the
-    cursor on PLZA's first tile (2026-11-25). "Pokémon" alone would match every
-    title. *)
+    repo root: "Legends: Z-A", 282x50 at (337, 218) of HOME with the cursor on
+    PLZA's first tile. "Pokémon" alone would match every title. *)
 
 val title_id : string
 (** ["plza.home_title"]. *)
@@ -18,10 +17,8 @@ val probes : title:Effects.template_hash -> Wire.probe_spec list
 
 val on_plza_tile : Effects.measurements -> bool
 (** The title scores {!Switch.Home_title.max_score} (0.08) or less: 0.038 at
-    most on console B's HOME with the cursor on PLZA's tile, the row scrolled or
-    not, shifted too; 0.112 at least with it on another tile (Pokémon HOME,
-    Brilliant Diamond, FireRed, Let's Go, Pikachu!) and on HOME's other screens.
-*)
+    most with the cursor on PLZA's tile, the row scrolled or not, shifted too;
+    0.112 at least with it on another tile and on HOME's other screens. *)
 
 val tile_color : Switch.Home_screen.tile_color
 (** PLZA's tile colour for the HOME reader: cyan-ish, red 0 to 120, green and

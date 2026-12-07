@@ -27,7 +27,7 @@ let timed run ~default steps (event : Plan.event) (args : Json_field.obj) =
 (* The platform's hint fades after a few seconds idle: a start that does not
    see it reloads the latest autosave, where it shows fresh, and looks again.
    Ours: the fork starts 01.01 right after the opening or a reload and never
-   needed it (console B, 2026-11-25: 01.02 started a minute after 01.01). *)
+   needs it. *)
 let platform_or_reload ~reload steps ~timeout_ms =
   match Platform_wait.wait_for_platform steps ~timeout_ms with
   | Error { code = "platform_not_seen"; _ } ->

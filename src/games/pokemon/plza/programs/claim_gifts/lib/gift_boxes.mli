@@ -2,9 +2,8 @@
     and the gifts' slots read, from the main menu back to it: Row 0 (Boxes), A
     (2.5 s), and A (1.5 s) past the first-time "Your Boxes" card only when the
     Boxes do not show ({!Plza_readers.Boxes_screen}) and the card does
-    ({!Plza_readers.Tutorial_card}, ours: no capture of that card was kept); B
-    (1.5 s) out (console B, 2026-11-20 and 25). Whether party slot 6 holds a
-    Pokémon is read on the main menu's sixth card first
+    ({!Plza_readers.Tutorial_card}, ours); B (1.5 s) out. Whether party slot 6
+    holds a Pokémon is read on the main menu's sixth card first
     ({!Plza_readers.Main_menu_row}).
 
     The Boxes open on the box last looked at, the cursor on its first slot. The
@@ -15,12 +14,12 @@
     Boxes on Box 1 makes it the box they open on next, where the game puts a
     gift received into a full party.
 
-    A gift is known by where the game puts it, not by its species (no reader for
-    that yet): received into a party of five, a gift lands in party slot 6, the
-    first received first, so the Pokémon there is taken for the first gift whose
-    slot is empty, and a Pokémon in a gift's slot counts as that gift. Party
-    slot 6 must so hold no Pokémon of the player's but a gift: the guide asks
-    for it. Ours: the fork has no Mystery Gift program. *)
+    A gift is known by where the game puts it, not by its species (no reader
+    reads that): received into a party of five, a gift lands in party slot 6,
+    the first received first, so the Pokémon there is taken for the first gift
+    whose slot is empty, and a Pokémon in a gift's slot counts as that gift.
+    Party slot 6 must so hold no Pokémon of the player's but a gift: the guide
+    asks for it. Ours: the fork has no Mystery Gift program. *)
 
 (** What a slot read. *)
 type slot_read = Box_cursor.cell =

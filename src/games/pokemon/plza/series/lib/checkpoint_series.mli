@@ -65,13 +65,12 @@ val woken : attempt -> attempt
 val keepawake_stick : string list
 (** The daemon flags that keep PLZA's console awake with the right stick:
     [--keepawake-key RStickNudge]. The daemon's keep-awake presses B after 180 s
-    idle on the Switch, and B backs out of PLZA's new-game menus (console B,
-    2026-11-25); the right stick only turns the camera in the field and does
-    nothing in a dialogue, a menu or a battle (up then down, so the camera's
-    heading never moves: walk legs are aimed from it). Off, an idle console
-    dimmed its screen, which reads as nothing (01.03's run 2). A
-    [--keepawake-key] given on the command line comes after, and the daemon
-    takes the last. *)
+    idle on the Switch, and B backs out of PLZA's new-game menus; the right
+    stick only turns the camera in the field and does nothing in a dialogue, a
+    menu or a battle (up then down, so the camera's heading never moves: walk
+    legs are aimed from it). Off, an idle console dims its screen, which reads
+    as nothing. A [--keepawake-key] given on the command line comes after, and
+    the daemon takes the last. *)
 
 val each_plan :
   (Plza_engine.Plan.t -> (unit, string) result) ->

@@ -3,7 +3,7 @@
     [to_starter] in PokemonLZA_AutoStoryActionTable.cpp;
     dayfine/Arduino-Source#644): 01.04's walk to the starter has Chikorita's
     legs, and Totodile's or Tepig's own walk replaces them, each 600 ms with the
-    stick held at its angle (console B, 2026-11-20).
+    stick held at its angle.
 
     Where it differs: the option's values are the starters' types ([grass],
     [fire], [water]), not the fork's names. *)

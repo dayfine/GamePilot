@@ -41,6 +41,5 @@ val flicks_to : cycle -> int -> int
 val settled_party_slots : (unit -> int option) -> int option
 (** Polls [read] (the caller waits 250 ms between looks) until one count holds
     for 13 looks (3 s); [None] if nothing reads in 8 looks (2 s); the last count
-    after 32 (8 s). A catch's new member joins the bar seconds after its banner:
-    03.10 read 4 of 5 slots and failed, and its retry at once read 5 (console B,
-    2026-11-18). *)
+    after 32 (8 s). A catch's new member joins the bar seconds after its banner,
+    so one look can count one short. *)

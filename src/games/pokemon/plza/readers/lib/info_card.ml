@@ -3,7 +3,7 @@ let bottom : Switch.Native_box.t = { x = 420; y = 905; w = 820; h = 14 }
 let left : Switch.Native_box.t = { x = 300; y = 300; w = 40; h = 500 }
 let right : Switch.Native_box.t = { x = 1575; y = 300; w = 40; h = 500 }
 
-(* The arrow bobs: y 844 to 872 over console B's frames. *)
+(* The arrow bobs: y 844 to 872. *)
 let arrow : Switch.Native_box.t = { x = 1420; y = 835; w = 46; h = 45 }
 let white_min = 200
 let dark_max = 110

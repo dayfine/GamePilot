@@ -1,5 +1,4 @@
-(** Reader: PLZA's Boxes screen (main menu row 0, Boxes) is open. Ours, measured
-    on console B's capture (2026-11-25: Xerneas in Box 1, the party full): the
+(** Reader: PLZA's Boxes screen (main menu row 0, Boxes) is open. Ours: the
     white tab at the top left ("X", the box icons) is all white over (130, 30,
     110, 36), every channel 200 or over, while the "Current Party" title band
     under it (100, 100, 240, 40), dark blue, is not (a white fade is white in

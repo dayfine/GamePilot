@@ -12,8 +12,7 @@
     [weaken_target]: up to 12 attacks until 3 land ({!Battle}'s attack); two
     misses in a row press D-pad up (100 ms, released 2 s; twice at most: the
     partner may not be out) and start the count afresh, so the story battle's
-    camera turn after three never comes (it lost the attacker for 2 s, console
-    B, 2026-11-19).
+    camera turn after three, which can lose the attacker for 2 s, never comes.
 
     Where it differs: the fork reads [wild_battle_on] from a snapshot after the
     inputs; here from the next read. *)
