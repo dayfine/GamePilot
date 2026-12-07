@@ -335,8 +335,8 @@ let mount = Plus { hold_ms = 160; cooldown_ms = 1500 }
 let get_off = Plus { hold_ms = 160; cooldown_ms = 1200 }
 
 (* A walk's travel: what it sends and how it says the player travels after it.
-   The screen is the overworld with no dialog; a door's race stops at once (the
-   minimap gone). *)
+   The screen is the overworld with no dialog; a race sees the minimap gone at
+   once, which stops a door's push but not a hold that never saw it. *)
 let recording_game_steps () =
   let sent = ref [] in
   let record cs = sent := !sent @ List.map sent_of cs in
@@ -353,9 +353,9 @@ let recording_game_steps () =
       read_pokecenter_icons = (fun () -> assert_failure "unexpected icon read");
       submit = record;
       race =
-        (fun cs ~stop:_ ->
+        (fun cs ~stop ->
           record cs;
-          true);
+          stop WT.nothing);
       now = (fun () -> 0.);
       log = ignore;
     }
@@ -550,10 +550,173 @@ let dismount_event _ =
   assert_that (WT.dismount steps ~name:"get_off_ride") (equal_to (Ok ()));
   assert_that !sent (equal_to ~printer:sent_printer [ mount ])
 
+(* A ride leg south of 10 s cut into after [cut_ms] by what [after_cut]
+   scripts: each race sees the overworld, then (while [cuts] lasts) the
+   minimap gone. A wild battle's menu shows until the first press; a talk's
+   dialog box stays. Waits and presses move the clock. *)
+type leg_game = {
+  mutable cuts : int;
+  mutable battle : bool;
+  mutable talk : bool;
+  mutable clock : float;
+  mutable holds : int list;
+  mutable presses : sent list;
+  mutable lines : string list;
+}
+
+let leg_screen g =
+  {
+    WT.nothing with
+    overworld = not (g.battle || g.talk);
+    dialog = (if g.talk then Finished else No_dialog);
+    north = Some Float.pi;
+  }
+
+let leg_send g = function
+  | Wire.Wait { wait_ms } -> g.clock <- g.clock +. float_of_int wait_ms
+  | c -> (
+      match sent_of c with
+      | Stick { hold_ms } -> g.holds <- g.holds @ [ hold_ms ]
+      | other ->
+          g.battle <- false;
+          g.clock <- g.clock +. 1000.;
+          g.presses <- g.presses @ [ other ])
+
+let leg_level_up g =
+  Sv_actions.Battle_level_up_steps.make
+    ~read_screen:(fun () ->
+      { scene = Not_shown; dialog = No_dialog; yes_no = false })
+    ~submit:(List.iter (leg_send g))
+    ~now:(fun () -> g.clock)
+    ~log:ignore
+
+let leg_game_steps g ~cut_ms ~after_cut : WT.game_steps =
+  let steps, _ = recording_game_steps () in
+  let race cs ~stop =
+    List.iter (leg_send g) cs;
+    ignore (stop { WT.nothing with overworld = true } : bool);
+    if g.cuts = 0 then false
+    else (
+      g.cuts <- g.cuts - 1;
+      g.clock <- g.clock +. float_of_int cut_ms;
+      after_cut g;
+      stop WT.nothing)
+  in
+  {
+    steps with
+    read_screen = (fun () -> leg_screen g);
+    read_battle_slot = (fun () -> if g.battle then Some 0 else None);
+    read_move_slot = (fun () -> None);
+    level_up = leg_level_up g;
+    submit = List.iter (leg_send g);
+    race;
+    now = (fun () -> g.clock);
+    log = (fun line -> g.lines <- g.lines @ [ line ]);
+  }
+
+let ride_leg_south : Sv_rules.Walk_args.t =
+  {
+    by = Ride;
+    recenter = false;
+    path = Legs [ { angle_deg = 180.; walk_ms = 10_000 } ];
+    until = None;
+  }
+
+let leg_game ~cuts =
+  {
+    cuts;
+    battle = false;
+    talk = false;
+    clock = 0.;
+    holds = [];
+    presses = [];
+    lines = [];
+  }
+
+let holds_printer = [%show: int list]
+
+(* A wild battle 4 s into the leg: fought, then the 6 s left. *)
+let leg_resumes_after_a_battle _ =
+  let g = leg_game ~cuts:1 in
+  let steps =
+    leg_game_steps g ~cut_ms:4_000 ~after_cut:(fun g -> g.battle <- true)
+  in
+  assert_that
+    (WT.walk steps ~name:"w" ~from:Ride ~ends_on_foot:false ride_leg_south)
+    (is_ok_and_holds (equal_to ~printer:travel_printer Ride));
+  assert_that g.holds (equal_to ~printer:holds_printer [ 10_000; 6_000 ]);
+  assert_that
+    (List.filter (String.starts_with ~prefix:"SV w: ") g.lines)
+    (equal_to ~printer:[%show: string list]
+       [
+         "SV w: wild battle interrupted the walk; fighting.";
+         "SV w: won wild battle in 1 turn(s); back in the overworld.";
+         "SV w: resuming the hold after a wild battle: 6000 ms left.";
+       ])
+
+(* The minimap gone and back at once, again and again: [leg_interrupted]
+   after 3 resumes. *)
+let leg_interrupted_again_and_again _ =
+  let g = leg_game ~cuts:10 in
+  let steps = leg_game_steps g ~cut_ms:100 ~after_cut:ignore in
+  assert_that
+    (WT.walk steps ~name:"w" ~from:Ride ~ends_on_foot:false ride_leg_south
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
+    (is_error_and_holds (equal_to ~printer:Fun.id "leg_interrupted"));
+  assert_that g.holds
+    (equal_to ~printer:holds_printer [ 10_000; 9_900; 9_800; 9_700 ])
+
+(* A talk cuts the leg: no resume, and the next leg is skipped. *)
+let leg_ends_at_a_talk _ =
+  let g = leg_game ~cuts:1 in
+  let steps =
+    leg_game_steps g ~cut_ms:4_000 ~after_cut:(fun g -> g.talk <- true)
+  in
+  let walk =
+    {
+      ride_leg_south with
+      path =
+        Legs
+          [
+            { angle_deg = 180.; walk_ms = 10_000 };
+            { angle_deg = 180.; walk_ms = 3_000 };
+          ];
+    }
+  in
+  assert_that
+    (WT.walk steps ~name:"w" ~from:Ride ~ends_on_foot:false walk)
+    (is_ok_and_holds (equal_to ~printer:travel_printer Ride));
+  assert_that g.holds (equal_to ~printer:holds_printer [ 10_000 ]);
+  assert_that g.presses (equal_to ~printer:sent_printer [])
+
+(* On foot (a door, a ladder), the leg is one hold whatever shows. *)
+let leg_on_foot_runs_through _ =
+  let g = leg_game ~cuts:0 in
+  let steps = leg_game_steps g ~cut_ms:0 ~after_cut:ignore in
+  let steps =
+    { steps with race = (fun _ ~stop:_ -> assert_failure "no race on foot") }
+  in
+  assert_that
+    (WT.walk steps ~name:"w" ~from:On_foot ~ends_on_foot:false
+       { ride_leg_south with by = On_foot })
+    (is_ok_and_holds (equal_to ~printer:travel_printer On_foot));
+  assert_that g.holds (equal_to ~printer:holds_printer [ 10_000 ])
+
+let leg_cases =
+  [
+    "a wild battle cuts into a ride's leg: fought, then the time left"
+    >:: leg_resumes_after_a_battle;
+    "a leg cut into again and again fails (leg_interrupted)"
+    >:: leg_interrupted_again_and_again;
+    "a talk cuts a ride's leg: the legs left are skipped" >:: leg_ends_at_a_talk;
+    "on foot, a leg is held to its end through a lost minimap"
+    >:: leg_on_foot_runs_through;
+  ]
+
 let () =
   run_test_tt_main
     ("SV story_walk"
-    >::: travel_cases @ dash_cases
+    >::: travel_cases @ dash_cases @ leg_cases
          @ [
              "a mount the game refuses fails the walk (mount_refused)"
              >:: mount_refused;
