@@ -122,7 +122,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.40-motostoke-gym-mission-north | Motostoke Stadium: catch the north patch's Litwick and clear Kabu's gym mission |
 | 04.41-motostoke-kabu | Beat Gym Leader Kabu for the Fire Badge |
 
-<!-- plans: 982af696872f -->
+<!-- plans: 1dd7359aa31b -->
 <!-- /generated -->
 
 ## When it stops
