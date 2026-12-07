@@ -235,6 +235,19 @@ The program never soft resets or goes back to the last save while a shiny target
 - Apply: in chat, write `https://github.com/dayfine/GamePilot/pull/N` (or `/issues/N`) every time.
   Inside GamePilot's own PR bodies and commits, `#N` is fine.
 
+## Agents
+
+### One task per subagent; retire it within about 1.5 hours
+
+Give a subagent one bounded task (one PR stack step, one checkpoint group, one tool) and stop it
+when that task ends or after about 1.5 hours, whichever comes first.
+
+- Why: a merge agent resumed task after task for 2.5 hours grew a huge context and moved slowly;
+  the user asked for a rule (said in a working session, 2026-12-07).
+- Apply: at each check-in, look at agents' run times. Past about 1.5 hours, stop the agent at a
+  safe point (between runs or merges) and start a fresh one with a short brief: branch tips, PR
+  numbers, where the save is, what is left. Don't send a finished agent a new task.
+
 ## Housekeeping
 
 ### Watch disk space
