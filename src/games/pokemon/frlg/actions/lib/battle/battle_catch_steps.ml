@@ -73,6 +73,7 @@ type tracker = {
   mutable last_action_was_throw : bool;
   mutable pending_event : CR.event option;
   catch_end : balls_thrown:int -> CR.event;
+  throw_best_ball : unit -> bool;
 }
 
 let find_battle_index tr logical_slot =
@@ -160,11 +161,16 @@ let execute_switch ~log (battle : _ B.game_steps) tr slot =
   switch_party ~log ~label:"Pokémon" ~count_turn:true battle.switch_to tr slot
 
 let execute_throw ~log (battle : _ B.game_steps) cfg tr name =
-  log ("FRLG catch: Bag -> throw " ^ name);
   let item : _ B.item =
     { pocket = Bag.Poke_balls; row = cfg.bag.ball_row; on_slot = None }
   in
-  if battle.use_item item then (
+  let thrown =
+    (name = Best_ball.name && tr.throw_best_ball ())
+    ||
+    (log ("FRLG catch: Bag -> throw " ^ name);
+     battle.use_item item)
+  in
+  if thrown then (
     tr.balls_thrown <- tr.balls_thrown + 1;
     tr.turns <- tr.turns + 1;
     tr.last_action_was_throw <- true;
@@ -202,10 +208,14 @@ let send_in ~log (battle : _ B.game_steps) tr slot =
   switch_party ~log ~label:"forced switch" ~count_turn:false battle.send_in tr
     slot
 
-let make ?battle ?catch_end ?(log = ignore) cfg : CR.game_steps =
+let make ?battle ?catch_end ?throw_best_ball ?(log = ignore) cfg : CR.game_steps
+    =
   let battle = Option.value ~default:(BS.make ~log ()) battle in
   let catch_end =
     Option.value ~default:(Battle_catch_end.on_console ~log) catch_end
+  in
+  let throw_best_ball =
+    Option.value ~default:(Best_ball.throw_on_console ~log) throw_best_ball
   in
   let tr =
     {
@@ -217,6 +227,7 @@ let make ?battle ?catch_end ?(log = ignore) cfg : CR.game_steps =
       last_action_was_throw = false;
       pending_event = None;
       catch_end;
+      throw_best_ball;
     }
   in
   Option.iter
@@ -247,6 +258,7 @@ let build_policy ~ball_name ~max_balls ~max_turns ~sleeper_slot ~spore_move
     wall;
     ball_name;
     fallback_ball = None;
+    first_ball_on_other_status = None;
     max_balls;
     foe_hp_target = default_foe_hp_target;
     foe_hp_rechip = default_foe_hp_rechip;

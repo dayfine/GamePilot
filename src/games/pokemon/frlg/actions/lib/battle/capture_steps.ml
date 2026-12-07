@@ -154,12 +154,21 @@ let flee ~log game_steps () =
 
 let press_b () = M.press ~cooldown_ms:mash_release_ms Wire.B
 
+let open_balls_pocket () =
+  tap B.Battle_cursor.bag;
+  ignore (M.await_screen ~code:"no_bag" "the bag" Bag_screen.bag_open);
+  Bag_items.pocket_top Poke_balls
+
+let confirm_ball_throw () =
+  (* A on the ball, then USE at the top of its menu: the throw. *)
+  M.press ~cooldown_ms:throw_press_ms Wire.A;
+  M.press_until ~max_presses:use_presses ~code:"capture_no_throw" "the throw"
+    Wire.A ~cooldown_ms:throw_press_ms Battle_screen.battle_text_box
+
 (* BAG, the Poke Balls pocket's top, the ball's row: false if the bag has none,
    after B back to the action menu (the fork mashes B 2 s). *)
 let ball_chosen ~log ball () =
-  tap B.Battle_cursor.bag;
-  ignore (M.await_screen ~code:"no_bag" "the bag" Bag_screen.bag_open);
-  Bag_items.pocket_top Poke_balls;
+  open_balls_pocket ();
   match Bag_items.select ball with
   | () -> true
   | exception M.Action_failed cause ->
@@ -208,10 +217,7 @@ let rec wait_for_throw ~deadline polls : Capture.throw_end =
 let throw_ball ~log ball () : Capture.throw_end =
   if not (ball_chosen ~log ball ()) then No_balls
   else (
-    (* A on the ball, then USE at the top of its menu: the throw. *)
-    M.press ~cooldown_ms:throw_press_ms Wire.A;
-    M.press_until ~max_presses:use_presses ~code:"capture_no_throw" "the throw"
-      Wire.A ~cooldown_ms:throw_press_ms Battle_screen.battle_text_box;
+    confirm_ball_throw ();
     Effects.with_probes Dialog.yes_no_probes (fun () ->
         wait_for_throw ~deadline:(Effects.now () +. float throw_timeout_ms) 1))
 

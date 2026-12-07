@@ -101,3 +101,7 @@ val count_in_pocket : string -> int option
 (** {!count} in the open pocket, from the list's top: [Some 0] when the list
     reaches CANCEL first, [None] when a row or the count does not read. The
     cursor stays where the reading left it. *)
+
+val list_open_pocket : Frlg_readers.Bag_screen.pocket -> string list
+(** In the open pocket, from the list's top: every item's display name down to
+    [CANCEL] or the first unread row. The list may be left scrolled. *)

@@ -267,10 +267,17 @@ let limit_command policy state =
          (Printf.sprintf "ball limit reached (%d)" policy.max_balls))
   else None
 
+let other_status_ball_command policy state =
+  match (policy.first_ball_on_other_status, state.foe_status) with
+  | Some ball, Some Other_status when state.balls_thrown = 0 ->
+      Some (Throw_ball ball)
+  | _ -> None
+
 (* Safety first; a member below its floor with no heal goes on below. *)
 let steps =
   [
     limit_command;
+    other_status_ball_command;
     survival_command;
     setup_command;
     heavy_chip_command;
