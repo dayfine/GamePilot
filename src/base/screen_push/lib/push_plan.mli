@@ -8,7 +8,7 @@ type target = { centre : Screen_point.t; radius : float }
 
 (** What a move does. *)
 type kind =
-  | Approach  (** Straight toward the spot behind the target, from afar. *)
+  | Approach  (** Toward the spot behind the target, from afar ({!approach}). *)
   | Sidestep  (** Out of the target's way, before getting behind it. *)
   | Behind  (** Back, away from the goal, until behind the target. *)
   | Align  (** Sideways into line with the target. *)
@@ -59,7 +59,7 @@ type t = {
     fractions of the frame for a normalised reader. *)
 
 val hold_for : t -> float -> int
-(** The hold for a distance in pixels, clamped. *)
+(** The hold for a distance in the frame's units, clamped. *)
 
 val next : t -> heading_deg:float -> player:Screen_point.t -> target -> move
 (** The next move to push the target along the heading. *)

@@ -36,9 +36,9 @@ let roll_move ~cx ~cy =
   match Roll.align_to_olive (steps (box_at ~cx ~cy)) ~heading_deg:0. () with
   | Ok (Some _) -> (
       match Roll.walk_up_to_olive (steps (box_at ~cx ~cy)) () with
-      | Ok (Roll.Walked 0) -> "push"
-      | _ -> "approach")
-  | _ -> "align"
+      | Ok (Roll.Walked 0) -> Plan.Push
+      | _ -> Plan.Approach)
+  | _ -> Plan.Align
 
 (* Olive Roll: aligned within 0.025 of the middle, close below row 0.515. *)
 let olive : Plan.t =
@@ -67,7 +67,7 @@ let plan_move ~cx ~cy =
     Plan.next olive ~heading_deg:0. ~player
       { centre = { x = cx; y = cy }; radius = 0. }
   in
-  Plan.kind_name m.kind
+  m.kind
 
 let test_same_moves _ =
   let grid = List.init 40 (fun i -> 0.303 +. (0.01 *. float_of_int i)) in
@@ -79,7 +79,9 @@ let test_same_moves _ =
           let roll = roll_move ~cx ~cy in
           Hashtbl.replace seen roll ();
           assert_that (plan_move ~cx ~cy)
-            (equal_to ~msg:(Printf.sprintf "(%.3f, %.3f)" cx cy) roll))
+            (equal_to ~printer:Plan.kind_name
+               ~msg:(Printf.sprintf "(%.3f, %.3f)" cx cy)
+               roll))
         grid)
     grid;
   assert_that (Hashtbl.length seen) (equal_to ~printer:string_of_int 3)
