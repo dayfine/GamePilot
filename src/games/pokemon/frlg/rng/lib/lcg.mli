@@ -2,15 +2,11 @@
     [s' = s * 0x41c64e6d + 0x6073 mod 2^32].
 
     Port of [increment_internal_rng_state] in the fork's
-    [Pokemon/Pokemon_AdvRng.cpp]. {!jump} is new: the C++ steps one by one to
-    reach an advance, this composes the step in O(log n) and gives the same
-    state.
+    [Pokemon/Pokemon_AdvRng.cpp]; {!jump} is new (O(log n), same state as the
+    C++'s steps). A 32-bit state is an OCaml [int] from 0 to 2{^ 32} - 1.
 
-    A 32-bit state is an OCaml [int] from 0 to 2{^ 32} - 1.
-
-    Gen 3 games share this LCRNG and the PID/IV methods but seed differently; if
-    a second Gen 3 game arrives, the generator and methods move to
-    [pokemon/gen3/rng], and seeding stays per game. *)
+    Gen 3 games share this LCRNG but seed differently: a second Gen 3 game would
+    move it to [pokemon/gen3/rng]. *)
 
 val next : int -> int
 (** One step. *)

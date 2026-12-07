@@ -26,6 +26,8 @@ let switch =
     super_rod_advances_offset = 160;
   }
 
+(* Measured on mGBA FireRed 1.1 after a reset: the seed is set by the press on
+   the delay's own frame (the mGBA seed table holds press times). *)
 let mgba =
   {
     frame_duration_ms = ms_per_second /. gba_framerate;
@@ -144,6 +146,8 @@ let compute ~advances_offset ~fixed_duration_ms ~min_wait_ms ~label m
     +. float_of_int m.fixed_seed_offset_ms
   in
   let csf = float_of_int continue_screen_frames *. dur in
+  (* The C++ shifts the continue screen's wait, which on the Switch adds no
+     advance; the recap's wait is a true 1-advance-a-frame window. *)
   let recap = float_of_int recap_base_delay_ms +. (c.csf_offset *. dur) in
   let ingame =
     ((modified -. teachy) *. dur /. m.ingame_advances_per_frame)
