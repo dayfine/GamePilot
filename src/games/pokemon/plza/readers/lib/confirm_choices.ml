@@ -41,8 +41,9 @@ let dark (s : Switch.Box_color.stats) =
 
 type row = Highlighted | Plain | Other
 
-(* classify_row with CONFIRM_ROWS_SLATE, its slate bounds widened (see the
-   .mli). *)
+(* classify_row with CONFIRM_ROWS_SLATE. A plain row's slate is wider than the
+   fork's (red 20-55, green 40-80, blue 65-115, blue over red by 25): those
+   miss rows of frames a tenth dimmer or with blue 12 down. *)
 let highlight_min = 200.0
 let max_spread = 30.0
 

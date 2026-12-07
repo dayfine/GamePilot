@@ -8,6 +8,8 @@ type button =
   | Dpad_up_interior
   | Dpad_down_interior
 
+(* The bright pixels, white down to eight levels; for a D-pad marker's black
+   inside, the dark ones ([dark]). *)
 let bright =
   List.map Switch.Find_probe.filter
     Switch.Find_probe.

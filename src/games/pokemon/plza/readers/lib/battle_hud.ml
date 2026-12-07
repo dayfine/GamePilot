@@ -66,6 +66,8 @@ let trough : L.test =
         { weights = (1, 1, 1); op = Less_equal; value = trough_sum_max };
       ]
 
+(* Line-share probes take only "and"s of linear comparisons: the bar is seven
+   probes whose pixels do not overlap, their shares summed. *)
 let bar_tests =
   List.map fill_test [ (0, 1); (0, 2); (1, 0); (1, 2); (2, 0); (2, 1) ]
   @ [ trough ]
@@ -222,8 +224,8 @@ let bar_shares m count =
 let bar_total m = bar_shares m (List.length bar_tests)
 let at_least share = function Some s -> s >= share | None -> false
 
-(* The bar's fill alone: its six fill probes, the trough (the last) left
-   out. *)
+(* The bar's fill alone, the trough (the last probe) left out: at 640 x 360
+   it reads darker than the fork's grey. *)
 let fill_total m = bar_shares m (List.length bar_tests - 1)
 
 (* The bar's left end: its first 3% of columns (6 pixels at 1080p, 2 at
@@ -249,6 +251,7 @@ let left_end_filled m =
        (Some 0.)
        (List.init (List.length bar_tests - 1) Fun.id))
 
+(* A full bar reads 0.89: the box misses its right end and the HP text. *)
 let lead_hp m =
   if
     at_least badge_share (box_share m badge_id)

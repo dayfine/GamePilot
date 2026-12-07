@@ -1,19 +1,8 @@
 (** The button detector the PLZA readers share, ported from
     PokemonLZA_ButtonDetector.cpp: a [core.find@1] probe for one button's
-    template over a box, and whether a blob there matches it.
-
-    As the fork matches a button: the bright pixels in each of eight ranges
-    (0x808080 to white up to 0xf0f0f0 to white), blobs of at least 1000 pixels
-    at 4K; for a D-pad marker's black inside, the dark pixels in each of four
-    ranges (black to 0x404040 up to black to 0x707070), blobs of at least 100
-    pixels at 4K. Each button has the fork's least width and height at 4K (50 x
-    50 for A, B and the right arrow, 30 x 30 for minus and the D-pad markers, 10
-    x 10 for their insides) and its score limit (70 for A and the right arrow,
-    80 for B, minus and the D-pad markers, 120 for their insides); aspect and
-    fill within 0.8 to 1.25 of the template's (the default bounds of
-    CommonTools/ImageMatch/WaterfillTemplateMatcher.cpp in
-    https://github.com/PokemonAutomation/Arduino-Source). Sizes and areas are
-    scaled from 4K to 1080p.
+    template over a box, and whether a blob there matches it, with the fork's
+    colour ranges, least sizes and score limits per button, scaled from 4K to
+    1080p.
 
     Where it differs: the fork's detector also keeps where the button was; this
     says only whether it shows. Only the buttons the readers use are here. *)

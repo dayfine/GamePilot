@@ -15,7 +15,9 @@ let read_all m ids =
   let stats = List.filter_map (Box_color.read m) ids in
   if List.length stats = List.length ids then Some stats else None
 
-(* The language list. *)
+(* The language list: the dark blue gap between its two columns, and of its
+   ten entries (down the left column, then the right) exactly one white and
+   flat and the others slate. *)
 type language_grid = {
   rows : int;
   left_column : float;
@@ -112,7 +114,9 @@ let language_entry m =
       highlighted_row strips
   | _ -> None
 
-(* The look picker. *)
+(* The look picker: eight tiles, each with a face in its middle and four
+   corner patches, white or dark blue. The highlighted look has four white
+   corners and the others none; as the picker opens none is highlighted. *)
 type look_grid = {
   columns : int;
   first_tile_left : int;
@@ -237,7 +241,8 @@ let card counts =
 
 let highlighted_look m = Option.bind (look_corners m) card
 
-(* The name keyboard. *)
+(* The name keyboard: the question area dark and flat, and either the light
+   theme's key row bright or the dark theme's bar flat grey. *)
 let question = box { left = 0.55; top = 0.05; width = 0.40; height = 0.12 }
 let key_row = box { left = 0.03; top = 0.86; width = 0.80; height = 0.02 }
 let dark_bar = box { left = 0.10; top = 0.935; width = 0.35; height = 0.03 }
