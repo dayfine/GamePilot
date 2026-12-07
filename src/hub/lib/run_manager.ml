@@ -277,24 +277,24 @@ let stop st id =
 
 let start_background st argv ~env ~out =
   let gp = Sys.executable_name in
-  let spawn () = spawn_to st ~gp (gp :: argv) ~env ~out in
-  let* pid = Repo_io.File_io.result spawn in
-  st.background <- pid :: st.background;
-  Ok pid
+  Repo_io.File_io.result (fun () -> spawn_to st ~gp (gp :: argv) ~env ~out)
+  |> Result.map (fun pid ->
+         st.background <- pid :: st.background;
+         pid)
 
-(* gamepilot stop --console ID in the background, as the OS user: the stop
-   waits out the holder's grace (10 s) and forcing, which the hub must not. *)
+(* gamepilot stop --console ID in the background: the stop waits out the
+   holder's grace (10 s) and forcing, which the hub must not; it is reaped by
+   the next [reap_all]. The hub acts as the OS user. *)
 let stop_console st console_id ~force =
   let* key = map_err http_bad_request (Claim.key_of_console console_id) in
   match Claim.read ~root:(claims_root st) key with
   | Claim.Free -> Error (http_not_found, "console " ^ console_id ^ " is free")
   | Held _ | Held_unread _ ->
-      let argv =
-        [ "stop"; "--console"; console_id ]
-        @ if force then [ "--force" ] else []
+      let force = if force then [ "--force" ] else [] in
+      let stopping _pid =
+        `Assoc [ ("console", `String console_id); ("stopping", `Bool true) ]
       in
-      let* _pid =
-        map_err http_server_error
-          (start_background st argv ~env:[] ~out:"/dev/null")
-      in
-      Ok (`Assoc [ ("console", `String console_id); ("stopping", `Bool true) ])
+      start_background st
+        ([ "stop"; "--console"; console_id ] @ force)
+        ~env:[] ~out:"/dev/null"
+      |> Result.map stopping |> map_err http_server_error

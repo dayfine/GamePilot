@@ -1,9 +1,11 @@
 (** Driving a console by hand from the hub (docs/design/Hub-Manual-Control.md):
-    which consoles a person drives, through which session's daemon. The claim is
-    the truth. The hub starts a session on a Free console (once more if it ends
-    before its daemon is up); when the person leaves or stops tapping, it is
-    kept while its watch page is open, then stopped. A session someone else
-    started is driven and left running. A console a run holds is refused. *)
+    which consoles a person drives now, through which session's daemon, and when
+    each was last tapped. The console's claim is the truth: a console is driven
+    while the session named here holds its claim with a daemon up. The hub
+    starts a session on a Free console (once more if it ends before its daemon
+    is up); when the person leaves or stops tapping, it is kept while its watch
+    page is open, then stopped. A session someone else started is driven and
+    left running. A console a run holds is refused. *)
 
 module Claim = Console_claim.Claim
 
