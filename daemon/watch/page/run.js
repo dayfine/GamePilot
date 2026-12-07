@@ -10,13 +10,15 @@ async function load() {
     $("verdict").textContent = "no record of this run";
     return;
   }
-  const [plan, counters, logText, storyText, daemon, framesText, runJson] = await Promise.all([
+  const [plan, counters, logText, storyText, daemon, framesText, inputsText, runJson] =
+    await Promise.all([
     getJson("files/watch_plan.json").catch(() => null),
     getJson("files/watch_counters.json").catch(() => null),
     getText("files/watch_log.jsonl").catch(() => ""),
     getText("files/story.log").catch(() => ""),
     getJson("files/daemon.json").catch(() => null),
     getText("files/frames/index.jsonl").catch(() => ""),
+    getText("files/inputs.tsv").catch(() => ""),
     getJson("files/run.json").catch(() => null),
   ]);
   renderKept(runJson && Array.isArray(runJson.kept_frames) ? runJson.kept_frames : []);
@@ -34,6 +36,7 @@ async function load() {
   data.plan = plan || planFromLog(data.log);
   data.zero = daemon && daemon.clock_zero_unix_ms ? daemon.clock_zero_unix_ms : null;
   data.frames = framesText.trim() ? jsonLines(framesText) : [];
+  renderRecordingLinks(inputsText, data.frames.length);
   $("frame-count").textContent = data.frames.length ? data.frames.length + " frames" :
     "not recorded (mGBA runs record with --record)";
   $("frame").hidden = !data.frames.length;

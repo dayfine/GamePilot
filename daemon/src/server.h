@@ -37,6 +37,7 @@
 #include "clock.h"
 #include "frame_stream.h"
 #include "input_lease.h"
+#include "input_record.h"
 #include "keep_awake.h"
 #include "log_tail.h"
 #include "live_schedule.h"
@@ -52,6 +53,13 @@
 
 namespace gamepilot {
 
+// How frames are recorded into `run_folder/frames`:
+//   kOff      no frames written
+//   kAlways   1 frame/sec plus marks for the whole daemon lifetime
+//   kOnInput  1 frame/sec only while a client drives (holds the lease or
+//             within the post-input tail), so idle hand sessions write nothing
+enum class RecordMode { kOff, kAlways, kOnInput };
+
 struct ServerOptions {
   std::uint16_t port = 47900;
   bool fast =
@@ -66,10 +74,13 @@ struct ServerOptions {
   // and what the entry says about the run.
   std::string registry;
   std::string checkpoint;
-  // The run's folder: its notes (run_journal.h) and recorded frames go there;
-  // empty = none.
+  // The run's folder: its notes (run_journal.h), inputs.tsv (input_record.h)
+  // and recorded frames go there; empty = none.
   std::string run_folder;
-  bool record = false;  // record frames into run_folder/frames
+  RecordMode record = RecordMode::kOff;  // record frames into run_folder/frames
+  std::int64_t record_max_bytes = 0;     // hard byte cap on frames; 0 = none
+  double record_input_tail_ms = 5000;    // kOnInput: tail after last input
+  double record_lease_idle_ms = 300000;  // kOnInput: max idle while leased
   KeepAwakeOptions keepawake;
   // A view-only source's registry name and label (watch_registry.h).
   std::string name;
@@ -177,6 +188,7 @@ class Server {
   void show_source();
   void tail_log();
   FrameStream* stream();
+  void update_recording_active();
   void note_plan(const pa::JsonObject& plan);
   void mark_failure();
   void show_probes(
@@ -233,6 +245,8 @@ class Server {
   double log_polled_ms_ = -1e9;
 
   std::optional<RunJournal> journal_;  // with a run folder
+  std::optional<InputRecord> input_record_;  // with a run folder
+  double last_client_input_ms_ = -1e9;
   // The stream's worker for recording when there is no watch page.
   std::unique_ptr<FrameStream> record_stream_;
   PlanStep step_;  // the plan's current event, for recorded frames

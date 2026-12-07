@@ -22,7 +22,15 @@ let max_hour = 23
 let max_min_sec = 59
 
 let known_modes =
-  [ "testing"; "verification"; "preflight"; "single"; "run"; "bring-up" ]
+  [
+    "testing";
+    "verification";
+    "preflight";
+    "single";
+    "run";
+    "bring-up";
+    "manual";
+  ]
 
 let checkpoint_programs =
   lazy

@@ -151,7 +151,7 @@ let rec parse f = function
   | "--replay" :: v :: rest ->
       parse { f with frames = Some (Daemon_process.Replay v) } rest
   | "--log-dir" :: v :: rest ->
-      parse { f with session = { f.session with log_dir = v } } rest
+      parse { f with session = { f.session with log_dir = Some v } } rest
   | "--runs-dir" :: v :: rest ->
       parse { f with session = { f.session with runs_dir = v } } rest
   | "--config" :: v :: rest ->
@@ -168,10 +168,11 @@ let rec parse f = function
 
 (* The step on a board and card given by flags, the console's claim held. *)
 let on_board (which : [ `Park | `Resume ]) f frames =
+  let log_dir =
+    Option.value f.session.log_dir ~default:(Filename.get_temp_dir_name ())
+  in
   let step target =
-    with_daemon ~daemon:f.session.daemon ~target ~log_dir:f.session.log_dir
-      which
-    |> exit_code
+    with_daemon ~daemon:f.session.daemon ~target ~log_dir which |> exit_code
   in
   Console_hold.with_target
     (Daemon_process.Switch { serial = f.serial; frames })

@@ -104,6 +104,7 @@ let modes =
     "single";
     "run";
     "bring-up";
+    "manual";
   ]
 
 let date_length = String.length "2026-11-23"

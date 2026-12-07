@@ -61,12 +61,16 @@ Server::Server(Backend& backend, ServerOptions options, const Clock& clock)
   rebase_pacing();
   const double clock_zero_unix_ms =
       static_cast<double>(unix_now_ms()) - clock_.now_ms();
-  const bool record = options_.record && !options_.run_folder.empty();
+  const bool record =
+      options_.record != RecordMode::kOff && !options_.run_folder.empty();
   if (!options_.run_folder.empty()) {
     journal_.emplace(options_.run_folder,
                      DaemonRecord{backend_.info().kind, clock_zero_unix_ms,
                                   record, options_.keepawake.idle_ms / 1000},
                      options_.checkpoint);
+    if (options_.record == RecordMode::kOnInput) {
+      input_record_.emplace(options_.run_folder, clock_zero_unix_ms);
+    }
   }
   if (options_.watch) {
     start_watch();
@@ -74,11 +78,14 @@ Server::Server(Backend& backend, ServerOptions options, const Clock& clock)
     record_stream_ = std::make_unique<FrameStream>(options_.stream);
   }
   if (record) {
-    stream()->record_to(RecordOptions{options_.run_folder + "/frames",
-                                      kRecordEveryMs, kRecordWidth,
-                                      clock_zero_unix_ms});
-    std::fprintf(stderr, "daemon: recording frames to %s/frames\n",
-                 options_.run_folder.c_str());
+    stream()->record_to(
+        RecordOptions{options_.run_folder + "/frames", kRecordEveryMs,
+                      kRecordWidth, clock_zero_unix_ms,
+                      options_.record_max_bytes,
+                      options_.record == RecordMode::kAlways});
+    std::fprintf(stderr, "daemon: recording frames to %s/frames%s\n",
+                 options_.run_folder.c_str(),
+                 options_.record == RecordMode::kOnInput ? " (on input)" : "");
   }
   if (keep_awake_.on()) {
     std::fprintf(stderr,
@@ -93,6 +100,24 @@ FrameStream* Server::stream() {
     return &watch_->stream();
   }
   return record_stream_.get();
+}
+
+void Server::update_recording_active() {
+  if (options_.record != RecordMode::kOnInput) {
+    return;
+  }
+  FrameStream* frames = stream();
+  if (frames == nullptr) {
+    return;
+  }
+  const double now = clock_.now_ms();
+  const bool leased =
+      lease_.holder().has_value() &&
+      (now - last_client_input_ms_ <= options_.record_lease_idle_ms);
+  const bool active =
+      leased || !batch_owners_.empty() ||
+      (now - last_client_input_ms_ <= options_.record_input_tail_ms);
+  frames->set_recording_active(active);
 }
 
 bool Server::batch_pending() const {
@@ -121,7 +146,8 @@ void Server::keep_awake() {
   }
   const std::string batch(kKeepAwakeBatch);
   if (backend_.info().timing == Timing::kLive) {
-    live_schedule_.submit(batch, keep_awake_.press(), now);
+    live_schedule_.submit(batch, keep_awake_.press(), now, std::nullopt,
+                          /*keep_awake=*/true);
   } else {
     schedule_.submit(batch, keep_awake_.press(), backend_.seq());
   }
@@ -161,6 +187,11 @@ void Server::run(const std::atomic<bool>& stop) {
   } else {
     run_lockstep(stop);
   }
+  if (input_record_) {
+    const double now =
+        backend_.info().timing == Timing::kLive ? clock_.now_ms() : game_ms();
+    input_record_->release(now);
+  }
 }
 
 void Server::run_live(const std::atomic<bool>& stop) {
@@ -170,6 +201,16 @@ void Server::run_live(const std::atomic<bool>& stop) {
     for (const KeySegment& segment : live_schedule_.take_due(now)) {
       const double dispatch_ms = clock_.now_ms();
       backend_.queue_keys(segment.keys, segment.sticks, segment.ms);
+      if (!segment.keep_awake && input_record_) {
+        if (segment.ms > 0) {
+          input_record_->record(dispatch_ms, segment.keys, segment.sticks);
+        } else if (!live_schedule_.next_event_ms().has_value()) {
+          // A 0 ms cooldown segment (e.g. Drive by Hand stick taps) may pop
+          // one pass after take_finished() already popped its batch; write
+          // the return to neutral once no further event is queued.
+          input_record_->release(dispatch_ms);
+        }
+      }
       if (segment.batch_start && wire_log_.is_open()) {
         log_batch_dispatch(segment, dispatch_ms);
       }
@@ -183,8 +224,13 @@ void Server::run_live(const std::atomic<bool>& stop) {
     }
     now = clock_.now_ms();
     beat_.t_ms = now;
-    for (const EndedBatch& done : live_schedule_.take_finished(now)) {
+    const auto finished = live_schedule_.take_finished(now);
+    for (const EndedBatch& done : finished) {
       send_batch_done(done.batch_id, backend_.seq(), now);
+    }
+    if (!finished.empty() && !live_schedule_.next_event_ms().has_value() &&
+        input_record_) {
+      input_record_->release(now);
     }
     keep_awake();
   }
@@ -273,6 +319,9 @@ void Server::step_frame() {
   if (sent_mask_ != mask) {
     backend_.set_keys(mask);
     sent_mask_ = mask;
+    if (input_record_ && (!batch_owners_.empty() || input_record_->held())) {
+      input_record_->record(game_ms(), mask, Sticks{});
+    }
   }
   const std::int64_t seq = backend_.step();
   frames_stepped_++;
@@ -319,7 +368,7 @@ void Server::send_probe_results(std::int64_t seq, double t_ms) {
       probed_frame_ = frame;
       probed_seq_ = seq;
       show_probes(seq, client->probes, results);
-    } else if (stream() != nullptr && stream()->recording()) {
+    } else if (stream() != nullptr && stream()->recording_active()) {
       probed_frame_ = frame;
       probed_seq_ = seq;
     }
@@ -367,6 +416,7 @@ void Server::serve_network(int timeout_ms) {
     accept_pending();
   }
   lease_.expire(clock_.now_ms(), batch_pending());
+  update_recording_active();
   if (watch_) {
     const double start = clock_.now_ms();
     const auto page_begin =
@@ -429,6 +479,11 @@ void Server::clear_input() {
   }
   try_backend("releasing every button", [this] { backend_.set_keys(0); });
   sent_mask_ = KeyMask{0};
+  if (input_record_) {
+    const double now =
+        backend_.info().timing == Timing::kLive ? clock_.now_ms() : game_ms();
+    input_record_->release(now);
+  }
 }
 
 // Drops queued commands with no release: a live device's running input goes
@@ -603,6 +658,7 @@ pa::JsonObject Server::dispatch(ClientConnection& client,
                      taken->owner.c_str());
         clear_input();
       }
+      last_client_input_ms_ = now;
       return lease_acquire_result(*lease_.holder(), now);
     }
     if (const auto holder =
@@ -610,6 +666,7 @@ pa::JsonObject Server::dispatch(ClientConnection& client,
                            client.name.value_or(""), params.ttl_ms, now)) {
       throw lease_refusal(*holder, now);
     }
+    last_client_input_ms_ = now;
     return lease_acquire_result(*lease_.holder(), now);
   }
   if (method == "lease.release") {
@@ -762,10 +819,12 @@ pa::JsonObject Server::dispatch_input(ClientConnection& client,
   if (method == "submit") {
     const SubmitParams submit = decode_submit(request.params);
     refuse_switch_input(submit);
-    keep_awake_.input(clock_.now_ms());
+    const double now = clock_.now_ms();
+    keep_awake_.input(now);
+    last_client_input_ms_ = now;
     batch_owners_.emplace_back(submit.batch_id, client.number);
     if (backend_.info().timing == Timing::kLive) {
-      live_schedule_.submit(submit.batch_id, submit.commands, clock_.now_ms(),
+      live_schedule_.submit(submit.batch_id, submit.commands, now,
                             submit.start_at_t_ms);
       return submit_result(submit.batch_id, backend_.seq());
     }
@@ -781,7 +840,9 @@ pa::JsonObject Server::dispatch_input(ClientConnection& client,
     return submit_result(submit.batch_id, start);
   }
   const CancelParams cancel = decode_cancel(request.params);
-  keep_awake_.input(clock_.now_ms());
+  const double now = clock_.now_ms();
+  keep_awake_.input(now);
+  last_client_input_ms_ = now;
   if (!cancel.then) {
     clear_input();
     return cancel_result(backend_.seq());
