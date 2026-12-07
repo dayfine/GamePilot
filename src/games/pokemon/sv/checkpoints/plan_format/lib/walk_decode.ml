@@ -206,10 +206,8 @@ let walk ~where args =
   let* path = path ~where args in
   let* until = until ~where args in
   match (by, until) with
-  (* Revisit when a plan needs to ride into a trigger scene on purpose (a
-     scene that starts by itself on arrival): the option then is an end kind
-     for a trigger scene, not a ride that ends in a dialog (user,
-     2026-12-05). *)
+  (* A ride into a scene that starts by itself on arrival would want an end
+     kind for a trigger scene, not a ride that ends in a dialog. *)
   | (Ride | Ride_dash), Some (Dialog _ | Dialog_race _) ->
       F.error
         "%sa ride does not end in a dialog: ride to the spot, then walk on \

@@ -4,8 +4,7 @@
     character name, style and the cutscene has started."). PLZA's steps where the
     screens are alike, shared ({!Switch.Menu_input}, {!Switch.Launch_from_home},
     {!Pokemon_new_game.Look_picker}, {!Pokemon_new_game.Name_keyboard}); SV's
-    own language list, + and Ready! steps, on SV's screens as console A showed
-    them on 2026-11-30:
+    own language list, + and Ready! steps:
 
     + the choices are checked before any press ({!Sv_actions.New_game_choices.problem});
     + HOME must read within 2 s, else B (80 ms, 1 s after) and HOME within 2 s

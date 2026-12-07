@@ -44,9 +44,8 @@ let tracked_walk ~walk_and_talk ~travel ~last ~name walk =
   let set after = travel := after in
   walk_and_talk (fun steps -> Result.map set (play steps))
 
-(* A fly lands on foot: the main menu's ride row read dark right after a fly
-   on console A, Scarlet (zh-Hant) and Violet (en), 2026-12-05
-   (Sv_readers.Ride_indicator's frames). *)
+(* A fly lands on foot: the main menu's ride row reads dark right after one
+   (Sv_readers.Ride_indicator). *)
 let tracked_fly ~(backend : Wire.backend) ~walk_and_talk ~travel ~name fly =
   let fly () =
     walk_and_talk (fun steps -> fly (Walk_and_talk.menu_steps steps ~name))
