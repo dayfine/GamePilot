@@ -1,0 +1,62 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Draft, not passing: the walk reaches the grunts and their scene takes the camera, but no text box shows within five seconds after the last leg, so the dialog end fails. Starts beside Worker Francis in Galar Mine No. 2, where 04.30 saves. East-south-east to the cave's east wall, south between the wall and the pool, south-south-west down the path Worker Yvonne walks, then south and west-south-west into two Team Yell grunts, who start a scene and a double battle with Hop. Ends in control after the scene.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.31-galar-mine-2-team-yell",
+    "title": "Galar Mine No. 2: Team Yell and Hop's double battle",
+    "events": [
+      {
+        "id": "to_team_yell",
+        "kind": "walk_clearing_battles",
+        "why": "East-south-east, south, south-south-west, a step east back onto the path, south-south-west and west-south-west into the grunts, as a hand pass walked it. Their first line ends the walk, which proves the scene started; it shows more than two seconds after the scene takes the camera, so the last leg holds past it. Yvonne walks up and down the path and may spot the player; her battle is cleared on the way.",
+        "args": {
+          "legs": [
+            [
+              107,
+              2500
+            ],
+            [
+              180,
+              2500
+            ],
+            [
+              210,
+              2400
+            ],
+            [
+              90,
+              700
+            ],
+            [
+              197,
+              3000
+            ],
+            [
+              247,
+              5000
+            ]
+          ],
+          "end": "dialog",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "beat_team_yell",
+        "kind": "mash_until_overworld",
+        "time_limit_s": 900,
+        "why": "A through the grunts' lines, the double battle beside Hop and the scene after it, until control returns. The battle gets fifteen minutes, past the default seven. It is also the end check.",
+        "args": {
+          "b_after_a": false,
+          "timeout_ms": 900000
+        }
+      }
+    ]
+  }
+}
