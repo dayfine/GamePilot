@@ -81,6 +81,9 @@ let badge_needed action =
   Option.bind (List.assoc_opt action field_move_users) (fun m ->
       List.assoc_opt m field_move_badges)
 
+(* A capture counts the party, to know whether a catch joins it or goes to the
+   PC; a deposit's member may be named by what it holds, and is looked for by
+   its species. *)
 let picks_member ~action args =
   action = "capture" || action = "pc_deposit"
   || (not (List.mem_assoc action field_move_users))

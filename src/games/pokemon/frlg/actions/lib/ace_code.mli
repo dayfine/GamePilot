@@ -1,33 +1,11 @@
 (** frlg.ace's 01-enter-code (docs/design/FRLG-ACE-Execution.md, "The program"):
-    the boxes checked before anything is typed, then all 14 box names set to the
-    code of the item the run's [item] option names ({!Ace_presets}), from the
-    overworld facing a Pokémon Center's PC and back there. New, not in the fork,
-    which has no ACE.
+    the boxes checked, then all 14 box names set to the code of the item the
+    run's [item] option names ({!Ace_presets}), from the overworld facing a
+    Pokémon Center's PC and back there. New, not in the fork, which has no ACE.
 
-    Boxes are found by their titles ({!Frlg_text.Box_title}): each title is read
-    against every name a box may hold ({!Ace_presets.known_names}: the game's
-    [BOX<n>] and every item's code). From the box the PC shows, RIGHT until a
-    title reads as Box 1's, then one RIGHT per box, each title read again. A
-    RIGHT the screen dropped (seen on mGBA right after a rename: the title still
-    reads as the box before) is pressed again, up to three times; any other
-    title that reads as another box's name (and not this one's) fails rather
-    than renaming the wrong box. Both actions end with RIGHT from Box 14, which
-    must reach Box 1.
-
-    Each box is also told by its wallpaper, which no name changes: a new game
-    gives Box [n] Forest, City, Desert, Savanna in turn
-    ({!Frlg_readers.Pc_box_screen.default_wallpaper}), and Box 1 also accepts
-    the Stars wallpaper ({!Frlg_readers.Box_wallpaper.stars}, used by
-    [frlg.living_dex] for absolute box numbering), so after each RIGHT the
-    title's bar must show the box's own, and a bar that still shows the box
-    before's is a dropped RIGHT, pressed again as above: that tells Boxes 12 to
-    14, all named [A], apart. A wallpaper the player changed (a box screen whose
-    bar shows none of the four, or another box's, or Stars on any box but Box 1)
-    fails as [ace_box_wallpaper], naming the box and the wallpaper to set back,
-    before anything more is pressed. A read with no box screen (no frame came,
-    or the frame is not the box screen) is not a wallpaper's fault: it is read
-    once more, and fails as [ace_box_unread] if it still shows none. Box 3 is
-    still found by 0x0351 in its first slot too. *)
+    Each box is found by its title ({!Frlg_text.Box_title}) and told by its new
+    game's wallpaper, which no name changes: Boxes 12 to 14 are all named [A]. A
+    wallpaper the player changed fails before anything more is pressed. *)
 
 (** What the title's bar shows. *)
 type wallpaper_read =
@@ -71,12 +49,10 @@ val empty_slots : (int * int list) list
     names). *)
 
 val check_boxes : game_steps -> log:(string -> unit) -> Ace_presets.t -> unit
-(** Box 3 slot 1 shows 0x0351 and every slot of {!empty_slots} is empty, each
-    read with the hand on it. Fails as [ace_box_lost] (no title reads as Box 1
-    in 14 scrolls, or a box's title reads as another box's), [ace_box_wallpaper]
-    (a box shows another wallpaper than its default), [ace_box_unread] (twice no
-    box screen where a box's wallpaper is read), [ace_not_in_slot] or
-    [ace_box_not_empty] (a slot holds a Pokémon, or does not read). *)
+(** Box 3 slot 1 shows 0x0351 and every slot of {!empty_slots} is empty. Fails
+    as [ace_box_lost] (boxes miscounted), [ace_box_wallpaper] (a wallpaper not
+    the default), [ace_box_unread] (no box screen, twice), [ace_not_in_slot] or
+    [ace_box_not_empty]. *)
 
 val enter_code :
   game_steps ->
@@ -90,13 +66,9 @@ val enter_code :
     {!Box_rename.name_on_title} does. *)
 
 val screen_game_steps : log:(string -> unit) -> game_steps
-(** {!Ace_trigger.screen_game_steps}'s reads and presses, and
-    {!Box_rename.screen_game_steps}'s naming; the wallpaper read from one frame
-    of {!Frlg_readers.Pc_box_screen}'s, {!Frlg_readers.Pc_screen}'s and
-    {!Frlg_readers.Box_wallpaper.border_probe}'s probes
-    ({!Ace_trigger.box_reading}), always with the hand on the title: a Pokémon's
-    picture in PKMN DATA hides the lilac edge
-    {!Frlg_readers.Pc_screen.box_screen_shown} reads. *)
+(** {!Ace_trigger.screen_game_steps}'s reads and presses,
+    {!Box_rename.screen_game_steps}'s naming, and the wallpaper read from one
+    frame ({!Ace_trigger.box_reading}) with the hand on the title. *)
 
 val handlers :
   log:(string -> unit) ->

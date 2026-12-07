@@ -16,6 +16,9 @@ let bag steps o =
   | None ->
       M.fail "bag_unread" ("the bag's count of " ^ o.name ^ " did not read")
 
+(* The bag's room is its count plus [withdraw], at most [bag_most]. The
+   pocket's free slot is not checked: the presets are all balls, and the Poké
+   Balls pocket (13 slots) holds all 12 kinds. *)
 let check_room steps ~log o =
   Item_storage.check steps.storage ~log o.name None;
   let held = bag steps o in

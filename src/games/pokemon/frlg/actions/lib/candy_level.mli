@@ -1,17 +1,9 @@
 (** The ["candy_level"] game action, the train block: Rare Candies fed to one
     member until it reaches the goal's level ({!Candy_plan.goal}), then its
-    summary checked for the level, the species and the moves the goal names. It
-    composes with the other plan actions: a plan can [capture] a Pokemon,
-    [duplicate_item] Rare Candies, and then [candy_level] it. Not in the fork,
-    whose only candy loop ([PokemonFRLG_RngLoopRoutines.cpp]) feeds candies to
-    read stats for its RNG search.
-
-    The starting level is read once on the member's summary ({!Member_level}).
-    When candies are needed, the bag is opened once to Rare Candy, up to
-    [min (target_level - start_level) max_candies] candies are fed in a row
-    while staying in the bag, the bag is closed once, and the final summary is
-    checked once. The game steps come as {!game_steps}, so the loop runs on a
-    fake in tests. *)
+    summary checked for the level, the species and the moves the goal names. Not
+    in the fork, whose only candy loop ([PokemonFRLG_RngLoopRoutines.cpp]) feeds
+    candies to read stats for its RNG search. The game steps come as
+    {!game_steps}, so the loop runs on a fake in tests. *)
 
 type game_steps = {
   read_level : slot:int -> (int option, Pokemon_engine.Failure.cause) result;
@@ -51,13 +43,10 @@ val run :
   Candy_plan.goal ->
   slot:int ->
   (report, Pokemon_engine.Failure.cause) result
-(** Fails as [level_unread], [no_effect] (a candy did nothing: a Lv 100 member),
-    [rare_candy_failed] (with the candy's reason), [out_of_candies],
-    [max_candies], as a menu step's cause (the game steps' [Error] or a candy
-    {!Rare_candy.Stopped}), and at the check as [no_summary], [level_short],
-    [species_wrong], [moves_unread] or [moves_missing]. Passes at once, without
-    opening the bag, when the starting level reads the target already; the
-    summary is checked all the same. *)
+(** The bag is not opened for a member at the target already. Fails as
+    [level_unread], [no_effect] (a Lv 100 member), [rare_candy_failed],
+    [out_of_candies], [max_candies], a menu step's cause, or at the summary's
+    check as [no_summary], [level_short], [species_wrong] or [moves_*]. *)
 
 val run_until_evolve :
   game_steps ->
@@ -66,8 +55,7 @@ val run_until_evolve :
   evolutions:int ->
   max_candies:int ->
   (report, Pokemon_engine.Failure.cause) result
-(** Feeds Rare Candies to [slot] until it has evolved [evolutions] times (at
-    most [max_candies] candies), then reads its final summary. Fails as
-    [bad_args] when [evolutions <= 0] or [max_candies <= 0], [out_of_candies],
-    [no_effect], [max_candies], [rare_candy_failed], [no_summary] or
-    [level_unread]. *)
+(** Rare Candies fed to [slot] until it has evolved [evolutions] times (at most
+    [max_candies]), then its final summary read. Fails as [bad_args] (either
+    count not positive), [out_of_candies], [no_effect], [max_candies],
+    [rare_candy_failed], [no_summary] or [level_unread]. *)

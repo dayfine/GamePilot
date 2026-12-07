@@ -2,15 +2,10 @@
     berry's row found by its number, the ["06"] of ["No06 LEPPA BERRY"], which
     every language prints the same. Ported from the fork's Mail Glitch give step
     (Programs/MailGlitch/PokemonFRLG_MailGlitchActions: [run_give_bag_item()]'s
-    berry branch and [find_berry_row_in_pouch()], its Route 16 version), with
-    its presses and waits.
-
-    Where it differs: the pouch's numbers are read with the small font's glyphs
-    ({!Frlg_text.Text_lines.berry_pouch_number_digit}), not the fork's digit
-    templates; a berry's number is its place in the game's berry order (the item
-    names' Berry Pouch list), where the fork knows three (Leppa 6, Oran 7,
-    Sitrus 10); and the pouch is waited for by its reader
-    ({!Frlg_readers.Berry_pouch_screen}) after the fork's 2 s. *)
+    berry branch and [find_berry_row_in_pouch()]), with its presses and waits.
+    Where it differs: the numbers are read with the small font's glyphs, any
+    berry's number comes from the game's berry order (the fork knows three), and
+    the pouch is waited for by its reader after the fork's 2 s. *)
 
 val is_berry : string -> bool
 (** A slug ending in ["-berry"]. *)
@@ -47,12 +42,10 @@ val choose_give : string -> unit
     hold it. *)
 
 val count : log:(string -> unit) -> string -> int option
-(** From the overworld: the pouch opened ({!open_pouch}), the berry found by its
-    number, its count read off its shown row ({!Bag_items.count_on_row}), then
-    the pouch and bag closed back to the overworld. [Some 0] when the pouch does
-    not hold the berry; [None] when its count did not read. Fails as
-    [unknown_item] for no berry's slug, [not_in_bag] when the Berry Pouch itself
-    is not in Key Items, or [no_berry_pouch] / [not_closed]. *)
+(** From the overworld to the overworld: the berry's count in the pouch;
+    [Some 0] when the pouch lacks it, [None] when its count did not read. Fails
+    as [unknown_item], [not_in_bag] (no Berry Pouch in Key Items),
+    [no_berry_pouch] or [not_closed]. *)
 
 val shows_pouch : Effects.measurements -> bool
 (** The pouch shows ({!Frlg_readers.Berry_pouch_screen.berry_pouch}), for a

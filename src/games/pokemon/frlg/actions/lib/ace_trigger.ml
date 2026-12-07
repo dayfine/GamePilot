@@ -25,8 +25,8 @@ let ace_box = 3
 let alive_timeout_ms = 3000
 let quoted s = "\"" ^ s ^ "\""
 
-(* With the hand on the title: [toward] (LEFT or RIGHT) until it reads
-   [name]. *)
+(* With the hand on the title: [toward] (LEFT or RIGHT, never L and R: the help
+   system's) until it reads [name]. *)
 let rec scroll_to steps ~toward name tries =
   match steps.read_title [ name ] with
   | Some _ -> ()
@@ -66,6 +66,8 @@ let scroll_boxes steps ?(back = false) box =
   List.iter steps.press
     (presses (abs (box - ace_box)) (if ahead then Wire.Right else Wire.Left))
 
+(* SELECT toggles the quick (orange) hand: A picks a Pokémon up with no menu,
+   and A over a slot shifts or places it ([ToggleCursorMultiMoveMode]). *)
 let quick_on steps =
   if steps.hand_quick () <> Some true then (
     steps.press Wire.Select;
@@ -157,9 +159,8 @@ let place_partner steps ~log t =
   | Some true -> fetch_partner steps ~log t
   | None -> M.fail "ace_partner_missing" "Box 3 slot 2 does not read"
 
-(* From Box 3 slot 2: LEFT onto 0x0351, the quick hand (read on the first
-   slot only), pick it up, shift it with the partner twice (the second runs
-   the code), put it back, the hand back to normal. *)
+(* From Box 3 slot 2: 0x0351 shifted with the partner twice, the second
+   picking it up again: its PKMN DATA name overruns [monPlaceChangeFunc]. *)
 let swap_twice steps ~log =
   steps.press Wire.Left;
   if not (steps.ace_at_hand ()) then
@@ -184,8 +185,7 @@ let run steps ~log t =
   log "PC: the box screen still answers.";
   steps.close ()
 
-(* The game's steps, measured on mGBA: a box scroll takes about 50 frames, a
-   shift about 40. *)
+(* Measured on mGBA: a box scroll takes about 50 frames, a shift 40. *)
 let hold_ms = 100
 let hand_ms = 500
 let scroll_ms = 1200

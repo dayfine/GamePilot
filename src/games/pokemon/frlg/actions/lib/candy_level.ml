@@ -84,6 +84,8 @@ let check_batch_count (goal : Candy_plan.goal) ~slot ~start_level ~needed fed =
       slot (start_level + fed.count) goal.target_level
   else Ok fed
 
+(* The bag opened once, the candies fed in a row while staying in it, the bag
+   closed once. *)
 let open_and_feed game_steps (goal : Candy_plan.goal) ~slot ~start_level ~needed
     ~planned =
   let* opened = game_steps.open_bag () in
