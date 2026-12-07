@@ -12,24 +12,12 @@
     "title": "Beat Gym Leader Kabu for the Fire Badge",
     "events": [
       {
-        "id": "to_pitch",
-        "kind": "walk",
-        "why": "North along the tunnel out onto the pitch, until Kabu's scene starts. The tunnel's light at its mouth reads as a screen event, so the walk holds its time rather than look for Kabu's box. The scene takes the camera mid-walk, so the walk skips the stall check.",
-        "args": {
-          "legs": [
-            [0, 6000]
-          ],
-          "end": "done",
-          "stall_check": false
-        }
-      },
-      {
         "id": "beat_kabu",
-        "kind": "mash_until_overworld",
+        "kind": "game_action",
+        "action": "gym_leader_battle",
         "time_limit_s": 900,
-        "why": "A through Kabu's scene, the gym battle, the badge, the TM and the uniform in the lobby, until control returns there. The battle and its scenes get fifteen minutes, past the default seven.",
+        "why": "North along the tunnel out onto the pitch, which starts Kabu's scene, then A through the scene, the gym battle, the badge, the TM and the uniform in the lobby, until control returns there. The tunnel's light at its mouth reads as a screen event, and the scene takes the camera mid-walk, so the walk holds its time without an endpoint or the stall check. The battle and its scenes get fifteen minutes, past the default seven.",
         "args": {
-          "b_after_a": false,
           "timeout_ms": 900000
         }
       }
