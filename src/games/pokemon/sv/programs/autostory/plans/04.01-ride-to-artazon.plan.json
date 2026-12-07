@@ -1,0 +1,219 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "own route: 03.04's road reversed, then dev/maps/sv_route_plan.py on mesagoza_artazon",
+    "notes": "Starts below Klawf's ledge, (1572, 448) on mesagoza_artazon, where 03.05 ends. Rides 03.04's road back down to below Klawf's cliff (the planner's shorter way west ends at a canyon wall), then the planner's route (dev/maps/sv_route_plan.py) south-east down the slope, east along the valley and south into Artazon, to its Pokecenter, registering its flypoint."
+  },
+  "checkpoint": {
+    "id": "04.01-ride-to-artazon",
+    "title": "Ride to Artazon",
+    "events": [
+      {
+        "id": "down_to_road",
+        "kind": "walk",
+        "why": "03.04's canyon road back down to below Klawf's cliff",
+        "args": {
+          "map": "mesagoza_artazon",
+          "by": "ride",
+          "route": [
+            {
+              "name": "canyon_mouth",
+              "to": [1580, 457],
+              "radius": 5
+            },
+            {
+              "name": "path_n",
+              "to": [1553, 470],
+              "radius": 5
+            },
+            {
+              "name": "path_ne",
+              "to": [1545, 505],
+              "radius": 5
+            },
+            {
+              "name": "below_klawf",
+              "to": [1524, 533],
+              "radius": 8
+            }
+          ]
+        }
+      },
+      {
+        "id": "ride_to_artazon",
+        "kind": "walk",
+        "why": "south-east down the slope, east along the valley and south into Artazon, to its Pokecenter, registering its flypoint",
+        "args": {
+          "map": "mesagoza_artazon",
+          "by": "ride",
+          "route": [
+            {
+              "name": "southeast_slope_1",
+              "to": [1538, 532],
+              "radius": 8
+            },
+            {
+              "name": "southeast_slope_2",
+              "to": [1552, 539],
+              "radius": 8
+            },
+            {
+              "name": "southeast_slope_3",
+              "to": [1563, 548],
+              "radius": 8
+            },
+            {
+              "name": "southeast_slope_4",
+              "to": [1577, 558],
+              "radius": 8
+            },
+            {
+              "name": "southeast_slope_5",
+              "to": [1591, 571],
+              "radius": 8
+            },
+            {
+              "name": "southeast_slope_6",
+              "to": [1593, 571],
+              "radius": 8
+            },
+            {
+              "name": "east_valley_1",
+              "to": [1606, 580],
+              "radius": 8
+            },
+            {
+              "name": "east_valley_2",
+              "to": [1619, 589],
+              "radius": 8
+            },
+            {
+              "name": "east_valley_3",
+              "to": [1632, 596],
+              "radius": 8
+            },
+            {
+              "name": "east_valley_4",
+              "to": [1645, 600],
+              "radius": 8
+            },
+            {
+              "name": "east_valley_5",
+              "to": [1659, 604],
+              "radius": 8
+            },
+            {
+              "name": "east_valley_6",
+              "to": [1678, 605],
+              "radius": 8
+            },
+            {
+              "name": "east_valley_7",
+              "to": [1690, 607],
+              "radius": 8
+            },
+            {
+              "name": "east_valley_8",
+              "to": [1707, 602],
+              "radius": 8
+            },
+            {
+              "name": "east_valley_9",
+              "to": [1730, 602],
+              "radius": 8
+            },
+            {
+              "name": "north_bend_1",
+              "to": [1743, 586],
+              "radius": 8
+            },
+            {
+              "name": "north_bend_2",
+              "to": [1754, 577],
+              "radius": 8
+            },
+            {
+              "name": "north_bend_3",
+              "to": [1775, 573],
+              "radius": 8
+            },
+            {
+              "name": "south_descent_1",
+              "to": [1792, 575],
+              "radius": 8
+            },
+            {
+              "name": "south_descent_2",
+              "to": [1801, 582],
+              "radius": 8
+            },
+            {
+              "name": "south_descent_3",
+              "to": [1805, 591],
+              "radius": 8
+            },
+            {
+              "name": "south_descent_4",
+              "to": [1809, 601],
+              "radius": 8
+            },
+            {
+              "name": "south_descent_5",
+              "to": [1815, 615],
+              "radius": 8
+            },
+            {
+              "name": "south_descent_6",
+              "to": [1822, 631],
+              "radius": 8
+            },
+            {
+              "name": "south_descent_7",
+              "to": [1833, 642],
+              "radius": 8
+            },
+            {
+              "name": "south_descent_8",
+              "to": [1837, 644],
+              "radius": 8
+            },
+            {
+              "name": "town_edge_1",
+              "to": [1858, 646],
+              "radius": 8
+            },
+            {
+              "name": "town_edge_2",
+              "to": [1862, 650],
+              "radius": 8
+            },
+            {
+              "name": "bridge",
+              "to": [1868, 661],
+              "radius": 6
+            },
+            {
+              "name": "pokecenter_steps",
+              "to": [1867, 670],
+              "radius": 8
+            },
+            {
+              "name": "pokecenter",
+              "to": [1858, 672],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the overworld"
+      }
+    ]
+  }
+}

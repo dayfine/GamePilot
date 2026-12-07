@@ -35,11 +35,12 @@ let only_one () =
 
 let lab_game = function Some id -> by_id id | None -> only_one ()
 
-let lab_game_of_env () =
-  lab_game
-    (match Sys.getenv_opt "GAMEPILOT_LAB_GAME" with
-    | Some "" | None -> None
-    | id -> id)
+let lab_game_named () =
+  match Sys.getenv_opt "GAMEPILOT_LAB_GAME" with
+  | Some "" | None -> None
+  | id -> id
+
+let lab_game_of_env () = lab_game (lab_game_named ())
 
 let all =
   Frlg_programs.all @ Plza_programs.all @ Pokemon_home_programs.all
