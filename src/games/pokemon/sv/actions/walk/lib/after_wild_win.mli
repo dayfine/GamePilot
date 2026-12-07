@@ -1,9 +1,11 @@
 (** What follows a won wild battle: an evolution or a move to learn, and dialog
     boxes over the overworld (whose minimap stays on, so a walk would take them
     for the overworld). Evolutions and moves go to {!Pokemon_battle.Level_up} on
-    {!Sv_actions.Battle_level_up_steps}; other dialogs get B, never during an
-    evolution's scene, where B would cancel it. The starter keeps Tackle in move
-    slot 2, which {!Walk_wild_battle}'s trapped fight uses. *)
+    {!Sv_actions.Battle_level_up_steps}; other dialogs get A, as the fork's
+    battles press A (PokemonSV_WorldNavigation.cpp): an evolution after a wild
+    win starts in the field with a plain dialog ("Oh!?") that no scene reader
+    sees, and B on it would cancel the evolution. The starter keeps Tackle in
+    move slot 2, which {!Walk_wild_battle}'s trapped fight uses. *)
 
 type game_steps = {
   read_screen : unit -> Story_walk.screen;  (** Dialog box and overworld. *)
@@ -19,9 +21,10 @@ type game_steps = {
 (** What clearing after a win reads and does in the game. *)
 
 type timing = {
-  watch_ms : int;  (** How long a dialog is looked for after the win (4 s). *)
+  watch_ms : int;  (** How long a dialog is looked for after the win (10 s). *)
   quiet_ms : int;
-      (** How long the overworld must show with no dialog to be done (3 s). *)
+      (** How long the overworld must show with no dialog to be done (12 s: an
+          evolution plays 9 s in the field with none). *)
   limit_ms : int;  (** The most the clearing may take (60 s). *)
 }
 (** How long the clearing after a win looks and waits. *)

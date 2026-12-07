@@ -13,7 +13,10 @@ type game_steps = {
 
 type timing = { watch_ms : int; quiet_ms : int; limit_ms : int }
 
-let timing = { watch_ms = 4_000; quiet_ms = 3_000; limit_ms = 60_000 }
+(* Measured on Scarlet (05.01 testing-4): Crocalor's "Oh!?" came 5-6 s after
+   the overworld, once the level-up panel had gone, and after A on it the
+   evolution played 9 s in the field with no dialog box. *)
+let timing = { watch_ms = 10_000; quiet_ms = 12_000; limit_ms = 60_000 }
 let poll_ms = 400
 let ms_per_s = 1000
 let quiet (s : Story_walk.screen) = s.overworld && not s.dialog
@@ -37,15 +40,16 @@ let answer_level_up steps =
 
 let ( let* ) = Result.bind
 
-(* B only on a dialog box and only once no evolution shows: B in an
-   evolution's scene cancels it. *)
+(* A on a dialog box once no Yes/No shows (Level_up answers those first), as
+   the fork's battles press A: B on an evolution's first line in the field
+   ("Oh!?") or in its scene cancels it. *)
 let rec go_through steps ~start ~quiet_since =
   let* answered = answer_level_up steps in
   let s = steps.read_screen () in
   if answered || not (quiet s) then
     if elapsed_since steps start timing.limit_ms then not_over steps
     else (
-      if s.dialog then Input.press steps.submit Wire.B
+      if s.dialog then Input.press steps.submit Wire.A
       else Input.wait steps.submit poll_ms;
       go_through steps ~start ~quiet_since:None)
   else
@@ -59,9 +63,7 @@ let rec go_through steps ~start ~quiet_since =
 let rec watch steps ~start =
   let* answered = answer_level_up steps in
   if answered || (steps.read_screen ()).dialog then (
-    steps.log
-      "a dialog or an evolution after the win; going through it (an evolution \
-       with A, a dialog with B).";
+    steps.log "a dialog or an evolution after the win; going through it with A.";
     go_through steps ~start ~quiet_since:None)
   else if elapsed_since steps start timing.watch_ms then Ok ()
   else (
@@ -72,6 +74,5 @@ let clear steps = watch steps ~start:(steps.now ())
 
 let clear_dialog steps =
   steps.log
-    "a dialog over the overworld (a late evolution?); going through it (an \
-     evolution with A, a dialog with B).";
+    "a dialog over the overworld (a late evolution?); going through it with A.";
   go_through steps ~start:(steps.now ()) ~quiet_since:None
