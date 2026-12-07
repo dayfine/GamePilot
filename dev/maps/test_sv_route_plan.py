@@ -6,6 +6,8 @@ limit at road points, and keep its points at most 25 px apart. On a town of
 one street turning round a block, every leg keeps to the street. A tan bridge
 wider than a road is no field. With swim, an island across a lake is reached
 by swimming, timed at the swim's speed, and by its bridge where it has one.
+On a crop of the Mesagoza east to Artazon map, the ride keeps to the pale road
+the console rode (issue 903).
 
   python3 -m unittest dev/maps/test_sv_route_plan.py   (needs numpy and cv2)
 """
@@ -241,6 +243,54 @@ class WideBridgeTest(unittest.TestCase):
         self.assertTrue(terrain.on_road((100, 59)))
         self.assertTrue(terrain.fields[25, 180])
         self.assertIsNotNone(sv_route_plan.plan_route(terrain, (20, 59), (180, 59), "bridge", "01.01"))
+
+
+# A crop of the stitched Mesagoza east to Artazon colour map (x 780.., y 640..),
+# where the main road is paler than the tan open ground around it, and the
+# road the console rode from Mesagoza's east bridge to South Province (Area
+# Three)'s Pokecenter (02.32), traced by hand in the crop's pixels.
+ARTAZON_CROP = os.path.join(HERE, "testdata", "sv_artazon_road.png")
+ARTAZON_ROAD = [
+    (33, 150), (61, 165), (85, 188), (103, 208), (143, 217), (167, 203), (180, 189),
+    (192, 158), (208, 116), (230, 83), (241, 51), (271, 36), (305, 38),
+]  # fmt: skip
+ARTAZON_POKECENTER = (330, 62)
+
+
+def distance_to_polyline(point, line):
+    q = np.array(point, float)
+    best = math.inf
+    for a, b in zip(line, line[1:]):
+        a, b = np.array(a, float), np.array(b, float)
+        u = np.clip(np.dot(q - a, b - a) / np.dot(b - a, b - a), 0.0, 1.0)
+        best = min(best, float(np.linalg.norm(q - a - u * (b - a))))
+    return best
+
+
+class PaleRoadTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.terrain = sv_route_plan.Terrain(cv2.imread(ARTAZON_CROP, cv2.IMREAD_COLOR))
+
+    def test_the_pale_road_is_road(self):
+        for point in ARTAZON_ROAD:
+            self.assertTrue(self.terrain.on_road(point), point)
+
+    def test_ride_follows_the_road(self):
+        planned = sv_route_plan.plan_route(self.terrain, ARTAZON_ROAD[0], ARTAZON_POKECENTER, "artazon", "02.32")
+        self.assertIsNotNone(planned)
+        results, path = planned
+        on_road = path[: next(i for i, p in enumerate(path) if math.dist(p, ARTAZON_ROAD[-1]) <= 5) + 1]
+        for p in on_road:
+            self.assertLessEqual(distance_to_polyline(p, ARTAZON_ROAD), 10.0, p)
+        for p in path:
+            self.assertLessEqual(distance_to_polyline(p, ARTAZON_ROAD + [ARTAZON_POKECENTER]), 25.0, p)
+        for p in ARTAZON_ROAD:
+            self.assertLessEqual(min(math.dist(p, q) for q in path), 8.0, p)
+        points = [p for _, _, part, _, _ in results for p in part]
+        self.assertEqual(points[-1], ARTAZON_POKECENTER)
+
+
 # A lake from the shore (x < SHORE_X) to an island, wider than two shore bands,
 # so its middle is open water.
 SHORE_X = 40

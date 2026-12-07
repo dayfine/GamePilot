@@ -100,7 +100,10 @@ One): the tan road is cheapest (cheaper on its centreline), grass and town groun
 more, brown (cliffs and steep slopes) 100 times, and water and black block. Bridges are grey over
 water and stay open, and so does a tan bridge wider than a road (tan with water on both sides
 within 13 px), with the plazas at its ends. Farm fields are tan too but fenced: tan wider than a road (a disc of radius
-6 px fits) blocks, while thin roads that touch a field stay. In towns the streets ride like the road: Porto
+6 px fits) blocks, while thin roads that touch a field stay. South Province's main road
+(Mesagoza east to Artazon) is paler than the tan open ground there, which reads as fields: that
+pale road (`pale_road`, only within 15 of its colour, so beaches stay tan) rides as road and is
+never a field, and a pale blob wider than a road rides as open ground. In towns the streets ride like the road: Porto
 Marinada's light teal (lighter and greener than any water) and the lavender paving of plazas,
 docks and Cascarrafa; roofs, buildings and canals block, and trees and the dark walls along
 streets cost as much as cliffs. Desert sand and town yards are yellower than the road and cost
@@ -121,4 +124,6 @@ write the `why` and `notes`, and choose split points that make good checkpoint e
 only evens the parts out in time). `--table PLACES.json` (`{"name": [x, y], ...}`) prints the
 ride time in seconds between every pair of places, to choose which flypoints to unlock in what
 order. `python3 -m unittest dev/maps/test_sv_route_plan.py` plans on a synthetic map with a
-fenced field, a river with a bridge and a cliff crossed by a road, and swims to an island.
+fenced field, a river with a bridge and a cliff crossed by a road, and swims to an island; on a
+crop of the Mesagoza east to Artazon map (`testdata/sv_artazon_road.png`) it rides the pale road
+the console rode to South Province (Area Three)'s Pokecenter.

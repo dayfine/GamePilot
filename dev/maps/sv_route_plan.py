@@ -21,6 +21,12 @@ tan that spans water (water on both sides within BRIDGE_SPAN px, across or
 along) is a bridge, and the tan blob it belongs to (with the plazas at its
 ends) is road, not a field.
 
+South Province's main road (Mesagoza east to Artazon) is paler than the tan
+there, which is open ground and often wide enough to class as a field: that
+pale road (pale_road, only within TOLERANCE of its colour, so greyer beaches
+stay tan) is road and never a field. A pale blob wider than a road rides as
+open ground, but for one that spans water.
+
 In towns the streets (Porto Marinada's light teal, the lavender paving of
 plazas and Cascarrafa) ride like the road; roofs, buildings and canals block.
 
@@ -74,6 +80,9 @@ PALETTE = {
     "brown": (193, 155, 112),
     "olive": (172, 159, 100),
     "tan": (219, 180, 114),
+    # South Province's main road (Mesagoza east to Artazon): paler than the
+    # tan open ground it crosses there, which is West Province's road colour.
+    "pale_road": (224, 202, 146),
     "river": (85, 161, 173),
     "black": (0, 0, 0),
     "grey": (103, 119, 113),
@@ -93,6 +102,11 @@ PALETTE = {
     "building": (72, 144, 240),
 }
 
+# A pixel takes these classes only this near their colour (RGB distance): the
+# pale road is a narrow band of colour, and beaches and the blends round white
+# icons sit near it.
+TOLERANCE = {"pale_road": 15.0}
+
 BLOCKED = math.inf
 
 # Cost per px of ride. The road is the unit; COST["tan"] is its centreline's,
@@ -102,6 +116,7 @@ COST = {
     "brown": 100.0,
     "olive": 15.0,
     "tan": 1.0,
+    "pale_road": 1.0,
     "river": BLOCKED,
     "black": BLOCKED,
     "grey": 1.5,
@@ -116,7 +131,9 @@ COST = {
     "building": BLOCKED,
 }
 ROAD_EDGE_COST = 2.0
-ROAD_CLASSES = ("tan", "grey", "street", "paving")
+# Pale road wider than a road (beaches, sandbanks, docks): open ground.
+PALE_GROUND_COST = COST["grass"]
+ROAD_CLASSES = ("tan", "pale_road", "grey", "street", "paving")
 
 # A tan pixel deeper than this inside the tan is a field's core.
 FIELD_CORE = 6
@@ -164,14 +181,16 @@ def parse_point(text):
 
 
 def classify(bgr):
-    """Each pixel's palette class: an index into list(PALETTE)."""
+    """Each pixel's palette class: an index into list(PALETTE), the nearest
+    colour among the classes whose TOLERANCE it is within."""
     rgb = bgr[:, :, ::-1].astype(np.float32)
-    centres = np.array(list(PALETTE.values()), np.float32)
     best = np.zeros(rgb.shape[:2], np.int32)
     best_d = np.full(rgb.shape[:2], np.inf, np.float32)
-    for index, centre in enumerate(centres):
-        d = ((rgb - centre) ** 2).sum(-1)
+    for index, (name, centre) in enumerate(PALETTE.items()):
+        d = ((rgb - np.array(centre, np.float32)) ** 2).sum(-1)
         closer = d < best_d
+        if name in TOLERANCE:
+            closer &= d <= TOLERANCE[name] ** 2
         best[closer] = index
         best_d[closer] = d[closer]
     return best
@@ -217,12 +236,16 @@ class Terrain:
     def __init__(self, bgr, swim=False):
         self.bgr = bgr
         self.labels = classify(bgr)
-        self.fields = field_mask(class_mask(self.labels, "tan"), class_mask(self.labels, *WATER_CLASSES))
-        self.road = class_mask(self.labels, *ROAD_CLASSES) & ~self.fields
+        rivers = class_mask(self.labels, *WATER_CLASSES)
+        pale = class_mask(self.labels, "pale_road")
+        self.fields = field_mask(class_mask(self.labels, "tan"), rivers) & ~pale
+        self.pale_ground = field_mask(pale, rivers) & pale
+        self.road = class_mask(self.labels, *ROAD_CLASSES) & ~self.fields & ~self.pale_ground
         self.bridge = class_mask(self.labels, "grey")
         self.water = class_mask(self.labels, *WATER_CLASSES) if swim else np.zeros(self.labels.shape, bool)
         cost = np.array([COST[n] for n in PALETTE], np.float64)[self.labels]
         cost[self.fields] = BLOCKED
+        cost[self.pale_ground] = PALE_GROUND_COST
         shore = cv2.distanceTransform(self.water.astype(np.uint8), cv2.DIST_L2, 3)
         self.open_water = shore > SHORE_PX
         cost[self.water] = SWIM_COST
