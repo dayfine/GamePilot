@@ -82,3 +82,15 @@
   gamepilot.pokemon_battle
   gamepilot.sv_readers
   gamepilot.sv_actions))
+
+(test
+ (name test_mash_until_white_triangle)
+ (modules test_mash_until_white_triangle)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_actions
+  gamepilot.engine_run))

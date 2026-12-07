@@ -65,6 +65,31 @@ let mash_button ~where args =
   else if wait_ms < 0 then F.error "%swait_ms must be non-negative." where
   else Ok (T.Action.Mash_button { button; duration_ms; wait_ms })
 
+(* The fork's mashes under the hide-and-seek's triangle watcher
+   (PokemonSV_AutoStory_Segment_22.cpp, checkpoint 52): A for 200 s into it, B
+   for 100 s after each battle. *)
+let a_into_hide_and_seek_ms = 200_000
+let b_after_hide_and_seek_battle_ms = 100_000
+
+let default_white_triangle_limit_ms = function
+  | T.Action.A -> a_into_hide_and_seek_ms
+  | _ -> b_after_hide_and_seek_battle_ms
+
+(* A plan's [mash_until_white_triangle]: [button] ("A" or "B") and optional
+   [limit_ms] (positive, default as above). *)
+let mash_until_white_triangle ~where args =
+  let* () = known_fields_only ~where [ "button"; "limit_ms" ] args in
+  let* button = button_field ~where args in
+  let* () =
+    match button with
+    | T.Action.A | B -> Ok ()
+    | _ -> F.error "%sbutton must be \"A\" or \"B\"." where
+  in
+  let default = default_white_triangle_limit_ms button in
+  let* limit_ms = int_or ~where ~default "limit_ms" args in
+  if limit_ms < 1 then F.error "%slimit_ms must be positive." where
+  else Ok (T.Action.Mash_until_white_triangle { button; limit_ms })
+
 let zoom_of_name ~where = function
   | "keep" -> Ok T.Action.Keep_zoom
   | "in" -> Ok T.Action.Zoom_in
@@ -200,6 +225,7 @@ let action_of_plan ~game:_ = function
   | "fly_to_overlapping_flypoint" ->
       Some (no_args_action T.Action.Fly_to_overlapping_flypoint)
   | "remember_moves" -> Some Remember_moves_decode.remember_moves
+  | "mash_until_white_triangle" -> Some mash_until_white_triangle
   | _ -> None
 
 let postconditions_of_plan ~where obj = known_fields_only ~where [] obj

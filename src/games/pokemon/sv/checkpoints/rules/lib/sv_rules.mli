@@ -187,6 +187,11 @@ module Action : sig
             Battle prep: the battles use the move slots in the order their
             plan's [moves] gives (default slot 0, the top move, first), so the
             slot a move takes matters. *)
+    | Mash_until_white_triangle of { button : button; limit_ms : int }
+        (** A plan's [mash_until_white_triangle]: mash [button] (["A"] or ["B"])
+            until the Levincia gym's hide-and-seek triangle shows at the top
+            right; fails after [limit_ms] (default 200000 for A, 100000 for B,
+            the fork's checkpoint 52). *)
 
   include Engine_rules.ACTION with type t := t
 end

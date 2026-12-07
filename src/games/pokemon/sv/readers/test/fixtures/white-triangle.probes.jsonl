@@ -1,0 +1,4 @@
+{"image":"no-triangle.png","probes":{"sv.white_triangle":{"blobs":[],"kind":"core.find@1"}}}
+{"image":"triangle-dark.png","probes":{"sv.white_triangle":{"blobs":[{"fill":0.549107,"filter":0,"h":16.0,"score":6.04,"w":14.0,"x":1822.0,"y":36.0}],"kind":"core.find@1"}}}
+{"image":"triangle-sky.png","probes":{"sv.white_triangle":{"blobs":[{"fill":0.549107,"filter":0,"h":16.0,"score":6.04,"w":14.0,"x":1822.0,"y":36.0}],"kind":"core.find@1"}}}
+{"image":"white-square.png","probes":{"sv.white_triangle":{"blobs":[{"fill":1.0,"filter":0,"h":16.0,"score":10.023,"w":15.0,"x":1822.0,"y":36.0}],"kind":"core.find@1"}}}
