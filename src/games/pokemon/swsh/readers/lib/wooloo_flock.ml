@@ -7,6 +7,7 @@ type blob = {
   area : float;
   radius : float;
   cut : bool;
+  cut_below : bool;
 }
 
 type shape = {
@@ -106,6 +107,7 @@ let of_find (b : Wire.Blob_find.blob) =
     area = b.w *. b.h *. b.fill;
     radius = Float.max b.w b.h *. half;
     cut = cut_at_side b || cut_at_bottom b;
+    cut_below = cut_at_bottom b && not (cut_at_side b);
   }
 
 let read m =
