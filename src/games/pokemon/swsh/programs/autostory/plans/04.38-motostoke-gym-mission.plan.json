@@ -16,7 +16,7 @@
         "kind": "game_action",
         "action": "grass_battles",
         "time_limit_s": 240,
-        "why": "East from the centre circle through the cones' gap into the east patch, where the gym trainer starts the battle at once. X then A throws a Poké Ball at the wild Sizzlipede; a catch scores 2 points, and one that breaks free is knocked out with the lead's first move for 1. Control returns after the commentator's box.",
+        "why": "East from the centre circle through the cones' gap into the east patch, where the gym trainer starts the battle at once. X then A throws a Poké Ball at the wild Sizzlipede; a catch scores 2 points, and one that breaks free is knocked out with the move under the cursor for 1. Control returns after the commentator's box.",
         "args": {
           "enter": [90, 2200],
           "battles": 1,

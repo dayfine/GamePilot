@@ -2,7 +2,7 @@ module Failure = Engine_run.Failure
 
 type game_steps = {
   sweep : float -> int -> (bool, Failure.cause) result;
-  throw_ball : unit -> (unit, Failure.cause) result;
+  throw_balls : unit -> (unit, Failure.cause) result;
   win_battle : unit -> (unit, Failure.cause) result;
   log : string -> unit;
 }
@@ -12,7 +12,7 @@ let up = 0.
 let down = 180.
 let headings = [ up; down ]
 let ( let* ) = Result.bind
-let heading_of_leg leg = List.nth headings (leg mod List.length headings)
+let heading_of_leg sweep leg = List.nth sweep (leg mod List.length sweep)
 
 let no_battle max_legs =
   Error
@@ -20,35 +20,35 @@ let no_battle max_legs =
        (Printf.sprintf "no wild battle in %d legs of grass" max_legs))
 
 let fight steps ~catch =
-  let* () = if catch then steps.throw_ball () else Ok () in
+  let* () = if catch then steps.throw_balls () else Ok () in
   steps.win_battle ()
 
-let rec run_from steps ~catch ~battles ~max_legs ~won ~legs =
+let rec run_from steps ~sweep ~catch ~battles ~max_legs ~won ~legs =
   if won >= battles then Ok ()
   else if legs >= max_legs then no_battle max_legs
   else
-    let* met = steps.sweep (heading_of_leg legs) leg_ms in
+    let* met = steps.sweep (heading_of_leg sweep legs) leg_ms in
     if not met then
-      run_from steps ~catch ~battles ~max_legs ~won ~legs:(legs + 1)
+      run_from steps ~sweep ~catch ~battles ~max_legs ~won ~legs:(legs + 1)
     else (
       steps.log
         (Printf.sprintf "SwSh grass: battle %d of %d after %d legs." (won + 1)
            battles (legs + 1));
       let* () = fight steps ~catch in
-      run_from steps ~catch ~battles ~max_legs ~won:(won + 1) ~legs:0)
+      run_from steps ~sweep ~catch ~battles ~max_legs ~won:(won + 1) ~legs:0)
 
-let enter_grass steps ~catch ~battles ~max_legs (heading, ms) =
+let enter_grass steps ~sweep ~catch ~battles ~max_legs (heading, ms) =
   let* met = steps.sweep heading ms in
-  if not met then run_from steps ~catch ~battles ~max_legs ~won:0 ~legs:0
+  if not met then run_from steps ~sweep ~catch ~battles ~max_legs ~won:0 ~legs:0
   else (
     steps.log "SwSh grass: battle 1 on the way in.";
     let* () = fight steps ~catch in
-    run_from steps ~catch ~battles ~max_legs ~won:1 ~legs:0)
+    run_from steps ~sweep ~catch ~battles ~max_legs ~won:1 ~legs:0)
 
-let run ?enter ?(catch = false) steps ~battles ~max_legs =
+let run ?enter ?(catch = false) ?(sweep = headings) steps ~battles ~max_legs =
   match enter with
-  | None -> run_from steps ~catch ~battles ~max_legs ~won:0 ~legs:0
-  | Some leg -> enter_grass steps ~catch ~battles ~max_legs leg
+  | None -> run_from steps ~sweep ~catch ~battles ~max_legs ~won:0 ~legs:0
+  | Some leg -> enter_grass steps ~sweep ~catch ~battles ~max_legs leg
 
 let positive ~where name args =
   match Json_field.int ~where name args with
@@ -64,6 +64,21 @@ let enter_of_args ~where args =
       Ok (Some (heading, ms))
   | Some _ -> Error (where ^ "enter must be [heading, ms].")
 
+let degrees = function
+  | `Int d -> Some (float_of_int d)
+  | `Float d -> Some d
+  | _ -> None
+
+let sweep_of_args ~where args =
+  match Json_field.find "sweep" args with
+  | None -> Ok headings
+  | Some (`List (_ :: _ as hs)) -> (
+      let parsed = List.filter_map degrees hs in
+      match List.length parsed = List.length hs with
+      | true -> Ok parsed
+      | false -> Error (where ^ "sweep must be a list of headings."))
+  | Some _ -> Error (where ^ "sweep must be a list of headings.")
+
 let action steps _ args =
   let where = "grass_battles args: " in
   let parsed =
@@ -71,9 +86,10 @@ let action steps _ args =
     let* max_legs = positive ~where "max_legs" args in
     let* enter = enter_of_args ~where args in
     let* catch = Json_field.bool_or ~where ~default:false "catch" args in
-    Ok (battles, max_legs, enter, catch)
+    let* sweep = sweep_of_args ~where args in
+    Ok (battles, max_legs, enter, catch, sweep)
   in
   match parsed with
   | Error msg -> Error (Failure.cause ~repeats:true "bad_args" msg)
-  | Ok (battles, max_legs, enter, catch) ->
-      run ?enter ~catch steps ~battles ~max_legs
+  | Ok (battles, max_legs, enter, catch, sweep) ->
+      run ?enter ~catch ~sweep steps ~battles ~max_legs

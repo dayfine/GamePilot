@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.38-motostoke-gym-mission --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.39-motostoke-gym-mission-west --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -118,8 +118,9 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.36-motostoke-stadium-hop | Motostoke Stadium: Hop at the door |
 | 04.37-motostoke-gym-reception | Motostoke Stadium: register for Kabu's gym mission |
 | 04.38-motostoke-gym-mission | Motostoke Stadium: catch the east patch's Sizzlipede in Kabu's gym mission |
+| 04.39-motostoke-gym-mission-west | Motostoke Stadium: catch the west patch's Vulpix in Kabu's gym mission |
 
-<!-- plans: c44aa14aad40 -->
+<!-- plans: 885ef6a71b83 -->
 <!-- /generated -->
 
 ## When it stops
