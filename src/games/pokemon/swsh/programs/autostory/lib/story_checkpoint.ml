@@ -252,6 +252,7 @@ let checkpoint_game_steps steps : Swsh_engine.Game.t =
     game_actions = steps.game_actions;
     flag_holds = (fun _ -> false);
     position = steps.read_position;
+    move_to_start = None;
     between_rounds = (fun () -> unsupported "repeat");
     save = steps.save;
     reload = (fun () -> unsupported "repeat reload");

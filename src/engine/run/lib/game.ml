@@ -10,6 +10,7 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Plan.RAW) = struct
     game_actions : (string * game_action) list;
     flag_holds : string -> bool;
     position : unit -> T.Pose.observed option;
+    move_to_start : (T.Pose.t -> outcome) option;
     between_rounds : unit -> outcome;
     save : unit -> outcome;
     reload : unit -> outcome;

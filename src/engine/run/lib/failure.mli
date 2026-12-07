@@ -35,6 +35,9 @@ module Make (T : Engine_rules.GAME_RULES) : sig
     | No_handler of string
         (** The game has no handler for this game action; found before any event
             runs. *)
+    | Not_at_start of { declared : T.Pose.t; observed : T.Pose.observed option }
+        (** Before the first event, the player is not at the checkpoint's
+            declared start, or the game cannot tell where they are. *)
     | Not_at_declared of { declared : T.Pose.t; observed : T.Pose.observed }
         (** The event passed, but the game reads the player somewhere other than
             its [declared_after]. *)
@@ -48,18 +51,18 @@ module Make (T : Engine_rules.GAME_RULES) : sig
   type t = {
     checkpoint_id : string;
     event_index : int;
-        (** From 0; the number of events for a {!Not_at_end},
-            {!Unmet_postconditions} or a failed end save, which come after the
-            last one. *)
+        (** From 0; 0 for {!Not_at_start} or a failed start move, and the number
+            of events for a {!Not_at_end}, {!Unmet_postconditions} or a failed
+            end save, which come after the last one. *)
     event_id : string;
-        (** ["end"] for a {!Not_at_end}, ["postconditions"] for
-            {!Unmet_postconditions}, ["save"] for the end save ([Runner.run]'s
-            [save_end]). *)
+        (** ["start"] for {!Not_at_start} or a failed start move, ["end"] for a
+            {!Not_at_end}, ["postconditions"] for {!Unmet_postconditions},
+            ["save"] for the end save ([Runner.run]'s [save_end]). *)
     reason : reason;
   }
   (** Where a run stopped, and why. *)
 
   val repeats : t -> bool
   (** Whether another attempt would fail the same way: a handler's cause says
-      so, and a missing handler always does. *)
+      so, and a missing handler or start mismatch always does. *)
 end

@@ -26,7 +26,12 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Plan.RAW) : sig
         (** Whether a flag an event's [skip_if] names holds now. *)
     position : unit -> T.Pose.observed option;
         (** Where the player is, or [None] when the game cannot tell; checked
-            against an event's [declared_after]. *)
+            against a checkpoint's [start], an event's [declared_after] and the
+            run's [end_at]. *)
+    move_to_start : (T.Pose.t -> outcome) option;
+        (** Moves the player to the checkpoint's declared start when they are
+            read elsewhere before the first event; [None] when the game cannot
+            move there itself. *)
     between_rounds : unit -> outcome;
         (** What a repeated checkpoint does between its rounds (Pokémon: heal
             the party). *)

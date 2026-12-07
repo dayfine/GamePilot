@@ -78,6 +78,7 @@ type keep_event_state =
 (** Keeps the state at an event's start, with the checkpoint's start reads. *)
 
 val run :
+  ?at:Pokemon_engine.Pose.observed ->
   ?end_at:Pokemon_engine.Pose.grid ->
   ?on_event:(int -> string Engine_run.Event_progress.t -> unit) ->
   ?actions:(string * Pokemon_engine.Game.game_action) list ->
@@ -87,10 +88,9 @@ val run :
   Frlg_overworld.Frlg_steps.world ->
   Pokemon_engine.Plan.t ->
   (unit, Pokemon_engine.Failure.t) result
-(** In the effect context: loads the state, runs the checkpoint (only
-    [from_event]'s events, when given), checks its postconditions. [end_at] is
-    where the walks must leave the player; [actions] go ahead of FireRed's
-    ({!Shadow_plan}); [keep_event_state] hears each event reached cleanly. *)
+(** Runs the checkpoint (or [from_event]'s events) and checks its
+    postconditions. [at] sets the known position before the start check;
+    [end_at] is the required end pose; [actions] precede FireRed's. *)
 
 val goal_holds :
   log:(string -> unit) -> id:string -> Pokemon_engine.Postconditions.t -> bool

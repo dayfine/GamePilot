@@ -200,6 +200,15 @@ let flag_holds t flag =
       t.config.log (Printf.sprintf "[Skip] %s: %s." flag (where_now here map));
       here = Some map
 
+(* Move to a checkpoint's declared start when reckoned elsewhere before the
+   first event; non-grid starts cannot be walked to. *)
+let move_to_start t : Pokemon_engine.Pose.t -> _ = function
+  | Grid target -> regrowing t (fun () -> walk_to t target)
+  | Zone _ | Anywhere _ ->
+      Error
+        (Failure.cause ~repeats:true "cannot_reach_start"
+           "cannot walk to a non-grid start pose")
+
 let game t : Pokemon_engine.Game.t =
   {
     run_own = run_own t;
@@ -211,6 +220,7 @@ let game t : Pokemon_engine.Game.t =
         @ List.map (cutting t) (Game_actions.handlers (action_context t)));
     flag_holds = flag_holds t;
     position = (fun () -> t.at);
+    move_to_start = Some (move_to_start t);
     between_rounds = heal t;
     save = (fun () -> Menu_input.run (Heal_and_save.save ~log:t.config.log));
     reload =

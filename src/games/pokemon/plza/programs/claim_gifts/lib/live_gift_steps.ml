@@ -78,6 +78,7 @@ let game ~catalog ~today ~name_templates ~log ~picture ~assets :
         (Claim_gifts.start catalog ~today);
     flag_holds = (fun _ -> false);
     position = (fun () -> None);
+    move_to_start = None;
     between_rounds = (fun () -> Ok ());
     save = no_reload;
     reload = no_reload;

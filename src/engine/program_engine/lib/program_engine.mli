@@ -55,6 +55,7 @@ module Make
       ?on_event:(int -> string Engine_run.Event_progress.t -> unit) ->
       ?events:Engine_run.Event_range.t ->
       ?save_end:bool ->
+      ?require_start:bool ->
       ?time_limit:Engine_run.Event_time_limit.t ->
       Game.t ->
       Plan.checkpoint ->

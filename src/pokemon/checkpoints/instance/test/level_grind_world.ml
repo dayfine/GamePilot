@@ -68,6 +68,7 @@ let make script =
       game_actions = [ ("battle_batch", batch) ];
       flag_holds = (fun _ -> false);
       position = (fun () -> None);
+      move_to_start = None;
       between_rounds = (fun () -> Ok ());
       save;
       reload;

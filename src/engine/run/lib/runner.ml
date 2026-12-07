@@ -7,6 +7,7 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
   module Log_line = Log_line.Make (T)
   module Changes = Change_promises.Make (T) (Raw)
   module Save = End_save.Make (T) (Raw)
+  module Start = Start_place.Make (T) (Raw)
 
   let failure_at (checkpoint : Plan.checkpoint) index (event : Plan.event)
       reason =
@@ -244,17 +245,23 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
             checkpoint.checkpoint_id place));
     Ok ()
 
-  let run_range ?end_at ?end_state ~on_event ~time_limit ~say game checkpoint
-      range =
-    let ends =
-      if Event_range.reaches_end range checkpoint.Plan.events then
-        Some (end_at, end_state)
-      else None
+  let run_range ?end_at ?end_state ~on_event ~time_limit ~require_start ~say
+      game checkpoint range =
+    let selected = Event_range.select range checkpoint.Plan.events in
+    let start_ok =
+      if range.first = 0 && selected <> [] then
+        Start.ensure ~require_known:require_start ~say game checkpoint
+      else Ok ()
     in
-    run_from ~say
-      ~step:(step ~say ~on_event ~time_limit)
-      game checkpoint ~ends range.first
-      (Event_range.select range checkpoint.events)
+    Result.bind start_ok (fun () ->
+        let ends =
+          if Event_range.reaches_end range checkpoint.Plan.events then
+            Some (end_at, end_state)
+          else None
+        in
+        run_from ~say
+          ~step:(step ~say ~on_event ~time_limit)
+          game checkpoint ~ends range.first selected)
 
   (* The whole checkpoint, from its first event to its last. *)
   let whole (range : Event_range.t) (checkpoint : Plan.checkpoint) =
@@ -262,22 +269,22 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
 
   (* Only a whole run that passed (its end checks too, or already at its end)
      saves; a failed save fails the run. *)
-  let run_started ?end_at ?end_state ~on_event ~time_limit ~save_end ~say game
-      checkpoint range =
+  let run_started ?end_at ?end_state ~on_event ~time_limit ~save_end
+      ~require_start ~say game checkpoint range =
     let passed =
       match already_at_end ~end_state range with
       | Some place -> pass_at_end ~say ~on_event checkpoint place
       | None ->
-          run_range ?end_at ?end_state ~on_event ~time_limit ~say game
-            checkpoint range
+          run_range ?end_at ?end_state ~on_event ~time_limit ~require_start ~say
+            game checkpoint range
     in
     if save_end && whole range checkpoint then
       Result.bind passed (fun () -> Save.run ~say game checkpoint)
     else passed
 
   let run ?end_at ?end_state ?(on_event = fun _ _ -> ()) ?events
-      ?(save_end = false) ~time_limit ~say (game : Game.t)
-      (checkpoint : Plan.checkpoint) =
+      ?(save_end = false) ?(require_start = false) ~time_limit ~say
+      (game : Game.t) (checkpoint : Plan.checkpoint) =
     let id = checkpoint.checkpoint_id in
     match missing_handler game checkpoint with
     | Some failure ->
@@ -288,6 +295,6 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) = struct
         let range =
           Option.value events ~default:{ Event_range.first = 0; last = None }
         in
-        run_started ?end_at ?end_state ~on_event ~time_limit ~save_end ~say game
-          checkpoint range
+        run_started ?end_at ?end_state ~on_event ~time_limit ~save_end
+          ~require_start ~say game checkpoint range
 end

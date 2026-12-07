@@ -25,7 +25,7 @@ struct
   module Runner = struct
     module Run = Engine_run.Runner.Make (T) (Raw)
 
-    let run ?end_at ?end_state ?on_event ?events ?save_end
+    let run ?end_at ?end_state ?on_event ?events ?save_end ?require_start
         ?(time_limit = daemon_clock) (game : Game.t) checkpoint =
       let on_event =
         Option.map
@@ -33,8 +33,8 @@ struct
             hear index (Engine_run.Event_progress.map Run_text.line progress))
           on_event
       in
-      Run.run ?end_at ?end_state ?on_event ?events ?save_end ~time_limit
-        ~say:(say game) game checkpoint
+      Run.run ?end_at ?end_state ?on_event ?events ?save_end ?require_start
+        ~time_limit ~say:(say game) game checkpoint
   end
 
   module Plan_watch = Engine_watch.Plan_watch.Make (T) (Raw)
