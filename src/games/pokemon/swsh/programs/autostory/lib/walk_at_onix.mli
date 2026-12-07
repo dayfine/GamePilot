@@ -1,13 +1,9 @@
 (** Sword and Shield: look for a wild Pokémon on screen and walk at it until its
-    battle starts, for 03.03, which loses to the Onix by the Meetup Spot's
-    fence. The Onix wanders, so a fixed heading from the note's spot meets it
-    only some of the time; this aims at where it stands now.
-
-    Each step reads where it is ({!Swsh_readers.Onix_finder}): not seen, the
-    camera taps right to look for it; off centre, the camera taps toward it;
-    centred, the player walks straight ahead a short way. The screen leaving the
-    overworld on the way (the battle's white flash), or the battle's fade or
-    menu, ends the walk. New code, no fork counterpart. *)
+    battle starts. The Onix by the Meetup Spot's fence wanders, so a fixed
+    heading meets it only some of the time; this aims at where it stands now
+    ({!Swsh_readers.Onix_finder}). The screen leaving the overworld on the way
+    (the battle's white flash, fade or menu) ends the walk. New code, no fork
+    counterpart. *)
 
 type game_steps = {
   find : unit -> float option;

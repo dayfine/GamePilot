@@ -1,13 +1,10 @@
-(* The trains' 3-row destination card (measured on Shield console B at 1920x1080
-   native): a white rounded card on the right above the white dialog box.
-   - Wedgehurst Station's DLC staff (2026-12-02, station-crown-tundra.jpg):
-     "Armor Station" / "Crown Tundra Station" / "Never mind".
-   - Crown Tundra Station's ticket gate (2026-12-05,
-     station-crown-tundra-gate.jpg): "Wedgehurst Station" / "Wild Area Station"
-     / "Quit".
-   Row 0 is selected (a black pill whose right end, x=1545..1565, is black past
-   either label); row 1's label reaches into x=1410..1535 (text on white); row 2
-   is blank white there. *)
+(* The trains' 3-row destination card at 1920x1080: a white rounded card on
+   the right above the white dialog box, such as "Armor Station" / "Crown
+   Tundra Station" / "Never mind" (Wedgehurst) or "Wedgehurst Station" / "Wild
+   Area Station" / "Quit" (Crown Tundra Station's ticket gate). Row 0 is
+   selected (a black pill whose right end, x=1545..1565, is black past either
+   label); row 1's label reaches into x=1410..1535 (text on white); row 2 is
+   blank white there. *)
 
 let top_id = "swsh.station_card_top"
 let bottom_id = "swsh.station_card_bottom"

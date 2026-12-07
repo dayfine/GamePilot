@@ -1,17 +1,9 @@
 (** Sword and Shield: call a Flying Taxi from the overworld, from one known
-    place to another. The X menu (its cursor on Pokédex, where every SwSh menu
-    flow leaves it) opens the Town Map one row down; X on the map puts its
-    cursor back on the player, so the cursor starts on the [from] place however
-    an earlier use left it. Stick nudges then move the cursor by the offset from
-    [from] to [to] on the map, A asks "Would you like to call a Flying Taxi?"
-    with Yes first, and A again flies. As FRLG's {!Frlg_actions.Fly_towns} and
-    BDSP's {!Bdsp_actions.Fly} step to a destination's place on their maps, this
-    holds the stick for the distance between two places' coordinates. New code,
-    no fork counterpart.
-
-    Limit: the coordinates are those of the unscrolled map. A move long enough
-    to scroll the map would need to be split into segments that each stay on
-    screen; no known move does yet. *)
+    place to another, by moving the Town Map's cursor (recentred on the player,
+    so on [from]) by the offset to [to] and accepting the taxi. As FRLG's
+    {!Frlg_actions.Fly_towns} and BDSP's {!Bdsp_actions.Fly} step to a place on
+    their maps, this holds the stick for the distance between two places'
+    coordinates, those of the unscrolled map. New code, no fork counterpart. *)
 
 type game_steps = {
   open_menu : unit -> (unit, Engine_run.Failure.cause) result;

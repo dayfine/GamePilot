@@ -87,14 +87,10 @@ val run :
   game_steps ->
   Swsh_rules.walk ->
   (unit, Engine_run.Failure.cause) result
-(** Hold earlier legs as timed while monitoring motion flow for stalls (and
-    wall-slides on [Steer] legs). Slice the last leg until the specified
-    endpoint or a failure. When [stop_on_stall] is [true] (default [false]), a
-    motion-flow stall on a timed leg counts as normal arrival instead of failing
-    with [walk_stalled]. A walk whose [stall_check] is [false] never stops a leg
-    on motion flow: each leg holds its full time and the last one holds until
-    its endpoint or its time runs out. Battle, unknown screens and unexpected
-    endpoints still stop the walk. *)
+(** Hold earlier legs as timed, failing on a motion-flow stall (or a wall-slide
+    on [Steer] legs), then slice the last leg until its endpoint. A stall is
+    arrival with [stop_on_stall] (default [false]) and never seen without the
+    walk's [stall_check]. Battles and unknown screens stop the walk. *)
 
 val run_waypoint_legs :
   ?motion:motion_config ->
@@ -103,8 +99,6 @@ val run_waypoint_legs :
   game_steps ->
   Pokemon_waypoint.Route_compiler.leg list ->
   (unit, Engine_run.Failure.cause) result
-(** Execute a sequence of compiled waypoint legs. [Wall] legs treat a
-    motion-flow stall as normal arrival and advance cleanly to the next leg;
-    [Time] legs fail fast on unexpected stalls; [Dialog], [Trainer_pan] and
-    [Door] legs slice until their corresponding screen endpoint while still
-    failing fast on unexpected stalls. *)
+(** Execute a sequence of compiled waypoint legs. A motion-flow stall is arrival
+    on a [Wall] leg and a failure on any other; [Dialog], [Trainer_pan] and
+    [Door] legs slice until their screen endpoint. *)

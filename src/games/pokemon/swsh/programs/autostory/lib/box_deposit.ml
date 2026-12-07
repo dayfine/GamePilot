@@ -18,8 +18,9 @@ let check_rows ~first_column rows =
   else Ok ()
 
 (* From box slot (column, row) to the party row [target], pick it up, carry it
-   to box column [k] on its own row and drop it. The cursor only ever goes
-   down: after a drop it rests on that row, and the next target is never above
+   to box column [k] on its own row and drop it. Left from box column 0 lands
+   on the party row level with the cursor; A on a party Pokémon opens its menu,
+   Move first. The cursor only ever goes down: the next target is never above
    it, since the rows ascend and the party closes each gap by one. *)
 let deposit_one ~column ~row ~k target =
   Screen.navigate (column + 1) Wire.Left
@@ -37,6 +38,7 @@ let presses ?(first_column = 0) ~party_rows () =
         let k_column = first_column + k in
         ( (k_column, target, acc @ deposit_one ~column ~row ~k:k_column target),
           k + 1 ))
+      (* The box opens with the cursor on Box 1's top-left slot. *)
       ((0, 0, []), 0)
       party_rows
     |> fst

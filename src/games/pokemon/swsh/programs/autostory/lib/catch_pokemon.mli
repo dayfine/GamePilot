@@ -16,8 +16,7 @@ val run :
   max_balls:int ->
   timeout_ms:int ->
   (unit, Engine_run.Failure.cause) result
-(** [run steps ~max_balls ~timeout_ms] interacts with a static encounter if not
-    already in battle, throws up to [max_balls] Poké Balls via the [X] battle
-    shortcut whenever the battle menu appears, clears post-catch dialogs and
-    Pokédex registration, and returns [Ok ()] once [X] opens and closes the
-    overworld main menu. *)
+(** [run steps ~max_balls ~timeout_ms] talks to a static encounter unless
+    already in battle, throws up to [max_balls] Poké Balls (the [X] shortcut) at
+    each battle menu, clears the catch's dialogs and Pokédex entry, and returns
+    [Ok ()] once [X] opens and closes the overworld menu. *)

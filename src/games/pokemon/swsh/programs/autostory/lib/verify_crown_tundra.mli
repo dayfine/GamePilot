@@ -27,7 +27,6 @@ val board :
   timeout_ms:int ->
   (unit, Engine_run.Failure.cause) result
 (** [board ~destination steps ~timeout_ms] talks to the station staff until the
-    3-row destination menu appears, selects row 1 and presses [A] to board the
-    train: "Crown Tundra Station" at Wedgehurst, "Wild Area Station" at Crown
-    Tundra Station's ticket gate (the same card: "Wedgehurst Station" / "Wild
-    Area Station" / "Quit"). [destination] names row 1 in the log. *)
+    3-row destination menu appears and boards the train to row 1: "Crown Tundra
+    Station" at Wedgehurst, "Wild Area Station" at Crown Tundra Station's ticket
+    gate. [destination] names row 1 in the log. *)

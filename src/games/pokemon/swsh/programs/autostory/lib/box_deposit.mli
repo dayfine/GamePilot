@@ -1,27 +1,19 @@
 (** Sword and Shield: put party Pokémon into Box 1 from the overworld, through
-    the X menu's Pokémon screen and its Box Link (R).
-
-    The box opens with the red cursor on Box 1's top-left slot. Left from box
-    column 0 lands on the party row level with the cursor; A on a party Pokémon
-    opens its menu, whose first item is Move; A picks it up, Right carries it to
-    the box row level with it, and A drops it there. The party then closes the
-    gap. The k-th Pokémon goes to box column [first_column] + k, so no two land
-    in one slot. Learned on console B (2026-12-05). Those columns of Box 1 must
-    be empty and the X menu's cursor on Pokédex, where every other SwSh menu
-    flow leaves it. *)
+    the X menu's Pokémon screen and its Box Link (R). The k-th Pokémon goes to
+    box column [first_column] + k, so no two land in one slot. Those columns of
+    Box 1 must be empty, the X menu's cursor on Pokédex (where every other SwSh
+    menu flow leaves it), and someone must stay in the party: nothing here reads
+    it. *)
 
 val presses :
   ?first_column:int ->
   party_rows:int list ->
   unit ->
   (Box_screen.move list, string) result
-(** The presses inside the box screen that deposit the Pokémon at those party
-    rows (0-based, as the party reads before the first deposit) into Box 1 from
-    column [first_column] (default 0) rightwards, starting from the box's
-    top-left slot. [Error] unless the rows are 0 to 4, ascending and distinct,
-    and the columns fit in the box's six. Nothing here reads the party, so the
-    plan must leave someone in it: rows 0 to 4 of a five-Pokémon party would box
-    them all. *)
+(** The presses inside the box screen, from its top-left slot, that deposit the
+    Pokémon at those party rows (0-based, before the first deposit) into Box 1
+    from column [first_column] (default 0) rightwards. [Error] unless the rows
+    are 0 to 4, ascending, distinct and fit the box's six columns. *)
 
 type args = { party_rows : int list; first_column : int }
 (** What a [deposit_party] event names: the party rows, and Box 1's column the

@@ -25,11 +25,9 @@ type walk = {
           sidestepping. *)
   stall_check : bool;
       (** Whether motion flow may stop a leg as a stall. [false] holds every leg
-          for its full time, for a fixed-camera room where only the small player
-          sprite moves and the flow reads as a stall while the player walks;
-          screen endpoints, battles and unknown screens still end the walk.
-          Never [false] with [stop_on_wall]: only the stall check sees a wall.
-      *)
+          its full time, for a fixed-camera room where the flow reads the
+          walking player as stalled. Never [false] with [stop_on_wall]: only the
+          stall check sees a wall. *)
   wait_before_ms : int;  (** Delay before confirming free control. *)
   earliest_end_ms : int;
       (** Ignore an endpoint before this much of the last leg. *)
