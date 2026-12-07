@@ -156,10 +156,7 @@ let face_tap_ms = 150
 let face_settle_ms = 300
 
 let face heading =
-  Switch.Stick_tilt.tilt ~degrees:heading ~duration_ms:face_tap_ms
-    ~release_ms:face_settle_ms ()
-  |> Result.map submit_one
-  |> Result.map_error (Engine_run.Failure.cause "face")
+  Live_stick.tilt ~code:"face" ~release_ms:face_settle_ms heading face_tap_ms
 
 let talk_to_battle mash_steps () : (Swsh_actions.Talk_facing.talk, _) result =
   match
