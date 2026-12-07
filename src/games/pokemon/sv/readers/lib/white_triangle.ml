@@ -5,12 +5,8 @@ let area =
   Switch.Native_box.of_fractions
     { left = 0.946; top = 0.029; width = 0.013874; height = 0.024668 }
 
-(* The fork's four bands, each its own mask, then the template's own range
-   (ours). On the gym's capture the triangle's 240-up core is 92 pixels, under
-   the least area of 100, and no other band holds more of it, so the fork's
-   bands alone never see it; in 200 to 255 it is a 16 x 16 blob of 136 pixels
-   scoring 36.5 (limit 50). The screens before the hide-and-seek give no blob
-   in the box. *)
+(* The fork's four bands, then 200 to 255 (ours): on our capture the triangle
+   is under the least area in each of the fork's bands. *)
 let bands =
   List.map Switch.Find_probe.filter
     Switch.Find_probe.

@@ -1,10 +1,9 @@
 (** A plan's [mash_until_white_triangle]: mash a button until the white triangle
     at the top right shows ({!Sv_readers.White_triangle}, held 250 ms), as
-    PokemonSV_AutoStory_Segment_22.cpp's checkpoint 52 runs [pbf_mash_button]
-    under [run_until] with its WhiteTriangleWatcher: A into the Levincia gym's
-    hide-and-seek (200 s), B after each of its battles (100 s). The mash running
-    out first is the fork's OperationFailedException, here a failure the
-    checkpoint's retry sees. *)
+    PokemonSV_AutoStory_Segment_22.cpp's checkpoint 52 mashes into the Levincia
+    gym's hide-and-seek (A, 200 s) and after each of its battles (B, 100 s).
+    Where the fork stops the program when the mash runs out first, this is a
+    failure the checkpoint's retry sees. *)
 
 val run :
   picture:Wire.box ->
