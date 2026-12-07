@@ -28,5 +28,6 @@ val run :
   unit ->
   (unit, string) result
 (** Closes the running game, starts [game_slot] (1 the first HOME tile, 0 the
-    cursor's; user slot 0), waits [timings.boot_wait_ms], presses A, and waits
-    [timings.title_wait_ms]. A wait of 0 ms is skipped. *)
+    cursor's; user slot 0), waits [timings.boot_wait_ms], presses A, waits
+    [timings.title_wait_ms] (0 ms skipped), then fails if HOME, the user select
+    or no signal still shows. The title screen is not told from the game. *)

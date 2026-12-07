@@ -45,6 +45,19 @@ let user_select_stays t b screen =
   | Wire.A, (S.Home_on_fire_red | S.User_select) -> show 300 S.User_select
   | _ -> ()
 
+(* A launch whose black falls back to HOME: the game never shows. *)
+let launch_back_to_home t b screen =
+  let show after s = S.show t ~after s in
+  match (b, screen) with
+  | Wire.X, S.Home_fire_red_last -> show 300 S.Close_popup
+  | Wire.A, S.Close_popup -> show 1000 S.Home_bdsp_last
+  | Wire.Right, S.Home_bdsp_last -> show 200 S.Home_on_fire_red
+  | Wire.A, S.Home_on_fire_red -> show 800 S.User_select
+  | Wire.A, S.User_select ->
+      show 300 S.Black;
+      show 600 S.Home_bdsp_last
+  | _ -> ()
+
 let picture = Fire_red.nso_gba_picture
 
 let test_default_timings _ =
@@ -118,6 +131,21 @@ let test_start_failure_stops_before_title_a _ =
   assert_that result (is_outcome (Error "Failed to start game."));
   assert_that (S.screen_at t t.clock_ms) (is_screen S.User_select)
 
+let test_still_on_home_is_an_error _ =
+  let t = S.create ~start:S.Home_fire_red_last launch_back_to_home in
+  let result =
+    S.run t (fun () ->
+        Reload_game.run ~log:ignore ~picture ~game_slot:2
+          ~timings:{ boot_wait_ms = 500; title_wait_ms = 400 }
+          ())
+  in
+  assert_that result
+    (is_outcome
+       (Error
+          ("still on "
+          ^ Home_screen.to_string (Home { cursor = Some 0; game_tile = Some 1 })
+          ^ " after the reload's waits")))
+
 let () =
   run_test_tt_main
     ("reload_game"
@@ -129,4 +157,5 @@ let () =
            "close failure stops early" >:: test_close_failure_stops_early;
            "start failure stops before title A"
            >:: test_start_failure_stops_before_title_a;
+           "still on HOME is an error" >:: test_still_on_home_is_an_error;
          ])

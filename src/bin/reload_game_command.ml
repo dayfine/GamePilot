@@ -3,14 +3,15 @@
 
    Reloads a Switch game from its last save in a single daemon session
    (Switch.Reload_game): closes the running game, starts TILE (1 the first HOME
-   tile, 0 the cursor's), waits for boot to the title screen, presses A, and
-   waits for the save to load. Runs under the input lease via
+   tile, 0 the cursor's), waits for boot to the title screen, presses A,
+   waits for the save to load, and fails if HOME still shows. Runs under the input lease via
    Console_park_command.run_step. *)
 
 let usage_line =
   "      | reload-game TILE [--boot-wait-ms 25000] [--title-wait-ms 22000]\n\
   \        (the Switch: close the running game, start TILE, wait for boot,\n\
-  \        press A at the title screen, and wait for the save to load)\n"
+  \        press A at the title screen, wait for the save to load; fails if\n\
+  \        HOME still shows, a title screen is not told from the game)\n"
 
 let parse_nonneg ~flag v =
   match int_of_string_opt v with
