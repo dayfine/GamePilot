@@ -113,6 +113,22 @@ let try_probe ~race steps ~mode ~arrived ~left_overworld { side_x; side_ms } =
   stop (steps.read_screen ())
   || race (continuous_walk ~stick:(0., 1.) mode ~limit_ms:door_push_ms) ~stop
 
+(* A talk's box fades in: the minimap goes a moment before the box reads as a
+   dialog, so a screen that has left the overworld is read again for up to
+   [settle_reads] x [Input.poll_ms] before it counts as a battle. *)
+let settle_reads = 6
+
+let settles_on ~arrived ~left_overworld steps =
+  let rec go n =
+    let s = steps.read_screen () in
+    if arrived s || not (left_overworld s) then true
+    else if n <= 1 then false
+    else (
+      Input.wait steps.submit Input.poll_ms;
+      go (n - 1))
+  in
+  go settle_reads
+
 (* The probes stop at [arrived] or, for a talk, at a screen that is neither
    overworld nor dialog (a wild battle, which spam A would otherwise fight
    blind): the walk then fails with the battle on screen, which the caller
@@ -123,7 +139,7 @@ let probe ~race steps ~mode ~arrived ~left_overworld ~kind ~message =
       (try_probe ~race steps ~mode ~arrived ~left_overworld)
       door_probes
   in
-  if stopped && not (left_overworld (steps.read_screen ())) then Ok ()
+  if stopped && settles_on ~arrived ~left_overworld steps then Ok ()
   else Error (steps.failed kind message)
 
 let enter_door ~race steps =
