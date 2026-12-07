@@ -6,6 +6,9 @@ let box =
    where blue is the largest channel and red the smallest: blue 200 or more,
    at least green, 41 r - 60 g + 19 b under 0 (hue under 221 degrees), and
    111 b - 510 r at least 0 (saturation over 199.5 of 255). *)
+(* Against OpenCV's range they miss hue 90 where green tops blue by a hair
+   (OpenCV rounds 179 degrees up) and take 110 and 111 by rounding at 221
+   degrees: 2% of its cyans with blue 150 and up. *)
 (* 41 r - 60 g + 19 b under 0: hue under 221 degrees, blue the largest
    channel and red the smallest. *)
 let hue_red = -41
@@ -36,7 +39,8 @@ let row_probe ~picture row =
 
 let probes ~picture = List.concat (List.init box.h (row_probe ~picture))
 
-(* The arrow's area at 1080p. *)
+(* The arrow's area at 1080p, its largest 4-connected blob; not scaled as the
+   fork scales it, since the capture is 1080p. *)
 let min_area = 250
 let max_area = 350
 let half = 0.5
@@ -94,7 +98,8 @@ let hull points =
   let lower = half_hull sorted and upper = half_hull (List.rev sorted) in
   List.rev (List.tl lower) @ List.rev (List.tl upper)
 
-(* Inside the hull or on its edge. *)
+(* Inside the hull or on its edge (not OpenCV's polygon fill's
+   rasterising). *)
 let in_hull hull p =
   match hull with
   | [] | [ _ ] -> false
@@ -143,6 +148,8 @@ let direction (cx, cy) notch =
   let length = Float.sqrt ((vx *. vx) +. (vy *. vy)) in
   if length < min_length then None else Some (vx /. length, vy /. length)
 
+(* The notch is the hull's pixels that are not the blob; the bearing is to the
+   blob pixel furthest away from it. *)
 let of_blob mask arrow =
   let rows = Array.length mask and cols = Array.length mask.(0) in
   let h = hull arrow in

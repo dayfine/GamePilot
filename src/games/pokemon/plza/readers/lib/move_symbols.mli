@@ -1,16 +1,9 @@
 (** Reader: the move effectiveness symbols beside the four moves while ZL locks
     on in battle: the fork's move effectiveness symbol detector
-    (PokemonLZA_MoveEffectivenessSymbol.cpp). In each move's box (top 0.780,
-    0.750; left 0.750, 0.800; right 0.806, 0.800; bottom 0.780, 0.850; each
-    0.025 x 0.041) the white pixels in four ranges (0xc0c0c0 to 0xf0f0f0 up to
-    white), blobs of 50 pixels at least, each scored against the four symbols'
-    templates (their Packages images, cropped as the fork does); the best score
-    under 150 names the move's symbol.
-
-    Each blob's box is scored with the pixels outside its range black, as the
-    fork's mask filter does ([masked], protocol v1.15): unmasked, the grey
-    inside a ring and the pavement around it keep every frame over 230; masked,
-    a ring scores about 110 to 116. *)
+    (PokemonLZA_MoveEffectivenessSymbol.cpp). In each move's box, white blobs
+    scored against the four symbols' templates; the best score under 150 names
+    the move's symbol. Each blob is scored with the pixels outside its range
+    black ([masked]), as the fork's mask filter does. *)
 
 (** A move's symbol, weakest first, as the fork orders them. *)
 type symbol = No_effect | Not_very_effective | Effective | Super_effective

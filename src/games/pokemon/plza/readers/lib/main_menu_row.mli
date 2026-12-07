@@ -1,26 +1,10 @@
-(** Reader: which of the main menu's six rows (X: Boxes, Satchel, Pokédex, ...,
-    Link Play last) is highlighted, and which of the six party cards on its
-    right hold a Pokémon. Row r's band (x 0.06 to 0.32, y 0.265 + 0.117 r ±
-    0.025) is the highlighted one when it is the whitest band (every channel
-    over 220) and over 0.45 white, read by one [core.color_count@1] probe a
-    band. A white fade and a white text box also have a white band, so the menu
-    must show as well ({!Main_menu.shown}: its right arrow and B button).
-
-    The party cards: card k's HP bar is the strip (884 + 162 k, 394, 110, 12) of
-    the 1080p frame; a card with a Pokémon at full HP shows it green (green over
-    140 and over red and blue by 60, as {!Party_slots} reads the overworld
-    bar's), an empty card shows none (1.00 green against 0.00).
-
-    The sixth row (Link Play, 通信で遊ぶ in Japanese) shows only once Mable's
-    research reward is claimed; before, the menu has five rows. Whether its
-    button is drawn is read, not its name, so any language reads the same: the
-    button's left and right edges (x 96 and 672 of the 1080p frame) are sharp
-    steps from the menu's panel, measured in a strip above the name (y 870 to
-    896) as the brightness 8 px inside each edge less that 8 px outside, the two
-    averaged. The button shows at a step of 13 or more: about 20 unhighlighted
-    and 180 highlighted; the bare panel has faint edges of its own there, under
-    7.5 on the five-row menus, a six-row menu still sliding in and the four-row
-    Italian one. *)
+(** Reader: which of the main menu's rows (X: Boxes, Satchel, Pokédex, ..., Link
+    Play last) is highlighted, and which of the six party cards on its right
+    hold a Pokémon. A row is highlighted when its band is the whitest and the
+    menu shows ({!Main_menu.shown}: a white fade or text box has a white band
+    too); a card holds a Pokémon when its HP bar is green. The sixth row (Link
+    Play) shows only once Mable's research reward is claimed; whether its button
+    is drawn is read, not its name, so any language reads the same. *)
 
 val rows : int
 (** 6. *)

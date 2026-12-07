@@ -37,6 +37,9 @@ let boxes =
     ("bottom", box { left = 0.780; top = 0.850 });
   ]
 
+(* White, four ranges; blobs of 50 pixels at least. Masked, a ring scores
+   about 110 to 116; unmasked, the grey inside it and the pavement round it
+   keep every frame over 230. *)
 let ranges =
   List.map Switch.Find_probe.filter
     Switch.Find_probe.

@@ -19,6 +19,9 @@ let window =
       height = (window_bottom -. window_top) /. map_height;
     }
 
+(* The arrow's blue, 0x0080e1 to 0x40c0ff: its white rim and the camera's cone
+   (95, 200, 235) are out. The arrow is 536 pixels at 1080p, 465 with a corner
+   under the zone's badge. *)
 let arrow_blue =
   [ Switch.Find_probe.filter { min = 0xff0080e1; max = 0xff40c0ff } ]
 

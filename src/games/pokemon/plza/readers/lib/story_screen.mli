@@ -1,15 +1,11 @@
 (** Reader: what a story screen shows, every PLZA reading of one frame, as
     PokemonLZA_AutoStoryScreenEvents.cpp and
-    PokemonLZA_AutoStoryConsoleBackend.cpp combine them. A black or white fade
-    (the middle 80% of the frame, {!Screen_state.Fade}) hides the dialogue and
-    choice boxes; the dialogue box is read as {!Dialog_box.Box_only}; a choice
-    box shows when its arrow does, or when a dialogue box shows and its rows
-    read, and a choice box counts as a dialogue box. The autosave badge,
-    controls hint, advance chevron and tutorial card read through a fade.
+    PokemonLZA_AutoStoryConsoleBackend.cpp combine them. A fade
+    ({!Screen_state.Fade}) hides the dialogue and choice boxes, not the autosave
+    badge, controls hint, advance chevron or tutorial card.
 
     Not read here: the Switch HOME menu ({!Switch.Home_screen}); whether the
-    screen is still ({!Frame_cells}, which the live screen compares between
-    reads). *)
+    screen is still ({!Frame_cells}). *)
 
 type t = {
   fade : Screen_state.Fade.t;

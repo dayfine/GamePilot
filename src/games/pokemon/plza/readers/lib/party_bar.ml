@@ -8,6 +8,10 @@ let frame_line = 2
 let frame_strip = 3
 let frame_gap = 2
 let frame_corner = 8
+
+(* The line's mean brightness at least 10 above the strip inside it and no
+   lower than the one outside: the fork measured 21-60 lighter with the slot
+   empty, at most 2 on cutscene frames. *)
 let inside_margin = 10.0
 let outside_margin = 0.0
 

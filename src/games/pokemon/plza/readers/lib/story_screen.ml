@@ -62,6 +62,8 @@ let read m =
   let boxes = fade = No_fade in
   let box = boxes && Dialog_box.shown ~white:Box_only m in
   let rows = Choice_rows.read m in
+  (* A choice box shows when its arrow does, or a dialogue box with rows; it
+     counts as a dialogue box. *)
   let choice =
     boxes && (Choice_arrow.shown m || (box && Option.is_some rows))
   in

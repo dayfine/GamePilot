@@ -1,33 +1,12 @@
 (** Reader: the name plate over a locked-on wild Pokémon, and whether it shows
     the caught mark. Ported from PokemonLZA_CaughtMarkReader.cpp: its plate bar
-    and caught mark reads.
+    (the widest flat green blob in the upper frame) and caught mark (a Poke Ball
+    in a box beside the bar) reads.
 
-    The plate's bar: in the upper 68% of the frame, the pixels of its green (red
-    up to 90, green 175 and up, blue 90 to 145: the bar is about 45, 198, 115,
-    and bright grass, 68, 160, 80, around the plate stays out), their blobs of
-    150 pixels and up that are flat (80 wide or more, 24 high or less, at least
-    4 times as wide as high, filling half their box or more); the widest. The
-    player's own HP bar is about 63 wide; plates 105 to 115.
-
-    The caught mark: the Poke Ball in the box from 0.6 to 1.5 bar widths right
-    of the bar's left edge and from 0.85 to 0.45 bar widths above its top (the
-    fork's box): a red blob at least 1.4 times as wide as high (its red half)
-    with a white blob under it (its white half, below a black band). Red is red
-    160 and up, green up to 150 and blue up to 170; white every channel 200 and
-    up; blobs of 40 pixels and up.
-
-    Where it differs: the fork counts the box's pinkish red pixels (red over
-    190, over green by 70 and blue by 50, blue no more than 15 under green) and
-    white ones (every channel over 215), at least 15 each at 720p. The female
-    mark is a pinkish red disc round a white sign, which those counts take for
-    the ball, so a female Pokémon with no ball reads as caught. Here the ball is
-    told by its shape instead: the disc is not flat, and its sign sits inside
-    its red, not under it. The ranges are wider than the fork's so that a
-    640x360 frame's blurred ball still reads.
-
-    The mark's box follows the bar, and a probe's box is fixed when it is
-    subscribed. So the mark takes two frames: the bar on one ({!probes}), then
-    the box's [core.find@1] probe made from it ({!mark_probes}) on the next. *)
+    Where it differs: the fork counts the box's pinkish red and white pixels,
+    which the female mark (a pinkish red disc round a white sign) also has; here
+    the ball is told by its shape. The mark takes two frames: the bar
+    ({!probes}), then the mark's probe placed from it ({!mark_probes}). *)
 
 type bar = { x : float; y : float; w : float; h : float }
 (** The bar's box, in pixels of the 1080p frame. *)

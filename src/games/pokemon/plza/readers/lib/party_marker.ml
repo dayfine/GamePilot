@@ -13,7 +13,8 @@ let slot_box i =
       height = 0.058;
     }
 
-(* The four markers: D-pad up and down, and their black insides. *)
+(* The four markers: D-pad up and down (scored under 80), and their black
+   insides (under 120). *)
 let markers =
   Button_detector.
     [

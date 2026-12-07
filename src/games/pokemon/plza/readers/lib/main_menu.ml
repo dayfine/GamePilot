@@ -1,6 +1,8 @@
 let right_id = "main_menu_right"
 let b_id = "main_menu_b"
 
+(* The right arrow scores under 70, the B button under 80
+   ({!Button_detector}). *)
 let right_area =
   Switch.Native_box.of_fractions
     { left = 0.382; top = 0.081; width = 0.029; height = 0.056 }
