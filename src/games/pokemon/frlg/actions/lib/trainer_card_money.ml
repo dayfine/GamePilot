@@ -22,6 +22,7 @@ let rec until_read deadline =
 
 let close ~log =
   M.press Wire.B;
+  (* The Start menu reads during the fade-in's steps, where a B is lost. *)
   M.await_fade_in ~code:"not_closed" "the overworld after the card";
   ignore
     (M.await_screen ~timeout_ms:read_timeout_ms ~code:"not_closed"

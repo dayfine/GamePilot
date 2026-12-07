@@ -1,36 +1,11 @@
 (** The game's {!Rare_candy.game_steps}, and the party menu's
-    {!Level_up.game_steps} in them: the bag opened to Rare Candy
-    ({!Bag_items.open_to_item}), USE ({!Bag_items.use_selected}) and the party
-    slot chosen with A retried until the party accepts it, then what follows
-    read and answered as upstream's
+    {!Level_up.game_steps} in them, read and answered as upstream's
     Programs/RngManipulation/PokemonFRLG_RngNavigation.cpp does after a Rare
-    Candy: the stats window and the party's YES/NO box
-    ({!Frlg_readers.Party_dialogs}; its Inference/Dialogs/
-    PokemonFRLG_PartyDialogs.cpp), the evolution scene ({!Level_up_screens}; a
-    battle dialog to it, Inference/Dialogs/PokemonFRLG_BattleDialogs.cpp) and
-    the bag ({!Frlg_readers.Bag_screen}; Inference/Menus/
-    PokemonFRLG_BagDetector.cpp). The list to forget from is worked as the
-    battle's ({!Frlg_battle.Battle_steps}): read by {!Summary_moves}, its cursor
-    by {!Frlg_readers.Move_list_cursor}.
-
-    Where it differs:
-    - Text is pressed with A, never B (the C++ mashes B, which would cancel an
-      evolution the plan lets run): on a page with its advance arrow at once, on
-      a message with none ("... was elevated to Lv. 51.") once it has shown
-      {!still_ms} with no box over it, so no A lands on a YES/NO box as it
-      draws. An A that went to YES anyway shows the list, which the decisions
-      take as {!Level_up.Forget_list}.
-    - A cancel holds B for {!evolution_hold_ms} from the scene's first look: the
-      game stops the evolution while B alone is held as the sprites cycle.
-    - The bag closes through its fade ({!Menu_input.close_through_fades}): no B
-      while the overworld's fade-in is still coming up.
-    - The bag counts as open only with a pocket's arrows on screen, which the
-      C++ bag check does not read: the dim uniform frame of the item-use
-      animation passed the bag check alone, and the candy's next A then landed
-      on the "no effect" text or pressed through an evolution.
-
-    Run it with {!Menu_input.probes} and {!probes} subscribed. Its menu steps
-    fail as a Result ({!Menu_step}), not by raising. *)
+    Candy (its Inference/Dialogs/PokemonFRLG_PartyDialogs.cpp,
+    PokemonFRLG_BattleDialogs.cpp and
+    Inference/Menus/PokemonFRLG_BagDetector.cpp). Unlike the C++, which mashes
+    B, text is pressed with A, so an evolution the plan lets run goes on. Needs
+    {!Menu_input.probes} and {!probes} subscribed. *)
 
 val probes : Wire.probe_spec list
 (** {!Frlg_readers.Party_dialogs}', the shared level-up screens'

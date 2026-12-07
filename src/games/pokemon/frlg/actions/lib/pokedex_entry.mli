@@ -1,22 +1,10 @@
 (** Whether the Pokédex has a species seen or caught, read off its numerical
     list: the Pokédex opened from the Start menu, NUMERICAL MODE, the list's
     arrow moved to the species' number, its row read, the Pokédex closed. New:
-    the fork reads no Pokédex list. The game's steps come as {!game_steps}, so
-    the decisions run on a fake in tests; {!Pokedex_entry_steps} is the game's.
-
-    pret pokefirered src/pokedex_screen.c and src/list_menu.c: the list holds
-    every Kanto number from No001 to the highest seen, a seen species' name or
-    ["-----"], and a Poké Ball on a caught one's row. DOWN and UP move the arrow
-    one row, RIGHT and LEFT nine (a page); past the last number the arrow stays
-    on it. A number above the highest seen is not in the list: not seen. The
-    arrow's row on screen depends on how it got there, so each look reads the
-    arrow's row and the number on it, and each tap moves toward the target from
-    what was read. Kanto numbers only (1 to 151): NUMERICAL MODE is the Kanto
-    list's on a save with the National Pokédex too.
-
-    English only: the species' name a row is matched against is the English
-    game's ({!Frlg_text.Species_names}, from species_names_eng); another
-    language needs its own names. *)
+    the fork reads no Pokédex list. {!Pokedex_entry_steps} are the game's steps.
+    Kanto numbers only (1 to 151): NUMERICAL MODE is the Kanto list's on a save
+    with the National Pokédex too. English only: rows are matched against the
+    English names ({!Frlg_text.Species_names}). *)
 
 (** What the Pokédex list shows for a species. *)
 type entry =

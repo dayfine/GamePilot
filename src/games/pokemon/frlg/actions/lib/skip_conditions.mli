@@ -1,75 +1,47 @@
 (** The [skip_if] conditions FireRed reads from the game: an event is skipped
-    when the game already holds its result (review rule R5). A condition is
-    named below, with an argument where needed:
-
-    - [pokedex_seen:<species>]: the Kanto Pokédex has the species seen (or
-      caught), read off its list ({!Pokedex_entry_steps}). For a step that is
-      there only to see a species (a word the Easy Chat lists once its species
-      is seen).
-    - [pokedex_not_seen:<species>]: the same read, the other answer: the species
-      is not seen. For a step that stands in for the ones a [pokedex_seen] skips
-      (ACE setup 01 withdraws a Pokémon from the PC when Magikarp is seen and
-      the purchase is skipped).
-    - [pokedex_caught:<species>]: the same read: the species is caught (the Poké
-      Ball on its row). For steps that are there to own a species (an evolution
-      for the dex: a species seen in a trainer's party is not owned).
-    - [party_slot_holds_mail:<slot>]: party slot [<slot>] (1..6) already shows
-      the Mail mark on the party screen ({!Mail_glitch_use.read_marks}). For
-      steps that give filler Mail to party slots.
-    - [party_has_species:<slug>]: the party already holds a member of species
-      [<slug>], read off the summaries ({!Party_species.read_all}). For catches
-      and prize redemptions whose member (or what it trades for) is already in
-      the party.
-    - [bag_has_item:<slug>:<min_qty>]: the bag (or Berry Pouch for berries)
-      already holds at least [<min_qty>] (>= 1) of [<slug>] ({!Bag_items.count},
-      {!Berry_pouch.count}). For one-time pickups and key items.
-    - [coins_at_least:<min>]: the Coin Case already holds at least [<min>] (>=
-      1) coins ({!Coin_case.read}; 0 when the Coin Case is not in the bag). For
-      Game Corner coin purchases.
-    - [on_map:<map>]: the player is reckoned to stand on map [<map>]
-      ({!Checkpoint_state.map_now}; not a game read, so {!Checkpoint_game}
-      answers it). For a checkpoint's opening Fly to the town the player is
-      already in: a Fly to the town it took off from lands nowhere
-      ([fly_no_landing]), and a walk is shorter. An unknown position holds not:
-      the Fly runs.
-
-    - [route12_snorlax_gone]: Route 12's bridge is visibly clear. Checked only
-      from (14, 69) facing south by {!Checkpoint_game}.
-    - [target_not_fossil] ({!Fossil_revival.skip_condition}): the run's [target]
-      option names no fossil gift ({!Fossil_revival.is_fossil_target}; not a
-      game read, so {!Checkpoint_game} answers it from the run's options). For
-      the [frlg.gift_rng] events that revive a fossil before its RNG.
-
-    Any other name holds never, as before: a plan's flag the run sets by
-    nothing. A condition that cannot be read holds not, either form, so its
-    event runs; the log says why. *)
+    when the game already holds its result (review rule R5). A condition is a
+    name below, with [:]-separated arguments where needed; [target_not_fossil]
+    is {!Fossil_revival.skip_condition}. Any other name holds never: a plan's
+    flag the run sets by nothing. A condition that cannot be read holds not, so
+    its event runs; the log says why. *)
 
 val pokedex_seen : string
-(** ["pokedex_seen"]. *)
+(** ["pokedex_seen"]: [pokedex_seen:<species>], the Kanto Pokédex has the
+    species seen or caught, read off its list ({!Pokedex_entry_steps}). *)
 
 val pokedex_not_seen : string
-(** ["pokedex_not_seen"]. *)
+(** ["pokedex_not_seen"]: the same read, the species not seen; for a step that
+    stands in for the ones a [pokedex_seen] skips. *)
 
 val pokedex_caught : string
-(** ["pokedex_caught"]. *)
+(** ["pokedex_caught"]: the same read, the species caught (the Poké Ball on its
+    row); a species seen in a trainer's party is not owned. *)
 
 val party_slot_holds_mail : string
-(** ["party_slot_holds_mail"]. *)
+(** ["party_slot_holds_mail"]: [party_slot_holds_mail:<slot>], party slot 1..6
+    shows the Mail mark ({!Mail_glitch_use.read_marks}). *)
 
 val party_has_species : string
-(** ["party_has_species"]. *)
+(** ["party_has_species"]: [party_has_species:<slug>], a party member is of that
+    species, read off the summaries ({!Party_species.read_all}). *)
 
 val bag_has_item : string
-(** ["bag_has_item"]. *)
+(** ["bag_has_item"]: [bag_has_item:<slug>:<min_qty>], the bag (the Berry Pouch
+    for berries) holds at least [<min_qty>] (>= 1) ({!Bag_items.count},
+    {!Berry_pouch.count}). *)
 
 val coins_at_least : string
-(** ["coins_at_least"]. *)
+(** ["coins_at_least"]: [coins_at_least:<min>], the Coin Case holds at least
+    [<min>] (>= 1) coins ({!Coin_case.read}; 0 with no Coin Case). *)
 
 val on_map : string
-(** ["on_map"]. *)
+(** ["on_map"]: [on_map:<map>], the player is reckoned on that map
+    ({!Checkpoint_state.map_now}, answered by {!Checkpoint_game}): a Fly to the
+    town it took off from lands nowhere. An unknown position holds not. *)
 
 val route12_snorlax_gone : string
-(** ["route12_snorlax_gone"]. *)
+(** ["route12_snorlax_gone"]: Route 12's bridge is visibly clear, checked only
+    from (14, 69) facing south by {!Checkpoint_game}. *)
 
 val on_map_arg : string -> string option
 (** The map an [on_map:<map>] condition names; [None] for any other. *)
@@ -150,12 +122,7 @@ val remembered : (string -> 'a) -> string -> 'a
     species); later asks get the first answer. *)
 
 val read_once : log:(string -> unit) -> string -> bool
-(** {!holds}, each game read cached for the checkpoint run: each species'
-    Pokédex entry once, the party's marks once, the party's species once, each
-    bag item's count once, the Coin Case's coins once, and the Route 12 bridge
-    once. A checkpoint run asks for a fresh one, so each read happens before the
-    first event whose condition names it and keeps that answer to the end of the
-    run; [pokedex_seen:magikarp] and [pokedex_not_seen:magikarp] share the one
-    read. One read instead of one per event, and an event that changes the
-    answer (buying the Magikarp a later event's [pokedex_seen:magikarp] names)
-    does not skip the events after it. *)
+(** {!holds}, each game read (a species' entry, the party's marks, a bag item's
+    count, ...) made once per checkpoint run and kept to its end, so an event
+    that changes the answer does not skip the events after it. A checkpoint run
+    asks for a fresh one. *)

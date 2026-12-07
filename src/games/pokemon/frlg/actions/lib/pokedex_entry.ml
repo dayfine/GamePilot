@@ -16,6 +16,9 @@ type game_steps = {
   log : string -> unit;
 }
 
+(* pokefirered src/pokedex_screen.c and src/list_menu.c: the list holds every
+   number from No001 to the highest seen; DOWN and UP move one row, RIGHT and
+   LEFT a page of nine, and the arrow stays on the last number. *)
 let kanto_count = 151
 let page = 9
 let max_taps = 40
@@ -29,7 +32,8 @@ let number_of species slug =
   in
   find 1 species
 
-(* Toward the target: a page while it is a page or more away. *)
+(* The arrow's row on screen depends on how it got there, so each tap goes
+   toward the target from the number read; a page while a page or more away. *)
 let direction ~from ~target =
   let gap = target - from in
   if gap >= page then Wire.Right

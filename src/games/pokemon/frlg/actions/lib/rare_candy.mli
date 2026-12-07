@@ -1,56 +1,11 @@
 (** The ["use_rare_candy"] game action: one Rare Candy from the bag on a party
-    member, then whatever its level brings ({!Level_up}, on the party menu's
-    game steps), back to the overworld. Ported from upstream's Rare Candy use
-    (Programs/RngManipulation/PokemonFRLG_RngNavigation.cpp): the bag, A on the
-    candy until the party shows, the slot, A until the level-up stats show, then
-    until the bag is back, answering each move-learn prompt (B, A: NO, then YES
-    to stop) and each evolution (B) on the way. The game's steps come as
-    {!game_steps}, so the decisions run on a fake in tests; {!Rare_candy_steps}
-    is the game's.
-
-    What one candy shows, in order (pokefirered party_menu.c,
-    [ItemUseCB_RareCandy] on; evolution_scene.c; item_use.c
-    [FieldUseFunc_RareCandy]):
-    + On a Lv 100 member, "It won't have any effect." and the party closes back
-      to the bag: nothing else.
-    + "<MON> was elevated to Lv. <L>." with the level-up fanfare; A (or B), the
-      stats window's page 1 (each stat's rise); A, page 2 (the totals); A closes
-      it ([Task_DisplayLevelUpStatsPg1], [Pg2], [Task_TryLearnNewMoves]).
-    + Then each move the species learns at that level, in learnset order
-      ([MonTryLearningNewMove]: the first call finds the level's first entry,
-      each next call takes the following entry while its level still matches, so
-      two moves at one level come one after the other). With a free slot, "<MON>
-      learned <MOVE>!" and its fanfare, A. With four moves known, "<MON> wants
-      to learn the move <MOVE>. However, <MON> already knows four moves. Should
-      a move be deleted and replaced with <MOVE>?" and the party's YES/NO box.
-      YES: "Which move should be forgotten?", A, the summary's moves page as a
-      list to forget from (the move offered on its fifth row), a move chosen
-      with A, back to the party: "1, 2, and... Poof! <MON> forgot how to use
-      <OLD>. And..." then "<MON> learned <MOVE>!". NO (or B): "Stop trying to
-      teach <MOVE>?" and the same box; YES: "<MON> did not learn the move
-      <MOVE>." and on to the next move; NO asks to delete again. A list left
-      with B asks "Stop trying to teach?" too. A move the member knows already
-      is skipped without a word.
-    + Only once no move is left, the evolution ([PartyMenuTryEvolution]): when
-      the member evolves at this level, the party menu closes (no further
-      message) and the evolution scene starts, cancellable
-      ([BeginEvolutionScene] with [canStopEvo] TRUE). "What? <MON> is
-      evolving!", then the sprites cycle; B held alone
-      ([gMain.heldKeys == B_BUTTON]) while they cycle stops it: "Huh? <MON>
-      stopped evolving!", and no move is learned. Else "Congratulations! Your
-      <MON> evolved into <NEW>!", then the new species' moves at this level,
-      asked as in a battle ("<MON> is trying to learn <MOVE>." ... "Delete a
-      move to make room for <MOVE>?", the battle's YES/NO box; B there is NO).
-      Evolving into a species past Mew without the National Pokédex cancels
-      itself.
-    + The scene, or the party menu when nothing evolved, ends back in the bag
-      ([CB2_ReturnToBagMenu], also the evolution's [gCB2_AfterEvolution]), the
-      cursor still on the candy.
-
-    Where it differs from the C++, which only ever declines and cancels: prompts
-    and evolutions follow the plan ({!Level_up}); and it starts and ends on the
-    overworld, one candy a call, where the C++ stays in the bag between candies
-    and reads the stats for its RNG search. *)
+    member, then whatever its level brings ({!Level_up}: the stats window, the
+    moves it learns at that level, then an evolution), back to the overworld.
+    Ported from upstream's Rare Candy use
+    (Programs/RngManipulation/PokemonFRLG_RngNavigation.cpp), which only ever
+    declines and cancels and stays in the bag: here the plan decides
+    ({!Level_up}), one candy a call. {!Rare_candy_steps} are the game's steps
+    (pokefirered party_menu.c [ItemUseCB_RareCandy], evolution_scene.c). *)
 
 type opened =
   | Opened  (** the bag is open on Rare Candy, or the candy was given *)

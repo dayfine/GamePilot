@@ -1,6 +1,8 @@
 open Frlg_readers
 
 let probes = Screen_facts.probes @ Start_menu.probes
+
+(* Unchecked against a recorded mGBA settle, as the free-control read is. *)
 let max_still_change = 3.0
 
 (* A B press, as the fork's story steps press text. *)
@@ -21,7 +23,8 @@ let arrived_at ~arrived (seen : Screen_state.Facts.t) m =
 module Fade_in = Frlg_overworld.Warp_fade_in
 
 (* A fade still coming up, when the settle waits fade-ins out: the game takes
-   no input yet, so it is no free control. *)
+   no input yet, so it is no free control. It first holds a dim, still screen
+   for about 33 frames, which reads as no fade: a B there is lost. *)
 let fading_in = function Some w -> Fade_in.fading w | None -> false
 
 let facts ~menu_open ~arrived ~fade_in ~last m : Screen_state.Facts.t =

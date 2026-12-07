@@ -50,6 +50,8 @@ let back_out () =
   M.fail "soft_reset_not_taken"
     "a menu or a box showed instead of the title: closed with B"
 
+(* The fork's A mash also stops at a white screen's end; no reader reads that
+   here, so it stops at the load menu alone. *)
 let to_load_menu () =
   if holds unsafe then back_out ()
   else if not (holds Load_menu.load_menu_open) then
