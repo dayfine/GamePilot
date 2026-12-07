@@ -1,6 +1,5 @@
 (** Reader: the Pokédex (opened with Minus) on its three screens the rewards are
-    claimed from (console A, 2026-12-05, 1080p, Scarlet in Traditional Chinese
-    and Violet in English): its home (the books on a shelf beside the caught and
+    claimed from (1080p): its home (the books on a shelf beside the caught and
     battled counts), a book (its entries as spines under a navy bar with the
     book's counts and title) and a book's rewards panel (X: a navy panel over
     the lower half, the rewards on a line).
@@ -9,38 +8,23 @@
     ({!Digit_shapes}); the book's title is not read as text, only as how much of
     its strip is white, to tell two books apart.
 
-    Every Pokédex screen has a white header bar (x 700 to 900, y 125 to 140:
-    (250, 253, 252), stddevs summing to 4; read as every channel 205 up and
-    stddevs summing to 20 at most). The book's bar (x 640 to 800, y 225 to 250,
-    between the battled count and the title) and the panel (x 700 to 1000, y 480
-    to 520) are navy, (32, 48, 67) and (26, 48, 70) with stddevs summing to 3 at
-    most; read as red 50 at most, green 35 to 65, blue 52 to 85, stddevs summing
-    to 12 at most. Elsewhere on these screens they are wood or spines (stddevs
-    40 up); on a Pokédex entry they are (26, 55, 88) or bluer, never met where
-    these screens are read.
+    Every Pokédex screen has a white header bar. The book's bar and the panel
+    are a flat navy (about (30, 48, 68)); elsewhere on these screens those boxes
+    show wood or spines (stddevs 40 up), and a Pokédex entry's bluer navy is
+    never met where these screens are read.
 
-    The trophy (X) has a red dot while rewards wait: x 271 to 287, y 813 to 829
-    on the book, y 343 to 359 on the panel; 71% of the box red (red 190 up,
-    green and blue 120 at most) when it shows, none when not; read as 35%. On
-    the panel the dot stays while the rewards' messages show and goes with the
-    last (Scarlet's Paldea book: 20 frames with it, then none).
+    The trophy (X) has a red dot while rewards wait, read as 35% of its box red
+    (71% when it shows, none when not). On the panel the dot stays while the
+    rewards' messages show and goes with the last.
 
-    The home is told by its caught count's dark pill, left of the number (x 1180
-    to 1210, y 345 to 355: (116, 94, 78), stddevs summing to 22; read as red 90
-    to 145, green 70 to 120, blue 58 to 100, stddevs summing to 45 at most),
-    where the book shows spines (stddevs 100 up) and the panel wood (blue 50 at
-    most). The pills sit right of the shelf's last book, so they move with the
-    number of books: those boxes are for two books (Paldea and Kitakami), and
-    224 px right for three (Blueberry too, Violet 2026-12-05: (114, 90, 72),
-    stddevs summing to 20). Three are tried first: there the two-book box is the
-    pill's rounded corner over wood ((121, 97, 79), stddevs summing to 46, just
-    past the limit), while on two books the three-book box is bare wood (red 180
-    up). A one-book shelf (no DLC) is not read: no frame of it.
+    The home is told by its caught count's dark pill, left of the number, where
+    the book shows spines and the panel wood. The pills sit right of the shelf's
+    last book, so they move with the number of books: two (Paldea and Kitakami)
+    or three (Blueberry too), 224 px further right. A one-book shelf (no DLC) is
+    not read.
 
-    The counts: on the home, right-aligned in two dark pills (two books: caught
-    x 1185 to 1287, y 352 to 390; battled 70 lower; moved with the pill); on the
-    book, left-aligned in its bar (caught x 312 to 410, battled x 492 to 600, y
-    222 to 260). *)
+    The counts: on the home, right-aligned in two dark pills; on the book,
+    left-aligned in its bar. *)
 
 type counts = {
   caught : int option;  (** Pokémon caught, [None] when unread *)
@@ -52,8 +36,7 @@ type book = {
   counts : counts;  (** the book's own counts, in its bar *)
   title_ink : float;
       (** the share of the title strip (x 760 to 1170, y 225 to 258) that is
-          white (each channel 190 up): 0.112 for Scarlet's Paldea book and 0.078
-          for its Kitakami, 0.090 and 0.176 on Violet *)
+          white (each channel 190 up), a book's own: 0.08 to 0.18 *)
   rewards_waiting : bool;  (** the trophy's red dot shows *)
 }
 (** An open book, as read on its spines' screen. *)

@@ -1,10 +1,7 @@
 (** Reader: SV battle move selection menu (slots 0..3). Uses the four stacked
     right-side move card backgrounds so it works across all game languages with
-    four [Box_color] probes.
-
-    Measured on console A (Violet, 2026-12-02, Venonat battle):
-    - Selected row (x=1760..1840): RGB (252, 201, 0), stddev sum <= 10.
-    - Unselected rows (x=1760..1840): RGB (52, 66, 84), stddev sum <= 15. *)
+    four [Box_color] probes. The selected row reads about (252, 201, 0), the
+    others about (52, 66, 84). *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** Four [Box_color] probes over the right-hand solid background of move slots 0
