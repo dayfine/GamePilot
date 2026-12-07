@@ -1,7 +1,7 @@
-(** The colours of SV's new-game menus (console A, 2026-11-30, 1080p): the
-    yellow of a highlighted row or look (mean about (220 to 245, 192 to 194, 0
-    to 26)), the dark blue behind the others (about (23 to 30, 44 to 53, 68 to
-    89)) and the light grey inside a look's circle (about (225, 236, 234)). *)
+(** The colours of SV's new-game menus (1080p): the yellow of a highlighted row
+    or look (mean about (220 to 245, 192 to 194, 0 to 26)), the dark blue behind
+    the others (about (23 to 30, 44 to 53, 68 to 89)) and the light grey inside
+    a look's circle (about (225, 236, 234)). *)
 
 val yellow : Switch.Solid_color.stats -> bool
 (** Red 200 up, green 150 to 250, blue 80 at most. *)
@@ -15,8 +15,7 @@ val light_grey : Switch.Solid_color.stats -> bool
 val slate : Switch.Solid_color.stats -> bool
 (** The main menu's unhighlighted rows (about (70 to 81, 84 to 86, 89)): every
     channel under 110, blue within 60 of red (grey to blue, not brown; 46 over a
-    dark blue background, console A 2026-11-30), stddevs summing to 40 at most.
-*)
+    dark blue background), stddevs summing to 40 at most. *)
 
 (** A menu row's or look's reading. *)
 type row =

@@ -1,8 +1,5 @@
-(* 02.21's console run (2026-12-06, Scarlet, day) stood on Area One Central's
-   Pokémon Center with four wild Pokémon icons in the ring: the whole ring
-   matched (541, 896) at 0.34, the masked ring (601, 900) at 0.93. On 02.20's
-   clean night run the masked match never moved and scored the same or
-   higher. *)
+(* Wild Pokémon icons in the ring pull a whole-ring match off the player; the
+   ring is matched again with them masked. *)
 
 type rule = { dark : int; reach : int; weak_score : float; min_move : float }
 

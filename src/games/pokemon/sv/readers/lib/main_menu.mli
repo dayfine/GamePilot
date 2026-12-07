@@ -1,9 +1,8 @@
 (** Reader: SV's main menu (X) as the tutorial shows it, two rows, Options and
-    Save, in a slate panel at the right (console A, English, 2026-11-30, 1080p).
-    The highlighted row is a yellow bar, the other slate; a row is told by a
-    strip near the bar's right end (x 1700 to 1780, y 265 to 295 for Options, 80
-    lower for Save). The full menu after the tutorial has more rows and is not
-    read here. *)
+    Save, in a slate panel at the right (1080p). The highlighted row is a yellow
+    bar, the other slate; a row is told by a strip near the bar's right end (x
+    1700 to 1780, y 265 to 295 for Options, 80 lower for Save). The full menu
+    after the tutorial has more rows and is not read here. *)
 
 val rows : int
 (** How many rows the tutorial's menu has, and so how many strips are read: 2.

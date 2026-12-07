@@ -1,9 +1,8 @@
 (** Reader: where the main menu's cursor is once the story has opened all of it
-    (console A, 2026-12-05, 1080p, Scarlet in Traditional Chinese and Violet in
-    English): on the lead party card at the left, or on one of the six rows at
-    the right, Bag first (Bag, Boxes, Picnic, Poké Portal, Options, Save). The
-    menu keeps the row it was left on, so a run reads the cursor before it
-    presses.
+    (1080p, any language): on the lead party card at the left, or on one of the
+    six rows at the right, Bag first (Bag, Boxes, Picnic, Poké Portal, Options,
+    Save). The menu keeps the row it was left on, so a run reads the cursor
+    before it presses.
 
     The highlighted place is a yellow bar, read on a strip near its end as
     {!Menu_highlight} reads it: the party card's (x 250 to 330, y 175 to 200;

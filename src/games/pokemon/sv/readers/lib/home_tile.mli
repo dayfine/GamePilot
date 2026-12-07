@@ -1,8 +1,8 @@
 (** Reader: Scarlet's or Violet's tile on the Switch's HOME menu, by HOME's
-    title over the row ({!Switch.Home_title}): its last character on console A's
-    HOME in Traditional Chinese, 朱 for Scarlet ("寶可夢 朱"), 紫 for Violet ("寶可夢
-    紫"). The titles are Chinese text: a console whose HOME shows another
-    language finds neither tile. *)
+    title over the row ({!Switch.Home_title}): its last character on a HOME in
+    Traditional Chinese, 朱 for Scarlet ("寶可夢 朱"), 紫 for Violet ("寶可夢 紫"). The
+    titles are Chinese text: a console whose HOME shows another language finds
+    neither tile. *)
 
 (** The two games. *)
 type game =
@@ -10,8 +10,8 @@ type game =
   | Violet  (** Pokémon Violet, 紫. *)
 
 val title_template : game -> string
-(** From the repo root, cut from console A's HOME with the cursor on the game's
-    tile (2026-11-30), 45x44: Scarlet's 朱 at (832, 218)
+(** From the repo root, cut from HOME with the cursor on the game's tile, 45x44:
+    Scarlet's 朱 at (832, 218)
     (["src/games/pokemon/sv/assets/new-game/switch-home-title-scarlet-zh-Hant.png"]),
     Violet's 紫 at (426, 218) (["...-violet-zh-Hant.png"]). *)
 

@@ -42,7 +42,7 @@ type band = {
   blue_hi : float;
 }
 
-(* Violet's purple and Scarlet's orange, each with room around console A's
+(* Violet's purple and Scarlet's orange, each with room around the measured
    means. *)
 let purple =
   {

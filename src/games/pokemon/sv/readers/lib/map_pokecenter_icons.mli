@@ -12,12 +12,9 @@
     template's, a score under 100. The cursor's red ring is too thin for the
     fill; a Tera Raid's red star scores 125 or more.
 
-    On 1080p frames of the map (two after a long fly, A's menu open) the icons
-    score 32 to 62, and 34 to 68 with their colours shifted
-    (dev/reader_fixtures/shift_frame.py's nine shifts); every one reads. On
-    640-wide run frames, blurred, they score 70 to 81, a few 116; shifted, some
-    are lost but nothing else reads. The cursor's pieces and the Tera Raid star
-    score 105 or more or fail the aspect or fill.
+    At 1080p the icons score 68 at most, colours shifted included; on blurred
+    640-wide run frames up to 81, a few lost. The cursor's pieces and the Tera
+    Raid star score 105 or more or fail the aspect or fill.
 
     Where it differs: the fork's least blob is 350 pixels; this takes 200, so a
     640-wide run frame's blurred icon reaches the matcher (the matcher, not the

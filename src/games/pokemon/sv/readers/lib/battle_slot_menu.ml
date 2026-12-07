@@ -42,15 +42,11 @@ let navy_g_max = 95.
 let navy_b_min = 50.
 let navy_b_max = 120.
 
-(* The rows are translucent: over the bright Blueberry battle court (a double
-   battle, console A, 2026-12-05) they read anywhere from (44, 80, 104) to
-   (114, 133, 143) as the menu fades in and the camera moves, too bright for
-   the dark navy range. What stays is the order of the channels: plainly blue,
-   blue over green over red. The grey-red floor behind Katy's Gym battle
-   ((82, 61, 63), (76, 68, 77)) stays out. Over the Asado Desert's sand
-   (02.29's verification, 2026-12-06, Scarlet, a wild Rufflet) the rows read
-   (78, 86, 94) to (77, 85, 92): warmer, the margins narrower (blue over red by
-   16, green over red by 8), the order the same. *)
+(* The rows are translucent: over a bright battle court they read anywhere
+   from (44, 80, 104) to (114, 133, 143) as the menu fades in and the camera
+   moves, too bright for the dark navy range. What stays is the order of the
+   channels: blue over green over red, by as little as 16 and 8 over sand. A
+   grey-red gym floor ((82, 61, 63), (76, 68, 77)) stays out. *)
 let lit_r_max = 140.
 let lit_b_max = 200.
 let lit_b_over_r = 12.
@@ -67,13 +63,11 @@ let is_lit_navy (c : Wire.rgb) =
   && c.g -. c.r >= lit_g_over_r
   && c.b -. c.g >= lit_b_over_g
 
-(* Over orange sand the translucent rows lose their blue: they read grey,
-   (78, 80, 82) to (76, 68, 69), even or a little red, so no channel order
-   holds. What stays is a dark, even patch: channels at most 90 and within
-   about 11 of each other, the stddevs summing to about 9. A grey-red gym
-   floor ((82, 61, 63), (76, 68, 77)) is as dark and as neutral but textured,
-   its stddevs summing to 21.5 or more, so the stddev keeps it out where the
-   hue cannot. *)
+(* Over orange sand the translucent rows lose their blue and read grey, so no
+   channel order holds. What stays is a dark, even patch: channels at most 90
+   and within about 11 of each other, the stddevs summing to about 9. A
+   grey-red gym floor is as dark and as neutral but textured (stddevs summing
+   to 21.5 or more), so the stddev keeps it out where the hue cannot. *)
 type dark_limits = {
   channel_max : float;
   spread_max : float;

@@ -43,9 +43,7 @@ val reference_pgm : reference -> Gray_pgm.t
 
 val min_score : float
 (** Minimum NCC score accepted by {!read} (0.28; clean overworld frames score
-    0.55 to 0.87, frames with a Tera Raid crystal and flypoint icon inside the
-    ring scored 0.30 to 0.38 before icons were left out of weak matches, and
-    false peaks stay below 0.25). *)
+    0.55 to 0.87, false peaks stay below 0.25). *)
 
 val read_match :
   ?around:point * float ->
