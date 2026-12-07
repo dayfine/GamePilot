@@ -1,0 +1,98 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "the fork's checkpoint 51 (AutoStory Segment 22, PokemonSV_AutoStory_Segment_22.cpp)",
+    "notes": "Starts where 05.04 ends: at the Levincia (South) Pokecenter. Flies in place first, so the town's wild Pokemon are placed anew. Then walks the fork's line as a route on levincia_south: west, then north-north-east up the long street (the fork's three map markers: west, (+0.331, +1), (+1, +0.336)) past the corner of the building south of the gym, and pushes east-north-east into the gym, side-stepping along its glass front to the door. Where it differs: map points where the fork holds timed walks on map markers (the town's markers hide the minimap's N, which a timed walk's turns need); a door probe where the fork steps up-left when its walk stalls; and no talk at the gym (the fork walks on until Hassel's and Rika's talk; in the gym's lobby no talk starts, and the fork's next checkpoint starts at the receptionist). Ends in the gym's lobby, in front of the receptionist's counter."
+  },
+  "checkpoint": {
+    "id": "05.05-levincia-gym-arrival",
+    "title": "Walk through Levincia into the gym",
+    "events": [
+      {
+        "id": "clear_minimap",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "fly to the Levincia (South) Pokecenter's flypoint, where the player stands: wild Pokemon's icons around the Pokecenter can hide the minimap's N, and a landing places them anew",
+        "args": {}
+      },
+      {
+        "id": "walk_to_gym",
+        "kind": "walk",
+        "why": "on foot along the fork's line through Levincia: west past the Pokecenter, then north-north-east up the long street past the corner of the building south of the gym (a push toward the gym from the street below it meets that building's hedge, where the fork steps up-left)",
+        "args": {
+          "map": "levincia_south",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "levincia_street_01",
+              "to": [1010, 446],
+              "radius": 6
+            },
+            {
+              "name": "levincia_street_02",
+              "to": [1008, 430],
+              "radius": 6
+            },
+            {
+              "name": "levincia_street_03",
+              "to": [1013, 415],
+              "radius": 6
+            },
+            {
+              "name": "levincia_street_04",
+              "to": [1019, 398],
+              "radius": 6
+            },
+            {
+              "name": "levincia_street_05",
+              "to": [1025, 381],
+              "radius": 6
+            },
+            {
+              "name": "levincia_street_06",
+              "to": [1031, 364],
+              "radius": 6
+            },
+            {
+              "name": "levincia_street_07",
+              "to": [1037, 348],
+              "radius": 6
+            },
+            {
+              "name": "levincia_street_08",
+              "to": [1041, 336],
+              "radius": 5
+            }
+          ]
+        }
+      },
+      {
+        "id": "into_gym",
+        "kind": "walk",
+        "why": "east to the gym's glass doors (the red mat), then through them: the push side-steps along the glass until the minimap goes; at 71 degrees, the fork's heading from its own spot, the push from here meets the glass left of the doors and side-steps on past the pillar",
+        "args": {
+          "legs": [
+            [85.0, 400]
+          ],
+          "end": "enter_door"
+        }
+      },
+      {
+        "id": "lobby_banner",
+        "kind": "mash_until_overworld",
+        "why": "B through the gym's banner that can show on the way in, to the lobby's overworld (B, so no talk with the receptionist starts)",
+        "args": {
+          "button": "B"
+        }
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the gym's lobby, in front of the receptionist"
+      }
+    ]
+  }
+}
