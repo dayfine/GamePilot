@@ -1,8 +1,10 @@
 (* Wooloo_board on frames of Turffield's Gym mission (regen_fixture.sh):
-   images/board holds 1080p captures of pen 3, the board reading 17/20 from
-   near the mat to the pen's south, cut at the top, and a shadow with no board,
-   and Wooloo frames reading 00/20 (pen 1) and 16/20, each kept only around the
-   board or the shadow. fixtures/board.probes.jsonl holds their dark blobs,
+   images/board holds 1080p captures of pen 3: the board reading 17/20 from
+   the pen's middle and its south, 03/20 seen at a slant from the west wall
+   (where every digit is narrow, and 03 and 20 once read as 1 and 11), 00/20
+   from the east, the board cut at the top and a shadow with no board, and
+   Wooloo frames reading 00/20 and 16/20, each kept only around the board or
+   the shadow. fixtures/board.probes.jsonl holds their dark blobs,
    fixtures/board.gray.probes.jsonl the grey pixels of each candidate. Every
    frame reads its count or nothing, never another. Each read also holds with
    its greys scaled by 0.9 and 1.1, moved by 12 either way and taken 10% toward
@@ -31,17 +33,20 @@ let read image =
   Wooloo_board.read m (Wooloo_board.candidates m)
 
 let seventeen = Some { Wooloo_board.herded = 17; total = 20 }
+let three = Some { Wooloo_board.herded = 3; total = 20 }
 
 let expected =
   [
     ("count-00.jpg", Some { Wooloo_board.herded = 0; total = 20 });
     ("count-16.jpg", Some { herded = 16; total = 20 });
     ("cut-at-top.jpg", None);
+    ("east-00.jpg", Some { herded = 0; total = 20 });
     ("far-south.jpg", seventeen);
     ("far.jpg", seventeen);
-    ("mid.jpg", seventeen);
-    ("near.jpg", seventeen);
     ("none-east-of-mat.jpg", None);
+    ("slant-03-far.jpg", three);
+    ("slant-03-mid.jpg", three);
+    ("slant-03-near.jpg", three);
   ]
 
 let show = function

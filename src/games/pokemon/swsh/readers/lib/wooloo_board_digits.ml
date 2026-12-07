@@ -10,6 +10,7 @@ type limits = {
   glyphs : int;
   slash_lean : float;
   one_aspect : float;
+  one_share : float;
   segment_on : float;
   segment_off : float;
 }
@@ -23,6 +24,7 @@ let limits =
     glyphs = 5;
     slash_lean = 0.12;
     one_aspect = 0.2;
+    one_share = 0.6;
     segment_on = 0.4;
     segment_off = 0.22;
   }
@@ -155,11 +157,18 @@ let lit_segments g s ~min_x ~width =
   if List.mem None marks then None
   else Some (String.of_seq (List.to_seq (List.filter_map Fun.id marks)))
 
-let digit s g =
+(* The glyph's left edge and width, sheared by [s]. *)
+let span s g =
   let xs = List.map (sheared g s) g.pts in
   let min_x = List.fold_left Float.min Float.infinity xs in
-  let width = List.fold_left Float.max Float.neg_infinity xs -. min_x +. 1. in
-  if width /. float_of_int (height g) <= limits.one_aspect then Some 1
+  (min_x, List.fold_left Float.max Float.neg_infinity xs -. min_x +. 1.)
+
+let digit s ~widest g =
+  let min_x, width = span s g in
+  if
+    width /. float_of_int (height g) <= limits.one_aspect
+    && width <= limits.one_share *. widest
+  then Some 1
   else
     Option.bind (lit_segments g s ~min_x ~width) (fun face ->
         List.assoc_opt face faces)
@@ -167,7 +176,10 @@ let digit s g =
 let base = 10
 
 let both_numbers s digits =
-  match List.map (digit s) digits with
+  let widest =
+    List.fold_left (fun w g -> Float.max w (snd (span s g))) 0. digits
+  in
+  match List.map (digit s ~widest) digits with
   | [ Some a; Some b; Some c; Some d ] -> Some ((a * base) + b, (c * base) + d)
   | _ -> None
 

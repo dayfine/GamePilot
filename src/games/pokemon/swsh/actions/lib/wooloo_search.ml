@@ -4,27 +4,46 @@ type mode = Herding | Searching
 type t = {
   first : count option;
   last : count option;
+  pending : count option;
   since_read : int;
   empty_looks : int;
   mode : mode;
 }
 
 let start =
-  { first = None; last = None; since_read = 0; empty_looks = 0; mode = Herding }
+  {
+    first = None;
+    last = None;
+    pending = None;
+    since_read = 0;
+    empty_looks = 0;
+    mode = Herding;
+  }
 
 let read_every = 4
 let empty_before_search = 3
-let due t ~mat_in_view = mat_in_view || t.since_read + 1 >= read_every
+
+let due t ~mat_in_view =
+  mat_in_view || t.pending <> None || t.since_read + 1 >= read_every
 
 let read_line (c : count) =
   Printf.sprintf "SwSh herd: board %d/%d, %d left." c.herded c.total
     (c.total - c.herded)
 
-let read t = function
-  | Some c ->
-      let first = if t.first = None then Some c else t.first in
-      ({ t with first; last = Some c; since_read = 0 }, Some (read_line c))
-  | None -> ({ t with since_read = 0 }, None)
+let unconfirmed_line (c : count) =
+  Printf.sprintf "SwSh herd: board %d/%d read once; waiting for a second read."
+    c.herded c.total
+
+let confirmed t c =
+  let first = if t.first = None then Some c else t.first in
+  ({ t with first; last = Some c; pending = None }, Some (read_line c))
+
+let read t count =
+  let t = { t with since_read = 0 } in
+  match count with
+  | Some c when t.pending = Some c || t.last = Some c -> confirmed t c
+  | Some c -> ({ t with pending = Some c }, Some (unconfirmed_line c))
+  | None -> (t, None)
 
 let board t ~mat_in_view ~read:read_board =
   if due t ~mat_in_view then read t (read_board ()) else (t, None)

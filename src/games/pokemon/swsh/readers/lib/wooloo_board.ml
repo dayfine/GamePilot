@@ -1,5 +1,6 @@
 type count = { herded : int; total : int }
 
+let pen_total = 20
 let probe_id = "swsh.wooloo_board"
 
 let whole_frame : Switch.Native_box.t =
@@ -104,7 +105,6 @@ let read m cs =
   match counts with
   | first :: rest
     when List.for_all (( = ) first) rest
-         && first.herded <= first.total
-         && first.total > 0 ->
+         && first.total = pen_total && first.herded <= pen_total ->
       Some first
   | _ -> None

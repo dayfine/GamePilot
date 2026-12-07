@@ -14,9 +14,10 @@
 #   the herd: the last pen's mat, a pen done, bright dirt, the bales'
 #   cutscene), with the Wooloo, mat and bales probes;
 # - fixtures/board.probes.jsonl, the count board's dark blobs on
-#   images/board/*.jpg (1080p captures at JPEG quality 80, the board near the
-#   mat to the pen's south, cut at the top and a shadow without it, and two
-#   Wooloo frames, count-00 and count-16, each kept only around the board or
+#   images/board/*.jpg (1080p captures at JPEG quality 80: the board from the
+#   pen's middle and south, at a slant from the west wall and from the east,
+#   cut at the top, a shadow without it, and two Wooloo frames, count-00 and
+#   count-16, each kept only around the board or
 #   the shadow, 10 px more each side, the rest flat mid-grey, saved as optimized
 #   progressive JPEG);
 #   fixtures/board.gray.probes.jsonl, the grey probes of each frame's

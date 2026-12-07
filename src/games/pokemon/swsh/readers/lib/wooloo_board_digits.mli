@@ -14,7 +14,9 @@
     four's, the digits' slant, by at least 0.12.
 
     How a digit reads, sheared upright by the digits' slant: a 1 when it is at
-    most 0.2 as wide as tall (the face's 1 is a stem with a short flag).
+    most 0.2 as wide as tall and at most 0.6 as wide as the widest of the four
+    (the face's 1 is a stem with a short flag; seen at a slant from the side,
+    every digit is narrow, and only the 1 is much narrower than the others).
     Otherwise by its segments: the share of each segment's area that is ink, on
     at 0.4 and more, off at 0.22 and less, with any segment between those
     reading no digit. The segments lie in bands of the height (top 0 to 0.15,

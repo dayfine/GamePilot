@@ -2,13 +2,15 @@
     ({!Swsh_readers.Wooloo_board}) and the herd's search for wool out of view.
     New code, no fork counterpart.
 
-    The herd reads the board every 4 looks, and on every look with the mat in
-    view, keeping the last count it read (the first is the count the pen started
-    at). When the board says Wooloo are left and 3 looks in a row show no wool
-    to chase, the herd searches: it starts a new sweep, which walks back to the
-    pen's south end and up its lanes from there, rather than walking on toward
-    the mat. The search ends when wool shows again. A board never read leaves
-    the herd as it was; the pen's end stays its bales' fall. *)
+    The herd reads the board every 4 looks, on every look with the mat in view,
+    and on the look after a count it has read only once. A count holds once two
+    reads in a row agree (or a read agrees with the count held); the herd keeps
+    the last such count (the first is the count the pen started at, 00/20 when
+    the pen is new). When the board says Wooloo are left and 3 looks in a row
+    show no wool to chase, the herd searches: it starts a new sweep, which walks
+    back to the pen's south end and up its lanes from there, rather than walking
+    on toward the mat. The search ends when wool shows again. A board never read
+    leaves the herd as it was; the pen's end stays its bales' fall. *)
 
 type count = Swsh_readers.Wooloo_board.count
 (** The board's numbers. *)
@@ -20,7 +22,8 @@ type mode =
 
 type t = {
   first : count option;  (** The first count read. *)
-  last : count option;  (** The last count read. *)
+  last : count option;  (** The last count confirmed. *)
+  pending : count option;  (** A count read once, not yet confirmed. *)
   since_read : int;  (** Looks since the board was last read. *)
   empty_looks : int;  (** Looks in a row with no wool to chase. *)
   mode : mode;
@@ -34,8 +37,10 @@ val due : t -> mat_in_view:bool -> bool
 (** Whether this look reads the board. *)
 
 val read : t -> count option -> t * string option
-(** Note a board read (taken when {!due}), and its log line,
-    ["SwSh herd: board 17/20, 3 left."]; none when the board did not read. *)
+(** Note a board read (taken when {!due}), and its log line:
+    ["SwSh herd: board 17/20, 3 left."] when it holds,
+    ["SwSh herd: board 17/20 read once; waiting for a second read."] when it
+    does not yet; none when the board did not read. *)
 
 val board :
   t -> mat_in_view:bool -> read:(unit -> count option) -> t * string option

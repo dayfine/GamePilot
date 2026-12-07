@@ -1,8 +1,9 @@
 (** The count board beside the mat of each pen of Turffield's Gym mission: a
-    dark display in a light wooden arrow, reading the Wooloo herded so far over
-    the mission's total ("17/20"), the count running on across the pens. Its
-    place and size on screen change with the player's distance, so it is read in
-    two steps, over two frames. New code, no fork counterpart.
+    dark display in a light wooden arrow, reading the Wooloo on this pen's mat
+    over the 20 the pen needs ("17/20"). Each pen starts at 00/20 and its bales
+    fall at 20/20; the count goes down when the Yamper drive Wooloo off the mat.
+    Its place and size on screen change with the player's distance, so it is
+    read in two steps, over two frames. New code, no fork counterpart.
 
     First a [core.find@1] probe over the whole picture finds dark red blobs (red
     at most 80, green and blue at most 40, 300 pixels or more): the display's
@@ -15,11 +16,14 @@
     size and 4 pixels on each side, gives the grey pixels its ink
     ({!Wooloo_board_ink}) and numbers ({!Wooloo_board_digits}) are read from.
     The count reads when at least one candidate reads, the ones that read agree,
-    and the first number is at most the second. *)
+    the second number is 20 and the first at most 20. *)
 
 type count = { herded : int; total : int }
-(** The board's numbers: the Wooloo herded so far (left of the slash) and the
-    mission's total (right of it). *)
+(** The board's numbers: the Wooloo on the pen's mat (left of the slash) and the
+    pen's total, 20 (right of it). *)
+
+val pen_total : int
+(** 20: every pen's total, the only one the board reads. *)
 
 val probe_id : string
 (** The [core.find@1] probe's id. *)
