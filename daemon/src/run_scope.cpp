@@ -13,6 +13,7 @@ namespace gamepilot {
 
 namespace {
 
+// Recorded frames: one a second, 640 wide (Watch-Page.md, Recording).
 constexpr double kRecordEveryMs = 1000;
 constexpr int kRecordWidth = 640;
 

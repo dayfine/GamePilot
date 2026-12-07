@@ -22,7 +22,6 @@ RpcError backend_error(const std::exception& error) {
 constexpr double kMaxLagMs = 250;
 // Longest wait between two network polls while pacing.
 constexpr double kMaxPollMs = 50;
-// Recorded frames: one a second, 640 wide (Watch-Page.md, Recording).
 // Longest wait for a captured frame before the live loop polls the network
 // and the input schedule again.
 constexpr double kLivePollMs = 5;

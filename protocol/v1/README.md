@@ -474,8 +474,9 @@ A daemon that serves many runs (a console's session) keeps each run's records in
 the connection drives, as `--record-on-input`). From that `hello` until the connection closes:
 
 - the connection's wire log lines, and the daemon's own lines (keep-awake), go to `folder/wire.jsonl`
-  (opened for append) and not to the daemon's own log; `t_ms` and `seq` go on from the daemon's, so a
-  run's log does not start near 0, and replay takes its clock from the log;
+  (opened for append) as well as to the daemon's own log, which with `--session-log` leaves out the
+  run's lines; `t_ms` and `seq` go on from the daemon's, so a run's log does not start near 0, and
+  replay takes its clock from the log;
 - the watch notes go to `folder` (`daemon.json`, `watch_plan.json`, `watch_run.json`,
   `watch_log.jsonl`), as with `--run-folder`;
 - frames are recorded to `folder/frames` by `record`, in place of the daemon's own recording.

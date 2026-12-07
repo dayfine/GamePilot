@@ -332,9 +332,11 @@ type call = Jsonrpc_call.call =
       (** (v1.23) every button released and the daemon ended: its holder's way
           to stop it on every platform *)
   | Keepawake_set of { seconds : int; key : string }
-  | Viewport_set of { viewport : string }
       (** (v1.26) the keep-awake in force from now: [key] after [seconds] with
           no input, 0 = off; its holder's, on a connection of its own *)
+  | Viewport_set of { viewport : string }
+      (** (v1.29) where the game picture sits from now on, a [--viewport] value,
+          for the [hello]s and [subscribe]s that follow *)
 
 type request = Jsonrpc.request = { id : int; call : call }
 (** A call with the id its response will carry. *)

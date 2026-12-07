@@ -1,6 +1,6 @@
 (** The daemon's [viewport.set] method (protocol/v1, v1.29): where the game
     picture sits in the frame from now on, for the [hello]s and [subscribe]s
-    that follow, as the console's run slot holder pushes it at its start. *)
+    that follow. *)
 
 type json = Yojson.Safe.t
 (** A decoded JSON value: a [viewport.set] result. *)

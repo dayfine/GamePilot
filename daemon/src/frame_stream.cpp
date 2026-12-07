@@ -248,8 +248,6 @@ int FrameStream::part_key(int width) const {
   return frame_cols_ <= kSmallFrameWidth ? 0 : std::min(width, frame_cols_);
 }
 
-// On the worker: the frame as a 640-wide JPEG in frames/, and its line in the
-// index. A frame that cannot be written is reported once and skipped.
 // On the worker: a new folder's counts and cap start again, its numbering
 // after the frames its index already lists.
 void FrameStream::start_recording_into(
@@ -267,6 +265,8 @@ void FrameStream::start_recording_into(
   total_recorded_bytes_ = 0;
 }
 
+// On the worker: the frame as a JPEG in the job's frames/, and its line in the
+// index. A frame that cannot be written is reported once and skipped.
 void FrameStream::record(const cv::Mat& frame, std::int64_t seq,
                          const RecordJob& job) {
   if (job.to != recording_into_) {
