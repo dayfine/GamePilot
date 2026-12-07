@@ -1,6 +1,7 @@
 (* Sv_readers.Battle_move_menu: detects slots 0..3 when one row is SV yellow
    and at least one other row is solid SV dark navy (supporting 2- to 4-move
-   sets), and rejects non-move screens.
+   sets), or no row is yellow and one PP pill is red (the cursor on a move
+   with 0 PP), and rejects non-move screens.
 
    Fakes: [measurements_of_slots] builds synthetic [Wire.Color_stats] probe
    results standing in for the daemon's four [Box_color] probes. *)
@@ -54,6 +55,36 @@ let measurements_of_slots rows : Effects.measurements =
     t_ms = 0.;
     probes =
       List.mapi (fun i v -> (Printf.sprintf "sv.battle_move_menu.%d" i, v)) rows;
+  }
+
+(* Clive's battle (05.01 testing-3, Scarlet, 2026-12-07): the cursor on a
+   move with 0 PP. Its row greyed, not yellow; its PP pill dark red with red
+   digits. The other pills dark with white digits. *)
+let greyed_row = stats (49.1, 70.6, 65.1) 2.5
+
+let red_pill =
+  Wire.Color_stats
+    {
+      mean = { r = 151.2; g = 69.1; b = 67.3 };
+      stddev = { r = 64.8; g = 16.7; b = 14.1 };
+    }
+
+let white_pill =
+  Wire.Color_stats
+    {
+      mean = { r = 138.5; g = 154.5; b = 159.2 };
+      stddev = { r = 89.7; g = 81.2; b = 78.3 };
+    }
+
+let with_pills rows pills : Effects.measurements =
+  let m = measurements_of_slots rows in
+  {
+    m with
+    probes =
+      m.probes
+      @ List.mapi
+          (fun i v -> (Printf.sprintf "sv.battle_move_menu.pp.%d" i, v))
+          pills;
   }
 
 let test_each_slot _ =
@@ -124,6 +155,63 @@ let test_non_move_rejected _ =
     (Battle_move_menu.read { seq = 1; t_ms = 0.; probes = [] })
     is_none
 
+let test_zero_pp_cursor _ =
+  let clive_pills = [ red_pill; white_pill; white_pill; white_pill ] in
+  assert_that
+    (Battle_move_menu.read
+       (with_pills [ greyed_row; navy; navy; navy ] clive_pills))
+    (is_some_and (equal_to ~printer:string_of_int 0));
+  assert_that
+    (Battle_move_menu.read
+       (with_pills
+          [ navy; navy; greyed_row; navy ]
+          [ white_pill; white_pill; red_pill; white_pill ]))
+    (is_some_and (equal_to ~printer:string_of_int 2));
+  (* The cursor moved off it: the yellow row is the cursor. *)
+  assert_that
+    (Battle_move_menu.read
+       (with_pills [ greyed_row; yellow; navy; navy ] clive_pills))
+    (is_some_and (equal_to ~printer:string_of_int 1))
+
+let test_zero_pp_rejected _ =
+  (* Two moves with 0 PP: the cursor could be on either. *)
+  assert_that
+    (Battle_move_menu.read
+       (with_pills
+          [ greyed_row; navy; navy; navy ]
+          [ red_pill; red_pill; white_pill; white_pill ]))
+    is_none;
+  (* No pill red: no menu without a yellow row. *)
+  assert_that
+    (Battle_move_menu.read
+       (with_pills
+          [ greyed_row; navy; navy; navy ]
+          [ white_pill; white_pill; white_pill; white_pill ]))
+    is_none;
+  (* A red patch where a pill would be, over rows that are not rows. *)
+  assert_that
+    (Battle_move_menu.read
+       (with_pills
+          [ navy; grass; grass; grass ]
+          [ red_pill; white_pill; white_pill; white_pill ]))
+    is_none;
+  (* An orange icon (a summary page's, 02.33 testing-1): green and blue
+     apart. *)
+  assert_that
+    (Battle_move_menu.read
+       (with_pills [ navy; navy; navy; navy ]
+          [
+            white_pill;
+            white_pill;
+            white_pill;
+            Wire.Color_stats
+              {
+                mean = { r = 187.0; g = 88.0; b = 25.0 };
+                stddev = { r = 40.0; g = 9.0; b = 20.0 };
+              };
+          ]))
+    is_none
+
 let () =
   run_test_tt_main
     ("Sv_readers.Battle_move_menu"
@@ -136,4 +224,6 @@ let () =
            "grey rows over the orange sand" >:: test_rows_over_orange_sand;
            "accepts 2-move partial list" >:: test_partial_moveset;
            "rejects non-move combinations" >:: test_non_move_rejected;
+           "the cursor on a move with 0 PP" >:: test_zero_pp_cursor;
+           "red pills that are no 0-PP cursor" >:: test_zero_pp_rejected;
          ])
