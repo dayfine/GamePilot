@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.05-turffield-geoglyph --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.06-turffield-gym-entry --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -85,8 +85,9 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.03-galar-mine-bede | Galar Mine to Bede |
 | 04.04-route-4-to-turffield | Route 4 to Turffield |
 | 04.05-turffield-geoglyph | Turffield's geoglyph, Sonia and Hop, into the stadium |
+| 04.06-turffield-gym-entry | Register for Turffield's Gym mission and enter its field |
 
-<!-- plans: 0a9a1798463d -->
+<!-- plans: 9c8a636689c1 -->
 <!-- /generated -->
 
 ## When it stops

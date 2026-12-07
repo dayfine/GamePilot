@@ -248,6 +248,7 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     read_position =
       (fun ~map:_ ~last:_ -> assert_failure "unexpected position read");
     read_battle_slot = (fun () -> assert_failure "unexpected battle read");
+    read_map_position = (fun ~map:_ ~around:_ -> None);
     read_north_by_map = (fun () -> None);
     read_move_slot = (fun () -> assert_failure "unexpected move read");
     read_pokecenter_icons = (fun () -> assert_failure "unexpected icon read");
@@ -336,6 +337,7 @@ let recording_game_steps () =
       read_position =
         (fun ~map:_ ~last:_ -> assert_failure "unexpected position read");
       read_battle_slot = (fun () -> assert_failure "unexpected battle read");
+      read_map_position = (fun ~map:_ ~around:_ -> None);
       read_north_by_map = (fun () -> None);
       read_move_slot = (fun () -> assert_failure "unexpected move read");
       read_pokecenter_icons = (fun () -> assert_failure "unexpected icon read");
@@ -486,6 +488,7 @@ let refusing_game_steps () =
       read_position =
         (fun ~map:_ ~last:_ -> assert_failure "unexpected position read");
       read_battle_slot = (fun () -> assert_failure "unexpected battle read");
+      read_map_position = (fun ~map:_ ~around:_ -> None);
       read_north_by_map = (fun () -> None);
       read_move_slot = (fun () -> assert_failure "unexpected move read");
       read_pokecenter_icons = (fun () -> assert_failure "unexpected icon read");

@@ -1,7 +1,9 @@
 (** A walk's position reads checked against where the player can be
     ({!Map_walk}): a read farther than a hold could reach is a misread and is
-    read again, unless it comes back at the same spot, and a first read far from
-    the plan's start or first waypoint gives way to them. *)
+    read again, unless it comes back at the same spot; a read far from where the
+    hold should have taken the player is read again, then checked on the map
+    ({!Map_check}); and a first read far from the plan's start or first waypoint
+    gives way to them. *)
 
 type game_steps = {
   read_position :
@@ -9,6 +11,11 @@ type game_steps = {
     (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
       (** Read the player's position on the route's map, searching near [last]
           first. *)
+  read_on_map :
+    around:Stick_walk.Map_leg.point * float ->
+    (Stick_walk.Map_leg.point, Engine_run.Failure.cause) result;
+      (** Open the map and read the player's position there within [radius] of
+          [hint] ([~around:(hint, radius)], {!Map_check.read}). *)
   wait_ms : int -> unit;  (** Pause before reading again. *)
   log : string -> unit;  (** Log a progress line. *)
 }
@@ -56,3 +63,26 @@ val start_at :
 (** A walk's first read with a plan start: the start wins over a read more than
     30 px from it (minimap icons can throw the first read off). The read after
     the first hold corrects a wrong start through {!read_near}. *)
+
+val reckon_tolerance_px : hold_px:float -> float
+(** How far (in map px) a read after a hold of [hold_px] may lie from the hold's
+    dead-reckoned end ({!Dead_reckoning.reckon}): 0.35 of [hold_px], at least
+    25. *)
+
+val check_reckoned :
+  game_steps ->
+  reach:float ->
+  from:Stick_walk.Map_leg.point ->
+  reckoned:Stick_walk.Map_leg.point ->
+  hold_px:float ->
+  Stick_walk.Map_leg.point ->
+  (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result
+(** [check_reckoned steps ~reach ~from ~reckoned ~hold_px p]: the read [p] after
+    a hold of [hold_px] from [from], checked against the hold's dead-reckoned
+    end [reckoned]. Within {!reckon_tolerance_px} of it, or stopped short by
+    {!Sidestep.stuck} (the walk steps aside), [p] stands. Otherwise the minimap
+    is read again near [reckoned]; a read that agrees stands, else the map check
+    reads the position within [reach] of [reckoned]. [Ok None] when the map
+    check fails with the overworld back (the walk goes on from its estimate);
+    [overworld_failed] when the map does not close. Each step is logged with the
+    source taken. *)

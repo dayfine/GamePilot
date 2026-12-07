@@ -195,6 +195,20 @@ let read_position_live ~log ~picture ~memory cache last_map last_pos ~map ~last
   remember memory ~map (if Option.is_some pos then pos else last);
   Ok pos
 
+let map_frame ~picture () =
+  Effects.with_probes (Map_position.probes ~picture) (fun () ->
+      Switch.Fresh_frame.read ())
+
+(* The map's window against [map]'s reference, while the map is open. *)
+let read_map_position_live ~log ~picture cache ~map ~around =
+  match load_reference cache ~map with
+  | Error (c : Engine_run.Failure.cause) ->
+      log ("SV map check: " ^ c.detail);
+      None
+  | Ok reference ->
+      Option.bind (map_frame ~picture ())
+        (Map_position.read_match ~around reference)
+
 let read_battle_slot_live ~picture () =
   let frame =
     Effects.with_probes (Battle_menu.probes ~picture) (fun () ->
@@ -227,6 +241,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
       read_screen;
       read_position =
         read_position_live ~log ~picture ~memory cache last_map last_pos;
+      read_map_position = read_map_position_live ~log ~picture cache;
       read_north_by_map =
         read_north_by_map_live ~picture cache last_map last_pos;
       read_battle_slot = read_battle_slot_live ~picture;
@@ -243,6 +258,21 @@ let run ?(memory = memory ()) ~picture ~log t play =
     }
   in
   holding_probes ~picture t (fun () -> play steps)
+
+let olive_steps (steps : Walk_and_talk.game_steps) ~name : Olive_roll.game_steps
+    =
+  {
+    read_olive =
+      (fun () -> Option.bind (Effects.read ()) Sv_readers.Olive_detector.read);
+    read_overworld = (fun () -> (steps.read_screen ()).overworld);
+    face = Walk_and_talk.face_heading steps ~name;
+    submit = steps.submit;
+    log = steps.log;
+  }
+
+let olive_roll steps ~picture ~name =
+  Effects.with_probes (Sv_readers.Olive_detector.probes ~picture) (fun () ->
+      Olive_course.run (olive_steps steps ~name))
 
 (* A save that works sends what it always did, so recorded replays match. *)
 let end_save ~picture ~log t () =
