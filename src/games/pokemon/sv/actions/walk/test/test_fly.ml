@@ -111,6 +111,7 @@ let fake_game ?(unreadable = false) ?(menu = Place_menu.Fly_menu) ?(dropped = 0)
       map = Not_shown;
       map_region = None;
       place_menu = No_menu;
+      dialog = false;
     }
   in
   let read_screen () : OM.screen =

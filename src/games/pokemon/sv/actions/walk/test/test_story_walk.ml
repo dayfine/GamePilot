@@ -343,17 +343,24 @@ let get_off = Plus { hold_ms = 160; cooldown_ms = 1200 }
    travels: [riding], which Plus flips) and which B closes. Where [refuse],
    Plus brings up a dialog box ("no ride here") instead, which B closes. A race
    sees the minimap gone at once, which stops a door's push but not a hold
-   that never saw it. [sent] holds every press, waits left out. *)
-let recording_game_steps ?(riding = false) ?(refuse = false) ?ride () =
+   that never saw it. A [scene] the game starts shows a dialog box, over which
+   X opens nothing; with [x_dropped] X opens nothing at all. [sent] holds every
+   press, waits left out. *)
+type scene = No_scene | Scene_shown | Scene_after_stick
+
+let recording_game_steps ?(riding = false) ?(refuse = false) ?ride
+    ?(scene = No_scene) ?(x_dropped = false) () =
   let sent = ref [] and riding = ref riding and clock = ref 0. in
-  let menu = ref false and dialog = ref false in
+  let menu = ref false and dialog = ref (scene = Scene_shown) in
   let press c =
     match sent_of c with
     | Wait { wait_ms } -> clock := !clock +. float_of_int wait_ms
     | s ->
         clock := !clock +. 1000.;
         (match s with
+        | X when !dialog || x_dropped -> ()
         | X -> menu := true
+        | Stick _ when scene = Scene_after_stick -> dialog := true
         | B when !dialog -> dialog := false
         | B -> menu := false
         | Plus _ when refuse -> dialog := true
@@ -578,10 +585,33 @@ let recentered _ =
            Stick { hold_ms = 2000 };
          ]))
 
-let dismount_event ~riding ~sends _ =
-  let steps, sent = recording_game_steps ~riding () in
+let dismount_event ?scene ~riding ~sends _ =
+  let steps, sent = recording_game_steps ?scene ~riding () in
   assert_that (WT.dismount steps ~name:"get_off_ride") (equal_to (Ok ()));
   assert_that !sent (equal_to ~printer:sent_printer sends)
+
+(* A scene the game starts during a ride walk's stick (Klawf's second, 02.35):
+   the change at its end meets the dialog box, not the main menu. The walk is
+   done with no B and no Plus, the box left for the plan's next event. *)
+let scene_ends_walk _ =
+  let steps, sent = recording_game_steps ~scene:Scene_after_stick () in
+  assert_that
+    (WT.walk steps ~name:"w" ~from:Ride ~ends_on_foot:true (forward Ride))
+    (is_ok_and_holds (equal_to ~printer:travel_printer Ride));
+  assert_that !sent
+    (equal_to ~printer:sent_printer [ Stick { hold_ms = 2000 }; X ])
+
+(* X opens nothing, with nothing else on screen: [menu_failed] after a
+   minute of X each time the overworld shows. *)
+let menu_never_opens _ =
+  let steps, sent = recording_game_steps ~x_dropped:true () in
+  let result =
+    WT.walk steps ~name:"w" ~from:On_foot ~ends_on_foot:false (forward Ride)
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that result
+    (is_error_and_holds (equal_to ~printer:Fun.id "menu_failed"));
+  assert_that (List.for_all (( = ) X) !sent) (equal_to true)
 
 (* A ride leg south of 10 s cut into after [cut_ms] by what [after_cut]
    scripts: each race sees the overworld, then (while [cuts] lasts) the
@@ -760,6 +790,12 @@ let () =
              >:: dismount_event ~riding:true ~sends:(menu_read @ [ mount ]);
              "a dismount event on foot already: no Plus"
              >:: dismount_event ~riding:false ~sends:menu_read;
+             "a dismount event over a dialog box: done, no B, no Plus"
+             >:: dismount_event ~scene:Scene_shown ~riding:true ~sends:[ X ];
+             "a scene the walk runs into ends it before the change at its end"
+             >:: scene_ends_walk;
+             "the menu never opening, nothing else shown, fails (menu_failed)"
+             >:: menu_never_opens;
            ]
          @ [
              "talk presses A until a dialog, then mashes to the overworld"

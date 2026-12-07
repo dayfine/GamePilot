@@ -73,6 +73,7 @@ let menu_screen s : Overworld_menu.screen =
     map = s.map;
     map_region = None;
     place_menu = No_menu;
+    dialog = false;
   }
 
 let menu_steps steps : Overworld_menu.game_steps =

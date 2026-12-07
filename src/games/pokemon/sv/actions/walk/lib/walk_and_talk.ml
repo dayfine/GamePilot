@@ -57,7 +57,8 @@ let log steps ~name line = steps.log ("SV " ^ name ^ ": " ^ line)
 let menu_screen ~no_dialog (s : screen) : Overworld_menu.screen =
   let overworld = s.overworld && ((not no_dialog) || s.dialog = No_dialog) in
   let { menu_open; map; map_region; place_menu; _ } = s in
-  { overworld; menu_open; map; map_region; place_menu }
+  let dialog = s.dialog <> No_dialog in
+  { overworld; menu_open; map; map_region; place_menu; dialog }
 
 let menu_steps ?(no_dialog = false) steps ~name : Overworld_menu.game_steps =
   {
@@ -247,21 +248,24 @@ let finish_walk steps ~name = function
   | Some Walk.Battle ->
       Battle_start.until_battle (battle_start_steps steps ~name)
 
-let walk steps ~name ~from ~ends_on_foot
+let walk_on steps ~name ~travel ~ends_on_foot
     ({ by; recenter; path; until } : Walk.t) =
-  let travel =
-    Travel_change.change (travel_steps steps ~name) ~log:(log steps ~name)
-  in
-  let* () = travel ~from ~into:by in
   if recenter then Camera_turn.recenter (turn_steps steps ~name);
   let* () = play_path steps ~name ~by ~until path in
   let* () = finish_walk steps ~name until in
-  (* Through a door the game puts the player on foot: no ride indoors. In a
-     battle, no Plus. *)
+  (* A door puts the player on foot (no ride indoors); a battle gets no Plus. *)
   let after : Walk.travel = if until = Some Enter_door then On_foot else by in
   let off = ends_on_foot && until <> Some Battle in
   let last : Walk.travel = if off then On_foot else after in
-  Result.map (fun () -> last) (travel ~from:after ~into:last)
+  Travel_change.unless_talk (travel ~from:after ~into:last) ~kept:after
+    (fun () -> Ok last)
+
+let walk steps ~name ~from ~ends_on_foot (w : Walk.t) =
+  let travel =
+    Travel_change.change (travel_steps steps ~name) ~log:(log steps ~name)
+  in
+  Travel_change.unless_talk (travel ~from ~into:w.by) ~kept:from (fun () ->
+      walk_on steps ~name ~travel ~ends_on_foot w)
 
 let dismount steps ~name =
   Travel_change.dismount (travel_steps steps ~name) ~log:(log steps ~name)

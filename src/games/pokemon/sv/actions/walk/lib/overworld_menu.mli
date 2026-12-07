@@ -15,6 +15,7 @@ type screen = {
   place_menu : Sv_readers.Map_place_menu.t;
       (** {!Sv_readers.Map_place_menu.read}: the menu A opens at the map's
           cursor. *)
+  dialog : bool;  (** {!Sv_readers.Dialog_box.read} shows a dialog box. *)
 }
 (** What the menu steps read. *)
 
@@ -46,6 +47,16 @@ val open_menu : game_steps -> (unit, Engine_run.Failure.cause) result
     minute, X each time the overworld shows (looked for 3 s at a time), until
     the menu; else [menu_failed]. The fork loops this way from the start; here
     the first X gets a 10 s wait. *)
+
+(** What showed after X. *)
+type opened =
+  | Menu_opened  (** The main menu. *)
+  | Dialog_shown
+      (** A dialog box showed instead: a talk or a scene the game started. *)
+
+val open_menu_unless_dialog :
+  game_steps -> (opened, Engine_run.Failure.cause) result
+(** {!open_menu}, ended at once by a dialog box: no press after it shows. *)
 
 val open_map : game_steps -> (unit, Engine_run.Failure.cause) result
 (** Y, and Y again if the map has not shown within 5 s; [map_failed] when it has

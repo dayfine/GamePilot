@@ -15,27 +15,42 @@ let refused_close_limit_ms = 10_000
    press_Bs_to_back_to_overworld. *)
 let close_gap_ms = 800
 
-(* The main menu's ride row, the menu opened and closed again. *)
+type outcome = Ready | Talk_started
+
+(* What the main menu shows: its ride row, the menu opened and closed again,
+   or a dialog box in its place, left on screen. *)
+type menu_read = Row of Ride.t option | Dialog
+
 let read_ride steps =
-  let* () = Overworld_menu.open_menu steps.menu in
-  let ride = steps.read_ride () in
-  let* () = Overworld_menu.back_to_overworld steps.menu ~gap_ms:close_gap_ms in
-  Ok ride
+  let* opened = Overworld_menu.open_menu_unless_dialog steps.menu in
+  match opened with
+  | Dialog_shown -> Ok Dialog
+  | Menu_opened ->
+      let ride = steps.read_ride () in
+      let* () =
+        Overworld_menu.back_to_overworld steps.menu ~gap_ms:close_gap_ms
+      in
+      Ok (Row ride)
 
 let ride_name = function Ride.On_foot -> "on foot" | Riding -> "riding"
 
-(* [true] when Plus is needed to get into [mounted]: the menu shows otherwise,
-   or shows neither (then the tracked travel is trusted). *)
+type need = Plus | No_plus | Talk
+
+(* [Plus] when needed to get into [mounted]: the menu shows otherwise, or
+   shows neither (then the tracked travel is trusted). *)
 let needs_plus steps ~log ~mounted =
   let* ride = read_ride steps in
   match ride with
-  | None ->
+  | Dialog ->
+      log "a dialog box instead of the main menu: a talk started; no Plus.";
+      Ok Talk
+  | Row None ->
       log "the menu's ride row reads neither on foot nor riding: Plus.";
-      Ok true
-  | Some r when r = Ride.Riding = mounted ->
+      Ok Plus
+  | Row (Some r) when r = Ride.Riding = mounted ->
       log ("the menu shows the player " ^ ride_name r ^ " already: no Plus.");
-      Ok false
-  | Some _ -> Ok true
+      Ok No_plus
+  | Row (Some _) -> Ok Plus
 
 (* A dialog box right after Plus is the game refusing a ride. *)
 let refused (steps : Story_walk.game_steps) =
@@ -68,18 +83,30 @@ let get_off ?release_ms steps ~log line =
   if refused then log "a dialog after Plus: already on foot; closed it.";
   Ok ()
 
+let after_need ~press = function
+  | Talk -> Ok Talk_started
+  | No_plus -> Ok Ready
+  | Plus -> Result.map (fun () -> Ready) (press ())
+
 let change steps ~log ~(from : Walk.travel) ~(into : Walk.travel) =
   let mounted = Walk.mounted into in
-  if Walk.mounted from = mounted then Ok ()
+  if Walk.mounted from = mounted then Ok Ready
   else
-    let* plus = needs_plus steps ~log ~mounted in
-    if not plus then Ok ()
-    else if mounted then mount steps ~log ~into
-    else get_off steps ~log "by on_foot: Plus."
+    let* need = needs_plus steps ~log ~mounted in
+    after_need need ~press:(fun () ->
+        if mounted then mount steps ~log ~into
+        else get_off steps ~log "by on_foot: Plus.")
 
 let dismount_release_ms = 1500
 
 let dismount steps ~log =
-  let* plus = needs_plus steps ~log ~mounted:false in
-  if not plus then Ok ()
-  else get_off ~release_ms:dismount_release_ms steps ~log "dismount: Plus."
+  let* need = needs_plus steps ~log ~mounted:false in
+  Result.map ignore
+    (after_need need ~press:(fun () ->
+         get_off ~release_ms:dismount_release_ms steps ~log "dismount: Plus."))
+
+let unless_talk result ~kept next =
+  match result with
+  | Ok Ready -> next ()
+  | Ok Talk_started -> Ok kept
+  | Error e -> Error e
