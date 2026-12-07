@@ -35,6 +35,10 @@ let face_plate_deg = 0.
 let face_plate_ms = 500
 let half_turn_deg = 180.
 
+(* A miss can leave the player against the pillar's side or the edge behind
+   it, which blocks a sideways step: back off first. *)
+let back_off_ms = 300
+
 let missed =
   Error
     (Failure.cause "switch_not_pressed"
@@ -57,7 +61,10 @@ let step_aside steps sweep k =
     if k mod 2 = 1 then sweep.heading_deg
     else sweep.heading_deg +. half_turn_deg
   in
-  if k = 0 then Ok () else steps.tilt heading (sweep.step_ms * k)
+  if k = 0 then Ok ()
+  else
+    let* () = steps.tilt half_turn_deg back_off_ms in
+    steps.tilt heading (sweep.step_ms * k)
 
 let rec attempt steps sweep ~timeout_ms k =
   let* () = step_aside steps sweep k in

@@ -393,7 +393,7 @@ let test_switch_sweeps_after_miss _ =
     (List.map fst (tilts ()))
     (equal_to
        ~printer:(fun l -> String.concat ", " (List.map string_of_float l))
-       [ 0.; 90.; 0. ])
+       [ 0.; 180.; 90.; 0. ])
 
 let test_switch_gives_up_after_tries _ =
   let mash, _, closed = fake_game_steps ~fallback:main_menu_screen [] in
@@ -407,7 +407,7 @@ let test_switch_gives_up_after_tries _ =
     (List.map fst (tilts ()))
     (equal_to
        ~printer:(fun l -> String.concat ", " (List.map string_of_float l))
-       [ 0.; 90.; 0.; 270.; 0. ])
+       [ 0.; 180.; 90.; 0.; 180.; 270.; 0. ])
 
 let () =
   run_test_tt_main

@@ -211,11 +211,11 @@
       {
         "id": "below_red_switch_again",
         "kind": "walk",
-        "why": "South off the edge and west under the red switch: 250 ms west already passes its plate. press_switch walks the last step north onto the plate.",
+        "why": "South off the edge and west under the red switch; press_switch walks the last step north onto its plate. The west leg runs short or long by about a step, so the press sweeps.",
         "args": {
           "legs": [
             [180, 400],
-            [270, 150]
+            [270, 200]
           ],
           "end": "done",
           "style": "steer",
@@ -229,8 +229,8 @@
         "why": "The red switch moves the waterfall off the red grate east of it, opening the way east.",
         "args": {
           "sweep": {
-            "heading": 90,
-            "step_ms": 60,
+            "heading": 270,
+            "step_ms": 100,
             "tries": 5
           }
         }
