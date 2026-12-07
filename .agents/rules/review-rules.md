@@ -819,6 +819,53 @@ explains one step in a few lines, not the whole file.
   `origin/main` or the PR's base in CI); `sh dev/lint/lint_ocaml.sh --all-comments` lists every
   long comment in the tree.
 
+## From the session of 2026-12-06 (contract and implementation in comments and PR bodies)
+
+### R36 A comment states the contract and changes only when the contract does; a PR body describes the change
+
+The contract of a thing is what its users rely on: what it does, takes, returns and guarantees,
+and why a non-obvious choice was made. The text that states a contract is an `.mli`'s module and
+item docs, an `.ml`'s module doc, a plan's `notes` and each event's `why` (what the checkpoint
+starts from, ends at and expects: R31, R33), a design doc's account of a module, and a program's
+description and guide prose (R25). Three things follow:
+
+1. That text states the contract, in few words. How the code does it stays in the `.ml`, beside
+   the code, and only where the code cannot say it; how we got there stays out of both (R32, R34).
+2. That text changes only when the contract changes, or when it was false. A change to the
+   implementation alone (a retimed wait, a new threshold, a refactor, a fix that makes the code do
+   what its doc already said) leaves it as it is. A change to the contract (a signature, a
+   guarantee, a format, what a checkpoint promises, behaviour a user sees) updates it in the same
+   PR.
+3. A PR body describes the change in 2–5 plain sentences: what was wrong or missing, what the
+   change does, the contract change if there is one ("no contract change" otherwise), and how it
+   was tested. It claims nothing the diff does not do and leaves out no contract change the diff
+   makes. It is not a walk through the files, and not the run's diary.
+
+- Why: "we need feedforward and feedback on comments and PR decriptoins RE: contract vs.
+  implementation -- again, comment should be short and to point, focusing on contract. We update
+  the comment only when the contract changed, this is the same with plan description vs. mli
+  comments etc. And a review skill should audit the described change vs. implemented change, and
+  judge if a comment change is needed (and whether that matches what happend in the PR)" (user,
+  2026-12-06, in session, after the comment sweeps that followed R34).
+- Bad (illustrative; a PR that only retimes a wait inside `open_menu` also edits its `.mli`):
+  `(** Open the menu: press X, wait 800 ms for the fade, then poll the cursor every 50 ms. *)`
+- Good: the `.mli` untouched, `(** Open the menu; returns once its cursor shows. *)`; the 800 ms
+  has its one-line reason beside the constant in the `.ml`.
+- Bad (a contract change with the doc left behind): `find_row` starts returning `None` for a
+  hidden row while its doc still says `(** The row's index; every row of the menu has one. *)`.
+- Bad (a plan): a `why` rewritten because a leg's timing changed, the checkpoint's start, end and
+  intent the same.
+- Bad (a PR body): headers, a table of every file touched and each run's score, for a retimed
+  wait.
+- Good: "The menu opened before the fade ended on a slow save, so the first press was lost.
+  `open_menu` waits longer before it polls; no contract change. Actions tests, and three console
+  passes of the checkpoint."
+- Find: a rule about a change, so it is checked on each PR (qc-structural, row S10), not in a
+  tree audit; the wording half is R32's and R34's recipes. On a PR: `git diff
+  origin/main...<tip> -- '*.mli'` shows whether signatures or only docs moved; a hunk that
+  changes only comment lines, `notes` or `why` needs a contract change in the same PR to justify
+  it; the PR body is read against `gh api --paginate "repos/dayfine/GamePilot/pulls/<N>/files"`.
+
 ## AGENTS.md hard rules no lint checks yet
 
 Each is stated in `AGENTS.md` (the name below is its bold lead); the auditor runs the recipe and
