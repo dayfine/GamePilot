@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "the fork's checkpoints 48 and 49 (AutoStory Segment 21, PokemonSV_AutoStory_Segment_21.cpp): the base's gate, the Star Barrage and Mela",
-    "notes": "Starts where 05.01 ends: outside the Team Star (Fire) base after Clive's and Cassiopeia's talk. Walks to the gate's bell, takes the barrage with the fork's Let's Go script, beats Mela and clears the talk after; ends in the open field outside the base. The fork's gate grunt battle does not come on this save: the bell's talk asks to start the barrage at once."
+    "notes": "Starts where 05.01 ends: outside the Team Star (Fire) base after Clive's and Cassiopeia's talk. Walks to the gate's bell, takes the barrage with the fork's Let's Go script, beats Mela and clears the talk after; ends in the open field outside the base. The bell's talk asks to start the barrage at once; the fork's gate grunt battle is not in this plan."
   },
   "checkpoint": {
     "id": "05.02-fire-base-barrage-mela",
@@ -36,7 +36,7 @@
       {
         "id": "talk_at_bell",
         "kind": "walk",
-        "why": "face the gate square on (south-west, as the minimap shows it there) and push into it pressing A, side-stepping along it between pushes, until the bell's talk: after the route the camera looks along the wall, so a camera-forward push runs past the bell. The fork battles a grunt at the gate first; on this save the bell's talk starts the barrage directly",
+        "why": "face the gate square on (south-west, as the minimap shows it there) and push into it pressing A, side-stepping along it between pushes, until the bell's talk: after the route the camera looks along the wall, so a camera-forward push runs past the bell. The fork battles a grunt at the gate first; here the bell's talk starts the barrage directly",
         "args": {
           "legs": [
             [225, 200]

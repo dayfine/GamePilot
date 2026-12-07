@@ -172,7 +172,7 @@
       {
         "id": "walk_toward_clive",
         "kind": "walk",
-        "why": "on foot to the first point of the road toward the base, with no end race: a wild battle's closing text here once ended a walk that raced for Clive's talk",
+        "why": "on foot to the first point of the road toward the base, with no end race: a wild battle's closing text on this road is a dialog box, which would end a race for Clive's talk",
         "args": {
           "map": "artazon_east_province",
           "by": "on_foot",
@@ -215,7 +215,7 @@
       {
         "id": "clive_battle",
         "kind": "trainer_battle",
-        "why": "Clive's talk leads into a battle with him (Clive's team sent out its Pokemon after the talk; mashing A through it stalled on the send-in party list)",
+        "why": "Clive's talk leads into a battle with him (after the talk his team sends out its Pokemon and the send-in party list shows, which the battle handles and an A mash does not)",
         "args": {
           "confirm_intro": true
         }
