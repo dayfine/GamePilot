@@ -95,9 +95,7 @@ let push_once steps ~push ~n d =
    read is nudged once, clockwise, so the N comes out from under the marker.
    A wild Pokémon's icon at the ring's edge turns with the N, so a nudge
    cannot uncover it, but wild Pokémon wander: an N still hidden after the
-   nudge is read again after [hidden_n.wait_ms], up to [hidden_n.waits] times.
-   02.21's third console run (2026-12-06, Scarlet, day) failed with a Skiddo's
-   icon on the N south-west of Area One Central's Pokémon Center. *)
+   nudge is read again after [hidden_n.wait_ms], up to [hidden_n.waits] times. *)
 type hidden_n = { nudge_ms : int; waits : int; wait_ms : int }
 
 let hidden_n = { nudge_ms = 400; waits = 3; wait_ms = 1000 }
@@ -120,10 +118,8 @@ let hidden_north steps ~last ~hidden =
 
 (* An N the waits do not uncover is read from the map ({!game_steps}), and
    while the radar's stays hidden the turn goes on reading it there. *)
-(* The map's N is good to a few degrees (32 frames south of Area One Central's
-   Pokémon Center, 2026-12-06: within 6 of the radar's), so a turn by it stops
-   within 5 degrees: 02.21's sixth console run turned on toward 0.7 degrees
-   and took a wrong map read (33 for 253). *)
+(* The map's N is good to about 6 degrees, so a turn by it stops within 5
+   degrees rather than push on and risk a wrong map read. *)
 let map_close_enough_deg = 5.
 let map_close_enough = map_close_enough_deg /. degrees_per_turn *. full_turn
 

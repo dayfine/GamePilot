@@ -5,24 +5,21 @@
     planned duration. *)
 
 val walk_physics : Stick_walk.Move_physics.t
-(** Measured on console A (Scarlet, 2026-12-01, 10 legs of 2000 ms back and
-    forth on Poco Path): median 7.43 minimap px/s (mean 7.30, range 6.96 to
-    7.62), ±1 px reader repeatability. *)
+(** On foot: 7.43 minimap px/s, the median measured; the reader repeats to ±1
+    px. *)
 
 val ride_physics : Stick_walk.Move_physics.t
-(** Measured on console A (Scarlet, 2026-12-02, 4 legs of 1500 ms west of
-    Mesagoza West Gate on mesagoza_cortondo.pgm): median 13.3 minimap px/s
-    (range 12.65 to 13.50), ±1 px reader repeatability. *)
+(** On a ride: 13.3 minimap px/s, the median measured; the reader repeats to ±1
+    px. *)
 
 val dash_physics : Stick_walk.Move_physics.t
-(** Not measured: 20 minimap px/s, about 1.5 times {!ride_physics}, with four
-    corrections and 6 px to arrive. To be measured as {!ride_physics} was, then
-    replaced. *)
+(** Dashing: 20 minimap px/s, a guess at 1.5 times {!ride_physics}, with four
+    corrections and 6 px to arrive. *)
 
 val physics_of :
   Stick_walk.Move_method.t -> (Stick_walk.Move_physics.t, string) result
 (** Physics for an SV move method: {!Stick_walk.Move_method.Walk}, [Ride] and
-    [Ride_dash] (not measured yet). *)
+    [Ride_dash]. *)
 
 (** Result of checking the screen between walk moves. *)
 type interrupt =
@@ -45,9 +42,7 @@ type game_steps = {
           dead-reckoned spot); [Ok None] when the minimap is temporarily
           unreadable. *)
   check_interrupt : unit -> (interrupt, Engine_run.Failure.cause) result;
-      (** Check whether the overworld is still active, a story talk started, or
-          a wild battle (won or fled) or a call interrupted and is over, so the
-          walk resumes. *)
+      (** What the screen shows between two moves of the walk. *)
   face : heading_deg:float -> (unit, Engine_run.Failure.cause) result;
       (** Turn the camera to a compass heading in degrees clockwise from north.
       *)

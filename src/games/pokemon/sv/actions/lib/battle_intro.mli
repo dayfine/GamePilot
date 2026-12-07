@@ -2,7 +2,7 @@
     [confirm_intro]: a line waiting for A, or a battle menu already up. Its A
     goes only to a line, never blind: a blind A taken by the battle's first
     action menu picks Fight before the menu is read, and the battle then plays
-    blind (02.15's welcome double battle, console A, 2026-12-05). *)
+    blind. *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** {!Sv_readers.Dialog_box}'s and {!Sv_readers.Battle_intro_arrow}'s probes. *)

@@ -9,10 +9,9 @@
 
     Where it differs:
     - The fork checks the Titan's green HP bar (box (0.3948, 0.0890, 0.2208,
-      0.0210), 10 tries 2 s apart) before a battle's first phase; no reader of
-      it exists yet (no Titan frame recorded), so {!live_game_steps} logs that
-      it is not checked. The check is {!game_steps}' [confirm_titan], where the
-      reader goes once a console run records the frames.
+      0.0210), 10 tries 2 s apart) before a battle's first phase; there is no
+      reader of it, so {!live_game_steps} logs that it is not checked. The check
+      is {!game_steps}' [confirm_titan].
     - The fork presses A on the action menu and mashes A on the move menu (the
       top move, the next after 3 refusals); this plays the trainer battle's
       script ({!Trainer_battle.script}: the plan's move slots, default 0, 2, 3,
@@ -43,10 +42,9 @@ val run :
   (unit, string) result
 (** [confirm_titan], then [phases] phases (at least 1), each but the last to a
     dialog box and then [resume_after_talk], the last to [ends]; the phases in
-    [double_phases] (default none) as double battles. Bombirdier's second phase
-    on console A (02.24, 2026-12-06, Scarlet) put a partner beside the lead, and
-    its target screen read as a refused move on every slot. The first error
-    stops the battle. *)
+    [double_phases] (default none) as double battles: a phase with a partner
+    beside the lead shows a target screen after each move, which a single
+    battle's steps read as a refused move. The first error stops the battle. *)
 
 val clear_talk_wait_ms : int
 (** 30 s: the wait of the fork's dialog clearing for its next dialog box or the
