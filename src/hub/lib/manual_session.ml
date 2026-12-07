@@ -18,6 +18,8 @@ let session_argv ~console ~runs_dir ~config_path ~listen =
     runs_dir;
     "--config";
     config_path;
+    "--port";
+    "0";
   ]
   @ listen
 
@@ -51,7 +53,56 @@ let out_file console =
     (Filename.get_temp_dir_name ())
     ("gamepilot-hub-manual-" ^ console ^ ".out")
 
+let usage_line = "usage:"
+let daemon_prefix = "daemon: "
+let board_prefix = "board: "
+let session_prefix = "[Console]"
+
+let start_error_of_output out =
+  let rec before_usage acc = function
+    | [] -> List.rev acc
+    | l :: _ when String.starts_with ~prefix:usage_line l -> List.rev acc
+    | l :: rest -> before_usage (String.trim l :: acc) rest
+  in
+  let lines = before_usage [] (String.split_on_char '\n' out) in
+  let last p = List.find_opt p (List.rev lines) in
+  let daemon_line = String.starts_with ~prefix:daemon_prefix in
+  let other l =
+    l <> ""
+    && (not (String.starts_with ~prefix:board_prefix l))
+    && not (String.starts_with ~prefix:session_prefix l)
+  in
+  match last daemon_line with
+  | Some l -> l
+  | None -> Option.value (last other) ~default:"no output"
+
+let start_error console =
+  let file = out_file console in
+  let why =
+    Result.fold ~error:Fun.id ~ok:start_error_of_output
+      (Repo_io.Repo_files.read_bytes file)
+  in
+  Printf.sprintf "console %s's session ended before its daemon was up: %s (%s)"
+    console why file
+
+(* The pid of the session last started on each console. *)
+let started : (string, int) Hashtbl.t = Hashtbl.create 2
+
+let session_running console =
+  Option.fold ~none:false ~some:Run_manager.child_running
+    (Hashtbl.find_opt started console)
+
+(* A daemon already on the console's board with no claim the hub reads. *)
+let check_board_free st console =
+  match Console_config.load ~path:(Run_manager.config_path st) () with
+  | Error _ -> Ok ()
+  | Ok consoles ->
+      Option.fold ~none:(Ok ()) ~some:Console_occupant.check_unheld
+        (Console_config.find consoles console)
+
 let start_session st console =
+  let ( let* ) = Result.bind in
+  let* () = check_board_free st console in
   let session =
     Printf.sprintf "%s%s-%d" Manual_control.hub_session_prefix console
       (now_ms ())
@@ -62,7 +113,9 @@ let start_session st console =
       ~listen:(Run_manager.listen st)
   in
   Result.map
-    (fun () -> session)
+    (fun pid ->
+      Hashtbl.replace started console pid;
+      session)
     (Run_manager.start_background st argv
        ~env:[ "GAMEPILOT_RUN_ID=" ^ session ]
        ~out:(out_file console))
@@ -96,6 +149,8 @@ let hub_console_steps st : Manual_control.console_steps =
     list_claims = (fun () -> Claim.list ~root:(Run_manager.claims_root st));
     admit = admit st;
     start_session = start_session st;
+    session_running;
+    start_error;
     stop_session =
       (fun console -> ignore (Run_manager.stop_console st console ~force:false));
     tap =

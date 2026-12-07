@@ -95,7 +95,7 @@ let poll_running entry =
 let reap_entry entry = if entry.status = "running" then poll_running entry
 
 (* A background child still running stays in the list. *)
-let running_child pid =
+let child_running pid =
   match
     Repo_io.File_io.result (fun () -> Unix.waitpid [ Unix.WNOHANG ] pid)
   with
@@ -104,7 +104,7 @@ let running_child pid =
 
 let reap_all st =
   List.iter reap_entry st.runs;
-  st.background <- List.filter running_child st.background
+  st.background <- List.filter child_running st.background
 
 let run_to_json r =
   `Assoc
@@ -277,13 +277,13 @@ let stop st id =
 
 let start_background st argv ~env ~out =
   let gp = Sys.executable_name in
-  Result.map
-    (fun pid -> st.background <- pid :: st.background)
-    (Repo_io.File_io.result (fun () -> spawn_to st ~gp (gp :: argv) ~env ~out))
+  let spawn () = spawn_to st ~gp (gp :: argv) ~env ~out in
+  let* pid = Repo_io.File_io.result spawn in
+  st.background <- pid :: st.background;
+  Ok pid
 
-(* gamepilot stop --console ID in the background: the stop waits out the
-   holder's grace (10 s) and forcing, which the hub must not; it is reaped by
-   the next [reap_all]. The hub acts as the OS user. *)
+(* gamepilot stop --console ID in the background, as the OS user: the stop
+   waits out the holder's grace (10 s) and forcing, which the hub must not. *)
 let stop_console st console_id ~force =
   let* key = map_err http_bad_request (Claim.key_of_console console_id) in
   match Claim.read ~root:(claims_root st) key with
@@ -293,7 +293,7 @@ let stop_console st console_id ~force =
         [ "stop"; "--console"; console_id ]
         @ if force then [ "--force" ] else []
       in
-      let* () =
+      let* _pid =
         map_err http_server_error
           (start_background st argv ~env:[] ~out:"/dev/null")
       in

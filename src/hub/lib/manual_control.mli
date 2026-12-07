@@ -1,9 +1,8 @@
 (** Driving a console by hand from the hub (docs/design/Hub-Manual-Control.md):
-    which consoles a person drives now, through which session's daemon, and when
-    each was last tapped. The console's claim is the truth: a console is driven
-    while the session named here holds its claim with a daemon up. The hub
-    starts a session on a Free console and stops it when the person leaves or
-    stops tapping; a session someone else started is driven and left running. A
+    which consoles a person drives, through which session's daemon. The claim is
+    the truth. The hub starts a session on a Free console (once more if it ends
+    before its daemon is up) and stops it when the person leaves or stops
+    tapping; a session someone else started is driven and left running. A
     console a run holds is refused. *)
 
 module Claim = Console_claim.Claim
@@ -17,6 +16,10 @@ type console_steps = {
   start_session : string -> (string, string) result;
       (** starts a session on the console, detached; its session ID, which
           starts with {!hub_session_prefix} *)
+  session_running : string -> bool;
+      (** whether the session last started on the console still runs *)
+  start_error : string -> string;
+      (** why the session last started on the console ended, from its output *)
   stop_session : string -> unit;
       (** asks whatever holds the console to stop (gamepilot stop) *)
   tap : port:int -> Wire.button -> (Wire.batch_done, string) result;
@@ -81,10 +84,10 @@ val handle :
 
 val sweep : t -> unit
 (** Leaves each console idle past [idle_ms], and forgets one whose session is
-    gone or never came up. *)
+    gone, never came up, or failed [idle_ms] ago. *)
 
 val status_json : t option -> Manual_access.caller -> Yojson.Safe.t
-(** [GET /api/manual]: [access] (["off"], ["local"] or ["lan"]), [allowed]
-    (whether this caller may drive), and [consoles], each with [console],
-    [state] (["starting"], ["driving"] or ["leaving"]), [session], [ours],
-    [watch_port] and [last_press_ms] (null until known). *)
+(** [GET /api/manual]: [access] (["off"], ["local"], ["lan"]), [allowed], and
+    per console [console], [state] (["starting"], ["driving"], ["leaving"],
+    ["failed"]), [session], [ours], [watch_port], [last_press_ms] and [error]
+    (why it failed), each null when unknown. *)

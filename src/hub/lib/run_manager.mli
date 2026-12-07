@@ -25,10 +25,14 @@ val listen : t -> string option
     their watch pages are reachable as the hub is. *)
 
 val start_background :
-  t -> string list -> env:string list -> out:string -> (unit, string) result
+  t -> string list -> env:string list -> out:string -> (int, string) result
 (** Starts [gamepilot ARGS] in the background with [env] added to the hub's own
-    (and its runs folder), its output to the file [out]; reaped by {!reap_all},
-    never waited for. *)
+    (and its runs folder), its output to the file [out]; its pid. Reaped by
+    {!reap_all} or {!child_running}, never waited for. *)
+
+val child_running : int -> bool
+(** Whether a child the hub started in the background still runs (reaping it if
+    it ended). *)
 
 val claim : t -> Console_config.console -> Console_claim.Claim.state
 (** The console's claim, under [<runs dir>/.consoles], where the hub's runs and

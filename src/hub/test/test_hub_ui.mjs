@@ -1213,3 +1213,34 @@ test('A console command given the hub\'s runs folder finds the claims the hub re
     fs.rmSync(other, { recursive: true, force: true });
   }
 });
+
+test('Manual control: a session that cannot start is tried twice, then reads failed with why',
+  { skip: skipE2E }, async () => {
+  const { spawn } = await import('node:child_process');
+  const os = await import('node:os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-failed-'));
+  const config = path.join(dir, 'consoles.json');
+  fs.writeFileSync(config, JSON.stringify({ consoles: [{ id: 'b', name: 'B', backend: 'mgba', mgba_port: 47810 }] }));
+  const port = await freePort();
+  const hub = spawn(hubExe, ['ui', '--port', String(port), '--runs-dir', dir, '--config', config, '--manual-control', 'local'],
+    { stdio: 'ignore', env: { ...process.env, GAMEPILOT_DAEMON: path.join(dir, 'no-daemon') } });
+  const base = `http://127.0.0.1:${port}`;
+  try {
+    await waitFor('the hub', async () => (await fetch(base + '/api/manual')).ok);
+    const r = await fetch(base + '/api/consoles/b/manual/start',
+      { method: 'POST', headers: { 'X-GamePilot-Control': '1' } });
+    assert.equal((await r.json()).state, 'starting');
+    const failed = await waitFor('failed', async () => {
+      const c = (await (await fetch(base + '/api/manual')).json()).consoles[0];
+      return c && c.state === 'failed' ? c : undefined;
+    }, 15000);
+    assert.match(failed.error, /console b's session ended before its daemon was up: .+gamepilot-hub-manual-b\.out/);
+    const history = fs.readFileSync(path.join(dir, '.consoles', 'b', 'history.jsonl'), 'utf8');
+    assert.equal(history.split('\n').filter((l) => l.includes('"taken"')).length, 2);
+  } finally {
+    const exited = new Promise((res) => hub.once('exit', res));
+    hub.kill();
+    await exited;
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

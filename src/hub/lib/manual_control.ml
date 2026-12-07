@@ -8,6 +8,8 @@ type console_steps = {
   list_claims : unit -> (string * Claim.state) list;
   admit : string -> (unit, string) result;
   start_session : string -> (string, string) result;
+  session_running : string -> bool;
+  start_error : string -> string;
   stop_session : string -> unit;
   tap : port:int -> Wire.button -> (Wire.batch_done, string) result;
   tilt :
@@ -27,9 +29,11 @@ let hub_session_prefix = "hub-manual-"
 
 (* One console being driven: through the session [session]. *)
 type entry = {
-  session : string;
+  mutable session : string;
   ours : bool;  (** the hub started it, so leaving stops it *)
-  started_ms : int;
+  mutable started_ms : int;
+  mutable retried : bool;  (** its session was started a second time *)
+  mutable error : string option;  (** why its session failed to come up *)
   mutable last_press_ms : int option;
   mutable seen_up : bool;  (** its session has been seen with a daemon up *)
   mutable leaving : bool;
@@ -57,6 +61,8 @@ let new_entry ?(seen_up = false) t ~session ~ours =
     session;
     ours;
     started_ms = t.steps.now_ms ();
+    retried = false;
+    error = None;
     last_press_ms = None;
     seen_up;
     leaving = false;
@@ -89,23 +95,44 @@ let action_of_path path =
   | _ -> None
 
 (* What the claim says of a driven console now. *)
-type phase = Driving of R.daemon | Starting | Gone
+type phase = Driving of R.daemon | Starting | Failed of string | Gone
+
+let fail e why =
+  e.error <- Some why;
+  Failed why
+
+(* The hub's session ended before its daemon came up: started once more, then
+   failed with why. *)
+let ended_early t console e =
+  if e.leaving then Gone
+  else if e.retried then fail e (t.steps.start_error console)
+  else
+    match t.steps.start_session console with
+    | Error why -> fail e why
+    | Ok session ->
+        e.session <- session;
+        e.started_ms <- t.steps.now_ms ();
+        e.retried <- true;
+        Starting
+
+(* No daemon up yet for the console's entry. *)
+let waiting t console e =
+  let fresh = t.steps.now_ms () - e.started_ms < t.timing.start_ms in
+  if (not e.ours) || e.seen_up then Gone
+  else if not (t.steps.session_running console) then ended_early t console e
+  else if fresh then Starting
+  else Gone
+
+let claim_phase t console e =
+  match Manual_claim.daemon ~session:e.session (t.steps.read_claim console) with
+  | Up d ->
+      e.seen_up <- true;
+      Driving d
+  | Not_up -> waiting t console e
+  | Other_holder -> Gone
 
 let phase t console e =
-  let waiting () =
-    let fresh = t.steps.now_ms () - e.started_ms < t.timing.start_ms in
-    if e.ours && (not e.seen_up) && fresh then Starting else Gone
-  in
-  match t.steps.read_claim console with
-  | Held { holder = { kind = R.Session; id; daemon; _ }; _ } when id = e.session
-    -> (
-      match daemon with
-      | Some d ->
-          e.seen_up <- true;
-          Driving d
-      | None -> waiting ())
-  | Free | Held_unread _ -> waiting ()
-  | Held _ -> Gone
+  match e.error with Some why -> Failed why | None -> claim_phase t console e
 
 let int_or_null = function Some n -> `Int n | None -> `Null
 
@@ -114,6 +141,7 @@ let console_json t console e =
     match phase t console e with
     | _ when e.leaving -> ("leaving", None)
     | Driving d -> ("driving", d.watch_port)
+    | Failed _ -> ("failed", None)
     | Starting | Gone -> ("starting", None)
   in
   `Assoc
@@ -124,34 +152,20 @@ let console_json t console e =
       ("ours", `Bool e.ours);
       ("watch_port", int_or_null watch_port);
       ("last_press_ms", int_or_null e.last_press_ms);
+      ("error", Option.fold ~none:`Null ~some:(fun s -> `String s) e.error);
     ]
-
-let held_by (h : R.holder) =
-  Printf.sprintf "%s %s (%s)" (R.kind_name h.kind) h.id h.owner
 
 (* The entry for driving a console nobody drives yet, from its claim. *)
 let take t console =
-  let admitted () =
-    Result.map_error (fun e -> (http_conflict, e)) (t.steps.admit console)
+  let refused r = Result.map_error (fun e -> (http_conflict, e)) r in
+  let* how =
+    refused (Manual_claim.takeable console (t.steps.read_claim console))
   in
-  match t.steps.read_claim console with
-  | Held { holder = { kind = R.Run; _ } as h; _ } ->
-      conflict
-        (Printf.sprintf "console %s is held by %s: stop it to drive by hand"
-           console (held_by h))
-  | Held { holder = { kind = R.Session; daemon = None; _ }; _ } ->
-      conflict ("console " ^ console ^ "'s session has no daemon up; try again")
-  | Held { holder = { kind = R.Session; id; _ }; _ } ->
-      let* () = admitted () in
-      Ok (new_entry t ~session:id ~ours:(ours id))
-  | Held_unread e -> conflict ("console " ^ console ^ " is held: " ^ e)
+  let* () = refused (t.steps.admit console) in
+  match how with
+  | Session id -> Ok (new_entry t ~session:id ~ours:(ours id))
   | Free ->
-      let* () = admitted () in
-      let* session =
-        Result.map_error
-          (fun e -> (http_conflict, e))
-          (t.steps.start_session console)
-      in
+      let* session = refused (t.steps.start_session console) in
       Ok (new_entry t ~session ~ours:true)
 
 (* Forgets a console, giving back the lease its inputs held. *)
@@ -161,8 +175,13 @@ let forget t console e =
   Hashtbl.remove t.entries console
 
 let start t console =
+  let live e =
+    match phase t console e with
+    | Driving _ | Starting -> true
+    | Failed _ | Gone -> false
+  in
   match Hashtbl.find_opt t.entries console with
-  | Some e when phase t console e <> Gone ->
+  | Some e when live e ->
       e.leaving <- false;
       Ok (console_json t console e)
   | stale ->
@@ -179,34 +198,12 @@ let end_entry t console e =
   | Driving _ when e.ours ->
       forget t console e;
       t.steps.stop_session console
-  | Driving _ | Starting | Gone -> forget t console e
+  | Driving _ | Starting | Failed _ | Gone -> forget t console e
 
 let leave t console =
   let found = Hashtbl.find_opt t.entries console in
   Option.iter (end_entry t console) found;
   Ok (`Assoc [ ("console", `String console); ("left", `Bool (found <> None)) ])
-
-let button_of_body body =
-  let named =
-    match Repo_io.Json_file.of_string body with
-    | Ok (`Assoc fields) -> (
-        match List.assoc_opt "button" fields with
-        | Some (`String b) -> Wire.button_of_string b
-        | _ -> None)
-    | Ok _ | Error _ -> None
-  in
-  Option.to_result named
-    ~none:(http_bad_request, "expected {\"button\": NAME}, a protocol button")
-
-let tap_json console button (d : Wire.batch_done) =
-  `Assoc
-    [
-      ("console", `String console);
-      ("button", `String (Wire.string_of_button button));
-      ("batch_id", `String d.batch_id);
-      ("seq", `Int d.seq);
-      ("t_ms", `Float d.t_ms);
-    ]
 
 (* The RPC port of the daemon driving the console, for a tap or a tilt. *)
 let driven_port t console =
@@ -221,6 +218,7 @@ let driven_port t console =
   | Gone ->
       forget t console e;
       conflict ("console " ^ console ^ "'s session has ended")
+  | Failed why -> conflict why
   | Driving d -> Ok (e, d.port)
 
 (* Sends one input to the console's daemon and marks the console pressed. *)
@@ -238,9 +236,11 @@ let send t console send_to_port =
   Ok done_
 
 let press t console body =
-  let* button = button_of_body body in
+  let* button =
+    Result.map_error (fun e -> (http_bad_request, e)) (Tap_request.of_body body)
+  in
   let* done_ = send t console (fun port -> t.steps.tap ~port button) in
-  Ok (tap_json console button done_)
+  Ok (Tap_request.done_json ~console button done_)
 
 let stick t console body =
   let* r =
@@ -271,6 +271,7 @@ let ends t console e =
   match phase t console e with
   | Gone -> true
   | Driving _ -> e.leaving || idle t e
+  | Failed _ -> idle t e
   | Starting -> (not e.leaving) && idle t e
 
 let sweep t =

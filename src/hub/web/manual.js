@@ -58,7 +58,7 @@ const MANUAL_GAMEPAD_BUTTONS = [
 const manual = {
   allowed: false,
   console: null, // the console driven now, or null
-  state: null, // 'starting' | 'driving' | 'leaving'
+  state: null, // 'starting' | 'driving' | 'leaving' | 'failed'
   watchPort: null,
   sending: false,
   log: [],
@@ -212,6 +212,7 @@ function manualPath(id, action) {
 function applyManualConsole(c) {
   manual.state = c ? c.state : null;
   manual.watchPort = c ? c.watch_port : null;
+  if (c && c.state === 'failed') manualEl('manualErr').textContent = c.error || 'its session did not start';
   if (!c) manual.console = null;
   renderManualState();
 }

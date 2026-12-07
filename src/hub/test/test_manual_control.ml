@@ -18,6 +18,7 @@ type fake = {
   mutable released : int list;  (** the ports whose lease was given back *)
   mutable now : int;
   mutable refusal : string option;  (** what [admit] says, if it refuses *)
+  mutable running : bool;  (** whether the session started last still runs *)
 }
 
 let new_fake () =
@@ -30,6 +31,7 @@ let new_fake () =
     released = [];
     now = 1_000;
     refusal = None;
+    running = true;
   }
 
 let claim_of f console =
@@ -48,6 +50,8 @@ let fake_console_steps f : Manual_control.console_steps =
       (fun console ->
         f.started <- console :: f.started;
         Ok ("hub-manual-" ^ console ^ "-1"));
+    session_running = (fun _ -> f.running);
+    start_error = (fun console -> console ^ ": daemon: cannot bind");
     stop_session = (fun console -> f.stopped <- console :: f.stopped);
     tap =
       (fun ~port button ->
@@ -348,6 +352,88 @@ let gone_session_forgotten _ =
     (consoles_of (Manual_control.status_json (Some m) Manual_access.nobody))
     is_empty
 
+let state_of m =
+  match
+    consoles_of (Manual_control.status_json (Some m) Manual_access.nobody)
+  with
+  | [ c ] -> (member "state" c, member "error" c)
+  | _ -> (None, None)
+
+(* The hub's session ended before its daemon was up (the board busy, its port
+   taken): started once more, then the console reads failed with why. *)
+let ended_session_started_again _ =
+  let f = new_fake () in
+  let m = manual f in
+  ignore (Manual_control.handle m "b" Start ~body:"");
+  f.running <- false;
+  assert_that (fst (state_of m)) (is_some_and (equal_to (`String "starting")));
+  assert_that f.started (equal_to ~printer:strings [ "b"; "b" ])
+
+let ended_twice_fails_with_why _ =
+  let f = new_fake () in
+  let m = manual f in
+  ignore (Manual_control.handle m "b" Start ~body:"");
+  f.running <- false;
+  ignore (state_of m);
+  assert_that (state_of m)
+    (equal_to
+       (Some (`String "failed"), Some (`String "b: daemon: cannot bind")));
+  assert_that
+    (Manual_control.handle m "b" Press ~body:press_a)
+    (is_error_and_holds (equal_to (409, "b: daemon: cannot bind")))
+
+let start_after_failure_starts_anew _ =
+  let f = new_fake () in
+  let m = manual f in
+  ignore (Manual_control.handle m "b" Start ~body:"");
+  f.running <- false;
+  ignore (state_of m);
+  ignore (state_of m);
+  f.running <- true;
+  ignore (Manual_control.handle m "b" Start ~body:"");
+  assert_that (state_of m) (equal_to (Some (`String "starting"), Some `Null));
+  assert_that (List.length f.started) (equal_to ~printer:int_printer 3)
+
+let session_output =
+  String.concat "\n"
+    [
+      "[Console] console-a: session hub-manual-console-a-1";
+      "the daemon exited: board: DTR = 1, RTS = 1";
+      "board: [RSC]: CHECKSUM MISMATCH: Received bad data from device: bytes = \
+       29";
+      "daemon: switch, capture 0, 1920x1080 at 60.00 fps";
+      "daemon: cannot bind 127.0.0.1:47900";
+      "board: [RSC]: CHECKSUM MISMATCH: Received bad data from device: bytes = \
+       12";
+      "usage:";
+      "daemon: not this one";
+    ]
+
+let start_error_names_daemon_line _ =
+  assert_that
+    (Manual_session.start_error_of_output session_output)
+    (equal_to "daemon: cannot bind 127.0.0.1:47900")
+
+let session_takes_any_port _ =
+  let argv =
+    Manual_session.session_argv ~console:"console-a" ~runs_dir:"/r"
+      ~config_path:"/c.json" ~listen:None
+  in
+  assert_that argv
+    (equal_to ~printer:strings
+       [
+         "console";
+         "watch";
+         "--console";
+         "console-a";
+         "--runs-dir";
+         "/r";
+         "--config";
+         "/c.json";
+         "--port";
+         "0";
+       ])
+
 let action_of_press_path _ =
   assert_that
     (Manual_control.action_of_path "/api/consoles/b/manual/press")
@@ -483,6 +569,14 @@ let () =
            "a left session is stopped once up" >:: left_session_stopped_once_up;
            "an earlier hub's session is adopted" >:: adopts_earlier_hub_session;
            "a gone session is forgotten" >:: gone_session_forgotten;
+           "an ended session is started once more"
+           >:: ended_session_started_again;
+           "ending twice reads failed with why" >:: ended_twice_fails_with_why;
+           "start after a failure starts anew"
+           >:: start_after_failure_starts_anew;
+           "a session's error is its daemon's line"
+           >:: start_error_names_daemon_line;
+           "a session takes any free port" >:: session_takes_any_port;
            "the press path" >:: action_of_press_path;
            "a tilt reaches the session's daemon" >:: stick_reaches_daemon;
            "a right-stick tilt reaches the daemon"

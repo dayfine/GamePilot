@@ -273,6 +273,9 @@ async function pollWatchManual() {
     if (entry && entry.state === "driving") {
       manualDriving = true;
       manualWantAutoStart = false;
+    } else if (entry && entry.state === "failed") {
+      if (manualDriving) addLog(`[Drive] could not take ${keepAwakeConsole}: ${entry.error}`);
+      manualDriving = false;
     } else if (manualDriving && (!entry || entry.state === "off")) {
       manualDriving = false;
     }
