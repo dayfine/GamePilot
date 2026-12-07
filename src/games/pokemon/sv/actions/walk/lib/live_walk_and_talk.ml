@@ -233,6 +233,13 @@ let read_pokecenter_icons_live ~picture (t : Live_overworld.templates) () =
   Effects.with_probes probes (fun () -> Switch.Fresh_frame.read ())
   |> Option.fold ~none:[] ~some:Map_pokecenter_icons.read
 
+(* The ride row's probe only while a travel change reads it: walks' recorded
+   wire logs hold none. *)
+let read_ride_live ~picture () =
+  Effects.with_probes (Ride_indicator.probes ~picture) (fun () ->
+      Switch.Fresh_frame.read ())
+  |> Fun.flip Option.bind Ride_indicator.read
+
 let run ?(memory = memory ()) ~picture ~log t play =
   let cache = Hashtbl.create 4 in
   let last_pos = ref None and last_map = ref None in
@@ -248,6 +255,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
       read_move_slot = read_move_slot_live ~picture;
       level_up = Sv_actions.Live_battle_level_up.game_steps ~picture ~log;
       read_pokecenter_icons = read_pokecenter_icons_live ~picture t;
+      read_ride = read_ride_live ~picture;
       submit = (fun cs -> ignore (Effects.submit cs : Wire.batch_done));
       race =
         (fun cs ~stop ->

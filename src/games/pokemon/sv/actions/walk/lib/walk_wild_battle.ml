@@ -259,3 +259,18 @@ let clear steps =
       watch ())
   in
   watch ()
+
+let end_battle steps =
+  if (steps.read_screen ()).overworld then false
+  else
+    match check_interrupt steps ~ride:true ~expect_talk:false () with
+    | Ok Map_walk.Battle_over -> true
+    | _ -> false
+
+let rec retry_over_battle steps ~battles f =
+  match f () with
+  | Ok () -> Ok ()
+  | Error _ as err ->
+      if battles > 0 && end_battle steps then
+        retry_over_battle steps ~battles:(battles - 1) f
+      else err

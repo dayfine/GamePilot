@@ -35,7 +35,8 @@ let last_walk (checkpoint : Sv_engine.Plan.checkpoint) =
     None checkpoint.events
 
 (* A walk from how the player travels now ([travel], on foot at the
-   checkpoint's start), which then holds how it ends. *)
+   checkpoint's start), which then holds how it ends. The last walk ends on
+   foot, so no checkpoint saves while mounted. *)
 let tracked_walk ~walk_and_talk ~travel ~last ~name walk =
   let ends_on_foot = last = Some name in
   let play steps =
@@ -152,8 +153,10 @@ let game_actions ~options ~new_game ~change_settings ~map_tutorial ~pick_starter
     ("rescue_legendary", ignoring_args rescue_legendary);
   ]
 
-(* The end save: none after the new game, which ends in the opening movie,
-   before the game can save. *)
+(* The end save, which the fork does not make (its next checkpoint saves
+   first): an end the run reached is kept even when the game is closed before
+   the next checkpoint. None after the new game, which ends in the opening
+   movie, before the game can save. *)
 let end_save ~log ~save (checkpoint : Sv_engine.Plan.checkpoint) () =
   if New_game_event.starts_from_home checkpoint then (
     log "[Run] the new game ends in the opening movie: nothing to save yet";

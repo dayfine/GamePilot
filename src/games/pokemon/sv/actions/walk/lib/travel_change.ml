@@ -1,37 +1,85 @@
 module Input = Sv_actions.Story_input
 module Walk = Sv_rules.Walk_args
+module Ride = Sv_readers.Ride_indicator
+
+type game_steps = {
+  walk : Story_walk.game_steps;
+  menu : Overworld_menu.game_steps;
+  read_ride : unit -> Ride.t option;
+}
 
 let ( let* ) = Result.bind
 let refused_close_limit_ms = 10_000
 
-let check_mounted (steps : Story_walk.game_steps) ~log =
-  if not (steps.read_screen ()).dialog then Ok ()
-  else (
-    log "a dialog after Plus: the game refused the ride here.";
+(* The menu closes with B; a press every 800 ms, as the fork's
+   press_Bs_to_back_to_overworld. *)
+let close_gap_ms = 800
+
+(* The main menu's ride row, the menu opened and closed again. *)
+let read_ride steps =
+  let* () = Overworld_menu.open_menu steps.menu in
+  let ride = steps.read_ride () in
+  let* () = Overworld_menu.back_to_overworld steps.menu ~gap_ms:close_gap_ms in
+  Ok ride
+
+let ride_name = function Ride.On_foot -> "on foot" | Riding -> "riding"
+
+(* [true] when Plus is needed to get into [mounted]: the menu shows otherwise,
+   or shows neither (then the tracked travel is trusted). *)
+let needs_plus steps ~log ~mounted =
+  let* ride = read_ride steps in
+  match ride with
+  | None ->
+      log "the menu's ride row reads neither on foot nor riding: Plus.";
+      Ok true
+  | Some r when r = Ride.Riding = mounted ->
+      log ("the menu shows the player " ^ ride_name r ^ " already: no Plus.");
+      Ok false
+  | Some _ -> Ok true
+
+(* A dialog box right after Plus is the game refusing a ride. *)
+let refused (steps : Story_walk.game_steps) =
+  if not (steps.read_screen ()).dialog then Ok false
+  else
     let* () =
       Story_walk.mash_until_overworld ~button:Wire.B steps
         ~limit_ms:refused_close_limit_ms
     in
+    Ok true
+
+let mount steps ~log ~into =
+  log ("by " ^ Walk.travel_name into ^ ": Plus.");
+  Input.mount steps.walk.submit;
+  let* refused = refused steps.walk in
+  if not refused then Ok ()
+  else (
+    log "a dialog after Plus: the game refused the ride here.";
     Error
-      (steps.failed "mount_refused"
+      (steps.walk.failed "mount_refused"
          "mount refused: the game showed a dialog after Plus instead of \
           mounting (no ride here)."))
 
-let change (steps : Story_walk.game_steps) ~log ~(from : Walk.travel)
-    ~(into : Walk.travel) =
-  match (Walk.mounted from, Walk.mounted into) with
-  | false, false | true, true -> Ok ()
-  | false, true ->
-      log ("by " ^ Walk.travel_name into ^ ": Plus.");
-      Input.mount steps.submit;
-      check_mounted steps ~log
-  | true, false ->
-      log "by on_foot: Plus.";
-      Input.dismount steps.submit;
-      Ok ()
+(* Plus while on foot after all asks for a ride: a refusal there leaves the
+   player on foot, as wanted. *)
+let get_off ?release_ms steps ~log line =
+  log line;
+  Input.dismount ?release_ms steps.walk.submit;
+  let* refused = refused steps.walk in
+  if refused then log "a dialog after Plus: already on foot; closed it.";
+  Ok ()
+
+let change steps ~log ~(from : Walk.travel) ~(into : Walk.travel) =
+  let mounted = Walk.mounted into in
+  if Walk.mounted from = mounted then Ok ()
+  else
+    let* plus = needs_plus steps ~log ~mounted in
+    if not plus then Ok ()
+    else if mounted then mount steps ~log ~into
+    else get_off steps ~log "by on_foot: Plus."
 
 let dismount_release_ms = 1500
 
-let dismount (steps : Story_walk.game_steps) ~log =
-  log "dismount: Plus.";
-  Input.dismount ~release_ms:dismount_release_ms steps.submit
+let dismount steps ~log =
+  let* plus = needs_plus steps ~log ~mounted:false in
+  if not plus then Ok ()
+  else get_off ~release_ms:dismount_release_ms steps ~log "dismount: Plus."

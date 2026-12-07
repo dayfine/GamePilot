@@ -36,6 +36,7 @@ type game_steps = {
   read_move_slot : unit -> int option;
   level_up : Pokemon_battle.Level_up.game_steps;
   read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
+  read_ride : unit -> Sv_readers.Ride_indicator.t option;
   submit : Wire.command list -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
   now : unit -> float;
@@ -80,6 +81,13 @@ let walk_steps steps ~name : Story_walk.game_steps =
     submit = steps.submit;
     now = steps.now;
     failed = failed ~name;
+  }
+
+let travel_steps steps ~name : Travel_change.game_steps =
+  {
+    walk = walk_steps steps ~name;
+    menu = menu_steps steps ~name;
+    read_ride = steps.read_ride;
   }
 
 let turn_steps steps ~name : Camera_turn.game_steps =
@@ -165,20 +173,9 @@ let play_sticks steps ~name moves =
       log steps ~name "reached the talk; the sticks left are skipped.")
     (play_stick steps) moves
 
-let try_end_battle steps ~name =
-  if (steps.read_screen ()).overworld then false
-  else
-    match check_interrupt steps ~name ~ride:true ~expect_talk:false () with
-    | Ok Map_walk.Battle_over -> true
-    | _ -> false
-
-let rec retry_on_wild_battle steps ~name ~battles_left f =
-  match f () with
-  | Ok () -> Ok ()
-  | Error _ as err ->
-      if battles_left > 0 && try_end_battle steps ~name then
-        retry_on_wild_battle steps ~name ~battles_left:(battles_left - 1) f
-      else err
+let retry_on_wild_battle steps ~name f =
+  Walk_wild_battle.retry_over_battle (battle_steps steps ~name)
+    ~battles:max_wild_battles f
 
 (* A mounted leg's hold: a scene or a talk that cuts into it ends it. *)
 let hold_steps steps ~name ~by ~until ~face_heading : Timed_hold.game_steps =
@@ -195,7 +192,7 @@ let hold_steps steps ~name ~by ~until ~face_heading : Timed_hold.game_steps =
    ladders, where the minimap goes and the stick must stay held. *)
 let play_leg steps ~name ~by ~until ({ angle_deg; walk_ms } : Walk.leg) =
   let face () =
-    retry_on_wild_battle steps ~name ~battles_left:max_wild_battles (fun () ->
+    retry_on_wild_battle steps ~name (fun () ->
         face_heading steps ~name ~heading_deg:angle_deg)
   in
   let* () = face () in
@@ -234,7 +231,7 @@ let finish_dialog_race steps ~name ~mode ~stick =
       (walk_steps steps ~name) mode ~limit_ms:door_limit_ms
   in
   then_log steps ~name "a dialog box: the talk starts."
-    (retry_on_wild_battle steps ~name ~battles_left:max_wild_battles step)
+    (retry_on_wild_battle steps ~name step)
 
 let finish_walk steps ~name = function
   | None -> Ok ()
@@ -253,7 +250,7 @@ let finish_walk steps ~name = function
 let walk steps ~name ~from ~ends_on_foot
     ({ by; recenter; path; until } : Walk.t) =
   let travel =
-    Travel_change.change (walk_steps steps ~name) ~log:(log steps ~name)
+    Travel_change.change (travel_steps steps ~name) ~log:(log steps ~name)
   in
   let* () = travel ~from ~into:by in
   if recenter then Camera_turn.recenter (turn_steps steps ~name);
@@ -267,8 +264,7 @@ let walk steps ~name ~from ~ends_on_foot
   Result.map (fun () -> last) (travel ~from:after ~into:last)
 
 let dismount steps ~name =
-  Travel_change.dismount (walk_steps steps ~name) ~log:(log steps ~name);
-  Ok ()
+  Travel_change.dismount (travel_steps steps ~name) ~log:(log steps ~name)
 
 let mash_until_overworld steps ~name ~button ~b_after_a ~stop_on_overworld =
   let race = if stop_on_overworld then Some (race_story steps) else None in

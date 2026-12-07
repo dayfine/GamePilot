@@ -40,3 +40,11 @@ val clear : game_steps -> (unit, Engine_run.Failure.cause) result
 (** After a failed end save: presses B (closing the ball wheel the save's X
     opens in a battle) and ends a wild battle whose menu shows within 2 s.
     [no_wild_battle] when none shows, so the save's own failure stands. *)
+
+val retry_over_battle :
+  game_steps ->
+  battles:int ->
+  (unit -> (unit, Engine_run.Failure.cause) result) ->
+  (unit, Engine_run.Failure.cause) result
+(** [f], tried again after each failure over a wild battle that is then ended
+    ({!check_interrupt}), at most [battles] times; else [f]'s failure. *)
