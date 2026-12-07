@@ -1,3 +1,6 @@
-include Program_engine.Make (Sv_rules) (Sv_plan_format) (Sv_event_snapshot)
+include
+  Program_engine.Make (Sv_rules) (Sv_plan_format)
+    (Engine_event_snapshot.Zone_event_snapshot)
+
 module Pose = Sv_rules.Pose
-module Saved = Sv_event_snapshot
+module Saved = Engine_event_snapshot.Zone_event_snapshot

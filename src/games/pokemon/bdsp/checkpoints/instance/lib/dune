@@ -5,4 +5,4 @@
   gamepilot.program_engine
   gamepilot.bdsp_rules
   gamepilot.bdsp_plan_format
-  gamepilot.bdsp_event_snapshot))
+  gamepilot.engine_event_snapshot))

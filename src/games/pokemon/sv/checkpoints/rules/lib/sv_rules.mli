@@ -1,7 +1,7 @@
 (** SV's rules for the checkpoint engine ({!Engine_rules.GAME_RULES}). Pure, and
     each part prints itself: how a plan writes them is {!Sv_plan_format}, and
-    what a run keeps {!Sv_event_snapshot}; {!Sv_engine} applies the engine to
-    all three. *)
+    what a run keeps {!Engine_event_snapshot.Zone_event_snapshot}; {!Sv_engine}
+    applies the engine to all three. *)
 
 module Walk_args = Walk_args
 (** {!Walk_args}: a walk's legs and end. *)

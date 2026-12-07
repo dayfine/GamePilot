@@ -1,7 +1,7 @@
 (** BDSP's rules for the checkpoint engine ({!Engine_rules.GAME_RULES}). Pure,
     and each part prints itself: how a plan writes them is {!Bdsp_plan_format},
-    and what a run keeps {!Bdsp_event_snapshot}; {!Bdsp_engine} applies the
-    engine to all three. *)
+    and what a run keeps {!Engine_event_snapshot.Zone_event_snapshot};
+    {!Bdsp_engine} applies the engine to all three. *)
 
 (** Where the player stands: a zone ({!Engine_rules.Zone_pose}). *)
 module Pose :
