@@ -40,6 +40,7 @@ let summary_move i =
     width = 75;
   }
 
+(* The capitals from x 10, three below the cell's top as on the bag's list. *)
 let battle_message i =
   {
     id = Printf.sprintf "battle_message.%d" i;
@@ -49,6 +50,7 @@ let battle_message i =
     width = 208;
   }
 
+(* The names from x 184, the window's right edge at x 234. *)
 let start_menu_row i =
   {
     id = Printf.sprintf "start_menu_name.%d" i;
@@ -170,6 +172,8 @@ let mail_field ~row ~left ~width =
 type col_pair = { first : int; second : int }
 
 let easy_chat_grid = { first_top = 92; pitch = 16 }
+
+(* Words at x (13 j + 3) 8 of the window (at x 8), group names at 84 j + 10. *)
 let easy_chat_word_cols = { first = 32; second = 136 }
 let easy_chat_group_cols = { first = 18; second = 102 }
 
@@ -240,12 +244,14 @@ let pc_withdraw_menu_row i =
     width = 68;
   }
 
+(* Window 0 at (0, 88) prints it at (6, 14) ([PrintDisplayMonInfo]). *)
 let pc_data_species =
   { id = "pc_data_species"; left = 6; indent = 2; glyph_top = 102; width = 72 }
 
 let pc_data_level =
   { id = "pc_data_level"; left = 34; indent = 0; glyph_top = 117; width = 24 }
 
+(* Window 1 at (88, 136) prints at (0, 2) ([PrintStorageMessage]). *)
 let pc_message =
   { id = "pc_message"; left = 88; indent = 0; glyph_top = 138; width = 140 }
 

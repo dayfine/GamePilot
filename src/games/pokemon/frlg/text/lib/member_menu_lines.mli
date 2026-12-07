@@ -1,14 +1,9 @@
 (** Where the menu a party member opens over the party prints its rows, in game
     pixels, and the field moves it can list. Ported from the fork's
     Inference/Menus/PokemonFRLG_PartyMemberMenuReader.cpp ([row_box()],
-    [FIELD_MOVE_NAMES]): the window grows upward from the bottom right corner
-    with each field move the member knows (pokefirered party_menu.c,
-    [SetPartyMonFieldSelectionActions]), so its rows are counted up from its
-    bottom row, CANCEL. Where we differ: the fork measured the rows on a Switch
-    capture (CANCEL's text from y 140); these are measured on mGBA (a MIMIEN's
-    SUMMARY, SURF, STRENGTH, SWITCH, ITEM, CANCEL, 2026-11-23: the names from x
-    160, CANCEL's capitals from y 141, rows 16 apart), and read with
-    {!Line_reading} instead of the fork's OCR. *)
+    [FIELD_MOVE_NAMES]); rows count up from CANCEL, as the window grows upward.
+    Where we differ: rows measured on mGBA (the fork's on a Switch capture, a
+    pixel higher) and read with {!Line_reading} instead of OCR. *)
 
 val max_rows : int
 (** 8: SUMMARY, four field moves, SWITCH, ITEM and CANCEL (the fork's
@@ -20,7 +15,5 @@ val row : int -> Text_lines.t
 
 val field_moves : string list
 (** The moves a member's menu can list in blue, as slugs, in the order of pret
-    pokefirered's field move table (src/party_menu.c, [sFieldMoves]): Flash,
-    Cut, Fly, Strength, Surf, Rock Smash, Waterfall, Teleport, Dig, Milk Drink,
-    Softboiled, Sweet Scent. The fork's [FIELD_MOVE_NAMES] (it writes the names
-    beside them; here they come from {!Move_names}). *)
+    pokefirered's [sFieldMoves] (src/party_menu.c): the fork's
+    [FIELD_MOVE_NAMES], their names from {!Move_names}. *)

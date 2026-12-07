@@ -7,11 +7,9 @@ val digits : string list
 (** ["0"] to ["9"]. *)
 
 val small_max_score : float
-(** The highest score a small-font digit may read with: 0.04. Its templates are
-    small (5 by 12 pixels), so a pixel is worth more: right digits score 0 on
-    mGBA and up to 0.027 on Switch captures (seams of the scale), the best wrong
-    digit 0.033 on mGBA and 0.049 on Switch. The normal font keeps
-    {!Line_reading.max_score}. *)
+(** The highest score a small-font digit may read with: 0.04. Its 5 by 12
+    templates make a pixel worth more: right digits score 0.027 at most, wrong
+    ones 0.033 at least. The normal font keeps {!Line_reading.max_score}. *)
 
 val read_cells :
   ?max_score:float ->

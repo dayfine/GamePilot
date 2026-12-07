@@ -12,19 +12,15 @@ type reading =
       (** the line shows none of the candidates (blank row, another screen) *)
 
 val ink : Wire.color_range
-(** Dark text: red and green 0..144, any blue. That holds the list windows' gray
-    (99, 99, 99), the summary's near-black (33) and a registered item's blue
-    (about 40, 88, 240), and leaves out their shadows (214 gray; 156, 200, 248
-    under blue), the window backgrounds and the summary's teal. Measured on
-    Switch captures and mGBA frames. *)
+(** Dark text: red and green 0..144, any blue. That holds the list windows'
+    gray, the summary's near-black and a registered item's blue, and leaves out
+    their shadows, the window backgrounds and the summary's teal. *)
 
 val max_score : float
-(** The highest [score] (fraction of differing mask pixels) a match may have.
-    Right reads score up to 0.0153 on Switch captures (seams of the 6.5x scale)
-    and 0 on mGBA, but 0.0128 where the bag's scroll arrow covers a name; the
-    best candidate on a line without one of them scores 0.034 or more (a blank
-    row, the TM case's CLOSE). A word the line shows that is missing from the
-    candidates can still read as a near one: candidates must cover the line. *)
+(** The highest [score] (fraction of differing mask pixels) a match may have:
+    right reads score 0.0153 at most, a line showing none of the candidates
+    0.034 at least. A word missing from the candidates can read as a near one:
+    candidates must cover the line. *)
 
 val light_ink : Wire.color_range
 (** White text: every channel 200..255. The battle's messages are white on its
@@ -38,9 +34,7 @@ val template :
   (string, string) result
 (** The candidate's mask drawn where the line shows it, as PNG bytes for
     [probe.upload_template]: {!Text_lines.template_height} rows, the line's full
-    width. The daemon masks the template with the probe's [ink] (default {!ink})
-    as it masks the screen, so the text is drawn in it: black on white, or white
-    on black for {!light_ink}. *)
+    width, the text in [ink] (default {!ink}). *)
 
 val probe_id : Text_lines.t -> string -> string
 (** ["<line id>/<candidate>"]. *)
@@ -72,10 +66,8 @@ val pick_preferring :
   Effects.measurements ->
   reading
 (** {!pick} among the candidates, and among [fallback] only when none of them
-    reads. For a candidate that matches wherever the line shows little, as a
-    blank naming-screen cell (a space): the box's slack lets it slide off a
-    3-pixel quote, so it scores 0 there too, but no character's ink matches a
-    blank cell. *)
+    reads: for a candidate that matches wherever the line shows little, as a
+    blank naming-screen cell (a space). *)
 
 val probes :
   ?ink:Wire.color_range ->
@@ -104,8 +96,6 @@ val read :
   Text_lines.t ->
   string list ->
   reading
-(** Uploads one template per candidate (the handler sends each distinct PNG once
-    per connection), subscribes one probe per candidate, picks ({!pick}) from
-    the first frame that has them all, and unsubscribes them; [ink] as for
-    {!probes}. Raises [Invalid_argument] if a candidate cannot be drawn on the
-    line, and [Failure] if no such frame comes within a second. *)
+(** Subscribes {!probes} and {!pick}s from the first frame that has them all,
+    then unsubscribes them. Raises [Invalid_argument] if a candidate cannot be
+    drawn on the line, and [Failure] if no such frame comes within a second. *)
