@@ -14,9 +14,12 @@ type screen =
   | Party_panel
       (** DEPOSIT's box screen: the hand on the party (0-5, 6 CANCEL). *)
   | Box_grid  (** A box screen that is none of the others. *)
-  | Mon_menu  (** A Pokémon's menu: STORE, SUMMARY, MARK, RELEASE, CANCEL. *)
+  | Mon_menu
+      (** A Pokémon's menu (STORE, SUMMARY, MARK, RELEASE, CANCEL), with a
+          visible cursor arrow. *)
   | Box_chooser  (** "Deposit in which BOX?". *)
-  | Yes_no  (** "Continue BOX operations?". *)
+  | Yes_no
+      (** "Continue BOX operations?" YES/NO, with a visible cursor arrow. *)
   | Other  (** A fade, a frame between two screens. *)
 
 type view = { screen : screen; cursor : int option }
