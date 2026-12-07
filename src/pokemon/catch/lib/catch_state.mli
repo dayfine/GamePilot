@@ -167,10 +167,6 @@ type policy = {
       (** Optional [(turn, ball_name)] fallback switched to once [turn] is
           reached (e.g. Luxury Ball -> Dusk/Timer Ball at turn 25 to avoid
           Struggle KOs). *)
-  first_ball_on_other_status : string option;
-      (** Optional ball thrown on the first throw ([balls_thrown = 0]) when the
-          foe already shows {!Other_status} (e.g. poisoned before Sleep lands),
-          ahead of setup or chipping; later turns go on as usual. *)
   max_balls : int;  (** Pause for user once this many balls have been thrown. *)
   foe_hp_target : float;
       (** Initial foe HP ratio threshold above which chipping runs. *)

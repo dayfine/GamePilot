@@ -41,14 +41,6 @@ val mark_timeout_ms : int
 (** 2 s for the caught mark's probes to measure on the action menu; a mark not
     measured in time reads as not caught. *)
 
-val open_balls_pocket : unit -> unit
-(** From the battle action menu: opens BAG and moves to the top of the Poké
-    Balls pocket. *)
-
-val confirm_ball_throw : unit -> unit
-(** Presses A on the highlighted ball and then USE until the battle text box
-    confirms the throw. *)
-
 val finish_catch : log:(string -> unit) -> Capture.destination -> bool
 (** From the catch's first message: answers NO to the nickname prompt and mashes
     B through the post-catch messages and Pokédex entry until the overworld

@@ -206,7 +206,6 @@ let build_policy ~ball_name ~fallback_ball ~max_balls ~max_turns ~status_tries
     wall = make_wall s;
     ball_name;
     fallback_ball;
-    first_ball_on_other_status = None;
     max_balls;
     foe_hp_target = foe_target;
     foe_hp_rechip = foe_rechip;

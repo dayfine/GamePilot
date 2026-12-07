@@ -65,7 +65,7 @@ let make_policy_catch ~log ~reset_mode ~species ~find_encounter
       (fun () ->
         Pokemon_catch.Catch_runner.run ~log
           (Battle_catch_steps.make ~log config)
-          (Best_ball.for_policy policy));
+          policy);
     finish_catch = Capture_steps.finish_catch ~log;
     hand_over = Rng_reset.hand_over ~log reset_mode;
   }

@@ -38,7 +38,6 @@ let build_policy ~ball_name ~max_balls ~max_turns ~foe_hp_rechip ~heavy_chipper
       Some { slot = s.wall; heal_move_slot = s.wall_heal_move; hp_floor = f };
     ball_name;
     fallback_ball = None;
-    first_ball_on_other_status = None;
     max_balls;
     foe_hp_target = default_foe_target;
     foe_hp_rechip;
