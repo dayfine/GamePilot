@@ -35,3 +35,4 @@ let lit m (id, _) =
          || (id = party_id && s.mean.b <= max_text_blue))
 
 let shown m = List.exists (lit m) strips
+let on_lead_card m = lit m (party_id, party)

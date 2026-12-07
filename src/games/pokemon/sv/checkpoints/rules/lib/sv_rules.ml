@@ -2,6 +2,8 @@ module Pose = Engine_rules.Zone_pose
 module Walk_args = Walk_args
 module Fly_route = Fly_route
 module Barrage_step = Barrage_step
+module Move_type = Move_type
+module Remember_move = Remember_move
 
 module Action = struct
   type button =
@@ -112,6 +114,7 @@ module Action = struct
         route : Fly_route.t;
       }
     | Fly_to_overlapping_flypoint
+    | Remember_moves of { member : int; moves : Remember_move.t list }
 
   let list_text label words =
     match words with
@@ -157,6 +160,9 @@ module Action = struct
         Printf.sprintf "fly %s -> %s (zoom %s, %s)" from to_ (zoom_name zoom)
           (Fly_route.to_string route)
     | Fly_to_overlapping_flypoint -> "fly_to_overlapping_flypoint"
+    | Remember_moves { member; moves } ->
+        Printf.sprintf "remember_moves (member %d: %s)" member
+          (String.concat ", " (List.map Remember_move.to_string moves))
 end
 
 module Postconditions = struct

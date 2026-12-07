@@ -64,7 +64,15 @@
 # aim opened, full size, and the three-row fly menu, a 640-wide run frame) with
 # map-tutorial's place menu, fixed map and overworld and map-region's Crystal
 # Pool and fly prompt, probed with Map_place_menu's strips
-# (write_probe_spec.exe map-place-menu), shifted as the radar's.
+# (write_probe_spec.exe map-place-menu), shifted as the radar's. And
+# fixtures/remember-moves.probes.jsonl and its .shifted.probes.jsonl:
+# images/remember-moves (console A's Scarlet in Traditional Chinese,
+# 2026-12-06, 640-wide run frames: the main menu, the summary's info and moves
+# pages, the moves page's menu, the remember list at its top and scrolled,
+# its Yes/No and message, the forget prompt, the forget list and its Yes/No,
+# the messages after, and the moves page with the move learned) probed with the
+# remember_moves event's readers (write_probe_spec.exe remember-moves), shifted
+# as the radar's.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -243,3 +251,16 @@ cp "$here"/images/pokecenter-icons/*.jpg "$pi"
   "$pi/shifted" $(ls *.jpg))
 (cd "$pi/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/pokecenter-icons.shifted.probes.jsonl"
+
+rm_dir="$work/remember-moves"
+mkdir -p "$rm_dir/shifted"
+for dir in "$rm_dir" "$rm_dir/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" remember-moves > "$dir/spec.json"
+done
+cp "$here"/images/remember-moves/*.jpg "$rm_dir"
+(cd "$rm_dir" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/remember-moves.probes.jsonl"
+(cd "$here/images/remember-moves" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$rm_dir/shifted" $(ls *.jpg))
+(cd "$rm_dir/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/remember-moves.shifted.probes.jsonl"

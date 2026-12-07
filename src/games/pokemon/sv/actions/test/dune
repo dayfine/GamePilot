@@ -59,3 +59,15 @@
   gamepilot.sv_rules
   gamepilot.sv_actions
   gamepilot.engine_run))
+
+(test
+ (name test_remember_moves)
+ (modules test_remember_moves)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.sv_rules
+  gamepilot.sv_actions)
+ (preprocess
+  (pps ppx_deriving.show)))

@@ -19,7 +19,7 @@ let is_walk_or_talk (event : Sv_engine.Plan.event) =
       ( Walk _ | Press_button _ | Mash_button _ | Mash_until_overworld _
       | Open_menu | Ensure_overworld | Dismount | Trainer_battle _
       | Titan_battle _ | Olive_roll | Star_barrage _ | Fly _
-      | Fly_to_overlapping_flypoint ) ->
+      | Fly_to_overlapping_flypoint | Remember_moves _ ) ->
       true
   | Talk -> true
   | Save | Answer _ | Scene | Named_action _ | Game Opening_movie -> false
@@ -70,6 +70,13 @@ let titan_battle ~(backend : Wire.backend) ~log ~phases ~ends ~double_phases
   Result.map_error
     (Engine_run.Failure.cause ~repeats:false "titan_battle")
     (Sv_actions.Titan_battle.run ~double_phases steps ~phases ~ends)
+
+let remember_moves ~(backend : Wire.backend) ~log ~member ~moves =
+  let module RM = Sv_actions.Remember_moves in
+  Result.map_error
+    (Engine_run.Failure.cause ~repeats:false "remember_moves")
+    (Effects.with_probes (RM.probes ~picture:backend.viewport) (fun () ->
+         RM.run (RM.live_game_steps ~log) ~member ~moves))
 
 (* The barrage reads the minimap from the overworld's ball. *)
 let barrage_steps (steps : Walk_and_talk.game_steps) ~name =
@@ -127,6 +134,8 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
   | Fly_to_overlapping_flypoint ->
       tracked_fly ~backend ~walk_and_talk ~travel ~name
         Overworld_menu.fly_to_overlapping_flypoint
+  | Remember_moves { member; moves } ->
+      remember_moves ~backend ~log ~member ~moves
 
 let run_builtin ~save ~walk_and_talk (event : Sv_engine.Plan.event) =
   match event.kind with

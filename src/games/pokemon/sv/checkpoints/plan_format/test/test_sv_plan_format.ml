@@ -115,6 +115,34 @@ type barrage_step = Sv_rules.Barrage_step.t =
   | Lets_go
 [@@deriving show]
 
+type move_type = Sv_rules.Move_type.t =
+  | Normal
+  | Fire
+  | Water
+  | Grass
+  | Electric
+  | Ice
+  | Fighting
+  | Poison
+  | Ground
+  | Flying
+  | Psychic
+  | Bug
+  | Rock
+  | Ghost
+  | Dragon
+  | Dark
+  | Steel
+  | Fairy
+[@@deriving show]
+
+type remember_move = Sv_rules.Remember_move.t = {
+  row : int;
+  move_type : move_type;
+  forget_slot : int option;
+}
+[@@deriving show]
+
 type action = Sv_rules.Action.t =
   | Opening_movie
   | Walk of walk
@@ -150,6 +178,7 @@ type action = Sv_rules.Action.t =
     }
   | Fly of { from : string; to_ : string; zoom : map_zoom; route : fly_route }
   | Fly_to_overlapping_flypoint
+  | Remember_moves of { member : int; moves : remember_move list }
 [@@deriving show]
 
 let where = "f: checkpoint.events[1].args."
@@ -898,10 +927,57 @@ let barrage_cases =
           "end_wait_ms must be a non-negative integer.";
   ]
 
+let remember_cases =
+  [
+    "remember a move into a free slot, forget_slot left out"
+    >:: decodes_to "remember_moves"
+          {|{"member": 1, "moves": [{"row": 0, "type": "fire"}]}|}
+          (Remember_moves
+             {
+               member = 1;
+               moves = [ { row = 0; move_type = Fire; forget_slot = None } ];
+             });
+    "remember two moves, the second over slot 1, a null forget_slot"
+    >:: decodes_to "remember_moves"
+          {|{"member": 3, "moves": [
+               {"row": 2, "type": "psychic", "forget_slot": null},
+               {"row": 5, "type": "dark", "forget_slot": 1}]}|}
+          (Remember_moves
+             {
+               member = 3;
+               moves =
+                 [
+                   { row = 2; move_type = Psychic; forget_slot = None };
+                   { row = 5; move_type = Dark; forget_slot = Some 1 };
+                 ];
+             });
+    "member past slot 6 refused"
+    >:: refused "remember_moves"
+          {|{"member": 7, "moves": [{"row": 0, "type": "fire"}]}|}
+          "member must be a party slot from 1 to 6.";
+    "no moves refused"
+    >:: refused "remember_moves" {|{"member": 1, "moves": []}|}
+          "moves must list at least one move.";
+    "an unknown type refused"
+    >:: refused "remember_moves"
+          {|{"member": 1, "moves": [{"row": 0, "type": "sound"}]}|}
+          "moves[0].type: unknown move type \"sound\".";
+    "forget_slot 5 refused"
+    >:: refused "remember_moves"
+          {|{"member": 1, "moves": [{"row": 0, "type": "fire",
+                                     "forget_slot": 5}]}|}
+          "moves[0].forget_slot must be a move slot from 1 to 4, or null.";
+    "a negative row refused"
+    >:: refused "remember_moves"
+          {|{"member": 1, "moves": [{"row": -1, "type": "fire"}]}|}
+          "moves[0].row must be 0 or more.";
+  ]
+
 let () =
   run_test_tt_main
     ("SV plan format"
     >::: decode_cases @ battle_cases @ titan_cases @ barrage_cases
+         @ remember_cases
          @ [
              enter_door_case;
              "01.06's plan: save, walk, mash, verify overworld"

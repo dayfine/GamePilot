@@ -10,6 +10,7 @@
     ["overworld"]), [double_phases] and [unlocks] (ability names, as
     [Walk_args.ability_name] writes them), [fly_to_overlapping_flypoint] with no
     args (fly to the flypoint the player stands at, as the fork's walks that end
-    at a Pokémon Center prove their end), and empty postconditions. *)
+    at a Pokémon Center prove their end), [remember_moves] with
+    {!Remember_moves_decode}'s args, and empty postconditions. *)
 
 include Engine_plan_format.Plan_format.PLAN_FORMAT with module T = Sv_rules

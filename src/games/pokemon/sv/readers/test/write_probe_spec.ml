@@ -21,7 +21,10 @@
    ({!Sv_readers.Pokedex_screen}'s colours, {!Sv_readers.Menu_rows},
    {!Sv_readers.Bag_screen}, {!Sv_readers.Dialog_box}, {!Sv_readers.Yes_no},
    {!Sv_readers.Overworld}); given [dex-counts], the counts' grey pixels
-   alone. Each template is named by its file, which the
+   alone; given [remember-moves], the summary's moves page and move lists
+   ({!Sv_readers.Summary_moves}, {!Sv_readers.Move_list}), the main menu's
+   lead card ({!Sv_readers.Menu_highlight}), {!Sv_readers.Dialog_box} and
+   {!Sv_readers.Yes_no}. Each template is named by its file, which the
    script copies beside the spec. *)
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
@@ -112,6 +115,13 @@ let () =
       print
         (Sv_readers.Ride_indicator.probes ~picture:native
         @ Sv_readers.Dialog_box.probes ~picture:native)
+  | [| _; "remember-moves" |] ->
+      print
+        (Sv_readers.Summary_moves.probes ~picture:native
+        @ Sv_readers.Move_list.probes ~picture:native
+        @ Sv_readers.Menu_highlight.probes ~picture:native
+        @ Sv_readers.Dialog_box.probes ~picture:native
+        @ Sv_readers.Yes_no.probes ~picture:native)
   | [| _; "dex-rewards" |] -> print (dex_rewards_probes ~gray:false)
   | [| _; "dex-counts" |] -> print (dex_rewards_probes ~gray:true)
   | [| _; tag |] -> print (new_game_probes tag)
@@ -119,4 +129,5 @@ let () =
       prerr_endline
         "usage: write_probe_spec TAG | settings [LANGUAGE] ROW VALUE | \
          map-tutorial [LANGUAGE] | starter | radar | map-region | \
-         map-place-menu | pokecenter-icons | ride | dex-rewards | dex-counts"
+         map-place-menu | pokecenter-icons | ride | dex-rewards | dex-counts | \
+         remember-moves"

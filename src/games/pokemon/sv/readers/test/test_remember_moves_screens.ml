@@ -1,0 +1,172 @@
+(* The remember_moves event's readers on console A's frames of one relearn
+   (images/remember-moves, Scarlet in Traditional Chinese, 640-wide run frames):
+   Summary_moves' slots, Move_list's list and cursor, each type icon told by
+   Type_icon.shows among the three types these frames show (Fire, Normal,
+   Dark: exactly one must match), Dialog_box, Yes_no and the main menu's lead
+   card, each frame read as the screen it is. Each frame with its colours
+   shifted as another capture card might show it
+   (fixtures/remember-moves.shifted.probes.jsonl, named <shift>/<frame>) reads
+   the same, but for Dialog_box, whose arrow a darker frame can hide (the
+   event's steps press A on a box that stays printing). The worst distance of
+   a matched icon to its type's colour is printed, the headroom under
+   Type_icon's 50. No fakes: the probe results are the daemon's on those
+   frames. *)
+
+open OUnit2
+open Matchers
+open Sv_readers
+
+type move_type = Sv_rules.Move_type.t =
+  | Normal
+  | Fire
+  | Water
+  | Grass
+  | Electric
+  | Ice
+  | Fighting
+  | Poison
+  | Ground
+  | Flying
+  | Psychic
+  | Bug
+  | Rock
+  | Ghost
+  | Dragon
+  | Dark
+  | Steel
+  | Fairy
+[@@deriving show]
+
+type kind = Move_list.kind = Remember_list | Forget_list [@@deriving show]
+
+(* An icon as these frames' three types tell it. *)
+type icon = Icon of move_type | No_icon | Unclear of float * float * float
+[@@deriving show]
+
+type move_list = { kind : kind; cursor : int; cursor_icon : icon }
+[@@deriving show]
+
+type dialog = Dialog_box.t = No_dialog | Printing | Finished [@@deriving show]
+type yes_no = Yes_no.t = On_yes | On_no | Not_shown [@@deriving show]
+
+type screen = {
+  slots : icon list option;
+  list : move_list option;
+  dialog : dialog;
+  yes_no : yes_no;
+  lead_card : bool;
+}
+[@@deriving show]
+
+let candidates = [ Fire; Normal; Dark ]
+let worst = ref 0.
+
+let colour : move_type -> Wire.rgb = function
+  | Fire -> { r = 228.; g = 40.; b = 40. }
+  | Normal -> { r = 160.; g = 160.; b = 160. }
+  | _ -> { r = 76.; g = 64.; b = 60. }
+
+let icon = function
+  | None -> No_icon
+  | Some c -> (
+      match List.filter (fun t -> Type_icon.shows t c) candidates with
+      | [ t ] ->
+          worst := Float.max !worst (Switch.Solid_color.distance c (colour t));
+          Icon t
+      | _ -> Unclear (c.r, c.g, c.b))
+
+let move_list (l : Move_list.t) =
+  { kind = l.kind; cursor = l.cursor; cursor_icon = icon l.cursor_icon }
+
+let read ~dialog (probes : (string * Wire.probe_result) list) =
+  let m : Effects.measurements = { seq = 1; t_ms = 0.; probes } in
+  {
+    slots = Option.map (List.map icon) (Summary_moves.read m);
+    list = Option.map move_list (Move_list.read m);
+    dialog = (if dialog then Dialog_box.read m else No_dialog);
+    yes_no = Yes_no.read m;
+    lead_card = Menu_highlight.on_lead_card m;
+  }
+
+let nothing =
+  {
+    slots = None;
+    list = None;
+    dialog = No_dialog;
+    yes_no = Not_shown;
+    lead_card = false;
+  }
+
+let three_moves = Some [ Icon Fire; Icon Normal; Icon Normal; No_icon ]
+let four_moves = Some [ Icon Fire; Icon Normal; Icon Normal; Icon Fire ]
+
+let remember ~cursor t =
+  Some { kind = Remember_list; cursor; cursor_icon = Icon t }
+
+let forget = Some { kind = Forget_list; cursor = 0; cursor_icon = Icon Fire }
+
+let expected =
+  [
+    ("main-menu", { nothing with lead_card = true });
+    ("summary-info", nothing);
+    ("summary-moves", { nothing with slots = three_moves });
+    ("moves-menu", { nothing with slots = three_moves });
+    ("remember-list", { nothing with list = remember ~cursor:0 Fire });
+    ( "remember-yes-no",
+      {
+        nothing with
+        list = remember ~cursor:0 Fire;
+        dialog = Finished;
+        yes_no = On_yes;
+      } );
+    ( "remembered",
+      { nothing with list = remember ~cursor:0 Fire; dialog = Finished } );
+    ("summary-moves-learned", { nothing with slots = four_moves });
+    ("remember-list-scrolled", { nothing with list = remember ~cursor:0 Normal });
+    ( "forget-prompt",
+      { nothing with list = remember ~cursor:2 Fire; dialog = Finished } );
+    ("forget-list", { nothing with list = forget });
+    ( "forget-yes-no",
+      { nothing with list = forget; dialog = Finished; yes_no = On_yes } );
+    ("forgetting", { nothing with slots = four_moves; dialog = Finished });
+    ("forgot", { nothing with slots = four_moves; dialog = Finished });
+  ]
+
+let fixture name =
+  Image_probe_fixtures.read_image_probes ("fixtures/" ^ name ^ ".probes.jsonl")
+
+let frame_name path = Filename.remove_extension (Filename.basename path)
+let frames = fixture "remember-moves"
+let shifted = fixture "remember-moves.shifted"
+
+let every_frame_expected _ =
+  assert_that (List.length frames)
+    (equal_to ~printer:string_of_int (List.length expected))
+
+let every_frame_shifted _ =
+  assert_that (List.length shifted)
+    (equal_to ~printer:string_of_int (9 * List.length expected))
+
+let case ~dialog (path, probes) =
+  path >:: fun _ ->
+  match List.assoc_opt (frame_name path) expected with
+  | None -> assert_that (Some (frame_name path)) is_none
+  | Some screen ->
+      let screen =
+        if dialog then screen else { screen with dialog = No_dialog }
+      in
+      assert_that (read ~dialog probes) (equal_to ~printer:show_screen screen)
+
+let headroom _ =
+  Printf.printf "type icons: worst distance %.1f (limit 50)\n" !worst
+
+let () =
+  run_test_tt_main
+    ("SV remember_moves screens"
+    >::: [
+           "every frame has an expectation" >:: every_frame_expected;
+           "every frame shifted 9 ways" >:: every_frame_shifted;
+         ]
+         @ List.map (case ~dialog:true) frames
+         @ List.map (case ~dialog:false) shifted
+         @ [ "headroom" >:: headroom ])

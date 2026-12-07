@@ -12,6 +12,12 @@ module Fly_route = Fly_route
 module Barrage_step = Barrage_step
 (** {!Barrage_step}: one step of a Star Barrage's Let's Go script. *)
 
+module Move_type = Move_type
+(** {!Move_type}: a move's type, as its icon shows it. *)
+
+module Remember_move = Remember_move
+(** {!Remember_move}: one move a party member remembers. *)
+
 (** Where the player stands: a zone ({!Engine_rules.Zone_pose}). *)
 module Pose :
   Engine_rules.POSE
@@ -173,6 +179,14 @@ module Action : sig
             stands at (a Pokémon Center), until back in the overworld; fails
             when the menu there has no "Fly here". The end proof of a walk that
             ends at a Pokémon Center, as the fork's checkpoints end. *)
+    | Remember_moves of { member : int; moves : Remember_move.t list }
+        (** A plan's [remember_moves]: the party member in slot [member] (1 to
+            6) remembers [moves], in order, through the main menu's summary (its
+            moves page, A, "Remember"), each checked by its type icon before it
+            is picked and in its slot after; then B back to the overworld.
+            Battle prep: the battles use the move slots in the order their
+            plan's [moves] gives (default slot 0, the top move, first), so the
+            slot a move takes matters. *)
 
   include Engine_rules.ACTION with type t := t
 end
