@@ -50,6 +50,8 @@ let look ~log =
          saving (HOME, X).";
       Ok ()
 
+(* + then A on "save and quit"; a warning over the save prompt is answered by
+   this A. *)
 let save_and_quit : T.t list =
   [
     { button = Start; hold_ms = 100; cooldown_ms = 1500 };

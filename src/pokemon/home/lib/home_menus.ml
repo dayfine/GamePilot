@@ -103,6 +103,8 @@ let probes ~game_icon =
          ~delivery:Every ~test:arrow_teal)
   @ List.concat_map (tile_probes ~game_icon) tiles
 
+(* Orange: red over 210, green 121 to 204, blue under 60. It fills 0.67 of the
+   button on the menu, 0.03 at most elsewhere. *)
 let min_menu_orange = 0.45
 
 let holds m id test =
@@ -112,6 +114,8 @@ let main_menu m = holds m menu_id (fun s -> s > min_menu_orange)
 
 type banner = No_banner | Blank | One_line | Two_lines
 
+(* A blank line reads 0, a line of text 136 at least. "Saved" is taken to be
+   one line, a guess with no capture. *)
 let min_text_stddev = 60.
 
 let has_text m id =
@@ -134,7 +138,10 @@ let banner_to_string = function
   | One_line -> "a one-line banner"
   | Two_lines -> "a two-line banner"
 
-(* The teal rows' run, from the first marked row to the last. *)
+(* The teal rows' run, from the first marked row to the last. The arrow (95,
+   219, 199) runs about 26 rows, widest near the top, tapering to 0.13 of it.
+   The loading ball in the same place reads 19 to 62 rows, its first row 0.54
+   of the widest at most, hence the top limit of 0.8. *)
 let min_marked = 0.05
 let min_arrow_rows = 24
 let max_arrow_rows = 30

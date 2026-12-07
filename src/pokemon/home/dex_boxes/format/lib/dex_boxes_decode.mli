@@ -1,17 +1,11 @@
-(** Reading the dex box planner's two inputs.
-
-    The layout is docs/roadmap/home-swsh-sv-dex-boxes.json: [sections], each
-    with its [name], [boxes] and [national_dex_numbers]; the [sv_only] section
-    also has [milestones], each with the [end_index] it fills to.
-
-    An inventory is one object keyed by HOME box number, each an array of 30
-    slots read row by row: [null] for empty, ["unknown"] for unread, or a
-    Pokémon [{"national_dex", "form", "games"}] whose [games] are the ones HOME
-    lets it enter (["sv"], ["swsh"]). A box left out is unread. In a source box,
-    a slot may instead hold a source audit record: its [national_dex] and
-    [violet_blocked] as a scan saw them and, once the copy was checked in HOME,
-    a [review] (a Pokémon as above). An unreviewed record is unread; a reviewed
-    one is its review, without ["sv"] when [violet_blocked]. *)
+(** Reading the dex box planner's two inputs: the layout
+    (docs/roadmap/home-swsh-sv-dex-boxes.json: [sections] with [name], [boxes]
+    and [national_dex_numbers], the [sv_only] one with [milestones]), and an
+    inventory: an object keyed by HOME box number, each an array of 30 slots row
+    by row, [null] (empty), ["unknown"] or a Pokémon
+    [{"national_dex", "form", "games"}] ([games]: those HOME lets it enter). A
+    box left out is unread; a source box's slot may hold a source audit record.
+*)
 
 val layout : Yojson.Safe.t -> (Home_dex_plan.Dex_layout.t, string) result
 (** The layout; an error unless it has the three sections in order

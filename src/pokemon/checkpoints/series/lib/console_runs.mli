@@ -1,21 +1,9 @@
-(** What the checkpoint runner does around a run: on a console, where there are
-    no save states (the Switch), the game's own save is the start. Before a run
-    it returns to the last save unless the console is already at the start
-    (continuing directly from a passing checkpoint or round in the same series,
-    {!Engine_series.Series_chain.already_at_start}), then checks the start;
-    after it, a run that passed, its end checks included, is saved in the game
-    (when the series saves after a pass) and its end kept as the next start's
-    frame; a run that failed returns to the last save, so the console is left at
-    the checkpoint's start for a rerun once the code is fixed; a run stopped
-    from the watch page, or left for a person to take over (a shiny in battle),
-    is left where it stopped. A failed or stopped run never saves. On mGBA, with
-    save states, only the in-game save after a pass is kept
-    ({!after_emulator_run}).
-
-    The fork's AutoStory on the console does the same per checkpoint: its
-    [frlg_save_policy] saves after a passing checkpoint and its
-    [StoryGame::reload] reloads the save after a failure
-    (PokemonFRLG_AutoStory.cpp, [frlg/lean]). *)
+(** What the checkpoint runner does around a run on a console (the Switch),
+    where there are no save states and the game's own save is the start. A
+    failed or stopped run never saves. On mGBA only the in-game save after a
+    pass is kept ({!after_emulator_run}). The fork's AutoStory does the same per
+    checkpoint ([frlg_save_policy], [StoryGame::reload] in
+    PokemonFRLG_AutoStory.cpp). *)
 
 open Pokemon_engine
 
@@ -37,18 +25,21 @@ type step =
   | Keep_start_frame  (** The frame now, as the next checkpoint's start. *)
 
 val before_run : already_at_start:bool -> step list
-(** [Return_to_save] unless [already_at_start] is [true]; the start check always
-    follows. *)
+(** [Return_to_save] unless [already_at_start] is [true] (continuing from a pass
+    in the same series, {!Engine_series.Series_chain.already_at_start}); the
+    start check always follows. *)
 
 val after_run : save_after_pass:bool -> outcome -> step list
+(** A pass saves in the game (when the series saves after a pass) and keeps its
+    end as the next start's frame; a failure returns to the last save, for a
+    rerun; a stopped run, or one left for a person, stays where it stopped. *)
 
 val after_emulator_run :
   save_after_pass:bool -> partial:bool -> outcome -> step list
-(** On an emulator with save states (mGBA): a whole run that passed is saved in
-    the game (when the series saves after a pass, the default), so its end
-    state, the next checkpoint's start, holds that save as the Switch's would.
-    Nothing else: a failed run leaves its own state and the next attempt loads
-    its start state; a partial run ([--from-event]) never saves. *)
+(** On an emulator with save states (mGBA): only a whole run that passed saves
+    in the game (when the series saves after a pass), so the next checkpoint's
+    start state holds that save as the Switch's would. A partial run
+    ([--from-event]) never saves. *)
 
 val outcome_of_failure : Failure.reason -> outcome
 (** [Not_at_end] and [Unmet_postconditions] are end checks; a handler's

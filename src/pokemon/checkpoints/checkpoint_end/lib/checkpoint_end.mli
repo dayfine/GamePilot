@@ -1,15 +1,10 @@
 (** Where a checkpoint declares the player ends, for the end check after its
-    last event (the runner's [end_at], as a [Pose.Grid]).
-
-    Checkpoints chain: each one ends where the next one starts, which is what
-    lets the checkpoint runner save a passing end as the next start. So the
-    declared end is the next checkpoint's [start] when there is one; for the
-    last checkpoint it is its last event's grid [declared_after], else that
-    event's route or ready target. A plan whose postconditions name a [position]
-    ({!Pokemon_rules.Postconditions.t}) ends there instead, as the C++ end check
-    prefers it ([Pokemon/AutoStory/Pokemon_StoryPostconditionCheck.cpp], fork
-    [frlg/lean]); the caller picks it. The rest of the postconditions are
-    {!Pokemon_rules.Postcondition_check}'s. *)
+    last event (the runner's [end_at], as a [Pose.Grid]). Checkpoints chain, so
+    a passing end is saved as the next start: the end is the next checkpoint's
+    [start], else the last event's grid [declared_after] or target. A
+    postcondition [position] wins, as in the C++ end check
+    ([Pokemon/AutoStory/Pokemon_StoryPostconditionCheck.cpp]); the caller picks
+    it. *)
 
 open Pokemon_engine
 

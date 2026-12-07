@@ -1,18 +1,9 @@
 (** Moving a Pokémon from the game's box to the first empty slot of a HOME box,
     on the box screen with the cursor on HOME's first slot (the left pane keeps
-    the L/R box switch).
-
-    The box: the number is read ({!Box_view.number}) and R or L pressed (100 ms,
-    released 350) up to 10 times towards it, then 500 ms, 25 rounds at most. The
-    slot: the first empty one of the primary boxes in order, then the fallback
-    boxes in order when every primary box is full. The move: Down and Right to
-    the game's slot (D-pad 80 ms, released 200), Y (350 ms); Down/Up then Left
-    to the empty slot, Y (400 ms); Up and Left back to HOME's first slot.
-
-    Each check is an error with nothing more pressed: the game's slot must hold
-    a Pokémon, the cursor must read on it before Y and back on HOME's first slot
-    after; after the drop the HOME slot must hold it and the game's slot be
-    empty. *)
+    the L/R box switch). Each step is checked before the next press (the game's
+    slot holds a Pokémon, the cursor reads on it before Y and back home after,
+    the HOME slot holds it after the drop); a failed check is an error with
+    nothing more pressed. *)
 
 type source = {
   box : int;

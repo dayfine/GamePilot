@@ -38,7 +38,7 @@ let multi_select_min =
 let multi_select_max =
   (multi_select_rgb.max_r, multi_select_rgb.max_g, multi_select_rgb.max_b)
 
-(* Slots. *)
+(* Slots: 56 px round, on a 1920x1080 frame. *)
 type slot_geom = {
   frame_width : float;
   frame_height : float;
@@ -101,7 +101,8 @@ let probes t =
          (fun s -> F.stats_probe (slot_id s) (slot_box s))
          (all_slots Home_box @ all_slots Game_box)
 
-(* The arrow's box over a slot. *)
+(* The arrow's box over a slot, tall enough for its bob. Its box overlaps the
+   bottom of the row above. *)
 let arrow_half = 25
 let arrow_above = 112
 let arrow_height = 54
@@ -129,6 +130,8 @@ let cursor_probes s =
        ~box:(F.box (arrow_box s))
        ~delivery:Every ~test:arrow_green)
 
+(* Empty is flat and light. Empty slots read a stddev sum of 20 at most; the
+   palest Pokémon, Mew, 42. *)
 let max_empty_stddev = 25.
 let min_empty_sum = 550.
 
@@ -147,6 +150,7 @@ let multi_select m =
     ~some:(fun share -> share >= min_multi_select)
     (Switch.Color_share.read m multi_select_id)
 
+(* The tooltip's green underline over a neighbour reads 0.08 at most. *)
 let min_arrow = 0.15
 
 let cursor_at m s =

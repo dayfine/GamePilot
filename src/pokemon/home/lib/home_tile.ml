@@ -27,6 +27,9 @@ let probes ~art:art_png ~title =
   Switch.Home_title.probe title_id title
   :: List.init tiles (fun k -> F.template_probe (tile_id k) (art k) art_png)
 
+(* "HOME" (142x48) scores 0.034 at most on its tile, shifted too; other games'
+   titles and HOME's own screens 0.143 at least, against
+   {!Switch.Home_title.max_score} (0.08). *)
 let on_home_tile m = Switch.Home_title.shows m title_id
 let max_score = 0.05
 

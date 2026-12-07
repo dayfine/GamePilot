@@ -48,6 +48,8 @@ let landing m =
   else if M.cursor_tile m <> None then Some Game_list
   else None
 
+(* Until the main menu or the game list: a banner (logging in) is waited out,
+   anything else (the title) gets A. *)
 let to_main_menu ~log =
   let rec go n =
     match Effects.await ~timeout_ms:read_ms (fun m -> landing m <> None) with

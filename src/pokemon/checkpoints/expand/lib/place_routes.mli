@@ -1,19 +1,9 @@
-(** Route targets that name a place, expanded into plain events when a plan is
-    loaded, before it is decoded (Programs-As-Goals section 3). A pure rewrite
-    of the plan's JSON ({!Plan_json}): the runner, logs, event states and the
-    watch page see plain events. The game gives its places and its rides.
-
-    A route whose [args.target] is [{"place": NAME}] becomes a route to the
-    place's spot. When the game says the walk needs a ride (a lift to another
-    floor), it becomes the route (same id) to where the ride starts, the ride
-    ([ID.<suffix>], declaring where it lets the player out), and [ID.walk] from
-    there to the place; the walk is left out when the ride lets the player out
-    on the place itself.
-
-    Where the player stands is reckoned along the plan: the checkpoint's
-    [start], then each route's one-tile target, or else each event's one-tile
-    [declared_after] (which may itself be [{"place": NAME}]). A place route
-    needs it known. *)
+(** Route targets that name a place ([args.target] [{"place": NAME}]), expanded
+    into plain events when a plan is loaded, before it is decoded
+    (Programs-As-Goals section 3). A pure rewrite of the plan's JSON
+    ({!Plan_json}), so the runner, logs and watch page see plain events. The
+    game gives its places and its rides (a lift to another floor); a place route
+    needs where the player stands known, reckoned along the plan. *)
 
 open Engine_expand
 

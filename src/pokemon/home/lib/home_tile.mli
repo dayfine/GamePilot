@@ -14,12 +14,8 @@ val probes :
     art's and the title's templates. *)
 
 val on_home_tile : Effects.measurements -> bool
-(** The cursor is on Pokémon HOME's tile: {!Switch.Home_title} finds a template
-    of "Pokémon HOME"'s "HOME" (142x48) on HOME's title row, wherever the tile
-    is, scrolled into view or not: 0.034 at most (shifted too), other games'
-    titles ("Legends: Z-A", "Brilliant Diamond", "Let's Go, Pikachu!" over a
-    scrolled row with HOME's tile in view) and HOME's own screens 0.143 at
-    least, against {!Switch.Home_title.max_score} (0.08). *)
+(** The cursor is on Pokémon HOME's tile: {!Switch.Home_title} finds the title's
+    "HOME" on HOME's title row, wherever the tile is scrolled. *)
 
 val tile : Effects.measurements -> int option
 (** The first tile (0 the leftmost) scoring {!max_score} or less. *)
