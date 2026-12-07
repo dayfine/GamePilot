@@ -44,7 +44,8 @@ Give your trainer ID (TID) and secret ID (SID) via `--options tid=N --options si
 
 <!-- generated:needs -->
 - 1 free party slot (joining: zapdos in 01-static-rng)
-- full-heal at least x2 (use_item)
+- full-heal at least x2 (heal_party)
+- hyper-potion at least x2 (heal_party)
 - luxury-ball at least x99 (static_rng)
 <!-- /generated -->
 
@@ -121,7 +122,7 @@ catch it, check the Summary star, and save manually.
 <!-- generated:preflight -->
 | Resume from | The pre-flight checks |
 |---|---|
-| 01-static-rng | full-heal at least x2 (use_item); luxury-ball at least x99 (static_rng) |
+| 01-static-rng | full-heal at least x2 (heal_party); hyper-potion at least x2 (heal_party); luxury-ball at least x99 (static_rng) |
 <!-- /generated -->
 
 - **Shiny caught and saved:** Succeeds once the catch is confirmed shiny on Summary; the runner
