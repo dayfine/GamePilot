@@ -11,6 +11,13 @@ val parse : string -> (entry list, string) result
 (** [parse text] reads the file's contents; blank lines and [#] comments are
     skipped, a malformed line is an error naming its line. *)
 
-val apply : file:string -> entry list -> Finding.t list -> Finding.t list
-(** [apply ~file entries findings] drops waived findings and adds one for each
-    entry that waived nothing ([file] names the exceptions file in them). *)
+val apply :
+  ?changed:Changed_lines.t ->
+  ?max_waivers:(string * int) list ->
+  file:string ->
+  entry list ->
+  Finding.t list ->
+  Finding.t list
+(** [apply ?changed ?max_waivers ~file entries findings] drops waived findings,
+    except [interface_docs] on lines touched in [changed], and reports stale
+    entries and any check exceeding [max_waivers]. *)

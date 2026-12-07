@@ -7,6 +7,9 @@ type t
 val all : t
 (** Every line of every file: the whole-tree mode. *)
 
+val is_all : t -> bool
+(** Whether [t] is {!all} (whole-tree mode rather than a diff). *)
+
 val parse : string -> (t, string) result
 (** [parse text] reads [PATH LINE] lines; a malformed one is an error. *)
 

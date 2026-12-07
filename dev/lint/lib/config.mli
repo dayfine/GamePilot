@@ -23,6 +23,8 @@ type t = {
           numbers apply. *)
   exceptions_file : string option;
       (** [exceptions FILE]: the waivers ({!Lint_exceptions}). *)
+  max_waivers : (string * int) list;
+      (** [max_waivers CHECK N]: at most [N] active waivers for [CHECK]. *)
   no_exceptions_roots : string list;
       (** [no_exceptions DIR]: no raising or catching ({!No_exceptions}). *)
   interface_docs_roots : string list;
