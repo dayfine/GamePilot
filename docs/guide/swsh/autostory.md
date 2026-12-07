@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.29-galar-mine-2-bede --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.30-galar-mine-2-workers --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -109,8 +109,9 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.27-hulbury-captains-table | Dinner with Chairman Rose at Hulbury's seafood restaurant |
 | 04.28-galar-mine-2-entrance | From the Captain's Table to Galar Mine No. 2 |
 | 04.29-galar-mine-2-bede | Galar Mine No. 2: Bede's battle |
+| 04.30-galar-mine-2-workers | Galar Mine No. 2: Workers Francis and Yvonne |
 
-<!-- plans: 054f58309dca -->
+<!-- plans: 33a70d722c8d -->
 <!-- /generated -->
 
 ## When it stops
