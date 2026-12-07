@@ -20,13 +20,14 @@
     {b The end.} The pen is done when its bales have fallen ({!Wooloo_pen_end}):
     a look at the cutscene of their fall (even off the field) ends it at once;
     otherwise, once seen, they are missing with the mat near, or missing for
-    many looks north. Only a herd that never saw the bales, and whose board does
-    not say Wooloo are left, ends on a sweep that saw no wool in the pen (wool
-    at the mat does not count; nor does a target it then ignored as unmoving).
-    Any other screen that is not the field (a trainer's challenge, a dialog) is
-    cleared ([clear_screen], as a walk clears a battle) and the herd sweeps
-    again from where it stands. [max_sweeps] sweeps in a row without progress
-    fail [herd_stalled]. *)
+    many looks north, unless the count board says Wooloo are left. The board
+    reading 20/20 ends it too. Only a herd that never saw the bales, and whose
+    board does not say Wooloo are left, ends on a sweep that saw no wool in the
+    pen (wool at the mat does not count; nor does a target it then ignored as
+    unmoving). Any other screen that is not the field (a trainer's challenge, a
+    dialog) is cleared ([clear_screen], as a walk clears a battle) and the herd
+    sweeps again from where it stands. [max_sweeps] sweeps in a row without
+    progress fail [herd_stalled]. *)
 
 type look = {
   on_field : bool;

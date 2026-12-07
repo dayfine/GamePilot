@@ -6,7 +6,9 @@
     a row with the mat beside or ahead of the player (near enough that standing
     bales would show); and once it has seen them anywhere, the top strip
     included, when they are missing everywhere from 24 looks taken facing north
-    since they last showed. New code, no fork counterpart. *)
+    since they last showed. While the count board says Wooloo are left, only the
+    cutscene ends the pen: missing bales do not. New code, no fork counterpart.
+*)
 
 type sight = {
   bales : bool;  (** The bales below the top strip. *)
@@ -41,5 +43,6 @@ val moved : t -> heading_deg:float -> moved_ms:float -> t
 val note : t -> sight -> t
 (** After a look. *)
 
-val ended : t -> string option
-(** Why the pen is done, for the log, if it is. *)
+val ended : t -> wool_left:bool -> string option
+(** Why the pen is done, for the log, if it is. [wool_left]: the count board
+    says Wooloo are left, so only the cutscene ends it. *)

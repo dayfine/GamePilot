@@ -228,6 +228,10 @@ let clear steps herd st =
       let st = lane_ended steps { st with cleared = st.cleared + 1 } in
       await_field steps herd st ~since:(steps.now ())
 
+let board_full =
+  Printf.sprintf "the board reads %d/%d" Swsh_readers.Wooloo_board.pen_total
+    Swsh_readers.Wooloo_board.pen_total
+
 let read_board steps st look =
   let mat_in_view = look.pen.mat_near || look.landed > 0 in
   let search, line =
@@ -242,9 +246,13 @@ let observe steps herd st look ~look_ms =
   let last_wool = List.length look.wool in
   let pen_end = Pen_end.note st.pen_end look.pen in
   let st = { st with progress; previous = look.wool; last_wool; pen_end } in
-  match Pen_end.ended pen_end with
-  | Some reason -> finish steps (lane_ended steps st) ~reason
-  | None -> decide steps herd (read_board steps st look) look ~look_ms ~tracked
+  let st = read_board steps st look in
+  let left = Search.left st.search in
+  let wool_left = match left with Some n -> n > 0 | None -> false in
+  match (Pen_end.ended pen_end ~wool_left, left) with
+  | Some reason, _ -> finish steps (lane_ended steps st) ~reason
+  | None, Some 0 -> finish steps (lane_ended steps st) ~reason:board_full
+  | None, _ -> decide steps herd st look ~look_ms ~tracked
 
 let look_and_act steps herd st =
   let t0 = steps.now () in

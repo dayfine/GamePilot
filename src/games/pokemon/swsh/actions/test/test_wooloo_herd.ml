@@ -244,22 +244,35 @@ let test_pen_end_on_the_bales _ =
   let near t = Pen_end.note t (sight ~mat_near:true ()) in
   (* Never seen: the mat near without bales is not the end (the last pen's
      mat at the start); nor once seen only in the top strip. *)
-  assert_that (Pen_end.ended (near (near Pen_end.start))) (reason None);
-  let far = Pen_end.note Pen_end.start (sight ~bales_far:true ()) in
-  assert_that (Pen_end.ended (near (near far))) (reason None);
-  let seen = Pen_end.note Pen_end.start (sight ~bales:true ~mat_near:true ()) in
-  assert_that (Pen_end.ended (near seen)) (reason None);
   assert_that
-    (Pen_end.ended (near (near seen)))
+    (Pen_end.ended ~wool_left:false (near (near Pen_end.start)))
+    (reason None);
+  let far = Pen_end.note Pen_end.start (sight ~bales_far:true ()) in
+  assert_that (Pen_end.ended ~wool_left:false (near (near far))) (reason None);
+  let seen = Pen_end.note Pen_end.start (sight ~bales:true ~mat_near:true ()) in
+  assert_that (Pen_end.ended ~wool_left:false (near seen)) (reason None);
+  assert_that
+    (Pen_end.ended ~wool_left:false (near (near seen)))
     (reason (Some "the bales are gone, the mat in view"));
   (* A look with the bales in between starts the count again. *)
   let again = Pen_end.note (near seen) (sight ~bales:true ~mat_near:true ()) in
-  assert_that (Pen_end.ended (near again)) (reason None)
+  assert_that (Pen_end.ended ~wool_left:false (near again)) (reason None)
+
+let test_pen_end_wool_left _ =
+  (* The board says Wooloo are left: missing bales do not end the pen; their
+     cutscene does. *)
+  let near t = Pen_end.note t (sight ~mat_near:true ()) in
+  let seen = Pen_end.note Pen_end.start (sight ~bales:true ~mat_near:true ()) in
+  assert_that (Pen_end.ended ~wool_left:true (near (near seen))) (reason None);
+  assert_that
+    (Pen_end.ended ~wool_left:true (Pen_end.note seen (sight ~falling:true ())))
+    (reason (Some "the bales fell (their cutscene)"))
 
 let test_pen_end_on_the_cutscene _ =
   (* The bales falling end the pen at once, seen before or not. *)
   assert_that
-    (Pen_end.ended (Pen_end.note Pen_end.start (sight ~falling:true ())))
+    (Pen_end.ended ~wool_left:false
+       (Pen_end.note Pen_end.start (sight ~falling:true ())))
     (reason (Some "the bales fell (their cutscene)"))
 
 let test_pen_end_looking_north _ =
@@ -270,7 +283,7 @@ let test_pen_end_looking_north _ =
       look (Pen_end.note t (sight ~bales_far ())) (n - 1) ~moved_ms ~bales_far
   in
   let check from n ~moved_ms ~bales_far =
-    Pen_end.ended (look from n ~moved_ms ~bales_far)
+    Pen_end.ended ~wool_left:false (look from n ~moved_ms ~bales_far)
   in
   (* Seen in the top strip only, as from the pen's south half. *)
   let seen = Pen_end.note Pen_end.start (sight ~bales_far:true ()) in
@@ -283,7 +296,9 @@ let test_pen_end_looking_north _ =
   assert_that (check seen 30 ~moved_ms:450. ~bales_far:true) (reason None);
   assert_that (check seen 30 ~moved_ms:40. ~bales_far:false) (reason None);
   let east = Pen_end.moved seen ~heading_deg:90. ~moved_ms:450. in
-  assert_that (Pen_end.ended (Pen_end.note east (sight ()))) (reason None)
+  assert_that
+    (Pen_end.ended ~wool_left:false (Pen_end.note east (sight ())))
+    (reason None)
 
 let test_lane_lines _ =
   let t =
@@ -806,6 +821,31 @@ let test_ends_when_the_bales_fall _ =
   assert_that (List.length made) (count 2);
   has_line logs "SwSh herd: the bales are gone, the mat in view after 1 sweeps"
 
+let bales_then_gone =
+  [
+    field [];
+    field ~bales:true [];
+    field ~mat_near:true [];
+    field ~mat_near:true [];
+    field ~mat_near:true [];
+  ]
+
+let test_bales_gone_wool_left_herds_on _ =
+  (* Bales seen, then missing with the mat near: the end, unless the board
+     says 3 are left. *)
+  let _, _, without = herd bales_then_gone in
+  has_line without "SwSh herd: the bales are gone, the mat in view";
+  let _, _, logs = herd ~board:seventeen bales_then_gone in
+  assert_that
+    (List.exists (fun l -> contains "the bales are gone" l) logs)
+    (equal_to false)
+
+let test_board_full_ends_the_pen _ =
+  let full = { Swsh_readers.Wooloo_board.herded = 20; total = 20 } in
+  let result, _, logs = herd ~board:full [ field []; field [] ] in
+  assert_that (code result) (codes "ok");
+  has_line logs "SwSh herd: the board reads 20/20 after 1 sweeps"
+
 let test_bales_standing_keep_the_pen_open _ =
   (* Bales seen, then sweeps with no wool: not the end; the herd stalls. *)
   let result, _, logs = herd [ field []; field ~bales:true [] ] in
@@ -879,6 +919,10 @@ let () =
            "out of steps" >:: test_out_of_steps;
            "closed pen" >:: test_closed_pen_from_its_south_wall;
            "bales fall" >:: test_ends_when_the_bales_fall;
+           "bales gone, wool left: herd on"
+           >:: test_bales_gone_wool_left_herds_on;
+           "board 20/20 ends the pen" >:: test_board_full_ends_the_pen;
+           "pen end: wool left" >:: test_pen_end_wool_left;
            "bales cutscene" >:: test_ends_on_the_bales_cutscene;
            "flock out of view mid-sweep: no search"
            >:: test_flock_out_of_view_mid_sweep_no_search;

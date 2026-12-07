@@ -47,8 +47,9 @@ let note t s =
 let gone_looks_to_end = 2
 let unseen_north_to_end = 24
 
-let ended t =
+let ended t ~wool_left =
   if t.fell then Some "the bales fell (their cutscene)"
+  else if wool_left then None
   else if t.seen && t.gone_looks >= gone_looks_to_end then
     Some "the bales are gone, the mat in view"
   else if t.seen_far && t.unseen_north >= unseen_north_to_end then
