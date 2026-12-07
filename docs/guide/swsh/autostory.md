@@ -104,7 +104,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.22-hulbury-gym-lynn | Beat Lynn on the Hulbury Gym mission's third platform |
 | 04.23-hulbury-gym-third-switches | Press the Hulbury Gym mission's third switches |
 
-<!-- plans: b6a03d694e0b -->
+<!-- plans: c51ffe4a68fe -->
 <!-- /generated -->
 
 ## When it stops

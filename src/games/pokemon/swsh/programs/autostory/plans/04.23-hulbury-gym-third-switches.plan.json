@@ -83,12 +83,12 @@
         }
       },
       {
-        "id": "to_yellow_waterfall",
+        "id": "to_stairs_foot",
         "kind": "walk",
-        "why": "East along the platform's north edge, past the stairs' foot, until the waterfall now on the yellow grate stops the player.",
+        "why": "East along the platform's north edge from its north-west corner to the foot of the stairs up to Lynn's walkway. Its own event: a step in the same event as other legs covers less ground.",
         "args": {
           "legs": [
-            [90, 2000]
+            [90, 950]
           ],
           "end": "done",
           "style": "steer",
@@ -96,15 +96,24 @@
         }
       },
       {
-        "id": "up_to_lynn_walkway",
+        "id": "up_to_strip",
         "kind": "walk",
-        "why": "West off the waterfall until the east rail of the stairs' foot stops the player, a step south past the rail's end, west under the stairs and north up them past Lynn's walkway onto the strip north of it, then back south off the strip onto the walkway; the stairs' top is further south.",
+        "why": "North up the stairs past Lynn's walkway onto the strip north of it; the stairs' top is further south than their foot.",
         "args": {
           "legs": [
-            [270, 300],
-            [180, 400],
-            [270, 400],
-            [0, 2500],
+            [0, 2500]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "back_to_lynn_walkway",
+        "kind": "walk",
+        "why": "Back south off the strip onto Lynn's walkway.",
+        "args": {
+          "legs": [
             [180, 950]
           ],
           "end": "done",
@@ -183,11 +192,11 @@
       {
         "id": "below_blue_switch",
         "kind": "walk",
-        "why": "South off the row's north edge and a short step east under the blue switch, which stands south of that edge.",
+        "why": "South off the row's north edge and a step east under the blue switch, which stands south of that edge.",
         "args": {
           "legs": [
             [180, 400],
-            [90, 200]
+            [90, 275]
           ],
           "end": "done",
           "style": "steer",
@@ -198,12 +207,12 @@
         "id": "press_blue",
         "kind": "game_action",
         "action": "press_switch",
-        "why": "The blue switch moves the waterfall off the yellow grate at the foot of the stairs up to the exit.",
+        "why": "The blue switch moves the waterfall off the yellow grate at the foot of the stairs up to the exit. Like the red switch, a miss slides the player back against its west side, so the one retry repeats the step east.",
         "args": {
           "sweep": {
             "heading": 90,
-            "step_ms": 100,
-            "tries": 3
+            "step_ms": 275,
+            "tries": 2
           }
         }
       }
