@@ -343,6 +343,72 @@ let test_talk_no_text _ =
   let result = Mash.talk ~until_battle:true steps ~timeout_ms:long_timeout_ms in
   assert_failure_code "talk_no_text" result
 
+let switch_steps mash =
+  let tilts = ref [] in
+  let tilt heading ms =
+    tilts := (heading, ms) :: !tilts;
+    Ok ()
+  in
+  ({ Swsh_autostory.Gym_switch.mash; tilt }, fun () -> List.rev !tilts)
+
+let sweep_east : Swsh_autostory.Gym_switch.sweep =
+  { heading_deg = 90.; step_ms = 60; tries = 3 }
+
+let test_switch_missed _ =
+  let mash, pressed, closed = fake_game_steps [ main_menu_screen ] in
+  let steps, tilts = switch_steps mash in
+  let result =
+    Swsh_autostory.Gym_switch.press steps Swsh_autostory.Gym_switch.no_sweep
+      ~timeout_ms:long_timeout_ms
+  in
+  assert_failure_code "switch_not_pressed" result;
+  assert_that (closed ()) (equal_to ~printer:string_of_int 1);
+  assert_that (List.length (tilts ())) (equal_to ~printer:string_of_int 1);
+  assert_that (pressed ())
+    (equal_to ~printer:button_list_printer [ Wire.A; Wire.X ])
+
+let test_switch_pressed_waits_out_pan _ =
+  let screens = (quiet_screen :: failed_probes 2) @ open_menu_probe in
+  let mash, pressed, closed = fake_game_steps screens in
+  let steps, _ = switch_steps mash in
+  let result =
+    Swsh_autostory.Gym_switch.press steps sweep_east ~timeout_ms:long_timeout_ms
+  in
+  assert_that result is_ok_unit;
+  assert_that (closed ()) (equal_to ~printer:string_of_int 1);
+  assert_that
+    (List.filter (( = ) Wire.A) (pressed ()))
+    (equal_to ~printer:button_list_printer [ Wire.A ])
+
+let test_switch_sweeps_after_miss _ =
+  let screens = [ main_menu_screen; quiet_screen ] @ open_menu_probe in
+  let mash, _, closed = fake_game_steps screens in
+  let steps, tilts = switch_steps mash in
+  let result =
+    Swsh_autostory.Gym_switch.press steps sweep_east ~timeout_ms:long_timeout_ms
+  in
+  assert_that result is_ok_unit;
+  assert_that (closed ()) (equal_to ~printer:string_of_int 2);
+  assert_that
+    (List.map fst (tilts ()))
+    (equal_to
+       ~printer:(fun l -> String.concat ", " (List.map string_of_float l))
+       [ 0.; 90.; 0. ])
+
+let test_switch_gives_up_after_tries _ =
+  let mash, _, closed = fake_game_steps ~fallback:main_menu_screen [] in
+  let steps, tilts = switch_steps mash in
+  let result =
+    Swsh_autostory.Gym_switch.press steps sweep_east ~timeout_ms:long_timeout_ms
+  in
+  assert_failure_code "switch_not_pressed" result;
+  assert_that (closed ()) (equal_to ~printer:string_of_int 3);
+  assert_that
+    (List.map fst (tilts ()))
+    (equal_to
+       ~printer:(fun l -> String.concat ", " (List.map string_of_float l))
+       [ 0.; 90.; 0.; 270.; 0. ])
+
 let () =
   run_test_tt_main
     ("swsh_mash_control"
@@ -368,4 +434,8 @@ let () =
            "talk fights battle by default"
            >:: test_talk_fights_battle_by_default;
            "talk no text" >:: test_talk_no_text;
+           "switch missed" >:: test_switch_missed;
+           "switch pressed waits out pan" >:: test_switch_pressed_waits_out_pan;
+           "switch sweeps after miss" >:: test_switch_sweeps_after_miss;
+           "switch gives up after tries" >:: test_switch_gives_up_after_tries;
          ])

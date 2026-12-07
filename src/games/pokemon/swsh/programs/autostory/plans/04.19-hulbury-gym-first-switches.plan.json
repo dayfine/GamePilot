@@ -1,0 +1,268 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts beside Julia on the Hulbury Gym mission's first switch platform after her battle, where 04.18 saves. Presses red, yellow, then red again, each from right in front of its plate: a straight leg ends on a fixed point (an edge or the pillar itself), short straight legs line the player up below the plate, and a last leg north runs into it. Then east across the red grate, north across the yellow one and up the stairs. Ends at the top of those stairs, before Heather.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.19-hulbury-gym-first-switches",
+    "title": "Press the Hulbury Gym mission's first switches",
+    "events": [
+      {
+        "id": "to_red_pad",
+        "kind": "walk",
+        "why": "North past Julia onto the red pad at the platform's north edge, which the waterfall covers. The gym's camera turns as the player walks, so timed legs hold their time without the stall check.",
+        "args": {
+          "legs": [
+            [0, 1000],
+            [90, 300],
+            [0, 1000]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "to_red_switch_side",
+        "kind": "walk",
+        "why": "East along the north edge until the red switch's pillar stops the player.",
+        "args": {
+          "legs": [
+            [90, 2000]
+          ],
+          "end": "wall",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "below_red_switch",
+        "kind": "walk",
+        "why": "South off the edge and east under the red switch.",
+        "args": {
+          "legs": [
+            [180, 600],
+            [90, 350]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "at_red_switch",
+        "kind": "walk",
+        "why": "North into the red switch's plate, so the player stands right in front of it.",
+        "args": {
+          "legs": [
+            [0, 1000]
+          ],
+          "end": "wall",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "press_red",
+        "kind": "game_action",
+        "action": "press_switch",
+        "why": "The red switch moves the waterfall off the red pad by Julia onto the red grate east of the switch.",
+        "args": {
+          "sweep": {
+            "heading": 90,
+            "step_ms": 60,
+            "tries": 5
+          }
+        }
+      },
+      {
+        "id": "to_yellow_walkway",
+        "kind": "walk",
+        "why": "South off the switch, west to the red pad and north up the walkway behind it until its edge stops the player west of the yellow switch.",
+        "args": {
+          "legs": [
+            [180, 300],
+            [270, 300],
+            [0, 1200]
+          ],
+          "end": "wall",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "past_yellow_switch",
+        "kind": "walk",
+        "why": "South off the edge and east past the yellow switch's column.",
+        "args": {
+          "legs": [
+            [180, 300],
+            [90, 250]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "beside_yellow_edge",
+        "kind": "walk",
+        "why": "North to the edge east of the yellow switch.",
+        "args": {
+          "legs": [
+            [0, 800]
+          ],
+          "end": "wall",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "beside_yellow_switch",
+        "kind": "walk",
+        "why": "West into the yellow switch's pillar: a fixed point beside it.",
+        "args": {
+          "legs": [
+            [270, 300]
+          ],
+          "end": "wall",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "below_yellow_switch",
+        "kind": "walk",
+        "why": "South off the edge and west under the yellow switch.",
+        "args": {
+          "legs": [
+            [180, 300],
+            [270, 130]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "at_yellow_switch",
+        "kind": "walk",
+        "why": "North into the yellow switch's plate.",
+        "args": {
+          "legs": [
+            [0, 800]
+          ],
+          "end": "wall",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "press_yellow",
+        "kind": "game_action",
+        "action": "press_switch",
+        "why": "The yellow switch moves the waterfall at the top of the first stairs onto the yellow grate behind the switch.",
+        "args": {
+          "sweep": {
+            "heading": 90,
+            "step_ms": 60,
+            "tries": 5
+          }
+        }
+      },
+      {
+        "id": "beside_red_switch",
+        "kind": "walk",
+        "why": "South down the walkway and east to the red switch's east side.",
+        "args": {
+          "legs": [
+            [180, 1300],
+            [90, 380]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "below_red_switch_again",
+        "kind": "walk",
+        "why": "South off the edge and west under the red switch.",
+        "args": {
+          "legs": [
+            [180, 300],
+            [270, 130]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "at_red_switch_again",
+        "kind": "walk",
+        "why": "North into the red switch's plate.",
+        "args": {
+          "legs": [
+            [0, 800]
+          ],
+          "end": "wall",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "press_red_again",
+        "kind": "game_action",
+        "action": "press_switch",
+        "why": "The red switch moves the waterfall off the red grate east of it, opening the way east.",
+        "args": {
+          "sweep": {
+            "heading": 90,
+            "step_ms": 60,
+            "tries": 5
+          }
+        }
+      },
+      {
+        "id": "to_east_edge",
+        "kind": "walk",
+        "why": "East across the red grate to the platform's east edge.",
+        "args": {
+          "legs": [
+            [180, 300],
+            [90, 2500]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "to_stairs_foot",
+        "kind": "walk",
+        "why": "North across the yellow grate and west to the foot of the stairs up to the next platform.",
+        "args": {
+          "legs": [
+            [0, 2000],
+            [270, 1000]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "up_stairs",
+        "kind": "walk",
+        "why": "Up the stairs to the platform above.",
+        "args": {
+          "legs": [
+            [90, 120],
+            [0, 2500]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      }
+    ]
+  }
+}

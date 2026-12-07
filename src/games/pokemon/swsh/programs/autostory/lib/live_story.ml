@@ -214,6 +214,7 @@ let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
     ("choose_move", Live_onix.choose_move mash_steps);
     ("enter_uniform_number", run_uniform_number ~picture ~log);
     ("catch_wild", run_catch_wild mash_steps);
+    ("press_switch", Live_switch.action mash_steps);
     ("talk_until_battle", talk_until_battle ~log mash_steps);
     ("fly_taxi", Live_taxi.action ~log menu_steps mash_steps);
     ( "verify_crown_tundra",
