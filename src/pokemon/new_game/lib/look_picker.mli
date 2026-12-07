@@ -1,14 +1,8 @@
 (** A Pokémon new game's look picker: a grid of portraits moved by the left
     stick, opening with no highlight; the first tilt highlights a look that
     varies from launch to launch. Moved out of PLZA's new game
-    (PokemonLZA_AutoStoryNewGame.cpp) for the second game's new game, its steps,
-    order, presses and waits:
-
-    + the picker must show within 20 s;
-    + at most 24 settled reads (two reads 150 ms apart agreeing, 14 reads at
-      most), tilting the stick left on a read with no highlight (at most 6
-      times), A (80 ms, 500 after) on the look, else one tilt toward it, column
-      first (a full tilt 150 ms, 500 after: the D-pad does not move it). *)
+    (PokemonLZA_AutoStoryNewGame.cpp), keeping its steps, order, presses and
+    waits. *)
 
 type 'screen picker = {
   shown : 'screen -> bool;  (** The picker is on screen. *)

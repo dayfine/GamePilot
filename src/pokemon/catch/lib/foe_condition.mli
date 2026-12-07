@@ -1,24 +1,10 @@
-(** What the battle lets a catch do this turn, read from two facts about the foe
-    taken apart: its HP (high or low against the policy's threshold) and its
-    status (none or statused).
-
-    Neither fact implies an order: the plan may status a foe at full HP first
-    (Thunder Wave, then False Swipe) or chip first, and a foe that heals or
-    loses its status moves back. Both are read again at every action menu, so a
-    catcher restarted mid-battle reads the same as one that saw it all.
-
-    Balls, heals (items, or the wall's heal move) and switches are always
-    allowed. A status move only on a foe with no status (on a statused one it
-    wastes a turn). A chip move (False Swipe, the heavy chipper's attack) or a
-    setup move only while the foe's HP is high: once it is low no move that
-    deals damage, False Swipe included, which there only wastes turns. So:
-    - high, no status: status, chip, setup, heals, switches, balls;
-    - high, statused: chip, setup, heals, switches, balls;
-    - low, no status: status, heals, switches, balls;
-    - low, statused: heals, switches, balls.
-
-    A move the policy has no role for (Electrode's Discharge) is never allowed:
-    it can knock out a foe at 1 HP. *)
+(** What the battle lets a catch do this turn, from two facts about the foe read
+    anew at every action menu: its HP (high or low against the policy's
+    threshold) and its status. Neither implies an order: a plan may status first
+    or chip first, and a foe that heals or loses its status moves back. Balls,
+    heals and switches are always allowed; a status move only on a foe with no
+    status; a chip or setup move only while its HP is high; a move the policy
+    has no role for never (it can knock out a foe at 1 HP). *)
 
 (** The foe's HP against the policy's threshold. *)
 type foe_hp =

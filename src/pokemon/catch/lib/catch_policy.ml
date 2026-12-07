@@ -194,10 +194,9 @@ let foe_statused state =
   | Some status -> is_statused status
   | None -> false
 
-(* With the False Swiper gone (fainted, or False Swipe out of PP), a statused foe in the red is worth balls: a
-   paralysed or sleeping foe there catches nearly as well as at 1 HP. Any
-   other foe above the target pauses: balls at full HP only use them up
-   (battle-catch-testing-3, Groudon's Rest after Venusaur fainted). *)
+(* With the False Swiper gone (fainted, or False Swipe out of PP), a statused
+   foe in the red is worth balls (it catches nearly as well as at 1 HP); any
+   other foe above the target pauses, as balls there are only used up. *)
 let swiper_lost_command policy state =
   match (policy.false_swiper, state.foe_hp_ratio) with
   | Some fs, Some ratio
@@ -268,6 +267,7 @@ let limit_command policy state =
          (Printf.sprintf "ball limit reached (%d)" policy.max_balls))
   else None
 
+(* Safety first; a member below its floor with no heal goes on below. *)
 let steps =
   [
     limit_command;

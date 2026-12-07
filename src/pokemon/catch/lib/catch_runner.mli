@@ -1,19 +1,9 @@
-(** Game-agnostic catch loop driven by a game's {!game_steps}.
-
-    Reads battle events from {!game_steps.next_event}, merges tracked fainted
-    party slots into each action-menu {!Catch_state.t}, delegates action-menu
-    decisions to {!Catch_policy.decide} and forced switch-ins to
-    {!Catch_policy.next_send_in}, and pauses safely rather than risking a flee
-    or uncontrolled input on any unexpected prompt or exhausted limit.
-
-    After each status-move turn it reads the foe's status at the next action
-    menu and counts the consecutive turns that left it without one
-    ({!Catch_state.t.status_misses}), so the policy can give up a status move
-    the foe is immune to.
-
-    A move the game refuses ({!Move_refused}) is kept as out of PP for the rest
-    of the battle ({!Catch_state.t.moves_out}), and the policy decides again at
-    the next action menu. *)
+(** The game-agnostic catch loop, driven by a game's {!game_steps}: it reads
+    battle events, leaves action-menu choices to {!Catch_policy.decide} and
+    forced switch-ins to {!Catch_policy.next_send_in}, and pauses rather than
+    risk a flee or stray input on an unexpected prompt or a spent limit. It
+    counts the status-move turns that left the foe without a status, and keeps a
+    move the game refused ({!Move_refused}) as out of PP for the battle. *)
 
 (** Next observable event in an ongoing wild catch battle. *)
 type event =
@@ -30,11 +20,9 @@ type event =
           that does not follow a ball this way, a foe fainting to our attack
           included. *)
   | Foe_fainted
-      (** The wild foe fainted (Memento, Healing Wish, Explosion, recoil or our
-          attack): the battle ended with no catch. A game reports it only from
-          what it saw of the battle's end, never because a ball was thrown.
-          BDSP's steps report it (an EXP panel with no caught screen); FRLG's do
-          not yet, and report {!Foe_ended} instead. *)
+      (** The wild foe fainted (Memento, Explosion, recoil or our attack): the
+          battle ended with no catch. Reported only from the battle's end seen,
+          never because a ball was thrown; FRLG reports {!Foe_ended}. *)
   | Battle_lost  (** The player's party was defeated. *)
   | Unexpected of string
       (** Unrecognized screen or prompt; triggers a safe {!Paused} stop. *)

@@ -27,7 +27,9 @@ let status_of state =
 let of_state policy state =
   { hp = hp_of policy state; status = status_of state }
 
-(* A move the policy has no role for is never allowed. *)
+(* A move the policy has no role for is never allowed. A status move on a
+   statused foe wastes a turn; once its HP is low, any damage (False Swipe
+   included) only wastes turns or risks a faint. *)
 let allows_move policy state t m =
   Role_moves.wall_heal policy state m
   || (t.status = No_status && Role_moves.status policy state m)

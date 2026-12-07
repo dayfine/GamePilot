@@ -21,7 +21,7 @@ let tilt_command s =
   let hold_ms = 150 and cooldown_ms = 500 in
   Wire.press ~left_stick:s ~hold_ms ~cooldown_ms []
 
-(* One portrait per tilt. *)
+(* One portrait per tilt; the D-pad does not move the cursor. *)
 let tilt (steps : _ Input.game_steps) direction =
   match stick direction with
   | Ok s -> steps.submit [ tilt_command s ]
@@ -44,7 +44,8 @@ let picked steps ~log look =
   log (Printf.sprintf "look %d: A." look);
   Input.press steps Wire.A choice_release_ms
 
-(* One tilt toward [look] from [from]; false when there is no move. *)
+(* One tilt toward [look] from [from], column first; false when there is no
+   move. *)
 let tilt_toward steps picker ~from look =
   let cell = cell ~columns:picker.columns in
   match Input.first_move ~from:(cell from) ~to_:(cell look) with
@@ -53,6 +54,8 @@ let tilt_toward steps picker ~from look =
       tilt steps d;
       true
 
+(* A read with no highlight gets a left tilt, to make one show; A on the
+   look. *)
 let rec tilt_to_look steps ~log picker look ~unread attempt =
   let look_tries = 24 and max_unread = 6 in
   if attempt >= look_tries || unread > max_unread then Error (Not_reached look)
