@@ -202,6 +202,13 @@ let read_battle_slot_live ~picture () =
   in
   Option.bind frame Battle_menu.read
 
+let read_move_slot_live ~picture () =
+  let frame =
+    Effects.with_probes (Battle_move_menu.probes ~picture) (fun () ->
+        Switch.Fresh_frame.read ())
+  in
+  Option.bind frame Battle_move_menu.read
+
 let run ?(memory = memory ()) ~picture ~log t play =
   let cache = Hashtbl.create 4 in
   let last_pos = ref None and last_map = ref None in
@@ -213,6 +220,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
       read_north_by_map =
         read_north_by_map_live ~picture cache last_map last_pos;
       read_battle_slot = read_battle_slot_live ~picture;
+      read_move_slot = read_move_slot_live ~picture;
       submit = (fun cs -> ignore (Effects.submit cs : Wire.batch_done));
       race =
         (fun cs ~stop ->
@@ -224,3 +232,16 @@ let run ?(memory = memory ()) ~picture ~log t play =
     }
   in
   holding_probes ~picture t (fun () -> play steps)
+
+(* A save that works sends what it always did, so recorded replays match. *)
+let end_save ~picture ~log t () =
+  let save = Sv_actions.Live_tutorial_save.run ~picture ~log in
+  let clear steps =
+    Walk_wild_battle.clear (Walk_and_talk.battle_steps steps ~name:"end save")
+  in
+  match save () with
+  | Ok () -> Ok ()
+  | Error _ as failed -> (
+      match run ~picture ~log t clear with
+      | Ok () -> save ()
+      | Error _ -> failed)

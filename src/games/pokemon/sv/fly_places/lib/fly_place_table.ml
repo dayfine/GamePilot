@@ -3,7 +3,7 @@ module F = Json_field
 
 type t = { places : Route.place list; anchors : (Route.region * string) list }
 
-let format = "gamepilot-sv-fly-places/1"
+let format = "gamepilot-sv-fly-places/2"
 let asset = "src/games/pokemon/sv/fly_places/fly_places.json"
 let ( let* ) = F.( let* )
 

@@ -167,6 +167,20 @@ The program never soft resets or goes back to the last save while a shiny target
   qc-structural at once and merge on APPROVED (`sh dev/review/merge_pr.sh`), without waiting for
   the owning agent.
 
+### Keep at most five open PRs per game, and label every PR
+
+- Why: "try to keep the working set under 5, also we should label the PRs" (user, 2026-12-06).
+  Many open PRs at once hide which ones need the user, and stacks drift from main.
+- Apply: before starting or delegating new PR work for a game, count its open PRs
+  (`gh pr list --label game:<game>`). At five, merge, finish or close one first. Label each PR at
+  creation and keep the labels current:
+  - `game:<game>` (`game:sv`, `game:swsh`, ...) for game code, plans or maps.
+  - `review:user` while it waits on the user (a design doc, a PR reworked twice, a design
+    question); remove it once the user has answered.
+  - `stacked` while its base is another open PR; remove it when it is retargeted to main.
+  - `design` for a design doc or a PR whose main question is a design call.
+  Briefs for agents that open PRs say which labels to set.
+
 ### Hold some structural PRs for the user, and read inline comments first
 
 - Why: about twenty structural PRs were once merged with none left to glance at, and one merged

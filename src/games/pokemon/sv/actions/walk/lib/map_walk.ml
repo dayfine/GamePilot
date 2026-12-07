@@ -28,7 +28,7 @@ let physics_of = function
   | Method.Run | Method.Glide | Method.Fly ->
       Error "SV has map physics for walk, ride and dash alone."
 
-type interrupt = Continue | Talk_started | Battle_started | Fled
+type interrupt = Continue | Talk_started | Battle_started | Battle_over
 
 type game_steps = {
   read_position :
@@ -53,6 +53,16 @@ let pin_lost ~name (w : Leg.waypoint) =
     (Printf.sprintf "SV %s: minimap position not read on the way to %s." name
        w.name)
 
+(* A wild battle that starts while the camera turns hides the minimap's N: a
+   failed turn checks the screen and, after a battle, turns once more. *)
+let face steps ~heading_deg =
+  match steps.face ~heading_deg with
+  | Ok () -> Ok ()
+  | Error e -> (
+      match steps.check_interrupt () with
+      | Ok Battle_over -> steps.face ~heading_deg
+      | Ok (Continue | Talk_started | Battle_started) | Error _ -> Error e)
+
 let move_step steps ~name (w : Leg.waypoint) pos ~heading ~hold_ms ~correction =
   let label =
     if correction = 0 then "walk" else Printf.sprintf "correction %d" correction
@@ -60,7 +70,7 @@ let move_step steps ~name (w : Leg.waypoint) pos ~heading ~hold_ms ~correction =
   log steps ~name
     (Printf.sprintf "%s %s from %s -> %s, heading %.1f, hold %d ms." w.name
        label (point_text pos) (point_text (Some w.pin)) heading hold_ms);
-  let* () = steps.face ~heading_deg:heading in
+  let* () = face steps ~heading_deg:heading in
   steps.walk_forward ~hold_ms;
   Ok ()
 
@@ -146,10 +156,10 @@ let unstick steps ~name physics ~from ~heading ~hold_ms ~correction next_pos =
       read_near steps ~name physics ~from:next_pos ~hold_ms:Sidestep.hold_ms
   | _ -> Ok next_pos
 
-(* Each interrupt restarts the leg; a waypoint that something interrupts
-   again and again fails after [max_resumes] restarts instead of looping. The
-   next waypoint counts afresh, so a long route that meets a few battles on
-   each leg still walks. *)
+(* Each battle or call restarts the leg; a waypoint that they interrupt again
+   and again fails after [max_resumes] restarts instead of looping. The next
+   waypoint counts afresh, so a long route that meets a few battles on each
+   leg still walks. *)
 let max_resumes = 4
 
 let interrupted ~name (w : Leg.waypoint) ~resumes =
@@ -172,10 +182,9 @@ let rec after_walk steps ~name physics (w : Leg.waypoint) leg ~from ~heading
   | Battle_started ->
       log steps ~name "a battle started; the route left is skipped.";
       Ok (None, true, reckoned)
-  | Fled ->
+  | Battle_over ->
       let* resumes = resume ~name w ~resumes in
-      log steps ~name
-        (Printf.sprintf "resuming %s after fleeing wild battle." w.name);
+      log steps ~name (Printf.sprintf "resuming %s after a wild battle." w.name);
       let fresh = Leg.start physics w.pin ~stop_radius:w.stop_radius in
       let* read = read_near steps ~name physics ~from ~hold_ms in
       let next_pos = after_battle steps ~name ~from read in
@@ -217,7 +226,7 @@ and follow_leg steps ~name physics (w : Leg.waypoint) leg pos ~reckoned ~resumes
   | Battle_started ->
       log steps ~name "a battle started; the route left is skipped.";
       Ok (Some pos, true, reckoned)
-  | Fled ->
+  | Battle_over ->
       let* resumes = resume ~name w ~resumes in
       let fresh = Leg.start physics w.pin ~stop_radius:w.stop_radius in
       let* next_pos = steps.read_position ~last:pos in

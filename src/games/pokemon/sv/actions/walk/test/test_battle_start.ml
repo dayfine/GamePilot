@@ -58,7 +58,7 @@ let interrupt_printer = function
   | MW.Continue -> "Continue"
   | Talk_started -> "Talk_started"
   | Battle_started -> "Battle_started"
-  | Fled -> "Fled"
+  | Battle_over -> "Battle_over"
 
 let fails_with code =
   is_error_and_holds

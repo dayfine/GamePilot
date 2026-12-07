@@ -43,6 +43,9 @@ type game_steps = {
   read_battle_slot : unit -> int option;
       (** {!Sv_readers.Battle_menu.read} when resolving a non-overworld
           interrupt during a waypoint route. *)
+  read_move_slot : unit -> int option;
+      (** {!Sv_readers.Battle_move_menu.read}, while fighting a wild battle
+          ({!Walk_wild_battle}). *)
   submit : Wire.command list -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
       (** Run a batch of commands via {!Effects.race}, stopping on the first
@@ -67,8 +70,8 @@ val walk :
     on foot through a door (the game allows no ride indoors), else the walk's
     [by]. With [ends_on_foot] (the checkpoint's last walk), a ride is left at
     the end. A walk that ends in a battle ({!Battle_start}) presses nothing
-    after it, [ends_on_foot] or not, returns its [by], and flees no battle on
-    its route. Each leg after the first is skipped when the talk has already
+    after it, [ends_on_foot] or not, returns its [by], and fights no wild battle
+    on its route. Each leg after the first is skipped when the talk has already
     started (a dialog box, or no overworld); the walk to the dialog is not
     ([walk_failed] after 20 s).
 
@@ -139,6 +142,10 @@ val olive_roll :
   (unit, Engine_run.Failure.cause) result
 (** Subscribes {!Sv_readers.Olive_detector.probes} and runs {!Olive_course.run}
     inside the Cortondo Olive Roll arena. *)
+
+val battle_steps : game_steps -> name:string -> Walk_wild_battle.game_steps
+(** The reads and presses {!Walk_wild_battle} needs, from a walk's [game_steps];
+    its failures and log lines are named [name]. *)
 
 val face_heading :
   game_steps ->
