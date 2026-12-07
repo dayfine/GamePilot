@@ -1,5 +1,5 @@
 {
-  "format": "gamepilot-sv-fly-places/1",
+  "format": "gamepilot-sv-fly-places/2",
   "game": "sv",
   "regions": {
     "paldea": {
@@ -18,18 +18,23 @@
     },
     "area_zero": {
       "region": "paldea",
-      "at": [172, 1061],
-      "note": "the Great Crater of Paldea, where the cursor sits after a switch to Paldea's map; 02.13 flew from it to the Academy with the stick at (-0.16, -0.99) for 1075 ms (console A, Violet, 2026-12-05)"
+      "at": [52, 321],
+      "note": "the Great Crater of Paldea, where the cursor sits after a switch to Paldea's map; 02.13 flew from it to the Academy with one 1075 ms hold at (-0.16, -0.99) (console A, Violet, 2026-12-05), converted at 0.303 px per ms (0.91 at 1080p), the rate that hold was planned with; a long hold speeds up, so this needs a console re-check"
     },
     "cortondo_gym": {
       "region": "paldea",
-      "at": [-1573, -321],
-      "note": "Cortondo Gym's flypoint; 02.10 flew from it to the Academy with the stick at (0.98, 0.2) for 1605 ms (#777, 2026-12-03)"
+      "at": [-477, -97],
+      "note": "Cortondo Gym's flypoint; 02.10 flew from it to the Academy with one 1605 ms hold at (0.98, 0.2) (#777, 2026-12-03), converted at 0.303 px per ms as area_zero's; needs a console re-check"
     },
     "cortondo_west_pokecenter": {
       "region": "paldea",
-      "at": [-1629, -216],
-      "note": "Cortondo West Pokecenter's flypoint, where PA 029 starts: a fly to cortondo_gym's point left the cursor (-17, -32) px off this icon in a 640-wide frame, (-51, -96) at 1080p, 0.91 px per ms (02.17 testing-2, console A, Scarlet, 2026-12-05)"
+      "at": [-494, -65],
+      "note": "Cortondo West Pokecenter's flypoint, where PA 029 starts: a fly to cortondo_gym's point left the cursor 17 px east and 32 px south of this icon in a 640-wide frame (02.17 testing-2, console A, Scarlet, 2026-12-05); as far off as cortondo_gym's point is"
+    },
+    "mesagoza_east_pokecenter": {
+      "region": "paldea",
+      "at": [137, -16],
+      "note": "Mesagoza (East) Pokecenter's flypoint, by the bridge east to South Province (Area Three): its icon 137 px east and 16 px south of the cursor on the map opened at naranja_uva_academy's landing, at default zoom in a 640-wide frame (console A, Scarlet, 2026-12-06)"
     },
     "west_province_area_one_central_pokecenter": {
       "region": "paldea",

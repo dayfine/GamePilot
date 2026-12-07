@@ -46,12 +46,12 @@ let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
               interrupts := rest;
               Ok next
           | [] ->
-              if always_over then Ok MW.Fled
+              if always_over then Ok MW.Battle_over
               else if !step_count >= talk_after then Ok MW.Talk_started
               else if !step_count >= battle_after then Ok MW.Battle_started
               else if !step_count = flee_on_step && not !fled_once then (
                 fled_once := true;
-                Ok MW.Fled)
+                Ok MW.Battle_over)
               else Ok MW.Continue);
       face =
         (fun ~heading_deg ->
@@ -328,7 +328,7 @@ let test_endless_interrupts_fail _ =
 (* Four battles at each of two waypoints: eight in the walk, four per
    waypoint, so the cap of four is not met. *)
 let test_each_waypoint_counts_its_own_interrupts _ =
-  let over4 = List.init 4 (fun _ -> MW.Fled) in
+  let over4 = List.init 4 (fun _ -> MW.Battle_over) in
   let interrupts =
     ref (over4 @ [ MW.Continue; MW.Continue; MW.Continue ] @ over4)
   in

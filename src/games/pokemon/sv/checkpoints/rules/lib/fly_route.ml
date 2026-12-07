@@ -10,7 +10,14 @@ let region_of_name name =
 
 type point = { x : float; y : float }
 type place = { name : string; region : region; at : point option }
-type t = { switch_to : region option; stick : float * float; hold_ms : int }
+type pulse = { stick : float * float; hold_ms : int }
+
+type t = {
+  switch_to : region option;
+  east_px : float;
+  north_px : float;
+  pulses : pulse list;
+}
 
 let ( let* ) = Result.bind
 
@@ -33,20 +40,66 @@ let start ~from ~to_ ~anchor =
   | None -> no_anchor to_.region
   | Some anchor -> tagged (Some to_.region) anchor
 
-let move ~(start : point) ~(target : point) =
-  let dx = target.x -. start.x and dy = target.y -. start.y in
-  let distance = Float.hypot dx dy in
-  if distance < 0.5 then ((0., 0.), 0)
-  else ((dx /. distance, dy /. distance), Float.to_int (Float.round distance))
+(* A short hold of [ms] moves the map [start_px + px_per_ms * ms] px at the
+   default zoom. *)
+type hold_model = { start_px : float; px_per_ms : float }
+
+let hold_model = { start_px = 7.; px_per_ms = 0.27 }
+let pulse_max_ms = 150
+let pulse_min_ms = 10
+let arrive_px = 3.
+
+let pulse_px ms =
+  hold_model.start_px +. (hold_model.px_per_ms *. float_of_int ms)
+
+let pulse_ms px =
+  let ms = (px -. hold_model.start_px) /. hold_model.px_per_ms in
+  max pulse_min_ms (Float.to_int (Float.round ms))
+
+(* [px] along one axis in equal pulses of at most [pulse_max_ms]. *)
+let axis_pulses ~stick px =
+  let length = Float.abs px in
+  if length < arrive_px then []
+  else
+    let count = Float.to_int (Float.ceil (length /. pulse_px pulse_max_ms)) in
+    let hold_ms = pulse_ms (length /. float_of_int count) in
+    let sign = if px < 0. then -1. else 1. in
+    let x, y = stick in
+    List.init count (fun _ -> { stick = (sign *. x, sign *. y); hold_ms })
+
+let pulses ~east_px ~north_px =
+  axis_pulses ~stick:(1., 0.) east_px @ axis_pulses ~stick:(0., 1.) north_px
 
 let plan ~from ~to_ ~anchor =
   let* switch_to, start = start ~from ~to_ ~anchor in
   let* target = point_of to_ in
-  let stick, hold_ms = move ~start ~target in
-  Ok { switch_to; stick; hold_ms }
+  let east_px = target.x -. start.x and north_px = target.y -. start.y in
+  Ok { switch_to; east_px; north_px; pulses = pulses ~east_px ~north_px }
 
-let to_string { switch_to; stick = x, y; hold_ms } =
-  let move = Printf.sprintf "stick (%.2f, %.2f) %dms" x y hold_ms in
+let axis_text ~positive ~negative ~stick px =
+  match axis_pulses ~stick px with
+  | [] -> None
+  | p :: _ as along ->
+      Some
+        (Printf.sprintf "%d x %d ms %s" (List.length along) p.hold_ms
+           (if px < 0. then negative else positive))
+
+let pulse_text ~east_px ~north_px =
+  match
+    List.filter_map Fun.id
+      [
+        axis_text ~positive:"east" ~negative:"west" ~stick:(1., 0.) east_px;
+        axis_text ~positive:"north" ~negative:"south" ~stick:(0., 1.) north_px;
+      ]
+  with
+  | [] -> "no pulse"
+  | texts -> String.concat ", " texts
+
+let to_string { switch_to; east_px; north_px; pulses = _ } =
+  let move =
+    Printf.sprintf "cursor %.0f px east, %.0f px north (%s)" east_px north_px
+      (pulse_text ~east_px ~north_px)
+  in
   match switch_to with
   | None -> move
   | Some region -> Printf.sprintf "map %s, %s" (region_name region) move
