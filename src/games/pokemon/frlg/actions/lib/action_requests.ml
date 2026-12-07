@@ -31,6 +31,7 @@ type t =
   | Pick_up_item of string
   | Read_caught of { at_least : int option }
   | Register_item of string
+  | Heal_party of Party_heal.config
 
 let default_spin_batches = 25
 let holding_no_mail = "holding_no_mail"
@@ -182,6 +183,7 @@ let readers ~options stocks =
     ( "register_item",
       into (fun i -> Register_item i) (fun ~where a -> J.string ~where "item" a)
     );
+    ("heal_party", into (fun c -> Heal_party c) Party_heal.of_args);
   ]
 
 let names =
@@ -203,6 +205,7 @@ let names =
     "pick_up_item";
     "read_caught";
     "register_item";
+    "heal_party";
   ]
 
 let decode ?(options = Run_options.none) stocks name args =
@@ -281,3 +284,7 @@ let to_string = function
       "read the species caught"
       ^ Option.fold ~none:"" ~some:(Printf.sprintf ", at least %d") at_least
   | Register_item item -> "register " ^ item ^ " on SELECT"
+  | Heal_party cfg -> (
+      match cfg.hp_item with
+      | Some hp -> Printf.sprintf "heal party (%s, %s)" cfg.status_item hp
+      | None -> Printf.sprintf "heal party (%s)" cfg.status_item)

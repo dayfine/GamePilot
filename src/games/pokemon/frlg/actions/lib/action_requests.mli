@@ -63,6 +63,9 @@ type t =
   | Register_item of string
       (** [register_item]: ["item"], a key item registered on SELECT
           ({!Register_item}): a toggle, so it unregisters one registered. *)
+  | Heal_party of Party_heal.config
+      (** [heal_party]: read party HP and status and use status/HP items only on
+          members that need them ({!Party_heal}). *)
 
 val names : string list
 (** The action names {!decode} accepts, used to validate plan action names and
