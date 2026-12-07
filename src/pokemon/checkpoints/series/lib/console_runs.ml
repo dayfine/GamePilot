@@ -25,7 +25,8 @@ let after_emulator_run ~save_after_pass ~partial = function
 let outcome_of_failure : Failure.reason -> outcome = function
   | Not_at_end _ | Unmet_postconditions _ -> Failed_end_check
   | Handler { code; _ } when code = needs_takeover_code -> Needs_takeover
-  | Handler _ | No_handler _ | Not_at_declared _ -> Failed_event
+  | Handler _ | No_handler _ | Not_at_declared _ | Not_at_start _ ->
+      Failed_event
 
 let step_name = function
   | Return_to_save -> "return to the last save"

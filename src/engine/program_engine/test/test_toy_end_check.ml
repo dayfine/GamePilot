@@ -43,6 +43,7 @@ let toy_game ~sign ~after =
       game_actions = [];
       flag_holds = (fun _ -> false);
       position = (fun () -> None);
+      move_to_start = None;
       between_rounds = (fun () -> Ok ());
       save = (fun () -> Ok ());
       reload = (fun () -> Ok ());

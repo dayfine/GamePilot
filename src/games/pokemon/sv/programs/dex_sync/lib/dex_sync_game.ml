@@ -67,6 +67,7 @@ let make ~log ~picture ~templates cfg : Game.t =
     game_actions = [ (action, sync_action ~log ~picture ~templates cfg) ];
     flag_holds = (fun _ -> false);
     position = (fun () -> None);
+    move_to_start = None;
     between_rounds = (fun () -> Ok ());
     save = no_handler ("save (Pokémon HOME saves inside " ^ action ^ ")");
     reload = no_handler "reload";

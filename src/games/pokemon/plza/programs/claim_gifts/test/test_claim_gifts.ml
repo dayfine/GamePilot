@@ -96,6 +96,7 @@ let run f =
       game_actions = Cg.game_actions (fake_game_steps f calls) r;
       flag_holds = (fun _ -> false);
       position = (fun () -> None);
+      move_to_start = None;
       between_rounds = (fun () -> Ok ());
       save = (fun () -> Ok ());
       reload = (fun () -> Ok ());

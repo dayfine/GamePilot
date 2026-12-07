@@ -121,7 +121,11 @@ let toy_game ?(after = []) ?(flags = []) () =
       game_actions = [ ("beg", fun event _ -> handled "action beg" event) ];
       flag_holds = (fun flag -> List.mem flag flags);
       position = (fun () -> Some !here);
-      between_rounds = (fun () -> Ok (log "between rounds"));
+      move_to_start = None;
+      between_rounds =
+        (fun () ->
+          here := at "Village" (Some "inn");
+          Ok (log "between rounds"));
       save = (fun () -> Ok (log "save"));
       reload = (fun () -> Ok (log "reload"));
       log;

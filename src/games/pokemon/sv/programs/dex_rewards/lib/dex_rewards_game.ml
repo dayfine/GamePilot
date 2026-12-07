@@ -69,6 +69,7 @@ let make ~log ~picture cfg : Game.t =
       ];
     flag_holds = (fun _ -> false);
     position = (fun () -> None);
+    move_to_start = None;
     between_rounds = (fun () -> Ok ());
     save = Sv_actions.Live_tutorial_save.run ~picture ~log;
     reload = no_handler "reload";

@@ -6,6 +6,12 @@ module Make (T : Engine_rules.GAME_RULES) = struct
   let reason_to_string : Failure.reason -> string = function
     | Handler cause -> Failure.cause_to_string cause
     | No_handler action -> "no handler for game action \"" ^ action ^ "\""
+    | Not_at_start { declared; observed } ->
+        Printf.sprintf "declared start at %s, but the game reads %s"
+          (T.Pose.to_string declared)
+          (match observed with
+          | Some o -> T.Pose.observed_to_string o
+          | None -> "no position")
     | Not_at_declared { declared; observed } ->
         Printf.sprintf "declared after at %s, but the game reads %s"
           (T.Pose.to_string declared)

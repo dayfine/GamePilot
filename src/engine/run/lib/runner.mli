@@ -18,13 +18,15 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Plan.RAW) : sig
     ?on_event:(int -> Log_line.Make(T).t Event_progress.t -> unit) ->
     ?events:Event_range.t ->
     ?save_end:bool ->
+    ?require_start:bool ->
     time_limit:Event_time_limit.t ->
     say:(Log_line.Make(T).t -> unit) ->
     Game.Make(T)(Raw).t ->
     Plan.Make(T)(Raw).checkpoint ->
     (unit, Failure.Make(T).t) result
-  (** Runs the checkpoint, or its [events] range; after the last event the
-      player must be at [end_at] and the [end_state] promises must pass. With
-      [save_end], a passing whole run saves its end ({!End_save}, not in the
-      fork). [on_event] hears each event's progress, [say] every line. *)
+  (** Runs the checkpoint, or its [events] range. Before the first event, checks
+      [checkpoint.start] and moves there if needed ({!Start_place});
+      [require_start] also rejects an unknown position. After the last event,
+      checks [end_at] and [end_state], and saves with [save_end] ({!End_save}).
+  *)
 end

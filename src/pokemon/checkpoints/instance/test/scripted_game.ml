@@ -41,6 +41,7 @@ let make script =
       game_actions = List.map action script.actions;
       flag_holds = (fun flag -> List.mem flag script.flags);
       position = (fun () -> List.assoc_opt !last script.read_after);
+      move_to_start = None;
       between_rounds = chore "heal";
       save = chore "save";
       reload = chore "reload";
