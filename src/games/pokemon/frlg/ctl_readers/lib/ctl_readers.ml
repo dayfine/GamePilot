@@ -1,4 +1,4 @@
-(* The FRLG readers [gamepilot ctl read NAME] runs once on the current frame:
+(* The FRLG readers [gamepilot ctl read frlg_NAME] runs once on the current frame:
    the screen readers (games/pokemon/frlg/readers) and the text readers the actions
    use (Start_menu_names, Party_species, Summary_moves), each subscribed for
    one frame and printed as [field: value] lines. Nothing here presses a

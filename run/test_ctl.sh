@@ -73,7 +73,7 @@ check "the script ran every line" "ok 2 press B 50 50.*ok 3 wait 3000.*ok 4 dpad
 check "the lease ended with its client" "ok 1 press A" "$(ctl --owner other press A)"
 check "the wire log names each press's owner" '"owner":"holder"' "$(cat "$tmp/wire.jsonl")"
 
-printf 'press A 50 50\npress HOME\n' >"$tmp/bad.txt"
+printf 'press A 50 50\npress FOO\n' >"$tmp/bad.txt"
 check "a bad line stops the script before it connects" "line 2: unknown button" \
     "$(ctl run "$tmp/bad.txt")"
 printf 'press A 50 50\nread nothing\npress B\n' >"$tmp/stop.txt"

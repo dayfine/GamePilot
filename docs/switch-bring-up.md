@@ -250,7 +250,7 @@ person holds it.
 
     gamepilot ctl --port 47920 status                 # health and who holds the lease
     gamepilot ctl --port 47920 shot now.png           # the current frame
-    gamepilot ctl --port 47920 read start_menu        # open, cursor row, the rows' names
+    gamepilot ctl --port 47920 read frlg_start_menu   # open, cursor row, the rows' names
     gamepilot ctl --port 47920 --owner me press A --hold 100 --wait 500
     gamepilot ctl --port 47920 dpad DOWN 2
     gamepilot ctl --port 47920 --owner me stick 0 1 --hold 3000   # walk forward 3 s (left stick)
