@@ -53,10 +53,6 @@ val check_free : Console_config.console -> (unit, string) result
 (** [Error] naming the app when one outside GamePilot holds the console
     ({!probe} on its serial port): GamePilot must not drive it then. *)
 
-val on_port : holder list -> Console_config.console -> holder option
-(** The first process, GamePilot's included, that holds the console's serial
-    port; [None] for a console with no serial port. *)
-
 val check_unheld : Console_config.console -> (unit, string) result
 (** [Error] naming the process when any process holds the console's serial port
     ({!probe}): checked before starting a daemon on a console its claim says is
