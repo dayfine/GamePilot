@@ -112,7 +112,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.30-galar-mine-2-francis | Galar Mine No. 2: Worker Francis |
 | 04.31-galar-mine-2-team-yell | Galar Mine No. 2: Team Yell and Hop's double battle |
 
-<!-- plans: 9fd85e543fae -->
+<!-- plans: 9a2b49bd8f27 -->
 <!-- /generated -->
 
 ## When it stops

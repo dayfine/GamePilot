@@ -4,7 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
-    "notes": "Draft, not three in a row yet: the route and both waits pass, but the double battle can run past fifteen minutes when Starmie keeps choosing Psycho Cut against the Dark-type Liepard. Starts beside Worker Francis in Galar Mine No. 2, where 04.30 saves. East-south-east to the cave's east wall, south between the wall and the pool, south-south-west and a step east onto the path Worker Yvonne walks, where the player waits for her battle. Then south-south-west and west-south-west into two Team Yell grunts, who start a scene and a double battle with Hop. Ends in control after the scene.",
+    "notes": "Starts beside Worker Francis in Galar Mine No. 2, where 04.30 saves. East-south-east to the cave's east wall, south between the wall and the pool, south-south-west and a step east onto the path Worker Yvonne walks, where the player waits for her battle. Then south-south-west and west-south-west into two Team Yell grunts, who start a scene and a double battle with Hop. Ends in control after the scene.",
     "retries": 2
   },
   "checkpoint": {
@@ -77,6 +77,15 @@
         "why": "Waits, pressing nothing, for the grunts' first line, then A through the scene to the double battle's menu. No line within fifteen seconds means the walk missed them, and the checkpoint fails here.",
         "args": {
           "open_timeout_ms": 15000
+        }
+      },
+      {
+        "id": "choose_icy_wind",
+        "kind": "game_action",
+        "action": "choose_move",
+        "why": "The move cursor starts on Power Gem, the top of the lead's list, after Yvonne's battle; up one wraps to Icy Wind, which hits both foes. Psycho Cut, used last in other saves, cannot touch the Dark-type Thievul and Liepard. Later turns' A keep it.",
+        "args": {
+          "up": 1
         }
       },
       {
