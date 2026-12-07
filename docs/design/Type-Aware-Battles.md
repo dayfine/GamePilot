@@ -30,42 +30,47 @@ the party menu, so "moves for the next boss" costs a menu trip, not a tutor or a
 Nothing above needs a new idea. The SV work is the adapters (summary reader, label reader, move
 data, sim) and the plans.
 
-## 2. The 18 challenges
+## 2. The 18 challenges, fought by the core three
 
-Levels are each boss's highest. Matchups assume our saves' Fuecoco line (Fire, later
-Fire/Ghost Skeledirge) plus local catches; the plan names the lead and its `moves` per fight.
+We plan for the save's three core members only, no catches or training for a boss: the
+**Fuecoco line** (Fire, Fire/Ghost as Skeledirge; the lead, Crocalor in the 02.24 and 02.28
+frames), the **Fletchling line** (Fire/Flying, Fletchinder in 02.28) and the **Ralts line**
+(Psychic/Fairy, Gardevoir; Ralts in 02.28). Per boss the question is: does a Fire move hit at least
+neutral, and if not, which core member's move does. Moves named are the line's level-up moves or
+common TMs; SV relearns any of them from the party menu, so the plan's `moves` and a relearn before
+the fight are enough.
 
-| Boss | Kind | Type | Lv | Unlocks | Plan |
+| Boss | Kind | Type (ace) | Lv | Fire | When Fire is resisted, or better |
 |---|---|---|---|---|---|
-| Katy | Gym | Bug | 15 | | Fire (done: 02.09, Tera + Potions) |
-| Klawf | Titan | Rock | 16 | Dash | Water/Grass/Fighting; not Fire |
-| Brassius | Gym | Grass | 17 | | Fire |
-| Bombirdier | Titan | Flying/Dark | 20 | Swim | Electric/Rock/Fairy (Pawmo) |
-| Giacomo | Star | Dark | 21 | | Fighting/Fairy/Bug |
-| Iono | Gym | Electric (Mismagius Ghost) | 24 | | Ground; Dark for Mismagius |
-| Mela | Star | Fire | 27 | | Water/Ground/Rock; not Fire |
-| Orthworm | Titan | Steel | 29 | High jump | Fire |
-| Kofu | Gym | Water | 30 | | Grass/Electric; not Fire |
-| Atticus | Star | Poison | 33 | | Ground/Psychic |
-| Larry | Gym | Normal (Staraptor) | 36 | | Fighting; Ghost lead is immune to Normal |
-| Ryme | Gym (double) | Ghost | 42 | | Dark/Ghost; doubles: `double` |
-| Tulip | Gym | Psychic | 45 | | Ghost/Dark (Skeledirge) |
-| Great Tusk / Iron Treads | Titan | Ground/Fighting / Ground/Steel | 45 | Glide | Water (both); Fire also for Treads |
-| Grusha | Gym | Ice (Altaria) | 48 | | Fire; Rock/Fairy for Altaria |
-| Ortega | Star | Fairy | 51 | | Steel/Poison/Fire |
-| Eri | Star | Fighting | 56 | | Psychic/Flying/Fairy; Ghost immune |
-| Dondozo + Tatsugiri | Titan | Water; Dragon/Water | 57 | Climb | Electric/Grass; Fairy/Dragon |
+| Klawf | Titan | Rock | 16 | resisted | Ralts line: Confusion (Psychic, neutral); lead: Bite (Dark, neutral) |
+| Katy | Gym | Bug | 15 | super | |
+| Brassius | Gym | Grass (Sudowoodo Rock) | 17 | super; resisted by Sudowoodo | Sudowoodo: Confusion |
+| Bombirdier | Titan | Flying/Dark | 20 | neutral | Ralts line: Draining Kiss (Fairy, super); never Psychic (Dark: no effect) |
+| Giacomo | Star | Dark | 21 | neutral | Fairy move (super); not Psychic |
+| Iono | Gym | Electric (Mismagius Ghost) | 24 | neutral | Mismagius: Bite (super); keep Fletchinder out (weak to Electric) |
+| Mela | Star | Fire | 27 | resisted | Ralts line: Confusion/Psychic (neutral) |
+| Orthworm | Titan | Steel | 29 | super | |
+| Kofu | Gym | Water (Crabominable Fighting/Ice) | 30 | resisted on Water | Ralts line: Psychic (super on Crabominable, neutral on Water); Veluza: Bite/Hex (super) |
+| Atticus | Star | Poison | 33 | neutral | Ralts line: Psychic (super); not Fairy (resisted) |
+| Larry | Gym | Normal (Staraptor) | 36 | neutral | never Ghost moves (no effect); Fire or Psychic |
+| Ryme | Gym, doubles | Ghost (Toxtricity) | 42 | neutral | Bite/Crunch or Shadow Ball (super); Toxtricity: Psychic (super) |
+| Tulip | Gym | Psychic (Gardevoir, Florges Fairy) | 45 | neutral | Shadow Ball (super on Psychic); not Dark on the Fairy types |
+| Great Tusk / Iron Treads | Titan | Ground/Fighting / Ground/Steel | 45 | neutral / super | Great Tusk: Psychic or Moonblast (super) |
+| Grusha | Gym | Ice (Altaria Dragon/Flying) | 48 | super; resisted by Altaria | Altaria: Moonblast/Dazzling Gleam (super) |
+| Ortega | Star | Fairy (Azumarill Water/Fairy) | 51 | neutral; resisted by Azumarill | Azumarill: Psychic (neutral); not Dark |
+| Eri | Star | Fighting (Annihilape Fighting/Ghost) | 56 | neutral | Ralts line: Psychic/Moonblast (super); Annihilape: Shadow Ball (super); the lead as Skeledirge takes no Fighting moves |
+| Dondozo, Tatsugiri | Titan | Water; Dragon/Water | 57 | resisted | Ralts line: Psychic (neutral) on Dondozo, Moonblast (super) on Tatsugiri |
 
-Each Titan unlocks its own ability, whatever the order (Serebii, Path of Legends; GameFAQs "Ride
-abilities are tied to specific titans"): our Bombirdier, beaten before Klawf, gave Swim. Swim is
+The Starmobile is a Revavroom (Steel/Poison in the base game, so Fire is super effective; to
+confirm on the console). Each Titan unlocks its own ability, whatever the order (Serebii, Path of
+Legends; GameFAQs "Ride abilities are tied to specific titans"): Klawf Dash, Bombirdier Swim (ours,
+beaten first, gave Swim), Orthworm High jump, Great Tusk/Iron Treads Glide, Dondozo Climb. Swim is
 needed to reach Dondozo. Sources: [Serebii gyms](https://www.serebii.net/scarletviolet/gyms.shtml),
 [PokemonDB leaders](https://www.pokemondb.net/scarlet-violet/gymleaders-elitefour),
 [Serebii Path of Legends](https://serebii.net/scarletviolet/pathoflegends.shtml),
 [Serebii Titans](https://www.serebii.net/scarletviolet/titanpokemon.shtml),
 [Serebii Starfall Street](https://serebii.net/scarletviolet/starfallstreet.shtml),
-[GameFAQs](https://gamefaqs.gamespot.com/boards/359434-pokemon-violet/80248956). Unconfirmed: the
-second-phase levels of Orthworm and Great Tusk/Iron Treads, and Starmobile levels (sources differ
-by one).
+[GameFAQs](https://gamefaqs.gamespot.com/boards/359434-pokemon-violet/80248956).
 
 ## 3. Map sequence: the flypoint graph, not PA's order
 
@@ -76,24 +81,63 @@ registered in `sv/fly_places/fly_places.json`, abilities unlocked by `Ability_ga
 the hard gates are Swim before Dondozo and the eight badges before the League. A boss not ready
 yet is skipped for the next reachable one, as FRLG left Erika; the series records which are done.
 
-## 4. Dex rewards and EXP
+## 4. EXP ledger: required battles, then candies
 
-| Source | What it gives | EXP |
+The level each core member reaches from the **required battles only** (120 Pokémon: Nemona, Arven,
+the Mesagoza grunts, required gym-test trainers, leaders, Titans both phases, Star gate trainers,
+bosses and Starmobiles), in Marriland's level order, with the Gen 9 formula: per KO,
+`EXP = b·L/5 · 1/s · ((2L+10)/(L+Lp+10))^2.5 + 1`, `b` the foe's base EXP, `L` its level, `Lp`
+ours, no trainer bonus since Gen 7, `s = 1` for the lead (assumed to take every KO) and `s = 2`
+for the other two (Exp. Share, always on). Growth: Fuecoco and Fletchling lines Medium Slow, Ralts
+line Slow. The lead starts at Lv 5, the other two join at Lv 10 before Klawf. Not counted: wild
+battles on walks, catches, the Star Barrages and dex candies.
+
+| Boss | Boss Lv | Lead (Fuecoco line) | Fletchling line | Ralts line | Lead's gap |
+|---|---|---|---|---|---|
+| Klawf | 16 | 14 | 13 | 11 | 2 |
+| Katy | 15 | 15 | 13 | 12 | 0 |
+| Brassius | 17 | 17 | 14 | 13 | 0 |
+| Bombirdier | 20 | 20 | 17 | 14 | 0 |
+| Giacomo | 21 | 21 | 18 | 15 | 0 |
+| Iono | 24 | 24 | 21 | 18 | 0 |
+| Mela | 27 | 26 | 22 | 19 | 1 |
+| Orthworm | 29 | 27 | 23 | 21 | 2 |
+| Kofu | 30 | 29 | 25 | 22 | 1 |
+| Atticus | 33 | 31 | 27 | 24 | 2 |
+| Larry | 36 | 33 | 28 | 25 | 3 |
+| Ryme | 42 | 38 | 32 | 29 | 4 |
+| Tulip | 45 | 43 | 36 | 33 | 2 |
+| Great Tusk / Iron Treads | 45 | 44 | 37 | 34 | 1 |
+| Grusha | 48 | 45 | 38 | 35 | 3 |
+| Ortega | 51 | 47 | 40 | 36 | 4 |
+| Eri | 56 | 49 | 41 | 38 | 7 |
+| Dondozo | 57 | 50 | 42 | 39 | 7 |
+| Elite Four (Rika to Hassel) | 58-61 | 51-56 | 44-47 | 40-44 | 5-7 |
+| Geeta | 62 | 57 | 49 | 46 | 5 |
+| Nemona | 66 | 59 | 50 | 47 | 7 |
+
+Required battles alone keep the lead at the bosses' level until Larry and fall 4 to 7 behind from
+Ryme on; the other two fall far behind, and the Ralts line, which carries the resisted-Fire fights
+(Klawf, Mela, Kofu, Eri, Dondozo), is the one most short of levels. What closes the gap:
+
+| Source | Gives | Notes |
 |---|---|---|
-| Jacq, Paldea dex caught 30/100/200/400 | False Swipe TM x5, Ultra Ball x20, Quick Ball x20, Shiny Charm | none |
-| Dex milestones (caught 50 to 350) | Exp. Candy S x5, M x11, L x11 (plus balls, stones, sellables) | 147,000 in all |
-| Catching | EXP as for a defeat, Exp. Share always on | scaled by level (Gen 5-style formula) |
+| Dex milestones (caught 50 to 350) | Exp. Candy S x5, M x11, L x11: 147,000 EXP | feed the Ralts line: Slow, Lv 39 is 74,000, Lv 50 is 156,000 |
+| Jacq (caught 30/100/200/400) | False Swipe TM x5, Ultra x20, Quick x20, Shiny Charm | no EXP |
+| Catches and walk wild battles | a defeat's EXP each, scaled by level | the console's lead was Lv 35 at Bombirdier (Lv 20) from these |
+| Star Barrage auto battles | less than a full battle (fraction unconfirmed) | first three party members |
 
-No Rare Candies in either list. 147,000 EXP is one starter (Medium Slow) from Lv 40 to about Lv
-59, or about 24,500 each over six. Catching gives far more: each catch is a defeat's EXP, scaled
-down for a low-level foe. No community estimate of team level after 400 catches was found; a rough
-one, story battles included, is the low to mid 60s for the battler and less for the rest. So **Lv
-50 is enough for 15 of the 18** (all up to Grusha's 48), not for Ortega 51, Eri 56 and Dondozo 57,
-which want about 55 to 60. Sources: [Serebii dex completion](https://serebii.net/scarletviolet/pokedexcompletion.shtml),
+So the plan per boss is the gap: a boss whose gap is above 0 for the member that must carry it gets
+a grind or candy step before it (FRLG's `grind_check`). Sources:
+[Marriland walkthrough](https://marriland.com/scarlet-violet/walkthrough/) (battles and levels),
+[PokemonDB](https://pokemondb.net/pokedex/klawf) (base EXP),
+[Bulbapedia Experience](https://bulbapedia.bulbagarden.net/wiki/Experience) (formula, Exp. Share 50%,
+seen as search excerpts),
+[Serebii dex completion](https://serebii.net/scarletviolet/pokedexcompletion.shtml),
 [Bulbapedia Exp. Candy](https://bulbapedia.bulbagarden.net/wiki/Exp._Candy),
-[Bulbapedia Experience](https://bulbapedia.bulbagarden.net/wiki/Experience),
-[Game8 Exp. Share](https://game8.co/games/Pokemon-Scarlet-Violet/archives/386264). Unconfirmed: the
-Exp. Share fraction for members that did not battle.
+[Pokémon SV site on auto battles](https://scarletviolet.pokemon.com/en-us/trainers-guide/battling-pokemon/).
+Unconfirmed: SV's Exp. Share fraction, auto-battle EXP, Star Barrage levels, the Starmobile's base
+EXP (Revavroom's 175 used).
 
 ## 5. After the gyms, and whether we need a HOME team
 
@@ -106,9 +150,9 @@ Exp. Share fraction for members that did not battle.
 | DLC: Blueberry Elite Four; Kieran (Indigo Disk) | 78-80; 80-82 |
 
 PA's AutoStory answers "yes" from checkpoint 021 on: a Lv 100 Gardevoir via HOME
-(`docs/roadmap/sv-autostory-port.md`). Our local team reaches the League in the low 60s at best,
-level with the Elite Four and under the Zero Lab's 72; the DLC is out of reach without a transfer
-or long grinding. Whether a local team at Lv L wins is a simulation question:
+(`docs/roadmap/sv-autostory-port.md`). From required battles alone our lead reaches the League
+at about Lv 51 to 57, 5 to 7 under the Elite Four, and the other two in the 40s (section 4); the
+Zero Lab's 72 and the DLC's 80 are out of reach without a transfer or long grinding. Whether a local team at Lv L wins is a simulation question:
 
 - **What exists**: PokemonSimulation's `engines/frlg-showdown` (Showdown + Smogon calc fixed to Gen
   3, FRLG story AI, EXP progression) answers FRLG's `grind_check`; nothing for SV.
@@ -130,7 +174,7 @@ or long grinding. Whether a local team at Lv L wins is a simulation question:
 
 ## Open questions
 
-- Is the starter line the plan's anchor (Skeledirge here), or should each boss table row name a
-  catch to make for it (Pawmo for Bombirdier, a Water type for Klawf and Mela)?
+- The gap: grind before each boss with a gap above 0, or feed the dex candies to the Ralts line
+  first?
 - A HOME team for the League and Zero Lab, or local only with grinding until the sim says 50%?
 - Should `moves` (#899) leave out a resisted slot, or demote it so a long fight keeps a move?
