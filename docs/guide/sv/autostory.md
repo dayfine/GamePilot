@@ -42,6 +42,8 @@ To run 00.01-opening-movie alone, start during the opening movie, or while the s
 
 02.21 to 02.24 ride from Area One Central south along the road, north by the lake and up the valley to the Open Sky Titan, and battle Bombirdier (its second phase a double battle). 02.25 to 02.28 go on to West Province (Area One) North, ride north to Cassiopeia's call at the Segin Squad's base, beat the grunt at its gate, and play the Star Barrage and the boss. 02.29 rides through the desert to Cascarrafa (West)'s Pokécenter and 02.30 rides up Cascarrafa's two lifts to the Gym, where Kofu runs off. They ride waypoints on `west_province_one` and two more stitched maps, `cascarrafa_south` and `cascarrafa`. 02.21 to 02.29 passed three times on Scarlet and once on Violet; 02.30 passed two of three on Scarlet so far. All are still in testing.
 
+04.02 to 04.05 port PA's Artazon Gym (checkpoints 43 to 45). 04.02 flies to the Pokécenter's own flypoint, walks the fork's timed legs to the gym and battles Nemona. 04.03 and 04.04 talk to the receptionist and play the Sunflora hide-and-seek, five Sunflora each, on the fork's timed legs and jumps; the count the fork reads after each Sunflora is not read here, so a missed one shows only when the test does not end at its NPC. 04.05 beats Brassius. They are untried on the console.
+
 <!-- generated:options -->
 Give each as `--options KEY=VALUE`:
 
@@ -63,7 +65,7 @@ The runner opens the main menu when saving after a checkpoint. With saving disab
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 04.01-ride-to-artazon --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 04.05-brassius --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -151,8 +153,12 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 03.04-klawf-platform | Up the canyon to Klawf's platform |
 | 03.05-klawf-titan | Klawf, the Stony Cliff Titan |
 | 04.01-ride-to-artazon | Ride to Artazon |
+| 04.02-artazon-nemona | Walk to Artazon Gym and battle Nemona |
+| 04.03-sunflora-1-to-5 | Artazon Gym test: Sunflora 1 to 5 |
+| 04.04-sunflora-6-to-10 | Artazon Gym test: Sunflora 6 to 10 |
+| 04.05-brassius | Beat Brassius, the Artazon Gym Leader |
 
-<!-- plans: 77f745fb4d4c -->
+<!-- plans: 44aeef8b281c -->
 <!-- /generated -->
 
 ## When it stops

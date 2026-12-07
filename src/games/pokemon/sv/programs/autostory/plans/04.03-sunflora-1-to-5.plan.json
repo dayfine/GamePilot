@@ -1,0 +1,186 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "PA 044, PokemonSV_AutoStory_Segment_20.cpp (checkpoint_044, to Sunflora 5)",
+    "notes": "Starts inside the Artazon Gym building after Nemona's battle, where 04.02 ends. Talks to the receptionist, walks back out, starts the Sunflora hide-and-seek at its NPC, realigns on the wall and finds Sunflora 1 to 3 on foot and 4 and 5 on the ride, as the fork does. The fork's checkpoint 44 finds all ten in one go; this checkpoint ends after the fifth, on foot, so the retry cycle stays short. 04.04 starts from the save made here, in the middle of the test: whether the game saves there is not yet checked on the console. The fork's turns are its radians as headings (360 - rad x 180 / pi); a diagonal push after a turn is a leg 45 degrees left or right of it, the same way on the ground; a jump is B held with the stick ([\"forward\", ms, \"jump\"]); a pbf_wait is a centred stick ([0, 0, ms]). Legs release the stick 400 ms where the fork waits 800. The fork reads the Sunflora count after each one (check_num_sunflora_found: OCR of the number at the top left) and steps 240 ms forward and mashes again, up to 3 times, when it is wrong; GamePilot has no reader for it (no OCR, and no frame of that screen to cut digit templates from), so a missed Sunflora shows only at the end."
+  },
+  "checkpoint": {
+    "id": "04.03-sunflora-1-to-5",
+    "title": "Artazon Gym test: Sunflora 1 to 5",
+    "events": [
+      {
+        "id": "talk_receptionist",
+        "kind": "walk",
+        "why": "forward pressing A to the receptionist, as the fork's walk_forward_until_dialog spamming A",
+        "args": {
+          "sticks": [],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "receptionist_talk",
+        "kind": "mash_until_overworld",
+        "why": "the receptionist's talk, as the fork's clear_dialog to the overworld, stopping on the first overworld frame so A does not talk again",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "leave_gym",
+        "kind": "walk",
+        "why": "back out of the gym building (2.4 s) and the fork's 3 s wait",
+        "args": {
+          "sticks": [
+            ["back", 2400],
+            [0, 0, 3000]
+          ]
+        }
+      },
+      {
+        "id": "outside_gym",
+        "kind": "mash_until_overworld",
+        "why": "the fork's wait for the overworld after leaving the gym",
+        "args": {
+          "button": "B"
+        }
+      },
+      {
+        "id": "talk_sunflora_npc",
+        "kind": "walk",
+        "why": "turn to the Sunflora NPC and walk to them pressing A, as the fork's walk_forward_until_dialog spamming A",
+        "args": {
+          "legs": [
+            [78.7, 0]
+          ],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "start_test",
+        "kind": "mash_until_overworld",
+        "why": "the NPC's talk and the test's start (its prompt answered with A), as the fork's clear_dialog to the overworld",
+        "args": {
+          "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "to_sunflora_1",
+        "kind": "walk",
+        "why": "realign on the wall (a push up-left, as a leg 45 degrees left), then to Sunflora 1",
+        "args": {
+          "legs": [
+            [275.4, 4000],
+            [190.9, 2400],
+            [82.1, 2400]
+          ]
+        }
+      },
+      {
+        "id": "sunflora_1",
+        "kind": "mash_button",
+        "why": "A for 4 s at Sunflora 1, as the fork's mash before check_num_sunflora_found(1) (the count is not read: no reader yet)",
+        "args": {
+          "button": "A",
+          "duration_ms": 4000
+        }
+      },
+      {
+        "id": "to_sunflora_2",
+        "kind": "walk",
+        "why": "to Sunflora 2",
+        "args": {
+          "legs": [
+            [338.0, 960]
+          ]
+        }
+      },
+      {
+        "id": "sunflora_2",
+        "kind": "mash_button",
+        "why": "A for 4 s at Sunflora 2, as the fork's mash before check_num_sunflora_found(2) (the count is not read: no reader yet)",
+        "args": {
+          "button": "A",
+          "duration_ms": 4000
+        }
+      },
+      {
+        "id": "to_sunflora_3",
+        "kind": "walk",
+        "why": "to Sunflora 3",
+        "args": {
+          "legs": [
+            [51.9, 960]
+          ]
+        }
+      },
+      {
+        "id": "sunflora_3",
+        "kind": "mash_button",
+        "why": "A for 4 s at Sunflora 3, as the fork's mash before check_num_sunflora_found(3) (the count is not read: no reader yet)",
+        "args": {
+          "button": "A",
+          "duration_ms": 4000
+        }
+      },
+      {
+        "id": "to_sunflora_4",
+        "kind": "walk",
+        "why": "on the ride from here, as the fork's get_on_ride: corners 4.1 and 4.2, then to Sunflora 4",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [251.1, 1600],
+            [190.9, 2400],
+            [13.0, 5360],
+            [271.2, 1600],
+            [218.2, 4000],
+            [24.8, 480]
+          ]
+        }
+      },
+      {
+        "id": "sunflora_4",
+        "kind": "mash_button",
+        "why": "A for 4 s at Sunflora 4, as the fork's mash before check_num_sunflora_found(4) (the count is not read: no reader yet)",
+        "args": {
+          "button": "A",
+          "duration_ms": 4000
+        }
+      },
+      {
+        "id": "to_sunflora_5",
+        "kind": "walk",
+        "why": "corner 5.1, then to Sunflora 5",
+        "args": {
+          "by": "ride",
+          "legs": [
+            [268.9, 1600],
+            [212.4, 4000],
+            [13.1, 3200],
+            [70.1, 4800],
+            [64.0, 5600],
+            [215.0, 1280],
+            [315.3, 720]
+          ]
+        }
+      },
+      {
+        "id": "sunflora_5",
+        "kind": "mash_button",
+        "why": "A for 4 s at Sunflora 5, as the fork's mash before check_num_sunflora_found(5) (the count is not read: no reader yet)",
+        "args": {
+          "button": "A",
+          "duration_ms": 4000
+        }
+      }
+    ]
+  }
+}
