@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.02-route-3-to-mine --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.03-galar-mine-bede --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -82,8 +82,9 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 03.10-hop-at-route-3 | The Flying Taxi to Motostoke's west Pokémon Center, then Hop's battle |
 | 04.01-route-3-sonia | Route 3 to Sonia |
 | 04.02-route-3-to-mine | Route 3 north to the Galar Mine |
+| 04.03-galar-mine-bede | Galar Mine to Bede |
 
-<!-- plans: 29f0aee4954c -->
+<!-- plans: 7f6456f923eb -->
 <!-- /generated -->
 
 ## When it stops
