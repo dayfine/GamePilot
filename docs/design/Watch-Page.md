@@ -366,12 +366,14 @@ When someone drives a console by hand (Drive by Hand on the watch page or hub, `
 `gamepilot ctl`), the daemon records the session itself in its run folder so no separate frame loop
 or `--record` tool is needed:
 
-- **Inputs TSV (`inputs.tsv`, `daemon/src/input_record.*`)**: written lazily on the first client
-  input in padbridge's TSV shape (`# t_ms	left_x	left_y	right_x	right_y	buttons (unix start <unix_ms>)`,
+- **Inputs TSV (`inputs.tsv`, `daemon/src/input_record.*`)**: under `--record-on-input`, written
+  lazily on the first client input in padbridge's TSV shape (`# t_ms	left_x	left_y	right_x	right_y	buttons (unix start <unix_ms>)`,
   one row per controller state change, daemon clock `t_ms` matching `wire.jsonl` and
-  `frames/index.jsonl`). Consecutive identical states (padbridge's 5 s hold renewals, Drive by
-  Hand's back-to-back stick tilts with `cooldown_ms = 0`) collapse into one hold row and one
-  neutral release row; keep-awake presses are never recorded.
+  `frames/index.jsonl`). Consecutive identical states (such as padbridge's 5 s `cancel` + `then`
+  hold renewals) collapse into one hold row; individual `submit` batches that finish before the
+  next arrives (such as Drive by Hand's `batch_done`-awaited taps and stick tilts) emit a neutral
+  release row at batch end. Keep-awake presses are never recorded, and regular program runs
+  (`--record` / `--no-record`) do not write `inputs.tsv`.
 - **Active-only frame recording (`--record-on-input`, `--record-max-mb N`)**: `gamepilot console
   watch` starts its daemon in a fresh `$GAMEPILOT_RUNS/<date>-<console>-manual-<n>/` folder (unless
   `--log-dir` overrides it) with `--record-on-input`. It uses the same 1 fps, 640-wide JPEG

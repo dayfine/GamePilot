@@ -316,6 +316,39 @@ void test_server_on_input_recording_and_keepawake() {
   }
 }
 
+void test_server_always_record_skips_inputs_tsv() {
+  const std::string dir = temp_dir("always");
+  const Clock clock;
+  StubLiveBackend backend(clock);
+
+  ServerOptions opts;
+  opts.port = 0;
+  opts.run_folder = dir;
+  opts.checkpoint = "program-test";
+  opts.record = RecordMode::kAlways;
+
+  {
+    Server server(backend, opts, clock);
+    std::atomic<bool> stop{false};
+    std::thread loop([&] { server.run(stop); });
+
+    Socket client = connect_local(server.port());
+    LineBuffer buf;
+    send_line(client,
+              R"({"jsonrpc":"2.0","id":1,"method":"hello","params":{"protocol":1,"client":"program"}})");
+    (void)read_until(client, buf, "\"id\":1");
+    send_line(client,
+              R"({"jsonrpc":"2.0","id":2,"method":"submit","params":{"batch_id":"b1","commands":[{"press":["A"],"hold_ms":30,"cooldown_ms":20}]}})");
+    (void)read_until(client, buf, "\"batch_id\":\"b1\"");
+    (void)read_until(client, buf, "\"method\":\"batch_done\"");
+    client.close();
+
+    stop.store(true);
+    loop.join();
+  }
+  CHECK(!fs::exists(dir + "/inputs.tsv"));
+}
+
 void test_servable_inputs_tsv() {
   CHECK(servable_run_file("inputs.tsv"));
   CHECK(run_file_type("inputs.tsv") ==
@@ -330,6 +363,7 @@ int main() {
   test_input_record_lazy_and_dedup();
   test_frame_stream_gating_and_cap();
   test_server_on_input_recording_and_keepawake();
+  test_server_always_record_skips_inputs_tsv();
   test_servable_inputs_tsv();
   return TEST_RESULT();
 }

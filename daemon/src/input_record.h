@@ -7,10 +7,10 @@
 //
 // `t_ms` is the daemon clock in integer ms (same timebase as wire.jsonl and
 // frames/index.jsonl: `unix start + t_ms` is Unix ms). Consecutive identical
-// states (padbridge's hold renewals, Drive by Hand's back-to-back stick tilts)
-// are collapsed into one row. The file is opened lazily on the first non-empty
-// state so an idle session writes nothing. A write error is reported once and
-// skipped: the run goes on.
+// states (such as padbridge's `cancel` + `then` hold renewals) are collapsed
+// into one row. The file is opened lazily on the first non-empty state so an
+// idle session writes nothing. A write error is reported once and skipped: the
+// run goes on.
 
 #pragma once
 

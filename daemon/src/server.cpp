@@ -68,7 +68,9 @@ Server::Server(Backend& backend, ServerOptions options, const Clock& clock)
                      DaemonRecord{backend_.info().kind, clock_zero_unix_ms,
                                   record, options_.keepawake.idle_ms / 1000},
                      options_.checkpoint);
-    input_record_.emplace(options_.run_folder, clock_zero_unix_ms);
+    if (options_.record == RecordMode::kOnInput) {
+      input_record_.emplace(options_.run_folder, clock_zero_unix_ms);
+    }
   }
   if (options_.watch) {
     start_watch();
