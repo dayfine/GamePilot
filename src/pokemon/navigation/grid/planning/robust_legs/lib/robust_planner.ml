@@ -143,8 +143,9 @@ let settle search spread found =
     table = search.nodes.add spread { found with settled = true } search.table;
   }
 
-(* Settles the cheapest queued spread and expands it, until one is at the
-   goal. *)
+(* Dijkstra over spreads, the sets of places the player may stand on after a
+   leg; later walls bring a spread back together. Settles the cheapest queued
+   spread and expands it, until one is at the goal. *)
 let rec loop search ~at_goal searched =
   match Queue.min_binding_opt search.queue with
   | None -> None

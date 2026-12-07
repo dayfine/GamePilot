@@ -17,12 +17,10 @@ type 'state t = {
           the player could keep going: what a tile past the stop would cost,
           e.g. a tile a trainer may see. *)
   tap_stop_risk : ('state -> Direction.t -> int option) option;
-      (** For such a leg of one step from where a hold to a wall ended, the
-          extra cost to weigh instead of [open_stop_risk] and
-          {!Leg_costs.t.per_open_wild_stop}, or [None] to weigh those. A step
-          can't stop part-way, so where an interruption stopping it would leave
-          the player is no guess: on open water, a hold to a wall and a tile on
-          starts a leg down a column with no wall of its own. *)
+      (** For such a leg of one step from where a hold to a wall ended (a step
+          can't stop part-way), the extra cost to weigh instead of
+          [open_stop_risk] and {!Leg_costs.t.per_open_wild_stop}, or [None] to
+          weigh those. *)
   open_check_risk :
     ('state -> Direction.t -> run:int -> next:Direction.t option -> int) option;
       (** The extra cost of an open leg [run] tiles long (counted up to

@@ -56,7 +56,5 @@ module Make (M : Movement) : sig
     (M.position, M.hold) anchor list
   (** The anchors with the fewest holds (at most [max_holds]), fewest held tiles
       first, then by {!Direction.all} order. No candidates have no anchor;
-      candidates already at one position need no holds, even with
-      [max_holds = 0]. A hold that leaves the candidates as they were, leaves
-      none, or walks no tiles is not tried. *)
+      candidates already at one position need no holds. *)
 end

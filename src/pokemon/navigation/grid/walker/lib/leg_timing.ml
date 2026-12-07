@@ -11,6 +11,8 @@ let hold_ms (leg : Leg_spec.t) tiles =
     (leg.tile_ms * count leg.stalled_steps)
     + ((leg.slow_step_ms - leg.tile_ms) * count leg.slow_steps)
   in
+  (* An open leg lets go half a tile before its last step would end, so that
+     step finishes and no other starts. *)
   let half_tile = leg.tile_ms / 2 in
   if leg.to_wall then (leg.tile_ms * (tiles + wall_extra_tiles)) + stalled
   else (leg.tile_ms * (tiles - 1)) + half_tile + stalled

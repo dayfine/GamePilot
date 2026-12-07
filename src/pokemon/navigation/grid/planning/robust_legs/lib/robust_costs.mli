@@ -23,9 +23,8 @@ type t = {
   hold_open_legs : bool;
       (** Open legs that may end off (longer than [exact_open_tiles]) are held
           for their time ({!Robust_leg.t.held}), not tapped, and pay no
-          [per_open_tile]: no such leg is planned whose possible ends past its
-          shortest enter a wild or wander place or hop a ledge, so a long or
-          short hold meets nothing a tap would not have. *)
+          [per_open_tile]: no such leg's possible ends enter a wild or wander
+          place or hop a ledge, so a long or short hold meets nothing new. *)
   per_open_wild_tile : int;
       (** Extra per wild place an open leg enters, on top of [per_wild_tile]: a
           wild battle loses an open leg's count, while a leg to a wall just
