@@ -91,7 +91,7 @@ let poll_event ~seen_battle ~end_on_dialog ~wild =
   | _ -> poll_menu ~seen_battle
 
 (* An intro line is pressed only if it still shows, with no battle screen up,
-   a moment later: the action menu fades in (02.15 run 5, 2026-12-05). *)
+   a moment later, since the action menu fades in over it. *)
 let pressable_line m = Battle_intro.line m && not (Battle_intro.battle_screen m)
 
 let intro_button () =
@@ -147,9 +147,9 @@ let next_event ~seen_battle ~confirm_intro ~end_on_dialog ~wild ~timeout_ms =
     | `Event ev -> ev
     | `Retry -> loop last_press
     | `Advance when now_ms () >= deadline -> B.Timed_out
-    (* Waiting with nothing to press is a stall, not a slow screen: a menu no
-       reader knows (02.15's runs sat for minutes on a double battle's move
-       menu). It fails quickly so the run's retry takes over. *)
+    (* Waiting with nothing to press is a stall, not a slow screen (for example
+       a menu no reader knows). It fails quickly so the run's retry takes
+       over. *)
     | `Advance when now_ms () - last_press >= waits.idle_limit_ms ->
         B.Stalled (stall_reason ())
     | `Advance ->
@@ -170,8 +170,8 @@ let move_or_action_menu () =
 (* A double battle's move opens the target screen (the foes' cards, no menu
    rows) once the move menu has slid away; an A pressed before it shows is
    lost. A then takes the default target. No B after: on the partner's action
-   menu B takes back the move just chosen (02.15, console A, 2026-12-05). A
-   move menu that stays up is a refusal, read by the caller. *)
+   menu B takes back the move just chosen. A move menu that stays up is a
+   refusal, read by the caller. *)
 let confirm_target () =
   let menu_gone () = if Option.is_none (move_menu ()) then Some () else None in
   match wait_until ~timeout_ms:move_open_timeout_ms menu_gone with
@@ -186,7 +186,7 @@ let confirm_move ~log ~double ~terastallize ~terastallized slot =
     press ~cooldown_ms:settle_ms Wire.R;
     terastallized := true);
   (* The double battle's move menu slides in over the court and drops an A
-     pressed while it moves (02.15 run 10, 2026-12-05). *)
+     pressed while it moves. *)
   if double then wait_ms settle_ms;
   press ~cooldown_ms:settle_ms Wire.A;
   if double then confirm_target () else press ~cooldown_ms:settle_ms Wire.B;

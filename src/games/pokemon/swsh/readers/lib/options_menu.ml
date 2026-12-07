@@ -4,9 +4,9 @@ let visible_rows = 7
 let row_top = 227
 let row_step = 88
 
-(* Measured on Shield console B (2026-12-02): lavender top-left is
-   (181, 170, 255), sd 1; the selected row's black bar spans y = 227 + i*88
-   for h = 70, with bright white selected value text (> 10% share vs 0%). *)
+(* At 1080p, the lavender top-left margin is near (181, 170, 255), sd ~1; the
+   selected row's black bar spans y = 227 + i*88 for h = 70, with bright white
+   selected value text (> 10% share vs 0%). *)
 let header_margin : Switch.Native_box.t = { x = 350; y = 90; w = 200; h = 80 }
 let header_id = "swsh.options_purple"
 let row_bar_id i = Printf.sprintf "swsh.options_bar%d" i

@@ -55,14 +55,10 @@ let to_leg_point ({ x; y } : Minimap_position.point) : Stick_walk.Map_leg.point
   { x; y }
 
 (* A whole-map search after a local miss takes a match only at
-   [lost_min_score]. 02.18's console runs (2026-12-06, Scarlet, night) read
-   (1963, 713) after a flee beside Cortondo West's Pokémon Center: the Center
-   and fly icons inside the ring sank the local match under
-   [Minimap_position.min_score], and the whole-map search took a false peak
-   944 px east. Every later local search then locked on to it. Clean frames
-   score 0.55 to 0.87 ({!Minimap_position.min_score}). An event's first read
-   has no last position and keeps [Minimap_position.min_score]: the third run
-   (same spot, mounted) found nothing at 0.45 there. *)
+   [lost_min_score], so icons inside the ring sinking a local match cannot lock
+   onto a distant false peak across the map. Clean frames score 0.55 to 0.87
+   ({!Minimap_position.min_score}). An event's first read has no last position
+   and keeps [Minimap_position.min_score]. *)
 let lost_min_score = 0.45
 
 let global_bar prev_opt =
@@ -93,9 +89,8 @@ let global_search ~log reference ~north_rad m prev_opt =
 
 (* A match within [local_search_radius] of the last position is taken from
    [local_min_score], under {!Minimap_position.min_score}: a false peak there
-   is at most that far off. 02.18's fourth console run (2026-12-06, Scarlet,
-   night) found the true spot, (1179, 1264) beside Cortondo West's Pokémon
-   Center, at 0.26 after a flee. *)
+   is at most that far off, and icon clutter can drop a true match near
+   0.26. *)
 let local_min_score = 0.20
 
 let local_search reference ~north_rad m prev =

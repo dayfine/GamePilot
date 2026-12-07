@@ -27,8 +27,8 @@ let off_overworld m = classify_walk m <> Walk.Overworld
 
 (* Every walk confirms control by opening and closing the X menu, whose
    bright fade-out is still on screen as the hold starts and reads as a white
-   fade: a screen stop that saw it ended 03.02's walk at once, eight times in a
-   row (2026-12-06). The screen stop waits this long into the hold. *)
+   fade. The screen stop waits this long into the hold so that fade does not
+   end the walk at once. *)
 let menu_fade_out_ms = 600.
 
 let race_with_grace ~grace_ms cmd ~stop ~until_screen =

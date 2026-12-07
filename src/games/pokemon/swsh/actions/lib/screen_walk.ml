@@ -147,10 +147,9 @@ let last_leg_steps steps tracker monitor degrees =
       read_at_ms = (fun screen -> screen.at_ms);
     }
 
-(* A transition's first frames can read as another endpoint: the white fade
-   into Motostoke rises from the bottom of the screen and first reads as a
-   white dialog box (03.03, 2026-12-06). An unexpected endpoint is read again a
-   few times before it counts. *)
+(* A transition's first frames can read as another endpoint: a white fade
+   rising from the bottom of the screen first reads as a white dialog box. An
+   unexpected endpoint is read again a few times before it counts. *)
 let settle_polls = 5
 let settle_poll_ms = 200
 
@@ -166,11 +165,9 @@ let settled_check steps tracker endpoint ~held_ms =
   poll settle_polls
 
 (* The last leg is one hold that the race ends on the first frame off the
-   overworld, so the stick never lets go before its endpoint. Holding it in
-   250 ms slices with a screen read between them let the stick fall back to
-   neutral each slice: the player stuttered across the Wild Area and covered
-   less ground, so 03.02's walk to the fence note fell short on 2 of 5
-   attempts (2026-12-06). *)
+   overworld, so the stick never lets go before its endpoint. Slicing it with
+   screen reads in between lets the stick fall back to neutral, making the
+   player stutter and cover less ground. *)
 let run_held_last steps ~tracker monitor endpoint
     (leg : Engine_rules.Stick_leg.t) =
   let* cmd =

@@ -50,9 +50,9 @@ let prepend_sidestep ~attempt ~slide_heading_deg (walk : Swsh_rules.walk) =
       in
       Some (angle_deg, { walk with legs = dodge :: walk.legs })
 
-(* A dialog the walk did not ask for (the Wild Area's "You found a note!",
-   2026-12-06) is cleared like a battle; a battle still ends a walk whose
-   endpoint is its white fade, since that walk is Done before this is asked. *)
+(* An unexpected dialog (such as a Wild Area item note) is cleared like a
+   battle; a battle still ends a walk whose endpoint is its white fade, since
+   that walk is Done before this is asked. *)
 let is_battle_interrupt (walk : Swsh_rules.walk) (cause : Failure.cause) =
   let wrong_end suffix =
     cause.code = "walk_wrong_end" && String.ends_with ~suffix cause.detail
@@ -80,9 +80,8 @@ let endpoint_reached steps (remaining : Swsh_rules.walk) =
           false)
 
 (* A door holds the player still a moment before its fade, which the motion
-   check reads as a stall: 02.01's station door stalled on the threshold and the
-   sidestep that followed walked on inside (2026-12-05). A walk that ends on an
-   endpoint looks for it a little before checking control. *)
+   check reads as a stall. A walk that ends on an endpoint looks for it a
+   little before checking control. *)
 let endpoint_grace_polls = 5
 let wall_settle_ms = 1500
 let endpoint_poll_ms = 200

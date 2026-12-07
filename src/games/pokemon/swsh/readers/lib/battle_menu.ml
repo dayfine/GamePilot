@@ -1,6 +1,6 @@
-(* Measured on Shield console B (2026-12-02, wild Skwovet):
-   y = 620 + i*115, x = 1620, w = 120, h = 10 -> selected pill is (7,7,7) sd 0,
-   unselected pills are (253,253,253) sd <= 3. *)
+(* At 1080p: y = 620 + i*115, x = 1620, w = 120, h = 10; the selected pill is
+   near-black (mean ~7, sd 0) and unselected pills are white (mean ~253,
+   sd <= 3). *)
 let slots = 4
 let first_y = 620
 let step_y = 115
