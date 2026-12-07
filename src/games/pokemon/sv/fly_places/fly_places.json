@@ -55,6 +55,16 @@
     "blueberry_academy": {
       "region": "blueberry",
       "note": "Blueberry Academy's bridge, where the player arrives from Paldea; no fly measured on Blueberry's map yet, and its anchor after a switch is not known"
+    },
+    "cascarrafa_gym": {
+      "region": "paldea",
+      "at": [-401, 507],
+      "note": "Cascarrafa Gym's door, where PA 035 ends: a pulsed fly from here to mesagoza_east_pokecenter from [-372, 534] stopped 29 px west and 27 px south of it, which fixed this point"
+    },
+    "cascarrafa_west_pokecenter": {
+      "region": "paldea",
+      "at": [-439, 580],
+      "note": "Cascarrafa (West) Pokecenter's flypoint, where PA 034 ends: 38 px west and 73 px north of cascarrafa_gym on the map at default zoom (640-wide frame)"
     }
   }
 }
