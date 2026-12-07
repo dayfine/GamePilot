@@ -9,6 +9,7 @@ let probes ~picture =
   @ Battle_menu.probes ~picture
   @ Station_menu.probes ~picture
   @ Overworld_flow.probes ~picture
+  @ Y_comm_icon.probes ~picture
 
 let submit_cmds cmds = ignore (Effects.submit cmds)
 let submit_one cmd = submit_cmds [ cmd ]
@@ -34,12 +35,6 @@ let options_of_measurements m : Set_options.screen =
     selected_column;
     save_screen = Save_screen.read m;
   }
-
-let read_menu_screen () : Menu_control.screen =
-  match Switch.Fresh_frame.read () with
-  | None -> { main_menu = false; save_screen = Not_shown }
-  | Some m ->
-      { main_menu = Main_menu.shown m; save_screen = Save_screen.read m }
 
 let read_options_screen () : Set_options.screen =
   match Switch.Fresh_frame.read () with
@@ -224,14 +219,6 @@ let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
   ]
   @ Live_switch.actions mash_steps
 
-let mk_menu_steps ~log : Menu_control.game_steps =
-  {
-    read_screen = read_menu_screen;
-    submit = submit_cmds;
-    now = Effects.now;
-    log;
-  }
-
 let mk_options_steps ~log : Set_options.game_steps =
   {
     read_screen = read_options_screen;
@@ -284,7 +271,7 @@ let make_steps ~options ~picture ~log ~menu_steps ~dialogue :
 
 let run ?on_event ?save_end ?(options = Run_options.none) ~picture ~log
     (plan : Swsh_engine.Plan.t) =
-  let menu_steps = mk_menu_steps ~log in
+  let menu_steps = Live_menu.game_steps ~log in
   let close_menu () = Menu_control.close_menu menu_steps in
   let play dialogue =
     let steps = make_steps ~options ~picture ~log ~menu_steps ~dialogue in
@@ -296,5 +283,5 @@ let run ?on_event ?save_end ?(options = Run_options.none) ~picture ~log
 
 let enter_save ~log ~picture =
   Effects.with_probes (Main_menu.probes ~picture) (fun () ->
-      Menu_control.enter_save (mk_menu_steps ~log))
+      Menu_control.enter_save (Live_menu.game_steps ~log))
   |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.detail)

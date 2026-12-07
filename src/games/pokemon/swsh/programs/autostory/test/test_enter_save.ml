@@ -40,6 +40,7 @@ let fake_game_steps ~overworld_at_ms ~close_succeeds () =
           {
             main_menu = !menu_open;
             save_screen = Swsh_readers.Save_screen.Not_shown;
+            y_comm_icon = false;
           });
       submit = List.iter apply_cmd;
       now = (fun () -> float_of_int !now_ms);
