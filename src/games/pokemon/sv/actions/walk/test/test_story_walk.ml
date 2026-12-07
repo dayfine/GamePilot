@@ -145,6 +145,28 @@ let test_talk_probe_side_steps_and_fails _ =
   | Error (c : Engine_run.Failure.cause) ->
       assert_that c.code (equal_to "walk_failed")
 
+(* A wild battle that cuts into a talk probe stops it, and the probe fails with
+   the battle on screen for the caller to fight. *)
+let test_talk_probe_stops_at_a_battle _ =
+  let battle = ref false in
+  let steps : SW.game_steps =
+    {
+      read_screen = (fun () -> { dialog = false; overworld = not !battle });
+      submit = ignore;
+      now = (fun () -> 0.);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+    }
+  in
+  let race _ ~stop =
+    battle := true;
+    assert_that (stop SW.{ dialog = false; overworld = false }) (equal_to true);
+    true
+  in
+  match SW.talk_probe ~race steps with
+  | Ok () -> assert_failure "expected walk_failed"
+  | Error (c : Engine_run.Failure.cause) ->
+      assert_that c.code (equal_to "walk_failed")
+
 let test_mash_race_stops_on_overworld _ =
   let submits = ref 0 in
   let races = ref 0 in
@@ -877,6 +899,7 @@ let () =
               blocked" >:: test_enter_door_side_step_and_fail;
              "talk probe side-steps and fails"
              >:: test_talk_probe_side_steps_and_fails;
+             "a battle stops a talk probe" >:: test_talk_probe_stops_at_a_battle;
              "mash_until_overworld with race stops immediately on overworld"
              >:: test_mash_race_stops_on_overworld;
              "mash_until_overworld with race skips when already in overworld"

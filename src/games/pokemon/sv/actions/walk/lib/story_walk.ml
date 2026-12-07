@@ -103,31 +103,39 @@ let door_probes =
   ]
 
 (* One probe: [side_ms] sideways (none on the first), then a push forward in
-   [mode] raced against [arrived]. Door entries and talk probes share it. *)
-let try_probe ~race steps ~mode ~arrived { side_x; side_ms } =
+   [mode] raced against [arrived] or [left_overworld]. Door entries and talk
+   probes share it. *)
+let try_probe ~race steps ~mode ~arrived ~left_overworld { side_x; side_ms } =
   if side_ms > 0 then
     Input.stick_with steps.submit (side_x, 0.) ~hold_ms:side_ms
       ~release_ms:door_side_release_ms;
-  arrived (steps.read_screen ())
-  || race
-       (continuous_walk ~stick:(0., 1.) mode ~limit_ms:door_push_ms)
-       ~stop:arrived
+  let stop s = arrived s || left_overworld s in
+  stop (steps.read_screen ())
+  || race (continuous_walk ~stick:(0., 1.) mode ~limit_ms:door_push_ms) ~stop
 
-let probe ~race steps ~mode ~arrived ~kind ~message =
-  if
-    arrived (steps.read_screen ())
-    || List.exists (try_probe ~race steps ~mode ~arrived) door_probes
-  then Ok ()
+(* The probes stop at [arrived] or, for a talk, at a screen that is neither
+   overworld nor dialog (a wild battle, which spam A would otherwise fight
+   blind): the walk then fails with the battle on screen, which the caller
+   fights before trying again. *)
+let probe ~race steps ~mode ~arrived ~left_overworld ~kind ~message =
+  let stopped =
+    List.exists
+      (try_probe ~race steps ~mode ~arrived ~left_overworld)
+      door_probes
+  in
+  if stopped && not (left_overworld (steps.read_screen ())) then Ok ()
   else Error (steps.failed kind message)
 
 let enter_door ~race steps =
   probe ~race steps ~mode:Directional
     ~arrived:(fun s -> not s.overworld)
+    ~left_overworld:(fun _ -> false)
     ~kind:"door_failed" ~message:"did not enter door (overworld still shown)."
 
 let talk_probe ~race steps =
   probe ~race steps ~mode:Directional_spam_a
     ~arrived:(fun s -> s.dialog)
+    ~left_overworld:(fun s -> (not s.overworld) && not s.dialog)
     ~kind:"walk_failed"
     ~message:"no dialog box after pushing forward pressing A, left and right."
 
