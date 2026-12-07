@@ -35,3 +35,9 @@ val read :
     when the map does not open or stays out of its fixed view,
     [map_position_not_read] when no read reaches
     {!Sv_readers.Map_position.min_score}. *)
+
+val read_point :
+  game_steps ->
+  around:Stick_walk.Map_leg.point * float ->
+  (Stick_walk.Map_leg.point, Engine_run.Failure.cause) result
+(** {!read} on a walk's map points ({!Map_walk.game_steps.read_on_map}). *)

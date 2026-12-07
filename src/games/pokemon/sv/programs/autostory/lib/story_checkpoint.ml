@@ -117,7 +117,8 @@ let run_own ~log ~(backend : Wire.backend) ~l_stick_png ~walk_and_talk ~travel
   | Titan_battle { phases; ends; double_phases; moves; _ } ->
       titan_battle ~backend ~log ~phases ~ends ~double_phases ~moves
   | Olive_roll ->
-      walk_and_talk (Walk_and_talk.olive_roll ~picture:backend.viewport ~name)
+      walk_and_talk
+        (Live_walk_and_talk.olive_roll ~picture:backend.viewport ~name)
   | Star_barrage { steps; lets_go_wait_ms; end_wait_ms } ->
       walk_and_talk (star_barrage ~name ~steps ~lets_go_wait_ms ~end_wait_ms)
   | Fly { zoom; route; _ } ->

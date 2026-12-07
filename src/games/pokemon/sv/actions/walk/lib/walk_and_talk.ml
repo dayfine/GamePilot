@@ -27,6 +27,10 @@ type game_steps = {
     map:string ->
     last:Stick_walk.Map_leg.point option ->
     (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
+  read_map_position :
+    map:string ->
+    around:Sv_readers.Minimap_position.point * float ->
+    Sv_readers.Minimap_position.match_result option;
   read_north_by_map : unit -> float option;
   read_battle_slot : unit -> int option;
   read_move_slot : unit -> int option;
@@ -138,6 +142,12 @@ let map_walk_steps steps ~name ~map ~by ~expect_talk ~until :
        else check_interrupt steps ~name ~ride ~expect_talk);
     face = face_heading steps ~name;
     walk_forward = walk_forward ~by steps;
+    read_on_map =
+      Map_check.read_point
+        {
+          menu = menu_steps steps ~name;
+          read_position = steps.read_map_position ~map;
+        };
     wait_ms = (fun ms -> Input.wait steps.submit ms);
     log = steps.log;
   }
@@ -283,17 +293,3 @@ let ensure_overworld steps ~name =
   Overworld_menu.ensure_overworld (menu_steps ~no_dialog:true steps ~name)
 
 let open_menu steps ~name = Overworld_menu.open_menu (menu_steps steps ~name)
-
-let olive_steps steps ~name : Olive_roll.game_steps =
-  {
-    read_olive =
-      (fun () -> Option.bind (Effects.read ()) Sv_readers.Olive_detector.read);
-    read_overworld = (fun () -> (steps.read_screen ()).overworld);
-    face = face_heading steps ~name;
-    submit = steps.submit;
-    log = steps.log;
-  }
-
-let olive_roll steps ~picture ~name =
-  Effects.with_probes (Sv_readers.Olive_detector.probes ~picture) (fun () ->
-      Olive_course.run (olive_steps steps ~name))

@@ -36,6 +36,8 @@ type game_steps = {
   check_interrupt : unit -> (interrupt, Engine_run.Failure.cause) result;
   face : heading_deg:float -> (unit, Engine_run.Failure.cause) result;
   walk_forward : hold_ms:int -> unit;
+  read_on_map :
+    around:Leg.point * float -> (Leg.point, Engine_run.Failure.cause) result;
   wait_ms : int -> unit;
   log : string -> unit;
 }
@@ -78,6 +80,7 @@ let distance = Walk_reads.distance
 let reads steps ~name : Walk_reads.game_steps =
   {
     read_position = steps.read_position;
+    read_on_map = steps.read_on_map;
     wait_ms = steps.wait_ms;
     log = log steps ~name;
   }
@@ -90,8 +93,8 @@ let read_near steps ~name physics ~from ~hold_ms =
 let log_reckon steps ~name ~from ~heading ~hold_ms ~reckoned est =
   log steps ~name
     (Printf.sprintf
-       "no read after the hold; going on from %s, %.0f deg x %d ms from %s \
-        (estimate %d of %d)."
+       "no trusted read after the hold; going on from %s, %.0f deg x %d ms \
+        from %s (estimate %d of %d)."
        (point_text (Some est)) heading hold_ms (point_text (Some from))
        (reckoned + 1) Dead_reckoning.limit)
 
@@ -103,8 +106,20 @@ let reckoned_pos steps ~name physics ~from ~heading ~hold_ms ~reckoned =
       (Some est, reckoned + 1)
   | _ -> (None, reckoned)
 
+(* A read off the hold's dead-reckoned end is read again, then checked on
+   the map ({!Walk_reads.check_reckoned}). *)
+let check_reckoned steps ~name physics ~heading ~hold_ms = function
+  | Some p, Some f ->
+      Walk_reads.check_reckoned (reads steps ~name)
+        ~reach:(reach_px physics ~hold_ms)
+        ~from:f
+        ~reckoned:(Dead_reckoning.reckon physics f ~heading ~hold_ms)
+        ~hold_px:(hold_px physics ~hold_ms) p
+  | pos, _ -> Ok pos
+
 let read_or_reckon steps ~name physics ~from ~heading ~hold_ms ~reckoned =
   let* pos = read_near steps ~name physics ~from ~hold_ms in
+  let* pos = check_reckoned steps ~name physics ~heading ~hold_ms (pos, from) in
   match pos with
   | Some _ -> Ok (pos, 0)
   | None ->

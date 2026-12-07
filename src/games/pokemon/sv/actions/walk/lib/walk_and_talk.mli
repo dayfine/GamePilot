@@ -36,6 +36,12 @@ type game_steps = {
     (Stick_walk.Map_leg.point option, Engine_run.Failure.cause) result;
       (** Read the player's north-up minimap position on [map] near [last]
           ({!Map_walk.game_steps}), for waypoint routes. *)
+  read_map_position :
+    map:string ->
+    around:Sv_readers.Minimap_position.point * float ->
+    Sv_readers.Minimap_position.match_result option;
+      (** {!Sv_readers.Map_position.read_match} against [map] on the latest
+          frame, while the map is open ({!Map_check}). *)
   read_north_by_map : unit -> float option;
       (** The N's angle for a camera turn whose N is hidden: the radar's if it
           reads now, else the minimap matched against the last route's map near
@@ -134,14 +140,6 @@ val menu_steps :
     [open_menu] and [ensure_overworld] use them and a fly
     ({!Overworld_menu.fly}) does: the overworld read only with no dialog box
     when [no_dialog] (default false). *)
-
-val olive_roll :
-  game_steps ->
-  picture:Wire.box ->
-  name:string ->
-  (unit, Engine_run.Failure.cause) result
-(** Subscribes {!Sv_readers.Olive_detector.probes} and runs {!Olive_course.run}
-    inside the Cortondo Olive Roll arena. *)
 
 val battle_steps : game_steps -> name:string -> Walk_wild_battle.game_steps
 (** The reads and presses {!Walk_wild_battle} needs, from a walk's [game_steps];
