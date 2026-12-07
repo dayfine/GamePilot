@@ -11,16 +11,12 @@
     passes for the menu's slightly translucent white: channels summing to 500
     up, stddevs summing to 25 at most, shares within 0.08 of a third.
 
-    On console A's frames (the three-row menu in English and in Traditional
-    Chinese, the two-row "Clear destination" menu a wrong aim opened on
-    2026-12-05, the map with no menu, the overworld and a fly prompt) and on
-    them with their colours shifted as another capture card might show them (the
-    readers' regen_fixture.sh), the menus' white strips sum to 653 up, with
-    stddevs summing to 20 at most and shares within 0.025 of a third; the
-    two-row menu's 0.744 strip, the map's, has stddevs summing to 49 up. As the
-    fork notes, a white map (Kitakami's Crystal Pool) reads as a fly menu too:
-    read it only once the map's own frame has gone ({!Map_screen.Not_shown}), as
-    it does while a menu is open. *)
+    With colours shifted as another capture card might show them, the menus'
+    white strips still sum to 653 up, stddevs 20 at most, shares within 0.025 of
+    a third; the two-row menu's 0.744 strip, over the map, has stddevs summing
+    to 49 up. As the fork notes, a white map (Kitakami's Crystal Pool) reads as
+    a fly menu too: read it only once the map's own frame has gone
+    ({!Map_screen.Not_shown}), as it does while a menu is open. *)
 
 (** The menu at the map's cursor. *)
 type t =

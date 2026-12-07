@@ -6,15 +6,9 @@
     Pokémon's card (bright yellow, bottom-centre). The opponent's 2D species
     sprite sits at a fixed pixel box inside the top card on a uniform dark navy
     background, making species matching language-independent across all game
-    languages.
-
-    Measured on console A (Scarlet, 2026-12-02, wild Fidough):
-    - Top dark navy header (x=930..1040, y=135..175): mean RGB ~(36, 52, 66).
-    - Bottom yellow card footer (x=835..1085, y=855..890): mean RGB ~(255, 229,
-      3).
-    - Opponent sprite box (x=830..1090, y=195..410): [core.template_ncc@1]
-      against 160x160 species sprites scored 0.9104 for Fidough vs 0.38-0.56 for
-      other species. *)
+    languages. The header reads about (36, 52, 66) and the footer (255, 229, 3);
+    a species' 160x160 sprite scores about 0.91 on its own card, other species
+    0.56 at most. *)
 
 type target = {
   name : string;  (** Species label returned when matched. *)

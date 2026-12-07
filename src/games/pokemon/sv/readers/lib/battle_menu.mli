@@ -1,12 +1,8 @@
 (** Reader: SV normal wild/trainer battle main menu (Battle, Pokémon, Bag, Run).
     Ported from PokemonSV_NormalBattleMenus.cpp, using the four stacked
     right-side button backgrounds instead of a template arrow so it works across
-    all game languages with four [Box_color] probes.
-
-    Measured on console A (Violet, 2026-12-01, wild Tarountula):
-    - Selected row (x=1760..1860): RGB (252, 211, 4) — bright SV yellow.
-    - Unselected rows (x=1760..1860): RGB (41, 63, 82), stddev sum <= 6 — solid
-      SV dark navy. *)
+    all game languages with four [Box_color] probes. The selected row reads
+    about (252, 211, 4), the others a solid dark navy, about (41, 63, 82). *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** Four [Box_color] probes over the right-hand solid background of slots 0 to 3

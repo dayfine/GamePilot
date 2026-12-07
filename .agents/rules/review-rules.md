@@ -755,6 +755,45 @@ reads) stays.
 - Find: judgment, with candidates from `grep -rnE '"(why|notes)":.*(wins|won|first move|Starmie|
   Combusken|Magneton)' --include='*.plan.json' src/games`, widened to the program's team.
 
+## From the session of 2026-12-06 (PR #925's comment edits)
+
+### R34 A comment earns its lines: no changelog, no lab notebook, no retelling
+
+A comment explains the code to the next reader; a change to the code does not by itself call for a
+change to its comment. Beyond R32's provenance, a comment does not hold:
+
+1. "now", "no longer", "instead of before", "this used to": wording relative to an older version
+   of the code, which the reader never saw;
+2. a paraphrase of what the code plainly does, or a new sentence for each edge case the change
+   handled (`a context that shows no stats window ...`), when the case reads from the code or a
+   test's name;
+3. a dump of numbers: every measured mean, range and score behind a threshold. A colour reader
+   keeps its headroom in one short line (the reader-colour-tolerance practice), the rest goes in
+   the PR body or the test;
+4. a paragraph that repeats another (the `.mli` and the `.ml`, the module doc and a `val`'s doc);
+5. hedges and guesses (`probably`, `seems to`, `about` stacked on every number) that leave the
+   reader no surer.
+
+What stays: why a non-obvious choice was made, units and the conditions a value depends on, the
+C++ file a port comes from and where it differs (R9), a threshold's one-line justification.
+
+- Why: "925 is another example where the comment updates seems noisy than helpful / please
+  dispatch an agent to sweep all the comments" (user, 2026-12-06, in session, on
+  https://github.com/dayfine/GamePilot/pull/925).
+- Bad: `(* The next member in slot order that levelled, after the last scene's. In a context that
+  shows no stats window, no member is known to have levelled: the next member after the last
+  scene's, whoever it is. *)` over a one-line [none_levelled] test.
+- Good: `(* The next member in slot order that levelled (any member, when none is known to have),
+  after the last scene's. *)`, the case named by its test.
+- Bad: `(** ... Measured on console A (Violet, 2026-12-02, Venonat battle): - Selected row
+  (x=1760..1840): RGB (252, 201, 0), stddev sum <= 10. - Unselected rows ...: RGB (52, 66, 84),
+  stddev sum <= 15. *)`
+- Good: `(** ... The selected row reads about (252, 201, 0), the others (52, 66, 84). *)`
+- Find: judgment, on every comment line a PR adds or changes (as R32); candidates from
+  `grep -rnE --include='*.ml' --include='*.mli' --exclude-dir=test --exclude-dir=_build
+  '\b(now|no longer|used to|anymore|previously|before #)\b' src`, and the lint's advisory
+  `doc_comment_length`.
+
 ## AGENTS.md hard rules no lint checks yet
 
 Each is stated in `AGENTS.md` (the name below is its bold lead); the auditor runs the recipe and

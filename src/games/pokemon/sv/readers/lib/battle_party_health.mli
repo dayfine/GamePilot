@@ -1,8 +1,7 @@
 (** Reader: which members on SV's battle party screen (the send-in list) can
-    still battle, by the left end of each row's HP bar (console A, Violet,
-    2026-12-05, 1080p, the welcome double battle at Blueberry Academy). A member
-    with HP left shows the bar's fill there, green, yellow or red; a fainted one
-    shows the empty bar, dark navy on its card (25, 51, 78) or olive on the
+    still battle, by the left end of each row's HP bar (1080p). A member with HP
+    left shows the bar's fill there, green, yellow or red; a fainted one shows
+    the empty bar, dark navy on its card (25, 51, 78) or olive on the
     highlighted card (83, 86, 51). Rows are 126 pixels apart from the first bar
     at y 238. *)
 
