@@ -193,9 +193,10 @@ in wire logs, and 483 logs were never gzipped. A session that never ends must no
 | The hub | Nothing. |
 | The machine | The hub's login item, or the first run, starts sessions again. |
 
-Two more guards: a session that starts reads the stale `claim.json` and ends the daemon it names if
-that PID is still a `gamepilot_daemon`; and "port in use" names the process holding it (`lsof`, as
-`Console_occupant` does). `--holder-pid` also covers per-run daemons (mGBA) and lands first.
+Two more guards: any holder that takes the claim (a session or a run) reads the `claim.json` a dead
+holder left and ends the daemon it names if that PID is still a `gamepilot_daemon`; and "port in
+use" names the process holding it (`lsof`, as `Console_occupant` does; neither on Windows, which has
+no `lsof`). `--holder-pid` also covers per-run daemons (mGBA) and lands first.
 
 ## Migration
 

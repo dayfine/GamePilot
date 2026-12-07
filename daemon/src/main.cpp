@@ -33,6 +33,9 @@
 // right-stick nudge: keep_awake.h) after SECONDS
 // with no input, never during a client's batch (keep_awake.h; default 180 on
 // the switch backend, 0 = off, off for mgba).
+// [--holder-pid PID] ends the daemon (as SIGTERM does) within a few seconds of
+// that process ending (holder_watch.h): the run or console session that started
+// it, so a holder killed hard leaves no daemon on the board.
 // [--stream-fps 30] [--stream-width 1280] set the page's live frame
 // (frame_stream.h): at most that many frames a second, a capture card's frame
 // scaled to that width unless the viewer asks for another (`/stream?w=`).
@@ -71,6 +74,7 @@
 
 #include <atomic>
 #include <csignal>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <limits>
@@ -83,6 +87,7 @@
 
 #include "board_session.h"
 #include "fake_switch.h"
+#include "holder_watch.h"
 #include "mgba_backend.h"
 #include "net.h"
 #include "run_history.h"
@@ -195,6 +200,7 @@ struct Flags {
   gamepilot::ServerOptions server;
   bool hub = false;
   bool version = false;
+  std::int64_t holder_pid = 0;  // 0: none to watch
   std::optional<gamepilot::RecordMode> record;  // default: by backend
   std::optional<std::int64_t> record_max_mb;    // default: 500 for on-input
   std::optional<double> keepawake_s;            // default: by backend
@@ -326,6 +332,13 @@ bool parse_flags(int argc, char** argv, Flags& flags) {
         return false;
       }
       flags.keepawake_s = static_cast<double>(seconds);
+    } else if (arg == "--holder-pid" && has_value) {
+      long pid = 0;
+      if (!parse_in_range(argv[++i], 1, std::numeric_limits<long>::max(),
+                          pid)) {
+        return false;
+      }
+      flags.holder_pid = pid;
     } else if (arg == "--keepawake-key" && has_value) {
       flags.server.keepawake.key = argv[++i];
       if (!gamepilot::keep_awake_key(flags.server.keepawake.key)) {
@@ -621,6 +634,10 @@ int main(int argc, char** argv) {
 #endif
   const gamepilot::StopGrace grace(g_stop, gamepilot::kStopGraceMs,
                                    exit_unstopped);
+  std::optional<gamepilot::HolderWatch> holder;
+  if (flags.holder_pid != 0) {
+    holder.emplace(g_stop, flags.holder_pid, gamepilot::kHolderPollMs);
+  }
 
   try {
     gamepilot::init_sockets();

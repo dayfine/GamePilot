@@ -196,6 +196,38 @@ let test_dead_holder_frees _ =
           output_string oc kept);
       assert_that (Claim.read ~root "A") is_free
 
+(* A claim.json left as a dead holder leaves it: the next take finds it. *)
+let left_by_dead_holder root =
+  match take root ~id:"dead-run" () with
+  | Error e -> assert_failure e
+  | Ok held ->
+      let kept =
+        In_channel.with_open_bin (claim_file root) In_channel.input_all
+      in
+      Claim.release held;
+      Out_channel.with_open_bin (claim_file root) (fun oc ->
+          output_string oc kept)
+
+let left_behind_id root =
+  match take root () with
+  | Error e -> assert_failure e
+  | Ok held ->
+      let left = Claim.left_behind held in
+      Claim.release held;
+      Option.map (fun (h : R.holder) -> h.id) left
+
+let test_left_behind_found _ =
+  let root = temp_root () in
+  left_by_dead_holder root;
+  assert_that (left_behind_id root) (is_some_and (equal_to "dead-run"))
+
+let test_released_leaves_none _ =
+  let root = temp_root () in
+  (match take root ~id:"done-run" () with
+  | Ok held -> Claim.release held
+  | Error e -> assert_failure e);
+  assert_that (left_behind_id root) is_none
+
 let holder_exe = Filename.concat Filename.current_dir_name "hold_claim.exe"
 
 (* hold_claim.exe holding console A under [root] while [body] runs: its first
@@ -305,6 +337,10 @@ let () =
            "a forced end is a history line" >:: test_forced_in_history;
            "a claim.json with no live holder reads as free"
            >:: test_dead_holder_frees;
+           "the next take finds a dead holder's claim.json"
+           >:: test_left_behind_found;
+           "a released claim leaves nothing behind"
+           >:: test_released_leaves_none;
            "another process's claim is seen" >:: test_other_process_seen;
            "another process's claim is refused" >:: test_other_process_refuses;
            "the console is free once that process exits"

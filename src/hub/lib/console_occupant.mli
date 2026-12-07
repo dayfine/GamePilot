@@ -8,10 +8,10 @@
     console's capture card cannot be seen this way (macOS serves cameras through
     CoreMediaIO, not a device file), so the serial port is the evidence. *)
 
-type holder = {
+type holder = Live_run.Open_files.t = {
   pid : int;
   command : string;  (** the process's name, as [lsof +c 0] gives it *)
-  device : string;  (** the open file, e.g. [/dev/cu.usbmodem5C94...] *)
+  name : string;  (** the open file, e.g. [/dev/cu.usbmodem5C94...] *)
 }
 (** A process holding a device open. *)
 

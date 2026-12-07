@@ -79,7 +79,11 @@ let watch_args ~checkpoint watch =
     ~some:(fun w -> flag_pairs (page_flags ~checkpoint w))
     watch
 
+(* The daemon ends itself once this process does (Console-Watch-Session.md,
+   "Orphans and crashes"). *)
+let holder_args () = [ "--holder-pid"; string_of_int (Unix.getpid ()) ]
 let ready_line = "daemon: listening on"
+let bind_line = "daemon: cannot bind "
 let watch_line = "daemon: watch page on http://"
 let ready_timeout_s = 15.
 let poll_interval_s = 0.1
@@ -112,6 +116,13 @@ let exited pid =
   | _ -> true
   | exception Unix.Unix_error (Unix.ECHILD, _, _) -> true
 
+(* "daemon: cannot bind 127.0.0.1:47900": who has that port. *)
+let port_holder out =
+  match Option.bind (port_after out bind_line) Open_files.on_port with
+  | Some o ->
+      Printf.sprintf " (that port is held by %s, PID %d)" o.command o.pid
+  | None -> ""
+
 (* Waits for the daemon's "listening" line in its output file. *)
 let rec wait_ready t deadline =
   let out = file_text t.out_file in
@@ -119,7 +130,8 @@ let rec wait_ready t deadline =
     match port_after out ready_line with
     | Some port -> Ok { t with port; watch_port = port_after out watch_line }
     | None -> Error ("the daemon gave no port: " ^ String.trim out)
-  else if exited t.pid then Error ("the daemon exited: " ^ String.trim out)
+  else if exited t.pid then
+    Error ("the daemon exited: " ^ String.trim out ^ port_holder out)
   else if Unix.gettimeofday () > deadline then
     Error "the daemon did not start listening in 15 s"
   else (
@@ -206,7 +218,7 @@ let start ?watch ?(flags = []) ~daemon ~target ~port ~wire_log ~out_file
       @ [ "--port"; string_of_int port; "--log"; wire_log ]
       @ [ "--run-folder"; Filename.dirname out_file ]
       @ watch_args ~checkpoint watch
-      @ flags)
+      @ holder_args () @ flags)
   in
   let out =
     Unix.openfile out_file

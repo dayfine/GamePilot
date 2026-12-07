@@ -18,6 +18,10 @@ type timing = {
 val timing : timing
 (** The design's: 10 s, 5 s, polled every 0.2 s. *)
 
+val end_process : ?timing:timing -> int -> unit
+(** Ends a process: SIGTERM, then SIGKILL if it still runs [kill_after_s] later
+    (POSIX); SIGKILL at once on Windows. *)
+
 val stop :
   ?timing:timing ->
   root:string ->

@@ -48,6 +48,10 @@ val take :
 val holder : held -> Claim_record.holder
 (** Who holds it: this process, as {!take} recorded. *)
 
+val left_behind : held -> Claim_record.holder option
+(** The holder whose [claim.json] {!take} found: one that died without releasing
+    the console, whose daemon may still run. *)
+
 val held_key : held -> string
 (** The console's key, as {!take} was given it. *)
 
