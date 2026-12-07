@@ -102,25 +102,65 @@ let door_probes =
     { side_x = -1.; side_ms = 1100 };
   ]
 
-let try_door_probe ~race steps { side_x; side_ms } =
+(* One probe: [side_ms] sideways (none on the first), then a push forward in
+   [mode] raced against [arrived] or [left_overworld]. Door entries and talk
+   probes share it. *)
+let try_probe ~race steps ~mode ~arrived ~left_overworld { side_x; side_ms } =
   if side_ms > 0 then
     Input.stick_with steps.submit (side_x, 0.) ~hold_ms:side_ms
       ~release_ms:door_side_release_ms;
-  if not (steps.read_screen ()).overworld then true
-  else
-    let batch =
-      continuous_walk ~stick:(0., 1.) Directional ~limit_ms:door_push_ms
-    in
-    race batch ~stop:(fun s -> not s.overworld)
+  let stop s = arrived s || left_overworld s in
+  stop (steps.read_screen ())
+  || race (continuous_walk ~stick:(0., 1.) mode ~limit_ms:door_push_ms) ~stop
+
+(* Whether any probe stopped at [arrived] or [left_overworld]. *)
+let probe ~race steps ~mode ~arrived ~left_overworld =
+  List.exists (try_probe ~race steps ~mode ~arrived ~left_overworld) door_probes
 
 let enter_door ~race steps =
   if
-    (not (steps.read_screen ()).overworld)
-    || List.exists (try_door_probe ~race steps) door_probes
+    probe ~race steps ~mode:Directional
+      ~arrived:(fun s -> not s.overworld)
+      ~left_overworld:(fun _ -> false)
   then Ok ()
   else
     Error
       (steps.failed "door_failed" "did not enter door (overworld still shown).")
+
+(* A talk's box fades in: the minimap goes a moment before the box reads as a
+   dialog, so the screen is read again for up to [settle_reads] x
+   [Input.poll_ms] before a stop with no dialog counts as a battle. *)
+let settle_reads = 6
+
+let dialog_settles steps =
+  let rec go n =
+    if (steps.read_screen ()).dialog then true
+    else if n <= 1 then false
+    else (
+      Input.wait steps.submit Input.poll_ms;
+      go (n - 1))
+  in
+  go settle_reads
+
+(* A push stops at a dialog box or at a screen that is neither overworld nor
+   dialog (a wild battle, which spam A would otherwise fight blind): with no
+   dialog the walk fails with the battle on screen, which the caller fights
+   before trying again. *)
+let talk_probe ~race steps =
+  if
+    probe ~race steps ~mode:Directional_spam_a
+      ~arrived:(fun s -> s.dialog)
+      ~left_overworld:(fun s -> (not s.overworld) && not s.dialog)
+  then
+    if dialog_settles steps then Ok ()
+    else
+      Error
+        (steps.failed "walk_failed"
+           "the push left the overworld with no dialog box (a wild battle?).")
+  else
+    Error
+      (steps.failed "walk_failed"
+         "no dialog box after pushing forward pressing A, left and right.")
 
 let mash_chunk_ms = 2000
 let race_mash_chunk_ms = 5000

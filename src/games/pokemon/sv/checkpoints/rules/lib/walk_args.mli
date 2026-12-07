@@ -92,6 +92,11 @@ type until =
       (** A plan's ["end": "enter_door"]: push straight forward until the
           overworld minimap disappears, sweeping alternately left and right on
           retry if blocked by a door frame. *)
+  | Talk_probe
+      (** A plan's ["end": "talk_probe"]: push forward pressing A until a dialog
+          box shows, sweeping alternately left and right between pushes, as
+          [Enter_door] does: for a small thing to talk to (a base gate's bell)
+          that a minimap read cannot put the player squarely in front of. *)
   | Battle
       (** A plan's ["end": "battle"], after a [route] alone: the walk ends when
           a battle's action menu shows, and no battle is fled (a Titan cannot

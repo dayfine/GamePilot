@@ -1,5 +1,8 @@
 (* Tests SwSh's menu, options, save, dialog and fade readers on Shield console B
-   frames (fixtures/menus.probes.jsonl). *)
+   frames (fixtures/menus.probes.jsonl). The X menu and Motostoke Stadium's dome
+   shifted in colour (fixtures/menus.shifted.probes.jsonl, named
+   <shift>/<frame>) read the same, and the headroom test prints how far they sit
+   from each limit. *)
 
 open OUnit2
 open Matchers
@@ -12,6 +15,15 @@ let frames =
 
 let frame name = List.assoc name frames
 
+let shifted =
+  Image_probe_fixtures.read_image_probes "fixtures/menus.shifted.probes.jsonl"
+  |> List.map (fun (name, probes) ->
+         (name, ({ seq = 1; t_ms = 0.; probes } : Effects.measurements)))
+
+let shifts = 9
+let menu_frames = [ "main-menu.jpg"; "menu-on-options.jpg" ]
+let dome_frames = [ "motostoke-dome.jpg"; "motostoke-dome-above-200.jpg" ]
+
 let test_main_menu _ =
   assert_bool "living room not main menu"
     (not (Main_menu.shown (frame "living-room.jpg")));
@@ -21,7 +33,56 @@ let test_main_menu _ =
   assert_bool "options not main menu"
     (not (Main_menu.shown (frame "options-top.jpg")));
   assert_bool "save not main menu"
-    (not (Main_menu.shown (frame "save-prompt.jpg")))
+    (not (Main_menu.shown (frame "save-prompt.jpg")));
+  List.iter
+    (fun name ->
+      assert_bool (name ^ " not main menu") (not (Main_menu.shown (frame name))))
+    dome_frames
+
+let test_main_menu_shifted _ =
+  assert_that (List.length shifted)
+    (equal_to ~printer:string_of_int
+       (shifts * (List.length menu_frames + List.length dome_frames)));
+  List.iter
+    (fun (path, m) ->
+      let menu = List.mem (Filename.basename path) menu_frames in
+      assert_that (Main_menu.shown m)
+        (equal_to ~printer:string_of_bool ~msg:path menu))
+    shifted
+
+let band_stats names =
+  List.filter_map
+    (fun (path, m) ->
+      if List.mem (Filename.basename path) names then
+        Switch.Box_color.read m "swsh.main_menu_red"
+      else None)
+    (frames @ shifted)
+
+let low f l = List.fold_left (fun a s -> Float.min a (f s)) Float.infinity l
+let high f l = List.fold_left (fun a s -> Float.max a (f s)) 0. l
+
+(* The menu frames against every limit; the dome against the green and blue
+   floors, which alone reject it once its red clears the red floor. *)
+let test_main_menu_headroom _ =
+  let menu = band_stats menu_frames in
+  let dome = band_stats dome_frames in
+  let red (s : Switch.Box_color.stats) = s.mean.r in
+  let green (s : Switch.Box_color.stats) = s.mean.g in
+  let blue (s : Switch.Box_color.stats) = s.mean.b in
+  let spread (s : Switch.Box_color.stats) = Switch.Solid_color.sum s.stddev in
+  Printf.printf
+    "x menu band: red >= %.1f (limit 200), green %.1f..%.1f (limits 20..90), \
+     blue %.1f..%.1f (limits 25..90), stddev sum <= %.1f (limit 20)\n"
+    (low red menu) (low green menu) (high green menu) (low blue menu)
+    (high blue menu) (high spread menu);
+  Printf.printf
+    "dome band: green <= %.1f (floor 20), blue <= %.1f (floor 25); %d of %d \
+     reads with red >= 200, up to %.1f\n"
+    (high green dome) (high blue dome)
+    (List.length (List.filter (fun s -> red s >= 200.) dome))
+    (List.length dome) (high red dome);
+  assert_that (List.length menu)
+    (equal_to ~printer:string_of_int ((shifts + 1) * List.length menu_frames))
 
 let test_options_menu _ =
   let top = frame "options-top.jpg" in
@@ -130,6 +191,8 @@ let () =
     ("SwSh menu readers"
     >::: [
            "main menu" >:: test_main_menu;
+           "main menu shifted" >:: test_main_menu_shifted;
+           "main menu headroom" >:: test_main_menu_headroom;
            "options menu" >:: test_options_menu;
            "save screen" >:: test_save_screen;
            "fades and dialogs" >:: test_fades_and_dialogs;

@@ -51,6 +51,15 @@ val enter_door :
     fails with [door_failed] if all probes finish with the overworld still
     shown. *)
 
+val talk_probe :
+  race:(Wire.command list -> stop:(screen -> bool) -> bool) ->
+  game_steps ->
+  (unit, Engine_run.Failure.cause) result
+(** Push forward pressing A via [race] until a dialog box shows, side-stepping
+    between pushes as [enter_door] does. [walk_failed] when no push brings one,
+    or at once when a push leaves the overworld with no dialog (a wild battle,
+    left on screen for the caller to fight). *)
+
 val mash_until_overworld :
   ?button:Wire.button ->
   ?b_after_a:bool ->
