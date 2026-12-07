@@ -116,9 +116,10 @@ let test_enter_door_side_step_and_fail _ =
 let test_talk_probe_side_steps_and_fails _ =
   let submits = ref 0 in
   let races = ref 0 in
+  let talking = ref false in
   let steps : SW.game_steps =
     {
-      read_screen = (fun () -> { dialog = false; overworld = true });
+      read_screen = (fun () -> { dialog = !talking; overworld = true });
       submit = (fun _ -> incr submits);
       now = (fun () -> 0.);
       failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
@@ -136,10 +137,12 @@ let test_talk_probe_side_steps_and_fails _ =
     assert_that (presses_a cs) (equal_to true);
     assert_that (stop SW.{ dialog = true; overworld = true }) (equal_to true);
     assert_that (stop SW.{ dialog = false; overworld = true }) (equal_to false);
-    !races = 2
+    talking := !races = 2;
+    !talking
   in
   assert_that (SW.talk_probe ~race:race_second steps) (equal_to (Ok ()));
   assert_that !submits (equal_to ~printer:string_of_int 1);
+  talking := false;
   match SW.talk_probe ~race:(fun _ ~stop:_ -> false) steps with
   | Ok () -> assert_failure "expected walk_failed"
   | Error (c : Engine_run.Failure.cause) ->
