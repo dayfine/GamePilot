@@ -38,8 +38,8 @@ val origin : position
 (** Where the herd starts: row 0, the wall not yet reached. *)
 
 val moved : position -> heading_deg:float -> moved_ms:float -> position
-(** After a hold toward a heading (0, 90, 180 or 270; others move nothing) that
-    moved for [moved_ms]. *)
+(** After a hold toward a heading (clockwise from north; a slant moves both
+    ways) that moved for [moved_ms]. *)
 
 (** What a goal walks to. *)
 type kind =

@@ -5,6 +5,7 @@ let north = 0.
 let east = 90.
 let south = 180.
 let west = 270.
+let half_turn_deg = 180.
 
 let moved p ~heading_deg ~moved_ms =
   match heading_deg with
@@ -12,7 +13,13 @@ let moved p ~heading_deg ~moved_ms =
   | h when h = south -> { p with north_ms = p.north_ms -. moved_ms }
   | h when h = east -> { p with east_ms = p.east_ms +. moved_ms }
   | h when h = west -> { p with east_ms = p.east_ms -. moved_ms }
-  | _ -> p
+  | h ->
+      let r = h *. Float.pi /. half_turn_deg in
+      {
+        p with
+        east_ms = p.east_ms +. (moved_ms *. Float.sin r);
+        north_ms = p.north_ms +. (moved_ms *. Float.cos r);
+      }
 
 type kind = South_wall | West_wall | East_wall | Start_row | Column | Far_wall
 type goal = { kind : kind; lane : int option }

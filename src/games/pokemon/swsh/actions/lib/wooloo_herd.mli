@@ -4,15 +4,16 @@
     {b Look, move, look.} Every step looks at a frame, then makes one short
     hold. Wool that moved since the last look is logged ({!Wooloo_track}). When
     wool in the pen is in view, the step chases the nearest
-    ({!Wooloo_push.move_toward}: approach from below, push north, settle),
-    unless it is in the player's lane ahead on the way north, which the walk
-    pushes itself. A herd that keeps to one side ([side]) first walks to its
-    wall, and pushes wool beyond its lanes sideways toward it ({!Wooloo_side}).
-    With nothing to chase, the step walks the sweep ({!Wooloo_sweep}) a short
-    way toward its goal, from where the chase left the player. Targets that do
-    not move are ignored for a while, and after [stall_steps] chase steps
-    without progress the herd stops chasing until the sweep's next goal
-    ({!Wooloo_progress}).
+    ({!Wooloo_push.move_toward}: close in on it when far, approach from below,
+    push north, settle briefly and push again, staying right behind it), unless
+    it is close ahead in the player's lane on the way north, which the walk
+    pushes itself. Every step logs the distance to the nearest wool. A herd that
+    keeps to one side ([side]) first walks to its wall, and pushes wool beyond
+    its lanes sideways toward it ({!Wooloo_side}). With nothing to chase, the
+    step walks the sweep ({!Wooloo_sweep}) a short way toward its goal, from
+    where the chase left the player. Targets that do not move are ignored for a
+    while, and after [stall_steps] chase steps without progress the herd stops
+    chasing until the sweep's next goal ({!Wooloo_progress}).
 
     {b The end.} The pen is done when its bales have fallen ({!Wooloo_pen_end}):
     a look at the cutscene of their fall (even off the field) ends it at once;

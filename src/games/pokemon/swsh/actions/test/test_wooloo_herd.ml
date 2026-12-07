@@ -62,11 +62,29 @@ let test_down_below_the_target _ =
     (moves ("down", 180., 312, 150))
 
 let test_align_then_push _ =
-  (* Well below it but 260 px east of it: 650 ms west into its column. *)
-  assert_that (move_of (wool 700. 300.)) (moves ("align", 270., 650, 150));
-  assert_that (move_of (wool 1300. 300.)) (moves ("align", 90., 850, 150));
-  (* Within 45 px of its column: push north and let it roll. *)
-  assert_that (move_of (wool 980. 300.)) (moves ("push", 0., 1200, 1200))
+  (* Below it and 200 px east of it: 500 ms west into its column. *)
+  assert_that (move_of (wool 760. 400.)) (moves ("align", 270., 500, 150));
+  assert_that (move_of (wool 1160. 400.)) (moves ("align", 90., 500, 150));
+  (* Within 45 px of its column: push north, and look again soon. *)
+  assert_that (move_of (wool 980. 300.)) (moves ("push", 0., 1200, 300))
+
+let test_approach_far_wool _ =
+  (* 345 px below the spot behind it: straight there, 862 ms; up and to the
+     right, a slant. *)
+  assert_that (move_of (wool 960. 100.)) (moves ("approach", 0., 862, 150));
+  assert_that (move_of (wool 1300. 300.)) (moves ("approach", 67., 924, 150));
+  (* Pushing west, from the east (its far side): straight to the spot beside
+     it. Pushing east from the east (its near side): west past it first. *)
+  let aside ~toward_west b =
+    let m = Push.move_aside ~player ~toward_west b in
+    (Push.kind_name m.kind, m.heading_deg, m.hold_ms, m.settle_ms)
+  in
+  assert_that
+    (aside ~toward_west:true (wool 400. 300.))
+    (moves ("approach", 303., 1200, 150));
+  assert_that
+    (aside ~toward_west:false (wool 300. 100.))
+    (moves ("align", 270., 1200, 150))
 
 let test_hold_is_clamped _ =
   assert_that (Push.hold_for 10.) (equal_to ~printer:string_of_int 250);
@@ -442,6 +460,13 @@ let code = function
 
 let codes = equal_to ~printer:Fun.id
 
+let contains needle l =
+  let n = String.length needle in
+  let rec at i =
+    i + n <= String.length l && (String.sub l i n = needle || at (i + 1))
+  in
+  at 0
+
 let has_line logs prefix =
   assert_that
     (List.exists (fun l -> String.starts_with ~prefix l) logs)
@@ -505,7 +530,7 @@ let test_chases_wool_off_the_lane_then_resumes _ =
          Hold (270., 500);
          Hold (270., 500);
          Hold (0., 500);
-         Hold (90., 850);
+         Hold (67., 924);
          Hold (0., 500);
        ]);
   has_line logs "SwSh herd: the pen is empty after 2 sweeps"
@@ -514,11 +539,50 @@ let test_wool_in_the_lane_is_walked_not_chased _ =
   (* Straight ahead on the way north: pushed by the walk, but seen, so the
      sweep is not empty and a second sweep (half a lane east: one more step)
      follows. *)
-  let looks = [ field []; field []; field []; field [ wool 970. 300. ] ] in
+  let looks = [ field []; field []; field []; field [ wool 970. 400. ] ] in
   let result, made, _ = herd looks in
   assert_that (code result) (codes "ok");
   assert_that (List.filteri (fun i _ -> i < 8) made) (calls empty_lane);
   assert_that (List.length made) (count 17)
+
+let test_far_wool_in_the_lane_is_approached _ =
+  (* Straight ahead but far: the herd closes in on it at once. *)
+  let looks = [ field []; field []; field []; field [ wool 970. 150. ] ] in
+  let _, made, _ = herd looks in
+  assert_that
+    (List.filteri (fun i _ -> i < 3) made)
+    (calls [ Hold (270., 500); Hold (270., 500); Hold (2., 737) ])
+
+let test_stays_behind_the_flock _ =
+  (* Far wool: one long approach; then the player is right behind it and
+     pushes again after each short settle, the gap staying at about 150 px. *)
+  let looks =
+    [
+      field [];
+      field [ wool 960. 100. ];
+      field [ wool 960. 420. ];
+      field [ wool 960. 410. ];
+      field [ wool 960. 415. ];
+    ]
+  in
+  let _, made, logs = herd looks in
+  assert_that
+    (List.filteri (fun i _ -> i < 4) made)
+    (calls
+       [ Hold (0., 862); Hold (0., 1200); Hold (0., 1200); Hold (0., 1200) ]);
+  has_line logs
+    "SwSh herd 1 (sweep 1, west wall, 0.0 s E 0.0 s N): 1 in the pen, 0 \
+     landed, nearest 475 px";
+  List.iter
+    (fun (n, px) ->
+      assert_that
+        (List.exists
+           (fun l ->
+             String.starts_with ~prefix:(Printf.sprintf "SwSh herd %d (" n) l
+             && contains (Printf.sprintf "nearest %d px" px) l)
+           logs)
+        (equal_to ~msg:(string_of_int n) true))
+    [ (2, 155); (3, 165); (4, 160) ]
 
 let test_battle_is_cleared_and_herding_goes_on _ =
   (* A trainer's challenge in the middle of the walk north: cleared, then a
@@ -617,7 +681,7 @@ let test_west_side_pushes_east_wool_west _ =
          Hold (90., 1200);
          Hold (90., 550);
          Hold (270., 500);
-         Hold (270., 650);
+         Hold (299., 744);
        ]);
   has_line logs "SwSh herd 3 (sweep 1 (west side), lane 1 far wall"
 
@@ -716,6 +780,7 @@ let () =
            "sidestep" >:: test_sidestep_out_of_its_column;
            "down" >:: test_down_below_the_target;
            "align then push" >:: test_align_then_push;
+           "approach far wool" >:: test_approach_far_wool;
            "hold clamped" >:: test_hold_is_clamped;
            "sweep goals" >:: test_sweep_goals;
            "sweep steps" >:: test_sweep_steps;
@@ -735,6 +800,8 @@ let () =
            "lanes west to east" >:: test_lanes_west_to_east;
            "chase off the lane" >:: test_chases_wool_off_the_lane_then_resumes;
            "wool in the lane" >:: test_wool_in_the_lane_is_walked_not_chased;
+           "far wool in the lane" >:: test_far_wool_in_the_lane_is_approached;
+           "stays behind the flock" >:: test_stays_behind_the_flock;
            "battle cleared" >:: test_battle_is_cleared_and_herding_goes_on;
            "clearing fails" >:: test_clearing_fails;
            "field does not come back" >:: test_field_does_not_come_back;

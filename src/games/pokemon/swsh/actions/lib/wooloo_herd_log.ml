@@ -21,3 +21,13 @@ let left_field ~step =
     "SwSh herd %d: the screen left the field (a dialog, fade or battle); \
      clearing it."
     step
+
+let step ~step ~where ~in_pen ~landed ~nearest_px ~tracked ~what ~look_ms
+    ~took_ms ~moved_ms ~stalled =
+  Printf.sprintf
+    "SwSh herd %d (%s): %d in the pen, %d landed, nearest %s; tracked %s -> \
+     %s; look %.0f ms, move %.0f ms, moved %.0f ms%s."
+    step where in_pen landed
+    (Option.fold ~none:"none" ~some:(Printf.sprintf "%.0f px") nearest_px)
+    tracked what look_ms took_ms moved_ms
+    (if stalled then ", stalled" else "")

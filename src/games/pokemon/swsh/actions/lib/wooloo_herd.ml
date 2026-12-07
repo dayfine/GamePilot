@@ -80,13 +80,14 @@ let perform steps ~heading_deg ~hold_ms ~settle_ms =
     (steps.hold ~heading_deg ~hold_ms)
 
 let log_step steps st look ~tracked ~what ~look_ms (held, took_ms) =
+  let player = Option.value look.player ~default:Push.usual_player in
+  let nearest = Push.nearest ~player look.wool in
   steps.log
-    (Printf.sprintf
-       "SwSh herd %d (%s): %d in the pen, %d landed; tracked %s -> %s; look \
-        %.0f ms, move %.0f ms, moved %.0f ms%s."
-       st.step (Sweep.describe st.walker) (List.length look.wool) look.landed
-       tracked what look_ms took_ms held.moved_ms
-       (if held.stalled then ", stalled" else ""))
+    (Log.step ~step:st.step ~where:(Sweep.describe st.walker)
+       ~in_pen:(List.length look.wool) ~landed:look.landed
+       ~nearest_px:(Option.map (Push.distance ~player) nearest)
+       ~tracked ~what ~look_ms ~took_ms ~moved_ms:held.moved_ms
+       ~stalled:held.stalled)
 
 (* Goals and lanes: a line each, from the first step toward one to the last. *)
 let follow_lanes steps st ~current =
