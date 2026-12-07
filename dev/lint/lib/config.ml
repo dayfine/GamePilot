@@ -24,7 +24,10 @@ type t = {
   doc_listing : string list;
   comment_provenance_roots : string list;
   provenance_phrases : string list;
-  doc_comment_lines_advisory : int;
+  comment_length_roots : string list;
+  max_comment_lines : int;
+  max_module_doc_lines : int;
+  max_item_doc_lines : int;
 }
 
 let default =
@@ -51,7 +54,10 @@ let default =
     doc_listing = [];
     comment_provenance_roots = [];
     provenance_phrases = [];
-    doc_comment_lines_advisory = 20;
+    comment_length_roots = [];
+    max_comment_lines = 8;
+    max_module_doc_lines = 8;
+    max_item_doc_lines = 4;
   }
 
 let words line =
@@ -96,9 +102,15 @@ let set_threshold c key v =
   | "flat_constants_max" ->
       let* n = int_value key v in
       Ok { c with flat_constants_max = n }
-  | "doc_comment_lines_advisory" ->
+  | "max_comment_lines" ->
       let* n = int_value key v in
-      Ok { c with doc_comment_lines_advisory = n }
+      Ok { c with max_comment_lines = n }
+  | "max_module_doc_lines" ->
+      let* n = int_value key v in
+      Ok { c with max_module_doc_lines = n }
+  | "max_item_doc_lines" ->
+      let* n = int_value key v in
+      Ok { c with max_item_doc_lines = n }
   | _ -> Error (Printf.sprintf "unknown key '%s'" key)
 
 let apply_line c = function
@@ -129,6 +141,8 @@ let apply_line c = function
   | "provenance_phrase" :: (_ :: _ as phrase) ->
       let phrases = c.provenance_phrases @ [ String.concat " " phrase ] in
       Ok { c with provenance_phrases = phrases }
+  | [ "comment_length"; dir ] ->
+      Ok { c with comment_length_roots = c.comment_length_roots @ [ dir ] }
   | [ key; v ] -> set_threshold c key v
   | key :: _ -> Error (Printf.sprintf "malformed '%s' line" key)
   | [] -> Ok c

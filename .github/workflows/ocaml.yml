@@ -141,9 +141,16 @@ jobs:
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then sh ../ci/report_test_failures.sh dune-test.log; fi
           exit "$status"
+      - name: Test the changed-lines list of the comment length lint
+        if: runner.os == 'Linux'
+        run: sh dev/lint/test_changed_lines.sh
       - name: Run the OCaml linters on src/ and dev/lint/
         if: runner.os == 'Linux'
-        run: opam exec -- sh dev/lint/lint_ocaml.sh
+        # Long comments fail where this commit's change touches them: the checkout is shallow, so
+        # its parent (a PR's base, or main's previous commit) is fetched to diff against.
+        run: |
+          git fetch -q --no-tags --depth=2 origin "$GITHUB_SHA"
+          LINT_BASE=HEAD^1 opam exec -- sh dev/lint/lint_ocaml.sh
       - name: Check formatting (ocamlformat version from src/.ocamlformat)
         if: runner.os == 'Linux'
         working-directory: src

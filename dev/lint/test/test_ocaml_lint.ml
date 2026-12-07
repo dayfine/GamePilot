@@ -394,7 +394,6 @@ let provenance_config =
     config with
     comment_provenance_roots = [ "src" ];
     provenance_phrases = [ "console A"; "(user," ];
-    doc_comment_lines_advisory = 3;
   }
 
 let provenance ?(path = "src/lib/m.ml") text =
@@ -427,36 +426,16 @@ let () =
     (checks (provenance "let day = \"2026-12-01 on console A\"\n"));
   case "comment_provenance: a file outside the trees passes" ~expect:[]
     (checks (provenance ~path:"tools/lib/m.ml" "(* 2026-12-01 *)\n"));
-  case "doc_comment_length: a long doc comment is advisory"
-    ~expect:[ "advisory doc_comment_length" ]
-    (List.map
-       (fun (f : Finding.t) ->
-         (if f.severity = Advisory then "advisory " else "") ^ f.check)
-       (provenance "(** one\n    two\n\n    three\n    four *)\nlet x = 1\n"));
-  case "doc_comment_length: a long plain comment and a short doc pass"
-    ~expect:[]
-    (checks
-       (provenance
-          "(* one\n\
-          \   two\n\
-          \   three\n\
-          \   four *)\n\
-           (** one\n\
-          \    two *)\n\
-           let x = 1\n"));
-  case "config: comment_provenance trees, phrases and the advisory are read"
-    ~expect:[ "src"; "console A"; "(user,"; "12" ]
+  case "config: comment_provenance trees and phrases are read"
+    ~expect:[ "src"; "console A"; "(user," ]
     (match
        Config.parse
          "root .\n\
           comment_provenance src\n\
           provenance_phrase console A\n\
-          provenance_phrase (user,\n\
-          doc_comment_lines_advisory 12\n"
+          provenance_phrase (user,\n"
      with
-    | Ok c ->
-        c.comment_provenance_roots @ c.provenance_phrases
-        @ [ string_of_int c.doc_comment_lines_advisory ]
+    | Ok c -> c.comment_provenance_roots @ c.provenance_phrases
     | Error e -> [ e ])
 
 (* --- interface_docs --- *)
@@ -628,6 +607,92 @@ let () =
          Direct_io.in_scope "src/core/live/lib/a.ml";
          Direct_io.in_scope "src/games/pokemon/frlg/series/lib/a.ml";
        ])
+
+(* --- comment_length --- *)
+
+let length_config =
+  {
+    config with
+    comment_length_roots = [ "src" ];
+    max_comment_lines = 3;
+    max_module_doc_lines = 3;
+    max_item_doc_lines = 2;
+  }
+
+let comment n =
+  "(* " ^ String.concat "\n   " (List.init n string_of_int) ^ " *)"
+
+let doc n = "(** " ^ String.concat "\n    " (List.init n string_of_int) ^ " *)"
+
+let length ?(changed = Changed_lines.all) ?(path = "src/lib/m.ml") text =
+  Comment_length.check length_config ~changed ~path text
+
+let lines_of findings =
+  List.map (fun (f : Finding.t) -> string_of_int f.line) findings
+
+let changed text =
+  match Changed_lines.parse text with Ok c -> c | Error e -> failwith e
+
+let () =
+  case "comment_length: a long .ml comment fails, at its first line"
+    ~expect:[ "2" ]
+    (lines_of (length ("let x = 1\n" ^ comment 4 ^ "\nlet y = 2\n")));
+  case "comment_length: an .ml comment at the limit passes" ~expect:[]
+    (checks (length (comment 3 ^ "\nlet x = 1\n")));
+  case "comment_length: blank lines and a lone closing line do not count"
+    ~expect:[]
+    (checks (length "(* one\n\n   two\n\n   three\n*)\nlet x = 1\n"));
+  case "comment_length: an .mli doc on a val is held to the item limit"
+    ~expect:[ "comment_length" ]
+    (checks
+       (length ~path:"src/lib/m.mli"
+          ("(** M. *)\n\nval x : int\n" ^ doc 3 ^ "\n")));
+  case "comment_length: a doc on a record field is an item doc"
+    ~expect:[ "comment_length" ]
+    (checks
+       (length ~path:"src/lib/m.mli"
+          ("(** M. *)\n\ntype t = {\n  a : int;  " ^ doc 3 ^ "\n}\n(** T. *)\n")));
+  case "comment_length: the file's own doc is held to the module limit"
+    ~expect:[]
+    (checks (length ~path:"src/lib/m.mli" (doc 3 ^ "\nval x : int\n")));
+  case "comment_length: a long file doc fails" ~expect:[ "1" ]
+    (lines_of
+       (length ~path:"src/lib/m.mli" (doc 4 ^ "\n\nval x : int\n(** X. *)\n")));
+  case "comment_length: tests and files outside the trees pass" ~expect:[]
+    (checks (length ~path:"tools/lib/m.ml" (comment 9)));
+  case "comment_length: an untouched long comment passes in a diff" ~expect:[]
+    (checks
+       (length
+          ~changed:(changed "src/lib/m.ml 1\nsrc/lib/n.ml 3\n")
+          ("let x = 1\n" ^ comment 4 ^ "\n")));
+  case "comment_length: a long comment with a changed line fails"
+    ~expect:[ "comment_length" ]
+    (checks
+       (length
+          ~changed:(changed "src/lib/m.ml 4\n")
+          ("let x = 1\n" ^ comment 4 ^ "\n")));
+  case "comment_length: a malformed changed line is an error"
+    ~expect:[ "expected 'PATH LINE', got 'src/lib/m.ml'" ]
+    (match Changed_lines.parse "src/lib/m.ml\n" with
+    | Ok _ -> []
+    | Error e -> [ e ]);
+  case "config: comment_length trees and limits are read"
+    ~expect:[ "src"; "8"; "8"; "4" ]
+    (match
+       Config.parse
+         "root .\n\
+          comment_length src\n\
+          max_comment_lines 8\n\
+          max_module_doc_lines 8\n\
+          max_item_doc_lines 4\n"
+     with
+    | Ok c ->
+        c.comment_length_roots
+        @ List.map string_of_int
+            [
+              c.max_comment_lines; c.max_module_doc_lines; c.max_item_doc_lines;
+            ]
+    | Error e -> [ e ])
 
 let () =
   let classify path =

@@ -35,7 +35,7 @@ let test_checks path text =
   | Error f -> [ f ]
   | Ok src -> Text_assertions.check src
 
-let file_findings (c : Config.t) path =
+let file_findings (c : Config.t) changed path =
   if Source_tree.in_test_dir c path then
     if Filename.check_suffix path ".ml" then
       test_checks path (Source_tree.read path)
@@ -44,11 +44,13 @@ let file_findings (c : Config.t) path =
     let text = Source_tree.read path in
     File_length.check c ~path text
     @ Comment_provenance.check c ~path text
+    @ Comment_length.check c ~changed ~path text
     @ code_checks c path text
   else if Filename.check_suffix path ".mli" then
     let text = Source_tree.read path in
     File_length.check c ~path text
     @ Comment_provenance.check c ~path text
+    @ Comment_length.check c ~changed ~path text
     @ Doc_listing.check c ~path text
     @ interface_checks c path text
   else []
@@ -62,7 +64,7 @@ let exceptions (c : Config.t) =
       | Error e -> Error (file ^ ": " ^ e)
       | exception Sys_error e -> Error e)
 
-let run (c : Config.t) =
+let run ?(changed = Changed_lines.all) (c : Config.t) =
   let ( let* ) = Result.bind in
   let* files = Source_tree.files c in
   let* file, entries = exceptions c in
@@ -74,7 +76,7 @@ let run (c : Config.t) =
     |> List.map (fun f -> (f, Source_tree.read f))
   in
   let findings =
-    List.concat_map (file_findings c) files
+    List.concat_map (file_findings c changed) files
     @ Mli_coverage.check c code_files
     @ Layers.check c dune_files
     @ Never_links.check c dune_files

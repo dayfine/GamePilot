@@ -723,9 +723,8 @@ and a test may say which capture its fixture was cut from; reasoning that spans 
 - Find: lint `comment_provenance` (`dev/lint/ocaml_lint.conf`): a calendar date or a
   `provenance_phrase` (`console A`, `console B`, `(user,`) in a comment of a non-test `.ml` or
   `.mli`; files with one on the day it landed are waived file by file in
-  `dev/lint/ocaml_lint_exceptions.conf`, a list that only shrinks. The same lint prints a doc
-  comment of more than 20 lines as advisory (`doc_comment_length`). The rest is judgment, with
-  candidates from:
+  `dev/lint/ocaml_lint_exceptions.conf`, a list that only shrinks. A long comment is R35's lint
+  (`comment_length`). The rest is judgment, with candidates from:
 
   ```sh
   # checkpoint and plan ids, PR and issue numbers, run narration
@@ -791,8 +790,34 @@ C++ file a port comes from and where it differs (R9), a threshold's one-line jus
 - Good: `(** ... The selected row reads about (252, 201, 0), the others (52, 66, 84). *)`
 - Find: judgment, on every comment line a PR adds or changes (as R32); candidates from
   `grep -rnE --include='*.ml' --include='*.mli' --exclude-dir=test --exclude-dir=_build
-  '\b(now|no longer|used to|anymore|previously|before #)\b' src`, and the lint's advisory
-  `doc_comment_length`.
+  '\b(now|no longer|used to|anymore|previously|before #)\b' src`; a long comment is R35's lint
+  (`comment_length`).
+
+## From the session of 2026-12-06 (SwSh Wooloo count board reader)
+
+### R35 An interface says what and why, briefly; the how lives in the `.ml` next to the code, briefly
+
+An `.mli`'s module doc says what the module gives and why it exists in a few lines; a `val`'s,
+`type`'s, constructor's or field's doc in one to four. The algorithm (the steps, the thresholds,
+the cases it tells apart) is not the caller's business: it goes in the `.ml`, as short comments
+beside the code it explains, and what still needs a page goes in `docs/design/`. An `.ml` comment
+explains one step in a few lines, not the whole file.
+
+- Why: "still quite long comments -- we should have rules / skills / linters about comment length
+  -- I know there are already some but we need to be mor aggressive" (user, 2026-12-06, in
+  session, on the 16-line module doc of
+  `src/games/pokemon/swsh/readers/lib/wooloo_board_digits.mli` that described the reader's
+  algorithm).
+- Bad: a module doc that walks through the reader: the face's segments, how the slant is undone,
+  how each digit is cut out, scored and checked, over sixteen lines.
+- Good: `(** The two numbers of the Wooloo count board ("17/20"), read from its ink
+  ({!Wooloo_board_ink}). *)`, with a line or two above each step in the `.ml`.
+- Find: lint `comment_length` (`dev/lint/ocaml_lint.conf`): in a non-test file, an `.mli` comment
+  over `max_module_doc_lines` (8) lines, a doc on a type, value, constructor or field over
+  `max_item_doc_lines` (4), or an `.ml` comment over `max_comment_lines` (8), counting lines with
+  text. It fails only the comments a change adds or changes (`sh dev/lint/lint_ocaml.sh`, against
+  `origin/main` or the PR's base in CI); `sh dev/lint/lint_ocaml.sh --all-comments` lists every
+  long comment in the tree.
 
 ## AGENTS.md hard rules no lint checks yet
 

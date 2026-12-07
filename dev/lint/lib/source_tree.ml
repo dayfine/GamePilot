@@ -41,4 +41,7 @@ let under_interface_docs_root (c : Config.t) path =
 let under_comment_provenance_root (c : Config.t) path =
   under_any c.comment_provenance_roots path
 
+let under_comment_length_root (c : Config.t) path =
+  under_any c.comment_length_roots path
+
 let read path = In_channel.with_open_bin path In_channel.input_all

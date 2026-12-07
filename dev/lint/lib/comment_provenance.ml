@@ -1,18 +1,3 @@
-(* Every comment with the line it starts on, as the compiler's lexer reads
-   them; a doc comment's text starts with [*]. *)
-let comments text =
-  let lexbuf = Lexing.from_string text in
-  Lexer.init ();
-  let rec drain () =
-    match Lexer.token lexbuf with Parser.EOF -> () | _ -> drain ()
-  in
-  match drain () with
-  | () ->
-      List.map
-        (fun (body, (loc : Location.t)) -> (loc.loc_start.pos_lnum, body))
-        (Lexer.comments ())
-  | exception _ -> []
-
 let is_digit ch = ch >= '0' && ch <= '9'
 
 let is_word ch =
@@ -78,28 +63,11 @@ let provenance_finding ~path ~line found =
         (R32)"
        found)
 
-let doc_lines body =
-  String.split_on_char '\n' body
-  |> List.filter (fun l -> String.trim l <> "")
-  |> List.length
-
-let length_finding ~path ~line ~limit n =
-  Finding.advisory ~check:"doc_comment_length" ~path ~line
-    (Printf.sprintf
-       "doc comment of %d lines (advisory above %d): keep what the thing does \
-        and why (R32)"
-       n limit)
-
-let length_findings (c : Config.t) ~path ~line body =
-  let n = doc_lines body and limit = c.doc_comment_lines_advisory in
-  if String.starts_with ~prefix:"*" body && n > limit then
-    [ length_finding ~path ~line ~limit n ]
-  else []
-
-let comment_findings c ~path (line, body) =
-  Option.to_list (Option.map (provenance_finding ~path ~line) (leak c body))
-  @ length_findings c ~path ~line body
+let comment_findings c ~path (comment : Lexed_comments.t) =
+  leak c comment.text
+  |> Option.map (provenance_finding ~path ~line:comment.line)
+  |> Option.to_list
 
 let check (c : Config.t) ~path text =
   if not (Source_tree.under_comment_provenance_root c path) then []
-  else List.concat_map (comment_findings c ~path) (comments text)
+  else List.concat_map (comment_findings c ~path) (Lexed_comments.read text)
