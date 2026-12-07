@@ -225,13 +225,13 @@ let play_path steps ~name ~by ~until = function
 let then_log steps ~name line result =
   Result.map (fun () -> log steps ~name line) result
 
-let finish_dialog_race steps ~name ~mode ~stick =
-  let step () =
-    Story_walk.race_until_dialog ~stick ~race:(race_story steps)
-      (walk_steps steps ~name) mode ~limit_ms:door_limit_ms
-  in
+let push_to_talk steps ~name push =
   then_log steps ~name "a dialog box: the talk starts."
-    (retry_on_wild_battle steps ~name step)
+    (retry_on_wild_battle steps ~name (fun () ->
+         push ~race:(race_story steps) (walk_steps steps ~name)))
+
+let race_to_dialog ~mode ~stick ~race w =
+  Story_walk.race_until_dialog ~stick ~race w mode ~limit_ms:door_limit_ms
 
 let finish_walk steps ~name = function
   | None -> Ok ()
@@ -240,10 +240,11 @@ let finish_walk steps ~name = function
         (Story_walk.until_dialog (walk_steps steps ~name) mode
            ~limit_ms:door_limit_ms)
   | Some (Walk.Dialog_race { mode; stick }) ->
-      finish_dialog_race steps ~name ~mode ~stick
+      push_to_talk steps ~name (race_to_dialog ~mode ~stick)
   | Some Walk.Enter_door ->
       then_log steps ~name "entered door (minimap gone)."
         (Story_walk.enter_door ~race:(race_story steps) (walk_steps steps ~name))
+  | Some Walk.Talk_probe -> push_to_talk steps ~name Story_walk.talk_probe
   | Some Walk.Battle ->
       Battle_start.until_battle (battle_start_steps steps ~name)
 

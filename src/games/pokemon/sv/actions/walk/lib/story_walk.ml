@@ -122,6 +122,28 @@ let enter_door ~race steps =
     Error
       (steps.failed "door_failed" "did not enter door (overworld still shown).")
 
+(* As [try_door_probe], pressing A on the push and stopping at a dialog box. *)
+let try_talk_probe ~race steps { side_x; side_ms } =
+  if side_ms > 0 then
+    Input.stick_with steps.submit (side_x, 0.) ~hold_ms:side_ms
+      ~release_ms:door_side_release_ms;
+  if (steps.read_screen ()).dialog then true
+  else
+    let batch =
+      continuous_walk ~stick:(0., 1.) Directional_spam_a ~limit_ms:door_push_ms
+    in
+    race batch ~stop:(fun s -> s.dialog)
+
+let talk_probe ~race steps =
+  if
+    (steps.read_screen ()).dialog
+    || List.exists (try_talk_probe ~race steps) door_probes
+  then Ok ()
+  else
+    Error
+      (steps.failed "walk_failed"
+         "no dialog box after pushing forward pressing A, left and right.")
+
 let mash_chunk_ms = 2000
 let race_mash_chunk_ms = 5000
 let is_overworld s = s.overworld && not s.dialog
