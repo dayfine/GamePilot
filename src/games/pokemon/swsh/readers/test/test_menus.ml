@@ -21,7 +21,9 @@ let test_main_menu _ =
   assert_bool "options not main menu"
     (not (Main_menu.shown (frame "options-top.jpg")));
   assert_bool "save not main menu"
-    (not (Main_menu.shown (frame "save-prompt.jpg")))
+    (not (Main_menu.shown (frame "save-prompt.jpg")));
+  assert_bool "Motostoke Stadium's red dome not main menu"
+    (not (Main_menu.shown (frame "motostoke-dome.jpg")))
 
 let test_options_menu _ =
   let top = frame "options-top.jpg" in
