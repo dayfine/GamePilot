@@ -102,7 +102,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.20-hulbury-gym-heather | Beat Heather on the Hulbury Gym mission's second platform |
 | 04.21-hulbury-gym-second-switches | Press the Hulbury Gym mission's second switches |
 
-<!-- plans: 31d7f1468b16 -->
+<!-- plans: 7ccc882e7977 -->
 <!-- /generated -->
 
 ## When it stops
