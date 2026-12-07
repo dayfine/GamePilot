@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.03-galar-mine-bede --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.04-route-4-to-turffield --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -83,8 +83,9 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.01-route-3-sonia | Route 3 to Sonia |
 | 04.02-route-3-to-mine | Route 3 north to the Galar Mine |
 | 04.03-galar-mine-bede | Galar Mine to Bede |
+| 04.04-route-4-to-turffield | Route 4 to Turffield |
 
-<!-- plans: 7f6456f923eb -->
+<!-- plans: 8aa9f7173d12 -->
 <!-- /generated -->
 
 ## When it stops
