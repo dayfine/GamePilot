@@ -184,6 +184,8 @@ let record_text_a config tl screen (l : L.t) =
   | Text -> ()
   | _ -> tl.text_a <- None
 
+(* Only the controls hint ends a scene that stops at a choice or a battle;
+   the party bar or the A prompt held 5 s fails it. *)
 let control_instead config (l : L.t) =
   (not (party_bar_is_control config))
   && L.control_shows l

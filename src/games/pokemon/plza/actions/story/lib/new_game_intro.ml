@@ -101,6 +101,8 @@ let language_step steps (info : Choices.language_info) = function
           press steps b language_tap_release_ms;
           None)
 
+(* At most 20 reads: on the language's entry A, else one D-pad step toward
+   it, column first; taps less than 600 ms apart are dropped. *)
 let rec pick_language steps (info : Choices.language_info) attempt =
   if attempt >= language_tries then language_not_reached info
   else
@@ -129,6 +131,8 @@ let keyboard : New_game_screen.t Name_keyboard.reads =
     text_pixels = (fun s -> s.text_pixels);
   }
 
+(* In Simplified Chinese the keyboard's English (letters) key comes first
+   ({!Letters_mode}). *)
 let typing_steps steps =
   Name_keyboard.typing_steps (input steps) ~log:steps.log keyboard
 
@@ -145,6 +149,8 @@ let plus steps pressed =
   press steps Wire.Start choice_release_ms;
   wait_for steps ~timeout_ms:submit_wait_ms on_confirm
 
+(* + at most 3 times until Confirm Choices reads, stopping when the keyboard
+   is gone; then Confirm Choices within 15 s. *)
 let rec submit_name steps pressed =
   if pressed > submit_presses then confirm_at_last steps
   else if plus steps pressed then (

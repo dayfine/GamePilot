@@ -18,11 +18,6 @@ type stop_outcome = {
 val catch_at_stop :
   Steps.game_steps -> spot:string -> max_throws:int -> party:int -> stop_outcome
 (** Up to 4 tries at the stop, until caught or [max_throws]: a wild battle on is
-    fought back (a caught species fought off, else weakened and thrown at); else
-    the camera sweeps for a lock-on ({!Lock_on_sweep}, right 0.5, 8 rounds; none
-    ends the stop), the plates are read and the target chosen and approached
-    ({!Zone_aim}); with only caught species, the camera turns right (0.5, 400
-    ms, released 300) and tries again; else throws at the target (3 at most at
-    one lock before moving on). The camera is levelled before each try after a
-    lock-on, and at the end when nothing was caught. [party] is the count the
-    party bar reaches on a catch. *)
+    fought back; else the camera sweeps for a lock-on and the target chosen from
+    the plates ({!Zone_aim}) is approached and thrown at. [party] is the count
+    the party bar reaches on a catch. *)

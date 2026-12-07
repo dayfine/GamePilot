@@ -17,7 +17,11 @@ let above_english_key =
   { K.row = bottom_character_row; col = english_key_column }
 
 (* On the bottom character row, at or left of the English key's column: down
-   onto the bottom row, right to the English key, A, then up onto "v". *)
+   onto the bottom row, right to the English key, A, then up onto "v". The
+   reader does not see the bottom row ({!Switch.Code_keyboard.cursor}), so
+   "v" is the check; an A on another bottom key may have done something, and
+   the by-hand hint follows. An English key pressed when the keyboard opened
+   in English (the Switch keeps the last mode) is taken to keep it. *)
 let press_english_key (steps : game_steps) (from : K.key) =
   press steps Wire.Down move_release_ms;
   List.iter
@@ -36,6 +40,9 @@ let press_english_key (steps : game_steps) (from : K.key) =
 let not_reached =
   "the keyboard's cursor did not reach the English (letters) key."
 
+(* The fork's walk, at most 16 reads: left when right of the English key's
+   column, else down to the bottom character row; a read with no cursor
+   waits 300 ms. *)
 let rec go (steps : game_steps) attempt =
   if attempt >= tries then Error not_reached
   else

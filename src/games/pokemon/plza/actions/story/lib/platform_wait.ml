@@ -33,6 +33,7 @@ type opening = {
   mutable faded_in : float option;
 }
 
+(* + is due 750 ms after a fade in, while no text or controls hint shows. *)
 let skip_due o (look : L.t) =
   match o.faded_in with
   | Some at ->
@@ -41,6 +42,7 @@ let skip_due o (look : L.t) =
       && not look.controls_hint
   | None -> false
 
+(* A once per text that waits for it; + held 2 s when a skip is due. *)
 let on_opening_look steps o (look : L.t) =
   let waiting = L.text_waiting_for_a look in
   if waiting && not o.text_waiting then (

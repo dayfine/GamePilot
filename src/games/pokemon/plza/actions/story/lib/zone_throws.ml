@@ -179,6 +179,7 @@ let rec fight_off steps round =
       (if still_on then "on" else "over");
     if landed > 0 && still_on then fight_off steps (round + 1))
 
+(* A caught species is fought off; anything else is weakened and thrown at. *)
 let fight_back steps ~max_throws ~party =
   let attacker =
     Held_zl.wait_for_plate (Held_zl.start steps)
@@ -200,6 +201,9 @@ let fight_back steps ~max_throws ~party =
    the camera's pitch tipped. *)
 type try_ = { got : stop_outcome; stop : bool }
 
+(* No lock-on in the sweep ends the stop; with only caught species locked on,
+   the camera turns right for the next try; else at most 3 throws at one lock
+   before moving on. *)
 let aim_and_throw steps ~spot ~max_throws ~party =
   if not (sweep_for_lock_on steps ~spot) then (
     log steps "no lock-on at %s in the sweep" spot;
@@ -222,6 +226,8 @@ let one_try steps ~spot ~max_throws ~party =
     { got = fight_back steps ~max_throws ~party; stop = false }
   else aim_and_throw steps ~spot ~max_throws ~party
 
+(* The camera is levelled before each try after a lock-on, and at the end when
+   nothing was caught. *)
 let catch_at_stop steps ~spot ~max_throws ~party =
   let rec go tries out ~tipped =
     if tries >= tries_at_stop || out.caught || out.throws >= max_throws then

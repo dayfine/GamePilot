@@ -13,6 +13,7 @@ let log steps fmt =
     (fun s -> S.(steps.log) ("[PLZA] claim_mable_research_reward: " ^ s))
     fmt
 
+(* Mable's Research is three rows down; its A opens it on Rewards. *)
 let open_research steps =
   for _ = 1 to rows_down do
     S.press steps Wire.Down ~hold_ms:S.press_hold_ms ~release_ms:down_release_ms
