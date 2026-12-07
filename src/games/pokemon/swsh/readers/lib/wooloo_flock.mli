@@ -1,18 +1,10 @@
-(** The Wooloo of Turffield's Gym mission on screen: white and pink-white sheep
-    in a grass pen, seen from the fixed camera behind the player, which the
-    player rolls north onto a blue mat. Their wool is the brightest near-grey of
-    the pen, so one [core.find@1] probe (red at least 180, green and blue at
-    least 170) finds it, and the reader keeps the blobs shaped like sheep at
-    their depth on screen. Touching Wooloo make one blob, so a blob's area, not
-    the number of blobs, says roughly how many it holds.
-
-    The reader names every blob it sees. What else is white: the player's shirt
-    and legs (always near the same screen rows, smaller than a sheep that
-    close), the sheep pictures and lines on the mat (thin, so little of their
-    box is white), a bucket at the pen's mouth (small for its depth). The count
-    board beside the mat is not told apart: its Wooloo picture seen from afar is
-    the size of a far Wooloo, and up close or in brighter light its picture or
-    the light wood of its frame can pass too. New code, no fork counterpart. *)
+(** The Wooloo of Turffield's Gym mission on screen: white sheep in a grass pen
+    that the player rolls north onto a blue mat, seen from the camera behind the
+    player. One [core.find@1] probe finds the brightest near-grey, and the
+    reader names each blob by its shape at its depth: wool, the player's shirt,
+    the mat's pictures, or something small. Touching Wooloo make one blob. The
+    count board's Wooloo picture can pass for wool. New code, no fork
+    counterpart. *)
 
 (** What a blob is. *)
 type kind =
@@ -30,6 +22,8 @@ type blob = {
   cut : bool;
       (** its box touches the left, right or bottom edge of the frame: the blob
           may go on off screen, so its centre and area are short *)
+  cut_below : bool;
+      (** cut at the bottom edge only: the blob goes on south of the frame *)
 }
 (** One white blob of the probe. *)
 

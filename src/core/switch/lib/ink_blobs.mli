@@ -1,5 +1,6 @@
-(** Connected blobs in a binary image of [w * h] pixels, for {!Digit_shapes}:
-    the pixels [want] holds, grouped by the steps between neighbours. *)
+(** Connected blobs in a binary image of [w * h] pixels, for readers of digits
+    in grey pixels (SV's Digit_shapes, SwSh's Wooloo board): the pixels [want]
+    holds, grouped by the steps between neighbours. *)
 
 val neighbours8 : (int * int) list
 (** The eight steps to a pixel's neighbours, diagonals included. *)

@@ -7,6 +7,7 @@ type blob = {
   area : float;
   radius : float;
   cut : bool;
+  cut_below : bool;
 }
 
 type shape = {
@@ -82,6 +83,9 @@ let min_fill (b : Wire.Blob_find.blob) =
   if b.w *. b.h *. b.fill >= shape.large_area then shape.large_min_fill
   else shape.min_fill
 
+(* The player's shirt and legs sit in the same rows and are smaller than a
+   sheep that close; the mat's pictures and lines are thin, so little of their
+   box is white; the bucket at the pen's mouth is small for its depth. *)
 let kind_of (b : Wire.Blob_find.blob) =
   let row = b.y +. (b.h *. half) in
   let expected = expected_width row in
@@ -106,6 +110,7 @@ let of_find (b : Wire.Blob_find.blob) =
     area = b.w *. b.h *. b.fill;
     radius = Float.max b.w b.h *. half;
     cut = cut_at_side b || cut_at_bottom b;
+    cut_below = cut_at_bottom b && not (cut_at_side b);
   }
 
 let read m =

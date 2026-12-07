@@ -1,0 +1,14 @@
+{"image":"flock-at-mat.jpg","probes":{"swsh.wooloo_mat":{"blobs":[{"fill":0.487559,"filter":0,"h":87.0,"w":613.0,"x":1214.0,"y":258.0}],"kind":"core.find@1"}}}
+{"image":"flock-left-edge.jpg","probes":{"swsh.wooloo_mat":{"blobs":[{"fill":0.5400199999999999,"filter":0,"h":43.0,"w":403.0,"x":758.0,"y":153.0}],"kind":"core.find@1"}}}
+{"image":"flock-start.jpg","probes":{"swsh.wooloo_mat":{"blobs":[],"kind":"core.find@1"}}}
+{"image":"mat-16-board-far.jpg","probes":{"swsh.wooloo_mat":{"blobs":[{"fill":0.458909,"filter":0,"h":102.0,"w":664.0,"x":939.0,"y":289.0},{"fill":0.637249,"filter":0,"h":31.0,"w":106.0,"x":1012.0,"y":318.0}],"kind":"core.find@1"}}}
+{"image":"mat-16-board-near.jpg","probes":{"swsh.wooloo_mat":{"blobs":[{"fill":0.468852,"filter":0,"h":246.0,"w":995.0,"x":925.0,"y":470.0},{"fill":0.637679,"filter":0,"h":74.0,"w":170.0,"x":1038.0,"y":532.0}],"kind":"core.find@1"}}}
+{"image":"mat-16-zoomed.jpg","probes":{"swsh.wooloo_mat":{"blobs":[{"fill":0.343175,"filter":0,"h":69.0,"w":134.0,"x":1589.0,"y":564.0},{"fill":0.476331,"filter":0,"h":354.0,"w":1003.0,"x":917.0,"y":565.0},{"fill":0.23403,"filter":0,"h":161.0,"w":137.0,"x":1783.0,"y":567.0},{"fill":0.636991,"filter":0,"h":105.0,"w":207.0,"x":1052.0,"y":649.0},{"fill":0.263555,"filter":0,"h":94.0,"w":124.0,"x":1349.0,"y":660.0}],"kind":"core.find@1"}}}
+{"image":"mat-close-board-cut.jpg","probes":{"swsh.wooloo_mat":{"blobs":[{"fill":0.58724,"filter":0,"h":168.0,"w":876.0,"x":519.0,"y":385.0},{"fill":0.640563,"filter":0,"h":50.0,"w":142.0,"x":671.0,"y":430.0},{"fill":0.663504,"filter":0,"h":50.0,"w":137.0,"x":884.0,"y":430.0},{"fill":0.642979,"filter":0,"h":50.0,"w":141.0,"x":1095.0,"y":430.0}],"kind":"core.find@1"}}}
+{"image":"on-mat-bales-down.jpg","probes":{"swsh.wooloo_mat":{"blobs":[{"fill":0.626299,"filter":0,"h":263.0,"w":988.0,"x":0.0,"y":485.0},{"fill":0.593657,"filter":0,"h":79.0,"w":188.0,"x":421.0,"y":551.0},{"fill":0.641895,"filter":0,"h":78.0,"w":177.0,"x":687.0,"y":551.0},{"fill":0.569928,"filter":0,"h":77.0,"w":199.0,"x":156.0,"y":552.0}],"kind":"core.find@1"}}}
+{"image":"one-by-wall.jpg","probes":{"swsh.wooloo_mat":{"blobs":[],"kind":"core.find@1"}}}
+{"image":"south-wall-bucket.jpg","probes":{"swsh.wooloo_mat":{"blobs":[],"kind":"core.find@1"}}}
+{"image":"walk-through-1.jpg","probes":{"swsh.wooloo_mat":{"blobs":[],"kind":"core.find@1"}}}
+{"image":"walk-through-2.jpg","probes":{"swsh.wooloo_mat":{"blobs":[{"fill":0.568156,"filter":0,"h":27.0,"w":291.0,"x":816.0,"y":105.0}],"kind":"core.find@1"}}}
+{"image":"walk-through-3.jpg","probes":{"swsh.wooloo_mat":{"blobs":[{"fill":0.62201,"filter":0,"h":33.0,"w":342.0,"x":783.0,"y":126.0}],"kind":"core.find@1"}}}
+{"image":"walk-through-4.jpg","probes":{"swsh.wooloo_mat":{"blobs":[{"fill":0.623604,"filter":0,"h":33.0,"w":342.0,"x":783.0,"y":126.0}],"kind":"core.find@1"}}}

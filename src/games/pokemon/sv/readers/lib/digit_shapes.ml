@@ -92,7 +92,7 @@ let low = { from = 0.62; until = 0.8 }
 let crossbar = { from = 0.55; until = 0.85 }
 let at m x y = m.ink.((y * m.w) + x)
 
-open Ink_blobs
+open Switch.Ink_blobs
 
 (* The holes' top and bottom rows (bottom exclusive), from the mask padded by
    a pixel of background: background blobs that do not reach the padding. *)
