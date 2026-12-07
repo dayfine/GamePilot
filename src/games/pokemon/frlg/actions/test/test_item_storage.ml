@@ -138,11 +138,20 @@ let cases =
     case "29 items: the code's slot free"
       (scanned (filler 28 @ [ master ]))
       "29 items; stacks 28:x999; cursor 27";
-    case "full storage refused" (checked (filler 30) None) "item_storage_full";
-    case "29 items pass" (checked (filler 29) None) "ok";
-    case "x999 found" (checked [ ("POTION", 1); master ] (Some 999)) "ok";
+    case "full storage refused" (checked (filler 30) S.Any) "item_storage_full";
+    case "29 items pass" (checked (filler 29) S.Any) "ok";
+    case "x999 found" (checked [ ("POTION", 1); master ] (S.Exact 999)) "ok";
     case "no x999: missing"
-      (checked [ ("MASTER BALL", 3) ] (Some 999))
+      (checked [ ("MASTER BALL", 3) ] (S.Exact 999))
+      "item_storage_missing";
+    case "at least 60 on x99 passes"
+      (checked [ ("MASTER BALL", 99) ] (S.At_least 60))
+      "ok";
+    case "at least 60 on x60 passes"
+      (checked [ ("MASTER BALL", 60) ] (S.At_least 60))
+      "ok";
+    case "at least 60 on x59 fails"
+      (checked [ ("MASTER BALL", 59) ] (S.At_least 60))
       "item_storage_missing";
     case "50 of 999"
       (withdrawn [ ("POTION", 1); master ] 50)

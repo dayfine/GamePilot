@@ -52,7 +52,10 @@ let of_request : A.Action_requests.t -> event_effect = function
   | Use_item { on = Some m; _ } ->
       { no_effect with eff_used = member_species m }
   | Give_bag_item { to_; _ } -> { no_effect with eff_used = member_species to_ }
-  | Party_swap (By_species (s, _)) -> { no_effect with eff_used = [ s ] }
+  | Party_swap (By_species (s, _))
+  | Party_swap (By_identity ({ species = Some s; _ }, _)) ->
+      { no_effect with eff_used = [ s ] }
+  | Party_swap (By_identity ({ species = None; _ }, _)) -> no_effect
   | Verify_mail_glitch m -> { no_effect with eff_used = member_species m }
   | Pc_withdraw picks ->
       { no_effect with eff_joined = A.Pc_withdraw_steps.named picks }

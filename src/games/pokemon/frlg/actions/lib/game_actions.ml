@@ -25,10 +25,26 @@ let mart ctx (plan : Mart_plan.t) =
       Mart.run ~log:ctx.log stock (Mart_plan.apply_options ctx.options plan)
   | Error e -> Menu_input.fail ~repeats:true "no_mart_stock" e
 
+let swap_slot ctx (id : R.identity) =
+  let members =
+    Party_summary.read ~log:ctx.log
+      ~read_level:(fun _ -> false)
+      ~read_moves:(Deposit_members.read_moves [ id ])
+      ()
+  in
+  ctx.party :=
+    Party_roster.of_list
+      (List.map (fun (m : Room_policy.member) -> m.species) members);
+  match Deposit_members.resolve (Some members) [ id ] with
+  | Ok [ { Pc_deposit_steps.slot = Some slot; _ } ] -> slot
+  | Ok _ -> Menu_input.fail ~repeats:true "no_member" (R.identity_text id)
+  | Error cause -> raise (Menu_input.Action_failed cause)
+
 let swap ctx (swap : R.swap) =
   let a, b =
     match swap with
     | By_species (s, target) -> (resolve ctx (Species s), target)
+    | By_identity (id, target) -> (swap_slot ctx id, target)
     | Slots (a, b) -> (a, b)
   in
   if a <> b then (

@@ -1,12 +1,15 @@
 module J = Json_field
 
-type swap = By_species of string * int | Slots of int * int
-
 type identity = {
   species : string option;
   slot : int option;
   knows : string list;
 }
+
+type swap =
+  | By_species of string * int
+  | By_identity of identity * int
+  | Slots of int * int
 
 type deposit =
   | Members of string list
@@ -111,17 +114,28 @@ let give_bag_item ~options ~where args =
   let+ item = J.string ~where "item" args in
   Give_bag_item { item; to_ }
 
+let swap_knows ~where args =
+  let* raw = J.field ~where "knows" args in
+  let* moves = J.strings (where ^ "knows") raw in
+  if moves = [] then J.error "%sknows is empty: name one move or more." where
+  else Ok moves
+
 let party_swap ~options ~where args =
   let slot key = Action_args.slot ~where key args in
   let* species = Action_args.species_opt ~options ~where args in
-  match species with
-  | Some species ->
-      let+ target = slot "target_slot" in
-      Party_swap (By_species (species, target))
-  | None ->
-      let* b = slot "slot_b" in
-      let+ a = slot "slot_a" in
-      Party_swap (Slots (a, b))
+  if J.has "knows" args then
+    let* knows = swap_knows ~where args in
+    let+ target = slot "target_slot" in
+    Party_swap (By_identity ({ species; slot = None; knows }, target))
+  else
+    match species with
+    | Some species ->
+        let+ target = slot "target_slot" in
+        Party_swap (By_species (species, target))
+    | None ->
+        let* b = slot "slot_b" in
+        let+ a = slot "slot_a" in
+        Party_swap (Slots (a, b))
 
 let ingame_trade ~where args =
   let* receive = J.string_opt ~where "receive" args in
@@ -256,6 +270,8 @@ let to_string = function
       ^ Option.fold ~none:"" ~some:(fun m -> " on " ^ member_text m) on
   | Give_bag_item { item; to_ } -> "give " ^ item ^ " to " ^ member_text to_
   | Party_swap (By_species (s, n)) -> Printf.sprintf "swap %s to slot %d" s n
+  | Party_swap (By_identity (id, n)) ->
+      Printf.sprintf "swap %s to slot %d" (identity_text id) n
   | Party_swap (Slots (a, b)) -> Printf.sprintf "swap slots %d and %d" a b
   | Mart_sell s -> Mart_sell.describe s
   | Buy_coins p -> Game_corner.describe p

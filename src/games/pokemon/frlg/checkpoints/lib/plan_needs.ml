@@ -38,10 +38,12 @@ let empty =
    member must know the move. *)
 let field_move_users = A.Action_args.field_move_users
 
-let field_move action acc =
-  let move = List.assoc action field_move_users in
+let use_move action acc move =
   if List.mem_assoc move acc.knows then acc
   else { acc with knows = (move, action) :: acc.knows }
+
+let field_move action acc =
+  use_move action acc (List.assoc action field_move_users)
 
 let use_badge action acc =
   match A.Action_args.badge_needed action with
@@ -101,6 +103,11 @@ let of_request stocks action acc : A.Action_requests.t -> acc = function
   | Give_bag_item { item; to_ } ->
       use_item action (use_action_member action acc to_) item
   | Party_swap (By_species (s, _)) -> use_member action acc s
+  | Party_swap (By_identity (id, _)) ->
+      let acc =
+        Option.fold ~none:acc ~some:(use_member action acc) id.species
+      in
+      List.fold_left (fun acc m -> use_move action acc m) acc id.knows
   | Mart_sell s -> use_item action acc s.item
   | Party_swap (Slots _) | Read_caught _ -> acc
   | Buy_coins purchase ->

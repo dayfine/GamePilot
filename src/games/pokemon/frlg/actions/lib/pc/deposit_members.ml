@@ -7,7 +7,8 @@ let needs_read identities =
 
 let read_moves identities species =
   List.exists
-    (fun (i : R.identity) -> i.knows <> [] && i.species = Some species)
+    (fun (i : R.identity) ->
+      i.knows <> [] && (i.species = None || i.species = Some species))
     identities
 
 let no_member (i : R.identity) =
