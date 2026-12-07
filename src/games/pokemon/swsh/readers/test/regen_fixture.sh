@@ -28,6 +28,10 @@
 # - fixtures/y_comm.probes.jsonl from images/y_comm/*.jpg (640x360 run frames,
 #   free-* with the Y-Comm icon, not-* without free control), and
 #   fixtures/y_comm.shifted.probes.jsonl from the same frames colour-shifted.
+# - fixtures/area_banner.probes.jsonl from images/area_banner/*.jpg (640x360
+#   run frames, <area>-<n> with the settled banner, not-* without it or with
+#   it sliding in or fading out), and fixtures/area_banner.shifted.probes.jsonl
+#   from the same frames colour-shifted.
 #
 #   sh games/pokemon/swsh/readers/test/regen_fixture.sh   (from src/)
 set -eu
@@ -102,3 +106,15 @@ images=$(cd "$work/y_comm_shifted" && for s in *; do for f in $y_comm_frames; do
 # shellcheck disable=SC2086
 (cd "$work/y_comm_shifted" && "$tool" --spec ../y_comm.json --viewport native $images) \
   > "$here/fixtures/y_comm.shifted.probes.jsonl"
+mkdir -p "$work/area_banner"
+cp "$here"/images/area_banner/*.jpg "$work/area_banner"
+"_build/default/$here/write_probe_spec.exe" area_banner > "$work/area_banner.json"
+(cd "$work/area_banner" && "$tool" --spec ../area_banner.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/area_banner.probes.jsonl"
+banner_frames=$(cd "$work/area_banner" && ls *.jpg)
+# shellcheck disable=SC2086
+(cd "$work/area_banner" && $shift_python "$repo/dev/reader_fixtures/shift_frame.py" ../area_banner_shifted $banner_frames)
+images=$(cd "$work/area_banner_shifted" && for s in *; do for f in $banner_frames; do echo "$s/$f"; done; done)
+# shellcheck disable=SC2086
+(cd "$work/area_banner_shifted" && "$tool" --spec ../area_banner.json --viewport native $images) \
+  > "$here/fixtures/area_banner.shifted.probes.jsonl"
