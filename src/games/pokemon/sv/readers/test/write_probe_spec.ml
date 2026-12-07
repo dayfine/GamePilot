@@ -16,7 +16,9 @@
    [pokecenter-icons], the map's Pokémon Center icons
    ({!Sv_readers.Map_pokecenter_icons}); given [ride], the
    main menu's ride row ({!Sv_readers.Ride_indicator}) and the dialog box
-   ({!Sv_readers.Dialog_box}); given [dex-rewards], the readers of the
+   ({!Sv_readers.Dialog_box}); given [battle-menu], the action and move
+   menus' rows ({!Sv_readers.Battle_menu}, {!Sv_readers.Battle_move_menu});
+   given [dex-rewards], the readers of the
    Pokédex rewards and Exp. Candy program but the counts' grey pixels
    ({!Sv_readers.Pokedex_screen}'s colours, {!Sv_readers.Menu_rows},
    {!Sv_readers.Bag_screen}, {!Sv_readers.Dialog_box}, {!Sv_readers.Yes_no},
@@ -122,6 +124,10 @@ let () =
         @ Sv_readers.Menu_highlight.probes ~picture:native
         @ Sv_readers.Dialog_box.probes ~picture:native
         @ Sv_readers.Yes_no.probes ~picture:native)
+  | [| _; "battle-menu" |] ->
+      print
+        (Sv_readers.Battle_menu.probes ~picture:native
+        @ Sv_readers.Battle_move_menu.probes ~picture:native)
   | [| _; "dex-rewards" |] -> print (dex_rewards_probes ~gray:false)
   | [| _; "dex-counts" |] -> print (dex_rewards_probes ~gray:true)
   | [| _; tag |] -> print (new_game_probes tag)
@@ -129,5 +135,5 @@ let () =
       prerr_endline
         "usage: write_probe_spec TAG | settings [LANGUAGE] ROW VALUE | \
          map-tutorial [LANGUAGE] | starter | radar | map-region | \
-         map-place-menu | pokecenter-icons | ride | dex-rewards | dex-counts | \
-         remember-moves"
+         map-place-menu | pokecenter-icons | ride | battle-menu | dex-rewards \
+         | dex-counts | remember-moves"
