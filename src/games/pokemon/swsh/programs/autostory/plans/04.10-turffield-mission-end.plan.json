@@ -1,0 +1,48 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts just south of the third pen's mat, where 04.09 saves after the bales fell. North over the mat to the hedge wall beside the steps, a step west into the steps' lane, then up the green stairs to the gym's exit, where \"Gym mission cleared!\" plays; the scene cuts to the tunnel before Milo's pitch, where control returns and the X menu opens.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.10-turffield-mission-end",
+    "title": "Climb out of Turffield's Gym mission into the tunnel before Milo's pitch",
+    "events": [
+      {
+        "id": "to_steps_wall",
+        "kind": "walk",
+        "why": "North over the third pen's mat until the hedge wall just east of the steps' lane stops the player.",
+        "args": {
+          "legs": [
+            [0, 8000]
+          ],
+          "end": "wall"
+        }
+      },
+      {
+        "id": "up_the_stairs",
+        "kind": "walk",
+        "why": "A step west into the steps' lane, then north up the green stairs to the exit, until \"Gym mission cleared!\" shows. The stairs' camera follows the climb, so the walk holds its time without the stall check.",
+        "args": {
+          "legs": [
+            [270, 500],
+            [0, 12000]
+          ],
+          "end": "dialog",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "to_tunnel",
+        "kind": "mash_until_overworld",
+        "why": "A through the mission's end until control returns in the tunnel before Milo's pitch.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}

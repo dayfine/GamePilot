@@ -74,10 +74,10 @@ type game_steps = {
 val walk :
   game_steps ->
   name:string ->
-  from:Sv_rules.Walk_args.travel ->
+  from:Travel_change.tracked ->
   ends_on_foot:bool ->
   Sv_rules.Walk_args.t ->
-  (Sv_rules.Walk_args.travel, Engine_run.Failure.cause) result
+  (Travel_change.tracked, Engine_run.Failure.cause) result
 (** The walk from [from]: its [by] ({!Travel_change.outcome}), [recenter], path
     and end; returns how the player travels after it (on foot through a door, or
     with [ends_on_foot] unless it ends in a battle). Routes and ride legs fight

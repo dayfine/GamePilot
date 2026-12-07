@@ -424,11 +424,19 @@ let forward ?until (by : Sv_rules.Walk_args.travel) : Sv_rules.Walk_args.t =
 
 let travel_printer = Sv_rules.Walk_args.travel_name
 
+(* A walk from a known travel; how it ends, which a walk always knows. *)
+let walk_known steps ~name ~from ~ends_on_foot walk =
+  WT.walk steps ~name ~from:(Sv_walk.Travel_change.Known from) ~ends_on_foot
+    walk
+  |> Result.map (function
+       | Sv_walk.Travel_change.Known travel -> travel
+       | Maybe_mounted -> assert_failure "a walk ended Maybe_mounted")
+
 let walks_to ?until ~from ?riding ?(ends_on_foot = false) by ~sends ~after _ =
   let riding = Option.value riding ~default:(Sv_rules.Walk_args.mounted from) in
   let steps, sent = recording_game_steps ~riding () in
   assert_that
-    (WT.walk steps ~name:"w" ~from ~ends_on_foot (forward ?until by))
+    (walk_known steps ~name:"w" ~from ~ends_on_foot (forward ?until by))
     (is_ok_and_holds (equal_to ~printer:travel_printer after));
   assert_that !sent (equal_to ~printer:sent_printer sends)
 
@@ -444,7 +452,7 @@ let test_jump_holds_b _ =
       until = None;
     }
   in
-  ignore (WT.walk steps ~name:"w" ~from:Ride ~ends_on_foot:false walk);
+  ignore (walk_known steps ~name:"w" ~from:Ride ~ends_on_foot:false walk);
   assert_that !sent (equal_to ~printer:sent_printer [ Jump { hold_ms = 1600 } ])
 
 (* A dash leg south: the minimap's N reads pi, so the camera faces south
@@ -468,7 +476,7 @@ let dash_south ?(ends_on_foot = false) ~from ~walk_ms ~sends ~after _ =
     }
   in
   assert_that
-    (WT.walk steps ~name:"w" ~from ~ends_on_foot walk)
+    (walk_known steps ~name:"w" ~from ~ends_on_foot walk)
     (is_ok_and_holds (equal_to ~printer:travel_printer after));
   assert_that !sent (equal_to ~printer:sent_printer sends)
 
@@ -501,8 +509,26 @@ let dash_cases =
           ~after:Ride;
   ]
 
+(* A ride walk, then another event (a titan battle), then a ride walk: the
+   second reads the ride row, as the battle may have left the player on foot
+   ([riding] after it). *)
+let ride_after_event ~riding ~sends _ =
+  let steps, sent = recording_game_steps ~riding () in
+  let module TC = Sv_walk.Travel_change in
+  let from = TC.after_other_event (Known Ride) in
+  assert_that
+    (WT.walk steps ~name:"w" ~from ~ends_on_foot:false (forward Ride))
+    (is_ok_and_holds (equal_to (TC.Known Ride)));
+  assert_that !sent (equal_to ~printer:sent_printer sends)
+
 let travel_cases =
   [
+    "a ride walk after a battle that left the player on foot mounts"
+    >:: ride_after_event ~riding:false
+          ~sends:(menu_read @ [ mount; Stick { hold_ms = 2000 } ]);
+    "a ride walk after a battle that kept the ride presses no Plus"
+    >:: ride_after_event ~riding:true
+          ~sends:(menu_read @ [ Stick { hold_ms = 2000 } ]);
     "a jump stick move holds B with the stick" >:: test_jump_holds_b;
     "on foot, a ride walk mounts first (the menu read, Plus, 1.5 s)"
     >:: walks_to ~from:On_foot Ride
@@ -545,7 +571,7 @@ let travel_cases =
 let mount_refused _ =
   let steps, sent = recording_game_steps ~refuse:true () in
   let result =
-    WT.walk steps ~name:"ride_on_bridge" ~from:On_foot ~ends_on_foot:false
+    walk_known steps ~name:"ride_on_bridge" ~from:On_foot ~ends_on_foot:false
       (forward Ride)
     |> Result.map_error (fun (c : Engine_run.Failure.cause) ->
            (c.code, String.starts_with ~prefix:"SV ride_on_bridge: " c.detail))
@@ -564,7 +590,7 @@ let mount_refused _ =
 let get_off_refused _ =
   let steps, sent = recording_game_steps ~refuse:true ~ride:None () in
   assert_that
-    (WT.walk steps ~name:"w" ~from:Ride ~ends_on_foot:false (forward On_foot))
+    (walk_known steps ~name:"w" ~from:Ride ~ends_on_foot:false (forward On_foot))
     (is_ok_and_holds (equal_to ~printer:travel_printer On_foot));
   assert_that (squash !sent)
     (equal_to ~printer:sent_printer
@@ -574,7 +600,7 @@ let recentered _ =
   let steps, sent = recording_game_steps () in
   let walk = { (forward Ride) with recenter = true } in
   assert_that
-    (WT.walk steps ~name:"w" ~from:On_foot ~ends_on_foot:false walk)
+    (walk_known steps ~name:"w" ~from:On_foot ~ends_on_foot:false walk)
     (is_ok_and_holds (equal_to ~printer:travel_printer Ride));
   assert_that !sent
     (equal_to ~printer:sent_printer
@@ -596,7 +622,7 @@ let dismount_event ?scene ~riding ~sends _ =
 let scene_ends_walk _ =
   let steps, sent = recording_game_steps ~scene:Scene_after_stick () in
   assert_that
-    (WT.walk steps ~name:"w" ~from:Ride ~ends_on_foot:true (forward Ride))
+    (walk_known steps ~name:"w" ~from:Ride ~ends_on_foot:true (forward Ride))
     (is_ok_and_holds (equal_to ~printer:travel_printer Ride));
   assert_that !sent
     (equal_to ~printer:sent_printer [ Stick { hold_ms = 2000 }; X ])
@@ -606,7 +632,7 @@ let scene_ends_walk _ =
 let menu_never_opens _ =
   let steps, sent = recording_game_steps ~x_dropped:true () in
   let result =
-    WT.walk steps ~name:"w" ~from:On_foot ~ends_on_foot:false (forward Ride)
+    walk_known steps ~name:"w" ~from:On_foot ~ends_on_foot:false (forward Ride)
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
   in
   assert_that result
@@ -705,7 +731,7 @@ let leg_resumes_after_a_battle _ =
     leg_game_steps g ~cut_ms:4_000 ~after_cut:(fun g -> g.battle <- true)
   in
   assert_that
-    (WT.walk steps ~name:"w" ~from:Ride ~ends_on_foot:false ride_leg_south)
+    (walk_known steps ~name:"w" ~from:Ride ~ends_on_foot:false ride_leg_south)
     (is_ok_and_holds (equal_to ~printer:travel_printer Ride));
   assert_that g.holds (equal_to ~printer:holds_printer [ 10_000; 6_000 ]);
   assert_that
@@ -723,7 +749,7 @@ let leg_interrupted_again_and_again _ =
   let g = leg_game ~cuts:10 in
   let steps = leg_game_steps g ~cut_ms:100 ~after_cut:ignore in
   assert_that
-    (WT.walk steps ~name:"w" ~from:Ride ~ends_on_foot:false ride_leg_south
+    (walk_known steps ~name:"w" ~from:Ride ~ends_on_foot:false ride_leg_south
     |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code))
     (is_error_and_holds (equal_to ~printer:Fun.id "leg_interrupted"));
   assert_that g.holds
@@ -747,7 +773,7 @@ let leg_ends_at_a_talk _ =
     }
   in
   assert_that
-    (WT.walk steps ~name:"w" ~from:Ride ~ends_on_foot:false walk)
+    (walk_known steps ~name:"w" ~from:Ride ~ends_on_foot:false walk)
     (is_ok_and_holds (equal_to ~printer:travel_printer Ride));
   assert_that g.holds (equal_to ~printer:holds_printer [ 10_000 ]);
   assert_that g.presses (equal_to ~printer:sent_printer [])
@@ -760,7 +786,7 @@ let leg_on_foot_runs_through _ =
     { steps with race = (fun _ ~stop:_ -> assert_failure "no race on foot") }
   in
   assert_that
-    (WT.walk steps ~name:"w" ~from:On_foot ~ends_on_foot:false
+    (walk_known steps ~name:"w" ~from:On_foot ~ends_on_foot:false
        { ride_leg_south with by = On_foot })
     (is_ok_and_holds (equal_to ~printer:travel_printer On_foot));
   assert_that g.holds (equal_to ~printer:holds_printer [ 10_000 ])

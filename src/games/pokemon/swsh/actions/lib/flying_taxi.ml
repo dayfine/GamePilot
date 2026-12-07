@@ -48,6 +48,7 @@ let known_places =
       name = "motostoke_west_pokemon_center";
       coordinates = { x = 680; y = 846 };
     };
+    { name = "hulbury"; coordinates = { x = 1359; y = 540 } };
   ]
 
 let cursor_px_per_ms = 1.6

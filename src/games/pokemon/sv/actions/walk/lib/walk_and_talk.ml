@@ -257,8 +257,7 @@ let walk_on steps ~name ~travel ~ends_on_foot
   let after : Walk.travel = if until = Some Enter_door then On_foot else by in
   let off = ends_on_foot && until <> Some Battle in
   let last : Walk.travel = if off then On_foot else after in
-  Travel_change.unless_talk (travel ~from:after ~into:last) ~kept:after
-    (fun () -> Ok last)
+  Travel_change.after_walk travel ~walked:after ~into:last
 
 let walk steps ~name ~from ~ends_on_foot (w : Walk.t) =
   let travel =

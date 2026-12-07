@@ -1,0 +1,45 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts on Route 5 just past the interviewer, where 04.12 saves. East along the road past the Pok\u00e9mon Nursery to the foot of the long bridge, where two Team Yell grunts are after a man's bike; they battle the player one after the other (the lead's move cursor goes to Power Gem first), and the man hands over the Rotom Bike. Ends in control beside him at the bridge's west end.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.13-route-5-rotom-bike",
+    "title": "Chase Team Yell off the Rotom Bike on Route 5",
+    "events": [
+      {
+        "id": "to_team_yell",
+        "kind": "walk_clearing_battles",
+        "why": "East along Route 5 past the Pok\u00e9mon Nursery to the bridge, until Team Yell's scene starts.",
+        "args": {
+          "legs": [
+            [90, 18000]
+          ],
+          "end": "dialog",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "choose_power_gem",
+        "kind": "game_action",
+        "action": "choose_move",
+        "why": "A through the scene to the first grunt's battle menu. The move cursor starts on Psycho Cut, the lead's move used last, which cannot touch the grunts' Dark-type Pok\u00e9mon; go up two to Power Gem. Later turns' A keep it.",
+        "args": {
+          "up": 2
+        }
+      },
+      {
+        "id": "team_yell",
+        "kind": "mash_until_overworld",
+        "why": "A through the two grunts' battles one after the other (the lead is expected to sweep) and the Rotom Bike, until control returns. It is also the end check.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}

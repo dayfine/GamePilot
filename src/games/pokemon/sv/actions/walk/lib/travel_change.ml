@@ -16,6 +16,11 @@ let refused_close_limit_ms = 10_000
 let close_gap_ms = 800
 
 type outcome = Ready | Talk_started
+type tracked = Known of Walk.travel | Maybe_mounted
+
+let after_other_event = function
+  | Known travel when Walk.mounted travel -> Maybe_mounted
+  | tracked -> tracked
 
 (* What the main menu shows: its ride row, the menu opened and closed again,
    or a dialog box in its place, left on screen. *)
@@ -88,14 +93,15 @@ let after_need ~press = function
   | No_plus -> Ok Ready
   | Plus -> Result.map (fun () -> Ready) (press ())
 
-let change steps ~log ~(from : Walk.travel) ~(into : Walk.travel) =
+let change steps ~log ~(from : tracked) ~(into : Walk.travel) =
   let mounted = Walk.mounted into in
-  if Walk.mounted from = mounted then Ok Ready
-  else
-    let* need = needs_plus steps ~log ~mounted in
-    after_need need ~press:(fun () ->
-        if mounted then mount steps ~log ~into
-        else get_off steps ~log "by on_foot: Plus.")
+  match from with
+  | Known travel when Walk.mounted travel = mounted -> Ok Ready
+  | Known _ | Maybe_mounted ->
+      let* need = needs_plus steps ~log ~mounted in
+      after_need need ~press:(fun () ->
+          if mounted then mount steps ~log ~into
+          else get_off steps ~log "by on_foot: Plus.")
 
 let dismount_release_ms = 1500
 
@@ -110,3 +116,7 @@ let unless_talk result ~kept next =
   | Ok Ready -> next ()
   | Ok Talk_started -> Ok kept
   | Error e -> Error e
+
+let after_walk change ~walked ~into =
+  unless_talk (change ~from:(Known walked) ~into) ~kept:(Known walked)
+    (fun () -> Ok (Known into))
