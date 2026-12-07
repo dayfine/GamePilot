@@ -151,9 +151,11 @@ let test_empty_pen_ends_after_one_sweep _ =
   assert_that (searched logs) (equal_to false);
   (* The look that finds the sweep done is a ninth step. *)
   has_line logs "SwSh herd: the pen is empty after 1 sweeps, 9 steps";
-  match result with
-  | Ok s -> assert_that (s.sweeps, s.steps, s.cleared) (equal_to (1, 9, 0))
-  | Error c -> assert_failure c.detail
+  assert_that
+    (Result.map
+       (fun (s : Herd.summary) -> (s.sweeps, s.steps, s.cleared))
+       result)
+    (is_ok_and_holds (equal_to (1, 9, 0)))
 
 (* The second lane, after the step east to its column: as the first. *)
 let first_lane_north = List.filteri (fun i _ -> i >= 2) empty_lane
