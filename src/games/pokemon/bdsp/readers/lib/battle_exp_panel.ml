@@ -10,19 +10,11 @@ type target = {
   max_stddev_sum : float;
 }
 
-(* Colours from console A's capture of the panel after the 2026-11-29 Latios
-   catch (test/images/catch/exp-panel-latios.png), as channel shares (each
-   over r + g + b).
-
-   Headroom, as share distance, on the catch fixtures (through the daemon's
-   probe_images, every shift of regen_fixture.sh included): the panel reads
-   0.033 or less off the card, 0.024 off the strip and 0.017 off the floor.
-   The other screens (the caught dialog, a ball shake, the Electrode lead's
-   action menu) read 0.109 or more off the card and 0.174 off the strip; the
-   floor's nearest, 0.045, is a white dialog or HUD over the field, whose
-   stddev (176 or more, the panel's 22 or less; limit 60) rules it out. The
-   card's and strip's limits are under half the nearest other screen and well
-   over the panel's own. *)
+(* Colours of the panel (test/images/catch/exp-panel-latios.png), as channel
+   shares (each over r + g + b). Headroom, as share distance, shifts
+   included: the panel reads 0.033 or less off its card and strip, other
+   screens 0.109 or more; a white dialog near the floor's colour is ruled out
+   by its stddev (176 or more against the panel's 22, limit 60). *)
 let card : target =
   {
     id = "bdsp_exp_card";

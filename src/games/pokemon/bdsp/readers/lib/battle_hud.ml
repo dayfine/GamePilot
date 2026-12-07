@@ -65,22 +65,16 @@ let sleep_badge : color_target =
   }
 
 (* The Paralysis pill sits where the Sleep pill does, in place of the foe's
-   level (BDSP cross-fades the level and the pill). No console capture of it
-   exists yet. Its colour comes from the badge art (Bulbapedia's
-   ParalysisIC_BDSP.png: a yellow pill, (255, 207, 0) to (255, 187, 0), with
-   a dark bolt and text) taken through console A's capture card as the Sleep
-   pill is: ASLEEP's art fill (134, 196, 255) reads (146, 209, 255) in the
-   2026-11-29 Latios capture, red and green about 8% up, blue clipped.
-   dev/reader_fixtures/bdsp_status_badge.py recolours that real Sleep pill
-   with the Paralysis fill so taken, (255, 221, 0)
-   (test/images/status/foe-par-latios.png); the box reads (213, 187, 28), the
-   shares below.
+   level (BDSP cross-fades the level and the pill). Its colour comes from the
+   badge art (Bulbapedia's ParalysisIC_BDSP.png, a yellow pill) shifted as the
+   capture card shifts the Sleep pill's art (red and green about 8% up, blue
+   clipped): the fixture test/images/status/foe-par-latios.png is a real Sleep
+   pill recoloured so (dev/reader_fixtures/bdsp_status_badge.py).
 
-   Headroom, as share distance (test_status_captures, through the daemon's
-   probe_images, every shift of shift_frame.py): the drawn pill 0.031 or
-   less, the real Sleep pill 0.433 or more, the healthy plate's white 0.316 or
-   more. The art's own deeper yellow, unscaled, would read about 0.09 off.
-   0.15 holds both and stays under half the nearest other.
+   Headroom, as share distance, shifts included: the drawn pill 0.031 or less,
+   the Sleep pill and the healthy plate 0.316 or more; the art's own deeper
+   yellow would read about 0.09. 0.15 holds both and stays under half the
+   nearest other.
    TODO(test): a console capture of a paralysed foe, since the pill here is
    drawn. *)
 let paralysis_badge : color_target =
@@ -160,23 +154,16 @@ let cursor_right_x = 0.981
 let cursor_right_width = 0.013
 
 (* The cursor's bracket corners are red to orange L shapes in a white outline,
-   from (255, 74, 55) at the top to (255, 143, 51) at the foot on console A.
-   Counting white told the bracket from the Groudon chamber's red ground but
-   not from a cloudy sky (Ramanas Park, 2026-11-29): white behind an unlit
-   row's corners read Pokémon while the cursor was on Fight. The test counts
-   the bracket's orange: red over blue and over green, and green over blue,
+   from (255, 74, 55) at the top to (255, 143, 51) at the foot. Counting white
+   would not tell the bracket from a cloudy sky behind an unlit row's corners.
+   The test counts the bracket's orange: red over blue and over green, and green over blue,
    which no white, grey or sky passes, and which keeps out the Fight button's
    red (green about blue) and the Bag button's yellow (red near green).
 
-   Headroom, as a share of a corner box: on the fixtures
-   (test/images/battle/, through the daemon's probe_images, every shift of
-   regen_fixture.sh included) a lit corner reads 0.102 or more, an unlit one
-   0.000. On 185 console A frames with the menu shown (the fixtures, the
-   Latios failure.png and 180 saved frames of earlier battles), counted the same
-   way offline, as captured and shifted: lit 0.092 or more, unlit 0.000. Green
-   over blue is the tight one: at 30 a reddish Pokémon behind row 3 reached
-   0.056 shifted, at 45 lit corners fell to 0.082. The share needed, 0.04, is
-   under half the least lit one. *)
+   Headroom, as a share of a corner box, shifts included: lit 0.092 or more,
+   unlit 0.000. Green over blue is the tight one: at 30 a reddish Pokémon
+   behind a row reaches 0.056, at 45 lit corners fall to 0.082.
+   The share needed, 0.04, is under half the least lit one. *)
 let bracket_orange : Wire.Line_shares.test =
   [
     { weights = (1, 0, -1); op = Greater; value = 150 };

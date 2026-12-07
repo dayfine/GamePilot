@@ -14,8 +14,8 @@ let max_row = 20
 let full_restore = "Full Restore"
 let max_potion = "Max Potion"
 
-(* Console A's Medicine pocket (2026-11-29): Potion, Fresh Water, Super
-   Potion, Hyper Potion, Max Potion, Full Restore. *)
+(* A Medicine pocket holding Potion, Fresh Water, Super Potion, Hyper Potion,
+   Max Potion, Full Restore. *)
 let default_max_potion_row = 4
 let default_full_restore_row = 5
 let ( let* ) = Result.bind

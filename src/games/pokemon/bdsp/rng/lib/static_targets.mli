@@ -47,11 +47,10 @@ type t = {
       (** Advances from the confirm press to the encounter's generation, counted
           from the advance at the confirm on the chamber timeline that keeps
           running from the [1PK] anchor through the cry dialog (the [continuous]
-          trigger model). 85 by default, from eight Latios/Latias console
-          attempts (2026-11-29); 87 for Groudon, the one value that fits both of
-          its two attempts logged with a Pokemon blink phase (2026-11-27). Both
-          are fitted with [advance_offset] 0. Other targets keep the default
-          until a console run measures them. *)
+          trigger model). 85 by default, fitted on Latios/Latias attempts; 87
+          for Groudon, the one value that fits its attempts logged with a
+          Pokemon blink phase. Both are fitted with [advance_offset] 0; other
+          targets take the default. *)
 }
 (** One verified static encounter target. *)
 

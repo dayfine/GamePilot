@@ -20,12 +20,9 @@ let settings =
     min_rolls = 2;
   }
 
-(* Console A's eye, template top-left corners at 1080p (wire logs of
-   2026-11-27 and 11-29): Groudon's and Kyogre's pedestal and chamber at
-   x 960-967, y 734-746; the Soul room's pedestal at x 962-969, y 732-752 (two
-   standing tiles) and, a save one tile further south (run frames of
-   2026-11-29, testing-11), at x 966-969, y 825-827; its chamber at x 966-970,
-   y 586-589. Templates are 18 wide and up to 30 tall. The box takes in both
+(* The eye's template top-left corners at 1080p lie within x 960-970 and
+   y 586-827 across the rooms (a player one tile nearer the camera included).
+   Templates are 18 wide and up to 30 tall. The box takes in both
    eyes and an 89x87 site around either (Eye_blink_sites) wherever they sit in
    that range, with room for other rooms and looks: x 864-1056, y 540-929.
    Above it hovers the Soul chamber's Latios or Latias; its bottom rows hold

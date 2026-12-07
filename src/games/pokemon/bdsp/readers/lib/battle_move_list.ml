@@ -1,8 +1,7 @@
 module PB = Switch.Picture_box
 module SC = Switch.Solid_color
 
-(* Geometry on console A's 1920x1080 capture of the Latios run
-   battle-catch-testing-13 (2026-11-29, test/images/moves/): the rows' PP cells
+(* Geometry at 1920x1080 (test/images/moves/): the rows' PP cells
    span x 1752..1890, their tops at y 612, 729, 846 and 963 (117 apart), each
    87 tall, the number at y top+33..top+63. The cell's band above the number
    and the number's box both stay clear of the cursor's bracket corners
@@ -32,7 +31,7 @@ let band_id row = Printf.sprintf "bdsp_move_cell_%d" row
 let number_id row = Printf.sprintf "bdsp_move_pp_%d" row
 
 (* The PP number's red at none left, (206..241, 56..113, 58..95) at its core
-   on console A: red far over green, green and blue close. Yellow (red near
+   red far over green, green and blue close. Yellow (red near
    green) and orange (green far over blue) do not pass. *)
 let pp_red : Wire.Line_shares.test =
   [
@@ -55,7 +54,7 @@ let number_probe ~picture row =
            ~test:pp_red))
 
 (* The Y button's blue square on the move-info badge above the list, left of
-   its white Y: (83, 154, 225) on console A. The action menu shows the X
+   its white Y: (83, 154, 225). The action menu shows the X
    button's square there instead, the same blue: the PP cells tell them apart
    (the Fight button's red lies where row 0's cell is). The badge keeps a
    white sky or a move's flash behind the cells from reading as the list. *)
@@ -75,7 +74,7 @@ let probes ~picture =
 
 (* Headroom on the fixtures (test/images/moves/, through the daemon's
    probe_images, every shift of regen_fixture.sh included):
-   - a cell's band (248 on console A) adds up to 668 or more with stddevs of
+   - a cell's band (248) adds up to 668 or more with stddevs of
      12.2 or less on the list; the action menu's Fight and Pokémon buttons
      there read 497 or less with stddevs of 58 or more;
    - the badge reads 0.036 or less off its shares on the list, a move's flash

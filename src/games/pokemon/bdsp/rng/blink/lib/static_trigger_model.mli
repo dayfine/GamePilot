@@ -17,8 +17,8 @@
     model follows Project_Xs, whose [1PK] re-identification starts the timeline
     at once from the re-identified state with no countdown and counts the final
     A on it ([docs/design/BDSP-Static-Legendary-RNG.md], section 3.3). Console
-    attempts on 2026-11-27 and 2026-11-29 fit it with one constant delay per
-    target where the reset model needed the delay to wander. *)
+    attempts fit it with one constant delay per target where the reset model
+    needs the delay to wander. *)
 
 (** Which timeline the final confirm is counted on. *)
 type t =

@@ -20,10 +20,9 @@ type place =
 val capture_box : Wire.box
 (** The one box the eye is looked for in, in every room and for every target:
     about the middle tenth of the frame's width, from half way down to 0.86 of
-    its height. It holds the player's whole face wherever console A's rooms have
-    framed it (Groudon's, Kyogre's and the Soul Slate's pedestals and chambers),
-    including a player one tile nearer the camera than usual at the Soul room's
-    tablet. *)
+    its height. It holds the player's whole face wherever the rooms frame it
+    (Groudon's, Kyogre's and the Soul Slate's pedestals and chambers), including
+    a player one tile nearer the camera than usual at the Soul room's tablet. *)
 
 val cut_on_first_use : picture:Wire.box -> id:string -> place:place -> t
 (** A target cut from the frames of {!capture_box} the first time {!target} asks

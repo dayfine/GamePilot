@@ -102,7 +102,7 @@ let medicine_target_white = "bdsp_medicine_target_white"
 let medicine_target_border = "bdsp_medicine_target_border"
 
 (* How far blue may fall below red and green in the prompt's white. The prompt
-   is neutral white (253, 253, 253 on console A); the item description it
+   is neutral white (253, 253, 253); the item description it
    covers is cream (255, 255, 234), blue 21 below. A neutral test rather than
    a floor on blue keeps the prompt through a dimmer capture card (x0.9, blue
    228) and a blue channel 12 lower (gap 12, 2 left). *)
