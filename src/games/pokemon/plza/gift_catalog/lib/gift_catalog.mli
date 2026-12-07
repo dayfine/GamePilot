@@ -6,13 +6,13 @@
     has no Mystery Gift program. *)
 
 type date = { year : int; month : int; day : int }
-(** A calendar day, as ISO writes it (2026-11-25). *)
+(** A calendar day, as ISO writes it ([YYYY-MM-DD]). *)
 
 val date_of_string : string -> (date, string) result
 (** ["YYYY-MM-DD"], a real day (30 February is refused). *)
 
 val date_to_string : date -> string
-(** ["2026-11-25"]. *)
+(** Formats as ["YYYY-MM-DD"]. *)
 
 val compare_date : date -> date -> int
 (** Earlier days first. *)
@@ -65,7 +65,7 @@ val expired : today:date -> gift -> bool
 
 val skipped_line : gift -> string
 (** The log line of a gift {!expired} skips:
-    ["Skipping xerneas-30th: its last day was 2027-01-07."] *)
+    ["Skipping <id>: its last day was YYYY-MM-DD."] *)
 
 val line : gift -> string
 (** The gift for the run's log: id, name, how and last day. *)

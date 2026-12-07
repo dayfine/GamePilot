@@ -115,9 +115,9 @@ let position = Postconditions.position
 let end_place _ = None
 let can_change _ _ = true
 
-(* Measured on 02.01 (2026-12-05): 50 ms of full tilt moved the station clock
-   122 px and the shortest tap (30 ms) about 60 px. Aim a little short so a tap
-   does not overshoot; the next tap closes the rest. *)
+(* 50 ms of full tilt moves the camera about 122 px and the shortest tap
+   (30 ms) about 60 px. Aim a little short so a tap does not overshoot; the
+   next tap closes the rest. *)
 let camera_tap_rate : Camera_aim.tap_rate =
   {
     ms_per_hundred_px = 35;
