@@ -17,3 +17,6 @@ repo src/games/pokemon/frlg/readers/test/images/mgba/pc-deposit-lavender/16-back
 repo src/games/pokemon/frlg/readers/test/images/mgba/pc-deposit-lavender/18-out2.png|pc/18-out2__overworld.png
 repo src/games/pokemon/frlg/readers/test/images/mgba/ace-setup/box1_withdraw_menu_mimien_antidote.png|pc/withdraw-menu-mimien__monmenu-cursor0.png
 repo src/games/pokemon/frlg/readers/test/images/mgba/ace-setup/box1_withdraw_menu_magikarp.png|pc/withdraw-menu-magikarp__monmenu-cursor0.png
+repo src/games/pokemon/frlg/readers/test/images/mgba/pc-snow-wallpaper/snow-boxgrid.png|pc/snow-boxgrid__boxgrid.png
+repo src/games/pokemon/frlg/readers/test/images/mgba/pc-snow-wallpaper/snow-monmenu.png|pc/snow-monmenu__monmenu-cursor0.png
+repo src/games/pokemon/frlg/readers/test/images/mgba/pc-snow-wallpaper/snow-yesno.png|pc/snow-yesno__yesno-cursor1.png

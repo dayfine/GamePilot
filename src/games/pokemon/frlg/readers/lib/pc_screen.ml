@@ -195,22 +195,39 @@ type white_box = { min_sum : float; max_stddev_sum : float }
 (* The message box: white, with its text in the patch. *)
 let message : white_box = { min_sum = 500.; max_stddev_sum = 40. }
 
-let box_screen m =
+let mon_menu_cursor m =
+  match arrow_row m mon_rows with
+  | Some row -> Some row
+  | None -> arrow_row m withdraw_rows
+
+let mon_menu m =
   if is_popup_white m "pc.mon_menu" then
-    {
-      screen = Mon_menu;
-      cursor =
-        (match arrow_row m mon_rows with
-        | Some row -> Some row
-        | None -> arrow_row m withdraw_rows);
-    }
-  else if is_popup_white m "pc.yes_no" then
-    { screen = Yes_no; cursor = arrow_row m yes_no_rows_boxes }
-  else if holds m "pc.chooser" (solid chooser_yellow) then
-    { screen = Box_chooser; cursor = None }
-  else if holds m "pc.party_panel" (solid party_teal) then
-    { screen = Party_panel; cursor = party_panel_cursor m }
-  else { screen = Box_grid; cursor = None }
+    Option.map
+      (fun row -> { screen = Mon_menu; cursor = Some row })
+      (mon_menu_cursor m)
+  else None
+
+let yes_no m =
+  if is_popup_white m "pc.yes_no" then
+    Option.map
+      (fun row -> { screen = Yes_no; cursor = Some row })
+      (arrow_row m yes_no_rows_boxes)
+  else None
+
+(* Mon_menu and Yes_no both require a visible cursor arrow beside their white
+   patch, so a pure-white wallpaper (Snow) with no popup stays Box_grid, and a
+   YES/NO over Snow still reads when pc.mon_menu also sits on white snow. *)
+let box_popup m = match mon_menu m with Some _ as v -> v | None -> yes_no m
+
+let box_screen m =
+  match box_popup m with
+  | Some v -> v
+  | None ->
+      if holds m "pc.chooser" (solid chooser_yellow) then
+        { screen = Box_chooser; cursor = None }
+      else if holds m "pc.party_panel" (solid party_teal) then
+        { screen = Party_panel; cursor = party_panel_cursor m }
+      else { screen = Box_grid; cursor = None }
 
 let other = { screen = Other; cursor = None }
 
