@@ -116,9 +116,10 @@ let test_enter_door_side_step_and_fail _ =
 let test_talk_probe_side_steps_and_fails _ =
   let submits = ref 0 in
   let races = ref 0 in
+  let talking = ref false in
   let steps : SW.game_steps =
     {
-      read_screen = (fun () -> { dialog = false; overworld = true });
+      read_screen = (fun () -> { dialog = !talking; overworld = true });
       submit = (fun _ -> incr submits);
       now = (fun () -> 0.);
       failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
@@ -136,14 +137,58 @@ let test_talk_probe_side_steps_and_fails _ =
     assert_that (presses_a cs) (equal_to true);
     assert_that (stop SW.{ dialog = true; overworld = true }) (equal_to true);
     assert_that (stop SW.{ dialog = false; overworld = true }) (equal_to false);
-    !races = 2
+    talking := !races = 2;
+    !talking
   in
   assert_that (SW.talk_probe ~race:race_second steps) (equal_to (Ok ()));
   assert_that !submits (equal_to ~printer:string_of_int 1);
+  talking := false;
   match SW.talk_probe ~race:(fun _ ~stop:_ -> false) steps with
   | Ok () -> assert_failure "expected walk_failed"
   | Error (c : Engine_run.Failure.cause) ->
       assert_that c.code (equal_to "walk_failed")
+
+(* A wild battle that cuts into a talk probe stops it, and the probe fails with
+   the battle on screen for the caller to fight. *)
+let test_talk_probe_stops_at_a_battle _ =
+  let battle = ref false in
+  let steps : SW.game_steps =
+    {
+      read_screen = (fun () -> { dialog = false; overworld = not !battle });
+      submit = ignore;
+      now = (fun () -> 0.);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+    }
+  in
+  let race _ ~stop =
+    battle := true;
+    assert_that (stop SW.{ dialog = false; overworld = false }) (equal_to true);
+    true
+  in
+  match SW.talk_probe ~race steps with
+  | Ok () -> assert_failure "expected walk_failed"
+  | Error (c : Engine_run.Failure.cause) ->
+      assert_that c.code (equal_to "walk_failed")
+
+(* The bell's box fades in: no minimap, no dialog yet, then the dialog. The
+   probe waits for it and takes the talk. *)
+let test_talk_probe_waits_for_the_box _ =
+  let reads = ref 0 in
+  let steps : SW.game_steps =
+    {
+      read_screen =
+        (fun () ->
+          incr reads;
+          if !reads <= 1 then { dialog = false; overworld = true }
+          else { dialog = !reads > 3; overworld = false });
+      submit = ignore;
+      now = (fun () -> 0.);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+    }
+  in
+  assert_that
+    (SW.talk_probe ~race:(fun _ ~stop:_ -> true) steps)
+    (equal_to (Ok ()))
 
 let test_mash_race_stops_on_overworld _ =
   let submits = ref 0 in
@@ -877,6 +922,9 @@ let () =
               blocked" >:: test_enter_door_side_step_and_fail;
              "talk probe side-steps and fails"
              >:: test_talk_probe_side_steps_and_fails;
+             "a battle stops a talk probe" >:: test_talk_probe_stops_at_a_battle;
+             "a talk probe waits for the box to fade in"
+             >:: test_talk_probe_waits_for_the_box;
              "mash_until_overworld with race stops immediately on overworld"
              >:: test_mash_race_stops_on_overworld;
              "mash_until_overworld with race skips when already in overworld"

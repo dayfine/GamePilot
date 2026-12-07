@@ -55,9 +55,10 @@ val talk_probe :
   race:(Wire.command list -> stop:(screen -> bool) -> bool) ->
   game_steps ->
   (unit, Engine_run.Failure.cause) result
-(** Push forward pressing A via [race] until a dialog box shows, with the same
-    widening left and right side-steps between pushes as [enter_door];
-    [walk_failed] when no push brings a dialog box. *)
+(** Push forward pressing A via [race] until a dialog box shows, side-stepping
+    between pushes as [enter_door] does. [walk_failed] when no push brings one,
+    or at once when a push leaves the overworld with no dialog (a wild battle,
+    left on screen for the caller to fight). *)
 
 val mash_until_overworld :
   ?button:Wire.button ->
