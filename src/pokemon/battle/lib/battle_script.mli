@@ -1,25 +1,8 @@
 (** A battle written down as data: the commands for the first action menus in
     order, what to do at the action menus after them, whom to send in when a
     member faints, and the answers to the prompts. {!Scripted_battle} plays it
-    on a {!Battle.game_steps}.
-
-    One command per action menu: a single battle asks once a turn, a double
-    battle twice (its left battler first). The Mail Glitch's three battles:
-
-    - switch-grind (mg-04): [opening = [Switch 1]], [fallback = Attack] with the
-      sweeper's moves, [send_ins = [{ slot = 1; then_ = None }]] in case the
-      trainee faints before the switch, [switch_refused = Some Flee] for a
-      sweeper that fainted in an earlier battle, [level_up] learning [move] into
-      [slot]; a second faint, the sweeper's, finds no send-in left and fails the
-      battle;
-    - the Leppa Berry's PP drain (mg-05a, [Frlg_actions.Berry_pp]):
-      [fallback = Attack] with the move, then the backup once it is refused;
-    - the double battle (mg-05, [Frlg_actions.Mail_glitch_battle]): the whole
-      battle as the opening (the Berry turn, Knock Off on the ally, a switch, a
-      switch, Recycle, then Surf and Recycle in turn), [fallback = Stop].
-
-    (Faint-and-flee, the old Route 8 plan's Berry holder, is the same shape with
-    [send_ins = [{ slot = 1; then_ = Some Flee }]].) *)
+    on a {!Battle.game_steps}. One command per action menu: a single battle asks
+    once a turn, a double battle twice (its left battler first). *)
 
 (** One action-menu command in a battle script's opening. *)
 type 'pocket command =

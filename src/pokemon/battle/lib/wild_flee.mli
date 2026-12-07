@@ -1,17 +1,10 @@
-(** Running from a wild battle on any {!Battle.game_steps}, as a state→action
-    loop on what the battle shows: the action menu gets RUN, the battle's text
-    is played on by the game steps ("Got away safely!", "Can't escape!"), and
-    the battle is over once no battle screen shows. Whether the overworld then
-    takes input is the caller's to read.
-
-    A trainer's battle refuses RUN with its own text and the action menu comes
-    back, as after "Can't escape!"; no reader tells the two apart yet, so after
-    {!max_runs} refusals the flee gives up and reports, and the caller stops.
-
-    Ported from the fork's flee (PokemonFRLG_Navigation.cpp, [frlg/lean]): RUN
-    from the action menu until the battle is over, giving up after the same
-    count. Where it differs: the fork waits on fixed timeouts between its
-    presses; here each screen the battle shows decides the next press. *)
+(** Running from a wild battle on any {!Battle.game_steps}: RUN at each action
+    menu, the battle's text played on by the steps, until no battle screen
+    shows; whether the overworld then takes input is the caller's to read. A
+    trainer's refusal reads like "Can't escape!", so after {!max_runs} refusals
+    it gives up and reports. Ported from the fork's flee
+    (PokemonFRLG_Navigation.cpp, [frlg/lean]); where it differs, each screen
+    decides the next press instead of the fork's fixed timeouts. *)
 
 (** How a wild-flee attempt ended. *)
 type outcome =

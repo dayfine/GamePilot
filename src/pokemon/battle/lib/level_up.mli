@@ -1,61 +1,14 @@
-(** Everything that comes after "a member levelled", for every member that did:
-    each level's stats window, the moves each level offers answered by the
-    member's {!Level_up_policy.policy}, each evolution let run or cancelled, and
-    the evolved species' own moves; until the screen is back where the context
-    ends. The context comes as {!game_steps}: its screens
-    ({!Level_up_screens.context}), how its text is pressed through, and what
-    "back" means (the bag after a Rare Candy, the battle or overworld after a
-    battle). A Rare Candy is the one-member case; {!Battle_level_up_steps}
-    builds a battle's game steps.
-
-    Text and language: [Level_up] never matches text. The quoted strings below
-    are the English messages, there so a reader can find each step in the game;
-    other languages word them differently and at other lengths. The game steps
-    tell the screens apart by their layout (the text box and its arrow, the
-    YES/NO box, the stats window, the list to forget from), which is the same in
-    every language. The one text they may read is the member's name in "<MON>
-    gained <N> EXP. Points!" and "<MON> is evolving!", and that read is
-    language-dependent. The name shown there is the member's nickname, not its
-    species (seen on mGBA 2026-11-24: CH'DING, MIMIEN), hence {!Nickname}.
-
-    The order the game shows them in (pokefirered):
-    + In a battle, at each foe's faint, the EXP step (battle_script_commands.c,
-      [Cmd_getexp]) goes through the party in slot order (1 to 6), skipping
-      members that did not take part and hold no Exp. Share, and those at Lv
-      100: "<MON> gained <N> EXP. Points!", then the EXP one level at a time
-      ([getexpState] 3 to 5, looping while EXP is left). Each level: "<MON> grew
-      to Lv. <L>!", its stats window (two pages), then that level's moves
-      ([BattleScript_LevelUp], [handlelearnnewmove]: in learnset order, a free
-      slot learned at once, with four known "<MON> is trying to learn ... Delete
-      a move to make room for ...?", the battle's YES/NO; NO asks "Stop learning
-      ...?"). Then the next level, then the next member.
-    + After a won battle, the evolutions ([TryEvolvePokemon], battle_main.c):
-      each member that levelled ([gLeveledUpInBattle]), in slot order, whose
-      species evolves at its level, gets its own scene ([EvolutionScene] with
-      [canStopEvo] set: B held alone while the sprites cycle stops it). A scene
-      that ran asks for the evolved species' moves at that level, battle-style
-      (evolution_scene.c, [EVOSTATE_TRY_LEARN_MOVE]); a stopped one asks
-      nothing. Then the next member's scene, then the overworld.
-    + A Rare Candy (party_menu.c): one level, its stats window and moves, then
-      at once its evolution, back to the bag.
-
-    Who a screen is about: the game steps name the member where it reads the
-    text ({!who}); else the order tells. A stats window belongs to the member of
-    the last {!Exp} message (the first member before any), the next {!Exp} to
-    the next member in slot order (wrapping round at the next foe's faint). A
-    scene belongs to the next member, in slot order after the last scene's, that
-    levelled; with names unread, a levelled member whose species does not evolve
-    would shift the scenes after it onto the wrong member, so the battle's game
-    steps must read them. With no stats window (no {!Stats} reported), scenes go
-    to the members in slot order, one each, so an outcome's member is only a
-    guess. Move prompts belong to the member of the stats window or scene they
-    follow. *)
+(** Everything after "a member levelled", for every member that did: each
+    level's stats window, the moves each level offers answered by the member's
+    {!Level_up_policy.policy}, and each evolution let run or cancelled, until
+    the screen is back where the context ends. The context comes as
+    {!game_steps}; {!Battle_level_up_steps} builds a battle's, and a Rare Candy
+    is the one-member case. It never matches text: the steps tell screens apart
+    by layout, and may read only the member's nickname (language-dependent). *)
 
 (** A member as the game steps know it: its party slot (from 1) where the
-    context knows it (the party menu's highlight), or the nickname read off the
-    text. A nickname is found among the [members] given to {!run}; when two of
-    them share it, it does not tell them apart, so the order decides (as with no
-    name) and the log says so. *)
+    context knows it, or the nickname read off the text. Two members sharing a
+    nickname are told apart by the order, and the log says so. *)
 type who =
   | Slot of int  (** party slot, from 1 *)
   | Nickname of string  (** nickname read off the text box *)
@@ -103,11 +56,9 @@ type game_steps = {
           scene shows something else. *)
   log : string -> unit;  (** Where {!run} logs each answer. *)
 }
-(** The steps in the game this module can take: what it reads and does on this
-    context's screens. How to press through its text to the next {!look}, read
-    its screens, and answer its YES/NO boxes. {!run} decides; the steps only
-    press and read. The Rare Candy action builds them for the party menu;
-    {!Battle_level_up_steps} builds them for a battle. *)
+(** What this module reads and does on the context's screens: {!run} decides,
+    the steps only press and read. The Rare Candy action and
+    {!Battle_level_up_steps} build them. *)
 
 type member = {
   slot : int;  (** party slot, from 1 *)

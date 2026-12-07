@@ -49,11 +49,9 @@ type t = {
       (** Number of times the status move (e.g. Sleep Powder, 15 PP) has been
           used so far; once exhausted, the policy stops selecting it. *)
   status_misses : int;
-      (** Consecutive turns the status move was used and the foe still showed no
-          status afterwards (a miss, or a foe it cannot affect, such as one that
-          copied an immune type with Reflect Type); a turn that lands it resets
-          the count. Once it reaches [status_tries], the policy stops selecting
-          it. *)
+      (** Consecutive turns the status move left the foe with no status (a miss,
+          or a foe it cannot affect); a landed turn resets it. At [status_tries]
+          the policy stops selecting it. *)
   fallback_status_uses_done : int;
       (** As [status_uses_done], for [fallback_status_setter]'s move. *)
   fallback_status_misses : int;
@@ -195,16 +193,10 @@ type policy = {
           one [medicines_left] still holds heals it, before any switch or the
           wall's heal move. [[]] keeps the move and {!Heal_active}. *)
   heal_reserve : int option;
-      (** Once the foe is ready for balls (its HP at or below the policy's
-          threshold, and statused while a status move is still in use), no heal
-          at all (medicine, the wall's heal move, {!Heal_active}, or a switch to
-          the wall to survive) while more party members can still fight than
-          this reserve: a faint only brings the next one in, which costs no
-          turn, where a heal costs a ball. The members are the active slot and
-          [send_in_order], less [fainted]. Before that point heals run as usual,
-          so the status user and the False Swiper live to do their jobs.
-          [Some 0] never heals once balls are due; [None] heals as before at
-          every point. *)
+      (** Once the foe is ready for balls, no heal or survival switch while more
+          members can fight than this reserve: a faint brings the next in for no
+          turn, a heal costs a ball. [Some 0] never heals then; [None] always
+          heals. *)
 }
 (** Complete catching strategy for a target encounter. *)
 

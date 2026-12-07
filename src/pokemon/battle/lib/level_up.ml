@@ -195,6 +195,13 @@ let evolving r who =
     log r i "evolving, %s" (if evolve then "let it run" else "cancelled with B");
     Ok (r.in_scene <- r.game_steps.evolution ~cancel:(not evolve) = Continues)
 
+(* With no name read, whose screen this is follows the game's order
+   (pokefirered): at each foe's faint, EXP goes through the party in slot order
+   (battle_script_commands.c, [Cmd_getexp]), each member's levels, stats windows
+   and move prompts after its "gained EXP" message; after a won battle, scenes
+   come in slot order for the members that levelled (battle_main.c,
+   [TryEvolvePokemon]). A levelled member that does not evolve would shift the
+   scenes after it, so a battle's steps must read the names. *)
 let answer_reading r = function
   | Exp who ->
       let* i = named r who ~or_else:(fun () -> next_exp r) in
