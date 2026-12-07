@@ -2,7 +2,9 @@
 # Remakes the readers' fixtures using the daemon's probe_images on the native
 # viewport:
 # - fixtures/menus.probes.jsonl from images/menus/*.jpg (Shield console B
-#   captures, JPEG quality 80 at 1080p);
+#   captures, JPEG quality 80 at 1080p, and 640x360 run frames of Motostoke
+#   Stadium's dome), and fixtures/menus.shifted.probes.jsonl from the X menu
+#   and dome frames colour-shifted;
 # - fixtures/wooloo.probes.jsonl from images/wooloo/*.jpg (Turffield's Gym
 #   mission: 1080p captures at JPEG quality 80 and 640x360 run frames), and
 #   fixtures/wooloo_mat.probes.jsonl, the mat's probe on the same frames,
@@ -41,6 +43,13 @@ cp "$here"/images/menus/*.jpg "$work/menus"
 "_build/default/$here/write_probe_spec.exe" > "$work/menus.json"
 (cd "$work/menus" && "$tool" --spec ../menus.json --viewport native $(ls *.jpg)) \
   > "$here/fixtures/menus.probes.jsonl"
+menu_frames="main-menu.jpg menu-on-options.jpg motostoke-dome.jpg motostoke-dome-above-200.jpg"
+# shellcheck disable=SC2086
+(cd "$work/menus" && $shift_python "$repo/dev/reader_fixtures/shift_frame.py" ../menus_shifted $menu_frames)
+images=$(cd "$work/menus_shifted" && for s in *; do for f in $menu_frames; do echo "$s/$f"; done; done)
+# shellcheck disable=SC2086
+(cd "$work/menus_shifted" && "$tool" --spec ../menus.json --viewport native $images) \
+  > "$here/fixtures/menus.shifted.probes.jsonl"
 cp "$here"/images/wooloo/*.jpg "$work/wooloo"
 "_build/default/$here/write_probe_spec.exe" wooloo > "$work/wooloo.json"
 (cd "$work/wooloo" && "$tool" --spec ../wooloo.json --viewport native $(ls *.jpg)) \
