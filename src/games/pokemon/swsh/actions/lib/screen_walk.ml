@@ -13,6 +13,7 @@ type screen = { at_ms : float; observation : observation }
 type motion_frame = Walk_monitor.motion_frame = {
   at_ms : float;
   flow : Wire.Motion_flow.t option;
+  area : string option;
 }
 
 type race_outcome = Finished | Stopped of motion_frame
@@ -33,6 +34,7 @@ type game_steps = {
     race_outcome;
   confirm_control : unit -> (unit, Failure.cause) result;
   read_screen : unit -> screen;
+  watch_area_banner : Area_watch.watch_banner;
   log : string -> unit;
 }
 
@@ -241,27 +243,27 @@ let interrupted_walk walk tracker cause =
       cause;
     }
 
-let no_legs_interrupted walk =
-  let cause = Failure.cause ~repeats:true "walk_no_legs" "walk needs a leg" in
-  Interrupted
-    { remaining = walk; stalled = false; slide_heading_deg = None; cause }
+let no_legs = Failure.cause ~repeats:true "walk_no_legs" "walk needs a leg"
 
 let run_step ?(motion = default_motion) ?(stop_on_stall = false) steps
     (walk : Swsh_rules.walk) =
+  let tracker = make_tracker ~stall_check:walk.stall_check in
+  let walk_legs last preceding race =
+    walk_legs ~stop_on_stall { steps with race } ~tracker ~motion walk last
+      preceding
+  in
   match List.rev walk.legs with
-  | [] -> no_legs_interrupted walk
-  | last :: preceding ->
-      let tracker = make_tracker ~stall_check:walk.stall_check in
-      let outcome =
-        walk_legs ~stop_on_stall steps ~tracker ~motion walk last preceding
-      in
-      Result.fold outcome
-        ~ok:(fun () -> Done)
-        ~error:(interrupted_walk walk tracker)
+  | [] -> interrupted_walk walk tracker no_legs
+  | last :: preceding -> (
+      match
+        Area_watch.guard steps.race ~watch_banner:steps.watch_area_banner walk
+          (walk_legs last preceding)
+      with
+      | Ok (), _ -> Done
+      | Error cause, resumed -> interrupted_walk resumed tracker cause)
 
-let run ?(motion = default_motion) ?(stop_on_stall = false) steps
-    (walk : Swsh_rules.walk) =
-  match run_step ~motion ~stop_on_stall steps walk with
+let run ?motion ?stop_on_stall steps walk =
+  match run_step ?motion ?stop_on_stall steps walk with
   | Done -> Ok ()
   | Interrupted { cause; _ } -> Error cause
 

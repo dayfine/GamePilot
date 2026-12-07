@@ -257,6 +257,8 @@ let make_steps ~options ~picture ~log ~menu_steps ~dialogue :
       race = Live_walk_screen.race_one;
       confirm_control = (fun () -> Menu_control.confirm_control menu_steps);
       read_screen = Live_walk_screen.read_walk_screen;
+      watch_area_banner =
+        (fun walk -> Effects.with_probes (Area_banner.probes ~picture) walk);
       log;
     }
   in
