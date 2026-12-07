@@ -7,9 +7,9 @@
     {!Sv_readers.Ride_indicator} but not used here): the checkpoint tracks the
     travel instead ({!Sv_autostory.Story_checkpoint}).
 
-    A mount the game refuses shows a dialog box right after Plus instead (the
-    Blueberry Academy bridge, "在這裡無法騎上故勒頓！", console A, Scarlet, 2026-12-05): it
-    is closed and the change fails with [mount_refused]. *)
+    A mount the game refuses (as on the Blueberry Academy bridge) shows a dialog
+    box right after Plus instead: it is closed and the change fails with
+    [mount_refused]. *)
 
 val change :
   Story_walk.game_steps ->
@@ -23,10 +23,8 @@ val change :
     ({!Sv_readers.Dialog_box.read}, as the [talk] built-in reads it) is the game
     refusing the ride: closed with B mashed until the overworld, 10 s at most,
     and [mount_refused], named by [steps]' [failed]) or
-    {!Sv_actions.Story_input.dismount} (1.2 s, the wait 02.02's and 02.03's
-    recorded wire logs hold). *)
+    {!Sv_actions.Story_input.dismount} (1.2 s). *)
 
 val dismount : Story_walk.game_steps -> log:(string -> unit) -> unit
 (** A plan's [dismount] event: {!Sv_actions.Story_input.dismount} with 1.5 s
-    after Plus, the wait 02.05's recorded wire log holds for its dismount at the
-    Olive Roll NPC. *)
+    after Plus, as recorded wire logs hold it, so they replay. *)

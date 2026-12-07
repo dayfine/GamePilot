@@ -1,8 +1,7 @@
 (** The fork's tutorial save (PokemonSV_SaveGame.cpp), which each SV AutoStory
     checkpoint of the tutorial makes first (PokemonSV_AutoStoryTools.cpp): after
     4 s, X every 4 s (at most 10) until the main menu, R, A at the Yes/No, B at
-    the saved message, then B mashed 1600 ms. Moved from AutoStory's
-    01.01-options checkpoint unchanged. *)
+    the saved message, then B mashed 1600 ms. *)
 
 type screen = {
   menu_open : bool;

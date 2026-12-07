@@ -3,21 +3,14 @@ module Method = Stick_walk.Move_method
 
 let ( let* ) = Result.bind
 
-(* Measured on console A (Scarlet, 2026-12-01, 10 x 2000 ms legs on Poco Path):
-   median 7.43 mm_px/s (mean 7.30, range 6.96..7.62); +/- 1 px reader precision. *)
 let walk_physics : Stick_walk.Move_physics.t =
   { speed = 7.4; arrive_within = 4.0; corrections = 2 }
 
-(* Measured on console A (Scarlet, 2026-12-02, 4 x 1500 ms ride legs west of
-   Mesagoza West Gate on mesagoza_cortondo.pgm): median 13.3 mm_px/s (range
-   12.65..13.50); +/- 1 px. Four corrections: two ran out short on rocky
-   trails. *)
+(* Four corrections: two can run out short on rocky trails. *)
 let ride_physics : Stick_walk.Move_physics.t =
   { speed = 13.3; arrive_within = 5.0; corrections = 4 }
 
-(* Not measured yet: a guess, about 1.5 times the ride's. Measure it as the
-   ride was (legs of one hold, by dash, read before and after) and replace it;
-   until then the corrections take up the error. *)
+(* A guess; the corrections take up its error. *)
 let dash_physics : Stick_walk.Move_physics.t =
   { speed = 20.0; arrive_within = 6.0; corrections = 4 }
 

@@ -2,10 +2,9 @@
     the files it calls), over a checkpoint's [submit]: a button press (160 ms
     held, 840 ms after), a mash (80 ms held, 120 ms after, for the time given),
     a left-stick tilt (held, then 160 ms centred) and a wait; and a wait for a
-    screen read to hold. Not the fork's: the mount and dismount, one Plus with
-    the waits 02.02 and 02.03 first pressed it with (the fork,
-    PokemonSV_AutoStoryTools.cpp, presses Plus, then opens the main menu to
-    check). *)
+    screen read to hold. Not the fork's: the mount and dismount, one Plus and a
+    fixed wait (the fork, PokemonSV_AutoStoryTools.cpp, presses Plus, then opens
+    the main menu to check). *)
 
 type submit = Wire.command list -> unit
 (** Sends the commands and returns once they are done. *)
@@ -33,7 +32,7 @@ val mount : submit -> unit
 
 val dismount : ?release_ms:int -> submit -> unit
 (** Get off Koraidon or Miraidon: Plus held 160 ms, then [release_ms] (default
-    1.2 s, the wait 02.02's and 02.03's recorded wire logs hold). *)
+    1.2 s, as recorded wire logs hold it, so they replay). *)
 
 val plan_button : Sv_rules.Action.button -> Wire.button
 (** A plan's button, as the wire names it. *)
