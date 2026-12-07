@@ -2,12 +2,9 @@
     {!Grid_walker.Leg_interrupt.t}s. Ported from the fork's
     Overworld/PokemonFRLG_OverworldWalk ([LateWildBattleInterrupt],
     [WildBattleInterrupt], [LateWildBattleInterrupt], [MessageInterrupt]) and
-    PokemonFRLG_OverworldWalkWatches.
-
-    A wild battle is seen by its first flashes ({!Battle_flash}), which place
-    the step that set it off within half a tile; if they are missed, by its
-    screen ({!Frlg_readers.Battle_screen}) seconds later, which places it only
-    roughly. *)
+    PokemonFRLG_OverworldWalkWatches. A wild battle is seen by its first flashes
+    ({!Battle_flash}), within half a tile, else roughly by its screen
+    ({!Frlg_readers.Battle_screen}) seconds later. *)
 
 val probes : Wire.probe_spec list
 (** What the interrupts read: the fade (the flash), the dialog box and the

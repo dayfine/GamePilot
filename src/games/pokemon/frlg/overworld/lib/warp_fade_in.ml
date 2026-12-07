@@ -27,6 +27,8 @@ let create (m : Effects.measurements) =
     still_from_ms = m.t_ms;
   }
 
+(* Over once the brightness has changed from the first lit frame and then stood
+   still for [still_ms]; a screen that never changes, after [unchanged_ms]. *)
 let see t ~at_ms ~now =
   if Float.abs (now -. t.first) >= step_min then t.changed <- true;
   if Float.abs (now -. t.still_level) > still_tolerance then (

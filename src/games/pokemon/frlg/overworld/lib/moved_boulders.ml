@@ -20,6 +20,8 @@ let pushed t ~map ~player d tiles =
   { map; from; at = ahead boulder d tiles }
   :: List.filter (fun m -> not (same m)) t
 
+(* A boulder pushed onto a hole is gone for good ([HandleBoulderFallThroughHole]);
+   the floor below needs no change, since the planner reads no hide flags. *)
 let fell (map : Map_data.t) (m : move) =
   Grid.find map.tiles m.at = Some Tile_kind.Fall_hole
 

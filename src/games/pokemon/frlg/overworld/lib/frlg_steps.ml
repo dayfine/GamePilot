@@ -139,7 +139,8 @@ let leaves kind d =
   match (kind : Tile_kind.t) with Closed_side side -> side <> d | _ -> true
 
 (* Where an arrival leaves the player and their facing, pressing [d]: a drop
-   lands them on its tile facing south (GetAdjustedInitialDirection). *)
+   lands them on its tile facing south (GetAdjustedInitialDirection); a door or
+   cave mouth walks them a tile south; an exit mat faces them away from it. *)
 let arrive w ~fell (arrival : Connected_maps.place) d =
   let map = Connected_maps.map w.maps arrival.map in
   if fell then (arrival, Direction.South)
@@ -175,6 +176,7 @@ let costed w (place : Connected_maps.place) (next : Connected_maps.place) d =
   {
     step with
     wild = grass || water;
+    (* Surfing off onto land ends the leg. *)
     ends_leg = on_water w place && not water;
     connection = next.map <> place.map;
     extra_cost =
@@ -184,7 +186,8 @@ let costed w (place : Connected_maps.place) (next : Connected_maps.place) d =
   }
 
 (* Where a step onto [target] (on [place]'s map or across its edge) lands:
-   over a ledge walked into its way (not surfing), two tiles on. *)
+   over a ledge walked into its way (not surfing), two tiles on. Walls, signs,
+   shut gates, objects and boulders stop it; so does water, on foot. *)
 let landing w ~surfing d (target : Connected_maps.place) =
   let map = map_of w target in
   let free (p : Connected_maps.place) =
@@ -201,8 +204,8 @@ let landing w ~surfing d (target : Connected_maps.place) =
       if free beyond then Some beyond else None
   | _ -> if free target then Some target else None
 
-(* The step onto [target], taking a warp the player lands on; none onto a hole
-   while the world avoids them. *)
+(* The step onto [target], taking a warp the player lands on (a ladder or cave
+   mouth warps after the step); none onto a hole while the world avoids them. *)
 let step_onto w place d target =
   Option.bind
     (landing w ~surfing:(on_water w place) d target)
@@ -215,6 +218,8 @@ let step_onto w place d target =
 let press w (place : Connected_maps.place) d =
   let map = map_of w place in
   let ahead = Tile_pos.next place.tile d in
+  (* An exit mat walked off its way, or a door ahead going north, warps with no
+     step. *)
   match
     (W.exit_mat w.landings map place.tile d, W.door_ahead w.landings map ahead d)
   with

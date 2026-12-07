@@ -1,14 +1,9 @@
 (** The places table (src/games/pokemon/frlg/places/places.json): named spots a
     plan walks to instead of writing a map and tile (Programs-As-Goals section
-    3).
-
-    A place is a map, the tile to stand on and the way to face there, and the
-    object it is for, named by its id in PokemonSimulation's runtime map
-    (third_party/PokemonSimulation/data/games/frlg/maps/runtime), or in a
-    standard Pokemon Center's coded room ([Frlg_overworld.Standard_center]): its
-    coordinates stay there and are never copied here. A spot with no object in
-    those maps (a save spot, or an object the maps lack) says so with
-    [not_in_maps], and gives the object's tile when it has one. *)
+    3). A place is a map, the tile to stand on and face from, and the object it
+    is for, named by its id in PokemonSimulation's runtime map or a standard
+    Pokémon Center's room ([Frlg_overworld.Standard_center]), whose coordinates
+    are never copied here; a spot with no object there says [not_in_maps]. *)
 
 (** What a place is for, by its id in the map. *)
 type map_object =

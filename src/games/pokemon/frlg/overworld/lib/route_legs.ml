@@ -89,6 +89,8 @@ let hold w gait ~facing (leg : Connected_maps.place Grid_planning.Leg.t) presses
   let map = Connected_maps.map w.Frlg_steps.maps leg.start.map in
   let surfing = Frlg_steps.on_water w leg.start in
   let running = gait = Running && map.allow_running && not surfing in
+  (* Surfing is a run's tile time with no B ([PlayerNotOnBikeMoving] surfs at
+     [PlayerWalkFast], "Same speed as running"). *)
   let gait = if running || surfing then mechanics.run else mechanics.walk in
   let tiles, stalled_steps, slow_steps = walked_tiles w ~running leg presses in
   let spec =

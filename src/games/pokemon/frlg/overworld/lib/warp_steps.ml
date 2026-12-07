@@ -18,6 +18,8 @@ let landings maps =
   |> List.concat_map (fun (m : Map_data.t) ->
          List.filter_map (landing_of maps) m.warps)
 
+(* A landing (found from the one-way warps onto it) is plain floor: pokefirered
+   runs a warp event only on a warp tile ([MetatileBehavior_IsWarpDoor]). *)
 let warp_at landings (map : Map_data.t) pos =
   let landing (name, tile) = name = map.name && Tile_pos.equal tile pos in
   if List.exists landing landings then None else Map_data.warp_at map pos
