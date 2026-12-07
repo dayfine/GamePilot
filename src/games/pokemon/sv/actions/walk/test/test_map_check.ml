@@ -56,6 +56,7 @@ let fake_game ?(opens = true) ?(view = Sv_readers.Map_screen.Fixed)
   let menu : OM.game_steps =
     {
       read_screen;
+      read_pokecenter_icons = (fun () -> []);
       submit;
       now = (fun () -> !clock);
       failed = (fun code detail -> Engine_run.Failure.cause code detail);

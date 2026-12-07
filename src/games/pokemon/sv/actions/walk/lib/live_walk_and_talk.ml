@@ -209,6 +209,16 @@ let read_move_slot_live ~picture () =
   in
   Option.bind frame Battle_move_menu.read
 
+(* The icons' probe only while a fly reads them: walks' recorded wire logs
+   hold none. *)
+let read_pokecenter_icons_live ~picture (t : Live_overworld.templates) () =
+  let probes =
+    Map_pokecenter_icons.probes ~picture
+      ~template:(Effects.upload_template t.pokecenter)
+  in
+  Effects.with_probes probes (fun () -> Switch.Fresh_frame.read ())
+  |> Option.fold ~none:[] ~some:Map_pokecenter_icons.read
+
 let run ?(memory = memory ()) ~picture ~log t play =
   let cache = Hashtbl.create 4 in
   let last_pos = ref None and last_map = ref None in
@@ -221,6 +231,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
         read_north_by_map_live ~picture cache last_map last_pos;
       read_battle_slot = read_battle_slot_live ~picture;
       read_move_slot = read_move_slot_live ~picture;
+      read_pokecenter_icons = read_pokecenter_icons_live ~picture t;
       submit = (fun cs -> ignore (Effects.submit cs : Wire.batch_done));
       race =
         (fun cs ~stop ->

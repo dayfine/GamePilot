@@ -30,6 +30,7 @@ type game_steps = {
   read_north_by_map : unit -> float option;
   read_battle_slot : unit -> int option;
   read_move_slot : unit -> int option;
+  read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
   submit : Wire.command list -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
   now : unit -> float;
@@ -55,6 +56,7 @@ let menu_screen ~no_dialog (s : screen) : Overworld_menu.screen =
 let menu_steps ?(no_dialog = false) steps ~name : Overworld_menu.game_steps =
   {
     read_screen = (fun () -> menu_screen ~no_dialog (steps.read_screen ()));
+    read_pokecenter_icons = steps.read_pokecenter_icons;
     submit = steps.submit;
     now = steps.now;
     failed = failed ~name;
@@ -91,9 +93,7 @@ let door_limit_ms = 20_000
 let mash_limit_ms = 360_000
 let press_hold_ms = 160
 let max_wild_battles = 3
-
-let face_heading steps ~name ~heading_deg =
-  Camera_turn.face (turn_steps steps ~name) ~heading_deg
+let face_heading steps ~name = Camera_turn.face (turn_steps steps ~name)
 
 (* A walk reached the talk early (a dialog, or a cutscene: no minimap). *)
 let talk_started steps =

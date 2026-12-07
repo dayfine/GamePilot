@@ -83,3 +83,8 @@
   gamepilot.wire
   gamepilot.sv_walk
   gamepilot.engine_run))
+
+(test
+ (name test_pokecenter_snap)
+ (modules test_pokecenter_snap)
+ (libraries ounit2 matchers gamepilot.sv_readers gamepilot.sv_walk))
