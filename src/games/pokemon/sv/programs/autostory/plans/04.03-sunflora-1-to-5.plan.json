@@ -26,9 +26,9 @@
       {
         "id": "receptionist_talk",
         "kind": "mash_until_overworld",
-        "why": "the receptionist's talk, as the fork's clear_dialog to the overworld, stopping on the first overworld frame so A does not talk again",
+        "why": "the receptionist's talk (about 20 lines) to the overworld, with B so it cannot start the talk again; stopping on the first overworld-looking frame left the talk open between lines on 2026-12-07 testing-1, and the walk out never moved",
         "args": {
-          "stop_on_overworld": true
+          "button": "B"
         }
       },
       {
