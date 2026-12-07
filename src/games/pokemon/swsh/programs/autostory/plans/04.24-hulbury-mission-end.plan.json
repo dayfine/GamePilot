@@ -78,16 +78,9 @@
       },
       {
         "id": "open_door",
-        "kind": "talk",
-        "why": "A on the door opens it; walking into it does not. The door's opening runs longer than talk's wait for a dialog or scene, so this event fails although the door opens."
-      },
-      {
-        "id": "to_tunnel",
-        "kind": "mash_until_overworld",
-        "why": "A through \"Gym mission cleared!\" until control returns in the tunnel before Nessa's pitch.",
-        "args": {
-          "b_after_a": false
-        }
+        "kind": "game_action",
+        "action": "open_door",
+        "why": "A on the door opens it; walking into it does not. \"Gym mission cleared!\" plays and the scene cuts to the tunnel before Nessa's pitch, where control returns."
       }
     ]
   }
