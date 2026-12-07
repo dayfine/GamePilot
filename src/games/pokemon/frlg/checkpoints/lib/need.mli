@@ -29,12 +29,9 @@ type t =
           a Switch [wild_rng] catches a miss with the lead's Spore, move 1
           ({!Frlg_actions.Wild_calibration_catch}). *)
   | Badge of { badge : string; for_ : string }
-      (** The badge a field move needs outside battle ([for_]: the action,
-          ["fly"] needs ["thunder"], ["cut_tree"] ["cascade"]), read off the
-          Trainer Card. The game checks the badge, not a count (pret pokefirered
-          src/party_menu.c: FLAG_BADGE01_GET + the field move; Flash Boulder,
-          Cut Cascade, Fly Thunder, Strength Rainbow, Surf Soul, Rock Smash
-          Marsh, Waterfall Volcano). *)
+      (** The badge a field move needs outside battle (["fly"] needs
+          ["thunder"]; [for_] is the action), read off the Trainer Card. The
+          game checks the badge, not a count (pokefirered src/party_menu.c). *)
   | Money_at_least of { amount : int; for_ : string }
       (** At least this much money, for the event [for_] (a purchase). *)
   | Money_between of { min : int; max : int }

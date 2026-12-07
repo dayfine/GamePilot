@@ -76,6 +76,7 @@ let before_step ~log = function
   | Console_runs.Return_to_save -> reset_to_save ~log
   | Save_in_game | Keep_start_frame -> Ok ()
 
+(* No [Return_to_save] step: chained from a pass, already at the start. *)
 let before ~log ~picture ~home_tile ~frame_path ~start_path ~steps party =
   let already_at_start = not (List.mem Console_runs.Return_to_save steps) in
   let* () =

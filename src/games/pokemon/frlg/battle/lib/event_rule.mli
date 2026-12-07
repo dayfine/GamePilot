@@ -1,25 +1,9 @@
 (** What {!Battle_steps}'s [next_event] does at each look: the one table from
     the screen to an answer. Pure: a state is a value, and each look returns the
-    next one.
-
-    Battle text is pressed through with B when its red arrow says the page is
-    done, at most once per {!arrow_press_gap_ms} (a B before the arrow would
-    skip nothing, and one that lands on a double battle's second action menu
-    would take back the first battler's command). Text with no arrow is left to
-    run on; only if it stays {!stuck_text_ms} does it get a B, with an HP box up
-    or without one (a trainer's lines before and after the battle: Lea & Jed's
-    defeat text sat with no arrow until mg-05 testing 1 timed out).
-
-    A level-up stats window is reported at once as
-    {!Pokemon_battle.Battle.Level_up} so {!Pokemon_battle.Level_up} handles the
-    level-up and any moves or evolutions that follow; once a level-up has shown
-    in this battle, an evolution screen is reported as
-    {!Pokemon_battle.Battle.Evolution} rather than pressed through with B. The
-    fork's Mail Glitch battle loop presses B on any battle text held 1.5 s
-    (Programs/MailGlitch/PokemonFRLG_MailGlitchBattle.cpp); its AutoStory loop
-    holds for an evolution only after a turn that attacked. B never answers YES.
-    The battle is over once no battle screen has shown for {!over_after_ms},
-    after one did. *)
+    next one. Battle text is pressed through with B, never A, so B never answers
+    YES. The fork's loop presses B on any text held 1.5 s
+    (Programs/MailGlitch/PokemonFRLG_MailGlitchBattle.cpp); this one waits for
+    the page's arrow. *)
 
 type state
 (** Per-look state carried across {!next} calls. *)

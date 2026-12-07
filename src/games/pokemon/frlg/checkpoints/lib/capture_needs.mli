@@ -11,15 +11,11 @@ val balls :
   mode:Frlg_actions.Catch_ball_budget.catch_mode ->
   Frlg_actions.Capture_plan.t ->
   int
-(** The capture's ball budget (after --options overrides): an explicit [balls]
-    in the plan or [--options balls=N] is respected verbatim; when [balls] is
-    omitted, the Gen 3 99% catch-probability budget from the species, ball and
-    catch mode ({!Frlg_actions.Catch_ball_budget}), falling back to the plan's
-    [max_balls] for unknown species or [Uncaught] targets. *)
+(** The capture's ball budget: [balls] as given (in the plan or [--options]),
+    else the 99% catch-probability budget ({!Frlg_actions.Catch_ball_budget}),
+    else the plan's [max_balls] (an unknown species or an [Uncaught] target). *)
 
 val spore_lead : string -> Json_field.obj -> Need.t option
-(** A [wild_rng] that may run on the Switch (no [frame_model], or ["switch"])
-    catches each miss with the lead's Spore, move 1
-    ({!Frlg_actions.Wild_calibration_catch}): the lead must know it there.
-    [None] for another action, or a wild RNG on mGBA, whose misses are not
-    caught. *)
+(** The lead's Spore, move 1, for a [wild_rng] that may run on the Switch (no
+    [frame_model], or ["switch"]): it catches each miss
+    ({!Frlg_actions.Wild_calibration_catch}). [None] for any other action. *)

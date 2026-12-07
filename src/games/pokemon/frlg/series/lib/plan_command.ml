@@ -3,22 +3,9 @@
      [--grind-battles N] [--console ID]
    gamepilot replay checkpoint WIRELOG PLAN.json [the same flags]
 
-   Runs one checkpoint of a FireRed plan through the checkpoint runner. The state
-   is loaded first and again on a reload; --party states the party at the
-   checkpoint's start; without it the party is read from the members'
-   summaries before the first action that finds a member by its species. With --end-check-only
-   no event runs: the state is checked against the plan's postconditions.
-   --grind-battles N (testing) ends each grind, passing, after N battles and
-   skips the plan's moves postconditions (Frlg_checkpoints.Checkpoint_run).
-   --console ID names the configured console the daemon at --port drives: on
-   the Switch, a plan with an RNG action needs it for that console's
-   calibration (Frlg_rng.Switch_rng_calibration), and is refused before any
-   button without it.
-
-   A live run gets a run folder in --runs-dir ($GAMEPILOT_RUNS) with
-   run.json (kind checkpoint, mode single), story.log, summary.txt, the
-   RESULTS.tsv row and failure.png on a failure (Attached_run); the wire log
-   is the daemon's own. *)
+   Runs one checkpoint of a FireRed plan through the checkpoint runner
+   (Frlg_checkpoints.Checkpoint_run, where the flags are documented), in a run
+   folder in --runs-dir ($GAMEPILOT_RUNS, Attached_run). *)
 
 let ( let* ) = Result.bind
 

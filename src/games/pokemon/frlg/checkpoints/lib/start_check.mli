@@ -1,17 +1,15 @@
 (** The console's start check after a reload: is the game where the checkpoint
-    starts? FireRed has no reader for the map or the tile, so, as the fork's
-    [check_console_start()] and [run_start_check()]
-    (AutoStory/PokemonFRLG_AutoStoryStartFrames, [frlg/lean]) do, the frame
-    after the load is compared with the one kept when the runner saved there
-    ({!Frlg_readers.Start_frame}); and the party, read from its summaries, is
-    compared with the one the checkpoint starts with (the previous checkpoint's
-    promised party, else the roster given with [--party], which a series' first
-    checkpoint takes over the promise). A check that cannot be made (no kept
-    frame yet, a summary that did not read) is logged and does not stop the run,
-    as in the fork; a mismatch stops it. *)
+    starts? FireRed reads no map or tile, so, as the fork's
+    [check_console_start()] (AutoStory/PokemonFRLG_AutoStoryStartFrames) does,
+    the frame after the load is compared with the one kept when the runner saved
+    there ({!Frlg_readers.Start_frame}), and the party with the one the
+    checkpoint starts with. A check that cannot be made is logged and does not
+    stop the run, as in the fork; a mismatch stops it. *)
 
 type expected = {
   party : Pokemon_engine.Postconditions.party option;
+      (** The previous checkpoint's promised party, else the [--party] roster.
+      *)
   frame : Frlg_readers.Start_frame.t option;
       (** The frame kept when the runner last saved at this start. *)
 }

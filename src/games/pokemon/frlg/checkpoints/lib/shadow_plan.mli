@@ -6,12 +6,9 @@
     written to a plan folder, as {!Make_room}'s 00-make-room. *)
 
 val preflight_steps : string list
-(** ["soft_reset"] (back to the save: the soft reset, on mGBA the start state),
-    ["check_start"] (the place, against the start frame), ["read_party"] (the
-    members' summaries), ["read_trainer_card"] (money, badges and stars by the
-    Trainer Card, coins, bag items), ["verdict"] (the table). The place is
-    checked first, on the frame the reload left, as the pre-flight did before.
-*)
+(** ["soft_reset"], ["check_start"] (the place, on the frame the reload left),
+    ["read_party"], ["read_trainer_card"] (money, badges, coins, bag items) and
+    ["verdict"] (the table). *)
 
 val make_room_steps : string list
 (** ["soft_reset"], ["read_party"], ["plan_deposit"] (the room policy's pick and

@@ -4,24 +4,18 @@
     foe 1 HP. Pure: the party's moves come from the game's readers, each move's
     power and effect from {!Move_powers}.
 
-    GamePilot's own: the fork's FireRed farmers
-    (Programs/Farming/PokemonFRLG_EliteFourFarmer.cpp) name a move per opposing
-    species in the program, and its other trainer battles use the lead's first
-    move. Game-agnostic but kept with FireRed, its one user: it moves to
-    [src/pokemon] once a second game uses it. *)
+    GamePilot's own: the fork's farmers
+    (Programs/Farming/PokemonFRLG_EliteFourFarmer.cpp) name a move per foe
+    species instead. Game-agnostic, kept with FireRed until a second game. *)
 
 val damaging : Move_powers.move -> bool
 (** A move that takes the foe's HP down whatever the foe does: power above 0,
     and not one of {!never_chosen}. *)
 
 val never_chosen : string list
-(** The effects of moves with power that are never chosen: False Swipe
-    (["false-swipe"], leaves the foe 1 HP), Self-Destruct and Explosion
-    (["explosion"]: the user faints, which fails a battle with no one to send
-    in), Dream Eater (only a sleeping foe), Snore (only a sleeping user), Spit
-    Up (only after Stockpile), Fake Out (only on the first turn), and Counter,
-    Mirror Coat and Bide (only the damage the user took, nothing against a foe
-    that uses status moves). *)
+(** The effects of moves with power that are never chosen: those that leave the
+    foe 1 HP, faint the user, or work only in some conditions (a sleeping foe or
+    user, the first turn, after Stockpile, or the damage the user took). *)
 
 type member = {
   slot : int;  (** The party slot, from 1. *)

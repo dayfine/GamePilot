@@ -1,12 +1,7 @@
-(* One run of one checkpoint on the live emulator: a run folder, a daemon
-   logging to it, the checkpoint from its start state through
-   Frlg_checkpoints.Checkpoint_run with its declared end, then the saves the outcome
-   asks for (the failure frame and state, or a passing end, saved in the game
-   first unless --no-save-after-pass) while the session
-   is still open, and the run's summary, KEEP and RESULTS.tsv row. The run
-   shows the chain it is part of (Engine_series.Chain_progress, through [progress]),
-   its plan and story lines on the daemon's watch page (Plan_watch);
-   a Stop pressed there is a failure ("stopped by user") that repeats, so the
+(* One run of one checkpoint: a run folder, a daemon logging to it, the
+   checkpoint through Frlg_checkpoints.Checkpoint_run, then the saves its outcome
+   asks for while the session is open, and the run's summary and RESULTS.tsv
+   row. A Stop pressed on the watch page is a failure that repeats, so the
    series stops too. *)
 
 open Engine_run
