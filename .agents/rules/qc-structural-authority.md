@@ -102,6 +102,10 @@ belongs (the commit, the PR body, the plan's `notes`, a test). The lint `comment
 finds dates and console names in files it does not waive; a PR that **adds** a
 `comment_provenance` line to the exceptions file → **FAIL**. A new or changed comment that reads as a changelog or lab notebook (R34: "now"/"no longer" against an old version, a sentence per edge case the code already shows, a dump of measured numbers past a threshold's one line, a hedge) → **FAIL** naming the line.
 
+An interface says what and why, briefly, and the how lives in the `.ml` beside the code (R35): a
+new or changed `.mli` doc that retells the algorithm → **FAIL** naming where the steps belong.
+The lint `comment_length` fails a new or changed comment over its limit.
+
 ### S6 Readable tests
 
 - One expectation per fact: a long expected string that packs several facts (a whole trace, a

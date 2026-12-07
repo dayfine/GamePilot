@@ -1,85 +1,63 @@
-(** The linter's settings: which trees to scan, thresholds, and the layer table.
-    Read from a line-based file so the code names no project.
-
-    Each non-blank line that does not start with [#] is [key value...]:
-    - [root DIR] (repeatable): a tree to scan, relative to the working
-      directory.
-    - [skip_dir NAME] (repeatable): directory name never entered ([_build] and
-      names starting with [.] are always skipped).
-    - [test_dir NAME] (repeatable): directory name whose OCaml files the code
-      checks skip; its dune files are still layer-checked.
-    - [library_dir NAME]: directory name that holds library modules (default
-      [lib]); [.mli] coverage and magic numbers apply there.
-    - [exceptions FILE]: the exceptions file (see {!Lint_exceptions}).
-    - [no_exceptions DIR] (repeatable): a tree whose non-test [.ml] files may
-      not raise or catch exceptions (see {!No_exceptions}).
-    - [interface_docs DIR] (repeatable): a tree whose library [.mli] files
-      document every type, constructor and value (see {!Interface_docs}).
-    - [max_function_lines N], [max_function_avg_depth F],
-      [max_function_depth N], [max_file_avg_depth F], [max_file_lines N],
-      [max_interface_lines N], [complexity_advisory N], [flat_constants_max N]:
-      thresholds.
-    - [layer NAME PATTERN] (repeatable, first match wins): dune directories
-      matching [PATTERN] belong to layer [NAME]. A pattern is [/]-separated
-      segments: a literal, [{var}] (one segment, bound to [var]) or a final [**]
-      (any rest).
-    - [allow NAME DEP...] (repeatable): layers [NAME] may depend on ([*] = any).
-      A dependency is allowed only when every variable both sides bind has the
-      same value, so [games/{game}/**] can use its own game only.
-    - [family LAYER VAR VALUE...] (repeatable): a placement that binds [VAR] may
-      link layer [LAYER] only when its value is one of the [VALUE]s, so
-      [family shared game a b] lets games [a] and [b] use layer [shared], and no
-      other game. Placements that do not bind [VAR] are not restricted.
-    - [never_links PATTERN LIB...] (repeatable): a dune directory matching
-      [PATTERN] (as for [layer]) links none of the [LIB]s, directly or through a
-      library of the scanned tree it links (see {!Never_links}).
-    - [doc_listing VALUE...] (repeatable): registration values (such as
-      [handlers]) that an [.mli] doc comment may not list from several modules
-      (see {!Doc_listing}).
-    - [comment_provenance DIR] (repeatable): a tree whose non-test comments hold
-      no calendar date and no [provenance_phrase] (see {!Comment_provenance}).
-    - [provenance_phrase WORD...] (repeatable): words a comment in those trees
-      may not hold, such as the name of a test machine.
-    - [doc_comment_lines_advisory N]: a longer doc comment in those trees is
-      reported as advisory. *)
+(** The linter's settings, read from a file of [key value...] lines ([#] starts
+    a comment) so the code names no project. Each field below is set by the key
+    of its name, or the singular for a list; a list's key may repeat. Paths are
+    relative to the working directory. *)
 
 type layer = { name : string; pattern : string list }
-(** A [layer] line: the layer's name and its directory pattern, split on [/]. *)
+(** A [layer NAME PATTERN] line: dune directories matching the pattern belong to
+    the layer, first match wins. A pattern is [/]-separated segments: a literal,
+    [{var}] (one segment, bound to [var]) or a final [**]. *)
 
 type family = { layer : string; var : string; members : string list }
-(** The values of [var] whose placements may link [layer]. *)
+(** A [family LAYER VAR VALUE...] line: a placement binding [var] may link
+    [layer] only when its value is a member. *)
 
 type t = {
-  roots : string list;
+  roots : string list;  (** [root DIR]: the trees to scan. *)
   skip_dirs : string list;
+      (** [skip_dir NAME]: never entered ([_build] and dot names never are). *)
   test_dirs : string list;
+      (** [test_dir NAME]: its OCaml files skip the code checks. *)
   library_dir : string;
+      (** [library_dir NAME] (default [lib]): where [.mli] coverage and magic
+          numbers apply. *)
   exceptions_file : string option;
+      (** [exceptions FILE]: the waivers ({!Lint_exceptions}). *)
   no_exceptions_roots : string list;
+      (** [no_exceptions DIR]: no raising or catching ({!No_exceptions}). *)
   interface_docs_roots : string list;
-  max_function_lines : int;
-  max_function_avg_depth : float;
-  max_function_depth : int;
-  max_file_avg_depth : float;
-  max_file_lines : int;
-  max_interface_lines : int;
-  complexity_advisory : int;
-  flat_constants_max : int;
-  layers : layer list;
+      (** [interface_docs DIR]: every library item documented
+          ({!Interface_docs}). *)
+  max_function_lines : int;  (** Threshold of {!Function_length}. *)
+  max_function_avg_depth : float;  (** Threshold of {!Nesting}. *)
+  max_function_depth : int;  (** Threshold of {!Nesting}. *)
+  max_file_avg_depth : float;  (** Threshold of {!Nesting}. *)
+  max_file_lines : int;  (** Threshold of {!File_length} for an [.ml]. *)
+  max_interface_lines : int;  (** Threshold of {!File_length} for an [.mli]. *)
+  complexity_advisory : int;  (** {!Complexity} above it is advisory. *)
+  flat_constants_max : int;  (** Threshold of {!Flat_constants}. *)
+  layers : layer list;  (** The [layer] lines, in order. *)
   allowed : (string * string list) list;
-  families : family list;
+      (** [allow NAME DEP...]: the layers [NAME] may use ([*] = any), when every
+          variable both bind has the same value. *)
+  families : family list;  (** The [family] lines. *)
   never_links : (string list * string list) list;
-      (** Each rule's directory pattern and the libraries it never links. *)
+      (** [never_links PATTERN LIB...]: directories matching it link none of the
+          libraries, even indirectly ({!Never_links}). *)
   doc_listing : string list;
       (** Registration values a doc comment may not list ({!Doc_listing}). *)
   comment_provenance_roots : string list;
       (** Trees {!Comment_provenance} checks. *)
   provenance_phrases : string list;
-      (** Words a comment in those trees may not hold. *)
-  doc_comment_lines_advisory : int;
-      (** A doc comment in those trees with more lines is advisory. *)
+      (** [provenance_phrase WORD...]: words a comment there may not hold. *)
+  comment_length_roots : string list;  (** Trees {!Comment_length} checks. *)
+  max_comment_lines : int;  (** The most lines of an [.ml] comment. *)
+  max_module_doc_lines : int;
+      (** The most lines of an [.mli] comment not on an item. *)
+  max_item_doc_lines : int;
+      (** The most lines of a doc on a type, value, constructor or field. *)
 }
-(** Every setting of a config file, each key as described above. *)
+(** Every setting of a config file. *)
 
 val default : t
 (** Thresholds from [dayfine/trading]; no roots, no layers. *)

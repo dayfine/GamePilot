@@ -20,5 +20,8 @@ val under_interface_docs_root : Config.t -> string -> bool
 val under_comment_provenance_root : Config.t -> string -> bool
 (** The path is inside a [comment_provenance] tree. *)
 
+val under_comment_length_root : Config.t -> string -> bool
+(** The path is inside a [comment_length] tree. *)
+
 val read : string -> string
 (** The whole contents of a file. *)
