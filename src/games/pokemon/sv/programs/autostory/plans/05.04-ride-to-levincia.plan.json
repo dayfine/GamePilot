@@ -1,0 +1,326 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "the fork's checkpoint 50 (AutoStory Segment 22, PokemonSV_AutoStory_Segment_22.cpp), as a route by dev/maps/sv_route_plan.py on levincia_south",
+    "notes": "Starts where 05.03 ends: at the East Province (Area Two) Pokecenter. Route from dev/maps/sv_route_plan.py on levincia_south."
+  },
+  "checkpoint": {
+    "id": "05.04-ride-to-levincia",
+    "title": "Ride to Levincia (South) Pokecenter",
+    "events": [
+      {
+        "id": "clear_minimap",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "fly to the Area Two Pokecenter's flypoint, where the player stands, as the fork flies away and back first: wild Pokemon around the Pokecenter cover the minimap and its position cannot be read; a landing places them anew",
+        "args": {}
+      },
+      {
+        "id": "ride_to_levincia",
+        "time_limit_s": 900,
+        "kind": "walk",
+        "why": "east along the road, north-east over the bridge into Levincia to its south Pokecenter",
+        "args": {
+          "map": "levincia_south",
+          "by": "ride",
+          "route": [
+            {
+              "name": "levincia_road_01",
+              "to": [487, 669],
+              "radius": 6
+            },
+            {
+              "name": "levincia_road_02",
+              "to": [493, 658],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_03",
+              "to": [511, 657],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_04",
+              "to": [514, 658],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_05",
+              "to": [536, 661],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_06",
+              "to": [560, 662],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_07",
+              "to": [581, 666],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_08",
+              "to": [598, 669],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_09",
+              "to": [611, 676],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_10",
+              "to": [623, 687],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_11",
+              "to": [632, 695],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_12",
+              "to": [645, 709],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_13",
+              "to": [653, 722],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_14",
+              "to": [657, 730],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_15",
+              "to": [664, 740],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_16",
+              "to": [669, 758],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_17",
+              "to": [675, 776],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_18",
+              "to": [684, 798],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_19",
+              "to": [703, 810],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_20",
+              "to": [719, 818],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_21",
+              "to": [730, 817],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_22",
+              "to": [739, 814],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_23",
+              "to": [756, 802],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_24",
+              "to": [776, 790],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_25",
+              "to": [785, 785],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_26",
+              "to": [804, 778],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_27",
+              "to": [818, 770],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_28",
+              "to": [833, 767],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_29",
+              "to": [846, 759],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_30",
+              "to": [851, 758],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_31",
+              "to": [867, 744],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_32",
+              "to": [884, 729],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_33",
+              "to": [891, 725],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_34",
+              "to": [902, 713],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_35",
+              "to": [916, 700],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_36",
+              "to": [929, 688],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_37",
+              "to": [941, 681],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_38",
+              "to": [949, 675],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_39",
+              "to": [959, 666],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_40",
+              "to": [979, 654],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_41",
+              "to": [986, 647],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_42",
+              "to": [993, 633],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_43",
+              "to": [998, 621],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_44",
+              "to": [996, 609],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_45",
+              "to": [996, 587],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_46",
+              "to": [996, 580],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_47",
+              "to": [995, 567],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_48",
+              "to": [996, 554],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_49",
+              "to": [998, 536],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_50",
+              "to": [999, 520],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_51",
+              "to": [998, 502],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_52",
+              "to": [999, 488],
+              "radius": 6
+            },
+            {
+              "name": "levincia_road_53",
+              "to": [1000, 473],
+              "radius": 6
+            },
+            {
+              "name": "levincia_road_54",
+              "to": [1003, 458],
+              "radius": 6
+            },
+            {
+              "name": "levincia_road_55",
+              "to": [1017, 455],
+              "radius": 8
+            },
+            {
+              "name": "levincia_road_56",
+              "to": [1020, 452],
+              "radius": 8
+            }
+          ]
+        }
+      },
+      {
+        "id": "register_flypoint",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "fly to the flypoint the player stands on, as the fork's checkpoint 50 ends: it registers Levincia (South)",
+        "args": {}
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control at the Pokecenter"
+      }
+    ]
+  }
+}
