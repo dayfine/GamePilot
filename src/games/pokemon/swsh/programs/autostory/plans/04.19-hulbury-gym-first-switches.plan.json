@@ -169,13 +169,39 @@
         }
       },
       {
-        "id": "beside_red_switch",
+        "id": "to_red_waterfall",
         "kind": "walk",
-        "why": "South down the walkway and east to the red switch's east side.",
+        "why": "South down the walkway onto the platform, then east until the waterfall on the red grate east of the red switch stops the player.",
         "args": {
           "legs": [
-            [180, 1300],
-            [90, 380]
+            [180, 1500],
+            [90, 2500]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "to_north_edge_east",
+        "kind": "walk",
+        "why": "North until the platform's north edge stops the player.",
+        "args": {
+          "legs": [
+            [0, 1500]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "beside_red_switch",
+        "kind": "walk",
+        "why": "West along the north edge until the red switch's pillar stops the player.",
+        "args": {
+          "legs": [
+            [270, 1500]
           ],
           "end": "done",
           "style": "steer",
@@ -185,27 +211,15 @@
       {
         "id": "below_red_switch_again",
         "kind": "walk",
-        "why": "South off the edge and west under the red switch.",
+        "why": "South off the edge and west under the red switch: 250 ms west already passes its plate. press_switch walks the last step north onto the plate.",
         "args": {
           "legs": [
-            [180, 300],
-            [270, 130]
+            [180, 400],
+            [270, 150]
           ],
           "end": "done",
           "style": "steer",
           "stall_check": false
-        }
-      },
-      {
-        "id": "at_red_switch_again",
-        "kind": "walk",
-        "why": "North into the red switch's plate.",
-        "args": {
-          "legs": [
-            [0, 800]
-          ],
-          "end": "wall",
-          "style": "steer"
         }
       },
       {
@@ -224,7 +238,7 @@
       {
         "id": "to_east_edge",
         "kind": "walk",
-        "why": "East across the red grate to the platform's east edge.",
+        "why": "South off the plate and east across the red grate until the platform's east edge stops the player.",
         "args": {
           "legs": [
             [180, 300],
@@ -236,13 +250,25 @@
         }
       },
       {
-        "id": "to_stairs_foot",
+        "id": "across_yellow_grate",
         "kind": "walk",
-        "why": "North across the yellow grate and west to the foot of the stairs up to the next platform.",
+        "why": "North across the yellow grate until the platform's north edge stops the player.",
         "args": {
           "legs": [
-            [0, 2000],
-            [270, 1000]
+            [0, 2000]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "to_west_edge",
+        "kind": "walk",
+        "why": "West along the north edge until the platform's west end stops the player, just west of the stairs.",
+        "args": {
+          "legs": [
+            [270, 1600]
           ],
           "end": "done",
           "style": "steer",
@@ -252,10 +278,10 @@
       {
         "id": "up_stairs",
         "kind": "walk",
-        "why": "Up the stairs to the platform above.",
+        "why": "East onto the middle of the stairs (they span about 150 to 550 ms east of the west end) and up them to the platform above.",
         "args": {
           "legs": [
-            [90, 120],
+            [90, 350],
             [0, 2500]
           ],
           "end": "done",
