@@ -6,10 +6,10 @@
     "phase": "testing",
     "retries": 1,
     "source": "own route: easy fights before Kofu (Klawf, Brassius); battle prep from design #894",
-    "notes": "Starts at South Province (Area Three) Pokecenter, (1110, 702) on mesagoza_artazon, where 02.32 ends. Remembers the lead's moves, each by the first remember-list row of its type, so one plan fits both games: Snarl (the first dark row), then Flamethrower (the first fire row) over Ember in slot 1, the slot the battle scripts use first. Scarlet's Crocalor (Lv 36, 2026-12-06) knows Ember, Leer and Tackle: Snarl takes the free slot 4 (the game asks nothing, so forget_slot 2 goes unused). Violet's Skeledirge (Lv 36) also knows Torch Song: Snarl goes over Leer in slot 2. Lists seen 2026-12-06: Scarlet Flamethrower, Roar, Snarl, Incinerate, Yawn, Bite, Round, Lick; Violet Sing, Yawn, Flamethrower, Roar, Snarl, ... Then steps off the Pokecenter (no ride under its roof) and rides the planner's road route (dev/maps/sv_route_plan.py after #916) to the road below Klawf's cliff."
+    "notes": "Starts at South Province (Area Three) Pokecenter, (1110, 702) on mesagoza_artazon, where 03.02 ends. Remembers the lead's moves, each by the first Remember-list row of its type, so one plan fits both games: Snarl (dark), then Flamethrower (fire) over Ember in slot 1, the slot the battle scripts use first. Scarlet's Crocalor knows three moves, so Snarl takes the free slot; Violet's Skeledirge also knows Torch Song, so Snarl goes over Leer in slot 2. Then steps off the Pokecenter (no ride under its roof) and rides the planner's road route (dev/maps/sv_route_plan.py) to the road below Klawf's cliff."
   },
   "checkpoint": {
-    "id": "02.33-road-below-klawf",
+    "id": "03.03-road-below-klawf",
     "title": "Battle prep, then the road below Klawf",
     "events": [
       {

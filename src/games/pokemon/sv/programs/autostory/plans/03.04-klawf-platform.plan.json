@@ -6,10 +6,10 @@
     "phase": "testing",
     "retries": 1,
     "source": "own route: the user's hand run to Klawf (2026-12-06), probed on the program",
-    "notes": "Starts on the road below Klawf's cliff, (1525, 520) on mesagoza_artazon, where 02.33 ends. Walks the road north; Klawf, on the far wall, starts its climb to the platform when the walk stops. Then follows the canyon road east of the cliff, along the centre of the light path on the map, and stops on the Titan's platform (1593, 401), short of the Titan."
+    "notes": "Starts on the road below Klawf's cliff, (1525, 520) on mesagoza_artazon, where 03.03 ends. Walks the road north; Klawf, on the far wall, starts its climb to the platform when the walk stops. Then follows the canyon road east of the cliff, along the centre of the light path on the map, and stops on the Titan's platform (1593, 401), short of the Titan."
   },
   "checkpoint": {
-    "id": "02.34-klawf-platform",
+    "id": "03.04-klawf-platform",
     "title": "Up the canyon to Klawf's platform",
     "events": [
       {

@@ -63,7 +63,7 @@ The runner opens the main menu when saving after a checkpoint. With saving disab
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 02.34-klawf-platform --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 03.05-klawf-titan --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -145,12 +145,13 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 02.28-segin-star-barrage | The Segin Squad's Star Barrage and boss |
 | 02.29-cascarrafa-west | Ride to Cascarrafa (West)'s Pokecenter |
 | 02.30-cascarrafa-elevator | Up Cascarrafa's lifts to the Gym, where Kofu runs off |
-| 02.31-fly-to-mesagoza | Fly to Mesagoza |
-| 02.32-south-province-area-three | South Province (Area Three) Pokecenter |
-| 02.33-road-below-klawf | Battle prep, then the road below Klawf |
-| 02.34-klawf-platform | Up the canyon to Klawf's platform |
+| 03.01-fly-to-mesagoza | Fly to Mesagoza |
+| 03.02-south-province-area-three | South Province (Area Three) Pokecenter |
+| 03.03-road-below-klawf | Battle prep, then the road below Klawf |
+| 03.04-klawf-platform | Up the canyon to Klawf's platform |
+| 03.05-klawf-titan | Klawf, the Stony Cliff Titan |
 
-<!-- plans: 6ce1d3f65440 -->
+<!-- plans: 66fb7b74f3b9 -->
 <!-- /generated -->
 
 ## When it stops
