@@ -112,8 +112,7 @@ let replace t commands =
 let race_held t commands stop =
   race_ending t commands stop (fun batch_id _ -> t.held <- Some batch_id)
 
-(* The daemon keeps uploads until the connection closes, so each PNG goes up
-   once. *)
+(* The daemon keeps uploads for the connection's life: each PNG goes once. *)
 let upload_template t png =
   let key = Digest.string png in
   match Hashtbl.find_opt t.templates key with
@@ -231,8 +230,7 @@ let unsubscribe t ids =
       t.latest;
   removed
 
-(* The session's answer to an effect, or [None] for effects it does not
-   handle. *)
+(* The session's answer to an effect, [None] for one it does not handle. *)
 let answer : type a. t -> a Effect.t -> (unit -> a) option =
  fun t eff ->
   match eff with
@@ -292,6 +290,7 @@ let run_with_backend ?(client = client_name) ?lease ?(take_over = false)
   t.lease_ttl_ms <- Option.bind lease snd;
   t.lease_take_over <- take_over;
   let backend = hello ~client t in
+  (* No [lease]: the first input takes it (v1.9). A refusal raises here. *)
   Option.iter (acquire_lease t) lease;
   handle t (fun () -> f backend)
 

@@ -44,11 +44,14 @@ let submit_at ~start_at_t_ms commands =
 let await ~timeout_ms pred = Effect.perform (Await (pred, timeout_ms))
 let race commands ~stop = Effect.perform (Race (commands, stop))
 
+(* Two effects: [Race_held] stops and leaves the batch running, then [Replace]
+   sends [then_ m] ([cancel] with [then]). *)
 let race_then commands ~stop ~then_ =
   match Effect.perform (Race_held (commands, stop)) with
   | Finished _ as raced -> raced
   | Stopped m as raced ->
-      (* [then_] runs here, in the program: it may log or read. *)
+      (* [then_] runs here, in the program, not in a handler: it may log or
+         read. *)
       ignore (Effect.perform (Replace (then_ m)) : Wire.batch_done);
       raced
 
@@ -114,7 +117,8 @@ let keep_run_frame stem =
       if saved path then Some path else None
 
 (* The probe ids the [with_probes] calls running on this domain subscribed:
-   an inner call leaves the ones an outer call holds to it. *)
+   an inner call subscribes and unsubscribes only the ones no outer call
+   holds. *)
 let held_ids = Domain.DLS.new_key (fun () -> [])
 
 let first_of_each_id probes =
@@ -153,7 +157,8 @@ let with_probes probes f =
       raise e
 
 (* A wait on the game, where a program over its time is stopped. Replace is
-   not: it ends a race the program already started. *)
+   not: it ends a race the program already started. A press already queued
+   runs out, and a wait started before the limit runs to its end. *)
 let waits_on_game : type a. a Effect.t -> bool = function
   | Submit _ | Submit_at _ | Await _ | Race _ | Race_held _ -> true
   | _ -> false

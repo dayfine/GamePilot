@@ -255,6 +255,7 @@ let resolve ?path ?env_console_id explicit =
       let* consoles = load ?path () in
       Option.to_result ~none:(unknown_console consoles id) (find consoles id)
 
+(* No --console: --serial+--capture, then GAMEPILOT_CONSOLE_ID, --mgba-port. *)
 let resolve_implicit consoles ~env_id rest =
   match match_by_switch_flags consoles rest with
   | Some _ as hit -> hit

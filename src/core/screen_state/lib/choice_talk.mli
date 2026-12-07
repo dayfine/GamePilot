@@ -1,16 +1,12 @@
-(** A talk pressed through to its Yes/No question, one look at a time: each look
-    gives one move. Ported from the fork's PLZA scene machine with the choice as
-    its goal (PokemonLZA_AutoStorySceneMachine: [SceneTimeline::classify],
-    [scene_screen_action], [SceneMashGoal::CHOICE]): a choice box is the goal
-    and gets a deliberate pick, never a blind A; a page of text gets the talk
-    button; anything else is waited on. As the fork's [ScreenObservation], a
-    choice box is also a text box, so the choice is looked at first.
+(** A talk pressed through to its Yes/No question, one look at a time: a choice
+    box is the goal and gets a deliberate pick, never a blind A; a page of text
+    gets the talk button; anything else is waited on. Ported from the fork's
+    PLZA scene machine with the choice as its goal
+    (PokemonLZA_AutoStorySceneMachine: [SceneMashGoal::CHOICE]).
 
     Where it differs: the screen the pick leads to ({!reading.past_choice}) also
-    ends the talk once one of our presses has gone in, since that press can land
-    on the box as it draws and take its default (a capture can show the game
-    160-335 ms late). The fork's machine sees the choice before pressing on, so
-    it has no such rule. *)
+    ends the talk once one of our presses went in, since that press can land on
+    the box as it draws and take its default. *)
 
 type reading = {
   choice : bool;  (** the choice box shows, its cursor read *)

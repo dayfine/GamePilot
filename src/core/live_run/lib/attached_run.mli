@@ -18,11 +18,10 @@ val start :
   mode:string ->
   unit ->
   (Run_record.run, string) result
-(** The run's folder, started and printed. [program]: run.json's program fields
-    (Program_registry.run_fields), [] for no program. [backend]: run.json's
-    (mgba or switch) when the run starts its own daemon; unknown by default.
-    [options]: the program's options the run was given (Run_options.pairs); none
-    by default. [Error] when the folder cannot be made. *)
+(** The run's folder, started and printed. [program], [backend] and [options]
+    are run.json's program fields (Program_registry.run_fields), backend (mgba
+    or switch, unknown by default) and options (Run_options.pairs). [Error] when
+    the folder cannot be made. *)
 
 val save_failure : Run_record.t -> unit
 (** The frame now, in the session, as the run's failure.png; a refusal (an older

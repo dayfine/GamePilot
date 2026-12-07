@@ -80,12 +80,10 @@ val start :
   checkpoint:string ->
   unit ->
   (t, string) result
-(** The daemon started and ready (its ports read from its output). The run
-    folder always: the daemon keeps the run's notes there and, when recording,
-    its frames (Watch-Page.md, Past runs). [flags] are the user's --record,
-    --no-record and --keepawake, as given. The claim records the daemon
-    (Claim.set_daemon) once it is ready, and the daemon is told the console's
-    keep-awake toggle, when one is in force ({!Keepawake_control}). *)
+(** The daemon started and ready (its ports read from its output), keeping the
+    run's notes and, when recording, its frames in the run folder. [flags] are
+    the user's --record, --no-record and --keepawake, as given. The claim
+    records the daemon once it is ready. *)
 
 val stop : t -> unit
 (** Asks the daemon to shut down (the [shutdown] method: every button released),

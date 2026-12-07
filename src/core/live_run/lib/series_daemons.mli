@@ -1,14 +1,10 @@
 (** The daemons of a checkpoint series, one per run (Daemon_run), each logging
-    into its run's folder (wire.jsonl, daemon.out). Each asks for the ports the
-    one before it bound, so the watch page keeps its URL across the series'
-    runs, and the page's URLs are printed when they are new. Moved unchanged
-    from FRLG's Checkpoint_live_run.
+    into its run's folder. Each asks for the ports the one before it bound, so
+    the watch page keeps its URL across the series' runs.
 
-    The daemons know the series they serve: its checkpoints and mode at
-    {!create}, each run as it starts ({!with_daemon}) and ends ({!finish}), and
-    the series' end ({!finished}). These are what the watch page's series view
-    needs, which only the runner knows: each goes on to the series' record
-    ({!Series_watch}), nothing without a watch page. A game's series runner
+    The daemons know the series they serve, its runs' starts and ends and its
+    end, which the watch page's series view needs and only the runner knows:
+    each goes on to the series' record ({!Series_watch}). A game's series runner
     gives them here and nowhere else. *)
 
 type series = {
@@ -30,12 +26,10 @@ val create :
   watch:Daemon_process.watch option ->
   series ->
   t
-(** The daemons of that series, all its checkpoints to come. [daemon] is the
-    daemon's path, [target] the console they drive (its claim held for the
-    series by the caller, {!Console_hold}), [flags] its recording and keep-awake
-    flags as the user gave them, [port] the program's port asked for (0: any)
-    and [watch] the watch page, if any. No daemon has run yet; the series'
-    record is written ({!Series_watch.start}). *)
+(** The daemons of that series, none run yet. [daemon] is the daemon's path,
+    [target] the console (its claim held by the caller, {!Console_hold}),
+    [flags] the user's recording and keep-awake flags, [port] the program's port
+    asked for (0: any). Writes the series' record. *)
 
 val create_for_runs :
   daemon:string ->
@@ -102,15 +96,10 @@ val with_daemon :
   n:int ->
   (Daemon_process.t -> 'o) ->
   'o
-(** The body with a daemon started for the run, run [n] of its checkpoint (the
-    run says which attempt), logging in that run's folder, stopped after it
-    whatever happens (Daemon_run.with_daemon). It asks for the ports the last
-    daemon bound, else the asked ones, and for the asked ones again when those
-    are taken. The page's URLs are printed at the first run and whenever the
-    ports change. When a stop was asked ({!Daemon_process.stop_asked}), no
-    daemon starts: the run fails at ["stop"], repeating, so the series ends. The
-    series' record has the run going ({!Series_watch.run_started}) before the
-    daemon starts. *)
+(** The body with a daemon started for run [n] of the checkpoint, logging in
+    that run's folder and stopped after it whatever happens. When a stop was
+    asked ({!Daemon_process.stop_asked}), no daemon starts: the run fails at
+    ["stop"], repeating, so the series ends. *)
 
 val run_in :
   t ->
@@ -166,11 +155,9 @@ val close_game_after_pass :
   passed:bool ->
   unit ->
   bool
-(** When [--close-game] is set on a passing Switch series, starts a short-lived
-    daemon (without recording or a watch page), returns to Switch HOME and
-    closes the running game ({!Switch.Console_park.park_and_close}), and stops
-    the daemon afterward. Returns [true] on success or when skipped/no-op, and
-    [false] if closing the game failed. *)
+(** When [--close-game] is set on a passing Switch series, closes the running
+    game from HOME ({!Switch.Console_park.park_and_close}) through a short-lived
+    daemon. [false] only when closing the game failed. *)
 
 val finish_series :
   t ->

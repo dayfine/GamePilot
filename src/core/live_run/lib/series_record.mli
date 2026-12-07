@@ -1,15 +1,9 @@
 (** What the watch page shows of a checkpoint series
     ([gamepilot run --from --to]) as one run (docs/design/Watch-Page.md, One
-    page per series): every checkpoint in run order with its state, its runs
-    (the run folder, run [n], attempt, result) and its times; the run going now,
-    whose daemon the hub passes the series' page through to; and the series'
-    end. Each run has its own daemon, so no daemon knows the series: the runner
-    keeps this record and {!Series_watch} writes it where the hub reads it.
-    Pure; the caller gives the clock (Unix ms).
-
-    A series goes on to a checkpoint only after the one before passed, so a run
-    of the next checkpoint marks the one before passed; the runner says how the
-    series ended ({!finish}). *)
+    page per series): each checkpoint's state, runs and times, the run going
+    now, and the series' end. Each run has its own daemon, so no daemon knows
+    the series: the runner keeps this record and {!Series_watch} writes it where
+    the hub reads it. Pure; the caller gives the clock (Unix ms). *)
 
 type t
 (** One series' record. *)

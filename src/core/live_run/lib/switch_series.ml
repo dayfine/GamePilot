@@ -42,6 +42,7 @@ type check_game =
 let ending_of ~result_of name outcome =
   Series_daemons.format_ending ~name (result_of outcome)
 
+(* A reload closes the game anyway: a game or HOME will do. *)
 let check_initial_screen ~already_at_start ~reload_save ~log ~picture
     expectation =
   match reload_save with
@@ -57,7 +58,8 @@ let fail_report ~failed report ~repeats ~at ~reason =
   failed ~repeats ~at ~reason
 
 (* The step before the body: a reload when given, else the running game's
-   check on an attempt that does not follow a pass. *)
+   check on an attempt that does not follow a pass (a reload relaunches the
+   game just closed, which a first attempt checked). *)
 let step_before ~already_at_start ~check_game ~reload_save =
   match (reload_save, check_game) with
   | Some reload, _ -> Some ("reload", reload)
@@ -91,6 +93,7 @@ let run_guarded ~failed ~already_at_start ~log ~picture ~expectation ?check_game
 let in_session ~already_at_start ~expectation ?check_game ?reload_save
     ~create_report ~failed ~result_of body ~log record (backend : Wire.backend)
     =
+  (* The picture's place in the frame; readers scale to game pixels by it. *)
   let picture = backend.viewport in
   let log = Watch_report.log log in
   let report = create_report () in

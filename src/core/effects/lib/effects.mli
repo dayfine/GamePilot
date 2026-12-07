@@ -31,11 +31,10 @@ exception Disconnected of string
 (** The handler lost its source of frames (socket closed, end of log). *)
 
 exception Stop_requested of string
-(** Someone pressed Stop on the watch page (the reason): raised by the program's
-    next wait on the game ({!submit}, {!race}, {!await}). The daemon already
-    released every button. The program ends through its failure path, which may
-    still save (saves are not waits). [Printexc.to_string] gives the reason
-    alone. *)
+(** Stop pressed on the watch page, with its reason ([Printexc.to_string] gives
+    it alone). Raised at the program's next wait on the game ({!submit},
+    {!race}, {!await}), after the daemon released every button; the failure path
+    may still save (saves are not waits). *)
 
 (** {1 Effects} *)
 
@@ -90,37 +89,26 @@ val await : timeout_ms:int -> (measurements -> bool) -> awaited
     later than [now ()] at the call. *)
 
 val race : Wire.command list -> stop:(measurements -> bool) -> raced
-(** Queues one batch and watches the frames while it runs. Returns
-    [Finished done] when its [batch_done] arrives first, or [Stopped m] for the
-    first frame [m] received after the batch was submitted on which [stop]
-    holds. On a stop the handler sends [cancel] (which drops every queued
-    command and releases all buttons) and returns once the daemon answered it,
-    so the next op starts from released buttons. Frames received before the
-    submit, the latest included, are not checked. *)
+(** Queues one batch and watches the frames while it runs: [Finished done] when
+    its [batch_done] arrives first, or [Stopped m] for the first frame [m]
+    received after the submit on which [stop] holds. A stop cancels the batch
+    (queued commands dropped, buttons released) before returning. *)
 
 val race_then :
   Wire.command list ->
   stop:(measurements -> bool) ->
   then_:(measurements -> Wire.command list) ->
   raced
-(** As {!race}, but on a stop the batch is replaced, not cancelled: the daemon
-    drops the queued commands with no release and runs [then_ m] in their place
-    (protocol v1.15, [cancel] with [then]), so a button both hold stays held, as
-    the fork's command dispatched over a running one. Returns [Stopped m] once
-    that batch is done. Two effects, [Race_held] (stop and leave the batch
-    running) then [Replace], so [then_] runs in the program's own context and
-    may perform effects (a log line), which a handler's own code could not. *)
+(** As {!race}, but on a stop the queued commands are dropped with no release
+    and [then_ m] runs in their place (protocol v1.15), so a button both hold
+    stays held, as the fork's command dispatched over a running one. Returns
+    [Stopped m] once that batch is done; [then_] may perform effects. *)
 
 val queue : Wire.command list -> unit
-(** Queues one batch after the running and queued ones, as {!submit} does, but
-    returns once the daemon accepted it, not at its end; its [batch_done] is
-    dropped. The program reads and decides while it runs and queues the next
-    before it ends: a button held at one batch's end and the next one's start
-    stays held, as the fork's commands queued on the controller while the
-    program reads (a controller state press,
-    NintendoSwitch_Commands_PushButtons.h, then a snapshot; ZL held through the
-    PLZA catches, PokemonLZA_AutoStoryCatches.cpp). A later {!submit} or {!race}
-    queues after it too; a stop's cancel drops it. *)
+(** As {!submit}, but returns once the daemon accepted the batch, not at its
+    end; its [batch_done] is dropped. A button held from its end into the next
+    batch's start stays held, as the fork's commands queued on the controller
+    (NintendoSwitch_Commands_PushButtons.h). A stop's cancel drops it. *)
 
 val now : unit -> float
 (** Daemon clock in ms: the [t_ms] of the newest frame or [batch_done] seen. *)
@@ -144,11 +132,10 @@ val load_state : string -> int
 (** Loads a save state; returns the frame [seq] after loading. *)
 
 val reset : unit -> int
-(** Resets the machine as its power switch would and returns the frame [seq]
-    after it, from which the frames count again (mGBA only: the Switch's hard
-    reset is closing and starting the game from HOME). The game boots from its
-    save, so presses timed from here land on the same frames on every start
-    state: the RNG programs' hard reset. *)
+(** Power-cycles the machine (mGBA only) and returns the frame [seq] after it,
+    from which frames count again. The game boots from its save, so presses
+    timed from here land on the same frames from every start state: the RNG
+    programs' hard reset. *)
 
 val save_state : string -> int
 (** Saves the emulator's state to the path; returns the frame [seq] saved. A
@@ -177,11 +164,9 @@ val kept_frame_prefix : string
 
 val keep_run_frame : string -> string option
 (** [keep_run_frame stem] writes the current frame into the run folder as
-    [kept-<stem>-<n>.png], [n] counting from 1 for each stem in the run, and
-    returns its path: a frame the run must never lose (a shiny at its verdict
-    and on its Summary). The stem is lower-cased, anything but a letter or a
-    digit made a dash. [None] outside {!with_run_folder} (tests, ctl) or when
-    the daemon refuses the save (an older daemon). *)
+    [kept-<stem>-<n>.png] ([n] from 1 per stem) and returns its path: a frame
+    the run must never lose (a shiny). [None] outside {!with_run_folder} or when
+    the daemon refuses the save. *)
 
 val upload_template : string -> template_hash
 (** [upload_template png] registers a template from a PNG file's bytes and
@@ -199,21 +184,15 @@ val unsubscribe : string list -> string list
 
 val with_probes : Wire.probe_spec list -> (unit -> 'a) -> 'a
 (** [with_probes probes f] subscribes [probes], runs [f] and unsubscribes them,
-    also when [f] raises (unless the connection is gone). Calls nest: an inner
-    call subscribes only the probes no outer call holds and unsubscribes only
-    those, so each phase of a program names every probe its readers need and
-    pays for them only while it runs. *)
+    also when [f] raises (unless the connection is gone). Calls nest, so each
+    phase names every probe its readers need and pays for them only while it
+    runs. *)
 
 val within_time : limit_ms:int -> (unit -> 'a) -> 'a option
-(** [within_time ~limit_ms f] runs [f] and returns [Some] its result, or [None]
-    when [f] was still running [limit_ms] after its first wait on the game, on
-    the daemon clock ({!now}); [f] that never waits on the game reads no clock.
-    [f] is cut short at its first wait on the game ({!submit}, {!submit_at},
-    {!await}, {!race}, {!race_then}'s start) past the limit: that wait is not
-    sent, and [f] unwinds from it as from a raise, so its {!with_probes}
-    unsubscribe. A press already queued ({!queue}) runs out and releases its
-    buttons; a {!race_then}'s replacement is always sent. A wait started before
-    the limit runs to its own end. The engine's per-event time limit. *)
+(** [within_time ~limit_ms f] is [Some] [f]'s result, or [None] when [f] waits
+    on the game more than [limit_ms] after its first such wait ({!now}'s clock):
+    that wait is not sent and [f] unwinds as from a raise. The engine's
+    per-event time limit. *)
 
 (** {1 Watch page}
 
