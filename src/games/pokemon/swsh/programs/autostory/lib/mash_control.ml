@@ -180,15 +180,23 @@ type talk_timing = { release_ms : int; open_timeout_ms : int }
 let no_text_code = "talk_no_text"
 let talk_timing = { release_ms = 400; open_timeout_ms = 2_500 }
 
-let talk ?(until_battle = false)
-    ?(open_timeout_ms = talk_timing.open_timeout_ms) steps ~timeout_ms =
-  let inp = input steps in
-  Input.press inp Wire.A talk_timing.release_ms;
+let mash_after_open ~until_battle ~open_timeout_ms steps ~timeout_ms ~missed =
   let opened =
-    Input.wait_for inp ~timeout_ms:open_timeout_ms (fun s ->
+    Input.wait_for (input steps) ~timeout_ms:open_timeout_ms (fun s ->
         s.dialog <> No_dialog || s.fade <> None)
   in
-  if not opened then
-    Error (Failure.cause no_text_code "A did not open a dialog or scene")
+  if not opened then Error missed
   else if until_battle then mash_until_battle steps ~b_after_a:false ~timeout_ms
   else mash_until_overworld steps ~b_after_a:false ~timeout_ms
+
+let talk ?(until_battle = false)
+    ?(open_timeout_ms = talk_timing.open_timeout_ms) steps ~timeout_ms =
+  Input.press (input steps) Wire.A talk_timing.release_ms;
+  mash_after_open ~until_battle ~open_timeout_ms steps ~timeout_ms
+    ~missed:(Failure.cause no_text_code "A did not open a dialog or scene")
+
+let no_scene_code = "scene_no_text"
+
+let await_scene ?(until_battle = false) ~open_timeout_ms steps ~timeout_ms =
+  mash_after_open ~until_battle ~open_timeout_ms steps ~timeout_ms
+    ~missed:(Failure.cause no_scene_code "no dialog or scene showed")

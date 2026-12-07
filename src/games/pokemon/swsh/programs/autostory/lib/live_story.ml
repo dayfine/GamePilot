@@ -175,6 +175,17 @@ let talk_until_battle ~log mash_steps _ args =
         { face; talk = talk_to_battle mash_steps; log }
         ~faces
 
+(* A scene can hold the camera for seconds before its first line; the plan
+   names the wait. *)
+let await_battle mash_steps _ args =
+  match Json_field.find "open_timeout_ms" args with
+  | Some (`Int open_timeout_ms) ->
+      Mash_control.await_scene ~until_battle:true ~open_timeout_ms mash_steps
+        ~timeout_ms:default_mash_timeout_ms
+  | _ ->
+      Error
+        (Engine_run.Failure.cause ~repeats:true "bad_args" "open_timeout_ms")
+
 let uniform_timeout_ms = 120_000
 
 let run_uniform_number ~picture ~log _ _ =
@@ -207,6 +218,7 @@ let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
     ("enter_uniform_number", run_uniform_number ~picture ~log);
     ("catch_wild", run_catch_wild mash_steps);
     ("talk_until_battle", talk_until_battle ~log mash_steps);
+    ("await_battle", await_battle mash_steps);
     ("fly_taxi", Live_taxi.action ~log menu_steps mash_steps);
     ( "verify_crown_tundra",
       crown_tundra_action Verify_crown_tundra.run station_steps );
