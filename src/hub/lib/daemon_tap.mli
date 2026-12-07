@@ -36,9 +36,6 @@ val connect : port:int -> owner:string -> ttl_ms:int -> link
 (** A link to the daemon at [127.0.0.1:port] that takes the lease as [owner] for
     [ttl_ms] without input. Nothing is sent before the first input. *)
 
-val port : link -> int
-(** The daemon's RPC port. *)
-
 val alive : link -> bool
 (** [false] once its connection failed or ended: the next input needs a new
     link. *)

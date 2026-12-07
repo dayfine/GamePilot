@@ -933,9 +933,8 @@ void check_take_over() {
   serving.join();
 }
 
-// The Switch backend with a board that never acks a cancel (console A,
-// 2026-12-06: "the cancel was not taken" ended the daemon while a person
-// drove): every cancel throws as BoardSession::cancel_queued() does then.
+// The Switch backend with a board that never acks a cancel: every cancel
+// throws as BoardSession::cancel_queued() does when its ack times out.
 class BoardMissingCancels : public Backend {
  public:
   explicit BoardMissingCancels(SwitchBackend& inner) : inner_(inner) {}

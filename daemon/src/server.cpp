@@ -399,9 +399,9 @@ void Server::accept_pending() {
 }
 
 // A board that does not answer a cancel or a release in time (a noisy serial
-// line: console A, 2026-12-06, "CHECKSUM MISMATCH" then "the cancel was not
-// taken") is logged and served on: the daemon ending would drop the person
-// driving and every client with it, and the next input tries the board again.
+// line drops its ack) is logged and served on: the daemon ending would drop
+// the person driving and every client with it, and the next input tries the
+// board again.
 void Server::try_backend(const char* what, const std::function<void()>& call) {
   try {
     call();

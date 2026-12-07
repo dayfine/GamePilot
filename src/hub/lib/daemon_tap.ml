@@ -41,7 +41,6 @@ let connect ~port ~owner ~ttl_ms =
     worker = None;
   }
 
-let port link = link.port
 let alive link = Mutex.protect link.mutex (fun () -> link.ended = None)
 
 (* The next request, or [None] once the link is closing. *)
