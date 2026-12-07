@@ -3,7 +3,7 @@ open Frlg_overworld
 type config = {
   world : Frlg_steps.world;
   gait : Route_legs.gait;
-  flee : unit -> unit;
+  flee : unit -> (unit, Pokemon_engine.Failure.cause) result;
   flags : string -> bool;
   party : Party_roster.t option;
   grind_cap : int option;

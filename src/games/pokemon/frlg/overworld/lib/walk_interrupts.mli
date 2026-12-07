@@ -34,11 +34,15 @@ val trainer_battle_watch_ms : int
 (** 6000: after a message closes, how long a trainer's battle may take to show.
 *)
 
-val wild_flash : flee:(unit -> unit) -> Grid_walker.Leg_interrupt.t
+val wild_flash :
+  flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
+  Grid_walker.Leg_interrupt.t
 (** A wild battle's first flashes, cleared by [flee] (which leaves the player on
     the overworld). Each call watches with a fresh {!Battle_flash.t}. *)
 
-val wild_battle : flee:(unit -> unit) -> Grid_walker.Leg_interrupt.t
+val wild_battle :
+  flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
+  Grid_walker.Leg_interrupt.t
 (** A wild battle's screen, when its flashes were missed; cleared by [flee]. *)
 
 val message : unit -> Grid_walker.Leg_interrupt.t
@@ -47,12 +51,13 @@ val message : unit -> Grid_walker.Leg_interrupt.t
     {!Message_stuck} or {!Trainer_battle}. *)
 
 val for_leg :
-  flee:(unit -> unit) -> wild:bool -> Grid_walker.Leg_interrupt.t list
+  flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
+  wild:bool ->
+  Grid_walker.Leg_interrupt.t list
 (** A battle's flashes, its screen, then a message, on a leg where a wild battle
     can start; else only a message. *)
 
 val watched : (unit -> 'a) -> ('a, Pokemon_engine.Failure.cause) result
 (** Runs the holds in [f] with {!probes} subscribed: what [f] returns, or the
-    failure its interrupts stopped it with: [interrupted] (a leg interrupted too
-    often, {!Grid_walker.Leg_walker.Interrupted_too_often}), [trainer_battle]
-    ({!Trainer_battle}) or [message_stuck] ({!Message_stuck}). *)
+    failure its interrupts stopped it with ([interrupted], [trainer_battle],
+    [message_stuck], or the cause [flee] failed with). *)

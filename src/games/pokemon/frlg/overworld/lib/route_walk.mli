@@ -14,7 +14,8 @@ open Grid_geometry
 type t = {
   world : Frlg_steps.world;
   gait : Route_legs.gait;
-  flee : unit -> unit;  (** Runs from a wild battle, back to the overworld. *)
+  flee : unit -> (unit, Pokemon_engine.Failure.cause) result;
+      (** Runs from a wild battle, back to the overworld. *)
   fight_trainer : unit -> (unit, Pokemon_engine.Failure.cause) result;
       (** Plays the battle of a trainer who saw the player, from their text to
           the overworld after it. *)
@@ -54,4 +55,5 @@ val walk :
 (** Walks the legs from [at], with {!Walk_interrupts.probes} subscribed. Fails
     with [route_unsupported] (an action leg), [leg_blocked], [interrupted],
     [no_warp_fade], [fade_stuck], [trainer_battle], [message_stuck],
-    [still_surfing], [trainer_unplaced], or as [fight_trainer] fails. *)
+    [still_surfing], [trainer_unplaced], or as [flee] or [fight_trainer] fails.
+*)

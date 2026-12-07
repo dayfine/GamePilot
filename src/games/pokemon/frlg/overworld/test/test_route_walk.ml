@@ -14,14 +14,15 @@ let fled = ref 0
 
 (* Fleeing takes the screen back to the overworld, for good: the rest of the
    battle the script set up (its screen after the flashes) is skipped. *)
-let walker screen log : Route_walk.t =
+let walker ?(flee_result = Ok ()) screen log : Route_walk.t =
   {
     world = pallet;
     gait = Walking;
     flee =
       (fun () ->
         incr fled;
-        screen.S.shows <- [ (screen.S.clock_ms, S.Overworld) ]);
+        screen.S.shows <- [ (screen.S.clock_ms, S.Overworld) ];
+        flee_result);
     fight_trainer = (fun () -> Ok ());
     watch_trainers = false;
     log = (fun line -> log := line :: !log);
@@ -42,14 +43,17 @@ let at_text (at : Route_walk.at) =
 
 (* Plans from [from] to [goal] and walks it on a screen that [react]s to the
    presses; the outcome, then the presses. *)
-let walk ?react ?(logged = false) ~from goal () =
+let walk ?react ?flee_result ?(logged = false) ~from goal () =
   let screen = S.create ?react () in
   let log = ref [] in
   fled := 0;
   let legs = Result.get_ok (Route_target.plan pallet ~from ~facing:None goal) in
   let outcome =
     S.run screen (fun () ->
-        Route_walk.walk (walker screen log) { place = from; facing = None } legs)
+        Route_walk.walk
+          (walker ?flee_result screen log)
+          { place = from; facing = None }
+          legs)
   in
   let outcome =
     match outcome with
@@ -112,6 +116,14 @@ let () =
            ~from:(place pallet "Route1" 14 3)
            (target "Route1" [ (14, 12) ]))
         "at Route1 (14, 12) south; fled 1; down, down 2269 x2";
+      case "a failed flee stops the walk with its cause"
+        (walk
+           ~flee_result:
+             (Error (Pokemon_engine.Failure.cause "not_fled" "can't escape"))
+           ~react:(during_hold ~nth:1 ~after_ms:1000 S.Battle)
+           ~from:(place pallet "Route1" 14 3)
+           (target "Route1" [ (14, 12) ]))
+        "failed not_fled: can't escape; fled 1; down, down 2269";
       case "a battle flashing just after the hold: the leg's last tile walked"
         (walk ~logged:true ~react:flash_after_release
            ~from:(place pallet "Route1" 14 3)
