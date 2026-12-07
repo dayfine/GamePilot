@@ -145,3 +145,8 @@
  (name test_uniform_number)
  (modules test_uniform_number)
  (libraries ounit2 matchers gamepilot.swsh_autostory gamepilot.wire))
+
+(test
+ (name test_herd_wooloo_plan)
+ (modules test_herd_wooloo_plan)
+ (libraries ounit2 matchers gamepilot.swsh_plan_format gamepilot.swsh_rules))

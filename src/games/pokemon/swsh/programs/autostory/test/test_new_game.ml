@@ -228,6 +228,7 @@ let test_plan_runs_through_overworld _ =
           Ok ());
       open_menu = (fun () -> unsupported "open_menu");
       align_camera = (fun _ -> unsupported "align_camera");
+      herd_wooloo = (fun _ -> unsupported "herd_wooloo");
       game_actions = [ ("new_game", run_new_game) ];
       load_map = (fun _ -> Error "no maps");
       read_position = (fun () -> None);

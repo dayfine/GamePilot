@@ -13,6 +13,8 @@ type game_steps = {
       (** Open the X main menu. *)
   align_camera : Camera_aim.landmark -> (unit, Engine_run.Failure.cause) result;
       (** Aim the free camera at the plan's landmark. *)
+  herd_wooloo : Swsh_rules.herd -> (unit, Engine_run.Failure.cause) result;
+      (** Herd one pen of Turffield's Gym mission until its cutscene. *)
   load_map : string -> (Pokemon_waypoint.Waypoint_map.t, string) result;
       (** The SwSh waypoint map of that area, for [walk_route]. *)
   game_actions : (string * Swsh_engine.Game.game_action) list;
