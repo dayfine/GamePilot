@@ -100,7 +100,7 @@ date, a console, a run, a checkpoint, a PR number, who asked, or the cases handl
 new or changed comment of an `.ml` or `.mli` → **FAIL** naming the line and where the text
 belongs (the commit, the PR body, the plan's `notes`, a test). The lint `comment_provenance`
 finds dates and console names in files it does not waive; a PR that **adds** a
-`comment_provenance` line to the exceptions file → **FAIL**. A new or changed comment that reads as a changelog or lab notebook (R34: "now"/"no longer" against an old version, a paraphrase of the code, a dump of measured numbers past a threshold's one line, a repeated paragraph) → **FAIL** naming the line.
+`comment_provenance` line to the exceptions file → **FAIL**. A new or changed comment that reads as a changelog or lab notebook (R34: "now"/"no longer" against an old version, a sentence per edge case the code already shows, a dump of measured numbers past a threshold's one line, a hedge) → **FAIL** naming the line.
 
 ### S6 Readable tests
 

@@ -49,5 +49,6 @@ val frlg : t
     are timed holds; on the Bicycle they are counted in taps, 40 ms at one per
     100 ms (at a 60 ms period one tap in 12 drops). The walker's holds count no
     start delay. A slow step on rock stairs takes 23 frames walking and 11 to 12
-    running: 400 and 200 ms put a hold's end half a tile past its last step's
-    start, as for other steps. The Bicycle's is not measured. *)
+    running (measured on mGBA; the game's own timing, so the Switch's too): 400
+    and 200 ms put a hold's end half a tile past its last step's start, as for
+    other steps. The Bicycle's is not measured. *)

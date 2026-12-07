@@ -45,8 +45,9 @@ let navy_b_max = 120.
 (* The rows are translucent: over a bright battle court they read anywhere
    from (44, 80, 104) to (114, 133, 143) as the menu fades in and the camera
    moves, too bright for the dark navy range. What stays is the order of the
-   channels: blue over green over red, by as little as 16 and 8 over sand. A
-   grey-red gym floor ((82, 61, 63), (76, 68, 77)) stays out. *)
+   channels: blue over green over red; over sand blue is only 16 over red and
+   green 8 over red. A grey-red gym floor ((82, 61, 63), (76, 68, 77)) stays
+   out. *)
 let lit_r_max = 140.
 let lit_b_max = 200.
 let lit_b_over_r = 12.

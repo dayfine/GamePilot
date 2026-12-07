@@ -12,12 +12,12 @@
     pixels tall and clear of the box's left and right edges, and there are 1 to
     4 of them.
 
-    A digit is told from its blob's mask: a full-width crossbar low in it makes
-    a 4; else two holes make an 8, one a 0, 6 or 9 by where the ink lies above
-    and below the hole, and none the rest, by how widely its top and bottom rows
-    are inked and where its ink centres. Anything else reads no digit, and the
-    number does not read. The thresholds are in the code; 0 and 9 have no test
-    from a capture. *)
+    A digit is told from its blob's mask: two holes make an 8; else a full-width
+    crossbar low in it makes a 4; else one hole makes a 0, 6 or 9 by where the
+    ink lies above and below the hole, and no hole the rest, by how widely its
+    top and bottom rows are inked and where its ink centres. Anything else reads
+    no digit, and the number does not read. The thresholds are in the code; 0
+    and 9 have no test from a capture. *)
 
 type gray = { width : int; height : int; pixels : string }
 (** A box's grey pixels, row by row ([width * height] bytes), as

@@ -54,10 +54,12 @@ let colour_probes =
     ]
 
 (* Headroom, shifted captures included: the blue frame edges' blue over red
-   166 against 100, the red button's red over green 177 against 120, the OK
-   button's sum 141 against 200; every other box's blue over red is 29 at most
-   and red over green 12 at most. Z-A's icon scores 0.0021 at most on its pages against 0.02. FireRed's
-   icon is cut from the game list's, so it has no capture of its own page. *)
+   166 at least against 100, the red button's red over green 177 at least
+   against 120, the OK button's sum 141 at most against 200; every other box's
+   blue over red is 29 at most and red over green 12 at most. Z-A's icon scores
+   0.0021 at most on its pages and 0.043 at least elsewhere, against 0.02.
+   FireRed's icon is cut from the game list's, so it has no capture of its own
+   page. *)
 let blue_min_over_red = 100.
 let green_min_over_red = 60.
 let edge_max_stddev = 50.

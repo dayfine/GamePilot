@@ -13,9 +13,10 @@
     right digit 0.038 at most, the next best 0.102 at least), blank paper at
     0.15 or more, unread in between. The number reads when the slash's length's
     guard is blank and each of its digit windows reads a digit, and not
-    otherwise: a box read with the wrong length reads nothing, never a wrong box
-    (which would move the wrong Pokémon). There is no OCR: every digit needs a
-    template, and the steps refuse to move anything until all ten are there
+    otherwise: a 3-digit box read with a shorter number's slash reads nothing
+    (its first digit fills the guard, or a window holds no digit), never a wrong
+    box (which would move the wrong Pokémon). There is no OCR: every digit needs
+    a template, and the steps refuse to move anything until all ten are there
     ({!complete}). *)
 
 type templates = {

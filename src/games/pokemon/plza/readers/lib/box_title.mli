@@ -9,11 +9,12 @@
     {!Pixel_shares.white}), and a glyph is a run of inked columns, as wide as
     its columns cover. The title is the box's number after a word, and a "1" is
     a narrow stroke: Box 1's title ends in a glyph 3 to 10 px wide and at most
-    0.6 as wide as the glyph before it: a "1" reads 0.36 to 0.58 of the glyph
-    before it, other digits 0.64 or more. "Box 11" ends in two "1"s (1.0); "Box
-    21" and "Box 31" would read as Box 1, past the boxes a game holds at first.
-    The name tag over the cursor's cell covers the band's ends when the cursor
-    is on the box's first row: read it with the cursor lower.
+    0.6 as wide as the glyph before it: a "1" reads 0.25 to 0.58 of the glyph
+    before it, other digits 0.625 or more (the closest, at 360p). "Box 11" ends
+    in two "1"s (1.0); "Box 21" and "Box 31" would read as Box 1, past the boxes
+    a game holds at first. The name tag over the cursor's cell covers the band's
+    ends when the cursor is on the box's first row: read it with the cursor
+    lower.
 
     Box names are the game's own: a renamed box reads as any other text. *)
 

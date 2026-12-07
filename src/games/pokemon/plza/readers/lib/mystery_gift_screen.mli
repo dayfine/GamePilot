@@ -40,8 +40,8 @@
     shows it (white on grey), matched in each item's name window (576, 554 + 84
     (k - 3), 436, 62): 0.003 at most on its own item, shifted too, and 0.070 at
     least elsewhere. The name is the game language's (English, French, Japanese
-    and zh-Hans are cut); another language's template scores 0.092 at least
-    everywhere. A long name can reach its item's strip (0.14 white). *)
+    and zh-Hans are cut); on the French list the English template scores 0.092
+    at least everywhere. A long name can reach its item's strip (0.14 white). *)
 
 val items : int
 (** 6: the rows the list shows. *)

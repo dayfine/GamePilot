@@ -28,11 +28,11 @@
     - a signature with another field, an unrecorded minimap, or nothing:
       [start_signature_unread], which repeats.
 
-    Where it differs: [near_rocks] is ours: the fork checks only the zone and
-    the party, which a player elsewhere in the zone passes, to fail later in the
-    catch's own rocks check. The end place is ours too: the fork checks no end
-    (it only notes whether its autosave showed). The party count takes two
-    frames here ({!Plza_readers.Party_slots}). *)
+    Where it differs: [near_rocks] is ours: the fork's 03.08 checks only the
+    zone and the party, which a player elsewhere in the zone passes, to fail
+    later in the catch's own rocks check. The end place is ours too: the fork
+    checks no end (it only notes whether its autosave showed). The party count
+    takes two frames here ({!Plza_readers.Party_slots}). *)
 
 val check :
   Plza_story.Steps.game_steps ->
