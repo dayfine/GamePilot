@@ -2,6 +2,7 @@ open Frlg_readers
 
 exception Trainer_battle
 exception Message_stuck
+exception Flee_failed of Pokemon_engine.Failure.cause
 
 let late_wild_battle_delay_ms = 3700
 
@@ -24,13 +25,16 @@ let b_hold_ms = 160
 let b_cooldown_ms = 840
 let probes = Screen_facts.probes
 
+let run_flee flee () =
+  Result.iter_error (fun cause -> raise (Flee_failed cause)) (flee ())
+
 let wild_flash ~flee : Grid_walker.Leg_interrupt.t =
   {
     name = "a wild battle";
     kind = Wild_battle;
     seen = Battle_flash.seen (Battle_flash.create ());
     detection_delay_ms = wild_flash_delay_ms;
-    clear = flee;
+    clear = run_flee flee;
   }
 
 let wild_battle ~flee : Grid_walker.Leg_interrupt.t =
@@ -39,7 +43,7 @@ let wild_battle ~flee : Grid_walker.Leg_interrupt.t =
     kind = Wild_battle;
     seen = Battle_screen.battle_shows;
     detection_delay_ms = late_wild_battle_delay_ms;
-    clear = flee;
+    clear = run_flee flee;
   }
 
 let closed m = not (Dialog.dialog_up m)
@@ -91,3 +95,4 @@ let watched f =
       Error
         (Pokemon_engine.Failure.cause "message_stuck"
            "a message on the overworld did not close")
+  | exception Flee_failed cause -> Error cause

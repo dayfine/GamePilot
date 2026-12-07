@@ -22,7 +22,7 @@ type game_steps = {
           trainer may see, so its text is not pressed through after it. *)
   await_trainer : watch_ms:int -> sighting;
       (** Watches for [watch_ms] for what a trainer's sight sets off. *)
-  flee : unit -> unit;
+  flee : unit -> (unit, Pokemon_engine.Failure.cause) result;
       (** Runs from a wild battle a step set off, back to the overworld. *)
   fight_trainer : unit -> (unit, Pokemon_engine.Failure.cause) result;
       (** Plays the battle of a trainer who spoke, from their text to the
@@ -90,7 +90,7 @@ val walk :
   Connected_maps.place Grid_planning.Leg.t ->
   (outcome, Pokemon_engine.Failure.cause) result
 (** Walks the leg in pieces, watching for the trainers not in [beaten]. Fails as
-    [fight_trainer] does. *)
+    [flee] or [fight_trainer] does. *)
 
 val await_on_screen : watch_ms:int -> sighting
 (** [await_trainer] on the screen: the white text box, or a battle's screen with

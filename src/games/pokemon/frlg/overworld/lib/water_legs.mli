@@ -22,7 +22,7 @@ val to_string : leg -> string
 (** ["south 45"]. *)
 
 val hold_to_wall :
-  flee:(unit -> unit) ->
+  flee:(unit -> (unit, Pokemon_engine.Failure.cause) result) ->
   log:(string -> unit) ->
   leg ->
   (unit, Pokemon_engine.Failure.cause) result

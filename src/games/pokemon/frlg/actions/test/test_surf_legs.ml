@@ -117,7 +117,8 @@ let held ?react l =
   let fled = ref 0 in
   let flee () =
     incr fled;
-    screen.S.shows <- [ (screen.S.clock_ms, S.Overworld) ]
+    screen.S.shows <- [ (screen.S.clock_ms, S.Overworld) ];
+    Ok ()
   in
   let outcome =
     S.run screen (fun () -> Water_legs.hold_to_wall ~flee ~log:ignore l)
