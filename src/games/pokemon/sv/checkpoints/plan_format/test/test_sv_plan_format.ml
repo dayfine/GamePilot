@@ -180,6 +180,7 @@ type action = Sv_rules.Action.t =
   | Fly of { from : string; to_ : string; zoom : map_zoom; route : fly_route }
   | Fly_to_overlapping_flypoint
   | Remember_moves of { member : int; moves : remember_move list }
+  | Mash_until_white_triangle of { button : button; limit_ms : int }
 [@@deriving show]
 
 let where = "f: checkpoint.events[1].args."
@@ -1044,11 +1045,33 @@ let remember_cases =
           "moves[0].row must be 0 or more, or null.";
   ]
 
+let white_triangle_cases =
+  [
+    "mash A into the hide-and-seek: the fork's 200 s"
+    >:: decodes_to "mash_until_white_triangle" {|{"button": "A"}|}
+          (Mash_until_white_triangle { button = A; limit_ms = 200_000 });
+    "mash B after a battle: the fork's 100 s"
+    >:: decodes_to "mash_until_white_triangle" {|{"button": "B"}|}
+          (Mash_until_white_triangle { button = B; limit_ms = 100_000 });
+    "a limit of its own"
+    >:: decodes_to "mash_until_white_triangle"
+          {|{"button": "B", "limit_ms": 30000}|}
+          (Mash_until_white_triangle { button = B; limit_ms = 30_000 });
+    "no button refused"
+    >:: refused "mash_until_white_triangle" {|{}|} "button is missing.";
+    "a button other than A or B refused"
+    >:: refused "mash_until_white_triangle" {|{"button": "X"}|}
+          "button must be \"A\" or \"B\".";
+    "a zero limit refused"
+    >:: refused "mash_until_white_triangle" {|{"button": "A", "limit_ms": 0}|}
+          "limit_ms must be positive.";
+  ]
+
 let () =
   run_test_tt_main
     ("SV plan format"
     >::: decode_cases @ battle_cases @ titan_cases @ barrage_cases
-         @ remember_cases
+         @ remember_cases @ white_triangle_cases
          @ [
              enter_door_case;
              "01.06's plan: save, walk, mash, verify overworld"
