@@ -102,47 +102,34 @@ let door_probes =
     { side_x = -1.; side_ms = 1100 };
   ]
 
-let try_door_probe ~race steps { side_x; side_ms } =
+(* One probe: [side_ms] sideways (none on the first), then a push forward in
+   [mode] raced against [arrived]. Door entries and talk probes share it. *)
+let try_probe ~race steps ~mode ~arrived { side_x; side_ms } =
   if side_ms > 0 then
     Input.stick_with steps.submit (side_x, 0.) ~hold_ms:side_ms
       ~release_ms:door_side_release_ms;
-  if not (steps.read_screen ()).overworld then true
-  else
-    let batch =
-      continuous_walk ~stick:(0., 1.) Directional ~limit_ms:door_push_ms
-    in
-    race batch ~stop:(fun s -> not s.overworld)
+  arrived (steps.read_screen ())
+  || race
+       (continuous_walk ~stick:(0., 1.) mode ~limit_ms:door_push_ms)
+       ~stop:arrived
+
+let probe ~race steps ~mode ~arrived ~kind ~message =
+  if
+    arrived (steps.read_screen ())
+    || List.exists (try_probe ~race steps ~mode ~arrived) door_probes
+  then Ok ()
+  else Error (steps.failed kind message)
 
 let enter_door ~race steps =
-  if
-    (not (steps.read_screen ()).overworld)
-    || List.exists (try_door_probe ~race steps) door_probes
-  then Ok ()
-  else
-    Error
-      (steps.failed "door_failed" "did not enter door (overworld still shown).")
-
-(* As [try_door_probe], pressing A on the push and stopping at a dialog box. *)
-let try_talk_probe ~race steps { side_x; side_ms } =
-  if side_ms > 0 then
-    Input.stick_with steps.submit (side_x, 0.) ~hold_ms:side_ms
-      ~release_ms:door_side_release_ms;
-  if (steps.read_screen ()).dialog then true
-  else
-    let batch =
-      continuous_walk ~stick:(0., 1.) Directional_spam_a ~limit_ms:door_push_ms
-    in
-    race batch ~stop:(fun s -> s.dialog)
+  probe ~race steps ~mode:Directional
+    ~arrived:(fun s -> not s.overworld)
+    ~kind:"door_failed" ~message:"did not enter door (overworld still shown)."
 
 let talk_probe ~race steps =
-  if
-    (steps.read_screen ()).dialog
-    || List.exists (try_talk_probe ~race steps) door_probes
-  then Ok ()
-  else
-    Error
-      (steps.failed "walk_failed"
-         "no dialog box after pushing forward pressing A, left and right.")
+  probe ~race steps ~mode:Directional_spam_a
+    ~arrived:(fun s -> s.dialog)
+    ~kind:"walk_failed"
+    ~message:"no dialog box after pushing forward pressing A, left and right."
 
 let mash_chunk_ms = 2000
 let race_mash_chunk_ms = 5000

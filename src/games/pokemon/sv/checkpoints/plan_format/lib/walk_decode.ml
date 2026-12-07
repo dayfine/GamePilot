@@ -68,11 +68,10 @@ let build_until ~where word mode stick =
       F.error "%sstick needs \"end\": \"dialog_race\"." where
   | None, None, None -> Ok None
 
-(* [end]: ["dialog"], ["dialog_race"], ["enter_door"], ["talk_probe"],
-   ["battle"] after a
-   [route] alone, or left out for the path alone (a ride or a dash ends in no
-   dialog); [mode]: ["directional"], the default, or ["directional_spam_a"],
-   only with an [end]. *)
+(* [end]: ["dialog"], ["dialog_race"], ["enter_door"], ["talk_probe"], or
+   ["battle"] after a [route] alone, or left out for the path alone (a ride or
+   a dash ends in no dialog); [mode]: ["directional"], the default, or
+   ["directional_spam_a"], only with an [end]. *)
 let until ~where args =
   let* word = F.string_opt ~where "end" args in
   let* mode = mode ~where args in
