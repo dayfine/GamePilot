@@ -19,9 +19,8 @@ let after_wild_leg_watch_ms = 3500
 
 (* From a warp's fade coming up to the player taking input, when the game walks
    them out of a doorway: the door opens, then a walking tile. On mGBA the
-   step ended 40 frames (667ms) after the fade read as up, and a turn and a
-   hold sent sooner lost 4 tiles of "east 6" (2026-11-23, mg-04 out of
-   Lavender Town's Center); the fork waits 1500ms after every warp. *)
+   step ends 40 frames (667ms) after the fade reads as up, and a turn and a
+   hold sent sooner lose tiles; the fork waits 1500ms after every warp. *)
 let door_step_out_ms = 1000
 
 (* Times a walk goes on before a sign the plan did not walk into. *)
@@ -89,9 +88,8 @@ let map_name t (place : Connected_maps.place) =
 
 (* A hold on a leg with wild battles goes on watching after its release, so a
    battle set off by its last steps is timed from the hold's start: the walk
-   learns how far it got (run 4 of mg-04, 2026-11-23: a battle on the second
-   tile of "south 3" flashed as the hold ended and was taken for one at the
-   leg's end, so the walk went on a tile short). *)
+   learns how far it got. A battle whose flash comes as the hold ends is
+   otherwise taken for one at the leg's end, and the walk goes on short. *)
 let mover ~running ~wild direction hold_ms =
   Route_legs.mover ~running direction hold_ms
   @

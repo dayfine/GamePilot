@@ -39,8 +39,8 @@ let no_battle state ~at_ms =
 
 (* A YES/NO: beside the player's HP box, a move to learn; under the foe's,
    "Use next POKéMON?"; with both boxes gone the battle is over and it is the
-   caught Pokémon's nickname question (console B, 2026-11-30: no dex page
-   before it for a species already seen). *)
+   caught Pokémon's nickname question (no dex page comes before it for a
+   species already seen). *)
 let yes_no_event (facts : Battle_look.facts) =
   if facts.move_learn then Pokemon_battle.Battle.Move_learn
   else if facts.foe_box then Pokemon_battle.Battle.Use_next

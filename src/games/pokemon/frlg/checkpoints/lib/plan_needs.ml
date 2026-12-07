@@ -130,8 +130,7 @@ let of_capture ~explicit_balls ~mode action acc (plan : A.Capture_plan.t) =
   match plan.target with Species s -> bring [ s ] acc | Uncaught _ -> acc
 
 (* duplicate_item takes nothing from the bag: it copies the item slot 1 holds,
-   given before it (tt-01's picked-up Rare Candy was counted twice, console B
-   2026-11-24). A round gives one Retro Mail and starts only with two on the row
+   given before it, so an item picked up for it is not counted twice. A round gives one Retro Mail and starts only with two on the row
    (Item_duplication.min_mail): count + 1 in the bag at the start. *)
 let of_duplicate action acc (member, (plan : A.Item_duplication.plan)) =
   let acc = use_action_member action acc member in
