@@ -1188,3 +1188,28 @@ test('View refuses a held console whose daemon has no page yet, starting nothing
     await hub.stop();
   }
 });
+
+test('A console command given the hub\'s runs folder finds the claims the hub reads there',
+  { skip: skipE2E }, async () => {
+  const { spawn, spawnSync } = await import('node:child_process');
+  const os = await import('node:os');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-claims-'));
+  const other = fs.mkdtempSync(path.join(os.tmpdir(), 'hub-claims-env-'));
+  const config = path.join(dir, 'consoles.json');
+  fs.writeFileSync(config, JSON.stringify({ consoles: [{ id: 'b', name: 'B', backend: 'mgba', mgba_port: 47810 }] }));
+  const holder = spawn(holdExe, [path.join(dir, '.consoles'), 'b', '1'], { stdio: ['pipe', 'pipe', 'inherit'] });
+  try {
+    await waitFor('the claim', async () => fs.existsSync(path.join(dir, '.consoles', 'b', 'claim.json')));
+    const r = spawnSync(hubExe, ['console', 'watch', '--console', 'b', '--runs-dir', dir, '--config', config],
+      { env: { ...process.env, GAMEPILOT_RUNS: other }, encoding: 'utf8', timeout: 10000 });
+    assert.equal(r.status, 1);
+    assert.match(r.stdout, /held by session manual-test/);
+    assert.equal(fs.existsSync(path.join(other, '.consoles')), false);
+  } finally {
+    const exited = new Promise((res) => holder.once('exit', res));
+    holder.stdin.end();
+    await exited;
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(other, { recursive: true, force: true });
+  }
+});
