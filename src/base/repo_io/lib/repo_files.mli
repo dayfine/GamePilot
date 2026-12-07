@@ -27,7 +27,8 @@ val read_json : string -> (Yojson.Safe.t, string) result
 val default_daemon : unit -> string
 (** The default path to [gamepilot_daemon]: [$GAMEPILOT_DAEMON] when non-empty,
     else [<exe_dir>/bin/gamepilot_daemon] or [<exe_dir>/gamepilot_daemon] (with
-    [.exe] on Windows) when present, else ["daemon/build/gamepilot_daemon"]. *)
+    [.exe] on Windows) when present, else ["daemon/build/gamepilot_daemon"] in
+    the nearest folder above [<exe_dir>] that has one, else that path as is. *)
 
 val data_dir : string -> string -> string
 (** [data_dir var name]: the value of environment variable [var] when non-empty,
