@@ -1,4 +1,13 @@
 let run_id_env = "GAMEPILOT_RUN_ID"
+
+(* Unix.tm counts years from 1900. *)
+let tm_year_base = 1900
+
+let stamped label =
+  let t = Unix.localtime (Unix.gettimeofday ()) in
+  Printf.sprintf "%s-%04d%02d%02d-%02d%02d%02d" label (t.tm_year + tm_year_base)
+    (t.tm_mon + 1) t.tm_mday t.tm_hour t.tm_min t.tm_sec
+
 let io = Repo_io.File_io.result
 let ( let* ) = Result.bind
 let log_perm = 0o644

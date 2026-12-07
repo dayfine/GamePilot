@@ -476,6 +476,7 @@ let session_takes_any_port _ =
          "/c.json";
          "--port";
          "0";
+         "--foreground";
        ])
 
 let action_of_press_path _ =

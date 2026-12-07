@@ -26,6 +26,7 @@ val series_label : Run_record.info -> string
 val with_target :
   ?root:string ->
   ?consoles:Console_config.t ->
+  ?handover:Session_handover.steps ->
   Daemon_process.backend ->
   kind:Console_claim.Claim_record.kind ->
   id:string ->
@@ -33,9 +34,9 @@ val with_target :
   (Daemon_process.target -> 'a) ->
   ('a, string) result
 (** Runs the body on the console's target, holding its claim (under [root],
-    default {!Console_claim.Claim.default_root}) and releasing it after,
-    whatever happens; [busy] instead, with who holds it, when another holder has
-    it. [Error] when [consoles] (default [consoles.json]) is unreadable. *)
+    default {!Console_claim.Claim.default_root}) and releasing it after; [busy]
+    instead, with who holds it, unless an idle session does ([handover]).
+    [Error] when [consoles] (default [consoles.json]) is unreadable. *)
 
 val busy_exit : string -> int
 (** A command's [busy]: prints who holds the console and gives exit code 1. *)

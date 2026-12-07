@@ -2,7 +2,12 @@
    and [gamepilot ctl --console ID]: starts a daemon for a configured console
    using its configured [watch_port] and registers it in the watch hub registry
    ([--registry <runs_dir>/.watch]) so manual sessions appear on the watch page
-   and hub with zero extra flags. *)
+   and hub with zero extra flags. [console watch] starts the console's session
+   detached and exits (Live_run.Session_start); with --foreground it is that
+   session. *)
+
+module Claim = Console_claim.Claim
+module R = Console_claim.Claim_record
 
 let ( let* ) = Result.bind
 
@@ -114,9 +119,73 @@ let run_watch (o : options) (c : Console_config.console) target =
     else Printf.sprintf " --port %d" d.port
   in
   Printf.printf "[Console] control with: gamepilot ctl%s COMMAND\n%!" port_flag;
-  Daemon_process.wait d;
+  Daemon_process.wait ~until:(fun () -> Daemon_process.stop_asked target) d;
   Ok 0
 
+(* The session process: the claim and its daemon held until the daemon ends,
+   the process is told to stop, or anyone asks the claim to stop (a run taking
+   over the idle console, Live_run.Session_handover). *)
 let watch_console (o : options) ~console_id =
-  on_console o ~console_id ~kind:Console_claim.Claim_record.Session ~id:"manual"
-    (run_watch o)
+  on_console o ~console_id ~kind:Console_claim.Claim_record.Session
+    ~id:Live_run.Session_start.id_label (run_watch o)
+
+let session_start_s = 15.
+
+let print_page (o : options) (d : R.daemon) =
+  Printf.printf "[Console] daemon rpc port %d\n%!" d.port;
+  match (d.watch_port, d.watch_token) with
+  | Some port, Some token ->
+      let listen =
+        Option.value o.listen ~default:(Watch_urls.default_listen ())
+      in
+      Watch_urls.print ~listen ~token ~port
+  | _ -> ()
+
+let print_session (o : options) (c : Console_config.console) (h : R.holder) =
+  Printf.printf "[Console] %s (%s): session %s (stop: gamepilot stop %s)\n%!"
+    c.id c.name h.id h.id;
+  match h.daemon with
+  | None -> print_endline "[Console] its daemon is starting"
+  | Some d -> print_page o d
+
+let rec without_console = function
+  | "--console" :: _ :: rest -> without_console rest
+  | a :: rest -> a :: without_console rest
+  | [] -> []
+
+let held_by key (h : R.holder) =
+  Console_hold.busy_exit
+    (Printf.sprintf "console %s is held by %s %s (%s)" key (R.kind_name h.kind)
+       h.id h.owner)
+
+let start_session (o : options) ~root ~key c flags =
+  let* id, log =
+    Live_run.Session_start.detached ~exe:Sys.executable_name
+      ~runs_dir:o.runs_dir ~console:c.Console_config.id (without_console flags)
+  in
+  match
+    Live_run.Session_start.wait_for_daemon ~root key ~timeout_s:session_start_s
+  with
+  | Up h ->
+      print_session o c h;
+      Ok 0
+  | Taken h -> Ok (held_by key h)
+  | Timed_out ->
+      Error
+        (Printf.sprintf "session %s did not start a daemon within %.0f s: %s" id
+           session_start_s log)
+
+(* [console watch]: the console's session, started detached when none is up
+   (docs/design/Console-Watch-Session.md, phase 1); [flags] are the command's
+   own, passed on to the session. *)
+let watch_detached (o : options) ~console_id ~flags =
+  let* c = Console_config.resolve ?path:o.config console_id in
+  let* key = Claim.key_of_console c.id in
+  let root = Claim.default_root () in
+  match Claim.read ~root key with
+  | Claim.Free -> start_session o ~root ~key c flags
+  | Claim.Held { holder = { kind = R.Session; _ } as h; _ } ->
+      print_session o c h;
+      Ok 0
+  | Claim.Held { holder; _ } -> Ok (held_by key holder)
+  | Claim.Held_unread e -> Ok (Console_hold.busy_exit e)
