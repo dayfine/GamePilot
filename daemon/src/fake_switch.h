@@ -1,25 +1,14 @@
-// A stand-in for the console, for tests, the latency harness and runs with no
-// console: the controller board at the end of the serial port, and optionally
-// the screen the capture card would show.
+// In-process stand-in for a console (controller board + optional synthetic
+// screen) for tests, the latency harness, and dry runs without hardware.
 //
-// The board's link layer is a port of the firmware side of the reliable link,
-// PABotBase2FW_ReliableStreamConnection.cpp's run_recv_events() (Common/
-// PABotBase2/ReliableConnectionLayer/): the reset, the version, packet size
-// and buffer slot answers, stream acks with the free bytes, and its own
-// stream retransmitted every 50 ms (run_send_events()). Its packets are built
-// by CoreLib's PacketSender, as the firmware's are. The message layer answers
-// the queries PABotBase2_DeviceHandle.cpp makes, in the shapes it reads
-// (RET_U32 / RET_DATA with the request's id), takes a controller mode change
-// (which the session never sends), and in NS1 Wired Pro Controller mode runs
-// Pro Controller button reports back to back as the firmware's command queue
-// does, reporting each as finished (CQ_COMMAND_FINISHED) when it ends. The
-// firmware's own message layer is not in Arduino-Source, so these answers come
-// from the C++ side that reads them and from the lab app's log of console B's
-// board.
+// Emulates the PABotBase2 reliable serial link (resets, version/framing
+// handshakes, stream acks, 50 ms retransmits via CoreLib's PacketSender) and
+// the device message layer (device queries, controller mode changes, and a
+// back-to-back Pro Controller command queue emitting CQ_COMMAND_FINISHED).
 //
-// Everything the board does runs on its own thread, as a real board answers on
-// the serial reader thread. The screen is dark, and bright while a pressed
-// state runs, shifted by a fixed response time.
+// Board handling runs on its own thread. The synthetic screen is dark by
+// default and turns bright while a pressed state runs, delayed by a fixed
+// response time.
 
 #pragma once
 
@@ -43,8 +32,8 @@
 
 namespace gamepilot {
 
-// What the board answers. The defaults are console B's board as the lab app's
-// log shows it (2026-11): an ESP32-S3 in NS1 Wired Pro Controller mode.
+// Identity and capabilities reported by the fake board (defaults model an
+// ESP32-S3 in NS1 Wired Pro Controller mode).
 struct FakeBoardProfile {
   std::uint32_t baud_rate = 921600;  // it hears nothing at another rate
   std::uint32_t link_protocol = 2026061800;

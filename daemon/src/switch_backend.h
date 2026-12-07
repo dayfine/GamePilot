@@ -2,7 +2,7 @@
 // PABotBase2 board as a Pro Controller. Live, not lockstep: a capture thread
 // reads frames at the source's rate, stamps each with a seq and the daemon
 // clock, and pushes it into the FrameRing; the server thread takes frames from
-// the ring (next_frame) and sends inputs (queue_keys). Design: PR #44, 5.3.
+// the ring (next_frame) and sends inputs (queue_keys).
 //
 // What each thread touches: the capture thread owns the source and its
 // heartbeat; the server thread owns the current frame and the controller. The

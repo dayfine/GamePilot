@@ -1,7 +1,6 @@
-// The latency harness: press a button, time the first captured frame that
-// shows it. Runs on any live backend: against FakeSwitch now, against the
-// console later (the stack design's latency gate; PR #44, W6). The press has
-// to show on screen at once (opening a menu), inside `box`.
+// The latency harness: press a button and time the first captured frame that
+// shows it. Runs on any live backend (FakeSwitch or real console). The press
+// must produce an immediate visual change inside `box` (e.g. opening a menu).
 
 #pragma once
 
