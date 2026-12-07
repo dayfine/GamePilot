@@ -158,6 +158,23 @@ The program never soft resets or goes back to the last save while a shiny target
 - Apply: a new checkpoint runs three passes on whichever edition is loaded first, then one on the
   other. Don't delete a save to re-verify old checkpoints; a planned wipe does that.
 
+### Inside a town, fly past it before planning a route through it
+
+- Why: the stitched colour map shows no town levels, walls, terraces or stairs, so planner routes
+  through Artazon stopped at a new wall on every try (ten console runs, 2026-12-07); flying to its
+  already-registered east Pokécenter and riding open ground passed first time.
+- Apply: before routing through an SV town, open the map (Y) and look for a registered flypoint
+  past it (a wing by the Pokécenter icon); measure it into `fly_places.json` and fly, outdoors only.
+  Plan rides on open ground; use `--avoid` for areas the map can't see into. After two failures
+  inside a town, ask the user for a recorded hand route.
+
+### A timed pass is not proof: check the story moved
+
+- Why: a gym-test checkpoint of timed walks "passed" while the player never left the lobby, and
+  another while its counter stayed at 0 (2026-12-07).
+- Apply: after a first pass of a checkpoint whose steps are timed, read its frames for the flag
+  that should move (a counter, a talk, a place) before running it three times.
+
 ## PR workflow
 
 ### Merge PRs one by one; don't let them pile up
