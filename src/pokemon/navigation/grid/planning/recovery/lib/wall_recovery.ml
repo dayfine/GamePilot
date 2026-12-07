@@ -28,7 +28,8 @@ module Make (M : Movement) = struct
         Some (M.position first)
     | _ -> None
 
-  (* A hold worth trying: it moves the candidates somewhere new. *)
+  (* A hold worth trying: it keeps some candidates, changes them and walks at
+     least a tile. *)
   let moves from (step : _ step) =
     step.positions <> []
     && (not (List.equal M.equal_hypothesis step.positions from))

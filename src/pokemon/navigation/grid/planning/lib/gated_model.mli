@@ -1,18 +1,9 @@
 (** A game's step model over maps with gates ({!Map_gates}), wrapped for the leg
-    planner: the search state is the game's state and the gate state.
-
-    - A closed gate is a wall (the game's model reads tiles with
-      {!Gate_tiles.resolved_tile}), so a route goes round it.
-    - A closed Card Key gate the player faces can be opened (an {!Open_gate}
-      leg: face it, press A) if the Card Key is held; the state after the leg
-      has it open, and the route may go through.
-    - A statue faced from its tile can be pressed (a {!Press_switch} leg), which
-      flips its switch, so every gate that follows it changes with it, on every
-      floor. A route may flip it, and flip it back.
-
-    One-way warps are the game's to take as any warp: the model leads the player
-    to the warp's arrival, and the maps give no way back from it, so a route
-    takes it forward only. *)
+    planner: the search state is the game's state and the gate state. A closed
+    gate is a wall; a closed Card Key gate the player faces may be opened
+    ({!Open_gate}) if the Card Key is held; a statue may be pressed
+    ({!Press_switch}), flipping every gate that follows its switch, on every
+    floor. One-way warps are taken forward only: the maps give no way back. *)
 
 type 'inner state = { inner : 'inner; gates : Gate_state.t }
 (** The game's state and the gate state. *)

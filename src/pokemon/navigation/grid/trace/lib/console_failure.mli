@@ -1,21 +1,10 @@
 (** A console failure as a small fault file (a game's [ConsoleFailures/] folder
-    beside its simulation tests), made from a console log's [[Leg]] records and
-    raw walk facts by PokemonSimulation's [leg_replay.py]. The file keeps only
-    what the simulation cannot work out from its map: where the run started if
-    not on its checkpoint's start, the detections it missed, the walks that went
-    further than counted, and the people the map lacks. Trainers, NPCs and walls
-    come from the map. Where the failure happened and the frame it was checked
-    against ride along for the reader.
-
-    {v
-    {"checkpoint": "01.02",
-     "faults": [{"kind": "hold_through_warp", "step": "past_curtis",
-                 "direction": "east", "fade": "unseen", "far_pose_of": "into_oreburgh"}],
-     "failed": {"step": "into_oreburgh", "error": "no_banner"},
-     "frame": "2026-11-11.png"}
-    v}
-
-    Fields the reader does not know (["about"], ["walk"]) are left alone. *)
+    beside its simulation tests), made from a console log's [[Leg]] records by
+    PokemonSimulation's [leg_replay.py]. It keeps only what the simulation
+    cannot work out from its map: a start off the checkpoint's start, missed
+    detections, walks that went further than counted, people the map lacks;
+    where the failure happened and its frame ride along. Fields the reader does
+    not know (["about"], ["walk"]) are left alone. *)
 
 (** How the walk saw the fade of a warp it went through. *)
 type fade = Unseen | Black | Dim | White

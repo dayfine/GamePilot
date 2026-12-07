@@ -1,18 +1,10 @@
 (** One structured record per walked leg, shared by the games' walkers and their
     simulations, so a console run's route can be compared leg by leg with the
-    simulation's (PokemonSimulation's [leg_trace.py] reads it). Each leg is one
-    log line beside the free-text route lines:
-
-    {v
-    [Leg] {"checkpoint":"00.04","chunks":1,"dir":"north","end":[["Route 201",57,4]],...}
-    v}
-
-    A record holds what was planned (direction, tiles, how the leg ends and the
-    tiles it may end on), what was measured (taps that moved, the walk's moved
-    chunks and held time), where the leg ended and how that is known, and what
-    interrupted it. The JSON matches the C++ walkers' byte for byte (the fork's
-    Pokemon/Navigation/Grid/Trace/Pokemon_LegTrace.{h,cpp}): compact, keys
-    sorted. *)
+    simulation's (PokemonSimulation's [leg_trace.py] reads it): one [[Leg]] log
+    line of what was planned, what was measured, where the leg ended and how
+    that is known, and what interrupted it. The JSON (compact, keys sorted)
+    matches the C++ walkers' byte for byte (the fork's
+    [Pokemon/Navigation/Grid/Trace/Pokemon_LegTrace.{h,cpp}]). *)
 
 val tag : string
 (** ["[Leg] "], the prefix of a record's log line. *)

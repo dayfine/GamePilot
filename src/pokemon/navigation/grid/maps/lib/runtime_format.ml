@@ -4,6 +4,8 @@ type format = V1 | V2
 
 let v1_name = "pokesim-runtime-map/1"
 let v2_name = "pokesim-runtime-map/2"
+
+(* v2's typed object lists, in the order v1's one list gets them. *)
 let object_groups = [ "npcs"; "items"; "signs"; "interactables" ]
 let positioned_sections = [ "warps"; "patches"; "coord_events"; "hidden_items" ]
 
@@ -77,7 +79,8 @@ let pickup_item ~where obj =
   | Some (`String item) when item <> "" -> Ok ()
   | _ -> error "%sitem must be a nonempty string." where
 
-(* A v2 pickup's defaults, without changing an authored name or count. *)
+(* A v2 pickup's defaults: quantity 1 and the name [item_<source_event>],
+   without changing an authored name or count. *)
 let pickup ~where obj =
   let* () = pickup_item ~where obj in
   let* obj = pickup_name ~where obj in

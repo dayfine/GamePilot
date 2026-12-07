@@ -1,5 +1,7 @@
 open Grid_geometry
 
+(* A record's line:
+   [Leg] {"checkpoint":"00.04","chunks":1,"dir":"north","end":[["Route 201",57,4]],...} *)
 let tag = "[Leg] "
 
 module End_kind = struct

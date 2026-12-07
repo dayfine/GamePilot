@@ -40,9 +40,8 @@ type result = {
   interruptions : int;
   stopped : bool;
       (** The leg stopped at an interrupt ([stop_on_interrupt],
-          [stop_if_blocked]): the player is somewhere along it. For an open leg
-          [tiles] is then how many the interrupt's timing says were walked
-          ({!Leg_timing.tiles_before_interrupt}), for the caller to look around;
-          for a leg to a wall it is 0. *)
+          [stop_if_blocked]): the player is somewhere along it. [tiles] is then
+          the interrupt's timing's guess for an open leg
+          ({!Leg_timing.tiles_before_interrupt}), 0 for a leg to a wall. *)
 }
 (** What walking a leg found. *)

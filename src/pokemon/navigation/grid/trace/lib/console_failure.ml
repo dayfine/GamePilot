@@ -1,6 +1,12 @@
 open Grid_maps
 open Grid_geometry
 
+(* A fault file:
+   {"checkpoint": "01.02",
+    "faults": [{"kind": "hold_through_warp", "step": "past_curtis",
+                "direction": "east", "fade": "unseen", "far_pose_of": "into_oreburgh"}],
+    "failed": {"step": "into_oreburgh", "error": "no_banner"},
+    "frame": "failure.png"} *)
 type fade = Unseen | Black | Dim | White
 
 type overrun = {
