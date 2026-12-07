@@ -1,16 +1,9 @@
 (** A Team Star base's Star Barrage, ported from checkpoint 33 in
     [VideoGames/PokemonSV/Programs/AutoStory/PokemonSV_AutoStory_Segment_15.cpp]
     in the fork: the plan's script of forward walks, camera turns and Let's Go
-    presses (R, then a wait while the lead fights the Pokémon ahead), played
-    until the minimap goes (the barrage won, the boss's scene starts), then a
-    last wait for it.
-
-    Where it differs: the fork runs the script under a no-minimap watcher that
-    stops it at any moment; this checks the minimap before each step and every
-    second of the last wait, and takes three reads without it, 250 ms apart, as
-    the minimap gone (the fork's watcher holds 250 ms). A camera turn that fails
-    with the minimap gone ends the barrage, as the fork's catch around its last
-    turns does. *)
+    presses, played from when the minimap shows until it goes (the barrage won,
+    the boss's scene starts). Where it differs from the fork's watcher is in the
+    .ml. *)
 
 type game_steps = {
   minimap_shown : unit -> bool;
@@ -31,10 +24,10 @@ val run :
   lets_go_wait_ms:int ->
   end_wait_ms:int ->
   (unit, Engine_run.Failure.cause) result
-(** Plays [steps] in order, waiting [lets_go_wait_ms] after each Let's Go, then
-    [end_wait_ms]; [Ok ()] as soon as the minimap is gone, a
-    [star_barrage_not_won] failure when the script and the wait end with it
-    still up, or the camera turn's failure while it is up. *)
+(** Plays [steps], [lets_go_wait_ms] after each Let's Go, then [end_wait_ms];
+    [Ok ()] once the minimap is gone. Fails [star_barrage_not_started] (no
+    minimap at the start), [star_barrage_not_won] (still up at the end), or with
+    a camera turn's failure while it is up. *)
 
 val story_game_steps :
   submit:Story_input.submit ->

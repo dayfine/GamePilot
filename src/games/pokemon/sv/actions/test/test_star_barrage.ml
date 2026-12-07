@@ -47,8 +47,9 @@ let strings = equal_to ~printer:(String.concat "; ")
 let first n l = List.filteri (fun i _ -> i < n) l
 let after n l = List.filteri (fun i _ -> i >= n) l
 
-(* Up for the three steps' checks and one last-wait check, then gone. *)
-let played () = run ~shown_reads:4 ()
+(* Up for the start's check, the three steps' checks and one last-wait check,
+   then gone. *)
+let played () = run ~shown_reads:5 ()
 
 let test_won_after_the_script _ =
   let res, _ = played () in
@@ -71,12 +72,12 @@ let test_gone_takes_three_reads _ =
   assert_that (after 5 did) (strings [ "wait 250"; "wait 250" ])
 
 let test_stops_when_the_minimap_goes _ =
-  let res, did = run ~shown_reads:1 () in
+  let res, did = run ~shown_reads:2 () in
   assert_that res (is_ok_and_holds (equal_to ()));
   assert_that did (strings [ "hold 2000"; "wait 250"; "wait 250" ])
 
 let test_a_failed_turn_with_no_minimap_wins _ =
-  let res, did = run ~face_fails:true ~shown_reads:2 () in
+  let res, did = run ~face_fails:true ~shown_reads:3 () in
   assert_that res (is_ok_and_holds (equal_to ()));
   assert_that did (strings [ "hold 2000"; "face 90"; "wait 250"; "wait 250" ])
 
@@ -85,7 +86,7 @@ let test_a_failed_turn_with_the_minimap_fails _ =
   assert_that res (is_error_and_holds (equal_to "turn"))
 
 let test_one_read_without_the_minimap_is_not_gone _ =
-  (* Up, down once, up again: the barrage plays on. *)
+  (* Up at the start, up, down once, up again: the barrage plays on. *)
   let steps, did = fake_game_steps ~shown_reads:100 () in
   let reads = ref 0 in
   let flicker =
@@ -94,7 +95,7 @@ let test_one_read_without_the_minimap_is_not_gone _ =
       minimap_shown =
         (fun () ->
           incr reads;
-          !reads <> 2);
+          !reads <> 3);
     }
   in
   let res =
@@ -103,6 +104,36 @@ let test_one_read_without_the_minimap_is_not_gone _ =
   in
   assert_that res (is_error_and_holds (equal_to "star_barrage_not_won"));
   assert_that (List.mem "R" (did ())) (equal_to true)
+
+(* No minimap yet (the gate's cutscene): the barrage waits for it, a second at
+   a time, rather than reading it as won. *)
+let with_start_reads ~hidden =
+  let steps, did = fake_game_steps ~shown_reads:100 () in
+  let reads = ref 0 in
+  let late =
+    {
+      steps with
+      minimap_shown =
+        (fun () ->
+          incr reads;
+          !reads > hidden);
+    }
+  in
+  let res =
+    SB.run late ~steps:script ~lets_go_wait_ms:6000 ~end_wait_ms:0
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  (res, did ())
+
+let test_waits_for_the_minimap_to_start _ =
+  let res, did = with_start_reads ~hidden:2 in
+  assert_that res (is_error_and_holds (equal_to "star_barrage_not_won"));
+  assert_that (first 3 did) (strings [ "wait 1000"; "wait 1000"; "hold 2000" ])
+
+let test_no_minimap_never_starts _ =
+  let res, did = with_start_reads ~hidden:1000 in
+  assert_that res (is_error_and_holds (equal_to "star_barrage_not_started"));
+  assert_that (List.mem "hold 2000" did) (equal_to false)
 
 let test_not_won_fails _ =
   let res, did = run ~shown_reads:100 () in
@@ -132,4 +163,7 @@ let () =
            >:: test_one_read_without_the_minimap_is_not_gone;
            "a script and wait played out with the minimap up fail"
            >:: test_not_won_fails;
+           "waits for the minimap to start"
+           >:: test_waits_for_the_minimap_to_start;
+           "no minimap never starts" >:: test_no_minimap_never_starts;
          ])

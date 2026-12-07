@@ -12,8 +12,12 @@ type game_steps = {
 let ( let* ) = Result.bind
 let log steps line = steps.log ("SV star barrage: " ^ line)
 
-(* The fork's watch for the minimap gone holds 250 ms; three reads 250 ms
-   apart. *)
+(* Where this differs from the fork: the fork runs the script under a
+   no-minimap watcher that stops it at any moment; this checks the minimap
+   before each step and every second of the last wait. The fork's watch for
+   the minimap gone holds 250 ms; here three reads 250 ms apart. A camera turn
+   that fails with the minimap gone ends the barrage, as the fork's catch
+   around its last turns does. *)
 let gone_reads = 3
 let gone_gap_ms = 250
 
@@ -69,8 +73,25 @@ let rec last_wait steps ~left_ms =
     steps.wait_ms second_ms;
     last_wait steps ~left_ms:(left_ms - second_ms))
 
+(* The barrage starts when its minimap shows: the mash before it can stop on a
+   moment of overworld between the gate's talk and its cutscene, whose
+   minimap-less frames would read as the barrage already won. Not in the fork,
+   whose clear_dialog runs through the cutscene. *)
+let start_limit_ms = 60_000
+
+let rec wait_for_start steps ~left_ms =
+  if steps.minimap_shown () then Ok ()
+  else if left_ms <= 0 then
+    Error
+      (Engine_run.Failure.cause "star_barrage_not_started"
+         "SV star barrage: no minimap within 60 s of the barrage's start.")
+  else (
+    steps.wait_ms second_ms;
+    wait_for_start steps ~left_ms:(left_ms - second_ms))
+
 let run steps ~steps:script ~lets_go_wait_ms ~end_wait_ms =
   log steps (Printf.sprintf "%d steps." (List.length script));
+  let* () = wait_for_start steps ~left_ms:start_limit_ms in
   let* progress =
     List.fold_left (next steps ~lets_go_wait_ms) (Ok Playing) script
   in
