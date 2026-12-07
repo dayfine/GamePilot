@@ -1,0 +1,97 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts beside Heather on the Hulbury Gym mission's second platform after her battle, where 04.20 saves. Presses the yellow switch behind her, then the red switch at the east end of the trench south of it, approached from the platform's east edge. Work in progress: ends beside the red switch; the walk up to Lynn's walkway is still to come.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.21-hulbury-gym-second-switches",
+    "title": "Press the Hulbury Gym mission's second switches",
+    "events": [
+      {
+        "id": "to_west_edge",
+        "kind": "walk",
+        "why": "South past Heather and west until the platform's west edge stops the player, just south-west of the yellow switch. The gym's camera turns as the player walks, so legs hold their time without the stall check.",
+        "args": {
+          "legs": [
+            [180, 400],
+            [270, 2000]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "below_yellow_switch",
+        "kind": "walk",
+        "why": "East under the yellow switch; press_switch walks the last step north onto its plate.",
+        "args": {
+          "legs": [
+            [90, 150]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "press_yellow",
+        "kind": "game_action",
+        "action": "press_switch",
+        "why": "The yellow switch moves the waterfall off the yellow grate on the walkway above.",
+        "args": {
+          "sweep": {
+            "heading": 90,
+            "step_ms": 60,
+            "tries": 5
+          }
+        }
+      },
+      {
+        "id": "to_lower_east_edge",
+        "kind": "walk",
+        "why": "South off the trench's row onto the strip south of it, then east until the platform's east edge stops the player, past the red switch at the trench's east end.",
+        "args": {
+          "legs": [
+            [180, 2000],
+            [90, 3000]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "below_red_switch",
+        "kind": "walk",
+        "why": "South off the edge's corner and west under the red switch; press_switch walks the last step north onto its plate.",
+        "args": {
+          "legs": [
+            [180, 300],
+            [270, 700]
+          ],
+          "end": "done",
+          "style": "steer",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "press_red",
+        "kind": "game_action",
+        "action": "press_switch",
+        "why": "The red switch moves the waterfall off the red grate at the foot of the stairs up to the next walkway.",
+        "args": {
+          "sweep": {
+            "heading": 90,
+            "step_ms": 100,
+            "tries": 5
+          }
+        }
+      }
+    ]
+  }
+}
