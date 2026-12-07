@@ -153,7 +153,7 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 04.01-ride-to-artazon | Ride to Artazon |
 | 04.02-artazon-nemona | Walk into Artazon Gym (Nemona's talk) |
 
-<!-- plans: b95f17fe8fdc -->
+<!-- plans: c435bffd231b -->
 <!-- /generated -->
 
 ## When it stops
