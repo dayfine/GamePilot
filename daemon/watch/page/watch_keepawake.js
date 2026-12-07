@@ -4,7 +4,8 @@
 // whose watch page is on this port, shows the toggle in force, and turns it
 // on or off there, for every daemon on the console until the next run. Like
 // Stop, it is offered only with the run's token; with no hub answering it
-// stays hidden.
+// stays hidden. The console found is the page's with or without the token:
+// Drive by Hand (watch_manual.js) uses it, and the hub decides who may drive.
 
 const UI_PORT = Number(new URLSearchParams(location.search).get("ui")) || 47902;
 const UI = location.protocol + "//" + location.hostname + ":" + UI_PORT + "/";
@@ -21,19 +22,19 @@ function showKeepAwake(reply) {
   keepAwakeConsole = reply.console;
   const k = reply.keepawake;
   const state = $("keepawake-state");
-  state.hidden = false;
+  state.hidden = !TOKEN;
   state.textContent = !k ? "keep-awake: the run's default" :
     k.on ? `keep-awake: on (${k.key} after ${k.seconds} s)` : "keep-awake: off";
   state.title = k ? `set by ${k.by} until the next run` : "";
   const button = $("keepawake");
-  button.hidden = false;
+  button.hidden = !TOKEN;
   button.dataset.on = k && !k.on ? "1" : "0";
   button.textContent = k && !k.on ? "Keep Awake On" : "Keep Awake Off";
 }
 
 async function pollKeepAwake() {
   const port = runPort || Number(location.port);
-  if (!TOKEN || !port) return hideKeepAwake();
+  if (!port) return hideKeepAwake();
   try {
     const response = await fetch(UI + "api/keepawake?watch_port=" + port, {cache: "no-store"});
     if (!response.ok) return hideKeepAwake();
