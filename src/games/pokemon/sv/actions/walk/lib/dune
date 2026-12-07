@@ -7,6 +7,7 @@
   gamepilot.switch
   gamepilot.stick_walk
   gamepilot.engine_run
+  gamepilot.pokemon_battle
   gamepilot.repo_io
   gamepilot.sv_rules
   gamepilot.sv_readers

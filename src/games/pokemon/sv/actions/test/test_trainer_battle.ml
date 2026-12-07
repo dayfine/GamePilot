@@ -5,6 +5,8 @@
    - disabled move that backs out to the action menu returning [Refused] and
      rotating to the next fallback move slot (regression for Venonat Disable);
    - forced switch-in on faint selecting party slot 1;
+   - an evolution scene after the battle let run with A, never B
+     (Battle_level_up_steps through Pokemon_battle.Level_up);
    - Titan_battle's live steps: a phase that ends at the talk inside the
      battle, "Use next Pokemon?" answered Yes, and the talk cleared with A
      until the battle menu.
@@ -529,6 +531,75 @@ let test_titan_talk_cleared_to_battle_menu _ =
   assert_that res (equal_to (Ok ()));
   assert_that !lines (equal_to ~printer:string_of_int 0)
 
+(* The evolution scene's backdrop, as Sv_readers.Evolution_scene reads it off
+   the menus' probes: the party rows cyan and the action menu's first rows
+   lavender before the evolution, then bright and peach after the flash. *)
+let scene_m ~left ~right : Effects.measurements =
+  {
+    seq = 1;
+    t_ms = 0.;
+    probes =
+      List.init 6 (fun i -> (Printf.sprintf "sv.battle_party_menu.%d" i, left))
+      @ List.init 2 (fun i -> (Printf.sprintf "sv.battle_menu.%d" i, right));
+  }
+
+let before_m =
+  scene_m
+    ~left:(stats (60., 250., 255.) 8.)
+    ~right:(stats (200., 200., 240.) 8.)
+
+let lit_m =
+  scene_m
+    ~left:(stats (210., 240., 160.) 8.)
+    ~right:(stats (255., 190., 170.) 8.)
+
+(* After the winning move: the battle's last line (B), then the evolution
+   scene (before and after the flash), then the overworld. The scene is let
+   run with A, never B (B would cancel it), and the battle ends in the
+   overworld. *)
+let test_evolution_after_battle_runs _ =
+  let state = ref `Battle_menu in
+  let ticks = ref 0 in
+  let scene_presses = ref [] in
+  let lines = ref [] in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Battle_menu, Some Wire.A -> state := `Move_menu
+    | `Move_menu, Some Wire.A -> state := `Turn
+    (* The B after a move's A, then the first B on the battle's last line. *)
+    | `Turn, Some Wire.B -> state := `Last_line
+    | `Last_line, Some Wire.B -> state := `Scene
+    | `Scene, b ->
+        Option.iter
+          (fun b -> scene_presses := Wire.string_of_button b :: !scene_presses)
+          b;
+        incr ticks
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Battle_menu -> battle_menu_m 0
+    | `Move_menu -> move_menu_m 0
+    | `Turn | `Last_line -> blank_m
+    | `Scene when !ticks < 5 -> before_m
+    | `Scene when !ticks < 9 -> lit_m
+    | `Scene -> overworld_m
+  in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~picture ~log:(fun l -> lines := l :: !lines) ())
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that
+    (List.mem "B" !scene_presses)
+    (equal_to ~printer:string_of_bool false);
+  assert_that
+    (List.mem "A" !scene_presses)
+    (equal_to ~printer:string_of_bool true);
+  assert_that
+    (String.concat "\n" (List.rev !lines))
+    (contains_substring "Level up: slot 1: evolving, let it run.")
+
 let () =
   run_test_tt_main
     ("Sv_actions.Trainer_battle"
@@ -556,4 +627,6 @@ let () =
            >:: test_titan_faint_sends_in_next;
            "a Titan's talk between phases: A until the battle menu"
            >:: test_titan_talk_cleared_to_battle_menu;
+           "an evolution after the battle runs with A, never B"
+           >:: test_evolution_after_battle_runs;
          ])

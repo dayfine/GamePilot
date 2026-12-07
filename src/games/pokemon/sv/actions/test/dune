@@ -71,3 +71,14 @@
   gamepilot.sv_actions)
  (preprocess
   (pps ppx_deriving.show)))
+
+(test
+ (name test_battle_level_up_steps)
+ (modules test_battle_level_up_steps)
+ (libraries
+  ounit2
+  matchers
+  gamepilot.wire
+  gamepilot.pokemon_battle
+  gamepilot.sv_readers
+  gamepilot.sv_actions))

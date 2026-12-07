@@ -34,6 +34,7 @@ type game_steps = {
   read_north_by_map : unit -> float option;
   read_battle_slot : unit -> int option;
   read_move_slot : unit -> int option;
+  level_up : Pokemon_battle.Level_up.game_steps;
   read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
   submit : Wire.command list -> unit;
   race : Wire.command list -> stop:(screen -> bool) -> bool;
@@ -109,6 +110,7 @@ let battle_steps steps ~name : Walk_wild_battle.game_steps =
     read_screen = (fun () -> story_screen (steps.read_screen ()));
     read_battle_slot = steps.read_battle_slot;
     read_move_slot = steps.read_move_slot;
+    level_up = steps.level_up;
     submit = steps.submit;
     now = steps.now;
     failed = failed ~name;

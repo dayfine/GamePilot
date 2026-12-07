@@ -5,7 +5,8 @@
 
 val script : moves:int list -> unit Pokemon_battle.Battle_script.t
 (** Attacks with the move slots [moves] in order (the next on a refusal) and
-    sends in party slots 1..5 if the lead faints. *)
+    sends in party slots 1..5 if the lead faints. Level-ups are answered by
+    {!Battle_level_up_steps.policy}: evolutions run, no move is learned. *)
 
 val run :
   ?heal_max_uses:int ->

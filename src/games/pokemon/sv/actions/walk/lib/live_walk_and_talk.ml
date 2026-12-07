@@ -246,6 +246,7 @@ let run ?(memory = memory ()) ~picture ~log t play =
         read_north_by_map_live ~picture cache last_map last_pos;
       read_battle_slot = read_battle_slot_live ~picture;
       read_move_slot = read_move_slot_live ~picture;
+      level_up = Sv_actions.Live_battle_level_up.game_steps ~picture ~log;
       read_pokecenter_icons = read_pokecenter_icons_live ~picture t;
       submit = (fun cs -> ignore (Effects.submit cs : Wire.batch_done));
       race =

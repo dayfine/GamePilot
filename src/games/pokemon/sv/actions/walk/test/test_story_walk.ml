@@ -235,6 +235,14 @@ let test_talk_fails_without_a_dialog _ =
   assert_that res (is_error_and_holds (equal_to ~printer:Fun.id "talk_failed"));
   assert_that !presses (equal_to ~printer:string_of_int 5)
 
+(* Level-up steps for walks that meet no wild battle: any read fails. *)
+let unexpected_level_up =
+  Sv_actions.Battle_level_up_steps.make
+    ~read_screen:(fun () -> assert_failure "unexpected level-up read")
+    ~submit:(fun _ -> assert_failure "unexpected level-up press")
+    ~now:(fun () -> 0.)
+    ~log:ignore
+
 module WT = Sv_walk.Walk_and_talk
 
 let fake_overworld_game_steps read_screen : WT.game_steps =
@@ -251,6 +259,7 @@ let fake_overworld_game_steps read_screen : WT.game_steps =
     read_map_position = (fun ~map:_ ~around:_ -> None);
     read_north_by_map = (fun () -> None);
     read_move_slot = (fun () -> assert_failure "unexpected move read");
+    level_up = unexpected_level_up;
     read_pokecenter_icons = (fun () -> assert_failure "unexpected icon read");
     submit;
     race = (fun _ ~stop:_ -> assert_failure "unexpected race");
@@ -340,6 +349,7 @@ let recording_game_steps () =
       read_map_position = (fun ~map:_ ~around:_ -> None);
       read_north_by_map = (fun () -> None);
       read_move_slot = (fun () -> assert_failure "unexpected move read");
+      level_up = unexpected_level_up;
       read_pokecenter_icons = (fun () -> assert_failure "unexpected icon read");
       submit = record;
       race =
@@ -491,6 +501,7 @@ let refusing_game_steps () =
       read_map_position = (fun ~map:_ ~around:_ -> None);
       read_north_by_map = (fun () -> None);
       read_move_slot = (fun () -> assert_failure "unexpected move read");
+      level_up = unexpected_level_up;
       read_pokecenter_icons = (fun () -> assert_failure "unexpected icon read");
       submit = record;
       race = (fun _ ~stop:_ -> assert_failure "unexpected race");

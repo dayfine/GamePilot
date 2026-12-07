@@ -16,6 +16,7 @@
   matchers
   gamepilot.wire
   gamepilot.sv_rules
+  gamepilot.sv_actions
   gamepilot.sv_walk
   gamepilot.engine_run)
  (preprocess
@@ -81,6 +82,8 @@
   ounit2
   matchers
   gamepilot.wire
+  gamepilot.sv_readers
+  gamepilot.sv_actions
   gamepilot.sv_walk
   gamepilot.engine_run))
 

@@ -1,7 +1,10 @@
 module Input = Sv_actions.Story_input
+module L = Pokemon_battle.Level_up
+module Steps = Sv_actions.Battle_level_up_steps
 
 type game_steps = {
   read_screen : unit -> Story_walk.screen;
+  level_up : L.game_steps;
   submit : Wire.command list -> unit;
   now : unit -> float;
   failed : string -> string -> Engine_run.Failure.cause;
@@ -22,12 +25,28 @@ let not_over steps =
        (Printf.sprintf "the dialog after a wild win did not end in %d s."
           (timing.limit_ms / ms_per_s)))
 
+let level_up_shown (o : L.outcome) =
+  o.evolution <> L.No_evolution || o.declined <> []
+
+(* An evolution or a move to learn showing now, answered by the shared
+   Level_up's decisions; [Ok false] when none shows. *)
+let answer_level_up steps =
+  match L.run steps.level_up Steps.policy ~members:Steps.party with
+  | Error why -> Error (steps.failed "after_win_level_up_failed" why)
+  | Ok outcomes -> Ok (List.exists level_up_shown outcomes)
+
+let ( let* ) = Result.bind
+
+(* B only on a dialog box and only once no evolution shows: B in an
+   evolution's scene cancels it. *)
 let rec go_through steps ~start ~quiet_since =
+  let* answered = answer_level_up steps in
   let s = steps.read_screen () in
-  if not (quiet s) then
+  if answered || not (quiet s) then
     if elapsed_since steps start timing.limit_ms then not_over steps
     else (
-      Input.press steps.submit Wire.B;
+      if s.dialog then Input.press steps.submit Wire.B
+      else Input.wait steps.submit poll_ms;
       go_through steps ~start ~quiet_since:None)
   else
     match quiet_since with
@@ -38,8 +57,11 @@ let rec go_through steps ~start ~quiet_since =
         go_through steps ~start ~quiet_since:(Some since)
 
 let rec watch steps ~start =
-  if (steps.read_screen ()).dialog then (
-    steps.log "a dialog after the win (an evolution?); going through it with B.";
+  let* answered = answer_level_up steps in
+  if answered || (steps.read_screen ()).dialog then (
+    steps.log
+      "a dialog or an evolution after the win; going through it (an evolution \
+       with A, a dialog with B).";
     go_through steps ~start ~quiet_since:None)
   else if elapsed_since steps start timing.watch_ms then Ok ()
   else (
@@ -50,5 +72,6 @@ let clear steps = watch steps ~start:(steps.now ())
 
 let clear_dialog steps =
   steps.log
-    "a dialog over the overworld (a late evolution?); going through it with B.";
+    "a dialog over the overworld (a late evolution?); going through it (an \
+     evolution with A, a dialog with B).";
   go_through steps ~start:(steps.now ()) ~quiet_since:None

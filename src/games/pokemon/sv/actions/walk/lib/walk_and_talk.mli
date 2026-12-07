@@ -52,6 +52,9 @@ type game_steps = {
   read_move_slot : unit -> int option;
       (** {!Sv_readers.Battle_move_menu.read}, while fighting a wild battle
           ({!Walk_wild_battle}). *)
+  level_up : Pokemon_battle.Level_up.game_steps;
+      (** After a wild win ({!After_wild_win}): evolutions let run, moves
+          declined ({!Sv_actions.Live_battle_level_up}). *)
   read_pokecenter_icons : unit -> Sv_readers.Map_pokecenter_icons.icon list;
       (** {!Sv_readers.Map_pokecenter_icons.read} on a fresh frame, while a fly
           puts the map's cursor on a Pokémon Center ({!Overworld_menu.fly}). *)

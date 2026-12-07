@@ -6,7 +6,8 @@ let default_event_timeout_ms = 240_000
 let default_send_ins = List.init 5 (fun i -> { BS.slot = i + 1; then_ = None })
 
 let make_script ?heal ~moves () : unit BS.t =
-  BS.make ~send_ins:default_send_ins ?heal ~max_menus:default_max_menus
+  BS.make ~send_ins:default_send_ins ?heal
+    ~level_up:Battle_level_up_steps.policy ~max_menus:default_max_menus
     ~event_timeout_ms:default_event_timeout_ms
     (Attack { slots = moves; target = Default; backups = [] })
 
@@ -40,6 +41,6 @@ let run ?(heal_max_uses = 0) ?(terastallize = false) ?(confirm_intro = false)
   Effects.with_probes
     (Battle_steps.probes ~with_hp ~confirm_intro ~double ~picture ()) (fun () ->
       let steps =
-        Battle_steps.make ~terastallize ~confirm_intro ~double ~log ()
+        Battle_steps.make ~terastallize ~confirm_intro ~double ~picture ~log ()
       in
       finish ~log (SB.run ~log steps script))
