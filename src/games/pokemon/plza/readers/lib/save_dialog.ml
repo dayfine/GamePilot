@@ -10,7 +10,7 @@ let button : Switch.Native_box.t = { x = 640; y = 722; w = 640; h = 56 }
 let time : Switch.Native_box.t = { x = 258; y = 856; w = 1000; h = 32 }
 
 (* The current time's date and time, under its label, in the report's top
-   panel (zh-Hans, console B, 2026-11-26: x 708 to 1035, y 366 to 408). *)
+   panel (x 708 to 1035, y 366 to 408). *)
 let now : Switch.Native_box.t = { x = 690; y = 356; w = 380; h = 60 }
 let white_min = 200
 let dark_max = 110

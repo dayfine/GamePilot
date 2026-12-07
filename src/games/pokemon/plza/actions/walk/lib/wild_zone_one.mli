@@ -27,8 +27,8 @@ val pin_in_zone : Map_leg.point -> bool
 val exit_legs : Map_leg.point -> Map_leg.point list
 (** The points from [start] to the far gate (361, 252), between its pillars,
     where "A Leave" shows: the gate alone when [start] is east of it on its line
-    (bearing 270 within 8: a run 20 off it ended on a pillar, 2026-11-17), else
-    the run-up (375, 252) first. *)
+    (bearing 270 within 8: a run 20 off it can end on a pillar), else the run-up
+    (375, 252) first. *)
 
 val point_text : Map_leg.point -> string
 (** "(401, 224)". *)

@@ -1,9 +1,8 @@
 (** The Boxes' cursor, moved by counting presses from where the Boxes open it:
-    on the open box's first slot (console B, 2026-11-20 to 26). Rows are the
-    party (0) and the box's five (1 to 5), six columns each, the party's six
-    slots over the box's columns. A move is Up or Down to the row, then Left or
-    Right to the column, each 80 ms and released 250, the moves and timings of
-    the party gift's move as run on console B (2026-11-25).
+    on the open box's first slot. Rows are the party (0) and the box's five (1
+    to 5), six columns each, the party's six slots over the box's columns. A
+    move is Up or Down to the row, then Left or Right to the column, each 80 ms
+    and released 250.
 
     A cell is read by holding the read 1 s within 2 s on the Boxes
     ({!Plza_readers.Box_cell}). A Pokémon is carried with Y (400 ms) on its
