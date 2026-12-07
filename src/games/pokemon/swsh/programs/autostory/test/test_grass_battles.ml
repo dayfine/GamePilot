@@ -17,7 +17,7 @@ let fight ?enter ?catch ~meets ~battles ~max_legs () =
           incr legs;
           calls := Leg heading :: !calls;
           Ok (List.mem !legs meets));
-      throw_ball =
+      throw_balls =
         (fun () ->
           calls := Throw :: !calls;
           Ok ());
@@ -69,7 +69,7 @@ let test_bad_args _ =
   let steps : Grass.game_steps =
     {
       sweep = (fun _ _ -> Ok true);
-      throw_ball = (fun () -> Ok ());
+      throw_balls = (fun () -> Ok ());
       win_battle = (fun () -> Ok ());
       log = ignore;
     }

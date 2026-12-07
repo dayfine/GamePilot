@@ -2,7 +2,7 @@ module Failure = Engine_run.Failure
 
 type game_steps = {
   sweep : float -> int -> (bool, Failure.cause) result;
-  throw_ball : unit -> (unit, Failure.cause) result;
+  throw_balls : unit -> (unit, Failure.cause) result;
   win_battle : unit -> (unit, Failure.cause) result;
   log : string -> unit;
 }
@@ -20,7 +20,7 @@ let no_battle max_legs =
        (Printf.sprintf "no wild battle in %d legs of grass" max_legs))
 
 let fight steps ~catch =
-  let* () = if catch then steps.throw_ball () else Ok () in
+  let* () = if catch then steps.throw_balls () else Ok () in
   steps.win_battle ()
 
 let rec run_from steps ~catch ~battles ~max_legs ~won ~legs =

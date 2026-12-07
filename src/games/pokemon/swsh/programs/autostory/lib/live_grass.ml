@@ -1,8 +1,7 @@
 module Walk = Swsh_actions.Screen_walk
 
 let battle_timeout_ms = 300_000
-let ball_menu_ms = 1500
-let release_ms = 300
+let max_balls = 8
 let open_timeout_ms = 60_000
 
 (* A stop is a battle only if the battle menu follows; a dialog or a stray
@@ -28,18 +27,20 @@ let sweep mash_steps heading ms =
       | Walk.Stopped _ -> confirm_battle mash_steps
       | Walk.Finished -> Ok false)
 
-(* X on the battle menu opens the last ball used; A throws it. *)
-let throw_ball (mash_steps : Mash_control.game_steps) () =
-  let inp : Mash_control.screen Switch.Menu_input.game_steps =
-    {
-      read_screen = mash_steps.read_screen;
-      submit = mash_steps.submit;
-      now = mash_steps.now;
-    }
+(* Balls until the catch; out of balls, the battle goes on to a knock-out.
+   B, not A, through what is left of the intro: an A that lands as the
+   battle menu opens picks Fight. *)
+let throw_balls (mash_steps : Mash_control.game_steps) () =
+  let ( let* ) = Result.bind in
+  let* () =
+    Mash_control.mash_until_battle mash_steps ~b_after_a:true
+      ~timeout_ms:open_timeout_ms
   in
-  Switch.Menu_input.press inp Wire.X ball_menu_ms;
-  Switch.Menu_input.press inp Wire.A release_ms;
-  Ok ()
+  match
+    Catch_pokemon.run mash_steps ~max_balls ~timeout_ms:battle_timeout_ms
+  with
+  | Error { code = "out_of_balls"; _ } -> Ok ()
+  | result -> result
 
 let action (mash_steps : Mash_control.game_steps) event args =
   let win_battle () =
@@ -49,7 +50,7 @@ let action (mash_steps : Mash_control.game_steps) event args =
   Grass_battles.action
     {
       sweep = sweep mash_steps;
-      throw_ball = throw_ball mash_steps;
+      throw_balls = throw_balls mash_steps;
       win_battle;
       log = mash_steps.log;
     }
