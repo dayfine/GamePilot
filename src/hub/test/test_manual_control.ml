@@ -102,6 +102,16 @@ let member key = function
   | `Assoc fields -> List.assoc_opt key fields
   | _ -> None
 
+let consoles_of json =
+  match member "consoles" json with Some (`List l) -> l | _ -> []
+
+let state_of m =
+  match
+    consoles_of (Manual_control.status_json (Some m) Manual_access.nobody)
+  with
+  | [ c ] -> (member "state" c, member "error" c)
+  | _ -> (None, None)
+
 let start_free_starts_session _ =
   let f = new_fake () in
   ignore (Manual_control.handle (manual f) "b" Start ~body:"");
@@ -228,13 +238,54 @@ let gone_session_releases_lease _ =
   Manual_control.sweep m;
   assert_that f.released (equal_to ~printer:ints [ 5000 ])
 
-let leave_stops_ours _ =
-  let f = new_fake () in
+let watch_ms = Manual_control.default_timing.watch_ms
+
+(* The hub's session driven, then left: kept for its watch page. *)
+let left_ours f =
   let m = manual f in
   ignore (Manual_control.handle m "b" Start ~body:"");
   session_up f "b";
+  ignore (Manual_control.handle m "b" Press ~body:press_a);
   ignore (Manual_control.handle m "b" Leave ~body:"");
+  m
+
+let leave_keeps_ours_watching _ =
+  let f = new_fake () in
+  let m = left_ours f in
+  Manual_control.sweep m;
+  assert_that
+    (f.stopped, f.released, fst (state_of m))
+    (equal_to ([], [ 5000 ], Some (`String "watching")))
+
+let unwatched_ours_stopped _ =
+  let f = new_fake () in
+  let m = left_ours f in
+  f.now <- f.now + watch_ms + 1;
+  Manual_control.sweep m;
   assert_that f.stopped (equal_to ~printer:strings [ "b" ])
+
+let watch_keeps_ours_up _ =
+  let f = new_fake () in
+  let m = left_ours f in
+  f.now <- f.now + watch_ms;
+  ignore (Manual_control.handle m "b" Watch ~body:"");
+  f.now <- f.now + watch_ms;
+  Manual_control.sweep m;
+  assert_that f.stopped is_empty
+
+let tap_after_leave_refused _ =
+  let f = new_fake () in
+  let m = left_ours f in
+  assert_that
+    (code (Manual_control.handle m "b" Press ~body:press_a))
+    (is_error_and_holds (equal_to ~printer:int_printer 409))
+
+let start_after_leave_drives_again _ =
+  let f = new_fake () in
+  let m = left_ours f in
+  ignore (Manual_control.handle m "b" Start ~body:"");
+  ignore (Manual_control.handle m "b" Press ~body:press_a);
+  assert_that (List.length f.taps, f.started) (equal_to (2, [ "b" ]))
 
 let idle_stops_ours _ =
   let f = new_fake () in
@@ -242,6 +293,9 @@ let idle_stops_ours _ =
   ignore (Manual_control.handle m "b" Start ~body:"");
   session_up f "b";
   f.now <- f.now + Manual_control.default_timing.idle_ms + 1;
+  Manual_control.sweep m;
+  assert_that (fst (state_of m)) (is_some_and (equal_to (`String "watching")));
+  f.now <- f.now + watch_ms + 1;
   Manual_control.sweep m;
   assert_that f.stopped (equal_to ~printer:strings [ "b" ])
 
@@ -328,9 +382,6 @@ let action_of_stick_path _ =
     (Manual_control.action_of_path "/api/consoles/b/manual/stick")
     (is_some_and (equal_to ("b", Manual_control.Stick)))
 
-let consoles_of json =
-  match member "consoles" json with Some (`List l) -> l | _ -> []
-
 let adopts_earlier_hub_session _ =
   let f = new_fake () in
   session_up f "b";
@@ -351,13 +402,6 @@ let gone_session_forgotten _ =
   assert_that
     (consoles_of (Manual_control.status_json (Some m) Manual_access.nobody))
     is_empty
-
-let state_of m =
-  match
-    consoles_of (Manual_control.status_json (Some m) Manual_access.nobody)
-  with
-  | [ c ] -> (member "state" c, member "error" c)
-  | _ -> (None, None)
 
 (* The hub's session ended before its daemon was up (the board busy, its port
    taken): started once more, then the console reads failed with why. *)
@@ -554,7 +598,13 @@ let () =
            "a run's console starts no session" >:: run_starts_no_session;
            "Off or a reservation refuses" >:: start_refused_by_admit;
            "leaving keeps someone else's session" >:: others_session_not_stopped;
-           "leaving stops the hub's session" >:: leave_stops_ours;
+           "leaving keeps the hub's session for its watch page"
+           >:: leave_keeps_ours_watching;
+           "a left session no page watches is stopped"
+           >:: unwatched_ours_stopped;
+           "a watch page keeps a left session up" >:: watch_keeps_ours_up;
+           "a tap after leaving is 409" >:: tap_after_leave_refused;
+           "start after leaving drives again" >:: start_after_leave_drives_again;
            "leaving someone else's session gives its lease back"
            >:: leave_releases_others_session;
            "leaving before any input gives nothing back"
@@ -562,7 +612,7 @@ let () =
            "an idle console's lease is given back" >:: idle_releases_lease;
            "a gone session's lease is given back"
            >:: gone_session_releases_lease;
-           "an idle console is left" >:: idle_stops_ours;
+           "an idle console is left, then stopped unwatched" >:: idle_stops_ours;
            "a tap restarts the idle time" >:: tap_keeps_awake;
            "leaving while starting stops nothing yet"
            >:: leave_while_starting_waits;

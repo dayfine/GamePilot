@@ -6,6 +6,9 @@
 // queues up taps after you stop pressing. Sticks stream, as on the hub's panel
 // (src/hub/web/manual.js): while a stick key is held or a gamepad's stick is
 // tilted, back-to-back 100 ms tilts, the next when the previous one answers.
+// While the hub drives or keeps a session of its own on this console (left,
+// watching), the page tells it every poll that it is open, so the hub keeps
+// that session, and this page, up until the page closes.
 
 const MANUAL_HEADERS = {
   "Content-Type": "application/json",
@@ -270,13 +273,14 @@ async function pollWatchManual() {
     const j = await r.json();
     manualAllowed = !!j.allowed;
     const entry = (j.consoles || []).find((c) => c.console === keepAwakeConsole);
+    if (entry && manualAllowed) manualRequest("watch");
     if (entry && entry.state === "driving") {
       manualDriving = true;
       manualWantAutoStart = false;
     } else if (entry && entry.state === "failed") {
       if (manualDriving) addLog(`[Drive] could not take ${keepAwakeConsole}: ${entry.error}`);
       manualDriving = false;
-    } else if (manualDriving && (!entry || entry.state === "off")) {
+    } else if (manualDriving && (!entry || entry.state === "watching")) {
       manualDriving = false;
     }
     updateManualUi();

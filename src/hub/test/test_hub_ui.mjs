@@ -865,6 +865,7 @@ function loadPageAgainst(base, opts = {}) {
       history: { replaceState() {} },
       getSelection: () => ({ isCollapsed: true, rangeCount: 0 }),
       addEventListener() {},
+      ...(opts.open ? { open: opts.open } : {}),
     },
     fetch: (url, init) => fetch(base + url, init),
     URLSearchParams,
@@ -1242,5 +1243,50 @@ test('Manual control: a session that cannot start is tried twice, then reads fai
     hub.kill();
     await exited;
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('View on a console with a daemon links its watch page; Take Control opens it driving',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub(['--manual-control', 'local'], 47999);
+  try {
+    const tabs = [];
+    const open = () => {
+      const tab = { location: { href: '' }, closed: false, close() { this.closed = true; } };
+      tabs.push(tab);
+      return tab;
+    };
+    const page = loadPageAgainst(hub.base, { open });
+    await page.sandbox.refreshAll();
+    await waitFor('the card\'s Take Control', async () => takeControlOnCard(page));
+    assert.match(page.els('consolesGrid').innerHTML,
+      /<a class="btn-link" href="http:\/\/127\.0\.0\.1:47999\/" target="_blank"[^>]*>View<\/a>/);
+    await page.sandbox.manualStart('b');
+    assert.equal(tabs.length, 1);
+    assert.equal(tabs[0].location.href, 'http://127.0.0.1:47999/?drive=1');
+    assert.equal(tabs[0].closed, false);
+  } finally {
+    await hub.stop();
+  }
+});
+
+test('Take Control refused closes the tab it opened',
+  { skip: skipE2E }, async () => {
+  const hub = await startManualHub(['--manual-control', 'local']);
+  try {
+    const tabs = [];
+    const open = () => {
+      const tab = { location: { href: '' }, closed: false, close() { this.closed = true; } };
+      tabs.push(tab);
+      return tab;
+    };
+    const page = loadPageAgainst(hub.base, { open });
+    await page.sandbox.refreshAll();
+    await page.sandbox.manualStart('nope');
+    assert.equal(tabs.length, 1);
+    assert.equal(tabs[0].closed, true);
+    assert.notEqual(page.els('manualErr').textContent, '');
+  } finally {
+    await hub.stop();
   }
 });

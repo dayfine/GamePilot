@@ -1,6 +1,7 @@
 // Drive by Hand: the hub's manual control panel (docs/design/Hub-Manual-Control.md).
 // Take Control sits on each console's card when the hub runs with
-// --manual-control and this browser may drive; this panel shows the console
+// --manual-control and this browser may drive; it opens the console's watch
+// page in a new tab with control held, and this panel shows the console
 // being driven. At most one tap is in flight at a time: presses while a tap is
 // already in flight are ignored so rapid mashing never queues up taps after
 // you stop pressing. Sticks stream: while a stick key is held or a gamepad's
@@ -58,7 +59,7 @@ const MANUAL_GAMEPAD_BUTTONS = [
 const manual = {
   allowed: false,
   console: null, // the console driven now, or null
-  state: null, // 'starting' | 'driving' | 'leaving' | 'failed'
+  state: null, // 'starting' | 'driving' | 'watching' | 'leaving' | 'failed'
   watchPort: null,
   sending: false,
   log: [],
@@ -253,14 +254,52 @@ async function manualRefreshCards() {
   }
 }
 
-// Take Control of console [id], from its card. A view of it from this page
-// ends first: the panel shows the driving daemon's picture, and the hub stops
-// a view daemon of its own before it takes the console.
+// The watch page on [port], driving with ?drive=1; ?ui= names this hub's port
+// when it is not the watch page's default (47902).
+function manualWatchPage(port, drive) {
+  const hubPort = window.location.port;
+  const ui = hubPort && hubPort !== '47902' ? 'ui=' + hubPort : '';
+  const query = [drive ? 'drive=1' : '', ui].filter(Boolean).join('&');
+  return `http://${window.location.hostname}:${port}/` + (query ? '?' + query : '');
+}
+
+// A new tab, opened while the click is still being handled (a browser blocks
+// one opened later); null when it cannot be opened.
+function manualOpenTab() {
+  if (typeof window.open !== 'function') return null;
+  return window.open('', '_blank');
+}
+
+const MANUAL_TAB_WAIT_MS = 45000;
+const MANUAL_TAB_POLL_MS = 500;
+
+// Sends the tab to console [id]'s watch page once its daemon is up, or closes
+// it when the session failed or never came up.
+async function manualSendTab(tab, id) {
+  const end = Date.now() + MANUAL_TAB_WAIT_MS;
+  while (Date.now() < end && manual.console === id) {
+    if (manual.state === 'driving' && manual.watchPort) {
+      tab.location.href = manualWatchPage(manual.watchPort, true);
+      return;
+    }
+    if (manual.state === 'failed') break;
+    await new Promise((r) => setTimeout(r, MANUAL_TAB_POLL_MS));
+    await loadManual();
+  }
+  tab.close();
+}
+
+// Take Control of console [id], from its card: the hub takes it (or starts
+// its session), and a new tab shows its watch page driving. A view of it from
+// this page ends first: the hub stops a view daemon of its own before it
+// takes the console.
 async function manualStart(id) {
+  const tab = manualOpenTab();
   manualEl('manualErr').textContent = '';
   if (typeof view !== 'undefined' && view.console === id) viewForget();
   const r = await manualPost(manualPath(id, 'start'));
   if (!r.ok) {
+    if (tab) tab.close();
     manualEl('manualErr').textContent = r.json.error || 'could not take ' + id;
     renderManualState();
     return;
@@ -268,6 +307,7 @@ async function manualStart(id) {
   manual.console = id;
   applyManualConsole(r.json);
   await manualRefreshCards();
+  if (tab) await manualSendTab(tab, id);
 }
 
 async function manualLeave() {
