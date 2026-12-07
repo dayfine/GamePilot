@@ -71,6 +71,23 @@ type walk_route = {
 }
 (** A route compiled from a waypoint map and walked leg by leg. *)
 
+(** The half of a pen a herd keeps to. *)
+type side =
+  | West  (** The west half, swept from the west wall. *)
+  | East  (** The east half, swept from the east wall. *)
+
+val side_name : side -> string
+(** ["west"] or ["east"]. *)
+
+type herd = {
+  side : side option;
+      (** Keep to one half of the pen: sweep only that side's lanes, and push
+          wool in the other half (or the middle) toward the side before pushing
+          it north. [None] sweeps from the west wall and pushes all wool north.
+      *)
+}
+(** Herding one pen of Turffield's Gym mission. *)
+
 (** SwSh's own checkpoint actions. *)
 module Action : sig
   (** A game-specific action in a checkpoint plan. *)

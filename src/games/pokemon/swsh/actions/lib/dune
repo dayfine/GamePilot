@@ -11,5 +11,6 @@
   gamepilot.run_options
   gamepilot.stick_walk
   gamepilot.switch
+  gamepilot.swsh_readers
   gamepilot.swsh_rules
   gamepilot.wire))
