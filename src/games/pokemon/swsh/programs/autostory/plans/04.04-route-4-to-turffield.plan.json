@@ -1,0 +1,122 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts on Route 4 just outside the Galar Mine, where 04.03 saves. Down to the Route 4 sign, north-east toward the walled wheat fields, north-north-west to the trainer at the right-hand field's corner, then north up the road between the fields, where Milo stops the player over a stray Wooloo, and into Turffield, where Hop greets the player. The road runs between two fields; drifting west walks into the left field through its south gap. Ends in control at Turffield's entrance, Hop beside the Pok\u00e9mon Center. Played by hand on console B (2026-12-06).",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.04-route-4-to-turffield",
+    "title": "Route 4 to Turffield",
+    "events": [
+      {
+        "id": "down_route_4",
+        "kind": "walk_clearing_battles",
+        "why": "North from the mine's mouth down Route 4 to the rocks by the Route 4 sign.",
+        "args": {
+          "legs": [
+            [0, 20000]
+          ],
+          "end": "wall",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "toward_fields",
+        "kind": "walk_clearing_battles",
+        "why": "North-east from the sign toward the walled wheat fields. It ends on time.",
+        "args": {
+          "legs": [
+            [45, 4000]
+          ],
+          "end": "done",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "to_field_trainer",
+        "kind": "walk_clearing_battles",
+        "why": "North-north-west to the trainer at the corner of the right-hand field. Coming from the south-east the player bumps into his side, out of his sight, and stops there.",
+        "args": {
+          "legs": [
+            [340, 8000]
+          ],
+          "end": "wall",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "talk_to_field_trainer",
+        "kind": "game_action",
+        "action": "talk_until_battle",
+        "why": "A on the trainer until his battle starts: the walk leaves the player just east of him, by the field's corner post, so west, else south-west or north-west.",
+        "args": {
+          "face": [270, 225, 315]
+        }
+      },
+      {
+        "id": "field_trainer_battle",
+        "kind": "mash_until_overworld",
+        "why": "A through the trainer's battle.",
+        "args": {
+          "b_after_a": false
+        }
+      },
+      {
+        "id": "round_corner_post",
+        "kind": "walk_clearing_battles",
+        "why": "South and west round the field's corner post and the trainer, out of the right-hand field's mouth and onto the road. It ends on time.",
+        "args": {
+          "legs": [
+            [180, 1000],
+            [270, 1800]
+          ],
+          "end": "done",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "to_milo",
+        "kind": "walk_clearing_battles",
+        "why": "North, a little east, up the road between the two fields until Milo calls after his Wooloo.",
+        "args": {
+          "legs": [
+            [10, 8000]
+          ],
+          "end": "dialog",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "milo",
+        "kind": "mash_until_overworld",
+        "why": "A through Milo's scene with the Wooloo.",
+        "args": {
+          "b_after_a": false
+        }
+      },
+      {
+        "id": "into_turffield",
+        "kind": "walk_clearing_battles",
+        "why": "North into Turffield until Hop calls out.",
+        "args": {
+          "legs": [
+            [0, 8000]
+          ],
+          "end": "dialog",
+          "style": "steer"
+        }
+      },
+      {
+        "id": "hop",
+        "kind": "mash_until_overworld",
+        "why": "A through Hop's greeting. It is also the end check.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}
