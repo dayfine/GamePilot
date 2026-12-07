@@ -5,6 +5,8 @@ let ( let* ) = Result.bind
 type game_steps = {
   read_position :
     last:Leg.point option -> (Leg.point option, Engine_run.Failure.cause) result;
+  read_on_map :
+    around:Leg.point * float -> (Leg.point, Engine_run.Failure.cause) result;
   wait_ms : int -> unit;
   log : string -> unit;
 }
@@ -89,3 +91,70 @@ let start_at steps (start : Leg.point) =
            "first read %s is not by the plan's start %s; starting there."
            (point_text pos) (point_text (Some start)));
       Ok (Some start)
+
+(* Speeds vary about 5% between holds and a camera turn ends within a few
+   degrees; an unmeasured speed (the dash's) or a slope can be a third off.
+   Over that the read is not where the hold went. *)
+let reckon_share = 0.35
+let reckon_floor_px = 25.0
+
+let reckon_tolerance_px ~hold_px =
+  Float.max reckon_floor_px (reckon_share *. hold_px)
+
+let near_reckoned ~hold_px ~reckoned (p : Leg.point) =
+  distance p reckoned <= reckon_tolerance_px ~hold_px
+
+let log_off_reckoned steps ~hold_px ~reckoned p =
+  steps.log
+    (Printf.sprintf
+       "read %s is %.0f px from the hold's dead-reckoned end %s (at most \
+        %.0f): reading again near it."
+       (point_text (Some p)) (distance p reckoned)
+       (point_text (Some reckoned))
+       (reckon_tolerance_px ~hold_px))
+
+(* A map screen that will not close stops the walk; any other failure leaves
+   the overworld up, and the walk goes on from its estimate. *)
+let map_stuck_code = "overworld_failed"
+
+let log_map_failed steps ~reckoned (c : Engine_run.Failure.cause) =
+  steps.log
+    (Printf.sprintf
+       "the map check failed (%s); going on from the dead-reckoned end %s."
+       c.code
+       (point_text (Some reckoned)))
+
+let map_read steps ~around ~reckoned =
+  match steps.read_on_map ~around with
+  | Ok p ->
+      steps.log
+        (Printf.sprintf "the map check read %s: going on from it."
+           (point_text (Some p)));
+      Ok (Some p)
+  | Error c when c.code = map_stuck_code -> Error c
+  | Error c ->
+      log_map_failed steps ~reckoned c;
+      Ok None
+
+let read_again_near steps ~hold_px ~reach ~reckoned =
+  let* again = steps.read_position ~last:(Some reckoned) in
+  match again with
+  | Some p when near_reckoned ~hold_px ~reckoned p ->
+      steps.log
+        (Printf.sprintf "read %s agrees with the hold: going on from it."
+           (point_text again));
+      Ok (Some p)
+  | _ ->
+      steps.log
+        (Printf.sprintf "read %s still disagrees: checking on the map."
+           (point_text again));
+      map_read steps ~around:(reckoned, reach) ~reckoned
+
+let check_reckoned steps ~reach ~from ~reckoned ~hold_px (p : Leg.point) =
+  if
+    near_reckoned ~hold_px ~reckoned p
+    || Sidestep.stuck ~moved_px:(distance from p) ~hold_px
+  then Ok (Some p)
+  else (
+    log_off_reckoned steps ~hold_px ~reckoned p;
+    read_again_near steps ~hold_px ~reach ~reckoned)

@@ -28,6 +28,14 @@ val run :
     With [memory], the event's first minimap read searches near the last read of
     an earlier event on the same map, if under 20 s old. *)
 
+val olive_roll :
+  Walk_and_talk.game_steps ->
+  picture:Wire.box ->
+  name:string ->
+  (unit, Engine_run.Failure.cause) result
+(** Subscribes {!Sv_readers.Olive_detector.probes} and runs {!Olive_course.run}
+    inside the Cortondo Olive Roll arena. *)
+
 val end_save :
   picture:Wire.box ->
   log:(string -> unit) ->

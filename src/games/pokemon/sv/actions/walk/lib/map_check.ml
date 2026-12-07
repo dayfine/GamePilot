@@ -66,3 +66,9 @@ let read steps ~around =
   let found = on_map steps ~around in
   let* () = close steps in
   found
+
+let read_point steps ~around:((p : Stick_walk.Map_leg.point), radius) =
+  let around : Position.point * float = ({ x = p.x; y = p.y }, radius) in
+  Result.map
+    (fun ({ x; y } : Position.point) : Stick_walk.Map_leg.point -> { x; y })
+    (read steps ~around)

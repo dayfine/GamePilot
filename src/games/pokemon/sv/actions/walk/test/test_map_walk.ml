@@ -21,9 +21,13 @@ let pt x y : Leg.point = { x; y }
 let wp ?(radius = 0.) name x y : Leg.waypoint =
   { name; pin = pt x y; stop_radius = radius }
 
+(* No map in the fake unless a test gives one: a map check fails. *)
+let no_map ~around:_ =
+  Error (Engine_run.Failure.cause "map_position_not_read" "no map in the fake")
+
 let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
     ?(flee_on_step = -1) ?(always_over = false) ?(lasts = ref [])
-    ?(interrupts = ref []) ?(face_fails = 0) positions =
+    ?(interrupts = ref []) ?(face_fails = 0) ?(read_on_map = no_map) positions =
   let face_fails = ref face_fails in
   let battle_shown = ref false in
   let queue = ref positions in
@@ -70,6 +74,7 @@ let fake_game_steps ?(talk_after = max_int) ?(battle_after = max_int)
         (fun ~hold_ms ->
           incr step_count;
           walks := hold_ms :: !walks);
+      read_on_map;
       wait_ms = (fun _ -> ());
       log = (fun _ -> ());
     }
@@ -161,10 +166,14 @@ let test_pin_not_read_fails _ =
           (equal_to "map_pin_not_read")))
 
 let test_off_target_after_corrections _ =
+  (* The first hold goes 15 px of 50: off its end, read again, and the map
+     check finds the player where the minimap did. *)
   let steps, _, walks =
     fake_game_steps
+      ~read_on_map:(fun ~around:_ -> Ok (pt 100. 85.))
       [
         Some (pt 100. 100.);
+        Some (pt 100. 85.);
         Some (pt 100. 85.);
         Some (pt 100. 75.);
         Some (pt 100. 68.);
@@ -380,6 +389,100 @@ let test_each_waypoint_counts_its_own_interrupts _ =
   in
   assert_that res (is_ok_and_holds (equal_to ()))
 
+(* Records the map checks and answers each with [answer]. *)
+let map_reads answer =
+  let calls = ref [] in
+  let read_on_map ~around =
+    calls := around :: !calls;
+    answer
+  in
+  (calls, read_on_map)
+
+let bridge_start = pt 662. 791.
+let bridge_end = wp "bridge_end" 830. 795.
+
+(* A ride east over a bridge (168 px, 12635 ms) reads 118 px off the hold's
+   end and off the leg, and again near the end: the map check is asked near
+   the end and its read is where the player is. *)
+let test_read_off_the_hold_is_checked_on_the_map _ =
+  let lasts = ref [] in
+  let calls, read_on_map = map_reads (Ok (pt 828. 796.)) in
+  let steps, _, walks =
+    fake_game_steps ~lasts ~read_on_map
+      [ Some bridge_start; Some (pt 736. 867.); Some (pt 736. 867.) ]
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Ride [ bridge_end ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !walks) (equal_to 1);
+  match !calls with
+  | [ ((c : Leg.point), _) ] ->
+      assert_bool "map checked near the hold's end"
+        (Float.hypot (c.x -. 830.) (c.y -. 795.) < 2.);
+      assert_bool "read again near the hold's end"
+        (match !lasts with
+        | Some (p : Leg.point) :: _ ->
+            Float.hypot (p.x -. c.x) (p.y -. c.y) < 1.
+        | _ -> false)
+  | _ -> assert_failure "expected one map check"
+
+let test_read_on_the_hold_opens_no_map _ =
+  let calls, read_on_map = map_reads (Ok (pt 0. 0.)) in
+  let steps, _, _ =
+    fake_game_steps ~read_on_map [ Some bridge_start; Some (pt 826. 794.) ]
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Ride [ bridge_end ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !calls) (equal_to 0)
+
+let test_second_read_on_the_hold_opens_no_map _ =
+  let calls, read_on_map = map_reads (Ok (pt 0. 0.)) in
+  let steps, _, _ =
+    fake_game_steps ~read_on_map
+      [ Some bridge_start; Some (pt 736. 867.); Some (pt 827. 797.) ]
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Ride [ bridge_end ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !calls) (equal_to 0)
+
+(* A failed map check goes on from the hold's end, as an estimate: the
+   arrival there reads once more near it. *)
+let test_failed_map_check_goes_on_from_the_estimate _ =
+  let lasts = ref [] in
+  let calls, read_on_map =
+    map_reads (Error (Engine_run.Failure.cause "map_failed" "no map"))
+  in
+  let steps, _, walks =
+    fake_game_steps ~lasts ~read_on_map
+      [ Some bridge_start; Some (pt 736. 867.); Some (pt 736. 867.) ]
+  in
+  let res = MW.walk_route steps ~name:"test" ~by:Ride [ bridge_end ] in
+  assert_that res (is_ok_and_holds (equal_to ()));
+  assert_that (List.length !calls) (equal_to 1);
+  assert_that (List.length !walks) (equal_to 1);
+  assert_that (List.length !lasts) (equal_to 4)
+
+let test_map_that_does_not_close_fails _ =
+  let _, read_on_map =
+    map_reads (Error (Engine_run.Failure.cause "overworld_failed" "stuck"))
+  in
+  let steps, _, _ =
+    fake_game_steps ~read_on_map
+      [ Some bridge_start; Some (pt 736. 867.); Some (pt 736. 867.) ]
+  in
+  let res =
+    MW.walk_route steps ~name:"test" ~by:Ride [ bridge_end ]
+    |> Result.map_error (fun (c : Engine_run.Failure.cause) -> c.code)
+  in
+  assert_that res (is_error_and_holds (equal_to "overworld_failed"))
+
+let test_reckon_tolerance _ =
+  assert_that
+    (Sv_walk.Walk_reads.reckon_tolerance_px ~hold_px:168.)
+    (equal_to 58.8);
+  assert_that
+    (Sv_walk.Walk_reads.reckon_tolerance_px ~hold_px:30.)
+    (equal_to 25.)
+
 let () =
   run_test_tt_main
     ("Sv_walk.Map_walk"
@@ -427,4 +530,15 @@ let () =
            >:: test_far_first_read_gives_way_to_the_plan_start;
            "unmeasured move method fails with bad_args"
            >:: test_unmeasured_method_fails;
+           "a read off the hold's end is checked on the map"
+           >:: test_read_off_the_hold_is_checked_on_the_map;
+           "a read on the hold's end opens no map"
+           >:: test_read_on_the_hold_opens_no_map;
+           "a second read on the hold's end opens no map"
+           >:: test_second_read_on_the_hold_opens_no_map;
+           "a failed map check goes on from the estimate"
+           >:: test_failed_map_check_goes_on_from_the_estimate;
+           "a map that does not close fails the walk"
+           >:: test_map_that_does_not_close_fails;
+           "the tolerance grows with the hold" >:: test_reckon_tolerance;
          ])
