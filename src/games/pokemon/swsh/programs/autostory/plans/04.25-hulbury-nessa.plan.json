@@ -12,24 +12,12 @@
     "title": "Beat Gym Leader Nessa for the Water Badge",
     "events": [
       {
-        "id": "to_pitch",
-        "kind": "walk",
-        "why": "North along the tunnel out onto the pitch, until Nessa's scene starts. The scene takes the camera mid-walk, so the walk holds its time without the stall check.",
-        "args": {
-          "legs": [
-            [0, 6000]
-          ],
-          "end": "done",
-          "stall_check": false
-        }
-      },
-      {
         "id": "beat_nessa",
-        "kind": "mash_until_overworld",
+        "kind": "game_action",
+        "action": "gym_leader_battle",
         "time_limit_s": 900,
-        "why": "A through Nessa's scene, the gym battle, the badge, the TM and the uniform in the lobby, until control returns there. The battle and its scenes get fifteen minutes, past the default seven.",
+        "why": "North along the tunnel out onto the pitch, which starts Nessa's scene, then A through the scene, the gym battle, the badge, the TM and the uniform in the lobby, until control returns there. The scene takes the camera mid-walk, so the walk holds its time without the stall check. The battle and its scenes get fifteen minutes, past the default seven.",
         "args": {
-          "b_after_a": false,
           "timeout_ms": 900000
         }
       }

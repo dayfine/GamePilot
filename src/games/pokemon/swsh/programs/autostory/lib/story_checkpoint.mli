@@ -18,7 +18,8 @@ type game_steps = {
   load_map : string -> (Pokemon_waypoint.Waypoint_map.t, string) result;
       (** The SwSh waypoint map of that area, for [walk_route]. *)
   game_actions : (string * Swsh_engine.Game.game_action) list;
-      (** Named game_action handlers (e.g. set_options). *)
+      (** Named game_action handlers (e.g. set_options); the run adds
+          {!Gym_leader_battle}'s, built on [walk] and [mash_until_overworld]. *)
   read_position : unit -> Swsh_engine.Pose.observed option;
       (** The zone and spot identified by the game's readers. *)
   run_builtin :
