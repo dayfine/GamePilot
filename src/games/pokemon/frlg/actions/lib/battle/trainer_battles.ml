@@ -41,6 +41,9 @@ let fight_one (g : game_steps) ~script ~battle ~battles =
       outcome)
     (g.await_battle ())
 
+(* A battle that leaves the screen is won: a lost one shows the party list
+   first, which fails the script. A whiteout with no member left would count
+   as won; the checkpoint's money and position catch it. *)
 let rec from (g : game_steps) ~script ~battle ~battles =
   if battle > battles then Result.map (fun () -> Won battles) (g.settle ())
   else

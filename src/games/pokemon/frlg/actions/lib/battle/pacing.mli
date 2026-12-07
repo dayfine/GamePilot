@@ -2,16 +2,9 @@
     from where the last battle left the player. Ported from the fork's
     pace_until_battle() and [PaceSpot]/[PatchSteps]
     (Programs/AutoStory/PokemonFRLG_AutoStoryCapture) and find_paced_encounter()
-    (_AutoStoryPacing). The game steps come as {!steps}, so the search runs on a
-    fake in tests; {!Pacing_steps} is the game's.
-
-    Where it differs:
-    - No select_off_bike(): GamePilot has no reader for the Bicycle's sprite,
-      and the walks to a patch are on foot.
-    - The fork counts every step that a flash or a battle's screen followed as
-      walked. Here a battle the step's turn started (its flash sooner than the
-      walk could end), or one whose flash was missed (its wipe, or its screen
-      after the step), leaves the player on the tile. *)
+    (_AutoStoryPacing); {!Pacing_steps} is the game's {!steps}. Unlike the fork:
+    no select_off_bike() (no Bicycle reader), and a battle that a step's turn
+    started, or whose flash was missed, leaves the player on the tile. *)
 
 type spot = {
   displaced : bool;
@@ -87,7 +80,5 @@ val max_steps : int
 val pace_until_battle :
   steps -> pace:Grid_geometry.Direction.t -> spot ref -> max_steps:int -> bool
 (** From the overworld, in the patch, from [spot]: steps until a wild battle
-    starts, moving [spot] with each step that walked or turned, so the next
-    search starts where this one left the player. A battle whose flash was
-    missed is found by its wipe or its screen after the step. A trainer who
+    starts, moving [spot] with each step that walked or turned. A trainer who
     speaks is fought and pacing goes on. False if no battle came. *)

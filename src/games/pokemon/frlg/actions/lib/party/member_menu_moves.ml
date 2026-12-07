@@ -7,7 +7,8 @@ let row_of t move =
 
 let all_read t = List.for_all Option.is_some t.field_moves
 
-(* CANCEL, ITEM and SWITCH under the field moves, SUMMARY over them. *)
+(* CANCEL, ITEM and SWITCH under the field moves, SUMMARY over them: four rows
+   plus one per field move; an egg's three-row menu reads as no menu. *)
 let below_moves = 3
 
 let of_rows ~rows ~name =

@@ -1,22 +1,10 @@
 (** The game's {!Capture.game_steps}, as the fork's
     Programs/AutoStory/PokemonFRLG_AutoStoryCaptureConsole.cpp presses and
     reads, on the battle's {!Frlg_battle.Battle_steps}. The caller subscribes
-    {!Frlg_battle.Battle_look.probes} and {!Menu_input.probes}.
-
-    Where it differs:
-    - The flee settles the overworld with the talk settle
-      ({!Menu_input.settle_back}), not the fork's wait for a quiet overworld.
-    - The species is read off the battle's first message,
-      ["Wild SPEAROW appeared!"], drawn in the game's font
-      ({!Frlg_text.Line_reading}), not by OCR of the foe's HP box, whose small
-      font GamePilot has no glyphs for: the target's line is the candidate (an
-      uncaught target's: the patch's species) while the line prints, and every
-      species once its page waits, so another species reads too.
-    - New: on the action menu, the foe's caught mark is read
-      ({!Frlg_readers.Caught_mark}), and the ball thrown is the plan's.
-
-    Language: matches the English encounter line ["Wild <SPECIES> appeared!"]
-    and English species names; non-English ROMs differ in wording and length. *)
+    {!Frlg_battle.Battle_look.probes} and {!Menu_input.probes}. Unlike the fork,
+    the flee settles with {!Menu_input.settle_back}, the species is read off the
+    English line ["Wild SPEAROW appeared!"] rather than the HP box, and the
+    foe's caught mark and the plan's ball are new. *)
 
 val throw_poll_ms : int
 (** 500 ms between looks after a throw; every fourth look with neither answer
@@ -33,11 +21,9 @@ val finish_timeout_ms : int
 (** 30 s for them, as the fork mashes B until the overworld. *)
 
 val player_down : Effects.measurements -> bool
-(** The player's Pokemon fainted: the battle's text box over the foe's HP box,
-    the player's HP box gone ("... fainted!", "Use next POKéMON?"). After a
-    catch the foe's box is gone too; after a break-free the player's is back. A
-    throw that shows it for {!player_down_ms} ends [Player_fainted], before a B
-    can answer "Use next POKéMON?" NO and run, which would read as a catch. *)
+(** The player's Pokémon fainted: the battle's text box over the foe's HP box,
+    the player's HP box gone. A throw that shows it for {!player_down_ms} ends
+    [Player_fainted], before a B could answer "Use next POKéMON?" NO and run. *)
 
 val player_down_ms : int
 (** 1 s. *)

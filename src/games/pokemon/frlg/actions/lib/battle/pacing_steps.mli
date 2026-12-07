@@ -1,19 +1,10 @@
 (** The game's {!Pacing.steps}, as the fork's ConsolePatchSteps and
     ConsoleCaptureActions::find_encounter()
     (Programs/AutoStory/PokemonFRLG_AutoStoryCaptureConsole) press and read: a
-    step is step_once() (Programs/AutoStory/PokemonFRLG_AutoStoryActions), a
-    turn tap first when the player faces another way, then a walking step tap,
-    watched for a battle's flash or its wipe ({!Frlg_overworld.Battle_flash}).
-
-    Where it differs:
-    - The turn is one tap, not turn_to()'s tap-and-read until the sprite faces
-      the way: GamePilot has no facing reader. An unknown facing is turned, as
-      turn_to() taps when its read says another way.
-    - A trainer who speaks during pacing fails the search ([pace_trainer]): the
-      trainer's battle is not ported. Route 16's patch has none in sight.
-    - No debug image of a screen that is neither the overworld nor a battle.
-    - New: when the flash shows tells whether the step's walk or its turn
-      started the battle ({!Pacing.stepped}), and the wipe is a sign too. *)
+    step is step_once() (Programs/AutoStory/PokemonFRLG_AutoStoryActions),
+    watched for a battle's flash or wipe ({!Frlg_overworld.Battle_flash}).
+    Unlike the fork, a trainer who speaks fails the search ([pace_trainer]) and
+    no debug image is saved. *)
 
 val overworld_shows : unit -> bool
 (** The fork's overworld_shows(): START opens the Start menu only on the

@@ -1,29 +1,10 @@
-(** How a FireRed wild battle ended after a ball: a catch only when the caught
-    Pokémon's nickname question ("Give a nickname to the caught ...?", its
-    Yes/No, {!sight}) holds for {!caught_hold_ms}; the foe fainting when the
-    battle ends without it; and a pause when a black screen does not clear.
+(** How a FireRed wild battle ended after a ball: a catch only when the nickname
+    question ({!sight}) holds for {!caught_hold_ms}; the foe fainting when the
+    overworld comes back without it; a pause when a black screen does not clear.
 
     Ported from the fork's wait for the throw
-    (Programs/AutoStory/PokemonFRLG_AutoStoryCaptureConsole.cpp): the nickname
-    question is the catch, and every fourth look with nothing read checks the
-    overworld (START opens the Start menu only there), else presses B through
-    the messages, 500 ms between looks, for 60 s. The verdicts follow
-    GamePilot's BDSP catch end (bdsp/actions/lib/battle_catch_end.ml).
-
-    Where we deliberately differ from the fork: the fork counts the overworld
-    after the throw as a catch; here it is
-    {!Pokemon_catch.Catch_runner.Foe_fainted}, since a catch always asks the
-    nickname question first (pokefirered battle_script_1.s,
-    [BattleScript_SuccessBallThrow]) and a foe that faints (poison, recoil,
-    Destiny Bond) or a party that blacks out does not; the question must read
-    for {!caught_hold_ms}, with no B pressed until it has (the fork takes one
-    frame); and a black screen that holds [timing.black_timeout_ms] stops the
-    step with no verdict ({!Pokemon_catch.Catch_runner.Unexpected}, a pause),
-    where the fork presses on. After an overworld check that fails, the frame is
-    read again before B (the fork presses at once): the check takes about 1.4 s
-    on the Switch, and a question that came up during it would be answered No by
-    that B. A Pokédex page for a new species comes before the question: B moves
-    it on, as the fork's. *)
+    (Programs/AutoStory/PokemonFRLG_AutoStoryCaptureConsole.cpp). Unlike the
+    fork, the overworld is no catch and a black screen that holds pauses. *)
 
 type timing = {
   poll_ms : int;
@@ -83,14 +64,10 @@ val finish :
   game_steps ->
   balls_thrown:int ->
   Pokemon_catch.Catch_runner.event
-(** After a ball, once the battle shows its end (the battle's [Battle_over] or
-    its Yes/No): {!Pokemon_catch.Catch_runner.Caught} when the nickname question
-    held and a ball was thrown, {!Pokemon_catch.Catch_runner.Foe_fainted} when
-    the overworld came back without it, and
-    {!Pokemon_catch.Catch_runner.Unexpected} for the question with no ball, a
-    black screen that did not clear, or nothing within [timing.timeout_ms]. The
-    question is left unanswered for the caller. Never [Caught] on a black screen
-    or the overworld. *)
+(** After a ball, once the battle shows its end: [Caught] when the nickname
+    question held after a ball, [Foe_fainted] when the overworld came back
+    without it, else [Unexpected] (no ball, a black screen that held, or
+    [timing.timeout_ms]). The question is left unanswered for the caller. *)
 
 val on_console :
   log:(string -> unit) -> balls_thrown:int -> Pokemon_catch.Catch_runner.event

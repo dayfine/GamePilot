@@ -1,15 +1,11 @@
 (** The ["capture"] game action's plan: what it catches, with which ball, and
-    its bounds. Ported from the fork's CapturePlan and its reading of a plan's
-    args (Programs/AutoStory/PokemonFRLG_AutoStoryCaptureStep,
-    _AutoStoryCapture). Pure.
-
-    Where it differs:
-    - The target may be the species the Pokédex has not caught ([uncaught]), for
-      collecting species: new, as the fork catches one named species.
-    - The ball is the plan's ([ball]): the fork throws Poké Balls only.
-    - Left out: the fork's weakening move (["move"], ["turns"]). Its console
-      never weakens, for want of a reader of the wild Pokémon's HP bar, and no
-      plan names one, so an action that does fails as [bad_args]. *)
+    its bounds. Pure. Ported from the fork's CapturePlan and its reading of a
+    plan's args (Programs/AutoStory/PokemonFRLG_AutoStoryCaptureStep,
+    _AutoStoryCapture). Unlike the fork, the target may be any species the
+    Pokédex has not caught ([uncaught]) and the ball is the plan's; the fork's
+    weakening move (["move"], ["turns"]) is left out, for want of a reader of
+    the wild Pokémon's HP bar, so an action that names one fails as [bad_args].
+*)
 
 (** What the capture throws at. *)
 type target =

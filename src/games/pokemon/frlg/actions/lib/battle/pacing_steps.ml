@@ -36,8 +36,9 @@ let sign_seen ~start first (m : Effects.measurements) : Pacing.sign option =
   | Some Going_black -> Some Going_black
   | None -> None
 
-(* step_once(): a turn first when the player faces another way; the release
-   waits out the lockout before the next step tap. *)
+(* step_once(): a turn first when the player faces another way (one blind tap,
+   not turn_to()'s read: no facing reader; an unknown facing is turned); the
+   release waits out the lockout before the next step tap. *)
 let step ~pace (spot : Pacing.spot) =
   let way = Pacing.way ~pace spot in
   let turned = spot.facing <> Some way in

@@ -35,7 +35,9 @@ let opening_line names species =
 
 let line = Text.Text_lines.battle_message 0
 
-(* The candidate the line shows, if any. *)
+(* The candidate the line shows, if any: the line in the game's font
+   ({!Text.Line_reading}), not the foe's HP box, whose small font has no
+   glyphs here. English wording and species names only. *)
 let reads_opening candidates m =
   match Text.Line_reading.pick line candidates m with
   | Read { text; _ } -> Some text

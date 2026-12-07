@@ -43,6 +43,9 @@ let probes =
 let other_yes_no m =
   Battle_yes_no.move_learn m || Frlg_readers.Battle_screen.foe_box m
 
+(* A catch always asks the nickname question first (pokefirered
+   battle_script_1.s, [BattleScript_SuccessBallThrow]); a fainted foe or a
+   blackout reaches the overworld without it, so the overworld is no catch. *)
 let question m =
   Option.is_some (Dialog.yes_no_arrow m)
   || (Battle_yes_no.yes_no_box m && not (other_yes_no m))
@@ -88,13 +91,15 @@ let other_question =
 let timed_out =
   CR.Unexpected "timed out before the battle's end (no nickname question)"
 
-(* The question read: since when, and whether it has held. *)
+(* The question read: since when, and whether it has held; no B until it has
+   (the fork takes one frame). *)
 let on_question ~log ~balls_thrown ~now seen ~again =
   match seen.question_since with
   | Some since when now -. since >= caught_hold_ms -> caught ~log ~balls_thrown
   | Some _ -> again seen hold_poll_ms
   | None -> again { question_since = Some now; black_since = None } hold_poll_ms
 
+(* A black screen that holds pauses the step, where the fork presses on. *)
 let on_black t ~now seen ~again =
   match seen.black_since with
   | Some since when now -. since >= t.black_timeout_ms -> stuck_black

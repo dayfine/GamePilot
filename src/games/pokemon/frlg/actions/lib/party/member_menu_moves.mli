@@ -2,16 +2,10 @@
     (FLY, CUT, ...), then SWITCH, ITEM (or MAIL) and CANCEL (pokefirered
     party_menu.c, [SetPartyMonFieldSelectionActions]). Ported from the fork's
     Inference/Menus/PokemonFRLG_PartyMemberMenuReader.h and .cpp
-    ([PartyMemberMenu], [read_party_member_menu()]).
-
-    Where we differ: the fork tells a field move's row from a plain one by its
-    blue and needs the shape SUMMARY, field moves, two or more plain rows; here
-    the window's rows are counted by {!Frlg_readers.Member_menu.rows} (four plus
-    one per field move), so the rows between SUMMARY and the last three are the
-    field moves, and an egg's three-row menu reads as no menu. Each name is
-    matched against the field moves' names in the game's font
-    ({!Frlg_text.Line_reading}, {!Frlg_text.Member_menu_lines}) instead of the
-    fork's OCR, in English only, as the fork. *)
+    ([PartyMemberMenu], [read_party_member_menu()]). Unlike the fork, the rows
+    are counted ({!Frlg_readers.Member_menu.rows}), not told by their blue, and
+    each name is matched in the game's font ({!Frlg_text.Member_menu_lines}),
+    not OCR'd; English only, as the fork. *)
 
 type t = {
   field_moves : string option list;

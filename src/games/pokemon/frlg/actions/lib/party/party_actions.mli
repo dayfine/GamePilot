@@ -34,14 +34,10 @@ val swap : log:(string -> unit) -> int -> int -> unit
     Fails as [no_party] or [no_member_menu]. *)
 
 val give : log:(string -> unit) -> item:string -> slot:int -> unit
-(** The item from its pocket, GIVE (row 1 of its menu, mail's too), the member;
-    a held item is switched for it (the "already holding" page pressed through,
-    then YES; the fork answers a question it reads once 1200 ms after the A).
-    Mail opens its Easy Chat editor, where one word is written after
-    {!mail_editor_wait_ms} and confirmed by {!confirm_mail}. A berry comes from
-    the Berry Pouch ({!Berry_pouch.choose_give}). Then the party and the bag
-    closed through their fades ({!Menu_input.close_through_fades}) and the talk
-    settle. *)
+(** The item from its pocket ({!Berry_pouch.choose_give} for a berry), GIVE, the
+    member; a held item is switched for it. Mail gets one Easy Chat word,
+    confirmed by {!confirm_mail}. Then the party and the bag closed through
+    their fades and the talk settle. *)
 
 val party_input_ms : int
 (** 400: the fork's wait after the party to give to shows, before its presses.
@@ -65,29 +61,20 @@ val mail_editor_wait_ms : int
 (** The Easy Chat editor opening: 2500, the fork's measured wait. *)
 
 val use : log:(string -> unit) -> item:string -> slot:int option -> unit
-(** The item from its pocket, USE (row 0), then on the member when a slot is
-    given (its message, "It won't have any effect." or what the item did,
-    dismissed with B back to the bag: the game keeps an item that has no
-    effect), then the bag closed through its fades
-    ({!Menu_input.close_through_fades}) and the talk settle. With no slot the
-    item acts on the field: an Escape Rope ends at the settle after a warp,
-    anything else at the talk settle. *)
+(** The item from its pocket, USE, then on the member when a slot is given
+    ({!dismiss_use_message}); with no slot it acts on the field (an Escape Rope
+    ends after its warp). Then the bag closed and the talk settle. *)
 
 val dismiss_use_message : log:(string -> unit) -> unit
-(** After the A on the member an item is used on: once the member's message ("It
-    won't have any effect.", or what the item did) has replaced the party's
-    prompt, B until the bag shows again; nothing when the prompt stays for 3 s.
+(** After the A on the member an item is used on: B past the member's message
+    until the bag shows again; nothing when the party's prompt stays for 3 s.
     Fails as [use_message_stuck] when the bag never comes back. *)
 
 val party_settle_ms : int
 (** After the party opens, before its marks are read: 800, the fork's wait. *)
 
 val verify_mail_glitch : log:(string -> unit) -> who:string -> slot:int -> unit
-(** The fork's Mail Glitch check (PokemonFRLG_MailGlitchActions.cpp): the party
-    opened, the member's sprite read for the held-item mark
-    ({!Frlg_readers.Party_menu.mark}, the fork's
-    Inference/Menus/PokemonFRLG_PartyHeldItemDetector.cpp), the party closed
-    through its fade ({!Menu_input.close_through_fades}). After mg-05's Recycle
-    the member holds the berry, not mail: any other mark fails as
-    [mail_glitch_not_active], naming the mark read (mail: Knock Off missed;
-    none: the berry was not recycled). [who] names the member in the log. *)
+(** The fork's Mail Glitch check (PokemonFRLG_MailGlitchActions.cpp): the
+    member's held-item mark read on the party ({!Frlg_readers.Party_menu.mark}).
+    After Recycle it holds the berry: any other mark fails as
+    [mail_glitch_not_active] (mail: Knock Off missed; none: no recycle). *)
