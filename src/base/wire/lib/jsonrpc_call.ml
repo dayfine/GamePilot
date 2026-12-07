@@ -19,7 +19,7 @@ type call =
   | Cancel
   | Cancel_then of { batch_id : string; commands : Command.command list }
   | Status
-  | Lease_acquire of { owner : string; ttl_ms : int option }
+  | Lease_acquire of { owner : string; ttl_ms : int option; take_over : bool }
   | Lease_release
   | Shutdown
   | Keepawake_set of { seconds : int; key : string }
@@ -54,8 +54,10 @@ let upload_template_of_params what params =
 
 let lease_acquire_of_params what params =
   let* ttl_ms = optional_field to_int what "ttl_ms" params in
+  let* take_over = optional_field to_bool what "take_over" params in
   let+ owner = string_field what "owner" params in
-  Lease_acquire { owner; ttl_ms }
+  Lease_acquire
+    { owner; ttl_ms; take_over = Option.value take_over ~default:false }
 
 (* [start_at_t_ms], then [commands] before [batch_id], as the expressions this
    replaces read them. *)
@@ -119,6 +121,12 @@ let submit_params ?start_at_t_ms batch_id commands =
     ((("batch_id", `String batch_id) :: start_at)
     @ [ ("commands", `List (List.map Command.json_of_command commands)) ])
 
+(* [take_over] only when true, so a v1.27 acquire reads as it always did. *)
+let lease_acquire_params owner ttl_ms take_over =
+  let ttl = Option.fold ~none:[] ~some:(fun ms -> [ ("ttl_ms", `Int ms) ]) in
+  let take = if take_over then [ ("take_over", `Bool true) ] else [] in
+  `Assoc ((("owner", `String owner) :: ttl ttl_ms) @ take)
+
 let params_of_call = function
   | Hello { protocol; client } ->
       `Assoc [ ("protocol", `Int protocol); ("client", `String client) ]
@@ -132,11 +140,8 @@ let params_of_call = function
       submit_params ?start_at_t_ms batch_id commands
   | Cancel_then { batch_id; commands } ->
       `Assoc [ ("then", submit_params batch_id commands) ]
-  | Lease_acquire { owner; ttl_ms } ->
-      `Assoc
-        (("owner", `String owner)
-        :: Option.fold ~none:[] ~some:(fun ms -> [ ("ttl_ms", `Int ms) ]) ttl_ms
-        )
+  | Lease_acquire { owner; ttl_ms; take_over } ->
+      lease_acquire_params owner ttl_ms take_over
   | Keepawake_set { seconds; key } ->
       `Assoc [ ("seconds", `Int seconds); ("key", `String key) ]
   | Reset | Cancel | Status | Lease_release | Shutdown -> `Assoc []

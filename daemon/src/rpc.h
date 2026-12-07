@@ -125,6 +125,9 @@ struct CancelParams {
 struct LeaseAcquireParams {
   std::string owner;
   double ttl_ms = kDefaultLeaseTtlMs;
+  // v1.28: take the lease from another connection holding it, rather than
+  // be refused (a person's Take Control over a tool such as padbridge).
+  bool take_over = false;
 };
 
 // keepawake.set (v1.26): the setting in force from now, as its holder says

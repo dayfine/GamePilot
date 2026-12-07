@@ -1,0 +1,10 @@
+{
+  "jsonrpc": "2.0",
+  "id": 70,
+  "method": "lease.acquire",
+  "params": {
+    "owner": "hub-manual:difan",
+    "ttl_ms": 300000,
+    "take_over": true
+  }
+}

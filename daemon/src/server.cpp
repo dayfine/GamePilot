@@ -398,6 +398,19 @@ void Server::accept_pending() {
   clients_.push_back(std::move(client));
 }
 
+// A board that does not answer a cancel or a release in time (a noisy serial
+// line: console A, 2026-12-06, "CHECKSUM MISMATCH" then "the cancel was not
+// taken") is logged and served on: the daemon ending would drop the person
+// driving and every client with it, and the next input tries the board again.
+void Server::try_backend(const char* what, const std::function<void()>& call) {
+  try {
+    call();
+  } catch (const BackendError& error) {
+    std::fprintf(stderr, "daemon: %s failed, serving on: %s\n", what,
+                 error.what());
+  }
+}
+
 // Drops queued commands and releases every button. A live backend's device
 // also drops what it was handed already: on console B a cancelled batch's
 // 1000 ms cooldown, already on the board, delayed the next taps by 800 ms
@@ -411,9 +424,10 @@ void Server::clear_input() {
     return;
   }
   if (backend_.info().timing == Timing::kLive) {
-    backend_.drop_queued_keys();
+    try_backend("dropping the board's queue",
+                [this] { backend_.drop_queued_keys(); });
   }
-  backend_.set_keys(0);
+  try_backend("releasing every button", [this] { backend_.set_keys(0); });
   sent_mask_ = KeyMask{0};
 }
 
@@ -425,7 +439,8 @@ void Server::replace_input() {
   live_schedule_.clear();
   batch_owners_.clear();
   if (backend_.info().takes_input && backend_.info().timing == Timing::kLive) {
-    backend_.replace_queued_keys();
+    try_backend("replacing the board's queue",
+                [this] { backend_.replace_queued_keys(); });
   }
 }
 
@@ -577,6 +592,19 @@ pa::JsonObject Server::dispatch(ClientConnection& client,
   if (method == "lease.acquire") {
     const LeaseAcquireParams params = decode_lease_acquire(request.params);
     const double now = clock_.now_ms();
+    if (params.take_over) {
+      // The tool's input still queued or held is dropped and every button
+      // released: the person's first press starts from a still controller.
+      if (const auto taken =
+              lease_.take_over(client.number, params.owner,
+                               client.name.value_or(""), params.ttl_ms, now)) {
+        std::fprintf(stderr, "daemon: client %d (%s) took the lease from %s\n",
+                     client.number, params.owner.c_str(),
+                     taken->owner.c_str());
+        clear_input();
+      }
+      return lease_acquire_result(*lease_.holder(), now);
+    }
     if (const auto holder =
             lease_.acquire(client.number, params.owner,
                            client.name.value_or(""), params.ttl_ms, now)) {

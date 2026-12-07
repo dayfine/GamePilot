@@ -41,6 +41,8 @@ type t = {
       (** owner label used when [Effects.renew_lease] sends [lease.acquire] *)
   mutable lease_ttl_ms : int option;
       (** default TTL used when [Effects.renew_lease] omits [ttl_ms] *)
+  mutable lease_take_over : bool;
+      (** every [lease.acquire] takes the lease from another holder (v1.28) *)
 }
 
 val create : transport -> t

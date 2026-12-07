@@ -15,14 +15,14 @@ using namespace gamepilot;
 
 namespace {
 
-enum class Act { kAcquire, kInput, kRelease, kExpire };
+enum class Act { kAcquire, kTakeOver, kInput, kRelease, kExpire };
 
 struct Step {
   Act act = Act::kInput;
   int connection = 1;
   double now_ms = 0;
-  std::string owner = {};  // kAcquire
-  double ttl_ms = 1000;     // kAcquire
+  std::string owner = {};  // kAcquire, kTakeOver
+  double ttl_ms = 1000;     // kAcquire, kTakeOver
   bool busy = false;        // kExpire: the holder's batches are pending
 };
 
@@ -92,6 +92,16 @@ const std::vector<Case> kCases = {
        {.act = Act::kExpire, .now_ms = kDefaultLeaseTtlMs - 1},
        {.act = Act::kExpire, .now_ms = kDefaultLeaseTtlMs}}},
      {.holder = std::nullopt, .refused = {false, false, false}}},
+    {"a take-over takes it from its holder, whose input is then refused",
+     {{{.act = Act::kAcquire, .connection = 1, .owner = "padbridge"},
+       {.act = Act::kTakeOver, .connection = 2, .now_ms = 4, .owner = "hand"},
+       {.act = Act::kInput, .connection = 1, .now_ms = 5}}},
+     {.holder = 2, .owner = "hand", .since_ms = 4,
+      .refused = {false, false, true}}},
+    {"a take-over of a free lease or its own is a plain acquire",
+     {{{.act = Act::kTakeOver, .connection = 2, .now_ms = 1, .owner = "hand"},
+       {.act = Act::kTakeOver, .connection = 2, .now_ms = 6, .owner = "hand"}}},
+     {.holder = 2, .owner = "hand", .since_ms = 1, .refused = {false, false}}},
     {"after expiry another client takes it",
      {{{.act = Act::kAcquire, .connection = 1, .ttl_ms = 1000},
        {.act = Act::kExpire, .now_ms = 2000},
@@ -108,6 +118,11 @@ bool run_step(InputLease& lease, const Step& step) {
           .acquire(step.connection, step.owner, client, step.ttl_ms,
                    step.now_ms)
           .has_value();
+    case Act::kTakeOver:
+      // Never refused; it says whom it took the lease from, checked apart.
+      lease.take_over(step.connection, step.owner, client, step.ttl_ms,
+                      step.now_ms);
+      return false;
     case Act::kInput:
       return lease.input(step.connection, client, step.now_ms).has_value();
     case Act::kRelease:
@@ -143,6 +158,16 @@ void check_cases() {
   }
 }
 
+// A take-over names the holder it took the lease from, and none when free.
+void check_take_over_names_the_holder() {
+  InputLease lease;
+  CHECK(!lease.take_over(2, "hand", "hub", 1000, 0));
+  InputLease held;
+  held.acquire(1, "padbridge:me", "padbridge", 30000, 0);
+  const auto taken = held.take_over(2, "hand", "hub", 1000, 3);
+  CHECK(taken && taken->owner == "padbridge:me" && taken->connection == 1);
+}
+
 void check_unnamed_connection() {
   InputLease lease;
   CHECK(!lease.input(4, "", 0));
@@ -153,6 +178,7 @@ void check_unnamed_connection() {
 
 int main() {
   check_cases();
+  check_take_over_names_the_holder();
   check_unnamed_connection();
   return TEST_RESULT();
 }

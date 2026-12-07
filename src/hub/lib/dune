@@ -13,4 +13,5 @@
   gamepilot.repo_io
   gamepilot.run_record
   unix
+  threads.posix
   yojson))

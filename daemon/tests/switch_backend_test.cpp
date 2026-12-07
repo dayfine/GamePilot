@@ -873,6 +873,156 @@ void check_keepawake_set() {
   serving.join();
 }
 
+// Whether the board's last command holds A.
+bool board_holds_a(const test::FakeConsole& console) {
+  const std::vector<BoardCommand> commands = console.board.commands();
+  return !commands.empty() &&
+         (commands.back().message.buttons.button3 & 0x08) != 0;
+}
+
+// Take Control over a tool (v1.28): padbridge holds the lease with a long
+// hold of A; the person's `lease.acquire {take_over: true}` gets the lease at
+// once, the hold is dropped and A released, and the tool's next input is
+// refused naming the person. Without take_over the acquire is refused as
+// before.
+void check_take_over() {
+  const Clock clock;
+  test::FakeConsole console(clock);
+  SwitchBackend backend(console.board.screen(60, 0, cv::Size(64, 36)),
+                        console.session, clock, SwitchOptions{});
+  ServerOptions options;
+  options.port = 47984;
+  Server server(backend, options, clock);
+  std::atomic<bool> stop{false};
+  std::thread serving([&] { server.run(stop); });
+
+  TestClient pad = connect_client(options.port);
+  call(
+      pad,
+      R"({"jsonrpc":"2.0","id":1,"method":"lease.acquire","params":{"owner":"padbridge:me","ttl_ms":30000}})");
+  call(
+      pad,
+      R"({"jsonrpc":"2.0","id":2,"method":"cancel","params":{"then":{"batch_id":"pad1","commands":[{"press":["A"],"hold_ms":10000,"cooldown_ms":0}]}}})");
+  sleep_ms(200);
+  CHECK(board_holds_a(console));
+
+  TestClient hand = connect_client(options.port);
+  CHECK(
+      call(
+          hand,
+          R"({"jsonrpc":"2.0","id":1,"method":"lease.acquire","params":{"owner":"hub-manual:me"}})")
+          .find("-32004") != std::string::npos);
+  const std::string taken = call(
+      hand,
+      R"({"jsonrpc":"2.0","id":2,"method":"lease.acquire","params":{"owner":"hub-manual:me","ttl_ms":300000,"take_over":true}})");
+  CHECK(taken.find(R"("owner":"hub-manual:me")") != std::string::npos);
+  sleep_ms(100);
+  CHECK(!board_holds_a(console));
+
+  const std::string refused = call(
+      pad,
+      R"({"jsonrpc":"2.0","id":3,"method":"cancel","params":{}})");
+  CHECK(refused.find("input lease held by hub-manual:me") !=
+        std::string::npos);
+  CHECK(call(
+            hand,
+            R"({"jsonrpc":"2.0","id":3,"method":"submit","params":{"batch_id":"h1","commands":[{"press":["A"],"hold_ms":50,"cooldown_ms":50}]}})")
+            .find(R"("batch_id":"h1")") != std::string::npos);
+
+  stop.store(true);
+  serving.join();
+}
+
+// The Switch backend with a board that never acks a cancel (console A,
+// 2026-12-06: "the cancel was not taken" ended the daemon while a person
+// drove): every cancel throws as BoardSession::cancel_queued() does then.
+class BoardMissingCancels : public Backend {
+ public:
+  explicit BoardMissingCancels(SwitchBackend& inner) : inner_(inner) {}
+  const BackendInfo& info() const override { return inner_.info(); }
+  std::int64_t seq() const override { return inner_.seq(); }
+  void set_keys(KeyMask mask) override { inner_.set_keys(mask); }
+  std::int64_t step() override { return inner_.step(); }
+  cv::Mat frame() override { return inner_.frame(); }
+  std::int64_t load_state(const std::string& path) override {
+    return inner_.load_state(path);
+  }
+  std::int64_t save_state(const std::string& path) override {
+    return inner_.save_state(path);
+  }
+  void release() override { inner_.release(); }
+  std::optional<FrameStamp> next_frame(double timeout_ms) override {
+    return inner_.next_frame(timeout_ms);
+  }
+  void queue_keys(KeyMask mask, const Sticks& sticks, double ms) override {
+    inner_.queue_keys(mask, sticks, ms);
+  }
+  void drop_queued_keys() override {
+    throw BackendError("board: the cancel was not taken");
+  }
+  void replace_queued_keys() override {
+    throw BackendError("board: the cancel was not taken");
+  }
+
+ private:
+  SwitchBackend& inner_;
+};
+
+// A cancel the board does not take ends nothing: the holder's plain cancel,
+// a cancel with `then`, a take-over and the holder disconnecting mid-hold
+// all leave the daemon serving, and the next input still reaches the board.
+void check_missed_cancel_keeps_serving() {
+  const Clock clock;
+  test::FakeConsole console(clock);
+  SwitchBackend inner(console.board.screen(60, 0, cv::Size(64, 36)),
+                      console.session, clock, SwitchOptions{});
+  BoardMissingCancels backend(inner);
+  ServerOptions options;
+  options.port = 47985;
+  Server server(backend, options, clock);
+  std::atomic<bool> stop{false};
+  std::thread serving([&] { server.run(stop); });
+
+  const std::string hold =
+      R"({"jsonrpc":"2.0","id":2,"method":"submit","params":{"batch_id":"p1","commands":[{"press":["A"],"hold_ms":5000,"cooldown_ms":0}]}})";
+  {
+    TestClient pad = connect_client(options.port);
+    call(pad, hold);
+    sleep_ms(100);
+    CHECK(call(pad, R"({"jsonrpc":"2.0","id":3,"method":"cancel","params":{}})")
+              .find("released_seq") != std::string::npos);
+    CHECK(
+        call(
+            pad,
+            R"({"jsonrpc":"2.0","id":4,"method":"cancel","params":{"then":{"batch_id":"p2","commands":[{"press":["A"],"hold_ms":5000,"cooldown_ms":0}]}}})")
+            .find("released_seq") != std::string::npos);
+    TestClient hand = connect_client(options.port);
+    CHECK(
+        call(
+            hand,
+            R"({"jsonrpc":"2.0","id":1,"method":"lease.acquire","params":{"owner":"hand","take_over":true}})")
+            .find(R"("owner":"hand")") != std::string::npos);
+    call(hand, hold);
+    sleep_ms(100);
+    hand.socket.close();  // leaves holding the lease, mid-hold
+    sleep_ms(200);
+  }
+
+  TestClient next = connect_client(options.port);
+  CHECK(call(next, R"({"jsonrpc":"2.0","id":1,"method":"status"})")
+            .find(R"("lease":null)") != std::string::npos);
+  const std::size_t before = console.board.commands().size();
+  CHECK(call(
+            next,
+            R"({"jsonrpc":"2.0","id":2,"method":"submit","params":{"batch_id":"n1","commands":[{"press":["A"],"hold_ms":50,"cooldown_ms":50}]}})")
+            .find(R"("batch_id":"n1")") != std::string::npos);
+  sleep_ms(200);
+  CHECK(console.board.commands().size() > before);
+
+  stop.store(true);
+  serving.join();
+}
+
 // Per-gap notifications under delivery "every" (v1.21), and absolute-time
 // submit `start_at_t_ms` on the live backend.
 void check_gap_notification_and_start_at() {
@@ -1020,6 +1170,8 @@ int main() {
   check_one_clock_and_cancel();
   check_keep_awake_keys();
   check_keepawake_set();
+  check_take_over();
+  check_missed_cancel_keeps_serving();
   check_gap_notification_and_start_at();
   return TEST_RESULT();
 }

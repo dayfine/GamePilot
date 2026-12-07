@@ -79,10 +79,20 @@ The browser posts to the hub; the hub speaks JSON-RPC to the daemon.
 | `POST /api/consoles/<id>/manual/stick` | `{"stick": "left", "x": 0, "y": 1, "hold_ms": 100}`: one stick tilt (x, y in -1..1, +x right, +y up; `hold_ms` 20..1000); answers when the daemon has held it |
 | `POST /api/consoles/<id>/manual/stop` | leaves; stops the hub's session |
 
-Each tap is one connection to the daemon, as `gamepilot ctl press` makes: `hello`,
-`lease.acquire` (owner `hub-manual:<OS user>`), `submit` with one press
-`{"press": [button], "hold_ms": 100, "cooldown_ms": 50}`, its `batch_done`, and close, which ends
-the lease. A stick tilt is the same with `{"press": [], "left_stick": [x, y], "hold_ms": N,
+A person driving a daemon gets one connection to it, opened at the first tap and kept until they
+leave (2026-12-06; `src/hub/lib/daemon_tap.mli`): `hello`, then `lease.acquire` (owner
+`hub-manual:<OS user>`, `ttl_ms` the 5 minute idle time, `take_over: true`, protocol v1.28), then
+per tap a `submit` with one press `{"press": [button], "hold_ms": 100, "cooldown_ms": 50}` answered
+at its `batch_done`. `take_over` takes the lease from a tool that holds it (padbridge, a
+`gamepilot ctl` tap): its queued input is dropped and its buttons released, and its next input is
+refused naming the person. Holding the lease keeps keep-awake from pressing while the person drives
+(the daemon's rule), and keeps every other tool's input off the console. Leaving (Leave, the idle
+time, the session ending) closes the connection, which ends the lease and hands the console back:
+keep-awake and the tools work again. A lease that lapsed anyway (no tap for its ttl) and was taken
+by another client is taken back once at the next tap. Before this, each tap was a connection of
+its own, so a tool holding the lease refused every tap (-32004), keep-awake could press between
+taps, and each close made the daemon cancel on the board; a cancel the board did not ack (a noisy
+serial line) ended the daemon. The daemon now logs such a board error and serves on. A stick tilt is the same with `{"press": [], "left_stick": [x, y], "hold_ms": N,
 "cooldown_ms": 0}` (or `right_stick`), so back-to-back tilts walk without a stop. The reply
 carries the batch's `seq` and `t_ms`; a tap or a tilt restarts the idle time. A lease held by someone else (-32004)
 or a button the backend lacks (-32602, `Home` on mGBA) comes back as the refusal's text.
@@ -153,14 +163,13 @@ previous one is answered, so the log is the console's order.
 
 ## Latency
 
-A tap's round trip is the hub request (LAN, a few ms), the daemon connection and lease (a few ms on
-127.0.0.1), and the press itself: 100 ms held and 50 ms released before `batch_done`. So a
+A tap's round trip is the hub request (LAN, a few ms), the `submit` on the session's open
+connection (under a ms on 127.0.0.1), and the press itself: 100 ms held and 50 ms released before `batch_done`. So a
 confirmation comes about 160 to 250 ms after the key, and the press starts on the console within
 about 20 ms of reaching the daemon. The picture lags by the capture and the MJPEG stream (about
 100 ms, `Control-UI.md`). That is fine for menus and walking a tile at a time. The hub serves one
 request at a time, so a tap holds other requests for its 150 ms. If that is too slow, the hub can
-keep one connection and the lease for the session, and answer at `submit` rather than
-`batch_done`.
+answer at `submit` rather than `batch_done`.
 
 ## Security
 
@@ -183,7 +192,6 @@ The hub listens on 0.0.0.0 with no login, and a tap moves a real console, so:
   protocol (or a long press ended by `cancel`, which releases everything).
 - Chords and several button keys at once; a stick and a button in one press.
 - Mobile and touch, and the watch page's pad.
-- A persistent connection holding the lease for the whole session.
 - The hub starting a session on a console a bare daemon already uses.
 
 ## Order of PRs
@@ -199,4 +207,5 @@ The hub listens on 0.0.0.0 with no login, and a tap moves a real console, so:
    keydown in the page reaches the fake daemon as a `submit` and comes back as a log line. Never a
    real console.
 5. Sticks and a gamepad (done, above).
-6. Later, each its own PR: one connection per session, holds, the watch page's pad.
+6. Later, each its own PR: holds, the watch page's pad. One connection per session is done
+   (2026-12-06, with the lease's `take_over`).

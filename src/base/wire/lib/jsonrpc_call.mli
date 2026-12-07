@@ -39,9 +39,10 @@ type call =
       (** [cancel] with [then]: drop the queued batches and run this one in
           their place, at once *)
   | Status  (** [status]: ask for the daemon's health ({!Daemon_status.t}) *)
-  | Lease_acquire of { owner : string; ttl_ms : int option }
+  | Lease_acquire of { owner : string; ttl_ms : int option; take_over : bool }
       (** [lease.acquire]: take the input lease under the label [owner], for
-          [ttl_ms] without input (the daemon's default when absent) *)
+          [ttl_ms] without input (the daemon's default when absent); with
+          [take_over] (v1.28) from whoever holds it, rather than be refused *)
   | Lease_release  (** [lease.release]: give the input lease back *)
   | Shutdown
       (** [shutdown] (v1.23): release every button and end the daemon; its

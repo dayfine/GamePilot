@@ -9,7 +9,10 @@
 // ends when its connection disconnects, sends `lease.release`, or sends no
 // input for `ttl_ms`; while its batches are queued or running it counts as
 // input, and every input renews it. Anyone else's input is refused with the
-// holder's owner and how long it has held it.
+// holder's owner and how long it has held it, unless it takes the lease over
+// (`lease.acquire {take_over: true}`, v1.28): a person who presses Take Control
+// gets the console at once from a tool (padbridge, `gamepilot ctl`), whose
+// queued input is dropped and whose next input is refused naming the person.
 //
 // The rule is here; the server asks it before each input and each loop pass.
 
@@ -39,6 +42,12 @@ class InputLease {
   std::optional<LeaseHolder> acquire(int connection, const std::string& owner,
                                      const std::string& client, double ttl_ms,
                                      double now_ms);
+
+  // As acquire(), but a lease another connection holds is taken from it.
+  // Returns the holder it was taken from, if any.
+  std::optional<LeaseHolder> take_over(int connection, const std::string& owner,
+                                       const std::string& client, double ttl_ms,
+                                       double now_ms);
 
   // Input from `connection`: takes the free lease (owner: `client`, or
   // "connection N" before hello) or renews its own. Returns the holder that

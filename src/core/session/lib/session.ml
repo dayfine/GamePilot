@@ -193,7 +193,7 @@ let take_gaps t =
 let acquire_lease t (owner, ttl_ms) =
   ignore
     (decoded_call t Wire.Lease.acquire_result_of_json
-       (Wire.Lease_acquire { owner; ttl_ms })
+       (Wire.Lease_acquire { owner; ttl_ms; take_over = t.lease_take_over })
       : Wire.Lease.t)
 
 let renew_lease t ttl_ms =
@@ -285,13 +285,16 @@ let handle t f =
         (fun eff -> Option.map (fun answer k -> resume k answer) (answer t eff));
     }
 
-let run_with_backend ?(client = client_name) ?lease transport f =
+let run_with_backend ?(client = client_name) ?lease ?(take_over = false)
+    transport f =
   let t = create transport in
   t.lease_owner <- Option.fold ~none:client ~some:fst lease;
   t.lease_ttl_ms <- Option.bind lease snd;
+  t.lease_take_over <- take_over;
   let backend = hello ~client t in
   Option.iter (acquire_lease t) lease;
   handle t (fun () -> f backend)
 
-let run ?client ?lease transport f =
-  run_with_backend ?client ?lease transport (fun (_ : Wire.backend) -> f ())
+let run ?client ?lease ?take_over transport f =
+  run_with_backend ?client ?lease ?take_over transport
+    (fun (_ : Wire.backend) -> f ())

@@ -151,7 +151,7 @@ type call = Jsonrpc_call.call =
   | Cancel
   | Cancel_then of { batch_id : string; commands : command list }
   | Status
-  | Lease_acquire of { owner : string; ttl_ms : int option }
+  | Lease_acquire of { owner : string; ttl_ms : int option; take_over : bool }
   | Lease_release
   | Shutdown
   | Keepawake_set of { seconds : int; key : string }
