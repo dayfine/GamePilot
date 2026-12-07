@@ -111,6 +111,40 @@ let test_enter_door_side_step_and_fail _ =
   | Error (c : Engine_run.Failure.cause) ->
       assert_that c.code (equal_to "door_failed")
 
+(* A talk probe pushes pressing A and stops at a dialog box; after a missed
+   push it side-steps and pushes again, and fails with walk_failed. *)
+let test_talk_probe_side_steps_and_fails _ =
+  let submits = ref 0 in
+  let races = ref 0 in
+  let steps : SW.game_steps =
+    {
+      read_screen = (fun () -> { dialog = false; overworld = true });
+      submit = (fun _ -> incr submits);
+      now = (fun () -> 0.);
+      failed = (fun kind msg -> Engine_run.Failure.cause kind msg);
+    }
+  in
+  let presses_a cs =
+    List.exists
+      (function
+        | Wire.Press { buttons; _ } -> List.mem Wire.A buttons
+        | Wire.Wait _ -> false)
+      cs
+  in
+  let race_second cs ~stop =
+    incr races;
+    assert_that (presses_a cs) (equal_to true);
+    assert_that (stop SW.{ dialog = true; overworld = true }) (equal_to true);
+    assert_that (stop SW.{ dialog = false; overworld = true }) (equal_to false);
+    !races = 2
+  in
+  assert_that (SW.talk_probe ~race:race_second steps) (equal_to (Ok ()));
+  assert_that !submits (equal_to ~printer:string_of_int 1);
+  match SW.talk_probe ~race:(fun _ ~stop:_ -> false) steps with
+  | Ok () -> assert_failure "expected walk_failed"
+  | Error (c : Engine_run.Failure.cause) ->
+      assert_that c.code (equal_to "walk_failed")
+
 let test_mash_race_stops_on_overworld _ =
   let submits = ref 0 in
   let races = ref 0 in
@@ -841,6 +875,8 @@ let () =
              >:: test_enter_door_first_push;
              "enter_door side-steps on retry and returns door_failed when \
               blocked" >:: test_enter_door_side_step_and_fail;
+             "talk probe side-steps and fails"
+             >:: test_talk_probe_side_steps_and_fails;
              "mash_until_overworld with race stops immediately on overworld"
              >:: test_mash_race_stops_on_overworld;
              "mash_until_overworld with race skips when already in overworld"

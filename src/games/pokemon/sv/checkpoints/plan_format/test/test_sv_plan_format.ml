@@ -60,6 +60,7 @@ type until = Sv_rules.Walk_args.until =
   | Dialog of mode
   | Dialog_race of { mode : mode; stick : float * float }
   | Enter_door
+  | Talk_probe
   | Battle
 [@@deriving show]
 
@@ -417,6 +418,19 @@ let decode_cases =
                path = Legs [ { angle_deg = 0.; walk_ms = 3000 } ];
                until = Some Enter_door;
              });
+    "legs on foot, then a talk probe"
+    >:: decodes_to "walk" {|{"legs": [[225.0, 300]], "end": "talk_probe"}|}
+          (Walk
+             {
+               by = On_foot;
+               recenter = false;
+               path = Legs [ { angle_deg = 225.; walk_ms = 300 } ];
+               until = Some Talk_probe;
+             });
+    "a talk probe takes no mode"
+    >:: refused "walk"
+          {|{"legs": [], "end": "talk_probe", "mode": "directional"}|}
+          "mode and stick do not belong with \"end\": \"talk_probe\".";
     "sticks by ride"
     >:: decodes_to "walk" {|{"by": "ride", "sticks": [["forward", 500]]}|}
           (Walk
@@ -460,8 +474,8 @@ let decode_cases =
           "mode needs an \"end\".";
     "an end other than a dialog"
     >:: refused "walk" {|{"legs": [[0, 0]], "end": "fade_white"}|}
-          "end must be \"dialog\", \"dialog_race\", \"enter_door\", or \
-           \"battle\".";
+          "end must be \"dialog\", \"dialog_race\", \"enter_door\", \
+           \"talk_probe\", or \"battle\".";
     "dialog_race with default stick"
     >:: decodes_to "walk" {|{"legs": [], "end": "dialog_race"}|}
           (Walk
