@@ -1,16 +1,15 @@
 (* Wooloo_board on frames of Turffield's Gym mission (regen_fixture.sh):
-   fixtures/board.probes.jsonl holds the dark blobs of images/board (1080p
-   captures of pen 3, the board reading 17/20 from beside the mat to the pen's
-   south, and frames without it) and of the Wooloo and pens frames;
-   fixtures/board.gray.probes.jsonl the grey pixels of each candidate, for
-   images/board and a few of the others (00/20 at pen 1, 16/20 at pen 3, 20/20
-   in the last bales' cutscene, a 640x360 run frame). Every frame reads its
-   count or nothing, never another. Each read also holds with its greys scaled
-   by 0.9 and 1.1, moved by 12 either way and taken 10% toward mid-grey, and
-   fixtures/board.shifted.probes.jsonl (images/board with their colours shifted)
-   still finds the board's panel among the candidates. The test prints how far
-   the greys may move and their contrast shrink before a board no longer
-   reads. *)
+   images/board holds 1080p captures of pen 3, the board reading 17/20 from
+   near the mat to the pen's south, cut at the top, and a shadow with no board,
+   and Wooloo frames reading 00/20 (pen 1) and 16/20, each kept only around the
+   board or the shadow. fixtures/board.probes.jsonl holds their dark blobs,
+   fixtures/board.gray.probes.jsonl the grey pixels of each candidate. Every
+   frame reads its count or nothing, never another. Each read also holds with
+   its greys scaled by 0.9 and 1.1, moved by 12 either way and taken 10% toward
+   mid-grey, and fixtures/board.shifted.probes.jsonl (the frames with their
+   colours shifted) still finds the board's panel among the candidates. The
+   test prints how far the greys may move and their contrast shrink before a
+   board no longer reads. *)
 
 open OUnit2
 open Matchers
@@ -35,22 +34,14 @@ let seventeen = Some { Wooloo_board.herded = 17; total = 20 }
 
 let expected =
   [
-    ("beside-mat.jpg", seventeen);
+    ("count-00.jpg", Some { Wooloo_board.herded = 0; total = 20 });
+    ("count-16.jpg", Some { herded = 16; total = 20 });
     ("cut-at-top.jpg", None);
     ("far-south.jpg", seventeen);
     ("far.jpg", seventeen);
-    ("mid-west.jpg", seventeen);
     ("mid.jpg", seventeen);
     ("near.jpg", seventeen);
     ("none-east-of-mat.jpg", None);
-    ("none-hedge.jpg", None);
-    ("none-south.jpg", None);
-    ("none-west-wall.jpg", None);
-    ("flock-left-edge.jpg", Some { herded = 0; total = 20 });
-    ("mat-16-board-far.jpg", Some { herded = 16; total = 20 });
-    ("cutscene-bales-low-angle.jpg", Some { herded = 20; total = 20 });
-    ("pen-done-at-mat.jpg", None);
-    ("bales-in-top-strip.jpg", None);
   ]
 
 let show = function

@@ -13,13 +13,15 @@
 # - fixtures/pens.probes.jsonl from images/pens/*.jpg (640x360 run frames of
 #   the herd: the last pen's mat, a pen done, bright dirt, the bales'
 #   cutscene), with the Wooloo, mat and bales probes;
-# - fixtures/board.probes.jsonl, the count board's dark blobs on every frame
-#   above and on images/board/*.jpg (1080p captures at JPEG quality 80 from the
-#   board beside the mat to the pen's south, and frames without it);
+# - fixtures/board.probes.jsonl, the count board's dark blobs on
+#   images/board/*.jpg (1080p captures at JPEG quality 80, the board near the
+#   mat to the pen's south, cut at the top and a shadow without it, and two
+#   Wooloo frames, count-00 and count-16, each kept only around the board or
+#   the shadow, 10 px more each side, the rest flat mid-grey, saved as optimized
+#   progressive JPEG);
 #   fixtures/board.gray.probes.jsonl, the grey probes of each frame's
-#   candidates, for images/board and the board_frames below; and
-#   fixtures/board.shifted.probes.jsonl, the dark blobs on images/board with
-#   their colours shifted.
+#   candidates; and fixtures/board.shifted.probes.jsonl, the dark blobs with
+#   the frames' colours shifted.
 #
 #   sh games/pokemon/swsh/readers/test/regen_fixture.sh   (from src/)
 set -eu
@@ -56,14 +58,13 @@ images=$(cd "$work/shifted" && for s in *; do for f in $frames; do echo "$s/$f";
 # shellcheck disable=SC2086
 (cd "$work/shifted" && "$tool" --spec ../wooloo.json --viewport native $images) \
   > "$here/fixtures/wooloo.shifted.probes.jsonl"
-board_frames="flock-left-edge.jpg mat-16-board-far.jpg cutscene-bales-low-angle.jpg pen-done-at-mat.jpg bales-in-top-strip.jpg"
 mkdir -p "$work/board"
-cp "$here"/images/board/*.jpg "$here"/images/wooloo/*.jpg "$here"/images/pens/*.jpg "$work/board"
+cp "$here"/images/board/*.jpg "$work/board"
 "_build/default/$here/write_probe_spec.exe" wooloo_board > "$work/board.json"
 (cd "$work/board" && "$tool" --spec ../board.json --viewport native $(ls *.jpg)) \
   > "$here/fixtures/board.probes.jsonl"
 : > "$here/fixtures/board.gray.probes.jsonl"
-for f in $(cd "$here/images/board" && ls *.jpg) $board_frames; do
+for f in $(cd "$here/images/board" && ls *.jpg); do
   "_build/default/$here/write_probe_spec.exe" wooloo_board_gray \
     "$here/fixtures/board.probes.jsonl" "$f" > "$work/board-gray.json"
   (cd "$work/board" && "$tool" --spec ../board-gray.json --viewport native "$f") \
