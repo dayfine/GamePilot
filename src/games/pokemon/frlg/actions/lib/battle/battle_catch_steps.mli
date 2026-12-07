@@ -47,9 +47,8 @@ type phase1_slots = {
       (** When [true], retreat from the False Swiper back to [sleeper_slot] to
           absorb hits while throwing balls. [false] in {!default_phase1_slots}:
           balls go from whoever is out, and the sleeper comes back only to Spore
-          an awake foe. The retreat is a turn a sleeping foe may wake on
-          (console B, 2026-11-30: a shiny Articuno at 1 HP woke on it, froze
-          Parasect, and was lost); no fork code has it. *)
+          an awake foe. The retreat is a turn a sleeping foe may wake on; no
+          fork code has it. *)
   send_in_order : int list;
       (** Ordered 1-based party slots to send in on a forced switch after a
           faint. *)

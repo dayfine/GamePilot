@@ -1,8 +1,7 @@
 (** The PC's box walk that the withdraw ({!Pc_withdraw_steps}) runs: the
     opening, from the overworld facing a Pokémon Center's PC to WITHDRAW
     POKéMON's box screen, and the hand's walk over a box's 30 slots and on to
-    the next box. Pure. Moved out of {!Pc_withdraw_steps} unchanged in
-    behaviour.
+    the next box. Pure.
 
     The opening: A at the PC, on a message a wait first and B only at the second
     settled look in a row (as {!Pc_deposit_steps}: "Which PC should be
@@ -17,16 +16,16 @@
 
     Between boxes the hand goes to the box title with START, from a slot or the
     buttons alike (pokefirered pokemon_storage_system_data.c,
-    [HandleInput_InBox_Normal] and [HandleInput_OnButtons]; five UPs from the
-    last row once ended a row short, on the buttons, console B 2026-11-30), LEFT
-    or RIGHT there once per box over (the caller's [scrolls]), then DOWN, which
-    puts it on the box's slot 2, and LEFT twice. The box title scrolls on LEFT
-    and RIGHT in any Button Mode, but L and R scroll only in Button Mode LR, and
-    in the default HELP mode L opens the help (pokefirered
-    pokemon_storage_system_data.c, [HandleInput_BoxTitle]; seen on console B,
-    2026-11-30). The fork's box change (PokemonFRLG_BoxOrganization.cpp) presses
-    R or L once per box, which assumes LR mode: this deliberately differs,
-    keeping the fork's timing of each box over. *)
+    [HandleInput_InBox_Normal] and [HandleInput_OnButtons]; UPs from the last
+    row can end a row short, on the buttons), LEFT or RIGHT there once per box
+    over (the caller's [scrolls]), then DOWN, which puts it on the box's slot 2,
+    and LEFT twice. The box title scrolls on LEFT and RIGHT in any Button Mode,
+    but L and R scroll only in Button Mode LR, and in the default HELP mode L
+    opens the help (pokefirered pokemon_storage_system_data.c,
+    [HandleInput_BoxTitle]). The fork's box change
+    (PokemonFRLG_BoxOrganization.cpp) presses R or L once per box, which assumes
+    LR mode: this deliberately differs, keeping the fork's timing of each box
+    over. *)
 
 type look = {
   view : Frlg_readers.Pc_screen.view;
@@ -92,8 +91,8 @@ val blank_reads : int
     hand moves on: the panel may still be drawing. *)
 
 val menu_reads : int
-(** 3: looks at a Pokémon's menu before its cursor and first row read: the first
-    frame of the menu did not on mGBA (2026-11-25). *)
+(** 3: looks at a Pokémon's menu before its cursor and first row read: its first
+    frame may not. *)
 
 val start : walk
 (** At the PC, nothing pressed. *)

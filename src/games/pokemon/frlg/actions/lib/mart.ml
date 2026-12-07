@@ -5,10 +5,8 @@ let how_many_wait_ms = 2500
 
 (* As the fork's open_buy_list(): A, then 2 s for "May I help you?" and its
    BUY/SELL/SEE YA! box to take presses, then A on BUY and 2 s for the list
-   to take the cursor. An A sent as the text box showed only finished the text
-   (mg-01 run 2, 2026-11-23: the box was up, no list); a tap sent as the money
-   box showed was dropped (run 3: two POKé DOLLs on row 0 for the Retro Mail on
-   row 1). *)
+   to take the cursor. An A sent as the text box shows only finishes the text,
+   and a tap sent as the money box shows is dropped. *)
 let clerk_menu_wait_ms = 2000
 
 (* The list back, with no text box over it. *)
@@ -17,10 +15,9 @@ let list_back m = Money_box.money_box m && not (Dialog.dialog_up m)
 (* The quantity box, the price's Yes/No and the list back, as buying and
    selling both take them, [what] naming the item for a failure. *)
 let quantity_and_confirm ~back ~back_name what quantity =
-  (* Both A's until their screen shows: the list back from a purchase took no
-     A for a moment (the quantity's UP taps then moved the cursor to POKé
-     DOLL), and the quantity box dropped its A once (it stayed on x01); mGBA,
-     su-01 verification, 2026-11-24. *)
+  (* Both A's until their screen shows: the list back from a purchase takes no
+     A for a moment (the quantity's UP taps would then move the cursor), and
+     the quantity box can drop its A. *)
   M.press_until ~max_presses:3 ~code:"mart_no_quantity" "the quantity box"
     Wire.A ~cooldown_ms:how_many_wait_ms Dialog.dialog_up;
   (* The box takes taps only once its text is out: taps sent as the text box

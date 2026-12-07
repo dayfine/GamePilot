@@ -112,7 +112,7 @@ let check steps ~log name count =
       M.fail "item_storage_missing" (Printf.sprintf "no %s x%d" name n)
   | _ -> ()
 
-(* The game's steps. Presses and waits measured on mGBA (2026-11-25). *)
+(* The game's steps, with measured presses and waits. *)
 let hold_ms = 100
 let menu_ms = 500
 let screen_ms = 1500

@@ -24,8 +24,7 @@ let tap buttons =
   ignore (Effects.submit (List.map menu_tap buttons) : Wire.batch_done)
 
 (* The name as the game shows it, from pret's species_names.h: the slug
-   uppercased is not it for NIDORAN♂, NIDORAN♀, MR. MIME or FARFETCH'D (mGBA,
-   2026-11-25: Route 3's Nidoran never read). *)
+   uppercased is not it for NIDORAN♂, NIDORAN♀, MR. MIME or FARFETCH'D. *)
 let shown_name names species =
   match List.assoc_opt species names with
   | Some name -> name

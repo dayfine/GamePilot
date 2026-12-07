@@ -75,8 +75,8 @@ let check_intro ~label game_steps ~attempt ~total ~party
       else Maybe_shiny
 
 (* A possible shiny the catch did not get: never reset, even when the battle
-   seems over (a "Use next POKéMON?" answered No fled it, console B,
-   2026-11-30): a person looks first. *)
+   seems over (a "Use next POKéMON?" answered No flees it): a person looks
+   first. *)
 let takeover_reason = function
   | CR.Paused { reason; _ } -> Some ("the catch paused: " ^ reason)
   | CR.Failed { reason; _ } -> Some ("the catch failed: " ^ reason)

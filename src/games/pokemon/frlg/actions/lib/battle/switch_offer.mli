@@ -5,10 +5,9 @@
     ({!Frlg_readers.Battle_yes_no.move_learn}); the message's second line tells
     them apart: ["POKéMON?"] here, ["room for <move>?"] or ["<move>?"] in a move
     learn. Read white on the battle's teal
-    ({!Frlg_text.Line_reading.light_ink}), on mGBA frames of the Three Island
-    Bikers (2026-11-25). Only the English line is read: another language's
-    prompt is not told apart and stays a move learn. Not in the fork, whose
-    farmers play the Set style or mash B. *)
+    ({!Frlg_text.Line_reading.light_ink}). Only the English line is read:
+    another language's prompt is not told apart and stays a move learn. Not in
+    the fork, whose farmers play the Set style or mash B. *)
 
 val text : string
 (** ["POKéMON?"]: the prompt's second line. *)

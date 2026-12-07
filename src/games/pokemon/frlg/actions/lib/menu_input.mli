@@ -114,11 +114,10 @@ val answer_yes :
     with ["<what> did not show"] when no page, question or [taken] screen comes.
 
     The A on a page races the question: red text (a woman's) reads as the arrow
-    while it prints, and on console B a frame shows the game 160-335 ms late, so
-    the last page's A can land on the Yes/No box as it draws (mg-02 testing,
-    2026-11-24: Elyssa's offer, YES taken, the party up, the question never
-    seen). YES is the box's default, so the [taken] screen means YES. The moves
-    are {!Screen_state.Choice_talk}'s. *)
+    while it prints, and a capture can show the game 160-335 ms late, so the
+    last page's A can land on the Yes/No box as it draws. YES is the box's
+    default, so the [taken] screen means YES. The moves are
+    {!Screen_state.Choice_talk}'s. *)
 
 val answer_yes_if_asked : timeout_ms:int -> bool
 (** YES to a Yes/No box that shows within [timeout_ms], answered as
@@ -166,12 +165,9 @@ val close_through_fades : string -> (Effects.measurements -> bool) -> unit
     waited for and the caller's settle goes on: the party's message after a held
     item is switched ("The LEPPA BERRY was taken and replaced with the
     ANTIDOTE.") hides the party's prompt, which {!Frlg_readers.Party_menu}
-    reads, so that close is still the talk settle's B (mGBA, 2026-11-25,
-    08-activate-and-verify give_dup_item). No B goes in while a fade or its
-    fade-in is still coming up: on mGBA (2026-11-24, 08-activate-and-verify
-    testing run 1) the talk settle after a given mail pressed B in the editor's
-    black, and after verify_mail_glitch's party closed, in its fade-out. We
-    deliberately differ from the fork, which mashes B through them. Fails as
-    [not_closed]: after {!max_faded_closes} closes, or with
+    reads, so that close is still the talk settle's B. No B goes in while a fade
+    or its fade-in is still coming up, where it would be lost. We deliberately
+    differ from the fork, which mashes B through them. Fails as [not_closed]:
+    after {!max_faded_closes} closes, or with
     ["the screen after <what> did not show"] when no fade-in is over within
     {!fade_in_timeout_ms}. *)

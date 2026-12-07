@@ -16,9 +16,8 @@ val open_timeout_ms : int
 
 val settle_ms : int
 (** The wait after the contents show, before the A on NUMERICAL MODE or the B
-    that closes them: 300 ms. Without it, the B that closes them came right
-    after the B that left the list, and the game took the two as one held B
-    (mGBA, 2026-11-25: the Pokédex stayed on its contents). *)
+    that closes them: 300 ms. Without it, the B that closes them comes right
+    after the B that left the list, and the game takes the two as one held B. *)
 
 val look_timeout_ms : int
 (** How long a look waits for the arrow and its number to read the same twice: 3

@@ -37,8 +37,7 @@ val player_down : Effects.measurements -> bool
     the player's HP box gone ("... fainted!", "Use next POKéMON?"). After a
     catch the foe's box is gone too; after a break-free the player's is back. A
     throw that shows it for {!player_down_ms} ends [Player_fainted], before a B
-    can answer "Use next POKéMON?" NO and run (mGBA, 2026-11-25, Victory Road:
-    the run away read as a catch, the Yes/No box unread). *)
+    can answer "Use next POKéMON?" NO and run, which would read as a catch. *)
 
 val player_down_ms : int
 (** 1 s. *)

@@ -11,8 +11,8 @@ val pick_up :
   log:(string -> unit) -> unit -> (unit, Pokemon_engine.Failure.cause) result
 (** A to the faced item ball or hidden item: its text box must show within
     {!item_text_ms}, or it fails as [nothing_picked_up] (a walk that ended a
-    tile short faces nothing: A shows no box, and the plan went on as if picked
-    up; console B, tt-01, 2026-11-24). Then the talk settle. *)
+    tile short faces nothing: A shows no box, and the plan would go on as if
+    picked up). Then the talk settle. *)
 
 val item_text_ms : int
 

@@ -1,11 +1,10 @@
 (** The ["mail_glitch_double_battle"] game action: Lea & Jed's double battle on
     Route 16 that turns the Mail Glitch on (mg-05). Ported from the fork's
-    Programs/MailGlitch/PokemonFRLG_MailGlitchBattle.cpp (the version that
-    passed on mGBA, 2026-11-23): the step, the Berry holder eating its Berry,
-    the two setup turns, the check that the PP came back, and the sweep. The
-    party is CH'DING (Knock Off) in slot 1, the sweeper (Blastoise, holding a
-    Leppa Berry, its depleted move at 0 PP) in slot 2 and MIMIEN (Recycle,
-    holding Retro Mail) in slot 3.
+    Programs/MailGlitch/PokemonFRLG_MailGlitchBattle.cpp: the step, the Berry
+    holder eating its Berry, the two setup turns, the check that the PP came
+    back, and the sweep. The party is CH'DING (Knock Off) in slot 1, the sweeper
+    (Blastoise, holding a Leppa Berry, its depleted move at 0 PP) in slot 2 and
+    MIMIEN (Recycle, holding Retro Mail) in slot 3.
 
     One step into Lea's sightline starts the battle. Then, one command per
     action menu, as the fork:
