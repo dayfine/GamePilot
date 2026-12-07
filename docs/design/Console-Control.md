@@ -279,6 +279,10 @@ Keep-awake exists because an idle Switch dims its screen, and a dimmed screen re
 
 ## A run on a console that has a session
 
+Proposed to change (2026-12-07, `Console-Watch-Session.md`, issue #1000): a run attaches to the
+session's daemon and holds a run slot, where this section has the session step aside. Borrowing as
+written here was never built.
+
 1. The run writes the claim's `yield` request and waits (up to 10 s).
 2. The session stops its daemon, marks the claim "yielded", and waits, holding no daemon.
 3. The run takes the claim and runs. Its own daemons keep the console awake meanwhile.

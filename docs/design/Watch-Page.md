@@ -117,6 +117,9 @@ failed, skipped), the story log, the daemon's health, and a Stop button. It is s
 
 ## One page per run, and the hub
 
+Proposed to change for Switch consoles (2026-12-07, `Console-Watch-Session.md`, issue #1000): one
+page per console, served by its session's daemon, which runs attach to.
+
 Two runs at once (mGBA and the Switch, later several mGBAs) must not share ports, and the user
 wants one place to find them.
 
