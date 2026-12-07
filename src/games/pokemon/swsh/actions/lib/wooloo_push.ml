@@ -4,10 +4,17 @@ type point = { x : float; y : float }
 
 let usual_player = { x = 960.; y = 575. }
 
+(* A blob cut at the bottom edge with at least this radius is a flock south of
+   the player: a lone Wooloo there has a radius of about 75 px. *)
+let flock_radius_px = 150.
+
+let whole_enough (b : Flock.blob) =
+  (not b.cut) || (b.cut_below && b.radius >= flock_radius_px)
+
 let targets ~avoid blobs =
   List.filter
     (fun (b : Flock.blob) ->
-      b.kind = Flock.Wool && (not b.cut) && not (avoid b))
+      b.kind = Flock.Wool && whole_enough b && not (avoid b))
     blobs
 
 let distance_sq player (b : Flock.blob) =

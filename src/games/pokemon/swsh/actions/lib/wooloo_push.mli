@@ -18,7 +18,8 @@ val targets :
   Swsh_readers.Wooloo_flock.blob list ->
   Swsh_readers.Wooloo_flock.blob list
 (** The blobs worth herding: wool, not cut at a frame edge (its centre is not
-    where the sheep is), and not one [avoid] names. *)
+    where the sheep is) unless it is a flock cut at the bottom edge only (wool
+    south of the player, wider than two Wooloo), and not one [avoid] names. *)
 
 val nearest :
   player:point ->

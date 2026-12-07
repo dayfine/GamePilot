@@ -244,6 +244,7 @@ let raw_blobs images =
                  area = 0.;
                  radius = Float.max b.w b.h /. 2.;
                  cut = false;
+                 cut_below = false;
                  kind = Wool;
                }
              in

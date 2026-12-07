@@ -14,7 +14,8 @@
     where the chase left the player. Targets that do not move are ignored for a
     while, and after [stall_steps] chase steps without progress the herd stops
     chasing until the sweep's next goal ({!Wooloo_progress}). A sweep that saw
-    no wool sweeps again from the pen's south end while the count board says
+    no wool, or 60 steps without the count board gaining, sends the herd to the
+    pen's south end (not chasing on the way) to sweep again while the board says
     Wooloo are left ({!Wooloo_search}).
 
     {b The end.} The pen is done when its bales have fallen ({!Wooloo_pen_end}):

@@ -30,6 +30,8 @@ type blob = {
   cut : bool;
       (** its box touches the left, right or bottom edge of the frame: the blob
           may go on off screen, so its centre and area are short *)
+  cut_below : bool;
+      (** cut at the bottom edge only: the blob goes on south of the frame *)
 }
 (** One white blob of the probe. *)
 

@@ -171,6 +171,12 @@ let quiet steps herd st look ~tracked ~look_ms =
   let st = { st with quiet_goals = Some (List.length st.walker.goals) } in
   sweep_step steps herd st look ~tracked ~look_ms
 
+(* A search walks to the pen's south end before it chases again. *)
+let to_south_end (w : Sweep.t) =
+  match w.goals with
+  | { kind = Sweep.Start_row | Sweep.South_wall; _ } :: _ -> true
+  | _ -> false
+
 let decide steps herd st look ~look_ms ~tracked =
   let step = st.step + 1 in
   let walker = Sweep.settle st.walker ~mat_behind:look.mat_behind in
@@ -180,12 +186,17 @@ let decide steps herd st look ~look_ms ~tracked =
   in
   let player = Option.value look.player ~default:Push.usual_player in
   let avoid = Progress.avoids progress in
-  let targets = Wooloo_side.targets walker (Push.targets ~avoid look.wool) in
+  let to_south_end = to_south_end st.walker in
   let search, change =
-    Search.looked st.search ~wool_in_view:(Push.targets ~avoid look.wool <> [])
+    Search.looked st.search ~to_south_end
+      ~wool_in_view:(Push.targets ~avoid look.wool <> [])
   in
   let st = { st with search } in
   Option.iter (fun c -> steps.log (Search.change_line search c)) change;
+  let targets =
+    if search.mode = Search.Searching && to_south_end then []
+    else Wooloo_side.targets walker (Push.targets ~avoid look.wool)
+  in
   let quiet_now = st.quiet_goals = Some (List.length walker.goals) in
   let off_lane =
     List.filter
@@ -193,6 +204,7 @@ let decide steps herd st look ~look_ms ~tracked =
       targets
   in
   match Push.nearest ~player off_lane with
+  | _ when change = Some Search.Stale -> start_sweep steps herd st
   | Some _
     when (not quiet_now)
          && progress.since_progress > herd.Swsh_rules.stall_steps ->

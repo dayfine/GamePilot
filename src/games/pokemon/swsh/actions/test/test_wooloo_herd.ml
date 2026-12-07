@@ -16,8 +16,16 @@ module Herd = Swsh_actions.Wooloo_herd
 module Timing = Swsh_actions.Wooloo_timing
 module Pen_end = Swsh_actions.Wooloo_pen_end
 
-let wool ?(cut = false) ?(r = 40.) x y : Flock.blob =
-  { kind = Wool; x; y; area = 3000.; radius = r; cut }
+let wool ?(cut = false) ?(cut_below = false) ?(r = 40.) x y : Flock.blob =
+  {
+    kind = Wool;
+    x;
+    y;
+    area = 3000.;
+    radius = r;
+    cut = cut || cut_below;
+    cut_below;
+  }
 
 let player = Push.usual_player
 let count = equal_to ~printer:string_of_int
@@ -40,6 +48,16 @@ let test_nearest_skips_cut_and_other_kinds _ =
       (Push.targets ~avoid:(fun _ -> false) [ far; cut; shirt; near ])
   in
   assert_that picked (is_some_and (equal_to near))
+
+let test_flock_cut_at_bottom_is_a_target _ =
+  (* Wool cut at the bottom edge: a flock (wide) is a target, a lone Wooloo
+     is not; a flock cut at a side is not either. *)
+  let flock = wool ~cut_below:true ~r:230. 600. 1000. in
+  let lone = wool ~cut_below:true ~r:70. 900. 1040. in
+  let side = wool ~cut:true ~r:230. 100. 600. in
+  assert_that
+    (Push.targets ~avoid:(fun _ -> false) [ flock; lone; side ])
+    (equal_to [ flock ])
 
 let test_avoided_blob_is_not_a_target _ =
   let near = wool 900. 300. and far = wool 400. 200. in
@@ -789,6 +807,23 @@ let test_empty_sweep_with_wool_left_searches _ =
     (List.exists (fun l -> contains "the pen is empty" l) logs)
     (equal_to false)
 
+let test_board_stale_searches_south _ =
+  (* The board stays at 17/20 for 60 looks while one Wooloo shows ahead: the
+     herd searches, walking south without chasing it. *)
+  let lone i = field [ wool (if i mod 2 = 0 then 900. else 1000.) 300. ] in
+  let _, _, logs =
+    herd ~max_steps:80 ~max_sweeps:20 ~board:seventeen (List.init 80 lone)
+  in
+  has_line logs
+    "SwSh herd: search, 3 left and the board has not gained in 60 steps: \
+     sweeping again from the south end.";
+  let south = List.filter (contains "(sweep 2, start row") logs in
+  assert_that (List.length south) (count 2);
+  assert_that
+    (List.for_all (contains "-> walk 180 deg 500 ms") south)
+    (equal_to true);
+  has_line logs "SwSh herd: wool in view, herding (3 left)."
+
 let test_board_unread_herds_as_before _ =
   (* No board: a sweep with no wool ends the pen, with no search. *)
   let _, _, logs = herd [] in
@@ -882,6 +917,8 @@ let () =
   run_test_tt_main
     ("wooloo_herd"
     >::: [
+           "flock cut at bottom: target"
+           >:: test_flock_cut_at_bottom_is_a_target;
            "nearest skips cut and other kinds"
            >:: test_nearest_skips_cut_and_other_kinds;
            "avoided blob" >:: test_avoided_blob_is_not_a_target;
@@ -926,6 +963,7 @@ let () =
            "bales cutscene" >:: test_ends_on_the_bales_cutscene;
            "flock out of view mid-sweep: no search"
            >:: test_flock_out_of_view_mid_sweep_no_search;
+           "board stale: search south" >:: test_board_stale_searches_south;
            "empty sweep, wool left: search"
            >:: test_empty_sweep_with_wool_left_searches;
            "board unread: herds as before" >:: test_board_unread_herds_as_before;
