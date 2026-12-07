@@ -17,10 +17,7 @@
     is not supported: a rule that learns a move fails the level-up.
 
     SV shows no stats window, so its scenes go to the party's slots in order
-    ({!party}). A Yes/No that follows no scene is first reported as the next
-    member's EXP ({!Pokemon_battle.Level_up.Exp}[ None]): SV's EXP lines were in
-    the battle, and {!Pokemon_battle.Level_up} gives a question to the member
-    whose screens came before it. *)
+    ({!party}). *)
 
 type screen = {
   scene : Sv_readers.Evolution_scene.t;
@@ -31,13 +28,11 @@ type screen = {
 
 type timing = {
   ended_ms : int;
-      (** How long no scene must show for the scene to have ended: 1.5 s, past a
-          frame between the backdrop and the flash. *)
+      (** How long no scene must show for the scene to have ended, past a frame
+          between the backdrop and the flash. *)
   look_ms : int;
-      (** The longest a scene, or a declined Yes/No's going, is waited out: 60
-          s. *)
-  second_prompt_ms : int;
-      (** How long a decline watches for a second Yes/No: 2 s. *)
+      (** The longest a scene, or a declined Yes/No's going, is waited out. *)
+  second_prompt_ms : int;  (** How long a decline watches for a second Yes/No. *)
 }
 (** The steps' waits. *)
 
