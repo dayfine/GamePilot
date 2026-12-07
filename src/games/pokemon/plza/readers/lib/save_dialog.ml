@@ -2,6 +2,9 @@ let panel_id = "save_dialog.panel"
 let button_id = "save_dialog.button"
 let time_id = "save_dialog.last_saved"
 let now_id = "save_dialog.now"
+
+(* White top panel strip and dark "Save Progress" button: both are required so
+   fades, gift cards, and text boxes do not match. *)
 let panel : Switch.Native_box.t = { x = 260; y = 280; w = 1400; h = 14 }
 let button : Switch.Native_box.t = { x = 640; y = 722; w = 640; h = 56 }
 

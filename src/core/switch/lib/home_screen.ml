@@ -11,7 +11,7 @@ open Solid_color
 (* The fork's boxes, in the whole frame. *)
 let frame_boxes : (string * Wire.box) list =
   [
-    (* HomeMenuDetector *)
+    (* HOME menu *)
     ("home.top", { x = 0.510223; y = 0.019835; w = 0.441450; h = 0.034711 });
     ("home.iconrow_right", { x = 0.85; y = 0.70; w = 0.13; h = 0.15 });
     ("home.iconrow_icons", { x = 0.20; y = 0.70; w = 0.60; h = 0.15 });
@@ -20,13 +20,13 @@ let frame_boxes : (string * Wire.box) list =
     ("home.game_slot", { x = 0.08; y = 0.25; w = 0.10; h = 0.38 });
     ( "home.close_game_top",
       { x = 0.226358; y = 0.272648; w = 0.407445; h = 0.033989 } );
-    (* StartGameUserSelectDetector_Switch1 *)
+    (* User select *)
     ("user.top_row", { x = 0.50; y = 0.47; w = 0.45; h = 0.05 });
     ("user.mid_row", { x = 0.10; y = 0.55; w = 0.80; h = 0.02 });
     ("user.user_slot", { x = 0.45; y = 0.55; w = 0.10; h = 0.35 });
   ]
 
-(* HomeMenuDetector's user icons: the avatar at its left lies outside the GBA
+(* HOME menu user icons: the avatar at its left lies outside the GBA
    picture, so the box is read only when it is whole in the picture. *)
 let user_icons_id = "home.user_icons"
 let user_icons_box : Wire.box = { x = 0.05; y = 0.05; w = 0.2; h = 0.08 }
@@ -169,8 +169,8 @@ let user_grey = { grey_min = 50.; grey_max = 300. }
 let tile_lim = { min_cursor = 0.15; min_art = 0.2 }
 let black_lim = { max_sum = 80.; max_stddev = 24. }
 
-(* HomeMenuDetector::detect_only, its boxes clipped to the picture and the
-   user icons read only when probed (whole in the picture). *)
+(* HOME menu detection: boxes clipped to the picture, user icons read only when
+   probed (whole in the picture). *)
 let home_theme g =
   let row = g "home.bottom_row" in
   let total = sum row.mean in
@@ -218,7 +218,7 @@ let is_home_dimmed ~icons g =
   total >= dimmed.min_sum && total < dimmed.max_sum && home_flat g false
   && home_detail ~scale:(total /. dimmed.lit_sum) ~icons g
 
-(* StartGameUserSelectDetector_Switch1::detect. *)
+(* User select detection. *)
 let is_user_select g =
   let row = g "user.top_row" and mid = g "user.mid_row" in
   let bottom = g "home.bottom_row" in
