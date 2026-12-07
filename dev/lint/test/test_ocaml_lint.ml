@@ -354,7 +354,85 @@ let () =
   case "config: no_exceptions roots are read" ~expect:[ "src"; "tools" ]
     (match Config.parse "root .\nno_exceptions src\nno_exceptions tools\n" with
     | Ok c -> c.no_exceptions_roots
-    | Error e -> [ e ])
+    | Error e -> [ e ]);
+  case "config: max_waivers caps are read"
+    ~expect:[ "no_exceptions=54"; "comment_provenance=0" ]
+    (match
+       Config.parse
+         "root .\n\
+          max_waivers no_exceptions 54\n\
+          max_waivers comment_provenance 0\n"
+     with
+    | Ok c -> List.map (fun (k, n) -> Printf.sprintf "%s=%d" k n) c.max_waivers
+    | Error e -> [ e ]);
+  case "config: negative max_waivers is rejected" ~expect:[ "error" ]
+    (match Config.parse "root .\nmax_waivers no_exceptions -1\n" with
+    | Ok _ -> [ "ok" ]
+    | Error _ -> [ "error" ]);
+  let ratchet_entries =
+    match
+      Lint_exceptions.parse
+        "no_exceptions src/a.ml debt\nno_exceptions src/b.ml debt\n"
+    with
+    | Ok e -> e
+    | Error e -> failwith e
+  in
+  let ratchet_findings =
+    [
+      Finding.error ~check:"no_exceptions" ~path:"src/a.ml" ~line:1 "raise";
+      Finding.error ~check:"no_exceptions" ~path:"src/b.ml" ~line:1 "raise";
+    ]
+  in
+  case "exceptions: max_waivers passes at ceiling" ~expect:[]
+    (checks
+       (Lint_exceptions.apply ~file:"exc"
+          ~max_waivers:[ ("no_exceptions", 2) ]
+          ratchet_entries ratchet_findings));
+  case "exceptions: max_waivers fails when exceeded" ~expect:[ "exceptions" ]
+    (checks
+       (Lint_exceptions.apply ~file:"exc"
+          ~max_waivers:[ ("no_exceptions", 1) ]
+          ratchet_entries ratchet_findings));
+  let doc_entries =
+    match Lint_exceptions.parse "interface_docs src/lib/m.mli debt\n" with
+    | Ok e -> e
+    | Error e -> failwith e
+  in
+  let doc_findings =
+    [
+      Finding.error ~check:"interface_docs" ~path:"src/lib/m.mli" ~line:3
+        "untouched";
+      Finding.error ~check:"interface_docs" ~path:"src/lib/m.mli" ~line:10
+        "touched";
+    ]
+  in
+  let touched_line_10 =
+    match Changed_lines.parse "src/lib/m.mli 10\n" with
+    | Ok c -> c
+    | Error e -> failwith e
+  in
+  case
+    "exceptions: touched interface_docs in waived .mli fails while untouched \
+     stays waived"
+    ~expect:[ "10" ]
+    (List.map
+       (fun (f : Finding.t) -> string_of_int f.line)
+       (Lint_exceptions.apply ~changed:touched_line_10 ~file:"exc" doc_entries
+          doc_findings));
+  case
+    "exceptions: waived .mli with only a touched interface_docs finding is not \
+     stale"
+    ~expect:[ "interface_docs" ]
+    (checks
+       (Lint_exceptions.apply ~changed:touched_line_10 ~file:"exc" doc_entries
+          [
+            Finding.error ~check:"interface_docs" ~path:"src/lib/m.mli" ~line:10
+              "touched";
+          ]));
+  case "exceptions: whole-tree mode still waives interface_docs" ~expect:[]
+    (checks
+       (Lint_exceptions.apply ~changed:Changed_lines.all ~file:"exc" doc_entries
+          doc_findings))
 
 (* --- doc_listing --- *)
 

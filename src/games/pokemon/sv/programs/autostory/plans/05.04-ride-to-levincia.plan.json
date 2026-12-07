@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "the fork's checkpoint 50 (AutoStory Segment 22, PokemonSV_AutoStory_Segment_22.cpp), as a route by dev/maps/sv_route_plan.py on levincia_south",
-    "notes": "Starts where 05.03 ends: at the East Province (Area Two) Pokecenter. Route from dev/maps/sv_route_plan.py on levincia_south."
+    "notes": "Starts where 05.03 ends: at the East Province (Area Two) Pokecenter. Flies in place, rides the road east and north-east over the bridge into Levincia on levincia_south (dev/maps/sv_route_plan.py), and flies to the flypoint underfoot to register Levincia (South). Where it differs: it flies in place where the fork flies to a neighbouring Pokecenter and back, and rides planned road points where the fork walks marker to marker (getting off and on its ride, jumping a fence). Ends at the Levincia (South) Pokecenter."
   },
   "checkpoint": {
     "id": "05.04-ride-to-levincia",

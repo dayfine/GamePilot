@@ -1,6 +1,0 @@
-(library
- (name sv_event_snapshot)
- (public_name gamepilot.sv_event_snapshot)
- (libraries yojson gamepilot.engine_event_snapshot)
- (preprocess
-  (pps ppx_deriving_yojson)))

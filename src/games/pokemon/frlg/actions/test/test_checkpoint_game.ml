@@ -54,7 +54,7 @@ let config ?console_id ~world ~party () : Checkpoint_game.config =
   {
     world;
     gait = Walking;
-    flee = ignore;
+    flee = (fun () -> Ok ());
     flags = (fun _ -> false);
     party = Some (Party_roster.of_list party);
     grind_cap = None;

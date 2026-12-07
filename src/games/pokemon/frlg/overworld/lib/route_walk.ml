@@ -4,7 +4,7 @@ open Grid_geometry
 type t = {
   world : Frlg_steps.world;
   gait : Route_legs.gait;
-  flee : unit -> unit;
+  flee : unit -> (unit, Pokemon_engine.Failure.cause) result;
   fight_trainer : unit -> (unit, Pokemon_engine.Failure.cause) result;
   watch_trainers : bool;
   log : string -> unit;

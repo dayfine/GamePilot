@@ -6,7 +6,7 @@ type sighting = Spoke | Wild_battle | Nobody
 type game_steps = {
   walk_piece : seen:bool -> Connected_maps.place Grid_planning.Leg.t -> unit;
   await_trainer : watch_ms:int -> sighting;
-  flee : unit -> unit;
+  flee : unit -> (unit, Pokemon_engine.Failure.cause) result;
   fight_trainer : unit -> (unit, Pokemon_engine.Failure.cause) result;
   log : string -> unit;
 }
@@ -84,14 +84,13 @@ let rec trainer_spoke g w ~beaten at =
   | Nobody ->
       g.log
         (Printf.sprintf "Route: no trainer spoke on %s in %dms." tile watch_ms);
-      false
+      Ok false
   | Wild_battle ->
       g.log ("Route: a wild battle on " ^ tile ^ ", fled.");
-      g.flee ();
-      trainer_spoke g w ~beaten at
+      Result.bind (g.flee ()) (fun () -> trainer_spoke g w ~beaten at)
   | Spoke ->
       g.log ("Route: a trainer saw the player on " ^ tile ^ ": their battle.");
-      true
+      Ok true
 
 let tiles_text places =
   String.concat " or "
@@ -115,6 +114,8 @@ let fought g w at trainers =
     (fun () -> after_trainer ~log:g.log w at trainers)
     (g.fight_trainer ())
 
+let ( let* ) = Result.bind
+
 let rec walk_pieces g w ~beaten (leg : leg) ~tiles ~to_wall =
   let steps = leg_steps w leg tiles in
   match first_seen w ~beaten steps with
@@ -124,7 +125,8 @@ let rec walk_pieces g w ~beaten (leg : leg) ~tiles ~to_wall =
   | Some (count, s) ->
       let trainers = Trainer_sight.seeing w ~beaten s.next in
       g.walk_piece ~seen:true (piece leg steps ~count ~tiles ~to_wall);
-      if trainer_spoke g w ~beaten s.next then fought g w s.next trainers
+      let* spoke = trainer_spoke g w ~beaten s.next in
+      if spoke then fought g w s.next trainers
       else if count >= tiles then Ok Walked
       else
         let rest = tiles - count in

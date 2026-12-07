@@ -9,7 +9,8 @@
 type config = {
   world : Frlg_steps.world;
   gait : Route_legs.gait;
-  flee : unit -> unit;  (** Runs from a wild battle, back to the overworld. *)
+  flee : unit -> (unit, Pokemon_engine.Failure.cause) result;
+      (** Runs from a wild battle, back to the overworld. *)
   fight_trainer : unit -> (unit, Pokemon_engine.Failure.cause) result;
       (** Plays a trainer's battle from their text to the overworld. *)
   log : string -> unit;

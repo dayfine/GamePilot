@@ -5,4 +5,4 @@
   gamepilot.program_engine
   gamepilot.swsh_rules
   gamepilot.swsh_plan_format
-  gamepilot.swsh_event_snapshot))
+  gamepilot.engine_event_snapshot))

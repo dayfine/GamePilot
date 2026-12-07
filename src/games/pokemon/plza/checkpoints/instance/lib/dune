@@ -5,4 +5,4 @@
   gamepilot.program_engine
   gamepilot.plza_rules
   gamepilot.plza_plan_format
-  gamepilot.plza_event_snapshot))
+  gamepilot.engine_event_snapshot))

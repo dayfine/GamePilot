@@ -82,6 +82,7 @@ let run ?(changed = Changed_lines.all) (c : Config.t) =
     @ Never_links.check c dune_files
   in
   Ok
-    (Lint_exceptions.apply ~file entries findings
+    (Lint_exceptions.apply ~changed ~max_waivers:c.max_waivers ~file entries
+       findings
     |> List.sort (fun (a : Finding.t) b ->
            compare (a.path, a.line) (b.path, b.line)))
