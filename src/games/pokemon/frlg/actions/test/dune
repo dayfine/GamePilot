@@ -246,6 +246,13 @@
   (pps ppx_test_matcher ppx_deriving.show)))
 
 (test
+ (name test_party_heal)
+ (modules test_party_heal)
+ (libraries ounit2 matchers gamepilot.frlg_readers gamepilot.frlg_actions)
+ (preprocess
+  (pps ppx_deriving.show)))
+
+(test
  (name test_battle_catch_end)
  (modules test_battle_catch_end)
  (preprocess

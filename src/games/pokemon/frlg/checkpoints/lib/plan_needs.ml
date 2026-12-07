@@ -123,6 +123,14 @@ let of_request stocks action acc : A.Action_requests.t -> acc = function
   | Pick_up_item item -> gain acc (item, 1)
   | Pc_withdraw picks -> bring (A.Pc_withdraw_steps.named picks) acc
   | Redeem_prize_mon _ | Spin_for_encounter _ | Register_item _ -> acc
+  | Heal_party cfg ->
+      let n =
+        match cfg.slots with Some s -> max 1 (List.length s) | None -> 1
+      in
+      let acc = use_items action acc cfg.status_item n in
+      Option.fold ~none:acc
+        ~some:(fun hp -> use_items action acc hp n)
+        cfg.hp_item
 
 let of_capture ~explicit_balls ~mode action acc (plan : A.Capture_plan.t) =
   let count = Capture_needs.balls ~explicit_balls ~mode plan in
