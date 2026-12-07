@@ -24,7 +24,7 @@ type game_steps = {
 val camera_tap_ms : off_center:float -> int
 (** How long a camera tap brings a target [off_center] (a fraction of the
     screen's width, signed) back to the middle: about 1.5 s of full tilt per
-    screen width, measured on console B, clamped to 60 .. 400 ms. *)
+    screen width on the Switch, clamped to 60 .. 400 ms. *)
 
 val run : game_steps -> (unit, Engine_run.Failure.cause) result
 (** Steps until the battle starts. Fails [target_not_seen] after a full turn of

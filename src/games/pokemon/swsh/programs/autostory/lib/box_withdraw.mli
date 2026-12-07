@@ -4,8 +4,7 @@
     In the box, Right from party row [r] lands on box column 0 at row [r], and a
     Pokémon carried Left from box column 0 lands on the party row level with it;
     dropped on the first empty party row, it joins the party's end. A on a box
-    Pokémon opens its menu, whose first item is Move. Learned on console B in
-    Motostoke (2026-12-06). *)
+    Pokémon opens its menu, whose first item is Move. *)
 
 val presses :
   box_slots:(int * int) list ->

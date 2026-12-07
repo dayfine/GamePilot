@@ -1,9 +1,8 @@
 (** Sword and Shield: Box 1 through the X menu's Pokémon screen and its Box Link
     (R), shared by {!Box_deposit} and {!Box_withdraw}. The box opens with the
     red cursor on Box 1's top-left slot; A on a Pokémon opens its menu, whose
-    first item is Move; A picks it up and A drops it. Learned on console B
-    (2026-12-05). The X menu's cursor must be on Pokédex, where every other SwSh
-    menu flow leaves it. *)
+    first item is Move; A picks it up and A drops it. The X menu's cursor must
+    be on Pokédex, where every other SwSh menu flow leaves it. *)
 
 type move = { button : Wire.button; release_ms : int }
 (** One press: the button, then how long to wait after its release. *)
@@ -17,7 +16,7 @@ type timing = {
 (** The waits inside the box screen. *)
 
 val timing : timing
-(** Console B's waits. *)
+(** Default waits inside the box screen. *)
 
 val rows : int
 (** Box 1's rows: 5. *)

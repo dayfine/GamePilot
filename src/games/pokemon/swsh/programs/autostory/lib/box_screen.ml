@@ -13,7 +13,7 @@ let back_timeout_ms = 1_500
 let back_tries = 3
 
 (* The X menu's close fades out after it stops reading as open; a walk started
-   at once sees the fade as a stall (2026-12-06). *)
+   at once sees the fade as a stall. *)
 let overworld_settle_ms = 1_500
 let rows = 5
 let columns = 6
