@@ -49,9 +49,11 @@ let hand_white = 0.06
 (* The game picture's mean channel sum under this: a fade. *)
 let dark_screen = 150.
 
+(* Every channel at most 110: the fork sums the three under 330. *)
 let dark : Color_count.range =
   { low = { r = 0; g = 0; b = 0 }; high = { r = 110; g = 110; b = 110 } }
 
+(* Every channel 235 and over; the fork also bounds the spread to 20. *)
 let white : Color_count.range =
   { low = { r = 235; g = 235; b = 235 }; high = { r = 255; g = 255; b = 255 } }
 

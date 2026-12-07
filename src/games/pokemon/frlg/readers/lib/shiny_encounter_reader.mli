@@ -1,22 +1,8 @@
-(** Pure visual-only state machine for FireRed/LeafGreen wild battle-intro shiny
-    detection.
-
-    GamePilot's own reader (modeled on BDSP's visual battle-intro detector in
-    [Bdsp_readers.Shiny_encounter_reader], because GamePilot's daemon is
-    video-only with no audio probe).
-
-    In FireRed/LeafGreen, when a wild battle opens, the teal battle text box
-    ("Wild X appeared!") and the foe HP box appear while the wild Pokémon slides
-    in and plays its cry. If the wild Pokémon is shiny, the sparkle animation
-    adds roughly 1.1 to 1.3 seconds before the red text-advance arrow (or player
-    send-out / action menu) appears. This state machine measures that visual
-    wild-intro duration and classifies it against {!thresholds} before turn 1 so
-    automation can skip catch turns and balls on an RNG miss.
-
-    The default timing window in {!default_thresholds} (2800..5000 ms) is
-    calibrated against Switch 1080p capture, where non-shiny wild intros measure
-    2239..2336 ms and a verified shiny Oddish measured 3828 ms, giving >450 ms
-    margin above non-shiny and >1000 ms margin around shiny. *)
+(** A pure state machine that tells a shiny wild Pokémon from the battle intro's
+    length: a shiny's sparkle adds about 1.1 to 1.3 s before the advance arrow.
+    Told before turn 1, so an RNG miss spends no turns or balls. GamePilot's
+    own, modeled on [Bdsp_readers.Shiny_encounter_reader] (the daemon has no
+    audio probe). *)
 
 (** Phase of an FRLG wild battle opening tracked from screen probes. *)
 type phase =
