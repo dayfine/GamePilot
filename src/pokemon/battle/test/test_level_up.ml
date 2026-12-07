@@ -178,6 +178,42 @@ let named =
        order.";
   ]
 
+(* A context with no stats window: its scenes go to the members in slot
+   order, one each. Each case is one member's evolution after [looks]. *)
+let unlevelled_evolution ?(scenes = []) looks slot () =
+  let g = game ~scenes looks in
+  match
+    Level_up.run (fake_game_steps g)
+      (Level_up_policy.for_everyone (policy ~evolve:true ()))
+      ~members:(pair ())
+  with
+  | Ok outcomes -> (
+      match
+        List.find_opt
+          (fun (o : Level_up.outcome) -> o.member.slot = slot)
+          outcomes
+      with
+      | Some o -> Level_up.evolution_name o.evolution
+      | None -> "no such slot")
+  | Error why -> "failed: " ^ why
+
+let no_stats_window =
+  let two = [ evolving; evolving; Back ] in
+  [
+    case "one scene with no stats window: slot 1's"
+      (unlevelled_evolution [ evolving; Back ] 1)
+      "evolved";
+    case "one scene with no stats window: not slot 2's"
+      (unlevelled_evolution [ evolving; Back ] 2)
+      "none";
+    case "two scenes with no stats window: slot 1's first"
+      (unlevelled_evolution ~scenes:[ Ended; Ended ] two 1)
+      "evolved";
+    case "two scenes with no stats window: slot 2's second"
+      (unlevelled_evolution ~scenes:[ Ended; Ended ] two 2)
+      "evolved";
+  ]
+
 (* A battle's shape: six members, each switched in once, so all gain EXP,
    all level (several levels each) and all evolve; names unread, so the run
    tracks them by order. Slot 2 cancels its evolution, the Squirtle learns
@@ -266,4 +302,5 @@ let battles =
        wait, wait, wait, wait]";
   ]
 
-let () = Table_test.run "level up" (level_ups @ named @ battles)
+let () =
+  Table_test.run "level up" (level_ups @ named @ no_stats_window @ battles)

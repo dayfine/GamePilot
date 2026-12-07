@@ -46,8 +46,11 @@
     scene belongs to the next member, in slot order after the last scene's, that
     levelled; with names unread, a levelled member whose species does not evolve
     would shift the scenes after it onto the wrong member, so the battle's game
-    steps must read them. Move prompts belong to the member of the stats window
-    or scene they follow. *)
+    steps must read them. A context that shows no stats window (its screens
+    report no {!Stats}) knows no member levelled: its scenes go to the members
+    in slot order, one each, so the member an outcome names is the order's
+    guess, not who evolved. Move prompts belong to the member of the stats
+    window or scene they follow. *)
 
 (** A member as the game steps know it: its party slot (from 1) where the
     context knows it (the party menu's highlight), or the nickname read off the
