@@ -115,7 +115,11 @@ let sweep_done steps herd st =
     (Sweep.sweep_line st.walker
        ~ms:(steps.now () -. st.sweep_started_ms)
        ~wool:(st.sweep_wool, st.last_wool));
-  if st.progress.seen = 0 && not st.pen_end.seen then
+  let saw_wool = st.progress.seen > 0 in
+  let search, change = Search.swept st.search ~saw_wool in
+  Option.iter (fun c -> steps.log (Search.change_line search c)) change;
+  let st = { st with search } in
+  if (not saw_wool) && (not st.pen_end.seen) && change = None then
     finish steps st ~reason:"the pen is empty"
   else start_sweep steps herd st
 
@@ -189,7 +193,6 @@ let decide steps herd st look ~look_ms ~tracked =
       targets
   in
   match Push.nearest ~player off_lane with
-  | _ when change = Some Search.Search -> start_sweep steps herd st
   | Some _
     when (not quiet_now)
          && progress.since_progress > herd.Swsh_rules.stall_steps ->

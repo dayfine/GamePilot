@@ -6,22 +6,13 @@ type t = {
   last : count option;
   pending : count option;
   since_read : int;
-  empty_looks : int;
   mode : mode;
 }
 
 let start =
-  {
-    first = None;
-    last = None;
-    pending = None;
-    since_read = 0;
-    empty_looks = 0;
-    mode = Herding;
-  }
+  { first = None; last = None; pending = None; since_read = 0; mode = Herding }
 
 let read_every = 4
-let empty_before_search = 3
 
 let due t ~mat_in_view =
   mat_in_view || t.pending <> None || t.since_read + 1 >= read_every
@@ -54,14 +45,14 @@ type change = Search | Found
 
 let looked t ~wool_in_view =
   let t = { t with since_read = t.since_read + 1 } in
-  let empty_looks = if wool_in_view then 0 else t.empty_looks + 1 in
-  let t = { t with empty_looks } in
-  let wool_left = match left t with Some n -> n > 0 | None -> false in
   match t.mode with
-  | Herding when wool_left && empty_looks >= empty_before_search ->
-      ({ t with mode = Searching }, Some Search)
   | Searching when wool_in_view -> ({ t with mode = Herding }, Some Found)
   | _ -> (t, None)
+
+let swept t ~saw_wool =
+  let wool_left = match left t with Some n -> n > 0 | None -> false in
+  if wool_left && not saw_wool then ({ t with mode = Searching }, Some Search)
+  else (t, None)
 
 let left_text t =
   match left t with Some n -> string_of_int n | None -> "unknown"
@@ -69,7 +60,8 @@ let left_text t =
 let change_line t = function
   | Search ->
       Printf.sprintf
-        "SwSh herd: search, %s left and no wool in view: back to the south end."
+        "SwSh herd: search, %s left and the sweep saw no wool: sweeping again \
+         from the south end."
         (left_text t)
   | Found ->
       Printf.sprintf "SwSh herd: wool in view, herding (%s left)." (left_text t)

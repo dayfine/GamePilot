@@ -716,22 +716,33 @@ let test_east_side_pushes_west_wool_east _ =
   assert_that (first 5 made)
     (calls (List.init 4 (fun _ -> Hold (90., 500)) @ [ Hold (270., 1200) ]))
 
-(* Wool in the lane ahead on the way north, then none: three looks without
-   wool, with the board saying 3 are left, send the herd back south at once
-   (a new sweep), where the wool out of view sits; it shows there. *)
+(* Wool in the lane ahead on the way north, then none for a while: the flock
+   out of view mid-sweep. *)
 let north_then_empty =
   [ field []; field []; field []; field [ wool 970. 400. ]; field []; field [] ]
 
 let seventeen = { Swsh_readers.Wooloo_board.herded = 17; total = 20 }
+let searched logs = List.exists (fun l -> contains "search" l) logs
 
-let test_board_says_left_search_south _ =
-  let _, made, logs =
-    herd ~lanes:2 ~board:seventeen
-      ~south_wool:[ wool 960. 300. ]
-      north_then_empty
+(* The log lines up to the end of the first sweep. *)
+let first_sweep logs =
+  let rec upto = function
+    | [] -> []
+    | l :: rest ->
+        if String.starts_with ~prefix:"SwSh herd sweep 1:" l then [ l ]
+        else l :: upto rest
   in
-  assert_that
-    (List.filteri (fun i _ -> i < 7) made)
+  upto logs
+
+(* The line after the first sweep's end. *)
+let after_first_sweep logs = List.nth_opt logs (List.length (first_sweep logs))
+
+let test_flock_out_of_view_mid_sweep_no_search _ =
+  (* The board says 3 are left; the sweep goes on north as without a board. *)
+  let _, with_board, logs = herd ~lanes:2 ~board:seventeen north_then_empty in
+  let _, without, _ = herd ~lanes:2 north_then_empty in
+  assert_that (first 7 with_board) (calls (first 7 without));
+  assert_that (first 7 with_board)
     (calls
        [
          Hold (270., 500);
@@ -739,32 +750,35 @@ let test_board_says_left_search_south _ =
          Hold (0., 500);
          Hold (0., 500);
          Hold (0., 500);
-         Hold (180., 500);
+         Hold (0., 500);
          Hold (180., 500);
        ]);
   has_line logs "SwSh herd: board 17/20, 3 left.";
-  has_line logs
-    "SwSh herd: search, 3 left and no wool in view: back to the south end.";
-  has_line logs "SwSh herd: wool in view, herding (3 left)."
+  assert_that (searched (first_sweep logs)) (equal_to false)
+
+let test_empty_sweep_with_wool_left_searches _ =
+  (* A whole sweep sees no wool, the board says 3 are left: sweep again from
+     the south end, where the wool shows. *)
+  let _, _, logs =
+    herd ~board:seventeen
+      ~south_wool:[ wool 960. 300. ]
+      (List.init 12 (fun _ -> field []))
+  in
+  assert_that (after_first_sweep logs)
+    (equal_to
+       (Some
+          "SwSh herd: search, 3 left and the sweep saw no wool: sweeping again \
+           from the south end."));
+  has_line logs "SwSh herd: wool in view, herding (3 left).";
+  assert_that
+    (List.exists (fun l -> contains "the pen is empty" l) logs)
+    (equal_to false)
 
 let test_board_unread_herds_as_before _ =
-  (* No board: the lane goes on north into its far wall first, as before. *)
-  let _, made, logs =
-    herd ~lanes:2 ~south_wool:[ wool 960. 300. ] north_then_empty
-  in
-  assert_that
-    (List.filteri (fun i _ -> i < 7) made)
-    (calls
-       [
-         Hold (270., 500);
-         Hold (270., 500);
-         Hold (0., 500);
-         Hold (0., 500);
-         Hold (0., 500);
-         Hold (0., 500);
-         Hold (180., 500);
-       ]);
-  assert_that (List.exists (fun l -> contains "search" l) logs) (equal_to false)
+  (* No board: a sweep with no wool ends the pen, with no search. *)
+  let _, _, logs = herd [] in
+  has_line logs "SwSh herd: the pen is empty";
+  assert_that (searched logs) (equal_to false)
 
 let test_ends_on_the_bales_cutscene _ =
   (* The cutscene's close-up is not the field, and ends the herd at once with
@@ -866,7 +880,10 @@ let () =
            "closed pen" >:: test_closed_pen_from_its_south_wall;
            "bales fall" >:: test_ends_when_the_bales_fall;
            "bales cutscene" >:: test_ends_on_the_bales_cutscene;
-           "board says left: search south" >:: test_board_says_left_search_south;
+           "flock out of view mid-sweep: no search"
+           >:: test_flock_out_of_view_mid_sweep_no_search;
+           "empty sweep, wool left: search"
+           >:: test_empty_sweep_with_wool_left_searches;
            "board unread: herds as before" >:: test_board_unread_herds_as_before;
            "west side pushes west" >:: test_west_side_pushes_east_wool_west;
            "west side lanes" >:: test_west_side_lanes_stay_west;

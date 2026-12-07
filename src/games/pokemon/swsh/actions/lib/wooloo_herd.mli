@@ -13,19 +13,20 @@
     step walks the sweep ({!Wooloo_sweep}) a short way toward its goal, from
     where the chase left the player. Targets that do not move are ignored for a
     while, and after [stall_steps] chase steps without progress the herd stops
-    chasing until the sweep's next goal ({!Wooloo_progress}). When the count
-    board says Wooloo are left but none shows, the herd starts a sweep from the
-    pen's south end ({!Wooloo_search}).
+    chasing until the sweep's next goal ({!Wooloo_progress}). A sweep that saw
+    no wool sweeps again from the pen's south end while the count board says
+    Wooloo are left ({!Wooloo_search}).
 
     {b The end.} The pen is done when its bales have fallen ({!Wooloo_pen_end}):
     a look at the cutscene of their fall (even off the field) ends it at once;
     otherwise, once seen, they are missing with the mat near, or missing for
-    many looks north. Only a herd that never saw the bales ends on a sweep that
-    saw no wool in the pen (wool at the mat does not count; nor does a target it
-    then ignored as unmoving). Any other screen that is not the field (a
-    trainer's challenge, a dialog) is cleared ([clear_screen], as a walk clears
-    a battle) and the herd sweeps again from where it stands. [max_sweeps]
-    sweeps in a row without progress fail [herd_stalled]. *)
+    many looks north. Only a herd that never saw the bales, and whose board does
+    not say Wooloo are left, ends on a sweep that saw no wool in the pen (wool
+    at the mat does not count; nor does a target it then ignored as unmoving).
+    Any other screen that is not the field (a trainer's challenge, a dialog) is
+    cleared ([clear_screen], as a walk clears a battle) and the herd sweeps
+    again from where it stands. [max_sweeps] sweeps in a row without progress
+    fail [herd_stalled]. *)
 
 type look = {
   on_field : bool;

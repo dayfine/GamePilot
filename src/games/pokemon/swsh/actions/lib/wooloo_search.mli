@@ -6,11 +6,12 @@
     and on the look after a count it has read only once. A count holds once two
     reads in a row agree (or a read agrees with the count held); the herd keeps
     the last such count (the first is the count the pen started at, 00/20 when
-    the pen is new). When the board says Wooloo are left and 3 looks in a row
-    show no wool to chase, the herd searches: it starts a new sweep, which walks
-    back to the pen's south end and up its lanes from there, rather than walking
-    on toward the mat. The search ends when wool shows again. A board never read
-    leaves the herd as it was; the pen's end stays its bales' fall. *)
+    the pen is new). A sweep that ends having seen no wool, with the board
+    saying Wooloo are left, does not end the pen as empty: the herd searches,
+    sweeping again from the pen's south end. A look without wool in the middle
+    of a sweep changes nothing (the flock is often out of view while it is
+    chased). The search ends when wool shows again. A board never read leaves
+    the herd as it was; the pen's end stays its bales' fall. *)
 
 type count = Swsh_readers.Wooloo_board.count
 (** The board's numbers. *)
@@ -25,7 +26,6 @@ type t = {
   last : count option;  (** The last count confirmed. *)
   pending : count option;  (** A count read once, not yet confirmed. *)
   since_read : int;  (** Looks since the board was last read. *)
-  empty_looks : int;  (** Looks in a row with no wool to chase. *)
   mode : mode;
 }
 (** The board as the herd knows it. *)
@@ -51,14 +51,17 @@ val left : t -> int option
 
 (** A change of mode, for the herd to act on. *)
 type change =
-  | Search  (** Start searching: a new sweep from the south end. *)
+  | Search  (** Start searching: sweep again from the south end. *)
   | Found  (** Wool shows again: herd it. *)
 
 val looked : t -> wool_in_view:bool -> t * change option
-(** Count a look by whether it shows wool to chase, and the mode it changes to,
-    if it does. *)
+(** Count a look, and [Found] when a search sees wool to chase. *)
+
+val swept : t -> saw_wool:bool -> t * change option
+(** A sweep ended: [Search] when it saw no wool and the board says Wooloo are
+    left. *)
 
 val change_line : t -> change -> string
 (** The log line of a change:
-    ["SwSh herd: search, 3 left and no wool in view: back to the south end."] or
-    ["SwSh herd: wool in view, herding (3 left)."]. *)
+    ["SwSh herd: search, 3 left and the sweep saw no wool: sweeping again from
+     the south end."] or ["SwSh herd: wool in view, herding (3 left)."]. *)
