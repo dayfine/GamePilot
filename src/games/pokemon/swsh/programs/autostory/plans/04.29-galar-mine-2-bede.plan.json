@@ -14,7 +14,7 @@
       {
         "id": "to_bede",
         "kind": "walk",
-        "why": "South-east down from the mouth, then east along the pool's south shore until Bede's scene starts. The scene takes the camera mid-walk, so the walk holds its time without the stall check.",
+        "why": "South-east down from the mouth, then east along the pool's south shore into Bede's sight, which starts his scene. His \"!\" shows with no text box until A, and the scene takes the camera mid-walk, so the walk holds its time without the stall check and the mash that follows opens his lines.",
         "args": {
           "legs": [
             [
@@ -26,7 +26,7 @@
               2500
             ]
           ],
-          "end": "dialog",
+          "end": "done",
           "style": "steer",
           "stall_check": false
         }
