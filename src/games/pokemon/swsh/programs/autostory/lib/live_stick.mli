@@ -1,6 +1,5 @@
 (** One stick tilt on the console: {!Switch.Stick_tilt.tilt} submitted through
-    the daemon, shared by the taxi's cursor nudges, the story's faces and the
-    gym's switch presses. *)
+    the daemon, its error turned into the caller's failure. *)
 
 val tilt :
   code:string ->
