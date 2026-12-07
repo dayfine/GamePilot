@@ -1,5 +1,9 @@
 (tests
- (names test_reader test_stall_detector test_wall_slide_detector)
+ (names
+  test_grace_clock
+  test_reader
+  test_stall_detector
+  test_wall_slide_detector)
  (libraries ounit2 matchers gamepilot.wire gamepilot.motion_flow)
  (preprocess
   (pps ppx_test_matcher ppx_deriving.show)))
