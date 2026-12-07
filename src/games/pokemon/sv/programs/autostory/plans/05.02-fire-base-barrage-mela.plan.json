@@ -1,0 +1,155 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "the fork's checkpoints 48 and 49 (AutoStory Segment 21, PokemonSV_AutoStory_Segment_21.cpp): the base's gate, the Star Barrage and Mela",
+    "notes": "Starts where 05.01 ends: outside the Team Star (Fire) base after Clive's and Cassiopeia's talk. Walks to the gate's bell, takes the barrage with the fork's Let's Go script, beats Mela and clears the talk after; ends in the open field outside the base. The fork's gate grunt battle does not come on this save: the bell's talk asks to start the barrage at once."
+  },
+  "checkpoint": {
+    "id": "05.02-fire-base-barrage-mela",
+    "title": "Fire base: Star Barrage and Mela",
+    "events": [
+      {
+        "id": "walk_to_gate",
+        "kind": "walk",
+        "why": "on foot to the bell in the middle of the base's gate, from the north-east (the bell reads at about (324, 327); the walls either side of it do not talk)",
+        "args": {
+          "map": "artazon_east_province",
+          "by": "on_foot",
+          "route": [
+            {
+              "name": "gate_north_east",
+              "to": [329, 322],
+              "radius": 3
+            },
+            {
+              "name": "gate_bell",
+              "to": [324, 327],
+              "radius": 2
+            }
+          ]
+        }
+      },
+      {
+        "id": "talk_at_bell",
+        "kind": "walk",
+        "why": "face the gate square on (south-west, as the minimap shows it there) and push into it pressing A, side-stepping along it between pushes, until the bell's talk: after the route the camera looks along the wall, so a camera-forward push runs past the bell. The fork battles a grunt at the gate first; on this save the bell's talk starts the barrage directly",
+        "args": {
+          "legs": [
+            [225, 200]
+          ],
+          "end": "talk_probe"
+        }
+      },
+      {
+        "id": "start_barrage",
+        "kind": "mash_button",
+        "why": "A through the bell's question (take on Team Star with the first three Pokemon) and its yes, on through the star transition into the gate's cutscene: the overworld shows for a moment between the question and the transition, so a mash to the overworld stops there",
+        "args": {
+          "button": "A",
+          "duration_ms": 12000,
+          "wait_ms": 0
+        }
+      },
+      {
+        "id": "barrage_tutorial",
+        "kind": "mash_until_overworld",
+        "why": "A through the cutscene's talk (Clive's Let's Go tip) to the barrage's overworld, as the fork's clear_dialog to the overworld",
+        "args": {}
+      },
+      {
+        "id": "barrage",
+        "kind": "star_barrage",
+        "why": "the fork's Let's Go script under its no-minimap watcher (30 Pok\u00e9mon to beat)",
+        "args": {
+          "steps": [
+            ["face", 216.8],
+            ["hold", 2400],
+            ["lets_go"],
+            ["face", 157.2],
+            ["hold", 2400],
+            ["lets_go"],
+            ["face", 259.2],
+            ["hold", 2400],
+            ["lets_go"],
+            ["hold", 3200],
+            ["face", 247.1],
+            ["hold", 2400],
+            ["lets_go"],
+            ["face", 211.0],
+            ["hold", 3200],
+            ["lets_go"],
+            ["face", 349.1],
+            ["hold", 3200],
+            ["face", 313.0],
+            ["hold", 3200],
+            ["lets_go"],
+            ["face", 238.0],
+            ["hold", 3200],
+            ["lets_go"],
+            ["face", 247.1],
+            ["hold", 4000],
+            ["lets_go"],
+            ["face", 187.0],
+            ["hold", 3200],
+            ["face", 138.3],
+            ["hold", 1600],
+            ["lets_go"],
+            ["face", 98.7],
+            ["hold", 2400],
+            ["lets_go"],
+            ["face", 74.7],
+            ["hold", 3200],
+            ["face", 63.2],
+            ["hold", 2400],
+            ["lets_go"],
+            ["face", 35.7],
+            ["hold", 3200],
+            ["lets_go"],
+            ["face", 59.8],
+            ["hold", 4800],
+            ["lets_go"],
+            ["face", 47.7],
+            ["hold", 3200],
+            ["lets_go"]
+          ],
+          "lets_go_wait_ms": 8000,
+          "end_wait_ms": 20000
+        }
+      },
+      {
+        "id": "boss_title_card",
+        "kind": "mash_button",
+        "why": "B through the grunt's line on a black screen and Mela's title card: the card's yellow name over dark rows reads as the battle's party list, which stops the battle step",
+        "args": {
+          "button": "B",
+          "duration_ms": 30000,
+          "wait_ms": 1000
+        }
+      },
+      {
+        "id": "boss_battle",
+        "time_limit_s": 900,
+        "kind": "trainer_battle",
+        "why": "Team Star (Fire)'s boss, Mela, as the fork's clear_dialog to the battle and run_trainer_battle_press_A",
+        "args": {
+          "confirm_intro": true
+        }
+      },
+      {
+        "id": "after_boss",
+        "kind": "mash_until_overworld",
+        "why": "the talk after the boss, as the fork's mash of A to the overworld (360 tries)",
+        "args": {}
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control outside the base"
+      }
+    ]
+  }
+}

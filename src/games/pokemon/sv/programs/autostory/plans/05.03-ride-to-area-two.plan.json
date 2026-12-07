@@ -6,10 +6,10 @@
     "phase": "testing",
     "retries": 1,
     "source": "the fork's checkpoint 49 (AutoStory Segment 21, PokemonSV_AutoStory_Segment_21.cpp), as a route by dev/maps/sv_route_plan.py on artazon_east_province",
-    "notes": "Starts where 05.03 ends: outside the Team Star (Fire) base after Mela's talk. Rides the route planner's road north-west, over the bridge across the river (as the fork's marker 5 on the bridge's far side) and east to the East Province (Area Two) Pokecenter (about (234, 36)), and registers its flypoint, as the fork's checkpoint 49 ends. Where it differs: the fork walks on foot from map marker to map marker, set from the Pokecenter's icon as a landmark; this rides the road. The road north of the bridge runs within 20 px of the map's top edge, where the reference map saw nothing north of y 16 (x 202 to 260)."
+    "notes": "Starts where 05.02 ends: in the open field outside the Team Star (Fire) base after Mela's talk. Rides the route planner's road north-west, over the bridge across the river (as the fork's marker 5 on the bridge's far side) and east to the East Province (Area Two) Pokecenter (about (234, 36)), and registers its flypoint, as the fork's checkpoint 49 ends. Where it differs: the fork walks on foot from map marker to map marker, set from the Pokecenter's icon as a landmark; this rides the road. The road north of the bridge runs within 20 px of the map's top edge, where the reference map saw nothing north of y 16 (x 202 to 260)."
   },
   "checkpoint": {
-    "id": "05.04-ride-to-area-two",
+    "id": "05.03-ride-to-area-two",
     "title": "Ride to East Province (Area Two) Pokecenter",
     "events": [
       {
