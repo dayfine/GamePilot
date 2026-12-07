@@ -1,35 +1,10 @@
 (** What [plza.claim-gifts] decides: which of the catalog's gifts a run claims,
     where each one's Pokémon must be after it, and how each gift came out. Its
-    plan's events are these game actions, in order, sharing one {!run}:
-
-    - [gifts_start]: today's date (UTC, the run's input) and the catalog
-      printed; the main menu opened and the party read ({!party}). A party of
-      five or six with full HP is needed.
-    - [settle_boxes]: the Boxes opened on Box 1 and closed there
-      ({!Gift_boxes.settle}), with the slots of the Pokémon gifts not past their
-      last day nor received in HOME: a gift an earlier run left in party slot 6
-      is moved to the first of them that is empty, and each is read and logged.
-      Box 1 is then the box the game puts a gift in when the party is full; with
-      five, the first gift received lands in party slot 6.
-    - [claim_gifts]: each gift in the catalog's order. A gift whose last day is
-      before today is skipped, with a log line; a HOME gift is not supported
-      yet; any other is claimed ({!Gift_claim.claim}). One the game says was
-      received or its code used before is already received; one not received is
-      failed and the run goes on to the next one, unless the main menu is lost
-      ([screen_lost]: the gifts after it are not tried).
-    - [check_gift_slots]: the Boxes settled again with the slots of the Pokémon
-      gifts received now, the one in party slot 6 moved to the first empty one;
-      each must then hold a Pokémon, and must not have held one when
-      [settle_boxes] read it (the player's own Pokémon, or a gift received
-      before), else [gifts_not_in_place] names each such gift (it fails) and the
-      run stops before the save.
-    - [save_progress]: saved when any gift was received or a Pokémon moved
-      ({!Save_progress}).
-    - [report_gifts]: one line a gift (id, name, how, last day, outcome);
-      [gifts_failed] naming each gift that failed.
-
-    Every failure repeats: a retry would reload the latest autosave and lose the
-    gifts not yet saved. Ours: the fork has no Mystery Gift program. *)
+    plan's events are six game actions, in order, sharing one {!run}:
+    [gifts_start], [settle_boxes], [claim_gifts], [check_gift_slots],
+    [save_progress] and [report_gifts]. Every failure repeats: a retry would
+    reload the latest autosave and lose the gifts not yet saved. Ours: the fork
+    has no Mystery Gift program. *)
 
 (** The party, as the main menu's cards show it. *)
 type party =

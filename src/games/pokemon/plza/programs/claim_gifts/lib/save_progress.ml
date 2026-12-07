@@ -20,6 +20,8 @@ let menu_ms = 5000
 (* B out of the dialog, then a wait before it is opened again: the current
    time stands still while the dialog is open. *)
 let close_a_while : T.t = { button = B; hold_ms = 100; cooldown_ms = 15_000 }
+
+(* Six reopens of 15 s: past a minute. *)
 let max_reopens = 6
 
 let held ~timeout_ms read =
@@ -80,6 +82,10 @@ let menu_back () =
     (held ~timeout_ms:menu_ms (fun m ->
          if R.highlighted m <> None then Some () else None))
 
+(* The game may have saved in the minute the dialog opens in, and a save then
+   leaves "Last Saved" as it was: so the minute is waited for. The two times are
+   set in different types and sizes, so only "Last Saved" is compared, before
+   and after. *)
 let save ~log =
   let* before, now = times ~what:"no SAVE dialog; nothing saved" in
   let* () = next_minute ~log now in

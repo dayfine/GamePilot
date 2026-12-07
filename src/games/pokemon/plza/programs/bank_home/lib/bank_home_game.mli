@@ -1,13 +1,9 @@
 (** [pokemon_home.bank-plza]'s checkpoints as a game of the checkpoint engine
-    ({!Plza_engine}): one game action, [bank_in_home], which opens Pokémon HOME
-    on Legends: Z-A from the Switch's HOME menu, moves the gift catalog's
-    Pokémon ({!Catalog_moves}) from the game's box to their HOME boxes, saves
-    HOME and closes it ({!Pokemon_home.Home_bank}). Pokémon HOME's save banner,
-    then its main menu or saved banner, is the checkpoint's end check, inside
-    the action.
-
-    Its start check ({!start_check}) finds Legends: Z-A's tile on the Switch's
-    HOME menu. Not in the fork, which banks nothing in Pokémon HOME. *)
+    ({!Plza_engine}): one action, [bank_in_home], opens Pokémon HOME on Legends:
+    Z-A from the Switch's HOME menu, moves the gift catalog's Pokémon
+    ({!Catalog_moves}) to their HOME boxes, saves HOME and closes it
+    ({!Pokemon_home.Home_bank}); HOME's save banner is the end check, inside the
+    action. Not in the fork, which banks nothing in Pokémon HOME. *)
 
 type templates = {
   home : Pokemon_home.Home_bank.templates;
@@ -27,11 +23,9 @@ val check_plan : Plza_engine.Plan.t -> (unit, string) result
 
 val start_check :
   log:(string -> unit) -> templates -> (unit, Engine_run.Failure.cause) result
-(** From anywhere the HOME button reaches the Switch's HOME menu: HOME (100 ms,
-    released 1 s) to the first tile, then Right (80 ms, released 600) along the
-    row, each tile's title read for 1.5 s, up to 8 tiles
-    ({!Switch.Home_title.find_tile}); the cursor is left on Legends: Z-A's tile,
-    or [home_tile_not_found] (repeats). *)
+(** From anywhere, HOME and then Right along the Switch's HOME menu, up to 8
+    tiles ({!Switch.Home_title.find_tile}), to Legends: Z-A's tile, the cursor
+    left there; else [home_tile_not_found] (repeats). *)
 
 val make :
   log:(string -> unit) ->
