@@ -72,7 +72,16 @@
 # its Yes/No and message, the forget prompt, the forget list and its Yes/No,
 # the messages after, and the moves page with the move learned) probed with the
 # remember_moves event's readers (write_probe_spec.exe remember-moves), shifted
-# as the radar's.
+# as the radar's. And
+# fixtures/battle-menu.probes.jsonl and its .shifted.probes.jsonl:
+# images/battle-menu (console A's battle menus over South Province (Area
+# Three)'s orange sand, the two 1080p failure frames of 99.91 testing-48 and
+# 49, 2026-12-06, and 640-wide run frames: Scarlet's menu in the Olive Roll
+# arena and on its rainy ground, Violet's in Cortondo's gym and a field, and
+# no menu over Katy's floor and the sand; PNG, each redacted to the probed
+# boxes by redact_frame.py with KEEP 'sv\.battle_') probed with Battle_menu's
+# and Battle_move_menu's rows (write_probe_spec.exe battle-menu), shifted as
+# the radar's.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -264,3 +273,16 @@ cp "$here"/images/remember-moves/*.jpg "$rm_dir"
   "$rm_dir/shifted" $(ls *.jpg))
 (cd "$rm_dir/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/remember-moves.shifted.probes.jsonl"
+
+bm="$work/battle-menu"
+mkdir -p "$bm/shifted"
+for dir in "$bm" "$bm/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" battle-menu > "$dir/spec.json"
+done
+cp "$here"/images/battle-menu/*.png "$bm"
+(cd "$bm" && "$tool" --spec spec.json --viewport native $(ls *.png)) \
+  > "$here/fixtures/battle-menu.probes.jsonl"
+(cd "$here/images/battle-menu" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$bm/shifted" $(ls *.png))
+(cd "$bm/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
+  > "$here/fixtures/battle-menu.shifted.probes.jsonl"

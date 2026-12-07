@@ -11,6 +11,7 @@ let layout : Battle_slot_menu.layout =
     min_navy = 3;
     require_all_rows = true;
     require_slot_0 = false;
+    dark_even_rows = true;
   }
 
 let probes ~picture = Battle_slot_menu.probes layout ~picture

@@ -10,6 +10,7 @@ type layout = {
   min_navy : int;
   require_all_rows : bool;
   require_slot_0 : bool;
+  dark_even_rows : bool;
 }
 
 let id_of layout slot = Printf.sprintf "%s.%d" layout.id_prefix slot
@@ -66,9 +67,30 @@ let is_lit_navy (c : Wire.rgb) =
   && c.g -. c.r >= lit_g_over_r
   && c.b -. c.g >= lit_b_over_g
 
+(* Over South Province (Area Three)'s orange sand (99.91, Scarlet, console A,
+   2026-12-06, two wild battles) the rows lose their blue altogether: (78, 80,
+   82) to (76, 68, 69), even or a little red, so no channel order holds. What
+   stays is a dark, even patch: no channel above 90, the channels within 11 of
+   each other (24 as the menu fades), the stddevs summing to at most 9.1 over
+   795 such rows of those runs' wire logs. Katy's grey-red floor
+   ((82, 61, 63), (76, 68, 77)) is as dark, but its texture sums to 21.5 or
+   more in the same column (414 samples, 02.08's runs), so the stddev keeps it
+   out where the hue no longer can. *)
+let dark_max = 125.
+let dark_spread_max = 32.
+let dark_stddev_max = 15.
+
+let is_dark_even (s : Switch.Solid_color.stats) =
+  let hi = Float.max s.mean.r (Float.max s.mean.g s.mean.b)
+  and lo = Float.min s.mean.r (Float.min s.mean.g s.mean.b) in
+  hi <= dark_max
+  && hi -. lo <= dark_spread_max
+  && Switch.Solid_color.sum s.stddev <= dark_stddev_max
+
 let is_unselected layout (s : Switch.Solid_color.stats) =
   (is_navy s.mean || is_lit_navy s.mean)
   && Switch.Solid_color.sum s.stddev <= layout.navy_stddev_max
+  || (layout.dark_even_rows && is_dark_even s)
 
 let is_row layout = function
   | Some s -> is_selected s || is_unselected layout s
