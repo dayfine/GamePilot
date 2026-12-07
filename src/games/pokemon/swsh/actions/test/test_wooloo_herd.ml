@@ -936,11 +936,13 @@ let test_flock_start_frame _ =
   with
   | None -> assert_failure "no target on the flock's frame"
   | Some target ->
+      (* Within a pixel: its centre can end in .5, which printf rounds
+         differently on Windows. *)
       let m = Push.move_toward ~player target in
+      let near a b = Float.abs (a -. b) <= 1. in
       assert_that
-        (Printf.sprintf "(%.0f, %.0f) %s" target.x target.y
-           (Push.kind_name m.kind))
-        (equal_to ~printer:Fun.id "(966, 340) push")
+        (near target.x 966., near target.y 340., Push.kind_name m.kind)
+        (equal_to (true, true, "push"))
 
 let () =
   run_test_tt_main
