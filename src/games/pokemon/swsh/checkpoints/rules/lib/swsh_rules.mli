@@ -112,6 +112,9 @@ module Action : sig
         (** Tap the right stick until the far landmark the plan declares sits
             where the next leg needs it: the closed-loop aim before a leg too
             narrow for {!Turn_camera} alone. *)
+    | Herd_wooloo of herd
+        (** Push Wooloo north onto the mat of Turffield's Gym mission until the
+            pen is full ({!Swsh_actions.Wooloo_herd}). *)
 
   include Engine_rules.ACTION with type t := t
 end

@@ -184,6 +184,21 @@ let align_camera ~where args =
   | Ok () -> Ok (T.Action.Align_camera { landmark })
   | Error detail -> F.error "%s%s" where detail
 
+let herd_fields = [ "side" ]
+
+let herd_side ~where args =
+  let* name = F.string_opt ~where "side" args in
+  match name with
+  | None -> Ok None
+  | Some "west" -> Ok (Some T.West)
+  | Some "east" -> Ok (Some T.East)
+  | Some _ -> F.error "%sside must be west or east." where
+
+let herd_wooloo ~where args =
+  let* () = known_fields_only ~where herd_fields args in
+  let+ side = herd_side ~where args in
+  T.Action.Herd_wooloo { side }
+
 let action_of_plan ~game:_ = function
   | "walk" -> Some walk
   | "walk_clearing_battles" -> Some walk_clearing_battles
@@ -192,6 +207,7 @@ let action_of_plan ~game:_ = function
   | "open_menu" -> Some open_menu
   | "turn_camera" -> Some turn_camera
   | "align_camera" -> Some align_camera
+  | "herd_wooloo" -> Some herd_wooloo
   | _ -> None
 
 module End =

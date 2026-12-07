@@ -10,6 +10,7 @@ type game_steps = {
     (unit, Engine_run.Failure.cause) result;
   open_menu : unit -> (unit, Engine_run.Failure.cause) result;
   align_camera : Camera_aim.landmark -> (unit, Engine_run.Failure.cause) result;
+  herd_wooloo : Swsh_rules.herd -> (unit, Failure.cause) result;
   load_map : string -> (Pokemon_waypoint.Waypoint_map.t, string) result;
   game_actions : (string * Swsh_engine.Game.game_action) list;
   read_position : unit -> Swsh_engine.Pose.observed option;
@@ -244,6 +245,7 @@ let run_own steps _ : Swsh_rules.Action.t -> _ = function
   | Open_menu -> steps.open_menu ()
   | Turn_camera { x; hold_ms } -> turn_camera steps ~x ~hold_ms
   | Align_camera { landmark } -> steps.align_camera landmark
+  | Herd_wooloo herd -> steps.herd_wooloo herd
 
 let checkpoint_game_steps steps : Swsh_engine.Game.t =
   {

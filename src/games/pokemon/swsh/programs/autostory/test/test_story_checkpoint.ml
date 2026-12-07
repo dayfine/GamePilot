@@ -104,6 +104,7 @@ let run ?(start = route) ?(finish = entrance) ?(free = true)
           (fun ~flee:_ ~b_after_a:_ ~timeout_ms:_ -> unsupported "mash");
         open_menu = (fun () -> unsupported "open_menu");
         align_camera = (fun _ -> unsupported "align_camera");
+        herd_wooloo = (fun _ -> unsupported "herd_wooloo");
         game_actions = [];
         run_builtin;
         save = (fun () -> unsupported "save");
@@ -239,6 +240,7 @@ let test_use_potion () =
         (fun ~flee:_ ~b_after_a:_ ~timeout_ms:_ -> unsupported "mash");
       open_menu = (fun () -> unsupported "open_menu");
       align_camera = (fun _ -> unsupported "align_camera");
+      herd_wooloo = (fun _ -> unsupported "herd_wooloo");
       game_actions = [ ("use_potion", fun _ _ -> Menu.use_potion menu_steps) ];
       load_map = (fun _ -> Error "no maps");
       read_position = (fun () -> None);
@@ -312,6 +314,7 @@ let test_walk_clearing_battles_dialog_on_the_way () =
           Ok ());
       open_menu = (fun () -> Ok ());
       align_camera = (fun _ -> Ok ());
+      herd_wooloo = (fun _ -> Ok ());
       game_actions = [];
       load_map = (fun _ -> Error "no maps");
       read_position = (fun () -> None);
@@ -418,6 +421,7 @@ let test_walk_clearing_battles_endpoint_during_stall () =
             Ok ());
         open_menu = (fun () -> Ok ());
         align_camera = (fun _ -> Ok ());
+        herd_wooloo = (fun _ -> Ok ());
         game_actions = [];
         load_map = (fun _ -> Error "no maps");
         read_position = (fun () -> None);
@@ -511,6 +515,7 @@ let run_wall_walk ~clear_battles ~confirm_results ~race_batches walk =
           Ok ());
       open_menu = (fun () -> unsupported "open_menu");
       align_camera = (fun _ -> unsupported "align_camera");
+      herd_wooloo = (fun _ -> unsupported "herd_wooloo");
       game_actions = [];
       load_map = (fun _ -> Error "no maps");
       read_position = (fun () -> None);
