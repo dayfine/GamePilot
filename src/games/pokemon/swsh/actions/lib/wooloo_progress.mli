@@ -45,8 +45,8 @@ val lost_sight : t -> t
 (** No target this step. *)
 
 val sighting : t -> Wooloo_push.point -> t
-(** The step's target is here: [still] goes up if it is where the last one was
-    (within 40 px), else back to 0. *)
+(** The step's target is here: [still] goes up if it is where the last one was,
+    else back to 0. *)
 
 val chasing : t -> t
 (** This step chases the target {!sighting} saw: counted as wool seen. *)
@@ -56,11 +56,11 @@ val saw_wool : t -> t
     ahead, or the chase is off for now): counted as wool seen. *)
 
 val stuck : t -> bool
-(** The target has stayed at its spot for 4 steps. *)
+(** The target has stayed at its spot long enough to blacklist. *)
 
 val avoid : t -> step:int -> Wooloo_push.point -> t
-(** Blacklist this spot from [step] for 15 steps, take the steps spent on it off
-    the wool seen, and forget the target. *)
+(** Blacklist this spot from [step] for {!blacklist_steps}, take the steps spent
+    on it off the wool seen, and forget the target. *)
 
 val blacklist_steps : int
 (** How many steps a spot stays blacklisted. *)
@@ -69,7 +69,7 @@ val expire : t -> step:int -> t
 (** Drop the spots whose time is up at [step]. *)
 
 val avoids : t -> Swsh_readers.Wooloo_flock.blob -> bool
-(** Whether a blob is within 120 px of a blacklisted spot. *)
+(** Whether a blob is near a blacklisted spot. *)
 
 val moved : t -> Wooloo_push.point -> pushing:bool -> t
 (** The step moved toward a target at this spot, pushing it or not. *)

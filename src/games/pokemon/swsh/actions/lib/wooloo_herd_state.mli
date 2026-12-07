@@ -1,5 +1,5 @@
 (** Sword and Shield, Turffield's Gym mission: where a herd stands
-    ({!Wooloo_herd}), between its steps. New code, no fork counterpart. *)
+    ([Wooloo_herd]), between its steps. New code, no fork counterpart. *)
 
 type t = {
   step : int;  (** Steps taken. *)

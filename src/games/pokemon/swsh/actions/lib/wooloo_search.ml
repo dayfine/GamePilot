@@ -2,7 +2,6 @@ type count = Swsh_readers.Wooloo_board.count
 type mode = Herding | Searching
 
 type t = {
-  first : count option;
   last : count option;
   pending : count option;
   since_read : int;
@@ -12,7 +11,6 @@ type t = {
 
 let start =
   {
-    first = None;
     last = None;
     pending = None;
     since_read = 0;
@@ -20,11 +18,11 @@ let start =
     mode = Herding;
   }
 
+(* Looks without the held count gaining before the herd searches: a lone
+   Wooloo chased while the rest sit out of view. *)
 let stale_steps = 60
 
-(* Read every 4 looks and on every look with the mat in view. A count at or
-   above the one held holds at once; a drop (a Yamper drove Wooloo off the mat)
-   only once read twice in a row. *)
+(* Read the board every few looks, and on every look with the mat in view. *)
 let read_every = 4
 
 let due t ~mat_in_view =
@@ -38,14 +36,12 @@ let unconfirmed_line (c : count) =
   Printf.sprintf "SwSh herd: board %d/%d read once; waiting for a second read."
     c.herded c.total
 
-let confirmed t c =
-  let first = if t.first = None then Some c else t.first in
+let confirmed t (c : count) =
   let gained =
     match t.last with Some l -> c.herded > l.herded | None -> true
   in
   let since_gain = if gained then 0 else t.since_gain in
-  ( { t with first; last = Some c; pending = None; since_gain },
-    Some (read_line c) )
+  ({ t with last = Some c; pending = None; since_gain }, Some (read_line c))
 
 (* Counts only go up in normal play: a read below the count held (a Yamper
    drove Wooloo off the mat) needs a second read to hold. *)

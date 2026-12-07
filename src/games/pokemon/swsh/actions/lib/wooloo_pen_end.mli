@@ -34,7 +34,7 @@ val start : t
 
 val moved : t -> heading_deg:float -> moved_ms:float -> t
 (** After a hold toward a heading that moved for [moved_ms]: the player faces
-    north when it went north and moved at least 100 ms. *)
+    north when it went north and moved. *)
 
 val note : t -> sight -> t
 (** After a look. *)

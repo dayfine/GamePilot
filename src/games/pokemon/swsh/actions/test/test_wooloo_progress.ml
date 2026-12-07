@@ -25,6 +25,8 @@ let count = equal_to ~printer:string_of_int
 
 (* The pen's end. *)
 
+let flag = equal_to ~printer:string_of_bool
+let left = equal_to ~printer:(Option.fold ~none:"unread" ~some:string_of_int)
 let reason = equal_to ~printer:(Option.value ~default:"none")
 
 let sight ?(bales = false) ?(bales_far = false) ?(falling = false)
@@ -103,7 +105,9 @@ let test_progress_rolled_and_fewer _ =
   let t = Progress.sweep_started t in
   assert_that t.sweeps_since_progress (count 1);
   let t = Progress.note_look t [ wool 1. 1. ] in
-  assert_that (t.since_progress, t.sweeps_since_progress) (equal_to (0, 0))
+  assert_that
+    (t.since_progress, t.sweeps_since_progress)
+    (equal_to ~printer:(fun (a, b) -> Printf.sprintf "%d, %d" a b) (0, 0))
 
 let test_progress_blacklist _ =
   let at : Push.point = { x = 1000.; y = 700. } in
@@ -111,14 +115,14 @@ let test_progress_blacklist _ =
     if n = 0 then t else sight (Progress.sighting t at) (n - 1)
   in
   let t = sight (Progress.moved Progress.start at ~pushing:false) 3 in
-  assert_that (Progress.stuck t) (equal_to false);
+  assert_that (Progress.stuck t) (flag false);
   let t = Progress.sighting t at in
-  assert_that (Progress.stuck t) (equal_to true);
+  assert_that (Progress.stuck t) (flag true);
   let t = Progress.avoid t ~step:5 at in
-  assert_that (Progress.avoids t (wool 1080. 650.)) (equal_to true);
-  assert_that (Progress.avoids t (wool 500. 300.)) (equal_to false);
+  assert_that (Progress.avoids t (wool 1080. 650.)) (flag true);
+  assert_that (Progress.avoids t (wool 500. 300.)) (flag false);
   let t = Progress.expire t ~step:(5 + Progress.blacklist_steps) in
-  assert_that (Progress.avoids t (wool 1000. 700.)) (equal_to false)
+  assert_that (Progress.avoids t (wool 1000. 700.)) (flag false)
 
 let test_progress_seen _ =
   (* Five steps on one unmoving target, then blacklisted: none of them count
@@ -147,22 +151,23 @@ let board_reads reads =
 
 let test_board_gain_holds_at_once _ =
   (* 0, 14, 20: each read at or above the count held holds at once. *)
-  let t, lines = board_reads [ 0; 14; 20 ] in
-  assert_that (Search.left t) (equal_to (Some 0));
+  let left_after reads = Search.left (fst (board_reads reads)) in
+  assert_that (left_after [ 0 ]) (left (Some 20));
+  assert_that (left_after [ 0; 14 ]) (left (Some 6));
+  assert_that (left_after [ 0; 14; 20 ]) (left (Some 0))
+
+let test_board_read_line _ =
+  let _, lines = board_reads [ 14 ] in
   assert_that lines
-    (equal_to
-       [
-         "SwSh herd: board 0/20, 20 left.";
-         "SwSh herd: board 14/20, 6 left.";
-         "SwSh herd: board 20/20, 0 left.";
-       ])
+    (equal_to ~printer:(String.concat " | ")
+       [ "SwSh herd: board 14/20, 6 left." ])
 
 let test_board_drop_needs_two_reads _ =
   (* 5, then 3 once: still 5 held; 3 again: a drop read twice holds. *)
   let once, _ = board_reads [ 5; 3 ] in
-  assert_that (Search.left once) (equal_to (Some 15));
+  assert_that (Search.left once) (left (Some 15));
   let twice, _ = board_reads [ 5; 3; 3 ] in
-  assert_that (Search.left twice) (equal_to (Some 17))
+  assert_that (Search.left twice) (left (Some 17))
 
 let () =
   run_test_tt_main
@@ -174,6 +179,7 @@ let () =
            "progress blacklist" >:: test_progress_blacklist;
            "progress seen" >:: test_progress_seen;
            "board gain holds at once" >:: test_board_gain_holds_at_once;
+           "board read line" >:: test_board_read_line;
            "board drop needs two reads" >:: test_board_drop_needs_two_reads;
            "pen end: wool left" >:: test_pen_end_wool_left;
          ])

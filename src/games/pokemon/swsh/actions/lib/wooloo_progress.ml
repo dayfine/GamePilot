@@ -28,10 +28,10 @@ let start =
     on_target = 0;
   }
 
-(* A target within this of the last step's target is the same one, unmoved. *)
-(* The camera follows the player, so a target at the same spot on screen step
-   after step has not moved relative to the player: after 4 such steps its
-   spot is ignored for 15. *)
+(* A target within this of the last step's target is the same one, unmoved:
+   the camera follows the player, so it has not moved relative to the player.
+   After [blacklist_after] such steps its spot is ignored for
+   [blacklist_steps]. *)
 let still_px = 40.
 
 (* A blacklisted spot hides the blobs within this of it. *)

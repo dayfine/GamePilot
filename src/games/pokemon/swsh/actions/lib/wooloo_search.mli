@@ -1,6 +1,6 @@
 (** Sword and Shield, Turffield's Gym mission: the count board
     ({!Swsh_readers.Wooloo_board}) and the herd's search for wool out of view.
-    While the board says Wooloo are left, a sweep that saw none, or 60 steps
+    While the board says Wooloo are left, a sweep that saw none, or a long while
     without the count gaining, sends the herd to the pen's south end, not
     chasing, to sweep again. A board never read changes nothing. New code, no
     fork counterpart. *)
@@ -14,7 +14,6 @@ type mode =
   | Searching  (** Gone back south for wool the board says is left. *)
 
 type t = {
-  first : count option;  (** The first count read. *)
   last : count option;  (** The last count confirmed. *)
   pending : count option;  (** A count read once, not yet confirmed. *)
   since_read : int;  (** Looks since the board was last read. *)
@@ -50,7 +49,7 @@ type change =
   | Found  (** Wool shows again: herd it. *)
 
 val looked : t -> wool_in_view:bool -> to_south_end:bool -> t * change option
-(** Count a look: [Stale] when the held count has not gained in 60 looks while
+(** Count a look: [Stale] when the held count has not gained in a long while and
     Wooloo are left; [Found] when a search, no longer walking to the south end
     ([to_south_end]), sees wool to chase. *)
 

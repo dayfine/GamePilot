@@ -1,5 +1,5 @@
 (** Sword and Shield, Turffield's Gym mission: the herd's log lines
-    ({!Wooloo_herd}). New code, no fork counterpart. *)
+    ([Wooloo_herd]). New code, no fork counterpart. *)
 
 val tally :
   sweeps:int ->
