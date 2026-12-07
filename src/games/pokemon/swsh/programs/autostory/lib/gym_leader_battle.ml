@@ -18,6 +18,7 @@ let walk_in walk_ms : Swsh_rules.walk =
     stall_check = false;
     wait_before_ms = 0;
     earliest_end_ms = 0;
+    area = None;
   }
 
 let run steps ~walk_ms ~timeout_ms =
