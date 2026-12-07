@@ -448,7 +448,77 @@ let test_use_next_after_a_ball () =
     ];
   assert_eq "the catch's end only after the battle" !ends 1
 
+(* Best_ball.pick ranks Poké Balls by catch rate: Master > Ultra > Great >
+   Poké > Luxury > Premier. *)
+let test_best_ball_pick () =
+  assert_eq "master over ultra"
+    (Best_ball.pick [ "POKé BALL"; "ULTRA BALL"; "MASTER BALL" ])
+    (Some "master-ball");
+  assert_eq "ultra over great"
+    (Best_ball.pick [ "GREAT BALL"; "ULTRA BALL"; "POKé BALL" ])
+    (Some "ultra-ball");
+  assert_eq "great over luxury"
+    (Best_ball.pick [ "LUXURY BALL"; "GREAT BALL" ])
+    (Some "great-ball");
+  assert_eq "unranked ball returns None" (Best_ball.pick [ "NET BALL" ]) None;
+  assert_eq "empty pocket returns None" (Best_ball.pick []) None
+
+(* Purple PSN badge mixed with the foe box's cream. *)
+let psn_rgb = (180., 110., 190.)
+
+(* Poisoned shiny before Spore lands: throws the best ball first, then goes on
+   with the normal policy if it breaks free; falls back to ball_row when
+   throw_best_ball returns false. *)
+let test_poisoned_shiny_best_ball () =
+  let policy =
+    {
+      (Battle_catch_steps.spore_ball_policy ~ball_name:"luxury-ball" ()) with
+      Catch_state.first_ball_on_other_status = Some Best_ball.name;
+    }
+  in
+  let psn_frame =
+    status_frame ~foe_filled:10 ~player_filled:10 ~status_rgb:psn_rgb
+  in
+  let events = [ B.Action_menu; B.Action_menu; B.Battle_over ] in
+  let battle, get_actions = make_fake_battle events in
+  let best_calls = ref 0 in
+  let throw_best_ball () =
+    incr best_calls;
+    true
+  in
+  let outcome, _ =
+    run_with_hud [ psn_frame; psn_frame ] (fun () ->
+        Catch_runner.run
+          (Battle_catch_steps.make ~battle ~catch_end:caught_end
+             ~throw_best_ball test_cfg)
+          policy)
+  in
+  assert_eq "poisoned shiny caught on second ball" outcome
+    (Catch_runner.Caught
+       { turns = 2; balls_thrown = 2; switches = 0; heals = 0 });
+  assert_eq "best ball thrown once" !best_calls 1;
+  assert_eq "second throw uses default ball_row" (get_actions ())
+    [ Item (Bag.Poke_balls, 2, None) ];
+  let battle2, get_actions2 =
+    make_fake_battle [ B.Action_menu; B.Battle_over ]
+  in
+  let outcome2, _ =
+    run_with_hud [ psn_frame ] (fun () ->
+        Catch_runner.run
+          (Battle_catch_steps.make ~battle:battle2 ~catch_end:caught_end
+             ~throw_best_ball:(fun () -> false)
+             test_cfg)
+          policy)
+  in
+  assert_eq "fallback to ball_row catches" outcome2
+    (Catch_runner.Caught
+       { turns = 1; balls_thrown = 1; switches = 0; heals = 0 });
+  assert_eq "fallback throws ball_row" (get_actions2 ())
+    [ Item (Bag.Poke_balls, 2, None) ]
+
 let () =
+  test_best_ball_pick ();
+  test_poisoned_shiny_best_ball ();
   test_battle_over_after_throw_asks_the_end ();
   test_use_next_after_a_ball ();
   test_phase1_hurt_sleeper_throws ();

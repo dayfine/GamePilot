@@ -80,6 +80,7 @@ let kyogre_policy : Catch_state.policy =
     wall = Some { slot = 3; heal_move_slot = Some 4; hp_floor = 0.45 };
     ball_name = "Luxury Ball";
     fallback_ball = None;
+    first_ball_on_other_status = None;
     max_balls = 50;
     foe_hp_target = 0.15;
     foe_hp_rechip = 0.35;
@@ -103,6 +104,7 @@ let groudon_policy : Catch_state.policy =
     wall = Some { slot = 6; heal_move_slot = None; hp_floor = 0.40 };
     ball_name = "Luxury Ball";
     fallback_ball = None;
+    first_ball_on_other_status = None;
     max_balls = 3;
     foe_hp_target = 0.15;
     foe_hp_rechip = 0.40;
@@ -125,6 +127,7 @@ let dex_policy : Catch_state.policy =
     wall = None;
     ball_name = "Ultra Ball";
     fallback_ball = None;
+    first_ball_on_other_status = None;
     max_balls = 20;
     foe_hp_target = 0.15;
     foe_hp_rechip = 0.35;
@@ -465,6 +468,7 @@ let test_lead_tank_chip_then_false_swipe_and_balls _ =
       wall = Some { slot = 6; heal_move_slot = None; hp_floor = 0.40 };
       ball_name = "Luxury Ball";
       fallback_ball = None;
+      first_ball_on_other_status = None;
       max_balls = 50;
       foe_hp_target = 0.15;
       foe_hp_rechip = 0.35;
@@ -535,6 +539,7 @@ let test_regression_fainted_swiper_and_status_pp _ =
       wall = Some { slot = 1; heal_move_slot = Some 1; hp_floor = 0.55 };
       ball_name = "Luxury Ball";
       fallback_ball = None;
+      first_ball_on_other_status = None;
       max_balls = 60;
       foe_hp_target = 0.15;
       foe_hp_rechip = 0.35;
@@ -981,6 +986,36 @@ let test_frozen_sleeper_throws _ =
     (are_actions ~msg:"Spore, then a ball"
        [ Cmd (Use_move 1); Cmd (Throw_ball "Luxury Ball") ])
 
+(* A shiny poisoned before Spore lands throws the best ball first, ahead of
+   chipping or setup, then goes on as before if it breaks free. *)
+let test_poisoned_shiny_throws_best_ball_first _ =
+  let policy =
+    { phase1_policy with first_ball_on_other_status = Some "best-ball" }
+  in
+  let state ?(balls_thrown = 0) foe_status : Catch_state.t =
+    {
+      (hurt_state ~active_slot:1 ~foe_hp:0.9 ~fainted:[] ~medicines:false) with
+      active_hp_ratio = Some 0.8;
+      foe_status = Some foe_status;
+      balls_thrown;
+    }
+  in
+  assert_that
+    (Catch_policy.decide policy (state Other_status))
+    (is_command ~msg:"poisoned at 0 balls: throw best ball first"
+       (Catch_state.Throw_ball "best-ball"));
+  assert_that
+    (Catch_policy.decide policy (state ~balls_thrown:1 Other_status))
+    (is_command ~msg:"after first throw: goes on to False Swiper"
+       (Catch_state.Switch_to 2));
+  assert_that
+    (Catch_policy.decide policy (state Healthy))
+    (is_command ~msg:"healthy: Spore first" (Catch_state.Use_move 1));
+  assert_that
+    (Catch_policy.decide policy (state Paralyzed))
+    (is_command ~msg:"paralyzed: does not trigger best ball"
+       (Catch_state.Switch_to 2))
+
 let () =
   run_test_tt_main
     ("catch"
@@ -988,6 +1023,8 @@ let () =
            "kyogre_full_flow" >:: test_kyogre_full_flow;
            "target kept by balls" >:: test_target_kept_by_balls;
            "frozen sleeper throws" >:: test_frozen_sleeper_throws;
+           "poisoned shiny throws best ball first"
+           >:: test_poisoned_shiny_throws_best_ball_first;
            "groudon_rest_and_forced_switch"
            >:: test_groudon_rest_and_forced_switch;
            "dex_throw_only" >:: test_dex_throw_only;

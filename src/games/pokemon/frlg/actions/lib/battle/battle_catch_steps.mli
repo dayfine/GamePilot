@@ -74,13 +74,14 @@ val default_phase2_slots : phase2_slots
 val make :
   ?battle:Frlg_readers.Bag_screen.pocket Pokemon_battle.Battle.game_steps ->
   ?catch_end:(balls_thrown:int -> Pokemon_catch.Catch_runner.event) ->
+  ?throw_best_ball:(unit -> bool) ->
   ?log:(string -> unit) ->
   config ->
   Pokemon_catch.Catch_runner.game_steps
 (** Build FRLG {!Pokemon_catch.Catch_runner.game_steps}. Defaults [battle] to
-    {!Frlg_battle.Battle_steps.make}. After a ball, the battle's end or a Yes/No
-    goes to [catch_end] (default {!Battle_catch_end.on_console}), which says
-    whether it was a catch: never the battle's end alone. *)
+    {!Frlg_battle.Battle_steps.make}, [catch_end] to
+    {!Battle_catch_end.on_console}, and [throw_best_ball] to
+    {!Best_ball.throw_on_console} (falls back to [cfg.bag.ball_row]). *)
 
 val phase1_policy :
   ?ball_name:string ->

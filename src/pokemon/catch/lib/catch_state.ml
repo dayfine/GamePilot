@@ -81,6 +81,7 @@ type policy = {
   wall : wall_config option;
   ball_name : string;
   fallback_ball : (int * string) option;
+  first_ball_on_other_status : string option;
   max_balls : int;
   foe_hp_target : float;
   foe_hp_rechip : float;
