@@ -12,7 +12,14 @@
 #   ($SHIFT_PYTHON, default python3; e.g. "uv run --with pillow python3");
 # - fixtures/pens.probes.jsonl from images/pens/*.jpg (640x360 run frames of
 #   the herd: the last pen's mat, a pen done, bright dirt, the bales'
-#   cutscene), with the Wooloo, mat and bales probes.
+#   cutscene), with the Wooloo, mat and bales probes;
+# - fixtures/board.probes.jsonl, the count board's dark blobs on every frame
+#   above and on images/board/*.jpg (1080p captures at JPEG quality 80 from the
+#   board beside the mat to the pen's south, and frames without it);
+#   fixtures/board.gray.probes.jsonl, the grey probes of each frame's
+#   candidates, for images/board and the board_frames below; and
+#   fixtures/board.shifted.probes.jsonl, the dark blobs on images/board with
+#   their colours shifted.
 #
 #   sh games/pokemon/swsh/readers/test/regen_fixture.sh   (from src/)
 set -eu
@@ -49,3 +56,23 @@ images=$(cd "$work/shifted" && for s in *; do for f in $frames; do echo "$s/$f";
 # shellcheck disable=SC2086
 (cd "$work/shifted" && "$tool" --spec ../wooloo.json --viewport native $images) \
   > "$here/fixtures/wooloo.shifted.probes.jsonl"
+board_frames="flock-left-edge.jpg mat-16-board-far.jpg cutscene-bales-low-angle.jpg pen-done-at-mat.jpg bales-in-top-strip.jpg"
+mkdir -p "$work/board"
+cp "$here"/images/board/*.jpg "$here"/images/wooloo/*.jpg "$here"/images/pens/*.jpg "$work/board"
+"_build/default/$here/write_probe_spec.exe" wooloo_board > "$work/board.json"
+(cd "$work/board" && "$tool" --spec ../board.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/board.probes.jsonl"
+: > "$here/fixtures/board.gray.probes.jsonl"
+for f in $(cd "$here/images/board" && ls *.jpg) $board_frames; do
+  "_build/default/$here/write_probe_spec.exe" wooloo_board_gray \
+    "$here/fixtures/board.probes.jsonl" "$f" > "$work/board-gray.json"
+  (cd "$work/board" && "$tool" --spec ../board-gray.json --viewport native "$f") \
+    >> "$here/fixtures/board.gray.probes.jsonl"
+done
+board_images=$(cd "$here/images/board" && ls *.jpg)
+# shellcheck disable=SC2086
+(cd "$here/images/board" && $shift_python "$repo/dev/reader_fixtures/shift_frame.py" "$work/board-shifted" $board_images)
+images=$(cd "$work/board-shifted" && for s in *; do for f in $board_images; do echo "$s/$f"; done; done)
+# shellcheck disable=SC2086
+(cd "$work/board-shifted" && "$tool" --spec ../board.json --viewport native $images) \
+  > "$here/fixtures/board.shifted.probes.jsonl"

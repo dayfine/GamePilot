@@ -1,7 +1,12 @@
 (executable
  (name write_probe_spec)
  (modules write_probe_spec)
- (libraries yojson gamepilot.wire gamepilot.switch gamepilot.swsh_readers))
+ (libraries
+  yojson
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.swsh_readers))
 
 (test
  (name test_menus)
@@ -58,5 +63,18 @@
   ounit2
   matchers
   gamepilot.effects
+  gamepilot.swsh_readers
+  image_probe_fixtures))
+
+(test
+ (name test_wooloo_board)
+ (modules test_wooloo_board)
+ (deps
+  (glob_files fixtures/board*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
   gamepilot.swsh_readers
   image_probe_fixtures))
