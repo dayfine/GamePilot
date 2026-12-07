@@ -120,7 +120,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.38-motostoke-gym-mission | Motostoke Stadium: catch the east patch's Sizzlipede in Kabu's gym mission |
 | 04.39-motostoke-gym-mission-west | Motostoke Stadium: catch the west patch's Vulpix in Kabu's gym mission |
 
-<!-- plans: 885ef6a71b83 -->
+<!-- plans: 8f02b9a743df -->
 <!-- /generated -->
 
 ## When it stops
