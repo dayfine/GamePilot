@@ -760,19 +760,18 @@ reads) stays.
 ### R34 A comment earns its lines: no changelog, no lab notebook, no retelling
 
 A comment explains the code to the next reader; a change to the code does not by itself call for a
-change to its comment. Beyond R32's provenance, a comment does not hold:
+change to its comment. R32 already keeps out provenance, history, today's callers and a comment that
+repeats the code or another comment; beyond it, a comment does not hold:
 
 1. "now", "no longer", "instead of before", "this used to": wording relative to an older version
    of the code, which the reader never saw;
-2. a paraphrase of what the code plainly does, or a new sentence for each edge case the change
-   handled (`a context that shows no stats window ...`), when the case reads from the code or a
-   test's name;
+2. a new sentence for each edge case a change handled (`a context that shows no stats window
+   ...`), when the case reads from the code or a test's name;
 3. a dump of numbers: every measured mean, range and score behind a threshold. A colour reader
    keeps its headroom in one short line (the reader-colour-tolerance practice), the rest goes in
    the PR body or the test;
-4. a paragraph that repeats another (the `.mli` and the `.ml`, the module doc and a `val`'s doc);
-5. hedges and guesses (`probably`, `seems to`, `about` stacked on every number) that leave the
-   reader no surer.
+4. hedges and guesses (`probably`, `seems to`, `might`) that leave the reader no surer. "About"
+   on a measured mean or a typical value is a fact, not a hedge.
 
 What stays: why a non-obvious choice was made, units and the conditions a value depends on, the
 C++ file a port comes from and where it differs (R9), a threshold's one-line justification.
@@ -785,10 +784,11 @@ C++ file a port comes from and where it differs (R9), a threshold's one-line jus
   scene's, whoever it is. *)` over a one-line [none_levelled] test.
 - Good: `(* The next member in slot order that levelled (any member, when none is known to have),
   after the last scene's. *)`, the case named by its test.
-- Bad: `(** ... Measured on console A (Violet, 2026-12-02, Venonat battle): - Selected row
-  (x=1760..1840): RGB (252, 201, 0), stddev sum <= 10. - Unselected rows ...: RGB (52, 66, 84),
-  stddev sum <= 15. *)`
-- Good: `(** ... The selected row reads about (252, 201, 0), the others (52, 66, 84). *)`
+- Bad: `(** ... The icons score 32 to 62, and 34 to 68 with their colours shifted (nine shifts);
+  every one reads. On 640-wide run frames, blurred, they score 70 to 81, a few 116; shifted, some
+  are lost but nothing else reads. *)`
+- Good: `(** ... At 1080p the icons score 68 at most, colours shifted included; on blurred
+  640-wide run frames up to 81, a few lost. *)`
 - Find: judgment, on every comment line a PR adds or changes (as R32); candidates from
   `grep -rnE --include='*.ml' --include='*.mli' --exclude-dir=test --exclude-dir=_build
   '\b(now|no longer|used to|anymore|previously|before #)\b' src`, and the lint's advisory
