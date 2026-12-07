@@ -4,7 +4,40 @@ Status: **design only**. Asked by the user for SV AutoStory: "we should also per
 times to revise our moves and get prepared for the battle ahead, e.g. again water type we should
 not use fire move". Reviewed on #894: start from what FRLG AutoStory already does ("I want to make
 sure we are not rediscovering the same thing every single time"), then add an SV progression plan
-built on the 18 boss fights.
+built on the 18 boss fights. The headline milestone is the eight gyms with the core three.
+
+## Milestone: the 8 gyms with the core three
+
+The user's call (2026-12-06): "we do need to be able to beat at least the 8 gyms with just our 3
+pokemons, after which we can transfer in more". Until the eighth badge only the core three fight
+(Fuecoco line, Fletchling line, Ralts line, section 2); a transfer would not obey before it anyway
+(section 2b). Titans and Star bases count only for what they give the gyms: EXP (skipping all of
+them leaves the lead 2 to 5 levels lower at each gym, by the ledger) and the ride abilities. No gym
+is known to need a ride ability to reach (unconfirmed; Swim is needed for Dondozo, not a gym).
+
+Levels are by the ledger (section 4: required battles only, a worst case; on the console the lead
+was Lv 35 at Bombirdier against a ledger 20). Gap = leader's ace minus the carrying member's level.
+
+| # | Gym | Badges (cap) | Ace Lv | Lead / Fletchling / Ralts | Carries, with | Gap | Prep before the gym | Risk |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Katy (done, 02.09) | 0 (20) | 15 | 15 / 13 / 12 | lead: Ember | 0 | (Tera, Potions) | done |
+| 2 | Brassius | 1 (25) | 17 | 17 / 14 / 13 | lead: Ember; Ralts: Confusion on Sudowoodo | 0 / 4 | `moves` Ember first | low |
+| 3 | Iono | 2 (30) | 24 | 24 / 21 / 18 | lead: Ember, Bite on Mismagius | 0 | `moves`; Fletchinder benched | low |
+| 4 | Kofu | 3 (35) | 30 | 29 / 25 / 22 | Ralts line: Confusion/Psychic, Draining Kiss; lead: Bite on Veluza | 8 (Ralts) | grind or candy the Ralts line to ~30; relearn Psychic; lead not first | **high**: Fire resisted, the carrier is the lowest |
+| 5 | Larry | 4 (40) | 36 | 33 / 28 / 25 | lead: Fire move, Bite (no Ghost moves on Normal) | 3 | grind lead to ~36 | medium: Staraptor's Close Combat on the Ralts line is resisted, on the lead not (Crocalor) |
+| 6 | Ryme (doubles) | 5 (45) | 42 | 38 / 32 / 29 | lead: Bite/Crunch, Shadow Ball; second slot: Ralts Psychic on Toxtricity | 4 lead, 13 Ralts | grind two members, relearn Dark/Ghost moves; plan `double` | **high**: two members out at once, both under-levelled, Ghost moves hit our Ghost lead too |
+| 7 | Tulip | 6 (50) | 45 | 43 / 36 / 33 | lead (Skeledirge): Shadow Ball, Fire on Florges/Gardevoir | 2 | relearn Shadow Ball; no Dark on Fairy types | medium |
+| 8 | Grusha | 7 (55) | 48 | 45 / 38 / 35 | lead: Fire on the Ice types; Ralts line: Moonblast on Altaria | 3 lead, 13 Ralts | grind lead; Moonblast for Altaria, or Fire through it if the gap holds | **high** for Altaria: resists Fire, the Ralts line far behind |
+
+Hardest for the core three: **Kofu** (a Water team where the Ralts line must carry), **Ryme** (doubles,
+two members needed) and **Grusha's Altaria**. All three hinge on the Ralts line's level, so the dex
+candies (147,000 EXP, section 4) go to it first. Each gym is its own checkpoint with a prep event
+before it (FRLG's `grind_check` decides whether to grind; section 1).
+
+**After 8 badges.** Everything obeys, so HOME transfers become usable: bring in a team for the Elite
+Four (58-61), Geeta (62), Nemona (66), Area Zero and the Zero Lab (to 72) and the DLC (78-82),
+chosen by matchup per fight as above; the core three stay in the party for the story's scripted
+battles. Whether a transfer is needed at all is the simulation question of section 5.
 
 ## 1. What FRLG already does, and what SV reuses
 
@@ -42,11 +75,11 @@ the fight are enough.
 
 | Boss | Kind | Type (ace) | Lv | Badges (cap) | Fire | When Fire is resisted, or better |
 |---|---|---|---|---|---|---|
-| Klawf | Titan | Rock | 16 | 0 (20) | resisted | Ralts line: Confusion (Psychic, neutral); lead: Bite (Dark, neutral) |
-| Katy | Gym | Bug | 15 | 0 (20) | super | |
+| Katy (done) | Gym | Bug | 15 | 0 (20) | super | |
+| Bombirdier (done) | Titan | Flying/Dark | 20 | 1 (25) | neutral | Ralts line: Draining Kiss (Fairy, super); never Psychic (Dark: no effect) |
+| Giacomo (done) | Star | Dark | 21 | 1 (25) | neutral | Fairy move (super); not Psychic |
+| Klawf | Titan | Rock | 16 | 1 (25) | resisted | Ralts line: Confusion (Psychic, neutral); lead: Bite (Dark, neutral) |
 | Brassius | Gym | Grass (Sudowoodo Rock) | 17 | 1 (25) | super; resisted by Sudowoodo | Sudowoodo: Confusion |
-| Bombirdier | Titan | Flying/Dark | 20 | 2 (30) | neutral | Ralts line: Draining Kiss (Fairy, super); never Psychic (Dark: no effect) |
-| Giacomo | Star | Dark | 21 | 2 (30) | neutral | Fairy move (super); not Psychic |
 | Iono | Gym | Electric (Mismagius Ghost) | 24 | 2 (30) | neutral | Mismagius: Bite (super); keep Fletchinder out (weak to Electric) |
 | Mela | Star | Fire | 27 | 3 (35) | resisted | Ralts line: Confusion/Psychic (neutral) |
 | Orthworm | Titan | Steel | 29 | 3 (35) | super | |
@@ -82,7 +115,8 @@ The check is the Pokémon's **met level** (where it was caught or received) agai
 current level, and the original trainer no longer matters: a member met under the cap and raised
 past it still obeys. The per-badge values are inferred from the sources' pattern (20 with no badge,
 five more per badge, all at 8), not read from a table in them. The "Badges (cap)" column above is the badges held before
-each boss in this plan's order. So:
+each boss: Katy (02.09) was our first badge, Bombirdier (02.24) and Giacomo (02.28) came after it,
+and the rest follow this plan's order. So:
 
 - Our core three, met early at low levels, always obey; grinding them past the cap is safe.
 - A HOME Lv 100 transfer (met at 100) obeys only with all 8 badges: an option for the Elite Four,
