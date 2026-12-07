@@ -47,20 +47,15 @@ val should_save_end :
   save_after_pass:bool ->
   trial ->
   bool
-(** [should_save_end ~policy ~save_after_pass t] is [true] when this trial
-    should save in-game at a passing checkpoint's end: [save_after_pass] holds,
-    this is the policy's final trial ([t.number = policy.runs]), and passing it
-    meets [policy.passes_needed]
-    ([t.passes_so_far + 1 >= policy.passes_needed]). Intermediate trials never
-    save so later trials of the same checkpoint reload the same start save. *)
+(** Whether this trial saves in-game at a passing end: with [save_after_pass],
+    on the policy's last trial when passing it meets [passes_needed]. Earlier
+    trials never save, so later ones reload the same start save. *)
 
 val run_chain : ?after:'a -> 'a list -> ('a item -> bool) -> bool
-(** [run_chain ?after items f] runs [f] on each item of [items] in order,
-    stopping at the first item for which [f] returns [false]. The first item
-    starts with [continuing_from_pass = false]; each subsequent item starts with
-    [continuing_from_pass = true]. Each item's [next] is the following element
-    of [items], or [after] for the last item. Returns [true] when every item
-    passed (including an empty list), [false] when one stopped. *)
+(** [run_chain ?after items f] runs [f] on each item in order until one returns
+    [false]; [true] when all passed. Every item but the first is
+    [continuing_from_pass]; each item's [next] is the following one, or [after]
+    for the last. *)
 
 val run_trials :
   Engine_run.Checkpoint_trials.policy ->

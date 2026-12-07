@@ -90,10 +90,8 @@ val template_match_probe :
   unit ->
   probe_spec
 (** A [core.template_match@1] probe: the best placement inside [box] of the
-    uploaded template whose hash is [template]; with [ink], it compares which
-    pixels lie in that range instead of their colours, and with [skip_seams]
-    (default [false]; ignored without [ink]) only the scaled mask's whole
-    pixels. *)
+    uploaded template [template] (a hash); [ink] compares in-range masks, and
+    [skip_seams] (needs [ink]) only the scaled mask's whole pixels. *)
 
 val template_ncc_probe :
   id:string -> box:box -> delivery:delivery -> template:string -> probe_spec

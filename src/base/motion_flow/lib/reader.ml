@@ -32,6 +32,8 @@ let angular_diff_deg a b =
   let raw = Float.abs (Float.rem (a -. b) full_turn_deg) in
   if raw > half_turn_deg then full_turn_deg -. raw else raw
 
+(* The image moves right ([dx > 0]) and down ([dy > 0]) opposite to the
+   player, hence [atan2 (-dx) dy]: 0 = up, 90 = right. *)
 let heading_deg_of_flow ~dx ~dy =
   let norm = Float.hypot dx dy in
   if (not (Float.is_finite norm)) || norm < min_vector_norm then None

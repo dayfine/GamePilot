@@ -1,16 +1,12 @@
 (** The checkpoint engine over one game family: its plans (read and printed),
     its handlers, the runner, and what a run keeps and loops. A family applies
-    it once (Pokémon: [Pokemon_engine]) and its games use that application's
-    modules, whose types carry the family's poses, kinds and promises
+    it once (Pokémon: [Pokemon_engine]) for its games to use
     ([docs/design/Engine-Boundary.md], section 2).
 
-    The family gives three modules. [T] is its rules, which the runner, the
-    failures and the checks use alone, and which print themselves for
-    {!Make.Plan_text} and the printed log and failures; the other two are the
-    formats, each used by one edge only: [C] (bound to [T]) by
-    {!Make.Plan_decode}, [S] by {!Make.Event_snapshot}. [T] comes first and on
-    its own so that every module here is applied to the same path [T]: the
-    plan's types are then the same for the decoder, the text and the runner. *)
+    The family gives its rules [T] and two formats, each for one edge: [C] for
+    {!Make.Plan_decode}, [S] for {!Make.Event_snapshot}. [T] comes first and
+    alone so every module is applied to the same path [T], and the plan's types
+    are the same for the decoder, the text and the runner. *)
 
 (** The engine's modules over [T]. *)
 module Make
@@ -63,12 +59,10 @@ module Make
       Game.t ->
       Plan.checkpoint ->
       (unit, Failure.t) result
-    (** {!Engine_run.Runner.Make.run}, each line it says printed
-        ({!Engine_text.Run_text.Make.line}) to [game.log], and a failed event's
-        reason given to [on_event] as logged. Every event runs under its time
-        limit ({!Engine_run.Event_time_limit}), on the daemon clock
-        ([Effects.within_time]) unless [time_limit] (a test's fake clock) says
-        otherwise. *)
+    (** {!Engine_run.Runner.Make.run}, its lines printed to [game.log] and a
+        failed event's reason given to [on_event]. Each event runs under its
+        time limit ({!Engine_run.Event_time_limit}) on the daemon clock, unless
+        [time_limit] (a test's fake clock) says otherwise. *)
   end
 
   (** {!Engine_watch.Plan_watch.Make}: a plan's run on the watch page, its

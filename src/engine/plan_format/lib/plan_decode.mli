@@ -3,12 +3,9 @@
     the game's poses, kinds and promises read by its plan format
     ({!Plan_format.PLAN_FORMAT}).
 
-    It is as strict as PokemonSimulation's reader on the record: unknown fields,
-    kinds and built-in args, missing required fields, malformed poses and
-    repeated event ids are errors, each naming the file and the field, as in
-    ["01-celadon-setup.plan.json: checkpoint.events[1].args.target.map is
-     missing."]. It does not check a game action's args (the game does, when it
-    binds the action) nor the game's [execution] settings. *)
+    Strict: unknown fields, kinds and built-in args, missing fields, malformed
+    poses and repeated event ids are errors naming the file and the field. A
+    game action's args and the [execution] settings are the game's to check. *)
 
 val format : string
 (** ["gamepilot-checkpoint/1"], what a plan file names and what is written. *)

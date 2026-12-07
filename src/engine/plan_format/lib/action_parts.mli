@@ -1,17 +1,6 @@
 (** A game's action sum decoded from a list of parts: each action set's decoder
     says which kind names it owns, and the game lists its parts once, each with
-    its constructor ([docs/design/Composable-Rules.md], "Actions"):
-
-    {[
-      let parts =
-        Action_parts.
-          [
-            Part ((module Builtin_action_decode), fun a -> Builtin a);
-            Part ((module Toy_walk_decode), fun a -> Walk a);
-          ]
-
-      let action_of_plan = Action_parts.action_of_plan parts
-    ]}
+    its constructor ([docs/design/Composable-Rules.md], "Actions").
 
     Kind names are strings, so the compiler cannot see two parts own one: each
     game's plan format test asserts [claimed_twice parts = []]. *)

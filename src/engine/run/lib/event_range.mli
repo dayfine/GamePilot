@@ -1,13 +1,9 @@
 (** The events of one checkpoint a partial run runs: from one event to another
     (or to the last), picked by [--from-event] and [--to-event] as an event's id
-    or its number ([13], as the story log's [#13]). A partial run starts from
-    the save state kept at its first event's start ([Event_snapshot]) and is
-    only a test of the events it runs: its record's mode is {!mode_name}, it
-    never counts towards a verification and its end is never saved as the next
-    checkpoint's start ({!keeps_end}). Not in the fork, whose AutoStory runs a
-    checkpoint only from its start.
-
-    The events are given by their ids, in the checkpoint's order. *)
+    or its number (the story log's [#13]). A partial run starts from the state
+    kept at its first event ([Event_snapshot]) and only tests those events: it
+    never counts towards a verification and its end is never kept as the next
+    checkpoint's start ({!keeps_end}). Not in the fork. *)
 
 type t = { first : int; last : int option }
 (** Indices from 0; [last = None]: to the checkpoint's last event. *)

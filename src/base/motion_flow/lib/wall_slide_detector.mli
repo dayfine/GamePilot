@@ -1,13 +1,10 @@
 (** Pure wall-slide detector over [core.motion_flow@1] frames during a
     fixed-camera walk.
 
-    Compares the apparent travel heading from {!Reader.sample} against the
-    expected commanded heading (in degrees clockwise from north/up, matching
-    [Stick_tilt.toward]). While the player is moving ([speed_per_s >= v_min]),
-    consecutive elapsed frame-clock time ([frame.t_ms -. prev_t_ms]) with
-    angular error above [max_angle_error_deg] accumulates toward
-    [slide_window_ms]. An aligned moving frame resets the timer; invalid frames
-    and slow/stalled frames pause it without tripping wall-slide. *)
+    While the player moves ([speed_per_s >= v_min]), frame-clock time with the
+    travel heading more than [max_angle_error_deg] off the commanded one
+    (degrees clockwise from up) adds up toward [slide_window_ms]. An aligned
+    moving frame resets the timer; invalid and slow frames pause it. *)
 
 type config = {
   r_min : float;

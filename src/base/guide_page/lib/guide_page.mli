@@ -1,7 +1,5 @@
-(** A user guide page (docs/guide/) with generated blocks: hand-written Markdown
-    around blocks that [gamepilot guide] writes from the code and the plans. A
-    block is the lines between a start marker and an end marker, each a line of
-    its own:
+(** A user guide page (docs/guide/): hand-written Markdown around blocks that
+    [gamepilot guide] writes, each between marker lines:
 
     {v
 <!-- generated:NAME -->          or  <!-- generated:NAME ARG -->
@@ -9,9 +7,7 @@
 <!-- /generated -->
     v}
 
-    NAME says what the block shows ([checkpoints], [needs], ...) and ARG, when
-    given, which part ([01-celadon-setup..08-activate-and-verify]). Text outside
-    the blocks is never touched. *)
+    NAME says what the block shows, ARG which part; text outside is kept. *)
 
 type block = {
   name : string;

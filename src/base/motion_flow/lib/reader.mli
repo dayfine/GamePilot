@@ -1,13 +1,10 @@
-(** Pure reader for [core.motion_flow@1] probe results: extracts a probe's
-    reading from a {!Wire.frame}, filters warm-up and low-response frames,
-    normalizes displacements to per-second rates, and computes compass travel
-    headings.
+(** Pure reader for [core.motion_flow@1] probe results: a frame's reading, with
+    warm-up and low-response frames filtered out, as per-second rates and a
+    travel heading.
 
-    Heading convention matches GamePilot's left-stick convention
-    ([Stick_tilt.toward]): degrees in [0 <= deg < 360] clockwise from north/up
-    ([0] = up/north, [90] = right/east, [180] = down/south, [270] = left/west).
-    Because the daemon reports image-content motion ([dx > 0] right, [dy > 0]
-    down), player travel is opposite to image flow: [atan2 (-dx) dy]. *)
+    Headings follow the left stick ([Stick_tilt.toward]): degrees from 0 to 360
+    clockwise from up. Player travel is opposite to the image flow the daemon
+    reports. *)
 
 type sample = {
   speed_per_s : float;

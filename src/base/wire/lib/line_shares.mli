@@ -1,13 +1,11 @@
 (** [core.line_shares@1] (protocol v1.13): its pixel test and its result.
 
-    The test is linear comparisons on a pixel's channels, all of which a counted
-    pixel passes. They state the fork's PLZA PixelShares tests
-    (PokemonLZA_PixelShares.cpp, PokemonLZA_ControlsHintDetector.cpp) as they
-    are written, e.g. sky blue's [b > r + 60] as
-    [{ weights = (-1, 0, 1); op = Greater; value = 60 }]. The result is the
-    share of passing pixels per row and per column of the box's frame pixels, so
-    a reader sliding the fork's box one line at a time gets every position's
-    share from one probe. *)
+    The test is linear comparisons on a pixel's channels that a counted pixel
+    all passes, written as the fork's PLZA tests are
+    (PokemonLZA_PixelShares.cpp, PokemonLZA_ControlsHintDetector.cpp). The
+    result is the passing share per row and per column of the box, so a reader
+    sliding the fork's box a line at a time gets every position from one probe.
+*)
 
 type json = Yojson.Safe.t
 (** A decoded JSON value: a probe's [test] or a result object. *)

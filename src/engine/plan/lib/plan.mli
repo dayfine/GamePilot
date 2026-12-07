@@ -1,8 +1,6 @@
-(** A checkpoint plan ([gamepilot-checkpoint/1], owned by GamePilot; once
-    PokemonSimulation's [pokesim-authored-checkpoint/1]): the stretch of story
-    between two saves, as a list of events, over a game's rules
-    ({!Engine_rules.GAME_RULES}). Types only, and pure: [Engine_plan_format]
-    reads them from a plan file.
+(** A checkpoint plan ([gamepilot-checkpoint/1]): the stretch of story between
+    two saves, as a list of events, over a game's rules
+    ({!Engine_rules.GAME_RULES}). Types only; [Engine_plan_format] reads them.
 
     The engine's story actions ([talk], [answer], [scene], [save]) and
     [game_action] are typed here; every other kind is one of the game's actions

@@ -2,14 +2,10 @@
     runner's watchdog against an event that never ends (a walk that never
     arrives, a battle that waits for a screen no reader knows).
 
-    Every event of every game has a limit: its own [time_limit_s] in the plan,
-    else {!default_s}. An event past its limit fails with the cause {!code},
-    which another attempt may not repeat, so the caller's retry and reload take
-    over as for any failed event.
-
-    The engine has no clock: the program engine gives {!t.within}, which runs a
-    handler and cuts it short once the limit passes ([Effects.within_time]: at
-    the handler's next wait on the game, by the daemon clock). *)
+    Every event has a limit, its plan's [time_limit_s] else {!default_s}; past
+    it the event fails with the cause {!code}, retried like any failure. The
+    engine has no clock: the program engine gives {!t.within}, which cuts the
+    handler short at its next wait on the game. *)
 
 type t = {
   within : 'a. limit_ms:int -> (unit -> 'a) -> 'a option;

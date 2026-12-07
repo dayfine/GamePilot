@@ -14,9 +14,7 @@ module Make (T : Engine_rules.GAME_RULES) (Raw : Engine_plan.Plan.RAW) : sig
     Game.Make(T)(Raw).t ->
     Engine_plan.Plan.Make(T)(Raw).checkpoint ->
     (unit, Failure.Make(T).t) result
-  (** The game's [save], logged as ["[Run] <checkpoint>: saving its end"] then
-      [": end saved"]. A save that fails fails the run at ["save"] (after the
-      last event) with the cause {!save_failed_code}, the game's cause in its
-      detail (its code dropped when it is already [save_failed]) and its
-      [repeats] kept, logged as [": end not saved: <reason>"]. *)
+  (** The game's [save], logged. A save that fails fails the run at ["save"]
+      with the cause {!save_failed_code}, the game's cause in its detail and its
+      [repeats] kept. *)
 end

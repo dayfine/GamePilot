@@ -4,12 +4,9 @@
     calls. A fragment has no save of its own: if it fails halfway, the
     checkpoint around it runs again.
 
-    Each fragment names its [params], each with a kind the game knows
-    (["town"]), and lists its [events], written as a plan's events. In their
-    strings, [{name}] stands for the argument of parameter [name], and
-    [{name.field}] for a field of what it names, which the game looks up
-    ([{town.nurse}]: the town's nurse place). An event's [id] is a suffix of the
-    call's id: [""] for the call's id itself, ["walk"] for [CALL.walk]. *)
+    A fragment names its [params] (each of a kind the game knows) and its
+    [events], as a plan writes them; in their strings [{name}] is an argument
+    and [{name.field}] a field the game looks up ([{town.nurse}]). *)
 
 type param = { param : string; param_kind : string }
 (** A parameter's name and the kind of key its argument is. *)

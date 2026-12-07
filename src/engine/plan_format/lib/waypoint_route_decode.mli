@@ -1,21 +1,12 @@
 (** How plans write a route of map points ({!Stick_walk.Map_leg.waypoint}), the
     waypoint counterpart of {!Stick_leg_decode}'s timed [legs]
-    (docs/design/Waypoint-Movement.md, "How a plan writes a route"):
+    (docs/design/Waypoint-Movement.md, "How a plan writes a route").
 
-    {v
-    "by": "walk",
-    "route": [
-      {"name": "the road entry", "to": [456, 231]},
-      {"name": "the 100 spot", "to": [442, 227], "radius": 12}
-    ]
-    v}
-
-    Each waypoint has a [name] (for logs and failures), a map point [to] (x then
-    y, whole or decimal numbers, in the game's map units) and an optional stop
-    [radius] (0 when left out: only the physics' [arrive_within]). [by] is the
-    {!Stick_walk.Move_method.t} the whole route is walked by: ["walk"] (when
-    left out), ["run"], ["ride"], ["ride_dash"], ["glide"] or ["fly"]. Which
-    methods a game walks a route by is the game's to check. *)
+    Each waypoint of [route] has a [name] (for logs), a map point [to] ([x, y]
+    in the game's map units) and an optional stop [radius] (default 0: only the
+    physics' [arrive_within]). [by] is the {!Stick_walk.Move_method.t} of the
+    whole route, ["walk"] when left out; which methods a game allows is the
+    game's to check. *)
 
 type t = {
   by : Stick_walk.Move_method.t;

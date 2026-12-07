@@ -29,6 +29,5 @@ val rewrite_events :
   (Yojson.Safe.t, string) result
 (** The plan with each of [checkpoint.events] replaced, in order, by the events
     [step] gives for it, threading a state that [start] makes from the
-    [checkpoint] object. An error is prefixed with [source] and the event
-    (["01-celadon-setup.plan.json: checkpoint.events[4]: ..."]). A plan with no
+    [checkpoint] object; an error names [source] and the event. A plan with no
     event list comes back unchanged, for the decoder to report. *)
