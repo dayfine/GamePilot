@@ -1,18 +1,12 @@
 (** A walk leg that crosses the sight of a trainer not beaten yet
-    ({!Trainer_sight}), walked a piece at a time: each piece ends on the next
-    tile a trainer may see, and the walk then waits for the trainer's "!", walk
-    up and text. A text is the trainer's: the battle is fought, the trainer
-    counts as beaten, and the walk stops on that tile with the trainer beside
-    the player, for the caller to plan the rest round them.
+    ({!Trainer_sight}), walked a piece at a time, each ending on the next tile a
+    trainer may see, with a watch for the trainer. A trainer who speaks is
+    fought, and the walk stops there for the caller to plan round them.
 
-    Ported from the fork's Overworld/PokemonFRLG_OverworldTrainerCrossing and
-    the trainer watch of Overworld/PokemonFRLG_OverworldRecoveryWalk, with the
-    trainer's stand from Overworld/PokemonFRLG_OverworldReanchor. Where we
-    differ: the fork holds the whole leg, watches after it, and finds the player
-    again from the stop's timing and the trainers' sight (the tiles the stop may
-    have come on, then holds to walls); a trainer who wanders, as Bond Bridge's
-    Aroma Lady Nikki, may see the player from more than one tile, so here the
-    tile is fixed before any trainer can speak. *)
+    Ported from the fork's Overworld/PokemonFRLG_OverworldTrainerCrossing,
+    OverworldRecoveryWalk and OverworldReanchor. Where we differ: the fork holds
+    the whole leg and reckons the stop from its timing; a wandering trainer may
+    see more than one tile, so here the tile is fixed first. *)
 
 open Grid_maps
 

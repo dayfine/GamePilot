@@ -1,15 +1,10 @@
 (** What one step tap toward a Strength boulder did, read from the game screen
     before and after it, as the fork reads it
     (Overworld/PokemonFRLG_BoulderPushReader.cpp, with the scroll test of
-    Overworld/PokemonFRLG_OverworldRecoveryWalk.cpp). A tap into a boulder
-    pushes it a tile while the player walks in place (pret pokefirered
-    field_player_avatar.c, [DoBoulderDust]): the map stays, and only the two
-    tiles ahead of the player change. The next tap walks the player onto the
-    tile the boulder left, and the map scrolls a tile.
-
-    Where we differ: the daemon sends grayscale pixels, not colour, so each RMSD
-    is taken on gray and scaled by √3 to stand for the fork's colour RMSD over
-    three channels of a gray change; the fork's thresholds are kept. *)
+    Overworld/PokemonFRLG_OverworldRecoveryWalk.cpp). A push leaves the map
+    still and changes only the two tiles ahead of the player; the next tap
+    scrolls the map a tile. Where we differ: the daemon sends gray pixels, so
+    each RMSD is scaled to the fork's colour one; its thresholds are kept. *)
 
 type image = { width : int; height : int; pixels : string }
 (** The game screen in game pixels (240 by 160), 8-bit gray, row by row. *)

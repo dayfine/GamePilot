@@ -3,30 +3,9 @@
     ({!Grid_maps.Connected_maps}). Ported from the fork's
     Overworld/PokemonFRLG_OverworldRoute ([press()], [stops_at()]) and
     PokemonFRLG_OverworldTileRules, for the leg planner. Where we differ: the
-    fork's [press()] has no water; surfing is GamePilot's own, from pokefirered
-    ({!Surf_tiles}).
-
-    - An exit mat (a warp walked off its way) or a door ahead going north takes
-      the warp without a step; a step onto a ladder or a cave mouth takes it
-      after the step.
-    - Arriving on a door or a cave mouth, the game walks the player a tile
-      south, facing south; arriving on an exit mat, they face away from it.
-    - A ledge walked into its way hops the player over it, two tiles.
-    - Walls, signs, closed gates, people, items and Strength boulders stop the
-      player (a pushed boulder where it was pushed to, {!Moved_boulders}); so
-      does water, on foot.
-    - A step onto a hole drops the player through its one-way warp: they land on
-      the floor below on the warp's tile, facing south (pokefirered's
-      [GetAdjustedInitialDirection], src/overworld.c). A world that avoids holes
-      ({!field-avoid_holes}, the default) never steps onto one, and a hole is
-      never a wall to hold into. GamePilot's own: the fork's walks know no
-      holes.
-    - A player on water is surfing ({!Surf_tiles}): they go on over water, or
-      step off onto land of elevation 3, which ends the leg. A plan's Surf
-      action puts them on the water; a walk never starts surfing.
-
-    Not modelled yet, so never planned through: spin and ice floors, elevation
-    on foot, and gates the story opens. *)
+    fork's [press()] has no water or holes; surfing ({!Surf_tiles}) and holes
+    are GamePilot's own, from pokefirered. Not modelled yet, so never planned
+    through: spin and ice floors, elevation on foot, story gates. *)
 
 open Grid_maps
 open Grid_geometry
@@ -53,15 +32,8 @@ type world = {
   edge_stalls : bool;
       (** Whether the game holds the player up a tile on each step onto a
           connected map while it loads the map (the fork's
-          [RouteStep::connection_steps], measured on console B, 2026-11-03). On
-          mGBA it does not (2026-11-23, frame by frame from save states, the
-          player's tile read from RAM): every step over Celadon City / Route 16
-          (west and east), Lavender Town / Route 8 (west and east), Lavender
-          Town / Route 10 (north and south) and Indigo Plateau / Route 23 (north
-          and south) took its normal 8 frames running or 16 walking, plus at
-          most one frame, the same as a step inside a map. The Indigo Plateau
-          walk that ended short was the rock stairs ({!rock_stairs}), not the
-          edge. *)
+          [RouteStep::connection_steps]): on the Switch it does, on mGBA a step
+          over an edge takes no longer than one inside a map. *)
   rock_stairs : Rock_stairs.t;
       (** The tiles a step north off or south onto is slow ({!slow_step}). *)
   cut : Gate_state.t;

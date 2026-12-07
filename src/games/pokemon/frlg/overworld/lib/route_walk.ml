@@ -247,7 +247,8 @@ let rejoin t ~before (leg : Connected_maps.place Grid_planning.Leg.t) legs =
   | [] -> blocked_failure leg "no sign on the maps is ahead: off the route"
   | _ -> blocked_failure leg "more than one sign could be ahead"
 
-(* The legs on from a trainer's stop, round where they may stand. *)
+(* The legs on from a trainer's stop, round where they may stand: walled for
+   this walk only, the next plans from the world again. *)
 let past_trainer t (at : at) facing legs =
   match replan t at.place facing legs with
   | Some legs -> legs

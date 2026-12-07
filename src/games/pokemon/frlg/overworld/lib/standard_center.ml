@@ -5,6 +5,8 @@ let mat : Tile_pos.t = { x = 7; y = 8 }
 let nurse_front : Tile_pos.t = { x = 7; y = 4 }
 let pc_front : Tile_pos.t = { x = 11; y = 2 }
 
+(* The fork adds the room for any map named _PokemonCenter_1F with no map;
+   here only these, and it replaces PokemonSimulation's map of them. *)
 let centers =
   [
     "CeladonCity_PokemonCenter_1F";
@@ -100,7 +102,8 @@ let sevii =
 
 (* The mat's warps in each Center's map.json order, so "warp_<n>" is pret's:
    the mainland's list the mat west to east, Cinnabar's starts in the middle,
-   and the Sevii Islands' (Two to Seven) have the middle tile alone. *)
+   and the Sevii Islands' (Two to Seven) have the middle tile alone. The fork
+   uses the mainland's order for all. *)
 let mat_order center =
   if town_of center = "CinnabarIsland" then [ 7; 6; 8 ]
   else if List.mem (town_of center) sevii then [ 7 ]

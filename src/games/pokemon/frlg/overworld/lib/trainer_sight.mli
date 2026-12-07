@@ -2,12 +2,9 @@
     trainer who saw the player takes to walk up and speak. Ported from the
     fork's Overworld/PokemonFRLG_OverworldMap (a trainer who wanders may look
     from any tile of their box, each way they look) and
-    Overworld/PokemonFRLG_OverworldTrainerCrossing.
-
-    The game checks a trainer's sight as the player finishes each step; a
-    trainer who sees the player freezes them on that tile, shows a "!", walks up
-    and speaks, and the battle leaves the player facing the way they stepped
-    (pokefirered src/trainer_see.c). *)
+    Overworld/PokemonFRLG_OverworldTrainerCrossing. A trainer who sees the
+    player freezes them on that tile, walks up and speaks; the battle leaves the
+    player facing the way they stepped (pokefirered src/trainer_see.c). *)
 
 open Grid_maps
 open Grid_geometry
@@ -59,10 +56,8 @@ val walk_up_tile_ms : int
 
 val text_after_walk_up_ms : int
 (** 300: from the end of the walk up to their text read on the screen (the turn
-    to the player, the script's start, the box drawn, the capture's lag).
-    Measured on console B: Swimmer Shirley's walk up of 4 tiles ended about
-    300ms before her text read (2026-11-30-26-seafoam-west-entrance-testing-5,
-    frames 507-508). *)
+    to the player, the script's start, the box drawn, the capture's lag), as
+    measured on a Switch. *)
 
 val text_shows_ms : distance:int -> int
 (** From the moment a trainer [distance] tiles away sees the player to their

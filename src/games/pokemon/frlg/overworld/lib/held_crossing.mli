@@ -1,22 +1,11 @@
 (** A surfed leg across the sight of trainers not beaten yet, held whole: a
-    trainer who sees the player stops them, and their text is the hold's
-    interrupt, read by the dialog box ({!Frlg_readers.Dialog}) as any message on
-    a leg. The trainer is fought, and the player reckoned on the tile the text's
-    timing puts them on, among the tiles a trainer may see; the walk then goes
-    on from there, round where the trainer may stand.
+    trainer's text is the hold's interrupt; the trainer is fought, and the
+    player reckoned on the tile the text's timing puts them on.
 
-    pokefirered checks trainers' sight on every frame the player takes input
-    ([ProcessPlayerFieldInput] calls [CheckForTrainersWantingBattle],
-    src/field_control_avatar.c), each trainer only the way they face
-    ([GetTrainerApproachDistance], src/trainer_see.c). A swimmer who looks
-    around (Route 20's Shirley) or paces a loop (Barry, Darrin) may so see the
-    player on any tile of their sight, at any time, even standing still after a
-    leg: a watch after each step cannot tell where they will. The player stops
-    on the tile they stood on when seen; the text follows by
-    {!Trainer_sight.text_shows_ms}.
-
-    GamePilot's own: the fork walks no water, and on land walks a crossed leg a
-    piece at a time ({!Trainer_crossing}), which stays the land walk's. *)
+    Why whole: pokefirered checks sight on every frame the player takes input
+    ([CheckForTrainersWantingBattle]), so a swimmer who turns or paces may see
+    the player on any tile at any time. GamePilot's own: the fork walks no
+    water. *)
 
 open Grid_maps
 

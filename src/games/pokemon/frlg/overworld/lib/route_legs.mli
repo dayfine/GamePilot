@@ -3,12 +3,8 @@
     Overworld/PokemonFRLG_OverworldWalk ([leg_spec()], [tile_time()],
     [turns_first()]). Pure.
 
-    Where we differ: the fork's [leg_spec()]/[tile_time()] time a ledge hop as
-    two tiles at any gait; pokefirered's jump is 32 frames at any gait, so here
-    it is two walking tiles or four running tiles. And a leg from water is
-    surfed, timed at a run's tile with no B (pokefirered's
-    [PlayerNotOnBikeMoving] surfs at [PlayerWalkFast], "Same speed as running");
-    the fork walks no water. *)
+    Where we differ: a ledge hop is timed by gait, not as two tiles at any gait,
+    and a leg from water is surfed; the fork walks no water. *)
 
 open Grid_maps
 open Grid_geometry
@@ -37,11 +33,8 @@ val move_of :
   Connected_maps.place Grid_planning.Leg.t ->
   (move, string) result
 (** The leg's move from a player facing [facing]; an error for an action leg
-    (Surf, a gate), which the walker does not do yet. A ledge hop takes two
-    tiles' time at a walk, four at a run (one jump, 32 frames at any gait); each
-    step onto a connected map is a stalled step where the world's edges stall.
-    Indoors, where the game does not let the player run, the leg walks. A leg
-    from water is surfed at a run's tile time, with no B ({!Surf_tiles}). *)
+    (Surf, a gate), which the walker does not do yet. Indoors, where the game
+    does not let the player run, the leg walks. *)
 
 val mover : running:bool -> Direction.t -> int -> Wire.command list
 (** The D-pad held for the time, with B when running, then the release. *)

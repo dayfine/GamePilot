@@ -1,27 +1,12 @@
-(** When a warp's fade-in is over: the room has come up from the fade and stands
+(** When a warp's, door's or closed menu's fade-in is over: the room stands
     still in full light, so the player takes input. The fade probe
-    ({!Frlg_readers.Screen_facts.fade_id}) reads "no fade" from the first lit
-    frame of the fade-in, before the game gives the player control back.
+    ({!Frlg_readers.Screen_facts.fade_id}) reads "no fade" too early, from the
+    first lit frame.
 
-    After some warps the room first shows dim and still for about 35 frames,
-    then fades in. On mGBA (2026-11-24, 01-to-one-island testing run 2, into
-    Cinnabar Island's Pokemon Center) the screen came up from black at a channel
-    sum of 35 (stddev sum 34, so no fade), held there for 33 frames, then rose
-    in steps over 14 frames to 351; a hold sent during the dim spell lost its
-    first tile.
-
-    The fork's walker waits a fixed 300 ms after the black ends
-    (Overworld/PokemonFRLG_OverworldWalk.cpp), which the dim spell outlasts. We
-    deliberately differ: the fade-in is over once the screen's brightness has
-    changed from its first lit frame and then stood still for {!still_ms}; a
-    screen that never changes is taken as up after {!unchanged_ms}.
-
-    This is FireRed's one rule for when a warp's or a door's fade-in is over:
-    the walker ({!Route_walk}) waits on it after every warp, a closed menu's
-    settle (the actions' [Scene_readings]) on every fade it sees, and the
-    actions' [Menu_input.await_fade_in] (#73) after the bag or the Trainer Card
-    closes. The core settle ({!Screen_state.Settle}) has no door rule of its
-    own. *)
+    Where we differ: the fork waits a fixed 300 ms after the black ends
+    (Overworld/PokemonFRLG_OverworldWalk.cpp), which the dim spell some warps
+    show first (about 35 frames) outlasts; here the screen must change, then
+    stand still. *)
 
 type t
 (** A watcher, from the first lit frame on. *)
@@ -53,12 +38,8 @@ val seen : t -> Effects.measurements -> bool
 
 type watch
 (** Every frame of a span, through any number of fades: whether one is still to
-    finish its fade-in. A menu that closes to the overworld (the party, a
-    summary) fades to black and back in through the same dim spell as a warp: on
-    mGBA (2026-11-24, 04-grind-farfetchd testing run 2, out of the summary) the
-    screen came up from black at a channel sum of 53, held there for 33 frames,
-    then rose in steps over 14 frames to 541; the settle's B came 11 frames into
-    the dim spell and again in the middle of the steps. *)
+    finish its fade-in. A menu that closes to the overworld fades back in
+    through the same dim spell as a warp. *)
 
 val watch : unit -> watch
 (** A watch that has seen no fade. *)

@@ -4,15 +4,9 @@
     where they are run flags ["boulder_at:<map>@<x>,<y>=<x>,<y>"]; here a list
     in the reckoned world ({!Frlg_steps.world}).
 
-    pokefirered: a boulder that ends a push on a hole ([MB_FALL_WARP]) is
-    removed for good and the boulder it reveals on the floor below is shown
-    ([HandleBoulderFallThroughHole], src/field_control_avatar.c).
-
     Where we differ: the fork forgets every boulder off a floor switch once the
-    player leaves the map; a boulder that fell through a hole stays gone here
-    too, as its hide flag keeps it gone in the game. The floor below needs no
-    change: the planner does not read hide flags, so it shows that floor's
-    boulders already. *)
+    player leaves the map; one that fell through a hole stays gone here too, as
+    in the game. *)
 
 open Grid_geometry
 
