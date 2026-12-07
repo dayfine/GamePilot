@@ -35,7 +35,7 @@
       {
         "id": "ride_to_second_scene",
         "kind": "walk",
-        "why": "ride 25 deg right of the camera, between the low rock and the pillar, off the ledge; the scene starts about 5 s in (run 2026-12-07 testing-2) and ends the walk",
+        "why": "ride 25 deg right of the camera, between the low rock and the pillar, off the ledge; the scene starts about 5 s in and ends the walk",
         "args": {
           "by": "ride",
           "sticks": [
