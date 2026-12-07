@@ -90,5 +90,6 @@ val stop : t -> unit
     waits up to 5 s for it to exit, else SIGTERM, then SIGKILL after 5 s more;
     the claim no longer names it. *)
 
-val wait : t -> unit
-(** Waits until the daemon exits, stopping it cleanly on SIGINT or SIGTERM. *)
+val wait : ?until:(unit -> bool) -> t -> unit
+(** Waits until the daemon exits, stopping it cleanly on SIGINT or SIGTERM, or
+    once [until] (polled, default never) says so. *)

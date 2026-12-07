@@ -14,7 +14,7 @@ let client = "gamepilot-console/0.1"
 let usage =
   "  gamepilot console watch [--console ID] [--port N] [--watch-port N] \
    [--listen ADDR] [--runs-dir DIR] [--daemon PATH] [--log-dir DIR] [--config \
-   FILE]\n\
+   FILE] [--foreground]\n\
   \  gamepilot console park|resume [--console ID] [--daemon PATH] [--serial \
    PORT] (--capture DEVICE | --replay VIDEO) [--runs-dir DIR] [--watch-port N] \
    [--listen ADDR] [--log-dir DIR] [--config FILE]\n"
@@ -130,6 +130,7 @@ let with_daemon ~daemon ~target ~log_dir which =
 
 type flags = {
   console : string option;
+  foreground : bool;
   serial : string option;
   frames : Daemon_process.frames option;
   session : Console_session.options;
@@ -143,6 +144,7 @@ let parse_int ~flag v =
 let rec parse f = function
   | [] -> Ok f
   | "--console" :: v :: rest -> parse { f with console = Some v } rest
+  | "--foreground" :: rest -> parse { f with foreground = true } rest
   | "--daemon" :: v :: rest ->
       parse { f with session = { f.session with daemon = v } } rest
   | "--serial" :: v :: rest -> parse { f with serial = Some v } rest
@@ -201,6 +203,7 @@ let main args =
   let defaults =
     {
       console = None;
+      foreground = false;
       serial = None;
       frames = None;
       session = Console_session.defaults ~port:default_port ();
@@ -212,8 +215,10 @@ let main args =
         ("console: watch, park, resume, status, off, on, reserve or release\n"
        ^ usage)
   | _, Error e -> Error e
-  | Some `Watch, Ok f ->
+  | Some `Watch, Ok f when f.foreground ->
       Console_session.watch_console f.session ~console_id:f.console
+  | Some `Watch, Ok f ->
+      Console_session.watch_detached f.session ~console_id:f.console ~flags
   | Some ((`Park | `Resume) as w), Ok f -> run_park_or_resume w f
 
 (* A step of another ctl command under the lease, as the ones above: in the

@@ -18,7 +18,8 @@ val session_argv :
   string list
 (** The [gamepilot] arguments of a session on the console: [console watch] with
     the hub's runs folder and [consoles.json], its RPC port any free one (the
-    claim names it), and [--listen] when the hub listens beyond 127.0.0.1. *)
+    claim names it), in the foreground (the hub follows its PID), and [--listen]
+    when the hub listens beyond 127.0.0.1. *)
 
 val start_error_of_output : string -> string
 (** Why a session's output says it ended before its daemon was up: the daemon's

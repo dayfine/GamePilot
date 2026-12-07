@@ -20,6 +20,7 @@ let session_argv ~console ~runs_dir ~config_path ~listen =
     config_path;
     "--port";
     "0";
+    Live_run.Session_start.foreground_flag;
   ]
   @ listen
 

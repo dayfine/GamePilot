@@ -256,7 +256,7 @@ let stop t =
 let sleep_quietly s =
   try Unix.sleepf s with Unix.Unix_error (Unix.EINTR, _, _) -> ()
 
-let wait t =
+let wait ?(until = fun () -> false) t =
   let running = ref true in
   let on_sig _ = running := false in
   let prev_int = Sys.signal Sys.sigint (Sys.Signal_handle on_sig) in
@@ -269,7 +269,7 @@ let wait t =
     if not Sys.win32 then Sys.set_signal Sys.sigterm prev_term
   in
   Fun.protect ~finally:restore (fun () ->
-      while !running && not (exited t.pid) do
+      while !running && (not (exited t.pid)) && not (until ()) do
         sleep_quietly poll_interval_s
       done;
       if not (exited t.pid) then stop t)

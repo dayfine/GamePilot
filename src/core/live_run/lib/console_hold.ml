@@ -30,17 +30,10 @@ let console_id consoles backend =
 let key consoles backend =
   match place consoles backend with Console k -> Some k | Dry_run _ -> None
 
-(* Unix.tm counts years from 1900. *)
-let tm_year_base = 1900
-
 let run_id label =
   match Sys.getenv_opt Detach.run_id_env with
   | Some id when id <> "" -> id
-  | _ ->
-      let t = Unix.localtime (Unix.gettimeofday ()) in
-      Printf.sprintf "%s-%04d%02d%02d-%02d%02d%02d" label
-        (t.tm_year + tm_year_base) (t.tm_mon + 1) t.tm_mday t.tm_hour t.tm_min
-        t.tm_sec
+  | _ -> Detach.stamped label
 
 let series_label (info : Run_record.info) =
   match List.assoc_opt "program" info.program with
@@ -96,24 +89,29 @@ let end_toggle ~root k (kind : Console_claim.Claim_record.kind) =
 
 (* Off and a reservation for someone else refuse the console as a holder
    does: [busy], with who and why. *)
-let on_console ~root k backend ~kind ~id ~busy body =
+let on_console ~root ~handover k backend ~kind ~id ~busy body =
   let owner = Console_claim.Owner.current () in
   let override = Console_claim.Console_access.override_requested () in
   match
     Result.bind (Console_claim.Console_access.admit ~root k ~owner ~override)
-      (fun () -> Claim.take ~root k ~kind ~id ~owner)
+      (fun () -> Session_handover.take handover ~root k ~kind ~id ~owner)
   with
-  | Ok held ->
+  | Ok (held, stopped) ->
       announce k kind id;
       end_toggle ~root k kind;
-      held_body held ~owner backend body
+      Fun.protect
+        ~finally:(fun () -> Session_handover.give_back handover stopped)
+        (fun () -> held_body held ~owner backend body)
   | Error e -> busy e
 
-let with_target ?root ?consoles backend ~kind ~id ~busy body =
+let with_target ?root ?consoles ?handover backend ~kind ~id ~busy body =
   let root = Option.value root ~default:(Claim.default_root ()) in
+  let handover =
+    Option.value handover ~default:(Session_handover.console_steps ~root)
+  in
   let* consoles =
     Option.fold ~none:(Console_config.load ()) ~some:Result.ok consoles
   in
   match place consoles backend with
   | Dry_run frames -> Ok (body (Daemon_process.dry_run frames))
-  | Console k -> Ok (on_console ~root k backend ~kind ~id ~busy body)
+  | Console k -> Ok (on_console ~root ~handover k backend ~kind ~id ~busy body)
