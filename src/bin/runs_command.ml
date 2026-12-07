@@ -13,6 +13,7 @@ module R = Wire.Watch_registry
 let usage =
   "  gamepilot runs [--runs-dir DIR]\n\
   \  gamepilot runs --backfill [--apply] [--runs-dir DIR]\n"
+  ^ Runs_frames_command.usage
 
 (* Whether the process exists (EPERM: someone else's). Windows has no signal
    0 to send, so there every entry counts as alive. *)
@@ -148,7 +149,7 @@ let rec parse f = function
   | a :: _ -> Error ("unknown argument " ^ a)
 
 (* --backfill: run.json for old run folders (Run_backfill). *)
-let main args =
+let runs args =
   let runs_dir = Run_record.default_runs_dir () in
   match parse { runs_dir; backfill = false; apply = false } args with
   | Error e -> Error e
@@ -160,3 +161,8 @@ let main args =
       in
       Run_backfill.main ~apply ~live runs_dir
   | Ok { runs_dir; _ } -> show runs_dir
+
+(* [frames]: a contact sheet of a run's frames (Runs_frames_command). *)
+let main = function
+  | "frames" :: rest -> Runs_frames_command.main rest
+  | args -> runs args

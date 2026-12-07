@@ -175,6 +175,10 @@ add_executable(probe_images src/probe_images.cpp)
 target_link_libraries(probe_images PRIVATE gamepilot_core)
 gamepilot_warnings(probe_images)
 
+add_executable(contact_sheet src/contact_sheet.cpp)
+target_link_libraries(contact_sheet PRIVATE gamepilot_core)
+gamepilot_warnings(contact_sheet)
+
 add_executable(press_latency src/press_latency_tool.cpp)
 target_link_libraries(press_latency PRIVATE gamepilot_core)
 gamepilot_warnings(press_latency)

@@ -131,3 +131,7 @@ val failure_saves : save_states:bool -> (string * save) list
 
 module Folder_facts = Folder_facts
 (** What an old folder says of its run (gamepilot runs --backfill). *)
+
+module Frame_sheet = Frame_sheet
+(** A run's recorded frames, picked for a contact sheet (gamepilot runs frames).
+*)

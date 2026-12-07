@@ -123,6 +123,10 @@ mGBA; for a Switch capture of FRLG, `nso-gba`, the fork's `GAME_BOX`; for a full
 image's size, or the tool stops with an error. `tests/probe_images/` is a worked example: the same
 picture whole and at 2x inside side bars give the same results.
 
+`contact_sheet --out FILE [--cols N] IMAGE LABEL [IMAGE LABEL ...]` lays images out in one grid (4
+columns by default) of 320x180 tiles, each labelled at its top, and writes it as a JPEG. `gamepilot
+runs frames` uses it to show a run's recorded frames.
+
 | File | Role |
 |---|---|
 | `src/backend.h` | the I/O boundary |
@@ -132,6 +136,7 @@ picture whole and at 2x inside side bars give the same results.
 | `src/viewport.*` | where the game picture sits in the frame: picture boxes to frame pixels, template scale |
 | `src/probe_evaluation.*` | maps a subscribed probe onto the frame and runs it (daemon and `probe_images`) |
 | `src/probe_images.cpp` | the offline `probe_images` tool |
+| `src/contact_sheet.cpp` | the `contact_sheet` tool: images in one labelled grid |
 | `src/template_store.*` | uploaded templates, decoded and keyed by the SHA-256 of their PNG bytes |
 | `src/base64.*` | base64 decoding for template uploads |
 | `src/schedule.*` | command batches to key masks on exact frames |

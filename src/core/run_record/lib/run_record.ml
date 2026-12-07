@@ -272,3 +272,4 @@ let failure_saves ~save_states =
   :: (if save_states then [ ("failure.ss", State) ] else [])
 
 module Folder_facts = Folder_facts
+module Frame_sheet = Frame_sheet
