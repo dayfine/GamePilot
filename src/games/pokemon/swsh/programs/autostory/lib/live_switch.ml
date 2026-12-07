@@ -1,15 +1,6 @@
 let timeout_ms = 15_000
 let tilt_release_ms = 300
-
-let tilt heading hold_ms =
-  match
-    Switch.Stick_tilt.tilt ~degrees:heading ~duration_ms:hold_ms
-      ~release_ms:tilt_release_ms ()
-  with
-  | Ok cmd ->
-      ignore (Effects.submit [ cmd ]);
-      Ok ()
-  | Error detail -> Error (Engine_run.Failure.cause "switch_step" detail)
+let tilt = Live_stick.tilt ~code:"switch_step" ~release_ms:tilt_release_ms
 
 let press_switch mash _ args =
   match Gym_switch.sweep_of_args args with

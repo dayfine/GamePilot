@@ -9,15 +9,7 @@ let press button wait =
     (Effects.submit
        [ Wire.press ~hold_ms:button_hold_ms ~cooldown_ms:wait [ button ] ])
 
-let nudge heading hold_ms =
-  match
-    Switch.Stick_tilt.tilt ~degrees:heading ~duration_ms:hold_ms
-      ~release_ms:cursor_settle_ms ()
-  with
-  | Ok cmd ->
-      ignore (Effects.submit [ cmd ]);
-      Ok ()
-  | Error detail -> Error (Engine_run.Failure.cause "taxi_cursor" detail)
+let nudge = Live_stick.tilt ~code:"taxi_cursor" ~release_ms:cursor_settle_ms
 
 let game_steps ~log menu_steps mash_steps : Flying_taxi.game_steps =
   {
