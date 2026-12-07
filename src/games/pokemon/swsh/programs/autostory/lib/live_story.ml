@@ -175,13 +175,16 @@ let talk_until_battle ~log mash_steps _ args =
         { face; talk = talk_to_battle mash_steps; log }
         ~faces
 
-(* A scene can take the camera well before its first line shows. *)
-let scene_open_timeout_ms = 15_000
-
-let await_battle mash_steps _ _ =
-  Mash_control.await_scene ~until_battle:true
-    ~open_timeout_ms:scene_open_timeout_ms mash_steps
-    ~timeout_ms:default_mash_timeout_ms
+(* A scene can hold the camera for seconds before its first line; the plan
+   names the wait. *)
+let await_battle mash_steps _ args =
+  match Json_field.find "open_timeout_ms" args with
+  | Some (`Int open_timeout_ms) ->
+      Mash_control.await_scene ~until_battle:true ~open_timeout_ms mash_steps
+        ~timeout_ms:default_mash_timeout_ms
+  | _ ->
+      Error
+        (Engine_run.Failure.cause ~repeats:true "bad_args" "open_timeout_ms")
 
 let uniform_timeout_ms = 120_000
 
