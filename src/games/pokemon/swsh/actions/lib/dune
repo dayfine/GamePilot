@@ -9,7 +9,9 @@
   gamepilot.pokemon_new_game
   gamepilot.pokemon_waypoint
   gamepilot.run_options
+  gamepilot.screen_push
   gamepilot.stick_walk
   gamepilot.switch
+  gamepilot.swsh_readers
   gamepilot.swsh_rules
   gamepilot.wire))

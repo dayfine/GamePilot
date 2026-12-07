@@ -33,6 +33,10 @@ type walk_route = {
   last_stop : Route_stop.t option;
 }
 
+type side = West | East
+
+let side_name = function West -> "west" | East -> "east"
+
 module Action = struct
   type t =
     | Walk of walk

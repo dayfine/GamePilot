@@ -69,6 +69,14 @@ type walk_route = {
 }
 (** A route compiled from a waypoint map and walked leg by leg. *)
 
+(** The half of a pen a herd keeps to. *)
+type side =
+  | West  (** The west half, swept from the west wall. *)
+  | East  (** The east half, swept from the east wall. *)
+
+val side_name : side -> string
+(** ["west"] or ["east"]. *)
+
 (** SwSh's own checkpoint actions. *)
 module Action : sig
   (** A game-specific action in a checkpoint plan. *)
