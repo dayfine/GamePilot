@@ -1,20 +1,5 @@
 type foe_status = Healthy | Asleep | Paralyzed | Other_status
 
-type hp_bar_layout = {
-  prefix : string;
-  x : float;
-  y : float;
-  w : float;
-  h : float;
-  segments : int;
-}
-
-type hp_thresholds = {
-  min_chroma : float;
-  min_brightness : float;
-  max_stddev_sum : float;
-}
-
 type status_thresholds = {
   healthy_min_sum : float;
   healthy_max_chroma : float;
@@ -30,7 +15,7 @@ type status_thresholds = {
 (* GBA 240x160 singles healthbox coordinates (pokefirered battle_interface.c):
    foe 48px HP bar at x 52..100, y 33..36; player 48px HP bar at x 176..224,
    y 90..93; foe 20x8 status icon at x 16..36, y 31..39. *)
-let foe_bar : hp_bar_layout =
+let foe_bar : Hp_bar.layout =
   {
     prefix = "battle.hud.foe_hp.";
     x = 52.;
@@ -40,7 +25,7 @@ let foe_bar : hp_bar_layout =
     segments = 12;
   }
 
-let player_bar : hp_bar_layout =
+let player_bar : Hp_bar.layout =
   {
     prefix = "battle.hud.player_hp.";
     x = 176.;
@@ -52,12 +37,6 @@ let player_bar : hp_bar_layout =
 
 let status_probe_id = "battle.hud.foe_status"
 let status_box = Game_pixels.box { x = 16.; y = 31.; w = 20.; h = 8. }
-
-(* Filled HP segments on Switch 1080p scaling clip 1px of the bar border,
-   giving stddev sums up to ~216 on the rightmost segment while chroma stays
-   55..150 (vs < 25 on empty grey segments). *)
-let hp_thresh : hp_thresholds =
-  { min_chroma = 35.; min_brightness = 115.; max_stddev_sum = 250. }
 
 (* The 20x8 status probe (x 16..36, y 31..39) holds the badge and the box's
    cream border. *)
@@ -81,51 +60,15 @@ let status_thresh : status_thresholds =
     par_max_b_share = 0.27;
   }
 
-let seg_id bar idx = Printf.sprintf "%s%d" bar.prefix idx
-
-let segment_probe bar seg_w idx =
-  let x = bar.x +. (float_of_int idx *. seg_w) in
-  let box = Game_pixels.box { x; y = bar.y; w = seg_w; h = bar.h } in
-  Solid_color.probe ~id:(seg_id bar idx) box
-
-let bar_probes bar =
-  let seg_w = bar.w /. float_of_int bar.segments in
-  List.init bar.segments (segment_probe bar seg_w)
-
 let probes =
-  bar_probes foe_bar @ bar_probes player_bar
+  Hp_bar.probes foe_bar @ Hp_bar.probes player_bar
   @ [ Solid_color.probe ~id:status_probe_id status_box ]
 
-let rgb_chroma (c : Wire.rgb) =
-  let max_c = Float.max c.r (Float.max c.g c.b) in
-  let min_c = Float.min c.r (Float.min c.g c.b) in
-  (max_c, max_c -. min_c)
-
-let is_filled_hp_segment (s : Solid_color.stats) =
-  let max_c, chroma = rgb_chroma s.mean in
-  chroma >= hp_thresh.min_chroma
-  && max_c >= hp_thresh.min_brightness
-  && Solid_color.sum s.stddev <= hp_thresh.max_stddev_sum
-
-let read_hp_bar m bar =
-  let rec loop idx seen filled =
-    if idx >= bar.segments then
-      if seen = 0 then None
-      else Some (float_of_int filled /. float_of_int bar.segments)
-    else
-      match Solid_color.read m (seg_id bar idx) with
-      | None -> loop (idx + 1) seen filled
-      | Some s ->
-          let filled = if is_filled_hp_segment s then filled + 1 else filled in
-          loop (idx + 1) (seen + 1) filled
-  in
-  loop 0 0 0
-
 let foe_hp_ratio m =
-  if Battle_screen.foe_box m then read_hp_bar m foe_bar else None
+  if Battle_screen.foe_box m then Hp_bar.ratio m foe_bar else None
 
 let player_hp_ratio m =
-  if Battle_screen.player_box m then read_hp_bar m player_bar else None
+  if Battle_screen.player_box m then Hp_bar.ratio m player_bar else None
 
 type par_margins = { chroma : float; blue_share : float; red_green_gap : float }
 
@@ -134,7 +77,7 @@ let par_max_blue_share = status_thresh.par_max_b_share
 let par_max_red_green_gap = status_thresh.par_max_rg_gap
 
 let par_margins_of (mean : Wire.rgb) ~avg_sum =
-  let _, chroma = rgb_chroma mean in
+  let _, chroma = Hp_bar.rgb_chroma mean in
   {
     chroma;
     blue_share = mean.b /. avg_sum;
@@ -151,7 +94,7 @@ let is_paralyzed (mean : Wire.rgb) ~avg_sum =
 
 let classify_status_stats (s : Solid_color.stats) =
   let avg_sum = Solid_color.sum s.mean in
-  let _, chroma = rgb_chroma s.mean in
+  let _, chroma = Hp_bar.rgb_chroma s.mean in
   if
     avg_sum >= status_thresh.healthy_min_sum
     && chroma <= status_thresh.healthy_max_chroma

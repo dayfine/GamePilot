@@ -1,0 +1,6 @@
+repo src/games/pokemon/frlg/readers/test/images/mgba/mail-glitch-04-inspect/mg05-party.png|party_health/mg05-party.png
+repo src/games/pokemon/frlg/readers/test/images/mgba/mail-glitch-04-inspect/party.png|party_health/party.png
+repo src/games/pokemon/frlg/readers/test/images/mgba/mail-glitch-route16/entry-party.png|party_health/entry-party.png
+repo src/games/pokemon/frlg/readers/test/images/mgba/mail-glitch-route16/final-party.png|party_health/final-party.png
+repo src/games/pokemon/frlg/readers/test/images/mgba/party-status/party-statuses-and-hp.png|party_health/party-statuses-and-hp.png
+repo src/games/pokemon/frlg/readers/test/images/mgba/party-status/party-lead-psn.png|party_health/party-lead-psn.png
