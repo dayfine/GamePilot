@@ -13,9 +13,8 @@ type game_steps = {
 
 type timing = { watch_ms : int; quiet_ms : int; limit_ms : int }
 
-(* Measured on Scarlet (05.01 testing-4): Crocalor's "Oh!?" came 5-6 s after
-   the overworld, once the level-up panel had gone, and after A on it the
-   evolution played 9 s in the field with no dialog box. *)
+(* An evolution's first line can come 5-6 s after the overworld returns, and
+   the evolution then plays about 9 s with no dialog box. *)
 let timing = { watch_ms = 10_000; quiet_ms = 12_000; limit_ms = 60_000 }
 let poll_ms = 400
 let ms_per_s = 1000
