@@ -41,38 +41,62 @@ let check_slot (move : Move.t) slots slot =
 
 let known slots = List.length (List.filter Option.is_some slots)
 
-(* The plan's forget_slot against the moves the member knows now. *)
+(* No forget_slot on four known moves fails before anything opens. *)
 let check_room (move : Move.t) slots =
   match (move.forget_slot, known slots) with
   | None, n when n >= move_slots ->
-      fail "the member knows %d moves: row %d needs a forget_slot." n move.row
-  | Some slot, n when n < move_slots ->
-      fail
-        "the member knows %d moves, so the game asks nothing: row %d's \
-         forget_slot %d must be null."
-        n move.row slot
+      fail "the member knows %d moves: %s needs a forget_slot." n
+        (Move.to_string move)
   | _ -> Ok ()
+
+let unused_slot steps = function
+  | Some slot ->
+      steps.log
+        (Printf.sprintf "SV remember_moves: a free slot: forget_slot %d unused."
+           slot)
+  | None -> ()
 
 let learn steps (move : Move.t) slots =
   let* after = steps.remember () in
   match (after, move.forget_slot) with
-  | Learned now, None ->
-      let* () = check_slot move now (known slots + 1) in
-      Ok now
+  | Learned now, slot when known slots < move_slots ->
+      unused_slot steps slot;
+      Result.map (fun () -> now) (check_slot move now (known slots + 1))
   | Asks_to_forget, Some slot ->
       let* _ = steps.point_at_slot ~slot in
       let* now = steps.forget () in
-      let* () = check_slot move now slot in
-      Ok now
-  | Learned _, Some _ -> fail "the game took a free slot, not the one named."
+      Result.map (fun () -> now) (check_slot move now slot)
+  | Learned _, _ -> fail "the game took a slot the member does not have."
   | Asks_to_forget, None -> fail "the game asks for a move to forget."
+
+let max_scan_rows = 40 (* the list wraps: more rows repeat *)
+
+(* From row 0, one Down at a time, to the first row of the move's type. *)
+let rec scan_from steps (move : Move.t) row =
+  let type_name = Move_type.name move.move_type in
+  if row >= max_scan_rows then
+    fail "no %s row in the remember list's first %d rows." type_name
+      max_scan_rows
+  else
+    let* icon = steps.point_at_row ~row:(Int.min row 1) in
+    if not (shows move.move_type icon) then scan_from steps move (row + 1)
+    else
+      Ok
+        (steps.log
+           (Printf.sprintf "SV remember_moves: row %d shows %s." row type_name))
+
+let point_at_move steps (move : Move.t) =
+  match move.row with
+  | Some row ->
+      let* icon = steps.point_at_row ~row in
+      check_icon ~what:(Printf.sprintf "row %d" row) move icon
+  | None -> scan_from steps move 0
 
 let remember_one steps slots (move : Move.t) =
   steps.log ("SV remember_moves: " ^ Move.to_string move);
   let* () = check_room move slots in
   let* () = steps.open_remember_list () in
-  let* icon = steps.point_at_row ~row:move.row in
-  let* () = check_icon ~what:(Printf.sprintf "row %d" move.row) move icon in
+  let* () = point_at_move steps move in
   learn steps move slots
 
 let rec remember_all steps slots = function
