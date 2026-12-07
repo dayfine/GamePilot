@@ -1,23 +1,15 @@
-(** {!Pokemon_battle.Level_up}'s game steps for what SV shows after a won
-    battle, a scripted one ({!Battle_steps}) or a walk's wild one: evolution
-    scenes ({!Sv_readers.Evolution_scene}) and the Yes/No of a move to learn.
-    {!Pokemon_battle.Level_up} decides; these steps only read and press.
+(** {!Pokemon_battle.Level_up}'s game steps for SV after a won battle: evolution
+    scenes ({!Sv_readers.Evolution_scene}) and a move's Yes/No.
 
-    Ported from PokemonSV_WorldNavigation.cpp, whose battles press A on a dialog
-    and B never, which lets an evolution run. Here A is pressed every second in
-    a scene, so its messages go by; A does not stop an evolution, B does. Where
-    this differs: the fork has no evolution reader, and a policy that cancels
-    ({!Pokemon_battle.Level_up_policy.policy}[.evolve] false) gets B held while
-    the backdrop before the evolution shows.
+    Ported from PokemonSV_WorldNavigation.cpp, whose battles press A and never
+    B: B cancels an evolution, A does not. Differs: the fork has no evolution
+    reader, and a policy that cancels gets B held while the backdrop before the
+    evolution shows.
 
-    A move to learn is answered by the policy too. SV's default ({!policy})
-    learns none: AutoStory turns Skip Move Learning on, and a plan sets its
-    moves with [remember_moves]. A decline is B (No), then A (Yes) if a second
-    Yes/No follows ("give up on learning?"). Opening the list to forget a move
-    is not supported: a rule that learns a move fails the level-up.
-
-    SV shows no stats window, so its scenes go to the party's slots in order
-    ({!party}). *)
+    SV's default {!policy} learns no move (AutoStory turns Skip Move Learning
+    on; plans set moves with [remember_moves]), so opening the list to forget a
+    move is not supported. SV shows no stats window, so scenes go to {!party}'s
+    slots in order. *)
 
 type screen = {
   scene : Sv_readers.Evolution_scene.t;

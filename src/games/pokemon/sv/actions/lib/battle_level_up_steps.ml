@@ -23,7 +23,6 @@ let policy = P.for_everyone { P.decline_all with evolve = true }
 (* B held for most of each second while a cancelled scene's backdrop shows. *)
 let cancel_press : Input.press_timing = { hold = 800; release = 200 }
 
-(* What the steps read and press in the game. *)
 type game_steps = {
   read_screen : unit -> screen;
   submit : Input.submit;
@@ -50,9 +49,7 @@ let next r last () =
 
 let elapsed r since ms = r.now () -. since >= float_of_int ms
 
-(* The scene played through: A every second (B for a cancel while the
-   backdrop before the evolution shows), until a Yes/No ([Continues]) or no
-   scene for [ended_ms] ([Ended]). *)
+(* A presses the scene's messages on without stopping it. *)
 let rec through_scene r ~cancel ~start ~gone_since =
   let s = r.read_screen () in
   if prompt s then L.Continues

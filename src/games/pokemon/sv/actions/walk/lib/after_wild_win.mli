@@ -1,12 +1,9 @@
-(** What follows a won wild battle: a member may evolve, or a level-up may offer
-    a move, and a dialog box may show over the overworld whose minimap stays on,
-    so a walk would take it for the overworld. An evolution's scene or a move's
-    Yes/No is answered by the shared {!Pokemon_battle.Level_up}'s decisions on
-    {!Sv_actions.Battle_level_up_steps} (SV's default
-    {!Sv_actions.Battle_level_up_steps.policy}: the evolution runs, the move is
-    declined); any other dialog box is gone through with B, never while an
-    evolution's scene shows, where B would cancel it. The starter keeps Tackle
-    in move slot 2, which {!Walk_wild_battle}'s trapped fight uses. *)
+(** What follows a won wild battle: an evolution or a move to learn, and dialog
+    boxes over the overworld (whose minimap stays on, so a walk would take them
+    for the overworld). Evolutions and moves go to {!Pokemon_battle.Level_up} on
+    {!Sv_actions.Battle_level_up_steps}; other dialogs get B, never during an
+    evolution's scene, where B would cancel it. The starter keeps Tackle in move
+    slot 2, which {!Walk_wild_battle}'s trapped fight uses. *)
 
 type game_steps = {
   read_screen : unit -> Story_walk.screen;  (** Dialog box and overworld. *)
