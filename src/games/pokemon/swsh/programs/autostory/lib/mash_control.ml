@@ -22,7 +22,7 @@ let quiet_before_x = 2
 let quiet_wait_ms = 300
 
 (* Recovery counts are in failed [X] overworld-probes: each probe runs after
-   [quiet_before_x] quiet reads and costs ~1.4 s, so 6 probes ≈ 8–9 s before
+   [quiet_before_x] quiet reads and costs ~1.8 s, so 6 probes ≈ 11 s before
    sending recovery inputs. *)
 let probes_before_recovery = 6
 let recovery_cycle_probes = 4
@@ -120,9 +120,24 @@ let finish_at_overworld steps ~stop_at_battle =
            "Overworld control returned before the battle menu appeared")
   | result -> result
 
+(* Right after a cutscene the X menu can take ~700 ms to draw, past the first
+   read; an A sent then picks the Pokédex. A probe that sees nothing looks once
+   more before nudging. *)
+let menu_late_look_ms = 400
+
+let probe_screen steps inp ~stop_at_battle =
+  let answered (s : screen) =
+    s.main_menu || (stop_at_battle && Option.is_some s.battle_slot)
+  in
+  let screen = steps.read_screen () in
+  if answered screen then screen
+  else (
+    Input.wait inp menu_late_look_ms;
+    steps.read_screen ())
+
 let probe_overworld steps inp ~stop_at_battle ~btn state =
   Input.press inp Wire.X probe_x_release_ms;
-  let screen = steps.read_screen () in
+  let screen = probe_screen steps inp ~stop_at_battle in
   if screen.main_menu then Done (finish_at_overworld steps ~stop_at_battle)
   else if stop_at_battle && Option.is_some screen.battle_slot then Done (Ok ())
   else (
