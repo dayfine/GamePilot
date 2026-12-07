@@ -1,28 +1,20 @@
-(** FireRed/LeafGreen battle adapter for {!Pokemon_catch.Catch_runner}.
+(** FireRed/LeafGreen battle adapter for {!Pokemon_catch.Catch_runner}, over
+    {!Pokemon_battle.Battle.game_steps} and {!Frlg_readers.Battle_hud}, with
+    ready-made catch policies. GamePilot's own module (not in the fork).
 
-    GamePilot's own module (not in the fork): implements
-    {!Pokemon_catch.Catch_runner.game_steps} over
-    {!Pokemon_battle.Battle.game_steps} and {!Frlg_readers.Battle_hud}, and
-    provides ready-made {!phase1_policy} (2-Pokémon Spore Parasect + False Swipe
-    Farfetch'd/Scyther) and {!phase2_policy} (single-slot Lv 100 Parasect)
-    builders.
-
-    Safety invariant: this adapter never calls
-    {!Pokemon_battle.Battle.game_steps}'s [run] field, answers YES to wild
-    ["Use next POKéMON?"] prompts so it never flees after a faint, and pauses
-    safely on level-up, move-learn, evolution, or timeout events. A ball counts
-    as a catch only on the nickname question ({!Battle_catch_end}). *)
+    It never runs from a battle, answers YES to "Use next POKéMON?" so it never
+    flees after a faint, and pauses on a level-up, move to learn, evolution or
+    timeout. A ball counts as a catch only on the nickname question
+    ({!Battle_catch_end}). *)
 
 type bag_layout = {
   ball_row : int;
       (** 0-based row of the target Poké Ball from the top of the Poké Balls
           pocket. *)
   heal_row : int option;
-      (** 0-based row of the healing item from the top of the Items pocket, used
-          for every heal (its policies name no medicines); [None]: no heal is
-          configured, and a heal fails with nothing pressed rather than use
-          whatever the pocket's first row holds. Its policies never ask for one
-          ([heal_item] [false]). *)
+      (** 0-based row of the healing item in the Items pocket; [None]: no heal
+          is configured, and a heal fails with nothing pressed rather than use
+          the pocket's first row. *)
 }
 (** Bag row offsets used when throwing a ball or healing in battle. *)
 
@@ -44,11 +36,9 @@ type phase1_slots = {
           Farfetch'd/Scyther). *)
   false_swipe_move : int;  (** 1-based move slot of False Swipe. *)
   use_sleeper_as_wall : bool;
-      (** When [true], retreat from the False Swiper back to [sleeper_slot] to
-          absorb hits while throwing balls. [false] in {!default_phase1_slots}:
-          balls go from whoever is out, and the sleeper comes back only to Spore
-          an awake foe. The retreat is a turn a sleeping foe may wake on; no
-          fork code has it. *)
+      (** Retreat from the False Swiper to [sleeper_slot] to take hits while
+          throwing balls. Off by default: the retreat is a turn a sleeping foe
+          may wake on. Not in the fork. *)
   send_in_order : int list;
       (** Ordered 1-based party slots to send in on a forced switch after a
           faint. *)
@@ -74,7 +64,7 @@ val default_config : config
 
 val default_phase1_slots : phase1_slots
 (** Default Phase 1 layout: Slot 1 Spore (move 1) Parasect, Slot 2 False Swipe
-    (move 1) Farfetch'd/Scyther, sleeper used as wall, send-in order
+    (move 1) Farfetch'd/Scyther, no sleeper wall, send-in order
     [[1; 2; 3; 4; 5]]. *)
 
 val default_phase2_slots : phase2_slots

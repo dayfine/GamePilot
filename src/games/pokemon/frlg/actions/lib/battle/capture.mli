@@ -1,17 +1,11 @@
 (** The ["capture"] game action's decisions: find a wild battle, run from any
     foe that is not a target, throw the plan's ball at a target until caught,
-    and send each catch to the party, or to the PC once the party is full. A
-    target is the plan's species, or, collecting species, any foe without the
-    caught mark. Ported from the fork's run_capture() and capture_message()
+    and send each catch to the party, or to the PC once the party is full.
+    Ported from the fork's run_capture() and capture_message()
     (Programs/AutoStory/PokemonFRLG_AutoStoryCapture, _AutoStoryCaptureRun,
-    _AutoStoryCaptureTurns). The game steps come as {!game_steps}, so the
-    decisions run on a fake in tests; {!Capture_steps} is the game's.
-
-    Where it differs: no shiny check (the fork hears the shiny sound; GamePilot
-    has no audio) and no weakening move ({!Capture_plan}), so the only fainted
-    player is one the foe beat after a throw (the fork's ThrowEnd::
-    PLAYER_FAINTED, which its console steps never report; {!Capture_steps}
-    does). The uncaught target and the ball are new ({!Capture_plan}). *)
+    _AutoStoryCaptureTurns); {!Capture_steps} is the game's {!game_steps}.
+    Unlike the fork: no shiny check (no audio), no weakening move, and the
+    uncaught target and the ball are new ({!Capture_plan}). *)
 
 (** Where a catch went. *)
 type destination = Party | Pc

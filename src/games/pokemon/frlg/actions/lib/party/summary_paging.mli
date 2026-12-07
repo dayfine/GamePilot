@@ -1,12 +1,10 @@
 (** Every party member's summary in one pass: the party opened once, the first
     member's summary, then DOWN on its info page to the next member, and one
     close back to the overworld at the end ({!Menu_input.close_to_overworld}).
-    On the info page DOWN goes to the next slot, eggs included, and stops at the
-    last member (pokefirered pokemon_summary_screen.c,
-    SeekToNextMonInSingleParty: only the other pages skip eggs), so the member
-    shown is always the next slot. GamePilot's own: the fork reads each member
-    from the overworld (Programs/AutoStory/PokemonFRLG_AutoStorySummary.cpp,
-    [frlg/lean]). *)
+    On the info page DOWN goes to the next slot, eggs included (pokefirered
+    pokemon_summary_screen.c, SeekToNextMonInSingleParty). GamePilot's own: the
+    fork reads each member from the overworld
+    (Programs/AutoStory/PokemonFRLG_AutoStorySummary.cpp, [frlg/lean]). *)
 
 val member_switch_ms : int
 (** After a DOWN, before the next member's page is read: 500 ms, so a frame from

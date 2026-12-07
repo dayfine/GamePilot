@@ -1,16 +1,9 @@
-(** Finding a wild battle by pacing, for every action that fights wild battles
-    on a spot: the grind ({!Grind}) and the PP drain ({!Berry_pp}), as the
-    capture already does ({!Capture_steps}). One step [pace] from the patch's
-    grass tile and back ({!Pacing_steps.find_encounter}, the fork's
-    find_paced_encounter()).
-
-    Where it differs: the fork's grind and PP drain turn in place
-    ([spin_for_encounter()], Programs/MailGlitch/PokemonFRLG_MailGlitchBattle),
-    reading the player's facing before each batch so that no turn tap is a step.
-    GamePilot has no facing reader, and turning blind stepped the player off the
-    grass (mg-05a testing 1 on mGBA: from Route 8 (45, 12) onto the path at (46,
-    12), then no battle in 25 batches); pacing keeps the player on two known
-    grass tiles. *)
+(** Finding a wild battle by pacing, for an action that fights wild battles on a
+    spot: one step [pace] from the patch's grass tile and back
+    ({!Pacing_steps.find_encounter}, the fork's find_paced_encounter()). The
+    fork's grind and PP drain turn in place instead ([spin_for_encounter()],
+    Programs/MailGlitch/PokemonFRLG_MailGlitchBattle), reading the facing;
+    GamePilot has no facing reader, and turning blind steps off the grass. *)
 
 val reckoned :
   Pokemon_engine.Pose.observed option -> Pokemon_engine.Pose.observed

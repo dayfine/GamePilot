@@ -97,10 +97,12 @@ let finish game_steps (plan : P.t) ~level ~n ~learned =
 
 type progress = { n : int; since_heal : int; level : int; learned : bool }
 
+(* [cap] (the runner's [--grind-battles], for testing) ends the grind, passing,
+   after that many battles; the C++ has no cap. *)
 let capped ?cap p = match cap with Some c -> p.n > c | None -> false
 
 (* After a battle: the end when the level is reached, else the next, after a
-   heal when the sweeper is down. *)
+   heal when the sweeper is down (the C++ heals on its HP and PP reads). *)
 let rec after_battle ?cap game_steps plan script p
     { level; learned_now; sweeper_down } =
   let learned = p.learned || learned_now in
@@ -155,8 +157,8 @@ let level_first ?cap game_steps (plan : P.t) ~at =
          plan.goal.species level plan.goal.target_level)
   else grind ?cap game_steps plan ~level
 
-(* {1 One round} GamePilot's: a round ends at the heal place, healed, so the
-   runner can save there after each one (mg-04b). *)
+(* {1 One round} GamePilot's: a round ends at the heal place, healed, never
+   back on the spot, so the runner can save there after each one (mg-04b). *)
 
 let heal_at_end game_steps (plan : P.t) =
   game_steps.log "Grind: heal.";

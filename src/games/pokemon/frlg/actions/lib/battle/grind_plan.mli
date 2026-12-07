@@ -3,11 +3,9 @@
     [src/games/pokemon/frlg/assets/grind_strategies.json]. Pure: {!Grind} runs
     it.
 
-    A strategy is where to stand, who leads each battle, and how and how often
-    to heal. Only the switch trick is written: the grinder leads, switches to
-    the sweeper on turn 1, and both share the EXP. Fighting alone when the
-    grinder surely wins needs readers FireRed lacks (the foe's species, the
-    grinder's level). *)
+    A strategy is where to stand, who leads each battle, and how often to heal.
+    Only the switch trick is written (fighting alone needs readers FireRed
+    lacks): the grinder leads, switches to the sweeper on turn 1. *)
 
 type lead =
   | Switch_to_sweeper
