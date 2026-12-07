@@ -13,6 +13,12 @@
     "title": "Ride to Levincia (South) Pokecenter",
     "events": [
       {
+        "id": "clear_minimap",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "fly to the Area Two Pokecenter's flypoint, where the player stands, as the fork flies away and back first: wild Pokemon around the Pokecenter cover the minimap and its position cannot be read; a landing places them anew",
+        "args": {}
+      },
+      {
         "id": "ride_to_levincia",
         "time_limit_s": 900,
         "kind": "walk",
