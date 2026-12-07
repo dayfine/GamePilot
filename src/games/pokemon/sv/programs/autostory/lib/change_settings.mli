@@ -8,7 +8,6 @@
     the main menu, B mashed 2000 ms. On a new save, Skip Cutscenes On brings a
     warning ("only after you have finished the main story once") and "Are you
     sure you want to skip cutscenes?" before "Your settings have been saved."
-    (console A, 2026-11-30).
 
     The fork reads each row by OCR on its first attempt and presses blind on
     later ones; GamePilot reads the highlighted row's name and value by dark-ink

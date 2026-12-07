@@ -4,17 +4,17 @@
     and one "<MON> grew to Lv. <L>!" for every level a stack gives, so no
     {!Pokemon_battle.Level_up.Stats} is ever reported.
 
-    Read, in order (console A, 2026-12-05): the first message after the use is
-    the member's ({!Pokemon_battle.Level_up.Exp}); messages are pressed through
-    with A, one per message read finished. An evolution closes the Bag to the
-    overworld first; the first message after that ("What? <MON> is evolving!")
-    is the scene ({!Pokemon_battle.Level_up.Evolving}), let run with an A on
-    that message and nothing else (B is never pressed). "Congratulations!" and
-    the Pokédex entry are pressed through like any message, and a shelf
-    animation with no message brings the Bag back on its pocket. A Yes/No over a
-    message is a move to learn ({!Pokemon_battle.Level_up.Move_prompt}): it is
-    not answered here, so the run stops and says to turn on Skip Move Learning
-    in the Options. *)
+    Read, in order: the first message after the use is the member's
+    ({!Pokemon_battle.Level_up.Exp}); messages are pressed through with A, one
+    per message read finished. An evolution closes the Bag to the overworld
+    first; the first message after that ("What? <MON> is evolving!") is the
+    scene ({!Pokemon_battle.Level_up.Evolving}), let run with an A on that
+    message and nothing else (B is never pressed). "Congratulations!" and the
+    Pokédex entry are pressed through like any message, and a shelf animation
+    with no message brings the Bag back on its pocket. A Yes/No over a message
+    is a move to learn ({!Pokemon_battle.Level_up.Move_prompt}): it is not
+    answered here, so the run stops and says to turn on Skip Move Learning in
+    the Options. *)
 
 type screen = {
   dialog : Sv_readers.Dialog_box.t;
