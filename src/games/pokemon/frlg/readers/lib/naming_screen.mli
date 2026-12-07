@@ -1,24 +1,9 @@
 (** Reader: the naming screen's keyboard (a box's name, the player's, a
-    Pokémon's nickname): which page shows and which key the cursor is on. New,
-    not in the fork, which has no FRLG naming screen. Laid out from pokefirered
-    src/naming_screen.c and measured on mGBA frames of BOX NAME? (Route 4
-    Pokémon Center's PC, 2026-11-25), in GBA pixels:
-
-    - each page fills the keyboard with its own colour: blue (123, 173, 198) for
-      the capitals, orange (214, 156, 115) for the small letters, green (148,
-      189, 107) for the others (digits and symbols). {!page} reads a patch right
-      of the keys (x 168-175, y 96-135) that only the background covers, and
-      only when the white box of the text entry shows right of the entry (x
-      168-199, y 50-59): a box screen's Forest wallpaper is the others page's
-      green.
-    - the cursor is a rounded rectangle around the key, centred at x
-      [column_x + 38] and y [88 + 16 row] ([SetCursorPos]); its colour cycles
-      between red and white about twice a second ([SetCursorFlashing]). {!key}
-      finds its left edge (x [centre - 6] to [centre - 4], y [centre - 6] to
-      [centre - 2]) at the cycle's red end, about half the frames: a reader
-      awaits a frame that shows it. On the button column (the page button, BACK,
-      OK) the game hides the cursor and flashes the button: {!key} reads [None]
-      there. *)
+    Pokémon's nickname): which page shows, by its background colour, and which
+    key the cursor is on. New, not in the fork, which has no FRLG naming screen;
+    laid out from pokefirered src/naming_screen.c. The cursor flashes red and
+    white ([SetCursorFlashing]) and hides on the button column, so {!key} reads
+    it on about half the frames: a reader awaits a frame that shows it. *)
 
 (** A page of keys; SELECT turns to the next. *)
 type page =
@@ -74,11 +59,9 @@ val page : Effects.measurements -> page option
     page sliding in). *)
 
 val cursor_red : Color_count.range
-(** Red 225..255, green and blue 0..150: the cursor at the red end of its cycle,
-    (252, 111, 123) on the capitals, (255, 102, 82) on the small letters and
-    (255, 119, 78) on the others page; it leaves out the cycle's pinks and
-    whites, the keys' white glyphs, and every page's background (the small
-    letters' orange (214, 156, 115) by its green). *)
+(** Red 225..255, green and blue 0..150: the cursor at the red end of its cycle
+    on every page; it leaves out the cycle's pinks and whites, the keys' glyphs
+    and every page's background. *)
 
 val min_cursor_share : float
 (** 0.3: the cursor's edge fills 11 of the box's 15 pixels (0.73) on mGBA, a box

@@ -1,15 +1,10 @@
 (** Readers: the party menu, its selected slot, its empty slots, and the mark a
     member's sprite carries for a held item or for mail. Ported from the fork's
-    Menus/PokemonFRLG_PartyMenuDetector (the screen and PartySlotDetector),
+    Menus/PokemonFRLG_PartyMenuDetector (with PartySlotDetector),
     PokemonFRLG_PartyEmptySlotDetector and PokemonFRLG_PartyHeldItemDetector;
-    the boxes are theirs, relative to the game picture, unless a reader says
-    otherwise. Slots are numbered 1 to 6: 1 is the big box on the left, 2 to 6
-    the rows on the right.
-
-    The screen: the white message box along the bottom and the dark teal
-    background left of the slots. A message box that covers the bottom (a
-    member's own menu shrinks it) hides the screen from {!party_menu}, as in the
-    fork; the slot readers still read. *)
+    the boxes are theirs unless a reader says otherwise. Slots are 1 (the big
+    box on the left) to 6. A tall message box hides the screen from
+    {!party_menu}, as in the fork; the slot readers still read. *)
 
 type mark = No_mark | Held_item | Mail
 
@@ -33,15 +28,13 @@ val min_item_red : float
     on mGBA; a sprite's own red can pass, hence the yellow)... *)
 
 val min_item_yellow : float
-(** ...and its yellow body ((210, 210, 100) to (255, 255, 190), the fork's) at
-    least this share. Measured: 0.22-0.26 on an icon on Switch and mGBA; on the
-    party menu's sprites without one, the yellow and red together stay below. *)
+(** ...and its yellow body (the fork's range) at least this share: an icon reads
+    0.22 at least, sprites without one stay below on red and yellow together. *)
 
 val min_mail_lavender : float
-(** The mail icon's lavender ((200, 200, 240) to (240, 240, 255): (214, 214,
-    255) on mGBA, (231, 234, 254) on Switch, whose colors differ) covers at
-    least this share of the icon's box. Measured: 0.10 on mGBA, 0.093-0.099 on
-    Switch; other party sprites stay below it in the captures at hand. *)
+(** The mail icon's lavender ((200, 200, 240) to (240, 240, 255)) covers at
+    least this share of the icon's box: the icon reads 0.093 at least, other
+    party sprites below. *)
 
 (** {1 Readers} *)
 

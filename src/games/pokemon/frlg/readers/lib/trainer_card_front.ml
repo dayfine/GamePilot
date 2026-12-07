@@ -21,7 +21,9 @@ let star_id k = Printf.sprintf "card.star%d" (k + 1)
 let body = Game_pixels.box { x = 24.; y = 56.; w = 88.; h = 8. }
 let strip = Game_pixels.box { x = 12.; y = 130.; w = 16.; h = 12. }
 
-(* A badge slot's middle: the slot's 16 by 16 less 2 pixels each side. *)
+(* Badge i is a 16 by 16 block at x 32 + 24 i, y 128 when earned (an empty
+   slot shows the card's number); star k an 8 by 8 tile at x 120 + 8 k, y 56.
+   A badge slot's middle: the slot's 16 by 16 less 2 pixels each side. *)
 type slot_geom = {
   first_badge_x : float;
   badge_pitch : float;

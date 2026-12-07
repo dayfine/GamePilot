@@ -22,10 +22,12 @@ let others = { pitch = 22; count = 6 }
 
 type cursor_grid = { left : int; top : int; row_pitch : int }
 
+(* The cursor's centre: x column + 38, y 88 + 16 row. *)
 let cursor = { left = 38; top = 88; row_pitch = 16 }
 
 type cursor_edge = { dx : int; dy : int; width : int; height : int }
 
+(* The cursor's left edge: x centre - 6 to - 4, y centre - 6 to - 2. *)
 let edge = { dx = 6; dy = 6; width = 3; height = 5 }
 
 let letter_columns =
@@ -93,7 +95,8 @@ let page_id = function
   | Lower -> "naming.page.lower"
   | Others -> "naming.page.others"
 
-(* Right of the keys, and right of the entry's underscores. *)
+(* Right of the keys, and right of the entry's underscores. The entry's white
+   must show too: a box screen's Forest wallpaper is the others page's green. *)
 let patch_left = 168
 let page_patch_top = 96
 let page_patch_width = 8

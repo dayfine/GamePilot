@@ -125,6 +125,8 @@ type wallpaper = Forest | City | Desert | Savanna
 
 let default_wallpapers = [ Forest; City; Desert; Savanna ]
 
+(* Box i (from 0) gets i mod (MAX_DEFAULT_WALLPAPER + 1), Savanna the
+   fourth. *)
 let default_wallpaper box =
   match (box - 1) mod List.length default_wallpapers with
   | 0 -> Forest

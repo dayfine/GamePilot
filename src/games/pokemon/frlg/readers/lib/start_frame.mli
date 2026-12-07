@@ -1,18 +1,9 @@
 (** Reader: where the player stands, told by the picture, for the console's
-    start check: the GBA screen's 15 by 10 tiles of 16 pixels, each tile's mean
-    color, kept when the runner saves at a checkpoint's start and compared with
-    the frame after that save is loaded. Ported from the fork's
-    AutoStory/PokemonFRLG_AutoStoryStartFrames and StartFrameCompare
-    ([frlg/lean]): a tile has changed when its color differs by more than
-    {!tile_change} on average per channel, and the place is the same when at
-    most {!most_changed_percent} of the tiles changed (room for people who
-    walked).
-
-    Where it differs: the fork compares each tile's four 8x8 quarters and also
-    its detail (each pixel less its surroundings, shifted up to 2 pixels), which
-    lets Pokemon Tower's moving fog pass; here the daemon gives each tile's mean
-    alone (a [core.color_stats@1] probe per tile), so a fogged floor can read as
-    another place. *)
+    start check: each 16-pixel tile's mean colour, kept when the runner saves at
+    a checkpoint's start and compared after that save is loaded. Ported from the
+    fork's AutoStory/PokemonFRLG_AutoStoryStartFrames and StartFrameCompare.
+    Where it differs: tiles are compared by their mean alone, not by quarters
+    and detail, so Pokemon Tower's moving fog can read as another place. *)
 
 val columns : int
 (** 15. *)
