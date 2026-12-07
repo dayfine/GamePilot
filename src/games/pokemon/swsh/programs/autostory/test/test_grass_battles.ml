@@ -8,7 +8,7 @@ module Grass = Swsh_autostory.Grass_battles
 type call = Leg of float | Throw | Win
 
 (* [meets] are the 1-based legs whose sweep leaves the overworld. *)
-let fight ?enter ?catch ~meets ~battles ~max_legs () =
+let fight ?enter ?catch ?sweep ~meets ~battles ~max_legs () =
   let calls = ref [] and legs = ref 0 in
   let steps : Grass.game_steps =
     {
@@ -28,7 +28,7 @@ let fight ?enter ?catch ~meets ~battles ~max_legs () =
       log = ignore;
     }
   in
-  let result = Grass.run ?enter ?catch steps ~battles ~max_legs in
+  let result = Grass.run ?enter ?catch ?sweep steps ~battles ~max_legs in
   (result, List.rev !calls)
 
 let code = function
@@ -65,6 +65,13 @@ let test_catch_throws_first _ =
   assert_that (code result) (equal_to ~printer:Fun.id "ok");
   assert_that calls (equal_to [ Leg 90.; Throw; Win; Leg 0.; Throw; Win ])
 
+let test_sweep_headings _ =
+  let result, calls =
+    fight ~sweep:[ 90.; 270. ] ~meets:[ 3 ] ~battles:1 ~max_legs:8 ()
+  in
+  assert_that (code result) (equal_to ~printer:Fun.id "ok");
+  assert_that calls (equal_to [ Leg 90.; Leg 270.; Leg 90.; Win ])
+
 let test_bad_args _ =
   let steps : Grass.game_steps =
     {
@@ -88,5 +95,6 @@ let () =
            "no battle fails" >:: test_no_battle_fails;
            "enter leg counts" >:: test_enter_leg_counts;
            "catch throws first" >:: test_catch_throws_first;
+           "sweep headings" >:: test_sweep_headings;
            "bad args" >:: test_bad_args;
          ])

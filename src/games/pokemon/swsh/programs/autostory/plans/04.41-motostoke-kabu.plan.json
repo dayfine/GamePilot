@@ -1,0 +1,38 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts in the tunnel before Kabu's pitch, where 04.40 saves. North out onto the pitch, which starts Kabu's scene and the gym battle against his Ninetales, Arcanine and Centiskorch, which Gigantamaxes; the lead is expected to sweep. After the battle Kabu hands over the Fire Badge; in the stadium's lobby the player gets the TM and the Fire Uniform, and control returns there.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.41-motostoke-kabu",
+    "title": "Beat Gym Leader Kabu for the Fire Badge",
+    "events": [
+      {
+        "id": "to_pitch",
+        "kind": "walk",
+        "why": "North along the tunnel out onto the pitch, until Kabu's scene starts. The tunnel's light at its mouth reads as a screen event, so the walk holds its time rather than look for Kabu's box. The scene takes the camera mid-walk, so the walk skips the stall check.",
+        "args": {
+          "legs": [
+            [0, 6000]
+          ],
+          "end": "done",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "beat_kabu",
+        "kind": "mash_until_overworld",
+        "time_limit_s": 900,
+        "why": "A through Kabu's scene, the gym battle, the badge, the TM and the uniform in the lobby, until control returns there. The battle and its scenes get fifteen minutes, past the default seven.",
+        "args": {
+          "b_after_a": false,
+          "timeout_ms": 900000
+        }
+      }
+    ]
+  }
+}
