@@ -1,15 +1,8 @@
-(** Reads a word field of the Easy Chat mail editor (the screen giving mail
-    opens), for the Mail Glitch's proof that the glitched record is read back
-    (docs/mail-glitch-use.md, proof A): field 1 shows the word mg-05 wrote
-    (ABRA), an empty field (seven underscores, in green), or ["???"] (a word the
-    game does not know, as past the mail table). Not in the fork, which does not
-    read the editor.
-
-    Each candidate is matched on its own width plus the 17-pixel gap the game
-    leaves after a word, so the next field (which starts right after that gap)
-    stays out of the template, and a longer word that starts the same way does
-    not match. The words use FONT_NORMAL_COPY_1, whose Latin glyphs and widths
-    are the normal font's ({!Glyph_table}). *)
+(** Reads a word field of the Easy Chat mail editor, for the Mail Glitch's proof
+    that the glitched record is read back (docs/mail-glitch-use.md, proof A).
+    Not in the fork. Each candidate is matched on its own width plus the {!gap},
+    so neither the next field nor a longer word that starts the same way
+    matches. *)
 
 val blank : string
 (** An empty field: ["_______"] (pokefirered [CHAR_UNDERSCORE], an extra symbol,

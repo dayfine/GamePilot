@@ -8,18 +8,13 @@
     or Spanish, whose boxes differ. *)
 
 val ink : Wire.color_range
-(** The level's white: red and blue 200..255, green 212..255. The text is a
-    neutral white (222 on the moves page, 255 on the info page on mGBA; 218 to
-    255 on Switch captures), the header behind it lilac, whose green is the
-    lowest channel ((173, 148, 206) on mGBA, up to (252, 205, 253) on a bright
-    Switch capture), or teal on the info page ((91, 232, 252) on Switch), whose
-    red is low. {!Line_reading.light_ink} takes in the bright lilac. *)
+(** The level's white: red and blue 200..255, green 212..255. It leaves out the
+    header's lilac by its green (205 at most) and its teal by its red, where
+    {!Line_reading.light_ink} takes in a bright lilac. *)
 
 val max_score : float
-(** The highest score a digit may read with: 0.125. Right digits score 0 on mGBA
-    and up to 0.099 on Switch captures (CommandLineTests' Moltres, the
-    brightest); an empty cell 0.158 or more, the move detail's left pane (no
-    level shown) too. *)
+(** The highest score a digit may read with: 0.125. Right digits score 0.099 at
+    most, an empty cell 0.158 at least. *)
 
 val max_digits : int
 (** 3 (Lv 100). *)

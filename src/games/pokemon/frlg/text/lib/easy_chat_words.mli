@@ -1,13 +1,8 @@
-(** FRLG's Easy Chat groups and their words, in the order the editor lists them,
-    from the file
+(** FRLG's Easy Chat groups and their words (English only), in the order the
+    editor lists them, from the file
     [src/games/pokemon/frlg/assets/extract/extract_frlg_easy_chat_words.py]
-    writes (pret/pokefirered's [src/data/easy_chat/] and [src/easy_chat.c]). The
-    grid lists only the groups the save has unlocked and the POKéMON group only
-    the species seen, so a group's position and a word's are found on screen;
-    these lists give the names to read there.
-
-    English only: the file holds the English game's group names and words, so
-    another language's editor does not read against them. *)
+    writes. The grid lists only what the save has unlocked, so positions are
+    found on screen; these lists give the names to read there. *)
 
 (** When the grid lists a group. *)
 type shown =

@@ -14,6 +14,9 @@ let max_score = 0.006
    the text at its top left: centred on x 160, glyph cells from y 22. *)
 let centre = 160
 let glyph_top = 22
+
+(* Blank pixels either side, so a short name (A) does not match inside a
+   longer one that holds it. *)
 let margin = 10
 
 (* The template starts on an even game x and y: the Switch draws game pixel k
@@ -63,6 +66,7 @@ let template glyphs text =
       Result.bind image Text_drawing.png |> Result.map (fun png -> (l, png)))
 
 let probe_of (l : Text_lines.t) text ~template =
+  (* The Switch's 6.5x scale: compare the template's whole pixels only. *)
   Wire.template_match_probe ~ink ~skip_seams:true
     ~id:(Line_reading.probe_id l text)
     ~box:(box l) ~delivery:Latest ~template ()
