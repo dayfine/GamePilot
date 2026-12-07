@@ -37,7 +37,7 @@
       {
         "id": "into_gym",
         "kind": "walk",
-        "why": "the fork's 7 s wait, a push up-left onto the door (no push stopped on the glass right of the door, 2026-12-07 testing-1; 800 ms passed it to the pillar on the left, testing-2: 400 ms splits them), then forward into the gym until Nemona's talk (20 s)",
+        "why": "the fork's 7 s wait, a push up-left onto the door (with no push the walk stops on the glass right of the door, with the fork's 800 ms at the pillar left of it; 400 ms goes through), then forward into the gym until Nemona's talk (20 s)",
         "args": {
           "sticks": [
             [0, 0, 7000],
@@ -50,7 +50,7 @@
       {
         "id": "after_nemona",
         "kind": "mash_until_overworld",
-        "why": "Nemona's talk in the gym's lobby, to the overworld: on this save she talks and leaves with no battle (2026-12-07 testing-3, where the fork battles her)",
+        "why": "Nemona's talk in the gym's lobby, to the overworld: on this story path she talks and leaves with no battle (the fork battles her here)",
         "args": {}
       },
       {

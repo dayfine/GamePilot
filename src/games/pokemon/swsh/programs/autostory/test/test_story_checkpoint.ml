@@ -139,7 +139,8 @@ let check_walk_args fields expected =
 (* [fake_menu_steps] stands in for SwSh's X menu / Bag UI probes and controller
    sink: it tracks whether the X menu or Bag is open, advances a simulated clock
    on each Wait/Press command, and records every button pressed. *)
-let fake_menu_steps ?(open_succeeds = true) ?(bag_b_presses = Some 2) () =
+let fake_menu_steps ?(open_succeeds = true) ?(bag_b_presses = Some 2)
+    ?(y_comm_icon = false) () =
   let now_ms = ref 0 in
   let menu_open = ref false in
   let in_bag = ref false in
@@ -177,6 +178,7 @@ let fake_menu_steps ?(open_succeeds = true) ?(bag_b_presses = Some 2) () =
           {
             main_menu = !menu_open;
             save_screen = Swsh_readers.Save_screen.Not_shown;
+            y_comm_icon = y_comm_icon && not !menu_open;
           });
       submit = List.iter apply_cmd;
       now = (fun () -> float_of_int !now_ms);
@@ -468,7 +470,7 @@ let wall_walk_plan ~clear_battles walk =
     postconditions = None;
   }
 
-let run_wall_walk ~clear_battles ~confirm_results ~race_batches walk =
+let run_wall_walk ?confirm ~clear_battles ~confirm_results ~race_batches walk =
   let calls = ref []
   and confirms = ref confirm_results
   and batches = ref race_batches
@@ -499,13 +501,13 @@ let run_wall_walk ~clear_battles ~confirm_results ~race_batches walk =
                   batches := rest;
                   feed_frames stop frames);
           confirm_control =
-            (fun () ->
-              record Confirm;
-              if next_confirm () then Ok ()
-              else
-                Error
-                  (Engine_run.Failure.cause "walk_not_free"
-                     "control not confirmed"));
+            Option.value confirm ~default:(fun () ->
+                record Confirm;
+                if next_confirm () then Ok ()
+                else
+                  Error
+                    (Engine_run.Failure.cause "walk_not_free"
+                       "control not confirmed"));
           read_screen = (fun () -> { at_ms = 0.; observation = Overworld });
           log = (fun line -> logs := line :: !logs);
         };
@@ -617,6 +619,38 @@ let test_wall_arrival () =
         Confirm;
       ]);
   assert (mashes = 1)
+
+(* A battle-clearing walk to a wall checks control at its start, at the stall
+   and after the settle: with the Y-Comm icon on screen no check presses X,
+   without it each opens and closes the X menu. *)
+let test_wall_walk_reads_y_comm_icon () =
+  let walk : Swsh_rules.walk =
+    {
+      legs = [ { angle_deg = 90.0; walk_ms = 8000 } ];
+      style = Steer;
+      endpoint = None;
+      stop_on_wall = true;
+      stall_check = true;
+      wait_before_ms = 0;
+      earliest_end_ms = 0;
+    }
+  in
+  let presses_with ~y_comm_icon =
+    let menu, presses = fake_menu_steps ~y_comm_icon () in
+    let result, _, mashes, logs =
+      run_wall_walk
+        ~confirm:(fun () -> Swsh_autostory.Menu_control.confirm_control menu)
+        ~clear_battles:true ~confirm_results:[]
+        ~race_batches:[ stalled_frames ~start_ms:0.0 12 ]
+        walk
+    in
+    assert (result = Ok ());
+    assert (mashes = 0);
+    assert (List.mem "SwSh walk: wall reached." logs);
+    List.rev !presses
+  in
+  assert (presses_with ~y_comm_icon:true = []);
+  assert (presses_with ~y_comm_icon:false = Wire.[ X; B; X; B; X; B ])
 
 let test_stall_check_args () =
   let leg = `List [ `List [ `Int 0; `Int 200 ] ] in
@@ -776,4 +810,5 @@ let () =
   test_walk_clearing_battles_endpoint_during_stall ();
   test_walk_clearing_battles_dialog_on_the_way ();
   test_wall_arrival ();
+  test_wall_walk_reads_y_comm_icon ();
   test_stall_check_args ()

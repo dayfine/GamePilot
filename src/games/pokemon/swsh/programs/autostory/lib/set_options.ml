@@ -45,12 +45,13 @@ let targets =
 let input steps : screen Input.game_steps =
   { read_screen = steps.read_screen; submit = steps.submit; now = steps.now }
 
+(* The Options menu never needs the Y-Comm icon: it is read as not shown. *)
+let menu_screen (s : screen) : Menu_control.screen =
+  { main_menu = s.main_menu; save_screen = s.save_screen; y_comm_icon = false }
+
 let menu_steps steps : Menu_control.game_steps =
   {
-    read_screen =
-      (fun () ->
-        let s = steps.read_screen () in
-        { main_menu = s.main_menu; save_screen = s.save_screen });
+    read_screen = (fun () -> menu_screen (steps.read_screen ()));
     submit = steps.submit;
     now = steps.now;
     log = steps.log;

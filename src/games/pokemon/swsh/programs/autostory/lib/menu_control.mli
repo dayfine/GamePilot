@@ -3,6 +3,9 @@
 type screen = {
   main_menu : bool;  (** The red X menu is on screen. *)
   save_screen : Swsh_readers.Save_screen.t;  (** Save screen state. *)
+  y_comm_icon : bool;
+      (** The Y-Comm icon of free control is on screen
+          ({!Swsh_readers.Y_comm_icon}). *)
 }
 (** Menu and save observations read from one frame. *)
 
@@ -22,8 +25,8 @@ val close_menu : game_steps -> (unit, Engine_run.Failure.cause) result
 (** Presses B until the red main menu closes. *)
 
 val confirm_control : game_steps -> (unit, Engine_run.Failure.cause) result
-(** Proves free overworld control by opening the X menu and closing it with B.
-*)
+(** Proves free overworld control: by the Y-Comm icon when it is on screen, else
+    by opening the X menu and closing it with B. *)
 
 val save_game : game_steps -> (unit, Engine_run.Failure.cause) result
 (** Opens the X menu if needed, presses R for Save, confirms with A, and waits

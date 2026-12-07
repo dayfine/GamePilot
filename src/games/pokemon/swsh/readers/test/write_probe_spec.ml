@@ -1,7 +1,8 @@
 (* Prints the [subscribe] params of SwSh's readers' probes on the native
    viewport for the daemon's offline [probe_images] tool (regen_fixture.sh):
    the menu readers', with [wooloo] the Wooloo reader's, with [wooloo_mat] the
-   mat's, with [hay_bales] the bales', or with [pens] all three. With
+   mat's, with [hay_bales] the bales', or with [pens] all three; with [y_comm]
+   the Y-Comm icon's. With
    [wooloo_board] the count board's dark blobs; with [wooloo_board_gray FILE
    IMAGE] the grey probes of the board's candidates in IMAGE, from FILE, the
    blobs' fixture. *)
@@ -34,6 +35,7 @@ let () =
       print (Swsh_readers.Wooloo_flock.probes ~picture:native)
   | [| _; "wooloo_mat" |] ->
       print (Swsh_readers.Wooloo_mat.probes ~picture:native)
+  | [| _; "y_comm" |] -> print (Swsh_readers.Y_comm_icon.probes ~picture:native)
   | [| _; "hay_bales" |] ->
       print (Swsh_readers.Hay_bales.probes ~picture:native)
   | [| _; "pens" |] ->
