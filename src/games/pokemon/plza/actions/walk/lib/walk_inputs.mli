@@ -1,14 +1,12 @@
 (** PLZA's inputs as the wire sends them: a button press, a wait, and the left
     stick tilted toward an angle ({!Switch.Stick_tilt}), walking or running.
     Ported from PokemonLZA_AutoStoryConsoleBackend.cpp: a tilt asked to run is
-    run (B held with the stick, for its walk time over 1.65, running's speedup)
-    unless the run walks only. Every checkpoint before 03.04 walks
-    (PokemonLZA_AutoStory.cpp), kept here, though dash unlocks at 03.01: 03.01
-    and 03.02 could run.
+    run (B held with the stick) unless the run walks only, as every checkpoint
+    before 03.04 does in PokemonLZA_AutoStory.cpp.
 
     Where we differ: the fork also reads the screen 80 ms before a queued run
-    ends, to queue the next slice back to back. The wire's submit returns once
-    its batch is done, so each run here ends before the next screen read. *)
+    ends, to queue the next slice back to back; here each run ends before the
+    next screen read, as the wire's submit returns once its batch is done. *)
 
 (** How fast a held direction moves the player. *)
 type pace = Walk  (** The stick alone. *) | Run  (** The stick with B held. *)

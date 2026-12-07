@@ -142,6 +142,9 @@ let log_again (steps : Walk.game_steps) runs pin =
          "[PLZA] run_out_of_zone_1: no prompt on run %d, again from %s" runs
          (Wild_zone_one.point_text pin))
 
+(* Each leg but the last is faced and run, B held; the last is run until the
+   gate's prompt. A run with no prompt (a pillar) reads the pin again and
+   plans from there. *)
 let rec run_out steps ~timeout_ms runs =
   let from pin =
     log_again steps runs pin;

@@ -12,6 +12,9 @@ let screen_game_steps ~submit ~read_screen ~log_detail =
   }
 
 let ( let* ) = Result.bind
+
+(* Turns land within 2 degrees; 8 off misses a gate at the end of a 6.5 s
+   leg. *)
 let tolerance = 4.
 let max_turns = 4
 let turn_reads = 10
@@ -44,7 +47,9 @@ let arrow (steps : game_steps) =
   in
   look 0
 
-(* The last read when the arrow never moves half the turn: it did not take. *)
+(* Up to 10 reads, 100 ms apart, until the arrow has moved half the turn (the
+   capture can run 0.4 s behind the game); the last read when it never does:
+   the turn did not take. *)
 let read_after_turn steps before turn =
   let rec go reads now =
     if
@@ -68,7 +73,8 @@ let tap_l (steps : game_steps) =
   steps.submit
     (Walk_inputs.button L ~hold_ms:tap_hold_ms ~release_ms:tap_release_ms)
 
-(* The tap the story was recorded with. *)
+(* The tap the story was recorded with: L, then the stick toward the turn,
+   walking. *)
 let story_turn (steps : game_steps) degrees =
   tap_l steps;
   match
@@ -82,6 +88,8 @@ let missed heading =
   Engine_run.Failure.cause "heading_missed"
     (Printf.sprintf "not facing %.0f deg after %d turns" heading max_turns)
 
+(* Small turns overshoot (5 asked, 10 turned), so after a turn past the
+   bearing the next asks half as much. *)
 let face (steps : game_steps) heading =
   let rec go turns ~gain ~last now =
     let turn = turn_to now heading in

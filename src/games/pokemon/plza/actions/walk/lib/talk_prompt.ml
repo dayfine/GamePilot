@@ -20,6 +20,8 @@ let poll_ms = 250
 let a_hold_ms = 160
 let steady_gap_ms = 300
 
+(* One second after an A with no scene, the prompt gone is nothing started;
+   the prompt still up takes A again ([talk_no_scene] after three). *)
 let walk_talk =
   {
     until = (fun (l : Walk_screen.t) -> l.scene_under_way);
@@ -31,8 +33,8 @@ let walk_talk =
   }
 
 (* The prompt taken (PokemonLZA_AutoStoryScreenPredicates.h): a fade or a
-   text or choice box. A late fade starts 1.8 s
-   after the A. *)
+   text or choice box. A late fade starts 1.8 s after the A, hence 3 s
+   between As; after three, logged and left. *)
 let through_prompt =
   {
     until =

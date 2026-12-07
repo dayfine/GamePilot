@@ -2,6 +2,7 @@ module Failure = Engine_run.Failure
 
 type game_steps = Talk_prompt.game_steps
 
+(* The stick ahead 6.5 s up the ladder. *)
 let climb_ms = 6500
 let release_ms = 500
 let nudge_ms = 150

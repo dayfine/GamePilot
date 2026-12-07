@@ -26,6 +26,10 @@ type ended = Prompt | Day_night | Out_of_time
    slice alone can be a person passed on the way (Taunie's "(A) Talk" beside
    Wild Zone 1's gate): the run goes on past them, while the gate holds the
    player at its own prompt. *)
+(* The prompt counts on two reads a slice apart (the fork's watcher wants it
+   200 ms) and over the story screen's prompt box, (0.3, 0.2, 0.4, 0.65)
+   where the fork's is 0.7 high. The bar gone is the party bar's D-pad marker
+   or its empty last slot, where the fork reads the marker alone. *)
 let rec run_slices steps ~timeout_ms ~ran ~gone_since ~prompt_before =
   if ran >= timeout_ms then Ok Out_of_time
   else

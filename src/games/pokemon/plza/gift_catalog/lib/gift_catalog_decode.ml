@@ -6,6 +6,12 @@ let path = "src/games/pokemon/plza/gift_catalog/gifts.json"
 let format = "gamepilot-gifts/1"
 let where = "gifts.json: "
 
+(* A gift:
+   { "id": "xerneas-30th", "name": "Shiny Xerneas", "how": "code",
+     "code": "CELEBRATE30TH", "expires": "2026-12-31",
+     "box_slot": { "box": 1, "slot": 1 },
+     "home_boxes": [165, 164], "home_order": "left_to_right",
+     "source": "https://www.nintendolife.com/..." } *)
 let fields =
   [
     "id";
@@ -96,7 +102,9 @@ let decode json =
   if given <> format then F.error "%sformat is %S, not %S" where given format
   else F.records ~where "gifts" top gift
 
-(* The checks no one field shows. *)
+(* The checks no one field shows: each id once, short and lower case; a code
+   of letters and digits; slots 1 to 30 of a box from 1, each slot once; HOME
+   boxes 1 to 300; a source on one of [sources]. *)
 let max_slot = 30
 let home_box_most = 300
 let max_id = 40
