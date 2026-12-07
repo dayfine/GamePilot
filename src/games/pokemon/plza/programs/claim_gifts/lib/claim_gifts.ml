@@ -63,6 +63,8 @@ let party_text = function
        moved to Box 1 before the claims."
   | Room_for_one -> "Party of five: the first gift lands in party slot 6."
 
+(* Today's date (UTC) and the catalog printed, then the party read on the main
+   menu: five or six Pokémon at full HP. *)
 let gifts_start steps run =
   steps.log ("Today (UTC): " ^ C.date_to_string run.today);
   List.iter (fun l -> steps.log ("Gift " ^ l)) (C.lines run.catalog);
@@ -96,6 +98,8 @@ let claim_one steps run gift =
   set run gift outcome;
   go_on
 
+(* Each gift in the catalog's order; a lost main menu ([screen_lost]) stops
+   the gifts after it from being tried. *)
 let claim_gifts steps run =
   let rec go = function
     | [] -> Ok ()
@@ -133,7 +137,9 @@ let pokemon_gifts run keep =
 
 let slots gifts = List.map (fun (_, (p : C.pokemon)) -> p.box_slot) gifts
 
-(* Before the claims: the Pokémon gifts not expired nor received in HOME. *)
+(* Before the claims, the Boxes settled with the slots of the Pokémon gifts
+   not expired nor received in HOME: a gift an earlier run left in party slot 6
+   goes to the first empty one, and each slot is read. *)
 let settle_boxes steps run =
   let due ((g : C.gift), _) =
     g.how <> Home && not (C.expired ~today:run.today g)
@@ -170,7 +176,8 @@ let check_in_place run reads gifts =
       List.iter (fun (g, why) -> set run g (Failed why)) missing;
       fail "gifts_not_in_place" (missing_text missing)
 
-(* After the claims: each Pokémon gift received now in its slot. *)
+(* After the claims: each Pokémon gift received now in its slot, which held no
+   Pokémon at [settle_boxes] (the player's own, or a gift received before). *)
 let check_gift_slots steps run =
   match pokemon_gifts run (fun o -> o = Claimed) with
   | [] ->
@@ -180,6 +187,7 @@ let check_gift_slots steps run =
       let* reads = settle steps run (slots gifts) in
       check_in_place run reads gifts
 
+(* Saved when a gift was received or a Pokémon moved. *)
 let save_progress steps run =
   if List.exists (fun (_, o) -> o = Claimed) run.outcomes || run.moved then
     Result.map_error (Failure.cause ~repeats:true "not_saved") (steps.save ())

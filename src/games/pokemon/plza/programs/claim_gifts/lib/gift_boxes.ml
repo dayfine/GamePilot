@@ -35,6 +35,8 @@ let past_first_card ~log =
       | Some () -> Ok (log "Boxes, past the first-time card.")
       | None -> Error "no Boxes screen after A past the first-time card")
 
+(* Row 0 (Boxes), A; A again past the first-time "Your Boxes" card only when
+   the Boxes do not show and the card does (ours). *)
 let into_boxes ~log =
   T.press boxes_a;
   match boxes_shown ~timeout_ms:boxes_ms with
@@ -104,6 +106,10 @@ let move_party_gift ~log cur reads =
       Ok false
   | Some (s, _) -> carry_six ~log cur s
 
+(* Party slot 6 read on the main menu first. The Boxes open on the box last
+   looked at: down a row and L to Box 1, its title read before any slot is read
+   or Pokémon moved. When party slot 6's Pokémon moves, every slot is read
+   again. *)
 let settle ~log slots =
   let* () = Menu_rows.goto ~log boxes_row in
   let* in_party = sixth_filled () in

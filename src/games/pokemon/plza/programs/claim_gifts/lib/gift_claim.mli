@@ -1,20 +1,11 @@
 (** Claiming one Mystery Gift, from the main menu back to the main menu
-    ({!Mystery_gift}'s presses). An Internet gift: Mystery Gift, the Internet
-    list, the gift found by its name and claimed; a code gift: Mystery Gift, the
-    code keyboard, the code typed and its gift claimed, or, when the game says
-    the code was used before (the info card after its +,
-    {!Plza_readers.Info_card}), already received with no claim. Then the screen
-    is read up to 30 s, each read held 1 s:
-
-    - the gift's card: received;
-    - the info card, the "received before" message ({!already_received}):
-      already received;
-    - anything else: an unknown screen. The frame is kept in the run folder as
-      [gift-<id>-unknown-screen.png] and the gift is not received.
-
-    Then, as after a claim stopped short of its A (its gift not listed, the list
-    not shown, ...), back to the main menu, each press read first
-    ({!Leave_gifts}): no A on the gift list but the claim's own. *)
+    ({!Mystery_gift}'s presses): an Internet gift found by its name in the
+    Internet list, or a code gift by its code typed (already received, with no
+    claim, when the game says the code was used before). After the claim the
+    gift's card means received, the "received before" info card
+    ({!already_received}) already received, and any other screen is unknown, its
+    frame kept in the run folder. Then back to the main menu ({!Leave_gifts}).
+*)
 
 (** How one claim came out. *)
 type claim =
@@ -35,10 +26,9 @@ val already_received : Effects.measurements -> bool
 
 val after_claim_read :
   log:(string -> unit) -> Plza_gift_catalog.Gift_catalog.gift -> claim
-(** {!claim}'s second half, after the claim's A: the screen read as above (a
-    card, already received, or an unknown screen, its frame kept and named in
-    the log line with the gift screens' last readings), then the way back to the
-    main menu ({!Leave_gifts}). The probes must be subscribed
+(** {!claim}'s second half, after the claim's A: the screen read as above (an
+    unknown screen's frame kept and named in the log), then back to the main
+    menu ({!Leave_gifts}). The probes must be subscribed
     ({!Mystery_gift.probes}). *)
 
 val claim :

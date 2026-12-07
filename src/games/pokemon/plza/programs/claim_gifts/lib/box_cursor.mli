@@ -1,17 +1,8 @@
-(** The Boxes' cursor, moved by counting presses from where the Boxes open it:
+(** The Boxes' cursor, moved by counting presses from where the Boxes open it,
     on the open box's first slot. Rows are the party (0) and the box's five (1
-    to 5), six columns each, the party's six slots over the box's columns. A
-    move is Up or Down to the row, then Left or Right to the column, each 80 ms
-    and released 250.
-
-    A cell is read by holding the read 1 s within 2 s on the Boxes
-    ({!Plza_readers.Box_cell}). A Pokémon is carried with Y (400 ms) on its
-    cell, read first as holding one, the moves, and Y (600 ms) on the target,
-    read first as empty; a target that does not read empty gets it back where it
-    was, that cell read first as empty too (the Pokémon is kept in hand, and the
-    carry fails, when it does not). Ours, as the fork moves a box's Pokémon by
-    its own cursor reader (PokemonLZA_BoxDetection.cpp's BoxDetector); the
-    fork's presses are not ported. The probes must be subscribed
+    to 5), six columns each. Ours, as the fork moves a box's Pokémon by its own
+    cursor reader (PokemonLZA_BoxDetection.cpp's BoxDetector); the fork's
+    presses are not ported. The probes must be subscribed
     ({!Mystery_gift.probes}). *)
 
 (** What a cell read. *)

@@ -6,9 +6,14 @@ type t = { mutable row : int; mutable col : int }
 let party_row = 0
 let box_rows = 5
 let columns = 6
+
+(* A move is Up or Down to the row, then Left or Right to the column; Y picks a
+   Pokémon up and drops it. *)
 let dpad button : T.t = { button; hold_ms = 80; cooldown_ms = 250 }
 let pick_up : T.t = { button = Y; hold_ms = 100; cooldown_ms = 400 }
 let drop : T.t = { button = Y; hold_ms = 100; cooldown_ms = 600 }
+
+(* A cell reads once its read holds 1 s, within 2 s. *)
 let hold_ms = 1000.
 let cell_ms = 2000
 let of_slot slot = (((slot - 1) / columns) + 1, (slot - 1) mod columns)

@@ -41,6 +41,10 @@ let held check =
   Screen_graph.Held_screen.held hold_ms (fun m ->
       if check m then Some () else None)
 
+(* A answers a screen with its text box up (a message, or a question such as
+   the list's "choose a gift", which does not leave on its own) or with no gift
+   list. A screen counts once held 1 s: a white fade reads as the list for a
+   moment. *)
 let a_answers m = S.text_up m || not (S.list_shown m)
 
 type read = Ready | Answer
@@ -68,8 +72,10 @@ let until_pressing ~what check =
   in
   go 0
 
-(* The Mystery Gift menu held 1 s within 3 s after Link Play's A: another
-   Link Play option is left by the way back, not pressed on. *)
+(* The Mystery Gift menu held 1 s within 3 s after Link Play's A. Link Play's
+   highlighted option is not read before that A (steady only on the battles,
+   Mystery Gift's only mid-fade): another option opened is left by the way
+   back, not pressed on. *)
 let menu_read_ms = 3000
 
 let open_gifts ~log =
@@ -148,6 +154,9 @@ let open_keyboard ~log =
 
 type entered = Listed | Used_before
 
+(* The code's gift is claimed without reading which item is selected: no code
+   gift has a name template, and an unselected item reads as an empty row, so
+   the new item cannot be counted either. *)
 let after_code ~log code =
   let used = ref false in
   let check m =
