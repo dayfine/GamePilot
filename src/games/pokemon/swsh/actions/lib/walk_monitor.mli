@@ -30,10 +30,8 @@ val create :
   heading_deg:float ->
   t
 (** Start monitoring one leg at [leg_index] walking along [heading_deg]. With
-    [stall_check] [false] the monitor still reads every frame for its
-    diagnostics but never reports a stall, and counts the whole hold as
-    progress: in a fixed-camera room where only the player sprite moves, the
-    flow reads the walking player as stalled. *)
+    [stall_check] [false] it still reads every frame for its diagnostics but
+    never reports a stall, and counts the whole hold as progress. *)
 
 val step : t -> motion_frame -> bool
 (** Feed one incoming frame to the detectors. Returns [true] when the leg has

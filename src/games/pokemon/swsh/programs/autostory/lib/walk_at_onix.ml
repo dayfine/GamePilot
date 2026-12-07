@@ -23,7 +23,9 @@ let max_search_taps = 12
 let walk_step_ms = 700
 let max_steps = 40
 
-(* One step's move, from where the target stands. *)
+(* One step's move, from where the target stands: not seen, the camera taps
+   right to look for it; off centre, it taps toward it; centred, the player
+   walks straight ahead a short way. *)
 type move = Look | Turn of float | Ahead
 
 let move_of = function
