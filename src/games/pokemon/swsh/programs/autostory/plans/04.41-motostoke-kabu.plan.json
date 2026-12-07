@@ -14,12 +14,12 @@
       {
         "id": "to_pitch",
         "kind": "walk",
-        "why": "North along the tunnel out onto the pitch until Kabu's scene opens its first box; a player not in the tunnel, the mission not cleared, meets none and fails here. The scene takes the camera mid-walk, so the walk skips the stall check.",
+        "why": "North along the tunnel out onto the pitch, until Kabu's scene starts. The tunnel's light at its mouth reads as a screen event, so the walk holds its time rather than look for Kabu's box. The scene takes the camera mid-walk, so the walk skips the stall check.",
         "args": {
           "legs": [
             [0, 6000]
           ],
-          "end": "dialog",
+          "end": "done",
           "stall_check": false
         }
       },
