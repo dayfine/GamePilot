@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.15-hulbury-oleana --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.16-hulbury-lighthouse-nessa --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -95,13 +95,14 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.13-route-5-rotom-bike | Chase Team Yell off the Rotom Bike on Route 5 |
 | 04.14-route-5-hop | Battle Hop on Route 5's long bridge |
 | 04.15-hulbury-oleana | Route 5 into Hulbury and Oleana's greeting |
+| 04.16-hulbury-lighthouse-nessa | Find Nessa by Hulbury's lighthouse |
 
-<!-- plans: 0cc8d4bbe2e9 -->
+<!-- plans: 6ca2cc8c128d -->
 <!-- /generated -->
 
 ## When it stops
 
-Stops in Hulbury beside the Pokémon Center after Oleana's greeting, before Nessa's Gym mission, with the Rotom Bike, the Grass Badge and TM10 Magical Leaf, the level 65 team in the party and Slowpoke back in Box 1. On the way the level 65 team waits in Box 1 while 03.02 and 03.03 lose to the Onix on purpose, the quickest way to Motostoke, and 03.04 takes it back out.
+Stops in Hulbury at the end of the harbour pier by the lighthouse after Nessa's greeting, before her Gym mission, with the Rotom Bike, the Grass Badge and TM10 Magical Leaf, the level 65 team in the party and Slowpoke back in Box 1. On the way the level 65 team waits in Box 1 while 03.02 and 03.03 lose to the Onix on purpose, the quickest way to Motostoke, and 03.04 takes it back out.
 
 Between `01.25-max-lair-explanation` and `02.01-max-lair-to-crown-tundra-station` the game is
 played by hand. Run a few Dynamax Adventures and catch a few level 65 Pokémon: they are the team the
