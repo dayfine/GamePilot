@@ -5,9 +5,7 @@
     row below moves up one. The run says where each one starts and how many
     there are, and this tracker counts them down. The rows say only which way to
     look first: {!Medicine_cursor} finds the medicine on the list by its icon.
-    Console A's pocket (2026-11-29): Potion, Fresh Water, Super Potion, Hyper
-    Potion, Max Potion (全滿藥, row 4), Full Restore (全復藥, row 5), Revive, Max
-    Revive, Moomoo Milk, the status heals and Full Heal (萬靈藥). *)
+*)
 
 type item = {
   name : string;  (** The name the catch policy uses for it. *)

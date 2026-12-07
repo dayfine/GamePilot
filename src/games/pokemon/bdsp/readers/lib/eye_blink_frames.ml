@@ -166,9 +166,9 @@ let fits rolls tick =
   List.for_all (fun g -> Float.round (g /. tick) >= 1.) (gaps rolls)
   && List.exists (through ~tick rolls) rolls
 
-(* The ticks tried: the capture's clock runs a little off the game's (console
-   A measured 1.020 s over a minute in the Genome room, 2026-11-30), so a grid
-   held a minute long needs its own tick. *)
+(* The ticks tried: the capture's clock runs a little off the game's (a tick
+   measured at about 1.020 s over a minute), so a grid held a minute long
+   needs its own tick. *)
 let ticks =
   let n =
     int_of_float

@@ -2,16 +2,14 @@
     ({!Bdsp_readers.Medicine_list}), never by counting from the top.
 
     GamePilot's own module (not in the fork). The Bag remembers its cursor
-    within a battle: on console A (2026-11-29, battle-catch-testing-10) the
-    second heal opened with the cursor on Full Restore, so the five Downs that
-    reached it from the top the first time went on to Paralyze Heal, and the
-    third heal's to a PP item. Here the list is read after each press: when the
-    medicine's icon shows on one of the seven rows the cursor moves the rows
-    between them; when it shows on none, the cursor steps toward where the
-    medicine should be ({!toward}) and, after {!max_presses} without seeing it,
-    the other way. Console A's list wraps (2026-11-30, testing-1); a list that
-    wraps at its ends and one that stops there are both searched that way.
-    Nothing is confirmed until {!check} reads the cursor on the medicine. *)
+    within a battle, so presses counted from the top miss from the second heal
+    on. Here the list is read after each press: when the medicine's icon shows
+    on one of the seven rows the cursor moves the rows between them; when it
+    shows on none, the cursor steps toward where the medicine should be
+    ({!toward}) and, after {!max_presses} without seeing it, the other way. A
+    list that wraps at its ends and one that stops there are both searched that
+    way. Nothing is confirmed until {!check} reads the cursor on the medicine.
+*)
 
 (** A cursor press on the list. *)
 type direction =

@@ -128,14 +128,14 @@ let emit_waiting ~wall_now_ms ~(on_phase : phase_cb) ?reanchor_at_ms
   on_phase ~phase:(waiting_phase p) ~target ~countdowns ()
 
 (* The final re-anchor starts [reanchor_lead_ms] before the first plan's
-   cry-dialog open: the longest seen on the console took 160 s (testing-13,
-   2026-11-29), so it usually ends with time to spare. It watches until it
+   cry-dialog open: the longest seen took 160 s, so it usually ends with time
+   to spare. It watches until it
    locks a tight anchor or until [reanchor_margin_ms] before the open, whichever
    comes first; at that deadline it keeps the tightest anchor seen so far. The
    margin leaves the final plan its prep advances, the clock drift the
-   re-anchor removes (10 s on testing-12) and the hand-off guard: a re-anchor
-   that watched past the open (145 s and 160 s against the old 120 s lead)
-   locks past the timeline start, where no model reaches the target. *)
+   re-anchor removes (about 10 s in one measurement) and the hand-off guard: a re-anchor
+   that watches past the open locks past the timeline start, where no model
+   reaches the target. *)
 let reanchor_budget_seconds (p : Bdsp_blink_rng.Static_rng_trigger.plan) =
   (p.open_t_ms -. cfg.reanchor_margin_ms -. Effects.now ()) /. cfg.ms_per_s
 

@@ -6,10 +6,8 @@
     catcher's options name party slots in save order, so every switch goes
     through this tracker. It sees only the catcher's own switches: a catcher
     started after other switches in the same battle (by hand, or by an earlier
-    run) is told the list's order ({!of_rows}). Console A, 2026-11-29
-    (battle-catch-testing-9): restarted after such switches, the catcher took
-    row 1 for save slot 2 (Venusaur) and sent in Electrode, whose Discharge
-    knocked out a shiny Latios at 1 HP.
+    run) is told the list's order ({!of_rows}); else it would send in the wrong
+    member.
 
     The Fight submenu remembers each Pokémon's last-selected move slot across
     turns, which the tracker keeps too. *)

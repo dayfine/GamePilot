@@ -2,10 +2,9 @@
     settled.
 
     GamePilot's own module (not in the fork). The Fight/Pokémon/Bag/Run menu
-    shows while the HP plates still slide in over the field: on console A
-    (2026-11-29) the first menu frame read the sky behind the foe's bar as three
-    tenths of HP left with the foe at 1 HP, so False Swipe came turn after turn.
-    The bars count once they have read the same for a while with the menu up. *)
+    shows while the HP plates still slide in over the field, so the first menu
+    frame can read the sky behind the foe's bar as HP left. The bars count once
+    they have read the same for a while with the menu up. *)
 
 val read :
   settle_ms:float ->

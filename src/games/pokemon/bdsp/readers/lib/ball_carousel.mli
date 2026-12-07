@@ -10,10 +10,9 @@
     alike, with this probe, so none of them, Master and Timer included, can
     stand in for a capture), no OCR of the name (the icons alone tell the ten
     balls apart), no read of the count, and two colour strips to tell the
-    carousel is up. Measured on console A's 1920x1080 captures of 2026-11-30 (a
-    Latios battle, the game in Traditional Chinese): the carousel shows one ball
-    at a time in a white name box with a blue-grey count box at its right, the
-    ball's icon at (1192, 711), 46x46.
+    carousel is up. At 1080p the carousel shows one ball at a time in a white
+    name box with a blue-grey count box at its right, the ball's icon at (1192,
+    711), 46x46.
 
     - The carousel is up when the name box's white strip left of the icon (1180,
       706, 8, 56) and the count box's strip left of its number (1680, 706, 20,
@@ -34,9 +33,8 @@
 
 val icon_assets : (string * string) list
 (** Each ball with an icon template and the template's repo path: Poké, Premier,
-    Great, Dusk, Quick, Dive, Nest, Net, Ultra and Luxury Ball (the balls of
-    console A's Bag, 2026-11-30). No Master or Timer Ball template yet: neither
-    was in that Bag. *)
+    Great, Dusk, Quick, Dive, Nest, Net, Ultra and Luxury Ball. No Master or
+    Timer Ball template. *)
 
 val icon_asset : string -> string option
 (** The repo path of the named ball's icon template ("Ultra Ball"); [None] for a

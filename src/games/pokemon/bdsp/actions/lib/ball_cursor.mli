@@ -11,15 +11,14 @@
     the same way, each read once settled; the search ends after one lap, when
     any ball is read a second time; the count is not read (a ball the Bag has
     none of is not shown). The carousel shows one ball of the Bag at a time and
-    wraps at its ends (console A, 2026-11-30: ten Rights from the Poké Ball came
-    back to it), and it opens on the ball last thrown. The carousel is read
-    first: when it shows the ball wanted, nothing is pressed. Else the given
-    guess is pressed (the [ball_row] or [fallback_ball_steps] option, negative
-    Left), and from there one press at a time the same way, reading after each,
-    until the wanted ball shows. A ball read a second time after the guess means
-    a full lap without the wanted one: the ball is not in the Bag, and nothing
-    is thrown. A ball with no template (the Master Ball) reads as unknown, so it
-    is never taken for the wanted one. *)
+    wraps at its ends, and it opens on the ball last thrown. The carousel is
+    read first: when it shows the ball wanted, nothing is pressed. Else the
+    given guess is pressed (the [ball_row] or [fallback_ball_steps] option,
+    negative Left), and from there one press at a time the same way, reading
+    after each, until the wanted ball shows. A ball read a second time after the
+    guess means a full lap without the wanted one: the ball is not in the Bag,
+    and nothing is thrown. A ball with no template (the Master Ball) reads as
+    unknown, so it is never taken for the wanted one. *)
 
 (** A press on the carousel. *)
 type direction =
