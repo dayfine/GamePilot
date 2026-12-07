@@ -3,18 +3,19 @@
     New code, no fork counterpart.
 
     The herd reads the board every 4 looks, on every look with the mat in view,
-    and on the look after a count it has read only once. A count holds once two
-    reads in a row agree (or a read agrees with the count held); the herd keeps
-    the last such count (the first is the count the pen started at, 00/20 when
-    the pen is new). A sweep that ends having seen no wool, with the board
-    saying Wooloo are left, does not end the pen as empty: the herd searches,
-    sweeping again from the pen's south end. A look without wool in the middle
-    of a sweep changes nothing (the flock is often out of view while it is
-    chased). The herd also searches when the held count has not gained in 60
-    steps while Wooloo are left: chasing a lone Wooloo in view while the rest
-    sit out of view. A search walks to the south end without chasing, and ends
-    when wool shows after that. A board never read leaves the herd as it was;
-    the pen's end stays its bales' fall. *)
+    and on the look after a count it has read only once. A count at or above the
+    one held holds at once (counts only go up in normal play, and the total must
+    read 20); one below it holds only once two reads in a row agree (a Yamper
+    drove Wooloo off the mat). The herd keeps the last such count (the first is
+    the count the pen started at, 00/20 when the pen is new). A sweep that ends
+    having seen no wool, with the board saying Wooloo are left, does not end the
+    pen as empty: the herd searches, sweeping again from the pen's south end. A
+    look without wool in the middle of a sweep changes nothing (the flock is
+    often out of view while it is chased). The herd also searches when the held
+    count has not gained in 60 steps while Wooloo are left: chasing a lone
+    Wooloo in view while the rest sit out of view. A search walks to the south
+    end without chasing, and ends when wool shows after that. A board never read
+    leaves the herd as it was; the pen's end stays its bales' fall. *)
 
 type count = Swsh_readers.Wooloo_board.count
 (** The board's numbers. *)
@@ -44,8 +45,8 @@ val due : t -> mat_in_view:bool -> bool
 val read : t -> count option -> t * string option
 (** Note a board read (taken when {!due}), and its log line:
     ["SwSh herd: board 17/20, 3 left."] when it holds,
-    ["SwSh herd: board 17/20 read once; waiting for a second read."] when it
-    does not yet; none when the board did not read. *)
+    ["SwSh herd: board 15/20 read once; waiting for a second read."] for a drop
+    not yet read twice; none when the board did not read. *)
 
 val board :
   t -> mat_in_view:bool -> read:(unit -> count option) -> t * string option

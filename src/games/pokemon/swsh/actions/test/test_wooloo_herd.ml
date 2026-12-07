@@ -13,6 +13,7 @@ module Sweep = Swsh_actions.Wooloo_sweep
 module Track = Swsh_actions.Wooloo_track
 module Progress = Swsh_actions.Wooloo_progress
 module Herd = Swsh_actions.Wooloo_herd
+module Search = Swsh_actions.Wooloo_search
 module Timing = Swsh_actions.Wooloo_timing
 module Pen_end = Swsh_actions.Wooloo_pen_end
 
@@ -875,6 +876,34 @@ let test_bales_gone_wool_left_herds_on _ =
     (List.exists (fun l -> contains "the bales are gone" l) logs)
     (equal_to false)
 
+let board_reads reads =
+  List.fold_left
+    (fun (t, lines) herded ->
+      let t, line =
+        Search.read t (Some { Swsh_readers.Wooloo_board.herded; total = 20 })
+      in
+      (t, lines @ Option.to_list line))
+    (Search.start, []) reads
+
+let test_board_gain_holds_at_once _ =
+  (* 0, 14, 20: each read at or above the count held holds at once. *)
+  let t, lines = board_reads [ 0; 14; 20 ] in
+  assert_that (Search.left t) (equal_to (Some 0));
+  assert_that lines
+    (equal_to
+       [
+         "SwSh herd: board 0/20, 20 left.";
+         "SwSh herd: board 14/20, 6 left.";
+         "SwSh herd: board 20/20, 0 left.";
+       ])
+
+let test_board_drop_needs_two_reads _ =
+  (* 5, then 3 once: still 5 held; 3 again: a drop read twice holds. *)
+  let once, _ = board_reads [ 5; 3 ] in
+  assert_that (Search.left once) (equal_to (Some 15));
+  let twice, _ = board_reads [ 5; 3; 3 ] in
+  assert_that (Search.left twice) (equal_to (Some 17))
+
 let test_board_full_ends_the_pen _ =
   let full = { Swsh_readers.Wooloo_board.herded = 20; total = 20 } in
   let result, _, logs = herd ~board:full [ field []; field [] ] in
@@ -959,6 +988,8 @@ let () =
            "bales gone, wool left: herd on"
            >:: test_bales_gone_wool_left_herds_on;
            "board 20/20 ends the pen" >:: test_board_full_ends_the_pen;
+           "board gain holds at once" >:: test_board_gain_holds_at_once;
+           "board drop needs two reads" >:: test_board_drop_needs_two_reads;
            "pen end: wool left" >:: test_pen_end_wool_left;
            "bales cutscene" >:: test_ends_on_the_bales_cutscene;
            "flock out of view mid-sweep: no search"

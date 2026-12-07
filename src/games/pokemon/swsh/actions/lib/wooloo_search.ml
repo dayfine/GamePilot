@@ -43,10 +43,15 @@ let confirmed t c =
   ( { t with first; last = Some c; pending = None; since_gain },
     Some (read_line c) )
 
+(* Counts only go up in normal play: a read below the count held (a Yamper
+   drove Wooloo off the mat) needs a second read to hold. *)
+let drop t (c : count) =
+  match t.last with Some l -> c.herded < l.herded | None -> false
+
 let read t count =
   let t = { t with since_read = 0 } in
   match count with
-  | Some c when t.pending = Some c || t.last = Some c -> confirmed t c
+  | Some c when t.pending = Some c || not (drop t c) -> confirmed t c
   | Some c -> ({ t with pending = Some c }, Some (unconfirmed_line c))
   | None -> (t, None)
 
