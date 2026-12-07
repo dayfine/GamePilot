@@ -63,7 +63,7 @@ The runner opens the main menu when saving after a checkpoint. With saving disab
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 04.02-artazon-nemona --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run sv.autostory --from 00.00-new-game --to 05.04-ride-to-area-two --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -152,8 +152,12 @@ src/_build/default/bin/gamepilot.exe replay checkpoint RUN/wire.jsonl \
 | 03.05-klawf-titan | Klawf, the Stony Cliff Titan |
 | 04.01-ride-to-artazon | Ride to Artazon |
 | 04.02-artazon-nemona | Walk into Artazon Gym (Nemona's talk) |
+| 05.01-fire-base-clive | Ride to the Schedar Squad's base (Clive and Cassiopeia) |
+| 05.02-fire-base-gate-grunt | Beat the grunt at the Schedar Squad's gate |
+| 05.03-fire-base-star-barrage | The Schedar Squad's Star Barrage and Mela |
+| 05.04-ride-to-area-two | Ride to East Province (Area Two) Pokecenter |
 
-<!-- plans: c435bffd231b -->
+<!-- plans: 23a4fbcb98ac -->
 <!-- /generated -->
 
 ## When it stops

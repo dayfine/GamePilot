@@ -1,0 +1,239 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "the fork's checkpoint 49 (AutoStory Segment 21, PokemonSV_AutoStory_Segment_21.cpp), as a route by dev/maps/sv_route_plan.py on artazon_east_province",
+    "notes": "Starts where 05.03 ends: outside the Team Star (Fire) base after Mela's talk. Rides the route planner's road north-west, over the bridge across the river (as the fork's marker 5 on the bridge's far side) and east to the East Province (Area Two) Pokecenter (about (234, 36)), and registers its flypoint, as the fork's checkpoint 49 ends. Where it differs: the fork walks on foot from map marker to map marker, set from the Pokecenter's icon as a landmark; this rides the road. The road north of the bridge runs within 20 px of the map's top edge, where the reference map saw nothing north of y 16 (x 202 to 260)."
+  },
+  "checkpoint": {
+    "id": "05.04-ride-to-area-two",
+    "title": "Ride to East Province (Area Two) Pokecenter",
+    "events": [
+      {
+        "id": "ride_to_area_two",
+        "kind": "walk",
+        "why": "north-west along the road, over the bridge and east to the East Province (Area Two) Pokecenter",
+        "args": {
+          "map": "artazon_east_province",
+          "by": "ride",
+          "route": [
+            {
+              "name": "area_two_road_01",
+              "to": [343, 314],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_02",
+              "to": [347, 303],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_03",
+              "to": [352, 304],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_04",
+              "to": [370, 303],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_05",
+              "to": [379, 294],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_06",
+              "to": [382, 290],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_07",
+              "to": [394, 274],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_08",
+              "to": [385, 269],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_09",
+              "to": [379, 267],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_10",
+              "to": [369, 259],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_11",
+              "to": [359, 251],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_12",
+              "to": [356, 250],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_13",
+              "to": [349, 243],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_14",
+              "to": [342, 235],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_15",
+              "to": [327, 217],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_16",
+              "to": [314, 203],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_17",
+              "to": [300, 189],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_18",
+              "to": [288, 176],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_19",
+              "to": [271, 167],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_20",
+              "to": [259, 162],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_21",
+              "to": [241, 153],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_22",
+              "to": [228, 149],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_23",
+              "to": [211, 142],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_24",
+              "to": [201, 141],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_25",
+              "to": [190, 134],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_26",
+              "to": [180, 127],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_27",
+              "to": [167, 112],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_28",
+              "to": [156, 101],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_29",
+              "to": [148, 82],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_30",
+              "to": [144, 63],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_31",
+              "to": [149, 50],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_32",
+              "to": [160, 40],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_33",
+              "to": [169, 35],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_34",
+              "to": [187, 28],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_35",
+              "to": [200, 23],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_36",
+              "to": [212, 20],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_37",
+              "to": [222, 19],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_38",
+              "to": [226, 28],
+              "radius": 8
+            },
+            {
+              "name": "area_two_road_39",
+              "to": [225, 37],
+              "radius": 8
+            },
+            {
+              "name": "area_two_pokecenter",
+              "to": [234, 40],
+              "radius": 3
+            }
+          ]
+        }
+      },
+      {
+        "id": "register_flypoint",
+        "kind": "fly_to_overlapping_flypoint",
+        "why": "fly to the flypoint the player stands on, as the fork's checkpoint 49 ends: it registers East Province (Area Two)",
+        "args": {}
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control at the Pokecenter"
+      }
+    ]
+  }
+}

@@ -1,0 +1,188 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "the fork's checkpoint 48 (AutoStory Segment 21, PokemonSV_AutoStory_Segment_21.cpp), its walk from the Pokecenter to Clive; checkpoint 47 is empty; the ride is a route by dev/maps/sv_route_plan.py on artazon_east_province",
+    "notes": "Starts at the East Province (Area One) Pokecenter, (655, 317), where 04.06 ends. Steps off the Pokecenter's floor, rides the route planner's road west to about 50 px east of the Team Star (Fire) base's flag (about (324, 328)), walks on foot along the road toward the base until Clive's talk, and A through Clive's and Cassiopeia's talk to the overworld. Where it differs: the fork walks on foot from the Pokecenter toward a map marker set west of it (a push of (-1, +0.141), a heading of 278) until the talk (60 s at most), stepping left when it stalls; this rides the road. Not ported: the fork's fly away and back on a retry, to clear Pok\u00e9mon off the minimap (a retry here reloads the save). The fork does no battle prep before this base (no team change), and nor does this plan."
+  },
+  "checkpoint": {
+    "id": "05.01-fire-base-clive",
+    "title": "Ride to the Schedar Squad's base (Clive and Cassiopeia)",
+    "events": [
+      {
+        "id": "off_pokecenter",
+        "kind": "walk",
+        "why": "step off the Pokecenter's floor, where the ride is refused",
+        "args": {
+          "map": "artazon_east_province",
+          "by": "on_foot",
+          "start": [655, 317],
+          "route": [
+            {
+              "name": "pokecenter_steps",
+              "to": [647, 316],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "ride_to_base",
+        "kind": "walk",
+        "why": "west along the road to the base, stopping about 50 px short of its flag so the ride does not run into Clive's scene",
+        "args": {
+          "map": "artazon_east_province",
+          "by": "ride",
+          "route": [
+            {
+              "name": "base_road_02",
+              "to": [647, 326],
+              "radius": 8
+            },
+            {
+              "name": "base_road_03",
+              "to": [637, 330],
+              "radius": 8
+            },
+            {
+              "name": "base_road_04",
+              "to": [621, 316],
+              "radius": 8
+            },
+            {
+              "name": "base_road_05",
+              "to": [606, 313],
+              "radius": 8
+            },
+            {
+              "name": "base_road_06",
+              "to": [589, 312],
+              "radius": 8
+            },
+            {
+              "name": "base_road_07",
+              "to": [572, 312],
+              "radius": 8
+            },
+            {
+              "name": "base_road_08",
+              "to": [552, 312],
+              "radius": 8
+            },
+            {
+              "name": "base_road_09",
+              "to": [529, 314],
+              "radius": 8
+            },
+            {
+              "name": "base_road_10",
+              "to": [522, 313],
+              "radius": 8
+            },
+            {
+              "name": "base_road_11",
+              "to": [506, 309],
+              "radius": 8
+            },
+            {
+              "name": "base_road_12",
+              "to": [499, 306],
+              "radius": 8
+            },
+            {
+              "name": "base_road_13",
+              "to": [480, 300],
+              "radius": 8
+            },
+            {
+              "name": "base_road_14",
+              "to": [473, 295],
+              "radius": 8
+            },
+            {
+              "name": "base_road_15",
+              "to": [455, 292],
+              "radius": 8
+            },
+            {
+              "name": "base_road_16",
+              "to": [432, 288],
+              "radius": 8
+            },
+            {
+              "name": "base_road_17",
+              "to": [411, 283],
+              "radius": 8
+            },
+            {
+              "name": "base_road_18",
+              "to": [398, 290],
+              "radius": 8
+            },
+            {
+              "name": "base_road_19",
+              "to": [396, 290],
+              "radius": 8
+            },
+            {
+              "name": "base_road_20",
+              "to": [382, 290],
+              "radius": 8
+            },
+            {
+              "name": "base_road_21",
+              "to": [373, 298],
+              "radius": 8
+            }
+          ]
+        }
+      },
+      {
+        "id": "walk_to_clive",
+        "kind": "walk",
+        "why": "on foot along the road toward the base until Clive's talk, as the fork's walk to its marker until the dialog",
+        "args": {
+          "map": "artazon_east_province",
+          "by": "on_foot",
+          "end": "dialog",
+          "route": [
+            {
+              "name": "base_road_west",
+              "to": [361, 299],
+              "radius": 6
+            },
+            {
+              "name": "base_road_bend",
+              "to": [353, 304],
+              "radius": 6
+            },
+            {
+              "name": "base_road_south",
+              "to": [343, 315],
+              "radius": 6
+            },
+            {
+              "name": "base_gate_path",
+              "to": [333, 326],
+              "radius": 4
+            }
+          ]
+        }
+      },
+      {
+        "id": "clive_talk",
+        "kind": "mash_until_overworld",
+        "why": "Clive's and Cassiopeia's talk, as the fork's mash of A to the overworld",
+        "args": {}
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control outside the base"
+      }
+    ]
+  }
+}

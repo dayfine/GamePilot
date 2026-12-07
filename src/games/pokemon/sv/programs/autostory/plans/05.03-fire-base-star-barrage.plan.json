@@ -1,0 +1,116 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "sv",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "retries": 1,
+    "source": "the fork's checkpoint 48 (AutoStory Segment 21, PokemonSV_AutoStory_Segment_21.cpp): entering the base, the Star Barrage, Team Star (Fire)'s boss",
+    "notes": "Starts where 05.02 ends: outside the Team Star (Fire) base's gate after the grunt's battle. Walks into the gate pressing A until the talk, A through the start of the Star Barrage and its tutorial, plays the fork's Let's Go script (its radians as headings: 360 - rad x 180 / pi; 8 s after each Let's Go and 20 s at the end, as this fork file waits) until the boss's scene takes the minimap away, beats Mela and clears the talk after. One checkpoint over the 90 s cycle: the game does not save between the gate and the boss. Where it differs: the barrage's walks release the stick 800 ms (Segment 15's timing, the star_barrage kind's), where this fork file waits 400 ms; the fork watches for wild battles on the walk to the gate, this does not. boss_battle's time_limit_s is 900, as for other long battles (Mela's Starmobile). The fork changes no team before Mela (a fire team), and nor does this plan."
+  },
+  "checkpoint": {
+    "id": "05.03-fire-base-star-barrage",
+    "title": "The Schedar Squad's Star Barrage and Mela",
+    "events": [
+      {
+        "id": "walk_into_gate",
+        "kind": "walk",
+        "why": "toward the gate on the fork's heading (marker push (-1, -0.882)): 2.4 s, then on pressing A until the talk, as the fork's walk_forward_while_clear_front_path and walk_forward_until_dialog (spamming A)",
+        "args": {
+          "legs": [
+            [228.6, 2400]
+          ],
+          "end": "dialog_race",
+          "mode": "directional_spam_a",
+          "stick": [0, 1]
+        }
+      },
+      {
+        "id": "start_barrage",
+        "kind": "mash_until_overworld",
+        "why": "A through the gate's talk, the barrage's yes and its tutorial, as the fork's clear_dialog to the overworld",
+        "args": {}
+      },
+      {
+        "id": "barrage",
+        "kind": "star_barrage",
+        "why": "the fork's Let's Go script under its no-minimap watcher (30 Pok\u00e9mon to beat)",
+        "args": {
+          "steps": [
+            ["face", 216.8],
+            ["hold", 2400],
+            ["lets_go"],
+            ["face", 157.2],
+            ["hold", 2400],
+            ["lets_go"],
+            ["face", 259.2],
+            ["hold", 2400],
+            ["lets_go"],
+            ["hold", 3200],
+            ["face", 247.1],
+            ["hold", 2400],
+            ["lets_go"],
+            ["face", 211.0],
+            ["hold", 3200],
+            ["lets_go"],
+            ["face", 349.1],
+            ["hold", 3200],
+            ["face", 313.0],
+            ["hold", 3200],
+            ["lets_go"],
+            ["face", 238.0],
+            ["hold", 3200],
+            ["lets_go"],
+            ["face", 247.1],
+            ["hold", 4000],
+            ["lets_go"],
+            ["face", 187.0],
+            ["hold", 3200],
+            ["face", 138.3],
+            ["hold", 1600],
+            ["lets_go"],
+            ["face", 98.7],
+            ["hold", 2400],
+            ["lets_go"],
+            ["face", 74.7],
+            ["hold", 3200],
+            ["face", 63.2],
+            ["hold", 2400],
+            ["lets_go"],
+            ["face", 35.7],
+            ["hold", 3200],
+            ["lets_go"],
+            ["face", 59.8],
+            ["hold", 4800],
+            ["lets_go"],
+            ["face", 47.7],
+            ["hold", 3200],
+            ["lets_go"]
+          ],
+          "lets_go_wait_ms": 8000,
+          "end_wait_ms": 20000
+        }
+      },
+      {
+        "id": "boss_battle",
+        "time_limit_s": 900,
+        "kind": "trainer_battle",
+        "why": "Team Star (Fire)'s boss, Mela, as the fork's clear_dialog to the battle and run_trainer_battle_press_A",
+        "args": {
+          "confirm_intro": true
+        }
+      },
+      {
+        "id": "after_boss",
+        "kind": "mash_until_overworld",
+        "why": "the talk after the boss, as the fork's mash of A to the overworld (360 tries)",
+        "args": {}
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control outside the base"
+      }
+    ]
+  }
+}
