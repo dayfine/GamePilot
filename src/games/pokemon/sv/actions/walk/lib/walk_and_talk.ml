@@ -252,13 +252,12 @@ let walk_on steps ~name ~travel ~ends_on_foot
   if recenter then Camera_turn.recenter (turn_steps steps ~name);
   let* () = play_path steps ~name ~by ~until path in
   let* () = finish_walk steps ~name until in
-  (* A door puts the player on foot (no ride indoors); no Plus in a battle. *)
+  (* Through a door the game puts the player on foot: no ride indoors. In a
+     battle, no Plus. *)
   let after : Walk.travel = if until = Some Enter_door then On_foot else by in
   let off = ends_on_foot && until <> Some Battle in
   let last : Walk.travel = if off then On_foot else after in
-  Travel_change.(
-    unless_talk (travel ~from:(Known after) ~into:last) ~kept:(Known after)
-      (fun () -> Ok (Known last)))
+  Travel_change.after_walk travel ~walked:after ~into:last
 
 let walk steps ~name ~from ~ends_on_foot (w : Walk.t) =
   let travel =

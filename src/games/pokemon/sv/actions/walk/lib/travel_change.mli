@@ -60,3 +60,13 @@ val unless_talk :
   (unit -> ('a, Engine_run.Failure.cause) result) ->
   ('a, Engine_run.Failure.cause) result
 (** [next ()] after a [Ready] change; [kept] after [Talk_started]. *)
+
+val after_walk :
+  (from:tracked ->
+  into:Sv_rules.Walk_args.travel ->
+  (outcome, Engine_run.Failure.cause) result) ->
+  walked:Sv_rules.Walk_args.travel ->
+  into:Sv_rules.Walk_args.travel ->
+  (tracked, Engine_run.Failure.cause) result
+(** A walk's end: [change] from how it [walked] into [into]; [Known into], or
+    [Known walked] after [Talk_started]. *)

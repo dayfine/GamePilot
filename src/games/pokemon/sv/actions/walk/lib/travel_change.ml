@@ -116,3 +116,7 @@ let unless_talk result ~kept next =
   | Ok Ready -> next ()
   | Ok Talk_started -> Ok kept
   | Error e -> Error e
+
+let after_walk change ~walked ~into =
+  unless_talk (change ~from:(Known walked) ~into) ~kept:(Known walked)
+    (fun () -> Ok (Known into))
