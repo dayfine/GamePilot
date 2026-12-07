@@ -1,16 +1,10 @@
 (** Watching a console's live picture from the hub without driving it: the View
     action on a console's card. Nothing here sends input, takes the console's
-    claim or opens its serial port.
-
-    The picture comes from, in order: the watch page of a GamePilot daemon
-    already up on the console (nothing new is started); the window of the app
-    outside GamePilot holding it ({!Console_occupant}, e.g. the Pokémon
-    Automation app), read through ScreenCaptureKit by a view-only daemon
-    ([gamepilot_daemon --backend view]), so the capture card that app uses is
-    never opened a second time; or, on a free Switch, the capture card through a
-    daemon with no controller board, no recording and no keep-awake. A view the
-    hub started lives while the page renews it (each start renews it), and is
-    stopped before the console is driven or a run launched on it. *)
+    claim or opens its serial port. The picture comes from a GamePilot daemon
+    already up on the console, else the window of the app outside GamePilot
+    holding it ({!Console_occupant}, so its capture card is never opened twice),
+    else the free Switch's capture card. A view the hub started lives while the
+    page renews it, and is stopped before the console is driven. *)
 
 type facts = {
   console : Console_config.console;
@@ -76,9 +70,9 @@ val action_of_path : string -> (string * action) option
 val handle : t -> string -> action -> (Yojson.Safe.t, int * string) result
 (** Start (or renew) the console's view, or stop it. The view as JSON:
     [console], [source] (["daemon"], ["window"] or ["capture"]), [watch_port],
-    [ours] (the hub started a daemon for it) and [text] (what is shown).
-    [Error]: 404 for an unknown console or mGBA with no daemon, 500 when the
-    view daemon cannot start. Stop answers [console] and [stopped]. *)
+    [ours] (the hub started its daemon) and [text]; stop answers [console] and
+    [stopped]. [Error]: 404 for no console to view, 500 when no daemon starts.
+*)
 
 val release : t -> string -> unit
 (** Stops the console's view daemon, if the hub started one: before Take Control

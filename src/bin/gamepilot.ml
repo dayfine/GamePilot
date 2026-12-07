@@ -1,24 +1,8 @@
-(* gamepilot run <program>|DIR/PLANS|--plan-dir DIR [flags]: a chain of
-     checkpoints (Checkpoint_families)
-   gamepilot run --plan PLAN.json [flags]: one checkpoint (Checkpoint_families)
-   gamepilot replay checkpoint WIRELOG PLAN [flags]
-   gamepilot programs (Programs_command)
-   gamepilot guide PROGRAM | --write | --check (Guide_command)
-   gamepilot status [--port N] (Status_command)
-   gamepilot ctl [--port N] [--owner LABEL] COMMAND | run FILE (Ctl_command)
-   gamepilot runs [--runs-dir DIR] (Runs_command)
-   gamepilot home-dex-boxes INVENTORY.json --destination-start BOX [flags]
-     (Home_dex_boxes_command)
-   gamepilot switch-devices [--profile DIR] (Switch_devices)
-   gamepilot bring-up [--serial PORT] (--capture DEVICE | --replay VIDEO)
-     (Bring_up_command)
-   gamepilot console park|resume [--serial PORT] (--capture DEVICE | --replay
-     VIDEO) (Console_park_command)
-
-   <program> (or --program) takes a registry id (Program_registry):
-   <game>.<program>, or the program part alone while no other game has one. The
-   old gamepilot checkpoints and gamepilot checkpoint still work: each prints
-   its gamepilot run form on stderr, then runs it (Run_args). *)
+(* The gamepilot command: hands each subcommand (listed in [usage]) to its
+   module. <program> (or --program) takes a registry id (Program_registry):
+   <game>.<program>, or the program part alone while no other game has one.
+   The old gamepilot checkpoints and gamepilot checkpoint still work: each
+   prints its gamepilot run form on stderr, then runs it (Run_args). *)
 
 let usage =
   "usage:\n" ^ Checkpoint_families.run_usage ^ Checkpoint_families.usage

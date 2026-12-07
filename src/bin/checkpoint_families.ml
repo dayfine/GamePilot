@@ -1,12 +1,8 @@
 (* Each family of checkpoint rules (Program_registry.rules) and its series
-   library's entry points: how gamepilot run runs its series and one plan
-   (--plan), how gamepilot replay checkpoint replays one plan, how its guide
-   lists its checkpoints, their needs and the commands that run them, what
-   gamepilot programs says a chain needs, and the readers gamepilot ctl read
-   runs. Game-specific action dispatch and host-side inputs live in each game's
-   series library; this file is the uniform dispatch table over
-   Program_registry.rules. A program no registry entry names uses the Pokémon
-   grid rules. *)
+   library's entry points: the uniform dispatch table that gamepilot run,
+   replay, guide, programs and ctl read use. Game-specific actions and inputs
+   live in each game's series library. A program no registry entry names uses
+   the Pokémon grid rules. *)
 
 module R = Program_registry
 module Grid = Frlg_series

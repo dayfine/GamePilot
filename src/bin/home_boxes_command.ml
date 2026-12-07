@@ -1,13 +1,10 @@
 (* gamepilot ctl [--port N] [--owner LABEL] home-boxes plza
 
-   Opens Pokémon HOME on Legends: Z-A from the Switch's HOME menu and logs
-   the box number and HOME's box, moving nothing (Pokemon_home.Home_bank's
-   Look): a look at the boxes before pokemon_home.bank-plza banks the gifts, which
-   is the one way to move them. HOME is left open on the boxes, unsaved.
-   Through a running daemon under the input lease
-   (Console_park_command.run_step); the daemon must show the whole frame
-   (--viewport native). The templates are pokemon_home.bank-plza's
-   (Plza_bank_home_series.Home_templates). *)
+   Opens Pokémon HOME on Legends: Z-A and logs the box number and HOME's box,
+   moving nothing (Pokemon_home.Home_bank's Look): a look before
+   pokemon_home.bank-plza banks the gifts. HOME is left open, unsaved. Runs
+   through a daemon under the input lease that shows the whole frame
+   (--viewport native). *)
 
 let usage_line =
   "      | home-boxes plza  (Pokémon HOME opened on PLZA: the box number and\n\

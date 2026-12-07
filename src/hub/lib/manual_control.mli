@@ -74,16 +74,10 @@ val action_of_path : string -> (string * action) option
 
 val handle :
   t -> string -> action -> body:string -> (Yojson.Safe.t, int * string) result
-(** Does the action on the console: its state as {!status_json} gives one
-    console, or for a tap [console], [button], [batch_id], [seq] and [t_ms] once
-    the daemon has pressed it. A tilt's body is
-    [{"stick": "left"|"right", "x": X, "y": Y, "hold_ms": N}] (x and y in -1..1,
-    +x right, +y up; N in 20..1000); its answer has [console], [stick], [x],
-    [y], [hold_ms], [batch_id], [seq] and [t_ms]. A tap or a tilt restarts the
-    idle time. [Error (code, why)]: 400 for an unknown button or a bad tilt, 409
-    when a run holds the console, Off or a reservation refuses it, its session
-    cannot be started, it is not driven, or the daemon refused the input, 503
-    while its session starts. *)
+(** Does the action: answers the console's state ({!status_json}'s), or the
+    input with [batch_id], [seq] and [t_ms] once pressed. A tilt's body is
+    [{"stick": "left"|"right", "x", "y", "hold_ms"}] (x, y in -1..1, +y up;
+    20..1000 ms). [Error]: 400 bad input, 409 refused, 503 while starting. *)
 
 val sweep : t -> unit
 (** Leaves each console idle past [idle_ms], and forgets one whose session is
@@ -92,7 +86,5 @@ val sweep : t -> unit
 val status_json : t option -> Manual_access.caller -> Yojson.Safe.t
 (** [GET /api/manual]: [access] (["off"], ["local"] or ["lan"]), [allowed]
     (whether this caller may drive), and [consoles], each with [console],
-    [state] (["starting"], ["driving"], or ["leaving"]: left while its session
-    was starting, stopped once it is up), [session], [ours] (the hub started
-    it), [watch_port] (null until known) and [last_press_ms] (null before the
-    first tap). *)
+    [state] (["starting"], ["driving"] or ["leaving"]), [session], [ours],
+    [watch_port] and [last_press_ms] (null until known). *)

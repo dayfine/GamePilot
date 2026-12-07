@@ -12,6 +12,8 @@ type source =
   | Window of Console_occupant.t
   | Capture of string
 
+(* Where the picture comes from, in order: a daemon already up, the window of
+   the app holding the console, the free Switch's capture card. *)
 let choose f =
   match (f.watch_port, f.occupant, f.console.backend) with
   | Some port, _, _ -> Ok (Running port)
@@ -26,6 +28,8 @@ let choose f =
         ("console " ^ f.console.id
        ^ " has no daemon up to watch: start a run or Take Control")
 
+(* A window is read through ScreenCaptureKit by a view-only daemon; a capture
+   card through a daemon with no controller board, recording or keep-awake. *)
 let daemon_argv ~daemon ~listen ~watch_port = function
   | Running _ -> []
   | Window (o : Console_occupant.t) ->

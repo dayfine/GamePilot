@@ -1,16 +1,11 @@
 (* gamepilot ctl [--port N] [--owner LABEL] delete-save GAME | delete-save --confirm
 
-   Deletes one game's save data on the Switch from System Settings, in two
-   steps (Switch.Delete_save): [delete-save
-   GAME] closes the running game and stops on the Caution screen with the red
-   Delete Save Data button selected, deleting nothing; after a look at the
-   screen, [delete-save --confirm] presses it, OK on the success popup, and
-   HOME. Through a running daemon under the input lease, like [ctl park]
-   (Console_park_command); the daemon must show the whole frame (--viewport
-   native).
-
-   GAME is a key of a game's delete_save_icons (Program_registry): the
-   game's icon on its "Delete Save Data for <user>" page. *)
+   Deletes one game's save data from System Settings in two steps
+   (Switch.Delete_save): [delete-save GAME] stops on the Caution screen with
+   the red button selected, deleting nothing; after a look, [--confirm]
+   presses it. Runs through a daemon under the input lease that shows the
+   whole frame (--viewport native). GAME is a key of a game's
+   delete_save_icons (Program_registry). *)
 
 let icons =
   List.concat_map

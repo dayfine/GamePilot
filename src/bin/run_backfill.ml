@@ -1,28 +1,10 @@
 (* gamepilot runs --backfill [--apply] [--runs-dir DIR]
 
-   A run.json for each run folder from before every run path wrote one
-   (Run_record), so the hub's runs list shows its kind, program, start and
-   end. Three kinds of folder get one:
-
-   - a series' run (<date>-<checkpoint>-<testing|verification>-<n>, else
-     story.log's "[Run] <checkpoint> run <n>" line): kind checkpoints;
-   - a pre-flight (<date>-<checkpoint>-preflight-<n>): kind preflight, its
-     result from story.log's "[Preflight] <checkpoint>: ..." verdict line;
-   - a daemon started by hand (no checkpoint, but daemon.json, daemon.out or
-     wire.jsonl: the Switch's idle and bring-up daemons): kind daemon, its
-     label the name after the date.
-
-   The program is the registry's with a plan for the checkpoint
-   (Program_registry.of_checkpoint); a checkpoint of no registered program (a
-   scratch plan's) is left out. The start is daemon.json's clock_zero_unix_ms,
-   else the wire log's span back from its last write, else the folder's mtime;
-   the end is the wire log's last line. The backend is daemon.json's, else
-   daemon.out's first line.
-
-   A dry run by default: it prints what it would write. --apply writes. Only
-   run.json is ever written, and only in a folder that has none and whose
-   daemon is not live. Run it from the repo: the plans are found from the
-   working directory up. *)
+   A run.json (Run_record) for each run folder from before every run path
+   wrote one, so the hub's runs list shows its kind, program, start and end.
+   A checkpoint of no registered program (a scratch plan's) is left out. A
+   dry run by default; --apply writes run.json only in a folder that has none
+   and whose daemon is not live. Run it from the repo: the plans are found from the working directory up. *)
 
 module R = Program_registry
 
@@ -90,6 +72,10 @@ let unnamed dir run =
   | None, Some label -> Some (Daemon, label)
   | None, None -> None
 
+(* Three kinds of folder: a series' run (<date>-<checkpoint>-<mode>-<n>, else
+   story.log's [Run] line), a pre-flight (<date>-<checkpoint>-preflight-<n>)
+   and a daemon started by hand (daemon files but no checkpoint), labelled by
+   the name after the date. *)
 let find runs_dir run =
   let dir = Filename.concat runs_dir run in
   let kind, mode =
@@ -134,6 +120,9 @@ let fields f =
   @ [ ("checkpoint", s f.checkpoint) ]
   @ match f.mode with Some m -> [ ("mode", s m) ] | None -> []
 
+(* Start, end and backend come from the folder's daemon files
+   (Run_record.Folder_facts); a pre-flight's result from its story.log
+   verdict line. *)
 let run_json runs_dir f =
   let dir = Filename.concat runs_dir f.run in
   let verdict =

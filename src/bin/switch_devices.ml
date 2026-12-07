@@ -1,17 +1,11 @@
 (* gamepilot switch-devices [--profile DIR]
 
    Prints the controller board's serial port and the capture card the lab app
-   uses for one console, read from that console's lab profile (DIR, default
-   $GAMEPILOT_LAB_PROFILE: the SerialPrograms profile folder, e.g. its lab-B),
-   and the flags gamepilot would pass the daemon. Reads the settings file
-   only; opens no device.
-
-   The lab app keeps, per program panel, ConsoleSetup.Controller["Serial:
-   PABotBase2"] (the port's name under /dev) and ConsoleSetup.Video.Camera (the
-   card's AVFoundation unique id), and in GlobalSettings.DEVICE_ALIASES each
-   card's name. OpenCV opens a card by index, not by id or name (two cards may
-   share a name), so the index is looked up on the console with
-   daemon/tools/list_capture_devices.swift. *)
+   uses for one console, read from its lab profile (DIR, default
+   $GAMEPILOT_LAB_PROFILE), and the flags gamepilot would pass the daemon.
+   Reads the settings file only. OpenCV opens a card by index, not by id or
+   name (two cards may share a name), so the index is looked up on the
+   console with daemon/tools/list_capture_devices.swift. *)
 
 let usage = "  gamepilot switch-devices [--profile DIR]\n"
 let settings_file = [ "UserSettings"; "SerialPrograms-Settings.json" ]

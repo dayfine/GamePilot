@@ -12,9 +12,6 @@ val route :
   string ->
   int * string * string
 (** [route ?manual ?views ?caller mgr meth path body] returns
-    [(status_code, content_type, resp_body)] for one HTTP request. [manual]:
-    manual control when the hub turned it on (its routes answer 403 without it);
-    [views]: watching consoles without driving them (its routes answer 404
-    without it; a view the hub started is stopped before Take Control or a
-    launch on its console); [caller]: who sent the request (default
-    {!Manual_access.nobody}). *)
+    [(status_code, content_type, resp_body)] for one HTTP request. [manual] and
+    [views] turn on manual control and console views (403 and 404 without);
+    [caller] sent it (default {!Manual_access.nobody}). *)

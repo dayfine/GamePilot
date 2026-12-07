@@ -1,14 +1,10 @@
 (** The programs GamePilot can run, as PA/CC's program list has them: each under
     its game and a group path, with a name, a one-line description and a doc
     page (the fork's [ProgramDescriptor] in
-    SerialPrograms/Source/CommonFramework/Panels/PanelDescriptor.h: category,
-    display name, description, doc link). Unlike the fork, nothing registers
-    itself at start-up: {!all} is a plain list, and a new program is one more
-    entry in it (docs/guide/README.md, "Adding a program").
-
-    What a program needs of the save (free party slots, field moves) is not
-    declared here: it is derived from its checkpoint plans, as the pre-flight
-    does ([gamepilot programs] prints it). *)
+    SerialPrograms/Source/CommonFramework/Panels/PanelDescriptor.h). Unlike the
+    fork, nothing registers itself at start-up: {!all} is a plain list. What a
+    program needs of the save is not declared here but derived from its
+    checkpoint plans. *)
 
 type backend = Mgba | Switch
 
@@ -18,16 +14,8 @@ type backend = Mgba | Switch
 type viewport = Nso_gba | Native
 
 (** The rules a program's checkpoint plans are written over, which pick the
-    library that loads and runs them. [Pokemon_grid]: the Pokémon grid rules
-    (Pokemon_engine, the FRLG runner); [Plza_story]: PLZA's story rules
-    (Plza_engine, Plza_autostory_series); [Pokemon_home]: Pokémon HOME plans run
-    from the Switch's HOME menu (Plza_engine, Plza_bank_home_series);
-    [Plza_gifts]: PLZA's plans run from its main menu's Mystery Gift
-    (Plza_engine, Plza_claim_gifts_series); [Bdsp_underground]: BDSP's Grand
-    Underground series (Bdsp_engine, Bdsp_underground_series);
-    [Bdsp_static_rng]: BDSP's static legendary RNG series (Bdsp_engine,
-    Bdsp_static_rng_series); [Bdsp_battle_catch]: BDSP's wild-battle catcher
-    series (Bdsp_engine, Bdsp_battle_catch_series). *)
+    engine and series library that load and run them (bin's
+    Checkpoint_families). *)
 type rules =
   | Sv_story
   | Swsh_story

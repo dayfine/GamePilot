@@ -1,14 +1,10 @@
 (** Button taps and stick tilts on a daemon, for the hub's manual control
     (docs/design/Hub-Manual-Control.md, "Input route and wire messages"). A
-    person driving a console gets one {!link}: one connection, opened on the
-    first input and kept until they leave, that takes the input lease from
-    whoever holds it ([lease.acquire] with [take_over], v1.28: padbridge, a
-    [gamepilot ctl] tap) and keeps it. So while the person drives, nothing
-    else's input lands and keep-awake never presses (the daemon's rule while a
-    lease is held); leaving closes the connection, which ends the lease and
-    hands the console back. Each input is one [submit] answered at its
-    [batch_done]. The boundary's exceptions (a daemon gone) come back as [Error]
-    text. *)
+    person driving a console gets one {!link}: one connection that takes the
+    input lease from whoever holds it and keeps it, so nothing else's input
+    (keep-awake included) lands while they drive; leaving closes it and hands
+    the console back. The boundary's exceptions (a daemon gone) come back as
+    [Error] text. *)
 
 type tap = {
   hold_ms : int;  (** how long the button is held *)
