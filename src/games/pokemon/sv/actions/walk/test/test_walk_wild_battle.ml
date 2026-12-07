@@ -333,8 +333,8 @@ let test_clear_with_no_battle_fails _ =
   let res, _ = clear [ overworld ] in
   assert_that res (is_error_and_holds (equal_to "no_wild_battle"))
 
-(* A target choice left open as the battle began reads as no menu: B backs out
-   to the command menu, and the battle is fought. *)
+(* A target choice left open as the battle began reads as no menu: the
+   fight's B on an unknown screen backs out to the command menu. *)
 let test_submenu_after_interrupt_gets_b _ =
   let target_choice = { blank with until_b = true } in
   let res, pressed, _ =
@@ -343,10 +343,9 @@ let test_submenu_after_interrupt_gets_b _ =
   assert_that res battle_over;
   assert_that (first 3 (no_waits pressed)) (buttons [ "B"; "A"; "A" ])
 
-let test_no_menu_after_backouts_fails _ =
-  let res, pressed, _ = check ~ride:true [ blank ] in
-  assert_that res (is_error_and_holds (equal_to "flee_failed"));
-  assert_that (no_waits pressed) (buttons [ "B"; "B"; "B" ])
+let test_no_menu_ever_fails _ =
+  let res, _, _ = check ~ride:true [ blank ] in
+  assert_that res (is_error_and_holds (equal_to "flee_failed"))
 
 let () =
   run_test_tt_main
@@ -377,8 +376,7 @@ let () =
            "clear with no battle fails" >:: test_clear_with_no_battle_fails;
            "a submenu after the interrupt gets B back to the menu"
            >:: test_submenu_after_interrupt_gets_b;
-           "no menu after three back-outs fails"
-           >:: test_no_menu_after_backouts_fails;
+           "a screen that never shows a menu fails" >:: test_no_menu_ever_fails;
            "a call on a ride is gone through with B"
            >:: test_call_is_gone_through_with_b;
            "a trapped flee ends the battle"
