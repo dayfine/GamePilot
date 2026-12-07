@@ -4,7 +4,8 @@
     is no OCR here (the fork reads such text with it): the name is told apart by
     its ink, the width of the white text and how its ink spreads along it, from
     two [core.line_shares@1] probes over the name's strip, against signatures
-    measured on run frames. *)
+    measured on run frames of the English game: other languages' names need
+    their own. *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** Colour stats of the bar's right end and of the band under it, and the white
@@ -30,7 +31,8 @@ val signature_to_string : signature -> string
     signature is measured. *)
 
 val measured : (string * signature) list
-(** The areas with a measured signature, by name as the game writes it. *)
+(** The areas with a measured signature, by name as the English game writes it;
+    another language reads none of them. *)
 
 val max_width_gap : float
 (** 0.015: how far a name's width may read from its measured one. *)

@@ -64,19 +64,20 @@ let counts _ =
     (equal_to ~printer:string_of_int (shifts * List.length frames))
 
 let shows _ =
-  (match Area_banner.shows "Hammerlocke Hills" with
-  | Ok _ -> assert_failure "an unmeasured area has no signature"
-  | Error _ -> ());
-  match Area_banner.shows "Bridge Field" with
-  | Error e -> assert_failure e
-  | Ok shows ->
-      List.iter
-        (fun (path, probes) ->
-          assert_that
-            (shows (measurements probes))
-            (equal_to ~printer:string_of_bool ~msg:path
-               (expected path = Some "Bridge Field")))
-        (frames @ shifted)
+  assert_that (Area_banner.shows "Hammerlocke Hills") is_error;
+  let bridge_field = Area_banner.shows "Bridge Field" in
+  assert_that
+    (Result.is_ok bridge_field)
+    (equal_to ~printer:string_of_bool true);
+  bridge_field
+  |> Result.iter (fun shows ->
+         List.iter
+           (fun (path, probes) ->
+             assert_that
+               (shows (measurements probes))
+               (equal_to ~printer:string_of_bool ~msg:path
+                  (expected path = Some "Bridge Field")))
+           (frames @ shifted))
 
 let gaps (seen : Area_banner.signature) (ref : Area_banner.signature) =
   ( Float.abs (seen.width -. ref.width),
