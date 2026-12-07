@@ -237,18 +237,31 @@ let clear_call steps =
   in
   go ()
 
-let rec resolve_non_overworld steps ~expect_talk ~deadline =
+(* A battle screen with no command menu, as a double battle's target choice
+   left open by keys pressed while the battle began, reads as neither battle
+   nor overworld: B backs out to the command menu, up to [backout_limit] times
+   [backout_watch_ms] apart, before the walk gives up. *)
+let backout_limit = 3
+let backout_watch_ms = 2_000
+
+let rec resolve_non_overworld steps ~expect_talk ~deadline ~backouts =
   let s = steps.read_screen () in
   if s.overworld then Ok Map_walk.Continue
   else if expect_talk && s.dialog then Ok Map_walk.Talk_started
   else if Option.is_some (steps.read_battle_slot ()) then battle steps
   else if steps.now () >= deadline && expect_talk then Ok Map_walk.Talk_started
   else if steps.now () >= deadline && s.dialog then clear_call steps
+  else if steps.now () >= deadline && backouts < backout_limit then (
+    steps.log "no battle menu after the interrupt; B to back out to it.";
+    Input.press steps.submit Wire.B;
+    resolve_non_overworld steps ~expect_talk
+      ~deadline:(steps.now () +. float_of_int backout_watch_ms)
+      ~backouts:(backouts + 1))
   else if steps.now () >= deadline then
     Error (steps.failed "flee_failed" "no battle menu after ride interrupt.")
   else (
     Input.wait steps.submit step_wait_ms;
-    resolve_non_overworld steps ~expect_talk ~deadline)
+    resolve_non_overworld steps ~expect_talk ~deadline ~backouts)
 
 let check_interrupt steps ~ride ~expect_talk () =
   let s = steps.read_screen () in
@@ -262,6 +275,7 @@ let check_interrupt steps ~ride ~expect_talk () =
     let ms = if ride then ride_battle_detect_ms else walk_battle_detect_ms in
     resolve_non_overworld steps ~expect_talk
       ~deadline:(steps.now () +. float_of_int ms)
+      ~backouts:0
 
 (* A wild battle that starts after the last walk turns the end save's X into
    the battle's ball wheel: B closes it, then the battle is fought. *)

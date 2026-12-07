@@ -20,6 +20,7 @@ type frame = {
   scene : Sv_readers.Evolution_scene.t;
   yes_no : bool;
   until_a : bool;  (** stays until A is pressed, as a line the game waits on *)
+  until_b : bool;  (** stays until B is pressed, as a submenu B closes *)
 }
 
 let blank =
@@ -31,6 +32,7 @@ let blank =
     scene = Not_shown;
     yes_no = false;
     until_a = false;
+    until_b = false;
   }
 
 let menu slot = { blank with battle = Some slot }
@@ -44,9 +46,10 @@ let fake_game_steps frames =
   let lines = ref [] in
   let clock = ref 0. in
   let current () = List.hd !frames in
-  let advance ~a =
+  let advance ~a ~b =
     match !frames with
-    | f :: (_ :: _ as rest) when a || not f.until_a -> frames := rest
+    | f :: (_ :: _ as rest) when (a || not f.until_a) && (b || not f.until_b) ->
+        frames := rest
     | _ -> ()
   in
   let run = function
@@ -59,13 +62,15 @@ let fake_game_steps frames =
           buttons;
         clock := !clock +. float_of_int (hold_ms + cooldown_ms)
   in
-  let a_pressed = function
-    | Wire.Press { buttons; _ } -> List.mem Wire.A buttons
+  let pressed_button button = function
+    | Wire.Press { buttons; _ } -> List.mem button buttons
     | Wire.Wait _ -> false
   in
   let submit cs =
     List.iter run cs;
-    advance ~a:(List.exists a_pressed cs)
+    advance
+      ~a:(List.exists (pressed_button Wire.A) cs)
+      ~b:(List.exists (pressed_button Wire.B) cs)
   in
   let log l = lines := l :: !lines in
   let level_screen () : Sv_actions.Battle_level_up_steps.screen =
@@ -328,6 +333,21 @@ let test_clear_with_no_battle_fails _ =
   let res, _ = clear [ overworld ] in
   assert_that res (is_error_and_holds (equal_to "no_wild_battle"))
 
+(* A target choice left open as the battle began reads as no menu: B backs out
+   to the command menu, and the battle is fought. *)
+let test_submenu_after_interrupt_gets_b _ =
+  let target_choice = { blank with until_b = true } in
+  let res, pressed, _ =
+    check ~ride:true [ target_choice; menu 0; moves; blank; dialog; overworld ]
+  in
+  assert_that res battle_over;
+  assert_that (first 3 (no_waits pressed)) (buttons [ "B"; "A"; "A" ])
+
+let test_no_menu_after_backouts_fails _ =
+  let res, pressed, _ = check ~ride:true [ blank ] in
+  assert_that res (is_error_and_holds (equal_to "flee_failed"));
+  assert_that (no_waits pressed) (buttons [ "B"; "B"; "B" ])
+
 let () =
   run_test_tt_main
     ("Sv_walk.Walk_wild_battle"
@@ -355,6 +375,10 @@ let () =
            "clear ends a battle that blocks the save"
            >:: test_clear_ends_a_battle_that_blocks_the_save;
            "clear with no battle fails" >:: test_clear_with_no_battle_fails;
+           "a submenu after the interrupt gets B back to the menu"
+           >:: test_submenu_after_interrupt_gets_b;
+           "no menu after three back-outs fails"
+           >:: test_no_menu_after_backouts_fails;
            "a call on a ride is gone through with B"
            >:: test_call_is_gone_through_with_b;
            "a trapped flee ends the battle"
