@@ -1,27 +1,10 @@
 (** The Switch's own keyboard as a game opens it for a code (PLZA's Mystery Gift
-    code): typing a code with the D-pad and A, on the keys it leaves enabled,
-    moving key to key round the disabled ones. Each press is D-pad 80 ms,
-    released 140, or A 80 ms, released 180. The cursor read is the fork's
-    NintendoSwitch_SystemKeyboardDetector.cpp (branch [ns/system-keyboard]): the
-    centroid of the cursor border's cyan over the keys, mapped to the nearest
-    key.
-
-    The code keyboard's first four rows, ten columns each:
-    {v
-    1 2 3 4 5 6 7 8 9 0
-    Q W E R T Y U . . P
-    A S D F G H J K L .
-    . X C V B N M . . .
-    v}
-    where [.] is a disabled key (I, O, Z and the punctuation), never stepped on.
-    That is the QWERTY layout, the one English and French games open; a keyboard
-    laid out otherwise (AZERTY, QWERTZ) is not supported: the presses would type
-    other characters.
-
-    The cursor is read first (the fork: "the keyboard remembers the cursor
-    between uses, so read it"); only when no cursor reads is it taken to be on
-    "1", where the keyboard opens, with a log line. Both the dark theme's grey
-    keys and the light theme's count as the keyboard. *)
+    code): typing a code with the D-pad and A, moving key to key round the
+    disabled keys (I, O, Z and the punctuation). The cursor read is the fork's
+    NintendoSwitch_SystemKeyboardDetector.cpp (branch [ns/system-keyboard]).
+    Only the QWERTY layout, the one English and French games open, is supported:
+    on AZERTY or QWERTZ the presses would type other characters. Both the dark
+    theme's grey keys and the light theme's count as the keyboard. *)
 
 type key = { row : int; col : int }
 (** A key: row 0 the digits, column 0 the leftmost. *)

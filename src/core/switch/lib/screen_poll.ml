@@ -4,6 +4,7 @@ type 'screen outcome = Holds of 'screen | Timed_out of 'screen | Home_menu
 let not_running = "the game is not running: the Switch HOME menu is showing"
 
 let until steps ~at_ms ~home_menu ~poll_ms ~timeout_ms holds =
+  (* The read count ends a poll whose clock stands still. *)
   let max_reads = (timeout_ms / poll_ms) + 1 in
   let rec poll ~start ~reads =
     let screen = steps.read_screen () in

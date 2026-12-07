@@ -1,12 +1,8 @@
 (** Reader: the capture card's no-signal picture, the colour bars it shows when
     no HDMI signal reaches it (the console asleep, off or undocked, the cable
-    out). New here, no fork code. The card shows eight equal vertical bands,
-    each one flat colour: white, yellow, cyan, green, magenta, red, blue, black.
-    A probe a band, inset from its edges (a strip of the frame, clipped to the
-    game picture, so the GBA app's viewport reads it too); the bars are shown
-    when every strip is solid and each channel is on (bright) or off (dark) as
-    its band's colour says. No game or Switch screen paints eight flat bands in
-    that order. *)
+    out). New here, no fork code. The bars are shown when a strip inside each of
+    the eight bands is solid and each channel is on or off as its band's colour
+    says. No game or Switch screen paints eight flat bands in that order. *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** The strips' [color_stats] probes, for a game picture at [picture] in the

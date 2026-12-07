@@ -1,35 +1,11 @@
 (** Typing text on the Switch's own keyboard as a game opens it for a name,
-    reading the cursor before each key, so it starts wherever the cursor is and
-    corrects a move the keyboard dropped: a port of the fork's
-    NintendoSwitch_SystemKeyboardTyping.cpp (branch [lab/dev-plza-slice1]), its
-    moves, holds, waits and tries, with the QWERTY layout of
-    NintendoSwitch_KeyboardEntryMappings.cpp and the key-to-key path of
-    NintendoSwitch_KeyboardCodeEntry.cpp (rows first, then columns the short way
-    round the 12-column ring, wrapping at the sides). The text field's white
-    pixels are NintendoSwitch_SystemKeyboardDetector.cpp's.
-
-    The keyboard's first page, four rows of eleven:
-    {v
-    1 2 3 4 5 6 7 8 9 0 -
-    Q W E R T Y U I O P /
-    A S D F G H J K L : '
-    Z X C V B N M , . ? !
-    v}
-    Letters are typed by their key, an upper-case one with Shift (the left
-    stick's click) first; the keyboard opens with Shift off. Only this QWERTY
-    layout is typed on, the one English and French games open: a keyboard laid
-    out otherwise (AZERTY, QWERTZ) is not supported, as for {!Code_keyboard}:
-    the presses would type other characters.
-
-    The same keyboard as {!Code_keyboard}'s, and its cursor read
-    ({!Code_keyboard.cursor}); the code keyboard's typer presses its whole route
-    blind round the disabled keys.
-
-    Where it differs: the cursor reads only on the four character rows and the
-    eleven character columns ({!Code_keyboard.cursor}). On the right column
-    (backspace, Return, OK) or the bottom row it reads as none, where the fork
-    reads it and steps back onto the characters, so a cursor left there fails
-    after the tries. Nothing types to there. *)
+    reading the cursor ({!Code_keyboard.cursor}) before each key, so it starts
+    wherever the cursor is and corrects a dropped move: a port of the fork's
+    NintendoSwitch_SystemKeyboardTyping.cpp (branch [lab/dev-plza-slice1]), with
+    NintendoSwitch_KeyboardEntryMappings.cpp's QWERTY layout and
+    NintendoSwitch_KeyboardCodeEntry.cpp's key-to-key path. Other layouts
+    (AZERTY, QWERTZ) are not supported: the presses would type other characters.
+*)
 
 type game_steps = {
   read_cursor : unit -> Code_keyboard.key option;
@@ -61,14 +37,10 @@ val path : from:Code_keyboard.key -> Code_keyboard.key -> move list
     shorter way round the twelve columns (the right column the twelfth). *)
 
 val type_text : game_steps -> string -> (unit, string) result
-(** Types the text: for each character, moves the cursor onto its key (read
-    first, then the path, 300 ms, read again; 10 tries), then Shift for an
-    upper-case letter and A, and checks that the field gained 10 white pixels
-    (read 3 times, 300 ms apart). Holds 80 ms (the fork's Switch 1 code entry
-    hold); releases 200 ms after a move, 400 after a wrap, 250 after Shift, 300
-    after A. [Error] before any press when a character has no key, else when the
-    cursor does not reach a key or a key adds nothing to the field (a wrong case
-    is not caught). *)
+(** Types the text, each character's key reached by the cursor and checked to
+    add to the text field. [Error] before any press when a character has no key,
+    else when the cursor does not reach a key or a key adds nothing to the field
+    (a wrong case is not caught). *)
 
 val probes : Wire.probe_spec list
 (** {!Code_keyboard.probes} and the text field's, on the whole 1920x1080 frame

@@ -165,6 +165,7 @@ let close_step ~log st = function
          10 seconds.";
       Again st
 
+(* Bounded where the fork loops on (20 rounds), ending in an error. *)
 let rec close_loop ~log st round =
   if round >= close_cfg.rounds then
     Error
@@ -252,6 +253,10 @@ let start_step ~log ~user_slot = function
       log "No recognizable state after 30 seconds.";
       match go_home ~log with Ok () -> Again () | Error e -> Done (Error e))
 
+(* Bounded where the fork loops on (10 rounds of 30 s). The update menu,
+   online check and failed-to-connect screens are not read: they fall to the
+   30 s "no recognizable state" path (HOME again). The black watcher is read
+   while waiting, not during presses. *)
 let rec start_loop ~log ~user_slot ~black round =
   if round >= start_cfg.rounds then Error "Failed to start game."
   else

@@ -3,18 +3,10 @@
     (NintendoSwitch_GameEntry) close and restart the game, which would lose a
     run's place.
 
-    HOME's A resumes the suspended game when it still runs (the leftmost tile,
-    the one played last) and launches it otherwise, through the user select (A
-    on the highlighted user) and the game's boot. The cursor is moved to the
-    game's tile first: within the tiles in view, or, when none shows the game
-    (the row scrolled, or the game further along), Left a tile at a time (up to
-    12, the games HOME holds) and then Right (up to 12), reading HOME after each
-    press, until one does. A launch ends at the first picture that is not black
-    ({!Home_screen.black}: a game's fade to black between screens counts as
-    black too, so it is never taken for the game); the runner's soft reset takes
-    the game to its last save from there. The capture card's no-signal colour
-    bars ({!No_signal}) are neither HOME nor the game: on them {!park} and
-    {!resume} press nothing and fail with {!No_signal.message}. *)
+    Resuming selects the game's tile and presses A: a suspended game resumes, a
+    closed one launches through the user select. On the capture card's no-signal
+    bars ({!No_signal}) {!park} and {!resume} press nothing and fail with
+    {!No_signal.message}. *)
 
 type resumed =
   | Already_in_game  (** HOME was not on screen: nothing pressed *)

@@ -17,6 +17,8 @@ let aspect_ok t (blob : Wire.Blob_find.blob) =
 let fill_ok t (blob : Wire.Blob_find.blob) =
   t.fill = 0. || within t.fill_lower t.fill_upper (blob.fill /. t.fill)
 
+(* Aspect and fill against the template's, then the daemon's score (the root
+   mean square colour difference from the template) under the limit. *)
 let matches t ~max_score (blob : Wire.Blob_find.blob) =
   match blob.score with
   | Some score -> aspect_ok t blob && fill_ok t blob && score < max_score
