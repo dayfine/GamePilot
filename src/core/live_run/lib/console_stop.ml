@@ -38,6 +38,9 @@ let kill t ~gone pid =
 let alive pid () =
   Result.is_ok (Repo_io.File_io.result (fun () -> Unix.kill pid 0))
 
+let end_process ?(timing = timing) pid =
+  kill timing ~gone:(fun () -> not (alive pid ())) pid
+
 let force t ~root key ~owner ~log (h : R.holder) =
   log
     (Printf.sprintf "[Stop] forcing %s %s (PID %d)" (R.kind_name h.kind) h.id

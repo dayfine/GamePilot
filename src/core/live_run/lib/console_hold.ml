@@ -98,6 +98,7 @@ let on_console ~root ~handover k backend ~kind ~id ~busy body =
   with
   | Ok (held, stopped) ->
       announce k kind id;
+      Left_daemon.end_left held;
       end_toggle ~root k kind;
       Fun.protect
         ~finally:(fun () -> Session_handover.give_back handover stopped)

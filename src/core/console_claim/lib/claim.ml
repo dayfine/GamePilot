@@ -28,7 +28,13 @@ let lock_file d = Filename.concat d "claim.lock"
 let history_file d = Filename.concat d "history.jsonl"
 let stop_file d = Filename.concat d "stop"
 
-type held = { dir : string; lock : Unix.file_descr; mutable holder : R.holder }
+type held = {
+  dir : string;
+  lock : Unix.file_descr;
+  mutable holder : R.holder;
+  left_behind : R.holder option;
+}
+
 type view = { key : string; holder : R.holder; stop_asked_by : string option }
 type state = Free | Held of view | Held_unread of string
 
@@ -76,11 +82,14 @@ let lock_or_explain key d fd =
       ignore (io (fun () -> Unix.close fd));
       Error (held_by_message key d)
 
+(* A claim.json still there when the lock was free: its holder died without
+   releasing (release removes it). *)
 let start_holding d fd holder =
   remove (stop_file d);
+  let left_behind = Result.to_option (read_claim d) in
   let* () = write_claim d holder in
   let* () = append_history d (R.Taken holder) in
-  let held = { dir = d; lock = fd; holder } in
+  let held = { dir = d; lock = fd; holder; left_behind } in
   Hashtbl.replace held_here d held;
   Ok held
 
@@ -111,6 +120,7 @@ let take ~root key ~kind ~id ~owner =
   | None -> take_free ~key d (new_holder ~kind ~id ~owner)
 
 let holder (h : held) = h.holder
+let left_behind (h : held) = h.left_behind
 let held_key (h : held) = Filename.basename h.dir
 let held_root (h : held) = Filename.dirname h.dir
 

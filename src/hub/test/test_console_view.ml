@@ -41,7 +41,7 @@ let lab_lsof =
 
 let holders = Console_occupant.parse_lsof lab_lsof
 let show_holders = [%show: (int * string * string) list]
-let triple (h : Console_occupant.holder) = (h.pid, h.command, h.device)
+let triple (h : Console_occupant.holder) = (h.pid, h.command, h.name)
 
 let test_parse _ =
   assert_that (List.map triple holders)
