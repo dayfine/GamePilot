@@ -158,6 +158,9 @@ let near_aside ~player ~toward_west (target : Flock.blob) ~near_side ~behind_x =
 
 (* From its far side, a straight line to the spot beside it passes clear of
    it. *)
+(* Out of its row first, south, when on the near side; an approach when more
+   than 250 px from the spot {!clearance_px} beyond its far edge; a 500 ms push
+   with a 300 ms settle. *)
 let move_aside ~player ~toward_west (target : Flock.blob) =
   let s = if toward_west then 1. else -1. in
   let reach = target.radius +. clearance_px in

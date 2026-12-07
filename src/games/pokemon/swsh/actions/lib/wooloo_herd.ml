@@ -188,6 +188,9 @@ let search_look steps st look =
   in
   ({ st with search }, change, targets)
 
+(* Chase the nearest wool not ahead in the lane (the walk north pushes that
+   itself); after [stall_steps] chase steps without progress, leave chasing to
+   the sweep's next goal. *)
 let decide steps herd st look ~look_ms =
   let step = st.step + 1 in
   let walker = Sweep.settle st.walker ~mat_behind:look.mat_behind in
@@ -248,6 +251,8 @@ let read_board steps st look =
   Option.iter steps.log line;
   { st with search }
 
+(* The end: 20/20 on the board or the bales' cutscene at once; missing bales
+   only while the board does not say Wooloo are left. *)
 let observe steps herd st look ~look_ms =
   let progress = Progress.note_look st.progress look.wool in
   let last_wool = List.length look.wool in

@@ -1,12 +1,8 @@
 (** Sword and Shield, Turffield's Gym mission: a herd that keeps to one half of
-    a pen ([side] of {!Swsh_rules.herd}). Wool beyond the sweep's lanes (the
-    other half, or the middle between the hedges) is pushed sideways toward the
-    side ({!Wooloo_push.move_aside}) until it is within the lanes, then north as
-    usual. Its distance from the side's wall is the player's
-    ({!Wooloo_sweep.from_wall_ms}) plus its offset on screen, at
-    {!Wooloo_push.ms_per_px}. Until the sweep has reached its wall the distance
-    is unknown, and the herd only walks there. A herd with no side chases all
-    wool north. New code, no fork counterpart. *)
+    a pen ([side] of {!Swsh_rules.herd}). Wool beyond the sweep's lanes is
+    pushed sideways toward the side ({!Wooloo_push.move_aside}), then north as
+    usual. Until the sweep has reached its wall, the herd only walks there. New
+    code, no fork counterpart. *)
 
 val outside :
   Wooloo_sweep.t ->

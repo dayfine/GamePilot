@@ -1,20 +1,9 @@
 (** Sword and Shield, Turffield's Gym mission: what the herd has done so far,
-    for its stall checks and its blacklist. New code, no fork counterpart.
-
-    {b Progress.} A look makes progress when the target of the last push is no
-    longer at its spot (it rolled away), or fewer wool blobs are in view than on
-    any look before that showed some. Screen rows do not say which part of the
-    pen a sheep is in (the camera moves) and the reader does not tell the mat
-    apart, so these are what a frame can say.
-
-    {b Blacklist.} The camera follows the player, so a target at the same spot
-    on screen step after step has not moved relative to the player: the bucket
-    at the south wall, the count board. After 4 such steps its spot is ignored
-    for 15 steps.
-
-    {b Wool seen.} A sweep counts the steps it chased wool, less those spent on
-    a target it then blacklisted: a sweep that chased nothing else found the pen
-    empty. *)
+    for its stall checks and its blacklist. A look makes progress when the last
+    push's target left its spot or fewer wool blobs are in view than ever. A
+    target that stays at one spot on screen has not moved (the bucket, the count
+    board) and is ignored for a while. A sweep that chased only such targets
+    found the pen empty. New code, no fork counterpart. *)
 
 type spot = {
   at : Wooloo_push.point;  (** Where it was on screen. *)

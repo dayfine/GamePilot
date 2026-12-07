@@ -46,6 +46,7 @@ let side_wall = function Some Swsh_rules.East -> East_wall | _ -> West_wall
 (* East of the corner's wall for the west side, west of it for the east. *)
 let away_from_wall = function Some Swsh_rules.East -> -1. | _ -> 1.
 
+(* Every other sweep's lanes are half a lane further from the wall. *)
 let start ~number ~side ~lanes ~lane_ms position =
   let corner =
     List.map (fun kind -> { kind; lane = None }) [ Start_row; side_wall side ]
@@ -130,6 +131,11 @@ let anchored position = function
   | West_wall | East_wall -> { position with east_ms = 0.; walled = true }
   | _ -> position
 
+(* Time alone drifts (a push into a Wooloo counts as moving): the corner's wall
+   resets the position east, and the last pen's mat in view south of the
+   player resets it north. A goal ends after two steps that do not move (a
+   wall, or a hedge across a lane), on reaching it, or after 20 steps (60 for
+   the corner's). *)
 let after_step t step ~moved_ms ~stalled =
   let position = moved t.position ~heading_deg:step.heading_deg ~moved_ms in
   let still = stalled || moved_ms < still_ms in

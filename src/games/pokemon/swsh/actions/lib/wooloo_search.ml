@@ -21,6 +21,10 @@ let start =
   }
 
 let stale_steps = 60
+
+(* Read every 4 looks and on every look with the mat in view. A count at or
+   above the one held holds at once; a drop (a Yamper drove Wooloo off the mat)
+   only once read twice in a row. *)
 let read_every = 4
 
 let due t ~mat_in_view =

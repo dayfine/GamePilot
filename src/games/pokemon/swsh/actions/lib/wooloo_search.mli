@@ -1,14 +1,9 @@
 (** Sword and Shield, Turffield's Gym mission: the count board
     ({!Swsh_readers.Wooloo_board}) and the herd's search for wool out of view.
-    New code, no fork counterpart.
-
-    The herd reads the board every 4 looks and on every look with the mat in
-    view. A count at or above the one held holds at once; one below it (a Yamper
-    drove Wooloo off the mat) holds only once two reads in a row agree. While
-    the board says Wooloo are left, a sweep that saw no wool, or 60 steps
-    without the count gaining (a lone Wooloo chased while the rest sit out of
-    view), starts a search: the herd walks to the pen's south end without
-    chasing and sweeps again. A board never read changes nothing. *)
+    While the board says Wooloo are left, a sweep that saw none, or 60 steps
+    without the count gaining, sends the herd to the pen's south end, not
+    chasing, to sweep again. A board never read changes nothing. New code, no
+    fork counterpart. *)
 
 type count = Swsh_readers.Wooloo_board.count
 (** The board's numbers. *)
@@ -64,9 +59,5 @@ val swept : t -> saw_wool:bool -> t * change option
     left. *)
 
 val change_line : t -> change -> string
-(** The log line of a change:
-    ["SwSh herd: search, 3 left and the sweep saw no wool: sweeping again from
-     the south end."],
-    ["SwSh herd: search, 3 left and the board has not gained in 60 steps:
-     sweeping again from the south end."] or
-    ["SwSh herd: wool in view, herding (3 left)."]. *)
+(** The log line of a change, as ["SwSh herd: wool in view, herding (3 left)."].
+*)

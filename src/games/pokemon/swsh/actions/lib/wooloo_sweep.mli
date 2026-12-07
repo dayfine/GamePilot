@@ -1,25 +1,10 @@
 (** Sword and Shield, Turffield's Gym mission: where a sweep of a pen walks, in
-    short steps with a look after each. A Wooloo rolls ahead of the player, so
-    walking north up a lane pushes what is in it toward the mat; the herd leaves
-    the lane to chase wool it sees elsewhere, and the sweep carries on toward
-    the same goal afterwards. New code, no fork counterpart.
-
-    The herd starts on the pen's south edge, its start row: each pen opens south
-    into the last one. A sweep goes back to the start row, west to the wall,
-    then walks lanes west to east: to the lane's column, north to the far wall,
-    and back to the start row. Every other sweep's lanes are half a lane east. A
-    sweep that keeps to the east side ([side]) mirrors this from the east wall,
-    its lanes going west.
-
-    Where the player is comes from the holds: how long each moved (not the time
-    it stood against something) east and north, in ms of stick, from the
-    corner's wall and the start row ({!position}). That wall resets it; so does
-    the start row, found by its landmark: the last pen's mat in view south of
-    the player. Time alone drifts (a push into a Wooloo counts as moving).
-
-    A goal ends when two steps in a row do not move (a wall, or a hedge that
-    blocks a lane), when the position reaches it, or after 20 steps (a lane's)
-    or 60 (the corner's). *)
+    short steps with a look after each. Walking north up a lane pushes the wool
+    in it toward the mat. A sweep goes back to the start row (the pen's south
+    edge), to the corner's wall (west, or east for an east side), then walks
+    lanes away from it: to the lane's column, north to the far wall, back to the
+    start row. Where the player is comes from how long each hold moved
+    ({!position}). New code, no fork counterpart. *)
 
 type position = {
   east_ms : float;

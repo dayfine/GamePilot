@@ -5,6 +5,8 @@ module Sweep = Wooloo_sweep
 (* Screen x grows east; the east side's lanes count west from its wall. *)
 let away = function Swsh_rules.West -> 1. | East -> -1.
 
+(* A blob's distance from the side's wall: the player's, plus its offset on
+   screen at [Push.ms_per_px]. *)
 let from_wall_ms (w : Sweep.t) side ~(player : Push.point) (b : Flock.blob) =
   Sweep.from_wall_ms w +. (away side *. (b.x -. player.x) *. Push.ms_per_px)
 

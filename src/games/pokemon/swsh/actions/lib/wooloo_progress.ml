@@ -29,6 +29,9 @@ let start =
   }
 
 (* A target within this of the last step's target is the same one, unmoved. *)
+(* The camera follows the player, so a target at the same spot on screen step
+   after step has not moved relative to the player: after 4 such steps its
+   spot is ignored for 15. *)
 let still_px = 40.
 
 (* A blacklisted spot hides the blobs within this of it. *)
