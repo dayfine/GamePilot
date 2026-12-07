@@ -1,11 +1,8 @@
 (** Method 1, 2 and 4 generation: a Pokemon's PID, gender value, nature, ability
     and IVs from a {!Rng_state.t}, and its shininess for a trainer.
 
-    Port of the generation half of the fork's [Pokemon/Pokemon_AdvRng.{h,cpp}]:
-    [AdvIVs], [AdvPokemonResult], [pid_from_states], [gender_value_from_pid],
-    [gender_from_gender_value], [nature_from_pid], [ability_from_pid],
-    [unown_form_from_pid], [iv_group_from_state], [pokemon_from_state] and
-    [shiny_type_from_pid].
+    Port of the generation half of the fork's [Pokemon/Pokemon_AdvRng.{h,cpp}]
+    ([pokemon_from_state] and the functions it calls).
 
     Natures are [AdvNature] numbers 0 (Hardy) to 24 (Quirky); abilities are the
     slot, 0 or 1. *)

@@ -89,6 +89,9 @@ let entry_to_json e =
     @ csf
     @ [ ("updated_at", `String e.updated_at) ])
 
+(* Version 2: {"version": 2, "consoles": {"console-b": {"boot_offset_ms": 754,
+   "seed_shift": 0, "ingame_offsets": {"wild": -22, "static_poke_flute": 3},
+   "csf_offsets": {"super_rod": 0.5}, "updated_at": ""}}}. *)
 let to_json store =
   let sorted = List.sort (fun (a, _) (b, _) -> String.compare a b) store in
   `Assoc
@@ -153,7 +156,8 @@ let csf_offsets ~ctx fields entry =
   | Some _ -> Error (ctx ^ ".csf_offsets must be a JSON object")
   | None -> Ok entry
 
-(* Version 1: one console-wide in-game offset, the wild RNG runs'. *)
+(* Version 1: one console-wide in-game offset, the wild RNG runs'; read as the
+   ["wild"] offset, and the next save writes version 2. *)
 let ingame_offsets_v1 ~ctx fields entry =
   let* offset = int_field ~ctx fields "ingame_offset" in
   Ok (with_ingame_offset entry Wild offset)
@@ -212,6 +216,7 @@ let shift_ingame_offset entry sequence delta =
 let refine_offset ?updated_at sequence entry obs =
   let seed_delta = obs.observed_seed - obs.target_seed in
   let seed_shift = (entry.seed_shift + seed_delta) land seed_mask in
+  (* Landing late shortens the in-game wait, landing early lengthens it. *)
   let advance_delta = obs.target_advance - obs.observed_advance in
   let updated_at = Option.value updated_at ~default:entry.updated_at in
   shift_ingame_offset

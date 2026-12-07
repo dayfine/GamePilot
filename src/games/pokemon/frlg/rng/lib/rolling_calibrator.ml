@@ -68,6 +68,9 @@ let step_bounds (max_neg, min_pos) o =
 let bracket_bounds obs = List.fold_left step_bounds (None, None) obs
 let hit_target_advance o = o.seed_delta_frames = 0 && o.advance_delta = 0
 
+(* Locked: no hit on the target seed and advance (an off-seed hit does not
+   count), recent misses all by one, and every -1 miss used an offset no greater
+   than every +1 miss's (adjacent offsets bracketing, or one offset straddling). *)
 let parity_locked t =
   let recent = take min_parity_lock_samples t.advance_obs in
   List.length recent = min_parity_lock_samples
@@ -115,6 +118,8 @@ let compute_estimate ~used_ingame_offset ~used_csf_offset ~advance_delta samples
     sample_count;
   }
 
+(* Rejects a Summary misread's wild miss, but never the first: a fresh run's
+   first miss may rightly be large, and rejecting it would stall the run. *)
 let is_outlier t ~seed_delta_frames ~advance_delta =
   t.samples <> []
   && (abs seed_delta_frames > t.max_seed_delta

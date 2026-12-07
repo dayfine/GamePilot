@@ -1,33 +1,11 @@
 (** Per-console Switch RNG calibration storage and miss-only offset refinement.
 
-    GamePilot's own persistence layer (modeled on the per-console calibration
-    offsets in
-    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp],
-    https://github.com/PokemonAutomation/Arduino-Source). Persists one JSON map
-    ([switch_rng_calibration.json]) under the local FRLG data directory
-    ({!Repo_io.Repo_files.data_dir}) keyed by console ID, and provides pure
-    {!refine_offset} math to update [(seed_shift, ingame_offset)] from a
-    calibrated RNG miss without saving the game.
-
-    The boot offset and the seed shift belong to the console: every RNG action
-    shares them. The in-game offset belongs to the console {i and} the presses
-    from the save's load to the encounter ({!press_sequence}): Sweet Scent and a
-    Poké Flute tune land the same console's advances tens of advances apart, so
-    each sequence learns its own and a miss corrects only its own.
-
-    Version 2 of the file keeps the in-game offsets under ["ingame_offsets"],
-    one per sequence:
-    {[
-      {"version": 2,
-       "consoles": {"console-b": {"boot_offset_ms": 754, "seed_shift": 0,
-                                  "ingame_offsets": {"wild": -22,
-                                                     "static_poke_flute": 3},
-                                  "csf_offsets": {"super_rod": 0.5},
-                                  "updated_at": ""}}}
-    ]}
-    Version 1 kept one console-wide ["ingame_offset"]; it is read as that
-    console's ["wild"] offset (the wild RNG runs learned it) and the next save
-    writes version 2. *)
+    GamePilot's own (modeled on the per-console offsets of
+    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp]): one
+    JSON map ([switch_rng_calibration.json]) under
+    {!Repo_io.Repo_files.data_dir}, keyed by console ID. The boot offset and
+    seed shift belong to the console; the in-game offset belongs to the console
+    and the {!press_sequence}, since sequences land tens of advances apart. *)
 
 type press_sequence = Press_sequence.t
 (** The presses from the save's load to the encounter ({!Press_sequence.t}),
@@ -47,10 +25,8 @@ type entry = {
           ({!ingame_offset}). *)
   csf_offsets : (press_sequence * float) list;
       (** The CSF offset (frames, in halves) the rolling calibration left for
-          each sequence that has bumped one, in {!Press_sequence.all} order: the
-          in-game wait is the in-game offset less it. Optional in the file
-          (["csf_offsets"]); a sequence missing here starts from its in-game
-          offset's parity. *)
+          each sequence that has bumped one, in {!Press_sequence.all} order; a
+          sequence missing here starts from its in-game offset's parity. *)
   updated_at : string;
       (** ISO-8601 UTC timestamp of the last calibration update (empty string
           when uncalibrated). *)
@@ -78,12 +54,9 @@ val empty_entry : entry
 (** Zeroed calibration entry for an uncalibrated console. *)
 
 val ingame_offset : entry -> press_sequence -> int
-(** [sequence]'s in-game offset on this console; when it has learned none, the
-    offset of the sequence it starts from ({!Press_sequence.starts_from}: a gift
-    dialog's is the prize counter's), else 0. 0, not just any other sequence's
-    offset: the sequences differ by tens of advances on one console (wild -22
-    and Poké Flute +3 on the same Switch), and the rolling calibration corrects
-    a 0 on its first hit. *)
+(** [sequence]'s in-game offset on this console, else the one of the sequence it
+    starts from ({!Press_sequence.starts_from}), else 0: other sequences differ
+    by tens of advances, and the calibration corrects a 0 on its first hit. *)
 
 val with_ingame_offset : entry -> press_sequence -> int -> entry
 (** [entry] with [sequence]'s in-game offset set, the others kept. *)
@@ -116,11 +89,8 @@ val upsert : store -> console_id:string -> entry -> store
 val refine_offset :
   ?updated_at:string -> press_sequence -> entry -> miss_observation -> entry
 (** Refines [seed_shift] and [sequence]'s in-game offset from an observed RNG
-    miss:
-    - [seed_shift] shifts by [(observed_seed - target_seed)] modulo 65536 so
-      future lookups predict the seed the console actually boots into;
-    - the in-game offset shifts by [(target_advance - observed_advance)] so
-      landing late shortens the in-game wait and landing early lengthens it. *)
+    miss, so later lookups predict the seed the console boots into and the
+    in-game wait lands on the target advance. *)
 
 val refine_timing :
   ?updated_at:string ->

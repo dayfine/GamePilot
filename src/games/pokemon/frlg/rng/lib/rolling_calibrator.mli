@@ -1,26 +1,11 @@
 (** 10-attempt rolling-average RNG timing calibrator.
 
-    Port of the 10-attempt rolling calibration history from
-    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp]
-    (https://github.com/PokemonAutomation/Arduino-Source).
-
-    Deliberate differences from the C++:
-    - Seed calibration is tracked in milliseconds ([boot_offset_ms]) using
-      {!Rng_timings.switch}'s frame duration ([1000.0 / 59.999977 ≈ 16.6667 ms])
-      rather than fractional seed-table frame indices, so one cold-boot jitter
-      spike nudges the next attempt by [1 / N] instead of jumping 100%.
-    - Extreme outliers ([abs seed_delta_frames > max_seed_delta_frames] or
-      [abs advance_delta > max_advance_delta]) are rejected so a Summary OCR
-      misread cannot poison the rolling window, but only once the window holds a
-      sample: the fork rejects none, and a fresh run's first miss may rightly be
-      large (console B's first Dratini miss, 2026-11-30, was +108 advances), so
-      rejecting it would stall the run on stale offsets.
-    - [ingame_offset] is averaged as a single combined advance offset, rounded
-      to a whole advance (it is persisted as one); the fork's CSF offset is
-      ported as {!estimate}[.csf_offset] (its half-frame bump after a miss by
-      one advance), and the in-game wait gets the total less it.
-    - The fork's CSF-first calibration (move the CSF by the whole miss, up to 2
-      frames) is not ported: only its egg routines use it. *)
+    Port of the rolling calibration history from
+    [PokemonFRLG/Programs/RngManipulation/PokemonFRLG_RngCalibration.cpp]. Where
+    it differs: the seed offset is kept in ms, so one boot's jitter moves the
+    next attempt by [1 / N] only; outliers are rejected once the window holds a
+    sample; [ingame_offset] is one whole-advance mean; and the fork's CSF-first
+    calibration (used only by its egg routines) is not ported. *)
 
 type sample = {
   implied_boot_offset_ms : float;
@@ -99,14 +84,9 @@ val samples : t -> sample list
 (** Accepted samples in the rolling window, newest first. *)
 
 val parity_locked : t -> bool
-(** [true] when the target advance appears unreachable on a 2-advance-per-frame
-    console: no sample in the window has hit the target seed and advance
-    ([seed_delta_frames = 0 && advance_delta = 0]; an off-seed
-    [advance_delta = 0] hit does not clear parity lock), at least
-    {!min_parity_lock_samples} recent samples all missed by [±1] advance, and
-    the used [ingame_offset] values bracket both sides (every [-1] observation
-    used an [ingame_offset] less than or equal to every [+1] observation,
-    catching both adjacent-offset bracketing and same-offset straddling). *)
+(** [true] when the target advance looks unreachable on a 2-advance-per-frame
+    console: nothing hit it, and the last {!min_parity_lock_samples} samples
+    missed by [±1] from offsets that bracket it. *)
 
 val reset : t -> t
 (** Clears all retained samples and advance observations while keeping the
@@ -120,12 +100,9 @@ val record :
   seed_delta_frames:int ->
   advance_delta:int ->
   outcome
-(** Validates the miss deltas against the outlier bounds (any miss is accepted
-    into an empty window), adds the implied ideal offsets to the rolling window
-    (dropping the oldest sample once the window exceeds [max_history]), and
-    returns the new {!estimate}: the rounded means, except that a miss on the
-    target advance ([advance_delta = 0]) keeps [used_ingame_offset], and the CSF
-    as {!next_csf} bumps it. *)
+(** Adds the miss's implied offsets to the rolling window (unless an outlier)
+    and returns the new {!estimate}: the rounded means, except that a hit on the
+    target advance keeps [used_ingame_offset], and the CSF from {!next_csf}. *)
 
 val next_csf : used_csf_offset:float -> advance_delta:int -> float
 (** The fork's CSF bump: a miss by one advance moves [used_csf_offset] half a

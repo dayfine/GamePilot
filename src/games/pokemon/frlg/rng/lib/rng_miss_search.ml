@@ -181,6 +181,7 @@ let expand_search ~check ~delays ~seeds ~target_seed_index ~target_advance
       search_window ~check ~delays ~seeds ~target_seed_index ~target_advance
         ~seed_radius ~adv_radius
     in
+    (* Nothing in the window: double the advances, up to the cap. *)
     if hits <> [] || adv_radius >= max_advances_radius then hits
     else expand (min max_advances_radius (adv_radius * 2))
   in

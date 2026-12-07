@@ -39,9 +39,8 @@ val find :
   t option
 (** Over the rows of one seed column ([seeds.(i)] at [delays.(i)]) and the
     advances [min_advance] to [max_advance] inclusive, timed with [timing]
-    (default {!Rng_timings.gift}) and [calibrations] (default
-    {!Rng_timings.no_calibrations}). Any [(seed, advance)] pair in
-    [exclude_targets] (default [[]]) is skipped. *)
+    (default {!Rng_timings.gift}) and [calibrations], skipping the
+    [(seed, advance)] pairs in [exclude_targets]. *)
 
 val describe : t -> string
 (** ["seed BEF4 at 30740 ms, advance 1555: nature 6, PID 26D0850C"]. *)
