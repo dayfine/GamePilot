@@ -93,8 +93,11 @@ val lab_game : string option -> (game * switch, string) result
     Switch HOME data. An unknown id, a game without it, or (no id) not exactly
     one such game is an error naming the ids to pick from. *)
 
+val lab_game_named : unit -> string option
+(** $GAMEPILOT_LAB_GAME (unset or empty: none). *)
+
 val lab_game_of_env : unit -> (game * switch, string) result
-(** {!lab_game} of $GAMEPILOT_LAB_GAME (unset or empty: none). *)
+(** {!lab_game} of {!lab_game_named}. *)
 
 val all : t list
 (** By game, then group, then name. *)

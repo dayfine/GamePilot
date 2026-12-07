@@ -108,6 +108,11 @@ let lab_game_text id =
   | Ok (g, home) -> g.game_id ^ " " ^ home.title ^ " " ^ home.lab_panel
   | Error e -> "error: " ^ e
 
+(* The lab game named with $GAMEPILOT_LAB_GAME set to [value]. *)
+let lab_game_named_text value =
+  Unix.putenv "GAMEPILOT_LAB_GAME" value;
+  Option.value (R.lab_game_named ()) ~default:"none"
+
 (* Every program whose options declaration has an error of its own. *)
 let bad_options () =
   List.filter_map
@@ -181,6 +186,10 @@ let () =
       case "lab game: an unknown id"
         (fun () -> lab_game_text (Some "unknown"))
         "error: no game unknown; games with Switch HOME data: frlg";
+      case "lab game named: empty is none"
+        (fun () -> lab_game_named_text "")
+        "none";
+      case "lab game named: an id" (fun () -> lab_game_named_text "swsh") "swsh";
       case "the mail glitch folder has plans" plan_count "true";
       case "every plan decodes and checks" bad_plans "";
       case "find by id"
