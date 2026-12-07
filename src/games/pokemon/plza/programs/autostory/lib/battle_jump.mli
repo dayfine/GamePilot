@@ -1,19 +1,12 @@
 (** A battle that starts before its story battle event: the run goes on at that
-    event. Ported from the fork's jump to the story battle
-    (Pokemon_StoryEngine.cpp, PokemonLZA_AutoStoryActionTable.cpp and
-    PokemonLZA_AutoStorySceneMachine.cpp, on its plza/lean branch, fork PRs 710
-    and 725): with a [story_battle] event later in the checkpoint, a walk
-    ({!Plza_walk.Walk}) or a scene ({!Plza_story.Scene_machine}, but for a
-    battle's start) that sees the battle HUD fails [battle_on_screen], and the
-    run jumps to the next [story_battle], skipping the events between. Logged as
-    the fork logs it:
-    ["[Event] 01.04: battle on screen during approach_starter: jumping to
-     andi_battle, skipping andi_battle_start"].
+    event. Port of the fork's jump (Pokemon_StoryEngine.cpp,
+    PokemonLZA_AutoStoryActionTable.cpp and
+    PokemonLZA_AutoStorySceneMachine.cpp, on its plza/lean branch): a walk or a
+    scene that sees the battle HUD fails [battle_on_screen], and the run skips
+    to the next [story_battle].
 
-    Where it differs: the engine's runner has no jump, so the stopped event
-    passes and each skipped event passes at once with no input (the runner logs
-    them started and done); the fork logs the event failed and the skipped
-    events not at all. *)
+    Where it differs: the runner has no jump, so the stopped event and the
+    skipped ones pass at once, where the fork logs the stopped one failed. *)
 
 type t
 (** One checkpoint run's jump: none yet, or to the battle's event. *)

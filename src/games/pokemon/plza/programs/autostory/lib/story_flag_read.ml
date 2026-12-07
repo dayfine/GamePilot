@@ -4,7 +4,9 @@ module Visit = Plza_story.Main_menu_visit
 let ( let* ) = Result.bind
 let no_menu = Engine_run.Failure.cause "main_menu_unread" "no main menu to read"
 
-(* The main menu opened, its Link Play row read, the menu closed. *)
+(* The main menu opened, its Link Play row read, the menu closed. No passive
+   read tells this end apart: no minimap indoors, and Mable's office looks the
+   same after her talk as after her reward. *)
 let link_play steps ~checkpoint_id =
   let log line =
     steps.S.log_detail

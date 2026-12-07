@@ -14,6 +14,7 @@ let await ~what ~timeout_ms check =
   | Holds _ -> Ok ()
   | Timeout -> Error (Printf.sprintf "%s within %d ms" what timeout_ms)
 
+(* The loading black shows and goes, 40 s each. *)
 let to_game_menu ~log =
   log "[Reload] waiting to load game...";
   let* () =
@@ -26,6 +27,7 @@ let to_game_menu ~log =
 
 let not_entering m = not (Plza_readers.Game_loading.entering m)
 
+(* The entering black goes within 60 s, then 1 s to settle. *)
 let through_black ~log =
   log "[Reload] black screen detected";
   let* () =
@@ -35,7 +37,8 @@ let through_black ~log =
   log "[Reload] entered game";
   Ok (Switch.Switch_presses.wait settle_ms)
 
-(* What stopped the mash: in the fork's watcher order. *)
+(* What stopped the mash: in the fork's watcher order. No frame of the title,
+   its dialog or the backup save's arrow is tested yet. *)
 type title = Entering | Dialog | Backup_save_arrow | Other
 
 let title m =
@@ -57,6 +60,8 @@ let mash_until_black () =
     @ [ Wire.Wait { wait_ms = enter_game_wait_ms } ])
     ~stop:stops
 
+(* A mashed 2 s until the entering black shows (60 s at most); B on a blue
+   dialog and A on the backup save's arrow, each followed by the mash again. *)
 let rec to_game ~log round =
   if round >= title_rounds then
     Error (Printf.sprintf "still on the title after %d rounds of A" round)

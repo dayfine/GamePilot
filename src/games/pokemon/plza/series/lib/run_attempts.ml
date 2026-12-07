@@ -47,12 +47,15 @@ let reload_why (f : failure) =
      again"
     f.reason
 
-(* Off its start, on an attempt that did not begin with a reload. *)
+(* Off its start, on an attempt that did not begin with a reload: the reload a
+   person would give it, logged. *)
 let reload_off_start ~has_start ~reloaded = function
   | Failed f when f.off_start && has_start && not reloaded ->
       Some (reload_why f)
   | Passed | Failed _ -> None
 
+(* Off its start with no autosave to go back to (no [start]: made by hand), or
+   after a reload: a failure that repeats. *)
 let stays_off (f : failure) ~has_start =
   Failed
     {
@@ -63,8 +66,8 @@ let stays_off (f : failure) ~has_start =
          else f.reason);
     }
 
-(* The engine's rule over [tried] (oldest first), the off-start attempts
-   left out. *)
+(* The engine's rule over [tried] (oldest first): up to [retries + 1]
+   attempts, the off-start ones left out. *)
 let by_retries ~retries ~last tried =
   match Trials.attempts ~retries (List.map attempt_of tried) with
   | Trials.Attempt_again -> Again "a failure a reload may fix: trying again"
