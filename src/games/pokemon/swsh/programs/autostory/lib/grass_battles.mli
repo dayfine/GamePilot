@@ -1,9 +1,9 @@
 (** Sword and Shield: fight wild battles in tall grass, for a gym mission that
     scores them (Kabu's in Motostoke Stadium). Gym trainers herd wild Pokémon
     through the grass, and one meets a player walking there. The player walks
-    back and forth in the grass (up, down) until the screen leaves the
-    overworld, wins the battle by mashing A (the move under the cursor), and
-    goes on for the plan's number of battles. New code, no fork counterpart. *)
+    back and forth in the grass until the screen leaves the overworld, wins the
+    battle by mashing A (the move under the cursor), and goes on for the plan's
+    number of battles. New code, no fork counterpart. *)
 
 type game_steps = {
   sweep : float -> int -> (bool, Engine_run.Failure.cause) result;
@@ -23,12 +23,14 @@ val leg_ms : int
 (** How long each leg holds the stick. *)
 
 val headings : float list
-(** The legs in turn: up, then down. A sideways leg turns the camera, and the
-    next legs drift out of the grass. *)
+(** The legs in turn unless [sweep] names others (an empty one keeps these): up,
+    then down. A sideways leg turns the camera, and the next legs drift out of
+    the grass. *)
 
 val run :
   ?enter:float * int ->
   ?catch:bool ->
+  ?sweep:float list ->
   game_steps ->
   battles:int ->
   max_legs:int ->
@@ -40,5 +42,5 @@ val run :
 
 val action :
   game_steps -> 'a -> Json_field.obj -> (unit, Engine_run.Failure.cause) result
-(** The plan's game action: [battles], [max_legs], [enter] and [catch] from its
-    args. *)
+(** The plan's game action: [battles], [max_legs], [enter], [catch] and [sweep]
+    from its args. *)
