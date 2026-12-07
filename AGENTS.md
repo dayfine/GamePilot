@@ -47,6 +47,12 @@ GamePilot automates games through three layers (design: `docs/design/Layered-Aut
   `<Module>.game_steps`, verb-phrase fields; builders `<context>_game_steps` (or `<Module>_steps.make`),
   test fakes `fake_game_steps`. Never `rig`, `driver`, `handlers`, `ops` or `callbacks`; `deps` only
   for a struct that holds external resources or connections.
+- **A comment states the contract, and changes only when the contract does.** An `.mli` or module
+  doc, a plan's `notes` and `why`, a design doc's account of a module: what the thing does, takes,
+  returns and guarantees, and why a non-obvious choice was made, in few words. How it does it and
+  how we got there (runs, dates, consoles, PR numbers, "now", "no longer") stay out. A change to
+  the implementation alone leaves them untouched. A PR body describes the change the same way, in
+  2–5 sentences (`.agents/rules/review-rules.md`, R36).
 - **OCaml passes `sh dev/lint/lint_ocaml.sh`** (`dev/lint/`, configured by `dev/lint/ocaml_lint.conf`): function
   length, nesting, magic numbers, file length, `.mli` for every `lib/` module, layer boundaries,
   no exceptions; complexity is advisory. Waive only in `dev/lint/ocaml_lint_exceptions.conf`,

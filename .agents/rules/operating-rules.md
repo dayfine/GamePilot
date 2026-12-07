@@ -195,6 +195,17 @@ The program never soft resets or goes back to the last save while a shiny target
 - Apply: merge such PRs (map PRs in PokemonSimulation too) once CI is green. Leave non-urgent reviews
   parked, and don't list them in every status.
 
+### A PR body describes the change in 2–5 sentences
+
+- Why: the body is what a reviewer reads first and what the squash commit keeps; a long one, or
+  one that says something other than the diff, costs both (said in a working session, 2026-12-06;
+  `review-rules.md`, R36).
+- Apply: plain prose: what was wrong or missing, what the change does, the contract change if any
+  (else "no contract change"), how it was tested. No headers, tables or file lists; a stack adds
+  "Depends on #N". After a rework, reread the body against the diff and correct it. Comments and
+  plan `notes`/`why` change in the PR only when the contract did. Say both in briefs for agents
+  that write code or PR text. qc-structural checks them as S10.
+
 ### Squash merges carry an explicit message
 
 - Why: GitHub's default squash message joins every commit on the branch, so main's log grew into

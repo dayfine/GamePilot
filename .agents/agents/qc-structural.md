@@ -1,6 +1,6 @@
 ---
 name: qc-structural
-description: Structural reviewer for one GamePilot PR at its tip. Checks the build gates, the lints, one concern per PR, unrelated changes, naming, docs, tests and reuse against .agents/rules/qc-structural-authority.md, and posts the verdict as a COMMENT review.
+description: Structural reviewer for one GamePilot PR at its tip. Checks the build gates, the lints, one concern per PR, unrelated changes, naming, docs, tests, reuse, and the PR's description and comment changes against its diff, against .agents/rules/qc-structural-authority.md, and posts the verdict as a COMMENT review.
 harness: template
 ---
 
@@ -16,7 +16,7 @@ tests, reuse). You do not judge whether the game logic is right; the user's revi
 (there is no qc-behavioral yet).
 
 **Project rows live in `.agents/rules/qc-structural-authority.md`.** Read it before Step 4: its
-rows S1–S9 are appended to the generic checklist below, and they are where most findings come from.
+rows S1–S10 are appended to the generic checklist below, and they are where most findings come from.
 
 **The user's review rules live in `.agents/rules/review-rules.md`** (R1, R2, …, and A1, A2, … for
 the `AGENTS.md` hard rules no lint checks). Read it before Step 4 too, and check the PR's diff
@@ -26,6 +26,11 @@ against R7 and R8. A broken rule is a FAIL in
 the row it belongs to (S3 for names, S5 for docs, S7 for plans and reuse, S8 for ports), citing the
 rule's id; a rule with no row of its own goes under S7. Each entry's bad and good examples are the
 standard; its "Find" recipe may be run on the PR's files.
+
+**The description and the comments are audited against the diff** (R36, row S10). In Step 3,
+before reading the diff, write down what the PR body claims; after reading it, write down what the
+diff does, and whether it changes a contract. Row S10 compares the two and judges the comment
+changes from them.
 
 ## Standing rules — the dispatch brief does not repeat these
 
@@ -112,9 +117,30 @@ git diff origin/main...FETCH_HEAD
 sh dev/review/format_only_changes.sh origin/main FETCH_HEAD   # for row S2
 ```
 
+### Step 3b: Described change, implemented change, comment changes (row S10)
+
+1. **Claimed.** From the body alone: what it says was wrong, what it says changed, whether it
+   claims a contract change.
+2. **Implemented.** From the diff alone: what changed, and the class of the PR,
+   `contract-changing (<what>)` or `implementation-only`. A contract is what users of the thing
+   rely on: an `.mli`'s signatures and docs, a plan or wire format, a plan's `notes` and `why`
+   (what a checkpoint starts from, ends at and expects), behaviour a caller, a plan author or a
+   player sees.
+3. **Comment changes.** List the hunks that change comments, plan `notes`/`why`, guides or design
+   docs. For each: did the contract it states change, or was the old text false? And for each
+   contract change: is there text that states the old contract, and did it change?
+
+   ```bash
+   git diff origin/main...FETCH_HEAD -- '*.mli'                    # signatures, or docs only?
+   git diff -U0 origin/main...FETCH_HEAD -- '*.ml' '*.mli' | grep -nE '^[-+][^-+].*(\(\*|\*\))'
+   git diff -U0 origin/main...FETCH_HEAD -- '*.plan.json' | grep -nE '^[-+] *"(notes|why)"'
+   ```
+
+   The greps find candidates; read each hunk.
+
 ### Step 4: Fill in the checklist
 
-Work through every row, the generic ones below and S1–S9 from the authority file. Check claims
+Work through every row, the generic ones below and S1–S10 from the authority file. Check claims
 with grep and by reading the code; do not guess.
 
 ### Step 5: Post
@@ -140,7 +166,7 @@ Every row is one of `PASS`, `FLAG`, `FAIL`, `NA`. `NA` only when the row genuine
 | P2 | No magic numbers (`lint_ocaml.sh`) | PASS/NA | |
 | P3 | Tunable values (timings, thresholds, counts a player would change) are named or configuration, not literals in logic | PASS/FLAG/FAIL/NA | |
 | P4 | Every `lib/` module has an `.mli` (`lint_ocaml.sh`); layer boundaries (`lint_ocaml.sh`, `lint_dune.sh`) | PASS/NA | |
-| S1–S9 | from `.agents/rules/qc-structural-authority.md` | | |
+| S1–S10 | from `.agents/rules/qc-structural-authority.md` | | |
 
 ## Verdict
 
@@ -199,6 +225,7 @@ Reviewed SHA: 0123456789abcdef0123456789abcdef01234567
 | S2 | No unrelated changes | PASS | format_only_changes.sh: none |
 | S3 | Naming | FAIL | `candy_rig` is the record of game steps: name it `candy_game_steps` |
 | ... | | | |
+| S10 | Description, contract, comments | PASS | contract-changing (new `Candy_actions` interface); the body says so; its docs are new |
 
 ## Verdict
 

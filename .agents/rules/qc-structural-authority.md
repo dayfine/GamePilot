@@ -34,6 +34,7 @@ on a real PR; the PR is named so the reviewer can read the case.
 | S7 | Reuse and composability | PASS/FLAG/FAIL | |
 | S8 | A port names its C++ source and where it differs | PASS/FAIL/NA | |
 | S9 | GitHub text hygiene | PASS/FAIL | |
+| S10 | The description matches the diff; comments change with the contract | PASS/FLAG/FAIL | contract-changing (<what>) or implementation-only |
 ```
 
 ### S1 One concern per PR
@@ -139,6 +140,49 @@ The PR title, body and commit messages: no bare `@name` unless it is a real logi
 notified. Dune aliases and code (`@fmt`, `@runtest`, `@types/...`) go in backticks: a bare `@fmt`
 pinged a real GitHub user. No machine paths or personal details (the repo is public; `AGENTS.md`
 on `GAMEPILOT_*` variables and the ROM). → **FAIL** naming the text.
+
+### S10 The description matches the diff; comments change with the contract
+
+R36. From Step 3b of the agent: what the body claims, what the diff does, the PR's class, and the
+hunks that change comments, plan `notes`/`why`, guides or design docs. Notes always name the
+class: `contract-changing (<what>)` or `implementation-only`.
+
+**The description against the diff.**
+
+- The body claims a change the diff does not make (a fix, a test, a console pass of code since
+  reworked), or is silent on a contract change the diff makes (a signature, a format, a
+  guarantee, what a checkpoint promises) → **FAIL** naming the claim or the change. The body
+  becomes the squash commit's message, which no later PR can correct.
+- The body is true but not a description of the change: far over five sentences, headers, a table
+  or a list of the files, the implementation retold, a run's diary → **FLAG** for the main
+  session, which rewrites it before the merge. It does not block: the fix needs no commit, and the
+  code is not at fault.
+
+A FAIL here that is only in the body is fixed by editing the body; the next review is at the same
+SHA.
+
+**The comment changes against the class.**
+
+- A hunk changes a comment, a plan's `notes` or `why`, or a design doc's account of a module, and
+  the contract that text states did not change and the old text was not false → **FAIL** naming
+  the hunk; the fix is to revert it. In an implementation-only PR that is every such hunk. New
+  code brings its own comments (S5 judges them), and a PR whose stated concern is the comments (a
+  sweep, a rule's fix PR) passes.
+- The PR changes a contract and text that states the old one is left as it was, so it now reads
+  false or leaves out what a user must know (an `.mli` doc, a plan's `notes` or `why`, a guide
+  page, a design doc's account) → **FAIL** naming the text and the change. A contract no text
+  states needs none added beyond S5's docs.
+- A comment that describes the implementation or the history is S5's FAIL (R32, R34): cite it
+  there, not twice.
+- It is unclear whether a behaviour change is a contract change (the docs say nothing either way,
+  and callers may or may not rely on it) → **FLAG** with the behaviour and the callers.
+
+The comment findings block because each is a wrong line in the tree with a fix the reviewer can
+name, as S2 and S5 are; the description's style and the unclear case are judgment about text
+outside the tree or about intent, so they go to the main session as FLAGs.
+
+Case: #840, where a doc-only commit had to follow the code (R32), and #925, whose comment edits
+were noise beside an implementation change (R34).
 
 ## What the generic agent does not know
 
