@@ -1,0 +1,89 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts at the foot of Motostoke's stairs by East Lake Axewell, where 04.42 saves, the camera looking east along the city's wall. East along the wall to the river's bend, the camera turned left to the canal, east along its bank past the tree to the wooden bridge's stairs (a hiker stands beside them), up them and west along the deck across the canal into Motostoke Riverbank. Ends on the riverbank's grass just past the bridge, the first step of the Wild Area's way north to Hammerlocke.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.43-motostoke-riverbank-bridge",
+    "title": "Wild Area: east along Motostoke's wall and across the canal bridge into Motostoke Riverbank",
+    "events": [
+      {
+        "id": "east_along_wall",
+        "kind": "walk_clearing_battles",
+        "why": "East along Motostoke's wall to the bend of the river, where a dirt path leads on toward the canal.",
+        "args": {
+          "legs": [
+            [0, 10000]
+          ],
+          "end": "done",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "camera_left",
+        "kind": "turn_camera",
+        "why": "Turn the camera left until the canal's bridge is ahead.",
+        "args": {
+          "x": -1,
+          "hold_ms": 300
+        }
+      },
+      {
+        "id": "to_canal",
+        "kind": "walk_clearing_battles",
+        "why": "Straight on to the canal's bank, facing the bridge.",
+        "args": {
+          "legs": [
+            [0, 6500]
+          ],
+          "end": "done",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "camera_right",
+        "kind": "turn_camera",
+        "why": "Turn the camera right, along the bank toward the bridge's east end.",
+        "args": {
+          "x": 1,
+          "hold_ms": 300
+        }
+      },
+      {
+        "id": "to_bridge_stairs",
+        "kind": "walk_clearing_battles",
+        "why": "Along the bank, right of the tree at the bridge's end, and on to the foot of its stairs.",
+        "args": {
+          "legs": [
+            [0, 2500],
+            [20, 2200],
+            [0, 1600]
+          ],
+          "end": "done",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "cross_bridge",
+        "kind": "walk",
+        "why": "Up the stairs, west along the deck across the canal to its far railing, and left down off it onto the grass, a sleeping Snorlax to the left. A walk that misses the stairs stalls under the bridge, which fails it.",
+        "args": {
+          "legs": [
+            [270, 400],
+            [0, 2300],
+            [270, 2000],
+            [0, 4000],
+            [270, 400],
+            [0, 2500]
+          ],
+          "end": "done",
+          "style": "free_camera"
+        }
+      }
+    ]
+  }
+}
