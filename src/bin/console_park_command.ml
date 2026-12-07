@@ -69,7 +69,7 @@ let delete_save_confirm ~picture =
 
 (* Resume looks for a game's tile only when told which game: the one game
    with HOME data may not be the one running. *)
-let resume_on_cursor () =
+let lab_game_unset () =
   let unset = Option.is_none (Program_registry.lab_game_named ()) in
   if unset then log "[Resume] GAMEPILOT_LAB_GAME unset: A on the cursor's tile";
   unset
@@ -81,7 +81,7 @@ let act ~tile which (backend : Wire.backend) =
   let picture = backend.viewport in
   match which with
   | `Park -> park ~tile ~picture
-  | `Resume -> resume ~tile ~picture ~on_cursor:(resume_on_cursor ())
+  | `Resume -> resume ~tile ~picture ~on_cursor:(lab_game_unset ())
   | `Close_game -> close_game ~tile ~picture
   | `Start_game slot -> start_game ~tile ~picture slot
   | `Delete_save game -> delete_save ~tile ~picture game
