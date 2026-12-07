@@ -137,7 +137,7 @@ type move_type = Sv_rules.Move_type.t =
 [@@deriving show]
 
 type remember_move = Sv_rules.Remember_move.t = {
-  row : int;
+  row : int option;
   move_type : move_type;
   forget_slot : int option;
 }
@@ -982,7 +982,8 @@ let remember_cases =
           (Remember_moves
              {
                member = 1;
-               moves = [ { row = 0; move_type = Fire; forget_slot = None } ];
+               moves =
+                 [ { row = Some 0; move_type = Fire; forget_slot = None } ];
              });
     "remember two moves, the second over slot 1, a null forget_slot"
     >:: decodes_to "remember_moves"
@@ -994,9 +995,18 @@ let remember_cases =
                member = 3;
                moves =
                  [
-                   { row = 2; move_type = Psychic; forget_slot = None };
-                   { row = 5; move_type = Dark; forget_slot = Some 1 };
+                   { row = Some 2; move_type = Psychic; forget_slot = None };
+                   { row = Some 5; move_type = Dark; forget_slot = Some 1 };
                  ];
+             });
+    "a move with no row: the first row of its type"
+    >:: decodes_to "remember_moves"
+          {|{"member": 1, "moves": [{"type": "dark", "forget_slot": 2}]}|}
+          (Remember_moves
+             {
+               member = 1;
+               moves =
+                 [ { row = None; move_type = Dark; forget_slot = Some 2 } ];
              });
     "member past slot 6 refused"
     >:: refused "remember_moves"
@@ -1017,7 +1027,7 @@ let remember_cases =
     "a negative row refused"
     >:: refused "remember_moves"
           {|{"member": 1, "moves": [{"row": -1, "type": "fire"}]}|}
-          "moves[0].row must be 0 or more.";
+          "moves[0].row must be 0 or more, or null.";
   ]
 
 let () =

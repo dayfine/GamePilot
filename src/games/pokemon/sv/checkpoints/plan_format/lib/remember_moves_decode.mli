@@ -1,8 +1,9 @@
 (** A [remember_moves] event's args, read from a plan: [member] (the party slot,
     1 to 6) and [moves], at least one, each an object with [row] (the move's row
-    in the remember list at that moment, from 0), [type] (a
-    {!Sv_rules.Move_type.name}) and [forget_slot] (the move slot it replaces, 1
-    to 4, or [null] or left out when the member has a free slot). A malformed or
+    in the remember list at that moment, from 0; [null] or left out: the first
+    row of the move's type), [type] (a {!Sv_rules.Move_type.name}) and
+    [forget_slot] (the move slot it replaces, 1 to 4, when the member knows four
+    moves; [null] or left out only when it has a free slot). A malformed or
     unknown field is an [Error], as {!Json_field}'s readers return. *)
 
 val remember_moves :
