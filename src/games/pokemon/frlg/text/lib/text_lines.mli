@@ -100,8 +100,7 @@ val easy_chat_group_cell : row:int -> col:int -> width:int -> t
 val pc_data_level : t
 (** The level's digits in the box screen's PKMN DATA panel, after the "Lv"
     glyph: white with a dark shadow (read with {!Line_reading.light_ink}), the
-    digits' cell top at y 117 from x 34. Measured on mGBA (the ACE Pokémon in
-    Box 3, Lv 100, 2026-11-25). *)
+    digits' cell top at y 117 from x 34. Measured on mGBA. *)
 
 val pokedex_list_rows : int
 (** Rows the Pokédex's numerical list shows at once: 9. *)
@@ -137,7 +136,7 @@ val box : t -> Wire.box
 val pc_menu_row : int -> t
 (** Row [i] of the PC list ("BILL'S PC" on top) and of the storage menu
     (WITHDRAW POKéMON, DEPOSIT POKéMON, ...): pokefirered's menus, measured on
-    console B's captures (the CommandLineTests of the fork's
+    Switch captures (the CommandLineTests of the fork's
     Inference/Box/PokemonFRLG_PcScreenReader.cpp) and mGBA frames. *)
 
 val pc_mon_menu_row : int -> t

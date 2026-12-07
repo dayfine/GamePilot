@@ -1,5 +1,5 @@
 (** The bridge below Route 12's (14, 69), where the player faces the sleeping
-    Snorlax. From console B's 08-wake-snorlax run (2026-11-29). *)
+    Snorlax, as the Switch shows it. *)
 
 val probes : Wire.probe_spec list
 (** Color counts on the bridge and its surroundings, and the dialog probes. *)

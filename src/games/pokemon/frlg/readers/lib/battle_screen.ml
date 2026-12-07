@@ -80,8 +80,7 @@ let boxes : (string * Wire.box) list =
     ( "battle.level_up.right",
       { x = 0.967949; y = 0.401923; w = 0.003846; h = 0.550962 } );
     (* A double battle's two HP boxes on the player's side, measured on an
-       mGBA frame of Lea & Jed's defeat text (mg-05 testing 1), in 240x160
-       pixels: the upper box's dark top edge (y 62) and a blank row of its
+       mGBA double battle, in 240x160 pixels: the upper box's dark top edge (y 62) and a blank row of its
        body (y 74), x 144-216; the lower box's dark bottom edge (y 110) and a
        blank body row (y 100), x 160-226. *)
     ("battle.ally1.top", { x = 0.6; y = 0.3875; w = 0.3; h = 0.00625 });
@@ -107,9 +106,8 @@ let start_probes =
 let holds = Solid_color.holds
 
 (* The teal is dark, a channel sum near 230. Its hue test alone takes near
-   white too (shares within 0.21 of the teal's): Pokemon Tower 5F's purified
-   zone fades the overworld to white, and a frame of that fade read as the
-   action menu (mGBA, 2026-11-23, run 1 of the mg-04 flee fix). *)
+   white too (shares within 0.21 of the teal's), so a fade of the overworld to
+   white (Pokemon Tower 5F's purified zone) would read as the action menu. *)
 let teal_max_sum = 400.
 
 let teal m id =

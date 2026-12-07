@@ -3,9 +3,9 @@
     PokemonFRLG_MailGlitchActions, [run_give_bag_item()]) waits 2 s after
     opening it. This one is new: the list window's blue border left and right of
     the berry list, and the light blue band across the top left, above the BERRY
-    POUCH title. Colors measured on mGBA (2026-11-23): border (107, 156, 239),
-    band (165, 206, 239); the bag draws yellow and orange there, the party teal.
-    No Switch capture of it yet. *)
+    POUCH title. Colors measured on mGBA: border (107, 156, 239), band (165,
+    206, 239); the bag draws yellow and orange there, the party teal. No Switch
+    capture of it yet. *)
 
 val probes : Wire.probe_spec list
 

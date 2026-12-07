@@ -28,7 +28,7 @@ let male_box = box { x = 9; y = 116; w = 9; h = 13 }
 (* Core blue of the male mark is (0, 123, 255) on mGBA; the panel's lilac
    background is (148, 148, 173) (r >= 133 even at x0.9 brightness) and the
    female mark is red (173, 24, 24). Keeping r <= 100 and b >= 190 isolates
-   the male mark with zero hits on lilac or female frames (#194). *)
+   the male mark with zero hits on lilac or female frames. *)
 let male_blue : Color_count.range =
   { low = { r = 0; g = 0; b = 190 }; high = { r = 100; g = 210; b = 255 } }
 
@@ -140,8 +140,7 @@ let wallpaper_name = function
   | Desert -> "Desert"
   | Savanna -> "Savanna"
 
-(* The title bar's sky and ground, the mean of the mGBA and Switch frames
-   (box-titles fixtures, 2026-11-25). *)
+(* The title bar's sky and ground, the mean of the mGBA and Switch frames. *)
 let forest_sky : Wire.rgb = { r = 205.; g = 252.; b = 176. }
 let forest_ground : Wire.rgb = { r = 169.; g = 168.; b = 114. }
 let city_sky : Wire.rgb = { r = 87.; g = 136.; b = 207. }
