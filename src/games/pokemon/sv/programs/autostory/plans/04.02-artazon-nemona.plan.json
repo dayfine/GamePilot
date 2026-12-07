@@ -10,7 +10,7 @@
   },
   "checkpoint": {
     "id": "04.02-artazon-nemona",
-    "title": "Walk to Artazon Gym and battle Nemona",
+    "title": "Walk into Artazon Gym (Nemona's talk)",
     "events": [
       {
         "id": "land_at_pokecenter",
@@ -37,28 +37,26 @@
       {
         "id": "into_gym",
         "kind": "walk",
-        "why": "the fork's 7 s wait, then forward into the gym building until Nemona's talk (the fork's walk_forward_until_dialog, 20 s)",
+        "why": "the fork's 7 s wait, a push up-left onto the door (no push stopped on the glass right of the door, 2026-12-07 testing-1; 800 ms passed it to the pillar on the left, testing-2: 400 ms splits them), then forward into the gym until Nemona's talk (20 s)",
         "args": {
           "sticks": [
-            [0, 0, 7000]
+            [0, 0, 7000],
+            [-45, 400]
           ],
           "end": "dialog_race",
           "stick": [0, 1]
         }
       },
       {
-        "id": "nemona_battle",
-        "kind": "trainer_battle",
-        "why": "Nemona's battle, as the fork's clear_dialog to the battle and run_trainer_battle_press_A",
-        "args": {
-          "confirm_intro": true
-        }
-      },
-      {
         "id": "after_nemona",
         "kind": "mash_until_overworld",
-        "why": "the talk after Nemona's battle, as the fork's mash of A to the overworld",
+        "why": "Nemona's talk in the gym's lobby, to the overworld: on this save she talks and leaves with no battle (2026-12-07 testing-3, where the fork battles her)",
         "args": {}
+      },
+      {
+        "id": "ensure_overworld",
+        "kind": "ensure_overworld",
+        "why": "verify free control in the gym's lobby"
       }
     ]
   }
