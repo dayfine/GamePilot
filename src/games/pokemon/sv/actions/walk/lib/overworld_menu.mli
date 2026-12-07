@@ -82,8 +82,7 @@ val fly :
     zoom press, moves the cursor in the route's stick pulses
     ({!Sv_rules.Fly_route}; 250 ms released between pulses, 800 ms after the
     last), then puts it on the nearest Pokémon Center icon
-    ({!Pokecenter_snap.run}, the fork's
-    detect_closest_flypoint_and_move_map_cursor_there in
+    ({!Pokecenter_snap.run}, as the fork's fly to a Center in
     PokemonSV_WorldNavigation.cpp), then flies from the menu at the cursor
     ({!Fly_from_map.fly}): a menu with no "Fly here" is closed with B, the
     cursor snapped again and the menu opened once more before [fly_failed]. Only

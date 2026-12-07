@@ -1,6 +1,6 @@
 (** On the map, the fly to the flypoint under the cursor, as the fork's fly from
-    the map with its check for the "Fly here" row (fly_to_overworld_from_map in
-    PokemonSV_WorldNavigation.cpp): {!Overworld_menu.fly} and
+    the map with its check for the "Fly here" row
+    (PokemonSV_WorldNavigation.cpp): {!Overworld_menu.fly} and
     {!Overworld_menu.fly_here} end with it. *)
 
 type screen = {

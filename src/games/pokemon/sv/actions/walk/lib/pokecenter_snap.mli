@@ -1,6 +1,7 @@
 (** A fly's last step on the map: the cursor put on the nearest Pokémon Center
-    icon, as the fork's detect_closest_flypoint_and_move_map_cursor_there
-    (Programs/PokemonSV_WorldNavigation.cpp) does after its pulses miss.
+    icon, as the fork's fly to a Pokémon Center
+    (Programs/PokemonSV_WorldNavigation.cpp) moves its cursor onto the nearest
+    icon it detects.
 
     The icons are read ({!Sv_readers.Map_pokecenter_icons}); the one nearest the
     cursor, which stays at the frame's centre while the map moves under it, is
