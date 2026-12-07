@@ -38,11 +38,9 @@ val consoles_json :
     (Console_config.console -> Console_claim.Keepawake_toggle.toggled option) ->
   unit ->
   (Yojson.Safe.t, string) result
-(** JSON payload for [GET /api/consoles], combining [consoles.json], serial
-    device presence, each console's claim and keep-awake toggle, any active
-    (hub-launched or external) run per console, and any app outside GamePilot
-    holding one ([occupants], default none: {!Console_occupant.probe})
-    ({!Console_status.json}). *)
+(** JSON payload for [GET /api/consoles] ({!Console_status.json}): each console
+    of [consoles.json] with its serial device, claim, keep-awake toggle, active
+    run and any app outside GamePilot holding it ([occupants], default none). *)
 
 val decode_console_upsert :
   Yojson.Safe.t -> (Console_config.console, string) result
@@ -60,10 +58,9 @@ val build_run_argv :
   launch_request ->
   (string list, string) result
 (** Validates [launch_request] against {!Program_registry} and builds the
-    [gamepilot run ...] argv list to execute. When [listen] is set and not
-    ["127.0.0.1"], appends [--listen] alongside [--watch] so LAN clients can
-    reach the daemon's watch page. When [runs_dir] is set and non-empty, appends
-    [--runs-dir] so spawned runs write under the hub's runs directory. *)
+    [gamepilot run ...] argv. A [listen] other than ["127.0.0.1"] adds
+    [--listen] beside [--watch] for LAN clients; a non-empty [runs_dir] adds
+    [--runs-dir]. *)
 
 val extract_watch_url : string -> string option
 (** Extracts the first [http://...] URL from a child process log line, if any.

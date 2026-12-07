@@ -3,18 +3,9 @@
 
    Drives the console (or mGBA) by hand or from a script through the daemon,
    safely next to a running program: a command that presses takes the input
-   lease (contracts v1.9) as [--owner] and is refused, naming the holder, while
-   someone else holds it; reads (shot, read, status) need no lease. COMMAND and
-   FILE's lines are Ctl_script's. [run] prints [ok N LINE]
-   per line and stops at the first error. [park] and [resume] park the Switch
-   on its HOME menu and resume the lab console's game from it, [close-game]
-   and [start-game] close the running game and start one from a HOME tile
-   (the fork's NintendoSwitch_GameEntry steps) (Console_park_command),
-   [reload-game] closes, starts a tile, waits for boot, presses A, and waits
-   for the save to load in one session (Reload_game_command),
-   [delete-save] goes to a game's red Delete Save Data button and
-   [delete-save --confirm] presses it (Delete_save_command). Every press is
-   in the daemon's wire log with its owner. *)
+   lease as [--owner] and is refused while someone else holds it; reads need
+   no lease. COMMAND and FILE's lines are Ctl_script's; [run] prints
+   [ok N LINE] per line and stops at the first error. *)
 
 (* The readers [read NAME] runs, one line each (Checkpoint_families). *)
 let readers_usage () =

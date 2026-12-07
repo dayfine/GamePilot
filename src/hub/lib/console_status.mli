@@ -32,7 +32,6 @@ val json :
   Console_config.console ->
   Yojson.Safe.t
 (** One console of [GET /api/consoles]: [id], [name], [ready], [status],
-    [detail], [watch_port], [active_run], [claim], [occupant] (an app outside
-    GamePilot holding it, {!Console_occupant.to_json}, or null), [keepawake]
-    (the toggle in force, {!Keepawake_api.toggled_json}) and its backend's
-    fields. *)
+    [detail], [watch_port], [active_run], [claim], [occupant]
+    ({!Console_occupant.to_json} or null), [keepawake]
+    ({!Keepawake_api.toggled_json}) and its backend's fields. *)

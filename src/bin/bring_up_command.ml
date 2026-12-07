@@ -2,19 +2,10 @@
      --replay VIDEO) [--program ID | --viewport V] [--runs-dir DIR]
 
    The Switch's bring-up checks (docs/switch-bring-up.md) as a run of their
-   own: the daemon's --board-check (the board's mode), the game resumed when
-   the console was parked on HOME (Console_park_command), and --capture-check
-   (one frame and where the game picture sits: the viewport of the program
-   --program ID names (Program_registry), else --viewport V, else the daemon's
-   default, the GBA picture; a --viewport that differs from the program's is
-   an error), each run to its end, in a run folder
-   (<date>-switch-bring-up-<n>, Run_record) with run.json (kind bring-up),
-   both checks' output in daemon.out, the frame (frame.png, also
-   $GAMEPILOT_RUNS/bring-up-frame.png), summary.txt and the RESULTS.tsv row.
-   A failed capture check keeps its frame as failure.png. Without --serial the
-   board check runs on the daemon's fake board; --replay in place of
-   --capture checks a video's first frame: a dry run
-   (run/run_checkpoints_on_switch.sh). Exit 1 when a check fails. *)
+   own, in a run folder (Run_record): the board check, the game resumed from
+   HOME (Console_park_command), and the capture check (one frame, cut at the
+   program's viewport). Without --serial the board is the daemon's fake one;
+   --replay checks a video's first frame. Exit 1 when a check fails. *)
 
 type flags = {
   daemon : string;

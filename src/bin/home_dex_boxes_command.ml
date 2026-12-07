@@ -1,15 +1,11 @@
 (* gamepilot home-dex-boxes INVENTORY.json --destination-start BOX [flags]
 
    Plans the next Pokémon HOME transfers for the SwSh + SV dex box layout
-   (docs/roadmap/home-swsh-sv-dex-boxes.md) from a reading of HOME's boxes
-   (Home_dex_format.Dex_boxes_decode): the spares that fill empty target slots
-   (Home_dex_plan.Spare_moves) and their route in batches
-   (Home_dex_plan.Batch_route), printed as JSON (Home_dex_format.Dex_boxes_report).
-   --verify-after checks one batch against a reading taken after it
-   (Home_dex_plan.Batch_check) and exits 1 when it failed; --audit-missing lists
-   the targets still missing from a reading of the destination boxes alone
-   (Home_dex_plan.Missing_targets). Reads files only: the console is driven by
-   hand. *)
+   (docs/roadmap/home-swsh-sv-dex-boxes.md) from a reading of HOME's boxes,
+   printed as JSON (Home_dex_format.Dex_boxes_report). --verify-after checks
+   one batch against a later reading (exit 1 when it failed); --audit-missing
+   lists the targets still missing. Reads files only: the console is driven
+   by hand. *)
 
 open Home_dex_plan
 

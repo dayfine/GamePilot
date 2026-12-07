@@ -1,14 +1,10 @@
 (* gamepilot programs
 
    The program registry (Program_registry) by game and group, as PA/CC's
-   program list shows it: each program's id, name, backends, its Switch game
-   picture (the daemon's --viewport), description and
-   page, the keys its --options take, and for a program with checkpoints its checkpoint ids and what its
-   chain needs of the save, as its rules say it (Checkpoint_families: free
-   party slots, field moves).
-
-   Also resolves a program id for gamepilot run to its checkpoints' plan
-   folder. *)
+   program list shows it: each program's id, name, backends, game picture,
+   description, page and options, and for a program with checkpoints their
+   ids and what its chain needs of the save (Checkpoint_families). Also
+   resolves a program id for gamepilot run to its plan folder. *)
 
 module R = Program_registry
 

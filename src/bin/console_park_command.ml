@@ -3,12 +3,9 @@
    gamepilot ctl [--port N] [--owner LABEL] park|resume
 
    Parks the Switch on its HOME menu, or resumes the lab console's game from
-   there (Switch.Console_park; the game's tile:
-   Program_registry.lab_game_of_env). [console] starts a daemon of its own on
-   the board and the card, as run/run_checkpoints_on_switch.sh does at its
-   start and its release, with its wire log and output in --log-dir (the temp
-   folder); [ctl park] and [ctl resume] use a running daemon (the idle one)
-   under the input lease. Exit 1 when the console did not end where asked. *)
+   there (Switch.Console_park). [console] starts a daemon of its own;
+   [ctl park] and [ctl resume] use a running one under the input lease. Exit 1
+   when the console did not end where asked. *)
 
 module P = Switch.Console_park
 

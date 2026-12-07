@@ -1,20 +1,11 @@
 (* gamepilot guide PROGRAM | --write | --check
 
-   The user guides (docs/guide/, docs/guide/README.md): one folder per game
-   (<game>/README.md), one page per registered program
-   (<game>/<short_id>.md), and any number of extra pages for a part of one
-   (<game>/<short_id>.<part>.md). Hand-written prose around generated blocks
-   (Guide_page, Guide_blocks).
-
-   - PROGRAM prints each block the program's pages can hold, for a first draft;
-   - --write refills every page's blocks in place and starts a page, from a
-     skeleton, for a game or program that has none;
-   - --check fails, naming each page and the command that fixes it, when a
-     game has no index page, a program has no page, a page names no program, a
-     page still holds the skeleton's TODO, a block is not what --write would
-     write (CI runs it: a plan change makes its program's checkpoints block
-     stale), a hand-written paragraph runs over five lines, or a program that
-     declares options has no options block on its page. *)
+   The user guides (docs/guide/README.md): hand-written prose around blocks
+   generated from the code and the plans (Guide_page, Guide_blocks). PROGRAM
+   prints each block a program's pages can hold; --write refills every
+   page's blocks and starts a skeleton page where one is missing; --check
+   fails, naming each page and the command that fixes it, where --write would
+   change something or a page breaks a guide rule (CI runs it). *)
 
 module R = Program_registry
 

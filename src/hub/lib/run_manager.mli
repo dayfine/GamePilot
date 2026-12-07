@@ -51,11 +51,10 @@ val all_runs_json : t -> Yojson.Safe.t
     runs. *)
 
 val spawn : t -> Ui_api.launch_request -> (Yojson.Safe.t, int * string) result
-(** Validates console availability (no hub run, no claim, no external run, no
-    app outside GamePilot on it: {!Console_occupant.check_free}) and program
-    options, then launches [gamepilot run ...] as a child process. Returns
-    [Error (http_code, msg)] on conflict or bad input; a held claim is a 409
-    naming its holder. *)
+(** Launches [gamepilot run ...] as a child process once the console is free
+    ({!Console_occupant.check_free}, no claim, no other run) and the program's
+    options are valid. [Error (http_code, msg)] on conflict (a held claim: 409
+    naming its holder) or bad input. *)
 
 val stop : t -> string -> (Yojson.Safe.t, int * string) result
 (** Sends [SIGTERM] to a hub-launched run and any child [gamepilot_daemon]

@@ -1,23 +1,9 @@
 (* The generated blocks of a user guide page (docs/guide/, Guide_page): what
-   the code and the plans say, so the page cannot drift from them.
-
-   - programs [GAME]: every registered program grouped by game (the guides'
-     index), or one game's programs table (its per-game README);
-   - backends: where the program runs, on the Switch with its game picture
-     (Program_registry's backends and viewport);
-   - checkpoints [RANGE]: each checkpoint's id and its plan's title, a
-     repeating one marked, and a digest of those plans' files, so a plan change
-     makes the page stale until it is regenerated;
-   - needs [RANGE]: what the save must hold for the whole chain, as the
-     program's rules say it (Checkpoint_families);
-   - preflight [RANGE]: per checkpoint, what the pre-flight checks before a
-     run resumed there;
-   - commands [RANGE]: the commands that run it on each backend;
-   - options: the keys its --options take (Program_registry's options);
-   - a block of a program's rules' own, which their guide gives (PLZA's
-     Mystery Gift rules' gifts: plza.claim-gifts' gift catalog).
-
-   RANGE is FROM..TO or one id; default: every checkpoint. *)
+   the code and the plans say, so the page cannot drift from them. Each block
+   is named by its tag (programs, backends, checkpoints, needs, preflight,
+   commands, options) or is one of a program's rules' own. The checkpoints
+   block holds a digest of the plans' files, so a plan change makes the page
+   stale. RANGE is FROM..TO or one id; default: every checkpoint. *)
 
 module R = Program_registry
 

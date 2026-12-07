@@ -1,17 +1,9 @@
 (** What [gamepilot run] runs, from its args, and the old
     [gamepilot checkpoints] and [gamepilot checkpoint] forms it replaces, which
-    still work: each says its [gamepilot run] form on stderr, then runs it.
-
-    {v
-    gamepilot run PROGRAM [flags]          a registry id: one-shot or a chain
-    gamepilot run --program PROGRAM [flags]
-    gamepilot run DIR/PLANS [flags]        a plan folder: a path with a /
-    gamepilot run --plan-dir DIR [flags]   a plan folder, any name
-    gamepilot run --plan PLAN.json [flags] one plan file
-    v}
-
-    A bare name is always a program id, never a folder that happens to have its
-    name. Pure: it reads no files. *)
+    still work: each says its [gamepilot run] form on stderr, then runs it. The
+    target is a program id ([PROGRAM] or [--program]), a plan folder (a path
+    with a [/], or [--plan-dir]) or one plan file ([--plan]); a bare name is
+    always a program id. Pure: it reads no files. *)
 
 type target =
   | Program of string  (** A program registry id. *)
