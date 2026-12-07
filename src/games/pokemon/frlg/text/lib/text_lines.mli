@@ -165,8 +165,9 @@ val box : t -> Wire.box
 
 val pc_menu_row : int -> t
 (** Row [i] of the PC list ("BILL'S PC" on top) and of the storage menu
-    (WITHDRAW POKéMON, DEPOSIT POKéMON, ...): pokefirered's menus, as the fork's
-    Inference/Box/PokemonFRLG_PcScreenReader.cpp reads them. *)
+    (WITHDRAW POKéMON, DEPOSIT POKéMON, ...): pokefirered's menus, measured on
+    the Switch captures of the fork's PokemonFRLG_PcScreenReader tests and on
+    mGBA frames. *)
 
 val pc_mon_menu_row : int -> t
 (** Row [i] (0-4) of a Pokémon's menu on the box screen: STORE, SUMMARY, MARK,

@@ -60,7 +60,7 @@ val walk_up_tile_ms : int
 val text_after_walk_up_ms : int
 (** 300: from the end of the walk up to their text read on the screen (the turn
     to the player, the script's start, the box drawn, the capture's lag), as
-    measured on a 4-tile walk up. *)
+    measured on the Switch on a 4-tile walk up. *)
 
 val text_shows_ms : distance:int -> int
 (** From the moment a trainer [distance] tiles away sees the player to their

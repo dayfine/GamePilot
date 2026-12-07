@@ -53,9 +53,10 @@ type world = {
   edge_stalls : bool;
       (** Whether the game holds the player up a tile on each step onto a
           connected map while it loads the map (the fork's
-          [RouteStep::connection_steps]). On mGBA it does not: a step over a map
-          edge takes its normal 8 frames running or 16 walking, plus at most one
-          frame, the same as a step inside a map. *)
+          [RouteStep::connection_steps], measured on the Switch). On mGBA it
+          does not: on the four edges checked, a step over a map edge took its
+          normal 8 frames running or 16 walking, plus at most one frame, the
+          same as a step inside a map. *)
   rock_stairs : Rock_stairs.t;
       (** The tiles a step north off or south onto is slow ({!slow_step}). *)
   cut : Gate_state.t;

@@ -6,8 +6,8 @@
     not below two fifths, and starts to come back. A warp's fade only darkens,
     to black, so it does not count.
 
-    The dip starts about 4 frames after the step that set the battle off, and
-    this watcher fires about 13 frames after that step.
+    On mGBA the dip starts about 4 frames after the step that set the battle
+    off, and this watcher fires about 13 frames after that step.
 
     Where it differs: the fork's dip is a fifth. Viridian Forest's flash dips
     only to 0.83 of the screen before it, and a step with no battle stays above

@@ -1,7 +1,7 @@
 (** Reader: the naming screen's keyboard (a box's name, the player's, a
     Pokémon's nickname): which page shows and which key the cursor is on. New,
     not in the fork, which has no FRLG naming screen. Laid out from pokefirered
-    src/naming_screen.c, in GBA pixels:
+    src/naming_screen.c and measured on mGBA frames of BOX NAME?, in GBA pixels:
 
     - each page fills the keyboard with its own colour: blue (123, 173, 198) for
       the capitals, orange (214, 156, 115) for the small letters, green (148,

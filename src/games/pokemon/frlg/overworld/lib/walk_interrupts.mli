@@ -22,7 +22,8 @@ exception Message_stuck
 (** A message on the overworld did not close after its presses. *)
 
 val late_wild_battle_delay_ms : int
-(** 3700: from the step that set a wild battle off to its screen. *)
+(** 3700: from the step that set a wild battle off to its screen (measured on
+    the Switch). *)
 
 val wild_flash_delay_ms : int
 (** 250: from the step that set a wild battle off to {!Battle_flash} firing. *)

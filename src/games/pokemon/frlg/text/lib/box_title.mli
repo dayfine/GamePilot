@@ -9,12 +9,13 @@
     name (Snow's peaks, Desert's sun, Sky's clouds), where the white text read
     wrong on 6 of the 16 wallpapers and the outline on none.
 
-    On all 16 wallpapers, colours shifted too, every right name scores 0 and the
-    nearest wrong one (one letter apart) 0.011. Each candidate's template keeps
-    {!margin} blank pixels either side (one more on the left to start on an even
-    x, below), so a short name ([A]) does not match inside a longer one that
-    holds it (["”‘' A a."]). The hand over a slot of the top row's middle covers
-    the name: read with the hand on the title or on the first slot.
+    On mGBA, on all 16 wallpapers (five of them also with their colours
+    shifted), every right name scores 0 and the nearest wrong one (one letter
+    apart) 0.011. Each candidate's template keeps {!margin} blank pixels either
+    side (one more on the left to start on an even x, below), so a short name
+    ([A]) does not match inside a longer one that holds it (["”‘' A a."]). The
+    hand over a slot of the top row's middle covers the name: read with the hand
+    on the title or on the first slot.
 
     On the Switch the GBA picture is scaled 6.5 times, so the template is
     compared on its whole pixels only ([skip_seams]) and starts on an even game
