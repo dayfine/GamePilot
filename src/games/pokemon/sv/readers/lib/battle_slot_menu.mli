@@ -28,6 +28,9 @@ val probes : layout -> picture:Wire.box -> Wire.probe_spec list
 (** One [Box_color] probe per slot ([0 .. slot_count - 1]), named
     ["<id_prefix>.<slot>"]. *)
 
+val id_of : layout -> int -> string
+(** The probe id of [slot]'s box: ["<id_prefix>.<slot>"]. *)
+
 val read : layout -> Effects.measurements -> int option
 (** [Some slot] when exactly one slot is bright yellow, at least [min_navy]
     other slots are dark navy (or dark and even, with [dark_even_rows]),

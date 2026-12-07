@@ -26,8 +26,10 @@
    alone; given [remember-moves], the summary's moves page and move lists
    ({!Sv_readers.Summary_moves}, {!Sv_readers.Move_list}), the main menu's
    lead card ({!Sv_readers.Menu_highlight}), {!Sv_readers.Dialog_box} and
-   {!Sv_readers.Yes_no}. Each template is named by its file, which the
-   script copies beside the spec. *)
+   {!Sv_readers.Yes_no}; given [evolution], the evolution scene's boxes
+   ({!Sv_readers.Evolution_scene}), {!Sv_readers.Dialog_box},
+   {!Sv_readers.Yes_no} and {!Sv_readers.Overworld}. Each template is named by
+   its file, which the script copies beside the spec. *)
 
 let native : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. }
 let base name = Filename.basename name
@@ -128,6 +130,12 @@ let () =
       print
         (Sv_readers.Battle_menu.probes ~picture:native
         @ Sv_readers.Battle_move_menu.probes ~picture:native)
+  | [| _; "evolution" |] ->
+      print
+        (Sv_readers.Evolution_scene.probes ~picture:native
+        @ Sv_readers.Dialog_box.probes ~picture:native
+        @ Sv_readers.Yes_no.probes ~picture:native
+        @ Sv_readers.Overworld.probes ~picture:native)
   | [| _; "dex-rewards" |] -> print (dex_rewards_probes ~gray:false)
   | [| _; "dex-counts" |] -> print (dex_rewards_probes ~gray:true)
   | [| _; tag |] -> print (new_game_probes tag)
@@ -136,4 +144,4 @@ let () =
         "usage: write_probe_spec TAG | settings [LANGUAGE] ROW VALUE | \
          map-tutorial [LANGUAGE] | starter | radar | map-region | \
          map-place-menu | pokecenter-icons | ride | battle-menu | dex-rewards \
-         | dex-counts | remember-moves"
+         | dex-counts | remember-moves | evolution"

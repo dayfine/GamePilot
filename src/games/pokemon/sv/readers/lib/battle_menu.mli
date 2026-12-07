@@ -12,6 +12,10 @@ val probes : picture:Wire.box -> Wire.probe_spec list
 (** Four [Box_color] probes over the right-hand solid background of slots 0 to 3
     (Battle, Pokémon, Bag, Run). *)
 
+val row_id : int -> string
+(** The probe id of row [slot]'s box, for a reader of the same boxes
+    ({!Evolution_scene}). *)
+
 val read : Effects.measurements -> int option
 (** [Some slot] ([0] Battle, [1] Pokémon, [2] Bag, [3] Run) when exactly one row
     is bright yellow and the other three are solid dark navy; [None] otherwise.

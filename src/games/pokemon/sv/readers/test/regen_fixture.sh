@@ -81,7 +81,13 @@
 # no menu over Katy's floor and the sand; PNG, each redacted to the probed
 # boxes by redact_frame.py with KEEP 'sv\.battle_') probed with Battle_menu's
 # and Battle_move_menu's rows (write_probe_spec.exe battle-menu), shifted as
-# the radar's.
+# the radar's. And fixtures/evolution.probes.jsonl and its
+# .shifted.probes.jsonl: images/evolution (console A's captures of the Exp.
+# Candy evolutions of 2026-12-05, Scarlet in Traditional Chinese and Violet in
+# English, and one cyan-sky cutscene run frame upscaled from 640x360; each
+# redacted to the probed boxes by redact_frame.py with KEEP 'sv\.' and saved as
+# optimized JPEG quality 75) probed with the evolution scene's readers
+# (write_probe_spec.exe evolution), shifted as the radar's.
 #
 #   sh games/pokemon/sv/readers/test/regen_fixture.sh   (from src/)
 #
@@ -286,3 +292,16 @@ cp "$here"/images/battle-menu/*.png "$bm"
   "$bm/shifted" $(ls *.png))
 (cd "$bm/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.png)) \
   > "$here/fixtures/battle-menu.shifted.probes.jsonl"
+
+ev="$work/evolution"
+mkdir -p "$ev/shifted"
+for dir in "$ev" "$ev/shifted"; do
+  "_build/default/$here/write_probe_spec.exe" evolution > "$dir/spec.json"
+done
+cp "$here"/images/evolution/*.jpg "$ev"
+(cd "$ev" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/evolution.probes.jsonl"
+(cd "$here/images/evolution" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$ev/shifted" $(ls *.jpg))
+(cd "$ev/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/evolution.shifted.probes.jsonl"
