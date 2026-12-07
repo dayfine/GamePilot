@@ -40,26 +40,26 @@ neutral, and if not, which core member's move does. Moves named are the line's l
 common TMs; SV relearns any of them from the party menu, so the plan's `moves` and a relearn before
 the fight are enough.
 
-| Boss | Kind | Type (ace) | Lv | Fire | When Fire is resisted, or better |
-|---|---|---|---|---|---|
-| Klawf | Titan | Rock | 16 | resisted | Ralts line: Confusion (Psychic, neutral); lead: Bite (Dark, neutral) |
-| Katy | Gym | Bug | 15 | super | |
-| Brassius | Gym | Grass (Sudowoodo Rock) | 17 | super; resisted by Sudowoodo | Sudowoodo: Confusion |
-| Bombirdier | Titan | Flying/Dark | 20 | neutral | Ralts line: Draining Kiss (Fairy, super); never Psychic (Dark: no effect) |
-| Giacomo | Star | Dark | 21 | neutral | Fairy move (super); not Psychic |
-| Iono | Gym | Electric (Mismagius Ghost) | 24 | neutral | Mismagius: Bite (super); keep Fletchinder out (weak to Electric) |
-| Mela | Star | Fire | 27 | resisted | Ralts line: Confusion/Psychic (neutral) |
-| Orthworm | Titan | Steel | 29 | super | |
-| Kofu | Gym | Water (Crabominable Fighting/Ice) | 30 | resisted on Water | Ralts line: Psychic (super on Crabominable, neutral on Water); Veluza: Bite/Hex (super) |
-| Atticus | Star | Poison | 33 | neutral | Ralts line: Psychic (super); not Fairy (resisted) |
-| Larry | Gym | Normal (Staraptor) | 36 | neutral | never Ghost moves (no effect); Fire or Psychic |
-| Ryme | Gym, doubles | Ghost (Toxtricity) | 42 | neutral | Bite/Crunch or Shadow Ball (super); Toxtricity: Psychic (super) |
-| Tulip | Gym | Psychic (Gardevoir, Florges Fairy) | 45 | neutral | Shadow Ball (super on Psychic); not Dark on the Fairy types |
-| Great Tusk / Iron Treads | Titan | Ground/Fighting / Ground/Steel | 45 | neutral / super | Great Tusk: Psychic or Moonblast (super) |
-| Grusha | Gym | Ice (Altaria Dragon/Flying) | 48 | super; resisted by Altaria | Altaria: Moonblast/Dazzling Gleam (super) |
-| Ortega | Star | Fairy (Azumarill Water/Fairy) | 51 | neutral; resisted by Azumarill | Azumarill: Psychic (neutral); not Dark |
-| Eri | Star | Fighting (Annihilape Fighting/Ghost) | 56 | neutral | Ralts line: Psychic/Moonblast (super); Annihilape: Shadow Ball (super); the lead as Skeledirge takes no Fighting moves |
-| Dondozo, Tatsugiri | Titan | Water; Dragon/Water | 57 | resisted | Ralts line: Psychic (neutral) on Dondozo, Moonblast (super) on Tatsugiri |
+| Boss | Kind | Type (ace) | Lv | Badges (cap) | Fire | When Fire is resisted, or better |
+|---|---|---|---|---|---|---|
+| Klawf | Titan | Rock | 16 | 0 (20) | resisted | Ralts line: Confusion (Psychic, neutral); lead: Bite (Dark, neutral) |
+| Katy | Gym | Bug | 15 | 0 (20) | super | |
+| Brassius | Gym | Grass (Sudowoodo Rock) | 17 | 1 (25) | super; resisted by Sudowoodo | Sudowoodo: Confusion |
+| Bombirdier | Titan | Flying/Dark | 20 | 2 (30) | neutral | Ralts line: Draining Kiss (Fairy, super); never Psychic (Dark: no effect) |
+| Giacomo | Star | Dark | 21 | 2 (30) | neutral | Fairy move (super); not Psychic |
+| Iono | Gym | Electric (Mismagius Ghost) | 24 | 2 (30) | neutral | Mismagius: Bite (super); keep Fletchinder out (weak to Electric) |
+| Mela | Star | Fire | 27 | 3 (35) | resisted | Ralts line: Confusion/Psychic (neutral) |
+| Orthworm | Titan | Steel | 29 | 3 (35) | super | |
+| Kofu | Gym | Water (Crabominable Fighting/Ice) | 30 | 3 (35) | resisted on Water | Ralts line: Psychic (super on Crabominable, neutral on Water); Veluza: Bite/Hex (super) |
+| Atticus | Star | Poison | 33 | 4 (40) | neutral | Ralts line: Psychic (super); not Fairy (resisted) |
+| Larry | Gym | Normal (Staraptor) | 36 | 4 (40) | neutral | never Ghost moves (no effect); Fire or Psychic |
+| Ryme | Gym, doubles | Ghost (Toxtricity) | 42 | 5 (45) | neutral | Bite/Crunch or Shadow Ball (super); Toxtricity: Psychic (super) |
+| Tulip | Gym | Psychic (Gardevoir, Florges Fairy) | 45 | 6 (50) | neutral | Shadow Ball (super on Psychic); not Dark on the Fairy types |
+| Great Tusk / Iron Treads | Titan | Ground/Fighting / Ground/Steel | 45 | 7 (55) | neutral / super | Great Tusk: Psychic or Moonblast (super) |
+| Grusha | Gym | Ice (Altaria Dragon/Flying) | 48 | 7 (55) | super; resisted by Altaria | Altaria: Moonblast/Dazzling Gleam (super) |
+| Ortega | Star | Fairy (Azumarill Water/Fairy) | 51 | 8 (all) | neutral; resisted by Azumarill | Azumarill: Psychic (neutral); not Dark |
+| Eri | Star | Fighting (Annihilape Fighting/Ghost) | 56 | 8 (all) | neutral | Ralts line: Psychic/Moonblast (super); Annihilape: Shadow Ball (super); the lead as Skeledirge takes no Fighting moves |
+| Dondozo, Tatsugiri | Titan | Water; Dragon/Water | 57 | 8 (all) | resisted | Ralts line: Psychic (neutral) on Dondozo, Moonblast (super) on Tatsugiri |
 
 The Starmobile is a Revavroom (Steel/Poison in the base game, so Fire is super effective; to
 confirm on the console). Each Titan unlocks its own ability, whatever the order (Serebii, Path of
@@ -71,6 +71,27 @@ needed to reach Dondozo. Sources: [Serebii gyms](https://www.serebii.net/scarlet
 [Serebii Titans](https://www.serebii.net/scarletviolet/titanpokemon.shtml),
 [Serebii Starfall Street](https://serebii.net/scarletviolet/starfallstreet.shtml),
 [GameFAQs](https://gamefaqs.gamespot.com/boards/359434-pokemon-violet/80248956).
+
+## 2b. Obedience: what the badges let us use
+
+| Badges | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| Obeys up to met level | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 | all |
+
+The check is the Pokémon's **met level** (where it was caught or received) against the cap, not its
+current level, and the original trainer no longer matters: a member met under the cap and raised
+past it still obeys. The per-badge values are inferred from the sources' pattern (20 with no badge,
+five more per badge, all at 8), not read from a table in them. The "Badges (cap)" column above is the badges held before
+each boss in this plan's order. So:
+
+- Our core three, met early at low levels, always obey; grinding them past the cap is safe.
+- A HOME Lv 100 transfer (met at 100) obeys only with all 8 badges: an option for the Elite Four,
+  Area Zero and the DLC, not for any of the 18 challenges before the last gym.
+- A wild catch met above the cap (a high-level spawn) will not obey until enough badges.
+
+Sources: [Sportskeeda](https://www.sportskeeda.com/pokemon/pokemon-scarlet-violet-guide-obedience-level-badge-requirements),
+[Smogon research post](https://www.smogon.com/forums/goto/post?id=9395800),
+[Game8](https://game8.co/games/Pokemon-Scarlet-Violet/archives/395917).
 
 ## 3. Map sequence: the flypoint graph, not PA's order
 
@@ -150,7 +171,8 @@ EXP (Revavroom's 175 used).
 | DLC: Blueberry Elite Four; Kieran (Indigo Disk) | 78-80; 80-82 |
 
 PA's AutoStory answers "yes" from checkpoint 021 on: a Lv 100 Gardevoir via HOME
-(`docs/roadmap/sv-autostory-port.md`). From required battles alone our lead reaches the League
+(`docs/roadmap/sv-autostory-port.md`); by obedience (section 2b) such a transfer only obeys with 8
+badges, so for us it can only serve the Elite Four, Area Zero and the DLC. From required battles alone our lead reaches the League
 at about Lv 51 to 57, 5 to 7 under the Elite Four, and the other two in the 40s (section 4); the
 Zero Lab's 72 and the DLC's 80 are out of reach without a transfer or long grinding. Whether a local team at Lv L wins is a simulation question:
 
