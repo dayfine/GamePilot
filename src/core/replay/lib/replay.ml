@@ -91,7 +91,9 @@ let describe = function
         (describe_call_args call)
   | m -> Wire.string_of_message m
 
-(* The first field in which two requests of the same method differ. *)
+(* The first field in which two requests of the same method differ. [hello]
+   and [backend.load_state] params are not compared: client names and state
+   paths vary by machine. *)
 let differing_field (e : Wire.request) (a : Wire.request) =
   match (e.call, a.call) with
   | Wire.Subscribe ep, Wire.Subscribe ap when ep <> ap -> Some "probes"
@@ -129,21 +131,19 @@ let find_from (log : log) i p =
   in
   go i
 
-(* Where the replay is in the log.
-   [next_in]: index of the next client message the program must send.
-   [next_out]: index of the next log entry to scan for daemon output.
-   [ran_out]: set when the program waits for daemon output but the recorded
-   client spoke first: the live run's wait ended there. The first time, the
-   wall clock jumps to infinity so a pending [await] times out (the reader did
-   not hold on the recorded frames); waiting again is a divergence.
-   [timed_out]: set once a wait timed out at a recorded point; from then on the
-   program follows its own failure path, so it need not send the rest. *)
+(* Where the replay is in the log. *)
 type cursor = {
   log : log;
-  mutable next_in : int;
-  mutable next_out : int;
+  mutable next_in : int; (* The next client message the program must send. *)
+  mutable next_out : int; (* The next log entry to scan for daemon output. *)
   mutable ran_out : bool;
+      (* The program waited for daemon output but the recorded client spoke
+          first: the live run's wait ended there. The first time, the clock
+          jumps to infinity so a pending [await] times out; waiting again is a
+          divergence. *)
   mutable timed_out : bool;
+      (* A wait timed out at a recorded point: the program follows its own
+          failure path and need not send the rest. *)
 }
 
 let next_client_message r = find_from r.log r.next_in (is_dir Wire.In)

@@ -131,5 +131,8 @@ let result_of = function
 let call t c = result_of (pump_until t (take t.responses (send_request t c)))
 let decoded_call t decode c = decoded (decode (call t c))
 
+(* After the daemon's [stop], every wait on the game (submit, race, await, a
+   subscribe's first results) raises; plain requests (saves, unsubscribe) still
+   run, so the program's failure path works. *)
 let check_stop t =
   Option.iter (fun reason -> raise (Effects.Stop_requested reason)) t.stop

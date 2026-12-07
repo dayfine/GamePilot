@@ -45,11 +45,9 @@ type reading = {
 type game_steps = {
   read : unit -> reading;  (** the screen now *)
   press : Talk_over.press -> wait_ms:int -> reading option;
-      (** answers a look, then waits [wait_ms]; a game that only watches just
-          waits. Returns the first frame of the wait that showed a warp
-          ({!Facts.shows_warp}), if one did: a whole warp (fade out, black, fade
-          in, as an Escape Rope's) is over in under a second, so the next look
-          alone can miss it. *)
+      (** answers a look, then waits [wait_ms]; returns the first frame of the
+          wait that showed a warp ({!Facts.shows_warp}), if one did: a whole
+          warp is over in under a second, so the next look alone can miss it *)
   flee_battle : unit -> bool;
       (** a battle started: flees a wild one and returns true, or returns false
           for one that ends the settle (a trainer's after their talk) *)

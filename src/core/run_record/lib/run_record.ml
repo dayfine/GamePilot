@@ -1,35 +1,11 @@
 (* What a run leaves on disk, under the runs folder ($GAMEPILOT_RUNS, else
-   ~/.local/share/gamepilot/runs). Every run path writes its folder through
-   [start] and [finish]: a checkpoint series' runs (gamepilot run), the
-   pre-flight, one checkpoint (gamepilot run --plan), a one-shot program
-   (gamepilot run) and the Switch's bring-up checks (gamepilot bring-up). A
-   daemon started by hand with --run-folder writes a run.json of its own
-   (daemon/src/run_journal.h, kind "daemon").
-
-     <date>-<label>-<mode>-<n>/
-       run.json      what the hub's runs list shows: the kind of run, the
-                     program's game, id, name and group from the registry, the
-                     series' range, checkpoint, backend, mode, start; written
-                     at the start and again with the result at the end
-       summary.txt   PASS, or FAIL with the step and the reason (the
-                     pre-flight: its table, then the verdict)
-       KEEP          on a failing run or one with kept frames, so the disk GC
-                     keeps it
-       failure.png   the frame at the failure (failure.ss its save state, mGBA)
-       proof-*.png   frames a step kept where it judged them
-                     (Effects.save_run_frame: the Mail Glitch's proofs)
-       kept-*.png    frames the run must never lose (Effects.keep_run_frame:
-                     a shiny at its verdict and on its Summary), listed in
-                     run.json's kept_frames
-       story.log, wire.jsonl, daemon.out, end.ss, daemon.json, frames/, ...
-     RESULTS.tsv     one row per finished run, across all runs
-
-   The C++ writes its failure screenshot to Screenshots/AutoStory/failures
-   when a step is interrupted
-   (PokemonFRLG/Programs/AutoStory/PokemonFRLG_AutoStoryStepInterrupts.cpp,
-   fork frlg/lean); run records there are written by hand
-   (pokemon_sv/lab/runs/*/RESULT.md on the agents branch). Here the runner
-   writes them. *)
+   ~/.local/share/gamepilot/runs): a <date>-<label>-<mode>-<n>/ folder per
+   run, written through [start] and [finish] by every run path, beside the
+   daemon's story.log, wire.jsonl, daemon.out, end.ss and frames/. A daemon
+   started by hand with --run-folder writes its own run.json
+   (daemon/src/run_journal.h). The C++ writes only a failure screenshot when a
+   step is interrupted (PokemonFRLG_AutoStoryStepInterrupts.cpp); here the
+   runner keeps the whole record. *)
 
 type t = { dir : string; name : string }
 
@@ -96,6 +72,7 @@ let results_row t ~checkpoint ~mode ~result ~at ~reason =
     (List.map clean [ time (); t.name; checkpoint; mode; result; at; reason ])
   ^ "\n"
 
+(* RESULTS.tsv: one row per finished run, across all runs. *)
 let append_result ~runs_dir t ~checkpoint ~mode ~result ~at ~reason =
   let file = Filename.concat runs_dir "RESULTS.tsv" in
   let row = results_row t ~checkpoint ~mode ~result ~at ~reason in
@@ -239,12 +216,18 @@ let is_kept_frame name =
   String.starts_with ~prefix:Effects.kept_frame_prefix name
   && Filename.check_suffix name ".png"
 
+(* kept-*.png: frames the run must never lose (Effects.keep_run_frame),
+   listed in run.json's kept_frames. A step's proof-*.png
+   (Effects.save_run_frame) are not listed. *)
 let kept_frames t =
   match Repo_io.File_io.result (fun () -> Sys.readdir t.dir) with
   | Ok names ->
       List.sort compare (List.filter is_kept_frame (Array.to_list names))
   | Error _ -> []
 
+(* run.json: what the hub's runs list shows (kind of run, the program from
+   the registry, the series' range, checkpoint, backend, mode, start), written
+   at the start and again with the result. *)
 let write_run_json ?kept_frames run ending =
   write run.record "run.json"
     (Yojson.Safe.to_string
@@ -263,13 +246,14 @@ let start ?attempt ?events ~runs_dir info ~checkpoint ~mode =
     (started ?attempt ?events info ~checkpoint ~mode)
     (create ~runs_dir ~checkpoint ~mode)
 
-(* Why the disk GC keeps the folder, if it does. *)
+(* Why the disk GC keeps the folder, if it does: KEEP holds it. *)
 let keep_reason ~kept_frames ending =
   match (ending.result = "fail", kept_frames) with
   | true, _ -> Some "a failing run"
   | false, [] -> None
   | false, names -> Some ("kept frames: " ^ String.concat " " names)
 
+(* summary.txt: PASS, or FAIL with the step and the reason. *)
 let finish ~runs_dir run ~summary ending =
   write run.record "summary.txt" (summary ^ "\n");
   let kept_frames = kept_frames run.record in
@@ -282,6 +266,7 @@ let finish ~runs_dir run ~summary ending =
 
 type save = Frame | State
 
+(* failure.png: the frame at the failure; failure.ss its save state (mGBA). *)
 let failure_saves ~save_states =
   ("failure.png", Frame)
   :: (if save_states then [ ("failure.ss", State) ] else [])

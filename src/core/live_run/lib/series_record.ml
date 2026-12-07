@@ -92,6 +92,7 @@ let begin_run t (r : Run_record.run) ~n =
         runs = c.runs @ [ run ];
       }
     else if c.state = Current then
+      (* A series goes on to a checkpoint only after the one before passed. *)
       {
         c with
         state = Passed;

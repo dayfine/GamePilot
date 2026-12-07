@@ -100,10 +100,8 @@ val expand_console_flag :
   (string list, string) result
 (** Expands [--console ID] in a [gamepilot run] flag list by prepending
     {!to_run_args} for [ID] (so any explicit flags after it still override).
-    When [--watch] or [--listen] is present without an explicit [--watch-port],
-    also injects [--watch-port] from the resolved console ([--console], matching
-    [--serial]+[--capture], [GAMEPILOT_CONSOLE_ID], or matching [--mgba-port]).
-*)
+    With [--watch] or [--listen] but no [--watch-port], also adds the resolved
+    console's [--watch-port]. *)
 
 val describe : console -> string
 (** One-line human-readable summary of [console]. *)
