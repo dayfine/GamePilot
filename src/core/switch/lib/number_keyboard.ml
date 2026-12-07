@@ -11,6 +11,9 @@ let probes ~picture =
 
 let shown m = Keyboard_theme.keys_shown ~prefix m
 
+(* On the dark theme the digit keys read (86, 86, 84), their gaps (75, 75, 75),
+   and the strip below "OK" (99, 101, 98) empty and (0, 255, 207) with a digit
+   typed. The light theme's OK key is assumed the same teal, not measured. *)
 type teal = {
   max_red : float;
   min_green : float;

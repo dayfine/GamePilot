@@ -2,6 +2,8 @@ let frame_height = 1080.
 let window_top = 206.
 let window_height = 72.
 
+(* The title is left-aligned from x 125 while the row has not scrolled, over
+   the selected tile once it has: the window spans the whole width. *)
 let window : Wire.box =
   {
     x = 0.;

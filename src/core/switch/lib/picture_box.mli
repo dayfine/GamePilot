@@ -27,8 +27,6 @@ val around_pixels :
   h:int ->
   Wire.box
 (** Where to look next for something found in a capture: the [w] x [h] pixel
-    rectangle at [(x, y)] of a [width] x [height] pixel capture of [capture]
-    ([core.gray_pixels@1]), grown by [margin] pixels on every side and kept
-    inside [0..1], in [capture]'s coordinates. Locate in a large box, then track
-    in a small one: a [core.template_ncc@1] box around a template cut or found
-    there, a margin wider than it moves. *)
+    rectangle at [(x, y)] of a [width] x [height] capture of [capture]
+    ([core.gray_pixels@1]), grown by [margin] pixels a side and kept inside
+    [0..1], in [capture]'s coordinates. *)

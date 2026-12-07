@@ -7,7 +7,9 @@ type game_steps = {
   log : string -> unit;
 }
 
-(* KEYBOARD_POSITIONS_QWERTY. *)
+(* KEYBOARD_POSITIONS_QWERTY: the first page, four rows of eleven. A letter is
+   typed by its key, upper case with Shift (the left stick's click) first; the
+   keyboard opens with Shift off. *)
 let layout = [| "1234567890-"; "QWERTYUIOP/"; "ASDFGHJKL:'"; "ZXCVBNM,.?!" |]
 
 let key_of_char ch =
@@ -107,6 +109,10 @@ let no_cursor steps attempt =
     (Printf.sprintf "System keyboard: no cursor seen, try %d." (attempt + 1));
   settle steps
 
+(* Read, then the path, settle, read again; up to [max_move_tries]. The cursor
+   reads only on the character rows and columns: on the right column
+   (backspace, Return, OK) or the bottom row it reads as none, where the fork
+   steps back onto the characters. Nothing types to there. *)
 let rec move_cursor steps (target : K.key) ch ~last attempt =
   if attempt >= max_move_tries then Error (cursor_failure last target ch)
   else
@@ -119,6 +125,8 @@ let rec move_cursor steps (target : K.key) ch ~last attempt =
         step_toward steps k target ch attempt;
         move_cursor steps target ch ~last:(Some k) (attempt + 1)
 
+(* The field gained [min_character_pixels] white pixels, read up to
+   [max_field_reads] times. *)
 let rec field_grew steps ~before read =
   let after = steps.read_text_pixels () in
   if after >= before + min_character_pixels then Ok ()

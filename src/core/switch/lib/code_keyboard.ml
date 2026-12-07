@@ -4,7 +4,7 @@ type key = { row : int; col : int }
 
 let first_key = { row = 0; col = 0 }
 
-(* The keys by row and column: '.' a disabled key. *)
+(* The keys by row and column (QWERTY): '.' a disabled key, never stepped on. *)
 let layout = [| "1234567890"; "QWERTYU..P"; "ASDFGHJKL."; ".XCVBNM..." |]
 let disabled = '.'
 let enabled { row; col } = layout.(row).[col] <> disabled
@@ -166,6 +166,8 @@ let enough_cyan (t : L.t) =
   List.fold_left ( +. ) 0. t.rows *. width
   >= min_cursor_share *. geom.frame_width *. geom.frame_height
 
+(* The centroid of the cursor border's cyan over the keys, mapped to the
+   nearest key. *)
 let cursor_key (t : L.t) =
   match (centroid t.columns, centroid t.rows) with
   | Some cx, Some cy when enough_cyan t ->
@@ -190,6 +192,8 @@ let press button : Timed_press.t =
     { button; hold_ms = a_hold_ms; cooldown_ms = a_cooldown_ms }
   else { button; hold_ms = move_hold_ms; cooldown_ms = move_cooldown_ms }
 
+(* The keyboard remembers the cursor between uses (the fork), so it is read;
+   with none read, it is taken to be on "1", where the keyboard opens. *)
 let start_key ~log m =
   match cursor m with
   | Some k ->

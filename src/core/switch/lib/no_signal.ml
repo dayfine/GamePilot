@@ -24,6 +24,8 @@ let inset = 0.02
 let top = 0.05
 let id k = Printf.sprintf "no_signal.band%d" k
 
+(* A strip of the frame, clipped to the game picture, so the GBA app's viewport
+   reads it too. *)
 let strip k : Wire.box =
   {
     x = (float_of_int k *. band_width) +. inset;

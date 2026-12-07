@@ -1,12 +1,10 @@
 (** Starting a game from HOME by its tile's title, on the live console: the
-    fork's PLZA launch (PokemonLZA_AutoStoryLaunch.cpp), moved out of PLZA's
-    autostory for the second game's new game. It closes the running game
-    ({!Game_entry.close_game}), walks HOME's row to the game's tile by its title
-    ({!Home_title.find_tile} with {!home_walk}, the title read on a
-    {!Fresh_frame} after each press), and starts the game on that tile with the
-    first user ({!Game_entry.start_game}). Where it differs from the fork: the
-    title is matched to a template, not read by OCR, and the fork's log line
-    naming the running game's tile before the close is not written. *)
+    fork's PLZA launch (PokemonLZA_AutoStoryLaunch.cpp). It closes the running
+    game, walks HOME's row to the game's tile by its title, read on a
+    {!Fresh_frame} after each press, and starts the game there with the first
+    user. Where it differs from the fork: the title is matched to a template,
+    not read by OCR, and the fork's log line naming the running game's tile
+    before the close is not written. *)
 
 val home_walk : Home_title.walk
 (** HOME (160 ms, the fork's 960 ms settings-to-HOME delay) to the first tile,
@@ -30,8 +28,5 @@ val launch :
   game ->
   unit ->
   (unit, string) result
-(** Close, find, start. Its own lines are logged as
-    ["<log_prefix>: closing the running game, if any."] and
-    ["<log_prefix>: launching <short_name>, HOME's tile <n>."] ([n] from 0); a
-    tile not found is an error ending
-    ["play it once so its tile moves to the front"]. *)
+(** Close, find, start, logging under [log_prefix]. A tile not found is an error
+    that says to play the game once, so its tile moves to the front. *)

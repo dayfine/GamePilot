@@ -86,8 +86,9 @@ let move_cursor ~log ~cursor k =
 (* After A: the user select gets A (the highlighted user), until a picture
    that is neither HOME, the user select nor black, for [steady_ms]: HOME's
    zoom after A passes such frames before the user select shows, which would
-   read as resumed. The card's colour bars are
-   not the game either. *)
+   read as resumed. A game's fade to black counts as black, and the card's
+   colour bars are not the game either; the runner's soft reset takes the game
+   to its last save from there. *)
 let in_game m =
   H.read m = H.Elsewhere && (not (H.black m)) && not (No_signal.shown m)
 

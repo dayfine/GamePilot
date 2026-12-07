@@ -1,15 +1,8 @@
 (** The Switch's own keyboard in number mode: the bottom half of the system
     keyboard, digits 1 to 9 in a 3x3 grid over 0, with a backspace key and a
     tall OK key on the right. OK is grey while nothing is typed and solid teal
-    once a digit is.
-
-    Its background follows the console's system theme, black or white
-    ({!Keyboard_theme}): the keys are dark grey on the dark theme, light grey on
-    the light one, and either counts. On the dark theme the digit keys read (86,
-    86, 84) and their gaps (75, 75, 75); the OK key's strip below "OK" (99, 101,
-    98) empty and (0, 255, 207) with a digit typed. The light theme's pad is
-    taken to have the light keyboard's greys ({!Keyboard_theme}) and the same
-    teal OK key as the dark theme's: the light teal is assumed, not measured. *)
+    once a digit is. Its keys follow the console's system theme
+    ({!Keyboard_theme}), and either counts. *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** The pad's probes on [picture]: its digit keys' area (x 540 to 1360, y 580 to
