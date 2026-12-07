@@ -68,6 +68,34 @@ let test_slot_and_species_need_no_read _ =
     (Deposit_members.needs_read [ identity ~species:"parasect" ~slot:6 () ])
     (equal_to ~printer:string_of_bool false)
 
+let test_knows_without_species_reads_and_resolves _ =
+  let id = identity ~knows:[ "spore" ] () in
+  assert_that
+    (Deposit_members.read_moves [ id ] "pikachu")
+    (equal_to ~printer:string_of_bool true);
+  assert_that
+    (resolved (Some party) [ id ])
+    (targets (Ok [ { species = "parasect"; slot = Some 1 } ]))
+
+let test_party_swap_by_knows_decode _ =
+  let decode pairs = R.decode Mart_plan.empty "party_swap" pairs in
+  let ok_swap s = equal_to (Ok (R.Party_swap s)) in
+  assert_that
+    (decode
+       [
+         ("species", `String "parasect");
+         ("knows", `List [ `String "spore" ]);
+         ("target_slot", `Int 1);
+       ])
+    (ok_swap
+       (By_identity (identity ~species:"parasect" ~knows:[ "spore" ] (), 1)));
+  assert_that
+    (decode [ ("knows", `List [ `String "fly" ]); ("target_slot", `Int 2) ])
+    (ok_swap (By_identity (identity ~knows:[ "fly" ] (), 2)));
+  assert_that
+    (Result.is_error (decode [ ("knows", `List []); ("target_slot", `Int 1) ]))
+    (equal_to ~printer:string_of_bool true)
+
 let () =
   run_test_tt_main
     ("deposit_members"
@@ -83,4 +111,8 @@ let () =
            >:: test_wrong_species_in_slot;
            "a move named: the party is read" >:: test_move_needs_read;
            "slot and species: no read" >:: test_slot_and_species_need_no_read;
+           "knows without species reads all and resolves"
+           >:: test_knows_without_species_reads_and_resolves;
+           "party_swap decodes knows with or without species"
+           >:: test_party_swap_by_knows_decode;
          ])

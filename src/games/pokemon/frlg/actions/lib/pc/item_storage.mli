@@ -54,9 +54,15 @@ val withdraw : game_steps -> log:(string -> unit) -> string -> int -> unit
     [item_storage_missing], [item_storage_cursor], [item_storage_no_quantity] or
     [item_storage_quantity]. *)
 
-val check : game_steps -> log:(string -> unit) -> string -> int option -> unit
-(** {!scan}; fails as [item_storage_full] with {!slots} items or more, and, for
-    [Some n], as [item_storage_missing] unless a stack of the item reads [n]. *)
+(** What stack count {!check} requires for the named item. *)
+type check_count =
+  | Any  (** Only checks that item storage has a free slot. *)
+  | Exact of int  (** Requires a stack with exactly [n] of the item. *)
+  | At_least of int  (** Requires a stack with at least [n] of the item. *)
+
+val check : game_steps -> log:(string -> unit) -> string -> check_count -> unit
+(** {!scan}; fails as [item_storage_full] with {!slots} items or more, and as
+    [item_storage_missing] when no stack matches {!check_count}. *)
 
 val screen_game_steps : log:(string -> unit) -> game_steps
 (** The item storage's steps on mGBA's timings, on {!Frlg_readers.Pc_screen}'s
@@ -69,6 +75,7 @@ val item_name : string -> string option
 
 val handlers :
   log:(string -> unit) -> (string * Pokemon_engine.Game.game_action) list
-(** [check_item_storage], args [{"item": <slug>, "count"?: <n>}], and
+(** [check_item_storage], args
+    [{"item": <slug>, "count"?: <n>, "at_least"?: <n>}], and
     [withdraw_from_item_storage], args [{"item": <slug>, "count": <n>}]: both
     from the overworld facing the PC and back there, the PC closed. *)

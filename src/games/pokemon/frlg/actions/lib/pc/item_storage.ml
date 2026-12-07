@@ -100,7 +100,9 @@ let withdraw steps ~log name count =
       log (Printf.sprintf "Item storage: withdrew %d %s of %d." count name have);
       steps.close ()
 
-let check steps ~log name count =
+type check_count = Any | Exact of int | At_least of int
+
+let check steps ~log name want =
   steps.open_withdraw ();
   let stock = scan steps name in
   steps.close ();
@@ -111,10 +113,14 @@ let check steps ~log name count =
   if stock.items >= slots then
     M.fail "item_storage_full"
       (Printf.sprintf "%d items stored: the code's slot 30 is taken" stock.items);
-  match count with
-  | Some n when not (List.exists (fun (_, c) -> c = n) stock.stacks) ->
+  match want with
+  | Any -> ()
+  | Exact n when not (List.exists (fun (_, c) -> c = n) stock.stacks) ->
       M.fail "item_storage_missing" (Printf.sprintf "no %s x%d" name n)
-  | _ -> ()
+  | At_least n when not (List.exists (fun (_, c) -> c >= n) stock.stacks) ->
+      M.fail "item_storage_missing"
+        (Printf.sprintf "no %s stack of at least x%d" name n)
+  | Exact _ | At_least _ -> ()
 
 (* The game's steps. Presses and waits measured on mGBA. *)
 let hold_ms = 100
@@ -218,13 +224,21 @@ let item_name_arg ~where args =
   let* slug = Json_field.string ~where "item" args in
   display_name ~where slug
 
+let check_count_arg ~where args =
+  match (Json_field.has "count" args, Json_field.has "at_least" args) with
+  | true, true ->
+      Json_field.error "%scount and at_least: give one, not both" where
+  | true, false ->
+      let+ n = Json_field.int ~where "count" args in
+      Exact n
+  | false, true ->
+      let+ n = Json_field.int ~where "at_least" args in
+      At_least n
+  | false, false -> Ok Any
+
 (* The count is read before the item, as the pair that raised read them. *)
 let check_args ~where args =
-  let* count =
-    if Json_field.has "count" args then
-      Result.map Option.some (Json_field.int ~where "count" args)
-    else Ok None
-  in
+  let* count = check_count_arg ~where args in
   let+ name = item_name_arg ~where args in
   (name, count)
 

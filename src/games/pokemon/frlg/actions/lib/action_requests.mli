@@ -2,8 +2,6 @@
     read and checked before anything is pressed. Pure: {!Game_actions} performs
     them. *)
 
-type swap = By_species of string * int | Slots of int * int
-
 type identity = {
   species : string option;
   slot : int option;  (** From 1, as the party is read before the deposit. *)
@@ -12,6 +10,14 @@ type identity = {
 (** One member by who it is, not by which of its species the PC finds: its slot,
     or its species and a move only it knows (of two Parasect, the one with
     Spore). *)
+
+(** Which two party members [party_swap] exchanges. *)
+type swap =
+  | By_species of string * int  (** [species] and [target_slot]. *)
+  | By_identity of identity * int
+      (** Member matched by [knows] (and optional [species]) and [target_slot].
+      *)
+  | Slots of int * int  (** [slot_a] and [slot_b]. *)
 
 (** The members a PC deposit stores. *)
 type deposit =
@@ -31,8 +37,8 @@ type t =
   | Give_bag_item of { item : string; to_ : Action_args.member }
       (** [give_bag_item]: ["item"], and ["species"] or ["target_slot"]. *)
   | Party_swap of swap
-      (** [party_swap]: ["species"] and ["target_slot"], or ["slot_a"] and
-          ["slot_b"]. *)
+      (** [party_swap]: ["species"] and/or ["knows"] with ["target_slot"], or
+          ["slot_a"] and ["slot_b"]. *)
   | Mart_sell of Mart_sell.t
   | Buy_coins of Game_corner.purchase  (** [buy_coins]: ["coins"]. *)
   | Redeem_prize_mon of int  (** [redeem_prize_mon]: ["slot"] from 0. *)

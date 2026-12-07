@@ -20,7 +20,7 @@ let bag steps o =
    pocket's free slot is not checked: the presets are all balls, and the Poké
    Balls pocket (13 slots) holds all 12 kinds. *)
 let check_room steps ~log o =
-  Item_storage.check steps.storage ~log o.name None;
+  Item_storage.check steps.storage ~log o.name Any;
   let held = bag steps o in
   if held + o.withdraw > bag_most then
     M.fail "ace_bag_full"
@@ -29,7 +29,7 @@ let check_room steps ~log o =
   log (Printf.sprintf "Room: the bag holds %d %s." held o.name)
 
 let check_stored steps ~log o =
-  Item_storage.check steps.storage ~log o.name (Some stack)
+  Item_storage.check steps.storage ~log o.name (Exact stack)
 
 let withdraw steps ~log o =
   let before = bag steps o in
