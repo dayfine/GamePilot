@@ -180,11 +180,12 @@ type talk_timing = { release_ms : int; open_timeout_ms : int }
 let no_text_code = "talk_no_text"
 let talk_timing = { release_ms = 400; open_timeout_ms = 2_500 }
 
-let talk ?(until_battle = false) steps ~timeout_ms =
+let talk ?(until_battle = false)
+    ?(open_timeout_ms = talk_timing.open_timeout_ms) steps ~timeout_ms =
   let inp = input steps in
   Input.press inp Wire.A talk_timing.release_ms;
   let opened =
-    Input.wait_for inp ~timeout_ms:talk_timing.open_timeout_ms (fun s ->
+    Input.wait_for inp ~timeout_ms:open_timeout_ms (fun s ->
         s.dialog <> No_dialog || s.fade <> None)
   in
   if not opened then

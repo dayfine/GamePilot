@@ -47,10 +47,11 @@ val no_text_code : string
 
 val talk :
   ?until_battle:bool ->
+  ?open_timeout_ms:int ->
   game_steps ->
   timeout_ms:int ->
   (unit, Engine_run.Failure.cause) result
-(** Presses A to talk to whoever the player faces, fails with [talk_no_text]
-    unless a dialog or fade opens within 2.5 s, then mashes A through the
-    dialog: until free overworld control ({!mash_until_overworld}), or, when
-    [until_battle], until the battle menu appears ({!mash_until_battle}). *)
+(** Presses A to talk to whoever the player faces; [talk_no_text] unless a
+    dialog or fade opens within [open_timeout_ms] (default 2.5 s). Then mashes A
+    to free control ({!mash_until_overworld}) or, when [until_battle], to the
+    battle menu ({!mash_until_battle}). *)

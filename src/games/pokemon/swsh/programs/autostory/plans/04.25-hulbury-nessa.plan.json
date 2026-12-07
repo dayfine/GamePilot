@@ -1,0 +1,38 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts in the tunnel before Nessa's pitch, where 04.24 saves. North out onto the pitch, which starts Nessa's scene and the gym battle against her Goldeen, Arrokuda and Drednaw, which Dynamaxes. After the battle Nessa hands over the Water Badge; in the stadium's lobby the player gets TM36 Whirlpool and the Water Uniform, and control returns there on the lobby's blue carpet, facing the gym's doors.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.25-hulbury-nessa",
+    "title": "Beat Gym Leader Nessa for the Water Badge",
+    "events": [
+      {
+        "id": "to_pitch",
+        "kind": "walk",
+        "why": "North along the tunnel out onto the pitch, until Nessa's scene starts. The scene takes the camera mid-walk, so the walk holds its time without the stall check.",
+        "args": {
+          "legs": [
+            [0, 6000]
+          ],
+          "end": "done",
+          "stall_check": false
+        }
+      },
+      {
+        "id": "beat_nessa",
+        "kind": "mash_until_overworld",
+        "time_limit_s": 900,
+        "why": "A through Nessa's scene, the gym battle, the badge, the TM and the uniform in the lobby, until control returns there. The battle and its scenes get fifteen minutes, past the default seven.",
+        "args": {
+          "b_after_a": false,
+          "timeout_ms": 900000
+        }
+      }
+    ]
+  }
+}
