@@ -127,7 +127,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.45-bridge-field-to-plateau-wall | Wild Area: Bridge Field from the giant tree up to the plateau's brick walls |
 | 04.46-plateau-to-stony-wilderness | Wild Area: from Bridge Field's plateau between the bridge pillars into Stony Wilderness |
 
-<!-- plans: 2d3c49cbb24d -->
+<!-- plans: 1be97b7e1418 -->
 <!-- /generated -->
 
 ## When it stops
