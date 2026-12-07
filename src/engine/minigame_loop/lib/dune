@@ -1,0 +1,3 @@
+(library
+ (name minigame_loop)
+ (public_name gamepilot.minigame_loop))

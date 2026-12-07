@@ -1,6 +1,7 @@
-(** Live Switch execution of the BDSP 13x10 Grand Underground mining minigame,
-    connecting {!Bdsp_readers.Mining_grid} to
-    {!Bdsp_underground.Mining_solver.decide}. *)
+(** Live Switch execution of the BDSP 13x10 Grand Underground mining minigame:
+    the console's looks ({!Bdsp_readers.Mining_grid}) and presses for
+    {!Bdsp_underground.Mining_loop}, which plays the wall with
+    {!Bdsp_underground.Mining_minigame}. *)
 
 open Bdsp_underground
 
@@ -22,12 +23,12 @@ val dig_wall_smart :
   tally:Mining_goal.tally ->
   unit ->
   (int * bool, string) result
-(** Play an open 13x10 mining wall live using {!Bdsp_readers.Mining_grid} and
-    {!Bdsp_underground.Mining_solver.decide} until the wall collapses or
-    finishes. When [announced_items] is omitted, reads the opening announcement
-    digit via {!Bdsp_readers.Mining_announce_reader} if visible, falling back to
-    [3]. Fuses live wall-crack gauge readings with local integrity tracking.
-    Returns [(moves_taken, bailed)]. *)
+(** Play an open 13x10 mining wall live through {!Bdsp_underground.Mining_loop}
+    until the wall collapses or finishes, or 65 moves. When [announced_items] is
+    omitted, reads the opening announcement digit via
+    {!Bdsp_readers.Mining_announce_reader} if visible, falling back to [3].
+    Fuses live wall-crack gauge readings with local integrity tracking. Returns
+    [(moves_taken, bailed)]. *)
 
 val collect_dig_yields :
   log:(string -> unit) ->

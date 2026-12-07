@@ -1,11 +1,13 @@
 (tests
  (names
   test_mining_solver
+  test_mining_loop
   test_corridor_nav
   test_mining_counters
   test_ring_grid)
  (libraries
   gamepilot.bdsp_underground
+  gamepilot.minigame_loop
   gamepilot.grid_geometry
   gamepilot.grid_maps
   gamepilot.grid_planning))
