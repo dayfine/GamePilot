@@ -9,8 +9,7 @@ val read_shown : unit -> int option
 (** The level on the open summary page; [None] when it does not read. *)
 
 val read : log:(string -> unit) -> slot:int -> int option
-(** From the overworld: the party, the member in [slot] (from 1), SUMMARY, the
-    info page's level read until two reads {!Summary_moves.reread_ms} apart
-    agree on one ([None] after {!Summary_moves.max_reads} reads that don't),
-    then B back to the overworld. Logs ["Summary: slot 1 is Lv 33."]. Fails as
+(** From the overworld: the level on [slot]'s (from 1) summary, once two reads
+    {!Summary_moves.reread_ms} apart agree ([None] after
+    {!Summary_moves.max_reads} that don't), then back to the overworld. Fails as
     [no_party], [no_member_menu] or [no_summary]. *)

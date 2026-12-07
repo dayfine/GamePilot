@@ -29,6 +29,7 @@ let editor_verdict ~word (reading : Text.Line_reading.reading) =
   | Read { text; _ } -> Some ("the mail editor's field 1 reads " ^ text)
   | No_match _ -> Some ("no mail editor reading " ^ word)
 
+(* The C++ only counts its rounds; here the count must go up by one a round. *)
 let counted plan ~before ~after =
   if after = before + plan.rounds then None
   else
@@ -36,6 +37,8 @@ let counted plan ~before ~after =
       (Printf.sprintf "%s: %d before, %d after %d round(s)" plan.item before
          after plan.rounds)
 
+(* Not in the C++ (its "Detect '???' screen?" TODO): field 1 must read the
+   expected word before PLUS. *)
 let check_editor ~frame ~word =
   let reading =
     Text.Mail_fields.await_read (Text_data.glyphs ())
@@ -54,12 +57,16 @@ let slot_one_holds m =
 let yes m = Dialog.yes_no_cursor m = Some true
 let editor_yes m = Mail_editor.confirm_arrow m = Some true
 
+(* The C++'s waits watch its own boxes; ours read the bag's row arrow, slot 1's
+   held-item mark, the message's arrow and the Yes/No boxes. *)
 let round ~frame ~word =
   wait "no_mail_arrow" "the selection arrow on Retro Mail" mail_on_top;
   press Wire.A;
   press Wire.Down;
   press Wire.A;
   wait "no_held_item" "slot 1's held item" slot_one_holds;
+  (* The party drops an A pressed as soon as it shows (mGBA), so the fork's
+     give wait comes first. *)
   Switch.Switch_presses.wait Party_actions.party_input_ms;
   press ~cooldown_ms:after_slot_ms Wire.A;
   wait "no_item_message" "the held item's message" Dialog.advance_arrow;
@@ -97,6 +104,8 @@ let await_bag () =
          Bag_screen.pocket m = Some Items));
   Switch.Switch_presses.wait Party_actions.party_input_ms
 
+(* Not in the C++: at 0 Retro Mail the top row goes and A would act on the
+   next item. *)
 let mail_left () =
   await_bag ();
   match Bag_items.count_on_row 0 with

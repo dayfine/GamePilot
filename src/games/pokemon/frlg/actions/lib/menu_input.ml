@@ -61,6 +61,8 @@ let fade_in_over watch ~code what =
   in
   await_screen ~timeout_ms:fade_in_timeout_ms ~code what came_up
 
+(* Every frame watched: a look alone reads the dim spell as the overworld and
+   the steps up as a screen that moves. *)
 let await_fade_in ~code what =
   ignore (fade_in_over (Fade_in.watch ()) ~code what)
 
@@ -71,6 +73,7 @@ let party_menus m =
   || Option.is_some (Member_menu.cursor_row m)
   || Option.is_some (Summary_screen.page m)
 
+(* Still for 0.5 s, not the talk's 5 s quiet: no text comes after a menu. *)
 let settle_menu_closed ~label ~log () =
   Scene_readings.settle ~menu_open:party_menus ~await_fade_in:true Menu_closed
     ~label ~battle_ends:false ~log
@@ -83,6 +86,9 @@ let close_to_overworld ~label ~log =
 
 let max_pages = 8
 let question m = Option.is_some (Dialog.yes_no_cursor m)
+
+(* We see the box within a frame, the fork's 300 ms poll later; an A 3 ms
+   after the box was lost (mGBA), 118 ms after was taken. *)
 let question_input_ms = 300
 let answer_cooldown_ms = 800
 
@@ -97,6 +103,9 @@ let page_press_ms = 600
 let choice_reading ~taken m : Screen_state.Choice_talk.reading =
   { choice = question m; page = Dialog.advance_arrow m; past_choice = taken m }
 
+(* The last page's A can land on the Yes/No box as it draws (red text reads as
+   the arrow while it prints; console frames lag 160-335 ms), so the question
+   is never seen: YES is the default, so [taken] means YES. *)
 let rec answer_yes_from page ~code ~taken what =
   let move m =
     Screen_state.Choice_talk.move ~pressed:(page > 1) (choice_reading ~taken m)
@@ -167,6 +176,9 @@ let fade_starts watch =
   | Holds _ -> true
   | Timeout -> false
 
+(* When the reader did not hold and no fade starts, the caller's settle goes
+   on: a switched held item's message hides the party's prompt, so that close
+   is still the talk settle's B. *)
 let rec close_faded_from closes what reader =
   let opened = open_now reader in
   close what reader;

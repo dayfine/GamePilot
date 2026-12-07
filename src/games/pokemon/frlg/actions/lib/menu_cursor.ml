@@ -16,6 +16,8 @@ let member_menu =
 
 module Steps = Frlg_menu_cursor.Cursor_steps
 
+(* Each step reads the row, taps once toward [row] and waits for the row to
+   change; a tap that changed nothing is tapped again. *)
 let move_to ~code column row =
   match Steps.step_to ~tap:(fun b -> M.taps b 1) column.read row with
   | Reached -> ()
@@ -23,6 +25,7 @@ let move_to ~code column row =
   | Stuck at ->
       M.fail code (Printf.sprintf "%s stayed on %d, not %d" column.what at row)
 
+(* A again while the screen it opens does not show. *)
 let confirm ~code what taken =
   M.press_until ~max_presses:max_confirms ~code what Wire.A
     ~cooldown_ms:confirm_ms taken

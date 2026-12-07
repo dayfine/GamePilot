@@ -54,6 +54,8 @@ let bag_or_party m = Bag_screen.bag_open m || Party_menu.party_menu m
    text box means YES was taken. *)
 let editor_opening m = not (Dialog.dialog_up m)
 
+(* Only when field 1 reads [word]: PLUS and YES, the exit of the fork's
+   Programs/Farming/PokemonFRLG_ItemDuplication.cpp; else nothing confirmed. *)
 let read_glitched_mail ~log ~slot ~word =
   log (Printf.sprintf "Mail: give Retro Mail to slot %d, read the mail." slot);
   Bag_items.item_action mail (Party_actions.give_row mail);
@@ -73,6 +75,8 @@ let read_glitched_mail ~log ~slot ~word =
    list's top does nothing, so a few more cover a lost tap. *)
 let extra_up_taps = 2
 
+(* SELECT, UP to the top, SELECT (pokefirered item_menu.c,
+   [Task_MoveItemInPocket_HandleInput]); the fork asks the player to do it. *)
 let move_to_top ~log item =
   Bag_items.open_pocket_top (Bag_items.pocket_of_item item);
   (match Bag_items.list_row item with

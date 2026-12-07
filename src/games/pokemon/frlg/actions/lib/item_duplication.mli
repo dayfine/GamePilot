@@ -1,40 +1,11 @@
 (** The Mail Glitch's item duplication (mg-06, proof B): a port of upstream's
-    Programs/Farming/PokemonFRLG_ItemDuplication.cpp, its loop as it is. Its
-    start state: the bag open on the Items pocket, Retro Mail on the list's top
-    row, the member in party slot 1 holding the item to copy. One round
-    ({!round}), each wait 4 s:
-    + the selection arrow on the top row (Retro Mail); A, DOWN, A: GIVE;
-    + slot 1's held-item mark; A (300 ms after), 400 ms after the mark here
-      (below);
-    + the "already holding" message's advance arrow; A;
-    + the Yes/No box's arrow on YES; A; 500 ms;
-    + PLUS (START); the editor's Yes/No arrow on YES; A; 300 ms. Each press is
-      held 200 ms and released 100 ms, as the C++ presses.
-
-    Where it differs:
-    - The waits use our readers: the top row's arrow is
-      {!Frlg_readers.Bag_screen.cursor_row} (the fork's item list rows, where
-      the C++ watches its own box over the same row), the held item
-      {!Frlg_readers.Party_menu.mark} once the party shows, the message
-      {!Frlg_readers.Dialog}'s advance arrow and Yes/No, the editor's Yes/No
-      {!Frlg_readers.Mail_editor}.
-    - Two guards the C++ leaves out (docs/mail-glitch-use.md, section 4): the
-      editor's field 1 must read the expected word before PLUS (the C++ has
-      "Detect '???' screen?" as a TODO), and no round starts with fewer than
-      {!min_mail} Retro Mail on the top row (at 0 the row goes and A would act
-      on the next item).
-    - The party takes no A for a moment after it shows: GamePilot sees the mark
-      within a frame, and the A the C++ presses as it sees it was dropped (mGBA,
-      mg-06 testing run 4), so the fork's give wait
-      ({!Party_actions.party_input_ms}) comes first.
-    - The item's count is read before and after the rounds (after them once the
-      pocket's arrows show again: the list redraws after the editor), and must
-      have gone up by one per round (the C++ only counts its rounds); an item of
-      another pocket (an Ultra Ball) is counted on its own pocket, then the
-      Items pocket is back at its top.
-
-    Language: the mail editor's Easy Chat word check matches English words;
-    non-English ROMs use localized Easy Chat dictionaries. *)
+    Programs/Farming/PokemonFRLG_ItemDuplication.cpp, its loop as it is. Start
+    state: the bag open on the Items pocket, Retro Mail on the top row, party
+    slot 1 holding the item to copy. Each {!round} gives slot 1 the mail, swaps
+    it for the held item and leaves the mail editor with PLUS, YES. Unlike the
+    C++ it checks the editor's word, the Retro Mail left and the item's count
+    before and after (docs/mail-glitch-use.md, section 4). The word check
+    matches English Easy Chat words only. *)
 
 val wait_ms : int
 (** Every wait of the C++'s loop: 4000. *)
@@ -68,10 +39,7 @@ val round : frame:string -> word:string -> unit
     [mail_glitch_not_active] (the editor's word) or [no_mail_confirmation]. *)
 
 val run : log:(string -> unit) -> plan -> unit
-(** From the overworld: the Items pocket at its top, Retro Mail checked on its
-    top row, the item's count read, the rounds (each after the Retro Mail guard;
-    round [i]'s editor kept as [proof-a-round<i>.png]), the count read again
-    (that frame kept as [proof-b.png]), the bag closed through its fade
-    ({!Menu_input.close_through_fades}). Fails as {!round} does, or as
-    [retro_mail_not_on_top], [retro_mail_low], [count_not_read] or
-    [duplication_failed]. *)
+(** From the overworld: Retro Mail checked on the Items pocket's top, the item
+    counted, the rounds (editors kept as [proof-a-round<i>.png]), the count
+    again ([proof-b.png]). Fails as {!round}, or [retro_mail_not_on_top],
+    [retro_mail_low], [count_not_read] or [duplication_failed]. *)

@@ -1,36 +1,11 @@
 (** The ["mail_glitch_double_battle"] game action: Lea & Jed's double battle on
-    Route 16 that turns the Mail Glitch on (mg-05). Ported from the fork's
-    Programs/MailGlitch/PokemonFRLG_MailGlitchBattle.cpp: the step, the Berry
-    holder eating its Berry, the two setup turns, the check that the PP came
-    back, and the sweep. The party is CH'DING (Knock Off) in slot 1, the sweeper
-    (Blastoise, holding a Leppa Berry, its depleted move at 0 PP) in slot 2 and
-    MIMIEN (Recycle, holding Retro Mail) in slot 3.
-
-    One step into Lea's sightline starts the battle. Then, one command per
-    action menu, as the fork:
-    - turn 0: CH'DING Sand-Attack and the sweeper Bite, on the foe the target
-      cursor starts on; the Leppa Berry restores the depleted move at the end of
-      the turn;
-    - turn 1: CH'DING Knock Off on its ally; at the sweeper's menu the depleted
-      move must show PP again, then the sweeper switches out for MIMIEN (party
-      slot 2 in battle order), so Knock Off takes MIMIEN's Retro Mail;
-    - turn 2: CH'DING switches out for the sweeper (slot 2 again, the battle
-      order having changed), MIMIEN uses Recycle, which brings back the eaten
-      Leppa Berry over the mail;
-    - then {!sweep_menus} menus alternate Surf (the sweeper's, on the left) and
-      Recycle (MIMIEN's) until the battle is over.
-
-    Where it differs:
-    - The fork reads the three members' species and moves on their summaries;
-      here the species come from the reckoned party ({!Party_roster}) and only
-      the moves are read. The fork also checks the depleted move shows 0 PP
-      before the battle; with no PP digit reader that check is left out.
-    - The fork reads the depleted move's PP digits after the Berry turn and
-      wants its full PP; here the move menu's PP must not be red (the
-      {!Frlg_readers.Move_pp} reader), which says the Berry restored some PP.
-    - Knock Off's target is reached with RIGHT ({!Frlg_battle.Battle_cursor}),
-      where the fork presses DOWN: pokefirered's target cursor takes both the
-      same way. *)
+    Route 16 that turns the Mail Glitch on. Ported from the fork's
+    Programs/MailGlitch/PokemonFRLG_MailGlitchBattle.cpp. The party: CH'DING
+    (Knock Off) in slot 1, the sweeper (holding a Leppa Berry, its depleted move
+    at 0 PP) in slot 2, MIMIEN (Recycle, holding Retro Mail) in slot 3. Unlike
+    the fork, the species come from the reckoned party ({!Party_roster}), the 0
+    PP before the battle is not checked, and the PP after the Berry turn is only
+    read as not red ({!Frlg_readers.Move_pp}). *)
 
 type plan = {
   knock_off_species : string;

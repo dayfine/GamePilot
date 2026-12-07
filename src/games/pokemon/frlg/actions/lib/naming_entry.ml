@@ -15,6 +15,8 @@ let box_name_chars = 8
 let blank = " "
 let repeat n b = List.init (max 0 n) (fun _ -> b)
 
+(* The cursor wraps top to bottom, and from the last column into the button
+   column (page, BACK, OK), which the typer never enters ([HandleDpadMovement]). *)
 let moves (from : N.key) (to_ : N.key) =
   let down = (to_.row - from.row + N.rows) mod N.rows in
   let vertical =
@@ -32,7 +34,8 @@ let page_name = function
   | N.Lower -> "small letters"
   | N.Others -> "others"
 
-(* SELECT until the page shows: at most twice, each to the next page. *)
+(* SELECT until the page shows: at most twice, each to the next page; the
+   cursor keeps its column or the page's last one ([MainState_WaitPageSwap]). *)
 let rec turn_to steps page target =
   if page = target then page
   else (
@@ -82,7 +85,8 @@ let position_of ~page c =
       M.fail ~repeats:true "bad_args"
         (Printf.sprintf "the keyboard has no \"%s\"" c)
 
-(* Types character [c] into cell [i]; the page it ends on. *)
+(* Types character [c] into cell [i]; the page it ends on. A character typed
+   wrong or twice (the next cell not blank) is erased and typed again. *)
 let rec type_char steps ~max_chars page i c tries =
   let pos = position_of ~page c in
   let page = turn_to steps page pos.page in
@@ -130,6 +134,7 @@ let type_text steps ~log ~max_chars text =
        (page, 0) cs
       : N.page * int);
   check_all steps ~max_chars cs;
+  (* START puts the cursor on OK. *)
   steps.press Wire.Start;
   steps.press Wire.A;
   log (Printf.sprintf "Naming screen: typed \"%s\" and OK." text)

@@ -1,19 +1,11 @@
 (** Writes words into the Easy Chat mail editor, field after field, each one
-    found and checked on screen (pokefirered easy_chat_2.c: A on a field opens
-    the group grid, A on a group its word list, A on a word puts it in the field
-    and goes back to the fields). Not in the fork.
+    found and checked on screen (pokefirered easy_chat_2.c). Not in the fork.
 
-    The grid lists only the groups the save has unlocked and the POKéMON group
-    only the species seen, so nothing is counted from the data: in the grid and
-    in the list the cursor goes DOWN a row at a time until its row shows the
-    target (both cells read against the candidates,
-    {!Frlg_text.Easy_chat_words}), then to its column, and A only once the
-    cursor ({!Frlg_readers.Easy_chat_screen}) is on it. Each field is read back
-    after its word ({!Frlg_text.Mail_fields.read_field}), before the next one.
-
-    English only: the group names and words are read against the English game's
-    ({!Frlg_text.Easy_chat_words}), in its font; another language's editor does
-    not read. *)
+    The grid lists only the groups the save has unlocked, and the POKéMON group
+    only the species seen, so nothing is counted from the data: each group and
+    word is found by reading the cursor's row ({!scan}), and each field is read
+    back after its word. English only: the words are read against the English
+    game's ({!Frlg_text.Easy_chat_words}), in its font. *)
 
 type word = { group : string; word : string }
 (** A word and the group it is taken from, as the grid names it (["MOVE 2"],
@@ -43,11 +35,9 @@ type game_steps = {
     candidates, or [None]), a press and its wait. *)
 
 val scan : game_steps -> what:string -> target:string -> int -> unit
-(** In the group grid or a word list: DOWN a row at a time, at most this many
-    rows, until a cell of the cursor's row reads [target], then LEFT or RIGHT
-    onto it, where the cursor must read. Fails as [easy_chat_not_found] (no row
-    showed it) or [easy_chat_no_cursor]. [what] (["group"], ["word"]) names it
-    in the failure. *)
+(** In the group grid or a word list, at most this many rows down: the cursor on
+    the cell that reads [target]. Fails as [easy_chat_not_found] or
+    [easy_chat_no_cursor], naming [what] (["group"], ["word"]). *)
 
 val check_unchanged : count:int -> unit
 (** The first [count] fields read ["???"]: the ? Mail on an empty Box 3 slot 1
