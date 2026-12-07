@@ -2,8 +2,9 @@ type adjustment = Neutral | Raised | Lowered
 
 (* Natures come in rows of five: [nature / 5] is the raised stat and
    [nature mod 5] the lowered one, in [nature_stats] order. *)
-let nature_count = 25
-let nature_stats = 5
+type nature_table = { count : int; stats : int }
+
+let nature_table = { count = 25; stats = 5 }
 
 (* Hardy, Docile, Serious, Bashful and Quirky raise and lower the same stat. *)
 let row_adjustment ~raised ~lowered stat_index =
@@ -13,11 +14,16 @@ let row_adjustment ~raised ~lowered stat_index =
   else Neutral
 
 let nature_adjustment ~nature ~stat_index =
-  if nature < 0 || nature >= nature_count || stat_index >= nature_stats then
-    Neutral
+  if
+    nature < 0
+    || nature >= nature_table.count
+    || stat_index >= nature_table.stats
+  then Neutral
   else
-    row_adjustment ~raised:(nature / nature_stats)
-      ~lowered:(nature mod nature_stats) stat_index
+    row_adjustment
+      ~raised:(nature / nature_table.stats)
+      ~lowered:(nature mod nature_table.stats)
+      stat_index
 
 type 'a per_stat = 'a Static_encounter.per_stat = {
   hp : 'a;
@@ -29,41 +35,59 @@ type 'a per_stat = 'a Static_encounter.per_stat = {
 }
 
 (* The C++ formulas run in [uint16_t]; each step wraps as it does there. *)
-let uint16_mask = 0xFFFF
-let int16_limit = 0x8000
-let uint16 value = value land uint16_mask
+type word16 = { mask : int; sign_bit : int }
+
+let word16 = { mask = 0xFFFF; sign_bit = 0x8000 }
+let uint16 value = value land word16.mask
 
 let int16 value =
-  if value >= int16_limit then value - (uint16_mask + 1) else value
+  if value >= word16.sign_bit then value - (word16.mask + 1) else value
 
-let percent = 100
-let ev_divisor = 4
-let hp_bonus = 10
-let other_bonus = 5
-let raised_percent = 110
-let lowered_percent = 90
+type stat_formula = {
+  percent : int;
+  ev_divisor : int;
+  hp_bonus : int;
+  other_bonus : int;
+  raised_percent : int;
+  lowered_percent : int;
+}
+
+let stat_formula =
+  {
+    percent = 100;
+    ev_divisor = 4;
+    hp_bonus = 10;
+    other_bonus = 5;
+    raised_percent = 110;
+    lowered_percent = 90;
+  }
 
 let base_term ~base ~level ~iv =
   let ev = 0 in
-  let stat = uint16 ((2 * base) + iv + (ev / ev_divisor)) in
-  uint16 (stat * level) / percent
+  let stat = uint16 ((2 * base) + iv + (ev / stat_formula.ev_divisor)) in
+  uint16 (stat * level) / stat_formula.percent
 
 let calc_stats_hp ~base ~level ~iv =
-  uint16 (base_term ~base ~level ~iv + level + hp_bonus)
+  uint16 (base_term ~base ~level ~iv + level + stat_formula.hp_bonus)
 
 let calc_stats_nonhp ~base ~level ~iv adjustment =
-  let stat = uint16 (base_term ~base ~level ~iv + other_bonus) in
+  let stat = uint16 (base_term ~base ~level ~iv + stat_formula.other_bonus) in
   match adjustment with
   | Neutral -> stat
-  | Raised -> uint16 (stat * raised_percent) / percent
-  | Lowered -> uint16 (stat * lowered_percent) / percent
+  | Raised -> uint16 (stat * stat_formula.raised_percent) / stat_formula.percent
+  | Lowered ->
+      uint16 (stat * stat_formula.lowered_percent) / stat_formula.percent
 
 (* Indices into the nature table for each stat. *)
-let nature_index_attack = 0
-let nature_index_defense = 1
-let nature_index_speed = 2
-let nature_index_spatk = 3
-let nature_index_spdef = 4
+type nature_indices = {
+  attack : int;
+  defense : int;
+  speed : int;
+  spatk : int;
+  spdef : int;
+}
+
+let nature_index = { attack = 0; defense = 1; speed = 2; spatk = 3; spdef = 4 }
 
 let expected_stats (generated : Static_encounter.pokemon) ~base_stats ~level =
   let ivs = generated.ivs in
@@ -74,11 +98,11 @@ let expected_stats (generated : Static_encounter.pokemon) ~base_stats ~level =
   in
   {
     hp = int16 (calc_stats_hp ~base:base_stats.hp ~level ~iv:ivs.hp);
-    attack = other base_stats.attack ivs.attack nature_index_attack;
-    defense = other base_stats.defense ivs.defense nature_index_defense;
-    spatk = other base_stats.spatk ivs.spatk nature_index_spatk;
-    spdef = other base_stats.spdef ivs.spdef nature_index_spdef;
-    speed = other base_stats.speed ivs.speed nature_index_speed;
+    attack = other base_stats.attack ivs.attack nature_index.attack;
+    defense = other base_stats.defense ivs.defense nature_index.defense;
+    spatk = other base_stats.spatk ivs.spatk nature_index.spatk;
+    spdef = other base_stats.spdef ivs.spdef nature_index.spdef;
+    speed = other base_stats.speed ivs.speed nature_index.speed;
   }
 
 type starter = Turtwig | Chimchar | Piplup

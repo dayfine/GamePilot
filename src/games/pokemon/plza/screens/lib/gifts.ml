@@ -39,56 +39,106 @@ let press ~hold_ms ~cooldown_ms button : Wire.command =
       cooldown_ms;
     }
 
-let dpad_hold_ms = 80
-let dpad_cooldown_ms = 300
-let button_hold_ms = 100
-let short_cooldown_ms = 1500
-let menu_cooldown_ms = 2000
-let confirm_cooldown_ms = 2500
-let connect_cooldown_ms = 4000
-let enter_cooldown_ms = 5000
-let claim_cooldown_ms = 8000
+type press_timing = {
+  dpad_hold_ms : int;
+  dpad_cooldown_ms : int;
+  button_hold_ms : int;
+  short_cooldown_ms : int;
+  menu_cooldown_ms : int;
+  confirm_cooldown_ms : int;
+  connect_cooldown_ms : int;
+  enter_cooldown_ms : int;
+  claim_cooldown_ms : int;
+}
+
+let press_timing =
+  {
+    dpad_hold_ms = 80;
+    dpad_cooldown_ms = 300;
+    button_hold_ms = 100;
+    short_cooldown_ms = 1500;
+    menu_cooldown_ms = 2000;
+    confirm_cooldown_ms = 2500;
+    connect_cooldown_ms = 4000;
+    enter_cooldown_ms = 5000;
+    claim_cooldown_ms = 8000;
+  }
 
 let dpad button =
-  press ~hold_ms:dpad_hold_ms ~cooldown_ms:dpad_cooldown_ms button
+  press ~hold_ms:press_timing.dpad_hold_ms
+    ~cooldown_ms:press_timing.dpad_cooldown_ms button
 
-let a_2s = press ~hold_ms:button_hold_ms ~cooldown_ms:menu_cooldown_ms A
-let a_2500 = press ~hold_ms:button_hold_ms ~cooldown_ms:confirm_cooldown_ms A
-let b_1500 = press ~hold_ms:button_hold_ms ~cooldown_ms:short_cooldown_ms B
-let claim_a = press ~hold_ms:button_hold_ms ~cooldown_ms:claim_cooldown_ms A
-let plus_5s = press ~hold_ms:button_hold_ms ~cooldown_ms:enter_cooldown_ms Start
+let a_2s =
+  press ~hold_ms:press_timing.button_hold_ms
+    ~cooldown_ms:press_timing.menu_cooldown_ms A
+
+let a_2500 =
+  press ~hold_ms:press_timing.button_hold_ms
+    ~cooldown_ms:press_timing.confirm_cooldown_ms A
+
+let b_1500 =
+  press ~hold_ms:press_timing.button_hold_ms
+    ~cooldown_ms:press_timing.short_cooldown_ms B
+
+let claim_a =
+  press ~hold_ms:press_timing.button_hold_ms
+    ~cooldown_ms:press_timing.claim_cooldown_ms A
+
+let plus_5s =
+  press ~hold_ms:press_timing.button_hold_ms
+    ~cooldown_ms:press_timing.enter_cooldown_ms Start
 
 let to_internet =
   [
-    press ~hold_ms:button_hold_ms ~cooldown_ms:short_cooldown_ms A;
-    press ~hold_ms:button_hold_ms ~cooldown_ms:connect_cooldown_ms A;
+    press ~hold_ms:press_timing.button_hold_ms
+      ~cooldown_ms:press_timing.short_cooldown_ms A;
+    press ~hold_ms:press_timing.button_hold_ms
+      ~cooldown_ms:press_timing.connect_cooldown_ms A;
   ]
 
 (* Link Play has no reader yet (Screen-Graph.md decision 8). *)
 let open_gifts_cmds = [ a_2s; dpad Right; dpad Right; dpad Down; a_2s ]
 let link_play_row = 5
-let hold_ms = 1000
-let wait_ms = 2500
-let cursor_wait_ms = 1500
-let connect_wait_ms = 15_000
-let claim_wait_ms = 20_000
 
-let transit ?(arrive = G.Held hold_ms) ?(within_ms = wait_ms) input leads_to :
-    screen G.edge =
+type edge_timing = {
+  hold_ms : int;
+  wait_ms : int;
+  cursor_wait_ms : int;
+  connect_wait_ms : int;
+  claim_wait_ms : int;
+}
+
+let edge_timing =
+  {
+    hold_ms = 1000;
+    wait_ms = 2500;
+    cursor_wait_ms = 1500;
+    connect_wait_ms = 15_000;
+    claim_wait_ms = 20_000;
+  }
+
+let transit ?(arrive = G.Held edge_timing.hold_ms)
+    ?(within_ms = edge_timing.wait_ms) input leads_to : screen G.edge =
   { input; leads_to; arrive; within_ms; kind = Transit }
 
-let act ?(within_ms = wait_ms) name input leads_to : screen G.edge =
-  { input; leads_to; arrive = Held hold_ms; within_ms; kind = Acts name }
+let act ?(within_ms = edge_timing.wait_ms) name input leads_to : screen G.edge =
+  {
+    input;
+    leads_to;
+    arrive = Held edge_timing.hold_ms;
+    within_ms;
+    kind = Acts name;
+  }
 
 let main_menu_edges r =
   let next = (r + 1) mod R.rows in
   let prev = (r + R.rows - 1) mod R.rows in
   let nav =
     [
-      transit ~arrive:First_read ~within_ms:cursor_wait_ms
+      transit ~arrive:First_read ~within_ms:edge_timing.cursor_wait_ms
         [ dpad Down ]
         (Main_menu next);
-      transit ~arrive:First_read ~within_ms:cursor_wait_ms
+      transit ~arrive:First_read ~within_ms:edge_timing.cursor_wait_ms
         [ dpad Up ]
         (Main_menu prev);
     ]
@@ -99,14 +149,14 @@ let gift_list_edges k =
   let next = (k + 1) mod S.items in
   let prev = (k + S.items - 1) mod S.items in
   [
-    transit ~arrive:First_read ~within_ms:cursor_wait_ms
+    transit ~arrive:First_read ~within_ms:edge_timing.cursor_wait_ms
       [ dpad Down ]
       (Gift_list next);
-    transit ~arrive:First_read ~within_ms:cursor_wait_ms
+    transit ~arrive:First_read ~within_ms:edge_timing.cursor_wait_ms
       [ dpad Up ]
       (Gift_list prev);
     transit [ b_1500 ] (Stop_receiving Yes);
-    act ~within_ms:claim_wait_ms "claim" [ claim_a ] Card;
+    act ~within_ms:edge_timing.claim_wait_ms "claim" [ claim_a ] Card;
   ]
 
 let edges = function
@@ -114,7 +164,8 @@ let edges = function
   | Gift_menu ->
       [
         transit [ b_1500 ] (Disconnect Yes);
-        act ~within_ms:connect_wait_ms "connect" to_internet (Gift_list 0);
+        act ~within_ms:edge_timing.connect_wait_ms "connect" to_internet
+          (Gift_list 0);
         act "open_keyboard" [ dpad Down; a_2s ] Keyboard;
       ]
   | Gift_list k -> gift_list_edges k
@@ -127,7 +178,8 @@ let edges = function
   | Keyboard ->
       [
         transit [ b_1500 ] Gift_menu;
-        act ~within_ms:connect_wait_ms "enter" [ plus_5s ] (Gift_list 0);
+        act ~within_ms:edge_timing.connect_wait_ms "enter" [ plus_5s ]
+          (Gift_list 0);
       ]
 
 let read_question m =
