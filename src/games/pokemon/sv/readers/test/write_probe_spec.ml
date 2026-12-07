@@ -12,7 +12,9 @@
    [radar], the minimap's N
    ({!Sv_readers.Radar_north}); given [map-region], the map's region beside
    the cursor ({!Sv_readers.Map_region}); given [map-place-menu], the menu A
-   opens at the map's cursor ({!Sv_readers.Map_place_menu}); given [ride], the
+   opens at the map's cursor ({!Sv_readers.Map_place_menu}); given
+   [pokecenter-icons], the map's Pokémon Center icons
+   ({!Sv_readers.Map_pokecenter_icons}); given [ride], the
    main menu's ride row ({!Sv_readers.Ride_indicator}) and the dialog box
    ({!Sv_readers.Dialog_box}); given [dex-rewards], the readers of the
    Pokédex rewards and Exp. Candy program but the counts' grey pixels
@@ -102,6 +104,10 @@ let () =
       print (Sv_readers.Map_region.probes ~picture:native)
   | [| _; "map-place-menu" |] ->
       print (Sv_readers.Map_place_menu.probes ~picture:native)
+  | [| _; "pokecenter-icons" |] ->
+      print
+        (Sv_readers.Map_pokecenter_icons.probes ~picture:native
+           ~template:(base Sv_readers.Map_pokecenter_icons.template))
   | [| _; "ride" |] ->
       print
         (Sv_readers.Ride_indicator.probes ~picture:native
@@ -113,4 +119,4 @@ let () =
       prerr_endline
         "usage: write_probe_spec TAG | settings [LANGUAGE] ROW VALUE | \
          map-tutorial [LANGUAGE] | starter | radar | map-region | \
-         map-place-menu | ride | dex-rewards | dex-counts"
+         map-place-menu | pokecenter-icons | ride | dex-rewards | dex-counts"
