@@ -1,13 +1,9 @@
 (** Readers: FireRed's white text box, its advance arrow, and the Yes/No box
     that comes with a question. Ported from the fork's
     Inference/Dialogs/PokemonFRLG_DialogDetector (WhiteDialogDetector,
-    AdvanceWhiteDialogDetector, SelectionDialogDetector); the boxes are theirs,
-    relative to the game picture.
-
-    The box is white inside a light blue frame across the bottom quarter of the
-    screen. Thin probes along its inner right, top and bottom edges must be
-    white, and the frame line above it must not be (a white wall, like the S.S.
-    Anne's hull, is white there too). *)
+    AdvanceWhiteDialogDetector, SelectionDialogDetector); the boxes are theirs.
+    The frame line above the box must not be white, so a white wall (the S.S.
+    Anne's hull) is not a box. *)
 
 val probes : Wire.probe_spec list
 (** Every probe the three readers need. *)
@@ -20,16 +16,13 @@ val yes_no_probes : Wire.probe_spec list
 
 val frame_min_white_sum : float
 (** The frame line counts as white from this channel sum: above the light blue
-    frame's (603-686 measured on Switch and mGBA dialogs), below a white wall's
-    765. {!dialog_up} wants the frame line below it, flat or not: a fade to
-    white leaves the line near white but not flat. *)
+    frame's (603-686), below a white wall's 765. {!dialog_up} wants the line
+    below it, flat or not, so a fade to white is not a box. *)
 
 val min_red_excess : float
-(** The arrow is red: the text area's pixels in the arrow's color range ((164,
-    0, 0) to (255, 114, 87), the fork's) have a mean red channel more than this
-    above both green and blue (the fork's 160). Measured: 207.8 or more with the
-    arrow on Switch and mGBA alike; a box without one has no pixel in range
-    (black text and its grey shadow are outside it). *)
+(** The text area's pixels in the arrow's colour range (the fork's) have a mean
+    red more than this above both green and blue (the fork's 160). The arrow
+    reads 207.8 at least; black text and its shadow are out of range. *)
 
 (** {1 Readers} *)
 
@@ -54,9 +47,7 @@ val yes_no_arrow : Effects.measurements -> bool option
     the caught Pokemon's nickname question). *)
 
 val yes_no_cursor : Effects.measurements -> bool option
-(** {!yes_no_arrow} over the white text box: a {!selection_dialog} whose
-    selection arrow shows, [Some true] on YES and [Some false] on NO; [None]
-    with no Yes/No box or no clear arrow. The arrow is read in the fork's YES
-    and NO arrow boxes (SelectionArrowDetector::arrow_box_for_position) by
-    {!Cursor_column}. Measured on mGBA (Route 16's Cut question): the arrow
-    fills 0.21 of the YES box, the NO box 0.06 (NO's N reaches into it). *)
+(** {!yes_no_arrow} over the white text box: a {!selection_dialog} whose arrow
+    shows, [Some true] on YES and [Some false] on NO; [None] with no Yes/No box
+    or no clear arrow. Read in the fork's arrow boxes
+    (SelectionArrowDetector::arrow_box_for_position) by {!Cursor_column}. *)

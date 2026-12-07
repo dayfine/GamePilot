@@ -1,16 +1,7 @@
-(** Reader: the PC's item storage (PLAYER'S PC, ITEM STORAGE, WITHDRAW ITEM),
-    from one frame. New, not in the fork, which never opens it. Placed from
-    pokefirered item_pc.c ([sWindowTemplates], [ItemPc_BuildListMenuTemplate],
-    [ItemPc_WithdrawMultipleInitWindow]) and measured on mGBA (2026-11-25):
-
-    - the orange "WITHDRAW ITEM" label (window 2 at tile (1, 1)) shows on every
-      screen of it: the list, the item's menu, the quantity box, its messages;
-    - the list's arrow at x 57, rows 16 apart from y 10 (window 0 at (56, 8),
-      cursor_X 1, upText_Y 2), six rows at most;
-    - the quantity box, window 3 at tile (24, 15), with its orange up and down
-      arrows, while WITHDRAW asks how many.
-
-    The item names, counts and the quantity are text
+(** Reader: the PC's item storage (PLAYER'S PC, ITEM STORAGE, WITHDRAW ITEM):
+    its orange label, the list's arrow and the quantity box. New, not in the
+    fork, which never opens it; placed from pokefirered item_pc.c
+    ([sWindowTemplates]). The item names, counts and the quantity are text
     ({!Frlg_text.Item_pc_lines}). *)
 
 val probes : Wire.probe_spec list

@@ -1,18 +1,10 @@
-(** Reader: FireRed/LeafGreen wild-battle HUD probes for the foe and player HP
-    bars and the foe's major status badge.
+(** Reader: the wild battle HUD's foe and player HP bars and the foe's major
+    status badge. GamePilot's own (not in the fork); the badge is read by its
+    colour ([pokefirered] [src/battle_interface.c], [sStatusIconColors]), so it
+    does not depend on the game's language.
 
-    GamePilot's own reader (not in the fork): uses 12 segmented
-    [core.color_stats@1] probes across each 48-pixel GBA HP bar and one
-    [core.color_stats@1] probe over the 20x8 GBA foe status icon slot
-    ([pokefirered] [src/battle_interface.c]: the badge tiles in
-    [graphics/battle_interface/healthbox_elements.png], drawn with
-    [graphics/battle_interface/healthbox.pal] and the status colour from
-    [sStatusIconColors]). Because the status badge is classified from its
-    palette color rather than text, it is independent of game language.
-
-    All three readers are gated by {!Battle_screen.foe_box} or
-    {!Battle_screen.player_box}, so callers must subscribe
-    {!Battle_screen.probes} alongside {!probes}. *)
+    The readers are gated by {!Battle_screen.foe_box} or
+    {!Battle_screen.player_box}: subscribe {!Battle_screen.probes} too. *)
 
 (** Observed major status condition on the wild foe's HP box. *)
 type foe_status =

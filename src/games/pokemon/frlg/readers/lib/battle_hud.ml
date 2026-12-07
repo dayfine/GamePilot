@@ -59,31 +59,23 @@ let status_box = Game_pixels.box { x = 16.; y = 31.; w = 20.; h = 8. }
 let hp_thresh : hp_thresholds =
   { min_chroma = 35.; min_brightness = 115.; max_stddev_sum = 250. }
 
-(* On Switch 1080p, the 20x8 status probe (x 16..36, y 31..39) includes the
-   grey SLP badge with white letters plus cream border (caught sum ~603.6,
-   ch ~36.2; uncaught sum ~628.5, ch ~29.1), while Healthy reads sum ~650.5
-   for caught species and ~746.5 for uncaught species. The cream is
-   yellowish (blue share 0.30 on mGBA, 0.317 on Switch's uncaught box), the
-   FRZ badge's mix bluish (0.349 on mGBA, sum 647 and chroma 24 like the cream
-   otherwise), so Healthy caps blue at their midpoint.
-
-   The yellow PAR badge fills the probe's right 16 columns (x 20..44 in
-   pokefirered), the box's cream its left 4: on mGBA it reads (224.7, 224.5,
-   132.1), red and green shares 0.387 each, blue 0.227, chroma 92.5
-   (fixtures/status.mgba.probes.jsonl, the badge drawn by
-   dev/reader_fixtures/frlg_status_badge.py). Yellow is red and green alike
-   with little blue: no other badge has both (PSN and BRN differ in red and
-   green by 0.07 and more, FRZ and SLP and the cream are 0.30 blue and more).
-   Shifted frames read chroma 80.6, blue 0.243 and red-green gap 0.021 at
-   worst (test_status_readers.ml). *)
+(* The 20x8 status probe (x 16..36, y 31..39) holds the badge and the box's
+   cream border. *)
 let status_thresh : status_thresholds =
   {
+    (* Healthy (cream) reads sum ~650 caught, ~746 uncaught on Switch. *)
     healthy_min_sum = 640.;
     healthy_max_chroma = 65.;
+    (* The cream is yellowish (blue share 0.30-0.317), the FRZ badge bluish
+       (0.349); Healthy caps blue at their midpoint. *)
     healthy_max_b_share = 0.333;
+    (* Grey SLP with white letters reads sum ~604-629, chroma ~29-36. *)
     sleep_min_sum = 260.;
     sleep_max_sum = 638.;
     sleep_max_chroma = 42.;
+    (* PAR's yellow is red and green alike with little blue, which no other
+       badge has; shifted frames read chroma 80.6, gap 0.021, blue 0.243 at
+       worst. *)
     par_min_chroma = 60.;
     par_max_rg_gap = 0.04;
     par_max_b_share = 0.27;

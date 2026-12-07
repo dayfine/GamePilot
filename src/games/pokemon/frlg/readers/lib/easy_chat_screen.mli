@@ -1,19 +1,9 @@
 (** Reader: where the cursor is in the Easy Chat editor's lower panel (the mail
-    editor, pokefirered easy_chat_2.c and easy_chat_3.c). Not in the fork, which
-    never writes a message. Made from mGBA frames of the ? Mail (Route 4 Pokémon
-    Center, 2026-11-25), in GBA pixels:
-
-    - the group grid (A on a field): two columns of group names, four rows shown
-      16 apart; the selected group sits in a red rectangle (x 17-98 or 101-182,
-      y 88 + 16 row to 103 + 16 row; red (239, 82, 82) and (255, 0, 0)).
-      {!group_cell} finds the rectangle by its left edge.
-    - the word list (A on a group): two columns of words, four rows shown; a
-      dark arrow left of the selected word (x 22-27 or 123-128, it bobs a
-      pixel), as the menus' ({!Cursor_column}). {!word_cell} finds it.
-
-    The names and words themselves are read with templates
-    ({!Frlg_text.Text_lines.easy_chat_group_cell},
-    {!Frlg_text.Text_lines.easy_chat_word_cell}). *)
+    editor, pokefirered easy_chat_2.c and easy_chat_3.c): the group grid's red
+    rectangle, or the word list's arrow. Not in the fork, which never writes a
+    message. The names and words are read by
+    {!Frlg_text.Text_lines.easy_chat_group_cell} and
+    {!Frlg_text.Text_lines.easy_chat_word_cell}. *)
 
 type cell = { row : int; col : int }
 (** A shown row (0..3, top first) and column (0 left, 1 right). *)
