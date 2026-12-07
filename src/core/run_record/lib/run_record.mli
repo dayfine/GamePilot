@@ -66,6 +66,10 @@ type info = {
 type ending = { result : string; at : string; reason : string }
 (** [result]: pass or fail. *)
 
+val outcome_of_run_json : Yojson.Safe.t -> (string * ending) option
+(** A finished run's checkpoint and ending, read from its run.json; none while
+    it has no [result] (the run goes on, or it died). *)
+
 val now_ms : unit -> int
 (** Unix ms. *)
 

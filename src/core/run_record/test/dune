@@ -9,3 +9,10 @@
  (libraries ounit2 matchers gamepilot.run_record)
  (preprocess
   (pps ppx_deriving.show ppx_test_matcher)))
+
+(test
+ (name test_run_outcome)
+ (modules test_run_outcome)
+ (libraries ounit2 matchers yojson gamepilot.run_record)
+ (preprocess
+  (pps ppx_deriving.show ppx_test_matcher)))
