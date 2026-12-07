@@ -216,6 +216,30 @@ let test_flee_backs_out_of_move_menu _ =
   (* Up to Run on the move menu does nothing: B backs out, then A runs. *)
   assert_that (after three_turns pressed) (buttons [ "Up"; "B"; "A" ])
 
+let no_waits = List.filter (fun b -> b <> "wait")
+let unknown = List.init 20 (fun _ -> blank)
+
+(* A move menu the reader misses (04.01 testing-5): after 5 s of a screen no
+   reader knows, B backs out to the battle menu, read again. *)
+let test_unknown_screen_gets_b _ =
+  let res, pressed, _ = check ((menu 0 :: unknown) @ [ overworld ]) in
+  assert_that res battle_over;
+  assert_that (first 2 (no_waits pressed)) (buttons [ "A"; "B" ]);
+  assert_that
+    (List.length (List.filter (fun b -> b = "wait") pressed) >= 12)
+    (equal_to true)
+
+let test_flee_backs_out_of_unknown_screen _ =
+  let res, pressed, _ =
+    check
+      (attack_turn @ attack_turn @ attack_turn @ (menu 0 :: unknown)
+      @ [ menu 3; overworld ])
+  in
+  assert_that res battle_over;
+  assert_that
+    (no_waits (after three_turns pressed))
+    (buttons [ "Up"; "B"; "A" ])
+
 let test_call_is_gone_through_with_b _ =
   let res, pressed, lines =
     check ~ride:true (List.init 80 (fun _ -> dialog) @ [ overworld ])
@@ -288,6 +312,10 @@ let () =
            >:: test_dialog_on_the_walk_gets_b;
            "a flee backs out of the move menu with B"
            >:: test_flee_backs_out_of_move_menu;
+           "a screen no reader knows gets B after 5 s"
+           >:: test_unknown_screen_gets_b;
+           "a flee backs out of a screen no reader knows"
+           >:: test_flee_backs_out_of_unknown_screen;
            "clear ends a battle that blocks the save"
            >:: test_clear_ends_a_battle_that_blocks_the_save;
            "clear with no battle fails" >:: test_clear_with_no_battle_fails;

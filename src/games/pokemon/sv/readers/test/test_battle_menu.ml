@@ -106,6 +106,25 @@ let test_flash_over_floor_rejected _ =
     (Battle_menu.read (measurements_of_slots (flash_yellow :: floor_rows)))
     is_none
 
+(* The Run row by Klawf's road (03.03 testing-3, Violet, 2026-12-07) over the
+   Pokémon's outline: dim but textured. Read under a steady yellow row, not
+   under a fading one, and never when the row is bright (grass). *)
+let outline_row = stats (78.4, 82.7, 101.6) 10.2
+
+let test_unread_row _ =
+  assert_that
+    (Battle_menu.read
+       (measurements_of_slots [ yellow; navy; navy; outline_row ]))
+    (is_some_and (equal_to ~printer:string_of_int 0));
+  assert_that
+    (Battle_menu.read
+       (measurements_of_slots [ flash_yellow; navy; navy; outline_row ]))
+    is_none;
+  assert_that
+    (Battle_menu.read
+       (measurements_of_slots [ yellow; navy; outline_row; outline_row ]))
+    is_none
+
 let test_gym_floor_rejected _ =
   assert_that
     (Battle_menu.read
@@ -117,6 +136,7 @@ let fixture name =
 
 let frame_name path = Filename.remove_extension (Filename.basename path)
 
+(* Each frame's action menu and move menu. *)
 let expected =
   [
     ("scarlet-sand-wild-a", Some 0);
@@ -127,8 +147,13 @@ let expected =
     ("violet-field-menu", Some 0);
     ("violet-katy-floor", None);
     ("scarlet-sand-overworld", None);
+    ("scarlet-sand-moves", None);
+    ("violet-klawf-road-menu", Some 0);
   ]
 
+(* The move menu over orange sand (04.01 testing-5's failure frame, Scarlet,
+   2026-12-07): rows (86, 76, 72), grey as the action menu's there. *)
+let expected_move = [ ("scarlet-sand-moves", Some 0) ]
 let frames = fixture "battle-menu"
 let shifted = fixture "battle-menu.shifted"
 let measurements probes : Effects.measurements = { seq = 1; t_ms = 0.; probes }
@@ -146,57 +171,83 @@ let frame_case ~move_menu (path, probes) =
   assert_that
     (List.assoc_opt (frame_name path) expected)
     (is_some_and (equal_to ~printer:slot_printer (Battle_menu.read m)));
-  if move_menu then assert_that (Battle_move_menu.read m) is_none
+  if move_menu || List.mem_assoc (frame_name path) expected_move then
+    assert_that
+      (Option.join (List.assoc_opt (frame_name path) expected_move))
+      (equal_to ~printer:slot_printer (Battle_move_menu.read m))
 
-(* The unselected rows of the sand frames, raw and shifted, against the dark,
-   even rows' limits: the brightest channel (limit 125), the channels' spread
-   (limit 32) and the stddevs' sum (limit 15); and their selected row against
-   a steady yellow's (blue at most 30, stddevs at most 29.5). *)
+(* The probes [id_prefix.slot] for [slots] of every frame, raw and shifted,
+   whose name starts with [frame]. *)
+let probe_stats ~frame ~id_prefix slots =
+  List.concat_map
+    (fun (path, probes) ->
+      if String.starts_with ~prefix:frame (frame_name path) then
+        List.filter_map
+          (fun slot ->
+            Switch.Solid_color.stats (measurements probes)
+              (Printf.sprintf "%s.%d" id_prefix slot))
+          slots
+      else [])
+    (frames @ shifted)
+
+let most f rows =
+  List.fold_left
+    (fun a (s : Switch.Solid_color.stats) -> Float.max a (f s))
+    0. rows
+
+let hi (c : Wire.rgb) = Float.max c.r (Float.max c.g c.b)
+let lo (c : Wire.rgb) = Float.min c.r (Float.min c.g c.b)
+let stddev_sum (s : Switch.Solid_color.stats) = Switch.Solid_color.sum s.stddev
+
+(* Dark, even rows against their limits: the brightest channel (limit 125),
+   the channels' spread (limit 32) and the stddevs' sum (limit 15). *)
+let print_dark_rows label rows =
+  Printf.printf
+    "%s: brightest channel <= %.1f (limit 125), spread <= %.1f (limit 32), \
+     stddev sum <= %.1f (limit 15)\n"
+    label
+    (most (fun s -> hi s.mean) rows)
+    (most (fun s -> hi s.mean -. lo s.mean) rows)
+    (most stddev_sum rows)
+
+(* A selected row against a steady yellow's limits (blue at most 30, stddevs
+   at most 29.5). *)
+let print_steady label rows =
+  Printf.printf
+    "%s: selected blue <= %.1f (limit 30), selected stddev sum <= %.1f (limit \
+     29.5)\n"
+    label
+    (most (fun s -> s.mean.b) rows)
+    (most stddev_sum rows)
+
+let rows_of frames_name id_prefix slots =
+  probe_stats ~frame:frames_name ~id_prefix slots
+
+(* The sand frames' action menus, raw and shifted (ten each). *)
 let headroom _ =
-  let rows =
-    List.concat_map
-      (fun (path, probes) ->
-        if String.starts_with ~prefix:"scarlet-sand-wild" (frame_name path) then
-          List.filter_map
-            (fun slot ->
-              Switch.Solid_color.stats (measurements probes)
-                (Printf.sprintf "sv.battle_menu.%d" slot))
-            [ 1; 2; 3 ]
-        else [])
-      (frames @ shifted)
-  in
-  let most f =
-    List.fold_left
-      (fun a (s : Switch.Solid_color.stats) -> Float.max a (f s))
-      0. rows
-  in
-  let hi (c : Wire.rgb) = Float.max c.r (Float.max c.g c.b)
-  and lo (c : Wire.rgb) = Float.min c.r (Float.min c.g c.b) in
-  let selected =
-    List.filter_map
-      (fun (path, probes) ->
-        if String.starts_with ~prefix:"scarlet-sand-wild" (frame_name path) then
-          Switch.Solid_color.stats (measurements probes) "sv.battle_menu.0"
-        else None)
-      (frames @ shifted)
-  in
-  let most_selected f =
-    List.fold_left
-      (fun a (s : Switch.Solid_color.stats) -> Float.max a (f s))
-      0. selected
-  in
-  Printf.printf
-    "battle menu over sand: selected blue <= %.1f (limit 30), selected stddev \
-     sum <= %.1f (limit 29.5)\n"
-    (most_selected (fun s -> s.mean.b))
-    (most_selected (fun s -> Switch.Solid_color.sum s.stddev));
-  Printf.printf
-    "battle menu over sand: brightest channel <= %.1f (limit 125), spread <= \
-     %.1f (limit 32), stddev sum <= %.1f (limit 15)\n"
-    (most (fun s -> hi s.mean))
-    (most (fun s -> hi s.mean -. lo s.mean))
-    (most (fun s -> Switch.Solid_color.sum s.stddev));
+  let rows = rows_of "scarlet-sand-wild" "sv.battle_menu" [ 1; 2; 3 ] in
+  print_steady "battle menu over sand"
+    (rows_of "scarlet-sand-wild" "sv.battle_menu" [ 0 ]);
+  print_dark_rows "battle menu over sand" rows;
   assert_that (List.length rows) (equal_to ~printer:string_of_int (3 * 2 * 10))
+
+(* The move menu over orange sand, and the action menu by Klawf's road whose
+   Run row lies over the Pokémon's outline (unread: it must stay dim, no
+   channel over 125, under a steady yellow row). *)
+let headroom_moves_and_unread_row _ =
+  let moves = rows_of "scarlet-sand-moves" "sv.battle_move_menu" [ 1; 2; 3 ] in
+  print_dark_rows "move menu over sand" moves;
+  print_dark_rows "battle menu by Klawf's road"
+    (rows_of "violet-klawf-road-menu" "sv.battle_menu" [ 1; 2 ]);
+  print_steady "battle menu by Klawf's road"
+    (rows_of "violet-klawf-road-menu" "sv.battle_menu" [ 0 ]);
+  Printf.printf
+    "battle menu by Klawf's road: unread row's brightest channel <= %.1f \
+     (limit 125)\n"
+    (most
+       (fun s -> hi s.mean)
+       (rows_of "violet-klawf-road-menu" "sv.battle_menu" [ 3 ]));
+  assert_that (List.length moves) (equal_to ~printer:string_of_int (3 * 10))
 
 let () =
   run_test_tt_main
@@ -213,6 +264,9 @@ let () =
            "rejects non-battle combinations" >:: test_non_battle_rejected;
            "every frame has an expectation" >:: every_frame_expected;
            "headroom" >:: headroom;
+           "headroom of the move menu and an unread row"
+           >:: headroom_moves_and_unread_row;
+           "one dim unread row under a steady yellow" >:: test_unread_row;
          ]
          @ List.map (frame_case ~move_menu:true) frames
          @ List.map (frame_case ~move_menu:false) shifted)

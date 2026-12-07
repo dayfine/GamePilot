@@ -14,5 +14,6 @@ val row_id : int -> string
 
 val read : Effects.measurements -> int option
 (** [Some slot] ([0] Battle, [1] Pokémon, [2] Bag, [3] Run) when exactly one row
-    is bright yellow and the other three are solid dark navy; [None] otherwise.
-*)
+    is bright yellow and the other three are solid dark navy (or dark and even);
+    one of the three may read neither (a Pokémon's outline behind its
+    translucent row) when the yellow row is steady; [None] otherwise. *)

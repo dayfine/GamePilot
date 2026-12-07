@@ -9,7 +9,7 @@ let layout : Battle_slot_menu.layout =
     row_pitch = 124;
     navy_stddev_max = 30.;
     min_navy = 1;
-    require_all_rows = false;
+    unread_rows_need_steady = false;
     require_slot_0 = false;
     dark_even_rows = false;
   }

@@ -78,7 +78,10 @@
 # Three)'s orange sand, the two 1080p failure frames of 99.91 testing-48 and
 # 49, 2026-12-06, and 640-wide run frames: Scarlet's menu in the Olive Roll
 # arena and on its rainy ground, Violet's in Cortondo's gym and a field, and
-# no menu over Katy's floor and the sand; PNG, each redacted to the probed
+# no menu over Katy's floor and the sand, and two 1080p failure frames of
+# 2026-12-07: Scarlet's move menu over the sand (04.01 testing-5) and
+# Violet's action menu by Klawf's road whose Run row lies over the Pokémon's
+# outline (03.03 testing-3); PNG, each redacted to the probed
 # boxes by redact_frame.py with KEEP 'sv\.battle_') probed with Battle_menu's
 # and Battle_move_menu's rows (write_probe_spec.exe battle-menu), shifted as
 # the radar's. And fixtures/evolution.probes.jsonl and its

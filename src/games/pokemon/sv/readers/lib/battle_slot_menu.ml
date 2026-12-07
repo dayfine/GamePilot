@@ -8,7 +8,7 @@ type layout = {
   row_pitch : int;
   navy_stddev_max : float;
   min_navy : int;
-  require_all_rows : bool;
+  unread_rows_need_steady : bool;
   require_slot_0 : bool;
   dark_even_rows : bool;
 }
@@ -126,33 +126,59 @@ let is_fading_over_floor layout slots slot =
       && Array.exists (is_tinted_dark_row layout) slots
   | None -> false
 
-let is_row layout = function
-  | Some s -> is_selected s || is_unselected layout s
+(* Slot 0 of the move menu sits on the floor above the action menu, so it
+   must read yellow or navy: a dark, even floor there is not a row. *)
+let is_strict_row layout = function
+  | Some s -> is_selected s || is_navy_row layout s
   | None -> false
 
+(* A row the probe cannot read is still dim: no channel brighter than a dark,
+   even row's. *)
+let is_dim (s : Switch.Solid_color.stats) =
+  Float.max s.mean.r (Float.max s.mean.g s.mean.b) <= dark.channel_max
+
+type scanned = { selected : int option; rows : int; unread : int }
+
+let take_selected acc idx =
+  match acc.selected with
+  | None -> Some { acc with selected = Some idx }
+  | Some _ -> None
+
+(* One slot's part of the scan: [None] when it rules the menu out. *)
+let scan_slot layout acc idx = function
+  | Some s when is_selected s -> take_selected acc idx
+  | Some s when is_unselected layout s -> Some { acc with rows = acc.rows + 1 }
+  | _ when not layout.unread_rows_need_steady -> Some acc
+  | Some s when is_dim s -> Some { acc with unread = acc.unread + 1 }
+  | _ -> None
+
 let scan layout slots =
-  let rec go idx selected navy =
-    if idx >= layout.slot_count then
-      if navy >= layout.min_navy then selected else None
-    else
-      match slots.(idx) with
-      | Some s when is_selected s -> (
-          match selected with
-          | None -> go (idx + 1) (Some idx) navy
-          | Some _ -> None)
-      | Some s when is_unselected layout s -> go (idx + 1) selected (navy + 1)
-      | _ when layout.require_all_rows -> None
-      | _ -> go (idx + 1) selected navy
+  let rec go idx acc =
+    if idx >= layout.slot_count then Some acc
+    else Option.bind (scan_slot layout acc idx slots.(idx)) (go (idx + 1))
   in
-  go 0 None 0
+  go 0 { selected = None; rows = 0; unread = 0 }
+
+(* A row the probe cannot read (a high-contrast edge of the scene behind the
+   translucent row, as a Pokémon's outline against sand) is let through, with
+   [unread_rows_need_steady], only under a steady yellow row: a menu fading in
+   or flashing out is never read with a row missing. *)
+let accepts layout slots = function
+  | Some { selected = Some slot; rows; unread } ->
+      rows >= layout.min_navy
+      && ((not layout.unread_rows_need_steady)
+         || unread = 0
+         || Option.fold ~none:false ~some:is_steady slots.(slot))
+      && not (is_fading_over_floor layout slots slot)
+  | _ -> false
 
 let read layout m =
   let slots =
     Array.init layout.slot_count (fun slot ->
         Switch.Solid_color.stats m (id_of layout slot))
   in
-  if layout.require_slot_0 && not (is_row layout slots.(0)) then None
-  else
-    match scan layout slots with
-    | Some slot when is_fading_over_floor layout slots slot -> None
-    | read -> read
+  let scanned = scan layout slots in
+  if layout.require_slot_0 && not (is_strict_row layout slots.(0)) then None
+  else if accepts layout slots scanned then
+    Option.bind scanned (fun s -> s.selected)
+  else None
