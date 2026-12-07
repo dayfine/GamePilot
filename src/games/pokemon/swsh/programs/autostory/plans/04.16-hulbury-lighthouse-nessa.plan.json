@@ -92,13 +92,40 @@
       {
         "id": "to_pier_corner_again",
         "kind": "walk",
-        "why": "The same heading again, so a walk the jogger stopped short reaches the corner; one that already did stops at once.",
+        "why": "The same heading again, after a pause for the jogger to run past, so a walk he stopped short reaches the corner; one that already did stops at once.",
         "args": {
           "legs": [
             [120, 9000]
           ],
           "end": "wall",
-          "style": "steer"
+          "style": "steer",
+          "wait_before_ms": 1500
+        }
+      },
+      {
+        "id": "to_pier_corner_third",
+        "kind": "walk",
+        "why": "The same heading a third time, after a pause for the jogger to run past, so a walk he stopped short reaches the corner; one that already did stops at once.",
+        "args": {
+          "legs": [
+            [120, 9000]
+          ],
+          "end": "wall",
+          "style": "steer",
+          "wait_before_ms": 1500
+        }
+      },
+      {
+        "id": "to_pier_corner_fourth",
+        "kind": "walk",
+        "why": "The same heading a fourth time, after a pause for the jogger to run past, so a walk he stopped short reaches the corner; one that already did stops at once.",
+        "args": {
+          "legs": [
+            [120, 9000]
+          ],
+          "end": "wall",
+          "style": "steer",
+          "wait_before_ms": 1500
         }
       },
       {
@@ -107,7 +134,7 @@
         "why": "North along the pier's east railing until Nessa, standing at it, stops the player behind her.",
         "args": {
           "legs": [
-            [0, 2000]
+            [0, 1500]
           ],
           "end": "wall",
           "style": "steer"

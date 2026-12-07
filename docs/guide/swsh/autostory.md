@@ -97,7 +97,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.15-hulbury-oleana | Route 5 into Hulbury and Oleana's greeting |
 | 04.16-hulbury-lighthouse-nessa | Find Nessa by Hulbury's lighthouse |
 
-<!-- plans: 6ca2cc8c128d -->
+<!-- plans: 84120a172fb0 -->
 <!-- /generated -->
 
 ## When it stops
