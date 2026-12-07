@@ -10,4 +10,5 @@ val probes : picture:Wire.box -> Wire.probe_spec list
 val read : Effects.measurements -> int option
 (** [Some slot] ([0..3]) when slot 0 is a valid move row (yellow or navy),
     exactly one move row is bright yellow, and at least one other row is solid
-    dark navy; [None] otherwise. *)
+    dark navy, or dark and even as the rows over orange sand read; [None]
+    otherwise. *)

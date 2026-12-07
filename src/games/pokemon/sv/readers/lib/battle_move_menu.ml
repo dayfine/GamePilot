@@ -9,9 +9,9 @@ let layout : Battle_slot_menu.layout =
     row_pitch = 110;
     navy_stddev_max = 55.;
     min_navy = 1;
-    require_all_rows = false;
+    unread_rows_need_steady = false;
     require_slot_0 = true;
-    dark_even_rows = false;
+    dark_even_rows = true;
   }
 
 let probes ~picture = Battle_slot_menu.probes layout ~picture

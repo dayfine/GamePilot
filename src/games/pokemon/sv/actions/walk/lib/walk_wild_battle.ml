@@ -25,6 +25,10 @@ let ms_per_s = 1000
 let fight_turn_limit = 3
 let step_wait_ms = 400
 
+(* B after this long on a screen no reader knows: it backs out of a move menu
+   the reader misses and does nothing during a turn's animations. *)
+let unknown_screen_ms = 5_000
+
 let step_toward_run steps slot =
   if slot = run_slot then Input.press steps.submit Wire.A
   else if slot = 0 then Input.press steps.submit Wire.Up
@@ -41,12 +45,18 @@ let step_toward_move steps slot =
   else if slot < trapped_move then Input.press steps.submit Wire.Down
   else Input.press steps.submit Wire.Up
 
-(* One step of the flee off the battle menu: B backs out of the move menu and
-   through dialog (A could answer yes to "learn a new move?"). *)
-let flee_off_menu steps s =
-  if Option.is_some (steps.read_move_slot ()) || s.dialog then
-    Input.press steps.submit Wire.B
-  else Input.wait steps.submit step_wait_ms
+(* One step off the battle menu: [on_moves] on the move menu, B through
+   dialog (A could answer yes to "learn a new move?") and unknown screens.
+   Returns when a button was last pressed. *)
+let off_menu steps s ~on_moves ~pressed_at =
+  let unknown = steps.now () -. pressed_at >= float_of_int unknown_screen_ms in
+  match steps.read_move_slot () with
+  | Some _ -> Input.press steps.submit on_moves |> steps.now
+  | None when s.dialog || unknown ->
+      Input.press steps.submit Wire.B |> steps.now
+  | None ->
+      Input.wait steps.submit step_wait_ms;
+      pressed_at
 
 (* One step of a trapped fight: Fight on the battle menu, [trapped_move] on
    the move menu, B through the turn's lines. *)
@@ -86,8 +96,15 @@ let trapped steps =
 
 (* [runs]: times the battle menu came back after a Run; [ran]: Run was
    pressed and the menu has not come back yet; [left]: the menu has gone since
-   that Run, so a menu still on screen right after the press is not a return. *)
-type flee = { runs : int; ran : bool; left : bool; deadline : float }
+   that Run, so a menu still on screen right after the press is not a return;
+   [pressed_at]: when a button was last pressed. *)
+type flee = {
+  runs : int;
+  ran : bool;
+  left : bool;
+  deadline : float;
+  pressed_at : float;
+}
 
 let returned f = f.ran && f.left
 
@@ -101,8 +118,10 @@ let rec flee_until_overworld steps f =
     match steps.read_battle_slot () with
     | Some slot -> flee_on_menu steps f slot
     | None ->
-        flee_off_menu steps s;
-        flee_until_overworld steps { f with left = f.ran }
+        let pressed_at =
+          off_menu steps s ~on_moves:Wire.B ~pressed_at:f.pressed_at
+        in
+        flee_until_overworld steps { f with left = f.ran; pressed_at }
 
 and flee_on_menu steps f slot =
   let runs = if returned f then f.runs + 1 else f.runs in
@@ -110,7 +129,8 @@ and flee_on_menu steps f slot =
   else (
     step_toward_run steps slot;
     let ran = slot = run_slot || (f.ran && not f.left) in
-    flee_until_overworld steps { f with runs; ran; left = false })
+    flee_until_overworld steps
+      { f with runs; ran; left = false; pressed_at = steps.now () })
 
 let flee steps =
   flee_until_overworld steps
@@ -119,6 +139,7 @@ let flee steps =
       ran = false;
       left = false;
       deadline = steps.now () +. float_of_int flee_limit_ms;
+      pressed_at = steps.now ();
     }
 
 let step_toward_fight steps slot =
@@ -126,14 +147,12 @@ let step_toward_fight steps slot =
   else if slot = run_slot then Input.press steps.submit Wire.Down
   else Input.press steps.submit Wire.Up
 
-(* One step of the fight that is not on the battle menu. *)
-let fight_off_menu steps s =
-  if Option.is_some (steps.read_move_slot ()) then
-    Input.press steps.submit Wire.A
-  else if s.dialog then Input.press steps.submit Wire.B
-  else Input.wait steps.submit step_wait_ms
-
-type fight = { turns : int; on_menu : bool; deadline : float }
+type fight = {
+  turns : int;
+  on_menu : bool;
+  deadline : float;
+  pressed_at : float;
+}
 
 let give_up steps reason =
   steps.log (reason ^ "; fleeing.");
@@ -165,7 +184,8 @@ let rec fight_on_menu steps f slot =
       (Printf.sprintf "wild battle not won in %d turns" fight_turn_limit)
   else (
     step_toward_fight steps slot;
-    fight_until_overworld steps { f with turns; on_menu = true })
+    fight_until_overworld steps
+      { f with turns; on_menu = true; pressed_at = steps.now () })
 
 and fight_until_overworld steps f =
   let s = steps.read_screen () in
@@ -178,8 +198,10 @@ and fight_until_overworld steps f =
     match steps.read_battle_slot () with
     | Some slot -> fight_on_menu steps f slot
     | None ->
-        fight_off_menu steps s;
-        fight_until_overworld steps { f with on_menu = false }
+        let pressed_at =
+          off_menu steps s ~on_moves:Wire.A ~pressed_at:f.pressed_at
+        in
+        fight_until_overworld steps { f with on_menu = false; pressed_at }
 
 let fight steps =
   fight_until_overworld steps
@@ -187,6 +209,7 @@ let fight steps =
       turns = 0;
       on_menu = false;
       deadline = steps.now () +. float_of_int fight_limit_ms;
+      pressed_at = steps.now ();
     }
 
 let battle steps =
