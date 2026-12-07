@@ -363,6 +363,26 @@ let test_talk_longer_wait_catches_slow_open _ =
   assert_that result is_ok_unit;
   assert_that (closed ()) (equal_to ~printer:string_of_int 1)
 
+let test_await_scene_presses_nothing_before_text _ =
+  let screens = slow_open_screens @ [ dialog_screen; battle_screen 0 ] in
+  let steps, pressed, _closed = fake_game_steps screens in
+  let result =
+    Mash.await_scene ~until_battle:true ~open_timeout_ms:slow_open_timeout_ms
+      steps ~timeout_ms:long_timeout_ms
+  in
+  assert_that result is_ok_unit;
+  (* Only the A through the dialog once it shows. *)
+  assert_that (pressed ()) (equal_to ~printer:button_list_printer [ Wire.A ])
+
+let test_await_scene_fails_without_text _ =
+  let steps, pressed, _closed = fake_game_steps [] in
+  let result =
+    Mash.await_scene ~until_battle:true ~open_timeout_ms:slow_open_timeout_ms
+      steps ~timeout_ms:long_timeout_ms
+  in
+  assert_failure_code "scene_no_text" result;
+  assert_that (pressed ()) (equal_to ~printer:button_list_printer [])
+
 (* Gym_switch's steps over [fake_game_steps]: [tilt] stands in for the stick and
    records each (heading, ms) tilt instead of moving the player. *)
 let switch_steps mash =
@@ -447,6 +467,10 @@ let () =
            "flee trainer fallback" >:: test_flee_trainer_fallback;
            "talk until battle stops at battle"
            >:: test_talk_until_battle_stops_at_battle;
+           "await_scene presses nothing before text"
+           >:: test_await_scene_presses_nothing_before_text;
+           "await_scene fails without text"
+           >:: test_await_scene_fails_without_text;
            "talk until battle rejects overworld"
            >:: test_talk_until_battle_rejects_overworld;
            "talk until battle rejects open main menu"

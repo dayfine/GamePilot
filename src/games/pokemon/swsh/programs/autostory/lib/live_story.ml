@@ -175,6 +175,14 @@ let talk_until_battle ~log mash_steps _ args =
         { face; talk = talk_to_battle mash_steps; log }
         ~faces
 
+(* A scene can take the camera well before its first line shows. *)
+let scene_open_timeout_ms = 15_000
+
+let await_battle mash_steps _ _ =
+  Mash_control.await_scene ~until_battle:true
+    ~open_timeout_ms:scene_open_timeout_ms mash_steps
+    ~timeout_ms:default_mash_timeout_ms
+
 let uniform_timeout_ms = 120_000
 
 let run_uniform_number ~picture ~log _ _ =
@@ -207,6 +215,7 @@ let game_actions ~options ~picture ~log ~menu_steps ~options_steps ~mash_steps
     ("enter_uniform_number", run_uniform_number ~picture ~log);
     ("catch_wild", run_catch_wild mash_steps);
     ("talk_until_battle", talk_until_battle ~log mash_steps);
+    ("await_battle", await_battle mash_steps);
     ("fly_taxi", Live_taxi.action ~log menu_steps mash_steps);
     ( "verify_crown_tundra",
       crown_tundra_action Verify_crown_tundra.run station_steps );
