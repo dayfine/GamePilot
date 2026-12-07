@@ -15,7 +15,7 @@ type screen = {
   place_menu : Sv_readers.Map_place_menu.t;
       (** {!Sv_readers.Map_place_menu.read}: the menu A opens at the map's
           cursor. *)
-  dialog : bool;  (** {!Sv_readers.Dialog_box.read} shows a dialog box. *)
+  dialog : Sv_readers.Dialog_box.t;  (** {!Sv_readers.Dialog_box.read}. *)
 }
 (** What the menu steps read. *)
 

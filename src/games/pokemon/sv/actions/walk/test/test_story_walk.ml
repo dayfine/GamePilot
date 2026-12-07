@@ -590,7 +590,7 @@ let dismount_event ?scene ~riding ~sends _ =
   assert_that (WT.dismount steps ~name:"get_off_ride") (equal_to (Ok ()));
   assert_that !sent (equal_to ~printer:sent_printer sends)
 
-(* A scene the game starts during a ride walk's stick (Klawf's second, 02.35):
+(* A scene the game starts during a ride walk's stick:
    the change at its end meets the dialog box, not the main menu. The walk is
    done with no B and no Plus, the box left for the plan's next event. *)
 let scene_ends_walk _ =

@@ -6,7 +6,7 @@ type screen = {
   map : Sv_readers.Map_screen.t;
   map_region : Sv_readers.Map_region.t option;
   place_menu : Sv_readers.Map_place_menu.t;
-  dialog : bool;
+  dialog : Sv_readers.Dialog_box.t;
 }
 
 type game_steps = {
@@ -61,7 +61,7 @@ type opened = Menu_opened | Dialog_shown
    [on_dialog]. *)
 let opened_by ~on_dialog s =
   if s.menu_open then Some Menu_opened
-  else if on_dialog && s.dialog then Some Dialog_shown
+  else if on_dialog && s.dialog <> No_dialog then Some Dialog_shown
   else None
 
 (* The fork's loop: X again whenever the overworld shows, until the menu. *)

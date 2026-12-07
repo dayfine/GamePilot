@@ -21,7 +21,8 @@ type outcome =
   | Ready  (** The player travels as asked, or as tracked. *)
   | Talk_started
       (** A dialog box showed instead of the main menu (a talk or a scene the
-          game started): nothing pressed after it, the box left on screen. *)
+          game started): nothing pressed after it, the box left on screen. A
+          walk ends there, done. *)
 
 val change :
   game_steps ->

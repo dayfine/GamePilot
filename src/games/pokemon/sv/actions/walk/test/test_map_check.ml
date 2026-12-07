@@ -44,7 +44,7 @@ let fake_game ?(opens = true) ?(view = Sv_readers.Map_screen.Fixed)
       map = (if !stage = Map then !shown else Not_shown);
       map_region = None;
       place_menu = No_menu;
-      dialog = false;
+      dialog = No_dialog;
     }
   in
   let read_position ~around:_ : Position.match_result option =

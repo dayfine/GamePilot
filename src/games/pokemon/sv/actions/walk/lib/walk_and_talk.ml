@@ -56,8 +56,7 @@ let log steps ~name line = steps.log ("SV " ^ name ^ ": " ^ line)
 
 let menu_screen ~no_dialog (s : screen) : Overworld_menu.screen =
   let overworld = s.overworld && ((not no_dialog) || s.dialog = No_dialog) in
-  let { menu_open; map; map_region; place_menu; _ } = s in
-  let dialog = s.dialog <> No_dialog in
+  let { menu_open; map; map_region; place_menu; dialog; _ } = s in
   { overworld; menu_open; map; map_region; place_menu; dialog }
 
 let menu_steps ?(no_dialog = false) steps ~name : Overworld_menu.game_steps =
@@ -253,7 +252,8 @@ let walk_on steps ~name ~travel ~ends_on_foot
   if recenter then Camera_turn.recenter (turn_steps steps ~name);
   let* () = play_path steps ~name ~by ~until path in
   let* () = finish_walk steps ~name until in
-  (* A door puts the player on foot (no ride indoors); a battle gets no Plus. *)
+  (* Through a door the game puts the player on foot: no ride indoors. In a
+     battle, no Plus. *)
   let after : Walk.travel = if until = Some Enter_door then On_foot else by in
   let off = ends_on_foot && until <> Some Battle in
   let last : Walk.travel = if off then On_foot else after in
