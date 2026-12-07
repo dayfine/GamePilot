@@ -24,11 +24,13 @@ val detached :
 (** Starts [exe] with {!argv} detached, under a new session ID; the ID and the
     file its output goes to ([<runs_dir>/.detached/<ID>.out]). *)
 
-val wait_for_daemon :
-  root:string ->
-  string ->
-  timeout_s:float ->
-  Console_claim.Claim_record.holder option
+(** How a session's start ended. *)
+type started =
+  | Up of Console_claim.Claim_record.holder  (** its claim names a daemon *)
+  | Taken of Console_claim.Claim_record.holder
+      (** a run took the console first *)
+  | Timed_out  (** no daemon by then *)
+
+val wait_for_daemon : root:string -> string -> timeout_s:float -> started
 (** The console's session once its claim names a daemon, polled until
-    [timeout_s]; [None] when none did by then, or another kind of holder took
-    the console. *)
+    [timeout_s]. *)

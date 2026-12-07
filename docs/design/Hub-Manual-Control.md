@@ -43,7 +43,9 @@ console's claim (`claim.json`: the daemon's RPC port on 127.0.0.1, its watch por
   `gamepilot console watch --console ID`, or later the hub's restorer): the hub drives that daemon
   and leaves the session running when the person leaves.
 - **The console is Free**: the hub starts a session for the person, detached, as Launch starts a
-  run: `gamepilot console watch --console ID` (with the hub's `--listen` and runs folder), with
+  run: `gamepilot console watch --console ID --foreground` (with the hub's `--listen` and runs
+  folder; `--foreground` since `Console-Watch-Session.md` phase 1, so the hub follows the session's
+  own PID), with
   `GAMEPILOT_RUN_ID=hub-manual-<console>-<time>` so its claim names it as the hub's manual session.
   The session takes any free RPC port (`--port 0`; the claim names it). The hub waits for the claim
   to name a daemon (the page shows "starting"), then drives it. A session that ends before its

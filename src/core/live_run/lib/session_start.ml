@@ -31,12 +31,14 @@ let detached ~exe ~runs_dir ~console flags =
 
 let poll_s = 0.2
 
+type started = Up of R.holder | Taken of R.holder | Timed_out
+
 let rec wait_until ~root key deadline =
   match Claim.read ~root key with
   | Claim.Held { holder = { kind = R.Session; daemon = Some _; _ } as h; _ } ->
-      Some h
-  | Claim.Held { holder = { kind = R.Run; _ }; _ } -> None
-  | _ when Unix.gettimeofday () > deadline -> None
+      Up h
+  | Claim.Held { holder = { kind = R.Run; _ } as h; _ } -> Taken h
+  | _ when Unix.gettimeofday () > deadline -> Timed_out
   | _ ->
       Unix.sleepf poll_s;
       wait_until ~root key deadline

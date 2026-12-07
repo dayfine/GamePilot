@@ -153,6 +153,11 @@ let rec without_console = function
   | a :: rest -> a :: without_console rest
   | [] -> []
 
+let held_by key (h : R.holder) =
+  Console_hold.busy_exit
+    (Printf.sprintf "console %s is held by %s %s (%s)" key (R.kind_name h.kind)
+       h.id h.owner)
+
 let start_session (o : options) ~root ~key c flags =
   let* id, log =
     Live_run.Session_start.detached ~exe:Sys.executable_name
@@ -161,18 +166,14 @@ let start_session (o : options) ~root ~key c flags =
   match
     Live_run.Session_start.wait_for_daemon ~root key ~timeout_s:session_start_s
   with
-  | Some h ->
+  | Up h ->
       print_session o c h;
       Ok 0
-  | None ->
+  | Taken h -> Ok (held_by key h)
+  | Timed_out ->
       Error
         (Printf.sprintf "session %s did not start a daemon within %.0f s: %s" id
            session_start_s log)
-
-let held_by key (h : R.holder) =
-  Console_hold.busy_exit
-    (Printf.sprintf "console %s is held by %s %s (%s)" key (R.kind_name h.kind)
-       h.id h.owner)
 
 (* [console watch]: the console's session, started detached when none is up
    (docs/design/Console-Watch-Session.md, phase 1); [flags] are the command's
