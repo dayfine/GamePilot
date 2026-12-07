@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.44-riverbank-to-bridge-field --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.46-plateau-to-stony-wilderness --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -124,8 +124,10 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.42-motostoke-stairs-bede | Out of Motostoke Stadium: Hop and Bede at the foot of Motostoke's stairs |
 | 04.43-motostoke-riverbank-bridge | Wild Area: east along Motostoke's wall and across the canal bridge into Motostoke Riverbank |
 | 04.44-riverbank-to-bridge-field | Wild Area: north up Motostoke Riverbank under the road into Bridge Field |
+| 04.45-bridge-field-to-plateau-wall | Wild Area: Bridge Field from the giant tree up to the plateau's brick walls |
+| 04.46-plateau-to-stony-wilderness | Wild Area: from Bridge Field's plateau between the bridge pillars into Stony Wilderness |
 
-<!-- plans: ccf313f5a924 -->
+<!-- plans: 2d3c49cbb24d -->
 <!-- /generated -->
 
 ## When it stops
@@ -149,5 +151,5 @@ and Box 1's first three columns empty; its plan names the party rows it boxes.
 ## Known limits
 
 - English UI at 1080p (`native` viewport); tested on Pokémon Shield (Avery's Wedgehurst Station scene and Zamazenta in Slumbering Weald).
-- Uses screen-observed endpoints (`dialog`, `fade_black`, `fade_white`, `battle_menu`, `station_menu`, and `area`, the area-name banner on entering a new area) and deterministic anchors (post-cutscene, doorway iris-wipe, station arrival) rather than an in-game minimap or grid reader. Free-camera walks turn the camera by the angle the plan gives, as a timed right-stick hold (`turn_camera`); where a leg is too narrow for that, the camera is aimed at a far landmark first (`align_camera`, on a template the plan gives).
+- Uses screen-observed endpoints (`dialog`, `fade_black`, `fade_white`, `battle_menu`, `station_menu`) and deterministic anchors (post-cutscene, doorway iris-wipe, station arrival) rather than an in-game minimap or grid reader. Free-camera walks turn the camera with timed right-stick holds (`turn_camera`); where a leg is too narrow for that, the camera is aimed at a far landmark first (`align_camera`, on a template the plan gives).
 - Supports `--mode testing` (once per checkpoint) and `--mode verification` (3 trials by default, reloading the in-game save from HOME between trials); each checkpoint saves at its end on the final passing trial unless `--no-save-after-pass` is passed.
