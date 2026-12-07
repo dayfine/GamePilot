@@ -5,5 +5,6 @@
   gamepilot.json_field
   gamepilot.engine_plan_format
   gamepilot.stick_walk
+  gamepilot.switch
   gamepilot.sv_rules
   gamepilot.sv_fly_places))

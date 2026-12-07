@@ -191,6 +191,19 @@ let decode kind args =
       | `Assoc fields -> read ~where fields
       | _ -> Error "args are not an object")
 
+(* The stick a [[degrees, ms]] leg tilts, as the daemon tilts it. *)
+let tilt degrees =
+  match Switch.Stick_tilt.toward ~degrees with
+  | Ok stick -> (stick :> float * float)
+  | Error e -> failwith e
+
+let near_point (x, y) =
+  all_of
+    [
+      field fst (float_equal ~epsilon:1e-6 x);
+      field snd (float_equal ~epsilon:1e-6 y);
+    ]
+
 let decodes_to kind args expected _ =
   assert_that (decode kind args)
     (is_ok_and_holds (equal_to ~printer:show_action expected))
@@ -528,6 +541,40 @@ let decode_cases =
                path = Sticks [ { x = 0.; y = 1.; hold_ms = 1600; jump = true } ];
                until = None;
              });
+    "sticks by camera-relative degrees, the shared stick leg"
+    >:: decodes_to "walk"
+          {|{"sticks": [[0, 100], [90, 200], [-90, 300], [180, 400],
+                        [60, 4000], [0, 1600, "jump"]]}|}
+          (Walk
+             {
+               by = On_foot;
+               recenter = false;
+               path =
+                 Sticks
+                   (List.map
+                      (fun (deg, hold_ms, jump) ->
+                        let x, y = tilt deg in
+                        { x; y; hold_ms; jump })
+                      [
+                        (0., 100, false);
+                        (90., 200, false);
+                        (-90., 300, false);
+                        (180., 400, false);
+                        (60., 4000, false);
+                        (0., 1600, true);
+                      ]);
+               until = None;
+             });
+    ( "degree sticks tilt as named directions and 60 degrees" >:: fun _ ->
+      assert_that
+        (List.map tilt [ 0.; 90.; -90.; 180.; 60. ])
+        (elements_are
+           (List.map near_point
+              [ (0., 1.); (1., 0.); (-1., 0.); (0., -1.); (0.8660254, 0.5) ]))
+    );
+    "a degree stick with a negative hold refused"
+    >:: refused "walk" {|{"sticks": [[90, -1]]}|}
+          "sticks[0]'s hold_ms must be non-negative.";
     "an unknown stick direction refused"
     >:: refused "walk" {|{"sticks": [["up", 2000]]}|}
           "sticks[0]: unknown direction \"up\" (expected forward, back, left \

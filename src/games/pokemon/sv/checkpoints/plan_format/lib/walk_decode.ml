@@ -64,12 +64,20 @@ let build_until ~where word mode stick =
       F.error "%sstick needs \"end\": \"dialog_race\"." where
   | None, None, None -> Ok None
 
+(* [end]: ["dialog"], ["dialog_race"], ["enter_door"], ["battle"] after a
+   [route] alone, or left out for the path alone (a ride or a dash ends in no
+   dialog); [mode]: ["directional"], the default, or ["directional_spam_a"],
+   only with an [end]. *)
 let until ~where args =
   let* word = F.string_opt ~where "end" args in
   let* mode = mode ~where args in
   let* stick = stick_opt ~where args in
   build_until ~where word mode stick
 
+(* [by]: ["on_foot"], the default, ["ride"], or ["dash"]; ["swim"],
+   ["high_jump"], ["glide"] and ["climb"] have no movement yet and are refused.
+   Whether the program has unlocked [dash] by then is
+   [Sv_autostory_series.Ability_gate]'s check. *)
 let travel_of_word ~where name =
   match (travel_of_name name, ability_of_name name) with
   | Some travel, _ -> Ok travel
@@ -134,7 +142,28 @@ let named_stick_move ?(jump = false) ~where idx name hold_ms =
          right)."
         where idx name
 
+(* The shared [[degrees, ms]] leg ({!Engine_rules.Stick_leg}), tilted as the
+   daemon tilts a leg's stick. *)
+let leg_stick_move ?(jump = false) ~where idx leg_json =
+  let* { angle_deg; walk_ms } =
+    Engine_plan_format.Stick_leg_decode.leg ~where idx leg_json
+  in
+  match Switch.Stick_tilt.toward ~degrees:angle_deg with
+  | Ok stick when walk_ms >= 0 ->
+      let x, y = (stick :> float * float) in
+      Ok { x; y; hold_ms = walk_ms; jump }
+  | Ok _ -> F.error "%ssticks[%d]'s hold_ms must be non-negative." where idx
+  | Error e -> F.error "%ssticks[%d]: %s" where idx e
+
+(* One of [sticks]: [[direction, ms]] (["forward"], ["back"], ["left"] or
+   ["right"]); [[degrees, ms]], the shared stick leg ({!Engine_rules.Stick_leg})
+   camera-relative at full tilt (0 forward, 90 right, -90 left, 180 back);
+   either with ["jump"] after, for B held; or [[x, y, ms]] for any other tilt. *)
 let decode_stick_move ~where idx = function
+  | `List [ (`Int _ | `Float _); `Int _ ] as leg ->
+      leg_stick_move ~where idx leg
+  | `List [ ((`Int _ | `Float _) as deg); (`Int _ as ms); `String "jump" ] ->
+      leg_stick_move ~jump:true ~where idx (`List [ deg; ms ])
   | `List [ `String name; `Int hold_ms ] ->
       named_stick_move ~where idx name hold_ms
   | `List [ `String name; `Int hold_ms; `String "jump" ] ->
@@ -142,8 +171,8 @@ let decode_stick_move ~where idx = function
   | `List [ a; b; `Int hold_ms ] -> check_stick_move ~where idx a b hold_ms
   | _ ->
       F.error
-        "%ssticks[%d] must be [direction, hold_ms], [direction, hold_ms, \
-         \"jump\"] or [x, y, hold_ms]."
+        "%ssticks[%d] must be [direction, hold_ms], [degrees, hold_ms], either \
+         with \"jump\" after, or [x, y, hold_ms]."
         where idx
 
 let rec decode_stick_moves ~where idx acc = function
@@ -160,11 +189,11 @@ let sticks_path ~where args =
     | Some (`List items) ->
         let+ moves = decode_stick_moves ~where 0 [] items in
         Sticks moves
-    | _ ->
-        F.error
-          "%ssticks must be a list of [direction, hold_ms] or [x, y, hold_ms]."
-          where
+    | _ -> F.error "%ssticks must be a list of stick moves." where
 
+(* One path: [legs] ([[heading degrees, walk ms]] each, a compass bearing), a
+   [route] on a [map] (an optional [start], [[x, y]], where the walk begins on
+   it), or [sticks]. *)
 let path ~where args =
   match
     (has_field "legs" args, has_field "route" args, has_field "sticks" args)
