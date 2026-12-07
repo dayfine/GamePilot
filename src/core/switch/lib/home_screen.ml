@@ -267,8 +267,9 @@ let lit m =
   | Home_dimmed | User_select | Elsewhere -> false
 
 (* Black is dark and flat: 57 at most, shifted, its stddev 0; the dimmed HOME
-   is as dark but its stddev 41 at least, and the launch's intro reads 104 at
-   least. Each limit sits midway. *)
+   reads 41 at least but its stddev 47 at least (41 on the redacted test
+   copy), and the launch's intro reads 104 at least. Each limit sits
+   midway. *)
 let black m =
   match stats m picture_id with
   | Some s ->

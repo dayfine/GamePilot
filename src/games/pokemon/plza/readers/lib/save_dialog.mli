@@ -20,10 +20,11 @@
       its change only.
 
     Read before saving and again after, the save counts as done when "Last
-    Saved" changed: two minutes that differ least (16 and 18) read 0.53 apart at
-    least, in every colour shift, and a static dialog read twice 0.00. Any
-    language whose line fits the box reads the same way; one whose date or time
-    sits past x 1258, or on another row, does not. *)
+    Saved" changed: the digits that differ least (6 and 8, on a synthetic 18:18
+    copy of the one capture) read 0.53 apart at least, in every colour shift,
+    and a static dialog read twice 0.00. Any language whose line fits the box
+    reads the same way; one whose date or time sits past x 1258, or on another
+    row, does not. The French layout is checked only on synthetic copies. *)
 
 val probes : picture:Wire.box -> Wire.probe_spec list
 (** The panel's, the button's and the two times' probes. *)
