@@ -4,4 +4,5 @@
  (libraries
   gamepilot.grid_geometry
   gamepilot.grid_maps
-  gamepilot.grid_planning))
+  gamepilot.grid_planning
+  gamepilot.minigame_loop))
