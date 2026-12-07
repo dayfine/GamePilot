@@ -229,3 +229,17 @@ cp "$here"/images/map-place-menu/*.jpg "$here"/images/map-tutorial/map-place-men
   "$mp/shifted" $(ls *.jpg))
 (cd "$mp/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
   > "$here/fixtures/map-place-menu.shifted.probes.jsonl"
+
+pi="$work/pokecenter-icons"
+mkdir -p "$pi/shifted"
+for dir in "$pi" "$pi/shifted"; do
+  cp games/pokemon/sv/assets/templates/pokecenter_icon.png "$dir"
+  "_build/default/$here/write_probe_spec.exe" pokecenter-icons > "$dir/spec.json"
+done
+cp "$here"/images/pokecenter-icons/*.jpg "$pi"
+(cd "$pi" && "$tool" --spec spec.json --viewport native $(ls *.jpg)) \
+  > "$here/fixtures/pokecenter-icons.probes.jsonl"
+(cd "$here/images/pokecenter-icons" && $shift_python "$OLDPWD/../dev/reader_fixtures/shift_frame.py" \
+  "$pi/shifted" $(ls *.jpg))
+(cd "$pi/shifted" && "$tool" --spec spec.json --viewport native $(ls -d */*.jpg)) \
+  > "$here/fixtures/pokecenter-icons.shifted.probes.jsonl"

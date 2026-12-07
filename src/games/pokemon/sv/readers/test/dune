@@ -282,3 +282,16 @@
   gamepilot.effects
   gamepilot.wire
   gamepilot.sv_readers))
+
+(test
+ (name test_map_pokecenter_icons)
+ (modules test_map_pokecenter_icons)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.sv_readers
+  image_probe_fixtures))
