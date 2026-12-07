@@ -15,4 +15,5 @@ let layout : Battle_slot_menu.layout =
   }
 
 let probes ~picture = Battle_slot_menu.probes layout ~picture
+let row_id slot = Battle_slot_menu.id_of layout slot
 let read m = Battle_slot_menu.read layout m

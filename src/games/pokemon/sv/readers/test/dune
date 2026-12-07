@@ -314,3 +314,19 @@
   gamepilot.sv_rules
   gamepilot.sv_readers
   image_probe_fixtures))
+
+(test
+ (name test_evolution_scene)
+ (modules test_evolution_scene)
+ (deps
+  (glob_files fixtures/*.jsonl))
+ (preprocess
+  (pps ppx_deriving.show))
+ (libraries
+  ounit2
+  matchers
+  gamepilot.effects
+  gamepilot.wire
+  gamepilot.switch
+  gamepilot.sv_readers
+  image_probe_fixtures))
