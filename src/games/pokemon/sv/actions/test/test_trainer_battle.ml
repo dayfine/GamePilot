@@ -244,6 +244,38 @@ let test_ignores_overworld_before_first_menu _ =
   assert_that res (equal_to (Ok ()));
   assert_that !attacked (equal_to ~printer:string_of_bool true)
 
+(* A stray A left the move list open before the first action menu: B backs
+   out to the action menu, which then attacks. *)
+let test_backs_out_of_an_open_move_list _ =
+  let state = ref `Stray_move_menu in
+  let backed_out = ref false in
+  let attacked = ref false in
+  let on_submit cmds =
+    match (!state, first_button cmds) with
+    | `Stray_move_menu, Some Wire.B ->
+        backed_out := true;
+        state := `Battle_menu
+    | `Battle_menu, Some Wire.A -> state := `Move_menu
+    | `Move_menu, Some Wire.A ->
+        attacked := true;
+        state := `Overworld
+    | _ -> ()
+  in
+  let current_frame () =
+    match !state with
+    | `Stray_move_menu | `Move_menu -> move_menu_m 0
+    | `Battle_menu -> battle_menu_m 0
+    | `Overworld -> overworld_m
+  in
+  let picture : Wire.box = { x = 0.; y = 0.; w = 1.; h = 1. } in
+  let res =
+    run_scripted ~on_submit ~current_frame (fun () ->
+        Trainer_battle.run ~confirm_intro:true ~picture ~log:ignore ())
+  in
+  assert_that res (equal_to (Ok ()));
+  assert_that !backed_out (equal_to ~printer:string_of_bool true);
+  assert_that !attacked (equal_to ~printer:string_of_bool true)
+
 (* Simulates empty Medicine pocket: pressing A in Bag never opens party menu,
    so battle steps back out with B and fall through to attacking. *)
 let test_heal_unavailable_falls_through _ =
@@ -611,6 +643,8 @@ let () =
            "heals from Bag when active HP is low" >:: test_heals_when_hp_low;
            "ignores overworld false positive before first menu"
            >:: test_ignores_overworld_before_first_menu;
+           "backs out of an open move list"
+           >:: test_backs_out_of_an_open_move_list;
            "backs out of empty Bag and attacks"
            >:: test_heal_unavailable_falls_through;
            "terastallizes once on turn 1 and not turn 2"
