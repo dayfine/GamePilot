@@ -133,7 +133,7 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.51-hammerlocke-gate | Wild Area: by Rotom Bike from Dusty Bowl's den 2 to the grass short of Hammerlocke's gate |
 | 04.53-stow-on-side-center-out | Stow-on-Side: out of the Pokémon Center onto the street |
 
-<!-- plans: 6b86dea2e281 -->
+<!-- plans: d06edf4991a6 -->
 <!-- /generated -->
 
 ## When it stops

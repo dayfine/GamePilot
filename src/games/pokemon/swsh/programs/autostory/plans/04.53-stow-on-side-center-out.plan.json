@@ -4,7 +4,7 @@
   "execution": {},
   "metadata": {
     "phase": "testing",
-    "notes": "Starts at the counter of Stow-on-Side's Pok\u00e9mon Center, healed, where the hand-driven run of 2026-12-08 saved. South down the carpet and out of the door, until control returns on the street.",
+    "notes": "Starts at the counter of Stow-on-Side's Pok\u00e9mon Center, healed. South down the carpet and out of the door, until control returns on the street.",
     "retries": 2
   },
   "checkpoint": {
@@ -14,7 +14,7 @@
       {
         "id": "out_of_center",
         "kind": "walk",
-        "why": "South along the carpet and out of the door for 4 s; the walk ends against the town wall outside. No stall check, since the Center's flow reads the walking player as stalled (testing-2, testing-3). No fade end either: the door's fade was missed in testing-4 to testing-6.",
+        "why": "South along the carpet and out of the door for 4 s; the walk ends against the town wall outside. No stall check: in the Center the flow reads the walking player as stalled. No fade end: the door's fade is too short to catch.",
         "args": {
           "legs": [
             [180, 4000]
