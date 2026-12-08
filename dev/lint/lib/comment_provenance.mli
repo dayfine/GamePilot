@@ -1,13 +1,16 @@
-(** Comments that say when, where or by whom a fact was found instead of what
-    the code does (review rule R32, [.agents/rules/review-rules.md]). In a
-    [comment_provenance] tree, a comment of a non-test [.ml] or [.mli] may not
-    hold a calendar date (a year from 2000 on, month and day, in digits with
-    dashes; one right after a double quote is an example value and passes) or
-    one of the config's [provenance_phrase]s (the name of the console a run was
-    on). *)
+(** Comments that leak run history, changelog wording or retired lab scripts
+    instead of stating what the code does (R32, R34, R9 in
+    [.agents/rules/review-rules.md]). Dates and configured [provenance_phrase]s
+    fail anywhere in a [comment_provenance] tree; extended provenance, changelog
+    and lab-script checks apply where a comment holds a changed line. *)
 
-val check : Config.t -> path:string -> string -> Finding.t list
-(** [check config ~path text] over a source file's text: at most one
-    [comment_provenance] finding per comment, at its first line. Files outside
-    the [comment_provenance] trees pass, and so does a file the compiler's lexer
-    refuses (the [parse] check reports it). *)
+val check :
+  ?changed:Changed_lines.t ->
+  Config.t ->
+  path:string ->
+  string ->
+  Finding.t list
+(** [check ?changed config ~path text] returns at most one [comment_provenance]
+    finding per comment, at its first line. Files outside [comment_provenance]
+    trees or refused by the lexer pass; [changed] defaults to
+    {!Changed_lines.all}. *)

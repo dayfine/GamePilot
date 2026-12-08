@@ -44,13 +44,13 @@ let file_findings (c : Config.t) changed path =
   else if Filename.check_suffix path ".ml" then
     let text = Source_tree.read path in
     File_length.check c ~path text
-    @ Comment_provenance.check c ~path text
+    @ Comment_provenance.check ~changed c ~path text
     @ Comment_length.check c ~changed ~path text
     @ code_checks c ~changed path text
   else if Filename.check_suffix path ".mli" then
     let text = Source_tree.read path in
     File_length.check c ~path text
-    @ Comment_provenance.check c ~path text
+    @ Comment_provenance.check ~changed c ~path text
     @ Comment_length.check c ~changed ~path text
     @ Doc_listing.check c ~path text
     @ interface_checks c path text
