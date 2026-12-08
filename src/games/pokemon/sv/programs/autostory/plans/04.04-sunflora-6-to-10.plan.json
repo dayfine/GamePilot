@@ -295,8 +295,11 @@
       {
         "id": "test_done",
         "kind": "mash_until_overworld",
-        "why": "the NPC's talk at the test's end, as the fork's clear_dialog to the overworld",
-        "args": {}
+        "why": "the NPC's talk at the test's end, as the fork's clear_dialog to the overworld, with B: A talks to the NPC again and replays the line, so an A mash ends only if the overworld shows in the gap between talks",
+        "args": {
+          "button": "B",
+          "stop_on_overworld": true
+        }
       }
     ]
   }

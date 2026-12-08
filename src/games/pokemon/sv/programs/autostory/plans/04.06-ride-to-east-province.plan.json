@@ -6,7 +6,7 @@
     "phase": "testing",
     "retries": 1,
     "source": "the fork's checkpoint 46 (AutoStory Segment 20), as a route by dev/maps/sv_route_plan.py on artazon_east_province",
-    "notes": "Starts in Artazon Gym's lobby, where 04.02 ends (the gym test, 04.03 to 04.05, is not ported yet). Flies to Artazon (East) Pokecenter, whose flypoint is already registered, as the fork's checkpoint 46 does from the gym, then rides the route planner's road on artazon_east_province north-east across open ground to the East Province (Area One) Pokecenter and registers its flypoint. The town's levels and walls are not on the colour map, so no route goes through the town."
+    "notes": "Starts in Artazon Gym's lobby, where 04.05 ends. Flies to Artazon (East) Pokecenter, whose flypoint is already registered, as the fork's checkpoint 46 does from the gym, then rides the route planner's road on artazon_east_province north-east across open ground to the East Province (Area One) Pokecenter and registers its flypoint. The town's levels and walls are not on the colour map, so no route goes through the town."
   },
   "checkpoint": {
     "id": "04.06-ride-to-east-province",

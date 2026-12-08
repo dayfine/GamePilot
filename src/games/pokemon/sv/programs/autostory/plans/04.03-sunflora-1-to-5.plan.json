@@ -34,11 +34,11 @@
       {
         "id": "leave_gym",
         "kind": "walk",
-        "why": "back out of the gym building (2.4 s) and the fork's 3 s wait",
+        "why": "back out of the gym building (4 s: the fork's 2.4 s leaves the player in the lobby, short of the door) and 10 s for the load outside (the fork waits 3 s)",
         "args": {
           "sticks": [
-            ["back", 2400],
-            [0, 0, 3000]
+            ["back", 4000],
+            [0, 0, 10000]
           ]
         }
       },
@@ -69,6 +69,15 @@
         "why": "the NPC's talk and the test's start (its prompt answered with A), as the fork's clear_dialog to the overworld",
         "args": {
           "stop_on_overworld": true
+        }
+      },
+      {
+        "id": "test_started",
+        "kind": "mash_button",
+        "why": "B for 8 s through the rest of the NPC's talk: a second talk (the count so far, 0) opens a moment after the first ends, so a mash to the overworld stops in the gap; B never starts a talk",
+        "args": {
+          "button": "B",
+          "duration_ms": 8000
         }
       },
       {
