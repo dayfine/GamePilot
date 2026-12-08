@@ -32,7 +32,7 @@ A key not given keeps `00.00-new-game`'s plan arg (English, look 1, `"Shield"`).
 <!-- generated:commands -->
 ```sh
 # the Switch: each checkpoint once, from where the console is
-cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.52-hammerlocke-gate --mode testing --backend switch --serial PORT --capture DEVICE \
+cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-new-game --to 04.50-dusty-bowl-to-den-2 --mode testing --backend switch --serial PORT --capture DEVICE \
     --watch
 ```
 <!-- /generated -->
@@ -129,11 +129,9 @@ cd src && opam exec -- dune exec -- gamepilot run swsh.autostory --from 00.00-ne
 | 04.47-stony-wilderness-big-rock | Wild Area: Stony Wilderness from the bridge pillars to the wide low rock |
 | 04.48-stony-wilderness-to-dusty-bowl | Wild Area: from Stony Wilderness's wide low rock into Dusty Bowl |
 | 04.49-dusty-bowl-north-rock | Wild Area: across Dusty Bowl and up its slope to a big rock |
-| 04.50-dusty-bowl-den-1 | Wild Area: by Rotom Bike from Dusty Bowl's big rock to den 1 below the slope |
-| 04.51-dusty-bowl-den-2 | Wild Area: by Rotom Bike from Dusty Bowl's den 1 up across the grass to the rock in front of den 2 |
-| 04.52-hammerlocke-gate | Wild Area: by Rotom Bike from Dusty Bowl's den 2 to Hammerlocke's gate and its badge check |
+| 04.50-dusty-bowl-to-den-2 | Wild Area: by Rotom Bike from Dusty Bowl's big rock past den 1 to the rock in front of den 2 |
 
-<!-- plans: 4f26b842c2e1 -->
+<!-- plans: 7031745dcc1b -->
 <!-- /generated -->
 
 ## When it stops
@@ -157,5 +155,5 @@ and Box 1's first three columns empty; its plan names the party rows it boxes.
 ## Known limits
 
 - English UI at 1080p (`native` viewport); tested on Pokémon Shield (Avery's Wedgehurst Station scene and Zamazenta in Slumbering Weald).
-- Uses screen-observed endpoints (`dialog`, `fade_black`, `fade_white`, `battle_menu`, `station_menu`, and `area`, the area-name banner on entering a new area) and deterministic anchors (post-cutscene, doorway iris-wipe, station arrival) rather than an in-game minimap or grid reader. Free-camera walks turn the camera with timed right-stick holds (`turn_camera`); where a leg is too narrow for that, the camera is aimed at a far landmark first (`align_camera`, on a template the plan gives).
+- Uses screen-observed endpoints (`dialog`, `fade_black`, `fade_white`, `battle_menu`, `station_menu`, and `area`, the area-name banner on entering a new area) and deterministic anchors (post-cutscene, doorway iris-wipe, station arrival) rather than an in-game minimap or grid reader. Free-camera walks turn the camera by the angle the plan gives, as a timed right-stick hold (`turn_camera`); where a leg is too narrow for that, the camera is aimed at a far landmark first (`align_camera`, on a template the plan gives, matched by colour difference or, where haze washes the colours out, by grey correlation: `"match": "ncc"` with a `min_score`, and with `"scales": [0.85, 1.0, 1.15]` for a landmark seen nearer or farther from run to run; the best-scoring scale counts by its centre, so `target_x` stays the left edge at scale 1.0).
 - Supports `--mode testing` (once per checkpoint) and `--mode verification` (3 trials by default, reloading the in-game save from HOME between trials); each checkpoint saves at its end on the final passing trial unless `--no-save-after-pass` is passed.

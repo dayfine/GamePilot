@@ -527,7 +527,7 @@ let test_walk_clearing_battles_endpoint_during_stall () =
       ~after_mash_obs:[ Walk.Endpoint Dialog; Walk.Endpoint Dialog ]
     = (Ok (), 1))
 
-let wall_walk_plan ~clear_battles walk =
+let wall_walk_plan ?(after = []) ~clear_battles walk =
   let action =
     if clear_battles then Swsh_rules.Action.Walk_clearing_battles walk
     else Swsh_rules.Action.Walk walk
@@ -546,11 +546,12 @@ let wall_walk_plan ~clear_battles walk =
   in
   {
     plan with
-    checkpoint = { plan.checkpoint with start = None; events = [ event ] };
+    checkpoint = { plan.checkpoint with start = None; events = event :: after };
     postconditions = None;
   }
 
-let run_wall_walk ?confirm ~clear_battles ~confirm_results ~race_batches walk =
+let run_wall_walk ?confirm ?after ~clear_battles ~confirm_results ~race_batches
+    walk =
   let calls = ref []
   and confirms = ref confirm_results
   and batches = ref race_batches
@@ -608,7 +609,7 @@ let run_wall_walk ?confirm ~clear_battles ~confirm_results ~race_batches walk =
     }
   in
   let result =
-    Story.run steps (wall_walk_plan ~clear_battles walk)
+    Story.run steps (wall_walk_plan ?after ~clear_battles walk)
     |> Result.map_error Story.failure_to_string
   in
   (result, List.rev !calls, !mashes, List.rev !logs)
@@ -736,6 +737,56 @@ let test_wall_walk_reads_y_comm_icon () =
   in
   assert (presses_with ~y_comm_icon:true = []);
   assert (presses_with ~y_comm_icon:false = Wire.[ X; B; X; B; X; B ])
+
+let turn_left_event : Plan.event =
+  {
+    id = "face_dirt";
+    kind = Plan.Game (Turn_camera { deg = -25 });
+    way = None;
+    why = "standing turn after the walk";
+    skip_if = [];
+    declared_after = None;
+    once_per_save = false;
+    time_limit_s = None;
+  }
+
+let test_turn_after_walk_clears_battle () =
+  let walk : Swsh_rules.walk =
+    {
+      legs = [ { angle_deg = 0.0; walk_ms = 2000 } ];
+      style = Free_camera;
+      endpoint = None;
+      stop_on_wall = false;
+      stop_on_area = false;
+      stall_check = true;
+      wait_before_ms = 0;
+      earliest_end_ms = 0;
+      area = None;
+    }
+  in
+  let ride = expected_hold ~degrees:0. 2000 in
+  let turn =
+    match Swsh_autostory.Camera_turn.turn ~deg:(-25) with
+    | Ok press -> Input press
+    | Error cause -> failwith cause.detail
+  in
+  let run_turn confirm_results =
+    run_wall_walk ~after:[ turn_left_event ] ~clear_battles:true
+      ~confirm_results ~race_batches:[] walk
+  in
+  (* No battle: one more control read after the turn and nothing else. *)
+  let result, calls, mashes, _ = run_turn [ true; true ] in
+  assert (result = Ok ());
+  assert (calls = [ Confirm; ride; turn; Confirm ]);
+  assert (mashes = 0);
+  (* The walk ends Done as a battle starts: the turn is lost in its intro, so
+     the battle is cleared and the turn made again. *)
+  let result, calls, mashes, logs = run_turn [ true; false; true ] in
+  assert (result = Ok ());
+  assert (calls = [ Confirm; ride; turn; Confirm; turn; Confirm ]);
+  assert (mashes = 1);
+  assert (
+    List.mem "SwSh turn: battle took control; clearing and turning again." logs)
 
 let test_stall_check_args () =
   let leg = `List [ `List [ `Int 0; `Int 200 ] ] in
@@ -913,7 +964,8 @@ let () =
   check_walk_args [ ("legs", leg 0); ("end", `String "fade_black") ] "args.legs";
   check_walk_args [ ("legs", leg 200) ] "args.end";
   (* align_camera: the plan declares its landmark, matched by colour difference
-     unless it says ncc with a min_score; a tolerance under half the shortest
+     unless it says ncc with a min_score (and optional scales, each 0.5-2.0,
+     none repeated, ncc only); a tolerance under half the shortest
      tap's movement, a template outside the assets folder, or a score that does
      not go with its match is refused. *)
   let landmark ?(template = "clock.png") ?(tolerance = 30) () =
@@ -944,7 +996,20 @@ let () =
        (("match", `String "ncc") :: ("min_score", `Float 0.5) :: landmark ())
    with
   | Ok (Swsh_rules.Action.Align_camera { landmark }) ->
-      assert (landmark.matcher = Grey_ncc { min_score = 0.5 })
+      assert (landmark.matcher = Grey_ncc { min_score = 0.5; scales = [ 1. ] })
+  | Ok _ -> failwith "expected align_camera"
+  | Error reason -> failwith reason);
+  (match
+     align_camera
+       (("match", `String "ncc")
+       :: ("min_score", `Float 0.5)
+       :: ("scales", `List [ `Float 0.85; `Int 1; `Float 1.15 ])
+       :: landmark ())
+   with
+  | Ok (Swsh_rules.Action.Align_camera { landmark }) ->
+      assert (
+        landmark.matcher
+        = Grey_ncc { min_score = 0.5; scales = [ 0.85; 1.; 1.15 ] })
   | Ok _ -> failwith "expected align_camera"
   | Error reason -> failwith reason);
   List.iter
@@ -965,6 +1030,23 @@ let () =
       :: landmark ();
       ("min_score", `Float 0.5) :: landmark ();
       ("match", `String "sad") :: landmark ();
+      ("scales", `List [ `Float 0.85 ]) :: landmark ();
+      ("match", `String "ncc")
+      :: ("min_score", `Float 0.5)
+      :: ("scales", `List [])
+      :: landmark ();
+      ("match", `String "ncc")
+      :: ("min_score", `Float 0.5)
+      :: ("scales", `List [ `Float 0.3 ])
+      :: landmark ();
+      ("match", `String "ncc")
+      :: ("min_score", `Float 0.5)
+      :: ("scales", `List [ `Float 1.; `Int 1 ])
+      :: landmark ();
+      ("match", `String "ncc")
+      :: ("min_score", `Float 0.5)
+      :: ("scales", `Float 1.)
+      :: landmark ();
     ];
   (* Obstacle stall recovery: leg 1 stalls on slice 2, confirm_control succeeds,
      Story_checkpoint prepends a 600 ms +60 deg sidestep and resumes the
@@ -1004,4 +1086,5 @@ let () =
   test_walk_clearing_battles_early_fade ();
   test_wall_arrival ();
   test_wall_walk_reads_y_comm_icon ();
+  test_turn_after_walk_clears_battle ();
   test_stall_check_args ()

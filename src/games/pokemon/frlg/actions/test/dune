@@ -45,6 +45,7 @@
   test_ace_actions
   test_pc_box
   test_wild_rng
+  test_non_shiny_rng
   test_gift_rng
   test_static_rng
   test_pokedex_entry
@@ -88,6 +89,7 @@
   test_ace_actions
   test_pc_box
   test_wild_rng
+  test_non_shiny_rng
   test_gift_rng
   test_static_rng
   test_pokedex_entry

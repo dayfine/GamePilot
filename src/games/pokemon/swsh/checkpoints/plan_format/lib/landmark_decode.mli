@@ -1,6 +1,8 @@
 (** An [align_camera] action's landmark, as a SwSh plan gives it: its template,
     area and target, and how the template is matched ([match]: [mse], the
-    default, with an optional [max_score]; or [ncc] with a [min_score]). *)
+    default, with an optional [max_score]; or [ncc] with a [min_score] and
+    optional [scales], the template sizes to try, each 0.5 to 2.0, default
+    [[1.0]]). *)
 
 val fields : string list
 (** The landmark's arg names. *)

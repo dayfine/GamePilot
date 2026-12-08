@@ -79,9 +79,9 @@ let load_wild_rng_fallback options =
       Wild_rng_plan.load_trainer_ids ()
       |> Result.map_error (Failure.cause ~repeats:true "bad_args")
 
-let wild_rng t (_ : Pokemon_engine.Plan.event) args =
-  let ( let* ) = Result.bind in
-  let options = t.config.program_options in
+let ( let* ) = Result.bind
+
+let shiny_wild_rng t options args =
   let default_frame_model = t.config.default_frame_model in
   let* fallback = load_wild_rng_fallback options in
   let* plan =
@@ -96,6 +96,13 @@ let wild_rng t (_ : Pokemon_engine.Plan.event) args =
       plan
   in
   Menu_input.run (run_wild_rng t ?persistence plan)
+
+let wild_rng t (_ : Pokemon_engine.Plan.event) args =
+  let options = t.config.program_options in
+  if Non_shiny_rng.is_shiny options then shiny_wild_rng t options args
+  else
+    let* encounter_method, plan = Non_shiny_rng.decode_wild ~options args in
+    Menu_input.run (Non_shiny_rng.run_wild t ~encounter_method plan)
 
 let run_gift_rng t ?persistence (plan : Gift_rng.plan) () =
   let log = t.config.log in
@@ -120,18 +127,21 @@ let run_gift_rng t ?persistence (plan : Gift_rng.plan) () =
     (Gift_rng.failure_code r.end_)
 
 let gift_rng t (_ : Pokemon_engine.Plan.event) args =
-  let ( let* ) = Result.bind in
   let options = t.config.program_options in
-  let default_frame_model = t.config.default_frame_model in
-  let* fallback = load_wild_rng_fallback options in
-  let* plan = Gift_rng.decode ~options ~fallback ~default_frame_model args in
-  let* plan, persistence =
-    apply_switch_calibration t ~frame_model:plan.frame_model
-      ~apply:Gift_rng.apply_calibration
-      ~press_sequence:(Gift_dialog.press_sequence plan.dialog)
-      plan
-  in
-  Menu_input.run (run_gift_rng t ?persistence plan)
+  if not (Non_shiny_rng.is_shiny options) then
+    let* species, dialog, prize_row = Gift_rng.decode_non_shiny ~options args in
+    Menu_input.run (Non_shiny_rng.run_gift t ~species ~dialog ~prize_row)
+  else
+    let default_frame_model = t.config.default_frame_model in
+    let* fallback = load_wild_rng_fallback options in
+    let* plan = Gift_rng.decode ~options ~fallback ~default_frame_model args in
+    let* plan, persistence =
+      apply_switch_calibration t ~frame_model:plan.frame_model
+        ~apply:Gift_rng.apply_calibration
+        ~press_sequence:(Gift_dialog.press_sequence plan.dialog)
+        plan
+    in
+    Menu_input.run (run_gift_rng t ?persistence plan)
 
 let run_static_rng t ?persistence (plan : Static_rng.plan) () =
   let log = t.config.log in

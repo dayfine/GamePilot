@@ -7,7 +7,27 @@ module Run = Frlg_checkpoints.Checkpoint_run
 
 let table = Result.get_ok (Place_table.load ())
 let map = Run.load_map
-let world = lazy (Result.get_ok (Run.load_world ()))
+
+let open_cut_trees (w : Frlg_overworld.Frlg_steps.world) =
+  let add_map acc i =
+    let m = Grid_maps.Connected_maps.map w.maps i in
+    Grid_maps.Map_data.String_map.fold
+      (fun gate_id (g : Grid_maps.Map_gates.gate) acc ->
+        match g.control with
+        | Flag { opener = Cut; _ } ->
+            Grid_maps.Gate_state.Names.add
+              (Grid_maps.Gate_state.gate_key ~map:m.name ~gate:gate_id)
+              acc
+        | Flag _ | Switch _ -> acc)
+      m.gates acc
+  in
+  let opened =
+    List.fold_left add_map w.cut.opened
+      (List.init (Grid_maps.Connected_maps.size w.maps) Fun.id)
+  in
+  { w with cut = { w.cut with opened } }
+
+let world = lazy (open_cut_trees (Result.get_ok (Run.load_world ())))
 let places = Place_table.places table
 
 let failures check =
@@ -28,8 +48,32 @@ let warp_tiles name =
         (fun (w : Grid_maps.Map_features.warp) -> (name, w.warp_pos))
         m.warps
 
+(* One water tile per map border that has water: where a surf from a joined map
+   enters an island with no warp on its shore (Route 21 North, Cerulean's cave
+   bank). *)
+let border_water name =
+  match map name with
+  | Error _ -> []
+  | Ok (m : Grid_maps.Map_data.t) ->
+      let is_water x y =
+        match Grid_maps.Grid.find m.tiles { x; y } with
+        | Some Grid_maps.Tile_kind.Water ->
+            Some (name, { Grid_geometry.Tile_pos.x; y })
+        | _ -> None
+      in
+      let first_in xs = List.find_map Fun.id xs in
+      let w = Grid_maps.Grid.width m.tiles
+      and h = Grid_maps.Grid.height m.tiles in
+      List.filter_map Fun.id
+        [
+          first_in (List.init w (fun x -> is_water x 0));
+          first_in (List.init w (fun x -> is_water x (h - 1)));
+          first_in (List.init h (fun y -> is_water 0 y));
+          first_in (List.init h (fun y -> is_water (w - 1) y));
+        ]
+
 (* Where walks to the place may start: its map's warps, then those of the maps
-   it joins (a route split by a Cut tree is reached from its other side). *)
+   it joins, then border water tiles for surf-only islands. *)
 let entrances name =
   let joined =
     match map name with
@@ -39,7 +83,11 @@ let entrances name =
           m.connections
     | Error _ -> []
   in
-  warp_tiles name @ List.concat_map warp_tiles joined
+  let own = warp_tiles name and water = border_water name in
+  let others = List.concat_map warp_tiles joined in
+  match own with
+  | [] -> water @ others
+  | first :: rest -> first :: (water @ rest @ others)
 
 let walk_from world (p : Place_table.place) (at_map, at_tile) =
   let s = Place_table.spot p in
@@ -117,10 +165,10 @@ let () =
     [
       case "every place's object is in the maps, usable from its stand tile"
         (fun () -> failures resolves)
-        "65 places, all pass";
+        "97 places, all pass";
       case "every place's stand tile is walked to from a warp"
         (fun () -> failures reachable)
-        "65 places, all pass";
+        "97 places, all pass";
       case "every town's Fly name is one Fly knows" towns_fly
         "12 towns, all pass";
       case "every town's nurse and mart start with the town's key" towns_prefix
@@ -191,8 +239,35 @@ let () =
     (resolve ~kind:"town" "viridian" ~field:(Some "pc"));
   check_res "viridian.outside resolves" (Ok "viridian_center_outside")
     (resolve ~kind:"town" "viridian" ~field:(Some "outside"));
-  check_res "town without pc errors" (Error "pewter has no pc place")
+  check_res "cerulean.pc resolves" (Ok "cerulean_center_pc")
+    (resolve ~kind:"town" "cerulean" ~field:(Some "pc"));
+  check_res "cerulean.outside resolves" (Ok "cerulean_center_outside")
+    (resolve ~kind:"town" "cerulean" ~field:(Some "outside"));
+  check_res "cinnabar.pc resolves" (Ok "cinnabar_center_pc")
+    (resolve ~kind:"town" "cinnabar" ~field:(Some "pc"));
+  check_res "cinnabar.outside resolves" (Ok "cinnabar_center_outside")
+    (resolve ~kind:"town" "cinnabar" ~field:(Some "outside"));
+  check_res "fuchsia.pc resolves" (Ok "fuchsia_center_pc")
+    (resolve ~kind:"town" "fuchsia" ~field:(Some "pc"));
+  check_res "indigo_plateau.pc resolves" (Ok "indigo_plateau_center_pc")
+    (resolve ~kind:"town" "indigo_plateau" ~field:(Some "pc"));
+  check_res "indigo_plateau.outside resolves"
+    (Ok "indigo_plateau_center_outside")
+    (resolve ~kind:"town" "indigo_plateau" ~field:(Some "outside"));
+  check_res "pewter.pc resolves" (Ok "pewter_center_pc")
     (resolve ~kind:"town" "pewter" ~field:(Some "pc"));
+  check_res "pewter.outside resolves" (Ok "pewter_center_outside")
+    (resolve ~kind:"town" "pewter" ~field:(Some "outside"));
+  let no_pc_table =
+    Result.get_ok
+      (Place_table.parse ~source:"t.json"
+         (Yojson.Safe.from_string
+            {|{"format": "gamepilot-places/1", "game": "frlg",
+               "places": {"x_nurse": {"map": "M", "object": {"not_in_maps": "n"}, "stand": [1, 2], "facing": "north"}},
+               "towns": {"x": {"nurse": "x_nurse", "fly": "X"}}}|}))
+  in
+  check_res "town without pc errors" (Error "x has no pc place")
+    (Place_table.resolve no_pc_table ~kind:"town" "x" ~field:(Some "pc"));
   check_res "place resolves valid place" (Ok "route10_north_grass")
     (resolve ~kind:"place" "route10_north_grass" ~field:None);
   check_res "route4.outside resolves" (Ok "route4_center_outside")

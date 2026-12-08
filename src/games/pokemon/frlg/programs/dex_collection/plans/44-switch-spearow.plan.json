@@ -1,0 +1,26 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "44-switch-spearow",
+    "title": "From anywhere outdoors: Spearow on Route 10 (35% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "spearow",
+        "fragment": "wild_rng_grass_catch",
+        "args": {
+          "town": "route10",
+          "spot": "route10_north_grass",
+          "location": "route_10",
+          "species": "spearow"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}

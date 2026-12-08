@@ -173,14 +173,21 @@ let calibration_catch action args acc =
   | None -> { acc with spore_lead = Capture_needs.spore_lead action args }
 
 let capture_action ~options action args acc plan =
+  let shiny = A.Non_shiny_rng.is_shiny options in
   let explicit_balls =
     Json_field.has "balls" args
     || Option.is_some (Run_options.int options "balls")
   in
-  let mode = Capture_needs.mode action args in
-  let acc = calibration_catch action args acc in
-  of_capture ~explicit_balls ~mode action acc
-    (A.Capture_plan.apply_options options plan)
+  let mode = Capture_needs.mode ~shiny action args in
+  let acc = if shiny then calibration_catch action args acc else acc in
+  let plan =
+    if (not shiny) && action = "wild_rng" then
+      match A.Non_shiny_rng.decode_wild ~options args with
+      | Ok (_, p) -> p
+      | Error _ -> A.Capture_plan.apply_options options plan
+    else A.Capture_plan.apply_options options plan
+  in
+  of_capture ~explicit_balls ~mode action acc plan
 
 let game_action ~options stocks ~where action args acc =
   let map f r = Result.map f (Result.map_error (decode_error ~where) r) in

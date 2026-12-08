@@ -280,7 +280,20 @@ let () =
       case "options: frlg.dex_collection accepts luxury-ball"
         (fun () ->
           options_for (Some "frlg.dex_collection") [ ("ball", "luxury-ball") ])
-        "ok sweeper=blastoise ball=luxury-ball target=everything census=run";
+        "ok sweeper=blastoise shiny=true ball=luxury-ball target=everything \
+         census=run";
+      case "options: frlg.dex_collection accepts shiny=true"
+        (fun () ->
+          options_for (Some "frlg.dex_collection") [ ("shiny", "true") ])
+        "ok sweeper=blastoise shiny=true target=everything census=run";
+      case "options: frlg.dex_collection accepts shiny=false"
+        (fun () ->
+          options_for (Some "frlg.dex_collection") [ ("shiny", "false") ])
+        "ok sweeper=blastoise shiny=false target=everything census=run";
+      case "options: frlg.dex_collection refuses invalid shiny"
+        (fun () ->
+          options_for (Some "frlg.dex_collection") [ ("shiny", "maybe") ])
+        "error: --options shiny=maybe: shiny is true | false";
       case "options: frlg.dex_collection refuses master-ball"
         (fun () ->
           options_for (Some "frlg.dex_collection") [ ("ball", "master-ball") ])

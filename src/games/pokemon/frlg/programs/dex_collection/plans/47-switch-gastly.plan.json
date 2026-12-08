@@ -1,0 +1,26 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "47-switch-gastly",
+    "title": "From anywhere outdoors: Gastly in Pokemon Tower 3F (90% floor, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "gastly",
+        "fragment": "wild_rng_grass_catch",
+        "args": {
+          "town": "lavender",
+          "spot": "pokemon_tower_3f_floor",
+          "location": "pokemon_tower_3f",
+          "species": "gastly"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}

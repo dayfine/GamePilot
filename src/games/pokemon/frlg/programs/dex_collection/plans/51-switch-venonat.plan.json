@@ -1,0 +1,26 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "51-switch-venonat",
+    "title": "From anywhere outdoors: Venonat on Route 15 (30% grass, Cut-free, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "venonat",
+        "fragment": "wild_rng_grass_catch",
+        "args": {
+          "town": "fuchsia",
+          "spot": "route15_grass",
+          "location": "route_15",
+          "species": "venonat"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}

@@ -56,13 +56,9 @@ let fly_slot_option =
     "party slot (from 1) of the member that flies; each Fly checks its menu \
      lists FLY, and fails at once without the option"
 
-let sweeper_option : Run_options.declared =
-  {
-    key = "sweeper";
-    value = Text;
-    presence = Default "blastoise";
-    doc = "party member that leads and sweeps battles (species slug)";
-  }
+let sweeper_option =
+  opt ~presence:(Default "blastoise") "sweeper" Text
+    "party member that leads and sweeps battles (species slug)"
 
 let sevii_story =
   program ~id:"frlg.sevii_story" ~name:"Sevii Story" ~category:Story
@@ -201,6 +197,11 @@ let catch_balls = [ "poke-ball"; "great-ball"; "ultra-ball"; "luxury-ball" ]
 let dex_collection_options : Run_options.declared list =
   [
     sweeper_option;
+    opt ~presence:(Default "true") "shiny"
+      (One_of [ "true"; "false" ])
+      "true: timed RNG shiny catch or claim (default); false: regular \
+       encounter and catch or direct gift claim, skipping RNG resets and shiny \
+       checks";
     opt "ball" (One_of catch_balls)
       "the ball to throw (overrides each catch plan's default)";
     opt "balls"

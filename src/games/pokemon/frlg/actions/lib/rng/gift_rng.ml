@@ -126,6 +126,9 @@ let decode ?(options = Run_options.none)
     (read ~options ~fallback ~default_frame_model)
     args
 
+let decode_non_shiny ?(options = Run_options.none) args =
+  Action_args.decode ~action:"gift_rng" (species_and_dialog ~options) args
+
 let apply_calibration (entry : R.Switch_rng_calibration.entry) p =
   {
     p with

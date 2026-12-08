@@ -1,0 +1,26 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "35-switch-caterpie",
+    "title": "From anywhere outdoors: Caterpie in Viridian Forest (40% grass, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "caterpie",
+        "fragment": "wild_rng_grass_catch",
+        "args": {
+          "town": "pewter",
+          "spot": "viridian_forest_grass",
+          "location": "viridian_forest",
+          "species": "caterpie"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}

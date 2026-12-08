@@ -20,7 +20,8 @@ struct FrameProbe {
   Viewport viewport;
   cv::Rect pixels;  // the box in frame pixels
   // core.template_match@1 (BGR, or with ink its mask) and core.template_ncc@1
-  // (8-bit grayscale): the template scaled to frame pixels.
+  // (8-bit grayscale): the template scaled to frame pixels, and for
+  // core.template_ncc@1 then by its scale.
   cv::Mat template_image;
   // core.template_match@1 with skip_seams only: the template's whole pixels
   // (whole_pixels), the ones compared.

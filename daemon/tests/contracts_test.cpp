@@ -102,7 +102,15 @@ void check_requests(const std::map<std::string, pa::JsonValue>& files) {
   CHECK(ncc.probes[0].kind == kTemplateNccKind &&
         ncc.probes[0].delivery == "every" &&
         ncc.probes[0].template_hash.size() == 64 && !ncc.probes[0].ink &&
-        !ncc.probes[0].skip_seams);
+        !ncc.probes[0].skip_seams && ncc.probes[0].template_scale == 1.0);
+
+  const SubscribeParams scaled = decode_subscribe(
+      decode_request(files.at("75-subscribe.template_ncc.scale.request.json"))
+          .params);
+  CHECK(scaled.probes.size() == 1);
+  CHECK(scaled.probes[0].kind == kTemplateNccKind &&
+        scaled.probes[0].delivery == "latest" &&
+        scaled.probes[0].template_scale == 0.85);
 
   const SubscribeParams gray = decode_subscribe(
       decode_request(files.at("63-subscribe.gray_pixels.request.json"))
@@ -704,6 +712,14 @@ void check_errors() {
   CHECK(subscribe_error(
       (ncc_probe + R"(,"template":"t","skip_seams":true})")
           .c_str()));  // no skip_seams on template_ncc
+  CHECK(subscribe_error((ncc_probe + R"(,"template":"t","scale":0})")
+                            .c_str()));  // scale must be positive
+  CHECK(subscribe_error((ncc_probe + R"(,"template":"t","scale":"big"})")
+                            .c_str()));  // scale is a number
+  CHECK(subscribe_error(
+      (std::string(R"({"id":"p","kind":"core.template_match@1",)") + kBox +
+       R"(,"template":"t","scale":0.85})")
+          .c_str()));  // scale only for template_ncc
   CHECK(subscribe_error(
       (std::string(R"({"id":"p","kind":"core.gray_pixels@1",)") + kBox +
        R"(,"scale":0.25})")
@@ -799,7 +815,7 @@ int main() {
   const auto files = load_contracts();
   // One per protocol/v1 golden file. The checks below index files by name,
   // so they run only when every one is there.
-  constexpr std::size_t kGoldenFiles = 74;
+  constexpr std::size_t kGoldenFiles = 75;
   CHECK(files.size() == kGoldenFiles);
   if (files.size() == kGoldenFiles) {
     check_requests(files);
