@@ -94,7 +94,7 @@
     "levincia_south_pokecenter": {
       "region": "paldea",
       "at": [857, 390],
-      "note": "Levincia (South) Pokecenter's flypoint (registered: the wing shows by its icon), where 05.04 lands: 10 px west and 42 px south of levincia_gym's measured point (y 413) on the map at default zoom in a 640-wide frame (console A, Scarlet, 2026-12-07)"
+      "note": "Levincia (South) Pokecenter's flypoint (registered: the wing shows by its icon), where 05.04 lands: 10 px west and 42 px south of levincia_gym's point (432), so it carries that point's 19 px shift north of the measured door (413), on the map at default zoom in a 640-wide frame (console A, Scarlet)"
     }
   }
 }

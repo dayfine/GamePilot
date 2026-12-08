@@ -55,7 +55,7 @@
       {
         "id": "heal",
         "kind": "mash_button",
-        "why": "A through the nurse's talk, its first choice (rest the Pokemon) and the heal: the lead comes from Levincia with 2 HP left",
+        "why": "A through the nurse's talk, its first choice (rest the Pokemon) and the heal: the gym's battles come next",
         "args": {
           "button": "A",
           "duration_ms": 14000,
