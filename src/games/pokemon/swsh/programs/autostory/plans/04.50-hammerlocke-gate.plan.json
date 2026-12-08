@@ -1,0 +1,338 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "swsh",
+  "execution": {},
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts at the big rock up Dusty Bowl's slope, where 04.49 saves, facing it, on foot. The user's hand-played route on the Rotom Bike (padbridge recording wild-hammerlocke-2, 122.5-160 s): legs replay their left stick, net per stretch with wobble dropped; their right-stick camera turns, mostly made while riding, are turn_camera events between walks, so the bike stops for each. Out of Dusty Bowl past rocks and a den, across Hammerlocke Hills to the League staff on Hammerlocke's gate stairs, whose badge check ends it. Not yet passing: wild Pokémon charge the bike two or three times a run (Excadrill at the hills' edge; Wobbuffet in the hills' tall grass, which cannot be fled quickly), and after them the walk drifts off the user's line; eight testing runs stalled short of the gate.",
+    "retries": 2
+  },
+  "checkpoint": {
+    "id": "04.50-hammerlocke-gate",
+    "title": "Wild Area: by Rotom Bike from Dusty Bowl's big rock to Hammerlocke's gate and its badge check",
+    "events": [
+      {
+        "id": "get_on_bike",
+        "kind": "toggle_bike",
+        "why": "+ gets on the Rotom Bike, as the user's hand run did; the save stands on foot.",
+        "args": {}
+      },
+      {
+        "id": "face_hammerlocke",
+        "kind": "turn_camera",
+        "why": "The camera right off the big rock toward the open ground (the user's 1.4 s right turn).",
+        "args": {
+          "x": 1.0,
+          "hold_ms": 1395
+        }
+      },
+      {
+        "id": "past_rock",
+        "kind": "walk_clearing_battles",
+        "why": "Forward-right past the rock, then forward-left: the start of the user's line.",
+        "args": {
+          "legs": [
+            [
+              30,
+              1870
+            ],
+            [
+              315,
+              590
+            ]
+          ],
+          "end": "done",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "turn_1",
+        "kind": "turn_camera",
+        "why": "Camera left while the user rode on; here the walk stops for it.",
+        "args": {
+          "x": -1.0,
+          "hold_ms": 255
+        }
+      },
+      {
+        "id": "dodge_1",
+        "kind": "walk_clearing_battles",
+        "why": "The user's swerve left around a wild Pokémon and back.",
+        "args": {
+          "legs": [
+            [
+              345,
+              180
+            ],
+            [
+              0,
+              384
+            ],
+            [
+              315,
+              560
+            ]
+          ],
+          "end": "done",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "turn_2",
+        "kind": "turn_camera",
+        "why": "Camera left again, the end of the user's turn during the swerve.",
+        "args": {
+          "x": -1.0,
+          "hold_ms": 166
+        }
+      },
+      {
+        "id": "leg_3",
+        "kind": "walk_clearing_battles",
+        "why": "Right across the open ground, then straight on with a short left swerve.",
+        "args": {
+          "legs": [
+            [
+              315,
+              125
+            ],
+            [
+              45,
+              1760
+            ],
+            [
+              0,
+              450
+            ],
+            [
+              315,
+              270
+            ],
+            [
+              0,
+              340
+            ]
+          ],
+          "end": "done",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "turn_3",
+        "kind": "turn_camera",
+        "why": "Camera left (the user's 0.9 s turn, standing) toward the rocks below Hammerlocke.",
+        "args": {
+          "x": -1.0,
+          "hold_ms": 882
+        }
+      },
+      {
+        "id": "leg_4",
+        "kind": "walk_clearing_battles",
+        "why": "Forward-right, then straight on along the dirt path past the rocks, the grass strip on the left.",
+        "args": {
+          "legs": [
+            [
+              45,
+              1474
+            ],
+            [
+              15,
+              510
+            ],
+            [
+              0,
+              3570
+            ]
+          ],
+          "end": "done",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "turn_4",
+        "kind": "turn_camera",
+        "why": "Camera left as the user did while riding on.",
+        "args": {
+          "x": -1.0,
+          "hold_ms": 800
+        }
+      },
+      {
+        "id": "leg_5",
+        "kind": "walk_clearing_battles",
+        "why": "Forward-right around the rocks and den, then straight on into Hammerlocke Hills.",
+        "args": {
+          "legs": [
+            [
+              0,
+              500
+            ],
+            [
+              45,
+              2030
+            ],
+            [
+              30,
+              430
+            ],
+            [
+              0,
+              720
+            ],
+            [
+              15,
+              1500
+            ],
+            [
+              0,
+              260
+            ]
+          ],
+          "end": "done",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "turn_5",
+        "kind": "turn_camera",
+        "why": "Camera left: the user's 0.5 s turn and about 15 degrees more, which runs showed the standing turn needs to keep the user's line.",
+        "args": {
+          "x": -1.0,
+          "hold_ms": 650
+        }
+      },
+      {
+        "id": "leg_6",
+        "kind": "walk_clearing_battles",
+        "why": "Straight on, the user's swerve around a wild Pokémon, then long and slightly left across the hills toward the castle wall.",
+        "args": {
+          "legs": [
+            [
+              0,
+              840
+            ],
+            [
+              330,
+              560
+            ],
+            [
+              45,
+              400
+            ],
+            [
+              15,
+              430
+            ],
+            [
+              345,
+              5170
+            ]
+          ],
+          "end": "done",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "turn_6",
+        "kind": "turn_camera",
+        "why": "Camera left as the user did while riding on.",
+        "args": {
+          "x": -1.0,
+          "hold_ms": 263
+        }
+      },
+      {
+        "id": "leg_7",
+        "kind": "walk_clearing_battles",
+        "why": "Straight on, then slightly left.",
+        "args": {
+          "legs": [
+            [
+              0,
+              890
+            ],
+            [
+              345,
+              770
+            ]
+          ],
+          "end": "done",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "turn_7",
+        "kind": "turn_camera",
+        "why": "Camera left, a short tap.",
+        "args": {
+          "x": -1.0,
+          "hold_ms": 144
+        }
+      },
+      {
+        "id": "leg_8",
+        "kind": "walk_clearing_battles",
+        "why": "Forward-right, then straight on up the hill below the gate.",
+        "args": {
+          "legs": [
+            [
+              15,
+              1210
+            ],
+            [
+              30,
+              415
+            ],
+            [
+              0,
+              3970
+            ]
+          ],
+          "end": "done",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "turn_8",
+        "kind": "turn_camera",
+        "why": "Camera right toward the League staff on the gate's stairs.",
+        "args": {
+          "x": 1.0,
+          "hold_ms": 564
+        }
+      },
+      {
+        "id": "to_gate",
+        "kind": "walk_clearing_battles",
+        "why": "Straight on and slightly left, then right into the staff, whose badge check starts with a black fade.",
+        "args": {
+          "legs": [
+            [
+              0,
+              270
+            ],
+            [
+              345,
+              620
+            ],
+            [
+              15,
+              2500
+            ]
+          ],
+          "end": "fade_black",
+          "style": "free_camera"
+        }
+      },
+      {
+        "id": "badge_check",
+        "kind": "mash_until_overworld",
+        "why": "A through the staff's badge check (\"Ah, a Gym Challenger! Allow me to check your Gym Badges!\") until control returns at the foot of the stairs. It is also the end check.",
+        "args": {
+          "b_after_a": false
+        }
+      }
+    ]
+  }
+}
