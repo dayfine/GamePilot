@@ -99,9 +99,8 @@ let endpoint_follows steps (remaining : Swsh_rules.walk) =
   in
   Option.is_some remaining.endpoint && poll endpoint_grace_polls
 
-(* A wild battle leaves the free camera behind the player, who faced the way
-   the broken leg went: the camera turns back by that leg's heading, so the
-   legs and the plan's later camera turns keep their directions. *)
+(* A wild battle leaves the free camera behind the player, who faced the broken
+   leg's way: turning back by its heading keeps later legs' directions. *)
 let log_camera_back steps signed_deg =
   steps.log
     (Printf.sprintf
@@ -111,9 +110,10 @@ let log_camera_back steps signed_deg =
 let turn_camera_back steps (leg : Engine_rules.Stick_leg.t) =
   match Camera_turn.back_from_heading leg.angle_deg with
   | None -> Ok ()
-  | Some (signed_deg, press) ->
+  | Some { Camera_turn.signed_deg; x; hold_ms } ->
+      let* press = Camera_turn.press ~x ~y:0. ~hold_ms in
       log_camera_back steps signed_deg;
-      Result.map steps.walk.submit press
+      Ok (steps.walk.submit press)
 
 let rec run_walk steps ~clear_battles walk battles_left sidesteps_left =
   match Screen_walk.run_step steps.walk walk with

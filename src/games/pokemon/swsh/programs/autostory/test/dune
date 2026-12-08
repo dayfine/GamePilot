@@ -167,3 +167,8 @@
   gamepilot.swsh_rules
   gamepilot.engine_rules
   gamepilot.engine_run))
+
+(test
+ (name test_camera_turn)
+ (modules test_camera_turn)
+ (libraries ounit2 matchers gamepilot.swsh_autostory))

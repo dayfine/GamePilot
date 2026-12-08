@@ -117,10 +117,6 @@ module Action = struct
     Printf.sprintf "%s-route %s: %s -> %s%s" (walk_prefix route_style) map
       from_node to_node last_part
 
-  let plain_to_string = function
-    | Toggle_bike -> "press + (Rotom Bike on or off)"
-    | _ -> "open menu"
-
   let turn_to_string x y =
     match (x, y) with
     | 0., _ -> Printf.sprintf "y %g" y
@@ -133,7 +129,8 @@ module Action = struct
     | Walk_route r -> walk_route_to_string r
     | Mash_until_overworld { b_after_a = true; _ } -> "mash A/B until overworld"
     | Mash_until_overworld { b_after_a = false; _ } -> "mash A until overworld"
-    | (Open_menu | Toggle_bike) as plain -> plain_to_string plain
+    | Open_menu -> "open menu"
+    | Toggle_bike -> "press + (Rotom Bike on or off)"
     | Turn_camera { x; y; hold_ms } ->
         Printf.sprintf "turn camera %s for %d ms" (turn_to_string x y) hold_ms
     | Align_camera { landmark } ->

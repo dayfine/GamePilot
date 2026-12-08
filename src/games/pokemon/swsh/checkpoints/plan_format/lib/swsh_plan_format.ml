@@ -81,8 +81,7 @@ let camera ~where ~style legs =
     F.error "%sa leg's camera needs style free_camera." where
   else Ok sticks
 
-let bounded_legs ~where args ~earliest_end_ms =
-  let* legs = Result.map (List.map fst) (camera_legs ~where args) in
+let bounded_legs ~where legs ~earliest_end_ms =
   match List.rev legs with
   | [] -> F.error "%slegs must contain at least one leg." where
   | _ when List.exists (fun leg -> leg.Engine_rules.Stick_leg.walk_ms <= 0) legs
@@ -130,8 +129,9 @@ let walk_args ~where args =
   let* wait_before_ms = duration ~where args "wait_before_ms" in
   let* earliest_end_ms = duration ~where args "earliest_end_ms" in
   let* area = area ~where args ~stop_on_area in
-  let* legs = bounded_legs ~where args ~earliest_end_ms in
-  let+ camera = Result.bind (camera_legs ~where args) (camera ~where ~style) in
+  let* camera_legs = camera_legs ~where args in
+  let* legs = bounded_legs ~where (List.map fst camera_legs) ~earliest_end_ms in
+  let+ camera = camera ~where ~style camera_legs in
   ({
      legs;
      camera;
