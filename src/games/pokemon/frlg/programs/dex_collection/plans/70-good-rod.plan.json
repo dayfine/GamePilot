@@ -1,0 +1,138 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "70-good-rod",
+    "title": "From anywhere outdoors: the Good Rod from Fuchsia City's Fishing Guru, registered on SELECT, outside his house",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "fly_fuchsia",
+        "kind": "game_action",
+        "action": "fly",
+        "args": {
+          "town": "FuchsiaCity"
+        },
+        "declared_after": {
+          "place": "fuchsia_center_outside"
+        },
+        "why": "Fuchsia City: the Fishing Guru's house (FuchsiaCity_House2) is east of the Pokemon Center."
+      },
+      {
+        "id": "to_house_door",
+        "kind": "route",
+        "action": "run",
+        "args": {
+          "target": {
+            "map": "FuchsiaCity",
+            "tiles": [
+              [38, 32]
+            ],
+            "facing": "north"
+          }
+        },
+        "why": "Walk east to FuchsiaCity_House2's front doorway (38, 31), facing north."
+      },
+      {
+        "id": "enter_and_approach",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "north",
+              "tiles": 1,
+              "warp": true
+            },
+            {
+              "direction": "north",
+              "tiles": 2
+            },
+            {
+              "direction": "east",
+              "tiles": 2
+            }
+          ]
+        },
+        "why": "Step into FuchsiaCity_House2 (unmapped single room) and walk north 2, east 2 to face the Fishing Guru.",
+        "skip_if": ["bag_has_item:good-rod:1"]
+      },
+      {
+        "id": "talk_guru",
+        "kind": "talk",
+        "why": "Talk to Fuchsia City's Fishing Guru (pret FuchsiaCity_House2_EventScript_FishingGuru).",
+        "skip_if": ["bag_has_item:good-rod:1"]
+      },
+      {
+        "id": "like_to_fish",
+        "kind": "answer",
+        "args": {
+          "yes": true
+        },
+        "once_per_save": true,
+        "why": "YES: he gives the GOOD ROD (FLAG_GOT_GOOD_ROD).",
+        "skip_if": ["bag_has_item:good-rod:1"]
+      },
+      {
+        "id": "rod_received",
+        "kind": "scene",
+        "why": "Finish receiving the GOOD ROD and return to free control.",
+        "skip_if": ["bag_has_item:good-rod:1"]
+      },
+      {
+        "id": "register_rod",
+        "kind": "game_action",
+        "action": "register_item",
+        "args": {
+          "item": "good-rod"
+        },
+        "why": "Register the GOOD ROD on SELECT for 71-switch-krabby.",
+        "skip_if": ["bag_has_item:good-rod:1"]
+      },
+      {
+        "id": "exit_house",
+        "kind": "game_action",
+        "action": "scripted_walk",
+        "args": {
+          "steps": [
+            {
+              "direction": "west",
+              "tiles": 2
+            },
+            {
+              "direction": "south",
+              "tiles": 4,
+              "warp": true
+            }
+          ]
+        },
+        "declared_after": {
+          "map": "FuchsiaCity",
+          "tiles": [
+            [38, 32]
+          ],
+          "facing": "south"
+        },
+        "why": "Walk back to the front mat and step outside onto FuchsiaCity (38, 32).",
+        "skip_if": ["bag_has_item:good-rod:1"]
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  },
+  "metadata": {
+    "phase": "testing",
+    "notes": "Starts anywhere outdoors in Kanto. Enters FuchsiaCity_House2 via scripted_walk (the room is a single open room not yet in PokemonSimulation), receives and registers the Good Rod on SELECT for 71-switch-krabby, and walks back outside. A save that already has the Good Rod skips the indoor events.",
+    "postconditions": {
+      "items": [
+        {
+          "item": "good-rod",
+          "at_least": 1
+        }
+      ]
+    }
+  }
+}

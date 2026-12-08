@@ -1,0 +1,26 @@
+{
+  "format": "gamepilot-checkpoint/1",
+  "game": "frlg",
+  "checkpoint": {
+    "id": "71-switch-krabby",
+    "title": "From anywhere outdoors: Krabby in Pallet Town (20% Good Rod, FireRed mainland), timed for the Switch (or regular catch with shiny=false), deposited and healed",
+    "start": {
+      "anywhere": "outdoors"
+    },
+    "events": [
+      {
+        "id": "krabby",
+        "fragment": "wild_rng_fish_catch",
+        "args": {
+          "town": "viridian",
+          "shore": "pallet_town_shore",
+          "location": "pallet_town",
+          "species": "krabby"
+        }
+      }
+    ]
+  },
+  "execution": {
+    "menu": "full"
+  }
+}

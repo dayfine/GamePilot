@@ -1157,6 +1157,36 @@ retries 0
 postconditions:
 none
 no repeat
+== dex_collection/plans/70-good-rod.plan.json
+frlg 70-good-rod from anywhere outdoors: 4 game_action, 1 route, 1 talk, 1 answer, 1 scene
+fly_fuchsia: [fly] game_action {"town":"FuchsiaCity"} => FuchsiaCity (25, 32) south
+to_house_door: [run] route to FuchsiaCity (38, 32) north
+enter_and_approach: [scripted_walk] game_action {"steps":[{"direction":"north","tiles":1,"warp":true},{"direction":"north","tiles":2},{"direction":"east","tiles":2}]} skip_if bag_has_item:good-rod:1
+talk_guru: talk skip_if bag_has_item:good-rod:1
+like_to_fish: answer yes skip_if bag_has_item:good-rod:1 once_per_save
+rod_received: scene skip_if bag_has_item:good-rod:1
+register_rod: [register_item] game_action {"item":"good-rod"} skip_if bag_has_item:good-rod:1
+exit_house: [scripted_walk] game_action {"steps":[{"direction":"west","tiles":2},{"direction":"south","tiles":4,"warp":true}]} => FuchsiaCity (38, 32) south skip_if bag_has_item:good-rod:1
+retries 0
+postconditions:
+item good-rod at least 1
+no repeat
+== dex_collection/plans/71-switch-krabby.plan.json
+frlg 71-switch-krabby from anywhere outdoors: 5 game_action, 4 route, 1 heal
+krabby.fly: [fly] game_action {"town":"ViridianCity"} => ViridianCity (26, 27) south skip_if on_map:ViridianCity
+krabby.to_shore: [run] route to PalletTown (8, 16) south
+krabby.save_before: [save_game] game_action {}
+krabby.catch: [wild_rng] game_action {"method":"super_rod","species":"krabby","location":"pallet_town","advances":[1400,4000]} time_limit_s 3600
+krabby.save_catch: [save_game] game_action {}
+krabby.to_pc: [run] route to ViridianCity_PokemonCenter_1F (11, 2) north
+krabby.deposit: [pc_deposit] game_action {"species":["krabby"]}
+krabby.to_nurse: [run] route to ViridianCity_PokemonCenter_1F (7, 4) north
+krabby.heal: heal
+krabby.outside: [run] route to ViridianCity (26, 27) south
+retries 0
+postconditions:
+none
+no repeat
 == dex_evolutions/plans/01-evolve.plan.json
 frlg 01-evolve from (no start): 1 game_action
 evolve: [evolve_member] game_action {} time_limit_s 1200
