@@ -16,6 +16,11 @@ type walk_style =
 type walk = {
   legs : Engine_rules.Stick_leg.t list;
       (** Screen-relative stick holds, in route order. *)
+  camera : (float * float) list;
+      (** The right stick (x -1 left..1 right, y -1 down..1 up, the stick's own
+          sign as a hand run records it) held with each leg in leg order,
+          turning and tilting a free camera while the player moves; legs past
+          the list's end hold it centred. *)
   style : walk_style;
       (** Whether the walk runs in a fixed-camera or free-camera zone. *)
   endpoint : Engine_rules.Stick_endpoint.t option;
@@ -106,12 +111,15 @@ module Action : sig
         (** Mash A (and B when [b_after_a]) until X confirms free control,
             giving up after [timeout_ms] (the step's default when [None]). *)
     | Open_menu  (** Press X until the main menu opens. *)
-    | Turn_camera of { x : float; hold_ms : int }
-        (** Hold the right stick at [x] (-1 left .. 1 right) for [hold_ms]: in a
-            free-camera zone this turns the camera around the player, so the
-            next leg's heading 0 points somewhere new. One continuous hold turns
-            the same amount each time; the same total split into taps does not.
-        *)
+    | Toggle_bike
+        (** Press + once: on foot it gets on the Rotom Bike, on the bike it gets
+            off. Nothing reads which, so a plan uses it where its start says
+            which one the player is. *)
+    | Turn_camera of { x : float; y : float; hold_ms : int }
+        (** Hold the right stick at ([x], [y]) for [hold_ms] (x -1 left..1
+            right, y -1 down..1 up): a free camera's next leg heading 0 points
+            somewhere new. One continuous hold turns the same amount each time;
+            the same total split into taps does not. *)
     | Align_camera of { landmark : Camera_aim.landmark }
         (** Tap the right stick until the far landmark the plan declares sits
             where the next leg needs it: the closed-loop aim before a leg too

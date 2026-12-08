@@ -16,5 +16,6 @@ let legs ~has_endpoint legs ~completed ~elapsed_ms =
 let walk (walk : Swsh_rules.walk) ~completed ~elapsed_ms =
   let has_endpoint = Option.is_some walk.endpoint in
   let legs = legs ~has_endpoint walk.legs ~completed ~elapsed_ms in
+  let camera = drop (List.length walk.legs - List.length legs) walk.camera in
   let earliest_end_ms = max 0 (walk.earliest_end_ms - elapsed_ms) in
-  { walk with legs; wait_before_ms = 0; earliest_end_ms }
+  { walk with legs; camera; wait_before_ms = 0; earliest_end_ms }

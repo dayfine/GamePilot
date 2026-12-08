@@ -12,6 +12,7 @@ let ( let* ) = Result.bind
 let walk_in walk_ms : Swsh_rules.walk =
   {
     legs = [ { angle_deg = 0.0; walk_ms } ];
+    camera = [];
     style = Steer;
     endpoint = None;
     stop_on_wall = false;

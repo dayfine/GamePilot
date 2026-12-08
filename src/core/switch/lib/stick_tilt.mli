@@ -19,6 +19,7 @@ type run = {
 
 val tilt :
   ?run:run ->
+  ?right_stick:Wire.stick ->
   degrees:float ->
   duration_ms:int ->
   release_ms:int ->
@@ -26,4 +27,5 @@ val tilt :
   (Wire.command, string) result
 (** The stick held toward [degrees] for [duration_ms], then centred for
     [release_ms]. With [run], its button is held with it, for
-    [duration_ms /. run.speedup] (truncated). *)
+    [duration_ms /. run.speedup] (truncated). With [right_stick], that stick is
+    held too, as a hand turning the camera while walking. *)

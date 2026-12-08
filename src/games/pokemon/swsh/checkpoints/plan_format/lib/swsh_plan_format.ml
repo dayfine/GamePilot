@@ -44,8 +44,44 @@ let duration ~where args name =
   let ms = Option.value ~default:0 value in
   if ms < 0 then F.error "%s%s must be nonnegative." where name else Ok ms
 
-let bounded_legs ~where args ~earliest_end_ms =
-  let* legs = Stick_leg_decode.legs ~where args in
+(* A leg may add the right stick held with it: [angle, ms, x] or
+   [angle, ms, x, y]. *)
+let stick_axis ~where i name = function
+  | `Int v when abs v <= 1 -> Ok (float_of_int v)
+  | `Float v when Float.abs v <= 1. -> Ok v
+  | _ -> F.error "%slegs[%d]'s camera %s is not a number in -1..1." where i name
+
+let camera_stick ~where i = function
+  | [ x ] -> Result.map (fun x -> (x, 0.)) (stick_axis ~where i "x" x)
+  | [ x; y ] ->
+      let* x = stick_axis ~where i "x" x in
+      let+ y = stick_axis ~where i "y" y in
+      (x, y)
+  | _ -> F.error "%slegs[%d] has more than four numbers." where i
+
+let camera_leg ~where i = function
+  | `List (angle :: ms :: (_ :: _ as camera)) ->
+      let* leg = Stick_leg_decode.leg ~where i (`List [ angle; ms ]) in
+      Result.map (fun stick -> (leg, stick)) (camera_stick ~where i camera)
+  | row ->
+      Result.map
+        (fun leg -> (leg, (0., 0.)))
+        (Stick_leg_decode.leg ~where i row)
+
+let camera_legs ~where args =
+  let* legs = F.field ~where "legs" args in
+  match legs with
+  | `List rows -> F.mapi_list (camera_leg ~where) rows
+  | _ -> F.error "%slegs is not a list of legs." where
+
+let camera ~where ~style legs =
+  let sticks = List.map snd legs in
+  if List.for_all (fun stick -> stick = (0., 0.)) sticks then Ok []
+  else if style = T.Steer then
+    F.error "%sa leg's camera needs style free_camera." where
+  else Ok sticks
+
+let bounded_legs ~where legs ~earliest_end_ms =
   match List.rev legs with
   | [] -> F.error "%slegs must contain at least one leg." where
   | _ when List.exists (fun leg -> leg.Engine_rules.Stick_leg.walk_ms <= 0) legs
@@ -93,9 +129,12 @@ let walk_args ~where args =
   let* wait_before_ms = duration ~where args "wait_before_ms" in
   let* earliest_end_ms = duration ~where args "earliest_end_ms" in
   let* area = area ~where args ~stop_on_area in
-  let+ legs = bounded_legs ~where args ~earliest_end_ms in
+  let* camera_legs = camera_legs ~where args in
+  let* legs = bounded_legs ~where (List.map fst camera_legs) ~earliest_end_ms in
+  let+ camera = camera ~where ~style camera_legs in
   ({
      legs;
+     camera;
      style;
      endpoint;
      stop_on_wall;
@@ -150,19 +189,27 @@ let open_menu ~where args =
   let+ () = known_fields_only ~where [] args in
   T.Action.Open_menu
 
+let toggle_bike ~where args =
+  let+ () = known_fields_only ~where [] args in
+  T.Action.Toggle_bike
+
+let turn_axis ~where args name =
+  match F.find name args with
+  | None -> Ok 0.
+  | Some (`Float v) -> Ok v
+  | Some (`Int v) -> Ok (float_of_int v)
+  | _ -> F.error "%s%s must be a number." where name
+
 let turn_camera ~where args =
-  let* () = known_fields_only ~where [ "x"; "hold_ms" ] args in
-  let* x =
-    match F.find "x" args with
-    | Some (`Float x) -> Ok x
-    | Some (`Int x) -> Ok (float_of_int x)
-    | _ -> F.error "%sx must be a number." where
-  in
+  let* () = known_fields_only ~where [ "x"; "y"; "hold_ms" ] args in
+  let* x = turn_axis ~where args "x" in
+  let* y = turn_axis ~where args "y" in
   let* hold_ms = F.int ~where "hold_ms" args in
-  if x = 0. || x < -1. || x > 1. then
-    F.error "%sx must be in -1..1 and not 0." where
+  let in_range v = v >= -1. && v <= 1. in
+  if (x = 0. && y = 0.) || not (in_range x && in_range y) then
+    F.error "%sx and y must be in -1..1 and not both 0." where
   else if hold_ms <= 0 then F.error "%shold_ms must be positive." where
-  else Ok (T.Action.Turn_camera { x; hold_ms })
+  else Ok (T.Action.Turn_camera { x; y; hold_ms })
 
 let landmark_fields =
   [ "template"; "area"; "target_x"; "tolerance_px"; "max_score" ]
@@ -234,6 +281,7 @@ let action_of_plan ~game:_ = function
   | "mash_until_overworld" -> Some mash_until_overworld
   | "open_menu" -> Some open_menu
   | "turn_camera" -> Some turn_camera
+  | "toggle_bike" -> Some toggle_bike
   | "align_camera" -> Some align_camera
   | "herd_wooloo" -> Some herd_wooloo
   | _ -> None

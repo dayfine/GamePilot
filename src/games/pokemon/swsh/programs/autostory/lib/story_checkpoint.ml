@@ -49,18 +49,20 @@ let prepend_sidestep ~attempt ~slide_heading_deg (walk : Swsh_rules.walk) =
       let dodge : Engine_rules.Stick_leg.t =
         { angle_deg; walk_ms = sidestep_duration_ms }
       in
-      Some (angle_deg, { walk with legs = dodge :: walk.legs })
+      let camera = if walk.camera = [] then [] else (0., 0.) :: walk.camera in
+      Some (angle_deg, { walk with legs = dodge :: walk.legs; camera })
 
 (* An unexpected dialog (such as a Wild Area item note) is cleared like a
    battle; a battle still ends a walk whose endpoint is its white fade, since
-   that walk is Done before this is asked. *)
+   that walk is Done before this is asked. A screen event before the last leg
+   is a battle's opening fade or such a note, whatever the walk ends on. *)
 let is_battle_interrupt (walk : Swsh_rules.walk) (cause : Failure.cause) =
   let wrong_end suffix =
     cause.code = "walk_wrong_end" && String.ends_with ~suffix cause.detail
   in
   cause.code = "battle_on_screen"
   || cause.code = "menu_not_open"
-  || (walk.endpoint = None && cause.code = "walk_early_end")
+  || cause.code = "walk_early_end"
   || wrong_end "fade_white"
   || (walk.endpoint <> Some Dialog && wrong_end "dialog")
 
@@ -97,6 +99,22 @@ let endpoint_follows steps (remaining : Swsh_rules.walk) =
   in
   Option.is_some remaining.endpoint && poll endpoint_grace_polls
 
+(* A wild battle leaves the free camera behind the player, who faced the broken
+   leg's way: turning back by its heading keeps later legs' directions. *)
+let log_camera_back steps signed_deg =
+  steps.log
+    (Printf.sprintf
+       "SwSh walk: camera behind the player again; turning it back %.0f deg."
+       signed_deg)
+
+let turn_camera_back steps (leg : Engine_rules.Stick_leg.t) =
+  match Camera_turn.back_from_heading leg.angle_deg with
+  | None -> Ok ()
+  | Some { Camera_turn.signed_deg; x; hold_ms } ->
+      let* press = Camera_turn.press ~x ~y:0. ~hold_ms in
+      log_camera_back steps signed_deg;
+      Ok (steps.walk.submit press)
+
 let rec run_walk steps ~clear_battles walk battles_left sidesteps_left =
   match Screen_walk.run_step steps.walk walk with
   | Screen_walk.Done -> Ok ()
@@ -116,8 +134,15 @@ let rec run_walk steps ~clear_battles walk battles_left sidesteps_left =
 (* A cleared battle leaves the player somewhere new, so the sidesteps spent
    before it no longer say anything about the obstacles ahead. *)
 and resume_after_clear steps ~clear_battles remaining battles_left =
-  if remaining.legs = [] then Swsh_actions.Area_watch.out_of_legs remaining
-  else run_walk steps ~clear_battles remaining battles_left max_stall_sidesteps
+  match remaining.legs with
+  | [] -> Swsh_actions.Area_watch.out_of_legs remaining
+  | broken :: _ ->
+      let* () =
+        match remaining.style with
+        | Steer -> Ok ()
+        | Free_camera -> turn_camera_back steps broken
+      in
+      run_walk steps ~clear_battles remaining battles_left max_stall_sidesteps
 
 and try_sidestep steps ~clear_battles (remaining : Swsh_rules.walk)
     ~slide_heading_deg ~cause battles_left sidesteps_left =
@@ -186,8 +211,19 @@ and confirm_wall steps ~clear_battles remaining battles_left =
     Ok ())
 
 (* The camera keeps swinging a moment after the stick is let go. *)
-let turn_camera steps ~x ~hold_ms =
-  Result.map steps.walk.submit (Camera_turn.press ~x ~hold_ms)
+let turn_camera steps ~x ~y ~hold_ms =
+  Result.map steps.walk.submit (Camera_turn.press ~x ~y ~hold_ms)
+
+(* + gets on or off the Rotom Bike; the mount animation takes about a
+   second before the stick steers the bike. *)
+let bike_press_ms = 100
+let bike_settle_ms = 1500
+
+let toggle_bike steps =
+  Ok
+    (steps.walk.submit
+       (Wire.press ~hold_ms:bike_press_ms ~cooldown_ms:bike_settle_ms
+          [ Wire.Plus ]))
 
 let plain_walk steps walk =
   run_walk steps ~clear_battles:false walk 0 max_stall_sidesteps
@@ -202,7 +238,8 @@ let run_own steps _ : Swsh_rules.Action.t -> _ = function
   | Mash_until_overworld { b_after_a; timeout_ms } ->
       steps.mash_until_overworld ~flee:false ~b_after_a ~timeout_ms
   | Open_menu -> steps.open_menu ()
-  | Turn_camera { x; hold_ms } -> turn_camera steps ~x ~hold_ms
+  | Turn_camera { x; y; hold_ms } -> turn_camera steps ~x ~y ~hold_ms
+  | Toggle_bike -> toggle_bike steps
   | Align_camera { landmark } -> steps.align_camera landmark
   | Herd_wooloo herd -> steps.herd_wooloo herd
 

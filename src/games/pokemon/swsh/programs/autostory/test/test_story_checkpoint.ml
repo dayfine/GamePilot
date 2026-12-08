@@ -270,6 +270,7 @@ let test_walk_clearing_battles_dialog_on_the_way () =
       stop_on_wall = false;
       stop_on_area = false;
       stall_check = true;
+      camera = [];
       style = Free_camera;
     }
   in
@@ -335,6 +336,79 @@ let test_walk_clearing_battles_dialog_on_the_way () =
   | Error f -> failwith (Story.failure_to_string f));
   assert (!mashed = 1)
 
+(* A wild battle's fade before the last leg of a walk that ends on a black
+   fade is cleared like a battle, and the walk goes on to its own fade. *)
+let test_walk_clearing_battles_early_fade () =
+  let leg = { Engine_rules.Stick_leg.angle_deg = 0.; walk_ms = 500 } in
+  let gate_walk : Swsh_rules.walk =
+    {
+      legs = [ leg; leg ];
+      wait_before_ms = 0;
+      earliest_end_ms = 0;
+      area = None;
+      endpoint = Some Fade_black;
+      stop_on_wall = false;
+      stop_on_area = false;
+      stall_check = true;
+      camera = [];
+      style = Free_camera;
+    }
+  in
+  let walk_event : Plan.event =
+    {
+      id = "to_gate";
+      kind = Plan.Game (Walk_clearing_battles gate_walk);
+      way = None;
+      why = "Ride to the gate.";
+      skip_if = [];
+      declared_after = None;
+      once_per_save = false;
+      time_limit_s = None;
+    }
+  in
+  let walk_plan : Swsh_engine.Plan.t =
+    {
+      plan with
+      checkpoint =
+        { plan.checkpoint with start = None; events = [ walk_event ] };
+      postconditions = None;
+    }
+  in
+  let mashed = ref 0 in
+  let read_screen () =
+    { Walk.at_ms = 0.; observation = Walk.Endpoint Fade_black }
+  in
+  let story_steps : Story.game_steps =
+    {
+      walk =
+        {
+          submit = ignore;
+          race = (fun _ ~stop:_ ~until_screen:_ -> Walk.Finished);
+          confirm_control = (fun () -> Ok ());
+          read_screen;
+          watch_area_banner = (fun walk -> walk ());
+          log = ignore;
+        };
+      mash_until_overworld =
+        (fun ~flee:_ ~b_after_a:_ ~timeout_ms:_ ->
+          incr mashed;
+          Ok ());
+      open_menu = (fun () -> Ok ());
+      align_camera = (fun _ -> Ok ());
+      herd_wooloo = (fun _ -> Ok ());
+      game_actions = [];
+      load_map = (fun _ -> Error "no maps");
+      read_position = (fun () -> None);
+      run_builtin = (fun _ -> Ok ());
+      save = (fun () -> Ok ());
+      log = ignore;
+    }
+  in
+  (match Story.run story_steps walk_plan with
+  | Ok () -> ()
+  | Error f -> failwith (Story.failure_to_string f));
+  assert (!mashed = 1)
+
 let test_walk_clearing_battles_endpoint_during_stall () =
   let dialog_walk : Swsh_rules.walk =
     {
@@ -346,6 +420,7 @@ let test_walk_clearing_battles_endpoint_during_stall () =
       stop_on_wall = false;
       stop_on_area = false;
       stall_check = true;
+      camera = [];
       style = Steer;
     }
   in
@@ -557,6 +632,7 @@ let test_wall_arrival () =
   let walk : Swsh_rules.walk =
     {
       legs = [ { angle_deg = 90.0; walk_ms = 8000 } ];
+      camera = [];
       style = Steer;
       endpoint = None;
       stop_on_wall = true;
@@ -638,6 +714,7 @@ let test_wall_walk_reads_y_comm_icon () =
   let walk : Swsh_rules.walk =
     {
       legs = [ { angle_deg = 90.0; walk_ms = 8000 } ];
+      camera = [];
       style = Steer;
       endpoint = None;
       stop_on_wall = true;
@@ -730,6 +807,61 @@ let () =
       | Ok (Swsh_rules.Action.Walk { style = Free_camera; _ }) -> ()
       | Ok _ -> failwith "expected free_camera walk style"
       | Error reason -> failwith reason));
+  (* A leg's third and fourth numbers are the camera x and y held with it,
+     free camera only. *)
+  (match Swsh_plan_format.action_of_plan ~game:"swsh" "walk" with
+  | None -> failwith "missing walk decoder"
+  | Some decode -> (
+      let camera_legs =
+        `List
+          [
+            `List [ `Int 0; `Int 300; `Float (-1.) ];
+            `List [ `Int 45; `Int 200 ];
+            `List [ `Int 90; `Int 100; `Int 0; `Float 0.5 ];
+          ]
+      in
+      let walk style =
+        decode ~where:"args."
+          [ ("legs", camera_legs); ("end", `String "done"); ("style", style) ]
+      in
+      (match walk (`String "free_camera") with
+      | Ok
+          (Swsh_rules.Action.Walk
+             ({ camera = [ (-1., 0.); (0., 0.); (0., 0.5) ]; _ } as w)) ->
+          assert (
+            Swsh_rules.Action.to_string (Walk w)
+            = "free-camera-walk [0, 300, -1] [45, 200] [90, 100, 0, 0.5] until \
+               done")
+      | Ok _ -> failwith "expected a camera leg"
+      | Error reason -> failwith reason);
+      (match walk (`String "steer") with
+      | Error reason -> assert (String.ends_with ~suffix:"free_camera." reason)
+      | Ok _ -> failwith "steer refuses camera legs");
+      let out_of_range = `List [ `List [ `Int 0; `Int 300; `Int 2 ] ] in
+      match
+        decode ~where:"args."
+          [
+            ("legs", out_of_range);
+            ("end", `String "done");
+            ("style", `String "free_camera");
+          ]
+      with
+      | Error reason -> assert (String.ends_with ~suffix:"-1..1." reason)
+      | Ok _ -> failwith "camera x 2 must be refused"));
+  (* turn_camera takes an optional y, the camera's tilt. *)
+  (match Swsh_plan_format.action_of_plan ~game:"swsh" "turn_camera" with
+  | None -> failwith "missing turn_camera decoder"
+  | Some decode -> (
+      (match
+         decode ~where:"args." [ ("y", `Float 0.7); ("hold_ms", `Int 200) ]
+       with
+      | Ok (Swsh_rules.Action.Turn_camera { x = 0.; y = 0.7; hold_ms = 200 }) ->
+          ()
+      | Ok _ -> failwith "expected a camera tilt"
+      | Error reason -> failwith reason);
+      match decode ~where:"args." [ ("hold_ms", `Int 200) ] with
+      | Error reason -> assert (String.ends_with ~suffix:"not both 0." reason)
+      | Ok _ -> failwith "a centred turn must be refused"));
   (* mash_until_overworld: an optional timeout_ms, for long battle runs. *)
   (match
      Swsh_plan_format.action_of_plan ~game:"swsh" "mash_until_overworld"
@@ -859,6 +991,7 @@ let () =
   test_use_potion ();
   test_walk_clearing_battles_endpoint_during_stall ();
   test_walk_clearing_battles_dialog_on_the_way ();
+  test_walk_clearing_battles_early_fade ();
   test_wall_arrival ();
   test_wall_walk_reads_y_comm_icon ();
   test_stall_check_args ()
